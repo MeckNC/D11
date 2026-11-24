@@ -1,12 +1,8 @@
-meck_regions.meck_components:
-  title: 'Meck Components'
-  route_name: meck_regions.meck_components
-  parent: system.admin_config
-
 meck_regions.social_links:
-  title: 'Social links'
+  title: 'Meck Social'
+  description: 'Footer social links: LinkedIn, X, Facebook, Instagram, YouTube and Threads.'
   route_name: meck_regions.social_links
-  parent: meck_regions.meck_components
+  parent: system.themes_page
 
 meck_regions.settings:
   title: 'Mecklenburg regions'
