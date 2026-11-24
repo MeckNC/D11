@@ -1,2 +1,4 @@
 administer meck social links:
-  title: 'Administer Meck social links'
+  title: 'Administer Meck Social links'
+  description: 'Edit the footer social links at Appearance > Meck Social.'
+  restrict access: true
