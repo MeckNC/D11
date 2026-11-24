@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.45
+
+- Footer social links: hover and keyboard focus now show a solid white circle with the icon in the footer navy (`#1e2f5b`, about 12:1 contrast), and no underline. The footer's general link rule (underline on hover) now skips `.meck-social__link`, as it already skips `.meck-subscribe__link`. The color change is animated only when the visitor allows motion, and focus keeps the footer's 3px white outline.
+
 ## 1.0.44
 
 - Footer social icons are now Font Awesome Brands glyphs from the self-hosted meck_fontawesome webfont (linkedin-in, x-twitter, facebook-f, instagram, youtube and threads), not inline SVG. Each link still has the accessible name "Mecklenburg County on <network>", and the glyph is `aria-hidden`.
