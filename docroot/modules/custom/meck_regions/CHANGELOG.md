@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.5
+
+- Moved Social links to Appearance > Meck Social (`/admin/appearance/meck-social`) and redirected the former URL.
+- Meck Social is available on every site, not only the county site, so department sites can enter the links used by "Use this site's own social links" and as the fallback.
+- Ships `meck_regions.social_links` in `config/install`, so new installs get the settings object.
+- Removed this module's duplicate Configuration > Meck Components page; Meck keys provides that page.
+
 ## 1.0.4
 
 - Moved Meck regions settings under Appearance and redirected the former URL.
