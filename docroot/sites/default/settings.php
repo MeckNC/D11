@@ -794,7 +794,9 @@ if (AcquiaDrupalEnvironmentDetector::isAhEnv()) {
     global $conf, $databases;
     $conf['acquia_hosting_settings_autoconnect'] = FALSE;
     if ($site_name == 'default') {
-      require "/var/www/site-php/$ah_group/$ah_group-settings.inc";
+      // Acquia MEO and Cloud IDE provide "-settings.common.inc" instead of "-settings.inc".
+      $ah_settings_file = "/var/www/site-php/$ah_group/$ah_group-settings.inc";
+      require file_exists($ah_settings_file) ? $ah_settings_file : "/var/www/site-php/$ah_group/$ah_group-settings.common.inc";
     } else {
       // Acquia Cloud does not support periods in db names.
       $safe_site_name = str_replace('.', '_', $site_name);

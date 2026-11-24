@@ -93,15 +93,9 @@ Between environments of the same Acquia application, the Cloud UI can copy the d
 
 ### 2b. Fresh install (no content)
 
-```bash
-drush site:install mecklenburg -y     # the profile's install hook sets the site UUID that config/default expects
-drush config:import -y
-drush config:import --partial --source=../config/fresh-install -y
-drush cache:rebuild
-drush user:login
-```
+Run `bash scripts/d11-fresh-install.sh` from the repo root. **It replaces the current database.** It installs the `mecklenburg` profile, sets the site UUID, enables themes and contrib/core modules first, imports `config/default`, then imports `config/fresh-install` with Config Ignore paused. Read the comments in the script for why each step is needed. Then log in with `drush user:login` (from `docroot/`).
 
-Run these from `docroot/` (or pass `--root`). On Site Factory, create new sites from the Factory UI instead of `site:install`.
+On Site Factory, create new sites from the Factory UI instead.
 
 After a fresh install:
 
@@ -109,7 +103,7 @@ After a fresh install:
 - Placed custom blocks whose block content does not exist yet show as broken or missing until that content is created.
 - Set the secrets above, then reindex search: `drush search-api:index`.
 
-These steps were checked against the code and config but not run end to end: the source IDE could not host a second database for a test install.
+This was tested on an Acquia Cloud IDE (Acquia MEO) on 2026-11-24. `settings.php` falls back to MEO's `<group>-settings.common.inc` when the classic `<group>-settings.inc` is missing.
 
 ## Local development (DDEV, optional)
 
