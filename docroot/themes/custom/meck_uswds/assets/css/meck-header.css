@@ -313,7 +313,7 @@ img.meck-brand__seal {
 }
 @media (min-width: 1024px) {
   .meck-tools {
-    margin-left: 0;
+    margin-left: auto;
   }
 }
 

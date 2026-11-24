@@ -277,7 +277,7 @@ img.meck-brand__seal {
   margin-left: auto;
 
   @include desktop {
-    margin-left: 0;
+    margin-left: auto; // Keep search and accessibility flush right even without a main menu.
   }
 }
 
