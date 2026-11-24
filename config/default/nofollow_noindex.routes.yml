@@ -1,2 +1,0 @@
-enable_nofollow: 1
-disable_routes: "/search\r\n/search/*"

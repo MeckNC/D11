@@ -79,3 +79,18 @@ cloneable_entities:
   - feeds_subscription
   - feeds_feed_type
   - client_config
+  - block_content_type
+  - block_content
+  - meck_color_group
+  - meck_color
+  - meck_type_style
+  - meck_font
+  - asset_injector_css
+  - asset_injector_js
+  - key
+  - key_config_override
+  - ai_guardrail
+  - ai_guardrail_set
+  - ai_prompt
+  - ai_file
+  - ai_prompt_type

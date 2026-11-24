@@ -7,7 +7,6 @@ dependencies:
     - core.entity_view_display.node.global.default
     - core.entity_view_display.node.page.default
     - core.entity_view_display.node.service.full
-    - entity_browser.browser.video_embed_browser
     - filter.format.filtered_html
     - filter.format.simple
     - node.type.blog
@@ -19,7 +18,6 @@ dependencies:
     - node.type.person
     - node.type.service
     - taxonomy.vocabulary.age_group
-    - taxonomy.vocabulary.article_type
     - taxonomy.vocabulary.categories
     - taxonomy.vocabulary.department
     - taxonomy.vocabulary.event_type
@@ -42,7 +40,7 @@ dependencies:
     - config_split
     - content_moderation
     - contextual
-    - entity_browser
+    - editoria11y
     - entity_clone
     - file
     - filter
@@ -56,8 +54,6 @@ dependencies:
     - redirect
     - reroute_email
     - responsive_preview
-    - rjsf
-    - rjsf_rich_text
     - scheduler
     - section_library
     - shield
@@ -76,14 +72,12 @@ permissions:
   - 'access content overview'
   - 'access contextual links'
   - 'access files overview'
-  - 'access filter formats jsonrpc'
   - 'access own webform configuration'
   - 'access responsive preview'
   - 'access site in maintenance mode'
   - 'access site reports'
   - 'access taxonomy overview'
   - 'access toolbar'
-  - 'access video_embed_browser entity browser pages'
   - 'access webform help'
   - 'access webform overview'
   - 'access webform submission user'
@@ -126,7 +120,6 @@ permissions:
   - 'create person content'
   - 'create service content'
   - 'create terms in age_group'
-  - 'create terms in article_type'
   - 'create terms in categories'
   - 'create terms in department'
   - 'create terms in event_type'
@@ -167,7 +160,6 @@ permissions:
   - 'delete own webform submission'
   - 'delete section library templates'
   - 'delete terms in age_group'
-  - 'delete terms in article_type'
   - 'delete terms in categories'
   - 'delete terms in department'
   - 'delete terms in event_type'
@@ -203,7 +195,6 @@ permissions:
   - 'edit own webform submission'
   - 'edit section library templates'
   - 'edit terms in age_group'
-  - 'edit terms in article_type'
   - 'edit terms in categories'
   - 'edit terms in department'
   - 'edit terms in event_type'
@@ -221,6 +212,8 @@ permissions:
   - 'edit webform variants'
   - 'export configuration'
   - 'import template from section library'
+  - 'mark as hidden in editoria11y'
+  - 'rebuild node access permissions'
   - 'revert all revisions'
   - 'revert blog revisions'
   - 'revert event revisions'
@@ -253,6 +246,7 @@ permissions:
   - 'view any unpublished content'
   - 'view any webform submission'
   - 'view blog revisions'
+  - 'view editoria11y checker'
   - 'view event revisions'
   - 'view facility revisions'
   - 'view global revisions'
@@ -263,7 +257,6 @@ permissions:
   - 'view own webform submission'
   - 'view page revisions'
   - 'view person revisions'
-  - 'view rjsf editor widgets'
   - 'view scheduled content'
   - 'view section library templates'
   - 'view service revisions'

@@ -1,0 +1,36 @@
+uuid: 016abdba-54a5-4129-be0c-8976f6072d98
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_typography.font.roboto
+_core:
+  default_config_hash: RsF6oDjYDDZUi8iui8Lh66prjbAgsJHwKK7Exlm3KVg
+id: h2
+label: H2
+element: h2
+font: roboto
+font_weight: 700
+font_style: normal
+text_transform: none
+text_decoration: none
+letter_spacing: '0'
+size_desktop: 2.49rem
+size_mobile: 2.24rem
+line_height_desktop: '1.257'
+line_height_mobile: '1.228'
+color: '#213F7D'
+color_token: county_2027/county_dark_blue
+spacing_before: '0'
+spacing_after: '0'
+max_width: none
+list_indent: ''
+list_marker: ''
+border: ''
+padding: ''
+focus_outline: ''
+background: ''
+text_align: start
+weight: 10
+hidden: false
+note: 'Figma has no H2. Values from the current meck theme build (h2, .meckco-heading-2): Roboto Bold, desktop 2.49rem / 1.257 (50px), mobile 2.24rem / 1.228 (44px), County Dark Blue #213F7D. Round 1: larger than H3, smaller than H1.'

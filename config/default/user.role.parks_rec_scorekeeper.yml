@@ -1,0 +1,26 @@
+uuid: 4931b917-4a10-46b9-9e24-eb35bd46b96c
+langcode: en
+status: true
+dependencies:
+  module:
+    - league_schedule
+    - navigation
+    - system
+    - toolbar
+    - tournament_bracket
+_core:
+  default_config_hash: zfInFrI44k5GtZaeUYMEZH5VWZf0u5XGig4UCUSMhlQ
+id: parks_rec_scorekeeper
+label: 'Parks & Rec scorekeeper'
+weight: 10
+is_admin: false
+permissions:
+  - 'access navigation'
+  - 'access toolbar'
+  - 'edit league game schedule'
+  - 'edit tournament game schedule'
+  - 'manage league scores'
+  - 'manage tournament scores'
+  - 'view league change log'
+  - 'view the administration theme'
+  - 'view tournament change log'

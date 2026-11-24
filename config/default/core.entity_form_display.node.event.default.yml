@@ -15,6 +15,7 @@ dependencies:
     - field.field.node.event.field_facility
     - field.field.node.event.field_image
     - field.field.node.event.field_metatag
+    - field.field.node.event.field_page_title_color
     - field.field.node.event.field_program_type
     - field.field.node.event.field_public_notice
     - field.field.node.event.field_summary
@@ -24,6 +25,7 @@ dependencies:
     - address
     - content_moderation
     - field_group
+    - meck_page_title_color
     - media_library
     - metatag
     - path
@@ -175,6 +177,12 @@ content:
     settings:
       sidebar: true
       use_details: true
+    third_party_settings: {  }
+  field_page_title_color:
+    type: meck_page_title_color
+    weight: 56
+    region: content
+    settings: {  }
     third_party_settings: {  }
   field_program_type:
     type: entity_reference_autocomplete

@@ -1,0 +1,23 @@
+uuid: a79f4f2e-972e-5d20-b241-c2dc4483dea7
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.layout_builder__layout
+    - node.type.meck_page
+  module:
+    - layout_builder
+_core:
+  default_config_hash: 5Cx4bInrrc5IH43dkwi-Utv6Q3HvdYeE5Hem4Kti9ks
+id: node.meck_page.layout_builder__layout
+field_name: layout_builder__layout
+entity_type: node
+bundle: meck_page
+label: Layout
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: layout_section

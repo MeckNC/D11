@@ -9,7 +9,7 @@ features:
   node_user_picture: true
 logo:
   path: 'public://mecknc.png'
-  use_default: false
+  use_default: true
 third_party_settings:
   shortcut:
     module_link: true

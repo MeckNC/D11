@@ -235,14 +235,6 @@ display:
             multiple: false
             remember_roles:
               authenticated: authenticated
-              administrator: '0'
-              developer: '0'
-              site_builder: '0'
-              content_administrator: '0'
-              content_author: '0'
-              content_editor: '0'
-              user_administrator: '0'
-              anonymous: '0'
           is_grouped: false
           group_info:
             label: ''
@@ -282,9 +274,6 @@ display:
             multiple: false
             remember_roles:
               authenticated: authenticated
-              anonymous: '0'
-              content_editor: '0'
-              administrator: '0'
           is_grouped: false
           group_info:
             label: ''
@@ -614,6 +603,7 @@ display:
           empty_table: false
           caption: ''
           description: ''
+          class: ''
       row:
         type: fields
         options:
@@ -672,8 +662,9 @@ display:
       display_extenders: {  }
       path: admin/content/media-dam-widget-table
     cache_metadata:
-      max-age: 43200
+      max-age: -1
       contexts:
+        - 'languages:language_content'
         - 'languages:language_interface'
         - url
         - url.query_args

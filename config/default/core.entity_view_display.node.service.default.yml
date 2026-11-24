@@ -8,6 +8,7 @@ dependencies:
     - field.field.node.service.field_exclude_from_search
     - field.field.node.service.field_image
     - field.field.node.service.field_metatag
+    - field.field.node.service.field_page_title_color
     - field.field.node.service.field_program_type
     - field.field.node.service.field_service_facility
     - field.field.node.service.field_service_type
@@ -34,14 +35,7 @@ third_party_settings:
   layout_builder_restrictions:
     allowed_block_categories: {  }
     entity_view_mode_restriction:
-      allowed_layouts:
-        - 'datum_section:card_container'
-        - 'datum_section:four_column'
-        - 'datum_section:full-width'
-        - 'datum_section:grid'
-        - 'datum_section:one_column'
-        - 'datum_section:three_column'
-        - 'datum_section:two_column'
+      allowed_layouts: {  }
       denylisted_blocks: {  }
       allowlisted_blocks:
         'Lists (Views)':
@@ -64,14 +58,7 @@ third_party_settings:
         - Views
         - core
     entity_view_mode_restriction_by_region:
-      allowed_layouts:
-        - 'datum_section:card_container'
-        - 'datum_section:four_column'
-        - 'datum_section:full-width'
-        - 'datum_section:grid'
-        - 'datum_section:one_column'
-        - 'datum_section:three_column'
-        - 'datum_section:two_column'
+      allowed_layouts: {  }
       allowlisted_blocks: null
       denylisted_blocks: null
 id: node.service.default
@@ -162,6 +149,7 @@ content:
     region: content
 hidden:
   field_exclude_from_search: true
+  field_page_title_color: true
   langcode: true
   layout_builder__layout: true
   search_api_excerpt: true

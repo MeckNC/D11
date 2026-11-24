@@ -1,6 +1,6 @@
 uuid: b99936d3-c5d2-47c2-81f6-e7d72b7f3189
 langcode: en
-status: true
+status: false
 dependencies:
   config:
     - core.entity_view_mode.node.search_index
@@ -31,8 +31,9 @@ dependencies:
     - field.storage.node.field_summary
     - field.storage.taxonomy_term.field_department_url
     - field.storage.taxonomy_term.field_image
-    - search_api.server.searchstax_studio_dev_server
+    - search_api.server.searchstax_studio_stage_server
   module:
+    - ''
     - file
     - meck_search
     - media
@@ -95,7 +96,7 @@ _core:
 id: content
 name: Content
 description: 'An index of all content in your site.'
-read_only: false
+read_only: true
 field_settings:
   aggregated_date:
     label: 'Aggregated date'
@@ -904,4 +905,4 @@ options:
   delete_on_fail: false
   index_directly: true
   track_changes_in_references: true
-server: searchstax_studio_dev_server
+server: searchstax_studio_stage_server

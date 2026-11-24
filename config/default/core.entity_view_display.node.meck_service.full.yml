@@ -1,0 +1,276 @@
+uuid: 421935be-78b6-5372-abf9-5d8f7c1f3c8f
+langcode: en
+status: false
+dependencies:
+  config:
+    - core.entity_view_mode.node.full
+    - field.field.node.meck_service.field_age_group
+    - field.field.node.meck_service.field_department
+    - field.field.node.meck_service.field_exclude_from_search
+    - field.field.node.meck_service.field_image
+    - field.field.node.meck_service.field_metatag
+    - field.field.node.meck_service.field_program_type
+    - field.field.node.meck_service.field_service_facility
+    - field.field.node.meck_service.field_service_type
+    - field.field.node.meck_service.field_summary
+    - field.field.node.meck_service.field_user_type
+    - field.field.node.meck_service.layout_builder__layout
+    - node.type.meck_service
+  module:
+    - layout_builder
+    - layout_builder_restrictions
+    - meck_layouts
+    - metatag
+    - user
+third_party_settings:
+  layout_builder:
+    enabled: true
+    allow_custom: true
+    sections:
+      -
+        layout_id: meck_one_column
+        layout_settings:
+          label: ''
+          context_mapping: {  }
+          bg_color: ''
+          spacing_outer: md
+          spacing_inner: remove
+        components:
+          8f08db9c-f235-5830-90ef-3158cb0990e6:
+            uuid: 8f08db9c-f235-5830-90ef-3158cb0990e6
+            region: column_one
+            configuration:
+              id: 'extra_field_block:node:meck_service:links'
+              label_display: '0'
+              context_mapping:
+                entity: layout_builder.entity
+            weight: 1
+            additional: {  }
+          e7e93e59-bb50-5983-8ac7-b12523384c46:
+            uuid: e7e93e59-bb50-5983-8ac7-b12523384c46
+            region: column_one
+            configuration:
+              id: 'field_block:node:meck_service:field_summary'
+              label_display: '0'
+              context_mapping:
+                entity: layout_builder.entity
+              formatter:
+                type: basic_string
+                label: above
+                settings: {  }
+                third_party_settings: {  }
+            weight: 2
+            additional: {  }
+          8c543eae-171d-5974-9e72-5e6100f39d26:
+            uuid: 8c543eae-171d-5974-9e72-5e6100f39d26
+            region: column_one
+            configuration:
+              id: 'field_block:node:meck_service:field_image'
+              label_display: '0'
+              context_mapping:
+                entity: layout_builder.entity
+              formatter:
+                type: entity_reference_entity_view
+                label: above
+                settings:
+                  view_mode: default
+                  link: false
+                third_party_settings: {  }
+            weight: 3
+            additional: {  }
+          95484cca-c071-5906-b001-76d110dfc3a1:
+            uuid: 95484cca-c071-5906-b001-76d110dfc3a1
+            region: column_one
+            configuration:
+              id: 'field_block:node:meck_service:field_age_group'
+              label_display: '0'
+              context_mapping:
+                entity: layout_builder.entity
+              formatter:
+                type: entity_reference_label
+                label: above
+                settings:
+                  link: true
+                third_party_settings: {  }
+            weight: 4
+            additional: {  }
+          c7aea88e-bddf-5f47-8873-6a0c9f900cfb:
+            uuid: c7aea88e-bddf-5f47-8873-6a0c9f900cfb
+            region: column_one
+            configuration:
+              id: 'field_block:node:meck_service:field_department'
+              label_display: '0'
+              context_mapping:
+                entity: layout_builder.entity
+              formatter:
+                type: entity_reference_label
+                label: above
+                settings:
+                  link: true
+                third_party_settings: {  }
+            weight: 5
+            additional: {  }
+          00a8ff5e-6371-5c20-b56b-7ca04dc0acd2:
+            uuid: 00a8ff5e-6371-5c20-b56b-7ca04dc0acd2
+            region: column_one
+            configuration:
+              id: 'field_block:node:meck_service:field_program_type'
+              label_display: '0'
+              context_mapping:
+                entity: layout_builder.entity
+              formatter:
+                type: entity_reference_label
+                label: above
+                settings:
+                  link: true
+                third_party_settings: {  }
+            weight: 6
+            additional: {  }
+          7b8302f3-4f92-5ad0-8ece-a511f8ee8a0c:
+            uuid: 7b8302f3-4f92-5ad0-8ece-a511f8ee8a0c
+            region: column_one
+            configuration:
+              id: 'field_block:node:meck_service:field_user_type'
+              label_display: '0'
+              context_mapping:
+                entity: layout_builder.entity
+              formatter:
+                type: entity_reference_label
+                label: above
+                settings:
+                  link: true
+                third_party_settings: {  }
+            weight: 7
+            additional: {  }
+          61c9b597-4511-5981-b7ba-e995faf34488:
+            uuid: 61c9b597-4511-5981-b7ba-e995faf34488
+            region: column_one
+            configuration:
+              id: 'field_block:node:meck_service:field_metatag'
+              label_display: '0'
+              context_mapping:
+                entity: layout_builder.entity
+              formatter:
+                type: metatag_empty_formatter
+                label: above
+                settings: {  }
+                third_party_settings: {  }
+            weight: 8
+            additional: {  }
+        third_party_settings: {  }
+  layout_builder_restrictions:
+    allowed_block_categories: {  }
+    entity_view_mode_restriction:
+      allowed_layouts:
+        - meck_full_width
+        - meck_one_column
+        - meck_two_column
+        - meck_three_column
+        - meck_four_column
+        - meck_card_container
+      denylisted_blocks: {  }
+      allowlisted_blocks:
+        'Lists (Views)':
+          - 'views_block:event_listing-block_2'
+      restricted_categories:
+        - Accessibility
+        - 'Chaos Tools'
+        - 'Content fields'
+        - Devel
+        - 'Dynamic components'
+        - Facets
+        - Forms
+        - Menus
+        - 'Moderation Dashboard'
+        - 'React JSONSchema Form'
+        - 'Responsive Preview'
+        - 'Social Media Links Block'
+        - System
+        - User
+        - Views
+        - core
+    entity_view_mode_restriction_by_region:
+      allowed_layouts:
+        - meck_full_width
+        - meck_one_column
+        - meck_two_column
+        - meck_three_column
+        - meck_four_column
+        - meck_card_container
+      allowlisted_blocks: null
+      denylisted_blocks: null
+_core:
+  default_config_hash: YN65C_CweF93CFBiXG4yK-kl0IJRvYMJGoeoLtNyGAs
+id: node.meck_service.full
+targetEntityType: node
+bundle: meck_service
+mode: full
+content:
+  field_age_group:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 104
+    region: content
+  field_department:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 105
+    region: content
+  field_image:
+    type: entity_reference_entity_view
+    label: above
+    settings:
+      view_mode: default
+      link: false
+    third_party_settings: {  }
+    weight: 103
+    region: content
+  field_metatag:
+    type: metatag_empty_formatter
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 108
+    region: content
+  field_program_type:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 106
+    region: content
+  field_summary:
+    type: basic_string
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 102
+    region: content
+  field_user_type:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 107
+    region: content
+  links:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 100
+    region: content
+hidden:
+  content_moderation_control: true
+  field_exclude_from_search: true
+  field_service_facility: true
+  field_service_type: true
+  langcode: true
+  layout_builder__layout: true
+  search_api_excerpt: true

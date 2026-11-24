@@ -1,0 +1,22 @@
+uuid: 3c4ecf57-299e-406c-adcc-a5b8db241806
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_budget_book
+    - system
+    - toolbar
+  enforced:
+    module:
+      - meck_budget_book
+_core:
+  default_config_hash: gEjMTfYlk6tBz_HiBXM_Qat9oAtIlpviYmNbclaWA8Q
+id: budget_editor
+label: 'Budget editor'
+weight: 10
+is_admin: false
+permissions:
+  - 'access administration pages'
+  - 'access toolbar'
+  - 'administer budget book'
+  - 'view the administration theme'

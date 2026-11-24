@@ -31,13 +31,7 @@ third_party_settings:
   layout_builder_restrictions:
     allowed_block_categories: {  }
     entity_view_mode_restriction:
-      allowed_layouts:
-        - 'datum_section:card_container'
-        - 'datum_section:four_column'
-        - 'datum_section:full-width'
-        - 'datum_section:one_column'
-        - 'datum_section:three_column'
-        - 'datum_section:two_column'
+      allowed_layouts: {  }
       denylisted_blocks: {  }
       allowlisted_blocks:
         'Content fields':
@@ -64,13 +58,7 @@ third_party_settings:
         - Views
         - core
     entity_view_mode_restriction_by_region:
-      allowed_layouts:
-        - 'datum_section:card_container'
-        - 'datum_section:four_column'
-        - 'datum_section:full-width'
-        - 'datum_section:one_column'
-        - 'datum_section:three_column'
-        - 'datum_section:two_column'
+      allowed_layouts: {  }
       allowlisted_blocks: null
       denylisted_blocks: null
 id: node.blog.default
