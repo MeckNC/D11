@@ -1,0 +1,24 @@
+uuid: b78d08a0-a054-4f97-a3cf-72265f66957d
+langcode: en
+status: true
+dependencies:
+  module:
+    - collapsiblock
+    - system
+  theme:
+    - meck
+third_party_settings:
+  collapsiblock:
+    collapse_action: 0
+id: messages
+theme: meck
+region: content
+weight: -9
+provider: null
+plugin: system_messages_block
+settings:
+  id: system_messages_block
+  label: Messages
+  label_display: '0'
+  provider: system
+visibility: {  }

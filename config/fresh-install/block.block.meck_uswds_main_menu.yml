@@ -1,0 +1,25 @@
+uuid: b9f7cf89-3986-4f56-8b45-79e994f008b8
+langcode: en
+status: true
+dependencies:
+  config:
+    - system.menu.main
+  module:
+    - system
+  theme:
+    - meck_uswds
+id: meck_uswds_main_menu
+theme: meck_uswds
+region: header_main_nav
+weight: 0
+provider: null
+plugin: 'system_menu_block:main'
+settings:
+  id: 'system_menu_block:main'
+  label: 'Main navigation'
+  label_display: '0'
+  provider: system
+  level: 1
+  depth: 0
+  expand_all_items: true
+visibility: {  }

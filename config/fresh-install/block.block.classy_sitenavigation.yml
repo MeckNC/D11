@@ -1,0 +1,33 @@
+uuid: 349bea32-ccf5-483a-8577-46036a504499
+langcode: en
+status: true
+dependencies:
+  config:
+    - system.menu.site-navigation
+  module:
+    - collapsiblock
+    - system
+  theme:
+    - classy
+third_party_settings:
+  collapsiblock:
+    collapse_action: 0
+id: classy_sitenavigation
+theme: classy
+region: sidebar_first
+weight: -14
+provider: null
+plugin: 'system_menu_block:site-navigation'
+settings:
+  id: 'system_menu_block:site-navigation'
+  label: 'Site navigation'
+  label_display: '0'
+  provider: system
+  level: 2
+  depth: null
+  expand_all_items: false
+visibility:
+  request_path:
+    id: request_path
+    negate: true
+    pages: "/search\r\n/search?*"

@@ -1,0 +1,32 @@
+uuid: 539a6767-db97-4884-84a2-86365740f7e1
+langcode: en
+status: true
+dependencies:
+  config:
+    - facets.facet.content_type
+  module:
+    - collapsiblock
+    - facets
+    - system
+  theme:
+    - classy
+third_party_settings:
+  collapsiblock:
+    collapse_action: 2
+id: classy_contenttype
+theme: classy
+region: content
+weight: -7
+provider: null
+plugin: 'facet_block:content_type'
+settings:
+  id: 'facet_block:content_type'
+  label: 'By Content Type'
+  label_display: visible
+  provider: facets
+  block_id: contenttype
+visibility:
+  request_path:
+    id: request_path
+    negate: false
+    pages: "/search\r\n/search*"

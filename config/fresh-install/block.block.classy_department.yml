@@ -1,0 +1,32 @@
+uuid: 652ee95f-ea96-4386-9eec-68489d7a3349
+langcode: en
+status: true
+dependencies:
+  config:
+    - facets.facet.department
+  module:
+    - collapsiblock
+    - facets
+    - system
+  theme:
+    - classy
+third_party_settings:
+  collapsiblock:
+    collapse_action: 3
+id: classy_department
+theme: classy
+region: content
+weight: -6
+provider: null
+plugin: 'facet_block:department'
+settings:
+  id: 'facet_block:department'
+  label: 'By Department'
+  label_display: visible
+  provider: facets
+  block_id: department
+visibility:
+  request_path:
+    id: request_path
+    negate: false
+    pages: "/search\r\n/search*"

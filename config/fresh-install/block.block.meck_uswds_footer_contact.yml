@@ -1,0 +1,53 @@
+uuid: 784667f8-b099-424f-a17d-c8bb467fcbf1
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_footer_blocks
+  theme:
+    - meck_uswds
+_core:
+  default_config_hash: '-eDabdbSiLqmT290qPiqwHPFg1LiyCBhpM8XC-mFnOI'
+id: meck_uswds_footer_contact
+theme: meck_uswds
+region: footer_about
+weight: 0
+provider: null
+plugin: meck_office_location
+settings:
+  id: meck_office_location
+  label: 'Meck office location'
+  label_display: '0'
+  provider: meck_footer_blocks
+  title: 'Contact Us'
+  locations:
+    -
+      label: 'Business Office 1'
+      address1: 'Charlotte-Mecklenburg Government Center'
+      address2: '600 E. Fourth St.'
+      city: Charlotte
+      state: NC
+      zipcode: '28202'
+      url: ''
+    -
+      label: 'Business Office 2'
+      address1: 'Charlotte-Mecklenburg Government Center'
+      address2: '600 E. Fourth St.'
+      city: Charlotte
+      state: NC
+      zipcode: '28202'
+      url: ''
+    -
+      label: ''
+      address1: ''
+      address2: ''
+      city: ''
+      state: ''
+      zipcode: ''
+      url: ''
+  hours_label: 'Business Hours'
+  hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+  contact_label: 'Contact Info'
+  phone: ''
+  email: ''
+visibility: {  }

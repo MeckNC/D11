@@ -1,0 +1,24 @@
+uuid: 73183a14-58f0-49d5-9f55-453f31656e7e
+langcode: en
+status: true
+dependencies:
+  module:
+    - collapsiblock
+    - meck_regions
+  theme:
+    - meck
+third_party_settings:
+  collapsiblock:
+    collapse_action: 0
+id: countyfootersecondary
+theme: meck
+region: hidden
+weight: -11
+provider: null
+plugin: remote_county_footer_secondary
+settings:
+  id: remote_county_footer_secondary
+  label: 'County: Footer secondary'
+  label_display: '0'
+  provider: meck_regions
+visibility: {  }

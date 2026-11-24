@@ -1,0 +1,24 @@
+uuid: 894c5cf8-a83e-4f11-8aa9-539cb3de7943
+langcode: en
+status: true
+dependencies:
+  module:
+    - collapsiblock
+    - gtranslate
+  theme:
+    - meck
+third_party_settings:
+  collapsiblock:
+    collapse_action: 0
+id: gtranslate
+theme: meck
+region: header_right
+weight: -7
+provider: null
+plugin: gtranslate_block
+settings:
+  id: gtranslate_block
+  label: GTranslate
+  label_display: '0'
+  provider: gtranslate
+visibility: {  }

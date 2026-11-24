@@ -1,0 +1,15 @@
+_core:
+  default_config_hash: l58O_yEXSo-SeJi19LXdzTU1tNJG3lmnIhCitRkM1tk
+langcode: en
+uuid: 28bf4311-cff7-4e17-9bea-5f4bc80b393f
+name: 'Mecklenburg County Government'
+mail: no-reply@mecknc.gov
+slogan: 'Mecklenburg County is a community of pride and choice for people to LIVE, LEARN, WORK and RECREATE.'
+page:
+  403: ''
+  404: ''
+  front: /user/login
+admin_compact_mode: false
+weight_select_max: 100
+default_langcode: en
+mail_notification: null

@@ -1,0 +1,23 @@
+uuid: acf963d3-7906-46bf-b2a8-ccd2b7911d69
+langcode: en
+status: true
+dependencies:
+  module:
+    - collapsiblock
+  theme:
+    - classy
+third_party_settings:
+  collapsiblock:
+    collapse_action: 0
+id: classy_primaryadminactions
+theme: classy
+region: content
+weight: -6
+provider: null
+plugin: local_actions_block
+settings:
+  id: local_actions_block
+  label: 'Primary admin actions'
+  label_display: '0'
+  provider: core
+visibility: {  }

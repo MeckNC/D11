@@ -1,0 +1,37 @@
+uuid: f12c9e44-d309-4100-8879-748102f5085d
+langcode: en
+status: false
+dependencies:
+  module:
+    - collapsiblock
+    - node
+  theme:
+    - uswds
+third_party_settings:
+  collapsiblock:
+    collapse_action: 0
+_core:
+  default_config_hash: beMZN25xRUiJS0L9ZB4kzrilZfUqNUOO4fASJQBZK_o
+id: uswds_pagetitle
+theme: uswds
+region: content
+weight: -10
+provider: null
+plugin: page_title_block
+settings:
+  id: page_title_block
+  label: 'Page title'
+  label_display: '0'
+  provider: core
+  base_route_title: false
+visibility:
+  'entity_bundle:node':
+    id: 'entity_bundle:node'
+    negate: false
+    context_mapping:
+      node: '@node.node_route_context:node'
+    bundles:
+      blog: blog
+      event: event
+      facility: facility
+      person: person

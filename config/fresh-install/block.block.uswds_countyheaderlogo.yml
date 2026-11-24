@@ -1,0 +1,24 @@
+uuid: 89cc2aef-ec59-4ca8-90fc-7a802064e62b
+langcode: en
+status: false
+dependencies:
+  module:
+    - collapsiblock
+    - meck_regions
+  theme:
+    - uswds
+third_party_settings:
+  collapsiblock:
+    collapse_action: 0
+id: uswds_countyheaderlogo
+theme: uswds
+region: header_top
+weight: 0
+provider: null
+plugin: remote_county_header_logo
+settings:
+  id: remote_county_header_logo
+  label: 'County: Header logo'
+  label_display: '0'
+  provider: meck_regions
+visibility: {  }
