@@ -1,0 +1,8 @@
+top_bar:
+  version: 1.0.0
+  css:
+    component:
+      css/meck-moderation-bar.css: {}
+  dependencies:
+    - core/drupal.dialog.ajax
+    - moderation_sidebar/main

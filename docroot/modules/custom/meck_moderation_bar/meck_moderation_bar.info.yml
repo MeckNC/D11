@@ -1,0 +1,11 @@
+name: 'Meck moderation bar'
+type: module
+description: 'Adds "Draft available" / "View published", the workflow state (opens Moderation Sidebar to change it) and "Unsaved layout changes" to the Navigation top bar on content pages, including Layout Builder.'
+core_version_requirement: ^11.1
+package: 'Custom'
+version: '1.0.0'
+dependencies:
+  - drupal:navigation
+  - drupal:content_moderation
+  - drupal:layout_builder
+  - moderation_sidebar:moderation_sidebar
