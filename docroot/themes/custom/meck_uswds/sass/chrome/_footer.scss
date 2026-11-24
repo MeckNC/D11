@@ -17,7 +17,8 @@
     outline-offset: 2px !important;
   }
 
-  a:any-link:not(.meck-subscribe__link) {
+  // Social links have their own hover (a filled white circle, no underline).
+  a:any-link:not(.meck-subscribe__link, .meck-social__link) {
     color: $white;
     text-decoration: none;
 
@@ -164,13 +165,24 @@
   border-radius: 50%;
   text-decoration: none;
 
+  &,
+  &:visited {
+    color: $white;
+  }
+
+  // Hover and keyboard focus flip the colors: a solid white circle with the
+  // icon in the footer navy (about 12:1 contrast). Focus keeps the footer's
+  // white outline.
   &:hover,
   &:focus-visible {
     border-color: $white;
+    background: $white;
+    color: $footer-a;
+    text-decoration: none;
   }
 
-  &:hover {
-    background: rgba(255, 255, 255, 0.12);
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
   }
 
   @include footer-phone {
