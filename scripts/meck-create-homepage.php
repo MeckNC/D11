@@ -18,8 +18,10 @@
  * Re-running updates the same page (found by its path alias /home) instead of
  * creating another one. It publishes the page, hides the page title band (the
  * hero heading is the H1) and sets the page as the site front page.
- * The News and Events listings show this site's own news and event pages, so
- * they stay empty until that content exists.
+ * The News and Events listings read the Search API "content" index (this
+ * site's own news and event pages). They render nothing, and Drupal shows
+ * "Cannot search on a disabled index", where that index is disabled (for
+ * example the Acquia IDE, whose SearchStax server is off) or empty.
  */
 
 use Drupal\Component\Uuid\Php as Uuid;
@@ -140,16 +142,21 @@ $cards = [];
 foreach ($commissioners as [$name, $seat, $year, $slug]) {
   $cards[] = $card($name, "$seat. First elected in $year.", "About $name", "https://bocc.mecknc.gov/$slug");
 }
-$bocc = $component('meck_cta', 'meck_cta', 'County Commissioners', [
-  'data' => [
-    'columns' => '3',
-    'heading_level' => '3',
-    'cards' => $cards,
-  ],
-]);
+// CTA cards hold at most CtaData::MAX_CARDS (6) cards, so the nine
+// commissioners take two blocks, both 3 per row, that read as one grid.
+$bocc = [];
+foreach (array_chunk($cards, CtaData::MAX_CARDS) as $n => $chunk) {
+  $bocc[] = $component('meck_cta', 'meck_cta', 'County Commissioners ' . ($n + 1), [
+    'data' => [
+      'columns' => '3',
+      'heading_level' => '3',
+      'cards' => $chunk,
+    ],
+  ]);
+}
 
 $sections = [];
-foreach ([[$hero], [$news], [$events], [$mecktv], [$hiring], [$intro, $bocc]] as $i => $components) {
+foreach ([[$hero], [$news], [$events], [$mecktv], [$hiring], [$intro, ...$bocc]] as $i => $components) {
   $section = new Section('meck_one_column', ['label' => '']);
   foreach ($components as $weight => $c) {
     $c->setWeight($weight);
