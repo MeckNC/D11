@@ -804,19 +804,18 @@ display:
           break_phrase: true
           not: 0
       filters:
-        ss_type:
-          id: ss_type
+        type:
+          id: type
           table: search_api_index_content
-          field: ss_type
+          field: type
           relationship: none
           group_type: group
           admin_label: ''
-          plugin_id: search_api_string
-          operator: '='
+          plugin_id: search_api_options
+          operator: or
           value:
-            min: ''
-            max: ''
-            value: event
+            event: event
+            meck_event: meck_event
           group: 1
           exposed: false
           expose:
@@ -833,9 +832,7 @@ display:
             multiple: false
             remember_roles:
               authenticated: authenticated
-            min_placeholder: ''
-            max_placeholder: ''
-            placeholder: ''
+            reduce: false
           is_grouped: false
           group_info:
             label: ''
@@ -848,6 +845,7 @@ display:
             default_group: All
             default_group_multiple: {  }
             group_items: {  }
+          reduce_duplicates: false
         published:
           id: published
           table: search_api_index_content
