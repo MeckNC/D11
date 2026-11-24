@@ -8,8 +8,8 @@ features:
   favicon: true
   node_user_picture: true
 logo:
-  path: 'public://mecknc.png'
-  use_default: true
+  path: themes/custom/meck/images/mecknc_logo_seal.svg
+  use_default: false
 third_party_settings:
   shortcut:
     module_link: true
