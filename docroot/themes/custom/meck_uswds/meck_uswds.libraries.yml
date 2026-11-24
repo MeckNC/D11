@@ -55,7 +55,7 @@ header:
     - uswds/uswds
     - meck_uswds/banner
 footer-v2:
-  version: '1.0.8'
+  version: '1.0.9'
   css:
     component:
       assets/css/meck-footer.css: {}
@@ -65,6 +65,9 @@ footer-v2:
     - core/drupal
     - core/once
     - uswds/uswds
+    # Social link icons are Font Awesome Brands glyphs, also in county markup
+    # that department sites show. A page downloads only the woff2 files it uses.
+    - meck_fontawesome/webfont
 footer:
   dependencies:
     - meck_uswds/footer-v2

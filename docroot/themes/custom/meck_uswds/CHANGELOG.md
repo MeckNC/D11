@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.44
+
+- Footer social icons are now Font Awesome Brands glyphs from the self-hosted meck_fontawesome webfont (linkedin-in, x-twitter, facebook-f, instagram, youtube and threads), not inline SVG. Each link still has the accessible name "Mecklenburg County on <network>", and the glyph is `aria-hidden`.
+- `meck_uswds/footer-v2` depends on `meck_fontawesome/webfont`, so department sites that show the county's social markup also load the font.
+
+## 1.0.43
+
+- Footer contact: add 12px above each office and Business Hours after the first entry (`dd + dt`).
+- Footer social links: reduce the desktop gap from 16px to 6px, so all six icons fit on one line in the 230px brand column. Targets stay 32×32px, above the 24×24px minimum in WCAG 2.2 SC 2.5.8 (Target Size, Minimum). The phone layout is unchanged: 36px targets with a 12px gap.
+
 ## 1.0.42
 
 - Stop adding the USWDS accordion button class to Layout Builder, Gin, and admin details summaries, such as Revision information in the Gin sidebar. Gin Layout Builder renders these details without the USWDS accordion wrapper, so USWDS accordion init threw an error and stopped later scripts. The toolbar Save button did nothing and the toolbar stayed loading. Public details and accordions keep USWDS styles.
