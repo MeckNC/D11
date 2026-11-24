@@ -1,0 +1,70 @@
+/**
+ * @file
+ * Off-canvas checkbox for hiding a Layout Builder block.
+ *
+ * 1.0.1: the group sets its own text colors. The Layout Builder tray is dark
+ * with light text, so on this light box the label and help text were too
+ * light (WCAG 1.4.3).
+ * 1.0.2: MeckNC Colors only. Box County 2027 White #ffffff, text County 2020
+ * Black #333333 (12.6:1), help County 2020 Dark Grey #5d594d (7.0:1), "New"
+ * tag County 2027 County Dark Blue #213f7d with white text (10.6:1), outline
+ * Poppy Red (adjusted) #d93838.
+ */
+
+#drupal-off-canvas-wrapper .meck-lb-hide-toggle,
+.meck-lb-hide-toggle {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem 0.25rem;
+  border: 1px solid #d93838;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #333333;
+}
+
+#drupal-off-canvas-wrapper .meck-lb-hide-toggle label,
+.meck-lb-hide-toggle label,
+#drupal-off-canvas-wrapper .meck-lb-hide-toggle .option,
+.meck-lb-hide-toggle .option,
+#drupal-off-canvas-wrapper .meck-lb-hide-toggle .form-item__label,
+.meck-lb-hide-toggle .form-item__label {
+  color: #333333;
+}
+
+#drupal-off-canvas-wrapper .meck-lb-hide-toggle .description,
+.meck-lb-hide-toggle .description,
+#drupal-off-canvas-wrapper .meck-lb-hide-toggle .form-item__description,
+.meck-lb-hide-toggle .form-item__description {
+  color: #5d594d;
+}
+
+#drupal-off-canvas-wrapper .meck-lb-hide-toggle__new,
+.meck-lb-hide-toggle__new {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 4px;
+  background: #213f7d;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+@media (forced-colors: active) {
+  #drupal-off-canvas-wrapper .meck-lb-hide-toggle,
+  .meck-lb-hide-toggle {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  #drupal-off-canvas-wrapper .meck-lb-hide-toggle__new,
+  .meck-lb-hide-toggle__new {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+}

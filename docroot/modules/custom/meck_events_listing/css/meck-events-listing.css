@@ -1,0 +1,533 @@
+/**
+ * @file
+ * Meck Events Listing (meck_events_listing 1.0.2).
+ *
+ * Source: the approved card and grid CSS (/workspace/events-grid-mock/css/
+ * styles.css, Figma P6cdTLB4o4MKf3zLsho4dK node 15:750), scoped to
+ * .meck-events-listing. Page-level mock rules (body, header, h1, skip link,
+ * event page) are not carried over. Every color is a Meck Colors token with
+ * the approved hex as its fallback. Phones are 48rem and below.
+ *
+ * Added beyond the mock (listed in BUILD-NOTES.md):
+ * - Card title is a heading with the event link; the link covers the card
+ *   (stretched ::after) and :focus-within gets the hover tint.
+ * - Selected date (Mike, Nov 20 10:03 PM): Periwinkle light-6 tint
+ *   (Navy text 13.3:1) and a 6px Navy left
+ *   stroke (today keeps the approved 3px).
+ * - Month Previous/Next use .meck-button (meck_buttons/buttons) and its
+ *   focus ring; icons are meck_fontawesome webfont glyphs.
+ * 1.0.1 (Mike, Nov 21 2026):
+ * - No Hybrid styles: no existing Event field can say Hybrid.
+ * - Optional card image area (existing Image field) at the top of the card.
+ * - Card-grid columns 2, 3 or 4 (wide screens); 2 at 64rem and below,
+ *   1 at 48rem and below (phones, 320px, 200% zoom). Long words wrap.
+ */
+
+.meck-events-listing {
+  --mel-navy: var(--meck-county-2027-navy, #001E62);
+  --mel-white: var(--meck-county-2027-white, #FFFFFF);
+  --mel-black: var(--meck-county-2020-black, #333333);
+  --mel-faded-purple: var(--meck-county-2020-faded-purple, #F5F5FA);
+  --mel-white-dark-1: var(--meck-county-2027-white-dark-1, #E5E5E5);
+  --mel-selected: var(--meck-county-2027-periwinkle-light-6, #E6ECF6);
+}
+
+.meck-events-listing [hidden] {
+  display: none !important;
+}
+
+/* Meck Buttons focus ring: 2px white inside, 2px navy outside. */
+.meck-events-listing :focus-visible {
+  outline: 2px solid var(--mel-navy);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--mel-white);
+}
+
+.meck-events-listing .toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.meck-events-listing .view-toggle,
+.meck-events-listing .month-nav,
+.meck-events-listing .week-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.meck-events-listing .chrome-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  min-height: 2.75rem; /* 44px */
+  border: 2px solid var(--mel-navy);
+  border-radius: 0;
+  background: var(--mel-white);
+  color: var(--mel-navy);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.meck-events-listing .chrome-btn[aria-pressed="true"],
+.meck-events-listing .chrome-btn[aria-current="true"] {
+  background: var(--mel-navy);
+  color: var(--mel-white);
+}
+
+.meck-events-listing .month-nav .meck-button {
+  gap: 0.5rem;
+}
+
+.meck-events-listing .month-label,
+.meck-events-listing .week-label {
+  min-width: 12ch;
+  margin: 0;
+  text-align: center;
+  color: var(--mel-navy);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Event cards: Figma node 15:750, Events listing cards. */
+.meck-events-listing .event-list {
+  --mel-cols: 3;
+  display: grid;
+  grid-template-columns: repeat(var(--mel-cols), minmax(0, 1fr));
+  gap: 50px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meck-events-listing .event-list--cols-2 {
+  --mel-cols: 2;
+}
+
+.meck-events-listing .event-list--cols-4 {
+  --mel-cols: 4;
+}
+
+.meck-events-listing .event-list > li {
+  margin: 0;
+  padding: 0;
+}
+
+.meck-events-listing .event-list--stack {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.meck-events-listing .event-list--stack .event-card {
+  min-height: 0;
+}
+
+.meck-events-listing .event-card {
+  --card-accent: var(--meck-county-2027-teal, #337687);
+  --card-tint: var(--meck-county-2020-overlay-gray, #F5F5F6);
+  --card-title: var(--meck-county-2027-county-dark-blue, #213F7D);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 17rem;
+  overflow: hidden;
+  border: 2px solid var(--card-accent);
+  border-radius: 12px;
+  background: var(--mel-white);
+  color: var(--card-accent);
+  text-decoration: none;
+}
+
+.meck-events-listing .event-card:hover,
+.meck-events-listing .event-card:focus-within {
+  background: var(--card-tint);
+}
+
+.meck-events-listing .event-card__image {
+  flex: 0 0 auto;
+  height: 9.9375rem; /* 159px, the Datum card image height */
+  overflow: hidden;
+}
+
+.meck-events-listing .event-card__image img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+}
+
+.meck-events-listing .event-card__title {
+  display: block;
+  margin: 1.25rem 1.25rem 0;
+  color: var(--card-title);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.meck-events-listing .event-card__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Stretch the title link and keep the facility links above it. */
+.meck-events-listing .event-card__title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.meck-events-listing .event-card__location a {
+  position: relative;
+  color: inherit;
+  text-decoration: underline;
+}
+
+.meck-events-listing .event-card__title::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 1px;
+  margin: 0.85rem 0 1rem;
+  background: var(--meck-county-2027-county-blue-light-6, #A9B2C9);
+}
+
+.meck-events-listing .event-card__meta {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0 1.25rem 0.65rem;
+  color: var(--card-accent);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.meck-events-listing .event-card__meta > span {
+  min-width: 0;
+}
+
+.meck-events-listing .event-card__meta:last-child {
+  margin-bottom: 1.25rem;
+}
+
+.meck-events-listing .event-card__meta .meck-fa {
+  flex: 0 0 auto;
+  margin-top: 0.1rem;
+}
+
+.meck-events-listing__link a .meck-fa {
+  margin-left: 0.35em;
+}
+
+/* Month grid */
+.meck-events-listing .month-view {
+  width: 100%;
+}
+
+.meck-events-listing .month-grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--mel-white-dark-1);
+}
+
+.meck-events-listing .month-grid caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.meck-events-listing .month-grid th,
+.meck-events-listing .month-grid td {
+  width: 14.28%;
+  padding: 0.375rem;
+  border: 1px solid var(--mel-white-dark-1);
+  vertical-align: top;
+  background: var(--mel-white);
+}
+
+.meck-events-listing .month-grid th {
+  background: var(--mel-navy);
+  color: var(--mel-white);
+  font-weight: 600;
+  text-align: left;
+}
+
+.meck-events-listing .month-grid td {
+  height: 10.5rem;
+}
+
+.meck-events-listing .month-grid td.outside {
+  background: var(--mel-faded-purple);
+}
+
+.meck-events-listing .month-grid td.today {
+  box-shadow: inset 3px 0 0 var(--mel-navy);
+}
+
+.meck-events-listing .month-grid td.is-open {
+  background: var(--mel-faded-purple);
+}
+
+/* Selected date: light tint and a broader left stroke. */
+.meck-events-listing .month-grid td.is-selected {
+  background: var(--mel-selected);
+  box-shadow: inset 6px 0 0 var(--mel-navy);
+}
+
+.meck-events-listing .month-grid td:focus-visible {
+  box-shadow: inset 6px 0 0 var(--mel-navy), 0 0 0 2px var(--mel-white);
+}
+
+.meck-events-listing .day-num {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin-bottom: 0.25rem;
+  color: var(--mel-navy);
+  font-weight: 700;
+}
+
+.meck-events-listing .today-flag {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.meck-events-listing .day-events {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meck-events-listing .event-capsule {
+  /* News date-pill shape/type (card-news-simple / news-listing-v2):
+     25px radius, 2px 8px padding; default solid fill, white text;
+     hover/focus/active flip to white fill, type-color text and border. */
+  --capsule-color: var(--meck-county-2027-teal, #337687);
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0 0 0.25rem;
+  padding: 2px 8px;
+  overflow: hidden;
+  border: 2px solid var(--capsule-color);
+  border-radius: 25px;
+  background: var(--capsule-color);
+  color: var(--mel-white);
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meck-events-listing .event-capsule:hover,
+.meck-events-listing .event-capsule:focus-visible,
+.meck-events-listing .event-capsule:active {
+  background: var(--mel-white);
+  color: var(--capsule-color);
+}
+
+.meck-events-listing .more-btn {
+  display: block;
+  width: auto;
+  min-height: 24px;
+  margin: 0.1rem 0 0;
+  padding: 0.15rem 0;
+  border: 0;
+  background: none;
+  color: var(--mel-navy);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.meck-events-listing .day-panel {
+  margin-top: 1.5rem;
+  padding: 0;
+  background: var(--mel-white);
+}
+
+.meck-events-listing .day-panel header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.meck-events-listing .day-panel__title,
+.meck-events-listing .week-day-list__title {
+  margin: 0;
+  color: var(--mel-navy);
+  font-size: 1.25rem;
+}
+
+.meck-events-listing .week-view {
+  display: none;
+}
+
+.meck-events-listing .week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+  touch-action: pan-y;
+}
+
+.meck-events-listing .week-strip button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  min-width: 0;
+  min-height: 2.75rem; /* 44px */
+  margin: 0;
+  padding: 0.35rem 0.15rem;
+  border: 2px solid var(--mel-navy);
+  background: var(--mel-white);
+  color: var(--mel-navy);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.meck-events-listing .week-strip button[aria-pressed="true"] {
+  background: var(--mel-navy);
+  color: var(--mel-white);
+}
+
+.meck-events-listing .week-strip .dow {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.meck-events-listing .week-count {
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.meck-events-listing .week-day-list {
+  margin-top: 1rem;
+}
+
+.meck-events-listing .week-day-list__title {
+  margin-bottom: 0.75rem;
+}
+
+.meck-events-listing .week-day-list .empty {
+  margin: 0;
+  padding: 0;
+}
+
+.meck-events-listing .week-nav-buttons {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+}
+
+.meck-events-listing .week-nav-buttons .chrome-btn {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.meck-events-listing .visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* View-driven visibility (List default; Grid is opt-in). */
+.meck-events-listing[data-view="list"] .month-nav,
+.meck-events-listing[data-view="list"] .week-nav,
+.meck-events-listing[data-view="list"] .meck-events-listing__grid {
+  display: none;
+}
+
+@media (max-width: 64rem) {
+  .meck-events-listing .event-list--cols-3,
+  .meck-events-listing .event-list--cols-4 {
+    --mel-cols: 2;
+  }
+}
+
+@media (max-width: 48rem) {
+  .meck-events-listing .event-list,
+  .meck-events-listing .event-list--cols-2,
+  .meck-events-listing .event-list--cols-3,
+  .meck-events-listing .event-list--cols-4 {
+    --mel-cols: 1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .meck-events-listing[data-view="grid"] .month-nav,
+  .meck-events-listing[data-view="grid"] .month-view,
+  .meck-events-listing[data-view="grid"] .day-panel {
+    display: none !important;
+  }
+
+  .meck-events-listing[data-view="grid"] .week-view {
+    display: block;
+  }
+
+  .meck-events-listing[data-view="grid"] .week-nav {
+    display: flex;
+  }
+}
+
+@media (min-width: 48.0625rem) {
+  .meck-events-listing .week-nav,
+  .meck-events-listing .week-view {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meck-events-listing * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .meck-events-listing .month-grid td.is-selected {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+}
+
+.meck-events-listing__link {
+  margin: 1.5rem 0 0;
+}

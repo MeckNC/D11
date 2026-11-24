@@ -1,0 +1,142 @@
+fee_schedule.data:
+  type: mapping
+  label: 'Fee schedule'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    intro:
+      type: text
+      label: 'Intro (optional)'
+    effective:
+      type: string
+      label: 'Effective date'
+    reviewed:
+      type: string
+      label: 'Last reviewed'
+    reviewed_by:
+      type: label
+      label: 'Reviewed by (optional)'
+    show_filter:
+      type: boolean
+      label: 'Show the "Filter fees" box'
+    filter_label:
+      type: label
+      label: 'Filter box label'
+    filter_hint:
+      type: label
+      label: 'Filter box hint'
+    show_category:
+      type: boolean
+      label: 'Show the category filter'
+    sortable:
+      type: boolean
+      label: 'Let visitors sort the table'
+    show_print:
+      type: boolean
+      label: 'Show a "Print" button'
+    none_text:
+      type: label
+      label: 'No match message'
+    note:
+      type: text
+      label: 'Note under the table (optional)'
+    doc_text:
+      type: label
+      label: 'Official document link text (optional)'
+    doc_url:
+      type: string
+      label: 'Official document link (optional)'
+    contact_text:
+      type: label
+      label: 'Contact link text (optional)'
+    contact_url:
+      type: string
+      label: 'Contact link (optional)'
+    button_color:
+      type: string
+      label: 'Button color'
+    background:
+      type: string
+      label: 'Background'
+    bulk:
+      type: text
+      label: 'Paste fees from Excel or a CSV file (optional)'
+    bulk_headings:
+      type: boolean
+      label: 'First row is headings'
+    bulk_mode:
+      type: string
+      label: 'When importing (add or replace)'
+    fees:
+      type: sequence
+      label: 'Fees'
+      sequence:
+        type: fee_schedule.fees_item
+
+fee_schedule.fees_item:
+  type: mapping
+  label: 'Fee'
+  mapping:
+    category:
+      type: label
+      label: 'Category (optional)'
+    service:
+      type: label
+      label: 'Service'
+    fee:
+      type: label
+      label: 'Fee'
+    unit:
+      type: label
+      label: 'Unit (optional)'
+    notes:
+      type: label
+      label: 'Notes (optional)'
+
+block.settings.fee_schedule:
+  type: block_settings
+  label: 'Fee schedule block'
+  mapping:
+    data:
+      type: fee_schedule.data
+      label: 'Settings'
+
+# Title settings (HeadingSettingsTrait): the same keys sit in fee_schedule.data.
+fee_schedule.heading_settings:
+  type: mapping
+  label: 'Title settings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'

@@ -1,0 +1,15 @@
+<?php
+
+/**
+ * @file
+ * Install, update, and uninstall functions for the lb_plus_lb_block_decorator module.
+ */
+
+/**
+ * Uninstall the deprecated lb_plus_lb_block_decorator module.
+ *
+ * The functionality has been moved to lb_plus. This module is no longer needed.
+ */
+function lb_plus_lb_block_decorator_update_10001() {
+  \Drupal::service('module_installer')->uninstall(['lb_plus_lb_block_decorator']);
+}

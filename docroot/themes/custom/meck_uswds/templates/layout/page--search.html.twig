@@ -1,0 +1,23 @@
+{% extends '@meck_uswds/layout/page.html.twig' %}
+
+{% block main_class %} meckco-search-main{% endblock %}
+
+{% block main_content %}
+  {{ attach_library('meck_uswds/search-results') }}
+  <div class="layout-content">
+    {{ page.content.pagetitle }}
+    {{ page.content.exposedformsearchpage_2 }}
+
+    {% set facets %}
+      {{ page.content.contenttype }}
+      {{ page.content.department }}
+    {% endset %}
+    {% if facets|trim is not empty %}
+      <button type="button" class="facet-btn meck-button meck-button--white meck-button--blue" aria-expanded="true" data-meck-search-facets-toggle aria-controls="meckco-search-facets">{{ 'Filter'|t }}</button>
+      <div id="meckco-search-facets">{{ facets }}</div>
+    {% endif %}
+
+    {{ page.content.mainpagecontent }}
+    {{ page.content|without('pagetitle', 'exposedformsearchpage_2', 'contenttype', 'department', 'mainpagecontent') }}
+  </div>
+{% endblock %}

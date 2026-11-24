@@ -1,0 +1,90 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:07.426
+This is the Typography tab of MeckNC
+Typography, under Appearance.
+
+3
+00:00:07.626 --> 00:00:12.667
+It holds the county fonts and text styles,
+with a live preview of each one.
+
+4
+00:00:14.000 --> 00:00:18.030
+Type your own sample text, and every
+specimen updates.
+
+5
+00:00:18.230 --> 00:00:21.634
+The slider makes the previews bigger or
+smaller,
+
+6
+00:00:21.634 --> 00:00:24.195
+and Mobile shows the mobile sizes.
+
+7
+00:00:24.395 --> 00:00:26.041
+None of this is saved.
+
+8
+00:00:27.267 --> 00:00:30.926
+This box is a WCAG 2.2 check.
+
+9
+00:00:31.126 --> 00:00:36.315
+It warns when heading sizes do not step
+down from H1 to H6.
+
+10
+00:00:36.515 --> 00:00:39.800
+It is a heads-up only, and it never blocks
+a save.
+
+11
+00:00:41.133 --> 00:00:45.455
+Each font has a card with a specimen, its
+weights and its token.
+
+12
+00:00:45.655 --> 00:00:48.350
+Use the Edit link on a card to change a
+font.
+
+13
+00:00:49.733 --> 00:00:51.733
+Each text style has a card too.
+
+14
+00:00:51.933 --> 00:00:54.343
+You can change the family, weight,
+
+15
+00:00:54.343 --> 00:00:59.169
+sizes and line height right on the card,
+and the specimen follows.
+
+16
+00:00:59.369 --> 00:01:04.008
+The green or orange note under each card
+is its WCAG check.
+
+17
+00:01:05.333 --> 00:01:08.894
+When you change a style, choose Save
+styles at the bottom.
+
+18
+00:01:09.094 --> 00:01:12.494
+In this example nothing was changed, so I
+won't save.
+
+19
+00:01:12.694 --> 00:01:14.371
+That's the Typography tab.
+

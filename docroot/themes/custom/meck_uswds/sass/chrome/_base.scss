@@ -1,0 +1,44 @@
+// Shared chrome layout helpers.
+@use "tokens" as *;
+
+.meck-wrap {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: $max;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+
+  @include phone {
+    padding: 0 1rem;
+  }
+}
+
+.meck-header,
+.meck-footer {
+  font-family: $font;
+  line-height: 1.5;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  svg {
+    flex: 0 0 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meck-header *,
+  .meck-footer * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

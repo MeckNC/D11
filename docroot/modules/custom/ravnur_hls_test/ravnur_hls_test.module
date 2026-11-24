@@ -1,0 +1,23 @@
+<?php
+
+/**
+ * @file
+ * Ravnur HLS test (TEST ONLY).
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_theme().
+ */
+function ravnur_hls_test_theme(): array {
+  return [
+    'ravnur_hls_test' => [
+      'variables' => [
+        'channels' => [],
+        'default_channel' => '',
+        'iframe_src' => '',
+      ],
+    ],
+  ];
+}

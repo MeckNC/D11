@@ -1,0 +1,31 @@
+# Official website banner ("Here's how you know") for meck_uswds as a core
+# Single Directory Component, so Drupal Canvas lists it.
+# templates/chrome/official-banner.html.twig (included from page.html.twig)
+# now only includes this component, so it is the one copy of the markup.
+#
+# Flattening for Drupal Canvas 1.13, which cannot store object props:
+# - chevrons {down, up} (Font Awesome render arrays from preprocess) is not
+#   declared. page.html.twig still passes it; core SDC validation ignores
+#   undeclared variables, and when it is set it wins. When it is not set
+#   (Canvas), icons.disclosure() prints its built-in inline chevron SVG.
+# - banner_links (rendered menu markup) is a slot, not a prop or field.
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Official banner
+status: stable
+group: Meck components
+description: 'Official website banner with the "Here''s how you know" disclosure and the official and HTTPS panels.'
+libraryDependencies:
+  - meck_uswds/banner
+props:
+  type: object
+  properties:
+    banner_icon_path:
+      type: string
+      title: Banner icon path
+      description: 'Optional. Folder that holds icon-dot-gov.svg and icon-https.svg, with no trailing slash. Defaults to the meck_uswds images/uswds folder.'
+      examples:
+        - '/themes/custom/meck_uswds/images/uswds'
+slots:
+  banner_links:
+    title: Banner links
+    description: 'Optional links shown at the right of the banner row, such as the shared banner menu.'

@@ -1,0 +1,55 @@
+{% import '@meck_uswds/chrome/icons.html.twig' as icons %}
+{% import '@meck_uswds/chrome/mega-links.html.twig' as menu %}
+{% set panel_id = panel_id ?: (canvas_uuid ? 'meck-mega-' ~ canvas_uuid : 'meck-mega'|clean_unique_id) %}
+<div class="meck-wrap">
+  <div class="meck-dept-mega__grid" data-meck-dept-grid>
+    {% if department %}
+      <button type="button" class="meck-dept-bar" aria-expanded="true" aria-controls="{{ panel_id }}-links" data-meck-dept-bar>
+        <span>{{ 'Department'|t }}</span>
+        {{ icons.chevron_down('meck-dept-bar__chevron') }}
+      </button>
+    {% endif %}
+    <nav class="meck-dept-mega__nav" id="{{ panel_id }}-links" aria-label="{{ menu_label ?? label ?? 'Mega menu'|t }}">
+      <ul class="meck-dept-mega__col">
+        {% if root and menu.has_page(root.url)|trim %}
+          <li class="meck-dept-mega__item">{{ menu.page_link(root, '') }}</li>
+        {% endif %}
+        {% for item in links %}
+          {% set current = item.attributes and item.attributes.hasClass('usa-current') %}
+          <li class="meck-dept-mega__item">
+            {% if item.below %}
+              {% set sub_id = panel_id ~ '-sub-' ~ loop.index %}
+              <button type="button" class="meck-dept-mega__parent{{ item.in_active_trail ? ' is-current' }}" aria-expanded="{{ item.in_active_trail ? 'true' : 'false' }}" aria-controls="{{ sub_id }}" data-meck-dept-parent>
+                <span>{{ item.title }}</span>
+                {{ icons.chevron_right('meck-dept-mega__chevron meck-dept-mega__chevron--right') }}
+                {{ icons.chevron_down('meck-dept-mega__chevron meck-dept-mega__chevron--down') }}
+              </button>
+              <ul class="meck-dept-mega__sub" id="{{ sub_id }}"{{ item.in_active_trail ? '' : ' hidden' }}>
+                {% if root and menu.has_page(item.url)|trim %}
+                  <li>{{ menu.page_link(item, current ? 'is-active' : '') }}</li>
+                {% endif %}
+                {% for child in item.below %}
+                  {% set child_current = child.attributes and child.attributes.hasClass('usa-current') %}
+                  <li>{{ menu.page_link(child, child_current ? 'is-active' : '') }}</li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              {{ menu.page_link(item, current ? 'is-active' : '') }}
+            {% endif %}
+          </li>
+        {% endfor %}
+        {% if links is not defined %}
+          {% set placed_links %}{{ link_content }}{% endset %}
+          {% if placed_links|trim %}
+            <li class="meck-dept-mega__item">{{ placed_links }}</li>
+          {% endif %}
+        {% endif %}
+      </ul>
+    </nav>
+    {% if promo %}
+      {% include 'meck_uswds:meck_mega_promo' with promo only %}
+    {% elseif promo is not defined %}
+      {{ promo_content }}
+    {% endif %}
+  </div>
+</div>

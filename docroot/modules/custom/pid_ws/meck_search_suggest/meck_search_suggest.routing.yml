@@ -1,0 +1,7 @@
+meck_search_suggest.suggest:
+  path: '/meck-search/suggest'
+  defaults:
+    _controller: '\Drupal\meck_search_suggest\Controller\SuggestController::suggest'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'

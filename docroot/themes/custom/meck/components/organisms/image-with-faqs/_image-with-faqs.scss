@@ -1,0 +1,147 @@
+.image-with-faqs {
+  padding-top: px-to-rem(36);
+  padding-bottom: px-to-rem(36);
+
+  .grid-row {
+    justify-content: center;
+  }
+
+  @include at-media-max("desktop") {
+    overflow: hidden;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-top: px-to-rem(64);
+    margin-bottom: px-to-rem(64);
+    &--right {
+      margin-top: px-to-rem(20);
+    }
+  }
+
+  &--image {
+    img {
+      width: 100%;
+    }
+
+    @include at-media-max("desktop") {
+      display: block;
+    }
+  }
+
+  &--content {
+    @include at-media-max("desktop") {
+      padding-left: px-to-rem(4);
+      padding-right: px-to-rem(4);
+    }
+
+    &_header {
+      h4 {
+        margin-top: px-to-rem(0);
+        margin-bottom: px-to-rem(0);
+        @include at-media-max("desktop") {
+          margin-left: 0;
+        }
+      }
+
+      p {
+        margin-left: px-to-rem(24);
+        margin-top: px-to-rem(12);
+        margin-bottom: px-to-rem(0);
+        color: #2d2d2d;
+        letter-spacing: 0.16px;
+
+        @include at-media-max("desktop") {
+          margin-top: px-to-rem(16);
+          margin-left: 0;
+        }
+      }
+
+      .meckco-highlight {
+        &::before {
+          left: px-to-rem(-16);
+        }
+
+        @include at-media-max("desktop") {
+          @include highlight-below;
+          &::before {
+            left: px-to-rem(20);
+          }
+        }
+      }
+    }
+
+    &_text {
+      margin-top: 0;
+      padding-left: px-to-rem(24);
+
+      li {
+        list-style-type: none;
+        border-bottom: 1px solid $meckco-secondary-color-cool-gray;
+        padding-top: px-to-rem(32);
+        padding-bottom: px-to-rem(32);
+
+        h5 {
+          margin-top: px-to-rem(0);
+          margin-bottom: px-to-rem(12);
+          font-size: px-to-rem(20);
+        }
+
+        p {
+          margin-top: 0;
+          margin-bottom: 0;
+        }
+
+        @include at-media-max("desktop") {
+          padding-top: px-to-rem(40);
+
+          h5 {
+            margin-bottom: px-to-rem(18);
+            font-size: px-to-rem(18);
+          }
+
+          &:first-child {
+            padding-top: px-to-rem(32);
+          }
+        }
+      }
+
+      @include at-media-max("desktop") {
+        padding-left: 0;
+      }
+    }
+  }
+
+  &--pos-left {
+    .image-with-faqs {
+      &--content {
+        margin-left: px-to-rem(28);
+        @include at-media-max("desktop") {
+          margin-left: 0;
+        }
+      }
+    }
+  }
+
+  &--pos-right {
+    .image-with-faqs {
+      @include at-media-max("desktop") {
+        &--left {
+          order: 2;
+        }
+
+        &--right {
+          order: 1;
+        }
+      }
+
+      &--content {
+        margin-right: px-to-rem(28);
+
+        @include at-media-max("desktop") {
+          margin-left: 0;
+          margin-right: 0;
+          margin-top: px-to-rem(20);
+        }
+      }
+    }
+  }
+}

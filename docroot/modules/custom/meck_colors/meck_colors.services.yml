@@ -1,0 +1,19 @@
+services:
+  meck_colors.palette:
+    class: Drupal\meck_colors\Palette
+    arguments: ['@entity_type.manager', '@config.factory', '@file_system', '@cache.default', '@cache_tags.invalidator', '%site.path%']
+  Drupal\meck_colors\Palette: '@meck_colors.palette'
+  meck_colors.config_subscriber:
+    class: Drupal\meck_colors\EventSubscriber\ConfigSubscriber
+    arguments: ['@meck_colors.palette']
+    tags:
+      - { name: event_subscriber }
+  meck_colors.exchange:
+    class: Drupal\meck_colors\Exchange\ColorsExchange
+    arguments: ['@entity_type.manager', '@config.factory', '@extension.list.module', '@datetime.time', '@meck_colors.palette']
+  Drupal\meck_colors\Exchange\ColorsExchange: '@meck_colors.exchange'
+  # 1.1.4: gradient tokens (Gradient Hero colors).
+  meck_colors.gradients:
+    class: Drupal\meck_colors\Gradients
+    arguments: ['@entity_type.manager']
+  Drupal\meck_colors\Gradients: '@meck_colors.gradients'

@@ -1,0 +1,19 @@
+.person-committees {
+  @include at-media(desktop) {
+    margin-left:-54px;
+    margin-right:-54px;
+  }
+
+  @include at-media(widescreen) {
+    margin-left:-68px;
+    margin-right:-68px;
+  }
+
+  .meckco-heading-2 {
+    margin: 0;
+  }
+
+  .icon-text__card-body {
+    word-break: break-word;
+  }
+}

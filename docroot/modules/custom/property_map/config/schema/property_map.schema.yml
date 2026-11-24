@@ -1,0 +1,54 @@
+property_map.settings:
+  type: config_object
+  label: 'Property map settings'
+  mapping:
+    browser_key: { type: string, label: 'Public browser API key' }
+    map_id: { type: string, label: 'Map ID' }
+    latitude: { type: float, label: 'Center latitude' }
+    longitude: { type: float, label: 'Center longitude' }
+    zoom: { type: integer, label: 'Default zoom' }
+block.settings.property_map:
+  type: block_settings
+  label: 'Location directory'
+  mapping:
+    instance: { type: string, label: 'Instance UUID' }
+    data:
+      type: mapping
+      label: 'Directory configuration'
+      mapping:
+        heading: { type: label, label: 'Heading' }
+        map_title: { type: label, label: 'Map accessible title' }
+        heading_level: { type: string, label: 'Heading level' }
+        heading_display: { type: string, label: 'Display heading style (empty, 1-6 or hidden)' }
+        heading_highlight: { type: string, label: 'Highlight' }
+        heading_none: { type: boolean, label: 'No heading' }
+        heading_center: { type: boolean, label: 'Text align center' }
+        batch_size: { type: integer, label: 'Batch size' }
+        categories: { type: text, label: 'Category labels, one per line' }
+        category_colors:
+          type: sequence
+          label: 'Category colors (1.1.4): category key => palette ref, or legacy:#hex for a kept color with no palette entry'
+          sequence:
+            type: string
+            label: 'Color'
+        locations:
+          type: sequence
+          label: 'Locations'
+          sequence:
+            type: mapping
+            mapping:
+              id: { type: string, label: 'id' }
+              name: { type: label, label: 'name' }
+              address: { type: text, label: 'address' }
+              description: { type: text, label: 'description' }
+              category: { type: string, label: 'category' }
+              node_uuid: { type: string, label: 'node_uuid' }
+              url: { type: string, label: 'url' }
+              media_uuid: { type: string, label: 'media_uuid' }
+              alt_mode: { type: string, label: 'Alternative text choice: media, decorative or custom' }
+              alt: { type: label, label: 'Alt text for this block' }
+              latitude: { type: string, label: 'latitude' }
+              longitude: { type: string, label: 'longitude' }
+              weight: { type: integer, label: 'weight' }
+              coordinate_source: { type: string, label: 'Independent coordinate provenance' }
+              geocode_hash: { type: string, label: 'geocode_hash' }

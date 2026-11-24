@@ -1,0 +1,13 @@
+/**
+ * @file
+ * Map form element (block form, node edit form, Layout Builder dialog).
+ */
+.rgm-form textarea,
+.rgm-form input[type="text"] {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.rgm-form textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  overflow-wrap: anywhere;
+}

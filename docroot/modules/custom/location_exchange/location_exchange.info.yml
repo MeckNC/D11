@@ -1,0 +1,9 @@
+name: 'Location JSON Exchange'
+type: module
+description: 'Permission-protected, preview-before-apply JSON location exchange for supported blocks and AQ station registry.'
+package: 'Mecklenburg Components'
+core_version_requirement: ^10.3 || ^11
+version: '1.0.0'
+dependencies:
+  - drupal:node
+  - drupal:layout_builder

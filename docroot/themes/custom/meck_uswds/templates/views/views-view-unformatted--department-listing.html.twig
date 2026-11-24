@@ -1,0 +1,26 @@
+{#
+/**
+ * @file
+ * Claude B: department_listing rows. Data from Codex B's departments array
+ * (title, link.url, details = term description HTML).
+ */
+#}
+<div class="meckco-services-listing meck-grouped-listing">
+  {% if departments is not empty %}
+    <ul class="meck-card-list meck-card-list--cols-3">
+      {% for item in departments %}
+        {% if item.title %}
+          <li class="meck-card-list__item">
+            {% include '@meck_uswds/content/meck-card.html.twig' with {
+              modifier: 'department',
+              title: item.title,
+              url: item.link.url|default(null),
+              heading_level: 2,
+              summary: item.details,
+            } only %}
+          </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  {% endif %}
+</div>

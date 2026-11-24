@@ -1,0 +1,5 @@
+<?php
+/** Test-only field access hook. Never enable on a customer site. */
+function property_map_test_entity_field_access($operation, $definition, $account, $items = NULL) {
+  return in_array($definition->getName(), \Drupal::state()->get('property_map_test.deny_fields', []), TRUE) ? \Drupal\Core\Access\AccessResult::forbidden()->setCacheMaxAge(0) : \Drupal\Core\Access\AccessResult::neutral();
+}

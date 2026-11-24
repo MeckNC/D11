@@ -1,0 +1,19 @@
+{#
+/**
+ * @file
+ * Claude B: Location field (Facility, Park "Address"). Prints the formatter
+ * (simple_gmap map and link, or plain text).
+ */
+#}
+<div{{ attributes.addClass('meck-field', 'meck-field--location') }}>
+  {% if not label_hidden %}
+    <div{{ title_attributes.addClass('meck-field__label') }}>{{ label }}</div>
+  {% endif %}
+  {% if google_map %}
+    {{ google_map }}
+  {% else %}
+    {% for item in items %}
+      <div class="meck-field__item">{{ item.content }}</div>
+    {% endfor %}
+  {% endif %}
+</div>

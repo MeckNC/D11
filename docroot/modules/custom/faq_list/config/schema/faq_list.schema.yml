@@ -1,0 +1,121 @@
+faq_list.data:
+  type: mapping
+  label: 'FAQ list (all answers visible)'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading (the page title already says it)'
+    intro:
+      type: text
+      label: 'Intro (optional)'
+    reviewed:
+      type: string
+      label: 'Last reviewed (optional)'
+    show_filter:
+      type: boolean
+      label: 'Show the "Filter questions" box'
+    filter_label:
+      type: label
+      label: 'Filter box label'
+    filter_hint:
+      type: label
+      label: 'Filter box hint'
+    none_text:
+      type: label
+      label: 'No match message'
+    show_topics:
+      type: boolean
+      label: 'Show topic jump links'
+    show_top:
+      type: boolean
+      label: 'Show "Back to top" links'
+    deep_links:
+      type: boolean
+      label: 'Link to each question (deep links and "Copy link" buttons)'
+    help_text:
+      type: label
+      label: 'Help text (optional)'
+    help_link_text:
+      type: label
+      label: 'Help button text (optional)'
+    help_link_url:
+      type: string
+      label: 'Help button link (optional)'
+    jsonld:
+      type: boolean
+      label: 'Add FAQPage structured data (JSON-LD)'
+    button_color:
+      type: string
+      label: 'Help button color'
+    background:
+      type: string
+      label: 'Background'
+    questions:
+      type: sequence
+      label: 'Questions'
+      sequence:
+        type: faq_list.questions_item
+
+faq_list.questions_item:
+  type: mapping
+  label: 'Question'
+  mapping:
+    topic:
+      type: label
+      label: 'Topic (optional)'
+    question:
+      type: label
+      label: 'Question'
+    # Since 1.2.0: value + format (text_format). Answers saved before 1.2.0
+    # are a plain string; they are converted lazily when the block is next
+    # saved from the editor form (no update hook).
+    answer:
+      type: text_format
+      label: 'Answer'
+
+block.settings.faq_list:
+  type: block_settings
+  label: 'FAQ list (all answers visible) block'
+  mapping:
+    data:
+      type: faq_list.data
+      label: 'Settings'
+
+# Title settings (HeadingSettingsTrait): the same keys sit in faq_list.data.
+faq_list.heading_settings:
+  type: mapping
+  label: 'Title settings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading (the page title already says it)'

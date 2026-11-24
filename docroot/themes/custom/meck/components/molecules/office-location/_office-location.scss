@@ -1,0 +1,73 @@
+.meckco-office-location-content {
+  label,
+  p,
+  a,
+  span {
+    font-size: size('body', '2xs');
+  }
+
+  label {
+    font-weight: font-weight('bold');
+    color: $meckco-primary-color-purple;
+    margin-bottom: px-to-rem(12);
+    margin-top: px-to-rem(12);
+    display: block;
+  }
+
+  p {
+    margin-top: px-to-rem(12);
+    margin-bottom: 0;
+  }
+
+  .usa-icon {
+    color: $meckco-primary-color-poppy-red-adjusted;
+    width: px-to-rem(18);
+    height: px-to-rem(18);
+    top: px-to-rem(4);
+  }
+
+  .meckco-office-location {
+    &-phone,
+    &-email {
+      display: block;
+
+      a {
+        color: $meckco-text-color;
+        margin-left: px-to-rem(6);
+      }
+    }
+  }
+
+  @include at-media-max('desktop') {
+    text-align: center;
+  }
+}
+
+#meckco-sidebar {
+  .usa-footer__primary-link {
+    display: none;
+  }
+}
+
+footer.meckco-footer {
+  .meckco-office-location-content {
+    text-align: left;
+    padding-bottom: 1.25rem !important;
+    padding-top: 0.75rem !important;
+
+    label,
+    p,
+    a,
+    span {
+      color: white;
+    }
+
+    .usa-footer__primary-link {
+      display: flex;
+    }
+
+    .usa-icon {
+      color: white;
+    }
+  }
+}

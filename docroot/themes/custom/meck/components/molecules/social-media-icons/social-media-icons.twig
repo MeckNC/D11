@@ -1,0 +1,14 @@
+{% if title %}
+  <div class="grid-row social-media-icons {{ align }}">
+    <div class="social-media-icons--content">
+      <div class="social-media-icons--content_followus">
+        {% include '@atoms/subheading/subheading.twig' with {heading: 3, displayHeading: 6, text: title, highlight: highlight} only %}
+      </div>
+      <div class="social-media--icons">
+        {% block social %}
+          {% include '@molecules/social-icon/social-icon.twig' with {items: social} only %}
+        {% endblock %}
+      </div>
+    </div>
+  </div>
+{% endif %}

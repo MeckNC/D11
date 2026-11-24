@@ -1,0 +1,19 @@
+{#
+/**
+ * @file
+ * Header brand: the county seal, linked home.
+ *
+ * The markup is the meck_uswds:meck_header_brand Single Directory Component
+ * (components/meck_header_brand), which Drupal Canvas also places. This
+ * template only renders it with the same variables page.html.twig and
+ * block--system-branding-block.html.twig pass:
+ * - href: Front page URL.
+ * - show_county_title: Adds the county title to the home link.
+ * - brand: From _meck_uswds_brand(): seal_svg, seal_src, color.
+ */
+#}
+{{ include('meck_uswds:meck_header_brand', {
+  href: href ?? '',
+  brand: brand ?? null,
+  show_county_title: show_county_title ?? false,
+}, with_context = false) -}}

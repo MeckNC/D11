@@ -1,0 +1,125 @@
+<?php
+
+/**
+ * @file
+ * Install and update hooks for Responsive Table Builder.
+ */
+
+declare(strict_types=1);
+
+use Drupal\responsive_table_builder\HeadingSettings;
+use Drupal\responsive_table_builder\HeadingUpdater;
+use Drupal\responsive_table_builder\TableSettings;
+
+/**
+ * Add the settings (allowed text formats, header color styles).
+ */
+function responsive_table_builder_update_10001(): string {
+  $config = \Drupal::configFactory()->getEditable('responsive_table_builder.settings');
+  if ($config->isNew()) {
+    \Drupal::service('config.installer')->installDefaultConfig('module', 'responsive_table_builder');
+    return (string) t('Installed the Responsive Table Builder settings.');
+  }
+  return (string) t('Responsive Table Builder settings already exist.');
+}
+
+/**
+ * Adds "Title and heading" settings and uses the meck header style keys.
+ *
+ * Header style keys become the meck theme color values (meck_purple →
+ * primary-color-purple...) in the settings and in blocks; colors, classes
+ * and site-changed labels are kept. Field data keeps the old keys, which
+ * are mapped when rendered. Blocks and formatters get the heading settings
+ * (empty title, so pages look the same); a block whose core title was
+ * displayed gets that text as an H2 heading and the core title is hidden.
+ */
+function responsive_table_builder_update_10201(array &$sandbox): string {
+  if (!isset($sandbox['queue'])) {
+    $config = \Drupal::configFactory()->getEditable(TableSettings::CONFIG);
+    $styles = $config->get('header_styles');
+    if (is_array($styles)) {
+      $new = [];
+      foreach ($styles as $key => $style) {
+        $target = TableSettings::LEGACY_HEADER_STYLES[$key] ?? NULL;
+        if ($target !== NULL && !isset($styles[$target])) {
+          if (is_array($style) && ($style['label'] ?? NULL) === (TableSettings::LEGACY_LABELS[$target] ?? NULL)) {
+            $style['label'] = TableSettings::DEFAULT_HEADER_STYLES[$target]['label'];
+          }
+          $new[$target] = $style;
+        }
+        else {
+          $new[$key] = $style;
+        }
+      }
+      $config->set('header_styles', $new)->save();
+    }
+  }
+  return HeadingUpdater::run($sandbox, 'responsive_table_builder', '_responsive_table_builder_update_block_10201', ['responsive_table'], '_responsive_table_builder_update_formatter_10201');
+}
+
+/**
+ * Rewrites one block configuration for responsive_table_builder_update_10201().
+ *
+ * @param array<string, mixed> $configuration
+ *   The block plugin configuration.
+ *
+ * @return array<string, mixed>
+ *   The updated configuration.
+ */
+function _responsive_table_builder_update_block_10201(array $configuration): array {
+  if (isset($configuration['table']) && is_array($configuration['table']) && is_string($configuration['table']['header_style'] ?? NULL)) {
+    $configuration['table']['header_style'] = TableSettings::styleKey($configuration['table']['header_style']);
+  }
+  return HeadingUpdater::moveBlockLabel($configuration, (array) ($configuration['heading'] ?? []));
+}
+
+/**
+ * Adds heading settings to one formatter.
+ *
+ * @param array<string, mixed> $settings
+ *   The formatter settings.
+ *
+ * @return array<string, mixed>
+ *   The updated settings.
+ */
+function _responsive_table_builder_update_formatter_10201(array $settings): array {
+  $settings['heading'] = HeadingSettings::normalizeHeading((array) ($settings['heading'] ?? []));
+  return $settings;
+}
+
+/**
+ * Removes text formats that do not exist from the allowed cell formats.
+ */
+function responsive_table_builder_update_10202(): string {
+  $config = \Drupal::configFactory()->getEditable(TableSettings::CONFIG);
+  $saved = $config->get('allowed_formats');
+  $saved = is_array($saved) ? array_values(array_map('strval', $saved)) : [];
+  $existing = \Drupal::entityTypeManager()->getStorage('filter_format')->loadMultiple($saved);
+  $kept = array_values(array_filter($saved, static fn(string $id): bool => isset($existing[$id])));
+  $config->set('allowed_formats', $kept)->save();
+  $removed = array_diff($saved, $kept);
+  return $removed
+    ? (string) t('Removed text formats that do not exist from the table cell formats: @formats.', ['@formats' => implode(', ', $removed)])
+    : (string) t('Table cell text formats checked: all exist.');
+}
+
+/**
+ * Installs meck_component_base 1.2.0, the shared heading code.
+ */
+function responsive_table_builder_update_10203(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_component_base')) {
+    \Drupal::service('module_installer')->install(['meck_component_base']);
+  }
+  return (string) t('The shared heading code (meck_component_base) is installed.');
+}
+
+/**
+ * Enable MeckNC Colors: color fields now read its palette (1.5.3).
+ */
+function responsive_table_builder_update_10204(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_colors')) {
+    \Drupal::service('module_installer')->install(['meck_colors']);
+    return (string) t('Installed MeckNC Colors (meck_colors).');
+  }
+  return (string) t('MeckNC Colors was already enabled.');
+}

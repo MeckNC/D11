@@ -1,0 +1,49 @@
+# Changelog
+
+## 1.1.2
+
+- Add Gradient Hero as a core Single Directory Component listed in Drupal Canvas.
+
+## 1.1.1
+
+- No gradient or color values in the module (Mike: "add the gradients to
+  the colors component"). The color select lists the meck_colors.gradients
+  service; the hero only points its custom properties at meck_colors
+  tokens (`var(--meck-gradient-<id>-left|right|solid)`). Text, ring and
+  fades use meck_colors tokens (`--meck-county-2027-white`, `-navy`,
+  `.meck-gradient-fade`) with no fallback values. An unknown or removed
+  gradient uses the Dark Blue tokens by name. The built-in Dark Blue copy
+  (FALLBACK_LEFT, FALLBACK_RIGHT, FALLBACK_SOLID) is removed.
+- New `meck_gradient_hero_entity_has_hero()`, used by meck_uswds 1.0.11 to
+  skip the node title h1 under a hero. The page title is still hidden only
+  on a page whose layout has a Gradient Hero.
+- Released with meck_uswds 1.0.11 and meck_colors 1.1.4 (round 7).
+
+## 1.1.0
+
+- New block settings **Gradient color** (the meck_colors 1.1.4 gradients:
+  Dark Blue, Dark Gold, Dark Green, Dark Teal, Dark Purple, Dark Orange;
+  default Dark Blue) and **Gradient side** (Left or Right, default Left).
+  Schema updated (`gradient`, `gradient_side`).
+- The solid bright blue block is replaced by the chosen gradient over the photo
+  (Figma Hero panels, node 15:1265). Wide screens: the text column sits on
+  the chosen side, over a solid block in the gradient's solid color that
+  fades into the photo, with the Figma gradient on top. Phones: the photo
+  stacks above a block in the solid color. Without a photo, the gradient
+  lies over its solid color.
+- White text on every solid color is 6.27:1 or more (the per-color
+  ratios are on the MeckNC Colors page, Gradients table).
+- The white button (meck_buttons, blue tone, navy label) keeps its ring,
+  with the colors swapped inside the hero: a 2px white outline against the
+  gradient (the ratios above) and a 2px navy ring against the white button.
+- Depends on meck_colors 1.1.4 or later.
+- Blocks saved by 1.0.0 render as Dark Blue, left.
+  `meck_gradient_hero_post_update_gradient_settings()` adds the two keys
+  to placed blocks and Layout Builder default layouts.
+
+## 1.0.0
+
+- New Gradient Hero Layout Builder block (category Meck): a DAM or Media
+  Library photo, the bright blue text block with the page h1 and an
+  optional summary, and an optional white Meck button. Shipped with
+  meck_uswds 1.0.9, which removes the node-template hero.

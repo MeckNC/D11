@@ -1,0 +1,34 @@
+{#
+/**
+ * @file
+ * Quick links (meck_quick_links 1.0.0).
+ *
+ * Whole-tile links in a list. The arrow is decorative (aria-hidden); the
+ * link name is the tile text, plus "(opens in a new tab)" for outside links.
+ */
+#}
+{% set tag = heading ? 'section' : 'div' %}
+<{{ tag }} class="meck-quick-links meck-quick-links--cols-{{ columns }}" id="{{ id }}"{% if heading %} aria-labelledby="{{ id }}-h"{% endif %}{% if style %} style="{{ style }}"{% endif %} data-meck-quick-links data-columns="{{ columns }}">
+  {% if heading or intro %}
+    <div class="meck-quick-links__head">
+      {% if heading %}
+        <{{ heading_level }} id="{{ id }}-h" class="meck-quick-links__heading">{{ heading }}</{{ heading_level }}>
+      {% endif %}
+      {% if intro %}
+        <p class="meck-quick-links__intro">{{ intro }}</p>
+      {% endif %}
+    </div>
+  {% endif %}
+  {% if tiles %}
+    <ul class="meck-quick-links__grid" role="list">
+      {% for tile in tiles %}
+        <li class="meck-quick-links__item"><a class="meck-quick-links__tile" href="{{ tile.href }}"{% for k, v in tile.attributes %} {{ k }}="{{ v }}"{% endfor %}><span class="meck-quick-links__label">{{ tile.label }}{% if tile.suffix %}<span class="visually-hidden"> {{ tile.suffix }}</span>{% endif %}</span><svg class="meck-quick-links__arrow" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  {% if browse %}
+    <div class="meck-quick-links__browse">
+      <a class="meck-quick-links__button" href="{{ browse.href }}"{% for k, v in browse.attributes %} {{ k }}="{{ v }}"{% endfor %}>{{ browse.label }}{% if browse.suffix %}<span class="visually-hidden"> {{ browse.suffix }}</span>{% endif %}</a>
+    </div>
+  {% endif %}
+</{{ tag }}>

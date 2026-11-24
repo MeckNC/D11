@@ -1,0 +1,98 @@
+uuid: 21dce145-4853-4d37-9e9c-782e7592414d
+langcode: en
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.node.horizontal_card
+    - field.field.node.event.field_age_group
+    - field.field.node.event.field_date_time
+    - field.field.node.event.field_date_time_description
+    - field.field.node.event.field_dates
+    - field.field.node.event.field_details
+    - field.field.node.event.field_event_address
+    - field.field.node.event.field_event_category
+    - field.field.node.event.field_event_datetime
+    - field.field.node.event.field_exclude_from_search
+    - field.field.node.event.field_facility
+    - field.field.node.event.field_image
+    - field.field.node.event.field_metatag
+    - field.field.node.event.field_program_type
+    - field.field.node.event.field_public_notice
+    - field.field.node.event.field_summary
+    - node.type.event
+  module:
+    - text
+    - user
+  enforced:
+    module:
+      - acquia_cms_event
+_core:
+  default_config_hash: zejxPteoWlUXmI4VPND_xbrnfS8cQKQ5r53D80ZBCQY
+id: node.event.horizontal_card
+targetEntityType: node
+bundle: event
+mode: horizontal_card
+content:
+  content_moderation_control:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 0
+    region: content
+  field_details:
+    type: text_summary_or_trimmed
+    label: hidden
+    settings:
+      trim_length: 300
+    third_party_settings: {  }
+    weight: 2
+    region: content
+  field_event_end:
+    type: datetime_default
+    label: hidden
+    settings:
+      timezone_override: ''
+      format_type: short
+    third_party_settings: {  }
+    weight: 4
+    region: content
+  field_event_place:
+    type: entity_reference_label
+    label: hidden
+    settings:
+      link: false
+    third_party_settings: {  }
+    weight: 2
+    region: content
+  field_event_start:
+    type: datetime_default
+    label: hidden
+    settings:
+      timezone_override: ''
+      format_type: short
+    third_party_settings: {  }
+    weight: 3
+    region: content
+  links:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 5
+    region: content
+hidden:
+  field_age_group: true
+  field_date_time: true
+  field_date_time_description: true
+  field_dates: true
+  field_event_address: true
+  field_event_category: true
+  field_event_datetime: true
+  field_event_image: true
+  field_event_type: true
+  field_exclude_from_search: true
+  field_facility: true
+  field_image: true
+  field_metatag: true
+  field_program_type: true
+  field_public_notice: true
+  field_summary: true
+  langcode: true
+  search_api_excerpt: true

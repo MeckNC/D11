@@ -1,0 +1,121 @@
+language_access_notice.data:
+  type: mapping
+  label: 'Language access notice'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    intro:
+      type: text
+      label: 'Intro (optional)'
+    phone:
+      type: string
+      label: 'Interpreter phone number'
+    phone_label:
+      type: label
+      label: 'Phone label'
+    sample:
+      type: boolean
+      label: 'Show the "Sample text" note'
+    layout:
+      type: string
+      label: 'Layout'
+    color:
+      type: string
+      label: 'Color'
+    button1_text:
+      type: label
+      label: 'Primary button text (optional)'
+    button1_url:
+      type: string
+      label: 'Primary button link (optional)'
+    button1_color:
+      type: string
+      label: 'Primary button color'
+    button2_text:
+      type: label
+      label: 'Secondary button text (optional)'
+    button2_url:
+      type: string
+      label: 'Secondary button link (optional)'
+    button2_color:
+      type: string
+      label: 'Secondary button color'
+    languages:
+      type: sequence
+      label: 'Languages'
+      sequence:
+        type: language_access_notice.languages_item
+
+language_access_notice.languages_item:
+  type: mapping
+  label: 'Language'
+  mapping:
+    code:
+      type: string
+      label: 'Language'
+    other_code:
+      type: label
+      label: 'Other language code'
+    native:
+      type: label
+      label: 'Language name in that language (optional)'
+    english:
+      type: label
+      label: 'Language name in English (optional)'
+    text:
+      type: text
+      label: 'Notice in that language'
+    link_url:
+      type: string
+      label: 'Link to a page in that language (optional)'
+    link_text:
+      type: label
+      label: 'Link text, in that language (optional)'
+
+block.settings.language_access_notice:
+  type: block_settings
+  label: 'Language access notice block'
+  mapping:
+    data:
+      type: language_access_notice.data
+      label: 'Settings'
+
+# Title settings (HeadingSettingsTrait): the same keys sit in language_access_notice.data.
+language_access_notice.heading_settings:
+  type: mapping
+  label: 'Title settings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'

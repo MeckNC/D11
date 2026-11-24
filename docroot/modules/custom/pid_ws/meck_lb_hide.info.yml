@@ -1,0 +1,8 @@
+name: 'Layout Builder Hide'
+type: module
+description: 'Adds a yes/no "Hide from visitors" checkbox to every Layout Builder block. Hidden blocks stay in the layout for editors and are omitted for visitors.'
+package: 'Mecklenburg Components'
+core_version_requirement: ^10.3 || ^11
+version: '1.0.3'
+dependencies:
+  - drupal:layout_builder

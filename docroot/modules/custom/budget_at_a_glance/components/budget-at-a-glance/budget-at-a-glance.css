@@ -1,0 +1,164 @@
+/**
+ * @file
+ * Budget at a glance 1.1.0: matches the budget book components (stat card,
+ * chart card, data table). Contrast on white unless noted:
+ * text #1b1b1b 17.22:1, purple #211746 16.46:1 (15.15:1 on #f5f5fa,
+ * 15.79:1 on #fafafc), chart note #3d4551 9.68:1, links #1a4480 9.62:1,
+ * white on #211746 16.46:1. Bar fills on white: teal 5.31, purple 16.46,
+ * poppy red 3.87, #5d594d 7.00, #8e8b82 3.41; #aeaca6 2.27, #b0d239 1.73
+ * and #c8e074 1.46 carry a #211746 hatch (16.46:1 on white). Poppy red is
+ * only a bar color, never behind text.
+ */
+/* Theme-independent roles (1.2.0): reset here so a nested copy never inherits
+   its parent's colors; a section group class cascades in through
+   --meck-section-*; a block's own pick is an inline --meck-block-*. */
+.bag {
+  --meck-block-primary: var(--meck-section-primary, var(--meck-county-2020-purple, #211746));
+  --meck-block-secondary: var(--meck-section-secondary, var(--meck-county-2020-teal, #00768a));
+  --meck-block-bg: initial;
+  --meck-block-highlight: initial;
+  --meck-block-muted: #5d594d;
+  --bag-bar: initial;
+  --bag-purple: var(--meck-block-primary, #211746);
+  --bag-link: #1a4480;
+  --bag-muted: var(--meck-block-muted, #5d594d);
+  --bag-ink: #1b1b1b;
+  --bag-meta: #3d4551;
+  --bag-line: #dfe1e2;
+  --bag-head-bg: var(--meck-county-2020-faded-purple, #f5f5fa);
+  --bag-zebra: #fafafc;
+  --bag-teal: var(--meck-block-secondary, #00768a);
+  container-type: inline-size;
+  container-name: bag;
+  color: var(--bag-ink);
+  line-height: 1.5;
+  margin-block: 1.5rem;
+  overflow-wrap: break-word;
+}
+.bag.bg-meckco-color-faded-purple { background-color: var(--meck-county-2020-faded-purple, #f5f5fa); }
+.bag.bg-meckco-color-overlay-gray { background-color: var(--meck-county-2020-overlay-gray, #f5f5f6); }
+.bag.bg-meckco-color-white { background-color: #fff; }
+.bag__wrap { padding: 2rem 1.5rem 2.5rem; max-width: 72rem; margin-inline: auto; }
+.bag--bg-none .bag__wrap { padding-inline: 0; }
+.bag a:not(.usa-button) { color: var(--bag-link); text-decoration: underline; text-underline-offset: 2px; }
+.bag a:not(.usa-button):hover { text-decoration-thickness: 2px; }
+.bag a:focus-visible, .bag button:focus-visible, .bag input:focus-visible, .bag select:focus-visible, .bag summary:focus-visible { outline: 3px solid var(--bag-link); outline-offset: 2px; }
+.bag-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.bag__head { margin: 0 0 .5rem; }
+.bag__head--center { text-align: center; }
+.bag__title { margin: 0; color: var(--bag-purple); }
+/* Default size at zero specificity, so a Display heading style class wins. */
+:where(.bag__title) { font-size: 2rem; line-height: 1.2; }
+.bag__intro { max-width: 72ch; margin: 0 0 1.5rem; font-size: var(--meck-type-body-size, 1.125rem); line-height: var(--meck-type-body-line-height, 1.5rem); }
+.bag__head--center + .bag__intro { margin-inline: auto; text-align: center; }
+.bag__buttons { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; margin: 1rem 0 0; }
+.bag .usa-button { margin: 0; min-height: 44px; }
+@container bag (max-width: 40rem) {
+  .bag__wrap { padding: 1.5rem 1rem 2rem; }
+  :where(.bag__title) { font-size: 1.6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bag * { transition: none !important; animation: none !important; }
+}
+/* Custom button colors (ButtonStyles::build()). */
+.bag a.usa-button.bag__button--custom,
+.bag a.usa-button.bag__button--custom:visited,
+.bag button.usa-button.bag__button--custom {
+  color: var(--bag-btn-fg);
+  background-color: var(--bag-btn-bg);
+  box-shadow: inset 0 0 0 2px var(--bag-btn-border);
+}
+.bag a.usa-button.bag__button--custom:hover,
+.bag a.usa-button.bag__button--custom:active,
+.bag button.usa-button.bag__button--custom:hover {
+  color: var(--bag-btn-hover-fg);
+  background-color: var(--bag-btn-hover-bg);
+  box-shadow: inset 0 0 0 2px var(--bag-btn-hover-border);
+}
+
+/* Total: data_stat_cards card (white, 12px corners, teal top bar). */
+.bag__top { display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); gap: 1rem 1.5rem; align-items: center; margin: 0 0 1.25rem; }
+.bag__top--solo { grid-template-columns: minmax(16rem, 22rem); }
+.bag .bag__total { position: relative; display: flex; flex-direction: column; margin: 0; padding: calc(1.25rem + 6px) 1.25rem 1.25rem; overflow: hidden; color: var(--bag-ink); background: #fff; border: 1px solid var(--bag-line); border-radius: 12px; box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
+.bag .bag__total::before { content: ""; position: absolute; inset: 0 0 auto; height: 6px; background: var(--bag-bar, var(--bag-teal)); }
+.bag .bag__badge { order: -2; display: flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; margin-bottom: .75rem; font-size: 1.375rem; line-height: 1; color: var(--bag-teal); background: #e6f3f5; border-radius: 50%; }
+.bag .bag__badge .meckco-fa-icon { margin: 0; color: var(--bag-teal); }
+/* Visual order: amount, then label (DOM: label, amount). */
+.bag .bag__total-amt { order: -1; display: block; font-family: Lato, source-sans-pro, "Helvetica Neue", Arial, sans-serif; font-size: 2.75rem; font-weight: 700; line-height: 1.1; color: var(--bag-purple); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.bag .bag__total-label { display: block; margin-top: .375rem; font-size: var(--meck-type-body-size, 1.125rem); font-weight: 700; line-height: var(--meck-type-body-line-height, 1.5rem); color: var(--bag-ink); }
+.bag__top .bag__intro { margin: 0; max-width: 60ch; font-size: var(--meck-type-body-size, 1.125rem); line-height: var(--meck-type-body-line-height, 1.5rem); }
+/* Chart card: budget book .chartcard. */
+.bag .bag__card { margin: 0; padding: 1.25rem 1.375rem; background: #fff; border: 2px solid var(--bag-line); border-radius: 12px; }
+.bag .bag__chart-h { margin: 0 0 .25rem; font-family: Lato, source-sans-pro, "Helvetica Neue", Arial, sans-serif; font-size: 1.2rem; font-weight: 700; line-height: 1.3; color: var(--bag-purple); }
+.bag .bag__summary { margin: 0 0 .875rem; max-width: 72ch; font-size: .95rem; color: var(--bag-meta); }
+.bag .bag__chart { list-style: none; margin: 0; padding: 0; }
+.bag .bag__row { display: grid; grid-template-columns: minmax(10rem, 17rem) minmax(0, 1fr); gap: 0 .75rem; align-items: center; margin: 0; padding: 0; }
+.bag .bag__row::before { content: none; }
+.bag .bag__name { padding: .3rem 0; font-size: var(--meck-type-body-size, 1.125rem); font-weight: 400; line-height: var(--meck-type-body-line-height, 1.5rem); text-align: right; color: var(--bag-ink); }
+.bag__track { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .625rem; min-width: 0; min-height: 2.25rem; border-left: 1px solid var(--bag-muted); }
+/* The bar takes its share of the space beside the label; no outline, square ends. */
+.bag__bar { display: block; flex: none; width: calc(var(--bag-w) * .72); min-width: 4px; height: 22px; background-color: var(--bag-fill, #00768a); }
+.bag .bag__val { min-width: 0; font-size: 1rem; font-weight: 700; color: var(--bag-ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+/* Brand chart order (County Look & Feel 2.4.3), same as the budget book. */
+.bag__bar--p1 { --bag-fill: var(--meck-county-2020-teal, #00768a); }
+.bag__bar--p2 { --bag-fill: var(--meck-county-2020-purple, #211746); }
+.bag__bar--p3 { --bag-fill: var(--meck-county-2020-poppy-red, #ef3e3d); }
+.bag__bar--p4 { --bag-fill: var(--meck-county-2020-dark-grey, #5d594d); }
+.bag__bar--p5 { --bag-fill: #8e8b82; }
+.bag__bar--p6 { --bag-fill: #aeaca6; }
+.bag__bar--p7 { --bag-fill: var(--meck-county-2020-green, #b0d239); }
+.bag__bar--p8 { --bag-fill: #c8e074; }
+.bag__bar--p6, .bag__bar--p7, .bag__bar--p8 { background-image: repeating-linear-gradient(45deg, var(--meck-county-2020-purple, #211746) 0 2px, transparent 2px 6px); }
+.bag .bag__sw { display: inline-block; width: 1rem; height: 1rem; margin-right: .5rem; vertical-align: -2px; background-color: var(--bag-fill, #00768a); }
+/* Table toggle: the budget book outline button look, 12px corners. */
+.bag .bag__disc { margin: .875rem 0 0; padding: 0; background: none; border: 0; }
+.bag .bag__disc summary { display: inline-flex; align-items: center; gap: .5rem; box-sizing: border-box; min-height: 44px; padding: .75rem 1.25rem; font-size: 1rem; font-weight: 700; line-height: 1.2; color: var(--bag-purple); list-style: none; cursor: pointer; background: #fff; border-radius: 12px; box-shadow: inset 0 0 0 2px var(--bag-purple); }
+.bag .bag__disc summary::-webkit-details-marker { display: none; }
+.bag .bag__disc summary::marker { content: ""; }
+.bag .bag__disc summary:hover { background: var(--bag-head-bg); text-decoration: underline; }
+.bag .bag__disc summary .meckco-fa-icon { margin: 0; }
+.bag__chev { width: .5rem; height: .5rem; margin: -.25rem 0 0 .125rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .2s; }
+.bag__disc[open] .bag__chev { margin-top: .25rem; transform: rotate(-135deg); }
+.bag__disc-body { padding: 0; }
+/* Table: budget book table.dt. */
+.bag__table-wrap { overflow-x: auto; margin: .75rem 0 0; background: #fff; border: 1px solid var(--bag-line); border-radius: 12px; }
+.bag__table-wrap:focus-visible { outline: 3px solid var(--bag-link); outline-offset: 2px; }
+.bag .bag__table { width: 100%; margin: 0; font-size: .98rem; font-variant-numeric: tabular-nums; background: #fff; border: 0; border-collapse: collapse; }
+.bag .bag__table caption { padding: .75rem .875rem .5rem; font-family: "Merriweather Web", Merriweather, Georgia, serif; font-size: 1.05rem; font-weight: 700; line-height: 1.4; text-align: left; color: var(--bag-purple); }
+.bag .bag__table th, .bag .bag__table td { padding: .5625rem .875rem; line-height: 1.5; text-align: left; vertical-align: top; color: var(--bag-ink); background: transparent; border: 0; border-top: 1px solid var(--bag-line); }
+.bag .bag__table thead th { white-space: nowrap; color: var(--bag-purple); font-weight: 700; background: var(--bag-head-bg); border-top: 2px solid var(--bag-purple); }
+.bag .bag__table tbody th { font-weight: 700; }
+.bag .bag__table tbody tr:nth-child(even) { background: var(--bag-zebra); }
+.bag .bag__table .bag__n { text-align: right; white-space: nowrap; }
+.bag .bag__table tfoot th, .bag .bag__table tfoot td { font-weight: 700; background: #fff; border-top: 2px solid var(--bag-purple); }
+@container bag (max-width: 40rem) {
+  .bag__top { grid-template-columns: minmax(0, 1fr); }
+  .bag .bag__card { padding: 1rem .875rem; }
+  .bag .bag__row { grid-template-columns: minmax(0, 1fr); margin: 0 0 .75rem; }
+  .bag .bag__name { padding: 0 0 .25rem; font-size: 1rem; font-weight: 700; text-align: left; }
+  .bag__track { min-height: 0; border-left: 0; }
+  .bag__bar { width: calc(var(--bag-w) * .6); }
+  .bag .bag__total-amt { font-size: 2.25rem; }
+  .bag .bag__buttons .usa-button { width: 100%; }
+}
+/* Phones: stacked rows, the column name beside each value (ARIA roles in the Twig keep the table semantics). */
+@container bag (max-width: 36rem) {
+  .bag__table-wrap { overflow: visible; background: none; border: 0; border-radius: 0; }
+  .bag .bag__table, .bag .bag__table tbody, .bag .bag__table tfoot, .bag .bag__table tr, .bag .bag__table th, .bag .bag__table td { display: block; width: 100%; box-sizing: border-box; }
+  .bag .bag__table { background: none; }
+  .bag .bag__table caption { display: block; padding: 0 0 .5rem; }
+  .bag .bag__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+  .bag .bag__table tr, .bag .bag__table tbody tr:nth-child(even) { margin: 0 0 .5rem; overflow: hidden; background: #fff; border: 1px solid #737373; border-radius: 12px; }
+  .bag .bag__table tbody th, .bag .bag__table tfoot th { padding: .5rem .75rem; color: var(--bag-purple); background: var(--bag-head-bg); border-top: 0; }
+  .bag .bag__table tfoot th { color: #fff; background: var(--bag-purple); }
+  .bag .bag__table td, .bag .bag__table tfoot td { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem .75rem; text-align: right; white-space: normal; background: #fff; border-top: 1px solid var(--bag-line); }
+  .bag .bag__table td::before { content: attr(data-label); content: attr(data-label) / ""; font-weight: 700; text-align: left; color: var(--bag-purple); }
+}
+@media (forced-colors: active) {
+  .bag__bar, .bag .bag__sw { forced-color-adjust: none; outline: 1px solid CanvasText; }
+  .bag .bag__disc summary { border: 2px solid ButtonText; }
+}
+@media print {
+  .bag__disc:not([open]) > .bag__disc-body { display: block; }
+  .bag__bar, .bag .bag__sw { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

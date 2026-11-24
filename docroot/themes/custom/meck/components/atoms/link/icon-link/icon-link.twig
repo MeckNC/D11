@@ -1,0 +1,11 @@
+{% extends '@atoms/link/text-link/text-link.twig' %}
+
+{% block linkText %}
+  {% if iconPosition == 'left' %}
+    {% include '@atoms/icon/icon-fa/icon-fa.twig' with icon %}
+  {% endif %}
+  <span>{{ link.title }}</span>
+  {% if iconPosition == 'right' %}
+    {% include '@atoms/icon/icon-fa/icon-fa.twig' with icon %}
+  {% endif %}
+{% endblock %}

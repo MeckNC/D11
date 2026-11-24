@@ -1,0 +1,51 @@
+{
+  "query": "lastEditDate:[after 2022-06-07T00:00:00Z]",
+  "sort": "-created_date",
+  "query_explained": "Last Edit Date: is after 2022-06-07T00:00:00Z",
+  "sort_explained": "Created date (descending)",
+  "scroll_id": null,
+  "scroll_timeout": null,
+  "query_syntax_ok": true,
+  "include_archived": false,
+  "include_deleted": false,
+  "item_type": "asset",
+  "total_count": 3,
+  "offset": 0,
+  "limit": 10,
+  "items": [
+    {
+      "id": "56ff14de-02cd-41b5-9a73-c917eab19abf",
+      "version_id": "4f656c07-6a08-47b3-9403-16082d2fcda5",
+      "external_id": "kcnabdscl5",
+      "filename": "Wheel Illustration.ai",
+      "created_date": "2021-09-23T22:34:29Z",
+      "last_update_date": "2022-06-07T11:32:59Z",
+      "file_upload_date": "2021-09-23T22:34:29Z",
+      "deleted_date": null,
+      "released_and_not_expired": true
+    },
+    {
+      "id": "4f656c07-6a08-47b3-9403-16082d2fcda2",
+      "version_id": "c6a1d232-4460-43de-afd2-b3bd53ade80f",
+      "external_id": "8q3z9gm2ec",
+      "filename": "test-course-catalog-v2.pdf",
+      "created_date": "2022-07-18T13:58:48Z",
+      "last_update_date": "2022-07-18T13:58:48Z",
+      "file_upload_date": "2022-07-18T13:58:48Z",
+      "deleted_date": null,
+      "released_and_not_expired": true
+    },
+    {
+      "id": "f2a9c03d-3664-477c-8013-e84504ed5adc",
+      "version_id": "77b3dd66-e590-4259-82db-25e7f4e62772",
+      "external_id": "m2x3z2j9ou",
+      "filename": "An asset with many versions.png",
+      "created_date": "2024-05-03T16:32:20Z",
+      "last_update_date": "2024-10-28T11:01:59Z",
+      "file_upload_date": "2024-05-03T16:33:15Z",
+      "deleted_date": null,
+      "released_and_not_expired": true
+    }
+  ]
+}
+

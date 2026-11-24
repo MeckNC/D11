@@ -1,0 +1,11 @@
+uuid: null
+langcode: en
+status: true
+dependencies:
+  module:
+    - media
+id: media.large_super_landscape
+label: 'Large super landscape'
+description: ''
+targetEntityType: media
+cache: true

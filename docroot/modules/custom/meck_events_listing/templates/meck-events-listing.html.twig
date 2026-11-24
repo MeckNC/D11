@@ -1,0 +1,74 @@
+{#
+/**
+ * @file
+ * Meck Events Listing.
+ *
+ * The List view is rendered here (works without JavaScript). The Grid view
+ * (desktop month table, phone week strip) and the List/Grid toggle are built
+ * by js/meck-events-listing.js from drupalSettings.meckEventsListing[id].
+ *
+ * Variables:
+ * - id: per-placement HTML id.
+ * - title: component title ('' for none), title_level: its heading level.
+ * - card_level: heading level of the card titles in the List view.
+ * - cards: card data. pager: pager render array. link: url, text, target,
+ *   rel, suffix (or NULL). grid: whether the Grid view is offered.
+ * - columns: card-grid columns on wide screens (2, 3 or 4).
+ * - icons: decorative icon markup.
+ */
+#}
+{% set title_id = id ~ '-title' %}
+<section class="meck-events-listing" id="{{ id }}" data-meck-events-listing="{{ id }}" data-view="list"{% if title %} aria-labelledby="{{ title_id }}"{% else %} aria-label="{{ 'Events'|t }}"{% endif %}>
+  {% if title %}
+    <h{{ title_level }} class="meck-events-listing__title" id="{{ title_id }}">{{ title }}</h{{ title_level }}>
+  {% endif %}
+
+  {% if grid %}
+    <div class="toolbar" data-mel-toolbar hidden>
+      <div class="view-toggle" role="group" aria-label="{{ 'Events view'|t }}">
+        <button type="button" class="chrome-btn" data-mel-view="list" aria-pressed="true">{{ 'List'|t }}</button>
+        <button type="button" class="chrome-btn" data-mel-view="grid" aria-pressed="false">{{ 'Grid'|t }}</button>
+      </div>
+      <div class="month-nav">
+        <button type="button" class="meck-button" data-mel-month="-1">{{ icons.prev }}<span>{{ 'Previous month'|t }}</span></button>
+        <h2 class="month-label" id="{{ id }}-month" data-mel-month-label></h2>
+        <button type="button" class="meck-button" data-mel-month="1"><span>{{ 'Next month'|t }}</span>{{ icons.next }}</button>
+      </div>
+      <div class="week-nav">
+        <div class="week-nav-buttons">
+          <button type="button" class="chrome-btn" data-mel-week="-1">{{ icons.prev }}<span>{{ 'Previous week'|t }}</span></button>
+          <button type="button" class="chrome-btn" data-mel-week="1"><span>{{ 'Next week'|t }}</span>{{ icons.next }}</button>
+        </div>
+        <h2 class="week-label" id="{{ id }}-week" data-mel-week-label></h2>
+      </div>
+    </div>
+    <div class="visually-hidden" role="status" data-mel-status></div>
+  {% endif %}
+
+  <div class="meck-events-listing__list" data-mel-list>
+    <ul class="event-list event-list--cols-{{ columns }}">
+      {% for card in cards %}
+        <li>{% include 'meck-event-card.html.twig' with {card: card, level: card_level, icons: icons} only %}</li>
+      {% endfor %}
+    </ul>
+    {% if pager %}
+      {{ pager }}
+    {% endif %}
+    {% if link %}
+      <p class="meck-events-listing__link">
+        <a href="{{ link.url }}"{% if link.target %} target="{{ link.target }}"{% endif %}{% if link.rel %} rel="{{ link.rel }}"{% endif %}>{{ link.text }}{% if link.suffix %}<span class="visually-hidden"> {{ link.suffix }}</span>{% endif %}{{ icons.arrow }}</a>
+      </p>
+    {% endif %}
+  </div>
+
+  {% if grid %}
+    <div class="meck-events-listing__grid" data-mel-grid hidden>
+      <div class="month-view" data-mel-month-view></div>
+      <section class="day-panel" id="{{ id }}-day" data-mel-day-panel hidden></section>
+      <div class="week-view" data-mel-week-view>
+        <div class="week-strip" data-mel-week-strip></div>
+        <div class="week-day-list" data-mel-week-list></div>
+      </div>
+    </div>
+  {% endif %}
+</section>

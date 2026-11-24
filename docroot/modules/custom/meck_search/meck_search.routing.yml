@@ -1,0 +1,28 @@
+meck_search.search:
+  path: '/admin/config/search/meck'
+  defaults:
+    _controller: '\Drupal\system\Controller\SystemController::overview'
+    link_id: 'meck_search.search'
+    _title: 'Mecklenburg search'
+  requirements:
+    _permission: 'access administration pages'
+
+meck_search.search_config:
+  path: '/admin/config/search/meck/site-settings'
+  defaults:
+    _form: '\Drupal\meck_search\Form\SiteSettings'
+    _title: 'Site settings'
+  requirements:
+    _permission: 'administer search_api'
+  options:
+    _admin_route: TRUE
+
+meck_search.listing_settings:
+  path: '/admin/config/search/meck/listing-settings'
+  defaults:
+    _form: '\Drupal\meck_search\Form\ListingSettings'
+    _title: 'Listing settings'
+  requirements:
+    _permission: 'administer search_api'
+  options:
+    _admin_route: TRUE

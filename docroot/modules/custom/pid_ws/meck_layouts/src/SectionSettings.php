@@ -1,0 +1,246 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_layouts;
+
+/**
+ * Settings, classes and inline style of the six Meck sections.
+ *
+ * Pure PHP (no services), so it is unit tested and shared by the layout
+ * plugin and the later Datum migration (phase 2). The option values are the
+ * Datum section values (spacing remove/xs/sm/md/lg/xl, the same column
+ * splits, the card container's header alignment and width), so a Datum
+ * section maps 1:1. Region machine names are Datum's too (column_one...,
+ * row_one...). Labels are Meck's own.
+ */
+final class SectionSettings {
+
+  /**
+   * Kind => label, regions (machine name => label), contained or not.
+   */
+  public const KINDS = [
+    'full_width' => [
+      'label' => 'Meck: Full width',
+      'regions' => ['column_one' => 'Content'],
+      'contained' => FALSE,
+    ],
+    'one_column' => [
+      'label' => 'Meck: One column',
+      'regions' => ['column_one' => 'Content'],
+      'contained' => TRUE,
+    ],
+    'two_column' => [
+      'label' => 'Meck: Two columns',
+      'regions' => ['column_one' => 'First column', 'column_two' => 'Second column'],
+      'contained' => TRUE,
+    ],
+    'three_column' => [
+      'label' => 'Meck: Three columns',
+      'regions' => ['column_one' => 'First column', 'column_two' => 'Second column', 'column_three' => 'Third column'],
+      'contained' => TRUE,
+    ],
+    'four_column' => [
+      'label' => 'Meck: Four columns',
+      'regions' => ['column_one' => 'First column', 'column_two' => 'Second column', 'column_three' => 'Third column', 'column_four' => 'Fourth column'],
+      'contained' => TRUE,
+    ],
+    'card_container' => [
+      'label' => 'Meck: Card container',
+      'regions' => ['row_one' => 'Header (heading and intro)', 'row_two' => 'Cards', 'row_three' => 'Footer (link or button)'],
+      'contained' => TRUE,
+    ],
+  ];
+
+  /**
+   * Spacing steps (Datum's), top and bottom padding.
+   */
+  public const SPACING = [
+    'remove' => 'None',
+    'xs' => 'Extra small',
+    'sm' => 'Small',
+    'md' => 'Medium',
+    'lg' => 'Large',
+    'xl' => 'Extra large',
+  ];
+
+  /**
+   * Column splits per kind (percent, Datum's values). The first is the default.
+   */
+  public const COLUMNS = [
+    'two_column' => ['50/50', '25/75', '33/67', '67/33', '75/25'],
+    'three_column' => ['33/33/33', '50/25/25', '25/50/25', '25/25/50'],
+    'four_column' => ['25/25/25/25', '50/16.6/16.6/16.6', '16.6/16.6/16.6/50'],
+  ];
+
+  /**
+   * Gap between columns. Datum: '' / grid-gap-sm / grid-gap / grid-gap-lg.
+   */
+  public const GAPS = ['none' => 'None', 'sm' => 'Small', 'md' => 'Medium', 'lg' => 'Large'];
+
+  /**
+   * Card container options.
+   */
+  public const HEADER_ALIGN = ['center' => 'Centered', 'left' => 'Left'];
+  public const WIDTHS = ['12' => 'Full', '10' => 'Five sixths', '8' => 'Two thirds'];
+  public const CARDS_PER_ROW = ['2' => '2', '3' => '3', '4' => '4'];
+
+  /**
+   * Text colors offered automatically on a background (both palette colors).
+   */
+  public const WHITE = '#ffffff';
+  public const BLACK = '#333333';
+
+  /**
+   * The region machine names of a kind.
+   *
+   * @return string[]
+   */
+  public static function regions(string $kind): array {
+    return array_keys(self::KINDS[$kind]['regions'] ?? []);
+  }
+
+  /**
+   * The defaults of a kind.
+   */
+  public static function defaults(string $kind): array {
+    $d = ['bg_color' => '', 'spacing_outer' => 'remove', 'spacing_inner' => 'remove'];
+    if (isset(self::COLUMNS[$kind])) {
+      $d['columns'] = self::COLUMNS[$kind][0];
+      $d['gap'] = 'md';
+    }
+    if ($kind === 'card_container') {
+      $d['header_align'] = 'center';
+      $d['width'] = '12';
+      $d['cards_per_row'] = '3';
+    }
+    return $d;
+  }
+
+  /**
+   * Saved settings with every unknown value replaced by the default.
+   */
+  public static function normalize(string $kind, array $values): array {
+    $d = self::defaults($kind);
+    $pick = static function (string $key, array $allowed) use ($values, $d) {
+      $v = isset($values[$key]) && is_scalar($values[$key]) ? (string) $values[$key] : '';
+      return in_array($v, $allowed, TRUE) ? $v : $d[$key];
+    };
+    $out = [
+      'bg_color' => self::isRef($values['bg_color'] ?? NULL) ? (string) $values['bg_color'] : '',
+      'spacing_outer' => $pick('spacing_outer', array_keys(self::SPACING)),
+      'spacing_inner' => $pick('spacing_inner', array_keys(self::SPACING)),
+    ];
+    if (isset(self::COLUMNS[$kind])) {
+      $out['columns'] = $pick('columns', self::COLUMNS[$kind]);
+      $out['gap'] = $pick('gap', array_keys(self::GAPS));
+    }
+    if ($kind === 'card_container') {
+      $out['header_align'] = $pick('header_align', array_keys(self::HEADER_ALIGN));
+      $out['width'] = $pick('width', array_map('strval', array_keys(self::WIDTHS)));
+      $out['cards_per_row'] = $pick('cards_per_row', array_map('strval', array_keys(self::CARDS_PER_ROW)));
+    }
+    return $out;
+  }
+
+  /**
+   * A MeckNC Colors palette ref ("group/key" or "group/key:dark-2").
+   */
+  public static function isRef(mixed $value): bool {
+    return is_string($value) && (bool) preg_match('/^[a-z0-9_]+\/[a-z0-9_]+(:(dark|light)-[1-6])?$/', $value);
+  }
+
+  /**
+   * CSS classes of the section root. Theme independent (meck-section*).
+   *
+   * @return string[]
+   */
+  public static function classes(string $kind, array $s): array {
+    $c = [
+      'meck-section',
+      'meck-section--' . str_replace('_', '-', $kind),
+      'meck-section--outer-' . $s['spacing_outer'],
+      'meck-section--inner-' . $s['spacing_inner'],
+    ];
+    if (!empty(self::KINDS[$kind]['contained'])) {
+      $c[] = 'meck-section--contained';
+    }
+    if (isset($s['columns'])) {
+      $c[] = 'meck-section--cols-' . str_replace(['/', '.'], ['-', '_'], $s['columns']);
+      $c[] = 'meck-section--gap-' . $s['gap'];
+    }
+    if ($kind === 'card_container') {
+      $c[] = 'meck-section--header-' . $s['header_align'];
+      $c[] = 'meck-section--width-' . $s['width'];
+      $c[] = 'meck-section--cards-' . $s['cards_per_row'];
+    }
+    if ($s['bg_color'] !== '') {
+      $c[] = 'meck-section--has-bg';
+    }
+    return $c;
+  }
+
+  /**
+   * The grid-template-columns value of a split ("1fr 2fr"), or NULL.
+   */
+  public static function gridTemplate(?string $columns): ?string {
+    if ($columns === NULL) {
+      return NULL;
+    }
+    return implode(' ', array_map(static fn(string $p): string => rtrim(rtrim(number_format((float) $p, 1, '.', ''), '0'), '.') . 'fr', explode('/', $columns)));
+  }
+
+  /**
+   * The inline style: background, readable text and the column split.
+   *
+   * @param array $s
+   *   Normalized settings.
+   * @param string|null $bg_css
+   *   The palette CSS value of the background ("var(--meck-..., #hex)").
+   * @param string|null $bg_hex
+   *   Its hex, for the automatic text color.
+   */
+  public static function style(array $s, ?string $bg_css = NULL, ?string $bg_hex = NULL): string {
+    $out = [];
+    if ($s['bg_color'] !== '' && $bg_css !== NULL) {
+      $out[] = '--meck-section-bg: ' . $bg_css;
+      $text = $bg_hex !== NULL ? self::textOn($bg_hex) : NULL;
+      if ($text !== NULL) {
+        $out[] = '--meck-section-text: ' . $text;
+      }
+    }
+    if (isset($s['columns'])) {
+      $out[] = '--meck-section-cols: ' . self::gridTemplate($s['columns']);
+    }
+    return implode('; ', $out);
+  }
+
+  /**
+   * White or County black, whichever reaches 4.5:1 (the higher), else NULL.
+   */
+  public static function textOn(string $hex): ?string {
+    $w = self::ratio(self::WHITE, $hex);
+    $b = self::ratio(self::BLACK, $hex);
+    $best = $w >= $b ? [self::WHITE, $w] : [self::BLACK, $b];
+    return $best[1] >= 4.5 ? $best[0] : NULL;
+  }
+
+  /**
+   * WCAG contrast ratio of two #rrggbb colors.
+   */
+  public static function ratio(string $a, string $b): float {
+    $l = static function (string $hex): float {
+      $hex = ltrim($hex, '#');
+      $c = [];
+      foreach ([0, 2, 4] as $i) {
+        $v = hexdec(substr($hex, $i, 2)) / 255;
+        $c[] = $v <= 0.04045 ? $v / 12.92 : (($v + 0.055) / 1.055) ** 2.4;
+      }
+      return 0.2126 * $c[0] + 0.7152 * $c[1] + 0.0722 * $c[2];
+    };
+    $x = $l($a);
+    $y = $l($b);
+    return (max($x, $y) + 0.05) / (min($x, $y) + 0.05);
+  }
+
+}

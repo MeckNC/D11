@@ -1,0 +1,32 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: 'Page not found'
+status: stable
+description: 'Page not found (404) block: heading, intro, the address the visitor tried, a site search box, popular links and an optional "What were you looking for?" comment with a plain-language note not to type personal information. The comment is sent with JavaScript to /meck-404/submit and attached to the server-logged hit by a signed token, so the 404 page stays cacheable.'
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once
+    - core/drupalSettings
+props:
+  type: object
+  required: [id, title, title_level, endpoint, token_url]
+  properties:
+    id: { type: string }
+    title: { type: string }
+    title_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    sub_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    heading_classes: { type: string }
+    heading_style: { type: string, description: 'Inline --meck-block-highlight for a palette heading highlight (1.1.0), or empty.' }
+    intro: { type: string }
+    tried: { type: string, description: 'The path and query the visitor tried (already scrubbed). Empty: the line is hidden.' }
+    search: { type: ['object', 'null'], description: 'action, param, label; null hides the search box' }
+    links_heading: { type: string }
+    links: { type: array, description: 'title, url' }
+    comments: { type: boolean }
+    contact_url: { type: string }
+    endpoint: { type: string }
+    token_url: { type: string }
+    live: { type: boolean, description: 'A real 404: confirm the hit and allow comments.' }
+    preview: { type: boolean, description: 'Preview (Layout Builder, or the page that holds the block opened directly): an example address, nothing is sent or saved.' }
+    preview_note: { type: string, description: 'Short note for administrators shown at the top of a preview. Empty: hidden.' }
+    buttons: { type: object, description: 'search, send: classes (string) and style (string)' }

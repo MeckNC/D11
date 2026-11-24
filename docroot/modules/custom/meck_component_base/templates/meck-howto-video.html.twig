@@ -1,0 +1,41 @@
+{#
+/**
+ * @file
+ * "Watch how to update this component" button and video player dialog.
+ *
+ * Variables:
+ * - id: unique id prefix.
+ * - component: component name for the title, or empty.
+ * - video, captions: file URLs (captions may be empty).
+ * - transcript: list of transcript paragraphs (may be empty).
+ */
+#}
+{% set title = component ? 'How to update: @name'|t({'@name': component}) : 'How to update this component'|t %}
+<div class="meck-howto" data-meck-howto>
+  <button type="button" class="button meck-howto__open" aria-haspopup="dialog" aria-controls="{{ id }}-dialog" data-meck-howto-open>
+    <svg class="meck-howto__icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M3 2.2v11.6c0 .6.7 1 1.2.7l9.3-5.8c.5-.3.5-1.1 0-1.4L4.2 1.5C3.7 1.2 3 1.6 3 2.2z"/></svg>
+    <span>{{ 'Watch how to update this component'|t }}</span>
+  </button>
+  <dialog id="{{ id }}-dialog" class="meck-howto__dialog" aria-labelledby="{{ id }}-title" data-meck-howto-dialog>
+    <div class="meck-howto__bar">
+      <h2 id="{{ id }}-title" class="meck-howto__title" tabindex="-1">{{ title }}</h2>
+      <button type="button" class="button meck-howto__close" data-meck-howto-close>{{ 'Close'|t }}<span class="visually-hidden"> {{ 'video'|t }}</span></button>
+    </div>
+    <video class="meck-howto__video" controls preload="metadata" playsinline aria-describedby="{{ id }}-hint" data-meck-howto-video>
+      <source src="{{ video }}" type="video/mp4">
+      {% if captions %}
+        <track kind="captions" src="{{ captions }}" srclang="en" label="{{ 'English captions'|t }}" default>
+      {% endif %}
+      <a href="{{ video }}">{{ 'Download the video'|t }}</a>
+    </video>
+    <p id="{{ id }}-hint" class="meck-howto__hint">{{ 'Captions are on. Press Esc or Close to go back to the form; nothing on the form changes.'|t }}</p>
+    {% if transcript %}
+      <button type="button" class="button button--small meck-howto__tx-toggle" aria-expanded="false" aria-controls="{{ id }}-transcript" data-meck-howto-transcript>{{ 'Show transcript'|t }}</button>
+      <div id="{{ id }}-transcript" class="meck-howto__transcript" role="region" aria-label="{{ 'Transcript'|t }}" tabindex="0" hidden>
+        {% for paragraph in transcript %}
+          <p>{{ paragraph }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </dialog>
+</div>

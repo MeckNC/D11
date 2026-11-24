@@ -1,0 +1,6 @@
+responsive_youtube_gallery.settings:
+  title: 'YouTube gallery settings'
+  description: 'YouTube API key for video length, the automatic CC badge and playlist galleries.'
+  route_name: responsive_youtube_gallery.settings
+  parent: system.admin_config_media
+  weight: 20

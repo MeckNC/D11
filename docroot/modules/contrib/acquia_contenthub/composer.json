@@ -1,0 +1,32 @@
+{
+    "name": "drupal/acquia_contenthub",
+    "description": "Module allowing Drupal sites to connect to Acquia Content Hub.",
+    "license": "GPL-2.0-or-later",
+    "type": "drupal-module",
+    "require": {
+        "acquia/content-hub-php": "^3.9.0",
+        "drupal/depcalc": "^1.23",
+        "spatie/ssl-certificate": "1.21 || 1.22.1 || 2.6.9"
+    },
+    "require-dev": {
+        "php": ">=7.4.0",
+        "ext-zlib": "*",
+        "drupal/entityqueue": "^1.9",
+        "drupal/focal_point": "^2.0@alpha",
+        "drupal/metatag": "^1.16 || ^2",
+        "drupal/paragraphs": "^1",
+        "drupal/redirect": "^1.6",
+        "drupal/s3fs": "^3.5",
+        "drupal/webform": "^6"
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-3.9.x": "3.9.x-dev"
+        },
+        "drush": {
+            "services": {
+                "drush.services.yml": ">=9"
+            }
+        }
+    }
+}

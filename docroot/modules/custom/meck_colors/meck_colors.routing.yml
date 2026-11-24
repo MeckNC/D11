@@ -1,0 +1,109 @@
+# 1.1.0: the MeckNC links moved to Admin > Appearance; the old page path
+# stays and redirects there (an empty admin block page would be a 403).
+meck_colors.admin_mecknc:
+  path: '/admin/config/mecknc'
+  defaults:
+    _controller: '\Drupal\meck_colors\Controller\MeckncRedirectController::appearance'
+    _title: 'MeckNC'
+  requirements:
+    _permission: 'access administration pages'
+
+meck_colors.overview:
+  path: '/admin/config/mecknc/colors'
+  defaults:
+    _form: '\Drupal\meck_colors\Form\ColorsOverviewForm'
+    _title: 'MeckNC Colors'
+  requirements:
+    _permission: 'administer meck colors'
+  options:
+    _admin_route: TRUE
+
+meck_colors.settings:
+  path: '/admin/config/mecknc/colors/settings'
+  defaults:
+    _form: '\Drupal\meck_colors\Form\SettingsForm'
+    _title: 'Site token overrides'
+  requirements:
+    _permission: 'administer meck colors'
+  options:
+    _admin_route: TRUE
+
+meck_colors.tokens:
+  path: '/admin/config/mecknc/colors/tokens'
+  defaults:
+    _controller: '\Drupal\meck_colors\Controller\TokensController::page'
+    _title: 'Color tokens'
+  requirements:
+    _permission: 'administer meck colors'
+  options:
+    _admin_route: TRUE
+
+meck_colors.picker_preview:
+  path: '/admin/config/mecknc/colors/picker'
+  defaults:
+    _form: '\Drupal\meck_colors\Form\PickerPreviewForm'
+    _title: 'Color picker preview'
+  requirements:
+    _permission: 'administer meck colors'
+  options:
+    _admin_route: TRUE
+
+entity.meck_color_group.add_form:
+  path: '/admin/config/mecknc/colors/group/add'
+  defaults:
+    _entity_form: 'meck_color_group.add'
+    _title: 'Add color group'
+  requirements:
+    _entity_create_access: 'meck_color_group'
+  options:
+    _admin_route: TRUE
+
+entity.meck_color_group.edit_form:
+  path: '/admin/config/mecknc/colors/group/{meck_color_group}'
+  defaults:
+    _entity_form: 'meck_color_group.edit'
+    _title_callback: '\Drupal\Core\Entity\Controller\EntityController::editTitle'
+  requirements:
+    _entity_access: 'meck_color_group.update'
+  options:
+    _admin_route: TRUE
+
+entity.meck_color.add_form:
+  path: '/admin/config/mecknc/colors/color/add'
+  defaults:
+    _entity_form: 'meck_color.add'
+    _title: 'Add color'
+  requirements:
+    _entity_create_access: 'meck_color'
+  options:
+    _admin_route: TRUE
+
+entity.meck_color.edit_form:
+  path: '/admin/config/mecknc/colors/color/{meck_color}'
+  defaults:
+    _entity_form: 'meck_color.edit'
+    _title_callback: '\Drupal\Core\Entity\Controller\EntityController::editTitle'
+  requirements:
+    _entity_access: 'meck_color.update'
+  options:
+    _admin_route: TRUE
+
+meck_colors.export:
+  path: '/admin/config/mecknc/colors/export'
+  defaults:
+    _form: '\Drupal\meck_colors\Form\ExportForm'
+    _title: 'Export colors (JSON)'
+  requirements:
+    _permission: 'administer meck colors'
+  options:
+    _admin_route: TRUE
+
+meck_colors.import:
+  path: '/admin/config/mecknc/colors/import'
+  defaults:
+    _form: '\Drupal\meck_colors\Form\ImportForm'
+    _title: 'Import colors (JSON)'
+  requirements:
+    _permission: 'administer meck colors'
+  options:
+    _admin_route: TRUE

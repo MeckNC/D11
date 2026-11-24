@@ -1,0 +1,123 @@
+{#
+/**
+ * @file
+ * Data stat cards. See stat-cards.component.yml for the props.
+ *
+ * DOM order is label, then value, then trend, so screen readers hear
+ * "Total county budget, 2.4 billion dollars, Up 4% from FY2025". CSS shows
+ * the value first. Icons, arrows and accent bars are decorative
+ * (aria-hidden). When a spoken value is set (or count-up is on) the visible
+ * value is aria-hidden and the spoken value, or the final value, is in
+ * visually hidden text, so a screen reader never hears an abbreviation or a
+ * number that is still counting. The final number is always in the markup.
+ *
+ * A card with a link (1.2.0) wraps its icon, label, value and trend in one
+ * <a class="dsc__cardlink">, so the link is read as "label, value, trend"
+ * (never "click here"). The link is stretched over the whole card with CSS
+ * (::after); the separate "Source:" link stays outside the card link and
+ * above it, so links are never nested.
+ *
+ * Icons (1.3.0) use the meck theme's icon-fa markup
+ * (<i class="meckco-fa-icon fa-{style} fa-{icon} meckco-{color}">). Trend
+ * arrows are Font Awesome too, each followed by an inline SVG fallback; CSS
+ * shows one or the other (dsc--fa / dsc--fa-lib / dsc--no-fa, set by
+ * stat-cards.js). Without Font Awesome, card icons are hidden.
+ *
+ * The title slot holds the meck heading (data_stat_cards:heading) and
+ * heading_id its id; the section is then labelled by the heading.
+ */
+#}
+{% set cols = columns in ['auto', '2', '3', '4'] ? columns : 'auto' %}
+{% set bg = background in ['white', 'color-faded-purple', 'color-overlay-gray', 'palette'] ? background : 'white' %}
+{% set corner = corners in ['rounded', 'square'] ? corners : 'rounded' %}
+{% set tag = title and heading_id ? 'section' : 'div' %}
+{%
+  set classes = [
+    'dsc',
+    'dsc--cols-' ~ cols,
+    'dsc--bg-' ~ bg,
+    bg != 'white' ? 'dsc--filled',
+    'dsc--corners-' ~ corner,
+    fa_library ? 'dsc--fa-lib',
+  ]|merge(background_classes ? background_classes|split(' ') : [])
+%}
+{% set svg_paths = {
+  'up': 'M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z',
+  'down': 'M16 18l2.29-2.29-4.88-4.88-4 4L2 7.41 3.41 6l6 6 4-4 6.3 6.29L22 12v6z',
+  'flat': 'M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z',
+} %}
+<{{ tag }}{{ attributes.addClass(classes).setAttribute('id', id) }}{% if tag == 'section' %} aria-labelledby="{{ heading_id }}"{% endif %}{% if count_up %} data-dsc-countup{% endif %} data-dsc>
+  {% if title %}
+    {{ title }}
+  {% endif %}
+  {% if intro %}
+    <div class="dsc__intro">{{ intro }}</div>
+  {% endif %}
+  <ul class="dsc__list" role="list">
+    {% for card in cards %}
+      {% set hide_visual = card.value_sr or count_up %}
+      <li class="dsc__item{{ card.accent_style ? '' : ' dsc__item--' ~ (card.accent ?: 'primary-color-purple') }}{{ card.link ? ' dsc__item--linked' }}{{ card.icon ? ' dsc__item--icon' }}"{% if card.accent_style %} style="{{ card.accent_style }}"{% endif %}>
+        <span class="dsc__accent{{ card.accent_classes ? ' ' ~ card.accent_classes }}" aria-hidden="true"></span>
+        {% if card.link %}<a class="dsc__cardlink" href="{{ card.link }}">{% endif %}
+        {% if card.icon %}
+          <span class="dsc__badge{{ card.icon_style ? ' dsc__badge--palette' : ' dsc__badge--' ~ (card.icon_color ?: 'primary-color-purple') }}"{% if card.icon_style %} style="{{ card.icon_style }}"{% endif %} aria-hidden="true"><i class="{{ card.icon_classes }}" aria-hidden="true"></i></span>
+        {% endif %}
+        <dl class="dsc__card">
+          {% if card.link %}
+            <dt class="dsc__label"><span class="dsc__label-text">{{ card.label }}</span><svg class="dsc__go" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></dt>
+          {% else %}
+            <dt class="dsc__label">{{ card.label }}</dt>
+          {% endif %}
+          <dd class="dsc__value">
+            {%- if hide_visual -%}
+              <span class="dsc__number" aria-hidden="true"{% if count_up %} data-dsc-value="{{ card.value }}"{% endif %}>{{ card.value }}</span><span class="dsc__vh">{{ card.value_sr ?: card.value }}</span>
+            {%- else -%}
+              <span class="dsc__number">{{ card.value }}</span>
+            {%- endif -%}
+          </dd>
+          {% set dir = card.trend in ['up', 'down', 'flat'] ? card.trend : 'none' %}
+          {% if card.trend_text or dir != 'none' %}
+            {% set arrow %}
+              {%- if card.trend_icon and dir != 'none' -%}
+                <span class="dsc__arrow" aria-hidden="true"><i class="meckco-fa-icon fa-solid fa-{{ card.trend_icon }}" aria-hidden="true"></i><svg class="dsc__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="{{ svg_paths[dir] }}"/></svg></span>
+              {%- endif -%}
+            {% endset %}
+            {% if card.trend_text %}
+              <dd class="dsc__trend dsc__trend--{{ dir }} dsc__trend--legacy">
+                {{- arrow -}}
+                <span class="dsc__trend-text">{{ card.trend_text }}</span>
+              </dd>
+            {% else %}
+              {% set mood = card.trend_mood in ['good', 'bad'] ? card.trend_mood : 'neutral' %}
+              <dd class="dsc__trend dsc__trend--{{ dir }} dsc__trend--{{ mood }}">
+                <span class="dsc__chip">{{ arrow }}<span class="dsc__chip-text">{{ card.trend_label }}</span></span>
+                {%- if card.trend_compare %} <span class="dsc__compare">{{ card.trend_compare }}</span>{% endif -%}
+                {%- if card.trend_sr -%}<span class="dsc__vh">{{ card.trend_sr }}</span>{%- endif -%}
+              </dd>
+            {% endif %}
+          {% endif %}
+        </dl>
+        {% if card.link %}</a>{% endif %}
+        {% if card.as_of_date or card.as_of or card.source_text %}
+          <div class="dsc__meta">
+            {% if card.as_of_date %}
+              <p class="dsc__asof">{{ 'As of'|t }} <time datetime="{{ card.as_of_date }}">{{ card.as_of_date_text }}</time></p>
+            {% elseif card.as_of %}
+              <p class="dsc__asof">{{ card.as_of }}</p>
+            {% endif %}
+            {% if card.source_text %}
+              <p class="dsc__source">
+                {{- 'Source:'|t }}
+                {% if card.source_url -%}
+                  <a class="dsc__link" href="{{ card.source_url }}">{{ card.source_text }}</a>
+                {%- else -%}
+                  {{ card.source_text }}
+                {%- endif -%}
+              </p>
+            {% endif %}
+          </div>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</{{ tag }}>

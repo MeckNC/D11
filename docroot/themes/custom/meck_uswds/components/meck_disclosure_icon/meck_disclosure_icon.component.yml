@@ -1,0 +1,13 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck disclosure icon
+status: stable
+group: Meck components
+description: Decorative chevrons for a disclosure control.
+libraryDependencies:
+  - meck_uswds/banner
+props:
+  type: object
+  properties:
+    class:
+      type: string
+      title: CSS class

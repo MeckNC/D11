@@ -1,0 +1,67 @@
+uuid: 2244f95f-98e7-4177-8983-3ecd6ea9f156
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.media.video.field_categories
+    - field.field.media.video.field_media_oembed_video
+    - field.field.media.video.field_tags
+    - media.type.video
+  module:
+    - field_group
+    - media
+  enforced:
+    module:
+      - acquia_cms_video
+third_party_settings:
+  field_group:
+    group_taxonomy:
+      children:
+        - field_categories
+        - field_tags
+      label: Taxonomy
+      region: hidden
+      parent_name: ''
+      weight: 4
+      format_type: fieldset
+      format_settings:
+        classes: ''
+        id: ''
+        description: ''
+        required_fields: true
+_core:
+  default_config_hash: y5gA2KgxcHYnucgo-X0ipMZZzKP_AeCEnQv64HSj4Gc
+id: media.video.default
+targetEntityType: media
+bundle: video
+mode: default
+content:
+  field_media_oembed_video:
+    type: oembed_textfield
+    weight: 1
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  name:
+    type: string_textfield
+    weight: 0
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+hidden:
+  created: true
+  field_categories: true
+  field_tags: true
+  langcode: true
+  path: true
+  publish_on: true
+  publish_state: true
+  status: true
+  translation: true
+  uid: true
+  unpublish_on: true
+  unpublish_state: true

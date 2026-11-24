@@ -1,0 +1,188 @@
+<?php
+
+/**
+ * @file
+ * Hooks for Meck component base.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\media\MediaInterface;
+use Drupal\meck_component_base\AltText;
+use Drupal\meck_component_base\DamDescriptionField;
+use Drupal\meck_component_base\Gutter;
+
+/**
+ * Local asset files that some sites are missing, and what to use instead.
+ *
+ * Key: the root-relative path as it appears in a library definition.
+ * Value: an external URL to use instead, or NULL to drop the file.
+ */
+const MECK_COMPONENT_BASE_MISSING_ASSETS = [
+  // Chart.js is referenced from /libraries but not installed on every site.
+  // The same major version from the jsDelivr CDN, minified.
+  'libraries/chart.js/dist/chart.umd.js' => 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js',
+  'libraries/chart.js/dist/chart.umd.min.js' => 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js',
+  // The meck theme's global library lists a script that does not exist.
+  'themes/custom/meck/js/accessibility.js' => NULL,
+];
+
+/**
+ * Implements hook_library_info_alter().
+ *
+ * A library file that does not exist makes Drupal log a PHP warning on every
+ * page that aggregates it (about 20 in Layout Builder). Only when one of the
+ * files above is really missing, point it to the CDN copy or drop it. When a
+ * site installs the local file, the local file is used again.
+ */
+function meck_component_base_library_info_alter(array &$libraries, string $extension): void {
+  static $exists = [];
+  // Library files are relative to the extension unless they start with "/".
+  $base = '';
+  try {
+    if ($extension === 'core') {
+      $base = 'core';
+    }
+    elseif (\Drupal::moduleHandler()->moduleExists($extension)) {
+      $base = \Drupal::service('extension.list.module')->getPath($extension);
+    }
+    elseif (\Drupal::service('extension.list.theme')->exists($extension)) {
+      $base = \Drupal::service('extension.list.theme')->getPath($extension);
+    }
+  }
+  catch (\Throwable) {
+    $base = '';
+  }
+  foreach ($libraries as &$library) {
+    if (empty($library['js']) || !is_array($library['js'])) {
+      continue;
+    }
+    foreach ($library['js'] as $key => $file) {
+      // In this hook the key is the path from *.libraries.yml. A processed
+      // definition (list item with 'data') is handled too.
+      if (is_array($file) && isset($file['data']) && is_string($file['data'])) {
+        $path = ltrim($file['data'], '/');
+      }
+      elseif (is_string($key) && str_starts_with($key, '/') && !str_starts_with($key, '//')) {
+        $path = ltrim($key, '/');
+      }
+      elseif (is_string($key) && $base !== '' && !preg_match('#^([a-z][a-z0-9+.-]*:)?//#i', $key)) {
+        $path = $base . '/' . $key;
+      }
+      else {
+        continue;
+      }
+      if (!array_key_exists($path, MECK_COMPONENT_BASE_MISSING_ASSETS)) {
+        continue;
+      }
+      $exists[$path] ??= file_exists(DRUPAL_ROOT . '/' . $path);
+      if ($exists[$path]) {
+        continue;
+      }
+      $replacement = MECK_COMPONENT_BASE_MISSING_ASSETS[$path];
+      if ($replacement === NULL) {
+        unset($library['js'][$key]);
+        continue;
+      }
+      $options = is_array($file) ? $file : [];
+      $options['type'] = 'external';
+      $options['minified'] = TRUE;
+      $options['preprocess'] = FALSE;
+      if (isset($options['data'])) {
+        $options['data'] = $replacement;
+        $library['js'][$key] = $options;
+      }
+      else {
+        // Same position, so scripts that need Chart still load after it.
+        $rebuilt = [];
+        foreach ($library['js'] as $k => $v) {
+          if ($k === $key) {
+            $rebuilt[$replacement] = $options;
+          }
+          else {
+            $rebuilt[$k] = $v;
+          }
+        }
+        $library['js'] = $rebuilt;
+      }
+    }
+    if (isset($library['js']) && $library['js'] === []) {
+      unset($library['js']);
+    }
+  }
+}
+
+/**
+ * Implements hook_theme().
+ */
+function meck_component_base_theme(): array {
+  return [
+    'meck_dam_document_dialog' => [
+      'variables' => ['documents' => [], 'picker' => '', 'widget' => ''],
+    ],
+    'meck_howto_video' => [
+      'variables' => [
+        'id' => NULL,
+        'module' => NULL,
+        'component' => NULL,
+        'video' => NULL,
+        'captions' => NULL,
+        'transcript' => [],
+      ],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for fieldset.
+ *
+ * The shared media picker (meck_media_picker) is a fieldset; when required,
+ * Drupal 10 puts required and aria-required on it, which are not allowed on
+ * the group role (axe: aria-allowed-attr). The legend marks it as required
+ * and the component form validates it.
+ */
+function meck_component_base_preprocess_fieldset(array &$variables): void {
+  if (!empty($variables['element']['#meck_media_picker'])) {
+    unset($variables['attributes']['aria-required'], $variables['attributes']['required']);
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for block.
+ *
+ * 1.5.4: the block wrapper of every Mecklenburg component block gets the
+ * class "meck-gutter" and the meck_component_base/gutter library, so the
+ * component keeps a 1rem side gutter below 64em in a full-width section
+ * (see \Drupal\meck_component_base\Gutter).
+ */
+function meck_component_base_preprocess_block(array &$variables): void {
+  Gutter::decorate($variables);
+}
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for the media form.
+ */
+function meck_component_base_form_media_form_alter(array &$form, FormStateInterface $form_state): void {
+  $media = $form_state->getFormObject()->getEntity();
+  if ($media instanceof MediaInterface && $media->bundle() === DamDescriptionField::BUNDLE) {
+    $form['meck_dam_description_alt'] = [
+      '#type' => 'item',
+      '#title' => t('Alt text'),
+      'value' => ['#plain_text' => AltText::mediaAlt($media)],
+      '#description' => t('Provided by the DAM description.'),
+      '#weight' => 7,
+    ];
+  }
+}
+
+/**
+ * Implements hook_field_widget_single_element_form_alter().
+ */
+function meck_component_base_field_widget_single_element_form_alter(array &$element, FormStateInterface $form_state, array $context): void {
+  $media = $context['items']->getEntity();
+  if (isset($element['#alt_field']) && $media instanceof MediaInterface && $media->bundle() === DamDescriptionField::BUNDLE) {
+    $element['#alt_field'] = FALSE;
+    $element['#alt_field_required'] = FALSE;
+  }
+}

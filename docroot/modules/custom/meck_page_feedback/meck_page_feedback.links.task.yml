@@ -1,0 +1,6 @@
+meck_page_feedback.node:
+  route_name: meck_page_feedback.node
+  base_route: entity.node.canonical
+  title: 'Page feedback'
+  class: '\Drupal\meck_page_feedback\Plugin\Menu\LocalTask\PageFeedbackTab'
+  weight: 40

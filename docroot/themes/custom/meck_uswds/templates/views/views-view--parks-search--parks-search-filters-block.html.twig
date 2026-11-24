@@ -1,0 +1,11 @@
+{#
+/**
+ * @file
+ * Claude B: parks_search filters block. Same markup as the old theme.
+ */
+#}
+<div{{ attributes.addClass('meck-search-form', dom_id ? 'js-view-dom-id-' ~ dom_id) }}>
+  <div class="meckco-parks-search-form">
+    {{ exposed|without('sort_bef_combine') }}
+  </div>
+</div>

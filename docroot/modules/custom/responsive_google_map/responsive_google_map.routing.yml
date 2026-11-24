@@ -1,0 +1,7 @@
+responsive_google_map.settings:
+  path: '/admin/config/content/responsive-google-map'
+  defaults:
+    _form: '\Drupal\responsive_google_map\Form\SettingsForm'
+    _title: 'Responsive Google Map'
+  requirements:
+    _permission: 'administer site configuration'

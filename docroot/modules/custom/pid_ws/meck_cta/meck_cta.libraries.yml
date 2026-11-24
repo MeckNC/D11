@@ -1,0 +1,6 @@
+builder:
+  # Editor form only (Layout Builder off-canvas / Block layout).
+  version: 1.0.0
+  css:
+    component:
+      css/builder.css: {}

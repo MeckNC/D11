@@ -1,0 +1,58 @@
+/**
+ * @file
+ * Standalone floating toggle buttons for always-on sidebars.
+ *
+ * Mode-bound panels (settings, notifications) toggle from a mode's top bar.
+ * Always-on panels -- e.g. the AI chat, present on every page including
+ * anonymous and non-edit routes -- have no top bar to live in, so their toggle
+ * renders here as a fixed-position floating button. The toolbar-button visuals
+ * live in the edit-mode-only "modes" library, so this file styles the button
+ * itself to stay self-contained wherever a panel is present.
+ */
+
+.navigation-plus-sidebar-fabs {
+  position: fixed;
+  z-index: 501;
+  right: 1rem;
+  bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* In Edit Mode an always-on panel becomes the active tool's sidebar, toggled
+   from the tool's toolbar icon -- so the floating launcher is hidden there. */
+html.edit_mode .navigation-plus-sidebar-fabs {
+  display: none;
+}
+
+.navigation-plus-sidebar-fabs .toolbar-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 1px solid #dadada;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.3);
+  color: #fff;
+  cursor: pointer;
+}
+
+/* The FAB is a launcher: while its panel is open it hides, and the open panel
+   provides its own close affordance (a [data-sidebar-close] control). The
+   "active" class is flipped by the sidebar plugin's open()/close(). */
+.navigation-plus-sidebar-fabs .toolbar-button.active {
+  display: none;
+}
+
+.navigation-plus-sidebar-fabs .toolbar-button__icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.navigation-plus-sidebar-fabs .toolbar-button__label {
+  display: none;
+}

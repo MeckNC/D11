@@ -1,0 +1,14 @@
+name: 'Navigation + Entity Workflow'
+type: module
+description: 'Deprecated. This functionality has been moved into the main module so Navigation + Entity Workflow will be deleted soon.'
+package: 'Page Building'
+core_version_requirement: ^10 || ^11
+lifecycle: deprecated
+lifecycle_link: 'https://www.drupal.org/project/daedalus'
+dependencies:
+  - navigation_plus:navigation_plus
+
+# Information added by Drupal.org packaging script on 2026-09-19
+version: '2.3.10'
+project: 'navigation_plus'
+datestamp: 1789854990

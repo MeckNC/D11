@@ -1,0 +1,195 @@
+{#
+/**
+ * @file
+ * Office hours card. The server renders the contact details and hours
+ * table; nothing depends on the current time, so the page can be cached.
+ * office-hours-card.js works out the status badge (closed days only feed
+ * the badge; they are not listed), today's row and the grid filters in
+ * Eastern time.
+ *
+ * Single card: the map (when set) runs down the left side with its
+ * description under it, and the location details, Get directions, hours
+ * and contact sit on the right. On narrow screens and in the Compact
+ * sidebar the map sits flush across the top of the card.
+ */
+#}
+{% set has_title = title is not empty %}
+{% set loc_level = has_title ? sub_level : title_level %}
+{% set next_level = {'h1': 'h2', 'h2': 'h3', 'h3': 'h4', 'h4': 'h5', 'h5': 'h6', 'h6': 'h6'} %}
+{# Hours and Contact sit one level below the location name, or below the
+   block title when the name is the title (no second heading). #}
+{% set info_level = name_is_title ? loc_level : next_level[loc_level] %}
+{% macro range_list(ranges) %}{% for g in ranges %}<span class="ohc__range">{{ g.a }} {{ 'to'|t }} {{ g.b }}</span>{% if not loop.last %}<span class="ohc__sep">, </span>{% endif %}{% endfor %}{% endmacro %}
+{% macro hours_cell(r) %}{% if r.closed %}{{ 'Closed'|t }}{% elseif r.allday %}{{ 'Open 24 hours'|t }}{% else %}{{ _self.range_list(r.ranges) }}{% endif %}{% endmacro %}
+{% macro day_label(r) %}{% if r.count == 1 %}{{ r.first }}{% elseif r.count == 2 %}{{ r.first }} {{ 'and'|t }} {{ r.last }}{% else %}{{ r.first }} {{ 'to'|t }} {{ r.last }}{% endif %}{% endmacro %}
+<section{{ attributes.addClass('ohc', 'ohc--' ~ variant, background_class ?: 'ohc--bg-none', background_class)|without('id') }} id="{{ id }}"{% if bar_style %} style="{{ bar_style }}"{% endif %}{% if has_title %} aria-labelledby="{{ id }}-t"{% else %} aria-label="{{ locations|length == 1 ? locations[0].name : 'Office hours'|t }}"{% endif %} data-ohc data-ohc-soon="{{ soon }}" data-ohc-labels="{{ labels|json_encode }}">
+  <div class="ohc__wrap">
+    {% if has_title %}
+      <div class="ohc__head{{ 'meckco-heading-text-align--center' in heading_classes ? ' ohc__head--center' }}">
+        <{{ title_level }} id="{{ id }}-t" class="ohc__title{{ heading_classes ? ' ' ~ heading_classes }}">{{ title }}</{{ title_level }}>
+      </div>
+    {% endif %}
+    {% if intro %}<p class="ohc__intro">{{ intro|nl2br }}</p>{% endif %}
+    {% if variant == 'grid' %}
+      {% if show_filter or show_open_only %}
+        <div class="ohc__tools" data-ohc-tools hidden>
+          {% if show_filter %}
+            <div class="ohc__field">
+              <label for="{{ id }}-town">{{ 'Town'|t }}</label>
+              <select id="{{ id }}-town" data-ohc-town>
+                <option value="">{{ 'All towns'|t }}</option>
+                {% for t in towns %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+              </select>
+            </div>
+          {% endif %}
+          {% if show_open_only %}
+            <div class="ohc__check">
+              <input type="checkbox" id="{{ id }}-open" data-ohc-openonly>
+              <label for="{{ id }}-open">{{ 'Open now only'|t }}</label>
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+      <p class="ohc__count" role="status" data-ohc-count></p>
+      <p class="ohc__asof" data-ohc-asof hidden></p>
+      <ul class="ohc__grid" data-ohc-list>
+    {% endif %}
+    {% for loc in locations %}
+      {% set ico_pin %}<svg class="ohc__ico" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>{% endset %}
+      {% set ico_phone %}<svg class="ohc__ico" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>{% endset %}
+      {% set ico_mail %}<svg class="ohc__ico" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M2 5h20v14H2V5zm2 2v.5l8 5 8-5V7H4zm16 2.8-8 5-8-5V17h16V9.8z"/></svg>{% endset %}
+      {% set ico_tty %}<svg class="ohc__ico" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M3 6h18v9H3V6zm2 2v2h2V8H5zm4 0v2h2V8H9zm4 0v2h2V8h-2zm4 0v2h2V8h-2zM6 12v1h12v-1H6zm-1 5h14v2H5v-2z"/></svg>{% endset %}
+      {% set ico_fax %}<svg class="ohc__ico" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M6 2h9l3 3v4h2a2 2 0 0 1 2 2v7h-4v4H6v-4H2v-7a2 2 0 0 1 2-2h2V2zm2 2v5h8V6h-3V4H8zm0 11v5h8v-5H8z"/></svg>{% endset %}
+      {% set tty_text %}{{ loc.tty }}{% if loc.tty_suffix %} {{ '(TTY / relay)'|t }}{% endif %}{% endset %}
+      {% set table %}
+        <table class="ohc__hours">
+          <caption{% if variant == 'single' %} class="ohc-vh"{% endif %}>{{ 'Regular hours'|t }}<span class="ohc-vh">, {{ loc.name }}</span></caption>
+          <thead><tr><th scope="col">{{ 'Day'|t }}</th><th scope="col">{{ 'Hours'|t }}</th></tr></thead>
+          <tbody>
+            {% for r in loc.rows %}
+              <tr data-ohc-days="{{ r.days }}"><th scope="row">{{ _self.day_label(r) }}<span class="ohc__today" data-ohc-today hidden><span class="ohc-vh"> (</span>{{ 'Today'|t }}<span class="ohc-vh">)</span></span></th><td>{{ _self.hours_cell(r) }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% for p in loc.notes %}<p class="ohc__note">{{ p|nl2br }}</p>{% endfor %}
+      {% endset %}
+      {% set status %}
+        <p class="ohc__status" data-ohc-status hidden><span class="ohc__badge" data-ohc-badge><svg class="ohc__ico ohc__ico--open" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg><svg class="ohc__ico ohc__ico--soon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 10.6 3.5 2-1 1.7L11 13V6h2v6.6z"/></svg><svg class="ohc__ico ohc__ico--closed" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm5 11H7v-2h10v2z"/></svg><svg class="ohc__ico ohc__ico--holiday" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3v18H4V4h3V2zm11 8H6v10h12V10z"/></svg><span data-ohc-label></span></span><span class="ohc-vh">. </span><span class="ohc__next" data-ohc-next></span></p>
+      {% endset %}
+      {% set summary %}
+        <p class="ohc__sum"><span class="ohc__sum-l">{{ 'Regular hours:'|t }}</span> {% for r in loc.summary %}<span class="ohc__sum-i">{{ _self.day_label(r) }}, {{ _self.hours_cell(r) }}</span>{% if not loop.last %}<span class="ohc__sep">; </span>{% endif %}{% else %}{{ 'Closed'|t }}{% endfor %}</p>
+      {% endset %}
+      {% set map %}
+        {% if loc.map %}
+          {% set end_id = loc.hid ~ '-map-desc' %}
+          <figure class="ohc__map ohc__map--{{ loc.map.type }}">
+            <a class="ohc__skip" href="#{{ end_id }}">{{ 'Skip map'|t }}<span class="ohc-vh">: {{ loc.map.title }}</span></a>
+            {% if loc.map.type == 'google' %}
+              {% if loc.map.click_to_load %}
+                <div class="ohc__frame" data-ohc-map data-src="{{ loc.map.src }}" data-title="{{ loc.map.title }}">
+                  <div class="ohc__facade">
+                    <svg class="ohc__pin" aria-hidden="true" focusable="false" width="40" height="40" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+                    <p class="ohc__facade-title" id="{{ loc.hid }}-map-t">{{ loc.map.title }}</p>
+                    <p class="ohc__facade-text">{{ 'The map loads from Google, which may set cookies.'|t }}</p>
+                    <button type="button" class="ohc__load {{ loc.map.load_classes }}"{% if loc.map.load_style %} style="{{ loc.map.load_style }}"{% endif %} aria-describedby="{{ loc.hid }}-map-t" data-ohc-map-load hidden>{{ 'Load interactive map'|t }}</button>
+                    <noscript><p class="ohc__facade-text">{{ 'The interactive map needs JavaScript. Use the Get directions button instead.'|t }}</p></noscript>
+                  </div>
+                </div>
+              {% else %}
+                <div class="ohc__frame"><iframe class="ohc__iframe" src="{{ loc.map.src }}" title="{{ loc.map.title }}" width="600" height="450" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+              {% endif %}
+            {% else %}
+              {% set img = loc.map.image %}
+              <div class="ohc__frame ohc__frame--image"><img class="ohc__img" src="{{ img.src }}" alt="{{ img.alt }}"{% if img.width %} width="{{ img.width }}"{% endif %}{% if img.height %} height="{{ img.height }}"{% endif %}{% if img.srcset %} srcset="{{ img.srcset }}" sizes="(min-width: 60rem) 38rem, 100vw"{% endif %} loading="lazy" decoding="async"></div>
+            {% endif %}
+            {% if loc.map_description %}
+              <figcaption class="ohc__map-desc" id="{{ end_id }}" tabindex="-1"><strong>{{ 'Map description:'|t }}</strong> {{ loc.map_description|nl2br }}</figcaption>
+            {% else %}
+              <span class="ohc__map-end" id="{{ end_id }}" tabindex="-1"></span>
+            {% endif %}
+          </figure>
+        {% endif %}
+      {% endset %}
+      {% set name %}{% if loc.url and variant != 'grid' %}<a href="{{ loc.url }}">{{ loc.name }}</a>{% else %}{{ loc.name }}{% endif %}{% endset %}
+      {% set attrs %} data-ohc-loc data-ohc-town="{{ loc.town }}" data-ohc-week="{{ loc.week }}" data-ohc-closed="{{ loc.closed_days }}"{% endset %}
+      {% if variant == 'grid' %}
+        <li class="ohc__card"{{ attrs }}>
+          <{{ loc_level }} id="{{ loc.hid }}" class="ohc__name">{{ name }}</{{ loc_level }}>
+          {{ status }}
+          <ul class="ohc__contact">
+            {% if loc.street or loc.city %}
+              <li>{{ ico_pin }}<div><span class="ohc__lbl">{{ 'Address'|t }}</span><address>{{ loc.street }}{% if loc.street and loc.city %}<br>{% endif %}{{ loc.city }}</address>{% if loc.directions %}<a class="ohc__dir" href="{{ loc.directions.url }}"{% if loc.directions.new_tab %} target="_blank" rel="noopener"{% endif %}>{{ loc.directions.text }}<span class="ohc-vh"> {{ loc.directions.sr }}</span></a>{% endif %}</div></li>
+            {% endif %}
+            {% if loc.phone %}<li>{{ ico_phone }}<div><span class="ohc__lbl">{{ 'Phone'|t }}</span><a href="{{ loc.phone_href }}">{{ loc.phone }}</a></div></li>{% endif %}
+          </ul>
+          {{ summary }}
+          {% if loc.details %}<div class="ohc__spacer"></div><a class="{{ loc.details.classes }}" href="{{ loc.details.url }}" aria-describedby="{{ loc.hid }}"{% if loc.details.style %} style="{{ loc.details.style }}"{% endif %}>{{ loc.details.text }}</a>{% endif %}
+        </li>
+      {% else %}
+        {% set top %}
+          {% if not name_is_title %}<{{ loc_level }} id="{{ loc.hid }}" class="ohc__name">{{ name }}</{{ loc_level }}>{% endif %}
+          {% if loc.street or loc.city %}
+            <address class="ohc__maddr">{{ ico_pin }}<span><span class="ohc-vh">{{ 'Address:'|t }} </span>{{ loc.street }}{% if loc.street and loc.city %}<br>{% endif %}{{ loc.city }}</span></address>
+          {% endif %}
+          {% if loc.directions %}
+            <div class="ohc__dir-buttons"><a class="{{ loc.directions.classes }}" href="{{ loc.directions.url }}"{% if loc.directions.style %} style="{{ loc.directions.style }}"{% endif %}{% if loc.directions.new_tab %} target="_blank" rel="noopener"{% endif %}>{{ loc.directions.text }}<span class="ohc-vh"> {{ loc.directions.sr }}</span></a></div>
+          {% endif %}
+        {% endset %}
+        {% set contact_items %}
+          {% if loc.phone %}<li>{{ ico_phone }}<span><span class="ohc-vh">{{ 'Phone:'|t }} </span><a href="{{ loc.phone_href }}">{{ loc.phone }}</a></span></li>{% endif %}
+          {% if loc.email %}<li>{{ ico_mail }}<span><span class="ohc-vh">{{ 'Email:'|t }} </span><a href="mailto:{{ loc.email }}">{{ loc.email }}</a></span></li>{% endif %}
+          {% if loc.tty %}<li>{{ ico_tty }}<span><span class="ohc-vh">{{ 'TTY or relay:'|t }} </span>{% if loc.tty_href %}<a href="{{ loc.tty_href }}">{{ tty_text }}</a>{% else %}{{ tty_text }}{% endif %}</span></li>{% endif %}
+          {% if loc.fax and variant == 'single' %}<li>{{ ico_fax }}<span>{{ 'Fax:'|t }} {{ loc.fax }}</span></li>{% endif %}
+        {% endset %}
+        {% set contact %}
+          {% if contact_items|trim %}
+            <div class="ohc__msec ohc__msec--contact">
+              <{{ info_level }} class="ohc__info-h"><svg class="ohc__ico" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-4.4 0-8 2.2-8 5v3h16v-3c0-2.8-3.6-5-8-5Z"/></svg>{{ 'Contact'|t }}<span class="ohc-vh">, {{ loc.name }}</span></{{ info_level }}>
+              <ul class="ohc__mlist">{{ contact_items }}</ul>
+            </div>
+          {% endif %}
+        {% endset %}
+        {% set hours_h %}<{{ info_level }} class="ohc__info-h"><svg class="ohc__ico" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm-1 3v5.4l4.3 2.6 1-1.7-3.3-2V7h-2Z"/></svg>{{ 'Hours'|t }}<span class="ohc-vh">, {{ loc.name }}</span></{{ info_level }}>{% endset %}
+        {% if variant == 'compact' %}
+          <div class="ohc__compact{{ loc.map ? ' ohc__compact--map' }}"{{ attrs }}>
+            {{ map }}
+            <div class="ohc__mbody">
+              <div class="ohc__mtop">{{ top }}</div>
+              <div class="ohc__msec ohc__msec--hours">
+                {{ hours_h }}
+                {{ status }}
+                {{ summary }}
+                {% if full_hours %}
+                  <p class="ohc__more"><a href="{{ full_hours.url }}">{{ full_hours.text }}<span class="ohc-vh">, {{ loc.name }}</span></a></p>
+                {% else %}
+                  <details class="ohc__full">
+                    <summary>{{ 'Full hours'|t }}<span class="ohc-vh">, {{ loc.name }}</span></summary>
+                    <div class="ohc__full-body">{{ table }}</div>
+                  </details>
+                {% endif %}
+              </div>
+              {{ contact }}
+            </div>
+          </div>
+        {% else %}
+          <div class="ohc__mcard{{ loc.map ? ' ohc__mcard--map' : ' ohc__mcard--nomap' }}"{{ attrs }}>
+            {{ map }}
+            <div class="ohc__mbody">
+              <div class="ohc__mtop">{{ top }}</div>
+              <div class="ohc__msec ohc__msec--hours">
+                {{ hours_h }}
+                {{ status }}
+                {{ table }}
+              </div>
+              {{ contact }}
+            </div>
+          </div>
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+    {% if variant == 'grid' %}
+      </ul>
+      <p class="ohc__none" data-ohc-none hidden>{{ 'No locations match these filters.'|t }} <button type="button" class="ohc__reset" data-ohc-reset>{{ 'Show all locations'|t }}</button></p>
+    {% endif %}
+  </div>
+</section>

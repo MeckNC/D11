@@ -1,0 +1,5 @@
+meck_air_quality.settings:
+  title: 'Air quality block'
+  description: 'ZIP code and private AirNow API key for the air quality forecast.'
+  parent: system.admin_config_services
+  route_name: meck_air_quality.settings

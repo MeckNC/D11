@@ -1,0 +1,24 @@
+uuid: 0fd91880-985d-4690-a38f-f898f3815641
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_details
+    - node.type.blog
+  module:
+    - text
+id: node.blog.field_details
+field_name: field_details
+entity_type: node
+bundle: blog
+label: Details
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  display_summary: true
+  required_summary: false
+  allowed_formats: {  }
+field_type: text_with_summary

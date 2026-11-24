@@ -1,0 +1,21 @@
+# Lock Q6: Appearance > Meck Buttons (the form on www, read-only elsewhere).
+meck_buttons.settings:
+  path: '/admin/appearance/meck-buttons'
+  defaults:
+    _controller: '\Drupal\meck_buttons\Controller\ButtonStylesPage::page'
+    _title: 'Meck Buttons'
+  requirements:
+    _permission: 'administer meck buttons'
+  options:
+    _admin_route: TRUE
+# Lock Q14: public, anonymous, read-only feed of www's button styles
+# (palette color ids only, not secret). Other county sites read it; no key.
+meck_buttons.feed:
+  path: '/meck-buttons/styles.json'
+  defaults:
+    _controller: '\Drupal\meck_buttons\Controller\StylesFeedController::feed'
+  methods: [GET]
+  requirements:
+    # Open on purpose: anonymous child sites read it; it lists palette
+    # color ids only.
+    _access: 'TRUE'

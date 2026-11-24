@@ -1,0 +1,118 @@
+<?php
+
+/**
+ * @file
+ * Meck Buttons: the MeckNC action buttons (Figma DS / Components / Button).
+ */
+
+declare(strict_types=1);
+
+use Drupal\Component\Utility\UrlHelper;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Url;
+use Drupal\meck_buttons\ButtonStyles;
+use Drupal\meck_buttons\Element\MeckButton;
+
+/**
+ * Implements hook_help().
+ */
+function meck_buttons_help($route_name, RouteMatchInterface $route_match) {
+  if ($route_name === 'help.page.meck_buttons' || $route_name === 'meck_buttons.settings') {
+    return '<p>' . t('Meck buttons come in two styles (Solid and White) and six tones. On www, choose the Meck Colors palette color each tone uses; every other county site reads them from www. Components show a button with the meck_button render element, the meck-button.html.twig include, or the .meck-button classes.') . '</p>';
+  }
+  return NULL;
+}
+
+/**
+ * Implements hook_theme().
+ */
+function meck_buttons_theme(): array {
+  return [
+    // Lock Q18: one template for the render element and the Twig include.
+    'meck_button' => [
+      'variables' => [
+        'label' => '',
+        'url' => NULL,
+        'button_type' => 'button',
+        'disabled' => FALSE,
+        'style' => 'solid',
+        'tone' => 'blue',
+        'attributes' => [],
+      ],
+    ],
+    // Lock Q2: the Figma "Variant matrix" on Appearance > Meck Buttons.
+    'meck_buttons_matrix' => [
+      'variables' => [
+        'tones' => [],
+        'disabled' => FALSE,
+        'heading_id' => 'meck-buttons-matrix-heading',
+      ],
+    ],
+  ];
+}
+
+/**
+ * Prepares variables for meck-button.html.twig (the render element).
+ *
+ * A Url object becomes its string; a URL string loses any dangerous
+ * protocol (javascript: and the like). Unknown styles and tones fall back
+ * to Solid and Blue. The styles' cache tag goes with the button, so pages
+ * that show one are refreshed when the styles change.
+ */
+function template_preprocess_meck_button(array &$variables): void {
+  $url = $variables['url'] ?? NULL;
+  if ($url instanceof Url) {
+    $url = $url->toString();
+  }
+  $variables['url'] = is_string($url) && $url !== '' ? UrlHelper::stripDangerousProtocols($url) : '';
+  $variables['style'] = in_array($variables['style'], ['solid', 'white'], TRUE) ? $variables['style'] : 'solid';
+  $variables['tone'] = isset(ButtonStyles::TONES[$variables['tone']]) ? $variables['tone'] : 'blue';
+  $variables['button_type'] = in_array($variables['button_type'], ['submit', 'reset'], TRUE) ? $variables['button_type'] : 'button';
+  $variables['#attached']['library'][] = 'meck_buttons/buttons';
+  $variables['#cache']['tags'][] = ButtonStyles::CACHE_TAG;
+}
+
+/**
+ * Implements hook_element_info_alter().
+ *
+ * The Meck button SDC placed by Drupal Canvas ('#type' => 'component') gets
+ * the same URL and value limits, library and cache tag as the theme hook.
+ */
+function meck_buttons_element_info_alter(array &$info): void {
+  if (isset($info['component'])) {
+    $info['component']['#pre_render'] = array_merge(
+      [[MeckButton::class, 'preRenderComponent']],
+      $info['component']['#pre_render'] ?? [],
+    );
+  }
+}
+
+/**
+ * Implements hook_library_info_build().
+ *
+ * Defines meck_buttons/tokens: the generated --meck-button-{tone}-* color
+ * tokens in public://, after the Meck Colors tokens they point at.
+ */
+function meck_buttons_library_info_build(): array {
+  /** @var \Drupal\meck_buttons\ButtonStyles $styles */
+  $styles = \Drupal::service('meck_buttons.styles');
+  $uri = $styles->cssUri();
+  $library = [
+    'version' => substr(hash('sha256', $styles->css()), 0, 12),
+    'css' => [],
+    'dependencies' => ['meck_colors/tokens'],
+  ];
+  if ($uri) {
+    $library['css']['base'][$uri] = ['weight' => -40];
+  }
+  return ['tokens' => $library];
+}
+
+/**
+ * Implements hook_cron().
+ *
+ * Other county sites re-read www's button styles (every 10 minutes at most).
+ */
+function meck_buttons_cron(): void {
+  \Drupal::service('meck_buttons.styles')->refreshIfStale();
+}

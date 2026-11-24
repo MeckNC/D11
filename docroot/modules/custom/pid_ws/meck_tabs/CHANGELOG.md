@@ -1,0 +1,98 @@
+# Changelog
+
+## 1.3.1 (Nov. 23, 2026)
+
+- Meck Tabbed is a core Single Directory Component listed and enabled in Drupal Canvas
+  as `sdc.meck_tabs.meck_tabs`, with six named panel slots.
+- Layout Builder and Block layout placements render through the component with the
+  existing tab markup, behavior and allowed-components settings.
+
+## 1.3.0 (2026-11-19)
+- New Appearance > Meck Tabs settings page (`/admin/appearance/meck-tabs`, tab next to "Font
+  Awesome icons", restricted permission "Choose allowed Meck Tabs components"): checkboxes for
+  every component type the tab picker can offer, in 3 group fieldsets (Listings (Views), Custom
+  block library, Blocks from Block layout) inside "Components editors can put in a tab", A to Z.
+  Only checked types are offered in the tab content picker. Feature lock: Mike, Nov 19 2026.
+- www sets the list for all county sites (meck_fontawesome method): State on www, public feed
+  `/meck-tabs/allowed.json`, other sites cache the last good copy (10 minutes, cron, page/form
+  open, "Load list"), read-only page with turned-off boxes, last-read time. www/role/address
+  settings reused from meck_fontawesome (now requires meck_fontawesome 1.0.2+).
+- Saved as unchecked types; nothing saved, new types and "not read from www yet" = allowed.
+- Select all / Clear all (JS only, announced); saving with nothing checked is blocked; save
+  message with the X of Y count; status report line.
+- Saved items whose type is unchecked keep showing, keep their picker (marked "(saved, not on the
+  allowed list)") with a plain note and their Edit/Up/Down/Remove controls, and the block can be
+  saved with them (the 1.2.0 "that content is not available" check no longer blocks them).
+  Not-allowed items can't be newly added. Missing items still block saving, as in 1.2.0.
+- Shield on Acquia Dev lets the new feed through (runtime override, keeps the Font Awesome path).
+- No update hook, no config, no CSS, no change to the front end or the 1.2.0 how-to video.
+
+## 1.2.0 (2026-11-18)
+- Panel content renders exactly as in 1.1.0 (Mike, Nov 18 8:32 PM ET): the card grid, date
+  pills, calendar icon, type label and headline styles for listings inside panels were removed,
+  with the `meck-tabs__date` hook and the per-tab color on the panel. Panel CSS and Twig match
+  1.1.0 except that the View all link now sits on the tab row. The section background added
+  earlier in 1.2.0 was removed too (it painted behind the panels).
+- Modern style (tabs-modern-reference-20261118): plain text tabs; the selected tab is County 2020
+  Logo Blue (navy), bold, with an accent underline; other tabs County 2020 Dark Grey; a thin
+  County 2020 Cool Grey rule under the row. Bold width is reserved so the row never moves.
+- The View all link moves to the right end of the tab row and follows the open tab (one link per
+  tab, only the open tab's is shown; a tab with no View all link shows none; no JavaScript: the
+  server shows the open tab's link). Name: "View all News" (visible "View all" + visually hidden
+  tab name, no colon). Uses the existing per-tab View all text (default "View all") and link
+  fields; no new component, no new field.
+- Accent color picker (queue item 36): the accent colors the selected underline, the View all
+  link (and, as in 1.1.0, the focus ring and heading bar). Offered only when, by the MeckNC
+  Colors module's own math and thresholds (ColorMath::AA 4.5, ColorMath::AA_LARGE 3.0), the View
+  all text reaches 4.5:1 and the underline 3:1 on white (26 palette colors). Default County 2020 Teal (5.30:1).
+  The "Selected tab" color becomes "Section heading color" (4.5:1 on white). The 1.0.0 underline
+  color is kept as saved but no longer shown or drawn.
+- Update `meck_tabs_update_10102`: saved blocks whose accent is the old default (Park & Rec Light
+  Orange Darker), missing, or under the new rule get County 2020 Teal; the old value is kept in
+  `accent_color_legacy`. A passing custom accent is kept. Nothing deleted, no new revisions.
+- Reduced motion: the 0.15 s tab color fade is off under prefers-reduced-motion.
+- Per-tab color (scope addition, Nov 18): each tab item has an optional **Tab color** (the
+  meck_colors picker, `#type meck_color_picker`, the same palette source as every component).
+  Offered only when View all text reaches 4.5:1 and the underline 3:1 on white
+  (the same 26 colors as the accent). While that tab is open its color replaces the component
+  accent for that tab only: its underline, focus ring and View all link. Empty = the component accent (then Teal). Saved in the tab item as `color`.
+- Per-tab icon: unchanged from 1.1.0 (meck_fontawesome icon picker, the CTA / Icon Card
+  pattern), still optional and before the label, decorative (`aria-hidden="true"`, no title,
+  nothing focusable), so each tab's name is its label. The phone Swipe row now has
+  `contain: inline-size`, so tabs with icons never widen the page at 320 px / 200% zoom.
+- Update path for both: tabs saved before 1.2.0 have no `color` (and may have no icon); they are
+  read with `color = ''` and render with the component accent. No stored content is rewritten
+  for this (update 10102 only touches the component accent, as above).
+- Editable embedded components (scope addition): every content row in the tab form has real
+  controls named with the item and the tab: **Edit** ("Edit <item> in tab <tab>") opens the
+  component's own edit form in a core modal dialog (route `meck_tabs.edit_item`, the entity's
+  update access; Custom block library blocks and Block layout blocks; Delete is not offered
+  there), saves over AJAX and closes; focus returns to the Edit link. Views listings link to
+  Views UI when it is enabled (new tab), otherwise say "Listing: edit it in Views."
+  **Up** / **Down** ("Move <item> up in tab <tab>") reorder without dragging; **Remove**
+  ("Remove <item> from tab <tab>") has **Undo remove**. Focus follows the moved item / goes to
+  Undo, and each change is announced. A new pick refreshes the row controls without moving
+  focus. Nothing is saved until the block is saved; the saved data keeps its shape.
+
+## 1.1.0 (2026-11-16)
+- Tab icons now use meck_fontawesome (self-hosted Font Awesome webfont, no kit/CDN/key) and
+  its visual icon picker instead of the 16 built-in SVG icons.
+- Update `meck_tabs_update_10101` turns on meck_fontawesome and maps every saved tab icon
+  (Block layout, Layout Builder defaults and overrides, current revisions) to its Font Awesome
+  equivalent, e.g. news -> newspaper, calendar -> calendar-days, help -> circle-question,
+  location -> location-dot. The 1.0.0 id is kept in `icon_legacy`; nothing deleted, no new
+  revisions.
+
+## 1.0.0 (2026-11-16)
+- New block **Meck Tabbed**: section heading (H1-H6, default H2) + intro, 2-6 tabs with label,
+  optional icon, intro and View all link.
+- Tab content is existing components only: Views listing block displays, Custom block library
+  blocks, blocks configured in Block layout (never Meck Tabbed itself). Access-checked, cache
+  metadata kept.
+- Full ARIA tabs with arrow/Home/End keys, visible focus ring, screen-reader names.
+- Default tab picked by the editor; `?tab=<link name>` deep link, server-rendered (works without
+  JavaScript).
+- Phone layout setting: Swipe (default, scrolling row with fade + arrow hint) or Stack.
+- MeckNC Colors palette for selected tab, underline and accent; failing contrast blocked.
+- Reserved panel height (CLS 0 when switching tabs).
+- How-to video (MP4 + captions + transcript) inside the module.

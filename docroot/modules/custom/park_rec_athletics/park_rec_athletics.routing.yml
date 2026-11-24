@@ -1,0 +1,48 @@
+park_rec_athletics.settings:
+  path: '/admin/config/park-rec-athletics'
+  defaults:
+    _form: '\Drupal\park_rec_athletics\Form\SettingsForm'
+    _title: 'Athletics settings'
+  requirements:
+    _permission: 'administer park and rec athletics'
+
+park_rec_athletics.athletics:
+  path: '/admin/athletics'
+  defaults:
+    _controller: '\Drupal\system\Controller\SystemController::systemAdminMenuBlockPage'
+    _title: 'Athletics'
+  requirements:
+    _permission: 'administer park and rec athletics+administer leagues+manage league scores+administer tournaments+manage tournament scores'
+  options:
+    _admin_route: TRUE
+
+park_rec_athletics.schedules_results:
+  path: '/admin/athletics/schedules-results'
+  defaults:
+    _controller: '\Drupal\park_rec_athletics\Controller\SchedulesResultsController::page'
+    _title: 'Schedules & results'
+  requirements:
+    _permission: 'administer leagues+manage league scores+administer tournaments+manage tournament scores'
+  options:
+    _admin_route: TRUE
+    no_cache: TRUE
+
+park_rec_athletics.settings_short:
+  path: '/admin/athletics/settings'
+  defaults:
+    _controller: '\Drupal\park_rec_athletics\Controller\SettingsRedirectController::redirectToSettings'
+    section: ''
+  requirements:
+    _permission: 'administer park and rec athletics'
+  options:
+    _admin_route: TRUE
+
+park_rec_athletics.settings_section:
+  path: '/admin/athletics/settings/{section}'
+  defaults:
+    _controller: '\Drupal\park_rec_athletics\Controller\SettingsRedirectController::redirectToSettings'
+  requirements:
+    _permission: 'administer park and rec athletics'
+    section: 'regions'
+  options:
+    _admin_route: TRUE

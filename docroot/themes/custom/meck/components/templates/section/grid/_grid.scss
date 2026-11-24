@@ -1,0 +1,34 @@
+main {
+  div.layout-content {
+    // update this when we have page with left side bar
+    //@include at-media(desktop) {
+    //  @include grid-col(10);
+    //}
+  }
+}
+
+.grid-container {
+  @include at-media(desktop) {
+    padding: 0 54px;
+    .grid-row.grid-gap > * {
+      padding: 0 10px;
+    }
+  }
+
+  @include at-media(widescreen) {
+    padding: 0 68px;
+    .grid-row.grid-gap {
+      margin-left: px-to-rem(-16);
+      margin-right: px-to-rem(-16);
+
+      > * {
+        padding: 0 px-to-rem(16px);
+      }
+    }
+  }
+}
+
+.story-grid {
+  padding-bottom: 3rem;
+  padding-top: 3rem;
+}

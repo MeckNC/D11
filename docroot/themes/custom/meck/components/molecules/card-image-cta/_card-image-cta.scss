@@ -1,0 +1,53 @@
+.image-cta {
+  a {
+    text-decoration-line: none;
+  }
+
+  &__container {
+    border: unset;
+    border-radius: px-to-rem(4);
+    box-shadow: 0 px-to-rem(3) px-to-rem(6) $meckco-border-color-gray;
+
+    .service-image {
+      img {
+        width: 100%;
+        border-radius: px-to-rem(4) px-to-rem(4) 0 0;
+
+        @include at-media-max('desktop') {
+          border-radius: px-to-rem(8) px-to-rem(8) 0 0;
+        }
+      }
+    }
+
+    .usa-card {
+      &__header {
+        .serviceHeader {
+          @include at-media-max('desktop') {
+            font-size: px-to-rem(24);
+            line-height: px-to-rem(34);
+            letter-spacing: 0.24px;
+          }
+        }
+      }
+
+      &__body {
+        .serviceText {
+          @include at-media-max('desktop') {
+            letter-spacing: 0.16px;
+            color: #2d2d2d;
+          }
+        }
+      }
+    }
+
+    .serviceBtn {
+      @include at-media-max('desktop') {
+        margin: auto !important;
+      }
+    }
+
+    @include at-media-max('desktop') {
+      border-radius: px-to-rem(8);
+    }
+  }
+}

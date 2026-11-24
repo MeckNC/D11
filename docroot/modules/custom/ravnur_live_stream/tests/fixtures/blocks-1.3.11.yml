@@ -1,0 +1,543 @@
+# Ravnur live stream block configurations as saved by 1.3.11 (Layout
+# Builder overrides on the D11 sandbox, node 3): every card style, the
+# 1.0.x keys meck_teal and meck_faded_purple, and an unknown style.
+style_none:
+  id: ravnur_live_stream
+  label: ravnur_live_stream
+  label_display: '0'
+  provider: ravnur_live_stream
+  heading: 'Card 2 style none bar'
+  heading_level: '2'
+  heading_display: ''
+  heading_highlight: ''
+  heading_center: false
+  heading_none: false
+  stream:
+    host: mecknc.ravnur.com
+    kind: live
+    stream_id: sample
+    title: 'Stream 2'
+    heading: ''
+    heading_level: h2
+    description: ''
+    badge: none
+    badge_text: ''
+    schedule: ''
+    layout: media_right
+    style: ''
+    corners: rounded
+    poster_uuid: ''
+    past_label: 'Watch Past BOCC Meetings'
+    past_url: 'https://www.mecknc.gov/past'
+    new_window: false
+    player_page_url: ''
+    agenda_label: 'Meeting agendas'
+    agenda_url: 'https://www.mecknc.gov/agenda'
+    past_style: primary
+    past_color: ''
+    window_style: secondary
+    window_color: ''
+    agenda_style: secondary
+    agenda_color: ''
+    play_color: secondary-color-logo-blue
+    captions_live: true
+    text_alt_label: ''
+    text_alt_url: ''
+    skip_link: true
+    autostart_muted: false
+    try_sound: false
+    countdown: true
+    allowfullscreen: true
+    cc_badge: true
+    es_host: ''
+    es_kind: ''
+    es_id: ''
+    es_title: ''
+    es_player_page_url: ''
+    popout: false
+    theater: false
+    live_status: false
+    status_channel: ''
+    player: inline
+    close_style: secondary_dark_bg
+    close_color: ''
+style_color-faded-purple:
+  id: ravnur_live_stream
+  label: ravnur_live_stream
+  label_display: '0'
+  provider: ravnur_live_stream
+  heading: 'Card 4 style color-faded-purple bar'
+  heading_level: '2'
+  heading_display: ''
+  heading_highlight: ''
+  heading_center: false
+  heading_none: false
+  stream:
+    host: mecknc.ravnur.com
+    kind: live
+    stream_id: sample
+    title: 'Stream 4'
+    heading: ''
+    heading_level: h2
+    description: ''
+    badge: none
+    badge_text: ''
+    schedule: ''
+    layout: media_right
+    style: color-faded-purple
+    corners: rounded
+    poster_uuid: ''
+    past_label: 'Watch Past BOCC Meetings'
+    past_url: 'https://www.mecknc.gov/past'
+    new_window: false
+    player_page_url: ''
+    agenda_label: 'Meeting agendas'
+    agenda_url: 'https://www.mecknc.gov/agenda'
+    past_style: primary
+    past_color: ''
+    window_style: secondary
+    window_color: ''
+    agenda_style: secondary
+    agenda_color: ''
+    play_color: secondary-color-logo-blue
+    captions_live: true
+    text_alt_label: ''
+    text_alt_url: ''
+    skip_link: true
+    autostart_muted: false
+    try_sound: false
+    countdown: true
+    allowfullscreen: true
+    cc_badge: true
+    es_host: ''
+    es_kind: ''
+    es_id: ''
+    es_title: ''
+    es_player_page_url: ''
+    popout: false
+    theater: false
+    live_status: false
+    status_channel: ''
+    player: inline
+    close_style: secondary_dark_bg
+    close_color: ''
+style_color-overlay-gray:
+  id: ravnur_live_stream
+  label: ravnur_live_stream
+  label_display: '0'
+  provider: ravnur_live_stream
+  heading: 'Card 6 style color-overlay-gray bar'
+  heading_level: '2'
+  heading_display: ''
+  heading_highlight: ''
+  heading_center: false
+  heading_none: false
+  stream:
+    host: mecknc.ravnur.com
+    kind: live
+    stream_id: sample
+    title: 'Stream 6'
+    heading: ''
+    heading_level: h2
+    description: ''
+    badge: none
+    badge_text: ''
+    schedule: ''
+    layout: media_right
+    style: color-overlay-gray
+    corners: rounded
+    poster_uuid: ''
+    past_label: 'Watch Past BOCC Meetings'
+    past_url: 'https://www.mecknc.gov/past'
+    new_window: false
+    player_page_url: ''
+    agenda_label: 'Meeting agendas'
+    agenda_url: 'https://www.mecknc.gov/agenda'
+    past_style: primary
+    past_color: ''
+    window_style: secondary
+    window_color: ''
+    agenda_style: secondary
+    agenda_color: ''
+    play_color: secondary-color-logo-blue
+    captions_live: true
+    text_alt_label: ''
+    text_alt_url: ''
+    skip_link: true
+    autostart_muted: false
+    try_sound: false
+    countdown: true
+    allowfullscreen: true
+    cc_badge: true
+    es_host: ''
+    es_kind: ''
+    es_id: ''
+    es_title: ''
+    es_player_page_url: ''
+    popout: false
+    theater: false
+    live_status: false
+    status_channel: ''
+    player: inline
+    close_style: secondary_dark_bg
+    close_color: ''
+style_primary-color-purple:
+  id: ravnur_live_stream
+  label: ravnur_live_stream
+  label_display: '0'
+  provider: ravnur_live_stream
+  heading: 'Card 8 style primary-color-purple bar'
+  heading_level: '2'
+  heading_display: ''
+  heading_highlight: ''
+  heading_center: false
+  heading_none: false
+  stream:
+    host: mecknc.ravnur.com
+    kind: live
+    stream_id: sample
+    title: 'Stream 8'
+    heading: ''
+    heading_level: h2
+    description: ''
+    badge: none
+    badge_text: ''
+    schedule: ''
+    layout: media_right
+    style: primary-color-purple
+    corners: rounded
+    poster_uuid: ''
+    past_label: 'Watch Past BOCC Meetings'
+    past_url: 'https://www.mecknc.gov/past'
+    new_window: false
+    player_page_url: ''
+    agenda_label: 'Meeting agendas'
+    agenda_url: 'https://www.mecknc.gov/agenda'
+    past_style: primary
+    past_color: ''
+    window_style: secondary
+    window_color: ''
+    agenda_style: secondary
+    agenda_color: ''
+    play_color: secondary-color-logo-blue
+    captions_live: true
+    text_alt_label: ''
+    text_alt_url: ''
+    skip_link: true
+    autostart_muted: false
+    try_sound: false
+    countdown: true
+    allowfullscreen: true
+    cc_badge: true
+    es_host: ''
+    es_kind: ''
+    es_id: ''
+    es_title: ''
+    es_player_page_url: ''
+    popout: false
+    theater: false
+    live_status: false
+    status_channel: ''
+    player: inline
+    close_style: secondary_dark_bg
+    close_color: ''
+style_secondary-color-logo-blue:
+  id: ravnur_live_stream
+  label: ravnur_live_stream
+  label_display: '0'
+  provider: ravnur_live_stream
+  heading: 'Card 10 style secondary-color-logo-blue bar'
+  heading_level: '2'
+  heading_display: ''
+  heading_highlight: ''
+  heading_center: false
+  heading_none: false
+  stream:
+    host: mecknc.ravnur.com
+    kind: live
+    stream_id: sample
+    title: 'Stream 10'
+    heading: ''
+    heading_level: h2
+    description: ''
+    badge: none
+    badge_text: ''
+    schedule: ''
+    layout: media_right
+    style: secondary-color-logo-blue
+    corners: rounded
+    poster_uuid: ''
+    past_label: 'Watch Past BOCC Meetings'
+    past_url: 'https://www.mecknc.gov/past'
+    new_window: false
+    player_page_url: ''
+    agenda_label: 'Meeting agendas'
+    agenda_url: 'https://www.mecknc.gov/agenda'
+    past_style: primary
+    past_color: ''
+    window_style: secondary
+    window_color: ''
+    agenda_style: secondary
+    agenda_color: ''
+    play_color: secondary-color-logo-blue
+    captions_live: true
+    text_alt_label: ''
+    text_alt_url: ''
+    skip_link: true
+    autostart_muted: false
+    try_sound: false
+    countdown: true
+    allowfullscreen: true
+    cc_badge: true
+    es_host: ''
+    es_kind: ''
+    es_id: ''
+    es_title: ''
+    es_player_page_url: ''
+    popout: false
+    theater: false
+    live_status: false
+    status_channel: ''
+    player: inline
+    close_style: secondary_dark_bg
+    close_color: ''
+style_primary-color-teal:
+  id: ravnur_live_stream
+  label: ravnur_live_stream
+  label_display: '0'
+  provider: ravnur_live_stream
+  heading: 'Card 12 style primary-color-teal bar'
+  heading_level: '2'
+  heading_display: ''
+  heading_highlight: ''
+  heading_center: false
+  heading_none: false
+  stream:
+    host: mecknc.ravnur.com
+    kind: live
+    stream_id: sample
+    title: 'Stream 12'
+    heading: ''
+    heading_level: h2
+    description: ''
+    badge: none
+    badge_text: ''
+    schedule: ''
+    layout: media_right
+    style: primary-color-teal
+    corners: rounded
+    poster_uuid: ''
+    past_label: 'Watch Past BOCC Meetings'
+    past_url: 'https://www.mecknc.gov/past'
+    new_window: false
+    player_page_url: ''
+    agenda_label: 'Meeting agendas'
+    agenda_url: 'https://www.mecknc.gov/agenda'
+    past_style: primary
+    past_color: ''
+    window_style: secondary
+    window_color: ''
+    agenda_style: secondary
+    agenda_color: ''
+    play_color: secondary-color-logo-blue
+    captions_live: true
+    text_alt_label: ''
+    text_alt_url: ''
+    skip_link: true
+    autostart_muted: false
+    try_sound: false
+    countdown: true
+    allowfullscreen: true
+    cc_badge: true
+    es_host: ''
+    es_kind: ''
+    es_id: ''
+    es_title: ''
+    es_player_page_url: ''
+    popout: false
+    theater: false
+    live_status: false
+    status_channel: ''
+    player: inline
+    close_style: secondary_dark_bg
+    close_color: ''
+style_meck_teal:
+  id: ravnur_live_stream
+  label: ravnur_live_stream
+  label_display: '0'
+  provider: ravnur_live_stream
+  heading: 'Card 14 style meck_teal bar'
+  heading_level: '2'
+  heading_display: ''
+  heading_highlight: ''
+  heading_center: false
+  heading_none: false
+  stream:
+    host: mecknc.ravnur.com
+    kind: live
+    stream_id: sample
+    title: 'Stream 14'
+    heading: ''
+    heading_level: h2
+    description: ''
+    badge: none
+    badge_text: ''
+    schedule: ''
+    layout: media_right
+    style: meck_teal
+    corners: rounded
+    poster_uuid: ''
+    past_label: 'Watch Past BOCC Meetings'
+    past_url: 'https://www.mecknc.gov/past'
+    new_window: false
+    player_page_url: ''
+    agenda_label: 'Meeting agendas'
+    agenda_url: 'https://www.mecknc.gov/agenda'
+    past_style: primary
+    past_color: ''
+    window_style: secondary
+    window_color: ''
+    agenda_style: secondary
+    agenda_color: ''
+    play_color: secondary-color-logo-blue
+    captions_live: true
+    text_alt_label: ''
+    text_alt_url: ''
+    skip_link: true
+    autostart_muted: false
+    try_sound: false
+    countdown: true
+    allowfullscreen: true
+    cc_badge: true
+    es_host: ''
+    es_kind: ''
+    es_id: ''
+    es_title: ''
+    es_player_page_url: ''
+    popout: false
+    theater: false
+    live_status: false
+    status_channel: ''
+    player: inline
+    close_style: secondary_dark_bg
+    close_color: ''
+style_meck_faded_purple:
+  id: ravnur_live_stream
+  label: ravnur_live_stream
+  label_display: '0'
+  provider: ravnur_live_stream
+  heading: 'Card 16 style meck_faded_purple bar'
+  heading_level: '2'
+  heading_display: ''
+  heading_highlight: ''
+  heading_center: false
+  heading_none: false
+  stream:
+    host: mecknc.ravnur.com
+    kind: live
+    stream_id: sample
+    title: 'Stream 16'
+    heading: ''
+    heading_level: h2
+    description: ''
+    badge: none
+    badge_text: ''
+    schedule: ''
+    layout: media_right
+    style: meck_faded_purple
+    corners: rounded
+    poster_uuid: ''
+    past_label: 'Watch Past BOCC Meetings'
+    past_url: 'https://www.mecknc.gov/past'
+    new_window: false
+    player_page_url: ''
+    agenda_label: 'Meeting agendas'
+    agenda_url: 'https://www.mecknc.gov/agenda'
+    past_style: primary
+    past_color: ''
+    window_style: secondary
+    window_color: ''
+    agenda_style: secondary
+    agenda_color: ''
+    play_color: secondary-color-logo-blue
+    captions_live: true
+    text_alt_label: ''
+    text_alt_url: ''
+    skip_link: true
+    autostart_muted: false
+    try_sound: false
+    countdown: true
+    allowfullscreen: true
+    cc_badge: true
+    es_host: ''
+    es_kind: ''
+    es_id: ''
+    es_title: ''
+    es_player_page_url: ''
+    popout: false
+    theater: false
+    live_status: false
+    status_channel: ''
+    player: inline
+    close_style: secondary_dark_bg
+    close_color: ''
+style_bogus:
+  id: ravnur_live_stream
+  label: ravnur_live_stream
+  label_display: '0'
+  provider: ravnur_live_stream
+  heading: 'Card bogus style'
+  heading_level: '2'
+  heading_display: ''
+  heading_highlight: ''
+  heading_center: false
+  heading_none: false
+  stream:
+    host: mecknc.ravnur.com
+    kind: live
+    stream_id: sample
+    title: 'Stream 2'
+    heading: ''
+    heading_level: h2
+    description: ''
+    badge: none
+    badge_text: ''
+    schedule: ''
+    layout: media_right
+    style: not-a-palette
+    corners: rounded
+    poster_uuid: ''
+    past_label: 'Watch Past BOCC Meetings'
+    past_url: 'https://www.mecknc.gov/past'
+    new_window: false
+    player_page_url: ''
+    agenda_label: 'Meeting agendas'
+    agenda_url: 'https://www.mecknc.gov/agenda'
+    past_style: primary
+    past_color: ''
+    window_style: secondary
+    window_color: ''
+    agenda_style: secondary
+    agenda_color: ''
+    play_color: secondary-color-logo-blue
+    captions_live: true
+    text_alt_label: ''
+    text_alt_url: ''
+    skip_link: true
+    autostart_muted: false
+    try_sound: false
+    countdown: true
+    allowfullscreen: true
+    cc_badge: true
+    es_host: ''
+    es_kind: ''
+    es_id: ''
+    es_title: ''
+    es_player_page_url: ''
+    popout: false
+    theater: false
+    live_status: false
+    status_channel: ''
+    player: inline
+    close_style: secondary_dark_bg
+    close_color: ''

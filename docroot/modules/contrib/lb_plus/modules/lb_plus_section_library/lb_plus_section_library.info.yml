@@ -1,0 +1,16 @@
+name: "Layout Builder + - Section Library"
+description: "Adds support for the Section Library module."
+type: module
+core_version_requirement: ^10 || ^11
+lifecycle: deprecated
+lifecycle_link: 'https://www.drupal.org/project/daedalus'
+package: 'Page Building'
+dependencies:
+  - navigation_plus:navigation_plus
+  - section_library:section_library
+  - lb_plus:lb_plus
+
+# Information added by Drupal.org packaging script on 2026-09-19
+version: '3.6.13'
+project: 'lb_plus'
+datestamp: 1789854958

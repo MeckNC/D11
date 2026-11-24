@@ -1,0 +1,67 @@
+/**
+ * @file
+ * (The off-canvas tray resets styles with an ID selector, so every rule is
+ * matched with :is(#drupal-off-canvas-wrapper, body).)
+ *
+ * Layout picture cards in the gallery settings (block form and Field UI).
+ *
+ * Each layout radio is a card: the radio, its label, a short description
+ * and a small drawing of the layout (decorative CSS background). The radio
+ * keeps its native look and focus ring, so keyboard and screen reader use
+ * is the same as a plain radio list.
+ */
+:is(#drupal-off-canvas-wrapper, body) .rpg-layout-cards .form-boolean-group,
+:is(#drupal-off-canvas-wrapper, body) .rpg-layout-cards .form-radios {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.5rem;
+  margin-block: 0.25rem 0.5rem;
+}
+:is(#drupal-off-canvas-wrapper, body) .rpg-layout-cards .rpg-layout-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 0.5rem;
+  align-content: start;
+  margin: 0;
+  padding: 0.625rem 0.75rem 4.25rem;
+  border: 1px solid #8e9097;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #1b1b1b;
+}
+:is(#drupal-off-canvas-wrapper, body) .rpg-layout-cards .rpg-layout-card::after {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.625rem;
+  height: 3rem;
+  background: no-repeat center / contain;
+  pointer-events: none;
+}
+:is(#drupal-off-canvas-wrapper, body) .rpg-layout-cards .rpg-layout-card:has(input:checked) {
+  border-color: #003ecc;
+  box-shadow: inset 0 0 0 2px #003ecc;
+  background: #f1f4ff;
+}
+:is(#drupal-off-canvas-wrapper, body) .rpg-layout-cards .rpg-layout-card > input { grid-row: 1; margin: 0.2rem 0 0; }
+:is(#drupal-off-canvas-wrapper, body) .rpg-layout-cards .rpg-layout-card > label { grid-row: 1; margin: 0; font-weight: 700; color: #1b1b1b; }
+:is(#drupal-off-canvas-wrapper, body) .rpg-layout-cards .rpg-layout-card > .description,
+:is(#drupal-off-canvas-wrapper, body) .rpg-layout-cards .rpg-layout-card > .form-item__description {
+  grid-column: 1 / -1;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  color: #454545;
+  font-size: 0.875rem;
+}
+@media (forced-colors: active) {
+  :is(#drupal-off-canvas-wrapper, body) .rpg-layout-cards .rpg-layout-card { padding-bottom: 0.625rem; }
+  :is(#drupal-off-canvas-wrapper, body) .rpg-layout-cards .rpg-layout-card::after { display: none; }
+  :is(#drupal-off-canvas-wrapper, body) .rpg-layout-cards .rpg-layout-card:has(input:checked) { outline: 3px solid Highlight; }
+}
+:is(#drupal-off-canvas-wrapper, body) .rpg-layout-cards .rpg-layout-card--grid::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 44'%3E%3Cg fill='%23cfd3dc'%3E%3Crect x='1' y='1' width='22' height='20' rx='3'/%3E%3Crect x='25' y='1' width='22' height='20' rx='3'/%3E%3Crect x='49' y='1' width='22' height='20' rx='3'/%3E%3Crect x='1' y='23' width='22' height='20' rx='3'/%3E%3Crect x='25' y='23' width='22' height='20' rx='3'/%3E%3Crect x='49' y='23' width='22' height='20' rx='3'/%3E%3C/g%3E%3C/svg%3E"); }
+:is(#drupal-off-canvas-wrapper, body) .rpg-layout-cards .rpg-layout-card--masonry::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 44'%3E%3Cg fill='%23cfd3dc'%3E%3Crect x='1' y='1' width='22' height='26' rx='3'/%3E%3Crect x='25' y='1' width='22' height='14' rx='3'/%3E%3Crect x='49' y='1' width='22' height='20' rx='3'/%3E%3Crect x='1' y='29' width='22' height='14' rx='3'/%3E%3Crect x='25' y='17' width='22' height='26' rx='3'/%3E%3Crect x='49' y='23' width='22' height='20' rx='3'/%3E%3C/g%3E%3C/svg%3E"); }
+:is(#drupal-off-canvas-wrapper, body) .rpg-layout-cards .rpg-layout-card--featured-strip::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 44'%3E%3Cg fill='%23cfd3dc'%3E%3Crect x='1' y='1' width='70' height='30' rx='3'/%3E%3Crect x='1' y='33' width='16' height='10' rx='2'/%3E%3Crect x='19' y='33' width='16' height='10' rx='2'/%3E%3Crect x='37' y='33' width='16' height='10' rx='2'/%3E%3Crect x='55' y='33' width='16' height='10' rx='2'/%3E%3C/g%3E%3C/svg%3E"); }
+:is(#drupal-off-canvas-wrapper, body) .rpg-layout-cards .rpg-layout-card--featured::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 44'%3E%3Cg fill='%23cfd3dc'%3E%3Crect x='1' y='1' width='46' height='42' rx='3'/%3E%3Crect x='49' y='1' width='22' height='20' rx='3'/%3E%3Crect x='49' y='23' width='22' height='20' rx='3'/%3E%3C/g%3E%3C/svg%3E"); }
+:is(#drupal-off-canvas-wrapper, body) .rpg-layout-cards .rpg-layout-card--carousel::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 44'%3E%3Cg fill='%23cfd3dc'%3E%3Crect x='12' y='1' width='48' height='34' rx='3'/%3E%3Cpath d='M8 12v12l-6-6zM64 12v12l6-6z'/%3E%3Ccircle cx='30' cy='40' r='2.5'/%3E%3Ccircle cx='36' cy='40' r='2.5'/%3E%3Ccircle cx='42' cy='40' r='2.5'/%3E%3C/g%3E%3C/svg%3E"); }

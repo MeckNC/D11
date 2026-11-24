@@ -1,0 +1,47 @@
+{#
+/**
+ * @file
+ * A Meck button (meck_buttons; Figma DS / Components / Button).
+ *
+ * The template of the meck_button render element, and a Twig include for
+ * component templates (lock Q18):
+ * @code
+ * {% include '@meck_buttons/meck-button.html.twig' with {
+ *   label: 'Apply now',
+ *   url: path('entity.node.canonical', {node: 12}),
+ *   style: 'white',
+ *   tone: 'teal',
+ * } only %}
+ * @endcode
+ * The url of an include is printed as given: pass a path() or url() result
+ * or another address the component already trusts. Add the cache tag
+ * "meck_buttons:styles" to the component, so its pages refresh when www
+ * changes the button colors.
+ *
+ * Available variables:
+ * - label: The visible text.
+ * - url: (optional) The link address. With it: an <a>. Without: a <button>.
+ * - button_type: (optional) button (default), submit or reset.
+ * - disabled: (optional) True when the action is unavailable.
+ * - style: solid (default) or white.
+ * - tone: blue (default), green, teal, purple, orange or gold.
+ * - attributes: (optional) More HTML attributes (an Attribute object; in an
+ *   include use create_attribute()).
+ *
+ * The markup itself is the meck_buttons:meck_button Single Directory
+ * Component (components/meck_button), which Drupal Canvas also places. This
+ * template limits the values the same way as before and renders it.
+ */
+#}
+{%- set style = style in ['solid', 'white'] ? style : 'solid' -%}
+{%- set tone = tone in ['blue', 'green', 'teal', 'purple', 'orange', 'gold'] ? tone : 'blue' -%}
+{%- set button_type = button_type in ['submit', 'reset'] ? button_type : 'button' -%}
+{{- include('meck_buttons:meck_button', {
+  label: label,
+  url: url ?: '',
+  button_type: button_type,
+  disabled: disabled|default(false) ? true : false,
+  style: style,
+  tone: tone,
+  attributes: (attributes ?? null) ?: create_attribute(),
+}, with_context = false) -}}

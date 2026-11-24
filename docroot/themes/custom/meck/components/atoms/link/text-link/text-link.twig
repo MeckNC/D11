@@ -1,0 +1,16 @@
+{% extends '@atoms/link/link.twig' %}
+
+{% block classNames %}
+  usa-link
+  {{ identifierLink? 'usa-identifier__required-link' }}
+  {{ isBreadcrumbLink? 'usa-breadcrumb__link' }}
+  {{ external? 'usa-link--external' }}
+  {{ visited? 'usa-color-text-visited' }}
+  {{ dark_bg? 'usa-link--alt' }}
+  {{ footerPrimaryLink? 'usa-footer__primary-link' }}
+{% endblock %}
+
+{% block attributes %}
+  {{ rdfaMeta? 'property="item" typeof="WebPage"' }}
+  {{ target? 'target='~target}}
+{% endblock %}

@@ -1,0 +1,44 @@
+block.settings.meck_services_hero:
+  type: block_settings
+  label: 'Meck services hero settings'
+  mapping:
+    eyebrow:
+      type: label
+      label: 'Eyebrow'
+    headline:
+      type: text
+      label: 'Headline'
+    heading_tag:
+      type: string
+      label: 'Heading level'
+    lead:
+      type: text
+      label: 'Lead'
+    link_text:
+      type: label
+      label: 'Link text'
+    link_url:
+      type: string
+      label: 'Link URL'
+    icon:
+      type: mapping
+      label: 'Font Awesome icon'
+      mapping:
+        icon:
+          type: string
+          label: 'Icon name'
+        style:
+          type: string
+          label: 'Icon style'
+    media_uuid:
+      type: uuid
+      label: 'Image media UUID'
+    decorative:
+      type: boolean
+      label: 'Decorative image'
+    alt:
+      type: label
+      label: 'Alternative text override'
+    background:
+      type: string
+      label: 'Background palette reference'

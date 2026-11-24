@@ -1,0 +1,71 @@
+{#
+/**
+ * @file
+ * Meck office location SDC (meck_footer_blocks:meck_office_location):
+ * heading, offices (label + address, optional map link), hours, phone and
+ * email, as a description list (approved footer "Contact Us" column). The
+ * only copy of this markup; the meck_office_location theme hook renders it.
+ *
+ * Props: title, locations (list of any length of {label, line1, line2,
+ * url}), hours_label, hours, contact_label, phone, phone_href (tel:...),
+ * email. Offices with an empty line 1 are skipped.
+ *
+ * Fallback only (not declared in the component schema): older callers that
+ * still pass flat location_{1,2,3}_{label,line1,line2,url} variables and no
+ * `locations` get those offices.
+ *
+ * The tel: and mailto: links get a 24 by 24 CSS pixel minimum target from
+ * meck_office_location.css (attached with this component).
+ *
+ * Map links are only printed for root-relative paths and http(s) URLs, the
+ * same rule as MeckOfficeLocationBlock::isAllowedUrl().
+ *
+ * When phone_href is empty (for example on a Drupal Canvas instance), a
+ * tel: link is made from the phone the same way as
+ * meck_footer_blocks_phone_href(): digits plus a leading +.
+ */
+#}
+{%- if (locations is not defined or locations is empty) and (location_1_line1 is defined or location_2_line1 is defined or location_3_line1 is defined) -%}
+  {%- set locations = [
+    {label: location_1_label ?? '', line1: location_1_line1 ?? '', line2: location_1_line2 ?? '', url: location_1_url ?? ''},
+    {label: location_2_label ?? '', line1: location_2_line1 ?? '', line2: location_2_line2 ?? '', url: location_2_url ?? ''},
+    {label: location_3_label ?? '', line1: location_3_line1 ?? '', line2: location_3_line2 ?? '', url: location_3_url ?? ''},
+  ]-%}
+{%- endif -%}
+{%- set locations = (locations ?? [])|filter(l => ((l.line1 ?? '') ~ '')|trim is not empty)|map(l => l|merge({
+  url: ((l.url ?? '') ~ '')|trim matches '{^(/(?!/)|https?://)}i' ? ((l.url ~ '')|trim) : '',
+})) -%}
+{%- if phone and not phone_href -%}
+  {%- set phone_digits = (phone ~ '')|split('')|filter(c => c matches '/^[0-9]$/')|join('') -%}
+  {%- set phone_href = phone_digits is empty ? '' : 'tel:' ~ ((phone|trim starts with '+') ? '+' : '') ~ phone_digits -%}
+{%- endif -%}
+{% if title or locations or hours or phone or email %}
+  <div class="meck-office-location">
+    {% if title %}
+      <h2 class="meck-office-location__title">{{ title }}</h2>
+    {% endif %}
+    <dl class="meck-office-location__list">
+      {% for location in locations %}
+        {% if location.label %}<dt>{{ location.label }}</dt>{% endif %}
+        <dd>
+          {% if location.url %}<a href="{{ location.url }}">{% endif %}
+          {{ location.line1 }}{% if location.line2 %}<br>{{ location.line2 }}{% endif %}
+          {% if location.url %}</a>{% endif %}
+        </dd>
+      {% endfor %}
+      {% if hours %}
+        {% if hours_label %}<dt>{{ hours_label }}</dt>{% endif %}
+        <dd>{{ hours }}</dd>
+      {% endif %}
+      {% if phone or email %}
+        {% if contact_label %}<dt>{{ contact_label }}</dt>{% endif %}
+        {% if phone %}
+          <dd>{% if phone_href %}<a href="{{ phone_href }}">{{ phone }}</a>{% else %}{{ phone }}{% endif %}</dd>
+        {% endif %}
+        {% if email %}
+          <dd><a href="mailto:{{ email }}">{{ email }}</a></dd>
+        {% endif %}
+      {% endif %}
+    </dl>
+  </div>
+{% endif %}

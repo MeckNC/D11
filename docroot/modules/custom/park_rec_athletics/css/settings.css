@@ -1,0 +1,40 @@
+/**
+ * @file
+ * Park and Rec Athletics Settings page.
+ */
+
+.pra-table-scroll {
+  position: relative;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.pra-table-scroll:focus-visible {
+  outline: 3px solid var(--meck-county-2020-logo-blue, #001e62);
+  outline-offset: 2px;
+}
+
+.pra-table-scroll table {
+  min-width: 36rem;
+}
+
+.pra-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pra-help {
+  max-width: 48rem;
+}
+
+.pra-game-lengths {
+  max-width: 32rem;
+}
+
+.pra-game-lengths input[type="number"] {
+  width: 7rem;
+}

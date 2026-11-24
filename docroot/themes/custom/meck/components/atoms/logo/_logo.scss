@@ -1,0 +1,7 @@
+a.meckco-logo > img {
+  width: px-to-rem(73);
+
+  @include at-media("desktop") {
+    width: px-to-rem(130);
+  }
+}

@@ -1,0 +1,8 @@
+<div class="grid-container usa-section meckco-layout--column meckco-site-search">
+  <div class="grid-row grid-gap">
+    <div class="desktop:grid-col-8 inner-children bg-meckco-primary-color-purple meckco-site-search-wrapper">
+      {% include '@atoms/subheading/subheading.twig' with {heading:2, displayHeading:4, text: title|default('Search Mecklenburg County')} %}
+      {{ drupal_block('views_exposed_filter_block:search-page_3', {}, false) }}
+    </div>
+  </div>
+</div>

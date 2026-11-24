@@ -1,0 +1,18 @@
+# Changelog
+
+## 1.1.0 (Nov 16, 2026)
+- Icons now use meck_fontawesome (self-hosted webfont, no kit/CDN/key) and its visual icon
+  picker, limited to the icons allowed on www. The `meck/icon-fa` library is no longer attached.
+- Update `meck_icon_card_update_10101` turns on meck_fontawesome and checks every saved Icon
+  card block (Block layout, Layout Builder defaults and overrides, current revisions). Saved
+  icon names and styles are kept (nothing deleted, no new revisions); www adopts icons in use.
+
+## 1.0.0 (Nov 16, 2026)
+- New: Icon card (Popular Services) block and SDC: optional heading (H1-H6, default H2),
+  intro, optional "All services" link, cards (Font Awesome icon in a circle, title + arrow,
+  description, whole card links), optional "Also popular" text links.
+- Per-card MeckNC Colors color for the icon circle, top trim and arrow; only colors that pass
+  4.5:1 on the white card are offered; failing picks are refused on save.
+- Columns Auto (default) or 1-4, fills the section/region, 1 column on phones; equal-height cards.
+- Font Awesome Pro through the meck theme's icon-fa library (no key); built-in SVG fallback.
+- How-to video (mp4 + captions + transcript) in `howto/`, hosted on the site.

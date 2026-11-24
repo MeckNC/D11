@@ -1,0 +1,73 @@
+{#
+/**
+ * @file
+ * Step-by-step guide. Every step is visible without JavaScript; the script
+ * adds the expandable steps, "Expand all steps" and the progress count.
+ */
+#}
+{% set tag_name = title ? 'section' : 'div' %}
+{% set total = steps|length %}
+<{{ tag_name }}{{ attributes.addClass('sbs', 'sbs--' ~ layout, 'sbs--bg-' ~ (background ?: 'none'), background_class)|without('id') }} id="{{ id }}"{% if title %} aria-labelledby="{{ id }}-t"{% endif %} data-sbs data-sbs-layout="{{ layout }}"{% if storage_key %} data-sbs-key="{{ storage_key }}"{% endif %} data-sbs-count-text="{{ labels.count }}" data-sbs-expand-text="{{ labels.expand_all }}" data-sbs-collapse-text="{{ labels.collapse_all }}" style="{{ block_style ? block_style ~ '; ' }}--sbs-num-bg: {{ number_bg }}; --sbs-num-fg: {{ number_fg }};">
+  <div class="sbs__wrap">
+    {% if title %}
+      <{{ title_level }} id="{{ id }}-t" class="sbs__title{{ heading_classes ? ' ' ~ heading_classes }}">{{ title }}</{{ title_level }}>
+    {% endif %}
+    {% for p in intro %}<p class="sbs__intro">{{ p|nl2br }}</p>{% endfor %}
+    {% if meta %}
+      <dl class="sbs__meta">
+        {% for m in meta %}
+          <div class="sbs__meta-item sbs__meta-item--{{ m.key }}">
+            <dt>{{ m.label }}<span aria-hidden="true">:</span></dt>
+            <dd>{{ m.value }}</dd>
+          </div>
+        {% endfor %}
+      </dl>
+    {% endif %}
+    {% if show_done %}
+      <div class="sbs__progress" data-sbs-progress hidden>
+        <p class="sbs__count" aria-live="polite" data-sbs-count>{{ labels.count|replace({'@done': 0, '@total': total}) }}</p>
+        <span class="sbs__bar" aria-hidden="true"><span class="sbs__bar-fill" data-sbs-bar></span></span>
+      </div>
+    {% endif %}
+    {% if layout == 'expandable' %}
+      <div class="sbs__tools sbs__buttons" data-sbs-tools hidden>
+        <button type="button" class="{{ expand_button.classes }} sbs__expand-all"{% if expand_button.style %} style="{{ expand_button.style }}"{% endif %} data-sbs-all aria-controls="{% for s in steps %}{{ s.id }}-p{{ not loop.last ? ' ' }}{% endfor %}">{{ labels.expand_all }}</button>
+      </div>
+    {% endif %}
+    <ol class="sbs__steps">
+      {% for s in steps %}
+        <li class="sbs__step" id="{{ s.id }}" data-sbs-step>
+          <span class="sbs__num" aria-hidden="true"><span class="sbs__n">{{ loop.index }}</span><svg class="sbs__check" viewBox="0 0 24 24" width="24" height="24" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          {% if not loop.last %}<span class="sbs__line" aria-hidden="true"></span>{% endif %}
+          <{{ sub_level }} class="sbs__step-title" id="{{ s.id }}-h"><span class="sbs__vh">{{ labels.step }} {{ loop.index }}: </span><span class="sbs__step-text" data-sbs-title>{{ s.title }}</span><span class="sbs__vh" data-sbs-state hidden> ({{ labels.completed }})</span></{{ sub_level }}>
+          <div class="sbs__panel" id="{{ s.id }}-p" data-sbs-panel>
+            {% for p in s.paragraphs %}<p class="sbs__text">{{ p|nl2br }}</p>{% endfor %}
+            {% if s.checklist %}
+              <div class="sbs__need">
+                <{{ sub2_level }} class="sbs__need-h">{{ labels.need }}</{{ sub2_level }}>
+                <ul class="sbs__need-list">
+                  {% for item in s.checklist %}<li>{{ item }}</li>{% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+            {% if s.facts %}
+              <dl class="sbs__facts">
+                {% for f in s.facts %}
+                  <div class="sbs__fact sbs__fact--{{ f.key }}"><dt>{{ f.label }}<span aria-hidden="true">:</span></dt><dd>{% if f.url %}<a class="sbs__place-link" href="{{ f.url }}"{% if f.new_tab %} target="_blank" rel="noopener"{% endif %}>{{ f.value }}{% if f.new_tab %}<span class="sbs__vh"> {{ labels.maps_new_tab }}</span>{% endif %}</a>{% if f.address %}<span class="sbs__addr">{{ f.address }}</span>{% endif %}{% else %}{{ f.value }}{% endif %}</dd></div>
+                {% endfor %}
+              </dl>
+            {% endif %}
+            {% if s.button %}
+              <p class="sbs__buttons sbs__actions"><a class="{{ s.button.classes }}" href="{{ s.button.url }}"{% if s.button.style %} style="{{ s.button.style }}"{% endif %}>{{ s.button.text }}</a></p>
+            {% endif %}
+            {% if show_done %}
+              <p class="sbs__done-wrap" data-sbs-done-wrap hidden>
+                <label class="sbs__done"><input type="checkbox" data-sbs-done value="{{ loop.index }}"> <span>{{ labels.done|replace({'@n': loop.index}) }}<span class="sbs__vh">: {{ s.title }}</span></span></label>
+              </p>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+</{{ tag_name }}>

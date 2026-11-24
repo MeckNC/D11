@@ -1,0 +1,8 @@
+name: 'Holiday and Closure Schedule'
+type: module
+description: 'Shows which services are open, closed, delayed or on limited hours for each holiday. A table on wide screens and cards on narrow ones, an automatic status key, a callout and a calendar download link. Layout Builder block, no JavaScript.'
+package: Content
+core_version_requirement: ^10.3 || ^11
+version: '1.0.5'
+dependencies:
+  - drupal:filter

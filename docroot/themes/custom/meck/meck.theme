@@ -1,0 +1,683 @@
+<?php
+
+/**
+ * @file
+ * Functions to support theming.
+ */
+
+/**
+ * Implements hook_library_info_build().
+ */
+function meck_library_info_build() {
+  $extensions = ['js'];
+  $directory = \Drupal::service('extension.list.theme')->getPath('meck') . '/dist/js';
+  $extensions = array_map('preg_quote', $extensions);
+  $extensions = implode('|', $extensions);
+  $file_scan = \Drupal::service('file_system')->scanDirectory($directory, "/{$extensions}$/");
+
+  $libraries = [];
+  foreach ($file_scan as $file) {
+    // Skip libraries already defined in meck.libraries.yml so their options
+    // (e.g. preprocess: false) aren't overridden by this auto-scan.
+    static $defined;
+    $defined ??= array_keys(\Drupal\Component\Serialization\Yaml::decode(
+      file_get_contents(\Drupal::service('extension.list.theme')->getPath('meck') . '/meck.libraries.yml')
+    ) ?: []);
+    if (in_array($file->name, $defined, TRUE)) {
+      continue;
+    }
+    $parts = explode('.', $file->filename);
+    $extension = end($parts);
+    switch ($extension) {
+      case 'js':
+        $libraries[$file->name][$extension] = [
+          '/' . $file->uri => [],
+        ];
+        break;
+    }
+  }
+  return $libraries;
+}
+
+/**
+ * Implements hook_preprocess_HOOK.
+ */
+function meck_preprocess_html(&$variables) {
+  $hasSidebar = !empty(trim(strip_tags(\Drupal::service('renderer')
+    ->renderRoot($variables['page']['sidebar']))));
+  $variables['page']['attributes']['has_sidebar'] = $hasSidebar;
+}
+
+/**
+ * Implements hook_preprocess_HOOK.
+ */
+function meck_preprocess_page(&$variables) {
+  $variables['#attached']['library'][] = 'meck/ckeditor_responsive_table_styling';
+}
+function meck_preprocess_menu(array &$variables) {
+  if ($variables['menu_name'] == 'main') {
+    if (isset($variables['items']) ) {
+      foreach ($variables['items'] as $idx => $item) {
+        if (isset($item['content']['field_mega_menu_promo']) && !empty($item['content']['field_mega_menu_promo'][0]['#values'])) {
+          $promo = $item['content']['field_mega_menu_promo'][0]['#values'];
+          if (isset($promo['text'])) {
+            $variables['items'][$idx]['promo']['text'] = $promo['text'];
+          }
+          if (isset($promo['image'])) {
+            $variables['items'][$idx]['promo']['image'] = $promo['image'];
+          }
+          if (isset($promo['button'])) {
+            $variables['items'][$idx]['promo']['button'] = $promo['button'];
+          }
+        }
+      }
+    }
+  }
+  elseif ($variables['menu_name'] == 'site-navigation') {
+    meck_menu_active_item($variables['items']);
+  }
+}
+
+function meck_preprocess_field(array &$variables) {
+  if ($variables['field_name'] == 'field_details' or $variables['field_name'] == 'field_biography') {
+    if ($build = $variables['items'][0]['content']) {
+      $variables['text'] = \Drupal::service('renderer')->render($build);
+    }
+  }
+  elseif ($variables['field_name'] == 'field_image') {
+    if ($build = $variables['items'][0]['content']) {
+      $variables['image'][0] = \Drupal::service('renderer')->render($build);
+    }
+  }
+  elseif ($variables['field_name'] == 'field_address') {
+    if ($build = $variables['items'][0]['content']) {
+      $variables['address'] = \Drupal::service('renderer')->render($build);
+    }
+  }
+  elseif ($variables['field_name'] == 'field_document') {
+    if ($variables['items']) {
+      $variables['documents'] = [];
+      foreach ($variables['items'] as $idx => $item) {
+        if ($media = $item['content']['#media']) {
+
+          $variables['documents'][$idx]['title'] = $media->getName();
+          $file_url = NULL;
+
+          try {
+            if ($media->bundle() === 'acquia_dam_document') {
+              // Use EmbedCodeFactory::renderAsset() to get file URL from the render array.
+              // https://{cdn_host}/content/{external_id}/original/{encoded_filename}?v={version_id}
+              $render_array = \Drupal\acquia_dam\EmbedCodeFactory::renderAsset('original', $media);
+              if (!empty($render_array['#url']) && $render_array['#url'] instanceof \Drupal\Core\Url) {
+                $file_url = $render_array['#url']->toString();
+                // EmbedCodeFactory uses a post-render callback to fix
+                // 't_download' back to 't.download' (Drupal URL encoding issue).
+                $file_url = str_replace('t_download', 't.download', $file_url);
+                // Remove the download=true query parameter if present.
+                $file_url = str_replace(['?download=true&', '&download=true', '?download=true'], ['?', '', ''], $file_url);
+              }
+            }
+          }
+          catch (\Exception $e) {
+            \Drupal::logger('meck_field_document')->error('Error retrieving document URL for media @mid: @message', [
+              '@mid'     => $media->id(),
+              '@message' => $e->getMessage(),
+            ]);
+          }
+          $variables['documents'][$idx]['url'] = $file_url;
+          $variables['documents'][$idx]['target'] = '_blank';
+        }
+      }
+    }
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK().
+ */
+function meck_preprocess_card_container(&$variables) {
+  if (!empty($variables['content']['row_two'])){
+    uasort($variables['content']['row_two'],'Drupal\Component\Utility\SortArray::sortByWeightProperty');
+  }
+
+}
+
+/**
+ * Implements hook_preprocess_HOOK().
+ */
+function meck_preprocess_node(&$variables) {
+  $variables['content_attributes']['class'][] = 'content-attributes';
+}
+
+function meck_preprocess_views_view_unformatted(array &$variables) {
+  if ($variables['view']->id() == 'search') {
+    $variables['search_result_items'] = [];
+    $rows = $variables['rows'];
+    foreach ($rows as $row) {
+      $variables['search_result_items'][] = [
+        'title' =>  isset($row['content']['#row']->{'entity:node/title'}[0])
+          ? (is_object($row['content']['#row']->{'entity:node/title'}[0]) ? $row['content']['#row']->{'entity:node/title'}[0]->getText() : $row['content']['#row']->{'entity:node/title'}[0])
+          : '',
+        'url' => $row['content']['#row']->{'search_api_url|url'}[0] ?? '',
+        'summary' => isset($row['content']['#row']->{'entity:node/field_summary'}[0])
+          ? (is_object($row['content']['#row']->{'entity:node/field_summary'}[0]) ? $row['content']['#row']->{'entity:node/field_summary'}[0]->getText() : $row['content']['#row']->{'entity:node/field_summary'}[0])
+          : '',
+      ];
+    }
+  }
+
+  // @TODO: This doesn't fire when there are multiple blocks on the same page. Why?
+  if ($variables['view']->id() == 'services_listing') {
+    $variables['department_services'] = [];
+
+    $rows = $variables['rows'];
+    foreach ($rows as $idx => $row) {
+      if (isset($row['content']['#row']->{'entity:node/field_department:entity:name'})) {
+        $variables['department_services']['department_name'] = $row['content']['#row']->{'entity:node/field_department:entity:name'}[0];
+      }
+
+      if (isset($row['content']['#row']->{'entity:node/field_department:entity:description:processed'})) {
+        $variables['department_services']['department_description'] = $row['content']['#row']->{'entity:node/field_department:entity:description:processed'}[0];
+      }
+
+      if (isset($row['content']['#row']->{'entity:node/field_department:entity:field_department_url'})) {
+        $variables['department_services']['department_url'] = $row['content']['#row']->{'entity:node/field_department:entity:field_department_url'}[0];
+      }
+
+      if (isset($row['content']['#row']->{'entity:node/field_department:entity:field_image:entity:name'})) {
+        $variables['department_services']['image']['src'] = $row['content']['#row']->{'entity:node/field_department:entity:field_image:entity:name'}[0];
+        $variables['department_services']['image']['alt'] = $row['content']['#row']->{'entity:node/field_department:entity:name'}[0];
+      }
+
+      $variables['department_services']['services'][$idx] = [
+        'highlight' => '',
+        'link' => [
+          'url' => isset($row['content']['#row']->{'search_api_url|url'}[0]) ? $row['content']['#row']->{'search_api_url|url'}[0] : '',
+        ],
+      ];
+
+      if (isset($row['content']['#row']->{'entity:node/title'})) {
+        $variables['department_services']['services'][$idx]['title'] = is_object($row['content']['#row']->{'entity:node/title'}[0])
+          ? $row['content']['#row']->{'entity:node/title'}[0]->getText() : $row['content']['#row']->{'entity:node/title'}[0];
+      }
+
+      if (isset($row['content']['#row']->{'entity:node/field_summary'})) {
+        $variables['department_services']['services'][$idx]['details'] = is_object($row['content']['#row']->{'entity:node/field_summary'}[0])
+          ? $row['content']['#row']->{'entity:node/field_summary'}[0]->getText() : $row['content']['#row']->{'entity:node/field_summary'}[0];
+      }
+
+      if (isset($row['content']['#row']->{'entity:node/field_department:entity:field_meck_highlight'})) {
+        $highlight = $row['content']['#row']->{'entity:node/field_department:entity:field_meck_highlight'}[0];
+        $highlight = json_decode($highlight);
+        $color = $highlight->color;
+        $variables['department_services']['department_highlight'] = $color;
+        $variables['department_services']['services'][$idx]['highlight'] = $color;
+      }
+
+      if (isset($variables['view']->service_image) && $variables['view']->service_image) {
+        if (isset($row['content']['#row']->{'entity:node/field_image:entity:name'})) {
+          $variables['department_services']['services'][$idx]['image']['image']['src'] = $row['content']['#row']->{'entity:node/field_image:entity:name'}[0];
+        }
+      }
+
+      if (isset($row['content']['#row']->{'entity:node/field_service_facility:entity:absolute_url'}) && isset($row['content']['#row']->{'entity:node/field_service_facility:entity:title'})) {
+        $facilityTitles = $row['content']['#row']->{'entity:node/field_service_facility:entity:title'};
+        $facilityUrls = $row['content']['#row']->{'entity:node/field_service_facility:entity:absolute_url'};
+        foreach ($facilityTitles as $key => $title) {
+          if (isset($facilityUrls[$key])) {
+            $variables['department_services']['services'][$idx]['facilities'][] = [
+              'link' => [
+                'title' => $title,
+                'url' => $facilityUrls[$key],
+              ],
+            ];
+          }
+        }
+      }
+
+      if (isset($variables['view']->no_description)) {
+        $variables['department_services']['hideDescription'] = $variables['view']->no_description;
+      }
+
+      if (isset($variables['view']->hide_images)) {
+        $variables['department_services']['hideImage'] = $variables['view']->hide_images;
+      }
+    }
+
+    if (in_array($variables['view']->group, ['block_2'])) {
+      $variables['department_services']['hideDescription'] = TRUE;
+      $variables['department_services']['hideImage'] = TRUE;
+      $variables['department_services']['department_name'] = NULL;
+      $variables['department_services']['department_description'] = NULL;
+      $variables['department_services']['department_url'] = NULL;
+      $variables['department_services']['image'] = NULL;
+    }
+  }
+
+  if ($variables['view']->id() == 'facilities_listing') {
+    $variables['category_facilities'] = [];
+    $rows = $variables['rows'];
+
+    foreach ($rows as $idx => $row) {
+      $category_name_fields = [
+        'block_1' => 'name_1',
+        'block_2' => 'name_1',
+        'block_3' => 'parent_name',
+      ];
+
+      $highlight_fields = [
+        'block_1' => 'field_meck_highlight_1',
+        'block_2' => 'field_meck_highlight_1',
+        'block_3' => 'parent_field_meck_highlight',
+      ];
+
+      $category_name_field = $category_name_fields[$variables['view']->group];
+      $highlight_field = $highlight_fields[$variables['view']->group];
+
+      if (isset($row["content"]["#row"]->_item) && $row["content"]["#row"]->_item instanceof \Drupal\search_api\Item\ItemInterface) {
+        try {
+          $datasource = $row["content"]["#row"]->_item->getDatasource();
+          if ($datasource) {
+            if($row["content"]["#row"]->{'_item'}?->getField($category_name_field) && $row["content"]["#row"]->{'_item'}?->getField($category_name_field)?->getValues()) {
+              if (!empty($row["content"]["#row"]->{'_item'}?->getField($category_name_field)) && !empty($row["content"]["#row"]->{'_item'}->getField($category_name_field)->getValues())) {
+                $variables['category_facilities']['category_name'] = $row["content"]["#row"]->{'_item'}->getField($category_name_field)->getValues()[0] ?? '';
+              }
+            }
+          } else {
+            \Drupal::logger('facility_listing')->notice('Data source not available for this item');
+          }
+        } catch (\Exception $e) {
+          \Drupal::logger('facility_listing')->error('Failed to retrieve data source for this row, Error: @error', [
+            '@error' => $e->getMessage(),
+          ]);
+        }
+      } else {
+        \Drupal::logger('facility_listing')->notice('Invalid item or missing data source for this row');
+      }
+
+//      if($row["content"]["#row"]->{'_item'}?->getDatasource()) {
+//        if($row["content"]["#row"]->{'_item'}?->getField($category_name_field) && $row["content"]["#row"]->{'_item'}?->getField($category_name_field)?->getValues()) {
+//          if (!empty($row["content"]["#row"]->{'_item'}?->getField($category_name_field)) && !empty($row["content"]["#row"]->{'_item'}->getField($category_name_field)->getValues())) {
+//            $variables['category_facilities']['category_name'] = $row["content"]["#row"]->{'_item'}->getField($category_name_field)->getValues()[0] ?? '';
+//          }
+//        }
+//      }
+
+      $variables['category_facilities']['facilities'][$idx] = [
+        'highlight' => '',
+        'link' => [
+          'url' => isset($row['content']['#row']->{'search_api_url|url'}[0]) ? $row['content']['#row']->{'search_api_url|url'}[0]: '',
+        ],
+      ];
+
+      if ($row["content"]["#row"]->{'_item'}->getField($highlight_field)?->getValues()) {
+        $highlight = $row["content"]["#row"]->{'_item'}->getField($highlight_field)->getValues()[0];
+        $highlight = json_decode($highlight);
+        $color = $highlight->color ?? '';
+        $variables['category_facilities']['category_highlight'] = $color;
+        $variables['category_facilities']['facilities'][$idx]['highlight'] = $color;
+      }
+      elseif (isset($variables['category_facilities']['category_highlight'])) {
+        $variables['category_facilities']['facilities'][$idx]['highlight'] = $variables['category_facilities']['category_highlight'];
+      }
+
+
+      if (isset($row['content']['#row']->{'entity:node/title'})) {
+        $variables['category_facilities']['facilities'][$idx]['title'] = is_object($row['content']['#row']->{'entity:node/title'}[0]) ? $row['content']['#row']->{'entity:node/title'}[0]->getText() : $row['content']['#row']->{'entity:node/title'}[0];
+      }
+
+      if (isset($row['content']['#row']->{'entity:node/field_address'})) {
+        $variables['category_facilities']['facilities'][$idx]['details'] = $row['content']['#row']->{'entity:node/field_address'}[0];
+      }
+
+      if (isset($variables['view']->display_images) && $variables['view']->display_images) {
+        if (isset($row['content']['#row']->{'entity:node/field_image:entity:name'}[0])) {
+          $variables['category_facilities']['facilities'][$idx]['image']['image']['src'] = $row['content']['#row']->{'entity:node/field_image:entity:name'}[0];
+        }
+      }
+    }
+
+    if (in_array($variables['view']->group, ['block_2'])) {
+      $variables['category_facilities']['hideDescription'] = TRUE;
+      $variables['category_facilities']['hideImage'] = TRUE;
+      $variables['category_facilities']['category_name'] = NULL;
+      $variables['category_facilities']['category_highlight'] = NULL;
+    }
+
+  }
+
+  if ($variables['view']->id() == 'department_listing') {
+    $variables['departments'] = [];
+    $rows = $variables['rows'];
+    foreach ($rows as $idx => $row) {
+      $content = $row['content']['#row'];
+      if ($content->{'entity:taxonomy_term/name'}) {
+        $variables['departments'][$idx]['title'] = $content->{'entity:taxonomy_term/name'}[0];
+      }
+
+      if ($content->{'entity:taxonomy_term/field_department_url'}) {
+        $variables['departments'][$idx]['link']['url'] = $content->{'entity:taxonomy_term/field_department_url'}[0];
+      }
+
+      if ($content->{'entity:taxonomy_term/description:processed'}) {
+        $variables['departments'][$idx]['details'] = $content->{'entity:taxonomy_term/description:processed'}[0];
+      }
+    }
+  }
+
+  if ($variables['view']->id() == 'news_event_listing') {
+    $rows = $variables['rows'];
+    $variables['news_events'] = [];
+    foreach ($rows as $idx => $row) {
+      if ($content = $row['content']['#row']) {
+        $variables['news_events'][$idx]['link'] = [
+          'url' => isset($content->{'search_api_url|url'}[0]) ? $content->{'search_api_url|url'}[0] : '',
+        ];
+        if (isset($content->{'entity:node/title'})) {
+          $variables['news_events'][$idx]['title'] = is_object($content->{'entity:node/title'}[0]) ? $content->{'entity:node/title'}[0]->getText() : $content->{'entity:node/title'}[0];
+        }
+
+        if (isset($content->{'aggregated_field|aggregated_date'})) {
+          $variables['news_events'][$idx]['date'] = $content->{'aggregated_field|aggregated_date'}[0];
+        }
+
+        if (isset($content->{'entity:node/field_event_address:processed'})) {
+          $variables['news_events'][$idx]['location'] = $content->{'entity:node/field_event_address:processed'}[0];
+        }
+
+        if (isset($content->{'entity:node/field_image:entity:name'})) {
+          $variables['news_events'][$idx]['image']['src'] = $content->{'entity:node/field_image:entity:name'}[0];
+        }
+
+        if (isset($content->{'solr_document/ss_type'})) {
+          $variables['news_events'][$idx]['itemType'] = $content->{'solr_document/ss_type'}[0];
+        }
+      }
+    }
+  }
+
+  if ($variables['view']->id() == 'blog_listing') {
+    $variables['blog_listing'] = [];
+    $variables['header'] = $variables['view']->view_title;
+    $variables['display_id'] = $variables['view']->current_display;
+    $rows = $variables['rows'];
+
+    foreach ($rows as $idx => $row) {
+
+      if ($content = $row['content']['#row']) {
+        if (!empty($content->{'_entity'}->getTitle())) {
+          $variables['blog_listing'][$idx]['title'] = $content->{'_entity'}->getTitle();
+        }
+        if (!empty($content->{'_entity'}->getPostedTime())) {
+          $variables['blog_listing'][$idx]['date'] = $content->{'_entity'}->getPostedTime();
+        }
+        if (!empty($content->{'_entity'}->getLink())) {
+          $variables['blog_listing'][$idx]['url'] = $content->{'_entity'}->getLink();
+          $variables['blog_listing'][$idx]['link']['url'] = $content->{'_entity'}->getLink();
+        }
+        if (!empty($variables['view']->link_url)) {
+          $variables['link_url'] = $variables['view']->link_url;
+          $variables['link_title'] = $variables['view']->link_title;
+        }
+      }
+    }
+  }
+}
+
+function meck_preprocess_views_view(array &$variables): void {
+  if (!$variables['rows']) {
+    if (!empty($variables['empty'])) {
+      return;
+    }
+
+    if (property_exists($variables['view'], 'block_preview') && !$variables['view']?->block_preview) {
+      return;
+    }
+
+    if (in_array($variables['view']->id(), ['event_listing',
+      'news_listing',
+      'services_listing',
+      'facilities_listing',
+      'department_listing',
+      'news_event_listing'
+    ])) {
+      $title = $variables['view']->getTitle();
+      $variables['empty'] = [
+        '#markup' => "<div>$title placeholder. There are currently no results to show for this block. This message will not show on the published page.</div>"
+      ];
+    }
+
+    return;
+  }
+
+  if ($variables['view']->id() == 'event_listing') {
+    $variables['view_display'] = $variables['view']->current_display;
+    $variables['event_listing'] = [];
+    $rows = $variables['rows'][0]['#rows'];
+
+    foreach ($rows as $idx => $row) {
+      $variables['event_listing'][$idx] = [
+        'date' => $row['#row']->{'event_date'}[0] ?? '',
+        'link' => [
+          'url' => $row['#row']->{'search_api_url|url'}[0] ?? '',
+        ],
+        'itemType' => 'event',
+      ];
+      if (isset($row['#row']->{'entity:node/title'}[0])) {
+        $variables['event_listing'][$idx]['title'] = is_object($row['#row']->{'entity:node/title'}[0]) ? $row['#row']->{'entity:node/title'}[0]->getText() : $row['#row']->{'entity:node/title'}[0];
+      }
+      if ($variables['view']->display_address ?? FALSE) {
+        $variables['event_listing'][$idx]['location'] = isset($row['#row']->{'entity:node/field_event_address'}[0]) ? $row['#row']->{'entity:node/field_event_address'}[0] : t('online');
+      }
+      if ($variables['view']->display_images ?? FALSE) {
+        if (isset($row['#row']->{'entity:node/field_image:entity:name'})) {
+          $variables['event_listing'][$idx]['image']['src'] = $row['#row']->{'entity:node/field_image:entity:name'}[0];
+        }
+      }
+
+      $variables['display_images'] = isset($variables['view']->display_images) ? $variables['view']->display_images : '';
+      $variables['display_address'] = isset($variables['view']->display_address) ? $variables['view']->display_address : '';
+      $variables['display_title'] = isset($variables['view']->display_title) ? $variables['view']->display_title : '';
+      $variables['component_title'] = isset($variables['view']->component_title) ? $variables['view']->component_title : '';
+      $variables['link_url'] = isset($variables['view']->link_url) ? $variables['view']->link_url : '';
+      $variables['link_title'] = isset($variables['view']->link_title) ? $variables['view']->link_title : '';
+    }
+
+    // Register event_listing block_1 pager is being rendered so meck_preprocess_pager() can apply the hash fragment to it.
+    // Using drupal_static() keyed by view ID + display ID + pager element to avoid affecting any other pager on the same page.
+    if ($variables['view']->current_display === 'block_1') {
+      $pager_element = $variables['view']->pager->options['id'] ?? 0;
+      $pager_flag = &drupal_static('meck_event_listing_pager_elements', []);
+      $pager_flag[$pager_element] = TRUE;
+    }
+
+
+  }
+
+  if ($variables['view']->id() == 'news_listing') {
+    $variables['news_listing'] = [];
+    $rows = $variables['rows'][0]['#rows'];
+    foreach ($rows as $idx => $row) {
+      if (isset($row['#row']->{'search_api_url|url'}[0])) {
+        $variables['news_listing'][$idx]['url'] = $row['#row']->{'search_api_url|url'}[0];
+        $variables['news_listing'][$idx]['link']['url'] = $row['#row']->{'search_api_url|url'}[0];
+      }
+      if (isset($row['#row']->{'entity:node/title'}[0])) {
+        $variables['news_listing'][$idx]['title'] = is_object($row['#row']->{'entity:node/title'}[0]) ? $row['#row']->{'entity:node/title'}[0]->getText() : $row['#row']->{'entity:node/title'}[0];
+      }
+
+      if (isset($row['#row']->{'entity:node/field_summary'}[0])) {
+        $variables['news_listing'][$idx]['summary'] = is_object($row['#row']->{'entity:node/field_summary'}[0]) ? $row['#row']->{'entity:node/field_summary'}[0]->getText() : $row['#row']->{'entity:node/field_summary'}[0];
+      }
+
+      if (isset($row['#row']->{'entity:node/field_published_date'})) {
+        $variables['news_listing'][$idx]['date'] = $row['#row']->{'entity:node/field_published_date'}[0];
+      }
+
+      if (isset($variables['view']->other_fields)) {
+        if ($variables['view']->display_images ?? FALSE) {
+          if (isset($row['#row']->{'entity:node/field_image:entity:name'})) {
+            $variables['news_listing'][$idx]['image']['src'] = $row['#row']->{'entity:node/field_image:entity:name'}[0];
+          }
+        }
+        $variables['news_listing'][$idx]['itemType'] = 'news';
+      }
+    }
+    $variables['display_images'] = isset($variables['view']->display_images) ? $variables['view']->display_images : '';
+    $variables['link_url'] = isset($variables['view']->link_url) ? $variables['view']->link_url : '';
+    $variables['link_title'] = isset($variables['view']->link_title) ? $variables['view']->link_title : '';
+    $variables['display_title'] = isset($variables['view']->display_title) ? $variables['view']->display_title : '';
+    $variables['component_title'] = isset($variables['view']->component_title) ? $variables['view']->component_title : '';
+  }
+}
+
+/**
+ * Implements hook_theme_suggestions_HOOK_alter().
+ */
+function meck_theme_suggestions_views_view_alter(array &$suggestions, array $variables) {
+  $suggestions[] = 'views_view__' . $variables['view']->id();
+}
+
+function meck_theme_suggestions_views_view_unformatted_alter(array &$suggestions, array $variables) {
+  $suggestions[] = 'views_view_unformatted__' . $variables['view']->id();
+}
+
+function meck_menu_active_item(&$items) {
+  $current_path = \Drupal::request()->getRequestUri();
+  foreach ($items as $item) {
+    if ($item['url']->toString() == $current_path) {
+      $item['attributes']->addClass('usa-current');
+      $item['attributes']['aria-current'] = 'page';
+    }
+
+    if (!empty($item['below'])) {
+      meck_menu_active_item($item['below']);
+    }
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK().
+ */
+function meck_preprocess_webform(&$variables) {
+  $variables['attributes']['class'][] = 'usa-form';
+}
+
+/**
+ * Implements hook_preprocess_HOOK().
+ */
+function meck_preprocess_input__checkbox(&$variables) {
+  if (isset($variables['element']['#gin_lb_form'])) {
+    return;
+  }
+  $variables['attributes']['class'][] = 'usa-checkbox__input';
+}
+
+/**
+ * Implements hook_preprocess_HOOK().
+ */
+function meck_preprocess_select(&$variables) {
+  if (isset($variables['element']['#gin_lb_form'])) {
+    return;
+  }
+  $variables['attributes']['class'][] = 'usa-select';
+}
+
+/**
+ * Implements hook_preprocess_HOOK().
+ */
+function meck_preprocess_fieldset(&$variables) {
+  if (isset($variables['element']['#gin_lb_form'])) {
+    return;
+  }
+  $variables['legend']['attributes']->addClass('usa-legend');
+  $variables['legend_span']['attributes']->addClass('usa-legend');
+}
+
+/**
+ * Implements hook_preprocess_HOOK().
+ */
+function meck_preprocess_input__textarea(&$variables) {
+  if (isset($variables['element']['#gin_lb_form'])) {
+    return;
+  }
+
+  $variables['element']['#attributes']['class'][] = 'usa-textarea';
+  $variables['element']['#label_attributes']['class'][] = 'usa-label';
+}
+
+
+
+/**
+ * Implements hook_preprocess_HOOK().
+ */
+function meck_preprocess_form_element(&$variables) {
+  if (isset($variables['element']['#gin_lb_form'])) {
+    return;
+  }
+
+  if ($variables['type'] === 'checkbox') {
+    $variables['attributes']['class'][] = 'usa-checkbox';
+    $variables['label']['#attributes']['class'][] = 'usa-checkbox__label';
+  }
+
+  $applyLabelsTo = [
+    'select',
+    'textarea',
+    'textfield'
+  ];
+  if (in_array($variables['type'], $applyLabelsTo)) {
+    $variables['label']['#attributes']['class'][] = 'usa-label';
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK().
+ */
+function meck_preprocess_webform_actions(&$variables) {
+  $variables['element']['submit']['#attributes']['class'][] = 'usa-button usa-button--outline';
+}
+
+
+/**
+ * Implements hook_preprocess_HOOK().
+ *
+ * Appends #meckoEventListing hash fragment to all pager links when rendering.
+ */
+function meck_preprocess_pager(&$variables):void {
+
+  $pager_flag = &drupal_static('meck_event_listing_pager_elements', []);
+  // Get the pager element ID for the current pager being preprocessed.
+  $pager_element = $variables['pager']['#element'] ?? 0;
+
+  if (empty($pager_flag[$pager_element])) {
+    return;
+  }
+
+  // Unset the flag immediately.
+  unset($pager_flag[$pager_element]);
+
+  if (empty($variables['items'])) {
+    return;
+  }
+
+  $hash = '#meckoEventListing';
+
+  // Append hash to first/previous/next/last navigation links.
+  foreach (['first', 'previous', 'next', 'last'] as $key) {
+    if (!empty($variables['items'][$key]['href']) && is_string($variables['items'][$key]['href'])) {
+      // Use strtok to strip any pre-existing fragment before appending ours.
+      $variables['items'][$key]['href'] = strtok($variables['items'][$key]['href'], '#') . $hash;
+    }
+  }
+
+  // Append hash to all numbered page links.
+  if (!empty($variables['items']['pages'])) {
+    foreach ($variables['items']['pages'] as $page_num => &$page_item) {
+      if (!empty($page_item['href']) && is_string($page_item['href'])) {
+        $page_item['href'] = strtok($page_item['href'], '#') . $hash;
+      }
+    }
+    unset($page_item);
+  }
+}

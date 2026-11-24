@@ -1,0 +1,15 @@
+meck_air_quality.settings:
+  path: '/admin/config/services/meck-air-quality'
+  defaults:
+    _form: '\Drupal\meck_air_quality\Form\SettingsForm'
+    _title: 'Air quality block settings'
+  requirements:
+    _permission: 'administer site configuration'
+meck_air_quality.panel:
+  path: '/meck-air-quality/panel/{level}'
+  defaults:
+    _controller: '\Drupal\meck_air_quality\Controller\PanelController::panel'
+  requirements:
+    _permission: 'access content'
+    level: '[2-5]'
+  methods: [GET]

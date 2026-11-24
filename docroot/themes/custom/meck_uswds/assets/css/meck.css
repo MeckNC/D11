@@ -1,0 +1,112 @@
+:root {
+  --meck-divider-on-dark: rgba(255, 255, 255, 0.5);
+  --meck-theme-primary: var(--meck-county-2027-county-dark-blue-dark-3, #172c58);
+  --meck-theme-primary-dark: var(--meck-county-2027-midnight-navy, #0f1b33);
+  --meck-theme-primary-vivid: var(--meck-county-2027-bright-blue, #2058ca);
+  --meck-theme-accent-warm: var(--meck-park-and-rec-light-orange-darker, #bf472d);
+  --meck-theme-accent-cool: var(--meck-county-2027-teal, #337687);
+  --meck-theme-secondary: var(--meck-county-2027-dark-teal, #1b3b3b);
+  --meck-theme-primary-light: var(--meck-county-2027-periwinkle, #c0cfe9);
+  --meck-theme-primary-lighter: var(--meck-county-2027-periwinkle-light-6, #e6ecf6);
+  --meck-theme-white: var(--meck-county-2027-white, white);
+  --meck-theme-focus: var(--meck-theme-primary-vivid);
+  --meck-theme-roboto: var(--meck-font-roboto-stack, Roboto, Helvetica Neue, Arial, sans-serif);
+}
+
+body,
+h1, h2, h3, h4, h5, h6,
+p,
+button {
+  font-family: var(--meck-theme-roboto);
+}
+
+a.usa-link {
+  color: var(--meck-theme-primary-vivid);
+}
+
+.skip-link {
+  position: fixed;
+  inset-block-start: 0.25rem;
+  inset-inline-start: 0.25rem;
+  z-index: 10000;
+}
+.skip-link.visually-hidden.focusable:focus, .skip-link.visually-hidden.focusable:focus-within, .skip-link.visually-hidden.focusable:active {
+  position: absolute !important;
+}
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+}
+.skip-link:focus {
+  display: inline-flex;
+  align-items: center;
+  min-width: 24px;
+  min-height: 24px;
+  outline: 2px solid var(--meck-theme-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--meck-theme-white);
+}
+
+.usa-button.usa-button {
+  --meck-theme-button-fill: var(--meck-button-blue-bg, var(--meck-theme-primary));
+  --meck-theme-button-hover: var(--meck-button-blue-bg-hover, var(--meck-theme-primary-dark));
+  --meck-theme-button-label: var(--meck-button-blue-label, var(--meck-theme-primary));
+  --meck-theme-button-edge: var(--meck-button-blue-outline, var(--meck-theme-primary));
+  box-sizing: border-box;
+  min-width: min(100%, var(--meck-button-width, 183px));
+  min-height: var(--meck-button-height, 50px);
+  max-width: 100%;
+  padding: calc(var(--meck-button-padding-y, 10px) - 2px) calc(var(--meck-button-padding-x, 16px) - 2px);
+  border: 2px solid var(--meck-theme-button-fill);
+  border-radius: var(--meck-button-radius, 10px);
+  box-shadow: none;
+  background-color: var(--meck-theme-button-fill);
+  color: var(--meck-theme-white);
+  font-family: var(--meck-theme-roboto);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+.usa-button.usa-button:hover, .usa-button.usa-button:active {
+  border-color: var(--meck-theme-button-hover);
+  background-color: var(--meck-theme-button-hover);
+  color: var(--meck-theme-white);
+}
+.usa-button.usa-button.usa-button--accent-warm {
+  --meck-theme-button-fill: var(--meck-theme-accent-warm);
+  --meck-theme-button-hover: var(--meck-button-orange-bg-hover, var(--meck-theme-primary-dark));
+}
+.usa-button.usa-button.usa-button--outline, .usa-button.usa-button.usa-button--secondary, .usa-button.usa-button.usa-button--secondary-dark-blue {
+  border-color: var(--meck-theme-button-edge);
+  background-color: var(--meck-theme-white);
+  color: var(--meck-theme-button-label);
+}
+.usa-button.usa-button.usa-button--outline:hover, .usa-button.usa-button.usa-button--outline:active, .usa-button.usa-button.usa-button--secondary:hover, .usa-button.usa-button.usa-button--secondary:active, .usa-button.usa-button.usa-button--secondary-dark-blue:hover, .usa-button.usa-button.usa-button--secondary-dark-blue:active {
+  border-color: var(--meck-theme-button-fill);
+  background-color: var(--meck-theme-button-fill);
+  color: var(--meck-theme-white);
+}
+.usa-button.usa-button:focus-visible {
+  outline: 2px solid var(--meck-theme-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--meck-theme-white);
+}
+.usa-button.usa-button:is(:disabled, [aria-disabled=true], .usa-button--disabled) {
+  border-color: var(--meck-county-2027-black-light-4, gray);
+  background-color: var(--meck-county-2027-white-dark-1, whitesmoke);
+  color: var(--meck-county-2027-black-light-3, dimgray);
+}
+.usa-button.usa-button.usa-button--unstyled {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--meck-theme-primary-vivid);
+  font-size: inherit;
+}
+
+.text-editor-table-responsive {
+  max-width: 100%;
+  overflow-x: auto;
+}

@@ -1,0 +1,84 @@
+{#
+/**
+ * @file
+ * Claude B: services_search results block (Item 8.1). Structure and class
+ * hooks match the old theme so services-search-results.js and the USWDS
+ * accordion keep working: __header / __sort (sort_bef_combine only),
+ * __container, the filters toggle (aria-controls="meckco-filters-content"),
+ * and the filters copy of the exposed form. Rows come from Codex B's
+ * services_search_results array (url, title, description, image.src/alt).
+ * Each row renders the meck_uswds:meck_service_card component.
+ */
+#}
+{{ attach_library('meck_uswds/accordion') }}
+{% set filters_id = 'meckco-filters-content' %}
+{% set fh = filters_section_title.tag in [2, 3, 4, '2', '3', '4'] ? filters_section_title.tag : 2 %}
+<div{{ attributes.addClass('meck-search-listing', 'meck-search-listing--services', dom_id ? 'js-view-dom-id-' ~ dom_id) }}>
+  {{ title_prefix }}
+  {{ title }}
+  {{ title_suffix }}
+  {{ attachment_before }}
+  <div class="meckco-services-search-results__header meck-search-listing__header">
+    <div class="meckco-services-search-results__header-container meck-search-listing__header-main">
+      {% if back_link.link_url is not empty %}
+        <p class="meckco-services-search-results__back_link meck-search-listing__back"><a href="{{ back_link.link_url }}">{{ back_link.link_title }}</a></p>
+      {% endif %}
+      {% if header %}
+        <div class="meckco-services-search-results__summary meck-search-listing__summary">{{ header }}</div>
+      {% endif %}
+      <div class="meckco-services-search-results__sort meck-search-listing__sort">
+        {{ exposed|without(
+          'search_api_fulltext_collapsible', 'search_api_fulltext', 'field_department_collapsible', 'field_department',
+          'field_service_type_collapsible', 'field_service_type', 'field_age_group_collapsible',
+          'field_age_group', 'field_service_facility_collapsible', 'field_service_facility', 'actions'
+        ) }}
+      </div>
+    </div>
+  </div>
+  <div class="meckco-services-search-results__container meck-search-listing__container">
+    <div class="meckco-services-search-results__sidebar meck-search-listing__sidebar">
+      <div class="meckco-services-search-results__sidebar-filters">
+        {% if filters_section_title_default.text %}
+          <h{{ fh }} class="meckco-services-search-results__filters-heading meck-search-listing__filters-heading">{{ filters_section_title_default.text }}</h{{ fh }}>
+        {% endif %}
+        <div class="usa-accordion meckco-filters-accordion meck-filters-toggle">
+          <button class="usa-accordion__button meckco-filters-accordion__toggle meck-filters-toggle__button meck-button meck-button--white meck-button--blue" type="button" aria-controls="{{ filters_id }}" aria-expanded="false">
+            {{ filters_section_title_mobile.text|default('Filters'|t)|striptags }}
+          </button>
+        </div>
+        <div id="{{ filters_id }}" class="usa-accordion__content meckco-services-search-results__filters-content meck-search-listing__filters" hidden>
+          <div class="meckco-filters-wrapper">
+            {{ exposed|without('sort_bef_combine') }}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="meckco-services-search-results__content meck-search-listing__results">
+      {% if rows and services_search_results is not empty %}
+        <ul class="meck-card-list meck-card-list--rows services-search-results__items">
+          {% for item in services_search_results %}
+            {% if item.title %}
+              <li class="meck-card-list__item services-search-results__item">
+                {% include 'meck_uswds:meck_service_card' with {
+                  title: item.title,
+                  url: item.url ?? '',
+                  heading_level: 2,
+                  summary: item.description ?? '',
+                  image_src: item.image.src|default(''),
+                  image_alt: item.image.alt|default(''),
+                } only %}
+              </li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+      {% elseif empty %}
+        <div class="meckco-services-search-results__empty meck-listing__empty">{{ empty }}</div>
+      {% endif %}
+      {{ pager }}
+    </div>
+  </div>
+  {{ attachment_after }}
+  {{ more }}
+  {% if footer %}<div class="meck-listing__footer">{{ footer }}</div>{% endif %}
+  {{ feed_icons }}
+</div>

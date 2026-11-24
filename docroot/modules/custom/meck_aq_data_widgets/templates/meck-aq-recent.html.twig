@@ -1,0 +1,56 @@
+{#
+  Recent AQI calendar + Highest Daily AQIs (maq_recent). Live public daily data; nothing hand-entered.
+#}
+{% set d = data %}
+<section class="aqr" aria-labelledby="{{ id }}-title" data-aqr-id="{{ d.key }}">
+<{{ tag }} id="{{ id }}-title" class="aqr__heading{{ classes ? ' ' ~ classes }}">{{ title }}</{{ tag }}>
+<p class="aqr__sr" role="status" aria-live="polite" data-aqr-status></p>
+{% if d.index_state == 'unavailable' %}<p class="aqr__notice">{{ 'Recent AQI data unavailable. Please try again later.'|t }}</p>{% elseif d.index_state == 'stale' %}<p class="aqr__notice">{{ 'Showing previously retrieved data.'|t }} {{ 'Last successful retrieval:'|t }} {{ d.timing.fetched_text }}</p>{% endif %}
+<div class="aqr__layout">
+ <div class="aqr__card aqr__summary" data-aqr-region="summary">
+  <{{ child }} class="aqr__title" id="{{ id }}-hdv">{{ 'Highest Daily AQIs'|t }}</{{ child }}>
+  {% if d.selected %}<p class="aqr__date">{{ d.selected_long }}</p>{% endif %}
+  {% if d.outage %}<p class="aqr__notice">{{ d.outage_note|t }}</p>
+  {% elseif d.summary %}
+   <div class="aqr__reading"><strong class="aqr__number">{{ d.summary.aqi }}</strong><span class="aqr__badge aqr-cat-{{ d.summary.category }}">{{ d.summary.label }}</span></div>
+   <p>{{ 'Highest:'|t }} {{ d.summary.pollutant }}{% if d.summary.site %} {{ 'at'|t }} {{ d.summary.site }}{% endif %}</p>
+  {% elseif d.selected %}<p>{{ 'No data for this date.'|t }}</p>
+  {% else %}<p>{{ 'No recent date with data is available.'|t }}</p>{% endif %}
+ </div>
+ <div class="aqr__card aqr__calendar">
+  <{{ child }} class="aqr__title" id="{{ id }}-cal">{{ 'AQI calendar'|t }}</{{ child }}>
+  <div class="aqr__nav">
+   {% if d.grid.prev %}<a class="aqr__button" href="?aqr_month={{ d.grid.prev }}" data-aqr-nav>‹ <span>{{ 'Previous month'|t }}</span><span class="aqr__sr">: {{ d.grid.prev_title }}</span></a>{% else %}<span class="aqr__button" aria-disabled="true">‹ <span>{{ 'Previous month'|t }}</span></span>{% endif %}
+   <p class="aqr__month" id="{{ id }}-month">{{ d.grid.title }}</p>
+   {% if d.grid.next %}<a class="aqr__button" href="?aqr_month={{ d.grid.next }}" data-aqr-nav><span>{{ 'Next month'|t }}</span><span class="aqr__sr">: {{ d.grid.next_title }}</span> ›</a>{% else %}<span class="aqr__button" aria-disabled="true"><span>{{ 'Next month'|t }}</span> ›</span>{% endif %}
+  </div>
+  <form class="aqr__form" method="get" data-aqr-form>
+   <label for="{{ id }}-date">{{ 'Go to date'|t }}</label>
+   <span class="aqr__form-row"><input id="{{ id }}-date" type="date" name="aqr_date" min="{{ d.first }}" max="{{ d.today }}" value="{{ d.selected }}" required><button type="submit">{{ 'Show'|t }}</button></span>
+  </form>
+  <table class="aqr__grid" aria-labelledby="{{ id }}-month">
+   <thead><tr>{% for w,abbr in {'Sunday':'Sun','Monday':'Mon','Tuesday':'Tue','Wednesday':'Wed','Thursday':'Thu','Friday':'Fri','Saturday':'Sat'} %}<th scope="col"><abbr title="{{ w|t }}">{{ abbr|t }}</abbr></th>{% endfor %}</tr></thead>
+   <tbody>{% for week in d.grid.weeks %}<tr>{% for c in week %}
+    {% if c is null %}<td class="aqr__empty"></td>
+    {% elseif c.future or c.before %}<td class="aqr__day aqr__day--future"><span class="aqr__dn" aria-hidden="true">{{ c.day }}</span><span class="aqr__dv" aria-hidden="true">—</span><span class="aqr__sr">{{ c.long }}: {{ 'not yet available'|t }}{% if c.today %}, {{ 'today'|t }}{% endif %}</span></td>
+    {% else %}<td class="aqr__day{% if c.aqi is not null %} aqr-cat-{{ c.category }}{% else %} aqr__day--none{% endif %}"><a href="?aqr_date={{ c.date }}" data-aqr-day="{{ c.date }}"{% if c.selected %} aria-current="true"{% endif %}><span class="aqr__dn" aria-hidden="true">{{ c.day }}</span>{% if c.outage %}<span class="aqr__dv" aria-hidden="true">{{ 'Offline'|t }}</span><span class="aqr__sr">{{ c.long }}: {{ 'monitors off-line'|t }}{% if c.selected %}, {{ 'selected'|t }}{% endif %}</span>{% elseif c.aqi is not null %}<span class="aqr__dv" aria-hidden="true">{{ c.aqi }}</span><span class="aqr__dc" aria-hidden="true"><span class="aqr__dc-full">{{ c.short }}</span><span class="aqr__dc-abbr">{{ c.abbr }}</span></span><span class="aqr__sr">{{ c.long }}: AQI {{ c.aqi }}, {{ c.label }}{% if c.selected %}, {{ 'selected'|t }}{% endif %}{% if c.today %}, {{ 'today'|t }}{% endif %}</span>{% else %}<span class="aqr__dv" aria-hidden="true">—</span><span class="aqr__dc" aria-hidden="true">{{ 'No data'|t }}</span><span class="aqr__sr">{{ c.long }}: {{ 'No data'|t }}{% if c.selected %}, {{ 'selected'|t }}{% endif %}{% if c.today %}, {{ 'today'|t }}{% endif %}</span>{% endif %}</a></td>{% endif %}
+   {% endfor %}</tr>{% endfor %}</tbody>
+  </table>
+  <ul class="aqr__legend" aria-label="{{ 'AQI categories'|t }}">{% for l in d.legend %}<li><span class="aqr__swatch aqr-cat-{{ l.category }}" aria-hidden="true"></span>{{ l.label }} <span class="aqr__range">{{ l.range }}</span></li>{% endfor %}<li><span class="aqr__swatch aqr__day--none" aria-hidden="true"></span>{{ 'No data'|t }}</li></ul>
+ </div>
+ <div class="aqr__card aqr__results" data-aqr-region="results">
+  {% if d.selected and not d.outage %}
+   {% if d.rows %}
+    <table class="aqr__table"><caption>{{ 'Highest Daily AQIs'|t }} — {{ d.selected_long }}</caption>
+     <thead><tr><th scope="col">{{ 'Monitoring site'|t }}</th><th scope="col">{{ 'Pollutant'|t }}</th><th scope="col">{{ 'Air quality'|t }}</th><th scope="col">{{ 'AQI value'|t }}</th></tr></thead>
+     <tbody>{% for r in d.rows %}<tr{% if r.station_id %} data-station-id="{{ r.station_id }}"{% endif %}><th scope="row"><a href="https://airquality.mecknc.gov/data/sites">{{ r.site }}</a></th><td>{{ r.pollutant }}</td><td><span class="aqr__badge aqr-cat-{{ r.category }}">{{ r.label }}</span></td><td>{{ r.aqi }}</td></tr>{% endfor %}</tbody>
+    </table>
+    <ul class="aqr__cards" aria-label="{{ 'Highest Daily AQIs'|t }} — {{ d.selected_long }}">{% for r in d.rows %}<li><strong>{{ r.site }}</strong><span>{{ 'Pollutant'|t }}: {{ r.pollutant }}</span><span>{{ 'Air quality'|t }}: <span class="aqr__badge aqr-cat-{{ r.category }}">{{ r.label }}</span></span><span>{{ 'AQI value'|t }}: {{ r.aqi }}</span></li>{% endfor %}</ul>
+   {% elseif d.day_state in ['unavailable','invalid'] %}<p class="aqr__notice">{{ 'Site readings for this date are unavailable.'|t }}</p>
+   {% else %}<p>{{ 'No site readings reported for this date.'|t }}</p>{% endif %}
+  {% endif %}
+  <p class="aqr__meta">{% if d.selected %}{{ 'Data date:'|t }} {{ d.selected_long }} ({{ 'daily highest AQI'|t }}). {% endif %}{{ 'Last successful retrieval:'|t }} {{ d.timing.fetched_text ?: 'Not recorded yet'|t }}{% if d.timing.disposition in ['failed','backoff','busy'] %}<br>{{ d.timing.note }}{% endif %}</p>
+  <p class="aqr__meta">{{ 'Source: Mecklenburg County Air Quality public daily data.'|t }}</p>
+ </div>
+</div>
+</section>

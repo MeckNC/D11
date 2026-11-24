@@ -1,0 +1,211 @@
+// MeckNC Typography tokens (meck_typography >= 1.0.8). Headings, paragraphs,
+// the lead paragraph and small read --meck-type-* size and line-height
+// tokens; the fallback is the theme value used before, so without the
+// tokens nothing changes. The module switches the tokens to their mobile
+// values below 64em, the same breakpoint as at-media("desktop").
+
+// A list of mixins for meckco headings
+@mixin meckco-font-heading {
+  color: $meckco-color-header;
+  @include typeset($theme-header-font-family);
+}
+
+@mixin meckco-font-h1 {
+  @include meckco-font-heading;
+  font-size: var(--meck-type-h1-size, #{size('heading', 'lg')});
+  font-weight: $theme-font-weight-bold;
+  line-height: var(--meck-type-h1-line-height, 36px);
+
+  @include at-media("desktop") {
+    font-size: var(--meck-type-h1-size, #{size('heading', $theme-h1-font-size)});
+    font-weight: $theme-font-weight-normal;
+    line-height: var(--meck-type-h1-line-height, 1.5);
+    text-transform: uppercase;
+  }
+}
+
+@mixin meckco-font-h2 {
+  @include meckco-font-heading;
+  font-size: var(--meck-type-h2-size, #{size('heading', 'md')});
+  font-weight: $theme-font-weight-bold;
+  line-height: var(--meck-type-h2-line-height, 34px);
+  text-transform: none;
+
+  @include at-media("desktop") {
+    font-size: var(--meck-type-h2-size, #{size('heading', $theme-h2-font-size)});
+    line-height: var(--meck-type-h2-line-height, 48px);
+  }
+}
+
+@mixin meckco-font-h3 {
+  font-size: var(--meck-type-h3-size, #{size('body', 'sm')});
+  font-weight: $theme-font-weight-bold;
+  line-height: var(--meck-type-h3-line-height, 38px);
+  color: $meckco-color-text;
+  text-transform: none;
+
+  @include at-media("desktop") {
+    @include meckco-font-heading;
+    font-size: var(--meck-type-h3-size, #{size('heading', $theme-h3-font-size)});
+    line-height: var(--meck-type-h3-line-height, 42px);
+  }
+}
+
+@mixin meckco-font-h4 {
+  @include meckco-font-heading;
+  font-size: var(--meck-type-h4-size, #{size('heading', '2xs')});
+  font-weight: $theme-font-weight-normal;
+  line-height: var(--meck-type-h4-line-height, 1.5);
+  text-transform: none;
+
+  @include at-media("desktop") {
+    font-size: var(--meck-type-h4-size, #{size('heading', $theme-h4-font-size)});
+    font-weight: $theme-font-weight-bold;
+    line-height: var(--meck-type-h4-line-height, 36px);
+  }
+}
+
+@mixin meckco-font-h5 {
+  @include meckco-font-heading;
+  font-size: var(--meck-type-h5-size, #{size('heading', '3xs')});
+  font-weight: $theme-font-weight-normal;
+  line-height: var(--meck-type-h5-line-height, 22px);
+  text-transform: none;
+
+  @include at-media("desktop") {
+    font-size: var(--meck-type-h5-size, #{size('heading', $theme-h5-font-size)});
+    font-weight: $theme-font-weight-bold;
+    line-height: var(--meck-type-h5-line-height, 34px);
+  }
+}
+
+@mixin meckco-font-h6 {
+  @include meckco-font-heading;
+  font-size: var(--meck-type-h6-size, #{size('heading', $theme-h6-font-size)});
+  font-weight: $theme-font-weight-normal;
+  line-height: var(--meck-type-h6-line-height, 28px);
+  text-transform: none;
+}
+
+// Meckco headings
+h1, .meckco-heading-1 {@include meckco-font-h1}
+h2, .meckco-heading-2 {@include meckco-font-h2}
+h3, .meckco-heading-3 {@include meckco-font-h3}
+h4, .meckco-heading-4 {@include meckco-font-h4}
+h5, .meckco-heading-5 {@include meckco-font-h5}
+h6, .meckco-heading-6 {@include meckco-font-h6}
+
+// Meckco body text
+@mixin meckco-body-text {
+  color: $meckco-color-text;
+  font-size: var(--meck-type-paragraph-size, #{size('body', '2xs')});
+  font-weight: $theme-font-weight-normal;
+  line-height: var(--meck-type-paragraph-line-height, 1.5);
+
+  @include at-media("desktop") {
+    font-size: var(--meck-type-paragraph-size, #{size('body', $theme-body-font-size)});
+    line-height: var(--meck-type-paragraph-line-height, 28px);
+  }
+}
+
+@mixin meckco-body-text-lead {
+  @include meckco-font-heading;
+  font-size: var(--meck-type-lead-size, #{size('heading', $theme-lead-font-size)});
+  font-weight: $theme-font-weight-normal;
+  line-height: var(--meck-type-lead-line-height, 1.5);
+}
+
+@mixin meckco-body-text-card-body {
+  font-size: size('body', 'xs');
+  line-height: 28px;
+
+  @include at-media("desktop") {
+    font-size: size('body', '2xs');
+    line-height: 1.5;
+  }
+}
+
+@mixin meckco-body-text-strong {
+  font-weight: $theme-font-weight-bold;
+  line-height: 28px;
+
+  @include at-media("desktop") {
+    line-height: 30px;
+  }
+}
+
+@mixin meckco-body-text-eyebrow {
+  font-weight: $theme-font-weight-bold;
+  line-height: 1.5;
+  font-size: size('body', '3xs');
+  color: $meckco-color-text-eyebrow;
+}
+
+p {
+  @include meckco-body-text;
+}
+
+// Small text: 80% was the normalize.css value (inline, so the line height
+// is left to the surrounding text).
+small {
+  font-size: var(--meck-type-small-size, 80%);
+}
+
+.meckco-stat-text {
+  @include typeset(serif);
+  color: $meckco-primary-color-purple;
+  font-weight: bold;
+  font-size: px-to-rem(74);
+  line-height: 93px;
+  margin: 0;
+
+  @include at-media("desktop") {
+    font-size: px-to-rem(93);
+    line-height: 116px;
+  }
+}
+
+.meckco-stat-subtext {
+  @include typeset(serif);
+  color: $meckco-primary-color-purple;
+  font-weight: bold;
+  font-size: px-to-rem(24);
+  line-height: 34px;
+  margin: 0;
+
+  @include at-media("desktop") {
+    font-size: px-to-rem(28);
+    line-height: 36px;
+  }
+}
+
+.meckco-body-text-lead {
+  &,
+  & p {
+    @include meckco-body-text-lead;
+  }
+}
+
+.meckco-body-text-card-body {
+  p {
+    @include meckco-body-text-card-body;
+  }
+}
+
+.meckco-body-text-strong {
+  p {
+    @include meckco-body-text-strong;
+  }
+}
+
+.meckco-body-text-eyebrow {
+  p {
+    @include meckco-body-text-eyebrow;
+  }
+}
+
+.meckco-heading-text-align {
+  &--center {
+    text-align: center;
+  }
+}

@@ -1,0 +1,31 @@
+public:
+  version: 1.8.4
+  css:
+    component:
+      css/mbb.css: {}
+      css/button-fallback.css: {}
+  js:
+    js/mbb.js: {}
+    js/mbb-fit.js: {}
+    js/mbb-jump.js: {}
+    js/mbb-nav.js: {}
+    js/mbb-anchor.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+admin:
+  version: 1.6.0
+  css:
+    theme:
+      css/mbb-admin.css: {}
+      css/button-fallback.css: {}
+  js:
+    js/mbb-admin.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+toolbar_icons:
+  version: 1.6.0
+  css:
+    theme:
+      css/toolbar-icons.css: {}

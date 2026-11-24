@@ -1,0 +1,53 @@
+diff --git a/acsf_tools_config.yml b/acsf_tools_config.yml
+new file mode 100644
+--- /dev/null	(date 1671142479493)
++++ b/acsf_tools_config.yml	(date 1671142479493)
+@@ -0,0 +1,8 @@
++site_id: 'mecklenburgacsf'
++rest_api_user: 'CUSTOMIZED ACSF TOOLS SCRIPTS TO USE ENVIRONMENT VARIABLE'
++rest_api_key: 'CUSTOMIZED ACSF TOOLS SCRIPTS TO USE ENVIRONMENT VARIABLE'
++rest_factories:
++  dev: 'https://www.dev-mecklenburgacsf.acsitefactory.com/'
++  test: 'https://www.test-mecklenburgacsf.acsitefactory.com/'
++  prod: 'https://www.mecklenburgacsf.acsitefactory.com/'
++subdomain_pattern: '{env}-{subdomain}'
+diff --git a/.gitignore b/.gitignore
+--- a/.gitignore	(revision 530d12b327e20bca010ce108db1d02a6845e0df2)
++++ b/.gitignore	(date 1671142479506)
+@@ -1,6 +1,5 @@
+ .DS_Store
+
+-acsf_tools_config.yml
+ acsf_sites_list.yml
+
+ # Composer files
+
+diff --git a/AcsfToolsUtils.php b/AcsfToolsUtils.php
+--- a/AcsfToolsUtils.php	(revision 530d12b327e20bca010ce108db1d02a6845e0df2)
++++ b/AcsfToolsUtils.php	(date 1671142479502)
+@@ -170,17 +170,17 @@
+
+     $config = new \stdClass();
+     $config->site_id = $yaml['site_id'];
+-    $config->username = $yaml['rest_api_user'];
+-    $config->password = $yaml['rest_api_key'];
++    $config->username = $_ENV['ACSF_API_USERNAME'] ?? '';
++    $config->password = $_ENV['ACSF_API_KEY'] ?? '';
+     $config->prod_uri = $yaml['rest_factories']['prod'];
+     $config->test_uri = $yaml['rest_factories']['test'];
+     $config->dev_uri = $yaml['rest_factories']['dev'];
+-    $config->root_domain = $yaml['root_domain'];
+-    $config->subdomain_pattern = $yaml['subdomain_pattern'];
+-    $config->prod_web = $yaml['prod_web'];
+-    $config->dev_web = $yaml['dev_web'];
+-    $config->email_logs_from = $yaml['email_logs_from'];
+-    $config->email_logs_to = $yaml['email_logs_to'];
++    $config->root_domain = $yaml['root_domain'] ?? '';
++    $config->subdomain_pattern = $yaml['subdomain_pattern'] ?? '';
++    $config->prod_web = $yaml['prod_web'] ?? '';
++    $config->dev_web = $yaml['dev_web'] ?? '';
++    $config->email_logs_from = $yaml['email_logs_from'] ?? '';
++    $config->email_logs_to = $yaml['email_logs_to'] ?? '';
+
+     return $config;
+   }

@@ -1,0 +1,42 @@
+{#
+/**
+ * @file
+ * Meck Parks card SDC (meck_uswds:meck_parks_card). Renders
+ * meck_uswds:meck_card with modifier park and heading_level 2; no markup of
+ * its own, so it cannot drift from the card.
+ *
+ * Props (all optional except title):
+ * - title, url, location, location_icon, summary, image_src, image_alt
+ * - amenity_{1-7}_term_name, amenity_{1-7}_icon
+ *
+ * Twig callers (the parks_search results view) may instead pass `amenities`
+ * ([{term_name, icon}]); when set, it wins over the flat props (meck_card
+ * applies the rule and skips flat amenities with an empty name).
+ */
+#}
+{{ include('meck_uswds:meck_card', {
+  modifier: 'park',
+  heading_level: 2,
+  title: title ?? '',
+  url: url ?? '',
+  location: location ?? '',
+  location_icon: location_icon ?? '',
+  summary: summary ?? '',
+  amenities: amenities ?? [],
+  amenity_1_term_name: amenity_1_term_name ?? '',
+  amenity_1_icon: amenity_1_icon ?? '',
+  amenity_2_term_name: amenity_2_term_name ?? '',
+  amenity_2_icon: amenity_2_icon ?? '',
+  amenity_3_term_name: amenity_3_term_name ?? '',
+  amenity_3_icon: amenity_3_icon ?? '',
+  amenity_4_term_name: amenity_4_term_name ?? '',
+  amenity_4_icon: amenity_4_icon ?? '',
+  amenity_5_term_name: amenity_5_term_name ?? '',
+  amenity_5_icon: amenity_5_icon ?? '',
+  amenity_6_term_name: amenity_6_term_name ?? '',
+  amenity_6_icon: amenity_6_icon ?? '',
+  amenity_7_term_name: amenity_7_term_name ?? '',
+  amenity_7_icon: amenity_7_icon ?? '',
+  image_src: image_src ?? '',
+  image_alt: image_alt ?? '',
+}, with_context = false) -}}

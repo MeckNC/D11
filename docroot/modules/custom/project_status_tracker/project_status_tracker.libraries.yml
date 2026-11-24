@@ -1,0 +1,38 @@
+builder:
+  version: VERSION
+  css:
+    component:
+      css/builder.css: {}
+picker:
+  # 1.1.0: the document picker in the block form (copied from the Document
+  # list module's picker, no dependency on it). Fills in an empty Title after
+  # a pick (core InvokeCommand).
+  version: VERSION
+  css:
+    component:
+      css/picker.css: {}
+  js:
+    js/picker.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupal.announce
+    - core/once
+    - core/jquery
+fontawesome:
+  # 1.1.0: file icons use Font Awesome from the meck theme (icon-fa), as
+  # classes only. project_status_tracker_library_info_alter() removes the
+  # meck/icon-fa dependency when the theme or the library is not installed;
+  # the documents panel then shows a plain file icon (inline SVG) instead.
+  version: VERSION
+  dependencies:
+    - core/drupal
+    - meck/icon-fa
+collapse:
+  # 1.2.0: folds each document list behind its heading (the league_schedule
+  # week pattern). The only front-end JavaScript; without it every list shows.
+  version: VERSION
+  js:
+    js/collapse.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

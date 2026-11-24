@@ -1,0 +1,133 @@
+.two-column-links {
+  .grid-container {
+    .grid-row {
+      background-color: $bg-meckco-color-faded-purple;
+
+      padding-top: px-to-rem(66);
+      padding-bottom: px-to-rem(127);
+    }
+  }
+
+  @include at-media-max('desktop') {
+    padding-top: px-to-rem(36);
+    padding-bottom: px-to-rem(66);
+  }
+
+  &--image {
+    text-align: center;
+
+    img {
+      width: px-to-rem(150);
+    }
+  }
+
+  &--left,
+  &--right {
+    padding-left: px-to-rem(44);
+    padding-right: px-to-rem(44);
+    text-align: center;
+
+    @include at-media-max('desktop') {
+      padding-left: px-to-rem(28);
+      padding-right: px-to-rem(28);
+    }
+
+    &_header {
+      text-align: center;
+      margin-top: px-to-rem(78);
+
+      h2 {
+        margin-bottom: px-to-rem(32.5);
+
+        @include at-media-max('desktop') {
+          font-size: px-to-rem(24);
+          font-weight: bold;
+          margin-bottom: px-to-rem(24.5);
+          margin-top: px-to-rem(24.5);
+          line-height: 34px;
+        }
+      }
+    }
+
+    hr {
+      margin-top: px-to-rem(32.5);
+      margin-bottom: px-to-rem(32.5);
+
+      @include at-media-max('desktop') {
+        margin-top: px-to-rem(24.5);
+      }
+    }
+
+    &_links {
+      text-align: left;
+      display: inline-block;
+    }
+
+    &_link {
+      line-height: 0;
+
+      &::before {
+        content: '';
+        height: px-to-rem(24);
+        width: 3px;
+        background-color: $meckco-primary-color-poppy-red-adjusted;
+        display: inline-block;
+        vertical-align: text-bottom;
+      }
+
+      .usa-link {
+        padding-left: px-to-rem(16);
+        font-size: px-to-rem(20);
+        color: $meckco-primary-color-purple;
+        line-height: px-to-rem(32);
+        text-decoration: underline;
+        font-weight: bold;
+      }
+    }
+
+    li.two-column-links--left_link,
+    li.two-column-links--right_link {
+      margin-bottom: px-to-rem(32);
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  &--left {
+    order: 2;
+
+    &_header {
+      @include at-media-max('desktop') {
+        margin-top: px-to-rem(24.5);
+      }
+    }
+  }
+
+  &--image {
+    order: 3;
+  }
+
+  &--right {
+    order: 4;
+
+    &_header {
+      @include at-media-max('desktop') {
+        margin-top: px-to-rem(56);
+      }
+    }
+  }
+
+  @include at-media-max('desktop') {
+    .two-column-links--image {
+      order: 1;
+      position: relative;
+
+      img {
+        height: px-to-rem(87);
+        width: auto;
+      }
+    }
+  }
+}

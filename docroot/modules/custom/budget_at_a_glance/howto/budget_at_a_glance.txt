@@ -1,0 +1,29 @@
+How to add and update the Budget at a glance component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add a Budget at a glance block to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Budget at a glance in the filter box, and pick Budget at a glance.
+
+3. Admin label, Title and intro
+The first field is Admin label, editors only. Title and intro is already open. Give the block a short title, and keep the heading level at H 2 unless your page needs something different. In the intro, say that these are example figures, if you're on a test page.
+
+4. Fiscal year and total
+Type the fiscal year as it should read, for example fiscal year 2027, F Y 2027. This example uses millions of dollars and leaves Total budget empty.
+
+5. Categories
+Add each category with its name and amount. Use at least two categories so they can be compared. This example uses Education, Public safety, and Other services, at 400, 250, and 150 million.
+
+6. Chart, table, and buttons
+Under Chart and table, you can write a short summary, or leave it empty for an automatic one. The data table can start closed, open, or always visible. Under Buttons and display, you can link to the full budget, and optionally offer a CSV download.
+
+7. Collapsible, Hide, and preview
+At the bottom, Collapsible and Hide this component from visitors can stay at their defaults. When you're done, choose Add block, and check the preview.
+
+8. Save
+Then choose Save, at the top. You'll see that the layout override has been saved. Saving doesn't publish the page.
+
+9. Check the result
+Now view the page. Here's the total, the bar chart, and the table of amounts. That's it. Your Budget at a glance block is ready.
+

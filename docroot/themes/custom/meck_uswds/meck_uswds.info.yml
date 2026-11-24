@@ -1,0 +1,61 @@
+name: Meck USWDS
+type: theme
+description: 'A USWDS subtheme for Mecklenburg County. Ships core SDCs for the Group 3 cards (Card, Parks card, Service card), the Group 5 chrome (Official banner, Header brand, Search form), the Group 7 footer and map (Site footer, Footer secondary, Simple Google map), Group 4 Content (AP date and time) and Theme hero, and Group 6 Mega menu, Social links, and Icons.'
+core_version_requirement: ^11.3 || ^12
+base theme: uswds
+version: '1.0.42'
+
+dependencies:
+  - drupal:components
+  - config_split:config_split
+  - meck_colors:meck_colors (>=1.1.3)
+  - meck_regions:meck_regions
+  - meck_typography:meck_typography (>=1.0.12)
+  - meck_buttons:meck_buttons (>=1.0.2)
+  - meck_fontawesome:meck_fontawesome (>=1.0.4)
+
+libraries:
+  - meck_uswds/global
+
+libraries-override:
+  uswds/uswds:
+    css:
+      theme:
+        assets/css/uswds.css: assets/css/uswds.css
+    js:
+      assets/js/uswds.min.js: assets/js/uswds.min.js
+
+ckeditor5-stylesheets:
+  - assets/css/uswds.css
+  - assets/css/meck.css
+
+regions:
+  alerts: Alerts
+  header_logo: Header logo
+  header_dept_nav: Header dept nav
+  header_main_nav: Header main nav
+  header_utility_nav: Header utility nav
+  header_right: Header right
+  breadcrumb: Breadcrumb
+  content_header: Content Header
+  content: Content
+  footer_about: Footer about
+  footer_menu: Footer menu
+  footer_right: Footer right
+  footer_secondary: Footer secondary
+  hidden: Hidden
+
+components:
+  namespaces:
+    example:
+      - components/example
+    base:
+      - components/00-base
+    atoms:
+      - components/atoms
+    molecules:
+      - components/molecules
+    organisms:
+      - components/organisms
+    templates:
+      - components/templates

@@ -1,0 +1,11 @@
+builder:
+  version: VERSION
+  css:
+    component:
+      css/builder.css: {}
+button_fallback:
+  # Only attached when the active theme is not based on the meck theme.
+  version: VERSION
+  css:
+    theme:
+      css/button-fallback.css: {}

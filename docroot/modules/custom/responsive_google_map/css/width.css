@@ -1,0 +1,25 @@
+/**
+ * @file
+ * "Width" menu: a narrower block is centered in its column. Phones (up to
+ * 640 px) always use the full width.
+ */
+.rgm-width {
+  width: 100%;
+  margin-inline: auto;
+}
+.rgm-width--75 {
+  max-width: 75%;
+}
+.rgm-width--67 {
+  max-width: 66.667%;
+}
+.rgm-width--50 {
+  max-width: 50%;
+}
+@media (max-width: 640px) {
+  .rgm-width--75,
+  .rgm-width--67,
+  .rgm-width--50 {
+    max-width: 100%;
+  }
+}

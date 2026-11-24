@@ -1,0 +1,8 @@
+hero:
+  version: 1.0.2
+  css:
+    component:
+      css/meck-services-hero.css: {}
+  dependencies:
+    - meck_colors/tokens
+    - meck_typography/tokens

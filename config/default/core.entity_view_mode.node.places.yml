@@ -1,0 +1,16 @@
+uuid: 68765ea6-e32a-4f72-853d-e88dacce1b3b
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+  enforced:
+    module:
+      - acquia_cms_place
+_core:
+  default_config_hash: 42WRO8AJPPIpHHo6qk6u7SzUpcuA6TdT4OBLCgN5aC0
+id: node.places
+label: Places
+description: ''
+targetEntityType: node
+cache: true

@@ -1,0 +1,26 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Icon card
+status: stable
+description: 'Popular Services icon cards: optional heading, intro and "All services" link; a list of equal-height cards, each with a Font Awesome icon in a palette-colored circle, a title link with an arrow (the whole card is clickable) and a one-line description; Auto or 1-4 columns (1 on phones); optional "Also popular" text links. No JavaScript.'
+props:
+  type: object
+  required: [id, heading_level, card_level, columns, cards]
+  properties:
+    id: { type: string }
+    heading: { type: string }
+    heading_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    card_level: { type: string, enum: ['h2', 'h3', 'h4', 'h5', 'h6'] }
+    intro: { type: string }
+    all:
+      type: [object, 'null']
+      description: 'text, href, attributes (target/rel), suffix.'
+    columns: { type: string, enum: ['auto', '1', '2', '3', '4'] }
+    cards:
+      type: array
+      items: { type: object, description: 'title, description, icon (Font Awesome classes or empty), link (href, attributes, suffix), style (--mic-c palette color).' }
+    also_label: { type: string }
+    also:
+      type: array
+      items: { type: object, description: 'text, href, attributes, suffix.' }
+    fa: { type: boolean, description: 'meck_fontawesome is on (its webfont library is attached).' }
+    style: { type: string, description: 'Fixed --mic-* palette colors.' }

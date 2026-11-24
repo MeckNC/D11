@@ -1,0 +1,557 @@
+/* Claro and Gin apply automatic hyphenation to some editor descendants. */
+:is(.layout-builder-form, #layout-builder, .layout-builder, #gin_sidebar),
+:is(.layout-builder-form, #layout-builder, .layout-builder, #gin_sidebar) * {
+  hyphens: manual !important;
+}
+
+/* Gin buttons and section palettes can otherwise override the link colors. */
+:is(#layout-builder, .layout-builder) a:is(.meck-lb-editor-link, .layout-builder__link) {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 24px;
+  min-block-size: 24px;
+  padding-inline: 0.375rem;
+  color: #2058CA !important;
+  background-color: #fff !important;
+  text-decoration: underline;
+}
+
+:is(#layout-builder, .layout-builder) a:is(.meck-lb-editor-link, .layout-builder__link):is(:hover, :active) {
+  color: #163e8d !important;
+}
+
+/* The white band separates the blue outline from dark section colors. */
+:is(#layout-builder, .layout-builder) a:is(.meck-lb-editor-link, .layout-builder__link):focus-visible,
+.meck-lb-settings-toggle:focus-visible,
+#gin_sidebar.meck-lb-settings-drawer :is(a, button, input, select, textarea, summary):focus-visible,
+#gin_sidebar.meck-lb-settings-drawer .form-type--checkbox:has(input:focus-visible) label {
+  outline: 2px solid #2058CA !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.meck-lb-settings-toggle,
+#gin_sidebar .meck-lb-settings-close {
+  display: none;
+}
+
+@media (width < 1024px) {
+  body:has(#gin_sidebar) :is(.layout-builder-form, .meck-layout-builder-canvas, #layout-builder) {
+    box-sizing: border-box;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .meck-lb-settings-toggle,
+  #gin_sidebar .meck-lb-settings-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 24px;
+    min-block-size: 24px;
+    padding: 0.375rem 0.625rem;
+    border: 1px solid #2058CA;
+    border-radius: 4px;
+    background: #fff;
+    color: #2058CA;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .meck-lb-settings-toggle {
+    margin: 0.5rem;
+  }
+
+  :is(#gin_sidebar.glb-sidebar, #gin_sidebar) {
+    display: none !important;
+    box-sizing: border-box;
+    position: fixed !important;
+    inset: 0 0 0 auto !important;
+    z-index: 503 !important;
+    width: min(360px, 100%) !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    height: 100dvh !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 1rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: none !important;
+    background: #fff;
+    color: #163e8d;
+    color-scheme: light;
+    border-inline-start: 1px solid #2058CA;
+    overflow-wrap: anywhere;
+  }
+
+  :is(#gin_sidebar.glb-sidebar, #gin_sidebar).is-open,
+  body[data-meta-sidebar="open"] :is(#gin_sidebar.glb-sidebar, #gin_sidebar) {
+    display: block !important;
+  }
+
+  #gin_sidebar .gin-sidebar-draggable {
+    display: none;
+  }
+
+  #gin_sidebar .glb-sidebar__content {
+    box-sizing: border-box;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  #gin_sidebar :is(label, legend, .glb-sidebar__title) {
+    color: #163e8d !important;
+  }
+
+  #gin_sidebar :is(a, select, textarea, input:not([type]), input[type="text"]) {
+    background-color: #fff !important;
+    color: #163e8d !important;
+  }
+
+  #gin_sidebar :is(input[type="submit"], input[type="button"], button:not(.meck-lb-settings-close)) {
+    background-color: #163e8d !important;
+    color: #fff !important;
+    white-space: normal;
+  }
+
+  #gin_sidebar :is(input, select, textarea, button) {
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+
+  /* Give the editor actions their own full-width row below Navigation. */
+  .top-bar.gin--navigation-top-bar:has(.gin-lb--form-actions) {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    block-size: auto;
+    padding: 4px 8px;
+  }
+
+  .top-bar.gin--navigation-top-bar:has(.gin-lb--form-actions) .top-bar__content {
+    display: grid;
+    grid-template-columns: auto minmax(0, max-content) minmax(0, 1fr);
+    align-items: center;
+    gap: 4px 8px;
+    inline-size: 100%;
+  }
+
+  .top-bar.gin--navigation-top-bar:has(.gin-lb--form-actions) :is(.top-bar__tools, .top-bar__context) {
+    min-inline-size: 0;
+  }
+
+  .top-bar.gin--navigation-top-bar:has(.gin-lb--form-actions) .top-bar__actions {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+  }
+
+  .top-bar.gin--navigation-top-bar .top-bar__actions .gin-lb--form-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto auto;
+    align-items: center;
+    justify-content: stretch;
+    gap: 6px;
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: auto;
+    padding: 0;
+  }
+
+  .top-bar.gin--navigation-top-bar .gin-lb--form-actions :is(.glb-form-type--checkbox, .form-type--checkbox, .js-form-type-checkbox) {
+    position: relative !important;
+    display: flex !important;
+    align-items: center;
+    gap: 4px;
+    min-inline-size: 0;
+    min-block-size: 24px;
+    margin: 0 !important;
+  }
+
+  .top-bar.gin--navigation-top-bar .gin-lb--form-actions .glb-checkbox-toggle {
+    flex: 0 0 40px;
+  }
+
+  /* Gin keeps the transparent, operable input over its visual switch. */
+  .top-bar.gin--navigation-top-bar .gin-lb--form-actions input[type="checkbox"] {
+    inset: 50% auto auto !important;
+    inset-inline-start: 0 !important;
+    margin: 0 !important;
+    transform: translateY(-50%);
+  }
+
+  .top-bar.gin--navigation-top-bar .gin-lb--form-actions label {
+    display: inline-flex !important;
+    align-items: center;
+    min-block-size: 24px;
+    min-inline-size: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 0.75rem !important;
+    line-height: 1.2 !important;
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .top-bar.gin--navigation-top-bar .gin-lb--form-actions .usa-checkbox__label::before,
+  .top-bar.gin--navigation-top-bar .gin-lb--form-actions .usa-checkbox__label::after,
+  #gin_sidebar .usa-checkbox__label::before,
+  #gin_sidebar .usa-checkbox__label::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  .top-bar.gin--navigation-top-bar:has(.gin-lb--form-actions) .top-bar__burger,
+  .top-bar.gin--navigation-top-bar .gin-lb--form-actions :is(.js-glb-primary-save, .meta-sidebar__trigger) {
+    box-sizing: border-box;
+    min-inline-size: 24px;
+    min-block-size: 24px;
+    margin: 0 !important;
+  }
+
+  .top-bar.gin--navigation-top-bar .gin-lb--form-actions .js-glb-primary-save {
+    inline-size: auto;
+    padding-inline: 8px !important;
+  }
+
+  .top-bar.gin--navigation-top-bar:has(.gin-lb--form-actions) .top-bar__burger:focus-visible,
+  .top-bar.gin--navigation-top-bar .gin-lb--form-actions :is(.js-glb-primary-save, .meta-sidebar__trigger):focus-visible,
+  .top-bar.gin--navigation-top-bar .gin-lb--form-actions input:focus-visible ~ .glb-checkbox-toggle {
+    outline: 2px solid #2058CA !important;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #fff;
+  }
+}
+
+@media (width < 430px) {
+  .top-bar.gin--navigation-top-bar .top-bar__actions .gin-lb--form-actions {
+    grid-template-columns: repeat(2, minmax(0, max-content));
+  }
+
+  .top-bar.gin--navigation-top-bar .gin-lb--form-actions :is(.glb-form-type--checkbox, .form-type--checkbox, .js-form-type-checkbox) {
+    grid-column: 1 / -1;
+    padding-inline: 0;
+  }
+
+  .top-bar.gin--navigation-top-bar .gin-lb--form-actions :is(.js-glb-primary-save, .meta-sidebar__trigger) {
+    grid-row: 1;
+    justify-self: start;
+  }
+}
+
+
+/* Layout Builder config trays: white panel
+   Gin's .ui-dialog-off-canvas uses background:#444. Layout Builder
+   forms still use light-theme dark text (Gin/gin_lb/USWDS), so
+   labels, descriptions, dropdowns and fieldset borders fail contrast.
+   A white panel with Gin/Meck text colors keeps native select lists
+   and every form control readable. Also covers the Gin sidebar. */
+:is(.ui-widget.ui-dialog.ui-dialog-off-canvas,
+    .ui-dialog.ui-dialog-off-canvas,
+    #drupal-off-canvas-wrapper,
+    #drupal-off-canvas-wrapper .ui-dialog-content,
+    #drupal-off-canvas,
+    #drupal-off-canvas.ui-dialog-content,
+    #layout-builder-modal,
+    .ui-dialog:has(#layout-builder-modal),
+    .ui-dialog:has(#layout-builder-modal) .ui-dialog-content,
+    #gin_sidebar,
+    #gin_sidebar.glb-sidebar) {
+  color-scheme: light;
+  background: #fff !important;
+  background-color: #fff !important;
+  color: var(--gin-color-text, #1b1b1b) !important;
+}
+
+.ui-dialog.ui-dialog-off-canvas .ui-dialog-titlebar,
+.ui-dialog.ui-dialog-off-canvas .ui-dialog-title,
+#drupal-off-canvas-wrapper .ui-dialog-titlebar,
+#drupal-off-canvas-wrapper .ui-dialog-title,
+.ui-dialog:has(#layout-builder-modal) .ui-dialog-titlebar,
+.ui-dialog:has(#layout-builder-modal) .ui-dialog-title {
+  background: #fff !important;
+  background-color: #fff !important;
+  color: var(--gin-color-title, var(--gin-color-text, #1b1b1b)) !important;
+}
+
+.ui-dialog.ui-dialog-off-canvas .ui-dialog-titlebar-close,
+#drupal-off-canvas-wrapper .ui-dialog-titlebar-close,
+.ui-dialog:has(#layout-builder-modal) .ui-dialog-titlebar-close {
+  box-sizing: border-box;
+  min-inline-size: 24px;
+  min-block-size: 24px;
+  color: var(--gin-color-text, #1b1b1b) !important;
+  background: #fff !important;
+}
+
+.ui-dialog.ui-dialog-off-canvas .ui-dialog-titlebar-close .ui-icon-closethick,
+#drupal-off-canvas-wrapper .ui-dialog-titlebar-close .ui-icon-closethick,
+.ui-dialog:has(#layout-builder-modal) .ui-dialog-titlebar-close .ui-icon-closethick {
+  background: var(--gin-color-text, #1b1b1b) !important;
+  background-color: var(--gin-color-text, #1b1b1b) !important;
+}
+
+.ui-dialog.ui-dialog-off-canvas .ui-dialog-titlebar-close:focus-visible,
+#drupal-off-canvas-wrapper .ui-dialog-titlebar-close:focus-visible,
+.ui-dialog:has(#layout-builder-modal) .ui-dialog-titlebar-close:focus-visible,
+#gin_sidebar .meck-lb-settings-close:focus-visible {
+  outline: 2px solid #2058CA !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+:is(.ui-dialog.ui-dialog-off-canvas, #drupal-off-canvas-wrapper, #drupal-off-canvas, #layout-builder-modal, .ui-dialog:has(#layout-builder-modal), #gin_sidebar)
+  :is(p, label, legend, summary, h1, h2, h3, h4, li, dt, dd, th, td,
+      .form-item__label, .fieldset__label, .glb-fieldset__label,
+      .description, .form-item__description, .fieldset__description) {
+  color: var(--gin-color-text, #1b1b1b) !important;
+}
+
+:is(.ui-dialog.ui-dialog-off-canvas, #drupal-off-canvas-wrapper, #drupal-off-canvas, #layout-builder-modal, .ui-dialog:has(#layout-builder-modal), #gin_sidebar)
+  :is(.description, .form-item__description, .fieldset__description, .form-item .description) {
+  color: #3b3b3b !important;
+}
+
+
+:is(.ui-dialog.ui-dialog-off-canvas, #drupal-off-canvas-wrapper, #drupal-off-canvas, #layout-builder-modal, .ui-dialog:has(#layout-builder-modal), #gin_sidebar)
+  :is(fieldset, .fieldset, .form-fieldset, .glb-fieldset) {
+  border-color: #767676 !important;
+}
+
+:is(.ui-dialog.ui-dialog-off-canvas, #drupal-off-canvas-wrapper, #drupal-off-canvas, #layout-builder-modal, .ui-dialog:has(#layout-builder-modal), #gin_sidebar)
+  :is(select, option, optgroup, textarea, input:not([type="submit"]):not([type="button"]):not([type="image"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"])) {
+  color-scheme: light;
+  background-color: #fff !important;
+  color: var(--gin-color-text, #1b1b1b) !important;
+  border-color: #767676 !important;
+}
+
+:is(.ui-dialog.ui-dialog-off-canvas, #drupal-off-canvas-wrapper, #drupal-off-canvas, #layout-builder-modal, .ui-dialog:has(#layout-builder-modal), #gin_sidebar)
+  :is(select, option, optgroup):focus-visible,
+:is(.ui-dialog.ui-dialog-off-canvas, #drupal-off-canvas-wrapper, #drupal-off-canvas, #layout-builder-modal, .ui-dialog:has(#layout-builder-modal), #gin_sidebar)
+  :is(input, textarea, button, a, summary):focus-visible {
+  outline: 2px solid #2058CA !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* Keep the section controls in flow below the preceding Add section link. */
+:is(#layout-builder, .layout-builder) .meck-lb-section-chrome {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block: 8px;
+}
+
+:is(#layout-builder, .layout-builder) .meck-lb-section-chrome .meck-lb-section-handle {
+  flex: 0 0 24px;
+  margin: 0;
+  z-index: 2;
+}
+
+:is(#layout-builder, .layout-builder) .meck-lb-section-chrome .meck-lb-section-handle:focus-visible {
+  outline: 2px solid #2058ca;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+:is(#layout-builder, .layout-builder) .meck-lb-section-chrome > a.meck-lb-editor-link {
+  position: relative;
+  inset: auto;
+  width: auto;
+  height: auto;
+  margin: 0;
+  text-indent: 0;
+  font-size: 0.875rem;
+}
+
+:is(#layout-builder, .layout-builder) .meck-lb-section-chrome > a.layout-builder__link--configure {
+  background-image: none;
+}
+
+/* Gin's Configure overlay has no role in the inline chrome. */
+:is(#layout-builder, .layout-builder) .meck-lb-section-chrome > a.layout-builder__link--configure::after {
+  pointer-events: none;
+}
+
+/* Node tasks wrap independently of the Gin toolbar at narrow widths. */
+/* 2.0.15: The node's page tasks bar (meck_uswds/page-tasks) prints at the
+   page bottom on the Layout Builder page. Gin has no USWDS button styles, so
+   the links get the same blue fill as the bar's More button and stay
+   readable on the transparent bar. */
+body:has(.layout-builder-form) .meck-page-tasks {
+  /* Above canvas chrome, below the Gin top bar (501) and the drawer (503). */
+  z-index: 500;
+}
+
+body:has(.layout-builder-form) .meck-page-tasks__list a {
+  box-sizing: border-box;
+  min-block-size: 50px;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background-color: #2058ca !important;
+  color: #fff !important;
+  font: inherit;
+  line-height: 1.25;
+}
+
+body:has(.layout-builder-form) .meck-page-tasks__list a[aria-current="page"] {
+  background-color: #163e8d !important;
+  font-weight: 700;
+}
+
+body:has(.layout-builder-form) .meck-page-tasks__list :is(a, button):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 6px #163e8d;
+}
+
+/* WCAG 2.4.11: the bar must not cover the settings sidebar, its Save and
+   Discard actions, or the off-canvas tray. The bar library pads the body
+   and reports its height to Drupal.displace for the canvas and the tray. */
+.meck-has-page-tasks body:has(.layout-builder-form) :is(#gin_sidebar.glb-sidebar, #gin_sidebar) {
+  max-block-size: calc(100vh - var(--gin-toolbar-y-offset, var(--drupal-displace-offset-top, 0px)) - var(--meck-page-tasks-height, 0px));
+  max-block-size: calc(100dvh - var(--gin-toolbar-y-offset, var(--drupal-displace-offset-top, 0px)) - var(--meck-page-tasks-height, 0px));
+  overflow-y: auto;
+}
+
+.meck-has-page-tasks body:has(.layout-builder-form) :is(.ui-dialog.ui-dialog-off-canvas, #drupal-off-canvas-wrapper) {
+  max-block-size: calc(100vh - var(--drupal-displace-offset-top, 0px) - var(--meck-page-tasks-height, 0px));
+  max-block-size: calc(100dvh - var(--drupal-displace-offset-top, 0px) - var(--meck-page-tasks-height, 0px));
+}
+
+@media (width < 1024px) {
+  /* The phone Layout settings drawer ends at the top of the bar, so neither
+     covers the other. */
+  .meck-has-page-tasks body:has(.layout-builder-form) :is(#gin_sidebar.glb-sidebar, #gin_sidebar) {
+    inset: 0 0 var(--meck-page-tasks-height, 0px) auto !important;
+    height: auto !important;
+    max-block-size: none;
+  }
+}
+
+/* Use the same wrapping and saved palette as the public Meck content. */
+:is(#layout-builder, .layout-builder) :is(.layout-builder-block, .meck-section__region),
+.meck-lb-node-preview :is(.meck-node-title, .meck-page-title, .meck-node-title__summary) {
+  -webkit-hyphens: manual;
+  hyphens: manual;
+}
+
+:is(#layout-builder, .layout-builder) .meck-section--has-bg {
+  background: var(--meck-section-bg, transparent) !important;
+  color: var(--meck-section-text, inherit);
+}
+
+:is(#layout-builder, .layout-builder) .meck-block--has-bg {
+  background: var(--meck-block-bg, transparent) !important;
+  color: var(--meck-block-text, inherit);
+}
+
+:is(#layout-builder, .layout-builder) :is(.meck-section--has-bg, .meck-block--has-bg)
+  :is(.meck-page-title:not(.meck-title-band), .meck-node-title__summary) {
+  color: var(--meck-block-text, var(--meck-section-text, inherit)) !important;
+}
+
+:is(#layout-builder, .layout-builder, .meck-lb-node-preview) :is(.meck-page-title, .meck-node-title).meck-title-band {
+  background: var(--meck-title-band-background) !important;
+  color: var(--meck-title-band-foreground) !important;
+}
+
+.meck-lb-node-preview .meck-title-band :is(.meck-page-title, .meck-node-title__summary, .meck-node-title__summary *) {
+  color: var(--meck-title-band-foreground) !important;
+}
+
+/* Let the saved title band background show through formatted summaries. */
+.meck-lb-node-preview .meck-title-band :is(.meck-node-title__summary, .meck-node-title__summary *) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Let the title and intro expand to their full height in the preview. */
+:is(#layout-builder, .layout-builder)
+  :is(.layout-builder-block:has(.meck-page-title), .meck-node-title, .meck-page-title, .meck-node-title__summary),
+.meck-lb-node-preview :is(.meck-node-title, .meck-page-title, .meck-node-title__summary) {
+  block-size: auto !important;
+  max-block-size: none !important;
+  overflow: visible !important;
+  -webkit-line-clamp: unset !important;
+  line-clamp: none !important;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Keep the preview within the canvas, including formatted summary blocks. */
+.meck-lb-node-preview,
+.meck-lb-node-preview :is(.meck-node-title, .meck-page-title, .meck-node-title__summary, .meck-node-title__summary *) {
+  box-sizing: border-box;
+  min-inline-size: 0 !important;
+  max-inline-size: 100% !important;
+}
+
+/* Contain child margins in the band and keep its height content-driven. */
+.meck-lb-node-preview .meck-node-title {
+  display: flow-root;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+
+.meck-lb-node-preview :is(.meck-page-title, .meck-node-title__summary, .meck-node-title__summary *) {
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+}
+
+.meck-lb-node-preview :is(.meck-page-title, .meck-node-title__summary, .meck-node-title__summary p) {
+  margin-inline: 0;
+}
+
+/* Gin's native region classes are optional in Layout Builder Plus. */
+body.glb-preview-regions--enable :is(#layout-builder, .layout-builder) .meck-section__region[data-meck-region-label] {
+  position: relative;
+  outline: 2px dashed #242424;
+  outline-offset: -2px;
+  /* White shows through the dash gaps on dark section backgrounds. */
+  box-shadow: inset 0 0 0 2px #fff;
+  padding-block-start: 1.5rem;
+}
+
+body.glb-preview-regions--enable :is(#layout-builder, .layout-builder) .meck-section__region[data-meck-region-label]::before {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
+  max-inline-size: calc(100% - 4px);
+  box-sizing: border-box;
+  padding-inline: 0.25rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  content: attr(data-meck-region-label);
+  color: #fff;
+  background: #242424;
+  font: 600 0.75rem / 1.25rem system-ui, sans-serif;
+}
+
+/* The canvas owns the available width beside the settings drawer. */
+:is(#layout-builder, .meck-layout-builder-canvas):has(.meck-section--full-width),
+#layout-builder :is(.layout-builder__section, .layout-builder__layout):has(.meck-section--full-width),
+#layout-builder .meck-section--full-width {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: none;
+  margin-inline: 0;
+}
+#layout-builder:has(.meck-section--full-width),
+#layout-builder :is(.layout-builder__section, .layout-builder__layout):has(.meck-section--full-width) {
+  padding-inline: 0;
+  border-inline-width: 0;
+}

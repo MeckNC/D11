@@ -1,0 +1,14 @@
+{% extends '@templates/section/one/_one.twig' %}
+
+{% block column_one_content %}
+  <div class="cta bg-meckco-{{ bannerBgColor }}">
+    <div class="cta--content">
+      <div class="cta__heading">
+        {% include '@atoms/subheading/subheading.twig' with {heading: heading|default('4'), displayHeading: displayHeading|default('4'), text: title} only %}
+      </div>
+      <div class="cta__button">
+        {% include '@atoms/link/button-link/button-link.twig' with {link: button.link, target: button.target, buttonStyle:'secondary'} %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

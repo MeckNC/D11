@@ -1,0 +1,29 @@
+# Readable contrast and layout for the video rows in the block form.
+block_form:
+  css:
+    component:
+      css/block-form.css: {}
+
+button_fallback:
+  # Only attached when the active theme is not based on the meck theme.
+  css:
+    theme:
+      css/button-fallback.css: {}
+
+settings_form:
+  # "Show key" on the YouTube gallery settings page, and its layout.
+  js:
+    js/settings-form.js: {}
+  css:
+    component:
+      css/settings-form.css: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
+playlist_fallback:
+  # The "Watch the playlist on YouTube" link (and the editors-only note)
+  # shown when a playlist can't be read.
+  css:
+    component:
+      css/playlist-fallback.css: {}

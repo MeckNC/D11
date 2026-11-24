@@ -1,0 +1,63 @@
+import { ArgsTable, Meta, Story, Canvas } from '@storybook/addon-docs';
+import link from './button-link.twig';
+import component from './button-link.component';
+import schemaToArgs from "../../../../utils/schemaToArgs";
+export const controlArgs = schemaToArgs(component.schema);
+
+<Meta title="Building blocks/Atoms/Link/Button Link" component="Button-link" argTypes={controlArgs} />
+
+export const Template = (args) => link({...args});
+
+# Link Button
+
+
+<Canvas>
+  <Story
+    name="Primary"
+    args={{
+        link: {title:'This is a button link', url: '#'},
+        buttonStyle: 'secondary'
+        }}>
+        {Template.bind({})}
+  </Story>
+  </Canvas>
+
+<ArgsTable story='Primary' />
+
+## Primary button against a dark background
+
+<Canvas>
+  <Story
+    name="Primary dark background"
+    args={{
+        link: {title:'This is a button link', url: '#'},
+        buttonStyle: 'secondary_dark_bg'
+        }}>
+        {Template.bind({})}
+  </Story>
+  </Canvas>
+
+
+## Secondary button
+<Canvas>
+  <Story
+    name="Secondary"
+    args={{
+        link: {title:'This is a button link', url: '#'},
+        buttonStyle: 'outline'
+        }}>
+        {Template.bind({})}
+  </Story>
+  </Canvas>
+
+# Developer notes
+**Button style values do match their names**
+
+To apply a button style on a link, apply `usa-button` class to the link.
+When applying button styles be sure to check the component definition for available values. The current mappings are
+
+| Name | value |
+|------|-------|
+| Primary | secondary |
+| Primary against a dark background | secondary_dark_bg |
+| Secondary | outline |

@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_pr_start_date
+    - taxonomy.vocabulary.pr_season
+  module:
+    - datetime
+id: taxonomy_term.pr_season.field_pr_start_date
+field_name: field_pr_start_date
+entity_type: taxonomy_term
+bundle: pr_season
+label: 'Start date'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime

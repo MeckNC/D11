@@ -1,0 +1,72 @@
+<?php
+
+/**
+ * @file
+ * Primary module hooks for meck_saml module.
+ */
+
+use Drupal\user\Entity\Role;
+
+/**
+ * Hook to alter the roles assigned to a SAML-authenticated user.
+ *
+ * Whenever a user's roles are evaluated this hook will be called, allowing
+ * custom logic to be used to alter or even completely replace the roles
+ * evaluated.
+ *
+ * @param array &$roles
+ *   The roles that have been selected for the current user
+ *   by the role evaluation process.
+ * @param array $attributes
+ *   The SimpleSAMLphp attributes for this user.
+ */
+function meck_saml_simplesamlphp_auth_user_roles_alter(&$roles, $attributes) {
+  $roles = [];
+  if (isset($attributes['http://schemas.microsoft.com/ws/2008/06/identity/claims/groups'])) {
+    // The roles provided by the IdP.
+    $sso_roles = str_replace('acquia_meck_', '', $attributes['http://schemas.microsoft.com/ws/2008/06/identity/claims/groups']);
+    $sso_roles_keyed = array_combine($sso_roles, $sso_roles);
+
+
+    // Match role names in the saml attributes to local role names.
+    $user_roles = array_intersect_key(Role::loadMultiple(), $sso_roles_keyed);
+
+
+    foreach (array_keys($user_roles) as $rid) {
+      $roles[$rid] = $rid;
+    }
+  }
+}
+
+/**
+ * Hook to specify if a SAML-authenticated user is allowed to login.
+ *
+ * Allows other modules to decide whether user with the given set of
+ * attributes is allowed to log in via SSO or not.
+ *
+ * Each implementation should take care of displaying errors, there is no
+ * message implementation at hook invocation. Implementations should return
+ * a boolean indicating the success of the access check. Access will be denied
+ * if any implementations return FALSE.
+ *
+ * @param array $attributes
+ *   The SimpleSAMLphp attributes for this user.
+ *
+ * @return bool
+ *   TRUE if SAML user is allowed to log in, FALSE if not.
+ */
+function meck_saml_simplesamlphp_auth_allow_login($attributes) {
+  $group_names = $attributes['http://schemas.microsoft.com/ws/2008/06/identity/claims/groups'];
+  if (in_array('Employees', $group_names)) {
+    return TRUE;
+  }
+  else {
+    foreach ($group_names as $group_name) {
+      if (str_contains($group_name, 'acquia_meck')) {
+          return TRUE;
+      }
+    }
+  }
+
+   return FALSE;
+}

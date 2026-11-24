@@ -1,0 +1,48 @@
+.ui-widget-overlay{
+  background-color: black !important;
+  opacity: 0.7 !important;
+}
+
+.ui-dialog {
+  z-index: 1000;
+}
+
+.ui-widget.ui-widget-content:not(.ui-dialog-off-canvas) {
+  background-color: white;
+  border-radius: radius('lg');
+
+  @include at-media-max(desktop) {
+    width: px-to-rem(350) !important;
+  }
+
+  .ui-dialog-titlebar {
+    background: none !important;
+    border: none;
+    padding-bottom: 0;
+    @include highlight-below($width: calc(100% - 48px), $height: 3px, $gap: px-to-rem(16));
+
+    &::before {
+      background-color: $meckco-primary-color-poppy-red-adjusted;
+    }
+
+    .ui-dialog-title {
+      @include meckco-font-h4;
+    }
+
+    &-close {
+      background: none;
+      border: none;
+
+      .ui-icon-closethick {
+        @include add-background-svg("usa-icons/close");
+        background-color: $meckco-primary-color-purple;
+      }
+    }
+  }
+
+  .add-to-calendar.modal {
+    a {
+      color: $meckco-primary-color-teal;
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{#
+/**
+ * @file
+ * Volunteer opportunities. Filter buttons are real buttons with aria-pressed,
+ * shown only with JavaScript; the count line is a live region. Without
+ * JavaScript every card is shown.
+ */
+#}
+{% set has_title = title is not empty %}
+{% set total = cards|length %}
+<section{{ attributes.addClass('vol', 'vol--accent-' ~ accent, 'vol--cols-' ~ columns, background_class ?: 'vol--bg-none', background_class)|without('id') }} id="{{ id }}" data-vol{% if hide_past %} data-vol-hide-past{% endif %}{% if has_title %} aria-labelledby="{{ id }}-t"{% else %} aria-label="{{ 'Volunteer opportunities'|t }}"{% endif %}>
+  <div class="vol__wrap">
+    {% if has_title %}
+      <div class="vol__head{{ 'meckco-heading-text-align--center' in heading_classes ? ' vol__head--center' }}">
+        <{{ title_level }} id="{{ id }}-t" class="vol__title{{ heading_classes ? ' ' ~ heading_classes }}">{{ title }}</{{ title_level }}>
+      </div>
+    {% endif %}
+    {% if intro %}<p class="vol__intro">{{ intro|nl2br }}</p>{% endif %}
+    {% if total %}
+      {% if chips %}
+        <div class="vol__filter" role="group" aria-labelledby="{{ id }}-fl" data-vol-filter hidden>
+          <p class="vol__filter-label" id="{{ id }}-fl">{{ filter_label }}</p>
+          <ul class="vol__chips">
+            <li><button type="button" class="vol__chip" data-vol-chip="" aria-pressed="true">{{ 'All'|t }}</button></li>
+            {% for c in chips %}<li><button type="button" class="vol__chip" data-vol-chip="{{ c.key }}" aria-pressed="false">{{ c.label }}</button></li>{% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+      <p class="vol__count" role="status" data-vol-count data-total="{{ total }}">{{ total == 1 ? '1 opportunity'|t : '@n opportunities'|t({'@n': total}) }}</p>
+      <ul class="vol__grid">
+        {% for c in cards %}
+          <li class="vol__card{{ c.full ? ' vol__card--full' }}" data-vol-cat="{{ c.cat }}"{% if c.last_day %} data-vol-last="{{ c.last_day }}"{% endif %}>
+            <{{ sub_level }} class="vol__card-title">{{ c.title }}</{{ sub_level }}>
+            {% if c.department or c.category %}<p class="vol__dept">{{ c.department }}{% if c.department and c.category %}<span aria-hidden="true"> · </span><span class="vol-vh">, </span>{% endif %}{% if c.category %}<span class="vol__cat">{{ c.category }}</span>{% endif %}</p>{% endif %}
+            {% if c.summary %}<p class="vol__summary">{{ c.summary|nl2br }}</p>{% endif %}
+            {% if c.facts %}
+              <dl class="vol__facts">
+                {% for f in c.facts %}<div class="vol__fact"><dt>{{ f.label }}</dt><dd>{{ f.value }}</dd></div>{% endfor %}
+              </dl>
+            {% endif %}
+            <div class="vol__foot">
+              {% if c.spots %}
+                <div class="vol__spots">
+                  <p class="vol__spots-text">{% if c.full %}<span class="vol__full">{{ c.spots }}</span>{% else %}{{ c.spots }}{% endif %}</p>
+                  <span class="vol__meter" aria-hidden="true"><span style="width: {{ c.filled }}%;"></span></span>
+                </div>
+              {% endif %}
+              {% if c.button %}
+                <a class="{{ c.button.classes }}" href="{{ c.button.url }}"{% if c.button.style %} style="{{ c.button.style }}"{% endif %}>{{ c.button.text }}<span class="vol-vh"> {{ 'for'|t }} {{ c.title }}</span></a>
+              {% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+      <p class="vol__none" data-vol-none hidden>{{ empty ?: 'No opportunities match this filter.'|t }}</p>
+    {% else %}
+      <p class="vol__empty">{{ empty }}</p>
+    {% endif %}
+  </div>
+</section>

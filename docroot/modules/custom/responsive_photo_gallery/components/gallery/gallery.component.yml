@@ -1,0 +1,110 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Responsive photo gallery
+status: stable
+description: 'Accessible photo gallery: grid, masonry, big first tile, featured (large photo with thumbnails) or carousel (WAI-ARIA APG carousel pattern) with an optional native <dialog> lightbox. Without JavaScript every image is shown in a plain grid.'
+props:
+  type: object
+  required:
+    - items
+    - label
+  properties:
+    gallery_id:
+      type: string
+      title: Stable HTML id prefix
+      description: 'Optional. Pass a value that is stable across render caching (for example derived from the block or field) so ids stay unique per page.'
+    label:
+      type: string
+      title: Accessible name
+      description: 'Names the gallery list, the carousel region and the lightbox dialog. Required.'
+    layout:
+      type: string
+      title: Layout
+      enum: [grid, masonry, featured, featured_strip, carousel]
+      default: grid
+    items:
+      type: array
+      title: Images
+      items:
+        type: object
+        required: [src, alt]
+        properties:
+          src: { type: string }
+          srcset: { type: string }
+          sizes: { type: string }
+          width: { type: integer }
+          height: { type: integer }
+          alt: { type: string }
+          caption: { type: string }
+          credit: { type: string }
+          full_src: { type: string }
+          full_srcset: { type: string }
+          full_width: { type: integer }
+          full_height: { type: integer }
+          eager: { type: boolean }
+          download_url: { type: string }
+          download_meta: { type: string, description: 'File type and size, for example "JPG, 1.1 MB".' }
+          alt_missing: { type: boolean }
+    columns:
+      type: object
+      title: Columns per container width (grid, masonry, featured)
+      properties:
+        narrow: { type: integer, minimum: 1, maximum: 6 }
+        medium: { type: integer, minimum: 1, maximum: 6 }
+        wide: { type: integer, minimum: 1, maximum: 6 }
+    aspect:
+      type: string
+      enum: [natural, square, landscape]
+      default: square
+    lightbox:
+      type: boolean
+      title: Open images in an accessible lightbox (not used by the carousel)
+      default: true
+    show_captions:
+      type: boolean
+      default: true
+    credit_display:
+      type: string
+      title: 'Photo credits: under each photo and in the overlay, only in the overlay, or not at all'
+      enum: [both, overlay, none]
+      default: both
+    corners:
+      type: string
+      enum: [rounded, square]
+      default: rounded
+    show_count:
+      type: boolean
+      title: Show the number of photos above the gallery
+      default: true
+    download:
+      type: boolean
+      title: Download full-size link in the overlay (items with download_url)
+      default: true
+    editor_notes:
+      type: boolean
+      title: Show editor-only missing alt text notes
+      default: false
+    carousel:
+      type: object
+      properties:
+        per_view_narrow: { type: integer, minimum: 1, maximum: 4 }
+        per_view_medium: { type: integer, minimum: 1, maximum: 4 }
+        per_view_wide: { type: integer, minimum: 1, maximum: 4 }
+        loop: { type: boolean }
+        autoplay: { type: boolean }
+        interval: { type: integer, minimum: 5, maximum: 20 }
+        picker: { type: boolean }
+    theme:
+      type: string
+      description: 'Theme accent name, or block for a palette pick (its color is --meck-block-accent in block_style, 1.4.0).'
+      enum: [primary-color-purple, primary-color-teal, text-color-black, block]
+      default: primary-color-purple
+    block_style:
+      type: string
+      description: 'Inline --meck-block-accent for a palette pick only (1.4.0), or empty.'
+    extra_classes:
+      type: array
+      items: { type: string }
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once

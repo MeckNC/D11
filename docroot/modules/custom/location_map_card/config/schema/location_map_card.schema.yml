@@ -1,0 +1,178 @@
+location_map_card.data:
+  type: mapping
+  label: 'Location and map card'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    intro:
+      type: text
+      label: 'Intro (optional)'
+    name:
+      type: label
+      label: 'Location name for links (optional)'
+    street:
+      type: label
+      label: 'Street address'
+    city:
+      type: label
+      label: 'City, state and ZIP'
+    destination:
+      type: label
+      label: 'Directions address (optional)'
+    directions_text:
+      type: label
+      label: 'Directions button text'
+    directions_new_tab:
+      type: boolean
+      label: 'Open Google Maps in a new tab'
+    # 1.0.x second button. Kept in schema so blocks the update has not reached
+    # still validate; location_map_card_post_update_hours_more_link() moves
+    # hours_url to hours_more_url and removes both keys, and
+    # LocationMapCardData::upgrade() does the same at render time.
+    hours_text:
+      type: label
+      label: 'DEPRECATED in 1.1.0: second button text (no longer used)'
+      deprecated: "The 'location_map_card.data:hours_text' config key is deprecated in location_map_card:1.1.0 and is removed by location_map_card_post_update_hours_more_link(). The More hours information link has fixed text."
+    hours_url:
+      type: string
+      label: 'DEPRECATED in 1.1.0: second button link (moved to hours_more_url)'
+      deprecated: "The 'location_map_card.data:hours_url' config key is deprecated in location_map_card:1.1.0 and is removed by location_map_card_post_update_hours_more_link(). Use 'hours_more_url' instead."
+    hours:
+      type: sequence
+      label: 'Hours'
+      sequence:
+        type: mapping
+        label: 'Hours row'
+        mapping:
+          first_day:
+            type: string
+            label: 'First day'
+          last_day:
+            type: string
+            label: 'Last day (optional)'
+          opens:
+            type: string
+            label: 'Opens'
+          closes:
+            type: string
+            label: 'Closes'
+          closed:
+            type: boolean
+            label: 'Closed all day'
+    hours_notes:
+      type: text
+      label: 'Hours notes (optional)'
+    hours_more_url:
+      type: string
+      label: 'More hours information link (optional)'
+    phone:
+      type: string
+      label: 'Phone (optional)'
+    email:
+      type: email
+      label: 'Email (optional)'
+    contact_more_text:
+      type: label
+      label: 'More contact info link text (optional)'
+    contact_more_url:
+      type: string
+      label: 'More contact info link (optional)'
+    map_type:
+      type: string
+      label: 'Map type'
+    map_from:
+      type: string
+      label: 'Show on the map'
+    map_zoom:
+      type: string
+      label: 'Zoom'
+    map_click_to_load:
+      type: boolean
+      label: 'Click to load'
+    map_image:
+      type: string
+      label: 'Map image'
+    map_alt:
+      type: string
+      label: 'Alternative text (media, decorative or custom)'
+    map_alt_text:
+      type: label
+      label: 'Alt text for this block'
+    map_description:
+      type: text
+      label: 'Map description'
+    layout:
+      type: string
+      label: 'Layout'
+    parking:
+      type: text
+      label: 'Parking (optional)'
+    routes:
+      type: label
+      label: 'Bus or train routes (optional)'
+    transit:
+      type: text
+      label: 'Transit (optional)'
+    transit_link_text:
+      type: label
+      label: 'Trip planner link text (optional)'
+    transit_link_url:
+      type: string
+      label: 'Trip planner link (optional)'
+    accessibility:
+      type: text
+      label: 'Building accessibility (optional)'
+    button_color:
+      type: string
+      label: 'Button color'
+    background:
+      type: string
+      label: 'Background'
+
+block.settings.location_map_card:
+  type: block_settings
+  label: 'Location and map card block'
+  mapping:
+    data:
+      type: location_map_card.data
+      label: 'Settings'
+
+# Title settings (HeadingSettingsTrait): the same keys sit in location_map_card.data.
+location_map_card.heading_settings:
+  type: mapping
+  label: 'Title settings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'

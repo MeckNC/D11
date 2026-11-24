@@ -1,0 +1,5 @@
+name: Mecklenburg ACSF
+type: module
+description: 'Customizations for Mecklenburg ACSF sites.'
+package: Custom
+core_version_requirement: ^10.3 || ^11

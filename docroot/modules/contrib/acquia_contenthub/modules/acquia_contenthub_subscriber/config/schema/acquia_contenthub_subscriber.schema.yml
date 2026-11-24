@@ -1,0 +1,21 @@
+acquia_contenthub_subscriber.user_syndication:
+  type: config_object
+  label: 'User syndication settings'
+  mapping:
+    proxy_user:
+      type: integer
+      label: 'The user used as an author for incoming contents'
+    disable_user_syndication:
+      type: boolean
+      label: 'Disable user data syndication'
+    disable_user_role_syndication:
+      type: boolean
+      label: 'Disable user role syndication'
+
+acquia_contenthub_subscriber.import_settings:
+  type: config_object
+  label: 'Import settings'
+  mapping:
+    disable_duplicate_path_aliases:
+      type: boolean
+      label: 'Prevents duplicate path aliases'

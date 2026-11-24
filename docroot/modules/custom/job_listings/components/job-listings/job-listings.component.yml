@@ -1,0 +1,65 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Job openings
+status: stable
+description: 'Job openings with department and keyword filters. The filters are a plain GET form that works without JavaScript; the JavaScript filters in place and updates the announced count.'
+props:
+  type: object
+  required: [id, status, jobs]
+  properties:
+    id: { type: string }
+    preview: { type: boolean }
+    status: { type: string, enum: ['ok', 'error'] }
+    stale: { type: boolean }
+    heading: { type: string }
+    heading_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    heading_classes: { type: string, description: 'Subheading atom classes from HeadingSettingsTrait::headingProps().' }
+    sub_level: { type: string, enum: ['h2', 'h3', 'h4', 'h5', 'h6'] }
+    tag: { type: string }
+    summary: { type: string, description: 'Filtered HTML.' }
+    show_filters: { type: boolean }
+    show_dept: { type: boolean }
+    action: { type: string }
+    dept_param: { type: string }
+    keyword_param: { type: string }
+    dept: { type: string }
+    keyword: { type: string }
+    departments: { type: array, items: { type: string } }
+    filter_heading: { type: string }
+    dept_label: { type: string }
+    all_label: { type: string }
+    keyword_label: { type: string }
+    keyword_hint: { type: string }
+    button: { type: string }
+    count_text: { type: string }
+    jobs:
+      type: array
+      items:
+        type: object
+        properties:
+          hid: { type: string }
+          title: { type: string }
+          url: { type: string }
+          department: { type: string }
+          salary: { type: string }
+          type: { type: string }
+          description: { type: string, description: 'Plain text, up to 300 characters.' }
+          closes: { type: string }
+          closes_text: { type: string }
+          closed: { type: boolean }
+          text: { type: string }
+          hidden: { type: boolean }
+    view_text: { type: string }
+    no_match: { type: string }
+    empty_text: { type: string }
+    error: { type: string }
+    all_text: { type: string }
+    all_url: { type: string }
+    note: { type: string }
+    background: { type: string, description: 'colors.bgColor value, or empty.' }
+    background_class: { type: string, description: 'bg-meckco-* class, meck-block-bg for a palette ref (1.1.0), or empty.' }
+    accent: { type: string, enum: ['primary-color-purple', 'primary-color-teal', 'primary-color-poppy-red', 'primary-color-poppy-red-adjusted', 'block'], description: 'Theme accent name, or block for a palette pick (its color is --meck-block-accent in block_style).' }
+    block_style: { type: string, description: 'Inline --meck-block-* variables for non-default palette picks only (1.1.0), or empty.' }
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once

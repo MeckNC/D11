@@ -1,0 +1,7 @@
+# Staff directory 1.2.0: the face detector needs these types. Apache's own
+# mime.types has them in current releases; this covers older servers.
+<IfModule mod_mime.c>
+  AddType application/wasm .wasm
+  AddType text/javascript .mjs
+  AddType application/octet-stream .tflite
+</IfModule>

@@ -1,0 +1,67 @@
+{#
+Gracefully handle prerendered content by first checking if the source data is iterable
+this makes using responsive images easier in templates.
+#}
+{% if rendered is defined %}
+  {{ rendered|raw }}
+{% elseif srcref is defined and srcref is not iterable %}
+  {{ srcref|raw }}
+{% elseif srcref.0 is defined and srcref.0 is not iterable %}
+  {{ srcref.0|raw }}
+{% elseif not background %}
+  <img
+    {% if src %}
+      src="{{ src|raw }}"
+    {% endif %}
+
+    {% if srcset %}
+      srcset="{{ srcset|raw }}"
+    {% endif %}
+
+    {% if sizes %}
+      sizes="{{ sizes }}"
+    {% endif %}
+
+    alt="{{ alt }}"
+
+    {% if title %}
+      title="{{ title }}"
+    {% endif %}
+
+    {% if classNames %}
+      class="{{ classNames }}"
+    {% endif %}
+
+    {% if loading %}
+      loading="{{ loading }}"
+    {% endif %}
+  />
+{% else %}
+  <div
+    {% if src %}
+      data-src="{{ src|raw }}"
+    {% endif %}
+
+    {% if srcset %}
+      data-srcset="{{ srcset|raw }}"
+    {% endif %}
+
+    {% if sizes %}
+      data-sizes="{{ sizes }}"
+    {% endif %}
+
+    {% if loading %}
+      data-loading="{{ loading }}"
+    {% endif %}
+
+    data-alt="{{ alt }}"
+
+    {% if title %}
+      title="{{ title }}"
+    {% endif %}
+
+    {% if classNames %}
+      class="{{ classNames }}"
+    {% endif %}
+  ></div>
+{% endif %}

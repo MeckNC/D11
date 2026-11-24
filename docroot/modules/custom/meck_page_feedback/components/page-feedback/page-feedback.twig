@@ -1,0 +1,61 @@
+{#
+/**
+ * @file
+ * Page feedback widget ("Was this page helpful?").
+ *
+ * Three steps: the question (Yes / No only), the optional follow-up, and
+ * the thank-you. The follow-up form serves both votes: after "Yes" it asks
+ * "Anything we could improve?" (comment only); after "No" it also shows the
+ * reasons. The personal-information warning, with the contact link, is
+ * always above the comment box.
+ * The section starts hidden and page-feedback.js shows it, so visitors
+ * without JavaScript never see buttons that do nothing.
+ */
+#}
+{% set h = title_level|default('h2') %}
+{# 1.1.2: the question and the thank-you are always centered, with the
+   buttons. The "Center the heading" setting now only changes the follow-up
+   heading. #}
+{% set center_class = 'meckco-heading-text-align--center' %}
+{% set centered_classes = (heading_classes ? heading_classes ~ ' ' : '') ~ (center_class in (heading_classes|default('')|split(' ')) ? '' : center_class) %}
+{% set yes_icon %}<svg class="mpf__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 21h4V9H2v12zm20-11a2 2 0 0 0-2-2h-6.3l1-4.6v-.3c0-.4-.2-.8-.4-1.1L13.2 1 6.6 7.6C6.2 8 6 8.5 6 9v10c0 1.1.9 2 2 2h9c.8 0 1.5-.5 1.8-1.2l3-7.1c.1-.2.2-.5.2-.7v-2z"/></svg>{% endset %}
+{% set no_icon %}<svg class="mpf__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 3h-4v12h4V3zM2 14a2 2 0 0 0 2 2h6.3l-1 4.6v.3c0 .4.2.8.4 1.1l1.1 1 6.6-6.6c.4-.4.6-.9.6-1.4V5c0-1.1-.9-2-2-2H7c-.8 0-1.5.5-1.8 1.2l-3 7.1c-.1.2-.2.5-.2.7v2z"/></svg>{% endset %}
+<section class="mpf mpf--size-{{ size in ['small', 'medium', 'large'] ? size : 'large' }}{{ auto ? ' mpf--auto' }}" id="{{ id }}" aria-labelledby="{{ id }}-h1" data-mpf data-mpf-auto="{{ auto ? '1' : '0' }}" data-mpf-endpoint="{{ endpoint }}" data-mpf-token="{{ token_url }}" data-mpf-type="{{ entity_type }}" data-mpf-eid="{{ entity_id }}" data-mpf-path="{{ path }}" hidden>
+  <div class="mpf__step mpf__step--center" data-mpf-step="1">
+    <{{ h }} class="mpf__title {{ centered_classes|trim }}" id="{{ id }}-h1" tabindex="-1">{{ title }}</{{ h }}>
+    <div class="mpf__yn">
+      <button type="button" class="{{ buttons.yes.classes|default('usa-button usa-button--outline') }} mpf__vote"{% if buttons.yes.style %} style="{{ buttons.yes.style }}"{% endif %} data-mpf-vote="1">{{ yes_icon }}{{ 'Yes'|t }}</button>
+      <button type="button" class="{{ buttons.no.classes|default('usa-button usa-button--outline') }} mpf__vote"{% if buttons.no.style %} style="{{ buttons.no.style }}"{% endif %} data-mpf-vote="0">{{ no_icon }}{{ 'No'|t }}</button>
+    </div>
+  </div>
+  <form class="mpf__step mpf__form" data-mpf-step="2" aria-labelledby="{{ id }}-h2" hidden novalidate>
+    <{{ h }} class="mpf__title{{ heading_classes ? ' ' ~ heading_classes }}"{% if heading_style %} style="{{ heading_style }}"{% endif %} id="{{ id }}-h2" tabindex="-1" data-mpf-yes="{{ 'Anything we could improve? (optional)'|t }}" data-mpf-no="{{ 'Sorry about that. How can we improve this page?'|t }}">{{ 'Sorry about that. How can we improve this page?'|t }}</{{ h }}>
+    {% if reasons %}
+    <fieldset class="mpf__reasons" data-mpf-reasons>
+      <legend>{{ 'What was wrong? (optional)'|t }}</legend>
+      {% for reason in reasons %}
+      <div class="mpf__chk"><input type="checkbox" id="{{ id }}-r-{{ reason.key }}" name="reasons" value="{{ reason.key }}"><label for="{{ id }}-r-{{ reason.key }}">{{ reason.label }}</label></div>
+      {% endfor %}
+    </fieldset>
+    {% endif %}
+    <div class="mpf__field">
+      <label for="{{ id }}-c">{{ 'Comments (optional)'|t }}</label>
+      <div class="mpf__warn" id="{{ id }}-warn"><svg class="mpf__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg><span>{{ 'Tell us what worked or what was hard to use on this page.'|t }} <strong>{{ 'Please do not type personal information.'|t }}</strong> {{ 'That means no name, address, phone number, email, Social Security number, or account numbers. We will not save it.'|t }}{% if contact_url %} {{ 'Need help or an answer?'|t }} <a href="{{ contact_url }}">{{ 'Contact us'|t }}</a>.{% endif %}</span></div>
+      <textarea class="mpf__input" id="{{ id }}-c" name="comment" maxlength="500" rows="4" aria-describedby="{{ id }}-warn {{ id }}-n"></textarea>
+      <p class="mpf__counter" id="{{ id }}-n">{{ '@count characters left'|t({'@count': 500}) }}</p>
+    </div>
+    <div class="mpf__btns">
+      <button type="submit" class="{{ buttons.send.classes|default('usa-button usa-button--secondary') }}"{% if buttons.send.style %} style="{{ buttons.send.style }}"{% endif %} data-mpf-send>{{ 'Send feedback'|t }}</button>
+      <button type="button" class="{{ buttons.skip.classes|default('usa-button usa-button--outline') }}"{% if buttons.skip.style %} style="{{ buttons.skip.style }}"{% endif %} data-mpf-skip>{{ 'Skip'|t }}</button>
+    </div>
+  </form>
+  <div class="mpf__step mpf__step--center" data-mpf-step="3" hidden>
+    <div class="mpf__thanks"><svg class="mpf__ico mpf__ico--ok" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg><div>
+      <{{ h }} class="mpf__title {{ centered_classes|trim }}" id="{{ id }}-h3" tabindex="-1">{{ 'Thank you for your feedback'|t }}</{{ h }}>
+      <p>{{ 'It helps us improve this page.'|t }} <span data-mpf-extra></span></p>
+    </div></div>
+  </div>
+  <div class="mpf__hp" aria-hidden="true"><label for="{{ id }}-w">{{ 'Leave this field blank'|t }}</label><input type="text" id="{{ id }}-w" name="website" value="" tabindex="-1" autocomplete="off"></div>
+  <p class="mpf__error" data-mpf-error hidden></p>
+  <p class="visually-hidden mpf__vh" role="status" aria-live="polite" data-mpf-status></p>
+</section>

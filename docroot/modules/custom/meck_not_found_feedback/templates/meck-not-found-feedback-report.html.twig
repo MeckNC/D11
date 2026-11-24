@@ -1,0 +1,84 @@
+{#
+/**
+ * @file
+ * Broken links report (/admin/reports/broken-links).
+ */
+#}
+{% set f = filters %}
+{% set tags = {internal: 'Internal'|t, external: 'External'|t, none: 'No referrer'|t} %}
+<div class="mnf-admin">
+  <p class="mnf-admin__intro">{{ intro }}{% if settings_url %} <a href="{{ settings_url }}">{{ 'Settings'|t }}</a>{% endif %}</p>
+  <div class="mnf-kpis">
+    {% for kpi in kpis %}
+      <div class="mnf-kpi"><div class="mnf-kpi__n">{{ kpi.n }}</div><div class="mnf-kpi__l">{{ kpi.l }}</div></div>
+    {% endfor %}
+  </div>
+
+  <h2>{{ 'Filter'|t }}</h2>
+  <form class="mnf-filters" method="get" action="{{ action }}" role="search" aria-label="{{ 'Filter broken links'|t }}">
+    <div class="mnf-field"><label for="mnf-from">{{ 'From'|t }}</label><input class="form-element" type="date" id="mnf-from" name="from" value="{{ f.from_date }}"></div>
+    <div class="mnf-field"><label for="mnf-to">{{ 'To'|t }}</label><input class="form-element" type="date" id="mnf-to" name="to" value="{{ f.to_date }}"></div>
+    <div class="mnf-field"><label for="mnf-q">{{ 'Keyword (URL or comment)'|t }}</label><input class="form-element" type="search" id="mnf-q" name="q" value="{{ f.q }}" placeholder="{{ 'e.g. permit'|t }}"></div>
+    <div class="mnf-field"><label for="mnf-status">{{ 'Status'|t }}</label><select class="form-element form-element--type-select" id="mnf-status" name="status">
+      {% for key, label in statuses %}<option value="{{ key }}"{{ f.status == key ? ' selected' }}>{{ label }}</option>{% endfor %}
+    </select></div>
+    <fieldset class="mnf-field mnf-checks">
+      <legend class="visually-hidden">{{ 'Show only'|t }}</legend>
+      <div class="mnf-chk"><input type="checkbox" id="mnf-int" name="internal" value="1"{{ f.internal ? ' checked' }}><label for="mnf-int">{{ 'Internal referrers only'|t }}</label></div>
+      <div class="mnf-chk"><input type="checkbox" id="mnf-c" name="comments" value="1"{{ f.comments ? ' checked' }}><label for="mnf-c">{{ 'Has comments'|t }}</label></div>
+    </fieldset>
+    <div class="mnf-btns">
+      <button type="submit" class="button button--primary">{{ 'Apply'|t }}</button>
+      <a class="button" href="{{ reset_url }}">{{ 'Reset'|t }}</a>
+      <a class="button" href="{{ export_url }}">{{ 'Export CSV'|t }}</a>
+    </div>
+  </form>
+  <p class="mnf-count" role="status">{{ count }}</p>
+
+  {% if rows %}
+  <div class="mnf-tablewrap" role="region" aria-label="{{ 'Broken links'|t }}" tabindex="0">
+    <table class="mnf-table">
+      <caption class="visually-hidden">{{ caption }}</caption>
+      <thead><tr>
+        <th scope="col">{{ 'Broken URL'|t }}</th>
+        <th scope="col" aria-sort="descending">{{ 'Hits'|t }} <span aria-hidden="true">▼</span></th>
+        <th scope="col">{{ 'Linked from'|t }}</th>
+        <th scope="col">{{ 'Comments'|t }}</th>
+        <th scope="col">{{ 'Last seen'|t }}</th>
+        {% if redirect %}<th scope="col">{{ 'Action'|t }}</th>{% endif %}
+      </tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td class="mnf-url"><a href="{{ r.detail_url }}"><code>{{ r.display }}</code></a>
+            {% if r.status != 'open' %}<br><span class="mnf-tag mnf-tag--{{ r.status }}">{{ statuses[r.status] }}</span>{% endif %}</td>
+          <td><b>{{ r.hits }}</b></td>
+          <td>
+            {% if r.refs %}
+            <ul class="mnf-refs">
+            {% for ref in r.refs %}
+              <li>
+                {% if ref.url %}<a href="{{ ref.url }}">{{ ref.label }}</a>{% else %}{{ ref.label }}{% endif %}
+                <span class="mnf-ref mnf-ref--{{ ref.type }}">{{ tags[ref.type] }}</span>
+                <span class="mnf-meta">({{ ref.hits }})</span>
+                {% if ref.edit_url %}<a class="mnf-meta" href="{{ ref.edit_url }}">{{ 'Edit page'|t }}<span class="visually-hidden"> {{ ref.title ?: ref.label }}</span></a>{% endif %}
+              </li>
+            {% endfor %}
+            </ul>
+            {% else %}—{% endif %}
+          </td>
+          <td>{{ r.comments }}</td>
+          <td><time datetime="{{ r.last_iso }}">{{ r.last }}</time></td>
+          {% if redirect %}<td><a class="button button--primary button--small" href="{{ r.redirect_url }}">{{ 'Create redirect'|t }}<span class="visually-hidden"> {{ 'for'|t }} {{ r.display }}</span></a></td>{% endif %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pager }}
+  {% else %}
+  <p class="mnf-none">{{ 'No broken links match these filters.'|t }}</p>
+  {% endif %}
+  {% if redirect_note %}<p class="mnf-meta">{{ redirect_note }}</p>{% endif %}
+  <p class="mnf-meta">{{ 'Comments are checked before they are saved: emails, phone numbers and ID or account numbers show as “[personal info removed]”.'|t }}</p>
+</div>

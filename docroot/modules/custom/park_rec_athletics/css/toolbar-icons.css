@@ -1,0 +1,30 @@
+/**
+ * @file
+ * Soccer-ball icon for the one top-level "Athletics" admin menu item.
+ *
+ * Covers:
+ * - Gin (classic, vertical and horizontal toolbar): .toolbar-icon-ID::before
+ *   uses mask-image: var(--icon), colored by --gin-icon-color.
+ * - Gin "new" navigation: .toolbar-link--ID::before, same --icon mask.
+ * - Core Navigation module: .toolbar-button--icon--ID::before, same --icon.
+ * - Core Toolbar without Gin (e.g. Claro): background-image, #787878 at rest
+ *   and #000 when active.
+ *
+ * ID is the menu link plugin ID with ".", "_" and " " changed to "-".
+ * Since 1.1.0 the old top-level links (My tournaments, Today's games,
+ * League games to score) and the basketball icon are gone.
+ */
+.toolbar-icon-park-rec-athletics-athletics::before,
+.toolbar-link--park-rec-athletics-athletics::before,
+.toolbar-button--icon--park-rec-athletics-athletics::before {
+  --icon: url(../images/toolbar/soccer-ball.svg);
+}
+
+body:not([class*="gin--"]) .toolbar .toolbar-icon-park-rec-athletics-athletics::before {
+  background-image: url(../images/toolbar/soccer-ball-gray.svg);
+}
+
+body:not([class*="gin--"]) .toolbar .toolbar-icon-park-rec-athletics-athletics:active::before,
+body:not([class*="gin--"]) .toolbar .toolbar-icon-park-rec-athletics-athletics.is-active::before {
+  background-image: url(../images/toolbar/soccer-ball-active.svg);
+}

@@ -1,0 +1,29 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2027
+id: county_2027__purple
+label: 'Purple'
+group: county_2027
+color_key: purple
+hex: '#3B1D6C'
+weight: 11
+hidden: false
+shades:
+  dark:
+    - '#351A61'
+    - '#2F1756'
+    - '#29144C'
+    - '#231141'
+    - '#1E0F36'
+    - '#180C2B'
+  light:
+    - '#4F347B'
+    - '#624A89'
+    - '#766198'
+    - '#8977A7'
+    - '#9D8EB5'
+    - '#B1A5C4'
+shade_source: figma
+note: 'Figma Secondary'

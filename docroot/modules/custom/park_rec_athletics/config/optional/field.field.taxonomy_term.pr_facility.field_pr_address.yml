@@ -1,0 +1,18 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_pr_address
+    - taxonomy.vocabulary.pr_facility
+id: taxonomy_term.pr_facility.field_pr_address
+field_name: field_pr_address
+entity_type: taxonomy_term
+bundle: pr_facility
+label: 'Address for maps'
+description: "Street address used for Google Maps directions links, for example: 2900 Rocky River Rd, Charlotte, NC 28215. Leave empty on courts; they use their facility's address."
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

@@ -1,0 +1,23 @@
+{#
+/**
+ * @file
+ * Site footer with local contact details, shared links and the sign-up panel.
+ *
+ * The markup is the meck_uswds:meck_site_footer Single Directory Component
+ * (components/meck_site_footer), which Drupal Canvas also places. This
+ * template only renders it with the same variables page.html.twig passes:
+ * - logo_url, subscribe_url: Props (strings).
+ * - footer_about, footer_offices, footer_menu, footer_social, footer_right,
+ *   footer_secondary: Slots (rendered markup).
+ */
+#}
+{{ include('meck_uswds:meck_site_footer', {
+  logo_url: logo_url ?? '',
+  subscribe_url: subscribe_url ?? '',
+  footer_about: footer_about ?? '',
+  footer_offices: footer_offices ?? '',
+  footer_menu: footer_menu ?? '',
+  footer_social: footer_social ?? '',
+  footer_right: footer_right ?? '',
+  footer_secondary: footer_secondary ?? '',
+}, with_context = false) -}}

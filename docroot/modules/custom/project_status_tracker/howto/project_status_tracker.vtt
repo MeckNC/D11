@@ -1,0 +1,179 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:03.317
+In the next couple of minutes,
+
+3
+00:00:03.317 --> 00:00:06.857
+I'll show you how to add a Project status
+tracker to a page,
+
+4
+00:00:06.857 --> 00:00:09.071
+fill it in, and check how it looks.
+
+5
+00:00:10.400 --> 00:00:14.018
+On the Layout tab, choose Add block where
+you want it to go.
+
+6
+00:00:14.218 --> 00:00:19.028
+Type Project status in the filter box, and
+pick Project status tracker.
+
+7
+00:00:20.400 --> 00:00:25.643
+Admin label is already at the top,
+pre-filled with Project status tracker.
+
+8
+00:00:25.843 --> 00:00:30.091
+The form says fill in what you have; empty
+panels are left out,
+
+9
+00:00:30.091 --> 00:00:32.938
+and everything shows without JavaScript.
+
+10
+00:00:33.138 --> 00:00:37.983
+The project name is the heading, for
+example Example Greenway extension.
+
+11
+00:00:38.183 --> 00:00:40.194
+Keep the heading level at H 2.
+
+12
+00:00:40.394 --> 00:00:43.133
+You can add a short tag, a summary,
+
+13
+00:00:43.133 --> 00:00:46.962
+a current-phase badge, and a last updated
+date.
+
+14
+00:00:48.200 --> 00:00:50.722
+Under Phases, you can add up to 10,
+
+15
+00:00:50.722 --> 00:00:54.403
+each with a name, a status, and an
+optional date.
+
+16
+00:00:54.603 --> 00:01:01.086
+This example uses Planning, completed,
+finished March 2024; Construction,
+
+17
+00:01:01.086 --> 00:01:07.986
+current phase, started June 2025; and
+Opening, upcoming, the default status.
+
+18
+00:01:11.333 --> 00:01:14.725
+Under Updates, you can add up to 30 dated
+notes.
+
+19
+00:01:14.925 --> 00:01:22.120
+This one is October 8, 2026, titled Detour
+in place, with a short sample text.
+
+20
+00:01:22.320 --> 00:01:24.738
+Newest updates show first.
+
+21
+00:01:26.067 --> 00:01:29.839
+Key facts are short label-and-value pairs,
+up to 12,
+
+22
+00:01:29.839 --> 00:01:34.196
+like estimated budget, 1.2 million
+dollars, as an example.
+
+23
+00:01:34.396 --> 00:01:39.907
+Documents and a map or project image are
+optional, and we'll leave those empty.
+
+24
+00:01:40.107 --> 00:01:43.541
+Panel headings and the background stay at
+their defaults.
+
+25
+00:01:44.867 --> 00:01:47.455
+Leave Collapsible at the global default,
+
+26
+00:01:47.455 --> 00:01:50.711
+and leave Hide this component from
+visitors off.
+
+27
+00:01:50.911 --> 00:01:53.532
+Then choose Add block, and check the
+preview.
+
+28
+00:01:53.732 --> 00:01:57.294
+You'll see the name and the Example tag,
+the summary,
+
+29
+00:01:57.294 --> 00:02:02.752
+the Phase Construction badge, the stepper,
+the latest update, and the key fact.
+
+30
+00:02:04.133 --> 00:02:06.253
+When you're done, choose Save.
+
+31
+00:02:06.453 --> 00:02:09.240
+Saving the layout doesn't publish the
+page.
+
+32
+00:02:10.600 --> 00:02:12.024
+Now view the page.
+
+33
+00:02:12.224 --> 00:02:16.244
+Here's Example Greenway extension, with
+the Example tag,
+
+34
+00:02:16.244 --> 00:02:19.695
+the summary, and the Phase Construction
+badge.
+
+35
+00:02:19.895 --> 00:02:23.672
+You'll also see the stepper, the latest
+update,
+
+36
+00:02:23.672 --> 00:02:27.760
+the key fact, and last updated November
+13, 2026.
+
+37
+00:02:27.960 --> 00:02:28.569
+That's it.
+
+38
+00:02:28.769 --> 00:02:31.668
+Your Project status tracker is ready.
+

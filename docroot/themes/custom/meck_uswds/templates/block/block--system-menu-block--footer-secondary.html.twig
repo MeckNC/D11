@@ -1,0 +1,5 @@
+{% if meck_secondary_standalone %}
+  {% include '@meck_uswds/chrome/footer-secondary.html.twig' with { links: content } only %}
+{% else %}
+  {{ content }}
+{% endif %}

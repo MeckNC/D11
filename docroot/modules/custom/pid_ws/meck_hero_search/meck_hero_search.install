@@ -1,0 +1,41 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall for Hero search.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_uninstall().
+ */
+function meck_hero_search_uninstall(): void {
+  // The suggestion list only (never shown on a page).
+  \Drupal::keyValue('meck_hero_search.suggestions')->deleteAll();
+  // The GA4 key (Meck keys store, plus any pre-1.3.0 State copy) and the
+  // GA4 settings (State API). Never in config.
+  if (\Drupal::hasService('meck_keys.store')) {
+    \Drupal::service('meck_hero_search.ga4_credentials')->forget(\Drupal::state());
+  }
+  \Drupal::state()->deleteMultiple(['meck_hero_search.ga4_key', 'meck_hero_search.ga4_settings']);
+}
+
+/**
+ * Moves the GA4 key to Configuration > Meck Components > Keys and settings.
+ *
+ * Installs Meck keys and settings (new dependency in 1.3.0) when it is not
+ * on yet, moves a saved GA4 key from the State API into the Meck keys store
+ * and removes the old State copy. The key is never printed or logged.
+ */
+function meck_hero_search_update_10001(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_keys')) {
+    \Drupal::service('module_installer')->install(['meck_keys']);
+  }
+  $result = \Drupal::service('meck_hero_search.ga4_credentials')->moveLegacyKey(\Drupal::state());
+  return match ($result) {
+    'moved' => (string) t('Hero search: the saved GA4 key now lives on Configuration > Meck Components > Keys and settings. The old copy was removed.'),
+    'kept' => (string) t('Hero search: Keys and settings already had a GA4 key; it was kept. The old copy was removed.'),
+    default => (string) t('Hero search: no saved GA4 key to move. Enter it on Configuration > Meck Components > Keys and settings.'),
+  };
+}

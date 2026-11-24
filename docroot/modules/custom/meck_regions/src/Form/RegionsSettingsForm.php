@@ -1,0 +1,183 @@
+<?php
+
+namespace Drupal\meck_regions\Form;
+
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Cache\Cache;
+use Drupal\Core\Form\ConfigFormBase;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\meck_regions\CountySource;
+
+/**
+ * Configures the county origin and shared element inheritance.
+ */
+final class RegionsSettingsForm extends ConfigFormBase {
+
+  public function getFormId(): string {
+    return 'meck_regions_settings';
+  }
+
+  protected function getEditableConfigNames(): array {
+    return [CountySource::CONFIG];
+  }
+
+  public function buildForm(array $form, FormStateInterface $form_state): array {
+    $config = $this->configFactory()->get(CountySource::CONFIG);
+    $source = \Drupal::service('meck_regions.county_source');
+    $origin = $source->source();
+    $form['howto'] = $this->buildHowto();
+    $form['site_role'] = [
+      '#type' => 'item',
+      '#title' => $this->t('Site role'),
+      '#plain_text' => $source->role(),
+      '#description' => $config->hasOverrides('site_role')
+        ? $this->t('Set per environment in settings.php. Override active.')
+        : $this->t('Set per environment in settings.php. No override active.'),
+    ];
+    $form['effective_county_source'] = [
+      '#type' => 'item',
+      '#title' => $this->t('Effective county source'),
+      '#plain_text' => $origin['url'],
+    ];
+    $form['source_override'] = [
+      '#type' => 'item',
+      '#title' => $this->t('Source override'),
+      '#plain_text' => $origin['override'],
+    ];
+    $form['county_base_url'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('County source URL'),
+      '#description' => $this->t('Leave empty to use the environment default (dev, staging, or www). A settings.php override, if set, takes precedence.'),
+      '#default_value' => $this->config(CountySource::CONFIG)->get('county_base_url') ?? '',
+    ];
+    $form['menu_mode'] = [
+      '#type' => 'radios',
+      '#title' => $this->t('Main menu'),
+      '#description' => $this->t("When Inherit from the county source is selected, the main menu and banner links come from the county source. If that source cannot be read, this site uses its own Main navigation and Banner links menus instead. Use this site's own menu uses those same two local menus; edit them at Structure > Menus > Main navigation and Structure > Menus > Banner links."),
+      '#options' => [
+        'inherit' => $this->t('Inherit from the county source'),
+        'local' => $this->t("Use this site's own menu"),
+      ],
+      '#default_value' => $source->elementMode('menu'),
+      '#required' => TRUE,
+    ];
+    $elements = [
+      'footer' => [
+        $this->t('Footer'),
+        $this->t("Use this site's own footer menu"),
+        $this->t('The county footer menu falls back to the local footer menu when unavailable. Choosing the local footer skips the county About, Right, and Secondary footer regions.'),
+      ],
+      'social' => [
+        $this->t('Social links'),
+        $this->t("Use this site's own social links"),
+        $this->t('The county social links fall back to this site’s Social links configuration when unavailable.'),
+      ],
+      'utility' => [
+        $this->t('Utility links'),
+        $this->t("Use this site's own utility links"),
+        $this->t('Choosing local hides the shared county utility links.'),
+      ],
+    ];
+    foreach ($elements as $element => [$title, $local_label, $description]) {
+      $form[$element . '_mode'] = [
+        '#type' => 'radios',
+        '#title' => $title,
+        '#description' => $description,
+        '#options' => [
+          'inherit' => $this->t('Inherit from the county source'),
+          'local' => $local_label,
+        ],
+        '#default_value' => $source->elementMode($element),
+        '#required' => TRUE,
+      ];
+    }
+    $form['#cache']['tags'] = Cache::mergeTags($form['#cache']['tags'] ?? [], CountySource::ROLE_TAGS);
+    return parent::buildForm($form, $form_state);
+  }
+
+  private function buildHowto(): array {
+    $path = 'public://meck-regions/how-to';
+    $panel = [
+      '#type' => 'details',
+      '#title' => $this->t('Watch how-to video'),
+      '#open' => FALSE,
+      '#weight' => -1000,
+      '#attributes' => ['class' => ['meck-howto-tab']],
+      '#attached' => ['library' => ['meck_colors/howto_tab', 'meck_component_base/howto']],
+      '#cache' => ['max-age' => 0],
+      'directions' => [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => $this->t("This page sets the county source for shared menus and whether this site inherits them. Choose Inherit from the county source to use the county main menu and banner links, or Use this site's own menu to use the menus at Structure > Menus > Main navigation and Structure > Menus > Banner links. Footer, social links, and utility links each have their own inheritance setting. A settings.php county source override, if set, takes precedence over the County source URL on this form."),
+      ],
+    ];
+    if (!is_file($path . '.mp4')) {
+      $panel['missing'] = [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => $this->t('The how-to video is not on this site yet. Once the file is at sites/default/files/meck-regions/how-to.mp4, it will play in this panel.'),
+      ];
+      return $panel;
+    }
+
+    $generator = \Drupal::service('file_url_generator');
+    $url = static fn(string $uri): string => $generator->generateString($uri) . '?v=' . filemtime($uri);
+    $video = $url($path . '.mp4');
+    $paragraphs = [];
+    if (is_file($path . '.txt')) {
+      $text = trim((string) file_get_contents($path . '.txt'));
+      $parts = preg_split('/\R\s*\R/', $text) ?: [];
+      $paragraphs = array_values(array_filter(array_map('trim', $parts), 'strlen'));
+    }
+    $panel['player'] = [
+      '#theme' => 'meck_howto_video',
+      '#id' => Html::getUniqueId('meck-howto-meck_regions'),
+      '#module' => 'meck_regions',
+      '#component' => (string) $this->t('Regions settings'),
+      '#video' => $video,
+      '#captions' => is_file($path . '.vtt') ? $url($path . '.vtt') : NULL,
+      '#transcript' => $paragraphs,
+    ];
+    $panel['window'] = [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      'link' => [
+        '#type' => 'html_tag',
+        '#tag' => 'a',
+        '#value' => $this->t('Open video in a new window'),
+        '#attributes' => [
+          'href' => $video,
+          'target' => '_blank',
+          'rel' => 'noopener',
+        ],
+      ],
+    ];
+    return $panel;
+  }
+
+  public function validateForm(array &$form, FormStateInterface $form_state): void {
+    parent::validateForm($form, $form_state);
+    $value = $form_state->getValue('county_base_url');
+    if ($value !== '') {
+      $origin = \Drupal::service('meck_regions.county_source')->validateOrigin($value);
+      if ($origin === NULL) {
+        $form_state->setErrorByName('county_base_url', $this->t('Enter an allowed county origin, including its scheme and optional port.'));
+      }
+      else {
+        $form_state->setValue('county_base_url', $origin);
+      }
+    }
+  }
+
+  public function submitForm(array &$form, FormStateInterface $form_state): void {
+    $this->config(CountySource::CONFIG)
+      ->set('county_base_url', $form_state->getValue('county_base_url'))
+      ->set('menu_mode', $form_state->getValue('menu_mode'))
+      ->set('footer_mode', $form_state->getValue('footer_mode'))
+      ->set('social_mode', $form_state->getValue('social_mode'))
+      ->set('utility_mode', $form_state->getValue('utility_mode'))
+      ->save();
+    parent::submitForm($form, $form_state);
+  }
+
+}

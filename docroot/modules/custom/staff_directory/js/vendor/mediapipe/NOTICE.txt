@@ -1,0 +1,26 @@
+Third-party files in this folder
+================================
+
+Staff Directory 1.2.0 bundles these files, unmodified, for the editor-only
+"Photo focus" face detection in the block form. Visitors never load them.
+
+1. MediaPipe Tasks Vision 1.2.0 (npm package @mediapipe/tasks-vision)
+   Copyright 2022-2026 The MediaPipe Authors (Google LLC).
+   Licensed under the Apache License, Version 2.0 (see LICENSE.txt).
+   https://github.com/google-ai-edge/mediapipe
+   Files:
+     vision_bundle.mjs           sha256 870da5cfc43bfcf2a8b0f14e8152dae8c7e701722e1191b0e592b94b81b4127a
+     vision_wasm_internal.js     sha256 85c1a342be70427987f900969a5f26e17557351111364e6585e97fb03e93e108
+     vision_wasm_internal.wasm   sha256 bcc13df22d3d69ec8cbe8e280989356d844ae00f4523eb82072d2484f44134dc
+   Only the WebAssembly SIMD build is included (every current browser
+   supports it). The no-SIMD and "module" builds are left out.
+
+2. BlazeFace (short range) face detection model, float16, version 1
+   Copyright The MediaPipe Authors (Google LLC).
+   Licensed under the Apache License, Version 2.0 (see LICENSE.txt).
+   Model card: https://storage.googleapis.com/mediapipe-assets/MediaPipe%20BlazeFace%20Model%20Card%20(Short%20Range).pdf
+   File:
+     blaze_face_short_range.tflite  sha256 b4578f35940bf5a1a655214a1cce5cab13eba73c1297cd78e1a04c2380b0152f
+
+Nothing here calls a CDN or an outside service, and no API key is used.
+The model only finds face boxes; it does not recognize who a person is.

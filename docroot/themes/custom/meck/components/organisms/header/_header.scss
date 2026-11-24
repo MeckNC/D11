@@ -1,0 +1,515 @@
+.meckco-header {
+  background-color: white;
+
+  @include at-media("desktop") {
+    border-bottom: px-to-rem(2px) solid $meckco-primary-color-purple;
+    padding-top: px-to-rem(10px);
+    margin-bottom: px-to-rem(48px);
+  }
+
+  &.sticky {
+    position: fixed;
+    top: 0;
+    width: 100%;
+  }
+
+  .usa-nav-container {
+    padding: 0;
+
+    @include at-media("desktop") {
+      padding: 0 68px;
+      align-content: flex-start;
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .usa-navbar {
+      z-index: 500;
+      border-bottom: none;
+      padding: 0 px-to-rem(30px);
+
+      @include at-media-max('desktop') {
+        height: px-to-rem(74);
+
+        button.usa-search-btn-mobile {
+          display: flex;
+          justify-content: flex-end;
+          padding: px-to-rem(5) 0;
+          border-radius: 50%;
+          flex-basis: px-to-rem(40);
+          flex-grow: 0;
+          flex-shrink: 0;
+        }
+      }
+
+      button.usa-search-btn-mobile {
+        border: none;
+        background: none;
+
+        > svg {
+          background-color: $meckco-primary-color-purple;
+          border-radius: 50%;
+          padding: px-to-rem(10);
+          color: white;
+        }
+      }
+
+      button.usa-menu-btn,
+      button.usa-nav__close {
+        background: none;
+        height: auto;
+        padding: 0;
+        text-align: left;
+        margin: 0;
+        flex-basis: px-to-rem(40);
+        flex-grow: 0;
+        flex-shrink: 0;
+      }
+
+      @include at-media("desktop") {
+        height: px-to-rem(65px);
+        margin-right: px-to-rem(20px);
+        width: auto;
+        flex: 0 0 auto;
+        align-items: center;
+        padding: 0;
+
+        .usa-search-btn-mobile {
+          display: none;
+        }
+      }
+
+      .usa-logo {
+        margin: 0;
+        flex: 5;
+        z-index: 400;
+
+        @include at-media-max('desktop') {
+          align-self: flex-start;
+        }
+
+        a.meckco-logo {
+          background-color: white;
+          border-radius: 50%;
+          display: block;
+          width: px-to-rem(90px);
+          height: px-to-rem(90px);
+          padding: px-to-rem(9px);
+          //z-index: 99999;
+          margin: auto;
+
+          @include at-media("desktop") {
+            width: px-to-rem(130px);
+            height: px-to-rem(130px);
+            padding: px-to-rem(12px);
+          }
+        }
+      }
+    }
+
+    nav.usa-nav {
+      display: none;
+
+      // on mobile when menu is expanded
+      &.is-visible {
+        animation: slide-bottom .5s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+        display: flex;
+        position: fixed;
+        bottom: unset;
+        top: unset;
+        height: 100%;
+        width: 100%;
+        padding: 0;
+        background-color: $meckco-primary-color-purple;
+        border-right: 0;
+        flex-direction: column;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        z-index: 100;
+        margin-bottom: auto;
+        max-height: calc(100vh - px-to-rem(86px));
+
+        span,
+        a {
+          color: $meckco-color-text-dark-bg;
+        }
+
+        // todo: address the search bar at a later time
+        form.usa-search,
+        .meckco-header--translate {
+          @include hide-on-mobile;
+        }
+
+        ul.usa-nav__primary {
+          & > li.usa-nav__primary-item {
+            border-top: none;
+
+            > a:hover {
+              background: none;
+            }
+
+            button {
+              display: flex;
+              flex-wrap: nowrap;
+              justify-content: space-between;
+              align-items: center;
+
+              &:hover {
+                background: none;
+
+                &:after {
+                  background-size: px-to-rem(40px);
+                }
+              }
+
+              &:after {
+                box-sizing: border-box;
+                content: "";
+                filter: brightness(0) invert(1);
+                align-items: center;
+                display: flex;
+                justify-content: center;
+                margin-right: px-to-rem(4px);
+                order: 2;
+                height: px-to-rem(40px);
+                width: px-to-rem(40px);
+                background-size: px-to-rem(40px);
+              }
+
+              &[aria-expanded="false"] {
+                background-image: none;
+
+                &:after {
+                  @include add-background-svg("usa-icons/expand_more");
+                  @include svg-img-filter--poppy-red;
+                }
+              }
+
+              &[aria-expanded="true"] {
+                &:after {
+                  @include add-background-svg("usa-icons/expand_less");
+                  @include svg-img-filter--poppy-red;
+                }
+              }
+            }
+
+            .meckco-header-mega-menu-promo {
+              @include hide-on-mobile;
+            }
+
+            div.usa-nav__submenu.usa-megamenu {
+              .grid-row > .usa-col {
+                padding: 0;
+
+                & > ul > li {
+                  & > a.usa-link {
+                    font-size: size('body', 'xs');
+                    font-weight: font-weight('bold');
+
+                    &:after {
+                      content: "";
+                      display: flex;
+                      left: 4%;
+                      bottom: 0;
+                      height: px-to-rem(10px);
+                      width: 90%;
+                      border-bottom: $semi-white-border;
+                    }
+                  }
+                }
+              }
+
+              ul.usa-nav__submenu-list > li.usa-nav__submenu-item {
+                border-top: none;
+
+                a:hover {
+                  background: none;
+                }
+              }
+            }
+          }
+        }
+
+        #block-gtranslate {
+          margin: px-to-rem(18) px-to-rem(16);
+
+          select {
+            width: 100%;
+          }
+        }
+      }
+
+      @include at-media("desktop") {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        display: flex;
+        padding-bottom: 0;
+
+        ul.usa-nav__primary {
+          align-items: center;
+        }
+
+        //todo: change these two later
+        form.usa-search {
+          max-width: px-to-rem(280px);
+        }
+        select.usa-select {
+          margin-top: 0;
+          max-width: px-to-rem(200px);
+          height: auto;
+          padding: 0;
+        }
+      }
+
+      ul.usa-nav__primary > li.usa-nav__primary-item {
+        > button,
+        a {
+          height: 100%;
+          font-size: size('ui', 'sm');
+          color: $meckco-primary-color-purple;
+          padding-top: px-to-rem(18px);
+          padding-bottom: px-to-rem(18px);
+
+          &[aria-expanded="true"] {
+            color: $meckco-color-text-dark-bg;
+            background-image: none;
+            background-color: $meckco-primary-color-purple;
+          }
+
+          &[aria-expanded="false"] {
+            background-image: none;
+          }
+
+          span {
+            padding-right: 0;
+          }
+        }
+
+        .usa-current::after,
+        .usa-nav__link:hover::after {
+          background: none;
+        }
+
+        .usa-nav__submenu.usa-megamenu {
+          background-color: $meckco-primary-color-purple;
+          left: 0;
+
+          @include at-media("desktop") {
+            .usa-col > ul.usa-nav__submenu-list > li.usa-nav__submenu-item {
+              > span.usa-nav__submenu-item--title {
+                font-size: size('body', 'sm');
+                font-weight: font-weight('bold');
+              }
+
+              > a {
+                font-size: size('body', 'sm');
+                font-weight: font-weight('bold');
+                text-decoration: underline;
+              }
+
+              ul.usa-nav__submenu-list {
+                margin-top: 20px;
+              }
+            }
+
+            .meckco-header-mega-menu-promo {
+              p,
+              a,
+              span {
+                color: $meckco-color-text-dark-bg;
+              }
+
+              a {
+                text-decoration: underline;
+              }
+            }
+          }
+
+          a,
+          span,
+          p {
+            color: $meckco-color-text-dark-bg;
+            font-size: size('body', '2xs');
+            font-family: family('body');
+          }
+
+          .grid-row {
+            margin-left: 0;
+          }
+
+          &::before,
+          &::after {
+            background-color: $meckco-primary-color-purple;
+          }
+        }
+      }
+    }
+  }
+
+  // search box
+  div.views-exposed-form.usa-search {
+    display: none;
+    @include at-media(desktop) {
+      display: flex;
+      justify-content: flex-end;
+      width: auto;
+    }
+
+    &.is-visible {
+      display: flex;
+
+      @include at-media-max(desktop) {
+        position: fixed;
+        width: 100%;
+        z-index: 101;
+      }
+    }
+
+    form#views-exposed-form-search-page-1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: white;
+
+      @include at-media-max(desktop) {
+        background-color: $meckco-primary-color-purple;
+        padding: px-to-rem(30) px-to-rem(16) px-to-rem(20) px-to-rem(16);
+
+        div.form-item-keyword {
+          input {
+            border: none;
+            border-radius: radius(1.5) !important;
+          }
+        }
+
+        div.form-actions {
+          width: px-to-rem(40);
+          margin-left: px-to-rem(-40);
+        }
+      }
+
+      @include at-media(desktop) {
+        max-width: px-to-rem(248);
+        padding: px-to-rem(10) 0;
+      }
+
+      div.form-item-keyword {
+        width: 100%;
+
+        input {
+          width: 100%;
+          min-width: px-to-rem(100);
+          height: px-to-rem(45);
+          border: 1px solid $meckco-primary-color-purple;
+          border-radius: px-to-rem(100);
+          display: flex;
+          font-family: family('body');
+          padding-left: px-to-rem(20);
+        }
+      }
+
+      div.form-actions {
+        display: inline-block;
+        align-items: center;
+        margin-left: px-to-rem(-40);
+
+        input.meckco-search-button {
+          margin-left: px-to-rem(-10);
+          background-position: center;
+          text-indent: -9999px;
+          height: px-to-rem(25);
+          width: px-to-rem(25);
+          background-size: px-to-rem(25);
+          @include add-background-svg("usa-icons/search");
+          @include svg-img-filter--purple;
+          background-color: transparent;
+          border-radius: 0 !important;
+
+          &:focus {
+            filter: none;
+          }
+        }
+      }
+    }
+  }
+
+  //Gtranslate
+  .gtranslate_wrapper {
+    background: 100% / 10% no-repeat $meckco-color-header-dark-bg;
+    @include add-background-svg("usa-icons/arrow_drop_down");
+    position: relative;
+    border-radius: px-to-rem(4);
+
+    @include at-media(desktop) {
+      background-size: 15%;
+    }
+
+    &:before {
+      content: url('../images/google_g_logo.svg');
+      position: absolute;
+      top: px-to-rem(4);
+      left: px-to-rem(8);
+    }
+
+    &:after {
+      content: "";
+      width: px-to-rem(1);
+      background-color: #7e868c;
+      height: px-to-rem(20);
+      position: absolute;
+      top: px-to-rem(6);
+      right: px-to-rem(32.5);
+    }
+
+    .notranslate {
+      appearance: none;
+      background: transparent;
+      padding-left: px-to-rem(43);
+      padding-top: px-to-rem(4);
+      padding-bottom: px-to-rem(6);
+      padding-right: px-to-rem(11.5);
+      text-align: left;
+      color: $meckco-color-text;
+      font-size: size('body', 'xs');
+      font-family: family('body');
+      border: px-to-rem(1) solid #7e868c;
+      border-radius: px-to-rem(4);
+    }
+  }
+}
+
+.usa-header + .usa-section {
+  border-top: none;
+}
+
+.usa-header + main {
+  border-top: 0;
+}
+
+.usa-nav__close {
+  display: none;
+
+}
+
+div[data-nav-hidden] {
+  .usa-nav__close {
+    display: flex;
+  }
+
+  .usa-menu-btn {
+    display: none;
+  }
+}
+
+.usa-nav__submenu.usa-megamenu[hidden] {
+  display: none;
+}
+
+// storybook style
+#root > .meckco-header.sticky {
+  width: calc(100% - px-to-rem(32px));
+}

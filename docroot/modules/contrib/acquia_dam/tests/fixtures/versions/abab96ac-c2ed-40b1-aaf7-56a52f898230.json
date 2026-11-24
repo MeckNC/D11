@@ -1,0 +1,16 @@
+{
+  "asset_id": "abab96ac-c2ed-40b1-aaf7-56a52f898230",
+  "item_type": "asset_version",
+  "items": [
+    {
+      "_links": {
+        "version_details": "https://api.widencollective.com/v2/assets/abab96ac-c2ed-40b1-aaf7-56a52f898230/versions/4f656c07-6a08-47b3-9403-16082d2fcda9"
+      },
+      "current_version": true,
+      "filename": "Best Practice - Content Architecture - v2.1.pptx",
+      "id": "4f656c07-6a08-47b3-9403-16082d2fcda9",
+      "version_number": 1
+    }
+  ],
+  "total_count": 1
+}

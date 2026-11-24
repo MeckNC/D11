@@ -1,0 +1,23 @@
+How to add and update the Quick links component
+
+1. Open the block form
+Hi there. In the next couple of minutes, I'll show you how to set up the Quick links block: the heading, the link tiles, columns, the trim color, and the Browse all button.
+
+2. Heading and intro
+Start with Heading and intro. Both are optional. Type a heading, like Find a Department, and pick its level. H 2 is the default, and fits most pages. Add a short intro line if you like.
+
+3. Link tiles
+Next, the link tiles. Each tile is one link, and the whole tile is clickable. Type the tile text, then pick a page, or paste a web address. Need more? Click Add another tile, as many times as you like. Drag the rows to reorder them, or tick Remove to take one out.
+
+4. Columns
+Under Columns, Auto fits as many tiles as the section has room for. You can also pick one to four columns. On phones, the tiles always stack in one column.
+
+5. Trim color
+The trim color is the stripe on the left of each tile, and the arrow always matches it. You'll only see county colors that stand out on the gray tile.
+
+6. Browse all button
+The Browse all button is optional. Leave it on, and give it a label and a link. Or untick it, and the button is hidden completely.
+
+7. Save and check
+Save the block, and check the page. Here are your tiles, with the Browse all button underneath. That's it. Your Quick links block is ready.
+

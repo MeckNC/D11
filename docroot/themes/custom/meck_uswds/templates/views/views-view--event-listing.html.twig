@@ -1,0 +1,62 @@
+{#
+/**
+ * @file
+ * Claude B: event_listing (Item 8.4). Rows come from Codex B's
+ * event_listing array (date, title, link.url, location, category). block_1 keeps id="meckoEventListing": the pager links end in
+ * #meckoEventListing (meck_uswds_preprocess_pager()).
+ */
+#}
+{% set has_title = display_id == 'block_2' and display_title and (component_title|length or header) %}
+{% set heading_level = has_title ? 3 : 2 %}
+<div{{ attributes.addClass('meck-listing', 'meck-listing--events', 'meck-listing--' ~ display_id|clean_class, dom_id ? 'js-view-dom-id-' ~ dom_id, display_id == 'block_1' ? 'mecko-event-listing-outer-wrapper') }}{% if display_id == 'block_1' %} id="meckoEventListing"{% endif %}>
+  {{ title_prefix }}
+  {{ title }}
+  {{ title_suffix }}
+  {% if display_id == 'block_2' %}
+    {% if has_title %}
+      <div class="meck-listing__header">
+        {% if component_title|length %}
+          <h2 class="meck-listing__title">{{ component_title }}</h2>
+        {% else %}
+          {{ header }}
+        {% endif %}
+      </div>
+    {% endif %}
+  {% elseif header %}
+    <div class="meck-listing__header">{{ header }}</div>
+  {% endif %}
+  {{ event_category_cache }}
+  {% if event_listing is not empty %}
+    <ul class="meck-card-list meck-card-list--cols-3">
+      {% for item in event_listing %}
+        {% if item.title %}
+          {% set loc = item.location is defined ? item.location|render|striptags|trim : '' %}
+          <li class="meck-card-list__item">
+            {% include '@meck_uswds/content/meck-card.html.twig' with {
+              modifier: 'event',
+              title: item.title,
+              url: item.link.url,
+              heading_level: heading_level,
+              date: item.date,
+              date_icon: meck_icons.calendar|default(null),
+              category: item.category,
+              location: display_address and loc ? (loc|lower == 'online' ? 'Online'|t : loc) : null,
+              location_icon: meck_icons.location|default(null),
+            } only %}
+          </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  {% elseif empty %}
+    <div class="meck-listing__empty">{{ empty }}</div>
+  {% endif %}
+  {% if display_id == 'block_2' %}
+    {% set l_title = link_title is not empty ? link_title : 'View all events'|t %}
+    {% set l_url = link_url is not empty ? link_url : '/events' %}
+    <p class="meck-listing__more"><a class="meck-more-link" href="{{ l_url }}">{{ l_title }}</a></p>
+  {% else %}
+    {{ pager }}
+    {{ more }}
+    {% if footer %}<div class="meck-listing__footer">{{ footer }}</div>{% endif %}
+  {% endif %}
+</div>

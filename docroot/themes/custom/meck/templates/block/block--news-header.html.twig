@@ -1,0 +1,8 @@
+<div class="meckco-news-header">
+  {% include '@molecules/content-header/news-header/news-header.twig' with {
+    title: content['#node_title'],
+    published_date: content['#published_date'],
+    facilities: content['#facilities'],
+    image: content['#node_image']
+  } only %}
+</div>

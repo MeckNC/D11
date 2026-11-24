@@ -1,0 +1,26 @@
+<?php
+
+/**
+ * @file
+ * Validation and rendering for MeckNC Page Title Color.
+ */
+
+use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\meck_page_title_color\FieldSetup;
+use Drupal\meck_page_title_color\TitleBand;
+
+/**
+ * Implements hook_entity_bundle_field_info_alter().
+ */
+function meck_page_title_color_entity_bundle_field_info_alter(array &$fields, EntityTypeInterface $entity_type, $bundle): void {
+  if ($entity_type->id() === 'node' && isset($fields[FieldSetup::FIELD])) {
+    $fields[FieldSetup::FIELD]->addConstraint('MeckPageTitleColor');
+  }
+}
+
+/**
+ * Implements hook_element_info_alter().
+ */
+function meck_page_title_color_element_info_alter(array &$info): void {
+  $info['page']['#pre_render'][] = [TitleBand::class, 'prepare'];
+}

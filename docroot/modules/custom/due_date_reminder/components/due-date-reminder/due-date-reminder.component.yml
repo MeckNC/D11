@@ -1,0 +1,31 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: 'Due date reminder'
+status: stable
+description: 'The next deadline with a date tile and days left (recounted in the browser), primary and secondary buttons and rich text late details, plus an upcoming list; or a compact banner. Works without JavaScript.'
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once
+props:
+  type: object
+  required: [id, layout]
+  properties:
+    id: { type: string }
+    title: { type: string }
+    title_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    heading_classes: { type: string }
+    sub_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    intro: { type: string }
+    layout: { type: string, enum: ['card', 'banner'] }
+    color: { type: string, enum: ['purple', 'logo-blue', 'teal', 'block'], description: 'Accent modifier; block = a palette pick in block_style (--meck-block-accent, 1.2.0).' }
+    block_style:
+      type: string
+      description: 'Inline --meck-block-* variables for non-default palette picks only (theme-independent roles), or empty.'
+    background_class: { type: string }
+    next: { type: ['object', 'null'], description: 'label, iso, date_text, month, day, year, days, num, unit, description (filtered HTML), late (filtered HTML), buttons, link' }
+    upcoming: { type: array }
+    list_heading: { type: string }
+    late_label: { type: string }
+    empty_text: { type: string }
+    today: { type: string }
+    strings: { type: object }

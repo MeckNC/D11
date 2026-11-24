@@ -1,0 +1,36 @@
+{
+    "name": "drupal/navigation_plus",
+    "description": "A unified UI for a variety of page building tools.",
+    "type": "drupal-module",
+    "homepage": "https://drupal.org/project/navigation_plus",
+    "authors": [
+        {
+            "name": "Tim Bozeman",
+            "homepage": "https://bozeman.engineering",
+            "role": "Maintainer"
+        },
+        {
+            "name": "See other contributors",
+            "homepage": "https://www.drupal.org/node/3427190/committers"
+        }
+    ],
+    "support": {
+        "issues": "https://drupal.org/project/issues/navigation_plus",
+        "source": "https://cgit.drupalcode.org/navigation_plus"
+    },
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "drupal/twig_events": "^1.0",
+        "drupal/tempstore_plus": "^1.0"
+    },
+    "require-dev": {
+        "drupal/plus_suite": "^1.1"
+    },
+    "suggest": {
+        "drupal/edit_plus": "The Edit+ tool provides radical inline editing!",
+        "drupal/lb_plus": "The Layout Builder+ tools are a drop in replacement for the Layout Builder UI."
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "abandoned": "drupal/daedalus"
+}

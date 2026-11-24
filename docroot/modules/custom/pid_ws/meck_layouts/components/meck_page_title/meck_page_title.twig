@@ -1,0 +1,27 @@
+{%- if not hide_title|default(false) -%}
+  {{- attach_library('meck_layouts/sections') -}}
+  {%- set attributes = (attributes ?? create_attribute()).removeAttribute('data-component-id').addClass('meck-page-title') -%}
+  {%- set header_attributes = create_attribute({'class': ['meck-node-title']}) -%}
+  {%- set band_attributes = show_header|default(false) ? header_attributes : attributes -%}
+  {%- set color = meck_page_title_band_color(color_ref|default('')) -%}
+  {%- if color -%}
+    {{- attach_library('meck_page_title_color/title') -}}
+    {%- set style = (band_attributes.style ?? '')|trim('; ', 'right') -%}
+    {%- set band_style = '--meck-title-band-background: ' ~ color.hex ~ '; --meck-title-band-foreground: ' ~ color.foreground.text -%}
+    {%- set band_attributes = band_attributes.addClass('meck-title-band').setAttribute('style', style ? style ~ '; ' ~ band_style : band_style) -%}
+  {%- endif -%}
+  {%- if show_header|default(false) -%}
+    <header{{ header_attributes }}>
+      <h1{{ attributes }}>{{ title }}</h1>
+      {#- Print the rendered slot, not a trimmed string, so filtered markup is not escaped. -#}
+      {%- set summary_markup = (summary_content ?? '')|render -%}
+      {% if summary_markup|trim is not same as('') %}
+        {{ summary_markup }}
+      {% elseif (summary ?? '') is not same as('') %}
+        <p class="meck-node-title__summary">{{ summary }}</p>
+      {% endif %}
+    </header>
+  {%- else -%}
+    <h1{{ band_attributes }}>{{ title }}</h1>
+  {%- endif -%}
+{%- endif -%}

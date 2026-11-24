@@ -1,0 +1,76 @@
+{#
+/**
+ * @file
+ * Due date reminder. The days-left text is rendered by the server and
+ * recounted in the browser (due-date-reminder.js), so a cached page still
+ * shows the right number of days.
+ */
+#}
+{% set has_title = title is not empty %}
+<section{{ attributes.addClass('ddr', 'ddr--' ~ layout, 'ddr--c-' ~ color, background_class ?: 'ddr--bg-none', background_class)|without('id') }} id="{{ id }}"{% if block_style %} style="{{ block_style }}"{% endif %}{% if has_title %} aria-labelledby="{{ id }}-t"{% else %} aria-label="{{ next ? next.label : 'Due dates'|t }}"{% endif %} data-ddr data-ddr-today="{{ today }}" data-ddr-one="{{ strings.one }}" data-ddr-many="{{ strings.many }}" data-ddr-due-today="{{ strings.today }}" data-ddr-past="{{ strings.past }}">
+  <div class="ddr__wrap">
+  {% if layout == 'banner' %}
+    <div class="ddr__banner">
+      <svg class="ddr__icon" aria-hidden="true" focusable="false" width="40" height="40" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2"/></svg>
+      <div class="ddr__banner-text">
+        {% if has_title %}<{{ title_level }} id="{{ id }}-t" class="ddr__banner-title{{ heading_classes ? ' ' ~ heading_classes }}">{{ title }}</{{ title_level }}>{% endif %}
+        {% if next %}
+          <p class="ddr__banner-line"><strong>{{ next.label }}</strong> {{ 'is due'|t }} <time datetime="{{ next.iso }}">{{ next.date_text }}</time>. <span class="ddr__banner-count" data-ddr-count data-ddr-date="{{ next.iso }}"><span data-ddr-num>{{ next.num }}</span>{% if next.num %} {% endif %}<span data-ddr-unit>{{ next.unit }}</span>.</span></p>
+        {% else %}
+          <p class="ddr__banner-line">{{ empty_text }}</p>
+        {% endif %}
+      </div>
+      {% if next and (next.buttons or next.link) %}
+        <div class="ddr__buttons ddr__banner-actions">
+          {% for b in next.buttons %}<a class="{{ b.classes }}" href="{{ b.url }}"{% if b.style %} style="{{ b.style }}"{% endif %}>{{ b.text }}</a>{% endfor %}
+          {% if next.link %}<a class="ddr__banner-link" href="{{ next.link.url }}">{{ next.link.text }}</a>{% endif %}
+        </div>
+      {% endif %}
+    </div>
+  {% else %}
+    {% if has_title %}
+      <div class="ddr__head{{ 'meckco-heading-text-align--center' in heading_classes ? ' ddr__head--center' }}">
+        <{{ title_level }} id="{{ id }}-t" class="ddr__title{{ heading_classes ? ' ' ~ heading_classes }}">{{ title }}</{{ title_level }}>
+      </div>
+    {% endif %}
+    {% if intro %}<p class="ddr__intro">{{ intro|nl2br }}</p>{% endif %}
+    {% if next %}
+      <div class="ddr__hero">
+        <div class="ddr__tile" aria-hidden="true"><span class="ddr__tile-m">{{ next.month }}</span><span class="ddr__tile-d">{{ next.day }}</span><span class="ddr__tile-y">{{ next.year }}</span></div>
+        <div class="ddr__main">
+          <p class="ddr__kicker">{{ 'Next deadline'|t }}</p>
+          <{{ sub_level }} class="ddr__what">{{ next.label }}</{{ sub_level }}>
+          <p class="ddr__when">{{ 'Due'|t }} <time datetime="{{ next.iso }}">{{ next.date_text }}</time></p>
+          {% if next.description %}<div class="ddr__details">{{ next.description }}</div>{% endif %}
+          {% if next.buttons %}
+            <div class="ddr__buttons">
+              {% for b in next.buttons %}<a class="{{ b.classes }}" href="{{ b.url }}"{% if b.style %} style="{{ b.style }}"{% endif %}>{{ b.text }}</a>{% endfor %}
+            </div>
+          {% endif %}
+        </div>
+        <p class="ddr__count{{ next.num ? '' : ' ddr__count--today' }}" data-ddr-count data-ddr-date="{{ next.iso }}"><span class="ddr__num" data-ddr-num>{{ next.num }}</span>{% if next.num %} {% endif %}<span class="ddr__unit" data-ddr-unit>{{ next.unit }}</span></p>
+      </div>
+      {% if next.late %}
+        <details class="ddr__late">
+          <summary>{{ late_label }}</summary>
+          <div class="ddr__late-body">{{ next.late }}</div>
+        </details>
+      {% endif %}
+    {% else %}
+      <p class="ddr__empty">{{ empty_text }}</p>
+    {% endif %}
+    {% if upcoming %}
+      <{{ sub_level }} class="ddr__list-h">{{ list_heading }}</{{ sub_level }}>
+      <ul class="ddr__list">
+        {% for d in upcoming %}
+          <li class="ddr__item" data-ddr-item>
+            <time class="ddr__item-when" datetime="{{ d.iso }}">{{ d.short }}, {{ d.year }}</time>
+            <span class="ddr__item-label">{{ d.label }}</span>
+            <span class="ddr__badge" data-ddr-count data-ddr-date="{{ d.iso }}"><span data-ddr-num>{{ d.num }}</span>{% if d.num %} {% endif %}<span data-ddr-unit>{{ d.unit }}</span></span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endif %}
+  </div>
+</section>

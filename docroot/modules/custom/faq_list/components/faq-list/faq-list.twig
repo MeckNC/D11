@@ -1,0 +1,92 @@
+{#
+/**
+ * @file
+ * FAQ list: every answer is visible (no accordion). The filter box, count and
+ * no match message are hidden until faq-list.js runs; without JavaScript
+ * every question shows and the topic links still jump.
+ */
+#}
+{% set has_title = title is not empty %}
+{% set top_target = has_title ? id ~ '-t' : id %}
+{% macro parts(ps) %}{% for p in ps %}{% if p.url %}<a href="{{ p.url }}">{{ p.text }}</a>{% else %}{{ p.text }}{% endif %}{% endfor %}{% endmacro %}
+{% if block_style %}{% set attributes = attributes.setAttribute('style', block_style) %}{% endif %}
+<section{{ attributes.addClass('faq', background_class ?: 'faq--bg-none', background_class)|without('id') }} id="{{ id }}" data-faq data-faq-total="{{ total }}"{% if deep_links %} data-faq-deep{% endif %}{% if has_title %} aria-labelledby="{{ id }}-t"{% else %} aria-label="{{ 'Frequently asked questions'|t }}" tabindex="-1"{% endif %}>
+  <div class="faq__wrap">
+    {% if has_title %}
+      <div class="faq__head{{ 'meckco-heading-text-align--center' in heading_classes ? ' faq__head--center' }}">
+        <{{ title_level }} id="{{ id }}-t" class="faq__title{{ heading_classes ? ' ' ~ heading_classes }}" tabindex="-1">{{ title }}</{{ title_level }}>
+      </div>
+    {% endif %}
+    {% if intro %}<p class="faq__intro">{{ intro|nl2br }}</p>{% endif %}
+    {% if reviewed %}<p class="faq__reviewed">{{ 'Last reviewed:'|t }} <time datetime="{{ reviewed.iso }}">{{ reviewed.text }}</time></p>{% endif %}
+    {% if show_filter %}
+      <div class="faq__tools" data-faq-tools hidden>
+        <div class="faq__search" role="search" aria-labelledby="{{ id }}-ql">
+          <label class="faq__label" id="{{ id }}-ql" for="{{ id }}-q">{{ filter_label }}</label>
+          {% if filter_hint %}<p class="faq__hint" id="{{ id }}-qh">{{ filter_hint }}</p>{% endif %}
+          <div class="faq__field">
+            <svg class="faq__search-icon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg>
+            <input class="faq__input" type="search" id="{{ id }}-q" data-faq-q autocomplete="off" spellcheck="false" aria-controls="{{ id }}-list"{% if filter_hint %} aria-describedby="{{ id }}-qh"{% endif %}>
+          </div>
+        </div>
+        <p class="faq__count" data-faq-count role="status">{% trans %}Showing 1 question{% plural total %}Showing all {{ total }} questions{% endtrans %}</p>
+      </div>
+    {% endif %}
+    {% if show_topics %}
+      <nav class="faq__topics" aria-label="{{ has_title ? 'Topics in @title'|t({'@title': title}) : 'FAQ topics'|t }}">
+        <ul class="faq__chips">
+          {% for g in groups %}
+            <li data-faq-chip="{{ g.id }}"><a href="#{{ g.id }}-h">{{ g.title }} <span class="faq__chip-n">(<span data-faq-chip-n>{{ g.questions|length }}</span><span class="faq-vh"> {{ g.questions|length == 1 ? 'question'|t : 'questions'|t }}</span>)</span></a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+    {% endif %}
+    {% if show_filter %}
+      <div class="faq__none" data-faq-none hidden>
+        <p>{{ none_text }}</p>
+        <p class="faq__none-actions"><button type="button" class="faq__linkbtn" data-faq-clear>{{ 'Clear the filter'|t }}</button>{% if help %}<a href="{{ help.url }}">{{ help.link_text }}</a>{% endif %}</p>
+      </div>
+    {% endif %}
+    <div class="faq__list" id="{{ id }}-list">
+      {% for g in groups %}
+        <div class="faq__group" data-faq-group="{{ g.id }}">
+          {% if g.title %}<{{ topic_level }} class="faq__topic" id="{{ g.id }}-h" tabindex="-1">{{ g.title }}</{{ topic_level }}>{% endif %}
+          {% for q in g.questions %}
+            <div class="faq__qa" data-faq-item>
+              {% if deep_links %}
+                <div class="faq__q-row">
+                  <{{ question_level }} class="faq__q" id="{{ q.id }}" data-faq-anchor tabindex="-1"><span class="faq__q-mark" aria-hidden="true">{{ 'Q'|t }}</span><span class="faq__q-text" data-faq-text>{{ q.question }}</span></{{ question_level }}>
+                  <div class="faq__copy-wrap" data-faq-copy-wrap hidden>
+                    <button type="button" class="{{ copy_classes|default('usa-button usa-button--outline faq__copy') }}"{% if copy_style %} style="{{ copy_style }}"{% endif %} data-faq-copy aria-describedby="{{ q.id }}">{{ icons.link }}{{ icons.check }}<span class="faq-vh">{{ 'Copy link to this question'|t }}</span></button>
+                    <span class="faq__copied" data-faq-copied role="status"></span>
+                  </div>
+                </div>
+              {% else %}
+                <{{ question_level }} class="faq__q" id="{{ q.id }}"><span class="faq__q-mark" aria-hidden="true">{{ 'Q'|t }}</span><span class="faq__q-text" data-faq-text>{{ q.question }}</span></{{ question_level }}>
+              {% endif %}
+              <div class="faq__a{{ q.html is not null ? ' faq__a--rich' }}" data-faq-text>{% if q.html is not null %}{{ q.html }}{% else %}
+
+                {% for b in q.blocks %}
+                  {% if b.type == 'ul' %}
+                    <ul>{% for it in b.items %}<li>{{ _self.parts(it) }}</li>{% endfor %}</ul>
+                  {% else %}
+                    <p>{% for line in b.lines %}{{ _self.parts(line) }}{% if not loop.last %}<br>{% endif %}{% endfor %}</p>
+                  {% endif %}
+                {% endfor %}{% endif %}
+              </div>
+            </div>
+          {% endfor %}
+          {% if show_top %}
+            <p class="faq__top"><a href="#{{ top_target }}">{{ 'Back to top'|t }}<span class="faq-vh"> {{ has_title ? 'of @title'|t({'@title': title}) : 'of the questions'|t }}</span></a></p>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    {% if help %}
+      <div class="faq__help">
+        {% if help.text %}<p class="faq__help-text">{{ help.text }}</p>{% endif %}
+        <a class="{{ help.classes }}" href="{{ help.url }}"{% if help.style %} style="{{ help.style }}"{% endif %}>{{ help.link_text }}</a>
+      </div>
+    {% endif %}
+  </div>
+</section>

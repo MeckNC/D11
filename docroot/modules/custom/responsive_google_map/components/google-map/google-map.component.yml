@@ -1,0 +1,66 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Google map
+status: stable
+group: Content
+description: >-
+  Accessible, responsive Google Maps embed: a "Skip map" link, an iframe with
+  a required title (or a click-to-load placeholder), and the location as text
+  with "Open in Google Maps" and "Get directions" links. Sizing uses an aspect
+  ratio or a preset fixed height, so it fits any Layout Builder column.
+  Usually rendered via \Drupal\responsive_google_map\MapRenderer, which
+  validates the input and builds the embed URL.
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once
+    - core/drupal.announce
+props:
+  type: object
+  required:
+    - id
+    - title
+    - src
+  properties:
+    id:
+      type: string
+      title: HTML ID
+      description: Unique ID; prefix for the skip link target and other IDs.
+      examples: ['rgm-1a2b3c4d5e']
+    title:
+      type: string
+      title: Map title
+      description: Accessible name of the iframe, e.g. "Map of Mecklenburg County Government Center".
+      examples: ['Map of Mecklenburg County Government Center']
+    src:
+      type: string
+      title: Embed URL
+      description: Validated https://www.google.com/maps embed URL (built by MapRenderer, never editor HTML).
+      pattern: '^https://www\.google\.com/maps(/embed)?(/v1/place)?\?'
+    location:
+      type: string
+      title: Location text
+      description: Plain text address or place name shown below the map (line breaks kept).
+    open_url:
+      type: string
+      title: Open in Google Maps URL
+      pattern: '^(https://www\.google\.com/maps.*)?$'
+    directions_url:
+      type: string
+      title: Get directions URL
+      description: Empty to hide the link.
+      pattern: '^(https://www\.google\.com/maps/dir/.*)?$'
+    aspect:
+      type: string
+      title: Shape
+      enum: ['16x9', '4x3', '1x1', '21x9', fixed]
+      default: '16x9'
+    height:
+      type: integer
+      title: Fixed height (px)
+      enum: [300, 400, 450, 500, 600]
+      default: 450
+    click_to_load:
+      type: boolean
+      title: Click to load
+      description: Show a placeholder with a "Load interactive map" button; nothing is requested from Google until it is pressed.
+      default: false

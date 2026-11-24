@@ -1,0 +1,5 @@
+interactive_timeline.settings:
+  title: 'Interactive Timeline'
+  description: 'Choose the image picker for Interactive Timeline blocks.'
+  parent: system.admin_config_media
+  route_name: interactive_timeline.settings

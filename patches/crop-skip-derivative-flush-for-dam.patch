@@ -1,0 +1,21 @@
+diff --git a/src/Entity/Crop.php b/src/Entity/Crop.php
+index a534755..e57a1a8 100644
+--- a/src/Entity/Crop.php
++++ b/src/Entity/Crop.php
+@@ -406,6 +406,16 @@ class Crop extends ContentEntityBase implements CropInterface {
+    * @see image_path_flush
+    */
+   protected function imageStylePathFlush(): void {
++    // Skip flushing derivatives for Acquia DAM cloud-hosted assets.
++    // DAM assets don't have local derivative caches since they're served from CDN.
++    // Attempting to flush them triggers crop entity lookup errors for styled URIs.
++    if (strpos($this->uri->value, 'acquia-dam://') === 0) {
++      \Drupal::logger('crop')->debug(
++        'Skipping derivative flush for DAM asset: @uri',
++        ['@uri' => $this->uri->value]
++      );
++      return;
++    }
+     $styles = $this->entityTypeManager()
+       ->getStorage('image_style')
+       ->loadByProperties([

@@ -1,0 +1,16 @@
+name: 'Navigation +'
+type: module
+description: 'A standardized UI for a suite of tool based modules.'
+package: 'Page Building'
+core_version_requirement: ^11
+lifecycle: deprecated
+lifecycle_link: 'https://www.drupal.org/project/daedalus'
+dependencies:
+  - drupal:navigation
+  - twig_events:twig_events
+  - tempstore_plus:tempstore_plus
+
+# Information added by Drupal.org packaging script on 2026-09-19
+version: '2.3.10'
+project: 'navigation_plus'
+datestamp: 1789854990

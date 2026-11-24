@@ -1,0 +1,6 @@
+<div class="meckco-person-header">
+  {% include '@molecules/content-header/person-header/person-header.twig' with {
+    title: content['#node_title'],
+    jobTitle: content['#job_title'],
+  } only %}
+</div>

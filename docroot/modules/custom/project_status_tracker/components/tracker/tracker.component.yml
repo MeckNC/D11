@@ -1,0 +1,100 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Project status tracker
+status: stable
+description: 'Capital project status: phase stepper, updates, documents, key facts and an optional image. Documents from the Media Library, grouped by phase, each list folding (module library project_status_tracker/collapse; without JavaScript every list shows).'
+props:
+  type: object
+  required: [id]
+  properties:
+    bar_style: { type: string, pattern: '^(--[a-z-]+: var\(--meck-[a-z0-9-]+, #[0-9a-f]{6}\)(; )?)*$', description: 'Card top bar color (1.2.9); empty for the default. Since the theme-independent roles release it may also carry --meck-block-* variables for palette picks.' }
+    id: { type: string }
+    heading: { type: string }
+    heading_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    heading_classes: { type: string, description: 'Subheading atom classes from HeadingSettingsTrait::headingProps().' }
+    panel_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    item_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    tag: { type: string }
+    summary: { type: string, description: 'Filtered HTML from the text format.' }
+    badge: { type: string, description: 'Current phase name, or empty.' }
+    phases_heading: { type: string }
+    updates_heading: { type: string }
+    docs_heading: { type: string }
+    facts_heading: { type: string }
+    phases:
+      type: array
+      items:
+        type: object
+        properties:
+          key: { type: string }
+          name: { type: string }
+          status: { type: string, enum: ['done', 'current', 'upcoming'] }
+          date_text: { type: string }
+          docs: { type: integer }
+    updates:
+      type: array
+      items:
+        type: object
+        properties:
+          date: { type: string }
+          date_display: { type: string }
+          title: { type: string }
+          text: { type: string }
+          link_text: { type: string }
+          link_url: { type: string }
+    docs_collapsed: { type: boolean, description: '1.2.0: Documents at page load is Closed (lists start folded when JavaScript runs).' }
+    documents:
+      # 1.1.0: groups of documents, one per phase that has documents, then
+      # documents with no phase (heading "Other documents", or no heading).
+      type: array
+      items:
+        type: object
+        properties:
+          key: { type: string }
+          heading: { type: string }
+          current: { type: boolean }
+          items:
+            type: array
+            items:
+              type: object
+              properties:
+                title: { type: string }
+                url: { type: string }
+                type: { type: string }
+                size: { type: string }
+                icon: { type: string }
+                family: { type: string }
+                date: { type: string }
+                date_display: { type: string }
+    fa:
+      type: boolean
+      description: 'Font Awesome is available (meck theme icon-fa).'
+    facts:
+      type: array
+      items:
+        type: object
+        properties:
+          label: { type: string }
+          lines: { type: array, items: { type: string } }
+          links:
+            type: array
+            items:
+              type: object
+              properties:
+                text: { type: string }
+                url: { type: string }
+    image:
+      type: ['object', 'null']
+      properties:
+        src: { type: string }
+        width: { type: ['integer', 'null'] }
+        height: { type: ['integer', 'null'] }
+        alt: { type: string }
+        srcset: { type: string }
+        label: { type: string }
+    image_caption: { type: string }
+    image_link_text: { type: string }
+    image_link_url: { type: string }
+    last_updated: { type: string }
+    last_updated_display: { type: string }
+    note: { type: string }
+    background: { type: string, enum: ['faded-purple', 'white', 'none', 'palette'], description: 'palette = a MeckNC Colors pick (--meck-block-bg in the root style, 1.3.0).' }

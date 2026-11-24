@@ -1,0 +1,5 @@
+services:
+  preparedness_checklist.layout_builder_preview:
+    class: Drupal\preparedness_checklist\EventSubscriber\LayoutBuilderPreviewSubscriber
+    tags:
+      - { name: event_subscriber }

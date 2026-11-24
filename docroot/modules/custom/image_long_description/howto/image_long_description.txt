@@ -1,0 +1,32 @@
+How to add and update the Image with long description component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add an Image with long description to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Image with long in the filter box, and pick Image with long description.
+
+3. Admin label and Title and intro
+The first field is Admin label, editors only. Title and intro is already open. Give the figure a short title, and keep the heading level at H2 unless your page needs something different. The optional tag is a short label, like Example data. You can add a one-line intro.
+
+4. The image
+Under Image, choose Add media, and pick the image from the DAM. This example uses a CMPD division map.
+
+5. Image title, alternative text, and caption
+Give the image a short title. Alternative text can use the image's own alt text, or you can write alt text for this block only. For a map, write a short line that says what it is, and that the full description follows. The caption can hold a figure number.
+
+6. Long description
+The long description should say everything the image shows. Visitors open it with the button text. This example keeps the default, Text description of this image. You can leave Show the description open when the page loads turned off.
+
+7. Data table
+A data table is optional, and it helps people who want the figures in a table. Give the table a title, then paste the cells, with a pipe between each cell. The first row is the column headings.
+
+8. Display and Add block
+Display, Collapsible, and Hide this component from visitors stay at their defaults. When you're done, choose Add block.
+
+9. Save
+Check the preview. Then choose Save. Saving doesn't publish the page.
+
+10. Check the result
+Now view the page. Here's the image, the caption, and the text description visitors can open. You'll also see the table. That's it. Your Image with long description is ready.
+

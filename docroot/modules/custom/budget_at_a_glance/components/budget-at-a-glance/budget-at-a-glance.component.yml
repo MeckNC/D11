@@ -1,0 +1,29 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: 'Budget at a glance'
+status: stable
+description: 'A budget total in a stat card and a chart card with brand-color horizontal bars (text labels beside each bar), a data table (visible or in a disclosure) and buttons.'
+props:
+  type: object
+  required: [id, rows]
+  properties:
+    bar_style: { type: string, pattern: '^(--[a-z-]+: var\(--meck-[a-z0-9-]+, #[0-9a-f]{6}\)(; )?)*$', description: 'Card top bar color (1.1.7); empty for the default. Since the theme-independent roles release it may also carry --meck-block-* variables for palette picks.' }
+    id: { type: string }
+    title: { type: string }
+    title_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    heading_classes: { type: string }
+    sub_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    intro: { type: string }
+    background_class: { type: string }
+    total_label: { type: string }
+    total: { type: string }
+    chart_heading: { type: string }
+    caption: { type: string }
+    column_label: { type: string }
+    summary: { type: string }
+    rows: { type: array, description: 'name, pattern, width, share, share_table, amount {text, sr}, amount_full' }
+    total_full: { type: string }
+    total_share: { type: string }
+    other: { type: ['object', 'null'] }
+    table: { type: string, enum: ['closed', 'open', 'visible'] }
+    buttons: { type: array }
+    fa: { type: boolean, description: 'TRUE when the meck theme icon-fa library (Font Awesome) is loaded.' }

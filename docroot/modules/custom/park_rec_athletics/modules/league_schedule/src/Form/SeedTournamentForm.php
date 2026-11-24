@@ -1,0 +1,236 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\league_schedule\Form;
+
+use Drupal\Core\Database\Connection;
+use Drupal\Core\Form\FormBase;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
+use Drupal\league_schedule\LeagueAccess;
+use Drupal\league_schedule\LeagueStorage;
+use Drupal\league_schedule\Standings;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+
+/**
+ * Seeds a tournament from the league standings.
+ *
+ * Only shown when the tournament_bracket module is enabled; uses its public
+ * seedFromStandings() service method. Re-seeding is allowed until a
+ * tournament game has a score (the tournament module enforces this).
+ */
+class SeedTournamentForm extends FormBase {
+
+  public function __construct(
+    protected LeagueStorage $storage,
+    protected Standings $standings,
+    protected LeagueAccess $access,
+    protected Connection $database,
+    protected ?object $tournamentStorage,
+  ) {}
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container): static {
+    return new static(
+      $container->get('league_schedule.storage'),
+      $container->get('league_schedule.standings'),
+      $container->get('league_schedule.access'),
+      $container->get('database'),
+      $container->has('tournament_bracket.storage') ? $container->get('tournament_bracket.storage') : NULL,
+    );
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getFormId(): string {
+    return 'league_schedule_seed_form';
+  }
+
+  /**
+   * The tournament storage service.
+   */
+  protected function tournaments(): object {
+    return $this->tournamentStorage;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function buildForm(array $form, FormStateInterface $form_state, ?array $league_schedule_league = NULL): array {
+    $league = $this->storage->load($league_schedule_league['id'], TRUE);
+    $form_state->set('league_id', $league['id']);
+    $form['#attached']['library'][] = 'league_schedule/admin';
+    if (!$this->access->seedingAvailable() || !$this->tournamentStorage) {
+      $form['off'] = ['#markup' => '<p>' . $this->t('Turn on the Tournament Bracket module to seed tournaments from standings.') . '</p>'];
+      return $form;
+    }
+    if (!empty($league['archived'])) {
+      $form['archived'] = ['#markup' => '<p>' . $this->t('This league is archived. Restore it to seed a tournament.') . '</p>'];
+      return $form;
+    }
+    $rows = $this->standings->compute($league);
+    $count = count($rows);
+    if ($count < 2) {
+      $form['few'] = ['#markup' => '<p>' . $this->t('A league needs at least 2 teams to seed a tournament.') . '</p>'];
+      return $form;
+    }
+    $played = count(array_filter($league['games'], [LeagueStorage::class, 'isScored']));
+    $remaining = count($league['games']) - $played;
+    $form['intro'] = [
+      '#markup' => '<p>' . $this->t('Teams are seeded in standings order: first place is seed 1. You can seed again until a tournament game has a score.') . '</p>'
+        . ($remaining ? '<p class="messages messages--warning">' . $this->formatPlural($remaining, '1 league game has no score yet. The standings may still change.', '@count league games have no score yet. The standings may still change.') . '</p>' : ''),
+    ];
+
+    $options = ['new' => $this->t('Create a new tournament')];
+    $locked = [];
+    $q = $this->database->select('tournament_bracket_tournament', 't')
+      ->fields('t', ['id', 'name', 'status'])
+      ->condition('sport_tid', $league['sport_tid'])
+      ->condition('age_group_tid', $league['age_group_tid'])
+      ->condition('status', 'finished', '<>')
+      ->orderBy('name');
+    // 1.1.0: never offer archived tournaments or another league's tournaments.
+    $schema = $this->database->schema();
+    if ($schema->fieldExists('tournament_bracket_tournament', 'archived')) {
+      $q->condition('archived', 0);
+    }
+    if ($schema->fieldExists('tournament_bracket_tournament', 'league_id')) {
+      $q->condition('league_id', [0, $league['id']], 'IN');
+    }
+    foreach ($q->execute() as $t) {
+      $isLocked = $this->tournaments()->isLocked((int) $t->id);
+      $options[(int) $t->id] = $isLocked
+        ? $this->t('@name (locked: a game has a score)', ['@name' => $t->name])
+        : $this->t('@name (replace its teams)', ['@name' => $t->name]);
+      if ($isLocked) {
+        $locked[] = (int) $t->id;
+      }
+    }
+    $form['target'] = [
+      '#type' => 'radios',
+      '#title' => $this->t('Tournament'),
+      '#options' => $options,
+      '#default_value' => 'new',
+      '#description' => $this->t('Tournaments for the same sport and age group that are not finished.'),
+    ];
+    foreach ($locked as $id) {
+      $form['target'][$id]['#disabled'] = TRUE;
+    }
+    $form['name'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('New tournament name'),
+      '#maxlength' => 128,
+      '#default_value' => $this->t('@league Playoffs', ['@league' => $league['name']]),
+      '#states' => ['visible' => [':input[name="target"]' => ['value' => 'new']]],
+    ];
+    $sizes = [];
+    for ($n = 2; $n <= min(32, $count); $n++) {
+      $sizes[$n] = $n === $count ? $this->t('All @n teams', ['@n' => $n]) : $this->t('Top @n teams', ['@n' => $n]);
+    }
+    $form['size'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Teams in the tournament'),
+      '#options' => $sizes,
+      '#default_value' => min(8, $count, 32),
+    ];
+    $preview = [];
+    foreach (array_slice($rows, 0, 32) as $i => $r) {
+      $preview[] = [$i + 1, $r['name'], $r['record']];
+    }
+    $form['preview'] = [
+      '#type' => 'table',
+      '#caption' => $this->t('Seed order from the current standings'),
+      '#header' => [$this->t('Seed'), $this->t('Team'), $this->t('Record')],
+      '#rows' => $preview,
+    ];
+    $form['actions'] = ['#type' => 'actions'];
+    $form['actions']['submit'] = [
+      '#type' => 'submit',
+      '#value' => $this->t('Seed tournament'),
+      '#button_type' => 'primary',
+      '#attributes' => ['class' => ['usa-button']],
+    ];
+    return $form;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function validateForm(array &$form, FormStateInterface $form_state): void {
+    if ($form_state->getValue('target') === 'new' && trim((string) $form_state->getValue('name')) === '') {
+      $form_state->setErrorByName('name', $this->t('Enter a name for the new tournament.'));
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function submitForm(array &$form, FormStateInterface $form_state): void {
+    $league = $this->storage->load((int) $form_state->get('league_id'), TRUE);
+    $size = (int) $form_state->getValue('size');
+    $seeds = array_map(
+      static fn($r) => ['name' => $r['name'], 'record' => $r['record']],
+      array_slice($this->standings->compute($league), 0, $size),
+    );
+    $target = $form_state->getValue('target');
+    $exceptionClass = '\Drupal\tournament_bracket\SeedingException';
+    try {
+      if ($target === 'new') {
+        $id = $this->tournaments()->save([
+          'name' => trim((string) $form_state->getValue('name')),
+          'sport_tid' => $league['sport_tid'],
+          'age_group_tid' => $league['age_group_tid'],
+          'season_tid' => $league['season_tid'],
+          'facility_tid' => 0,
+        ], array_column($seeds, 'name'));
+      }
+      else {
+        $id = (int) $target;
+      }
+      $this->tournaments()->seedFromStandings($id, $seeds, $league['name']);
+      // 1.1.0: remember which league the tournament came from, so it is
+      // archived and restored with the league.
+      if (method_exists($this->tournaments(), 'setLeague')) {
+        $this->tournaments()->setLeague($id, (int) $league['id']);
+      }
+    }
+    catch (\Exception $e) {
+      if (!($e instanceof $exceptionClass)) {
+        throw $e;
+      }
+      $messages = [
+        1 => $this->t('Only tournament admins can seed tournaments.'),
+        2 => $this->t('That tournament no longer exists.'),
+        3 => $this->t('Seeds are locked because a tournament game has a score.'),
+        4 => $this->t('The standings must list 2 to 32 teams with different names.'),
+      ];
+      $this->messenger()->addError($messages[$e->getCode()] ?? $this->t('The tournament could not be seeded.'));
+      $form_state->setRebuild();
+      return;
+    }
+    $t = $this->tournaments()->load($id, TRUE);
+    $this->storage->log($league['id'], NULL, 'seeding', (string) $this->t('Seeded tournament "@t" with the top @n teams.', [
+      '@t' => $t['name'] ?? '',
+      '@n' => count($seeds),
+    ]), array_map(
+      fn($i, $s) => [
+        'label' => (string) $this->t('Seed @n', ['@n' => $i + 1]),
+        'old' => '',
+        'new' => $s['name'] . ' (' . $s['record'] . ')',
+      ],
+      array_keys($seeds),
+      $seeds,
+    ));
+    $this->messenger()->addStatus($this->t('Tournament "@t" seeded with @n teams.', [
+      '@t' => $t['name'] ?? '',
+      '@n' => count($seeds),
+    ]));
+    $url = Url::fromRoute('tournament_bracket.games', ['tournament' => $id]);
+    $form_state->setRedirectUrl($url->access() ? $url : Url::fromRoute('league_schedule.standings_admin', ['league_schedule_league' => $league['id']]));
+  }
+
+}

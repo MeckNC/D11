@@ -1,0 +1,674 @@
+/**
+ * Responsive photo gallery.
+ *
+ * Colours: Mecklenburg County palette (meck theme) with WCAG AA fallbacks.
+ * All controls use solid fills; text contrast >= 4.5:1, control/focus
+ * contrast >= 3:1 (see README for the measured values).
+ *
+ * 1.3.1: Poppy red (#ef3e3d) is an accent only (thin bars and borders),
+ * never a background behind text. See "Buttons (1.3.1)" at the end.
+ */
+/* Theme-independent roles (1.4.0): reset here so a nested copy never inherits
+   its parent's colors; a section group class cascades in through
+   --meck-section-*; a block's own pick is an inline --meck-block-*. */
+.rpg {
+  --meck-block-primary: var(--meck-section-primary, var(--meck-county-2020-purple, #211746));
+  --meck-block-secondary: var(--meck-section-secondary, var(--meck-county-2020-teal, #00768a));
+  --meck-block-accent: var(--meck-block-primary, #211746);
+  --meck-block-bg: initial;
+  --meck-block-highlight: initial;
+  --meck-block-muted: #5d594d;
+  --rpg-accent: var(--meck-block-accent, #211746); /* meck primary purple; 16:1 with white */
+  --rpg-accent-hover: var(--meck-block-secondary, #00768a); /* meck teal; 5.3:1 with white */
+  --rpg-on-accent: #fff;
+  --rpg-text: #1b1b1b;
+  --rpg-muted: var(--meck-block-muted, #5d594d); /* 6.4:1 on #f5f5fa faded purple */
+  --rpg-focus: #0050d8; /* 6.7:1 on white, paired with a white inner ring */
+  --rpg-gap: 1rem;
+  --rpg-cols: var(--rpg-cols-narrow, 1);
+  --rpg-per-view: var(--rpg-pv-narrow, 1);
+  container-type: inline-size;
+  container-name: rpg;
+  margin-block: 1rem;
+  color: var(--rpg-text);
+}
+.rpg--theme-primary-color-teal,
+.rpg--theme-teal {
+  --rpg-accent: var(--meck-county-2020-teal, #00768a);
+  --rpg-accent-hover: var(--meck-county-2020-purple, #211746);
+}
+.rpg--theme-text-color-black,
+.rpg--theme-neutral {
+  --rpg-accent: #1b1b1b;
+  --rpg-accent-hover: #565c65;
+}
+/* A palette accent (1.4.0, at least 4.5:1 on white): hover is the same
+   color darkened, which only raises its contrast. */
+.rpg--theme-block {
+  --rpg-accent-hover: color-mix(in srgb, var(--rpg-accent) 75%, #000);
+}
+
+/* Medium and wide containers (narrow Layout Builder columns stay narrow). */
+@container rpg (min-width: 30rem) {
+  .rpg__list, .rpg__carousel { --rpg-cols: var(--rpg-cols-medium, 2); --rpg-per-view: var(--rpg-pv-medium, 1); }
+}
+@container rpg (min-width: 48rem) {
+  .rpg__list, .rpg__carousel { --rpg-cols: var(--rpg-cols-wide, 3); --rpg-per-view: var(--rpg-pv-wide, 1); }
+}
+
+/* Shared figure. */
+.rpg__list {
+  display: grid;
+  grid-template-columns: repeat(var(--rpg-cols), minmax(0, 1fr));
+  gap: var(--rpg-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rpg__item {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.rpg__item::before, .rpg__item::marker { content: none; }
+.rpg__figure {
+  margin: 0;
+  min-width: 0;
+}
+.rpg__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  background: #dfe1e2;
+}
+.rpg--aspect-square .rpg__img { aspect-ratio: 1 / 1; object-fit: cover; }
+.rpg--aspect-landscape .rpg__img { aspect-ratio: 4 / 3; object-fit: cover; }
+.rpg .rpg__caption {
+  margin-top: 0.5rem;
+  color: var(--rpg-text);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+/* Beat theme rules such as ".bg-meckco-color-faded-purple span". */
+.rpg .rpg__caption .rpg__caption-text { color: var(--rpg-text); }
+.rpg .rpg__caption .rpg__credit {
+  display: block;
+  color: var(--rpg-muted);
+  font-size: var(--meck-type-small-size, 0.875rem);
+}
+
+/* Lightbox trigger. */
+.rpg .rpg__open {
+  position: relative;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  outline-offset: 3px;
+}
+.rpg .rpg__open-hint {
+  position: absolute;
+  inset-block-end: 0.5rem;
+  inset-inline-end: 0.5rem;
+  display: inline-flex;
+  padding: 0.375rem;
+  border: 2px solid var(--rpg-on-accent);
+  border-radius: 0.25rem;
+  background: var(--rpg-accent);
+  color: var(--rpg-on-accent);
+  line-height: 0;
+}
+.rpg .rpg__open:hover .rpg__open-hint { background: var(--rpg-accent-hover); }
+
+/* Focus: 3px blue ring outside a 2px white ring, visible on light, dark and photo backgrounds. */
+.rpg a:focus-visible,
+.rpg button:focus-visible,
+.rpg-lightbox button:focus-visible {
+  outline: 3px solid var(--rpg-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* Buttons. */
+.rpg .rpg__btn,
+.rpg-lightbox .rpg__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.5rem 0.875rem;
+  border: 2px solid var(--rpg-accent);
+  border-radius: 0.25rem;
+  background: var(--rpg-accent);
+  color: var(--rpg-on-accent);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.rpg .rpg__btn span, .rpg-lightbox .rpg__btn span { color: inherit; }
+.rpg .rpg__btn:hover,
+.rpg-lightbox .rpg__btn:hover { background: var(--rpg-accent-hover); border-color: var(--rpg-accent-hover); }
+.rpg .rpg__btn[aria-disabled="true"] {
+  border-color: #565c65;
+  background: #fff;
+  color: var(--rpg-muted);
+  cursor: not-allowed;
+}
+.rpg__icon { flex: none; }
+
+/* Masonry: row-major (DOM order = reading order = focus order). gallery.js
+   sets each item's row span from its height; without JS it is a grid with
+   natural-height images. */
+.rpg--masonry .rpg__list { align-items: start; }
+.rpg--masonry.rpg--enhanced .rpg__list {
+  grid-auto-rows: 4px;
+  row-gap: 0;
+}
+.rpg--masonry.rpg--enhanced .rpg__item {
+  grid-row-end: span var(--rpg-span, 50);
+  padding-bottom: var(--rpg-gap);
+}
+
+/* Featured: the first image spans two columns and two rows when it fits. */
+.rpg--featured .rpg__list { --rpg-cols-min: 2; }
+.rpg__media { display: block; }
+@container rpg (min-width: 30rem) {
+  .rpg--featured .rpg__item--featured { grid-column: span 2; grid-row: span 2; }
+  /* The large image fills the height of the two thumbnail rows beside it. */
+  .rpg--featured .rpg__item--featured .rpg__figure { display: flex; flex-direction: column; height: 100%; }
+  .rpg--featured .rpg__item--featured .rpg__open { display: flex; flex: 1 1 auto; flex-direction: column; }
+  .rpg--featured .rpg__item--featured .rpg__media { position: relative; flex: 1 1 auto; min-height: 12rem; }
+  .rpg--featured .rpg__item--featured .rpg__img { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; object-fit: cover; }
+}
+.rpg--featured .rpg__item--featured .rpg__caption { font-size: 1rem; }
+@container rpg (max-width: 29.99rem) {
+  .rpg--featured .rpg__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rpg--featured .rpg__item--featured { grid-column: 1 / -1; }
+}
+
+/* Carousel. Without JS (no .rpg--enhanced) it is a grid of all slides. */
+.rpg__carousel { position: relative; }
+.rpg__track {
+  display: grid;
+  grid-template-columns: repeat(var(--rpg-cols), minmax(0, 1fr));
+  gap: var(--rpg-gap);
+}
+.rpg__controls, .rpg__picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.rpg__controls { margin-bottom: 0.75rem; }
+.rpg__controls .rpg__prev { margin-inline-start: auto; }
+.rpg__controls[hidden], .rpg__picker[hidden] { display: none; }
+.rpg--enhanced .rpg__viewport {
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+}
+.rpg--enhanced .rpg__track {
+  display: flex;
+  gap: 0;
+  transform: translateX(calc(var(--rpg-index, 0) * -100% / var(--rpg-per-view)));
+  transition: transform 0.45s ease;
+}
+.rpg--enhanced .rpg__slide {
+  flex: 0 0 calc(100% / var(--rpg-per-view));
+  box-sizing: border-box;
+  min-width: 0;
+  padding-inline: calc(var(--rpg-gap) / 2);
+}
+.rpg--enhanced .rpg__viewport { margin-inline: calc(var(--rpg-gap) / -2); }
+.rpg__picker { margin-top: 0.75rem; justify-content: center; }
+.rpg .rpg__dot {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+  border: 2px solid var(--rpg-accent);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--rpg-accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.rpg .rpg__dot span { color: inherit; }
+.rpg .rpg__dot[aria-current="true"] {
+  background: var(--rpg-accent);
+  color: var(--rpg-on-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.rpg__rotation .rpg__icon--play { display: none; }
+.rpg__rotation[data-rpg-state="paused"] .rpg__icon--play { display: block; }
+.rpg__rotation[data-rpg-state="paused"] .rpg__icon--pause { display: none; }
+
+/* Lightbox (native modal dialog: the page behind it is inert). */
+html.rpg-scroll-lock { overflow: hidden; }
+.rpg-lightbox {
+  box-sizing: border-box;
+  width: min(100vw - 1rem, 80rem);
+  max-width: none;
+  max-height: calc(100dvh - 1rem);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 2px solid #fff;
+  border-radius: 0.25rem;
+  background: #1b1b1b;
+  color: #fff;
+}
+.rpg-lightbox::backdrop { background: rgb(0 0 0 / 0.85); }
+.rpg-lightbox__inner { padding: 0.75rem 1rem 1rem; }
+.rpg-lightbox__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+.rpg-lightbox .rpg-lightbox__title {
+  flex: 1 1 12rem;
+  margin: 0;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.rpg-lightbox .rpg-lightbox__counter { margin: 0; color: #dfe1e2; font-size: 0.9375rem; }
+.rpg-lightbox .rpg__btn { border-color: #fff; }
+.rpg-lightbox a:focus-visible, .rpg-lightbox button:focus-visible { outline-color: #73b3e7; box-shadow: 0 0 0 2px #1b1b1b; }
+.rpg-lightbox .rpg-lightbox__figure { margin: 0; padding: 0; background: transparent; text-align: center; }
+.rpg-lightbox__img {
+  display: block;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  max-height: max(12rem, calc(100dvh - 17rem));
+  margin-inline: auto;
+  border-radius: var(--rpg-radius, 12px);
+  object-fit: contain;
+  touch-action: pan-y pinch-zoom;
+}
+.rpg-lightbox .rpg-lightbox__caption {
+  max-width: 60rem;
+  margin: 0.75rem auto 0;
+  padding: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 1rem;
+  font-style: normal;
+  line-height: 1.5;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.rpg-lightbox .rpg-lightbox__caption span { color: inherit; }
+.rpg-lightbox .rpg-lightbox__credit { display: block; color: #dfe1e2; font-size: var(--meck-type-small-size, 0.875rem); }
+.rpg-lightbox .rpg-lightbox__credit:empty, .rpg-lightbox .rpg-lightbox__caption-text:empty { display: none; }
+.rpg-lightbox__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: space-between;
+  margin-top: 0.75rem;
+}
+
+/* Reduced motion: no slide animation (autoplay is also disabled in JS). */
+@media (prefers-reduced-motion: reduce) {
+  .rpg--enhanced .rpg__track { transition: none; }
+}
+
+/* Windows High Contrast / forced colours. */
+@media (forced-colors: active) {
+  .rpg .rpg__btn, .rpg-lightbox .rpg__btn, .rpg .rpg__dot, .rpg .rpg__open-hint {
+    border-color: ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+  .rpg .rpg__dot[aria-current="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+  .rpg .rpg__btn[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
+  .rpg a:focus-visible, .rpg button:focus-visible, .rpg-lightbox button:focus-visible { outline-color: Highlight; }
+  .rpg-lightbox { border-color: CanvasText; }
+}
+
+/* Print: every image, no controls. */
+@media print {
+  .rpg__controls, .rpg__picker, .rpg__open-hint, .rpg-lightbox { display: none !important; }
+  .rpg--enhanced .rpg__viewport { overflow: visible; margin: 0; }
+  .rpg--enhanced .rpg__track {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    transform: none !important;
+  }
+  .rpg--enhanced .rpg__slide { padding: 0; }
+  .rpg--masonry.rpg--enhanced .rpg__list { grid-auto-rows: auto; row-gap: var(--rpg-gap); }
+  .rpg__item, .rpg__slide { break-inside: avoid; }
+}
+
+/*
+ * 1.3.0: Corner style. Rounded (12px, default, as in ravnur_live_stream and
+ * responsive_youtube_gallery 1.4.0) or Square. Photos, their focus ring
+ * (outlines follow border-radius) and the photo in the overlay.
+ */
+.rpg { --rpg-radius: 12px; }
+.rpg.rpg--square { --rpg-radius: 0; }
+.rpg .rpg__media { position: relative; border-radius: var(--rpg-radius); overflow: hidden; isolation: isolate; }
+.rpg .rpg__open { border-radius: var(--rpg-radius); }
+.rpg .rpg__open-hint { inset-block-end: 0.625rem; inset-inline-end: 0.625rem; border-radius: 0.5rem; }
+.rpg--square .rpg__open-hint { border-radius: 0.25rem; }
+.rpg--masonry .rpg__img, .rpg--aspect-natural .rpg__img { aspect-ratio: auto; object-fit: fill; }
+
+/* 1.3.0: number of photos above the gallery. #5d594d on white: 7.0:1. */
+.rpg .rpg-count {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0 0 1rem;
+  color: var(--meck-block-muted, #5d594d);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.rpg .rpg-count svg { flex: none; width: 1.125rem; height: 1.125rem; color: var(--meck-block-primary, #211746); }
+
+/* 1.3.0: Featured (large photo with thumbnails). */
+.rpg-feat__stage .rpg__figure { margin: 0; }
+.rpg-feat__stage .rpg__img { aspect-ratio: 16 / 9; object-fit: cover; }
+.rpg-feat__stage .rpg__caption { font-size: 1rem; }
+.rpg-feat__group[hidden], .js .rpg-feat__nojs { display: none; }
+.rpg-feat__nojs { margin-top: 1rem; }
+.rpg .rpg-feat__thumbs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+@container rpg (min-width: 48rem) {
+  .rpg .rpg-feat__thumbs { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.75rem; }
+}
+.rpg .rpg-feat__thumbs li { margin: 0; padding: 0; min-width: 0; }
+.rpg .rpg-feat__thumbs li::before, .rpg .rpg-feat__thumbs li::marker { content: none; }
+.rpg .rpg-feat__thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--rpg-radius) * 0.67);
+  background: none;
+  cursor: pointer;
+  line-height: 0;
+}
+.rpg .rpg-feat__thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: inherit;
+  background: #dfe1e2;
+}
+/* Chosen: thick purple frame plus the "Showing" label (not colour alone). */
+.rpg .rpg-feat__thumb[aria-pressed="true"] { box-shadow: 0 0 0 2px #fff, 0 0 0 5px var(--meck-block-primary, #211746); }
+.rpg .rpg-feat__thumb:focus-visible { outline: 3px solid var(--rpg-focus); outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
+.rpg .rpg-feat__thumb[aria-pressed="true"]:focus-visible { outline-offset: 6px; box-shadow: 0 0 0 2px #fff, 0 0 0 5px var(--meck-block-primary, #211746); }
+.rpg .rpg-feat__now {
+  position: absolute;
+  left: 0.375rem;
+  bottom: 0.375rem;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  background: var(--meck-block-primary, #211746);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.rpg .rpg-feat__now[hidden] { display: none; }
+
+/* 1.3.0: overlay details, as in the responsive_youtube_gallery 1.4.0 player. */
+.rpg-lightbox .usa-button svg { flex: none; width: 1.25rem; height: 1.25rem; }
+.rpg-lightbox__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 60rem;
+  margin: 0.75rem auto 0;
+}
+.rpg-lightbox__tools[hidden] { display: none; }
+.rpg-lightbox .usa-button--outline.usa-button--inverse,
+.rpg-lightbox .usa-button--outline.usa-button--inverse:visited {
+  background: transparent;
+  color: #fff;
+  box-shadow: inset 0 0 0 2px #fff;
+}
+.rpg-lightbox .usa-button--outline.usa-button--inverse:hover { color: #dfe1e2; box-shadow: inset 0 0 0 2px #dfe1e2; }
+.rpg-lightbox .rpg-dl__meta { font-weight: 400; text-transform: none; }
+.rpg-lightbox__nav { align-items: center; }
+.rpg-lightbox .rpg-lightbox__hint { flex: 1 1 14rem; margin: 0; text-align: center; color: #dfe1e2; font-size: 0.9375rem; }
+.rpg-lightbox__hint kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 0.3em;
+  border: 1px solid #dfe1e2;
+  border-bottom-width: 2px;
+  border-radius: 0.25rem;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+}
+.rpg-lightbox .rpg-lightbox__swipe { display: none; }
+.rpg-lightbox__peek {
+  display: block;
+  max-width: 16rem;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+}
+.rpg-lightbox__peek:empty { display: none; }
+.rpg-lightbox a:focus-visible, .rpg-lightbox button:focus-visible {
+  outline: 3px solid #73b3e7;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #1b1b1b;
+}
+/* Phones: the swipe tip replaces the keyboard tip; Previous and Next share the row. */
+@media (max-width: 30rem) {
+  .rpg-lightbox .rpg-lightbox__hint { display: none; }
+  .rpg-lightbox .rpg-lightbox__swipe { display: block; margin: 0.5rem 0 0; color: #dfe1e2; font-size: 0.9375rem; text-align: center; }
+  .rpg-lightbox__nav { flex-wrap: nowrap; }
+  .rpg-lightbox__nav .usa-button { flex: 1 1 0; min-width: 0; padding-inline: 0.5rem; }
+  .rpg-lightbox__peek { max-width: 9rem; font-size: 0.75rem; }
+  .rpg-lightbox__tools .usa-button { flex-wrap: wrap; justify-content: center; width: 100%; }
+  .rpg-lightbox .rpg-dl__meta { flex-basis: 100%; text-align: center; }
+}
+
+/* 1.3.0: editor-only missing alt text note and badge. #1b1b1b on #faf3d1: 15:1; on #ffbe2e: 10.5:1. */
+.rpg .rpg-alt-flag {
+  position: absolute;
+  top: 0.625rem;
+  left: 0.625rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.25rem;
+  background: #ffbe2e;
+  color: #1b1b1b;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.4;
+  box-shadow: 0 0 0 2px #1b1b1b;
+}
+.rpg .rpg-editor-note {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-left: 6px solid #ffbe2e;
+  background: #faf3d1;
+  color: #1b1b1b;
+  font-size: 0.95rem;
+}
+.rpg .rpg-editor-note svg { flex: none; margin-top: 0.125rem; }
+.rpg .rpg-editor-note p { margin: 0; color: #1b1b1b; }
+@media (forced-colors: active) {
+  .rpg .rpg-alt-flag, .rpg .rpg-feat__now { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
+  .rpg .rpg-feat__thumb[aria-pressed="true"] { outline: 4px solid Highlight; outline-offset: 2px; }
+  .rpg-lightbox .usa-button { border: 2px solid ButtonText; }
+}
+@media print {
+  .rpg-feat__group, .rpg-editor-note, .rpg-alt-flag { display: none !important; }
+  .js .rpg-feat__nojs { display: grid; }
+}
+
+/*
+ * Buttons (1.3.1). The gallery uses the site's USWDS button classes:
+ * usa-button usa-button--secondary for main actions (Previous, Next, Close)
+ * and usa-button--outline for secondary ones (Pause, Download). The meck
+ * theme fills --secondary with poppy red (#d93838) and turns the overlay
+ * buttons red on hover, so these rules keep red out of every button
+ * background in every state. Red is only the 4px bar under the overlay
+ * buttons. Corners are 12px.
+ *
+ * Contrast (text / background):
+ *   Carousel secondary: #fff on #211746 16.5:1, on #00768a 5.3:1, on #1b1b1b 17.2:1.
+ *   Carousel outline: #211746 on #fff 16.5:1 (teal 5.3:1, black 17.2:1).
+ *   Overlay secondary: #1b1b1b on #fff 17.2:1; hover #1b1b1b on #dfe1e2 13.1:1.
+ *   Overlay outline: #fff on #1b1b1b 17.2:1.
+ *   Red bar #ef3e3d next to #1b1b1b: 4.3:1 (non-text, 3:1 needed).
+ */
+.rpg { --rpg-btn-radius: 12px; --rpg-red: var(--meck-county-2020-poppy-red, #ef3e3d); }
+.rpg .usa-button.rpg__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  width: auto;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.5rem 0.875rem;
+  border: 0;
+  border-radius: var(--rpg-btn-radius);
+  font-size: 1rem;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.rpg .usa-button.usa-button--secondary.rpg__btn,
+.rpg .usa-button.usa-button--secondary.rpg__btn:visited,
+.rpg .usa-button.usa-button--secondary.rpg__btn:active,
+.rpg .usa-button.usa-button--secondary.rpg__btn.usa-button--active {
+  background-color: var(--rpg-accent);
+  color: var(--rpg-on-accent);
+  box-shadow: inset 0 0 0 2px var(--rpg-accent);
+}
+.rpg .usa-button.usa-button--secondary.rpg__btn:hover,
+.rpg .usa-button.usa-button--secondary.rpg__btn.usa-button--hover {
+  background-color: var(--rpg-accent-hover);
+  color: var(--rpg-on-accent);
+  box-shadow: inset 0 0 0 2px var(--rpg-accent-hover);
+  text-decoration: underline;
+}
+.rpg .usa-button.usa-button--outline.rpg__btn,
+.rpg .usa-button.usa-button--outline.rpg__btn:visited,
+.rpg .usa-button.usa-button--outline.rpg__btn:active {
+  background-color: #fff;
+  color: var(--rpg-accent);
+  box-shadow: inset 0 0 0 2px var(--rpg-accent);
+}
+.rpg .usa-button.usa-button--outline.rpg__btn:hover,
+.rpg .usa-button.usa-button--outline.rpg__btn.usa-button--hover {
+  background-color: #fff;
+  color: var(--rpg-accent);
+  box-shadow: inset 0 0 0 3px var(--rpg-accent);
+  text-decoration: underline;
+}
+.rpg .usa-button.rpg__btn[aria-disabled="true"],
+.rpg .usa-button.rpg__btn[aria-disabled="true"]:hover {
+  background-color: #fff;
+  color: var(--rpg-muted);
+  box-shadow: inset 0 0 0 2px #565c65;
+  text-decoration: none;
+  cursor: not-allowed;
+}
+.rpg .usa-button.rpg__btn span { color: inherit; }
+.rpg .rpg__dot { border-radius: var(--rpg-btn-radius); }
+
+/* Overlay buttons on the dark dialog. */
+.rpg-lightbox { border-radius: 12px; }
+.rpg-lightbox .usa-button.rpg-lightbox__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  width: auto;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-radius: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.rpg-lightbox .usa-button.usa-button--secondary.rpg-lightbox__btn,
+.rpg-lightbox .usa-button.usa-button--secondary.rpg-lightbox__btn:visited,
+.rpg-lightbox .usa-button.usa-button--secondary.rpg-lightbox__btn:active,
+.rpg-lightbox .usa-button.usa-button--secondary.rpg-lightbox__btn.usa-button--active {
+  background-color: #fff;
+  color: #1b1b1b;
+  box-shadow: inset 0 -4px 0 var(--meck-county-2020-poppy-red, #ef3e3d);
+}
+.rpg-lightbox .usa-button.usa-button--secondary.rpg-lightbox__btn:hover,
+.rpg-lightbox .usa-button.usa-button--secondary.rpg-lightbox__btn.usa-button--hover {
+  background-color: #dfe1e2;
+  color: #1b1b1b;
+  box-shadow: inset 0 -4px 0 var(--meck-county-2020-poppy-red, #ef3e3d);
+  text-decoration: underline;
+}
+.rpg-lightbox .usa-button.usa-button--outline.rpg-lightbox__btn,
+.rpg-lightbox .usa-button.usa-button--outline.rpg-lightbox__btn:visited,
+.rpg-lightbox .usa-button.usa-button--outline.rpg-lightbox__btn:active {
+  background-color: transparent;
+  color: #fff;
+  box-shadow: inset 0 0 0 2px #fff;
+}
+.rpg-lightbox .usa-button.usa-button--outline.rpg-lightbox__btn:hover {
+  background-color: transparent;
+  color: #fff;
+  box-shadow: inset 0 0 0 3px #fff;
+  text-decoration: underline;
+}
+.rpg-lightbox .usa-button.rpg-lightbox__btn span { color: inherit; }
+@media (max-width: 30rem) {
+  .rpg-lightbox__nav .usa-button.rpg-lightbox__btn { flex: 1 1 0; min-width: 0; padding-inline: 0.625rem; gap: 0.25rem; }
+  .rpg-lightbox__tools .usa-button.rpg-lightbox__btn { flex-wrap: wrap; width: 100%; }
+}
+@media (forced-colors: active) {
+  .rpg .usa-button.rpg__btn,
+  .rpg-lightbox .usa-button.rpg-lightbox__btn { border: 2px solid ButtonText; background: ButtonFace; color: ButtonText; }
+}

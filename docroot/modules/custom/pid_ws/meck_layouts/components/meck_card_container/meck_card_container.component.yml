@@ -1,0 +1,55 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck card container
+status: stable
+group: Meck components
+description: 'A contained section for cards with an optional header and footer.'
+props:
+  type: object
+  properties:
+    bg_color:
+      type: string
+      title: Background color
+      description: 'A Meck palette reference in group/key or group/key:dark-2 format. Leave empty for no background.'
+      default: ''
+    spacing_outer:
+      type: string
+      title: Outer spacing
+      enum: [remove, xs, sm, md, lg, xl]
+      default: remove
+      examples:
+        - remove
+    spacing_inner:
+      type: string
+      title: Inner spacing
+      enum: [remove, xs, sm, md, lg, xl]
+      default: remove
+      examples:
+        - remove
+    header_align:
+      type: string
+      title: Header alignment
+      enum: [center, left]
+      default: center
+      examples:
+        - center
+    width:
+      type: string
+      title: Width
+      enum: ['12', '10', '8']
+      default: '12'
+      examples:
+        - '12'
+    cards_per_row:
+      type: string
+      title: Cards per row
+      enum: ['2', '3', '4']
+      default: '3'
+      examples:
+        - '3'
+slots:
+  row_one:
+    title: Header
+  row_two:
+    title: Cards
+  row_three:
+    title: Footer

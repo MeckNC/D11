@@ -1,0 +1,145 @@
+contact_router.data:
+  type: mapping
+  label: 'Contact us router'
+  mapping:
+    bar_color:
+      type: string
+      label: 'Answer card top bar color (1.0.7)'
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    intro:
+      type: text
+      label: 'Intro (optional)'
+    legend:
+      type: label
+      label: 'Question above the topics'
+    empty_heading:
+      type: label
+      label: 'Answer box heading before a topic is picked'
+    empty_prompt:
+      type: label
+      label: 'Answer box text before a topic is picked'
+    access_show:
+      type: boolean
+      label: 'Show the interpreter and relay line'
+    interpreter_text:
+      type: label
+      label: 'Interpreter line, with [phone] where the number goes'
+    interpreter_phone:
+      type: string
+      label: 'Interpreter phone number (optional)'
+    relay_text:
+      type: label
+      label: 'Relay line, with [phone] where the number goes'
+    tty_number:
+      type: label
+      label: 'Relay number'
+    interpreter_lead:
+      type: label
+      label: 'Old interpreter text before the number (kept for update)'
+    interpreter_tail:
+      type: label
+      label: 'Old interpreter text after the number (kept for update)'
+    tty_label:
+      type: label
+      label: 'Old relay text before the number (kept for update)'
+    button_color:
+      type: string
+      label: 'Button color'
+    background:
+      type: string
+      label: 'Background'
+    topics:
+      type: sequence
+      label: 'Topics'
+      sequence:
+        type: contact_router.topics_item
+
+contact_router.topics_item:
+  type: mapping
+  label: 'Topic'
+  mapping:
+    label:
+      type: label
+      label: 'Topic'
+    hint:
+      type: label
+      label: 'Topic examples (optional)'
+    department:
+      type: label
+      label: 'Department or office'
+    office:
+      type: label
+      label: 'Division or desk (optional)'
+    phone:
+      type: string
+      label: 'Phone (optional)'
+    email:
+      type: string
+      label: 'Email (optional)'
+    hours:
+      type: label
+      label: 'Hours (optional)'
+    form_text:
+      type: label
+      label: 'Online form button text (optional)'
+    form_url:
+      type: string
+      label: 'Online form link (optional)'
+    page_text:
+      type: label
+      label: 'Department page button text (optional)'
+    page_url:
+      type: string
+      label: 'Department page link (optional)'
+    note:
+      type: text
+      label: 'Good to know (optional)'
+
+block.settings.contact_router:
+  type: block_settings
+  label: 'Contact us router block'
+  mapping:
+    data:
+      type: contact_router.data
+      label: 'Settings'
+
+# Title settings (HeadingSettingsTrait): the same keys sit in contact_router.data.
+contact_router.heading_settings:
+  type: mapping
+  label: 'Title settings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'

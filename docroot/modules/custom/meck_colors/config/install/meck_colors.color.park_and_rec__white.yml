@@ -1,0 +1,29 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.park_and_rec
+id: park_and_rec__white
+label: 'White'
+group: park_and_rec
+color_key: white
+hex: '#FFFFFF'
+weight: 12
+hidden: false
+shades:
+  dark:
+    - '#E6E6E6'
+    - '#CCCCCC'
+    - '#B3B3B3'
+    - '#999999'
+    - '#808080'
+    - '#666666'
+  light:
+    - '#FFFFFF'
+    - '#FFFFFF'
+    - '#FFFFFF'
+    - '#FFFFFF'
+    - '#FFFFFF'
+    - '#FFFFFF'
+shade_source: generated
+note: 'Park Explorer: Grayscale/White'

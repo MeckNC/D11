@@ -1,0 +1,123 @@
+{#
+/**
+ * @file
+ * Public tournament bracket.
+ *
+ * Available variables:
+ * - heading: Heading render array (SDC), or empty.
+ * - title_id: ID of the heading, for aria-labelledby.
+ * - tournament: id, name, sport, age_group, season, team_count, facility.
+ * - prefix_id: Unique HTML id prefix.
+ * - updated / updated_iso: Last change, formatted and ISO 8601.
+ * - next_up: Next game card data, or empty.
+ * - rounds: Rounds, each with pairs of games.
+ * - champion: name, seed, note; or empty.
+ * - show: Display switches.
+ * - accent: Accent color key.
+ * - mobile: "tabs" or "list" (phones).
+ * - icons: Decorative icon markup (fixed strings, aria-hidden).
+ * - level: Heading level for round titles and the Next up card (2-6);
+ *   game titles use the next level down.
+ *
+ * All names come from staff input and are printed with autoescape.
+ */
+#}
+{% set p = prefix_id %}
+{% set hl = level|default(3) %}
+{% set hl2 = hl < 6 ? hl + 1 : 6 %}
+{% set team_count = tournament.team_count %}
+{% set facility = tournament.facility %}
+<section{{ attributes.addClass('tb', 'tb-card', 'tb--accent-' ~ accent, 'tb--mobile-' ~ mobile) }} data-tb-mobile="{{ mobile }}"{% if title_id %} aria-labelledby="{{ title_id }}"{% else %} aria-label="{{ tournament.name }}"{% endif %}>
+  {{ heading }}
+  <p class="tb-meta">
+    <span><strong>{% trans %}{{ team_count }} teams{% endtrans %}</strong> · {{ 'single elimination'|t }}</span>
+    {% if tournament.sport or tournament.age_group %}<span>{{ [tournament.sport, tournament.age_group, tournament.season]|filter(v => v)|join(' · ') }}</span>{% endif %}
+    {% if updated %}<span><strong>{{ 'Updated:'|t }}</strong> <time datetime="{{ updated_iso }}">{{ updated }}</time></span>{% endif %}
+  </p>
+
+  {% if next_up %}
+    <section class="tb-next" aria-labelledby="{{ p }}-nu">
+      <p class="tb-next__kick">{{ icons.play }}{{ next_up.kicker }}</p>
+      <h{{ hl }} id="{{ p }}-nu" class="tb-next__title">{{ next_up.team1.name }}{% if show.seeds %} <span class="tb-seed">({{ next_up.team1.seed }})<span class="visually-hidden"> {{ 'seed'|t }}</span></span>{% endif %}<span class="tb-vs">{{ 'vs'|t }}</span>{{ next_up.team2.name }}{% if show.seeds %} <span class="tb-seed">({{ next_up.team2.seed }})<span class="visually-hidden"> {{ 'seed'|t }}</span></span>{% endif %}</h{{ hl }}>
+      <dl class="tb-next__dl">
+        {% if next_up.date %}<div><dt>{{ icons.calendar }}{{ 'Date'|t }}</dt><dd>{{ next_up.date }}</dd></div>{% endif %}
+        {% if next_up.time %}<div><dt>{{ icons.clock }}{{ 'Time'|t }}</dt><dd>{{ next_up.time }}</dd></div>{% endif %}
+        {% if next_up.court %}<div><dt>{{ icons.court }}{{ 'Court'|t }}</dt><dd>{{ next_up.court }}</dd></div>{% endif %}
+        {% if next_up.facility %}<div><dt>{{ icons.location }}{{ 'Facility'|t }}</dt><dd>{{ next_up.facility }}</dd></div>{% endif %}
+        {% if not next_up.date and not next_up.time %}<div><dt>{{ icons.calendar }}{{ 'When'|t }}</dt><dd>{{ 'Time to be announced'|t }}</dd></div>{% endif %}
+      </dl>
+      <div class="tb-btn-row">
+        {% if next_up.maps %}
+          <a class="usa-button usa-button--secondary tb-btn" href="{{ next_up.maps }}" target="_blank" rel="noopener">{{ icons.location }}{{ 'Directions'|t }}<span class="visually-hidden"> {% trans %}to {{ facility }} (opens Google Maps in a new tab){% endtrans %}</span></a>
+        {% endif %}
+        <a class="usa-button usa-button--outline tb-btn" href="#{{ p }}-{{ next_up.game_id }}">{{ 'See this game in the bracket'|t }}</a>
+      </div>
+      {% if next_up.note %}<p class="tb-next__note">{{ next_up.note }}</p>{% endif %}
+    </section>
+  {% endif %}
+
+  {% if show.legend %}
+    <p class="tb-legend"><span class="visually-hidden">{{ 'How to read the bracket:'|t }} </span><span>{{ icons.check }}<b>{{ 'Bold with check'|t }}</b>&nbsp;= {{ 'won and advances'|t }}</span><span><s>{{ 'Strikethrough'|t }}</s>&nbsp;= {{ 'eliminated'|t }}</span>{% if show.seeds %}<span>(1) = {{ 'seed'|t }}</span>{% endif %}{% if show.scores %}<span>W / F = {{ 'won by forfeit / forfeited'|t }}</span>{% endif %}</p>
+  {% endif %}
+
+  <div class="tb-scroll" role="region" aria-label="{{ 'Bracket'|t }}: {{ tournament.name }}" tabindex="0">
+    <div class="tb-bracket" id="{{ p }}-bracket" style="--tb-cols: {{ rounds|length + (champion ? 1 : 0) }}">
+      {% for round in rounds %}
+        <section class="tb-round{{ round.current ? ' is-current' : '' }}" id="{{ round.id }}" aria-labelledby="{{ round.id }}-h" data-tb-round="{{ loop.index }}">
+          <h{{ hl }} class="tb-round__title" id="{{ round.id }}-h">{{ round.name }} <span class="visually-hidden">{{ round.sr }}</span></h{{ hl }}>
+          <ol class="tb-pairs">
+            {% for pair in round.pairs %}
+              <li class="tb-pair{{ round.paired ? ' is-paired' : '' }}">
+                <ol class="tb-single">
+                  {% for game in pair %}
+                    <li>
+                      <article class="tb-game tb-game--{{ game.status }}{{ game.next ? ' is-next' : '' }}" id="{{ game.id }}" aria-labelledby="{{ game.id }}-h" tabindex="-1">
+                        <div class="tb-game__head">
+                          <h{{ hl2 }} class="tb-game__title" id="{{ game.id }}-h">{{ game.label }}{% if game.stage_hidden %}<span class="visually-hidden">, {{ game.stage }}</span>{% endif %}</h{{ hl2 }}>
+                          <span class="tb-st tb-st--{{ game.status }}">{{ game.status_label }}</span>
+                        </div>
+                        <ul class="tb-teams">
+                          {% for team in game.teams %}
+                            <li class="tb-team{{ team.state ? ' tb-team--' ~ team.state : '' }}">
+                              <span class="tb-team__seed">{% if show.seeds and team.seed %}<span class="visually-hidden">{{ 'Seed'|t }} </span>{{ team.seed }}{% endif %}</span>
+                              <span class="tb-team__name">{% if team.state == 'win' %}{{ icons.check }}{% endif %}{{ team.name }}{% if team.state == 'win' %}<span class="visually-hidden">, {{ 'winner, advances'|t }}</span>{% elseif team.state == 'lose' %}<span class="visually-hidden">, {{ 'eliminated'|t }}</span>{% endif %}</span>
+                              <span class="tb-team__score">{% if team.score != '' %}<span class="visually-hidden">{{ team.score_sr }} </span>{{ team.score }}{% elseif team.no_score and show.scores %}<span class="visually-hidden">{{ 'no score yet'|t }}</span>{% endif %}</span>
+                            </li>
+                          {% endfor %}
+                        </ul>
+                        {% if game.note or game.when or game.maps %}
+                          <p class="tb-game__foot">
+                            {% if game.note %}<span>{{ game.note }}</span>{% endif %}
+                            {% if game.when %}<span>{{ game.when }}</span>{% endif %}
+                            {% if game.maps %}<a href="{{ game.maps }}" target="_blank" rel="noopener">{{ game.facility }}<span class="visually-hidden"> {{ '(opens Google Maps in a new tab)'|t }}</span></a>{% endif %}
+                          </p>
+                        {% endif %}
+                      </article>
+                    </li>
+                  {% endfor %}
+                </ol>
+              </li>
+            {% endfor %}
+          </ol>
+        </section>
+      {% endfor %}
+      {% if champion %}
+        <section class="tb-round tb-round--champ" id="{{ p }}-champ" aria-labelledby="{{ p }}-champ-h" data-tb-round="champ">
+          <h{{ hl }} class="tb-round__title" id="{{ p }}-champ-h">{{ 'Champion'|t }}</h{{ hl }}>
+          <div class="tb-single">
+            <div class="tb-champ{{ champion.name ? ' is-decided' : '' }}">
+              {{ icons.trophy }}
+              <p class="tb-champ__label">{{ 'Champion'|t }}</p>
+              {% if champion.name %}
+                <p class="tb-champ__who">{{ champion.name }}{% if show.seeds %} <span class="tb-seed">({{ champion.seed }})<span class="visually-hidden"> {{ 'seed'|t }}</span></span>{% endif %}</p>
+              {% else %}
+                <p class="tb-champ__who is-tbd">{{ 'To be decided'|t }}</p>
+              {% endif %}
+              {% if champion.note %}<p class="tb-champ__note">{{ champion.note }}</p>{% endif %}
+            </div>
+          </div>
+        </section>
+      {% endif %}
+    </div>
+  </div>
+</section>

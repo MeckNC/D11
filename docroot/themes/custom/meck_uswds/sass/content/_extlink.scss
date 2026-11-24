@@ -1,0 +1,23 @@
+// External link icon (Drupal extlink 3.0.1), theme-wide (1.0.9).
+// extlink.css paints `svg.ext` (fill) and its paths (stroke) #727272, so
+// the icon showed gray outside the header menus. It now takes the link
+// color. js/meck-extlink.js moves the icon to the end of the link text,
+// wrapped with the last word so it never wraps onto a line by itself.
+// The header menu rules from 1.0.8 (chrome/_header.scss) are unchanged and
+// still win inside the menus.
+
+.meck-ext-nobreak {
+  white-space: nowrap;
+}
+
+// Doubled class: outranks extlink's `svg.ext` whatever the load order.
+svg.ext.ext {
+  margin-inline-start: 0.25em;
+  vertical-align: -0.1em;
+  fill: currentColor;
+
+  path {
+    fill: currentColor;
+    stroke: currentColor;
+  }
+}

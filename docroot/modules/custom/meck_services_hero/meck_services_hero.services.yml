@@ -1,0 +1,10 @@
+services:
+  meck_services_hero.layout_heading:
+    class: Drupal\meck_services_hero\LayoutHeading
+    arguments: ['@current_route_match', '@module_handler', '@plugin.manager.layout_builder.section_storage']
+    tags:
+      - { name: event_subscriber }
+  meck_services_hero.twig_extension:
+    class: Drupal\meck_services_hero\ServicesHeroTwigExtension
+    tags:
+      - { name: twig.extension }

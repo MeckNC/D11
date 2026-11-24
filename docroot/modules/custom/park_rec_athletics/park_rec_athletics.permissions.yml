@@ -1,0 +1,4 @@
+administer park and rec athletics:
+  title: 'Administer Park and Rec athletics'
+  description: 'Use the Park and Rec Athletics Settings page and add, edit, publish or unpublish sports, age groups, seasons, facilities and courts. Terms that are in use cannot be deleted; unpublish them instead.'
+  restrict access: true

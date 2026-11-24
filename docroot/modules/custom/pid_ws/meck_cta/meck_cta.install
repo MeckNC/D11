@@ -1,0 +1,45 @@
+<?php
+
+/**
+ * @file
+ * Updates for CTA cards.
+ */
+
+declare(strict_types=1);
+
+use Drupal\meck_cta\FontAwesome;
+use Drupal\meck_fontawesome\Usage;
+
+/**
+ * Version 1.1.0: icons from the self-hosted meck_fontawesome webfont.
+ *
+ * Turns meck_fontawesome on, then checks every saved CTA block (Block
+ * layout, Layout Builder defaults and overrides). Saved icons already are a
+ * Font Awesome name + style, so they map to the picker as they are; a name
+ * saved in another form ("fa-briefcase") is cleaned. Every icon in use is
+ * added to www's allowed list (on www). Nothing is deleted.
+ */
+function meck_cta_update_10101(array &$sandbox): ?string {
+  if (!isset($sandbox['queue']) && !\Drupal::moduleHandler()->moduleExists('meck_fontawesome')) {
+    \Drupal::service('module_installer')->install(['meck_fontawesome']);
+  }
+  Usage::walk('meck_cta', static function (array $config): array {
+    $pairs = [];
+    $changed = FALSE;
+    foreach ((array) ($config['data']['cards'] ?? []) as $i => $card) {
+      if (!is_array($card) || trim((string) ($card['icon'] ?? '')) === '') {
+        continue;
+      }
+      $name = FontAwesome::cleanName((string) $card['icon']);
+      $style = FontAwesome::style((string) ($card['icon_style'] ?? 'solid'));
+      if ($name !== $card['icon'] || $style !== ($card['icon_style'] ?? NULL)) {
+        $config['data']['cards'][$i]['icon'] = $name;
+        $config['data']['cards'][$i]['icon_style'] = $style;
+        $changed = TRUE;
+      }
+      $pairs[] = [$name, $style];
+    }
+    return [$changed ? $config : NULL, $pairs];
+  }, $sandbox);
+  return $sandbox['#finished'] >= 1 ? Usage::finish('CTA cards 1.1.0', $sandbox) : NULL;
+}

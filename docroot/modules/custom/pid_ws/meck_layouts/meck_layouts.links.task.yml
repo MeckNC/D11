@@ -1,0 +1,15 @@
+meck_layouts.settings:
+  title: 'Settings'
+  route_name: meck_layouts.settings
+  base_route: meck_layouts.settings
+  weight: 0
+meck_layouts.spacing_export:
+  title: 'Export'
+  route_name: meck_layouts.spacing_export
+  base_route: meck_layouts.settings
+  weight: 10
+meck_layouts.spacing_import:
+  title: 'Import'
+  route_name: meck_layouts.spacing_import
+  base_route: meck_layouts.settings
+  weight: 20

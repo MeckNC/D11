@@ -1,0 +1,161 @@
+meck_layouts.settings:
+  path: '/admin/appearance/meck-layouts'
+  defaults:
+    _form: '\Drupal\meck_layouts\Form\SpacingForm'
+    _title: 'Meck Layouts'
+  requirements:
+    _permission: 'administer meck layouts spacing'
+  options:
+    _admin_route: true
+    no_cache: true
+
+meck_layouts.spacing_feed:
+  path: '/meck-layouts/spacing.json'
+  defaults:
+    _controller: '\Drupal\meck_layouts\Controller\SpacingFeedController::__invoke'
+  methods: [GET, HEAD]
+  requirements:
+    _access: 'TRUE'
+
+meck_layouts.spacing_download:
+  path: '/admin/appearance/meck-layouts/spacing/download'
+  defaults:
+    _controller: '\Drupal\meck_layouts\Controller\SpacingDownloadController::__invoke'
+  methods: [GET, HEAD]
+  requirements:
+    _permission: 'administer meck layouts spacing'
+  options:
+    _admin_route: true
+    no_cache: true
+
+# Spacing Export and Import tabs (Appearance > Meck Layouts).
+meck_layouts.spacing_export:
+  path: '/admin/appearance/meck-layouts/export'
+  defaults:
+    _form: '\Drupal\meck_layouts\Form\SpacingExportForm'
+    _title: 'Meck Layouts'
+  requirements:
+    _permission: 'administer meck layouts spacing'
+  options:
+    _admin_route: true
+    no_cache: true
+
+meck_layouts.spacing_import:
+  path: '/admin/appearance/meck-layouts/import'
+  defaults:
+    _form: '\Drupal\meck_layouts\Form\SpacingImportForm'
+    _title: 'Meck Layouts'
+  requirements:
+    _permission: 'administer meck layouts spacing'
+  options:
+    _admin_route: true
+    no_cache: true
+
+# Layout Builder Plus section tools. Not admin routes: Layout Builder Plus
+# turns edit mode off on admin routes, and these rebuild its editor.
+meck_layouts.lb_plus.move_section:
+  path: '/meck-layouts/lb/move/{section_storage_type}/{section_storage}/{delta}/{direction}'
+  defaults:
+    _controller: '\Drupal\meck_layouts\LbPlus\SectionActionsController::move'
+  methods: [GET, POST]
+  requirements:
+    _layout_builder_access: 'view'
+    delta: '\d+'
+    direction: 'up|down'
+  options:
+    _admin_route: false
+    no_cache: true
+    parameters:
+      section_storage:
+        layout_builder_tempstore: TRUE
+
+meck_layouts.lb_plus.move_section_to:
+  path: '/meck-layouts/lb/move-to/{section_storage_type}/{section_storage}'
+  defaults:
+    _controller: '\Drupal\meck_layouts\LbPlus\SectionActionsController::moveTo'
+  methods: [POST]
+  requirements:
+    _layout_builder_access: 'view'
+  options:
+    _admin_route: false
+    no_cache: true
+    parameters:
+      section_storage:
+        layout_builder_tempstore: TRUE
+
+meck_layouts.lb_plus.duplicate_section:
+  path: '/meck-layouts/lb/duplicate/{section_storage_type}/{section_storage}/{delta}'
+  defaults:
+    _controller: '\Drupal\meck_layouts\LbPlus\SectionActionsController::duplicate'
+  methods: [GET, POST]
+  requirements:
+    _layout_builder_access: 'view'
+    delta: '\d+'
+  options:
+    _admin_route: false
+    no_cache: true
+    parameters:
+      section_storage:
+        layout_builder_tempstore: TRUE
+
+# Section files (feature 13): files only, no remote push.
+meck_layouts.section_export_one:
+  path: '/meck-layouts/lb/export/{section_storage_type}/{section_storage}/{delta}'
+  defaults:
+    _controller: '\Drupal\meck_layouts\LbPlus\SectionActionsController::exportOne'
+  methods: [GET]
+  requirements:
+    _layout_builder_access: 'view'
+    _permission: 'exchange meck layout sections'
+    delta: '\d+'
+  options:
+    no_cache: true
+    parameters:
+      section_storage:
+        layout_builder_tempstore: TRUE
+
+meck_layouts.section_export:
+  path: '/meck-layouts/lb/export/{section_storage_type}/{section_storage}'
+  defaults:
+    _form: '\Drupal\meck_layouts\Form\SectionExportForm'
+    _title: 'Export page sections'
+  requirements:
+    _layout_builder_access: 'view'
+    _permission: 'exchange meck layout sections'
+  options:
+    _admin_route: true
+    no_cache: true
+    parameters:
+      section_storage:
+        layout_builder_tempstore: TRUE
+
+meck_layouts.section_import:
+  path: '/meck-layouts/lb/import/{section_storage_type}/{section_storage}'
+  defaults:
+    _form: '\Drupal\meck_layouts\Form\SectionImportForm'
+    _title: 'Import sections from file'
+  requirements:
+    _layout_builder_access: 'view'
+    _permission: 'exchange meck layout sections'
+  options:
+    _admin_route: true
+    no_cache: true
+    parameters:
+      section_storage:
+        layout_builder_tempstore: TRUE
+
+meck_layouts.close_layout:
+  path: '/meck-layouts/lb/close/{section_storage_type}/{section_storage}'
+  defaults:
+    _controller: '\Drupal\meck_layouts\LayoutClose::close'
+  methods: [GET]
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    _csrf_token: 'TRUE'
+    _layout_builder_access: 'view'
+    section_storage_type: 'overrides|defaults'
+  options:
+    no_cache: true
+    parameters:
+      section_storage:
+        layout_builder_section_storage: TRUE

@@ -1,0 +1,47 @@
+#toolbar-administration{
+  display: none;
+}
+div#header-nav{
+    display  : none
+  }
+div.site-branding__name{
+    display  : none
+  }
+
+header#header{
+    display  : none
+  }
+
+.social-bar{
+    display  : none;
+}
+
+div#block-olivero-breadcrumbs{
+    display  : none;
+}
+
+h1.title.page-title{
+    display  : none;
+}
+
+a.breadcrumb__link{
+    display  : none;
+}
+
+a.shortcut-action.shortcut-action--add{
+    display  : none;
+}
+
+#modal_example_form{
+    margin-top : -75px;
+    position: relative;
+    margin-left : -180px;
+}
+
+footer.site-footer{
+    display: none;
+}
+
+*,body,header,body.toolbar-tray-open.toolbar-horizontal.toolbar-fixed.user-logged-in.path-password-grant-testconfig{
+    background : white;
+}

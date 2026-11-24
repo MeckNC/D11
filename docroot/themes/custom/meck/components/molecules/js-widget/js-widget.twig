@@ -1,0 +1,17 @@
+<div class="js-widget-component-wrapper">
+  {# Inject external JS file from URL #}
+  {% if js_url %}
+    <script src="{{ js_url }}"></script>
+  {% endif %}
+
+  {# Inject external JS code block #}
+  {% if js_code %}
+    <script>{{ js_code | raw }}
+    </script>
+  {% endif %}
+
+  {# Add the div wrapper with id #}
+  {% if id %}
+    <div id="{{ id }}"></div>
+  {% endif %}
+</div>

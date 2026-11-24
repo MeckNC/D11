@@ -1,0 +1,6 @@
+administer meck layouts spacing:
+  title: 'Administer Meck Layouts spacing'
+  restrict access: true
+exchange meck layout sections:
+  title: 'Import and export Meck layout sections'
+  restrict access: true

@@ -1,0 +1,59 @@
+# Search form (header search panel and phone menu filter) for
+# meck_uswds as a core Single Directory Component, so Drupal Canvas lists it.
+# templates/chrome/search-form.html.twig includes this component.
+#
+# Flattening for Drupal Canvas 1.13, which cannot store object props:
+# - search {action, param} -> action, param
+# page.html.twig still passes `search` (meck_search from preprocess, which
+# also holds the popular terms). It is not declared; core SDC validation
+# ignores undeclared variables, and when `search` is set it wins over the
+# flat props.
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Search form
+status: stable
+group: Meck components
+description: 'Header site search or a phone menu filter with a clear button.'
+libraryDependencies:
+  - meck_uswds/header
+  - meck_buttons/buttons
+props:
+  type: object
+  properties:
+    variant:
+      type: string
+      title: Variant
+      description: 'header (navy-bar search panel) or dept (phone menu filter).'
+      enum:
+        - header
+        - dept
+      meta:enum:
+        header: Header
+        dept: Menu filter
+      default: header
+      examples:
+        - header
+    id:
+      type: string
+      title: ID prefix
+      description: 'Optional. Unique id prefix; the input id is this plus "-q". Defaults to a unique "meck-search" id.'
+      examples:
+        - 'meck-header-search'
+    label:
+      type: string
+      title: Label
+      description: 'Optional. Screen reader label. Defaults to "Search Mecklenburg County."'
+      examples:
+        - 'Search Mecklenburg County'
+    action:
+      type: string
+      format: uri-reference
+      title: Search page URL
+      description: 'Optional. The form submits here with GET. Defaults to /search.'
+      examples:
+        - '/search'
+    param:
+      type: string
+      title: Query parameter
+      description: 'Optional. Name of the search term parameter. Defaults to keyword.'
+      examples:
+        - 'keyword'

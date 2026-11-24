@@ -1,0 +1,4 @@
+administer meck typography:
+  title: 'Administer MeckNC Typography'
+  description: 'Add and edit font families and text styles, and change the CSS typography tokens. Does not change how the site looks until a later integration is approved.'
+  restrict access: true

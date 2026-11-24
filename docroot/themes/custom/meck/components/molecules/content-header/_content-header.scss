@@ -1,0 +1,27 @@
+.meckco-content-type-header {
+  &-field {
+    margin-top: px-to-rem(10);
+    margin-bottom: px-to-rem(10);
+
+    &--title {
+      margin: 0;
+    }
+  }
+
+  &-field-group {
+    margin-top: px-to-rem(10);
+    margin-bottom: px-to-rem(10);
+
+    > .meckco-content-type-header-field {
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+  }
+
+  &--event {
+    .meckco-content-type-header-field-group > .meckco-content-type-header-field--date-time-description {
+      margin-top: px-to-rem(10);
+      margin-bottom: px-to-rem(10);
+    }
+  }
+}

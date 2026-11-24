@@ -1,0 +1,11 @@
+<div class="usa-form-group">
+  {% include "@atoms/forms/form-element/form-label.twig" with label %}
+
+  {% if msgPre %}
+    {% include "@atoms/forms/form-element/form-msg.twig" with msgPre %}
+  {% endif %}
+
+  <div class="usa-date-picker">
+  {% include "@atoms/forms/form-element/input-box.twig" with inputBox %}
+  </div>
+</div>

@@ -1,0 +1,38 @@
+block.settings.meck_tabs:
+  type: block_settings
+  label: 'Meck Tabbed block settings'
+  mapping:
+    data:
+      type: mapping
+      label: 'Meck Tabbed'
+      mapping:
+        heading: { type: label, label: 'Section heading' }
+        heading_level: { type: string, label: 'Heading level (1-6)' }
+        intro: { type: text, label: 'Intro line' }
+        tabs:
+          type: sequence
+          label: 'Tabs (2-6), in order'
+          sequence:
+            type: mapping
+            mapping:
+              label: { type: label, label: 'Tab label' }
+              slug: { type: string, label: 'Link name (?tab=)' }
+              icon: { type: string, label: 'Font Awesome icon name (empty = none)' }
+              icon_style: { type: string, label: 'Font Awesome style' }
+              icon_legacy: { type: string, label: '1.0.0 built-in icon id (kept by update 10101)' }
+              intro: { type: text, label: 'Tab intro line' }
+              view_all_text: { type: label, label: 'View all link text (default View all; shown on the tab row while this tab is open)' }
+              view_all_link: { type: string, label: 'View all link (empty = no View all link for this tab)' }
+              color: { type: string, label: 'Tab color (palette ref; empty = component accent). Overrides the accent for this tab only' }
+              items:
+                type: sequence
+                label: 'Existing components shown in the tab'
+                sequence:
+                  type: string
+                  label: 'Reference: views:<view>:<display>, block_content:<uuid> or block:<block id>'
+        default_tab: { type: string, label: 'Default open tab (link name)' }
+        phone_mode: { type: string, label: 'Phone layout: swipe or stack' }
+        selected_color: { type: string, label: 'Section heading color (palette ref; 1.0.0 selected tab color)' }
+        underline_color: { type: string, label: 'Underline color (palette ref; kept, not drawn since 1.2.0)' }
+        accent_color: { type: string, label: 'Accent color: selected underline and View all link (palette ref)' }
+        accent_color_legacy: { type: string, label: 'Accent saved before update 10102 changed it (empty = unchanged)' }

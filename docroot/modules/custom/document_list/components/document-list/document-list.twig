@@ -1,0 +1,116 @@
+{#
+/**
+ * @file
+ * Document list.
+ *
+ * The "Filter documents" box is an ARIA 1.2 combobox with a listbox of
+ * suggested titles. It filters only the documents below (no site search).
+ * The tools are hidden without JavaScript, when every document is shown.
+ */
+#}
+{% set has_title = title is not empty %}
+{% set doc_level = grouped ? sub2_level : sub_level %}
+{% set has_tools = show_filter or categories or show_sort %}
+{# 1.1.0: Category A to Z sort needs 2+ categories; hidden when grouped (each group is one category). #}
+{% set has_cats = cat_count > 1 %}
+{% set cards = style == 'grid' or style == 'compact' %}
+<section{{ attributes.addClass('docl', background_class ?: 'docl--bg-none', background_class, cards ? ['docl--cards', 'docl--' ~ style] : [])|without('id') }} id="{{ id }}"{% if bar_style %} style="{{ bar_style }}"{% endif %} data-docl data-total="{{ total }}"{% if has_title %} aria-labelledby="{{ id }}-t"{% else %} aria-label="{{ 'Documents'|t }}"{% endif %}>
+  <div class="docl__wrap">
+    {% if has_title %}
+      <div class="docl__head{{ 'meckco-heading-text-align--center' in heading_classes ? ' docl__head--center' }}">
+        <{{ title_level }} id="{{ id }}-t" class="docl__title{{ heading_classes ? ' ' ~ heading_classes }}">{{ title }}</{{ title_level }}>
+      </div>
+    {% endif %}
+    {% if intro %}<p class="docl__intro">{{ intro|nl2br }}</p>{% endif %}
+    {% if has_tools %}
+      <div class="docl__tools{{ show_filter ? ' docl__tools--filter' }}" data-docl-tools hidden>
+        {% if show_filter %}
+          <div class="docl__field docl__field--filter">
+            <label class="docl__label" for="{{ id }}-q">{{ filter_label }}</label>
+            {% if filter_hint %}<p class="docl__hint" id="{{ id }}-qh">{{ filter_hint }}</p>{% endif %}
+            <div class="docl__combo">
+              <input class="docl__input" type="text" id="{{ id }}-q" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="{{ id }}-lb"{% if filter_hint %} aria-describedby="{{ id }}-qh"{% endif %} autocomplete="off" autocapitalize="off" spellcheck="false" data-docl-q>
+              <button type="button" class="docl__clear" data-docl-clear hidden>{{ 'Clear filter'|t }}</button>
+              <ul class="docl__listbox" id="{{ id }}-lb" role="listbox" aria-label="{{ 'Suggested documents'|t }}" data-docl-lb hidden></ul>
+            </div>
+          </div>
+        {% endif %}
+        {% if categories %}
+          <div class="docl__field">
+            <label class="docl__label" for="{{ id }}-c">{{ 'Category'|t }}</label>
+            <select class="docl__select" id="{{ id }}-c" data-docl-cat>
+              <option value="">{{ 'All categories'|t }}</option>
+              {% for key, label in categories %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+        {% endif %}
+        {% if show_sort %}
+          <div class="docl__field">
+            <label class="docl__label" for="{{ id }}-s">{{ 'Sort by'|t }}</label>
+            <select class="docl__select" id="{{ id }}-s" data-docl-sort>
+              {% if sort == 'manual' %}<option value="manual" selected>{{ 'Default order'|t }}</option>{% endif %}
+              <option value="newest"{{ sort == 'newest' ? ' selected' }}>{{ 'Newest first'|t }}</option>
+              <option value="oldest"{{ sort == 'oldest' ? ' selected' }}>{{ 'Oldest first'|t }}</option>
+              <option value="title"{{ sort == 'title' ? ' selected' }}>{{ 'Title A to Z'|t }}</option>
+              {% if (has_cats and not grouped) or sort == 'category' %}<option value="category"{{ sort == 'category' ? ' selected' }}>{{ 'Category A to Z'|t }}</option>{% endif %}
+            </select>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+    <p class="docl__status" data-docl-count>{{ total == 1 ? '1 document'|t : '@n documents'|t({'@n': total}) }}</p>
+    <p class="docl-vh" role="status" data-docl-say></p>
+    {% for g in groups %}
+      <div class="docl__group" data-docl-group>
+        {% if grouped %}<{{ sub_level }} class="docl__group-title">{{ g.label }}</{{ sub_level }}>{% endif %}
+        <ul class="docl__list{{ cards ? ' docl__list--cards docl__list--' ~ style }}"{% if not grouped %} aria-label="{{ 'Documents'|t }}"{% endif %}>
+          {% for d in g.docs %}
+            {% if cards %}
+            {# 1.1.0 cards: one link (the title), no "Accessible HTML version" link (every posted document is accessible). #}
+            <li class="docl__item docl__card docl__card--{{ style }}" id="{{ id }}-d{{ d.id }}" data-docl-item data-id="{{ d.id }}" data-title="{{ d.title }}" data-cat="{{ d.cat_key }}" data-date="{{ d.date }}" data-order="{{ d.order }}" data-text="{{ [d.title, d.category, d.description, d.type]|join(' ') }}">
+              {% set fi %}<span class="docl__fi docl__fi--{{ d.family }}" aria-hidden="true"><i class="meckco-fa-icon fa-solid fa-{{ d.icon }}" aria-hidden="true"></i><span class="docl__fi-tile">{{ d.tile ?: (d.type ?: 'FILE'|t) }}</span></span>{% endset %}
+              {% set link %}<{{ doc_level }} class="docl__name"><a href="{{ d.url }}">{{ d.title }}{% if d.link_extra %}<span class="docl-vh"> ({{ d.link_extra }})</span>{% endif %}</a></{{ doc_level }}>{% endset %}
+              {% set show_cat = d.category and not grouped %}
+              {% if style == 'grid' %}
+                <div class="docl__card-top">{{ fi }}{% if d.link_extra %}<span class="docl__badge" aria-hidden="true">{{ d.type }}{% if d.type and d.size %} · {% endif %}{{ d.size }}</span>{% elseif d.is_page %}<span class="docl__badge">{{ d.type }}</span>{% endif %}</div>
+                {{ link }}
+                {% if d.description %}<p class="docl__desc">{{ d.description|nl2br }}</p>{% endif %}
+                {% if show_cat %}<p class="docl__tag"><span class="docl-vh">{{ 'Category:'|t }} </span>{{ d.category }}</p>{% endif %}
+                {% if show_date and d.date %}<p class="docl__date docl__card-date">{{ 'Updated'|t }} <time datetime="{{ d.date }}">{{ d.date_text }}</time></p>{% endif %}
+              {% else %}
+                {{ fi }}
+                <div class="docl__body">
+                  {{ link }}
+                  {% set has_date = show_date and d.date %}
+                  {# 1.4.0: a web page reads "Web page · Updated <date>" (read out too: its link has no "(PDF, …)" text). #}
+                  {% set has_kind = d.link_extra or d.is_page %}
+                  {% if has_kind or show_cat or has_date %}
+                    <p class="docl__meta">{% if d.is_page %}<span>{{ d.type }}</span>{% elseif d.link_extra %}<span aria-hidden="true">{{ d.type }}{% if d.type and d.size %} · {% endif %}{{ d.size }}</span>{% endif %}{% if has_kind and show_cat %}<span aria-hidden="true"> · </span>{% endif %}{% if show_cat %}<span class="docl-vh">{{ 'Category:'|t }} </span>{{ d.category }}{% endif %}{% if has_date and (has_kind or show_cat) %}<span aria-hidden="true"> · </span>{% endif %}{% if has_date %}<span class="docl__mdate">{{ 'Updated'|t }} <time datetime="{{ d.date }}">{{ d.date_text }}</time></span>{% endif %}</p>
+                  {% endif %}
+                </div>
+              {% endif %}
+            </li>
+            {% else %}
+            <li class="docl__item" id="{{ id }}-d{{ d.id }}" data-docl-item data-id="{{ d.id }}" data-title="{{ d.title }}" data-cat="{{ d.cat_key }}" data-date="{{ d.date }}" data-order="{{ d.order }}" data-text="{{ [d.title, d.category, d.description, d.type]|join(' ') }}">
+              {# 1.3.0: the List style shows the same file icon as the cards (by file extension), with the type tile as the fallback. #}
+              <span class="docl__fi docl__fi--list docl__fi--{{ d.family }}" aria-hidden="true"><i class="meckco-fa-icon fa-solid fa-{{ d.icon }}" aria-hidden="true"></i><span class="docl__fi-tile">{{ d.tile ?: (d.type ?: 'FILE'|t) }}</span></span>
+              <div class="docl__body">
+                <{{ doc_level }} class="docl__name"><a href="{{ d.url }}">{{ d.title }}{% if d.link_extra %}<span class="docl-vh"> ({{ d.link_extra }})</span>{% endif %}</a></{{ doc_level }}>
+                {% if d.link_extra or d.is_page or d.category %}
+                  <p class="docl__meta">{% if d.is_page %}<span>{{ d.type }}</span>{% elseif d.link_extra %}<span aria-hidden="true">{{ d.type }}{% if d.type and d.size %} · {% endif %}{{ d.size }}</span>{% endif %}{% if (d.link_extra or d.is_page) and d.category %}<span aria-hidden="true"> · </span>{% endif %}{% if d.category %}<span class="docl-vh">{{ 'Category:'|t }} </span>{{ d.category }}{% endif %}</p>
+                {% endif %}
+                {% if d.description %}<p class="docl__desc">{{ d.description|nl2br }}</p>{% endif %}
+                {% if d.html_url %}
+                  <p class="docl__html"><span class="docl__acc"><svg class="docl__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>{{ 'Accessible version available'|t }}</span> <a href="{{ d.html_url }}">{{ 'Read the HTML version'|t }}<span class="docl-vh"> {{ 'of'|t }} {{ d.title }}</span></a></p>
+                {% endif %}
+              </div>
+              {% if show_date and d.date %}<p class="docl__date">{{ 'Updated'|t }} <time datetime="{{ d.date }}">{{ d.date_text }}</time></p>{% endif %}
+            </li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+      </div>
+    {% endfor %}
+    <p class="docl__none" data-docl-none hidden>{{ no_match }}</p>
+  </div>
+</section>

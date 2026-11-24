@@ -1,0 +1,78 @@
+<?php
+
+/**
+ * @file
+ * Schema and operational retention checks for Property map.
+ */
+
+use Drupal\Core\Site\Settings;
+
+/**
+ * Implements hook_schema().
+ */
+function property_map_schema(): array {
+  return ['property_map_geocode' => [
+    'description' => 'Transient Google coordinates. Purged after 28 days.',
+    'fields' => [
+      'id' => [
+        'type' => 'varchar',
+        'length' => 64,
+        'not null' => TRUE,
+      ],
+      'latitude' => [
+        'type' => 'float',
+        'size' => 'big',
+        'not null' => TRUE,
+      ],
+      'longitude' => [
+        'type' => 'float',
+        'size' => 'big',
+        'not null' => TRUE,
+      ],
+      'expires' => [
+        'type' => 'int',
+        'not null' => TRUE,
+      ],
+    ],
+    'primary key' => ['id'],
+    'indexes' => ['expires' => ['expires']],
+  ]];
+}
+
+/**
+ * Implements hook_requirements().
+ */
+function property_map_requirements($phase): array {
+  if ($phase !== 'runtime' || !Settings::get('property_map_geocoding_key')) {
+    return [];
+  }
+  $last = (int) \Drupal::state()->get('system.cron_last', 0);
+  $healthy = $last > \Drupal::time()->getCurrentTime() - 86400;
+  return ['property_map_retention' => [
+    'title' => t('Property map Google coordinate retention'),
+    'value' => $healthy ? t('Cron ran within the last day') : t('Daily cron required'),
+    'severity' => $healthy ? REQUIREMENT_OK : REQUIREMENT_ERROR,
+    'description' => t('Google coordinates expire after 28 days. Run cron at least daily, exclude property_map_geocode from long-lived backups and monitor cron failures. The module never writes Google coordinates to layout revisions.'),
+  ]];
+}
+
+/**
+ * Installs meck_component_base 1.2.0, the shared heading code.
+ */
+function property_map_update_10001(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_component_base')) {
+    \Drupal::service('module_installer')->install(['meck_component_base']);
+  }
+  return (string) t('The shared heading code (meck_component_base) is installed.');
+}
+
+/**
+ * Enable MeckNC Colors: color fields now read its palette (1.1.2).
+ */
+function property_map_update_10002(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_colors')) {
+    \Drupal::service('module_installer')->install(['meck_colors']);
+    return (string) t('Installed MeckNC Colors (meck_colors).');
+  }
+  return (string) t('MeckNC Colors was already enabled.');
+}

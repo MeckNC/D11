@@ -1,0 +1,33 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_typography.font.roboto
+id: figcaption
+label: Figcaption
+element: figcaption
+font: roboto
+font_weight: 400
+font_style: normal
+text_transform: none
+text_decoration: none
+letter_spacing: '0'
+size_desktop: 0.875rem
+size_mobile: 0.875rem
+line_height_desktop: '1.5'
+line_height_mobile: '1.5'
+color: '#333333'
+color_token: county_2020/black
+spacing_before: 0.5rem
+spacing_after: '0'
+max_width: none
+list_indent: ''
+list_marker: ''
+border: ''
+padding: ''
+focus_outline: ''
+background: ''
+text_align: start
+weight: 260
+hidden: false
+note: 'PLACEHOLDER: no compiled meck theme rule for figcaption was found. Seeded slightly smaller than body, Lato regular.'

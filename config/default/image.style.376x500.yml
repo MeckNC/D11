@@ -1,0 +1,17 @@
+uuid: 2a6bdfc2-3910-4717-9599-41dd669d0586
+langcode: en
+status: true
+dependencies:
+  module:
+    - focal_point
+name: 376x500
+label: 'Hero w textbox - mobile (376x500)'
+effects:
+  f384d46d-f069-44ab-8f60-f4f241bce9e8:
+    uuid: f384d46d-f069-44ab-8f60-f4f241bce9e8
+    id: focal_point_scale_and_crop
+    weight: 1
+    data:
+      width: 376
+      height: 500
+      crop_type: focal_point

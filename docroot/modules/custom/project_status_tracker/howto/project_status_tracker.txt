@@ -1,0 +1,29 @@
+How to add and update the Project status tracker component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add a Project status tracker to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Project status in the filter box, and pick Project status tracker.
+
+3. Admin label and the project
+Admin label is already at the top, pre-filled with Project status tracker. The form says fill in what you have; empty panels are left out, and everything shows without JavaScript. The project name is the heading, for example Example Greenway extension. Keep the heading level at H 2. You can add a short tag, a summary, a current-phase badge, and a last updated date.
+
+4. Phases
+Under Phases, you can add up to 10, each with a name, a status, and an optional date. This example uses Planning, completed, finished March 2024; Construction, current phase, started June 2025; and Opening, upcoming, the default status.
+
+5. An update
+Under Updates, you can add up to 30 dated notes. This one is October 8, 2026, titled Detour in place, with a short sample text. Newest updates show first.
+
+6. Facts, optional media, and panel headings
+Key facts are short label-and-value pairs, up to 12, like estimated budget, 1.2 million dollars, as an example. Documents and a map or project image are optional, and we'll leave those empty. Panel headings and the background stay at their defaults.
+
+7. Add the block and check the preview
+Leave Collapsible at the global default, and leave Hide this component from visitors off. Then choose Add block, and check the preview. You'll see the name and the Example tag, the summary, the Phase Construction badge, the stepper, the latest update, and the key fact.
+
+8. Save
+When you're done, choose Save. Saving the layout doesn't publish the page.
+
+9. Check the result
+Now view the page. Here's Example Greenway extension, with the Example tag, the summary, and the Phase Construction badge. You'll also see the stepper, the latest update, the key fact, and last updated November 13, 2026. That's it. Your Project status tracker is ready.
+

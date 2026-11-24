@@ -1,0 +1,3 @@
+services:
+  location_exchange.repository:
+    class: Drupal\location_exchange\Repository

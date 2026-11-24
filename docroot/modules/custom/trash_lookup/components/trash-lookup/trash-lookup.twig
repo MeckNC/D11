@@ -1,0 +1,80 @@
+{#
+/**
+ * @file
+ * Trash and recycling day lookup. A plain GET form and server-rendered
+ * results, so it works without JavaScript. trash-lookup.js swaps in new
+ * results without a page load and announces them in the polite live region.
+ */
+#}
+{% set icons = {
+  trash: '<path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15" fill="none" stroke="currentColor" stroke-width="2"/>',
+  recycling: '<path d="M7 19l-4-7 4-7M17 5l4 7-4 7M8 12h8" fill="none" stroke="currentColor" stroke-width="2"/>',
+  yard: '<path d="M12 21V10M12 10C12 5 7 3 4 4c0 4 3 7 8 6zm0 3c0-4 4-6 8-5-1 4-4 6-8 5z" fill="none" stroke="currentColor" stroke-width="2"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2"/>',
+} %}
+{% set warn = '<path d="M8 1l7 13H1z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 6v4M8 11.5v1.5" stroke="currentColor" stroke-width="1.5"/>' %}
+{% set tag_name = heading ? 'section' : 'div' %}
+{% set form_tag = preview ? 'div' : 'form' %}
+<{{ tag_name }}{{ attributes.addClass('trl', 'trl--bg-' ~ (background ?: 'faded-purple'), background == 'faded-purple' ? 'bg-meckco-color-faded-purple')|without('id') }} id="{{ id }}" data-trl-key="{{ key }}"{% if heading %} aria-labelledby="{{ id }}-h"{% endif %}>
+  <div class="trl__wrap">
+    {% if heading %}
+      <div class="trl__head{{ 'meckco-heading-text-align--center' in heading_classes ? ' trl__head--center' }}">
+        <{{ heading_level }} id="{{ id }}-h" class="trl__title{{ heading_classes ? ' ' ~ heading_classes }}">{{ heading }}</{{ heading_level }}>
+        {% if tag %}<span class="trl__tag">{{ tag }}</span>{% endif %}
+      </div>
+    {% endif %}
+    {% if summary %}<div class="trl__summary">{{ summary|raw }}</div>{% endif %}
+
+    <section class="trl__panel" id="{{ id }}-panel" aria-labelledby="{{ id }}-fh">
+      <{{ sub_level }} id="{{ id }}-fh" class="trl__fh">{{ form_heading }}</{{ sub_level }}>
+      <{{ form_tag }} class="trl-form" role="search" aria-labelledby="{{ id }}-fh"{% if not preview %} method="get" action="{{ action }}" novalidate data-trl-form{% endif %}>
+        <div class="trl-field">
+          <label for="{{ id }}-addr">{{ label }}</label>
+          {% if hint %}<span class="trl-field__hint" id="{{ id }}-hint">{{ hint }}</span>{% endif %}
+          <span class="trl-field__error" id="{{ id }}-err" data-trl-error>{% if error %}<span class="trl-vh">{{ 'Error:'|t }} </span>{{ error }}{% endif %}</span>
+          <input type="text" id="{{ id }}-addr" name="{{ param }}" value="{{ value }}" maxlength="100" autocomplete="street-address" spellcheck="false" aria-describedby="{{ hint ? id ~ '-hint ' }}{{ id }}-err"{% if error %} aria-invalid="true"{% endif %}>
+        </div>
+        <button class="trl-btn" type="{{ preview ? 'button' : 'submit' }}"{% if preview %} aria-describedby="{{ id }}-pv"{% endif %}><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 11l4 4" stroke="currentColor" stroke-width="2"/></svg>{{ button }}</button>
+      </{{ form_tag }}>
+      {% if preview %}<p class="trl__pv" id="{{ id }}-pv">{{ 'Preview: the lookup works on the saved page, not in the layout editor.'|t }}</p>{% endif %}
+      <div class="trl-vh" role="status" aria-live="polite" aria-atomic="true" data-trl-live></div>
+      <div class="trl-result trl-result--{{ state }}" id="{{ id }}-results" data-trl-result data-trl-state="{{ state }}" data-trl-announce="{{ announce }}">
+        {%- if state == 'found' -%}
+          <{{ result_level }} class="trl-vh">{{ 'Results'|t }}</{{ result_level }}>
+          {% if demo %}<p class="trl-demo"><span class="trl__tag">{{ 'Example data'|t }}</span> {{ 'Demo mode: these pickup days are fictional, not real county data.'|t }}</p>{% endif %}
+          <p class="trl-result__addr">{% trans %}Showing pickup days for <strong>{{ shown_address }}</strong>{% endtrans %}{% if demo %} {{ '(example)'|t }}{% endif %}.</p>
+          <ul class="trl-cards">
+            {% for card in cards %}
+              <li class="trl-card">
+                <svg aria-hidden="true" focusable="false" width="26" height="26" viewBox="0 0 24 24">{{ icons[card.icon]|raw }}</svg>
+                <span class="trl-card__k">{{ card.label }}<span class="trl-vh">:</span></span>
+                <span class="trl-card__v">{{ card.value }}</span>
+                {% if card.detail %}<span class="trl-card__d">{{ card.detail }}</span>{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+          {% for text in [service_notice, alert] %}
+            {% if text %}
+              <div class="trl-alert">
+                <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 16 16">{{ warn|raw }}</svg>
+                <p>{% if loop.last and alert_heading %}<strong>{{ alert_heading }}</strong> {% endif %}{{ text }}</p>
+              </div>
+            {% endif %}
+          {% endfor %}
+          {% if links %}
+            <ul class="trl-actions">
+              {% for link in links %}<li><a href="{{ link.url }}">{{ link.text }}</a></li>{% endfor %}
+            </ul>
+          {% endif %}
+        {%- elseif message -%}
+          <{{ result_level }} class="trl-vh">{{ 'Results'|t }}</{{ result_level }}>
+          <div class="trl-msg trl-msg--{{ state }}">
+            <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 16 16">{{ warn|raw }}</svg>
+            <p>{% if state == 'not_found' and shown_address %}<strong>{{ shown_address }}</strong>: {% endif %}{{ message }}</p>
+          </div>
+        {%- endif -%}
+      </div>
+    </section>
+    {% if note %}<p class="trl__note">{{ note }}</p>{% endif %}
+  </div>
+</{{ tag_name }}>

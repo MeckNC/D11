@@ -1,0 +1,8 @@
+langcode: en
+status: true
+dependencies: {  }
+name: 'Athletics sports'
+vid: pr_sport
+description: 'Sports offered by Park and Recreation athletics (leagues and tournaments). Unpublish a sport to retire it: it is hidden from new choices but still shows on existing records.'
+weight: 0
+new_revision: false

@@ -1,0 +1,5 @@
+builder:
+  version: VERSION
+  css:
+    component:
+      css/builder.css: {}

@@ -1,0 +1,12 @@
+name: 'SearchStax Version Check Test'
+type: module
+description: 'Support module for testing the SearchStax version check'
+package: Testing
+dependencies:
+  - searchstax:searchstax
+hidden: true
+
+# Information added by Drupal.org packaging script on 2026-06-27
+version: '1.12.0'
+project: 'searchstax'
+datestamp: 1782551850

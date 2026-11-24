@@ -1,0 +1,36 @@
+ap_groups:
+  dates: true
+  times: true
+  percent: true
+  numbers: true
+  states: false
+save_reminder: true
+rules:
+  -
+    find: 'Meck Co.'
+    replace: 'Mecklenburg County'
+    why: 'SAMPLE rule: Use the full County name.'
+    whole_word: true
+    match_case: false
+    first_reference: false
+  -
+    find: citizens
+    replace: residents
+    why: 'SAMPLE rule: Our services are for everyone who lives here.'
+    whole_word: true
+    match_case: false
+    first_reference: false
+  -
+    find: BOCC
+    replace: 'Board of County Commissioners (BOCC)'
+    why: 'SAMPLE rule: Spell out the name the first time. Use BOCC after that.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: e-mail
+    replace: email
+    why: 'SAMPLE rule: Write email with no hyphen.'
+    whole_word: true
+    match_case: false
+    first_reference: false

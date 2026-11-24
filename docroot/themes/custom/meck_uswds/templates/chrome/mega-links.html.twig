@@ -1,0 +1,29 @@
+{% macro has_page(url) %}
+  {%- if url and (not url.routed or url.routeName not in ['<nolink>', '<button>']) -%}
+    1
+  {%- endif -%}
+{% endmacro %}
+
+{% macro page_link(item, classes) %}
+  {% include 'meck_uswds:meck_mega_links' with {item: item, classes: classes ?? ''} only %}
+{% endmacro %}
+
+{% macro phone_list(items, parent) %}
+  <ul class="meck-dept-mega__sub">
+    {% if parent and _self.has_page(parent.url)|trim %}
+      <li>{{ _self.page_link(parent) }}</li>
+    {% endif %}
+    {% for item in items %}
+      <li>
+        {% if _self.has_page(item.url)|trim %}
+          {{ _self.page_link(item) }}
+        {% else %}
+          <span class="meck-nav__heading">{{ item.title }}</span>
+        {% endif %}
+        {% if item.below %}
+          {{ _self.phone_list(item.below) }}
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% endmacro %}

@@ -1,0 +1,261 @@
+/**
+ * @file
+ * Staff directory 1.2.0: "Photo focus" in the block form.
+ *
+ * Every rule also has a #drupal-off-canvas-wrapper form: the Layout Builder
+ * tray resets styles ("all: revert") with an id selector.
+ */
+#drupal-off-canvas-wrapper fieldset.sdir-ff,
+fieldset.sdir-ff {
+  margin: 1rem 0 0.5rem;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid #8e929c;
+  border-radius: 12px;
+  min-width: 0;
+  color: #1b1b1b;
+  background: #fff;
+  line-height: 1.4;
+  hyphens: manual;
+  overflow-wrap: break-word;
+}
+#drupal-off-canvas-wrapper fieldset.sdir-ff > legend,
+fieldset.sdir-ff > legend {
+  padding: 0.125rem 0.5rem;
+  border-radius: 12px;
+  color: #1b1b1b;
+  background: #fff;
+  font-weight: 700;
+}
+#drupal-off-canvas-wrapper .sdir-ff__grid,
+.sdir-ff__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  align-items: flex-start;
+}
+#drupal-off-canvas-wrapper .sdir-ff__stage-wrap,
+.sdir-ff__stage-wrap {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+#drupal-off-canvas-wrapper .sdir-ff__stage,
+.sdir-ff__stage {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  line-height: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f3f4f6;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+}
+#drupal-off-canvas-wrapper .sdir-ff__img,
+.sdir-ff__img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(300px, 100%);
+  max-height: 300px;
+  margin: 0;
+  pointer-events: none;
+}
+#drupal-off-canvas-wrapper .sdir-ff__stage.is-broken .sdir-ff__img,
+.sdir-ff__stage.is-broken .sdir-ff__img {
+  width: 200px;
+  height: 240px;
+  opacity: 0;
+}
+#drupal-off-canvas-wrapper .sdir-ff__dot,
+.sdir-ff__dot {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: 50%;
+  background: transparent;
+  cursor: grab;
+}
+#drupal-off-canvas-wrapper .sdir-ff__dot::before,
+.sdir-ff__dot::before {
+  content: "";
+  width: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: rgba(26, 68, 128, 0.25);
+  box-shadow: 0 0 0 3px #1a4480, 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+#drupal-off-canvas-wrapper .sdir-ff__dot::after,
+.sdir-ff__dot::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px #1a4480;
+}
+#drupal-off-canvas-wrapper .sdir-ff__dot:focus,
+.sdir-ff__dot:focus {
+  outline: 3px solid #1a4480;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 9px #fff;
+}
+#drupal-off-canvas-wrapper .sdir-ff__dot:focus:not(:focus-visible),
+.sdir-ff__dot:focus:not(:focus-visible) {
+  outline: 0;
+  box-shadow: none;
+}
+#drupal-off-canvas-wrapper .sdir-ff__side,
+.sdir-ff__side {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+#drupal-off-canvas-wrapper .sdir-ff p,
+.sdir-ff p {
+  margin: 0 0 0.5rem;
+}
+#drupal-off-canvas-wrapper .sdir-ff .sdir-ff__label,
+.sdir-ff .sdir-ff__label {
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+}
+#drupal-off-canvas-wrapper .sdir-ff__card,
+.sdir-ff__card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid #8e929c;
+  border-radius: 12px;
+  background: #fff;
+}
+#drupal-off-canvas-wrapper .sdir-ff__round,
+.sdir-ff__round {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  max-width: none;
+  margin: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 20%;
+  background: #e6e6e6;
+}
+#drupal-off-canvas-wrapper .sdir-ff__name,
+.sdir-ff__name {
+  display: block;
+  color: #1a4480;
+  font-weight: 700;
+  text-decoration: underline;
+}
+#drupal-off-canvas-wrapper .sdir-ff__title,
+.sdir-ff__title {
+  display: block;
+  color: #545560;
+  font-size: 0.8125rem;
+}
+#drupal-off-canvas-wrapper .sdir-ff .sdir-ff__status,
+.sdir-ff .sdir-ff__status {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+#drupal-off-canvas-wrapper .sdir-ff__status svg,
+.sdir-ff__status svg,
+#drupal-off-canvas-wrapper .sdir-ff__status i,
+.sdir-ff__status i,
+#drupal-off-canvas-wrapper .sdir-ff__privacy svg,
+.sdir-ff__privacy svg,
+#drupal-off-canvas-wrapper .sdir-ff__privacy i,
+.sdir-ff__privacy i {
+  flex: none;
+  margin-top: 0.2em;
+}
+#drupal-off-canvas-wrapper .sdir-ff__status--ok,
+.sdir-ff__status--ok {
+  color: #154c21;
+  background: #ecf3ec;
+  border-color: #4d8055;
+}
+#drupal-off-canvas-wrapper .sdir-ff__status--info,
+.sdir-ff__status--info {
+  color: #1a3d66;
+  background: #e7f0fa;
+  border-color: #5a7fb0;
+}
+#drupal-off-canvas-wrapper .sdir-ff__status--manual,
+.sdir-ff__status--manual {
+  color: #222330;
+  background: #f4f4f6;
+  border-color: #8e929c;
+}
+#drupal-off-canvas-wrapper .sdir-ff .sdir-ff__coords,
+.sdir-ff .sdir-ff__coords,
+#drupal-off-canvas-wrapper .sdir-ff .sdir-ff__help,
+.sdir-ff .sdir-ff__help,
+#drupal-off-canvas-wrapper .sdir-ff .sdir-ff__privacy,
+.sdir-ff .sdir-ff__privacy {
+  color: #545560;
+  font-size: 0.8125rem;
+}
+#drupal-off-canvas-wrapper .sdir-ff .sdir-ff__help,
+.sdir-ff .sdir-ff__help {
+  margin-top: 0.75rem;
+}
+#drupal-off-canvas-wrapper .sdir-ff .sdir-ff__privacy,
+.sdir-ff .sdir-ff__privacy {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0;
+}
+#drupal-off-canvas-wrapper .sdir-ff .sdir-ff__reset,
+.sdir-ff .sdir-ff__reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 0.25rem;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: #1a4480;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+#drupal-off-canvas-wrapper .sdir-ff .sdir-ff__reset[hidden],
+.sdir-ff .sdir-ff__reset[hidden] {
+  display: none;
+}
+#drupal-off-canvas-wrapper .sdir-ff .sdir-ff__reset:focus,
+.sdir-ff .sdir-ff__reset:focus {
+  outline: 3px solid #1a4480;
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  #drupal-off-canvas-wrapper .sdir-ff__dot::before,
+  .sdir-ff__dot::before {
+    border-color: Canvas;
+    background: Highlight;
+  }
+  #drupal-off-canvas-wrapper .sdir-ff__dot:focus,
+  .sdir-ff__dot:focus {
+    outline-color: Highlight;
+  }
+}

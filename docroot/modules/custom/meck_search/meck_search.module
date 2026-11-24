@@ -1,0 +1,79 @@
+<?php
+
+/**
+ * @file
+ * Contains meck_search.module.
+ */
+
+use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\Core\Field\BaseFieldDefinition;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\meck_search\AbsoluteUrlComputedField;
+
+/**
+ * Implements hook_views_data_alter().
+ *
+ *  Register the meck_site_hash as a field and argument to the search_api_index_content
+ *  and search_api_index_services views.
+ *
+ * @param array $data
+ *   views data array.
+ */
+function meck_search_views_data_alter(array &$data) {
+  $data['search_api_index_content']['meck_site_hash']['title'] = t('Meck site hash');
+  $data['search_api_index_content']['meck_site_hash']['help'] = t("The solr site hash of Mecklenburg sites.");
+  $data['search_api_index_content']['meck_site_hash']['field']['id'] = 'meck_site_hash';
+  $data['search_api_index_content']['meck_site_hash']['argument']['id'] = 'meck_site_hash';
+}
+
+/**
+ * Implements hook_entity_base_field_info_alter().
+ *
+ *  Add the Absolute URL base field to the node and taxonomy_term.
+ */
+function meck_search_entity_base_field_info_alter(&$fields, EntityTypeInterface $entity_type) {
+  if ($entity_type->id() === 'node' || $entity_type->id() === 'taxonomy_term') {
+    $fields['absolute_url'] = BaseFieldDefinition::create('string')
+      ->setName('Absolute URL')
+      ->setLabel(t('Absolute URL'))
+      ->setComputed(TRUE)
+      ->setClass(AbsoluteUrlComputedField::class);
+  }
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter().
+ *
+ *  Add the search form styling.
+ */
+function meck_search_form_views_exposed_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  $view = $form_state->getStorage();
+  if ($view['view']->id() == 'search') {
+    $form['#attributes']['class'][] = 'usa-search usa-search--small';
+    $form['#attributes']['class'][] = 'usa-search usa-search--small';
+    $form['#attributes']['role'] = 'search';
+    $form['edit-keywords-label']['#markup'] = '<label for="edit-search-api-fulltext" class="visually-hidden">Search</label>';
+    $form['actions']['submit']['#attributes']['class'][] = 'usa-button meckco-search-button';
+    $form['sort_by']['#weight'] = 999;
+  }
+}
+
+/**
+ * Helper function, To delete the orphan index from solr server.
+ *
+ * @param $entity_id
+ *  Ex: node/term id.
+ * @param $entity_type_id
+ *  Ex: node, taxonomy_term.
+ * @param $language_code
+ *  Ex: en, es
+ */
+function _delete_orphan_index_from_solr($entity_id, $entity_type_id, $language_code) {
+  $datasource_id = 'entity:' . $entity_type_id;
+  $item_ids [] = $entity_id . ':' . $language_code;
+  $indexes = \Drupal::entityTypeManager()->getStorage('search_api_index')->loadMultiple();
+  foreach ($indexes as $index) {
+    $index->trackItemsDeleted($datasource_id, $item_ids);
+    \Drupal::messenger()->addStatus("Index has been deleted for Entity of type - $entity_type_id with id - $entity_id for language - $language_code");
+  }
+}

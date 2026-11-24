@@ -1,0 +1,7 @@
+services:
+  init_subscriber:
+    class: Drupal\miniorange_saml\EventSubscriber\InitSubscriber
+    tags: [name: event_subscriber]
+  miniorange_saml.saml_name_id_service:
+    class: Drupal\miniorange_saml\SAMLNameIDService
+    arguments: ['@database', '@logger.factory']

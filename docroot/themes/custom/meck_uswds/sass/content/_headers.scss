@@ -1,0 +1,165 @@
+// Event, park, and news header blocks (meck_content_display, Item 11.2).
+@use "../chrome/tokens" as *;
+@use "base" as *;
+
+.meck-content-header {
+  font-family: $font;
+}
+
+// Event and park facts under the hero.
+.meck-content-header__facts {
+  padding-block: 1.5rem 0;
+}
+
+.meck-facts {
+  display: grid;
+  gap: 1rem 2rem;
+  margin: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
+.meck-facts__row {
+  min-width: 0;
+
+  dt {
+    margin: 0 0 0.25rem;
+    color: $navy;
+    font-weight: 700;
+  }
+
+  dd {
+    margin: 0;
+    color: $text;
+    overflow-wrap: anywhere;
+  }
+}
+
+.meck-facts__row--datetime {
+  grid-column: 1 / -1;
+}
+
+.meck-facts__note {
+  margin-top: 0.25rem;
+  color: $muted;
+}
+
+.meck-facts__pre {
+  white-space: pre-line;
+}
+
+// Icon + text link (event location, park address, facility address).
+.meck-icon-link {
+  display: inline-flex;
+  min-height: 1.5rem;
+  align-items: flex-start;
+  gap: 0.4rem;
+  color: $blue;
+  text-decoration: underline;
+
+  .meck-fa {
+    margin-top: 0.15em;
+    text-decoration: none;
+  }
+
+  &:hover {
+    color: $navy;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+// Amenity icons (park header, park cards). Names are for screen readers.
+.meck-amenity-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meck-amenity-icons__item {
+  display: inline-flex;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  color: $teal; // 5.1:1 on white (icons are graphics: 3:1)
+  font-size: 1.25rem;
+}
+
+// News header: editor colors mapped to Meck surfaces (Item 8.5).
+.meck-news-header {
+  @include full-bleed;
+  color: $text;
+
+  &--light {
+    color: $text;
+  }
+  &--dark {
+    color: $white;
+  }
+
+  &--periwinkle-light { background: $periwinkle-light; }
+  &--gray-light { background: $surface-gray-light; }
+  &--purple-light { background: $surface-purple-light; }
+  &--lime-light { background: $surface-lime-light; }
+  &--teal-light { background: $surface-teal-light; }
+  &--orange-light { background: $surface-orange-light; }
+  &--lime { background: $surface-lime; }
+  &--white { background: $white; }
+  &--teal { background: $teal; }
+  &--orange { background: $orange; }
+  &--bright-blue { background: $blue; }
+  &--county-dark-blue { background: $surface-county-dark-blue; }
+  &--purple { background: $surface-purple; }
+}
+
+.meck-news-header__inner {
+  box-sizing: border-box;
+  max-width: $max;
+  margin-inline: auto;
+  padding: 2.5rem 1.5rem;
+
+  @include phone {
+    padding: 1.75rem 1rem;
+  }
+}
+
+.meck-news-header__title {
+  margin: 0 0 0.75rem;
+  font-family: $font;
+  font-size: 2.75rem;
+  font-weight: 700;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+
+  @include phone {
+    font-size: 2rem;
+  }
+
+  &--navy { color: $navy; }
+  &--white { color: $white; }
+  &--bright-blue { color: $blue; }
+}
+
+.meck-news-header__date {
+  margin: 0;
+  color: inherit;
+  font-size: 1.05rem;
+}
+
+.meck-news-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.meck-news-header--dark :is(a, .usa-button):focus-visible {
+  outline: 3px solid $white;
+  outline-offset: 3px;
+  box-shadow: none;
+}

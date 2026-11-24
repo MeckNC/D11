@@ -1,0 +1,14 @@
+<div class="usa-accordion {{bordered? 'usa-accordion--bordered'}}" {{multiselectable? 'aria-multiselectable="true"'}}>
+  {% for item in items %}
+    <!-- Use the accurate heading level to maintain the document outline -->
+    <h4 class="usa-accordion__heading">
+      <button class="usa-accordion__button"
+        aria-expanded="{{item.default_open}}" aria-controls="{{ item.id }}">
+        {{ item.title }}
+      </button>
+    </h4>
+    <div id="{{ item.id }}" class="usa-accordion__content usa-prose" hidden>
+      {{ item.text.value }}
+    </div>
+  {% endfor %}
+</div>

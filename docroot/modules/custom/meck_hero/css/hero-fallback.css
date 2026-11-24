@@ -1,0 +1,118 @@
+/**
+ * @file
+ * Meck hero: the meck theme's hero look, for sites or pages where the meck
+ * theme is not the active theme (attached only then). Copied from the meck
+ * theme's compiled hero, heading and button styles and scoped to .meck-hero,
+ * so nothing else on the page changes.
+ */
+.meck-hero.usa-hero {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: none;
+  color: #1b1b1b;
+  font-family: Lato, "Source Sans Pro", source-sans-pro, sans-serif;
+  font-size: 1.12rem;
+  line-height: 0;
+}
+.meck-hero .meckco-hero__callout {
+  position: absolute;
+  right: 1rem;
+  bottom: 1.75rem;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  height: fit-content;
+  padding: 1.5rem 0.63rem;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #1b1b1b;
+  line-height: 1.5;
+}
+@media (min-width: 64em) {
+  .meck-hero .meckco-hero__callout {
+    right: 2.63rem;
+    bottom: 1.25rem;
+    max-width: 49%;
+    padding: 1.5rem 1.875rem;
+  }
+}
+.meck-hero .meckco-hero__callout .usa-hero__heading {
+  max-width: 29.19rem;
+  margin: 0;
+  color: #211746;
+  font-family: Merriweather, "Merriweather Web", Georgia, Cambria, "Times New Roman", Times, serif;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.meck-hero .meckco-hero__callout .usa-hero__heading + * {
+  margin-top: 1em;
+}
+.meck-hero .meckco-hero__callout p {
+  margin: 0 0 0.5em;
+}
+.meck-hero .usa-button-group {
+  display: flex;
+  flex-flow: column wrap;
+  margin: 0.5rem -0.25rem 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 30em) {
+  .meck-hero .usa-button-group {
+    flex-direction: row;
+  }
+}
+.meck-hero .usa-button-group__item {
+  margin: 0.25rem;
+}
+.meck-hero .usa-button-group__item:empty {
+  display: none;
+}
+.meck-hero a.usa-button {
+  display: inline-block;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 1rem 1.88rem;
+  border: 0;
+  border-radius: 0.5rem;
+  font-family: Lato, "Source Sans Pro", source-sans-pro, sans-serif;
+  font-size: 0.99rem;
+  font-weight: 400;
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+/* Red #d93838 with white text: 4.6 to 1. */
+.meck-hero a.usa-button--secondary,
+.meck-hero a.usa-button--secondary:visited {
+  color: #fff;
+  background-color: #d93838;
+  box-shadow: none;
+}
+.meck-hero a.usa-button--secondary:hover,
+.meck-hero a.usa-button--secondary:active {
+  color: #d93838;
+  background-color: #fff;
+  box-shadow: inset 0 0 0 2px #d93838;
+}
+.meck-hero a.usa-button--outline,
+.meck-hero a.usa-button--outline:visited {
+  color: #d93838;
+  background-color: transparent;
+  box-shadow: inset 0 0 0 2px #d93838;
+}
+.meck-hero a.usa-button--outline:hover,
+.meck-hero a.usa-button--outline:active {
+  color: #fff;
+  background-color: #d93838;
+  box-shadow: inset 0 0 0 2px #d93838;
+}
+.meck-hero a.usa-button:focus-visible {
+  outline: 3px solid #1a4480;
+  outline-offset: 2px;
+}

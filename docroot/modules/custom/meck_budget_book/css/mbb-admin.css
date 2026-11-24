@@ -1,0 +1,167 @@
+/**
+ * @file
+ * Budget book admin screens. Status uses icon + text, never color alone.
+ */
+.mbb-admin .mbb-steps { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 0 0 1.5rem; padding: 0; list-style: none; counter-reset: s; }
+.mbb-admin .mbb-steps li { counter-increment: s; display: flex; align-items: center; gap: .5rem; color: var(--meck-county-2020-dark-grey, #5d594d); }
+.mbb-admin .mbb-steps li::before { content: counter(s); display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; border: 2px solid var(--meck-county-2020-dark-grey, #5d594d); font-weight: 700; }
+.mbb-admin .mbb-steps li.is-current { color: var(--meck-county-2020-purple, #211746); font-weight: 700; }
+.mbb-admin .mbb-steps li.is-current::before { background: var(--meck-county-2020-purple, #211746); border-color: var(--meck-county-2020-purple, #211746); color: #fff; }
+.mbb-admin .mbb-steps li.is-done::before { content: "\2713"; border-color: var(--meck-county-2020-teal, #00768a); color: var(--meck-county-2020-teal, #00768a); }
+.mbb-admin .mbb-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .15rem .6rem; border-radius: 12px; font-size: .875rem; font-weight: 700; white-space: nowrap; border: 1px solid currentColor; }
+.mbb-admin .mbb-chip--yes { color: #005b6a; background: #e6f1f3; }
+.mbb-admin .mbb-chip--no { color: #4a473e; background: #f3f2ef; }
+.mbb-admin .mbb-chip--default { color: var(--meck-county-2020-purple, #211746); background: #eeedf3; margin-top: .25rem; }
+.mbb-admin .mbb-chip--example { color: #6b4e00; background: #fff6dc; }
+.mbb-admin .mbb-tables { font-size: .875rem; color: #4a473e; margin-top: .25rem; max-width: 46rem; }
+.mbb-admin .mbb-col-actions { text-align: right; white-space: nowrap; }
+.mbb-admin td.mbb-col-actions > * { margin-left: .5rem; vertical-align: middle; }
+.mbb-admin .mbb-ops { display: flex; gap: .75rem; align-items: center; justify-content: flex-end; }
+.mbb-admin .mbb-oplink { font-weight: 700; }
+.mbb-admin .mbb-danger { color: #a01c1b; }
+.mbb-admin .mbb-start { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: 0 0 1.5rem; }
+.mbb-admin .mbb-start p { margin: 0; }
+.mbb-admin .mbb-summary { margin: 0 0 .5rem; }
+.mbb-admin .mbb-progress { width: min(100%, 24rem); height: .75rem; accent-color: var(--meck-county-2020-teal, #00768a); margin-bottom: 1rem; }
+.mbb-admin .mbb-note { border-left: 6px solid var(--meck-county-2020-purple, #211746); background: var(--meck-county-2020-faded-purple, #f5f5fa); padding: .75rem 1rem; margin: 0 0 1rem; border-radius: 0 12px 12px 0; }
+.mbb-admin .mbb-note p { margin: 0; }
+.mbb-admin .mbb-note--ok { border-color: var(--meck-county-2020-teal, #00768a); background: #e6f1f3; }
+.mbb-admin .mbb-checklist { list-style: none; padding: 0; }
+.mbb-admin .mbb-checklist li { margin: .35rem 0; }
+.mbb-admin .mbb-ok { color: var(--meck-county-2020-teal, #00768a); }
+.mbb-admin .mbb-warn { color: #8a5a00; }
+.mbb-admin .mbb-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+.mbb-admin .form-actions .usa-button, .mbb-admin .form-actions .button { border-radius: 12px; }
+@media (max-width: 40rem) {
+  .mbb-admin .mbb-col-actions { text-align: left; white-space: normal; }
+  /* 1.4.1: Claro's 1rem cell padding pushed 3-column admin tables 5px past a 390px phone. */
+  .mbb-admin .mbb-admin-table th, .mbb-admin .mbb-admin-table td { padding-left: .5rem; padding-right: .5rem; overflow-wrap: anywhere; }
+}
+
+/* 1.1.0: Manage years, chapters and agencies. */
+.mbb-admin .mbb-note { display: flex; gap: .6rem; align-items: flex-start; }
+.mbb-admin .mbb-note > .mbb-ic { margin-top: .2rem; color: var(--meck-county-2020-purple, #211746); }
+.mbb-admin .mbb-note--warn { border-color: #8a5a00; background: #fff6dc; }
+.mbb-admin .mbb-note--warn > .mbb-ic { color: #6b4e00; }
+.mbb-admin .mbb-actions--top { margin: 0 0 1rem; }
+.mbb-admin .mbb-yearpick, .mbb-admin .mbb-filters form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem 1rem; margin: 0 0 1.25rem; }
+.mbb-admin .mbb-filters { border: 1px solid #d6d4ce; border-radius: 12px; padding: 1rem; margin: 0 0 1.25rem; background: #fafaf8; }
+.mbb-admin .mbb-filters form { margin: 0; }
+.mbb-admin .mbb-yearpick .form-item, .mbb-admin .mbb-filters .form-item { margin: 0; display: flex; flex-direction: column; gap: .25rem; }
+.mbb-admin .mbb-filters__btns { display: flex; gap: .5rem; }
+.mbb-admin .mbb-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mbb-admin .mbb-agencies-table .form-item { margin: 0; }
+.mbb-admin .mbb-agencies-table select { max-width: 17rem; }
+.mbb-admin .mbb-agencies-table .form-item__description, .mbb-admin .mbb-agencies-table .description { font-size: .8125rem; color: #4a473e; }
+.mbb-admin .mbb-oplink--muted { color: #4a473e; }
+.mbb-admin .mbb-help { color: #4a473e; max-width: 46rem; }
+.mbb-admin table caption { text-align: left; font-weight: 700; font-size: 1.125rem; padding: .5rem 0; color: var(--meck-county-2020-purple, #211746); }
+.mbb-admin .usa-button .mbb-ic { margin-right: .35rem; }
+.mbb-admin .mbb-nowrap { white-space: nowrap; }
+/* Claro and Gin give .button display:inline-block; keep USWDS-class buttons
+   vertically centered when the fallback min-height applies. */
+.mbb-admin .button.usa-button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 0; }
+.mbb-admin .mbb-oplink { white-space: nowrap; }
+.mbb-admin .mbb-agencies-table .mbb-col-actions { white-space: normal; }
+.mbb-admin .mbb-agencies-table .mbb-ops { display: flex; flex-direction: column; align-items: flex-end; gap: .25rem; }
+.mbb-admin .mbb-agencies-table select { max-width: 15rem; }
+.mbb-admin .mbb-tablewrap { overflow-x: auto; max-width: 100%; }
+.mbb-admin .mbb-tablewrap:focus-visible { outline: 3px solid #1a4480; outline-offset: 2px; }
+/* 1.3.0 agency name confirmation */
+.mbb-admin .mbb-match { border: 1px solid #c9c6d6; border-radius: 12px; padding: 1rem 1.25rem; margin: 0 0 1.25rem; }
+.mbb-admin .mbb-match > legend { font-weight: 700; font-size: 1.125rem; color: var(--meck-county-2020-purple, #211746); padding: 0 .25rem; }
+.mbb-admin .mbb-match__note { margin: 0 0 .75rem; }
+.mbb-admin .mbb-match .form-item { margin-block: .5rem; }
+.mbb-admin .mbb-errsum { border: 3px solid #b50909; border-radius: 12px; padding: 1rem 1.25rem; margin: 0 0 1.25rem; background: #fff; }
+.mbb-admin .mbb-errsum h2 { margin: 0 0 .5rem; font-size: 1.25rem; color: #b50909; }
+.mbb-admin .mbb-errsum ul { margin: 0; }
+.mbb-admin .mbb-errsum a { color: var(--meck-county-2020-purple, #211746); text-decoration: underline; }
+
+/* 1.4.0: departments on the year page — add, rename, remove, Edit menu. */
+.mbb-admin .usa-button--slim { padding: .3rem .7rem; font-size: .875rem; border-width: 1px; }
+.mbb-admin .mbb-panel { border: 1px solid #c9c6d6; border-radius: 12px; padding: 1.25rem 1.5rem; margin: 0 0 1.5rem; background: #fafaf8; }
+.mbb-admin .mbb-panel__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0 1.5rem; }
+.mbb-admin .mbb-inline td { background: #f7f6fb; border-left: 4px solid var(--meck-county-2020-purple, #211746); }
+.mbb-admin .mbb-oldnames { list-style: none; margin: .25rem 0 0; padding: 0; }
+.mbb-admin .mbb-oldnames li { display: flex; flex-wrap: wrap; gap: .25rem .6rem; align-items: baseline; padding: .35rem 0; border-bottom: 1px dashed #d6d4ce; }
+.mbb-admin .mbb-oldnames small { color: #4a473e; }
+.mbb-admin .mbb-ro { border: 1px solid #d6d4ce; border-radius: 8px; padding: .5rem .8rem; background: #fff; max-width: 36rem; }
+.mbb-admin .mbb-key { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .875rem; background: #eeedf3; padding: .05rem .35rem; border-radius: 4px; }
+.mbb-admin .mbb-danger-box { border: 3px solid #b50909; border-radius: 12px; padding: 1.25rem 1.5rem; margin: 0 0 1.5rem; background: #fff; }
+.mbb-admin .mbb-danger-box h2 { color: #b50909; margin: 0 0 .5rem; font-size: 1.3rem; display: flex; gap: .5rem; align-items: center; }
+.mbb-admin .mbb-danger-box ul { margin: .25rem 0 1rem; }
+.mbb-admin .mbb-row-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .5rem; }
+.mbb-admin .mbb-tag { display: inline-block; font-size: .8rem; font-weight: 700; color: #4a473e; border: 1px solid #8e929c; border-radius: 12px; padding: 0 .5rem; margin-left: .35rem; }
+.mbb-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.mbb-admin .mbb-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; margin: 0 0 1rem; }
+.mbb-admin .mbb-tools p { margin: 0; max-width: 44rem; }
+.mbb-admin .mbb-dept .mbb-ops { flex-wrap: wrap; }
+/* Edit (pencil) disclosure. Without JS the links show inline. */
+.mbb-admin .mbb-edit { position: relative; display: inline-flex; gap: .5rem; align-items: center; }
+.mbb-admin .mbb-edit-btn .mbb-ic { margin: 0; }
+.mbb-admin .mbb-edit-menu { display: flex; gap: .75rem; align-items: center; }
+.mbb-admin .mbb-edit.is-enhanced .mbb-edit-menu { position: absolute; right: 0; top: calc(100% + .3rem); z-index: 5; flex-direction: column; align-items: stretch; gap: 0; min-width: 11rem; background: #fff; border: 1px solid #8e929c; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.15); padding: .35rem 0; }
+.mbb-admin .mbb-edit-menu[hidden] { display: none; }
+.mbb-admin .mbb-edit-item { display: flex; gap: .5rem; align-items: center; padding: .5rem 1rem; color: var(--meck-county-2020-purple, #211746); text-decoration: underline; min-height: 2.25rem; }
+.mbb-admin .mbb-edit-item:hover, .mbb-admin .mbb-edit-item:focus { background: #eeedf3; }
+.mbb-admin .mbb-edit-item.mbb-danger { color: #b50909; }
+.mbb-admin .mbb-edit-note { display: block; padding: .5rem 1rem; font-size: .875rem; color: #4a473e; }
+@media (min-width: 40.01rem) {
+  .mbb-admin .mbb-dept .mbb-ops { flex-wrap: nowrap; }
+  .mbb-admin .mbb-dept .mbb-tables { white-space: nowrap; }
+}
+@media (max-width: 40rem) {
+  .mbb-admin .mbb-dept thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .mbb-admin .mbb-dept, .mbb-admin .mbb-dept tbody, .mbb-admin .mbb-dept tr, .mbb-admin .mbb-dept td { display: block; width: auto; }
+  .mbb-admin .mbb-dept caption { display: block; text-align: left; }
+  .mbb-admin .mbb-dept tr { border: 1px solid #d3d4d9; border-radius: 12px; margin: 0 0 .9rem; padding: .4rem 0; }
+  .mbb-admin .mbb-dept td { border: 0; padding: .3rem .9rem; }
+  .mbb-admin .mbb-dept td[data-label]::before { content: attr(data-label); display: block; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: #55565b; }
+  .mbb-admin .mbb-dept .mbb-ops { justify-content: flex-start; flex-wrap: wrap; }
+  .mbb-admin .mbb-dept .usa-button, .mbb-admin .mbb-edit-item, .mbb-admin .mbb-add-btn { min-height: 44px; min-width: 44px; }
+  .mbb-admin .mbb-edit.is-enhanced .mbb-edit-menu { left: 0; right: auto; }
+  .mbb-admin .mbb-inline td { border-left: 0; }
+  .mbb-admin .mbb-panel { padding: 1rem; }
+  .mbb-admin .mbb-row-actions .usa-button { flex: 1 1 auto; justify-content: center; min-height: 44px; }
+}
+/* Outline buttons: purple outline in any admin theme (Claro/Gin .button). */
+.mbb-admin .usa-button.usa-button--outline { color: var(--meck-county-2020-purple, #211746); background: #fff; border: 0; box-shadow: inset 0 0 0 2px var(--meck-county-2020-purple, #211746); border-radius: 12px; text-decoration: none; }
+.mbb-admin .usa-button.usa-button--outline:hover, .mbb-admin .usa-button.usa-button--outline:focus { color: var(--meck-county-2020-purple, #211746); background: var(--meck-county-2020-faded-purple, #f5f5fa); }
+.mbb-admin .usa-button.usa-button--slim { padding: .35rem .75rem; min-height: 2.25rem; font-size: .875rem; box-shadow: inset 0 0 0 1px var(--meck-county-2020-purple, #211746); margin: 0; }
+.mbb-admin .mbb-edit-btn[aria-expanded="true"] { background: #eeedf3; }
+.mbb-admin .mbb-edit-btn { min-width: 2.25rem; }
+.mbb-admin .mbb-edit-btn[hidden] { display: none; }
+/* Filled buttons stay brand purple in Claro/Gin (never poppy red). */
+.mbb-admin .usa-button:not(.usa-button--outline) { background: var(--meck-county-2020-purple, #211746); border-color: var(--meck-county-2020-purple, #211746); color: #fff; border-radius: 12px; }
+.mbb-admin .usa-button:not(.usa-button--outline):hover, .mbb-admin .usa-button:not(.usa-button--outline):focus { background: #3d3360; border-color: #3d3360; color: #fff; }
+/* 1.4.0 phone: wrap chapter row links; keep 44px targets over --slim. */
+@media (max-width: 40rem) {
+  .mbb-admin .mbb-wizard-table .mbb-col-actions .mbb-oplink { display: block; white-space: normal; padding: .6rem 0; }
+  .mbb-admin .mbb-dept .usa-button.usa-button--slim, .mbb-admin .mbb-edit .mbb-edit-item { min-height: 44px; min-width: 44px; }
+}
+/* 1.4.0 phone: chapter rows stack as cards like department rows. */
+@media (max-width: 40rem) {
+  .mbb-admin .mbb-wizard-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .mbb-admin .mbb-wizard-table, .mbb-admin .mbb-wizard-table tbody, .mbb-admin .mbb-wizard-table tr, .mbb-admin .mbb-wizard-table td { display: block; width: auto; }
+  .mbb-admin .mbb-wizard-table tr { border: 1px solid #d3d4d9; border-radius: 12px; margin: 0 0 .9rem; padding: .4rem 0; }
+  .mbb-admin .mbb-wizard-table td { border: 0; padding: .3rem .9rem; }
+  .mbb-admin .mbb-wizard-table td[data-label]::before { content: attr(data-label); display: block; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: #55565b; }
+  .mbb-admin .mbb-wizard-table .mbb-tables { white-space: normal; }
+}
+/* 1.4.0 phone: cards grow with their buttons (Claro/Gin fix td height),
+   and the Edit menu opens from the left of the Actions cell so it stays on screen. */
+@media (max-width: 40rem) {
+  .mbb-admin .mbb-wizard-table td, .mbb-admin .mbb-dept td { height: auto; }
+  .mbb-admin .mbb-dept .mbb-ops { margin: 0; }
+  .mbb-admin .mbb-dept td.mbb-col-actions { position: relative; }
+  .mbb-admin .mbb-dept .mbb-edit.is-enhanced { position: static; }
+  .mbb-admin .mbb-dept .mbb-edit.is-enhanced .mbb-edit-menu { left: .9rem; right: auto; top: calc(100% - .2rem); }
+}
+
+/* 1.4.1: inline SVG icons (src/Icon.php). Claro and Gin have no Font
+   Awesome, so the admin screens ship their own. 1em (16px at body size),
+   currentColor, never the only way something is told apart. */
+.mbb-admin .mbb-ic, .mbb-ic { display: inline-block; flex: none; width: 1em; height: 1em; vertical-align: -.125em; overflow: visible; }
+.mbb-admin .mbb-edit-btn .mbb-ic { width: 1.125rem; height: 1.125rem; }
+.mbb-admin .mbb-edit-item .mbb-ic { flex: none; }
+.mbb-admin .mbb-danger-box h2 .mbb-ic { margin-right: .4rem; }

@@ -1,0 +1,14 @@
+How to use the MeckNC Typography, Tokens tab
+
+1. The Tokens tab
+Hi there. The Tokens tab lists every CSS typography token on this site. It's read only, so it's a safe place to look things up.
+
+2. Core tokens
+Core tokens hold the fonts and the sizes. Each row shows the layer, the token name, its value, and a plain label.
+
+3. Sizes and semantic tokens
+Further down are the size tokens for each style, for desktop and mobile. Then the semantic tokens, which start with meck type. Those are the ones to use in a theme or a component.
+
+4. Tokens change nothing on their own
+Remember, these are CSS variables only. The theme isn't rewired, so the site looks the same until a theme or component uses them. That's the Tokens tab.
+

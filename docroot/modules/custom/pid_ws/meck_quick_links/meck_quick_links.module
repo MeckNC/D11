@@ -1,0 +1,20 @@
+<?php
+
+/**
+ * @file
+ * Quick links: link tiles with an optional heading and Browse all button.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Routing\RouteMatchInterface;
+
+/**
+ * Implements hook_help().
+ */
+function meck_quick_links_help($route_name, RouteMatchInterface $route_match) {
+  if ($route_name === 'help.page.meck_quick_links') {
+    return '<p>' . t('Quick links is one Layout Builder block: an optional heading and intro line, any number of link tiles (the whole tile is the link) in an Auto or 1-4 column grid that fills the section it is placed in, one MeckNC Colors trim color for the left edge and arrow, and an optional "Browse all" outline button.') . '</p>';
+  }
+  return NULL;
+}

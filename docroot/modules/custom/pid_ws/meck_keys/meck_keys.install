@@ -1,0 +1,21 @@
+<?php
+
+/**
+ * @file
+ * Install and uninstall for Meck keys and settings.
+ */
+
+declare(strict_types=1);
+
+use Drupal\meck_keys\KeyStore;
+
+/**
+ * Implements hook_uninstall().
+ *
+ * Forgets every saved key and setting (they were never in configuration, so
+ * nothing else holds a copy).
+ */
+function meck_keys_uninstall(): void {
+  \Drupal::keyValue(KeyStore::COLLECTION)->deleteAll();
+  \Drupal::keyValue(KeyStore::META_COLLECTION)->deleteAll();
+}

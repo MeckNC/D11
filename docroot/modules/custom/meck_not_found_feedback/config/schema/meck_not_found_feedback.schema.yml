@@ -1,0 +1,98 @@
+meck_not_found_feedback.settings:
+  type: config_object
+  label: '404 feedback settings'
+  mapping:
+    comments_enabled:
+      type: boolean
+      label: 'Show the “What were you looking for?” comment box'
+    show_path:
+      type: boolean
+      label: 'Show “You tried to open: /path” to visitors'
+    retention_days:
+      type: integer
+      label: 'Keep data for (days)'
+    ignore_patterns:
+      type: string
+      label: 'Ignore these paths'
+    skip_bots:
+      type: boolean
+      label: 'Skip known bots'
+    internal_domains:
+      type: string
+      label: 'Internal domains'
+    contact_url:
+      type: string
+      label: 'Contact us link'
+    flood_limit:
+      type: integer
+      label: 'Hits and comments saved per visitor per hour'
+    digest_email:
+      type: string
+      label: 'Weekly summary email addresses'
+
+block.settings.meck_not_found_feedback:
+  type: block_settings
+  label: 'Page not found (404 feedback) block'
+  mapping:
+    data:
+      type: mapping
+      label: 'Page not found'
+      mapping:
+        heading:
+          type: label
+          label: 'Heading'
+        heading_level:
+          type: string
+          label: 'Heading level'
+        heading_display:
+          type: string
+          label: 'Display heading style (empty, 1-6 or hidden)'
+        heading_highlight:
+          type: string
+          label: 'Highlight'
+        heading_center:
+          type: boolean
+          label: 'Text align center'
+        button_color:
+          type: string
+          label: 'Button color'
+        intro:
+          type: label
+          label: 'Intro text'
+        only_404:
+          type: boolean
+          label: 'Show only on page not found responses'
+        search_enabled:
+          type: boolean
+          label: 'Show the search box'
+        search_label:
+          type: label
+          label: 'Search label'
+        search_path:
+          type: string
+          label: 'Search page path'
+        search_param:
+          type: string
+          label: 'Search keyword parameter'
+        links_heading:
+          type: label
+          label: 'Popular links heading'
+        links:
+          type: sequence
+          label: 'Popular links'
+          sequence:
+            type: mapping
+            label: 'Link'
+            mapping:
+              label:
+                type: label
+                label: 'Link text'
+              uri:
+                type: string
+                label: 'URI'
+              weight:
+                type: integer
+                label: 'Weight'
+        contact_url:
+          type: string
+          label: 'Contact us link (empty: site setting)'

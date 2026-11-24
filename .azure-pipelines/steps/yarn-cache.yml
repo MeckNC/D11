@@ -1,0 +1,6 @@
+steps:
+  - task: Cache@2
+    inputs:
+      key: '"yarn" | docroot/themes/custom/meck/yarn.lock'
+      path: 'docroot/themes/custom/meck/node_modules'
+    displayName: Cache Yarn packages

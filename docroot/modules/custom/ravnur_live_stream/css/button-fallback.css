@@ -1,0 +1,88 @@
+/**
+ * @file
+ * Button look for themes that are not based on the meck theme.
+ *
+ * Only attached when the active theme is not meck (or a meck sub-theme). The
+ * meck theme already styles the USWDS button classes; this copies its look
+ * (filled red Primary, red outline Secondary, white "dark background"
+ * button) so the buttons stay readable in other themes. Custom colors from
+ * the button settings use their own rules and are not changed here.
+ */
+.rls .rls__buttons .usa-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-radius: 0.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.rls .rls__buttons .usa-button:hover {
+  text-decoration: underline;
+}
+.rls .rls__buttons .usa-button.usa-button--secondary:not(.rls__button--custom),
+.rls .rls__buttons .usa-button.usa-button--secondary:not(.rls__button--custom):visited,
+.rls .rls__buttons .usa-button.usa-button--secondary:not(.rls__button--custom):hover {
+  color: #fff;
+  background-color: var(--meck-county-2020-poppy-red-adjusted, #d93838);
+  box-shadow: none;
+}
+.rls .rls__buttons .usa-button.usa-button--outline:not(.rls__button--custom),
+.rls .rls__buttons .usa-button.usa-button--outline:not(.rls__button--custom):visited,
+.rls .rls__buttons .usa-button.usa-button--outline:not(.rls__button--custom):hover {
+  color: var(--meck-county-2020-poppy-red-adjusted, #d93838);
+  background-color: transparent;
+  box-shadow: inset 0 0 0 2px var(--meck-county-2020-poppy-red-adjusted, #d93838);
+}
+.rls .rls__buttons .usa-button.usa-button--secondary_dark_bg:not(.rls__button--custom),
+.rls .rls__buttons .usa-button.usa-button--secondary_dark_bg:not(.rls__button--custom):visited,
+.rls .rls__buttons .usa-button.usa-button--secondary_dark_bg:not(.rls__button--custom):hover,
+.rls .rls-player .usa-button.rls-player__close.usa-button--secondary_dark_bg:not(.rls__button--custom) {
+  color: var(--meck-county-2020-poppy-red-adjusted, #d93838);
+  background-color: #fff;
+  box-shadow: none;
+}
+
+/*
+ * The Play button on the video (and the no-JavaScript watch link) in other
+ * themes: the meck Primary button look (red, white uppercase text, 0.5rem
+ * radius; hover turns white with red text and a red edge).
+ */
+.rls .rls__play-button.usa-button {
+  min-height: 2.75rem;
+  padding: 1rem 1.88rem;
+  border: 0;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font-family: Lato, "Source Sans Pro", sans-serif;
+  font-size: 0.99rem;
+  font-weight: 400;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.rls .rls__play-button.usa-button--secondary:not(.rls__button--custom),
+.rls .rls__play-button.usa-button--secondary:not(.rls__button--custom):visited {
+  color: #fff;
+  background-color: var(--meck-county-2020-poppy-red-adjusted, #d93838);
+}
+
+/* 1.3.2: Stop is an overlay inside the player, styled by the card CSS. */
+
+/* 1.3.3: the overlay window's Close button in other themes. */
+.rls .rls-player .usa-button.rls-player__close {
+  border: 0;
+  border-radius: 0.5rem;
+  text-transform: uppercase;
+}
+.rls .rls-player .usa-button.rls-player__close:hover {
+  text-decoration: underline;
+}
+.rls .rls-player .usa-button.rls-player__close.usa-button--secondary:not(.rls__button--custom) {
+  color: #fff;
+  background-color: var(--meck-county-2020-poppy-red-adjusted, #d93838);
+}

@@ -1,0 +1,35 @@
+services:
+  meck_budget_book.store:
+    class: Drupal\meck_budget_book\Store
+    arguments: ['@database']
+  meck_budget_book.builder:
+    class: Drupal\meck_budget_book\Builder
+    arguments: ['@meck_budget_book.store', '@current_user']
+  meck_budget_book.breadcrumb:
+    class: Drupal\meck_budget_book\Breadcrumb
+    arguments: ['@meck_budget_book.store']
+    tags:
+      - { name: breadcrumb_builder, priority: 1000 }
+  meck_budget_book.title_component:
+    class: Drupal\meck_budget_book\EventSubscriber\TitleComponentSubscriber
+    tags:
+      - { name: event_subscriber }
+  # 1.6.0: the JSON budget feed (budget site) and its reader (other sites).
+  meck_budget_book.feed:
+    class: Drupal\meck_budget_book\Feed
+    arguments: ['@meck_budget_book.store']
+  meck_budget_book.remote:
+    class: Drupal\meck_budget_book\RemoteClient
+    arguments: ['@http_client', '@cache.default', '@config.factory', '@state', '@datetime.time', '@logger.factory']
+  # Capture the language-normalized path before core path_alias (100).
+  meck_budget_book.path_capture:
+    class: Drupal\meck_budget_book\PathProcessor\BudgetPathProcessor
+    arguments: [false]
+    tags:
+      - { name: path_processor_inbound, priority: 101 }
+  # Restore after both the core alias and contributed subpath processors.
+  meck_budget_book.path_restore:
+    class: Drupal\meck_budget_book\PathProcessor\BudgetPathProcessor
+    arguments: [true]
+    tags:
+      - { name: path_processor_inbound, priority: -1000 }

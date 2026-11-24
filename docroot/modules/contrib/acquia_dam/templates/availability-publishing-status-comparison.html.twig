@@ -1,0 +1,31 @@
+{#
+/**
+* @file
+* Default theme implementation for Drupal media and DAM Asset sync status.
+*
+* Available variables:
+* - sync_status: The status of the asset in Acquia DAM with
+* compare to associated Drupal media.
+* - sync_message: A message describing the sync status.
+* - dam_status: The status of the asset in Acquia DAM.
+* - drupal_status: The status of the media in Drupal.
+*
+* @ingroup themeable
+*/
+#}
+
+
+{% set icon_class = "media-asset-status-" ~ sync_status|lower|replace({' ': '-'}) %}
+<div class="comparison-result">
+  <strong class="{{ icon_class }}" title="{{ sync_message }}">
+    {{ sync_status }}
+  </strong>
+</div>
+<div class="dam-status">
+  <strong>{{ 'DAM'|t }}:</strong>
+  <span>{{ dam_status }}</span>
+</div>
+<div class="drupal-status">
+  <strong>{{ 'Drupal'|t }}:</strong>
+  <span>{{ drupal_status }}</span>
+</div>

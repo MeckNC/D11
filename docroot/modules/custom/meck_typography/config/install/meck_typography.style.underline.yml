@@ -1,0 +1,33 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_typography.font.roboto
+id: underline
+label: Underline
+element: underline
+font: roboto
+font_weight: 400
+font_style: normal
+text_transform: none
+text_decoration: underline
+letter_spacing: '0'
+size_desktop: 1rem
+size_mobile: 1rem
+line_height_desktop: '1.5'
+line_height_mobile: '1.5'
+color: '#333333'
+color_token: county_2020/black
+spacing_before: '0'
+spacing_after: '0'
+max_width: none
+list_indent: ''
+list_marker: ''
+border: ''
+padding: ''
+focus_outline: ''
+background: ''
+text_align: start
+weight: 120
+hidden: false
+note: 'Underline text-decoration; size matches paragraph.'

@@ -1,0 +1,25 @@
+{% extends '@templates/section/one/_one.twig' %}
+
+ {% block column_one_content %}
+   {{ attach_library('meck/expandable-button') }}
+   <div class="link-list-banner desktop:grid-col-12">
+     <div class="link-list-banner__container meckco-show-more-wrapper" id="container" data-drupal-collapsed
+          data-drupal-collapse-show="3">
+       <div class="link-list-banner__header meckco-highlight">
+         {% include '@atoms/subheading/subheading.twig' with {heading: heading|default('3'), displayHeading: displayHeading|default('5'), text: header, highlight: highlight, classNames: 'link-list-banner-heading'} only %}
+       </div>
+       <div class="grid-row">
+         <div class="desktop:grid-col-12 mobile:grid-col-12 link-list-banner--column">
+           <ul class="usa-list usa-list--unstyled" id="nav-link">
+             {% for subitem in links %}
+               <li class="meckco-show-more-item">
+                 {% include '@atoms/link/link.twig' with subitem.link only %}
+               </li>
+             {% endfor %}
+           </ul>
+         </div>
+       </div>
+       {% include '@atoms/expandable-button/expandable-button.twig' with {expandText: 'Show More', collapseText: 'Show Less'} only %}
+     </div>
+   </div>
+ {% endblock %}

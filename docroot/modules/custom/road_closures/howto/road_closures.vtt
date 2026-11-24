@@ -1,0 +1,117 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:04.970
+I'll show you how to add a Road closures
+block to a page,
+
+3
+00:00:04.970 --> 00:00:07.223
+fill it in, and check how it looks.
+
+4
+00:00:08.467 --> 00:00:12.085
+On the Layout tab, choose Add block where
+you want it to go.
+
+5
+00:00:12.285 --> 00:00:16.277
+Type Road closures in the filter box, and
+pick Road closures.
+
+6
+00:00:17.467 --> 00:00:21.108
+The first field is Admin label, editors
+only.
+
+7
+00:00:21.308 --> 00:00:24.199
+Title and intro is already open.
+
+8
+00:00:24.399 --> 00:00:29.090
+Give the list a short title, and leave the
+heading level at H 2.
+
+9
+00:00:30.467 --> 00:00:35.145
+The intro can say these are sample
+closures, if you're on a test page.
+
+10
+00:00:35.345 --> 00:00:39.315
+A map image is optional, and this example
+leaves it empty.
+
+11
+00:00:39.515 --> 00:00:43.188
+The street or intersection is the heading
+visitors see.
+
+12
+00:00:44.533 --> 00:00:47.020
+This first item stays at Road closed.
+
+13
+00:00:47.220 --> 00:00:51.914
+You can add a project name, start and end
+dates, and detour details.
+
+14
+00:00:53.400 --> 00:00:56.284
+Choose Add another closure for each new
+item.
+
+15
+00:00:56.484 --> 00:01:01.421
+This second one is Upcoming, with its own
+dates and a short detour note.
+
+16
+00:01:04.867 --> 00:01:10.109
+Under Display, leave Show legend and Hide
+closures after their end date on.
+
+17
+00:01:10.309 --> 00:01:15.133
+Collapsible and Hide this component from
+visitors can stay at their defaults.
+
+18
+00:01:16.467 --> 00:01:20.048
+When you're done, choose Add block, and
+check the preview.
+
+19
+00:01:21.400 --> 00:01:23.339
+Then choose Save, at the top.
+
+20
+00:01:23.539 --> 00:01:25.756
+The layout override has been saved.
+
+21
+00:01:25.956 --> 00:01:28.021
+Saving doesn't publish the page.
+
+22
+00:01:29.400 --> 00:01:30.824
+Now view the page.
+
+23
+00:01:31.024 --> 00:01:34.236
+Here's your list, with status badges and
+dates.
+
+24
+00:01:34.436 --> 00:01:35.045
+That's it.
+
+25
+00:01:35.245 --> 00:01:37.668
+Your Road closures block is ready.
+

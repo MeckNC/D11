@@ -1,0 +1,29 @@
+How to add and update the Responsive Table Builder component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add a Responsive Table Builder table to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Responsive Table Builder in the filter box, and pick Responsive Table Builder (table).
+
+3. Title and intro, and the Admin label
+Title and intro is already open at the top. This example uses the heading Example hours table, and keeps the heading level at H 2. The Admin label is at the bottom of that group, already filled in.
+
+4. Import from Excel or CSV
+Import from Excel or CSV is already open. You can download a sample workbook, choose a file, or paste cells, then preview and import. This example types the cells instead.
+
+5. Caption, headings, and the cells
+Give the table a caption and a short description. Top row is already headings. Turn on First column is headings if the first column labels each row. Header style stays at the theme default. Then type the cells. Add row and Add column grow the table.
+
+6. Table size and small screens
+Under Table size and Small screens, you choose what happens when the table is narrower than the breakpoint: stacked cards, which this example keeps, or a horizontal scroll. The breakpoint stays at 640 pixels, measured on the table's column.
+
+7. Add the block and check the preview
+Then choose Add block, and check the preview. You'll see the heading, the description, a caption, and the hours table.
+
+8. Save
+When you're done, choose Save. Saving the layout doesn't publish the page.
+
+9. Check the result
+Now view the page. Here's the table, with the heading, a description, a bold caption, a teal header row, and a shaded first column. That's it. Your Responsive Table Builder table is ready.
+

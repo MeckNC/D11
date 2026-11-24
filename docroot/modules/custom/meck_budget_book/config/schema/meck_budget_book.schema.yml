@@ -1,0 +1,50 @@
+block.settings.meck_budget_book:
+  type: block_settings
+  label: 'Budget book block'
+  mapping:
+    page:
+      type: string
+      label: 'Page key or agency:SLUG'
+    part:
+      type: string
+      label: 'all, cards or a table id'
+    heading:
+      type: label
+      label: 'Heading'
+    heading_level:
+      type: string
+      label: 'Heading level 1-6'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    year:
+      type: string
+      label: 'Fixed fiscal year, or empty for the newest published'
+    picker:
+      type: boolean
+      label: 'Show the year picker'
+
+# 1.6.0: Budget data source (Configuration > Content authoring > Budget data
+# source, /admin/config/content/budget-book).
+meck_budget_book.settings:
+  type: config_object
+  label: 'Budget book settings'
+  mapping:
+    source:
+      type: string
+      label: 'Budget data source: local or remote'
+    remote_url:
+      type: string
+      label: 'Budget site address (https), used in remote mode'
+    stat_card_bar:
+      type: string
+      label: 'Stat card top bar color (theme color name; empty = rotating colors, 1.7.4)'

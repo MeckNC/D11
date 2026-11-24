@@ -1,0 +1,182 @@
+/* Theme-independent roles (1.4.0): reset here so a nested copy never inherits
+   its parent's colors; a section group class cascades in through
+   --meck-section-*; a block's own pick is an inline --meck-block-*. */
+.fee {
+  --meck-block-primary: var(--meck-section-primary, var(--meck-county-2020-purple, #211746));
+  --meck-block-bg: initial;
+  --meck-block-highlight: initial;
+  --meck-block-muted: #5d594d;
+  --fee-purple: var(--meck-block-primary, #211746);
+  --fee-link: #1a4480;
+  --fee-muted: var(--meck-block-muted, #5d594d);
+  --fee-ink: #1b1b1b;
+  container-type: inline-size;
+  container-name: fee;
+  color: var(--fee-ink);
+  line-height: 1.5;
+  margin-block: 1.5rem;
+  overflow-wrap: break-word;
+}
+.fee.bg-meckco-color-faded-purple { background-color: var(--meck-county-2020-faded-purple, #f5f5fa); }
+.fee.bg-meckco-color-overlay-gray { background-color: var(--meck-county-2020-overlay-gray, #f5f5f6); }
+.fee.bg-meckco-color-white { background-color: #fff; }
+.fee__wrap { padding: 2rem 1.5rem 2.5rem; max-width: 72rem; margin-inline: auto; }
+.fee--bg-none .fee__wrap { padding-inline: 0; }
+.fee a:not(.usa-button) { color: var(--fee-link); text-decoration: underline; text-underline-offset: 2px; }
+.fee a:not(.usa-button):hover { text-decoration-thickness: 2px; }
+.fee a:focus-visible, .fee button:focus-visible, .fee input:focus-visible, .fee select:focus-visible, .fee summary:focus-visible { outline: 3px solid var(--fee-link); outline-offset: 2px; }
+.fee-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.fee__head { margin: 0 0 .5rem; }
+.fee__head--center { text-align: center; }
+.fee__title { margin: 0; color: var(--fee-purple); }
+/* Default size at zero specificity, so a Display heading style class wins. */
+:where(.fee__title) { font-size: 2rem; line-height: 1.2; }
+.fee__intro { max-width: 72ch; margin: 0 0 1.5rem; font-size: var(--meck-type-paragraph-size, 1.125rem); }
+.fee__head--center + .fee__intro { margin-inline: auto; text-align: center; }
+.fee__buttons { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; margin: 1rem 0 0; }
+.fee .usa-button { margin: 0; min-height: 44px; }
+@container fee (max-width: 40rem) {
+  .fee__wrap { padding: 1.5rem 1rem 2rem; }
+  :where(.fee__title) { font-size: 1.6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fee * { transition: none !important; animation: none !important; }
+}
+/* Custom button colors (ButtonStyles::build()). */
+.fee a.usa-button.fee__button--custom,
+.fee a.usa-button.fee__button--custom:visited,
+.fee button.usa-button.fee__button--custom {
+  color: var(--fee-btn-fg);
+  background-color: var(--fee-btn-bg);
+  box-shadow: inset 0 0 0 2px var(--fee-btn-border);
+}
+.fee a.usa-button.fee__button--custom:hover,
+.fee a.usa-button.fee__button--custom:active,
+.fee button.usa-button.fee__button--custom:hover,
+.fee button.usa-button.fee__button--custom:active {
+  color: var(--fee-btn-hover-fg);
+  background-color: var(--fee-btn-hover-bg);
+  box-shadow: inset 0 0 0 2px var(--fee-btn-hover-border);
+}
+/* Print button fix (Nov. 15, 2026): the theme's #2491ff focus ring misses
+   3:1 on the tints; custom (tinted) buttons use the link blue ring. */
+.fee .usa-button.fee__button--custom:focus { outline-color: var(--fee-link, #1a4480); }
+
+.fee .fee__stamp { display: flex; flex-wrap: wrap; gap: .5rem 1.375rem; font-size: .95rem; margin: 0 0 1.25rem; padding: .625rem .875rem; background: #f0f7f8; border-left: 6px solid var(--meck-county-2020-teal, #00768a); border-radius: 0 .5rem .5rem 0; }
+.fee .fee__stamp strong { color: var(--fee-purple); }
+.fee__tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; align-items: end; margin: 0 0 .875rem; }
+.fee__tools--both { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; }
+.fee .fee__label { display: block; font-weight: 700; margin: 0 0 .25rem; }
+.fee .fee__hint { margin: 0 0 .375rem; font-size: .95rem; color: var(--fee-muted); }
+.fee__search { position: relative; }
+.fee__search-icon { position: absolute; left: .625rem; top: .75rem; color: var(--fee-muted); pointer-events: none; }
+.fee .fee__input, .fee .fee__select { font: inherit; box-sizing: border-box; width: 100%; min-height: 2.75rem; padding: .5rem .625rem; border: 2px solid var(--fee-muted); border-radius: 4px; background: #fff; color: var(--fee-ink); }
+.fee .fee__input { padding-left: 2.375rem; }
+.fee .fee__clear { cursor: pointer; }
+.fee .fee__count { font-weight: 700; margin: 0 0 .75rem; }
+.fee__none { border: 2px dashed #757575; border-radius: .5rem; padding: 1rem; margin: .5rem 0 1rem; background: #fff; }
+.fee .fee__none p { margin: 0; }
+.fee__table-wrap { overflow-x: auto; }
+.fee .fee__table { width: 100%; border-collapse: collapse; font-size: 1rem; background: #fff; margin: 0; }
+.fee .fee__table th, .fee .fee__table td { text-align: left; padding: .625rem .75rem; border: 0; border-bottom: 1px solid #dfe1e2; vertical-align: top; }
+.fee .fee__table thead th { background: var(--fee-purple); color: #fff; font-weight: 700; }
+.fee .fee__table th.fee__group { background: #ece9f3; color: var(--fee-purple); font-size: 1.05rem; font-weight: 700; }
+.fee .fee__table th.fee__service { font-weight: 400; }
+.fee .fee__table td.fee__fee { font-weight: 700; white-space: nowrap; }
+.fee .fee__table tbody tr[data-fee-row]:hover { background: #f8f8fa; }
+.fee mark.fee__mark { background: #fff0b3; color: inherit; padding: 0 1px; border-radius: 2px; }
+.fee .fee__note { font-size: .95rem; color: var(--fee-muted); margin: .75rem 0 0; max-width: 72ch; }
+.fee__buttons { margin: 1rem 0 0; }
+.fee [hidden] { display: none !important; }
+/* Sorting and print. */
+.fee__bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-end; gap: .75rem 1rem; margin: 0 0 .875rem; }
+.fee__bar .fee__sortby { display: none; flex: 1 1 14rem; max-width: 22rem; margin-right: auto; }
+.fee .usa-button.fee__print { display: inline-flex; align-items: center; gap: .5rem; border-radius: 12px; cursor: pointer; }
+.fee .fee__print svg, .fee .fee__print .meckco-fa-icon { width: 1.125rem; height: 1.125rem; fill: currentColor; font-size: 1.125rem; line-height: 1; flex: none; }
+/* 1.4.5: Print button on white (also faded purple and overlay gray). The
+   meck theme colors every span in those sections #333333
+   (.bg-meckco-color-white span, specificity 0-1-1), which beat the button's
+   own color: the "Print" label read #333333 instead of Poppy red (adjusted)
+   #d93838 on white, and #333333 on the red hover fill (2.75:1; 1.25:1 on
+   the #811818 fill on faded purple and overlay gray). The label and icon
+   take the button's color in every state (0-3-1 beats 0-1-1). */
+.fee .usa-button.fee__print span,
+.fee .usa-button.fee__print .meckco-fa-icon { color: inherit; }
+/* With the theme color (white or no background) the Print button's colors
+   are set here as well, so they do not depend on which theme build or CSS
+   order is live: #d93838 text and border; on hover and press a #d93838 fill
+   with white text (4.592:1). The focus ring is link blue #1a4480 (9.6:1 on
+   white), like the tinted buttons. A tinted (custom) Print button keeps its
+   --fee-btn-* colors. */
+.fee button.usa-button.usa-button--outline.fee__print:not(.fee__button--custom) { color: #d93838; background-color: transparent; box-shadow: inset 0 0 0 2px #d93838; }
+.fee button.usa-button.usa-button--outline.fee__print:not(.fee__button--custom):hover,
+.fee button.usa-button.usa-button--outline.fee__print:not(.fee__button--custom):active { color: #fff; background-color: #d93838; box-shadow: inset 0 0 0 2px #d93838; }
+.fee .usa-button.fee__print:focus { outline-color: var(--fee-link, #1a4480); }
+.fee .fee__table thead th[aria-sort] { background: #3d2d7a; }
+.fee .fee__table thead .usa-button.fee__sort { display: inline-flex; align-items: center; gap: .375rem; width: auto; min-height: 24px; margin: -.25rem -.375rem; padding: .25rem .375rem; border: 0; border-radius: 12px; background: transparent; box-shadow: none; color: #fff; font: inherit; font-weight: 700; text-align: left; text-decoration: none; cursor: pointer; }
+.fee .fee__table thead .usa-button.fee__sort:hover { color: #fff; background: rgba(255, 255, 255, .14); text-decoration: underline; text-underline-offset: 3px; }
+.fee .fee__table thead .usa-button.fee__sort:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+/* 1.3.3: the label and icons take the button's white. The meck theme colors
+   every span on a white, faded purple or overlay gray section #333333
+   (1.3:1 on the purple header). */
+.fee .fee__table thead .usa-button.fee__sort span { color: inherit; }
+/* 1.4.5: same theme span rule on the plain heading label that shows when
+   JavaScript is off (#333333 on the purple header, 1.3:1). */
+.fee .fee__table thead th > span[data-fee-sort-plain] { color: inherit; }
+.fee__sort-ico { display: none; width: 1rem; height: 1rem; line-height: 1; }
+.fee__sort-ico svg { width: 1rem; height: 1rem; fill: currentColor; display: block; }
+.fee__sort-ico .meckco-fa-icon { font-size: .95rem; }
+.fee th:not([aria-sort]) .fee__sort-ico--none, .fee th[aria-sort="ascending"] .fee__sort-ico--asc, .fee th[aria-sort="descending"] .fee__sort-ico--desc { display: inline-block; }
+.fee th:not([aria-sort]) .fee__sort-ico--none { opacity: .75; }
+@container fee (max-width: 48rem) {
+  .fee__bar { justify-content: space-between; }
+  .fee__bar .fee__sortby { display: block; max-width: none; }
+  .fee__tools, .fee__tools--both { grid-template-columns: minmax(0, 1fr); }
+  .fee__table-wrap { overflow: visible; }
+  .fee .fee__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .fee .fee__table, .fee .fee__table tbody, .fee .fee__table tr, .fee .fee__table td, .fee .fee__table th { display: block; width: 100%; box-sizing: border-box; }
+  .fee .fee__table { background: transparent; }
+  .fee .fee__table tr[data-fee-row] { border: 1px solid #c9c9d1; border-radius: .5rem; margin: 0 0 .625rem; padding: .375rem 0; background: #fff; }
+  .fee .fee__table td, .fee .fee__table th.fee__service { border: 0; padding: .25rem .75rem; display: grid; grid-template-columns: 5.5em minmax(0, 1fr); gap: .5rem; }
+  .fee .fee__table td::before, .fee .fee__table th.fee__service::before { content: attr(data-label); font-weight: 700; color: var(--fee-muted); font-size: .9rem; }
+  .fee .fee__table th.fee__service .fee__v { font-weight: 700; }
+  .fee .fee__table td.fee__fee { white-space: normal; }
+  .fee .fee__table td.fee__cell--empty { display: none; }
+  .fee .fee__table th.fee__group { border-radius: .5rem; margin: .875rem 0 .5rem; border: 0; }
+  .fee .fee__table tbody tr[data-fee-row]:hover { background: #fff; }
+  .fee__buttons .usa-button, .fee .fee__clear { width: 100%; justify-content: center; }
+}
+@media (forced-colors: active) {
+  .fee .fee__table thead th, .fee .fee__table th.fee__group { border: 1px solid CanvasText; }
+  .fee mark.fee__mark { background: Mark; color: MarkText; }
+}
+@media print {
+  /* The Print button hides the rest of the page (site header, menus, footer). */
+  [data-fee-print-hide] { display: none !important; }
+  .fee-print-only .fee--printing { margin: 0; background: #fff !important; }
+  .fee-print-only .fee--printing .fee__wrap { padding: 0; max-width: none; }
+  .fee__tools, .fee__count, .fee__none, .fee__bar, .fee__buttons { display: none !important; }
+  .fee { color: #000; }
+  .fee .fee__stamp { background: #fff; border: 1px solid #000; border-left-width: 6px; }
+  /* Always a real table on paper (narrow page widths would otherwise make cards). */
+  .fee .fee__table-wrap { overflow: visible !important; }
+  .fee .fee__table { display: table !important; width: 100% !important; font-size: 10pt; background: #fff !important; }
+  .fee .fee__table thead { display: table-header-group !important; position: static !important; width: auto !important; height: auto !important; overflow: visible !important; clip-path: none !important; }
+  .fee .fee__table tbody { display: table-row-group !important; width: auto !important; }
+  .fee .fee__table tr { display: table-row !important; width: auto !important; border: 0 !important; border-radius: 0 !important; margin: 0 !important; padding: 0 !important; break-inside: avoid; page-break-inside: avoid; }
+  .fee .fee__table th, .fee .fee__table td, .fee .fee__table th.fee__service { display: table-cell !important; width: auto !important; padding: .3rem .5rem !important; border: 1px solid #000 !important; grid-template-columns: none !important; }
+  .fee .fee__table td::before, .fee .fee__table th.fee__service::before { content: none !important; }
+  .fee .fee__table td.fee__cell--empty { display: table-cell !important; }
+  .fee .fee__table th.fee__group { margin: 0 !important; border-radius: 0 !important; background: #eee !important; color: #000 !important; break-after: avoid; page-break-after: avoid; }
+  .fee .fee__table .fee__group-row { break-after: avoid; page-break-after: avoid; }
+  .fee .fee__table th.fee__service .fee__v { font-weight: 400; }
+  .fee .fee__table td.fee__fee { white-space: nowrap; }
+  .fee .fee__table thead th[aria-sort] { background: #fff; }
+  .fee .fee__sort-ico { display: none !important; }
+  .fee .usa-button.fee__sort { color: #000 !important; padding: 0; margin: 0; }
+  .fee mark.fee__mark { background: none; }
+  .fee a:not(.usa-button)[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; word-break: break-all; }
+  .fee [data-fee-row][hidden], .fee [data-fee-group][hidden] { display: table-row !important; }
+  .fee [data-fee-group][hidden] { display: table-row-group !important; }
+  .fee .fee__table thead th { background: #fff; color: #000; border-bottom: 2px solid #000; }
+}

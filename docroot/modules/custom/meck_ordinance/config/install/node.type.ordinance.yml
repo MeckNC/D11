@@ -1,0 +1,10 @@
+langcode: en
+status: true
+dependencies: {}
+name: Ordinance
+type: ordinance
+description: 'One County ordinance as accessible HTML: articles, sections and subsections with deep links. Only HTML-converted ordinances are published; no PDFs.'
+help: ''
+new_revision: true
+preview_mode: 1
+display_submitted: false

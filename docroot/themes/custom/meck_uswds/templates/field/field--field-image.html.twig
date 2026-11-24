@@ -1,0 +1,11 @@
+{#
+/**
+ * @file
+ * Claude B: Image field (DAM). Prints the media formatter output.
+ */
+#}
+{% if items %}
+  <div{{ attributes.addClass('meck-field', 'meck-field--image') }}>
+    {% for item in items %}{{ item.content }}{% endfor %}
+  </div>
+{% endif %}

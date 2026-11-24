@@ -1,0 +1,11 @@
+name: 'Responsive Table Builder'
+type: module
+description: 'Build accessible data tables (caption, th/td per cell, header row/column, scope) in a form, then show them as a Layout Builder block or a content field. On narrow containers each table becomes stacked cards or a keyboard-scrollable region. Rendered by a Single Directory Component.'
+package: Content
+core_version_requirement: ^10.3 || ^11
+version: '1.6.4'
+configure: responsive_table_builder.settings
+dependencies:
+  - meck_component_base:meck_component_base (>=1.5.1)
+  - meck_colors:meck_colors (>=1.0.2)
+  - drupal:filter

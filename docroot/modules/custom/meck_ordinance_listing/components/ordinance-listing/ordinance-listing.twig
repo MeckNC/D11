@@ -1,0 +1,141 @@
+{#
+/**
+ * @file
+ * Ordinance listing. A plain GET form, so every search, filter, sort and
+ * page has a shareable URL and works without JavaScript. The form and the
+ * pager links point at the results (#id-results), so without JavaScript
+ * the reloaded page lands on the results.
+ *
+ * 1.0.6: with JavaScript (js/ordinance-listing.js), Search, Apply, the pager
+ * and "Clear search and filters" fetch the same URL and replace only the
+ * results region in place: no reload and no scroll jump. The URL is kept
+ * up to date with history.replaceState and the count line (a polite live
+ * region) announces "Showing X to Y of Z ordinances".
+ *
+ * 1.0.1: wrapped in the meck theme's own site container markup
+ * (div.grid-container > div.grid-row.grid-gap > div.grid-col), the same
+ * containment property_map 1.1.x and meck_budget_book 1.5.1+ use, so the
+ * theme's max width (87.5rem) and responsive gutters apply and the listing
+ * lines up with the blocks around it. Buttons use the theme's filled red
+ * button (usa-button usa-button--secondary), as meck_page_feedback does.
+ */
+#}
+{% set has_title = title is not empty %}
+{% set search_icon %}<svg class="meck-ol__icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>{% endset %}
+<div class="meck-ol-container grid-container"><div class="grid-row grid-gap"><div class="grid-col">
+<section{{ attributes.addClass('meck-ol')|without('id') }} id="{{ id }}"{% if bar_style %} style="{{ bar_style }}"{% endif %} tabindex="-1" data-meck-ol{% if has_title %} aria-labelledby="{{ id }}-h"{% else %} aria-label="{{ 'Ordinance listing'|t }}"{% endif %}>
+  {% if has_title %}
+    <{{ title_level }} id="{{ id }}-h" class="meck-ol__heading{{ heading_classes ? ' ' ~ heading_classes }}">{{ title }}</{{ title_level }}>
+  {% endif %}
+
+  <form class="meck-ol__form" method="get" action="{{ action }}" role="search" aria-label="{{ 'Ordinances'|t }}">
+    <div class="meck-ol__search">
+      <label class="meck-ol__label" for="{{ id }}-q">{{ search_label }}</label>
+      {% if search_hint %}<p class="meck-ol__hint" id="{{ id }}-qh">{{ search_hint }}</p>{% endif %}
+      <div class="meck-ol__row">
+        <input class="meck-ol__input usa-input" type="search" id="{{ id }}-q" name="q" value="{{ q }}" maxlength="{{ max_query }}" autocomplete="off" spellcheck="false"{% if search_hint %} aria-describedby="{{ id }}-qh"{% endif %}>
+        <button class="meck-ol__submit usa-button usa-button--secondary" type="submit">{{ search_icon }}<span>{{ 'Search'|t }}</span></button>
+      </div>
+    </div>
+
+    <div class="meck-ol__filters">
+      {% if topics is not empty %}
+        <div class="meck-ol__field">
+          <label for="{{ id }}-topic">{{ 'Topic'|t }}</label>
+          <select class="meck-ol__select usa-select" id="{{ id }}-topic" name="topic">
+            <option value=""{{ topic == '' ? ' selected' }}>{{ 'All topics'|t }}</option>
+            {% for tid, name in topics %}
+              <option value="{{ tid }}"{{ topic == tid ~ '' ? ' selected' }}>{{ name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      {% endif %}
+      <div class="meck-ol__field">
+        <label for="{{ id }}-sort">{{ 'Sort'|t }}</label>
+        <select class="meck-ol__select usa-select" id="{{ id }}-sort" name="sort">
+          {% for value, label in sorts %}
+            <option value="{{ value }}"{{ sort == value ? ' selected' }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="meck-ol__actions">
+        <button class="meck-ol__apply usa-button usa-button--secondary" type="submit">{{ 'Apply'|t }}</button>
+        {% if active %}<a class="meck-ol__reset" href="{{ clear_url }}" data-meck-ol-nav="clear">{{ 'Clear search and filters'|t }}</a>{% endif %}
+      </div>
+    </div>
+  </form>
+
+  <div class="meck-ol__region" id="{{ id }}-results" tabindex="-1" data-meck-ol-region>
+  <p class="meck-ol__count" id="{{ id }}-count" aria-live="polite" data-meck-ol-count>
+    {{- count_text -}}
+    {%- if q or topic_name %} <span class="meck-ol__term">
+      {%- if q %}{{ 'for “@q”'|t({'@q': q}) }}{% endif %}
+      {%- if q and topic_name %} {% endif %}
+      {%- if topic_name %}{{ 'in @topic'|t({'@topic': topic_name}) }}{% endif -%}
+    </span>{% endif -%}
+  </p>
+
+  <div class="meck-ol__body" data-meck-ol-body>
+  {% if cards is not empty %}
+    <ul class="meck-ol__results" aria-labelledby="{{ id }}-count">
+      {% for card in cards %}
+        <li class="meck-ol__card">
+          <div class="meck-ol__main">
+            <{{ card_level }} class="meck-ol__title"><a href="{{ card.url }}">{{ card.title }}</a></{{ card_level }}>
+            {% if card.summary %}<p class="meck-ol__summary">{{ card.summary }}</p>{% endif %}
+            {% if card.topics is not empty or card.date %}
+              <p class="meck-ol__meta">
+                {% if card.topics is not empty %}
+                  <span class="meck-ol__topic"><span class="visually-hidden">{{ card.topics|length == 1 ? 'Topic:'|t : 'Topics:'|t }} </span>{{ card.topics|join(', ') }}</span>
+                  {% if card.date %}<span class="meck-ol__dot" aria-hidden="true">·</span>{% endif %}
+                {% endif %}
+                {% if card.date %}<span>{{ 'Updated'|t }} <time datetime="{{ card.date.iso }}">{{ card.date.text }}</time></span>{% endif %}
+              </p>
+            {% endif %}
+          </div>
+          {% if card.count %}
+            <p class="meck-ol__parts"><span class="meck-ol__n">{{ card.count.n }}</span> {{ card.count.label }}</p>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="meck-ol__empty">
+      <p class="meck-ol__empty-title">{{ empty_title }}</p>
+      {% if show_tips %}
+        <ul class="meck-ol__tips">
+          <li>{{ 'Check the spelling, or try fewer or different words.'|t }}</li>
+          {% if topic_name %}<li>{{ 'Choose All topics.'|t }}</li>{% endif %}
+        </ul>
+        {% if active %}<p><a href="{{ clear_url }}" data-meck-ol-nav="clear">{{ 'Clear search and filters'|t }}</a></p>{% endif %}
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% if pager is not empty %}
+    <nav class="meck-ol__pager usa-pagination" aria-label="{{ 'Pagination for ordinance results'|t }}">
+      <ul class="meck-ol__pages">
+        {% for item in pager %}
+          {% if item.type == 'prev' or item.type == 'next' %}
+            <li class="meck-ol__page meck-ol__page--{{ item.type }}">
+              {% if item.url %}
+                <a href="{{ item.url }}" aria-label="{{ item.label }}" data-meck-ol-nav="page">{{ item.type == 'prev' ? 'Previous'|t : 'Next'|t }}</a>
+              {% else %}
+                <span class="meck-ol__off" aria-disabled="true">{{ item.type == 'prev' ? 'Previous'|t : 'Next'|t }}</span>
+              {% endif %}
+            </li>
+          {% elseif item.type == 'gap' %}
+            <li class="meck-ol__page meck-ol__page--gap" aria-hidden="true"><span>…</span></li>
+          {% elseif item.type == 'current' %}
+            <li class="meck-ol__page"><span class="meck-ol__current" aria-current="page"><span class="visually-hidden">{{ 'Page'|t }} </span>{{ item.n }}</span></li>
+          {% else %}
+            <li class="meck-ol__page"><a href="{{ item.url }}" aria-label="{{ item.label }}" data-meck-ol-nav="page">{{ item.n }}</a></li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    </nav>
+  {% endif %}
+  </div>
+  </div>
+</section>
+</div></div></div>

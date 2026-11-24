@@ -1,0 +1,139 @@
+<?php
+
+/**
+ * @file
+ * County style checker hooks.
+ */
+
+use Drupal\Core\Entity\FieldableEntityInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\layout_builder\SectionStorageInterface;
+use Drupal\meck_style_checker\Toolbar;
+
+/**
+ * Implements hook_help().
+ */
+function meck_style_checker_help($route_name, RouteMatchInterface $route_match) {
+  if ($route_name === 'help.page.meck_style_checker' || $route_name === 'meck_style_checker.settings') {
+    return '<p>' . t('The Check style button flags AP Style and County style issues while editors type. Checks run in the editor’s browser. Nothing is sent to an outside service. Underlines are never saved into the content.') . '</p>';
+  }
+}
+
+/**
+ * Implements hook_module_preuninstall().
+ */
+function meck_style_checker_module_preuninstall($module) {
+  if ($module === 'meck_style_checker') {
+    foreach (Toolbar::editors() as $editor) {
+      Toolbar::set($editor, FALSE);
+    }
+  }
+}
+
+/**
+ * Implements hook_form_alter().
+ *
+ * Layout Builder block forms: send the rest of the page’s text to the
+ * browser so "first reference" rules can see the whole page.
+ */
+function meck_style_checker_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  if (!in_array($form_id, ['layout_builder_add_block', 'layout_builder_update_block'], TRUE)) {
+    return;
+  }
+  $args = $form_state->getBuildInfo()['args'] ?? [];
+  $storage = $args[0] ?? NULL;
+  if (!$storage instanceof SectionStorageInterface) {
+    return;
+  }
+  $skip = $form_id === 'layout_builder_update_block' ? (string) ($args[3] ?? '') : '';
+  try {
+    $text = _meck_style_checker_page_text($storage, $skip);
+  }
+  catch (\Throwable $e) {
+    $text = '';
+  }
+  $form['#attached']['drupalSettings']['meckStyleChecker']['pageContext'] = $text;
+}
+
+/**
+ * Plain text of a Layout Builder page, minus one component.
+ */
+function _meck_style_checker_page_text(SectionStorageInterface $storage, string $skip_uuid): string {
+  $parts = [];
+  $entity = NULL;
+  if ($storage->hasContext('entity')) {
+    $entity = $storage->getContextValue('entity');
+  }
+  if ($entity instanceof FieldableEntityInterface) {
+    $parts[] = (string) $entity->label();
+    $parts[] = _meck_style_checker_entity_text($entity, TRUE);
+  }
+  $etm = \Drupal::entityTypeManager();
+  foreach ($storage->getSections() as $section) {
+    foreach ($section->getComponents() as $uuid => $component) {
+      if ($uuid === $skip_uuid) {
+        continue;
+      }
+      $conf = $component->get('configuration') ?: [];
+      $plugin_id = $component->getPluginId();
+      if (str_starts_with($plugin_id, 'inline_block:')) {
+        $block = NULL;
+        if (!empty($conf['block_serialized'])) {
+          $block = @unserialize($conf['block_serialized'], ['allowed_classes' => TRUE]);
+        }
+        elseif (!empty($conf['block_revision_id'])) {
+          $block = $etm->getStorage('block_content')->loadRevision($conf['block_revision_id']);
+        }
+        if ($block instanceof FieldableEntityInterface) {
+          $parts[] = _meck_style_checker_entity_text($block, FALSE);
+        }
+        if (!empty($conf['label_display']) && !empty($conf['label'])) {
+          $parts[] = $conf['label'];
+        }
+        continue;
+      }
+      if (str_starts_with($plugin_id, 'field_block:')) {
+        // Entity fields are already included above.
+        continue;
+      }
+      unset($conf['id'], $conf['provider'], $conf['label_display'], $conf['context_mapping']);
+      array_walk_recursive($conf, function ($v, $k) use (&$parts) {
+        if (is_string($v) && $v !== '' && !in_array($k, ['format', 'view_mode', 'uuid'], TRUE) && preg_match('/\s/', $v)) {
+          $parts[] = $v;
+        }
+      });
+    }
+  }
+  $text = implode("\n", array_filter(array_map(function ($p) {
+    return trim(html_entity_decode(strip_tags(str_replace(['<br', '</p>', '</li>', '</h'], ["\n<br", "</p>\n", "</li>\n", "\n</h"], (string) $p)), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+  }, $parts)));
+  return mb_substr($text, 0, 60000);
+}
+
+/**
+ * Text from an entity’s string and text fields.
+ */
+function _meck_style_checker_entity_text(FieldableEntityInterface $entity, bool $skip_label): string {
+  $out = [];
+  $label_key = $entity->getEntityType()->getKey('label');
+  foreach ($entity->getFields() as $name => $items) {
+    if ($skip_label && $name === $label_key) {
+      continue;
+    }
+    $type = $items->getFieldDefinition()->getType();
+    if (!in_array($type, ['string', 'string_long', 'text', 'text_long', 'text_with_summary'], TRUE)) {
+      continue;
+    }
+    if (!str_starts_with($name, 'field_') && !in_array($name, ['body', 'title', 'info'], TRUE)) {
+      continue;
+    }
+    foreach ($items as $item) {
+      if (!empty($item->summary)) {
+        $out[] = $item->summary;
+      }
+      $out[] = (string) $item->value;
+    }
+  }
+  return implode("\n", $out);
+}

@@ -1,0 +1,4 @@
+meck_regions.settings:
+  route_name: meck_regions.settings
+  base_route: system.themes_page
+  title: 'Mecklenburg regions'

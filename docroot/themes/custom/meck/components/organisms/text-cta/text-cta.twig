@@ -1,0 +1,43 @@
+<div class="text-cta">
+    <div class="grid-container">
+      <div class="text-cta--main">
+        <div class="text-cta">
+          <div class="text-cta__container">
+            <div class="grid-row">
+              <div class="desktop:grid-col-6">
+                <div class="left-container">
+                  <div class="text-cta__header">
+                    {% include '@atoms/subheading/subheading.twig' with {heading: left.heading|default('3'), displayHeading: left.displayHeading|default('4'), text: left.header} only %}
+                  </div>
+                  <div class="text-cta__text meckco-highlight {{ highlight }}">
+                    {% include '@atoms/text/text.twig' with {text: left.leftText} only %}
+                  </div>
+
+                  <div class="text-cta__button">
+                    {% include '@atoms/link/button-link/button-link.twig' with {link: left.button.link, target: left.button.target, buttonStyle: left.button.buttonStyle} %}
+                  </div>
+                  <span class="text-cta__separator-mobile"></span>
+                </div>
+              </div>
+              <span class="text-cta__separator"></span>
+              <div class="desktop:grid-col-6">
+                <div class="right-container">
+                  <div class="right-container__content">
+                    <div class="text-cta__header">
+                      {% include '@atoms/subheading/subheading.twig' with {heading: right.heading|default('3'), displayHeading: right.displayHeading|default('4'), text: right.header} only %}
+                    </div>
+                      <div class="text-cta__contact meckco-highlight {{ highlight }}">
+                        {% include '@atoms/text/text.twig' with {text: right.rightText} only %}
+                      </div>
+                  </div>
+                  <div class="text-cta__button">
+                    {% include '@atoms/link/button-link/button-link.twig' with {link: right.button.link, target: right.button.target, buttonStyle: right.button.buttonStyle} %}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>

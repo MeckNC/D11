@@ -1,0 +1,45 @@
+.meck-accordion--header-color.meck-accordion .meck-accordion__button,
+.meck-accordion--header-color.meck-accordion .meck-accordion__button:hover {
+  background: var(--meck-block-header-bg);
+  color: var(--meck-block-header-fg);
+}
+
+.meck-accordion--header-color.meck-accordion .meck-accordion__button:focus-visible {
+  outline-color: var(--meck-block-header-fg);
+}
+
+.meck-accordion--header-color.meck-accordion .meck-accordion__button .meck-accordion__icon {
+  color: var(--meck-block-header-fg);
+}
+
+.meck-accordion--header-color.meck-accordion .meck-accordion__button[aria-expanded="true"] .meck-accordion__icon {
+  background: var(--meck-block-header-fg);
+  border-color: var(--meck-block-header-fg);
+  color: var(--meck-block-header-bg);
+}
+
+.meck-accordion--panel-color.meck-accordion .meck-accordion__panel {
+  background: var(--meck-block-panel-bg);
+  color: var(--meck-block-panel-fg);
+  border-color: var(--meck-block-panel-fg);
+}
+
+.meck-accordion--panel-color.meck-accordion .meck-accordion__body a:not([class]),
+.meck-accordion--panel-color.meck-accordion .meck-accordion__body a:not([class]):hover {
+  color: var(--meck-block-panel-fg);
+}
+
+.meck-accordion--panel-color.meck-accordion .meck-accordion__body th,
+.meck-accordion--panel-color.meck-accordion .meck-accordion__body td {
+  border-color: var(--meck-block-panel-fg);
+}
+
+.meck-accordion--panel-color.meck-accordion .meck-accordion__body thead th {
+  border-color: var(--meckco-border-color-gray);
+}
+
+@media (forced-colors: active) {
+  .meck-accordion--header-color.meck-accordion .meck-accordion__button:focus-visible {
+    outline-color: Highlight;
+  }
+}

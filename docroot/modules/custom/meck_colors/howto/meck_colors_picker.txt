@@ -1,0 +1,20 @@
+How to use the MeckNC Colors, Picker preview tab
+
+1. The Picker preview tab
+Hi there. The Picker preview tab shows the color picker that component forms use. You can try it here. Nothing on this tab is saved.
+
+2. Open the picker
+The field shows the current color, its name and its hex value. Choose it, and the picker opens in a dialog.
+
+3. Choose a color
+Colors are grouped by brand, with the site default group first. Each swatch shows whether white or black text passes on it, and the contrast. Pick a color.
+
+4. Pick a shade
+County 2027 and Park and Rec colors also have shades. Six darker and six lighter. Pick one if you need it, or keep the main color.
+
+5. Save the pick
+Choose Save to keep your pick. Cancel, Close or the Escape key put back the color you had. The field now shows your new color.
+
+6. Keyboard
+It works from the keyboard too. Enter opens it, the arrow keys move between swatches, and Escape closes it without a change. That's the picker.
+

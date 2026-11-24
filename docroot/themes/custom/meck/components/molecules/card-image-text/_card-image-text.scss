@@ -1,0 +1,70 @@
+.meckco-card-outer-wrapper--program > a {
+  text-decoration-line: none;
+  display: block;
+}
+
+.meckco-program-card {
+  margin-bottom: px-to-rem(60);
+  display: flex;
+  align-items: stretch;
+  height: revert;
+
+  @include at-media-max(desktop) {
+    width: px-to-rem(220);
+    margin: px-to-rem(30) px-to-rem(10) px-to-rem(40) px-to-rem(10);
+  }
+
+  &__container {
+    border: none;
+    @include u-radius(1.5);
+
+    &:hover {
+      box-shadow: 0 px-to-rem(3) px-to-rem(15) $meckco-text-color;
+    }
+
+    .usa-card__media {
+      .usa-card__img {
+        border-top-left-radius: px-to-rem(12);
+        border-top-right-radius: px-to-rem(12);
+        object-fit: unset;
+      }
+    }
+  }
+
+  &__header {
+    .usa-card__heading {
+      font-size: size('ui', 'sm');
+      color: $meckco-primary-color-purple;
+      text-align: center;
+
+      @include at-media(desktop) {
+        font-size: px-to-rem(20);
+      }
+    }
+  }
+
+  &__body {
+    text-align: center;
+    margin-bottom: px-to-rem(23);
+    padding: 0 0 px-to-rem(20) 0;
+    min-height: px-to-rem(30);
+
+    &:last-child {
+      padding: 0 px-to-rem(8) px-to-rem(24) px-to-rem(8);
+    }
+
+    p {
+      color: $meckco-text-color;
+
+      @include at-media-max(desktop) {
+        font-size: size('ui', '3xs');
+      }
+    }
+
+    @include highlight-below($width: 113px, $height: 2px, $gap: 0);
+
+    @include at-media(desktop) {
+      min-height: px-to-rem(60);
+    }
+  }
+}

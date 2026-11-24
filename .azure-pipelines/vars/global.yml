@@ -1,0 +1,19 @@
+variables:
+  PHP_VERSION:              8.3
+  AZURE_DEVOPS_WORKSPACE:   $(System.DefaultWorkingDirectory)
+  COMPOSER_BIN:             $(AZURE_DEVOPS_WORKSPACE)/vendor/bin
+  BLT_DIR:                  $(AZURE_DEVOPS_WORKSPACE)/vendor/acquia/blt
+  SCRIPT_DIR:               $(AZURE_DEVOPS_WORKSPACE)/scripts
+  ACQUIA_REPO:              mecklenburgacsf@svn-2398.enterprise-g1.hosting.acquia.com:mecklenburgacsf.git
+  IS_PUSH:                  ${{ eq(variables['Build.Reason'], 'IndividualCI') }}
+  IS_SCHEDULED:             ${{ eq(variables['Build.Reason'], 'Schedule') }}
+  IS_MANUAL:                ${{ eq(variables['Build.Reason'], 'Manual') }}
+  IS_TAG:                   ${{ startsWith(variables['Build.SourceBranch'], 'refs/tags') }}
+  IS_DEVELOP_BRANCH:        ${{ eq(variables['Build.SourceBranch'], 'refs/heads/develop') }}
+  IS_STAGE_BRANCH:          ${{ eq(variables['Build.SourceBranch'], 'refs/heads/staging') }}
+  ACQUIA_APPLICATION_NAME:  mecklenburgacsf
+
+  ${{ if startsWith(variables['Build.SourceBranch'], 'refs/heads/') }}:
+    AZURE_DEVOPS_REF_NAME: $[ replace(variables['Build.SourceBranch'], 'refs/heads/', '') ]
+  ${{ if startsWith(variables['Build.SourceBranch'], 'refs/tags/') }}:
+    AZURE_DEVOPS_REF_NAME: $[ replace(variables['Build.SourceBranch'], 'refs/tags/', '') ]

@@ -1,0 +1,212 @@
+/**
+ * @file
+ * Responsive Google map component.
+ *
+ * Theme hooks: links carry .usa-link and the load button .usa-button, so the
+ * meck (USWDS) theme styles them. The fallbacks below use :where() (zero
+ * specificity) so any theme rule wins, and custom properties can be set by
+ * the theme, e.g. .rgm { --rgm-focus: #2491ff; }.
+ * Fallback colors: text #1b1b1b on #f0f0f0 (15.3:1), links #005ea2 on
+ * white (7.0:1), button white on #005ea2 (7.0:1), focus ring #1a4d8f
+ * (8.9:1 on white, 7.9:1 on #f0f0f0), frame border #757575 (4.6:1).
+ */
+.rgm {
+  /* The map never sets the width of its column. Without this, the minimum
+     height plus aspect-ratio makes narrow grid/flex columns (for example
+     Layout Builder sections on phones) wider than the screen. */
+  contain: inline-size;
+  min-width: 0;
+  --rgm-text: #1b1b1b;
+  --rgm-muted-bg: #f0f0f0;
+  --rgm-border: #757575;
+  --rgm-link: #005ea2;
+  --rgm-focus: #1a4d8f;
+  --rgm-button-bg: #005ea2;
+  --rgm-button-bg-hover: #1a4480;
+  --rgm-button-text: #fff;
+  position: relative;
+  max-width: 100%;
+  margin-block: 1rem;
+}
+
+/* Visually hidden, still read by screen readers. */
+.rgm__vh {
+  position: absolute !important;
+  overflow: hidden;
+  clip: rect(1px, 1px, 1px, 1px);
+  width: 1px;
+  height: 1px;
+  white-space: nowrap;
+  word-wrap: normal;
+}
+
+/* Skip link: hidden until focused, then shown over the top of the map. */
+.rgm__skip {
+  position: absolute;
+  z-index: 2;
+  top: 0.5rem;
+  left: 0.5rem;
+  overflow: hidden;
+  clip: rect(1px, 1px, 1px, 1px);
+  width: 1px;
+  height: 1px;
+  white-space: nowrap;
+}
+.rgm__skip:focus {
+  overflow: visible;
+  clip: auto;
+  width: auto;
+  height: auto;
+  max-width: calc(100% - 1rem);
+  padding: 0.5rem 0.75rem;
+  white-space: normal;
+  color: var(--rgm-link);
+  border: 1px solid var(--rgm-border);
+  background: #fff;
+  font-weight: 700;
+  outline: 3px solid var(--rgm-focus);
+  outline-offset: 2px;
+  text-decoration: underline;
+}
+.rgm__skip:focus .rgm__vh {
+  position: static !important;
+  clip: auto;
+  width: auto;
+  height: auto;
+  white-space: normal;
+}
+
+/* The map area: aspect ratio (or fixed height), full width of its column. */
+.rgm__frame {
+  position: relative;
+  width: 100%;
+  min-height: 15rem;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--rgm-border);
+  background: var(--rgm-muted-bg);
+}
+.rgm--r-4x3 .rgm__frame { aspect-ratio: 4 / 3; }
+.rgm--r-1x1 .rgm__frame { aspect-ratio: 1 / 1; }
+.rgm--r-21x9 .rgm__frame { aspect-ratio: 21 / 9; }
+/* Square maps in a wide column would be taller than most screens. */
+.rgm--r-1x1 .rgm__frame { max-height: max(15rem, 85vh); }
+.rgm--fixed .rgm__frame { aspect-ratio: auto; }
+/* Fixed heights shrink on short screens (zoomed or landscape phones). */
+.rgm--h-300 .rgm__frame { height: min(300px, max(15rem, 80vh)); }
+.rgm--h-400 .rgm__frame { height: min(400px, max(15rem, 80vh)); }
+.rgm--h-450 .rgm__frame { height: min(450px, max(15rem, 80vh)); }
+.rgm--h-500 .rgm__frame { height: min(500px, max(15rem, 80vh)); }
+.rgm--h-600 .rgm__frame { height: min(600px, max(15rem, 80vh)); }
+
+.rgm__iframe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.rgm__iframe:focus,
+.rgm__iframe:focus-visible {
+  outline: 3px solid var(--rgm-focus);
+  outline-offset: 2px;
+}
+
+/* Click-to-load placeholder: in normal flow, so the box grows with the
+   text (text spacing, zoom) instead of clipping it. */
+.rgm__facade {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: 1rem;
+  text-align: center;
+  color: var(--rgm-text);
+  background-color: var(--rgm-muted-bg);
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
+  background-size: 2rem 2rem;
+}
+.rgm--facade.rgm--fixed .rgm__frame { height: auto; min-height: 15rem; }
+.rgm--facade.rgm--h-300 .rgm__frame { min-height: min(300px, max(15rem, 80vh)); }
+.rgm--facade.rgm--h-400 .rgm__frame { min-height: min(400px, max(15rem, 80vh)); }
+.rgm--facade.rgm--h-450 .rgm__frame { min-height: min(450px, max(15rem, 80vh)); }
+.rgm--facade.rgm--h-500 .rgm__frame { min-height: min(500px, max(15rem, 80vh)); }
+.rgm--facade.rgm--h-600 .rgm__frame { min-height: min(600px, max(15rem, 80vh)); }
+.rgm--facade .rgm__frame { display: flex; }
+.rgm--facade .rgm__facade { flex: 1 1 auto; width: 100%; }
+.rgm__pin { color: var(--rgm-focus); }
+.rgm__facade-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: var(--meck-type-paragraph-size, 1.125rem);
+  overflow-wrap: anywhere;
+}
+.rgm__facade-text {
+  max-width: 36rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+:where(.rgm__load) {
+  margin-top: 0.25rem;
+  padding: 0.75rem 1.25rem;
+  cursor: pointer;
+  color: var(--rgm-button-text);
+  border: 0;
+  border-radius: 0.25rem;
+  background: var(--rgm-button-bg);
+  font: inherit;
+  font-weight: 700;
+}
+:where(.rgm__load):hover { background: var(--rgm-button-bg-hover); }
+.rgm__load:focus-visible {
+  outline: 3px solid var(--rgm-focus);
+  outline-offset: 3px;
+}
+.rgm__load[hidden] { display: none; }
+
+/* Text alternative below the map. */
+.rgm__info {
+  margin-top: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.rgm__info:focus {
+  outline: 3px solid var(--rgm-focus);
+  outline-offset: 4px;
+}
+.rgm__location { margin: 0 0 0.5rem; }
+.rgm__label { font-weight: 700; }
+.rgm__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rgm__links li { margin: 0; padding: 0; }
+:where(.rgm__link) {
+  color: var(--rgm-link);
+  text-decoration: underline;
+}
+.rgm__link:focus-visible {
+  outline: 3px solid var(--rgm-focus);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .rgm__frame, .rgm__skip:focus { border-color: CanvasText; }
+  .rgm__skip:focus, .rgm__info:focus, .rgm__link:focus-visible, .rgm__load:focus-visible, .rgm__iframe:focus { outline-color: Highlight; }
+  .rgm__facade { background-image: none; }
+  .rgm__load { border: 2px solid ButtonText; }
+}
+
+@media print {
+  .rgm__skip, .rgm__frame { display: none; }
+  .rgm__newtab { display: none; }
+  .rgm__link[href]::after { content: " (" attr(href) ")"; overflow-wrap: anywhere; }
+}

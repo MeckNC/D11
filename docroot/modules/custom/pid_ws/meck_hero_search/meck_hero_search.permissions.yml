@@ -1,0 +1,4 @@
+administer meck hero search suggestions:
+  title: 'Manage Hero search pill suggestions'
+  description: 'Import top site-search terms, fetch suggestions from a connected source and dismiss suggestions. Suggestions never appear on a page until an editor approves them in a Hero search block, or turns on Top N automatic there.'
+  restrict access: true

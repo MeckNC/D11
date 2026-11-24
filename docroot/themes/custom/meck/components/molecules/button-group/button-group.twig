@@ -1,0 +1,7 @@
+<ul class="usa-button-group {{ segmented? 'usa-button-group--segmented' }}">
+  {% for item in items %}
+    <li class="usa-button-group__item">
+      {% include "@atoms/button/button.twig" with item %}
+    </li>
+  {% endfor %}
+</ul>

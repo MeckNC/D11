@@ -1,0 +1,14 @@
+services:
+  meck_search.event_subscriber:
+    class: Drupal\meck_search\EventSubscriber\SearchResultsAlterSubscriber
+    arguments:
+      - '@entity_type.manager'
+      - '@renderer'
+    tags:
+      - { name: event_subscriber }
+  meck_search.search_index_read_only_override:
+    class: Drupal\meck_search\Config\SearchIndexReadOnlyOverride
+    arguments:
+      - '@config.storage'
+    tags:
+      - { name: config.factory.override, priority: 10 }

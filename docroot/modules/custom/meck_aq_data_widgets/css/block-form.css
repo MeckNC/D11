@@ -1,0 +1,15 @@
+/**
+ * @file
+ * Block form: the location import/export link is a button with room around it.
+ */
+.maq-exchange,
+#drupal-off-canvas-wrapper .maq-exchange {
+  margin: 1.5rem 0 1rem;
+}
+.maq-exchange .maq-exchange-button,
+#drupal-off-canvas-wrapper .maq-exchange .maq-exchange-button {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}

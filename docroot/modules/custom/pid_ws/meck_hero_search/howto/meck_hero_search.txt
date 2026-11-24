@@ -1,0 +1,44 @@
+How to add and update the Hero search component
+
+1. Open the block form
+Hi there. In the next few minutes, I'll show you how to set up the Hero search block: the heading, the search box, popular searches, colors, the feature card, and the new automatic options.
+
+2. Heading and intro
+Start with Heading and intro. The heading is required. Keep it at H 1 when it's the main heading on the page. The intro is optional, just a short line under the heading.
+
+3. Search box
+The search box is ready to go. The label, placeholder, and button text can be changed, and the results page and parameter already point at the site search. Only change those if search moves.
+
+4. Popular searches
+Popular searches are the pills under the box. You can add up to eight. Each one gets a label, and either a search term or a direct link. Drag the rows to change the order, or tick Remove to take one out.
+
+5. Suggested pills
+Suggested pills come from top site searches. Nothing goes live until you approve it. Tick Approve for the ones you want, or Dismiss for the ones you don't.
+
+6. Colors
+Under Colors, pick the background, the pills, and the search button from the county palette. If text wouldn't be easy to read on a color, the form stops you, and tells you why.
+
+7. Feature card
+The feature card is optional. It sits on the right, and moves under the search on phones. Choose an image that has alt text. Then add a tag, a heading, a short message, and a button with its link.
+
+8. Save and check
+Save the block, and check the page. Here's the heading, the search box, your pills, and the card. Your Hero search block is ready.
+
+9. Google Analytics connection
+New in this version: suggested pills can come straight from Google Analytics. On the Hero search settings page, paste the service account's JSON key, and save. The key is never shown again. You'll only see Key saved, and the end of its e-mail. Check the Property ID, then press Test connection. You'll get a plain answer, or the reason Google gave.
+
+10. Time range
+Next, pick a time range: 7, 30, 90, or 365 days, or a custom number up to 730. Re-rank to see the top searches for that range, with the dates used. The nightly refresh uses your saved default. These are still just suggestions. Live pills only change when you approve them.
+
+11. Sort pills
+New in this version: Sort pills. My order is the default, so the pills stay in the order you set. Choose Most popular first, and every night the pills are re-sorted by how often people searched for them. Your saved order is kept.
+
+12. Top N automatic
+Or choose Top N automatic, and pick a number from 4 to 12. The most searched terms show up on their own, with no approval needed. A suggestion you dismissed never shows, and neither does anything that looks like personal information.
+
+13. Time range and Re-rank
+Then pick the time range for the counts: the site default, 7, 30, 90, or 365 days, or a custom number up to 730. Press Re-rank to ask Google Analytics right now. The key itself stays on the settings page; here you'll only see whether it's connected. The result tells you the dates used, and the suggestions update in place.
+
+14. Save and check
+Save the block, and check the page. The pills are now the most searched terms for your time range, up to the number you picked. They refresh every night on their own.
+

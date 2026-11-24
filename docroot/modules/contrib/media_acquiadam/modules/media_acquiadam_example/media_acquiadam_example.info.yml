@@ -1,0 +1,17 @@
+name: 'Media: Acquia DAM - Example Configuration'
+description: 'Example configuration of the Media: Acquia DAM module.'
+core_version_requirement: '^9.5 || ^10 || ^11'
+type: module
+package: Media
+dependencies:
+  - media_acquiadam:media_acquiadam
+  - drupal:file
+  - drupal:image
+  - drupal:media
+  - fallback_formatter:fallback_formatter
+  - drupal:path
+
+# Information added by Drupal.org packaging script on 2026-03-19
+version: '2.1.5'
+project: 'media_acquiadam'
+datestamp: 1773922891

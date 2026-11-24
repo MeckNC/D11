@@ -1,0 +1,40 @@
+{% embed "./_four.twig" with values %}
+  {% block layout_prefix %}
+    <div {{ attributes.addClass('story-grid') }}>
+  {% endblock layout_prefix %}
+  {% block layout_suffix %}
+    </div>
+  {% endblock layout_suffix %}
+
+  {% block column_one_content %}
+    {% include "@base/placeholder/_placeholder.twig" with {bgColor: 'primary-color-purple'} only %}
+    {% include "@base/placeholder/_placeholder.twig" with {bgColor: 'primary-color-purple'} only %}
+    {% include "@base/placeholder/_placeholder.twig" with {bgColor: 'primary-color-purple'} only %}
+    {% include "@base/placeholder/_placeholder.twig" with {bgColor: 'primary-color-purple'} only %}
+    {% include "@base/placeholder/_placeholder.twig" with {bgColor: 'primary-color-purple'} only %}
+  {% endblock %}
+
+  {% block column_two_content %}
+    {% include "@base/placeholder/_placeholder.twig" with {bgColor: 'primary-color-purple'} only %}
+    {% include "@base/placeholder/_placeholder.twig" with {bgColor: 'primary-color-purple'} only %}
+    {% include "@base/placeholder/_placeholder.twig" with {bgColor: 'primary-color-purple'} only %}
+    {% include "@base/placeholder/_placeholder.twig" with {bgColor: 'primary-color-purple'} only %}
+    {% include "@base/placeholder/_placeholder.twig" with {bgColor: 'primary-color-purple'} only %}
+  {% endblock %}
+
+  {% block column_three_content %}
+    {% include "@base/placeholder/_placeholder.twig" with {bgColor: 'primary-color-purple'} only %}
+    {% include "@base/placeholder/_placeholder.twig" with {bgColor: 'primary-color-purple'} only %}
+    {% include "@base/placeholder/_placeholder.twig" with {bgColor: 'primary-color-purple'} only %}
+    {% include "@base/placeholder/_placeholder.twig" with {bgColor: 'primary-color-purple'} only %}
+    {% include "@base/placeholder/_placeholder.twig" with {bgColor: 'primary-color-purple'} only %}
+  {% endblock %}
+
+  {% block column_four_content %}
+    {% include "@base/placeholder/_placeholder.twig" with {bgColor: 'primary-color-purple'} only %}
+    {% include "@base/placeholder/_placeholder.twig" with {bgColor: 'primary-color-purple'} only %}
+    {% include "@base/placeholder/_placeholder.twig" with {bgColor: 'primary-color-purple'} only %}
+    {% include "@base/placeholder/_placeholder.twig" with {bgColor: 'primary-color-purple'} only %}
+    {% include "@base/placeholder/_placeholder.twig" with {bgColor: 'primary-color-purple'} only %}
+  {% endblock %}
+{% endembed %}

@@ -1,0 +1,11 @@
+uuid: 4e64659d-019a-4501-ab32-b38c3d7a04df
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.blog
+id: node.blog
+target_entity_type_id: node
+target_bundle: blog
+default_langcode: site_default
+language_alterable: false

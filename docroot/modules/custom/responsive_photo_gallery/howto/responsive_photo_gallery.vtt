@@ -1,0 +1,155 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:03.293
+In the next couple of minutes,
+
+3
+00:00:03.293 --> 00:00:06.902
+I'll show you how to add a Responsive
+photo gallery to a page,
+
+4
+00:00:06.902 --> 00:00:09.089
+fill it in, and check how it looks.
+
+5
+00:00:10.467 --> 00:00:14.085
+On the Layout tab, choose Add block where
+you want it to go.
+
+6
+00:00:14.285 --> 00:00:17.377
+Type Responsive photo gallery in the
+filter box,
+
+7
+00:00:17.377 --> 00:00:19.717
+and pick Responsive photo gallery.
+
+8
+00:00:21.067 --> 00:00:24.468
+Title and intro is already open at the
+top.
+
+9
+00:00:24.668 --> 00:00:28.631
+This example uses the heading Photos from
+the example event,
+
+10
+00:00:28.631 --> 00:00:31.093
+and keeps the heading level at H 2.
+
+11
+00:00:31.293 --> 00:00:34.130
+The Admin label is at the bottom of that
+group,
+
+12
+00:00:34.130 --> 00:00:37.177
+already filled in with Responsive photo
+gallery.
+
+13
+00:00:38.533 --> 00:00:43.620
+Under Images, choose Add media, and pick
+photos from Acquia DAM.
+
+14
+00:00:43.820 --> 00:00:48.964
+This take searches for building, and adds
+three drone photos of the skyline.
+
+15
+00:00:49.164 --> 00:00:50.803
+You can pick several at once.
+
+16
+00:00:51.003 --> 00:00:55.575
+After they're selected, each photo has an
+alt text override,
+
+17
+00:00:55.575 --> 00:01:00.068
+a caption override, a photo credit,
+Remove, and a weight.
+
+18
+00:01:00.268 --> 00:01:03.497
+Leave alt empty to use the Widen alt text.
+
+19
+00:01:05.067 --> 00:01:09.333
+Under Gallery settings, you can choose a
+grid, masonry,
+
+20
+00:01:09.333 --> 00:01:14.602
+a featured photo with thumbnails, a big
+first tile, or a carousel.
+
+21
+00:01:14.802 --> 00:01:19.662
+This example keeps the grid, with a square
+crop and rounded corners.
+
+22
+00:01:19.862 --> 00:01:23.573
+The photo count, overlay, and captions
+stay on.
+
+23
+00:01:23.773 --> 00:01:28.069
+Turn the Download link off if the county
+can't share the full photo.
+
+24
+00:01:29.400 --> 00:01:32.021
+Then choose Add block, and check the
+preview.
+
+25
+00:01:32.221 --> 00:01:36.940
+You'll see the heading, a photo count, and
+the three photos in a grid.
+
+26
+00:01:38.533 --> 00:01:40.653
+When you're done, choose Save.
+
+27
+00:01:40.853 --> 00:01:43.640
+Saving the layout doesn't publish the
+page.
+
+28
+00:01:45.000 --> 00:01:46.424
+Now view the page.
+
+29
+00:01:46.624 --> 00:01:51.637
+Here's the gallery, with the heading, a
+photo count, and the three photos.
+
+30
+00:01:51.837 --> 00:01:58.703
+Opening a photo shows the larger image, a
+photo count, previous and next, and Close.
+
+31
+00:01:58.903 --> 00:02:00.908
+You can also use the arrow keys.
+
+32
+00:02:01.108 --> 00:02:01.718
+That's it.
+
+33
+00:02:01.918 --> 00:02:04.640
+Your Responsive photo gallery is ready.
+

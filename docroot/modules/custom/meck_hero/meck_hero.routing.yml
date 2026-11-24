@@ -1,0 +1,19 @@
+# "Photo focus" in the block form. Streams the picked hero photo from this
+# site (at most 1600 pixels wide), so the editor's browser can read its
+# pixels for face detection (Acquia DAM photos are on another domain).
+# Editors only (same permissions as editing layouts or placing blocks), a
+# CSRF token in the link, and only image media the editor can view.
+meck_hero.focus_image:
+  path: '/meck-hero/focus-image/{media}'
+  defaults:
+    _controller: '\Drupal\meck_hero\Controller\MeckHeroFocusImageController::image'
+  methods: [GET]
+  options:
+    parameters:
+      media:
+        type: entity:media
+    no_cache: TRUE
+  requirements:
+    media: '\d+'
+    _csrf_token: 'TRUE'
+    _custom_access: '\Drupal\meck_hero\Controller\MeckHeroFocusImageController::access'

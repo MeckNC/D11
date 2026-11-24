@@ -1,0 +1,86 @@
+{#
+/**
+ * @file
+ * Job openings. The filters are a GET form and the server marks jobs that do
+ * not match with the hidden attribute, so filtering works without JavaScript.
+ */
+#}
+{% set tag_name = heading ? 'section' : 'div' %}
+{% set form_tag = preview ? 'div' : 'form' %}
+{% set shown = jobs|filter(j => not j.hidden)|length %}
+{% if block_style %}{% set attributes = attributes.setAttribute('style', block_style) %}{% endif %}
+<{{ tag_name }}{{ attributes.addClass('job', background_class ?: 'job--bg-none', 'job--accent-' ~ accent)|without('id') }} id="{{ id }}" data-job{% if heading %} aria-labelledby="{{ id }}-h"{% endif %}>
+  <div class="job__wrap">
+    {% if heading %}
+      <div class="job__head{{ 'meckco-heading-text-align--center' in heading_classes ? ' job__head--center' }}">
+        <{{ heading_level }} id="{{ id }}-h" class="job__title{{ heading_classes ? ' ' ~ heading_classes }}">{{ heading }}</{{ heading_level }}>
+        {% if tag %}<span class="job__tag">{{ tag }}</span>{% endif %}
+      </div>
+    {% elseif tag %}
+      <p class="job__head"><span class="job__tag">{{ tag }}</span></p>
+    {% endif %}
+    {% if summary %}<div class="job__summary">{{ summary|raw }}</div>{% endif %}
+
+    {% if status == 'error' %}
+      <p class="job__msg">{{ error }}{% if all_url and all_text %} <a href="{{ all_url }}">{{ all_text }}</a>{% endif %}</p>
+    {% elseif not jobs %}
+      <p class="job__msg">{{ empty_text }}</p>
+    {% else %}
+      {% if preview and stale %}<p class="job__pv">{{ 'Editor note: the jobs feed cannot be reached, so the last good copy is shown. Visitors do not see this note.'|t }}</p>{% endif %}
+      {% if show_filters %}
+        <div class="job__panel">
+          <{{ sub_level }} id="{{ id }}-fh" class="job__fh">{{ filter_heading }}</{{ sub_level }}>
+          <{{ form_tag }} class="job-form{{ show_dept ? '' : ' job-form--kw' }}" role="search" aria-labelledby="{{ id }}-fh"{% if not preview %} method="get" action="{{ action }}" data-job-form{% endif %}>
+            {% if show_dept %}
+              <div class="job-field">
+                <label for="{{ id }}-dept">{{ dept_label }}</label>
+                <select id="{{ id }}-dept" name="{{ dept_param }}" data-job-dept-select>
+                  <option value="">{{ all_label }}</option>
+                  {% for d in departments %}<option value="{{ d }}"{% if d == dept %} selected{% endif %}>{{ d }}</option>{% endfor %}
+                </select>
+              </div>
+            {% endif %}
+            <div class="job-field">
+              <label for="{{ id }}-q">{{ keyword_label }}</label>
+              {% if keyword_hint %}<span class="job-field__hint" id="{{ id }}-hint">{{ keyword_hint }}</span>{% endif %}
+              <input type="search" id="{{ id }}-q" name="{{ keyword_param }}" value="{{ keyword }}" maxlength="100" spellcheck="false" autocomplete="off"{% if keyword_hint %} aria-describedby="{{ id }}-hint"{% endif %} data-job-q>
+            </div>
+            <button class="usa-button usa-button--secondary job__submit" type="{{ preview ? 'button' : 'submit' }}"{% if preview %} aria-describedby="{{ id }}-pv"{% endif %}>{{ button }}</button>
+          </{{ form_tag }}>
+          {% if preview %}<p class="job__pv" id="{{ id }}-pv">{{ 'Preview: the filters work on the saved page, not in the layout editor.'|t }}</p>{% endif %}
+        </div>
+      {% endif %}
+      <p class="job__count" id="{{ id }}-count" role="status" tabindex="-1" data-job-count>{{ count_text }}</p>
+      <p class="job__msg" data-job-none{% if shown %} hidden{% endif %}>{{ no_match }}</p>
+      <ul class="job-list">
+        {% for j in jobs %}
+          <li class="job-card{{ j.closed ? ' job-card--closed' }}" aria-labelledby="{{ j.hid }}" data-job-item data-job-dept="{{ j.department }}" data-job-text="{{ j.text }}"{% if j.hidden %} hidden{% endif %}>
+            <div class="job-card__main">
+              <div class="job-card__top">
+                <{{ sub_level }} id="{{ j.hid }}" class="job-card__h">{{ j.title }}</{{ sub_level }}>
+                {% if j.type %}<span class="job-card__pill">{{ j.type }}</span>{% endif %}
+              </div>
+              <dl class="job-card__facts">
+                {% if j.department %}<div><dt>{{ 'Department'|t }}:</dt><dd>{{ j.department }}</dd></div>{% endif %}
+                {% if j.salary %}<div><dt>{{ 'Salary'|t }}:</dt><dd>{{ j.salary }}</dd></div>{% endif %}
+                <div>
+                  <dt>{{ j.closed ? 'Closed'|t : 'Closes'|t }}:</dt>
+                  <dd>{% if j.closes %}<time datetime="{{ j.closes }}">{{ j.closes_text }}</time>{% else %}{{ 'Open until filled'|t }}{% endif %}</dd>
+                </div>
+              </dl>
+              {% if j.description %}<p class="job-card__desc">{{ j.description }}</p>{% endif %}
+            </div>
+            {% if j.url %}<a class="usa-button usa-button--outline job-card__btn" href="{{ j.url }}">{{ view_text }}<span class="job-vh">: {{ j.title }}</span></a>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% if note or (all_url and all_text and status != 'error') %}
+      <p class="job__note">
+        {%- if note %}<span>{{ note }}</span>{% endif -%}
+        {%- if note and all_url and all_text and status != 'error' %}<span aria-hidden="true"> · </span>{% endif -%}
+        {%- if all_url and all_text and status != 'error' %}<a href="{{ all_url }}">{{ all_text }}</a>{% endif -%}
+      </p>
+    {% endif %}
+  </div>
+</{{ tag_name }}>

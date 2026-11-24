@@ -1,0 +1,13 @@
+name: Search API Exclude Entity
+type: module
+description: Exclude one or more entities from being indexed in Search API.
+core_version_requirement: ^10 || ^11 || ^12
+package: Search
+dependencies:
+  - drupal:field
+  - search_api:search_api
+
+# Information added by Drupal.org packaging script on 2026-07-08
+version: '3.0.1'
+project: 'search_api_exclude_entity'
+datestamp: 1783523154

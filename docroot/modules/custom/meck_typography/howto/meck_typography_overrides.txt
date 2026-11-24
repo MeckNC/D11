@@ -1,0 +1,17 @@
+How to use the MeckNC Typography, Site token overrides tab
+
+1. Site token overrides
+Hi there. On this tab you choose where the typography tokens and fonts load, and you can add overrides for this site only.
+
+2. Tokens on every page
+The first box adds the typography tokens to every page. It doesn't restyle anything by itself. Turn it off if you only want the tokens on these admin pages.
+
+3. Load fonts
+The second box loads the Google fonts that the styles use, on public pages, in just the weights they need.
+
+4. Per-site overrides
+For an override, type one per line: the token, a colon, and the value. For example, meck type h1 size, 2.5 rem. Leave the box empty for no overrides.
+
+5. Save
+When you're sure, choose Save configuration. In this example I cleared the box, so I'll leave without saving. That's this tab.
+

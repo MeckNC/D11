@@ -1,0 +1,8 @@
+langcode: en
+status: true
+dependencies: {  }
+name: 'Athletics seasons'
+vid: pr_season
+description: 'Seasons, such as Fall 2026, with optional start and end dates. Unpublish to retire.'
+weight: 2
+new_revision: false

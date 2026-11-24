@@ -1,0 +1,5 @@
+name: 'Mecklenburg Search'
+type: module
+description: 'Mecklenburg search customizations'
+core_version_requirement: ^10.3 || ^11
+package: 'Custom'

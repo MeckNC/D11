@@ -1,0 +1,13 @@
+{#
+/**
+ * @file
+ * Shared utility navigation links for the county and department header.
+ */
+#}
+{% if items %}
+  <ul class="meck-utility">
+    {% for item in items %}
+      <li>{{ link(item.title, item.url) }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}

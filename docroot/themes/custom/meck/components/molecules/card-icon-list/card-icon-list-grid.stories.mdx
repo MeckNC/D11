@@ -1,0 +1,74 @@
+import {ArgsTable, Meta, Story, Canvas} from '@storybook/addon-docs';
+import demo from './_demo.twig';
+import component from '../../templates/section/card-container/card-container.section';
+import schemaToArgs from "../../../utils/schemaToArgs";
+export const controlArgs = schemaToArgs(component.schema);
+export const Template = (args) => demo({...args});
+
+<Meta title="Cards/Icon list" component="Grid" argTypes={controlArgs}/>
+
+# Example
+
+A card container with Icon list card in it.
+
+<Canvas>
+  <Story
+    name="Grid"
+    args={{
+      bgColor: 'color-faded-purple',
+      header: 'center',
+      outerSpacing: 'xl',
+      mainContainer: {
+        width: '8',
+      },
+      desktopDisplay: {
+        displayType: 'grid',
+        numberOfColumns: 3,
+        cardSpacing: '8',
+        cardAlignment: 'center',
+      },
+      mobileDisplay: {
+        displayType: 'grid',
+        numberOfColumns: 1,
+        cardSpacing: 8,
+        cardAlignment: 'center',
+      },
+    }}
+  >
+    {Template.bind({})}
+  </Story>
+</Canvas>
+
+<ArgsTable story='Grid'/>
+
+## Recommended settings
+|                                     | Field                         | Value                        |
+|-------------------------------------|-------------------------------|------------------------------|
+| **Card container**                  |                               |                              |
+|                                     | Background color              | Faded purple or overlay gray |
+| **Main content area**               |                               |                              |
+|                                     | Content container width       | 8 columns                    |
+| **Desktop display for body region** |                               |                              |
+|                                     | Display type                  | Grid                         |
+|                                     | Number of columns in each row | 3                            |
+|                                     | Card spacing                  | Icon list                    |
+|                                     | Card alignment                | Center                       |
+| **Mobile display for body region**  |                               |                              |
+|                                     | Display type                  | Grid                         |
+|                                     | Number of columns in each row | 1                            |
+|                                     | Card spacing                  | Icon list                    |
+|                                     | Card alignment                | Center                       |
+
+## Recommended content
+Recommended content for each region.
+
+**Header Region**
+- Subheader
+- Type: H2
+- highlight
+
+**Body Region**
+- 1-3 Icon list cards
+
+**Footer Region**
+- None

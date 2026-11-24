@@ -1,0 +1,19 @@
+{#
+/**
+ * @file
+ * footer_sign_up webform block (suggestion block__webform__footer_sign_up
+ * from meck_uswds_theme_suggestions_block_alter()): the "Stay connected"
+ * card. The webform's submit button is styled as the #BF472D "Sign up" pill
+ * (white text, 5.05:1). Copy comes from the block label and the webform.
+ */
+#}
+<div{{ attributes.addClass('meck-subscribe') }}>
+  <div class="meck-subscribe__text">
+    {% if label %}
+      <h2{{ title_attributes.addClass('meck-subscribe__heading') }}>{{ label }}</h2>
+    {% endif %}
+  </div>
+  <div class="meck-subscribe__form">
+    {{ content }}
+  </div>
+</div>

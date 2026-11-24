@@ -1,0 +1,48 @@
+diff --git a/src/FocalPointEffectBase.php b/src/FocalPointEffectBase.php
+index 8b29284..0e1e4d8 100644
+--- a/src/FocalPointEffectBase.php
++++ b/src/FocalPointEffectBase.php
+@@ -198,6 +198,14 @@ abstract class FocalPointEffectBase extends ResizeImageEffect implements Contain
+   public function getCrop(ImageInterface $image): CropInterface {
+     $crop_type = $this->focalPointConfig->get('crop_type');
+ 
++    // Skip crop entity lookup for Acquia DAM stream wrappers.
++    // DAM assets are cloud-hosted and don't have local crop entities.
++    $source = $image->getSource();
++    if (strpos($source, 'acquia-dam://') === 0) {
++      $this->logger->debug('Skipping crop entity lookup for Acquia DAM asset: @uri', ['@uri' => $source]);
++      return $this->cropStorage->create($this->getDefaultCropData($crop_type));
++    }
++
+     if ($crop = Crop::findCrop($image->getSource(), $crop_type)) {
+       // An existing crop has been found; set the size.
+       $crop->setSize($this->configuration['width'], $this->configuration['height']);
+@@ -216,6 +224,28 @@ abstract class FocalPointEffectBase extends ResizeImageEffect implements Contain
+     return $crop;
+   }
+ 
++  /**
++   * Get default crop data for Acquia DAM assets.
++   *
++   * Returns a crop entity centered on the image as a fallback
++   * for cloud-hosted DAM assets that don't have local crop entities.
++   *
++   * @param string $crop_type
++   *   The crop type.
++   *
++   * @return array
++   *   Default crop data array.
++   */
++  protected function getDefaultCropData($crop_type): array {
++    return [
++      'type' => $crop_type,
++      'x' => (int) round($this->originalImageSize['width'] / 2),
++      'y' => (int) round($this->originalImageSize['height'] / 2),
++      'width' => $this->configuration['width'],
++      'height' => $this->configuration['height'],
++    ];
++  }
++
+   /**
+    * Returns the focal point config.
+    *

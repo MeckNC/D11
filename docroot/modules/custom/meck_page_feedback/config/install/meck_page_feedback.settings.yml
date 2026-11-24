@@ -1,0 +1,17 @@
+auto_enabled: false
+node_types: []
+exclude_paths: "/user/*\n/search*\n/admin/*"
+question: 'Was this page helpful?'
+heading_level: '2'
+heading_display: ''
+heading_highlight: ''
+heading_center: false
+button_color: ''
+text_size: small
+contact_url: 'https://www.mecknc.gov/CharMeck311'
+threshold: 60
+min_responses: 5
+flood_limit: 20
+purge_days: 0
+digest_enabled: false
+digest_email: ''

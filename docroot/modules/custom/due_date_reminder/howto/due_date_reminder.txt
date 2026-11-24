@@ -1,0 +1,23 @@
+How to add and update the Due date reminder component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add a Due date reminder to a page, fill in a deadline, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Due date in the filter box, and pick Due date reminder.
+
+3. Admin label and Title and intro
+The first field is Admin label, editors only. Open Title and intro. You can type a title, like Upcoming deadlines, or leave it empty to use the admin label as the heading. Keep the heading level at H 2 unless your page needs something different. You can add a short intro, like Important dates for this test page.
+
+4. The first deadline
+Now the deadlines. Type the deadline name the way a resident would see it, like Test report due. Pick the due date. Visitors see it written out, and they see how many days are left. Details is rich text, if you want a short note. You can add a primary button, like How to file, and an optional note for anyone who is late.
+
+5. Add another deadline and display options
+Choose Add another deadline for each new one, like Follow-up meeting, with its own due date. You can move a deadline up or down, or remove it. Visitors see the next upcoming deadline first, and later ones in the Coming up list. Under Display, Full block is the default, with the date tile and countdown. Compact banner is a one-line version if you need it. At the bottom, Collapsible and Hide this component from visitors can stay at their defaults.
+
+6. Save
+When you're done, choose Add block, and check the preview. Then choose Save, at the top. You'll see that the layout override has been saved. Saving doesn't publish the page.
+
+7. Check the result
+Now view the page. Here's the next deadline, with the date and how many days are left, and the later one listed under Coming up. That's it. Your Due date reminder is ready.
+

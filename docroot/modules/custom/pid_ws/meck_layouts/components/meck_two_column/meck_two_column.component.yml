@@ -1,0 +1,46 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck two columns
+status: stable
+group: Meck components
+description: 'A contained section with optional Meck palette background and spacing.'
+props:
+  type: object
+  properties:
+    bg_color:
+      type: string
+      title: Background color
+      description: 'A Meck palette reference in group/key or group/key:dark-2 format. Leave empty for no background.'
+      default: ''
+    spacing_outer:
+      type: string
+      title: Outer spacing
+      enum: [remove, xs, sm, md, lg, xl]
+      default: remove
+      examples:
+        - remove
+    spacing_inner:
+      type: string
+      title: Inner spacing
+      enum: [remove, xs, sm, md, lg, xl]
+      default: remove
+      examples:
+        - remove
+    columns:
+      type: string
+      title: Column split
+      enum: [50/50, 25/75, 33/67, 67/33, 75/25]
+      default: 50/50
+      examples:
+        - 50/50
+    gap:
+      type: string
+      title: Column gap
+      enum: [none, sm, md, lg]
+      default: md
+      examples:
+        - md
+slots:
+  column_one:
+    title: First column
+  column_two:
+    title: Second column

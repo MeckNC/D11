@@ -1,0 +1,23 @@
+uuid: 95a2ba12-f7f2-475f-9570-868a141ef3a2
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_public_notice
+    - node.type.event
+id: node.event.field_public_notice
+field_name: field_public_notice
+entity_type: node
+bundle: event
+label: 'Public Notice'
+description: ''
+required: false
+translatable: false
+default_value:
+  -
+    value: 0
+default_value_callback: ''
+settings:
+  on_label: 'Yes'
+  off_label: 'No'
+field_type: boolean

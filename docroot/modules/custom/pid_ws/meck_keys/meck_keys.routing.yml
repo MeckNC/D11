@@ -1,0 +1,17 @@
+meck_keys.admin_meck_components:
+  path: '/admin/config/meck-components'
+  defaults:
+    _controller: '\Drupal\system\Controller\SystemController::systemAdminMenuBlockPage'
+    _title: 'Meck Components'
+  requirements:
+    _permission: 'access administration pages'
+
+meck_keys.settings:
+  path: '/admin/config/meck-components/keys'
+  defaults:
+    _form: '\Drupal\meck_keys\Form\KeysSettingsForm'
+    _title: 'Keys and settings'
+  requirements:
+    _permission: 'administer meck keys'
+  options:
+    no_cache: TRUE

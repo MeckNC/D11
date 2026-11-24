@@ -1,0 +1,11 @@
+<div class="meckco-event-header">
+  {% include '@molecules/content-header/event-header/event-header.twig' with {
+    title: content['#node_title'],
+    category: content['#category'],
+    facilities: content['#facilities'],
+    location: content['#location'],
+    image: content['#node_image'],
+    datetime: content['#datetime'],
+    dateTimeDescription: content['#date_time_description'],
+  } only %}
+</div>

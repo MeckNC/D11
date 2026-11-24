@@ -1,0 +1,10 @@
+<div class=" card-text">
+  <div class="card-text__card">
+    <div class="card-text__card-header">
+      {% include '@atoms/subheading/subheading.twig' with {heading:3, displayHeading: 5, text: title} only %}
+    </div>
+    <div class="card-text__card-body">
+      {% include '@atoms/text/text.twig' with {text: details} %}
+    </div>
+  </div>
+</div>

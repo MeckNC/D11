@@ -1,0 +1,39 @@
+bracket:
+  version: 1.3.2
+  css:
+    component:
+      css/bracket.css: {}
+  js:
+    js/bracket.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+admin:
+  version: 1.2.0
+  css:
+    theme:
+      css/admin.css: {}
+score:
+  version: 1.2.0
+  js:
+    js/score.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - tournament_bracket/admin
+access:
+  version: 1.2.0
+  js:
+    js/access.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - core/drupal.form
+fontawesome:
+  # Font Awesome from the meck theme (icon-fa). tournament_bracket_library_info_alter()
+  # drops the dependency when the theme or library is missing; the bracket
+  # then prints its built-in SVG icons instead.
+  version: 1.2.0
+  dependencies:
+    - core/drupal
+    - meck/icon-fa

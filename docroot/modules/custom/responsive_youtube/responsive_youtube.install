@@ -1,0 +1,71 @@
+<?php
+
+/**
+ * @file
+ * Install and update hooks for Responsive YouTube.
+ */
+
+declare(strict_types=1);
+
+use Drupal\responsive_youtube\HeadingSettings;
+use Drupal\responsive_youtube\HeadingUpdater;
+
+/**
+ * Adds the "Title and heading" settings to blocks and formatters.
+ *
+ * Existing videos get no heading (as before). A block whose core title was
+ * displayed gets that title as its heading (H2, as core printed it) and the
+ * core title is hidden, so the page shows the same text once. Covers the
+ * block layout, view displays and Layout Builder defaults and overrides.
+ */
+function responsive_youtube_update_10101(array &$sandbox): string {
+  return HeadingUpdater::run($sandbox, 'responsive_youtube', '_responsive_youtube_update_block_10101', ['responsive_youtube'], '_responsive_youtube_update_formatter_10101');
+}
+
+/**
+ * Rewrites one block configuration for responsive_youtube_update_10101().
+ *
+ * @param array<string, mixed> $configuration
+ *   The block plugin configuration.
+ *
+ * @return array<string, mixed>
+ *   The updated configuration.
+ */
+function _responsive_youtube_update_block_10101(array $configuration): array {
+  return HeadingUpdater::moveBlockLabel($configuration, (array) ($configuration['heading'] ?? []));
+}
+
+/**
+ * Adds heading settings to one formatter for responsive_youtube_update_10101().
+ *
+ * @param array<string, mixed> $settings
+ *   The formatter settings.
+ *
+ * @return array<string, mixed>
+ *   The updated settings.
+ */
+function _responsive_youtube_update_formatter_10101(array $settings): array {
+  $settings['heading'] = HeadingSettings::normalizeHeading((array) ($settings['heading'] ?? []));
+  return $settings;
+}
+
+/**
+ * Installs meck_component_base 1.2.0, the shared heading code.
+ */
+function responsive_youtube_update_10102(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_component_base')) {
+    \Drupal::service('module_installer')->install(['meck_component_base']);
+  }
+  return (string) t('The shared heading code (meck_component_base) is installed.');
+}
+
+/**
+ * Enable MeckNC Colors: color fields now read its palette (1.1.8).
+ */
+function responsive_youtube_update_10103(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_colors')) {
+    \Drupal::service('module_installer')->install(['meck_colors']);
+    return (string) t('Installed MeckNC Colors (meck_colors).');
+  }
+  return (string) t('MeckNC Colors was already enabled.');
+}

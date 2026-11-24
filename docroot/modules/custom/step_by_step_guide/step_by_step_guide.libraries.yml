@@ -1,0 +1,10 @@
+builder:
+  version: VERSION
+  css:
+    component:
+      css/builder.css: {}
+button_fallback:
+  version: VERSION
+  css:
+    theme:
+      css/button-fallback.css: {}

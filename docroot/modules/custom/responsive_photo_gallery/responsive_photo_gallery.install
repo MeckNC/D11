@@ -1,0 +1,230 @@
+<?php
+
+/**
+ * @file
+ * Install and update hooks for the Responsive Photo Gallery module.
+ */
+
+declare(strict_types=1);
+
+use Drupal\responsive_photo_gallery\DamBrowserPicker;
+use Drupal\responsive_photo_gallery\GalleryBuilder;
+use Drupal\responsive_photo_gallery\HeadingSettings;
+use Drupal\responsive_photo_gallery\HeadingUpdater;
+use Drupal\responsive_photo_gallery\Plugin\Block\ResponsivePhotoGalleryBlock;
+
+/**
+ * Implements hook_install().
+ */
+function responsive_photo_gallery_install(bool $is_syncing): void {
+  if (!$is_syncing) {
+    // config/optional may already have created the browser; copy the site's
+    // DAM browser widgets into it so both pickers show the same view.
+    DamBrowserPicker::installBrowser(TRUE);
+  }
+}
+
+/**
+ * Add the photo gallery settings (every image media type allowed).
+ */
+function responsive_photo_gallery_update_10101(): string {
+  $config = \Drupal::configFactory()->getEditable('responsive_photo_gallery.settings');
+  if ($config->isNew()) {
+    $config->set('allowed_media_types', [])->save(TRUE);
+  }
+  return (string) t('Photo galleries now accept every image media type, including Acquia DAM images in embed mode. Limit them at Configuration > Media > Responsive photo gallery.');
+}
+
+/**
+ * Adds "Title and heading" settings and meck button colour values.
+ *
+ * Button colours become meck values (purple → primary-color-purple, teal →
+ * primary-color-teal, neutral → text-color-black; same colours). Galleries
+ * get no heading (as before), except a block whose core title was displayed:
+ * that title becomes its heading (H2, as core printed it) and the core title
+ * is hidden, so the page shows the same text once. Covers the block layout,
+ * view displays and Layout Builder defaults and overrides.
+ */
+function responsive_photo_gallery_update_10102(array &$sandbox): string {
+  return HeadingUpdater::run(
+    $sandbox,
+    'responsive_photo_gallery',
+    '_responsive_photo_gallery_update_block_10102',
+    ['responsive_photo_gallery_image', 'responsive_photo_gallery_media'],
+    '_responsive_photo_gallery_update_formatter_10102',
+  );
+}
+
+/**
+ * Maps a 1.0.x button colour to its meck value.
+ */
+function _responsive_photo_gallery_theme_10102(mixed $theme): mixed {
+  return is_string($theme) ? (GalleryBuilder::LEGACY_THEMES[$theme] ?? $theme) : $theme;
+}
+
+/**
+ * Rewrites one block configuration (update 10102).
+ *
+ * @param array<string, mixed> $configuration
+ *   The block plugin configuration.
+ *
+ * @return array<string, mixed>
+ *   The updated configuration.
+ */
+function _responsive_photo_gallery_update_block_10102(array $configuration): array {
+  if (isset($configuration['gallery']['theme'])) {
+    $configuration['gallery']['theme'] = _responsive_photo_gallery_theme_10102($configuration['gallery']['theme']);
+  }
+  return HeadingUpdater::moveBlockLabel($configuration, (array) ($configuration['heading'] ?? []));
+}
+
+/**
+ * Updates one formatter's settings (update 10102).
+ *
+ * @param array<string, mixed> $settings
+ *   The formatter settings.
+ *
+ * @return array<string, mixed>
+ *   The updated settings.
+ */
+function _responsive_photo_gallery_update_formatter_10102(array $settings): array {
+  if (isset($settings['theme'])) {
+    $settings['theme'] = _responsive_photo_gallery_theme_10102($settings['theme']);
+  }
+  $settings['heading'] = HeadingSettings::normalizeHeading((array) ($settings['heading'] ?? []));
+  return $settings;
+}
+
+/**
+ * Picks gallery images with the site's DAM entity browser.
+ *
+ * Creates the "meck_dam_image_modal_browser" entity browser: the widgets of
+ * the site's "rjsf_dam_image_browser" (DAM Images view) in a normal modal,
+ * or config/optional when that browser is missing, and lets the roles that
+ * may open the RJSF browser open it. Galleries keep their saved images. When
+ * Entity Browser or the view is missing, nothing changes and the Media
+ * Library picker stays.
+ */
+function responsive_photo_gallery_update_10103(): string {
+  $config = \Drupal::configFactory()->getEditable('responsive_photo_gallery.settings');
+  if ($config->get('picker_browser') === NULL) {
+    $config->set('picker_browser', DamBrowserPicker::BROWSER)->save(TRUE);
+  }
+  return DamBrowserPicker::installBrowser(FALSE);
+}
+
+/**
+ * Prints each gallery block Title once.
+ *
+ * A block saved with the core "Display title" checked gets that Title as its
+ * gallery heading (when the heading Title is empty) and the core title is
+ * hidden, so the page shows the same text once. Blocks with a heading keep
+ * it. Covers the block layout and Layout Builder defaults and overrides.
+ */
+function responsive_photo_gallery_update_10104(array &$sandbox): string {
+  return HeadingUpdater::run(
+    $sandbox,
+    'responsive_photo_gallery',
+    '_responsive_photo_gallery_update_block_10104',
+  );
+}
+
+/**
+ * Rewrites one block configuration (update 10104).
+ *
+ * @param array<string, mixed> $configuration
+ *   The block plugin configuration.
+ *
+ * @return array<string, mixed>|null
+ *   The updated configuration, or NULL when the core title is hidden.
+ */
+function _responsive_photo_gallery_update_block_10104(array $configuration): ?array {
+  return empty($configuration['label_display']) ? NULL : ResponsivePhotoGalleryBlock::labelAsHeading($configuration);
+}
+
+/**
+ * Photo gallery 1.3.0: new display settings for existing galleries.
+ *
+ * Turns on the Download link, rounded corners and the photo count; moves the
+ * "Show photo credits" checkbox to the new "Photo credits" choice (checked
+ * becomes "In the overlay and under each photo", unchecked "Don't show
+ * credits"). Galleries saved with "Featured" keep it: the layout is now
+ * called "Big first tile" and looks the same.
+ */
+function responsive_photo_gallery_update_10105(array &$sandbox): string {
+  $message = HeadingUpdater::run(
+    $sandbox,
+    'responsive_photo_gallery',
+    '_responsive_photo_gallery_update_block_10105',
+    ['responsive_photo_gallery_image', 'responsive_photo_gallery_media'],
+    '_responsive_photo_gallery_update_settings_10105',
+  );
+  return $message . ' Photo gallery 1.3.0: Download link, rounded corners and photo count turned on; photo credit settings moved to "Photo credits".';
+}
+
+/**
+ * Adds the 1.3.0 display settings (update 10105).
+ *
+ * @param array<string, mixed> $settings
+ *   Gallery display settings (a formatter's settings or a block's "gallery").
+ *
+ * @return array<string, mixed>|null
+ *   The updated settings, or NULL when they already have them.
+ */
+function _responsive_photo_gallery_update_settings_10105(array $settings): ?array {
+  if (array_key_exists('credit_display', $settings) && array_key_exists('download', $settings) && array_key_exists('corners', $settings) && array_key_exists('show_count', $settings)) {
+    return NULL;
+  }
+  $settings += [
+    'credit_display' => (!array_key_exists('show_credit', $settings) || !empty($settings['show_credit'])) ? 'both' : 'none',
+    'corners' => 'rounded',
+    'show_count' => TRUE,
+    'download' => TRUE,
+  ];
+  $settings['show_credit'] = $settings['credit_display'] !== 'none';
+  return $settings;
+}
+
+/**
+ * Adds the 1.3.0 settings to one block configuration (update 10105).
+ *
+ * @param array<string, mixed> $configuration
+ *   The block plugin configuration.
+ *
+ * @return array<string, mixed>|null
+ *   The updated configuration, or NULL when nothing changed.
+ */
+function _responsive_photo_gallery_update_block_10105(array $configuration): ?array {
+  $changed = FALSE;
+  if (!array_key_exists('credits', $configuration)) {
+    $configuration['credits'] = '';
+    $changed = TRUE;
+  }
+  $gallery = _responsive_photo_gallery_update_settings_10105((array) ($configuration['gallery'] ?? []));
+  if ($gallery !== NULL) {
+    $configuration['gallery'] = $gallery;
+    $changed = TRUE;
+  }
+  return $changed ? $configuration : NULL;
+}
+
+/**
+ * Installs meck_component_base 1.2.0, the shared heading code.
+ */
+function responsive_photo_gallery_update_10106(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_component_base')) {
+    \Drupal::service('module_installer')->install(['meck_component_base']);
+  }
+  return (string) t('The shared heading code (meck_component_base) is installed.');
+}
+
+/**
+ * Enable MeckNC Colors: color fields now read its palette (1.3.9).
+ */
+function responsive_photo_gallery_update_10107(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_colors')) {
+    \Drupal::service('module_installer')->install(['meck_colors']);
+    return (string) t('Installed MeckNC Colors (meck_colors).');
+  }
+  return (string) t('MeckNC Colors was already enabled.');
+}

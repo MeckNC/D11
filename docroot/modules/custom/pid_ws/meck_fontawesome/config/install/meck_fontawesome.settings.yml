@@ -1,0 +1,6 @@
+# Where the allowed list comes from. The list itself is NOT config: on www it
+# is kept in State and every other site keeps a cached copy of www's feed in
+# State, so a config import never overwrites it.
+source_url: 'https://www.mecknc.gov'
+source_hosts: {  }
+cache_ttl: 600

@@ -1,0 +1,112 @@
+.meckco-highlight {
+  position: relative;
+
+  &::before {
+    content: '';
+    display: inline-block;
+    position: absolute;
+  }
+
+  &.primary-color-teal::before {
+    background-color: $meckco-primary-color-teal;
+  }
+  &.primary-color-purple::before {
+    background-color: $meckco-primary-color-purple;
+  }
+  &.primary-color-poppy-red::before {
+    background-color: $meckco-primary-color-poppy-red;
+  }
+  &.primary-color-poppy-red-adjusted::before {
+    background-color: $meckco-primary-color-poppy-red-adjusted;
+  }
+
+  &.secondary-color-cool-gray::before {
+    background-color: $meckco-secondary-color-cool-gray;
+  }
+  &.secondary-color-gold::before {
+    background-color: $meckco-secondary-color-gold;
+  }
+  &.secondary-color-blue::before {
+    background-color: $meckco-secondary-color-blue;
+  }
+  &.secondary-color-green::before {
+    background-color: $meckco-secondary-color-green;
+  }
+  &.secondary-color-logo-blue::before {
+    background-color: $meckco-secondary-color-logo-blue;
+  }
+
+  &.text-color-black::before,
+  &.text-color-cool-black::before {
+    background-color: $meckco-color-text;
+  }
+  &.text-color-white::before {
+    background-color: $meckco-color-text-dark-bg;
+  }
+  &.text-color-adjusted-cool-gray::before {
+    background-color: $meckco-color-text-adjusted;
+  }
+}
+
+@mixin highlight-below($width: 40px, $height: 8px, $gap: 16px) {
+  margin-bottom: calc(#{$gap} + #{$height});
+
+  &:before {
+    @include center-horizontal;
+    width: $width;
+    height: $height;
+    top: unset;
+    bottom: -#{$gap}
+  }
+}
+
+@mixin highlight-above($width: 40px, $height: 8px, $gap: 16px) {
+  margin-top: calc(#{$gap} + #{$height});
+
+  &:before {
+    @include center-horizontal;
+    width: $width;
+    height: $height;
+    top: -#{$gap};
+    bottom: unset;
+  }
+}
+
+@mixin highlight-left($width: 8px, $height: 40px, $gap: 16px) {
+  margin-left: calc(#{$gap} + #{$width});
+
+  &:before {
+    @include center-vertical;
+    width: $width;
+    height: $height;
+    right: unset;
+    left: -#{$gap}
+  }
+}
+
+@mixin highlight-right($width: 8px, $height: 40px, $gap: 16px) {
+  margin-right: calc(#{$gap} + #{$width});
+
+  &:before {
+    @include center-vertical;
+    width: $width;
+    height: $height;
+    left: unset;
+    right: -#{$gap}
+  }
+}
+
+.meckco-highlight {
+  &.storybook-above {
+    @include highlight-above;
+  }
+  &.storybook-below {
+    @include highlight-below;
+  }
+  &.storybook-left {
+    @include highlight-left($gap: 8px);
+  }
+  &.storybook-right {
+    @include highlight-right;
+  }
+}

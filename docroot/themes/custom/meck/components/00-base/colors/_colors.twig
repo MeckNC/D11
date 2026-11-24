@@ -1,0 +1,80 @@
+
+{% if primaryColor %}
+  <div class="story-color-group">
+    <div class="grid-row grid-gap-lg">
+      {% for color in primaryColor %}
+        <div class="grid-col-3 ">
+          {% include '@base/placeholder/_placeholder.twig' with
+            {
+              bgColor: 'primary-color-'~color,
+              place_holder:color|capitalize|replace({'-': ' '}),
+            } %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+
+{% if secondaryColor %}
+  <div class="story-color-group">
+    <div class="grid-row grid-gap-lg">
+      {% for color in secondaryColor %}
+        <div class="grid-col-3">
+          {% include '@base/placeholder/_placeholder.twig' with
+            {
+              bgColor: 'secondary-color-'~color,
+              place_holder: color|capitalize|replace({'-': ' '}),
+            } %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+
+{% if gradientColor %}
+  <div class="story-color-group">
+    <div class="grid-row grid-gap-lg">
+      {% for color in gradientColor %}
+        <div class="grid-col-3">
+          {% include '@base/placeholder/_placeholder.twig' with
+            {
+              bgColor: 'gradient-color-'~color,
+              place_holder: color|capitalize|replace({'-': ' '}),
+            } %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+
+{% if textColor %}
+  <div class="story-color-group">
+      <div class="grid-row grid-gap-lg">
+      {% for color in textColor %}
+        <div class="grid-col-3">
+          {% include '@base/placeholder/_placeholder.twig' with
+            {
+              textColor: 'text-color-'~color,
+              place_holder: color|capitalize|replace({'-': ' '}),
+            } %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+
+{% if bgColor %}
+  <div class="story-color-group">
+    <div class="grid-row grid-gap-lg">
+      {% for color in bgColor %}
+        <div class="grid-col-3">
+          {% include '@base/placeholder/_placeholder.twig' with
+            {
+              bgColor: 'color-'~color,
+              place_holder: color|capitalize|replace({'-': ' '}),
+            } %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}

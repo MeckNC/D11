@@ -1,0 +1,19 @@
+{{ inputBox.maxLength? '<div class="usa-character-count">' }}
+<div class="usa-form-group {{inputBox.validationStatus == 'error'? 'usa-form-group--error'}} {{ formGroupClass }}">
+  {% include "@atoms/forms/form-element/form-label.twig" with label %}
+
+  {% if msgPre %}
+    {% include "@atoms/forms/form-element/form-msg.twig" with msgPre %}
+  {% endif %}
+
+  {% if inputBox.validationStatus == 'error' %}
+  <span class="usa-error-message" id="input-error-message">Helpful error message</span>
+  {% endif %}
+
+  {% include "@atoms/forms/form-element/input-box.twig" with inputBox %}
+
+  {% if msgPost %}
+    {% include "@atoms/forms/form-element/form-msg.twig" with msgPost %}
+  {% endif %}
+</div>
+{{ inputBox.maxLength? '</div>' }}

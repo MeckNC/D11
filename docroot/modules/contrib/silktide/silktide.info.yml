@@ -1,0 +1,19 @@
+name: Silktide
+type: module
+description: 'Integrate Drupal with Silktide.'
+package: Web services
+php: 8.3
+configure: silktide.form
+dependencies:
+  - drupal:node
+
+core_version_requirement: ^10.3 || ^11
+
+# version: '11.2.5'
+# project: 'silktide'
+# datestamp: 1643237186
+
+# Information added by Drupal.org packaging script on 2025-10-16
+version: '11.2.5'
+project: 'silktide'
+datestamp: 1760650640

@@ -1,0 +1,5 @@
+
+services:
+  Drupal\search_api_exclude_entity\Hook\SearchApiExcludeEntityHooks:
+    class: Drupal\search_api_exclude_entity\Hook\SearchApiExcludeEntityHooks
+    autowire: true

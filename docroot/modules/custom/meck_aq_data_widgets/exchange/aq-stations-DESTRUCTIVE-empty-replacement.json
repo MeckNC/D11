@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "dataset": "aq_stations",
+  "provenance": "WARNING - DESTRUCTIVE: applying this file REPLACES the whole AQ station registry with zero stations. All map pins and station-ID links are removed. Format reference only; do not apply.",
+  "locations": []
+}

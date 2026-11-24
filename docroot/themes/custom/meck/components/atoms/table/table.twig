@@ -1,0 +1,54 @@
+
+
+{% if scrollable %}
+<div class="usa-table-container--scrollable" tabindex="0">
+  {% elseif stacked or stacked_header %}
+  <div class="width-mobile">
+{% endif %}
+<table class="usa-table {{borderless? 'usa-table--borderless'}} {{striped? 'usa-table--striped'}} {{compact? 'usa-table--compact'}} {{stacked? 'usa-table--stacked'}} {{ stacked_header? 'usa-table--stacked-header' }}">
+  {% if caption %}
+    <caption>{{ caption }}</caption>
+  {% endif %}
+
+  {#  {% for colgroup in colgroups %}
+    {% if colgroup.cols %}
+      <colgroup{{ colgroup.attributes }}>
+        {% for col in colgroup.cols %}
+          <col{{ col.attributes }} />
+        {% endfor %}
+      </colgroup>
+    {% else %}
+      <colgroup{{ colgroup.attributes }} />
+    {% endif %}
+  {% endfor %}#}
+
+    <thead>
+      {% for header_row in headers %}
+    <tr>
+      {% for header in header_row %}
+        <th {{header.sortable? 'data-sortable role="columnheader"'}} {{header.rowspan? 'rowspan="'~header.rowspan~'" scope="row"' : 'scope="col"'}} {{header.colspan? 'colspan="'~header.colspan~'"'}}>{{ header.text }}</th>
+        {% endfor %}
+    </tr>
+      {% endfor %}
+    </thead>
+
+    <tbody>
+    {% for row in rows %}
+    <tr{{ row.attributes }}>
+      {% for cell in row %}
+        {% if loop.index == 1 %}
+          <th {{cell.data_sort_value? 'data_sort_value="'~cell.data_sort_value~'"'}} {{ cell.data_label? 'data-label="'~cell.data_label~'"' }} scope="row"> {{ cell.text }}</th>
+        {% else %}
+          <td {{cell.data_sort_value? 'data_sort_value="'~cell.data_sort_value~'"'}} {{ cell.data_label? 'data-label="'~cell.data_label~'"' }}> {{ cell.text }}</td>
+        {% endif %}
+      {% endfor %}
+      </tr>
+    {% endfor %}
+    </tbody>
+
+
+</table>
+  {% if scrollable or stacked or stacked_header %}
+
+</div>
+{% endif %}

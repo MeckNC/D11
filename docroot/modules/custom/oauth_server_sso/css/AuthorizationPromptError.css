@@ -1,0 +1,63 @@
+/* Overall Wrapper */
+.parent-wrapper {
+  max-width: 600px;
+  margin: 60px auto;
+  padding: 20px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  font-family: Arial, sans-serif;
+}
+
+/* Headings and Text */
+.parent-content h2 {
+  color: #d32f2f;
+  margin-bottom: 10px;
+}
+
+.parent-content h3 {
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.parent-content p {
+  color: #555;
+  margin-bottom: 10px;
+}
+
+/* Request Details Section */
+.request-details {
+  margin-top: 20px;
+  padding-top: 10px;
+  border-top: 1px solid #ccc;
+}
+
+/* Toggle Button */
+.toggle-button {
+  background: none;
+  border: none;
+  font-size: 16px;
+  font-weight: bold;
+  color: #007BFF;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+}
+
+/* Arrow Icon */
+.arrow {
+  margin-left: 5px;
+  transition: transform 0.3s ease;
+}
+
+
+/* Collapsible Content (Hidden by Default) */
+.details-content {
+  display: none;
+  margin-top: 10px;
+  padding: 10px;
+  background: #f9f9f9;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+}

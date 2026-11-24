@@ -1,0 +1,120 @@
+interactive_timeline.entries_item:
+  type: mapping
+  label: 'Entry'
+  mapping:
+    date_label:
+      type: label
+      label: 'Date shown'
+    datetime:
+      type: label
+      label: 'Machine-readable date (optional)'
+    title:
+      type: label
+      label: 'Entry title'
+    summary:
+      type: text_format
+      label: 'Summary'
+    more:
+      type: text_format
+      label: 'More detail (optional)'
+    image:
+      type: string
+      label: 'Image (optional)'
+    image_alt:
+      type: string
+      label: 'Alternative text (media, decorative or custom)'
+    image_alt_text:
+      type: label
+      label: 'Alt text for this block'
+    caption:
+      type: label
+      label: 'Image caption (optional)'
+    link_text:
+      type: label
+      label: 'Link text (optional)'
+    link_url:
+      type: string
+      label: 'Link URL'
+
+interactive_timeline.data:
+  type: mapping
+  label: 'Interactive timeline'
+  mapping:
+    heading:
+      type: label
+      label: 'Timeline heading'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    intro:
+      type: text_format
+      label: 'Intro text (optional)'
+    layout:
+      type: string
+      label: 'Layout'
+    collapse_more:
+      type: boolean
+      label: 'Vertical layout: hide "More detail" behind a Read more button'
+    animate:
+      type: boolean
+      label: 'Use motion (scroll reveal, line fill, dot pulse, slide fade)'
+    background:
+      type: string
+      label: 'Background'
+    start:
+      type: string
+      label: 'Horizontal layout: open on entry (1-based; empty for the first)'
+    entries:
+      type: sequence
+      label: 'Timeline entries'
+      sequence:
+        type: interactive_timeline.entries_item
+
+block.settings.interactive_timeline:
+  type: block_settings
+  label: 'Interactive timeline block'
+  mapping:
+    data:
+      type: interactive_timeline.data
+      label: 'Settings'
+
+# Title settings (HeadingSettingsTrait): the same keys sit in interactive_timeline.data.
+interactive_timeline.heading_settings:
+  type: mapping
+  label: 'Title settings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+
+interactive_timeline.settings:
+  type: config_object
+  label: 'Interactive Timeline settings'
+  mapping:
+    picker_browser:
+      type: string
+      label: 'Entity browser for picking the image (empty for Media Library)'

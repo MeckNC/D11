@@ -1,0 +1,30 @@
+meck_colors.overview:
+  title: 'Colors'
+  route_name: meck_colors.overview
+  base_route: meck_colors.overview
+  weight: 0
+meck_colors.picker_preview:
+  title: 'Picker preview'
+  route_name: meck_colors.picker_preview
+  base_route: meck_colors.overview
+  weight: 5
+meck_colors.tokens:
+  title: 'Tokens'
+  route_name: meck_colors.tokens
+  base_route: meck_colors.overview
+  weight: 10
+meck_colors.settings:
+  title: 'Site token overrides'
+  route_name: meck_colors.settings
+  base_route: meck_colors.overview
+  weight: 15
+meck_colors.export:
+  title: 'Export'
+  route_name: meck_colors.export
+  base_route: meck_colors.overview
+  weight: 20
+meck_colors.import:
+  title: 'Import'
+  route_name: meck_colors.import
+  base_route: meck_colors.overview
+  weight: 25

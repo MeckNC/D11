@@ -1,0 +1,5 @@
+name: 'Admin theme fixes'
+type: module
+description: ""
+core_version_requirement: ^10.3 || ^11
+package: 'Custom'

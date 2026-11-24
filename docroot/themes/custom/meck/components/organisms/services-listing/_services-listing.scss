@@ -1,0 +1,128 @@
+.meckco-service-per-department-listing-cards {
+  &.no-description {
+      .usa-card__img {
+        height: px-to-rem(240);
+      }
+    }
+
+    &.with-description {
+      .usa-card__img {
+        height: px-to-rem(177);
+      }
+    }
+  .meckco-card__outer-wrapper {
+    border: 2px solid $meckco-border-color-gray;
+    border-radius: border-radius('md');
+
+    .meckco-card__container {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+
+      & > a {
+        display: block;
+        text-decoration-line: none;
+        position: relative;
+        height: 100%;
+        &:focus-visible {
+          outline: .25rem solid $theme-focus-color;
+        }
+      }
+    }
+
+    .meckco-card__header {
+      text-align: center;
+      padding: px-to-rem(0) px-to-rem(15);
+      padding-top: px-to-rem(26);
+    }
+
+    .meckco-card__body {
+      text-align: center;
+      font-size: size('body', '3xs');
+      margin-bottom: 0;
+      padding: px-to-rem(0) px-to-rem(15);
+
+      &-title-with-text {
+        padding-bottom: 0;
+        flex-grow: 1;
+        p {
+          margin-bottom: 0;
+        }
+      }
+    }
+
+    .meckco-card__footer {
+      text-align: center;
+      font-size: size('body', 'xs');
+
+      &-title-with-text {
+        @include highlight-below($width: 40%, $height: 3px, $gap: 0px);
+        flex-grow: 1;
+      }
+      a {
+        font-size: size('body', 'xs');
+        display: block;
+        line-height: 1.6;
+      }
+    }
+
+    &.meckco-card__outer-wrapper--title-with-text {
+      .meckco-card__container-title-with-text {
+        box-shadow: 0 px-to-rem(3) px-to-rem(6) #00000015;
+        padding: px-to-rem(0);
+        padding-bottom: px-to-rem(26);
+      }
+
+      .meckco-card__header-title-with-text {
+        .usa-card__heading {
+          font-size: size('ui', 'xs');
+          font-weight: font-weight('bold');
+          color: $meckco-primary-color-purple;
+        }
+      }
+    }
+  }
+
+  .meckco-services-listing {
+    margin-bottom: px-to-rem(64);
+    @include at-media(desktop) {
+      margin-bottom: px-to-rem(72);
+    }
+
+    &-department-title {
+      border-bottom: px-to-rem(1) solid $meckco-border-color-gray;
+      padding-bottom: px-to-rem(16) !important;
+      margin-bottom: px-to-rem(32);
+
+      > h2 {
+        margin-top: 0;
+        margin-bottom: 0;
+        color: $meckco-primary-color-purple;
+        > a {
+          text-decoration-line: none;
+          color: $meckco-primary-color-purple !important;
+        }
+      }
+    }
+
+    &-department-image > img {
+      height: px-to-rem(180);
+      width: 100%;
+      object-fit: cover;
+      border: px-to-rem(1) solid $meckco-border-color-gray;
+      border-radius: border-radius('md');
+
+      @include at-media(desktop) {
+        height: px-to-rem(350);
+      }
+    }
+
+    &-cards {
+      .meckco-card-container {
+        padding: 0;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+      }
+    }
+  }
+}

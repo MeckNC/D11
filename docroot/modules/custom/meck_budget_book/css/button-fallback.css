@@ -1,0 +1,25 @@
+/**
+ * @file
+ * USWDS button look for themes without USWDS styles. Zero specificity
+ * (:where), so the meck theme's own button styles win. 12px corners.
+ * Purple #211746 with white text is 16.46:1.
+ */
+:where(.mbb, .mbb-admin) :where(.usa-button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  padding: .75rem 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  border: 0;
+  border-radius: 12px;
+}
+:where(.mbb, .mbb-admin) :where(.usa-button) { color: #fff; background: var(--meck-county-2020-purple, #211746); }
+:where(.mbb, .mbb-admin) :where(.usa-button:hover) { background: #3d3360; color: #fff; }
+:where(.mbb, .mbb-admin) :where(.usa-button--outline) { color: var(--meck-county-2020-purple, #211746); background: #fff; box-shadow: inset 0 0 0 2px var(--meck-county-2020-purple, #211746); }
+:where(.mbb, .mbb-admin) :where(.usa-button--outline:hover) { background: var(--meck-county-2020-faded-purple, #f5f5fa); color: var(--meck-county-2020-purple, #211746); }
+:where(.mbb, .mbb-admin) :where(.usa-button:focus-visible) { outline: 3px solid #1a4480; outline-offset: 2px; }

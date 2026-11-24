@@ -1,0 +1,12 @@
+{% if link.title %}
+  {% block prefix %}
+    {{ dark_bg? '<div class="usa-dark-background padding-1 display-inline-block">' }}
+  {% endblock %}
+  <a class="{% block classNames %}usa-link{% endblock %}"
+     href="{{ link.url }}" {% block attributes %}{{ target? 'target='~target}}{% endblock %}>
+    {% block linkText %}{{ link.title }}{% endblock %}
+  </a>
+  {% block suffix %}
+    {{ dark_bg? '</div>' }}
+  {% endblock %}
+{% endif %}

@@ -1,0 +1,32 @@
+<?php
+
+/**
+ * @file
+ * Install hooks for the Ordinance Listing module.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_install().
+ */
+function meck_ordinance_listing_install(bool $is_syncing): void {
+  if ($is_syncing) {
+    return;
+  }
+  // Nothing to set up: the block reads the existing Ordinance content type.
+  // Update hooks for later versions start at 10101 (1.1.x) and follow the
+  // other Mecklenburg components.
+  \Drupal::messenger()->addStatus(t('Ordinance Listing installed. In Layout Builder, choose Add block > Mecklenburg Components > Ordinance listing.'));
+}
+
+/**
+ * Enable MeckNC Colors: color fields now read its palette (1.0.8).
+ */
+function meck_ordinance_listing_update_10101(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_colors')) {
+    \Drupal::service('module_installer')->install(['meck_colors']);
+    return (string) t('Installed MeckNC Colors (meck_colors).');
+  }
+  return (string) t('MeckNC Colors was already enabled.');
+}

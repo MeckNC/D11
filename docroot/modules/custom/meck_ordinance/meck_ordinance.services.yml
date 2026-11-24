@@ -1,0 +1,4 @@
+services:
+  meck_ordinance.list_builder:
+    class: Drupal\meck_ordinance\OrdinanceListBuilder
+    arguments: ['@entity_type.manager', '@config.factory']

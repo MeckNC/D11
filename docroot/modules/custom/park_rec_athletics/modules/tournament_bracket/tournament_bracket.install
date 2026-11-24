@@ -1,0 +1,335 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for Tournament Bracket.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_schema().
+ *
+ * All tournament data lives in these tables; uninstalling the module drops
+ * them (Drupal removes every table declared here). Sport, age group, season,
+ * facility and court are taxonomy term IDs from Park and Rec Athletics. The
+ * shared scorekeeper-limits table belongs to that module.
+ */
+function tournament_bracket_schema(): array {
+  $schema['tournament_bracket_tournament'] = [
+    'description' => 'Single-elimination tournaments.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'name' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE, 'default' => ''],
+      'sport_tid' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'pr_sport term ID.',
+      ],
+      'age_group_tid' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'pr_age_group term ID.',
+      ],
+      'season_tid' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'pr_season term ID (0 = none).',
+      ],
+      'facility_tid' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'pr_facility term ID (0 = none). Courts are its child terms.',
+      ],
+      'status' => [
+        'type' => 'varchar',
+        'length' => 16,
+        'not null' => TRUE,
+        'default' => 'upcoming',
+        'description' => 'upcoming, in_progress or finished (kept in sync on every save).',
+      ],
+      'team_count' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+      'created' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+      'changed' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Last change of any kind (the public "Updated" time).',
+      ],
+      'uid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+    ] + _tournament_bracket_1100_fields(),
+    'primary key' => ['id'],
+    'indexes' => [
+      'league' => ['league_id'],
+      'archived' => ['archived'],
+      'filters' => ['sport_tid', 'age_group_tid', 'status'],
+      'season' => ['season_tid'],
+      'facility' => ['facility_tid'],
+      'name' => ['name'],
+      'changed' => ['changed'],
+    ],
+  ];
+  $schema['tournament_bracket_team'] = [
+    'description' => 'Teams and seeds.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'tournament_id' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+      'seed' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+      'name' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE, 'default' => ''],
+    ],
+    'primary key' => ['id'],
+    'unique keys' => ['tournament_seed' => ['tournament_id', 'seed']],
+  ];
+  $schema['tournament_bracket_game'] = [
+    'description' => 'Games. Round 1 holds the seeded games (byes included); later rounds are filled by winners.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'tournament_id' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+      'round' => ['type' => 'int', 'size' => 'tiny', 'unsigned' => TRUE, 'not null' => TRUE],
+      'position' => [
+        'type' => 'int',
+        'size' => 'small',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'description' => '0-based position in the round.',
+      ],
+      'number' => [
+        'type' => 'int',
+        'size' => 'small',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'description' => 'Game number shown to people.',
+      ],
+      'team1' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => FALSE],
+      'team2' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => FALSE],
+      'score1' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => FALSE],
+      'score2' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => FALSE],
+      'winner' => [
+        'type' => 'int',
+        'size' => 'tiny',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => '0 none, 1 team1, 2 team2.',
+      ],
+      'outcome' => [
+        'type' => 'varchar',
+        'length' => 16,
+        'not null' => TRUE,
+        'default' => '',
+        'description' => "'' (no result), score, forfeit or bye.",
+      ],
+      'game_date' => [
+        'type' => 'varchar',
+        'length' => 10,
+        'not null' => TRUE,
+        'default' => '',
+        'description' => 'Y-m-d',
+      ],
+      'game_time' => [
+        'type' => 'varchar',
+        'length' => 5,
+        'not null' => TRUE,
+        'default' => '',
+        'description' => 'H:i (24 hour)',
+      ],
+      'court_tid' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'pr_facility child term ID (0 = none).',
+      ],
+      'changed' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+    ],
+    'primary key' => ['id'],
+    'unique keys' => ['slot' => ['tournament_id', 'round', 'position']],
+    'indexes' => ['day' => ['game_date', 'game_time'], 'court' => ['court_tid']],
+  ];
+  $schema['tournament_bracket_log'] = [
+    'description' => 'Change log: who changed what, and when.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'tournament_id' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+      'game_id' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => FALSE],
+      'game_number' => ['type' => 'int', 'size' => 'small', 'unsigned' => TRUE, 'not null' => FALSE],
+      'uid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+      'created' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+      'type' => [
+        'type' => 'varchar',
+        'length' => 32,
+        'not null' => TRUE,
+        'default' => '',
+        'description' => 'setup, teams, score, correction, cleared, schedule, seeding, archive.',
+      ],
+      'summary' => ['type' => 'text', 'size' => 'normal', 'not null' => FALSE, 'description' => 'Plain text.'],
+      'changes' => [
+        'type' => 'text',
+        'size' => 'normal',
+        'not null' => FALSE,
+        'description' => 'JSON list of {label, old, new}.',
+      ],
+    ],
+    'primary key' => ['id'],
+    'indexes' => ['tournament' => ['tournament_id', 'created'], 'uid' => ['uid']],
+  ];
+  return $schema;
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function tournament_bracket_uninstall(): void {
+  \Drupal::service('cache_tags.invalidator')->invalidateTags(['tournament_bracket_list']);
+}
+
+/**
+ * Columns added in 1.1.0 (league link and archive).
+ */
+function _tournament_bracket_1100_fields(): array {
+  return [
+    'league_id' => [
+      'type' => 'int',
+      'unsigned' => TRUE,
+      'not null' => TRUE,
+      'default' => 0,
+      'description' => 'League this tournament was seeded from (0 = stand-alone).',
+    ],
+    'archived' => [
+      'type' => 'int',
+      'not null' => TRUE,
+      'default' => 0,
+      'description' => 'Time archived (0 = not archived). Archived tournaments are hidden from the public.',
+    ],
+    'archived_by' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+    'archived_with_league' => [
+      'type' => 'int',
+      'size' => 'tiny',
+      'not null' => TRUE,
+      'default' => 0,
+      'description' => '1 when archived because its league was archived; restored with the league.',
+    ],
+  ];
+}
+
+/**
+ * Adds league link and archive columns; links seeded tournaments to leagues.
+ */
+function tournament_bracket_update_10001(): string {
+  $db = \Drupal::database();
+  $schema = $db->schema();
+  $table = 'tournament_bracket_tournament';
+  foreach (_tournament_bracket_1100_fields() as $name => $spec) {
+    if (!$schema->fieldExists($table, $name)) {
+      $schema->addField($table, $name, $spec);
+    }
+  }
+  $full = tournament_bracket_schema()[$table];
+  foreach (['league' => ['league_id'], 'archived' => ['archived']] as $index => $fields) {
+    if (!$schema->indexExists($table, $index)) {
+      $schema->addIndex($table, $index, $fields, $full);
+    }
+  }
+
+  // Backfill league_id from the change logs. Tournaments seeded from league
+  // standings were only linked by name in the logs before 1.1.0.
+  $tournaments = $db->select($table, 't')->fields('t', ['id', 'name'])->condition('league_id', 0)->execute()->fetchAllKeyed();
+  $linked = 0;
+  $unmatched = [];
+  $hasLeagues = $schema->tableExists('league_schedule_league') && $schema->tableExists('league_schedule_log');
+  if ($tournaments && $hasLeagues) {
+    $leagues = $db->select('league_schedule_league', 'l')->fields('l', ['id', 'name'])->execute()->fetchAllKeyed();
+    $leagueArchived = $schema->fieldExists('league_schedule_league', 'archived')
+      ? $db->select('league_schedule_league', 'l')->fields('l', ['id', 'archived'])->execute()->fetchAllKeyed()
+      : [];
+    $byName = [];
+    foreach ($tournaments as $tid => $name) {
+      $byName[mb_strtolower(trim((string) $name))][] = (int) $tid;
+    }
+    $match = [];
+    // 1. League log: 'Seeded tournament "NAME" with the top N teams.' (newest
+    // wins, so a later re-seed from another league takes over).
+    $rows = $db->select('league_schedule_log', 'l')->fields('l', ['league_id', 'summary'])
+      ->condition('type', 'seeding')->orderBy('created')->orderBy('id')->execute();
+    foreach ($rows as $r) {
+      if (preg_match('/^Seeded tournament "(.+)" with the top \d+ teams\.$/u', (string) $r->summary, $m)) {
+        foreach ($byName[mb_strtolower(trim($m[1]))] ?? [] as $tid) {
+          $match[$tid] = (int) $r->league_id;
+        }
+      }
+    }
+    // 2. Fallback, tournament log: 'Seeded N teams from standings: LEAGUE.
+    // Bracket rebuilt.' Only used when one league has that exact name.
+    $leagueByName = [];
+    foreach ($leagues as $lid => $lname) {
+      $leagueByName[mb_strtolower(trim((string) $lname))][] = (int) $lid;
+    }
+    $rows = $db->select('tournament_bracket_log', 'l')->fields('l', ['tournament_id', 'summary'])
+      ->condition('type', 'seeding')->orderBy('created')->orderBy('id')->execute();
+    foreach ($rows as $r) {
+      $tid = (int) $r->tournament_id;
+      if (isset($match[$tid]) || !isset($tournaments[$tid])) {
+        continue;
+      }
+      if (preg_match('/^Seeded \d+ teams from standings: (.+)\. Bracket rebuilt\.$/u', (string) $r->summary, $m)) {
+        $ids = $leagueByName[mb_strtolower(trim($m[1]))] ?? [];
+        if (count($ids) === 1) {
+          $match[$tid] = $ids[0];
+        }
+        else {
+          $unmatched[$tid] = $tournaments[$tid];
+        }
+      }
+    }
+    foreach ($match as $tid => $lid) {
+      if (!isset($leagues[$lid])) {
+        continue;
+      }
+      unset($unmatched[$tid]);
+      $fields = ['league_id' => $lid];
+      // Tournaments of an already archived league are archived with it.
+      if (!empty($leagueArchived[$lid])) {
+        $fields += ['archived' => (int) $leagueArchived[$lid], 'archived_with_league' => 1];
+      }
+      $db->update($table)->fields($fields)->condition('id', $tid)->execute();
+      $linked++;
+    }
+  }
+  \Drupal::service('cache_tags.invalidator')->invalidateTags(['tournament_bracket_list']);
+  $msg = (string) \Drupal::translation()->formatPlural($linked,
+    'Added league link and archive columns. Linked 1 tournament to the league it was seeded from.',
+    'Added league link and archive columns. Linked @count tournaments to the leagues they were seeded from.');
+  if ($unmatched) {
+    $msg .= ' ' . (string) t('Seeded from standings but no single league matched, kept as stand-alone: @names.', ['@names' => implode(', ', $unmatched)]);
+  }
+  return $msg . ' ' . (string) t('All other tournaments are stand-alone and are not archived.');
+}
+
+/**
+ * Installs meck_component_base 1.2.0, the shared heading code.
+ */
+function tournament_bracket_update_10002(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_component_base')) {
+    \Drupal::service('module_installer')->install(['meck_component_base']);
+  }
+  return (string) t('The shared heading code (meck_component_base) is installed.');
+}
+
+/**
+ * Enable MeckNC Colors: color fields now read its palette (1.2.3).
+ */
+function tournament_bracket_update_10003(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_colors')) {
+    \Drupal::service('module_installer')->install(['meck_colors']);
+    return (string) t('Installed MeckNC Colors (meck_colors).');
+  }
+  return (string) t('MeckNC Colors was already enabled.');
+}

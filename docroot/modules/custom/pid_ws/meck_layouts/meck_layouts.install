@@ -1,0 +1,65 @@
+<?php
+
+/**
+ * @file
+ * Install and update for Meck layouts.
+ */
+
+declare(strict_types=1);
+
+use Drupal\meck_layouts\EditorialSwitch;
+
+// The install-time switch runs in meck_layouts_modules_installed() (meck_layouts.module): the
+// Meck types are optional config, which core installs after hook_install().
+
+/**
+ * Apply the "Meck types in the Editorial workflow" setting (default on).
+ */
+function meck_layouts_update_10101() {
+  $changed = EditorialSwitch::apply();
+  return $changed ? t('Editorial workflow setting applied: @c.', ['@c' => implode(', ', $changed)]) : t('Editorial workflow setting already applied; nothing changed.');
+}
+
+/**
+ * Add responsive spacing and the www feed settings.
+ */
+function meck_layouts_update_10200(): void {
+  $config = \Drupal::configFactory()->getEditable('meck_layouts.settings');
+  // Keep this snapshot independent of future changes to install defaults.
+  $scales = [
+    'section_outer' => [[24, 16], [30, 24], [36, 32], [46, 32], [60, 36]],
+    'section_inner' => [[48, 32], [60, 48], [72, 64], [92, 64], [120, 72]],
+    'block_outer' => [[8, 8], [16, 12], [24, 16], [32, 24], [40, 32]],
+    'block_inner' => [[16, 12], [24, 16], [32, 24], [40, 32], [48, 36]],
+    'column_gap' => [[2, 2], [24, 24], [32, 32]],
+  ];
+  foreach ($scales as $scale => $pairs) {
+    $sizes = $scale === 'column_gap' ? ['sm', 'md', 'lg'] : ['xs', 'sm', 'md', 'lg', 'xl'];
+    foreach ($pairs as $index => [$desktop, $mobile]) {
+      foreach (['desktop' => $desktop, 'mobile' => $mobile] as $device => $pixels) {
+        $key = "spacing.$scale.{$sizes[$index]}.$device";
+        if ($config->get($key) === NULL) {
+          $config->set($key, $pixels);
+        }
+      }
+    }
+  }
+  foreach (['pull_enabled' => TRUE] as $key => $value) {
+    if ($config->get($key) === NULL) {
+      $config->set($key, $value);
+    }
+  }
+  $config->save();
+}
+
+/**
+ * Enable the Layout Builder Plus block contextual links.
+ */
+function meck_layouts_update_10201(): void {
+  if (\Drupal::moduleHandler()->moduleExists('lb_plus')) {
+    $config = \Drupal::configFactory()->getEditable('lb_plus.settings');
+    if (!$config->get('contextual_links')) {
+      $config->set('contextual_links', TRUE)->save();
+    }
+  }
+}

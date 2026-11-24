@@ -1,0 +1,40 @@
+<?php
+
+/**
+ * @file
+ * Meck Accordion: a Layout Builder accordion with rich text panels.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Routing\RouteMatchInterface;
+
+/**
+ * Implements hook_help().
+ */
+function meck_accordion_help($route_name, RouteMatchInterface $route_match) {
+  if ($route_name === 'help.page.meck_accordion') {
+    return '<p>' . t('Meck Accordion is one Layout Builder block: a list of panels shown as a Divider list, Cards or Numbered steps. Each panel has a title and rich text. Several panels can be open at once. Pick which panels start open, and optionally add an Expand all / Collapse all button. Link to a panel with #its-link-id: the panel opens and the page scrolls to it.') . '</p>';
+  }
+  return NULL;
+}
+
+/**
+ * Implements hook_theme().
+ */
+function meck_accordion_theme(): array {
+  return [
+    'meck_accordion' => [
+      'variables' => [
+        'style' => 'divider',
+        'heading_level' => '3',
+        'expand_all' => FALSE,
+        'controls' => '',
+        'panels' => [],
+        'color_style' => '',
+        'header_color' => FALSE,
+        'panel_color' => FALSE,
+      ],
+    ],
+  ];
+}

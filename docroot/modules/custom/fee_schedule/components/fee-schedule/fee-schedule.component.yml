@@ -1,0 +1,44 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: 'Fee schedule'
+status: stable
+description: 'A table of fees grouped by category, with dates, a filter box, a category filter and a live count.'
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once
+props:
+  type: object
+  required: [id, groups]
+  properties:
+    id: { type: string }
+    title: { type: string }
+    title_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    heading_classes: { type: string }
+    intro: { type: string }
+    block_style:
+      type: string
+      description: 'Inline --meck-block-* variables for non-default palette picks only (theme-independent roles), or empty.'
+    background_class: { type: string }
+    effective: { type: ['object', 'null'] }
+    reviewed: { type: ['object', 'null'] }
+    reviewed_by: { type: string }
+    groups: { type: array, description: 'id, title, rows: [service, fee, unit, notes]' }
+    categories: { type: array }
+    total: { type: integer }
+    has_unit: { type: boolean }
+    has_notes: { type: boolean }
+    show_filter: { type: boolean }
+    show_category: { type: boolean }
+    sortable: { type: boolean, description: 'Sort buttons in the column headings and a narrow-screen Sort by drop-down.' }
+    show_print: { type: boolean, description: 'A Print button.' }
+    icons: { type: ['object', 'array'], description: 'Decorative icon markup (sort, sort-up, sort-down, print), fixed strings.' }
+    filter_label: { type: string }
+    filter_hint: { type: string }
+    none_text: { type: string }
+    note: { type: string }
+    doc: { type: ['object', 'null'] }
+    contact: { type: ['object', 'null'] }
+    button_classes: { type: string }
+    button_style: { type: string }
+    print_classes: { type: string, description: 'Print button classes (ButtonStyles::build(), 1.4.3).' }
+    print_style: { type: string, description: 'Print button inline --fee-btn-* variables on a tint, or empty.' }

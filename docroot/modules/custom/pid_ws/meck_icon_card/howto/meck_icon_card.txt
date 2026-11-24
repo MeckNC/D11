@@ -1,0 +1,22 @@
+How to add and update the Icon card component
+
+1. Open the block form
+Hi there. In the next couple of minutes, I'll show you how to set up the Icon card block: the heading, the columns, the cards, their colors, and the Also popular links.
+
+2. Heading and intro
+Start with Heading and intro. The heading is optional, and H 2 is the usual level. The cards' titles sit one level below it. Add a short intro if you like, and a link to all services, which shows at the top right.
+
+3. Columns
+Columns are set to Auto, so the cards fit the space they're placed in. You can also pick one to four. On phones, it's always one column.
+
+4. Add a card
+Each card gets a title, a short description, and the page it links to. The whole card is clickable. For the icon, type its Font Awesome name, like credit-card or phone, and pick a style.
+
+5. Card color
+Each card has its own color for the icon circle, the top trim, and the arrow. Only county palette colors that are easy to see on the white card are offered, so contrast always passes.
+
+6. Also popular
+Also popular is an optional row of plain text links under the cards. Drag the rows to change the order, or tick Remove to take one out.
+
+7. Save and check
+Save the block, and check the page. Here's the heading, your cards, and the links. That's it. Your Icon card block is ready.

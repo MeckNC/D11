@@ -1,0 +1,22 @@
+favicon:
+  use_default: true
+  mimetype: image/vnd.microsoft.icon
+# Site chrome (approved header/footer mockups). The seal color and logo are
+# on Appearance > Settings > Meck USWDS; the other keys are config only.
+# Not secrets. Leave a value empty to hide that control.
+# Accessibility tool link in the navy bar (internal path or https URL).
+meck_accessibility_url: ''
+# Footer social icons, in mockup order; Threads is the sixth.
+meck_social:
+  linkedin: ''
+  x: ''
+  facebook: ''
+  instagram: ''
+  youtube: ''
+  threads: ''
+# Header seal color (1.0.2). meck_seal_hex (#rrggbb) overrides
+# meck_seal_palette (a meck_colors ref such as county_2027/white, or a theme
+# token such as theme:white). meck_seal_color is the validated result.
+meck_seal_palette: ''
+meck_seal_hex: ''
+meck_seal_color: '#ffffff'

@@ -1,0 +1,13 @@
+services:
+  responsive_youtube.thumbnails:
+    class: Drupal\responsive_youtube\ThumbnailCache
+    arguments: ['@http_client', '@file_system', '@file_url_generator', '@cache.default', '@logger.factory']
+  Drupal\responsive_youtube\ThumbnailCache: '@responsive_youtube.thumbnails'
+  responsive_youtube.renderer:
+    class: Drupal\responsive_youtube\VideoRenderer
+    arguments: ['@config.factory', '@responsive_youtube.thumbnails']
+  Drupal\responsive_youtube\VideoRenderer: '@responsive_youtube.renderer'
+  responsive_youtube.layout_builder_preview:
+    class: Drupal\responsive_youtube\EventSubscriber\LayoutBuilderPreviewSubscriber
+    tags:
+      - { name: event_subscriber }

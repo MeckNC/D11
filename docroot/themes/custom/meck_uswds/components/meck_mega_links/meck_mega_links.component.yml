@@ -1,0 +1,27 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Mega links
+status: stable
+group: Meck components
+description: 'A page link for a mega menu.'
+libraryDependencies:
+  - meck_uswds/header
+props:
+  type: object
+  properties:
+    link_title:
+      type: string
+      title: Link text
+      examples:
+        - 'County services'
+    href:
+      type: string
+      format: uri-reference
+      title: Link URL
+      examples:
+        - '/'
+    classes:
+      type: string
+      title: CSS classes
+    current_page:
+      type: boolean
+      title: Current page

@@ -1,0 +1,8 @@
+name: 'Meck dataLayer'
+type: module
+description: 'Pushes the node content type (contentType), node ID (nodeId), site host (siteHost) and taxonomy term names per vocabulary (tags_<vocabulary>) to window.dataLayer in the page head, before the Google Tag Manager container loads, on public node pages only. Never pushes personal data; nothing on admin, node edit/layout/revision, user or other non-node pages. No settings, no keys.'
+package: 'Mecklenburg Components'
+core_version_requirement: ^10.3 || ^11
+version: '1.0.0'
+dependencies:
+  - drupal:node

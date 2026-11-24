@@ -1,0 +1,47 @@
+.meckco-quick-link-button {
+  border: px-to-rem(1) solid $meckco-primary-color-purple;
+  display: inline-flex;
+  padding: px-to-rem(16) px-to-rem(20);
+  @include u-radius('lg');
+  min-width: 100%;
+  margin-top: px-to-rem(8) !important;;
+  padding: px-to-rem(12);
+
+  a.meckco-quick-link {
+    text-decoration-line: none;
+    display: flex;
+    align-items: center;
+
+    .meckco-quick-link-button-icon {
+      color: $meckco-primary-color-purple;
+      margin-right: px-to-rem(6.4);
+    }
+  }
+}
+
+a.meckco-quick-link {
+  &,
+  &:hover,
+  &:visited,
+  &:active {
+    color: inherit;
+  }
+}
+
+.meckco-quick-link-button-content {
+  border-left: px-to-rem(3) solid $meckco-primary-color-poppy-red-adjusted;
+  padding-left: px-to-rem(8);
+
+  .meckco-quick-link-button-title,
+  .meckco-quick-link-button-body-text {
+    margin: 0;
+    text-decoration-line: none;
+    font-family: family('body');
+    font-size: size('body', '2xs');
+  }
+
+  .meckco-quick-link-button-title {
+    font-weight: font-weight('bold');
+    color: $meckco-primary-color-purple;
+  }
+}

@@ -1,0 +1,109 @@
+modes:
+  js:
+    js/navigation-plus.js: { attributes: { type: 'module' }}
+    js/behaviors/split-button.js: {}
+  css:
+    theme:
+      css/navigation.css: {}
+      css/top-bar.css: {}
+      css/modes.css: {}
+      css/split-button.css: {}
+
+set_cookie:
+  js:
+    js/set-cookie.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupal.ajax
+
+update_element:
+  js:
+    js/update-element.js: {}
+  dependencies:
+    - core/jquery
+    - core/drupal
+    - core/drupal.ajax
+    - navigation_plus/highlight
+
+highlight:
+  js:
+    js/highlight.js: {}
+  css:
+    theme:
+      css/highlight.css: {}
+  dependencies:
+    - core/jquery
+    - core/drupal
+    - core/drupal.ajax
+
+edit_mode:
+  js:
+    js/edit_mode/callbacks/clear-messages.js: {}
+    js/edit_mode/callbacks/edit-mode-message.js: {}
+    js/edit_mode/dist/edit-mode-app.bundle.js: { attributes: { type: 'module' }}
+    js/edit_mode/components/dropzones/behaviors/dropzone-event-handlers.js: {}
+    js/edit_mode/components/dropzones/wrappers/region-dropzone-wrappers.js: { attributes: { type: 'module' }}
+    js/edit_mode/components/dropzones/wrappers/section-dropzone-wrappers.js: { attributes: { type: 'module' }}
+    js/edit_mode/not-tools/hotkeys.js: { attributes: { type: 'module' }}
+    js/edit_mode/behaviors/clear-notifications.js: {}
+    js/edit_mode/ajax/edit-mode-ajax.js: {}
+    js/edit_mode/behaviors/initial-messages.js: {}
+    js/edit_mode/not-tools/file_upload/behaviors/file-drag.js: { attributes: { type: 'module' }}
+    js/edit-mode-plugin.js: { attributes: { type: 'module' }}
+    js/edit_mode/tools/pointer-tool-plugin.js: { attributes: { type: 'module' }}
+    js/edit_mode/behaviors/scrollable-right-sidebar/scrollable-right-sidebar.js: {}
+    js/edit_mode/components/context-menu/context-menu.js: {}
+    js/edit_mode/settings/hotkey/hotkey-settings.js: {}
+    js/edit_mode/settings/save-setting.js: {}
+    js/edit_mode/settings/media-file-associations/media-file-association.js: {}
+    js/edit_mode/utilities/hash.js: {}
+  css:
+    component:
+      js/edit_mode/settings/settings.css: {}
+      js/edit_mode/components/dropzones/drop-zone.css: {}
+      js/edit_mode/settings/hotkey/hotkey-settings.css: {}
+      js/edit_mode/not-tools/file_upload/file-upload.css: {}
+      js/edit_mode/components/context-menu/context-menu.css: {}
+      js/edit_mode/components/tool-indicators/block-indicators.css: {}
+      js/edit_mode/components/tool-indicators/field-indicators.css: {}
+      js/edit_mode/components/tool-indicators/section-indicators.css: {}
+      js/edit_mode/behaviors/scrollable-right-sidebar/scrollable-right-sidebar.css: {}
+      js/edit_mode/settings/media-file-associations/media-file-association-settings.css: {}
+    theme:
+      css/edit-mode.css: {}
+      css/messages.css: {}
+      css/notifications.css: {}
+  dependencies:
+    - core/drupal.dialog.ajax
+    - core/drupal.ajax
+    - core/internal.jquery.form
+    - navigation_plus/modes
+    - navigation_plus/highlight
+    - navigation_plus/sidebar
+#    - navigation_plus/debug_cursor
+
+debug_cursor:
+  js:
+    js/edit_mode/utilities/debug-mouse-cursor/debug-mouse-cursor.js: {}
+  css:
+    theme:
+      js/edit_mode/utilities/debug-mouse-cursor/debug-mouse-cursor.css: {}
+
+sidebar:
+  js:
+    js/sidebar/plugins/sidebar-plugin-base.js: {}
+    js/sidebar/sidebar-manager.js: {}
+    js/sidebar/plugins/default-sidebar.js: {}
+    js/sidebar/plugins/notifications-sidebar.js: {}
+    js/behaviors/right-sidebar-buttons.js: {}
+    js/behaviors/sidebar-close.js: {}
+  css:
+    theme:
+      css/navigation.css: {}
+      css/sidebar.css: {}
+      css/sidebar-fab.css: {}
+  dependencies:
+    - core/jquery
+    - core/drupal
+    - core/drupal.displace
+    - core/once

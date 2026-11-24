@@ -1,0 +1,13 @@
+name: 'Tournament Bracket'
+type: module
+description: 'Single-elimination tournament brackets for Parks and Recreation. Staff seed teams by hand, scorekeepers enter scores (limited by sport and age group), winners advance automatically, every change is logged. Public Layout Builder block in "Mecklenburg Components". Tournament data is stored in the module''s own tables; sports, age groups, seasons, facilities and courts are shared taxonomy terms from Park and Rec Athletics.'
+package: 'Mecklenburg Components'
+core_version_requirement: ^10.3 || ^11
+version: '1.3.2'
+configure: park_rec_athletics.settings
+dependencies:
+  - meck_component_base:meck_component_base (>=1.5.1)
+  - meck_colors:meck_colors (>=1.0.2)
+  - drupal:user
+  - drupal:taxonomy
+  - park_rec_athletics:park_rec_athletics

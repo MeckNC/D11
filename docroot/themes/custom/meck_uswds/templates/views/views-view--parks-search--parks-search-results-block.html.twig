@@ -1,0 +1,86 @@
+{#
+/**
+ * @file
+ * Claude B: parks_search results block (Item 8.7). Keeps every js-parks-*
+ * hook used by parks-search-results.js (header move on phones, sort
+ * redirect, filters form, details state) and the filters toggle. Rows come
+ * from Codex B's parks_search_results array (url, title, description,
+ * location, amenities, image.src/alt); amenity icons are added in
+ * _meck_uswds_listing_icons(). Each row renders the meck_uswds:meck_parks_card
+ * SDC (meck_card with modifier park and heading_level 2).
+ */
+#}
+{{ attach_library('meck_uswds/accordion') }}
+{% set filters_id = 'meckco-filters-content' %}
+{% set fh = filters_section_title.tag in [2, 3, 4, '2', '3', '4'] ? filters_section_title.tag : 2 %}
+<div{{ attributes.addClass('meck-search-listing', 'meck-search-listing--parks', dom_id ? 'js-view-dom-id-' ~ dom_id) }}>
+  {{ title_prefix }}
+  {{ title }}
+  {{ title_suffix }}
+  {{ attachment_before }}
+  <div class="meckco-parks-search-results__header js-parks-search-header meck-search-listing__header">
+    <div class="meckco-parks-search-results__sidebar meck-search-listing__header-side">
+      {% if back_link.link_url is not empty %}
+        <p class="meckco-parks-search-results__back_link meck-search-listing__back"><a href="{{ back_link.link_url }}">{{ back_link.link_title }}</a></p>
+      {% endif %}
+    </div>
+    <div class="meckco-parks-search-results__header-container js-parks-search-header-container meck-search-listing__header-main">
+      {% if header %}
+        <div class="meckco-parks-search-results__summary meck-search-listing__summary">{{ header }}</div>
+      {% endif %}
+      <div class="meckco-parks-search-results__sort js-parks-search-sort meck-search-listing__sort">
+        {{ exposed|without(
+          'search_api_fulltext_collapsible', 'search_api_fulltext', 'field_region_collapsible', 'field_region', 'field_amenities_collapsible', 'field_amenities', 'actions'
+        ) }}
+      </div>
+    </div>
+  </div>
+  <div class="meckco-parks-search-results__container js-parks-search-results-container meck-search-listing__container">
+    <div class="meckco-parks-search-results__sidebar meckco-parks-search-results__sidebar--filters js-parks-search-filters-sidebar meck-search-listing__sidebar">
+      <div class="meckco-parks-search-results__sidebar-filters">
+        {% if filters_section_title_default.text %}
+          <h{{ fh }} class="meckco-parks-search-results__filters-heading meck-search-listing__filters-heading">{{ filters_section_title_default.text }}</h{{ fh }}>
+        {% endif %}
+        <div class="usa-accordion meckco-filters-accordion meck-filters-toggle">
+          <button class="usa-accordion__button meckco-filters-accordion__toggle meck-filters-toggle__button" type="button" aria-controls="{{ filters_id }}" aria-expanded="false">
+            {{ filters_section_title_mobile.text|default('Filters'|t)|striptags }}
+          </button>
+        </div>
+        <div id="{{ filters_id }}" class="usa-accordion__content meckco-parks-search-results__filters-content js-parks-search-filters-content meck-search-listing__filters" hidden>
+          <div class="meckco-filters-wrapper">
+            {{ exposed|without('sort_bef_combine') }}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="meckco-parks-search-results__content meck-search-listing__results">
+      {% if rows and parks_search_results is not empty %}
+        <ul class="meck-card-list meck-card-list--rows parks-search-results__items">
+          {% for item in parks_search_results %}
+            {% if item.title %}
+              <li class="meck-card-list__item parks-search-results__item">
+                {% include 'meck_uswds:meck_parks_card' with {
+                  title: item.title,
+                  url: item.url ?? '',
+                  location: item.location ?? '',
+                  location_icon: meck_icons.location is empty ? '' : meck_icons.location,
+                  summary: item.description ?? '',
+                  amenities: item.amenities|default([]),
+                  image_src: item.image.src|default(''),
+                  image_alt: item.image.alt|default(''),
+                } only %}
+              </li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+      {% elseif empty %}
+        <div class="meckco-parks-search-results__empty meck-listing__empty">{{ empty }}</div>
+      {% endif %}
+      {{ pager }}
+    </div>
+  </div>
+  {{ attachment_after }}
+  {{ more }}
+  {% if footer %}<div class="meck-listing__footer">{{ footer }}</div>{% endif %}
+  {{ feed_icons }}
+</div>

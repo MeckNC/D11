@@ -1,0 +1,189 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:03.395
+In the next couple of minutes,
+
+3
+00:00:03.395 --> 00:00:07.339
+I'll show you how to add a Location
+directory and map to a page,
+
+4
+00:00:07.339 --> 00:00:09.646
+fill it in, and check how it looks.
+
+5
+00:00:11.000 --> 00:00:14.618
+On the Layout tab, choose Add block where
+you want it to go.
+
+6
+00:00:14.818 --> 00:00:20.102
+Type Location directory in the filter box,
+and pick Location directory and map.
+
+7
+00:00:21.467 --> 00:00:23.890
+Admin label is already at the top,
+
+8
+00:00:23.890 --> 00:00:27.105
+pre-filled with Location directory and
+map.
+
+9
+00:00:27.305 --> 00:00:30.195
+Title and intro is already open.
+
+10
+00:00:30.395 --> 00:00:33.985
+This example uses the heading Example
+locations,
+
+11
+00:00:33.985 --> 00:00:36.753
+and keeps the heading level at H 2.
+
+12
+00:00:36.953 --> 00:00:39.623
+The map name for screen readers is inside
+this group,
+
+13
+00:00:39.623 --> 00:00:42.443
+if you want a name that's different from
+the heading.
+
+14
+00:00:42.643 --> 00:00:45.042
+This one is Example drop-off sites.
+
+15
+00:00:46.400 --> 00:00:51.374
+First add your categories, one per line,
+Recycling and Drop-off.
+
+16
+00:00:51.574 --> 00:00:56.773
+Then open a location and enter the name,
+the street address, and a category.
+
+17
+00:00:56.973 --> 00:01:01.569
+After you add the categories, the help
+says from the Categories list above.
+
+18
+00:01:01.769 --> 00:01:05.158
+The address is what people use when the
+map doesn't load.
+
+19
+00:01:05.358 --> 00:01:10.012
+A short description, a details page, and
+an image are optional.
+
+20
+00:01:11.333 --> 00:01:14.449
+Choose Add another location for each new
+site.
+
+21
+00:01:14.649 --> 00:01:20.503
+This second one is South Example Drop-off,
+test, at 310 North Tryon Street.
+
+22
+00:01:20.703 --> 00:01:24.663
+Visitors see the locations in A to Z
+order.
+
+23
+00:01:26.000 --> 00:01:28.792
+Leave Advanced, for site staff, collapsed,
+
+24
+00:01:28.792 --> 00:01:34.127
+and leave Collapsible and Hide this
+component from visitors at their defaults.
+
+25
+00:01:34.327 --> 00:01:36.948
+Then choose Add block, and check the
+preview.
+
+26
+00:01:37.148 --> 00:01:39.807
+You'll see the heading, the filters,
+
+27
+00:01:39.807 --> 00:01:43.946
+two locations in A to Z order, and a map
+of Charlotte.
+
+28
+00:01:44.146 --> 00:01:46.642
+This site couldn't look up the
+coordinates,
+
+29
+00:01:46.642 --> 00:01:49.985
+so a warning says they were saved without
+new map pins.
+
+30
+00:01:50.185 --> 00:01:54.823
+Pins appear when the site can find the
+address or staff enter a pin,
+
+31
+00:01:54.823 --> 00:01:58.724
+and until then each card says map location
+unavailable.
+
+32
+00:02:00.067 --> 00:02:02.186
+When you're done, choose Save.
+
+33
+00:02:02.386 --> 00:02:05.173
+Saving the layout doesn't publish the
+page.
+
+34
+00:02:06.533 --> 00:02:07.958
+Now view the page.
+
+35
+00:02:08.158 --> 00:02:12.856
+Here's the directory, with keyword search,
+a category filter,
+
+36
+00:02:12.856 --> 00:02:17.242
+and two locations in A to Z order, showing
+1 to 2 of 2.
+
+37
+00:02:17.442 --> 00:02:21.981
+Each card lists the address and says map
+location unavailable.
+
+38
+00:02:22.181 --> 00:02:25.985
+The map of Charlotte has a Skip map link,
+and no pins yet.
+
+39
+00:02:26.185 --> 00:02:26.795
+That's it.
+
+40
+00:02:26.995 --> 00:02:30.224
+Your Location directory and map is ready.
+

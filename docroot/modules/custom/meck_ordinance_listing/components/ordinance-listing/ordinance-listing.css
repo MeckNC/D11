@@ -1,0 +1,384 @@
+/**
+ * Ordinance listing. County colors: purple #211746, teal #00768a.
+ * Headings come from the meck theme or meck_component_base/heading; this
+ * file only styles the listing parts. Fonts inherit from the theme (Lato
+ * body, Merriweather headings); the fallbacks name them for other themes.
+ *
+ * 1.0.1 (Mike's review in the MikeT IDE):
+ * - Margins/padding: the template now prints the meck theme's own container
+ *   (div.meck-ol-container.grid-container > .grid-row.grid-gap > .grid-col),
+ *   the containment used by property_map 1.1.x (css/property-map.css) and
+ *   meck_budget_book 1.5.1+ (css/mbb.css). The theme's .grid-container rules
+ *   supply the max width (87.5rem) and gutters (1rem; 2rem from 40em; 54px
+ *   from 64em; 68px from 87.5em). The rules below are only a zero-specificity
+ *   fallback for themes without the USWDS grid, and stop double gutters when
+ *   the block already sits inside a .grid-container. Inner spacing uses the
+ *   USWDS 0.5rem/1rem/1.5rem steps; the card grid gap matches the theme's
+ *   .grid-gap (2 x 0.75rem).
+ * - Buttons: Search and Apply use the theme's filled red button
+ *   (usa-button usa-button--secondary, #d93838, white text, 4.59:1), the
+ *   same classes meck_page_feedback maps to "Primary" (src/ButtonStyles.php).
+ *   Colors, font, case and padding come from the theme; this file only sets
+ *   layout (no margin, icon gap) plus a :where() fallback for other themes.
+ * - Cards: 1 column on phones, 2 from 40em (USWDS tablet), 3 from 64em
+ *   (USWDS/meck desktop, meck.breakpoints.yml 1024px). DOM order unchanged.
+ */
+
+/* Site containment (horizontal only). */
+:where(.meck-ol-container) { box-sizing: border-box; max-width: 87.5rem; margin-left: auto; margin-right: auto; padding-left: 1rem; padding-right: 1rem; }
+@media (min-width: 40em) { :where(.meck-ol-container) { padding-left: 2rem; padding-right: 2rem; } }
+@media (min-width: 64em) { :where(.meck-ol-container) { padding-left: 4rem; padding-right: 4rem; } }
+.meck-ol-container > .grid-row > .grid-col { min-width: 0; max-width: 100%; }
+/* Already inside a site container: no second set of gutters. */
+.grid-container .meck-ol-container { max-width: none; padding-left: 0; padding-right: 0; }
+.grid-container .meck-ol-container > .grid-row.grid-gap { margin-left: 0; margin-right: 0; }
+.grid-container .meck-ol-container > .grid-row > .grid-col { padding-left: 0; padding-right: 0; }
+
+/* Theme-independent roles (1.1.0): reset here so a nested copy never inherits
+   its parent's colors; a section group class cascades in through
+   --meck-section-*; a block's own pick is an inline --meck-block-*. */
+.meck-ol {
+  --meck-block-primary: var(--meck-section-primary, var(--meck-county-2020-purple, #211746));
+  --meck-block-secondary: var(--meck-section-secondary, var(--meck-county-2020-teal, #00768a));
+  --meck-block-bg: initial;
+  --meck-block-highlight: initial;
+  --meck-block-muted: #5d594d;
+  --meck-ol-bar: initial;
+  --meck-ol-purple: var(--meck-block-primary, #211746);
+  --meck-ol-teal: var(--meck-block-secondary, #00768a);
+  --meck-ol-teal-dark: #005a69;
+  --meck-ol-ink: #1b1b1b;
+  --meck-ol-text: var(--meck-county-2020-black, #333);
+  --meck-ol-muted: #3d4551;
+  --meck-ol-gray: #565c65;
+  --meck-ol-line: #dfe1e2;
+  --meck-ol-bg: var(--meck-county-2020-faded-purple, #f5f5fa);
+  --meck-ol-off: var(--meck-county-2020-overlay-gray, #f5f5f6);
+  --meck-ol-focus: #2491ff;
+  --meck-ol-mark: #fff3b0;
+  --meck-ol-radius: 0.5rem;
+  margin: 2rem 0;
+  color: var(--meck-ol-text);
+  font-family: Lato, "Source Sans Pro", Helvetica, Arial, sans-serif;
+}
+.meck-ol *, .meck-ol *::before, .meck-ol *::after { box-sizing: border-box; }
+.meck-ol:focus { outline: none; }
+.meck-ol:focus-visible { outline: 0.25rem solid var(--meck-ol-focus); outline-offset: 0.25rem; }
+.meck-ol .visually-hidden {
+  position: absolute !important;
+  overflow: hidden;
+  clip: rect(1px, 1px, 1px, 1px);
+  width: 1px;
+  height: 1px;
+  word-wrap: normal;
+}
+.meck-ol__heading { margin: 0 0 1rem; color: var(--meck-ol-purple); }
+.meck-ol a:focus-visible,
+.meck-ol button:focus-visible,
+.meck-ol input:focus-visible,
+.meck-ol select:focus-visible {
+  outline: 0.25rem solid var(--meck-ol-control-focus, var(--meck-ol-focus));
+  outline-offset: 2px;
+}
+
+/* Search: attached input and button (USWDS search pattern). */
+.meck-ol__search { margin: 0 0 1.5rem; }
+.meck-ol__label { display: block; margin: 0 0 0.4rem; font-weight: 700; color: var(--meck-ol-ink); }
+.meck-ol__hint { margin: 0 0 0.5rem; font-size: 0.95rem; color: var(--meck-ol-muted); }
+.meck-ol__row { display: flex; align-items: stretch; max-width: 40rem; }
+.meck-ol .meck-ol__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0.7rem 1rem;
+  font: inherit;
+  color: var(--meck-ol-ink);
+  background: #fff;
+  border: 2px solid var(--meck-ol-gray);
+  border-right: 0;
+  border-radius: var(--meck-ol-radius) 0 0 var(--meck-ol-radius);
+  /* Theme USWDS sets [type=search] { float: left } globally (not only
+     inside .usa-search). Override so the input cannot cover Search. */
+  float: none;
+  position: relative;
+  z-index: 0;
+}
+.meck-ol .meck-ol__input:focus { border-color: var(--meck-ol-purple); outline-offset: 0; }
+/* Theme red button: layout only; the theme styles .usa-button--secondary. */
+.meck-ol .meck-ol__submit,
+.meck-ol .meck-ol__apply {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: auto;
+  margin: 0;
+  /* Stay above a floated/overflowing search input and any stretched
+     link ::after from a neighbouring block (those use z-index: 1). */
+  position: relative;
+  z-index: 2;
+}
+/* Clicks on the icon or the "Search" label count as clicks on the
+   button (avoids a WebKit miss when the event target is an SVG). */
+.meck-ol .meck-ol__submit > *,
+.meck-ol .meck-ol__apply > * {
+  pointer-events: none;
+}
+.meck-ol .meck-ol__submit { flex: none; border-radius: 0 var(--meck-ol-radius) var(--meck-ol-radius) 0; }
+/* Fallback for themes without the meck button styles (zero specificity, so
+   any theme .usa-button rule wins). */
+:where(.meck-ol) :where(.usa-button) { padding: 0.75rem 1.25rem; font: inherit; font-weight: 700; line-height: 1; border: 0; border-radius: var(--meck-ol-radius); cursor: pointer; text-decoration: none; }
+:where(.meck-ol) :where(.usa-button--secondary) { color: #fff; background-color: var(--meck-county-2020-poppy-red-adjusted, #d93838); }
+:where(.meck-ol) :where(.usa-button--secondary:hover, .usa-button--secondary:active) { color: var(--meck-county-2020-poppy-red-adjusted, #d93838); background-color: #fff; box-shadow: inset 0 0 0 2px var(--meck-county-2020-poppy-red-adjusted, #d93838); }
+.meck-ol__icon { flex: none; }
+
+/* 1.0.15: keep the search and filter controls above a neighbouring
+   block's stretched link (z-index: 1), not above the sticky site
+   header (z-index: 300). */
+.meck-ol__form {
+  position: relative;
+  z-index: 2;
+}
+
+/* Filters */
+.meck-ol__filters {
+  --meck-ol-control-focus: var(--meck-county-2020-purple, #211746);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  align-items: flex-end;
+  margin: 0 0 1.5rem;
+  padding: 1rem 1.5rem;
+  background: var(--meck-ol-bg);
+  border: 1px solid var(--meck-ol-line);
+  border-radius: var(--meck-ol-radius);
+}
+.meck-ol__field { display: flex; flex-direction: column; gap: 0.35rem; min-width: 12rem; }
+.meck-ol__field label { font-size: 0.95rem; font-weight: 700; color: var(--meck-ol-ink); }
+.meck-ol .meck-ol__select {
+  max-width: none;
+  height: auto;
+  margin: 0;
+  padding: 0.55rem 2.2rem 0.55rem 0.75rem;
+  font: inherit;
+  color: var(--meck-ol-ink);
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23211746' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 0.55rem center / 1.1rem;
+  border: 2px solid var(--meck-ol-gray);
+  border-radius: var(--meck-ol-radius);
+  appearance: none;
+}
+.meck-ol .meck-ol__select:focus { border-color: var(--meck-ol-purple); }
+.meck-ol__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.meck-ol__reset { color: var(--meck-ol-teal-dark); font-weight: 700; }
+
+/* Count */
+.meck-ol__count { margin: 0 0 1rem; font-weight: 700; color: var(--meck-ol-ink); }
+.meck-ol__term { font-weight: 400; color: var(--meck-ol-muted); }
+
+/* Cards: equal-height grid, 1 / 2 / 3 columns. */
+.meck-ol__results { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 40em) { .meck-ol__results { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 64em) { .meck-ol__results { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.meck-ol__card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: 100%;
+  margin: 0;
+  padding: 1.5rem;
+  background: #fff;
+  border: 2px solid var(--meck-ol-line);
+  border-top: 4px solid var(--meck-ol-bar, var(--meck-ol-teal));
+  border-radius: var(--meck-ol-radius);
+}
+.meck-ol__card::before { content: none; }
+.meck-ol__card:hover { border-color: var(--meck-county-2020-cool-grey, #a1a1a4); border-top-color: var(--meck-ol-bar, var(--meck-ol-teal)); }
+.meck-ol__main { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; }
+.meck-ol__main > .meck-ol__meta { margin-top: auto; }
+.meck-ol .meck-ol__title {
+  margin: 0 0 0.5rem;
+  font-family: "Merriweather Web", Merriweather, Georgia, Cambria, "Times New Roman", serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--meck-ol-purple);
+}
+.meck-ol .meck-ol__title a { color: var(--meck-ol-purple); text-decoration: none; }
+.meck-ol .meck-ol__title a:hover { color: var(--meck-ol-purple); text-decoration: underline; }
+.meck-ol__summary { margin: 0 0 1rem; color: var(--meck-ol-text); }
+.meck-ol__meta { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; margin: 0; font-size: 0.95rem; color: var(--meck-ol-muted); }
+/* Cards are narrow in the grid: topics and date sit on their own lines. */
+.meck-ol__dot { display: none; }
+.meck-ol__topic { font-weight: 700; color: var(--meck-ol-teal-dark); }
+.meck-ol__parts { display: flex; flex: none; align-items: baseline; gap: 0.35rem; margin: 0; padding-top: 1rem; font-size: 0.9rem; color: var(--meck-ol-muted); border-top: 1px solid var(--meck-ol-line); }
+.meck-ol__n {
+  display: inline;
+  font-family: "Merriweather Web", Merriweather, Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--meck-ol-purple);
+}
+.meck-ol mark { padding: 0 0.15em; color: inherit; background: var(--meck-ol-mark); border-radius: 2px; }
+
+/* Empty state */
+.meck-ol__empty { padding: 1.25rem; background: var(--meck-ol-bg); border: 1px solid var(--meck-ol-line); border-radius: var(--meck-ol-radius); }
+.meck-ol__empty-title { margin: 0 0 0.5rem; font-weight: 700; color: var(--meck-ol-ink); }
+.meck-ol__empty p:last-child, .meck-ol__tips { margin-bottom: 0; }
+.meck-ol__empty a { color: var(--meck-ol-teal-dark); font-weight: 700; }
+
+/* Pagination (USWDS-style) */
+.meck-ol__pager { margin: 2rem 0 0; }
+.meck-ol__pages { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.meck-ol__page { margin: 0; padding: 0; }
+.meck-ol__page::before { content: none; }
+.meck-ol__page a,
+.meck-ol__page > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding: 0 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  border-radius: var(--meck-ol-radius);
+}
+.meck-ol__page a { color: var(--meck-ol-purple); background: #fff; border: 2px solid var(--meck-ol-line); }
+.meck-ol__page a:hover { background: var(--meck-ol-bg); border-color: var(--meck-ol-purple); }
+.meck-ol__page .meck-ol__current { color: #fff; background: var(--meck-ol-purple); border: 2px solid var(--meck-ol-purple); }
+.meck-ol__page .meck-ol__off { color: var(--meck-block-muted, #5d594d); background: var(--meck-ol-off); border: 2px solid var(--meck-ol-line); }
+.meck-ol__page--gap > span { min-width: 1.5rem; padding: 0; color: var(--meck-ol-muted); }
+
+@media (max-width: 63.99em) {
+  .meck-ol__row { max-width: none; }
+  .meck-ol__filters { flex-direction: column; align-items: stretch; }
+  .meck-ol__field { min-width: 0; }
+}
+@media (forced-colors: active) {
+  .meck-ol mark { forced-color-adjust: none; color: MarkText; background: Mark; }
+  .meck-ol__card { border-top-width: 4px; }
+}
+
+/* 1.0.6: results update in place (js/ordinance-listing.js). While the new
+   results load, the old ones are dimmed; nothing moves. */
+.meck-ol__region { scroll-margin-top: 1rem; }
+.meck-ol__region:focus { outline: none; }
+.meck-ol__region:focus-visible { outline: 3px solid var(--meck-ol-teal-dark, #005f6b); outline-offset: 4px; }
+.meck-ol--loading .meck-ol__body { opacity: 0.6; }
+@media (prefers-reduced-motion: no-preference) {
+  .meck-ol__body { transition: opacity 0.15s ease-in-out; }
+}
+
+/* 1.0.10: the whole card opens the ordinance (Mike, Nov. 14, 2026: "On the
+   ordinance page, in mobile, I click an ordinance but nothing opens").
+   Only the title text was a link, about 4% of the card, so a tap on the
+   summary, topic, date or count (most of a full-width phone card) did
+   nothing. The title link now stretches over the card with a ::after box,
+   the same pattern as the meck_ordinance list cards. Still one link per
+   card with the title as its name, so screen readers and the tab order are
+   unchanged. Focus shows on the whole card. */
+.meck-ol__card { position: relative; }
+.meck-ol .meck-ol__title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--meck-ol-radius);
+}
+.meck-ol__card:hover .meck-ol__title a { text-decoration: underline; }
+@supports selector(:has(a)) {
+  .meck-ol .meck-ol__title a:focus-visible { outline: none; }
+  .meck-ol__card:has(.meck-ol__title a:focus-visible) {
+    outline: 0.25rem solid var(--meck-ol-control-focus, var(--meck-ol-focus));
+    outline-offset: 2px;
+  }
+}
+
+/* 1.0.11: a tap highlights the tapped card, not the results box (Mike,
+   Nov. 14, 2026: "When I click an ordinance to open, it highlights the
+   container div, not the specific ordinance card").
+   iOS Safari does not focus a link on a tap. It focuses the nearest
+   focusable ancestor instead: the results region (tabindex="-1", there so
+   in-place results can take focus). The site theme's global
+   [tabindex]:focus outline has the same weight as ".meck-ol__region:focus"
+   and loads later, so the whole results box got a blue ring. Taps on the
+   card border (outside the old ::after) also fell to the section, which has
+   a click listener, so WebKit flashed its tap highlight over the section.
+   Now: no native tap highlight, a ::after box that is exactly the card's
+   border box, no ring on a tap or click focus (keyboard focus still shows a
+   ring on the focused card, or on the link without :has()), and the card
+   itself shows the press. */
+.meck-ol,
+.meck-ol__region,
+.meck-ol__card,
+.meck-ol .meck-ol__title a { -webkit-tap-highlight-color: transparent; }
+.meck-ol .meck-ol__title a::after { inset: -4px -2px -2px; }
+.meck-ol[tabindex="-1"]:focus:not(:focus-visible),
+.meck-ol__region[tabindex="-1"]:focus:not(:focus-visible),
+.meck-ol .meck-ol__title a:focus:not(:focus-visible) { outline: none; }
+.meck-ol__card:active {
+  background-color: #eef6ff;
+  background-color: color-mix(in srgb, var(--meck-ol-focus) 8%, #fff);
+  border-color: var(--meck-ol-focus);
+  border-top-color: var(--meck-ol-bar, var(--meck-ol-teal));
+}
+
+/* 1.0.12: the summary text can be selected with a mouse drag (Checker,
+   Nov. 14, 2026). The stretched title link covered it, so a drag started a
+   link drag instead of a text selection. With JS on (.meck-ol--js), the
+   summary sits above the link; js/ordinance-listing.js opens the card on
+   a plain click or tap on it, and not when text is selected. Without JS
+   the summary stays under the link and the whole card is a plain link. */
+.meck-ol--js .meck-ol__summary { position: relative; z-index: 2; }
+
+/* 1.0.13: the pressed card border is USWDS primary blue #005ea2 (Checker:
+   #2491ff was 2.93:1 against the pressed tint). #005ea2 is 6.17:1 against
+   the tint and 6.72:1 against white. */
+.meck-ol__card:active { border-color: #005ea2; border-top-color: var(--meck-ol-bar, var(--meck-ol-teal)); }
+
+/* Text directly on the section background, outside the filters and cards. */
+:where(.meck-section[style*="--meck-section-bg: var(--meck-county-2020-purple,"]) .meck-ol__heading,
+:where(.meck-section[style*="--meck-section-bg: var(--meck-county-2020-poppy-red-adjusted,"]) .meck-ol :is(h4, h5, h6).meck-ol__heading,
+:where(
+  .meck-section[style*="--meck-section-bg: var(--meck-county-2020-purple,"],
+  .meck-section[style*="--meck-section-bg: var(--meck-county-2020-poppy-red-adjusted,"]
+) :is(.meck-ol__label, .meck-ol__hint, .meck-ol__count, .meck-ol__term, .meck-ol__page--gap > span) {
+  color: var(--meck-county-2020-white, #fff);
+}
+
+/* Focus outlines drawn directly on the colored section surfaces. */
+:where(.meck-section[style*="--meck-section-bg: var(--meck-county-2020-poppy-red-adjusted,"]) .meck-ol {
+  --meck-ol-control-focus: var(--meck-county-2020-white, #fff);
+}
+:where(
+  .meck-section[style*="--meck-section-bg: var(--meck-county-2020-purple,"],
+  .meck-section[style*="--meck-section-bg: var(--meck-county-2020-poppy-red-adjusted,"]
+) .meck-ol__region:focus-visible {
+  outline-color: var(--meck-county-2020-white, #fff);
+}
+
+:where(
+  .meck-section[style*="--meck-section-bg: var(--meck-county-2020-blue,"],
+  .meck-section[style*="--meck-section-bg: var(--meck-county-2020-cool-grey,"],
+  .meck-section[style*="--meck-section-bg: var(--meck-county-2020-dark-grey,"],
+  .meck-section[style*="--meck-section-bg: var(--meck-county-2020-faded-purple,"],
+  .meck-section[style*="--meck-section-bg: var(--meck-county-2020-gold,"],
+  .meck-section[style*="--meck-section-bg: var(--meck-county-2020-green,"]
+) :is(
+  .meck-ol:focus-visible,
+  .meck-ol .meck-ol__region:focus-visible,
+  .meck-ol :is(a, button, input, select):focus-visible:not(:where(
+    .meck-ol__filters *,
+    .meck-ol__card:has(a) .meck-ol__title a
+  )),
+  .meck-ol .meck-ol__card:has(.meck-ol__title a:focus-visible)
+) {
+  outline: 2px solid var(--meck-county-2027-navy, #001E62);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--meck-county-2027-white, #FFFFFF);
+}

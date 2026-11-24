@@ -1,0 +1,32 @@
+How to add and update the Data stat cards component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add Data stat cards to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Data stat in the filter box, and pick Data stat cards.
+
+3. Title, heading, and intro
+Give the group of cards a short title, like Example figures. Screen readers also use this title to name the group. Keep the heading level at H 2 unless your page needs something different. You can add intro text above the cards.
+
+4. The first card
+For each card, type the big number in Value, and a Label that says what it is. Spoken value is what screen readers hear, if the number should be read a certain way.
+
+5. Icon, trend, and source
+You can leave the icon empty. Trend fields are optional: a direction, a change, what you compared it with, and whether up is good or bad. You can add an as-of date and a source.
+
+6. Add another card
+Choose Add another card for each new figure. A few well-chosen numbers are easier to read than a long row. This one needs a value, a label, and an as-of date.
+
+7. Layout, background and animation
+Under Layout, background and animation, you can set the columns, the background, and the corner style. Count up, when it is on, makes the numbers rise as they scroll into view. That animation stays off for visitors who ask for reduced motion.
+
+8. Collapsible, Hide, and preview
+At the bottom, Collapsible and Hide this component from visitors can stay at their defaults. When you're done, choose Add block, and check the preview.
+
+9. Save
+Then choose Save, at the top. You'll see that the layout override has been saved. Saving doesn't publish the page.
+
+10. Check the result
+Now view the page. Here are your stat cards, with the numbers, labels, and sources. That's it. Your Data stat cards are ready.
+

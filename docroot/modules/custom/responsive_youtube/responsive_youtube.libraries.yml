@@ -1,0 +1,11 @@
+admin:
+  version: VERSION
+  css:
+    component:
+      css/admin.css: {}
+
+# "Width" menu: centered narrower blocks, full width on phones.
+width:
+  css:
+    component:
+      css/width.css: {}

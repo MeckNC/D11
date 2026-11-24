@@ -1,0 +1,7 @@
+responsive_youtube.settings:
+  path: '/admin/config/media/responsive-youtube'
+  defaults:
+    _form: '\Drupal\responsive_youtube\Form\SettingsForm'
+    _title: 'Responsive YouTube'
+  requirements:
+    _permission: 'administer site configuration'

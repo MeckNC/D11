@@ -1,0 +1,22 @@
+// Library meck_uswds/header: navy bar, dropdowns, search, department mega,
+// phone menu (approved www + child mockups).
+@use "chrome/base";
+@use "chrome/header";
+@use "chrome/dept";
+
+// Keep the seal and controls in view when zoom reduces the navy bar width.
+@container (width < 15rem) {
+  .meck-header .meck-navbar__row {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .meck-navbar__brand {
+    flex-basis: 100%;
+  }
+
+  .meck-navbar__row .meck-tools {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+}

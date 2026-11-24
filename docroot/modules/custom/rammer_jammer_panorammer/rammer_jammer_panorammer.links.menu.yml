@@ -1,0 +1,5 @@
+rammer_jammer_panorammer.settings:
+  title: 'Rammer Jammer Panorammer'
+  description: 'Choose the image picker for 360 viewer blocks.'
+  parent: system.admin_config_media
+  route_name: rammer_jammer_panorammer.settings

@@ -1,0 +1,6 @@
+services:
+  acquia_dam_test.commands:
+    class: Drupal\acquia_dam_test\Drush\Commands\AcquiaDamTestCommands
+    arguments: [ '@config.factory', '@state', '@acquia_dam.authentication_service', '@module_installer' ]
+    tags:
+      - { name: drush.command }

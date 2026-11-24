@@ -1,0 +1,32 @@
+How to add and update the Location and map card component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add a Location and map card to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Location and map in the filter box, and pick Location and map card.
+
+3. Admin label and Title and intro
+The first field is Admin label, editors only. Title and intro is already open. Give the card a short title, usually the place name. Keep the heading level at H2 unless your page needs something different. You can add a short intro.
+
+4. Address and directions
+Under Address and directions, type the street address and the city, state, and ZIP. The directions button opens Google Maps to that address. Only fill Directions address if the pin should go somewhere else, like a parking deck entrance.
+
+5. Hours and contact
+Under Hours and contact, add a row for the days and times, plus a phone or email if you have them. This example uses Monday to Friday, 8 a.m. to 5 p.m., plus a short hours note.
+
+6. The map
+Under Map, you can leave the map off, choose a map image, or embed a Google map. This example uses an embedded Google map. Map description is still required: say in words how to find the entrance, so people who cannot use the map get the same facts.
+
+7. Parking, transit, and accessibility
+Parking, transit and accessibility are optional, and each section is hidden if you leave it empty. You can list parking, routes, transit notes, and building features, one item per line.
+
+8. Colors and Add block
+Colors and background can stay at the defaults. Collapsible and Hide this component from visitors stay at their defaults. When you're done, choose Add block.
+
+9. Save
+Check the preview. Then choose Save. Saving doesn't publish the page.
+
+10. Check the result
+Now view the page. Here's your card, with the address, directions, hours, the map, and the written description. That's it. Your Location and map card is ready.
+

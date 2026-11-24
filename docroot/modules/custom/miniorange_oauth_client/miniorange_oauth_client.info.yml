@@ -1,0 +1,8 @@
+name: 'miniOrange OAuth 2.0/OpenID Connect Client [Enterprise]'
+type: module
+version: 8.x-40.7
+core_version_requirement: ^9.3 || ^10|| ^11
+description: 'This module allows log in to the Drupal site using any OAuth 2.0 or OpenID Connect compliant server.'
+configure: miniorange_oauth_client.customer_setup
+project : 'miniorange_oauth_client'
+package: OAuth / OpenID Connect

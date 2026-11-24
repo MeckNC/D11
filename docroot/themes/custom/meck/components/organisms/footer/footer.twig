@@ -1,0 +1,22 @@
+{{ attach_library('meck/footer') }}
+
+<footer role="contentinfo" class="usa-footer meckco-footer {{ big? 'usa-footer--big' }} {{ slim? 'usa-footer--slim' }} bg-meckco-gradient-color-purple-footer">
+  {% block content %}
+    {% include '@molecules/scroll-back-to-top-button/scroll-back-to-top-button.twig' with {title: 'Back To Top'} %}
+
+    {% if big %}
+      {% include '@organisms/footer/partials/_footer-primary.twig' %}
+
+    {% elseif not slim %}
+      {% include '@organisms/footer/partials/_medium-footer-primary.twig' %}
+    {% elseif slim %}
+      {% include '@organisms/footer/partials/_slim-footer-primary.twig' %}
+    {% endif %}
+
+    {% if slim %}
+      {% include '@organisms/footer/partials/_slim-footer-secondary.twig' %}
+    {% else %}
+      {% include '@organisms/footer/partials/_footer-secondary.twig' %}
+    {% endif %}
+  {% endblock %}
+</footer>

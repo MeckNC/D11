@@ -1,0 +1,3 @@
+.js :is(#drupal-off-canvas-wrapper, body) .mcp__shades.meck-title-color-shades:not(.is-open) {
+  display: block;
+}

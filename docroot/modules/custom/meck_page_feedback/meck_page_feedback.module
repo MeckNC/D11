@@ -1,0 +1,241 @@
+<?php
+
+/**
+ * @file
+ * Page feedback ("Was this page helpful?") for mecknc.gov.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Cache\CacheableMetadata;
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Url;
+use Drupal\meck_page_feedback\FeedbackStorage;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_help().
+ */
+function meck_page_feedback_help(string $route_name, RouteMatchInterface $route_match): ?string {
+  switch ($route_name) {
+    case 'help.page.meck_page_feedback':
+      return '<p>' . t('Adds a “Was this page helpful?” widget to pages. Turn on automatic placement for content types on the <a href=":settings">Page feedback settings</a> page, or place the <em>Page feedback</em> block (Mecklenburg Components) in Layout Builder or the block layout. Results are in the <a href=":report">Page feedback report</a> and on each page’s <em>Page feedback</em> tab. No names, emails, IP addresses or user IDs are stored, and personal information typed in comments is removed before saving.', [
+        ':settings' => Url::fromRoute('meck_page_feedback.settings')->toString(),
+        ':report' => Url::fromRoute('meck_page_feedback.report')->toString(),
+      ]) . '</p>';
+
+    case 'meck_page_feedback.settings':
+      return '<p>' . t('When automatic placement is on, every page of the chosen content types, including new pages, shows the widget at the bottom of the content (after the Layout Builder sections). Pages that already have the Page feedback block do not get a second one.') . '</p>';
+  }
+  return NULL;
+}
+
+/**
+ * Implements hook_theme().
+ */
+function meck_page_feedback_theme(): array {
+  return [
+    'meck_page_feedback_report' => [
+      'variables' => [
+        'intro' => NULL,
+        'kpis' => [],
+        'filters' => [],
+        'pages' => [],
+        'action' => '',
+        'reset_url' => '',
+        'export_url' => '',
+        'count' => '',
+        'summary' => [],
+        'summary_pager' => NULL,
+        'responses' => [],
+        'responses_pager' => NULL,
+        'settings_url' => '',
+        'summary_head' => [],
+        'summary_caption' => '',
+        'pages_export_url' => '',
+        'page_context' => NULL,
+        'sort' => [],
+      ],
+    ],
+    'meck_page_feedback_node' => [
+      'variables' => [
+        'mode' => 'data',
+        'path' => '',
+        'nid' => 0,
+        'node_title' => '',
+        'node_url' => '',
+        'report_url' => '',
+        'source' => '',
+        'kpis' => [],
+        'weeks' => [],
+        'filters' => [],
+        'action' => '',
+        'export_url' => '',
+        'count' => '',
+        'comments' => [],
+        'pager' => NULL,
+        'added' => '',
+        'added_iso' => '',
+        'checked' => '',
+        'checked_iso' => '',
+        'layout_url' => '',
+        'settings_url' => '',
+      ],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for page.
+ *
+ * Node pages use hook_node_view(). Other public pages get one widget at the
+ * bottom of the content region, above the footer, unless a block already
+ * shows it or the path is excluded.
+ */
+function meck_page_feedback_preprocess_page(array &$variables): void {
+  /** @var \Drupal\meck_page_feedback\FeedbackPlacement $placement */
+  $placement = \Drupal::service('meck_page_feedback.placement');
+  if (!(bool) $placement->settings()->get('auto_enabled')) {
+    return;
+  }
+  if (\Drupal::routeMatch()->getRouteName() === 'entity.node.canonical') {
+    return;
+  }
+  $path = \Drupal::request()->getPathInfo();
+  $alias = \Drupal::service('path_alias.manager')->getAliasByPath($path);
+  if ($placement->pathExcluded($path) || ($alias !== $path && $placement->pathExcluded($alias))) {
+    return;
+  }
+  $cache = new CacheableMetadata();
+  if ($placement->placedBlockVisible($cache)) {
+    $cache->applyTo($variables);
+    return;
+  }
+  $variables['page']['content']['meck_page_feedback'] = \Drupal::service('meck_page_feedback.widget')->build([], NULL, TRUE);
+  $variables['page']['content']['meck_page_feedback']['#weight'] = 1000;
+  $cache->addCacheContexts(['route', 'url.path'])
+    ->addCacheTags(['config:meck_page_feedback.settings'])
+    ->applyTo($variables);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_view() for node.
+ *
+ * Adds the widget after the node's full view (after the Layout Builder
+ * sections) when automatic placement is on for the content type, unless the
+ * path is excluded or the Page feedback block is already on the page.
+ */
+function meck_page_feedback_node_view(array &$build, NodeInterface $node, EntityViewDisplayInterface $display, string $view_mode): void {
+  if ($view_mode !== 'full') {
+    return;
+  }
+  $cache = CacheableMetadata::createFromRenderArray($build)
+    ->addCacheTags(['config:meck_page_feedback.settings'])
+    ->addCacheContexts(['route']);
+  $route = \Drupal::routeMatch();
+  $is_page = $route->getRouteName() === 'entity.node.canonical'
+    && (string) $route->getRawParameter('node') === (string) $node->id();
+  /** @var \Drupal\meck_page_feedback\FeedbackPlacement $placement */
+  $placement = \Drupal::service('meck_page_feedback.placement');
+  if ($is_page && $placement->autoApplies($node) && !$placement->inLayout($node) && !$placement->placedBlockVisible($cache)) {
+    $build['meck_page_feedback'] = \Drupal::service('meck_page_feedback.widget')->build([], $node, TRUE);
+    $build['meck_page_feedback']['#weight'] = 1000;
+  }
+  $cache->addCacheTags(['config:block_list'])->applyTo($build);
+}
+
+/**
+ * Implements hook_menu_local_tasks_alter().
+ */
+function meck_page_feedback_menu_local_tasks_alter(array &$data, string $route_name): void {
+  foreach ($data['tabs'] ?? [] as $level => $tabs) {
+    if (isset($tabs['meck_page_feedback.node'])) {
+      $data['tabs'][$level]['meck_page_feedback.node']['#attached']['library'][] = 'meck_page_feedback/tab';
+    }
+  }
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_delete() for node.
+ *
+ * Feedback about a deleted page is deleted with it.
+ */
+function meck_page_feedback_node_delete(NodeInterface $node): void {
+  \Drupal::database()->delete(FeedbackStorage::TABLE)
+    ->condition('entity_type', 'node')
+    ->condition('entity_id', (int) $node->id())
+    ->execute();
+  \Drupal::service('meck_page_feedback.storage')->invalidate('node', (int) $node->id());
+}
+
+/**
+ * Implements hook_cron().
+ *
+ * Once a day: deletes responses older than the retention setting (0 = keep).
+ * Once a week, when turned on: emails a short digest.
+ */
+function meck_page_feedback_cron(): void {
+  $config = \Drupal::config('meck_page_feedback.settings');
+  $state = \Drupal::state();
+  $now = \Drupal::time()->getRequestTime();
+
+  $days = (int) $config->get('purge_days');
+  if ($days > 0 && $now - (int) $state->get('meck_page_feedback.purge_last', 0) >= 86400) {
+    $deleted = \Drupal::service('meck_page_feedback.storage')->purge($days);
+    $state->set('meck_page_feedback.purge_last', $now);
+    if ($deleted) {
+      \Drupal::logger('meck_page_feedback')->notice('Deleted @n page feedback responses older than @d days.', ['@n' => $deleted, '@d' => $days]);
+    }
+  }
+
+  $to = trim((string) $config->get('digest_email'));
+  if ($config->get('digest_enabled') && $to !== '') {
+    $last = (int) $state->get('meck_page_feedback.digest_last', 0);
+    if ($now - $last >= 7 * 86400 - 3600) {
+      $state->set('meck_page_feedback.digest_last', $now);
+      \Drupal::service('plugin.manager.mail')->mail('meck_page_feedback', 'digest', $to, \Drupal::languageManager()->getDefaultLanguage()->getId(), [
+        'from' => $now - 7 * 86400,
+        'to' => $now,
+      ]);
+    }
+  }
+}
+
+/**
+ * Implements hook_mail().
+ */
+function meck_page_feedback_mail(string $key, array &$message, array $params): void {
+  if ($key !== 'digest') {
+    return;
+  }
+  /** @var \Drupal\meck_page_feedback\FeedbackStorage $storage */
+  $storage = \Drupal::service('meck_page_feedback.storage');
+  $config = \Drupal::config('meck_page_feedback.settings');
+  $threshold = (int) $config->get('threshold');
+  $min = (int) $config->get('min_responses');
+  $filters = ['from' => $params['from'], 'to' => $params['to']];
+  $totals = $storage->totals($filters);
+  $percent = FeedbackStorage::percent($totals['yes'], $totals['responses']);
+  $site = (string) \Drupal::config('system.site')->get('name');
+  $message['subject'] = t('Page feedback this week: @n responses, @p helpful (@site)', [
+    '@n' => $totals['responses'],
+    '@p' => $percent === NULL ? '—' : $percent . '%',
+    '@site' => $site,
+  ]);
+  $lines = [];
+  $lines[] = t('Responses: @n (Yes @y, No @no). Comments: @c.', ['@n' => $totals['responses'], '@y' => $totals['yes'], '@no' => $totals['no'], '@c' => $totals['comments']]);
+  $flagged = array_filter($storage->summaryAll($filters, 200), static fn ($r) => $r['responses'] >= $min && $r['percent'] < $threshold);
+  if ($flagged) {
+    $lines[] = '';
+    $lines[] = t('Pages below @t% helpful:', ['@t' => $threshold]);
+    foreach (array_slice($flagged, 0, 15) as $row) {
+      $lines[] = '- ' . $row['path'] . ': ' . $row['percent'] . '% (' . $row['responses'] . ')';
+    }
+  }
+  $lines[] = '';
+  $lines[] = t('Full report: @url', ['@url' => Url::fromRoute('meck_page_feedback.report', [], ['absolute' => TRUE])->toString()]);
+  $lines[] = t('Turn this email off on the Page feedback settings page.');
+  // The digest holds counts and paths only, never comment text.
+  $message['body'] = array_map('strval', $lines);
+}

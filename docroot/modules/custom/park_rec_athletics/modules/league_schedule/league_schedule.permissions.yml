@@ -1,0 +1,13 @@
+administer leagues:
+  title: 'Administer leagues'
+  description: 'Create, edit, publish and delete leagues, teams and schedules; build schedules; set scorekeeper limits; enter and correct any score; seed tournaments from standings.'
+  restrict access: true
+manage league scores:
+  title: 'Manage league scores'
+  description: 'Enter and correct scores in leagues allowed by the person''s sport and age group limits.'
+edit league game schedule:
+  title: 'Edit league game date, time and court'
+  description: 'Change the date, time and court of games in allowed leagues. Needs "Manage league scores".'
+view league change log:
+  title: 'View league change log'
+  description: 'See who changed what, and when, in allowed leagues.'

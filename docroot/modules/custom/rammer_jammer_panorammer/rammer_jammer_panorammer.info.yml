@@ -1,0 +1,11 @@
+name: 'Rammer Jammer Panorammer'
+type: module
+description: 'Accessible, responsive panoramic / 360° image viewer: a Single Directory Component, an image field formatter and a media reference formatter (core Image media and Acquia DAM / Widen images with download and sync). Powered by the vendored Pannellum 2.5.6 library (MIT).'
+package: Media
+core_version_requirement: ^10.3 || ^11
+dependencies:
+  - meck_component_base:meck_component_base (>=1.4.2)
+  - meck_colors:meck_colors (>=1.0.2)
+  - drupal:image
+configure: rammer_jammer_panorammer.settings
+version: '1.2.12'

@@ -1,0 +1,35 @@
+{% if display_id == 'block_1' %}
+  {{ title_prefix }}
+  {{ title }}
+  {{ title_suffix }}
+
+  {% if header %}
+    {{ header }}
+  {% endif %}
+
+  {% if rows -%}
+    {% include '@organisms/news-listing/news-listing.twig' with {items: news_listing} only %}
+  {% elseif empty -%}
+    {{ empty }}
+  {% endif %}
+
+  {{ pager }}
+
+  {% if footer %}
+    {{ footer }}
+  {% endif %}
+{% elseif display_id == 'block_2' or display_id == 'block_3' %}
+  <div class="meckco-latest-news">
+    {% include '@organisms/latest-news/_latest-news-views.twig' with
+    { items: news_listing,
+    display_id: display_id,
+    header: header,
+    link_url: link_url,
+    link_title: link_title,
+    display_images: display_images,
+    display_title: display_title,
+    component_title : component_title
+    }
+    only %}
+  </div>
+{% endif %}

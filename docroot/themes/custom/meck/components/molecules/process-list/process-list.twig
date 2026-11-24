@@ -1,0 +1,15 @@
+<ol class="usa-process-list">
+  {% for item in processListItems %}
+    <li class="usa-process-list__item {{ item.classNames }}">
+       {% if item.heading %}
+         <{{ item.heading.headingType }} class="usa-process-list__heading {{ item.heading.classNames }}">
+  {{ item.heading.headingText }}
+         </{{ item.heading.headingType }}>
+         {{ item.text }}
+         {% else %}
+         <p class="usa-process-list__heading">{{ item.text }}</p>
+      {% endif %}
+
+    </li>
+  {% endfor %}
+</ol>

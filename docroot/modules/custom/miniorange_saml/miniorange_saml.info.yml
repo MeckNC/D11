@@ -1,0 +1,10 @@
+name: 'miniOrange SAML Service Provider [Enterprise]'
+type: module
+package: miniOrange
+core: 8.x
+core_version_requirement: ^8 || ^9 || ^10 || ^11
+description: 'Login to Drupal site through an external IdP using the SAML 2.0 Protocol'
+configure: miniorange_saml.customer_setup
+version: 40.7.4
+project: 'miniorange_saml'
+datestamp: 1713177197

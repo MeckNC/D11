@@ -1,0 +1,64 @@
+uuid: e65a7966-3afa-4ac9-b7a7-0473805fed60
+langcode: en
+status: true
+dependencies:
+  module:
+    - acquia_cms_common
+third_party_settings:
+  acquia_cms_common:
+    workflow_id: editorial
+    workflow_transitions:
+      - review
+_core:
+  default_config_hash: zvvO6CYe5XkstBc3TkRikr6aaJ_JOfJr1dlolxsGDnk
+id: transition_to_review_ada
+label: 'Transition to Review: ADA'
+format: plain_text
+subject: '[node:title]: ADA and Web Governance Review Request'
+recipient_types:
+  author:
+    id: author
+    provider: workbench_email
+    status: false
+    settings: {  }
+  email:
+    id: email
+    provider: workbench_email
+    status: false
+    settings:
+      fields: {  }
+  entity_reference_user:
+    id: entity_reference_user
+    provider: workbench_email
+    status: false
+    settings:
+      fields: {  }
+  fixed_email:
+    id: fixed_email
+    provider: workbench_email
+    status: true
+    settings:
+      recipients: 'leo.caplanides@mecklenburgcountync.gov, mike.taylor@mecklenburgcountync.gov'
+  last_revision_author:
+    id: last_revision_author
+    provider: workbench_email
+    status: false
+    settings: {  }
+  role:
+    id: role
+    provider: workbench_email
+    status: false
+    settings:
+      roles: {  }
+  roles_with_access:
+    id: roles_with_access
+    provider: workbench_email
+    status: false
+    settings:
+      roles: {  }
+bundles: {  }
+body:
+  value: "<p>Please provide <strong>ADA and Web Governance Review</strong> for the following content:<br />\r\n<br />\r\n<strong>[node:title]</strong> - Edited on [node:changed].</p>\r\n\r\n<p>Once approved please publish or schedule content.</p>\r\n\r\n<p>You can review this content at:&nbsp;<br />\r\n<a href=\"[node:edit-url]\">[node:title]</a></p>\r\n"
+  format: filtered_html
+replyTo: ''
+transitions: {  }

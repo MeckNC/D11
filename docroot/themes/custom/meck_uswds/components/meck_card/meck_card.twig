@@ -1,0 +1,93 @@
+{#
+/**
+ * @file
+ * Meck card SDC (meck_uswds:meck_card): one listing card (events, news,
+ * services, parks, facilities, departments). The title link is the only
+ * link; its ::after covers the card so the whole card is a large target
+ * without nesting links. The only copy of this markup;
+ * templates/content/meck-card.html.twig includes it.
+ *
+ * Props (all optional except title):
+ * - title, url, heading_level (2-6, default 3)
+ * - image_src, image_alt (alt defaults to "" because the title names the card)
+ * - date (any value Twig's date filter reads), date_icon
+ * - eyebrow: a short category line
+ * - category_name, category_style: Event bar name and palette-derived style
+ * - summary: plain text (tags are stripped)
+ * - location, location_icon; type: e.g. "Event"
+ * - amenity_{1-7}_term_name, amenity_{1-7}_icon
+ * - modifier: extra class suffix, e.g. 'event'
+ *
+ * Twig callers may instead pass `category` ({name, style}) and `amenities`
+ * ([{term_name, icon}]); when set, they win over the flat props. Flat-prop
+ * amenities with an empty name are skipped.
+ */
+#}
+{% if category is not defined or category is empty %}
+  {% set category = {name: category_name ?? '', style: category_style ?? ''} %}
+{% endif %}
+{% if amenities is not defined or amenities is empty %}
+  {% set amenities = [
+    {term_name: amenity_1_term_name ?? '', icon: amenity_1_icon ?? ''},
+    {term_name: amenity_2_term_name ?? '', icon: amenity_2_icon ?? ''},
+    {term_name: amenity_3_term_name ?? '', icon: amenity_3_icon ?? ''},
+    {term_name: amenity_4_term_name ?? '', icon: amenity_4_icon ?? ''},
+    {term_name: amenity_5_term_name ?? '', icon: amenity_5_icon ?? ''},
+    {term_name: amenity_6_term_name ?? '', icon: amenity_6_icon ?? ''},
+    {term_name: amenity_7_term_name ?? '', icon: amenity_7_icon ?? ''},
+  ]|filter(a => (a.term_name ~ '')|trim is not empty) %}
+{% endif %}
+{% set h = heading_level|default(3) %}
+{% set h = h in [2, 3, 4, 5, 6, '2', '3', '4', '5', '6'] ? h : 3 %}
+{% set is_event = modifier == 'event' %}
+{% set image_src = is_event ? null : image_src|default(null) %}
+<div class="meck-card{{ modifier ? ' meck-card--' ~ modifier }}{{ image_src ? ' meck-card--has-image' }}"{% if is_event and category.style %} style="{{ category.style }}"{% endif %}>
+  {% if is_event and category.name %}
+    <p class="meck-card__category">{{ category.name }}</p>
+  {% endif %}
+  {% if image_src %}
+    <div class="meck-card__media">
+      <img src="{{ image_src }}" alt="{{ image_alt|default('') }}" loading="lazy">
+    </div>
+  {% endif %}
+  <div class="meck-card__body">
+    {% if date and not is_event %}
+      <p class="meck-card__date">{{ date_icon }}{{ include('meck_uswds:meck_content', {value: date}, with_context = false) }}</p>
+    {% endif %}
+    {% if eyebrow %}
+      <p class="meck-card__eyebrow">{{ eyebrow }}</p>
+    {% endif %}
+    <h{{ h }} class="meck-card__title">
+      {%- if url -%}
+        <a class="meck-card__link" href="{{ url }}">{{ title }}</a>
+      {%- else -%}
+        {{ title }}
+      {%- endif -%}
+    </h{{ h }}>
+    {% if is_event and (date or location) %}
+      <div class="meck-card__event-meta">
+        {% if date %}
+          <p class="meck-card__date">{{ date_icon }}{{ include('meck_uswds:meck_content', {value: date}, with_context = false) }}</p>
+        {% endif %}
+        {% if location %}
+          <p class="meck-card__location">{{ location_icon }}<span>{{ location }}</span></p>
+        {% endif %}
+      </div>
+    {% elseif location %}
+      <p class="meck-card__location">{{ location_icon }}<span>{{ location }}</span></p>
+    {% endif %}
+    {% if summary %}
+      <p class="meck-card__summary">{{ summary|striptags|trim }}</p>
+    {% endif %}
+    {% if amenities %}
+      <ul class="meck-amenity-icons" aria-label="{{ 'Amenities'|t }}">
+        {% for amenity in amenities %}
+          <li class="meck-amenity-icons__item">{{ amenity.icon }}<span class="usa-sr-only">{{ amenity.term_name }}</span></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% if type %}
+      <p class="meck-card__type">{{ type }}</p>
+    {% endif %}
+  </div>
+</div>

@@ -1,0 +1,4 @@
+administer meck ordinance:
+  title: 'Administer ordinance settings'
+  description: 'Change the site-wide official version note and ordinance display settings.'
+  restrict access: true

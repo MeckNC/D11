@@ -1,0 +1,77 @@
+{#
+/**
+ * @file
+ * Claude B: news_listing (Item 8.5). Rows come from Codex B's news_listing
+ * array (url, title, summary, date, newsCategory, image.src).
+ * block_1: a result list. block_2 / block_3: latest-news cards in two or
+ * three columns with an optional component title and "view all" link.
+ */
+#}
+{% set is_cards = display_id in ['block_2', 'block_3'] %}
+{% set has_title = is_cards and display_title and (component_title|length or header) %}
+{% set title_tag = component_title_tag in [2, 3, 4, 5, 6, '2', '3', '4', '5', '6'] ? component_title_tag : 2 %}
+{% set teaser_tag = teaser_title_tag in [2, 3, 4, 5, 6, '2', '3', '4', '5', '6'] ? teaser_title_tag : (has_title ? 3 : 2) %}
+<div{{ attributes.addClass('meck-listing', 'meck-listing--news', 'meck-listing--' ~ display_id|clean_class, dom_id ? 'js-view-dom-id-' ~ dom_id, is_cards ? 'meckco-latest-news') }}>
+  {{ title_prefix }}
+  {{ title }}
+  {{ title_suffix }}
+  {% if is_cards %}
+    {% if has_title %}
+      <div class="meck-listing__header">
+        {% if component_title|length %}
+          <h{{ title_tag }} class="meck-listing__title">{{ component_title }}</h{{ title_tag }}>
+        {% else %}
+          {{ header }}
+        {% endif %}
+      </div>
+    {% endif %}
+  {% elseif header %}
+    <div class="meck-listing__header">{{ header }}</div>
+  {% endif %}
+  {% if news_listing is not empty %}
+    {% if is_cards %}
+      <ul class="meck-card-list meck-card-list--cols-{{ display_id == 'block_2' ? 2 : 3 }}">
+        {% for item in news_listing %}
+          {% if item.title %}
+            <li class="meck-card-list__item">
+              {% include '@meck_uswds/content/meck-card.html.twig' with {
+                modifier: 'news',
+                title: item.title,
+                url: item.url,
+                heading_level: teaser_tag,
+                date: item.date,
+                date_icon: meck_icons.calendar|default(null),
+                eyebrow: item.newsCategory,
+                image_src: display_images ? item.image.src|default(null) : null,
+              } only %}
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    {% else %}
+      <ul class="meck-result-list">
+        {% for item in news_listing %}
+          {% if item.title %}
+            <li class="meck-result-list__item">
+              <h2 class="meck-result-list__title"><a href="{{ item.url }}">{{ item.title }}</a></h2>
+              {% if item.summary %}<p class="meck-result-list__summary">{{ item.summary|striptags|trim }}</p>{% endif %}
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% elseif empty %}
+    <div class="meck-listing__empty">{{ empty }}</div>
+  {% endif %}
+  {% if is_cards %}
+    {% if news_listing is not empty %}
+      {% set l_title = link_url and link_title ? link_title : 'View all news'|t %}
+      {% set l_url = link_url and link_title ? link_url : '/news' %}
+      <p class="meck-listing__more"><a class="meck-more-link" href="{{ l_url }}">{{ l_title }}</a></p>
+    {% endif %}
+  {% else %}
+    {{ pager }}
+    {{ more }}
+    {% if footer %}<div class="meck-listing__footer">{{ footer }}</div>{% endif %}
+  {% endif %}
+</div>

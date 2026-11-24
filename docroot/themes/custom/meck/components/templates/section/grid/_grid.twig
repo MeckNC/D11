@@ -1,0 +1,79 @@
+{% extends "@templates/section/_section.twig" %}
+
+{% block content %}
+  {% block layout_prefix %}{% endblock layout_prefix %}
+
+    {% for item in gridRows %}
+      {% set loop1 = loop.index %}
+      <div class="grid-row grid-gap">
+        {% for col in item.gridColumns %}
+          {% set loop2 = loop.index %}
+          <div class="inner-children
+          {{ col.mobileWidth? 'grid-col'~col.mobileWidth }}
+          {{ col.desktopWidth? 'desktop:grid-col'~col.desktopWidth }}
+          {{ col.widescreenWidth? 'widescreen:grid-col'~col.widescreenWidth }}
+          {{ col.offset? 'grid-offset-'~col.offset }}">
+            {% if loop1 == 1 %}
+              {% if loop2 == 1 %}
+                {% block grid_1_1 %}{% endblock %}
+              {% elseif loop2 == 2 %}
+                {% block grid_1_2 %}{% endblock %}
+              {% elseif loop2 == 3 %}
+                {% block grid_1_3 %}{% endblock %}
+              {% elseif loop2 == 4 %}
+                {% block grid_1_4 %}{% endblock %}
+              {% elseif loop2 == 5 %}
+                {% block grid_1_5 %}{% endblock %}
+              {% elseif loop2 == 6 %}
+                {% block grid_1_6 %}{% endblock %}
+              {% endif %}
+              {% elseif loop1 == 2 %}
+                {% if loop2 == 1 %}
+                  {% block grid_2_1 %}{% endblock %}
+                {% elseif loop2 == 2 %}
+                  {% block grid_2_2 %}{% endblock %}
+                {% elseif loop2 == 3 %}
+                  {% block grid_2_3 %}{% endblock %}
+                {% elseif loop2 == 4 %}
+                  {% block grid_2_4 %}{% endblock %}
+                {% elseif loop2 == 5 %}
+                  {% block grid_2_5 %}{% endblock %}
+                {% elseif loop2 == 6 %}
+                  {% block grid_2_6 %}{% endblock %}
+                {% endif %}
+              {% elseif loop1 == 3 %}
+                {% if loop2 == 1 %}
+                  {% block grid_3_1 %}{% endblock %}
+                {% elseif loop2 == 2 %}
+                  {% block grid_3_2 %}{% endblock %}
+                {% elseif loop2 == 3 %}
+                  {% block grid_3_3 %}{% endblock %}
+                {% elseif loop2 == 4 %}
+                  {% block grid_3_4 %}{% endblock %}
+                {% elseif loop2 == 5 %}
+                  {% block grid_3_5 %}{% endblock %}
+                {% elseif loop2 == 6 %}
+                  {% block grid_3_6 %}{% endblock %}
+                {% endif %}
+              {% elseif loop1 == 4 %}
+                {% if loop2 == 1 %}
+                  {% block grid_4_1 %}{% endblock %}
+                {% elseif loop2 == 2 %}
+                  {% block grid_4_2 %}{% endblock %}
+                {% elseif loop2 == 3 %}
+                  {% block grid_4_3 %}{% endblock %}
+                {% elseif loop2 == 4 %}
+                  {% block grid_4_4 %}{% endblock %}
+                {% elseif loop2 == 5 %}
+                  {% block grid_4_5 %}{% endblock %}
+                {% elseif loop2 == 6 %}
+                  {% block grid_4_6 %}{% endblock %}
+                {% endif %}
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% endfor %}
+
+  {% block layout_suffix %}{% endblock layout_suffix %}
+{% endblock %}

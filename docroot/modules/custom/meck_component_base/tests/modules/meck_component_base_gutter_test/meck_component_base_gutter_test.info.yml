@@ -1,0 +1,8 @@
+name: 'Meck component base gutter test'
+type: module
+description: 'Test blocks for the 1.5.4 block gutter (GutterKernelTest).'
+package: Testing
+hidden: true
+core_version_requirement: ^10.3 || ^11
+dependencies:
+  - meck_component_base:meck_component_base

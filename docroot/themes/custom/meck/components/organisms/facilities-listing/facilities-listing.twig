@@ -1,0 +1,19 @@
+{% extends '@templates/section/one/_one.twig' %}
+
+{% block column_one_content %}
+  {{ attach_library('meck/expandable-button') }}
+  {{ attach_library('meck/card-js') }}
+
+  {% if category_name is defined and  category_name is not null %}
+    <div class="grid-row grid-gap">
+      <div class="grid-col-12 meckco-facilities-listing-cateogry-title">
+        {% include '@atoms/subheading/subheading.twig' with {heading:2, text: category_name, highlight: category_highlight, link: {url: url, title:category_name}} only %}
+      </div>
+    </div>
+  {% endif %}
+  <div class="grid-row grid-gap">
+    <div class="grid-col-12 meckco-facilities-listing-cards meckco-facility-per-department-listing-cards">
+      {% include '@organisms/facilities-listing/_facility-cards.twig' with {items: facilities} only %}
+    </div>
+  </div>
+{% endblock %}

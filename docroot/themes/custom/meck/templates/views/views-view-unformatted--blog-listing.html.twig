@@ -1,0 +1,9 @@
+  <div class="meckco-latest-blogs">
+    {% include '@organisms/latest-blogs/_latest-blogs-views.twig' with
+    { items: blog_listing,
+    display_id: display_id,
+    header: header,
+    link_url: link_url,
+    link_title: link_title}
+    only %}
+  </div>

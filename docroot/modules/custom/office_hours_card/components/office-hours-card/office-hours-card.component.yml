@@ -1,0 +1,29 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: 'Office hours card'
+status: stable
+description: 'Office contact details and weekly hours with an Open now / Closing soon / Closed / Closed today (holiday) badge worked out in the browser (Eastern time). Single card (map on the left, or across the top on narrow screens), compact sidebar or multi-location grid with filters. Without JavaScript the hours table shows.'
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once
+props:
+  type: object
+  required: [id, variant, locations]
+  properties:
+    bar_style: { type: string, pattern: '^(--[a-z-]+: var\(--meck-[a-z0-9-]+, #[0-9a-f]{6}\)(; )?)*$', description: 'Card top bar color (1.3.6); empty for the default. Since the theme-independent roles release it may also carry --meck-block-* variables for palette picks.' }
+    id: { type: string }
+    title: { type: string }
+    title_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    heading_classes: { type: string }
+    sub_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    intro: { type: string }
+    variant: { type: string, enum: ['single', 'compact', 'grid'] }
+    background_class: { type: string }
+    locations: { type: array, description: 'hid, name, town, street, city, directions (url, new_tab, text, sr, classes, style; or null), phone, phone_href, email, tty, tty_href, tty_suffix, fax, notes, url, details, rows, summary, week, closed_days (JSON list of [start, end, name, kind]; feeds the status badge only), map (only when a map shows; type google: src, title, click_to_load, load_classes, load_style; type image: image, title), map_description' }
+    name_is_title: { type: boolean }
+    towns: { type: array }
+    show_filter: { type: boolean }
+    show_open_only: { type: boolean }
+    full_hours: { type: ['object', 'null'] }
+    soon: { type: integer }
+    labels: { type: object }

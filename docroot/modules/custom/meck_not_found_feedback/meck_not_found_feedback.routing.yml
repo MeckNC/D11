@@ -1,0 +1,64 @@
+meck_not_found_feedback.submit:
+  path: '/meck-404/submit'
+  defaults:
+    _controller: '\Drupal\meck_not_found_feedback\Controller\SubmitController::submit'
+  methods: [POST]
+  requirements:
+    # Anyone can send. Signed-in users (who have a session) must send the
+    # X-CSRF-Token header from /session/token, like core REST.
+    _access: 'TRUE'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    no_cache: TRUE
+
+meck_not_found_feedback.report:
+  path: '/admin/reports/broken-links'
+  defaults:
+    _controller: '\Drupal\meck_not_found_feedback\Controller\ReportController::report'
+    _title: 'Broken links (404 feedback)'
+  requirements:
+    _permission: 'view 404 feedback'
+  options:
+    _admin_route: TRUE
+
+meck_not_found_feedback.export:
+  path: '/admin/reports/broken-links/export'
+  defaults:
+    _controller: '\Drupal\meck_not_found_feedback\Controller\ReportController::export'
+  requirements:
+    _permission: 'view 404 feedback'
+  options:
+    _admin_route: TRUE
+    no_cache: TRUE
+
+meck_not_found_feedback.detail:
+  path: '/admin/reports/broken-links/url/{hash}'
+  defaults:
+    _controller: '\Drupal\meck_not_found_feedback\Controller\ReportController::detail'
+    _title: 'Broken link detail'
+  requirements:
+    _permission: 'view 404 feedback'
+    hash: '[a-f0-9]{32}'
+  options:
+    _admin_route: TRUE
+
+meck_not_found_feedback.detail_export:
+  path: '/admin/reports/broken-links/url/{hash}/export'
+  defaults:
+    _controller: '\Drupal\meck_not_found_feedback\Controller\ReportController::detailExport'
+  requirements:
+    _permission: 'view 404 feedback'
+    hash: '[a-f0-9]{32}'
+  options:
+    _admin_route: TRUE
+    no_cache: TRUE
+
+meck_not_found_feedback.settings:
+  path: '/admin/config/content/404-feedback'
+  defaults:
+    _form: '\Drupal\meck_not_found_feedback\Form\SettingsForm'
+    _title: 'Page not found feedback settings'
+  requirements:
+    _permission: 'administer 404 feedback'
+  options:
+    _admin_route: TRUE

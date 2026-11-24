@@ -1,0 +1,81 @@
+.text-banner {
+  text-align: center;
+  border: 0;
+  border-radius: px-to-rem(12);
+
+  &__container {
+    padding: px-to-rem(0) px-to-rem(72) px-to-rem(72) px-to-rem(72);
+    @include at-media-max(desktop) {
+      padding: px-to-rem(0) px-to-rem(16) px-to-rem(64) px-to-rem(16);
+    }
+  }
+
+  p {
+    color: #4D4D4D;
+    font-size: px-to-rem(20);
+    margin-bottom: 0;
+    margin-top: 0;
+    @include at-media-max(desktop) {
+      font-size: px-to-rem(16);
+      letter-spacing: 0.16px;
+    }
+  }
+
+  &__header {
+    h3 {
+      margin-top: px-to-rem(99);
+      margin-bottom: px-to-rem(20);
+      @include at-media-max(desktop) {
+        font-size: px-to-rem(28);
+        letter-spacing: 0.28px;
+        line-height: px-to-rem(36);
+        margin-top: px-to-rem(84);
+        margin-bottom: px-to-rem(9);
+      }
+    }
+  }
+
+  &__text {
+    @include at-media-max(desktop) {
+      padding-left: px-to-rem(18);
+      padding-right: px-to-rem(18);
+    }
+  }
+
+  .meckco-highlight {
+    @include highlight-above($width: 80%, $height: 3px, $gap: px-to-rem(28));
+    margin-top: px-to-rem(56);
+
+    &:before {
+      width: 69.7%;
+      max-width: px-to-rem(274);
+      border-radius: px-to-rem(12);
+    }
+  }
+
+  &__contact {
+    padding-top: 0;
+    p {
+      font-size: px-to-rem(18);
+      color: $meckco-text-color;
+      letter-spacing: 0.18px;
+      @include at-media-max(desktop) {
+        font-size: px-to-rem(14);
+        letter-spacing: 0.14px;
+        line-height: px-to-rem(21);
+      }
+    }
+  }
+
+  &--card_tag {
+    position: absolute;
+    top: px-to-rem(6);
+    right: 0;
+    opacity: 1;
+  }
+
+  .usa-tag {
+    padding: px-to-rem(8) px-to-rem(20) px-to-rem(12) px-to-rem(20);
+    border-radius: 0 px-to-rem(12);
+  }
+}

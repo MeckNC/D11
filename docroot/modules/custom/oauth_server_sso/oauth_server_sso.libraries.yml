@@ -1,0 +1,38 @@
+oauth_server_sso.admin:
+  version: VERSION
+  css:
+    layout:
+      css/oauth_server_sso.admin.css: {}
+      css/oauth_server_sso_lice.css: {}
+
+oauth_server_sso.style_settings:
+  version: VERSION
+  css:
+    layout:
+      css/oauth_server_sso.style_settings.css: {}
+
+oauth_server_sso.main:
+  version: VERSION
+  css:
+    layout:
+      css/oauth_server_sso.main.css: {}
+
+miniorange_oauth_copy.icon:
+  version: VERSION
+  js:
+    js/addCopyIcon.js: {}
+
+oauth_server_sso.attributes:
+  version: VERSION
+  js:
+    js/addAttributes.js: {}
+
+oauth_server_sso.authorization_prompt_error:
+  version: VERSION
+  css:
+    layout:
+      css/AuthorizationPromptError.css: {}
+  js:
+    js/AuthorizationPromptError.js: { }
+    dependencies:
+      - core/jquery

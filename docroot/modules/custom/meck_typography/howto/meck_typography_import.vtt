@@ -1,0 +1,57 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:05.373
+The Import tab brings in a file made by
+the Export tab.
+
+3
+00:00:05.573 --> 00:00:10.292
+You always see a preview first, and
+nothing changes until you apply it.
+
+4
+00:00:11.533 --> 00:00:13.207
+Choose the JSON file.
+
+5
+00:00:13.407 --> 00:00:18.747
+In this example, I use a sample file where
+one style note is different.
+
+6
+00:00:19.933 --> 00:00:24.663
+Leave Also remove turned off, so nothing
+on this site is deleted.
+
+7
+00:00:24.863 --> 00:00:26.905
+Then choose Preview import.
+
+8
+00:00:28.267 --> 00:00:32.109
+The preview lists what would be added,
+changed or left alone.
+
+9
+00:00:32.309 --> 00:00:36.989
+Here, one text style would change, and
+everything else is the same.
+
+10
+00:00:38.333 --> 00:00:40.672
+If it looks right, choose Apply import.
+
+11
+00:00:40.872 --> 00:00:44.405
+If not, choose Cancel, and nothing
+changes.
+
+12
+00:00:44.605 --> 00:00:45.756
+I'll cancel this one.
+

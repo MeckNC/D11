@@ -1,0 +1,227 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for League Schedule & Standings.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_schema().
+ */
+function league_schedule_schema(): array {
+  $int = static fn(string $description = '', int $default = 0): array => [
+    'type' => 'int',
+    'not null' => TRUE,
+    'default' => $default,
+    'description' => $description,
+  ];
+  $uint = static fn(string $description = ''): array => [
+    'type' => 'int',
+    'unsigned' => TRUE,
+    'not null' => TRUE,
+    'default' => 0,
+    'description' => $description,
+  ];
+  $varchar = static fn(int $length, string $default = '', string $description = ''): array => [
+    'type' => 'varchar',
+    'length' => $length,
+    'not null' => TRUE,
+    'default' => $default,
+    'description' => $description,
+  ];
+
+  $schema['league_schedule_league'] = [
+    'description' => 'Leagues (one season of one sport and age group).',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'name' => $varchar(255, '', 'Plain-text league name.'),
+      'sport_tid' => $uint('pr_sport term ID.'),
+      'age_group_tid' => $uint('pr_age_group term ID.'),
+      'season_tid' => $uint('pr_season term ID.'),
+      'courts' => [
+        'type' => 'text',
+        'size' => 'normal',
+        'not null' => FALSE,
+        'description' => 'JSON list of court term IDs (children of pr_facility terms) this league plays on.',
+      ],
+      'standings_style' => $varchar(16, 'games_back', 'games_back or points.'),
+      'ties_allowed' => ['type' => 'int', 'size' => 'tiny', 'not null' => TRUE, 'default' => 0],
+      'tiebreak' => $varchar(32, 'win_pd_pa', 'Tiebreak rule machine name.'),
+      'game_length' => $uint('Game length in minutes for court overlap checks; 0 uses the sport default.'),
+      'status' => $varchar(16, 'draft', 'draft, published or completed (season over, still public).'),
+      'archived' => $int('Time the league was archived (hidden from the public); 0 when active.'),
+      'archived_by' => $uint('User who archived the league.'),
+      'settings' => [
+        'type' => 'text',
+        'size' => 'normal',
+        'not null' => FALSE,
+        'description' => 'JSON: schedule builder settings and skip dates.',
+      ],
+      'scores_changed' => $int('Time of the last score change (for the Updated line).'),
+      'created' => $int(),
+      'changed' => $int(),
+      'uid' => $uint('Creator user ID.'),
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'sport' => ['sport_tid'],
+      'age_group' => ['age_group_tid'],
+      'season' => ['season_tid'],
+      'status' => ['status'],
+      'archived' => ['archived'],
+    ],
+  ];
+
+  $schema['league_schedule_team'] = [
+    'description' => 'Teams in a league.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'league_id' => $uint(),
+      'name' => $varchar(128, '', 'Plain-text team name.'),
+      'weight' => $int(),
+    ],
+    'primary key' => ['id'],
+    'indexes' => ['league' => ['league_id', 'weight']],
+  ];
+
+  $schema['league_schedule_game'] = [
+    'description' => 'Scheduled league games and their scores.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'league_id' => $uint(),
+      'round' => $uint('Round number from the builder (0 = added by hand).'),
+      'game_date' => $varchar(10, '', 'Y-m-d'),
+      'game_time' => $varchar(5, '', 'H:i (24 hour)'),
+      'court_tid' => $uint('Court term ID (child of a pr_facility term), 0 = none.'),
+      'home_team' => $uint('Team ID.'),
+      'away_team' => $uint('Team ID.'),
+      'home_score' => ['type' => 'int', 'not null' => FALSE, 'description' => 'NULL until scored.'],
+      'away_score' => ['type' => 'int', 'not null' => FALSE, 'description' => 'NULL until scored.'],
+      'note' => $varchar(255, '', 'Plain-text public note, for example "Moved from Oct. 20, 2026".'),
+      'changed' => $int(),
+      'changed_by' => $uint(),
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'league' => ['league_id', 'game_date', 'game_time'],
+      'day' => ['game_date', 'game_time'],
+      'court' => ['court_tid'],
+    ],
+  ];
+
+  $schema['league_schedule_log'] = [
+    'description' => 'League change log.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'league_id' => $uint(),
+      'game_id' => $uint(),
+      'uid' => $uint(),
+      'created' => $int(),
+      'type' => $varchar(32, '', 'setup, teams, schedule, game, score, publish, seeding.'),
+      'summary' => $varchar(512, ''),
+      'changes' => [
+        'type' => 'text',
+        'size' => 'normal',
+        'not null' => FALSE,
+        'description' => 'JSON list of label/old/new.',
+      ],
+    ],
+    'primary key' => ['id'],
+    'indexes' => ['league' => ['league_id', 'created']],
+  ];
+  return $schema;
+}
+
+/**
+ * Implements hook_uninstall().
+ *
+ * Removes this module's permissions from the shared scorekeeper role; the
+ * role itself belongs to park_rec_athletics and stays.
+ */
+function league_schedule_uninstall(bool $is_syncing): void {
+  if ($is_syncing) {
+    return;
+  }
+  $role = \Drupal::entityTypeManager()->getStorage('user_role')->load('parks_rec_scorekeeper');
+  if ($role) {
+    foreach (_league_schedule_scorekeeper_permissions() as $permission) {
+      if ($role->hasPermission($permission)) {
+        $role->revokePermission($permission);
+      }
+    }
+    $role->save();
+  }
+  \Drupal::service('cache_tags.invalidator')->invalidateTags(['league_schedule_list', 'taxonomy_term_list']);
+}
+
+/**
+ * Adds a game length to leagues for the court overlap check.
+ */
+function league_schedule_update_10001(): string {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->fieldExists('league_schedule_league', 'game_length')) {
+    $schema->addField('league_schedule_league', 'game_length', [
+      'type' => 'int',
+      'unsigned' => TRUE,
+      'not null' => TRUE,
+      'default' => 0,
+      'description' => 'Game length in minutes for court overlap checks; 0 uses the sport default.',
+    ]);
+  }
+  \Drupal::cache('render')->deleteAll();
+  return (string) t('Leagues now have a game length. Existing leagues use their sport default (60 minutes unless set on Park and Rec Athletics Settings) until changed on the Setup tab.');
+}
+
+/**
+ * Adds the archived flag to leagues; renames the old "archived" status.
+ *
+ * 1.0.x status "archived" meant "season over, still public, not listed as
+ * active". In 1.1.0 that status is called "completed" (shown as "Season
+ * over"), and Archive is a separate flag that hides a league and its
+ * tournaments from the public. Existing "archived" leagues become
+ * "completed" and stay public, so nothing disappears from the site.
+ */
+function league_schedule_update_10002(): string {
+  $db = \Drupal::database();
+  $schema = $db->schema();
+  $spec = ['type' => 'int', 'not null' => TRUE, 'default' => 0];
+  if (!$schema->fieldExists('league_schedule_league', 'archived')) {
+    $schema->addField('league_schedule_league', 'archived', $spec + ['description' => 'Time the league was archived (hidden from the public); 0 when active.']);
+    $schema->addIndex('league_schedule_league', 'archived', ['archived'], ['fields' => ['archived' => $spec]]);
+  }
+  if (!$schema->fieldExists('league_schedule_league', 'archived_by')) {
+    $schema->addField('league_schedule_league', 'archived_by', $spec + ['unsigned' => TRUE, 'description' => 'User who archived the league.']);
+  }
+  $ids = $db->select('league_schedule_league', 'l')->fields('l', ['id'])->condition('status', 'archived')->execute()->fetchCol();
+  if ($ids) {
+    $db->update('league_schedule_league')->fields(['status' => 'completed'])->condition('id', $ids, 'IN')->execute();
+    $now = \Drupal::time()->getRequestTime();
+    foreach ($ids as $id) {
+      $db->insert('league_schedule_log')->fields([
+        'league_id' => (int) $id,
+        'game_id' => 0,
+        'uid' => 0,
+        'created' => $now,
+        'type' => 'publish',
+        'summary' => 'Update 1.1.0: status "Archived (public, not listed as active)" is now "Season over". The league is still public. To hide it, use Archive.',
+        'changes' => json_encode([['label' => 'Status', 'old' => 'Archived (public, not listed as active)', 'new' => 'Season over (public, not listed as active)']]),
+      ])->execute();
+    }
+  }
+  \Drupal::service('cache_tags.invalidator')->invalidateTags(['league_schedule_list']);
+  return (string) \Drupal::translation()->formatPlural(count($ids),
+    'Leagues can now be archived. 1 league with the old "Archived" status is now "Season over" and is still public.',
+    'Leagues can now be archived. @count leagues with the old "Archived" status are now "Season over" and are still public.');
+}
+
+/**
+ * Installs meck_component_base 1.2.0, the shared heading code.
+ */
+function league_schedule_update_10003(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_component_base')) {
+    \Drupal::service('module_installer')->install(['meck_component_base']);
+  }
+  return (string) t('The shared heading code (meck_component_base) is installed.');
+}

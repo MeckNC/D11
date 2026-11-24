@@ -1,0 +1,36 @@
+{% extends "@templates/section/card-container/card-container.html.twig" %}
+
+{% set row_two = [] %}
+{% set image = 'images/storybook/image-styles/277x177.png' %}
+{% for i in 1..20 %}
+  {% set c %}
+    {% include "@molecules/news-with-image/news-with-image.twig" with {
+      title: 'Women’s Advisory Board',
+      image: {
+        src: image,
+        alt: 'Some example alt text'
+      },
+      date: '2022-01-08',
+      link: {
+        url: '#',
+      },
+      itemType: 'event',
+      location: '<p>5841 Brookshire Blvd</p>',
+    } only %}
+  {% endset %}
+  {% set row_two = row_two|merge([c]) %}
+{% endfor %}
+
+{% set row_three = [] %}
+
+{% set region_attributes = {
+  'row_one': create_attribute(),
+  'row_two': create_attribute(),
+  'row_three': create_attribute(),
+} %}
+
+{% set content = {
+  'row_one': row_one,
+  'row_two': row_two,
+  'row_three': row_three,
+} %}

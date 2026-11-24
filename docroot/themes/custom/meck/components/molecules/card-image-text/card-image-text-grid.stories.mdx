@@ -1,0 +1,74 @@
+import {ArgsTable, Meta, Story, Canvas} from '@storybook/addon-docs';
+import demo from './_demo.twig';
+import component from '../../templates/section/card-container/card-container.section';
+import schemaToArgs from "../../../utils/schemaToArgs";
+export const controlArgs = schemaToArgs(component.schema);
+export const Template = (args) => demo({...args});
+
+<Meta title="Cards/Image text" component="Grid" argTypes={controlArgs}/>
+
+# Example
+
+A card container with Item text cards in it.
+
+<Canvas>
+  <Story
+    name="Grid"
+    args={{
+      bgColor: 'gradient-color-teal',
+      outerSpacing: 'sm',
+      mainContainer: {
+        width: '12',
+        outerSpacing: 'remove',
+        innerSpacing: 'remove',
+      },
+      header: 'center',
+      desktopDisplay: {
+        displayType: 'grid',
+        numberOfColumns: 4,
+        cardSpacing: '2',
+        cardAlignment: 'center',
+      },
+      mobileDisplay: {
+        displayType: 'slider',
+        slideWidth: '277',
+      },
+    }}
+    argTypes={controlArgs}
+  >
+    {Template.bind({})}
+  </Story>
+</Canvas>
+
+<ArgsTable story='Grid'/>
+
+## Recommended settings
+|                                     | Field                           | Value                   |
+|-------------------------------------|---------------------------------|-------------------------|
+| **Card container**                  |                                 |                         |
+|                                     | Background                      | A gradient              |
+| **Main content area**               |                                 |                         |
+|                                     | Content container width         | Full width (12 columns) |
+| **Tag**                             |                                 |                         |
+|                                     | None of these settings are used |                         |
+| **Desktop display for body region** |                                 |                         |
+|                                     | Display type                    | Grid                    |
+|                                     | Number of columns in each row   | 4                       |
+|                                     | Card spacing                    | Image text              |
+|                                     | Card alignment                  | Center                  |
+| **Mobile display for body region**  |                                 |                         |
+|                                     | Display type                    | Slider                  |
+|                                     | Slide width                     | Fixed width - 277px     |
+
+## Recommended content
+Recommended content for each region.
+
+**Header Region**
+- Subheader
+- Type: H2
+
+**Body Region**
+- 1-20 Image text cards
+
+**Footer Region**
+- None

@@ -1,0 +1,8 @@
+/**
+ * @file
+ * Block settings form: popular links table.
+ */
+.mnf-links-table { width: 100%; }
+.mnf-links-table td { vertical-align: top; }
+.mnf-links-table .form-item { margin: .25rem 0; }
+.mnf-links-table input.form-text, .mnf-links-table input.form-autocomplete { width: 100%; box-sizing: border-box; }

@@ -1,0 +1,44 @@
+.meckco-card-outer-wrapper--event-component {
+
+  .meckco-card {
+    &__event-component--item {
+      text-decoration: none;
+      padding: px-to-rem(24);
+      border-radius: px-to-rem(8);
+
+      &-title {
+        margin-top: px-to-rem(0);
+        margin-bottom: px-to-rem(0);
+        font-size: size('ui', '2xs');
+      }
+      time {
+        color: $meckco-text-color;
+        font-size: size('body', '3xs');
+      }
+    }
+    &__footer {
+      padding-left: 0;
+      padding-right: 0;
+      margin-top: px-to-rem(20);
+
+      [class^="meckco-card__footer-"] {
+          font-size: size('body', '3xs');
+          font-weight: font-weight('bold');
+      }
+
+      span {
+        color: $meckco-text-color;
+        display: inline !important;
+
+        .country {
+          display: none !important;
+        }
+      }
+      svg {
+        margin-left: 0;
+        font-size: size('ui', 'xs');
+      }
+    }
+  }
+
+}

@@ -1,0 +1,8 @@
+{% include '@molecules/card-person-content/card-person-content.twig' with {
+  image: content.field_image,
+  name: label.0['#context'].value,
+  link: {
+    url: url,
+  },
+  jobTitle: content.field_job_title,
+} only %}

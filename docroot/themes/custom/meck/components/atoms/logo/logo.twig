@@ -1,0 +1,9 @@
+{% set path = active_theme_path() ? '/' ~active_theme_path()~ '/' : '' %}
+{% set logoPath = path~'images/mecknc_logo_seal.svg' %}
+{% set logo = {src: logoPath, alt: 'Mecklenburg county logo'}|merge({srcref: logoImage.srcref}) %}
+
+<a href="https://www.mecknc.gov/" class="meckco-logo" title="Homepage" aria-label="Mecklenburg County home">
+  {% block logo %}
+    {% include '@atoms/image/image.twig' with logo %}
+  {% endblock %}
+</a>

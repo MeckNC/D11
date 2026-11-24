@@ -1,0 +1,12 @@
+<div class="meckco-latest-news">
+{% if layout == '2x2' %}
+  {% block news_layout_2 %}
+  {{ drupal_view('news_listing', 'block_2', news_categories|default('all'), facilities|default('all')) }}
+  {% endblock %}
+{% elseif layout == '3x2' %}
+  {% block news_layout_3 %}
+  {{ drupal_view('news_listing', 'block_3', news_categories|default('all'), facilities|default('all')) }}
+  {% endblock %}
+{% endif %}
+</div>
+

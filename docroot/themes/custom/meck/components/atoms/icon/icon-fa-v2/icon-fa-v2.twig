@@ -1,0 +1,36 @@
+{{ attach_library('meck/icon-fa-v2') }}
+
+{# Base classes #}
+{% set classes = [
+  'meckco-fa-icon',
+  'fa-' ~ faStyle,
+  'fa-' ~ faIcon
+] %}
+
+{# Size (optional) #}
+{% if faSize %}
+  {% set classes = classes|merge(['fa-' ~ faSize]) %}
+{% endif %}
+
+{# Color / styling logic #}
+{% if noLinkIconStyling not in ['icon-only','icon-bg-color','icon-bg-white'] and color %}
+  {% set classes = classes|merge(['meckco-' ~ color]) %}
+{% elseif noLinkIconStyling == 'icon-bg-color' and color %}
+  {% set classes = classes|merge(['meckco-card-bg-white', 'no-hover']) %}
+{% elseif noLinkIconStyling in ['icon-only','icon-bg-white'] and color %}
+  {% set classes = classes|merge(['meckco-card-fg-' ~ color, 'no-hover']) %}
+{% endif %}
+
+{# Extra classNames (space-separated string) #}
+{% if classNames %}
+  {% set classes = classes|merge(classNames|split(' ')) %}
+{% endif %}
+
+<i class="{{ classes|join(' ') }}" title="{{ title }}" aria-hidden="true"></i>
+{#
+  Hidden, empty SVG. The extlink module skips links that contain an <svg>, so
+  with the old Font Awesome SVG/JS method links wrapping an icon got no
+  external-link icon and kept their text as the accessible name. Keep that
+  behaviour now that icons are <i> web-font glyphs.
+#}
+<svg class="meckco-fa-extlink-guard" aria-hidden="true" focusable="false" width="0" height="0" style="display:none"></svg>

@@ -1,0 +1,5 @@
+job_listings.settings:
+  title: 'Job listings feed'
+  description: 'Connect the RSS, Atom or JSON feed of job openings.'
+  parent: system.admin_config_services
+  route_name: job_listings.settings

@@ -1,0 +1,35 @@
+# Changelog
+
+## 1.0.3
+
+- Use AP style for card dates, calendar labels and event times.
+- Format time ranges for the occurrence shown when its end is available.
+- Share the formatter and year-aware cache handling with the other listing.
+
+## 1.0.2
+
+- Show linked facilities followed by the event address. Remove inferred meeting types.
+
+## 1.0.1 (Nov 21, 2026)
+Public view only. No new fields, content types, views, Search API or other
+config; the module still installs no config.
+- Cards use only fields the Event type already has. Removed the
+  `field_event_location_type` idea and every line of code that read it.
+- Type bar: "In person" when the event has a street address (Location >
+  Address: Street address or Company) or a Facility (Location > Facility);
+  "Online" when it has neither. The Address field's default value
+  (Charlotte, NC, US) on its own is not a venue. No Hybrid: no field says it.
+- Location line: the street address, else the Facility titles, else
+  "Online"; then " | " and the Category (meeting type), as before.
+- "Display images" now works: an image area at the top of each card from
+  the event's existing Image field (field_image). No image, no image area.
+  Alt text is the media's own alt text, or empty (decorative); never the
+  file name.
+- New component setting "Card-grid columns": 2, 3 or 4 (default 3). Wide
+  screens use it; 64rem and below use 2 at most; 48rem and below (phones,
+  320px, 200% zoom) use 1. Long words wrap instead of clipping.
+- Grid view cards and the day list get the same image area.
+
+## 1.0.0 (Nov 20, 2026)
+- First release: Meck Events Listing Layout Builder block (Datum Events
+  component / Event listing settings, Figma event cards, List and Grid views).

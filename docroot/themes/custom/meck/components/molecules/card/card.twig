@@ -1,0 +1,42 @@
+{% if link.url %}
+  <a class="meckco-card__link-outer" href={{ link.url }}>
+{% endif %}
+
+<div class="usa-card__container meckco-card__container">
+  {% block header %}
+    <header class="usa-card__header meckco-card__header">
+      <time datetime={{ date }}>
+        {{ date|date('l, F j, Y') }}
+      </time>
+      {% include '@atoms/subheading/subheading.twig' with {heading: 3, text: title} only %}
+    </header>
+  {% endblock %}
+
+  <div class="usa-card__media meckco-card__media">
+    <div class="usa-card__img meckco-card__img">
+      {% set image = (image and image.0) ? image|merge({rendered: image.0}) : image %}
+      {% include '@atoms/image/image.twig' with image only %}
+    </div>
+  </div>
+  {% block body %}
+  {% endblock %}
+
+  {% block footer %}
+    <div class="usa-card__footer meckco-card__footer">
+      {% if location.online %}
+        {% include '@atoms/icon/icon-fa/icon-fa.twig' with {faIcon: 'display' , faStyle: 'solid'} only %}
+        <span>Online | </span>
+      {% elseif location.physicalLocation %}
+        {% include '@atoms/icon/icon-fa/icon-fa.twig' with {faIcon: 'location-dot' , faStyle: 'solid'} only %}
+        <span>{{ location.physicalLocation }} | </span>
+      {% else %}
+        {% include '@atoms/icon/icon-fa/icon-fa.twig' with {faIcon: 'newspaper' , faStyle: 'solid'} only %}
+      {% endif %}
+      {{ category|capitalize }}
+    </div>
+  {% endblock %}
+</div>
+
+{% if link.url %}
+  </a>
+{% endif %}

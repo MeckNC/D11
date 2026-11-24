@@ -1,0 +1,41 @@
+# One top-level "Annual budget" item (book-open icon, css/toolbar-icons.css),
+# like Athletics in park_rec_athletics. All links need the
+# "administer budget book" permission, so the menu hides for everyone else.
+# Since 1.1.0 the old "Budget book" link under Content is gone.
+meck_budget_book.admin:
+  title: 'Annual budget'
+  description: 'Budget years, chapter and agency workbooks, and publishing for the online budget book.'
+  route_name: meck_budget_book.admin.years
+  parent: system.admin
+  weight: -19
+meck_budget_book.admin.years:
+  title: 'Manage years'
+  description: 'Start, set up, review and publish budget years.'
+  route_name: meck_budget_book.admin.years
+  parent: meck_budget_book.admin
+  weight: 0
+meck_budget_book.admin.chapters:
+  title: 'Manage chapters'
+  description: 'Chapter page text and chapter workbooks for one year.'
+  route_name: meck_budget_book.admin.chapters
+  parent: meck_budget_book.admin
+  weight: 1
+meck_budget_book.admin.agencies:
+  title: 'Manage agencies'
+  description: 'Agency workbooks and focus areas for one year.'
+  route_name: meck_budget_book.admin.agencies
+  parent: meck_budget_book.admin
+  weight: 2
+# 1.6.0: Budget data source settings, under Annual budget and under
+# Configuration > Content authoring.
+meck_budget_book.admin.settings:
+  title: 'Budget data source'
+  description: 'Show budget data from this site, or from the budget site for the Department budget block.'
+  route_name: meck_budget_book.settings
+  parent: meck_budget_book.admin
+  weight: 9
+meck_budget_book.settings:
+  title: 'Budget data source'
+  description: 'Where the Department budget block gets its budget data: this site or the budget site.'
+  route_name: meck_budget_book.settings
+  parent: system.admin_config_content

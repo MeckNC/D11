@@ -1,0 +1,29 @@
+{
+  "query": "lastEditDate:[after 2022-06-07T00:00:00Z]",
+  "sort": "-created_date",
+  "query_explained": "Last Edit Date: is after 2022-06-07T00:00:00Z",
+  "sort_explained": "Created date (descending)",
+  "scroll_id": null,
+  "scroll_timeout": null,
+  "query_syntax_ok": true,
+  "include_archived": false,
+  "include_deleted": false,
+  "item_type": "asset",
+  "total_count": 1,
+  "offset": 0,
+  "limit": 10,
+  "items": [
+    {
+      "id": "a56fb261-8ad5-4e0d-8323-0e8a3659ed39",
+      "version_id": "4f656c07-6a08-47b3-9403-16082d2fcda8",
+      "external_id": "jwel87liro",
+      "filename": "bobsCarsAgileExercisesNew.pdf",
+      "created_date": "2021-08-21T13:58:45Z",
+      "last_update_date": "2022-06-07T11:32:59Z",
+      "file_upload_date": "2021-08-21T13:58:45Z",
+      "deleted_date": null,
+      "released_and_not_expired": false
+    }
+  ]
+}
+

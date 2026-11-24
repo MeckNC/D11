@@ -1,0 +1,7 @@
+job_listings.settings:
+  path: '/admin/config/services/job-listings'
+  defaults:
+    _form: '\Drupal\job_listings\Form\JobListingsSettingsForm'
+    _title: 'Job listings feed'
+  requirements:
+    _permission: 'administer job listings'

@@ -1,0 +1,29 @@
+{#
+/**
+ * @file
+ * Year picker: a plain GET form, so it works without JavaScript.
+ */
+#}
+<form class="mbb-picker" method="get" action="" aria-label="{{ 'Choose a budget year'|t }}">
+  {% if years|length > 1 %}
+    <div class="mbb-picker__field">
+      <label for="{{ id }}-fy">{{ 'Budget year'|t }}</label>
+      <select id="{{ id }}-fy" name="fy">
+        {% for y, l in years %}<option value="{{ y }}"{% if y == fy %} selected{% endif %}>{{ l }}</option>{% endfor %}
+      </select>
+    </div>
+    {% if not no_compare %}
+      <div class="mbb-picker__field">
+        <label for="{{ id }}-cmp">{{ 'Compare with'|t }}</label>
+        <select id="{{ id }}-cmp" name="compare">
+          <option value="">{{ 'No comparison'|t }}</option>
+          {% for y, l in years %}{% if y != fy %}<option value="{{ y }}"{% if y == compare %} selected{% endif %}>{{ l }}</option>{% endif %}{% endfor %}
+        </select>
+      </div>
+    {% endif %}
+    {% if preview %}<input type="hidden" name="preview" value="1">{% endif %}
+    <button type="submit" class="usa-button usa-button--outline mbb-btn">{{ 'Show'|t }}</button>
+  {% else %}
+    <p class="mbb-picker__one">{{ 'Showing @y. Other years appear here once they are published.'|t({'@y': years|first}) }}</p>
+  {% endif %}
+</form>

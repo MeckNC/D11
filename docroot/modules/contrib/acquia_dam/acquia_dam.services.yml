@@ -1,0 +1,358 @@
+services:
+  # Client and authentication services.
+  acquia_dam.client.factory:
+    class: Drupal\acquia_dam\Client\AcquiaDamClientFactory
+    arguments:
+      - '@http_handler_stack'
+      - '@extension.list.module'
+      - '@cache.acquia_dam'
+      - '@acquia_dam.authentication_service'
+      - '@current_user'
+      - '@logger.channel.acquia_dam'
+      - '@datetime.time'
+      - '@config.factory'
+      - '@messenger'
+      - '@date.formatter'
+  Drupal\acquia_dam\Client\AcquiaDamClientFactory: '@acquia_dam.client.factory'
+
+  acquia_dam.authentication_service:
+    class: Drupal\acquia_dam\AcquiadamAuthService
+    arguments:
+      - '@user.data'
+      - '@config.factory'
+      - '@http_client'
+      - '@state'
+      - '@module_handler'
+      - '@logger.channel.acquia_dam'
+      - '@cache_tags.invalidator'
+      - '@logger.channel.acquia_dam'
+      - '@?key.repository'
+  Drupal\acquia_dam\AcquiadamAuthService: '@acquia_dam.authentication_service'
+
+  # Access check services.
+  acquia_dam.site_authenticated_access_check:
+    class: Drupal\acquia_dam\Access\SiteAuthenticatedAccessCheck
+    arguments: ['@acquia_dam.authentication_service']
+    tags:
+      - { name: access_check, applies_to: _acquia_dam_site_authenticated_access_check }
+
+  # Asset management services.
+  acquia_dam.asset_repository:
+    class: Drupal\acquia_dam\AssetRepository
+    arguments:
+      - '@entity_type.manager'
+      - '@acquia_dam.client.factory'
+      - '@acquia_dam.media_type_resolver'
+  Drupal\acquia_dam\AssetRepository: '@acquia_dam.asset_repository'
+
+  acquia_dam.asset_version_resolver:
+    class: Drupal\acquia_dam\AssetVersionResolver
+    arguments:
+      - '@acquia_dam.client.factory'
+      - '@messenger'
+  Drupal\acquia_dam\AssetVersionResolver: '@acquia_dam.asset_version_resolver'
+
+  acquia_dam.asset_file_helper:
+    class: Drupal\acquia_dam\AssetFileEntityHelper
+    arguments:
+      - '@entity_type.manager'
+      - '@entity_field.manager'
+      - '@config.factory'
+      - '@file_system'
+      - '@token'
+      - '@logger.channel.acquia_dam'
+      - '@file.repository'
+      - '@http_client'
+  Drupal\acquia_dam\AssetFileEntityHelper: '@acquia_dam.asset_file_helper'
+
+  acquia_dam.asset_update_checker:
+    class: Drupal\acquia_dam\AssetUpdateChecker
+    arguments:
+      - '@entity_type.manager'
+      - '@datetime.time'
+      - '@queue'
+      - '@logger.factory'
+      - '@messenger'
+      - '@acquia_dam.client.factory'
+      - '@acquia_dam.asset_version_resolver'
+  Drupal\acquia_dam\AssetUpdateChecker: '@acquia_dam.asset_update_checker'
+
+  acquia_dam.asset_updater:
+    class: Drupal\acquia_dam\AssetUpdater
+    arguments:
+      - '@entity_type.manager'
+      - '@acquia_dam.asset_update_checker'
+      - '@acquia_dam.asset_version_resolver'
+      - '@queue'
+      - '@plugin.manager.queue_worker'
+      - '@logger.factory'
+      - '@acquia_dam.client.factory'
+      - '@datetime.time'
+  Drupal\acquia_dam\AssetUpdater: '@acquia_dam.asset_updater'
+
+  # Media type and field services.
+  acquia_dam.media_type_resolver:
+    class: Drupal\acquia_dam\MediaTypeResolver
+    arguments: ['@entity_type.manager']
+  Drupal\acquia_dam\MediaTypeResolver: '@acquia_dam.media_type_resolver'
+
+  acquia_dam.bundle_field_map:
+    class: Drupal\acquia_dam\BundleFieldMapService
+    arguments:
+      - '@entity_type.manager'
+      - '@entity_field.manager'
+      - '@field_definition.listener'
+      - '@logger.channel.acquia_dam'
+  Drupal\acquia_dam\BundleFieldMapService: '@acquia_dam.bundle_field_map'
+
+  acquia_dam.entity_reference_resolver:
+    class: Drupal\acquia_dam\Service\EntityReferenceResolver
+    arguments:
+      - '@entity_type.manager'
+      - '@entity_field.manager'
+      - '@logger.channel.acquia_dam'
+  Drupal\acquia_dam\Service\EntityReferenceResolver: '@acquia_dam.entity_reference_resolver'
+
+  plugin.manager.acquia_dam.asset_media_source:
+    class: Drupal\acquia_dam\Plugin\media\acquia_dam\AssetMediaSourceManager
+    parent: default_plugin_manager
+  Drupal\acquia_dam\Plugin\media\acquia_dam\AssetMediaSourceManager: '@plugin.manager.acquia_dam.asset_media_source'
+
+  # Decorate the media library services to integrate with Acquia DAM.
+  acquia_dam.asset_library_builder:
+    class: Drupal\acquia_dam\AssetLibraryBuilder
+    calls:
+      - [ setExtensionList, [ '@extension.list.module' ]]
+      - [ setMessenger, [ '@messenger' ] ]
+      - [ setAuthService, [ '@acquia_dam.authentication_service' ] ]
+      - [ setUserData, ['@user.data']]
+      - [ setCurrentUser, [ '@current_user' ] ]
+      - [ setLogger, [ '@logger.channel.acquia_dam' ] ]
+      - [ setFileUrlGenerator, [ '@file_url_generator' ] ]
+    parent: 'media_library.ui_builder'
+    decorates: 'media_library.ui_builder'
+
+  acquia_dam.media_library_editor_opener:
+    class: Drupal\acquia_dam\AcquiaDamMediaLibraryEditorOpener
+    calls:
+      - [ setEntityTypeManager, [ '@entity_type.manager' ]]
+      - [ setImageStyleHelper, [ '@acquia_dam.image_style_support' ]]
+    parent: 'media_library.opener.editor'
+    decorates: 'media_library.opener.editor'
+
+  acquia_dam.media_library_field_widget_opener:
+    class: Drupal\acquia_dam\AcquiaDamMediaLibraryFieldWidgetOpener
+    decorates: 'media_library.opener.field_widget'
+    arguments:
+      - '@entity_type.manager'
+      - '@entity_field.manager'
+      - '@acquia_dam.media_library_field_widget_opener.inner'
+
+  # Integration link registration services.
+  acquia_dam.integration_link_register:
+    class: Drupal\acquia_dam\IntegrationLinkRegister
+    arguments:
+      - '@acquia_dam.client.factory'
+      - '@database'
+      - '@logger.channel.acquia_dam'
+      - '@entity_type.bundle.info'
+      - '@queue'
+      - '@entity.repository'
+    tags:
+      - { name: needs_destruction}
+  Drupal\acquia_dam\IntegrationLinkRegister: '@acquia_dam.integration_link_register'
+
+  acquia_dam.integration_links_queue_service:
+    class: Drupal\acquia_dam\Service\IntegrationLinksQueueService
+    arguments:
+      - '@queue'
+      - '@plugin.manager.queue_worker'
+      - '@logger.factory'
+  Drupal\acquia_dam\Service\IntegrationLinksQueueService: '@acquia_dam.integration_links_queue_service'
+
+  acquia_dam.integration_links_batch_processor:
+    class: Drupal\acquia_dam\Service\IntegrationLinksBatchProcessor
+    arguments:
+      - '@acquia_dam.integration_link_register'
+      - '@entity_type.manager'
+      - '@database'
+      - '@module_handler'
+      - '@logger.factory'
+      - '@acquia_dam.asset_updater'
+      - '@?acquia_dam_integration_links.enhanced_register'
+  Drupal\acquia_dam\Service\IntegrationLinksBatchProcessor: '@acquia_dam.integration_links_batch_processor'
+
+  # Utility services
+  acquia_dam.y2038_compatibility:
+    class: Drupal\acquia_dam\Service\Y2038CompatibilityService
+    arguments:
+      - '@entity_field.manager'
+      - '@database'
+      - '@logger.factory'
+      - '@messenger'
+  Drupal\acquia_dam\Service\Y2038CompatibilityService: '@acquia_dam.y2038_compatibility'
+
+  # Stream wrapper for Acquia DAM.
+  stream_wrapper.acquia_dam:
+    class: Drupal\acquia_dam\StreamWrapper\AcquiaDamStreamWrapper
+    tags:
+      - { name: stream_wrapper, scheme: acquia-dam }
+  Drupal\acquia_dam\StreamWrapper\AcquiaDamStreamWrapper: '@stream_wrapper.acquia_dam'
+
+  # Image style and crop services.
+  acquia_dam.image_style_support:
+    class: Drupal\acquia_dam\ImageStyleHelper
+    arguments:
+      - '@config.factory'
+      - '@entity_type.manager'
+      - '@cache.default'
+  Drupal\acquia_dam\ImageStyleHelper: '@acquia_dam.image_style_support'
+
+  # File URL generator decorator.
+  acquia_dam.file_url_generator:
+    class: Drupal\acquia_dam\Service\LocalFileUrlGenerator
+    decorates: file_url_generator
+    arguments: ['@acquia_dam.file_url_generator.inner', '@entity_type.manager']
+  Drupal\acquia_dam\Service\LocalFileUrlGenerator: '@acquia_dam.file_url_generator'
+
+  # Event subscribers.
+  acquia_dam.route_subscriber:
+    class: Drupal\acquia_dam\Routing\RouteSubscriber
+    tags:
+      - { name: event_subscriber }
+
+  acquia_dam.remote_data_query_subscriber:
+    class: Drupal\acquia_dam\EventSubscriber\RemoteDataSubscriber
+    arguments:
+      - '@acquia_dam.client.factory'
+      - '@messenger'
+      - '@logger.channel.acquia_dam'
+      - '@datetime.time'
+      - '@date.formatter'
+      - '@acquia_dam.media_type_resolver'
+    tags:
+      - { name: 'event_subscriber' }
+
+  acquia_dam.system_theme_config_subscriber:
+    class: Drupal\acquia_dam\EventSubscriber\SystemThemeConfigSubscriber
+    arguments: ['@library.discovery']
+    tags:
+      - { name: 'event_subscriber' }
+
+  acquia_dam.crop_new_asset_version_subscriber:
+    class: Drupal\acquia_dam\EventSubscriber\CropNewAssetVersionSubscriber
+    arguments: ['@acquia_dam.image_style_support']
+    tags:
+      - { name: 'event_subscriber' }
+
+  acquia_dam.config_import_subscriber:
+    class: Drupal\acquia_dam\EventSubscriber\ConfigImportSubscriber
+    arguments:
+      - '@acquia_dam.asset_repository'
+      - '@entity_type.manager'
+      - '@logger.channel.acquia_dam'
+      - '@config.storage'
+    tags:
+      - { name: event_subscriber }
+
+  acquia_dam.site_studio_route_subscriber:
+    class: Drupal\acquia_dam\Routing\SiteStudioRouteSubscriber
+    tags:
+      - { name: event_subscriber }
+
+  acquia_dam.ckeditor5_media_metadata_subscriber:
+    class: Drupal\acquia_dam\EventSubscriber\CKEditor5MediaMetadataSubscriber
+    arguments:
+      - '@entity.repository'
+      - '@current_route_match'
+    tags:
+      - { name: event_subscriber }
+
+  acquia_dam.entity_reference_subscriber:
+    class: Drupal\acquia_dam\EventSubscriber\EntityReferenceSubscriber
+    arguments:
+      - '@acquia_dam.entity_reference_resolver'
+    tags:
+      - { name: event_subscriber }
+
+  # Cache bin for Acquia DAM.
+  cache.acquia_dam:
+    class: Drupal\Core\Cache\CacheBackendInterface
+    tags:
+      - { name: cache.bin }
+    factory: ['@cache_factory', 'get']
+    arguments: [acquia_dam]
+
+  # Logger channel for Acquia DAM related messages.
+  logger.channel.acquia_dam:
+    parent: logger.channel_base
+    arguments: ['acquia_dam']
+
+  # Cron and background processing.
+  acquia_dam.cron:
+    class: Drupal\acquia_dam\Cron\Cron
+    arguments:
+      - '@acquia_dam.asset_updater'
+      - '@datetime.time'
+      - '@state'
+      - '@logger.factory'
+  Drupal\acquia_dam\Cron\Cron: '@acquia_dam.cron'
+
+  # Hooks
+  # @todo remove hooks section once we drop support for Drupal 10 and earlier.
+  Drupal\acquia_dam\Hook\AcquiaDamSystemHooks:
+    class: Drupal\acquia_dam\Hook\AcquiaDamSystemHooks
+    arguments:
+      - '@acquia_dam.cron'
+      - '@config.factory'
+      - '@class_resolver'
+      - '@acquia_dam.authentication_service'
+      - '@acquia_dam.client.factory'
+
+  Drupal\acquia_dam\Hook\AcquiaDamEntityHooks:
+    class: Drupal\acquia_dam\Hook\AcquiaDamEntityHooks
+    arguments:
+      - '@entity_type.manager'
+      - '@plugin.manager.acquia_dam.asset_media_source'
+      - '@current_user'
+      - '@acquia_dam.bundle_field_map'
+      - '@acquia_dam.authentication_service'
+
+  Drupal\acquia_dam\Hook\AcquiaDamMediaHooks:
+    class: Drupal\acquia_dam\Hook\AcquiaDamMediaHooks
+    arguments:
+      - '@entity_type.manager'
+      - '@entity_field.manager'
+      - '@acquia_dam.integration_link_register'
+      - '@logger.channel.acquia_dam'
+      - '@module_handler'
+      - '@config.factory'
+      - '@messenger'
+      - '@current_user'
+      - '@cache.acquia_dam'
+      - '@file_system'
+      - '@acquia_dam.y2038_compatibility'
+      - '@acquia_dam.bundle_field_map'
+      - '@acquia_dam.asset_version_resolver'
+
+  Drupal\acquia_dam\Hook\ImageStyleHooks:
+    class: \Drupal\acquia_dam\Hook\ImageStyleHooks
+    arguments: [ '@config.factory' ]
+
+  Drupal\acquia_dam\Hook\AcquiaDamViewsHooks:
+    class: Drupal\acquia_dam\Hook\AcquiaDamViewsHooks
+
+  Drupal\acquia_dam\Hook\AcquiaDamFormHooks:
+    class: Drupal\acquia_dam\Hook\AcquiaDamFormHooks
+    arguments:
+      - '@class_resolver'
+      - '@messenger'
+      - '@module_handler'
+      - '@current_user'
+      - '@extension.list.module'
+
+  Drupal\acquia_dam\Hook\AcquiaDamThemeHooks:
+    class: Drupal\acquia_dam\Hook\AcquiaDamThemeHooks
+    arguments:
+      - '@stream_wrapper_manager'
+      - '@entity_type.manager'

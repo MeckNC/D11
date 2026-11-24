@@ -1,0 +1,17 @@
+{% extends '@atoms/link/link.twig' %}
+
+{% block classNames %}
+  {{ appStoreButton? 'meckco-app-store-button-'~appStoreButton }}
+{% endblock %}
+
+{% block linkText %}
+    {% if appStoreButton == 'apple' %}
+      <img src="{{ active_theme_path() ? '/' ~active_theme_path()~ '/' : '' }}images/apple-app-store.svg" alt="Apple app store">
+      {{ link.title }}
+      {#  <img src="{{ active_theme_path() ? '/' ~active_theme_path()~ '/' : '' }}images/uswds/us_flag_small.png" alt="apple app store">#}
+    {% elseif appStoreButton == 'google' %}
+      <img src="{{ active_theme_path() ? '/' ~active_theme_path()~ '/' : '' }}images/google-play.svg" alt="Google play store">
+      {{ link.title }}
+    {% endif %}
+{% endblock %}
+

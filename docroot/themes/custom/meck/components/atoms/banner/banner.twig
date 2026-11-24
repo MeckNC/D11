@@ -1,0 +1,85 @@
+{{ attach_library('meck/accordion') }}
+{{ attach_library('meck/banner') }}
+{% set lock %}
+  <span class="icon-lock"><svg xmlns="http://www.w3.org/2000/svg" width="52" height="64" viewBox="0 0 52 64" class="usa-banner__lock-image" role="img" aria-labelledby="banner-lock-title banner-lock-description" focusable="false"><title id="banner-lock-title">Lock</title><desc id="banner-lock-description">A locked padlock</desc><path fill="#000000" fill-rule="evenodd" d="M26 0c10.493 0 19 8.507 19 19v9h3a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V32a4 4 0 0 1 4-4h3v-9C7 8.507 15.507 0 26 0zm0 8c-5.979 0-10.843 4.77-10.996 10.712L15 19v9h22v-9c0-6.075-4.925-11-11-11z"/></svg></span>
+{% endset %}
+
+<section class="usa-banner" aria-label="Official government website">
+  <div class="grid-container usa-accordion">
+    <header class="usa-banner__header">
+      <div class="usa-banner__inner">
+        <div class="grid-col-auto">
+          <img class="usa-banner__header-flag" src="{{ active_theme_path() ? '/' ~active_theme_path()~ '/' : '' }}images/mecklenburg-county-shadowed.png" alt="">
+        </div>
+        <div class="grid-col-auto">
+          <p class="usa-banner__header-text">
+            {% if language == 'english' %}
+              An official website of Mecklenburg County.
+            {%  elseif language == 'spanish' %}
+              Un sitio oficial del Gobierno de Estados Unidos
+            {% endif %}
+          </p>
+{#          <p class="usa-banner__header-action" aria-hidden="true"></p>#}
+        </div>
+        <button class="usa-accordion__button usa-banner__button"
+                aria-expanded="false" aria-controls="gov-banner">
+          <span class="usa-banner__button-text">
+            {% if language == 'english' %}
+              Here’s how you know
+            {%  elseif language == 'spanish' %}
+              Así es como usted puede verificarlo
+            {% endif  %}
+          </span>
+        </button>
+      </div>
+    </header>
+    <div class="usa-banner__content usa-accordion__content" id="gov-banner" hidden>
+      <div class="grid-row grid-gap-lg">
+        <div class="usa-banner__guidance tablet:grid-col-6">
+          <img class="usa-banner__icon usa-media-block__img" src="{{ active_theme_path() ? '/' ~active_theme_path()~ '/' : '' }}images/uswds/icon-dot-gov.svg" role="img" alt="" aria-hidden="true">
+          <div class="usa-media-block__body">
+            <p>
+              <strong>
+                {% if language == 'english' %}
+                  Official County websites use MeckNC.gov
+                {% elseif language == 'spanish' %}
+                  Los sitios web oficiales del condado usan MeckNC.gov
+                {% endif %}
+              </strong>
+              <br/>
+              {% if tld == '.gov' and language == 'english'%}
+              <strong>MeckNC.gov</strong> websites belong to official departments or programs of the Mecklenburg County government.
+              {%  elseif tld == '.mil' and language == 'english' %}
+                A <strong>.mil</strong> website belongs to an official U.S. Department of Defense organization.
+              {% elseif tld == '.gov' and language == 'spanish' %}
+                Los sitios web <strong>MeckNC.gov</strong> pertenecen a departamentos o programas oficiales del gobierno del condado de Mecklenburg.
+              {% elseif tld == '.mil' and language == 'spanish' %}
+                Un sitio web <strong>.mil</strong> pertenece a una organización oficial del Departamento de Defensa de EE. UU.
+              {% endif  %}
+            </p>
+          </div>
+        </div>
+        <div class="usa-banner__guidance tablet:grid-col-6">
+          <img class="usa-banner__icon usa-media-block__img" src="{{ active_theme_path() ? '/' ~active_theme_path()~ '/' : '' }}images/uswds/icon-https.svg" role="img" alt="" aria-hidden="true">
+          <div class="usa-media-block__body">
+            <p>
+              {% if language == 'english' %}
+              <strong>
+                Secure MeckNC.gov websites use HTTPS
+              </strong>
+              <br/>
+              A <strong>lock</strong> ({{ lock }}) or <strong>https://</strong> means you’ve safely connected to a MeckNC.gov website. Share sensitive information only on official, secure websites.
+              {% elseif language == 'spanish' %}
+                <strong>
+                  Los sitios web seguros {{ tld}} usan HTTPS
+                </strong>
+                <br/>
+                Un <strong>candado</strong> ({{ lock }}) o <strong>https://</strong> significa que se ha conectado de forma segura a un sitio web MeckNC.gov. Comparta información confidencial solo en sitios web oficiales y seguros.
+              {% endif %}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

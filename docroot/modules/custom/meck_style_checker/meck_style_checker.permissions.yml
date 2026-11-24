@@ -1,0 +1,4 @@
+administer county style rules:
+  title: 'Administer county style rules'
+  description: 'Edit the County style rules, AP Style groups and which text formats show the Check style button.'
+  restrict access: true

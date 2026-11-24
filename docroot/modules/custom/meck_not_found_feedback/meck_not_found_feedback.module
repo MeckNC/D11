@@ -1,0 +1,205 @@
+<?php
+
+/**
+ * @file
+ * 404 feedback / Broken links for mecknc.gov.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Cache\CacheableMetadata;
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\Url;
+use Drupal\block\BlockInterface;
+use Drupal\meck_not_found_feedback\NotFoundPage;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_help().
+ */
+function meck_not_found_feedback_help(string $route_name, RouteMatchInterface $route_match): ?string {
+  switch ($route_name) {
+    case 'help.page.meck_not_found_feedback':
+      return '<p>' . t('Logs every “Page not found” (404) on the site with the page that linked to it, and adds a helpful 404 page block (<em>Page not found (404 feedback)</em>, in Mecklenburg Components) with a site search, popular links and an optional “What were you looking for?” box. Place the block on the page set as the site’s 404 page; opening that page directly shows a preview that logs nothing. “Was this page helpful?” is hidden on 404 pages. Results are in the <a href=":report">Broken links report</a>; options are on the <a href=":settings">settings page</a>. No IP addresses, user IDs or cookies are stored, and personal information typed in comments is removed before saving.', [
+        ':report' => Url::fromRoute('meck_not_found_feedback.report')->toString(),
+        ':settings' => Url::fromRoute('meck_not_found_feedback.settings')->toString(),
+      ]) . '</p>';
+  }
+  return NULL;
+}
+
+/**
+ * Implements hook_theme().
+ */
+function meck_not_found_feedback_theme(): array {
+  return [
+    'meck_not_found_feedback_report' => [
+      'variables' => [
+        'intro' => NULL,
+        'kpis' => [],
+        'filters' => [],
+        'statuses' => [],
+        'action' => '',
+        'reset_url' => '',
+        'export_url' => '',
+        'count' => '',
+        'caption' => '',
+        'rows' => [],
+        'pager' => NULL,
+        'redirect' => FALSE,
+        'redirect_note' => NULL,
+        'settings_url' => '',
+      ],
+    ],
+    'meck_not_found_feedback_detail' => [
+      'variables' => [
+        'back_url' => '',
+        'empty' => FALSE,
+        'display' => '',
+        'status' => 'open',
+        'kpis' => [],
+        'refs' => [],
+        'tip' => NULL,
+        'comments' => [],
+        'comment_count' => 0,
+        'all_comments_url' => '',
+        'export_url' => '',
+        'actions' => NULL,
+        'redirect_form' => NULL,
+        'redirect_note' => NULL,
+      ],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_view_alter() for node.
+ *
+ * Removes the automatically placed “Was this page helpful?” widget
+ * (meck_page_feedback) from the node set as the site’s 404 page, both on
+ * 404 responses and when that node is viewed directly. Page feedback on a
+ * page that does not exist is not useful, and its votes would be about the
+ * 404 page instead of the missing page.
+ */
+function meck_not_found_feedback_node_view_alter(array &$build, NodeInterface $node, EntityViewDisplayInterface $display): void {
+  /** @var \Drupal\meck_not_found_feedback\NotFoundPage $page */
+  $page = \Drupal::service('meck_not_found_feedback.page');
+  $cache = CacheableMetadata::createFromRenderArray($build)->addCacheTags(['config:system.site']);
+  if (isset($build[NotFoundPage::PAGE_FEEDBACK_KEY]) && $page->isNotFoundNode($node)) {
+    unset($build[NotFoundPage::PAGE_FEEDBACK_KEY]);
+  }
+  $cache->applyTo($build);
+}
+
+/**
+ * Implements hook_block_access().
+ *
+ * Hides a “Was this page helpful?” block placed in the block layout on 404
+ * responses and on the site’s 404 page. Layout Builder placements are
+ * handled by the HidePageFeedback event subscriber.
+ */
+function meck_not_found_feedback_block_access(BlockInterface $block, string $operation, AccountInterface $account): AccessResult {
+  if ($operation !== 'view' || $block->getPluginId() !== NotFoundPage::PAGE_FEEDBACK_PLUGIN) {
+    return AccessResult::neutral();
+  }
+  $cache = new CacheableMetadata();
+  $hide = \Drupal::service('meck_not_found_feedback.page')->hidePageFeedback($cache);
+  return AccessResult::forbiddenIf($hide, 'Page feedback is not shown on page not found (404) pages.')->addCacheableDependency($cache);
+}
+
+/**
+ * Implements hook_cron().
+ *
+ * Once a day: deletes hits older than the retention setting.
+ * Once a week, when an address is set: emails a short summary.
+ */
+function meck_not_found_feedback_cron(): void {
+  $config = \Drupal::config('meck_not_found_feedback.settings');
+  $state = \Drupal::state();
+  $now = \Drupal::time()->getRequestTime();
+
+  $days = max(30, (int) $config->get('retention_days'));
+  if ($now - (int) $state->get('meck_not_found_feedback.purge_last', 0) >= 86400) {
+    $deleted = \Drupal::service('meck_not_found_feedback.storage')->purge($now - $days * 86400);
+    $state->set('meck_not_found_feedback.purge_last', $now);
+    if ($deleted) {
+      \Drupal::logger('meck_not_found_feedback')->notice('Deleted @n 404 hits older than @d days.', ['@n' => $deleted, '@d' => $days]);
+    }
+  }
+
+  $to = trim((string) $config->get('digest_email'));
+  if ($to !== '') {
+    $last = (int) $state->get('meck_not_found_feedback.digest_last', 0);
+    if ($now - $last >= 7 * 86400 - 3600) {
+      $state->set('meck_not_found_feedback.digest_last', $now);
+      \Drupal::service('plugin.manager.mail')->mail('meck_not_found_feedback', 'digest', $to, \Drupal::languageManager()->getDefaultLanguage()->getId(), [
+        'from' => $now - 7 * 86400,
+        'to' => $now,
+      ]);
+    }
+  }
+}
+
+/**
+ * Implements hook_mail().
+ */
+function meck_not_found_feedback_mail(string $key, array &$message, array $params): void {
+  if ($key !== 'digest') {
+    return;
+  }
+  $message['subject'] = meck_not_found_feedback_digest_subject($params);
+  $message['body'] = meck_not_found_feedback_digest_lines($params);
+}
+
+/**
+ * Subject of the weekly summary.
+ */
+function meck_not_found_feedback_digest_subject(array $params): string {
+  $totals = \Drupal::service('meck_not_found_feedback.storage')->totalsSince((int) $params['from']);
+  return (string) t('Broken links this week: @h hits on @u addresses (@site)', [
+    '@h' => $totals['hits'],
+    '@u' => $totals['urls'],
+    '@site' => (string) \Drupal::config('system.site')->get('name'),
+  ]);
+}
+
+/**
+ * Body of the weekly summary: counts and paths only.
+ *
+ * Never includes comment text or referrers, so nothing a visitor typed
+ * or where they came from leaves the site by email.
+ *
+ * @return string[]
+ *   Lines.
+ */
+function meck_not_found_feedback_digest_lines(array $params): array {
+  /** @var \Drupal\meck_not_found_feedback\HitStorage $storage */
+  $storage = \Drupal::service('meck_not_found_feedback.storage');
+  $totals = $storage->totalsSince((int) $params['from']);
+  $lines = [];
+  $lines[] = (string) t('Last 7 days: @h “page not found” hits on @u addresses. From our own pages: @i. With comments: @c.', [
+    '@h' => $totals['hits'],
+    '@u' => $totals['urls'],
+    '@i' => $totals['internal'],
+    '@c' => $totals['comments'],
+  ]);
+  $groups = $storage->groups([
+    'from' => (int) $params['from'],
+    'to' => (int) $params['to'],
+    'status' => 'open',
+  ]);
+  if ($groups) {
+    $lines[] = '';
+    $lines[] = (string) t('Top broken addresses (hits, from our own pages):');
+    foreach (array_slice($groups, 0, 15) as $g) {
+      $lines[] = '- ' . $g['path'] . ($g['query'] !== '' ? '?' . $g['query'] : '') . ': ' . $g['hits'] . ' (' . $g['internal'] . ')';
+    }
+  }
+  $lines[] = '';
+  $lines[] = (string) t('Full report: @url', ['@url' => Url::fromRoute('meck_not_found_feedback.report', [], ['absolute' => TRUE])->toString()]);
+  $lines[] = (string) t('Turn this email off on the 404 feedback settings page.');
+  return $lines;
+}

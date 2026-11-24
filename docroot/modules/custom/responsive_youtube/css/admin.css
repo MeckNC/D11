@@ -1,0 +1,44 @@
+/**
+ * @file
+ * Editor-only styles: the video form and the Layout Builder preview note.
+ */
+.ryt-form,
+.ryt-form fieldset,
+.ryt-form details,
+#drupal-off-canvas-wrapper .ryt-form,
+#drupal-off-canvas-wrapper .ryt-form fieldset,
+#drupal-off-canvas-wrapper .ryt-form details,
+#drupal-off-canvas-wrapper .ryt-form ~ details {
+  /* The off-canvas reset uses an ID selector, so repeat it here. */
+  min-inline-size: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+.ryt-form input[type="text"],
+.ryt-form input[type="url"],
+.ryt-form select,
+#drupal-off-canvas-wrapper .ryt-form input[type="text"],
+#drupal-off-canvas-wrapper .ryt-form input[type="url"],
+#drupal-off-canvas-wrapper .ryt-form select {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.ryt-form .ck.ck-editor {
+  max-width: 100%;
+}
+.ryt-form__warning,
+.ryt-editor-warning {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  border-inline-start: 4px solid #8a5300;
+  background: #fff6e5;
+  color: #1b1b1b;
+}
+.ryt-form__warning p {
+  margin: 0;
+}
+#drupal-off-canvas-wrapper .ryt-form__warning,
+#drupal-off-canvas-wrapper .ryt-form__warning * {
+  background: #fff6e5;
+  color: #1b1b1b;
+}

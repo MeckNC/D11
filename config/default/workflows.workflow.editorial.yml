@@ -1,0 +1,131 @@
+uuid: 19f48b3e-45be-4f7d-88fc-43df910d68e5
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.blog
+    - node.type.event
+    - node.type.facility
+    - node.type.global
+    - node.type.news
+    - node.type.page
+    - node.type.person
+    - node.type.service
+  module:
+    - content_moderation
+    - workbench_email
+  enforced:
+    config:
+      0: workbench_email.workbench_email_template.back_to_draft
+      1: workbench_email.workbench_email_template.to_archived
+      2: workbench_email.workbench_email_template.to_published
+      4: workbench_email.workbench_email_template.transition_to_review
+      10: workbench_email.workbench_email_template.transition_to_review_ada
+third_party_settings:
+  workbench_email:
+    workbench_email_templates:
+      create_new_draft:
+        back_to_draft: back_to_draft
+      archive:
+        to_archived: to_archived
+      publish:
+        to_published: to_published
+      archived_published:
+        to_published: to_published
+      review:
+        transition_to_review: transition_to_review
+      send_to_review_ada:
+        transition_to_review_ada: transition_to_review_ada
+id: editorial
+label: Editorial
+type: content_moderation
+type_settings:
+  states:
+    archived:
+      label: Archived
+      weight: 1
+      published: false
+      default_revision: true
+    draft:
+      label: Draft
+      weight: -3
+      published: false
+      default_revision: false
+    in_review_ada:
+      label: 'In Review: ADA'
+      weight: -1
+      published: false
+      default_revision: false
+    published:
+      label: Published
+      weight: 0
+      published: true
+      default_revision: true
+    review:
+      label: 'In Review: Editorial'
+      weight: -2
+      published: false
+      default_revision: false
+  transitions:
+    archive:
+      label: Archive
+      from:
+        - draft
+        - in_review_ada
+        - published
+        - review
+      to: archived
+      weight: 1
+    archived_published:
+      label: 'Restore from archive'
+      from:
+        - archived
+      to: published
+      weight: 2
+    create_new_draft:
+      label: 'Create New Draft'
+      from:
+        - archived
+        - draft
+        - in_review_ada
+        - published
+        - review
+      to: draft
+      weight: -3
+    publish:
+      label: Publish
+      from:
+        - in_review_ada
+        - published
+      to: published
+      weight: 0
+    review:
+      label: 'Send to Review: Editorial'
+      from:
+        - archived
+        - draft
+        - in_review_ada
+        - published
+        - review
+      to: review
+      weight: -2
+    send_to_review_ada:
+      label: 'Send to Review: ADA'
+      from:
+        - archived
+        - in_review_ada
+        - published
+        - review
+      to: in_review_ada
+      weight: -1
+  entity_types:
+    node:
+      - blog
+      - event
+      - facility
+      - global
+      - news
+      - page
+      - person
+      - service
+  default_moderation_state: draft

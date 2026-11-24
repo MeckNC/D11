@@ -1,0 +1,35 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: 'Road closures'
+status: stable
+description: 'Numbered closures with icon-and-text status badges, dates, detours and links; an optional map image with matching numbered pins and a Show/Hide map button. Ended closures are hidden. Works without JavaScript.'
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once
+props:
+  type: object
+  required: [id]
+  properties:
+    id: { type: string }
+    title: { type: string }
+    title_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    heading_classes: { type: string }
+    sub_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    intro: { type: string }
+    block_style:
+      type: string
+      description: 'Inline --meck-block-* variables for non-default palette picks only (theme-independent roles), or empty.'
+    background_class: { type: string }
+    legend: { type: object }
+    items: { type: array }
+    count_text: { type: string }
+    count_one: { type: string }
+    count_many: { type: string }
+    count_none: { type: string }
+    map: { type: ['object', 'null'] }
+    pins: { type: array }
+    map_hidden: { type: boolean }
+    map_caption: { type: string }
+    hide_ended: { type: boolean }
+    today: { type: string }
+    empty_text: { type: string }

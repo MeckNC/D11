@@ -1,0 +1,19 @@
+{% set image = image ?? (image_src ? {src: image_src, alt: image_alt ?? ''} : null) %}
+{% set text = text ?? promo_text %}
+{% set promo_url = button is defined ? button.link.url ?? button.url ?? null : (button_url|trim matches '~^(?:https?://|mailto:|tel:|/|#)~i' ? button_url|trim : null) %}
+{% set promo_title = button is defined ? button.link.title ?? button.title : button_title %}
+{% if image or text or promo_url %}
+  <aside class="meck-promo">
+    {% if image.src is defined and image.src %}
+      <img class="meck-promo__img" src="{{ image.src }}" alt="{{ image.alt|default('') }}" loading="lazy">
+    {% elseif image %}
+      <div class="meck-promo__media">{{ image }}</div>
+    {% endif %}
+    {% if text %}
+      <p class="meck-promo__text">{{ text }}</p>
+    {% endif %}
+    {% if promo_url %}
+      <a class="meck-promo__button" href="{{ promo_url }}">{{ promo_title ?? 'Read'|t }}</a>
+    {% endif %}
+  </aside>
+{% endif %}

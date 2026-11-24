@@ -1,0 +1,60 @@
+<?php
+
+/**
+ * @file
+ * Install and update hooks for Interactive Timeline.
+ */
+
+declare(strict_types=1);
+
+use Drupal\interactive_timeline\DamBrowserPicker;
+
+/**
+ * Implements hook_install().
+ */
+function interactive_timeline_install(bool $is_syncing): void {
+  if (!$is_syncing) {
+    // config/optional may already have created the browser; copy the site's
+    // DAM browser widgets into it so every picker shows the same view.
+    DamBrowserPicker::installBrowser(TRUE);
+  }
+}
+
+/**
+ * Adds the DAM image picker to the Interactive Timeline entry image field.
+ *
+ * Adds the "picker_browser" setting and creates the shared
+ * "meck_dam_image_modal_browser" entity browser (the widgets of the site's
+ * "rjsf_dam_image_browser", or config/optional) when it does not exist yet.
+ * Saved images are kept: entries still store the media item's UUID. Without
+ * Entity Browser or the view, the Media Library picker stays.
+ */
+function interactive_timeline_update_10801(): string {
+  $config = \Drupal::configFactory()->getEditable('interactive_timeline.settings');
+  if ($config->get('picker_browser') === NULL) {
+    $config->set('picker_browser', DamBrowserPicker::BROWSER)->save(TRUE);
+  }
+  return DamBrowserPicker::installBrowser(FALSE);
+}
+
+/**
+ * Use the shared Meck component heading library.
+ *
+ * Saved heading text, level, style, highlight and alignment stay as they
+ * are. This installs meck_component_base so the shared CSS is available.
+ */
+function interactive_timeline_update_10802(): string {
+  \Drupal::service('module_installer')->install(['meck_component_base']);
+  return (string) t('Headings now use the shared meck_component_base library. Saved heading settings are unchanged.');
+}
+
+/**
+ * Enable MeckNC Colors: color fields now read its palette (1.0.18).
+ */
+function interactive_timeline_update_10803(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_colors')) {
+    \Drupal::service('module_installer')->install(['meck_colors']);
+    return (string) t('Installed MeckNC Colors (meck_colors).');
+  }
+  return (string) t('MeckNC Colors was already enabled.');
+}

@@ -1,0 +1,184 @@
+{#
+/**
+ * @file
+ * Page template for Meck USWDS (approved www + child chrome).
+ *
+ * Region wiring (14 regions; hidden is not printed):
+ * - alerts, header_logo, header_main_nav, header_utility_nav, header_right,
+ *   footer_about, footer_right, footer_secondary can each hold a
+ *   meck_regions remote_county_* block on department sites. Their region
+ *   templates print {{ content }} only, so WWW's pushed HTML and local blocks
+ *   share one shape. An empty remote region (WWW down) prints nothing.
+ * - Footer columns and social links come from the county source via meck_regions.
+ * - header_dept_nav (site-navigation) prints only when deptMenuExists, that
+ *   is, when the site_county config split is off (department sites).
+ *
+ * Extra variables (meck_uswds_preprocess_page()):
+ * - deptMenuExists, site_name, front_url, logo_url (footer lockup).
+ * - meck_brand: header seal (see chrome/brand.html.twig).
+ * - meck_search: header search settings (action, param, popular terms).
+ * - meck_a11y_url: accessibility support link.
+ * - meck_recite_enabled: Recite Me tools are available.
+ * - meck_page_title: webform page h1 (1.0.10), or empty.
+
+ */
+#}
+{% import '@meck_uswds/chrome/icons.html.twig' as icons %}
+{# Render remote-capable regions first: a remote_county_* block returns ''
+   when WWW is down after cache expiry, and its wrapper (nav landmark,
+   column) must then not print either. #}
+{% set main_nav = page.header_main_nav|render %}
+{{ attach_library('meck_uswds/banner') }}
+{{ attach_library('meck_uswds/header') }}
+{{ attach_library('meck_uswds/footer-v2') }}
+{{ attach_library('meck_uswds/expandable-button') }}
+
+<div class="layout-container meck-page">
+  {{ page.alerts }}
+
+  <header class="meck-header{{ deptMenuExists ? ' meck-header--dept' }}" id="meck-header" data-meck-header>
+    {% include '@meck_uswds/chrome/official-banner.html.twig' with {
+      chevrons: meck_header_chevrons,
+      banner_icon_path: meck_banner_icon_path,
+      banner_links: meck_banner_links,
+    } only %}
+
+    <div class="meck-navbar" data-meck-navbar>
+      <div class="meck-wrap meck-navbar__row">
+        <div class="meck-navbar__brand">
+          {% if deptMenuExists and page.header_logo is not empty %}
+            {{ page.header_logo }}
+          {% else %}
+            {% include '@meck_uswds/chrome/brand.html.twig' with {
+              href: front_url,
+              brand: meck_brand,
+              show_county_title: not deptMenuExists,
+            } only %}
+          {% endif %}
+
+          {% if deptMenuExists %}
+            <div class="meck-navbar__dept meck-header__title" data-meck-dept-slot="desktop">
+              {% set dept_nav = page.header_dept_nav|render %}
+              {% if dept_nav|trim is not empty %}
+                {{ dept_nav }}
+              {% else %}
+                <p class="meck-dept__id meck-dept__id--static">
+                  <span class="meck-dept__eyebrow">{{ 'Department'|t }}</span>
+                  <span class="meck-dept__name">{{ site_name }}</span>
+                </p>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+
+        {% if main_nav|trim is not empty %}
+          <nav class="meck-nav" aria-label="{{ 'Primary'|t }}" data-meck-nav-home>
+            {{ main_nav }}
+          </nav>
+        {% endif %}
+
+        <div class="meck-tools">
+          <button type="button" class="meck-tool meck-tool--search" aria-expanded="false" aria-controls="meck-search-panel" data-meck-search-toggle>
+            <span class="visually-hidden" data-meck-search-label>{{ 'Open search'|t }}</span>
+            <span class="meck-tool__icon meck-tool__icon--open" aria-hidden="true">
+              {{ meck_header_search_icon ?: icons.search('') }}
+            </span>
+            {{ icons.close('meck-tool__icon meck-tool__icon--close') }}
+          </button>
+          {% if meck_recite_enabled %}
+            <button type="button" class="meck-tool meck-tool--a11y" data-meck-recite aria-haspopup="dialog">
+              <span class="visually-hidden">{{ 'Accessibility and language tools'|t }}</span>
+              <span class="meck-tool__icon" aria-hidden="true">{{ meck_header_access_icon ?: icons.accessibility('') }}</span>
+            </button>
+          {% else %}
+            <a class="meck-tool meck-tool--a11y" href="{{ meck_a11y_url }}">
+              <span class="visually-hidden">{{ 'Accessibility support'|t }}</span>
+              <span class="meck-tool__icon" aria-hidden="true">{{ meck_header_access_icon ?: icons.accessibility('') }}</span>
+            </a>
+          {% endif %}
+          <button type="button" class="meck-tool meck-tool--menu" aria-label="{{ 'Menu'|t }}" aria-expanded="false" aria-controls="meck-mobile-menu" data-meck-menu-toggle>
+            <span class="meck-tool__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+            {{ icons.close('meck-tool__icon meck-tool__icon--close') }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <template data-meck-header-chevrons>{{ icons.disclosure(meck_header_chevrons, 'meck-nav__chevron') }}</template>
+
+    {# Desktop mega panels land here (moved by header.js). On desktop the
+       panels are a layer over the page (1.0.36); they do not push it down. #}
+    <div class="meck-mega-slot" data-meck-mega-slot></div>
+
+    <div class="meck-mobile-menu" id="meck-mobile-menu" hidden data-meck-mobile-menu>
+      {% include '@meck_uswds/chrome/search-form.html.twig' with {
+        variant: 'dept',
+        id: 'meck-menu-filter',
+      } only %}
+      {% if deptMenuExists %}
+        <div class="meck-mobile-menu__dept" data-meck-dept-slot="phone"></div>
+      {% endif %}
+      {# Phone landmarks; the desktop ones are display: none under 1024px. #}
+      <nav class="meck-mobile-menu__nav" aria-label="{{ 'Primary'|t }}" data-meck-nav-slot></nav>
+      <nav class="meck-mobile-menu__utility" aria-label="{{ 'Utility'|t }}" data-meck-utility-slot></nav>
+      {{ meck_banner_links }}
+    </div>
+
+    <div class="meck-search-panel" id="meck-search-panel" hidden data-meck-search-panel>
+      <div class="meck-wrap">
+        {% include '@meck_uswds/chrome/search-form.html.twig' with {
+          variant: 'header',
+          id: 'meck-header-search',
+          label: 'Search Mecklenburg County'|t,
+          search: meck_search,
+        } only %}
+        {% if meck_search.popular %}
+          <div class="meck-pills">
+            <div class="meck-pills__row">
+              <p class="meck-pills__label meck-pills__label--teal" id="meck-popular-searches">{{ 'Popular searches'|t }}</p>
+              <ul class="meck-pills__list meck-pills__list--teal" aria-labelledby="meck-popular-searches">
+                {% for term in meck_search.popular %}
+                  <li><a href="{{ meck_search.action }}?{{ meck_search.param }}={{ term|url_encode }}">{{ term }}</a></li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  {% if page.content_header is not empty %}
+    <div class="content_header">
+      {{ page.content_header }}
+    </div>
+  {% endif %}
+
+  {{ page.breadcrumb }}
+
+  <main role="main" class="meck-main{% block main_class %}{% endblock %}">
+    <a id="main-content" tabindex="-1"></a>
+    {{ meck_page_tasks }}
+    {# 1.0.10: webform pages without a page title block (see
+       _meck_uswds_preprocess_page_webform_title()). #}
+    {% if meck_page_title %}
+      <h1 class="meck-page-title">{{ meck_page_title }}</h1>
+    {% endif %}
+    {% block main_content %}
+      <div class="layout-content">
+        {{ page.content }}
+      </div>
+    {% endblock %}
+  </main>
+
+  {% include '@meck_uswds/chrome/site-footer.html.twig' with {
+    footer_about: page.footer_about|render,
+    footer_offices: meck_footer_offices|render,
+    footer_menu: meck_footer_menu|render,
+    footer_social: meck_footer_social|render,
+    footer_right: page.footer_right|render,
+    subscribe_url: meck_subscribe_url,
+    footer_secondary: page.footer_secondary|render,
+    logo_url: logo_url,
+  } only %}
+</div>

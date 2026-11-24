@@ -1,0 +1,29 @@
+/**
+ * Side gutter for Mecklenburg component blocks (meck_component_base 1.5.4).
+ *
+ * In the meck theme a "One column full width" Layout Builder section has no
+ * side padding; the theme's own blocks print div.grid-container (1rem side
+ * padding below 64em). Component blocks printed only their own root, so on
+ * phones and tablets they ran to the screen edge (node 533).
+ * meck_component_base puts .meck-gutter on the block wrapper of every
+ * component block; below 64em it gets the theme's mobile gutter. From 64em up
+ * nothing changes (desktop widths stay as they were).
+ *
+ * A margin, not padding: some components put their own class, border and
+ * background on the block wrapper (the air quality station map's .aqw-frame
+ * card, the *-titled wrappers), and the whole box has to move off the edge.
+ *
+ * A theme can change the gutter with --meck-gutter-inline.
+ */
+@media (max-width: 63.99em) {
+  .meck-gutter {
+    margin-inline: var(--meck-gutter-inline, 1rem);
+  }
+  /* Already inside a padded container (a theme column section, Olivero's
+     .container, another component), or the block prints the theme container
+     or its own gutter itself: no second gutter. */
+  :is(.grid-container, .container, .mbb-wrap, .meck-gutter) .meck-gutter,
+  .meck-gutter:has(> .grid-container, > .mbb-wrap, > .mbb-container, > .meck-full-bleed) {
+    margin-inline: 0;
+  }
+}

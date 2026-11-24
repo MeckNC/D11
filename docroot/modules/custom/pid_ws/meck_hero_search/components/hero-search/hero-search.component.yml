@@ -1,0 +1,24 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Hero search
+status: stable
+description: 'Home page hero: heading, intro, a labeled site search form (role=search, GET), editor-approved Popular searches pills in a labeled nav list, and an optional right-hand feature card that stacks under the search on phones. No JavaScript of its own; since 1.4.0 the input is marked data-meck-suggest for the optional Search suggest combobox.'
+props:
+  type: object
+  required: [id, heading, heading_level, search]
+  properties:
+    id: { type: string }
+    heading: { type: string }
+    heading_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    intro: { type: string }
+    style: { type: string, description: 'Inline --mhs-* palette colors for this block.' }
+    search:
+      type: object
+      description: 'action, param, label, placeholder, button.'
+    pills_heading: { type: string }
+    pills_heading_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    pills:
+      type: array
+      items: { type: object, description: 'label, href, attributes (target/rel), suffix.' }
+    card:
+      type: [object, 'null']
+      description: 'image (src, alt, width, height, srcset), tag, heading, heading_level, body, button (text, href, attributes, suffix).'

@@ -1,0 +1,18 @@
+meck_search.search:
+  title: 'Mecklenburg search'
+  parent: system.admin_config_search
+  description: 'Administer Mecklenburg search'
+  route_name: meck_search.search
+  weight: 0
+meck_search.search_config:
+  title: 'Site settings'
+  route_name: meck_search.search_config
+  description: 'Mecklenburg search config'
+  parent: meck_search.search
+  weight: 99
+meck_search.listing_settings:
+  title: 'Listing settings'
+  route_name: meck_search.listing_settings
+  description: 'Mecklenburg search listing settings'
+  parent: meck_search.search
+  weight: 99

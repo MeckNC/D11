@@ -1,0 +1,26 @@
+/* Fix issue in layout builder where the arrow icon when adding a block doesn't align right correctly */
+.glb-list {
+  flex-grow: 1;
+}
+
+.glb-list a {
+  margin-left: -12px !important;
+}
+
+.glb-list a:before {
+  right: 2.25em;
+  left: unset;
+}
+
+.ui-dialog.entity-select-dialog .ui-dialog-titlebar-close .ui-icon-closethick {
+  background-size: contain;
+}
+
+.layout-builder-block-move .tabledrag {
+  margin-left: 0.5rem;
+}
+
+.layout-builder-block-move a.tabledrag-handle .handle {
+  margin: 0;
+  background-position: center;
+}

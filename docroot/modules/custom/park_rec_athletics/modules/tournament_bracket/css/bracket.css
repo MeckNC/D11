@@ -1,0 +1,384 @@
+/**
+ * @file
+ * Tournament Bracket: public bracket.
+ *
+ * County palette. The accent (poppy red by default) is only used for bars,
+ * borders and icons, never behind text.
+ */
+/* Theme-independent roles (tournament_bracket 1.3.0): reset here so a nested copy never inherits
+   its parent's colors; a section group class cascades in through
+   --meck-section-*; a block's own pick is an inline --meck-block-*. */
+.tb {
+  --meck-block-primary: var(--meck-section-primary, var(--meck-county-2020-purple, #211746));
+  --meck-block-bg: initial;
+  --meck-block-highlight: initial;
+  --meck-block-muted: var(--meck-county-2020-dark-grey, #5d594d);
+  --tb-r: 12px;
+  --tb-purple: var(--meck-block-primary, #211746);
+  --tb-teal: var(--meck-county-2020-teal, #00768a);
+  --tb-gold: var(--meck-county-2020-gold, #c1962e);
+  --tb-logo-blue: var(--meck-county-2020-logo-blue, #001e62);
+  --tb-text: var(--meck-county-2020-black, #333);
+  --tb-muted: var(--meck-block-muted, #5d594d);
+  --tb-line: #c9cad1;
+  --tb-soft: #ececf0;
+  --tb-acc: var(--meck-county-2020-poppy-red, #ef3e3d);
+  color: var(--tb-text);
+  font-family: var(--meck-font-lato, Lato), "Helvetica Neue", Arial, sans-serif;
+}
+.tb--accent-poppy { --tb-acc: var(--meck-county-2020-poppy-red, #ef3e3d); }
+.tb--accent-teal { --tb-acc: var(--meck-county-2020-teal, #00768a); }
+.tb--accent-gold { --tb-acc: var(--meck-county-2020-gold, #c1962e); }
+.tb--accent-purple { --tb-acc: var(--meck-county-2020-purple, #211746); }
+.tb--accent-logo-blue { --tb-acc: var(--meck-county-2020-logo-blue, #001e62); }
+
+.tb-card {
+  margin: 0 0 2rem;
+  padding: 28px;
+  border-radius: var(--tb-r);
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+.tb .tb-title { margin-top: 0; }
+.tb-ico {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  fill: currentColor;
+}
+.tb i.tb-ico { width: auto; height: auto; }
+.tb a:focus-visible,
+.tb button:focus-visible,
+.tb [tabindex]:focus-visible,
+.tb .tb-game:focus {
+  outline: 3px solid var(--tb-logo-blue);
+  outline-offset: 2px;
+}
+
+/* Meta line. */
+.tb-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin: 0 0 18px;
+  font-size: 0.95rem;
+}
+.tb-meta strong { color: var(--tb-purple); }
+
+/* Next up card. */
+.tb-next {
+  margin: 0 0 24px;
+  padding: 22px 24px 20px;
+  border: 2px solid var(--tb-purple);
+  border-radius: var(--tb-r);
+  background: #fff;
+  box-shadow: inset 0 6px 0 var(--tb-acc);
+}
+.tb-next__kick {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 6px;
+  color: var(--tb-purple);
+  font-size: 0.88rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.tb-next__kick .tb-ico { color: var(--tb-acc); font-size: 1.15rem; }
+.tb .tb-next__title {
+  margin: 0 0 14px;
+  color: var(--tb-purple);
+  font-family: "Merriweather Web", Merriweather, Georgia, serif;
+  font-size: 1.45rem;
+  line-height: 1.35;
+}
+.tb-vs {
+  margin: 0 0.35em;
+  color: var(--tb-text);
+  font-family: Lato, sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+}
+.tb-seed {
+  color: var(--tb-muted);
+  font-family: Lato, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+.tb-next__dl {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 4px 34px;
+  justify-content: start;
+  margin: 0 0 16px;
+}
+.tb-next__dl dt {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--tb-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.tb-next__dl dt .tb-ico { color: var(--tb-teal); }
+.tb-next__dl dd { margin: 0; color: #1b1b1b; font-weight: 700; }
+.tb-next__note { margin: 14px 0 0; }
+.tb-btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.tb-btn { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; }
+
+/* USWDS button look when the theme does not provide it (low specificity). */
+:where(.tb) :where(.usa-button) {
+  display: inline-flex;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-radius: 0.25rem;
+  background: #005ea2;
+  color: #fff;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+}
+:where(.tb) :where(.usa-button--secondary) { background: var(--tb-purple); color: #fff; }
+/* Contrast guard: stock USWDS secondary red (#d83933) is only 4.0:1 with
+   white text, so inside the bracket the primary action uses county purple
+   (15.9:1) whatever the theme sets. */
+.tb .usa-button--secondary { background-color: var(--tb-purple); color: #fff; }
+.tb .usa-button--secondary:hover,
+.tb .usa-button--secondary:focus { background-color: var(--tb-logo-blue, var(--meck-county-2020-logo-blue, #001e62)); color: #fff; }
+:where(.tb) :where(.usa-button--outline) {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--tb-purple);
+  color: var(--tb-purple);
+}
+:where(.tb) :where(.usa-button--outline):hover { background: #f3f2f7; }
+
+/* Legend. */
+.tb-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #f5f5f7;
+  font-size: 0.92rem;
+}
+.tb-legend > span { display: inline-flex; gap: 6px; align-items: center; }
+.tb-legend .tb-ico { color: var(--tb-teal); }
+
+/* Bracket columns. */
+.tb-scroll { overflow-x: auto; padding: 2px 2px 8px; }
+.tb-bracket {
+  display: grid;
+  grid-template-columns: repeat(var(--tb-cols, 4), minmax(190px, 1fr));
+  gap: 0 32px;
+  align-items: stretch;
+}
+.tb-round { display: flex; flex-direction: column; min-width: 0; }
+.tb .tb-round__title {
+  margin: 0 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 3px solid var(--tb-line);
+  color: var(--tb-text);
+  font-family: Lato, sans-serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.tb-round.is-current .tb-round__title { border-bottom-color: var(--tb-acc); }
+.tb-pairs,
+.tb-single {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tb-single { justify-content: space-around; }
+.tb-pair { position: relative; display: flex; flex: 1; flex-direction: column; list-style: none; }
+.tb-single > li { list-style: none; }
+.tb-pair.is-paired::after {
+  position: absolute;
+  top: 25%;
+  right: -17px;
+  bottom: 25%;
+  width: 15px;
+  border: 2px solid #8d8d93;
+  border-left: 0;
+  border-radius: 0 6px 6px 0;
+  content: "";
+}
+.tb-round + .tb-round .tb-game::before,
+.tb-round--champ .tb-champ::before {
+  position: absolute;
+  top: 50%;
+  left: -18px;
+  width: 16px;
+  border-top: 2px solid #8d8d93;
+  content: "";
+}
+
+/* Game. */
+.tb-game {
+  position: relative;
+  margin: 8px 0;
+  border: 1px solid var(--tb-line);
+  border-radius: var(--tb-r);
+  background: #fff;
+}
+.tb-game.is-next { border: 2px solid var(--tb-purple); box-shadow: inset 6px 0 0 var(--tb-acc); }
+.tb-game__head {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--tb-soft);
+}
+.tb .tb-game__title {
+  margin: 0;
+  color: var(--tb-purple);
+  font-family: Lato, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+.tb-st {
+  padding: 0 8px;
+  border-radius: 99px;
+  background: #fff;
+  color: #1b1b1b;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px #6b6d78;
+}
+.tb-st--final { background: #eef0f2; }
+.tb-st--nextup { color: var(--tb-purple); box-shadow: inset 0 0 0 2px var(--tb-acc); }
+.tb-st--sched { background: #e6f2f4; box-shadow: inset 0 0 0 1px var(--tb-teal); }
+.tb-st--ff { background: #fdf8ec; box-shadow: inset 0 0 0 1px var(--tb-gold); }
+.tb-st--bye,
+.tb-st--tbd { background: #f5f5f7; }
+.tb-teams { margin: 0; padding: 0; list-style: none; }
+.tb-team {
+  display: grid;
+  grid-template-columns: 1.6em 1fr auto;
+  gap: 6px;
+  align-items: center;
+  min-height: 38px;
+  padding: 6px 12px;
+  font-size: 0.98rem;
+}
+.tb-team + .tb-team { border-top: 1px solid var(--tb-soft); }
+.tb-team__seed { color: var(--tb-muted); font-size: 0.8rem; text-align: center; }
+.tb-team__name { overflow-wrap: anywhere; }
+.tb-team__score { min-width: 1.6em; font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; }
+.tb-team--win { background: #f0f7f8; color: #1b1b1b; font-weight: 700; box-shadow: inset 4px 0 0 var(--tb-teal); }
+.tb-team--win .tb-team__name { display: flex; gap: 6px; align-items: center; }
+.tb-team--win .tb-ico { color: var(--tb-teal); }
+.tb-team--lose { color: var(--tb-muted); }
+.tb-team--lose .tb-team__name { text-decoration: line-through; text-decoration-thickness: 1px; }
+.tb-team--tbd .tb-team__name,
+.tb-team--bye .tb-team__name { color: var(--tb-muted); font-style: italic; }
+.tb-game__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin: 0;
+  padding: 5px 12px 7px;
+  border-top: 1px solid var(--tb-soft);
+  font-size: 0.82rem;
+}
+.tb-game__foot a { color: var(--tb-teal); }
+.tb-game__foot a .tb-ico { margin-left: 3px; font-size: 0.75rem; }
+
+/* Champion. */
+.tb-champ {
+  position: relative;
+  padding: 18px 16px;
+  border: 1px solid var(--tb-line);
+  border-top: 6px solid var(--tb-acc);
+  border-radius: var(--tb-r);
+  background: #fff;
+  text-align: center;
+}
+.tb-champ > .tb-ico { color: var(--tb-acc); font-size: 2.4rem; }
+.tb-champ__label {
+  margin: 6px 0 4px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.tb-champ__who {
+  margin: 0;
+  color: var(--tb-purple);
+  font-family: "Merriweather Web", Merriweather, Georgia, serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.tb-champ__who.is-tbd { color: var(--tb-muted); font-family: Lato, sans-serif; font-size: 1.05rem; font-style: italic; font-weight: 400; }
+.tb-champ__note { margin: 4px 0 0; font-size: 0.9rem; }
+
+/* Round tabs (added by bracket.js on phones). */
+.tb-tabs { display: none; }
+
+@media (max-width: 767px) {
+  .tb-card { padding: 18px 14px; }
+  .tb-next { padding: 18px 16px; }
+  .tb .tb-next__title { font-size: 1.25rem; }
+  .tb-next__dl { grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+  .tb-btn-row .usa-button { justify-content: center; width: 100%; }
+  .tb-scroll { overflow: visible; }
+  .tb-bracket { display: block; }
+  .tb-round { margin-bottom: 20px; }
+  .tb-pair.is-paired::after,
+  .tb-round + .tb-round .tb-game::before,
+  .tb-round--champ .tb-champ::before { display: none; }
+  .tb-game { margin: 0 0 12px; }
+  .tb.is-tabbed .tb-round[hidden] { display: none; }
+  .tb.is-tabbed .tb-round--champ { display: flex; }
+  .tb.is-tabbed .tb-tabs {
+    display: flex;
+    gap: 6px;
+    margin: 0 0 14px;
+    padding: 2px;
+    overflow-x: auto;
+  }
+  .tb-tabs button {
+    min-height: 44px;
+    padding: 6px 12px;
+    border: 2px solid var(--tb-purple);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--tb-purple);
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .tb-tabs button[aria-selected="true"] { background: var(--tb-purple); color: #fff; box-shadow: inset 0 -5px 0 var(--tb-acc); }
+}
+
+@media (forced-colors: active) {
+  .tb-team--win { border-left: 4px solid CanvasText; }
+  .tb-tabs button[aria-selected="true"] { border-width: 4px; }
+}
+@media print {
+  .tb-scroll { overflow: visible; }
+  .tb-tabs { display: none !important; }
+  .tb .tb-round[hidden] { display: flex !important; }
+}
+
+/* Keep absolutely positioned visually-hidden text inside scroll containers,
+   so it cannot widen the page. */
+.tb-scroll { position: relative; }

@@ -1,0 +1,9 @@
+langcode: en
+status: true
+dependencies: {  }
+id: dark_gold
+label: 'Dark Gold'
+css: 'linear-gradient(83.88deg,#5E4418 17.22%,rgba(94,68,24,.75) 41.93%,rgba(94,68,24,0) 71.49%), linear-gradient(129deg,#473312 39.75%,rgba(71,51,18,0) 55.15%)'
+weight: 1
+hidden: false
+note: 'Figma "Final Meck Design Files", Hero and Page Titles (node 15:1265), left side. The right side is mirrored in code.'

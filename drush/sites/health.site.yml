@@ -1,0 +1,25 @@
+01dev:
+    uri: health.dev-mecklenburgacsf.acsitefactory.com
+    host: mecklenburgacsf01dev.ssh.enterprise-g1.acquia-sites.com
+    options: {  }
+    paths: { dump-dir: /mnt/tmp }
+    root: /var/www/html/mecklenburgacsf.01dev/docroot
+    user: mecklenburgacsf.01dev
+    ssh: { options: '-p 22' }
+01live:
+    uri: health.mecklenburgacsf.acsitefactory.com
+    host: mecklenburgacsf01live.ssh.enterprise-g1.acquia-sites.com
+    options: {  }
+    paths: { dump-dir: /mnt/tmp }
+    root: /var/www/html/mecklenburgacsf.01live/docroot
+    user: mecklenburgacsf.01live
+    ssh: { options: '-p 22' }
+01test:
+    uri: health.test-mecklenburgacsf.acsitefactory.com
+    host: mecklenburgacsf01test.ssh.enterprise-g1.acquia-sites.com
+    options: {  }
+    paths: { dump-dir: /mnt/tmp }
+    root: /var/www/html/mecklenburgacsf.01test/docroot
+    user: mecklenburgacsf.01test
+    ssh: { options: '-p 22' }
+

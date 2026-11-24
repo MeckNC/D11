@@ -1,0 +1,63 @@
+{% if committees %}
+  {% extends "@templates/section/card-container/card-container.html.twig" %}
+
+  {% set attributes = create_attribute().addClass('person-committees') %}
+
+  {% set bgColor = 'white' %}
+
+  {% set innerSpacing = 'remove' %}
+
+  {% set mainContainer = {
+    bgColor: 'white',
+    outerSpacing: 'sm',
+    innerSpacing: 'remove',
+    width: '12',
+    }
+  %}
+
+  {% set desktopDisplay = {
+    displayType: 'grid',
+    numberOfColumns: 3,
+    cardSpacing: '2',
+    }
+  %}
+
+  {% set mobileDisplay = {
+    displayType: 'grid',
+    numberOfColumns: 2,
+    cardSpacing: '3',
+    }
+  %}
+
+  {% set row_one %}
+    {% include '@atoms/subheading/subheading.twig' with {
+      text: 'Boards, Committees and Commissions',
+      heading: '2',
+      displayHeading: '2',
+      textAlignCenter: 'true'
+    } %}
+  {% endset %}
+
+  {% set cards = [] %}
+  {% for commitee in committees %}
+    {% set c %}
+      {% include "@molecules/card-icon-text/card-icon-text.twig" with commitee only %}
+    {% endset %}
+    {% set cards = cards|merge([c|raw]) %}
+  {% endfor %}
+
+  {% set row_three %}
+  {% endset %}
+
+  {% set region_attributes = {
+    'row_one': create_attribute(),
+    'row_two': create_attribute(),
+    'row_three': create_attribute(),
+  } %}
+
+  {% set content = {
+    'row_one': row_one,
+    'row_two': cards,
+    'row_three': row_three,
+  } %}
+{% endif %}

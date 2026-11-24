@@ -1,0 +1,37 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: 'Staff directory'
+status: stable
+description: 'People cards or a compact list, grouped A to Z by last name (with letter jump links), by job title or by division, with a predictive "Filter people" combobox that filters only these people, an "Organize by" list and a division list. Works without JavaScript (everyone shown, in the default organization).'
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once
+props:
+  type: object
+  required: [id]
+  properties:
+    bar_style: { type: string, pattern: '^(--[a-z-]+: var\(--meck-[a-z0-9-]+, #[0-9a-f]{6}\)(; )?)*$', description: 'Card top bar color (1.4.5); empty for the default. Since the theme-independent roles release it may also carry --meck-block-* variables for palette picks.' }
+    id: { type: string }
+    title: { type: string }
+    title_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    heading_classes: { type: string }
+    sub_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    sub2_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    intro: { type: string }
+    background_class: { type: string }
+    display: { type: string, enum: ['cards', 'list'] }
+    org: { type: string, enum: ['name', 'title', 'division'] }
+    groups: { type: array }
+    letters: { type: array }
+    show_filter: { type: boolean }
+    filter_label: { type: string }
+    filter_hint: { type: string }
+    show_org: { type: boolean }
+    divisions: { type: ['object', 'array'] }
+    total: { type: integer }
+    count_text: { type: string }
+    no_match: { type: string }
+    more: { type: ['object', 'null'] }
+    has_linkedin: { type: boolean }
+    fa_icons: { type: boolean }
+    has_photos: { type: boolean }

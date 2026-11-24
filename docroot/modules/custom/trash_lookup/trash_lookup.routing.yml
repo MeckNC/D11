@@ -1,0 +1,7 @@
+trash_lookup.settings:
+  path: '/admin/config/services/trash-lookup'
+  defaults:
+    _form: '\Drupal\trash_lookup\Form\TrashLookupSettingsForm'
+    _title: 'Trash and recycling day lookup'
+  requirements:
+    _permission: 'administer trash lookup'

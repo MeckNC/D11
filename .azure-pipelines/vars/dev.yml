@@ -1,0 +1,8 @@
+variables:
+  REMOTE:     "mecklenburgacsf.01dev@mecklenburgacsf01dev.ssh.enterprise-g1.acquia-sites.com"
+  SITE_DIR:   "/var/www/html/mecklenburgacsf.01dev"
+  CACHE_DIR:  "/mnt/tmp/mecklenburgacsf.01dev/$(cat /dev/urandom | tr -dc 'a-zA-Z0-9' | fold -w 32 | head -n 1)"
+  DRUSH_DIR:  "vendor/bin/drush"
+  ACSF_FACTORY_URL: "https://www.dev-mecklenburgacsf.acsitefactory.com"
+  ACQUIA_BRANCH_NAME: "develop-deploy"
+  ACQUIA_TARGET_ENV: "01dev"

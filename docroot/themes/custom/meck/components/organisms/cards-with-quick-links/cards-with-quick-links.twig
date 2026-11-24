@@ -1,0 +1,27 @@
+{% extends '@templates/section/one/_one.twig' %}
+
+{% block column_one_content %}
+  {{ attach_library('meck/card-js') }}
+  <div class="grid-row grid-gap-lg meckco-cards-quick-links">
+    <div class="desktop:grid-col-8 meckco-cards-container">
+      {% block news_event_list %}
+        {{ drupal_view('news_event_listing', 'block_1') }}
+      {% endblock %}
+    </div>
+    <div class="desktop:grid-col-4 meckco-quick-links-container">
+      <div class="grid-row meckco-quick-links-container__header">
+        <div class="grid-col">
+          {% include '@atoms/subheading/subheading.twig' with {heading: heading|default('2'), displayHeading: displayHeading|default('2'), text: quickLinksHeader} only %}
+        </div>
+      </div>
+      {% for item in quickLinks %}
+        <div class="grid-row meckco-quick-links-container__link">
+          <div class="grid-col-12">
+            {% embed '@molecules/quick-link-button/quick-link-button.twig' with {link:item.link, icon: item.icon, outline: true} only %}
+            {% endembed %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

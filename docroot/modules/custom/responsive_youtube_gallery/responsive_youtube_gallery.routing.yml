@@ -1,0 +1,7 @@
+responsive_youtube_gallery.settings:
+  path: '/admin/config/media/youtube-gallery'
+  defaults:
+    _form: '\Drupal\responsive_youtube_gallery\Form\YouTubeGallerySettingsForm'
+    _title: 'YouTube gallery settings'
+  requirements:
+    _permission: 'administer site configuration'

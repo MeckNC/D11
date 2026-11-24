@@ -1,0 +1,31 @@
+{# All content created after Feb'23 will have the color prefix but some older content may not have the color- value set. #}
+{% if not (background starts with 'color-') %}
+  {% set background = 'color-' ~ background %}
+{% endif %}
+
+<div class="text-banner">
+  <div class="grid-container">
+    <div class="grid-row">
+      <div class="desktop:grid-col-12 text-banner bg-meckco-{{ background }}">
+        <div class="text-banner__container">
+          {% if tag != '' %}
+            <div class="text-banner--card_tag">
+              {% include '@atoms/tag/tag.twig' with {color: tagBackground, text: tag, ariaHidden: true,} only %}
+            </div>
+          {% endif %}
+          <div class="text-banner__header">
+            {% include '@atoms/subheading/subheading.twig' with {heading: heading|default('3'), displayHeading: displayHeading|default('4'), text: header} only %}
+          </div>
+          <div class="text-banner__text">
+            {% include '@atoms/text/text.twig' with {text: topText} only %}
+          </div>
+          {% if bottomText != '' %}
+            <div class="text-banner__contact meckco-highlight {{ highlight }}">
+              {% include '@atoms/text/text.twig' with {text: bottomText} only %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

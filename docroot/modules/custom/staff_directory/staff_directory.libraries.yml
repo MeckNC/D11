@@ -1,0 +1,39 @@
+builder:
+  version: VERSION
+  css:
+    component:
+      css/builder.css: {}
+button_fallback:
+  # Only attached when the active theme is not based on the meck theme.
+  version: VERSION
+  css:
+    theme:
+      css/button-fallback.css: {}
+picker:
+  version: VERSION
+  css:
+    component:
+      css/picker.css: {}
+fontawesome:
+  # 1.1.8: Font Awesome from the meck theme (meck/icon-fa: Font Awesome Pro
+  # SVG+JS with the free brands set), for the LinkedIn mark. No CDN.
+  # staff_directory_library_info_alter() drops the dependency when the theme
+  # or its icon-fa library is missing; the component then uses inline SVG.
+  version: VERSION
+  dependencies:
+    - core/drupal
+    - meck/icon-fa
+face_focus:
+  # 1.2.0: "Photo focus" in the block form (editors only). The face detector
+  # in js/vendor/mediapipe (MediaPipe Tasks Vision 1.2.0, Apache-2.0) is
+  # loaded with import() by this script, only on the block form; it is not a
+  # library asset, so visitors never load it.
+  version: 1.2.0
+  css:
+    component:
+      css/face-focus.css: {}
+  js:
+    js/face-focus.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

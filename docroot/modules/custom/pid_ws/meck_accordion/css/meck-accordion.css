@@ -1,0 +1,245 @@
+/**
+ * Meck Accordion. Meck palette tokens only (meck theme
+ * components/00-base/colors/_colors.scss and _uswds-theme-color.scss):
+ * purple #211746, teal #00768a, text #333333, text adjusted #5d594d,
+ * white, faded purple #f5f5fa, overlay gray #f5f5f6, border grays
+ * #c9c9c9 / #dedede (decorative only).
+ * Contrast: purple/white 16.5:1, teal/white 5.3:1, teal/faded purple 4.9:1,
+ * text/white 12.6:1, text adjusted/white 7.0:1.
+ */
+.meck-accordion {
+  --meckco-primary-color-purple: #211746;
+  --meckco-primary-color-teal: #00768a;
+  --meckco-text-color: #333333;
+  --meckco-text-color-adjusted: #5d594d;
+  --meckco-text-color-white: #ffffff;
+  --bg-meckco-color-white: #ffffff;
+  --bg-meckco-color-faded-purple: #f5f5fa;
+  --bg-meckco-color-overlay-gray: #f5f5f6;
+  --meckco-border-color-gray: #c9c9c9;
+  --meckco-border-color-light-gray: #dedede;
+  --macc-focus: 3px solid var(--meckco-primary-color-purple);
+  --macc-radius: 0.75rem;
+  margin: 0 0 1.5rem;
+  color: var(--meckco-text-color);
+}
+.meck-accordion .meck-accordion__heading {
+  margin: 0;
+  padding: 0;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  font-weight: 500;
+}
+.meck-accordion .meck-accordion__button {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 1rem;
+  cursor: pointer;
+  font: inherit;
+  color: var(--meckco-primary-color-purple);
+  text-align: left;
+  background: transparent;
+}
+.meck-accordion .meck-accordion__button:focus-visible {
+  outline: var(--macc-focus);
+  outline-offset: -3px;
+  border-radius: 0.5rem;
+}
+.meck-accordion .meck-accordion__title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.meck-accordion .meck-accordion__icon {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  color: var(--meckco-primary-color-teal);
+  transition: transform 0.25s ease, background-color 0.2s ease, color 0.2s ease;
+}
+.meck-accordion .meck-accordion__button[aria-expanded="true"] .meck-accordion__icon {
+  transform: rotate(180deg);
+  background: var(--meckco-primary-color-teal);
+  color: var(--meckco-text-color-white);
+}
+/* Before JavaScript runs every panel is open: show no "open" icon state. */
+.meck-accordion:not(.is-enhanced) .meck-accordion__icon {
+  display: none;
+}
+.meck-accordion:not(.is-ready) .meck-accordion__icon {
+  transition: none;
+}
+.meck-accordion .meck-accordion__item {
+  position: relative;
+  min-width: 0;
+  scroll-margin-top: 1rem;
+}
+.meck-accordion .meck-accordion__panel {
+  padding: 0 1rem 1.5rem;
+  min-width: 0;
+}
+.meck-accordion .meck-accordion__panel.is-opening {
+  animation: meck-accordion-reveal 0.25s ease-out;
+}
+@keyframes meck-accordion-reveal {
+  from { opacity: 0; transform: translateY(-0.5rem); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Rich text in a panel (full HTML). */
+.meck-accordion .meck-accordion__body > :first-child { margin-top: 0; }
+.meck-accordion .meck-accordion__body > :last-child { margin-bottom: 0; }
+.meck-accordion .meck-accordion__body img,
+.meck-accordion .meck-accordion__body video,
+.meck-accordion .meck-accordion__body iframe {
+  max-width: 100%;
+}
+.meck-accordion .meck-accordion__body img,
+.meck-accordion .meck-accordion__body video { height: auto; }
+.meck-accordion .meck-accordion__body table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.meck-accordion .meck-accordion__body th,
+.meck-accordion .meck-accordion__body td {
+  border: 1px solid var(--meckco-border-color-gray);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.meck-accordion .meck-accordion__body thead th {
+  background: var(--meckco-primary-color-purple);
+  color: var(--meckco-text-color-white);
+}
+.meck-accordion .meck-accordion__body a:not([class]) {
+  color: var(--meckco-primary-color-teal);
+  text-decoration: underline;
+}
+.meck-accordion .meck-accordion__body a:not([class]):hover {
+  color: var(--meckco-primary-color-purple);
+}
+
+/* Expand all / Collapse all (shown by JavaScript only). */
+.meck-accordion .meck-accordion__toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.75rem;
+}
+.meck-accordion .meck-accordion__toolbar[hidden] { display: none; }
+.meck-accordion .meck-accordion__toggle-all {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 2px solid var(--meckco-primary-color-purple);
+  border-radius: 2rem;
+  background: var(--bg-meckco-color-white);
+  color: var(--meckco-primary-color-purple);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.meck-accordion .meck-accordion__toggle-all:hover {
+  background: var(--meckco-primary-color-purple);
+  color: var(--meckco-text-color-white);
+}
+.meck-accordion .meck-accordion__toggle-all:focus-visible {
+  outline: var(--macc-focus);
+  outline-offset: 2px;
+}
+
+/* Divider list. */
+.meck-accordion--divider { border-top: 1px solid var(--meckco-border-color-gray); }
+.meck-accordion--divider .meck-accordion__item { border-bottom: 1px solid var(--meckco-border-color-gray); }
+.meck-accordion--divider .meck-accordion__item.is-open::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 4px;
+  background: var(--meckco-primary-color-teal);
+}
+.meck-accordion--divider .meck-accordion__button:hover { background: var(--bg-meckco-color-faded-purple); }
+
+/* Cards (several can be open; opening one never closes another). */
+.meck-accordion--cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+.meck-accordion--cards .meck-accordion__toolbar { margin-bottom: 0; }
+.meck-accordion--cards .meck-accordion__item {
+  border: 1px solid var(--meckco-border-color-gray);
+  border-radius: var(--macc-radius);
+  background: var(--bg-meckco-color-white);
+  box-shadow: 0 1px 2px rgba(33, 23, 70, 0.08);
+}
+.meck-accordion--cards .meck-accordion__item.is-open {
+  border-color: var(--meckco-primary-color-purple);
+  box-shadow: 0 6px 20px rgba(33, 23, 70, 0.14);
+}
+.meck-accordion--cards .meck-accordion__button { padding: 1.125rem 1.25rem; border-radius: var(--macc-radius); }
+.meck-accordion--cards .meck-accordion__panel {
+  background: var(--bg-meckco-color-faded-purple);
+  padding: 1.5rem 1.25rem;
+  border-top: 1px solid var(--meckco-border-color-light-gray);
+  border-radius: 0 0 var(--macc-radius) var(--macc-radius);
+}
+
+/* Numbered steps. */
+.meck-accordion--steps .meck-accordion__item { padding-left: 3.5rem; }
+.meck-accordion--steps .meck-accordion__item::before {
+  content: "";
+  position: absolute;
+  left: 1.25rem;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--meckco-border-color-light-gray);
+}
+.meck-accordion--steps .meck-accordion__item:first-of-type::before { top: 1.75rem; }
+.meck-accordion--steps .meck-accordion__item:last-child::before { bottom: auto; height: 1.75rem; }
+.meck-accordion--steps .meck-accordion__number {
+  position: absolute;
+  left: 0;
+  top: 0.75rem;
+  z-index: 1;
+  width: 2.5rem;
+  height: 2.5rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 700;
+  background: var(--meckco-primary-color-purple);
+  color: var(--meckco-text-color-white);
+}
+.meck-accordion--steps .meck-accordion__item.is-open .meck-accordion__number { background: var(--meckco-primary-color-teal); }
+.meck-accordion--steps .meck-accordion__button { padding-left: 0.75rem; }
+.meck-accordion--steps .meck-accordion__panel { padding-left: 0.75rem; }
+
+@media (max-width: 40em) {
+  .meck-accordion .meck-accordion__heading { font-size: 1.0625rem; }
+  .meck-accordion--steps .meck-accordion__item { padding-left: 3rem; }
+  .meck-accordion--steps .meck-accordion__item::before { left: 1.0625rem; }
+  .meck-accordion--steps .meck-accordion__number { width: 2.25rem; height: 2.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .meck-accordion *,
+  .meck-accordion *::before,
+  .meck-accordion *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .meck-accordion .meck-accordion__button:focus-visible,
+  .meck-accordion .meck-accordion__toggle-all:focus-visible { outline-color: Highlight; }
+}

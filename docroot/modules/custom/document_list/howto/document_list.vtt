@@ -1,0 +1,158 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:06.268
+In the next couple of minutes, I'll show
+you how to add a Document list to a page,
+
+3
+00:00:06.268 --> 00:00:08.433
+fill it in, and check how it looks.
+
+4
+00:00:09.800 --> 00:00:13.418
+On the Layout tab, choose Add block where
+you want it to go.
+
+5
+00:00:13.618 --> 00:00:17.758
+Type Document list in the filter box, and
+pick Document list.
+
+6
+00:00:19.133 --> 00:00:22.775
+The first field is Admin label, editors
+only.
+
+7
+00:00:22.975 --> 00:00:25.865
+Title and intro is already open.
+
+8
+00:00:26.065 --> 00:00:27.902
+Give the list a short title,
+
+9
+00:00:27.902 --> 00:00:33.038
+and keep the heading level at H2 unless
+your page needs something different.
+
+10
+00:00:33.238 --> 00:00:34.966
+You can add a one-line intro.
+
+11
+00:00:36.333 --> 00:00:37.685
+Now the documents.
+
+12
+00:00:37.885 --> 00:00:41.061
+Type can be a file, or a web page on this
+site.
+
+13
+00:00:41.261 --> 00:00:45.734
+For a file, choose it from Acquia DAM or
+the Media Library.
+
+14
+00:00:45.934 --> 00:00:49.395
+The title is filled in from the file name,
+and you can change it.
+
+15
+00:00:49.595 --> 00:00:52.336
+You can add a category and a short
+description.
+
+16
+00:00:52.536 --> 00:00:57.036
+If you have an accessible HTML version of
+a PDF, you can link it here.
+
+17
+00:00:58.267 --> 00:01:02.310
+Choose Add another document for each new
+file or page.
+
+18
+00:01:02.510 --> 00:01:05.655
+You can mix files and web pages in the
+same list.
+
+19
+00:01:05.855 --> 00:01:09.880
+For a web page, paste a path on this site
+or a web address,
+
+20
+00:01:09.880 --> 00:01:12.418
+and give it a title and a category.
+
+21
+00:01:14.133 --> 00:01:16.238
+Under Filter, category and sort,
+
+22
+00:01:16.238 --> 00:01:19.986
+the defaults give visitors a filter box, a
+category list,
+
+23
+00:01:19.986 --> 00:01:25.331
+and a sort list when you have enough
+documents and categories for them to show.
+
+24
+00:01:26.667 --> 00:01:31.252
+Display can be a list or cards, and you
+can group by category.
+
+25
+00:01:31.452 --> 00:01:36.419
+This example keeps a list, in one group,
+with the updated date showing.
+
+26
+00:01:36.619 --> 00:01:41.558
+Collapsible and Hide this component from
+visitors stay at their defaults.
+
+27
+00:01:42.933 --> 00:01:45.194
+When you're done, choose Add block.
+
+28
+00:01:46.533 --> 00:01:48.158
+Then choose Save.
+
+29
+00:01:48.358 --> 00:01:50.423
+Saving doesn't publish the page.
+
+30
+00:01:51.800 --> 00:01:53.224
+Now view the page.
+
+31
+00:01:53.424 --> 00:01:56.888
+Here's your list, with the test file and
+the web page.
+
+32
+00:01:57.088 --> 00:02:00.854
+If the filter is showing, try typing a
+word to narrow it.
+
+33
+00:02:01.054 --> 00:02:01.663
+That's it.
+
+34
+00:02:01.863 --> 00:02:03.910
+Your Document list is ready.
+

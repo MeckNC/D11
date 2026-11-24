@@ -1,0 +1,41 @@
+services:
+  init_subscriber:
+    class: Drupal\miniorange_oauth_client\EventSubscriber\InitSubscriber
+    tags: [name: event_subscriber]
+    arguments:
+      - '@miniorange_oauth_client.oauth_token'
+      - '@miniorange_oauth_client.client_controller'
+  miniorange_oauth_client.license:
+    class: Drupal\miniorange_oauth_client\Service\MOManageLicense
+    arguments:
+      - '@config.factory'
+      - '@logger.factory'
+      - '@messenger'
+      - '@state'
+      - '@module_handler'
+  miniorange_oauth_client.oauth_authorization:
+    class: Drupal\miniorange_oauth_client\Service\MOAuthorization
+    arguments:
+      - '@request_stack'
+      - '@miniorange_oauth_client.license'
+      - '@config.factory'
+      - '@module_handler'
+      - '@entity_type.manager'
+  miniorange_oauth_client.oauth_token:
+    class: Drupal\miniorange_oauth_client\Service\MOToken
+    arguments:
+      - '@request_stack'
+      - '@module_handler'
+      - '@config.factory'
+      - '@renderer'
+      - '@entity_type.manager'
+  miniorange_oauth_client.authorization_code_grant:
+    class: Drupal\miniorange_oauth_client\GrantTypes\AuthorizationCodeGrant
+
+  miniorange_oauth_client.client_controller:
+    class: 'Drupal\miniorange_oauth_client\Controller\miniorange_oauth_clientController'
+    arguments:
+      - '@entity_type.manager'
+      - '@miniorange_oauth_client.oauth_authorization'
+      - '@miniorange_oauth_client.oauth_token'
+      - '@miniorange_oauth_client.license'

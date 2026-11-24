@@ -1,0 +1,251 @@
+office_hours_card.data:
+  type: mapping
+  label: 'Office hours and contact card'
+  mapping:
+    bar_color:
+      type: string
+      label: 'Compact card top bar color (1.3.6)'
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    intro:
+      type: text
+      label: 'Intro (optional)'
+    variant:
+      type: string
+      label: 'Layout'
+    group_days:
+      type: boolean
+      label: 'Group days with the same hours'
+    show_filter:
+      type: boolean
+      label: 'Show the Town filter (grid)'
+    show_open_only:
+      type: boolean
+      label: 'Show the "Open now only" checkbox (grid)'
+    details_text:
+      type: label
+      label: 'Details button text (grid)'
+    full_hours_text:
+      type: label
+      label: 'Full hours link text (compact)'
+    full_hours_url:
+      type: string
+      label: 'Full hours link (compact, optional)'
+    directions_text:
+      type: label
+      label: 'Directions button text'
+    map_type:
+      type: string
+      label: 'Map type'
+    map_position:
+      type: string
+      label: 'Map position (removed in 1.2.0; ignored)'
+    map_zoom:
+      type: string
+      label: 'Zoom'
+    map_click_to_load:
+      type: boolean
+      label: 'Click to load'
+    soon_minutes:
+      type: string
+      label: 'Show "Closing soon" this long before closing'
+    notice_days:
+      type: string
+      label: 'Closure notice days (removed in 1.2.0; ignored)'
+    label_open:
+      type: label
+      label: 'Open label'
+    label_soon:
+      type: label
+      label: 'Closing soon label'
+    label_closed:
+      type: label
+      label: 'Closed label'
+    label_holiday:
+      type: label
+      label: 'Holiday label'
+    label_special:
+      type: label
+      label: 'Special closure label'
+    hs_source:
+      type: label
+      label: 'Holiday schedule page (optional)'
+    hs_service:
+      type: string
+      label: 'Holiday schedule column'
+    primary_text:
+      type: label
+      label: 'Primary button text (removed in 1.2.0; ignored)'
+    primary_url:
+      type: string
+      label: 'Primary button link (removed in 1.2.0; ignored)'
+    secondary_text:
+      type: label
+      label: 'Secondary button text (removed in 1.2.0; ignored)'
+    secondary_url:
+      type: string
+      label: 'Secondary button link (removed in 1.2.0; ignored)'
+    button_color:
+      type: string
+      label: 'Button color'
+    background:
+      type: string
+      label: 'Background'
+    locations:
+      type: sequence
+      label: 'Locations'
+      sequence:
+        type: office_hours_card.locations_item
+    closures:
+      type: sequence
+      label: 'Closed days (status badge only)'
+      sequence:
+        type: office_hours_card.closures_item
+
+office_hours_card.locations_item:
+  type: mapping
+  label: 'Location'
+  mapping:
+    name:
+      type: label
+      label: 'Location name'
+    town:
+      type: label
+      label: 'Town (optional)'
+    street:
+      type: label
+      label: 'Street address (optional)'
+    city:
+      type: label
+      label: 'City, state and ZIP (optional)'
+    map_url:
+      type: string
+      label: 'Directions link (optional)'
+    phone:
+      type: string
+      label: 'Phone (optional)'
+    email:
+      type: string
+      label: 'Email (optional)'
+    tty:
+      type: label
+      label: 'TTY / relay (optional)'
+    fax:
+      type: string
+      label: 'Fax (optional)'
+    hours_weekdays:
+      type: label
+      label: 'Monday to Friday hours'
+    mon:
+      type: label
+      label: 'Monday (only if different)'
+    tue:
+      type: label
+      label: 'Tuesday (only if different)'
+    wed:
+      type: label
+      label: 'Wednesday (only if different)'
+    thu:
+      type: label
+      label: 'Thursday (only if different)'
+    fri:
+      type: label
+      label: 'Friday (only if different)'
+    sat:
+      type: label
+      label: 'Saturday'
+    sun:
+      type: label
+      label: 'Sunday'
+    notes:
+      type: text
+      label: 'Notes (optional)'
+    details_url:
+      type: string
+      label: 'Details page link (optional)'
+    map_address:
+      type: label
+      label: 'Map address (optional)'
+    map_image:
+      type: string
+      label: 'Map image'
+    map_alt:
+      type: string
+      label: 'Alternative text (media, decorative or custom)'
+    map_alt_text:
+      type: label
+      label: 'Alt text for this block'
+    map_description:
+      type: text
+      label: 'Map description'
+
+office_hours_card.closures_item:
+  type: mapping
+  label: 'Closure'
+  mapping:
+    name:
+      type: label
+      label: 'Closure name'
+    kind:
+      type: string
+      label: 'Type'
+    start:
+      type: string
+      label: 'First day closed'
+    end:
+      type: string
+      label: 'Last day closed (optional)'
+    locations:
+      type: label
+      label: 'Locations (optional)'
+    message:
+      type: label
+      label: 'Message (optional; not shown)'
+
+block.settings.office_hours_card:
+  type: block_settings
+  label: 'Office hours and contact card block'
+  mapping:
+    data:
+      type: office_hours_card.data
+      label: 'Settings'
+
+# Title settings (HeadingSettingsTrait): the same keys sit in office_hours_card.data.
+office_hours_card.heading_settings:
+  type: mapping
+  label: 'Title settings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'

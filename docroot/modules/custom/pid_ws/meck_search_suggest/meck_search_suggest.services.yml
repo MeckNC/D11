@@ -1,0 +1,20 @@
+services:
+  meck_search_suggest.env:
+    class: Drupal\meck_search_suggest\Env
+  meck_search_suggest.settings:
+    class: Drupal\meck_search_suggest\SuggestSettings
+    arguments: ['@meck_keys.store', '@meck_search_suggest.env', '@entity_type.manager']
+  meck_search_suggest.autosuggest:
+    class: Drupal\meck_search_suggest\Autosuggest
+    arguments: ['@meck_search_suggest.settings', '@http_client', '@state', '@datetime.time', '@logger.factory']
+  meck_search_suggest.popular:
+    class: Drupal\meck_search_suggest\PopularTerms
+    arguments: ['@meck_search_suggest.settings', '@http_client', '@state', '@datetime.time', '@cache_tags.invalidator', '@logger.factory']
+  # Reads the meck_keys key/value collection directly: meck_keys.store needs
+  # extension.list.module, which needs config.factory (a circular reference
+  # for a config override).
+  meck_search_suggest.tracking_override:
+    class: Drupal\meck_search_suggest\Config\TrackingOverride
+    arguments: ['@keyvalue', '@meck_search_suggest.env']
+    tags:
+      - { name: config.factory.override, priority: 5 }

@@ -1,0 +1,30 @@
+{#
+/**
+ * @file
+ * Active leagues and tournaments for an athletics term page.
+ */
+#}
+<section class="ls-term" aria-labelledby="{{ id }}-leagues">
+  <h2 id="{{ id }}-leagues" class="ls-term__title">{{ 'Leagues'|t }}</h2>
+  {% if leagues %}
+    <ul class="ls-term__list">
+      {% for l in leagues %}
+        <li><a href="{{ l.url }}">{{ l.name }}</a>{% if l.meta %} <span class="ls-term__meta">{{ l.meta }}</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>{{ 'No active leagues right now.'|t }}</p>
+  {% endif %}
+  {% if show_tournaments %}
+    <h2 class="ls-term__title">{{ 'Tournaments'|t }}</h2>
+    {% if tournaments %}
+      <ul class="ls-term__list">
+        {% for t in tournaments %}
+          <li>{{ t.name }}{% if t.meta %} <span class="ls-term__meta">{{ t.meta }}</span>{% endif %}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>{{ 'No active tournaments right now.'|t }}</p>
+    {% endif %}
+  {% endif %}
+</section>

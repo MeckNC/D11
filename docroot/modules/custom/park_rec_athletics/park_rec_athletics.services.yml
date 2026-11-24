@@ -1,0 +1,9 @@
+services:
+  park_rec_athletics.lists:
+    class: Drupal\park_rec_athletics\AthleticsLists
+    arguments: ['@entity_type.manager', '@module_handler', '@config.factory']
+  Drupal\park_rec_athletics\AthleticsLists: '@park_rec_athletics.lists'
+  park_rec_athletics.scorekeeper_access:
+    class: Drupal\park_rec_athletics\ScorekeeperAccess
+    arguments: ['@database']
+  Drupal\park_rec_athletics\ScorekeeperAccess: '@park_rec_athletics.scorekeeper_access'

@@ -1,0 +1,18 @@
+<?php
+
+/**
+ * @file
+ * Meck dataLayer: page facts for Google Tag Manager on public node pages.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_page_attachments().
+ *
+ * Adds one inline script to the page head (weight -999, right after the
+ * charset meta tag), so it runs before the google_tag module's GTM scripts.
+ */
+function meck_datalayer_page_attachments(array &$attachments): void {
+  \Drupal::service('meck_datalayer.builder')->attach($attachments);
+}

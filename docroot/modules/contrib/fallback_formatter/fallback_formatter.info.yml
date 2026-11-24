@@ -1,0 +1,9 @@
+name: 'Fallback Formatter'
+type: module
+description: 'Provides a formatter that allows the user to configure multiple formatters and the order in which they should be attempted to display output.'
+core_version_requirement: '^9.5 || ^10 || ^11'
+
+# Information added by Drupal.org packaging script on 2024-09-20
+version: '8.x-1.4'
+project: 'fallback_formatter'
+datestamp: 1726841757

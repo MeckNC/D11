@@ -1,0 +1,27 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Plain language summary
+status: stable
+description: 'An "In plain words" summary above official text, with a link to the full version. No JavaScript.'
+props:
+  type: object
+  required: [id, plain_heading, plain_body]
+  properties:
+    bar_style: { type: string, pattern: '^(--[a-z-]+: var\(--meck-[a-z0-9-]+, #[0-9a-f]{6}\)(; )?)*$', description: 'Card top bar color (1.1.5); empty for the default. Since the theme-independent roles release it may also carry --meck-block-* variables for palette picks.' }
+    id: { type: string }
+    title: { type: string }
+    title_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    heading_classes: { type: string, description: 'Subheading atom classes from HeadingSettingsTrait::headingProps().' }
+    sub_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    tag: { type: string }
+    intro: { type: string }
+    plain_heading: { type: string }
+    plain_body: { type: string, description: 'Filtered HTML.' }
+    link_text: { type: string }
+    link_url: { type: string }
+    disclaimer: { type: string }
+    full_heading: { type: string }
+    full_body: { type: string, description: 'Filtered HTML with shifted headings.' }
+    full_collapsed: { type: boolean }
+    full_style: { type: string, enum: ['serif', 'sans'] }
+    note: { type: string }
+    background: { type: string, enum: ['faded-purple', 'white', 'none', 'palette'], description: 'palette = a MeckNC Colors pick (--meck-block-bg in the root style, 1.2.0).' }

@@ -1,0 +1,270 @@
+uuid: eab79e2f-f1d3-417c-a2cd-16d5139e4def
+langcode: en
+status: true
+dependencies:
+  config:
+    - core.entity_view_display.node.blog.default
+    - core.entity_view_display.node.global.default
+    - core.entity_view_display.node.page.default
+    - core.entity_view_display.node.service.full
+    - entity_browser.browser.video_embed_browser
+    - filter.format.filtered_html
+    - filter.format.simple
+    - node.type.blog
+    - node.type.event
+    - node.type.facility
+    - node.type.global
+    - node.type.news
+    - node.type.page
+    - node.type.person
+    - node.type.service
+    - taxonomy.vocabulary.age_group
+    - taxonomy.vocabulary.article_type
+    - taxonomy.vocabulary.categories
+    - taxonomy.vocabulary.department
+    - taxonomy.vocabulary.event_type
+    - taxonomy.vocabulary.events_category
+    - taxonomy.vocabulary.facility_category
+    - taxonomy.vocabulary.news_category
+    - taxonomy.vocabulary.person_group
+    - taxonomy.vocabulary.person_type
+    - taxonomy.vocabulary.place_type
+    - taxonomy.vocabulary.program_type
+    - taxonomy.vocabulary.service_type
+    - taxonomy.vocabulary.tags
+    - taxonomy.vocabulary.user_type
+    - workflows.workflow.editorial
+  module:
+    - acquia_contenthub
+    - acquia_dam
+    - block
+    - config
+    - config_split
+    - content_moderation
+    - contextual
+    - entity_browser
+    - entity_clone
+    - file
+    - filter
+    - jsonrpc
+    - layout_builder
+    - media
+    - moderation_dashboard
+    - moderation_sidebar
+    - node
+    - path
+    - redirect
+    - reroute_email
+    - responsive_preview
+    - rjsf
+    - rjsf_rich_text
+    - scheduler
+    - section_library
+    - shield
+    - simple_sitemap
+    - system
+    - taxonomy
+    - toolbar
+    - webform
+id: webmaster
+label: Webmaster
+weight: -8
+is_admin: null
+permissions:
+  - 'access administration pages'
+  - 'access any webform configuration'
+  - 'access content overview'
+  - 'access contextual links'
+  - 'access files overview'
+  - 'access filter formats jsonrpc'
+  - 'access own webform configuration'
+  - 'access responsive preview'
+  - 'access site in maintenance mode'
+  - 'access site reports'
+  - 'access taxonomy overview'
+  - 'access toolbar'
+  - 'access video_embed_browser entity browser pages'
+  - 'access webform help'
+  - 'access webform overview'
+  - 'access webform submission user'
+  - 'add section library templates'
+  - 'administer acquia content hub'
+  - 'administer acquia_dam'
+  - 'administer blocks'
+  - 'administer configuration split'
+  - 'administer nodes'
+  - 'administer redirect settings'
+  - 'administer redirects'
+  - 'administer reroute email'
+  - 'administer shield'
+  - 'administer site configuration'
+  - 'administer sitemap settings'
+  - 'administer taxonomy'
+  - 'administer users'
+  - 'administer webform'
+  - 'administer webform element access'
+  - 'administer webform overview'
+  - 'administer webform submission'
+  - 'bypass node access'
+  - 'clone content_moderation_state entity'
+  - 'clone node entity'
+  - 'configure all blog node layout overrides'
+  - 'configure all global node layout overrides'
+  - 'configure all page node layout overrides'
+  - 'configure all service node layout overrides'
+  - 'configure editable blog node layout overrides'
+  - 'configure editable page node layout overrides'
+  - 'configure editable service node layout overrides'
+  - 'create and edit custom blocks'
+  - 'create blog content'
+  - 'create event content'
+  - 'create facility content'
+  - 'create global content'
+  - 'create media'
+  - 'create news content'
+  - 'create page content'
+  - 'create person content'
+  - 'create service content'
+  - 'create terms in age_group'
+  - 'create terms in article_type'
+  - 'create terms in categories'
+  - 'create terms in department'
+  - 'create terms in event_type'
+  - 'create terms in events_category'
+  - 'create terms in facility_category'
+  - 'create terms in news_category'
+  - 'create terms in person_group'
+  - 'create terms in person_type'
+  - 'create terms in place_type'
+  - 'create terms in program_type'
+  - 'create terms in service_type'
+  - 'create terms in tags'
+  - 'create terms in user_type'
+  - 'create url aliases'
+  - 'create webform'
+  - 'delete any blog content'
+  - 'delete any event content'
+  - 'delete any facility content'
+  - 'delete any global content'
+  - 'delete any media'
+  - 'delete any news content'
+  - 'delete any page content'
+  - 'delete any person content'
+  - 'delete any service content'
+  - 'delete any webform'
+  - 'delete any webform submission'
+  - 'delete media'
+  - 'delete own blog content'
+  - 'delete own event content'
+  - 'delete own facility content'
+  - 'delete own files'
+  - 'delete own global content'
+  - 'delete own news content'
+  - 'delete own page content'
+  - 'delete own person content'
+  - 'delete own service content'
+  - 'delete own webform'
+  - 'delete own webform submission'
+  - 'delete section library templates'
+  - 'delete terms in age_group'
+  - 'delete terms in article_type'
+  - 'delete terms in categories'
+  - 'delete terms in department'
+  - 'delete terms in event_type'
+  - 'delete terms in events_category'
+  - 'delete terms in facility_category'
+  - 'delete terms in news_category'
+  - 'delete terms in person_group'
+  - 'delete terms in person_type'
+  - 'delete terms in place_type'
+  - 'delete terms in program_type'
+  - 'delete terms in service_type'
+  - 'delete terms in tags'
+  - 'delete terms in user_type'
+  - 'edit any blog content'
+  - 'edit any event content'
+  - 'edit any facility content'
+  - 'edit any global content'
+  - 'edit any news content'
+  - 'edit any page content'
+  - 'edit any person content'
+  - 'edit any service content'
+  - 'edit any webform'
+  - 'edit any webform submission'
+  - 'edit own blog content'
+  - 'edit own event content'
+  - 'edit own facility content'
+  - 'edit own global content'
+  - 'edit own news content'
+  - 'edit own page content'
+  - 'edit own person content'
+  - 'edit own service content'
+  - 'edit own webform'
+  - 'edit own webform submission'
+  - 'edit section library templates'
+  - 'edit terms in age_group'
+  - 'edit terms in article_type'
+  - 'edit terms in categories'
+  - 'edit terms in department'
+  - 'edit terms in event_type'
+  - 'edit terms in events_category'
+  - 'edit terms in facility_category'
+  - 'edit terms in news_category'
+  - 'edit terms in person_group'
+  - 'edit terms in person_type'
+  - 'edit terms in place_type'
+  - 'edit terms in program_type'
+  - 'edit terms in service_type'
+  - 'edit terms in tags'
+  - 'edit terms in user_type'
+  - 'edit webform source'
+  - 'edit webform variants'
+  - 'export configuration'
+  - 'import template from section library'
+  - 'revert all revisions'
+  - 'revert blog revisions'
+  - 'revert event revisions'
+  - 'revert facility revisions'
+  - 'revert global revisions'
+  - 'revert news revisions'
+  - 'revert page revisions'
+  - 'revert person revisions'
+  - 'revert service revisions'
+  - 'schedule publishing of nodes'
+  - 'synchronize configuration'
+  - 'take_ownership_on_clone content_moderation_state entity'
+  - 'take_ownership_on_clone node entity'
+  - 'update any media'
+  - 'update media'
+  - 'use editorial transition archive'
+  - 'use editorial transition archived_published'
+  - 'use editorial transition create_new_draft'
+  - 'use editorial transition publish'
+  - 'use editorial transition review'
+  - 'use jsonrpc services'
+  - 'use moderation dashboard'
+  - 'use moderation sidebar'
+  - 'use text format filtered_html'
+  - 'use text format full_html'
+  - 'use text format simple'
+  - 'view all media revisions'
+  - 'view all revisions'
+  - 'view any moderation dashboard'
+  - 'view any unpublished content'
+  - 'view any webform submission'
+  - 'view blog revisions'
+  - 'view event revisions'
+  - 'view facility revisions'
+  - 'view global revisions'
+  - 'view latest version'
+  - 'view news revisions'
+  - 'view own unpublished content'
+  - 'view own unpublished media'
+  - 'view own webform submission'
+  - 'view page revisions'
+  - 'view person revisions'
+  - 'view rjsf editor widgets'
+  - 'view scheduled content'
+  - 'view section library templates'
+  - 'view service revisions'
+  - 'view the administration theme'

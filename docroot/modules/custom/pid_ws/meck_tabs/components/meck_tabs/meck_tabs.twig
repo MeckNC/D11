@@ -1,0 +1,79 @@
+{# Use the section's own attributes so core's data-component-id stays out of the markup. #}
+{%- if legacy_tabs is defined -%}
+  {%- set tabs = legacy_tabs -%}
+{%- else -%}
+  {%- set state = meck_tabs_state(_context) -%}
+  {{- state.cache -}}
+  {%- set id = state.id -%}
+  {%- set style = state.style -%}
+  {%- set tabs = state.tabs -%}
+  {%- set heading_level = heading_level in ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] ? heading_level : 'h2' -%}
+  {%- set phone_mode = phone_mode == 'stack' ? 'stack' : 'swipe' -%}
+{%- endif -%}
+{%- set preview = canvas_is_preview|default(false) -%}
+<section{{ create_attribute({'class': ['meck-tabs', 'meck-tabs--' ~ phone_mode], 'id': id, 'data-meck-tabs': preview ? false : '', 'data-phone': phone_mode, 'aria-labelledby': id ~ '-heading', 'style': style ?: false}) }}>
+  <div class="meck-tabs__head">
+    <{{ heading_level }} class="meck-tabs__heading" id="{{ id }}-heading">{{ heading }}</{{ heading_level }}>
+    {% if intro %}<p class="meck-tabs__intro">{{ intro }}</p>{% endif %}
+  </div>
+  <div class="meck-tabs__bar">
+    <div class="meck-tabs__tablist" role="tablist" aria-labelledby="{{ id }}-heading">
+      {% for tab in tabs %}
+        <a class="meck-tabs__tab" role="tab" id="{{ tab.tab_id }}" href="{{ tab.href }}" aria-controls="{{ tab.panel_id }}" aria-selected="{{ tab.selected ? 'true' : 'false' }}" tabindex="{{ tab.selected ? '0' : '-1' }}" data-slug="{{ tab.slug }}"{% if tab.accent_style %} style="{{ tab.accent_style }}"{% endif %}>
+          {{- tab.icon -}}
+          <span class="meck-tabs__label" data-label="{{ tab.label }}">{{ tab.label }}</span>
+        </a>
+      {% endfor %}
+    </div>
+    <div class="meck-tabs__more-wrap">
+      {% for tab in tabs %}
+        {% if tab.view_all %}
+          <a{{ create_attribute(tab.view_all.attributes).addClass('meck-tabs__more').setAttribute('href', tab.view_all.href).setAttribute('data-for', tab.slug).setAttribute('style', tab.accent_style ?: false) }}{% if not tab.selected %} hidden{% endif %}>
+            {{- tab.view_all.text -}}
+            {%- if tab.view_all.context %}<span class="visually-hidden"> {{ tab.view_all.context }}</span>{% endif -%}
+            {%- if tab.view_all.suffix %}<span class="visually-hidden"> {{ tab.view_all.suffix }}</span>{% endif -%}
+            <span class="meck-tabs__arrow" aria-hidden="true"></span>
+          </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+  <div class="meck-tabs__panels"{% if preview %} style="display: block"{% endif %}>
+    {% for tab in tabs %}
+      <div class="meck-tabs__panel" role="tabpanel" id="{{ tab.panel_id }}" aria-labelledby="{{ tab.tab_id }}" tabindex="0"{% if not tab.selected and not preview %} hidden{% endif %}>
+        {% if tab.intro %}
+          <div class="meck-tabs__panelhead">
+            {% if tab.intro %}<p class="meck-tabs__panelintro">{{ tab.intro }}</p>{% endif %}
+          </div>
+        {% endif %}
+        {% if legacy_tabs is defined %}
+          {%- set panel = _context['panel_' ~ loop.index] ?? [] -%}
+        {% else %}
+          {# Use named blocks for core embeds and direct prints for Canvas slot markers. #}
+          {%- set panel -%}
+            {%- if tab.slot == 1 -%}{%- block panel_1 -%}{{ panel_1 }}{%- endblock -%}
+            {%- elseif tab.slot == 2 -%}{%- block panel_2 -%}{{ panel_2 }}{%- endblock -%}
+            {%- elseif tab.slot == 3 -%}{%- block panel_3 -%}{{ panel_3 }}{%- endblock -%}
+            {%- elseif tab.slot == 4 -%}{%- block panel_4 -%}{{ panel_4 }}{%- endblock -%}
+            {%- elseif tab.slot == 5 -%}{%- block panel_5 -%}{{ panel_5 }}{%- endblock -%}
+            {%- elseif tab.slot == 6 -%}{%- block panel_6 -%}{{ panel_6 }}{%- endblock -%}
+            {%- endif -%}
+          {%- endset -%}
+        {% endif %}
+        {% if legacy_tabs is defined and panel %}
+          <div class="meck-tabs__items">
+            {% for item in panel %}
+              <div class="meck-tabs__item">{{ item }}</div>
+            {% endfor %}
+          </div>
+        {% elseif preview or (legacy_tabs is not defined and panel|trim is not empty) %}
+          <div class="meck-tabs__items">
+            <div class="meck-tabs__item">{{ panel }}</div>
+          </div>
+        {% else %}
+          <p class="meck-tabs__empty">{{ 'Nothing to show here right now.'|t }}</p>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</section>

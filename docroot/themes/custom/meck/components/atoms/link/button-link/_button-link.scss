@@ -1,0 +1,12 @@
+
+
+//styles specifically for storybook
+div#story--atoms-link-button-link--primary-dark-background {
+  background-color:  $meckco-primary-color-purple;
+  padding: 1rem;
+}
+div#anchor--atoms-link-button-link--primary-dark-background {
+  div.docs-story {
+    background-color: $meckco-primary-color-purple;
+  }
+}

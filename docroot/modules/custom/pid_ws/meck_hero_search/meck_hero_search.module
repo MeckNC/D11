@@ -1,0 +1,59 @@
+<?php
+
+/**
+ * @file
+ * Hero search: one Layout Builder hero with a site search and pills.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\meck_hero_search\Ga4\Ga4Credentials;
+
+/**
+ * Implements hook_help().
+ */
+function meck_hero_search_help($route_name, RouteMatchInterface $route_match) {
+  if ($route_name === 'help.page.meck_hero_search') {
+    return '<p>' . t('Hero search is one Layout Builder block: a heading and intro, a labeled search box that sends visitors to the site search results page (/search?keyword=… by default), Popular searches pills and an optional feature card. Pills come only from editors. Suggested pills from top site searches wait on the <a href=":url">Hero search suggestions</a> list and in the block form until an editor approves each one.', [':url' => '/admin/config/mecknc/hero-search']) . '</p>';
+  }
+  return NULL;
+}
+
+/**
+ * Implements hook_cron().
+ *
+ * Once a night: re-rank the GA4 suggestions for the saved default range and
+ * the ranges saved in Hero search blocks (1.2.0).
+ * Saved pills are never changed; only blocks set to "Most popular first" or
+ * "Top N automatic" show the new counts.
+ */
+function meck_hero_search_cron(): void {
+  \Drupal::service('meck_hero_search.ga4_refresh')->nightly();
+  // 1.4.0: SearchStax popular searches (Search suggest), its own list; about
+  // once a night, never more than one call an hour, fail silent.
+  try {
+    \Drupal::service('meck_hero_search.source.searchstax')->cron();
+  }
+  catch (\Throwable) {
+    // Logged by Search suggest without values.
+  }
+}
+
+/**
+ * Implements hook_meck_keys_info().
+ *
+ * Since 1.3.0 the GA4 key is entered on Configuration > Meck Components >
+ * Keys and settings (meck_keys), not on the Hero search settings page.
+ */
+function meck_hero_search_meck_keys_info(): array {
+  return [
+    Ga4Credentials::STORE_ID => [
+      'title' => t('Google Analytics service-account key (JSON)'),
+      'description' => t('Used by Hero search for "Suggested pills" from GA4 site searches. Paste the whole JSON key file of a Google Cloud service account that has Viewer access to the GA4 property.'),
+      'secret' => TRUE,
+      'group' => t('Hero search'),
+      'validate' => [Ga4Credentials::class, 'validate'],
+    ],
+  ];
+}

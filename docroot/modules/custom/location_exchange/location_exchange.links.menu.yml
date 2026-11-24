@@ -1,0 +1,4 @@
+location_exchange.manage:
+  title: 'Location JSON import/export'
+  parent: system.admin_content
+  route_name: location_exchange.manage

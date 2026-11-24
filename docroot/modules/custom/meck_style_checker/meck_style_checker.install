@@ -1,0 +1,32 @@
+<?php
+
+/**
+ * @file
+ * Install and uninstall for the County style checker.
+ */
+
+use Drupal\meck_style_checker\Toolbar;
+
+/**
+ * Implements hook_install().
+ *
+ * Adds the Check style button to Basic HTML and Full HTML when those
+ * formats use CKEditor 5. Other formats can be turned on at
+ * /admin/config/content/county-style.
+ */
+function meck_style_checker_install($is_syncing) {
+  if ($is_syncing) {
+    return;
+  }
+  $editors = Toolbar::editors();
+  $added = [];
+  foreach (['basic_html', 'full_html'] as $id) {
+    if (isset($editors[$id]) && Toolbar::set($editors[$id], TRUE)) {
+      $added[] = $editors[$id]->label() ?: $id;
+    }
+  }
+  $msg = $added
+    ? t('Check style button added to: @f. Change formats at County style checker settings.', ['@f' => implode(', ', $added)])
+    : t('No Basic HTML or Full HTML CKEditor 5 format found. Choose formats at County style checker settings.');
+  \Drupal::messenger()->addStatus($msg);
+}

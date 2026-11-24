@@ -1,0 +1,187 @@
+/* Theme-independent roles (1.5.0): reset here so a nested copy never inherits
+   its parent's colors; a section group class cascades in through
+   --meck-section-*; a block's own pick is an inline --meck-block-*. */
+.docl {
+  --meck-block-primary: var(--meck-section-primary, var(--meck-county-2020-purple, #211746));
+  --meck-block-bg: initial;
+  --meck-block-highlight: initial;
+  --meck-block-muted: #5d594d;
+  --docl-bar: initial;
+  --docl-purple: var(--meck-block-primary, #211746);
+  --docl-link: #1a4480;
+  --docl-muted: var(--meck-block-muted, #5d594d);
+  --docl-ink: #1b1b1b;
+  container-type: inline-size;
+  container-name: docl;
+  color: var(--docl-ink);
+  line-height: 1.5;
+  margin-block: 1.5rem;
+  overflow-wrap: break-word;
+}
+.docl.bg-meckco-color-faded-purple { background-color: var(--meck-county-2020-faded-purple, #f5f5fa); }
+.docl.bg-meckco-color-overlay-gray { background-color: var(--meck-county-2020-overlay-gray, #f5f5f6); }
+.docl.bg-meckco-color-white { background-color: #fff; }
+.docl__wrap { padding: 2rem 1.5rem 2.5rem; max-width: 72rem; margin-inline: auto; }
+.docl--bg-none .docl__wrap { padding-inline: 0; }
+.docl a:not(.usa-button) { color: var(--docl-link); text-decoration: underline; text-underline-offset: 2px; }
+.docl a:not(.usa-button):hover { text-decoration-thickness: 2px; }
+.docl a:focus-visible, .docl button:focus-visible, .docl input:focus-visible, .docl select:focus-visible, .docl summary:focus-visible { outline: 3px solid var(--docl-link); outline-offset: 2px; }
+.docl-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.docl__head { margin: 0 0 .5rem; }
+.docl__head--center { text-align: center; }
+.docl__title { margin: 0; color: var(--docl-purple); }
+/* Default size at zero specificity, so a Display heading style class wins. */
+:where(.docl__title) { font-size: 2rem; line-height: 1.2; }
+.docl__intro { max-width: 72ch; margin: 0 0 1.5rem; font-size: var(--meck-type-paragraph-size, 1.125rem); }
+.docl__head--center + .docl__intro { margin-inline: auto; text-align: center; }
+.docl__buttons { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; margin: 1rem 0 0; }
+.docl .usa-button { margin: 0; min-height: 44px; }
+@container docl (max-width: 40rem) {
+  .docl__wrap { padding: 1.5rem 1rem 2rem; }
+  :where(.docl__title) { font-size: 1.6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .docl * { transition: none !important; animation: none !important; }
+}
+/* Custom button colors (ButtonStyles::build()). */
+.docl a.usa-button.docl__button--custom,
+.docl a.usa-button.docl__button--custom:visited,
+.docl button.usa-button.docl__button--custom {
+  color: var(--docl-btn-fg);
+  background-color: var(--docl-btn-bg);
+  box-shadow: inset 0 0 0 2px var(--docl-btn-border);
+}
+.docl a.usa-button.docl__button--custom:hover,
+.docl a.usa-button.docl__button--custom:active,
+.docl button.usa-button.docl__button--custom:hover {
+  color: var(--docl-btn-hover-fg);
+  background-color: var(--docl-btn-hover-bg);
+  box-shadow: inset 0 0 0 2px var(--docl-btn-hover-border);
+}
+
+.docl__tools { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: end; margin: 0 0 .75rem; }
+.docl__tools:not(.docl__tools--filter) { grid-template-columns: repeat(2, minmax(0, 14rem)); }
+.docl__tools[hidden] { display: none; }
+.docl__field { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.docl .docl__label { font-weight: 700; margin: 0 0 .25rem; color: var(--docl-ink); }
+.docl .docl__hint { margin: 0 0 .375rem; font-size: .92rem; color: var(--docl-muted); }
+.docl__combo { position: relative; display: flex; gap: .5rem; align-items: stretch; }
+.docl .docl__input, .docl .docl__select { min-height: 44px; width: 100%; max-width: none; margin: 0; padding: .5rem .75rem; font: inherit; color: var(--docl-ink); background: #fff; border: 2px solid #565c65; border-radius: 4px; box-sizing: border-box; }
+.docl .docl__input { flex: 1 1 auto; min-width: 0; }
+.docl .docl__clear { flex: none; min-height: 44px; padding: .25rem .875rem; font: inherit; font-weight: 700; color: var(--meck-county-2020-purple, #211746); background: #fff; border: 2px solid var(--meck-county-2020-purple, #211746); border-radius: 4px; cursor: pointer; }
+.docl .docl__clear:hover { background: var(--meck-county-2020-purple, #211746); color: #fff; }
+.docl .docl__clear[hidden] { display: none; }
+.docl .docl__listbox { position: absolute; z-index: 20; top: calc(100% + 2px); left: 0; right: 0; max-height: 20rem; overflow-y: auto; list-style: none; margin: 0; padding: .25rem 0; background: #fff; border: 2px solid var(--meck-county-2020-purple, #211746); border-radius: 4px; box-shadow: 0 4px 12px rgba(0, 0, 0, .2); }
+.docl .docl__listbox[hidden] { display: none; }
+.docl .docl__option { margin: 0; padding: .625rem .875rem; cursor: pointer; color: var(--docl-ink); line-height: 1.35; }
+.docl .docl__option::before { content: none; }
+.docl .docl__option:hover { background: #ece9f5; }
+.docl .docl__option[aria-selected="true"] { background: var(--meck-county-2020-purple, #211746); color: #fff; outline: 2px solid transparent; }
+.docl .docl__hl { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.docl .docl__status { margin: 0 0 .5rem; font-weight: 700; color: var(--docl-muted); }
+.docl__group[hidden] { display: none; }
+.docl .docl__group-title { font-size: 1.25rem; margin: 1.5rem 0 .5rem; padding-bottom: .375rem; border-bottom: 3px solid var(--meck-county-2020-gold, #c1962e); color: var(--docl-purple); }
+.docl .docl__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid #c9c9d1; }
+.docl .docl__item { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) auto; gap: 1rem; align-items: start; margin: 0; padding: 1rem .25rem; border-bottom: 1px solid #c9c9d1; }
+.docl .docl__item::before { content: none; }
+.docl .docl__item[hidden] { display: none; }
+.docl .docl__type { width: 3rem; height: 3.6rem; display: flex; align-items: flex-end; justify-content: center; padding-bottom: .4rem; box-sizing: border-box; border-radius: 4px 14px 4px 4px; color: #fff; font-weight: 900; font-size: .78rem; letter-spacing: .03em; background: #565c65; }
+.docl .docl__type--pdf { background: #b3261e; }
+.docl .docl__type--word { background: var(--meck-county-2020-logo-blue, #001e62); }
+.docl .docl__type--sheet { background: #1c6b34; }
+.docl .docl__type--slides { background: #8a4b08; }
+.docl .docl__name, .docl .docl__desc, .docl .docl__option { hyphens: manual; }
+.docl .docl__name { font-size: 1.1rem; line-height: 1.4; margin: 0 0 .125rem; }
+.docl .docl__name a { font-weight: 700; }
+.docl .docl__meta, .docl .docl__date { margin: 0; font-size: .93rem; color: var(--docl-muted); }
+.docl .docl__desc { margin: .25rem 0 .375rem; max-width: 68ch; color: var(--docl-ink); }
+.docl .docl__html { margin: .25rem 0 0; display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: center; }
+.docl .docl__html a { display: inline-block; padding: .25rem 0; }
+.docl .docl__acc { display: inline-flex; align-items: center; gap: .375rem; font-size: .9rem; font-weight: 700; color: #0b5d1e; background: #e8f4ea; border: 1px solid #2e7d32; border-radius: 99px; padding: .0625rem .625rem; }
+.docl__ico { width: 1rem; height: 1rem; fill: currentColor; flex: none; }
+.docl .docl__date { text-align: right; white-space: nowrap; }
+.docl .docl__none { margin: 1rem 0 0; font-weight: 700; }
+@container docl (max-width: 48rem) {
+  .docl__tools, .docl__tools:not(.docl__tools--filter) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .docl__field--filter { grid-column: 1 / -1; }
+}
+@container docl (max-width: 30rem) {
+  .docl__tools, .docl__tools:not(.docl__tools--filter) { grid-template-columns: minmax(0, 1fr); }
+  .docl .docl__item { grid-template-columns: 3rem minmax(0, 1fr); gap: .75rem; }
+  .docl .docl__date { grid-column: 2; text-align: left; white-space: normal; }
+}
+@media (forced-colors: active) {
+  .docl .docl__type { border: 1px solid CanvasText; forced-color-adjust: none; }
+  .docl .docl__option[aria-selected="true"] { outline: 3px solid Highlight; }
+}
+@media print {
+  .docl__tools { display: none !important; }
+  .docl .docl__item[hidden], .docl__group[hidden] { display: grid; }
+}
+
+/* 1.1.0 cards: Grid (3/2/1 across) and Compact (2/1 across). The List style
+   above is unchanged. One link per card (the title); no whole-card click. */
+.docl { --docl-teal: var(--meck-county-2020-teal, #00768a); }
+.docl .docl__list--cards { display: grid; gap: 1rem; border-top: 0; align-items: stretch; }
+.docl .docl__list--grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.docl .docl__list--compact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .875rem; }
+.docl .docl__list--cards > .docl__card { display: flex; flex-direction: column; gap: .5rem; min-width: 0; margin: 0; padding: 1.125rem 1.125rem 1rem; background: #fff; border: 1px solid #c9c9d1; border-top: 4px solid var(--docl-bar, var(--docl-teal)); border-radius: 12px; box-sizing: border-box; }
+.docl .docl__list--compact > .docl__card { flex-direction: row; align-items: flex-start; gap: .875rem; padding: .875rem 1rem; border-top-width: 1px; border-left: 4px solid var(--docl-bar, var(--docl-teal)); }
+.docl .docl__list--cards > .docl__card[hidden] { display: none; }
+.docl .docl__card .docl__name { font-size: 1.05rem; margin: 0; }
+.docl .docl__card .docl__desc { margin: 0; font-size: .95rem; }
+.docl .docl__card .docl__meta { font-size: .9rem; }
+.docl .docl__card-top { display: flex; align-items: center; gap: .625rem; flex-wrap: wrap; }
+.docl .docl__badge { display: inline-block; padding: .0625rem .5rem; font-size: .8rem; font-weight: 700; color: #3d4551; background: #f0f0f2; border: 1px solid #a9aeb1; border-radius: 99px; white-space: nowrap; }
+.docl .docl__tag { align-self: flex-start; margin: 0; padding: .0625rem .5rem; font-size: .82rem; font-weight: 700; color: #005f6f; background: #fff; border: 1px solid var(--docl-teal); border-radius: 99px; }
+.docl .docl__card-date { margin: auto 0 0; padding-top: .625rem; border-top: 1px solid #dfe1e2; text-align: left; white-space: normal; font-size: .88rem; }
+.docl .docl__mdate { white-space: nowrap; }
+.docl .docl__card--compact .docl__body { min-width: 0; flex: 1 1 auto; }
+/* File icon: Font Awesome from the theme when found (docl--fa), else a tile. */
+.docl .docl__fi { flex: none; display: inline-flex; align-items: center; justify-content: center; color: var(--docl-muted, var(--meck-block-muted, #5d594d)); }
+.docl .docl__fi { min-width: 2.25rem; }
+.docl .docl__fi i, .docl .docl__fi svg { display: none; font-size: 2rem; line-height: 1; height: 2rem; width: auto; max-width: none; vertical-align: middle; }
+.docl .docl__fi svg.svg-inline--fa { height: 2rem; width: auto; overflow: visible; }
+.docl.docl--fa .docl__fi i, .docl.docl--fa .docl__fi svg { display: inline-block; }
+.docl.docl--fa .docl__fi-tile { display: none; }
+.docl .docl__fi-tile { display: flex; align-items: flex-end; justify-content: center; width: 2.25rem; height: 2.7rem; padding-bottom: .3rem; box-sizing: border-box; border-radius: 3px 10px 3px 3px; color: #fff; background: #565c65; font-size: .62rem; font-weight: 900; letter-spacing: .02em; }
+.docl .docl__fi--pdf { color: #b3261e; }
+.docl .docl__fi--word { color: var(--meck-county-2020-logo-blue, #001e62); }
+.docl .docl__fi--sheet { color: #1c6b34; }
+.docl .docl__fi--slides { color: #8a4b08; }
+.docl .docl__fi--pdf .docl__fi-tile { background: #b3261e; }
+.docl .docl__fi--word .docl__fi-tile { background: var(--meck-county-2020-logo-blue, #001e62); }
+.docl .docl__fi--sheet .docl__fi-tile { background: #1c6b34; }
+.docl .docl__fi--slides .docl__fi-tile { background: #8a4b08; }
+/* 1.3.0: icons follow the file extension; more color families. */
+.docl .docl__fi--archive { color: #5b4a00; }
+.docl .docl__fi--image { color: #6a1b9a; }
+.docl .docl__fi--audio { color: #00627a; }
+.docl .docl__fi--video { color: #a3195b; }
+.docl .docl__fi--text, .docl .docl__fi--code, .docl .docl__fi--other { color: var(--docl-muted, var(--meck-block-muted, #5d594d)); }
+.docl .docl__fi--archive .docl__fi-tile { background: #5b4a00; }
+.docl .docl__fi--image .docl__fi-tile { background: #6a1b9a; }
+.docl .docl__fi--audio .docl__fi-tile { background: #00627a; }
+.docl .docl__fi--video .docl__fi-tile { background: #a3195b; }
+/* 1.4.0: web page items (fa-file-lines, "WEB" tile). */
+.docl .docl__fi--page { color: #005c6e; }
+.docl .docl__fi--page .docl__fi-tile { background: #005c6e; }
+/* 1.3.0 List style: the icon sits in the 3.5rem first column; the fallback
+   tile keeps the 1.2.x list tile size. */
+.docl .docl__fi--list { width: 3rem; min-width: 3rem; justify-content: center; padding-top: .15rem; }
+.docl .docl__fi--list .docl__fi-tile { width: 3rem; height: 3.6rem; padding-bottom: .4rem; border-radius: 4px 14px 4px 4px; font-size: .78rem; letter-spacing: .03em; }
+.docl.docl--fa .docl__fi--list { padding-top: .25rem; }
+.docl--cards .docl__group-title + .docl__list--cards { margin-top: .75rem; }
+@container docl (max-width: 44rem) {
+  .docl .docl__list--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container docl (max-width: 30rem) {
+  .docl .docl__list--grid, .docl .docl__list--compact { grid-template-columns: minmax(0, 1fr); }
+}
+@media (forced-colors: active) {
+  .docl .docl__list--cards > .docl__card, .docl .docl__badge, .docl .docl__tag { border-color: CanvasText; }
+  .docl .docl__fi-tile { border: 1px solid CanvasText; forced-color-adjust: none; }
+}
+@media print {
+  .docl .docl__list--cards > .docl__card[hidden] { display: flex; }
+}

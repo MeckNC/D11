@@ -1,0 +1,14 @@
+services:
+  # The button styles: set on www, read by every other site (the
+  # meck_fontawesome method, lock Q14).
+  meck_buttons.styles:
+    class: Drupal\meck_buttons\ButtonStyles
+    arguments: ['@meck_fontawesome.allowed', '@meck_colors.palette', '@config.factory', '@state', '@datetime.time', '@cache_tags.invalidator', '@logger.factory', '@file_system']
+  Drupal\meck_buttons\ButtonStyles: '@meck_buttons.styles'
+  # On Acquia Dev only, Shield lets /meck-buttons/styles.json through
+  # (runtime override; keeps the meck_fontawesome and meck_tabs paths).
+  meck_buttons.shield_dev_exclusion:
+    class: Drupal\meck_buttons\Config\ShieldDevExclusion
+    arguments: ['@config.storage']
+    tags:
+      - { name: config.factory.override, priority: 7 }

@@ -1,0 +1,33 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_typography.font.roboto
+id: h1
+label: H1
+element: h1
+font: roboto
+font_weight: 700
+font_style: normal
+text_transform: none
+text_decoration: none
+letter_spacing: '0'
+size_desktop: 3rem
+size_mobile: 2.49rem
+line_height_desktop: '1.208'
+line_height_mobile: '1.104'
+color: '#213F7D'
+color_token: county_2027/county_dark_blue
+spacing_before: '0'
+spacing_after: 0.67em
+max_width: none
+list_indent: ''
+list_marker: ''
+border: ''
+padding: ''
+focus_outline: ''
+background: ''
+text_align: start
+weight: 0
+hidden: false
+note: 'Desktop: Figma "H1 - Desktop" Roboto Bold 48/58 (Park Explorer vwZsh9hNkuvWzp70kXMIfX, node 1:4114) = 3rem / 1.208. Mobile 2.49rem / 1.104 (44px) and color County Dark Blue #213F7D from the current meck theme build (h1, .meckco-heading-1). Round 1 (Mike, Nov 17, 2026): headings step down strictly H1 > H2 > ... > H6.'

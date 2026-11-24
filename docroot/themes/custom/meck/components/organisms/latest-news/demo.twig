@@ -1,0 +1,82 @@
+{% extends '@organisms/latest-news/latest-news.twig' %}
+  {% block news_layout_3 %}
+    {% embed '@molecules/card-news-simple/demo.twig' with {
+      mainContainer: {
+        width: '10',
+      },
+      desktopDisplay: {
+        displayType: 'grid',
+        numberOfColumns: 3,
+        cardSpacing: '14',
+        cardAlignment: 'center',
+      },
+      mobileDisplay: {
+        displayType: 'collapsible',
+        numberOfColumns: 2,
+        cardSpacing: '14',
+        collapsibleShowItems: 2,
+      },
+    } only %}
+      {% set row_one %}
+        {% include "@atoms/subheading/subheading.twig" with {heading:2, text: "Latest News"} only %}
+        {% include "@atoms/link/icon-link/icon-link.twig" with {
+          link: {url: '#', title: 'View All News'},
+          icon:{
+            faIcon: "angle-right",
+            faStyle: "regular",
+          },
+          iconPosition: "right"} only %}
+      {% endset %}
+
+      {% set row_three %}
+        {% include "@atoms/link/icon-link/icon-link.twig" with {
+          link: {url: '#', title: 'View All News'},
+          icon:{
+            faIcon: "angle-right",
+            faStyle: "regular",
+          },
+          iconPosition: "right"} only %}
+      {% endset %}
+    {% endembed %}
+  {% endblock %}
+
+  {% block news_layout_2 %}
+    {% embed '@molecules/card-news-simple/demo2.twig' with {
+      mainContainer: {
+        width: '10',
+      },
+      desktopDisplay: {
+        displayType: 'grid',
+        numberOfColumns: 2,
+        cardSpacing: '14',
+        cardAlignment: 'center',
+      },
+      mobileDisplay: {
+        displayType: 'collapsible',
+        numberOfColumns: 2,
+        cardSpacing: '14',
+        collapsibleShowItems: 2,
+      },
+    } only %}
+      {% set row_one %}
+        {% include "@atoms/subheading/subheading.twig" with {heading:2, text: "Latest News"} only %}
+        {% include "@atoms/link/icon-link/icon-link.twig" with {
+          link: {url: '#', title: 'View All News'},
+          icon:{
+            faIcon: "angle-right",
+            faStyle: "regular",
+          },
+          iconPosition: "right"} only %}
+      {% endset %}
+
+      {% set row_three %}
+        {% include "@atoms/link/icon-link/icon-link.twig" with {
+          link: {url: '#', title: 'View All News'},
+          icon:{
+            faIcon: "angle-right",
+            faStyle: "regular",
+          },
+          iconPosition: "right"} only %}
+      {% endset %}
+    {% endembed %}
+  {% endblock %}

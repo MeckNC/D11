@@ -1,0 +1,500 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_budget_book;
+
+/**
+ * Turns stored rows into table and chart view models (no markup here).
+ *
+ * A table view model is ['head' => cells, 'body' => rows, 'foot' => rows]
+ * where a cell is ['text', 'th' => bool, 'label' => data-label, 'num'].
+ */
+final class Tables {
+
+  private const SUMMABLE = ['money', 'count', 'millions'];
+  private const NUMERIC = ['money', 'count', 'cents', 'pct', 'millions', 'fee'];
+  private const HIDDEN = ['Unit', 'Agency code', 'Display order'];
+
+  /**
+   * Rows with calculated columns and, for fixed tables, derived rows.
+   *
+   * @return array
+   *   ['cols' => [[header, kind]], 'rows' => [['v' => [..], 'kind' => ?, 'derived' => bool]]].
+   */
+  public static function prepare(array $t, array $rows): array {
+    $d = $t['display'];
+    $cols = array_values(array_filter($t['cols'], fn($c) => !in_array($c[0], self::HIDDEN, TRUE)));
+    foreach ($d['calc'] ?? [] as [$label, , , $kind]) {
+      $cols[] = [$label, $kind];
+    }
+    $out = [];
+    foreach ($rows as $i => $r) {
+      foreach ($d['calc'] ?? [] as [$label, $op, $src]) {
+        $r[$label] = self::op($op, array_map(fn($c) => $r[$c] ?? NULL, $src));
+      }
+      $out[] = ['v' => $r, 'kind' => $t['fixed'] ? ($t['rowkinds'][$i] ?? 'money') : NULL, 'derived' => FALSE];
+    }
+    if ($t['fixed'] && !empty($d['derived'])) {
+      $by = [];
+      foreach ($out as $r) {
+        $by[(string) $r['v'][$t['cols'][0][0]]] = $r['v'];
+      }
+      $vcols = array_values(array_filter(array_column($cols, 0), fn($h) => !in_array($h, [$t['cols'][0][0]], TRUE)));
+      foreach ($d['derived'] as [$label, $op, $keys, $kind]) {
+        $row = [$t['cols'][0][0] => $label];
+        foreach ($vcols as $j => $h) {
+          if ($op === 'yoy') {
+            $prev = $j > 0 ? ($by[$keys[0]][$vcols[$j - 1]] ?? NULL) : NULL;
+            $cur = $by[$keys[0]][$h] ?? NULL;
+            $row[$h] = (is_numeric($prev) && is_numeric($cur) && $prev != 0) ? $cur / $prev - 1 : NULL;
+          }
+          else {
+            $row[$h] = self::op($op, array_map(fn($k) => $by[$k][$h] ?? NULL, $keys));
+          }
+        }
+        $by[$label] = $row;
+        $out[] = ['v' => $row, 'kind' => $kind, 'derived' => TRUE];
+      }
+    }
+    return ['cols' => $cols, 'rows' => $out];
+  }
+
+  /**
+   * sum | sub | div | mul over values; NULL when nothing to work with.
+   */
+  private static function op(string $op, array $vals): float|int|null {
+    $nums = array_filter($vals, 'is_numeric');
+    if (!$nums) {
+      return NULL;
+    }
+    return match ($op) {
+      'sum' => array_sum($nums),
+      'sub' => (float) ($vals[0] ?? 0) - (float) ($vals[1] ?? 0),
+      'mul' => (is_numeric($vals[0] ?? NULL) && is_numeric($vals[1] ?? NULL)) ? $vals[0] * $vals[1] : NULL,
+      'div' => (is_numeric($vals[0] ?? NULL) && is_numeric($vals[1] ?? NULL) && $vals[1] != 0) ? $vals[0] / $vals[1] : NULL,
+      default => NULL,
+    };
+  }
+
+  /**
+   * Is a row counted toward totals?
+   */
+  private static function counts(array $d, array $v): bool {
+    foreach ($d['total_where'] ?? [] as $col => $want) {
+      if ((string) ($v[$col] ?? '') !== $want) {
+        return FALSE;
+      }
+    }
+    return TRUE;
+  }
+
+  /**
+   * The table for one year.
+   */
+  public static function view(array $t, array $rows, int $fy, string $stage): array {
+    $d = $t['display'];
+    if (!empty($d['pivot'])) {
+      return self::pivot($t, $rows, $fy, $stage);
+    }
+    $p = self::prepare($t, $rows);
+    $group = $d['group'] ?? NULL;
+    $subgroup = $group ? ($d['subgroup'] ?? NULL) : NULL;
+    $cols = array_values(array_filter($p['cols'], fn($c) => $c[0] !== $group && $c[0] !== $subgroup));
+    if (!empty($d['order'])) {
+      $rank = array_flip($d['order']);
+      usort($cols, fn($a, $b) => ($rank[$a[0]] ?? 99) <=> ($rank[$b[0]] ?? 99));
+    }
+    $wide = $d['wide'] ?? [];
+    $blank = $d['blank'] ?? [];
+    $label_idx = 0;
+    foreach ($cols as $i => [, $kind]) {
+      if (!in_array($kind, self::NUMERIC, TRUE)) {
+        $label_idx = $i;
+        break;
+      }
+    }
+    $sum_kinds = self::SUMMABLE;
+    if (!empty($d['sum_pct'])) {
+      $sum_kinds[] = 'pct';
+    }
+    $head = [];
+    foreach ($cols as $i => [$h, $kind]) {
+      $head[] = ['text' => Spec::headerLabel($h, $fy, $stage), 'num' => in_array($kind, self::NUMERIC, TRUE) || $t['fixed'] && $kind === 'money', 'cls' => isset($wide[$h]) ? 'mbb-col--' . $wide[$h] : ''];
+    }
+    $share = $d['share'] ?? NULL;
+    $change = $d['change'] ?? NULL;
+    if ($change) {
+      $head[] = ['text' => 'Change', 'num' => TRUE];
+      $head[] = ['text' => '% change', 'num' => TRUE];
+    }
+    if ($share) {
+      $head[] = ['text' => 'Share', 'num' => TRUE];
+    }
+    $total = [];
+    foreach ($p['rows'] as $r) {
+      if (!$r['derived'] && self::counts($d, $r['v'])) {
+        foreach ($cols as [$h, $kind]) {
+          if (in_array($kind, $sum_kinds, TRUE) && is_numeric($r['v'][$h] ?? NULL)) {
+            $total[$h] = ($total[$h] ?? 0) + $r['v'][$h];
+          }
+        }
+      }
+    }
+    $share_total = $share ? ($total[$share] ?? array_sum(array_map(fn($r) => $r['derived'] ? 0 : (float) ($r['v'][$share] ?? 0), $p['rows']))) : 0;
+    $make = function (array $v, ?string $rowkind, string $class = '', bool $derived = FALSE) use ($cols, $label_idx, $head, $change, $share, $share_total, $t, $blank): array {
+      $cells = [];
+      foreach ($cols as $i => [$h, $kind]) {
+        $k = $rowkind && $t['fixed'] && $kind === 'money' ? $rowkind : $kind;
+        $text = Format::value($v[$h] ?? NULL, $k);
+        if ($text === '' && isset($blank[$h]) && !$derived) {
+          $text = $blank[$h];
+        }
+        if ($i === $label_idx && $rowkind === 'millions' && !$derived) {
+          $text .= ' (millions)';
+        }
+        $cells[] = ['text' => $text, 'th' => $i === $label_idx, 'label' => $head[$i]['text'], 'num' => $head[$i]['num'], 'cls' => $head[$i]['cls']];
+      }
+      $n = count($cols);
+      if ($change) {
+        $k = $rowkind ?: 'money';
+        $cells[] = ['text' => $k === 'pct' ? '' : Format::diff($v[$change[0]] ?? NULL, $v[$change[1]] ?? NULL, $k), 'label' => 'Change', 'num' => TRUE];
+        $cells[] = ['text' => $k === 'pct' ? '' : Format::pctChange($v[$change[0]] ?? NULL, $v[$change[1]] ?? NULL), 'label' => '% change', 'num' => TRUE];
+      }
+      if ($share) {
+        $sv = $v[$share] ?? NULL;
+        $cells[] = ['text' => ($share_total && is_numeric($sv) && !$derived) ? number_format($sv / $share_total * 100, 1) . '%' : '', 'label' => 'Share', 'num' => TRUE];
+      }
+      return ['cells' => $cells, 'class' => $class];
+    };
+    $body = [];
+    $groups = [];
+    if ($group) {
+      foreach ($p['rows'] as $r) {
+        $groups[(string) ($r['v'][$group] ?? 'Other')][] = $r;
+      }
+    }
+    else {
+      $groups[''] = $p['rows'];
+    }
+    $label_col = $cols[$label_idx][0];
+    foreach ($groups as $g => $grows) {
+      if ($group) {
+        $body[] = ['group' => $g, 'span' => count($head), 'split' => (bool) $subgroup];
+      }
+      $sub = [];
+      $sg = NULL;
+      foreach ($grows as $r) {
+        if ($subgroup && ($cur = (string) ($r['v'][$subgroup] ?? '')) !== $sg) {
+          // A row group of its own (its own tbody, th scope=rowgroup).
+          $sg = $cur;
+          $body[] = ['group' => $cur, 'span' => count($head), 'sub' => TRUE];
+        }
+        $body[] = $make($r['v'], $r['kind'], $r['derived'] ? 'mbb-row--total' : '', $r['derived']);
+        if (self::counts($d, $r['v'])) {
+          foreach ($cols as [$h, $kind]) {
+            if (in_array($kind, $sum_kinds, TRUE) && is_numeric($r['v'][$h] ?? NULL)) {
+              $sub[$h] = ($sub[$h] ?? 0) + $r['v'][$h];
+            }
+          }
+        }
+      }
+      if ($group && count($groups) > 1 && $sub && !empty($d['total'])) {
+        $sub[$label_col] = $g . ' subtotal';
+        $body[] = $make($sub, NULL, 'mbb-row--subtotal', TRUE);
+      }
+    }
+    $foot = [];
+    if (!empty($d['total']) && $total) {
+      $total[$label_col] = 'Total';
+      $row = $make($total, NULL, 'mbb-row--total', TRUE);
+      if ($share) {
+        $row['cells'][count($row['cells']) - 1]['text'] = '100%';
+      }
+      $foot[] = $row;
+    }
+    $bands = !empty($d['band']) ? self::bands($head) : [];
+    return ['head' => $head, 'body' => $body, 'foot' => $foot, 'grouped' => (bool) $group, 'count' => count($p['rows']), 'class' => $d['class'] ?? '', 'bands' => $bands];
+  }
+
+  /**
+   * 1.5.7: one row per group, one column (or band of columns) per value of
+   * a second key, for long tables such as peer county tax rates (County x
+   * Fiscal year) and project counts (Department x Start fiscal year).
+   *
+   * Spec 'pivot' => ['row' => col, 'col' => col, 'vals' => [col, ...],
+   * 'label' => card label format with %s for the column key and %v for the
+   * value header, 'mark' => [col, value, letter, legend], 'total' => bool].
+   * The stored rows and the import are unchanged.
+   */
+  public static function pivot(array $t, array $rows, int $fy, string $stage): array {
+    $d = $t['display'];
+    $pv = $d['pivot'];
+    $p = self::prepare($t, $rows);
+    $kinds = array_column($p['cols'], 1, 0);
+    $rk = $pv['row'];
+    $ck = $pv['col'];
+    $vals = $pv['vals'];
+    $mark = $pv['mark'] ?? NULL;
+    $grid = [];
+    $keys = [];
+    foreach ($p['rows'] as $r) {
+      $g = (string) ($r['v'][$rk] ?? 'Other');
+      $c = (string) ($r['v'][$ck] ?? '');
+      if ($c === '') {
+        continue;
+      }
+      $grid[$g][$c] = $r['v'];
+      $keys[$c] = TRUE;
+    }
+    $keys = array_keys($keys);
+    natsort($keys);
+    $keys = array_values($keys);
+    $multi = count($vals) > 1;
+    $fmt = $pv['label'] ?? '%s %v';
+    $head = [['text' => $rk, 'num' => FALSE, 'cls' => '']];
+    $bands = [];
+    foreach ($keys as $c) {
+      $ctext = Spec::headerLabel($c, $fy, $stage);
+      if ($multi) {
+        $bands[] = ['text' => $ctext, 'span' => count($vals), 'end' => count($head) + count($vals) - 1];
+      }
+      foreach ($vals as $j => $v) {
+        $h = ['text' => $multi ? $ctext . ' ' . $v : $ctext, 'num' => TRUE, 'cls' => '',
+          'label' => str_replace(['%s', '%v'], [$ctext, $v], $fmt)];
+        if ($multi) {
+          $h['short'] = $v;
+          $h['band'] = count($bands) - 1;
+          if ($j === 0) {
+            $h['start'] = TRUE;
+          }
+        }
+        $head[] = $h;
+      }
+    }
+    $total = !empty($pv['total']) && count($vals) === 1 && in_array($kinds[$vals[0]] ?? '', self::SUMMABLE, TRUE);
+    if ($total) {
+      $head[] = ['text' => 'Total', 'num' => TRUE, 'cls' => '', 'label' => 'Total'];
+    }
+    $marked = FALSE;
+    $body = [];
+    $sums = [];
+    foreach ($grid as $g => $byc) {
+      $cells = [['text' => $g, 'th' => TRUE, 'label' => $rk, 'num' => FALSE, 'cls' => '']];
+      $rowsum = NULL;
+      $i = 1;
+      foreach ($keys as $c) {
+        foreach ($vals as $j => $v) {
+          $raw = $byc[$c][$v] ?? NULL;
+          $cell = ['text' => Format::value($raw, $kinds[$v] ?? 'text'), 'label' => $head[$i]['label'], 'num' => TRUE, 'cls' => ''];
+          if ($j === 0 && $mark && isset($byc[$c]) && (string) ($byc[$c][$mark[0]] ?? '') === $mark[1]) {
+            $cell['mark'] = $mark[2];
+            $cell['mark_text'] = $mark[3];
+            $marked = TRUE;
+          }
+          if ($total && is_numeric($raw)) {
+            $rowsum = ($rowsum ?? 0) + $raw;
+            $sums[$i] = ($sums[$i] ?? 0) + $raw;
+          }
+          $cells[] = $cell;
+          $i++;
+        }
+      }
+      if ($total) {
+        $cells[] = ['text' => Format::value($rowsum, $kinds[$vals[0]]), 'label' => 'Total', 'num' => TRUE, 'cls' => ''];
+        $sums[$i] = ($sums[$i] ?? 0) + ($rowsum ?? 0);
+      }
+      $body[] = ['cells' => $cells, 'class' => ''];
+    }
+    $foot = [];
+    if ($total && $body) {
+      $cells = [['text' => 'Total', 'th' => TRUE, 'label' => $rk, 'num' => FALSE, 'cls' => '']];
+      for ($i = 1; $i < count($head); $i++) {
+        $cells[] = ['text' => Format::value($sums[$i] ?? NULL, $kinds[$vals[0]]), 'label' => $head[$i]['label'], 'num' => TRUE, 'cls' => ''];
+      }
+      $foot[] = ['cells' => $cells, 'class' => 'mbb-row--total'];
+    }
+    // Card labels: the full name, not the short sub-header.
+    foreach ($head as &$h) {
+      unset($h['label']);
+    }
+    unset($h);
+    return ['head' => $head, 'body' => $body, 'foot' => $foot, 'grouped' => FALSE, 'count' => count($body),
+      'class' => trim(($d['class'] ?? '') . ' pivot'), 'bands' => $bands,
+      'legend' => $marked ? $mark[2] . ' = ' . $mark[3] . '.' : ''];
+  }
+
+  /**
+   * 1.5.4: a two-row header ("FY2025" over "FT PT LPT") for a table whose
+   * number headers share a year. Sets 'short' and 'band' on each head cell.
+   *
+   * @return array
+   *   [['text', 'span']]; empty when fewer than two headers share a year.
+   */
+  public static function bands(array &$head): array {
+    $bands = [];
+    foreach ($head as $i => &$h) {
+      // 1.5.5: any label before FT, PT or LPT ("Transfers", "Changes in budget
+      // year") makes a band too, for Staff changes by agency.
+      if (!$h['num'] || !preg_match('/^(FY\d{4}(?: \S+)?|.+) (FT|PT|LPT)$/', $h['text'], $m)) {
+        continue;
+      }
+      $last = count($bands) - 1;
+      if ($last >= 0 && $bands[$last]['text'] === $m[1] && $bands[$last]['end'] === $i - 1) {
+        $bands[$last]['span']++;
+        $bands[$last]['end'] = $i;
+      }
+      else {
+        $bands[] = ['text' => $m[1], 'span' => 1, 'end' => $i];
+        $h['start'] = TRUE;
+      }
+      $h['short'] = $m[2];
+      $h['band'] = count($bands) - 1;
+    }
+    unset($h);
+    if (count(array_filter($bands, fn($b) => $b['span'] > 1)) < 2) {
+      foreach ($head as &$h) {
+        unset($h['short'], $h['band'], $h['start']);
+      }
+      unset($h);
+      return [];
+    }
+    return $bands;
+  }
+
+  /**
+   * Key columns used to match rows across years.
+   */
+  private static function keyCols(array $cols): array {
+    return array_values(array_map(fn($c) => $c[0], array_filter($cols, fn($c) => !in_array($c[1], self::NUMERIC, TRUE) && $c[1] !== 'unit' && $c[0] !== 'Description' && $c[0] !== 'Comments' && $c[0] !== 'Footnote')));
+  }
+
+  /**
+   * Two years side by side, or NULL when the table can't be compared.
+   *
+   * @param array $sets
+   *   [fy => ['rows' => rows, 'stage' => stage]], any order.
+   */
+  public static function compare(array $t, array $sets): ?array {
+    $d = $t['display'];
+    if (($d['compare'] ?? NULL) === FALSE) {
+      return NULL;
+    }
+    $p0 = self::prepare($t, []);
+    $names = array_column($p0['cols'], 0);
+    $col = $d['compare'] ?? (in_array('Budget year', $names, TRUE) ? 'Budget year' : NULL);
+    if ($col === NULL) {
+      foreach ($p0['cols'] as [$h, $kind]) {
+        if (in_array($kind, self::NUMERIC, TRUE)) {
+          $col = $h;
+          break;
+        }
+      }
+    }
+    if ($col === NULL) {
+      return NULL;
+    }
+    $kind_of = array_column($p0['cols'], 1, 0);
+    $keys = self::keyCols($p0['cols']);
+    ksort($sets);
+    $fys = array_keys($sets);
+    $map = [];
+    $order = [];
+    foreach ($sets as $fy => $s) {
+      $p = self::prepare($t, $s['rows']);
+      foreach ($p['rows'] as $r) {
+        $k = implode(' — ', array_filter(array_map(fn($c) => (string) ($r['v'][$c] ?? ''), $keys), 'strlen'));
+        if (!isset($map[$k])) {
+          $order[] = $k;
+          $map[$k] = ['kind' => $r['kind'] ?? ($kind_of[$col] ?? 'money'), 'derived' => $r['derived'], 'v' => []];
+        }
+        $map[$k]['v'][$fy] = $r['v'][$col] ?? NULL;
+      }
+    }
+    $measure = Spec::headerYear($col, 0) !== NULL ? trim(substr($col, strlen(array_key_first(array_filter(Spec::OFFSETS, fn($o, $k) => str_starts_with($col, $k), ARRAY_FILTER_USE_BOTH))))) : $col;
+    $head = [['text' => implode(' — ', $keys)]];
+    foreach ($fys as $fy) {
+      $label = 'FY' . $fy . ' ' . ($measure !== '' ? $measure : $sets[$fy]['stage']);
+      $head[] = ['text' => $label, 'num' => TRUE];
+    }
+    $head[] = ['text' => 'Change', 'num' => TRUE];
+    $head[] = ['text' => '% change', 'num' => TRUE];
+    $body = [];
+    $tot = [];
+    $summable = in_array($kind_of[$col] ?? '', self::SUMMABLE, TRUE) && !$t['fixed'] && !empty($d['total']);
+    foreach ($order as $k) {
+      $m = $map[$k];
+      $kind = $m['kind'];
+      $kind = $t['fixed'] && ($kind_of[$col] ?? '') === 'money' ? $kind : ($kind_of[$col] ?? $kind);
+      if ($m['derived'] && $t['fixed']) {
+        $kind = $map[$k]['kind'];
+      }
+      $cells = [['text' => $k, 'th' => TRUE, 'label' => $head[0]['text']]];
+      foreach ($fys as $i => $fy) {
+        $cells[] = ['text' => Format::value($m['v'][$fy] ?? NULL, $kind), 'label' => $head[$i + 1]['text'], 'num' => TRUE];
+        if ($summable && is_numeric($m['v'][$fy] ?? NULL)) {
+          $tot[$fy] = ($tot[$fy] ?? 0) + $m['v'][$fy];
+        }
+      }
+      $a = $m['v'][$fys[0]] ?? NULL;
+      $b = $m['v'][$fys[1]] ?? NULL;
+      $cells[] = ['text' => $kind === 'pct' ? '' : Format::diff($a, $b, $kind), 'label' => 'Change', 'num' => TRUE];
+      $cells[] = ['text' => $kind === 'pct' ? '' : Format::pctChange($a, $b), 'label' => '% change', 'num' => TRUE];
+      $body[] = ['cells' => $cells, 'class' => $m['derived'] ? 'mbb-row--total' : ''];
+    }
+    $foot = [];
+    if ($summable && $tot) {
+      $kind = $kind_of[$col];
+      $cells = [['text' => 'Total', 'th' => TRUE, 'label' => $head[0]['text']]];
+      foreach ($fys as $i => $fy) {
+        $cells[] = ['text' => Format::value($tot[$fy] ?? NULL, $kind), 'label' => $head[$i + 1]['text'], 'num' => TRUE];
+      }
+      $cells[] = ['text' => Format::diff($tot[$fys[0]] ?? NULL, $tot[$fys[1]] ?? NULL, $kind), 'label' => 'Change', 'num' => TRUE];
+      $cells[] = ['text' => Format::pctChange($tot[$fys[0]] ?? NULL, $tot[$fys[1]] ?? NULL), 'label' => '% change', 'num' => TRUE];
+      $foot[] = ['cells' => $cells, 'class' => 'mbb-row--total'];
+    }
+    return ['head' => $head, 'body' => $body, 'foot' => $foot, 'grouped' => FALSE, 'count' => count($body)];
+  }
+
+  /**
+   * Bar chart items, biggest first; past 8 bars the rest is "All other".
+   */
+  public static function chart(array $t, array $rows, int $fy): ?array {
+    $c = $t['display']['chart'] ?? NULL;
+    if (!$c) {
+      return NULL;
+    }
+    [$lc, $vc] = $c;
+    $items = [];
+    foreach ($rows as $r) {
+      $v = $r[$vc] ?? NULL;
+      if (is_numeric($v) && $r[$lc] !== NULL) {
+        $items[] = ['label' => (string) $r[$lc], 'value' => (float) $v];
+      }
+    }
+    return $items ? self::bars($items, 'money', TRUE) : NULL;
+  }
+
+  /**
+   * Shared bar builder (also used by agency charts).
+   */
+  public static function bars(array $items, string $kind, bool $sort, bool $share = TRUE): array {
+    if ($sort) {
+      usort($items, fn($a, $b) => $b['value'] <=> $a['value']);
+    }
+    if (count($items) > 8) {
+      $rest = array_slice($items, 7);
+      $items = array_slice($items, 0, 7);
+      $items[] = ['label' => 'All other (' . count($rest) . ' items)', 'value' => array_sum(array_column($rest, 'value')), 'other' => TRUE];
+    }
+    $total = array_sum(array_map(fn($i) => max(0, $i['value']), $items));
+    $max = max(array_map(fn($i) => max(0, $i['value']), $items)) ?: 1;
+    foreach ($items as $i => &$it) {
+      $it['width'] = round(max(0, $it['value']) / $max * 100, 2);
+      $it['text'] = Format::short($it['value'], $kind) . ($share && $total ? ' (' . number_format(max(0, $it['value']) / $total * 100, 1) . '%)' : '');
+      $it['color'] = 'p' . ($i + 1);
+    }
+    return $items;
+  }
+
+}

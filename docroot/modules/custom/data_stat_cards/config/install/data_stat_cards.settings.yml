@@ -1,0 +1,3 @@
+max_cards: 12
+allow_count_up: true
+default_accent: primary-color-purple

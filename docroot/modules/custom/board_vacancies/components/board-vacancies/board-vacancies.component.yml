@@ -1,0 +1,44 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Board and commission vacancies
+status: stable
+description: 'Cards for boards with open seats: seats, description, requirements, term, meetings, deadline, and apply and learn-more links. No JavaScript.'
+props:
+  type: object
+  required: [id, boards]
+  properties:
+    id: { type: string }
+    heading: { type: string }
+    heading_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    heading_classes: { type: string, description: 'Subheading atom classes from HeadingSettingsTrait::headingProps().' }
+    sub_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    tag: { type: string }
+    summary: { type: string, description: 'Filtered HTML.' }
+    boards:
+      type: array
+      items:
+        type: object
+        properties:
+          hid: { type: string }
+          name: { type: string }
+          seats: { type: string }
+          description: { type: string }
+          requirements: { type: array, items: { type: string } }
+          term: { type: string }
+          meets: { type: string }
+          deadline: { type: string }
+          deadline_text: { type: string }
+          closed: { type: boolean }
+          apply_url: { type: string }
+          apply_text: { type: string }
+          apply_suffix: { type: string }
+          learn_url: { type: string }
+          learn_text: { type: string }
+          learn_suffix: { type: string }
+    empty_text: { type: string }
+    contact_text: { type: string }
+    contact_email: { type: string }
+    contact_phone: { type: string }
+    contact_tel: { type: string }
+    note: { type: string }
+    background_class: { type: string, description: 'bg-meckco-* class (colors.bgColor), or empty.' }
+    accent: { type: string, enum: ['primary-color-purple', 'primary-color-teal', 'primary-color-poppy-red', 'primary-color-poppy-red-adjusted'] }

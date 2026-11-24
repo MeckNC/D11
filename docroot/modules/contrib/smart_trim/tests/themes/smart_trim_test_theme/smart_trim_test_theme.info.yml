@@ -1,0 +1,10 @@
+name: 'Smart Trim Test Theme'
+type: theme
+description: 'Theme for smart_trim tests.'
+base theme: stark
+core_version_requirement: ^9.5 | ^10 || ^11
+
+# Information added by Drupal.org packaging script on 2026-11-11
+version: '2.3.2'
+project: 'smart_trim'
+datestamp: 1794412563

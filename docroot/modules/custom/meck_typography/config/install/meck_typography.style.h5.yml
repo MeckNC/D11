@@ -1,0 +1,33 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_typography.font.roboto
+id: h5
+label: H5
+element: h5
+font: roboto
+font_weight: 700
+font_style: normal
+text_transform: none
+text_decoration: none
+letter_spacing: '0'
+size_desktop: 1.74rem
+size_mobile: 1.49rem
+line_height_desktop: '1.224'
+line_height_mobile: '1.174'
+color: '#213F7D'
+color_token: county_2027/county_dark_blue
+spacing_before: '0'
+spacing_after: '0'
+max_width: none
+list_indent: ''
+list_marker: ''
+border: ''
+padding: ''
+focus_outline: ''
+background: ''
+text_align: start
+weight: 40
+hidden: false
+note: 'Figma has no H5. Values from the current meck theme build (h5, .meckco-heading-5): Roboto Bold, desktop 1.74rem / 1.224 (34px), mobile 1.49rem / 1.174 (28px), County Dark Blue #213F7D. Round 1: H5 stays larger than H6.'

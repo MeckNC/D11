@@ -1,0 +1,101 @@
+{% set linkAbout  %}
+  {% include '@atoms/link/link.twig' with {text: 'About &lt;Parent shortname&gt;', url: links.about, identifierLink: true} %}
+{% endset %}
+{% set linkAccessibility  %}
+  {% include '@atoms/link/link.twig' with {text: 'Accessibility support', url: links.accessibility, identifierLink: true} %}
+{% endset %}
+{% set linkFoiaRequests  %}
+  {% include '@atoms/link/link.twig' with {text: 'FOIA requests', url: links.foiaRequests, identifierLink: true} %}
+{% endset %}
+{% set linkNoFearActData  %}
+  {% include '@atoms/link/link.twig' with {text: 'No FEAR Act data', url: links.noFearActData, identifierLink: true} %}
+{% endset %}
+{% set linkOfficeOfInspector  %}
+  {% include '@atoms/link/link.twig' with {text: 'Office of the Inspector General', url: links.officeOfInspector, identifierLink: true} %}
+{% endset %}
+{% set linkPerformanceReport  %}
+  {% include '@atoms/link/link.twig' with {text: 'Performance reports', url: links.performanceReport, identifierLink: true} %}
+{% endset %}
+{% set linkPrivacyPolicy  %}
+  {% include '@atoms/link/link.twig' with {text: 'Privacy policy', url: links.privacyPolicy, identifierLink: true} %}
+{% endset %}
+
+{% set hasLogo = false %}
+{% for item in parentAgencies %}
+{% if item.logo %}
+{% set hasLogo = true %}
+{% endif %}
+{% endfor %}
+
+
+<div class="usa-identifier">
+  <section
+    class="usa-identifier__section usa-identifier__section--masthead"
+    aria-label="Agency identifier,"
+  >
+    <div class="usa-identifier__container">
+      {% if hasLogo %}
+      <div class="usa-identifier__logos">
+        {% for item in parentAgencies %}
+          {% if item.logo %}
+        <a href="{{item.link}}" class="usa-identifier__logo">
+          <img
+            class="usa-identifier__logo-img"
+            src="{{ item.logo }}"
+            alt="&lt;Parent agency&gt; logo"
+            role="img"
+          />
+        </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="usa-identifier__identity" aria-label="Agency description">
+        <p class="usa-identifier__identity-domain">{{domain}}</p>
+        <p class="usa-identifier__identity-disclaimer">
+          An official website of
+          {% for item in parentAgencies %}
+            {{ loop.index != 1? ',' }}
+            {{ loop.last ? 'and' }}
+            the <a href='{{ item.link }}'>{{item.name}}</a>
+          {% endfor %}{{ taxpayerDisclaimer? '. Produced and published at taxpayer expense.' }}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <nav
+    class="usa-identifier__section usa-identifier__section--required-links"
+    aria-label="Important links,"
+  >
+    <div class="usa-identifier__container">
+      {% include '@molecules/list/list.twig' with
+        {
+          listItems:[
+          {text: linkAbout, classNames:'usa-identifier__required-links-item'},
+          {text: linkAccessibility, classNames:'usa-identifier__required-links-item'},
+          {text: linkFoiaRequests, classNames:'usa-identifier__required-links-item'},
+          {text: linkNoFearActData, classNames:'usa-identifier__required-links-item'},
+          {text: linkOfficeOfInspector, classNames:'usa-identifier__required-links-item'},
+          {text: linkPerformanceReport, classNames:'usa-identifier__required-links-item'},
+          {text: linkPrivacyPolicy, classNames:'usa-identifier__required-links-item'},
+        ],
+          classNames:'usa-identifier__required-links-list',
+        }
+      %}
+    </div>
+  </nav>
+
+  <section
+    class="usa-identifier__section usa-identifier__section--usagov"
+    aria-label="U.S. government information and services,"
+  >
+    <div class="usa-identifier__container">
+      <div class="usa-identifier__usagov-description">
+        Looking for U.S. government information and services?
+      </div>
+      {% include '@atoms/link/link.twig' with {text: 'Visit USA.gov', url: 'https://www.usa.gov/'} %}
+    </div>
+  </section>
+</div>

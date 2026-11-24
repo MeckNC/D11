@@ -1,0 +1,5 @@
+meck_regions.event_category_colors:
+  route_name: meck_regions.event_category_colors
+  title: 'Event category colors'
+  appears_on:
+    - system.themes_page

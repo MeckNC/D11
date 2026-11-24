@@ -1,0 +1,11 @@
+services:
+  meck_air_quality.key_provider:
+    class: Drupal\meck_air_quality\KeyProvider
+    arguments: ['@state']
+  meck_air_quality.fetcher:
+    class: Drupal\meck_air_quality\AirQualityFetcher
+    factory: ['Drupal\meck_air_quality\AirQualityFetcher', 'create']
+    arguments: ['@service_container']
+  meck_air_quality.builder:
+    class: Drupal\meck_air_quality\Builder
+    arguments: ['@meck_air_quality.fetcher']

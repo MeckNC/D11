@@ -1,0 +1,42 @@
+# Keyboard-accessible reordering for the media selection in the block form.
+block_form:
+  css:
+    component:
+      css/block-form.css: {}
+  js:
+    js/block-form.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
+# The DAM entity browser picker in the block form.
+dam_picker:
+  css:
+    component:
+      css/dam-picker.css: {}
+  dependencies:
+    - core/drupal.tabledrag
+
+dam_browser:
+  version: 1.1
+  css:
+    component:
+      css/dam-browser.css: {}
+  js:
+    js/dam-browser.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
+button_fallback:
+  version: 1.3.1
+  # Gallery and overlay buttons; only attached when the active theme is not based on meck.
+  css:
+    theme:
+      css/button-fallback.css: {}
+
+# Layout picture cards in the gallery settings.
+settings_form:
+  css:
+    component:
+      css/settings-form.css: {}

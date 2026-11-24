@@ -1,0 +1,5 @@
+name: Property map test access rules
+type: module
+package: Testing
+core_version_requirement: ^10.3 || ^11
+hidden: true

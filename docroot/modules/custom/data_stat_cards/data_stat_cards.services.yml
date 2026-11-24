@@ -1,0 +1,5 @@
+services:
+  data_stat_cards.layout_builder_preview:
+    class: Drupal\data_stat_cards\EventSubscriber\LayoutBuilderPreviewSubscriber
+    tags:
+      - { name: event_subscriber }

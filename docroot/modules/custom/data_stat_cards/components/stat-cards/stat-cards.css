@@ -1,0 +1,509 @@
+/**
+ * @file
+ * Data stat cards.
+ *
+ * Cards are always white with dark text, so text contrast never depends on
+ * the accent color or the section background (see StatCardStyles):
+ * label #1b1b1b 17.2:1, value #211746 16.5:1, as-of/source #5d594d 7.0:1,
+ * links #1a4480 9.6:1, focus ring #1a4480 (8.9:1 on faded purple). Accent bars are decorative.
+ * Trend chips (1.3.0): good #005f6f on #e6f3f5 6.5:1, bad #a8201f on
+ * #fbeaea 6.3:1, neutral #3d4551 on #eff0f1 8.5:1; the direction is always
+ * in words. Icons are decorative and sit on a tint of their own color (3:1
+ * or more). Poppy red #ef3e3d is only ever an accent bar or icon color,
+ * never a background behind text.
+ * Layout uses a container query so the grid follows the Layout Builder
+ * column, not the window: 1 column, then 2, then the chosen number.
+ */
+/* Theme-independent roles (1.4.0): reset here so a nested copy never inherits
+   its parent's colors; a section group class cascades in through
+   --meck-section-*; a block's own pick is an inline --meck-block-*. */
+.dsc {
+  --meck-block-primary: var(--meck-section-primary, var(--meck-county-2020-purple, #211746));
+  --meck-block-bg: initial;
+  --meck-block-highlight: initial;
+  --meck-block-muted: #5d594d;
+  --dsc-heading: var(--meck-block-primary, #211746);
+  --dsc-text: #1b1b1b;
+  --dsc-value: var(--meck-block-primary, #211746);
+  --dsc-meta: var(--meck-block-muted, #5d594d);
+  --dsc-link: #1a4480;
+  --dsc-focus: #1a4480;
+  --dsc-card-bg: #fff;
+  --dsc-border: #dfe1e2;
+  --dsc-accent: var(--meck-block-primary, #211746);
+  container: dsc / inline-size;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin-block: 1.5rem;
+  color: var(--dsc-text);
+  /* Never hyphenate numbers or labels (some themes turn hyphens on). */
+  hyphens: manual;
+  overflow-wrap: break-word;
+}
+.dsc *,
+.dsc *::before,
+.dsc *::after {
+  box-sizing: border-box;
+}
+.dsc.dsc--bg-color-faded-purple {
+  background-color: var(--meck-county-2020-faded-purple, #f5f5fa);
+}
+.dsc.dsc--bg-color-overlay-gray {
+  background-color: var(--meck-county-2020-overlay-gray, #f5f5f6);
+}
+.dsc.dsc--filled {
+  padding: 1.5rem 1rem;
+  border-radius: 12px;
+}
+.dsc.dsc--corners-square.dsc--filled {
+  border-radius: 0;
+}
+@media (min-width: 40em) {
+  .dsc.dsc--filled {
+    padding: 2rem;
+  }
+}
+/* Size, weight and highlight come from the meckco-heading-* classes. */
+.dsc__heading {
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+  color: var(--dsc-heading);
+}
+.dsc__intro {
+  max-width: 70ch;
+  margin: 0 0 1.25rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
+  line-height: var(--meck-type-body-line-height, 1.5rem);
+}
+.dsc__intro > :first-child {
+  margin-top: 0;
+}
+.dsc__intro > :last-child {
+  margin-bottom: 0;
+}
+.dsc__intro a {
+  color: var(--dsc-link);
+}
+
+/*
+ * Grid: 1 column on phones; 2 columns once the block is 34rem wide (tablets
+ * and narrow Layout Builder columns); the chosen number on desktop windows
+ * (64em and up) when the block itself is at least 44rem wide. Narrow layout
+ * columns therefore stay at 1 or 2 columns even on desktop.
+ */
+.dsc__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@container dsc (min-width: 34rem) {
+  .dsc__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 64em) {
+  @container dsc (min-width: 44rem) {
+    .dsc--cols-3 .dsc__list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .dsc--cols-4 .dsc__list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .dsc--cols-auto .dsc__list {
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    }
+  }
+}
+
+/* Card. */
+.dsc__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  container: dsc-card / inline-size;
+  margin: 0;
+  padding: calc(1.25rem + 6px) 1.25rem 1.25rem;
+  overflow: hidden;
+  color: var(--dsc-text);
+  background-color: var(--dsc-card-bg);
+  border: 1px solid var(--dsc-border);
+  /* 1.3.0: 12px (Rounded, the default) like the stream player and galleries. */
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+.dsc__accent {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  background-color: var(--dsc-accent);
+}
+.dsc__item--primary-color-purple { --dsc-accent: var(--meck-block-primary, #211746); }
+.dsc__item--primary-color-teal { --dsc-accent: var(--meck-county-2020-teal, #00768a); }
+.dsc__item--primary-color-poppy-red { --dsc-accent: var(--meck-county-2020-poppy-red, #ef3e3d); }
+.dsc__item--primary-color-poppy-red-adjusted { --dsc-accent: var(--meck-county-2020-poppy-red-adjusted, #d93838); }
+.dsc__item--secondary-color-logo-blue { --dsc-accent: var(--meck-county-2020-logo-blue, #001e62); }
+.dsc__item--secondary-color-blue { --dsc-accent: var(--meck-county-2020-blue, #5aa3d2); }
+.dsc__item--secondary-color-gold { --dsc-accent: var(--meck-county-2020-gold, #c1962e); }
+.dsc__item--secondary-color-green { --dsc-accent: var(--meck-county-2020-green, #b0d239); }
+.dsc__item--secondary-color-cool-gray { --dsc-accent: var(--meck-county-2020-cool-grey, #a1a1a4); }
+.dsc--corners-square .dsc__item {
+  border-radius: 0;
+}
+
+/*
+ * Font Awesome icon (1.3.0), the meck icon-fa markup inside a round badge
+ * tinted with the icon color. Decorative (aria-hidden).
+ */
+.dsc__badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  align-self: flex-start;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.375rem;
+  line-height: 1;
+  background-color: var(--dsc-badge-bg, #efedf5);
+  border-radius: 50%;
+}
+.dsc--corners-square .dsc__badge {
+  border-radius: 0;
+}
+.dsc .meckco-fa-icon {
+  margin: 0;
+}
+.dsc .svg-inline--fa {
+  display: inline-block;
+  height: 1em;
+  overflow: visible;
+  vertical-align: -0.125em;
+}
+.dsc__badge--primary-color-purple { --dsc-badge-bg: #efedf5; }
+.dsc__badge--primary-color-teal { --dsc-badge-bg: #e6f3f5; }
+.dsc__badge--secondary-color-logo-blue { --dsc-badge-bg: #e8ecf5; }
+.dsc__badge--primary-color-poppy-red { --dsc-badge-bg: #fdecec; }
+.dsc__badge--primary-color-poppy-red-adjusted { --dsc-badge-bg: #fbebeb; }
+.dsc__badge--text-color-black { --dsc-badge-bg: #ebebeb; }
+.dsc__badge--text-color-adjusted-cool-gray { --dsc-badge-bg: #efeeed; }
+/* 1.4.0: a palette icon color (inline --dsc-icon) on a 12% tint of itself. */
+.dsc__badge--palette { --dsc-badge-bg: color-mix(in srgb, var(--dsc-icon, #211746) 12%, #fff); }
+.dsc .dsc__badge--palette .meckco-fa-icon { color: var(--dsc-icon, #211746); }
+/* Same colors as the theme's _icon.scss, for sites without the theme. */
+.dsc .meckco-fa-icon.meckco-primary-color-purple { color: var(--meck-county-2020-purple, #211746); }
+.dsc .meckco-fa-icon.meckco-primary-color-teal { color: var(--meck-county-2020-teal, #00768a); }
+.dsc .meckco-fa-icon.meckco-secondary-color-logo-blue { color: var(--meck-county-2020-logo-blue, #001e62); }
+.dsc .meckco-fa-icon.meckco-primary-color-poppy-red { color: var(--meck-county-2020-poppy-red, #ef3e3d); }
+.dsc .meckco-fa-icon.meckco-primary-color-poppy-red-adjusted { color: var(--meck-county-2020-poppy-red-adjusted, #d93838); }
+.dsc .meckco-fa-icon.meckco-text-color-black { color: var(--meck-county-2020-black, #333); }
+.dsc .meckco-fa-icon.meckco-text-color-adjusted-cool-gray { color: var(--meck-county-2020-dark-grey, #5d594d); }
+
+/*
+ * Font Awesome present or not. Without it (the default until stat-cards.js
+ * finds it, or when the meck library is missing) card icons are hidden and
+ * the built-in SVG arrows show. dsc--fa-lib: the server knows the theme
+ * library is loaded, so Font Awesome is assumed unless the script reports
+ * dsc--no-fa.
+ */
+.dsc__arrow {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+.dsc .dsc__arrow .meckco-fa-icon,
+.dsc .dsc__arrow .svg-inline--fa,
+.dsc .dsc__badge {
+  display: none;
+}
+.dsc.dsc--fa .dsc__arrow .meckco-fa-icon,
+.dsc.dsc--fa .dsc__arrow .svg-inline--fa,
+.dsc.dsc--fa-lib:not(.dsc--no-fa) .dsc__arrow .meckco-fa-icon,
+.dsc.dsc--fa-lib:not(.dsc--no-fa) .dsc__arrow .svg-inline--fa {
+  display: inline-block;
+}
+.dsc.dsc--fa .dsc__badge,
+.dsc.dsc--fa-lib:not(.dsc--no-fa) .dsc__badge {
+  display: flex;
+}
+.dsc.dsc--fa .dsc__arrow .dsc__icon,
+.dsc.dsc--fa-lib:not(.dsc--no-fa) .dsc__arrow .dsc__icon {
+  display: none;
+}
+
+/* DOM order: label, value, trend. Visual order: value, label, trend. */
+.dsc__card {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.dsc__card dt,
+.dsc__card dd {
+  margin: 0;
+}
+.dsc__value {
+  order: -1;
+  color: var(--dsc-value);
+  /* Scales with the card width: 1.75rem in narrow cards, up to 2.75rem. */
+  font-size: 2.5rem;
+  font-size: clamp(1.75rem, 17cqi, 2.75rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.dsc__label {
+  margin-top: 0.375rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
+  font-weight: 700;
+  line-height: var(--meck-type-body-line-height, 1.5rem);
+}
+.dsc__card .dsc__trend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  align-items: center;
+  margin-top: 0.625rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+/* Trend text saved with 1.2.0: as before. */
+.dsc__card .dsc__trend--legacy {
+  flex-wrap: nowrap;
+  gap: 0.375rem;
+  align-items: flex-start;
+}
+.dsc__trend--legacy .dsc__arrow {
+  margin-top: 0.05em;
+  color: var(--dsc-value);
+}
+/* Chip: "Up 4%", "Down 5 days", "No change". */
+.dsc__chip {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  padding: 0.125rem 0.625rem 0.125rem 0.5rem;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: 999px;
+}
+.dsc--corners-square .dsc__chip {
+  border-radius: 2px;
+}
+.dsc__chip .dsc__icon {
+  width: 1.125em;
+  height: 1.125em;
+  margin: 0;
+  color: currentColor;
+}
+.dsc__trend--good .dsc__chip {
+  color: #005f6f;
+  background-color: #e6f3f5;
+  border-color: #b3d9df;
+}
+.dsc__trend--bad .dsc__chip {
+  color: #a8201f;
+  background-color: #fbeaea;
+  border-color: #f0c2c2;
+}
+.dsc__trend--neutral .dsc__chip {
+  color: #3d4551;
+  background-color: #eff0f1;
+  border-color: #d6d8db;
+}
+.dsc__compare {
+  color: var(--dsc-text);
+}
+.dsc__icon {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  margin-top: 0.05em;
+  color: var(--dsc-value);
+}
+.dsc__meta {
+  margin-top: auto;
+  padding-top: 0.875rem;
+  color: var(--dsc-meta);
+  font-size: var(--meck-type-small-size, 0.875rem);
+  line-height: 1.4;
+}
+.dsc__meta p {
+  margin: 0;
+}
+.dsc__meta p + p {
+  margin-top: 0.25rem;
+}
+.dsc__link {
+  color: var(--dsc-link);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.dsc__link:hover {
+  text-decoration-thickness: 2px;
+}
+.dsc__link:focus-visible,
+.dsc__intro a:focus-visible {
+  outline: 3px solid var(--dsc-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+/*
+ * Linked cards (1.2.0). The <a> wraps label, value and trend; its ::after
+ * covers the whole card so the card is one click target. The "Source:" link
+ * sits above it (z-index) and stays separately clickable. Hover and keyboard
+ * focus get the same look: link-blue border (#1a4480, 9.6:1 on white),
+ * deeper shadow, underlined blue label. The card lifts 2px only when the
+ * visitor has not asked for reduced motion. The focus ring is a 3px
+ * #1a4480 outline around the whole card (8.9:1+ on every section
+ * background); browsers without :has() keep it on the link itself.
+ * Unlinked cards get none of this.
+ */
+.dsc .dsc__cardlink,
+.dsc .dsc__cardlink:link,
+.dsc .dsc__cardlink:visited,
+.dsc .dsc__cardlink:hover,
+.dsc .dsc__cardlink:active {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.dsc .dsc__cardlink::after {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  content: "";
+  border-radius: inherit;
+}
+.dsc__item--linked .dsc__link {
+  position: relative;
+  z-index: 1;
+}
+.dsc__item--linked .dsc__label {
+  display: flex;
+  gap: 0.25rem;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.dsc__go {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  margin-top: 0.05em;
+  color: var(--dsc-link);
+}
+.dsc__item--linked {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.dsc__item--linked:hover {
+  border-color: var(--dsc-link);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.16);
+}
+.dsc__item--linked:has(> .dsc__cardlink:focus-visible) {
+  border-color: var(--dsc-link);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.16);
+}
+.dsc__item--linked:hover .dsc__label {
+  color: var(--dsc-link);
+}
+.dsc__item--linked:has(> .dsc__cardlink:focus-visible) .dsc__label {
+  color: var(--dsc-link);
+}
+.dsc__item--linked:hover .dsc__label-text {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.15em;
+}
+.dsc__item--linked:has(> .dsc__cardlink:focus-visible) .dsc__label-text {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.15em;
+}
+.dsc .dsc__cardlink:focus-visible {
+  outline: 3px solid var(--dsc-focus);
+  outline-offset: 2px;
+}
+@supports selector(:has(*)) {
+  /* Ring around the whole card instead of the inner link. */
+  .dsc .dsc__cardlink:focus,
+  .dsc .dsc__cardlink:focus-visible {
+    outline: none;
+  }
+  .dsc__item--linked:has(> .dsc__cardlink:focus-visible) {
+    outline: 3px solid var(--dsc-focus);
+    outline-offset: 3px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dsc__item--linked {
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  }
+  .dsc__item--linked:hover {
+    transform: translateY(-2px);
+  }
+  .dsc__item--linked:has(> .dsc__cardlink:focus-visible) {
+    transform: translateY(-2px);
+  }
+}
+.dsc__vh {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip: rect(1px, 1px, 1px, 1px) !important;
+  white-space: nowrap !important;
+  word-wrap: normal !important;
+}
+@media (forced-colors: active) {
+  .dsc__item {
+    border-color: CanvasText;
+    border-top-width: 6px;
+  }
+  .dsc__accent {
+    display: none;
+  }
+  .dsc__icon {
+    color: CanvasText;
+  }
+  .dsc__chip,
+  .dsc__badge {
+    border: 1px solid CanvasText;
+  }
+  .dsc__go {
+    color: LinkText;
+  }
+  .dsc__item--linked:hover {
+    border-color: Highlight;
+  }
+  .dsc__item--linked:has(> .dsc__cardlink:focus-visible) {
+    border-color: Highlight;
+  }
+  .dsc__item--linked:has(> .dsc__cardlink:focus-visible) {
+    outline-color: Highlight;
+  }
+}
+@media print {
+  .dsc__item {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+  .dsc__go,
+  .dsc__badge {
+    display: none !important;
+  }
+  .dsc__chip {
+    border-color: currentColor;
+  }
+  .dsc__link[href^="http"]::after {
+    content: " (" attr(href) ")";
+    overflow-wrap: anywhere;
+  }
+}

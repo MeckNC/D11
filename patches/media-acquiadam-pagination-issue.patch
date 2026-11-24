@@ -1,0 +1,90 @@
+diff --git a/css/asset-browser.css b/css/asset-browser.css
+index 5606737..6866aeb 100644
+--- a/css/asset-browser.css
++++ b/css/asset-browser.css
+@@ -8,7 +8,7 @@
+   padding-right: 10px;
+ }
+ 
+-.filter-sort-container .button {
++.entity-browser-form .filter-sort-container .button {
+   margin-left: 2px;
+   margin-right: 2px;
+   padding-left: 10px;
+@@ -171,21 +171,22 @@ input[type="checkbox"] {
+   content: " \BB ";
+ }
+ 
+-input.acquiadam-browser-breadcrumb {
++.acquiadam-browser-breadcrumb-container input.acquiadam-browser-breadcrumb {
+   background: transparent;
+-  border: none;
++  border: none !important;
+   margin: 5px 0;
+   padding-left: 5px;
+   padding-right: 5px;
+   font-weight: normal;
+   text-decoration: none;
+   color: #0074bd;
++  box-shadow: none;
+ }
+ 
+-input.acquiadam-browser-breadcrumb:hover,
+-input.acquiadam-browser-breadcrumb:focus {
++.acquiadam-browser-breadcrumb-container input.acquiadam-browser-breadcrumb:hover,
++.acquiadam-browser-breadcrumb-container input.acquiadam-browser-breadcrumb:focus {
+   background: none;
+-  box-shadow: none;
++  box-shadow: none !important;
+   border: none;
+   font-weight: normal;
+   text-decoration: underline;
+@@ -221,32 +222,37 @@ input.acquiadam-browser-breadcrumb:focus {
+   padding: 0;
+ }
+ 
+-.acquiadam-asset-browser-pager .button,
+-.acquiadam-asset-browser-pager .button:hover,
+-.acquiadam-asset-browser-pager .button:active,
+-.acquiadam-asset-browser-pager .button:focus {
++.entity-browser-form .acquiadam-asset-browser-pager .button,
++.entity-browser-form .acquiadam-asset-browser-pager .button:hover,
++.entity-browser-form .acquiadam-asset-browser-pager .button:active,
++.entity-browser-form .acquiadam-asset-browser-pager .button:focus
++.entity-browser-form .acquiadam-asset-browser-pager .button:not(:focus):hover{
+   color: blue;
+   text-decoration: underline;
+-  border-left: 2px solid #999;
++  border: none !important;
++  border-left: 2px solid #999 !important;
+   margin-left: 5px;
+   margin-right: 0;
++  padding: 0;
+   padding-left: 10px;
+-  padding-right: 0;
++  box-shadow: none;
++  border-radius: unset;
++  background: none;
+ }
+ 
+-.acquiadam-asset-browser-pager .button:first-child,
+-.acquiadam-asset-browser-pager .button:last-child {
++.entity-browser-form .acquiadam-asset-browser-pager .button:first-child {
+   margin-left: 0;
+   margin-right: 0;
+   padding-left: 10px;
+   padding-right: 0;
+ }
+ 
+-.acquiadam-asset-browser-pager .button:first-child {
+-  border-left: none;
++.entity-browser-form .acquiadam-asset-browser-pager .button:first-child {
++  border-left: none !important;
+ }
+ 
+-.acquiadam-asset-browser-pager .page-current {
++.entity-browser-form .acquiadam-asset-browser-pager .page-current,
++.entity-browser-form .acquiadam-asset-browser-pager .button:hover {
+   color: black;
+   text-decoration: none;
+ }

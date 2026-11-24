@@ -1,0 +1,251 @@
+miniorange_oauth_client.settings:
+  type: mapping
+  label: Settings
+  mapping:
+    miniorange_oauth_client_customer_admin_email:
+      type: 'NULL'
+    miniorange_oauth_client_license_key:
+      type: 'NULL'
+    miniorange_oauth_client_customer_id:
+      type: string
+    miniorange_oauth_client_customer_admin_token:
+      type: string
+    miniorange_oauth_client_customer_api_key:
+      type: string
+    miniorange_oauth_client_force_auth:
+      type: boolean
+    miniorange_oauth_client_enable_backdoor:
+      type: boolean
+    miniorange_oauth_client_default_relaystate:
+      type: string
+    miniorange_oauth_client_issuer:
+      type: string
+    miniorange_oauth_client_logout_url:
+      type: string
+    miniorange_oauth_client_status:
+      type: string
+    miniorange_oauth_client_customer_admin_phone:
+      type: 'NULL'
+    miniorange_oauth_client_tx_id:
+      type: 'NULL'
+    miniorange_oauth_client_auto_redirect_to_idp:
+      type: boolean
+    miniorange_oauth_client_base_url_checkbox:
+      type: boolean
+
+miniorange_oauth_client.client_config.*:
+  type: config_entity
+  label: "Identity Provider configuration"
+  mapping:
+    id:
+      type: string
+      label: "Unique Identifier"
+    client_app:
+      type: string
+      label: "Identity Provider the client chooses"
+    client_id:
+      type: string
+      label: "Client ID of the Identity Provider"
+    client_secret:
+      type: string
+      label: "Client Secret of the Identity Provider"
+    app_name:
+      type: string
+      label: "Custom name for configured Identity Provider"
+    display_name:
+      type: string
+      label: "Custom Login link text"
+    scope:
+      type: string
+      label: "Scope for the Identity Provider"
+    authorize_endpoint:
+      type: uri
+      label: "Authorization endpoint"
+    access_token_ep:
+      type: uri
+      label: "Access token endpoint"
+    user_info_ep:
+      type: uri
+      label: "User info endpoint"
+    jkws_uri:
+      type: uri
+      label: "JKWS endpoint"
+    authentication_method:
+      type: string
+      label: "Authentication method"
+    enable_grant_type:
+      type: string
+      label: "Login grant type"
+    login_flow_type:
+      type: string
+      label: "Login flow for performing sso"
+    enable_login_with_oauth:
+      type: boolean
+      label: "Enable the login feature with OAuth"
+    display_login_link:
+      type: boolean
+      label: "Enable the visibility of login text link"
+    redirect_unregister:
+      type: uri
+      label: "Redirect url for un registered users"
+    redirect_disable:
+      type: uri
+      label: "Redirect url for blocked users"
+    redirect_anonymous:
+      type: uri
+      label: "Redirect url for anonymous user"
+    redirect_after_login:
+      type: uri
+      label: "Redirect url after login"
+    single_logout_url:
+      type: uri
+      label: "Single logout url"
+    same_page_after_logout:
+      type: boolean
+      label: "Keep user on the same page after logout."
+    send_id_token_in_slo_request:
+      type: boolean
+      label: "Send id token in the SLO request."
+    auto_create_user:
+      type: boolean
+      label: "Auto create new user on SSO"
+    create_disable_user:
+      type: boolean
+      label: "Create user in disabled status"
+    attribute_mapping:
+      type: miniorange_oauth_client.client_config.attribute_mapping
+    role_mapping:
+      type: miniorange_oauth_client.client_config.role_mapping
+    profile_mapping:
+      type: miniorange_oauth_client.client_config.profile_mapping
+    group_mapping:
+      type: miniorange_oauth_client.client_config.group_mapping
+
+miniorange_oauth_client.client_config.attribute_mapping:
+  type: mapping
+  label: "OAuth attributes Mapping for SSO"
+  mapping:
+    email_attribute:
+      type: string
+      label: "Email Attribute"
+    username_attribute:
+      type: string
+      label: "Username Attribute"
+    custom_attributes:
+      type: sequence
+      label: "Custom Attributes"
+      sequence:
+        type: mapping
+        label: "Attribute Mapping"
+        mapping:
+          id:
+            type: string
+            label: "Unique identifier"
+          attribute_name:
+            type: string
+            label: "OAuth Server Attribute Name"
+          machine_name:
+            type: string
+            label: "Drupal Machine Name"
+miniorange_oauth_client.client_config.role_mapping:
+  type: mapping
+  label: "OAuth attributes mapping for SSO"
+  mapping:
+    enable_role_mapping:
+      type: boolean
+      label: "Enable role mapping"
+    default_role:
+      type: string
+      label: "Default user role for SSO"
+    disable_role_update:
+      type: boolean
+      label: "Disable user role update on SSO"
+    role_attribute:
+      type: string
+      label: "User SSO role mapping attribute"
+    role_based_restriction:
+      type: boolean
+      label: "Restrict user based on role"
+    role_restriction_attrname:
+      type: string
+      label: "SSO attribute name on which the values are checked for restriction"
+    typeof_role_restriction:
+      type: string
+      label: "Which type of role restriction we follow allow or denny"
+    list_of_restricted_roles:
+      type: string
+      label: "List of roles that are restricted."
+    redirect_url_for_role_restriction:
+      type: uri
+      label: "Landing page for restricted users"
+    custom_roles:
+      type: sequence
+      label: "Custom role mapped nased on user attributes"
+      sequence:
+        type: mapping
+        label: "Roles Mapping"
+        mapping:
+          id:
+            type: string
+            label: "Unique identifier"
+          user_idp_role_name:
+            type: string
+            label: "OAuth Server Attribute Name"
+          user_sp_role_name:
+            type: string
+            label: "Drupal Machine Name"
+miniorange_oauth_client.client_config.profile_mapping:
+  type: mapping
+  label: "Profile mapping"
+  mapping:
+    enable_profile_mapping:
+      type: boolean
+      label: "Boolean field to enable or disable profile mapping."
+    profile_entity_type:
+      type: string
+      label: "Profile type"
+    profile_map:
+      type: sequence
+      label: "Custom profile fields"
+      sequence:
+        type: mapping
+        label: "Profile field custom attributes"
+        mapping:
+          id:
+            type: string
+            label: "Unique Identifier"
+          user_profile_field_name:
+            type: string
+            label: "User profile field name"
+          user_profile_idp_attribute_name:
+            type: string
+            label: "User profile IDP attribute name"
+miniorange_oauth_client.client_config.group_mapping:
+  type: mapping
+  label: "Use Group mapping"
+  mapping:
+    enable_group_mapping:
+      type: boolean
+      label: "Enable group mapping"
+    keep_existing_groups:
+      type: boolean
+      label: "Keep existing groups"
+    group_attribute:
+      type: string
+      label: "Mapping group attribute"
+    group_map:
+      type: sequence
+      label: "Group mapping custom attributes"
+      sequence:
+        type: mapping
+        label: "Group field custom attributes"
+        mapping:
+          id:
+            type: string
+            label: "Unique Identifier"
+          group_name:
+            type: string
+            label: "Group name"
+          oauth_server_attrs:
+            type: sting
+            label: "OAuth server attribute"

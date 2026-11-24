@@ -1,0 +1,24 @@
+# The six shared heading settings (\Drupal\meck_component_base\Heading).
+# Components list the same keys in their own block and formatter settings.
+meck_component_base.heading_settings:
+  type: mapping
+  label: 'Heading'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level (1-6)'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'

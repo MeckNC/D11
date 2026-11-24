@@ -1,0 +1,152 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall hooks for Page Feedback (Mecklenburg).
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_schema().
+ *
+ * One row per response. No name, email, IP address or user ID is stored.
+ */
+function meck_page_feedback_schema(): array {
+  $schema['meck_page_feedback'] = [
+    'description' => 'Responses from the "Was this page helpful?" widget. No personal information is stored.',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'entity_type' => [
+        'type' => 'varchar_ascii',
+        'length' => 32,
+        'not null' => TRUE,
+        'default' => '',
+        'description' => 'Entity type of the page (node), or empty for other pages.',
+      ],
+      'entity_id' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Entity ID of the page, or 0.',
+      ],
+      'path' => [
+        'type' => 'varchar',
+        'length' => 255,
+        'not null' => TRUE,
+        'default' => '',
+        'description' => 'Page path (alias) when the response was sent.',
+      ],
+      'langcode' => [
+        'type' => 'varchar_ascii',
+        'length' => 12,
+        'not null' => TRUE,
+        'default' => '',
+      ],
+      'helpful' => [
+        'type' => 'int',
+        'size' => 'tiny',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => '1 = Yes, 0 = No.',
+      ],
+      'reasons' => [
+        'type' => 'varchar_ascii',
+        'length' => 128,
+        'not null' => TRUE,
+        'default' => '',
+        'description' => 'Comma-separated reason keys (No answers only).',
+      ],
+      'comment' => [
+        'type' => 'text',
+        'size' => 'normal',
+        'not null' => FALSE,
+        'description' => 'Optional comment, 500 characters at most, with personal information removed.',
+      ],
+      'created' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+      ],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'created' => ['created'],
+      'entity' => ['entity_type', 'entity_id', 'created'],
+      'path' => [['path', 64]],
+    ],
+  ];
+  return $schema;
+}
+
+/**
+ * Implements hook_install().
+ */
+function meck_page_feedback_install(): void {
+  \Drupal::state()->set('meck_page_feedback.installed', \Drupal::time()->getRequestTime());
+}
+
+/**
+ * Implements hook_uninstall().
+ *
+ * Drupal drops the meck_page_feedback table (hook_schema) and deletes the
+ * meck_page_feedback.settings config. This removes the module's state and
+ * flood entries too.
+ */
+function meck_page_feedback_uninstall(): void {
+  \Drupal::state()->deleteMultiple([
+    'meck_page_feedback.installed',
+    'meck_page_feedback.enabled_since',
+    'meck_page_feedback.digest_last',
+    'meck_page_feedback.purge_last',
+  ]);
+  \Drupal::configFactory()->getEditable('meck_page_feedback.settings')->delete();
+  $db = \Drupal::database();
+  if ($db->schema()->tableExists('meck_page_feedback')) {
+    $db->schema()->dropTable('meck_page_feedback');
+  }
+  if ($db->schema()->tableExists('flood')) {
+    $db->delete('flood')->condition('event', 'meck_page_feedback.%', 'LIKE')->execute();
+  }
+}
+
+/**
+ * Add the "Text size" setting (default: Small) for the widget.
+ */
+function meck_page_feedback_update_10102(): string {
+  $config = \Drupal::configFactory()->getEditable('meck_page_feedback.settings');
+  $current = $config->get('text_size');
+  if (is_string($current) && in_array($current, ['small', 'medium', 'large'], TRUE)) {
+    return (string) t('Page feedback text size is already set (@size); left as is.', ['@size' => $current]);
+  }
+  $config->set('text_size', 'small')->save(TRUE);
+  return (string) t('Page feedback text size set to Small. Change it at Configuration › Content authoring › Page feedback.');
+}
+
+/**
+ * Use the shared Meck component heading library.
+ *
+ * Saved heading text, level, style, highlight and alignment stay as they
+ * are. This installs meck_component_base so the shared CSS is available.
+ */
+function meck_page_feedback_update_10103(): string {
+  \Drupal::service('module_installer')->install(['meck_component_base']);
+  return (string) t('Headings now use the shared meck_component_base library. Saved heading settings are unchanged.');
+}
+
+/**
+ * Enable MeckNC Colors: color fields now read its palette (1.1.8).
+ */
+function meck_page_feedback_update_10104(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_colors')) {
+    \Drupal::service('module_installer')->install(['meck_colors']);
+    return (string) t('Installed MeckNC Colors (meck_colors).');
+  }
+  return (string) t('MeckNC Colors was already enabled.');
+}

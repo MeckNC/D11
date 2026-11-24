@@ -1,0 +1,156 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:03.279
+In the next couple of minutes,
+
+3
+00:00:03.279 --> 00:00:06.686
+I'll show you how to add an Interactive
+timeline to a page,
+
+4
+00:00:06.686 --> 00:00:08.857
+fill it in, and check how it looks.
+
+5
+00:00:10.200 --> 00:00:13.818
+On the Layout tab, choose Add block where
+you want it to go.
+
+6
+00:00:14.018 --> 00:00:19.083
+Type Interactive timeline in the filter
+box, and pick Interactive timeline.
+
+7
+00:00:20.267 --> 00:00:23.908
+The first field is Admin label, editors
+only.
+
+8
+00:00:24.108 --> 00:00:26.999
+Title and intro is already open.
+
+9
+00:00:27.199 --> 00:00:29.260
+Give the timeline a short title,
+
+10
+00:00:29.260 --> 00:00:34.306
+and keep the heading level at H2 unless
+your page needs something different.
+
+11
+00:00:34.506 --> 00:00:36.009
+You can add a short intro.
+
+12
+00:00:37.333 --> 00:00:38.552
+Now the entries.
+
+13
+00:00:38.752 --> 00:00:45.163
+Date shown is the short label on the
+timeline, like 2024 or Spring 2025.
+
+14
+00:00:45.363 --> 00:00:49.539
+Exact date for screen readers and search
+is optional.
+
+15
+00:00:49.739 --> 00:00:52.898
+Entry title and Summary are the main text.
+
+16
+00:00:53.098 --> 00:00:56.423
+More detail is optional, for a longer
+note.
+
+17
+00:00:56.623 --> 00:00:59.486
+You can add an image from the DAM, and a
+link.
+
+18
+00:00:59.686 --> 00:01:02.565
+This example leaves the image empty.
+
+19
+00:01:03.933 --> 00:01:06.969
+Choose Add another entry for each new
+milestone.
+
+20
+00:01:07.169 --> 00:01:09.851
+The earlier entry collapses in the form.
+
+21
+00:01:10.051 --> 00:01:13.429
+You can move an entry up or down, or
+remove it.
+
+22
+00:01:16.533 --> 00:01:19.672
+Under Display, Vertical is the default.
+
+23
+00:01:19.872 --> 00:01:24.878
+Horizontal lets visitors pick a year, and
+stacks as a list on phones.
+
+24
+00:01:25.078 --> 00:01:29.619
+This example keeps Vertical, with the Read
+more button and motion on.
+
+25
+00:01:29.819 --> 00:01:33.632
+Motion stays off for visitors who ask for
+reduced motion.
+
+26
+00:01:33.832 --> 00:01:38.772
+Collapsible and Hide this component from
+visitors stay at their defaults.
+
+27
+00:01:40.133 --> 00:01:43.715
+When you're done, choose Add block, and
+check the preview.
+
+28
+00:01:45.067 --> 00:01:46.692
+Then choose Save.
+
+29
+00:01:46.892 --> 00:01:48.956
+Saving doesn't publish the page.
+
+30
+00:01:50.333 --> 00:01:51.758
+Now view the page.
+
+31
+00:01:51.958 --> 00:01:55.733
+Here's your timeline, with the two test
+milestones in order.
+
+32
+00:01:55.933 --> 00:02:00.154
+If a Read more control is showing, you can
+open the extra detail.
+
+33
+00:02:00.354 --> 00:02:00.964
+That's it.
+
+34
+00:02:01.164 --> 00:02:03.613
+Your Interactive timeline is ready.
+

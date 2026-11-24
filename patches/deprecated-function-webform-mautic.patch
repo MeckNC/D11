@@ -1,0 +1,32 @@
+diff --git a/src/Plugin/WebformHandler/WebformMauticHandler.php b/src/Plugin/WebformHandler/WebformMauticHandler.php
+index 5c0df6d..783829e 100755
+--- a/src/Plugin/WebformHandler/WebformMauticHandler.php
++++ b/src/Plugin/WebformHandler/WebformMauticHandler.php
+@@ -66,6 +66,27 @@ class WebformMauticHandler extends WebformHandlerBase {
+    */
+   protected $elementManager;
+ 
++  /**
++   * The current request object.
++   *
++   * @var \Symfony\Component\HttpFoundation\Request
++   */
++  protected $request;
++
++  /**
++   * The request object.
++   *
++   * @var \Symfony\Component\HttpFoundation\Request
++   */
++  protected $requestStack;
++
++  /**
++   * Drupal kernel.
++   *
++   * @var \Drupal\Core\DrupalKernelInterface
++   */
++  protected $kernel;
++
+   /**
+    * List of unsupported webform submission properties.
+    *

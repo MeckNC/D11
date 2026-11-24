@@ -1,0 +1,52 @@
+lb_plus.settings:
+  type: config_object
+  label: 'Layout Builder + settings'
+  mapping:
+    contextual_links:
+      type: boolean
+      label: 'Show Block Contextual links'
+
+entity_view_display.third_party.lb_plus:
+  type: mapping
+  label: 'Layout Builder + settings'
+  mapping:
+    preserved_fields:
+      type: sequence
+      label: 'Preserved fields'
+      sequence:
+        type: string
+        label: 'Field name'
+
+layout_builder.section.third_party.lb_plus:
+  type: mapping
+  mapping:
+    uuid:
+      type: string
+      label: 'The UUID of the Layout Builder + entity'
+
+core.entity_view_display.*.*.*.third_party.lb_plus:
+  type: sequence
+  label: 'Layout Builder + plugin configuration'
+  sequence:
+    type: lb_plus.[%key]
+
+lb_plus.default_section:
+  type: ignore
+  label: 'Per-view-mode Layout Builder + settings'
+
+lb_plus.promoted_blocks:
+  type: sequence
+  label: 'Per-view-mode Layout Builder + promoted blocks'
+  sequence:
+    type: string
+
+lb_plus.block_config:
+  type: mapping
+  label: 'Per-view-mode Layout Builder + block config'
+  mapping:
+    icon:
+      type: sequence
+      label: 'Block icons'
+      sequence:
+        type: string
+        label: 'Icon path'

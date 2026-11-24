@@ -1,0 +1,11 @@
+# 1.0.5: under Admin > Appearance (system.themes_page). The pages keep their
+# paths (/admin/config/mecknc/typography) and permissions. The old "MeckNC"
+# link under Configuration is gone; its route (/admin/config/mecknc)
+# redirects to Appearance. meck_typography_update_10003() moves the link
+# on sites that had 1.0.4 or older.
+meck_typography.overview:
+  title: 'MeckNC Typography'
+  description: 'Font families, text styles, live specimens and the CSS typography tokens.'
+  route_name: meck_typography.overview
+  parent: system.themes_page
+  weight: 21

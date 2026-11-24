@@ -1,0 +1,55 @@
+{#
+/**
+ * @file
+ * Claude B: Park header (meck_content_display parks_header, Items 8.7, 11.2).
+ * Hero: title, summary, photo, and the two park links. Then address, hours,
+ * and amenity icons (names for screen readers; icons from field_icon_name).
+ */
+#}
+{% set c = content %}
+<div{{ attributes.addClass('meck-content-header', 'meck-content-header--parks', 'block-meckco-parks-header') }}>
+  {{ title_prefix }}
+  {{ title_suffix }}
+  {% if c['#node_title'] %}
+    {% include '@meck_uswds/content/meck-hero.html.twig' with {
+      title: c['#node_title'],
+      text: c['#summary']|default(null),
+      image: c['#node_image'][0]|default(null),
+      links: [c['#link_1']|default({}), c['#link_2']|default({})],
+      heading_id: 'park-title',
+      modifier: 'parks',
+    } only %}
+  {% endif %}
+  {% if c['#location'] or c['#park_hours'] or meck_amenities %}
+    <div class="meck-content-header__facts">
+      <dl class="meck-facts">
+        {% if c['#location'] %}
+          <div class="meck-facts__row">
+            <dt>{{ 'Address'|t }}</dt>
+            <dd>
+              <a class="meck-icon-link" href="https://www.google.com/maps/search/?api=1&amp;query={{ c['#location']|url_encode }}">{{ meck_icons.location }}<span>{{ c['#location'] }}</span></a>
+            </dd>
+          </div>
+        {% endif %}
+        {% if c['#park_hours'] %}
+          <div class="meck-facts__row">
+            <dt>{{ 'Hours'|t }}</dt>
+            <dd class="meck-facts__pre">{{ c['#park_hours'] }}</dd>
+          </div>
+        {% endif %}
+        {% if meck_amenities %}
+          <div class="meck-facts__row">
+            <dt>{{ 'Amenities'|t }}</dt>
+            <dd>
+              <ul class="meck-amenity-icons">
+                {% for amenity in meck_amenities %}
+                  <li class="meck-amenity-icons__item">{{ amenity.icon }}<span class="usa-sr-only">{{ amenity.term_name }}</span></li>
+                {% endfor %}
+              </ul>
+            </dd>
+          </div>
+        {% endif %}
+      </dl>
+    </div>
+  {% endif %}
+</div>

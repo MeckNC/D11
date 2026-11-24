@@ -1,0 +1,23 @@
+How to add and update the Air quality data widgets component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add an air quality data widget to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Current AQI in the filter box, and pick Current AQI indicator. This module has six widgets. We'll configure Current AQI indicator, which has the most options.
+
+3. Title and intro
+Title and intro is already open. You can add a short title, or leave it empty for no heading. This example uses Current air quality. Keep the heading level at H2 unless your page needs something different. Explanatory text is only on this widget: it sits beside the indicator on a wide screen.
+
+4. Admin label and Display style
+Next is Admin label, editors only. Display style can be a bar or a dial. This example keeps Bar. The other five widgets in this module use the same Title and intro fields, without Display style or explanatory text. Collapsible and Hide this component from visitors stay at their defaults.
+
+5. Add the block to the page
+When you're done, choose Add block, and check the preview. The live reading appears on the layout, with the explainer beside the indicator.
+
+6. Save
+Then choose Save. Saving doesn't publish the page.
+
+7. Check the result
+Now view the page. You'll see the current AQI, with the explainer beside it. That's it. You can place any of the other five widgets the same way, from Add block.
+

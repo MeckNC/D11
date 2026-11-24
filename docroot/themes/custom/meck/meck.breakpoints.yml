@@ -1,0 +1,16 @@
+# Breakpoints - change based on site need
+meck.mobile:
+  label: mobile
+  mediaQuery: ''
+meck.mobile-sm:
+  label: mobile-sm
+  mediaQuery: 'all and (min-width: 377px)'
+meck.mobile-lg:
+  label: mobile-lg
+  mediaQuery: 'all and (min-width: 480px)'
+meck.desktop:
+  label: desktop
+  mediaQuery: 'all and (min-width: 1024px)'
+meck.widescreen:
+  label: widescreen
+  mediaQuery: 'all and (min-width: 1400px)'

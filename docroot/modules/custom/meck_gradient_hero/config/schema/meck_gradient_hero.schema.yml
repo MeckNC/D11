@@ -1,0 +1,25 @@
+block.settings.meck_gradient_hero:
+  type: block_settings
+  label: 'Gradient Hero block'
+  mapping:
+    media_uuid:
+      type: string
+      label: 'Image media UUID'
+    title:
+      type: label
+      label: 'Title'
+    summary:
+      type: text
+      label: 'Summary'
+    button_uri:
+      type: string
+      label: 'Button URL (entity:, internal: or https URI)'
+    button_label:
+      type: label
+      label: 'Button label'
+    gradient:
+      type: string
+      label: 'Gradient color (meck_colors gradient id)'
+    gradient_side:
+      type: string
+      label: 'Gradient side (left or right)'

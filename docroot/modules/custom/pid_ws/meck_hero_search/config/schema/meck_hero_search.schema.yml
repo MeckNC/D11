@@ -1,0 +1,47 @@
+block.settings.meck_hero_search:
+  type: block_settings
+  label: 'Hero search block settings'
+  mapping:
+    data:
+      type: mapping
+      label: 'Hero search'
+      mapping:
+        heading: { type: label, label: 'Heading' }
+        heading_level: { type: string, label: 'Heading level (1-6)' }
+        intro: { type: text, label: 'Intro line' }
+        search_label: { type: label, label: 'Search box label' }
+        search_placeholder: { type: label, label: 'Placeholder' }
+        search_button: { type: label, label: 'Button text' }
+        search_path: { type: string, label: 'Search results page' }
+        search_param: { type: string, label: 'Search parameter name' }
+        pills_heading: { type: label, label: 'Popular searches heading' }
+        pills_heading_level: { type: string, label: 'Popular searches heading level' }
+        pills:
+          type: sequence
+          label: 'Approved Popular searches pills (the only pills shown)'
+          sequence:
+            type: mapping
+            mapping:
+              label: { type: label, label: 'Pill text' }
+              type: { type: string, label: 'term or link' }
+              term: { type: string, label: 'Search term' }
+              link: { type: string, label: 'Link' }
+        pills_sort: { type: string, label: 'Sort pills: manual (My order) or popular (Most popular first)' }
+        pills_source: { type: string, label: 'Which pills: manual (pick by hand) or auto (Top N automatic)' }
+        auto_count: { type: string, label: 'Top N automatic: N (4-12)' }
+        range_days: { type: string, label: 'Time range for search counts in days (empty = site default)' }
+        bg_color: { type: string, label: 'Background (palette ref, empty = warm neutral)' }
+        pill_color: { type: string, label: 'Pill color (palette ref)' }
+        button_color: { type: string, label: 'Search button color (palette ref)' }
+        card_enabled: { type: boolean, label: 'Show the feature card' }
+        card_media: { type: string, label: 'Card image media ID' }
+        card_alt_mode: { type: string, label: 'Card image alt text mode' }
+        card_alt_text: { type: label, label: 'Card image alt text' }
+        card_tag: { type: label, label: 'Card tag' }
+        card_tag_color: { type: string, label: 'Card tag color (palette ref)' }
+        card_heading: { type: label, label: 'Card heading' }
+        card_heading_level: { type: string, label: 'Card heading level' }
+        card_body: { type: text, label: 'Card text' }
+        card_button_text: { type: label, label: 'Card button text' }
+        card_button_link: { type: string, label: 'Card button link' }
+        card_button_color: { type: string, label: 'Card button color (palette ref)' }

@@ -1,0 +1,17 @@
+{#
+/**
+ * @file
+ * Claude B: Address field (Facility, Item 8.2). As in the old theme, the
+ * address prints on one line as a map link with a location icon. The
+ * content index reads the field value, not this template.
+ */
+#}
+{% set address_text = address|default('')|replace({'<br>': "\n", '<br/>': "\n", '<br />': "\n"})|striptags|split("\n")|map(l => l|trim)|filter(l => l is not empty)|join(', ') %}
+{% if address_text %}
+  <div{{ attributes.addClass('meck-field', 'meck-field--address') }}>
+    {% if not label_hidden %}
+      <div{{ title_attributes.addClass('meck-field__label') }}>{{ label }}</div>
+    {% endif %}
+    <a class="meck-icon-link" href="https://www.google.com/maps/search/?api=1&amp;query={{ address_text|url_encode }}">{{ meck_icons.location }}<span>{{ address_text }}</span></a>
+  </div>
+{% endif %}

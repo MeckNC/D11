@@ -1,0 +1,34 @@
+
+<div class="resources-component resources-component-{{ variant }}">
+  <div class="grid-container">
+    <div class="grid-row">
+      <div class="desktop:grid-col-12 resources-component__header">
+        <div class="resources-component__header-tagline" aria-hidden="true">{{ tagline }}</div>
+        {% include '@atoms/subheading/subheading.twig' with {heading: heading|default('2'), displayHeading: displayHeading|default('2'), text: title, classNames: 'resources-component__header-title'} only %}
+        <div class="resources-component__header-subtext">{% include '@atoms/text/text.twig' with {text: subText} only %}</div>
+      </div>
+    </div>
+    <ul class="grid-row grid-gap-lg">
+      {% for value in card %}
+      <li class="grid-col-12 desktop:grid-col-6">
+        <div class="resources-component__card">
+          <div class="resources-component__card-icon">
+            {% include '@atoms/icon/icon-fa/icon-fa.twig' with value.icon only %}
+          </div>
+          <div class="resources-component__card-body">
+            {% if value.link.link.url %}
+              {% embed '@atoms/link/link.twig' with {link:value.link.link, target: value.link.target} only %}
+                {% block classNames %}usa-link meckco-heading-5 resources-component__card-body--title{% endblock %}
+              {% endembed %}
+            {% else %}
+              {% include '@atoms/subheading/subheading.twig' with {heading: 5, text: value.link.link.title, classNames: 'resources-component__card-body--title'} only %}
+            {% endif %}
+            {% include '@atoms/text/text.twig' with {text: value.details} only %}
+          </div>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+

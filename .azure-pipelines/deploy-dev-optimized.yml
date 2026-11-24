@@ -1,0 +1,62 @@
+#Deploy to dev
+
+trigger: none
+
+parameters:
+  - name: syncDbAndFiles
+    displayName: Sync database and files from prod
+    type: boolean
+    default: false
+  - name: sitesToSync
+    displayName: List of sites to sync(comma separated)
+    type: string
+    default: 'county,hub,template,bocc,pi,mgr'
+
+pool:
+  vmImage: 'ubuntu-22.04'
+
+variables:
+  - group: acquia-deployment-config
+  - template: vars/global.yml
+  - template: vars/dev.yml
+
+steps:
+  - template: steps/setup-php-composer-validate.yml
+    parameters:
+      runValidateStep: false
+
+  - template: steps/setup-ssh.yml
+
+  - template: steps/yarn-cache.yml
+
+  - template: steps/setup-acli.yml
+
+  - template: steps/setup-nvm.yml
+
+  - task: Bash@3
+    displayName: 'Deploy build branch'
+    inputs:
+      filePath: '$(SCRIPT_DIR)/azure/deploy-branch.sh'
+    condition: eq(variables.IS_DEVELOP_BRANCH, 'true')
+
+  - task: Bash@3
+    displayName: 'Checkout code update to Site Factory'
+    inputs:
+      filePath: '$(SCRIPT_DIR)/azure/code-checkout.sh'
+    env:
+      ACSF_API_USERNAME: $(ACSF_API_USERNAME)
+      ACSF_API_KEY: $(ACSF_API_KEY)
+      ACSF_FACTORY_URL: $(ACSF_FACTORY_URL)
+
+  - task: Bash@3
+    displayName: 'Run config sync'
+    inputs:
+      filePath: '$(SCRIPT_DIR)/azure/config-sync.sh'
+
+  - task: Bash@3
+    displayName: '[logout] Remove Cloud Platform API credentials'
+    inputs:
+      targetType: 'inline'
+      script: |
+        echo "[logout] Remove Cloud Platform API credentials"
+        acli acli auth:logout --no-interaction --verbose

@@ -1,0 +1,56 @@
+{% if locationLabel is not defined %}
+  {% set locationLabel = 'Business Office' %}
+{% endif %}
+{% if hoursLabel is not defined %}
+  {% set hoursLabel = 'Business Hours' %}
+{% endif %}
+{% if contactLabel is not defined %}
+  {% set contactLabel = 'Contact Info' %}
+{% endif %}
+
+<section class="usa-footer__primary-content usa-footer__primary-content--collapsible">
+  {% if title %}
+    <h2 class="usa-footer__primary-link">{{ title }}</h2>
+  {% endif %}
+  <div class="meckco-office-location-content">
+    <div class="meckco-office-location-address">
+      {% if officeLocation.address1 %}
+        {% if locationLabel %}
+          <label>{{ locationLabel }}</label>
+        {% endif %}
+        <p><a href={{ officeLocation.url }}>{{ officeLocation.address1 }}<br/>
+          {% if officeLocation.address2 %}
+            {{ officeLocation.address2 }}<br/>
+          {% endif %}
+          {{ officeLocation.city }}, {{ officeLocation.state }} {{ officeLocation.zipcode }}</a>
+        </p>
+      {% endif %}
+      {% if officeHours %}
+      {% if hoursLabel %}
+        <label>{{ hoursLabel }}</label>
+      {% endif %}
+        <p>{{ officeHours }}</p>
+      {% endif %}
+    </div>
+
+    {% if phone or email %}
+      {% if contactLabel %}
+        <label>{{ contactLabel }}</label>
+      {% endif %}
+      <p>
+        {% if phone %}
+          <span class="meckco-office-location-phone">
+          {% include '@atoms/icon/icon-uswds/icon-uswds.twig' with {uswdsIcon: 'phone'} %}
+          <a href="tel:{{ phone }}" aria-label="Give us a call.">{{ phone }}</a>
+        </span>
+        {% endif %}
+        {% if email %}
+          <span class="meckco-office-location-email">
+          {% include '@atoms/icon/icon-uswds/icon-uswds.twig' with {uswdsIcon: 'mail_outline'} %}
+          <a href="mailto:{{ email }}" aria-label="Email us. Note: this will open your email client.">{{ email }}</a>
+        </span>
+        {% endif %}
+      </p>
+    {% endif %}
+  </div>
+</section>

@@ -1,0 +1,44 @@
+<?php
+
+/**
+ * @file
+ * Hooks for the Meck News Listing module.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Routing\RouteMatchInterface;
+
+/**
+ * Implements hook_help().
+ */
+function meck_news_listing_help($route_name, RouteMatchInterface $route_match) {
+  if ($route_name === 'help.page.meck_news_listing') {
+    return '<p>' . t('Adds the "Meck News Listing" Layout Builder block: news as cards. It reads the same view, filters and sorting as the Datum Latest News listing and News listing blocks.') . '</p>';
+  }
+  return NULL;
+}
+
+/**
+ * Implements hook_theme().
+ */
+function meck_news_listing_theme(): array {
+  return [
+    'meck_news_listing' => [
+      'variables' => [
+        'id' => '',
+        'title' => '',
+        'title_level' => 2,
+        'title_style' => '',
+        'card_level' => 4,
+        'card_style' => '',
+        'dark_cards' => FALSE,
+        'cards' => [],
+        'columns' => 3,
+        'pager' => [],
+        'link' => NULL,
+        'icons' => [],
+      ],
+    ],
+  ];
+}

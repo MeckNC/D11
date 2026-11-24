@@ -1,0 +1,42 @@
+#block-tabs {
+  position: fixed;
+  bottom: 0;
+  left: 66px;
+  background: #007272;
+  z-index: 501;
+  width: calc(100% - 66px);
+  display: none;
+
+  @include at-media('tablet') {
+    display: block;
+  }
+
+  ul:not(.contextual-links) {
+    width: fit-content;
+    display: flex;
+    flex-direction: row;
+    list-style: none;
+    margin: 0.5rem auto;
+    padding-left: 0;
+
+    li {
+      margin-left: 1rem;
+
+      &:not(:first-child):before {
+        content: '';
+        width: 2px;
+        height: 1rem;
+        background-color: #000000;
+        display: inline-block;
+        vertical-align: bottom;
+        margin-right: 1rem;
+        opacity: 0.5;
+      }
+
+      a {
+        color: white;
+        text-decoration: none;
+      }
+    }
+  }
+}

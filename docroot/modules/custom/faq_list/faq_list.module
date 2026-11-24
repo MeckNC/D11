@@ -1,0 +1,27 @@
+<?php
+
+/**
+ * @file
+ * Hooks for the faq_list module.
+ */
+
+declare(strict_types=1);
+
+use Drupal\faq_list\Icons;
+
+/**
+ * Implements hook_library_info_alter().
+ *
+ * The fontawesome library depends on the meck theme's icon-fa library. When
+ * the theme or that library is missing, the dependency is dropped and the
+ * block prints its built-in SVG icons instead.
+ */
+function faq_list_library_info_alter(array &$libraries, string $extension): void {
+  if ($extension !== 'faq_list' || !isset($libraries['fontawesome'])) {
+    return;
+  }
+  if (!Icons::themeLibraryExists()) {
+    $dependency = Icons::THEME . '/' . Icons::LIBRARY;
+    $libraries['fontawesome']['dependencies'] = array_values(array_diff($libraries['fontawesome']['dependencies'] ?? [], [$dependency]));
+  }
+}

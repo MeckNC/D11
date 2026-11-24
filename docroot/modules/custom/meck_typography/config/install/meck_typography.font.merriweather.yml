@@ -1,0 +1,19 @@
+langcode: en
+status: true
+dependencies: {  }
+id: merriweather
+label: Merriweather
+family: Merriweather
+stack: 'Merriweather, Georgia, Cambria, "Times New Roman", Times, serif'
+source: google
+google_family: Merriweather
+font_weights:
+  - 300
+  - 400
+  - 700
+font_styles:
+  - normal
+  - italic
+weight: 20
+hidden: false
+note: 'meck theme heading / lead serif ($theme-header-font-family). Compiled CSS: Merriweather Web, Georgia, Cambria, Times New Roman, Times, serif.'

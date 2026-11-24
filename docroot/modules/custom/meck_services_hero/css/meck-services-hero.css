@@ -1,0 +1,93 @@
+.meck-services-hero {
+  display: grid;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  background-color: var(--meck-services-hero-bg, var(--meck-color-surface));
+  color: var(--meck-services-hero-fg, var(--meck-color-text));
+}
+
+.meck-services-hero__copy {
+  align-self: center;
+  min-inline-size: 0;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  overflow-wrap: anywhere;
+}
+
+.meck-services-hero .meck-services-hero__eyebrow {
+  margin: 0 0 1.25rem;
+  color: inherit;
+  font-size: 0.75rem;
+  font-weight: var(--meck-type-h1-weight, 700);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.meck-services-hero .meck-services-hero__headline {
+  margin: 0;
+  color: inherit;
+  font-family: var(--meck-type-h1-family, inherit);
+  font-size: clamp(2.125rem, 6vw, 4rem);
+  font-weight: var(--meck-type-h1-weight, 700);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  white-space: pre-line;
+}
+
+.meck-services-hero .meck-services-hero__lead {
+  margin: 1rem 0 0;
+  color: inherit;
+}
+
+.meck-services-hero .meck-services-hero__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-inline-size: 100%;
+  min-inline-size: 24px;
+  min-block-size: 24px;
+  margin-block-start: 1rem;
+  color: inherit;
+  font-weight: var(--meck-type-link-weight, 700);
+  text-decoration: underline;
+}
+
+.meck-services-hero .meck-services-hero__link:focus-visible {
+  outline: 2px solid var(--meck-county-2027-navy);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--meck-county-2027-white);
+}
+
+.meck-services-hero__arrow {
+  flex: none;
+}
+
+.meck-services-hero__image {
+  position: relative;
+  min-inline-size: 0;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  aspect-ratio: 1.45;
+  overflow: hidden;
+  border-start-start-radius: clamp(2.5rem, 9vw, 6rem);
+}
+
+.meck-services-hero__image img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+@media (min-width: 48rem) {
+  .meck-services-hero--with-image {
+    grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  }
+
+  .meck-services-hero__image {
+    min-block-size: 100%;
+  }
+}

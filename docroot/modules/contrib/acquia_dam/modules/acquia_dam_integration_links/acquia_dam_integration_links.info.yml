@@ -1,0 +1,12 @@
+name: Acquia DAM - Enhanced integration links
+type: module
+description: Registers more accurate integration links on Acquia DAM
+core_version_requirement: '^9.5 || ^10 || ^11'
+package: Acquia DAM
+dependencies:
+  - drupal:acquia_dam
+
+# Information added by Drupal.org packaging script on 2026-07-27
+version: '1.1.16'
+project: 'acquia_dam'
+datestamp: 1785148931

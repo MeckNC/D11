@@ -1,0 +1,10 @@
+league_schedule.add:
+  title: 'Create new league'
+  route_name: league_schedule.add
+  appears_on:
+    - league_schedule.list
+league_schedule.game_add:
+  title: 'Add game'
+  route_name: league_schedule.game_add
+  appears_on:
+    - league_schedule.schedule

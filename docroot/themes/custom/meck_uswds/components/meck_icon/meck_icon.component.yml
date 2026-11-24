@@ -1,0 +1,42 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck icon
+status: stable
+group: Meck components
+description: A decorative site chrome or social network icon.
+props:
+  type: object
+  required:
+    - name
+  properties:
+    name:
+      type: string
+      title: Icon
+      enum:
+        - chevron_down
+        - chevron_right
+        - search
+        - close
+        - accessibility
+        - linkedin
+        - x
+        - facebook
+        - instagram
+        - youtube
+        - threads
+      meta:enum:
+        chevron_down: Chevron down
+        chevron_right: Chevron right
+        search: Search
+        close: Close
+        accessibility: Accessibility
+        linkedin: LinkedIn
+        x: X
+        facebook: Facebook
+        instagram: Instagram
+        youtube: YouTube
+        threads: Threads
+      examples:
+        - chevron_down
+    class:
+      type: string
+      title: CSS class

@@ -1,0 +1,109 @@
+{#
+/**
+ * @file
+ * Location and map card. The map (an embedded Google map, a map image or
+ * none) is optional; its text description is always shown (under the map,
+ * or on its own). The directions link is a Google Maps URL built from the
+ * address. JavaScript is only needed for "Load interactive map" (click to
+ * load) and to move focus with the Skip map link.
+ */
+#}
+{% set has_title = title is not empty %}
+<section{{ attributes.addClass('lmc', 'lmc--layout-' ~ layout, background_class ?: 'lmc--bg-none', background_class)|without('id') }} id="{{ id }}"{% if block_style %} style="{{ block_style }}"{% endif %}{% if has_title %} aria-labelledby="{{ id }}-t"{% else %} aria-label="{{ name }}"{% endif %}>
+  <div class="lmc__wrap">
+    <div class="lmc__card">
+      {% if gmap %}
+        <figure class="lmc__map lmc__map--google">
+          <a class="lmc__skip" href="#{{ id }}-desc">{{ 'Skip map'|t }}<span class="lmc-vh">: {{ gmap.title }}</span></a>
+          <div class="lmc__frame"{% if gmap.click_to_load %} data-lmc-src="{{ gmap.src }}" data-lmc-title="{{ gmap.title }}"{% endif %}>
+            {% if gmap.click_to_load %}
+              <div class="lmc__facade">
+                <svg class="lmc__pin" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="40" height="40"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
+                <p class="lmc__facade-title" id="{{ id }}-ft">{{ gmap.title }}</p>
+                <p>{{ 'The interactive map is not loaded. Loading it connects to Google, which may set cookies.'|t }}</p>
+                <button type="button" class="lmc__load {{ gmap.button_classes }}"{% if gmap.button_style %} style="{{ gmap.button_style }}"{% endif %} aria-describedby="{{ id }}-ft" hidden>{{ 'Load interactive map'|t }}</button>
+                <noscript><p>{{ 'Loading the interactive map needs JavaScript. Use the directions link instead.'|t }}</p></noscript>
+              </div>
+            {% else %}
+              <iframe class="lmc__iframe" src="{{ gmap.src }}" title="{{ gmap.title }}" width="600" height="450" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            {% endif %}
+          </div>
+          <figcaption class="lmc__map-desc" id="{{ id }}-desc" tabindex="-1"><strong>{{ 'Map description:'|t }}</strong> {{ map_description|nl2br }}</figcaption>
+        </figure>
+      {% elseif map %}
+        <figure class="lmc__map">
+          <img class="lmc__map-img" src="{{ map.src }}"{% if map.srcset %} srcset="{{ map.srcset }}" sizes="(min-width: 64em) 36rem, 100vw"{% endif %} alt="{{ map.alt }}"{% if map.width %} width="{{ map.width }}" height="{{ map.height }}"{% endif %} loading="lazy" decoding="async">
+          <figcaption class="lmc__map-desc"><strong>{{ 'Map description:'|t }}</strong> {{ map_description|nl2br }}</figcaption>
+        </figure>
+      {% endif %}
+      <div class="lmc__body">
+        {% if has_title %}
+          <div class="lmc__head{{ 'meckco-heading-text-align--center' in heading_classes ? ' lmc__head--center' }}">
+            <{{ title_level }} id="{{ id }}-t" class="lmc__title{{ heading_classes ? ' ' ~ heading_classes }}">{{ title }}</{{ title_level }}>
+          </div>
+        {% endif %}
+        {% if intro %}<p class="lmc__intro">{{ intro|nl2br }}</p>{% endif %}
+        <p class="lmc__address"><svg class="lmc__icon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg><span><span class="lmc-vh">{{ 'Address:'|t }} </span>{{ street }}{% if street and city %}<br>{% endif %}{{ city }}</span></p>
+        {% if not map and not gmap and map_description %}<p class="lmc__where">{{ map_description|nl2br }}</p>{% endif %}
+        <div class="lmc__buttons">
+          {% for b in buttons %}
+            <a class="{{ b.classes }}" href="{{ b.url }}"{% if b.style %} style="{{ b.style }}"{% endif %}{% if b.new_tab %} target="_blank" rel="noopener"{% endif %}>{{ b.text }}<span class="lmc-vh"> {{ b.sr }}</span></a>
+          {% endfor %}
+        </div>
+        {% set has_contact = phone or email or contact_more %}
+        {% if hours or hours_notes %}
+          {# Hours and Contact, each under its own heading. #}
+          <div class="lmc__cols">
+            <div class="lmc__sec">
+              <{{ sub_level }} class="lmc__info-h"><svg class="lmc__icon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm-1 3v5.4l4.3 2.6 1-1.7-3.3-2V7h-2Z"/></svg>{{ 'Hours'|t }}</{{ sub_level }}>
+              {% if hours %}
+                <dl class="lmc__hours">
+                  {% for h in hours %}<div><dt>{{ h.days }}</dt><dd>{{ h.time }}</dd></div>{% endfor %}
+                </dl>
+              {% endif %}
+              {% if hours_notes %}<ul class="lmc__notes">{% for n in hours_notes %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}
+              {% if hours_more %}<p class="lmc__more"><a href="{{ hours_more }}">{{ 'More hours information'|t }}<span class="lmc-vh"> {{ 'for @name'|t({'@name': name}) }}</span></a></p>{% endif %}
+            </div>
+            {% if has_contact %}
+              <div class="lmc__sec">
+                <{{ sub_level }} class="lmc__info-h"><svg class="lmc__icon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-4.4 0-8 2.2-8 5v3h16v-3c0-2.8-3.6-5-8-5Z"/></svg>{{ 'Contact'|t }}</{{ sub_level }}>
+                <ul class="lmc__contact">
+            {% if phone %}<li><svg class="lmc__icon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z"/></svg><span><span class="lmc-vh">{{ 'Phone:'|t }} </span><a href="{{ phone.href }}">{{ phone.text }}{% if phone.hint %} <span class="lmc__tel-hint">({{ phone.hint }})</span>{% endif %}</a></span></li>{% endif %}
+            {% if email %}<li><svg class="lmc__icon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm8 7.2L20 6H4l8 5.2ZM4 8.3V18h16V8.3l-8 5.2-8-5.2Z"/></svg><span><span class="lmc-vh">{{ 'Email:'|t }} </span><a href="mailto:{{ email }}">{{ email }}</a></span></li>{% endif %}
+            {% if contact_more %}<li><svg class="lmc__icon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 5h2v2h-2V7Zm0 4h2v6h-2v-6Z"/></svg><span><a href="{{ contact_more.url }}">{{ contact_more.text }}</a></span></li>{% endif %}
+                </ul>
+              </div>
+            {% endif %}
+          </div>
+        {% else %}
+          {# No hours rows or notes (for example a 1.0.x block): contact
+             details and the More hours information link, without headings. #}
+          {% if has_contact %}
+            <ul class="lmc__contact">
+            {% if phone %}<li><svg class="lmc__icon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z"/></svg><span><span class="lmc-vh">{{ 'Phone:'|t }} </span><a href="{{ phone.href }}">{{ phone.text }}{% if phone.hint %} <span class="lmc__tel-hint">({{ phone.hint }})</span>{% endif %}</a></span></li>{% endif %}
+            {% if email %}<li><svg class="lmc__icon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm8 7.2L20 6H4l8 5.2ZM4 8.3V18h16V8.3l-8 5.2-8-5.2Z"/></svg><span><span class="lmc-vh">{{ 'Email:'|t }} </span><a href="mailto:{{ email }}">{{ email }}</a></span></li>{% endif %}
+            {% if contact_more %}<li><svg class="lmc__icon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 5h2v2h-2V7Zm0 4h2v6h-2v-6Z"/></svg><span><a href="{{ contact_more.url }}">{{ contact_more.text }}</a></span></li>{% endif %}
+            </ul>
+          {% endif %}
+          {% if hours_more %}<p class="lmc__more"><a href="{{ hours_more }}">{{ 'More hours information'|t }}<span class="lmc-vh"> {{ 'for @name'|t({'@name': name}) }}</span></a></p>{% endif %}
+        {% endif %}
+        {% if parking %}
+          <{{ sub_level }} class="lmc__info-h"><svg class="lmc__icon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11v7a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H8v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7Zm2.2-1h9.6l-1-3H8.2l-1 3ZM7.5 15a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm9 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></svg>{{ 'Parking'|t }}</{{ sub_level }}>
+          <ul class="lmc__list">{% for i in parking %}<li>{{ i }}</li>{% endfor %}</ul>
+        {% endif %}
+        {% if routes or transit or transit_link %}
+          <{{ sub_level }} class="lmc__info-h"><svg class="lmc__icon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M6 2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-1 1.7V20a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H8v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-2.3A2 2 0 0 1 4 16V4a2 2 0 0 1 2-2Zm0 3v6h12V5H6Zm1.5 11a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm9 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></svg>{{ 'Transit'|t }}</{{ sub_level }}>
+          {% if routes %}
+            <p class="lmc__routes"><span class="lmc__routes-label">{{ routes|length == 1 ? 'Route:'|t : 'Routes:'|t }}</span> {% for r in routes %}<span class="lmc__route">{{ r }}</span>{% if not loop.last %}<span class="lmc-vh">, </span>{% endif %} {% endfor %}</p>
+          {% endif %}
+          {% if transit %}<ul class="lmc__list">{% for i in transit %}<li>{{ i }}</li>{% endfor %}</ul>{% endif %}
+          {% if transit_link %}<p class="lmc__more"><a href="{{ transit_link.url }}">{{ transit_link.text }}</a></p>{% endif %}
+        {% endif %}
+        {% if accessibility %}
+          <{{ sub_level }} class="lmc__info-h"><svg class="lmc__icon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm9 7h-6v13h-2v-6h-2v6H9V9H3V7h18v2Z"/></svg>{{ 'Building accessibility'|t }}</{{ sub_level }}>
+          <ul class="lmc__checks">{% for i in accessibility %}<li><svg class="lmc__check" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z"/></svg><span>{{ i }}</span></li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,34 @@
+# Documentation of this setup
+# @see https://github.com/acquia/devops-orca/blob/master/example/.acquia/Dockerfile.ci
+
+ARG BASE_IMAGE=devops-orca-container:php81-alpine
+ARG REPO_LOCATION
+FROM ${REPO_LOCATION}${BASE_IMAGE}
+
+ARG ORCA_VERSION=^4
+
+# Sets ORCA_VERSION environment variable.
+ENV ORCA_VERSION=^4
+# Overrides the ORCA_VERSION if a specific version is provided in a job. Defaults to the
+# ORCA_VERSION selected.
+ENV ORCA_VERSION_OVERRIDE=$ORCA_VERSION
+ENV CI=true
+ENV ACQUIACI=TRUE
+ENV CHROMEDRIVER_VERSION 93.0.4577.63
+ENV CHROMEDRIVER_DIR /chromedriver
+ENV DEBIAN_FRONTEND=noninteractive
+ENV CI_WORKSPACE=/acquia/acquia_contenthub
+
+ENV ORCA_SUT_NAME=drupal/acquia_contenthub
+ENV ORCA_SUT_BRANCH=3.9.x
+ENV ORCA_PACKAGES_CONFIG_ALTER=../acquia_contenthub/.acquia/packages_alter.yaml
+
+RUN echo 'memory_limit = 2048M' >> /usr/local/etc/php/conf.d/docker-php-memlimit.ini
+
+RUN apk --update add jq
+
+WORKDIR $CI_WORKSPACE
+
+COPY composer.* ./
+
+COPY . ./

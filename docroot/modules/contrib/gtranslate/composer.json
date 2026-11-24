@@ -1,0 +1,19 @@
+{
+  "name": "drupal/gtranslate",
+  "type": "drupal-module",
+  "description": "Uses Google power to translate your website.",
+  "keywords": [
+    "Drupal",
+    "Translate"
+  ],
+  "license": "GPL-2.0-or-later",
+  "minimum-stability": "dev",
+  "homepage": "https://www.drupal.org/project/gtranslate",
+  "support": {
+    "issues": "https://www.drupal.org/project/issues/gtranslate",
+    "source": "https://git.drupalcode.org/project/gtranslate"
+  },
+  "require": {
+    "drupal/core": "^9.3 || ^10"
+  }
+}

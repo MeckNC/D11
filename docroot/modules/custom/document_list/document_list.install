@@ -1,0 +1,41 @@
+<?php
+
+/**
+ * @file
+ * Install and update hooks for the Document list module.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Removes the unused "picker_browser" setting (1.0.1 uses the Media Library).
+ */
+function document_list_update_10101(): string {
+  $config = \Drupal::configFactory()->getEditable('document_list.settings');
+  if (!$config->isNew()) {
+    $config->delete();
+  }
+  return (string) t('Removed the unused Document list picker setting. Documents are picked with the Media Library.');
+}
+
+/**
+ * Use the shared Meck component heading library.
+ *
+ * Saved heading text, level, style, highlight and alignment stay as they
+ * are. This installs meck_component_base so the shared CSS is available.
+ */
+function document_list_update_10301(): string {
+  \Drupal::service('module_installer')->install(['meck_component_base']);
+  return (string) t('Headings now use the shared meck_component_base library. Saved heading settings are unchanged.');
+}
+
+/**
+ * Enable MeckNC Colors: color fields now read its palette (1.4.3).
+ */
+function document_list_update_10302(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_colors')) {
+    \Drupal::service('module_installer')->install(['meck_colors']);
+    return (string) t('Installed MeckNC Colors (meck_colors).');
+  }
+  return (string) t('MeckNC Colors was already enabled.');
+}

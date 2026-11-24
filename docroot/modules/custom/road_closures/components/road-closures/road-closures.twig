@@ -1,0 +1,72 @@
+{% set icons = {'closed': '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm5 11H7v-2h10v2z"/>', 'lane': '<path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>', 'upcoming': '<path d="M7 2h2v2h6V2h2v2h3v18H4V4h3V2zm11 8H6v10h12V10z"/>', 'reopened': '<path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/>'} %}
+{#
+/**
+ * @file
+ * Road closures. The list has every detail; the map image and its pins are
+ * an extra view, hidden from assistive technology (numbers match the list).
+ */
+#}
+{% set has_title = title is not empty %}
+{% set badge %}{% endset %}
+<section{{ attributes.addClass('rdc', background_class ?: 'rdc--bg-none', background_class)|without('id') }} id="{{ id }}"{% if block_style %} style="{{ block_style }}"{% endif %}{% if has_title %} aria-labelledby="{{ id }}-t"{% else %} aria-label="{{ 'Road closures'|t }}"{% endif %} data-rdc{% if hide_ended %} data-rdc-hide-ended{% endif %} data-rdc-one="{{ count_one }}" data-rdc-many="{{ count_many }}" data-rdc-none="{{ count_none }}">
+  <div class="rdc__wrap">
+    {% if has_title %}
+      <div class="rdc__head{{ 'meckco-heading-text-align--center' in heading_classes ? ' rdc__head--center' }}">
+        <{{ title_level }} id="{{ id }}-t" class="rdc__title{{ heading_classes ? ' ' ~ heading_classes }}">{{ title }}</{{ title_level }}>
+      </div>
+    {% endif %}
+    {% if intro %}<p class="rdc__intro">{{ intro|nl2br }}</p>{% endif %}
+    {% if items %}
+      {% if legend or map %}
+        <div class="rdc__tools">
+          {% if legend %}
+            <ul class="rdc__legend" aria-label="{{ 'Status types'|t }}">
+              {% for k, l in legend %}<li data-rdc-legend="{{ k }}"><span class="rdc__badge rdc__badge--{{ k }}"><svg class="rdc__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{{ icons[k]|raw }}</svg>{{ l }}</span></li>{% endfor %}
+            </ul>
+          {% endif %}
+          {% if map %}
+            <button type="button" class="usa-button usa-button--outline rdc__toggle" data-rdc-toggle aria-controls="{{ id }}-map" data-rdc-show="{{ 'Show map'|t }}" data-rdc-hide="{{ 'Hide map'|t }}" data-rdc-start="{{ map_hidden ? 'hidden' : 'shown' }}" hidden><svg class="rdc__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 4 9 2 3 4v18l6-2 6 2 6-2V2l-6 2zm-1 15.3-4-1.3V4.7l4 1.3v13.3z"/></svg><span data-rdc-toggle-text>{{ 'Hide map'|t }}</span></button>
+          {% endif %}
+        </div>
+      {% endif %}
+      <p class="rdc__count" role="status" data-rdc-count>{{ count_text }}</p>
+      <div class="rdc__layout{{ map ? ' rdc__layout--map' }}">
+        <ol class="rdc__list" aria-label="{{ map ? 'Closures and projects, numbered to match the map pins'|t : 'Closures and projects'|t }}">
+          {% for it in items %}
+            <li class="rdc__item rdc__item--{{ it.status }}" data-rdc-item{% if it.end %} data-rdc-end="{{ it.end }}"{% endif %} data-rdc-num="{{ it.num }}">
+              <span class="rdc__pin" aria-hidden="true"><span>{{ it.num }}</span></span>
+              <div class="rdc__body">
+                <{{ sub_level }} class="rdc__loc">{% if it.pin %}<span class="rdc-vh">{{ 'Map pin @n:'|t({'@n': it.num}) }} </span>{% endif %}{{ it.location }}</{{ sub_level }}>
+                <span class="rdc__badge rdc__badge--{{ it.status }}"><svg class="rdc__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{{ icons[it.status]|raw }}</svg>{{ it.status_label }}</span>
+                {% if it.project or it.dates or it.detour %}
+                  <dl class="rdc__facts">
+                    {% if it.project %}<div><dt>{{ 'Project'|t }}</dt><dd>{{ it.project }}</dd></div>{% endif %}
+                    {% if it.dates %}<div><dt>{{ 'Dates'|t }}</dt><dd>{% if it.dates.prefix %}{{ it.dates.prefix }} {% endif %}{% if it.dates.start %}<time datetime="{{ it.dates.start.iso }}">{{ it.dates.start.text }}</time>{% endif %}{% if it.dates.start and it.dates.end %}{{ it.dates.start.text matches '/\\d{4}$/' ? ',' }} {{ 'to'|t }} {% endif %}{% if it.dates.end %}<time datetime="{{ it.dates.end.iso }}">{{ it.dates.end.text }}</time>{% endif %}</dd></div>{% endif %}
+                    {% if it.detour %}<div><dt>{{ 'Detour'|t }}</dt><dd>{{ it.detour|nl2br }}</dd></div>{% endif %}
+                  </dl>
+                {% endif %}
+                {% if it.link or it.gmaps %}
+                  <p class="rdc__links">
+                    {% if it.link %}<a href="{{ it.link.url }}">{{ it.link.text }}<span class="rdc-vh">: {{ it.location }}</span></a>{% endif %}
+                    {% if it.gmaps %}<a href="{{ it.gmaps }}">{{ 'Open in Google Maps'|t }}<span class="rdc-vh">: {{ it.location }}</span></a>{% endif %}
+                  </p>
+                {% endif %}
+              </div>
+            </li>
+          {% endfor %}
+        </ol>
+        {% if map %}
+          <figure class="rdc__map" id="{{ id }}-map" data-rdc-map>
+            <div class="rdc__map-img">
+              <img src="{{ map.src }}"{% if map.srcset %} srcset="{{ map.srcset }}" sizes="(min-width: 64em) 40vw, 100vw"{% endif %} width="{{ map.width }}" height="{{ map.height }}" alt="{{ map.alt }}" loading="lazy">
+              {% for p in pins %}<span class="rdc__mpin rdc__mpin--{{ p.status }}" style="left: {{ p.x }}%; top: {{ p.y }}%;" aria-hidden="true" data-rdc-pin="{{ p.num }}"><span>{{ p.num }}</span></span>{% endfor %}
+            </div>
+            {% if map_caption %}<figcaption>{{ map_caption }}</figcaption>{% endif %}
+          </figure>
+        {% endif %}
+      </div>
+    {% else %}
+      <p class="rdc__empty">{{ empty_text }}</p>
+    {% endif %}
+  </div>
+</section>

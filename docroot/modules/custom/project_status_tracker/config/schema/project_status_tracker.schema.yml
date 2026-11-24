@@ -1,0 +1,208 @@
+project_status_tracker.phases_item:
+  type: mapping
+  label: 'Phase'
+  mapping:
+    id:
+      type: string
+      label: 'Phase key (1.1.0)'
+    name:
+      type: label
+      label: 'Phase name'
+    status:
+      type: string
+      label: 'Status'
+    date_text:
+      type: label
+      label: 'Date text (optional)'
+
+project_status_tracker.updates_item:
+  type: mapping
+  label: 'Update'
+  mapping:
+    date:
+      type: string
+      label: 'Date'
+    title:
+      type: label
+      label: 'Title'
+    text:
+      type: text
+      label: 'Text'
+    link_text:
+      type: label
+      label: 'Link text (optional)'
+    link_url:
+      type: string
+      label: 'Link URL'
+
+project_status_tracker.documents_item:
+  type: mapping
+  label: 'Document'
+  mapping:
+    document:
+      type: string
+      label: 'Document (media UUID, 1.1.0)'
+    text:
+      type: label
+      label: 'Title'
+    phase:
+      type: string
+      label: 'Show under phase (phase key, 1.1.0)'
+    url:
+      type: string
+      label: 'URL (deprecated in 1.1.0: links saved before 1.1.0 still show; cleared when a document is chosen)'
+    file_info:
+      type: label
+      label: 'File type and size (deprecated in 1.1.0, see url)'
+
+project_status_tracker.facts_item:
+  type: mapping
+  label: 'Fact'
+  mapping:
+    label:
+      type: label
+      label: 'Label'
+    value:
+      type: text
+      label: 'Value'
+    link_text:
+      type: label
+      label: 'Link 1 text (optional)'
+    link_url:
+      type: string
+      label: 'Link 1 URL'
+    link2_text:
+      type: label
+      label: 'Link 2 text (optional)'
+    link2_url:
+      type: string
+      label: 'Link 2 URL'
+
+project_status_tracker.data:
+  type: mapping
+  label: 'Project status tracker'
+  mapping:
+    bar_color:
+      type: string
+      label: 'Top bar color (1.2.9)'
+    heading:
+      type: label
+      label: 'Project name'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    tag:
+      type: label
+      label: 'Tag next to the name (optional)'
+    summary:
+      type: text_format
+      label: 'Summary'
+    show_badge:
+      type: boolean
+      label: 'Show a "Phase: ..." badge for the current phase'
+    last_updated:
+      type: string
+      label: 'Last updated (optional)'
+    note:
+      type: label
+      label: 'Footnote (optional)'
+    image:
+      type: string
+      label: 'Map or project image (optional)'
+    image_alt:
+      type: string
+      label: 'Alternative text (media, decorative or custom)'
+    image_alt_text:
+      type: label
+      label: 'Alt text for this block'
+    image_caption:
+      type: label
+      label: 'Caption (optional)'
+    image_link_text:
+      type: label
+      label: 'Text description link text'
+    image_link_url:
+      type: string
+      label: 'Text description link URL'
+    phases_heading:
+      type: label
+      label: 'Phases heading'
+    updates_heading:
+      type: label
+      label: 'Updates heading'
+    updates_limit:
+      type: string
+      label: 'Number of updates to show'
+    docs_heading:
+      type: label
+      label: 'Documents heading'
+    docs_hide_dates:
+      type: boolean
+      label: 'Hide the "Updated" date on documents (1.1.0)'
+    docs_initial:
+      type: string
+      label: 'Documents at page load (1.2.0): open or closed'
+    facts_heading:
+      type: label
+      label: 'Facts heading'
+    background:
+      type: string
+      label: 'Background'
+    phases:
+      type: sequence
+      label: 'Phases'
+      sequence:
+        type: project_status_tracker.phases_item
+    updates:
+      type: sequence
+      label: 'Updates'
+      sequence:
+        type: project_status_tracker.updates_item
+    documents:
+      type: sequence
+      label: 'Documents'
+      sequence:
+        type: project_status_tracker.documents_item
+    facts:
+      type: sequence
+      label: 'Key facts'
+      sequence:
+        type: project_status_tracker.facts_item
+
+block.settings.project_status_tracker:
+  type: block_settings
+  label: 'Project status tracker block'
+  mapping:
+    data:
+      type: project_status_tracker.data
+      label: 'Settings'
+
+# Title settings (HeadingSettingsTrait): the same keys sit in project_status_tracker.data.
+project_status_tracker.heading_settings:
+  type: mapping
+  label: 'Title settings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'

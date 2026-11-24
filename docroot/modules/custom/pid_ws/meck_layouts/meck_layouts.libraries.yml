@@ -1,0 +1,59 @@
+admin:
+  version: 2.0.14
+  css:
+    theme:
+      css/meck-layouts-admin.css: { weight: 10 }
+  js:
+    js/meck-layouts-admin.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
+sections:
+  # Public output: sections and block padding/background (2.0.0: every size
+  # from the settings, printed as custom properties by the module).
+  version: 2.0.20
+  css:
+    layout:
+      css/meck-sections.css: {}
+
+editor:
+  # Canvas controls, settings forms, and export and import screens.
+  version: 2.0.18
+  css:
+    theme:
+      css/meck-layouts-editor.css: {}
+      css/meck-layouts-canvas.css: {}
+  js:
+    js/meck-layouts-editor.js: {}
+    js/meck-lb-preview-regions.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupal.ajax
+    - core/once
+
+lb_section_bar:
+  # The Meck section bar in the Layout Builder Plus editor.
+  version: 2.0.14
+  css:
+    theme:
+      css/meck-layouts-editor.css: {}
+  js:
+    js/meck-lb-section-bar.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/drupal.ajax
+    - core/once
+
+lb_tools:
+  # Meck tools in Layout Builder Plus's toolbar. A module script, like Layout
+  # Builder Plus's own tools, so it runs after them.
+  version: 2.0.0
+  js:
+    js/meck-lb-tools.js: { attributes: { type: 'module' } }
+  dependencies:
+    - core/jquery
+    - core/drupal
+    - core/drupalSettings
+    - meck_layouts/lb_section_bar

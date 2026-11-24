@@ -1,0 +1,37 @@
+block.settings.meck_ordinance_listing:
+  type: block_settings
+  label: 'Ordinance listing block'
+  mapping:
+    heading:
+      type: label
+      label: 'Heading'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    heading_hidden:
+      type: boolean
+      label: 'Legacy hide-heading checkbox (mapped to Hidden display style)'
+    search_hint:
+      type: label
+      label: 'Search box hint'
+    items_per_page:
+      type: integer
+      label: 'Ordinances per page'
+    default_topic:
+      type: string
+      label: 'Default topic (term ID, or empty for all topics)'
+    card_bar:
+      type: string
+      label: 'Card top bar color (1.0.9; only saved when not the default)'

@@ -1,0 +1,130 @@
+{#
+/**
+ * @file
+ * League schedule and standings.
+ *
+ * All text is plain text and auto-escaped. icons.* are fixed, decorative
+ * (aria-hidden) markup from \Drupal\league_schedule\Icons.
+ */
+#}
+<section class="ls" id="{{ id }}" aria-labelledby="{{ id }}-title" data-league-schedule>
+  <{{ heading_tag }} class="ls__title" id="{{ id }}-title">{{ heading_text }}</{{ heading_tag }}>
+  {% if meta %}<p class="ls__meta">{{ meta|join(' · ') }}</p>{% endif %}
+  {% if preview and archived %}
+    <p class="ls__preview">{{ icons.warning }} {{ 'Archived: hidden from the public. Only staff can see this league until it is restored.'|t }}</p>
+  {% elseif preview %}
+    <p class="ls__preview">{{ icons.warning }} {{ 'Draft preview: only staff can see this league until it is published.'|t }}</p>
+  {% endif %}
+  {% if updated %}
+    <p class="ls__updated">{{ icons.clock }} <span>{{ 'Updated @when'|t({'@when': updated}) }}</span></p>
+  {% endif %}
+
+  {% if show_standings and standings %}
+    <div class="ls__standings">
+      <{{ sub_tag }} class="ls__sub">{{ 'Standings'|t }}</{{ sub_tag }}>
+      <div class="ls-scroll" role="region" aria-labelledby="{{ id }}-caption" tabindex="0">
+        <table class="ls-table">
+          <caption id="{{ id }}-caption">{{ standings.caption }}</caption>
+          <thead>
+            <tr>
+              {% for c in standings.columns %}
+                <th scope="col" class="ls-table__{{ c.key }}">{% if c.abbr %}<abbr title="{{ c.abbr }}">{{ c.label }}</abbr><span class="visually-hidden"> ({{ c.abbr }})</span>{% else %}{{ c.label }}{% endif %}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in standings.rows %}
+              <tr{% if r.leader %} class="is-leader"{% endif %}>
+                {% for c in standings.columns %}
+                  {% if c.key == 'team' %}
+                    <th scope="row" class="ls-table__team">{{ r.team }}</th>
+                  {% elseif c.key == 'gb' and r.gb == '—' %}
+                    <td class="ls-table__gb"><span aria-hidden="true">—</span><span class="visually-hidden">{{ 'First place'|t }}</span></td>
+                  {% else %}
+                    <td class="ls-table__{{ c.key }}">{{ attribute(r, c.key) }}</td>
+                  {% endif %}
+                {% endfor %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="ls__key">{{ standings.key }}</p>
+      <p class="ls__note">{{ standings.note }}</p>
+    </div>
+  {% endif %}
+
+  {% if show_schedule and schedule %}
+    <div class="ls__schedule">
+      <{{ sub_tag }} class="ls__sub">{{ 'Schedule'|t }}</{{ sub_tag }}>
+      {% if filter %}
+        <form class="ls-filter" method="get" action="#{{ id }}" data-ls-filter data-ls-server-team="{{ filter.team }}">
+          <label for="{{ filter.id }}">{{ 'Show games for'|t }}</label>
+          <div class="ls-filter__row">
+            <select id="{{ filter.id }}" name="ls_team" class="usa-select">
+              <option value="0">{{ 'All teams'|t }}</option>
+              {% for t in filter.teams %}
+                <option value="{{ t.id }}"{% if t.selected %} selected{% endif %}>{{ t.name }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="usa-button usa-button--outline ls-filter__button">{{ icons.filter }}<span>{{ 'Show games'|t }}</span></button>
+          </div>
+          <p class="ls-filter__status" role="status" aria-live="polite" data-ls-status>{{ filter.status }}</p>
+        </form>
+      {% endif %}
+      {% if schedule.empty %}<p>{{ schedule.empty }}</p>{% endif %}
+      {% for week in schedule.weeks %}
+        {% set week_title = 'Week @n'|t({'@n': week.number}) ~ ': ' ~ week.range %}
+        {% set week_id = id ~ '-week-' ~ loop.index %}
+        {#
+          Every week is a heading with a panel. league.js turns the heading
+          text into a disclosure button (aria-expanded, aria-controls) and
+          folds past weeks; without JavaScript every week stays open.
+        #}
+        <div class="ls-week{% if week.current %} ls-week--current{% endif %}{% if week.past %} ls-week--past{% endif %}" data-ls-week{% if week.past %} data-ls-collapsed{% endif %}>
+          <{{ week_tag }} class="ls-week__title"><span class="ls-week__toggle" data-ls-toggle data-ls-controls="{{ week_id }}"><span class="ls-week__label">{{ week_title }}</span>{% if week.current %} <span class="ls-week__badge">{{ 'This week'|t }}</span>{% endif %}{% if week.past %} <span class="ls-week__count">{{ 'Results, @games'|t({'@games': week.summary}) }}</span>{% endif %}{{ icons.chevron }}</span></{{ week_tag }}>
+          <div class="ls-week__panel" id="{{ week_id }}" data-ls-panel>
+        {% for day in week.days %}
+          <div class="ls-day" data-ls-day>
+            <{{ day_tag }} class="ls-day__title">{{ icons.calendar }} {{ day.label }}</{{ day_tag }}>
+            {% if day.skip is not null %}
+              <p class="ls-day__skip">{{ 'No games: @reason'|t({'@reason': day.skip ?: 'Skip date'|t}) }}</p>
+            {% endif %}
+            {% if day.games %}
+              <ul class="ls-games">
+                {% for g in day.games %}
+                  <li class="ls-game{% if g.scored %} is-final{% endif %}" data-ls-teams="{{ g.team_ids }}">
+                    <p class="ls-game__when">{{ icons.clock }} <time datetime="{{ g.datetime }}">{{ g.time }}</time>{% if g.scored %} <span class="ls-game__final">{{ 'Final'|t }}</span>{% endif %}</p>
+                    <p class="ls-game__teams">
+                      {% for t in g.teams %}
+                        {% if not loop.first %}<span class="ls-game__vs">{{ 'vs'|t }}</span>{% endif %}
+                        <span class="ls-team{% if t.winner %} is-winner{% endif %}">
+                          <span class="ls-team__name">{{ t.name }}</span>
+                          {% if t.score is not null %}<span class="ls-team__score"><span class="visually-hidden">{{ schedule.score_label }}: </span>{{ t.score }}</span>{% endif %}
+                          {% if t.winner %}{{ icons.check }}<span class="visually-hidden"> ({{ 'won'|t }})</span>{% endif %}
+                          {% if t.tie %}<span class="ls-team__tie">{{ 'Tie'|t }}</span>{% endif %}
+                        </span>
+                      {% endfor %}
+                    </p>
+                    {% if g.court or g.facility %}
+                      <p class="ls-game__where">{{ icons.location }}
+                        <span>{{ [g.court, g.facility]|filter(v => v)|join(', ') }}</span>
+                        {% if g.map_url %}
+                          <a class="ls-game__map" href="{{ g.map_url }}" target="_blank" rel="noopener">{{ 'Map'|t }}<span class="visually-hidden"> {{ 'of @place (opens in a new tab)'|t({'@place': g.facility ?: g.court}) }}</span></a>
+                        {% endif %}
+                      </p>
+                    {% endif %}
+                    {% if g.note %}<p class="ls-game__note">{{ g.note }}</p>{% endif %}
+                  </li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+        {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+      <p class="ls-filter__none" data-ls-none hidden>{{ 'No games for this team.'|t }}</p>
+    </div>
+  {% endif %}
+</section>

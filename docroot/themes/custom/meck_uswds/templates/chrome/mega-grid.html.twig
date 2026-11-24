@@ -1,0 +1,8 @@
+{% include 'meck_uswds:meck_mega_grid' with {
+  department: department ?? false,
+  panel_id: panel_id ?? '',
+  menu_label: label ?? '',
+  links: links ?? [],
+  root: root ?? null,
+  promo: promo ?? null,
+} only %}

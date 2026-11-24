@@ -1,0 +1,59 @@
+{#
+/**
+ * @file
+ * Icon card (meck_icon_card 1.1.0): Popular Services cards.
+ *
+ * Each card is a list item. The title link is stretched over the whole card
+ * (::after), so the whole card is clickable while screen readers hear only
+ * the title as the link name; the description follows as normal text. The
+ * icon and arrow are decorative (aria-hidden). The icon is meck_fontawesome
+ * webfont markup; with no icon (or no webfont) a built-in SVG glyph is shown.
+ */
+#}
+{% set tag = heading ? 'section' : 'div' %}
+<{{ tag }} class="meck-icon-card mic--cols-{{ columns }}" id="{{ id }}"{% if heading %} aria-labelledby="{{ id }}-h"{% endif %}{% if style %} style="{{ style }}"{% endif %} data-meck-icon-card>
+  {% if heading or intro or all %}
+    <div class="mic__head">
+      <div class="mic__head-text">
+        {% if heading %}
+          <{{ heading_level }} id="{{ id }}-h" class="mic__heading">{{ heading }}</{{ heading_level }}>
+        {% endif %}
+        {% if intro %}
+          <p class="mic__intro">{{ intro }}</p>
+        {% endif %}
+      </div>
+      {% if all %}
+        <a class="mic__all" href="{{ all.href }}"{% for k, v in all.attributes %} {{ k }}="{{ v }}"{% endfor %}>{{ all.text }}{% if all.suffix %}<span class="visually-hidden"> {{ all.suffix }}</span>{% endif %}<svg class="mic__all-arrow" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      {% endif %}
+    </div>
+  {% endif %}
+  {% if cards %}
+    <ul class="mic__grid" role="list">
+      {% for card in cards %}
+        <li class="mic__card" style="{{ card.style }}">
+          <span class="mic__icon" aria-hidden="true">
+            {%- if fa and card.icon -%}
+              {{ card.icon }}
+            {%- else -%}
+              <svg class="mic__glyph" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M10.5 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            {%- endif -%}
+          </span>
+          <{{ card_level }} class="mic__title"><a class="mic__link" href="{{ card.link.href }}"{% for k, v in card.link.attributes %} {{ k }}="{{ v }}"{% endfor %}>{{ card.title }}{% if card.link.suffix %}<span class="visually-hidden"> {{ card.link.suffix }}</span>{% endif %}</a><svg class="mic__arrow" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></{{ card_level }}>
+          {% if card.description %}
+            <p class="mic__desc">{{ card.description }}</p>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  {% if also %}
+    <div class="mic__also">
+      <p class="mic__also-label" id="{{ id }}-a">{{ also_label }}</p>
+      <ul class="mic__also-list" role="list" aria-labelledby="{{ id }}-a">
+        {% for link in also %}
+          <li><a class="mic__also-link" href="{{ link.href }}"{% for k, v in link.attributes %} {{ k }}="{{ v }}"{% endfor %}>{{ link.text }}{% if link.suffix %}<span class="visually-hidden"> {{ link.suffix }}</span>{% endif %}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+</{{ tag }}>

@@ -1,0 +1,55 @@
+<?php
+
+/**
+ * @file
+ * Updates for the Mecklenburg regions module.
+ */
+
+use Drupal\meck_regions\SocialLinks;
+
+/**
+ * Copies legacy county social links into editable configuration.
+ */
+function meck_regions_update_10001(): void {
+  if (!\Drupal::hasService('config_split.manager') || !\Drupal::service('config_split.manager')->getSplitConfig('site_county')?->get('status')) {
+    return;
+  }
+  $config = \Drupal::configFactory()->getEditable(SocialLinks::CONFIG);
+  if ($config->get('links') === NULL) {
+    $config->set('links', SocialLinks::legacyValues())->save();
+  }
+}
+
+/**
+ * Gives existing sites the department default without touching overrides.
+ */
+function meck_regions_update_10002(): void {
+  $config = \Drupal::configFactory()->getEditable('meck_regions.settings');
+  if (!array_key_exists('site_role', $config->getRawData())) {
+    $config->set('site_role', 'department')->save();
+  }
+}
+
+/**
+ * Adds county origin and menu inheritance defaults to existing sites.
+ */
+function meck_regions_update_10003(): void {
+  $config = \Drupal::configFactory()->getEditable('meck_regions.settings');
+  $defaults = ['menu_mode' => 'inherit', 'county_base_url' => ''];
+  $missing = array_diff_key($defaults, $config->getRawData());
+  if ($missing) {
+    $config->setData($config->getRawData() + $missing)->save();
+  }
+}
+
+/**
+ * Adds inheritance defaults for existing footer, social, and utility settings.
+ */
+function meck_regions_update_10004(): void {
+  $config = \Drupal::configFactory()->getEditable('meck_regions.settings');
+  $data = $config->getRawData();
+  $defaults = ['footer_mode' => 'inherit', 'social_mode' => 'inherit', 'utility_mode' => 'inherit'];
+  if (array_diff_key($defaults, $data)) {
+    $config->setData($data + $defaults)->save();
+  }
+}

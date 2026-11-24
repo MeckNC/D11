@@ -1,0 +1,18 @@
+{% extends "@templates/section/_section.twig" %}
+
+{% block content %}
+  {% block layout_prefix %}{% endblock layout_prefix %}
+    <div class="grid-row {{ gutter }}">
+      <div
+        class="inner-children {{ layout=='50/50' ? 'desktop:grid-col-6' }} {{ layout=='33/67' ? 'desktop:grid-col-4' }} {{ layout=='67/33' ? 'desktop:grid-col-8' }} {{ layout=='25/75' ? 'desktop:grid-col-3' }} {{ layout=='75/25' ? 'desktop:grid-col-9' }}">
+        {% block column_one_content %}
+        {% endblock %}
+      </div>
+      <div
+        class="inner-children {{ layout=='50/50' ? 'desktop:grid-col-6' }} {{ layout=='33/67' ? 'desktop:grid-col-8' }} {{ layout=='67/33' ? 'desktop:grid-col-4' }} {{ layout=='25/75' ? 'desktop:grid-col-9' }} {{ layout=='75/25' ? 'desktop:grid-col-3' }}">
+        {% block column_two_content %}
+        {% endblock %}
+      </div>
+    </div>
+  {% block layout_suffix %}{% endblock layout_suffix %}
+{% endblock %}

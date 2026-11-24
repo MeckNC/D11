@@ -1,0 +1,20 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck content / AP date
+status: stable
+group: Meck components
+description: 'Formats a date in AP style.'
+props:
+  type: object
+  properties:
+    value:
+      type: string
+      title: Date
+      description: 'Enter a date in YYYY-MM-DD format.'
+      examples:
+        - '2026-11-23'
+    show_weekday:
+      type: boolean
+      title: Show weekday
+      default: true
+      examples:
+        - true

@@ -1,0 +1,40 @@
+# Changelog
+
+## 1.2.8 (Nov. 23, 2026)
+
+- Promote heading-only title bands to the node title header when present.
+- Apply the palette foreground to the band heading and summary, including
+  when the theme assigns its own title color.
+
+## 1.2.7 (Nov. 23, 2026)
+
+- Apply the 404 title band when Drupal renders a custom error page.
+- Register a single-level `meck_not_found` cache context so Drupal can
+  compile the container.
+
+## 1.2.6 (Nov. 23, 2026)
+
+- Gave the default system 404 page a Poppy Red (adjusted) title band.
+
+## 1.2.5 (Nov. 23, 2026)
+
+- Aligned title bands with the navbar within the page canvas.
+
+## 1.2.4 (Nov. 23, 2026)
+
+- Applied the selected palette color to one full-width band around the node
+  title and summary. Hiding the title also removes the summary.
+
+## 1.2.3 (Nov. 23, 2026)
+
+- Centered title text within the same 90rem width as the header while
+  preserving the full-bleed background.
+
+## 1.2.2
+
+- Added the existing page title color picker and hide checkbox to Meck page
+  edit forms, with Light Orange Darker as the default.
+- Aligned title band text with the header seal while preserving the
+  full-width background.
+- Added a post-update to configure the Meck page field and widget on
+  existing sites.

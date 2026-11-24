@@ -1,0 +1,62 @@
+services:
+
+  acquia_contenthub_subscriber.commands:
+    class: Drupal\acquia_contenthub_subscriber\Commands\AcquiaContentHubSubscriberCommands
+    arguments: ['@database', '@acquia_contenthub.client.factory', '@logger.factory', '@state', '@module_handler', '@acquia_contenthub.connection_manager']
+    tags:
+      - { name: drush.command }
+
+  acquia_contenthub_subscriber.audit_commands:
+    class: Drupal\acquia_contenthub_subscriber\Commands\AcquiaContentHubSubscriberAuditCommands
+    arguments: ['@acquia_contenthub_subscriber.tracker', '@queue']
+    tags:
+      - { name: drush.command }
+
+  acquia_contenthub.commands.entity_scan.subscriber:
+    class: Drupal\acquia_contenthub_subscriber\Commands\AcquiaContentHubSubscriberEntityScanCommands
+    decorates: acquia_contenthub.commands.entity_scan
+    arguments:
+      - '@acquia_contenthub.depcalc_cache_operator'
+      - '@acquia_contenthub.client.factory'
+      - '@entity_type.manager'
+      - '@database'
+      - '@acquia_contenthub.interest_list_storage'
+
+  acquia_contenthub_subscriber.cdf_import_commands:
+    class: Drupal\acquia_contenthub_subscriber\Commands\AcquiaContentHubSubscriberCdfImportCommands
+    arguments: [ '@acquia_contenthub_subscriber.cdf_importer' ]
+    tags:
+      - { name: drush.command }
+
+  acquia_contenthub_subscriber.interest_list_commands:
+    class: Drupal\acquia_contenthub_subscriber\Commands\AcquiaContentHubSubscriberInterestListCommands
+    arguments: [ '@acquia_contenthub.client.factory', '@acquia_contenthub.configuration', '@acquia_contenthub_subscriber.acquia_contenthub_import_queue', '@acquia_contenthub_subscriber.tracker']
+    tags:
+      - { name: drush.command }
+
+  acquia_contenthub_subscriber.enqueue_by_filters:
+    class: Drupal\acquia_contenthub_subscriber\Commands\AcquiaContentHubSubscriberEnqueueEntitiesCommands
+    arguments: [ '@acquia_contenthub_subscriber.acquia_contenthub_import_queue_by_filter', '@acquia_contenthub.client.factory', '@plugin.manager.queue_worker', '@acquia_contenthub_subscriber.import_queue_inspector' ]
+    tags:
+      - { name: drush.command }
+
+  acquia_contenthub_subscriber.commands.import_queue_run:
+    class: Drupal\acquia_contenthub_subscriber\Commands\AcquiaContentHubSubscriberImportQueueCommands
+    arguments:
+      - '@plugin.manager.queue_worker'
+      - '@queue'
+      - '@acquia_contenthub.event_logger'
+      - '@acquia_contenthub_subscriber.logger_channel'
+      - '@acquia_contenthub.client.factory'
+      - '@acquia_contenthub.connection_details_config'
+      - '@acquia_contenthub.service_queue_handler'
+    tags:
+      - { name: drush.command }
+
+  acquia_contenthub_subscriber.commands.syndication:
+    class: Drupal\acquia_contenthub_subscriber\Commands\AcquiaContentHubSubscriberSyndicationCommands
+    arguments:
+      - '@acquia_contenthub.client.factory'
+      - '@acquia_contenthub_subscriber.interest_list_handler'
+    tags:
+      - { name: drush.command }

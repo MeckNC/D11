@@ -1,0 +1,67 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:05.632
+On this tab you choose where the
+typography tokens and fonts load,
+
+3
+00:00:05.632 --> 00:00:08.567
+and you can add overrides for this site
+only.
+
+4
+00:00:09.933 --> 00:00:14.507
+The first box adds the typography tokens
+to every page.
+
+5
+00:00:14.707 --> 00:00:17.403
+It doesn't restyle anything by itself.
+
+6
+00:00:17.603 --> 00:00:21.296
+Turn it off if you only want the tokens on
+these admin pages.
+
+7
+00:00:22.667 --> 00:00:26.437
+The second box loads the Google fonts that
+the styles use,
+
+8
+00:00:26.437 --> 00:00:29.643
+on public pages, in just the weights they
+need.
+
+9
+00:00:31.000 --> 00:00:37.219
+For an override, type one per line: the
+token, a colon, and the value.
+
+10
+00:00:37.419 --> 00:00:42.137
+For example, meck type h1 size, 2.5 rem.
+
+11
+00:00:42.337 --> 00:00:45.107
+Leave the box empty for no overrides.
+
+12
+00:00:46.467 --> 00:00:49.329
+When you're sure, choose Save
+configuration.
+
+13
+00:00:49.529 --> 00:00:53.796
+In this example I cleared the box, so I'll
+leave without saving.
+
+14
+00:00:53.996 --> 00:00:54.917
+That's this tab.
+

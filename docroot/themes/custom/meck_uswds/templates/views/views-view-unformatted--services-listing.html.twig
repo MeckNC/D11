@@ -1,0 +1,55 @@
+{#
+/**
+ * @file
+ * Claude B: services_listing rows (Item 8.1). Data from Codex B's
+ * department_services array: department_name / _description / _url,
+ * image.src, hideDescription, hideImage, and services[] (title, details,
+ * link.url, image.image.src, facilities[].link). The department highlight
+ * color (a Datum field) is not styled (Q1).
+ * Each service renders the meck_uswds:meck_service_card component.
+ */
+#}
+{% set d = department_services|default({}) %}
+{% set show_description = not d.hideDescription and d.department_description %}
+{% set heading_level = d.department_name ? 3 : 2 %}
+<div class="meckco-services-listing meck-grouped-listing{{ show_description ? ' meck-grouped-listing--with-description' }}">
+  {% if d.department_name %}
+    <h2 class="meck-grouped-listing__title">
+      {%- if d.department_url -%}<a href="{{ d.department_url }}">{{ d.department_name }}</a>{%- else -%}{{ d.department_name }}{%- endif -%}
+    </h2>
+  {% endif %}
+  <div class="meck-grouped-listing__layout">
+    {% if show_description %}
+      <div class="meck-grouped-listing__description meck-prose">{{ d.department_description|raw }}</div>
+    {% endif %}
+    <div class="meck-grouped-listing__main">
+      {% if d.image.src and not d.hideImage %}
+        <div class="meck-grouped-listing__image"><img src="{{ d.image.src }}" alt="{{ d.image.alt|default('') }}" loading="lazy"></div>
+      {% endif %}
+      {% if d.services is not empty %}
+        <ul class="meck-card-list meck-card-list--cols-3">
+          {% for item in d.services %}
+            {% if item.title %}
+              <li class="meck-card-list__item">
+                {% include 'meck_uswds:meck_service_card' with {
+                  title: item.title,
+                  url: item.link.url ?? '',
+                  heading_level: heading_level,
+                  summary: item.details ?? '',
+                  image_src: item.image.image.src|default(''),
+                } only %}
+                {% if item.facilities is not empty %}
+                  <ul class="meck-card-facilities" aria-label="{{ 'Locations for @service'|t({'@service': item.title}) }}">
+                    {% for facility in item.facilities %}
+                      <li><a href="{{ facility.link.url }}">{{ facility.link.title }}</a></li>
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+              </li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  </div>
+</div>

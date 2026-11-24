@@ -1,0 +1,34 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: 'Document list'
+status: stable
+description: 'Documents with file type, size and date in the link text, optional accessible HTML versions (List style), List, Grid cards or Compact cards, a predictive "Filter documents" combobox that filters only these documents, a category list and sort. Works without JavaScript (all documents shown).'
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once
+props:
+  type: object
+  required: [id, groups]
+  properties:
+    bar_style: { type: string, pattern: '^(--[a-z-]+: var\(--meck-[a-z0-9-]+, #[0-9a-f]{6}\)(; )?)*$', description: 'Card top bar color (1.4.4); empty for the default. Since the theme-independent roles release it may also carry --meck-block-* variables for palette picks.' }
+    id: { type: string }
+    title: { type: string }
+    title_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    heading_classes: { type: string }
+    sub_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    sub2_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    intro: { type: string }
+    background_class: { type: string }
+    grouped: { type: boolean }
+    style: { type: string, enum: ['list', 'grid', 'compact'] }
+    cat_count: { type: integer }
+    groups: { type: array, description: 'key, label, docs' }
+    total: { type: integer }
+    show_filter: { type: boolean }
+    filter_label: { type: string }
+    filter_hint: { type: string }
+    categories: { type: object }
+    show_sort: { type: boolean }
+    sort: { type: string }
+    show_date: { type: boolean }
+    no_match: { type: string }

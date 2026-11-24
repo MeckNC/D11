@@ -1,0 +1,5 @@
+property_map.settings:
+  title: Property map
+  description: 'Google Maps browser configuration and geocoding status.'
+  parent: system.admin_config_content
+  route_name: property_map.settings

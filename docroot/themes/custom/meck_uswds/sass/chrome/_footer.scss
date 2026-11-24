@@ -1,0 +1,443 @@
+@use "tokens" as *;
+
+.meck-footer {
+  position: relative;
+  padding: 32px 0;
+  background: linear-gradient(180deg, $navy 0%, $teal-dark 100%);
+  color: $white;
+
+  @include footer-desktop {
+    padding: 48px 0;
+    background: linear-gradient(90deg, $footer-a 0%, $footer-c 55%, $footer-b 100%);
+  }
+
+  // Override USWDS control-specific focus rules throughout the dark footer.
+  :focus-visible {
+    outline: 3px solid $white !important;
+    outline-offset: 2px !important;
+  }
+
+  a:any-link:not(.meck-subscribe__link) {
+    color: $white;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      color: $white;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+
+  h2 {
+    margin: 0 0 12px;
+    color: $white;
+    font-family: $font;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 24px;
+  }
+
+  .meck-footer-col__button[hidden],
+  [data-meck-footer-label][hidden],
+  [data-meck-footer-panel][hidden],
+  .meck-footer-col__list[hidden],
+  .usa-footer__primary-content > ul[hidden] {
+    display: none !important;
+  }
+}
+
+.meck-footer .meck-footer__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(calc(100% - max(32px, 18.05556%)), 1180px);
+  max-width: none;
+  padding: 0;
+  overflow-wrap: anywhere;
+
+  @include footer-desktop {
+    grid-template-columns: minmax(0, 29.23729%) minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto;
+    column-gap: 32px;
+  }
+}
+
+.meck-footer__brand {
+  @include footer-desktop {
+    grid-row: 1 / 3;
+    min-height: 342px;
+    padding: 5px 32px 0 0;
+    border-inline-end: 1px solid var(--meck-divider-on-dark);
+  }
+}
+
+.meck-footer .meck-footer__logo {
+  width: 228px;
+  margin-bottom: 12px;
+
+  @include footer-desktop {
+    margin-bottom: 9px;
+  }
+}
+
+.meck-footer__contact {
+  .meck-office-location__title {
+    margin-bottom: 18px;
+    font-size: 1.125rem;
+  }
+
+  dl {
+    margin: 0;
+  }
+
+  dt,
+  dd {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 24px;
+  }
+
+  dt {
+    font-weight: 700;
+  }
+
+}
+
+// Meck contact info / Meck office location blocks (meck_footer_blocks).
+.meck-contact-info {
+  margin-top: 0.7rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+
+  p,
+  address {
+    margin: 0;
+    font-style: normal;
+  }
+
+  .meck-contact-info__name {
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .meck-contact-info__address {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+  }
+}
+
+.meck-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 9px 0 0;
+  padding: 0;
+  list-style: none;
+
+  @include footer-phone {
+    margin: 16px 0;
+    gap: 12px;
+  }
+}
+
+.meck-social__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1.5px solid rgba($white, 0.5);
+  border-radius: 50%;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    border-color: $white;
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  @include footer-phone {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+
+.meck-social__icon {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.meck-footer__menu {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  @include footer-desktop {
+    grid-area: 1 / 2;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: start;
+    row-gap: 24px;
+  }
+}
+
+// Shared USWDS markup can wrap each section in a grid column.
+.meck-footer__menu > :has(> .usa-footer__primary-content) {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  padding: 0;
+}
+
+.meck-footer__menu .usa-footer__primary-content {
+  border: 0;
+
+  > .usa-footer__primary-link {
+    padding: 0;
+  }
+}
+
+.meck-footer .meck-footer__menu :is(.meck-footer-col__heading, .usa-footer__primary-link) {
+  @include footer-desktop {
+    margin-bottom: 24px;
+  }
+}
+
+.meck-footer__menu :is(.meck-footer-col__list, .usa-footer__primary-content > ul) {
+  @include reset-list;
+
+  > li,
+  > li + li {
+    margin: 0;
+    padding: 0;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    max-width: 100%;
+    min-height: 24px;
+    font-size: 0.875rem;
+    line-height: 24px;
+  }
+}
+
+@include footer-phone {
+  .meck-footer :is(.meck-footer-col, .meck-footer__contact, .usa-footer__primary-content) {
+    padding: 12px 0;
+    border-bottom: 1px solid rgba($white, 0.85);
+  }
+
+  .meck-footer .meck-footer__disclosure-heading {
+    margin: 0;
+
+    + :not([hidden]) {
+      margin-top: 12px;
+      margin-bottom: 12px;
+    }
+  }
+
+  .meck-footer :is(.meck-footer-col, .meck-footer__contact, .usa-footer__primary-content):has(> .meck-footer__disclosure-heading) {
+    padding-block: 0;
+  }
+}
+
+@include footer-desktop {
+  .meck-footer__menu :is(.meck-footer-col, .usa-footer__primary-content) {
+    padding-inline-end: clamp(8px, 2vw, 32px);
+  }
+}
+
+.meck-footer-col__button {
+  @include reset-button;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 0;
+  color: $white;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.meck-footer-col__chevron {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  transition: transform 0.15s ease;
+
+  [aria-expanded="true"] > & {
+    transform: rotate(180deg);
+  }
+}
+
+.meck-footer__connect {
+  margin-top: 24px;
+
+  @include footer-desktop {
+    grid-area: 2 / 2;
+    align-self: end;
+  }
+}
+
+.meck-footer__secondary {
+  @include footer-desktop {
+    grid-area: 3 / 2;
+  }
+}
+
+.meck-subscribe {
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba($white, 0.08);
+
+  @include footer-desktop {
+    padding: 16px 32px;
+  }
+
+  .meck-subscribe__heading {
+    margin: 0 0 8px;
+    font-size: 1.25rem;
+  }
+
+  p,
+  .webform-element-description,
+  .description {
+    margin: 0;
+    color: $white;
+    font-size: 0.875rem;
+    line-height: 24px;
+  }
+
+  label {
+    color: $white;
+  }
+
+  form,
+  .form-item,
+  .form-actions {
+    margin: 0;
+    min-width: 0;
+  }
+
+  input,
+  select,
+  textarea {
+    max-width: 100%;
+  }
+
+  // The sign-up form places its description and action alongside one another.
+  form:has(> :is(p, .webform-markup, .webform-element-description, .description) ~ .form-actions) {
+    display: grid;
+    gap: 12px 24px;
+
+    @include footer-desktop {
+      grid-template-columns: minmax(0, 1fr) auto;
+
+      > .form-actions {
+        align-self: center;
+        margin-top: -32px;
+      }
+    }
+  }
+
+  a.meck-subscribe__link,
+  input[type="submit"],
+  button[type="submit"],
+  .button,
+  .usa-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 6px 20px;
+    border: 0;
+    border-radius: 8px;
+    background: $orange;
+    color: $white;
+    font-family: $font;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 20px;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      filter: brightness(0.92);
+      background: $orange;
+      color: $white;
+    }
+
+    @include footer-desktop {
+      width: auto;
+      min-width: 111px;
+      min-height: 32px;
+    }
+  }
+}
+
+.meck-subscribe--link {
+  display: grid;
+  align-items: center;
+  gap: 12px 24px;
+
+  @include footer-desktop {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  a.meck-subscribe__link {
+    box-sizing: border-box;
+    text-align: center;
+
+    &:hover,
+    &:focus-visible {
+      filter: none;
+      text-decoration: underline;
+    }
+  }
+}
+
+// Locked Q4: thin bar under Stay connected; copyright + links only.
+.meck-footer-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+
+  p {
+    margin: 0;
+  }
+}
+
+.meck-footer-secondary__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+  }
+}

@@ -1,0 +1,40 @@
+.meckco-cards-quick-links {
+  align-content: space-between;
+
+  .meckco-cards-container {
+    .meckco-card-container {
+      padding: 0;
+      padding-top: 0 !important;
+
+      ul.meckco-card-group {
+        margin-top: 0;
+
+        li.meckco-card {
+          padding-top: 0;
+        }
+      }
+    }
+  }
+
+  .meckco-quick-links-container {
+    align-content: space-between;
+
+    @include at-media(desktop) {
+      padding-left: px-to-rem(30);
+    }
+
+    &__link {
+      margin-bottom: px-to-rem(24);
+
+      .meckco-quick-link-button {
+        min-width: 100%;
+        margin-top: px-to-rem(8);
+        padding: px-to-rem(12);
+
+        &-title {
+          font-size: size('body', 'xs');
+        }
+      }
+    }
+  }
+}

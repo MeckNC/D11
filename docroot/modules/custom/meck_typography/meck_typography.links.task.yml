@@ -1,0 +1,25 @@
+meck_typography.overview:
+  title: 'Typography'
+  route_name: meck_typography.overview
+  base_route: meck_typography.overview
+  weight: 0
+meck_typography.tokens:
+  title: 'Tokens'
+  route_name: meck_typography.tokens
+  base_route: meck_typography.overview
+  weight: 10
+meck_typography.settings:
+  title: 'Site token overrides'
+  route_name: meck_typography.settings
+  base_route: meck_typography.overview
+  weight: 15
+meck_typography.export:
+  title: 'Export'
+  route_name: meck_typography.export
+  base_route: meck_typography.overview
+  weight: 20
+meck_typography.import:
+  title: 'Import'
+  route_name: meck_typography.import
+  base_route: meck_typography.overview
+  weight: 25

@@ -1,0 +1,10 @@
+diff --git a/jsonrpc.routing.yml b/jsonrpc.routing.yml
+index 2c59d19..353e084 100644
+--- a/jsonrpc.routing.yml
++++ b/jsonrpc.routing.yml
+@@ -6,4 +6,4 @@ jsonrpc.handler:
+   requirements:
+     _permission: 'use jsonrpc services'
+   options:
+-    _auth: ['basic_auth', 'oauth2']
++    _auth: ['basic_auth', 'oauth2', 'cookie']

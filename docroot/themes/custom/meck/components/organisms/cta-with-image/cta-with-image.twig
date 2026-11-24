@@ -1,0 +1,25 @@
+<div class="cta-with-image">
+  <div class="grid-container">
+    <div class="grid-row">
+      <div class="desktop:grid-col-1"></div>
+      <div class="desktop:grid-col-10 cta-with-image--image">
+        {% set image = (image and image.0) ? image|merge({rendered: image.0}) : image %}
+        {% include '@atoms/image/responsive-image.twig' with image only %}
+        <div class="cta-with-image--overlay"></div>
+      </div>
+      <div class="desktop:grid-col-1"></div>
+    </div>
+
+    <div class="grid-row cta-with-image--content">
+      <div class="desktop:grid-col-4 mobile:grid-col-12">
+          <div class="cta-with-image--content_header">
+            {%- include '@atoms/subheading/subheading.twig' with {heading: heading|default('2'), displayHeading: displayHeading|default('3'), text: title, textAlignCenter: true} only -%}
+            <hr class="cta-with-image--content_hr">
+          </div>
+          <div class="cta-with-image--content_cta">
+            {% include '@atoms/link/button-link/button-link.twig' with {link: button.link, buttonStyle: 'outline', target: button.target} only %}
+          </div>
+      </div>
+    </div>
+  </div>
+</div>

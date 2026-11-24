@@ -1,0 +1,4 @@
+administer budget book:
+  title: 'Administer budget book'
+  description: 'Start budget years, import Excel workbooks, edit page text, publish years and preview drafts.'
+  restrict access: true

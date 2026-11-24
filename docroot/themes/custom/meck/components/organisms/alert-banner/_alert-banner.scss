@@ -1,0 +1,22 @@
+.usa-alert,
+.usa-site-alert {
+  .usa-alert__heading {
+    @include typeset($theme-alert-font-family, "sm");
+    color: $meckco-text-color;
+  }
+
+  @include at-media-max('desktop') {
+    line-height: 1.2;
+  }
+
+  .usa-alert__text {
+    @include typeset($theme-alert-font-family, "2xs");
+    color: $meckco-text-color;
+
+    p {
+      @include at-media-max('desktop') {
+        margin-bottom: 0;
+      }
+    }
+  }
+}

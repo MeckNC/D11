@@ -1,0 +1,7 @@
+meck_saml.logout:
+  path: 'meck/saml/logout'
+  defaults:
+    _controller: '\Drupal\meck_saml\Controller\MeckSamlController::redirectLogout'
+    _title: 'End session'
+  requirements:
+    _role: 'anonymous'

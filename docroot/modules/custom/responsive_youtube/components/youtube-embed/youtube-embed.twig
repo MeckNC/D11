@@ -1,0 +1,78 @@
+{#
+/**
+ * @file
+ * Responsive YouTube embed. See youtube-embed.component.yml for the props.
+ *
+ * Facade markup (before Play): poster image (decorative, alt=""), a
+ * no-JavaScript "Watch … on YouTube" link and a hidden Play <button> that the
+ * script reveals. Pressing Play swaps both for the iframe and focuses it.
+ */
+#}
+{% set aspect = aspect in ['16x9', '4x3', '9x16', '1x1'] ? aspect : '16x9' %}
+{% set has_transcript = transcript is defined and transcript is not empty %}
+{%
+  set classes = [
+    'ryt',
+    'ryt--' ~ aspect,
+    facade ? 'ryt--facade' : 'ryt--direct',
+  ]
+%}
+<div{{ attributes.addClass(classes).setAttribute('id', id).setAttribute('data-ryt', '').setAttribute('data-ryt-captions-verified', captions_verified ? 'true' : 'false') }}{% if facade and play_src %} data-ryt-src="{{ play_src }}" data-ryt-title="{{ title }}"{% endif %}>
+  {% if skip_link %}
+    <a class="ryt__skip" href="#{{ id }}-end">{{ 'Skip past video: @title'|t({'@title': title}) }}</a>
+  {% endif %}
+  <div class="ryt__frame">
+    {% if facade %}
+      {% if poster_url %}
+        <img class="ryt__poster" src="{{ poster_url }}" alt="" width="{{ poster_width }}" height="{{ poster_height }}" loading="lazy" decoding="async">
+      {% else %}
+        <div class="ryt__placeholder"></div>
+      {% endif %}
+      <a class="ryt__play ryt__play--link" href="{{ watch_url }}" data-ryt-nojs>
+        <span class="ryt__pill">
+          <svg class="ryt__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="24" height="24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+          <span class="ryt__pill-text">{{ 'Watch @title on YouTube'|t({'@title': title}) }}</span>
+        </span>
+      </a>
+      <button type="button" class="ryt__play ryt__play--button" data-ryt-play hidden>
+        <span class="ryt__pill">
+          <svg class="ryt__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="24" height="24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+          <span class="ryt__pill-text">{{ 'Play video'|t }}<span class="ryt__vh">: {{ title }}</span></span>
+        </span>
+      </button>
+    {% else %}
+      <iframe class="ryt__iframe" src="{{ embed_src }}" title="{{ title }}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    {% endif %}
+  </div>
+  {% if facade %}
+    <p class="ryt__notice" data-ryt-notice role="status" aria-live="polite"></p>
+  {% endif %}
+  {% if show_title or transcript_url or described_url %}
+    <div class="ryt__meta">
+      {% if show_title %}
+        <p class="ryt__title">{{ title }}</p>
+      {% endif %}
+      {% if transcript_url or described_url %}
+        <ul class="ryt__links">
+          {% if transcript_url %}
+            <li><a href="{{ transcript_url }}">{{ 'Read the transcript'|t }}<span class="ryt__vh"> {{ 'for @title'|t({'@title': title}) }}</span></a></li>
+          {% endif %}
+          {% if described_url %}
+            <li><a href="{{ described_url }}">{{ 'Watch the audio-described version'|t }}<span class="ryt__vh"> {{ 'of @title'|t({'@title': title}) }}</span></a></li>
+          {% endif %}
+        </ul>
+      {% endif %}
+    </div>
+  {% endif %}
+  {% if has_transcript %}
+    <details class="ryt__transcript">
+      <summary>{{ 'Transcript'|t }}<span class="ryt__vh">: {{ title }}</span></summary>
+      <div class="ryt__transcript-body">
+        {{ transcript }}
+      </div>
+    </details>
+  {% endif %}
+  {% if skip_link %}
+    <p class="ryt__end" id="{{ id }}-end" tabindex="-1">{{ 'End of video: @title'|t({'@title': title}) }}</p>
+  {% endif %}
+</div>

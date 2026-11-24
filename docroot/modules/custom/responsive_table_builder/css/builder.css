@@ -1,0 +1,246 @@
+/**
+ * @file
+ * Table builder form: compact enough for the Layout Builder off-canvas panel.
+ */
+.rtb-builder__status {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border-inline-start: 4px solid #1a7a3e;
+  background: #eef7f1;
+  color: var(--meck-county-2020-black, #333333);
+}
+.rtb-builder__ops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.5rem;
+}
+.rtb-builder__ops .button,
+.rtb-builder__ops input[type="submit"] {
+  margin: 0;
+}
+.rtb-builder__size .form-item {
+  margin-block: 0 0.5rem;
+}
+
+/*
+ * Layout Builder off-canvas: core's dark-theme buttons (#f5f5f5 on #777,
+ * 4.48:1; #999 on hover) fall just under 4.5:1. Darken the builder's own
+ * buttons so their text meets WCAG 1.4.3 in the dialog.
+ */
+#drupal-off-canvas-wrapper .rtb-builder .rtb-builder__op {
+  background-color: #555;
+  color: #fff;
+}
+#drupal-off-canvas-wrapper .rtb-builder .rtb-builder__op:hover,
+#drupal-off-canvas-wrapper .rtb-builder .rtb-builder__op:focus {
+  background-color: var(--meck-county-2020-black, #333);
+  color: #fff;
+}
+#drupal-off-canvas-wrapper .rtb-builder .rtb-builder__op:focus {
+  outline: 3px solid #fff;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 5px #1a4d8f;
+}
+#drupal-off-canvas-wrapper .rtb-builder .rtb-builder__status {
+  padding: 0.5rem 0.75rem;
+  border-inline-start: 4px solid #1a7a3e;
+  background: #eef7f1;
+  color: var(--meck-county-2020-black, #333333);
+}
+#drupal-off-canvas-wrapper .rtb-builder .rtb-builder__status:empty {
+  display: none;
+}
+
+/*
+ * 1.5.0: the cells grid. Plain text boxes in a compact table that scrolls
+ * sideways inside the tray; rich text is edited one cell at a time below.
+ */
+.rtb-grid__scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  margin-block-end: 0.5rem;
+}
+.rtb-grid__scroll:focus {
+  outline: 2px solid #005ea2;
+  outline-offset: 2px;
+}
+.rtb-grid {
+  width: auto;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.rtb-grid th,
+.rtb-grid td {
+  padding: 0.25rem;
+  height: auto;
+  border: 1px solid #8e929c;
+  vertical-align: top;
+  text-align: start;
+}
+.rtb-grid .form-item {
+  margin: 0;
+}
+.rtb-grid__input {
+  box-sizing: border-box;
+  width: 9rem;
+  min-width: 6rem;
+  max-width: 100%;
+}
+.rtb-grid__cell--th .rtb-grid__input {
+  font-weight: bold;
+}
+.rtb-grid__rowhead,
+.rtb-grid__label {
+  white-space: nowrap;
+  font-weight: bold;
+}
+.rtb-grid__ops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.rtb-grid__ops input[type="submit"],
+.rtb-grid__ops .button {
+  margin: 0;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.8125rem;
+}
+/* 1.5.2: row alignment menus, one column before the row buttons. */
+.rtb-grid__align {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 8.5rem;
+}
+.rtb-grid__align .form-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+.rtb-grid__align label {
+  min-width: 4.75rem;
+  margin: 0;
+  font-weight: normal;
+  font-size: 0.8125rem;
+}
+.rtb-grid__align .form-select,
+.rtb-grid__align select {
+  min-height: 0;
+  margin: 0;
+  padding-block: 0.125rem;
+  font-size: 0.8125rem;
+}
+.rtb-grid__marks,
+.rtb-grid__editing {
+  display: block;
+  font-size: 0.8125rem;
+  color: #454545;
+}
+.rtb-grid__preview {
+  display: block;
+  max-width: 12rem;
+  overflow-wrap: anywhere;
+}
+.rtb-builder__edit-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+.rtb-builder__cell-editor {
+  border-inline-start: 4px solid #1a4d8f;
+}
+.rtb-builder__editing {
+  margin: 0 0 0.75rem;
+  font-weight: bold;
+}
+/*
+ * 1.5.2: a two-tone focus ring (white inside, dark blue outside) that keeps
+ * at least 3:1 against both light and dark trays. Before, the off-canvas
+ * rule made it white only, invisible on a light tray.
+ */
+.rtb-builder__editing:focus,
+#drupal-off-canvas-wrapper .rtb-builder .rtb-builder__editing:focus {
+  outline: 3px solid #1a4d8f;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+.rtb-builder__cell-editor .ck-editor__editable {
+  min-height: 4rem;
+}
+#drupal-off-canvas-wrapper .rtb-builder .rtb-grid__marks,
+#drupal-off-canvas-wrapper .rtb-builder .rtb-grid__editing,
+#drupal-off-canvas-wrapper .rtb-builder .rtb-builder__editing {
+  color: inherit;
+}
+
+/*
+ * Fieldsets default to min-inline-size: min-content, which let the CKEditor
+ * toolbar widen the row past the 300 px off-canvas dialog (sideways
+ * scrolling, cut-off controls). Let rows shrink so the toolbar groups its
+ * overflow items under "Show more items" instead.
+ */
+.rtb-builder fieldset,
+#drupal-off-canvas-wrapper .rtb-builder fieldset {
+  min-inline-size: 0;
+}
+.rtb-builder .ck.ck-editor,
+#drupal-off-canvas-wrapper .rtb-builder .ck.ck-editor {
+  max-width: 100%;
+}
+.rtb-builder__status:focus {
+  outline: 2px solid #005ea2;
+  outline-offset: 2px;
+}
+.rtb-builder__status--error {
+  border-inline-start-color: #b50909;
+  background: #fdf0f0;
+}
+.rtb-builder__paste-text {
+  box-sizing: border-box;
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  tab-size: 4;
+  white-space: pre;
+  overflow-x: auto;
+}
+.rtb-builder__paste-error {
+  display: block;
+  color: #b50909;
+}
+.rtb-builder__paste-preview {
+  margin-block: 0.75rem;
+  overflow-x: auto;
+}
+.rtb-builder__paste-preview:focus {
+  outline: 2px solid #005ea2;
+  outline-offset: 2px;
+}
+.rtb-builder__paste-table {
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.rtb-builder__paste-table caption {
+  text-align: start;
+  font-weight: 600;
+}
+.rtb-builder__paste-table th,
+.rtb-builder__paste-table td {
+  padding: 0.25rem 0.5rem;
+  height: auto;
+  border: 1px solid #8e929c;
+  text-align: start;
+  vertical-align: top;
+}
+
+/* 1.6.2: the template / sample workbook link says it is an .xlsx file and
+   gives its size; the line about what is in it sits below. Colors are
+   inherited (Claro and the off-canvas tray). */
+.meck-import__template .meck-import__template-about {
+  display: block;
+  margin-top: 0.25em;
+  font-size: 0.875em;
+}

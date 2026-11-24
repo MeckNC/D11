@@ -1,0 +1,86 @@
+.social-media-icons {
+  display: flex;
+  justify-content: center;
+  border-bottom: px-to-rem(1) solid $meckco-border-color-gray;
+  @include at-media(desktop) {
+    justify-content: start;
+    border: none;
+  }
+
+  &--content {
+    display: flex;
+    justify-content: start;
+    @include at-media-max('desktop') {
+      justify-content: center;
+    }
+
+    &_followus {
+      display: flex;
+      align-items: center;
+
+      h3 {
+        line-height: px-to-rem(23);
+        margin: 0;
+        letter-spacing: 0;
+        color: #4D4D4D;
+        font-weight: bold;
+        @include at-media-max('desktop') {
+          font-size: px-to-rem(14);
+          line-height: px-to-rem(18);
+        }
+      }
+
+      .meckco-highlight {
+        @include highlight-right($width: 3px, $height: 30px, $gap: 15px);
+      }
+    }
+
+    .meckco-circle-icon {
+      background-color: $theme-color-primary !important;
+      color: white !important;
+    }
+
+    .meckco-social-media-links {
+      display: flex;
+      justify-content: flex-end;
+      margin-left: px-to-rem(5);
+      li {
+        padding-left: px-to-rem(15);
+      }
+    }
+
+    .social-icon-content {
+      justify-content: flex-end;
+    }
+  }
+
+  &.left {
+    @include at-media(desktop) {
+      justify-content: start;
+    }
+
+    &--content {
+      justify-content: start;
+    }
+  }
+
+  &.right {
+    @include at-media(desktop) {
+      justify-content: end;
+    }
+
+    &--content {
+      justify-content: end;
+    }
+  }
+
+  &.center {
+    @include at-media(desktop) {
+      justify-content: center;
+    }
+
+    &--content {
+      justify-content: center;
+    }
+  }
+}

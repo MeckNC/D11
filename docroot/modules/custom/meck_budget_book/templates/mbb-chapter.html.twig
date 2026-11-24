@@ -1,0 +1,39 @@
+{#
+/**
+ * @file
+ * One chapter of the single-page budget book on /budget (1.2.0), like an
+ * article on the meck_ordinance pages: a section with a stable id (the
+ * chapter anchor, for example #revenue), its H2, optional intro, its table
+ * sections and a "Back to top" button (the meck_ordinance 1.1.6 control).
+ *
+ * Variables: id, title, intro_title, intro (paragraphs), content, empty
+ * (note when the chapter has nothing published), top_title (page title for
+ * the Back to top label).
+ *
+ * 1.7.0: component_heading, the id of the heading a component in content
+ * prints (Budget documents, How this budget was made): the chapter then
+ * prints no H2 of its own and no aria-labelledby (the component's own
+ * section is the region named by that heading, so the name is not
+ * repeated on two landmarks). modifier: a list
+ * of mbb-chap--* class suffixes.
+ */
+#}
+{# 1.4.1 shift: heading levels moved down in the Budget book block (the
+   look stays the same). #}
+{% set s = shift|default(0) %}{% set t2 = min(6, 2 + s) %}{% set t3 = min(6, 3 + s) %}
+<section class="mbb-chap{% for m in modifier %} mbb-chap--{{ m }}{% endfor %}" id="{{ id }}"{% if not component_heading %} aria-labelledby="{{ id }}-h"{% endif %}>
+  {% if not component_heading %}<h{{ t2 }} id="{{ id }}-h" class="mbb-h mbb-chap__h meckco-heading-2">{{ title }}</h{{ t2 }}>{% endif %}
+  {% if intro %}
+    {% if intro_title %}
+      <section class="mbb-intro" aria-labelledby="{{ id }}-intro-h">
+        <h{{ t3 }} id="{{ id }}-intro-h" class="mbb-h meckco-heading-3">{{ intro_title }}</h{{ t3 }}>
+        {% for p in intro %}<p>{{ p }}</p>{% endfor %}
+      </section>
+    {% else %}
+      <div class="mbb-intro">{% for p in intro %}<p>{{ p }}</p>{% endfor %}</div>
+    {% endif %}
+  {% endif %}
+  {% if empty %}<p class="mbb-empty">{{ empty }}</p>{% endif %}
+  {{ content }}
+  {% include '@meck_budget_book/mbb-totop.html.twig' %}
+</section>

@@ -1,0 +1,327 @@
+/**
+ * @file
+ * Tournament Bracket: admin and scorekeeper screens (Claro or Gin).
+ */
+.tb-admin,
+.tb-tform,
+.tb-score,
+.tb-access {
+  --tb-purple: var(--meck-county-2020-purple, #211746);
+  --tb-teal: var(--meck-county-2020-teal, #00768a);
+  --tb-gold: var(--meck-county-2020-gold, #c1962e);
+  --tb-line: #dedfe4;
+  --tb-muted: #545560;
+  --tb-focus: #003ecc;
+}
+.tb-help,
+.tb-sub,
+.tb-note { color: #545560; font-size: 0.9rem; }
+.tb-sub { display: block; }
+.tb-sub--inline { display: inline; font-weight: 400; }
+.tb-context { margin: 0 0 1rem; }
+
+/* Filters. */
+.tb-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border: 1px solid #dedfe4;
+  border-radius: 12px;
+  background: #f3f4f9;
+}
+.tb-filters .form-item { margin: 0; }
+.tb-filters label { display: block; margin: 0 0 4px; font-weight: 700; }
+.tb-filters input,
+.tb-filters select { min-height: 44px; }
+.tb-filters__actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tb-filters__actions .button { margin: 0; }
+
+/* Wide tables scroll inside their own focusable region, never the page. */
+.tb-table-scroll { position: relative; max-width: 100%; overflow-x: auto; }
+.tb-table-scroll:focus-visible { outline: 3px solid var(--meck-county-2020-logo-blue, #001e62); outline-offset: 2px; }
+.tb-table-scroll > table { margin-top: 0; }
+
+/* Status tags. */
+.tb-tag,
+.tb-st,
+.tb-logtype {
+  display: inline-block;
+  padding: 1px 10px;
+  border-radius: 99px;
+  background: #fff;
+  color: #1b1b1b;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px #6b6d78;
+}
+.tb-tag--upcoming { background: #eef3ff; box-shadow: inset 0 0 0 1px #003ecc; }
+.tb-tag--in-progress { background: #e9f4cc; box-shadow: inset 0 0 0 1px #4a6b00; }
+.tb-tag--finished { background: #eef0f2; }
+.tb-st--final { background: #eef0f2; }
+.tb-st--nextup { box-shadow: inset 0 0 0 2px var(--meck-county-2020-poppy-red, #ef3e3d); color: var(--meck-county-2020-purple, #211746); }
+.tb-st--sched { background: #e6f2f4; box-shadow: inset 0 0 0 1px var(--meck-county-2020-teal, #00768a); }
+.tb-st--ff { background: #fdf8ec; box-shadow: inset 0 0 0 1px var(--meck-county-2020-gold, #c1962e); }
+.tb-st--bye,
+.tb-st--tbd { background: #f3f4f9; }
+.tb-logtype--correction,
+.tb-logtype--cascade,
+.tb-logtype--cleared { background: #fdf8ec; box-shadow: inset 0 0 0 1px #8a6d00; }
+.tb-logtype--score { background: #e9f4cc; box-shadow: inset 0 0 0 1px #4a6b00; }
+.tb-logtype--seeding { background: #eef3ff; box-shadow: inset 0 0 0 1px var(--meck-county-2020-logo-blue, #001e62); }
+.tb-logtype--schedule { background: #e6f2f4; box-shadow: inset 0 0 0 1px var(--meck-county-2020-teal, #00768a); }
+
+/* Tables. */
+.tb-admin-table td { vertical-align: top; }
+.tb-changes { margin: 0; padding-left: 1.1rem; }
+.tb-changes li + li { margin-top: 2px; }
+.tb-log del { color: #7a1a14; }
+.tb-log ins { padding: 0 3px; border-radius: 3px; background: #e9f4cc; font-weight: 700; text-decoration: none; }
+
+/* Panels. */
+.tb-panel,
+.tb-section {
+  margin: 0 0 18px;
+  padding: 18px 20px;
+  border: 1px solid #dedfe4;
+  border-radius: 12px;
+  background: #fff;
+}
+.tb-panel > h2,
+.tb-section > h2 { margin-top: 0; }
+
+/* Add / edit tournament. */
+.tb-tform { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.tb-tform > .form-actions,
+.tb-tform > [data-drupal-selector="edit-actions"] { grid-column: 1 / -1; }
+.tb-tform__main,
+.tb-tform__side { min-width: 0; }
+.tb-teams-table .tb-seed-weight { width: 5em; }
+.tb-teams-table td { vertical-align: middle; }
+.tb-teams-table .tb-name { width: 100%; }
+.tb-preview { overflow-x: auto; }
+.tb-preview .tb-card { padding: 12px; box-shadow: none; }
+.tb-preview .tb-bracket { grid-template-columns: repeat(var(--tb-cols, 4), minmax(150px, 1fr)); gap: 0 26px; }
+.tb-preview .tb-team { min-height: 32px; padding: 4px 8px; font-size: 0.85rem; }
+.tb-preview .tb-game__head { padding: 4px 8px; }
+
+/* Game cards (scores list, Today's games). */
+.tb-gcards { margin: 0 0 18px; padding: 0; list-style: none; }
+.tb-gcard {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) auto;
+  gap: 6px 16px;
+  align-items: center;
+  margin: 0 0 10px;
+  padding: 12px 16px;
+  border: 1px solid #dedfe4;
+  border-radius: 12px;
+  background: #fff;
+}
+.tb-gcard--nextup { border: 2px solid var(--meck-county-2020-purple, #211746); box-shadow: inset 6px 0 0 var(--meck-county-2020-poppy-red, #ef3e3d); }
+.tb-gcard__when { font-size: 1.05rem; font-weight: 700; }
+.tb-gcard__when small { display: block; color: #545560; font-size: 0.85rem; font-weight: 400; }
+.tb-gcard__mu { font-weight: 700; overflow-wrap: anywhere; }
+.tb-gcard__mu small { display: block; color: #545560; font-weight: 400; }
+.tb-gbtn,
+.tb-gcard .button { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; margin: 0; }
+.tb-gbtn { box-sizing: border-box; max-width: 100%; white-space: normal; text-align: center; }
+.tb-gcard,
+.tb-tlist > li { min-width: 0; }
+/*
+ * Decorative icons on admin screens (Correct buttons on Today's games, My
+ * tournaments and the games overview). bracket.css sizes .tb-ico on the
+ * public bracket, but admin pages only load this file, so without these rules
+ * the built-in SVG grew to fill the button (50px desktop, 300px phone).
+ * 1em of the button's text in Gin, Claro or a front-end theme. Covers the
+ * built-in SVG, the theme's Font Awesome <i> and Font Awesome's SVG
+ * replacement (svg-inline--fa keeps the tb-ico classes).
+ */
+.tb-ico {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  fill: currentColor;
+}
+.tb-gbtn .tb-ico,
+.tb-gbtn svg {
+  flex: none;
+  width: 1em;
+  min-width: 0;
+  max-width: 1em;
+  height: 1em;
+  max-height: 1em;
+  margin: 0;
+  font-size: 1em;
+  line-height: 1;
+}
+.tb-gbtn i.tb-ico,
+.tb-gbtn i.meckco-fa-icon {
+  width: auto;
+  max-width: none;
+  height: auto;
+  max-height: none;
+}
+.tb-admin-round { margin: 1.5rem 0 0.6rem; }
+
+/* My tournaments. */
+.tb-tlist { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 18px; padding: 0; list-style: none; }
+.tb-tcard { padding: 14px 16px; border: 1px solid #dedfe4; border-radius: 12px; background: #fff; }
+.tb-tcard h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.tb-tcard p { margin: 0 0 6px; font-size: 0.92rem; }
+.tb-scope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  border: 1px solid #dedfe4;
+  border-radius: 12px;
+  background: #f3f4f9;
+  font-size: 0.95rem;
+}
+.tb-day { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 0 0 14px; }
+.tb-day__nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.tb-day .button { margin: 0; }
+
+/* Score entry. */
+.tb-score { max-width: 900px; }
+.tb-current { margin: 0 0 14px; }
+.tb-scores { padding: 10px 16px 12px; border: 1px solid #c9cad1; border-radius: 12px; }
+.tb-scores .fieldset__wrapper,
+.tb-scores > .fieldset-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.tb-score__team {
+  min-width: 0;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid #c9cad1;
+  border-radius: 12px;
+  background: #fff;
+}
+.tb-score__team > label { display: block; margin: 0 0 2px; font-size: 1.15rem; font-weight: 700; overflow-wrap: anywhere; }
+.tb-stepper { display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px; gap: 8px; }
+.tb-score .tb-score__input {
+  width: 100%;
+  min-height: 64px;
+  border: 2px solid #545560;
+  border-radius: 10px;
+  font-size: 2.2rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: center;
+}
+.tb-step {
+  min-width: 44px;
+  min-height: 64px;
+  border: 2px solid #003ecc;
+  border-radius: 10px;
+  background: #fff;
+  color: #003ecc;
+  font: inherit;
+  font-size: 1.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tb-step:hover { background: #eef3ff; }
+.tb-step:focus-visible,
+.tb-score .tb-score__input:focus-visible { outline: 3px solid #003ecc; outline-offset: 2px; }
+.tb-winner .form-item,
+.tb-winner .form-type--radio {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 52px;
+  margin: 0;
+  border-bottom: 1px solid #ececf0;
+}
+.tb-winner .form-item:last-child { border-bottom: 0; }
+.tb-winner input[type="radio"] { flex: none; width: 26px; height: 26px; margin: 0; accent-color: #003ecc; }
+.tb-winner label { font-size: 1.05rem; }
+.tb-byscore { color: #545560; font-weight: 700; }
+.tb-warn:empty { display: none; }
+.tb-warn {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-left: 6px solid var(--meck-county-2020-gold, #c1962e);
+  border-radius: 0 8px 8px 0;
+  background: #fdf8ec;
+  color: #1b1b1b;
+  font-weight: 700;
+}
+.tb-score .form-actions .button { min-height: 48px; }
+
+/* Scorekeeper access. */
+.tb-limits { padding: 4px 16px 8px; border-left: 4px solid #dedfe4; }
+.tb-summary { padding: 10px 14px; border-radius: 8px; background: #f3f4f9; font-weight: 700; }
+
+@media (max-width: 1000px) {
+  .tb-tform { grid-template-columns: 1fr; }
+}
+@media (max-width: 767px) {
+  .tb-tlist,
+  .tb-scores .fieldset__wrapper,
+  .tb-scores > .fieldset-wrapper { grid-template-columns: 1fr; }
+  .tb-gcard { grid-template-columns: 1fr; gap: 4px; }
+  .tb-gcard .button,
+  .tb-gbtn { justify-content: center; width: 100%; }
+  .tb-stepper { grid-template-columns: 56px minmax(0, 1fr) 56px; }
+  .tb-score .form-actions .button { flex: 1; justify-content: center; }
+  .tb-filters > * { flex: 1 1 100%; }
+}
+@media (forced-colors: active) {
+  .tb-tag,
+  .tb-st,
+  .tb-logtype { border: 1px solid CanvasText; }
+}
+
+/* 1.1.0: Active / Archived tabs and archive status tags. */
+.tb-tabs ul,
+.tb-tabs .item-list ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  border-bottom: 2px solid #d9d4e6;
+}
+.tb-tabs .item-list ul,
+.tb-tabs .item-list ul li,
+.tb-tabs li {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tb-tab {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border-radius: 12px 12px 0 0;
+  color: var(--meck-county-2020-purple, #211746);
+  font-weight: 600;
+  text-decoration: none;
+}
+.tb-tab:hover {
+  text-decoration: underline;
+}
+.tb-tab:focus-visible {
+  outline: 3px solid var(--meck-county-2020-purple, #211746);
+  outline-offset: 2px;
+}
+.tb-tab.is-active {
+  background: var(--meck-county-2020-purple, #211746);
+  color: #fff;
+  box-shadow: inset 0 -4px 0 var(--meck-county-2020-poppy-red, #ef3e3d);
+}
+.tb-tag--archived,
+.tb-tag--archived-with-league {
+  background: #f1eff6;
+  color: var(--meck-county-2020-purple, #211746);
+  border: 1px solid #6b6385;
+}

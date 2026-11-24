@@ -1,0 +1,14 @@
+uuid: a50bbe81-0ae2-427e-93df-24870f82bc7d
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - acquia_cms_place
+_core:
+  default_config_hash: ejOH5xk6B06EFd6QO5MzRm7FUsdilbGYOQ1Cz0CVcPQ
+name: 'Place Type'
+vid: place_type
+description: null
+weight: 0
+new_revision: false

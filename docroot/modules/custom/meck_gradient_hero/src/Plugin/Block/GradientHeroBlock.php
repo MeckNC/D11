@@ -1,0 +1,340 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_gradient_hero\Plugin\Block;
+
+use Drupal\Component\Utility\Html;
+use Drupal\Component\Utility\UrlHelper;
+use Drupal\Core\Block\Attribute\Block;
+use Drupal\Core\Block\BlockBase;
+use Drupal\Core\Entity\Element\EntityAutocomplete;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Render\BubbleableMetadata;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\Core\Url;
+use Drupal\meck_component_base\Element\MediaPicker;
+use Drupal\meck_gradient_hero\GradientHeroGradients;
+use Drupal\meck_gradient_hero\GradientHeroMedia;
+use Drupal\media\MediaInterface;
+use Drupal\node\NodeInterface;
+
+/**
+ * Gradient Hero: photo, gradient text block with the page h1, a button.
+ *
+ * Block settings only (no entity fields). The image is a media item picked
+ * with the shared Meck picker (meck_component_base "meck_media_picker":
+ * the core Media Library dialog, opened on the Acquia DAM image tab), or
+ * with a media autocomplete where that picker is not available. The media
+ * UUID is stored, so the block survives config export between sites.
+ */
+#[Block(
+  id: 'meck_gradient_hero',
+  admin_label: new TranslatableMarkup('Gradient Hero'),
+  category: new TranslatableMarkup('Meck'),
+)]
+class GradientHeroBlock extends BlockBase {
+
+  /**
+   * {@inheritdoc}
+   */
+  public function defaultConfiguration(): array {
+    return [
+      'media_uuid' => '',
+      'title' => '',
+      'summary' => '',
+      'button_uri' => '',
+      'button_label' => '',
+      // 1.1.0: a meck_colors gradient id and the side the text sits on.
+      // Blocks saved by 1.0.0 have neither and render as Dark Blue, left.
+      'gradient' => GradientHeroGradients::DEFAULT,
+      'gradient_side' => 'left',
+    ] + parent::defaultConfiguration();
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function blockForm($form, FormStateInterface $form_state): array {
+    $media = GradientHeroMedia::loadMedia((string) $this->configuration['media_uuid']);
+    $bundles = GradientHeroMedia::imageBundles();
+
+    if (static::pickerAvailable()) {
+      $form['image'] = MediaPicker::damImage([
+        '#type' => 'meck_media_picker',
+        '#title' => $this->t('Image'),
+        '#description' => MediaPicker::chooseHelp($bundles, TRUE) . ' ' . $this->t('The photo shows above the colored text block on phones and behind the gradient on wide screens. Its alt text comes from the media item.'),
+        '#allowed_bundles' => $bundles,
+        '#media_kind' => 'image',
+        '#default_value' => $media?->id(),
+        '#meck_media_picker' => TRUE,
+      ]);
+    }
+    elseif ($bundles) {
+      $form['image'] = [
+        '#type' => 'entity_autocomplete',
+        '#title' => $this->t('Image'),
+        '#description' => $this->t('Start typing the name of an image in the Media Library. Its alt text comes from the media item.'),
+        '#target_type' => 'media',
+        '#selection_handler' => 'default:media',
+        '#selection_settings' => ['target_bundles' => array_combine($bundles, $bundles)],
+        '#default_value' => $media,
+      ];
+    }
+    else {
+      $form['image'] = [
+        '#type' => 'item',
+        '#title' => $this->t('Image'),
+        '#markup' => $this->t('This site has no image media types, so the hero shows the colored text block only.'),
+      ];
+    }
+
+    $gradient = GradientHeroGradients::id((string) ($this->configuration['gradient'] ?? ''));
+    $form['gradient'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Gradient color'),
+      '#description' => $this->t('The color of the gradient over the photo and of the text block. White text passes contrast on every choice.'),
+      '#options' => GradientHeroGradients::options($gradient),
+      '#default_value' => $gradient,
+      '#required' => TRUE,
+    ];
+    $form['gradient_side'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Gradient side'),
+      '#description' => $this->t('On wide screens, the side where the gradient is solid. The title, summary and button sit on that side. Phones always show the photo above the text.'),
+      '#options' => [
+        'left' => $this->t('Left'),
+        'right' => $this->t('Right'),
+      ],
+      '#default_value' => GradientHeroGradients::side((string) ($this->configuration['gradient_side'] ?? '')),
+      '#required' => TRUE,
+    ];
+
+    $form['title'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Title'),
+      '#description' => $this->t("The page's main heading (h1). Remove any other page title block from this layout."),
+      '#default_value' => $this->configuration['title'],
+      '#maxlength' => 255,
+      '#required' => TRUE,
+    ];
+    $form['summary'] = [
+      '#type' => 'textarea',
+      '#title' => $this->t('Summary'),
+      '#description' => $this->t('Optional. One or two plain-text sentences under the title.'),
+      '#default_value' => $this->configuration['summary'],
+      '#rows' => 3,
+    ];
+    $form['button_url'] = [
+      '#type' => 'entity_autocomplete',
+      '#title' => $this->t('Button URL'),
+      '#description' => $this->t('Start typing a page title to pick it, enter a site path such as /node/1, or a full external address that starts with https://. Leave empty for no button.'),
+      '#target_type' => 'node',
+      // Free text (paths and URLs) is allowed; see validateButtonUrl().
+      '#process_default_value' => FALSE,
+      '#default_value' => static::displayableUri((string) $this->configuration['button_uri']),
+      '#maxlength' => 2048,
+      '#attributes' => ['data-autocomplete-first-character-blacklist' => '/#?'],
+      '#element_validate' => [[static::class, 'validateButtonUrl']],
+    ];
+    $form['button_label'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Button label'),
+      '#description' => $this->t('Required when there is a button URL, for example "Join here".'),
+      '#default_value' => $this->configuration['button_label'],
+      '#maxlength' => 128,
+    ];
+    return $form;
+  }
+
+  /**
+   * Turns the entered button URL into a stored URI, or sets an error.
+   *
+   * Accepts a node picked in the autocomplete ("Title (12)"), a site path
+   * starting with /, ? or # (or <front>), and full https:// addresses.
+   */
+  public static function validateButtonUrl(array &$element, FormStateInterface $form_state): void {
+    $raw = trim((string) ($element['#value'] ?? ''));
+    if ($raw === '') {
+      $form_state->setValueForElement($element, '');
+      return;
+    }
+    $error = NULL;
+    $uri = '';
+    $nid = EntityAutocomplete::extractEntityIdFromAutocompleteInput($raw);
+    if ($nid !== NULL) {
+      if (\Drupal::entityTypeManager()->getStorage('node')->load($nid) instanceof NodeInterface) {
+        $uri = 'entity:node/' . $nid;
+      }
+      else {
+        $error = new TranslatableMarkup('The page %value does not exist.', ['%value' => $raw]);
+      }
+    }
+    elseif (str_starts_with($raw, '<front>')) {
+      $uri = 'internal:/' . substr($raw, strlen('<front>'));
+    }
+    elseif (str_starts_with($raw, '//')) {
+      $error = new TranslatableMarkup('External addresses must start with https://, for example %example.', ['%example' => 'https://www.example.com']);
+    }
+    elseif (in_array($raw[0], ['/', '?', '#'], TRUE)) {
+      $uri = 'internal:' . $raw;
+      if ($raw[0] === '/') {
+        $path = (string) parse_url($raw, PHP_URL_PATH);
+        if (!\Drupal::pathValidator()->getUrlIfValidWithoutAccessCheck($path)) {
+          $error = new TranslatableMarkup('The path %value does not exist on this site.', ['%value' => $raw]);
+        }
+      }
+    }
+    elseif (str_starts_with(strtolower($raw), 'https://')) {
+      if (UrlHelper::isValid($raw, TRUE) && (string) parse_url($raw, PHP_URL_HOST) !== '') {
+        $uri = $raw;
+      }
+      else {
+        $error = new TranslatableMarkup('%value is not a valid web address.', ['%value' => $raw]);
+      }
+    }
+    elseif (parse_url($raw, PHP_URL_SCHEME) !== NULL) {
+      $error = new TranslatableMarkup('External addresses must start with https://, for example %example.', ['%example' => 'https://www.example.com']);
+    }
+    else {
+      $error = new TranslatableMarkup('Pick a page from the list, enter a site path that starts with /, or a full address that starts with https://.');
+    }
+    if ($error !== NULL) {
+      $form_state->setError($element, $error);
+      return;
+    }
+    $form_state->setValueForElement($element, $uri);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function blockValidate($form, FormStateInterface $form_state): void {
+    if (trim((string) $form_state->getValue('button_url')) !== '' && trim((string) $form_state->getValue('button_label')) === '') {
+      $form_state->setErrorByName('button_label', $this->t('Enter a button label, or clear the button URL.'));
+    }
+    $media_id = static::submittedMediaId($form_state->getValue('image'));
+    if ($media_id !== '') {
+      $media = GradientHeroMedia::loadMedia($media_id);
+      $bundles = GradientHeroMedia::imageBundles();
+      if (!$media instanceof MediaInterface || !in_array($media->bundle(), $bundles, TRUE)) {
+        $form_state->setErrorByName('image', $this->t('Choose an image from the Media Library.'));
+      }
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function blockSubmit($form, FormStateInterface $form_state): void {
+    $media = GradientHeroMedia::loadMedia(static::submittedMediaId($form_state->getValue('image')));
+    $this->configuration['media_uuid'] = $media ? (string) $media->uuid() : '';
+    $this->configuration['title'] = trim((string) $form_state->getValue('title'));
+    $this->configuration['summary'] = trim((string) $form_state->getValue('summary'));
+    $uri = trim((string) $form_state->getValue('button_url'));
+    $this->configuration['button_uri'] = $uri;
+    $this->configuration['button_label'] = $uri === '' ? '' : trim((string) $form_state->getValue('button_label'));
+    $this->configuration['gradient'] = GradientHeroGradients::id((string) $form_state->getValue('gradient'));
+    $this->configuration['gradient_side'] = GradientHeroGradients::side((string) $form_state->getValue('gradient_side'));
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function build(): array {
+    $metadata = new BubbleableMetadata();
+    $metadata->addCacheTags(['meck_buttons:styles']);
+
+    $image = NULL;
+    if ((string) $this->configuration['media_uuid'] !== '') {
+      $image = GradientHeroMedia::image((string) $this->configuration['media_uuid'], $metadata);
+    }
+
+    $title = (string) $this->configuration['title'];
+    $side = GradientHeroGradients::side((string) ($this->configuration['gradient_side'] ?? ''));
+    $gradient = GradientHeroGradients::resolve((string) ($this->configuration['gradient'] ?? ''), $side, $metadata);
+    $build = [
+      '#theme' => 'meck_gradient_hero',
+      '#title' => $title,
+      '#summary' => (string) $this->configuration['summary'],
+      '#image' => $image,
+      '#button' => $this->buildButton($metadata),
+      '#gradient' => $gradient['id'],
+      '#side' => $side,
+      '#gradient_style' => $gradient['style'],
+      '#heading_id' => Html::getClass('meck-gradient-hero-' . substr(hash('sha256', $title . "\n" . $this->configuration['media_uuid']), 0, 10)),
+    ];
+    $metadata->applyTo($build);
+    return $build;
+  }
+
+  /**
+   * The button data, or NULL for no button.
+   */
+  protected function buildButton(BubbleableMetadata $metadata): ?array {
+    $uri = trim((string) $this->configuration['button_uri']);
+    $label = trim((string) $this->configuration['button_label']);
+    if ($uri === '' || $label === '') {
+      return NULL;
+    }
+    try {
+      $url = Url::fromUri($uri);
+    }
+    catch (\InvalidArgumentException) {
+      return NULL;
+    }
+    if (str_starts_with($uri, 'entity:')) {
+      $metadata->addCacheTags(['node_list']);
+    }
+    if ($url->isRouted()) {
+      $access = $url->access(NULL, TRUE);
+      $metadata->addCacheableDependency($access);
+      if (!$access->isAllowed()) {
+        return NULL;
+      }
+    }
+    $generated = $url->toString(TRUE);
+    $metadata->addCacheableDependency($generated);
+    $metadata->addAttachments($generated->getAttachments());
+    return [
+      'url' => $generated->getGeneratedUrl(),
+      'label' => $label,
+      'external' => $url->isExternal(),
+    ];
+  }
+
+  /**
+   * Whether the shared Meck media picker (core Media Library) can be used.
+   */
+  protected static function pickerAvailable(): bool {
+    return class_exists(MediaPicker::class) && MediaPicker::available();
+  }
+
+  /**
+   * The media ID or UUID from the picker ("media:ID") or the autocomplete.
+   */
+  protected static function submittedMediaId(mixed $value): string {
+    if (is_array($value)) {
+      $value = $value['target_id'] ?? '';
+    }
+    return is_scalar($value) ? trim((string) $value) : '';
+  }
+
+  /**
+   * The stored URI as the editor typed it (core LinkWidget style).
+   */
+  protected static function displayableUri(string $uri): string {
+    if ($uri === '') {
+      return '';
+    }
+    if (str_starts_with($uri, 'entity:node/')) {
+      $node = \Drupal::entityTypeManager()->getStorage('node')->load(substr($uri, strlen('entity:node/')));
+      return $node instanceof NodeInterface ? EntityAutocomplete::getEntityLabels([$node]) : '';
+    }
+    if (str_starts_with($uri, 'internal:')) {
+      return substr($uri, strlen('internal:'));
+    }
+    return $uri;
+  }
+
+}

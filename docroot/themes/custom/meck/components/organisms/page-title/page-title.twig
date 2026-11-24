@@ -1,0 +1,16 @@
+{% extends '@templates/section/one/_one.twig' %}
+
+{% block column_one_content %}
+  <div class="page-title bg-meckco-{{ heroBgColor }}" {{ visuallyHidden? 'hidden' }}>
+    <div class="page-title--heading">
+      {% block page_title %}
+        {% set title = title ? title : drupal_title() %}
+        {% set class = visuallyHidden? 'visually-hidden': '' %}
+        {% include '@atoms/subheading/subheading.twig' with {heading: 1, text: title, classNames: class} only %}
+        {% if subTitle|length %}
+          {% include '@atoms/subheading/subheading.twig' with {heading: 2, text: subTitle, classNames: class} only %}
+        {% endif %}
+      {% endblock %}
+    </div>
+  </div>
+{% endblock %}

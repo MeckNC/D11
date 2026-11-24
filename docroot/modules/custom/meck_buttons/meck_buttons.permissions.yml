@@ -1,0 +1,6 @@
+# Lock Q5: a new permission. Given to no role at install; the Administrator
+# role has every permission.
+administer meck buttons:
+  title: 'Administer Meck buttons'
+  description: 'Open Appearance > Meck Buttons and choose the palette colors of the Meck buttons. Only takes effect on www (the source site); on every other site the page is read-only.'
+  restrict access: true

@@ -1,0 +1,293 @@
+ravnur_live_stream.settings:
+  type: config_object
+  label: 'Ravnur Live Stream settings'
+  mapping:
+    allowed_hosts:
+      type: sequence
+      label: 'Allowed embed hosts'
+      sequence:
+        type: string
+        label: 'Host'
+    player_page_url:
+      type: uri
+      label: 'Default watch page'
+    past_meetings_url:
+      type: uri
+      label: 'Default main button link'
+    poster_media_types:
+      type: sequence
+      label: 'Poster media types'
+      sequence:
+        type: string
+        label: 'Media type'
+    live_status_endpoint:
+      type: uri
+      label: 'Live status channel list'
+    status_channel:
+      type: string
+      label: 'Channel to watch for Live'
+    poll_on_cron:
+      type: boolean
+      label: 'Also poll live status on cron'
+    cron_extra_channel:
+      type: string
+      label: 'Optional second channel to poll on cron'
+
+ravnur_live_stream.options:
+  type: mapping
+  label: 'Live stream card options'
+  mapping:
+    heading:
+      type: label
+      label: 'Heading'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    description:
+      type: text
+      label: 'Description'
+    badge:
+      type: string
+      label: 'Badge'
+    badge_text:
+      type: label
+      label: 'Custom badge text'
+    schedule:
+      type: label
+      label: 'Schedule'
+    layout:
+      type: string
+      label: 'Layout'
+    style:
+      type: string
+      label: 'Background palette'
+    text_color:
+      type: string
+      label: 'Card text color (MeckNC Colors ref), empty for the palette colors'
+    accent_color:
+      type: string
+      label: 'Card accent bar color (MeckNC Colors ref), empty for the palette accent'
+    corners:
+      type: string
+      label: 'Player corner style'
+    poster_uuid:
+      type: string
+      label: 'Poster media UUID'
+    past_label:
+      type: label
+      label: 'Main button text'
+    past_url:
+      type: string
+      label: 'Main button link'
+    new_window:
+      type: boolean
+      label: 'Open player in new window button (unused since 1.3.1)'
+    player_page_url:
+      type: string
+      label: 'Watch page link'
+    agenda_label:
+      type: label
+      label: 'Agenda button text'
+    agenda_url:
+      type: string
+      label: 'Agenda link'
+    past_style:
+      type: string
+      label: 'Main button style'
+    past_color:
+      type: string
+      label: 'Main button color (empty: theme color)'
+    window_style:
+      type: string
+      label: 'Open player in new window button style (unused since 1.3.1)'
+    window_color:
+      type: string
+      label: 'Open player in new window button color (unused since 1.3.1)'
+    agenda_style:
+      type: string
+      label: 'Agenda button style'
+    agenda_color:
+      type: string
+      label: 'Agenda button color (empty: theme color)'
+    play_color:
+      type: string
+      label: 'Play button color (empty: theme color)'
+    text_alt_label:
+      type: label
+      label: 'Text alternative link text'
+    text_alt_url:
+      type: string
+      label: 'Text alternative link'
+    skip_link:
+      type: boolean
+      label: 'Skip link'
+    countdown:
+      type: boolean
+      label: 'Countdown'
+    allowfullscreen:
+      type: boolean
+      label: 'Full-screen button'
+    cc_badge:
+      type: boolean
+      label: 'CC badge'
+    es_host:
+      type: string
+      label: 'Spanish embed host (unused since 1.3.3)'
+    es_kind:
+      type: string
+      label: 'Spanish embed kind (unused since 1.3.3)'
+    es_id:
+      type: string
+      label: 'Spanish channel, event or media id (unused since 1.3.3)'
+    es_title:
+      type: label
+      label: 'Spanish video title (unused since 1.3.3)'
+    es_player_page_url:
+      type: string
+      label: 'Spanish live stream page (Ver en español)'
+    popout:
+      type: boolean
+      label: 'Pop-out button (unused since 1.3.3)'
+    theater:
+      type: boolean
+      label: 'Theater mode button (unused since 1.3.3)'
+    live_status:
+      type: boolean
+      label: 'Automatic live status'
+    status_channel:
+      type: string
+      label: 'Channel to watch for Live (empty: site setting)'
+    player:
+      type: string
+      label: 'Where the stream plays (inline or dialog)'
+    close_style:
+      type: string
+      label: 'Overlay Close button style'
+    close_color:
+      type: string
+      label: 'Overlay Close button color'
+
+ravnur_live_stream.stream:
+  type: ravnur_live_stream.options
+  label: 'Live stream'
+  mapping:
+    host:
+      type: string
+      label: 'Embed host'
+    kind:
+      type: string
+      label: 'Kind'
+    stream_id:
+      type: string
+      label: 'Channel, event or media id'
+    title:
+      type: label
+      label: 'Video title'
+    captions_live:
+      type: boolean
+      label: 'Live captions provided'
+
+block.settings.ravnur_live_stream:
+  type: block_settings
+  label: 'Ravnur live stream block'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level (1-6)'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    stream:
+      type: ravnur_live_stream.stream
+
+field.formatter.settings.ravnur_live_stream:
+  type: mapping
+  label: 'Ravnur live stream formatter settings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level (1-6)'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+
+field.widget.settings.ravnur_live_stream:
+  type: mapping
+  label: 'Ravnur live stream widget settings'
+  mapping: {}
+
+field.storage_settings.ravnur_live_stream:
+  type: mapping
+  label: 'Ravnur live stream storage settings'
+  mapping: {}
+
+field.field_settings.ravnur_live_stream:
+  type: mapping
+  label: 'Ravnur live stream field settings'
+  mapping: {}
+
+field.value.ravnur_live_stream:
+  type: mapping
+  label: 'Default value'
+  mapping:
+    host:
+      type: string
+      label: 'Embed host'
+    kind:
+      type: string
+      label: 'Kind'
+    stream_id:
+      type: string
+      label: 'Id'
+    title:
+      type: label
+      label: 'Video title'
+    captions_live:
+      type: boolean
+      label: 'Live captions provided'
+    options:
+      type: ravnur_live_stream.options
+
+ravnur_live_stream.heading:
+  type: mapping
+  label: 'Title and heading'
+  mapping:
+    title:
+      type: label
+      label: 'Title'
+    level:
+      type: string
+      label: 'Heading level (1-6)'
+    display:
+      type: string
+      label: 'Display heading style (empty: same as heading level)'
+    highlight:
+      type: string
+      label: 'Highlight (meck colors.highlight value)'
+    align_center:
+      type: boolean
+      label: 'Text align center'

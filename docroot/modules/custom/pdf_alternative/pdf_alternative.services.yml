@@ -1,0 +1,5 @@
+services:
+  pdf_alternative.layout_builder_preview:
+    class: Drupal\pdf_alternative\EventSubscriber\LayoutBuilderPreviewSubscriber
+    tags:
+      - { name: event_subscriber }

@@ -1,0 +1,20 @@
+How to add and update the Page feedback component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add a Page feedback widget to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Page feedback in the filter box, and pick Page feedback.
+
+3. Admin label, question, and heading options
+The first field is Admin label, editors only. Open Title and intro. The heading on this form is called Question, because that's what visitors see. You can type a question, like Was this test page helpful, or leave it empty to use the site-wide question. Heading level, heading style, and highlight default to Use site-wide setting. Leave them if you want the site settings to apply.
+
+4. Button options, site settings, and the bottom of the form
+Button color and text size can also stay at the site-wide setting. This block places the widget on this page only. The site can also add the widget automatically to chosen content types, from the Page feedback settings page. That's also where the Contact us link and other site options are set. At the bottom, Collapsible and Hide this component from visitors can stay at their defaults.
+
+5. Save
+When you're done, choose Add block, and check the preview. Then choose Save, at the top. You'll see that the layout override has been saved. Saving doesn't publish the page.
+
+6. Check the result
+Now view the page. Here's the widget, with your question and the Yes and No buttons. Don't submit a response on the test page. That's it. Your Page feedback widget is ready.
+

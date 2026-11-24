@@ -1,0 +1,1 @@
+[{"DateForecast":"not-a-date","ParameterName":"O3","AQI":20,"Category":{"Number":1}},{"DateForecast":"2026-11-06","ParameterName":"O3","AQI":"x","Category":{"Number":9,"Name":"Weird"}},"junk",{"DateForecast":"2026-11-06","ParameterName":"PM2.5","AQI":-7,"Category":{"Number":0}}]

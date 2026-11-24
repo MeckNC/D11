@@ -1,0 +1,46 @@
+<div class="usa-section two-column-cards {{ left.image or right.image ? 'two-column-cards--with-image' : '' }}">
+  <div class="grid-container">
+    <div class="grid-row grid-gap">
+      <div class="grid-col-12 desktop:grid-col-6 two-column-cards--left">
+        <div class="two-column-cards__content">
+          {% if left.image %}
+            <div class="two-column-cards__img">
+              {% set image = left.image.0 ? left.image|merge({rendered: left.image.0}) : left.image %}
+              {% include '@atoms/image/image.twig' with image only %}
+            </div>
+          {% endif %}
+          <div class="two-column-cards__header">
+              {% include '@atoms/subheading/subheading.twig' with {heading: left.heading|default('2'), displayHeading: left.displayHeading|default('4'), text: left.title} only %}
+          </div>
+          <div class="two-column-cards__text">
+            {% include '@atoms/text/text.twig' with {text: left.details} only %}
+          </div>
+          <hr class="two-column-cards__line">
+          <div class="two-column-cards__link">
+              {% include '@atoms/link/button-link/button-link.twig' with left.button only %}
+          </div>
+        </div>
+      </div>
+      <div class="grid-col-12 desktop:grid-col-6 two-column-cards--right">
+        <div class="two-column-cards__content">
+          {% if right.image %}
+            <div class="two-column-cards__img">
+              {% set image = right.image.0 ? right.image|merge({rendered: right.image.0}) : right.image %}
+              {% include '@atoms/image/image.twig' with image only %}
+            </div>
+          {% endif %}
+          <div class="two-column-cards__header">
+            {% include '@atoms/subheading/subheading.twig' with {heading: right.heading|default('2'), displayHeading: right.displayHeading|default('4'), text: right.title} only %}
+          </div>
+          <div class="two-column-cards__text">
+            {% include '@atoms/text/text.twig' with {text: right.details} only %}
+          </div>
+          <hr class="two-column-cards__line">
+          <div class="two-column-cards__link">
+            {% include '@atoms/link/button-link/button-link.twig' with right.button only %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

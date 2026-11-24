@@ -1,0 +1,32 @@
+services:
+  responsive_youtube_gallery.youtube_data:
+    class: Drupal\responsive_youtube_gallery\YouTubeData
+    arguments:
+      - '@http_client'
+      - '@cache.default'
+      - '@config.factory'
+      - '@state'
+      - '@module_handler'
+      - '@entity_type.manager'
+      - '@datetime.time'
+      - '@logger.channel.responsive_youtube_gallery'
+      - '@string_translation'
+      - '@cache_tags.invalidator'
+  Drupal\responsive_youtube_gallery\YouTubeData: '@responsive_youtube_gallery.youtube_data'
+  responsive_youtube_gallery.builder:
+    class: Drupal\responsive_youtube_gallery\VideoGalleryBuilder
+    arguments:
+      - '@entity_type.manager'
+      - '@entity_field.manager'
+      - '@file_url_generator'
+      - '@module_handler'
+      - '@http_client'
+      - '@cache.default'
+      - '@logger.channel.responsive_youtube_gallery'
+      - '@string_translation'
+      - '@stream_wrapper_manager'
+      - '@responsive_youtube_gallery.youtube_data'
+  Drupal\responsive_youtube_gallery\VideoGalleryBuilder: '@responsive_youtube_gallery.builder'
+  logger.channel.responsive_youtube_gallery:
+    parent: logger.channel_base
+    arguments: ['responsive_youtube_gallery']

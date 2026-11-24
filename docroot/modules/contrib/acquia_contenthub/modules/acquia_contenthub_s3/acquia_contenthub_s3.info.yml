@@ -1,0 +1,21 @@
+name: Acquia ContentHub S3
+description: ContentHub Integration of s3 modules.
+package: Acquia ContentHub (Experimental)
+
+type: module
+core_version_requirement: '^9.4.15 || ^10 || ^11'
+
+dependencies:
+  - s3fs:s3fs (= 3.x-dev@dev)
+  - drupal:file
+  - drupal:system (^9.4.15 || ^10 || ^11)
+  - acquia_contenthub:acquia_contenthub
+
+# Deprecation information
+lifecycle: deprecated
+lifecycle_link: 'https://www.drupal.org/project/acquia_contenthub'
+
+# Information added by Drupal.org packaging script on 2026-02-25
+version: '3.9.0'
+project: 'acquia_contenthub'
+datestamp: 1772016684

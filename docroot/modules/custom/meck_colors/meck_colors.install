@@ -1,0 +1,105 @@
+<?php
+
+/**
+ * @file
+ * Install, requirements and uninstall for MeckNC Colors.
+ */
+
+declare(strict_types=1);
+
+use Drupal\meck_colors\Palette;
+
+/**
+ * Implements hook_install().
+ *
+ * The seed groups and colors come from config/install. This only writes the
+ * first stylesheet, so no config:import is needed.
+ */
+function meck_colors_install($is_syncing) {
+  // The admin menu link (Admin > Appearance, 1.1.0) is a static link in
+  // meck_colors.links.menu.yml: Drupal builds it when the module is installed.
+  $palette = \Drupal::service('meck_colors.palette');
+  $palette->invalidate();
+  $palette->cssUri();
+}
+
+/**
+ * Implements hook_requirements().
+ */
+function meck_colors_requirements($phase) {
+  $requirements = [];
+  if ($phase !== 'runtime') {
+    return $requirements;
+  }
+  $palette = \Drupal::service('meck_colors.palette');
+  $uri = $palette->cssUri();
+  $default = $palette->defaultGroupId();
+  $requirements['meck_colors'] = [
+    'title' => t('MeckNC Colors'),
+    'value' => $uri ? t('Tokens file @file, default group @group', ['@file' => basename($uri), '@group' => $default ?? '-']) : t('Tokens printed inline'),
+    'severity' => $uri ? REQUIREMENT_OK : REQUIREMENT_WARNING,
+  ];
+  if (!$uri) {
+    $requirements['meck_colors']['description'] = t('The folder @dir could not be written, so the color tokens are printed inline on each page.', ['@dir' => Palette::DIRECTORY]);
+  }
+  return $requirements;
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function meck_colors_uninstall($is_syncing) {
+  \Drupal::service('file_system')->deleteRecursive(Palette::DIRECTORY);
+}
+
+/**
+ * Moves the meck_colors menu link under Admin > Appearance (1.1.0).
+ *
+ * The link is defined in meck_colors.links.menu.yml with parent
+ * system.themes_page. This rebuilds the router and the menu links so an
+ * existing site picks that up with "drush updb" alone, removes a saved
+ * override of the link or of the old "MeckNC" parent (menu UI edits), and
+ * moves any custom menu link that sat under the old "MeckNC" parent to
+ * Configuration (nothing is deleted). The page paths and permissions do not
+ * change. Running it again changes nothing.
+ */
+function meck_colors_update_10001() {
+  $ids = ['meck_colors.overview', 'meck_colors.admin_mecknc'];
+  $old_parents = ['meck_colors.admin_mecknc', 'meck_typography.admin_mecknc'];
+  $notes = [];
+  // Saved overrides (menu UI) of the link or of the old parent.
+  $overrides = \Drupal::service('menu_link.static.overrides');
+  $stale = array_keys($overrides->loadMultipleOverrides($ids));
+  if ($stale) {
+    $overrides->deleteMultipleOverrides($stale);
+    $notes[] = 'removed menu overrides: ' . implode(', ', $stale);
+  }
+  // Custom menu links under the old parent go to Configuration.
+  if (\Drupal::moduleHandler()->moduleExists('menu_link_content')) {
+    $storage = \Drupal::entityTypeManager()->getStorage('menu_link_content');
+    $moved = [];
+    foreach ($old_parents as $parent) {
+      foreach ($storage->loadByProperties(['parent' => $parent]) as $link) {
+        $link->set('parent', 'system.admin_config')->save();
+        $moved[] = $link->id();
+      }
+    }
+    if ($moved) {
+      $notes[] = 'custom menu links moved from MeckNC to Configuration: ' . implode(', ', $moved);
+    }
+  }
+  \Drupal::service('router.builder')->rebuild();
+  $manager = \Drupal::service('plugin.manager.menu.link');
+  $manager->rebuild();
+  // A row left in the menu tree for the old parent (not discovered any more).
+  if ($manager->hasDefinition('meck_colors.admin_mecknc')) {
+    $manager->removeDefinition('meck_colors.admin_mecknc');
+    $notes[] = 'removed the old MeckNC menu tree row';
+  }
+  \Drupal::service('cache_tags.invalidator')->invalidateTags(['config:system.menu.admin', 'local_task']);
+  $parent = $manager->hasDefinition('meck_colors.overview') ? (string) ($manager->getDefinition('meck_colors.overview')['parent'] ?? '') : '(none)';
+  return t('MeckNC Colors is now under @parent (Admin > Appearance).@notes', [
+    '@parent' => $parent,
+    '@notes' => $notes ? ' ' . implode('; ', $notes) . '.' : '',
+  ]);
+}

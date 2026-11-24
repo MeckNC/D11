@@ -1,0 +1,18 @@
+{#
+/**
+ * @file
+ * Component title, using the meck theme subheading markup:
+ * <h{{ heading }} class="meckco-heading-{{ displayHeading }} meckco-highlight
+ * {{ highlight }} meckco-heading-text-align--center">. The theme styles it;
+ * css/heading-fallback.css is only attached on themes not based on meck.
+ */
+#}
+{%
+  set classes = [
+    classNames,
+    displayHeading ? 'meckco-heading-' ~ displayHeading,
+    highlight ? 'meckco-highlight ' ~ highlight,
+    textAlignCenter ? 'meckco-heading-text-align--center',
+  ]|filter(c => c)
+%}
+<h{{ heading }} class="{{ classes|join(' ') }}"{% if id %} id="{{ id }}"{% endif %}>{{ text }}</h{{ heading }}>

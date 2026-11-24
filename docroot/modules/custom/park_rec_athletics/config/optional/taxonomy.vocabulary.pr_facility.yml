@@ -1,0 +1,8 @@
+langcode: en
+status: true
+dependencies: {  }
+name: 'Athletics facilities'
+vid: pr_facility
+description: 'Parks, gyms and complexes. Add each court or field as a child term of its facility. Unpublish to retire.'
+weight: 3
+new_revision: false

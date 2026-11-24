@@ -1,0 +1,432 @@
+/**
+ * MeckNC Colors: swatch chips, the meck_color_picker element and the admin
+ * list. Text colors here are #1b1b1b and #454545 on white (16.1:1, 9.7:1).
+ */
+
+/* Chip: the "Aa" sample. Inline style sets the background and text color. */
+:is(#drupal-off-canvas-wrapper, body) .mcp__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 5.5rem;
+  height: 2.875rem;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 4px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: middle;
+}
+:is(#drupal-off-canvas-wrapper, body) .mcp__chip--shade {
+  width: 4rem;
+  height: 2rem;
+  font-size: 0.875rem;
+}
+:is(#drupal-off-canvas-wrapper, body) .mcp__chip--mini {
+  width: 1.25rem;
+  height: 1.25rem;
+  font-size: 0;
+}
+:is(#drupal-off-canvas-wrapper, body) .mcp__chip--large {
+  width: 7rem;
+  height: 3.5rem;
+  font-size: 1.5rem;
+}
+/* 1.1.4: gradient preview (left or right side), white "Aa" on the solid color. */
+:is(#drupal-off-canvas-wrapper, body) .mcp__chip--gradient {
+  justify-content: flex-start;
+  width: 9rem;
+  padding-inline: 0.5rem;
+}
+:is(#drupal-off-canvas-wrapper, body) .mcp__chip--gradient[data-side="right"] {
+  justify-content: flex-end;
+}
+:is(#drupal-off-canvas-wrapper, body) .mcp__chip--none {
+  background: repeating-linear-gradient(135deg, #fff, #fff 6px, #e6e6e6 6px, #e6e6e6 12px);
+  color: #1b1b1b;
+}
+
+/* Picker. */
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__group {
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid #dfe1e2;
+}
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__group > legend,
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__group > .fieldset__legend {
+  padding: 0.5rem 0 0.25rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  /* Small caps, not text-transform, so screen readers get normal words. */
+  font-variant-caps: all-small-caps;
+  font-size: 0.9375rem;
+  color: #1b1b1b;
+}
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__group > .fieldset__wrapper {
+  margin: 0;
+  padding: 0;
+}
+:is(#drupal-off-canvas-wrapper, body) .mcp__swatches,
+:is(#drupal-off-canvas-wrapper, body) .mcp__shade-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.625rem;
+  margin: 0.25rem 0 0.5rem;
+}
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__item {
+  position: relative;
+  margin: 0;
+  padding: 0;
+}
+/* The radio stays in the page for keyboards and screen readers. */
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__item input.meck-color-picker__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__item label,
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__item .form-item__label,
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__item .option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 5.75rem;
+  margin: 0;
+  padding: 3px;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.25;
+  text-align: center;
+  color: #454545;
+  cursor: pointer;
+}
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__item--shade label,
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__item--shade .form-item__label {
+  width: 4.25rem;
+}
+/* Claro draws its own radio circle on labels; the swatch replaces it. */
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__item label::before,
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__item label::after {
+  content: none;
+}
+:is(#drupal-off-canvas-wrapper, body) .mcp__name {
+  margin-top: 0.25rem;
+  font-weight: 700;
+  color: #1b1b1b;
+}
+:is(#drupal-off-canvas-wrapper, body) .mcp__item--shade .mcp__hex {
+  margin-top: 0.25rem;
+}
+:is(#drupal-off-canvas-wrapper, body) .mcp__hex,
+:is(#drupal-off-canvas-wrapper, body) .mcp__ratio {
+  display: block;
+}
+:is(#drupal-off-canvas-wrapper, body) .mcp__chip {
+  position: relative;
+}
+/* Selected: dark outline and a checkmark. */
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker__input:checked + label .mcp__chip,
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker__input:checked + .form-item__label .mcp__chip {
+  outline: 3px solid #1b1b1b;
+  outline-offset: 2px;
+}
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker__input:checked + label .mcp__chip::after,
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker__input:checked + .form-item__label .mcp__chip::after {
+  content: "\2713";
+  position: absolute;
+  top: -0.6rem;
+  right: -0.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #1b1b1b;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+/* Keyboard focus: a blue ring outside the selected outline. */
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker__input:focus-visible + label .mcp__chip,
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker__input:focus-visible + .form-item__label .mcp__chip {
+  box-shadow: 0 0 0 5px #fff, 0 0 0 8px #005ea2;
+}
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker__input:focus-visible + label .mcp__name,
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker__input:focus-visible + .form-item__label .mcp__name {
+  text-decoration: underline;
+}
+
+/* Shade rows: hidden with JavaScript until a color of the group is picked.
+   Without JavaScript every shade row shows. */
+:is(#drupal-off-canvas-wrapper, body) .mcp__shades {
+  margin: 0.5rem 0 0.75rem;
+  padding: 0.5rem 0.75rem 0.25rem;
+  border: 1px dashed #71767a;
+  border-radius: 4px;
+}
+:is(#drupal-off-canvas-wrapper, body) .mcp__shades > legend,
+:is(#drupal-off-canvas-wrapper, body) .mcp__shades > .fieldset__legend {
+  padding: 0 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-caps: normal;
+  letter-spacing: 0;
+}
+.js :is(#drupal-off-canvas-wrapper, body) .mcp__shades:not(.is-open) {
+  display: none;
+}
+:is(#drupal-off-canvas-wrapper, body) .mcp__shade-row {
+  align-items: flex-start;
+}
+:is(#drupal-off-canvas-wrapper, body) .mcp__shade-label {
+  flex: 0 0 4.5rem;
+  padding-top: 0.5rem;
+  font-size: 0.8125rem;
+  color: #1b1b1b;
+}
+
+/* Preview. */
+:is(#drupal-off-canvas-wrapper, body) .mcp__preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  color: #1b1b1b;
+}
+:is(#drupal-off-canvas-wrapper, body) .mcp__preview-sample {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+/* Admin list. */
+.meck-colors-admin__group {
+  margin-top: 1.5rem;
+}
+.meck-colors-admin__group-title {
+  margin-bottom: 0.25rem;
+}
+.meck-colors-admin__badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 1rem;
+  background: #1b1b1b;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+.meck-colors-admin__badge--hidden {
+  background: #565c65;
+}
+.meck-colors-admin__meta {
+  margin: 0 0 0.5rem;
+  color: #454545;
+}
+.meck-colors-admin__level {
+  display: inline-block;
+  padding: 0 0.375rem;
+  border: 1px solid #565c65;
+  border-radius: 3px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+:is(#drupal-off-canvas-wrapper, body) .meck-colors-admin__row--hidden .mcp__chip {
+  opacity: 0.55;
+}
+:is(#drupal-off-canvas-wrapper, body) .meck-colors-admin__table .mcp__chip {
+  width: 4rem;
+  height: 2.25rem;
+}
+
+/* Color form. */
+.meck-colors-hex {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem 1.5rem;
+}
+.meck-colors-aa {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  color: #1b1b1b;
+}
+.meck-colors-shades > .fieldset__wrapper,
+
+.meck-colors-shades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+.meck-colors-shades .form-item {
+  margin-block: 0.5rem;
+}
+.meck-colors-shades .form-item__description,
+
+.meck-colors-shades .description {
+  font-size: 0.75rem;
+}
+
+/* Admin themes (Claro, Gin) draw cards around fieldsets; the picker uses
+   plain headings with a rule, as in the reviewed concept. */
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker fieldset.mcp__group.fieldset,
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker fieldset.mcp__shades.fieldset {
+  min-width: 0;
+  box-shadow: none;
+  background: transparent;
+}
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker fieldset.mcp__group.fieldset {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid #dfe1e2;
+  border-radius: 0;
+}
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker fieldset.mcp__shades.fieldset {
+  margin: 0.25rem 0 0.75rem;
+  padding: 0.25rem 0.75rem 0;
+  border: 1px dashed #71767a;
+  border-radius: 4px;
+}
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker fieldset.mcp__group.fieldset > .fieldset__wrapper,
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker fieldset.mcp__shades.fieldset > .fieldset__wrapper {
+  margin: 0;
+  padding: 0;
+}
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker fieldset.mcp__group.fieldset > .fieldset__legend,
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker fieldset.mcp__shades.fieldset > .fieldset__legend {
+  position: static;
+  margin: 0;
+  padding: 0.5rem 0 0.25rem;
+}
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__group > .fieldset__legend .fieldset__label,
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__shades > .fieldset__legend .fieldset__label {
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: 1.3;
+  letter-spacing: inherit;
+}
+:is(#drupal-off-canvas-wrapper, body) .mcp__shades-list:empty {
+  display: none;
+}
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__item--shade label,
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__item--shade .form-item__label {
+  padding-top: 2px;
+}
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__shade-row {
+  margin: 0.125rem 0 0.25rem;
+}
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__item .form-item__description {
+  display: none;
+}
+.meck-colors-admin__table td:nth-child(5) {
+  white-space: nowrap;
+}
+
+/* 1.1.2: the field (current color + "Choose..." button) and the dialog come
+   from meck_colors/picker_dialog (css/meck-picker-dialog.css). The button
+   keeps the class mcp__trigger. */
+:is(#drupal-off-canvas-wrapper, body) .mcp__trigger {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin: 0;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  /* Narrow columns (a 390px tray with Gin): never wider than the field. */
+  padding: 0.375rem 0.5rem;
+  border: 2px solid #213f7d;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #213f7d;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+:is(#drupal-off-canvas-wrapper, body) .mcp__trigger:hover {
+  border-color: #0f1b33;
+  background: #f5f5f6;
+  color: #0f1b33;
+}
+:is(#drupal-off-canvas-wrapper, body) .mcp__trigger:focus-visible {
+  outline: 3px solid #213f7d;
+  outline-offset: 2px;
+}
+:is(#drupal-off-canvas-wrapper, body) .mcp__current .mcp__chip--mini {
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+}
+/* 1.1.2: one tile per swatch: chip on top, then name, hex and contrast,
+   centered, never beside the chip and never over its edge. The tile is a
+   span inside the label, so a theme that forces labels inline (Gin Layout
+   Builder sets display: inline !important) cannot break it. */
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__tile {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  width: 6.25rem;
+  padding: 4px 2px 2px;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.25;
+  text-align: center;
+  color: #5d594d;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__item--shade .mcp__tile {
+  width: 4.5rem;
+}
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__tile > * {
+  display: block;
+  max-width: 100%;
+}
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__tile > .mcp__chip {
+  display: inline-flex;
+  flex: none;
+}
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__tile > .visually-hidden {
+  position: absolute !important;
+}
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__item label,
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__item .form-item__label {
+  /* Gin Layout Builder forces option labels inline with !important; a block
+     label wraps the tile exactly, so rows do not get extra line boxes. */
+  display: block !important;
+  width: auto;
+  margin: 0 !important;
+  padding: 0;
+}
+:is(#drupal-off-canvas-wrapper, body) .meck-color-picker .mcp__swatches > .mcp__item {
+  margin: 0 !important;
+}
+:is(#drupal-off-canvas-wrapper, body) .mcp__dialog .mcp__swatches {
+  gap: 0.75rem 0.5rem;
+}
+/* 1.1.2: in narrow columns (three color fields side by side in a Gin
+   Layout Builder tray) the theme's 18px fieldset padding left the field
+   too little room for the button; keep a small inset instead. */
+:is(#drupal-off-canvas-wrapper, body) fieldset.meck-color-picker > :is(.fieldset__wrapper, .fieldset-wrapper) {
+  margin-inline: 0.5rem !important;
+  padding-inline: 0.25rem !important;
+}

@@ -1,0 +1,109 @@
+{#
+/**
+ * @file
+ * Interactive timeline.
+ *
+ * Without JavaScript both layouts are a plain ordered list with every word
+ * visible. JavaScript adds: (vertical) scroll reveal, line fill, dot pulse and
+ * Read more toggles; (horizontal, 640px+ wide) a year picker.
+ */
+#}
+{% set h = heading_level ?: 'h2' %}
+{% set eh = entry_level ?: 'h3' %}
+{% set label = heading ?: 'Timeline'|t %}
+{% set count = entries|length %}
+{%
+  set classes = [
+    'itl',
+    'itl--' ~ (layout ?: 'vertical'),
+    'itl--bg-' ~ (background ?: 'faded-purple'),
+    background == 'faded-purple' ? 'bg-meckco-color-faded-purple',
+    animate ? 'itl--motion',
+  ]
+%}
+<section id="{{ id }}" class="{{ classes|join(' ')|trim }}"{% if block_style %} style="{{ block_style }}"{% endif %}{% if heading_none %} aria-label="{{ 'Timeline'|t }}"{% else %} aria-labelledby="{{ id }}-h"{% endif %} data-itl-layout="{{ layout ?: 'vertical' }}"{% if layout == 'horizontal' and start > 0 %} data-itl-start="{{ start }}"{% endif %}{% if collapse_more %} data-itl-collapse{% endif %}>
+  <div class="itl__inner">
+  {% if not heading_none %}<{{ h }} id="{{ id }}-h" class="itl__heading{{ heading_classes ? ' ' ~ heading_classes }}">{{ label }}</{{ h }}>{% endif %}
+  {% if intro %}
+    <div class="itl__intro">{{ intro }}</div>
+  {% endif %}
+
+  {% if layout == 'horizontal' %}
+    <div class="itl-h__controls" hidden>
+      <button type="button" class="itl__btn itl-h__nav itl-h__prev usa-button usa-button--outline" aria-controls="{{ id }}-slides">
+        <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>{{ 'Previous'|t }}<span class="visually-hidden"> {{ 'entry'|t }}</span>
+      </button>
+      <nav class="itl-h__track" aria-label="{{ '@label: dates'|t({'@label': label}) }}">
+        <div class="itl-h__track-inner">
+          <div class="itl-h__line" aria-hidden="true"><div class="itl-h__fill"></div></div>
+          <ol class="itl-h__years">
+            {% for e in entries %}
+              <li><button type="button" class="itl-h__yr" data-i="{{ loop.index0 }}" aria-controls="{{ id }}-s{{ loop.index0 }}"><span class="itl-h__yr-dot" aria-hidden="true"></span><span class="itl-h__yr-label">{{ e.date_label }}</span><span class="visually-hidden">: {{ e.title }}</span></button></li>
+            {% endfor %}
+          </ol>
+        </div>
+      </nav>
+      <button type="button" class="itl__btn itl-h__nav itl-h__next usa-button usa-button--outline" aria-controls="{{ id }}-slides">
+        {{ 'Next'|t }}<span class="visually-hidden"> {{ 'entry'|t }}</span><svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
+      </button>
+    </div>
+    <p class="visually-hidden itl-h__live" aria-live="polite"></p>
+    <p class="itl-h__pos" aria-hidden="true" hidden></p>
+    <ol class="itl-h__slides" id="{{ id }}-slides">
+      {% for e in entries %}
+        <li class="itl-h__slide{{ e.image ? ' itl-h__slide--img' }}" id="{{ id }}-s{{ loop.index0 }}">
+          {% if e.datetime %}<time class="itl-h__date" datetime="{{ e.datetime }}">{{ e.date_label }}</time>{% else %}<span class="itl-h__date">{{ e.date_label }}</span>{% endif %}
+          <div class="itl-h__body">
+            <div class="itl-h__text">
+              <{{ eh }} class="itl__title">{{ e.title }}</{{ eh }}>
+              {% if e.summary %}<div class="itl__summary">{{ e.summary|raw }}</div>{% endif %}
+              {% if e.more %}<div class="itl__more-text">{{ e.more|raw }}</div>{% endif %}
+              {% if e.link_url %}<p class="itl__link"><a href="{{ e.link_url }}">{{ e.link_text }}</a></p>{% endif %}
+            </div>
+            {% if e.image %}
+              <figure class="itl__figure">
+                <img src="{{ e.image.src }}"{% if e.image.srcset %} srcset="{{ e.image.srcset }}" sizes="(min-width: 960px) 520px, 100vw"{% endif %} alt="{{ e.image.alt }}"{% if e.image.width %} width="{{ e.image.width }}"{% endif %}{% if e.image.height %} height="{{ e.image.height }}"{% endif %} loading="lazy" decoding="async">
+                {% if e.caption %}<figcaption>{{ e.caption }}</figcaption>{% endif %}
+              </figure>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <div class="itl-v">
+      <div class="itl-v__fill" aria-hidden="true"></div>
+      <ol class="itl-v__list">
+        {% for e in entries %}
+          <li class="itl-v__item">
+            {% set dot = 'itl-v__dot' ~ (e.date_label|length > 5 ? ' itl-v__dot--long') %}
+            {% if e.datetime %}<time class="{{ dot }}" datetime="{{ e.datetime }}">{{ e.date_label }}</time>{% else %}<span class="{{ dot }}">{{ e.date_label }}</span>{% endif %}
+            <div class="itl-v__card">
+              <{{ eh }} class="itl__title">{{ e.title }}</{{ eh }}>
+              {% if e.summary %}<div class="itl__summary">{{ e.summary|raw }}</div>{% endif %}
+              {% if e.image %}
+                <figure class="itl__figure">
+                  <img src="{{ e.image.src }}"{% if e.image.srcset %} srcset="{{ e.image.srcset }}" sizes="(min-width: 960px) 520px, 100vw"{% endif %} alt="{{ e.image.alt }}"{% if e.image.width %} width="{{ e.image.width }}"{% endif %}{% if e.image.height %} height="{{ e.image.height }}"{% endif %} loading="lazy" decoding="async">
+                  {% if e.caption %}<figcaption>{{ e.caption }}</figcaption>{% endif %}
+                </figure>
+              {% endif %}
+              {% if e.more or e.link_url %}
+                <div class="itl-v__more{{ e.more and collapse_more ? ' itl-v__more--toggle' }}" id="{{ id }}-m{{ loop.index0 }}">
+                  {% if e.more %}<div class="itl__more-text">{{ e.more|raw }}</div>{% endif %}
+                  {% if e.link_url %}<p class="itl__link"><a href="{{ e.link_url }}">{{ e.link_text }}</a></p>{% endif %}
+                </div>
+                {% if e.more and collapse_more %}
+                  {# Option C footer row: approved style exception, not usa-button. #}
+                  <div class="itl-v__foot" hidden>
+                    <button type="button" class="itl-v__more-btn" aria-expanded="true" aria-controls="{{ id }}-m{{ loop.index0 }}" data-itl-less="{{ 'Show less'|t }}" hidden><span class="itl-v__more-label">{{ 'Read more'|t }}</span><span class="visually-hidden"> {{ 'about @title'|t({'@title': e.title}) }}</span><span class="itl-v__more-icon" aria-hidden="true"><i class="fa-solid fa-chevron-down itl__fa"></i><svg class="itl__svg" focusable="false" width="14" height="14" viewBox="0 0 16 16"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></span></button>
+                  </div>
+                {% endif %}
+              {% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ol>
+    </div>
+  {% endif %}
+  </div>
+</section>

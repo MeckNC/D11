@@ -1,0 +1,51 @@
+project:
+  machine_name: mecknc
+  prefix: MECKCO
+  human_name: 'Mecklenburg County'
+  profile:
+    name: mecklenburg
+  local:
+    protocol: http
+    hostname: '${project.machine_name}.ddev.site:8443'
+git:
+  default_branch: develop
+  remotes:
+    cloud: 'mecklenburgacsf@svn-2398.enterprise-g1.hosting.acquia.com:mecklenburgacsf.git'
+  tag_source: false
+deploy:
+  tag_source: false
+sync:
+  public-files: true
+  private-files: true
+drush:
+  aliases:
+    remote: template.01dev
+    local: self
+    ci: self
+  default_alias: self
+cloud:
+  appId: 2324bfaf-624a-420f-8e6d-b2ac9372b5d4
+validate:
+  acsf: true
+  twig:
+    functions:
+      - drupal_block
+      - drupal_field
+      - drupal_view
+      - drupal_region
+      - drupal_entity
+      - drupal_menu
+      - drupal_form
+      - drupal_image
+      - drupal_token
+      - drupal_config
+      - drupal_title
+      - drupal_url
+      - drupal_link
+      - drupal_messages
+      - drupal_breadcrumb
+      - menus_attribute
+command-hooks:
+  post-deploy-build:
+    dir: '${repo.root}'
+    command: 'bash ./scripts/blt-post-build.sh ${deploy.dir}'

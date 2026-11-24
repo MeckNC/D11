@@ -1,0 +1,19 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_footer_blocks
+  theme:
+    - meck_uswds
+id: meck_uswds_footer_contact
+theme: meck_uswds
+region: footer_about
+weight: 0
+provider: null
+plugin: meck_office_location
+settings:
+  id: meck_office_location
+  provider: meck_footer_blocks
+  label: 'Meck office location'
+  label_display: '0'
+visibility: {  }

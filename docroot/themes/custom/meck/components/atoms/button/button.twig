@@ -1,0 +1,25 @@
+{% if inverse %}
+<div class="bg-base-darkest padding-1" style="max-width: fit-content">
+  {% endif %}
+  <button class="usa-button
+{{unstyled? 'usa-button--unstyled'}}
+{{big? 'usa-button--big'}}
+{{style != 'disabled' and style != 'secondary_disabled' and unstyled != true? 'usa-button--'~style}}
+{{ style == 'secondary_disabled' ? 'usa-button--outline' }}
+{{inverse? 'usa-button--inverse' }}
+{{ classNames? classNames }}"
+    {{style == 'disabled' or style=='secondary_disabled' ? 'disabled'}}
+    {{closeModal? 'data-close-modal'}}
+    {{ type? 'type='~type }}
+    {{ id? 'id='~id }}>
+    {% block button_content %}
+      {{ text }}
+      {% if image %}
+        <img src="{{ image.src }}" {{ image.classNames? 'class="'~image.classNames~'"' }} alt="{{ image.alt }}"/>
+      {% endif %}
+    {% endblock %}
+  </button>
+  {% if inverse %}
+</div>
+{% endif %}
+

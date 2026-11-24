@@ -1,0 +1,209 @@
+// Field output (details, address, location, documents, amenities, dates,
+// news image caption and title, maps, add to calendar).
+@use "../chrome/tokens" as *;
+@use "base" as *;
+
+.meck-field {
+  font-family: $font;
+  color: $text;
+}
+
+.meck-field__label {
+  margin: 0 0 0.5rem;
+  color: $navy;
+  font-family: $font;
+  font-weight: 700;
+}
+
+h2.meck-field__label {
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+.meck-field__inline-label {
+  margin-right: 0.25rem;
+  font-weight: 700;
+}
+
+.meck-prose {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  a:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.meck-field--date {
+  color: $muted;
+}
+
+.meck-field--caption {
+  color: $muted;
+  font-size: 0.95rem;
+}
+
+.meck-image-title {
+  color: $navy;
+  font-weight: 700;
+}
+
+// Documents: one per row, 24px+ targets.
+.meck-document-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meck-document-list__link {
+  display: inline-flex;
+  min-height: 1.5rem;
+  align-items: center;
+  color: $blue;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    color: $navy;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+// Park amenities (A-Z) with a native "More amenities" disclosure.
+.meck-amenity-list {
+  display: grid;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+}
+
+.meck-amenity-list__item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.meck-amenity-more {
+  margin-top: 0.75rem;
+
+  > .meck-amenity-list {
+    margin-top: 0.75rem;
+  }
+}
+
+.meck-amenity-more__toggle {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  color: $blue;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    color: $navy;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+// simple_gmap.
+.meck-map__frame iframe {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  border: 0;
+}
+
+.simple-gmap-link a:focus-visible {
+  @include focus-ring;
+}
+
+// Add to calendar (addtocal_augment <dialog>).
+.meck-addtocal {
+  padding: 1.5rem;
+  border: 1px solid $rule;
+  border-radius: 8px;
+  color: $text;
+  font-family: $font;
+
+  &::backdrop {
+    background: rgba(15, 27, 51, 0.5);
+  }
+}
+
+.meck-addtocal__list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+
+  a {
+    display: inline-flex;
+    min-height: 1.5rem;
+    align-items: center;
+    color: $blue;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+}
+
+.meck-addtocal__close {
+  min-width: 1.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid $navy;
+  border-radius: 8px;
+  background: $white;
+  color: $navy;
+  font: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+// Browsers expose the native file picker button through a pseudo-element.
+.meck-file-input::file-selector-button {
+  min-height: var(--meck-button-height);
+  margin-inline-end: 0.75rem;
+  padding: var(--meck-button-padding-y) var(--meck-button-padding-x);
+  border: 2px solid var(--meck-button-blue-bg);
+  border-radius: var(--meck-button-radius);
+  background: var(--meck-button-blue-bg);
+  color: $white;
+  font-family: $font;
+  font-size: 1.25rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.meck-file-input:not(:disabled)::file-selector-button:hover {
+  border-color: var(--meck-button-blue-bg-hover);
+  background: var(--meck-button-blue-bg-hover);
+}
+
+.meck-file-input:focus-visible {
+  @include focus-ring;
+}

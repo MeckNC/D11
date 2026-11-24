@@ -1,0 +1,14 @@
+langcode: en
+status: true
+dependencies: {  }
+name: panorammer_4096
+label: 'Panorama 360 (4096 wide)'
+effects:
+  5d3f1c1e-0f4b-4d55-9c0e-6a1c1d6a4096:
+    uuid: 5d3f1c1e-0f4b-4d55-9c0e-6a1c1d6a4096
+    id: image_scale
+    weight: 1
+    data:
+      width: 4096
+      height: null
+      upscale: false

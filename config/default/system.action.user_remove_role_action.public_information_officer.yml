@@ -1,0 +1,14 @@
+uuid: e28ee240-4ef2-44f2-ab33-bcef8b00362b
+langcode: en
+status: true
+dependencies:
+  config:
+    - user.role.public_information_officer
+  module:
+    - user
+id: user_remove_role_action.public_information_officer
+label: 'Remove the Public Information Officer role from the selected user(s)'
+type: user
+plugin: user_remove_role_action
+configuration:
+  rid: public_information_officer

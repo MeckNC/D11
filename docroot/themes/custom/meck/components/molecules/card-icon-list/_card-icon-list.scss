@@ -1,0 +1,40 @@
+.card-icon-list,
+.card-text {
+  text-align: center;
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    &-header {
+      h3 {
+        font-size: px-to-rem(20);
+        margin-top: 0;
+        margin-bottom: 0;
+        @include at-media-max('desktop') {
+          font-size: px-to-rem(18);
+        }
+      }
+    }
+
+    &-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: size('body', '2xs');
+
+      p {
+        margin-top: px-to-rem(8);
+        margin-bottom: px-to-rem(8);
+      }
+
+      &--item {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+  }
+}

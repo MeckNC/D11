@@ -1,0 +1,8 @@
+services:
+  vwo.help:
+    class: Drupal\vwo\VwoHelp
+    arguments: []
+
+  vwo.account_info:
+    class: Drupal\vwo\AccountInfo
+    arguments: ['@config.factory', '@http_client']

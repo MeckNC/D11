@@ -1,0 +1,82 @@
+# Meck button (meck_buttons; Figma DS / Components / Button) as a core
+# Single Directory Component, so Drupal Canvas lists it. The meck_button
+# render element and templates/meck-button.html.twig render this component.
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck button
+status: stable
+group: Meck components
+description: 'A MeckNC action button: a link when it has a URL, otherwise a button. Solid or White, in six Meck palette tones.'
+libraryDependencies:
+  - meck_buttons/buttons
+props:
+  type: object
+  required:
+    - label
+  properties:
+    label:
+      type: string
+      title: Label
+      description: 'The visible text, which is also the accessible name.'
+      examples:
+        - 'Apply now'
+    url:
+      type: string
+      format: uri-reference
+      title: URL
+      description: 'With a URL the button is a link. Leave empty for a button.'
+      examples:
+        - '/apply'
+    button_type:
+      type: string
+      title: Button type
+      description: 'Only used when there is no URL.'
+      enum:
+        - button
+        - submit
+        - reset
+      meta:enum:
+        button: Button
+        submit: Submit
+        reset: Reset
+      default: button
+      examples:
+        - button
+    disabled:
+      type: boolean
+      title: Disabled
+      description: 'True when the action is unavailable.'
+      default: false
+      examples:
+        - false
+    style:
+      type: string
+      title: Style
+      enum:
+        - solid
+        - white
+      meta:enum:
+        solid: Solid
+        white: White
+      default: solid
+      examples:
+        - solid
+    tone:
+      type: string
+      title: Tone
+      enum:
+        - blue
+        - green
+        - teal
+        - purple
+        - orange
+        - gold
+      meta:enum:
+        blue: Blue
+        green: Green
+        teal: Teal
+        purple: Purple
+        orange: Orange
+        gold: Gold
+      default: blue
+      examples:
+        - blue

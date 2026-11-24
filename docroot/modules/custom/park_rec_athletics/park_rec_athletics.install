@@ -1,0 +1,131 @@
+<?php
+
+/**
+ * @file
+ * Park and Rec Athletics: schema, install and uninstall.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_schema().
+ */
+function park_rec_athletics_schema(): array {
+  $schema['parks_rec_scorekeeper_access'] = [
+    'description' => 'Per-person Parks & Rec scorekeeper limits (sport AND age group term IDs), shared by tournaments and future leagues.',
+    'fields' => [
+      'uid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+      'all_access' => ['type' => 'int', 'size' => 'tiny', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+      'sports' => [
+        'type' => 'text',
+        'size' => 'normal',
+        'not null' => FALSE,
+        'description' => 'JSON list of pr_sport term IDs.',
+      ],
+      'age_groups' => [
+        'type' => 'text',
+        'size' => 'normal',
+        'not null' => FALSE,
+        'description' => 'JSON list of pr_age_group term IDs.',
+      ],
+      'changed' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+      'changed_by' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+    ],
+    'primary key' => ['uid'],
+  ];
+  return $schema;
+}
+
+/**
+ * Implements hook_uninstall().
+ *
+ * The vocabularies, their fields and terms are optional config with no
+ * enforced dependency on this module, so they are kept on uninstall (other
+ * content may use them) and reused on reinstall. Delete them by hand at
+ * Structure > Taxonomy if they are no longer wanted.
+ */
+function park_rec_athletics_uninstall(bool $is_syncing): void {
+  \Drupal::state()->delete('park_rec_athletics.starter_terms');
+}
+
+/**
+ * Adds game lengths to Park and Rec Athletics Settings (60 minutes default).
+ */
+function park_rec_athletics_update_10001(): string {
+  $config = \Drupal::configFactory()->getEditable('park_rec_athletics.settings');
+  if ($config->get('default_game_length') === NULL) {
+    $config->set('default_game_length', 60);
+  }
+  if (!is_array($config->get('sport_game_lengths'))) {
+    $config->set('sport_game_lengths', []);
+  }
+  $config->save();
+  return (string) t('Game length settings added: every sport uses 60 minutes until you set its own length.');
+}
+
+/**
+ * Adds the Athletics regions vocabulary and a Region field on facilities.
+ */
+function park_rec_athletics_update_10002(): string {
+  $source = new \Drupal\Core\Config\FileStorage(\Drupal::service('extension.list.module')->getPath('park_rec_athletics') . '/config/optional');
+  $made = [];
+  $map = [
+    'taxonomy.vocabulary.pr_region' => 'taxonomy_vocabulary',
+    'field.storage.taxonomy_term.field_pr_region' => 'field_storage_config',
+    'field.field.taxonomy_term.pr_facility.field_pr_region' => 'field_config',
+  ];
+  $etm = \Drupal::entityTypeManager();
+  foreach ($map as $name => $type) {
+    if (str_starts_with($name, 'field.field.') && !$etm->getStorage('taxonomy_vocabulary')->load('pr_facility')) {
+      continue;
+    }
+    $storage = $etm->getStorage($type);
+    $data = $source->read($name);
+    $id = $data[$storage->getEntityType()->getKey('id')] ?? $data['id'];
+    if (!$storage->load($id)) {
+      $storage->createFromStorageRecord($data)->save();
+      $made[] = $name;
+    }
+  }
+  if ($etm->getStorage('field_config')->load('taxonomy_term.pr_facility.field_pr_region')) {
+    $display = \Drupal::service('entity_display.repository')->getFormDisplay('taxonomy_term', 'pr_facility');
+    if (!$display->getComponent('field_pr_region')) {
+      $display->setComponent('field_pr_region', ['type' => 'options_select', 'weight' => 17])->save();
+    }
+  }
+  return $made
+    ? (string) t('Added regions: @list. Set each facility’s region in Athletics settings.', ['@list' => implode(', ', $made)])
+    : (string) t('Regions were already set up.');
+}
+
+/**
+ * Adds a Sports field to age groups, so age groups can sit under sports.
+ */
+function park_rec_athletics_update_10003(): string {
+  $source = new \Drupal\Core\Config\FileStorage(\Drupal::service('extension.list.module')->getPath('park_rec_athletics') . '/config/optional');
+  $etm = \Drupal::entityTypeManager();
+  $vocabs = $etm->getStorage('taxonomy_vocabulary');
+  if (!$vocabs->load('pr_age_group') || !$vocabs->load('pr_sport')) {
+    return (string) t('Age group or sport vocabulary is missing. Nothing changed.');
+  }
+  $made = [];
+  $map = [
+    'field.storage.taxonomy_term.field_pr_sport' => 'field_storage_config',
+    'field.field.taxonomy_term.pr_age_group.field_pr_sport' => 'field_config',
+  ];
+  foreach ($map as $name => $type) {
+    $storage = $etm->getStorage($type);
+    $data = $source->read($name);
+    if (!$storage->load($data['id'])) {
+      $storage->createFromStorageRecord($data)->save();
+      $made[] = $name;
+    }
+  }
+  $display = \Drupal::service('entity_display.repository')->getFormDisplay('taxonomy_term', 'pr_age_group');
+  if (!$display->getComponent('field_pr_sport')) {
+    $display->setComponent('field_pr_sport', ['type' => 'options_buttons', 'weight' => 15])->save();
+  }
+  return $made
+    ? (string) t('Added a Sports field to age groups. Existing age groups have no sport set, so they still work with every sport.')
+    : (string) t('The age group Sports field was already set up.');
+}

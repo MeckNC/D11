@@ -1,0 +1,37 @@
+{% embed '@templates/section/four/_four.twig' with settings.values %}
+  {% block layout_prefix %}
+    {% if attributes is defined and attributes|render %}
+      <div {{ attributes }}>
+    {% endif %}
+  {% endblock layout_prefix %}
+
+  {% block layout_suffix %}
+    {% if attributes is defined and attributes|render %}
+      </div>
+    {% endif %}
+  {% endblock layout_suffix %}
+
+  {% block column_one_content %}
+    <div {{ region_attributes.column_one.addClass('column-one-region') }}>
+      {{ content.column_one }}
+    </div>
+  {% endblock %}
+
+  {% block column_two_content %}
+    <div {{ region_attributes.column_two.addClass('column-two-region') }}>
+      {{ content.column_two }}
+    </div>
+  {% endblock %}
+
+  {% block column_three_content %}
+    <div {{ region_attributes.column_three.addClass('column-three-region') }}>
+      {{ content.column_three }}
+    </div>
+  {% endblock %}
+
+  {% block column_four_content %}
+    <div {{ region_attributes.column_three.addClass('column-four-region') }}>
+      {{ content.column_four }}
+    </div>
+  {% endblock %}
+{% endembed %}

@@ -1,0 +1,971 @@
+/**
+ * @file
+ * Ravnur live stream card.
+ *
+ * Colors come from custom properties set per palette; each palette passes
+ * 4.5:1 for text and 3:1 for the focus ring (see StreamStyles). Layout uses
+ * a container query so the card adapts to its Layout Builder column.
+ */
+/* Theme-independent roles (1.4.0): reset here so a nested copy never inherits
+   its parent's colors; a section group class cascades in through
+   --meck-section-*; a block's own pick is an inline --meck-block-*. */
+.rls {
+  --meck-block-primary: var(--meck-section-primary, var(--meck-county-2020-purple, #211746));
+  --meck-block-secondary: var(--meck-section-secondary, var(--meck-county-2020-teal, #00768a));
+  --meck-block-bg: initial;
+  --meck-block-highlight: initial;
+  --rls-bg: transparent;
+  --rls-text: #1b1b1b;
+  --rls-heading: var(--meck-block-primary, #211746);
+  --rls-link: #1a4480;
+  /* The meck/USWDS focus color, as in Responsive YouTube (3.2:1 on white). */
+  --rls-focus: #2491ff;
+  --rls-accent: var(--meck-block-secondary, #00768a);
+  /* Player corners ("Corner style" setting; Square sets 0). */
+  --rls-radius: 12px;
+  container: rls / inline-size;
+  box-sizing: border-box;
+  /* Same inset and max width as the other Mecklenburg Components
+     (2rem 1.5rem 2.5rem padding, 72rem wide, centered). */
+  width: 100%;
+  max-width: 72rem;
+  margin-block: 1.5rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+  color: var(--rls-text);
+  background-color: var(--rls-bg);
+}
+.rls *,
+.rls *::before,
+.rls *::after {
+  box-sizing: border-box;
+}
+.rls.rls--style-color-faded-purple {
+  --rls-bg: var(--meck-county-2020-faded-purple, #f5f5fa);
+  /* #2491ff is only 2.9:1 on the gray backgrounds; keep the dark blue. */
+  --rls-focus: #1a4480;
+}
+.rls.rls--style-color-overlay-gray {
+  --rls-bg: var(--meck-county-2020-overlay-gray, #f5f5f6);
+  --rls-focus: #1a4480;
+}
+.rls.rls--style-primary-color-purple {
+  --rls-bg: var(--meck-county-2020-purple, #211746);
+}
+.rls.rls--style-secondary-color-logo-blue {
+  --rls-bg: var(--meck-county-2020-logo-blue, #001e62);
+}
+.rls.rls--style-primary-color-teal {
+  --rls-bg: var(--meck-county-2020-teal, #00768a);
+  --rls-accent: #fff;
+}
+/* 1.4.0: a light palette background (inline --rls-bg) keeps the dark focus
+   ring; dark ones also get .rls--dark below. */
+.rls.rls--style-palette {
+  --rls-focus: #1a4480;
+}
+.rls.rls--dark {
+  --rls-text: #fff;
+  --rls-heading: #fff;
+  --rls-link: #fff;
+  --rls-focus: #fff;
+  --rls-accent: var(--meck-county-2020-blue, #5aa3d2);
+}
+.rls.rls--style-primary-color-teal.rls--dark {
+  --rls-accent: #fff;
+}
+.rls.rls--filled {
+  padding: 2rem 1.5rem 2.5rem;
+  border-radius: 8px;
+}
+
+.rls.rls--square {
+  --rls-radius: 0;
+}
+
+/* Layout. */
+.rls__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+}
+@container rls (min-width: 40rem) {
+  .rls--media_right .rls__inner {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 2rem;
+  }
+  .rls--media_left .rls__inner {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: 2rem;
+  }
+}
+.rls--media_full .rls__inner {
+  gap: 1rem;
+}
+
+/* Text. */
+.rls .rls__text > :first-child {
+  margin-top: 0;
+}
+.rls .rls__text p,
+.rls .rls__text li {
+  color: var(--rls-text);
+}
+/* Size and weight come from the meckco-heading-* classes. */
+.rls .rls__heading {
+  position: relative;
+  margin-top: 0;
+  margin-bottom: 1rem;
+  color: var(--rls-heading);
+  overflow-wrap: anywhere;
+}
+/* The card's own accent bar, used when no meck highlight is chosen. */
+.rls .rls__heading--bar {
+  padding-left: 1.25rem;
+}
+.rls .rls__heading--bar::before {
+  position: absolute;
+  top: 0.15em;
+  bottom: 0.15em;
+  left: 0;
+  width: 8px;
+  content: "";
+  background-color: var(--rls-accent);
+}
+.rls .rls__description {
+  margin: 0 0 1rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.rls .rls__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0 0 0.75rem;
+  padding: 0.2em 0.6em;
+  color: #fff;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background-color: var(--meck-county-2020-teal, #00768a);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.rls .rls__badge--live {
+  background-color: var(--meck-county-2020-poppy-red-adjusted, #d93838);
+}
+.rls.rls .rls__badge,
+.rls.rls .rls__badge span {
+  color: #fff;
+}
+.rls--dark .rls__badge {
+  border-color: #fff;
+}
+.rls__dot {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+.rls .rls__schedule {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  font-weight: 700;
+}
+.rls__icon {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: middle;
+}
+.rls__icon--after {
+  margin-left: 0.4em;
+}
+.rls .rls__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rls .rls__buttons > li {
+  margin: 0;
+}
+/*
+ * Buttons are the meck theme's (usa-button--secondary = site Primary,
+ * usa-button--outline = Secondary, usa-button--secondary_dark_bg); the card
+ * only spaces them. A chosen county color (or theme outline text that would
+ * miss 4.5:1 on the card background) comes from ButtonStyles as custom
+ * properties on the .rls__button--custom modifier.
+ */
+.rls .rls__buttons .rls__button {
+  margin: 0;
+}
+.rls .rls__buttons a.usa-button.rls__button--custom,
+.rls .rls__buttons a.usa-button.rls__button--custom:visited {
+  color: var(--rls-btn-fg);
+  background-color: var(--rls-btn-bg);
+  box-shadow: inset 0 0 0 2px var(--rls-btn-border);
+}
+.rls .rls__buttons a.usa-button.rls__button--custom:hover,
+.rls .rls__buttons a.usa-button.rls__button--custom:active {
+  color: var(--rls-btn-hover-fg);
+  background-color: var(--rls-btn-hover-bg);
+  box-shadow: inset 0 0 0 2px var(--rls-btn-hover-border);
+}
+.rls .rls__text-alt,
+.rls .rls__text a:not(.rls__button) {
+  color: var(--rls-link);
+  text-decoration: underline;
+}
+.rls a:focus-visible,
+.rls button:focus-visible,
+.rls .rls__end:focus {
+  /* Links and buttons: 3px, 2px away, as in Responsive YouTube. */
+  outline: 3px solid var(--rls-focus);
+  outline-offset: 2px;
+}
+
+/* Player. */
+.rls__media {
+  position: relative;
+  min-width: 0;
+}
+.rls__frame {
+  position: relative;
+  /* Clips the poster, overlay and the Ravnur iframe to the rounded corners.
+     Focus rings are drawn on the frame itself (outline, outside the clip)
+     or well inside it (Play button), so none are cut off. */
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--rls-radius);
+  /* Own stacking context: Safari then clips the iframe to the radius too. */
+  isolation: isolate;
+  background-color: #1b1b1b;
+  container: rls-frame / inline-size;
+}
+@supports not (aspect-ratio: 16 / 9) {
+  .rls__frame {
+    height: 0;
+    padding-top: 56.25%;
+  }
+}
+.rls__poster,
+.rls__placeholder,
+.rls__iframe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: inherit;
+}
+/*
+ * Edge trim: the decorative poster and placeholder overscan the frame by
+ * 1px on every side (clipped by the frame) so no dark sliver of the frame
+ * background shows at the bottom or sides when the column width rounds to
+ * a fraction of a pixel.
+ */
+.rls__poster,
+.rls__placeholder {
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  max-width: none;
+}
+.rls__poster {
+  object-fit: cover;
+}
+/*
+ * Keyboard focus inside the loaded player (Play moves focus into the
+ * iframe): the ring goes on the frame, outside its rounded edge.
+ */
+.rls.rls--loaded .rls__frame:focus-within {
+  /* 4px, 3px away: Responsive YouTube's player ring. */
+  outline: 4px solid var(--rls-focus);
+  outline-offset: 3px;
+}
+.rls__placeholder {
+  background: linear-gradient(135deg, var(--meck-county-2020-purple, #211746) 0%, var(--meck-county-2020-logo-blue, #001e62) 60%, var(--meck-county-2020-teal, #00768a) 100%);
+}
+/*
+ * Facade over the poster: the placeholder title (when there is no poster)
+ * on top, then the Play button centered in the space left, so the two never
+ * overlap at any width.
+ */
+.rls__facade {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: clamp(0.5rem, 4cqi, 1.5rem);
+}
+.rls .rls__placeholder-title {
+  flex: none;
+  max-width: 80%;
+  color: #fff;
+  font-weight: 700;
+  font-size: clamp(0.9rem, 3cqi, 1.25rem);
+  line-height: 1.3;
+}
+.rls__play-area {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+/*
+ * The Play button and the no-JavaScript watch link are the meck theme's
+ * Primary button (usa-button usa-button--secondary): the theme sets the
+ * color, font, padding, radius, hover and focus. The card only lays out
+ * the icon and text, keeps the text white (the meck light palettes set
+ * span{color:#333}) and adds a ring that shows on any poster.
+ */
+.rls .rls__play-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  line-height: 1.25;
+  text-align: center;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.45);
+}
+.rls .rls__play-button[hidden] {
+  display: none;
+}
+.rls .rls__play-button span {
+  color: inherit;
+}
+/*
+ * Focus: the meck ring (0.25rem #2491ff, 0.25rem away) with a white gap and
+ * a dark edge, so it reaches 3:1 against any poster image.
+ */
+.rls .rls__play-button:focus,
+.rls .rls__play-button:focus-visible {
+  /* Responsive YouTube's Play ring: 4px #2491ff, 3px away. */
+  outline: 4px solid #2491ff;
+  outline-offset: 3px;
+  box-shadow:
+    0 0 0 0.25rem #fff,
+    0 0 0 0.75rem #1b1b1b;
+}
+.rls .rls__play-button:focus:not(:focus-visible) {
+  outline: 0;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.45);
+}
+.rls .rls__play-button.usa-button--secondary:hover:focus-visible {
+  box-shadow:
+    inset 0 0 0 2px var(--rls-btn-hover-border, #d93838),
+    0 0 0 0.25rem #fff,
+    0 0 0 0.75rem #1b1b1b;
+}
+/*
+ * Hover is the theme's (white with the button color as text and edge); it
+ * is repeated here so the meck palette link colors (white on dark cards)
+ * cannot override it on the no-JavaScript link.
+ */
+.rls .rls__play-button.usa-button--secondary:not(.rls__button--custom):hover,
+.rls .rls__play-button.usa-button--secondary:not(.rls__button--custom):active {
+  color: var(--meck-county-2020-poppy-red-adjusted, #d93838);
+  background-color: #fff;
+  box-shadow: inset 0 0 0 2px var(--meck-county-2020-poppy-red-adjusted, #d93838);
+}
+[data-rls-ready] .rls__facade {
+  cursor: pointer;
+}
+/*
+ * The whole poster plays (as in Responsive YouTube), so hovering anywhere
+ * on it gives the Play button its hover look, like the gallery's
+ * thumbnails.
+ */
+[data-rls-ready] .rls__facade:hover .rls__play-button.usa-button--secondary:not(.rls__button--custom) {
+  color: var(--meck-county-2020-poppy-red-adjusted, #d93838);
+  background-color: #fff;
+  box-shadow: inset 0 0 0 2px var(--meck-county-2020-poppy-red-adjusted, #d93838);
+}
+[data-rls-ready] .rls__facade:hover .rls__play-button.rls__button--custom {
+  color: var(--rls-btn-hover-fg);
+  background-color: var(--rls-btn-hover-bg);
+  box-shadow: inset 0 0 0 2px var(--rls-btn-hover-border);
+}
+/* A county color from the "Play button color" setting (ButtonStyles). */
+.rls .rls__play-button.rls__button--custom,
+.rls .rls__play-button.rls__button--custom:visited {
+  color: var(--rls-btn-fg);
+  background-color: var(--rls-btn-bg);
+}
+.rls .rls__play-button.rls__button--custom:hover,
+.rls .rls__play-button.rls__button--custom:active {
+  color: var(--rls-btn-hover-fg);
+  background-color: var(--rls-btn-hover-bg);
+  box-shadow: inset 0 0 0 2px var(--rls-btn-hover-border);
+}
+.rls__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin-top: 0.75rem;
+}
+.rls__controls:empty {
+  display: none;
+}
+/* Notice under the player (Responsive YouTube's notice; 1.4.1: only the
+   phone "use the player's play button" hint): a polite live region that is
+   empty, and takes no space, until Play. */
+.rls .rls__notice {
+  margin: 0.5rem 0 0;
+  padding: 0.375rem 0.75rem;
+  border-inline-start: 4px solid currentColor;
+  color: var(--rls-text);
+  font-weight: 700;
+  line-height: 1.5;
+}
+.rls .rls__notice:empty {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+/* 1.4.1: live channels and events. Ravnur's player starts a meeting that is
+   on air muted. Card text color (4.5:1 on every card style) and the card's
+   accent bar color (3:1, checked on save), both from the MeckNC palette. */
+.rls .rls__live-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0.375rem 0.75rem;
+  border-inline-start: 4px solid var(--rls-accent);
+  color: var(--rls-text);
+  font-size: var(--meck-type-small-size, 0.875rem);
+  line-height: 1.5;
+}
+.rls .rls__live-note .rls__icon {
+  flex: none;
+  margin-top: 0.125em;
+}
+
+/* Skip link and end marker: shown when focused. */
+.rls .rls__skip {
+  position: absolute;
+  z-index: 3;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  color: #fff;
+  background-color: #1b1b1b;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.rls .rls__skip:focus {
+  overflow: visible;
+  width: auto;
+  max-width: calc(100% - 1rem);
+  height: auto;
+  clip-path: none;
+  white-space: normal;
+  outline: 3px solid #fff;
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px #1b1b1b;
+}
+.rls .rls__end {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.rls .rls__end:focus {
+  position: static;
+  width: auto;
+  height: auto;
+  margin-top: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  clip-path: none;
+  color: var(--rls-text);
+}
+.rls__vh {
+  position: absolute !important;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.rls__print {
+  display: none;
+}
+
+/* Narrow columns (for example 3-column sections on small screens). */
+@container rls (max-width: 20rem) {
+  .rls .rls__play-button {
+    padding: 0.625rem 0.875rem;
+    font-size: var(--meck-type-small-size, 0.875rem);
+  }
+  .rls .rls__placeholder-title {
+    display: none;
+  }
+  .rls .rls__buttons .rls__button {
+    width: 100%;
+  }
+  .rls .rls__buttons > li {
+    width: 100%;
+  }
+}
+
+/*
+ * Sized by the video frame: the decorative title is cut to two lines (one
+ * in a very small frame) so it never runs into the button.
+ */
+@container rls-frame (max-width: 34rem) {
+  .rls .rls__placeholder-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+}
+@container rls-frame (max-width: 22rem) {
+  .rls .rls__placeholder-title {
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+}
+
+@media (forced-colors: active) {
+  .rls .rls__play-button,
+  .rls .rls__stop,
+  .rls .rls__buttons .rls__button,
+  .rls .rls__badge {
+    border: 2px solid ButtonText;
+  }
+  .rls .rls__play-button:focus-visible,
+  .rls a:focus-visible,
+  .rls button:focus-visible {
+    outline: 4px solid Highlight;
+  }
+  .rls__placeholder {
+    background: Canvas;
+  }
+  .rls__frame {
+    border: 1px solid CanvasText;
+  }
+  .rls.rls--loaded .rls__frame:focus-within {
+    outline: 4px solid Highlight;
+  }
+  .rls .rls__placeholder-title {
+    color: CanvasText;
+  }
+  .rls .rls__heading--bar::before {
+    background-color: CanvasText;
+  }
+}
+
+@media print {
+  .rls__frame,
+  .rls__controls,
+  .rls__skip,
+  .rls__buttons {
+    display: none !important;
+  }
+  .rls__print {
+    display: block;
+    color: #000;
+  }
+  .rls__print-url {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 1.3.0: CC badge and live status (1.3.3: switch, pop-out, theater   */
+/* removed).                                                           */
+/* ------------------------------------------------------------------ */
+
+.rls__stage {
+  position: relative;
+}
+/* Top row of the facade: placeholder title (left) and CC badge (right). */
+.rls__facade-top {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+/* With a badge, the title gives way (no badge: same width as 1.2.4). */
+.rls .rls__facade-top .rls__placeholder-title {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.rls .rls__cc {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0 0 0 auto;
+  padding: 0.2em 0.5em 0.2em 0.25em;
+  color: #fff;
+  border: 1px solid #fff;
+  border-radius: 4px;
+  background-color: rgb(27 27 27 / 0.88);
+  font-size: var(--meck-type-small-size, 0.875rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.rls .rls__cc-mark {
+  padding: 0 0.3em;
+  color: #1b1b1b;
+  border-radius: 2px;
+  background-color: #fff;
+  text-decoration: none;
+  letter-spacing: 0.04em;
+}
+.rls .rls__cc-text {
+  color: #fff;
+}
+@container rls-frame (max-width: 22rem) {
+  .rls .rls__cc-text {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .rls .rls__cc {
+    padding: 0.2em 0.25em;
+  }
+}
+
+.rls .rls__onair[hidden] {
+  display: none;
+}
+
+/* Automatic live status. */
+.rls .rls__onair {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0 0.5rem 0.75rem 0;
+  padding: 0.2em 0.6em;
+  color: #fff;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background-color: var(--meck-county-2020-purple, #211746);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.rls .rls__onair span {
+  color: #fff;
+}
+.rls .rls__onair--live {
+  background-color: var(--meck-county-2020-poppy-red-adjusted, #d93838);
+}
+/* Recorded (1.3.1): navy, hollow dot; the word "Recorded" carries it. */
+.rls .rls__onair--recorded .rls__dot {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.rls .rls__controls .rls__onair {
+  margin: 0;
+}
+.rls--dark .rls__onair {
+  border-color: #fff;
+}
+
+@media (forced-colors: active) {
+  .rls .rls__cc,
+  .rls .rls__onair {
+    border: 2px solid ButtonText;
+  }
+}
+
+/* 1.3.1: the no-JavaScript watch link is a plain text link. */
+.rls [data-rls-nojs][hidden] {
+  display: none;
+}
+
+/*
+ * 1.3.2: Stop inside the player, top right. Ravnur's own controls (play,
+ * volume, LIVE, captions, full screen) are on the bottom bar, so the top
+ * right corner is clear. Always visible while the player is loaded (touch
+ * screens have no hover) but small and translucent; hover and keyboard
+ * focus make it solid. The fill is dark enough over any video for the white
+ * text (at least 4.5:1 even over white video) and the white edge keeps the
+ * button shape visible over dark video (3:1 non-text contrast). 44px tall.
+ */
+.rls__player {
+  position: relative;
+}
+.rls__screen {
+  position: relative;
+}
+.rls .rls__stop {
+  position: absolute;
+  z-index: 3;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.25rem 0.75rem 0.25rem 0.5rem;
+  cursor: pointer;
+  color: #fff;
+  border: 2px solid rgb(255 255 255 / 0.9);
+  border-radius: 999px;
+  background-color: rgb(27 27 27 / 0.72);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.6);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+.rls .rls__stop span {
+  color: inherit;
+}
+.rls .rls__stop[hidden] {
+  display: none;
+}
+.rls .rls__screen:hover .rls__stop,
+.rls .rls__stop:hover,
+.rls .rls__stop:focus-visible {
+  background-color: #1b1b1b;
+}
+.rls .rls__stop:hover .rls__stop-label {
+  text-decoration: underline;
+}
+/* Two-tone ring: white with a dark edge reads over any video. */
+.rls .rls__stop:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #1b1b1b;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rls .rls__stop {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .rls .rls__stop {
+    color: ButtonText;
+    border-color: ButtonText;
+    background-color: ButtonFace;
+    forced-color-adjust: none;
+  }
+  .rls .rls__stop:focus-visible {
+    outline-color: Highlight;
+  }
+}
+@media print {
+  .rls .rls__stop {
+    display: none !important;
+  }
+}
+/* 1.3.2: live-only buttons (meeting agenda) hidden while not Live. */
+.rls .rls__buttons li[hidden] {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* 1.3.3                                                               */
+/* ------------------------------------------------------------------ */
+
+.rls [data-rls-live-only][hidden] {
+  display: none;
+}
+
+/*
+ * Overlay window: a native modal <dialog> (the page behind it is inert),
+ * styled like Responsive YouTube Gallery's .ryg-player: dark panel, white
+ * edge, 85% black backdrop, the player 16:9 and as large as the screen
+ * allows with room for the title bar and the details row.
+ */
+html.rls-scroll-lock {
+  overflow: hidden;
+}
+.rls .rls-player {
+  box-sizing: border-box;
+  width: min(100vw - 1rem, 72rem);
+  max-width: none;
+  max-height: calc(100dvh - 1rem);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: 0.25rem;
+  background: #1b1b1b;
+}
+.rls .rls-player::backdrop {
+  background: rgb(0 0 0 / 0.85);
+}
+.rls .rls-player__inner {
+  padding: 0.75rem 1rem 1rem;
+}
+.rls .rls-player__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+}
+.rls .rls-player .rls-player__title {
+  flex: 1 1 12rem;
+  margin: 0;
+  padding: 0;
+  color: #fff;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.rls .rls-player .rls__onair {
+  margin: 0;
+  border-color: #fff;
+}
+.rls .rls-player__frame {
+  position: relative;
+  overflow: hidden;
+  width: min(100%, calc((100dvh - 17rem) * 16 / 9));
+  min-width: min(100%, 16rem);
+  margin-inline: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--rls-radius, 12px);
+  background: #000;
+}
+.rls .rls-player__frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.rls .rls-player__details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  max-width: 60rem;
+  margin: 0.75rem auto 0;
+}
+.rls .rls-player p {
+  margin: 0;
+  color: #fff;
+  line-height: 1.5;
+}
+.rls .rls-player .rls__cc {
+  margin: 0;
+}
+.rls .rls-player .rls-player__notice {
+  max-width: 60rem;
+  margin: 0.75rem auto 0;
+  color: #fff;
+  font-size: 0.9375rem;
+}
+.rls .rls-player .rls-player__notice:empty {
+  margin: 0 auto;
+}
+/* 1.4.1: the live note in the dark overlay window (white on #1b1b1b). */
+.rls .rls-player .rls-player__live-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  max-width: 60rem;
+  margin: 0.75rem auto 0;
+  color: #fff;
+  font-size: var(--meck-type-small-size, 0.875rem);
+}
+.rls .rls-player .rls-player__live-note .rls__icon {
+  flex: none;
+  margin-top: 0.125em;
+}
+.rls .rls-player .rls-player__link,
+.rls .rls-player .rls-player__link:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rls .rls-player .rls-player__link:hover {
+  color: #dfe1e2;
+  text-decoration-thickness: 2px;
+}
+/* Close: the theme's button classes (default Primary on dark background). */
+.rls .rls-player .rls-player__close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.rls .rls-player .rls-player__close span {
+  color: inherit;
+}
+.rls .rls-player button.rls-player__close.rls__button--custom {
+  color: var(--rls-btn-fg);
+  background-color: var(--rls-btn-bg);
+  box-shadow: inset 0 0 0 2px var(--rls-btn-border);
+}
+.rls .rls-player button.rls-player__close.rls__button--custom:hover {
+  color: var(--rls-btn-hover-fg);
+  background-color: var(--rls-btn-hover-bg);
+  box-shadow: inset 0 0 0 2px var(--rls-btn-hover-border);
+}
+.rls .rls-player a:focus-visible,
+.rls .rls-player button:focus-visible,
+.rls .rls-player iframe:focus-visible {
+  outline: 0.25rem solid #73b3e7;
+  outline-offset: 0.25rem;
+  box-shadow: 0 0 0 2px #1b1b1b;
+}
+.rls .rls-player [hidden] {
+  display: none;
+}
+@media (forced-colors: active) {
+  .rls .rls-player {
+    border-color: CanvasText;
+  }
+}
+@media print {
+  .rls .rls-player {
+    display: none !important;
+  }
+}

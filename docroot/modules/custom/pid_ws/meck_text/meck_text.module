@@ -1,0 +1,30 @@
+<?php
+
+/**
+ * @file
+ * Meck Text: a Layout Builder text block.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\meck_text\StyleBook;
+
+/**
+ * Implements hook_help().
+ */
+function meck_text_help($route_name, RouteMatchInterface $route_match) {
+  if ($route_name === 'help.page.meck_text') {
+    return '<p>' . t('Meck Text is one Layout Builder block for formatted text. New blocks start in the Full HTML format. Headings, paragraphs, lists, links, quotes and tables use MeckNC Typography styles by default, with an option to use MeckNC Colors; wide tables scroll inside their own labelled box. Choose an optional background and text color from MeckNC Colors; text that would not be readable is refused. People with the "Use the Safe embed text format" permission can add HTTPS iframes from the allowed sites. On a page that still has Datum text blocks, the block form can preview one and copy its text into the Meck Text block; the Datum block is not changed. The block form has a "Watch how to update this component" video.') . '</p>';
+  }
+  return NULL;
+}
+
+/**
+ * Implements hook_modules_installed().
+ */
+function meck_text_modules_installed($modules, $is_syncing) {
+  if (!$is_syncing && in_array('meck_style_checker', $modules, TRUE)) {
+    StyleBook::sync();
+  }
+}

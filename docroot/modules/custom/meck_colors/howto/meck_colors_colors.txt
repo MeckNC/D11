@@ -1,0 +1,20 @@
+How to use the MeckNC Colors, Colors tab
+
+1. The Colors tab
+Hi there. This is the Colors tab of MeckNC Colors, under Appearance. It's where the county color groups live, and every color in them.
+
+2. Add a group or a color
+Use Add group to start a new set of brand colors, and Add color to add one color to a group. Each color gets six darker and six lighter shades, made for you.
+
+3. The site default group
+The site default group sets the main roles for this site, like primary, link and button colors. It also comes first in every color picker. Leave it as it is unless your site uses a different brand.
+
+4. Read the color list
+Each row shows the swatch, the name, the hex value and the CSS token. The Aa column shows whether white or black text passes on that color, and the contrast, with a AA or AAA badge.
+
+5. Order, edit and hide
+Drag a row to change the order, or use Show row weights. Edit opens a color, and Hide takes it out of the pickers. Hiding is safer than deleting, because pages that already use the color keep working.
+
+6. Save
+When you change the order or the default group, choose Save order and default group at the bottom. That's it for the Colors tab.
+

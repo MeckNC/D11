@@ -1,0 +1,10 @@
+<ul class="meckco-social-media-links">
+  {% for item in items %}
+    <li class="meckco-social-media-links-item">
+      <a class="meckco-social-media-links-item-link" href="{{ item.url }}" target="_blank">
+        {% include '@atoms/icon/icon-fa/icon-fa.twig' with {faIcon: item.icon, faStyle: 'brands', faSize: 'lg', classNames: 'meckco-circle-icon', title: item.title } only %}
+      </a>
+    </li>
+  {% endfor %}
+</ul>
+

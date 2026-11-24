@@ -1,0 +1,128 @@
+{#
+/**
+ * @file
+ * Staff directory.
+ *
+ * Groups (letter, job title or division) are headings one level below the
+ * block heading; each person's name is one level below that. When a person
+ * has an email address, the name is a mailto: link (the address itself is
+ * not shown). 1.1.2: a small Copy email button (shown by JavaScript) follows
+ * the name (1.1.5: pinned to the card's top-right corner by CSS), an optional LinkedIn icon link (1.1.7) sits right of it, and a Save contact link opens a vCard 3.0 from the signed /staff-directory/vcard route (1.1.6). The "Filter
+ * people" box is an ARIA 1.2 combobox with a listbox of suggested names. It
+ * filters only the people below (no site search). The tools are hidden
+ * without JavaScript, when everyone is shown in the default organization.
+ */
+#}
+{% set has_title = title is not empty %}
+{% set has_tools = show_filter or show_org or divisions %}
+{% set org_labels = {'name': 'Name (A to Z)'|t, 'title': 'Job title'|t, 'division': 'Division'|t} %}
+<section{{ attributes.addClass('sdir', 'sdir--' ~ display, has_linkedin ? 'sdir--has-li', background_class ?: 'sdir--bg-none', background_class)|without('id') }} id="{{ id }}"{% if bar_style %} style="{{ bar_style }}"{% endif %} data-sdir data-org="{{ org }}" data-sub="{{ sub_level }}" data-no-title="{{ 'No job title listed'|t }}" data-no-division="{{ 'No division listed'|t }}" data-other="{{ 'Other'|t }}"{% if has_title %} aria-labelledby="{{ id }}-t"{% else %} aria-label="{{ 'Staff directory'|t }}"{% endif %}>
+  <div class="sdir__wrap">
+    {% if has_title %}
+      <div class="sdir__head{{ 'meckco-heading-text-align--center' in heading_classes ? ' sdir__head--center' }}">
+        <{{ title_level }} id="{{ id }}-t" class="sdir__title{{ heading_classes ? ' ' ~ heading_classes }}">{{ title }}</{{ title_level }}>
+      </div>
+    {% endif %}
+    {% if intro %}<p class="sdir__intro">{{ intro|nl2br }}</p>{% endif %}
+    {% if has_tools %}
+      <div class="sdir__tools{{ show_filter ? ' sdir__tools--filter' }}" data-sdir-tools hidden>
+        {% if show_filter %}
+          <div class="sdir__field sdir__field--filter">
+            <label class="sdir__label" for="{{ id }}-q">{{ filter_label }}</label>
+            {% if filter_hint %}<p class="sdir__hint" id="{{ id }}-qh">{{ filter_hint }}</p>{% endif %}
+            <div class="sdir__combo">
+              <input class="sdir__input" type="text" id="{{ id }}-q" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="{{ id }}-lb"{% if filter_hint %} aria-describedby="{{ id }}-qh"{% endif %} autocomplete="off" autocapitalize="off" spellcheck="false" data-sdir-q>
+              <button type="button" class="usa-button usa-button--outline sdir__clear" data-sdir-clear hidden>{{ 'Clear filter'|t }}</button>
+              <ul class="sdir__listbox" id="{{ id }}-lb" role="listbox" aria-label="{{ 'Suggested people'|t }}" data-sdir-lb hidden></ul>
+            </div>
+          </div>
+        {% endif %}
+        {% if show_org %}
+          <div class="sdir__field">
+            <label class="sdir__label" for="{{ id }}-o">{{ 'Organize by'|t }}</label>
+            <select class="sdir__select" id="{{ id }}-o" data-sdir-org>
+              {% for key, label in org_labels %}<option value="{{ key }}"{{ key == org ? ' selected' }}>{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+        {% endif %}
+        {% if divisions %}
+          <div class="sdir__field">
+            <label class="sdir__label" for="{{ id }}-dv">{{ 'Division'|t }}</label>
+            <select class="sdir__select" id="{{ id }}-dv" data-sdir-div>
+              <option value="">{{ 'All divisions'|t }}</option>
+              {% for key, label in divisions %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+    <p class="sdir__status" data-sdir-count>{{ count_text }}</p>
+    <p class="sdir-vh" role="status" data-sdir-say></p>
+    {% if letters %}
+      <nav class="sdir__az" aria-label="{{ 'Last names A to Z'|t }}" data-sdir-az data-none="{{ '(no names)'|t }}"{% if org != 'name' %} hidden{% endif %}>
+        <ul class="sdir__az-list">
+          {% for l in letters %}
+            <li data-letter="{{ l.letter }}" data-anchor="{{ l.anchor }}" data-label="{{ l.label }}">{% if l.on %}<a href="#{{ l.anchor }}">{{ l.label }}</a>{% else %}<span class="sdir__az-off">{{ l.label }}<span class="sdir-vh"> {{ '(no names)'|t }}</span></span>{% endif %}</li>
+          {% endfor %}
+        </ul>
+      </nav>
+    {% endif %}
+    <div class="sdir__groups" data-sdir-groups>
+      {% for g in groups %}
+        <div class="sdir__group" data-sdir-group>
+          <{{ sub_level }} class="sdir__group-title" id="{{ g.anchor }}" tabindex="-1">{{ g.label }}</{{ sub_level }}>
+          <ul class="sdir__list" aria-labelledby="{{ g.anchor }}">
+            {% for p in g.people %}
+              <li class="sdir__person" id="{{ id }}-p{{ p.id }}" data-sdir-item data-id="{{ p.id }}" data-name="{{ p.name }}" data-sort="{{ p.sort }}" data-letter="{{ p.letter }}" data-title="{{ p.title }}" data-title-key="{{ p.title_key }}" data-division="{{ p.division }}" data-division-key="{{ p.division_key }}" data-text="{{ p.text }}">
+                {% if p.photo or display == 'cards' %}
+                  <div class="sdir__pic">
+                    {% if p.photo %}
+                      {#- 1.1.9: the photo opens a single-image lightbox. Without JavaScript (or <dialog>) this is a plain link to the full image; staff-directory.js turns it into a button. The thumbnail's alt is empty inside the control so the name is just "View larger photo of NAME"; the dialog image carries the real alt text. -#}
+                      <a class="sdir__zoom" href="{{ p.photo.zoom.src }}" data-sdir-zoom data-alt="{{ p.photo.zoom.alt }}" data-zoom-name="{{ p.name }}" data-zoom-title="{{ p.title }}"{% if p.photo.zoom.width %} data-w="{{ p.photo.zoom.width }}" data-h="{{ p.photo.zoom.height }}"{% endif %}><img class="sdir__photo" src="{{ p.photo.src }}"{% if p.photo.position %} style="object-position: {{ p.photo.position }}"{% endif %}{% if p.photo.srcset %} srcset="{{ p.photo.srcset }}" sizes="6rem"{% endif %} alt=""{% if p.photo.width %} width="{{ p.photo.width }}" height="{{ p.photo.height }}"{% endif %} loading="lazy" decoding="async"><span class="sdir-vh">{{ 'View larger photo of @name'|t({'@name': p.name}) }}</span></a>
+                    {% else %}
+                      <span class="sdir__initials" aria-hidden="true">{{ p.initials }}</span>
+                    {% endif %}
+                  </div>
+                {% endif %}
+                <div class="sdir__body">
+                  <div class="sdir__name-row">
+                    {#- 1.1.5: the Copy email button follows the name in the markup (and tab order); CSS pins it to the card's top-right corner. -#}
+                    <{{ sub2_level }} class="sdir__name">{% if p.email %}<a class="sdir__name-link" href="mailto:{{ p.email }}">{{ p.name }}<span class="sdir-vh">, {{ 'email'|t }}</span></a>{% else %}{{ p.name }}{% endif %}</{{ sub2_level }}>
+                    {%- if p.email %}<button type="button" class="sdir__copy" data-sdir-copy="{{ p.email }}" hidden><span class="sdir__copy-icon sdir__copy-icon--copy" aria-hidden="true"><span class="fa-solid fa-copy"></span></span><span class="sdir__copy-icon sdir__copy-icon--done" aria-hidden="true"><span class="fa-solid fa-check"></span></span><span class="sdir-vh">{{ 'Copy email for @name'|t({'@name': p.name}) }}</span></button>{% endif %}
+                  </div>
+                  {% if p.title %}<p class="sdir__job">{{ p.title }}</p>{% endif %}
+                  {% if p.division or p.department or p.location or p.phone %}
+                    <dl class="sdir__facts">
+                      {% if p.division %}<div class="sdir__fact sdir__fact--division"><dt>{{ 'Division'|t }}</dt><dd>{{ p.division }}</dd></div>{% endif %}
+                      {% if p.department %}<div class="sdir__fact"><dt>{{ 'Department'|t }}</dt><dd>{{ p.department }}</dd></div>{% endif %}
+                      {% if p.location %}<div class="sdir__fact"><dt>{{ 'Location'|t }}</dt><dd>{{ p.location }}</dd></div>{% endif %}
+                      {% if p.phone %}<div class="sdir__fact sdir__fact--phone"><dt>{{ 'Phone'|t }}</dt><dd>{% if p.tel %}<a href="tel:{{ p.tel }}">{{ p.phone }}<span class="sdir-vh">, {{ p.name }}</span></a>{% else %}{{ p.phone }}{% endif %}</dd></div>{% endif %}
+                    </dl>
+                  {% endif %}
+                </div>
+                {#- 1.1.7: the LinkedIn link sits on the same bottom row, right of Save contact. 1.1.8: the mark is Font Awesome's fa-brands fa-linkedin from the meck theme (the blue square with a knocked-out "in"), colored #0A66C2. Themes without meck/icon-fa get the same mark as inline SVG so the link is never empty. -#}
+                {% if p.vcard or p.linkedin %}<p class="sdir__save-wrap{{ p.linkedin ? ' sdir__save-wrap--li' }}">
+                  {%- if p.vcard %}<a class="usa-button usa-button--secondary sdir__save" href="{{ p.vcard }}"><span class="fa-solid fa-address-card" aria-hidden="true"></span><span>{{ 'Save contact'|t }}</span><span class="sdir-vh"> {{ 'for @name'|t({'@name': p.name}) }}</span></a>{% endif %}
+                  {%- if p.linkedin %}<a class="sdir__li" href="{{ p.linkedin }}" target="_blank" rel="noopener noreferrer" title="{{ 'LinkedIn profile for @name (opens in a new tab)'|t({'@name': p.name}) }}">{% if fa_icons %}<span class="sdir__li-icon fa-brands fa-linkedin" aria-hidden="true"></span>{% else %}<svg class="sdir__li-mark" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="3.2" fill="#0A66C2"/><path fill="#fff" d="M3.6 9h3.6v11.4H3.6zM5.4 3.3a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2zM9.3 9h3.45v1.56h.05c.48-.91 1.66-1.87 3.42-1.87 3.65 0 4.33 2.4 4.33 5.53v6.18h-3.6v-5.48c0-1.31-.02-2.99-1.82-2.99-1.83 0-2.1 1.42-2.1 2.9v5.57H9.3z"/></svg>{% endif %}<span class="sdir-vh">{{ 'LinkedIn profile for @name (opens in a new tab)'|t({'@name': p.name}) }}</span></a>{% endif -%}
+                </p>{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endfor %}
+    </div>
+    <p class="sdir__none" data-sdir-none hidden>{{ no_match }}</p>
+    {% if has_photos %}
+      {#- 1.1.9: one lightbox per block, filled by staff-directory.js when a photo is chosen. -#}
+      <dialog class="sdir__lightbox" data-sdir-lightbox aria-labelledby="{{ id }}-lb-cap">
+        <button type="button" class="usa-button sdir__lb-close" data-sdir-lb-close>{% if fa_icons %}<span class="sdir__lb-x fa-solid fa-xmark" aria-hidden="true"></span>{% else %}<svg class="sdir__lb-x" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M5.3 3.9 12 10.6l6.7-6.7 1.4 1.4-6.7 6.7 6.7 6.7-1.4 1.4-6.7-6.7-6.7 6.7-1.4-1.4 6.7-6.7-6.7-6.7z"/></svg>{% endif %}<span class="sdir__lb-close-text">{{ 'Close'|t }}</span></button>
+        <figure class="sdir__lb-figure" data-sdir-lb-figure>
+          <figcaption class="sdir__lb-cap" id="{{ id }}-lb-cap"><span class="sdir__lb-name" data-sdir-lb-name></span><span class="sdir-vh" data-sdir-lb-sep>, </span><span class="sdir__lb-title" data-sdir-lb-title></span></figcaption>
+        </figure>
+      </dialog>
+    {% endif %}
+    {% if more %}
+      <p class="sdir__buttons"><a class="{{ more.classes|join(' ') }}"{% if more.style %} style="{{ more.style }}"{% endif %} href="{{ more.url }}">{{ more.text }}</a></p>
+    {% endif %}
+  </div>
+</section>

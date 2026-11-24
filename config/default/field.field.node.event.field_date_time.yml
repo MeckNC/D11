@@ -1,0 +1,26 @@
+uuid: dad8a961-300b-425a-9f60-1ec25b5e1ab4
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_date_time
+    - node.type.event
+  module:
+    - datetime_range
+id: node.event.field_date_time
+field_name: field_date_time
+entity_type: node
+bundle: event
+label: 'Time Range'
+description: ''
+required: false
+translatable: false
+default_value:
+  -
+    default_date_type: now
+    default_date: now
+    default_end_date_type: now
+    default_end_date: now
+default_value_callback: ''
+settings: {  }
+field_type: daterange

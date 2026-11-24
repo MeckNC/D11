@@ -1,0 +1,101 @@
+.datum-placeholder {
+  border: 1px solid;
+  padding: 1rem;
+  background-color: $meckco-disabled-color;
+  color: $meckco-color-text-dark-bg;
+  min-height: px-to-rem(50);
+
+  &.meckco-text-color-black {
+    background-color: white;
+    color: $meckco-color-text;
+  }
+
+  &.meckco-text-color-adjusted-cool-gray {
+    background-color: white;
+    color: $meckco-color-text-adjusted;
+  }
+
+  &.meckco-text-color-white {
+    background-color: $meckco-secondary-color-logo-blue;
+    color: white;
+  }
+
+  &.bg-meckco-primary-color-teal {
+    background-color: $meckco-primary-color-teal;
+  }
+
+  &.bg-meckco-primary-color-purple {
+    background-color: $meckco-primary-color-purple;
+  }
+
+  &.bg-meckco-primary-color-poppy-red {
+    background-color: $meckco-primary-color-poppy-red;
+    color: black;
+  }
+
+  &.bg-meckco-primary-color-poppy-red-adjusted {
+    background-color: $meckco-primary-color-poppy-red-adjusted;
+  }
+
+  &.bg-meckco-secondary-color-cool-gray {
+    background-color: $meckco-secondary-color-cool-gray;
+    color: black;
+  }
+
+  &.bg-meckco-secondary-color-gold {
+    background-color: $meckco-secondary-color-gold;
+    color: black;
+  }
+
+  &.bg-meckco-secondary-color-blue {
+    background-color: $meckco-secondary-color-blue;
+    color: black;
+  }
+
+  &.bg-meckco-secondary-color-green {
+    background-color: $meckco-secondary-color-green;
+    color: black;
+  }
+
+  &.bg-meckco-secondary-color-logo-blue {
+    background-color: $meckco-secondary-color-logo-blue;
+  }
+
+  &.bg-meckco-gradient-color-teal {
+    background: $meckco-gradient-color-teal;
+  }
+
+  &.bg-meckco-gradient-color-gray {
+    background: $meckco-gradient-color-gray;
+  }
+
+  &.bg-meckco-gradient-color-purple {
+    background: $meckco-gradient-color-purple;
+  }
+
+  &.bg-meckco-gradient-color-red {
+    background: $meckco-gradient-color-red;
+  }
+
+  &.bg-meckco-gradient-color-gold {
+    background: $meckco-gradient-color-gold;
+  }
+
+  &.bg-meckco-gradient-color-green {
+    background: $meckco-gradient-color-green;
+  }
+
+  &.bg-meckco-gradient-color-blue {
+    background: $meckco-gradient-color-blue;
+  }
+
+  &.bg-meckco-color-overlay-gray {
+    background-color: $bg-meckco-color-overlay-gray;
+    color: black;
+  }
+
+  &.bg-meckco-color-faded-purple {
+    background-color: $bg-meckco-color-faded-purple;
+    color: black;
+  }
+}

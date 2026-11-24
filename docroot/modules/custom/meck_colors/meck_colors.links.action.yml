@@ -1,0 +1,10 @@
+meck_colors.add_group:
+  route_name: entity.meck_color_group.add_form
+  title: 'Add group'
+  appears_on:
+    - meck_colors.overview
+meck_colors.add_color:
+  route_name: entity.meck_color.add_form
+  title: 'Add color'
+  appears_on:
+    - meck_colors.overview

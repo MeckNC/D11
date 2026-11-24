@@ -1,0 +1,24 @@
+<div class="meckco-content-type-header meckco-content-type-header--news">
+  {% include '@atoms/subheading/subheading.twig' with {heading:1, text: title, classNames: 'meckco-content-type-header-field meckco-content-type-header-field--title'} %}
+  {% if published_date %}
+    {% include '@atoms/content-field/date/date.twig' with {date: published_date } only %}
+  {% endif %}
+
+  {% if facilities %}
+    <div class="meckco-content-type-header-field meckco-content-type-header-field--facility">
+      <span>Facility: </span>
+      {% for item in facilities %}
+        {% if loop.index == 1 %}
+          <span>{{ item.facility }}</span>
+        {% else %}
+          <span>, {{ item.facility }}</span>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if image %}
+    {% set image = (image and image.0) ? image|merge({rendered: image.0}) : image %}
+    {% include '@atoms/image/image.twig' with image only %}
+  {% endif %}
+</div>

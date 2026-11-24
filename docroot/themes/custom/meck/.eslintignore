@@ -1,0 +1,5 @@
+**/*.min.js
+**/*.stories.js
+**/*.component.js
+**/*.schema.js
+**/*.section.js

@@ -1,0 +1,125 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Responsive YouTube gallery
+status: stable
+description: 'Accessible YouTube video gallery: grid, featured player with a list, or carousel (WAI-ARIA APG carousel pattern, no automatic rotation). Click-to-load youtube-nocookie players that play in place or in a native <dialog>. Without JavaScript every video is a link to YouTube.'
+props:
+  type: object
+  required:
+    - items
+    - label
+  properties:
+    gallery_id:
+      type: string
+      title: Stable HTML id prefix
+      description: 'Pass a value that is stable across render caching so ids stay unique per page.'
+    label:
+      type: string
+      title: Accessible name
+      description: 'Names the video list, the carousel region and the player dialog. Required.'
+    layout:
+      type: string
+      enum: [grid, featured, carousel]
+      default: grid
+    player:
+      type: string
+      title: Where videos play
+      enum: [dialog, inline]
+      default: dialog
+    items:
+      type: array
+      title: Videos
+      items:
+        type: object
+        required: [title, embed_url, watch_url]
+        properties:
+          title: { type: string, title: 'Video title (names the Play button and the iframe)' }
+          description: { type: string }
+          embed_url: { type: string, title: 'youtube-nocookie embed URL' }
+          watch_url: { type: string, title: 'YouTube watch URL (no-JS fallback)' }
+          playlist: { type: boolean }
+          transcript_url: { type: string }
+          eager: { type: boolean }
+          cc: { type: boolean, title: 'Show the CC badge and Captions tag' }
+          tags:
+            type: array
+            title: 'YouTube tags to show (plain text, already capped)'
+            items: { type: string }
+          length:
+            type: object
+            title: 'Video length (from the YouTube Data API)'
+            properties:
+              clock: { type: string, title: 'h:mm:ss or m:ss' }
+              words: { type: string, title: 'Spoken length, e.g. 4 minutes 32 seconds' }
+              seconds: { type: integer }
+          thumb:
+            type: object
+            properties:
+              src: { type: string }
+              srcset: { type: string }
+              sizes: { type: string }
+              small: { type: string }
+              width: { type: integer }
+              height: { type: integer }
+    columns:
+      type: object
+      properties:
+        narrow: { type: integer, minimum: 1, maximum: 4 }
+        medium: { type: integer, minimum: 1, maximum: 4 }
+        wide: { type: integer, minimum: 1, maximum: 4 }
+    carousel:
+      type: object
+      properties:
+        per_view_narrow: { type: integer, minimum: 1, maximum: 4 }
+        per_view_medium: { type: integer, minimum: 1, maximum: 4 }
+        per_view_wide: { type: integer, minimum: 1, maximum: 4 }
+        loop: { type: boolean }
+        picker: { type: boolean }
+    show_descriptions:
+      type: boolean
+      default: true
+    heading_level:
+      type: string
+      enum: [h2, h3, h4, h5, h6, p]
+      default: h3
+    theme:
+      type: string
+      description: 'Theme accent name, or block for a palette pick (its color is --meck-block-accent in block_style, 1.6.0).'
+      enum: [primary-color-purple, primary-color-teal, text-color-black, block]
+      default: primary-color-purple
+    block_style:
+      type: string
+      description: 'Inline --meck-block-accent for a palette pick only (1.6.0), or empty.'
+    buttons:
+      type: object
+      title: Text buttons
+      description: 'Per group (carousel, stop, player): meck button classes and color custom properties from ButtonStyles.'
+      additionalProperties:
+        type: object
+        properties:
+          classes:
+            type: array
+            items: { type: string }
+          style:
+            type: string
+    play:
+      type: object
+      title: Play buttons
+      description: 'Classes for the Play pills (site Primary button) and the --ryg-play-* custom properties, from VideoGalleryBuilder::play().'
+      properties:
+        classes:
+          type: array
+          items: { type: string }
+        style:
+          type: string
+    corners:
+      type: string
+      title: Corner style
+      enum: [rounded, square]
+      default: rounded
+    extra_classes:
+      type: array
+      items: { type: string }
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once

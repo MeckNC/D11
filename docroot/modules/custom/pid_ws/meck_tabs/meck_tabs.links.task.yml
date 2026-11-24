@@ -1,0 +1,5 @@
+meck_tabs.settings:
+  title: 'Meck Tabs settings'
+  route_name: meck_tabs.settings
+  base_route: system.themes_page
+  weight: 21

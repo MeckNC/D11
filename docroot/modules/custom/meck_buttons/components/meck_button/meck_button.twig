@@ -1,0 +1,34 @@
+{#
+/**
+ * @file
+ * Meck button SDC (meck_buttons:meck_button).
+ *
+ * The one copy of the Meck button markup. templates/meck-button.html.twig
+ * (the meck_button render element and the Twig include) renders this
+ * component; Drupal Canvas places it directly.
+ *
+ * Props: label, url, button_type, disabled, style, tone (see
+ * meck_button.component.yml). attributes: (optional) more HTML attributes.
+ *
+ * The data-component-id attribute that core adds to every component is
+ * removed, so the HTML is the same as before the SDC.
+ */
+#}
+{{ attach_library('meck_buttons/buttons') }}
+{%- set style = style in ['solid', 'white'] ? style : 'solid' -%}
+{%- set tone = tone in ['blue', 'green', 'teal', 'purple', 'orange', 'gold'] ? tone : 'blue' -%}
+{%- set attributes = (attributes ?? null) ?: create_attribute() -%}
+{%- set attributes = attributes.removeAttribute('data-component-id').addClass(['meck-button', 'meck-button--' ~ style, 'meck-button--' ~ tone]) -%}
+{%- if url -%}
+  {%- if disabled|default(false) -%}
+    {%- set attributes = attributes.removeAttribute('href').setAttribute('role', 'link').setAttribute('aria-disabled', 'true').setAttribute('tabindex', '-1') -%}
+  {%- else -%}
+    {%- set attributes = attributes.setAttribute('href', url) -%}
+  {%- endif -%}
+<a{{ attributes }}>{{ label }}</a>
+{%- else -%}
+  {%- if disabled|default(false) -%}
+    {%- set attributes = attributes.setAttribute('disabled', true) -%}
+  {%- endif -%}
+<button{{ attributes.setAttribute('type', button_type in ['submit', 'reset'] ? button_type : 'button') }}>{{ label }}</button>
+{%- endif -%}

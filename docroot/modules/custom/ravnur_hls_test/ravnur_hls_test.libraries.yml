@@ -1,0 +1,20 @@
+hlsjs:
+  version: '1.5.20'
+  license:
+    name: Apache-2.0
+    url: https://github.com/video-dev/hls.js/blob/master/LICENSE
+    gpl-compatible: true
+  js:
+    js/hls.min.js: { minified: true, preprocess: false }
+test:
+  version: VERSION
+  css:
+    component:
+      css/ravnur-hls-test.css: {}
+  js:
+    js/ravnur-hls-test.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once
+    - ravnur_hls_test/hlsjs

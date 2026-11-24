@@ -1,0 +1,266 @@
+// Gradient Hero (meck_gradient_hero 1.1.1).
+//
+// 1.1.0: the solid bright blue block is replaced by the chosen MeckNC Colors
+// gradient (meck_colors 1.1.4: Dark Blue, Dark Gold, Dark Green, Dark Teal,
+// Dark Purple, Dark Orange) on the left or right, per the Figma Hero panels
+// (node 15:1265). The block sets two custom properties inline, each a
+// meck_colors token: --meck-gradient-hero-bg (such as
+// var(--meck-gradient-dark-blue-left) or -right) and
+// --meck-gradient-hero-solid (such as var(--meck-gradient-dark-blue-solid),
+// under the text). Without them the hero uses the Dark Blue tokens, left.
+// White text on every solid color is 6.27:1 or more (Dark Orange is the
+// lightest).
+//
+// This file holds no color or gradient values: every color and gradient is
+// a meck_colors token, and the fades into the photo use the meck_colors
+// .meck-gradient-fade helper (on the media wrapper).
+//
+// Phone: the photo stacks above a block in the solid color. Wide screens:
+// the gradient lies over the photo, and a solid block of the same color
+// sits under the text column, so text is never on the photo alone.
+//
+// Compile with Sass 1.69.5 (see README.md).
+
+$gradient: var(--meck-gradient-hero-bg, var(--meck-gradient-dark-blue-left));
+$solid: var(--meck-gradient-hero-solid, var(--meck-gradient-dark-blue-solid));
+$navy: var(--meck-county-2027-navy);
+$white: var(--meck-county-2027-white);
+$font: var(--meck-theme-roboto, var(--meck-font-roboto-stack, Roboto, "Helvetica Neue", Arial, sans-serif));
+$max: 1200px;
+$bp: 1024px; // The theme's desktop breakpoint.
+$band: 28.5rem; // Wide-screen band height (1.0.7 hero).
+$copy: 36rem; // Text column width (1.0.7 hero).
+// Inner edge of the solid block on wide screens: the text column plus room,
+// measured from the centered 1200px container (as the 1.0.7 scrim).
+$block-edge: max(39rem, calc(50% - #{$max} / 2 + 39rem));
+
+@mixin desktop {
+  @media (min-width: $bp) { @content; }
+}
+
+.meck-gradient-hero {
+  // Full bleed inside a width-limited Layout Builder section.
+  position: relative;
+  box-sizing: border-box;
+  width: 100vw;
+  max-width: none;
+  margin-inline: calc(50% - 50vw);
+  margin-block: 0;
+  background-color: $solid;
+  color: $white;
+  font-family: $font;
+}
+
+.meck-gradient-hero__media {
+  position: relative;
+  overflow: hidden;
+
+  // Phone: a slight shade of the solid color at the bottom of the photo,
+  // into the text block below (decorative; meck_colors fade helper).
+  &::after {
+    --meck-gradient-fade-color: #{$solid};
+    --meck-gradient-fade-strength: 55%;
+    --meck-gradient-fade-from: 0%;
+    --meck-gradient-fade-to: 45%;
+    position: absolute;
+    inset: 0;
+    background: var(--meck-gradient-fade-up);
+    content: "";
+    pointer-events: none;
+  }
+}
+
+.meck-gradient-hero__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center 40%;
+}
+
+.meck-gradient-hero__panel {
+  position: relative;
+  background-color: $solid;
+}
+
+.meck-gradient-hero__inner {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: $max;
+  margin-inline: auto;
+  padding: 1.6rem 1rem 1.85rem;
+}
+
+.meck-gradient-hero__title {
+  margin: 0 0 0.85rem;
+  color: $white;
+  font-family: $font;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.meck-gradient-hero__summary {
+  margin: 0 0 1.5rem;
+  color: $white;
+  font-size: 1rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.meck-gradient-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+// White Meck button: white fill, navy label (meck_buttons blue tone).
+.meck-gradient-hero .meck-gradient-hero__button {
+  // meck_buttons keeps the 50px minimum height (44px target or more).
+  width: 100%;
+  border-color: $white;
+}
+
+// White hover is the blue tone fill; a white edge keeps it visible on
+// every gradient color.
+.meck-gradient-hero .meck-gradient-hero__button:hover {
+  border-color: $white;
+}
+
+// Focus: the meck_buttons ring with its colors swapped, so the part that
+// touches the gradient is white (6.27:1 or more on every solid color) and
+// a 2px navy ring separates it from the white button (16:1 on white).
+.meck-gradient-hero .meck-gradient-hero__button.meck-button:focus-visible {
+  outline: 2px solid $white;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px $navy;
+}
+
+// The extlink icon, if the site adds one, stays with the last word.
+.meck-gradient-hero__button .meck-ext-nobreak {
+  white-space: nowrap;
+}
+
+@include desktop {
+  .meck-gradient-hero__inner {
+    padding: 3.5rem 1.5rem;
+  }
+
+  .meck-gradient-hero__title {
+    margin-bottom: 0.7rem;
+    font-size: 2.75rem;
+  }
+
+  .meck-gradient-hero__summary {
+    margin-bottom: 1.6rem;
+    font-size: 1.05rem;
+  }
+
+  .meck-gradient-hero__title,
+  .meck-gradient-hero__summary,
+  .meck-gradient-hero__actions {
+    max-width: $copy;
+  }
+
+  .meck-gradient-hero .meck-gradient-hero__button {
+    width: auto;
+  }
+
+  // Right side: the text column sits at the right of the container.
+  .meck-gradient-hero--right {
+    .meck-gradient-hero__title,
+    .meck-gradient-hero__summary,
+    .meck-gradient-hero__actions {
+      margin-inline-start: auto;
+    }
+  }
+
+  // No photo: the gradient over its own solid color.
+  .meck-gradient-hero--no-image .meck-gradient-hero__panel {
+    background-color: $solid;
+    background-image: $gradient;
+  }
+
+  // Photo fills the band. Over it: a solid block in the gradient's solid
+  // color under the text column that fades into the photo beyond it
+  // (::before), then the Figma gradient (::after).
+  .meck-gradient-hero--has-image {
+    min-height: $band;
+
+    .meck-gradient-hero__media {
+      position: absolute;
+      inset: 0;
+
+      &::before {
+        --meck-gradient-fade-color: #{$solid};
+        --meck-gradient-fade-strength: 100%;
+        --meck-gradient-fade-from: #{$block-edge};
+        --meck-gradient-fade-to: calc(#{$block-edge} + 8rem);
+        position: absolute;
+        inset: 0;
+        background: var(--meck-gradient-fade-left);
+        content: "";
+        pointer-events: none;
+      }
+
+      &::after {
+        background: $gradient;
+      }
+    }
+
+    &.meck-gradient-hero--right .meck-gradient-hero__media::before {
+      background: var(--meck-gradient-fade-right);
+    }
+
+    .meck-gradient-hero__image {
+      height: 100%;
+      aspect-ratio: auto;
+      object-position: 70% center;
+    }
+
+    &.meck-gradient-hero--right .meck-gradient-hero__image {
+      object-position: 30% center;
+    }
+
+    .meck-gradient-hero__panel {
+      z-index: 1;
+      display: flex;
+      min-height: $band;
+      align-items: center;
+      background: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meck-gradient-hero,
+  .meck-gradient-hero * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .meck-gradient-hero__media::before,
+  .meck-gradient-hero__media::after {
+    display: none;
+  }
+
+  .meck-gradient-hero .meck-gradient-hero__panel {
+    background: Canvas;
+    background-image: none;
+    color: CanvasText;
+  }
+
+  .meck-gradient-hero__title,
+  .meck-gradient-hero__summary {
+    color: CanvasText;
+  }
+
+  .meck-gradient-hero .meck-gradient-hero__button {
+    border-color: ButtonText;
+  }
+}

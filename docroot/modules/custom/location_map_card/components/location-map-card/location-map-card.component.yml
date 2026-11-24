@@ -1,0 +1,37 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: 'Location and map card'
+status: stable
+description: 'One location: address, Get directions button, Hours and Contact, an optional embedded Google map or map image with a text description, and optional parking, transit and accessibility sections.'
+props:
+  type: object
+  required: [id, street]
+  properties:
+    id: { type: string }
+    title: { type: string }
+    title_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    heading_classes: { type: string }
+    sub_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    intro: { type: string }
+    block_style:
+      type: string
+      description: 'Inline --meck-block-* variables for non-default palette picks only (theme-independent roles), or empty.'
+    background_class: { type: string }
+    layout: { type: string, enum: ['left', 'top', 'none'] }
+    name: { type: string }
+    street: { type: string }
+    city: { type: string }
+    phone: { type: ['object', 'null'], description: 'text, hint, href (tel:)' }
+    email: { type: string }
+    map: { type: ['object', 'null'], description: 'Map image: src, srcset, width, height, alt' }
+    gmap: { type: ['object', 'null'], description: 'Embedded Google map: src, title, click_to_load, button_classes, button_style' }
+    hours: { type: array, description: 'Rows: days, time (AP Style text)' }
+    hours_notes: { type: array, items: { type: string } }
+    hours_more: { type: string, description: 'More hours information link URL' }
+    contact_more: { type: ['object', 'null'], description: 'url, text' }
+    map_description: { type: string }
+    buttons: { type: array, description: 'text, url, classes, style, new_tab, sr' }
+    parking: { type: array, items: { type: string } }
+    routes: { type: array, items: { type: string } }
+    transit: { type: array, items: { type: string } }
+    transit_link: { type: ['object', 'null'], description: 'url, text' }
+    accessibility: { type: array, items: { type: string } }

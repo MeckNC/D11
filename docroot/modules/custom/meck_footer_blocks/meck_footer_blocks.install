@@ -1,0 +1,48 @@
+<?php
+
+/**
+ * @file
+ * Updates for the Meck footer blocks module.
+ */
+
+/**
+ * Seeds local footer contact and updates placements using the old defaults.
+ */
+function meck_footer_blocks_update_10001(): void {
+  $blocks = \Drupal::entityTypeManager()->getStorage('block');
+  $placements = $blocks->loadByProperties([
+    'theme' => 'meck_uswds',
+    'plugin' => 'meck_office_location',
+  ]);
+
+  if (!$placements && \Drupal::service('theme_handler')->themeExists('meck_uswds')) {
+    $source = new \Drupal\Core\Config\FileStorage(__DIR__ . '/config/optional');
+    $config = $source->read('block.block.meck_uswds_footer_contact');
+    if (!$blocks->load($config['id'])) {
+      $blocks->create($config)->save();
+    }
+  }
+
+  foreach ($placements as $block) {
+    $plugin = $block->getPlugin();
+    $settings = $plugin->getConfiguration();
+    $defaults = $plugin->defaultConfiguration();
+    $old = $defaults;
+    $old['locations'][0]['label'] = 'Business Office';
+    $old['locations'][1] = $defaults['locations'][2];
+
+    $changed = FALSE;
+    $fields = array_flip(['title', 'locations', 'hours_label', 'hours', 'contact_label', 'phone', 'email']);
+    if (array_intersect_key($settings, $fields) == array_intersect_key($old, $fields)) {
+      $plugin->setConfiguration(['locations' => $defaults['locations']] + $settings);
+      $changed = TRUE;
+    }
+    if ($block->getRegion() === 'sidebar') {
+      $block->setRegion('footer_about');
+      $changed = TRUE;
+    }
+    if ($changed) {
+      $block->save();
+    }
+  }
+}

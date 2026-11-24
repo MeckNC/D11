@@ -1,0 +1,58 @@
+# Meck Service card (meck_uswds) as a core Single Directory Component, so
+# Drupal Canvas lists it. It only composes meck_uswds:meck_card with
+# modifier service, so the card markup has one copy. The services_search
+# results block and services_listing view templates render this component.
+#
+# This is the div variant of the service card. The node view mode
+# result_card_content_cta keeps its own <article> template
+# (templates/content/node--service--result-card-content-cta.html.twig),
+# because it prints field render arrays and Drupal attributes this
+# component cannot reproduce.
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck Service card
+status: stable
+group: Meck components
+description: 'Service listing card: service name, summary and an optional image. The title link is the only link and makes the whole card clickable.'
+libraryDependencies:
+  - meck_uswds/global
+props:
+  type: object
+  required:
+    - title
+  properties:
+    title:
+      type: string
+      title: Service name
+      examples:
+        - 'Animal adoption'
+    url:
+      type: string
+      format: uri-reference
+      title: Link
+      description: 'Optional. When set, the service name links here.'
+      examples:
+        - '/services/animal-adoption'
+    image_src:
+      type: string
+      title: Image URL
+    image_alt:
+      type: string
+      title: Image alt text
+      description: 'Leave empty when the image is decorative; the service name names the card.'
+    summary:
+      type: string
+      title: Summary
+      description: 'Plain text. Tags are removed.'
+    heading_level:
+      type: integer
+      title: Heading level
+      description: 'Heading level of the service name, 2-6. Defaults to 3.'
+      enum:
+        - 2
+        - 3
+        - 4
+        - 5
+        - 6
+      default: 3
+      examples:
+        - 3

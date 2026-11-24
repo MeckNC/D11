@@ -1,0 +1,46 @@
+<?php
+
+/**
+ * @file
+ * Hooks for Ravnur Live Stream.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Routing\RouteMatchInterface;
+
+/**
+ * Implements hook_help().
+ */
+function ravnur_live_stream_help($route_name, RouteMatchInterface $route_match) {
+  switch ($route_name) {
+    case 'help.page.ravnur_live_stream':
+      return '<p>' . t('Accessible Ravnur (MeckTV) live stream embeds for Layout Builder. Paste an embed link, set a video title, and optional Live/Recorded status. See the README in the module folder.') . '</p><p>' . t('Live status: cards with automatic status on ask <code>/ravnur-live-stream/status/{channel}</code>, which reads Ravnur’s public channel list at most once a minute. Status flips (Recorded↔Live) are written to the Drupal log and a downloadable text file under Configuration → Media → Ravnur Live Stream. Optional cron polling is off by default.') . '</p>';
+
+    case 'ravnur_live_stream.settings':
+      return '<p>' . t('Site-wide hosts, default links, the channel watched for Live, and the status-change log. Per-card options (including “Show Live or Recorded automatically”) stay on each Layout Builder block.') . '</p>';
+  }
+  return NULL;
+}
+
+/**
+ * Implements hook_cron().
+ *
+ * When “Also poll on cron” is on, resolves the site status channel (and the
+ * optional second channel) so Recorded↔Live flips are logged even with no
+ * page views. Off by default; the 60-second cache still applies.
+ */
+function ravnur_live_stream_cron(): void {
+  $config = \Drupal::config('ravnur_live_stream.settings');
+  if (!(bool) $config->get('poll_on_cron')) {
+    return;
+  }
+  try {
+    \Drupal::service('ravnur_live_stream.live_status')->pollConfiguredChannels();
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('ravnur_live_stream')->warning('Cron live-status poll failed: @message', [
+      '@message' => $e->getMessage(),
+    ]);
+  }
+}

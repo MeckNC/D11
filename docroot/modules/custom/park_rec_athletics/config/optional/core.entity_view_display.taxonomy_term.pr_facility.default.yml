@@ -1,0 +1,29 @@
+langcode: en
+status: true
+dependencies:
+  config:
+  - field.field.taxonomy_term.pr_facility.field_pr_address
+  - taxonomy.vocabulary.pr_facility
+  module:
+  - text
+id: taxonomy_term.pr_facility.default
+targetEntityType: taxonomy_term
+bundle: pr_facility
+mode: default
+content:
+  description:
+    type: text_default
+    label: hidden
+    settings: {}
+    third_party_settings: {}
+    weight: 0
+    region: content
+  field_pr_address:
+    type: string
+    label: inline
+    settings:
+      link_to_entity: false
+    third_party_settings: {}
+    weight: 16
+    region: content
+hidden: {}

@@ -1,0 +1,14 @@
+{#
+/**
+ * @file
+ * Site branding block in header_logo: the county seal.
+ * On WWW the link is absolute (url('<front>')) and meck_regions rewrites
+ * image srcs to WWW, so the pushed logo links home to WWW from department
+ * sites (the inline seal needs no rewrite). meck_brand comes from
+ * meck_uswds_preprocess_block().
+ */
+#}
+{% include '@meck_uswds/chrome/brand.html.twig' with {
+  href: url('<front>'),
+  brand: meck_brand,
+} only %}

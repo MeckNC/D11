@@ -1,0 +1,13 @@
+meck_style_checker_checkStyle:
+  ckeditor5:
+    plugins:
+      - meckStyleChecker.StyleChecker
+  drupal:
+    label: 'Check style (County style checker)'
+    library: meck_style_checker/checker
+    admin_library: meck_style_checker/admin
+    class: Drupal\meck_style_checker\Plugin\CKEditor5Plugin\StyleChecker
+    toolbar_items:
+      checkStyle:
+        label: 'Check style'
+    elements: false

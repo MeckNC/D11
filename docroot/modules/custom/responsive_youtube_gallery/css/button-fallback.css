@@ -1,0 +1,53 @@
+/**
+ * @file
+ * Button look for themes that are not based on the meck theme.
+ *
+ * Only attached when the active theme is not meck (or a meck sub-theme). The
+ * meck theme already styles the USWDS button classes; this copies its look
+ * (filled red Primary, red outline Secondary, white "dark background"
+ * button) so the buttons stay readable in other themes. Custom colors from
+ * the button settings use their own rules and are not changed here.
+ */
+.ryg .usa-button.ryg__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-radius: 0.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.ryg .usa-button.ryg__btn:hover {
+  text-decoration: underline;
+}
+.ryg .usa-button.ryg__btn.usa-button--secondary:not(.ryg__button--custom):not([aria-disabled="true"]),
+.ryg .usa-button.ryg__btn.usa-button--secondary:not(.ryg__button--custom):not([aria-disabled="true"]):visited,
+.ryg .usa-button.ryg__btn.usa-button--secondary:not(.ryg__button--custom):not([aria-disabled="true"]):hover {
+  color: #fff;
+  background-color: var(--meck-county-2020-poppy-red-adjusted, #d93838);
+  box-shadow: none;
+}
+.ryg .usa-button.ryg__btn.usa-button--outline:not(.ryg__button--custom):not([aria-disabled="true"]),
+.ryg .usa-button.ryg__btn.usa-button--outline:not(.ryg__button--custom):not([aria-disabled="true"]):visited,
+.ryg .usa-button.ryg__btn.usa-button--outline:not(.ryg__button--custom):not([aria-disabled="true"]):hover {
+  color: var(--meck-county-2020-poppy-red-adjusted, #d93838);
+  background-color: transparent;
+  box-shadow: inset 0 0 0 2px var(--meck-county-2020-poppy-red-adjusted, #d93838);
+}
+.ryg .usa-button.ryg__btn.usa-button--secondary_dark_bg:not(.ryg__button--custom):not([aria-disabled="true"]),
+.ryg .usa-button.ryg__btn.usa-button--secondary_dark_bg:not(.ryg__button--custom):not([aria-disabled="true"]):visited,
+.ryg .usa-button.ryg__btn.usa-button--secondary_dark_bg:not(.ryg__button--custom):not([aria-disabled="true"]):hover {
+  color: var(--meck-county-2020-poppy-red-adjusted, #d93838);
+  background-color: #fff;
+  box-shadow: none;
+}
+/* Play pills: the theme's Primary button type (colors come from gallery.css). */
+.ryg .ryg__cover .ryg__pill.usa-button {
+  font-weight: 700;
+  text-transform: uppercase;
+}

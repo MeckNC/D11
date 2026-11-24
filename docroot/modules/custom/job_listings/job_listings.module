@@ -1,0 +1,18 @@
+<?php
+
+/**
+ * @file
+ * Hooks for the Job Listings module.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_cron().
+ *
+ * Refreshes the jobs feed. When it changed, pages showing it are cleared,
+ * including pages stored by the Internal Page Cache.
+ */
+function job_listings_cron(): void {
+  \Drupal::service('job_listings.feed')->refresh();
+}

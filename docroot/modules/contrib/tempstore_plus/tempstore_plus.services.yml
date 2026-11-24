@@ -1,0 +1,31 @@
+services:
+  tempstore_plus.strategy_selector:
+    class: Drupal\tempstore_plus\StrategySelector
+    # Strategy IDs are populated dynamically by TempstorePlusServiceProvider.
+    arguments: ['@service_container', []]
+
+  tempstore_plus.strategy.entity:
+    class: Drupal\tempstore_plus\Strategy\EntityTempstoreStrategy
+    # Optional workspace manager dependency (won't break if workspaces is disabled).
+    arguments: ['@tempstore.shared', '@?workspaces.manager']
+    tags:
+      - { name: tempstore_strategy, priority: 0 }
+
+  tempstore_plus.entity_tempstore_repository:
+    class: Drupal\tempstore_plus\EntityTempstoreRepository
+    arguments: ['@tempstore_plus.strategy_selector']
+
+  tempstore_plus.activation_checker:
+    class: Drupal\tempstore_plus\ParamConverter\DefaultTempstoreActivationChecker
+  Drupal\tempstore_plus\ParamConverter\TempstoreActivationCheckerInterface: '@tempstore_plus.activation_checker'
+
+  tempstore_plus.param_converter.entity:
+    class: Drupal\tempstore_plus\ParamConverter\EntityConverter
+    decorates: paramconverter.entity
+    arguments:
+      - '@tempstore_plus.param_converter.entity.inner'
+      - '@entity_type.manager'
+      - '@entity.repository'
+      - '@?tempstore_plus.entity_tempstore_repository'
+      - '@tempstore_plus.activation_checker'
+  Drupal\tempstore_plus\ParamConverter\EntityConverter: '@tempstore_plus.param_converter.entity'

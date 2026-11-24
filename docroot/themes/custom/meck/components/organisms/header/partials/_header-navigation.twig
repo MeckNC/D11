@@ -1,0 +1,36 @@
+<ul class="usa-nav__primary usa-accordion">
+  {% block content %}
+    {% for item in menu %}
+      <li class="usa-nav__primary-item">
+        {% if item.below %}
+          <button
+            class="usa-accordion__button usa-nav__link {{ item.current? 'usa-current' }}"
+            aria-expanded="false"
+            aria-controls="basic-mega-nav-section-{{ loop.index }}"
+          >
+            <span>{{ item.title }}</span>
+          </button>
+        {% else %}
+          <a href="{{ item.url }}" class="usa-nav__link">
+            <span>{{ item.title }}</span>
+          </a>
+        {% endif %}
+
+        {% if item.below %}
+          <div
+            id="basic-mega-nav-section-{{ loop.index }}"
+            class="usa-nav__submenu usa-megamenu"
+            hidden
+          >
+            {% block submenu %}
+              {% include '@organisms/header/partials/_header-navigation-mega-menu.twig' with {
+                items: item.below,
+                promo: item.promo,
+              } %}
+            {% endblock %}
+          </div>
+        {% endif %}
+      </li>
+    {% endfor %}
+  {% endblock %}
+</ul>

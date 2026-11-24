@@ -1,0 +1,60 @@
+.usa-sidenav,
+.usa-sidenav__sublist {
+  @include typeset($theme-sidenav-font-family, "2xs");
+
+  .usa-current::after {
+    display: block;
+    background-color: $meckco-primary-color-poppy-red-adjusted;
+  }
+}
+
+.usa-sidenav {
+  margin-bottom: px-to-rem(35);
+
+  > .usa-sidenav__item:first-of-type {
+    border-top: none;
+  }
+
+  .usa-sidenav__item {
+    a {
+      padding-top: px-to-rem(16);
+      padding-bottom: px-to-rem(16);
+
+      &.usa-current::after {
+        top: 0.75rem;
+        bottom: 0.75rem;
+      }
+    }
+  }
+
+  &__sublist {
+    .usa-sidenav__item {
+      a {
+        padding-top: px-to-rem(8);
+        padding-bottom: px-to-rem(8);
+
+        &.usa-current::after {
+          top: 0.5rem;
+          bottom: 0.5rem;
+        }
+      }
+    }
+
+    .usa-sidenav__sublist {
+      .usa-sidenav__item {
+        border-top: none;
+      }
+    }
+  }
+}
+
+button.side-navigation-btn {
+  justify-content: center;
+}
+
+.grid-container .usa-sidenav {
+  @include at-media-max(desktop) {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}

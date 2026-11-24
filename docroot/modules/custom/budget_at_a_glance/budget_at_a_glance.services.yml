@@ -1,0 +1,5 @@
+services:
+  budget_at_a_glance.layout_builder_preview:
+    class: Drupal\budget_at_a_glance\EventSubscriber\LayoutBuilderPreviewSubscriber
+    tags:
+      - { name: event_subscriber }

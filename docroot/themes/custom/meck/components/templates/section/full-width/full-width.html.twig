@@ -1,0 +1,19 @@
+{% embed '@templates/section/full-width/_full-width.twig' with settings.values %}
+  {% block layout_prefix %}
+    {% if attributes is defined and attributes|render %}
+      <div {{ attributes }}>
+    {% endif %}
+  {% endblock layout_prefix %}
+
+  {% block layout_suffix %}
+    {% if attributes is defined and attributes|render %}
+      </div>
+    {% endif %}
+  {% endblock layout_suffix %}
+
+  {% block column_one_content %}
+    <div {{ region_attributes.column_one.addClass('column-one-region') }}>
+      {{ content.column_one }}
+    </div>
+  {% endblock %}
+{% endembed %}

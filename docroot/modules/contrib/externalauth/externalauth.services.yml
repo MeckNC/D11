@@ -1,0 +1,14 @@
+services:
+  _defaults:
+    autowire: true
+  externalauth.authmap:
+    class: Drupal\externalauth\Authmap
+  Drupal\externalauth\AuthmapInterface: '@externalauth.authmap'
+  externalauth.externalauth:
+    class: Drupal\externalauth\ExternalAuth
+    arguments:
+      $logger: '@logger.channel.externalauth'
+  Drupal\externalauth\ExternalAuthInterface: '@externalauth.externalauth'
+  logger.channel.externalauth:
+    parent: logger.channel_base
+    arguments: ['externalauth']

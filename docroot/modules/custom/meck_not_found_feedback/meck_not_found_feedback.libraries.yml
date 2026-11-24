@@ -1,0 +1,17 @@
+button_fallback:
+  # Only attached when the active theme is not based on the meck theme.
+  version: VERSION
+  css:
+    theme:
+      css/button-fallback.css: {}
+admin:
+  version: VERSION
+  css:
+    theme:
+      css/admin.css: {}
+links_table:
+  # Block form: drag-and-drop order for the popular links.
+  version: VERSION
+  css:
+    theme:
+      css/block-form.css: {}

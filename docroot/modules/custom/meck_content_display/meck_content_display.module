@@ -1,0 +1,94 @@
+<?php
+
+/**
+ * @file
+ * Contains meck_content_display.module.
+ */
+
+use Drupal\Core\Form\FormStateInterface;
+
+/**
+ * Implements hook_webform_element_alter().
+ */
+function meck_content_display_webform_element_alter(array &$element, FormStateInterface $form_state, array $context) {
+  if($element['#type'] == 'checkbox') {
+    $element['#attributes']['class'][] = 'usa-checkbox__input';
+    $element['#label_attributes']['class'][] = 'usa-checkbox__label';
+  }
+  elseif($element['#type'] == 'radios') {
+    $element['#attributes']['usa-radios'] = 'true';
+  }
+  elseif($element['#type'] == 'webform_actions') {
+    $element['#submit__attributes']['class'][] = 'usa-button usa-button--outline';
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK.
+ */
+function meck_content_display_preprocess_form_element(&$variables) {
+  if (!is_array($variables)) {
+    return;
+  }
+
+  if (isset($variables['element']['#attributes']) && array_key_exists('usa-radios', $variables['element']['#attributes'])) {
+    $variables['element']['#attributes']['class'][] = 'usa-radio__input';
+    $variables['label']['#attributes']['class'][] = 'usa-radio__label';
+  }
+}
+
+function meck_content_display_preprocess_input(&$variables) {
+  if (isset($variables['attributes']) && array_key_exists('usa-radios', $variables['attributes'])) {
+    $variables['attributes']['class'][] = 'usa-radio__input';
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK().
+ */
+function meck_content_display_preprocess_field__node__field_event_datetime(&$variables) {
+  foreach ($variables['items'] as &$item) {
+    if (isset($item['content']['start']['#text'])) {
+      if (isset($item['content']['start']['#text']['date']['value']['#markup'])) {
+        $item['content']['start']['#text']['date']['value']['#markup'] = '<span class="date-label">Date: </span>' . $item['content']['start']['#text']['date']['value']['#markup'];
+      }
+      if (isset($item['content']['start']['#text']['time']['value']['#markup'])) {
+        $item['content']['start']['#text']['time']['value']['#markup'] = '<span class="time-label">Time: </span>' . $item['content']['start']['#text']['time']['value']['#markup'];
+      }
+      unset($item['content']['start']['#text']['join']);
+    }
+    elseif (isset($item['content']['start'])) {
+      if (isset($item['content']['start']['date']['#text']['value']['#markup'])) {
+        $item['content']['start']['date']['#text']['value']['#markup'] = '<span class="date-label">Date: </span>' . $item['content']['start']['date']['#text']['value']['#markup'];
+      }
+      if (isset($item['content']['start']['time']['#text']['value']['#markup'])) {
+        $item['content']['start']['time']['#text']['value']['#markup'] = '<span class="time-label">Time: </span>' . $item['content']['start']['time']['#text']['value']['#markup'];
+      }
+      unset($item['content']['start']['join']);
+    }
+
+    if (isset($item['content']['end']['#text'])) {
+      if (isset($item['content']['end']['#text']['date']['value']['#markup'])) {
+        $item['content']['end']['#text']['date']['value']['#markup'] = '<span class="date-label">Date: </span>' . $item['content']['end']['#text']['date']['value']['#markup'];
+      }
+      if (isset($item['content']['end']['#text']['time']['value']['#markup'])) {
+        $item['content']['end']['#text']['time']['value']['#markup'] = '<span class="time-label">Time: </span>' . $item['content']['end']['#text']['time']['value']['#markup'];
+      }
+      unset($item['content']['end']['#text']['join']);
+    }
+  }
+}
+
+/**
+ * Implements hook_library_info_alter().
+ */
+function meck_content_display_library_info_alter(&$libraries, $extension) {
+  $library_name = 'toolbar';
+  if ($extension == 'toolbar') {
+    if ($libraries[$library_name]['js']) {
+      foreach ($libraries[$library_name]['js'] as $file => $options) {
+        $libraries[$library_name]['js'][$file]['preprocess'] = FALSE;
+      }
+    }
+  }
+}

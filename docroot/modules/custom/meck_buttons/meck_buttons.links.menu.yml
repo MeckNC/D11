@@ -1,0 +1,5 @@
+meck_buttons.settings:
+  title: 'Meck Buttons'
+  description: 'Palette colors of the Meck buttons (managed on www; read-only on other sites).'
+  route_name: meck_buttons.settings
+  parent: system.themes_page

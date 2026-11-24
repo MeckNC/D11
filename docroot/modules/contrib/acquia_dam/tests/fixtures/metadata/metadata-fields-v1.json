@@ -1,0 +1,575 @@
+{
+  "types": [
+    {
+      "uuid": "f29ca8a0-8944-4777-90af-375e788ff691",
+      "name": "Primary Metadata Type",
+      "use": "Asset",
+      "fields": [
+        {
+          "displayName": "Asset Type",
+          "displayKey": "asset_type",
+          "editable": true,
+          "required": false,
+          "discriminator": "PropertySelection",
+          "uuid": "848912da-c039-450a-bd45-6bdc7c60829a",
+          "helpText": null,
+          "dependentFieldInfo": {
+            "Images": [
+              "image_type"
+            ]
+          },
+          "itemList": {
+            "items": [
+              {
+                "displayName": "Archives",
+                "uuid": "13e4fb6f-4d68-462d-8f3f-fc52f22fe3ed"
+              },
+              {
+                "displayName": "Document",
+                "uuid": "6bd528ca-c86f-41bb-b981-75838f47a71a"
+              },
+              {
+                "displayName": "Audio",
+                "uuid": "18d68d4c-0c4c-422a-84b6-51f57916e9a6"
+              },
+              {
+                "displayName": "Images",
+                "uuid": "c0e4bda6-fd2b-4f36-a8d6-ebe316d9a809"
+              },
+              {
+                "displayName": "Videos",
+                "uuid": "daa0462b-7a71-4913-b8bc-967e11d3c51e"
+              },
+              {
+                "displayName": "Documents",
+                "uuid": "58ea36cb-0072-401c-ada4-9a39a02336fd"
+              },
+              {
+                "displayName": "PDFs",
+                "uuid": "9cacd546-963f-49bc-a979-64b96d86dad0"
+              }
+            ]
+          }
+        },
+        {
+          "displayName": "Author",
+          "displayKey": "author",
+          "editable": true,
+          "required": false,
+          "discriminator": "PropertySelection",
+          "uuid": "848912da-c039-450a-bd45-6bdc7c60829b",
+          "helpText": null,
+          "itemList": {
+            "items": [
+              {
+                "displayName": "dam.user",
+                "uuid": "13e4fb6f-4d68-462d-8f3f-fc52f22fdamu"
+              },
+              {
+                "displayName": "drupal.user",
+                "uuid": "13e4fb6f-4d68-462d-8f3f-fc52fdrupalu"
+              }
+            ]
+          }
+        },
+        {
+          "displayName": "Image Type",
+          "displayKey": "image_type",
+          "editable": true,
+          "required": false,
+          "discriminator": "PaletteField",
+          "uuid": "3f1c67c2-0188-4bc4-aa34-f25a69b785d7",
+          "helpText": null,
+          "dependentFieldInfo": null,
+          "itemList": {
+            "items": [
+              {
+                "displayName": "Headshot",
+                "uuid": "ace979bd-3a72-47c3-88b2-3ee1542272c4"
+              },
+              {
+                "displayName": "Lifestyle",
+                "uuid": "cd7f435c-66e9-465d-977a-fe24449ff16a"
+              },
+              {
+                "displayName": "Product",
+                "uuid": "c0ef6509-a97a-48c7-a637-4fc87581c2d1"
+              }
+            ]
+          }
+        },
+        {
+          "displayName": "Year",
+          "displayKey": "year",
+          "editable": true,
+          "required": false,
+          "discriminator": "PropertySelection",
+          "uuid": "6d98a211-c1a6-474f-9a65-5050076b5028",
+          "helpText": null,
+          "dependentFieldInfo": {},
+          "itemList": {
+            "items": [
+              {
+                "displayName": "2025",
+                "uuid": "a166a7cd-9fa1-4a90-ba78-863d8bbe8cf8"
+              },
+              {
+                "displayName": "2024",
+                "uuid": "934692dc-747f-4f0c-81fd-454720baad11"
+              },
+              {
+                "displayName": "2023",
+                "uuid": "0fc0d9e1-dcca-4c36-8d81-87b6dbfef24c"
+              },
+              {
+                "displayName": "2026",
+                "uuid": "f3272eb1-8ed2-4ae0-babb-ef43b0bdd72c"
+              }
+            ]
+          }
+        },
+        {
+          "displayName": "Description",
+          "displayKey": "description",
+          "editable": true,
+          "required": false,
+          "discriminator": "TextArea",
+          "uuid": "a7ce125c-2ca5-4e59-b88d-dc91451b9d30",
+          "helpText": null,
+          "dependentFieldInfo": null
+        },
+        {
+          "displayName": "Usage Rights",
+          "displayKey": "usage_rights",
+          "editable": true,
+          "required": false,
+          "discriminator": "PropertySelection",
+          "uuid": "35630d61-2d4a-4be7-981c-1a1edcdbb114",
+          "helpText": null,
+          "dependentFieldInfo": {},
+          "itemList": {
+            "items": [
+              {
+                "displayName": "Educational & legal",
+                "uuid": "c6b0d0ce-4ae4-4896-a142-13f6ce686440"
+              },
+              {
+                "displayName": "Legal Approval Required",
+                "uuid": "8b3f2117-59a7-4612-9bbe-d5ee23c5e32e"
+              },
+              {
+                "displayName": "Open",
+                "uuid": "928b9293-69fd-43c2-a272-e8a47c3ffebc"
+              },
+              {
+                "displayName": "Open Use",
+                "uuid": "7193debc-6b2e-45ba-8826-779562c2ee3f"
+              },
+              {
+                "displayName": "Places | Classroom & Education",
+                "uuid": "60d4d2e4-be81-4db8-aaba-6a1c3e8c52d3"
+              },
+              {
+                "displayName": "Stock",
+                "uuid": "abb93c28-d491-4c3d-9a2d-620a7110b886"
+              },
+              {
+                "displayName": "Rock",
+                "uuid": "0cd7cfa0-051b-4ccc-8487-3ebc3450ad51"
+              },
+              {
+                "displayName": "Rock, Roll",
+                "uuid": "3cd42bc1-293d-4147-bff2-0e565cfd67f9"
+              },
+              {
+                "displayName": "Rock Roll",
+                "uuid": "5219c9a7-2d82-4328-84a9-4bf2e8df054c"
+              },
+              {
+                "displayName": "Rock & Roll",
+                "uuid": "a76cfcdb-0836-49e4-a073-8daf3c29b71d"
+              },
+              {
+                "displayName": "Rock | Roll",
+                "uuid": "355e6861-3bd6-4fcb-b0a9-eddb036d4dc6"
+              },
+              {
+                "displayName": "Rock | Roll & Roll",
+                "uuid": "37a5b22a-12da-45c6-a996-56a602f1c2ff"
+              }
+            ]
+          }
+        },
+        {
+          "displayName": "Keywords",
+          "displayKey": "keywords",
+          "editable": true,
+          "required": false,
+          "discriminator": "Text",
+          "uuid": "12335732-1a04-4d21-a4ee-a285f6465d50",
+          "helpText": null,
+          "dependentFieldInfo": null
+        },
+        {
+          "displayName": "Original Filepath",
+          "displayKey": "widen_original_filepath",
+          "editable": true,
+          "required": false,
+          "discriminator": "Text",
+          "uuid": "ac11a7f4-7da6-4b83-bf57-4536d0c4c72b",
+          "helpText": null,
+          "dependentFieldInfo": null
+        },
+        {
+          "displayName": "Alt Text",
+          "displayKey": "altText",
+          "editable": true,
+          "required": false,
+          "discriminator": "Text",
+          "uuid": "6f983c55-12e2-400a-b29d-97c7bdf97524",
+          "helpText": null,
+          "dependentFieldInfo": null
+        },
+        {
+          "displayName": "File information.",
+          "displayKey": "fileinformation",
+          "editable": true,
+          "required": false,
+          "discriminator": "TextArea",
+          "uuid": "709cc43a-b766-4da9-b91f-d12806006e16",
+          "helpText": null,
+          "dependentFieldInfo": null
+        },
+        {
+          "displayName": "Tags",
+          "displayKey": "tags",
+          "editable": true,
+          "required": false,
+          "discriminator": "AutocompleterField",
+          "uuid": "fb8f43d0-fd02-46b8-9564-3a9ee0cc8eef",
+          "helpText": null,
+          "dependentFieldInfo": null,
+          "itemList": {
+            "items": [
+              {
+                "displayName": "DAM",
+                "uuid": "9984bbbd-af9b-4613-aa44-12503b8bfd56"
+              },
+              {
+                "displayName": "Drupal",
+                "uuid": "db297f32-8909-4d35-a94f-056d9b5a2222"
+              },
+              {
+                "displayName": "Community",
+                "uuid": "47a06f89-e3eb-487f-b7e0-1f476cbf5543"
+              },
+              {
+                "displayName": "Help",
+                "uuid": "6299d115-6cf0-4318-993f-f656a8e9e5cc"
+              },
+              {
+                "displayName": "Support",
+                "uuid": "b4e16fcd-2774-4071-9104-ef388cdf0ab7"
+              }
+            ]
+          }
+        },
+        {
+          "displayName": "Checkbox field",
+          "displayKey": "checkboxfield",
+          "editable": true,
+          "required": false,
+          "discriminator": "CheckboxGroup",
+          "uuid": "afcb43e9-667d-4bd4-829f-8b196aa37825",
+          "helpText": null,
+          "dependentFieldInfo": null,
+          "itemList": {
+            "items": [
+              {
+                "displayName": "checkbox 1",
+                "uuid": "cf0f8a7a-c545-4514-9517-53961bdb23c4"
+              },
+              {
+                "displayName": "checkbox 2",
+                "uuid": "59474969-b1ce-4085-bff8-b6d57b5a1df5"
+              },
+              {
+                "displayName": "checkbox 3",
+                "uuid": "88eecfcf-7c6b-4512-b178-5cac8836c27d"
+              },
+              {
+                "displayName": "checkbox 4",
+                "uuid": "d3d09231-fb8d-4440-84dd-76fe4984e2cd"
+              },
+              {
+                "displayName": "checkbox 5",
+                "uuid": "22723970-9922-41a9-b592-4d98226a42f5"
+              }
+            ]
+          }
+        },
+        {
+          "displayName": "Date Field",
+          "displayKey": "dateField",
+          "editable": true,
+          "required": false,
+          "discriminator": "Date",
+          "uuid": "f6771434-7832-4040-8857-3ec2f943be32",
+          "helpText": null,
+          "dependentFieldInfo": null
+        },
+        {
+          "displayName": "Limited text field",
+          "displayKey": "limitedtextfield",
+          "editable": true,
+          "required": false,
+          "discriminator": "LimitedText",
+          "uuid": "3a197d09-eccf-48c5-8c77-15c400f1e1f0",
+          "helpText": null,
+          "dependentFieldInfo": null
+        },
+        {
+          "displayName": "Long text",
+          "displayKey": "longtext",
+          "editable": true,
+          "required": false,
+          "discriminator": "LongText",
+          "uuid": "b9923641-df72-4a79-b7d2-69aeb34e3162",
+          "helpText": null,
+          "dependentFieldInfo": null
+        },
+        {
+          "displayName": "Numeric field",
+          "displayKey": "numericfield",
+          "editable": true,
+          "required": false,
+          "discriminator": "Numeric",
+          "uuid": "183a00c6-d5ce-4204-830d-cba7a858d4dc",
+          "helpText": null,
+          "dependentFieldInfo": null
+        }
+      ]
+    },
+    {
+      "uuid": "5e912f0f-2210-4232-a632-579f41709349",
+      "name": "UAT metadata type",
+      "use": "Asset",
+      "fields": [
+        {
+          "displayName": "Year",
+          "displayKey": "year",
+          "editable": true,
+          "required": false,
+          "discriminator": "PropertySelection",
+          "uuid": "6d98a211-c1a6-474f-9a65-5050076b5028",
+          "helpText": null,
+          "dependentFieldInfo": {},
+          "itemList": {
+            "items": [
+              {
+                "displayName": "2025",
+                "uuid": "a166a7cd-9fa1-4a90-ba78-863d8bbe8cf8"
+              },
+              {
+                "displayName": "2024",
+                "uuid": "934692dc-747f-4f0c-81fd-454720baad11"
+              },
+              {
+                "displayName": "2023",
+                "uuid": "0fc0d9e1-dcca-4c36-8d81-87b6dbfef24c"
+              },
+              {
+                "displayName": "2026",
+                "uuid": "f3272eb1-8ed2-4ae0-babb-ef43b0bdd72c"
+              }
+            ]
+          }
+        },
+        {
+          "displayName": "Original Filepath",
+          "displayKey": "widen_original_filepath",
+          "editable": true,
+          "required": false,
+          "discriminator": "Text",
+          "uuid": "ac11a7f4-7da6-4b83-bf57-4536d0c4c72b",
+          "helpText": null,
+          "dependentFieldInfo": null
+        },
+        {
+          "displayName": "Keywords",
+          "displayKey": "keywords",
+          "editable": true,
+          "required": false,
+          "discriminator": "Text",
+          "uuid": "12335732-1a04-4d21-a4ee-a285f6465d50",
+          "helpText": null,
+          "dependentFieldInfo": null
+        },
+        {
+          "displayName": "Usage Rights",
+          "displayKey": "usage_rights",
+          "editable": true,
+          "required": false,
+          "discriminator": "PropertySelection",
+          "uuid": "35630d61-2d4a-4be7-981c-1a1edcdbb114",
+          "helpText": null,
+          "dependentFieldInfo": {},
+          "itemList": {
+            "items": [
+              {
+                "displayName": "Educational & legal",
+                "uuid": "c6b0d0ce-4ae4-4896-a142-13f6ce686440"
+              },
+              {
+                "displayName": "Legal Approval Required",
+                "uuid": "8b3f2117-59a7-4612-9bbe-d5ee23c5e32e"
+              },
+              {
+                "displayName": "Open",
+                "uuid": "928b9293-69fd-43c2-a272-e8a47c3ffebc"
+              },
+              {
+                "displayName": "Open Use",
+                "uuid": "7193debc-6b2e-45ba-8826-779562c2ee3f"
+              },
+              {
+                "displayName": "Places | Classroom & Education",
+                "uuid": "60d4d2e4-be81-4db8-aaba-6a1c3e8c52d3"
+              },
+              {
+                "displayName": "Stock",
+                "uuid": "abb93c28-d491-4c3d-9a2d-620a7110b886"
+              },
+              {
+                "displayName": "Rock",
+                "uuid": "0cd7cfa0-051b-4ccc-8487-3ebc3450ad51"
+              },
+              {
+                "displayName": "Rock, Roll",
+                "uuid": "3cd42bc1-293d-4147-bff2-0e565cfd67f9"
+              },
+              {
+                "displayName": "Rock Roll",
+                "uuid": "5219c9a7-2d82-4328-84a9-4bf2e8df054c"
+              },
+              {
+                "displayName": "Rock & Roll",
+                "uuid": "a76cfcdb-0836-49e4-a073-8daf3c29b71d"
+              },
+              {
+                "displayName": "Rock | Roll",
+                "uuid": "355e6861-3bd6-4fcb-b0a9-eddb036d4dc6"
+              },
+              {
+                "displayName": "Rock | Roll & Roll",
+                "uuid": "37a5b22a-12da-45c6-a996-56a602f1c2ff"
+              }
+            ]
+          }
+        },
+        {
+          "displayName": "Image Type",
+          "displayKey": "image_type",
+          "editable": true,
+          "required": false,
+          "discriminator": "PaletteField",
+          "uuid": "3f1c67c2-0188-4bc4-aa34-f25a69b785d7",
+          "helpText": null,
+          "dependentFieldInfo": null,
+          "itemList": {
+            "items": [
+              {
+                "displayName": "Headshot",
+                "uuid": "ace979bd-3a72-47c3-88b2-3ee1542272c4"
+              },
+              {
+                "displayName": "Lifestyle",
+                "uuid": "cd7f435c-66e9-465d-977a-fe24449ff16a"
+              },
+              {
+                "displayName": "Product",
+                "uuid": "c0ef6509-a97a-48c7-a637-4fc87581c2d1"
+              }
+            ]
+          }
+        },
+        {
+          "displayName": "File information.",
+          "displayKey": "fileinformation",
+          "editable": true,
+          "required": false,
+          "discriminator": "TextArea",
+          "uuid": "709cc43a-b766-4da9-b91f-d12806006e16",
+          "helpText": null,
+          "dependentFieldInfo": null
+        },
+        {
+          "displayName": "Description",
+          "displayKey": "description",
+          "editable": true,
+          "required": false,
+          "discriminator": "TextArea",
+          "uuid": "a7ce125c-2ca5-4e59-b88d-dc91451b9d30",
+          "helpText": null,
+          "dependentFieldInfo": null
+        },
+        {
+          "displayName": "Asset Type",
+          "displayKey": "asset_type",
+          "editable": true,
+          "required": false,
+          "discriminator": "PropertySelection",
+          "uuid": "848912da-c039-450a-bd45-6bdc7c60829a",
+          "helpText": null,
+          "dependentFieldInfo": {
+            "Images": [
+              "image_type"
+            ]
+          },
+          "itemList": {
+            "items": [
+              {
+                "displayName": "Archives",
+                "uuid": "13e4fb6f-4d68-462d-8f3f-fc52f22fe3ed"
+              },
+              {
+                "displayName": "Document",
+                "uuid": "6bd528ca-c86f-41bb-b981-75838f47a71a"
+              },
+              {
+                "displayName": "Audio",
+                "uuid": "18d68d4c-0c4c-422a-84b6-51f57916e9a6"
+              },
+              {
+                "displayName": "Images",
+                "uuid": "c0e4bda6-fd2b-4f36-a8d6-ebe316d9a809"
+              },
+              {
+                "displayName": "Videos",
+                "uuid": "daa0462b-7a71-4913-b8bc-967e11d3c51e"
+              },
+              {
+                "displayName": "Documents",
+                "uuid": "58ea36cb-0072-401c-ada4-9a39a02336fd"
+              },
+              {
+                "displayName": "PDFs",
+                "uuid": "9cacd546-963f-49bc-a979-64b96d86dad0"
+              }
+            ]
+          }
+        },
+        {
+          "displayName": "Alt Text",
+          "displayKey": "altText",
+          "editable": true,
+          "required": false,
+          "discriminator": "Text",
+          "uuid": "6f983c55-12e2-400a-b29d-97c7bdf97524",
+          "helpText": null,
+          "dependentFieldInfo": null
+        }
+      ]
+    }
+  ]
+}

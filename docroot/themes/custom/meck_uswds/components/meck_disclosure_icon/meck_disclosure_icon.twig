@@ -1,0 +1,5 @@
+{# Legacy Twig callers can pass preprocessed chevron render arrays. #}
+  <span class="meck-disclosure {{ class|default('') }}" aria-hidden="true">
+    <span class="meck-disclosure__down">{{ (chevrons.down ?? null) ?: include('meck_uswds:meck_icon', { name: 'chevron_down' }, with_context = false) }}</span>
+    <span class="meck-disclosure__up">{{ (chevrons.up ?? null) ?: include('meck_uswds:meck_icon', { name: 'chevron_down', class: 'meck-disclosure__flip' }, with_context = false) }}</span>
+  </span>

@@ -1,0 +1,5 @@
+# Empty: every detected image media type (core Image, Acquia DAM image, ...).
+allowed_media_types: []
+# The entity browser editors pick images with (the site's DAM browser in a
+# normal modal). Empty: always use the Media Library picker.
+picker_browser: meck_dam_image_modal_browser

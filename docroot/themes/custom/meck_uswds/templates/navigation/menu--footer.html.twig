@@ -1,0 +1,32 @@
+{#
+/**
+ * @file
+ * Footer menu: link columns (Website Information, Getting Started,
+ * Assistance). Top-level items are column headings; their children are the
+ * links. WWW renders this and meck_regions pushes it to department sites,
+ * with absolute URLs from meck_regions_preprocess_menu().
+ *
+ * The disclosure button is hidden until the mobile behavior is attached.
+ * link() keeps link attributes (for example target) from the menu item.
+ */
+#}
+{% if items %}
+  {% for item in items %}
+    {% set panel_id = 'meck-footer-col-' ~ loop.index %}
+    <nav class="meck-footer-col" aria-labelledby="{{ panel_id }}-h" data-meck-footer-col>
+      <h2 class="meck-footer-col__heading" id="{{ panel_id }}-h">
+        <span class="meck-footer-col__label" data-meck-footer-label>{{ item.title }}</span>
+        {% if item.below %}
+          <button class="meck-footer-col__button" type="button" aria-expanded="true" aria-controls="{{ panel_id }}" hidden>{{ item.title }}</button>
+        {% endif %}
+      </h2>
+      {% if item.below %}
+        <ul class="meck-footer-col__list" id="{{ panel_id }}" data-meck-footer-panel>
+          {% for child in item.below %}
+            <li>{{ link(child.title, child.url) }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </nav>
+  {% endfor %}
+{% endif %}

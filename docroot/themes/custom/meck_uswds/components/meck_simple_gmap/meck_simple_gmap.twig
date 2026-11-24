@@ -1,0 +1,33 @@
+{#
+/**
+ * @file
+ * Simple Google map SDC (meck_uswds:meck_simple_gmap). The only copy of the
+ * simple_gmap output markup; templates/simple-gmap-output.html.twig
+ * includes it. Same URLs as before; the map link opens a new window and says
+ * so; the static map has its alt text.
+ *
+ * Props: include_map, include_static_map, include_link, include_text,
+ * map_type, url_suffix, iframe_width, iframe_height, iframe_title, zoom,
+ * langcode, static_scale, static_map_type, alt_text, link_text,
+ * address_text, apikey.
+ */
+#}
+<div class="meck-map">
+{% if include_map %}
+  {% set new_map_type = map_type == 'k' ? 1 : 0 %}
+  <div class="meck-map__frame">
+    <iframe width="{{ iframe_width }}" height="{{ iframe_height }}" title="{{ iframe_title }}" loading="lazy" src="https://www.google.com/maps/embed?origin=mfe&amp;pb=!1m4!2m1!1s{{ url_suffix }}!5e{{ new_map_type }}!6i{{ zoom }}!5m1!1s{{ langcode }}"></iframe>
+  </div>
+{% endif %}
+{% if include_static_map %}
+  <div class="simple-gmap-static-map">
+    <img alt="{{ alt_text }}" src="https://maps.googleapis.com/maps/api/staticmap?size={{ iframe_width }}x{{ iframe_height }}&amp;scale={{ static_scale }}&amp;zoom={{ zoom }}&amp;language={{ langcode }}&amp;maptype={{ static_map_type }}&amp;markers=color:red|{{ url_suffix }}&amp;sensor=false&amp;key={{ apikey }}" />
+  </div>
+{% endif %}
+{% if include_link %}
+  <p class="simple-gmap-link"><a href="https://www.google.com/maps?q={{ url_suffix }}&amp;hl={{ langcode }}&amp;t={{ map_type }}&amp;z={{ zoom }}" target="_blank" rel="noopener">{{ link_text }}<span class="usa-sr-only"> {{ '(opens in a new window)'|t }}</span></a></p>
+{% endif %}
+{% if include_text %}
+  <p class="simple-gmap-address">{{ address_text }}</p>
+{% endif %}
+</div>

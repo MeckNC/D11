@@ -1,0 +1,6 @@
+services:
+  meck_acsf.init_subscriber:
+    class: Drupal\meck_acsf\EventSubscriber\InitSubscriber
+    arguments: [ '@state']
+    tags:
+      - {name: event_subscriber}

@@ -1,0 +1,12 @@
+uuid: 413efa86-a5b9-426e-a699-c83c3cfa43db
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: Yhb3UstUVce-EyY2YWafxd3woJ3cW4pU6MppTRfNLss
+id: entity_autocomplete
+label: 'entity autocomplete'
+enable: true
+url: /libraries/drupal-rjsf--editor/dist/entity_autocomplete/entityAutocompleteEntry.js
+jsPlugin: ./EntityAutocompletePlugin
+jsScope: entity_autocomplete_plugin

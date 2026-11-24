@@ -1,0 +1,55 @@
+.card-larger-image-text {
+
+  a {
+    text-decoration-line: none;
+    display: block;
+  }
+
+  &__container {
+    border: none;
+    border-radius: px-to-rem(8);
+    box-shadow: 0 px-to-rem(3) px-to-rem(6) #00000029;
+
+    .usa-card__media {
+      .usa-card__img {
+        border-top-left-radius: radius('md');
+        border-top-right-radius: radius('md');
+        object-fit: unset;
+      }
+    }
+  }
+
+  &__header {
+    padding-bottom: px-to-rem(16);
+    padding-top: px-to-rem(20);
+    padding-left: px-to-rem(16);
+    padding-right: px-to-rem(16);
+    .usa-card-headings {
+      color: $theme-color-primary;
+      line-height: px-to-rem(26);
+      letter-spacing: 0.18px;
+      text-align: center;
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+  }
+
+  &__body {
+    text-align: center;
+    margin-bottom: px-to-rem(23);
+    padding: 0 px-to-rem(30) px-to-rem(20) px-to-rem(30);
+    min-height: px-to-rem(30);
+
+    p {
+      color: $meckco-text-color;
+      font-size: px-to-rem(14);
+      line-height: px-to-rem(21);
+      letter-spacing: 0.14px;
+    }
+
+    @include highlight-below($width: 113px, $height: 2px, $gap: 0);
+    @include at-media(desktop) {
+      min-height: px-to-rem(60);
+    }
+  }
+}

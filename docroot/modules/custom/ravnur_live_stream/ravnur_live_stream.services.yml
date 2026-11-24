@@ -1,0 +1,24 @@
+services:
+  ravnur_live_stream.renderer:
+    class: Drupal\ravnur_live_stream\StreamRenderer
+    arguments: ['@config.factory', '@entity.repository', '@file_url_generator', '@module_handler']
+  Drupal\ravnur_live_stream\StreamRenderer: '@ravnur_live_stream.renderer'
+  ravnur_live_stream.layout_builder_preview:
+    class: Drupal\ravnur_live_stream\EventSubscriber\LayoutBuilderPreviewSubscriber
+    tags:
+      - { name: event_subscriber }
+  logger.channel.ravnur_live_stream:
+    parent: logger.channel_base
+    arguments: ['ravnur_live_stream']
+  ravnur_live_stream.status_change_logger:
+    class: Drupal\ravnur_live_stream\StatusChangeLogger
+    arguments: ['@state', '@file_system', '@logger.channel.ravnur_live_stream']
+  ravnur_live_stream.live_status:
+    class: Drupal\ravnur_live_stream\LiveStatus
+    arguments:
+      - '@http_client'
+      - '@cache.default'
+      - '@config.factory'
+      - '@datetime.time'
+      - '@logger.channel.ravnur_live_stream'
+      - '@ravnur_live_stream.status_change_logger'

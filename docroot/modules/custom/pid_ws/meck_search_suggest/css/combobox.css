@@ -1,0 +1,92 @@
+/**
+ * Search suggest combobox (meck_search_suggest 1.0.1).
+ *
+ * Every color is a --mss-* variable with a MeckNC Colors palette fallback;
+ * a host component (Hero search) maps them to its own variables. The list
+ * sits directly under the input row, out of the page flow, below the row's
+ * focus ring so it never covers the input or its focus indicator. Option
+ * rows are at least 44px high and wrap long text; the active option has a
+ * fill and an inset border, so its state is not shown by color only.
+ * No animation or transition.
+ */
+.meck-suggest-host {
+  position: relative;
+}
+.meck-suggest {
+  --mss-bg: var(--meck-county-2020-white, #ffffff);
+  --mss-text: var(--meck-county-2020-black, #333333);
+  --mss-edge: var(--meck-county-2020-black, #333333);
+  --mss-active: var(--meck-county-2020-teal, #00768a);
+  --mss-active-text: var(--meck-county-2020-white, #ffffff);
+  --mss-active-edge: var(--meck-county-2020-white, #ffffff);
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  margin-top: 0.5rem;
+}
+.meck-suggest .meck-suggest__list {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--mss-bg);
+  color: var(--mss-text);
+  border: 2px solid var(--mss-edge);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.meck-suggest .meck-suggest__list[hidden] {
+  display: none;
+}
+.meck-suggest .meck-suggest__option {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  background: var(--mss-bg);
+  color: var(--mss-text);
+  font: inherit;
+  font-size: 1.125rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  list-style: none;
+}
+.meck-suggest .meck-suggest__option::before {
+  content: none;
+}
+.meck-suggest .meck-suggest__option:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.meck-suggest .meck-suggest__option.is-active,
+.meck-suggest .meck-suggest__option[aria-selected="true"] {
+  background: var(--mss-active);
+  color: var(--mss-active-text);
+  box-shadow: inset 0 0 0 2px var(--mss-active-edge);
+}
+@media (prefers-reduced-motion: reduce) {
+  .meck-suggest,
+  .meck-suggest * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  .meck-suggest .meck-suggest__list {
+    border-color: CanvasText;
+  }
+  .meck-suggest .meck-suggest__option.is-active,
+  .meck-suggest .meck-suggest__option[aria-selected="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+    forced-color-adjust: none;
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+  }
+}

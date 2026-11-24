@@ -1,0 +1,5 @@
+services:
+  due_date_reminder.layout_builder_preview:
+    class: Drupal\due_date_reminder\EventSubscriber\LayoutBuilderPreviewSubscriber
+    tags:
+      - { name: event_subscriber }

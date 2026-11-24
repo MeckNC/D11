@@ -1,0 +1,5 @@
+road_closures.settings:
+  title: 'Road closures'
+  description: 'Choose the image picker for Road closures blocks.'
+  parent: system.admin_config_media
+  route_name: road_closures.settings

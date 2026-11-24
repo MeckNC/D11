@@ -1,0 +1,64 @@
+{#
+/**
+ * @file
+ * Page not found (404) block.
+ *
+ * Heading, intro, "You tried to open", search and popular links work
+ * without JavaScript. The comment form starts hidden; not-found.js shows it
+ * once the server confirms this visit (live 404s) or right away in a
+ * preview (Layout Builder, or the 404 page opened directly), where nothing
+ * is sent or saved.
+ * The referring page is never shown here.
+ */
+#}
+{% set h = title_level|default('h2') %}
+{% set sh = sub_level|default('h3') %}
+{% set arrow %}<svg class="mnf__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4l-1.4 1.4 5.6 5.6H4v2h12.2l-5.6 5.6L12 20l8-8z"/></svg>{% endset %}
+<section class="mnf{{ preview ? ' mnf--preview' }}" id="{{ id }}" aria-labelledby="{{ id }}-h" data-mnf data-mnf-live="{{ live ? '1' : '0' }}"{% if preview %} data-mnf-preview{% endif %} data-mnf-endpoint="{{ endpoint }}" data-mnf-token="{{ token_url }}">
+  {% if preview_note %}<p class="mnf__preview-note"><svg class="mnf__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zm0 12.5a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span>{{ preview_note }}</span></p>{% endif %}
+  <{{ h }} class="mnf__title{{ heading_classes ? ' ' ~ heading_classes }}"{% if heading_style %} style="{{ heading_style }}"{% endif %} id="{{ id }}-h">{{ title }}</{{ h }}>
+  {% if intro %}<p class="mnf__lead">{{ intro }}</p>{% endif %}
+  {% if tried %}<p class="mnf__tried-line">{{ 'You tried to open:'|t }} <span class="mnf__tried">{{ tried }}</span></p>{% endif %}
+  {% if search %}
+  <form class="mnf__search" role="search" aria-label="{{ 'Search the site'|t }}" action="{{ search.action }}" method="get" accept-charset="UTF-8">
+    <label class="mnf__label" for="{{ id }}-q">{{ search.label }}</label>
+    <div class="mnf__search-row">
+      <input class="mnf__input" type="search" id="{{ id }}-q" name="{{ search.param }}" value="" size="30" maxlength="128" autocomplete="off" enterkeyhint="search">
+      <button type="submit" class="{{ buttons.search.classes|default('usa-button usa-button--secondary') }}"{% if buttons.search.style %} style="{{ buttons.search.style }}"{% endif %}><svg class="mnf__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>{{ 'Search'|t }}</button>
+    </div>
+  </form>
+  {% endif %}
+  {% if links %}
+  <{{ sh }} class="mnf__sub" id="{{ id }}-lh">{{ links_heading }}</{{ sh }}>
+  <ul class="mnf__links" aria-labelledby="{{ id }}-lh">
+    {% for link in links %}<li><a href="{{ link.url }}">{{ arrow }}<span>{{ link.title }}</span></a></li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% if comments %}
+  <div class="mnf__fb" data-mnf-fb hidden>
+    <form class="mnf__form" data-mnf-form aria-labelledby="{{ id }}-ch" novalidate>
+      <{{ sh }} class="mnf__sub mnf__sub--form" id="{{ id }}-ch">{{ 'What were you looking for?'|t }}</{{ sh }}>
+      <p class="mnf__note">{{ 'Tell us, and we will fix the link. This is optional.'|t }}</p>
+      <div class="mnf__field">
+        <label class="mnf__label" for="{{ id }}-c">{{ 'What were you looking for? (optional)'|t }}</label>
+        <div class="mnf__warn" id="{{ id }}-warn"><svg class="mnf__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg><span><strong>{{ 'Please do not type personal information.'|t }}</strong> {{ 'That means no name, address, phone number, email, Social Security number, or account numbers. We will remove it before we save. We can’t reply here.'|t }}{% if contact_url %} {{ 'Need help?'|t }} <a href="{{ contact_url }}">{{ 'Contact us'|t }}</a>.{% endif %}</span></div>
+        <textarea class="mnf__input mnf__textarea" id="{{ id }}-c" name="comment" maxlength="500" rows="4" aria-describedby="{{ id }}-warn {{ id }}-n"></textarea>
+        <p class="mnf__counter" id="{{ id }}-n">{{ '@count characters left'|t({'@count': 500}) }}</p>
+      </div>
+      <div class="mnf__hp" aria-hidden="true"><label for="{{ id }}-w">{{ 'Leave this field blank'|t }}</label><input type="text" id="{{ id }}-w" name="website" value="" tabindex="-1" autocomplete="off"></div>
+      <div class="mnf__btns">
+        <button type="submit" class="{{ buttons.send.classes|default('usa-button usa-button--secondary') }}"{% if buttons.send.style %} style="{{ buttons.send.style }}"{% endif %}>{{ 'Send'|t }}</button>
+      </div>
+      <p class="mnf__error" data-mnf-error hidden></p>
+    </form>
+    <div class="mnf__thanks" data-mnf-thanks hidden>
+      <svg class="mnf__ico mnf__ico--ok" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>
+      <div>
+        <{{ sh }} class="mnf__sub mnf__sub--form" id="{{ id }}-th" tabindex="-1">{{ 'Thank you'|t }}</{{ sh }}>
+        <p>{% if preview %}{{ 'This is a preview, so nothing was sent or saved.'|t }}{% else %}{{ 'We got your note and will use it to fix this link.'|t }}{% endif %} {% if search or links %}{{ 'Try the search box or the popular pages above'|t }}{% if contact_url %}, {{ 'or'|t }} <a href="{{ contact_url }}">{{ 'contact us'|t }}</a> {{ 'for help'|t }}{% endif %}.{% elseif contact_url %}{{ 'Need help?'|t }} <a href="{{ contact_url }}">{{ 'Contact us'|t }}</a>.{% endif %}</p>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+  <p class="mnf__vh" role="status" aria-live="polite" data-mnf-status></p>
+</section>

@@ -1,0 +1,80 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: YouTube embed
+status: stable
+group: Media
+description: >-
+  Responsive, accessible YouTube player. With "facade" on, it shows a local
+  poster and a real Play button; the youtube-nocookie.com iframe is only
+  created when the visitor presses Play, and focus moves into it. Without
+  JavaScript the poster is a normal "Watch … on YouTube" link. Usually built
+  by \Drupal\responsive_youtube\VideoRenderer, which validates the link.
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once
+props:
+  type: object
+  required:
+    - id
+    - title
+    - embed_src
+    - watch_url
+  properties:
+    id:
+      type: string
+      title: HTML ID
+      examples: ['ryt-1a2b3c4d5e']
+    title:
+      type: string
+      title: Accessible title
+      description: Iframe title, the Play button's name ("Play video, …") and the visible title.
+      examples: ['Board of County Commissioners meeting, Oct. 7, 2026']
+    aspect:
+      type: string
+      title: Aspect ratio
+      enum: ['16x9', '4x3', '9x16', '1x1']
+      default: '16x9'
+    facade:
+      type: boolean
+      title: Click-to-load
+      default: true
+    embed_src:
+      type: string
+      title: Iframe src (no autoplay)
+      pattern: '^https://www\.youtube(-nocookie)?\.com/embed/'
+    play_src:
+      type: string
+      title: Iframe src used after pressing Play (autoplay=1)
+      pattern: '^(https://www\.youtube(-nocookie)?\.com/embed/.*)?$'
+    watch_url:
+      type: string
+      title: Watch link on youtube.com (no-JavaScript fallback)
+      pattern: '^https://www\.youtube\.com/'
+    poster_url:
+      type: string
+      title: Poster image URL (empty for the placeholder)
+    poster_width:
+      type: integer
+    poster_height:
+      type: integer
+    show_title:
+      type: boolean
+      title: Show the title below the player
+      default: true
+    skip_link:
+      type: boolean
+      title: Skip link past the player
+      default: false
+    transcript_url:
+      type: string
+      title: Transcript link
+    described_url:
+      type: string
+      title: Audio-described version link
+    captions_verified:
+      type: boolean
+      title: Editor confirmed accurate captions (exposed as a data attribute only)
+slots:
+  transcript:
+    title: Transcript
+    description: Transcript text, shown in a collapsible "Transcript" disclosure.

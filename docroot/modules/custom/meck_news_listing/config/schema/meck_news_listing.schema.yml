@@ -1,0 +1,50 @@
+block.settings.meck_news_listing:
+  type: block_settings
+  label: 'Meck News Listing block'
+  mapping:
+    display_title:
+      type: boolean
+      label: 'Display view title'
+    title:
+      type: label
+      label: 'News component title'
+    title_tag:
+      type: string
+      label: 'News component title tag (1-6)'
+    title_tag_style:
+      type: string
+      label: 'News component title tag style (1-6)'
+    layout:
+      type: string
+      label: 'Layout (block_2 2x2, block_3 3x2, block_1 paged)'
+    news_categories:
+      type: sequence
+      label: 'News Category term UUIDs'
+      sequence:
+        type: string
+    facilities:
+      type: sequence
+      label: 'Facility node UUIDs'
+      sequence:
+        type: string
+    display_images:
+      type: boolean
+      label: 'Display images'
+    link_title:
+      type: label
+      label: 'Link text'
+    link_url:
+      type: string
+      label: 'Link'
+    teaser_title_tag:
+      type: string
+      label: 'Teaser title tag (1-6)'
+    teaser_title_tag_style:
+      type: string
+      label: 'Teaser title tag style (1-6)'
+    columns:
+      type: integer
+      label: 'Card-grid columns (2, 3 or 4)'
+    card_style:
+      type: string
+      label: 'Card style'

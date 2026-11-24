@@ -1,0 +1,117 @@
+/* Theme-independent roles (1.2.0): reset here so a nested copy never inherits
+   its parent's colors; a section group class cascades in through
+   --meck-section-*; a block's own pick is an inline --meck-block-*. */
+.rdc {
+  --meck-block-primary: var(--meck-section-primary, var(--meck-county-2020-purple, #211746));
+  --meck-block-bg: initial;
+  --meck-block-highlight: initial;
+  --meck-block-muted: #5d594d;
+  --rdc-purple: var(--meck-block-primary, #211746);
+  --rdc-link: #1a4480;
+  --rdc-muted: var(--meck-block-muted, #5d594d);
+  --rdc-ink: #1b1b1b;
+  container-type: inline-size;
+  container-name: rdc;
+  color: var(--rdc-ink);
+  line-height: 1.5;
+  margin-block: 1.5rem;
+  overflow-wrap: break-word;
+}
+.rdc.bg-meckco-color-faded-purple { background-color: var(--meck-county-2020-faded-purple, #f5f5fa); }
+.rdc.bg-meckco-color-overlay-gray { background-color: var(--meck-county-2020-overlay-gray, #f5f5f6); }
+.rdc.bg-meckco-color-white { background-color: #fff; }
+.rdc__wrap { padding: 2rem 1.5rem 2.5rem; max-width: 72rem; margin-inline: auto; }
+.rdc--bg-none .rdc__wrap { padding-inline: 0; }
+.rdc a:not(.usa-button) { color: var(--rdc-link); text-decoration: underline; text-underline-offset: 2px; }
+.rdc a:not(.usa-button):hover { text-decoration-thickness: 2px; }
+.rdc a:focus-visible, .rdc button:focus-visible, .rdc input:focus-visible, .rdc select:focus-visible, .rdc summary:focus-visible { outline: 3px solid var(--rdc-link); outline-offset: 2px; }
+.rdc-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.rdc__head { margin: 0 0 .5rem; }
+.rdc__head--center { text-align: center; }
+.rdc__title { margin: 0; color: var(--rdc-purple); }
+/* Default size at zero specificity, so a Display heading style class wins. */
+:where(.rdc__title) { font-size: 2rem; line-height: 1.2; }
+.rdc__intro { max-width: 72ch; margin: 0 0 1.5rem; font-size: var(--meck-type-paragraph-size, 1.125rem); }
+.rdc__head--center + .rdc__intro { margin-inline: auto; text-align: center; }
+.rdc__buttons { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; margin: 1rem 0 0; }
+.rdc .usa-button { margin: 0; min-height: 44px; }
+@container rdc (max-width: 40rem) {
+  .rdc__wrap { padding: 1.5rem 1rem 2rem; }
+  :where(.rdc__title) { font-size: 1.6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rdc * { transition: none !important; animation: none !important; }
+}
+/* Custom button colors (ButtonStyles::build()). */
+.rdc a.usa-button.rdc__button--custom,
+.rdc a.usa-button.rdc__button--custom:visited,
+.rdc button.usa-button.rdc__button--custom {
+  color: var(--rdc-btn-fg);
+  background-color: var(--rdc-btn-bg);
+  box-shadow: inset 0 0 0 2px var(--rdc-btn-border);
+}
+.rdc a.usa-button.rdc__button--custom:hover,
+.rdc a.usa-button.rdc__button--custom:active,
+.rdc button.usa-button.rdc__button--custom:hover {
+  color: var(--rdc-btn-hover-fg);
+  background-color: var(--rdc-btn-hover-bg);
+  box-shadow: inset 0 0 0 2px var(--rdc-btn-hover-border);
+}
+
+.rdc__tools { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between; margin: 0 0 1rem; }
+.rdc__legend { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.rdc__legend li { margin: 0; padding: 0; }
+.rdc__legend li::before { content: none; }
+.rdc .rdc__badge { display: inline-flex; align-items: center; gap: .375rem; font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; border-radius: 99px; padding: .125rem .75rem; line-height: 1.7; border: 1px solid transparent; }
+.rdc__ico { width: 1rem; height: 1rem; fill: currentColor; flex: none; }
+.rdc .rdc__badge--closed { background: var(--meck-county-2020-poppy-red-adjusted, #d93838); color: #fff; }
+.rdc .rdc__badge--lane { background: var(--meck-county-2020-gold, #c1962e); color: var(--meck-county-2020-purple, #211746); }
+.rdc .rdc__badge--upcoming { background: var(--meck-county-2020-teal, #00768a); color: #fff; }
+.rdc .rdc__badge--reopened { background: #e4e4e8; color: var(--meck-county-2020-black, #333); border-color: #6b6b70; }
+.rdc .rdc__toggle { display: inline-flex; align-items: center; gap: .5rem; margin: 0; }
+/* A tool button, not a call to action: navy outline on every background (works with and without the meck theme). */
+.rdc .rdc__tools .usa-button.usa-button--outline.rdc__toggle, .rdc .rdc__tools .usa-button.usa-button--outline.rdc__toggle:visited { background-color: #fff; color: var(--meck-county-2020-purple, #211746); box-shadow: inset 0 0 0 2px var(--meck-county-2020-purple, #211746); }
+.rdc .rdc__tools .usa-button.usa-button--outline.rdc__toggle:hover, .rdc .rdc__tools .usa-button.usa-button--outline.rdc__toggle:active { background-color: var(--meck-county-2020-purple, #211746); color: #fff; box-shadow: inset 0 0 0 2px var(--meck-county-2020-purple, #211746); }
+.rdc .rdc__tools .rdc__toggle span, .rdc .rdc__tools .rdc__toggle svg { color: inherit; fill: currentColor; }
+.rdc .rdc__toggle[hidden] { display: none; }
+.rdc .rdc__toggle .rdc__ico { width: 1.25rem; height: 1.25rem; }
+.rdc .rdc__count { font-weight: 700; margin: 0 0 .875rem; }
+.rdc__layout { display: grid; gap: 1.5rem; align-items: start; }
+.rdc__list { list-style: none; margin: 0; padding: 0; display: grid; gap: .875rem; }
+.rdc .rdc__item { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: .875rem; border: 1px solid #c9c9d1; border-radius: .5rem; padding: 1rem; background: #fff; margin: 0; }
+.rdc .rdc__item::before { content: none; }
+.rdc__pin { width: 2.25rem; height: 2.25rem; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--rdc-purple); display: flex; align-items: center; justify-content: center; margin-top: .25rem; }
+.rdc .rdc__pin span { transform: rotate(45deg); color: #fff; font-weight: 900; }
+.rdc .rdc__loc { font-size: 1.15rem; margin: 0 0 .375rem; line-height: 1.35; color: var(--rdc-ink); }
+.rdc__facts { margin: .5rem 0 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .25rem .875rem; font-size: .98rem; }
+.rdc__facts > div { display: contents; }
+.rdc .rdc__facts dt { font-weight: 700; color: var(--rdc-purple); margin: 0; }
+.rdc .rdc__facts dd { margin: 0; }
+.rdc .rdc__links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: .625rem 0 0; }
+.rdc .rdc__links a { display: inline-block; padding: .5rem 0; }
+.rdc__map { margin: 0; border: 2px solid #6b6b70; border-radius: .5rem; overflow: hidden; background: #eef1ec; }
+.rdc__map[hidden] { display: none; }
+.rdc__map-img { position: relative; }
+.rdc__map-img img { display: block; width: 100%; height: auto; }
+.rdc__mpin { position: absolute; width: 2rem; height: 2rem; margin: -2.25rem 0 0 -1rem; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--meck-county-2020-purple, #211746); border: 2px solid #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
+.rdc .rdc__mpin span { transform: rotate(45deg); color: #fff; font-weight: 900; font-size: .95rem; }
+.rdc .rdc__map figcaption { background: #fff; padding: .625rem .875rem; font-size: .92rem; border-top: 1px solid #c9c9d1; margin: 0; }
+.rdc .rdc__empty { margin: 0; background: #fff; border-left: 6px solid var(--rdc-purple); padding: 1rem 1.25rem; border-radius: 6px; }
+@container rdc (min-width: 56rem) {
+  .rdc__layout--map { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .rdc__layout--map .rdc__map { position: sticky; top: .75rem; }
+}
+@container rdc (max-width: 30rem) {
+  .rdc .rdc__item { grid-template-columns: minmax(0, 1fr); gap: .5rem; padding: .875rem; }
+  .rdc__facts { grid-template-columns: minmax(0, 1fr); }
+  .rdc .rdc__facts dd { margin-bottom: .375rem; }
+  .rdc .rdc__toggle { width: 100%; justify-content: center; }
+}
+@media (forced-colors: active) {
+  .rdc .rdc__badge, .rdc__pin, .rdc__mpin { border: 1px solid CanvasText; forced-color-adjust: none; }
+}
+@media print {
+  .rdc__toggle { display: none !important; }
+  .rdc__map { break-inside: avoid; }
+  .rdc .rdc__item { break-inside: avoid; }
+}

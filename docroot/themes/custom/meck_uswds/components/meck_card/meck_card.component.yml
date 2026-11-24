@@ -1,0 +1,148 @@
+# Meck listing card (meck_uswds) as a core Single Directory Component, so
+# Drupal Canvas lists it. templates/content/meck-card.html.twig (used by the
+# event, news, facilities, departments, parks and services views) now only
+# includes this component, so it is the one copy of the card markup.
+#
+# Flattening for Drupal Canvas 1.13, which cannot store object or
+# array-of-objects props:
+# - category {name, style} -> category_name, category_style
+# - amenities [{term_name, icon}] -> amenity_1_* .. amenity_7_* (six amenities
+#   plus the "More amenities" item, the most a park card shows)
+# Views templates still pass `category` and `amenities`. Core SDC validation
+# ignores undeclared variables, and when either is set it wins over the flat
+# props.
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck card
+status: stable
+group: Meck components
+description: 'Listing card for events, news, services, parks, facilities and departments. The title link is the only link and makes the whole card clickable.'
+libraryDependencies:
+  - meck_uswds/global
+props:
+  type: object
+  required:
+    - title
+  properties:
+    title:
+      type: string
+      title: Title
+      examples:
+        - 'Freedom Park'
+    url:
+      type: string
+      format: uri-reference
+      title: Link
+      description: 'Optional. When set, the title links here.'
+      examples:
+        - '/parks/freedom-park'
+    heading_level:
+      type: integer
+      title: Heading level
+      description: 'Heading level of the title, 2-6. Defaults to 3.'
+      enum:
+        - 2
+        - 3
+        - 4
+        - 5
+        - 6
+      default: 3
+      examples:
+        - 3
+    image_src:
+      type: string
+      title: Image URL
+      description: 'Optional. Not shown on event cards.'
+    image_alt:
+      type: string
+      title: Image alt text
+      description: 'Leave empty when the image is decorative; the title names the card.'
+    date:
+      type: string
+      title: Date
+      description: 'A date or timestamp, for example 2026-11-23. Shown in AP style, for example Monday, Nov. 23.'
+    date_icon:
+      type: string
+      title: Date icon
+      description: 'Optional icon markup shown before the date.'
+    eyebrow:
+      type: string
+      title: Eyebrow
+      description: 'A short category line above the title.'
+    category_name:
+      type: string
+      title: Event category
+      description: 'Event cards only. The category bar text.'
+    category_style:
+      type: string
+      title: Event category style
+      description: 'Event cards only. Inline style from the Meck palette for the category bar.'
+    summary:
+      type: string
+      title: Summary
+      description: 'Plain text. Tags are removed.'
+    location:
+      type: string
+      title: Location
+    location_icon:
+      type: string
+      title: Location icon
+      description: 'Optional icon markup shown before the location.'
+    type:
+      type: string
+      title: Type
+      description: 'For example Event.'
+    amenity_1_term_name:
+      type: string
+      title: 'Amenity 1 name'
+      description: 'Read by screen readers. An amenity with this empty is not shown.'
+    amenity_1_icon:
+      type: string
+      title: 'Amenity 1 icon'
+    amenity_2_term_name:
+      type: string
+      title: 'Amenity 2 name'
+      description: 'Read by screen readers. An amenity with this empty is not shown.'
+    amenity_2_icon:
+      type: string
+      title: 'Amenity 2 icon'
+    amenity_3_term_name:
+      type: string
+      title: 'Amenity 3 name'
+      description: 'Read by screen readers. An amenity with this empty is not shown.'
+    amenity_3_icon:
+      type: string
+      title: 'Amenity 3 icon'
+    amenity_4_term_name:
+      type: string
+      title: 'Amenity 4 name'
+      description: 'Read by screen readers. An amenity with this empty is not shown.'
+    amenity_4_icon:
+      type: string
+      title: 'Amenity 4 icon'
+    amenity_5_term_name:
+      type: string
+      title: 'Amenity 5 name'
+      description: 'Read by screen readers. An amenity with this empty is not shown.'
+    amenity_5_icon:
+      type: string
+      title: 'Amenity 5 icon'
+    amenity_6_term_name:
+      type: string
+      title: 'Amenity 6 name'
+      description: 'Read by screen readers. An amenity with this empty is not shown.'
+    amenity_6_icon:
+      type: string
+      title: 'Amenity 6 icon'
+    amenity_7_term_name:
+      type: string
+      title: 'Amenity 7 name'
+      description: 'Read by screen readers. An amenity with this empty is not shown.'
+    amenity_7_icon:
+      type: string
+      title: 'Amenity 7 icon'
+    modifier:
+      type: string
+      title: Modifier
+      description: 'Card variant class suffix, for example event, news, park or service.'
+      examples:
+        - 'park'

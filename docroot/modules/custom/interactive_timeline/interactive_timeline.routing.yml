@@ -1,0 +1,7 @@
+interactive_timeline.settings:
+  path: '/admin/config/media/interactive-timeline'
+  defaults:
+    _form: '\Drupal\interactive_timeline\Form\SettingsForm'
+    _title: 'Interactive Timeline'
+  requirements:
+    _permission: 'administer site configuration'

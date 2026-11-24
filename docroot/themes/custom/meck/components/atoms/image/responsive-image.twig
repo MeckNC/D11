@@ -1,0 +1,29 @@
+{#
+  Gracefully handle prerendered content by first checking if the source data is iterable
+  this makes using responsive images easier in templates.
+#}
+{% if rendered is defined and rendered is not iterable %}
+  {{ rendered|raw }}
+{% elseif srcref is defined and srcref is not iterable %}
+  {{ srcref|raw }}
+{% elseif srcref.0 is defined and srcref.0 is not iterable %}
+  {{ srcref.0|raw }}
+{% elseif sources is defined and sources is iterable %}
+  <picture>
+    {% if sources %}
+      {% for source in sources %}
+        <source
+          srcset="{{ source.srcset? source.srcset|raw : source.src|raw }}"
+          media="{{ source.media }}"
+          type="{{ source.type }}"
+        />
+      {% endfor %}
+    {% endif %}
+    {# The controlling image, with the fallback image in srcset. #}
+    {% include '@atoms/image/image.twig' with image only %}
+  </picture>
+{% elseif image is defined and image is iterable %}
+  {% include '@atoms/image/image.twig' with image only %}
+{% else %}
+  <div class="bg-meckco-color-faded-purple" style="min-height: 300px;"><span style="display: none;">Missing image</span></div>
+{% endif %}

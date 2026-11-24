@@ -1,0 +1,37 @@
+# The site's "DAM Images" browser (rjsf_dam_image_browser) opened in a normal
+# Drupal modal instead of the RJSF (React) modal, which only works inside RJSF
+# component forms. Installed only when Entity Browser and the
+# acquia_dam_asset_entity_browser view exist. On install and in the update hook
+# the widgets are copied from rjsf_dam_image_browser when that browser exists,
+# so both pickers always show the same view.
+langcode: en
+status: true
+dependencies:
+  config:
+    - views.view.acquia_dam_asset_entity_browser
+  module:
+    - entity_browser
+    - views
+name: meck_dam_image_modal_browser
+label: 'DAM images (modal, Mecklenburg components)'
+display: modal
+display_configuration:
+  width: '1600'
+  height: '1000'
+  link_text: 'Add media'
+  auto_open: false
+selection_display: no_display
+selection_display_configuration: {  }
+widget_selector: tabs
+widget_selector_configuration: {  }
+widgets:
+  7f1c2b9e-3d4a-4e5f-9a6b-0c1d2e3f4a5b:
+    id: view
+    uuid: 7f1c2b9e-3d4a-4e5f-9a6b-0c1d2e3f4a5b
+    label: 'DAM Images'
+    weight: 1
+    settings:
+      view: acquia_dam_asset_entity_browser
+      view_display: acquia_dam_asset_entity_browser
+      submit_text: 'Select image'
+      auto_select: false

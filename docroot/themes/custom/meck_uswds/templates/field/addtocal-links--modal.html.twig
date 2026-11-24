@@ -1,0 +1,24 @@
+{#
+/**
+ * @file
+ * Claude B: Add to calendar (addtocal_augment modal). Same structure the
+ * module's modal.js expects: the <dialog> is followed by its open button.
+ * The close button has a visible text label; Google opens a new window and
+ * says so.
+ */
+#}
+{% set classes = ['add-to-calendar', 'modal', 'meck-addtocal'] %}
+{% if icons %}{% set classes = classes|merge(['icons']) %}{% endif %}
+<dialog{{ attributes.addClass(classes) }} data-type="add_to_cal_modal" aria-label="{{ label }}">
+  <ul class="meck-addtocal__list">
+    <li><a href="{{ google }}" target="_blank" rel="noopener" class="addtocal__link addtocal__google">Google<span class="usa-sr-only"> {{ '(opens in a new window)'|t }}</span></a></li>
+    <li><a href="{{ outlook }}" download="event.ics" class="addtocal__link addtocal__outlook">Outlook</a></li>
+    <li><a href="{{ ical }}" download="event.ics" class="addtocal__link addtocal__ical">iCal</a></li>
+  </ul>
+  <button autofocus type="button" class="close meck-addtocal__close meck-button meck-button--white meck-button--blue">{{ 'Close'|t }}</button>
+</dialog>
+{% if icons %}{{ attach_library('addtocal_augment/icons') }}
+<button type="button" class="addtocal__label meck-button meck-button--white meck-button--blue" aria-label="{{ label }}"></button>
+{% else %}
+<button type="button" class="button meck-button meck-button--white meck-button--blue">{{ label }}</button>
+{% endif %}

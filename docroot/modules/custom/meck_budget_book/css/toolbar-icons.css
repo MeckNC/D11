@@ -1,0 +1,29 @@
+/**
+ * @file
+ * Book-open icon for the top-level "Annual budget" admin menu item.
+ *
+ * Same pattern as park_rec_athletics:
+ * - Gin (classic, vertical and horizontal toolbar): .toolbar-icon-ID::before
+ *   uses mask-image: var(--icon), colored by --gin-icon-color.
+ * - Gin "new" navigation: .toolbar-link--ID::before, same --icon mask.
+ * - Core Navigation module: .toolbar-button--icon--ID::before, same --icon.
+ * - Core Toolbar without Gin (for example Claro): background-image, #787878
+ *   at rest and #000 when active.
+ *
+ * ID is the menu link plugin ID (meck_budget_book.admin) with "." and "_"
+ * changed to "-".
+ */
+.toolbar-icon-meck-budget-book-admin::before,
+.toolbar-link--meck-budget-book-admin::before,
+.toolbar-button--icon--meck-budget-book-admin::before {
+  --icon: url(../images/toolbar/book-open.svg);
+}
+
+body:not([class*="gin--"]) .toolbar .toolbar-icon-meck-budget-book-admin::before {
+  background-image: url(../images/toolbar/book-open-gray.svg);
+}
+
+body:not([class*="gin--"]) .toolbar .toolbar-icon-meck-budget-book-admin:active::before,
+body:not([class*="gin--"]) .toolbar .toolbar-icon-meck-budget-book-admin.is-active::before {
+  background-image: url(../images/toolbar/book-open-active.svg);
+}

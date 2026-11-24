@@ -1,0 +1,28 @@
+uuid: 2e4ff954-16aa-4205-a3a8-d4743784ae1d
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: Lew7wqhOszDr7WX3aDytQWW-nHkQDNkHzeQxfHNdKM4
+id: node__person
+label: 'Content: Person'
+tags:
+  description: '[node:field_summary]'
+  keywords: '[node:field_categories], [node:field_tags]'
+  og_description: '[node:field_summary]'
+  og_image: '[node:field_image:entity:image:entity:url]'
+  og_title: '[node:title]'
+  og_type: person
+  og_url: '[node:url:absolute]'
+  schema_person_description: '[node:field_summary]'
+  schema_person_email: '[node:field_email]'
+  schema_person_image: 'a:2:{s:5:"@type";s:11:"ImageObject";s:3:"url";s:42:"[node:field_image:entity:image:entity:url]";}'
+  schema_person_name: '[node:title]'
+  schema_person_telephone: '[node:field_person_telephone]'
+  schema_person_type: Person
+  title: '[node:title] | [site:name]'
+  twitter_cards_description: '[node:field_summary]'
+  twitter_cards_image: '[node:field_image:entity:image:entity:url]'
+  twitter_cards_page_url: '[node:url:absolute]'
+  twitter_cards_title: '[node:title]'
+  twitter_cards_type: summary_large_image

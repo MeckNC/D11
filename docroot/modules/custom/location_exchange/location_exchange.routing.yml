@@ -1,0 +1,9 @@
+location_exchange.manage:
+  path: '/admin/content/location-exchange'
+  defaults:
+    _form: '\Drupal\location_exchange\Form\ExchangeForm'
+    _title: 'Location JSON import/export'
+  requirements:
+    _permission: 'administer location exchange'
+  options:
+    _admin_route: true

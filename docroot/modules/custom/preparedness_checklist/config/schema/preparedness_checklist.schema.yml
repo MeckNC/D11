@@ -1,0 +1,106 @@
+preparedness_checklist.data:
+  type: mapping
+  label: 'Preparedness checklist'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    intro:
+      type: text
+      label: 'Intro (optional)'
+    remember:
+      type: boolean
+      label: 'Remember checks in the visitor''s browser'
+    privacy_note:
+      type: text
+      label: 'Note under the checklist'
+    show_progress:
+      type: boolean
+      label: 'Show the progress count and bar'
+    show_print:
+      type: boolean
+      label: 'Show the Print button'
+    print_text:
+      type: label
+      label: 'Print button text'
+    show_clear:
+      type: boolean
+      label: 'Show the Clear all button'
+    clear_text:
+      type: label
+      label: 'Clear button text'
+    columns:
+      type: string
+      label: 'Groups per row on wide screens'
+    group_color:
+      type: string
+      label: 'Group heading color'
+    button_color:
+      type: string
+      label: 'Button color'
+    background:
+      type: string
+      label: 'Background'
+    groups:
+      type: sequence
+      label: 'Groups'
+      sequence:
+        type: preparedness_checklist.groups_item
+
+preparedness_checklist.groups_item:
+  type: mapping
+  label: 'Group'
+  mapping:
+    name:
+      type: label
+      label: 'Group heading'
+    items:
+      type: text
+      label: 'Checklist items, one per line'
+
+block.settings.preparedness_checklist:
+  type: block_settings
+  label: 'Preparedness checklist block'
+  mapping:
+    data:
+      type: preparedness_checklist.data
+      label: 'Settings'
+
+# Title settings (HeadingSettingsTrait): the same keys sit in preparedness_checklist.data.
+preparedness_checklist.heading_settings:
+  type: mapping
+  label: 'Title settings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'

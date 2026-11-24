@@ -1,0 +1,26 @@
+How to add and update the 360° panorama viewer component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add a 360° panorama viewer to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type 360 in the filter box, and pick 360° panorama viewer.
+
+3. Title and intro, and the Admin label
+Title and intro is already open at the top. This example uses the heading Example lobby in 360°, and keeps the heading level at H 2. Admin label is below that group, pre-filled with 360° panorama viewer.
+
+4. Choose the panorama and alternative text
+Choose Add media, and pick an Acquia DAM image. This block does not offer the Media Library. A full 360 image is equirectangular, typically twice as wide as it is tall. This example uses pano-ConfRoom4002, a test image of an empty conference room. Under Alternative text, choose Write alt text for this block only, and describe the view. A short description can appear under the viewer.
+
+5. Viewer settings
+Viewer settings default to a full 360 by 180 panorama, with yaw and pitch at 0 and a field of view of 100. Load automatically is on by default; turn it off so the page loads faster and visitors choose to start it. Leave on-screen controls on, and the aspect ratio at 16 by 9. If the image file isn't available locally, this example shows the media thumbnail as a still image. Leave Advanced, for image styles and angles of view, collapsed, and leave Collapsible and Hide this component from visitors at their defaults.
+
+6. Add the block and check the preview
+Then choose Add block, and check the preview. You'll see the heading, a still image of the conference room, and a Load interactive 360° view button.
+
+7. Save
+When you're done, choose Save. Saving the layout doesn't publish the page.
+
+8. Check the result
+Now view the page. Here's the still image, and the Load interactive 360° view button. One click loads the viewer in under 3 seconds, and visitors can look around. That's it. Your 360° panorama viewer is ready.
+

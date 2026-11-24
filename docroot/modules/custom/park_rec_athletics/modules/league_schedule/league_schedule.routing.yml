@@ -1,0 +1,275 @@
+league_schedule.list:
+  path: '/admin/content/leagues'
+  defaults:
+    _controller: '\Drupal\league_schedule\Controller\LeagueAdminController::list'
+    _title: 'My Leagues'
+  requirements:
+    _custom_access: 'league_schedule.access:accessList'
+  options:
+    _admin_route: TRUE
+
+league_schedule.add:
+  path: '/admin/content/leagues/add'
+  defaults:
+    _form: '\Drupal\league_schedule\Form\LeagueForm'
+    _title: 'Add league'
+  requirements:
+    _permission: 'administer leagues'
+  options:
+    _admin_route: TRUE
+
+league_schedule.scores:
+  path: '/admin/content/leagues/scores'
+  defaults:
+    # 1.1.0: moved to Athletics > Schedules & results. Kept as a redirect so
+    # old bookmarks and links keep working.
+    _controller: '\Drupal\league_schedule\Controller\LeagueAdminController::scoresRedirect'
+    _title: 'Games to score'
+  requirements:
+    _permission: 'administer leagues+manage league scores'
+  options:
+    _admin_route: TRUE
+
+league_schedule.scorekeepers:
+  path: '/admin/content/leagues/scorekeepers'
+  defaults:
+    _controller: '\Drupal\league_schedule\Controller\LeagueAdminController::scorekeepers'
+    _title: 'Scorekeepers (leagues and tournaments)'
+  requirements:
+    _permission: 'administer leagues'
+  options:
+    _admin_route: TRUE
+
+league_schedule.scorekeeper_edit:
+  path: '/admin/content/leagues/scorekeepers/{user}'
+  defaults:
+    _form: '\Drupal\league_schedule\Form\ScorekeeperLimitsForm'
+    _title: 'Scorekeeper limits'
+  requirements:
+    _permission: 'administer leagues'
+  options:
+    _admin_route: TRUE
+    parameters:
+      user:
+        type: entity:user
+
+league_schedule.autocomplete:
+  path: '/league-schedule/autocomplete'
+  defaults:
+    _controller: '\Drupal\league_schedule\Controller\LeagueAdminController::autocomplete'
+  requirements:
+    _permission: 'administer leagues+configure any layout+administer blocks'
+
+league_schedule.schedule:
+  path: '/admin/content/leagues/{league_schedule_league}'
+  defaults:
+    _controller: '\Drupal\league_schedule\Controller\LeagueAdminController::schedule'
+    _title_callback: '\Drupal\league_schedule\Controller\LeagueAdminController::title'
+  requirements:
+    _custom_access: 'league_schedule.access:accessView'
+    league_schedule_league: '\d+'
+  options:
+    _admin_route: TRUE
+    parameters:
+      league_schedule_league:
+        type: league_schedule_league
+
+league_schedule.edit:
+  path: '/admin/content/leagues/{league_schedule_league}/edit'
+  defaults:
+    _form: '\Drupal\league_schedule\Form\LeagueForm'
+    _title: 'Edit league'
+  requirements:
+    _permission: 'administer leagues'
+    league_schedule_league: '\d+'
+  options:
+    _admin_route: TRUE
+    parameters:
+      league_schedule_league:
+        type: league_schedule_league
+
+league_schedule.delete:
+  path: '/admin/content/leagues/{league_schedule_league}/delete'
+  defaults:
+    _form: '\Drupal\league_schedule\Form\LeagueDeleteForm'
+    _title: 'Delete league'
+  requirements:
+    _permission: 'administer leagues'
+    league_schedule_league: '\d+'
+  options:
+    _admin_route: TRUE
+    parameters:
+      league_schedule_league:
+        type: league_schedule_league
+
+league_schedule.build:
+  path: '/admin/content/leagues/{league_schedule_league}/build'
+  defaults:
+    _form: '\Drupal\league_schedule\Form\BuildScheduleForm'
+    _title: 'Build schedule'
+  requirements:
+    _permission: 'administer leagues'
+    league_schedule_league: '\d+'
+  options:
+    _admin_route: TRUE
+    parameters:
+      league_schedule_league:
+        type: league_schedule_league
+
+league_schedule.game_add:
+  path: '/admin/content/leagues/{league_schedule_league}/game/add'
+  defaults:
+    _form: '\Drupal\league_schedule\Form\GameForm'
+    _title: 'Add game'
+  requirements:
+    _permission: 'administer leagues'
+    league_schedule_league: '\d+'
+  options:
+    _admin_route: TRUE
+    parameters:
+      league_schedule_league:
+        type: league_schedule_league
+
+league_schedule.game_edit:
+  path: '/admin/content/leagues/{league_schedule_league}/game/{game}/edit'
+  defaults:
+    _form: '\Drupal\league_schedule\Form\GameForm'
+    _title: 'Edit game'
+  requirements:
+    _custom_access: 'league_schedule.access:accessEditSchedule'
+    game: '\d+'
+    league_schedule_league: '\d+'
+  options:
+    _admin_route: TRUE
+    parameters:
+      league_schedule_league:
+        type: league_schedule_league
+
+league_schedule.score:
+  path: '/admin/content/leagues/{league_schedule_league}/game/{game}/score'
+  defaults:
+    _form: '\Drupal\league_schedule\Form\ScoreForm'
+    _title: 'Enter score'
+  requirements:
+    _custom_access: 'league_schedule.access:accessScore'
+    game: '\d+'
+    league_schedule_league: '\d+'
+  options:
+    _admin_route: TRUE
+    parameters:
+      league_schedule_league:
+        type: league_schedule_league
+
+league_schedule.standings_admin:
+  path: '/admin/content/leagues/{league_schedule_league}/standings'
+  defaults:
+    _controller: '\Drupal\league_schedule\Controller\LeagueAdminController::standings'
+    _title: 'Standings'
+  requirements:
+    _custom_access: 'league_schedule.access:accessView'
+    league_schedule_league: '\d+'
+  options:
+    _admin_route: TRUE
+    parameters:
+      league_schedule_league:
+        type: league_schedule_league
+
+league_schedule.log:
+  path: '/admin/content/leagues/{league_schedule_league}/log'
+  defaults:
+    _controller: '\Drupal\league_schedule\Controller\LeagueAdminController::log'
+    _title: 'Change log'
+  requirements:
+    _custom_access: 'league_schedule.access:accessLog'
+    league_schedule_league: '\d+'
+  options:
+    _admin_route: TRUE
+    parameters:
+      league_schedule_league:
+        type: league_schedule_league
+
+league_schedule.seed:
+  path: '/admin/content/leagues/{league_schedule_league}/seed'
+  defaults:
+    _form: '\Drupal\league_schedule\Form\SeedTournamentForm'
+    _title: 'Seed a tournament from standings'
+  requirements:
+    _custom_access: 'league_schedule.access:accessSeed'
+    league_schedule_league: '\d+'
+  options:
+    _admin_route: TRUE
+    parameters:
+      league_schedule_league:
+        type: league_schedule_league
+
+league_schedule.public:
+  path: '/leagues/{league_schedule_league}'
+  defaults:
+    _controller: '\Drupal\league_schedule\Controller\LeaguePublicController::page'
+    _title_callback: '\Drupal\league_schedule\Controller\LeaguePublicController::title'
+  requirements:
+    _custom_access: 'league_schedule.access:accessPublic'
+    league_schedule_league: '\d+'
+  options:
+    parameters:
+      league_schedule_league:
+        type: league_schedule_league
+
+league_schedule.teams:
+  path: '/admin/content/leagues/{league_schedule_league}/teams'
+  defaults:
+    _form: '\Drupal\league_schedule\Form\LeagueForm'
+    _title: 'Teams'
+    mode: teams
+  requirements:
+    _permission: 'administer leagues'
+    league_schedule_league: '\d+'
+  options:
+    _admin_route: TRUE
+    parameters:
+      league_schedule_league:
+        type: league_schedule_league
+
+league_schedule.tournaments:
+  path: '/admin/content/leagues/{league_schedule_league}/tournaments'
+  defaults:
+    _controller: '\Drupal\league_schedule\Controller\LeagueAdminController::tournaments'
+    _title: 'Tournaments'
+  requirements:
+    _permission: 'administer leagues'
+    league_schedule_league: '\d+'
+  options:
+    _admin_route: TRUE
+    parameters:
+      league_schedule_league:
+        type: league_schedule_league
+
+league_schedule.archive:
+  path: '/admin/content/leagues/{league_schedule_league}/archive'
+  defaults:
+    _form: '\Drupal\league_schedule\Form\LeagueArchiveForm'
+    _title: 'Archive league'
+    mode: archive
+  requirements:
+    _permission: 'administer leagues'
+    league_schedule_league: '\d+'
+  options:
+    _admin_route: TRUE
+    parameters:
+      league_schedule_league:
+        type: league_schedule_league
+
+league_schedule.restore:
+  path: '/admin/content/leagues/{league_schedule_league}/restore'
+  defaults:
+    _form: '\Drupal\league_schedule\Form\LeagueArchiveForm'
+    _title: 'Restore league'
+    mode: restore
+  requirements:
+    _permission: 'administer leagues'
+    league_schedule_league: '\d+'
+  options:
+    _admin_route: TRUE
+    parameters:
+      league_schedule_league:
+        type: league_schedule_league

@@ -1,0 +1,5 @@
+services:
+  faq_list.layout_builder_preview:
+    class: Drupal\faq_list\EventSubscriber\LayoutBuilderPreviewSubscriber
+    tags:
+      - { name: event_subscriber }

@@ -1,0 +1,15 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: CTA cards
+status: stable
+description: 'Call-to-action cards in 1, 2 or 3 columns that fill their Layout Builder region and stack to one column when narrow (container queries). Each card: optional Font Awesome icon (decorative; self-hosted webfont from meck_fontawesome), heading, short text and a button; the whole card is one link (the heading link, stretched), with the button text in its accessible name. Equal-height cards, buttons bottom-aligned. No JavaScript.'
+props:
+  type: object
+  required: [id, columns, heading_level, cards]
+  properties:
+    id: { type: string }
+    columns: { type: integer, enum: [1, 2, 3] }
+    heading_level: { type: string, enum: ['h2', 'h3', 'h4', 'h5', 'h6'] }
+    has_icons: { type: boolean }
+    cards:
+      type: array
+      items: { type: object, description: 'heading, text, button, href, attributes (target/rel), suffix, icon (meck_fontawesome markup or empty), style (--mcta-* palette colors).' }

@@ -1,0 +1,34 @@
+{# All content created after Feb'23 will have the color prefix but some older content may not have the gradient-color- value set. #}
+{% if not (textboxColor starts with 'gradient-color-') %}
+  {% set background = 'gradient-color-' ~ textboxColor %}
+{% else %}
+  {% set background = textboxColor %}
+{% endif %}
+
+<div class="usa-section image-with-textbox">
+  <div class="grid-container">
+    <div class="grid-row grid-gap">
+      <div class="desktop:grid-col-1"></div>
+      <div class="grid-col-12 desktop:grid-col-10">
+        <section class="image-with-textbox__content">
+          <div class="image-with-textbox__image">
+            {% set image = (image and image.0) ? image|merge({rendered: image.0}) : image %}
+            {% include '@atoms/image/responsive-image.twig' with image only %}
+          </div>
+          <div class="image-with-textbox__callout bg-meckco-{{ background }}">
+            {% include '@atoms/subheading/subheading.twig' with {heading: heading|default('2'), displayHeading: displayHeading|default('4'), text: title, classNames: 'image-with-textbox__heading'} only %}
+
+            <div class="image-with-textbox__text">
+              {% include '@atoms/text/text.twig' with {text: text} only %}
+            </div>
+
+            {% if primaryLink %}
+              {% include '@atoms/link/button-link/button-link.twig' with {link: primaryLink.link, target: primaryLink.target, buttonStyle: 'secondary_dark_bg '} only %}
+            {% endif %}
+            </div>
+          </section>
+      </div>
+      <div class="desktop:grid-col-1"></div>
+    </div>
+  </div>
+</div>

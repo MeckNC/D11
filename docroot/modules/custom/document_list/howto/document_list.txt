@@ -1,0 +1,32 @@
+How to add and update the Document list component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add a Document list to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Document list in the filter box, and pick Document list.
+
+3. Admin label and Title and intro
+The first field is Admin label, editors only. Title and intro is already open. Give the list a short title, and keep the heading level at H2 unless your page needs something different. You can add a one-line intro.
+
+4. The first document
+Now the documents. Type can be a file, or a web page on this site. For a file, choose it from Acquia DAM or the Media Library. The title is filled in from the file name, and you can change it. You can add a category and a short description. If you have an accessible HTML version of a PDF, you can link it here.
+
+5. Add a web page
+Choose Add another document for each new file or page. You can mix files and web pages in the same list. For a web page, paste a path on this site or a web address, and give it a title and a category.
+
+6. Filter, category and sort
+Under Filter, category and sort, the defaults give visitors a filter box, a category list, and a sort list when you have enough documents and categories for them to show.
+
+7. Display and other options
+Display can be a list or cards, and you can group by category. This example keeps a list, in one group, with the updated date showing. Collapsible and Hide this component from visitors stay at their defaults.
+
+8. Add the block to the page
+When you're done, choose Add block.
+
+9. Save
+Then choose Save. Saving doesn't publish the page.
+
+10. Check the result
+Now view the page. Here's your list, with the test file and the web page. If the filter is showing, try typing a word to narrow it. That's it. Your Document list is ready.
+

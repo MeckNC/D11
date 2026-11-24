@@ -1,0 +1,20 @@
+accordion:
+  # Front end. Without JavaScript every panel is open (aria-expanded="true");
+  # the behavior closes the panels not marked "Start open", toggles them,
+  # moves between headers (Up/Down/Home/End), opens a panel from the URL hash
+  # and adds the optional Expand all / Collapse all button.
+  version: 1.0.1
+  css:
+    component:
+      css/meck-accordion.css: {}
+  js:
+    js/meck-accordion.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+builder:
+  # Editor form only (Layout Builder off-canvas / Block layout).
+  version: 1.0.1
+  css:
+    component:
+      css/builder.css: {}

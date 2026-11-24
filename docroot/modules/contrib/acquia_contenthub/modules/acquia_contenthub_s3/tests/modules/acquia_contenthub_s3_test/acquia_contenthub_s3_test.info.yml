@@ -1,0 +1,14 @@
+name: Acquia ContentHub S3 Testing
+description: Support module for acquia_contenthub_s3 module testing.
+package: Acquia ContentHub
+
+type: module
+core_version_requirement: '^9.4.15 || ^10 || ^11'
+
+dependencies:
+  - acquia_contenthub:acquia_contenthub
+
+# Information added by Drupal.org packaging script on 2026-02-25
+version: '3.9.0'
+project: 'acquia_contenthub'
+datestamp: 1772016684

@@ -1,0 +1,62 @@
+<?php
+
+/**
+ * @file
+ * Installation for MeckNC Page Title Color.
+ */
+
+use Drupal\meck_page_title_color\FieldSetup;
+
+/**
+ * Implements hook_install().
+ */
+function meck_page_title_color_install(): void {
+  FieldSetup::install();
+}
+
+/**
+ * Adds the hide flag without rewriting stored swatches or node revisions.
+ */
+function meck_page_title_color_update_10001(): void {
+  $name = FieldSetup::FIELD;
+  $config_factory = \Drupal::configFactory();
+  $storage_config = $config_factory->getEditable("field.storage.node.$name");
+  if ($storage_config->isNew()) {
+    return;
+  }
+
+  // The new plugin keeps the string column and its settings. Drupal's
+  // config entity API rejects field-type changes, even with identical storage
+  // for the existing property. Update the two SQL tables and installed
+  // schema snapshot before switching the active configuration.
+  $database = \Drupal::database();
+  $schema = $database->schema();
+  $column = $name . '_hide_title';
+  $spec = ['type' => 'int', 'size' => 'tiny', 'not null' => FALSE];
+  $schema_store = \Drupal::keyValue('entity.storage_schema.sql');
+  $schema_key = "node.field_schema_data.$name";
+  $installed = $schema_store->get($schema_key, []);
+  foreach (["node__$name", "node_revision__$name"] as $table) {
+    if (!$schema->fieldExists($table, $column)) {
+      $schema->addField($table, $column, $spec);
+    }
+    $installed[$table]['fields'][$column] = $spec;
+  }
+  $schema_store->set($schema_key, $installed);
+
+  $type = 'meck_page_title_color';
+  $storage_config->set('type', $type)->set('module', $type)->save(TRUE);
+  foreach ($config_factory->listAll('field.field.node.') as $config_name) {
+    if (str_ends_with($config_name, ".$name")) {
+      $config_factory->getEditable($config_name)->set('field_type', $type)->save(TRUE);
+    }
+  }
+
+  $manager = \Drupal::entityTypeManager();
+  $manager->getStorage('field_config')->resetCache();
+  $manager->getStorage('field_storage_config')->resetCache();
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+  \Drupal::service('entity.last_installed_schema.repository')->setLastInstalledFieldStorageDefinition(
+    \Drupal\field\Entity\FieldStorageConfig::loadByName('node', $name),
+  );
+}

@@ -1,0 +1,42 @@
+{#
+/**
+ * @file
+ * Plain language summary. Works without JavaScript.
+ */
+#}
+{% set tag_name = title ? 'article' : 'div' %}
+<{{ tag_name }}{{ attributes.addClass('plg', 'plg--bg-' ~ (background ?: 'faded-purple'), background == 'faded-purple' ? 'bg-meckco-color-faded-purple')|without('id') }} id="{{ id }}"{% if bar_style %} style="{{ bar_style }}"{% endif %}{% if title %} aria-labelledby="{{ id }}-t"{% endif %}>
+  <div class="plg__wrap">
+    {% if title %}
+      <div class="plg__head{{ 'meckco-heading-text-align--center' in heading_classes ? ' plg__head--center' }}">
+        <{{ title_level }} id="{{ id }}-t" class="plg__title{{ heading_classes ? ' ' ~ heading_classes }}">{{ title }}</{{ title_level }}>
+        {% if tag %}<span class="plg__tag">{{ tag }}</span>{% endif %}
+      </div>
+      {% if intro %}<p class="plg__intro">{{ intro|nl2br }}</p>{% endif %}
+    {% endif %}
+    <section class="plg-plain" aria-labelledby="{{ id }}-p">
+      <{{ sub_level }} id="{{ id }}-p" class="plg-plain__h"><svg aria-hidden="true" focusable="false" width="26" height="26" viewBox="0 0 24 24"><path d="M3 4h18v12H8l-5 4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 8h10M7 12h7" stroke="currentColor" stroke-width="2"/></svg><span>{{ plain_heading }}</span></{{ sub_level }}>
+      <div class="plg-plain__body">{{ plain_body|raw }}</div>
+      {% if link_url or disclaimer %}
+        <p class="plg-plain__foot">
+          {%- if link_url %}<a href="{{ link_url }}">{{ link_text }}</a>{% endif -%}
+          {%- if disclaimer %}<span>{{ disclaimer }}</span>{% endif -%}
+        </p>
+      {% endif %}
+    </section>
+    {% if full_body %}
+      <section class="plg-full plg-full--{{ full_style ?: 'serif' }}" aria-labelledby="{{ id }}-full">
+        <{{ sub_level }} id="{{ id }}-full" class="plg-full__h" tabindex="-1">{{ full_heading }}</{{ sub_level }}>
+        {% if full_collapsed %}
+          <details class="plg-full__details">
+            <summary>{{ 'Show the full text'|t }}</summary>
+            <div class="plg-full__body">{{ full_body|raw }}</div>
+          </details>
+        {% else %}
+          <div class="plg-full__body">{{ full_body|raw }}</div>
+        {% endif %}
+      </section>
+    {% endif %}
+    {% if note %}<p class="plg__note">{{ note }}</p>{% endif %}
+  </div>
+</{{ tag_name }}>

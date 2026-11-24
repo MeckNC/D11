@@ -1,0 +1,33 @@
+meck_text.settings:
+  type: config_object
+  label: 'Meck Text settings'
+  mapping:
+    datum_import:
+      type: boolean
+      label: 'Show "Copy from a Datum text block" in the block form'
+    embed_hosts:
+      type: sequence
+      label: 'Sites the Safe embed format may show in an iframe (host, or *.domain)'
+      sequence:
+        type: string
+        label: 'Host'
+
+block.settings.meck_text:
+  type: block_settings
+  label: 'Meck Text block settings'
+  mapping:
+    data:
+      type: mapping
+      label: 'Meck Text'
+      mapping:
+        text:
+          type: text_format
+          label: 'Text'
+        use_palette_colors: { type: boolean, label: 'Use Meck palette colors' }
+        bg_color: { type: string, label: 'Background (MeckNC Colors ref, or empty for none)' }
+        text_color: { type: string, label: 'Text color (MeckNC Colors ref, or empty for automatic)' }
+
+filter_settings.meck_text_safe_embed:
+  type: mapping
+  label: 'Safe embed filter'
+  mapping: {  }

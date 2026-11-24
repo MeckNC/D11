@@ -1,0 +1,22 @@
+services:
+  # Runs the Datum view (views.view.event_listing) and turns its rows into
+  # card data. Sandboxes without Solr can decorate this service.
+  meck_events_listing.source:
+    class: Drupal\meck_events_listing\EventSource
+    arguments:
+      - '@meck_events_listing.card_image'
+      - '@meck_listings_date.formatter'
+  # The card image from the node's existing Image field (field_image).
+  meck_events_listing.card_image:
+    class: Drupal\meck_events_listing\CardImage
+    arguments:
+      - '@file_url_generator'
+  # Filter choices read live from the vocabularies.
+  meck_events_listing.term_options:
+    class: Drupal\meck_events_listing\TermOptions
+    arguments:
+      - '@entity_type.manager'
+  meck_events_listing.instance_id_subscriber:
+    class: Drupal\meck_events_listing\EventSubscriber\InstanceIdSubscriber
+    tags:
+      - { name: event_subscriber }

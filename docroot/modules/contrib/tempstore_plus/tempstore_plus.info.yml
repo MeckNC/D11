@@ -1,0 +1,14 @@
+name: 'Tempstore Plus'
+type: module
+description: 'Provides a clean, maintainable architecture for tempstore management.'
+package: 'Page Building'
+core_version_requirement: ^10 || ^11.3
+lifecycle: deprecated
+lifecycle_link: 'https://www.drupal.org/project/daedalus'
+dependencies:
+  - drupal:layout_builder
+
+# Information added by Drupal.org packaging script on 2026-09-19
+version: '1.0.5'
+project: 'tempstore_plus'
+datestamp: 1789854914

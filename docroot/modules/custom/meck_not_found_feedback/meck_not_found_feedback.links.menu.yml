@@ -1,0 +1,10 @@
+meck_not_found_feedback.report:
+  title: 'Broken links (404 feedback)'
+  description: 'Every “page not found” hit, grouped by broken address, with the pages that link to it, visitor comments and CSV export.'
+  route_name: meck_not_found_feedback.report
+  parent: system.admin_reports
+meck_not_found_feedback.settings:
+  title: 'Page not found feedback'
+  description: 'Comment box, ignore list, internal domains, retention and the weekly summary email for the 404 feedback component.'
+  route_name: meck_not_found_feedback.settings
+  parent: system.admin_config_content

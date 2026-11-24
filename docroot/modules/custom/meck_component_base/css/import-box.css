@@ -1,0 +1,27 @@
+/**
+ * @file
+ * The shared "Import from Excel or CSV" group.
+ */
+.meck-import__status--error,
+.meck-import__problem {
+  color: #a01300;
+  font-weight: 700;
+}
+.meck-import__preview {
+  margin: 0.5rem 0 1rem;
+  padding: 0.75rem;
+  border: 1px solid #757575;
+  border-radius: 0.25rem;
+  background: #fff;
+}
+.meck-import__preview:focus {
+  outline: 3px solid #1a4480;
+  outline-offset: 2px;
+}
+.meck-import__summary {
+  margin-top: 0;
+  font-weight: 700;
+}
+.meck-import__table {
+  font-size: 0.875rem;
+}

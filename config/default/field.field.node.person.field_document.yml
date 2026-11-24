@@ -1,0 +1,29 @@
+uuid: ad80ef85-3026-4352-9659-6a4b50b69ae1
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_document
+    - media.type.acquia_dam_document
+    - node.type.person
+id: node.person.field_document
+field_name: field_document
+entity_type: node
+bundle: person
+label: 'Key Documents'
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:media'
+  handler_settings:
+    target_bundles:
+      acquia_dam_document: acquia_dam_document
+    sort:
+      field: _none
+      direction: ASC
+    auto_create: false
+    auto_create_bundle: acquia_dam_document
+field_type: entity_reference

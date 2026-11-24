@@ -1,0 +1,153 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Live stream card
+status: stable
+group: Media
+description: >-
+  Accessible Ravnur live stream card: heading, text badge, description,
+  schedule and buttons beside (or above) a 16:9 click-to-load player. The
+  Ravnur iframe is created only when the visitor presses the Play button
+  (focus then moves into it); a visible Stop button outside the iframe
+  unloads it. Without JavaScript a link to the Ravnur watch page is shown.
+  Usually built by \Drupal\ravnur_live_stream\StreamRenderer, which
+  validates the embed host and id.
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once
+props:
+  type: object
+  required:
+    - id
+    - title
+    - play_src
+  properties:
+    id:
+      type: string
+      title: HTML ID
+    title:
+      type: string
+      title: Video title
+      description: 'The iframe title and part of the Play button''s name ("Play live stream: …").'
+    kind:
+      type: string
+      title: Embed kind
+      enum: ['live', 'event', 'media']
+      default: live
+    paragraphs:
+      type: array
+      title: Description paragraphs (plain text)
+      items:
+        type: string
+    badge:
+      type: string
+      enum: ['none', 'live', 'custom']
+      default: none
+    badge_text:
+      type: string
+    schedule:
+      type: string
+      title: Schedule or next meeting
+    layout:
+      type: string
+      enum: ['media_right', 'media_left', 'media_full', 'media_only']
+      default: media_right
+    corners:
+      type: string
+      title: Player corner style
+      enum: ['rounded', 'square']
+      default: rounded
+    style:
+      type: string
+      title: Palette key (a theme name, none, or palette for a MeckNC Colors background in color_style, 1.4.0)
+      pattern: '^[a-z0-9_-]+$'
+    style_classes:
+      type: string
+      title: Theme classes for the palette
+      pattern: '^[a-z0-9 _-]*$'
+    dark:
+      type: boolean
+      title: Dark palette
+    color_style:
+      type: string
+      title: Chosen card colors as inline custom properties (1.3.12), empty for the palette's own
+      pattern: '^(--rls-[a-z]+: var\(--meck-[a-z0-9-]+, #[0-9a-f]{6}\)(; )?)*$'
+    play_src:
+      type: string
+      title: Iframe src created by the script only when the visitor presses Play (1.4.1, autostart=1 with sound, never mute)
+      pattern: '^https://([a-z0-9-]+\.)+ravnur\.com/embed/'
+    player_page_url:
+      type: string
+      title: Ravnur watch page (no-JavaScript and print link)
+    play_button:
+      type: object
+      title: Play button classes (meck usa-button) and county color properties
+      properties:
+        classes:
+          type: array
+          items:
+            type: string
+        style:
+          type: string
+    poster_url:
+      type: string
+    poster_width:
+      type: integer
+    poster_height:
+      type: integer
+    buttons:
+      type: array
+      items:
+        type: object
+        properties:
+          label:
+            type: string
+          url:
+            type: string
+          variant:
+            type: string
+            enum: ['primary', 'secondary', 'secondary_dark_bg']
+          classes:
+            type: array
+            items:
+              type: string
+          style:
+            type: string
+          new_window:
+            type: boolean
+          live_only:
+            type: boolean
+          lang:
+            type: string
+    text_alt_url:
+      type: string
+    text_alt_label:
+      type: string
+    skip_link:
+      type: boolean
+      default: true
+    captions_live:
+      type: boolean
+      title: Editor confirmed live captions (exposed as a data attribute only)
+    cc_badge:
+      type: boolean
+      title: Show the "CC Captions available" text badge on the poster
+      default: false
+    live_note:
+      type: boolean
+      title: 'Show "Live meetings may start muted. Use the player''s volume button." (live channels and events, 1.4.1)'
+      default: false
+    player:
+      type: string
+      title: Where the stream plays
+      enum: [inline, dialog]
+      default: inline
+    close_button:
+      type: object
+      title: Overlay Close button classes and style
+    status_url:
+      type: string
+      title: Live status route on this site (empty, no automatic status)
+slots:
+  heading:
+    title: Heading
+    description: 'The card heading (a ravnur_live_stream:heading component).'

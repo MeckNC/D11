@@ -1,0 +1,172 @@
+rammer_jammer_panorammer.formatter_settings:
+  type: mapping
+  label: 'Rammer Jammer Panorammer formatter settings'
+  mapping:
+    image_style:
+      type: string
+      label: 'Image style for the panorama source'
+    preview_image_style:
+      type: string
+      label: 'Image style for the preview / poster image'
+    type:
+      type: string
+      label: 'Panorama type'
+    haov:
+      type: float
+      label: 'Horizontal angle of view'
+    vaov:
+      type: float
+      label: 'Vertical angle of view'
+    v_offset:
+      type: float
+      label: 'Vertical offset'
+    yaw:
+      type: float
+      label: 'Initial yaw'
+    pitch:
+      type: float
+      label: 'Initial pitch'
+    hfov:
+      type: float
+      label: 'Initial horizontal field of view'
+    auto_rotate:
+      type: float
+      label: 'Auto-rotation speed'
+    auto_load:
+      type: boolean
+      label: 'Load automatically'
+    show_controls:
+      type: boolean
+      label: 'Show controls'
+    aspect_ratio:
+      type: string
+      label: 'Aspect ratio'
+    use_title_as_description:
+      type: boolean
+      label: 'Use the image title as a visible description'
+
+field.formatter.settings.rammer_jammer_panorammer:
+  type: rammer_jammer_panorammer.formatter_settings
+  label: 'Rammer Jammer Panorammer image formatter settings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level (1-6)'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+
+rammer_jammer_panorammer.media_settings:
+  type: rammer_jammer_panorammer.formatter_settings
+  label: 'Rammer Jammer Panorammer media viewer settings'
+  mapping:
+    show_media_name:
+      type: boolean
+      label: 'Show the media name as a visible caption'
+    missing_file:
+      type: string
+      label: 'What to show when a media item has no local image file (thumbnail or hide)'
+    description_field:
+      type: string
+      label: 'Media field to use as the visible description (empty: the image Title)'
+
+field.formatter.settings.rammer_jammer_panorammer_media:
+  type: rammer_jammer_panorammer.media_settings
+  label: 'Rammer Jammer Panorammer media formatter settings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level (1-6)'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+
+block.settings.rammer_jammer_panorammer:
+  type: block_settings
+  label: 'Rammer Jammer Panorammer (360 viewer) block'
+  mapping:
+    media_uuid:
+      type: string
+      label: 'UUID of the media item to show'
+    alt_mode:
+      type: string
+      label: 'Alternative text (media or custom)'
+    alt_override:
+      type: label
+      label: 'Alt text for this block'
+    description_override:
+      type: text
+      label: 'Description override'
+    viewer:
+      type: rammer_jammer_panorammer.media_settings
+      label: 'Viewer settings'
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level (1-6)'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+
+rammer_jammer_panorammer.heading:
+  type: mapping
+  label: 'Title and heading'
+  mapping:
+    title:
+      type: label
+      label: 'Title'
+    level:
+      type: string
+      label: 'Heading level (1-6)'
+    display:
+      type: string
+      label: 'Display heading style (empty: same as heading level)'
+    highlight:
+      type: string
+      label: 'Highlight (meck colors.highlight value)'
+    align_center:
+      type: boolean
+      label: 'Text align center'
+
+rammer_jammer_panorammer.settings:
+  type: config_object
+  label: 'Rammer Jammer Panorammer settings'
+  mapping:
+    picker_browser:
+      type: string
+      label: 'Entity browser for picking the panorama (empty for Media Library)'

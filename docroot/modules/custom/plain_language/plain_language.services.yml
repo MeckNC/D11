@@ -1,0 +1,5 @@
+services:
+  plain_language.layout_builder_preview:
+    class: Drupal\plain_language\EventSubscriber\LayoutBuilderPreviewSubscriber
+    tags:
+      - { name: event_subscriber }

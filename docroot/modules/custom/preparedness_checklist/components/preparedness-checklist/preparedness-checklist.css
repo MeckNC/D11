@@ -1,0 +1,144 @@
+/* Theme-independent roles (1.1.0): reset here so a nested copy never inherits
+   its parent's colors; a section group class cascades in through
+   --meck-section-*; a block's own pick is an inline --meck-block-*. */
+.prep {
+  --meck-block-primary: var(--meck-section-primary, var(--meck-county-2020-purple, #211746));
+  --meck-block-accent: var(--meck-block-primary, #211746);
+  --meck-block-bg: initial;
+  --meck-block-highlight: initial;
+  --meck-block-muted: #5d594d;
+  --prep-purple: var(--meck-block-primary, #211746);
+  --prep-link: #1a4480;
+  --prep-muted: var(--meck-block-muted, #5d594d);
+  --prep-ink: #1b1b1b;
+  container-type: inline-size;
+  container-name: prep;
+  color: var(--prep-ink);
+  line-height: 1.5;
+  margin-block: 1.5rem;
+  overflow-wrap: break-word;
+}
+.prep.bg-meckco-color-faded-purple { background-color: var(--meck-county-2020-faded-purple, #f5f5fa); }
+.prep.bg-meckco-color-overlay-gray { background-color: var(--meck-county-2020-overlay-gray, #f5f5f6); }
+.prep.bg-meckco-color-white { background-color: #fff; }
+.prep__wrap { padding: 2rem 1.5rem 2.5rem; max-width: 72rem; margin-inline: auto; }
+.prep--bg-none .prep__wrap { padding-inline: 0; }
+.prep a:not(.usa-button) { color: var(--prep-link); text-decoration: underline; text-underline-offset: 2px; }
+.prep a:not(.usa-button):hover { text-decoration-thickness: 2px; }
+.prep a:focus-visible, .prep button:focus-visible, .prep input:focus-visible, .prep select:focus-visible, .prep summary:focus-visible { outline: 3px solid var(--prep-link); outline-offset: 2px; }
+.prep-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.prep__head { margin: 0 0 .5rem; }
+.prep__head--center { text-align: center; }
+.prep__title { margin: 0; color: var(--prep-purple); }
+/* Default size at zero specificity, so a Display heading style class wins. */
+:where(.prep__title) { font-size: 2rem; line-height: 1.2; }
+.prep__intro { max-width: 72ch; margin: 0 0 1.5rem; font-size: var(--meck-type-paragraph-size, 1.125rem); }
+.prep__head--center + .prep__intro { margin-inline: auto; text-align: center; }
+.prep__buttons { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; margin: 1rem 0 0; }
+.prep .usa-button { margin: 0; min-height: 44px; }
+@container prep (max-width: 40rem) {
+  .prep__wrap { padding: 1.5rem 1rem 2rem; }
+  :where(.prep__title) { font-size: 1.6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prep * { transition: none !important; animation: none !important; }
+}
+/* Custom button colors (ButtonStyles::build()). */
+.prep a.usa-button.prep__button--custom,
+.prep a.usa-button.prep__button--custom:visited,
+.prep button.usa-button.prep__button--custom {
+  color: var(--prep-btn-fg);
+  background-color: var(--prep-btn-bg);
+  box-shadow: inset 0 0 0 2px var(--prep-btn-border);
+}
+.prep a.usa-button.prep__button--custom:hover,
+.prep a.usa-button.prep__button--custom:active,
+.prep button.usa-button.prep__button--custom:hover,
+.prep button.usa-button.prep__button--custom:active {
+  color: var(--prep-btn-hover-fg);
+  background-color: var(--prep-btn-hover-bg);
+  box-shadow: inset 0 0 0 2px var(--prep-btn-hover-border);
+}
+/* Print button fix (Nov. 15, 2026): the theme's #2491ff focus ring misses
+   3:1 on the tints; custom (tinted) buttons use the link blue ring. */
+.prep .usa-button.prep__button--custom:focus { outline-color: var(--prep-link, #1a4480); }
+
+.prep--g-primary-color-teal { --prep-g: var(--meck-county-2020-teal, #00768a); }
+.prep--g-secondary-color-logo-blue { --prep-g: #005eb8; }
+.prep--g-text-color-black { --prep-g: #1b1b1b; }
+.prep { --prep-g: var(--meck-block-accent, #211746); }
+.prep__top[hidden], .prep__note[hidden], .prep__gcount[hidden] { display: none !important; }
+.prep__top { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; justify-content: space-between; margin: 0 0 1.25rem; }
+.prep__progress { flex: 1 1 16rem; min-width: 0; }
+.prep .prep__count { margin: 0 0 .375rem; font-weight: 700; color: var(--prep-ink); }
+.prep__bar { display: block; height: .625rem; background: #e4e4e8; border-radius: 5px; overflow: hidden; }
+.prep__bar > span { display: block; height: 100%; width: 0; background: var(--prep-g); transition: width .2s; }
+.prep__buttons { display: flex; flex-wrap: wrap; gap: .75rem; }
+.prep__groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.prep--cols-2 .prep__groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.prep--cols-1 .prep__groups { grid-template-columns: minmax(0, 1fr); }
+.prep__group { min-width: 0; padding: 1rem 1.25rem; background: #fff; border: 1px solid #c9c9d1; border-top: 5px solid var(--prep-g); border-radius: 6px; }
+.prep .prep__group-title { margin: 0; font-size: 1.2rem; line-height: 1.3; color: var(--prep-g); }
+.prep__fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.prep .prep__gcount { margin: .125rem 0 .5rem; color: var(--prep-muted); font-size: .95rem; }
+.prep .prep__items { list-style: none; margin: .5rem 0 0; padding: 0; }
+.prep .prep__item { display: flex; gap: .625rem; align-items: flex-start; margin: 0; padding: .375rem 0; border-top: 1px solid #e4e4e8; }
+.prep .prep__item::before { content: none; }
+.prep .prep__item:first-child { border-top: 0; }
+.prep .prep__check { flex: none; width: 1.375rem; height: 1.375rem; margin: .125rem 0 0; accent-color: var(--prep-g); cursor: pointer; }
+.prep .prep__item label { flex: 1; min-width: 0; color: var(--prep-ink); cursor: pointer; padding: .125rem 0; font-weight: 400; margin: 0; }
+.prep .prep__check:checked + label { color: var(--prep-muted); }
+.prep .prep__check:focus-visible { outline: 3px solid var(--prep-link); outline-offset: 2px; }
+.prep .prep__note { margin: 1.25rem 0 0; padding: .75rem 1rem; border-left: 4px solid var(--prep-g); background: #fff; color: var(--prep-ink); }
+/* Clear all on tinted backgrounds: the outline text stays dark and readable. */
+@container prep (max-width: 56rem) {
+  .prep .prep__groups, .prep--cols-3 .prep__groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prep--cols-1 .prep__groups { grid-template-columns: minmax(0, 1fr); }
+}
+@container prep (max-width: 36rem) {
+  .prep .prep__groups, .prep--cols-3 .prep__groups, .prep--cols-2 .prep__groups { grid-template-columns: minmax(0, 1fr); }
+  .prep__buttons, .prep__buttons .usa-button { width: 100%; }
+}
+@media (forced-colors: active) {
+  .prep__bar > span { background: CanvasText; forced-color-adjust: none; }
+  .prep__bar { border: 1px solid CanvasText; }
+}
+@media print {
+  /* Print button: only this checklist (JS marks it, its ancestors and <html>
+     while printing). Ctrl+P without the button: the whole page, still clean.
+     Everything beside the chain from <body> down to the checklist is removed,
+     so headers, menus, other blocks, banners, feedback tabs, admin toolbars
+     and Editoria11y marks don't print and no blank pages are left. */
+  html.prep-printing body > :not(.prep--print-ancestor):not(.prep--print-target),
+  html.prep-printing .prep--print-ancestor > :not(.prep--print-ancestor):not(.prep--print-target) { display: none !important; }
+  html.prep-printing, html.prep-printing body, html.prep-printing .prep--print-ancestor {
+    display: block !important; position: static !important; float: none !important;
+    width: auto !important; max-width: none !important; min-width: 0 !important;
+    height: auto !important; min-height: 0 !important; max-height: none !important;
+    margin: 0 !important; padding: 0 !important; border: 0 !important;
+    overflow: visible !important; transform: none !important; filter: none !important;
+    box-shadow: none !important; background: #fff !important; columns: auto !important;
+    visibility: visible !important; opacity: 1 !important;
+  }
+  html.prep-printing .prep--print-target {
+    display: block !important; position: static !important; visibility: visible !important;
+    margin: 0 !important; width: auto !important; max-width: none !important; transform: none !important;
+  }
+  html.prep-printing .prep--print-target .prep__wrap { padding: 0 !important; max-width: none; }
+  html.prep-printing .prep--print-target :is(ed11y-element-result, ed11y-element-tip, ed11y-element-heading-label, ed11y-element-alt, ed11y-element-link-text, .contextual, .layout-builder__link) { display: none !important; }
+  .prep__buttons, .prep__bar { display: none !important; }
+  .prep { background: #fff !important; }
+  .prep .prep__groups, .prep--cols-3 .prep__groups, .prep--cols-1 .prep__groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .75rem; }
+  .prep__group { break-inside: avoid; border: 1px solid #000; padding: .5rem .75rem; }
+  .prep .prep__item { padding: .125rem 0; }
+  .prep .prep__item { break-inside: avoid; page-break-inside: avoid; }
+  .prep__title, .prep .prep__group-title { break-after: avoid; page-break-after: avoid; color: #000 !important; }
+  .prep .prep__count, .prep .prep__gcount, .prep .prep__item label, .prep .prep__note { color: #000 !important; }
+  /* Checked or not stays clear in black and white: a black box, ticked when
+     checked, drawn with borders (no color, no background, no icon font). */
+  .prep .prep__check { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+  .prep .prep__item label { position: relative; padding-left: 1.75rem; }
+  .prep .prep__item label::before { content: ""; position: absolute; left: 0; top: .2em; width: 1em; height: 1em; box-sizing: border-box; border: 2px solid #000; border-radius: 2px; }
+  .prep .prep__check:checked + label::after { content: ""; position: absolute; left: .34em; top: .3em; width: .32em; height: .62em; border: solid #000; border-width: 0 .16em .16em 0; transform: rotate(45deg); }
+  .prep .prep__check:checked + label { color: #000; }
+}

@@ -1,0 +1,28 @@
+uuid: 0def2ce0-3d26-4f27-9659-2b3e2732c80d
+langcode: en
+status: true
+dependencies:
+  module:
+    - collapsiblock
+    - datum_connector
+  theme:
+    - meck
+third_party_settings:
+  collapsiblock:
+    collapse_action: 0
+id: logo
+theme: meck
+region: header_logo
+weight: -7
+provider: null
+plugin: 'datum_block:logo'
+settings:
+  id: 'datum_block:logo'
+  label: Logo
+  label_display: '0'
+  provider: datum_connector
+  values:
+    logoImage:
+      srcref: {  }
+      src: ../../../images/mecknc_logo_seal.svg
+visibility: {  }

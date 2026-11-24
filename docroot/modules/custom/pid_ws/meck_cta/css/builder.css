@@ -1,0 +1,11 @@
+/* CTA cards editor form (Layout Builder off-canvas and Block layout). */
+.mcta-builder .mcta-card-form > summary {
+  font-weight: 700;
+}
+.mcta-builder .mcta-colors {
+  margin-block: 0.75rem;
+}
+.mcta-builder .mcta-card-form .form-autocomplete,
+.mcta-builder .mcta-card-form input[type="text"] {
+  max-width: 100%;
+}

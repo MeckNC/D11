@@ -1,0 +1,591 @@
+<?php
+
+/**
+ * @file
+ * Install, requirements and uninstall for MeckNC Typography.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Config\FileStorage;
+use Drupal\meck_typography\PaletteColor;
+use Drupal\meck_typography\Typography;
+
+/**
+ * Implements hook_install().
+ *
+ * The seed fonts and styles come from config/install. This only writes the
+ * first stylesheet, so no config:import is needed.
+ */
+function meck_typography_install($is_syncing) {
+  // The admin menu link (Admin > Appearance, 1.0.5) is a static link in
+  // meck_typography.links.menu.yml: Drupal builds it when the module is
+  // installed.
+  $typography = \Drupal::service('meck_typography.typography');
+  $typography->invalidate();
+  $typography->cssUri();
+}
+
+/**
+ * Implements hook_requirements().
+ */
+function meck_typography_requirements($phase) {
+  $requirements = [];
+  if ($phase !== 'runtime') {
+    return $requirements;
+  }
+  $typography = \Drupal::service('meck_typography.typography');
+  $uri = $typography->cssUri();
+  $warnings = $typography->seedWarnings();
+  $requirements['meck_typography'] = [
+    'title' => t('MeckNC Typography'),
+    'value' => $uri
+      ? t('Tokens file @file. CSS variables only; the meck theme reads the heading, paragraph, lead and small size and line-height tokens once its typography-vars change is installed.', ['@file' => basename($uri)])
+      : t('Tokens printed inline (CSS variables only).'),
+    'severity' => $warnings ? REQUIREMENT_WARNING : ($uri ? REQUIREMENT_OK : REQUIREMENT_WARNING),
+  ];
+  $bits = [];
+  if (!$uri) {
+    $bits[] = t('The folder @dir could not be written, so the typography tokens are printed inline on each page.', ['@dir' => Typography::DIRECTORY]);
+  }
+  if ($warnings) {
+    $bits[] = t('Seed styles have WCAG 2.2 notes: @list', ['@list' => implode(' ', $warnings)]);
+  }
+  if ($bits) {
+    $requirements['meck_typography']['description'] = implode(' ', $bits);
+  }
+  return $requirements;
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function meck_typography_uninstall($is_syncing) {
+  \Drupal::service('file_system')->deleteRecursive(Typography::DIRECTORY);
+}
+
+/**
+ * Turns on "Load fonts on the public site" (new in 1.0.3).
+ */
+function meck_typography_update_10001() {
+  $config = \Drupal::configFactory()->getEditable('meck_typography.settings');
+  if ($config->get('load_fonts') === NULL) {
+    $config->set('load_fonts', TRUE)->save();
+    return t('"Load fonts on the public site" is on.');
+  }
+  return t('"Load fonts on the public site" was already set; left as it is.');
+}
+
+/**
+ * Loads the 4 seed fonts from Google Fonts (1.0.4).
+ *
+ * Mike: "only use google fonts".
+ *
+ * Sets source = google on lato, merriweather, roboto and roboto_mono when
+ * they exist. Only "source" changes; family, stack, weights, notes and the
+ * type styles are left as they are. Running it again changes nothing.
+ */
+function meck_typography_update_10002() {
+  $factory = \Drupal::configFactory();
+  $changed = [];
+  foreach (['lato', 'merriweather', 'roboto', 'roboto_mono'] as $id) {
+    $config = $factory->getEditable('meck_typography.font.' . $id);
+    if ($config->isNew() || $config->get('source') === 'google') {
+      continue;
+    }
+    $config->set('source', 'google')->save();
+    $changed[] = $id;
+  }
+  \Drupal::service('cache_tags.invalidator')->invalidateTags(array_merge(Typography::TAGS, ['library_info']));
+  return $changed
+    ? t('Fonts now loaded from Google Fonts: @ids.', ['@ids' => implode(', ', $changed)])
+    : t('The seed fonts already use Google Fonts (or were deleted); nothing changed.');
+}
+
+/**
+ * Moves the meck_typography menu link under Admin > Appearance (1.0.5).
+ *
+ * The link is defined in meck_typography.links.menu.yml with parent
+ * system.themes_page. This rebuilds the router and the menu links so an
+ * existing site picks that up with "drush updb" alone, removes a saved
+ * override of the link or of the old "MeckNC" parent (menu UI edits), and
+ * moves any custom menu link that sat under the old "MeckNC" parent to
+ * Configuration (nothing is deleted). The page paths and permissions do not
+ * change. Running it again changes nothing.
+ */
+function meck_typography_update_10003() {
+  $ids = ['meck_typography.overview', 'meck_typography.admin_mecknc'];
+  $old_parents = ['meck_colors.admin_mecknc', 'meck_typography.admin_mecknc'];
+  $notes = [];
+  // Saved overrides (menu UI) of the link or of the old parent.
+  $overrides = \Drupal::service('menu_link.static.overrides');
+  $stale = array_keys($overrides->loadMultipleOverrides($ids));
+  if ($stale) {
+    $overrides->deleteMultipleOverrides($stale);
+    $notes[] = 'removed menu overrides: ' . implode(', ', $stale);
+  }
+  // Custom menu links under the old parent go to Configuration.
+  if (\Drupal::moduleHandler()->moduleExists('menu_link_content')) {
+    $storage = \Drupal::entityTypeManager()->getStorage('menu_link_content');
+    $moved = [];
+    foreach ($old_parents as $parent) {
+      foreach ($storage->loadByProperties(['parent' => $parent]) as $link) {
+        $link->set('parent', 'system.admin_config')->save();
+        $moved[] = $link->id();
+      }
+    }
+    if ($moved) {
+      $notes[] = 'custom menu links moved from MeckNC to Configuration: ' . implode(', ', $moved);
+    }
+  }
+  \Drupal::service('router.builder')->rebuild();
+  $manager = \Drupal::service('plugin.manager.menu.link');
+  $manager->rebuild();
+  // A row left in the menu tree for the old parent (not discovered any more).
+  if ($manager->hasDefinition('meck_typography.admin_mecknc')) {
+    $manager->removeDefinition('meck_typography.admin_mecknc');
+    $notes[] = 'removed the old MeckNC menu tree row';
+  }
+  \Drupal::service('cache_tags.invalidator')->invalidateTags(['config:system.menu.admin', 'local_task']);
+  $parent = $manager->hasDefinition('meck_typography.overview') ? (string) ($manager->getDefinition('meck_typography.overview')['parent'] ?? '') : '(none)';
+  return t('MeckNC Typography is now under @parent (Admin > Appearance).@notes', [
+    '@parent' => $parent,
+    '@notes' => $notes ? ' ' . implode('; ', $notes) . '.' : '',
+  ]);
+}
+
+/**
+ * Form help text color #A1A1A4 -> #565C65 (1.0.7).
+ *
+ * Mike, Nov 15, 2026: fix the Typography tab contrast now. The seeded
+ * "Form help text" color #A1A1A4 is 2.58:1 on white and fails WCAG 1.4.3
+ * (4.5:1). It becomes the MeckNC muted gray #565C65 (6.74:1). Only the
+ * color of the form_help style changes, and only while it still equals the
+ * old seed #A1A1A4 (any letter case): a site that picked its own color keeps
+ * it. No other style, field or setting changes. Running it again changes
+ * nothing.
+ */
+function meck_typography_update_10004() {
+  $config = \Drupal::configFactory()->getEditable('meck_typography.style.form_help');
+  if ($config->isNew()) {
+    return t('The "Form help text" style does not exist; nothing changed.');
+  }
+  $color = (string) $config->get('color');
+  if (strtoupper(trim($color)) !== '#A1A1A4') {
+    return t('"Form help text" color is @color (customised or already updated); left as it is.', ['@color' => $color === '' ? '(empty)' : $color]);
+  }
+  $config->set('color', '#565C65')->save();
+  $typography = \Drupal::service('meck_typography.typography');
+  $typography->invalidate();
+  $typography->cssUri();
+  return t('"Form help text" color changed from #A1A1A4 to #565C65 (6.74:1 on white).');
+}
+
+/**
+ * Heading and body sizes released by Mike (1.0.8, addendum 6 items 1-3).
+ *
+ * Headings: Figma H1 48/58 and H6 24/28 (already seeded); H5 is nudged up
+ * on desktop (1.46rem -> 1.625rem) and H3-H5 on mobile (1.375rem, 1.3rem,
+ * 1.2rem) so H1 > H2 > ... > H6 strictly on both. Body: paragraph 18/24
+ * (already seeded), lead 18px (0.98rem -> 1.125rem), small 14px (unchanged).
+ *
+ * Each value changes only while it still has its 1.0.6 seed value, so an
+ * editor's change is kept; the card note is refreshed only while it is the
+ * 1.0.6 seed note. The new values are the fixed 1.0.8 values (1.0.11: no
+ * longer read from config/install, which now has the 1.0.11 values; update
+ * 10007 moves them on). The refreshed note comes from config/install. No
+ * config import. Running it again changes nothing.
+ *
+ * Runs after meck_typography_update_10004 (1.0.7, Form help color). It only
+ * reads and writes the 9 heading and body styles listed below, never
+ * form_help, so the 1.0.7 Form help color is kept.
+ */
+function meck_typography_update_10005() {
+  // Style id => field => 1.0.6 seed value.
+  $old = [
+    'h3' => ['size_mobile' => '1.24rem', 'line_height_mobile' => '1.915'],
+    'h4' => ['size_mobile' => '0.98rem', 'line_height_mobile' => '1.5'],
+    'h5' => [
+      'size_desktop' => '1.46rem',
+      'line_height_desktop' => '1.458',
+      'size_mobile' => '0.85rem',
+      'line_height_mobile' => '1.5',
+    ],
+    'lead' => ['size_desktop' => '0.98rem', 'size_mobile' => '0.98rem'],
+  ];
+  // Style id => field => 1.0.8 value. Fixed here (1.0.11) rather than read
+  // from config/install, which now has the 1.0.11 values; update 10007 then
+  // moves these 1.0.8 values on to 1.0.11.
+  $target = [
+    'h3' => ['size_mobile' => '1.375rem', 'line_height_mobile' => '1.3'],
+    'h4' => ['size_mobile' => '1.3rem', 'line_height_mobile' => '1.3'],
+    'h5' => [
+      'size_desktop' => '1.625rem',
+      'line_height_desktop' => '1.308',
+      'size_mobile' => '1.2rem',
+      'line_height_mobile' => '1.3',
+    ],
+    'lead' => ['size_desktop' => '1.125rem', 'size_mobile' => '1.125rem'],
+  ];
+  // Style id => md5 of the 1.0.6 seed note.
+  $old_notes = [
+    'h1' => 'f02b4865a8bcd261272b9315907e0e12',
+    'h2' => '36b4f74c8c119c6a59fc43e586112471',
+    'h3' => '4437c0420cf6f6e7777ab6467f3f047a',
+    'h4' => 'b657668e8fdf5e5cf20074992c4f61f8',
+    'h5' => 'fff2c2be3bae4373016c3ccac60af872',
+    'h6' => '02689261ca3b67def362c8a8f44656d2',
+    'paragraph' => '49409fd3421b1e921551c0c8fa14ad1a',
+    'lead' => 'beb9c604a844b402c74cb595b6dd5403',
+    'small' => 'e9c13b5cf5a1abd534ebe2b3cd31c90d',
+  ];
+  $path = \Drupal::service('extension.list.module')->getPath('meck_typography') . '/config/install';
+  $seed = new FileStorage($path);
+  $factory = \Drupal::configFactory();
+  $changed = [];
+  $kept = [];
+  foreach ($old_notes as $id => $note_md5) {
+    $name = 'meck_typography.style.' . $id;
+    $config = $factory->getEditable($name);
+    $new = $seed->read($name);
+    if ($config->isNew() || !$new) {
+      continue;
+    }
+    $dirty = FALSE;
+    foreach ($old[$id] ?? [] as $key => $was) {
+      $current = (string) $config->get($key);
+      if ($current === (string) $target[$id][$key]) {
+        continue;
+      }
+      if ($current === $was) {
+        $config->set($key, $target[$id][$key]);
+        $changed[] = $id . '.' . $key . ' ' . $was . ' to ' . $target[$id][$key];
+        $dirty = TRUE;
+      }
+      else {
+        $kept[] = $id . '.' . $key . ' (' . $current . ')';
+      }
+    }
+    if (md5((string) $config->get('note')) === $note_md5) {
+      $config->set('note', $new['note']);
+      $dirty = TRUE;
+    }
+    if ($dirty) {
+      $config->save();
+    }
+  }
+  \Drupal::service('cache_tags.invalidator')->invalidateTags(array_merge(Typography::TAGS, ['library_info']));
+  $typography = \Drupal::service('meck_typography.typography');
+  $typography->invalidate();
+  $typography->cssUri();
+  $parts = [];
+  $parts[] = $changed ? 'Updated: ' . implode('; ', $changed) . '.' : 'No size changed (already at the 1.0.8 values).';
+  if ($kept) {
+    $parts[] = 'Kept site changes: ' . implode('; ', $kept) . '.';
+  }
+  return t('Heading and body sizes (1.0.8). @parts', ['@parts' => implode(' ', $parts)]);
+}
+
+/**
+ * Form help and Form input gray #565C65 -> Dark Grey #5D594D (1.0.10).
+ *
+ * Mike, Nov 15, 2026 8:10 PM ET: replace the off-palette #565C65 with the
+ * closest MeckNC Colors palette color that passes 4.5:1 on white. That is
+ * County 2020 Dark Grey #5D594D (CIEDE2000 12.3 from #565C65; 7.00:1 on
+ * white), which is also what County 2020's "text-muted" role points at, so
+ * color_token stays "text-muted". Each value changes only while it still
+ * has the #565C65 seed (any letter case): form_help color, form_input color
+ * and the form_input border "1px solid #565C65". A site that picked its own
+ * color or border keeps it. The card note is refreshed only while it is the
+ * 1.0.9 seed note; color_token is set to "text-muted" only where it is empty
+ * or already "text-muted" on a style whose color changes. With MeckNC Colors
+ * enabled, nothing changes unless #5D594D is in this site's palette. No
+ * other style, field or setting changes. Running it again changes nothing.
+ */
+function meck_typography_update_10006() {
+  $old = '#565C65';
+  $new = '#5D594D';
+  $token = 'text-muted';
+  if (PaletteColor::available() && PaletteColor::refForHex($new, FALSE) === NULL) {
+    return t("@new is not in this site's MeckNC Colors palette; Form help and Form input left as they are.", ['@new' => $new]);
+  }
+  // 1.0.9 seed notes => 1.0.10 notes (from config/install).
+  $notes = [
+    'form_help' => [
+      "meck theme .usa-hint color is #a1a1a4, which is 2.58:1 on white and fails 4.5:1, so the seed uses the MeckNC muted gray #565C65 (6.74:1, 1.0.7). .usa-checkbox__label-description is 0.98rem.",
+      "meck theme .usa-hint color is #a1a1a4, which is 2.58:1 on white and fails 4.5:1, so the seed uses MeckNC Colors County 2020 Dark Grey #5D594D (7.00:1, 1.0.10; #565C65 in 1.0.7-1.0.9 was not a palette color). .usa-checkbox__label-description is 0.98rem.",
+    ],
+    'form_input' => [
+      "meck theme .usa-input and related: Merriweather 1.1rem / 1.4, color #565c65, padding 0.5rem, max-width 20rem. Line height 1.4 will warn. Color #565C65 on white should be checked for contrast.",
+      "meck theme .usa-input and related: Merriweather 1.1rem / 1.4, padding 0.5rem, max-width 20rem. Line height 1.4 will warn. Text and border use MeckNC Colors County 2020 Dark Grey #5D594D (7.00:1 on white, 1.0.10; the theme color #565c65 is not a palette color).",
+    ],
+  ];
+  $changed = [];
+  $kept = [];
+  foreach (['form_help', 'form_input'] as $id) {
+    $config = \Drupal::configFactory()->getEditable('meck_typography.style.' . $id);
+    if ($config->isNew()) {
+      $kept[] = $id . ' (style does not exist)';
+      continue;
+    }
+    $dirty = FALSE;
+    $color = (string) $config->get('color');
+    if (strtoupper(trim($color)) === $old) {
+      $config->set('color', $new);
+      $changed[] = $id . '.color ' . $old . ' to ' . $new;
+      $current_token = trim((string) $config->get('color_token'));
+      if ($current_token === '' || $current_token === $token) {
+        $config->set('color_token', $token);
+      }
+      $dirty = TRUE;
+    }
+    else {
+      $kept[] = $id . '.color (' . ($color === '' ? 'empty' : $color) . ')';
+    }
+    if ($id === 'form_input') {
+      $border = (string) $config->get('border');
+      if (strtoupper(preg_replace('/\s+/', ' ', trim($border))) === '1PX SOLID ' . $old) {
+        $config->set('border', '1px solid ' . $new);
+        $changed[] = $id . '.border 1px solid ' . $old . ' to 1px solid ' . $new;
+        $dirty = TRUE;
+      }
+      else {
+        $kept[] = $id . '.border (' . ($border === '' ? 'empty' : $border) . ')';
+      }
+    }
+    if ((string) $config->get('note') === $notes[$id][0]) {
+      $config->set('note', $notes[$id][1]);
+      $dirty = TRUE;
+    }
+    if ($dirty) {
+      $config->save();
+    }
+  }
+  \Drupal::service('cache_tags.invalidator')->invalidateTags(array_merge(Typography::TAGS, ['library_info']));
+  $typography = \Drupal::service('meck_typography.typography');
+  $typography->invalidate();
+  $typography->cssUri();
+  $parts = [];
+  $parts[] = $changed ? 'Updated: ' . implode('; ', $changed) . ' (County 2020 Dark Grey, 7.00:1 on white).' : 'Nothing was still ' . $old . '.';
+  if ($kept) {
+    $parts[] = 'Kept: ' . implode('; ', $kept) . '.';
+  }
+  return t('Form gray (1.0.10). @parts', ['@parts' => implode(' ', $parts)]);
+}
+
+/**
+ * Meck Typography Round 1 (1.0.11): seeds, color tokens and fonts.
+ *
+ * Mike, Nov 17, 2026 10:11 AM ET (Round 1, locked). Headings from Figma
+ * (H1 48/58, H6 24/28) and the current meck theme build for H2-H5 and
+ * mobile, strictly stepping down; paragraph 16px / 24px; lead 18px; small
+ * 14px; Roboto as the body font; buttons in regular capitalization with
+ * line height 1.2; link Dark Teal #1B3B3B and focus ring Bright Blue
+ * #2058CA (closest MeckNC Colors palette colors that pass on every
+ * surface-alt); form help keeps #5D594D (closest passing palette gray,
+ * Round 1 item 4; font Roboto, note refreshed); visited link #54278F; each style's color_token names the
+ * palette color of its stored hex; the Merriweather and Roboto Mono fonts
+ * use their Google Fonts names, so each loads once.
+ *
+ * Each field changes only while it still has its 1.0.10 seed value, so a
+ * site's own edits are kept (and reported). A note is refreshed only while
+ * it is the 1.0.10 seed note. A color_token that is still its 1.0.10 seed
+ * name becomes the palette ref of the style's stored color (the seed ref
+ * when the color is the 1.0.11 seed color). Rebuilds the tokens file. No
+ * config import. Running it again changes nothing.
+ */
+function meck_typography_update_10007() {
+  // Style id => field => [1.0.10 seed value, 1.0.11 value].
+  $fields = [
+    'bold' => ['size_desktop' => ['1.125rem', '1rem'], 'size_mobile' => ['1.125rem', '1rem'], 'line_height_desktop' => ['1.333', '1.5'], 'line_height_mobile' => ['1.333', '1.5']],
+    'button' => ['font' => ['lato', 'roboto'], 'font_weight' => ['400', '600'], 'text_transform' => ['uppercase', 'none'], 'size_desktop' => ['0.99rem', '1.25rem'], 'size_mobile' => ['0.99rem', '1.25rem'], 'line_height_desktop' => ['1', '1.2'], 'line_height_mobile' => ['1', '1.2']],
+    'caption' => ['font' => ['lato', 'roboto']],
+    'citation' => ['font' => ['lato', 'roboto']],
+    'figcaption' => ['font' => ['lato', 'roboto']],
+    'form_help' => ['font' => ['lato', 'roboto']],
+    'form_input' => ['font' => ['merriweather', 'roboto']],
+    'form_label' => ['font' => ['merriweather', 'roboto']],
+    'h1' => ['size_mobile' => ['1.71rem', '2.49rem'], 'line_height_mobile' => ['1.5', '1.104'], 'color' => ['#211746', '#213F7D']],
+    'h2' => ['font' => ['merriweather', 'roboto'], 'size_desktop' => ['2.2rem', '2.49rem'], 'line_height_desktop' => ['1.364', '1.257'], 'size_mobile' => ['1.46rem', '2.24rem'], 'line_height_mobile' => ['1.5', '1.228'], 'color' => ['#211746', '#213F7D']],
+    'h3' => ['font' => ['merriweather', 'roboto'], 'size_desktop' => ['1.95rem', '2.24rem'], 'line_height_desktop' => ['1.5', '1.228'], 'size_mobile' => ['1.375rem', '1.99rem'], 'line_height_mobile' => ['1.3', '1.256'], 'color' => ['#211746', '#213F7D']],
+    'h4' => ['font' => ['merriweather', 'roboto'], 'size_desktop' => ['1.71rem', '1.99rem'], 'line_height_desktop' => ['1.316', '1.256'], 'size_mobile' => ['1.3rem', '1.74rem'], 'line_height_mobile' => ['1.3', '1.224'], 'color' => ['#211746', '#213F7D']],
+    'h5' => ['font' => ['merriweather', 'roboto'], 'size_desktop' => ['1.625rem', '1.74rem'], 'line_height_desktop' => ['1.308', '1.224'], 'size_mobile' => ['1.2rem', '1.49rem'], 'line_height_mobile' => ['1.3', '1.174'], 'color' => ['#211746', '#213F7D']],
+    'h6' => ['size_mobile' => ['1.1rem', '1.24rem'], 'line_height_mobile' => ['1.5', '1.315'], 'color' => ['#211746', '#213F7D']],
+    'italic' => ['size_desktop' => ['1.125rem', '1rem'], 'size_mobile' => ['1.125rem', '1rem'], 'line_height_desktop' => ['1.333', '1.5'], 'line_height_mobile' => ['1.333', '1.5']],
+    'lead' => ['font' => ['merriweather', 'roboto'], 'line_height_desktop' => ['1.5', '1.556'], 'color' => ['#211746', '#213F7D']],
+    'link' => ['font' => ['lato', 'roboto'], 'color' => ['#00768A', '#1B3B3B']],
+    'link_focus' => ['font' => ['lato', 'roboto'], 'color' => ['#00768A', '#1B3B3B'], 'focus_outline' => ['2px solid #2491FF', '0.25rem solid #2058CA']],
+    'link_hover' => ['font' => ['lato', 'roboto']],
+    'link_visited' => ['font' => ['lato', 'roboto'], 'color' => ['#00768A', '#54278F']],
+    'paragraph' => ['size_desktop' => ['1.125rem', '1rem'], 'size_mobile' => ['1.125rem', '1rem'], 'line_height_desktop' => ['1.333', '1.5'], 'line_height_mobile' => ['1.333', '1.5']],
+    'paragraph_semibold' => ['size_desktop' => ['1.125rem', '1rem'], 'size_mobile' => ['1.125rem', '1rem'], 'line_height_desktop' => ['1.333', '1.5'], 'line_height_mobile' => ['1.333', '1.5']],
+    'small' => ['font' => ['lato', 'roboto']],
+    'table_cell' => ['font' => ['lato', 'roboto'], 'color' => ['#1B1B1B', '#000000']],
+    'table_header' => ['font' => ['lato', 'roboto']],
+    'underline' => ['size_desktop' => ['1.125rem', '1rem'], 'size_mobile' => ['1.125rem', '1rem'], 'line_height_desktop' => ['1.333', '1.5'], 'line_height_mobile' => ['1.333', '1.5']],
+  ];
+  // Style id => [1.0.10 seed color_token, 1.0.11 color_token].
+  $tokens = [
+    'blockquote' => ['text', 'county_2020/black'],
+    'bold' => ['text', 'county_2020/black'],
+    'button' => ['button-text', 'county_2027/white'],
+    'caption' => ['text', 'county_2020/black'],
+    'citation' => ['text', 'county_2020/black'],
+    'code' => ['text', 'county_2020/black'],
+    'dl' => ['text', 'county_2020/black'],
+    'figcaption' => ['text', 'county_2020/black'],
+    'form_help' => ['text-muted', 'county_2020/dark_grey'],
+    'form_input' => ['text-muted', 'county_2020/dark_grey'],
+    'form_label' => ['text', 'county_2020/black'],
+    'h1' => ['heading', 'county_2027/county_dark_blue'],
+    'h2' => ['heading', 'county_2027/county_dark_blue'],
+    'h3' => ['heading', 'county_2027/county_dark_blue'],
+    'h4' => ['heading', 'county_2027/county_dark_blue'],
+    'h5' => ['heading', 'county_2027/county_dark_blue'],
+    'h6' => ['heading', 'county_2027/county_dark_blue'],
+    'italic' => ['text', 'county_2020/black'],
+    'lead' => ['heading', 'county_2027/county_dark_blue'],
+    'link' => ['link', 'county_2027/dark_teal'],
+    'link_focus' => ['link', 'county_2027/dark_teal'],
+    'link_hover' => ['link-hover', 'county_2020/purple'],
+    'link_visited' => ['link', ''],
+    'mark' => ['text', 'county_2020/black'],
+    'ol' => ['text', 'county_2020/black'],
+    'paragraph' => ['text', 'county_2020/black'],
+    'paragraph_semibold' => ['text', 'county_2020/black'],
+    'pre' => ['text', 'county_2020/black'],
+    'small' => ['text', 'county_2020/black'],
+    'table_cell' => ['text', 'county_2027/black'],
+    'table_header' => ['heading', 'county_2020/purple'],
+    'ul' => ['text', 'county_2020/black'],
+    'underline' => ['text', 'county_2020/black'],
+  ];
+  // Style id => md5 of the 1.0.10 seed note.
+  $notes = [
+    'form_help' => '3c6d5793b9f60aaaea07d49562bb6add',
+    'button' => 'fb0a5215590ade32f55542d64210ae5c',
+    'h1' => '7a8ce7ff1cc0034295368dccf920ae43',
+    'h2' => '4f0db38e39386977bfe5ea4dd9c53a42',
+    'h3' => 'ba7c3b45832c5f1051aeaebdd9d9aa67',
+    'h4' => '80fce61f18a7b2416903a9baf559077e',
+    'h5' => '5c215960dda7ae050c9e8b6b674ea990',
+    'h6' => '28a191b9bdf1b619b670c31fcf633ad1',
+    'lead' => '615d87eec8f18b78523d6e350ee72dd2',
+    'link' => '5fb5133b0a26bbb586ac0cc9928fa166',
+    'link_focus' => '81ae68a3006ab51d1957de27afac2e83',
+    'link_visited' => '914ac7de3c232d9cd469389e089d8b5b',
+    'paragraph' => '7a5fda7ae9cfd4207839930a7625c834',
+    'small' => '6071f5059104a7201f4a12a19b3674e2',
+    'table_cell' => 'bbd484c82124901e202cbe5a2d735418',
+  ];
+  // Font id => field => [1.0.10 seed value, 1.0.11 value].
+  $fonts = [
+    'merriweather' => ['family' => ['Merriweather Web', 'Merriweather'], 'stack' => ['"Merriweather Web", Merriweather, Georgia, Cambria, "Times New Roman", Times, serif', 'Merriweather, Georgia, Cambria, "Times New Roman", Times, serif']],
+    'roboto_mono' => ['family' => ['Roboto Mono Web', 'Roboto Mono'], 'stack' => ['"Roboto Mono Web", "Roboto Mono", ui-monospace, "Cascadia Code", Consolas, monospace', '"Roboto Mono", ui-monospace, "Cascadia Code", Consolas, monospace']],
+  ];
+  $path = \Drupal::service('extension.list.module')->getPath('meck_typography') . '/config/install';
+  $seed = new FileStorage($path);
+  $factory = \Drupal::configFactory();
+  $changed = [];
+  $kept = [];
+  foreach ($fonts as $id => $values) {
+    $config = $factory->getEditable('meck_typography.font.' . $id);
+    if ($config->isNew()) {
+      continue;
+    }
+    $dirty = FALSE;
+    foreach ($values as $key => [$was, $now]) {
+      $current = (string) $config->get($key);
+      if ($current === $now) {
+        continue;
+      }
+      if ($current === $was) {
+        $config->set($key, $now);
+        $changed[] = 'font ' . $id . '.' . $key;
+        $dirty = TRUE;
+      }
+      else {
+        $kept[] = 'font ' . $id . '.' . $key . ' (' . $current . ')';
+      }
+    }
+    if ($dirty) {
+      $config->save();
+    }
+  }
+  $ids = array_unique(array_merge(array_keys($fields), array_keys($tokens), array_keys($notes)));
+  foreach ($ids as $id) {
+    $name = 'meck_typography.style.' . $id;
+    $config = $factory->getEditable($name);
+    if ($config->isNew()) {
+      continue;
+    }
+    $dirty = FALSE;
+    foreach ($fields[$id] ?? [] as $key => [$was, $now]) {
+      $current = (string) $config->get($key);
+      if ($current === $now) {
+        continue;
+      }
+      if (strcasecmp($current, $was) === 0) {
+        $config->set($key, $key === 'font_weight' ? (int) $now : $now);
+        if ($key === 'font') {
+          $deps = $config->get('dependencies') ?: [];
+          $deps['config'] = array_values(array_unique(array_merge(
+            array_diff($deps['config'] ?? [], ['meck_typography.font.' . $current]),
+            ['meck_typography.font.' . $now]
+          )));
+          sort($deps['config']);
+          $config->set('dependencies', $deps);
+        }
+        $changed[] = $id . '.' . $key . ' ' . ($was === '' ? 'empty' : $was) . ' to ' . ($now === '' ? 'empty' : $now);
+        $dirty = TRUE;
+      }
+      else {
+        $kept[] = $id . '.' . $key . ' (' . ($current === '' ? 'empty' : $current) . ')';
+      }
+    }
+    if (isset($tokens[$id])) {
+      [$was, $now] = $tokens[$id];
+      $current = trim((string) $config->get('color_token'));
+      if ($current === $was) {
+        $new = $seed->read($name);
+        $color = strtoupper(trim((string) $config->get('color')));
+        $target = NULL;
+        if ($new && $color === strtoupper((string) $new['color'])) {
+          $target = $now;
+        }
+        elseif ($color !== '' && PaletteColor::available()) {
+          $target = PaletteColor::refForHex($color, FALSE) ?? '';
+        }
+        if ($target !== NULL && $target !== $current) {
+          $config->set('color_token', $target);
+          $changed[] = $id . '.color_token ' . $was . ' to ' . ($target === '' ? 'empty' : $target);
+          $dirty = TRUE;
+        }
+      }
+      elseif ($current !== $now) {
+        $kept[] = $id . '.color_token (' . ($current === '' ? 'empty' : $current) . ')';
+      }
+    }
+    if (isset($notes[$id]) && md5((string) $config->get('note')) === $notes[$id]) {
+      $new = $new ?? $seed->read($name);
+      if ($new && isset($new['note'])) {
+        $config->set('note', $new['note']);
+        $dirty = TRUE;
+      }
+    }
+    unset($new);
+    if ($dirty) {
+      $config->save();
+    }
+  }
+  \Drupal::service('cache_tags.invalidator')->invalidateTags(array_merge(Typography::TAGS, ['library_info']));
+  $typography = \Drupal::service('meck_typography.typography');
+  $typography->invalidate();
+  $typography->cssUri();
+  $parts = [];
+  $parts[] = $changed ? 'Updated: ' . implode('; ', $changed) . '.' : 'Nothing to change (already at the 1.0.11 values).';
+  if ($kept) {
+    $parts[] = 'Kept site changes: ' . implode('; ', $kept) . '.';
+  }
+  return t('Typography Round 1 (1.0.11). @parts', ['@parts' => implode(' ', $parts)]);
+}

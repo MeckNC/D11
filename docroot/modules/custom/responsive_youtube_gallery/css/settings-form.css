@@ -1,0 +1,73 @@
+/**
+ * @file
+ * YouTube gallery settings page.
+ */
+.ryg-settings__card {
+  max-width: 48rem;
+}
+.ryg-key-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 0.75rem;
+}
+.ryg-key-row > .form-item {
+  flex: 1 1 22rem;
+  margin-block-end: 0;
+}
+.ryg-key-row .form-item__description,
+.ryg-key-row .description {
+  max-width: 44rem;
+}
+.ryg-key-row input.form-element {
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.ryg-key-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  /* Lines the buttons up with the input, below the label. */
+  margin-block-start: 2.1rem;
+}
+.ryg-key-buttons .button {
+  margin: 0;
+}
+.ryg-key-status {
+  margin-block: 0.75rem 1.25rem;
+}
+.ryg-needs {
+  margin-block: 1.25rem;
+  padding: 0.75rem 1rem;
+  border-inline-start: 4px solid #0074bd;
+  background: #f3f4f9;
+  color: #222330;
+}
+.ryg-needs h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+.ryg-needs ul {
+  margin-block: 0.25rem;
+}
+.ryg-needs p {
+  margin: 0.5rem 0 0;
+}
+.ryg-code {
+  display: block;
+  overflow-x: auto;
+  padding: 0.75rem;
+  border: 1px solid #8e929c;
+  background: #f3f4f9;
+  color: #222330;
+  white-space: pre;
+}
+@media (forced-colors: active) {
+  .ryg-needs,
+  .ryg-code {
+    border: 1px solid CanvasText;
+  }
+}
+.ryg-key-message__text {
+  margin: 0;
+}

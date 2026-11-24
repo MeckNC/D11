@@ -1,0 +1,59 @@
+acquia_contenthub.admin_settings:
+  type: config_object
+  label: 'Acquia ContentHub Administrative Settings'
+  mapping:
+    hostname:
+      type: string
+      label: 'ContentHub hostname'
+    api_key:
+      type: string
+      label: 'ContentHub API Key'
+    secret_key:
+      type: string
+      label: 'ContentHub Secret Key'
+    origin:
+      type: string
+      label: 'ContentHub Origin UUID'
+    client_name:
+      type: string
+      label: 'ContentHub client name'
+    shared_secret:
+      type: string
+      label: 'ContentHub Secret Key'
+    event_service_url:
+      type: string
+      label: 'ContentHub Event Logging Url'
+    webhook:
+      type: mapping
+      label: 'ContentHub Webhook details'
+      mapping:
+        uuid:
+          type: string
+          label: 'Webhook uuid'
+        url:
+          type: string
+          label: 'Webhook url'
+        settings_url:
+          type: string
+          label: 'Webhook settings url'
+    is_suppressed:
+      type: boolean
+      label: 'Webhook supression status'
+    send_contenthub_updates:
+      type: boolean
+      label: 'Send Updates to Content Hub Service'
+    send_clientcdf_updates:
+      type: boolean
+      label: 'Send Client CDF Updates to Content Hub Service'
+    use_webhook_v1:
+      type: boolean
+      label: 'Enables webhook version 1'
+    syndication_mode:
+      type: string
+      label: 'ContentHub Syndication Mode'
+    limit:
+      type: integer
+      label: 'ContentHub Syndication Limit'
+    visibility_timeout:
+      type: string
+      label: 'Visibility Timeout'

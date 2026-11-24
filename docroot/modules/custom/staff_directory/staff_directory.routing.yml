@@ -1,0 +1,30 @@
+# 1.1.6: "Save contact" vCard download. Public, but it only serves vCards
+# whose fields carry a valid HMAC signature made by this site (see
+# StaffDirectoryVcard::sign()), so it cannot be used to make arbitrary files.
+staff_directory.vcard:
+  path: '/staff-directory/vcard'
+  defaults:
+    _controller: '\Drupal\staff_directory\Controller\StaffDirectoryVcardController::download'
+  methods: [GET, HEAD]
+  requirements:
+    _access: 'TRUE'
+
+# 1.2.0: "Photo focus" in the block form. Streams a picked staff photo (the
+# "medium" image style size) from this site, so the editor's browser can read
+# its pixels for face detection (Acquia DAM photos are on another domain).
+# Editors only (same permissions as editing layouts or placing blocks), a
+# CSRF token in the link, and only image media the editor can view.
+staff_directory.focus_image:
+  path: '/staff-directory/focus-image/{media}'
+  defaults:
+    _controller: '\Drupal\staff_directory\Controller\StaffDirectoryFocusImageController::image'
+  methods: [GET]
+  options:
+    parameters:
+      media:
+        type: entity:media
+    no_cache: TRUE
+  requirements:
+    media: '\d+'
+    _csrf_token: 'TRUE'
+    _custom_access: '\Drupal\staff_directory\Controller\StaffDirectoryFocusImageController::access'

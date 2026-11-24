@@ -1,0 +1,6 @@
+[{"DateIssue":"2026-11-06 ","DateForecast":"2026-11-06 ","ReportingArea":"Charlotte","StateCode":"NC","ParameterName":"O3","AQI":35,"Category":{"Number":1,"Name":"Good"},"ActionDay":false},
+{"DateIssue":"2026-11-06 ","DateForecast":"2026-11-06 ","ReportingArea":"Charlotte","StateCode":"NC","ParameterName":"PM2.5","AQI":42,"Category":{"Number":1,"Name":"Good"},"ActionDay":false},
+{"DateIssue":"2026-11-06 ","DateForecast":"2026-11-07 ","ReportingArea":"Charlotte","StateCode":"NC","ParameterName":"O3","AQI":54,"Category":{"Number":2,"Name":"Moderate"},"ActionDay":false},
+{"DateIssue":"2026-11-06 ","DateForecast":"2026-11-07 ","ReportingArea":"Charlotte","StateCode":"NC","ParameterName":"PM2.5","AQI":-1,"Category":{"Number":1,"Name":"Good"},"ActionDay":false},
+{"DateIssue":"2026-11-06 ","DateForecast":"2026-11-07 ","ReportingArea":"Charlotte","StateCode":"NC","ParameterName":"PM10","AQI":9,"Category":{"Number":1,"Name":"Good"},"ActionDay":false},
+{"DateIssue":"2026-11-06 ","DateForecast":"2026-11-08 ","ReportingArea":"Charlotte","StateCode":"NC","ParameterName":"O3","AQI":40,"Category":{"Number":1,"Name":"Good"},"ActionDay":false}]

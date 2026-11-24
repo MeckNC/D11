@@ -1,0 +1,9 @@
+name: 'Fallback Formatter Test'
+type: module
+hidden: TRUE
+package: Testing
+
+# Information added by Drupal.org packaging script on 2024-09-20
+version: '8.x-1.4'
+project: 'fallback_formatter'
+datestamp: 1726841757

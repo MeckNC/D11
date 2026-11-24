@@ -1,0 +1,42 @@
+// Base styles imported from ~uswds/src/stylesheets/packages/typography
+
+// Meck Typography Round 1 (Mike, Nov 17, 2026): links read the MeckNC
+// Typography link styles. Link Dark Teal #1B3B3B (closest MeckNC palette
+// color to #00768A that passes 4.5:1 on white and every surface-alt; links
+// stay underlined), visited #54278F (kept by Mike), hover #211746, focus
+// ring 0.25rem solid Bright Blue #2058CA (3:1 on every surface-alt).
+.usa-color-text-visited {
+  color: var(--meck-type-link-visited-color, #54278f);
+}
+
+a,
+.usa-link {
+  color: var(--meck-type-link-color, #1b3b3b);
+}
+
+.usa-link {
+  &:visited {
+    color: var(--meck-type-link-visited-color, #54278f);
+  }
+
+  &:hover,
+  &:active {
+    color: var(--meck-type-link-hover-color, #{$meckco-primary-color-purple});
+  }
+
+  &:focus {
+    outline: var(--meck-type-link-focus-focus-outline, 0.25rem solid #2058ca);
+    outline-offset: 0;
+  }
+}
+
+// Visited color only for plain links in running text, so buttons, menus and
+// cards (classed links, often on dark backgrounds) keep their own colors.
+:where(p, td, dd, blockquote, figcaption) a:not([class]):visited {
+  color: var(--meck-type-link-visited-color, #54278f);
+}
+
+:where(p, li, td, dd, blockquote, figcaption) a:not([class]):focus {
+  outline: var(--meck-type-link-focus-focus-outline, 0.25rem solid #2058ca);
+  outline-offset: 0;
+}

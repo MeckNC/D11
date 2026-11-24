@@ -1,0 +1,7 @@
+name: meck_saml
+type: module
+description: Provide saml integration for County.
+package: Custom
+core_version_requirement: ^10.3 || ^11
+dependencies:
+  - drupal:simplesamlphp_auth

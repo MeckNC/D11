@@ -1,0 +1,55 @@
+{#
+/**
+ * @file
+ * Claude B: news_listing_v2 (Item 8.5): keyword search and sort above the
+ * results. The exposed form is split exactly as before (search + actions
+ * in one copy, sort_by in the other); rows come from Codex B's
+ * news_listing_v2 array (url, title, date, department, image.src).
+ */
+#}
+<div{{ attributes.addClass('meck-listing', 'meck-listing--news-v2', dom_id ? 'js-view-dom-id-' ~ dom_id) }}>
+  {{ title_prefix }}
+  {{ title }}
+  {{ title_suffix }}
+  <div class="meckco-news-listing-v2__header-wrapper meck-listing__toolbar">
+    {% if exposed %}
+      <div class="meckco-news-listing-v2__search-input-form bef-exposed-form meck-listing__search">
+        {{ exposed|without('sort_by') }}
+      </div>
+    {% endif %}
+    <div class="meckco-news-listing-v2__header meck-listing__summary-row">
+      {% if header %}<div class="meck-listing__count">{{ header }}</div>{% endif %}
+      {% if exposed %}
+        <div class="meckco-news-listing-v2__sort-input bef-exposed-form meck-listing__sort">
+          {{ exposed|without('search', 'actions') }}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+  {% if rows and news_listing_v2 is not empty %}
+    <ul class="meckco-news-listing-v2__results-container meck-card-list meck-card-list--rows">
+      {% for item in news_listing_v2 %}
+        {% if item.title %}
+          <li class="meck-card-list__item">
+            {% include '@meck_uswds/content/meck-card.html.twig' with {
+              modifier: 'news',
+              title: item.title,
+              url: item.url,
+              heading_level: 2,
+              date: item.date,
+              date_icon: meck_icons.calendar|default(null),
+              eyebrow: item.department,
+              image_src: display_images ? item.image.src|default(null) : null,
+            } only %}
+          </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  {% elseif empty %}
+    <div class="meckco-news-listing-v2__results-container meckco-news-listing-v2__results-container__empty meck-listing__empty">
+      {{ empty }}
+    </div>
+  {% endif %}
+  {{ pager }}
+  {% if footer %}<div class="meck-listing__footer">{{ footer }}</div>{% endif %}
+</div>

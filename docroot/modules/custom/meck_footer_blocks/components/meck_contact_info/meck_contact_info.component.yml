@@ -1,0 +1,39 @@
+# Meck contact info (meck_footer_blocks) as a core Single Directory
+# Component, so Drupal Canvas lists it. The meck_contact_info block and
+# theme hook (templates/meck-contact-info.html.twig) render this component.
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck contact info
+status: stable
+group: Meck components
+description: 'Office name, phone and email, as in the Meck footer. Prints nothing when all three are empty.'
+props:
+  type: object
+  properties:
+    name:
+      type: string
+      title: Name
+      description: 'The office name.'
+      default: ''
+      examples:
+        - 'Mecklenburg County Government'
+    phone:
+      type: string
+      title: Phone
+      description: 'The phone number as it should be shown.'
+      default: ''
+      examples:
+        - '980-314-3786'
+    phone_href:
+      type: string
+      title: Phone link
+      description: 'Optional tel: link for the phone. Left empty, it is made from the phone digits (and a leading +).'
+      default: ''
+      examples:
+        - 'tel:9803143786'
+    email:
+      type: string
+      title: Email
+      description: 'The email address. It links with mailto:.'
+      default: ''
+      examples:
+        - 'info@mecknc.gov'

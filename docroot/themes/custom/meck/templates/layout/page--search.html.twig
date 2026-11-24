@@ -1,0 +1,81 @@
+{{ attach_library('meck/expandable-button') }}
+{{ attach_library('meck/search-results') }}
+<div class="layout-container">
+
+  <header role="banner">
+    {{ page.alerts }}
+
+    {% embed '@organisms/header/header.twig' %}
+      {% set megaMenu = true %}
+      {% set search = true %}
+
+      {% block logo %}
+        {{ page.header_logo }}
+      {% endblock %}
+
+      {% block navigation %}
+        {{ page.header_main_nav }}
+      {% endblock %}
+
+      {% block right %}
+        {{ page.header_right }}
+      {% endblock %}
+    {% endembed %}
+
+    {{ page.header }}
+  </header>
+
+  {{ page.breadcrumb }}
+
+  <main role="main" class="meckco-search-main">
+    <a id="main-content" tabindex="-1"></a>{# link is in html.html.twig #}
+    <div class="layout-content grid-container">
+      <div class="grid-row grid-gap">
+        <div class="layout-content-title desktop:grid-col-9 desktop:grid-offset-3 grid-col-12">
+          {{ page.content.pagetitle }}
+          {{ page.content.exposedformsearchpage_2 }}
+        </div>
+      </div>
+      <div class="grid-row grid-gap-lg">
+        <div class="layout-content-left desktop:grid-col-3 grid-col-12">
+          <button class="usa-button meckco-mobile-expandable-btn facet-btn" aria-expanded="false" aria-controls="meckco-search-facets">Filter</button>
+          <div role="region" id="meckco-search-facets">
+            {{ page.content.contenttype }}
+            {{ page.content.department }}
+          </div>
+        </div>
+        <div class="layout-content-main desktop:grid-col-9 grid-col-12">{{ page.content.mainpagecontent }}</div>
+      </div>
+    </div>
+  </main>
+
+  {{ page.footer }}
+
+  {% embed '@organisms/footer/footer.twig' %}
+    {% set big='true' %}
+
+    {% block content %}
+      {% include '@molecules/scroll-back-to-top-button/scroll-back-to-top-button.twig' with {title: 'Back To Top'} %}
+      {% embed '@organisms/footer/partials/_footer-primary.twig' %}
+        {% block menu %}
+          {% embed '@organisms/footer/partials/_footer-primary-first.twig' %}
+            {% block links %}
+              {{ page.footer_menu }}
+            {% endblock %}
+
+            {% block location %}
+              {{ page.footer_about }}
+            {% endblock %}
+          {% endembed %}
+        {% endblock %}
+
+        {% block signup %}
+          {{ page.footer_right }}
+        {% endblock %}
+      {% endembed %}
+
+      {{ page.footer_secondary }}
+    {% endblock %}
+  {% endembed %}
+
+</div>

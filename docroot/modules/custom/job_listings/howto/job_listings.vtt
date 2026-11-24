@@ -1,0 +1,183 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:03.341
+In the next couple of minutes,
+
+3
+00:00:03.341 --> 00:00:06.689
+I'll show you how to add a Job listings
+block to a page,
+
+4
+00:00:06.689 --> 00:00:09.590
+fill in some openings, and check how it
+looks.
+
+5
+00:00:10.933 --> 00:00:14.744
+On the Layout tab, choose Add block where
+you want the list to go.
+
+6
+00:00:14.944 --> 00:00:18.797
+Type Job openings in the filter box, and
+pick Job openings.
+
+7
+00:00:20.533 --> 00:00:23.108
+Heading and intro is already open.
+
+8
+00:00:23.308 --> 00:00:26.924
+Give the list a short title, like Example
+job openings,
+
+9
+00:00:26.924 --> 00:00:32.070
+and keep the heading level at H2 unless
+your page needs something different.
+
+10
+00:00:32.270 --> 00:00:33.998
+You can add a one-line intro.
+
+11
+00:00:34.198 --> 00:00:37.039
+Leave the other title options at their
+defaults.
+
+12
+00:00:38.400 --> 00:00:40.290
+Under Where the jobs come from,
+
+13
+00:00:40.290 --> 00:00:43.855
+you can use the site's jobs feed, or type
+jobs in below.
+
+14
+00:00:44.055 --> 00:00:46.718
+For this example, choose Typed in below.
+
+15
+00:00:46.918 --> 00:00:51.030
+A site administrator connects the feed
+under Configuration,
+
+16
+00:00:51.030 --> 00:00:53.410
+Web services, Job listings feed.
+
+17
+00:00:53.610 --> 00:00:56.411
+You can also limit the list to one
+department,
+
+18
+00:00:56.411 --> 00:01:00.336
+change the order, and hide jobs whose
+closing date has passed.
+
+19
+00:01:01.667 --> 00:01:02.786
+Now the jobs.
+
+20
+00:01:02.986 --> 00:01:06.413
+Type a job title, and add a department, a
+job type,
+
+21
+00:01:06.413 --> 00:01:09.653
+a salary, and a closing date if you have
+them.
+
+22
+00:01:09.853 --> 00:01:13.896
+Leave the closing date empty for Open
+until filled.
+
+23
+00:01:14.096 --> 00:01:20.116
+The short description is optional, up to
+300 characters, and it shows on the card.
+
+24
+00:01:20.316 --> 00:01:22.686
+Paste the link to the job posting.
+
+25
+00:01:22.886 --> 00:01:26.312
+Use only real openings when this goes on a
+public page.
+
+26
+00:01:27.667 --> 00:01:31.307
+Add another job the same way for each
+opening.
+
+27
+00:01:31.507 --> 00:01:34.268
+Each one has buttons to move it or remove
+it.
+
+28
+00:01:34.468 --> 00:01:38.504
+Under Filters, the defaults give visitors
+a department list
+
+29
+00:01:38.504 --> 00:01:41.595
+and a keyword box, with a Show jobs
+button.
+
+30
+00:01:41.795 --> 00:01:44.956
+Those filters also work if JavaScript is
+off.
+
+31
+00:01:48.800 --> 00:01:52.382
+When you're done, choose Add block, and
+check the preview.
+
+32
+00:01:52.582 --> 00:01:54.207
+Then choose Save.
+
+33
+00:01:54.407 --> 00:01:57.453
+Saving the layout does not publish the
+page.
+
+34
+00:01:58.800 --> 00:02:00.224
+Now view the page.
+
+35
+00:02:00.424 --> 00:02:04.747
+Here's your list, with a card for each
+opening and a View job link.
+
+36
+00:02:04.947 --> 00:02:06.336
+Try the filters.
+
+37
+00:02:06.536 --> 00:02:10.265
+Type a word, choose Show jobs, and the
+list narrows.
+
+38
+00:02:10.465 --> 00:02:11.074
+That's it.
+
+39
+00:02:11.274 --> 00:02:12.879
+Your job listings are ready.
+

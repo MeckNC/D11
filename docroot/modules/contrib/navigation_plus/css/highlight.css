@@ -1,0 +1,31 @@
+@keyframes call-attention-to {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgb(from var(--navigation-plus-highlight-color) r g b / 0);
+  }
+  20% {
+    transform: scale(1.06);
+    box-shadow: 0 0 12px 4px rgb(from var(--navigation-plus-highlight-color) r g b / 0.6);
+  }
+  40% {
+    transform: scale(0.98);
+    box-shadow: 0 0 8px 2px rgb(from var(--navigation-plus-highlight-color) r g b / 0.4);
+  }
+  60% {
+    transform: scale(1.02);
+    box-shadow: 0 0 6px 2px rgb(from var(--navigation-plus-highlight-color) r g b / 0.2);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgb(from var(--navigation-plus-highlight-color) r g b / 0);
+  }
+}
+
+.call-attention-to,
+:is(#extra-specificity-hack, [data-drupal-admin-styles]) .call-attention-to {
+  animation: call-attention-to 0.8s ease-out;
+}
+
+.np-highlight {
+  background-color: var(--navigation-plus-highlight-color) !important;
+}

@@ -1,0 +1,7 @@
+image_long_description.settings:
+  path: '/admin/config/media/image-long-description'
+  defaults:
+    _form: '\Drupal\image_long_description\Form\SettingsForm'
+    _title: 'Image with Long Description'
+  requirements:
+    _permission: 'administer site configuration'

@@ -1,0 +1,33 @@
+uuid: 7a8b9c0d-1e2f-3a4b-5c6d-7e8f9a0b1c2d
+langcode: en
+status: true
+dependencies:
+  config:
+    - views.view.media_image_browser
+  module:
+    - rjsf_entity_browser
+    - views
+name: rjsf_dam_image_browser
+label: 'RJSF DAM Image Browser'
+display: rjsf_modal
+display_configuration:
+  width: ''
+  height: ''
+  link_text: 'Select image'
+  auto_open: false
+  use_admin_theme: true
+selection_display: no_display
+selection_display_configuration: {  }
+widget_selector: tabs
+widget_selector_configuration: {  }
+widgets:
+  7a8b9c0d-1e2f-3a4b-5c6d-7e8f9a0b1c3e:
+    id: view
+    uuid: 7a8b9c0d-1e2f-3a4b-5c6d-7e8f9a0b1c3e
+    label: 'DAM Images'
+    weight: 0
+    settings:
+      submit_text: 'Select image'
+      auto_select: false
+      view: acquia_dam_asset_entity_browser
+      view_display: acquia_dam_asset_entity_browser

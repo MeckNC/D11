@@ -1,0 +1,86 @@
+# Settings of the six Meck sections (src/SectionSettings.php).
+meck_layouts.section_base:
+  type: layout_plugin.settings
+  label: 'Meck section settings'
+  mapping:
+    bg_color: { type: string, label: 'Background (MeckNC Colors palette ref, or empty)' }
+    spacing_outer: { type: string, label: 'Space above and below (remove, xs, sm, md, lg, xl)' }
+    spacing_inner: { type: string, label: 'Space inside (remove, xs, sm, md, lg, xl)' }
+    columns: { type: string, label: 'Column split (percent)' }
+    gap: { type: string, label: 'Space between columns (none, sm, md, lg)' }
+    header_align: { type: string, label: 'Card container header alignment' }
+    width: { type: string, label: 'Card container width (12, 10, 8)' }
+    cards_per_row: { type: string, label: 'Cards per row (2, 3, 4)' }
+layout_plugin.settings.meck_full_width:
+  type: meck_layouts.section_base
+layout_plugin.settings.meck_one_column:
+  type: meck_layouts.section_base
+layout_plugin.settings.meck_two_column:
+  type: meck_layouts.section_base
+layout_plugin.settings.meck_three_column:
+  type: meck_layouts.section_base
+layout_plugin.settings.meck_four_column:
+  type: meck_layouts.section_base
+layout_plugin.settings.meck_card_container:
+  type: meck_layouts.section_base
+block.settings.meck_layouts_page_title:
+  type: block_settings
+  label: 'Meck page title block settings'
+
+meck_layouts.settings:
+  type: config_object
+  label: 'Meck layouts settings'
+  mapping:
+    editorial_workflow:
+      type: boolean
+      label: 'Put the six Meck content types in the Editorial workflow (like the originals)'
+    spacing:
+      type: meck_layouts.spacing
+      label: 'Responsive spacing'
+    www_url:
+      type: uri
+      label: 'www URL'
+    pull_enabled:
+      type: boolean
+      label: 'Automatically read spacing from www'
+
+meck_layouts.spacing:
+  type: mapping
+  label: 'Responsive spacing'
+  mapping:
+    section_outer: { type: meck_layouts.scale, label: 'Section outer spacing' }
+    section_inner: { type: meck_layouts.scale, label: 'Section inner spacing' }
+    block_outer: { type: meck_layouts.scale, label: 'Block outer spacing' }
+    block_inner: { type: meck_layouts.scale, label: 'Block inner spacing' }
+    column_gap:
+      type: mapping
+      label: 'Column gap'
+      mapping:
+        sm: { type: meck_layouts.spacing_pair, label: 'Small' }
+        md: { type: meck_layouts.spacing_pair, label: 'Medium' }
+        lg: { type: meck_layouts.spacing_pair, label: 'Large' }
+
+meck_layouts.scale:
+  type: mapping
+  label: 'Spacing scale'
+  mapping:
+    xs: { type: meck_layouts.spacing_pair, label: 'Extra small' }
+    sm: { type: meck_layouts.spacing_pair, label: 'Small' }
+    md: { type: meck_layouts.spacing_pair, label: 'Medium' }
+    lg: { type: meck_layouts.spacing_pair, label: 'Large' }
+    xl: { type: meck_layouts.spacing_pair, label: 'Extra large' }
+
+meck_layouts.spacing_pair:
+  type: mapping
+  label: 'Spacing in pixels'
+  mapping:
+    desktop:
+      type: integer
+      label: 'Desktop'
+      constraints:
+        Range: { min: 0 }
+    mobile:
+      type: integer
+      label: 'Phone'
+      constraints:
+        Range: { min: 0 }

@@ -1,0 +1,2109 @@
+<?php
+
+/**
+ * @file
+ * Functions to support theming.
+ */
+
+use Drupal\Core\Access\AccessResultInterface;
+use Drupal\Core\Database\Statement\FetchAs;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\views\Views;
+use Drupal\meck_regions\EventCategoryColors;
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Render\Element;
+use Drupal\Core\Template\Attribute;
+use Drupal\Core\Render\Markup;
+use Drupal\node\NodeInterface;
+use Drupal\Core\Render\BubbleableMetadata;
+use Drupal\Core\Cache\CacheableMetadata;
+
+require_once __DIR__ . '/includes/seal.drupal.inc';
+
+/**
+ * Implements hook_preprocess_HOOK.
+ */
+function meck_uswds_preprocess_html(&$variables) {
+  if (\Drupal::languageManager()->getCurrentLanguage()->getId() === 'en') {
+    $variables['html_attributes']['lang'] = 'en-US';
+  }
+  // Use the same county role for the body class and page chrome.
+  $variables['attributes']['class'][] = _meck_uswds_is_county_site() ? 'meck-site--county' : 'meck-site--dept';
+}
+
+/**
+ * Implements hook_preprocess_HOOK.
+ */
+function meck_uswds_preprocess_page(&$variables) {
+  $variables['#attached']['library'][] = 'meck_uswds/ckeditor_responsive_table_styling';
+
+  // Department chrome follows the resolved site role.
+  $variables['deptMenuExists'] = !_meck_uswds_is_county_site();
+
+  // Site chrome (approved www and child mockups).
+  _meck_uswds_preprocess_page_chrome($variables);
+  _meck_uswds_preprocess_page_tasks($variables);
+
+  // 1.0.10: webform pages print the form or page title as the h1.
+  _meck_uswds_preprocess_page_webform_title($variables);
+}
+
+/**
+ * Identifies node pages that use the frontend tasks bar.
+ */
+function _meck_uswds_is_tasks_bar_route(): bool {
+  $match = \Drupal::routeMatch();
+  $route = $match->getRouteObject();
+  $route_name = (string) $match->getRouteName();
+  // Page feedback uses an admin route, but its node tab also belongs in
+  // the bar when this theme renders the results page.
+  return $route
+    && ($route_name === 'meck_page_feedback.node' || !\Drupal::service('router.admin_context')->isAdminRoute($route))
+    && !str_starts_with($route_name, 'layout_builder.')
+    && $match->getParameter('node') instanceof NodeInterface;
+}
+
+/**
+ * Supplies the core Tabs block when the theme has no visible-region placement.
+ */
+function _meck_uswds_preprocess_page_tasks(array &$variables): void {
+  $variables['#cache']['contexts'][] = 'route';
+  if (!_meck_uswds_is_tasks_bar_route()) {
+    return;
+  }
+
+  $variables['#cache']['contexts'][] = 'user.roles:authenticated';
+  if (!\Drupal::currentUser()->isAuthenticated()) {
+    return;
+  }
+
+  $variables['#cache']['tags'][] = 'config:block_list';
+  foreach (_meck_uswds_find_blocks('local_tasks_block') as $block) {
+    if ($block->getRegion() !== 'hidden') {
+      return;
+    }
+  }
+
+  $tabs = \Drupal::service('plugin.manager.block')->createInstance('local_tasks_block', [
+    'secondary' => FALSE,
+  ]);
+  $variables['meck_page_tasks'] = $tabs->build();
+}
+
+/**
+ * Implements hook_preprocess_menu_local_tasks().
+ */
+function meck_uswds_preprocess_menu_local_tasks(array &$variables): void {
+  $variables['#cache']['contexts'][] = 'route';
+  if (!_meck_uswds_is_tasks_bar_route()) {
+    return;
+  }
+
+  $variables['#cache']['contexts'][] = 'user.roles:authenticated';
+  if (!\Drupal::currentUser()->isAuthenticated()) {
+    $variables['primary'] = [];
+    $variables['secondary'] = [];
+    return;
+  }
+
+  if (empty($variables['primary'])) {
+    return;
+  }
+
+  $variables['meck_tasks_bar'] = TRUE;
+  foreach (\Drupal\Core\Render\Element::children($variables['primary']) as $key) {
+    $task = &$variables['primary'][$key];
+    // USWDS defaults to full-size buttons. The bar uses compact text links.
+    $task['#attributes']['class'] = array_diff($task['#attributes']['class'] ?? [], ['usa-button-group__item']);
+    $attributes = &$task['#link']['localized_options']['attributes'];
+    $attributes['class'] = array_diff($attributes['class'] ?? [], ['usa-button', 'usa-button--active']);
+    if (!empty($task['#active'])) {
+      $attributes['aria-current'] = 'page';
+    }
+    unset($attributes, $task);
+  }
+}
+
+/**
+ * Plugin IDs of blocks that already print the page h1.
+ */
+const MECK_USWDS_TITLE_BLOCKS = [
+  'page_title_block',
+  'datum_block:page-title',
+  'meck_layouts_page_title',
+  'meck_gradient_hero',
+];
+
+/**
+ * Sets meck_page_title on webform pages that have no other h1 (1.0.10).
+ *
+ * Webform pages are the webform canonical route (/form/{webform}), webform
+ * nodes (the webform_node "webform" content type) and any node with a
+ * filled webform reference field, such as the IDE Contact page. Nothing is
+ * set when a placed block (page title, Datum page title, Meck layouts page
+ * title) is visible on the page, or when the node's Layout Builder layout
+ * holds one of those or a Gradient Hero, so the page keeps one h1.
+ * page.html.twig prints it at the top of main, where the 1.0.8 main rule
+ * puts it in the content gutter.
+ */
+function _meck_uswds_preprocess_page_webform_title(array &$variables): void {
+  $cacheability = CacheableMetadata::createFromRenderArray($variables);
+  $cacheability->addCacheContexts(['route']);
+  $route = \Drupal::routeMatch();
+  $route_name = (string) $route->getRouteName();
+  $title = NULL;
+  $node = NULL;
+  if ($route_name === 'entity.webform.canonical') {
+    $webform = $route->getParameter('webform');
+    if (is_object($webform) && method_exists($webform, 'label')) {
+      $cacheability->addCacheableDependency($webform);
+      $title = (string) $webform->label();
+    }
+  }
+  elseif ($route_name === 'entity.node.canonical') {
+    $candidate = $route->getParameter('node');
+    // Page, Meck page, Global, Service and Facility nodes print the node title
+    // h1 themselves, webform field or not.
+    if ($candidate instanceof NodeInterface && !_meck_uswds_has_node_title($candidate) && _meck_uswds_node_has_webform($candidate)) {
+      $node = $candidate;
+      $cacheability->addCacheableDependency($node);
+      $title = (string) $node->label();
+    }
+  }
+  if ($title === NULL || trim($title) === '') {
+    $cacheability->applyTo($variables);
+    return;
+  }
+  // A visible placed block that prints the title.
+  $storage = \Drupal::entityTypeManager()->getStorage('block');
+  foreach (\Drupal::service('theme.manager')->getActiveTheme()->getRegions() as $region) {
+    if (empty($variables['page'][$region]) || !is_array($variables['page'][$region])) {
+      continue;
+    }
+    foreach ($variables['page'][$region] as $key => $element) {
+      if (!is_string($key) || $key === '' || $key[0] === '#' || !is_array($element)) {
+        continue;
+      }
+      $block = $element['#block'] ?? $storage->load($key);
+      if ($block && method_exists($block, 'getPluginId') && in_array($block->getPluginId(), MECK_USWDS_TITLE_BLOCKS, TRUE)) {
+        $cacheability->applyTo($variables);
+        return;
+      }
+    }
+  }
+  // A title or hero component in the node's Layout Builder layout.
+  if ($node && _meck_uswds_layout_has_title($node, $cacheability)) {
+    $cacheability->applyTo($variables);
+    return;
+  }
+  $variables['meck_page_title'] = $title;
+  $cacheability->applyTo($variables);
+}
+
+/**
+ * Whether a node is a webform page.
+ */
+function _meck_uswds_node_has_webform(NodeInterface $node): bool {
+  if ($node->bundle() === 'webform') {
+    return TRUE;
+  }
+  foreach ($node->getFieldDefinitions() as $name => $definition) {
+    if ($definition->getType() === 'webform' && !$node->get($name)->isEmpty()) {
+      return TRUE;
+    }
+  }
+  return FALSE;
+}
+
+/**
+ * Whether the node's full-view layout has a title block or Gradient Hero.
+ */
+function _meck_uswds_layout_has_title(NodeInterface $node, CacheableMetadata $cacheability): bool {
+  if (!\Drupal::moduleHandler()->moduleExists('layout_builder')) {
+    return FALSE;
+  }
+  $display = \Drupal\Core\Entity\Entity\EntityViewDisplay::collectRenderDisplay($node, 'full');
+  $cacheability->addCacheableDependency($display);
+  if (!$display instanceof \Drupal\layout_builder\Entity\LayoutEntityDisplayInterface || !$display->isLayoutBuilderEnabled()) {
+    return FALSE;
+  }
+  $field = \Drupal\layout_builder\Plugin\SectionStorage\OverridesSectionStorage::FIELD_NAME;
+  $sections = ($display->isOverridable() && $node->hasField($field) && !$node->get($field)->isEmpty())
+    ? $node->get($field)->getSections()
+    : $display->getSections();
+  foreach ($sections as $section) {
+    foreach ($section->getComponents() as $component) {
+      if (in_array($component->getPluginId(), MECK_USWDS_TITLE_BLOCKS, TRUE)) {
+        return TRUE;
+      }
+    }
+  }
+  return FALSE;
+}
+
+/**
+ * Implements hook_preprocess_menu().
+ */
+function meck_uswds_preprocess_menu(array &$variables) {
+  if ($variables['menu_name'] == 'main' || $variables['menu_name'] == 'site-navigation') {
+    if (isset($variables['items']) ) {
+      foreach ($variables['items'] as $idx => $item) {
+        if (isset($item['content']['field_mega_menu_promo']) && !empty($item['content']['field_mega_menu_promo'][0]['#values'])) {
+          $promo = $item['content']['field_mega_menu_promo'][0]['#values'];
+          if (isset($promo['text'])) {
+            $variables['items'][$idx]['promo']['text'] = $promo['text'];
+          }
+          if (isset($promo['image'])) {
+            $variables['items'][$idx]['promo']['image'] = $promo['image'];
+          }
+          if (isset($promo['button'])) {
+            $variables['items'][$idx]['promo']['button'] = $promo['button'];
+          }
+        }
+      }
+    }
+  }
+
+  if ($variables['menu_name'] === 'main') {
+    $variables['meck_county_nav_id'] = Html::getUniqueId('meck-county-nav');
+  }
+
+  if ($variables['menu_name'] === 'site-navigation' && !empty($variables['items'])) {
+    meck_uswds_menu_active_item($variables['items']);
+  }
+
+  // Department tab label (menu--site-navigation.html.twig).
+  if ($variables['menu_name'] === 'site-navigation') {
+    $variables['site_name'] = \Drupal::config('system.site')->get('name');
+    $variables['#cache']['tags'][] = 'config:system.site';
+  }
+}
+
+function meck_uswds_preprocess_field(array &$variables) {
+
+  if ($variables['field_name'] == 'field_details' or $variables['field_name'] == 'field_biography' or $variables['field_name'] == 'field_image_caption') {
+    if ($build = $variables['items'][0]['content'] ?? NULL) {
+      $variables['text'] = \Drupal::service('renderer')->render($build);
+    }
+  }
+  elseif ($variables['field_name'] == 'field_image') {
+    if ($build = $variables['items'][0]['content'] ?? NULL) {
+      $variables['image'][0] = \Drupal::service('renderer')->render($build);
+    }
+  }
+  elseif ($variables['field_name'] == 'field_address') {
+    if ($build = $variables['items'][0]['content'] ?? NULL) {
+      $variables['address'] = \Drupal::service('renderer')->render($build);
+    }
+    // Claude B: map-link icon (field--field-address.html.twig).
+    $variables['meck_icons']['location'] = _meck_uswds_icon('location-dot');
+  }
+  elseif ($variables['field_name'] == 'field_image_title') {
+    if ($build = $variables['items'][0]['content'] ?? NULL) {
+      $variables['image_title'] = \Drupal::service('renderer')->render($build);
+    }
+  }
+  elseif ($variables['field_name'] == 'field_document') {
+    if ($variables['items']) {
+      $variables['documents'] = [];
+      foreach ($variables['items'] as $idx => $item) {
+        if ($media = $item['content']['#media'] ?? NULL) {
+
+          $variables['documents'][$idx]['title'] = $media->getName();
+          $file_url = NULL;
+
+          try {
+            if ($media->bundle() === 'acquia_dam_document') {
+              // Use EmbedCodeFactory::renderAsset() to get file URL from the render array.
+              // https://{cdn_host}/content/{external_id}/original/{encoded_filename}?v={version_id}
+              $render_array = \Drupal\acquia_dam\EmbedCodeFactory::renderAsset('original', $media);
+              if (!empty($render_array['#url']) && $render_array['#url'] instanceof \Drupal\Core\Url) {
+                $file_url = $render_array['#url']->toString();
+                // EmbedCodeFactory uses a post-render callback to fix
+                // 't_download' back to 't.download' (Drupal URL encoding issue).
+                $file_url = str_replace('t_download', 't.download', $file_url);
+                // Remove the download=true query parameter if present.
+                $file_url = str_replace(['?download=true&', '&download=true', '?download=true'], ['?', '', ''], $file_url);
+              }
+            }
+          }
+          catch (\Exception $e) {
+            \Drupal::logger('meck_field_document')->error('Error retrieving document URL for media @mid: @message', [
+              '@mid'     => $media->id(),
+              '@message' => $e->getMessage(),
+            ]);
+          }
+          $variables['documents'][$idx]['url'] = $file_url;
+          $variables['documents'][$idx]['target'] = '_blank';
+        }
+      }
+    }
+  }
+  elseif ($variables['field_name'] == 'field_amenities' && isset($variables['element']['#bundle']) && $variables['element']['#bundle'] === 'parks') {
+    // Sort amenities alphabetically by term name
+    usort($variables['items'], function($a, $b) {
+      $a_title = isset($a['content']['#plain_text']) ? (string)$a['content']['#plain_text'] : '';
+      $b_title = isset($b['content']['#plain_text']) ? (string)$b['content']['#plain_text'] : '';
+      return strcasecmp($a_title, $b_title);
+    });
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK().
+ */
+function meck_uswds_preprocess_node(&$variables) {
+  $variables['content_attributes']['class'][] = 'content-attributes';
+  // Page, Meck page, Global, Service and Facility pages print the node title as
+  // the page h1 (node--meck-title.html.twig), with the summary under it.
+  // The 1.0.7 image hero (field_image) is gone; a Gradient Hero block, when
+  // placed, is the h1 instead. On the IDE nothing else prints this h1: no
+  // page title block is placed and the Datum page title prints no markup
+  // under this theme (round 7 root cause, BUILD-NOTES.md).
+  if (empty($variables['page']) || ($variables['view_mode'] ?? '') !== 'full') {
+    return;
+  }
+  $node = $variables['node'] ?? NULL;
+  if (!_meck_uswds_has_node_title($node)) {
+    return;
+  }
+  $cacheability = CacheableMetadata::createFromRenderArray($variables);
+  if (_meck_uswds_page_has_gradient_hero($node, $cacheability)) {
+    $cacheability->applyTo($variables);
+    return;
+  }
+  $title = ['title' => (string) $node->label()];
+  if ($node->hasField('field_summary')) {
+    $items = $node->get('field_summary');
+    $access = $items->access('view', NULL, TRUE);
+    $cacheability->addCacheableDependency($access);
+    if (!$items->isEmpty() && $access->isAllowed()) {
+      // Some summary formats treat stored HTML as plain text. Strip tags
+      // before handing the value to Drupal's plain text renderer.
+      $text = trim(strip_tags(Html::decodeEntities((string) $items->first()->value)));
+      if ($text !== '') {
+        $title['summary'] = ['#plain_text' => $text];
+        unset($variables['content']['field_summary']);
+      }
+    }
+  }
+  $cacheability->applyTo($variables);
+  $variables['meck_node_title'] = $title;
+}
+
+/**
+ * Whether a Page, Meck page, Global, Service or Facility node owns its h1.
+ */
+function _meck_uswds_has_node_title(mixed $node): bool {
+  return $node instanceof NodeInterface && in_array($node->bundle(), ['page', 'meck_page', 'global', 'service', 'facility'], TRUE);
+}
+
+/**
+ * Whether the node's page shows a Gradient Hero (meck_gradient_hero 1.1.1).
+ */
+function _meck_uswds_page_has_gradient_hero(NodeInterface $node, CacheableMetadata $cacheability): bool {
+  return function_exists('meck_gradient_hero_entity_has_hero') && meck_gradient_hero_entity_has_hero($node, $cacheability);
+}
+
+/**
+ * The canonical route's node when it prints the node title h1, else NULL.
+ */
+function _meck_uswds_route_title_node(): ?NodeInterface {
+  $route = \Drupal::routeMatch();
+  $node = $route->getRouteName() === 'entity.node.canonical' ? $route->getParameter('node') : NULL;
+  return _meck_uswds_has_node_title($node) ? $node : NULL;
+}
+
+/**
+ * Implements hook_theme_suggestions_node_alter().
+ */
+function meck_uswds_theme_suggestions_node_alter(array &$suggestions, array $variables): void {
+  $element = $variables['elements'];
+  if (($element['#view_mode'] ?? '') === 'full' && _meck_uswds_has_node_title($element['#node'] ?? NULL)) {
+    $suggestions[] = 'node__meck_title';
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for page_title.
+ *
+ * On the canonical page of a Page, Meck page, Global, Service or Facility
+ * node, the h1 is the node title (or the Gradient Hero title), so a placed
+ * page title block prints nothing there and the page keeps one h1.
+ */
+function meck_uswds_preprocess_page_title(array &$variables): void {
+  $variables['#cache']['contexts'][] = 'route';
+  if (_meck_uswds_route_title_node()) {
+    $variables['title'] = NULL;
+  }
+}
+
+
+function meck_uswds_preprocess_views_view_unformatted(array &$variables) {
+  if ($variables['view']->id() == 'search') {
+    $variables['search_result_items'] = [];
+    $rows = $variables['rows'];
+    foreach ($rows as $row) {
+      $variables['search_result_items'][] = [
+        'title' =>  isset($row['content']['#row']->{'entity:node/title'}[0])
+          ? (is_object($row['content']['#row']->{'entity:node/title'}[0]) ? $row['content']['#row']->{'entity:node/title'}[0]->getText() : $row['content']['#row']->{'entity:node/title'}[0])
+          : '',
+        'url' => $row['content']['#row']->{'search_api_url|url'}[0] ?? '',
+        'summary' => isset($row['content']['#row']->{'entity:node/field_summary'}[0])
+          ? (is_object($row['content']['#row']->{'entity:node/field_summary'}[0]) ? $row['content']['#row']->{'entity:node/field_summary'}[0]->getText() : $row['content']['#row']->{'entity:node/field_summary'}[0])
+          : '',
+      ];
+    }
+  }
+
+  // @TODO: This doesn't fire when there are multiple blocks on the same page. Why?
+  if ($variables['view']->id() == 'services_listing') {
+    $variables['department_services'] = [];
+
+    $rows = $variables['rows'];
+    foreach ($rows as $idx => $row) {
+      if (isset($row['content']['#row']->{'entity:node/field_department:entity:name'}[0])) {
+        $variables['department_services']['department_name'] = $row['content']['#row']->{'entity:node/field_department:entity:name'}[0];
+      }
+
+      if (isset($row['content']['#row']->{'entity:node/field_department:entity:description:processed'}[0])) {
+        $variables['department_services']['department_description'] = $row['content']['#row']->{'entity:node/field_department:entity:description:processed'}[0];
+      }
+
+      if (isset($row['content']['#row']->{'entity:node/field_department:entity:field_department_url'}[0])) {
+        $variables['department_services']['department_url'] = $row['content']['#row']->{'entity:node/field_department:entity:field_department_url'}[0];
+      }
+
+      if (isset($row['content']['#row']->{'entity:node/field_department:entity:field_image:entity:name'}[0])) {
+        $variables['department_services']['image']['src'] = $row['content']['#row']->{'entity:node/field_department:entity:field_image:entity:name'}[0];
+        $variables['department_services']['image']['alt'] = $row['content']['#row']->{'entity:node/field_department:entity:name'}[0] ?? '';
+      }
+
+      $variables['department_services']['services'][$idx] = [
+        'highlight' => '',
+        'link' => [
+          'url' => isset($row['content']['#row']->{'search_api_url|url'}[0]) ? $row['content']['#row']->{'search_api_url|url'}[0] : '',
+        ],
+      ];
+
+      if (isset($row['content']['#row']->{'entity:node/title'}[0])) {
+        $variables['department_services']['services'][$idx]['title'] = is_object($row['content']['#row']->{'entity:node/title'}[0])
+          ? $row['content']['#row']->{'entity:node/title'}[0]->getText() : $row['content']['#row']->{'entity:node/title'}[0];
+      }
+
+      if (isset($row['content']['#row']->{'entity:node/field_summary'}[0])) {
+        $variables['department_services']['services'][$idx]['details'] = is_object($row['content']['#row']->{'entity:node/field_summary'}[0])
+          ? $row['content']['#row']->{'entity:node/field_summary'}[0]->getText() : $row['content']['#row']->{'entity:node/field_summary'}[0];
+      }
+
+      if (isset($row['content']['#row']->{'entity:node/field_department:entity:field_meck_highlight'}[0])) {
+        $highlight = $row['content']['#row']->{'entity:node/field_department:entity:field_meck_highlight'}[0];
+        $color = is_string($highlight) ? (json_decode($highlight)->color ?? '') : '';
+        $variables['department_services']['department_highlight'] = $color;
+        $variables['department_services']['services'][$idx]['highlight'] = $color;
+      }
+
+      if (isset($variables['view']->service_image) && $variables['view']->service_image) {
+        if (isset($row['content']['#row']->{'entity:node/field_image:entity:name'}[0])) {
+          $variables['department_services']['services'][$idx]['image']['image']['src'] = $row['content']['#row']->{'entity:node/field_image:entity:name'}[0];
+        }
+      }
+
+      if (!empty($row['content']['#row']->{'entity:node/field_service_facility:entity:absolute_url'}) && !empty($row['content']['#row']->{'entity:node/field_service_facility:entity:title'})) {
+        $facilityTitles = $row['content']['#row']->{'entity:node/field_service_facility:entity:title'};
+        $facilityUrls = $row['content']['#row']->{'entity:node/field_service_facility:entity:absolute_url'};
+        foreach ($facilityTitles as $key => $title) {
+          if (isset($facilityUrls[$key])) {
+            $variables['department_services']['services'][$idx]['facilities'][] = [
+              'link' => [
+                'title' => $title,
+                'url' => $facilityUrls[$key],
+              ],
+            ];
+          }
+        }
+      }
+
+      if (isset($variables['view']->no_description)) {
+        $variables['department_services']['hideDescription'] = $variables['view']->no_description;
+      }
+
+      if (isset($variables['view']->hide_images)) {
+        $variables['department_services']['hideImage'] = $variables['view']->hide_images;
+      }
+    }
+
+    if (($variables['view']->group ?? $variables['view']->current_display) === 'block_2') {
+      $variables['department_services']['hideDescription'] = TRUE;
+      $variables['department_services']['hideImage'] = TRUE;
+      $variables['department_services']['department_name'] = NULL;
+      $variables['department_services']['department_description'] = NULL;
+      $variables['department_services']['department_url'] = NULL;
+      $variables['department_services']['image'] = NULL;
+    }
+  }
+
+  if ($variables['view']->id() == 'facilities_listing') {
+    $variables['category_facilities'] = [];
+    $rows = $variables['rows'];
+
+    foreach ($rows as $idx => $row) {
+      $category_name_fields = [
+        'block_1' => 'name_1',
+        'block_2' => 'name_1',
+        'block_3' => 'parent_name',
+      ];
+
+      $highlight_fields = [
+        'block_1' => 'field_meck_highlight_1',
+        'block_2' => 'field_meck_highlight_1',
+        'block_3' => 'parent_field_meck_highlight',
+      ];
+
+      $display = $variables['view']->group ?? $variables['view']->current_display;
+      $item = $row['content']['#row']->_item ?? NULL;
+      $highlight = NULL;
+      if ($item instanceof \Drupal\search_api\Item\ItemInterface && isset($category_name_fields[$display])) {
+        $category = $item->getField($category_name_fields[$display], FALSE)?->getValues()[0] ?? NULL;
+        if ($category !== NULL) {
+          $variables['category_facilities']['category_name'] = $category;
+        }
+        $highlight = $item->getField($highlight_fields[$display], FALSE)?->getValues()[0] ?? NULL;
+      }
+
+      $variables['category_facilities']['facilities'][$idx] = [
+        'highlight' => '',
+        'link' => [
+          'url' => isset($row['content']['#row']->{'search_api_url|url'}[0]) ? $row['content']['#row']->{'search_api_url|url'}[0]: '',
+        ],
+      ];
+
+      if (is_string($highlight) && $highlight !== '') {
+        $highlight = json_decode($highlight);
+        $color = $highlight->color ?? '';
+        $variables['category_facilities']['category_highlight'] = $color;
+        $variables['category_facilities']['facilities'][$idx]['highlight'] = $color;
+      }
+      elseif (isset($variables['category_facilities']['category_highlight'])) {
+        $variables['category_facilities']['facilities'][$idx]['highlight'] = $variables['category_facilities']['category_highlight'];
+      }
+
+
+      if (isset($row['content']['#row']->{'entity:node/title'}[0])) {
+        $variables['category_facilities']['facilities'][$idx]['title'] = is_object($row['content']['#row']->{'entity:node/title'}[0]) ? $row['content']['#row']->{'entity:node/title'}[0]->getText() : $row['content']['#row']->{'entity:node/title'}[0];
+      }
+
+      if (isset($row['content']['#row']->{'entity:node/field_address'}[0])) {
+        $variables['category_facilities']['facilities'][$idx]['details'] = $row['content']['#row']->{'entity:node/field_address'}[0];
+      }
+
+      if (isset($variables['view']->display_images) && $variables['view']->display_images) {
+        if (isset($row['content']['#row']->{'entity:node/field_image:entity:name'}[0])) {
+          $variables['category_facilities']['facilities'][$idx]['image']['image']['src'] = $row['content']['#row']->{'entity:node/field_image:entity:name'}[0];
+        }
+      }
+    }
+
+    if (($variables['view']->group ?? $variables['view']->current_display) === 'block_2') {
+      $variables['category_facilities']['hideDescription'] = TRUE;
+      $variables['category_facilities']['hideImage'] = TRUE;
+      $variables['category_facilities']['category_name'] = NULL;
+      $variables['category_facilities']['category_highlight'] = NULL;
+    }
+
+  }
+
+  if ($variables['view']->id() == 'department_listing') {
+    $variables['departments'] = [];
+    $rows = $variables['rows'];
+    foreach ($rows as $idx => $row) {
+      $content = $row['content']['#row'] ?? NULL;
+      if (isset($content->{'entity:taxonomy_term/name'}[0])) {
+        $variables['departments'][$idx]['title'] = $content->{'entity:taxonomy_term/name'}[0];
+      }
+
+      if (isset($content->{'entity:taxonomy_term/field_department_url'}[0])) {
+        $variables['departments'][$idx]['link']['url'] = $content->{'entity:taxonomy_term/field_department_url'}[0];
+      }
+
+      if (isset($content->{'entity:taxonomy_term/description:processed'}[0])) {
+        $variables['departments'][$idx]['details'] = $content->{'entity:taxonomy_term/description:processed'}[0];
+      }
+    }
+  }
+
+  if ($variables['view']->id() == 'news_event_listing') {
+    $variables['news_events'] = [];
+    $variables['event_category_cache'] = EventCategoryColors::cache();
+    $variables['display_images'] = $variables['view']->display_images ?? TRUE;
+    _meck_uswds_listing_icons($variables);
+    foreach ($variables['rows'] as $idx => $row) {
+      if (!$content = $row['content']['#row'] ?? NULL) {
+        continue;
+      }
+      $type = $content->{'solr_document/ss_type'}[0] ?? $content->{'entity:node/type'}[0] ?? '';
+      if ($type === '' && ($content->_entity ?? NULL) instanceof \Drupal\node\NodeInterface) {
+        $type = $content->_entity->bundle();
+      }
+      $title = $content->{'entity:node/title'}[0] ?? '';
+      $item = [
+        'title' => is_object($title) ? $title->getText() : $title,
+        'url' => $content->{'search_api_url|url'}[0] ?? '',
+        'date' => $content->{'aggregated_field|aggregated_date'}[0] ?? NULL,
+        'itemType' => $type,
+      ];
+      if ($type === 'event') {
+        $item['date'] = ($content->{'event_date'}[0] ?? '') ?: $item['date'];
+        $item['location'] = $content->{'entity:node/field_event_address:processed'}[0]
+          ?? $content->{'entity:node/field_event_address'}[0] ?? NULL;
+        $item['category'] = _meck_uswds_indexed_event_category($content);
+      }
+      elseif ($type === 'news') {
+        $item['date'] = $content->{'entity:node/field_published_date'}[0] ?? $item['date'];
+        $item['newsCategory'] = _meck_uswds_indexed_news_categories($content);
+      }
+      else {
+        $item['location'] = $content->{'entity:node/field_event_address:processed'}[0] ?? NULL;
+      }
+      if ($type !== 'event' && $variables['display_images']) {
+        $item['image']['src'] = _meck_uswds_indexed_card_image($content);
+      }
+      $variables['news_events'][$idx] = $item;
+    }
+  }
+}
+
+function meck_uswds_preprocess_views_view(array &$variables): void {
+  if (empty($variables['rows'])) {
+    if (empty($variables['empty']) && in_array($variables['view']->id(), [
+      'department_listing',
+      'event_listing',
+      'facilities_listing',
+      'news_event_listing',
+      'news_listing',
+      'news_listing_v2',
+      'parks_search',
+      'search',
+      'services_listing',
+      'services_search',
+    ], TRUE)) {
+      $variables['empty'] = ['#plain_text' => t('No results found.')];
+    }
+    return;
+  }
+
+  if ($variables['view']->id() == 'event_listing') {
+    $variables['view_display'] = $variables['view']->current_display;
+    $variables['event_listing'] = [];
+    $variables['event_category_cache'] = EventCategoryColors::cache();
+    $variables['display_address'] = $variables['view']->display_address ?? TRUE;
+    foreach ($variables['rows'][0]['#rows'] ?? [] as $idx => $row) {
+      if (!$content = $row['#row'] ?? NULL) {
+        continue;
+      }
+      $title = $content->{'entity:node/title'}[0] ?? '';
+      $variables['event_listing'][$idx] = [
+        'title' => is_object($title) ? $title->getText() : $title,
+        'date' => $content->{'event_date'}[0] ?? NULL,
+        'link' => ['url' => $content->{'search_api_url|url'}[0] ?? ''],
+        'category' => _meck_uswds_indexed_event_category($content),
+        'location' => $content->{'entity:node/field_event_address:processed'}[0]
+          ?? $content->{'entity:node/field_event_address'}[0] ?? NULL,
+      ];
+    }
+    foreach (['display_title', 'component_title', 'link_url', 'link_title'] as $setting) {
+      $variables[$setting] = $variables['view']->$setting ?? '';
+    }
+    if ($variables['view']->storage->get('base_table') === 'node_field_data') {
+      $variables['event_listing'] = _meck_uswds_local_card_rows($variables['view'], 'event');
+    }
+
+    // Register event_listing block_1 pager is being rendered so meck_preprocess_pager() can apply the hash fragment to it.
+    // Using drupal_static() keyed by view ID + display ID + pager element to avoid affecting any other pager on the same page.
+    if ($variables['view']->current_display === 'block_1') {
+      $pager_element = $variables['view']->pager->options['id'] ?? 0;
+      $pager_flag = &drupal_static('meck_event_listing_pager_elements', []);
+      $pager_flag[$pager_element] = TRUE;
+    }
+
+
+  }
+
+  if ($variables['view']->id() == 'news_listing') {
+    $variables['news_listing'] = [];
+    $rows = $variables['rows'][0]['#rows'] ?? [];
+    foreach ($rows as $idx => $row) {
+      if (isset($row['#row']->{'search_api_url|url'}[0])) {
+        $variables['news_listing'][$idx]['url'] = $row['#row']->{'search_api_url|url'}[0];
+        $variables['news_listing'][$idx]['link']['url'] = $row['#row']->{'search_api_url|url'}[0];
+      }
+      if (isset($row['#row']->{'entity:node/title'}[0])) {
+        $variables['news_listing'][$idx]['title'] = is_object($row['#row']->{'entity:node/title'}[0]) ? $row['#row']->{'entity:node/title'}[0]->getText() : $row['#row']->{'entity:node/title'}[0];
+      }
+
+      if (isset($row['#row']->{'entity:node/field_summary'}[0])) {
+        $variables['news_listing'][$idx]['summary'] = is_object($row['#row']->{'entity:node/field_summary'}[0]) ? $row['#row']->{'entity:node/field_summary'}[0]->getText() : $row['#row']->{'entity:node/field_summary'}[0];
+      }
+
+      if (isset($row['#row']->{'entity:node/field_published_date'}[0])) {
+        $variables['news_listing'][$idx]['date'] = $row['#row']->{'entity:node/field_published_date'}[0];
+      }
+
+      if (isset($row['#row'])) {
+        $variables['news_listing'][$idx]['newsCategory'] = _meck_uswds_indexed_news_categories($row['#row']);
+        if (!empty($variables['view']->display_images)) {
+          $variables['news_listing'][$idx]['image']['src'] = _meck_uswds_indexed_card_image($row['#row']);
+        }
+      }
+    }
+    if ($variables['view']->storage->get('base_table') === 'node_field_data') {
+      $variables['news_listing'] = _meck_uswds_local_card_rows($variables['view'], 'news');
+    }
+    $variables['display_images'] = $variables['view']->display_images ?? ($variables['view']->storage->get('base_table') === 'node_field_data');
+    $variables['link_url'] = isset($variables['view']->link_url) ? $variables['view']->link_url : '';
+    $variables['link_title'] = isset($variables['view']->link_title) ? $variables['view']->link_title : '';
+    $variables['display_title'] = isset($variables['view']->display_title) ? $variables['view']->display_title : '';
+    $variables['component_title'] = isset($variables['view']->component_title) ? $variables['view']->component_title : '';
+    $variables['component_title_tag'] = isset($variables['view']->component_title_tag) ? $variables['view']->component_title_tag : '';
+    $variables['component_title_tag_style'] = isset($variables['view']->component_title_tag_style) ? $variables['view']->component_title_tag_style : '';
+    $variables['teaser_title_tag'] = isset($variables['view']->teaser_title_tag) ? $variables['view']->teaser_title_tag : '';
+    $variables['teaser_title_tag_style'] = isset($variables['view']->teaser_title_tag_style) ? $variables['view']->teaser_title_tag_style : '';
+  }
+
+  if ($variables['view']->id() == 'news_listing_v2') {
+    $variables['news_listing_v2'] = [];
+    foreach ($variables['rows'][0]['#rows'] ?? [] as $idx => $row) {
+      if (!$content = $row['#row'] ?? NULL) {
+        continue;
+      }
+      $title = $content->{'entity:node/title'}[0] ?? '';
+      $variables['news_listing_v2'][$idx] = [
+        'title' => is_object($title) ? $title->getText() : $title,
+        'url' => $content->{'search_api_url|url'}[0] ?? '',
+        'date' => $content->{'entity:node/field_published_date'}[0] ?? NULL,
+        'department' => _meck_uswds_indexed_news_categories($content),
+        'image' => ['src' => _meck_uswds_indexed_card_image($content)],
+      ];
+    }
+    if ($variables['view']->storage->get('base_table') === 'node_field_data') {
+      $variables['news_listing_v2'] = _meck_uswds_local_card_rows($variables['view'], 'news');
+    }
+    $variables['display_images'] = $variables['view']->display_images ?? TRUE;
+    $variables['link_url'] = isset($variables['view']->link_url) ? $variables['view']->link_url : '';
+    $variables['link_title'] = isset($variables['view']->link_title) ? $variables['view']->link_title : '';
+    $variables['display_title'] = isset($variables['view']->display_title) ? $variables['view']->display_title : '';
+    $variables['component_title'] = isset($variables['view']->component_title) ? $variables['view']->component_title : '';
+    $variables['component_title_tag'] = isset($variables['view']->component_title_tag) ? $variables['view']->component_title_tag : '';
+    $variables['component_title_tag_style'] = isset($variables['view']->component_title_tag_style) ? $variables['view']->component_title_tag_style : '';
+    $variables['teaser_title_tag'] = isset($variables['view']->teaser_title_tag) ? $variables['view']->teaser_title_tag : '';
+    $variables['teaser_title_tag_style'] = isset($variables['view']->teaser_title_tag_style) ? $variables['view']->teaser_title_tag_style : '';
+  }
+
+  if ($variables['view']->id() == 'services_search') {
+    $rows = $variables['rows'][0]['#rows'] ?? [];
+    foreach ($rows as $idx => $row) {
+      if (isset($row['#row']->{'search_api_url|url'}[0])) {
+        $variables['services_search_results'][$idx]['url'] = $row['#row']->{'search_api_url|url'}[0];
+        $variables['services_search_results'][$idx]['button']['link']['url'] = $row['#row']->{'search_api_url|url'}[0];
+        $variables['services_search_results'][$idx]['button']['link']['title'] = t('View');
+      }
+      if (isset($row['#row']->{'entity:node/title'}[0])) {
+        $variables['services_search_results'][$idx]['title'] = is_object($row['#row']->{'entity:node/title'}[0]) ? $row['#row']->{'entity:node/title'}[0]->getText() : $row['#row']->{'entity:node/title'}[0];
+      }
+      if (isset($row['#row']->{'entity:node/field_summary'}[0])) {
+        $variables['services_search_results'][$idx]['description'] = is_object($row['#row']->{'entity:node/field_summary'}[0]) ? $row['#row']->{'entity:node/field_summary'}[0]->getText() : $row['#row']->{'entity:node/field_summary'}[0];
+      }
+      if (isset($row['#row']->{'entity:node/field_image:entity:name'}[0])) {
+        $variables['services_search_results'][$idx]['image']['src'] = $row['#row']->{'entity:node/field_image:entity:name'}[0];
+      }
+
+      if (isset($row['#row']->{'entity:node/field_image:entity:field_acquiadam_asset_image:alt'}[0])) {
+        $variables['services_search_results'][$idx]['image']['alt'] = $row['#row']->{'entity:node/field_image:entity:field_acquiadam_asset_image:alt'}[0];
+      }
+    }
+
+    $variables['back_link']['link_url'] = isset($variables['view']->link_url) ? $variables['view']->link_url : '';
+    $variables['back_link']['link_title'] = isset($variables['view']->link_title) ? $variables['view']->link_title : '';
+    $variables['filters_section_title_default']['text'] = isset($variables['view']->filters_section_title_default) ? $variables['view']->filters_section_title_default : '';
+    $variables['filters_section_title_mobile']['text'] = isset($variables['view']->filters_section_title_mobile) ? $variables['view']->filters_section_title_mobile : '';
+    $variables['filters_section_title']['tag'] = isset($variables['view']->filters_section_title_tag) ? $variables['view']->filters_section_title_tag : '';
+    $variables['filters_section_title']['tag_style'] = isset($variables['view']->filters_section_title_tag_style) ? $variables['view']->filters_section_title_tag_style : '';
+
+  }
+
+  if ($variables['view']->id() == 'parks_search') {
+    $rows = $variables['rows'][0]['#rows'] ?? [];
+    $all_amenities = _meck_uswds_get_all_amenities();
+    foreach ($rows as $idx => $row) {
+      if (isset($row['#row']->{'search_api_url|url'}[0])) {
+        $variables['parks_search_results'][$idx]['url'] = $row['#row']->{'search_api_url|url'}[0];
+      }
+      if (isset($row['#row']->{'entity:node/title'}[0])) {
+        $variables['parks_search_results'][$idx]['title'] = is_object($row['#row']->{'entity:node/title'}[0]) ? $row['#row']->{'entity:node/title'}[0]->getText() : $row['#row']->{'entity:node/title'}[0];
+      }
+      if (isset($row['#row']->{'entity:node/field_summary'}[0])) {
+        $variables['parks_search_results'][$idx]['description'] = is_object($row['#row']->{'entity:node/field_summary'}[0]) ? $row['#row']->{'entity:node/field_summary'}[0]->getText() : $row['#row']->{'entity:node/field_summary'}[0];
+      }
+      if (isset($row['#row']->{'entity:node/field_location'}[0])) {
+        $variables['parks_search_results'][$idx]['location'] = is_object($row['#row']->{'entity:node/field_location'}[0]) ? $row['#row']->{'entity:node/field_location'}[0]->getText() : $row['#row']->{'entity:node/field_location'}[0];
+      }
+
+      if (isset($row['#row']->{'entity:node/field_amenities:entity:machine_name'}[0])) {
+        $current_amenities = $row['#row']->{'entity:node/field_amenities:entity:machine_name'};
+        $variables['parks_search_results'][$idx]['amenities'] = _meck_uswds_process_amenities($all_amenities, $current_amenities);
+      }
+
+      if (isset($row['#row']->{'entity:node/field_image:entity:name'}[0])) {
+        $variables['parks_search_results'][$idx]['image']['src'] = $row['#row']->{'entity:node/field_image:entity:name'}[0];
+      }
+      if (isset($row['#row']->{'entity:node/field_image:entity:field_acquiadam_asset_image:alt'}[0])) {
+        $variables['parks_search_results'][$idx]['image']['alt'] = $row['#row']->{'entity:node/field_image:entity:field_acquiadam_asset_image:alt'}[0];
+      }
+    }
+
+
+    $variables['back_link']['link_url'] = isset($variables['view']->link_url) ? $variables['view']->link_url : '';
+    $variables['back_link']['link_title'] = isset($variables['view']->link_title) ? $variables['view']->link_title : '';
+    $variables['filters_section_title_default']['text'] = isset($variables['view']->filters_section_title_default) ? $variables['view']->filters_section_title_default : '';
+    $variables['filters_section_title_mobile']['text'] = isset($variables['view']->filters_section_title_mobile) ? $variables['view']->filters_section_title_mobile : '';
+    $variables['filters_section_title']['tag'] = isset($variables['view']->filters_section_title_tag) ? $variables['view']->filters_section_title_tag : '';
+    $variables['filters_section_title']['tag_style'] = isset($variables['view']->filters_section_title_tag_style) ? $variables['view']->filters_section_title_tag_style : '';
+
+
+  }
+
+  // Claude B: Font Awesome icon render arrays for the listing cards
+  // (additive keys only; Codex B's row keys are unchanged).
+  _meck_uswds_listing_icons($variables);
+}
+
+/**
+ * Helper function, To get all park amenities with icon name.
+ */
+function _meck_uswds_get_all_amenities() {
+  // Query the taxonomy_term_field_data table directly.
+  $database = \Drupal::database();
+  $query = $database->select('taxonomy_term_field_data', 'ttfd');
+  $query->leftJoin('taxonomy_term__field_icon_name', 'tfin', 'ttfd.tid = tfin.entity_id');
+  $query->addField('ttfd', 'machine_name', 'machine_name');
+  $query->addField('ttfd', 'name', 'term_name');
+  $query->addField('tfin', 'field_icon_name_value', 'icon_name');
+  $query->condition('ttfd.vid', 'amenities');
+  $query->orderBy('ttfd.name', 'ASC');
+  $query->range(0, 200);
+  $all_amenities = $query->execute()->fetchAllAssoc('machine_name', FetchAs::Associative);
+  return $all_amenities;
+}
+
+/**
+ * Helper function, To get the tagged amenities along with icon name within a park.
+ */
+function _meck_uswds_process_amenities($all_amenities, $current_amenities) {
+  $processed_amenities = [];
+
+  // Maintain the order of $all_amenities while filtering for items in $current_amenities
+  foreach ($all_amenities as $term_machine_name => $value) {
+    if (in_array($term_machine_name, $current_amenities)) {
+      $processed_amenities[$term_machine_name] = $value;
+    }
+  }
+
+  // if count of $processed_amenities is greater than 6 then trim only to first 6
+  // and append the 'More' item with proper structure
+  if (count($processed_amenities) > 6) {
+    $processed_amenities = array_slice($processed_amenities, 0, 6, true);
+    $processed_amenities['more']['icon_name'] = 'circle-plus';
+    $processed_amenities['more']['term_name'] = t('More amenities');
+  }
+  return $processed_amenities;
+}
+
+/**
+ * Implements hook_theme_suggestions_HOOK_alter().
+ */
+function meck_uswds_theme_suggestions_views_view_alter(array &$suggestions, array $variables) {
+  $base = 'views_view__' . $variables['view']->id();
+  $suggestions[] = $base;
+  $suggestions[] = $base . '__' . $variables['view']->current_display;
+}
+
+function meck_uswds_theme_suggestions_views_view_unformatted_alter(array &$suggestions, array $variables) {
+  $base = 'views_view_unformatted__' . $variables['view']->id();
+  $suggestions[] = $base;
+  $suggestions[] = $base . '__' . $variables['view']->current_display;
+}
+
+function meck_uswds_menu_active_item(&$items) {
+  $current_path = \Drupal::request()->getRequestUri();
+  foreach ($items as $item) {
+    if ($item['url']->toString() == $current_path) {
+      $item['attributes']->addClass('usa-current');
+      $item['attributes']['aria-current'] = 'page';
+    }
+
+    if (!empty($item['below'])) {
+      meck_uswds_menu_active_item($item['below']);
+    }
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK().
+ */
+function meck_uswds_preprocess_webform(&$variables) {
+  $variables['attributes']['class'][] = 'usa-form';
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for form templates.
+ */
+function meck_uswds_preprocess_form(array &$variables): void {
+  $element = $variables['element'];
+  $form_id = str_replace('-', '_', $element['#form_id'] ?? $element['#id'] ?? '');
+  $is_layout_builder = str_contains($form_id, 'layout_builder_form');
+  if ($is_layout_builder || isset($element['#gin_lb_form'])) {
+    if (isset($variables['attributes']['class'])) {
+      $variables['attributes']['class'] = array_diff(
+        $variables['attributes']['class'],
+        ['uswds-form-full', 'uswds-form-entity']
+      );
+    }
+  }
+  if (!$is_layout_builder) {
+    return;
+  }
+
+  // Safety net: keep sidebar controls owned by this form when a nested
+  // preview form in the canvas closes it early.
+  $variables['#attached']['library'][] = 'meck_uswds/layout-builder-form';
+
+  $variables['lb_canvas'] = [];
+  $variables['lb_sidebar'] = [];
+  foreach (Element::children($element, TRUE) as $key) {
+    $child = $element[$key];
+    $target = _meck_uswds_is_layout_builder_canvas_child($key, $child) ? 'lb_canvas' : 'lb_sidebar';
+
+    // Form is a theme wrapper. Its children have already been rendered, and
+    // their attachments and cacheability have already bubbled to the form.
+    // Reuse the output with its wrappers, including on render cache hits.
+    $access = $child['#access'] ?? TRUE;
+    if ($access === FALSE || ($access instanceof AccessResultInterface && !$access->isAllowed())) {
+      continue;
+    }
+    if (isset($child['#markup']) && (isset($child['#children']) || empty($child['#printed']))) {
+      $variables[$target][$key] = ['#markup' => $child['#markup']];
+    }
+  }
+}
+
+/**
+ * Identifies top-level canvas and message elements in the layout form.
+ */
+function _meck_uswds_is_layout_builder_canvas_child(string|int $key, array $child): bool {
+  $key = str_replace('-', '_', (string) $key);
+  return in_array($key, ['layout_builder', 'layout_builder__layout', 'layout_builder_widget'], TRUE)
+    || str_starts_with($key, 'layout_builder_message')
+    || ($child['#type'] ?? NULL) === 'layout_builder'
+    || ($child['widget']['#type'] ?? NULL) === 'layout_builder';
+}
+
+/**
+ * Implements hook_preprocess_HOOK().
+ */
+function meck_uswds_preprocess_select(&$variables) {
+  if (isset($variables['element']['#gin_lb_form'])) {
+    return;
+  }
+  $variables['attributes']['class'][] = 'usa-select';
+}
+
+/**
+ * Implements hook_preprocess_HOOK().
+ */
+function meck_uswds_preprocess_fieldset(&$variables) {
+  if (isset($variables['element']['#gin_lb_form'])) {
+    return;
+  }
+  $variables['legend']['attributes']->addClass('usa-legend');
+  $variables['legend_span']['attributes']->addClass('usa-legend');
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for details.
+ *
+ * The USWDS base theme adds usa-accordion__button to every details summary,
+ * and its template wraps the details in .usa-accordion. Gin and Gin Layout
+ * Builder render admin details with their own markup and no .usa-accordion
+ * wrapper. USWDS accordion init then throws on the bare button, and the
+ * error stops later behaviors such as the Gin Layout Builder Save proxy.
+ * Admin details lose the class. Public details keep it.
+ */
+function meck_uswds_preprocess_details(array &$variables): void {
+  if (!_meck_uswds_is_admin_details($variables['element'] ?? [], $variables)) {
+    return;
+  }
+  $summary = &$variables['summary_attributes'];
+  if ($summary instanceof Attribute) {
+    $summary->removeClass('usa-accordion__button');
+  }
+  elseif (is_array($summary) && isset($summary['class'])) {
+    $summary['class'] = array_values(array_diff(_meck_uswds_class_list($summary), ['usa-accordion__button']));
+  }
+}
+
+/**
+ * Whether a details element belongs to admin, Gin, or Layout Builder forms.
+ *
+ * @param array $element
+ *   The details render element.
+ * @param array $variables
+ *   The preprocess variables. The route name cache context is added when the
+ *   result depends on the route.
+ */
+function _meck_uswds_is_admin_details(array $element, array &$variables): bool {
+  if (isset($element['#gin_lb_form'])) {
+    return TRUE;
+  }
+  if (isset($element['#webform_key'])) {
+    return FALSE;
+  }
+  $classes = array_merge(
+    _meck_uswds_class_list($element['#attributes'] ?? []),
+    _meck_uswds_class_list($variables['attributes'] ?? []),
+    _meck_uswds_class_list($variables['summary_attributes'] ?? [])
+  );
+  if (array_intersect(['glb-claro-details', 'glb-claro-details__summary'], $classes)) {
+    return TRUE;
+  }
+  $admin_prefix = '/^(?:glb|gin|lb-plus|layout-builder)[-_]/';
+  $id = (string) ($element['#id'] ?? '');
+  if (preg_match($admin_prefix, $id) || preg_grep($admin_prefix, $classes)) {
+    return TRUE;
+  }
+  // Details placed in the Gin sidebar or the Layout Builder form.
+  $parents = array_merge(
+    (array) ($element['#array_parents'] ?? []),
+    [(string) ($element['#group'] ?? '')]
+  );
+  if (array_intersect(['gin_sidebar', 'layout_builder', 'layout-builder'], $parents)) {
+    return TRUE;
+  }
+  // Form details on Layout Builder and admin routes, such as Revision
+  // information in #gin_sidebar. Details in block previews on the canvas are
+  // not processed form elements, so they keep the USWDS accordion.
+  if (!isset($element['#array_parents'])) {
+    return FALSE;
+  }
+  $variables['#cache']['contexts'][] = 'route.name';
+  return _meck_uswds_is_admin_form_route();
+}
+
+/**
+ * Implements hook_preprocess_HOOK().
+ */
+function meck_uswds_preprocess_input__textarea(&$variables) {
+  if (isset($variables['element']['#gin_lb_form'])) {
+    return;
+  }
+
+  $variables['element']['#attributes']['class'][] = 'usa-textarea';
+  $variables['element']['#label_attributes']['class'][] = 'usa-label';
+}
+
+
+
+/**
+ * Implements hook_preprocess_HOOK().
+ */
+function meck_uswds_preprocess_form_element(&$variables) {
+  if (isset($variables['element']['#gin_lb_form'])) {
+    return;
+  }
+
+  // Admin, Gin, and Layout Builder switches keep their own styles. The USWDS
+  // label box would cover the switch label and the toolbar Save button.
+  if ($variables['type'] === 'checkbox' && !_meck_uswds_is_admin_checkbox($variables['element'] ?? [], $variables)) {
+    $variables['attributes']['class'][] = 'usa-checkbox';
+    $variables['label']['#attributes']['class'][] = 'usa-checkbox__label';
+  }
+
+  $applyLabelsTo = [
+    'select',
+    'textarea',
+    'textfield'
+  ];
+  if (in_array($variables['type'], $applyLabelsTo)) {
+    $variables['label']['#attributes']['class'][] = 'usa-label';
+  }
+
+  // Wrap the keyword input and add an accessible clear button.
+  // The flag is set in meck_uswds_form_views_exposed_form_alter().
+  if (!empty($variables['element']['#meck_clear_button'])) {
+    $label = Html::escape((string) t('Clear keyword search'));
+    $variables['children'] = Markup::create(
+      '<div class="search__input-wrapper">'
+      . $variables['children']
+      . '<button type="button" class="search__clear-btn meck-button meck-button--white meck-button--blue" aria-label="' . $label . '" style="display: none;">'
+      . '<span aria-hidden="true">✕</span>'
+      . '</button>'
+      . '</div>'
+    );
+  }
+
+}
+
+/**
+ * Whether a checkbox belongs to admin, Gin, or Layout Builder controls.
+ *
+ * These checkboxes do not get the USWDS checkbox classes. Gin Layout Builder
+ * marks some of its form elements with #gin_lb_form, but the Layout Builder
+ * Plus toolbar toggles, the Gin sidebar switches, and the off-canvas block
+ * forms do not carry that flag.
+ *
+ * Public views filters and webform checkboxes keep USWDS styles on every
+ * route, including block previews on the Layout Builder canvas.
+ *
+ * @param array $element
+ *   The checkbox render element.
+ * @param array $variables
+ *   The preprocess variables. The route name cache context is added when the
+ *   result depends on the route.
+ */
+function _meck_uswds_is_admin_checkbox(array $element, array &$variables): bool {
+  if (isset($element['#gin_lb_form'])) {
+    return TRUE;
+  }
+  if (!empty($element['#meck_uswds_checkbox']) || isset($element['#webform_key'])) {
+    return FALSE;
+  }
+  // Only the element decides, so the wrapper, label, and input hooks agree.
+  $classes = array_merge(
+    _meck_uswds_class_list($element['#attributes'] ?? []),
+    _meck_uswds_class_list($element['#wrapper_attributes'] ?? [])
+  );
+  $id = (string) ($element['#id'] ?? '');
+  $admin_prefix = '/^(?:glb|gin|lb-plus|layout-builder)[-_]/';
+  if (preg_match($admin_prefix, $id) || preg_grep($admin_prefix, $classes)) {
+    return TRUE;
+  }
+  $variables['#cache']['contexts'][] = 'route.name';
+  return _meck_uswds_is_admin_form_route();
+}
+
+/**
+ * Whether the current route renders Layout Builder or admin forms.
+ *
+ * Layout Builder pages, their off-canvas block and section forms, and their
+ * AJAX rebuilds all use layout_builder.* routes.
+ */
+function _meck_uswds_is_admin_form_route(): bool {
+  $match = \Drupal::routeMatch();
+  $route_name = (string) $match->getRouteName();
+  foreach (['layout_builder', 'lb_plus', 'gin_lb', 'media_library'] as $prefix) {
+    if (str_starts_with($route_name, $prefix)) {
+      return TRUE;
+    }
+  }
+  $route = $match->getRouteObject();
+  return $route !== NULL && \Drupal::service('router.admin_context')->isAdminRoute($route);
+}
+
+/**
+ * Returns the class names in an attributes array or Attribute object.
+ */
+function _meck_uswds_class_list(mixed $attributes): array {
+  if ($attributes instanceof Attribute) {
+    $class = $attributes->offsetExists('class') ? $attributes->offsetGet('class')->value() : [];
+  }
+  else {
+    $class = is_array($attributes) ? ($attributes['class'] ?? []) : [];
+  }
+  $class = is_array($class) ? implode(' ', $class) : (string) $class;
+  return preg_split('/\s+/', $class, -1, PREG_SPLIT_NO_EMPTY);
+}
+
+/**
+ * Form #after_build callback: keeps USWDS styles on public filter checkboxes.
+ *
+ * Checkbox children of a checkboxes element only exist after the form is
+ * processed, so the flag is set here.
+ */
+function _meck_uswds_mark_public_checkboxes(array $element, FormStateInterface $form_state): array {
+  foreach (Element::children($element) as $key) {
+    $element[$key] = _meck_uswds_mark_public_checkboxes($element[$key], $form_state);
+  }
+  if (($element['#type'] ?? NULL) === 'checkbox') {
+    $element['#meck_uswds_checkbox'] = TRUE;
+  }
+  return $element;
+}
+
+/**
+ * Applies the Meck button component to native form controls.
+ */
+function _meck_uswds_form_button(array &$variables): void {
+  $classes = preg_split('/\s+/', implode(' ', (array) ($variables['attributes']['class'] ?? [])), -1, PREG_SPLIT_NO_EMPTY);
+  $style = in_array('usa-button--outline', $classes, TRUE) ? 'white' : 'solid';
+  $classes = preg_grep('/^usa-button(?:--|$)/', $classes, PREG_GREP_INVERT);
+  if (!in_array('meck-button', $classes, TRUE)) {
+    $classes = array_merge($classes, ['meck-button', 'meck-button--' . $style, 'meck-button--blue']);
+  }
+  $variables['attributes']['class'] = array_values($classes);
+  $variables['#attached']['library'][] = 'meck_buttons/buttons';
+}
+
+/**
+ * Applies Meck styles after USWDS processes the submit suggestion.
+ */
+function meck_uswds_preprocess_input__submit(array &$variables): void {
+  _meck_uswds_form_button($variables);
+}
+
+/**
+ * Implements hook_preprocess_button().
+ */
+function meck_uswds_preprocess_button(array &$variables): void {
+  _meck_uswds_form_button($variables);
+}
+
+/**
+ * Implements hook_form_views_exposed_form_alter().
+ *
+ */
+function meck_uswds_form_views_exposed_form_alter(array &$form, FormStateInterface $form_state,  $form_id): void {
+  $form['#after_build'][] = '_meck_uswds_mark_public_checkboxes';
+  $view = $form_state->get('view');
+  if (!$view) {
+    return;
+  }
+  if ($view->id() == 'services_search') {
+
+    $form['#attached']['library'][] = $view->current_display === 'services_search_results_block'
+      ? 'meck_uswds/services-search-results' : 'meck_uswds/services-search';
+    $form['#attributes']['autocomplete'] = 'off';
+
+    // Map of exposed filter form field names to block config keys.
+    $label_map = [
+      'field_department_collapsible'       => 'department_filter_label',
+      'field_service_type_collapsible'     => 'services_type_filter_label',
+      'field_age_group_collapsible'        => 'age_group_filter_label',
+      'field_service_facility_collapsible' => 'facilities_filter_label',
+    ];
+
+    foreach ($label_map as $field_name => $config_key) {
+      if (!empty($view->$config_key) && isset($form[$field_name])) {
+        $form[$field_name]['#title'] = $view->$config_key;
+      }
+    }
+
+    //Remove the service_type filter options which have field_include_in_search set to 0 at the taxonomy term level.
+    if (isset($form['field_service_type']['#options'])) {
+      // Load all service_type term IDs where field_include_in_search is TRUE.
+      $allowed_tids = \Drupal::entityTypeManager()
+        ->getStorage('taxonomy_term')
+        ->getQuery()
+        ->condition('vid', 'service_type')
+        ->condition('field_include_in_search', TRUE)
+        ->accessCheck(FALSE)
+        ->execute();
+      foreach ($form['field_service_type']['#options'] as $term_id => $label) {
+        if ($term_id !== '' && !in_array($term_id, $allowed_tids)) {
+          unset($form['field_service_type']['#options'][$term_id]);
+        }
+      }
+    }
+    // Remove the department filter if there are no departments.
+    if (!isset($form['field_department']['#options']) || (count($form['field_department']['#options']) < 2 )) {
+      unset($form['field_department']);
+      unset($form['field_department_collapsible']);
+    }
+
+    // Only the filters block uses the clear button (styles and JS are loaded
+    // by the meck_uswds/services-search library).
+    if (isset($form['search_api_fulltext'])) {
+      $form['search_api_fulltext']['#meck_clear_button'] = TRUE;
+      $form['search_api_fulltext']['#attributes']['class'][] = 'search__keyword-input';
+      $form['search_api_fulltext']['#attributes']['autocomplete'] = 'off';
+    }
+
+    if($view->current_display == 'services_search_results_block') {
+      $form['actions']['submit']['#attributes']['class'][] = 'usa-button services-search-submit usa-button--primary-dark-blue';
+      if (isset($form['actions']['reset'])) {
+        $form['actions']['reset']['#attributes']['class'][] = 'usa-button services-search-reset usa-button--secondary-dark-blue';
+      }
+    }
+  }
+
+  if($view->id() == 'parks_search') {
+
+    $form['#attached']['library'][] = $view->current_display === 'parks_search_results_block'
+      ? 'meck_uswds/parks-search-results' : 'meck_uswds/parks-search';
+    $form['#attributes']['autocomplete'] = 'off';
+    if (isset($form['search_api_fulltext'])) {
+      $form['search_api_fulltext']['#meck_clear_button'] = TRUE;
+      $form['search_api_fulltext']['#attributes']['class'][] = 'search__keyword-input';
+      $form['search_api_fulltext']['#attributes']['autocomplete'] = 'off';
+    }
+
+    if($view->current_display == 'parks_search_results_block') {
+      if (isset($form['actions']['reset'])) {
+        $form['actions']['reset']['#access'] = TRUE;
+      }
+
+      $filter_classes = [
+        'field_region_collapsible' => 'meckco-parks-search-results__filter--region',
+        'field_amenities_collapsible' => 'meckco-parks-search-results__filter--amenities',
+      ];
+      foreach ($filter_classes as $filter => $class) {
+        if (isset($form[$filter])) {
+          $form[$filter]['#attributes']['class'][] = $class;
+        }
+      }
+      if (isset($form['search_api_fulltext_collapsible'])) {
+        $form['search_api_fulltext_collapsible']['#attributes']['class'][] = 'meckco-parks-search-results__filter--keyword';
+        $form['search_api_fulltext_collapsible']['#attributes']['class'][] = 'js-parks-search-keyword-filter';
+      }
+    }
+  }
+
+}
+
+
+/**
+ * Implements hook_theme_suggestions_block_alter().
+ */
+function meck_uswds_theme_suggestions_block_alter(array &$suggestions, array $variables) {
+  if (_meck_uswds_is_legacy_title_block($variables['elements']['#plugin_id'] ?? '') && _meck_uswds_route_title_node()) {
+    $suggestions[] = 'block__meck_title_suppressed';
+    return;
+  }
+
+  if (\Drupal::moduleHandler()->moduleExists('meck_regions') && ($variables['elements']['#id'] ?? '') === 'socialicon') {
+    $suggestions[] = 'block__meck_footer_suppressed';
+    return;
+  }
+
+  if (in_array($variables['elements']['#plugin_id'] ?? '', [
+    'meck_office_location',
+    'meck_contact_info',
+    'datum_block:contact-info',
+    'datum_block:office-location',
+  ], TRUE)) {
+    $suggestions[] = 'block__meck_footer_suppressed';
+    return;
+  }
+
+
+  if (isset($variables['elements']['#plugin_id']) && strpos($variables['elements']['#plugin_id'], 'webform_block') !== FALSE) {
+
+    if (isset($variables['elements']['#configuration']['webform_id'])) {
+      $webform_id = $variables['elements']['#configuration']['webform_id'];
+      if ($webform_id === 'footer_sign_up') {
+        // Add a hyper-specific template suggestion for this explicit webform block
+        $suggestions[] = 'block__webform__' . $webform_id;
+      }
+    }
+  }
+
+  // Keep the base theme from marking these blocks for its region templates.
+  $suggestions = array_values(array_diff($suggestions, ['block__system_menu_block__footer_menu']));
+  if (($variables['elements']['#plugin_id'] ?? '') === 'system_menu_block:main') {
+    $suggestions[] = 'block__system_menu_block__main';
+  }
+}
+
+
+/**
+ * Implements hook_preprocess_HOOK().
+ */
+
+function meck_uswds_preprocess_views_card_icon_tabs(array &$variables) {
+  $component_map = [
+    'button' => '@atoms/button/button.twig',
+    'link'=>  '@atoms/button/button.twig',
+    'subheading'=> '@atoms/subheading/subheading.twig',
+    'text-banner'=> '@organisms/text-banner/text-banner.twig',
+    'alert-banner'=> '@organisms/alert-banner/alert-banner.twig',
+    'text-with-readmore'=> '@molecules/text-with-readmore/text-with-readmore.twig',
+    'image'=> '@atoms/image/image.twig',
+    'text'=>'@atoms/text/text.twig',
+    'quick-link-button'=>'@molecules/quick-link-button/quick-link-button.twig',
+    'js-widget'=>'@molecules/quick-link-button/quick-link-button.twig',
+    'meck-tv'=>'@molecules/meck-tv/meck-tv.twig',
+    'campaign-studio-form'=>'@molecules/campaign-studio-form/campaign-studio-form.twig',
+  ];
+
+  if (empty($variables['tabs'])) {
+    return;
+  }
+
+  foreach ($variables['tabs'] as &$tab) {
+
+    // Handle Drupal Views.
+    if (
+      !empty($tab['content_type']) &&
+      $tab['content_type'] === 'view' &&
+      !empty($tab['selected_view'])
+    ) {
+
+      [$view_id, $display_id] = explode(':', $tab['selected_view']);
+
+      $view = Views::getView($view_id);
+
+      if ($view) {
+        $tab['rendered_view'] = $view->buildRenderable($display_id);
+      }
+    }
+
+    // Handle Components.
+    if (
+      !empty($tab['content_type']) &&
+      $tab['content_type'] === 'component' &&
+      !empty($tab['selected_component'])
+    ) {
+
+      $tab['component_template'] =
+        $component_map[$tab['selected_component']] ?? NULL;
+    }
+  }
+}
+
+
+/**
+ * Implements hook_preprocess_input().
+ *
+ * Customizes the amenities checkboxes in the parks_search to include icons
+ * from the amenities taxonomy term's field_icon_name field.
+ */
+function meck_uswds_preprocess_input(&$variables) {
+  $type = $variables['attributes']['type'] ?? '';
+  if (in_array($type, ['button', 'reset', 'image'], TRUE)) {
+    _meck_uswds_form_button($variables);
+  }
+  elseif ($type === 'file') {
+    $variables['attributes']['class'][] = 'meck-file-input';
+    $variables['#attached']['library'][] = 'meck_buttons/buttons';
+  }
+  if (($variables['element']['#type'] ?? '') !== 'checkbox' || isset($variables['element']['#gin_lb_form'])) {
+    return;
+  }
+  if (_meck_uswds_is_admin_checkbox($variables['element'], $variables)) {
+    return;
+  }
+  $variables['attributes']['class'][] = 'usa-checkbox__input';
+
+  // Only process checkboxes that are part of the amenities filter.
+  if (empty($variables['attributes']['name']) ||
+    strpos($variables['attributes']['name'], 'field_amenities') === FALSE) {
+    return;
+  }
+
+  // Get the value attribute which contains the taxonomy term ID
+  $checkbox_value = $variables['attributes']['value'] ?? NULL;
+
+  if (empty($checkbox_value)) {
+    return;
+  }
+  // Load the taxonomy term
+  try {
+    $term = \Drupal::entityTypeManager()
+      ->getStorage('taxonomy_term')
+      ->load($checkbox_value);
+
+    if (!$term || $term->bundle() !== 'amenities') {
+      return;
+    }
+
+
+    // Get the icon name field value
+    if ($term->hasField('field_icon_name') && !$term->get('field_icon_name')->isEmpty()) {
+      $icon_name = $term->get('field_icon_name')->value;
+      // Pass the icon name to the template as a variable.
+      $variables['facIcon'] = $icon_name;
+      $variables['meck_amenity_icon'] = \Drupal\meck_fontawesome\Icon::build($icon_name, 'solid');
+      $variables['attributes']['class'][] = 'usa-checkbox__amenities';
+    }
+  }
+  catch (\Exception $e) {
+    \Drupal::logger('meck_theme')->error(
+      'Failed to load amenities taxonomy term @term_id: @message', [
+        '@message' => $e->getMessage(),
+      ]
+    );
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK().
+ *
+ * Appends #meckoEventListing hash fragment to all pager links when rendering.
+ */
+function meck_uswds_preprocess_pager(&$variables):void {
+
+  $pager_flag = &drupal_static('meck_event_listing_pager_elements', []);
+  // Get the pager element ID for the current pager being preprocessed.
+  $pager_element = $variables['pager']['#element'] ?? 0;
+
+  if (empty($pager_flag[$pager_element])) {
+    return;
+  }
+
+  // Unset the flag immediately.
+  unset($pager_flag[$pager_element]);
+
+  if (empty($variables['items'])) {
+    return;
+  }
+
+  $hash = '#meckoEventListing';
+
+  // Append hash to first/previous/next/last navigation links.
+  foreach (['first', 'previous', 'next', 'last'] as $key) {
+    if (!empty($variables['items'][$key]['href']) && is_string($variables['items'][$key]['href'])) {
+      // Use strtok to strip any pre-existing fragment before appending ours.
+      $variables['items'][$key]['href'] = strtok($variables['items'][$key]['href'], '#') . $hash;
+    }
+  }
+
+  // Append hash to all numbered page links.
+  if (!empty($variables['items']['pages'])) {
+    foreach ($variables['items']['pages'] as $page_num => &$page_item) {
+      if (!empty($page_item['href']) && is_string($page_item['href'])) {
+        $page_item['href'] = strtok($page_item['href'], '#') . $hash;
+      }
+    }
+    unset($page_item);
+  }
+}
+
+/**
+ * Whether this site uses county (WWW) chrome.
+ */
+function _meck_uswds_is_county_site(): bool {
+  $is_county = &drupal_static(__FUNCTION__);
+  if ($is_county === NULL) {
+    $is_county = FALSE;
+    if (\Drupal::moduleHandler()->moduleExists('meck_regions')) {
+      $is_county = \Drupal\meck_regions\CountySite::isCounty();
+    }
+    elseif (\Drupal::hasService('config_split.manager')) {
+      $split_config = \Drupal::service('config_split.manager')->getSplitConfig('site_county');
+      $is_county = $split_config && $split_config->get('status');
+    }
+  }
+  return (bool) $is_county;
+}
+
+/**
+ * Reads a Meck USWDS theme setting.
+ */
+function _meck_uswds_setting(string $key) {
+  if (class_exists('\Drupal\Core\Extension\ThemeSettingsProvider')) {
+    return \Drupal::service(\Drupal\Core\Extension\ThemeSettingsProvider::class)->getSetting($key, 'meck_uswds');
+  }
+  return theme_get_setting($key, 'meck_uswds');
+}
+
+/**
+ * Root-relative URL of the white county lockup (footer).
+ *
+ * meck_regions rewrites "/" image sources to WWW in pushed regions.
+ */
+function _meck_uswds_logo_url(): string {
+  $path = \Drupal::service('extension.list.theme')->getPath('meck_uswds') . '/images/mecknc-logo-lockup-white.svg';
+  return \Drupal::service('file_url_generator')->generateString($path);
+}
+
+/**
+ * Loads enabled placements for a plugin in weight order.
+ */
+function _meck_uswds_find_blocks(string $plugin_id): array {
+  $blocks = \Drupal::entityTypeManager()->getStorage('block')->loadByProperties([
+    'plugin' => $plugin_id,
+    'theme' => \Drupal::theme()->getActiveTheme()->getName(),
+    'status' => TRUE,
+  ]);
+  uasort($blocks, fn($a, $b) => [$a->getWeight(), $a->id()] <=> [$b->getWeight(), $b->id()]);
+  return $blocks;
+}
+
+function _meck_uswds_find_block(string $plugin_id) {
+  $blocks = _meck_uswds_find_blocks($plugin_id);
+  return reset($blocks) ?: NULL;
+}
+
+/**
+ * Builds a block for printing by ID, or [] when it is missing or broken.
+ *
+ * A Datum block whose plugin is gone (Datum removed) returns [] instead of
+ * a "broken block" placeholder, so the page never fatals or shows a stub.
+ *
+ * @param \Drupal\block\BlockInterface|string|null $block
+ *   A block entity or block ID.
+ */
+function _meck_uswds_view_block($block): array {
+  if (is_string($block)) {
+    $block = \Drupal::entityTypeManager()->getStorage('block')->load($block);
+  }
+  if (!$block || !$block->status()) {
+    return [];
+  }
+  if (!\Drupal::service('plugin.manager.block')->hasDefinition($block->getPluginId())) {
+    return [];
+  }
+  if (!$block->access('view')) {
+    return [];
+  }
+  return \Drupal::entityTypeManager()->getViewBuilder('block')->view($block);
+}
+
+/**
+ * Builds local footer contact details from enabled office placements.
+ */
+function _meck_uswds_footer_offices(): array {
+  $build = [];
+  $cacheability = new \Drupal\Core\Cache\CacheableMetadata();
+  $cacheability->addCacheTags(['config:block_list']);
+  $offices = [];
+  foreach (_meck_uswds_find_blocks('meck_office_location') as $block) {
+    $cacheability->addCacheableDependency($block);
+    $access = $block->access('view', NULL, TRUE);
+    $cacheability->addCacheableDependency($access);
+    if (!$access->isAllowed() || $block->getPlugin()->getPluginId() !== 'meck_office_location') {
+      continue;
+    }
+    $office = $block->getPlugin()->build();
+    $locations = [];
+    foreach ($office['#locations'] as $location) {
+      $address = mb_strtolower(trim(preg_replace('/\s+/u', ' ', $location['line1'] . ' ' . $location['line2'])));
+      $label = mb_strtolower(trim(preg_replace('/\s+/u', ' ', $location['label'])));
+      $key = [$address, $label];
+      if (!in_array($key, $offices, TRUE)) {
+        $offices[] = $key;
+        $locations[] = $location;
+      }
+    }
+    $office['#locations'] = $locations;
+    $build[$block->id()] = $office;
+  }
+  if (count($offices) < 2) {
+    foreach ($build as &$office) {
+      $office['#locations'] = [];
+    }
+    unset($office);
+  }
+  $cacheability->applyTo($build);
+  return $build;
+}
+
+/**
+ * Page variables for the approved chrome.
+ */
+function _meck_uswds_preprocess_page_chrome(array &$variables): void {
+  $is_county = _meck_uswds_is_county_site();
+  $variables['site_name'] = \Drupal::config('system.site')->get('name');
+  $variables['front_url'] = \Drupal\Core\Url::fromRoute('<front>')->toString();
+  $variables['logo_url'] = _meck_uswds_logo_url();
+  [$variables['meck_brand'], $brand_cache] = _meck_uswds_brand();
+  CacheableMetadata::createFromRenderArray($variables)->merge($brand_cache)->applyTo($variables);
+  $variables['#cache']['tags'][] = 'config:system.site';
+  $variables['#cache']['tags'][] = 'config:meck_uswds.settings';
+  $variables['#cache']['tags'][] = 'config:block_list';
+
+  // Header search: the site search page (views.view.search, /search,
+  // exposed filter "keyword"). Department sites search their own /search.
+  $variables['meck_search'] = [
+    'action' => \Drupal\Core\Url::fromUserInput('/search')->toString(),
+    'param' => 'keyword',
+    'popular' => [],
+  ];
+
+  // Reuse meck_search_suggest (no second search stack): the combobox
+  // library attaches only when Search suggest is on and usable.
+  if (\Drupal::hasService('meck_search_suggest.autosuggest')) {
+    $suggest = \Drupal::service('meck_search_suggest.autosuggest')->attachments();
+    if (!empty($suggest['attached'])) {
+      $variables['#attached'] = array_merge_recursive($variables['#attached'] ?? [], $suggest['attached']);
+    }
+    foreach ($suggest['tags'] ?? [] as $tag) {
+      $variables['#cache']['tags'][] = $tag;
+    }
+  }
+
+  // Popular searches pills (www search panel only; the child mockup has
+  // none). SearchStax popular terms through meck_search_suggest, when
+  // that module has a fresh list.
+  if ($is_county && \Drupal::hasService('meck_search_suggest.popular')) {
+    $popular = \Drupal::service('meck_search_suggest.popular');
+    $variables['#cache']['tags'][] = 'meck_search_suggest:popular';
+    if ($popular->available()) {
+      foreach (array_slice($popular->terms(), 0, 6) as $row) {
+        if (!empty($row['term'])) {
+          $variables['meck_search']['popular'][] = (string) $row['term'];
+        }
+      }
+    }
+  }
+
+  if (\Drupal::moduleHandler()->moduleExists('meck_regions')) {
+    $variables['meck_banner_links'] = \Drupal\meck_regions\SharedMenus::buildBanner();
+  }
+  else {
+    $variables['meck_banner_links'] = [];
+    if (!\Drupal::config('system.menu.banner-links')->isNew()) {
+      $menu_links = \Drupal::menuTree();
+      $parameters = (new \Drupal\Core\Menu\MenuTreeParameters())->onlyEnabledLinks()->setMaxDepth(1);
+      $tree = $menu_links->load('banner-links', $parameters);
+      $tree = $menu_links->transform($tree, [
+        ['callable' => 'menu.default_tree_manipulators:checkAccess'],
+        ['callable' => 'menu.default_tree_manipulators:generateIndexAndSort'],
+      ]);
+      $variables['meck_banner_links'] = $menu_links->build($tree);
+    }
+    $variables['#cache']['tags'][] = 'config:system.menu.banner-links';
+    $variables['#cache']['contexts'][] = 'languages:language_interface';
+  }
+
+  _meck_uswds_preprocess_header_utility($variables);
+  $variables['meck_header_search_icon'] = _meck_uswds_icon('magnifying-glass');
+  $variables['meck_header_access_icon'] = _meck_uswds_icon('universal-access', 'regular');
+  $variables['meck_header_chevrons'] = [
+    'down' => _meck_uswds_icon('chevron-down'),
+    'up' => _meck_uswds_icon('chevron-up'),
+  ];
+
+  $variables['meck_banner_icon_path'] = base_path() . \Drupal::service('extension.list.theme')->getPath('meck_uswds') . '/images/uswds';
+  $variables['meck_subscribe_url'] = base_path() . 'subscribe';
+  // The footer template supplies the sign-up panel. Keep any other blocks.
+  if (!empty($variables['page']['footer_right']) && \Drupal::moduleHandler()->moduleExists('block')) {
+    $block_ids = \Drupal\Core\Render\Element::children($variables['page']['footer_right']);
+    foreach (\Drupal::entityTypeManager()->getStorage('block')->loadMultiple($block_ids) as $id => $block) {
+      if ($block->getPlugin()->getBaseId() === 'webform_block' && ($block->get('settings')['webform_id'] ?? '') === 'footer_sign_up') {
+        unset($variables['page']['footer_right'][$id]);
+      }
+    }
+  }
+
+  $variables['meck_footer_offices'] = _meck_uswds_footer_offices();
+  $variables['#cache']['tags'][] = 'config:config_split.config_split.site_county';
+  if (\Drupal::moduleHandler()->moduleExists('meck_regions')) {
+    $variables['#cache']['tags'][] = 'config:meck_regions.settings';
+    if (!$is_county) {
+      $variables['page']['header_main_nav'] = \Drupal::service('plugin.manager.block')
+        ->createInstance('remote_county_header_main_nav')
+        ->build();
+      $variables['page']['header_main_nav']['#cache']['tags'][] = 'config:meck_regions.settings';
+    }
+    else {
+      // Element::children() takes the array by reference, so it cannot
+      // be passed a temporary empty default.
+      $header_main_nav = $variables['page']['header_main_nav'] ?? [];
+      if (!\Drupal\Core\Render\Element::children($header_main_nav)) {
+        // Keep the region's cache metadata and let the page template wrap the menu.
+        $header_main_nav['meck_main_navigation'] = \Drupal\meck_regions\MainNavigation::local();
+        $variables['page']['header_main_nav'] = $header_main_nav;
+        $variables['#cache']['tags'][] = 'config:system.menu.main';
+      }
+    }
+    $variables['meck_footer_menu'] = \Drupal\meck_regions\FooterRegions::build('footer_menu');
+    $variables['meck_footer_social'] = \Drupal\meck_regions\FooterRegions::build('footer_social');
+  }
+  else {
+    $variables['meck_footer_menu'] = [];
+    $variables['meck_footer_social'] = [];
+  }
+}
+
+/**
+ * Identifies title blocks replaced by the canonical node heading.
+ */
+function _meck_uswds_is_legacy_title_block(string $plugin_id): bool {
+  return in_array($plugin_id, ['page_title_block', 'datum_block:page-title', 'meck_layouts_page_title'], TRUE);
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for block templates.
+ */
+function meck_uswds_preprocess_block(array &$variables): void {
+  $plugin_id = $variables['plugin_id'] ?? '';
+  if (_meck_uswds_is_legacy_title_block($plugin_id)) {
+    // Keep the block's rendered output specific to the canonical route.
+    $variables['#cache']['contexts'][] = 'route';
+    if (_meck_uswds_route_title_node()) {
+      $variables['content']['#access'] = FALSE;
+    }
+  }
+  elseif ($plugin_id === 'system_branding_block') {
+    [$variables['meck_brand'], $brand_cache] = _meck_uswds_brand();
+    CacheableMetadata::createFromRenderArray($variables)->merge($brand_cache)->applyTo($variables);
+  }
+  elseif ($plugin_id === 'system_menu_block:footer-secondary') {
+    $id = $variables['elements']['#id'] ?? NULL;
+    $placement = $id ? \Drupal::entityTypeManager()->getStorage('block')->load($id) : NULL;
+    if ($placement?->getRegion() === 'footer_secondary') {
+      $variables['#cache']['tags'][] = 'config:block_list';
+      $variables['meck_secondary_standalone'] = !_meck_uswds_find_block('footer_secondary');
+    }
+  }
+  elseif ($plugin_id === 'footer_secondary') {
+    $variables['#cache']['tags'][] = 'config:block_list';
+    // Thin bar links: the footersecondary menu block by ID, else any placed
+    // footer-secondary menu block.
+    $links = _meck_uswds_view_block('footersecondary');
+    if (!$links && ($block = _meck_uswds_find_block('system_menu_block:footer-secondary'))) {
+      $links = _meck_uswds_view_block($block);
+    }
+    $variables['meck_footer_secondary_links'] = $links;
+  }
+  elseif (in_array($plugin_id, ['event_header', 'news_header', 'parks_header'], TRUE)) {
+    _meck_uswds_preprocess_content_header($variables, $plugin_id);
+  }
+}
+
+/**
+ * Implements hook_theme_suggestions_HOOK_alter() for menu templates.
+ */
+function meck_uswds_theme_suggestions_menu_alter(array &$suggestions, array $variables): void {
+  // The base theme can suggest a region template after the named menu.
+  $suggestions = array_values(array_diff($suggestions, ['menu__footer_menu']));
+  if (($variables['menu_name'] ?? '') === 'main') {
+    $suggestions = array_values(array_diff($suggestions, ['menu__primary_menu']));
+  }
+}
+
+/**
+ * Reads the support destination for the masthead accessibility link.
+ */
+function _meck_uswds_preprocess_header_utility(array &$variables): void {
+  $region = $variables['page']['header_utility_nav'] ?? [];
+  // Resolve lazy block placeholders before scanning the utility menu.
+  $markup = (string) \Drupal::service('renderer')->renderInIsolation($region);
+  $document = Html::load($markup);
+  $xpath = new \DOMXPath($document);
+  $links = $xpath->query('//ul[contains(concat(" ", normalize-space(@class), " "), " meck-utility ")]/li/a');
+  $support = '';
+  foreach ($links as $link) {
+    $title = trim(preg_replace('/\s+/u', ' ', $link->textContent));
+    if (in_array($title, ['Accessibility Support', 'Accessibility support', 'Accessibility', 'Accessibility Toolbar', (string) t('Accessibility Support')], TRUE)) {
+      $href = \Drupal\Component\Utility\UrlHelper::stripDangerousProtocols($link->getAttribute('href'));
+      if ($href !== '' && !str_starts_with($href, '#')) {
+        $support = $href;
+      }
+    }
+  }
+  $configured = trim((string) _meck_uswds_setting('meck_accessibility_url'));
+  $configured = \Drupal\Component\Utility\UrlHelper::stripDangerousProtocols($configured);
+  $variables['meck_a11y_url'] = $support ?: ($configured ?: base_path() . 'accessibility');
+  // The URL depends on the menu even though the menu itself is not displayed.
+  BubbleableMetadata::createFromRenderArray($variables)
+    ->merge(BubbleableMetadata::createFromRenderArray($region))
+    ->applyTo($variables);
+}
+
+/**
+ * Claude B: one Font Awesome icon as a render array ([] if unavailable).
+ *
+ * Icons are decorative (aria-hidden); the text beside them carries meaning.
+ */
+function _meck_uswds_icon(string $name, string $style = 'solid'): array {
+  if ($name === '' || !class_exists('\Drupal\meck_fontawesome\Icon')) {
+    return [];
+  }
+  try {
+    return \Drupal\meck_fontawesome\Icon::build($name, $style);
+  }
+  catch (\Throwable $e) {
+    return [];
+  }
+}
+
+/**
+ * Claude B: shared card icons plus amenity icons for listing templates.
+ */
+function _meck_uswds_listing_icons(array &$variables): void {
+  $variables['meck_icons'] = [
+    'location' => _meck_uswds_icon('location-dot'),
+    'online' => _meck_uswds_icon('display'),
+    'calendar' => _meck_uswds_icon('calendar'),
+  ];
+  if (!empty($variables['parks_search_results']) && is_array($variables['parks_search_results'])) {
+    foreach ($variables['parks_search_results'] as &$result) {
+      foreach (($result['amenities'] ?? []) as $key => $amenity) {
+        $result['amenities'][$key]['icon'] = _meck_uswds_icon((string) ($amenity['icon_name'] ?? ''));
+      }
+    }
+    unset($result);
+  }
+}
+
+/**
+ * Claude B: event, news, and parks header blocks (meck_content_display).
+ *
+ * Adds icons and, for News, maps the editor's color fields onto Meck palette
+ * surfaces so the title always meets WCAG 2.2 AA (Item 8.5). The block's own
+ * #keys are left as the module builds them.
+ */
+function _meck_uswds_preprocess_content_header(array &$variables, string $plugin_id): void {
+  $variables['meck_icons'] = [
+    'location' => _meck_uswds_icon('location-dot'),
+  ];
+
+  if ($plugin_id === 'parks_header') {
+    $amenities = [];
+    foreach (($variables['content']['#amenities'] ?? []) as $key => $amenity) {
+      $amenities[$key] = [
+        'term_name' => $amenity['term_name'] ?? '',
+        'icon' => _meck_uswds_icon((string) ($amenity['icon_name'] ?? '')),
+      ];
+    }
+    $variables['meck_amenities'] = $amenities;
+  }
+
+  if ($plugin_id === 'news_header') {
+    // Old color class => [Meck surface modifier, tone]. Unknown or empty
+    // values fall back to the light periwinkle surface.
+    $surfaces = [
+      'redesign-light-bg-light-blue' => ['periwinkle-light', 'light'],
+      'redesign-light-bg-light-gray' => ['gray-light', 'light'],
+      'redesign-light-bg-light-purple' => ['purple-light', 'light'],
+      'redesign-light-bg-light-green' => ['lime-light', 'light'],
+      'redesign-light-bg-light-teal' => ['teal-light', 'light'],
+      'redesign-light-bg-light-orange' => ['orange-light', 'light'],
+      'redesign-mid-bg-bright-green' => ['lime', 'light'],
+      'redesign-grayscale-white' => ['white', 'light'],
+      'redesign-mid-bg-bright-teal' => ['teal', 'dark'],
+      'redesign-mid-bg-mid-orange' => ['orange', 'dark'],
+      'redesign-dark-bg-dark-orange' => ['orange', 'dark'],
+      'redesign-dark-bg-bright-blue' => ['bright-blue', 'dark'],
+      'redesign-dark-bg-dark-blue' => ['county-dark-blue', 'dark'],
+      'redesign-dark-bg-dark-purple' => ['purple', 'dark'],
+    ];
+    $bg = (string) ($variables['content']['#title_background_color'] ?? '');
+    [$surface, $tone] = $surfaces[$bg] ?? ['periwinkle-light', 'light'];
+    // Bright blue titles pass AA only on the palest surfaces (5:1 or more);
+    // otherwise navy on light and white on dark.
+    $text = (string) ($variables['content']['#title_text_color'] ?? '');
+    $title_tone = $tone === 'dark' ? 'white' : 'navy';
+    if ($tone === 'light' && $text === 'redesign-dark-bg-bright-blue'
+      && in_array($surface, ['periwinkle-light', 'gray-light', 'lime-light', 'white'], TRUE)) {
+      $title_tone = 'bright-blue';
+    }
+    $variables['meck_news_surface'] = $surface;
+    $variables['meck_news_tone'] = $tone;
+    $variables['meck_news_title_tone'] = $title_tone;
+
+    // Link buttons: filled on light surfaces, white outline style on dark.
+    foreach (['1', '2'] as $n) {
+      $style = (string) ($variables['content']['#link_' . $n]['button_style'] ?? '');
+      $classes = ['usa-button'];
+      if ($tone === 'dark' || str_starts_with($style, 'secondary') || $style === '') {
+        $classes[] = 'usa-button--outline';
+      }
+      elseif ($style === 'primary-dark-orange') {
+        $classes[] = 'usa-button--accent-warm';
+      }
+      $variables['meck_news_link_' . $n . '_classes'] = implode(' ', $classes);
+    }
+  }
+}
+
+/**
+ * Resolves an indexed Event category by UUID across sites.
+ */
+function _meck_uswds_indexed_event_category(object $row): array {
+  $field = 'entity:node/field_event_category:entity:';
+  // Cross-site Solr document rows may expose the field only on the document.
+  $uuid = (string) ($row->{$field . 'uuid'}[0] ?? _meck_uswds_solr_card_values($row, 'ss_uuid_9')[0] ?? '');
+  $name = $row->{$field . 'name'}[0] ?? _meck_uswds_solr_card_values($row, 'ss_field_event_category_name')[0] ?? '';
+  $term = $row->{$field . '_object'}[0] ?? NULL;
+  $term = $term instanceof \Drupal\Core\TypedData\TypedDataInterface ? $term->getValue() : $term;
+  $node = $row->_entity ?? NULL;
+  if (!$term instanceof \Drupal\taxonomy\TermInterface && $node instanceof \Drupal\node\NodeInterface && $node->hasField('field_event_category')) {
+    $term = $node->get('field_event_category')->entity;
+  }
+  if ((!$term instanceof \Drupal\taxonomy\TermInterface || $term->uuid() !== $uuid) && \Drupal\Component\Uuid\Uuid::isValid($uuid)) {
+    $term = \Drupal::service('entity.repository')->loadEntityByUuid('taxonomy_term', $uuid);
+  }
+  if ($term instanceof \Drupal\taxonomy\TermInterface && $term->bundle() === 'events_category' && ($uuid === '' || $term->uuid() === $uuid)) {
+    $uuid = $term->uuid();
+    $name = $term->label();
+  }
+  return EventCategoryColors::card($uuid, (string) $name);
+}
+
+/**
+ * Returns the display line for local or cross-site News categories.
+ */
+function _meck_uswds_indexed_news_categories(object $row): string {
+  $names = [];
+  foreach (($row->{'entity:node/field_news_category:entity:_object'} ?? []) as $category) {
+    $term = $category instanceof \Drupal\Core\TypedData\TypedDataInterface ? $category->getValue() : $category;
+    if ($term instanceof \Drupal\taxonomy\TermInterface) {
+      $names[] = $term->label();
+    }
+  }
+  return implode(', ', $names ?: ($row->{'entity:node/field_news_category:entity:name'}
+    ?? _meck_uswds_solr_card_values($row, 'ss_field_news_category_name')));
+}
+
+/**
+ * Reads stored values from a cross-site Search API Solr document.
+ */
+function _meck_uswds_solr_card_values(object $row, string $field): array {
+  if (isset($row->{'solr_document/' . $field})) {
+    return (array) $row->{'solr_document/' . $field};
+  }
+  $item = $row->_item ?? NULL;
+  $document = $item instanceof \Drupal\search_api\Item\ItemInterface
+    ? $item->getExtraData('search_api_solr_document') : NULL;
+  return $document instanceof \ArrayAccess ? (array) ($document[$field] ?? []) : [];
+}
+
+/**
+ * Returns the URL indexed for a News card's optional image.
+ */
+function _meck_uswds_indexed_card_image(object $row): ?string {
+  return $row->{'entity:node/field_image:entity:field_acquiadam_asset_image:entity:uri:url'}[0]
+    ?? $row->{'entity:node/field_image:entity:name'}[0] ?? NULL;
+}
+
+/**
+ * Builds card values for local node Views that do not use a search index.
+ */
+function _meck_uswds_local_card_rows(\Drupal\views\ViewExecutable $view, string $bundle): array {
+  $items = [];
+  foreach ($view->result as $row) {
+    $node = $row->_entity ?? NULL;
+    if (!$node instanceof \Drupal\node\NodeInterface || $node->bundle() !== $bundle || !$node->access('view')) {
+      continue;
+    }
+    $url = $node->toUrl()->toString();
+    $item = ['title' => $node->label(), 'url' => $url, 'link' => ['url' => $url]];
+    if ($bundle === 'event') {
+      $item['date'] = $node->get('field_event_datetime')->value ?? NULL;
+      $term = $node->get('field_event_category')->entity;
+      $item['category'] = EventCategoryColors::card($term?->uuid() ?? '', $term?->label() ?? '');
+      if ($address = $node->get('field_event_address')->first()) {
+        $parts = [$address->organization, $address->address_line1, $address->locality, $address->administrative_area];
+        $item['location'] = implode(', ', array_filter($parts));
+      }
+    }
+    else {
+      $item['date'] = $node->get('field_published_date')->value ?? NULL;
+      $terms = $node->get('field_news_category')->referencedEntities();
+      $item['department'] = $item['newsCategory'] = implode(', ', array_map(static fn ($term) => $term->label(), $terms));
+      $media = $node->get('field_image')->entity;
+      if ($media && $media->access('view')) {
+        $source = $media->getSource()->getConfiguration()['source_field'] ?? '';
+        foreach (['field_acquiadam_asset_image', $source] as $field) {
+          if ($field !== '' && $media->hasField($field) && ($file = $media->get($field)->entity) instanceof \Drupal\file\FileInterface) {
+            $item['image']['src'] = \Drupal::service('file_url_generator')->generateString($file->getFileUri());
+            break;
+          }
+        }
+      }
+    }
+    $items[] = $item;
+  }
+  return $items;
+}

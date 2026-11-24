@@ -1,0 +1,81 @@
+{#
+/**
+ * @file
+ * Budget at a glance (1.1.0, budget book look).
+ *
+ * 1.1.8: the section is labelled "Budget at a Glance: <heading>" (a hidden
+ * component-name span plus the heading, by aria-labelledby).
+ *
+ * The total is a stat card. The chart sits in a chart card: an HTML list
+ * where every bar has its name, amount and share as text; the bars are
+ * decoration (aria-hidden) in the brand chart colors, and the three light
+ * colors carry a dark hatch. The table has explicit ARIA table roles so it
+ * keeps its semantics when phones show it as stacked rows.
+ *
+ * Icons are Font Awesome classes from the meck theme (icon-fa); they are only
+ * printed when that library is available (fa = true).
+ */
+#}
+{% set has_title = title is not empty %}
+<section{{ attributes.addClass('bag', background_class ?: 'bag--bg-none', background_class)|without('id') }} id="{{ id }}"{% if bar_style %} style="{{ bar_style }}"{% endif %}{% if has_title %} aria-labelledby="{{ id }}-cn {{ id }}-t"{% else %} aria-labelledby="{{ id }}-cn {{ id }}-ch"{% endif %}>
+  {# 1.1.8: the component name starts the section's accessible name, so two
+     blocks (or another component) with the same heading stay unique. Hidden
+     text still counts in aria-labelledby; nothing visible changes. #}
+  <span id="{{ id }}-cn" hidden>{{ 'Budget at a Glance:'|t }}</span>
+  <div class="bag__wrap">
+    {% if has_title %}
+      <div class="bag__head{{ 'meckco-heading-text-align--center' in heading_classes ? ' bag__head--center' }}">
+        <{{ title_level }} id="{{ id }}-t" class="bag__title{{ heading_classes ? ' ' ~ heading_classes }}">{{ title }}</{{ title_level }}>
+      </div>
+    {% endif %}
+    <div class="bag__top{{ intro ? '' : ' bag__top--solo' }}">
+      <p class="bag__total">
+        {% if fa %}<span class="bag__badge" aria-hidden="true"><i class="meckco-fa-icon fa-solid fa-sack-dollar meckco-primary-color-teal" aria-hidden="true"></i></span>{% endif %}
+        <span class="bag__total-label">{{ total_label }}</span>
+        <span class="bag__total-amt">{{ total }}</span>
+      </p>
+      {% if intro %}<p class="bag__intro">{{ intro|nl2br }}</p>{% endif %}
+    </div>
+    <div class="bag__card">
+      <{{ sub_level }} class="bag__chart-h" id="{{ id }}-ch">{{ chart_heading }}</{{ sub_level }}>
+      <p class="bag__summary" id="{{ id }}-sum">{{ summary }}</p>
+      <ul class="bag__chart" aria-labelledby="{{ id }}-ch">
+        {% for r in rows %}
+          <li class="bag__row">
+            <span class="bag__name">{{ r.name }}<span class="bag-vh">:</span></span>
+            <span class="bag__track">
+              <span class="bag__bar bag__bar--{{ r.pattern }}" style="--bag-w: {{ r.width }}%;" aria-hidden="true"></span>
+              <span class="bag__val">{% if r.amount.sr %}<span aria-hidden="true">{{ r.amount.text }}</span><span class="bag-vh">{{ r.amount.sr }}</span>{% else %}{{ r.amount.text }}{% endif %} ({{ r.share_table }})</span>
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+      {% set tbl %}
+        <div class="bag__table-wrap" role="region" aria-labelledby="{{ id }}-cap" tabindex="0">
+          <table class="bag__table" role="table" aria-labelledby="{{ id }}-cap">
+            <caption id="{{ id }}-cap">{{ caption }}</caption>
+            <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">{{ column_label }}</th><th scope="col" role="columnheader" class="bag__n">{{ 'Amount'|t }}</th><th scope="col" role="columnheader" class="bag__n">{{ 'Share'|t }}</th></tr></thead>
+            <tbody role="rowgroup">
+              {% for r in rows %}<tr role="row"><th scope="row" role="rowheader"><span class="bag__sw bag__bar--{{ r.pattern }}" aria-hidden="true"></span>{{ r.name }}</th><td role="cell" class="bag__n" data-label="{{ 'Amount'|t }}">{{ r.amount_full }}</td><td role="cell" class="bag__n" data-label="{{ 'Share'|t }}">{{ r.share_table }}</td></tr>{% endfor %}
+              {% if other %}<tr role="row"><th scope="row" role="rowheader">{{ 'Not in a category above'|t }}</th><td role="cell" class="bag__n" data-label="{{ 'Amount'|t }}">{{ other.amount }}</td><td role="cell" class="bag__n" data-label="{{ 'Share'|t }}">{{ other.share }}</td></tr>{% endif %}
+            </tbody>
+            <tfoot role="rowgroup"><tr role="row"><th scope="row" role="rowheader">{{ 'Total'|t }}</th><td role="cell" class="bag__n" data-label="{{ 'Amount'|t }}">{{ total_full }}</td><td role="cell" class="bag__n" data-label="{{ 'Share'|t }}">100.0%</td></tr></tfoot>
+          </table>
+        </div>
+      {% endset %}
+      {% if table == 'visible' %}
+        {{ tbl }}
+      {% else %}
+        <details class="bag__disc"{% if table == 'open' %} open{% endif %}>
+          <summary>{% if fa %}<i class="meckco-fa-icon fa-solid fa-table" aria-hidden="true"></i>{% endif %}<span>{{ 'Show the data as a table'|t }}</span><span class="bag__chev" aria-hidden="true"></span></summary>
+          <div class="bag__disc-body">{{ tbl }}</div>
+        </details>
+      {% endif %}
+    </div>
+    {% if buttons %}
+      <div class="bag__buttons">
+        {% for b in buttons %}<a class="{{ b.classes }}" href="{{ b.url }}"{% if b.download %} download="{{ b.download }}"{% endif %}{% if b.style %} style="{{ b.style }}"{% endif %}>{{ b.text }}</a>{% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>

@@ -1,0 +1,5 @@
+variables:
+  REMOTE:     "mecklenburgacsf.01test@mecklenburgacsf01test.ssh.enterprise-g1.acquia-sites.com"
+  SITE_DIR:   "/var/www/html/mecklenburgacsf.01test"
+  CACHE_DIR:  "/mnt/tmp/mecklenburgacsf.01test/$(cat /dev/urandom | tr -dc 'a-zA-Z0-9' | fold -w 32 | head -n 1)"
+  DRUSH_DIR:  "vendor/bin/drush"

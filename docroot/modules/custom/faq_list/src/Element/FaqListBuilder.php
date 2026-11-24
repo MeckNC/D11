@@ -1,0 +1,512 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\faq_list\Element;
+
+use Drupal\Component\Utility\NestedArray;
+use Drupal\Core\Ajax\AjaxResponse;
+use Drupal\Core\Ajax\AnnounceCommand;
+use Drupal\Core\Ajax\FocusFirstCommand;
+use Drupal\Core\Ajax\ReplaceCommand;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Render\Attribute\FormElement;
+use Drupal\Core\Render\Element\FormElementBase;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\faq_list\FormattedText;
+use Drupal\faq_list\FaqListData;
+use Drupal\faq_list\FaqListRenderer;
+use Drupal\faq_list\FaqListSpec;
+use Drupal\filter\Entity\FilterFormat;
+use Drupal\meck_component_base\ComponentColors;
+
+/**
+ * Editor form for one FAQ list (all answers visible) block.
+ *
+ * Built from FaqListSpec::definition(). Every control is a real, labelled
+ * form element. "Add", "Remove N" and "Move N up/down" are ordinary submit
+ * buttons (they work without JavaScript) enhanced with AJAX. After an AJAX
+ * change, focus moves to a sensible control and the change is announced.
+ */
+#[FormElement('faq_list_builder')]
+class FaqListBuilder extends FormElementBase {
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getInfo() {
+    return [
+      '#input' => TRUE,
+      '#tree' => TRUE,
+      '#default_value' => [],
+      '#process' => [
+        [static::class, 'processBuilder'],
+      ],
+      '#element_validate' => [
+        [static::class, 'validateBuilder'],
+      ],
+      '#attached' => [
+        'library' => ['faq_list/builder'],
+      ],
+    ];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function valueCallback(&$element, $input, FormStateInterface $form_state) {
+    if ($input === FALSE) {
+      return $element['#default_value'] ?? [];
+    }
+    return is_array($input) ? $input : [];
+  }
+
+  /**
+   * Returns the form state storage key for one builder instance.
+   *
+   * @return string[]
+   *   The key.
+   */
+  protected static function storageKey(array $parents): array {
+    return ['faq_list', implode('][', $parents)];
+  }
+
+  /**
+   * Builds the child elements.
+   */
+  public static function processBuilder(array &$element, FormStateInterface $form_state, array &$complete_form): array {
+    $spec = FaqListSpec::definition();
+    $key = static::storageKey($element['#parents']);
+    $state = $form_state->get($key);
+    if (!is_array($state) || !isset($state['section'])) {
+      $default = $element['#default_value'] ?? [];
+      $state = [
+        'section' => FaqListData::normalize(FaqListData::withListDefaults(is_array($default) && $default ? $default : FaqListData::defaults()), TRUE),
+        'message' => '',
+        'focus' => '',
+      ];
+      $form_state->set($key, $state);
+    }
+    $section = $state['section'];
+    $element['#mk_message'] = (string) ($state['message'] ?? '');
+    $element['#mk_focus'] = (string) ($state['focus'] ?? '');
+    if ($element['#mk_message'] !== '' || $element['#mk_focus'] !== '') {
+      $form_state->set($key, ['message' => '', 'focus' => ''] + $state);
+    }
+    $wrapper_id = 'faq-builder-' . substr(hash('sha256', implode('-', $element['#array_parents'])), 0, 12);
+    $name = 'faq_' . substr(hash('sha256', implode('-', $element['#parents'])), 0, 8);
+    $element['#mk_wrapper_id'] = $wrapper_id;
+    $element['#prefix'] = '<div id="' . $wrapper_id . '" class="mk-builder faq-builder">';
+    $element['#suffix'] = '</div>';
+
+    $button = static function (string $list, string $op, int $index, TranslatableMarkup $label, string $focus, array $classes = []) use ($element, $wrapper_id, $name): array {
+      return [
+        '#type' => 'submit',
+        '#value' => $label,
+        '#name' => $name . '_' . $list . '_' . $op . '_' . $index,
+        '#submit' => [[static::class, 'submitOperation']],
+        '#limit_validation_errors' => [$element['#parents']],
+        '#ajax' => [
+          'callback' => [static::class, 'ajaxRefresh'],
+          'wrapper' => $wrapper_id,
+          'progress' => ['type' => 'throbber', 'message' => NULL],
+        ],
+        '#mk_list' => $list,
+        '#mk_op' => $op,
+        '#mk_index' => $index,
+        '#mk_parents' => $element['#parents'],
+        '#mk_array_parents' => $element['#array_parents'],
+        '#attributes' => [
+          'class' => array_merge(['button--small', 'mk-builder__op'], $classes),
+          'data-mk-focus' => $focus,
+        ],
+      ];
+    };
+
+    if ($element['#mk_message'] !== '') {
+      $element['status'] = [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#plain_text' => $element['#mk_message'],
+        '#attributes' => ['class' => ['mk-builder__status']],
+        '#weight' => -1000,
+      ];
+    }
+    if (!empty($spec['help'])) {
+      $element['help'] = [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => new TranslatableMarkup($spec['help']),
+        '#attributes' => ['class' => ['mk-builder__help']],
+        '#weight' => -999,
+      ];
+    }
+
+    // Section fields, optionally grouped in details elements.
+    $weight = -900;
+    foreach ($spec['groups'] ?? [] as $group => $info) {
+      $element[$group] = [
+        '#type' => 'details',
+        '#title' => new TranslatableMarkup($info['title']),
+        '#open' => !empty($info['open']),
+        '#weight' => $info['weight'] ?? 0,
+      ];
+      if (!empty($info['description'])) {
+        $element[$group]['#description'] = new TranslatableMarkup($info['description']);
+      }
+    }
+    foreach ($spec['section'] as $field => $def) {
+      $el = static::fieldElement($def, $section[$field] ?? NULL, "section-$field");
+      $el['#weight'] = $def['weight'] ?? $weight++;
+      if (!empty($def['group'])) {
+        $element[$def['group']][$field] = $el;
+      }
+      else {
+        $element[$field] = $el;
+      }
+    }
+
+    // Repeating lists.
+    foreach ($spec['lists'] as $list => $info) {
+      $items = $section[$list];
+      $count = count($items);
+      $max = (int) $info['max'];
+      $label = (string) $info['label'];
+      $fieldset = [
+        '#type' => 'fieldset',
+        '#title' => new TranslatableMarkup('@plural (@count of up to @max)', ['@plural' => new TranslatableMarkup($info['plural']), '@count' => $count, '@max' => $max]),
+        '#attributes' => ['class' => ['mk-builder__list']],
+        '#weight' => $info['weight'] ?? 0,
+      ];
+      if (!empty($info['description'])) {
+        $fieldset['#description'] = new TranslatableMarkup($info['description']);
+      }
+      $fieldset['items'] = ['#type' => 'container'];
+      $first = array_key_first($info['fields']);
+      foreach ($items as $i => $item) {
+        $n = $i + 1;
+        $summary = [];
+        foreach ($info['summary'] ?? [$first] as $sf) {
+          $v = $item[$sf] ?? '';
+          if (is_string($v) && trim($v) !== '') {
+            $summary[] = mb_strimwidth(trim($v), 0, 60, '…');
+          }
+        }
+        $box = [
+          '#type' => 'fieldset',
+          '#title' => $summary
+            ? new TranslatableMarkup('@label @n (@summary)', ['@label' => new TranslatableMarkup($label), '@n' => $n, '@summary' => implode(': ', $summary)])
+            : new TranslatableMarkup('@label @n', ['@label' => new TranslatableMarkup($label), '@n' => $n]),
+          '#attributes' => ['class' => ['mk-builder__item']],
+        ];
+        foreach ($info['fields'] as $field => $def) {
+          $box[$field] = static::fieldElement($def, $item[$field] ?? NULL, $field === $first ? "$list-first-$i" : '');
+        }
+        $box['ops'] = [
+          '#type' => 'container',
+          '#attributes' => ['class' => ['mk-builder__ops']],
+        ];
+        if ($i > 0) {
+          $box['ops']['up'] = $button($list, 'up', $i, new TranslatableMarkup('Move @label @n up', ['@label' => mb_strtolower($label), '@n' => $n]), "$list-up-$i");
+        }
+        if ($i < $count - 1) {
+          $box['ops']['down'] = $button($list, 'down', $i, new TranslatableMarkup('Move @label @n down', ['@label' => mb_strtolower($label), '@n' => $n]), "$list-down-$i");
+        }
+        if ($count > (int) ($info['min'] ?? 1)) {
+          $box['ops']['remove'] = $button($list, 'remove', $i, new TranslatableMarkup('Remove @label @n', ['@label' => mb_strtolower($label), '@n' => $n]), "$list-remove-$i", ['mk-builder__op--remove']);
+        }
+        $fieldset['items'][$i] = $box;
+      }
+      if ($count < $max) {
+        $fieldset['add'] = $button($list, 'add', 0, new TranslatableMarkup('Add @label', ['@label' => mb_strtolower($label)]), "$list-add", ['mk-builder__op--add']);
+      }
+      else {
+        $fieldset['full'] = [
+          '#type' => 'html_tag',
+          '#tag' => 'p',
+          '#value' => new TranslatableMarkup('This block has the maximum of @max. Use a second block for more.', ['@max' => $max]),
+          '#attributes' => ['class' => ['mk-builder__help'], 'tabindex' => '-1', 'data-mk-focus' => "$list-add"],
+        ];
+      }
+      if (!empty($info['group'])) {
+        $element[$info['group']][$list] = $fieldset;
+      }
+      else {
+        $element[$list] = $fieldset;
+      }
+    }
+    FaqListSpec::alterElement($element, $section);
+    return $element;
+  }
+
+  /**
+   * After-build: marks the formatted text textarea as required for AT.
+   */
+  public static function formattedRequired(array $element): array {
+    if (isset($element['value'])) {
+      $element['value']['#attributes']['aria-required'] = 'true';
+    }
+    return $element;
+  }
+
+  /**
+   * Builds one form element from a field definition.
+   */
+  public static function fieldElement(array $def, mixed $value, string $focus = ''): array {
+    $title = new TranslatableMarkup($def['title']);
+    $el = [
+      '#title' => $title,
+      '#description' => !empty($def['description']) ? new TranslatableMarkup($def['description']) : NULL,
+    ];
+    $required = !empty($def['required']);
+    if ($required) {
+      // Required only when the item is used: marked, checked in validation.
+      $el['#label_attributes'] = ['class' => ['js-form-required', 'form-required']];
+      $el['#attributes']['aria-required'] = 'true';
+    }
+    if ($focus !== '') {
+      $el['#attributes']['data-mk-focus'] = $focus;
+    }
+    switch ($def['type']) {
+      case 'textarea':
+        $el += ['#type' => 'textarea', '#rows' => $def['rows'] ?? 3, '#default_value' => (string) $value];
+        break;
+
+      case 'formatted':
+        $legacy = is_string($value) && !empty($def['legacy_plain']);
+        $plain = $legacy ? $value : '';
+        $value = is_array($value) ? $value : ['value' => '', 'format' => NULL];
+        // A saved format that no longer exists or is disabled gives NULL.
+        // Then the preferred format (for answers: full_html) is used when the
+        // editor may use it, otherwise the editor's first allowed format.
+        $format = FormattedText::formFormat($value['format'] ?? NULL)
+          ?? FormattedText::preferredFormat($def['preferred_format'] ?? NULL);
+        $text = (string) ($value['value'] ?? '');
+        if ($legacy && $plain !== '') {
+          // Saved before this field was formatted text: open it as the HTML
+          // the block prints today (paragraphs, lists, links), unless the only
+          // format left is the plain text fallback, which would show the tags.
+          $text = FormattedText::isFallback($format ?? FormattedText::firstAllowed()) ? $plain : FaqListRenderer::blocksToHtml(FaqListRenderer::answerBlocks($plain));
+          $el['#description'] = new TranslatableMarkup('@d This answer was saved as plain text before rich text answers existed. It now opens as rich text with the same paragraphs, lists and links. Check it, then save.', ['@d' => $el['#description'] ?? '']);
+        }
+        $el += [
+          '#type' => 'text_format',
+          '#rows' => $def['rows'] ?? 4,
+          '#default_value' => $text,
+          '#format' => $format,
+        ];
+        // Only a field that lists formats in the spec is limited to them.
+        $formats = (array) ($def['formats'] ?? []);
+        $formats = array_values(array_filter($formats, fn ($f) => FilterFormat::load($f) !== NULL));
+        if ($formats) {
+          $el['#allowed_formats'] = $formats;
+        }
+        // The text_format wrapper div also gets #attributes, where
+        // aria-required is not allowed. Put it on the textarea only.
+        unset($el['#attributes']['aria-required']);
+        if ($required) {
+          $el['#after_build'][] = [static::class, 'formattedRequired'];
+        }
+        break;
+
+      case 'select':
+        // 1.4.2: color fields use the MeckNC Colors swatch picker (it falls
+        // back to this select when meck_colors is not enabled).
+        if (!empty($def['color_role']) && ($picker = ComponentColors::specElement($def, $value))) {
+          $attributes = $el['#attributes'] ?? [];
+          unset($el['#label_attributes'], $el['#attributes']);
+          $el = $picker + $el;
+          $el['#attributes'] = array_merge_recursive($picker['#attributes'] ?? [], $attributes);
+          break;
+        }
+        $options = [];
+        foreach ($def['options'] as $k => $v) {
+          $options[$k] = new TranslatableMarkup($v);
+        }
+        $el += ['#type' => 'select', '#options' => $options, '#default_value' => (string) ($value ?? $def['default'] ?? array_key_first($options))];
+        unset($el['#label_attributes']['class']);
+        break;
+
+      case 'checkbox':
+        $el += ['#type' => 'checkbox', '#default_value' => (bool) $value];
+        break;
+
+      case 'date':
+        $el += ['#type' => 'date', '#default_value' => (string) $value];
+        break;
+
+      case 'number':
+        $el += ['#type' => 'number', '#min' => $def['min'] ?? 0, '#max' => $def['max'] ?? 9999, '#step' => 1, '#default_value' => $value === '' || $value === NULL ? '' : (int) $value];
+        break;
+
+      case 'media':
+        $el += static::mediaElement($def, (string) $value);
+        break;
+
+      default:
+        $el += [
+          '#type' => 'textfield',
+          '#default_value' => (string) $value,
+          '#maxlength' => $def['maxlength'] ?? 255,
+        ];
+        if (!empty($def['size'])) {
+          $el['#size'] = $def['size'];
+        }
+        if (in_array($def['type'], ['url', 'email', 'tel'], TRUE)) {
+          $el['#attributes']['inputmode'] = $def['type'] === 'tel' ? 'tel' : ($def['type'] === 'email' ? 'email' : 'url');
+          $el['#attributes']['spellcheck'] = 'false';
+        }
+    }
+    return $el;
+  }
+
+  /**
+   * A single-image media picker (Media Library, falling back to autocomplete).
+   */
+  protected static function mediaElement(array $def, string $uuid): array {
+    $bundles = FaqListData::imageMediaTypes();
+    $id = $uuid !== '' ? FaqListData::mediaIdFromUuid($uuid) : NULL;
+    $element_info = \Drupal::service('plugin.manager.element_info');
+    $description = new TranslatableMarkup('@d Choose an image from the Media Library, for example an Acquia DAM (Widen) image. Its alternative text comes from the media item.', ['@d' => !empty($def['description']) ? new TranslatableMarkup($def['description']) : '']);
+    if ($element_info->hasDefinition('media_library')) {
+      return [
+        '#type' => 'media_library',
+        '#allowed_bundles' => $bundles,
+        '#cardinality' => 1,
+        '#default_value' => $id !== NULL ? (string) $id : NULL,
+        '#description' => $description,
+      ];
+    }
+    $media = $id !== NULL ? \Drupal::entityTypeManager()->getStorage('media')->load($id) : NULL;
+    return [
+      '#type' => 'entity_autocomplete',
+      '#target_type' => 'media',
+      '#selection_handler' => 'default:media',
+      '#selection_settings' => ['target_bundles' => array_combine($bundles, $bundles) ?: []],
+      '#default_value' => $media,
+      '#description' => $description,
+    ];
+  }
+
+  /**
+   * Validates and normalizes the builder value.
+   */
+  public static function validateBuilder(array &$element, FormStateInterface $form_state, array &$complete_form): void {
+    $spec = FaqListSpec::definition();
+    $raw = FaqListData::flatten((array) $form_state->getValue($element['#parents']));
+    $trigger = $form_state->getTriggeringElement();
+    if (isset($trigger['#mk_op'])) {
+      $form_state->setValueForElement($element, FaqListData::normalize($raw, TRUE));
+      return;
+    }
+    $section = FaqListData::normalize($raw, TRUE);
+    $find = static function (string $path) use (&$element, $spec): ?array {
+      $parts = explode('.', $path);
+      if ($parts[0] === 'section') {
+        $group = $spec['section'][$parts[1]]['group'] ?? NULL;
+        $el = $group ? ($element[$group][$parts[1]] ?? NULL) : ($element[$parts[1]] ?? NULL);
+      }
+      else {
+        [, $list, $i, $field] = $parts + [NULL, NULL, NULL, NULL];
+        $group = $spec['lists'][$list]['group'] ?? NULL;
+        $box = $group ? ($element[$group][$list] ?? NULL) : ($element[$list] ?? NULL);
+        $el = $box['items'][$i][$field] ?? NULL;
+        if ($el === NULL && $field === NULL) {
+          $el = $box;
+        }
+      }
+      return is_array($el) ? $el : NULL;
+    };
+    $errors = FaqListData::validate($section, !empty($element['#required']));
+    foreach ($errors as $path => $message) {
+      $target = $find($path) ?? $element;
+      if (($target['#type'] ?? '') === 'text_format' && isset($target['value'])) {
+        $target = $target['value'];
+      }
+      $form_state->setError($target, $message);
+    }
+    $form_state->setValueForElement($element, FaqListData::normalize($raw));
+  }
+
+  /**
+   * Submit handler for the add, remove and move buttons.
+   */
+  public static function submitOperation(array &$form, FormStateInterface $form_state): void {
+    $spec = FaqListSpec::definition();
+    $trigger = $form_state->getTriggeringElement();
+    $parents = $trigger['#mk_parents'];
+    $key = static::storageKey($parents);
+    $section = $form_state->getValue($parents);
+    if (!is_array($section)) {
+      $section = $form_state->get($key)['section'] ?? FaqListData::defaults();
+    }
+    $section = FaqListData::normalize($section, TRUE);
+    $list = (string) $trigger['#mk_list'];
+    $info = $spec['lists'][$list];
+    $label = (string) new TranslatableMarkup($info['label']);
+    $items = $section[$list];
+    $count = count($items);
+    $i = (int) $trigger['#mk_index'];
+    $message = '';
+    $focus = '';
+    switch ($trigger['#mk_op']) {
+      case 'add':
+        if ($count < (int) $info['max']) {
+          $items[] = FaqListData::emptyItem($list);
+          $message = new TranslatableMarkup('@label @n added.', ['@label' => $label, '@n' => count($items)]);
+          $focus = "$list-first-" . (count($items) - 1);
+        }
+        break;
+
+      case 'remove':
+        if (isset($items[$i])) {
+          array_splice($items, $i, 1);
+          $message = new TranslatableMarkup('@label @n removed. @count left.', ['@label' => $label, '@n' => $i + 1, '@count' => count($items)]);
+          $focus = $items ? "$list-first-" . min($i, count($items) - 1) : "$list-add";
+        }
+        break;
+
+      case 'up':
+      case 'down':
+        $to = $trigger['#mk_op'] === 'up' ? $i - 1 : $i + 1;
+        if ($to >= 0 && $to < $count) {
+          [$items[$i], $items[$to]] = [$items[$to], $items[$i]];
+          $message = new TranslatableMarkup('@label @from moved to position @to.', ['@label' => $label, '@from' => $i + 1, '@to' => $to + 1]);
+          $op = $trigger['#mk_op'];
+          $edge = $op === 'up' ? $to === 0 : $to === $count - 1;
+          $focus = $edge ? "$list-" . ($op === 'up' ? 'down' : 'up') . "-$to" : "$list-$op-$to";
+        }
+        break;
+    }
+    $section[$list] = $items;
+    $form_state->set($key, [
+      'section' => $section,
+      'message' => (string) $message,
+      'focus' => $focus,
+    ]);
+    // Clear the submitted input so the rebuilt form shows the new order.
+    $input = $form_state->getUserInput();
+    NestedArray::unsetValue($input, $parents);
+    $form_state->setUserInput($input);
+    $form_state->setRebuild();
+  }
+
+  /**
+   * AJAX callback: re-renders the builder, moves focus, announces the change.
+   */
+  public static function ajaxRefresh(array &$form, FormStateInterface $form_state): AjaxResponse {
+    $trigger = $form_state->getTriggeringElement();
+    $element = NestedArray::getValue($form, $trigger['#mk_array_parents']);
+    $wrapper = '#' . $element['#mk_wrapper_id'];
+    $response = new AjaxResponse();
+    $response->addCommand(new ReplaceCommand($wrapper, $element));
+    if (!empty($element['#mk_message'])) {
+      $response->addCommand(new AnnounceCommand($element['#mk_message']));
+    }
+    if (!empty($element['#mk_focus'])) {
+      $response->addCommand(new FocusFirstCommand($wrapper . ' [data-mk-focus="' . $element['#mk_focus'] . '"]'));
+    }
+    return $response;
+  }
+
+}

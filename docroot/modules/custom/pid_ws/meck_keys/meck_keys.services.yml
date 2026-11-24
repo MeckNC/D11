@@ -1,0 +1,4 @@
+services:
+  meck_keys.store:
+    class: Drupal\meck_keys\KeyStore
+    arguments: ['@keyvalue', '@module_handler', '@datetime.time', '@extension.list.module']

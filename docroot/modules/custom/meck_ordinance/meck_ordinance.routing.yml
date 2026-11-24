@@ -1,0 +1,21 @@
+meck_ordinance.list:
+  path: '/ordinances'
+  defaults:
+    _controller: '\Drupal\meck_ordinance\Controller\OrdinanceListController::page'
+    _title: 'Code of Ordinances'
+  requirements:
+    _permission: 'access content'
+meck_ordinance.settings:
+  path: '/admin/config/content/meck-ordinance'
+  defaults:
+    _form: '\Drupal\meck_ordinance\Form\OrdinanceSettingsForm'
+    _title: 'Ordinance settings'
+  requirements:
+    _permission: 'administer meck ordinance'
+meck_ordinance.search:
+  path: '/ordinances/search.json'
+  defaults:
+    _controller: '\Drupal\meck_ordinance\Controller\OrdinanceSearchController::search'
+  methods: [GET]
+  requirements:
+    _permission: 'access content'

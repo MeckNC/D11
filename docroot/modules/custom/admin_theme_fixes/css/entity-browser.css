@@ -1,0 +1,117 @@
+.entity-browser-form {
+  height: 100vh;
+}
+
+.entity-browser-form .acquiadam-asset-browser {
+  max-height: calc(100% - 400px);
+  margin-left: 4px;
+}
+
+.entity-browser-form .eb-tabs {
+  background-color: var(--colorGinAppBackground) !important;
+  margin-left: 0;
+}
+
+.entity-browser-form .form-actions {
+  background-color: var(--colorGinAppBackground) !important;
+  margin-left: 0;
+}
+
+.entity-browser-form .filter-sort-container {
+  background: white !important;
+}
+.entity-browser-form :not(.form-checkboxes):not(td):not(.tabledrag-cell-content__item):not(.media-library-item__click-to-select-checkbox):not(.field-content)>.form-type--checkbox input {
+  z-index: 2;
+}
+.entity-browser-form :not(.form-checkboxes):not(td):not(.media-library-item__click-to-select-checkbox):not(.field-content) > .form-type--checkbox input {
+  height: 24px;
+  width: 24px;
+  left: 8px;
+  top: 8px;
+  border-color: var(--colorGinPrimary);
+  box-shadow: unset;
+  z-index: 2;
+}
+
+.entity-browser-form :not(.form-checkboxes):not(td):not(.media-library-item__click-to-select-checkbox):not(.field-content) > .form-type--checkbox input:checked {
+  opacity: 1;
+}
+
+.entity-browser-form :not(.form-checkboxes):not(td):not(.media-library-item__click-to-select-checkbox):not(.field-content) > .form-type--checkbox input:hover {
+  opacity: 1;
+}
+
+nav.eb-tabs ul {
+  border-bottom-color: #d0d0d0;
+}
+nav.eb-tabs ul li a {
+  border-radius: 1em 1em 0 0;
+}
+nav.eb-tabs ul li.active {
+  border-bottom-width: 0;
+}
+nav.eb-tabs ul li.active a {
+  background-color: #d6d6d6;
+}
+.view.eb-media .views-exposed-form {
+  padding: 1.5em;
+  background-color: #efefef;
+}
+.view.eb-media .views-exposed-form .form--inline .form-item,
+.view.eb-media .views-exposed-form .form--inline .form-actions {
+  margin-top: 0;
+  margin-bottom: 0;
+  display: inline-block;
+}
+.view.eb-media .view-content {
+  margin: 2em 0;
+}
+.view.eb-media .views-row {
+  margin-bottom: 1em;
+  display: flex;
+  align-items: flex-start;
+}
+.view.eb-media .views-col {
+  margin: 0 0 0 1em;
+  position: relative;
+  transition: border-color .6s;
+}
+html[dir="rtl"] .view.eb-media .views-col {
+  margin: 0 1em 0 0;
+}
+.view.eb-media .views-col:hover {
+  cursor: pointer;
+}
+.view.eb-media .views-col.disabled {
+  opacity: .3;
+  filter: saturate(10%);
+}
+
+.view.eb-media .views-col.selected::before {
+  content: "";
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  background: transparent url(../images/selected.svg) no-repeat center;
+  animation: selected 1.5s 1;
+  opacity: 0;
+}
+.view.eb-media .views-col img {
+  display: block;
+  height: auto;
+  width: 100%;
+}
+@keyframes selected {
+  0% {
+    opacity: 1;
+    background-size: 70%;
+  }
+  100% {
+    opacity: 0;
+    background-size: 55%;
+  }
+}
+
+.view-acquia-dam-asset-entity-browser .views-field-entity-browser-select {
+  z-index: 9;
+}

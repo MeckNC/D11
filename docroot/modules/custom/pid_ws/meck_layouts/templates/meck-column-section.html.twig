@@ -1,0 +1,21 @@
+{%- set attributes = attributes.removeAttribute('data-component-id') -%}
+{%- if not layout_attributes_prepared -%}
+  {%- set section = meck_column_section_attributes(kind, settings) -%}
+  {%- set attributes = attributes.addClass(section.class) -%}
+  {%- if section.style is defined -%}
+    {%- set attributes = attributes.setAttribute('style', section.style) -%}
+  {%- endif -%}
+{%- endif -%}
+{{- attach_library('meck_layouts/sections') -}}
+<div{{ attributes }}>
+  <div class="meck-section__inner">
+    <div class="meck-section__columns">
+      {% for region, content in regions %}
+        {% set region_attribute = region_attributes[region] ?? create_attribute() %}
+        <div{{ region_attribute.addClass('meck-section__region', 'meck-section__region--' ~ region|clean_class) }}>
+          {{ content }}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>

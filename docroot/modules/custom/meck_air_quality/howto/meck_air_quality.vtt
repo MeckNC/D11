@@ -1,0 +1,123 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:03.250
+In the next couple of minutes,
+
+3
+00:00:03.250 --> 00:00:06.428
+I'll show you how to add an Air quality
+block to a page,
+
+4
+00:00:06.428 --> 00:00:08.565
+fill it in, and check how it looks.
+
+5
+00:00:09.933 --> 00:00:13.552
+On the Layout tab, choose Add block where
+you want it to go.
+
+6
+00:00:13.752 --> 00:00:17.582
+Type Air quality in the filter box, and
+pick Air quality.
+
+7
+00:00:18.933 --> 00:00:20.998
+Open Title and intro.
+
+8
+00:00:21.198 --> 00:00:24.372
+The title is prefilled with Air Quality
+Data.
+
+9
+00:00:24.572 --> 00:00:26.580
+You can change it, like Air quality,
+
+10
+00:00:26.580 --> 00:00:29.685
+or leave the field empty if you don't want
+a heading.
+
+11
+00:00:29.885 --> 00:00:31.991
+Heading level can stay at H 2,
+
+12
+00:00:31.991 --> 00:00:37.755
+with the display style the same as the
+heading level, and highlight set to none.
+
+13
+00:00:39.133 --> 00:00:41.776
+The Admin label is for editors only.
+
+14
+00:00:41.976 --> 00:00:44.573
+Leave Quietly refresh readings turned on,
+
+15
+00:00:44.573 --> 00:00:47.828
+so the numbers stay current after the page
+loads.
+
+16
+00:00:48.028 --> 00:00:53.045
+The API key and ZIP code live in the site
+settings, not on this form.
+
+17
+00:00:53.245 --> 00:00:55.643
+At the bottom, Collapsible and Hide this
+
+18
+00:00:55.643 --> 00:00:58.850
+component from visitors can stay at their
+defaults.
+
+19
+00:01:00.200 --> 00:01:03.782
+When you're done, choose Add block, and
+check the preview.
+
+20
+00:01:03.982 --> 00:01:05.921
+Then choose Save, at the top.
+
+21
+00:01:06.121 --> 00:01:09.010
+You'll see that the layout override has
+been saved.
+
+22
+00:01:09.210 --> 00:01:11.275
+Saving doesn't publish the page.
+
+23
+00:01:12.600 --> 00:01:14.024
+Now view the page.
+
+24
+00:01:14.224 --> 00:01:18.644
+Here's the current AQI, plus today's and
+tomorrow's forecast.
+
+25
+00:01:18.844 --> 00:01:24.019
+If the feed is unavailable, the block
+shows a fallback message instead.
+
+26
+00:01:24.219 --> 00:01:24.829
+That's it.
+
+27
+00:01:25.029 --> 00:01:27.252
+Your Air quality block is ready.
+

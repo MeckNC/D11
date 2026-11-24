@@ -1,0 +1,229 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\Tests\meck_news_listing\Kernel;
+
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Form\FormState;
+use Drupal\KernelTests\KernelTestBase;
+use Drupal\meck_news_listing\NewsSource;
+use Drupal\meck_news_listing\Plugin\Block\MeckNewsListingBlock;
+use Drupal\taxonomy\Entity\Term;
+use Drupal\taxonomy\Entity\Vocabulary;
+use PHPUnit\Framework\Attributes\Group;
+
+/**
+ * Meck News Listing: Datum settings, live vocabulary, card data, ids.
+ *
+ * @group meck_news_listing
+ */
+#[Group('meck_news_listing')]
+class MeckNewsListingKernelTest extends KernelTestBase {
+
+  /**
+   * {@inheritdoc}
+   */
+  protected static $modules = ['system', 'user', 'node', 'taxonomy', 'text', 'field', 'filter', 'views'];
+
+  /**
+   * Config names, entity types and node field storages before the install.
+   */
+  protected array $before = [];
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function setUp(): void {
+    parent::setUp();
+    $this->installEntitySchema('user');
+    $this->installEntitySchema('node');
+    $this->installEntitySchema('taxonomy_term');
+    $this->installConfig(['system', 'node', 'filter', 'taxonomy']);
+    \Drupal::service('module_installer')->install(['meck_component_base', 'meck_colors', 'meck_fontawesome']);
+    $this->before = $this->snapshot();
+    \Drupal::service('module_installer')->install(['meck_news_listing']);
+    $this->container = \Drupal::getContainer();
+    $this->config('system.date')->set('timezone.default', 'America/New_York')->save();
+    date_default_timezone_set('America/New_York');
+    Html::resetSeenIds();
+  }
+
+  /**
+   * Config names, entity type ids and node field storage names.
+   */
+  protected function snapshot(): array {
+    \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+    \Drupal::entityTypeManager()->clearCachedDefinitions();
+    return [
+      'config' => \Drupal::service('config.storage')->listAll(),
+      'entity_types' => array_keys(\Drupal::entityTypeManager()->getDefinitions()),
+      'node_fields' => array_keys(\Drupal::service('entity_field.manager')->getFieldStorageDefinitions('node')),
+    ];
+  }
+
+  /**
+   * A block instance.
+   */
+  protected function block(array $config = []): MeckNewsListingBlock {
+    return \Drupal::service('plugin.manager.block')->createInstance('meck_news_listing', $config);
+  }
+
+  /**
+   * Defaults and settings are the Datum "Latest News listing" ones.
+   */
+  public function testDatumDefaults(): void {
+    $c = $this->block()->getConfiguration();
+    $this->assertTrue($c['display_title']);
+    $this->assertSame('2', $c['title_tag']);
+    $this->assertSame('2', $c['title_tag_style']);
+    $this->assertSame('block_2', $c['layout']);
+    $this->assertFalse($c['display_images']);
+    $this->assertSame('4', $c['teaser_title_tag']);
+    $this->assertSame('4', $c['teaser_title_tag_style']);
+    // The Datum displays: 2x2 = 4 items, 3x2 = 6, News listing = 10 + pager.
+    $this->assertSame([4, FALSE], NewsSource::DISPLAYS['block_2']);
+    $this->assertSame([6, FALSE], NewsSource::DISPLAYS['block_3']);
+    $this->assertSame([10, TRUE], NewsSource::DISPLAYS['block_1']);
+    $this->assertSame('block_2', MeckNewsListingBlock::normalize(['layout' => 'page_1'])['layout']);
+    $this->assertSame('2', MeckNewsListingBlock::normalize(['title_tag' => '9'])['title_tag']);
+    $u = '33333333-3333-4333-8333-333333333333';
+    $this->assertSame([$u, 'all'], MeckNewsListingBlock::viewArguments(MeckNewsListingBlock::normalize(['news_categories' => [$u]])));
+  }
+
+  /**
+   * Card-grid columns: 2, 3 or 4, default 3.
+   */
+  public function testColumns(): void {
+    $this->assertSame(3, $this->block()->getConfiguration()['columns']);
+    $this->assertSame(2, MeckNewsListingBlock::normalize(['columns' => '2'])['columns']);
+    $this->assertSame(4, MeckNewsListingBlock::normalize(['columns' => 4])['columns']);
+    $this->assertSame(3, MeckNewsListingBlock::normalize(['columns' => 6])['columns']);
+    $form = $this->block()->blockForm([], new FormState());
+    $this->assertSame([2, 3, 4], array_keys($form['columns']['#options']));
+    $this->assertSame(3, $form['columns']['#default_value']);
+  }
+
+  /**
+   * The module adds no config, no fields and no entity types (Mike, Nov 21).
+   */
+  public function testNoNewConfigOrFields(): void {
+    $after = $this->snapshot();
+    $this->assertSame([], array_values(array_diff($after['config'], $this->before['config'])), 'No config objects installed.');
+    $this->assertSame([], array_values(array_diff($after['entity_types'], $this->before['entity_types'])), 'No entity types.');
+    $this->assertSame([], array_values(array_diff($after['node_fields'], $this->before['node_fields'])), 'No node fields.');
+    $dir = \Drupal::service('extension.list.module')->getPath('meck_news_listing');
+    $this->assertDirectoryDoesNotExist($dir . '/config/install');
+    $this->assertDirectoryDoesNotExist($dir . '/config/optional');
+    $this->assertFileDoesNotExist($dir . '/meck_news_listing.install');
+  }
+
+  /**
+   * News Category options come from the real vocabulary at form time.
+   */
+  public function testVocabularyIsReadLive(): void {
+    Vocabulary::create(['vid' => 'news_category', 'name' => 'News Category'])->save();
+    $air = Term::create(['vid' => 'news_category', 'name' => 'Air Quality']);
+    $air->save();
+    $form = $this->block()->blockForm([], new FormState());
+    $this->assertSame([$air->uuid() => 'Air Quality'], $form['news_categories']['#options']);
+    $parks = Term::create(['vid' => 'news_category', 'name' => 'Parks']);
+    $parks->save();
+    $form = $this->block()->blockForm([], new FormState());
+    $this->assertArrayHasKey($parks->uuid(), $form['news_categories']['#options']);
+    $keys = [
+      'display_title', 'title', 'title_tag', 'title_tag_style', 'layout',
+      'facilities', 'display_images', 'link', 'teaser_title_tag', 'teaser_title_tag_style',
+    ];
+    foreach ($keys as $key) {
+      $this->assertArrayHasKey($key, $form);
+    }
+    $this->assertSame(['block_2', 'block_3', 'block_1'], array_keys($form['layout']['#options']));
+  }
+
+  /**
+   * Card data from raw values (UTC datetime storage, AP date).
+   */
+  public function testCardData(): void {
+    $source = \Drupal::service('meck_news_listing.source');
+    $card = $source->card([
+      'title' => 'Burn ban lifted',
+      'url' => '/news/burn-ban',
+      'date' => '2026-11-19T14:00:00',
+      'summary' => '<p>Open burning is allowed again.</p>',
+      'categories' => ['Air Quality'],
+    ]);
+    $this->assertSame('2026-11-19', $card['iso']);
+    $year = $this->container->get('meck_listings_date.formatter')->currentYear();
+    $this->assertSame('Thursday, Nov. 19' . ($year === '2026' ? '' : ', 2026'), $card['date_text'], 'AP date format.');
+    $this->assertArrayNotHasKey('summary', $card);
+    $this->assertSame('Air Quality', $card['category']);
+    $this->assertNull($card['image'], 'Empty Image field: no image area.');
+    $this->assertNull($source->card(['title' => 'No link']));
+    $pic = $source->card([
+      'title' => 'With image',
+      'url' => '/n',
+      'image' => ['src' => 'https://example.widen.net/content/x/web/a.png', 'alt' => 'Buses', 'tags' => ['media:9']],
+    ]);
+    $this->assertSame('Buses', $pic['image']['alt']);
+    $this->assertSame(['media:9'], $pic['cache_tags']);
+  }
+
+  /**
+   * Existing placements render White and saved County Blue renders dark.
+   */
+  public function testCardStyle(): void {
+    $form = $this->block()->blockForm([], new FormState());
+    $this->assertSame('meck_color_picker', $form['card_style']['#type']);
+    $this->assertSame('county_2027/white', $form['card_style']['#default_value']);
+    $this->assertSame(['county_2027/white', 'county_2027/county_blue'], $form['card_style']['#refs']);
+    $this->assertFalse($form['card_style']['#shades']);
+    $this->assertSame('county_2027/white', MeckNewsListingBlock::normalize(['card_style' => 'county_2027/teal'])['card_style']);
+
+    $source = $this->createMock(NewsSource::class);
+    $source->method('page')->willReturn([
+      'items' => [[
+        'title' => 'Sample news title',
+        'url' => '/news/sample',
+        'date_text' => 'Monday, April 13, 2026',
+        'iso' => '2026-04-13',
+        'category' => 'Sample category',
+        'summary' => 'Summary must stay out of the card.',
+        'image' => NULL,
+      ],
+      ],
+      'total' => 1,
+      'pager' => FALSE,
+    ]);
+    $this->container->set('meck_news_listing.source', $source);
+
+    foreach ([[], ['card_style' => 'county_2027/county_blue']] as $config) {
+      $block = $this->block($config);
+      $block->setInstanceId($config['card_style'] ?? 'existing-placement');
+      $build = $block->build();
+      $html = (string) $this->container->get('renderer')->renderInIsolation($build);
+      $this->assertStringContainsString($config ? 'news-card news-card--dark' : 'class="news-card"', $html);
+      $this->assertStringContainsString('<time datetime="2026-04-13">Monday, April 13, 2026</time>', $html);
+      $this->assertStringContainsString('aria-hidden="true"', $html);
+      $this->assertStringContainsString('<p class="news-card__tag">Sample category</p>', $html);
+      $this->assertStringNotContainsString('Summary must stay out of the card.', $html);
+      $this->assertStringNotContainsString('<hr', $html);
+      $this->assertStringNotContainsString('divider', $html);
+    }
+  }
+
+  /**
+   * Empty results render nothing; placements get their own ids.
+   */
+  public function testEmptyAndUniqueIds(): void {
+    $build = $this->block()->build();
+    $this->assertArrayNotHasKey('#theme', $build);
+    $a = $this->block();
+    $a->setInstanceId('one');
+    $b = $this->block();
+    $b->setInstanceId('two');
+    $this->assertNotSame($a->htmlId(), $b->htmlId());
+    $this->assertMatchesRegularExpression('/^meck-nl-[0-9a-f]{10}$/', $a->htmlId());
+  }
+
+}

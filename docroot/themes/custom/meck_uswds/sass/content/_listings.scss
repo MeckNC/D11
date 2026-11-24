@@ -1,0 +1,429 @@
+// Listing wrappers, search listings (services, parks), filters, result
+// lists, and the news v2 toolbar. Class hooks used by the listing JS are
+// unchanged; this file only adds the layout.
+@use "../chrome/tokens" as *;
+@use "base" as *;
+
+.meck-listing,
+.meck-search-listing,
+.meck-grouped-listing {
+  font-family: $font;
+  color: $text;
+}
+
+.meck-listing__header,
+.meck-grouped-listing__title,
+.meck-listing__title {
+  margin: 0 0 1.25rem;
+}
+
+.meck-listing__title,
+.meck-grouped-listing__title {
+  color: $navy;
+  font-family: $font;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+
+  a {
+    color: inherit;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+}
+
+.meck-listing__more {
+  margin: 1.5rem 0 0;
+}
+
+.meck-more-link {
+  display: inline-flex;
+  min-height: 1.5rem;
+  align-items: center;
+  color: $blue;
+  font-weight: 600;
+
+  &:hover {
+    color: $navy;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+// Clear empty state (Q5 acceptance: empty or partial index).
+.meck-listing__empty {
+  padding: 1.25rem;
+  border: 1px solid $rule;
+  border-radius: 8px;
+  background: $periwinkle-light;
+  color: $text;
+}
+
+.meck-listing__footer {
+  margin-top: 1.5rem;
+}
+
+.meck-listing .usa-pagination,
+.meck-search-listing .usa-pagination {
+  margin-top: 2rem;
+}
+
+// Grouped listings (services by department, facilities by category).
+.meck-grouped-listing + .meck-grouped-listing {
+  margin-top: 3rem;
+}
+
+.meck-grouped-listing__layout {
+  display: grid;
+  gap: 1.5rem 2rem;
+}
+
+.meck-grouped-listing--with-description .meck-grouped-listing__layout {
+  @include desktop {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  }
+}
+
+.meck-grouped-listing__image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 1.5rem;
+  border-radius: 8px;
+}
+
+// Result list (news_listing block_1).
+.meck-result-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 1rem;
+}
+
+.meck-result-list__item {
+  @include card-surface;
+  padding: 1.25rem;
+
+  &:focus-within {
+    @include focus-ring;
+  }
+}
+
+.meck-result-list__title {
+  margin: 0 0 0.5rem;
+  font-family: $font;
+  font-size: $card-title-size;
+  line-height: 1.25;
+
+  a {
+    color: $card-navy;
+
+    &:hover {
+      color: $county-blue;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+}
+
+.meck-result-list__summary {
+  margin: 0;
+  color: $card-gray;
+}
+
+// Services search results band.
+.meck-listing-band {
+  @include full-bleed;
+  background: $periwinkle-light;
+}
+
+.meck-listing-band__inner {
+  box-sizing: border-box;
+  max-width: $max;
+  margin-inline: auto;
+  padding: 2rem 1.5rem;
+
+  @include phone {
+    padding: 1.5rem 1rem;
+  }
+}
+
+// Services and parks search: filters sidebar + results (640px, the JS
+// breakpoint). Phone: the filters fold behind the toggle button.
+.meck-search-listing__header {
+  display: grid;
+  gap: 1rem 2rem;
+  margin-bottom: 1.5rem;
+
+  @include listing-wide {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  }
+}
+
+.meck-search-listing--services .meck-search-listing__header-main {
+  @include listing-wide {
+    grid-column: 2;
+  }
+}
+
+.meck-search-listing__header-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.meck-search-listing__back {
+  margin: 0;
+  flex-basis: 100%;
+
+  a {
+    display: inline-flex;
+    min-height: 1.5rem;
+    align-items: center;
+    color: $blue;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+}
+
+.meck-search-listing__summary {
+  color: $text;
+}
+
+.meck-search-listing__container {
+  display: grid;
+  gap: 1.5rem 2rem;
+
+  @include listing-wide {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  }
+}
+
+.meck-search-listing__sidebar,
+.meck-search-listing__results {
+  min-width: 0;
+}
+
+.meck-search-listing__filters-heading {
+  margin: 0 0 1rem;
+  color: $navy;
+  font-family: $font;
+  font-size: 1.25rem;
+  font-weight: 700;
+
+  // Phone: the toggle button names the filters; the heading stays for
+  // screen-reader navigation only.
+  @include listing-narrow {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+.meck-filters-toggle {
+  margin: 0;
+
+  @include listing-wide {
+    display: none;
+  }
+}
+
+.meck-filters-toggle__button.usa-accordion__button {
+  min-height: 2.75rem;
+  border: 1px solid $navy;
+  border-radius: 8px;
+  background-color: $white;
+  color: $navy;
+  font-family: $font;
+
+  &:hover {
+    background-color: $periwinkle-light;
+    color: $navy;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+// Wide screens: the filters are always shown; the hidden attribute only
+// applies behind the phone toggle.
+.meck-search-listing__filters {
+  @include listing-wide {
+    &[hidden] {
+      display: block;
+    }
+  }
+
+  @include listing-narrow {
+    padding-top: 1rem;
+  }
+}
+
+// Exposed filter form inside the sidebar (BEF collapsible details).
+.meck-search-listing__filters,
+.meck-search-form,
+.meck-listing__toolbar {
+  details {
+    margin: 0 0 1rem;
+    border-bottom: 1px solid $rule;
+  }
+
+  summary {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    color: $navy;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  .usa-checkbox__amenities + .meck-fa,
+  .form-type-checkbox .meck-fa {
+    color: $teal;
+  }
+}
+
+.meck-search-listing__sort {
+  label {
+    margin-top: 0;
+  }
+}
+
+// Keyword clear button (search__input-wrapper, built in
+// meck_uswds_preprocess_form_element()).
+.search__input-wrapper {
+  position: relative;
+  display: flex;
+  max-width: 100%;
+  align-items: center;
+
+  .search__keyword-input {
+    padding-right: 2.75rem;
+  }
+}
+
+.search__clear-btn {
+  position: absolute;
+  right: 0.25rem;
+  min-width: 2rem;
+  min-height: 2rem;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: $navy;
+  font-size: 1rem;
+  cursor: pointer;
+
+  &:hover {
+    background: $periwinkle-light;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+    outline-offset: 0;
+  }
+}
+
+// News v2 toolbar: keyword search, then the result count and sort.
+.meck-listing__toolbar {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.meck-listing__summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.meck-search-listing--services .meck-search-listing__filters,
+.meck-listing__toolbar {
+  @include card-surface;
+  padding: 1rem;
+  color: $card-gray;
+
+  :is(summary, .meck-search-listing__filters-heading) {
+    color: $card-navy;
+    font-size: $card-title-size;
+  }
+}
+
+:is(.meck-search-listing--services, .meck-listing__toolbar, .meck-listing:not(.meck-listing--parks)) form {
+  :is(input[type="search"], input[type="text"], input[type="date"], select) {
+    border: 2px solid $county-blue;
+    border-radius: $card-radius;
+    background-color: $card-white;
+    color: $card-gray;
+  }
+
+  :is(input, select, summary):focus-visible {
+    @include focus-ring;
+  }
+
+  label {
+    color: $card-gray;
+    font-size: $card-meta-size;
+  }
+}
+
+.search__clear-btn.meck-button {
+  width: 2rem;
+  min-width: 2rem;
+  min-height: 2rem;
+  margin: 0;
+  padding: 0;
+}
+
+.meck-search-row .meck-search-submit {
+  min-width: 7.5rem;
+  border-radius: 0 999px 999px 0;
+
+  @include phone {
+    min-width: 5.5rem;
+    border-radius: 0 1.25rem 1.25rem 0;
+  }
+}
+
+.meck-dept-search__row :is(.meck-dept-search__clear, .meck-dept-search__go).meck-button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+}
+
+.meck-search-listing--services .meck-filters-toggle__button.meck-button {
+  width: 100%;
+  border-width: 2px;
+  border-radius: $card-radius;
+}

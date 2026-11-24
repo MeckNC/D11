@@ -1,0 +1,18 @@
+services:
+  meck_typography.typography:
+    class: Drupal\meck_typography\Typography
+    arguments: ['@entity_type.manager', '@config.factory', '@file_system', '@cache.default', '@cache_tags.invalidator', '%site.path%', '@theme.manager']
+  Drupal\meck_typography\Typography: '@meck_typography.typography'
+  meck_typography.config_subscriber:
+    class: Drupal\meck_typography\EventSubscriber\ConfigSubscriber
+    arguments: ['@meck_typography.typography']
+    tags:
+      - { name: event_subscriber }
+  meck_typography.route_subscriber:
+    class: Drupal\meck_typography\EventSubscriber\RouteSubscriber
+    tags:
+      - { name: event_subscriber }
+  meck_typography.exchange:
+    class: Drupal\meck_typography\Exchange\TypographyExchange
+    arguments: ['@entity_type.manager', '@config.factory', '@extension.list.module', '@datetime.time', '@meck_typography.typography']
+  Drupal\meck_typography\Exchange\TypographyExchange: '@meck_typography.exchange'

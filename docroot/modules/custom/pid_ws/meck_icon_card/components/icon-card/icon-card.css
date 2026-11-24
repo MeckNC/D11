@@ -1,0 +1,285 @@
+/**
+ * Icon card (meck_icon_card 1.0.0): Popular Services cards (mockup v16).
+ *
+ * Colors: MeckNC Colors palette tokens only, each with its installed hex as
+ * the literal fallback. --mic-c is the card's own palette color (icon
+ * circle, 6px top trim, arrow); it always reaches 4.5:1 on the white card.
+ * Columns: Auto fits the section (cards at least 18rem); 1-4 are a maximum,
+ * so a narrow region gets fewer columns instead of squeezed cards; always
+ * one column on phones. Every card in a grid has the same height.
+ *
+ * No layout shift: the icon circle has a fixed size (the Font Awesome glyph
+ * or the built-in fallback glyph fills it without resizing). While the
+ * theme's Lato web font loads, text is laid out in a local Arial-class face
+ * resized to Lato's metrics (same measurements as meck_hero_search), so
+ * the cards and the "All services" link do not re-wrap when Lato arrives.
+ */
+@font-face {
+  font-family: "Meck Icon Card Lato Fallback";
+  font-style: normal;
+  font-weight: 400;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo"), local("Helvetica");
+  size-adjust: 97.19%;
+  ascent-override: 101.56%;
+  descent-override: 21.92%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Meck Icon Card Lato Fallback";
+  font-style: normal;
+  font-weight: 700;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Arimo Bold"), local("Helvetica Bold");
+  size-adjust: 92.42%;
+  ascent-override: 106.79%;
+  descent-override: 23.05%;
+  line-gap-override: 0%;
+}
+.meck-icon-card,
+.meck-icon-card :is(.mic__intro, .mic__all, .mic__link, .mic__desc, .mic__also-label, .mic__also-link) {
+  font-family: var(--meck-font-lato, Lato), "Meck Icon Card Lato Fallback", source-sans-pro, sans-serif;
+}
+.meck-icon-card {
+  --mic-gap: 1.5rem;
+  --mic-min: 12rem;
+  color: var(--mic-text, #333333);
+  margin-block: 0 2rem;
+  container-type: inline-size;
+}
+.meck-icon-card *,
+.meck-icon-card *::before,
+.meck-icon-card *::after {
+  box-sizing: border-box;
+}
+
+/* Heading row: heading + intro left, "All services" link right. */
+.mic__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.75rem 2rem;
+  margin-block-end: 2rem;
+}
+.mic__head-text {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+.meck-icon-card .mic__heading {
+  margin: 0;
+  color: var(--mic-heading, #00768a);
+  font-weight: 700;
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+  line-height: 1.25;
+}
+.meck-icon-card .mic__heading::after {
+  content: "";
+  display: block;
+  width: 4.5rem;
+  height: 6px;
+  margin-top: 0.625rem;
+  border-radius: 3px;
+  background: var(--mic-bar, #bf472d);
+}
+.meck-icon-card .mic__intro {
+  margin: 0.5rem 0 0;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+.meck-icon-card .mic__all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--mic-link, #00768a);
+  font-size: 1.25rem;
+  line-height: 1.5;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.meck-icon-card .mic__all:hover {
+  text-decoration-thickness: 2px;
+}
+.mic__all-arrow {
+  flex: none;
+}
+
+/* Grid. */
+.meck-icon-card .mic__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--mic-gap);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  grid-auto-rows: 1fr;
+}
+.mic--cols-1 .mic__grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.mic--cols-2 .mic__grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--mic-min), (100% - var(--mic-gap)) / 2)), 1fr));
+}
+.mic--cols-3 .mic__grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--mic-min), (100% - 2 * var(--mic-gap)) / 3)), 1fr));
+}
+.mic--cols-4 .mic__grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--mic-min), (100% - 3 * var(--mic-gap)) / 4)), 1fr));
+}
+/* Phones: one column whatever the setting. */
+@media (max-width: 39.99em) {
+  .meck-icon-card .mic__grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+  }
+}
+.meck-icon-card .mic__grid > li {
+  margin: 0;
+}
+.meck-icon-card .mic__grid > li::before,
+.meck-icon-card .mic__grid > li::marker {
+  content: none;
+}
+
+/* Card: white, palette trim, the title link covers the whole card. */
+.meck-icon-card .mic__grid > .mic__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  height: 100%;
+  min-height: 13.25rem;
+  padding: 1.5rem;
+  background: var(--meck-county-2020-white, #ffffff);
+  border: 1px solid var(--mic-border, #a1a1a4);
+  border-top: 6px solid var(--mic-c, #00768a);
+  border-radius: 10px;
+}
+.mic__icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--mic-c, #00768a);
+  color: var(--meck-county-2020-white, #ffffff);
+  font-size: 1.625rem;
+  line-height: 1;
+  overflow: hidden;
+}
+.mic__icon > .meck-fa,
+.mic__icon > svg {
+  display: block;
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 1.625rem;
+  line-height: 1.75rem;
+  text-align: center;
+  color: var(--meck-county-2020-white, #ffffff);
+}
+.meck-icon-card .mic__title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--mic-text, #333333);
+  font-size: 1.375rem;
+  line-height: 1.3;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.meck-icon-card .mic__link {
+  color: inherit;
+  text-decoration: none;
+}
+.meck-icon-card .mic__link::after {
+  content: "";
+  position: absolute;
+  inset: -6px -1px -1px;
+  border-radius: 10px;
+  z-index: 1;
+}
+.meck-icon-card .mic__card:hover .mic__link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.meck-icon-card .mic__link:focus {
+  outline: none;
+}
+.meck-icon-card .mic__card:focus-within {
+  outline: 3px solid var(--mic-focus, #213f7d);
+  outline-offset: 3px;
+}
+.mic__arrow {
+  flex: none;
+  color: var(--mic-c, #00768a);
+}
+.meck-icon-card .mic__desc {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Also popular: plain text links. */
+.meck-icon-card .mic__also {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.625rem 1.75rem;
+  margin-top: 1.75rem;
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+.meck-icon-card .mic__also-label {
+  margin: 0;
+  font-weight: 500;
+}
+.meck-icon-card .mic__also-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem 1.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.meck-icon-card .mic__also-list > li {
+  margin: 0;
+  padding: 0;
+}
+.meck-icon-card .mic__also-list > li::before {
+  content: none;
+}
+.meck-icon-card .mic__also-link {
+  color: var(--mic-link, #00768a);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.meck-icon-card .mic__also-link:hover {
+  text-decoration-thickness: 2px;
+}
+.meck-icon-card a:focus-visible {
+  outline: 3px solid var(--mic-focus, #213f7d);
+  outline-offset: 2px;
+}
+.meck-icon-card .mic__link:focus-visible {
+  outline: none;
+}
+.meck-icon-card .visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip: rect(1px, 1px, 1px, 1px) !important;
+  white-space: nowrap !important;
+}
+@media (forced-colors: active) {
+  .meck-icon-card .mic__card {
+    border-top-color: CanvasText;
+  }
+  .meck-icon-card .mic__card:focus-within {
+    outline-color: Highlight;
+  }
+}

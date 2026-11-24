@@ -1,0 +1,60 @@
+{# All content created after Feb'23 will have the color prefix but some older content may not have the color- value set. #}
+{% if not (background starts with 'color-') %}
+  {% set background = 'color-' ~ background %}
+{% endif %}
+
+<div class="side-by-side-cta">
+  <div class="grid-container">
+    <div class="grid-row side-by-side-cta--main">
+      <div class="desktop:grid-col-12 side-by-side-cta bg-meckco-{{ background }}">
+        {% if tag != '' %}
+          <div class="side-by-side-cta--card_tag">
+            {% include '@atoms/tag/tag.twig' with {color: tagBackground, text: tag} only %}
+          </div>
+        {% endif %}
+        <div class="side-by-side-cta__container">
+          <div class="grid-row">
+            <div class="desktop:grid-col-6">
+              <div class="left-container">
+                {% if left.image %}
+                <div class="side-by-side-cta__header-image">
+                  {% set image = left.image.0 ? left.image|merge({rendered: left.image.0}) : left.image %}
+                  {% include '@atoms/image/image.twig' with image only %}
+                </div>
+                {% endif %}
+                <div class="side-by-side-cta__text">
+                  {% include '@atoms/text/text.twig' with {text: left.leftText} only %}
+                </div>
+                <div class="side-by-side-cta__button">
+                  {% include '@atoms/link/button-link/button-link.twig' with {link: left.button.link, target: left.button.target, buttonStyle:'secondary'} %}
+                </div>
+                <span class="side-by-side-cta__separator-mobile"></span>
+              </div>
+            </div>
+            <span class="side-by-side-cta__separator"></span>
+            <div class="desktop:grid-col-6">
+              <div class="right-container">
+                <div class="right-container__content">
+                  <div class="side-by-side-cta__header">
+                    {% include '@atoms/subheading/subheading.twig' with {heading:  right.heading|default('3'), displayHeading: right.displayHeading|default('4'), text: right.header} only %}
+                  </div>
+                  <div class="side-by-side-cta__text">
+                    {% include '@atoms/text/text.twig' with {text: right.topText} only %}
+                  </div>
+                  {% if right.bottomText %}
+                    <div class="side-by-side-cta__contact meckco-highlight {{ right.highlight }}">
+                      {% include '@atoms/text/text.twig' with {text: right.bottomText} only %}
+                    </div>
+                  {% endif %}
+                </div>
+                <div class="side-by-side-cta__button">
+                  {% include '@atoms/link/button-link/button-link.twig' with {link: right.button.link, target: right.button.target, buttonStyle:'outline'} %}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

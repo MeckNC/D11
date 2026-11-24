@@ -1,0 +1,10 @@
+{% set current = item is defined ? item.attributes and item.attributes.hasClass('usa-current') : current_page %}
+{% set link_attributes = classes ? { class: [classes] } : {} %}
+{% if current %}
+  {% set link_attributes = link_attributes|merge({ 'aria-current': 'page' }) %}
+{% endif %}
+{% if item is defined %}
+  {{ link(item.title, item.url, link_attributes) }}
+{% elseif link_title and href|trim matches '~^(?:https?://|mailto:|tel:|/|#)~i' %}
+  <a href="{{ href|trim }}"{{ create_attribute(link_attributes) }}>{{ link_title }}</a>
+{% endif %}

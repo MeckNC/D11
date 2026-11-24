@@ -1,0 +1,19 @@
+{#
+/**
+ * @file
+ * A list of links (chapter cards or the agency list with a filter box).
+ */
+#}
+<section class="mbb-links" id="{{ id }}" aria-labelledby="{{ id }}-h">
+  {% set tl = min(6, level + shift|default(0)) %}<h{{ tl }} id="{{ id }}-h" class="mbb-h meckco-heading-{{ level }}">{{ title }}</h{{ tl }}>
+  {% if filter %}
+    <div class="mbb-filter" hidden>
+      <label for="{{ id }}-q">{{ 'Filter by name'|t }}</label>
+      <input type="search" id="{{ id }}-q" data-mbb-filter="{{ id }}-ul" data-mbb-status="{{ id }}-status" autocomplete="off">
+      <p id="{{ id }}-status" class="mbb-vh" aria-live="polite"></p>
+    </div>
+  {% endif %}
+  <ul id="{{ id }}-ul" class="mbb-linklist{{ cards ? ' mbb-linklist--cards' }}">
+    {% for i in items %}<li><a href="{{ i.url }}">{{ i.title }}</a></li>{% endfor %}
+  </ul>
+</section>

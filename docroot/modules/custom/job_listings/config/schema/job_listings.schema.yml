@@ -1,0 +1,196 @@
+job_listings.jobs_item:
+  type: mapping
+  label: 'Job'
+  mapping:
+    title:
+      type: label
+      label: 'Job title'
+    department:
+      type: label
+      label: 'Department (optional)'
+    job_type:
+      type: string
+      label: 'Job type (optional)'
+    salary:
+      type: label
+      label: 'Salary (optional)'
+    closes:
+      type: string
+      label: 'Closing date (optional)'
+    description:
+      type: text
+      label: 'Short description (optional)'
+    url:
+      type: string
+      label: 'Job posting URL'
+
+job_listings.data:
+  type: mapping
+  label: 'Job openings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    tag:
+      type: label
+      label: 'Tag next to the heading (optional)'
+    summary:
+      type: text_format
+      label: 'Intro (optional)'
+    source:
+      type: string
+      label: 'Jobs'
+    department_only:
+      type: label
+      label: 'Only this department (optional)'
+    limit:
+      type: string
+      label: 'Most jobs to show'
+    sort:
+      type: string
+      label: 'Order'
+    hide_closed:
+      type: boolean
+      label: 'Hide jobs whose closing date has passed'
+    show_filters:
+      type: boolean
+      label: 'Show the filters'
+    filter_heading:
+      type: label
+      label: 'Filter heading'
+    dept_label:
+      type: label
+      label: 'Department label'
+    all_label:
+      type: label
+      label: 'All departments option'
+    keyword_label:
+      type: label
+      label: 'Keyword label'
+    keyword_hint:
+      type: label
+      label: 'Keyword hint (optional)'
+    button:
+      type: label
+      label: 'Button text'
+    view_text:
+      type: label
+      label: 'Job link text'
+    no_match:
+      type: label
+      label: 'No matching jobs message'
+    empty_text:
+      type: label
+      label: 'No openings message'
+    error:
+      type: label
+      label: 'Feed unavailable message'
+    all_text:
+      type: label
+      label: 'Jobs site link text'
+    all_url:
+      type: string
+      label: 'Jobs site link URL (optional)'
+    note:
+      type: label
+      label: 'Footnote (optional)'
+    background:
+      type: string
+      label: 'Background color'
+    accent:
+      type: string
+      label: 'Accent color'
+    jobs:
+      type: sequence
+      label: 'Jobs typed in (used only when "Typed in below" is chosen)'
+      sequence:
+        type: job_listings.jobs_item
+
+block.settings.job_listings:
+  type: block_settings
+  label: 'Job openings block'
+  mapping:
+    data:
+      type: job_listings.data
+      label: 'Settings'
+
+# Title settings (HeadingSettingsTrait): the same keys sit in job_listings.data.
+job_listings.heading_settings:
+  type: mapping
+  label: 'Title settings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+
+job_listings.settings:
+  type: config_object
+  label: 'Job listings feed settings'
+  mapping:
+    feed_url:
+      type: string
+      label: 'Feed URL'
+    timeout:
+      type: integer
+      label: 'Timeout in seconds'
+    cache_ttl:
+      type: integer
+      label: 'Refresh the feed after (seconds)'
+    json_items:
+      type: string
+      label: 'JSON path to the list of jobs'
+    fields:
+      type: mapping
+      label: 'Where each value is'
+      mapping:
+        title:
+          type: string
+          label: 'Title'
+        url:
+          type: string
+          label: 'Link'
+        department:
+          type: string
+          label: 'Department'
+        salary:
+          type: string
+          label: 'Salary'
+        closes:
+          type: string
+          label: 'Closing date'
+        type:
+          type: string
+          label: 'Job type'
+        description:
+          type: string
+          label: 'Short description'

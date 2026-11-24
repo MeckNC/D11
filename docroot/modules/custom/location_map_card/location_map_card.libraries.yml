@@ -1,0 +1,19 @@
+builder:
+  version: VERSION
+  css:
+    component:
+      css/builder.css: {}
+button_fallback:
+  # Only attached when the active theme is not based on the meck theme.
+  version: VERSION
+  css:
+    theme:
+      css/button-fallback.css: {}
+map:
+  # Embedded Google map only: click to load and the Skip map link.
+  version: VERSION
+  js:
+    js/map.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

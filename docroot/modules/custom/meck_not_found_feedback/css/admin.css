@@ -1,0 +1,70 @@
+/**
+ * @file
+ * Broken links report and detail page (admin theme). WCAG 2.1 AA colors.
+ */
+.mnf-admin { max-width: 90rem; }
+.mnf-admin h2 { margin: 1.75rem 0 .75rem; }
+.mnf-admin__intro { max-width: 80ch; margin: 0 0 1rem; }
+.mnf-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 0 0 .5rem; }
+.mnf-kpi { border: 1px solid #dedfe4; border-radius: 6px; padding: .875rem 1rem; background: #fff; }
+.mnf-kpi__n { font-size: 1.8rem; font-weight: 700; color: #232429; line-height: 1.2; }
+.mnf-kpi__l { font-size: .9rem; color: #545560; }
+.mnf-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: .875rem; align-items: end; background: #f3f4f9; border: 1px solid #dedfe4; border-radius: 6px; padding: 1rem; }
+.mnf-field { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+.mnf-field label { font-weight: 700; }
+.mnf-field .form-element { width: 100%; box-sizing: border-box; min-height: 2.75rem; }
+.mnf-checks { border: 0; padding: 0; margin: 0; }
+.mnf-chk { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; }
+.mnf-chk input { width: 1.375rem; height: 1.375rem; margin: 0; }
+.mnf-chk label { font-weight: 400 !important; margin: 0; }
+.mnf-btns { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .5rem; }
+.mnf-btns .button { margin: 0; }
+.mnf-count { margin: .875rem 0 .5rem; font-weight: 600; }
+.mnf-tablewrap { overflow-x: auto; max-width: 100%; }
+.mnf-tablewrap:focus-visible { outline: 3px solid #003ecc; outline-offset: 2px; }
+table.mnf-table { width: 100%; border-collapse: collapse; font-size: .95rem; margin: 0; background: #fff; }
+table.mnf-table th, table.mnf-table td { text-align: left; padding: .625rem .75rem; border-bottom: 1px solid #dedfe4; vertical-align: top; }
+table.mnf-table thead th { background: #f3f4f9; color: #232429; border-bottom: 2px solid #8e929c; }
+table.mnf-table code { font-size: .92rem; color: inherit; overflow-wrap: anywhere; word-break: break-all; }
+table.mnf-table .button { margin: 0; white-space: nowrap; }
+.mnf-url { max-width: 28ch; }
+.mnf-refs { list-style: none; margin: 0; padding: 0; }
+.mnf-refs li { margin: 0 0 .25rem; overflow-wrap: anywhere; }
+.mnf-meta { font-size: .875rem; color: #545560; }
+a.mnf-meta { color: #003ecc; }
+.mnf-ref { display: inline-block; font-size: .78rem; font-weight: 700; border-radius: 99px; padding: 0 .5rem; margin-left: .375rem; vertical-align: middle; white-space: nowrap; }
+.mnf-ref--internal { background: #e3f1f4; color: #00505e; box-shadow: inset 0 0 0 1px var(--meck-county-2020-teal, #00768a); }
+.mnf-ref--external { background: #f1edf9; color: #3b2a6b; box-shadow: inset 0 0 0 1px #5b4a8a; }
+.mnf-ref--none { background: #eee; color: #3d3d3d; box-shadow: inset 0 0 0 1px #777; }
+.mnf-tag { display: inline-block; font-size: .78rem; font-weight: 700; border-radius: 99px; padding: 0 .5rem; margin-top: .25rem; color: #1b1b1b; background: #f3f4f9; box-shadow: inset 0 0 0 1px #777; }
+.mnf-tag--fixed { background: #e9f4cc; box-shadow: inset 0 0 0 1px #5b7a00; }
+.mnf-tag--ignored { background: #eee; }
+.mnf-detail__h code { font-size: 1.05em; overflow-wrap: anywhere; }
+.mnf-detail__h .mnf-tag { vertical-align: middle; margin-left: .5rem; }
+.mnf-back { margin: 0 0 .5rem; }
+.mnf-none { padding: .75rem 1rem; background: #f3f4f9; border-radius: 6px; }
+.mnf-det { display: grid; grid-template-columns: 2fr 3fr; gap: 1.5rem; margin-top: 1.125rem; align-items: start; }
+.mnf-det > * { min-width: 0; }
+.mnf-panel { background: #fff; border: 1px solid #dedfe4; border-radius: 6px; padding: 1rem 1.125rem; margin: 0 0 1.125rem; }
+.mnf-admin .mnf-panel h2 { font-size: 1.2rem; margin: 0 0 .625rem; }
+.mnf-cmts { list-style: none; margin: 0; padding: 0; }
+.mnf-cmt { border-left: 4px solid var(--meck-county-2020-teal, #00768a); padding: .375rem .75rem; margin: 0 0 .75rem; background: #f7fafb; }
+.mnf-cmt p { margin: 0; overflow-wrap: anywhere; }
+.mnf-scrub { background: #fff4d6; color: #5c4400; border: 1px solid #8a6a00; border-radius: 3px; padding: 0 .25rem; font-size: .85rem; font-weight: 700; }
+.mnf-redir .form-item { margin-top: 0; }
+.mnf-redir input[readonly] { background: #f3f4f9; }
+.mnf-actions .form-actions { display: flex; flex-wrap: wrap; gap: .625rem; margin: .5rem 0 0; }
+.mnf-actions .form-actions > * { margin: 0; }
+.mnf-notice { background: #e7f6f8; border-left: 6px solid var(--meck-county-2020-teal, #00768a); padding: .625rem .875rem; border-radius: 0 6px 6px 0; margin: 0 0 1rem; max-width: 75ch; }
+@media (max-width: 1000px) {
+  .mnf-det { grid-template-columns: 1fr; }
+  .mnf-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mnf-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .mnf-filters { grid-template-columns: 1fr; }
+  table.mnf-table th, table.mnf-table td { padding: .5rem .375rem; }
+}
+@media (forced-colors: active) {
+  .mnf-ref, .mnf-tag, .mnf-scrub { border: 1px solid CanvasText; }
+}

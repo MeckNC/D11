@@ -1,0 +1,8 @@
+{% include '@molecules/person-info/person-info.twig' with {
+    email: content['#email'],
+    phoneNumber: content['#phoneNumber'],
+    officeLocation: content['#officeLocation'],
+    officeHours: content['#officeHours'],
+    image: content['#image'],
+    socialIcons: content['#socialIcons'],
+} only %}

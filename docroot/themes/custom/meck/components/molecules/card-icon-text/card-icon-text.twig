@@ -1,0 +1,14 @@
+<div class="icon-text">
+  <div class="icon-text--content">
+    <a href="{{link.link.url}}" {{ link.target? 'target='~link.target }}>
+      <div class="icon-text__card bg-meckco-color-white">
+        <div class="icon-text__card-icon">
+          {% include '@atoms/icon/icon-fa/icon-fa.twig' with icon only %}
+        </div>
+        <div class="icon-text__card-body meckco-highlight {{ highlight }}">
+          {{link.link.title}}
+        </div>
+      </div>
+    </a>
+  </div>
+</div>

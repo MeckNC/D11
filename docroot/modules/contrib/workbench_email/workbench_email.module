@@ -1,0 +1,83 @@
+<?php
+
+/**
+ * @file
+ * Provides main module functions.
+ */
+
+use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\workbench_email\Hook\WorkbenchEmailHooks;
+use Drupal\content_moderation\Entity\ContentModerationState;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Hook\Attribute\LegacyModuleImplementsAlter;
+
+/**
+ * Implements hook_help().
+ */
+#[LegacyHook]
+function workbench_email_help($route_name, RouteMatchInterface $route_match) {
+  return \Drupal::service(WorkbenchEmailHooks::class)->help($route_name, $route_match);
+}
+
+/**
+ * Implements hook_mail().
+ */
+#[LegacyHook]
+function workbench_email_mail($key, &$message, $params) {
+  \Drupal::service(WorkbenchEmailHooks::class)->mail($key, $message, $params);
+}
+
+/**
+ * Implements hook_entity_update().
+ */
+#[LegacyHook]
+function workbench_email_entity_update(EntityInterface $entity) {
+  \Drupal::service(WorkbenchEmailHooks::class)->processIfModerated($entity);
+}
+
+/**
+ * Implements hook_entity_insert().
+ */
+#[LegacyHook]
+function workbench_email_entity_insert(EntityInterface $entity) {
+  \Drupal::service(WorkbenchEmailHooks::class)->processIfModerated($entity);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_insert().
+ *
+ * @todo Remove when https://www.drupal.org/project/drupal/issues/2873287 is in.
+ */
+#[LegacyHook]
+function workbench_email_content_moderation_state_insert(ContentModerationState $entity) {
+  \Drupal::service(WorkbenchEmailHooks::class)->workbenchEmailContentModerationEventShim($entity);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_update().
+ *
+ * @todo Remove when https://www.drupal.org/project/drupal/issues/2873287 is in.
+ */
+#[LegacyHook]
+function workbench_email_content_moderation_state_update(ContentModerationState $entity) {
+  \Drupal::service(WorkbenchEmailHooks::class)->workbenchEmailContentModerationEventShim($entity);
+}
+
+/**
+ * Implements hook_module_implements_alter().
+ *
+ * @todo Remove when we only support 11.2+.
+ *
+ * @phpstan-ignore-next-line
+ */
+#[LegacyModuleImplementsAlter]
+function workbench_email_module_implements_alter(array &$implementations, string $hook): void {
+  // Move entity_insert and entity_update hook implementations to come after
+  // content_moderation.
+  if ($hook === 'entity_insert' || $hook === 'entity_update') {
+    $group = $implementations['workbench_email'];
+    unset($implementations['workbench_email']);
+    $implementations['workbench_email'] = $group;
+  }
+}

@@ -1,0 +1,17 @@
+<div class="image-cta">
+  <div class="usa-card__container image-cta__container bg-meckco-color-white">
+    <div class="service-image">
+        {% set image = image.0 ? image|merge({rendered: image.0}) : image %}
+        {% include '@atoms/image/image.twig' with image only %}
+    </div>
+    <header class="usa-card__header">
+      {% include '@atoms/subheading/subheading.twig' with {heading: 5, text: title, classNames: 'serviceHeader'} only %}
+    </header>
+    <div class="usa-card__body">
+      {% include '@atoms/text/text.twig' with {text: details} only %}
+    </div>
+    <div class="usa-card__footer serviceBtn">
+        {% include '@atoms/link/button-link/button-link.twig' with {link: button.link, target: button.target, buttonStyle:'outline'} only %}
+    </div>
+  </div>
+</div>

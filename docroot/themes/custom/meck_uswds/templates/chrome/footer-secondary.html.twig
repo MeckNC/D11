@@ -1,0 +1,15 @@
+{#
+/**
+ * @file
+ * Footer secondary row: the copyright line and the secondary footer links.
+ *
+ * The markup is the meck_uswds:meck_footer_secondary Single Directory
+ * Component (components/meck_footer_secondary), which Drupal Canvas also
+ * places. This template only renders it with the variable the two
+ * footer-secondary block templates pass:
+ * - links: Slot (rendered markup).
+ */
+#}
+{{ include('meck_uswds:meck_footer_secondary', {
+  links: links ?? '',
+}, with_context = false) -}}

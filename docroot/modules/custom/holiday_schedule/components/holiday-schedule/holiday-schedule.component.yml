@@ -1,0 +1,54 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Holiday and closure schedule
+status: stable
+description: 'Service status for each holiday: a table on wide screens, cards on narrow ones, an automatic status key and an optional callout. No JavaScript.'
+props:
+  type: object
+  required: [id, caption, services, rows]
+  properties:
+    id: { type: string }
+    heading: { type: string }
+    heading_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    heading_classes: { type: string, description: 'Subheading atom classes from HeadingSettingsTrait::headingProps().' }
+    sub_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    tag: { type: string }
+    summary: { type: string, description: 'Filtered HTML.' }
+    callout_heading: { type: string }
+    callout_body: { type: string, description: 'Filtered HTML.' }
+    callout_icon: { type: string, enum: ['none', 'trash', 'info', 'calendar'] }
+    caption: { type: string }
+    first_column: { type: string }
+    services: { type: array, items: { type: string } }
+    rows:
+      type: array
+      items:
+        type: object
+        properties:
+          name: { type: string }
+          date: { type: string }
+          datetime: { type: string }
+          end_datetime: { type: string }
+          note: { type: string }
+          cells:
+            type: array
+            items:
+              type: object
+              properties:
+                service: { type: string }
+                status: { type: string }
+                icon: { type: string }
+                text: { type: string }
+    legend:
+      type: array
+      items:
+        type: object
+        properties:
+          status: { type: string }
+          icon: { type: string }
+          text: { type: string }
+    empty_text: { type: string }
+    calendar_text: { type: string }
+    calendar_url: { type: string }
+    calendar_info: { type: string }
+    note: { type: string }
+    background: { type: string, enum: ['faded-purple', 'white', 'none'] }

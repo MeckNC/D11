@@ -1,0 +1,110 @@
+.meckco-accordion {
+  display: flex;
+  justify-content: center;
+  text-align: center;
+
+  &-content {
+    padding-top: px-to-rem(60);
+    padding-bottom: px-to-rem(94);
+  }
+
+  &__header {
+    h3 {
+      margin-top: 0;
+      margin-bottom: 0;
+      letter-spacing: 0.32px;
+
+      @include at-media-max('desktop') {
+        color: $theme-color-primary;
+        font-size: px-to-rem(28);
+        line-height: px-to-rem(36);
+        letter-spacing: 0.28px;
+      }
+    }
+  }
+
+  .meckco-highlight {
+    @include highlight-below($width: 50%, $height: 3px, $gap: px-to-rem(28));
+
+    &:before {
+      width: 50%;
+      max-width: px-to-rem(126);
+      border-radius: px-to-rem(12);
+      bottom: px-to-rem(-20);
+    }
+  }
+
+  .usa-accordion {
+    text-align: left;
+    padding-top: px-to-rem(16);
+
+    &__button {
+      position: relative;
+      display: flex;
+      align-items: center;
+      border-radius: px-to-rem(8);
+      background-color: white;
+      letter-spacing: 0.2px;
+      color: #333333;
+      font-size: px-to-rem(20);
+      line-height: px-to-rem(28);
+      padding-right: 69px;
+
+      @include at-media-max('desktop') {
+        color: $theme-color-primary;
+        font-size: px-to-rem(16);
+        line-height: px-to-rem(28);
+        letter-spacing: 0.16px;
+      }
+
+      &:hover {
+        background-color: white;
+      }
+
+      &:after {
+        @include svg-img-filter--poppy-red;
+        content: '';
+        width: px-to-rem(40);
+        height: px-to-rem(40);
+        background-size: px-to-rem(40);
+        position: absolute;
+        right: 20px;
+      }
+
+      &[aria-expanded='false'] {
+        background-image: none;
+        border: 1px solid $theme-color-base-light;
+
+        &:after {
+          @include add-background-svg('usa-icons/expand_more');
+        }
+      }
+
+      &[aria-expanded='true'] {
+        background-image: none;
+        border-top: 1px solid $theme-color-base-light;
+        border-left: 1px solid $theme-color-base-light;
+        border-right: 1px solid $theme-color-base-light;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+
+        &:after {
+          @include add-background-svg('usa-icons/expand_less');
+
+        }
+      }
+    }
+
+    &__content {
+      border-left: 1px solid $theme-color-base-light;
+      border-bottom: 1px solid $theme-color-base-light;
+      border-right: 1px solid $theme-color-base-light;
+      border-bottom-left-radius: 8px;
+      border-bottom-right-radius: 8px;
+
+      &.usa-prose > p {
+        max-width: 100%;
+      }
+    }
+  }
+}

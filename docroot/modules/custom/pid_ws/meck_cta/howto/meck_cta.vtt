@@ -1,0 +1,120 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:06.422
+In the next couple of minutes, I'll show
+you how to set up the CTA cards block:
+
+3
+00:00:06.422 --> 00:00:10.584
+the layout, each card's words and link,
+its icon, and its colors.
+
+4
+00:00:11.933 --> 00:00:13.130
+Start with Layout.
+
+5
+00:00:13.330 --> 00:00:16.998
+Pick one, two, or three cards per row.
+
+6
+00:00:17.198 --> 00:00:22.134
+The cards fill the section they're in, and
+on phones they stack into one column.
+
+7
+00:00:22.334 --> 00:00:24.937
+Then pick the heading level that fits the
+page.
+
+8
+00:00:26.267 --> 00:00:31.080
+Each card needs a heading and button text,
+plus a short line if you like.
+
+9
+00:00:31.280 --> 00:00:36.567
+Make the button say where it goes, like
+Visit Human Resources, not click here.
+
+10
+00:00:37.933 --> 00:00:39.593
+Next, add the link.
+
+11
+00:00:39.793 --> 00:00:43.528
+The whole card goes there, so people can
+click anywhere on it.
+
+12
+00:00:43.728 --> 00:00:48.492
+Screen readers hear the heading and the
+button text as one link.
+
+13
+00:00:49.867 --> 00:00:51.988
+The icon is optional.
+
+14
+00:00:52.188 --> 00:00:56.601
+Type a Font Awesome icon name, like
+briefcase, and pick a style.
+
+15
+00:00:56.801 --> 00:01:00.248
+Icons are decorative, so screen readers
+skip them.
+
+16
+00:01:01.600 --> 00:01:05.358
+Under colors, pick the background, the
+trim down the left edge,
+
+17
+00:01:05.358 --> 00:01:07.835
+and the button from the county palette.
+
+18
+00:01:08.035 --> 00:01:12.342
+The text turns white or dark on its own,
+so it's always easy to read,
+
+19
+00:01:12.342 --> 00:01:15.737
+and colors that wouldn't be readable
+aren't offered.
+
+20
+00:01:17.067 --> 00:01:19.915
+Add more cards the same way, up to six.
+
+21
+00:01:20.115 --> 00:01:22.215
+Use Position to change the order.
+
+22
+00:01:22.415 --> 00:01:24.972
+To remove a card, just clear its fields.
+
+23
+00:01:26.333 --> 00:01:28.753
+Save the block, and check the page.
+
+24
+00:01:28.953 --> 00:01:33.776
+The cards line up, with the buttons at the
+bottom, and the whole card is clickable.
+
+25
+00:01:33.976 --> 00:01:34.586
+That's it.
+
+26
+00:01:34.786 --> 00:01:36.709
+Your call to action cards are ready.
+

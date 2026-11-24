@@ -1,0 +1,167 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:03.195
+In the next couple of minutes,
+
+3
+00:00:03.195 --> 00:00:06.271
+I'll show you how to add a Tournament
+Bracket to a page,
+
+4
+00:00:06.271 --> 00:00:09.113
+point it at a tournament, and check how it
+looks.
+
+5
+00:00:10.467 --> 00:00:14.085
+On the Layout tab, choose Add block where
+you want it to go.
+
+6
+00:00:14.285 --> 00:00:17.945
+Type Tournament in the filter box, and
+pick Tournament Bracket.
+
+7
+00:00:19.267 --> 00:00:22.157
+Title and intro is already open.
+
+8
+00:00:22.357 --> 00:00:23.872
+Leave the title empty.
+
+9
+00:00:24.072 --> 00:00:27.290
+The help says empty: the tournament name.
+
+10
+00:00:27.490 --> 00:00:32.400
+Keep the heading level at H 2, leave
+display heading style as it is,
+
+11
+00:00:32.400 --> 00:00:37.748
+leave highlight at none, and leave text
+align center and no heading off.
+
+12
+00:00:37.948 --> 00:00:42.946
+Admin label is for editors only, and it
+stays at Tournament Bracket.
+
+13
+00:00:44.267 --> 00:00:47.900
+Then, under Tournament, start typing the
+name and
+
+14
+00:00:47.900 --> 00:00:51.979
+pick EXAMPLE 2026 Fall Men's B Basketball
+Tournament.
+
+15
+00:00:52.179 --> 00:00:57.259
+Teams, seeds, and scores are managed under
+Tournaments, not in this form.
+
+16
+00:00:58.600 --> 00:01:01.175
+Under What to show, all 8 boxes stay on:
+
+17
+00:01:01.175 --> 00:01:04.137
+the Next up and Champion cards, scores,
+seeds,
+
+18
+00:01:04.137 --> 00:01:07.099
+date and court, a maps link, the Updated
+line,
+
+19
+00:01:07.099 --> 00:01:09.760
+and the How to read the bracket legend.
+
+20
+00:01:09.960 --> 00:01:12.780
+On a phone, visitors get round buttons;
+
+21
+00:01:12.780 --> 00:01:16.402
+on a wide screen every round shows side by
+side.
+
+22
+00:01:16.602 --> 00:01:19.738
+Accent color is Poppy red in this example.
+
+23
+00:01:19.938 --> 00:01:25.008
+Accent colors apply to bars and icons
+only, never behind text.
+
+24
+00:01:26.333 --> 00:01:31.273
+Collapsible and Hide this component from
+visitors stay at their defaults.
+
+25
+00:01:31.473 --> 00:01:35.054
+When you're done, choose Add block, and
+check the preview.
+
+26
+00:01:35.254 --> 00:01:40.009
+You'll see the Next up card for Semifinal
+1, Game 5, the legend,
+
+27
+00:01:40.009 --> 00:01:44.839
+and the Quarterfinals, Semifinals, Final,
+and Champion columns.
+
+28
+00:01:45.039 --> 00:01:46.983
+Champion is To be decided.
+
+29
+00:01:48.333 --> 00:01:49.958
+Then choose Save.
+
+30
+00:01:50.158 --> 00:01:52.223
+Saving doesn't publish the page.
+
+31
+00:01:53.600 --> 00:01:55.024
+Now view the page.
+
+32
+00:01:55.224 --> 00:01:59.155
+Here's the heading, the 8-team
+single-elimination line,
+
+33
+00:01:59.155 --> 00:02:03.807
+the Updated line, and the Next up card for
+Semifinal 1, Game 5.
+
+34
+00:02:04.007 --> 00:02:09.714
+Below that, every round shows side by
+side, and Champion is To be decided.
+
+35
+00:02:09.914 --> 00:02:10.524
+That's it.
+
+36
+00:02:10.724 --> 00:02:12.778
+Your Tournament Bracket is ready.
+

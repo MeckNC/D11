@@ -1,0 +1,51 @@
+# Site footer for meck_uswds as a core Single Directory Component, so Drupal
+# Canvas lists it.
+# templates/chrome/site-footer.html.twig (included from page.html.twig) now
+# only includes this component, so it is the one copy of the markup.
+#
+# The rendered regions and blocks page.html.twig passes are slots. logo_url
+# and subscribe_url are plain string props. The footer lockup image is
+# unchanged; logo_url still comes from _meck_uswds_logo_url().
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Site footer
+status: stable
+group: Meck components
+description: 'The site footer: the county lockup, contact details, shared links, social links and the "Stay connected" sign-up panel.'
+libraryDependencies:
+  - meck_uswds/footer-v2
+props:
+  type: object
+  properties:
+    logo_url:
+      type: string
+      format: uri-reference
+      title: Lockup image URL
+      description: 'Optional. The white Mecklenburg County, North Carolina lockup. Defaults to the shipped lockup.'
+      examples:
+        - '/themes/custom/meck_uswds/images/mecknc-logo-lockup-white.svg'
+    subscribe_url:
+      type: string
+      format: uri-reference
+      title: Sign-up link
+      description: 'Optional. Where the "Sign up" link goes. Defaults to the site subscribe page.'
+      examples:
+        - '/subscribe'
+slots:
+  footer_about:
+    title: About
+    description: 'Optional. Footer about region, shown in the contact panel after the offices.'
+  footer_offices:
+    title: Offices
+    description: 'Optional. Office contact details, shown first in the contact panel.'
+  footer_menu:
+    title: Menu
+    description: 'Optional. The shared footer links.'
+  footer_social:
+    title: Social links
+    description: 'Optional. Social media links, shown under the lockup.'
+  footer_right:
+    title: Right column
+    description: 'Optional. Extra content shown under the sign-up panel.'
+  footer_secondary:
+    title: Secondary
+    description: 'Optional. The footer secondary row, such as the copyright line.'

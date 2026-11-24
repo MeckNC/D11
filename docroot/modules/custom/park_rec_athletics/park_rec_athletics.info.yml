@@ -1,0 +1,12 @@
+name: 'Park and Rec Athletics'
+type: module
+description: 'Shared base for Park and Recreation athletics: sports, age groups, seasons, regions and facilities as taxonomy vocabularies, the Athletics admin menu, Schedules & results, the Park and Rec Athletics Settings page, and per-person scorekeeper limits. Its submodules League Schedule & Standings and Tournament Bracket ship in the same folder.'
+package: 'Mecklenburg Components'
+core_version_requirement: ^10.3 || ^11
+version: '1.3.4'
+configure: park_rec_athletics.settings
+dependencies:
+  - drupal:taxonomy
+  - drupal:options
+  - drupal:datetime
+  - drupal:user

@@ -1,0 +1,24 @@
+/* TEST ONLY. County colors: navy #001e62, teal #00768a, ink #1b1b1b, focus #2491ff. */
+.rht { color: #1b1b1b; max-width: 1400px; }
+.rht__note { background: #e7f6f8; border-left: 6px solid #00768a; padding: 0.75rem 1rem; }
+.rht__picker { border: 1px solid #71767a; border-radius: 8px; padding: 0.5rem 1rem 0.75rem; margin: 1rem 0 0.5rem; }
+.rht__picker legend { font-weight: 700; padding: 0 0.25rem; }
+.rht__radio { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0.25rem 1.5rem 0.25rem 0; min-height: 44px; }
+.rht__radio input { width: 1.25rem; height: 1.25rem; accent-color: #001e62; margin: 0; }
+.rht .rht__radio input:focus-visible, .rht__radio input:focus, .rht__play:focus-visible, .rht iframe:focus-visible, .rht video:focus-visible { outline: 3px solid #2491ff; outline-offset: 3px; }
+.rht__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+@media (max-width: 760px) { .rht__grid { grid-template-columns: 1fr; } }
+.rht__col { min-width: 0; }
+.rht__col h2 { margin: 0.5rem 0; color: #001e62; }
+.rht__frame { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; }
+.rht__frame iframe, .rht__frame video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+.rht__poster { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #001e62, #211746); }
+.rht__poster[hidden] { display: none; }
+.rht__play { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 64px; padding: 0.75rem 1.5rem; font-size: 1.25rem; font-weight: 700; color: #001e62; background: #fff; border: 3px solid #fff; border-radius: 999px; cursor: pointer; }
+.rht__play:hover { background: #e7f6f8; text-decoration: underline; }
+.rht__play:focus-visible { outline-color: #fff; box-shadow: 0 0 0 6px #2491ff; }
+.rht__play[disabled] { color: #565c65; cursor: not-allowed; text-decoration: none; }
+.rht__message:empty, .rht__status:empty { display: none; }
+.rht__message, .rht__status { margin: 0.5rem 0; padding: 0.5rem 0.75rem; background: #fff6e5; border-left: 6px solid #8a5300; }
+.rht__diag { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9rem; margin: 0.5rem 0 0; color: #1b1b1b; overflow-wrap: anywhere; }
+.rht__diag-label { font-weight: 700; }

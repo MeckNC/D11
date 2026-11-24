@@ -1,0 +1,167 @@
+{#
+/**
+ * @file
+ * Project status tracker. Works without JavaScript.
+ *
+ * 1.1.0: documents come from the Media Library (file type, size and Updated
+ * date read from the file or Acquia DAM) and can be grouped by phase; a
+ * phase with documents links to its group.
+ *
+ * 1.2.0: document lists fold (Documents at page load: Open or Closed). The
+ * only JavaScript is js/collapse.js; without it every list shows.
+ */
+#}
+{% set hid = id ~ '-h' %}
+{% set n = phases|length %}
+{% set side = facts or image %}
+{% set main = updates or documents %}
+<section{{ attributes.addClass('pst', 'pst--bg-' ~ (background ?: 'faded-purple'), background == 'faded-purple' ? 'bg-meckco-color-faded-purple')|without('id') }} id="{{ id }}"{% if bar_style %} style="{{ bar_style }}"{% endif %} aria-labelledby="{{ hid }}">
+  <div class="pst__wrap">
+    <div class="pst__head{{ 'meckco-heading-text-align--center' in heading_classes ? ' pst__head--center' }}">
+      <{{ heading_level }} id="{{ hid }}" class="pst__title{{ heading_classes ? ' ' ~ heading_classes }}">{{ heading }}</{{ heading_level }}>
+      {% if tag %}<span class="pst__tag">{{ tag }}</span>{% endif %}
+    </div>
+    {% if summary %}<div class="pst__summary">{{ summary|raw }}</div>{% endif %}
+    {% if badge %}
+      <p class="pst__badge"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 16 16"><path d="M2 13h12v1.5H2zM4 6l4-4 4 4v6H4z" fill="currentColor"/></svg>{{ 'Phase: @name'|t({'@name': badge}) }}</p>
+    {% endif %}
+
+    {% if phases %}
+      <section class="pst-panel pst-phases" aria-labelledby="{{ hid }} {{ id }}-phases">
+        <{{ panel_level }} id="{{ id }}-phases" class="pst-panel__h">{{ phases_heading }}</{{ panel_level }}>
+        <ol class="pst-steps{{ n > 6 ? ' pst-steps--many' }}" style="--pst-n: {{ n }}">
+          {% for p in phases %}
+            <li class="pst-step is-{{ p.status }}"{% if p.status == 'current' %} aria-current="step"{% endif %}>
+              <span class="pst-step__dot" aria-hidden="true">
+                {%- if p.status == 'done' -%}
+                  <svg width="22" height="22" viewBox="0 0 16 16" focusable="false"><path d="M6.2 11.6L2.6 8l1.2-1.2 2.4 2.4 6-6L13.4 4.4z" fill="currentColor"/></svg>
+                {%- elseif p.status == 'current' -%}
+                  <svg width="22" height="22" viewBox="0 0 16 16" focusable="false"><circle cx="8" cy="8" r="5" fill="currentColor"/></svg>
+                {%- else -%}{{ loop.index }}{%- endif -%}
+              </span>
+              <span class="pst-step__name">{{ p.name }}</span>
+              <span class="pst-step__state">
+                {%- if p.status == 'done' -%}<span aria-hidden="true">✓ </span>{{ 'Completed'|t }}
+                {%- elseif p.status == 'current' -%}<span aria-hidden="true">● </span>{{ 'Current phase'|t }}
+                {%- else -%}{{ 'Upcoming'|t }}{%- endif -%}
+              </span>
+              {% if p.date_text %}<span class="pst-step__date">{{ p.date_text }}</span>{% endif %}
+              {% if p.docs %}<a class="pst-step__docs" href="#{{ id }}-docs-{{ p.key }}">{{ p.docs == 1 ? '1 document'|t : '@count documents'|t({'@count': p.docs}) }}<span class="pst-vh">: {{ p.name }}</span></a>{% endif %}
+            </li>
+          {% endfor %}
+        </ol>
+      </section>
+    {% endif %}
+
+    {% if main or side %}
+      <div class="pst__grid{{ not (main and side) ? ' pst__grid--single' }}">
+        {% if main %}
+          <div class="pst__col">
+            {% if updates %}
+              <section class="pst-panel" aria-labelledby="{{ hid }} {{ id }}-upd">
+                <{{ panel_level }} id="{{ id }}-upd" class="pst-panel__h">{{ updates_heading }}</{{ panel_level }}>
+                <ul class="pst-updates">
+                  {% for u in updates %}
+                    <li>
+                      <time datetime="{{ u.date }}">{{ u.date_display }}</time>
+                      <{{ item_level }} class="pst-updates__title">{{ u.title }}</{{ item_level }}>
+                      {% if u.text or u.link_url %}
+                        <p>{{ u.text|nl2br }}{% if u.link_url %}{{ u.text ? ' ' }}<a href="{{ u.link_url }}">{{ u.link_text }}</a>{% endif %}</p>
+                      {% endif %}
+                    </li>
+                  {% endfor %}
+                </ul>
+              </section>
+            {% endif %}
+            {% if documents %}
+              {#
+                1.2.0: each phase's list folds (league_schedule week pattern).
+                The toggle starts as a <span> in the heading; js/collapse.js
+                turns it into a <button> (aria-expanded, aria-controls) and
+                folds the list when "Documents at page load" is Closed.
+                Without JavaScript the headings stay plain and every list
+                shows. With no phase groups, the panel heading is the toggle.
+              #}
+              {% set single = documents|length == 1 and not documents[0].heading %}
+              {% set chevron %}<span class="pst-ico pst-ico--chevron" aria-hidden="true">
+                {%- if fa -%}<i class="meckco-fa-icon fa-solid fa-chevron-down"></i>
+                {%- else -%}<svg focusable="false" width="24" height="24" viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z" fill="currentColor"/></svg>{%- endif -%}
+              </span>{% endset %}
+              <section class="pst-panel pst-docs-panel{{ single ? ' pst-fold pst-fold--single' }}" aria-labelledby="{{ hid }} {{ id }}-docs"{% if single %} data-pst-fold{% if docs_collapsed %} data-pst-collapsed{% endif %}{% endif %}>
+                {% if single %}
+                  {% set count = documents[0].items|length %}
+                  <{{ panel_level }} id="{{ id }}-docs" class="pst-panel__h pst-fold__title"><span class="pst-fold__toggle" data-pst-toggle data-pst-controls="{{ id }}-docs-list"><span class="pst-fold__text"><span class="pst-fold__label">{{ docs_heading }}</span><span class="pst-vh">, </span><span class="pst-fold__count">{{ 'Documents (@count)'|t({'@count': count}) }}</span></span>{{ chevron }}</span></{{ panel_level }}>
+                {% else %}
+                  <{{ panel_level }} id="{{ id }}-docs" class="pst-panel__h">{{ docs_heading }}</{{ panel_level }}>
+                {% endif %}
+                {% for g in documents %}
+                  <div class="pst-docs-group{{ not single ? ' pst-fold' }}{{ g.current ? ' pst-fold--current' }}" id="{{ id }}-docs-{{ g.key }}"{% if not single %} data-pst-fold{% if docs_collapsed %} data-pst-collapsed{% endif %}{% endif %}>
+                    {% if g.heading %}<{{ item_level }} id="{{ id }}-docs-{{ g.key }}-h" class="pst-docs-group__h pst-fold__title"><span class="pst-fold__toggle" data-pst-toggle data-pst-controls="{{ id }}-docs-{{ g.key }}-list"><span class="pst-fold__text"><span class="pst-fold__label">{{ g.heading }}</span><span class="pst-vh">, </span><span class="pst-fold__count">{{ 'Documents (@count)'|t({'@count': g.items|length}) }}</span>{% if g.current %} <span class="pst-fold__badge">{{ 'Current phase'|t }}</span>{% endif %}</span>{{ chevron }}</span></{{ item_level }}>{% endif %}
+                    <div class="pst-fold__panel" id="{{ id }}-docs-{{ single ? 'list' : g.key ~ '-list' }}" data-pst-panel>
+                    <ul class="pst-docs">
+                      {% for d in g.items %}
+                        {% set extra = [d.type, d.size]|filter(v => v)|join(', ') %}
+                        <li class="pst-doc pst-doc--{{ d.family }}">
+                          <span class="pst-doc__icon" aria-hidden="true">
+                            {%- if fa -%}<i class="meckco-fa-icon fa-solid fa-{{ d.icon }}"></i>
+                            {%- else -%}<svg focusable="false" width="20" height="20" viewBox="0 0 16 16"><path d="M3 1h7l3 3v11H3zM10 1v3h3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>{%- endif -%}
+                          </span>
+                          <span class="pst-doc__body">
+                            <a class="pst-doc__link" href="{{ d.url }}">{{ d.title }}{% if extra %}<span class="pst-vh"> ({{ extra }})</span>{% endif %}</a>
+                            {% if extra or d.date %}
+                              <span class="pst-doc__meta">
+                                {%- if extra %}<span class="pst-doc__badge" aria-hidden="true">{{ [d.type, d.size]|filter(v => v)|join(' · ') }}</span>{% endif -%}
+                                {%- if d.date %}<span class="pst-doc__date">{{ 'Updated'|t }} <time datetime="{{ d.date }}">{{ d.date_display }}</time></span>{% endif -%}
+                              </span>
+                            {% endif %}
+                          </span>
+                        </li>
+                      {% endfor %}
+                    </ul>
+                    </div>
+                  </div>
+                {% endfor %}
+              </section>
+            {% endif %}
+          </div>
+        {% endif %}
+        {% if side %}
+          <div class="pst__col">
+            {% if facts %}
+              <section class="pst-panel" aria-labelledby="{{ hid }} {{ id }}-facts">
+                <{{ panel_level }} id="{{ id }}-facts" class="pst-panel__h">{{ facts_heading }}</{{ panel_level }}>
+                <dl class="pst-facts">
+                  {% for f in facts %}
+                    <div class="pst-facts__row">
+                      <dt>{{ f.label }}</dt>
+                      <dd>
+                        {%- for line in f.lines %}<span class="pst-facts__line">{{ line }}</span>{% endfor -%}
+                        {%- for l in f.links %}<a class="pst-facts__line" href="{{ l.url }}">{{ l.text }}</a>{% endfor -%}
+                      </dd>
+                    </div>
+                  {% endfor %}
+                </dl>
+              </section>
+            {% endif %}
+            {% if image %}
+              <figure class="pst-panel pst-figure">
+                <img src="{{ image.src }}"{% if image.srcset %} srcset="{{ image.srcset }}" sizes="(min-width: 960px) 360px, 100vw"{% endif %} alt="{{ image.alt }}"{% if image.width %} width="{{ image.width }}"{% endif %}{% if image.height %} height="{{ image.height }}"{% endif %} loading="lazy" decoding="async">
+                {% if image_caption or image_link_url %}
+                  <figcaption>{{ image_caption }}{% if image_link_url %}{{ image_caption ? ' ' }}<a href="{{ image_link_url }}">{{ image_link_text }}</a>{% endif %}</figcaption>
+                {% endif %}
+              </figure>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if last_updated or note %}
+      <p class="pst__note">
+        {%- if note %}{{ note }}{% endif -%}
+        {%- if note and last_updated %} <span aria-hidden="true">·</span> {% endif -%}
+        {%- if last_updated %}{{ 'Last updated:'|t }} <time datetime="{{ last_updated }}">{{ last_updated_display }}</time>{% endif -%}
+      </p>
+    {% endif %}
+  </div>
+</section>

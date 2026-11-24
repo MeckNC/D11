@@ -1,0 +1,139 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:03.280
+In the next couple of minutes,
+
+3
+00:00:03.280 --> 00:00:06.977
+I'll show you how to add a Responsive
+YouTube gallery to a page,
+
+4
+00:00:06.977 --> 00:00:09.150
+fill it in, and check how it looks.
+
+5
+00:00:10.467 --> 00:00:14.085
+On the Layout tab, choose Add block where
+you want it to go.
+
+6
+00:00:14.285 --> 00:00:17.406
+Type Responsive YouTube gallery in the
+filter box,
+
+7
+00:00:17.406 --> 00:00:19.803
+and pick Responsive YouTube gallery.
+
+8
+00:00:21.133 --> 00:00:24.534
+Title and intro is already open at the
+top.
+
+9
+00:00:24.734 --> 00:00:27.948
+This example uses the heading Example
+videos,
+
+10
+00:00:27.948 --> 00:00:30.597
+and keeps the heading level at H 2.
+
+11
+00:00:31.867 --> 00:00:34.991
+Video source stays on Pick videos one by
+one.
+
+12
+00:00:35.191 --> 00:00:40.899
+Length and the CC badge fill in only with
+a working YouTube API key.
+
+13
+00:00:41.099 --> 00:00:45.479
+A note at the top of the form explains
+when YouTube can't be reached.
+
+14
+00:00:46.800 --> 00:00:48.728
+Add each video one by one.
+
+15
+00:00:48.928 --> 00:00:51.688
+Paste the YouTube link, and type a title.
+
+16
+00:00:51.888 --> 00:00:54.250
+That's what visitors and screen readers
+hear.
+
+17
+00:00:54.450 --> 00:00:57.166
+This example adds two videos.
+
+18
+00:00:59.133 --> 00:01:05.353
+Under Gallery settings, this example stays
+on a grid, and videos play in a dialog.
+
+19
+00:01:05.553 --> 00:01:11.117
+Descriptions, length, and the CC label
+stay on, and tags stay off.
+
+20
+00:01:11.317 --> 00:01:17.720
+Video titles stay at heading level 3, and
+captions turn on when a video starts.
+
+21
+00:01:19.067 --> 00:01:21.688
+Then choose Add block, and check the
+preview.
+
+22
+00:01:21.888 --> 00:01:25.070
+You'll see the heading and two video
+thumbnails,
+
+23
+00:01:25.070 --> 00:01:28.734
+each with a Play button, ready for a
+visitor to open.
+
+24
+00:01:30.067 --> 00:01:32.186
+When you're done, choose Save.
+
+25
+00:01:32.386 --> 00:01:35.173
+Saving the layout doesn't publish the
+page.
+
+26
+00:01:36.533 --> 00:01:37.958
+Now view the page.
+
+27
+00:01:38.158 --> 00:01:41.965
+Here's the gallery, with the heading and
+two videos,
+
+28
+00:01:41.965 --> 00:01:45.116
+ready to play when a visitor chooses one.
+
+29
+00:01:45.316 --> 00:01:45.926
+That's it.
+
+30
+00:01:46.126 --> 00:01:49.062
+Your Responsive YouTube gallery is ready.
+

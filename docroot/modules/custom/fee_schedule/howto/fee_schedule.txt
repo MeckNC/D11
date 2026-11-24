@@ -1,0 +1,29 @@
+How to add and update the Fee schedule component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add a Fee schedule to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Fee schedule in the filter box, and pick Fee schedule.
+
+3. Admin label, Title and intro
+The first field is Admin label, editors only. Open Title and intro, and give the table a short title. Keep the heading level at H 2 unless your page needs something different.
+
+4. Dates, and import
+Under Dates, set when the fees took effect, and when they were last reviewed. You can name the office that keeps them. You can also import from Excel or CSV, by choosing a file or pasting cells.
+
+5. The first fee
+Now the fees. Type a category, like Permits, the same way for every fee in that group. Then the service name, the fee, and an optional unit or note.
+
+6. Add another fee
+Choose Add another fee for each new row. Give the new fee the same category, then its own service name, fee, and unit. You can move a fee up or down, or remove it.
+
+7. Filters, note, and display
+Under Filters, sorting and print, the defaults give visitors a filter box, a category list, sortable columns, and Print. You can add a note or a link under the table. At the bottom, Collapsible and Hide this component from visitors can stay at their defaults.
+
+8. Save
+When you're done, choose Add block, and check the preview. Then choose Save, at the top. You'll see that the layout override has been saved. Saving doesn't publish the page.
+
+9. Check the result
+Now view the page. Here's your fee table, grouped by category, with the dates and the note. Try the filter box. Type a word, and the rows narrow as you go. That's it. Your Fee schedule is ready.
+

@@ -1,0 +1,46 @@
+# Schema for the configuration files of the Meck USWDS theme.
+
+meck_uswds.settings:
+  type: theme_settings
+  label: 'Meck USWDS settings'
+  mapping:
+    meck_accessibility_url:
+      type: string
+      label: 'Accessibility tool link'
+    meck_social:
+      type: mapping
+      label: 'Footer social links'
+      mapping:
+        linkedin:
+          type: string
+          label: 'LinkedIn'
+        x:
+          type: string
+          label: 'X'
+        facebook:
+          type: string
+          label: 'Facebook'
+        instagram:
+          type: string
+          label: 'Instagram'
+        youtube:
+          type: string
+          label: 'YouTube'
+        threads:
+          type: string
+          label: 'Threads'
+    meck_seal_palette:
+      type: string
+      label: 'Seal palette color (meck_colors ref or theme:token)'
+    meck_seal_hex:
+      type: string
+      label: 'Seal custom hex color (overrides the palette color)'
+      constraints:
+        Regex:
+          pattern: '/^(#[0-9a-f]{6})?$/'
+    meck_seal_color:
+      type: string
+      label: 'Seal color in use'
+      constraints:
+        Regex:
+          pattern: '/^#[0-9a-f]{6}$/'

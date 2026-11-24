@@ -1,0 +1,37 @@
+{% extends "@templates/section/card-container/card-container.html.twig" %}
+
+{% block layout_prefix %}
+  <div {{ attributes.addClass('story-grid') }}>
+{% endblock layout_prefix %}
+
+{% block layout_suffix %}
+  </div>
+{% endblock layout_suffix %}
+
+{% set row_one %}
+  {% include "@base/placeholder/_placeholder.twig" with {bgColor: 'secondary-color-cool-gray', place_holder: 'Place holder header'} only %}
+{% endset %}
+
+{% set row_two = [] %}
+{% for i in 1..9 %}
+  {% set c %}
+    {% include "@base/placeholder/_placeholder.twig" with {bgColor: 'primary-color-purple', place_holder: 'Place holder card 1'} only %}
+  {% endset %}
+  {% set row_two = row_two|merge([c|raw]) %}
+{% endfor %}
+
+{% set row_three %}
+  {% include "@base/placeholder/_placeholder.twig" with {bgColor: 'secondary-color-cool-gray', place_holder: 'Place holder footer'} only %}
+{% endset %}
+
+{% set region_attributes = {
+  'row_one': create_attribute(),
+  'row_two': create_attribute(),
+  'row_three': create_attribute(),
+} %}
+
+{% set content = {
+  'row_one': row_one,
+  'row_two': row_two,
+  'row_three': row_three,
+} %}

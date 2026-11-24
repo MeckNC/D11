@@ -1,0 +1,1 @@
+{"total_rows":"4","rows":[{"row":{"site":"A","parameter":"OZONE","aqi":"-5","category":"1"}},{"row":{"site":"A","parameter":"NO2","aqi":"90","category":"2"}},{"row":{"site":"A","parameter":"PM2.5","aqi":"abc","category":"1"}},{"nope":1}]}

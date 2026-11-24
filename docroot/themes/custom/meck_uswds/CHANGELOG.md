@@ -1,0 +1,219 @@
+# Changelog
+
+## 1.0.42
+
+- Stop adding the USWDS accordion button class to Layout Builder, Gin, and admin details summaries, such as Revision information in the Gin sidebar. Gin Layout Builder renders these details without the USWDS accordion wrapper, so USWDS accordion init threw an error and stopped later scripts. The toolbar Save button did nothing and the toolbar stayed loading. Public details and accordions keep USWDS styles.
+- Print the Gin sidebar (Save, Discard, preview toggles, revision fields, and hidden form tokens) before the Layout Builder canvas in the layout form template. A canvas preview with its own form, such as the hero search form, used to end the layout form early. Save then had no form owner and sent no request. CSS still shows the canvas first, and the settings stay docked on the right at desktop widths.
+- Add a Layout Builder-only behavior that gives any sidebar control outside the layout form a `form` attribute that points back to it. The top-bar Save proxy gets this attribute only when its sidebar target is missing.
+
+## 1.0.41
+
+- Stop adding the USWDS checkbox classes to Layout Builder, Gin, and admin switches. These include the Layout Builder Plus Preview Regions and Preview Content toggles, the Gin sidebar switches, and checkboxes in off-canvas block forms such as "Show a feature card." The USWDS box no longer covers the switch labels, and the padded label no longer covers the toolbar Save button. Public views filters and webform checkboxes keep USWDS styles.
+- Add a safety net at all widths that hides the USWDS checkbox box and removes the label padding and white background on those switches.
+
+## 1.0.40
+
+- Run the full-width search hero's gray band to the viewport edges on phones. Below 64em, the component block wrapper that holds the hero drops its 1rem gutter margin. The hero keeps its inner gutter, and other components keep theirs.
+
+## 1.0.39
+
+- Extend public full-width section bands to the viewport edges and allow search pill labels to wrap.
+
+## 1.0.38
+
+- Dock Layout Builder settings on the right at desktop widths and reserve space beside the canvas.
+
+## 1.0.37
+
+- Let Meck sections span the page in Layout Builder and on public pages. The layout module applies the inner margins for contained sections.
+- Dim the viewport below open desktop county and department menus while keeping the header and panel above the dim.
+
+## 1.0.36
+
+- Open the desktop main menu and department menus as a layer over the page, so the page
+  content no longer moves down. Phone menus are unchanged.
+
+## 1.0.35
+
+- Keep the Layout Builder canvas in the main content region. The Gin sidebar holds Save, Discard, preview toggles, and revision settings only.
+
+## 1.0.34
+
+- Show the local main menu on county sites when the header navigation region has no blocks.
+
+## 1.0.33
+
+- Update the department title button and its desktop menu. On phones, the department
+  name appears beside the seal, and the department menu opens from the main menu button.
+
+## 1.0.32
+
+- Use white at 50% opacity for the decorative header and desktop footer dividers.
+- Hide empty leftover Layout Builder sections in CSS as well as in JavaScript.
+
+## 1.0.31
+
+- Suppress legacy title block markup and collapse empty Layout Builder sections.
+
+## 1.0.30 (Nov. 23, 2026)
+
+- Removed the title band summary width cap so the summary spans the full container at every breakpoint.
+
+## 1.0.29 (Nov. 23, 2026)
+
+- Shared the navbar inset with title bands, applied consistent summary weights and added cache tags for the county role.
+
+## 1.0.28 (Nov. 23, 2026)
+
+- Add a link filter with match announcements to the county and combined
+  department and county phone menus.
+
+## 1.0.27 (Nov. 23, 2026)
+
+- Updated title band typography and spacing at the mobile and desktop
+  breakpoints while keeping the title aligned with the header seal.
+
+## 1.0.26 (Nov. 23, 2026)
+
+- Add the MeckNC.gov title and divider beside the seal in one county home link.
+- Place the department title beside the seal on desktop and mobile. Keep the existing desktop disclosure and combined mobile menu.
+
+## 1.0.25 (Nov. 23, 2026)
+
+- Show the node title as the h1 on Meck page full views, with the summary below it. When a Gradient Hero provides the h1, use the hero title.
+
+## 1.0.24 (Nov. 23, 2026)
+
+- Set the desktop gap between the search and accessibility controls to 8 pixels, matching the main navigation.
+- Center the accessibility icon within its hover and keyboard focus rings.
+- Raise official website banner text to 13 pixels on desktop and scale the chevron with the text.
+
+## 1.0.23 (Nov. 23, 2026)
+
+- Render inherited county banner links through the existing banner menu template. Local mode and unavailable or invalid feeds use the site's own banner menu.
+- Regions settings includes a folding how-to panel for `public://meck-regions/how-to.mp4`, with optional `how-to.vtt` captions and `how-to.txt` transcript in the same directory.
+
+## 1.0.22 (Nov. 23, 2026)
+
+- Add a test-source override and a per-site Main menu mode (inherit from the county source, or use this site's own Main navigation). Banner links stay on the local banner-links menu, matching the IDE's live 1.0.18 behavior.
+- Built on the 1.0.21 tree that was rebased onto the IDE's live theme PHP (Popular Searches bar removed; teal removed behind the page tasks buttons; live department header nav assignment and cache tags kept).
+- Add the Group 6 SDCs so Canvas can list and place them: Mega grid, Mega links, Mega promo, Meck social links, Meck icon, and Meck disclosure icon. Existing chrome templates include the SDCs.
+- R12d's unreleased 1.0.19 is superseded by this line. 1.0.22 does not collide with it.
+
+## 1.0.21 (Nov. 23, 2026)
+
+- Rebase the theme PHP on the IDE's live 1.0.18 theme. Keep the local `banner-links` menu and the department header navigation build and cache behavior.
+- Remove the markup for the bright blue “Popular Searches” utility bar under the main nav. Search-panel popular term pills are unchanged.
+- Make the logged-in page tasks bar background transparent. The More overflow panel keeps its existing background.
+- Give More the same blue button fill as the other page tasks so it stays readable on the transparent bar.
+- Carry forward the 1.0.20 SDC work from groups 3, 4, 5, and 7: Card, Parks card, Service card; Content (AP date/time) and Theme hero; Official banner, Header brand, Search form; Site footer, Footer secondary, Simple Google map. Group 6 (Mega menu, Social links, Icons) is not in this version.
+- Version 1.0.20 was renumbered from 1.0.19 to avoid a collision with the unreleased R12d 1.0.19.
+
+## 1.0.20 (Nov. 23, 2026)
+
+This is the Group 3 and Group 5 SDC version. It was renumbered from 1.0.19 so it does not collide with the unreleased R12d 1.0.19. It includes everything listed below for the Group 3 cards.
+
+- Add core SDCs for the Group 7 footer and map so Canvas can list and place them: Site footer (`meck_uswds:meck_site_footer`), Footer secondary (`meck_uswds:meck_footer_secondary`) and Simple Google map (`meck_uswds:meck_simple_gmap`).
+- `templates/chrome/site-footer.html.twig`, `templates/chrome/footer-secondary.html.twig` and `templates/simple-gmap-output.html.twig` now include the SDCs. `page.html.twig` and the block templates are unchanged, and the rendered HTML stays the same. The footer lockup is unchanged.
+- Simple Google map keeps the same URLs, iframe title, static map alt text and new-window link. For Canvas 1.13, `zoom` and `static_scale` are integer props.
+- Add core SDCs for the site chrome so Canvas can list and place them: Official banner (`meck_uswds:meck_official_banner`), Header brand (`meck_uswds:meck_header_brand`) and Search form (`meck_uswds:meck_search_form`).
+- `templates/chrome/official-banner.html.twig`, `brand.html.twig` and `search-form.html.twig` now include the SDCs. `page.html.twig` and the branding block template are unchanged, and the rendered HTML stays the same.
+- Flatten object props for Canvas 1.13: brand becomes `seal_svg`, `seal_src` and `color`; search becomes `action` and `param`. The banner links are a slot. Existing includes still pass `brand`, `search` and `chevrons`, which win when set.
+- Search form has two variants, header and dept (department phone menu), with the same markup and accessibility as before.
+- Add core SDCs for the listing Card (`meck_uswds:meck_card`), Parks card (`meck_uswds:meck_parks_card`) and Service card (`meck_uswds:meck_service_card`) so Canvas can list and place them.
+- Existing views includes render through the card SDCs. The rendered HTML stays the same.
+- Flatten the card category and amenities into simple props for Canvas 1.13, which rejects object and array-of-objects props. Views still pass `category` and `amenities`.
+- Leave the node service `result_card_content_cta` article template unchanged. Its `<article>` markup would not match the div-based SDC.
+- Add core SDCs for Content (`meck_uswds:meck_content`, `meck_uswds:meck_ap_time`, `meck_uswds:meck_ap_time_range`) and Theme hero (`meck_uswds:meck_hero`). Existing date/time and theme-hero templates include the SDCs. Version stays 1.0.20.
+
+## 1.0.18
+
+- Show circle-only seals in the header and phone menu. The footer lockup is unchanged.
+
+## 1.0.17
+
+- Stack phone-menu banner links as full-width rows with navy text on the pale-blue band.
+
+## 1.0.16
+
+- Keep the docked Page tasks bar and More disclosure clear of floating Drupal toolbar and help controls.
+
+## 1.0.15
+
+- Keep docked page tasks reachable on narrow screens with a More disclosure for overflow tabs.
+
+## 1.0.13
+
+- Dock authenticated frontend node tasks to the bottom of the viewport and reserve space for the bar.
+- Support the optional Page feedback results tab and its badge in the docked bar.
+
+## 1.0.12
+
+- Render Meck theme settings previews that lack block plugin metadata as plain render arrays.
+
+## 1.0.11
+
+- Invert the palette red and white buttons in page feedback on hover and press. Reserve the blue focus ring for keyboard focus.
+- Restore the white official banner bar and keep the toggle text underlined across states and layouts. Show editable Banner links on desktop and in place of Popular Searches in the mobile menu.
+- Set the document language to `en-US` on English pages.
+- Crop the header seal SVG to its artwork and enlarge the visible seal by about 10%.
+
+- Fix (round 4 IDE regression): Page, Global, Service and Facility pages without a Gradient Hero show the node title as the one h1 again, with the summary under it and the page content below, in the content gutter. 1.0.9 removed the only thing that printed this h1 on the IDE (the node hero template); the IDE has no page title block and its Datum page title prints nothing under this theme, so those pages, the homepage and /404 had no h1 and lost the summary. The 1.0.7 image hero (field_image) stays removed.
+- On those pages a placed page title block (core, Datum or Meck layouts) prints nothing, so there is still one h1. With a Gradient Hero (meck_gradient_hero 1.1.1) the hero title is the h1 and the node title is not printed; the page content still shows.
+- Webform title (1.0.10) no longer applies to Page, Global, Service and Facility nodes, which print their own h1.
+- Includes 1.0.9 (external link icon in the link color) and 1.0.10 (webform page title). Install over 1.0.8 or 1.0.9.
+
+## 1.0.10
+
+- Webform pages print the form or page title as one h1 at the top of main, inside the 1.0.8 content gutter, in the theme's h1 type. This covers the webform page at /form/{name}, webform nodes and nodes with a webform field, such as the Contact page. No h1 is added when a page title block (core, Datum or Meck layouts) is placed and visible, or when the node's layout has one or a Gradient Hero.
+- Works with meck_gradient_hero 1.1.0 (gradient colors) and meck_colors 1.1.4.
+
+## 1.0.9
+
+- Remove the 1.0.7 hero from Page, Global, Service and Facility nodes. These pages print the normal page title again, so each has one h1. Event and park headers keep their hero. Editors add the new Gradient Hero block (module meck_gradient_hero 1.0.0, released with this version) in Layout Builder.
+- Remove the unused node hero styles (.meck-hero--node) and the node--meck-hero template.
+- Show the external site icon in the link color on every page instead of gray, at the end of the link text with the last word so it never wraps alone. Add hidden "(opens external site)" text inside the link. The 1.0.8 header menu rules stay.
+
+## 1.0.8
+
+- Show the official website banner on Meck bright blue with white text, toggle, chevron and focus outline. Place each county icon on a white disc.
+- Phone menu: remove the USWDS plus and minus icons so each expandable row shows one turning chevron. Show links and group headings in white with one left inset, 44px rows and matching dividers.
+- Show the external site icon in white at the end of the link text and add hidden "(opens external site)" text inside the link.
+- Fix-up: Contain main page output that is outside a Meck container or Layout Builder section, such as webform nodes, plain node bodies, webform confirmations and user forms. It gets the 1200px width and left and right gutters. Heroes stay full-bleed and Layout Builder sections are not padded twice.
+
+## 1.0.7
+
+- Hero fix-up. Show one source photo, restore the desktop photo behind the scrim, and display summaries without literal HTML tags.
+
+- Ship the Event and News cards with the shared county event category palette. Extend the card styling to other listings and filters.
+- Use the Meck hero for Page, Global, Service and Facility titles, with a stacked photo and text on phones.
+- Apply Meck button styles to native Drupal and Webform actions.
+
+## 1.0.6
+
+- Fix-up: Use a white keyboard focus outline for all footer controls in local and shared USWDS markup.
+- Apply Meck footer link colors, focus styles, and spacing to local and shared USWDS markup. Collapse footer sections below 1024px and open one at a time.
+- Support shared USWDS primary navigation in the desktop bar and phone menu. Use an icon-only menu button with an accessible name.
+- Restore both county banner icons and hide the legacy floating Recite Me launcher.
+
+## 1.0.5
+
+- Open the Recite Me accessibility and language tools from the shared masthead when configured. Keep the Accessibility support link when the tools are unavailable.
+
+## 1.0.4
+
+- Aligned the county masthead and utility bar with Figma. Added a dedicated accessibility support link and a labeled mobile menu control.
+- Kept the county and department mega menu data and layouts, with Font Awesome chrome icons and inline SVG fallbacks.
+
+## 1.0.3
+
+- Added a translated Stay connected panel below the footer menus with a site-relative Sign up link. The footer suppresses an existing footer sign-up webform placement in the right region.
+- Matched the Sign up link to the Figma orange fill and white label.
+
+## 1.0.2
+
+- Header shows the round Mecklenburg County seal inline (white by default) next to the wordmark, with the logo upload and a validated seal color (Meck palette or hex, 3:1 contrast warning) in the theme settings.
+
+## 1.0.1
+
+- Matched the desktop footer spacing to Figma and added mobile disclosures for the contact details and footer menus.

@@ -1,0 +1,29 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.park_and_rec
+id: park_and_rec__bright_blue_300
+label: 'Bright Blue 300'
+group: park_and_rec
+color_key: bright_blue_300
+hex: '#2058CA'
+weight: 4
+hidden: false
+shades:
+  dark:
+    - '#1D4FB6'
+    - '#1A46A2'
+    - '#163E8D'
+    - '#133579'
+    - '#102C65'
+    - '#0D2351'
+  light:
+    - '#3669CF'
+    - '#4D79D5'
+    - '#638ADA'
+    - '#799BDF'
+    - '#90ACE5'
+    - '#A6BCEA'
+shade_source: generated
+note: 'Park Explorer: Colors/Primary/Bright Blue/300'

@@ -1,0 +1,31 @@
+{% extends "@templates/section/card-container/_card-container.twig" %}
+{% set bgColor, header = 'none', 'left' %}
+{% set mainContainer = {
+  width: '12',
+} %}
+{% set desktopDisplay = {
+  displayType: 'grid',
+  numberOfColumns: 3,
+  cardSpacing: '2',
+  cardAlignment: 'center',
+} %}
+{% set mobileDisplay = {
+  displayType: 'slider',
+  slideWidth: '277',
+  cardSpacing: '13',
+} %}
+
+{% block row_one_content %}
+  {% include "@atoms/subheading/subheading.twig" with {heading:2, text: 'News & Announcements'} only %}
+{% endblock %}
+
+{% block row_two_content %}
+  {{ attach_library('meck/card-js') }}
+  <ul class="row-two-region grid-row meckco-card-group">
+    {% for item in items %}
+      <li class="meckco-card">
+        {% include '@molecules/news-with-image/news-with-image.twig' with item only %}
+      </li>
+    {% endfor %}
+  </ul>
+{% endblock %}

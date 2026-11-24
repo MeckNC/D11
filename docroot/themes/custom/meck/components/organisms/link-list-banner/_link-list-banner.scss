@@ -1,0 +1,101 @@
+.link-list-banner {
+  text-align: left;
+  overflow: hidden;
+  @include at-media-max('desktop') {
+    text-align: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  &__container {
+    padding: px-to-rem(16) px-to-rem(50) px-to-rem(60) px-to-rem(50);
+    border: 2px solid $meckco-secondary-color-cool-gray;
+    border-radius: px-to-rem(8);
+
+    h3 {
+      text-align: center;
+      @include at-media-max('desktop') {
+        font-size: px-to-rem(28);
+        line-height: px-to-rem(36);
+        letter-spacing: 0.28px;
+        margin-top: px-to-rem(36);
+        margin-bottom: px-to-rem(36);
+      }
+    }
+    .link-list-banner-heading {
+      text-align: center;
+    }
+
+    .show-more {
+      display: none;
+    }
+
+    @include at-media-max('desktop') {
+      padding-top: 0;
+      padding-bottom: px-to-rem(36);
+      .show-more {
+        text-decoration: underline;
+        color: #00768a;
+        font-size: px-to-rem(16);
+        line-height: px-to-rem(28);
+        letter-spacing: 0.16px;
+        cursor: pointer;
+        margin-top: 0;
+        margin-bottom: 0;
+
+        &:after {
+          @include add-background-svg('usa-icons/expand_more');
+          @include svg-img-filter--cool-light;
+          content: '';
+          width: 30px;
+          height: 30px;
+          background-size: 30px;
+          position: absolute;
+          display: inline-block;
+        }
+      }
+      .show-less::after {
+        margin-bottom: 100px;
+        @include add-background-svg('usa-icons/expand_less');
+        @include svg-img-filter--cool-light;
+        content: '';
+        width: 30px;
+        height: 30px;
+        background-size: 30px;
+        position: absolute;
+        display: inline-block;
+      }
+    }
+  }
+
+  ul {
+    column-count: 4;
+    column-gap: 20px;
+    @include at-media-max('desktop') {
+      column-count: 1;
+    }
+
+    li {
+      margin-bottom: px-to-rem(16);
+      margin-right: px-to-rem(10);
+      margin-left: px-to-rem(10);
+
+      &:last-child {
+        margin-bottom: 32px;
+      }
+    }
+  }
+
+  .meckco-highlight {
+    @include highlight-below($width: 50%, $height: 3px, $gap: px-to-rem(28));
+
+    &:before {
+      max-width: px-to-rem(78);
+      border-radius: px-to-rem(12);
+      bottom: px-to-rem(-16);
+      @include at-media-max('desktop') {
+        bottom: px-to-rem(-8);
+      }
+    }
+  }
+}

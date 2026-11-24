@@ -1,0 +1,28 @@
+# 1.1.0 league tabs: Details, Teams, Schedule, Tournaments, Change log.
+# Build schedule, Standings and Seed tournament keep their routes and are
+# linked from the Schedule and Tournaments tabs.
+league_schedule.edit_tab:
+  title: 'Details'
+  route_name: league_schedule.edit
+  base_route: league_schedule.schedule
+  weight: 0
+league_schedule.teams_tab:
+  title: 'Teams'
+  route_name: league_schedule.teams
+  base_route: league_schedule.schedule
+  weight: 1
+league_schedule.schedule_tab:
+  title: 'Schedule'
+  route_name: league_schedule.schedule
+  base_route: league_schedule.schedule
+  weight: 2
+league_schedule.tournaments_tab:
+  title: 'Tournaments'
+  route_name: league_schedule.tournaments
+  base_route: league_schedule.schedule
+  weight: 3
+league_schedule.log_tab:
+  title: 'Change log'
+  route_name: league_schedule.log
+  base_route: league_schedule.schedule
+  weight: 4

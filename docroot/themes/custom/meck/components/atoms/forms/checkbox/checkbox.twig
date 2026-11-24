@@ -1,0 +1,20 @@
+<div class="usa-checkbox">
+  <input
+    class="usa-checkbox__input {{ tile? 'usa-checkbox__input--tile' }}"
+    id="{{ id }}"
+    type="checkbox"
+    name="{{ name }}"
+    value="{{ value }}"
+    {{ checked? 'checked' }}
+    {{ disabled? 'disabled' }}
+  />
+  <label class="usa-checkbox__label" for="{{ id }}">
+    {{label }}
+    {% if label_description %}
+      <span class="usa-checkbox__label-description">
+          {{ label_description }}
+    </span>
+    {% endif %}
+  </label>
+</div>
+

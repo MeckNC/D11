@@ -1,0 +1,60 @@
+/**
+ * Shared role and fallback stylesheet of the Mecklenburg components (1.5.0).
+ *
+ * 1. Fallbacks for the meck theme's heading, highlight and background
+ *    classes. Every rule uses :where() (no specificity) so a theme that
+ *    styles them always wins; on any other theme (Olivero, a redesign
+ *    theme) they style the blocks from the MeckNC Typography and Colors
+ *    tokens, with literal fallbacks when those modules are off.
+ * 2. Block roles: --meck-block-highlight and --meck-block-bg, printed
+ *    inline on a component root only for a non-default palette pick.
+ * 3. Section group cascade: a Layout Builder section (or any wrapper) with
+ *    a .meck-colors--{group} class or data-meck-colors="{group}" passes that
+ *    group's semantic colors to the components inside it as
+ *    --meck-section-*. Components read them on their root, so a block's own
+ *    pick still wins. Without a group class nothing changes.
+ */
+:where(.meckco-heading-1) { font-family: var(--meck-type-h1-family, inherit); font-size: var(--meck-type-h1-size, 2.5rem); line-height: var(--meck-type-h1-line-height, 1.2); font-weight: var(--meck-type-h1-weight, 700); }
+:where(.meckco-heading-2) { font-family: var(--meck-type-h2-family, inherit); font-size: var(--meck-type-h2-size, 2rem); line-height: var(--meck-type-h2-line-height, 1.25); font-weight: var(--meck-type-h2-weight, 700); }
+:where(.meckco-heading-3) { font-family: var(--meck-type-h3-family, inherit); font-size: var(--meck-type-h3-size, 1.5rem); line-height: var(--meck-type-h3-line-height, 1.3); font-weight: var(--meck-type-h3-weight, 700); }
+:where(.meckco-heading-4) { font-family: var(--meck-type-h4-family, inherit); font-size: var(--meck-type-h4-size, 1.25rem); line-height: var(--meck-type-h4-line-height, 1.4); font-weight: var(--meck-type-h4-weight, 700); }
+:where(.meckco-heading-5) { font-family: var(--meck-type-h5-family, inherit); font-size: var(--meck-type-h5-size, 1.125rem); line-height: var(--meck-type-h5-line-height, 1.4); font-weight: var(--meck-type-h5-weight, 700); }
+:where(.meckco-heading-6) { font-family: var(--meck-type-h6-family, inherit); font-size: var(--meck-type-h6-size, 1rem); line-height: var(--meck-type-h6-line-height, 1.5); font-weight: var(--meck-type-h6-weight, 400); }
+@media (max-width: 63.99em) {
+  :where(.meckco-heading-1) { font-size: var(--meck-size-h1-size-mobile, 2rem); }
+  :where(.meckco-heading-2) { font-size: var(--meck-size-h2-size-mobile, 1.75rem); }
+}
+/* Highlight atom: a decorative bar to the left of the heading. */
+:where(.meckco-highlight) { position: relative; margin-left: 1.5rem; }
+:where(.meckco-highlight)::before { content: ''; position: absolute; left: -1.5rem; top: 50%; transform: translateY(-50%); width: 8px; height: 40px; background: currentColor; }
+:where(.meckco-heading-text-align--center) { text-align: center; }
+:where(.meckco-highlight.meckco-heading-text-align--center) { display: flex; justify-content: center; align-items: center; margin-left: 0; }
+:where(.meckco-highlight.meckco-heading-text-align--center)::before { position: relative; left: -1rem; top: auto; transform: none; flex: none; }
+:where(.meckco-highlight.primary-color-teal)::before { background: var(--meck-county-2020-teal, #00768a); }
+:where(.meckco-highlight.primary-color-purple)::before { background: var(--meck-county-2020-purple, #211746); }
+:where(.meckco-highlight.primary-color-poppy-red)::before { background: var(--meck-county-2020-poppy-red, #ef3e3d); }
+:where(.meckco-highlight.primary-color-poppy-red-adjusted)::before { background: var(--meck-county-2020-poppy-red-adjusted, #d93838); }
+:where(.meckco-highlight.secondary-color-cool-gray)::before { background: var(--meck-county-2020-cool-grey, #a1a1a4); }
+:where(.meckco-highlight.secondary-color-gold)::before { background: var(--meck-county-2020-gold, #c1962e); }
+:where(.meckco-highlight.secondary-color-blue)::before { background: var(--meck-county-2020-blue, #5aa3d2); }
+:where(.meckco-highlight.secondary-color-green)::before { background: var(--meck-county-2020-green, #b0d239); }
+:where(.meckco-highlight.secondary-color-logo-blue)::before { background: var(--meck-county-2020-logo-blue, #001e62); }
+:where(.meckco-highlight.text-color-black)::before { background: var(--meck-county-2020-black, #333); }
+:where(.meckco-highlight.text-color-cool-black)::before { background: var(--meck-county-2020-black, #333); }
+:where(.meckco-highlight.text-color-adjusted-cool-gray)::before { background: var(--meck-county-2020-dark-grey, #5d594d); }
+:where(.meckco-highlight.text-color-white)::before { background: #fff; }
+/* A palette-ref highlight (1.5.0): the bar reads the block variable. */
+.meckco-highlight--block::before { background: var(--meck-block-highlight, currentColor); }
+:where(.bg-meckco-color-faded-purple) { background-color: var(--meck-county-2020-faded-purple, #f5f5fa); }
+:where(.bg-meckco-color-overlay-gray) { background-color: var(--meck-county-2020-overlay-gray, #f5f5f6); }
+:where(.bg-meckco-color-white) { background-color: #fff; }
+/* A palette-ref background (1.5.0). */
+.meck-block-bg { background-color: var(--meck-block-bg, transparent); }
+/* Section group cascade (rule 9). */
+[class*="meck-colors--"], [data-meck-colors] {
+  --meck-section-primary: var(--meck-color-primary);
+  --meck-section-secondary: var(--meck-color-secondary);
+}
+@media (forced-colors: active) {
+  :where(.meckco-highlight)::before { forced-color-adjust: none; background: CanvasText; }
+}

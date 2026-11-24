@@ -1,0 +1,58 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:06.063
+Site token overrides let you change one
+role for this site only,
+
+3
+00:00:06.063 --> 00:00:09.036
+without changing the color group itself.
+
+4
+00:00:10.400 --> 00:00:15.084
+Each row shows a role, its CSS token, and
+the value from the group.
+
+5
+00:00:15.284 --> 00:00:18.368
+The last column is where you type an
+override.
+
+6
+00:00:19.733 --> 00:00:22.633
+Type a color name from the group, like
+navy,
+
+7
+00:00:22.633 --> 00:00:26.540
+and add a shade if you want one, like navy
+colon light-1.
+
+8
+00:00:26.740 --> 00:00:28.534
+You can also use a hex value.
+
+9
+00:00:28.734 --> 00:00:31.447
+Leave a box empty to keep the group value.
+
+10
+00:00:32.800 --> 00:00:36.123
+When you're sure, choose Save
+configuration at the bottom.
+
+11
+00:00:36.323 --> 00:00:39.224
+Then check the Tokens tab to see the new
+value.
+
+12
+00:00:39.424 --> 00:00:44.055
+In this example, I'll clear the box and
+leave without saving.
+

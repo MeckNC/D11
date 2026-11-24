@@ -1,0 +1,17 @@
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - responsive_photo_gallery
+name: rpg_square_400
+label: 'Photo gallery: square 400'
+effects:
+  f02802ee-a4b2-51f7-8dfb-075ca109c8f7:
+    uuid: f02802ee-a4b2-51f7-8dfb-075ca109c8f7
+    id: image_scale_and_crop
+    weight: 1
+    data:
+      width: 400
+      height: 400
+      anchor: center-center

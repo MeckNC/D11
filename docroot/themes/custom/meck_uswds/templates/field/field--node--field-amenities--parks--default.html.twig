@@ -1,0 +1,28 @@
+{#
+/**
+ * @file
+ * Claude B: Park amenities list (A-Z; sorted in meck_uswds_preprocess_field).
+ * Items past the first 10 sit in a native disclosure, so no JS is needed.
+ */
+#}
+{% set visible_count = 10 %}
+<div{{ attributes.addClass('meck-field', 'meck-field--amenities') }}>
+  {% if not label_hidden %}
+    <div{{ title_attributes.addClass('meck-field__label') }}>{{ label }}</div>
+  {% endif %}
+  <ul class="meck-amenity-list">
+    {% for item in items|slice(0, visible_count) %}
+      <li{{ item.attributes.addClass('meck-amenity-list__item') }}>{{ item.content }}</li>
+    {% endfor %}
+  </ul>
+  {% if items|length > visible_count %}
+    <details class="meck-amenity-more">
+      <summary class="meck-amenity-more__toggle">{{ 'More amenities (@count)'|t({'@count': items|length - visible_count}) }}</summary>
+      <ul class="meck-amenity-list">
+        {% for item in items|slice(visible_count) %}
+          <li{{ item.attributes.addClass('meck-amenity-list__item') }}>{{ item.content }}</li>
+        {% endfor %}
+      </ul>
+    </details>
+  {% endif %}
+</div>

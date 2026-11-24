@@ -1,0 +1,98 @@
+uuid: ed1bed6b-593c-43c0-8950-0480dba92590
+langcode: en
+status: true
+dependencies:
+  config:
+    - entity_browser.browser.video_embed_browser
+    - filter.format.filtered_html
+    - filter.format.simple
+    - node.type.event
+    - node.type.facility
+    - node.type.news
+    - workflows.workflow.editorial
+  module:
+    - acquia_dam
+    - content_moderation
+    - contextual
+    - entity_browser
+    - entity_clone
+    - file
+    - filter
+    - jsonrpc
+    - media
+    - moderation_dashboard
+    - moderation_sidebar
+    - node
+    - path
+    - responsive_preview
+    - rjsf
+    - rjsf_rich_text
+    - scheduler
+    - search_api_exclude_entity
+    - section_library
+    - simple_sitemap
+    - system
+    - toolbar
+    - webform
+id: content_contributor
+label: 'Content Contributor'
+weight: -7
+is_admin: null
+permissions:
+  - 'access administration pages'
+  - 'access content overview'
+  - 'access contextual links'
+  - 'access files overview'
+  - 'access filter formats jsonrpc'
+  - 'access media overview'
+  - 'access responsive preview'
+  - 'access toolbar'
+  - 'access video_embed_browser entity browser pages'
+  - 'add section library templates'
+  - 'administer nodes'
+  - 'administer sitemap settings'
+  - 'authorize with acquia dam'
+  - 'clone content_moderation_state entity'
+  - 'clone node entity'
+  - 'create event content'
+  - 'create media'
+  - 'create news content'
+  - 'create url aliases'
+  - 'delete media'
+  - 'delete own event content'
+  - 'delete own files'
+  - 'delete own news content'
+  - 'edit any event content'
+  - 'edit any news content'
+  - 'edit own event content'
+  - 'edit own facility content'
+  - 'edit own news content'
+  - 'edit search api exclude entity'
+  - 'import template from section library'
+  - 'revert event revisions'
+  - 'revert news revisions'
+  - 'schedule publishing of nodes'
+  - 'take_ownership_on_clone content_moderation_state entity'
+  - 'take_ownership_on_clone node entity'
+  - 'update media'
+  - 'use editorial transition create_new_draft'
+  - 'use editorial transition review'
+  - 'use jsonrpc services'
+  - 'use moderation dashboard'
+  - 'use moderation sidebar'
+  - 'use text format filtered_html'
+  - 'use text format full_html'
+  - 'use text format simple'
+  - 'view all media revisions'
+  - 'view any unpublished content'
+  - 'view any webform submission'
+  - 'view event revisions'
+  - 'view latest version'
+  - 'view news revisions'
+  - 'view own unpublished content'
+  - 'view own unpublished media'
+  - 'view own webform submission'
+  - 'view rjsf editor widgets'
+  - 'view scheduled content'
+  - 'view section library templates'
+  - 'view the administration theme'

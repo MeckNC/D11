@@ -1,0 +1,32 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: 'Ordinance listing'
+status: stable
+description: 'Keyword search, Topic filter and Sort over the published ordinances, a result count, ordinance cards and pagination. Server-rendered GET form; with JavaScript, results update in place (meck_ordinance_listing/listing).'
+props:
+  type: object
+  required: [id, action, cards]
+  properties:
+    id: { type: string }
+    bar_style: { type: string, pattern: '^(--[a-z-]+: var\(--meck-[a-z0-9-]+, #[0-9a-f]{6}\)(; )?)*$', description: 'Card top bar color (1.0.9); empty for the default. Since the theme-independent roles release it may also carry --meck-block-* variables for palette picks.' }
+    title: { type: string }
+    title_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    heading_classes: { type: string }
+    card_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    action: { type: string, description: 'Form action: the current page, with the results region (id-results) as the fragment.' }
+    clear_url: { type: string }
+    search_label: { type: string }
+    search_hint: { type: string }
+    q: { type: string }
+    max_query: { type: integer }
+    topics: { type: ['object', 'array'], description: 'Term ID => name.' }
+    topic: { type: string }
+    topic_name: { type: string }
+    sorts: { type: ['object', 'array'], description: 'Value => label.' }
+    sort: { type: string }
+    active: { type: boolean }
+    total: { type: integer }
+    count_text: { type: string }
+    cards: { type: array, description: 'nid, url, title (escaped markup with <mark>), summary (same, or empty), topics (names), date (iso, text, or null), count (n, label, or null).' }
+    empty_title: { type: string }
+    show_tips: { type: boolean }
+    pager: { type: array, description: 'type (prev, next, page, current, gap), n, url, label.' }

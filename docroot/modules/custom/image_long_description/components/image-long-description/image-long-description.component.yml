@@ -1,0 +1,43 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Image with long description
+status: stable
+description: 'An image with short alt text, a caption and a long text description (with an optional data table) in a native details panel that works without JavaScript.'
+props:
+  type: object
+  required: [id]
+  properties:
+    id: { type: string }
+    heading: { type: string }
+    heading_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    heading_classes: { type: string, description: 'Subheading atom classes from HeadingSettingsTrait::headingProps().' }
+    sub_level: { type: string, enum: ['h2', 'h3', 'h4', 'h5', 'h6'] }
+    tag: { type: string }
+    summary: { type: string, description: 'Filtered HTML.' }
+    figure_title: { type: string }
+    image:
+      type: [object, 'null']
+      properties:
+        src: { type: string }
+        srcset: { type: string }
+        width: { type: [integer, string, 'null'] }
+        height: { type: [integer, string, 'null'] }
+        alt: { type: string }
+        label: { type: string }
+        source: { type: string }
+    caption: { type: string }
+    desc_label: { type: string }
+    description: { type: string, description: 'Filtered HTML.' }
+    open: { type: boolean }
+    table:
+      type: [object, 'null']
+      properties:
+        caption: { type: string }
+        head: { type: array, items: { type: string } }
+        rows: { type: array, items: { type: array, items: { type: string } } }
+        numeric: { type: array, items: { type: boolean } }
+    note: { type: string }
+    block_style:
+      type: string
+      description: 'Inline --meck-block-* variables for non-default palette picks only (theme-independent roles), or empty.'
+    background_class: { type: string }
+    accent: { type: string, description: 'Theme accent name, or block for a palette pick (--meck-block-accent in block_style, 1.2.0).' }

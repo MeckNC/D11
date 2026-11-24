@@ -1,0 +1,39 @@
+{% extends '@templates/section/one/_one.twig' %}
+{% set column_width = 9 %}
+{% set desc_class = 'with-description' %}
+{% block column_one_content %}
+  {{ attach_library('meck/expandable-button') }}
+  {{ attach_library('meck/card-js') }}
+
+  {% if department_name %}
+    <div class="grid-row grid-gap">
+      <div class="grid-col-12 meckco-services-listing-department-title">
+        {% include '@atoms/subheading/subheading.twig' with {heading:2, text: department_name, highlight: department_highlight, link: {url:department_url, title:department_name}} only %}
+      </div>
+    </div>
+  {% endif %}
+  <div class="grid-row grid-gap">
+    {% if not hideDescription %}
+      <div class="desktop:grid-col-3">
+        {% include '@atoms/text/text.twig' with {text: department_description} only %}
+      </div>
+    {% else %}
+      {% set column_width = 12 %}
+      {% set desc_class = 'no-description' %}
+    {% endif %}
+    <div class="desktop:grid-col-{{ column_width }}">
+      <div class="grid-row grid-gap">
+        {% if image and not hideImage %}
+          <div class="grid-col-12 meckco-services-listing-department-image">
+            {% set image = (image and image.0) ? image|merge({rendered: image.0}) : image %}
+            {% include '@atoms/image/image.twig' with image only %}
+          </div>
+        {% endif %}
+        <div class="grid-col-12 meckco-services-listing-cards meckco-service-per-department-listing-cards {{ desc_class }}">
+          {% include '@organisms/services-listing/_service-cards.twig' with {items: services} only %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+{% endblock %}

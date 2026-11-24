@@ -1,0 +1,83 @@
+<?php
+
+/**
+ * @file
+ * Drupal Module: Acquia Content Hub - Subscriber.
+ *
+ * Subscriber imports content from Content Hub services to your Drupal site.
+ */
+
+use Acquia\ContentHubClient\ContentHubClient;
+use Drupal\Core\Entity\EntityInterface;
+
+/**
+ * Implements hook_entity_delete().
+ *
+ * @throws \Exception
+ */
+function acquia_contenthub_subscriber_entity_delete(EntityInterface $entity) {
+  /** @var \Drupal\acquia_contenthub\Client\ClientFactory $factory */
+  $factory = \Drupal::service('acquia_contenthub.client.factory');
+  $client = $factory->getClient();
+  if ($client) {
+    _acquia_contenthub_subscriber_delete_entity($entity, $client);
+  }
+}
+
+/**
+ * Implements hook_entity_insert().
+ */
+function acquia_contenthub_subscriber_entity_insert(EntityInterface $entity) {
+  /** @var \Drupal\acquia_contenthub\StubTracker $stub_tracker */
+  $stub_tracker = \Drupal::service('acquia_contenthub.stub.tracker');
+  $stub_tracker->track($entity);
+}
+
+/**
+ * Implements hook_module_implements_alter().
+ *
+ * Changes the order of hook_entity_insert in case both modules are installed.
+ */
+function acquia_contenthub_subscriber_module_implements_alter(&$implementations, $hook) {
+  if ($hook === 'entity_insert' && isset($implementations['acquia_contenthub_publisher'])) {
+    $group = $implementations['acquia_contenthub_publisher'];
+    unset($implementations['acquia_contenthub_publisher']);
+    $implementations['acquia_contenthub_publisher'] = $group;
+  }
+}
+
+/**
+ * Delete subscriber entities from the interest list and tracking table.
+ *
+ * @param \Drupal\Core\Entity\EntityInterface $entity
+ *   The entity to remove.
+ * @param \Acquia\ContentHubClient\ContentHubClient $client
+ *   The client connection to the ContentHub service.
+ *
+ * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+ * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+ */
+function _acquia_contenthub_subscriber_delete_entity(EntityInterface $entity, ContentHubClient $client) {
+  $uuid = $entity->uuid();
+  /** @var \Drupal\acquia_contenthub_subscriber\SubscriberTracker $tracker */
+  $tracker = \Drupal::service('acquia_contenthub_subscriber.tracker');
+  if ($uuid && $tracker->isTracked($uuid)) {
+    $tracker->delete('entity_uuid', $uuid);
+
+    \Drupal::logger('acquia_contenthub_subscriber')
+      ->info(sprintf("Removed tracking for entity with UUID = \"%s\".", $uuid));
+
+    // Clean up the interest list.
+    /** @var \Drupal\acquia_contenthub\Settings\ContentHubConfigurationInterface $ach_configuration */
+    $ach_configuration = \Drupal::service('acquia_contenthub.configuration');
+    if (!($ach_configuration->getContentHubConfig()->shouldSendContentHubUpdates())) {
+      return;
+    }
+    $settings = $client->getSettings();
+    $webhook_uuid = $settings->getWebhook('uuid');
+    $client->deleteInterest($uuid, $webhook_uuid);
+
+    \Drupal::logger('acquia_contenthub_subscriber')
+      ->info(sprintf("Deleted entity with UUID = \"%s\" from webhook's interest list.", $uuid));
+  }
+}

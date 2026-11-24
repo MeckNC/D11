@@ -1,0 +1,5 @@
+services:
+  fee_schedule.layout_builder_preview:
+    class: Drupal\fee_schedule\EventSubscriber\LayoutBuilderPreviewSubscriber
+    tags:
+      - { name: event_subscriber }

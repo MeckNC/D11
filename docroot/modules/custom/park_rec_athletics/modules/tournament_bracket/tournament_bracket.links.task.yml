@@ -1,0 +1,33 @@
+tournament_bracket.games:
+  title: 'Games and scores'
+  route_name: tournament_bracket.games
+  base_route: tournament_bracket.games
+  weight: 0
+tournament_bracket.edit:
+  title: 'Edit'
+  route_name: tournament_bracket.edit
+  base_route: tournament_bracket.games
+  weight: 5
+tournament_bracket.log:
+  title: 'Change log'
+  route_name: tournament_bracket.log
+  base_route: tournament_bracket.games
+  weight: 10
+tournament_bracket.delete:
+  title: 'Delete'
+  route_name: tournament_bracket.delete
+  base_route: tournament_bracket.games
+  weight: 20
+tournament_bracket.user_access:
+  title: 'Scorekeeper access'
+  route_name: tournament_bracket.user_access
+  base_route: entity.user.canonical
+  weight: 30
+tournament_bracket.mine_tab:
+  title: 'My tournaments'
+  route_name: tournament_bracket.mine
+  base_route: tournament_bracket.mine
+tournament_bracket.today_tab:
+  title: 'Today’s games'
+  route_name: tournament_bracket.today
+  base_route: tournament_bracket.mine

@@ -1,0 +1,68 @@
+meck_regions.region_controller_getRegion:
+  path: '/meck_regions/get-region/{region}'
+  defaults:
+    _controller: '\Drupal\meck_regions\Controller\RegionController::getRegion'
+    _title: 'Get region'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+
+meck_regions.meck_components:
+  path: '/admin/config/meck-components'
+  defaults:
+    _controller: '\Drupal\system\Controller\SystemController::systemAdminMenuBlockPage'
+    _title: 'Meck Components'
+  requirements:
+    _permission: 'administer meck social links'
+    _custom_access: '\Drupal\meck_regions\CountySite::access'
+  options:
+    _admin_route: TRUE
+
+meck_regions.social_links:
+  path: '/admin/config/meck-components/social-links'
+  defaults:
+    _form: '\Drupal\meck_regions\Form\SocialLinksForm'
+    _title: 'Social links'
+  requirements:
+    _permission: 'administer meck social links'
+    _custom_access: '\Drupal\meck_regions\CountySite::access'
+  options:
+    _admin_route: TRUE
+
+meck_regions.event_category_colors:
+  path: '/admin/appearance/meck-event-category-colors'
+  defaults:
+    _form: '\Drupal\meck_regions\Form\EventCategoryColorsForm'
+    _title: 'Event category colors'
+  requirements:
+    _permission: 'administer themes'
+    _custom_access: '\Drupal\meck_regions\CountySite::access'
+  options:
+    _admin_route: TRUE
+
+meck_regions.settings:
+  path: '/admin/appearance/meck-regions'
+  defaults:
+    _form: '\Drupal\meck_regions\Form\RegionsSettingsForm'
+    _title: 'Mecklenburg regions'
+  requirements:
+    _permission: 'administer site configuration'
+  options:
+    _admin_route: TRUE
+
+meck_regions.settings_legacy:
+  path: '/admin/config/meck-regions'
+  defaults:
+    _controller: '\Drupal\meck_regions\Controller\RegionsSettingsRedirect::redirectToSettings'
+  requirements:
+    _permission: 'administer site configuration'
+  methods: [GET]
+
+meck_regions.settings_feed:
+  path: '/meck-regions/settings/{component}'
+  defaults:
+    _controller: '\Drupal\meck_regions\Controller\SettingsFeedController::get'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+    component: 'colors|typography|tabs'

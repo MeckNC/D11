@@ -1,0 +1,143 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:03.279
+In the next couple of minutes,
+
+3
+00:00:03.279 --> 00:00:06.744
+I'll show you how to add the Page not
+found block to a page,
+
+4
+00:00:06.744 --> 00:00:08.915
+fill it in, and check how it looks.
+
+5
+00:00:10.267 --> 00:00:13.885
+On the Layout tab, choose Add block where
+you want it to go.
+
+6
+00:00:14.085 --> 00:00:20.215
+Type Page not found in the filter box, and
+pick Page not found, 404 feedback.
+
+7
+00:00:21.533 --> 00:00:25.175
+The first field is Admin label, editors
+only.
+
+8
+00:00:25.375 --> 00:00:30.976
+The title is prefilled with Sorry, we
+can't find that page, and you can edit it.
+
+9
+00:00:31.176 --> 00:00:34.289
+Intro text is the message under the title.
+
+10
+00:00:34.489 --> 00:00:36.845
+You can replace it with a short line,
+
+11
+00:00:36.845 --> 00:00:40.368
+like This is a test 404 message for the
+how-to video.
+
+12
+00:00:40.568 --> 00:00:43.741
+Keep Show only when the page was not found
+turned on.
+
+13
+00:00:45.067 --> 00:00:46.768
+Under Advanced, search box,
+
+14
+00:00:46.768 --> 00:00:51.014
+you can show a search field and point it
+at the site search page.
+
+15
+00:00:51.214 --> 00:00:55.420
+Popular links are the helpful links on the
+404 page.
+
+16
+00:00:55.620 --> 00:01:00.993
+Add link text and a path for each one,
+like Test home and Contact us.
+
+17
+00:01:01.193 --> 00:01:05.279
+A Contact us link can use the site setting
+if you leave it empty.
+
+18
+00:01:05.479 --> 00:01:07.877
+At the bottom, Collapsible and Hide this
+
+19
+00:01:07.877 --> 00:01:11.085
+component from visitors can stay at their
+defaults.
+
+20
+00:01:12.467 --> 00:01:16.048
+When you're done, choose Add block, and
+check the preview.
+
+21
+00:01:16.248 --> 00:01:21.168
+You'll see a banner that says Preview:
+visitors see this on broken links.
+
+22
+00:01:21.368 --> 00:01:23.307
+Then choose Save, at the top.
+
+23
+00:01:23.507 --> 00:01:26.397
+You'll see that the layout override has
+been saved.
+
+24
+00:01:26.597 --> 00:01:28.661
+Saving doesn't publish the page.
+
+25
+00:01:29.867 --> 00:01:31.291
+Now view the page.
+
+26
+00:01:31.491 --> 00:01:35.092
+You'll see an editor preview, with the
+banner Preview:
+
+27
+00:01:35.092 --> 00:01:37.509
+visitors see this on broken links.
+
+28
+00:01:37.709 --> 00:01:44.197
+It shows the title, the intro, an example
+address, search, and the popular links.
+
+29
+00:01:44.397 --> 00:01:47.393
+Visitors only see this on a broken link.
+
+30
+00:01:47.593 --> 00:01:48.203
+That's it.
+
+31
+00:01:48.403 --> 00:01:50.820
+Your Page not found block is ready.
+
