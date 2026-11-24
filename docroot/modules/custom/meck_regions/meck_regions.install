@@ -53,3 +53,19 @@ function meck_regions_update_10004(): void {
     $config->setData($data + $defaults)->save();
   }
 }
+
+/**
+ * Fills in the county Meck Social links where none are saved yet.
+ *
+ * Uses the defaults in config/install. Sites with any saved link keep theirs.
+ */
+function meck_regions_update_10005(): void {
+  $config = \Drupal::configFactory()->getEditable(SocialLinks::CONFIG);
+  $saved = array_filter((array) ($config->get('links') ?? []), fn ($url) => trim((string) $url) !== '');
+  if ($saved) {
+    return;
+  }
+  $path = \Drupal::service('extension.list.module')->getPath('meck_regions') . '/config/install/' . SocialLinks::CONFIG . '.yml';
+  $defaults = \Drupal\Component\Serialization\Yaml::decode(file_get_contents($path));
+  $config->set('links', $defaults['links'])->save();
+}
