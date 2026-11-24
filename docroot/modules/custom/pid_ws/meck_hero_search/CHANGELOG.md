@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.5.0 – Nov. 24, 2026
+
+**Appearance > Meck Search** (`/admin/appearance/meck-search`, permission *Administer Meck Search capsules*): one set of Popular searches capsules per site, shown in the header search panel (theme meck_uswds 1.0.46) and in Hero search blocks that use them.
+
+- **Capsules are approved, never automatic.** Google Analytics only *suggests* (its top 25 searches, nightly). Editors tick suggestions to add them. Nothing is replaced on its own.
+- **Top-search status per live capsule:** "Top search #N" (green), **"No longer a top search"** (amber row, amber label and a note at the top of the page) or "Link" / "No search data yet". The label is words plus color, never color alone.
+- **Search terms from:** *All county sites*, *This site's address only* or *These addresses*. This adds a GA4 `hostName` filter to the report (`Ga4Client::body()`). Until it is saved, the county (www) site uses all sites and every other site uses its own address. It is per site (State), so a reinstall gets the right default. When the site's own address is not known (drush cron without `--uri`), the last real address seen is used, or nothing is fetched and the refresh reports why.
+- **Hero search block:** "Use site-wide Meck Search capsules". It is on for new blocks and hides the block's own pill settings when on. Update 10003 sets it off on every existing block, so existing blocks keep their own pills (layouts on content, published and latest revisions; default layouts; placed blocks).
+- `meck_hero_search.site_pills` config (installed by update 10002, exported in `config/default`), the `meck_hero_search.site_pills` service, and the `MeckSearchKernelTest` test.
+- Not changed: Hero search suggestions page, SearchStax list, blocks set to Top N automatic.
+
 ## 1.4.1 – Nov. 24, 2026
 
 Block form fixes for the Layout Builder Configure tray (about 300 to 400px wide). No new

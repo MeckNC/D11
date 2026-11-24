@@ -95,7 +95,12 @@ final class Ga4SiteSearchSource implements RangedSuggestionSourceInterface {
     if ($key === NULL) {
       throw new Ga4Exception('No Google Analytics key is saved yet.');
     }
-    return $this->client->topTerms($key, $this->settings->propertyId(), $days, $limit)['terms'];
+    // 1.5.0: Appearance > Meck Search, "Search terms from".
+    $hosts = $this->settings->resolvedHosts();
+    if ($hosts === NULL) {
+      throw new Ga4Exception('This site\'s address is not known yet, so its search terms cannot be read. Open Appearance > Meck Search once in a browser, or choose "These addresses" and list them.');
+    }
+    return $this->client->topTerms($key, $this->settings->propertyId(), $days, $limit, $hosts)['terms'];
   }
 
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.46
+
+- The header search panel shows the site-wide capsules from Appearance > Meck Search (meck_hero_search 1.5.0) on every site, when "Show these capsules in the header search" is on. Links to other sites open in a new tab and say so to screen readers. Without meck_hero_search 1.5.0, the www-only SearchStax capsules show as before.
+
 ## 1.0.45
 
 - Footer social links: hover and keyboard focus now show a solid white circle with the icon in the footer navy (`#1e2f5b`, about 12:1 contrast), and no underline. The footer's general link rule (underline on hover) now skips `.meck-social__link`, as it already skips `.meck-subscribe__link`. The color change is animated only when the visitor allows motion, and focus keeps the footer's 3px white outline.

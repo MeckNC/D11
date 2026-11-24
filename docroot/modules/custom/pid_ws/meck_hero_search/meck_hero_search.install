@@ -39,3 +39,98 @@ function meck_hero_search_update_10001(): string {
     default => (string) t('Hero search: no saved GA4 key to move. Enter it on Configuration > Meck Components > Keys and settings.'),
   };
 }
+
+/**
+ * Adds the site-wide Meck Search capsules settings (Appearance > Meck Search).
+ */
+function meck_hero_search_update_10002(): string {
+  $config = \Drupal::configFactory()->getEditable('meck_hero_search.site_pills');
+  if (!$config->isNew()) {
+    return (string) t('Meck Search capsules settings already exist.');
+  }
+  $path = \Drupal::service('extension.list.module')->getPath('meck_hero_search') . '/config/install/meck_hero_search.site_pills.yml';
+  $config->setData(\Drupal\Component\Serialization\Yaml::decode((string) file_get_contents($path)))->save();
+  return (string) t('Added Appearance > Meck Search (site-wide Popular searches capsules).');
+}
+
+/**
+ * Keeps every existing Hero search block on its own pills (1.5.0).
+ *
+ * New blocks use the site-wide Meck Search capsules by default. Drupal merges
+ * a block's default settings into saved ones, so blocks saved before 1.5.0
+ * get "pills_site: false" written here, in layouts on content (published and
+ * latest revisions), in default layouts and in placed blocks.
+ */
+function meck_hero_search_update_10003(): string {
+  $fixed = 0;
+  $mark = static function (array $sections) use (&$fixed): array {
+    $changed = FALSE;
+    foreach ($sections as $section) {
+      foreach ($section->getComponents() as $component) {
+        $config = $component->get('configuration');
+        if (($config['id'] ?? '') === 'meck_hero_search' && !array_key_exists('pills_site', (array) ($config['data'] ?? []))) {
+          $config['data']['pills_site'] = FALSE;
+          $component->setConfiguration($config);
+          $changed = TRUE;
+          $fixed++;
+        }
+      }
+    }
+    return [$sections, $changed];
+  };
+
+  // Layouts on content entities.
+  $field_manager = \Drupal::service('entity_field.manager');
+  $etm = \Drupal::entityTypeManager();
+  foreach ($field_manager->getFieldMapByFieldType('layout_section') as $entity_type_id => $fields) {
+    if (!isset($fields['layout_builder__layout'])) {
+      continue;
+    }
+    $storage = $etm->getStorage($entity_type_id);
+    $table = $storage->getTableMapping()->getDedicatedRevisionTableName($storage->getFieldStorageDefinitions()['layout_builder__layout']);
+    $ids = \Drupal::database()->select($table, 't')
+      ->fields('t', ['revision_id'])
+      ->condition('layout_builder__layout_section', '%meck_hero_search%', 'LIKE')
+      ->execute()
+      ->fetchCol();
+    foreach (array_unique($ids) as $revision_id) {
+      $entity = $storage->loadRevision($revision_id);
+      if (!$entity) {
+        continue;
+      }
+      [$sections, $changed] = $mark($entity->get('layout_builder__layout')->getSections());
+      if ($changed) {
+        $entity->get('layout_builder__layout')->setValue($sections);
+        $entity->setNewRevision(FALSE);
+        $entity->setSyncing(TRUE);
+        $entity->save();
+      }
+    }
+  }
+
+  // Default layouts (Layout Builder on a display).
+  foreach ($etm->getStorage('entity_view_display')->loadMultiple() as $display) {
+    if ($display instanceof \Drupal\layout_builder\Entity\LayoutBuilderEntityViewDisplay && $display->isLayoutBuilderEnabled()) {
+      [$sections, $changed] = $mark($display->getSections());
+      if ($changed) {
+        $display->removeAllSections();
+        foreach ($sections as $section) {
+          $display->appendSection($section);
+        }
+        $display->save();
+      }
+    }
+  }
+
+  // Placed blocks.
+  foreach ($etm->getStorage('block')->loadByProperties(['plugin' => 'meck_hero_search']) as $block) {
+    $settings = $block->get('settings');
+    if (!array_key_exists('pills_site', (array) ($settings['data'] ?? []))) {
+      $settings['data']['pills_site'] = FALSE;
+      $block->set('settings', $settings)->save();
+      $fixed++;
+    }
+  }
+
+  return (string) t('Hero search: @n existing block(s) keep their own pills. New blocks use the site-wide Meck Search capsules (Appearance > Meck Search).', ['@n' => $fixed]);
+}

@@ -30,6 +30,7 @@ block.settings.meck_hero_search:
         pills_source: { type: string, label: 'Which pills: manual (pick by hand) or auto (Top N automatic)' }
         auto_count: { type: string, label: 'Top N automatic: N (4-12)' }
         range_days: { type: string, label: 'Time range for search counts in days (empty = site default)' }
+        pills_site: { type: boolean, label: 'Use the site-wide Meck Search capsules (Appearance > Meck Search)' }
         bg_color: { type: string, label: 'Background (palette ref, empty = warm neutral)' }
         pill_color: { type: string, label: 'Pill color (palette ref)' }
         button_color: { type: string, label: 'Search button color (palette ref)' }
@@ -45,3 +46,20 @@ block.settings.meck_hero_search:
         card_button_text: { type: label, label: 'Card button text' }
         card_button_link: { type: string, label: 'Card button link' }
         card_button_color: { type: string, label: 'Card button color (palette ref)' }
+
+meck_hero_search.site_pills:
+  type: config_object
+  label: 'Meck Search: site-wide Popular searches capsules'
+  mapping:
+    heading: { type: label, label: 'Capsules heading' }
+    pills:
+      type: sequence
+      label: 'Approved capsules (GA4 only suggests; an editor approves each one)'
+      sequence:
+        type: mapping
+        mapping:
+          label: { type: label, label: 'Text' }
+          type: { type: string, label: 'term or link' }
+          term: { type: string, label: 'Search term' }
+          link: { type: string, label: 'Link' }
+    header: { type: boolean, label: 'Show in the header search' }

@@ -75,6 +75,8 @@ final class HeroSearchData {
       'pills_source' => 'manual',
       'auto_count' => (string) self::AUTO_DEFAULT,
       'range_days' => '',
+      // 1.5.0: new blocks use the site-wide Meck Search capsules.
+      'pills_site' => TRUE,
       'card_enabled' => FALSE,
       'card_media' => '',
       'card_alt_mode' => 'media',
@@ -138,6 +140,8 @@ final class HeroSearchData {
     // Empty = the site default range (Hero search suggestions page).
     $days = preg_match('/^\d{1,3}$/', $out['range_days']) ? (int) $out['range_days'] : 0;
     $out['range_days'] = $days >= 1 && $days <= 730 ? (string) $days : '';
+    // Blocks saved before 1.5.0 have no pills_site: they keep their own pills.
+    $out['pills_site'] = array_key_exists('pills_site', $data) ? (bool) $data['pills_site'] : FALSE;
     return $out;
   }
 

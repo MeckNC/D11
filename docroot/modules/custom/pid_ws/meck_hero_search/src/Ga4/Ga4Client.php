@@ -56,17 +56,32 @@ final class Ga4Client {
   /**
    * The runReport request body.
    */
-  public static function body(int $days, int $limit): array {
+  public static function body(int $days, int $limit, array $hosts = []): array {
+    $event = [
+      'filter' => [
+        'fieldName' => 'eventName',
+        'stringFilter' => ['matchType' => 'EXACT', 'value' => 'view_search_results'],
+      ],
+    ];
+    // 1.5.0: "Search terms from" an address list (Meck Search page).
+    $filter = $hosts === [] ? $event : [
+      'andGroup' => [
+        'expressions' => [
+          $event,
+          [
+            'filter' => [
+              'fieldName' => 'hostName',
+              'inListFilter' => ['values' => array_values($hosts), 'caseSensitive' => FALSE],
+            ],
+          ],
+        ],
+      ],
+    ];
     return [
       'dateRanges' => [Ga4Range::dateRange($days)],
       'dimensions' => [['name' => 'searchTerm']],
       'metrics' => [['name' => 'eventCount']],
-      'dimensionFilter' => [
-        'filter' => [
-          'fieldName' => 'eventName',
-          'stringFilter' => ['matchType' => 'EXACT', 'value' => 'view_search_results'],
-        ],
-      ],
+      'dimensionFilter' => $filter,
       'orderBys' => [['metric' => ['metricName' => 'eventCount'], 'desc' => TRUE]],
       'limit' => (string) $limit,
     ];
@@ -91,7 +106,7 @@ final class Ga4Client {
    * @throws \Drupal\meck_hero_search\Ga4\Ga4Exception
    *   With a plain-language message.
    */
-  public function topTerms(array $key, string $property, int $days, int $limit = 25): array {
+  public function topTerms(array $key, string $property, int $days, int $limit = 25, array $hosts = []): array {
     if (!Ga4Settings::validProperty($property)) {
       throw new Ga4Exception('The Property ID must be the GA4 property number (6 to 12 digits), for example 307552172.');
     }
@@ -101,7 +116,7 @@ final class Ga4Client {
     try {
       $response = $this->http->request('POST', $url, [
         'headers' => ['Authorization' => 'Bearer ' . $token, 'Accept' => 'application/json'],
-        'json' => self::body($days, $ask),
+        'json' => self::body($days, $ask, $hosts),
         'timeout' => 20,
         'http_errors' => TRUE,
       ]);

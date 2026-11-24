@@ -12,6 +12,7 @@ use Drupal\Core\Block\BlockBase;
 use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\Flood\FloodInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Render\Element;
 use Drupal\Core\Form\SubformStateInterface;
 use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
@@ -217,6 +218,18 @@ final class HeroSearchBlock extends BlockBase implements ContainerFactoryPluginI
     ];
 
     $this->pillsForm($form, $form_state, $d);
+
+    // 1.5.0: with site-wide capsules on, the block's own pill settings hide.
+
+    foreach (Element::children($form['popular']) as $child) {
+
+      if ($child !== 'pills_site') {
+
+        $form['popular'][$child]['#states']['invisible'][':input[name="settings[popular][pills_site]"]'] = ['checked' => TRUE];
+
+      }
+
+    }
     $this->colorsForm($form, $d);
     $this->cardForm($form, $form_state, $d);
     return $form;
@@ -231,6 +244,13 @@ final class HeroSearchBlock extends BlockBase implements ContainerFactoryPluginI
       '#title' => $this->t('Popular searches'),
       '#open' => TRUE,
       '#attributes' => ['class' => ['mhs-builder__section', 'mhs-popular']],
+    ];
+    $form['popular']['pills_site'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Use site-wide Meck Search capsules'),
+      '#default_value' => $d['pills_site'],
+      '#description' => $this->t('Show the capsules and heading set on <a href=":url">Appearance > Meck Search</a>, the same ones as the header search. Turn off to pick this block\'s own pills.', [':url' => Url::fromRoute('meck_hero_search.site_pills')->toString()]),
+      '#weight' => -100,
     ];
     $form['popular']['pills_heading'] = [
       '#type' => 'textfield',
@@ -831,6 +851,7 @@ final class HeroSearchBlock extends BlockBase implements ContainerFactoryPluginI
       'pills_source' => $v['popular']['pills_source'] ?? 'manual',
       'auto_count' => $v['popular']['auto_count'] ?? (string) HeroSearchData::AUTO_DEFAULT,
       'range_days' => $this->submittedDays((array) ($v['popular']['range'] ?? [])),
+      'pills_site' => !empty($v['popular']['pills_site']),
       'bg_color' => $v['colors']['bg_color'] ?? '',
       'pill_color' => $v['colors']['pill_color'] ?? '',
       'button_color' => $v['colors']['button_color'] ?? '',
@@ -1031,6 +1052,15 @@ final class HeroSearchBlock extends BlockBase implements ContainerFactoryPluginI
   public function build() {
     $data = $this->data();
     $seed = 'block:' . ($this->configuration['label'] ?? '') . ':' . hash('sha256', serialize($data));
+    if ($data['pills_site'] && \Drupal::hasService('meck_hero_search.site_pills')) {
+      // 1.5.0: the site-wide Meck Search capsules and heading.
+      $site = \Drupal::service('meck_hero_search.site_pills');
+      $data['pills'] = $site->pills();
+      $data['pills_heading'] = $site->settings()['heading'];
+      $build = HeroSearchRenderer::build($data, $seed);
+      $build['#cache']['tags'] = array_merge($build['#cache']['tags'] ?? [], $site->cacheTags());
+      return $build;
+    }
     if (!HeroPills::readsStore($data)) {
       // My order + hand-picked pills: the suggestion store is not read.
       return HeroSearchRenderer::build($data, $seed);

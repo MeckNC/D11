@@ -35,7 +35,7 @@ class HeroSearchKernelTest extends KernelTestBase {
    * Renders a block with the given data.
    */
   protected function renderHero(array $data): string {
-    $block = \Drupal::service('plugin.manager.block')->createInstance('meck_hero_search', ['data' => $data]);
+    $block = \Drupal::service('plugin.manager.block')->createInstance('meck_hero_search', ['data' => $data + ['pills_site' => FALSE]]);
     $build = $block->build();
     return (string) \Drupal::service('renderer')->renderInIsolation($build);
   }
@@ -48,7 +48,7 @@ class HeroSearchKernelTest extends KernelTestBase {
     $this->assertTrue(\Drupal::moduleHandler()->moduleExists('meck_component_base'));
     $this->assertTrue(\Drupal::moduleHandler()->moduleExists('meck_keys'));
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('meck_hero_search');
-    $this->assertSame('1.4.0', $info['version']);
+    $this->assertSame('1.5.0', $info['version']);
     $this->assertContains('meck_keys:meck_keys (>=1.0.0)', $info['dependencies']);
     $this->assertContains('meck_colors:meck_colors (>=1.0.2)', $info['dependencies']);
     $this->assertContains('meck_component_base:meck_component_base (>=1.5.7)', $info['dependencies']);
