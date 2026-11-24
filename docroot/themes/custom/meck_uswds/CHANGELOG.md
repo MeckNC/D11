@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.44
+
+- Footer social icons are now Font Awesome Brands glyphs from the self-hosted meck_fontawesome webfont (linkedin-in, x-twitter, facebook-f, instagram, youtube and threads), not inline SVG. Each link still has the accessible name "Mecklenburg County on <network>", and the glyph is `aria-hidden`.
+- `meck_uswds/footer-v2` depends on `meck_fontawesome/webfont`, so department sites that show the county's social markup also load the font.
+
 ## 1.0.43
 
 - Footer contact: add 12px above each office and Business Hours after the first entry (`dd + dt`).

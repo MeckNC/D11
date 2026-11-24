@@ -5,6 +5,7 @@ group: Meck components
 description: 'Links to Mecklenburg County social media profiles.'
 libraryDependencies:
   - meck_uswds/footer-v2
+  - meck_fontawesome/webfont
 props:
   type: object
   properties:

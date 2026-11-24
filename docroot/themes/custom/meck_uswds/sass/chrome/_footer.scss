@@ -180,9 +180,10 @@
 }
 
 .meck-social__icon {
-  width: 14px;
-  height: 14px;
-  fill: currentColor;
+  // Font Awesome Brands glyph (meck_fontawesome): a 1.25em x 1em box in the
+  // link's text color.
+  font-size: 14px;
+  vertical-align: 0;
 }
 
 .meck-footer__menu {
