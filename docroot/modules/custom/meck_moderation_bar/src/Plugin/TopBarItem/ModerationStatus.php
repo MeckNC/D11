@@ -1,0 +1,223 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_moderation_bar\Plugin\TopBarItem;
+
+use Drupal\content_moderation\ModerationInformationInterface;
+use Drupal\Core\Cache\CacheableMetadata;
+use Drupal\Core\Entity\ContentEntityInterface;
+use Drupal\Core\Entity\EntityRepositoryInterface;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\Core\Template\Attribute;
+use Drupal\Core\Url;
+use Drupal\layout_builder\LayoutTempstoreRepositoryInterface;
+use Drupal\layout_builder\SectionStorageInterface;
+use Drupal\navigation\Attribute\TopBarItem;
+use Drupal\navigation\EntityRouteHelper;
+use Drupal\navigation\TopBarItemBase;
+use Drupal\navigation\TopBarRegion;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+
+/**
+ * Draft status and workflow controls for moderated content in the top bar.
+ *
+ * Replaces what the classic-toolbar "Tasks" tab of Moderation Sidebar did on
+ * the old sites, which the Navigation top bar no longer shows:
+ * - "Draft available" (link to the latest version) when the published page
+ *   has a newer draft, or "View published" when looking at that draft;
+ * - "State: <latest state>", which opens Moderation Sidebar in the
+ *   off-canvas panel to move the latest revision to the next state;
+ * - on Layout Builder, "Unsaved layout changes" while the layout has edits
+ *   that have not been saved yet (Layout Builder Plus hides core's message).
+ */
+#[TopBarItem(
+  id: 'meck_moderation_status',
+  region: TopBarRegion::Actions,
+  label: new TranslatableMarkup('Moderation status'),
+  weight: -10,
+)]
+final class ModerationStatus extends TopBarItemBase implements ContainerFactoryPluginInterface {
+
+  use StringTranslationTrait;
+
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+    protected EntityRouteHelper $entityRouteHelper,
+    protected EntityRepositoryInterface $entityRepository,
+    protected ModerationInformationInterface $moderationInformation,
+    protected RouteMatchInterface $routeMatch,
+    protected AccountInterface $currentUser,
+    protected LayoutTempstoreRepositoryInterface $layoutTempstore,
+  ) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+      $container->get(EntityRouteHelper::class),
+      $container->get(EntityRepositoryInterface::class),
+      $container->get('content_moderation.moderation_information'),
+      $container->get('current_route_match'),
+      $container->get('current_user'),
+      $container->get('layout_builder.tempstore_repository'),
+    );
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function build(): array {
+    $build = [
+      '#cache' => [
+        'contexts' => ['route', 'user.permissions'],
+      ],
+    ];
+    $cacheability = CacheableMetadata::createFromRenderArray($build);
+
+    $entity = $this->entityRouteHelper->getContentEntityFromRoute();
+    if (!$entity instanceof ContentEntityInterface || $entity->isNew() || !$this->moderationInformation->isModeratedEntity($entity)) {
+      $cacheability->applyTo($build);
+      return $build;
+    }
+
+    $type = $entity->getEntityTypeId();
+    $route_name = (string) $this->routeMatch->getRouteName();
+    $on_latest = $route_name === "entity.$type.latest_version";
+    $on_layout = str_starts_with($route_name, "layout_builder.overrides.$type.");
+
+    // The route can hold the published revision (canonical, Layout Builder)
+    // or the draft (latest version). Work out both.
+    $published = $this->entityRepository->getCanonical($type, $entity->id());
+    $latest = $this->entityRepository->getActive($type, $entity->id());
+    $cacheability->addCacheableDependency($entity);
+    if ($published) {
+      $cacheability->addCacheableDependency($published);
+    }
+    if ($latest) {
+      $cacheability->addCacheableDependency($latest);
+    }
+    if (!$published instanceof ContentEntityInterface || !$latest instanceof ContentEntityInterface) {
+      $cacheability->applyTo($build);
+      return $build;
+    }
+
+    $pending = $this->moderationInformation->hasPendingRevision($published);
+    $items = [];
+
+    // 1. Draft available / View published.
+    if ($pending && !$on_latest) {
+      $url = Url::fromRoute("entity.$type.latest_version", [$type => $entity->id()]);
+      if ($url->access($this->currentUser)) {
+        $items['draft'] = $this->button(
+          (string) $this->t('Draft available'),
+          $url,
+          'eye',
+          (string) $this->t('View the newer draft of this page'),
+        );
+      }
+    }
+    elseif ($on_latest) {
+      $url = $published->toUrl();
+      if ($url->access($this->currentUser)) {
+        $items['published'] = $this->button(
+          (string) $this->t('View published'),
+          $url,
+          'eye',
+          (string) $this->t('View the version of this page visitors see'),
+        );
+      }
+    }
+
+    // 2. Workflow state, opening Moderation Sidebar to change it.
+    if ($this->currentUser->hasPermission('use moderation sidebar')) {
+      $state = $this->moderationInformation->getWorkflowForEntity($latest)
+        ->getTypePlugin()
+        ->getState((string) $latest->get('moderation_state')->value)
+        ->label();
+      $url = Url::fromRoute('moderation_sidebar.sidebar_latest', [
+        'entity_type' => $type,
+        'entity' => $entity->id(),
+      ]);
+      $title = $on_layout
+        ? (string) $this->t('Change the publishing state of the latest saved version. Save the layout first to include unsaved layout changes.')
+        : (string) $this->t('Change the publishing state of the latest version');
+      $items['state'] = $this->button(
+        (string) $this->t('State: @state', ['@state' => $state]),
+        $url,
+        'status',
+        $title,
+        [
+          'class' => ['use-ajax', 'toolbar-icon-moderation-sidebar'],
+          'data-dialog-type' => 'dialog',
+          'data-dialog-renderer' => 'off_canvas',
+        ],
+      );
+    }
+
+    // 3. Unsaved Layout Builder changes.
+    if ($on_layout) {
+      // Depends on the layout tempstore, which has no cache tag.
+      $cacheability->setCacheMaxAge(0);
+      $storage = $this->routeMatch->getParameter('section_storage');
+      if ($storage instanceof SectionStorageInterface && $this->layoutTempstore->has($storage)) {
+        $items['unsaved'] = [
+          '#type' => 'html_tag',
+          '#tag' => 'span',
+          '#value' => $this->t('Unsaved layout changes'),
+          '#attributes' => [
+            'class' => ['meck-moderation-bar__unsaved'],
+            'title' => $this->t('This layout has changes that are not saved yet. Use Save to keep them.'),
+          ],
+        ];
+      }
+    }
+
+    if ($items) {
+      $build['bar'] = [
+        '#type' => 'container',
+        '#attributes' => ['class' => ['meck-moderation-bar']],
+      ] + $items;
+      $build['#attached']['library'][] = 'meck_moderation_bar/top_bar';
+    }
+    $cacheability->applyTo($build);
+    return $build;
+  }
+
+  /**
+   * One Navigation toolbar button rendered as a link.
+   */
+  protected function button(string $text, Url $url, string $icon, string $title, array $attributes = []): array {
+    $attributes += ['title' => $title];
+    $generated = $url->toString(TRUE);
+    $attributes['href'] = $generated->getGeneratedUrl();
+    return [
+      '#cache' => [
+        'contexts' => $generated->getCacheContexts(),
+        'tags' => $generated->getCacheTags(),
+        'max-age' => $generated->getCacheMaxAge(),
+      ],
+      '#type' => 'component',
+      '#component' => 'navigation:toolbar-button',
+      '#props' => [
+        'text' => $text,
+        'html_tag' => 'a',
+        'icon' => ['icon_id' => $icon],
+        'attributes' => new Attribute($attributes),
+      ],
+    ];
+  }
+
+}
