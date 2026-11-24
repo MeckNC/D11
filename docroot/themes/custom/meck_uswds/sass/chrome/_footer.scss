@@ -101,6 +101,11 @@
     font-weight: 700;
   }
 
+  // Space each office and the hours from the entry above.
+  dd + dt {
+    margin-top: 12px;
+  }
+
 }
 
 // Meck contact info / Meck office location blocks (meck_footer_blocks).
@@ -136,7 +141,9 @@
 .meck-social {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  // Six 32px targets fit the 230px brand column on one line. Targets stay
+  // 32px, above the 24px WCAG 2.5.8 minimum.
+  gap: 6px;
   margin: 9px 0 0;
   padding: 0;
   list-style: none;

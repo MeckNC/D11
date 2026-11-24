@@ -134,6 +134,9 @@
 .meck-footer__contact dt {
   font-weight: 700;
 }
+.meck-footer__contact dd + dt {
+  margin-top: 12px;
+}
 
 .meck-contact-info {
   margin-top: 0.7rem;
@@ -163,7 +166,7 @@
 .meck-social {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 6px;
   margin: 9px 0 0;
   padding: 0;
   list-style: none;
