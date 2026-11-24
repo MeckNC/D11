@@ -1,22 +1,21 @@
 _core:
-  default_config_hash: FLJZME3II5fjmMSrdEvJHp95ZJf8V_X0jbX0VdVU1BU
+  default_config_hash: yHBuI_J_kdrugm0JRNsxHODZ0qQyPzejI6r1ZPacK5Q
 shield_enable: false
 credential_provider: shield
 credentials:
   shield:
-    user: ''
-    pass: ''
-  key:
-    user: ''
-    pass_key: ''
-  multikey:
-    user_pass_key: ''
+    user: '["devsite"]'
+    pass: '["devsite"]'
 allow_cli: true
 debug_header: false
-unset_basic_auth_headers: true
-print: Hello!
+log_authentication: false
+basic_auth_bypass: false
+print: 'This is a development site.'
 method: 0
-paths: ''
+paths: "/acquia-contenthub/*\r\n/meck_regions/*\r\n/themes/custom/meck/images/mecknc_logo_seal.svg\r\n/mo*"
 allowlist: ''
 http_method_allowlist: {  }
 domains: ''
+user_agents: ''
+flood_control_enabled: true
+whitelist: ''

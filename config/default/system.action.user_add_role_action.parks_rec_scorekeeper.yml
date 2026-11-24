@@ -1,0 +1,14 @@
+uuid: 4df90513-8c3e-4f18-b668-b2ecf248dea7
+langcode: en
+status: true
+dependencies:
+  config:
+    - user.role.parks_rec_scorekeeper
+  module:
+    - user
+id: user_add_role_action.parks_rec_scorekeeper
+label: 'Add the Parks &amp; Rec scorekeeper role to the selected user(s)'
+type: user
+plugin: user_add_role_action
+configuration:
+  rid: parks_rec_scorekeeper

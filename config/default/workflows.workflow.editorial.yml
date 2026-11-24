@@ -7,6 +7,12 @@ dependencies:
     - node.type.event
     - node.type.facility
     - node.type.global
+    - node.type.meck_event
+    - node.type.meck_facility
+    - node.type.meck_global
+    - node.type.meck_news
+    - node.type.meck_page
+    - node.type.meck_service
     - node.type.news
     - node.type.page
     - node.type.person
@@ -124,6 +130,12 @@ type_settings:
       - event
       - facility
       - global
+      - meck_event
+      - meck_facility
+      - meck_global
+      - meck_news
+      - meck_page
+      - meck_service
       - news
       - page
       - person

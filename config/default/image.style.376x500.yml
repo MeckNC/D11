@@ -7,11 +7,17 @@ dependencies:
 name: 376x500
 label: 'Hero w textbox - mobile (376x500)'
 effects:
-  f384d46d-f069-44ab-8f60-f4f241bce9e8:
-    uuid: f384d46d-f069-44ab-8f60-f4f241bce9e8
-    id: focal_point_scale_and_crop
-    weight: 1
+  87c5d250-7a92-41d7-a45d-c814acb1212c:
+    uuid: 87c5d250-7a92-41d7-a45d-c814acb1212c
+    id: image_convert
+    weight: -9
     data:
-      width: 376
-      height: 500
+      extension: webp
+  4d1dfe33-ba9e-4e50-b521-937ab64f7831:
+    uuid: 4d1dfe33-ba9e-4e50-b521-937ab64f7831
+    id: focal_point_scale_and_crop
+    weight: -10
+    data:
+      width: 1000
+      height: 400
       crop_type: focal_point

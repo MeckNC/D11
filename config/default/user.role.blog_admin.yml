@@ -4,7 +4,6 @@ status: true
 dependencies:
   config:
     - core.entity_view_display.node.blog.default
-    - entity_browser.browser.video_embed_browser
     - filter.format.filtered_html
     - filter.format.simple
     - node.type.blog
@@ -12,7 +11,7 @@ dependencies:
   module:
     - content_moderation
     - contextual
-    - entity_browser
+    - editoria11y
     - entity_clone
     - file
     - filter
@@ -24,8 +23,6 @@ dependencies:
     - node
     - path
     - responsive_preview
-    - rjsf
-    - rjsf_rich_text
     - scheduler
     - search_api_exclude_entity
     - section_library
@@ -41,10 +38,8 @@ permissions:
   - 'access content overview'
   - 'access contextual links'
   - 'access files overview'
-  - 'access filter formats jsonrpc'
   - 'access responsive preview'
   - 'access toolbar'
-  - 'access video_embed_browser entity browser pages'
   - 'add section library templates'
   - 'administer nodes'
   - 'administer sitemap settings'
@@ -63,6 +58,8 @@ permissions:
   - 'edit own blog content'
   - 'edit search api exclude entity'
   - 'import template from section library'
+  - 'mark as hidden in editoria11y'
+  - 'rebuild node access permissions'
   - 'revert blog revisions'
   - 'schedule publishing of nodes'
   - 'take_ownership_on_clone content_moderation_state entity'
@@ -83,10 +80,10 @@ permissions:
   - 'view any moderation dashboard'
   - 'view any unpublished content'
   - 'view blog revisions'
+  - 'view editoria11y checker'
   - 'view latest version'
   - 'view own unpublished content'
   - 'view own unpublished media'
-  - 'view rjsf editor widgets'
   - 'view scheduled content'
   - 'view section library templates'
   - 'view the administration theme'

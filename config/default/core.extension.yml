@@ -1,18 +1,15 @@
 _core:
   default_config_hash: R4IF-ClDHXxblLcG0L7MgsLvfBIMAvi_skumNFQwkDc
 module:
-  acquia_cms_article: 0
   acquia_cms_common: 0
   acquia_cms_document: 0
   acquia_cms_event: 0
   acquia_cms_image: 0
   acquia_cms_person: 0
   acquia_cms_place: 0
-  acquia_cms_video: 0
   acquia_connector: 0
   acquia_contenthub: 0
   acquia_contenthub_dashboard: 0
-  acquia_contenthub_site_health: 0
   acquia_dam: 0
   acquia_purge: 0
   acsf: 0
@@ -26,13 +23,16 @@ module:
   admin_toolbar: 0
   admin_toolbar_tools: 0
   aggregator: 0
+  ai: 0
+  ai_ckeditor: 0
   allowed_formats: 0
-  autologout: 0
+  asset_injector: 0
   automated_cron: 0
   better_exposed_filters: 0
   block: 0
+  board_vacancies: 0
   breakpoint: 0
-  captcha: 0
+  budget_at_a_glance: 0
   ckeditor5: 0
   clientside_validation: 0
   clientside_validation_jquery: 0
@@ -45,18 +45,25 @@ module:
   config_rewrite: 0
   config_split: 0
   config_translation: 0
+  contact_router: 0
   content_moderation: 0
   contextual: 0
   crop: 0
   ctools: 0
+  data_stat_cards: 0
   date_augmenter: 0
   datetime: 0
   datetime_range: 0
+  dblog: 0
   default_content: 0
   depcalc: 0
   diff: 0
+  document_list: 0
+  due_date_reminder: 0
+  dynamic_page_cache: 0
   easy_breadcrumb: 0
   editor: 0
+  editoria11y: 0
   embed: 0
   entity_browser: 0
   entity_clone: 0
@@ -65,9 +72,12 @@ module:
   facets: 0
   facets_pretty_paths: 0
   fallback_formatter: 0
+  faq_list: 0
+  fee_schedule: 0
   feeds: 0
   field: 0
   field_group: 0
+  field_ui: 0
   file: 0
   filter: 0
   focal_point: 0
@@ -83,9 +93,13 @@ module:
   gtranslate: 0
   hal: 0
   history: 0
+  holiday_schedule: 0
   honeypot: 0
   image: 0
+  image_long_description: 0
   imce: 0
+  interactive_timeline: 0
+  job_listings: 0
   jquery_ui: 0
   jquery_ui_datepicker: 0
   jquery_ui_slider: 0
@@ -95,24 +109,64 @@ module:
   jsonapi_extras: 0
   jsonapi_image_styles: 0
   jsonrpc: 0
-  jsonrpc_autocomplete: 0
+  key: 0
   language: 0
+  language_access_notice: 0
   layout_builder: 0
   layout_builder_expose_all_field_blocks: 0
   layout_builder_operation_link: 0
   layout_builder_restrictions: 0
   layout_builder_restrictions_by_region: 0
   layout_discovery: 0
+  lb_plus: 0
+  league_schedule: 0
   link: 0
   linkit: 0
   locale: 0
+  location_exchange: 0
+  location_map_card: 0
+  meck_accordion: 0
   meck_acsf: 0
+  meck_air_quality: 0
+  meck_aq_data_widgets: 0
+  meck_budget_book: 0
+  meck_buttons: 0
+  meck_colors: 0
+  meck_component_base: 0
   meck_content_display: 0
+  meck_cta: 0
   meck_dam: 0
+  meck_datalayer: 0
+  meck_events_listing: 0
+  meck_fontawesome: 0
+  meck_footer_blocks: 0
+  meck_gradient_hero: 0
+  meck_hero: 0
+  meck_hero_search: 0
+  meck_icon_card: 0
+  meck_keys: 0
+  meck_layouts: 0
+  meck_lb_hide: 0
+  meck_listings_date: 0
+  meck_navigation_guard: 0
+  meck_news_listing: 0
+  meck_not_found_feedback: 0
+  meck_ordinance: 0
+  meck_ordinance_listing: 0
+  meck_page_feedback: 0
+  meck_page_title_color: 0
+  meck_quick_links: 0
+  meck_reciteme: 0
   meck_regions: 0
   meck_remote_person: 0
   meck_search: 0
+  meck_search_suggest: 0
+  meck_services_hero: 0
   meck_services_listing: 0
+  meck_style_checker: 0
+  meck_tabs: 0
+  meck_text: 0
+  meck_typography: 0
   media: 0
   media_library: 0
   memcache: 0
@@ -130,39 +184,49 @@ module:
   moderation_sidebar: 0
   msqrole: 0
   mysql: 0
+  navigation: 0
+  navigation_plus: 0
   node: 0
   node_revision_delete: 0
+  office_hours_card: 0
   options: 0
   page_cache: 0
   page_manager: 0
   panels: 0
+  park_rec_athletics: 0
   password_policy_character_types: 0
   password_policy_length: 0
   password_policy_username: 0
   path: 0
   path_alias: 0
   path_redirect_import: 0
+  pdf_alternative: 0
   phpass: 0
+  plain_language: 0
   poll: 0
+  preparedness_checklist: 0
+  project_status_tracker: 0
+  property_map: 0
   purge: 0
   purge_drush: 0
   purge_processor_cron: 0
   purge_queuer_coretags: 0
   purge_tokens: 0
   purge_ui: 0
-  recaptcha: 0
+  rammer_jammer_panorammer: 0
+  ravnur_hls_test: 0
+  ravnur_live_stream: 0
   redirect: 0
   reroute_email: 0
+  responsive_google_map: 0
   responsive_image: 0
+  responsive_photo_gallery: 0
   responsive_preview: 0
+  responsive_table_builder: 0
+  responsive_youtube: 0
+  responsive_youtube_gallery: 0
   rest: 0
-  restrictions_by_layout: 0
-  rjsf: 0
-  rjsf_color_picker: 0
-  rjsf_entity_autocomplete: 0
-  rjsf_entity_browser: 0
-  rjsf_link: 0
-  rjsf_rich_text: 0
+  road_closures: 0
   scheduler: 0
   scheduler_content_moderation_integration: 0
   schema_article: 0
@@ -186,6 +250,8 @@ module:
   smart_date_recur: 0
   smart_trim: 0
   social_media_links: 0
+  staff_directory: 0
+  step_by_step_guide: 0
   syslog: 0
   system: 0
   taxonomy: 0
@@ -194,12 +260,16 @@ module:
   time_range: 0
   token: 0
   toolbar: 0
+  tournament_bracket: 0
+  trash_lookup: 0
+  twig_events: 0
   twig_tweak: 0
   update: 0
   upgrade_status: 0
   user: 0
   username_enumeration_prevention: 0
   views_remote_data: 0
+  volunteer_opportunities: 0
   vwo: 0
   webform: 0
   webform_ui: 0
@@ -207,6 +277,7 @@ module:
   workflows: 0
   extlink: 1
   pathauto: 1
+  tempstore_plus: 1
   content_translation: 10
   password_policy: 10
   views: 10
@@ -216,4 +287,8 @@ theme:
   meck: 0
   gin: 0
   stable9: 0
+  stable: 0
+  classy: 0
+  uswds: 0
+  meck_uswds: 0
 profile: mecklenburg

@@ -1,6 +1,7 @@
 _core:
-  default_config_hash: DVMt-oq2V5Xu-2KfZVufTJM5NfcbG-HUr4k1R71KDDg
+  default_config_hash: Um_xSc6nOhSP5pfhCboUKWpzJ3S-t4ZdmTKOMnK_D1A
 toastify_loading: cdn
-save_behavior: stay
+enable_preview_regions: false
 hide_discard_button: true
 hide_revert_button: true
+save_behavior: stay

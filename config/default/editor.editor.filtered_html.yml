@@ -52,6 +52,7 @@ settings:
       properties:
         reversed: false
         startIndex: true
+        styles: true
       multiBlock: true
     ckeditor5_sourceEditing:
       allowed_tags:
@@ -67,8 +68,6 @@ settings:
         - '<h4 id>'
         - '<h5 id>'
         - '<h6 id>'
-        - '<ul type>'
-        - '<ol type>'
         - '<a hreflang title>'
         - '<drupal-entity data-entity-type data-embed-button>'
     ckeditor5_style:

@@ -204,18 +204,6 @@ display:
             multiple: false
             remember_roles:
               authenticated: authenticated
-              administrator: '0'
-              developer: '0'
-              webmaster: '0'
-              blog_admin: '0'
-              blog_contributor: '0'
-              content_admin: '0'
-              content_contributor: '0'
-              department_services_contributor: '0'
-              facilities_contributor: '0'
-              pages_contributor: '0'
-              public_information_officer: '0'
-              anonymous: '0'
             placeholder: ''
           is_grouped: false
           group_info:
@@ -256,18 +244,6 @@ display:
             multiple: false
             remember_roles:
               authenticated: authenticated
-              administrator: '0'
-              developer: '0'
-              webmaster: '0'
-              blog_admin: '0'
-              blog_contributor: '0'
-              content_admin: '0'
-              content_contributor: '0'
-              department_services_contributor: '0'
-              facilities_contributor: '0'
-              pages_contributor: '0'
-              public_information_officer: '0'
-              anonymous: '0'
             placeholder: ''
           is_grouped: false
           group_info:

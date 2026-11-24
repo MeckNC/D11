@@ -1,0 +1,22 @@
+uuid: 0d498f8a-64e1-4d07-8af8-000271aebf9b
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: lD89zPpi-ASP0muQWd5lLaRbdZJht6_HaZOfEJrSug8
+id: lato
+label: Lato
+family: Lato
+stack: 'Lato, source-sans-pro, sans-serif'
+source: google
+google_family: Lato
+font_weights:
+  - 300
+  - 400
+  - 700
+font_styles:
+  - normal
+  - italic
+weight: 10
+hidden: false
+note: 'meck theme body / UI sans. Compiled CSS: Lato, source-sans-pro, sans. Files at /themes/custom/meck/fonts/custom/lato/.'
