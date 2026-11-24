@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.6
+
+- Meck Social now installs with the county links for LinkedIn, X, Facebook, Instagram, YouTube and Threads.
+- Update 10005 fills in these links on existing sites where all six are blank. Sites with any saved link keep their own links.
+
 ## 1.0.5
 
 - Moved Social links to Appearance > Meck Social (`/admin/appearance/meck-social`) and redirected the former URL.
