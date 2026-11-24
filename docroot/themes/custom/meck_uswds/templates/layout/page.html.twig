@@ -16,7 +16,8 @@
  * Extra variables (meck_uswds_preprocess_page()):
  * - deptMenuExists, site_name, front_url, logo_url (footer lockup).
  * - meck_brand: header seal (see chrome/brand.html.twig).
- * - meck_search: header search settings (action, param, popular terms).
+ * - meck_search: header search settings (action, param, popular terms;
+ *   1.0.46: pills and pills_heading from Appearance > Meck Search).
  * - meck_a11y_url: accessibility support link.
  * - meck_recite_enabled: Recite Me tools are available.
  * - meck_page_title: webform page h1 (1.0.10), or empty.
@@ -132,7 +133,19 @@
           label: 'Search Mecklenburg County'|t,
           search: meck_search,
         } only %}
-        {% if meck_search.popular %}
+        {% if meck_search.pills is not empty %}
+          {# Site-wide capsules from Appearance > Meck Search (1.0.46). #}
+          <div class="meck-pills">
+            <div class="meck-pills__row">
+              <p class="meck-pills__label meck-pills__label--teal" id="meck-popular-searches">{{ meck_search.pills_heading ?: 'Popular searches'|t }}</p>
+              <ul class="meck-pills__list meck-pills__list--teal" aria-labelledby="meck-popular-searches">
+                {% for pill in meck_search.pills %}
+                  <li><a href="{{ pill.href }}"{{ create_attribute(pill.attributes|default({})) }}>{{ pill.label }}{% if pill.suffix %}<span class="visually-hidden"> {{ pill.suffix }}</span>{% endif %}</a></li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        {% elseif meck_search.popular %}
           <div class="meck-pills">
             <div class="meck-pills__row">
               <p class="meck-pills__label meck-pills__label--teal" id="meck-popular-searches">{{ 'Popular searches'|t }}</p>

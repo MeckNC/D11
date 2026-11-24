@@ -5,3 +5,13 @@ meck_hero_search.suggestions:
     _title: 'Hero search: suggested Popular searches'
   requirements:
     _permission: 'administer meck hero search suggestions'
+
+meck_hero_search.site_pills:
+  path: '/admin/appearance/meck-search'
+  defaults:
+    _form: '\Drupal\meck_hero_search\Form\MeckSearchForm'
+    _title: 'Meck Search'
+  requirements:
+    _permission: 'administer meck search capsules'
+  options:
+    _admin_route: TRUE

@@ -402,7 +402,7 @@ class Ga4KernelTest extends KernelTestBase {
    * Renders a block plugin; returns [html, cache tags].
    */
   protected function renderBlock(array $data): array {
-    $block = \Drupal::service('plugin.manager.block')->createInstance('meck_hero_search', ['data' => $data]);
+    $block = \Drupal::service('plugin.manager.block')->createInstance('meck_hero_search', ['data' => $data + ['pills_site' => FALSE]]);
     $build = $block->build();
     $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
     return [$html, $build['#cache']['tags'] ?? []];
