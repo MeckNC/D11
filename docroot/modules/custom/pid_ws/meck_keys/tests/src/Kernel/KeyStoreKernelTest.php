@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\meck_keys\Kernel;
 
 use Drupal\Core\Form\FormState;
+use Drupal\Core\Site\Settings;
 use Drupal\Core\Url;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\meck_keys\Form\KeysSettingsForm;
@@ -124,7 +125,7 @@ class KeyStoreKernelTest extends KernelTestBase {
     $this->assertSame(self::SECRET, $store->get('meck_keys_test.api_key'));
     $this->assertFalse($store->set('meck_keys_test.api_key', '   '));
     $this->assertSame(self::SECRET, $store->get('meck_keys_test.api_key'), 'blank keeps the saved value');
-    $this->assertSame(['set' => TRUE, 'updated' => $store->updated('meck_keys_test.api_key')], $store->status('meck_keys_test.api_key'));
+    $this->assertSame(['set' => TRUE, 'updated' => $store->updated('meck_keys_test.api_key'), 'environment' => FALSE], $store->status('meck_keys_test.api_key'));
     $this->assertIsInt($store->updated('meck_keys_test.api_key'));
     $store->clear('meck_keys_test.api_key');
     $this->assertFalse($store->has('meck_keys_test.api_key'));
@@ -255,6 +256,36 @@ class KeyStoreKernelTest extends KernelTestBase {
     // in it (core's admin menu block access check).
     $this->assertTrue($access->checkNamedRoute('meck_keys.admin_meck_components', [], $admin));
     $this->assertFalse($access->checkNamedRoute('meck_keys.admin_meck_components', [], $editor));
+  }
+
+  /**
+   * Environment values (settings.php) win, show as such and are never saved.
+   */
+  public function testEnvironmentValue(): void {
+    $this->submit('site-' . self::SECRET, '111');
+    $this->assertFalse($this->store()->fromEnvironment('meck_keys_test.api_key'));
+
+    new Settings([KeyStore::SETTINGS_KEY => ['meck_keys_test.api_key' => '  env-' . self::SECRET . '  ']] + Settings::getAll());
+    $this->assertTrue($this->store()->fromEnvironment('meck_keys_test.api_key'));
+    $this->assertSame('env-' . self::SECRET, $this->store()->get('meck_keys_test.api_key'));
+    $this->assertTrue($this->store()->status('meck_keys_test.api_key')['environment']);
+    // The other entry still reads the site value.
+    $this->assertSame('111', $this->store()->get('meck_keys_test.site_id'));
+
+    $html = $this->page();
+    $this->assertStringContainsString('<strong>Set for this environment</strong>', $html);
+    $this->assertStringNotContainsString(self::SECRET, $html);
+
+    // Saving the page (even with Clear ticked) leaves both values alone.
+    $this->submit('', NULL, TRUE);
+    $this->assertSame('site-' . self::SECRET, \Drupal::keyValue(KeyStore::COLLECTION)->get('meck_keys_test.api_key'));
+    $this->assertSame('env-' . self::SECRET, $this->store()->get('meck_keys_test.api_key'));
+
+    // An empty environment value falls back to the site value.
+    new Settings([KeyStore::SETTINGS_KEY => ['meck_keys_test.api_key' => '']] + Settings::getAll());
+    $this->assertFalse($this->store()->fromEnvironment('meck_keys_test.api_key'));
+    $this->assertSame('site-' . self::SECRET, $this->store()->get('meck_keys_test.api_key'));
+    $this->assertStringNotContainsString(self::SECRET, $this->logsAndMessages());
   }
 
 }

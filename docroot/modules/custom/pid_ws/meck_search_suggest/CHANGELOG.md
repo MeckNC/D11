@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2 – Nov. 24, 2026
+
+- The SearchStax tracking override reads the environment value from `$settings['meck_keys']` (meck_keys 1.1.0) before the site database, the same as every other Meck key.
+
 ## 1.0.1 – Nov. 23, 2026
 
 - Attach the shared combobox from this module when SearchStax autosuggest is usable.

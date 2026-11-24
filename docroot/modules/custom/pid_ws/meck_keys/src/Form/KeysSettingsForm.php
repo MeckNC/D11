@@ -58,7 +58,7 @@ final class KeysSettingsForm extends FormBase {
     $form['intro'] = [
       '#type' => 'html_tag',
       '#tag' => 'p',
-      '#value' => $this->t('Keys and settings used by Meck components. They are kept in the site database, never in exported configuration, code or the repository. A saved key is never shown again; this page only says whether it is set. Leave a field empty to keep what is saved.'),
+      '#value' => $this->t('Keys and settings used by Meck components. They are kept in the site database, never in exported configuration, code or the repository. A saved key is never shown again; this page only says whether it is set. Leave a field empty to keep what is saved. A value marked <strong>Set for this environment</strong> comes from the environment\'s secrets.settings.php file, which every site in the environment reads, so it cannot be changed here.'),
     ];
     $definitions = $this->store->definitions();
     if ($definitions === []) {
@@ -85,11 +85,13 @@ final class KeysSettingsForm extends FormBase {
         '#type' => 'container',
         '#attributes' => ['class' => ['meck-keys-item']],
       ];
-      $status_text = $status['set']
+      $status_text = $status['environment']
+        ? $this->t('<strong>Set for this environment</strong> (secrets.settings.php).')
+        : ($status['set']
         ? ($status['updated'] !== NULL
           ? $this->t('<strong>Set</strong> (saved @date).', ['@date' => $this->dateFormatter->format($status['updated'], 'medium')])
           : $this->t('<strong>Set</strong>.'))
-        : $this->t('<strong>Not set.</strong>');
+        : $this->t('<strong>Not set.</strong>'));
       $element['status'] = [
         '#type' => 'html_tag',
         '#tag' => 'p',
@@ -132,8 +134,12 @@ final class KeysSettingsForm extends FormBase {
       $element['clear'] = [
         '#type' => 'checkbox',
         '#title' => $this->t('Clear the saved value'),
-        '#access' => $status['set'],
+        '#access' => $status['set'] && !$status['environment'],
       ];
+      if ($status['environment']) {
+        $element['value']['#disabled'] = TRUE;
+        $element['value']['#description'] = $this->t('Set in this environment\'s secrets.settings.php, which every site in the environment reads. Change it there.');
+      }
       $form['keys'][$group][$key] = $element;
     }
     $form['actions'] = ['#type' => 'actions'];
@@ -195,6 +201,9 @@ final class KeysSettingsForm extends FormBase {
     $saved = [];
     $cleared = [];
     foreach ($this->store->definitions() as $id => $definition) {
+      if ($this->store->fromEnvironment($id)) {
+        continue;
+      }
       [$value, $clear] = $this->entered($form_state, $id, $definition);
       if ($clear) {
         if ($this->store->has($id)) {
