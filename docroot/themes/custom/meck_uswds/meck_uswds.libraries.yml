@@ -55,7 +55,7 @@ header:
     - uswds/uswds
     - meck_uswds/banner
 footer-v2:
-  version: '1.0.9'
+  version: '1.0.10'
   css:
     component:
       assets/css/meck-footer.css: {}

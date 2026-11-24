@@ -58,11 +58,11 @@
   outline: 3px solid #fff !important;
   outline-offset: 2px !important;
 }
-.meck-footer a:any-link:not(.meck-subscribe__link) {
+.meck-footer a:any-link:not(.meck-subscribe__link, .meck-social__link) {
   color: #fff;
   text-decoration: none;
 }
-.meck-footer a:any-link:not(.meck-subscribe__link):hover, .meck-footer a:any-link:not(.meck-subscribe__link):focus-visible {
+.meck-footer a:any-link:not(.meck-subscribe__link, .meck-social__link):hover, .meck-footer a:any-link:not(.meck-subscribe__link, .meck-social__link):focus-visible {
   color: #fff;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -188,11 +188,19 @@
   border-radius: 50%;
   text-decoration: none;
 }
+.meck-social__link, .meck-social__link:visited {
+  color: #fff;
+}
 .meck-social__link:hover, .meck-social__link:focus-visible {
   border-color: #fff;
+  background: #fff;
+  color: #1e2f5b;
+  text-decoration: none;
 }
-.meck-social__link:hover {
-  background: rgba(255, 255, 255, 0.12);
+@media (prefers-reduced-motion: no-preference) {
+  .meck-social__link {
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
 }
 @media (width < 1024px) {
   .meck-social__link {
