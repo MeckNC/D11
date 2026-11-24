@@ -149,6 +149,7 @@ module:
   meck_layouts: 0
   meck_lb_hide: 0
   meck_listings_date: 0
+  meck_moderation_bar: 0
   meck_navigation_guard: 0
   meck_news_listing: 0
   meck_not_found_feedback: 0

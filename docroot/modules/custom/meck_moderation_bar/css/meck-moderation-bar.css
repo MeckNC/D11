@@ -1,0 +1,26 @@
+/**
+ * @file
+ * Meck moderation bar (Navigation top bar). Keeps the three items on one line.
+ */
+.meck-moderation-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline-end: 0.5rem;
+}
+.meck-moderation-bar .toolbar-button {
+  white-space: nowrap;
+}
+.meck-moderation-bar__unsaved {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  padding: 0 0.5rem;
+  border: 1px solid #8a5a00;
+  border-radius: 999px;
+  background: #fff4d6;
+  color: #5c3c00;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
