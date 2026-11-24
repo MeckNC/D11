@@ -3,3 +3,9 @@ meck_hero_search.suggestions:
   description: 'Suggested Popular searches pills from site-search data. Editors approve each one in the Hero search block.'
   route_name: meck_hero_search.suggestions
   parent: system.admin_config_search
+
+meck_hero_search.site_pills:
+  title: 'Meck Search'
+  description: 'Popular searches capsules for the header search and Hero search, and where their search terms come from.'
+  route_name: meck_hero_search.site_pills
+  parent: system.themes_page

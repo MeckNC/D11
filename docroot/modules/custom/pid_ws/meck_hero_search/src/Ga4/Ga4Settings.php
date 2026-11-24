@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\meck_hero_search\Ga4;
 
 use Drupal\Core\State\StateInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
  * GA4 settings in the State API (not config, so never in a config export).
@@ -24,7 +25,20 @@ final class Ga4Settings {
    */
   public const DEFAULT_PROPERTY = '307552172';
 
-  public function __construct(protected StateInterface $state) {}
+  /**
+   * "Search terms from": every county site, this site's address, or a list.
+   */
+  public const SCOPES = ['all', 'site', 'list'];
+
+  /**
+   * Most addresses in the "These addresses" list.
+   */
+  public const MAX_HOSTS = 20;
+
+  public function __construct(
+    protected StateInterface $state,
+    protected ?RequestStack $requestStack = NULL,
+  ) {}
 
   /**
    * All settings with defaults.
@@ -36,6 +50,8 @@ final class Ga4Settings {
       'range_days' => Ga4Range::DEFAULT,
       'last' => [],
       'block_ranges' => [],
+      'hosts' => [],
+      'site_host' => '',
     ];
   }
 
@@ -142,6 +158,118 @@ final class Ga4Settings {
     $ranges[$days] = $now;
     arsort($ranges);
     $this->put('block_ranges', array_slice($ranges, 0, self::MAX_BLOCK_RANGES, TRUE));
+  }
+
+  /**
+   * "Search terms from" (1.5.0): 'all', 'site' or 'list'.
+   *
+   * Not saved yet: 'all' on the county (www) site, 'site' on every other
+   * site, so a fresh install or reinstall is right without anyone saving.
+   */
+  public function scope(): string {
+    $scope = $this->get()['scope'] ?? NULL;
+    return in_array($scope, self::SCOPES, TRUE) ? $scope : $this->defaultScope();
+  }
+
+  /**
+   * The scope used until one is saved.
+   */
+  public function defaultScope(): string {
+    try {
+      if (class_exists('\\Drupal\\meck_regions\\CountySite') && \Drupal::moduleHandler()->moduleExists('meck_regions')) {
+        return \Drupal\meck_regions\CountySite::isCounty() ? 'all' : 'site';
+      }
+    }
+    catch (\Throwable) {
+      // No site role available: keep the county-wide behavior.
+    }
+    return 'all';
+  }
+
+  /**
+   * TRUE when a scope has been saved on this site.
+   */
+  public function scopeSaved(): bool {
+    return in_array($this->get()['scope'] ?? NULL, self::SCOPES, TRUE);
+  }
+
+  /**
+   * The saved "These addresses" list.
+   */
+  public function hostList(): array {
+    return self::cleanHosts((array) $this->get()['hosts']);
+  }
+
+  /**
+   * Saves the scope and the address list.
+   */
+  public function setScope(string $scope, array $hosts): void {
+    $all = $this->get();
+    $all['scope'] = in_array($scope, self::SCOPES, TRUE) ? $scope : 'all';
+    $all['hosts'] = self::cleanHosts($hosts);
+    $this->state->set(self::STATE_KEY, $all);
+  }
+
+  /**
+   * This site's address: the current request's, else the last one seen.
+   *
+   * Cron run from drush without --uri has no real host ("default"), so the
+   * last real address seen on a web request is remembered and used then.
+   */
+  public function siteHost(): string {
+    $request = $this->requestStack?->getCurrentRequest();
+    $host = $request ? strtolower($request->getHost()) : '';
+    if (self::validHost($host)) {
+      if (($this->get()['site_host'] ?? '') !== $host) {
+        $this->put('site_host', $host);
+      }
+      return $host;
+    }
+    $saved = (string) ($this->get()['site_host'] ?? '');
+    return self::validHost($saved) ? $saved : '';
+  }
+
+  /**
+   * The GA4 hostName values to filter on.
+   *
+   * @return string[]|null
+   *   [] for every county site, the addresses to keep, or NULL when this
+   *   site's address (or the list) is not known, so nothing is fetched.
+   */
+  public function resolvedHosts(): ?array {
+    return match ($this->scope()) {
+      'site' => ($host = $this->siteHost()) !== '' ? [$host] : NULL,
+      'list' => $this->hostList() ?: NULL,
+      default => [],
+    };
+  }
+
+  /**
+   * TRUE for a host name such as parks.mecknc.gov (no scheme, port or path).
+   */
+  public static function validHost(string $host): bool {
+    return strlen($host) <= 253
+      && preg_match('/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/', $host) === 1;
+  }
+
+  /**
+   * Host names from typed text: lower case, no scheme or path, no duplicates.
+   *
+   * @param array|string $hosts
+   *   A list, or text with one address per line (commas also split).
+   */
+  public static function cleanHosts(array|string $hosts): array {
+    $items = is_array($hosts) ? $hosts : preg_split('/[\s,]+/', $hosts);
+    $out = [];
+    foreach ($items as $item) {
+      $host = strtolower(trim((string) $item));
+      $host = (string) preg_replace('~^[a-z][a-z0-9+.-]*://~', '', $host);
+      $host = (string) preg_replace('~[/:?#].*$~', '', $host);
+      if (self::validHost($host)) {
+        $out[$host] = $host;
+      }
+    }
+    return array_slice(array_values($out), 0, self::MAX_HOSTS);
   }
 
 }

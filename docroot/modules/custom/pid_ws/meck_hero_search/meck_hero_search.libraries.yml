@@ -4,3 +4,8 @@ builder:
   css:
     component:
       css/builder.css: {}
+meck_search_admin:
+  version: 1.5.0
+  css:
+    theme:
+      css/meck-search-admin.css: {}
