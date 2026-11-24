@@ -45,7 +45,7 @@ backend_config:
     host: searchcloud-29-us-east-1.searchstax.com
     port: 443
     path: /
-    core: countystage-12687
+    core: mecklenburgmeostage-16665
     timeout: 5
     index_timeout: 15
     optimize_timeout: 10
@@ -57,7 +57,7 @@ backend_config:
     jmx: false
     jts: false
     solr_install_dir: ''
-    update_endpoint: 'https://searchcloud-29-us-east-1.searchstax.com/29847/countystage-12687/update'
+    update_endpoint: 'https://searchcloud-29-us-east-1.searchstax.com/29847/mecklenburgmeostage-16665/update'
     update_token: ''
     autosuggest_endpoint: ''
     context: '29847'
