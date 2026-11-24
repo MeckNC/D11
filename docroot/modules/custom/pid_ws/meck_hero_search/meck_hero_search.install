@@ -87,7 +87,11 @@ function meck_hero_search_update_10003(): string {
       continue;
     }
     $storage = $etm->getStorage($entity_type_id);
-    $table = $storage->getTableMapping()->getDedicatedRevisionTableName($storage->getFieldStorageDefinitions()['layout_builder__layout']);
+    $definition = $field_manager->getFieldStorageDefinitions($entity_type_id)['layout_builder__layout'] ?? NULL;
+    if (!$definition) {
+      continue;
+    }
+    $table = $storage->getTableMapping()->getDedicatedRevisionTableName($definition);
     $ids = \Drupal::database()->select($table, 't')
       ->fields('t', ['revision_id'])
       ->condition('layout_builder__layout_section', '%meck_hero_search%', 'LIKE')
