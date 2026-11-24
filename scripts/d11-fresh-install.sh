@@ -18,6 +18,8 @@ drush entity:delete crop -y; drush entity:delete media -y
 drush config:set jsonapi_extras.settings validate_configuration_integrity 0 -y
 CFG_SOURCE=$SRC drush php:script ../scripts/uuid-sync.php
 drush config:import -y --source=$SRC || exit 5
+# Some referenced_image displays block the partial import; the final full import recreates them.
+for c in $(drush sqlq "SELECT name FROM config WHERE name LIKE 'core.entity_view_display.%.referenced_image'"); do drush config:delete $c -y; done
 # Config Ignore filters blocks, webforms and system.site, so import those with it paused.
 drush php:eval "\Drupal::configFactory()->getEditable('config_ignore.settings')->set('ignored_config_entities', [])->save();"
 CFG_SOURCE=../config/fresh-install drush php:script ../scripts/uuid-sync.php
