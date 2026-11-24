@@ -1764,6 +1764,11 @@ function _meck_uswds_preprocess_page_chrome(array &$variables): void {
     $variables['#cache']['contexts'][] = 'languages:language_interface';
   }
 
+  // Built-in county banner links, used when no site or county menu provides any.
+  if (empty($variables['meck_banner_links']['#items'])) {
+    $variables['meck_banner_links'] = _meck_uswds_default_banner_links() + ['#cache' => $variables['meck_banner_links']['#cache'] ?? []];
+  }
+
   _meck_uswds_preprocess_header_utility($variables);
   $variables['meck_header_search_icon'] = _meck_uswds_icon('magnifying-glass');
   $variables['meck_header_access_icon'] = _meck_uswds_icon('universal-access', 'regular');
@@ -1893,7 +1898,7 @@ function _meck_uswds_preprocess_header_utility(array &$variables): void {
   }
   $configured = trim((string) _meck_uswds_setting('meck_accessibility_url'));
   $configured = \Drupal\Component\Utility\UrlHelper::stripDangerousProtocols($configured);
-  $variables['meck_a11y_url'] = $support ?: ($configured ?: base_path() . 'accessibility');
+  $variables['meck_a11y_url'] = $support ?: ($configured ?: 'https://ada.mecknc.gov');
   // The URL depends on the menu even though the menu itself is not displayed.
   BubbleableMetadata::createFromRenderArray($variables)
     ->merge(BubbleableMetadata::createFromRenderArray($region))
@@ -2106,4 +2111,24 @@ function _meck_uswds_local_card_rows(\Drupal\views\ViewExecutable $view, string 
     $items[] = $item;
   }
   return $items;
+}
+
+/**
+ * Default links for the official website banner ("Here's how you know" bar).
+ */
+function _meck_uswds_default_banner_links(): array {
+  $link = fn($title, $uri) => [
+    'title' => $title,
+    'url' => \Drupal\Core\Url::fromUri($uri),
+    'attributes' => new \Drupal\Core\Template\Attribute(),
+    'below' => [],
+  ];
+  return [
+    '#theme' => 'menu__banner_links',
+    '#menu_name' => 'banner-links',
+    '#items' => [
+      'employment' => $link(t('Employment'), 'https://hr.mecknc.gov/'),
+      'accessibility_support' => $link(t('Accessibility Support'), 'https://ada.mecknc.gov'),
+    ],
+  ];
 }

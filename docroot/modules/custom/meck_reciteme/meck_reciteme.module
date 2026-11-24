@@ -38,7 +38,8 @@ function meck_reciteme_preprocess_page(array &$variables): void {
     ->addCacheTags(['meck_reciteme.key'])
     ->applyTo($variables);
 
-  $key = \Drupal::service('meck_keys.store')->get('meck_reciteme.key');
+  // Fall back to the county's public Recite Me key (it is sent to every browser).
+  $key = \Drupal::service('meck_keys.store')->get('meck_reciteme.key') ?? '3913a9c17fb8b138f5edd838931c46208ec7304e';
   if ($key === NULL) {
     return;
   }
