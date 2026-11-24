@@ -9,7 +9,7 @@ services:
       - { name: service_collector, tag: meck_hero_search.suggestion_source, call: addSource }
   meck_hero_search.ga4_settings:
     class: Drupal\meck_hero_search\Ga4\Ga4Settings
-    arguments: ['@state']
+    arguments: ['@state', '@request_stack']
   meck_hero_search.ga4_credentials:
     class: Drupal\meck_hero_search\Ga4\Ga4Credentials
     arguments: ['@?meck_keys.store', '@module_handler', '@entity_type.manager']
@@ -30,3 +30,7 @@ services:
     arguments: ['@?meck_search_suggest.popular']
     tags:
       - { name: meck_hero_search.suggestion_source, priority: 5 }
+  meck_hero_search.site_pills:
+    class: Drupal\meck_hero_search\SitePills
+    # 1.5.0: Appearance > Meck Search capsules (header search and Hero search).
+    arguments: ['@config.factory', '@meck_hero_search.suggestion_store', '@meck_hero_search.ga4_settings']

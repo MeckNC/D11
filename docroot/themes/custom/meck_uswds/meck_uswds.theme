@@ -1730,10 +1730,24 @@ function _meck_uswds_preprocess_page_chrome(array &$variables): void {
     }
   }
 
-  // Popular searches pills (www search panel only; the child mockup has
-  // none). SearchStax popular terms through meck_search_suggest, when
-  // that module has a fresh list.
-  if ($is_county && \Drupal::hasService('meck_search_suggest.popular')) {
+  // Popular searches capsules (1.0.46): the site-wide ones from
+  // Appearance > Meck Search (meck_hero_search), on every site, when "Show
+  // these capsules in the header search" is on. The same capsules show in
+  // Hero search blocks set to use them.
+  if (\Drupal::hasService('meck_hero_search.site_pills')) {
+    $site_pills = \Drupal::service('meck_hero_search.site_pills');
+    foreach ($site_pills->cacheTags() as $tag) {
+      $variables['#cache']['tags'][] = $tag;
+    }
+    $settings = $site_pills->settings();
+    if ($settings['header']) {
+      $variables['meck_search']['pills'] = $site_pills->links();
+      $variables['meck_search']['pills_heading'] = $settings['heading'];
+    }
+  }
+  // Before Meck Search (www search panel only): SearchStax popular terms
+  // through meck_search_suggest, when that module has a fresh list.
+  elseif ($is_county && \Drupal::hasService('meck_search_suggest.popular')) {
     $popular = \Drupal::service('meck_search_suggest.popular');
     $variables['#cache']['tags'][] = 'meck_search_suggest:popular';
     if ($popular->available()) {
