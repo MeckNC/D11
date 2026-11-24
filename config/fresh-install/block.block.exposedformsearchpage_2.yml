@@ -1,0 +1,32 @@
+uuid: b9218481-871a-4be6-822c-a0ad746aa08e
+langcode: en
+status: true
+dependencies:
+  config:
+    - views.view.search
+  module:
+    - collapsiblock
+    - system
+    - views
+  theme:
+    - meck
+third_party_settings:
+  collapsiblock:
+    collapse_action: 0
+id: exposedformsearchpage_2
+theme: meck
+region: content
+weight: -3
+provider: null
+plugin: 'views_exposed_filter_block:search-page_2'
+settings:
+  id: 'views_exposed_filter_block:search-page_2'
+  label: ''
+  label_display: '0'
+  provider: views
+  views_label: ''
+visibility:
+  request_path:
+    id: request_path
+    negate: false
+    pages: /search

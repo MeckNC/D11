@@ -1,0 +1,24 @@
+uuid: 0a4e0b68-94c8-48e3-a1d3-16aec089a4ca
+langcode: en
+status: false
+dependencies:
+  module:
+    - collapsiblock
+    - meck_regions
+  theme:
+    - meck
+third_party_settings:
+  collapsiblock:
+    collapse_action: 0
+id: footersecondarylayout
+theme: meck
+region: footer_secondary
+weight: -13
+provider: null
+plugin: footer_secondary
+settings:
+  id: footer_secondary
+  label: 'Footer secondary - layout'
+  label_display: '0'
+  provider: meck_regions
+visibility: {  }

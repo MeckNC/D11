@@ -1,0 +1,32 @@
+uuid: 6986bf16-ad0d-4541-8f1b-7c2999c5ae6c
+langcode: en
+status: true
+dependencies:
+  config:
+    - facets.facet.content_type
+  module:
+    - collapsiblock
+    - facets
+    - system
+  theme:
+    - meck
+third_party_settings:
+  collapsiblock:
+    collapse_action: 2
+id: contenttype
+theme: meck
+region: content
+weight: -7
+provider: null
+plugin: 'facet_block:content_type'
+settings:
+  id: 'facet_block:content_type'
+  label: 'By Content Type'
+  label_display: visible
+  provider: facets
+  block_id: contenttype
+visibility:
+  request_path:
+    id: request_path
+    negate: false
+    pages: "/search\r\n/search*"

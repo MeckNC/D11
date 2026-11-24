@@ -1,0 +1,30 @@
+uuid: 15fc3ab1-f2cc-467c-b93e-104ad5d58af8
+langcode: en
+status: true
+dependencies:
+  config:
+    - webform.webform.footer_sign_up
+  module:
+    - collapsiblock
+    - webform
+  theme:
+    - meck
+third_party_settings:
+  collapsiblock:
+    collapse_action: 0
+id: webform
+theme: meck
+region: footer_right
+weight: -14
+provider: null
+plugin: webform_block
+settings:
+  id: webform_block
+  label: 'Stay connected'
+  label_display: visible
+  provider: webform
+  webform_id: footer_sign_up
+  default_data: ''
+  redirect: false
+  lazy: false
+visibility: {  }

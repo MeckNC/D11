@@ -1,0 +1,24 @@
+uuid: 27f4409c-19f6-4bcf-83e8-5942f4ac1454
+langcode: en
+status: false
+dependencies:
+  module:
+    - collapsiblock
+    - meck_regions
+  theme:
+    - classy
+third_party_settings:
+  collapsiblock:
+    collapse_action: 0
+id: classy_countyheaderlogo
+theme: classy
+region: sidebar_first
+weight: 0
+provider: null
+plugin: remote_county_header_logo
+settings:
+  id: remote_county_header_logo
+  label: 'County: Header logo'
+  label_display: '0'
+  provider: meck_regions
+visibility: {  }

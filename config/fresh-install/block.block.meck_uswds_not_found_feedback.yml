@@ -1,0 +1,36 @@
+uuid: 89005230-af5e-4122-90d2-f5797a61ee1c
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_not_found_feedback
+  theme:
+    - meck_uswds
+id: meck_uswds_not_found_feedback
+theme: meck_uswds
+region: content
+weight: 50
+provider: null
+plugin: meck_not_found_feedback
+settings:
+  id: meck_not_found_feedback
+  label: 'Page not found (404 feedback)'
+  label_display: '0'
+  provider: meck_not_found_feedback
+  data:
+    heading: ''
+    heading_level: '2'
+    heading_display: ''
+    heading_highlight: primary-color-teal
+    heading_center: false
+    button_color: ''
+    intro: ''
+    only_404: true
+    search_enabled: true
+    search_label: ''
+    search_path: /search
+    search_param: keyword
+    links_heading: ''
+    links: {  }
+    contact_url: ''
+visibility: {  }

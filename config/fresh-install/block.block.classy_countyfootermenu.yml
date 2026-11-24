@@ -1,0 +1,24 @@
+uuid: 2804d296-8ce1-4afc-8a20-6f5e29b2ddd1
+langcode: en
+status: false
+dependencies:
+  module:
+    - collapsiblock
+    - meck_regions
+  theme:
+    - classy
+third_party_settings:
+  collapsiblock:
+    collapse_action: 0
+id: classy_countyfootermenu
+theme: classy
+region: sidebar_first
+weight: 0
+provider: null
+plugin: remote_county_footer_menu
+settings:
+  id: remote_county_footer_menu
+  label: 'County: Footer menu'
+  label_display: '0'
+  provider: meck_regions
+visibility: {  }

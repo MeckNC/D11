@@ -1,0 +1,33 @@
+uuid: 5c726f45-b632-4fb1-b371-70fdd505b6e1
+langcode: en
+status: true
+dependencies:
+  config:
+    - system.menu.site-navigation
+  module:
+    - collapsiblock
+    - system
+  theme:
+    - uswds
+third_party_settings:
+  collapsiblock:
+    collapse_action: 0
+id: uswds_sitenavigation
+theme: uswds
+region: header_top
+weight: -14
+provider: null
+plugin: 'system_menu_block:site-navigation'
+settings:
+  id: 'system_menu_block:site-navigation'
+  label: 'Site navigation'
+  label_display: '0'
+  provider: system
+  level: 2
+  depth: null
+  expand_all_items: false
+visibility:
+  request_path:
+    id: request_path
+    negate: true
+    pages: "/search\r\n/search?*"

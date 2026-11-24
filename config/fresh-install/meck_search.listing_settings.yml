@@ -1,0 +1,58 @@
+views:
+  department_listing:
+    all_sites: 0
+    include:
+      486: 0
+      126: 0
+      766: 0
+      521: 0
+      531: 0
+  event_listing:
+    all_sites: 0
+    include:
+      486: '486'
+      126: '126'
+      766: 0
+      521: 0
+      531: 0
+  facilities_listing:
+    all_sites: 0
+    include:
+      486: '486'
+      126: '126'
+      766: '766'
+      521: '521'
+      531: '531'
+  news_event_listing:
+    all_sites: 0
+    include:
+      126: '126'
+      486: 0
+      766: 0
+      521: 0
+      531: 0
+  news_listing:
+    all_sites: 0
+    include:
+      126: '126'
+      766: '766'
+      486: 0
+      521: 0
+      531: 0
+  search:
+    all_sites: 0
+    include:
+      486: '486'
+      126: '126'
+      766: '766'
+      521: '521'
+      531: '531'
+  services_listing:
+    all_sites: 1
+    include:
+      126: '126'
+      486: 0
+      766: 0
+      521: 0
+      531: 0
+  views__active_tab: edit-views-facilities-listing

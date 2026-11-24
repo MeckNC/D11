@@ -1,0 +1,33 @@
+uuid: cef91d6a-e62e-4dee-aff3-a3651993e70c
+langcode: en
+status: true
+dependencies:
+  config:
+    - system.menu.site-navigation
+  module:
+    - collapsiblock
+    - system
+  theme:
+    - meck
+third_party_settings:
+  collapsiblock:
+    collapse_action: 0
+id: sitenavigation
+theme: meck
+region: sidebar
+weight: -14
+provider: null
+plugin: 'system_menu_block:site-navigation'
+settings:
+  id: 'system_menu_block:site-navigation'
+  label: 'Site navigation'
+  label_display: '0'
+  provider: system
+  level: 2
+  depth: null
+  expand_all_items: false
+visibility:
+  request_path:
+    id: request_path
+    negate: true
+    pages: "/search\r\n/search?*"
