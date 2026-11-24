@@ -202,9 +202,8 @@
 }
 
 .meck-social__icon {
-  width: 14px;
-  height: 14px;
-  fill: currentColor;
+  font-size: 14px;
+  vertical-align: 0;
 }
 
 .meck-footer__menu {

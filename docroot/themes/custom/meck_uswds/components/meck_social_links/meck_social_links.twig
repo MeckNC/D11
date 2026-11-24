@@ -7,11 +7,26 @@
  *
  * FooterRegions can supply links directly. Canvas uses the flat URL and label props.
  *
+ * Icons are Font Awesome Brands glyphs from the self-hosted meck_fontawesome
+ * webfont (library meck_fontawesome/webfont, also a dependency of
+ * meck_uswds/footer-v2). These glyphs are fixed by the theme and do not use
+ * the allowed list at Appearance > Font Awesome icons, which only limits
+ * editor icon pickers.
+ *
  * Variables:
  * - links: list of {network, label, url}, in display order.
  */
 #}
-{% import '@meck_uswds/chrome/icons.html.twig' as icons %}
+{{ attach_library('meck_fontawesome/webfont') }}
+{# Font Awesome 6 Brands icon names and code points. #}
+{% set fa_icons = {
+  linkedin: {name: 'linkedin-in', code: 'f0e1'},
+  x: {name: 'x-twitter', code: 'e61b'},
+  facebook: {name: 'facebook-f', code: 'f39e'},
+  instagram: {name: 'instagram', code: 'f16d'},
+  youtube: {name: 'youtube', code: 'f167'},
+  threads: {name: 'threads', code: 'e618'},
+} %}
 {% if links is not defined %}
   {% set networks = {
     linkedin: {url: linkedin_url ?? '', label: linkedin_label|default('LinkedIn'|t)},
@@ -35,7 +50,10 @@
       <li>
         <a class="meck-social__link" href="{{ link.url }}">
           <span class="visually-hidden">{{ 'Mecklenburg County on @network'|t({'@network': link.label}) }}</span>
-          {{ icons.social(link.network, 'meck-social__icon') }}
+          {% set fa = fa_icons[link.network] ?? null %}
+          {% if fa %}
+            <span class="meck-fa meck-fa--brands meck-social__icon" aria-hidden="true" data-icon="{{ fa.name }}"><span class="meck-fa__p">&#x{{ fa.code }};</span></span>
+          {% endif %}
         </a>
       </li>
     {% endfor %}
