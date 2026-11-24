@@ -1,0 +1,73 @@
+.unordered-list {
+  text-align: center;
+
+  &--header {
+    margin-bottom: px-to-rem(40);
+
+    h2 {
+      margin-top: 0;
+      @include at-media-max("desktop") {
+        font-size: px-to-rem(28);
+      }
+    }
+  }
+
+  .meckco-highlight {
+    margin-top: px-to-rem(40);
+    @include highlight-above($width: px-to-rem(111px), $height: px-to-rem(3), $gap: px-to-rem(26));
+
+    @include at-media(desktop) {
+      @include highlight-above($width: px-to-rem(111px), $height: px-to-rem(3), $gap: px-to-rem(21));
+    }
+  }
+
+  &--content {
+    @include at-media(desktop) {
+      margin-bottom: 0;
+      display: flex;
+      flex-direction: column;
+
+      &-text {
+        display: flex;
+        align-items: stretch;
+        flex-direction: column;
+        flex-grow: 1;
+      }
+
+      &:not(:first-of-type) {
+        .unordered-list--content-text {
+          border-left: px-to-rem(1) solid $meckco-secondary-color-cool-gray;
+        }
+      }
+    }
+
+    > svg {
+      height: px-to-rem(64);
+      @include at-media(desktop) {
+        height: px-to-rem(49);
+      }
+
+      margin-bottom: px-to-rem(16);
+    }
+
+    ul > li {
+      margin-top: px-to-rem(32);
+      margin-bottom: px-to-rem(32);
+      font-weight: normal;
+      font-size: size('body', '2xs');
+      color: $meckco-text-color;
+
+      &:first-child {
+        margin-top: px-to-rem(16);
+      }
+
+      &:last-child {
+        margin-bottom: px-to-rem(16);
+      }
+
+      @include at-media(desktop) {
+        font-size: size('body', '2xs');
+      }
+    }
+  }
+}

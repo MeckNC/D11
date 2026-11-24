@@ -1,0 +1,9 @@
+<h{{ heading }} class="{{ classNames }} {{ displayHeading? 'meckco-heading-'~displayHeading }} {{ highlight? ' meckco-highlight '~ highlight }} {{ textAlignCenter? 'meckco-heading-text-align--center' }}"
+  {{ id? 'id='~id }}>
+  {%- if link.link.url -%}
+    {% set link = link|merge({link: link.link|merge({title: text})}) %}
+    {%- include '@atoms/link/link.twig' with link -%}
+  {%- elseif text -%}
+    {{ text }}
+  {%- endif -%}
+</h{{ heading }}>

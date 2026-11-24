@@ -1,0 +1,27 @@
+{#
+/**
+ * @file
+ * Claude B: Document field (DAM documents). Each document opens in a new
+ * window, so the link says so (new-window notice).
+ */
+#}
+<div{{ attributes.addClass('meck-field', 'meck-field--document') }}>
+  {% if not label_hidden %}
+    <h2{{ title_attributes.addClass('meck-field__label') }}>{{ label }}</h2>
+  {% endif %}
+  {% if documents %}
+    <ul class="meck-document-list">
+      {% for item in documents %}
+        {% if item.url %}
+          <li class="meck-document-list__item">
+            <a class="meck-document-list__link" href="{{ item.url }}"{% if item.target %} target="{{ item.target }}" rel="noopener"{% endif %}>{{ item.title }}{% if item.target == '_blank' %}<span class="usa-sr-only"> {{ '(opens in a new window)'|t }}</span>{% endif %}</a>
+          </li>
+        {% else %}
+          <li class="meck-document-list__item">{{ item.title }}</li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  {% else %}
+    {% for item in items %}{{ item.content }}{% endfor %}
+  {% endif %}
+</div>

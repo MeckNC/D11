@@ -1,0 +1,11 @@
+# 1.1.0: under Admin > Appearance (system.themes_page). The pages keep their
+# paths (/admin/config/mecknc/colors) and permission (administer meck colors).
+# The old "MeckNC" link under Configuration is gone; its route
+# (/admin/config/mecknc) redirects to Appearance. meck_colors_update_10001() moves the
+# link on sites that had 1.0.x.
+meck_colors.overview:
+  title: 'MeckNC Colors'
+  description: 'County color groups, colors, shades, contrast, the site default group and the CSS color tokens.'
+  route_name: meck_colors.overview
+  parent: system.themes_page
+  weight: 20

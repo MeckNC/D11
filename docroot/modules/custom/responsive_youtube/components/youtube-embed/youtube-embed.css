@@ -1,0 +1,268 @@
+/**
+ * @file
+ * Responsive YouTube embed.
+ *
+ * Theme hooks: override these custom properties on .ryt (for example in the
+ * meck theme) to restyle without touching the module. Defaults use the
+ * Mecklenburg County palette and pass WCAG 2.1 AA: pill text #fff on #211746
+ * is 16.5:1; the focus ring #2491ff (the USWDS/meck focus color) is 3.3:1 on
+ * white and is paired with white and near-black rings on the poster.
+ */
+/* Theme-independent roles (1.2.0): reset here so a nested copy never inherits
+   its parent's colors; a section group class cascades in through
+   --meck-section-*; a block's own pick is an inline --meck-block-*. */
+.ryt {
+  --meck-block-primary: var(--meck-section-primary, var(--meck-county-2020-purple, #211746));
+  --meck-block-secondary: var(--meck-section-secondary, var(--meck-county-2020-teal, #00768a));
+  --meck-block-bg: initial;
+  --meck-block-highlight: initial;
+  --ryt-play-bg: var(--meck-block-primary, #211746);
+  --ryt-play-bg-hover: var(--meck-block-secondary, #00768a);
+  --ryt-play-fg: #fff;
+  --ryt-focus: #2491ff;
+  --ryt-placeholder-bg: #1b1b1b;
+  --ryt-placeholder-fg: #a1a1a4; /* County 2020 Cool Grey: 6.7:1 on #1b1b1b */
+  --ryt-meta-fg: inherit;
+  --ryt-border: #757575;
+  --ryt-max-height: 80vh;
+  container-type: inline-size;
+  position: relative;
+  max-inline-size: 100%;
+  margin-block: 0 1.5rem;
+}
+
+.ryt [hidden] {
+  display: none !important;
+}
+
+/* Aspect-ratio box: the player always fills the column it sits in. */
+.ryt__frame {
+  position: relative;
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--ryt-placeholder-bg);
+}
+.ryt--4x3 .ryt__frame {
+  aspect-ratio: 4 / 3;
+}
+/* Vertical and square videos: never taller than most of the screen. */
+.ryt--9x16 .ryt__frame {
+  aspect-ratio: 9 / 16;
+  inline-size: min(100%, calc(var(--ryt-max-height) * 9 / 16));
+  margin-inline: auto;
+}
+.ryt--1x1 .ryt__frame {
+  aspect-ratio: 1 / 1;
+  inline-size: min(100%, var(--ryt-max-height));
+  margin-inline: auto;
+}
+
+.ryt__iframe,
+.ryt__poster,
+.ryt__placeholder {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+}
+.ryt__poster {
+  object-fit: cover;
+}
+.ryt__placeholder {
+  background:
+    repeating-linear-gradient(135deg, transparent 0 14px, rgb(255 255 255 / 0.04) 14px 28px),
+    var(--ryt-placeholder-bg);
+}
+
+/* The whole poster is the control; the pill shows what it does. */
+.ryt__play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--ryt-play-fg);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.ryt__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-inline-size: 100%;
+  padding: 0.625rem 1.25rem 0.625rem 0.875rem;
+  /* White edge + dark fill: visible on light and dark posters (1.4.11). */
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: var(--ryt-play-bg);
+  box-shadow: 0 0 0 1px #1b1b1b;
+  color: var(--ryt-play-fg);
+  font-weight: 700;
+  font-size: var(--meck-type-paragraph-size, 1.125rem);
+  line-height: 1.3;
+  text-align: start;
+  overflow-wrap: anywhere;
+  transition: transform 0.15s ease-out, background-color 0.15s ease-out;
+}
+.ryt__icon {
+  flex: none;
+  inline-size: 1.5em;
+  block-size: 1.5em;
+}
+.ryt__play:hover .ryt__pill {
+  background: var(--ryt-play-bg-hover);
+  transform: scale(1.06);
+}
+.ryt__play:focus {
+  outline: 0;
+}
+/* Focus: ring around the whole player (outside, on the page background)
+ * plus white/near-black rings on the pill (on the poster). */
+.ryt__play:focus-visible {
+  outline: 4px solid var(--ryt-focus);
+  outline-offset: 3px;
+}
+.ryt__play:focus-visible .ryt__pill {
+  box-shadow: 0 0 0 3px #1b1b1b, 0 0 0 6px #fff;
+  text-decoration: underline;
+}
+@supports not selector(:focus-visible) {
+  .ryt__play:focus {
+    outline: 4px solid var(--ryt-focus);
+    outline-offset: 3px;
+  }
+}
+.ryt__iframe:focus,
+.ryt__iframe:focus-visible {
+  outline: 4px solid var(--ryt-focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ryt__pill {
+    transition: none;
+  }
+  .ryt__play:hover .ryt__pill {
+    transform: none;
+  }
+}
+
+/* Narrow Layout Builder columns. */
+@container (max-width: 300px) {
+  .ryt__pill {
+    gap: 0.25rem;
+    padding: 0.375rem 0.75rem 0.375rem 0.5rem;
+    font-size: 0.9375rem;
+  }
+}
+
+.ryt__meta {
+  color: var(--ryt-meta-fg);
+}
+/* "Playing muted" message (polite live region, empty until needed). */
+.ryt__notice {
+  margin: 0.5rem 0 0;
+  padding: 0.375rem 0.75rem;
+  border-inline-start: 4px solid var(--ryt-play-bg);
+  color: var(--ryt-meta-fg);
+  font-weight: 700;
+  line-height: 1.5;
+}
+.ryt__notice:empty {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ryt__title {
+  margin: 0.5rem 0 0;
+  font-weight: 700;
+}
+.ryt__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0.375rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ryt__links a:focus {
+  outline: 3px solid var(--ryt-focus);
+  outline-offset: 2px;
+}
+
+.ryt__transcript {
+  margin-block-start: 0.75rem;
+  border: 1px solid var(--ryt-border);
+}
+.ryt__transcript summary {
+  padding: 0.5rem 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ryt__transcript summary:focus {
+  outline: 3px solid var(--ryt-focus);
+  outline-offset: 2px;
+}
+.ryt__transcript[open] summary {
+  border-block-end: 1px solid var(--ryt-border);
+}
+.ryt__transcript-body {
+  max-block-size: 24rem;
+  overflow-y: auto;
+  padding: 0.25rem 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+/* Skip link: visible when focused. */
+.ryt__skip {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 2;
+  padding: 0.5rem 0.75rem;
+  background: #fff;
+  color: #1a4d8f;
+  font-weight: 700;
+  transform: translateY(-120%);
+  clip-path: inset(50%);
+}
+.ryt__skip:focus {
+  transform: none;
+  clip-path: none;
+  outline: 3px solid var(--ryt-focus);
+  outline-offset: 0;
+}
+
+.ryt__vh,
+.ryt__end:not(:focus) {
+  position: absolute !important;
+  overflow: hidden;
+  clip: rect(1px, 1px, 1px, 1px);
+  inline-size: 1px;
+  block-size: 1px;
+  word-wrap: normal;
+}
+.ryt__end:focus {
+  margin: 0.5rem 0 0;
+  outline: 3px solid var(--ryt-focus);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .ryt__pill {
+    border-color: ButtonText;
+    forced-color-adjust: none;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+  .ryt__play:focus-visible {
+    outline-color: Highlight;
+  }
+}

@@ -1,0 +1,17 @@
+/**
+ * @file
+ * Settings page: the inline "saved" confirmation (1.5.4).
+ *
+ * Shown in the form as a role="status" message instead of the core status
+ * message. Black text on white with a County 2020 teal edge (5.4:1).
+ */
+.rtb-settings-saved {
+  margin: 0 0 1.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--meck-county-2020-teal, #00768a);
+  border-inline-start-width: 6px;
+  border-radius: 4px;
+  color: var(--meck-county-2020-black, #333333);
+  background: #fff;
+  font-weight: 700;
+}

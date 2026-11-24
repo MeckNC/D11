@@ -1,0 +1,1823 @@
+{
+  "query": "cat:(Testing)",
+  "sort": "-created_date",
+  "query_explained": "Category: Testing",
+  "sort_explained": "Created date (descending)",
+  "scroll_id": null,
+  "scroll_timeout": null,
+  "query_syntax_ok": true,
+  "include_archived": false,
+  "include_deleted": false,
+  "facets": null,
+  "item_type": "asset",
+  "total_count": 7,
+  "offset": 0,
+  "limit": 100,
+  "items": [
+    {
+      "id": "efb03f75-3c42-497b-baa9-5ec79d1f56af",
+      "version_id": "4f656c07-6a08-47b3-9403-16082d2fcda3",
+      "external_id": "mnmc58hipn",
+      "filename": "SD-Social Promo_.mp4",
+      "created_date": "2021-08-18T11:37:06Z",
+      "last_update_date": "2021-10-26T14:26:10Z",
+      "file_upload_date": "2021-08-18T11:37:06Z",
+      "deleted_date": null,
+      "released_and_not_expired": true,
+      "asset_properties": null,
+      "file_properties": {
+        "format": "MPEG4",
+        "format_type": "video",
+        "size_in_kbytes": 12681,
+        "image_properties": null,
+        "video_properties": {
+          "width": 1080.0,
+          "height": 1080.0,
+          "aspect_ratio": 1.0,
+          "duration": 9.958
+        }
+      },
+      "metadata": {
+        "fields": {
+          "assettype": [
+            "Video"
+          ],
+          "author": [],
+          "captionAbstract": [],
+          "colorspace": [],
+          "containsFnords": [],
+          "dateCreated": [],
+          "description": [
+            "I love to ride my bicycle. Shaboopie"
+          ],
+          "fileinformation": [
+            "This is an file title."
+          ],
+          "keywords": [],
+          "usagerightdetails": [],
+          "usagerights": [],
+          "vincent": []
+        }
+      },
+      "metadata_info": {
+        "field_set": "Laser Metadata Type",
+        "field_set_fields": [
+          {
+            "key": "assettype",
+            "label": "Asset Type",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "Document",
+              "Graphic",
+              "Image",
+              "Other",
+              "Video"
+            ]
+          },
+          {
+            "key": "author",
+            "label": "Author",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "Acquia",
+              "Drupal"
+            ]
+          },
+          {
+            "key": "captionAbstract",
+            "label": "Caption/Abstract",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "colorspace",
+            "label": "Colorspace",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "Blue",
+              "Red",
+              "Saffron"
+            ]
+          },
+          {
+            "key": "containsFnords",
+            "label": "Contains Fnords",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "Yes",
+              "No"
+            ]
+          },
+          {
+            "key": "dateCreated",
+            "label": "Date Created",
+            "type": "date",
+            "field_type": "date",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "description",
+            "label": "Description",
+            "type": "text_multi_line",
+            "field_type": "text_multi_line",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "keywords",
+            "label": "Keywords",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "Acquia",
+              "DAM",
+              "Drupal",
+              "Integration",
+              "Keyword"
+            ]
+          },
+          {
+            "key": "usagerightdetails",
+            "label": "Usage Rights Details",
+            "type": "text_multi_line",
+            "field_type": "text_multi_line",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "usagerights",
+            "label": "Usage Rights",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "No",
+              "Yes",
+              "Another value"
+            ]
+          },
+          {
+            "key": "vincent",
+            "label": "Vincent",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          }
+        ]
+      },
+      "security": {
+        "expiration_date": "2022-08-18T05:00:00Z",
+        "release_date": "2021-08-18T11:37:06Z",
+        "asset_groups": [
+          "Demo Assets",
+          "public"
+        ]
+      },
+      "status": null,
+      "thumbnails": {
+        "125px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/9c90ff4c-f41f-44a5-b0a0-7e4ddbfc61d8/thumbnail/eyJ3IjoxMjUsImgiOjEyNSwic2NvcGUiOiJhcHAifQ==?Expires=1645084800&Signature=XgG0Q~Ill-76IH1NHs3NIW9BRZS0xE9jFVAAph4VYVxRA9b61yGwjO6cQ3QcNejUMTfvkRDnF-uhy3LzviSS3cEdOdmNH4hzcgoNj46-~jC2eZ86tRAycixQthYosCKAI9LGYCPY9xlLCWcdemjJaBbxz8AEBZnO3AXMFTHKdrQsW4jT3AHRL0mcmqVjD1zqT1wWzFvIndg2nuVZK7ExFXNiZ6-qtrGanbFw-tm4TIU6BbLfFxTNPUjRb5qdSmu63B8fuzDsWsI0VaGojcgzQT~byt0rgnzq9~NaJVvxU7qTTCYHLTsZgiLLdmPKAygTJQP4BZmyMRIPcYN7svUsWA__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+          "valid_until": "2022-02-17T07:52:30Z"
+        },
+        "160px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/9c90ff4c-f41f-44a5-b0a0-7e4ddbfc61d8/thumbnail/eyJ3IjoxNjAsImgiOjE2MCwic2NvcGUiOiJhcHAifQ==?Expires=1645084800&Signature=RemG1aJU93NroJBF2XSccp5xGc0Y3P4xCV-Sc8jo~69CS2SbuSTJLqrybhSxA4rOUMxQhcx9Z59v4GEiR7~G4wKtStm0sQ4y7jfe1~8NoLhiEhJ3tmG5unOIWLdiOncYxx9VeObnyXmQQ-HQmkLLr072dhmY1R-zy7trt1o2y4RKCItiS5iYiFBif96CpoocyAkgMAWh2xGIR2MC4mJen598yQU7qNsiwpVLZsNqW8zVZ8PyrlkZyJCoBJ7Bep5F93rKsVX2KNBEaxz24kui232SnKcdjvY~zATueSyA9QkUvG6hI3eb8~e-gNv5DFCqoRRPaMLHfgnKpjzdEfSCbw__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+          "valid_until": "2022-02-17T07:52:30Z"
+        },
+        "2048px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/9c90ff4c-f41f-44a5-b0a0-7e4ddbfc61d8/thumbnail/eyJ3IjoyMDQ4LCJoIjoyMDQ4LCJzY29wZSI6ImFwcCJ9?Expires=1645084800&Signature=eckGOYont13copuJiIAaz3nWQyOOWnnk6vdbOz4t5JTaTp~eo7YrXtY9KY5lZ1j5MSryedcxJ2JnvVFIAutfIgUETruRQfmP6ZmSeGIq4Xb8J3uEN8z0kbvwZuhyICJzNt4xJOYhm6iH4YyF2G51vFh1Qw8cFt2pNh9WoxBTDIsJXGF~Q8tI9yqkr33iu3wf3MhNDap73PdzlcoblLDxbf642ngmbyZqHU5mRyyFu9KciMFxztLXjJGwCbT5qIJEfZIEiS22SH2eRvu94Caes1djNbC9NaPkzxJd2DlXWy7uDHdSrc10hyRyhh7dW4bsp68X7cIOerjkXPvNUVCSPg__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+          "valid_until": "2022-02-17T07:52:30Z"
+        },
+        "300px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/9c90ff4c-f41f-44a5-b0a0-7e4ddbfc61d8/thumbnail/eyJ3IjozMDAsImgiOjMwMCwic2NvcGUiOiJhcHAifQ==?Expires=1645084800&Signature=gp~oI2RfMISkT4K~4HpoUFUBkK5I0FZC0B4BWnqtrfBQVa03tPBdVX4KDGPWyU6WBWyAXNpzhvGdcUMZFdVervIiLPH3P09fl91bGExbTAb9aODpTFklqVt6O8pNGBoySWgNClrztVkKETPf5HlaKJWMxqQNRd0olobM8dB0-Z9ROrq2NIyomdgE-3WEZd2Ekjx~HPtgL5TuHzP4yqdxSzWNpcZcW5D9Kt4KT5Asa0OyRyYGe2oazoRwZRi89vq1ggzB~gktf60ObItKacTwRXr5WNIpBacQ0lFK10tX~dxyQ2vG3~0EeXv8rWmcXFKqeYUJ4rhZhxPGabVSkdhSgA__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+          "valid_until": "2022-02-17T07:52:30Z"
+        },
+        "600px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/9c90ff4c-f41f-44a5-b0a0-7e4ddbfc61d8/thumbnail/eyJ3Ijo2MDAsImgiOjYwMCwic2NvcGUiOiJhcHAifQ==?Expires=1645084800&Signature=hm2TVfdSabNQi0cdxoG9WYyqfLmlerM3KzJJStjdmsdi-x-F2tEva~1ncNOQ7D00ELMkB6v7LJUmiQz6XpaUg~Ad-5tW6BqBaXt5GgfbOrezm3LTpz2-LhgwkwFUOUA03jINArXlx48HaG-UA2bMHNvKfcu7YzIXmMvQpXUTq~FWjlaZ1sPUIZWtSah59FbiT-hDufUn3edHi-eiiWzp~TVLopAKMR6KnZ2C8YEzae3BVnjR6NyjnnpY7S1xspHX0M3btNJcdiiaUjids1Qie4ssnpNQEsGzkOxDOQOuJe88cGQdAvuHzdYhCtpa8zIzhgEVCqHpWd4pp7mtInk4~A__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+          "valid_until": "2022-02-17T07:52:30Z"
+        }
+      },
+      "embeds": {
+        "VideoWithPlayerAndDownload": {
+          "url": "https://laser.widen.net/view/video/mnmc58hipn/SD-Social-Promo_.mp4?t.download=true&u=xgdchd",
+          "html": "<div style=\"position:relative;width:100%;height:0;padding-bottom:56.25%;\"><iframe src=\"https://laser.widen.net/view/video/mnmc58hipn/SD-Social-Promo_.mp4?t.download=true&u=xgdchd\" webkitallowfullscreen mozallowfullscreen allowfullscreen frameborder=\"0\" allowtransparency=\"true\" scrolling=\"no\" style=\"position:absolute;top:0;left:0;width:100%;height:100%;\" ></iframe></div>",
+          "share": "https://laser.widen.net/view/video/mnmc58hipn/SD-Social-Promo_.mp4?t.download=true&u=xgdchd&x.share=t",
+          "apps": []
+        },
+        "original": {
+          "url": "https://laser.widen.net/content/mnmc58hipn/original/SD-Social-Promo_.mp4?u=xgdchd&download=true",
+          "html": "<a href=\"https://laser.widen.net/content/mnmc58hipn/original/SD-Social-Promo_.mp4?u=xgdchd&download=true\" target=\"_blank\">SD-Social-Promo.mp4</a>",
+          "share": "https://laser.widen.net/content/mnmc58hipn/original/SD-Social-Promo_.mp4?u=xgdchd&download=true&x.share=t",
+          "apps": []
+        },
+        "templated": {
+          "url": "https://embed.widencdn.net/img/laser/mnmc58hipn/{size}px@{scale}x/SD-Social-Promo_.mp4?q={quality}&x.template=y",
+          "html": null,
+          "share": "https://embed.widencdn.net/img/laser/mnmc58hipn/{size}px@{scale}x/SD-Social-Promo_.mp4?q={quality}&x.template=y",
+          "apps": []
+        },
+        "video_player": {
+          "url": "https://laser.widen.net/view/video/mnmc58hipn/SD-Social-Promo_.mp4?u=xgdchd",
+          "html": "<div style=\"position:relative;width:100%;height:0;padding-bottom:56.25%;\"><iframe src=\"https://laser.widen.net/view/video/mnmc58hipn/SD-Social-Promo_.mp4?u=xgdchd\" webkitallowfullscreen mozallowfullscreen allowfullscreen frameborder=\"0\" allowtransparency=\"true\" scrolling=\"no\" style=\"position:absolute;top:0;left:0;width:100%;height:100%;\" ></iframe></div>",
+          "share": "https://laser.widen.net/view/video/mnmc58hipn/SD-Social-Promo_.mp4?u=xgdchd&x.share=t",
+          "apps": []
+        },
+        "video_player_with_download": {
+          "url": "https://laser.widen.net/view/video/mnmc58hipn/SD-Social-Promo_.mp4?t.download=true&u=xgdchd",
+          "html": "<iframe src=\"https://laser.widen.net/view/video/mnmc58hipn/SD-Social-Promo_.mp4?t.download=true&u=xgdchd\" webkitallowfullscreen mozallowfullscreen allowfullscreen frameborder=\"0\" allowtransparency=\"true\" scrolling=\"no\" style=\"position:absolute;top:0;left:0;width:100%;height:100%;\" ></iframe>",
+          "share": "https://laser.widen.net/view/video/mnmc58hipn/SD-Social-Promo_.mp4?t.download=true&u=xgdchd&x.share=t",
+          "apps": []
+        },
+        "video_poster": {
+          "url": "https://laser.widen.net/content/mnmc58hipn/jpeg/SD-Social-Promo_.jpg?u=xgdchd",
+          "html": "<img alt=\"SD-Social-Promo.jpg\" src=\"https://laser.widen.net/content/mnmc58hipn/jpeg/SD-Social-Promo.jpg?u=xgdchd\">",
+          "share": "https://laser.widen.net/view/thumbnail/mnmc58hipn/SD-Social-Promo_.jpg?t.format=jpeg&u=xgdchd&x.share=t",
+          "apps": []
+        },
+        "video_stream": {
+          "url": "https://laser.widen.net/content/mnmc58hipn/mp4/SD-Social-Promo_.mp4?quality=hd&u=xgdchd",
+          "html": "<video controls><source src=\"https://laser.widen.net/content/mnmc58hipn/mp4/SD-Social-Promo.mp4?quality=hd&u=xgdchd\" type=\"video/mp4\"></video>",
+          "share": "https://laser.widen.net/view/video/mnmc58hipn/SD-Social-Promo_.mp4?u=xgdchd&x.share=t",
+          "apps": []
+        }
+      },
+      "expanded": {
+        "asset_properties": false,
+        "embeds": false,
+        "file_properties": true,
+        "metadata": false,
+        "metadata_info": false,
+        "metadata_vocabulary": false,
+        "security": false,
+        "thumbnails": false
+      },
+      "_links": {
+        "download": "https://orders-bb.us-east-1.widencdn.net/download-deferred/originals?asset_wrn=wrn%3Aassets%3Aasset%3A36614591%3Amnmc58hipn&actor=wrn%3Ausers%3Auser%3A36614591%3Axgdchd&tracking=ewogICJkb19ub3RfdHJhY2siOiBmYWxzZSwKICAiYW5vbnltb3VzIjogZmFsc2UsCiAgInZpc2l0b3JfaWQiOiBudWxsLAogICJ1c2VyX3dybiI6ICJ3aWRlbjp1c2Vyczp1c2VyOkxTUlpaOnhnZGNoZCIKfQ%3D%3D&custom_metadata=ewogICJhcHBfbmFtZSI6ICJheGlvbSIsCiAgImludGVuZGVkX3VzZV9jb2RlIjogbnVsbCwKICAiaW50ZW5kZWRfdXNlX3ZhbHVlIjogbnVsbCwKICAiaW50ZW5kZWRfdXNlX2VtYWlsIjogbnVsbCwKICAiY29sbGVjdGlvbl9pZCI6IG51bGwsCiAgInBvcnRhbF9pZCI6IG51bGwsCiAgImRhbV9vcmRlcl9pZCI6IG51bGwKfQ%3D%3D&Expires=1645041600&Signature=lWwG3s6tQ8uVujy3THT47Enhr4o~c4g3kgKM9OdzeJc9SgG29Jl8X3p0d17bpEiILt9OnYNw-qHZMIm-dznFMsDDNqWfiXM-YmmKfK4SBka7J3vuzpqw5GqTBqbuajUIqQYgKO-nbg~VoKQ8rfJXrgeY5bT5smn7zf4NksiSjwaiqwMnC2cthl-4XeP8LpYy5PSp6h6K0L82US0-qJeWmSmIfNDpJSH1QDEH-26Me3hH1Wy1sSsAiroVzrtVFewzFvCQf~WF5gYRMjn6aDJZjsr8H3e89kc1wQwlkcb3b5KGBMdmWsQ01a-N8bdFD8Umnlcvu~jfSiVGjnEEScrOAA__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+        "self": "https://api.widencollective.com/v2/assets/efb03f75-3c42-497b-baa9-5ec79d1f56af",
+        "self_all": "https://api.widencollective.com/v2/assets/efb03f75-3c42-497b-baa9-5ec79d1f56af?expand=asset_properties%2Cembeds%2Cfile_properties%2Cmetadata%2Cmetadata_info%2Cmetadata_vocabulary%2Csecurity%2Cthumbnails"
+      }
+    },
+    {
+      "id": "4f656c07-6a08-47b3-9403-16082d2fcda2",
+      "version_id": "c6a1d232-4460-43de-afd2-b3bd53ade80f",
+      "external_id": "8q3z9gm2ec",
+      "filename": "test-course-catalog-v2.pdf",
+      "created_date": "2022-07-18T13:58:48Z",
+      "last_update_date": "2022-07-18T13:58:48Z",
+      "file_upload_date": "2022-07-18T13:58:48Z",
+      "deleted_date": null,
+      "released_and_not_expired": true,
+      "asset_properties": {
+        "favorite": false,
+        "popularity": 0,
+        "cutline_caption": ""
+      },
+      "file_properties": {
+        "format": "PdfDocument",
+        "format_type": "pdf",
+        "size_in_kbytes": 2759,
+        "image_properties": null,
+        "video_properties": null
+      },
+      "metadata": {
+        "fields": {
+          "assettype": [
+            "Document"
+          ],
+          "author": [],
+          "captionAbstract": [],
+          "colorspace": [],
+          "containsFnords": [
+            "No"
+          ],
+          "dateCreated": [],
+          "description": [],
+          "keywords": [],
+          "testkey": [],
+          "teststatus": [],
+          "usagerightdetails": [],
+          "usagerights": [],
+          "vincent": []
+        }
+      },
+      "metadata_info": {
+        "field_set": "Laser Metadata Type",
+        "field_set_fields": [
+          {
+            "key": "assettype",
+            "label": "Asset Type",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "Document",
+              "Graphic",
+              "Other",
+              "Image",
+              "Video"
+            ]
+          },
+          {
+            "key": "author",
+            "label": "Author",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "captionAbstract",
+            "label": "Caption/Abstract",
+            "type": "text_short",
+            "field_type": "text_short",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "colorspace",
+            "label": "Colorspace",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "containsFnords",
+            "label": "Contains Fnords",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "Yes",
+              "No"
+            ]
+          },
+          {
+            "key": "dateCreated",
+            "label": "Date Created",
+            "type": "date",
+            "field_type": "date",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "description",
+            "label": "Description",
+            "type": "text_multi_line",
+            "field_type": "text_multi_line",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "keywords",
+            "label": "Keywords",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "testkey",
+            "label": "test field",
+            "type": "selection_list_multi",
+            "field_type": "selection_list_multi",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "NETWORKING, STORAGE AND DATA CENTER",
+              "test1, test2"
+            ]
+          },
+          {
+            "key": "teststatus",
+            "label": "teststatus",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": []
+          },
+          {
+            "key": "usagerightdetails",
+            "label": "Usage Rights Details",
+            "type": "text_multi_line",
+            "field_type": "text_multi_line",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "usagerights",
+            "label": "Usage Rights",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "No",
+              "Yes",
+              "Another value"
+            ]
+          },
+          {
+            "key": "vincent",
+            "label": "Vincent",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          }
+        ]
+      },
+      "security": {
+        "expiration_date": null,
+        "release_date": "2022-07-18T13:58:48Z",
+        "asset_groups": [
+          "public"
+        ]
+      },
+      "status": null,
+      "thumbnails": {
+        "125px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/aa65b1b7-203d-412d-a83a-3385a636d2a1/thumbnail/eyJ3IjoxMjUsImgiOjEyNSwic2NvcGUiOiJhcHAifQ==?Expires=1659200400&Signature=tMptic5zfyggqtD1ZoHT3mEMJo6oeXP~agslfmfZZBVHO3ZT-N88mnOdz2go-i~YGJDbPnh61XkpiXT8Zddr-uajB8RFdKInPygJAEvKyfR0hRO1lgLAKf7sJT1saPRNOQs-GdIkuyMbxhP3F2unfdAcfVF5I20HlhTyMCyKhnb0WE7ne0GY004dCNy10728wsRoHbQ3IZugC3WirmzCF46lA4BHDnZy3QlO0UVo4ob~l04QnIMjiwQ0V5JCGbkH~WwWSQhKLCCGEoToROAGADgcTMsme3EXgUwe6y~In-q8~e1h~Lz7qqArF2-ejpBlsB~gjirGW~rOEozHHZKm9Q__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+          "valid_until": "2022-07-30T16:53:46Z"
+        },
+        "160px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/aa65b1b7-203d-412d-a83a-3385a636d2a1/thumbnail/eyJ3IjoxNjAsImgiOjE2MCwic2NvcGUiOiJhcHAifQ==?Expires=1659200400&Signature=HRkwV1nCPEhFF1lniO3iG7w6O006J0Wx0UjEIonVeAdLbXLpWV6MJ6QnR5oyFg0gZTEhWmP4nA0uwxZAoF-rY-5duxBLAgIrfCAmiqgwwnG7ROCe0nOOAkXs6m2ubQoKtCHSJPodFtKxKTVm6N3t7CIE8IhUh-X4XghmS11mut5XrTAT286kjgKOtoail1JNkLhN91-KS58uB4gcMsOzJT6qRhr07vdQTAB0dKFmoKenOhBYPaNQqn-0sTc3vFlfHb82dqF7qcLLfunJD3Dpa3E9sg6kkpVDvD3DgAdyRf5ZytCy707mCBQKBMCzEtyq3tKuu4akDo40aGHnZx29FQ__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+          "valid_until": "2022-07-30T16:53:46Z"
+        },
+        "2048px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/aa65b1b7-203d-412d-a83a-3385a636d2a1/thumbnail/eyJ3IjoyMDQ4LCJoIjoyMDQ4LCJzY29wZSI6ImFwcCJ9?Expires=1659200400&Signature=LpwYFgHONk5tcDH-KIw6f9Vn5Vh7NRca18ccInT78Er4hRKvLGZ~UNLNHmv18h2NWNshS89tWtGbLnSCHkPR7IKL28UTwiYxH3h~k4TrpxzvmehVtwbqLl5xB7sOXAt9vWrtNElzZWfa2uHZFGTqjOFnR5pWVEWPHef19LZPBvpYwwNzwjoEy1UYTl9MZ7dkZsWYdAuxGt9~-k6k6IL4UJMwbQBjX0Tda3NVh1SijrJvuP~np6ZpVDMfjsaxzK4RhnSzghqwTbWkz8ULB22UehfHID25RQ7bibTCqafDCbDnFt2Zkl2oWrVJFQAIjElo4SjJRFi4lL5JaI3QPw1dew__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+          "valid_until": "2022-07-30T16:53:46Z"
+        },
+        "300px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/aa65b1b7-203d-412d-a83a-3385a636d2a1/thumbnail/eyJ3IjozMDAsImgiOjMwMCwic2NvcGUiOiJhcHAifQ==?Expires=1659200400&Signature=cjWuih00Bbre5nca2sSTer10s4apVMlwSfKu1ytGAOha5iasMqOHXxCJ~H7H8aynfsSWDmcsmLQxnM1FPyBN-RWRUvWxoxaX20lSv0QC4dQZ3GkXT~jHYF0O~LTekE~XeZQQDVpGNoK~R2q1ShqGZvzPKJi2sz7Lm3LQKM1SV-2IVbEESsc5RUWKNBsXpQBw2-5MBgCcUbjmt9BUUxK8nsVNZ4Pz9MqWI37NP2obb~fLFWON18Pe3OWPW1NLr52HcY0eeZ~Dq~ZJjdVrgi6lf-Uq6SfkB3GfU1LbxDM-cUJkyjAimJ~PS8CG6Nl-N3HDdYWnBhQYEC0A3ZAMvHZmbA__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+          "valid_until": "2022-07-30T16:53:46Z"
+        },
+        "600px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/aa65b1b7-203d-412d-a83a-3385a636d2a1/thumbnail/eyJ3Ijo2MDAsImgiOjYwMCwic2NvcGUiOiJhcHAifQ==?Expires=1659200400&Signature=dCwUEleLpudegLXvwo91ZKHTAXfJju3vMAS3ZGfsbu66FuJcszNDGIj8Oo2RvX9-tZFjKMsp1oW7jsQjDVNxLerJzRYyBB5shBTBTZ3xxvFVvdqlePPtNUlfGkeAKeIy5GQ6bIZdQFWnOsWO6sEwxOqow1-8K6ojpzKONhJzi3b9ZcwDqSvdBQQUKGT9TNos7PNxmSFeIewCCAVoSGEp5wvP-py1MS6J84u8trL8yp97PVgt6l1T00P3IbQhq7phK~RMqQWO7eWB0vDaKjLMcBeiG2GJLVPnjPykaIs~NpUc0x9XKttnT6jGCJ5yUb0KZbx5bdFWwleI45rMcW6r5g__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+          "valid_until": "2022-07-30T16:53:46Z"
+        }
+      },
+      "embeds": {
+        "document_html5_viewer": {
+          "url": "https://laser.widen.net/view/pdf/8q3z9gm2ec/test-course-catalog-v2.pdf?u=xgdchd",
+          "html": "<iframe src=\"https://laser.widen.net/view/pdf/8q3z9gm2ec/test-course-catalog-v2.pdf?u=xgdchd\" webkitallowfullscreen mozallowfullscreen allowfullscreen title=\"Document for &quot;test-course-catalog-v2.pdf&quot;\" ></iframe>",
+          "share": "https://laser.widen.net/view/pdf/8q3z9gm2ec/test-course-catalog-v2.pdf?u=xgdchd&x.share=t",
+          "apps": []
+        },
+        "document_thumbnail": {
+          "url": "https://laser.widen.net/content/8q3z9gm2ec/jpeg/test-course-catalog-v2.jpg?u=xgdchd",
+          "html": "<img alt=\"test-course-catalog-v2.jpg\" src=\"https://laser.widen.net/content/8q3z9gm2ec/jpeg/test-course-catalog-v2.jpg?u=xgdchd\">",
+          "share": "https://laser.widen.net/view/thumbnail/8q3z9gm2ec/test-course-catalog-v2.pdf?t.format=jpeg&u=xgdchd&x.share=t",
+          "apps": []
+        },
+        "document_viewer": {
+          "url": "https://laser.widen.net/content/8q3z9gm2ec/pdf/test-course-catalog-v2.pdf?u=xgdchd",
+          "html": "<iframe src=\"https://laser.widen.net/content/8q3z9gm2ec/pdf/test-course-catalog-v2.pdf?u=xgdchd\" webkitallowfullscreen mozallowfullscreen allowfullscreen title=\"test-course-catalog-v2.pdf\" ></iframe>",
+          "share": "https://laser.widen.net/content/8q3z9gm2ec/pdf/test-course-catalog-v2.pdf?u=xgdchd&x.share=t",
+          "apps": []
+        },
+        "document_viewer_with_download": {
+          "url": "https://laser.widen.net/view/pdf/8q3z9gm2ec/test-course-catalog-v2.pdf?t.download=true&u=xgdchd",
+          "html": "<iframe src=\"https://laser.widen.net/view/pdf/8q3z9gm2ec/test-course-catalog-v2.pdf?t.download=true&u=xgdchd\" webkitallowfullscreen mozallowfullscreen allowfullscreen title=\"Document for &quot;test-course-catalog-v2.pdf&quot;\" ></iframe>",
+          "share": "https://laser.widen.net/view/pdf/8q3z9gm2ec/test-course-catalog-v2.pdf?t.download=true&u=xgdchd&x.share=t",
+          "apps": []
+        },
+        "original": {
+          "url": "https://laser.widen.net/content/8q3z9gm2ec/original/test-course-catalog-v2.pdf?u=xgdchd&download=true",
+          "html": "<a href=\"https://laser.widen.net/content/8q3z9gm2ec/original/test-course-catalog-v2.pdf?u=xgdchd&download=true\" target=\"_blank\">test-course-catalog-v2.pdf</a>",
+          "share": "https://laser.widen.net/content/8q3z9gm2ec/original/test-course-catalog-v2.pdf?u=xgdchd&download=true&x.share=t",
+          "apps": []
+        },
+        "templated": {
+          "url": "https://embed.widencdn.net/img/laser/8q3z9gm2ec/{size}px@{scale}x/test-course-catalog-v2.pdf?q={quality}&x.template=y",
+          "html": null,
+          "share": "https://embed.widencdn.net/img/laser/8q3z9gm2ec/{size}px@{scale}x/test-course-catalog-v2.pdf?q={quality}&x.template=y",
+          "apps": []
+        }
+      },
+      "expanded": {
+        "asset_properties": true,
+        "embeds": true,
+        "file_properties": true,
+        "metadata": true,
+        "metadata_info": true,
+        "metadata_vocabulary": true,
+        "security": true,
+        "status": false,
+        "thumbnails": true
+      },
+      "_links": {
+        "download": "https://orders-bb.us-east-1.widencdn.net/download-deferred/originals?asset_wrn=wrn%3Aassets%3Aasset%3A36614591%3A8q3z9gm2ec&actor=wrn%3Ausers%3Auser%3A36614591%3Axgdchd&tracking=ewogICJkb19ub3RfdHJhY2siOiBmYWxzZSwKICAiYW5vbnltb3VzIjogZmFsc2UsCiAgInZpc2l0b3JfaWQiOiBudWxsLAogICJ1c2VyX3dybiI6ICJ3aWRlbjp1c2Vyczp1c2VyOkxTUlpaOnhnZGNoZCIKfQ%3D%3D&custom_metadata=ewogICJhcHBfbmFtZSI6ICJheGlvbSIsCiAgImludGVuZGVkX3VzZV9jb2RlIjogbnVsbCwKICAiaW50ZW5kZWRfdXNlX3ZhbHVlIjogbnVsbCwKICAiaW50ZW5kZWRfdXNlX2VtYWlsIjogbnVsbCwKICAiY29sbGVjdGlvbl9pZCI6IG51bGwsCiAgInBvcnRhbF9pZCI6IG51bGwsCiAgImRhbV9vcmRlcl9pZCI6IG51bGwKfQ%3D%3D&Expires=1659157200&Signature=Ww3hWypZ0E8xXzJDsP73~proLfQ356KsTvMdcXSMm6ptDgqWC6vjmNaO~Iacll2DPEm4Q-ZzMC3y0uQhStE1oAxH~yh-S0aQtqIcfheLu7lgPtQaZIM~58M6jiz7a5cfa3Q0Ubp4QEARQQStupvOrQlEubf6bJuPkmrhozckliTFebdfrW7WBxZ~RzaJ7-V1F36fuvOZIkmo1hS65uCEQS4iWFKBzn42WUKknyPOYbhXiM64W5X~jMFjdxr08HutZHd8zPOdR7xGqQzlqEf7zdSZWhOLE3WwFxlwMEvA6C2I2QiLuXvZ~rApkrB3Buh80oKUQajb8V9I9wgANfWgHQ__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+        "self": "https://api.widencollective.com/v2/assets/4f656c07-6a08-47b3-9403-16082d2fcda2",
+        "self_all": "https://api.widencollective.com/v2/assets/4f656c07-6a08-47b3-9403-16082d2fcda2?expand=asset_properties%2Cembeds%2Cfile_properties%2Cmetadata%2Cmetadata_info%2Cmetadata_vocabulary%2Csecurity%2Cthumbnails"
+      }
+    },
+    {
+      "id": "abab96ac-c2ed-40b1-aaf7-56a52f898230",
+      "version_id": "4f656c07-6a08-47b3-9403-16082d2fcda9",
+      "external_id": "rfnwimkigc",
+      "filename": "Best Practice - Content Architecture - v2.1.pptx",
+      "created_date": "2021-09-30T15:20:36Z",
+      "last_update_date": "2021-09-30T15:20:36Z",
+      "file_upload_date": "2021-09-30T15:20:36Z",
+      "deleted_date": null,
+      "released_and_not_expired": true,
+      "asset_properties": {
+        "favorite": false,
+        "popularity": 0,
+        "cutline_caption": ""
+      },
+      "file_properties": {
+        "format": "MicrosoftPowerpointOoXmlDocument",
+        "format_type": "office",
+        "size_in_kbytes": 5702,
+        "image_properties": null,
+        "video_properties": null
+      },
+      "metadata": {
+        "fields": {
+          "assettype": [
+            "Other"
+          ],
+          "author": [],
+          "captionAbstract": [],
+          "colorspace": [],
+          "containsFnords": [],
+          "dateCreated": [],
+          "description": [],
+          "keywords": [],
+          "usagerightdetails": [],
+          "usagerights": [],
+          "vincent": []
+        }
+      },
+      "metadata_info": {
+        "field_set": "Laser Metadata Type",
+        "field_set_fields": [
+          {
+            "key": "assettype",
+            "label": "Asset Type",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "Document",
+              "Graphic",
+              "Image",
+              "Other",
+              "Video"
+            ]
+          },
+          {
+            "key": "author",
+            "label": "Author",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "captionAbstract",
+            "label": "Caption/Abstract",
+            "type": "text_short",
+            "field_type": "text_short",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "colorspace",
+            "label": "Colorspace",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "containsFnords",
+            "label": "Contains Fnords",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "Yes",
+              "No"
+            ]
+          },
+          {
+            "key": "dateCreated",
+            "label": "Date Created",
+            "type": "date",
+            "field_type": "date",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "description",
+            "label": "Description",
+            "type": "text_multi_line",
+            "field_type": "text_multi_line",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "keywords",
+            "label": "Keywords",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "usagerightdetails",
+            "label": "Usage Rights Details",
+            "type": "text_multi_line",
+            "field_type": "text_multi_line",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "usagerights",
+            "label": "Usage Rights",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "No",
+              "Yes",
+              "Another value"
+            ]
+          },
+          {
+            "key": "vincent",
+            "label": "Vincent",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          }
+        ]
+      },
+      "security": {
+        "expiration_date": null,
+        "release_date": "2021-09-30T15:20:36Z",
+        "asset_groups": [
+          "public"
+        ]
+      },
+      "status": null,
+      "thumbnails": {
+        "125px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/d3ca58df-62b8-42be-a21b-19196a66eb2b/thumbnail/eyJ3IjoxMjUsImgiOjEyNSwic2NvcGUiOiJhcHAifQ==?Expires=1654084800&Signature=SgoRhCMIDk7T4nXrBxFWgfyE94m0LQfVjYq7RDC7r6rBcXIQgB8Ve8ct2y08FexVfVLUTWKRTgU0owMThjllIaurTy2KANNJvKcG4yee7N19VnBf8ATh3wDHC-XHpJXZNCu8-rTRvvDAFzsB-K96RbMQ7vsDJ8d4V9FegNU4NKlZRdLSewI~1otTmteMfo8CWGiwY2E0FInwZnvCUMqLxWwbxWOTFY7X43thHtUoyUyMyP3x1YRx0-JgCGCh7t723K-FZNFpLPcHlR5zzJU3oxOO0kOYxSeBpQf-ZEatNPqHllNd3QmkqubiI8vrVMWtKFUL-SROvuJdEBVFnMZQsw__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+          "valid_until": "2022-06-01T11:29:58Z"
+        },
+        "160px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/d3ca58df-62b8-42be-a21b-19196a66eb2b/thumbnail/eyJ3IjoxNjAsImgiOjE2MCwic2NvcGUiOiJhcHAifQ==?Expires=1654084800&Signature=kTH9ezIFRSrlMQ3Af5O0Q091B5p0AnLtFnA6hTwPhqB5DK4oWiQTdvIgT4gMOzy2UTF-sOdG-sHKnZu1A6U8nIAEdWnZsEDSz11kU8usO6AJuZJD8PpXxfevmdFEtLJTuSBMwu7XxrY9QJNszv5Q5lqmx7KYPOudeedHepH4D1-98MfV~U-pn-~EDWrBSZJFNqNXuBx5kSmp0rSc2BPRhXgMExbEdUZEZywNzag-JSBdUKPGeF1ogdenAwdniUDz28260QlEu9zaEiTK~w1k4nXr~ZgZsCpoYL1abENRlp8p5U2rQ28RtclR~N95W4w5mCNOjny3GZAJTxuonkw9nA__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+          "valid_until": "2022-06-01T11:29:58Z"
+        },
+        "2048px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/d3ca58df-62b8-42be-a21b-19196a66eb2b/thumbnail/eyJ3IjoyMDQ4LCJoIjoyMDQ4LCJzY29wZSI6ImFwcCJ9?Expires=1654084800&Signature=DwV09nQaDmZtXaiJrTRY0wJrT69t-oFbkZznAHoPFhaIAMGq0t8gK5vk19wrcpIIvFkvtWafk3vAHEvdgQEoDjHlu9bPfyPZKEpfO4XNVDV5vBzbxpDRcmOIewXf-T6IW~AyhyDuttAdIjkOY09U40-iAPX64dHavJbXHnTLKbICtLESBTRSG4wrB2F~5c~q5R00zqgbLj08NbbzQba76iXPdXEbWu-uYUsvgk02pXbWH~9Qo1wWi1-NFNdVuGfIvbXVYHnWpNONqQwfFDd7kEyD9gGXNLL-lCCw8jTf4-Qu8GckFiuVGqINDfwA3zsXl4ldO7ZgfOuYrdW9rGRmfw__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+          "valid_until": "2022-06-01T11:29:58Z"
+        },
+        "300px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/d3ca58df-62b8-42be-a21b-19196a66eb2b/thumbnail/eyJ3IjozMDAsImgiOjMwMCwic2NvcGUiOiJhcHAifQ==?Expires=1654084800&Signature=LrqIxqSB5BUTtAgdvlZhLhX6gzpeBcbZQ3O~g6nr3cDKyTzWfEso6ODC1vpgb0iq0SCoENya35lYaojLQldnrsDewHPzqP3bvbJDKUnEDnaTmI0tws81qAV2CvlP9HHR63-VPBVa0hJGNNWRk5uD3RupBRoZglx4Y-eeY~70YDLukBZbqGKPnFywzZ73cW4RJmDvtGIS2XAVyAgsbw6Qa0xsfFQf3Ur48j5JWm9KdCUu5yFGmA6wnQGpoKVU9stTbj8~mRlMwx9kB-iB2ok88s4M7-kMSj-YBscptFpkoPM6sM~1G0UF0zcrh-Qik60cFmwiWCKhDmUXIeYBTUzEzQ__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+          "valid_until": "2022-06-01T11:29:58Z"
+        },
+        "600px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/d3ca58df-62b8-42be-a21b-19196a66eb2b/thumbnail/eyJ3Ijo2MDAsImgiOjYwMCwic2NvcGUiOiJhcHAifQ==?Expires=1654084800&Signature=MIwimjLk0cMLKY2pyySHsthGEJ~qKN8QEZXhFn~66Df8ZRdvbuPJ3jyHoiuOImgLS06GUMGO29Xb5NRfg8uokJQ0K63zQ0a26YJX0SIFLAdnM0ODVTHm5gP2Y-3T9~e4h5nYRsaA4D5yh7gjkCit6D8BhDcWKty8WPweBkh6QUoAcXwpTa3iaavIyklv8fBdRRFUjZt1E~u2qH2sboThWRw6MU-g4f63LO1HVTCylbPk0jMwMi~8X0g7Om9usE8LhlNieV1xsQF4WfRwaUv68XSZlSq~F4dpnTzM60e-gDI1fvXh4mCtjFwVxq0gf5vX-1pK4W~tVfaBroVlexSSuw__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+          "valid_until": "2022-06-01T11:29:58Z"
+        }
+      },
+      "embeds": {
+        "document_html5_viewer": {
+          "url": "https://laser.widen.net/view/pdf/rfnwimkigc/Best-Practice---Content-Architecture---v2.1.pptx?u=t3nxzh",
+          "html": "<iframe src=\"https://laser.widen.net/view/pdf/rfnwimkigc/Best-Practice---Content-Architecture---v2.1.pptx?u=t3nxzh\" webkitallowfullscreen mozallowfullscreen allowfullscreen title=\"Document for &quot;Best Practice - Content Architecture - v2.1.pptx&quot;\" ></iframe>",
+          "share": "https://laser.widen.net/view/pdf/rfnwimkigc/Best-Practice---Content-Architecture---v2.1.pptx?u=t3nxzh&x.share=t",
+          "apps": []
+        },
+        "document_thumbnail": {
+          "url": "https://laser.widen.net/content/rfnwimkigc/jpeg/Best-Practice---Content-Architecture---v2.1.jpg?u=t3nxzh",
+          "html": "<img alt=\"Best-Practice---Content-Architecture---v2.1.jpg\" src=\"https://laser.widen.net/content/rfnwimkigc/jpeg/Best-Practice---Content-Architecture---v2.1.jpg?u=t3nxzh\">",
+          "share": "https://laser.widen.net/view/thumbnail/rfnwimkigc/Best-Practice---Content-Architecture---v2.1.pptx?t.format=jpeg&u=t3nxzh&x.share=t",
+          "apps": []
+        },
+        "document_viewer_with_download": {
+          "url": "https://laser.widen.net/view/pdf/rfnwimkigc/Best-Practice---Content-Architecture---v2.1.pptx?t.download=true&u=t3nxzh",
+          "html": "<iframe src=\"https://laser.widen.net/view/pdf/rfnwimkigc/Best-Practice---Content-Architecture---v2.1.pptx?t.download=true&u=t3nxzh\" webkitallowfullscreen mozallowfullscreen allowfullscreen title=\"Document for &quot;Best Practice - Content Architecture - v2.1.pptx&quot;\" ></iframe>",
+          "share": "https://laser.widen.net/view/pdf/rfnwimkigc/Best-Practice---Content-Architecture---v2.1.pptx?t.download=true&u=t3nxzh&x.share=t",
+          "apps": []
+        },
+        "original": {
+          "url": "https://laser.widen.net/content/rfnwimkigc/original/Best-Practice---Content-Architecture---v2.1.pptx?u=t3nxzh&download=true",
+          "html": "<a href=\"https://laser.widen.net/content/rfnwimkigc/original/Best-Practice---Content-Architecture---v2.1.pptx?u=t3nxzh&download=true\" target=\"_blank\">Best-Practice---Content-Architecture---v2.1.pptx</a>",
+          "share": "https://laser.widen.net/content/rfnwimkigc/original/Best-Practice---Content-Architecture---v2.1.pptx?u=t3nxzh&download=true&x.share=t",
+          "apps": []
+        },
+        "templated": {
+          "url": "https://embed.widencdn.net/img/laser/rfnwimkigc/{size}px@{scale}x/Best-Practice---Content-Architecture---v2.1.pptx?q={quality}&x.template=y",
+          "html": null,
+          "share": "https://embed.widencdn.net/img/laser/rfnwimkigc/{size}px@{scale}x/Best-Practice---Content-Architecture---v2.1.pptx?q={quality}&x.template=y",
+          "apps": []
+        }
+      },
+      "expanded": {
+        "asset_properties": true,
+        "embeds": true,
+        "file_properties": true,
+        "metadata": true,
+        "metadata_info": true,
+        "metadata_vocabulary": true,
+        "security": true,
+        "status": false,
+        "thumbnails": true
+      },
+      "_links": {
+        "download": "https://orders-bb.us-east-1.widencdn.net/download-deferred/originals?asset_wrn=wrn%3Aassets%3Aasset%3A36614591%3Arfnwimkigc&actor=wrn%3Ausers%3Auser%3A36614591%3At3nxzh&tracking=ewogICJkb19ub3RfdHJhY2siOiBmYWxzZSwKICAiYW5vbnltb3VzIjogZmFsc2UsCiAgInZpc2l0b3JfaWQiOiBudWxsLAogICJ1c2VyX3dybiI6ICJ3aWRlbjp1c2Vyczp1c2VyOkxTUlpaOnQzbnh6aCIKfQ%3D%3D&custom_metadata=ewogICJhcHBfbmFtZSI6ICJheGlvbSIsCiAgImludGVuZGVkX3VzZV9jb2RlIjogbnVsbCwKICAiaW50ZW5kZWRfdXNlX3ZhbHVlIjogbnVsbCwKICAiaW50ZW5kZWRfdXNlX2VtYWlsIjogbnVsbCwKICAiY29sbGVjdGlvbl9pZCI6IG51bGwsCiAgInBvcnRhbF9pZCI6IG51bGwsCiAgImRhbV9vcmRlcl9pZCI6IG51bGwKfQ%3D%3D&Expires=1654041600&Signature=t0mQCLou-MSvEi-3NR7UPVNVnCrqQLHj2h0nAKmywDRVygmidTnj-NvpafN~47LowQtEOB9EtxwjIMVLEpAC25UZPEOJN2npJXqQKyWS-mSL5I-9VhrUw8lRlm1EPEZyBJs2-pgBNpMkpOAKtLMr~eBYwln4Km00GT9AFCKtruWddKW3eXiSwNJD5vHsbOQDSORSmQAXkiKpbfmjyjWzfHHF-j5eQrF09CfXHtXU1EHcbGIkSJCAllajpzqZBqCpmaeFuVrMWAc1yFOa71Za-hetUIrE-E~6fbETiPCTSoD8Hemt3cfy9m6Zs6t4cuFOap3fIB~i~al40JM2HhnnVQ__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+        "self": "https://api.widencollective.com/v2/assets/abab96ac-c2ed-40b1-aaf7-56a52f898230",
+        "self_all": "https://api.widencollective.com/v2/assets/abab96ac-c2ed-40b1-aaf7-56a52f898230?expand=asset_properties%2Cembeds%2Cfile_properties%2Cmetadata%2Cmetadata_info%2Cmetadata_vocabulary%2Csecurity%2Cthumbnails"
+      }
+    },
+    {
+      "id": "eec6d92b-6452-4ab6-894a-b4d0826e65ba",
+      "version_id": "4f656c07-6a08-47b3-9403-16082d2fcda4",
+      "external_id": "yjezd5iwh5",
+      "filename": "eudaimonia_spin.zip",
+      "created_date": "2021-08-18T11:29:54Z",
+      "last_update_date": "2021-08-18T11:38:41Z",
+      "file_upload_date": "2021-08-18T11:29:54Z",
+      "deleted_date": null,
+      "released_and_not_expired": true,
+      "asset_properties": {
+        "favorite": false,
+        "popularity": 0,
+        "cutline_caption": ""
+      },
+      "file_properties": {
+        "format": "SpinSet",
+        "format_type": "project_archive",
+        "size_in_kbytes": 4179,
+        "image_properties": null,
+        "video_properties": null
+      },
+      "metadata": {
+        "fields": {
+          "assettype": [
+            "Other"
+          ],
+          "author": [],
+          "captionAbstract": [],
+          "colorspace": [],
+          "containsFnords": [],
+          "dateCreated": [],
+          "description": [],
+          "keywords": [],
+          "usagerightdetails": [],
+          "usagerights": [],
+          "vincent": []
+        }
+      },
+      "metadata_info": {
+        "field_set": "Laser Metadata Type",
+        "field_set_fields": [
+          {
+            "key": "assettype",
+            "label": "Asset Type",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "Document",
+              "Graphic",
+              "Image",
+              "Other",
+              "Video"
+            ]
+          },
+          {
+            "key": "author",
+            "label": "Author",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "captionAbstract",
+            "label": "Caption/Abstract",
+            "type": "text_short",
+            "field_type": "text_short",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "colorspace",
+            "label": "Colorspace",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "containsFnords",
+            "label": "Contains Fnords",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "Yes",
+              "No"
+            ]
+          },
+          {
+            "key": "dateCreated",
+            "label": "Date Created",
+            "type": "date",
+            "field_type": "date",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "description",
+            "label": "Description",
+            "type": "text_multi_line",
+            "field_type": "text_multi_line",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "keywords",
+            "label": "Keywords",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "usagerightdetails",
+            "label": "Usage Rights Details",
+            "type": "text_multi_line",
+            "field_type": "text_multi_line",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "usagerights",
+            "label": "Usage Rights",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "No",
+              "Yes",
+              "Another value"
+            ]
+          },
+          {
+            "key": "vincent",
+            "label": "Vincent",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          }
+        ]
+      },
+      "security": {
+        "expiration_date": null,
+        "release_date": "2021-08-18T11:29:54Z",
+        "asset_groups": [
+          "Demo Assets",
+          "public"
+        ]
+      },
+      "status": null,
+      "thumbnails": {
+        "125px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/411cd444-617e-4351-b1b1-9d676888a229/thumbnail/eyJ3IjoxMjUsImgiOjEyNSwic2NvcGUiOiJhcHAifQ==?Expires=1653058800&Signature=jQ31aPuutU~ZAUOeSC2OWroB-WSS95cmtWgXRw-51PrFe4YR0ru8ab9JXqfIfRXG-IDa-6oTVNQOoGx9Ah8HxgQ3odkdV6D3JU37rfeb7g-d9ujCOsGDoXrbFl6MrsnaV0mko32nUXrynjhnEyqzJ3JKAijEHfkED7Jz57jw7FOBbeaui7zeFqziiWYJ0HonMdGM~PL3AZqWbvqYUKY4y8rfuZtsgQ6NNatJXXWmoSDlHB5JWhPWO0q~thhnHW9wy3rJdussxLJ1caEFBQklci-h1SQLM1HGt92gbUkrh2Q6GxowU1JDKkY7yKVndhFtr2ZvX~93xb52CdTaHj0-ag__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+          "valid_until": "2022-05-20T14:12:57Z"
+        },
+        "160px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/411cd444-617e-4351-b1b1-9d676888a229/thumbnail/eyJ3IjoxNjAsImgiOjE2MCwic2NvcGUiOiJhcHAifQ==?Expires=1653058800&Signature=tLM-rEzWlMpsCu5t5xzeBBcBJrHCdeyHVylK8CcgRPUlDgiacrl~j4sfKbjoMFXyYVUA~1GuiWife5zQwxRGd9cAJDs0U4WBkVjiHYbY7fRDj~r~w4RQMDiWVe8Ju-~GNj2iYglEj44rNORUsEKc4G4No6D~yKdO~t1Cnq4gHvOCYpEMXLhX-C28ijULtKo9mmDJBmdAsb07teWaTBIflJsuIZ5CjFpeidP~02ckCTacqE~4Cdbs4NLh~KUNppl6uN5b5JdWIOpXeyvtrXnMjSlg0-XJHOVo~56eC-futR-iJ-zmHm37ZJhF-gRzPv~PjjEYxRNSM5BHfMdRfTmNDg__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+          "valid_until": "2022-05-20T14:12:57Z"
+        },
+        "2048px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/411cd444-617e-4351-b1b1-9d676888a229/thumbnail/eyJ3IjoyMDQ4LCJoIjoyMDQ4LCJzY29wZSI6ImFwcCJ9?Expires=1653058800&Signature=qLFb4n5UoTR3vqvH9ih~k2x88vvB4LXXdX7NxEoxPiaYiIZPSXUqVMJjAYgOpYBc9WOQ0LToapMseIsw7CsAQjbQtWre1a-6Ky7OT39KfMWk2z0kVhXSrGdQ0C7gVQmQ~aZIkmcoClGKk-TInVgy6Z0hvbGVLZlTD47U2XRrQHP8DzsqSwZOMN1se7OpxFOfylWOulbwK-8k5NgR03AzS-d5au0w1iZTliEID3trokh6XrXIa8kdaPeX74S0l04v-1iK1N1JSEFHVGLdJm1J2lLinv8WRfgi6-oF420ubm7atmzO7QDa7oX6Kj6qdum3dNEmwfI8A8Z56ZgGPg0j5A__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+          "valid_until": "2022-05-20T14:12:57Z"
+        },
+        "300px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/411cd444-617e-4351-b1b1-9d676888a229/thumbnail/eyJ3IjozMDAsImgiOjMwMCwic2NvcGUiOiJhcHAifQ==?Expires=1653058800&Signature=WjuCSfkJ0xJB8MiStdO0qjION1Gb7iRUz5kRcPYjoPm3OMLaPtJGwOEsxWGVc3xOZDYKrzysHcqlSqhzD8ombJ5b6E9gjP24lVZDy5HsxbsVR~baK0bb11YNmd3ADUKu5~iZsy6YtHYsabRudmTZq17L~9WbHVtkH7wqAyuZj5N~FBBSknKO4Z3U0Nfz6n0athST2P6XGodSCUUHpMvNJkSuFuNIRzKFxx-pX9UOjO1HdEbB6Zfy-RrwvoTp~FXBuD4yWD03KqLK5ksbYha9rGn21FCXJ7BC3e3334yYB9owAVk250W2uklR~YjUXSrzyYs3MNEDwLbtEvD~sAdfnA__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+          "valid_until": "2022-05-20T14:12:57Z"
+        },
+        "600px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/411cd444-617e-4351-b1b1-9d676888a229/thumbnail/eyJ3Ijo2MDAsImgiOjYwMCwic2NvcGUiOiJhcHAifQ==?Expires=1653058800&Signature=sZxfZAyOwM77AW524ZUGnNgTL0izxjzPuQ9AlJgZ8CDJ8htGqUJwQl3ofF0imT0YAV0FiRZ1q2vHe3HBFCitcMUBxH-nBIdCoYewbBmrWtogBPbCEdCiEflJIGeVuhGFnGfzX3Uc9m4TNXhJZtLGpQgz8tZV41kGu7MbIJ70GOJpoVwONYtfvgDz87kck2-IZj7RHIM00RzPL5FEP8u8NzmsmsNaNNwhmM6VZXmt2arC8Xf05kb9TGiLcE1Kkk4JpQwjoN7LsmwiQ61kDoUGQ947zCDVCFsAQ-NmPRc-eB6nEy~lsIWABFCZzqlEoq5BuhymEq1j76NYCMJ6Tr8k3A__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+          "valid_until": "2022-05-20T14:12:57Z"
+        }
+      },
+      "embeds": {
+        "original": {
+          "url": "https://laser.widen.net/content/yjezd5iwh5/original/eudaimonia_spin.zip?u=mzlh39&download=true",
+          "html": "<a href=\"https://laser.widen.net/content/yjezd5iwh5/original/eudaimonia_spin.zip?u=mzlh39&download=true\" target=\"_blank\">eudaimonia_spin.zip</a>",
+          "share": "https://laser.widen.net/content/yjezd5iwh5/original/eudaimonia_spin.zip?u=mzlh39&download=true&x.share=t",
+          "apps": []
+        },
+        "spinset_thumbnail": {
+          "url": "https://laser.widen.net/content/yjezd5iwh5/jpeg/eudaimonia_spin.zip?u=mzlh39",
+          "html": "<img alt=\"eudaimonia_spin.zip\" src=\"https://laser.widen.net/content/yjezd5iwh5/jpeg/eudaimonia_spin.zip?u=mzlh39\">",
+          "share": "https://laser.widen.net/view/thumbnail/yjezd5iwh5/eudaimonia_spin.zip?t.format=jpeg&u=mzlh39&x.share=t",
+          "apps": []
+        },
+        "spinset_viewer": {
+          "url": "https://laser.widen.net/view/spinset/yjezd5iwh5/eudaimonia_spin.zip?u=mzlh39",
+          "html": "<div style=\"position:relative;width:100%;height:0;padding-bottom:56.25%;\"><iframe src=\"https://laser.widen.net/view/spinset/yjezd5iwh5/eudaimonia_spin.zip?u=mzlh39\" webkitallowfullscreen mozallowfullscreen allowfullscreen title=\"Spinset for &quot;eudaimonia_spin.zip&quot;\" frameborder=\"0\" allowtransparency=\"true\" scrolling=\"no\" style=\"position:absolute;top:0;left:0;width:100%;height:100%;\" ></iframe></div>",
+          "share": "https://laser.widen.net/view/spinset/yjezd5iwh5/eudaimonia_spin.zip?u=mzlh39&x.share=t",
+          "apps": []
+        },
+        "spinset_viewer_and_download": {
+          "url": "https://laser.widen.net/view/spinset/yjezd5iwh5/eudaimonia_spin.zip?t.download=true&u=mzlh39",
+          "html": "<div style=\"position:relative;width:100%;height:0;padding-bottom:56.25%;\"><iframe src=\"https://laser.widen.net/view/spinset/yjezd5iwh5/eudaimonia_spin.zip?t.download=true&u=mzlh39\" webkitallowfullscreen mozallowfullscreen allowfullscreen title=\"Spinset for &quot;eudaimonia_spin.zip&quot;\" frameborder=\"0\" allowtransparency=\"true\" scrolling=\"no\" style=\"position:absolute;top:0;left:0;width:100%;height:100%;\" ></iframe></div>",
+          "share": "https://laser.widen.net/view/spinset/yjezd5iwh5/eudaimonia_spin.zip?t.download=true&u=mzlh39&x.share=t",
+          "apps": []
+        },
+        "templated": {
+          "url": "https://embed.widencdn.net/img/laser/yjezd5iwh5/{size}px@{scale}x/eudaimonia_spin.zip?q={quality}&x.template=y",
+          "html": null,
+          "share": "https://embed.widencdn.net/img/laser/yjezd5iwh5/{size}px@{scale}x/eudaimonia_spin.zip?q={quality}&x.template=y",
+          "apps": []
+        }
+      },
+      "expanded": {
+        "asset_properties": true,
+        "embeds": true,
+        "file_properties": true,
+        "metadata": true,
+        "metadata_info": true,
+        "metadata_vocabulary": true,
+        "security": true,
+        "status": false,
+        "thumbnails": true
+      },
+      "_links": {
+        "download": "https://orders-bb.us-east-1.widencdn.net/download-deferred/originals?asset_wrn=wrn%3Aassets%3Aasset%3A36614591%3Ayjezd5iwh5&actor=wrn%3Ausers%3Auser%3A36614591%3Amzlh39&tracking=ewogICJkb19ub3RfdHJhY2siOiBmYWxzZSwKICAiYW5vbnltb3VzIjogZmFsc2UsCiAgInZpc2l0b3JfaWQiOiBudWxsLAogICJ1c2VyX3dybiI6ICJ3aWRlbjp1c2Vyczp1c2VyOkxTUlpaOm16bGgzOSIKfQ%3D%3D&custom_metadata=ewogICJhcHBfbmFtZSI6ICJheGlvbSIsCiAgImludGVuZGVkX3VzZV9jb2RlIjogbnVsbCwKICAiaW50ZW5kZWRfdXNlX3ZhbHVlIjogbnVsbCwKICAiaW50ZW5kZWRfdXNlX2VtYWlsIjogbnVsbCwKICAiY29sbGVjdGlvbl9pZCI6IG51bGwsCiAgInBvcnRhbF9pZCI6IG51bGwsCiAgImRhbV9vcmRlcl9pZCI6IG51bGwKfQ%3D%3D&Expires=1653015600&Signature=D3QDGKAtxHKR604Qh-DeM7BEPqAQjFosTbFTS9vY4kacGWceQ--FQuW5HzT0Kycn~LV6f6aqVPTFuLlYitYiHkk8SooAAIl-E5z8NTIfBjDDT9~g-Q-kDwmHEo691-GZnyF2M6KSC8ah4QeAyvHqM7SAzHzSQrELIq9CfO8TFIRFk6CRm94CSBGZUhlYSupUmfZ6Ydn7jqzKjzwLhUIVpqZGdpKwLvwn7IBTPPCkEPDpnIASADs2h7Ag-ZvJmmeCbIjFTjhXpgAXtWWqpEdI9-yTiavCa24A~LURJGBGfey9fYeLpru5zVz2w-k3nmwZNII3EEJXj7fIw~EaPEdq1w__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+        "self": "https://api.widencollective.com/v2/assets/eec6d92b-6452-4ab6-894a-b4d0826e65ba",
+        "self_all": "https://api.widencollective.com/v2/assets/eec6d92b-6452-4ab6-894a-b4d0826e65ba?expand=asset_properties%2Cembeds%2Cfile_properties%2Cmetadata%2Cmetadata_info%2Cmetadata_vocabulary%2Csecurity%2Cthumbnails"
+      }
+    },
+    {
+      "id": "f2a9c03d-3664-477c-8013-e84504ed5adc",
+      "version_id": "77b3dd66-e590-4259-82db-25e7f4e62772",
+      "current_version": true,
+      "external_id": "m2x3z2j9ou",
+      "filename": "An asset with many versions.png",
+      "created_date": "2024-05-03T16:32:20Z",
+      "last_update_date": "2024-10-28T11:01:59Z",
+      "file_upload_date": "2024-05-03T16:33:15Z",
+      "deleted_date": null,
+      "released_and_not_expired": true,
+      "asset_properties": {
+        "favorite": true,
+        "popularity": 0,
+        "cutline_caption": ""
+      },
+      "file_properties": {
+        "format": "PNG",
+        "format_type": "image",
+        "size_in_kbytes": 55,
+        "size_in_bytes": 56905,
+        "image_properties": {
+          "width": 1920,
+          "height": 1080,
+          "aspect_ratio": 1.777777777778
+        },
+        "video_properties": null
+      },
+      "metadata": {
+        "fields": {
+          "altText": [
+            "This is the ALT TEXT field."
+          ],
+          "assettype": [
+            "Image"
+          ],
+          "author": [],
+          "captionAbstract": [
+            "This is the CAPTION/ABSTRACT field."
+          ],
+          "Color": [],
+          "containsFnords": [],
+          "dateCreated": [],
+          "dateSent": [],
+          "description": [
+            "This is the DESCRIPTION field."
+          ],
+          "keywords": [
+            "key, words"
+          ],
+          "numbers": [
+            "1644.37"
+          ],
+          "usagerightdetails": [],
+          "visualsShotSize": []
+        }
+      },
+      "metadata_info": {
+        "field_set": "DAM assets",
+        "field_set_fields": [
+          {
+            "key": "altText",
+            "label": "Alt Text",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "assettype",
+            "label": "Asset Type",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "Document",
+              "Graphic",
+              "Other",
+              "Image",
+              "Video",
+              "Test"
+            ]
+          },
+          {
+            "key": "author",
+            "label": "Author",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "captionAbstract",
+            "label": "Caption/Abstract",
+            "type": "text_short",
+            "field_type": "text_short",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "Color",
+            "label": "Color",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "Red",
+              "Orange",
+              "Yellow",
+              "Green"
+            ]
+          },
+          {
+            "key": "containsFnords",
+            "label": "Contains Fnords",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "Yes",
+              "No"
+            ]
+          },
+          {
+            "key": "dateCreated",
+            "label": "Date Created",
+            "type": "date",
+            "field_type": "date",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "dateSent",
+            "label": "Date Sent",
+            "type": "date",
+            "field_type": "date",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "description",
+            "label": "Description",
+            "type": "text_multi_line",
+            "field_type": "text_multi_line",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "keywords",
+            "label": "Keywords",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "numbers",
+            "label": "Numbers",
+            "type": "numeric",
+            "field_type": "numeric",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "usagerightdetails",
+            "label": "Usage Rights Details",
+            "type": "text_multi_line",
+            "field_type": "text_multi_line",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "visualsShotSize",
+            "label": "Visuals: Shot Size",
+            "type": "selection_list_multi",
+            "field_type": "selection_list_multi",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "Extreme Wide Shot",
+              "Wide Shot",
+              "Full shot",
+              "Medium Full Shot",
+              "Cowboy Shot",
+              "Medium Shot",
+              "Medium Close-up",
+              "Close-up",
+              "Extreme Close-up",
+              "Establishing Shot"
+            ]
+          }
+        ]
+      },
+      "security": {
+        "expiration_date": null,
+        "release_date": "2024-05-03T16:32:20Z",
+        "asset_groups": [
+          "GLO",
+          "public"
+        ]
+      },
+      "status": null,
+      "thumbnails": {
+        "125px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/509a62d7-9e7f-49c3-b0a8-fce61a7ff23f/thumbnail/eyJ3IjoxMjUsImgiOjEyNSwic2NvcGUiOiJhcHAifQ==?sig.ver=1&sig.keyId=us-east-1.20240821&sig.expires=1730203200&sig=DUIc6yY45ua9ivJ9G1AeyLPyBH5i4Up04XlD1wKEbow",
+          "valid_until": "2024-10-29T11:17:07Z"
+        },
+        "160px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/509a62d7-9e7f-49c3-b0a8-fce61a7ff23f/thumbnail/eyJ3IjoxNjAsImgiOjE2MCwic2NvcGUiOiJhcHAifQ==?sig.ver=1&sig.keyId=us-east-1.20240821&sig.expires=1730203200&sig=7vJkNotFAn60xWKFeeElE-bMdLIcyk1A5nJhg1TwyRI",
+          "valid_until": "2024-10-29T11:17:07Z"
+        },
+        "2048px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/509a62d7-9e7f-49c3-b0a8-fce61a7ff23f/thumbnail/eyJ3IjoyMDQ4LCJoIjoyMDQ4LCJzY29wZSI6ImFwcCJ9?sig.ver=1&sig.keyId=us-east-1.20240821&sig.expires=1730203200&sig=qDPTSFZMC1laoGM05Vj1tl3LaZUhm43G-EDBF3b5M6A",
+          "valid_until": "2024-10-29T11:17:07Z"
+        },
+        "300px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/509a62d7-9e7f-49c3-b0a8-fce61a7ff23f/thumbnail/eyJ3IjozMDAsImgiOjMwMCwic2NvcGUiOiJhcHAifQ==?sig.ver=1&sig.keyId=us-east-1.20240821&sig.expires=1730203200&sig=d7nMOPIwPj8XdSO-hE5xSl3VgoWxLzNUySAgoZd1Xoo",
+          "valid_until": "2024-10-29T11:17:07Z"
+        },
+        "600px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/509a62d7-9e7f-49c3-b0a8-fce61a7ff23f/thumbnail/eyJ3Ijo2MDAsImgiOjYwMCwic2NvcGUiOiJhcHAifQ==?sig.ver=1&sig.keyId=us-east-1.20240821&sig.expires=1730203200&sig=Q0-tFNGFTVkGEzH4Iz_5JV3eVcesZenTxalX9IIl2so",
+          "valid_until": "2024-10-29T11:17:07Z"
+        }
+      },
+      "embeds": {
+        "640px-landscape": {
+          "url": "https://laser.widen.net/content/m2x3z2j9ou/jpeg/An%20asset%20with%20many%20versions.jpeg?w=640&keep=c&crop=yes&color=cccccc&quality=80&u=pfexxl",
+          "html": "<img width=\"640\" alt=\"An asset with many versions.jpeg\" src=\"https://laser.widen.net/content/m2x3z2j9ou/jpeg/An%20asset%20with%20many%20versions.jpeg?w=640&keep=c&crop=yes&color=cccccc&quality=80&u=pfexxl\">",
+          "share": "https://laser.widen.net/view/thumbnail/m2x3z2j9ou/An%20asset%20with%20many%20versions.png?w=640&keep=c&crop=yes&color=cccccc&quality=80&t.format=jpeg&u=pfexxl&x.share=t",
+          "apps": []
+        },
+        "640px-portrait": {
+          "url": "https://laser.widen.net/content/m2x3z2j9ou/jpeg/An%20asset%20with%20many%20versions.jpeg?h=640&keep=c&crop=yes&color=cccccc&quality=80&u=pfexxl",
+          "html": "<img height=\"640\" alt=\"An asset with many versions.jpeg\" src=\"https://laser.widen.net/content/m2x3z2j9ou/jpeg/An%20asset%20with%20many%20versions.jpeg?h=640&keep=c&crop=yes&color=cccccc&quality=80&u=pfexxl\">",
+          "share": "https://laser.widen.net/view/thumbnail/m2x3z2j9ou/An%20asset%20with%20many%20versions.png?h=640&keep=c&crop=yes&color=cccccc&quality=80&t.format=jpeg&u=pfexxl&x.share=t",
+          "apps": []
+        },
+        "original": {
+          "url": "https://laser.widen.net/content/m2x3z2j9ou/original/An-asset-with-many-versions.png?u=pfexxl&download=true",
+          "html": "<a href=\"https://laser.widen.net/content/m2x3z2j9ou/original/An-asset-with-many-versions.png?u=pfexxl&download=true\" target=\"_blank\">An-asset-with-many-versions.png</a>",
+          "share": "https://laser.widen.net/content/m2x3z2j9ou/original/An-asset-with-many-versions.png?u=pfexxl&download=true&x.share=t",
+          "apps": []
+        },
+        "templated": {
+          "url": "https://embed.widencdn.net/img/laser/m2x3z2j9ou/{size}px@{scale}x/An-asset-with-many-versions.png?q={quality}&x.template=y",
+          "html": null,
+          "share": "https://embed.widencdn.net/img/laser/m2x3z2j9ou/{size}px@{scale}x/An-asset-with-many-versions.png?q={quality}&x.template=y",
+          "apps": []
+        }
+      },
+      "expanded": {
+        "asset_properties": true,
+        "embeds": true,
+        "file_properties": true,
+        "metadata": true,
+        "metadata_info": true,
+        "metadata_vocabulary": true,
+        "security": true,
+        "status": false,
+        "thumbnails": true
+      },
+      "_links": {
+        "download": "https://orders-bb.us-east-1.widencdn.net/download-deferred/originals?actor=wrn%3Ausers%3Auser%3A36614591%3Apfexxl&tracking=ewogICJkb19ub3RfdHJhY2siOiBmYWxzZSwKICAiYW5vbnltb3VzIjogZmFsc2UsCiAgInZpc2l0b3JfaWQiOiBudWxsLAogICJ1c2VyX3dybiI6ICJ3aWRlbjp1c2Vyczp1c2VyOkxTUlpaOnBmZXh4bCIKfQ%3D%3D&asset_wrn=wrn%3Aassets%3Aasset%3A36614591%3Am2x3z2j9ou&custom_metadata=ewogICJhcHBfbmFtZSI6ICJheGlvbSIsCiAgImludGVuZGVkX3VzZV9jb2RlIjogbnVsbCwKICAiaW50ZW5kZWRfdXNlX3ZhbHVlIjogbnVsbCwKICAiaW50ZW5kZWRfdXNlX2VtYWlsIjogbnVsbCwKICAiY29sbGVjdGlvbl9pZCI6IG51bGwsCiAgInBvcnRhbF9pZCI6IG51bGwsCiAgInBvcnRhbF9hY2Nlc3NfY29kZV9lbWFpbCI6IG51bGwsCiAgImRhbV9vcmRlcl9pZCI6IG51bGwKfQ%3D%3D&Expires=1730160000&Signature=LQlEmBKklHwaAf2yxDzhhvHTqIRlVO7pGA~FSKUQN2D-G9aBdtdoFixR-L7t~n41fHbFimtCljwuqivh0ejlDKhKCAOIaQGIhzJadwesR6uQMfUyp1fxr1ntOZhBQ9iic5u4XW0OsaLx4srP21QUUGK6uxTeIdkrr9tj4DqNolHQQv2x-odL7I7hXtofASN2krD4Ia3utWKTowQEJ-QeiRRaFuX~bYaLuXVAyd-zhXaFKOVuc9D6AJVRerOgGK1gK1MXSNIms7teIuHvF4lHtYE8MmKkCa0dlW5mZ3~KOI-qdqadUeqwOIwQFLduhVOiv-soinAJ2Th~BYTIn6i4ag__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+        "self": "https://api.widencollective.com/v2/assets/f2a9c03d-3664-477c-8013-e84504ed5adc",
+        "self_all": "https://api.widencollective.com/v2/assets/f2a9c03d-3664-477c-8013-e84504ed5adc?expand=asset_properties%2Cembeds%2Cfile_properties%2Cmetadata%2Cmetadata_info%2Cmetadata_vocabulary%2Csecurity%2Cthumbnails"
+      }
+    },
+    {
+      "id": "fcc13282-d569-44bc-a992-2ff2b405ce59",
+      "version_id": "77b3dd66-e590-4259-82db-25e7f4e62774",
+      "external_id": "ionoxpl5s6",
+      "filename": "Linus-linux.ogg.mp3",
+      "created_date": "2024-01-10T01:44:12Z",
+      "last_update_date": "2024-04-05T10:07:46Z",
+      "file_upload_date": "2024-01-10T01:44:12Z",
+      "deleted_date": null,
+      "released_and_not_expired": true,
+      "asset_properties": {
+        "cutline_caption": "",
+        "favorite": true,
+        "popularity": 0
+      },
+      "file_properties": {
+        "format": "MP3",
+        "format_type": "audio",
+        "image_properties": null,
+        "size_in_kbytes": 34,
+        "video_properties": null
+      },
+      "metadata": {
+        "fields": {
+          "assettype": [
+            "Other"
+          ],
+          "author": [],
+          "captionAbstract": [],
+          "colorspace": [],
+          "containsFnords": [],
+          "dateCreated": [],
+          "description": [],
+          "keywords": [],
+          "usagerightdetails": [],
+          "usagerights": [],
+          "vincent": []
+        }
+      },
+      "metadata_info": {
+        "field_set": "Laser Metadata Type",
+        "field_set_fields": [
+          {
+            "key": "assettype",
+            "label": "Asset Type",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "Document",
+              "Graphic",
+              "Image",
+              "Other",
+              "Video"
+            ]
+          },
+          {
+            "key": "author",
+            "label": "Author",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "captionAbstract",
+            "label": "Caption/Abstract",
+            "type": "text_short",
+            "field_type": "text_short",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "colorspace",
+            "label": "Colorspace",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "containsFnords",
+            "label": "Contains Fnords",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "Yes",
+              "No"
+            ]
+          },
+          {
+            "key": "dateCreated",
+            "label": "Date Created",
+            "type": "date",
+            "field_type": "date",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "description",
+            "label": "Description",
+            "type": "text_multi_line",
+            "field_type": "text_multi_line",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "keywords",
+            "label": "Keywords",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "usagerightdetails",
+            "label": "Usage Rights Details",
+            "type": "text_multi_line",
+            "field_type": "text_multi_line",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "usagerights",
+            "label": "Usage Rights",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "No",
+              "Yes",
+              "Another value"
+            ]
+          },
+          {
+            "key": "vincent",
+            "label": "Vincent",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          }
+        ]
+      },
+      "security": {
+        "asset_groups": [
+          "public"
+        ],
+        "expiration_date": null,
+        "release_date": "2024-01-10T01:44:12Z"
+      },
+      "status": null,
+      "thumbnails": {
+        "125px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/77b3dd66-e590-4259-82db-25e7f4e62774/thumbnail/eyJ3IjoxMjUsImgiOjEyNSwic2NvcGUiOiJhcHAifQ==?Expires=1714838400&Signature=MZESXILaPNJwtH54LeQiN8FDP5-f6z3mhI13HYpFtr3C0p7zA2Lrfw9As1afv5J3UebDNKnHAkQAQexL6sZba~h3uuUCUbiYspiG9xhoHYmOOMr9qBTTKi3EbDM9gFcufRxXA5OIBWOLhXTcNuRFUk1ZG0d94FTk-G1GXmFFts~9kUuOjIDH5FawTJscLwd~ViRYbBiJ538XxqVwvEQ0mR4jeDih~e65X5kVBJADhkfjXqXwbyhEFYjA1q8h~JDLhecezMty9iwzTWWmdZ9FPO6WAwvAS3pChtisKMcd~tg973Hc-4BA5L8d9j9J1HsQ8eBnPr9JG4m3M6SSC4Hh3Q__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+          "valid_until": "2024-05-04T15:10:56Z"
+        },
+        "160px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/77b3dd66-e590-4259-82db-25e7f4e62774/thumbnail/eyJ3IjoxNjAsImgiOjE2MCwic2NvcGUiOiJhcHAifQ==?Expires=1714838400&Signature=fAVHOZeSLZIMIxw6SLKK3RAkudqIv2KZ1GKESJpD4lB9CShQL~1Ow3tJKTEsM2BlJ~T9mm3TIN-QusgsS72B2E-5d11LhkhqwuYUO5NudTmX5Ij-ogpVb1KnNy1Vm0xHNJLmhQJLGb-STlfvqTRfbxNzxxHS4kDiXHiuL4t4cnxNPsqvo-~4pFv7qXxTAnw3hYq3o1fLxrrT34aVnvkGae7kLG6vLKpebb-qSS9cOy8ziLDm3a5nHddDjO32d46DAkH1NRaBjemqzoy0ap1WiM2~Oha6S4QxQ7pVZZ0fkebk058eRqvBYvJDu8qcCUuPu5V-QCFfZyu3xZMxr4qygg__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+          "valid_until": "2024-05-04T15:10:56Z"
+        },
+        "2048px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/77b3dd66-e590-4259-82db-25e7f4e62774/thumbnail/eyJ3IjoyMDQ4LCJoIjoyMDQ4LCJzY29wZSI6ImFwcCJ9?Expires=1714838400&Signature=WQZx8SqKFL~kwsSgq025Vtidj6YgrTpJlJWEOR4qZ1iU6io6sMhPj5~a7E4LfLuw9NltpaDAU60m2bIw~VKX8kV342m64mK7Ffe6upu5hLZc-~wsBvxeQaw0YCiTb1LOyQhEvqzpQ8Nq-pbWM0TioWadRyd54uH3zEO17cVxEo79P9wdjtetvvrG6SZkeO-h~SLZTlmio8iAAd5UzjP8q1r4WkFHwxa5a2DmJLhqAXZ738BYS9gtfZ3EjJCiLMKo3MESINZckNdqww9Cw92d~ufzQpSTNR9de12u11tg9eLQc2vSMWmhdSKjePJYLAMXQfibbyFQo4Ly~hgcFDdPqQ__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+          "valid_until": "2024-05-04T15:10:56Z"
+        },
+        "300px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/77b3dd66-e590-4259-82db-25e7f4e62774/thumbnail/eyJ3IjozMDAsImgiOjMwMCwic2NvcGUiOiJhcHAifQ==?Expires=1714838400&Signature=DDd~FzqeIeV2LOFGQ3~P-WmZ2eJyo5hqE9t8EknIYLi1PnDL1Xg~BLNJqBhewRhcCerFe2HNzoL9eJ-jdm76wgHAQvEkV6doH5QjYwgghXdivZ4Aw9f5mxjrHjUpfEuagS4pk5BRRPs6x70AyAgN7G4TC2qVxqUo52XXrA6CRrehOAGiZNJs8Rrj38hh6nvt31torI8L3d6p7Gr7gjyREP975yu88M6zgYgRXjPTl9cVxcE6~vaXXfxZQQOb~eBB0x77wVcmEhkvlCZsyiMNwAheIKJ~FHZ3WUe5JyRDiKIw-oufebVr3Xw63ycTPBZiyrFedqlQJvTrNd-m7Ti8nA__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+          "valid_until": "2024-05-04T15:10:56Z"
+        },
+        "600px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/36614591/assets/asset-view/77b3dd66-e590-4259-82db-25e7f4e62774/thumbnail/eyJ3Ijo2MDAsImgiOjYwMCwic2NvcGUiOiJhcHAifQ==?Expires=1714838400&Signature=AwAuncxNiNeN9Jre1dQB7Lsa-BT4xZVXWwR1ArrPuUdsKnTr91rWUyut77g5Y8FNR72mVFa7O~ozCoYqDZLlr1QXPHNFOoXmi8SoT8APhEdQxYmi-xN9XC4yZP315b8PGVMo8Blj21E4sNb2ZcnU-GmJxzqDTlKSDE9e1lY9ZurJvR4vuCQAq4iBVbbVUbRrmfnsZjpR1ywe34Mkaum3eR6Qd0M6Njr2391syOwU4iKBdySGov9Qvrk5P8n1CxRxRdMCWKWo5HH-ndv8ccqSvdmI5SAO2n5BE6VnBnh1VMG5TzW0N7nj87Uw4012EW~RMhV0~TiZLYf0Lfx1wbHPOA__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+          "valid_until": "2024-05-04T15:10:56Z"
+        }
+      },
+      "embeds": {
+        "original": {
+          "apps": [],
+          "html": "<a href=\"https://laser.widen.net/content/ionoxpl5s6/original/Linus-linux.ogg.mp3?u=pfexxl&download=true\" target=\"_blank\">Linus-linux.ogg.mp3</a>",
+          "share": "https://laser.widen.net/content/ionoxpl5s6/original/Linus-linux.ogg.mp3?u=pfexxl&download=true&x.share=t",
+          "url": "https://laser.widen.net/content/ionoxpl5s6/original/Linus-linux.ogg.mp3?u=pfexxl&download=true"
+        },
+        "streaming_mp3": {
+          "apps": [],
+          "html": "<audio controls oncontextmenu=\"return false;\" preload=\"metadata\" controlsList=\"nodownload\"><source src=\"https://laser.widen.net/content/ionoxpl5s6/mp3/Linus-linux.ogg.mp3?u=pfexxl\" type=\"audio/mpeg\"></audio>",
+          "share": "https://laser.widen.net/view/audio/ionoxpl5s6/Linus-linux.ogg.mp3?u=pfexxl&x.share=t",
+          "url": "https://laser.widen.net/content/ionoxpl5s6/mp3/Linus-linux.ogg.mp3?u=pfexxl"
+        },
+        "templated": {
+          "apps": [],
+          "html": null,
+          "share": "https://embed.widencdn.net/img/laser/ionoxpl5s6/{size}px@{scale}x/Linus-linux.ogg.mp3?q={quality}&x.template=y",
+          "url": "https://embed.widencdn.net/img/laser/ionoxpl5s6/{size}px@{scale}x/Linus-linux.ogg.mp3?q={quality}&x.template=y"
+        }
+      },
+      "expanded": {
+        "asset_properties": true,
+        "embeds": true,
+        "file_properties": true,
+        "metadata": true,
+        "metadata_info": true,
+        "metadata_vocabulary": true,
+        "security": true,
+        "status": false,
+        "thumbnails": true
+      },
+      "_links": {
+        "download": "https://orders-bb.us-east-1.widencdn.net/download-deferred/originals?actor=wrn%3Ausers%3Auser%3A36614591%3Apfexxl&tracking=ewogICJkb19ub3RfdHJhY2siOiBmYWxzZSwKICAiYW5vbnltb3VzIjogZmFsc2UsCiAgInZpc2l0b3JfaWQiOiBudWxsLAogICJ1c2VyX3dybiI6ICJ3aWRlbjp1c2Vyczp1c2VyOkxTUlpaOnBmZXh4bCIKfQ%3D%3D&asset_wrn=wrn%3Aassets%3Aasset%3A36614591%3Aionoxpl5s6&custom_metadata=ewogICJhcHBfbmFtZSI6ICJheGlvbSIsCiAgImludGVuZGVkX3VzZV9jb2RlIjogbnVsbCwKICAiaW50ZW5kZWRfdXNlX3ZhbHVlIjogbnVsbCwKICAiaW50ZW5kZWRfdXNlX2VtYWlsIjogbnVsbCwKICAiY29sbGVjdGlvbl9pZCI6IG51bGwsCiAgInBvcnRhbF9pZCI6IG51bGwsCiAgImRhbV9vcmRlcl9pZCI6IG51bGwKfQ%3D%3D&Expires=1714795200&Signature=Jpvd5ps2f5wIqZUetscaRNaQSYYaOzCibKh8LTgasEK7PyMGD7QccWMO8AJh3vj16oUvJ3mINDek6~hUj5EOSHbE3PYBPPFQnrw7xAS8vpJNGpkP5aO4dTFFbgaWWn825aStYvpLmUAzqjBSFI9Ga7GV9j~5YCeNSjM~5rSJERBZDXfY-lxMcZVYvc0yOOmLyYMpKgzVGJYzGLD16hIsL746sZmYas7vR59YP5zBheBEHjeh9jDERwJBHvs7y1te6fAUSY9XHzXFj2nuPyW7n24HU7eBqyMrbH1tqhxNMtW57q1ConD8drzfeXFOrscKQ4OidvZe2DM9anqu1WYKgw__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+        "self": "https://api.widencollective.com/v2/assets/fcc13282-d569-44bc-a992-2ff2b405ce59",
+        "self_all": "https://api.widencollective.com/v2/assets/fcc13282-d569-44bc-a992-2ff2b405ce59?expand=asset_properties%2Cembeds%2Cfile_properties%2Cmetadata%2Cmetadata_info%2Cmetadata_vocabulary%2Csecurity%2Cthumbnails"
+      }
+    },
+    {
+      "id": "0048cb0c-d174-4234-b220-8719a6f7f6bf",
+      "version_id": "5359354e-2a6b-4906-8879-d87dd6bb64cf",
+      "current_version": true,
+      "external_id": "6n4wrr3cby",
+      "filename": "certifications.zip",
+      "created_date": "2025-02-12T10:41:35Z",
+      "last_update_date": "2025-02-12T10:41:35Z",
+      "file_upload_date": "2025-02-12T10:41:35Z",
+      "deleted_date": null,
+      "released_and_not_expired": true,
+      "asset_properties": {
+        "favorite": false,
+        "popularity": 0,
+        "cutline_caption": ""
+      },
+      "file_properties": {
+        "format": "ZIP",
+        "format_type": "compressed_archive",
+        "size_in_kbytes": 133,
+        "size_in_bytes": 136913,
+        "image_properties": null,
+        "video_properties": null
+      },
+      "metadata": {
+        "fields": {
+          "assettype": [
+            "Other"
+          ],
+          "author": [],
+          "captionAbstract": [],
+          "colorspace": [],
+          "containsFnords": [],
+          "dateCreated": [],
+          "description": [],
+          "keywords": [],
+          "usagerightdetails": [],
+          "usagerights": [],
+          "vincent": []
+        }
+      },
+      "metadata_info": {
+        "field_set": "Laser Metadata Type",
+        "field_set_fields": [
+          {
+            "key": "assettype",
+            "label": "Asset Type",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "Document",
+              "Graphic",
+              "Image",
+              "Other",
+              "Video"
+            ]
+          },
+          {
+            "key": "author",
+            "label": "Author",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "captionAbstract",
+            "label": "Caption/Abstract",
+            "type": "text_short",
+            "field_type": "text_short",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "colorspace",
+            "label": "Colorspace",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "containsFnords",
+            "label": "Contains Fnords",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "Yes",
+              "No"
+            ]
+          },
+          {
+            "key": "dateCreated",
+            "label": "Date Created",
+            "type": "date",
+            "field_type": "date",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "description",
+            "label": "Description",
+            "type": "text_multi_line",
+            "field_type": "text_multi_line",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "keywords",
+            "label": "Keywords",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "usagerightdetails",
+            "label": "Usage Rights Details",
+            "type": "text_multi_line",
+            "field_type": "text_multi_line",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "usagerights",
+            "label": "Usage Rights",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "No",
+              "Yes",
+              "Another value"
+            ]
+          },
+          {
+            "key": "vincent",
+            "label": "Vincent",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          }
+        ]
+      },
+      "security": {
+        "expiration_date": null,
+        "release_date": "2025-02-12T10:41:35Z",
+        "asset_groups": [
+          "Public Assets"
+        ]
+      },
+      "status": null,
+      "thumbnails": {
+        "125px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/17385587/assets/asset-view/99b47d64-42d5-4890-9f1e-50b2903e810b/thumbnail/eyJ3IjoxMjUsImgiOjEyNSwic2NvcGUiOiJhcHAifQ==?sig.ver=1&sig.keyId=us-east-1.20240821&sig.expires=1741503600&sig=rahtdxEIU5hFh6PKWIDqCLbYyv3vL4KPaubuo6XiPtk",
+          "valid_until": "2025-03-09T06:36:19Z"
+        },
+        "160px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/17385587/assets/asset-view/99b47d64-42d5-4890-9f1e-50b2903e810b/thumbnail/eyJ3IjoxNjAsImgiOjE2MCwic2NvcGUiOiJhcHAifQ==?sig.ver=1&sig.keyId=us-east-1.20240821&sig.expires=1741503600&sig=kKrK8lOi96813q9vf9owYB7UYGKjoLpTMhfUPGSj5Mo",
+          "valid_until": "2025-03-09T06:36:19Z"
+        },
+        "2048px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/17385587/assets/asset-view/99b47d64-42d5-4890-9f1e-50b2903e810b/thumbnail/eyJ3IjoyMDQ4LCJoIjoyMDQ4LCJzY29wZSI6ImFwcCJ9?sig.ver=1&sig.keyId=us-east-1.20240821&sig.expires=1741503600&sig=AOW-FtKzvDvOUrtleNHiEmx6k8N8O_SgFt-PPfoBMvE",
+          "valid_until": "2025-03-09T06:36:19Z"
+        },
+        "300px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/17385587/assets/asset-view/99b47d64-42d5-4890-9f1e-50b2903e810b/thumbnail/eyJ3IjozMDAsImgiOjMwMCwic2NvcGUiOiJhcHAifQ==?sig.ver=1&sig.keyId=us-east-1.20240821&sig.expires=1741503600&sig=XX0hf4fzCaVJdDDg_z53A4TpRE8FRweIaFn5snjl_XY",
+          "valid_until": "2025-03-09T06:36:19Z"
+        },
+        "600px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/17385587/assets/asset-view/99b47d64-42d5-4890-9f1e-50b2903e810b/thumbnail/eyJ3Ijo2MDAsImgiOjYwMCwic2NvcGUiOiJhcHAifQ==?sig.ver=1&sig.keyId=us-east-1.20240821&sig.expires=1741503600&sig=eS6LlexuU7bupMceL4swXCz0BEwjgqpUE1UUIbxFu1o",
+          "valid_until": "2025-03-09T06:36:19Z"
+        }
+      },
+      "embeds": {
+        "original": {
+          "url": "https://laser.widen.net/content/6n4wrr3cby/original/certifications.zip?u=17p2we&download=true",
+          "html": "<a href=\"https://laser.widen.net/content/6n4wrr3cby/original/certifications.zip?u=17p2we&download=true\" target=\"_blank\">certifications.zip</a>",
+          "share": "https://laser.widen.net/content/6n4wrr3cby/original/certifications.zip?u=17p2we&download=true&x.share=t",
+          "apps": []
+        },
+        "templated": {
+          "url": "https://embed.widencdn.net/img/laser/6n4wrr3cby/{size}px@{scale}x/certifications.zip?q={quality}&x.template=y",
+          "html": null,
+          "share": "https://embed.widencdn.net/img/laser/6n4wrr3cby/{size}px@{scale}x/certifications.zip?q={quality}&x.template=y",
+          "apps": []
+        }
+      },
+      "expanded": {
+        "asset_properties": true,
+        "embeds": true,
+        "file_properties": true,
+        "metadata": true,
+        "metadata_info": true,
+        "metadata_vocabulary": true,
+        "security": true,
+        "status": false,
+        "thumbnails": true
+      },
+      "_links": {
+        "download": "https://orders-bb.us-east-1.widencdn.net/download-deferred/originals?actor=wrn%3Ausers%3Auser%3A17385587%3A17p2we&tracking=ewogICJkb19ub3RfdHJhY2siOiBmYWxzZSwKICAiYW5vbnltb3VzIjogZmFsc2UsCiAgInZpc2l0b3JfaWQiOiBudWxsLAogICJ1c2VyX3dybiI6ICJ3aWRlbjp1c2Vyczp1c2VyOkFDTVNaOjE3cDJ3ZSIKfQ%3D%3D&asset_wrn=wrn%3Aassets%3Aasset%3A17385587%3A6n4wrr3cby&custom_metadata=ewogICJhcHBfbmFtZSI6ICJheGlvbSIsCiAgImludGVuZGVkX3VzZV9jb2RlIjogbnVsbCwKICAiaW50ZW5kZWRfdXNlX3ZhbHVlIjogbnVsbCwKICAiaW50ZW5kZWRfdXNlX2VtYWlsIjogbnVsbCwKICAiY29sbGVjdGlvbl9pZCI6IG51bGwsCiAgInBvcnRhbF9pZCI6IG51bGwsCiAgInBvcnRhbF9hY2Nlc3NfY29kZV9lbWFpbCI6IG51bGwsCiAgImRhbV9vcmRlcl9pZCI6IG51bGwKfQ%3D%3D&Expires=1741460400&Signature=P09v1vmRic83BD6R6W7zSbCQaWujqk9KIDHR0QcS7ePe8dxq-wondYYhgAX40RXFx-BQ5kC5PgW29-EpkFwH3uw8XgErFHvZZRgfNfeWq3Q87Z~bRMWf4Nit8mOTbT1PUS2-LpjA5aeEGswXLxbkh~DKj944iVfo7J2me65Y8-q1SiYnSz9ZDd42be5-EbmzcYY5CNjp9CHajrWq9ZXsy1tw6eMH5NSo4OqPg~DsvNo4fCV1RhPJa1izf1Jl-M1BKOe-Sjn4eBCQdJflLtWOiiCBl9Va-FXS0ysvWIS4tSveLHYGYGesWQjeltqnKs7VKbvOfE3VzPW~AQYqt6n6wg__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+        "self": "https://api.widencollective.com/v2/assets/0048cb0c-d174-4234-b220-8719a6f7f6bf",
+        "self_all": "https://api.widencollective.com/v2/assets/0048cb0c-d174-4234-b220-8719a6f7f6bf?expand=asset_properties%2Cembeds%2Cfile_properties%2Cmetadata%2Cmetadata_info%2Cmetadata_vocabulary%2Csecurity%2Cthumbnails"
+      }
+    }
+  ]
+}

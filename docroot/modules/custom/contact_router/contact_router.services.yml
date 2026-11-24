@@ -1,0 +1,5 @@
+services:
+  contact_router.layout_builder_preview:
+    class: Drupal\contact_router\EventSubscriber\LayoutBuilderPreviewSubscriber
+    tags:
+      - { name: event_subscriber }

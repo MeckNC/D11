@@ -1,0 +1,39 @@
+<?php
+
+/**
+ * @file
+ * Theme integration, runtime placement identity and retention cleanup.
+ */
+
+use Drupal\Core\Block\BlockPluginInterface;
+use Drupal\property_map\Plugin\Block\PropertyMapBlock;
+
+/**
+ * Implements hook_theme().
+ */
+function property_map_theme(): array {
+  return [
+    'property_map' => ['variables' => ['directory' => NULL]],
+    'property_map_card' => ['variables' => [
+      'item' => NULL,
+      'instance' => '',
+      'level' => 'h3',
+    ]],
+  ];
+}
+
+/**
+ * Implements hook_cron().
+ */
+function property_map_cron(): void {
+  \Drupal::service('property_map.geocoder')->purge();
+}
+
+/**
+ * Implements hook_block_view_alter().
+ */
+function property_map_block_view_alter(array &$build, BlockPluginInterface $block): void {
+  if ($block instanceof PropertyMapBlock && !empty($build['#id'])) {
+    $block->runtimeId = 'placement-' . $build['#id'];
+  }
+}

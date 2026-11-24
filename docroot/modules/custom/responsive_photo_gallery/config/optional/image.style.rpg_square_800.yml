@@ -1,0 +1,17 @@
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - responsive_photo_gallery
+name: rpg_square_800
+label: 'Photo gallery: square 800'
+effects:
+  0d5cbb72-03fa-5c6f-a696-03d9e466605f:
+    uuid: 0d5cbb72-03fa-5c6f-a696-03d9e466605f
+    id: image_scale_and_crop
+    weight: 1
+    data:
+      width: 800
+      height: 800
+      anchor: center-center

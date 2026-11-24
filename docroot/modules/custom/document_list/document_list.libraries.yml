@@ -1,0 +1,34 @@
+builder:
+  version: VERSION
+  css:
+    component:
+      css/builder.css: {}
+button_fallback:
+  # Only attached when the active theme is not based on the meck theme.
+  version: VERSION
+  css:
+    theme:
+      css/button-fallback.css: {}
+picker:
+  version: VERSION
+  css:
+    component:
+      css/picker.css: {}
+  # 1.3.0: fills in an empty Title after a pick (core InvokeCommand).
+  js:
+    js/picker.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupal.announce
+    - core/once
+    - core/jquery
+fontawesome:
+  # File icons (cards since 1.1.0, List style since 1.3.0) use Font Awesome
+  # from the meck theme (icon-fa), as classes only.
+  # document_list_library_info_alter() removes the meck/icon-fa dependency
+  # when the theme or the library is not installed; the list then shows a
+  # small colored file-type tile instead (see document-list.js).
+  version: VERSION
+  dependencies:
+    - core/drupal
+    - meck/icon-fa

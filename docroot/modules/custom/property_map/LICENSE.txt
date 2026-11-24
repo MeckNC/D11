@@ -1,0 +1,4 @@
+Property map is licensed under the GNU General Public License, version 2 or later (GPL-2.0-or-later), consistent with Drupal custom modules.
+https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+
+Media Library picker, image-source and heading conventions are adapted from the user's standalone location_map_card module inspected during this build. Drupal APIs are provided by Drupal core. Google Maps remains a third-party service subject to its own terms; its API implementation is loaded from Google, not bundled here.

@@ -1,0 +1,84 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck gradient hero
+status: stable
+group: Meck components
+description: A page heading with an optional image, summary and action over a Meck palette gradient.
+libraryDependencies:
+  - meck_gradient_hero/gradient_hero
+# Core SDC reads dependencies from libraryOverrides.
+libraryOverrides:
+  dependencies:
+    - meck_gradient_hero/gradient_hero
+props:
+  type: object
+  required:
+    - title
+    - heading_id
+  properties:
+    title:
+      type: string
+      title: Page heading
+      examples: ['Explore Mecklenburg County']
+    heading_id:
+      type: string
+      title: Heading ID
+      description: Use a unique ID on the page.
+      examples: [meck-gradient-hero-title]
+    summary:
+      type: string
+      title: Summary
+      pattern: '(.|\r?\n)*'
+      examples: ['Find County programs and services.']
+    image_src:
+      type: string
+      format: uri-reference
+      x-allowed-schemes: [http, https]
+      title: Image URL
+      examples: ['/themes/custom/meck_uswds/assets/img/hero.jpg']
+    image_srcset:
+      type: string
+      title: Responsive image sources
+      examples: ['/themes/custom/meck_uswds/assets/img/hero.jpg 2048w']
+    image_width:
+      type: integer
+      title: Image width
+      examples: [2048]
+    image_height:
+      type: integer
+      title: Image height
+      examples: [820]
+    image_alt:
+      type: string
+      title: Image alternative text
+      examples: ['County landscape']
+    button_url:
+      type: string
+      format: uri-reference
+      x-allowed-schemes: [http, https, mailto, tel]
+      title: Button URL
+      examples: ['/services']
+    button_label:
+      type: string
+      title: Button label
+      examples: ['Browse services']
+    button_external:
+      type: boolean
+      title: Button opens an external site
+      examples: [false]
+    gradient:
+      type: string
+      title: Meck gradient ID
+      examples: [dark_blue]
+    side:
+      type: string
+      title: Text side
+      enum: [left, right]
+      meta:enum:
+        left: Left
+        right: Right
+      examples: [left]
+    gradient_style:
+      type: string
+      title: Meck gradient custom properties
+      description: Omit to derive the custom properties from the Meck gradient ID and text side.
+      examples: ['--meck-gradient-hero-bg: var(--meck-gradient-dark-blue-left); --meck-gradient-hero-solid: var(--meck-gradient-dark-blue-solid);']

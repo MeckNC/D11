@@ -1,0 +1,25 @@
+How to add and update the Responsive photo gallery component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add a Responsive photo gallery to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Responsive photo gallery in the filter box, and pick Responsive photo gallery.
+
+3. Title and intro, and the Admin label
+Title and intro is already open at the top. This example uses the heading Photos from the example event, and keeps the heading level at H 2. The Admin label is at the bottom of that group, already filled in with Responsive photo gallery.
+
+4. Choose the images
+Under Images, choose Add media, and pick photos from Acquia DAM. This take searches for building, and adds three drone photos of the skyline. You can pick several at once. After they're selected, each photo has an alt text override, a caption override, a photo credit, Remove, and a weight. Leave alt empty to use the Widen alt text.
+
+5. Gallery settings
+Under Gallery settings, you can choose a grid, masonry, a featured photo with thumbnails, a big first tile, or a carousel. This example keeps the grid, with a square crop and rounded corners. The photo count, overlay, and captions stay on. Turn the Download link off if the county can't share the full photo.
+
+6. Add the block and check the preview
+Then choose Add block, and check the preview. You'll see the heading, a photo count, and the three photos in a grid.
+
+7. Save
+When you're done, choose Save. Saving the layout doesn't publish the page.
+
+8. Check the result
+Now view the page. Here's the gallery, with the heading, a photo count, and the three photos. Opening a photo shows the larger image, a photo count, previous and next, and Close. You can also use the arrow keys. That's it. Your Responsive photo gallery is ready.

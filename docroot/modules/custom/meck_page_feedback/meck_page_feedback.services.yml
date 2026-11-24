@@ -1,0 +1,13 @@
+services:
+  meck_page_feedback.storage:
+    class: Drupal\meck_page_feedback\FeedbackStorage
+    arguments: ['@database', '@datetime.time']
+  Drupal\meck_page_feedback\FeedbackStorage: '@meck_page_feedback.storage'
+  meck_page_feedback.placement:
+    class: Drupal\meck_page_feedback\FeedbackPlacement
+    arguments: ['@config.factory', '@path.matcher', '@path_alias.manager', '@entity_type.manager', '@theme.manager', '@entity_display.repository']
+  Drupal\meck_page_feedback\FeedbackPlacement: '@meck_page_feedback.placement'
+  meck_page_feedback.widget:
+    class: Drupal\meck_page_feedback\WidgetBuilder
+    arguments: ['@config.factory', '@current_route_match', '@meck_page_feedback.placement', '@current_user']
+  Drupal\meck_page_feedback\WidgetBuilder: '@meck_page_feedback.widget'

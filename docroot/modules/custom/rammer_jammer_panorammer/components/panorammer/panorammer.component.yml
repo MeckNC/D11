@@ -1,0 +1,129 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Rammer Jammer Panorammer
+status: stable
+group: Media
+description: >-
+  Accessible, responsive panoramic / 360° image viewer built on Pannellum.
+  Supports full equirectangular 360° images and partial (cylindrical-style)
+  panoramas, keyboard control, a pause/play control for auto-rotation,
+  prefers-reduced-motion, and a no-JavaScript fallback image.
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once
+    - rammer_jammer_panorammer/pannellum
+props:
+  type: object
+  required:
+    - src
+    - alt
+  properties:
+    src:
+      type: string
+      title: Image URL
+      description: URL of the panorama image (equirectangular JPEG/PNG). Must be same-origin or CORS-enabled, because it is used as a WebGL texture.
+      examples: ['/sites/default/files/panoramas/lobby-360.jpg']
+    alt:
+      type: string
+      title: Alternative text / accessible name
+      description: Short text alternative. Used as the accessible name of the viewer and as the alt text of the no-JS fallback image.
+      examples: ['360° view of the main lobby of the Government Center']
+    description:
+      type: string
+      title: Long description
+      description: Optional longer text description of what can be seen in the panorama. Displayed visibly under the viewer.
+    caption:
+      type: string
+      title: Caption
+      description: Optional visible caption.
+    attribution:
+      type: string
+      title: Credit / attribution
+      description: Optional photo credit or license line (plain text).
+    type:
+      type: string
+      title: Panorama type
+      description: "'equirectangular' for a full 360×180° sphere, 'partial' for a panorama that covers less than the full sphere (set haov/vaov)."
+      enum: [equirectangular, partial]
+      default: equirectangular
+    haov:
+      type: number
+      title: Horizontal angle of view (degrees)
+      description: For partial panoramas. 360 = wraps all the way around.
+      minimum: 1
+      maximum: 360
+      default: 360
+    vaov:
+      type: number
+      title: Vertical angle of view (degrees)
+      description: For partial panoramas. 180 = full sphere top to bottom.
+      minimum: 1
+      maximum: 180
+      default: 180
+    v_offset:
+      type: number
+      title: Vertical offset (degrees)
+      description: For partial panoramas whose horizon is not centred vertically.
+      minimum: -90
+      maximum: 90
+      default: 0
+    yaw:
+      type: number
+      title: Initial yaw (degrees)
+      minimum: -180
+      maximum: 180
+      default: 0
+    pitch:
+      type: number
+      title: Initial pitch (degrees)
+      minimum: -90
+      maximum: 90
+      default: 0
+    hfov:
+      type: number
+      title: Initial horizontal field of view (degrees)
+      description: Smaller is more zoomed in.
+      minimum: 30
+      maximum: 120
+      default: 100
+    auto_rotate:
+      type: number
+      title: Auto-rotation speed (degrees per second)
+      description: 0 disables auto-rotation. Negative values rotate clockwise. Auto-rotation is never started for users who prefer reduced motion, and a pause/play button is always provided when it is enabled.
+      minimum: -30
+      maximum: 30
+      default: 0
+    auto_load:
+      type: boolean
+      title: Load automatically
+      description: When false, a "Load interactive 360° view" button is shown over the preview/fallback image and the panorama is only downloaded when it is activated.
+      default: true
+    show_controls:
+      type: boolean
+      title: Show on-screen controls
+      description: Accessible button toolbar (look left/right/up/down, zoom, reset, pause/play, full screen). Keyboard control of the viewer works either way.
+      default: true
+    aspect_ratio:
+      type: string
+      title: Aspect ratio
+      description: CSS aspect-ratio of the viewer, e.g. "16 / 9", "2 / 1", "4 / 3".
+      pattern: '^[0-9]+(\.[0-9]+)?\s*/\s*[0-9]+(\.[0-9]+)?$'
+      default: '16 / 9'
+    height:
+      type: string
+      title: Fixed height
+      description: Optional fixed CSS height (overrides aspect ratio), e.g. "480px", "30rem", "60vh". The viewer still never exceeds 85% of the viewport height.
+      pattern: '^[0-9]+(\.[0-9]+)?(px|rem|em|vh|svh|dvh|lvh)$'
+    preview:
+      type: string
+      title: Preview image URL
+      description: Optional smaller image shown while the panorama loads and used as the fallback image. Defaults to src.
+    id:
+      type: string
+      title: HTML id
+      description: Optional base id. A unique id is generated if omitted.
+      pattern: '^[A-Za-z][A-Za-z0-9_-]*$'
+    attributes:
+      type: Drupal\Core\Template\Attribute
+      title: Attributes
+      description: Extra HTML attributes for the wrapper element.

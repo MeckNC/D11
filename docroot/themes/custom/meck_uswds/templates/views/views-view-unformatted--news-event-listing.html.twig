@@ -1,0 +1,40 @@
+{#
+/**
+ * @file
+ * Claude B: news_event_listing rows. Data from Codex B's news_events array
+ * (title, url, date, location, category, newsCategory, image.src, itemType). The section
+ * heading "News and announcements" replaces the old "News &
+ * Announcements" (AP style).
+ */
+#}
+{% if news_events is not empty %}
+  <div class="meck-listing meck-listing--news-events">
+    <h2 class="meck-listing__title">{{ 'News and announcements'|t }}</h2>
+    {{ event_category_cache }}
+    <ul class="meck-card-list meck-card-list--cols-3">
+      {% for item in news_events %}
+        {% if item.title %}
+          {% set is_event = item.itemType == 'event' %}
+          {% set is_news = item.itemType == 'news' %}
+          {% set loc = item.location is defined ? item.location|render|striptags|trim : '' %}
+          <li class="meck-card-list__item">
+            {% include '@meck_uswds/content/meck-card.html.twig' with {
+              modifier: is_event ? 'event' : (is_news ? 'news' : 'news-event'),
+              title: item.title,
+              url: item.url,
+              heading_level: 3,
+              date: item.date,
+              date_icon: (is_event or is_news) ? meck_icons.calendar|default(null) : null,
+              category: item.category|default(null),
+              eyebrow: item.newsCategory|default(null),
+              image_src: item.image.src|default(null),
+              location: loc ? (loc|lower == 'online' ? 'Online'|t : loc) : null,
+              location_icon: meck_icons.location|default(null),
+              type: not (is_event or is_news) and item.itemType ? item.itemType|capitalize : null,
+            } only %}
+          </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}

@@ -1,0 +1,56 @@
+<?php
+
+/**
+ * @file
+ * Mecklenburg ACSF module.
+ */
+
+/**
+ * Implements hook_form_FORM_ID_alter().
+ */
+function meck_acsf_form_acquia_contenthub_admin_settings_alter(&$form, \Drupal\Core\Form\FormStateInterface $form_state, $form_id) {
+  $config = \Drupal::config('acquia_contenthub.admin_settings');
+  $form['settings']['hostname']['#default_value'] = 'https://DO.NOT.CHANGE';
+  $form['settings']['hostname']['#value'] = $config->get('hostname');
+  $form['settings']['hostname']['#description'] = t('<strong>For Mecklenburg this is managed in the secrets.settings.php </strong>') . $form['settings']['hostname']['#description'] ?? '';
+
+  $form['settings']['api_key']['#default_value'] = 'DO-NOT-CHANGE';
+  $form['settings']['api_key']['#value'] = $config->get('api_key');
+  $form['settings']['api_key']['#description'] = t('<strong>For Mecklenburg this is managed in the secrets.settings.php </strong>');
+
+  $form['settings']['secret_key']['#default_value'] = 'DO-NOT-CHANGE';
+  $form['settings']['secret_key']['#value'] = $config->get('secret_key');
+  $form['settings']['secret_key']['#description'] = t('<strong>For Mecklenburg this is managed in the secrets.settings.php </strong>');
+
+  $id = $GLOBALS['gardens_site_settings']['conf']['acsf_site_id'];
+  $env = $_ENV['AH_SITE_ENVIRONMENT'];
+  $form['settings']['client_name']['#default_value'] = $id . '_' . $env;
+  $form['settings']['client_name']['#value'] = $id . '_' . $env;
+  $form['settings']['client_name']['#description'] = t('<strong>For Mecklenburg this is managed in the secrets.settings.php </strong>') . $form['settings']['client_name']['#description'] ?? '';
+}
+
+/**
+ * Helper function, To update the email address using username.
+ */
+function meck_update_sanitized_user_email_address_with_username() {
+  $database = \Drupal::service('database');
+
+  $query = $database->select('users_field_data', 'ufd');
+  $query->fields('ufd', ['uid', 'name']);
+  $query->where('ufd.name != ufd.mail');
+  $query->condition('ufd.name', '%@%', 'LIKE');
+  $query->condition('ufd.uid', [0, 1], 'NOT IN');
+
+  $results = $query->execute()->fetchAllKeyed(0, 1);
+  
+  \Drupal::messenger()->addStatus('<pre>' . print_r($results, 1) . '</pre>');
+
+  $userStorage = \Drupal::entityTypeManager()->getStorage('user');
+  foreach ($results as $uid => $name) {
+    $user = $userStorage->load($uid);
+    \Drupal::messenger()->addStatus('BEFORE:[' . $user->getAccountName() . '|' .  $user->getEmail() . ']');
+    $user->set('mail', $name);
+    $user->save();
+    \Drupal::messenger()->addStatus('AFTER:[' . $user->getAccountName() . '|' .  $user->getEmail() . ']');
+  }
+}

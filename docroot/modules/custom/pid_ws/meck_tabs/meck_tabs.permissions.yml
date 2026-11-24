@@ -1,0 +1,4 @@
+administer meck tabs components:
+  title: 'Choose allowed Meck Tabs components'
+  description: 'Open Appearance > Meck Tabs settings. Only takes effect on www (the source site); on every other site the list is read-only.'
+  restrict access: true

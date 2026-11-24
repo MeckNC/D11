@@ -1,0 +1,10 @@
+meck_typography.add_font:
+  route_name: entity.meck_font.add_form
+  title: 'Add font'
+  appears_on:
+    - meck_typography.overview
+meck_typography.add_style:
+  route_name: entity.meck_type_style.add_form
+  title: 'Add style'
+  appears_on:
+    - meck_typography.overview

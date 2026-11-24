@@ -1,0 +1,523 @@
+// Department (child-site) chrome: seal, Department tab, department mega,
+// phone Department accordion. Approved child mockup (child.html /
+// child.css). Rendered only when deptMenuExists (county split off).
+@use "tokens" as *;
+
+.meck-dept__id {
+  display: none;
+}
+
+.meck-header--dept .meck-brand {
+  flex: none;
+}
+
+.meck-navbar__dept,
+.meck-dept {
+  min-width: 0;
+}
+
+.meck-dept__eyebrow {
+  display: block;
+  color: $white;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.meck-dept__name {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.meck-dept__name-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.meck-dept__switcher {
+  @include reset-button;
+  @include focus-dark;
+  display: none;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  font-family: $font;
+  color: $white;
+
+  &[aria-expanded="true"] {
+    background: $blue;
+  }
+}
+
+.meck-dept__chevron {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  transition: transform 0.15s ease;
+
+  [aria-expanded="true"] & {
+    transform: rotate(180deg);
+  }
+}
+
+/* ===== Desktop (1024px and up) ===== */
+@include desktop {
+  .meck-header--dept {
+    .meck-navbar__row {
+      gap: clamp(0.5rem, 1vw, 1rem);
+      align-items: stretch;
+      min-height: 96px; // The 24px official banner completes the 120px header.
+    }
+
+    .meck-navbar__brand {
+      align-self: center;
+    }
+
+    .meck-tools {
+      align-self: center;
+    }
+  }
+
+  .meck-dept__switcher {
+    display: flex;
+    min-height: 48px;
+    padding: 0 12px;
+    border-radius: 8px;
+  }
+}
+
+.meck-dept__id--static {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  color: $white;
+}
+
+/* ===== Department mega (desktop) ===== */
+.meck-dept-mega {
+  &[hidden] {
+    display: none;
+  }
+
+  @include desktop {
+    position: relative;
+    z-index: 25;
+    padding: 1.75rem 0 2rem;
+    border-top: 3px solid $teal-rule;
+    background: $navy;
+    color: $white;
+    box-shadow: 0 16px 28px rgba(15, 27, 51, 0.28);
+  }
+}
+
+// 1.0.36: desktop mega panels are a layer, not part of the page flow.
+// The slot sits right under the navy bar with no height, so an empty slot
+// leaves no gap and an open panel paints over the page instead of pushing
+// .meck-main down. The panel keeps its 1.0.35 look; only its position
+// changes. The header (z-index 400) already stacks above the page and its
+// page dim. Phone (< 1024px) keeps the in-flow menu.
+@include desktop {
+  .meck-mega-slot {
+    position: relative;
+    z-index: 25;
+    height: 0;
+  }
+
+  // .meck-header raises the specificity over the static submenu rule in
+  // _header.scss (base USWDS panels moved into the slot by meck-header.js).
+  .meck-header .meck-mega-slot > :is(.meck-dept-mega, .usa-nav__submenu) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 25;
+  }
+}
+
+// Column 1 | columns 2-3 (open branch) | promo, as in the approved mockup
+// (1.15fr 1fr 1fr 0.9fr).
+@include desktop {
+  .meck-dept-mega__grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 28.4% minmax(0, 1fr) 22.2%;
+    align-items: start;
+  }
+
+  .meck-dept-bar {
+    display: none;
+  }
+
+  .meck-dept-mega__nav {
+    grid-column: 1;
+  }
+
+  .meck-dept-mega__grid > .meck-promo {
+    grid-column: 3;
+    margin-left: 1.35rem;
+  }
+
+  .meck-dept-mega__col {
+    @include reset-list;
+    padding: 0.15rem 1.5rem 0.15rem 0;
+    border-right: 1px solid $teal-rule;
+  }
+
+  // An open branch shows in columns 2 and 3.
+  .meck-dept-mega__sub {
+    @include reset-list;
+    position: absolute;
+    top: 0;
+    left: 28.4%;
+    right: 22.2%;
+    padding: 0.15rem 1.5rem 0.15rem 1.35rem;
+    border-right: 1px solid $teal-rule;
+    columns: 2;
+    column-gap: 2.7rem;
+    column-rule: 1px solid $teal-rule;
+
+    > li {
+      break-inside: avoid;
+    }
+  }
+
+  .meck-dept-mega__col a,
+  .meck-dept-mega__parent {
+    @include reset-button;
+    @include focus-dark;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.45rem;
+    width: 100%;
+    min-height: 24px;
+    padding: 0.5rem 0;
+    color: $white;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+
+  .meck-dept-mega :is(.meck-dept-mega__col a, .meck-dept-mega__parent) {
+    padding-block: 0;
+    font-size: 14px;
+    letter-spacing: 0;
+    line-height: 38px;
+  }
+
+  .meck-dept-mega__parent {
+    justify-content: space-between;
+  }
+
+  .meck-dept-mega__col a.is-active {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+  }
+
+  .meck-dept-mega__chevron {
+    width: 10px;
+    height: 10px;
+  }
+
+  .meck-dept-mega__chevron--down {
+    display: none;
+  }
+}
+
+// Page under an open mega is dimmed (approved child mockup).
+@include desktop {
+  body.meck-mega-open .meck-page {
+    // Keep page content in its own stacking contexts below the header.
+    > :not(.meck-header) {
+      isolation: isolate;
+    }
+
+    &::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 399;
+      background: rgba(15, 27, 51, 0.35);
+      pointer-events: none;
+    }
+  }
+}
+
+/* ===== Promo card (department mega and main dropdowns) ===== */
+.meck-promo {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 12px;
+  background: $blue;
+  color: $white;
+
+  @include phone {
+    display: none;
+  }
+}
+
+.meck-promo__img,
+.meck-promo__media img {
+  display: block;
+  width: 100%;
+  height: 9.5rem;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.meck-promo__text {
+  margin: 0;
+  padding: 0.95rem 1rem 0.85rem;
+  color: $white;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.meck-promo__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 1rem 1.05rem;
+  padding: 0.65rem 1.15rem;
+  border-radius: 8px;
+  background: $white;
+  color: $blue;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+/* ===== Phone (under 1024px) ===== */
+@include phone {
+  .meck-header--dept {
+    .meck-navbar__row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .meck-tools {
+      grid-column: 2;
+      grid-row: 1;
+    }
+  }
+
+  .meck-dept__id {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    margin: 0;
+    color: $white;
+  }
+
+  // Filter row at the top of the phone menu.
+  .meck-dept-search {
+    margin: 0;
+    padding: 0.9rem 1rem;
+    background: $periwinkle-light;
+  }
+
+  .meck-dept-search__row {
+    display: flex;
+    align-items: stretch;
+    gap: 0.4rem;
+    width: 100%;
+
+    &:focus-within .meck-dept-search__field {
+      box-shadow: 0 0 0 3px $blue;
+    }
+  }
+
+  .meck-dept-search__field {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    border-radius: 8px;
+    background: $white;
+    box-shadow: 0 0 0 1px $periwinkle;
+
+    input {
+      width: 100%;
+      margin: 0;
+      min-height: 44px;
+      padding: 0.7rem 3rem 0.7rem 0.9rem;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: $ink;
+      font-family: $font;
+      font-size: 1rem;
+      line-height: 1.3;
+      outline: none;
+
+      &::placeholder {
+        color: $muted;
+        opacity: 1;
+      }
+    }
+  }
+
+  .meck-dept-search__clear {
+    @include reset-button;
+    @include focus-light;
+    position: absolute;
+    top: 50%;
+    right: 0.15rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    transform: translateY(-50%);
+    color: $muted;
+  }
+
+  .meck-dept-search__clear .meck-dept-search__icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  .meck-mobile-menu [data-meck-filtered-out] {
+    display: none !important;
+  }
+
+  // Department mega body inside the phone menu.
+  .meck-mobile-menu__dept {
+    .meck-wrap {
+      padding: 0;
+    }
+
+    .meck-dept-mega__nav[hidden] {
+      display: none;
+    }
+  }
+
+  .meck-dept-bar {
+    @include reset-button;
+    @include focus-dark;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 1rem 1.05rem;
+    background: $blue;
+    color: $white;
+    font-size: 1.2rem;
+    font-weight: 700;
+
+    &:focus-visible {
+      outline-offset: -4px;
+    }
+  }
+
+  .meck-dept-bar__chevron,
+  .meck-dept-mega__chevron--down {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.15s ease;
+
+    [aria-expanded="true"] > & {
+      transform: rotate(180deg);
+    }
+  }
+
+  .meck-dept-mega__chevron--right {
+    display: none;
+  }
+
+  .meck-dept-mega__col {
+    @include reset-list;
+    background: $white;
+
+    > li > a,
+    > li > .meck-dept-mega__parent {
+      @include reset-button;
+      @include focus-light;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: calc(100% - 2rem);
+      margin: 0 1rem;
+      padding: 1rem 0;
+      border-bottom: 1px solid $periwinkle;
+      background: $white;
+      color: $navy;
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.3;
+      text-decoration: none;
+
+      &:focus-visible {
+        outline-offset: -2px;
+      }
+    }
+
+    > li:last-child > a,
+    > li:last-child > .meck-dept-mega__parent {
+      border-bottom: 0;
+    }
+
+    .meck-dept-mega__chevron--down {
+      color: $blue;
+    }
+  }
+
+  .meck-mobile-menu__dept .meck-dept-mega__sub {
+    @include reset-list;
+    background: $sub-gray;
+
+    &[hidden] {
+      display: none;
+    }
+
+    a {
+      @include focus-light;
+      display: block;
+      width: calc(100% - 2rem);
+      margin: 0 1rem;
+      padding: 0.95rem 0;
+      border-bottom: 1px solid $periwinkle;
+      color: $navy;
+      font-size: 1rem;
+      font-weight: 400;
+      line-height: 1.3;
+      text-decoration: none;
+
+      &:focus-visible {
+        outline-offset: -2px;
+      }
+
+      &.is-active {
+        text-decoration: underline;
+      }
+    }
+
+    li:last-child a {
+      border-bottom: 0;
+    }
+  }
+}
+
+.meck-dept-mega__sub[hidden],
+.meck-dept-mega__nav[hidden] {
+  display: none;
+}

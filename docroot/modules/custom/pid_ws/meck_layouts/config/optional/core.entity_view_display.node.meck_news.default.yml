@@ -1,0 +1,263 @@
+uuid: ddb90222-4694-5f1f-ac8c-7a3d96b598f6
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.node.meck_news.field_details
+    - field.field.node.meck_news.field_exclude_from_search
+    - field.field.node.meck_news.field_facility
+    - field.field.node.meck_news.field_image
+    - field.field.node.meck_news.field_metatag
+    - field.field.node.meck_news.field_news_category
+    - field.field.node.meck_news.field_published_date
+    - field.field.node.meck_news.field_summary
+    - field.field.node.meck_news.layout_builder__layout
+    - node.type.meck_news
+  module:
+    - datetime
+    - layout_builder
+    - layout_builder_restrictions
+    - meck_layouts
+    - text
+    - user
+third_party_settings:
+  layout_builder:
+    enabled: true
+    allow_custom: true
+    sections:
+      -
+        layout_id: meck_full_width
+        layout_settings:
+          label: ''
+          context_mapping: {  }
+          bg_color: ''
+          spacing_outer: remove
+          spacing_inner: md
+        components:
+          ed455541-83ce-58ff-8fd4-99e10baa02b3:
+            uuid: ed455541-83ce-58ff-8fd4-99e10baa02b3
+            region: column_one
+            configuration:
+              id: meck_layouts_page_title
+              label: 'Meck page title (H1)'
+              label_display: '0'
+              provider: meck_layouts
+              context_mapping:
+                entity: layout_builder.entity
+            weight: 1
+            additional: {  }
+        third_party_settings: {  }
+      -
+        layout_id: meck_one_column
+        layout_settings:
+          label: ''
+          context_mapping: {  }
+          bg_color: ''
+          spacing_outer: md
+          spacing_inner: remove
+        components:
+          a3b47be6-5a45-5945-a164-dbc6569766ec:
+            uuid: a3b47be6-5a45-5945-a164-dbc6569766ec
+            region: column_one
+            configuration:
+              id: 'field_block:node:meck_news:field_published_date'
+              label: 'Published Date'
+              label_display: '0'
+              provider: layout_builder
+              context_mapping:
+                entity: layout_builder.entity
+                view_mode: view_mode
+              formatter:
+                type: datetime_default
+                label: hidden
+                settings:
+                  timezone_override: ''
+                  format_type: medium
+                third_party_settings: {  }
+            weight: 2
+            additional: {  }
+          cb6b5fb5-cb3f-521b-a107-dcc3ce2ffd80:
+            uuid: cb6b5fb5-cb3f-521b-a107-dcc3ce2ffd80
+            region: column_one
+            configuration:
+              id: 'field_block:node:meck_news:field_news_category'
+              label: 'News Category'
+              label_display: '0'
+              provider: layout_builder
+              context_mapping:
+                entity: layout_builder.entity
+                view_mode: view_mode
+              formatter:
+                type: entity_reference_label
+                label: hidden
+                settings:
+                  link: true
+                third_party_settings: {  }
+            weight: 3
+            additional: {  }
+          08b50ce6-cd38-5a6c-abfb-575f43ed3a70:
+            uuid: 08b50ce6-cd38-5a6c-abfb-575f43ed3a70
+            region: column_one
+            configuration:
+              id: 'field_block:node:meck_news:field_details'
+              label: Details
+              label_display: '0'
+              provider: layout_builder
+              context_mapping:
+                entity: layout_builder.entity
+                view_mode: view_mode
+              formatter:
+                type: text_default
+                label: hidden
+                settings: {  }
+                third_party_settings: {  }
+            weight: 4
+            additional: {  }
+        third_party_settings: {  }
+      -
+        layout_id: meck_one_column
+        layout_settings:
+          label: ''
+          context_mapping: {  }
+          bg_color: ''
+          spacing_outer: md
+          spacing_inner: remove
+        components: {  }
+        third_party_settings: {  }
+  layout_builder_restrictions:
+    allowed_block_categories:
+      - Accessibility
+      - 'Chaos Tools'
+      - 'Content fields'
+      - 'Datum Components'
+      - Devel
+      - 'Dynamic components'
+      - Facets
+      - Forms
+      - 'Lists (Views)'
+      - 'Meck Remote Person'
+      - 'Meck Services Listing'
+      - 'Mecklenburg regions'
+      - Menus
+      - 'Moderation Dashboard'
+      - 'Purge UI'
+      - 'Responsive Preview'
+      - 'Social Media Links Block'
+      - System
+      - User
+      - Views
+      - Webform
+      - core
+    entity_view_mode_restriction:
+      allowed_layouts:
+        - meck_full_width
+        - meck_one_column
+        - meck_two_column
+        - meck_three_column
+        - meck_four_column
+        - meck_card_container
+      denylisted_blocks: {  }
+      allowlisted_blocks:
+        'Content fields':
+          - 'field_block:node:news:field_details'
+          - 'field_block:node:news:field_image'
+        'Lists (Views)':
+          - 'views_block:news_event_listing-block_1'
+          - 'views_block:news_listing-block_1'
+          - 'views_block:news_listing-block_2'
+          - 'views_block:news_listing-block_3'
+        'Meck Services Listing':
+          - latest_news_views_block
+          - news_views_block
+      restricted_categories:
+        - Accessibility
+        - 'Chaos Tools'
+        - Devel
+        - 'Dynamic components'
+        - Facets
+        - Forms
+        - 'Meck Remote Person'
+        - Menus
+        - 'Moderation Dashboard'
+        - 'Purge UI'
+        - 'Responsive Preview'
+        - 'Social Media Links Block'
+        - System
+        - User
+        - Views
+        - core
+    entity_view_mode_restriction_by_region:
+      allowed_layouts:
+        - meck_full_width
+        - meck_one_column
+        - meck_two_column
+        - meck_three_column
+        - meck_four_column
+        - meck_card_container
+      allowlisted_blocks: null
+      denylisted_blocks: null
+id: node.meck_news.default
+targetEntityType: node
+bundle: meck_news
+mode: default
+content:
+  field_details:
+    type: text_default
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 5
+    region: content
+  field_facility:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 4
+    region: content
+  field_image:
+    type: entity_reference_entity_view
+    label: above
+    settings:
+      view_mode: default
+      link: true
+    third_party_settings: {  }
+    weight: 3
+    region: content
+  field_news_category:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 7
+    region: column_one
+  field_published_date:
+    type: datetime_default
+    label: above
+    settings:
+      timezone_override: ''
+      format_type: medium
+    third_party_settings: {  }
+    weight: 6
+    region: content
+  field_summary:
+    type: basic_string
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 2
+    region: content
+  links:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  content_moderation_control: true
+  field_exclude_from_search: true
+  field_metatag: true
+  langcode: true
+  layout_builder__layout: true
+  search_api_excerpt: true

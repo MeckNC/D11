@@ -1,0 +1,11 @@
+uuid: null
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+id: node.referenced_image
+label: 'Referenced Image'
+description: ''
+targetEntityType: node
+cache: true

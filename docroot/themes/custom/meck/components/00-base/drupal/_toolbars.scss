@@ -1,0 +1,18 @@
+// Add spacing to the header to account for the gin local actions toolbar.
+.toolbar-horizontal.toolbar-fixed {
+  #meckco-header {
+    top: 150px;
+
+    &.sticky {
+      top: 60px;
+      left: 32px;
+    }
+  }
+}
+
+// Keep the 'Save' button on layout builder pages above the local actions toolbar.
+.toolbar-horizontal .glb-toolbar {
+  z-index: 501;
+  // Match the height of gin's other toolbar.
+  height: 60px;
+}

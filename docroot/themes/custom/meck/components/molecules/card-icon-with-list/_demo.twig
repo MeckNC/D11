@@ -1,0 +1,219 @@
+{% extends "@templates/section/card-container/card-container.html.twig" %}
+
+{% set row_one %}
+  {% include "@atoms/subheading/subheading.twig" with {heading:3, text: 'Our Services'} only %}
+{% endset %}
+
+{% set row_two = [] %}
+{% set c %}
+  {% include "@molecules/card-icon-with-list/card-icon-with-list.twig" with {
+    title: "Code Enforcement",
+    highlight: 'primary-color-poppy-red',
+    icon: {
+      faIcon: 'house-chimney-window',
+      faStyle: 'regular',
+      color: 'primary-color-purple',
+    },
+    links: [
+    {
+      link: {
+        link: {
+          title: 'Permitting',
+          url: '#',
+        },
+      },
+    },
+    {
+      link: {
+        link: {
+          title: 'Plan Review',
+          url: '#',
+        }
+      },
+    },
+    {
+      link: {
+        link: {
+          title: 'Inspections',
+          url: '#',
+        }
+      },
+    },
+    {
+      link: {
+        link: {
+          title: 'Architects & Engineers',
+          url: '#',
+        }
+      },
+    },
+    {
+      link: {
+        link: {
+          title: 'Contractors',
+          url: '#',
+        }
+      },
+    },
+  ],
+ } only %}
+{% endset %}
+{% set row_two = row_two|merge([c]) %}
+
+{% set c %}
+  {% include "@molecules/card-icon-with-list/card-icon-with-list.twig" with {
+    title: "Code Enforcement",
+    highlight: 'primary-color-poppy-red',
+    icon: {
+      faIcon: 'house-chimney-window',
+      faStyle: 'regular',
+      color: 'primary-color-purple',
+    },
+    links: [
+    {
+      link: {
+        link: {
+          title: 'Permitting',
+          url: '#',
+        },
+      },
+    },
+    {
+      link: {
+        link: {
+          title: 'Plan Review',
+          url: '#',
+        }
+      },
+    },
+    {
+      link: {
+        link: {
+          title: 'Inspections',
+          url: '#',
+        }
+      },
+    },
+    {
+      link: {
+        link: {
+          title: 'Architects & Engineers',
+          url: '#',
+        }
+      },
+    },
+    {
+      link: {
+        link: {
+          title: 'Contractors',
+          url: '#',
+        }
+      },
+    },
+    {
+      link: {
+        link: {
+          title: 'Contractors',
+          url: '#',
+        }
+      },
+    },
+    {
+      link: {
+        link: {
+          title: 'Contractors',
+          url: '#',
+        }
+      },
+    },
+    {
+      link: {
+        link: {
+          title: 'Contractors',
+          url: '#',
+        }
+      },
+    },
+    {
+      link: {
+        link: {
+          title: 'Contractors',
+          url: '#',
+        }
+      },
+    },
+  ],
+ } only %}
+{% endset %}
+{% set row_two = row_two|merge([c]) %}
+
+{% for i in 1..4 %}
+  {% set c %}
+    {% include "@molecules/card-icon-with-list/card-icon-with-list.twig" with {
+      title: "Code Enforcement",
+      highlight: 'primary-color-poppy-red',
+      icon: {
+        faIcon: 'house-chimney-window',
+        faStyle: 'regular',
+        color: 'primary-color-purple',
+      },
+      links: [
+      {
+        link: {
+          link: {
+            title: 'Permitting',
+            url: '#',
+          },
+        },
+      },
+      {
+        link: {
+          link: {
+            title: 'Plan Review',
+            url: '#',
+          }
+        },
+      },
+      {
+        link: {
+          link: {
+            title: 'Inspections',
+            url: '#',
+          }
+        },
+      },
+      {
+        link: {
+          link: {
+            title: 'Architects & Engineers',
+            url: '#',
+          }
+        },
+      },
+      {
+        link: {
+          link: {
+            title: 'Contractors',
+            url: '#',
+          }
+        },
+      },
+    ],
+   } only %}
+  {% endset %}
+  {% set row_two = row_two|merge([c]) %}
+{% endfor %}
+
+{% set row_three = [] %}
+
+{% set region_attributes = {
+  'row_one': create_attribute(),
+  'row_two': create_attribute(),
+  'row_three': create_attribute(),
+} %}
+
+{% set content = {
+  'row_one': row_one,
+  'row_two': row_two,
+  'row_three': row_three,
+} %}

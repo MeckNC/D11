@@ -1,0 +1,34 @@
+# 1.2.0: a component shown in a tab, edited in a modal dialog from the
+# Meck Tabbed block form (its own edit form; the entity's update access).
+meck_tabs.edit_item:
+  path: '/admin/meck-tabs/edit-item/{kind}/{id}'
+  defaults:
+    _controller: '\Drupal\meck_tabs\Controller\EditItemController::edit'
+    _title_callback: '\Drupal\meck_tabs\Controller\EditItemController::title'
+  requirements:
+    _custom_access: '\Drupal\meck_tabs\Controller\EditItemController::access'
+    kind: 'block_content|block'
+  options:
+    _admin_route: TRUE
+# 1.3.0: Appearance > Meck Tabs settings (which components editors may put
+# in a tab; editable on www, read-only elsewhere).
+meck_tabs.settings:
+  path: '/admin/appearance/meck-tabs'
+  defaults:
+    _form: '\Drupal\meck_tabs\Form\AllowedComponentsForm'
+    _title: 'Meck Tabs settings'
+  requirements:
+    _permission: 'administer meck tabs components'
+  options:
+    _admin_route: TRUE
+# 1.3.0: public, anonymous, read-only feed of www's list (component type
+# names, not secret). Other county sites read it; no key or credential.
+meck_tabs.feed:
+  path: '/meck-tabs/allowed.json'
+  defaults:
+    _controller: '\Drupal\meck_tabs\Controller\AllowedFeedController::feed'
+  methods: [GET]
+  requirements:
+    # Open on purpose: anonymous child sites read it; it lists component
+    # type names only.
+    _access: 'TRUE'

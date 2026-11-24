@@ -1,0 +1,54 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:05.979
+The Tokens tab lists every CSS color token
+on this site.
+
+3
+00:00:06.178 --> 00:00:09.419
+It's read only, so it's a safe place to
+look things up.
+
+4
+00:00:10.800 --> 00:00:13.379
+The Site section is what this site uses.
+
+5
+00:00:13.579 --> 00:00:16.675
+Each role, like primary or link, has a
+token,
+
+6
+00:00:16.675 --> 00:00:20.679
+its value, and where it comes from in the
+default group.
+
+7
+00:00:21.867 --> 00:00:26.369
+Semantic, per group shows the same roles
+for each color group.
+
+8
+00:00:26.569 --> 00:00:31.282
+A section of a page can use another group,
+and these are the values it gets.
+
+9
+00:00:32.600 --> 00:00:37.761
+Core palette lists every color and every
+shade, with its token.
+
+10
+00:00:37.961 --> 00:00:40.634
+Use these names when you need one exact
+color.
+
+11
+00:00:40.834 --> 00:00:42.194
+That's the Tokens tab.
+

@@ -1,0 +1,14 @@
+uuid: 03c67115-d1dc-449a-9f2f-3cfc2dfccfaf
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - acquia_cms_event
+_core:
+  default_config_hash: 5QDzZFDy2KBSsXlsKZAQAR-bn5ln8RWdh_FRkR8yZ9s
+name: 'Event Type'
+vid: event_type
+description: null
+weight: 0
+new_revision: false

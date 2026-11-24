@@ -1,0 +1,23 @@
+# Footer secondary row for meck_uswds as a core Single Directory Component, so
+# Drupal Canvas lists it.
+# templates/chrome/footer-secondary.html.twig (included from
+# block--footer-secondary.html.twig and
+# block--system-menu-block--footer-secondary.html.twig) now only includes this
+# component, so it is the one copy of the markup.
+#
+# The copyright line is fixed text: the current year plus "Mecklenburg County
+# Government." The rendered links are a slot. There are no props.
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Footer secondary
+status: stable
+group: Meck components
+description: 'The footer secondary row: the copyright line and the secondary footer links.'
+libraryDependencies:
+  - meck_uswds/footer-v2
+props:
+  type: object
+  properties: {}
+slots:
+  links:
+    title: Links
+    description: 'Optional. The secondary footer links, shown after the copyright line.'

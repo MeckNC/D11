@@ -1,0 +1,20 @@
+{#
+/**
+ * @file
+ * Meck contact info (successor to the Datum contact-info component):
+ * office name, phone, email. Unstyled here; the theme styles
+ * .meck-contact-info in the footer.
+ *
+ * Variables: name, phone, phone_href (tel:...), email.
+ *
+ * The markup itself is the meck_footer_blocks:meck_contact_info Single
+ * Directory Component (components/meck_contact_info), which Drupal Canvas
+ * also places. This template renders it.
+ */
+#}
+{{ include('meck_footer_blocks:meck_contact_info', {
+  name: name ?? '',
+  phone: phone ?? '',
+  phone_href: phone_href ?? '',
+  email: email ?? '',
+}, with_context = false) -}}

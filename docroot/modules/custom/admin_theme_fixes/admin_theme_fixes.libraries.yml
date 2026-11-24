@@ -1,0 +1,19 @@
+fixes:
+  version: VERSION
+  css:
+    theme:
+      css/fixes.css: { weight: 100, preprocess: false, minified: false }
+
+browser.styling:
+  version: VERSION
+  css:
+    theme:
+      css/fixes.css: { weight: 100, preprocess: false, minified: false }
+    component:
+      css/entity-browser.css:
+        minified: true
+  js:
+    js/browser.js: { }
+  dependencies:
+    - core/internal.backbone
+    - core/jquery

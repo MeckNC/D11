@@ -1,0 +1,5 @@
+responsive_google_map.settings:
+  title: 'Responsive Google Map'
+  description: 'Optional Google Maps Embed API key and the click-to-load default.'
+  route_name: responsive_google_map.settings
+  parent: system.admin_config_content

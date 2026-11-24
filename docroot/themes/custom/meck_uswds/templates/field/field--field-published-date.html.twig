@@ -1,0 +1,13 @@
+{#
+/**
+ * @file
+ * Claude B: Published date (News). AP-style date in a <time> element.
+ */
+#}
+{% set raw_date = items.0.content['#text']|default(items.0.content['#markup']|default(items.0.content|render|striptags|trim)) %}
+<div{{ attributes.addClass('meck-field', 'meck-field--date') }}>
+  {% if not label_hidden %}
+    <span{{ title_attributes.addClass('meck-field__inline-label') }}>{{ label }}:</span>
+  {% endif %}
+  {{ include('meck_uswds:meck_content', {value: raw_date ~ ''}, with_context = false) }}
+</div>

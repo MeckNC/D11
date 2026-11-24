@@ -1,0 +1,66 @@
+{#
+/**
+ * @file
+ * Responsive table component.
+ *
+ * Explicit ARIA table roles are repeated on every element on purpose: in
+ * stacked mode the cells get display: block, which makes some browsers drop
+ * the native table semantics. The roles keep it a table for screen readers.
+ */
+#}
+{% set mode = mobile_mode == 'scroll' ? 'scroll' : 'stack' %}
+{% set preset = preset|default('640') %}
+{% set caption_id = id ~ '-caption' %}
+{% set desc_id = id ~ '-desc' %}
+{% set has_caption = caption is not empty %}
+{% set classes = ['rtb', 'rtb--' ~ mode, 'rtb--bp-' ~ preset] %}
+{% set rtb_attributes = create_attribute({'id': id, 'data-rtb': mode, 'data-rtb-breakpoint': breakpoint|default(640)}) %}
+{% if header_style is not empty and header_bg is not empty and header_fg is not empty %}
+  {# Colors for styled headers (the only source since 1.6.0); validated hex, 4.5:1 contrast. #}
+  {% set classes = classes|merge(['rtb--hs', 'rtb--hs-' ~ header_style|clean_class]) %}
+  {% set rtb_attributes = rtb_attributes.setAttribute('style', '--rtb-hs-bg: ' ~ header_bg ~ '; --rtb-hs-fg: ' ~ header_fg ~ ';') %}
+{% endif %}
+<div{{ rtb_attributes.addClass(classes) }}>
+  {% if description is not empty %}
+    <p id="{{ desc_id }}" class="rtb__description">{{ description }}</p>
+  {% endif %}
+  {% if mode == 'scroll' %}
+    <p class="rtb__hint"><span class="rtb__hint-icon" aria-hidden="true">&harr;</span> {{ 'Scroll sideways to see the whole table. Keyboard users: focus the table, then use the arrow keys.'|t }}</p>
+    <div class="rtb__scroll" tabindex="0" role="region" {% if has_caption %}aria-labelledby="{{ caption_id }}"{% else %}aria-label="{{ 'Table'|t }}"{% endif %}>
+  {% endif %}
+  <table class="rtb__table" role="table"{% if has_caption %} aria-labelledby="{{ caption_id }}"{% endif %}{% if description is not empty %} aria-describedby="{{ desc_id }}"{% endif %}>
+    {% if has_caption %}
+      <caption id="{{ caption_id }}" class="rtb__caption{{ caption_hidden ? ' rtb__visually-hidden' }}">{{ caption }}</caption>
+    {% endif %}
+    {% if head_rows is not empty %}
+      <thead class="rtb__head" role="rowgroup">
+        {% for row in head_rows %}
+          <tr class="rtb__row" role="row">
+            {% for cell in row.cells %}
+              {% if cell.tag == 'th' %}
+                <th id="{{ cell.id }}" scope="{{ cell.scope }}" role="{{ cell.role }}" class="{{ cell.class }}">{{ cell.content }}</th>
+              {% else %}
+                <td role="cell" class="{{ cell.class }}">{{ cell.content }}</td>
+              {% endif %}
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </thead>
+    {% endif %}
+    <tbody class="rtb__body" role="rowgroup">
+      {% for row in body_rows %}
+        <tr class="rtb__row" role="row">
+          {% for cell in row.cells %}
+            {% set tag = cell.tag == 'th' ? 'th' : 'td' %}
+            <{{ tag }}{% if tag == 'th' %} id="{{ cell.id }}" scope="{{ cell.scope }}"{% endif %} role="{{ cell.role }}" class="{{ cell.class }}"{% if cell.headers %} headers="{{ cell.headers }}"{% endif %}>
+              {%- if cell.label -%}<span class="rtb__label" aria-hidden="true">{{ cell.label }}</span>{%- endif -%}
+              <div class="rtb__value">{{ cell.content }}</div></{{ tag }}>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if mode == 'scroll' %}
+    </div>
+  {% endif %}
+</div>

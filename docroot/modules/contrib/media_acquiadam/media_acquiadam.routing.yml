@@ -1,0 +1,38 @@
+media_acquiadam.config:
+  path: '/admin/config/media/acquiadam'
+  defaults:
+    _form: '\Drupal\media_acquiadam\Form\AcquiadamConfig'
+    _title: 'Acquia DAM configuration'
+  requirements:
+    _permission: 'administer site configuration'
+
+media_acquiadam.user_auth:
+  path: '/user/acquiadam/auth'
+  defaults:
+    _controller: '\Drupal\media_acquiadam\Controller\AcquiadamAuthController::authenticate'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+
+media_acquiadam.asset_details:
+  path: '/acquiadam/asset/{assetId}'
+  defaults:
+    _controller: '\Drupal\media_acquiadam\Controller\AcquiadamController:assetDetailsPage'
+    _title_callback: '\Drupal\media_acquiadam\Controller\AcquiadamController:assetDetailsPageTitle'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+
+media_acquiadam.update_assets_reference:
+  path: '/admin/config/media/acquiadam/update-assets'
+  defaults:
+    _form: '\Drupal\media_acquiadam\Form\AcquiadamUpdateAssetsReference'
+    _title: 'Update Assets Reference'
+  requirements:
+    _permission: 'administer site configuration'
+
+media_acquiadam.migration_config:
+  path: '/admin/config/acquia-dam/migration'
+  defaults:
+    _title_callback: '\Drupal\media_acquiadam\Controller\MigrationController::title'
+    _controller: '\Drupal\media_acquiadam\Controller\MigrationController::openMigrationForm'
+  requirements:
+    _permission: 'administer site configuration'

@@ -1,0 +1,25 @@
+block.settings.league_schedule_block:
+  type: block_settings
+  label: 'League schedule and standings block'
+  mapping:
+    league_id:
+      type: integer
+      label: 'League ID'
+    display:
+      type: string
+      label: 'Show: both, standings or schedule'
+    heading_level:
+      type: string
+      label: 'Heading level (h1-h6)'
+    heading_text:
+      type: label
+      label: 'Heading text'
+    hide_rank_column:
+      type: boolean
+      label: 'Hide the rank column'
+    show_updated:
+      type: boolean
+      label: 'Show the Updated line'
+    show_filter:
+      type: boolean
+      label: 'Show the team filter'

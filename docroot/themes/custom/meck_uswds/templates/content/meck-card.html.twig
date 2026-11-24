@@ -1,0 +1,45 @@
+{#
+/**
+ * @file
+ * Claude B: one listing card (events, news, services, parks, facilities,
+ * departments). The title link is the only link; its ::after covers the
+ * card so the whole card is a large target without nesting links.
+ *
+ * Variables (all optional except title):
+ * - title, url, heading_level (2-6, default 3)
+ * - image_src, image_alt (alt defaults to "" because the title names the card)
+ * - date (any value Twig's date filter reads), date_icon (render array)
+ * - eyebrow: a short category line
+ * - category: Event bar name and palette-derived style
+ * - summary: plain text (tags are stripped)
+ * - location, location_icon; type: e.g. "Event"
+ * - amenities: [{term_name, icon}]
+ * - modifier: extra class suffix, e.g. 'event'
+ *
+ * The markup itself is the meck_uswds:meck_card Single Directory Component
+ * (components/meck_card), which Drupal Canvas also places. This template
+ * only renders it. Values are normalized so they pass the component's prop
+ * schema: nulls become '', heading_level becomes an integer (out of range
+ * falls back to 3, as before), empty icons become '', and date becomes a
+ * Unix timestamp string (the ap_date macro prints the same date). Render
+ * arrays and Markup objects pass through unchanged.
+ */
+#}
+{% set h = heading_level|default(3) %}
+{{ include('meck_uswds:meck_card', {
+  title: title ?? '',
+  url: url ?? '',
+  heading_level: h in [2, 3, 4, 5, 6, '2', '3', '4', '5', '6'] ? h + 0 : 3,
+  image_src: image_src ?? '',
+  image_alt: image_alt ?? '',
+  date: date is empty ? '' : date|date('U'),
+  date_icon: date_icon is empty ? '' : date_icon,
+  eyebrow: eyebrow ?? '',
+  category: category ?? null,
+  summary: summary ?? '',
+  location: location ?? '',
+  location_icon: location_icon is empty ? '' : location_icon,
+  type: type ?? '',
+  amenities: amenities ?? [],
+  modifier: modifier ?? '',
+}, with_context = false) -}}

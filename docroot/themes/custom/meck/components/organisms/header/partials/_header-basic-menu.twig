@@ -1,0 +1,29 @@
+<ul class="usa-nav__primary usa-accordion">
+  {% for item in menu %}
+    <li class="usa-nav__primary-item">
+      {% if item.below %}
+        <button
+          class="usa-accordion__button usa-nav__link {{ item.current? 'usa-current' }}"
+          aria-expanded="false"
+          aria-controls="basic-nav-section-{{ loop.index }}"
+        >
+          <span>{{ item.text }}</span>
+        </button>
+      {% else %}
+          <a href="{{ item.link }}" class="usa-nav__link {{ item.current? 'usa-current' }}">
+            <span>{{item.text}}</span>
+          </a>
+      {% endif %}
+
+      {% if item.below %}
+        <ul id="basic-nav-section-{{ loop.index }}" class="usa-nav__submenu">
+          {% for subItem in item.below %}
+            <li class="usa-nav__submenu-item">
+              <a href="{{ subItem.link }}">{{ subItem.text }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </li>
+  {% endfor %}
+</ul>

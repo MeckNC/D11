@@ -1,0 +1,350 @@
+.layout-container {
+  .hidden {
+    display: block;
+  }
+}
+
+.usa-footer {
+  .usa-footer__primary-section,
+  .usa-footer__secondary-section {
+    background-color: inherit;
+    @include at-media("desktop") {
+      &,
+      p,
+      a,
+      button {
+        font-size: size('body', '2xs');
+        line-height: 1.25;
+      }
+    }
+
+    > .grid-container {
+      @include at-media("desktop") {
+        padding-left: 54px;
+        padding-right: 54px;
+      }
+      @include at-media("widescreen") {
+        padding-left: 68px;
+        padding-right: 68px;
+      }
+
+      @include at-media-max(desktop) {
+        & > .grid-row > div:not(:first-child) {
+          padding-top: px-to-rem(30);
+          padding-bottom: px-to-rem(30);
+        }
+      }
+    }
+  }
+
+  &__primary-content {
+    border-top: unset;
+  }
+
+  &__secondary-links {
+    font-size: px-to-rem(15);
+    opacity: 0.5;
+  }
+}
+
+.usa-footer--big.meckco-footer {
+  padding-top:2rem;
+
+  h2 {
+    font-size: px-to-rem(22);
+    font-family: family('body');
+    line-height: 1.2;
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  margin-top: px-to-rem(35);
+  overflow: visible;
+
+  .usa-footer__primary-section {
+    @include at-media("desktop") {
+      padding-bottom: px-to-rem(40);
+    }
+
+    .usa-footer__nav {
+      color: $meckco-color-text-dark-bg;
+      border-bottom: none;
+      padding-top: 0;
+
+      .usa-footer__primary-link,
+      .usa-footer__primary-link--button {
+        font-family: family('body');
+        font-size: px-to-rem(20);
+        color: $meckco-color-text-dark-bg;
+        @include at-media("mobile-lg") {
+          cursor: default;
+        }
+        @include at-media("desktop") {
+          font-size: px-to-rem(22);
+        }
+      }
+
+      .usa-footer__primary-link--button {
+        width: 100%;
+        border: none;
+        background-color: transparent;
+      }
+
+      .meckco-about-us-column {
+        @include at-media("desktop") {
+          border-right: $semi-white-border;
+        }
+      }
+    }
+
+    .usa-footer__primary-content {
+      border-top: none;
+    }
+
+    .usa-footer__primary-content.hidden {
+      .usa-footer__primary-link {
+        &:before {
+          @include add-background-svg("usa-icons/expand_more");
+        }
+      }
+    }
+
+    .usa-footer__primary-content--collapsible {
+      &:before {
+        content: "";
+        position: absolute;
+        left: 4%;
+        bottom: 0;
+        height: px-to-rem(1);
+        width: 90%;
+        border-bottom: $semi-white-border;
+      }
+
+      @include at-media("mobile-lg") {
+        &:before {
+          content: none;
+        }
+      }
+
+      &.hidden {
+        .meckco-office-location-content {
+          display: none;
+        }
+      }
+
+      .usa-footer__primary-link::before {
+        margin-left: auto;
+        order: 2;
+        @include svg-img-filter--white;
+      }
+
+      .meckco-office-location-content {
+        padding: 0 px-to-rem(32);
+        @include at-media("mobile-lg") {
+          padding: 0;
+        }
+      }
+    }
+  }
+
+  // drupal datum block
+  div#block-socialicon {
+    width: 100%;
+
+    @include at-media("mobile-lg") {
+      height: px-to-rem(50);
+    }
+  }
+
+  .usa-footer__secondary-section {
+    padding-top: 0;
+
+    & > .grid-container > .grid-row:first-of-type {
+      padding-top: px-to-rem(30);
+      border-top: $semi-white-border;
+    }
+
+    .grid-container > .grid-row {
+      margin-top: px-to-rem(10);
+    }
+
+    .usa-footer__logo-img {
+      //display: block;
+      max-width: 100%;
+      width: 80%;
+      margin: auto;
+
+      @include at-media("mobile-lg") {
+        width: 100%;
+      }
+    }
+
+    .block-social-media-links {
+      margin: auto;
+      @include at-media("mobile-lg") {
+        margin: 0;
+      }
+    }
+
+    .social-media-links--platforms.horizontal li {
+      padding: 0.2em 0.5em;
+
+      & > a {
+        display: inline-block;
+        text-align: center;
+        width: px-to-rem(30);
+        height: px-to-rem(30);
+        background: white;
+        -moz-border-radius: px-to-rem(70);
+        -webkit-border-radius: px-to-rem(70);
+        border-radius: px-to-rem(70);
+        vertical-align: middle;
+        margin: 0 1%;
+
+        & > span {
+          &::before {
+            color: $meckco-primary-color-purple;
+            vertical-align: -40%;
+          }
+        }
+      }
+    }
+
+    .usa-footer__social-links {
+      width: 80%;
+      margin: 0 auto px-to-rem(30) auto;
+
+      @include at-media("mobile-lg") {
+        width: 100%;
+        margin: 0;
+      }
+    }
+
+    .usa-footer__social-links {
+      > .grid-col-auto {
+        margin: auto;
+        @include at-media("mobile-lg") {
+          margin: 0;
+        }
+      }
+    }
+
+    .usa-social-link {
+      float: left;
+
+      &,
+      &:hover {
+        background-color: transparent;
+      }
+
+      .usa-social-link__icon {
+        @include svg-img-filter--white;
+      }
+
+      @include at-media("desktop") {
+        float: none;
+      }
+    }
+
+    .usa-footer__contact-heading {
+      @include hide-on-mobile;
+
+      &.meckco-body-text-lead p {
+        font-size: size('ui', 'xs');
+        color: $meckco-color-text-dark-bg;
+        margin: 0;
+      }
+    }
+
+    .meckco-footer-contact-info-email {
+      text-align: right;
+    }
+
+    .meckco-copyright {
+      margin: auto;
+      @include at-media(mobile-lg) {
+        margin: 0;
+      }
+
+      & > p {
+        margin: 0;
+        text-align: center;
+      }
+    }
+
+    .meckco-footer-secondary-links {
+      @include hide-on-mobile;
+
+      & > .grid-row {
+        float: right;
+
+        > .grid-col-auto:not(:first-of-type) {
+          border-left: $semi-white-border;
+        }
+      }
+    }
+  }
+
+  a,
+  input,
+  button:not([disabled]) {
+    &:focus {
+      outline: .25rem solid white;
+    }
+  }
+
+  button.usa-footer__primary-link--button:not([disabled]) {
+    &:focus {
+      outline-offset: px-to-rem(-10);
+    }
+  }
+
+  //form style in footer
+  form.webform-submission-form {
+    .form-item,
+    .form-actions,
+    fieldset {
+      margin-top: 0.75rem;
+      margin-bottom: 0;
+      float: right;
+      max-width: 100%;
+
+      @include at-media-max(desktop) {
+        width: 100%;
+      }
+    }
+
+    input.webform-button--submit {
+      color: white;
+      margin-right: 0;
+      &:hover,
+      &:active {
+        background-color: white;
+        color: $meckco-primary-color-poppy-red-adjusted;
+        box-shadow: $button-stroke $meckco-primary-color-poppy-red-adjusted;
+      }
+    }
+
+    input[type="email"],
+    input[type="text"],
+    textarea {
+      opacity: 0.8;
+    }
+
+    label,
+    legend {
+      font-size: size('body', '2xs');
+      margin-top: 0;
+    }
+  }
+
+  //override form in storybook
+  .usa-sign-up {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+
+.meckco-footer__return-to-top {
+  position: relative;
+}

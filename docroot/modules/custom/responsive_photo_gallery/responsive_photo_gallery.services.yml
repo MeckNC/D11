@@ -1,0 +1,20 @@
+services:
+  responsive_photo_gallery.builder:
+    class: Drupal\responsive_photo_gallery\GalleryBuilder
+    arguments:
+      - '@entity_type.manager'
+      - '@entity_field.manager'
+      - '@file_url_generator'
+      - '@module_handler'
+      - '@logger.channel.responsive_photo_gallery'
+      - '@string_translation'
+      - '@config.factory'
+      - '@stream_wrapper_manager'
+  Drupal\responsive_photo_gallery\GalleryBuilder: '@responsive_photo_gallery.builder'
+  logger.channel.responsive_photo_gallery:
+    parent: logger.channel_base
+    arguments: ['responsive_photo_gallery']
+  responsive_photo_gallery.dam_browser_route_subscriber:
+    class: Drupal\responsive_photo_gallery\Routing\DamBrowserRouteSubscriber
+    tags:
+      - { name: event_subscriber }

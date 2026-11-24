@@ -1,0 +1,8 @@
+services:
+  trash_lookup.layout_builder_preview:
+    class: Drupal\trash_lookup\EventSubscriber\LayoutBuilderPreviewSubscriber
+    tags:
+      - { name: event_subscriber }
+  trash_lookup.client:
+    class: Drupal\trash_lookup\TrashLookupClient
+    arguments: ['@http_client', '@config.factory', '@cache.data', '@flood', '@request_stack', '@logger.factory']

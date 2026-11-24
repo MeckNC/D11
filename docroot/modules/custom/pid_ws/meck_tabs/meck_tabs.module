@@ -1,0 +1,66 @@
+<?php
+
+/**
+ * @file
+ * Meck Tabbed: a tabbed section made of existing components.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\meck_tabs\Controller\EditItemController;
+
+/**
+ * Implements hook_help().
+ */
+function meck_tabs_help($route_name, RouteMatchInterface $route_match) {
+  if ($route_name === 'help.page.meck_tabs') {
+    return '<p>' . t('Meck Tabbed is one block: a section heading and 2 to 6 tabs. Each tab shows existing components only: a Views listing (for example News or Events), a reusable block from the Custom block library, or a block already configured in Block layout. Link to a tab with ?tab=&lt;tab link name&gt;.') . '</p>'
+      . '<p>' . t('Appearance > Meck Tabs settings lists the components editors can put in a tab. www.mecknc.gov sets the list for every county site; other sites show it read-only.') . '</p>';
+  }
+  if ($route_name === 'meck_tabs.settings') {
+    return '<p>' . t('Only checked components appear in the Meck Tabbed content picker. www.mecknc.gov sets this list and every other county site follows it. A component turned on later is allowed until someone unchecks it here. A tab that already shows an unchecked component keeps it, and the editor sees a note.') . '</p>';
+  }
+  return NULL;
+}
+
+/**
+ * Implements hook_cron().
+ *
+ * 1.3.0: other sites re-read www's allowed components when their copy is
+ * more than 10 minutes old. A failed read keeps the last good list. www does
+ * nothing here.
+ */
+function meck_tabs_cron(): void {
+  \Drupal::service('meck_tabs.allowed')->refreshIfStale();
+}
+
+/**
+ * Implements hook_theme().
+ */
+function meck_tabs_theme(): array {
+  return [
+    'meck_tabs' => [
+      'variables' => [
+        'id' => '',
+        'heading' => '',
+        'heading_level' => 'h2',
+        'intro' => '',
+        'phone_mode' => 'swipe',
+        'style' => '',
+        'tabs' => [],
+      ],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_form_alter().
+ *
+ * 1.2.0: a component's own edit form opened from a Meck Tabbed block form
+ * (EditItemController) saves over AJAX and closes its dialog.
+ */
+function meck_tabs_form_alter(array &$form, FormStateInterface $form_state, string $form_id): void {
+  EditItemController::alterForm($form, $form_state);
+}

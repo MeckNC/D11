@@ -1,0 +1,41 @@
+{# Gradient tokens come from the Meck palette. #}
+{% set gradient = gradient|default('dark_blue') %}
+{% set side = side == 'right' ? 'right' : 'left' %}
+{% if gradient_style is not defined %}
+  {% set token = 'var(--meck-gradient-' ~ gradient|clean_class %}
+  {% set gradient_style = '--meck-gradient-hero-bg: ' ~ token ~ '-' ~ side ~ '); --meck-gradient-hero-solid: ' ~ token ~ '-solid);' %}
+{% endif %}
+{% set classes = [
+  'meck-gradient-hero',
+  image_src ? 'meck-gradient-hero--has-image' : 'meck-gradient-hero--no-image',
+  'meck-gradient-hero--' ~ side,
+  'meck-gradient-hero--' ~ gradient|clean_class,
+] %}
+{# Use the hero’s own section attributes to omit core’s data-component-id. #}
+<section class="{{ classes|join(' ') }}"{% if gradient_style matches '/^--meck-gradient-hero-bg: var\\(--meck-gradient-[a-z0-9_-]+-(left|right)\\); --meck-gradient-hero-solid: var\\(--meck-gradient-[a-z0-9_-]+-solid\\);$/D' %} style="{{ gradient_style }}"{% endif %} aria-labelledby="{{ heading_id }}">
+  {% if image_src %}
+    <div class="meck-gradient-hero__media meck-gradient-fade">
+      <img class="meck-gradient-hero__image" src="{{ image_src }}"{% if image_srcset %} srcset="{{ image_srcset }}" sizes="100vw"{% endif %}{% if image_width %} width="{{ image_width }}"{% endif %}{% if image_height %} height="{{ image_height }}"{% endif %} alt="{{ image_alt }}" decoding="async">
+    </div>
+  {% endif %}
+  <div class="meck-gradient-hero__panel">
+    <div class="meck-gradient-hero__inner">
+      <h1 class="meck-gradient-hero__title" id="{{ heading_id }}">{{ title }}</h1>
+      {% if summary %}
+        <p class="meck-gradient-hero__summary">{{ summary|nl2br }}</p>
+      {% endif %}
+      {% if button_label is defined and button_label is not same as('') and button_url %}
+        {% set action_label %}{{ button_label }}{% if button_external %}<span class="visually-hidden meck-ext-label"> {{ '(opens external site)'|t }}</span>{% endif %}{% endset %}
+        <div class="meck-gradient-hero__actions">
+          {% include 'meck_buttons:meck_button' with {
+            label: action_label,
+            url: button_url,
+            style: 'white',
+            tone: 'blue',
+            attributes: create_attribute({'class': ['meck-gradient-hero__button']}),
+          } only %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>

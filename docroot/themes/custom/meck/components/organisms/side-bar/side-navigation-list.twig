@@ -1,0 +1,14 @@
+{% macro menu(tree, level) %}
+  {% import _self as macros %}
+  {% set default_level = 1 %}
+  <ul class="{{ level|default(default_level) > 1 ? 'usa-sidenav__sublist':'usa-sidenav' }}">
+    {% for item in tree %}
+      <li class="usa-sidenav__item">
+        <a href="{{ item.url }}" {{ item.attributes }} {{ item.current? 'class="usa-current"' }}>{{ item.title }}</a>
+        {% if item.below and item.in_active_trail %}
+          {{ macros.menu(item.below, level|default(default_level) + 1) }}
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% endmacro %}

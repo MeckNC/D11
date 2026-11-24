@@ -1,0 +1,14 @@
+{#
+/**
+ * @file
+ * Claude B: Details field (Facility, Event, News, Park). Formatted text.
+ */
+#}
+<div{{ attributes.addClass('meck-field', 'meck-field--details', 'meck-prose') }}>
+  {% if not label_hidden %}
+    <div{{ title_attributes.addClass('meck-field__label') }}>{{ label }}</div>
+  {% endif %}
+  {% for item in items %}
+    {{ item.content }}
+  {% endfor %}
+</div>

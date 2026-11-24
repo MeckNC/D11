@@ -1,0 +1,19 @@
+{
+    "name": "drupal/acquia_contenthub_site_health",
+    "type": "drupal-module",
+    "description": "Provides audits for known incompatibilities between Drupal and ContentHub. Experimental. Use with caution.",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "drupal/core": "^9.4.15 || ^10 || ^11"
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-3.9.x": "3.9.x-dev"
+        },
+        "drush": {
+            "services": {
+                "drush.services.yml": ">=9"
+            }
+        }
+    }
+}

@@ -1,0 +1,30 @@
+{% extends '@templates/section/one/_one.twig' %}
+
+{% block column_one_content %}
+  {{ attach_library('meck/expandable-button') }}
+  {{ attach_library('meck/card-js') }}
+
+  <div class="grid-row grid-gap">
+    <div class="grid-col-12 meckco-services-listing-department-title">
+      {% include '@atoms/subheading/subheading.twig' with {heading:2, text: department_name, highlight: department_highlight, link: {url:department_url, title:department_name}} only %}
+    </div>
+  </div>
+  <div class="grid-row grid-gap">
+    <div class="desktop:grid-col-3">
+      {% include '@atoms/text/text.twig' with {text: department_description} only %}
+    </div>
+    <div class="desktop:grid-col-9">
+      <div class="grid-row grid-gap">
+        {% if image %}
+        <div class="grid-col-12 meckco-services-listing-department-image">
+          {% set image = (image and image.0) ? image|merge({rendered: image.0}) : image %}
+          {% include '@atoms/image/image.twig' with image only %}
+        </div>
+        {% endif %}
+        <div class="grid-col-12 meckco-services-listing-cards">
+            {% include '@molecules/card-title-with-text/partials/_service-cards.twig' with {items: services} only %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,97 @@
+# Meck office location (meck_footer_blocks) as a core Single Directory
+# Component, so Drupal Canvas lists it. The meck_office_location block and
+# theme hook (templates/meck-office-location.html.twig) render this component.
+#
+# Offices: one `locations` list prop of any length (no minItems, no
+# maxItems, not required, so 0, 1, 2 or more offices are all valid). Each item
+# is an office {label, line1, line2, url}; one with an empty line1 is skipped.
+# Drupal Canvas 1.13 cannot store a plain array-of-objects prop on its own, so
+# this module maps the item object onto a hidden (no_ui) `meck_office` field
+# type with its `meck_office_default` widget:
+# meck_footer_blocks_canvas_storable_prop_shape_alter() in
+# meck_footer_blocks.module. The block and the theme hook pass the composed
+# `locations` list directly.
+#
+# The tel: and mailto: link target size (at least 24 by 24 CSS pixels) comes
+# from meck_office_location.css next to this file, attached automatically.
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck office location
+status: stable
+group: Meck components
+description: 'Heading, offices (label and address with an optional map link), hours, phone and email, as in the Meck footer Contact Us column. Prints nothing when it has no content.'
+props:
+  type: object
+  properties:
+    title:
+      type: string
+      title: Heading
+      description: 'Shown above the offices as an h2. Leave empty for no heading.'
+      examples:
+        - 'Contact Us'
+    locations:
+      type: array
+      title: Offices
+      description: 'Any number of offices, shown in order. An office with an empty address line 1 is not shown.'
+      items:
+        type: object
+        title: Office
+        properties:
+          label:
+            type: string
+            title: Label
+            description: 'For example Business Office.'
+          line1:
+            type: string
+            title: 'Address line 1'
+            description: 'Building or street. An office with this empty is not shown.'
+          line2:
+            type: string
+            title: 'Address line 2'
+            description: 'Street, city, state and ZIP code, AP style, for example 600 E. Fourth St., Charlotte, NC 28202.'
+          url:
+            type: string
+            title: 'Map link'
+            description: 'Optional. A full https:// address or a path on this site that starts with /. It links the address.'
+      examples:
+        - - label: 'Business Office 1'
+            line1: 'Charlotte-Mecklenburg Government Center'
+            line2: '600 E. Fourth St., Charlotte, NC 28202'
+            url: ''
+          - label: 'Business Office 2'
+            line1: 'Charlotte-Mecklenburg Government Center'
+            line2: '600 E. Fourth St., Charlotte, NC 28202'
+            url: ''
+    hours_label:
+      type: string
+      title: Hours label
+      examples:
+        - 'Business Hours'
+    hours:
+      type: string
+      title: Office hours
+      description: 'AP style, for example Monday-Friday, 8 a.m.-5 p.m.'
+      examples:
+        - 'Monday-Friday, 8 a.m.-5 p.m.'
+    contact_label:
+      type: string
+      title: Contact label
+      examples:
+        - 'Contact Info'
+    phone:
+      type: string
+      title: Phone
+      description: 'The phone number as it should be shown.'
+      examples:
+        - '980-314-3786'
+    phone_href:
+      type: string
+      title: Phone link
+      description: 'Optional tel: link for the phone. Left empty, it is made from the phone digits (and a leading +).'
+      examples:
+        - 'tel:9803143786'
+    email:
+      type: string
+      title: Email
+      description: 'The email address. It links with mailto:.'
+      examples:
+        - 'info@mecknc.gov'

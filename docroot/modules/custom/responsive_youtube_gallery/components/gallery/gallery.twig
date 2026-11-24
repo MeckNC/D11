@@ -1,0 +1,199 @@
+{#
+/**
+ * @file
+ * Responsive YouTube gallery component.
+ *
+ * Each video is a click-to-load facade: a thumbnail with a link to YouTube
+ * (no JavaScript) that gallery.js swaps for a "Play" button. Pressing it
+ * loads a youtube-nocookie player in place or in a native <dialog>. Grid
+ * and featured layouts are lists in reading order; the carousel follows the
+ * WAI-ARIA APG carousel pattern and is a plain grid without JavaScript.
+ */
+#}
+{% set layout = layout|default('grid') %}
+{% set uid = gallery_id|default('ryg-' ~ label)|clean_id %}
+{% set count = items|length %}
+{% set cols = columns|default({}) %}
+{% set btns = buttons|default({}) %}
+{% set pill = (['ryg__pill']|merge(play.classes|default(['usa-button', 'usa-button--secondary'])))|join(' ') %}
+{% set car = carousel|default({}) %}
+{% set use_dialog = player|default('dialog') == 'dialog' and layout != 'featured' and count > 0 %}
+{% set h = heading_level|default('h3') %}
+{% set classes = [
+  'ryg',
+  'ryg--' ~ layout,
+  'ryg--theme-' ~ theme|default('primary-color-purple'),
+  corners|default('rounded') == 'square' ? 'ryg--square' : 'ryg--rounded',
+]|merge(extra_classes|default([])) %}
+{% set style = '--ryg-cols-narrow:' ~ cols.narrow|default(1) ~ ';--ryg-cols-medium:' ~ cols.medium|default(2) ~ ';--ryg-cols-wide:' ~ cols.wide|default(3) ~ ';--ryg-pv-narrow:' ~ car.per_view_narrow|default(1) ~ ';--ryg-pv-medium:' ~ car.per_view_medium|default(2) ~ ';--ryg-pv-wide:' ~ car.per_view_wide|default(2) ~ ';' ~ play.style|default('') ~ (block_style ? block_style ~ ';' : '') %}
+
+{% macro thumb(item, small) %}
+  {%- if item.thumb -%}
+    <img class="ryg__thumb" src="{{ small ? item.thumb.small|default(item.thumb.src) : item.thumb.src }}"{% if item.thumb.srcset and not small %} srcset="{{ item.thumb.srcset }}" sizes="{{ item.thumb.sizes|default('100vw') }}"{% endif %} width="{{ item.thumb.width|default(480) }}" height="{{ item.thumb.height|default(270) }}" alt="" loading="{{ item.eager and not small ? 'eager' : 'lazy' }}" decoding="async">
+  {%- else -%}
+    <span class="ryg__placeholder" aria-hidden="true"><svg class="ryg__icon" focusable="false" viewBox="0 0 24 24" width="48" height="48"><path d="M4 6h12v2H4zm0 4h12v2H4zm0 4h8v2H4zm12 0v6l5-3z" fill="currentColor"/></svg></span>
+  {%- endif -%}
+{% endmacro %}
+
+{% set cc_icon %}<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M19 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm-8 7H9.5v-.5h-2v3h2V13H11v1a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1zm7 0h-1.5v-.5h-2v3h2V13H18v1a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1z"/></svg>{% endset %}
+{% set clock_icon %}<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 10.6 3.5 2-1 1.7L11 13V6h2v6.6z"/></svg>{% endset %}
+
+{# Extra words for the Play button: ", length 4 minutes 32 seconds, captions available". #}
+{% macro facts(item) -%}
+  {%- if item.length and item.length.words %}{{ ', length @length'|t({'@length': item.length.words}) }}{% endif -%}
+  {%- if item.cc %}{{ ', captions available'|t }}{% endif -%}
+{%- endmacro %}
+
+{% macro btn(b, extra) -%}
+  class="{{ (b.classes|default(['usa-button', 'usa-button--secondary']))|merge(['ryg__btn'])|merge(extra)|join(' ') }}"{% if b.style %} style="{{ b.style }}"{% endif %}
+{%- endmacro %}
+
+{% macro video(item, index, count, uid, h, use_dialog, show_descriptions, buttons, pill, cc_icon) %}
+  {% set kind = item.playlist ? 'playlist'|t : 'video'|t %}
+  <div class="ryg__video" id="{{ uid }}-video-{{ index + 1 }}" data-ryg-video data-ryg-index="{{ index }}" data-ryg-embed="{{ item.embed_url }}" data-ryg-title="{{ item.title }}"{% if item.description %} data-ryg-description="{{ item.description }}"{% endif %}{% if item.transcript_url %} data-ryg-transcript="{{ item.transcript_url }}"{% endif %}{% if item.length and item.length.clock %} data-ryg-length="{{ item.length.clock }}" data-ryg-length-words="{{ item.length.words }}"{% endif %}{% if item.cc %} data-ryg-cc{% endif %}>
+    <div class="ryg__media" data-ryg-media>
+      <div class="ryg__facade" data-ryg-facade>
+        {{ _self.thumb(item, false) }}
+        {% if item.cc or (item.length and item.length.clock) %}
+          <span class="ryg__badges" aria-hidden="true">
+            {%- if item.cc %}<span class="ryg__cc">{{ cc_icon }}{{ 'CC'|t }}</span>{% endif -%}
+            {%- if item.length and item.length.clock %}<span class="ryg__length">{{ item.length.clock }}</span>{% endif -%}
+          </span>
+        {% endif %}
+        <a class="ryg__cover" href="{{ item.watch_url }}" data-ryg-nojs>
+          <span class="{{ pill }}"><svg class="ryg__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>{{ 'Watch on YouTube'|t }}</span><span class="visually-hidden">: {{ item.title }}{{ _self.facts(item) }}</span>
+        </a>
+        <button type="button" class="ryg__cover ryg__play" data-ryg-play hidden{% if use_dialog %} aria-haspopup="dialog"{% endif %}>
+          <span class="{{ pill }}"><svg class="ryg__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>{{ 'Play'|t }}</span><span class="visually-hidden"> {{ kind }}: {{ item.title }}{{ _self.facts(item) }}</span>
+        </button>
+      </div>
+    </div>
+    <div class="ryg__body">
+      <button type="button" {{ _self.btn(buttons.stop, ['ryg__stop']) }} data-ryg-stop hidden>
+        <svg class="ryg__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path d="M6 6h12v12H6z" fill="currentColor"/></svg>
+        <span class="ryg__btn-text">{{ 'Stop'|t }}</span><span class="visually-hidden"> {{ kind }}: {{ item.title }}</span>
+      </button>
+      <{{ h }} class="ryg__title">{{ item.title }}</{{ h }}>
+      <p class="ryg__notice" data-ryg-notice role="status" aria-live="polite"></p>
+      {% if show_descriptions and item.description %}
+        <p class="ryg__description">{{ item.description }}</p>
+      {% endif %}
+      {% if item.tags %}
+        <div class="ryg__tags">
+          <p class="ryg__tags-label" id="{{ uid }}-video-{{ index + 1 }}-tags">{{ 'Tags'|t }}<span class="visually-hidden"> {{ 'for @title'|t({'@title': item.title}) }}</span></p>
+          <ul class="ryg__tag-list" role="list" aria-labelledby="{{ uid }}-video-{{ index + 1 }}-tags">
+            {% for tag in item.tags %}
+              <li class="ryg__tag">{{ tag }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+      {% if item.transcript_url %}
+        <p class="ryg__extra"><a class="ryg__link" href="{{ item.transcript_url }}">{{ 'Transcript'|t }}<span class="visually-hidden"> {{ 'for @title'|t({'@title': item.title}) }}</span></a></p>
+      {% endif %}
+    </div>
+  </div>
+{% endmacro %}
+
+<div{{ attributes.addClass(classes).setAttribute('style', style).setAttribute('data-ryg-layout', layout).setAttribute('data-ryg-player', use_dialog ? 'dialog' : 'inline') }}>
+  {% if layout == 'carousel' %}
+    <section class="ryg__carousel" id="{{ uid }}" aria-roledescription="{{ 'carousel'|t }}" aria-label="{{ label }}" data-ryg-loop="{{ car.loop ? 'true' : 'false' }}">
+      <div class="ryg__controls" hidden>
+        <button type="button" {{ _self.btn(btns.carousel, ['ryg__prev']) }} aria-controls="{{ uid }}-slides" data-ryg-prev>
+          <svg class="ryg__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path d="M15.4 5.4L14 4l-8 8 8 8 1.4-1.4L8.8 12z" fill="currentColor"/></svg>
+          <span class="ryg__btn-text">{{ 'Previous'|t }}</span><span class="visually-hidden"> {{ 'slide'|t }}</span>
+        </button>
+        <button type="button" {{ _self.btn(btns.carousel, ['ryg__next']) }} aria-controls="{{ uid }}-slides" data-ryg-next>
+          <span class="ryg__btn-text">{{ 'Next'|t }}</span><span class="visually-hidden"> {{ 'slide'|t }}</span>
+          <svg class="ryg__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path d="M8.6 18.6L10 20l8-8-8-8-1.4 1.4 6.6 6.6z" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <div class="ryg__viewport">
+        <div class="ryg__track" id="{{ uid }}-slides" aria-live="polite">
+          {% for item in items %}
+            <div class="ryg__slide" role="group" aria-roledescription="{{ 'slide'|t }}" aria-label="{{ '@n of @count'|t({'@n': loop.index, '@count': count}) }}">
+              {{ _self.video(item, loop.index0, count, uid, h, use_dialog, show_descriptions, btns, pill, cc_icon) }}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% if car.picker and count > 1 %}
+        <div class="ryg__picker" role="group" aria-label="{{ 'Choose a slide'|t }}" hidden>
+          {% for item in items %}
+            <button type="button" class="ryg__dot" aria-controls="{{ uid }}-slides" data-ryg-goto="{{ loop.index0 }}"><span class="visually-hidden">{{ 'Slide'|t }} </span>{{ loop.index }}<span class="visually-hidden"> {{ 'of @count'|t({'@count': count}) }}</span></button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </section>
+  {% elseif layout == 'featured' %}
+    <div class="ryg__featured">
+      <div class="ryg__stage" id="{{ uid }}-stage">
+        {% for item in items %}
+          <div class="ryg__stage-item{{ loop.first ? ' is-current' }}" data-ryg-stage-item>
+            {{ _self.video(item, loop.index0, count, uid, h, false, show_descriptions, btns, pill, cc_icon) }}
+          </div>
+        {% endfor %}
+      </div>
+      {% if count > 1 %}
+        <div class="ryg__picklist" hidden>
+          <ul class="ryg__picks" role="list" aria-label="{{ 'More videos: @label'|t({'@label': label}) }}">
+            {% for item in items %}
+              <li class="ryg__pick-item">
+                <button type="button" class="ryg__pick" data-ryg-pick="{{ loop.index0 }}" aria-controls="{{ uid }}-stage"{% if loop.first %} aria-current="true"{% endif %}>
+                  <span class="ryg__pick-media">{{ _self.thumb(item, true) }}</span>
+                  <span class="ryg__pick-text"><span class="ryg__pick-title">{{ item.title }}</span><span class="visually-hidden">, {{ item.playlist ? 'play playlist'|t : 'play video'|t }}</span><span class="ryg__pick-now" aria-hidden="true">{{ 'Now showing'|t }}</span></span>
+                </button>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    </div>
+  {% else %}
+    <ul class="ryg__list" aria-label="{{ label }}" role="list">
+      {% for item in items %}
+        <li class="ryg__item">
+          {{ _self.video(item, loop.index0, count, uid, h, use_dialog, show_descriptions, btns, pill, cc_icon) }}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  {% if use_dialog %}
+    <dialog class="ryg-player" id="{{ uid }}-player" aria-labelledby="{{ uid }}-player-title"{% if count > 1 %} aria-describedby="{{ uid }}-player-hint"{% endif %}>
+      <div class="ryg-player__inner">
+        <div class="ryg-player__bar">
+          <h2 class="ryg-player__title" id="{{ uid }}-player-title" data-ryg-player-title>{{ label }}</h2>
+          <button type="button" {{ _self.btn(btns.player, ['ryg-player__close']) }} data-ryg-close>
+            <svg class="ryg__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z" fill="currentColor"/></svg>
+            <span class="ryg__btn-text">{{ 'Close'|t }}</span><span class="visually-hidden"> {{ 'video player'|t }}</span>
+          </button>
+        </div>
+        <div class="ryg-player__frame" data-ryg-frame></div>
+        <p class="ryg-player__notice ryg__notice" data-ryg-notice role="status" aria-live="polite"></p>
+        <div class="ryg-player__details">
+          <div class="ryg-player__meta">
+            <p class="ryg-player__counter" data-ryg-counter data-ryg-template="{{ 'Video @n of @count'|t }}"></p>
+            <span class="ryg-chip" data-ryg-player-cc hidden>{{ cc_icon }}{{ 'Captions'|t }}</span>
+            <span class="ryg-chip" data-ryg-player-length hidden>{{ clock_icon }}<span class="visually-hidden">{{ 'Length'|t }} </span><span data-ryg-player-length-text></span></span>
+          </div>
+          <p class="ryg-player__description" data-ryg-player-description></p>
+          <p class="ryg-player__extra" data-ryg-player-extra hidden><a class="ryg__link" href="#" data-ryg-player-transcript>{{ 'Transcript'|t }}<span class="visually-hidden" data-ryg-player-transcript-for data-ryg-template="{{ 'for @title'|t }}"></span></a></p>
+        </div>
+        {% if count > 1 %}
+          <div class="ryg-player__nav">
+            <button type="button" {{ _self.btn(btns.player, []) }} data-ryg-player-prev aria-keyshortcuts="ArrowLeft">
+              <svg class="ryg__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path d="M15.4 5.4L14 4l-8 8 8 8 1.4-1.4L8.8 12z" fill="currentColor"/></svg>
+              <span class="ryg__btn-text">{{ 'Previous'|t }}<span class="visually-hidden"> {{ 'video:'|t }} </span><span class="ryg-player__peek" data-ryg-peek-prev></span></span>
+            </button>
+            <p class="ryg-player__hint" id="{{ uid }}-player-hint">{{ 'Tip: press'|t }} <kbd aria-label="{{ 'Left arrow'|t }}">←</kbd> {{ 'or'|t }} <kbd aria-label="{{ 'Right arrow'|t }}">→</kbd> {{ 'to change videos.'|t }}</p>
+            <button type="button" {{ _self.btn(btns.player, []) }} data-ryg-player-next aria-keyshortcuts="ArrowRight">
+              <span class="ryg__btn-text">{{ 'Next'|t }}<span class="visually-hidden"> {{ 'video:'|t }} </span><span class="ryg-player__peek" data-ryg-peek-next></span></span>
+              <svg class="ryg__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path d="M8.6 18.6L10 20l8-8-8-8-1.4 1.4 6.6 6.6z" fill="currentColor"/></svg>
+            </button>
+          </div>
+        {% endif %}
+        <p class="visually-hidden" aria-live="polite" aria-atomic="true" data-ryg-status data-ryg-template="{{ 'Video @n of @count: @title'|t }}"></p>
+      </div>
+    </dialog>
+  {% endif %}
+</div>

@@ -1,0 +1,9 @@
+name: 'Aggregator module tests'
+type: module
+description: 'Support module for aggregator related testing.'
+package: Testing
+
+# Information added by Drupal.org packaging script on 2026-06-30
+version: '2.2.5'
+project: 'aggregator'
+datestamp: 1782801414

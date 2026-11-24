@@ -1,0 +1,87 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:05.840
+The Picker preview tab shows the color
+picker that component forms use.
+
+3
+00:00:06.040 --> 00:00:07.133
+You can try it here.
+
+4
+00:00:07.333 --> 00:00:09.492
+Nothing on this tab is saved.
+
+5
+00:00:10.867 --> 00:00:15.162
+The field shows the current color, its
+name and its hex value.
+
+6
+00:00:15.362 --> 00:00:18.250
+Choose it, and the picker opens in a
+dialog.
+
+7
+00:00:19.600 --> 00:00:23.914
+Colors are grouped by brand, with the site
+default group first.
+
+8
+00:00:24.114 --> 00:00:29.517
+Each swatch shows whether white or black
+text passes on it, and the contrast.
+
+9
+00:00:29.717 --> 00:00:30.621
+Pick a color.
+
+10
+00:00:32.000 --> 00:00:36.787
+County 2027 and Park and Rec colors also
+have shades.
+
+11
+00:00:36.987 --> 00:00:39.152
+Six darker and six lighter.
+
+12
+00:00:39.352 --> 00:00:42.363
+Pick one if you need it, or keep the main
+color.
+
+13
+00:00:43.733 --> 00:00:45.262
+Choose Save to keep your pick.
+
+14
+00:00:45.462 --> 00:00:49.808
+Cancel, Close or the Escape key put back
+the color you had.
+
+15
+00:00:50.008 --> 00:00:52.119
+The field now shows your new color.
+
+16
+00:00:53.467 --> 00:00:55.076
+It works from the keyboard too.
+
+17
+00:00:55.276 --> 00:00:59.330
+Enter opens it, the arrow keys move
+between swatches,
+
+18
+00:00:59.330 --> 00:01:02.386
+and Escape closes it without a change.
+
+19
+00:01:02.586 --> 00:01:03.674
+That's the picker.
+

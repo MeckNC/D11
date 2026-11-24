@@ -1,0 +1,69 @@
+diff --git a/src/EmbedCodeUrlBuilder.php b/src/EmbedCodeUrlBuilder.php
+index 2b4c4ab..bfa8d82 100644
+--- a/src/EmbedCodeUrlBuilder.php
++++ b/src/EmbedCodeUrlBuilder.php
+@@ -62,12 +62,34 @@ final class EmbedCodeUrlBuilder {
+ 
+         case 'focal_point_crop':
+           if (isset($effect['data']['crop_type'])) {
+-            /** @var \Drupal\crop\CropInterface $crop */
+-            if (!$crop = \Drupal::entityTypeManager()
+-              ->getStorage('crop')
+-              ->getCrop($uri, $effect['data']['crop_type'])) {
+-              \Drupal::logger('acquia_dam')->error(sprintf('Cannot find crop entity for %s', $uri));
+-              break;
++            $crop_storage = \Drupal::entityTypeManager()->getStorage('crop');
++            $crop_type = $effect['data']['crop_type'];
++
++            // Try exact URI first.
++            $crop = $crop_storage->getCrop($uri, $crop_type);
++
++            // If not found, try with .png extension (as saved by ImageStyleHelper).
++            if (!$crop && !str_ends_with($uri, '.png')) {
++              $crop = $crop_storage->getCrop($uri . '.png', $crop_type);
++            }
++
++            // If still not found, try without extension if present.
++            if (!$crop && str_ends_with($uri, '.png')) {
++              $crop = $crop_storage->getCrop(substr($uri, 0, -4), $crop_type);
++            }
++
++            // Fallback: look for any crop on this asset across other styles.
++            if (!$crop) {
++              if (preg_match('/acquia-dam\/([a-f0-9-]+)\/([a-f0-9-]+)/i', $uri, $matches)) {
++                $crops = $crop_storage->loadByProperties(['type' => $crop_type]);
++                foreach ($crops as $candidate_crop) {
++                  $candidate_uri = $candidate_crop->get('uri')->value ?? '';
++                  if (str_contains($candidate_uri, $matches[1])) {
++                    $crop = $candidate_crop;
++                    break;
++                  }
++                }
++              }
+             }
+ 
+             $crop_width = $effect['data']['width'];
+@@ -83,7 +105,13 @@ final class EmbedCodeUrlBuilder {
+               break;
+             }
+ 
+-            $position = $crop->position();
++            if ($crop) {
++              $position = $crop->position();
++            }
++            else {
++              // Default to center if no crop entity exists anywhere for this asset.
++              $position = ['x' => (int) round($calculated_with / 2), 'y' => (int) round($calculated_height / 2)];
++            }
+             $values['crop'] = 'yes';
+             $values['w'] = $crop_width;
+             $values['h'] = $crop_height;
+@@ -224,7 +252,7 @@ final class EmbedCodeUrlBuilder {
+       return $origin_length - $crop_length;
+     }
+ 
+-    return $coordinate - $crop_length / 2;
++    return (int) round($coordinate - $crop_length / 2);
+   }
+ 
+ }

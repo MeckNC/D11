@@ -1,0 +1,25 @@
+<div data-meck-dam-documents data-picker="{{ picker }}" data-widget="{{ widget }}">
+  <div class="form-item">
+    <label for="meck-dam-document-type">{{ 'File type'|t }}</label>
+    <select id="meck-dam-document-type" class="form-select form-element form-element--type-select" data-document-filter>
+      <option value="all">{{ 'All'|t }}</option>
+      <option value="pdf">{{ 'PDF'|t }}</option>
+      <option value="word">{{ 'Word'|t }}</option>
+    </select>
+  </div>
+  <p role="status" aria-live="polite" aria-atomic="true" data-document-count></p>
+  <div class="media-library-views-form__rows">
+    {% for document in documents %}
+      <div class="media-library-item media-library-item--grid" data-document-type="{{ document.type }}">
+        <article class="media-library-item__preview-wrapper">
+          {% if document.thumbnail %}
+            <div class="media-library-item__preview">
+              <div class="field field--name-thumbnail">{{ document.thumbnail }}</div>
+            </div>
+          {% endif %}
+          <button type="button" class="button" data-document-id="{{ document.id }}" aria-label="{{ document.name }}">{% for segment in document.segments %}{{ segment }}{% if not loop.last %}<wbr>{% endif %}{% endfor %}</button>
+        </article>
+      </div>
+    {% endfor %}
+  </div>
+</div>

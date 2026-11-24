@@ -1,0 +1,9 @@
+services:
+  # Used by the Media Library dialog (core media_library) to return the item
+  # picked in the shared meck_media_picker element. Only called when
+  # media_library is enabled.
+  meck_component_base.media_library_opener:
+    class: Drupal\meck_component_base\MediaPickerOpener
+    arguments: []
+    tags:
+      - { name: media_library.opener }

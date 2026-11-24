@@ -1,0 +1,17 @@
+{
+  "query": null,
+  "sort": null,
+  "query_explained": "",
+  "sort_explained": "",
+  "scroll_id": "FGluY2x1ZGVfY29udGV4dF91dWlkDXF1ZXJ5QW5kRmV0Y2gBFlloMkxfT2tTU0xlQzF2ck5xMUpvTWcAAAAABCVnMhZOTWp5U2NSZ1MydXVkRXVXOW5oN2Fn",
+  "scroll_timeout": "300000",
+  "query_syntax_ok": true,
+  "include_archived": false,
+  "include_deleted": false,
+  "facets": null,
+  "item_type": "asset",
+  "total_count": 7,
+  "offset": 0,
+  "limit": null,
+  "items": []
+}

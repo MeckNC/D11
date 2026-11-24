@@ -1,0 +1,12 @@
+/* Quick links editor form (Layout Builder off-canvas and Block layout). */
+.mql-builder .mql-tiles input[type="text"],
+.mql-builder .mql-tiles .form-autocomplete {
+  width: 100%;
+  min-width: 6rem;
+}
+.mql-builder .mql-tiles td {
+  vertical-align: top;
+}
+.mql-builder .mql-note {
+  max-width: 40rem;
+}

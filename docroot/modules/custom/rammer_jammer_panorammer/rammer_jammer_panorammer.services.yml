@@ -1,0 +1,5 @@
+services:
+  rammer_jammer_panorammer.dam_browser_route_subscriber:
+    class: Drupal\rammer_jammer_panorammer\Routing\DamBrowserRouteSubscriber
+    tags:
+      - { name: event_subscriber }

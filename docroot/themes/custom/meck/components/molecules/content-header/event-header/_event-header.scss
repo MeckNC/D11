@@ -1,0 +1,15 @@
+.meckco-content-type-header--event {
+  .smart-date--date,
+  .smart-date--time {
+    display: block;
+    margin-top: px-to-rem(10);
+    margin-bottom: px-to-rem(10);
+  }
+
+  .date-label,
+  .time-label,
+  .facility-label,
+  .location-label {
+    font-weight: $theme-font-weight-bold;
+  }
+}

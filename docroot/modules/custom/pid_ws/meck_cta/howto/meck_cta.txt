@@ -1,0 +1,26 @@
+How to add and update the CTA cards component
+
+1. Open the block form
+Hi there. In the next couple of minutes, I'll show you how to set up the CTA cards block: the layout, each card's words and link, its icon, and its colors.
+
+2. Layout
+Start with Layout. Pick one, two, or three cards per row. The cards fill the section they're in, and on phones they stack into one column. Then pick the heading level that fits the page.
+
+3. Card words
+Each card needs a heading and button text, plus a short line if you like. Make the button say where it goes, like Visit Human Resources, not click here.
+
+4. Card link
+Next, add the link. The whole card goes there, so people can click anywhere on it. Screen readers hear the heading and the button text as one link.
+
+5. Icon
+The icon is optional. Type a Font Awesome icon name, like briefcase, and pick a style. Icons are decorative, so screen readers skip them.
+
+6. Colors
+Under colors, pick the background, the trim down the left edge, and the button from the county palette. The text turns white or dark on its own, so it's always easy to read, and colors that wouldn't be readable aren't offered.
+
+7. More cards and order
+Add more cards the same way, up to six. Use Position to change the order. To remove a card, just clear its fields.
+
+8. Save and check
+Save the block, and check the page. The cards line up, with the buttons at the bottom, and the whole card is clickable. That's it. Your call to action cards are ready.
+

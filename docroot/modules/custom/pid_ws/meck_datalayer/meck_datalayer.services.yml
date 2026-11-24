@@ -1,0 +1,4 @@
+services:
+  meck_datalayer.builder:
+    class: Drupal\meck_datalayer\DataLayerBuilder
+    arguments: ['@current_route_match', '@router.admin_context', '@request_stack', '@entity.repository']

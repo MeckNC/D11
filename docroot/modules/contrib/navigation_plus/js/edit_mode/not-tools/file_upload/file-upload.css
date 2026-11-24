@@ -1,0 +1,112 @@
+.file-indicator {
+  position: absolute;
+  top: 0; bottom: 0; left: 0; right: 0;
+  z-index: 5;
+  background: rgba(255, 255, 255, 0.5);
+  outline: 1px solid rgb(from var(--navigation-plus-main-color) r g b / 0.5);
+  outline-offset: -1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  &:hover {
+    outline-color: var(--navigation-plus-main-color);
+    outline-width: 1px;
+    outline-offset: -1px;
+    background: rgba(255, 255, 255, .4);
+    .tool-indicator {
+      opacity: 1;
+    }
+  }
+  &:has(.dz-preview) {
+    .file-indicator-icon {
+      display: none;
+    }
+  }
+  .file-indicator-icon {
+    height: 3em;
+    max-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    svg path {
+      fill: var(--navigation-plus-main-color);
+    }
+  }
+  .dz-preview {
+    outline-color: var(--navigation-plus-main-color);
+    outline-width: 1px;
+    outline-offset: -1px;
+    background: rgba(255, 255, 255, .6);
+    position: absolute;
+    top: 1px; bottom: 1px; left: 1px; right: 1px;
+    display: grid;
+    align-content: center;
+    justify-content: center;
+    text-align: center;
+    * svg path {
+      fill: var(--navigation-plus-main-color);
+    }
+    .dz-success-mark, .dz-error-mark {
+      display: none;
+    }
+  }
+}
+
+/**
+ * Upload progress UI (shared by the new-media and replace-media flows).
+ *
+ * A fixed overlay with a percentage label and a fill bar wired to the
+ * uploader's request-body progress. When the upload bytes finish it flips to a
+ * "Processing…" state (.np-upload-progress--processing) so the bar does not sit
+ * at 100% looking stuck while the server creates the media and rebuilds the
+ * layout.
+ */
+.np-upload-progress {
+  position: fixed;
+  bottom: 1.5em;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  min-width: 18em;
+  max-width: 90vw;
+  padding: 0.75em 1em;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+  outline: 1px solid rgb(from var(--navigation-plus-main-color) r g b / 0.5);
+  outline-offset: -1px;
+  font-size: 0.875rem;
+}
+
+.np-upload-progress__label {
+  margin-bottom: 0.5em;
+  color: #000;
+}
+
+.np-upload-progress__track {
+  position: relative;
+  height: 0.5em;
+  border-radius: 0.25em;
+  background: rgb(from var(--navigation-plus-main-color) r g b / 0.15);
+  overflow: hidden;
+}
+
+.np-upload-progress__fill {
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 0%;
+  background: var(--navigation-plus-main-color);
+  transition: width 0.15s ease-out;
+}
+
+/* Processing state: bytes are sent, server work in progress. The bar is full
+ * and gently pulses to signal indeterminate server-side work. */
+.np-upload-progress--processing .np-upload-progress__fill {
+  width: 100%;
+  animation: np-upload-progress-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes np-upload-progress-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}

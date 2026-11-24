@@ -1,0 +1,154 @@
+@mixin red-select-drop-down {
+  border: none;
+  background-color: transparent;
+  appearance: none;
+  padding-right: px-to-rem(20);
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24"><path d="M0 0h24v24H0z" fill="none"/><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" fill="red"/></svg>');
+  background-size: px-to-rem(20);
+  background-repeat: no-repeat;
+  background-position: right 6px center;
+}
+
+@mixin label-with-input {
+  display: flex;
+  align-items: center;
+  font-family: family('body');
+
+  &::before {
+    height: 1rem;
+    width: 1rem;
+    margin-top: 0;
+    box-shadow: 0 0 0 px-to-rem(2) $meckco-border-color-gray;
+  }
+}
+
+.usa-form {
+  max-width: 30rem;
+
+  .usa-button {
+    margin-top: 0;
+  }
+}
+
+form.webform-submission-form {
+  .form-item,
+  fieldset {
+    margin-top: px-to-rem(30);
+    margin-bottom: px-to-rem(30);
+
+    &.js-form-type-checkbox {
+      label.usa-checkbox__label {
+        @include label-with-input;
+      }
+
+      .usa-checkbox__input:checked+[class*=__label]::before {
+        background-color: $meckco-primary-color-poppy-red;
+        box-shadow: 0 0 0 px-to-rem(2) $meckco-primary-color-poppy-red;
+      }
+    }
+
+    &.js-form-type-select {
+      label {
+        display: block;
+      }
+
+      select {
+        display: block;
+        @include red-select-drop-down;
+        border: px-to-rem(1) solid $meckco-border-color-gray;
+      }
+    }
+
+    &.js-form-type-radio {
+      margin-top: 0;
+      margin-bottom: 0;
+
+      label.usa-radio__label {
+        @include label-with-input;
+      }
+
+      .usa-radio__input:checked+[class*=__label]::before {
+        background-color: $meckco-primary-color-poppy-red;
+        box-shadow: 0 0 0 px-to-rem(2) $meckco-primary-color-poppy-red, inset 0 0 0 px-to-rem(2) white;
+      }
+    }
+
+    input,
+    textarea {
+      border: px-to-rem(1) solid $meckco-border-color-gray;
+      border-radius: px-to-rem(4);
+      font-size: size('body', '2xs');
+      height: auto;
+      margin: 0;
+      outline: 0;
+      padding: px-to-rem(12);
+      max-width: 100%;
+    }
+
+    select {
+      font-size: size('body', '2xs');
+      height: auto;
+      margin: 0;
+      outline: 0;
+      padding: px-to-rem(12);
+      border-radius: px-to-rem(4);
+      border: px-to-rem(1) solid $meckco-border-color-gray;
+      max-width: 100%;
+
+      &.error {
+        outline: 0.15rem solid $meckco-primary-color-poppy-red;
+        border: none;
+      }
+    }
+
+    input[type="radio"],
+    input[type="checkbox"] {
+      margin: 0 px-to-rem(4) px-to-rem(8) 0;
+    }
+
+    label,
+    .usa-label,
+    legend,
+    .usa-legend {
+      display: block;
+      font-size: size('body', '3xs');
+      margin-top: px-to-rem(8);
+      margin-bottom: px-to-rem(8);
+
+      &.option {
+        display: inline-block;
+      }
+
+      &.error {
+        color: $meckco-primary-color-poppy-red;
+      }
+
+      &.form-required::after {
+        content: "*";
+        color: $meckco-primary-color-poppy-red;
+        line-height: 1;
+        margin-right: 0.15em;
+        margin-left: 0.15em;
+        vertical-align: text-top;
+        background: none;
+      }
+    }
+
+    .fieldset-wrapper {
+      .js-form-type-checkbox{
+        margin-top: px-to-rem(1);
+        margin-bottom: px-to-rem(5);
+
+        .webform-element-description {
+          font-size: px-to-rem(12);
+          margin-top: px-to-rem(2);
+        }
+      }
+    }
+
+    .webform-element-description {
+      font-size: px-to-rem(12);
+      margin-top: px-to-rem(12);
+    }
+  }
+}

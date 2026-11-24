@@ -1,0 +1,12 @@
+name: 'Meck budget book'
+type: module
+description: 'Online budget book: permanent pages per chapter and agency, with yearly data imported from Excel templates, a year picker and compare years.'
+package: Content
+core_version_requirement: ^10.3 || ^11
+configure: meck_budget_book.admin.years
+version: '1.8.4'
+dependencies:
+  - document_list:document_list
+  - interactive_timeline:interactive_timeline
+  - meck_component_base:meck_component_base (>=1.5.1)
+  - meck_colors:meck_colors (>=1.0.2)

@@ -1,0 +1,94 @@
+/**
+ * @file
+ * Page feedback report and tab (admin theme). WCAG 2.1 AA colors.
+ */
+.mpf-admin { max-width: 90rem; }
+.mpf-admin h2 { margin: 1.75rem 0 .75rem; }
+.mpf-admin__intro { max-width: 75ch; margin: 0 0 1rem; }
+.mpf-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 0 0 .5rem; }
+.mpf-kpi { border: 1px solid #dedfe4; border-radius: 6px; padding: .875rem 1rem; background: #fff; }
+.mpf-kpi__n { font-size: 1.8rem; font-weight: 700; color: #232429; line-height: 1.2; }
+.mpf-kpi__l { font-size: .9rem; color: #545560; }
+.mpf-filters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .875rem; align-items: end; background: #f3f4f9; border: 1px solid #dedfe4; border-radius: 6px; padding: 1rem; }
+.mpf-filters--small { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mpf-field { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+.mpf-field label { font-weight: 700; }
+.mpf-field .form-element { width: 100%; box-sizing: border-box; min-height: 2.75rem; }
+.mpf-btns { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .5rem; }
+.mpf-btns .button { margin: 0; }
+.mpf-count { margin: .875rem 0 0; font-weight: 600; }
+.mpf-tablewrap { overflow-x: auto; }
+.mpf-tablewrap:focus-visible { outline: 3px solid #003ecc; outline-offset: 2px; }
+table.mpf-table { width: 100%; border-collapse: collapse; font-size: .95rem; margin: 0; }
+table.mpf-table th, table.mpf-table td { text-align: left; padding: .625rem .75rem; border-bottom: 1px solid #dedfe4; vertical-align: top; }
+table.mpf-table thead th { background: #f3f4f9; color: #232429; border-bottom: 2px solid #8e929c; }
+table.mpf-table tbody th { font-weight: 600; white-space: nowrap; }
+.mpf-comment { max-width: 40ch; overflow-wrap: anywhere; }
+.mpf-meta { font-size: .875rem; color: #545560; }
+.mpf-pct { display: flex; align-items: center; gap: .625rem; min-width: 11rem; flex-wrap: wrap; }
+.mpf-pct b { min-width: 3.2em; }
+.mpf-bar { flex: 1; height: 10px; background: #e4e5ea; border-radius: 5px; overflow: hidden; min-width: 5rem; }
+.mpf-bar span { display: block; height: 100%; background: var(--meck-county-2020-teal, #00768a); }
+.mpf-pct--low .mpf-bar span { background: #b02a2a; }
+.mpf-flag { font-size: .82rem; font-weight: 700; color: #8a1c1c; }
+.mpf-tag { display: inline-block; font-size: .82rem; font-weight: 700; border-radius: 99px; padding: 1px 10px; color: #1b1b1b; white-space: nowrap; }
+.mpf-tag--yes { background: #e9f4cc; box-shadow: inset 0 0 0 1px #5b7a00; }
+.mpf-tag--no { background: #fbe3e3; box-shadow: inset 0 0 0 1px #b02a2a; }
+.mpf-none { padding: .75rem 1rem; background: #f3f4f9; border-radius: 6px; }
+.mpf-note { padding: .5rem .75rem; border-left: 6px solid #8a6a00; background: #fdf8ec; }
+.mpf-perm { display: flex; gap: .5rem; align-items: center; font-size: .9rem; color: #3d3d45; margin: 0 0 1rem; }
+.mpf-perm__ico, .mpf-empty__ico { width: 18px; height: 18px; flex: none; fill: #545560; }
+.mpf-reportlink { margin: .375rem 0 0; }
+.mpf-two { display: grid; grid-template-columns: 1fr 1.25fr; gap: 2rem; align-items: start; }
+.mpf-two > * { min-width: 0; }
+.mpf-cms { list-style: none; margin: 0; padding: 0; }
+.mpf-cm { border-bottom: 1px solid #dedfe4; padding: .75rem 0; margin: 0; }
+.mpf-cm__h { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center; font-size: .9rem; color: #3d3d45; }
+.mpf-cm__r { font-weight: 700; }
+.mpf-cm p { margin: .375rem 0 0; overflow-wrap: anywhere; }
+.mpf-empty { display: flex; gap: 1.125rem; border: 1px solid #dedfe4; border-left: 6px solid #003ecc; border-radius: 6px; padding: 1.5rem; background: #f9f9fc; max-width: 820px; }
+.mpf-empty--absent { border-left-color: #8a6a00; }
+.mpf-empty .mpf-empty__ico { width: 28px; height: 28px; fill: #003ecc; }
+.mpf-empty--absent .mpf-empty__ico { fill: #6b5200; }
+.mpf-empty h2 { margin: 0 0 .5rem; }
+.mpf-empty p { margin: 0; max-width: 65ch; }
+.mpf-dl { display: grid; grid-template-columns: repeat(3, auto); gap: .625rem 1.75rem; margin: 1rem 0 0; justify-content: start; }
+.mpf-dl dt { font-size: .85rem; font-weight: 700; color: #545560; text-transform: uppercase; letter-spacing: .03em; }
+.mpf-dl dd { margin: 0; }
+.mpf-empty__links { margin-top: .875rem !important; }
+/* Sortable summary headings (1.1.0). */
+table.mpf-table th.mpf-sortable { padding: 0; }
+table.mpf-table th.is-sorted { background: #e6e8f2; }
+.mpf-sort { display: flex; align-items: center; gap: .375rem; padding: .625rem .75rem; min-height: 24px; color: #003ecc; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+.mpf-sort:hover { text-decoration-thickness: 2px; color: #002e9a; }
+.mpf-sort:focus-visible { outline: 3px solid #003ecc; outline-offset: -3px; border-radius: 4px; }
+.mpf-sort__ico { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; flex: none; }
+.mpf-sort__ico--ascending { border-bottom: 7px solid currentColor; }
+.mpf-sort__ico--descending { border-top: 7px solid currentColor; }
+.mpf-sort__ico--none { width: 8px; height: 12px; border: 0; background: linear-gradient(currentColor, currentColor) 0 0 / 0 0 no-repeat; position: relative; opacity: .6; }
+.mpf-sort__ico--none::before, .mpf-sort__ico--none::after { content: ""; position: absolute; left: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; }
+.mpf-sort__ico--none::before { top: 0; border-bottom: 5px solid currentColor; }
+.mpf-sort__ico--none::after { bottom: 0; border-top: 5px solid currentColor; }
+.mpf-context { margin: .875rem 0 0; padding: .75rem 1rem; border: 1px solid #dedfe4; border-left: 6px solid #003ecc; border-radius: 6px; background: #f9f9fc; }
+.mpf-context p { margin: 0; }
+.mpf-context__links { margin-top: .375rem !important; }
+@media (forced-colors: active) {
+  .mpf-sort__ico--ascending, .mpf-sort__ico--descending { forced-color-adjust: auto; }
+}
+@media (max-width: 1000px) {
+  .mpf-two { grid-template-columns: 1fr; }
+  .mpf-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mpf-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .mpf-filters, .mpf-filters--small { grid-template-columns: 1fr; }
+  .mpf-dl { grid-template-columns: 1fr; }
+  .mpf-empty { flex-direction: column; padding: 1.125rem; }
+  .mpf-pct { min-width: 0; }
+  .mpf-bar { min-width: 2.25rem; }
+  table.mpf-table th, table.mpf-table td { padding: .5rem .375rem; }
+}
+@media (forced-colors: active) {
+  .mpf-bar span { background: CanvasText; }
+  .mpf-tag { border: 1px solid CanvasText; }
+}

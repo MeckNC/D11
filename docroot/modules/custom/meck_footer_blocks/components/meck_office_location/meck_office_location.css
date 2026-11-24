@@ -1,0 +1,15 @@
+/**
+ * @file
+ * Meck office location SDC: target size for the phone (tel:) and email
+ * (mailto:) links, at least 24 by 24 CSS pixels (WCAG 2.2 SC 2.5.8).
+ *
+ * Only box sizing changes. Font size, color, underline and the HTML stay as
+ * they are. Map links (https:// or /path) are not matched.
+ */
+.meck-office-location a[href^="tel:"],
+.meck-office-location a[href^="mailto:"] {
+  display: inline-flex;
+  align-items: center;
+  min-width: 24px;
+  min-height: 24px;
+}

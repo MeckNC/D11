@@ -1,0 +1,42 @@
+{% extends "@templates/section/card-container/card-container.html.twig" %}
+
+{% set row_one %}
+  {% include "@atoms/subheading/subheading.twig" with {heading:3, text: 'Services'} only %}
+{% endset %}
+
+{% set row_two = [] %}
+{% set image = 'images/storybook/image-styles/444x296.png' %}
+{% for i in 1..4 %}
+  {% set c %}
+    {% include "@molecules/card-image-cta/card-image-cta.twig" with {
+      title: 'Architects & Engineers Online Toolbox',
+      image: {
+        src: image,
+        alt: 'Some example alt text',
+      },
+      details: '<p>This collection of links will help Architects & Engineers navigate some of our most frequently visited pages, and information that is important for you to know.</p>',
+      button: {
+        link: {
+          url: '#',
+          title: 'Learn More',
+        },
+        target: '_blank',
+      },
+    } only %}
+  {% endset %}
+  {% set row_two = row_two|merge([c]) %}
+{% endfor %}
+
+{% set row_three = [] %}
+
+{% set region_attributes = {
+  'row_one': create_attribute(),
+  'row_two': create_attribute(),
+  'row_three': create_attribute(),
+} %}
+
+{% set content = {
+  'row_one': row_one,
+  'row_two': row_two,
+  'row_three': row_three,
+} %}

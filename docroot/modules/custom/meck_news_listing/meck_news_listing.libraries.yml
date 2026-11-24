@@ -1,0 +1,7 @@
+listing:
+  version: 1.0.3
+  css:
+    component:
+      css/meck-news-listing.css: {}
+  dependencies:
+    - meck_fontawesome/webfont

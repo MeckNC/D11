@@ -1,0 +1,169 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:03.343
+In the next couple of minutes,
+
+3
+00:00:03.343 --> 00:00:06.636
+I'll show you how to add a Contact us
+router to a page,
+
+4
+00:00:06.636 --> 00:00:08.882
+fill it in, and check how it looks.
+
+5
+00:00:10.200 --> 00:00:13.818
+On the Layout tab, choose Add block where
+you want it to go.
+
+6
+00:00:14.018 --> 00:00:17.986
+Type Contact in the filter box, and pick
+Contact us router.
+
+7
+00:00:19.333 --> 00:00:22.975
+The first field is Admin label, editors
+only.
+
+8
+00:00:23.175 --> 00:00:25.239
+Open Title and intro.
+
+9
+00:00:25.439 --> 00:00:27.780
+Give it a short title, like Contact us,
+
+10
+00:00:27.780 --> 00:00:32.550
+and keep the heading level at H 2 unless
+your page needs something different.
+
+11
+00:00:32.750 --> 00:00:36.899
+In the intro, it helps to say this does
+not send a message,
+
+12
+00:00:36.899 --> 00:00:39.722
+so visitors know nothing is submitted.
+
+13
+00:00:41.067 --> 00:00:42.179
+Now the topics.
+
+14
+00:00:42.379 --> 00:00:47.504
+Type the topic the way a resident would
+ask it, like Property tax bill or value.
+
+15
+00:00:47.704 --> 00:00:50.196
+Then name the department or office,
+
+16
+00:00:50.196 --> 00:00:53.907
+and add a phone, email, or hours if you
+have them.
+
+17
+00:00:54.107 --> 00:00:58.363
+You can add a button to an online form,
+and a short Good to know note.
+
+18
+00:00:58.563 --> 00:01:01.008
+Nothing in this block sends a message.
+
+19
+00:01:02.333 --> 00:01:05.087
+Choose Add another topic for each new one.
+
+20
+00:01:05.287 --> 00:01:07.440
+Type similar topics the same way.
+
+21
+00:01:07.640 --> 00:01:10.671
+You can move a topic up or down, or remove
+it.
+
+22
+00:01:10.871 --> 00:01:15.280
+Under Topic picker wording, the defaults
+work for most pages.
+
+23
+00:01:15.480 --> 00:01:19.963
+Interpreter and relay line is there if you
+want to show those numbers.
+
+24
+00:01:20.163 --> 00:01:23.430
+Colors and background can stay at the
+defaults.
+
+25
+00:01:23.630 --> 00:01:26.028
+At the bottom, Collapsible and Hide this
+
+26
+00:01:26.028 --> 00:01:29.236
+component from visitors can stay at their
+defaults.
+
+27
+00:01:30.600 --> 00:01:34.182
+When you're done, choose Add block, and
+check the preview.
+
+28
+00:01:34.382 --> 00:01:36.321
+Then choose Save, at the top.
+
+29
+00:01:36.521 --> 00:01:39.410
+You'll see that the layout override has
+been saved.
+
+30
+00:01:39.610 --> 00:01:41.675
+Saving doesn't publish the page.
+
+31
+00:01:43.000 --> 00:01:44.424
+Now view the page.
+
+32
+00:01:44.624 --> 00:01:49.341
+You'll see the title, and an intro that
+says this does not send a message.
+
+33
+00:01:49.541 --> 00:01:52.260
+Pick a topic, and the right office
+appears,
+
+34
+00:01:52.260 --> 00:01:55.318
+with the phone, the form button, and the
+note.
+
+35
+00:01:55.518 --> 00:01:57.842
+Switch topics to see it change.
+
+36
+00:01:58.042 --> 00:01:58.652
+That's it.
+
+37
+00:01:58.852 --> 00:02:00.985
+Your Contact us router is ready.
+

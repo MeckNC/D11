@@ -1,0 +1,283 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:03.067
+In the next few minutes,
+
+3
+00:00:03.067 --> 00:00:07.056
+I'll show you how to set up the Hero
+search block: the heading,
+
+4
+00:00:07.056 --> 00:00:09.653
+the search box, popular searches, colors,
+
+5
+00:00:09.653 --> 00:00:12.843
+the feature card, and the new automatic
+options.
+
+6
+00:00:14.067 --> 00:00:16.175
+Start with Heading and intro.
+
+7
+00:00:16.375 --> 00:00:18.054
+The heading is required.
+
+8
+00:00:18.254 --> 00:00:21.609
+Keep it at H 1 when it's the main heading
+on the page.
+
+9
+00:00:21.809 --> 00:00:25.892
+The intro is optional, just a short line
+under the heading.
+
+10
+00:00:27.267 --> 00:00:29.176
+The search box is ready to go.
+
+11
+00:00:29.376 --> 00:00:32.940
+The label, placeholder, and button text
+can be changed,
+
+12
+00:00:32.940 --> 00:00:37.497
+and the results page and parameter already
+point at the site search.
+
+13
+00:00:37.697 --> 00:00:40.162
+Only change those if search moves.
+
+14
+00:00:41.533 --> 00:00:44.468
+Popular searches are the pills under the
+box.
+
+15
+00:00:44.668 --> 00:00:45.781
+You can add up to eight.
+
+16
+00:00:45.981 --> 00:00:50.255
+Each one gets a label, and either a search
+term or a direct link.
+
+17
+00:00:50.455 --> 00:00:54.859
+Drag the rows to change the order, or tick
+Remove to take one out.
+
+18
+00:00:56.200 --> 00:00:59.625
+Suggested pills come from top site
+searches.
+
+19
+00:00:59.825 --> 00:01:02.427
+Nothing goes live until you approve it.
+
+20
+00:01:02.627 --> 00:01:06.700
+Tick Approve for the ones you want, or
+Dismiss for the ones you don't.
+
+21
+00:01:08.067 --> 00:01:10.769
+Under Colors, pick the background, the
+pills,
+
+22
+00:01:10.769 --> 00:01:13.682
+and the search button from the county
+palette.
+
+23
+00:01:13.882 --> 00:01:16.685
+If text wouldn't be easy to read on a
+color,
+
+24
+00:01:16.685 --> 00:01:19.257
+the form stops you, and tells you why.
+
+25
+00:01:20.600 --> 00:01:22.671
+The feature card is optional.
+
+26
+00:01:22.871 --> 00:01:26.081
+It sits on the right, and moves under the
+search on phones.
+
+27
+00:01:26.281 --> 00:01:28.417
+Choose an image that has alt text.
+
+28
+00:01:28.617 --> 00:01:34.098
+Then add a tag, a heading, a short
+message, and a button with its link.
+
+29
+00:01:36.600 --> 00:01:39.020
+Save the block, and check the page.
+
+30
+00:01:39.220 --> 00:01:43.276
+Here's the heading, the search box, your
+pills, and the card.
+
+31
+00:01:43.476 --> 00:01:45.682
+Your Hero search block is ready.
+
+32
+00:01:47.000 --> 00:01:52.359
+New in this version: suggested pills can
+come straight from Google Analytics.
+
+33
+00:01:52.559 --> 00:01:58.493
+On the Hero search settings page, paste
+the service account's JSON key, and save.
+
+34
+00:01:58.693 --> 00:02:00.394
+The key is never shown again.
+
+35
+00:02:00.594 --> 00:02:04.115
+You'll only see Key saved, and the end of
+its e-mail.
+
+36
+00:02:04.315 --> 00:02:07.806
+Check the Property ID, then press Test
+connection.
+
+37
+00:02:08.006 --> 00:02:11.197
+You'll get a plain answer, or the reason
+Google gave.
+
+38
+00:02:12.533 --> 00:02:22.020
+Next, pick a time range: 7, 30, 90, or 365
+days, or a custom number up to 730.
+
+39
+00:02:22.220 --> 00:02:26.383
+Re-rank to see the top searches for that
+range, with the dates used.
+
+40
+00:02:26.583 --> 00:02:29.565
+The nightly refresh uses your saved
+default.
+
+41
+00:02:29.765 --> 00:02:31.654
+These are still just suggestions.
+
+42
+00:02:31.854 --> 00:02:34.800
+Live pills only change when you approve
+them.
+
+43
+00:02:36.133 --> 00:02:38.615
+New in this version: Sort pills.
+
+44
+00:02:38.815 --> 00:02:43.137
+My order is the default, so the pills stay
+in the order you set.
+
+45
+00:02:43.337 --> 00:02:44.887
+Choose Most popular first,
+
+46
+00:02:44.887 --> 00:02:49.687
+and every night the pills are re-sorted by
+how often people searched for them.
+
+47
+00:02:49.887 --> 00:02:51.556
+Your saved order is kept.
+
+48
+00:02:52.933 --> 00:02:57.574
+Or choose Top N automatic, and pick a
+number from 4 to 12.
+
+49
+00:02:57.774 --> 00:03:01.536
+The most searched terms show up on their
+own, with no approval needed.
+
+50
+00:03:01.736 --> 00:03:04.316
+A suggestion you dismissed never shows,
+
+51
+00:03:04.316 --> 00:03:08.634
+and neither does anything that looks like
+personal information.
+
+52
+00:03:10.000 --> 00:03:15.688
+Then pick the time range for the counts:
+the site default,
+
+53
+00:03:15.688 --> 00:03:21.035
+7, 30, 90, or 365 days, or a custom number
+up to 730.
+
+54
+00:03:21.235 --> 00:03:24.617
+Press Re-rank to ask Google Analytics
+right now.
+
+55
+00:03:24.817 --> 00:03:27.264
+The key itself stays on the settings page;
+
+56
+00:03:27.264 --> 00:03:29.977
+here you'll only see whether it's
+connected.
+
+57
+00:03:30.177 --> 00:03:35.395
+The result tells you the dates used, and
+the suggestions update in place.
+
+58
+00:03:36.733 --> 00:03:39.153
+Save the block, and check the page.
+
+59
+00:03:39.353 --> 00:03:42.605
+The pills are now the most searched terms
+for your time range,
+
+60
+00:03:42.605 --> 00:03:44.224
+up to the number you picked.
+
+61
+00:03:44.424 --> 00:03:46.888
+They refresh every night on their own.
+

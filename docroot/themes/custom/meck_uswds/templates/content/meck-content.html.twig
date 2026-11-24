@@ -1,0 +1,44 @@
+{#
+/**
+ * @file
+ * Claude B: content macros shared by the content-surface templates.
+ *
+ * Usage: {% import '@meck_uswds/content/meck-content.html.twig' as meck %}
+ *        {{ meck.ap_date(value) }}
+ *
+ * ap_date prints an AP-style date ("Monday, Nov. 23, 2026") in a <time>
+ * element. Months with five or fewer letters are spelled out; the rest use
+ * the AP abbreviation. The current year is omitted.
+ */
+#}
+{% macro ap_date(value, show_weekday = true) %}
+  {%- if value is not empty -%}
+    {%- set months = {1: 'Jan.', 2: 'Feb.', 3: 'March', 4: 'April', 5: 'May', 6: 'June', 7: 'July', 8: 'Aug.', 9: 'Sept.', 10: 'Oct.', 11: 'Nov.', 12: 'Dec.'} -%}
+    {%- set n = value|date('n') -%}
+    <time datetime="{{ value|date('Y-m-d') }}">{{ show_weekday ? value|date('l') ~ ', ' }}{{ months[n] }} {{ value|date('j') }}{{ value|date('Y') != 'now'|date('Y') ? value|date(', Y') }}</time>
+  {%- endif -%}
+{% endmacro %}
+
+{# Dates and times are separate in AP style. Listing cards use only ap_date. #}
+{% macro ap_time(value, omit_period = false) %}
+  {%- if value is not empty -%}
+    {%- set clock = value|date('g:i a') -%}
+    {%- if clock == '12:00 pm' -%}
+      noon
+    {%- elseif clock == '12:00 am' -%}
+      midnight
+    {%- else -%}
+      {{- value|date('i') == '00' ? value|date('g') : value|date('g:i') -}}
+      {{- omit_period ? '' : (value|date('a') == 'am' ? ' a.m.' : ' p.m.') -}}
+    {%- endif -%}
+  {%- endif -%}
+{% endmacro %}
+
+{% macro ap_time_range(start, end) %}
+  {%- if start is not empty and end is not empty -%}
+    {%- set same_period = start|date('a') == end|date('a') and end|date('g:i') != '12:00' -%}
+    {{- _self.ap_time(start, same_period) -}}-{{- _self.ap_time(end) -}}
+  {%- else -%}
+    {{- _self.ap_time(start ?: end) -}}
+  {%- endif -%}
+{% endmacro %}

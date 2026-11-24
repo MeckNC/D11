@@ -1,0 +1,41 @@
+/**
+ * @file
+ * Header links on the meck theme: teal first row (1.6.3), gray header
+ * cells' focus outline (1.6.4).
+ *
+ * The meck theme paints the first header row teal (#00768a) with white
+ * text (palette Teal and White). Default-header links use a dark blue
+ * (#1a4d8f: 1.58:1 on teal) and the theme's focus outline is #2491ff
+ * (1.66:1). On that row, links take the cell's text color, underlined, and
+ * a 3px focus outline in that color: white on teal is 5.31:1 for both.
+ *
+ * 1.6.4: links in the gray header cells (#e9eef3: row headers, and header
+ * rows after the first) showed the theme's #2491ff focus outline, 2.74:1
+ * on #e9eef3 (3:1 needed). Their outline is now palette County 2027 Bright
+ * Blue #2058ca (5.43:1 on #e9eef3), with the theme's 0.25rem width and 0
+ * offset. Bright Blue is the closest palette color to #2491ff (CIEDE2000)
+ * that reaches 3:1 on #e9eef3. The teal first row keeps its white outline
+ * (the more specific rule below), so the blue never sits on teal (1.20:1).
+ *
+ * Attached only while the meck theme (or a sub-theme) is active
+ * (TableRenderer::meckThemeActive()), so other themes keep the
+ * default-header link color.
+ */
+.rtb th.rtb__cell:not(.rtb__cell--hs) a:focus {
+  outline: 0.25rem solid #2058ca;
+  outline-offset: 0;
+}
+.rtb .rtb__head > .rtb__row:first-child > th.rtb__cell:not(.rtb__cell--hs) :is(a, a:link, a:visited, a:hover, a:focus, a:active) {
+  background-color: transparent;
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: currentColor;
+}
+.rtb .rtb__head > .rtb__row:first-child > th.rtb__cell:not(.rtb__cell--hs) a:hover {
+  text-decoration-thickness: 0.15em;
+}
+.rtb .rtb__head > .rtb__row:first-child > th.rtb__cell:not(.rtb__cell--hs) a:focus {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+  box-shadow: none;
+}

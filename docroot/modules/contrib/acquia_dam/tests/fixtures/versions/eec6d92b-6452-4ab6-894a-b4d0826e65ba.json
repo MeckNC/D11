@@ -1,0 +1,16 @@
+{
+  "asset_id": "eec6d92b-6452-4ab6-894a-b4d0826e65ba",
+  "item_type": "asset_version",
+  "items": [
+    {
+      "_links": {
+        "version_details": "https://api.widencollective.com/v2/assets/eec6d92b-6452-4ab6-894a-b4d0826e65ba/versions/4f656c07-6a08-47b3-9403-16082d2fcda4"
+      },
+      "current_version": true,
+      "filename": "eudaimonia_spin.zip",
+      "id": "4f656c07-6a08-47b3-9403-16082d2fcda4",
+      "version_number": 1
+    }
+  ],
+  "total_count": 1
+}

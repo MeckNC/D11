@@ -1,0 +1,26 @@
+<div class="usa-card__container meckco-person-card__container bg-meckco-color-white">
+  <div class="usa-card__media">
+    <div class="meckco-person-card__img">
+      {% set image = image.0 ? image|merge({rendered: image.0}) : image %}
+      {% include '@atoms/image/image.twig' with image only %}
+    </div>
+  </div>
+
+  <header class="usa-card__header meckco-person-card__header">
+    {% include '@atoms/subheading/subheading.twig' with {heading: 5, classNames: 'usa-card__heading', text: name} only %}
+  </header>
+
+  <div class="usa-card__body meckco-person-card__body meckco-body-text-card-body">
+    <div class="meckco-person-card__body-person-job-title">{{ jobTitle }}</div>
+  </div>
+
+  <div class="usa-card__footer meckco-person-card__footer meckco-person-card__footer-contact">
+    {% include '@atoms/link/button-link/button-link.twig' with {
+      link: {
+        url: link.url,
+        title: 'bio',
+      },
+      buttonStyle: 'outline'
+    } only %}
+  </div>
+</div>

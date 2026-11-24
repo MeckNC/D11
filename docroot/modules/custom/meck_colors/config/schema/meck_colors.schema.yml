@@ -1,0 +1,119 @@
+meck_colors.settings:
+  type: config_object
+  label: 'MeckNC Colors settings'
+  mapping:
+    default_group:
+      type: string
+      label: 'Site default group (empty: automatic by site)'
+    semantic_overrides:
+      type: sequence
+      label: 'Per-site semantic overrides'
+      sequence:
+        type: string
+        label: 'Color reference'
+
+meck_colors.group.*:
+  type: config_entity
+  label: 'Color group'
+  mapping:
+    id:
+      type: string
+      label: 'ID'
+    label:
+      type: required_label
+      label: 'Name'
+    description:
+      type: label
+      label: 'Description'
+    weight:
+      type: weight
+      label: 'Weight'
+    sites:
+      type: sequence
+      label: 'Sites ("*" for all)'
+      sequence:
+        type: string
+        label: 'Site folder name'
+    shades:
+      type: boolean
+      label: 'Offer shades'
+    hidden:
+      type: boolean
+      label: 'Hidden'
+    semantic:
+      type: sequence
+      label: 'Semantic map'
+      sequence:
+        type: string
+        label: 'Color reference'
+
+meck_colors.color.*:
+  type: config_entity
+  label: 'Color'
+  mapping:
+    id:
+      type: string
+      label: 'ID'
+    label:
+      type: required_label
+      label: 'Name'
+    group:
+      type: string
+      label: 'Group'
+    color_key:
+      type: string
+      label: 'Key in the group'
+    hex:
+      type: string
+      label: 'Hex'
+    weight:
+      type: weight
+      label: 'Weight'
+    hidden:
+      type: boolean
+      label: 'Hidden'
+    shades:
+      type: mapping
+      label: 'Shades'
+      mapping:
+        dark:
+          type: sequence
+          label: 'Darker 1-6'
+          sequence:
+            type: string
+            label: 'Hex'
+        light:
+          type: sequence
+          label: 'Lighter 1-6'
+          sequence:
+            type: string
+            label: 'Hex'
+    shade_source:
+      type: string
+      label: 'Shade source'
+    note:
+      type: label
+      label: 'Source note'
+
+meck_colors.gradient.*:
+  type: config_entity
+  label: 'Gradient'
+  mapping:
+    id:
+      type: string
+      label: 'ID'
+    label:
+      type: required_label
+      label: 'Name'
+    css:
+      type: string
+      label: 'Left-side CSS background value'
+    weight:
+      type: weight
+      label: 'Weight'
+    hidden:
+      type: boolean
+      label: 'Hidden'
+    note:
+      type: label
+      label: 'Source note'

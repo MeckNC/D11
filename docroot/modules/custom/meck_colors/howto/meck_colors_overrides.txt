@@ -1,0 +1,14 @@
+How to use the MeckNC Colors, Site token overrides tab
+
+1. Site token overrides
+Hi there. Site token overrides let you change one role for this site only, without changing the color group itself.
+
+2. Read a row
+Each row shows a role, its CSS token, and the value from the group. The last column is where you type an override.
+
+3. Type an override
+Type a color name from the group, like navy, and add a shade if you want one, like navy colon light-1. You can also use a hex value. Leave a box empty to keep the group value.
+
+4. Save, or leave it
+When you're sure, choose Save configuration at the bottom. Then check the Tokens tab to see the new value. In this example, I'll clear the box and leave without saving.
+

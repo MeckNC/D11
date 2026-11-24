@@ -1,0 +1,11 @@
+name: 'Job Listings'
+type: module
+description: 'Current job openings from a configurable RSS, Atom or JSON feed, or typed in by editors. Department and keyword filters work without JavaScript (a GET form) and, with JavaScript, filter in place with an announced count. Layout Builder block.'
+package: Content
+core_version_requirement: ^10.3 || ^11
+version: '1.1.3'
+configure: job_listings.settings
+dependencies:
+  - drupal:filter
+  - meck_component_base:meck_component_base (>=1.5.1)
+  - meck_colors:meck_colors (>=1.0.2)

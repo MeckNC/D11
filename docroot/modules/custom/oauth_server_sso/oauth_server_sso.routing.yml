@@ -1,0 +1,113 @@
+
+oauth_server_sso.customer_setup:
+  path: /admin/config/people/oauth_server_sso/customer_setup
+  defaults:
+    _title: 'OAuth Server Configuration'
+    _form: \Drupal\oauth_server_sso\Form\MiniorangeOAuthServerCustomerSetup
+  requirements:
+    _permission: 'administer site configuration'
+
+oauth_server_sso.config_client:
+  path: /admin/config/people/oauth_server_sso/config_client
+  defaults:
+    _title: 'OAuth Server Configuration'
+    _form: \Drupal\oauth_server_sso\Form\MiniorangeConfigOAuthClient
+  requirements:
+    _permission: 'administer site configuration'
+
+oauth_server_sso.general_settings:
+  path: /admin/config/people/oauth_server_sso/general_settings
+  defaults:
+    _title: 'OAuth Server Configuration'
+    _form: \Drupal\oauth_server_sso\Form\MiniorangeGeneralSettings
+  requirements:
+    _permission: 'administer site configuration'
+
+oauth_server_sso.licensing:
+  path: /admin/config/people/oauth_server_sso/Licensing
+  defaults:
+    _title: 'OAuth Server Configuration'
+    _form: \Drupal\oauth_server_sso\Form\MiniorangeLicensing
+  requirements:
+    _permission: 'administer site configuration'
+
+oauth_server_sso.mapping:
+  path: /admin/config/people/oauth_server_sso/Mapping
+  defaults:
+    _title: 'OAuth Server Configuration'
+    _form: \Drupal\oauth_server_sso\Form\Mapping
+  requirements:
+    _permission: 'administer site configuration'
+
+oauth_server_sso.support:
+  path: /admin/config/people/oauth_server_sso/Support
+  defaults:
+    _title: 'OAuth Server Configuration'
+    _form: \Drupal\oauth_server_sso\Form\MiniorangeSupport
+  requirements:
+    _permission: 'administer site cofiguration'
+
+oauth_server_sso.mo_authorize:
+  path: /mo/oauth2/authorize
+  defaults:
+    _controller: '\Drupal\oauth_server_sso\Controller\oauth_server_ssoController::oauth_server_sso_authorize'
+  requirements:
+    _access: 'TRUE'
+
+oauth_server_sso.mo_access_token:
+  path: /mo/oauth2/token
+  defaults:
+    _controller: '\Drupal\oauth_server_sso\Controller\oauth_server_ssoController::oauth_server_sso_access_token'
+  requirements:
+    _access: 'TRUE'
+
+oauth_server_sso.mo_user_info:
+  path: /mo/oauth2/userinfo
+  defaults:
+    _controller: '\Drupal\oauth_server_sso\Controller\oauth_server_ssoController::oauth_server_sso_user_info'
+  requirements:
+    _access: 'TRUE'
+
+oauth_server_sso.fetch_oauth_server_license:
+  path: /moOAuthLicenseFetch
+  defaults:
+    _controller: '\Drupal\oauth_server_sso\Controller\oauth_server_ssoController::moOAuthLicenseFetch'
+  requirements:
+    _permission: "administer site configuration"
+
+oauth_server_sso.mo_openid-configuration:
+  path: /mo/well-known/openid-configuration
+  defaults:
+    _controller: '\Drupal\oauth_server_sso\Controller\oauth_server_ssoController::oauth_server_sso_well_known_openid_configuration'
+  requirements:
+    _access: 'TRUE'
+
+oauth_server_sso.remove_license:
+  path: /remove_license
+  defaults:
+    _controller: '\Drupal\oauth_server_sso\Controller\oauth_server_ssoController::remove_license'
+  requirements:
+    _access: 'TRUE'
+
+oauth_server_sso.mo_jwks_uri:
+  path: /mo/keys
+  defaults:
+    _controller: '\Drupal\oauth_server_sso\Controller\oauth_server_ssoController::moJwksUri'
+  requirements:
+    _access: 'TRUE'
+
+oauth_server_sso.consent_screen:
+  path: /consent_screen
+  defaults:
+    _title: 'Consent Screen'
+    _form: \Drupal\oauth_server_sso\Form\OauthUserConsent
+  requirements:
+    _permission: 'access content'
+
+oauth_server_sso.authorization_error:
+  path: /authorization_error
+  defaults:
+    _title: 'Authorization Error'
+    _controller: '\Drupal\oauth_server_sso\Controller\MoSSOErrorController::buildAuthorizationError'
+  requirements:
+    _permission: 'access content'

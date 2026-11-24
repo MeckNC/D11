@@ -1,0 +1,197 @@
+/**
+ * MeckNC Typography admin: Adobe Fonts-style cards and live specimens.
+ * Claro/Gin provide the page chrome; this file styles only our regions.
+ */
+
+.meck-type-admin {
+  --meck-type-ui-border: #d3d3d3;
+  --meck-type-ui-muted: #5c5c5c;
+  --meck-type-ui-warn-bg: #fbf0df;
+  --meck-type-ui-warn-border: #d0a857;
+  --meck-type-ui-ok-bg: #e7f4e4;
+  --meck-type-ui-focus: #005ea2;
+  max-width: 80rem;
+}
+
+.meck-type-admin a:focus-visible,
+.meck-type-admin button:focus-visible,
+.meck-type-admin input:focus-visible,
+.meck-type-admin select:focus-visible,
+.meck-type-admin textarea:focus-visible,
+.meck-type-admin [type="range"]:focus-visible {
+  outline: 2px solid var(--meck-type-ui-focus);
+  outline-offset: 2px;
+}
+
+.meck-type-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 2rem;
+  align-items: flex-end;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--meck-type-ui-border);
+  background: #fff;
+}
+
+.meck-type-toolbar .form-item {
+  margin: 0;
+}
+
+.meck-type-toolbar .form-item-sample {
+  flex: 1 1 18rem;
+}
+
+.meck-type-heading {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.25rem;
+}
+
+.meck-type-group__title {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+.meck-type-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
+  gap: 1rem;
+}
+
+.meck-type-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.1rem 0.9rem;
+  border: 1px solid var(--meck-type-ui-border);
+  background: #fff;
+}
+
+.meck-type-card__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.meck-type-badge {
+  display: inline-block;
+  margin-left: 0.35em;
+  padding: 0.05em 0.4em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: #eee;
+}
+
+.meck-type-specimen {
+  overflow: auto;
+  max-width: 70ch;
+  padding: 0.75rem 0;
+  /* Survives 1.4.12 text-spacing overrides: no fixed height, no overflow hidden. */
+}
+
+.meck-type-specimen__el,
+.meck-type-specimen__fox {
+  margin: 0;
+}
+
+.meck-type-specimen button {
+  cursor: default;
+}
+
+.meck-type-meta,
+.meck-type-note,
+.meck-type-tokens-line,
+.meck-type-card__edit {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--meck-type-ui-muted);
+}
+
+.meck-type-tokens-line code {
+  font-size: 0.8rem;
+  word-break: break-word;
+}
+
+.meck-type-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.5rem 0.75rem;
+}
+
+.meck-type-fields .form-item {
+  margin: 0;
+}
+
+.meck-type-fields input,
+.meck-type-fields select {
+  max-width: 100%;
+}
+
+/* 1.0.9: the MeckNC Colors picker takes a full row of the field grid. */
+.meck-type-fields .meck-type-color-picker {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.meck-type-wcag {
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--meck-type-ui-border);
+}
+
+.meck-type-wcag--warn {
+  background: var(--meck-type-ui-warn-bg);
+  border-color: var(--meck-type-ui-warn-border);
+}
+
+.meck-type-wcag--ok {
+  background: var(--meck-type-ui-ok-bg);
+}
+
+.meck-type-wcag__label,
+.meck-type-wcag__list {
+  margin: 0;
+}
+
+.meck-type-wcag__list {
+  margin-top: 0.25rem;
+  padding-left: 1.2rem;
+}
+
+.meck-type-banner {
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--meck-type-ui-warn-border);
+  background: var(--meck-type-ui-warn-bg);
+}
+
+.meck-type-banner p {
+  margin: 0;
+}
+
+.meck-type-full__frame {
+  width: 100%;
+  min-height: 48rem;
+  border: 1px solid var(--meck-type-ui-border);
+  background: #fff;
+}
+
+/* Preview viewport: JS sets data-meck-preview="mobile" on the form. */
+.meck-type-admin[data-meck-preview="mobile"] .meck-type-full__frame {
+  max-width: 24rem;
+}
+
+.meck-type-tokens {
+  width: 100%;
+}
+
+/* Text-spacing preview (toggled from JS for the 1.4.12 check). */
+.meck-type-admin.is-text-spacing .meck-type-specimen,
+.meck-type-admin.is-text-spacing .meck-type-specimen * {
+  line-height: 1.5 !important;
+  letter-spacing: 0.12em !important;
+  word-spacing: 0.16em !important;
+}
+
+.meck-type-admin.is-text-spacing .meck-type-specimen p {
+  margin-bottom: 2em !important;
+}

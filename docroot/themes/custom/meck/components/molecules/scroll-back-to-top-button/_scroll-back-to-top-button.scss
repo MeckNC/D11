@@ -1,0 +1,36 @@
+.scrollToTopBtn {
+  width: px-to-rem(74);
+  height: px-to-rem(74);
+  display: grid;
+  border-radius: 50%;
+  background: $meckco-primary-color-poppy-red-adjusted;
+  border: none;
+  color: white;
+  cursor: pointer;
+  font-size: size('body', '3xs');
+  line-height: size('body', '3xs');
+  padding-bottom: px-to-rem(10);
+  position: absolute;
+  right: 0;
+  bottom: 1rem;
+  z-index: 99;
+
+  @include at-media(desktop) {
+    bottom: 0;
+  }
+
+  svg {
+    margin: auto;
+    width: px-to-rem(28);
+    height: px-to-rem(32);
+  }
+
+  &:hover {
+    border: none;
+  }
+
+  &:not([disabled]):focus {
+    outline: 0;
+    outline-offset: 0;
+  }
+}

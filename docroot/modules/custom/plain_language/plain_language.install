@@ -1,0 +1,33 @@
+<?php
+
+/**
+ * @file
+ * Update hooks for the plain_language module.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Use the shared Meck component heading library.
+ *
+ * Saved heading text, level, style, highlight and alignment stay as they
+ * are. This installs meck_component_base (if it is not installed yet) so the
+ * shared CSS is available. Safe to run again.
+ */
+function plain_language_update_10101(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_component_base')) {
+    \Drupal::service('module_installer')->install(['meck_component_base']);
+  }
+  return (string) t('Headings now use the shared meck_component_base library. Saved heading settings are unchanged.');
+}
+
+/**
+ * Enable MeckNC Colors: color fields now read its palette (1.1.3).
+ */
+function plain_language_update_10102(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_colors')) {
+    \Drupal::service('module_installer')->install(['meck_colors']);
+    return (string) t('Installed MeckNC Colors (meck_colors).');
+  }
+  return (string) t('MeckNC Colors was already enabled.');
+}

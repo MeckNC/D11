@@ -1,0 +1,11 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - system
+id: parks_rec_scorekeeper
+label: 'Parks & Rec scorekeeper'
+weight: 10
+is_admin: false
+permissions:
+  - 'view the administration theme'

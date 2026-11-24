@@ -1,0 +1,21 @@
+.usa-tag {
+  @include u-font("body", "xs");
+  text-transform: none;
+  line-height: 1.5;
+
+  @include at-media("desktop") {
+    line-height: 28px;
+  }
+}
+
+@each $color in $meckco-bg-colors-dark {
+  #{$color}.usa-tag {
+    color: $meckco-color-text-dark-bg;
+  }
+}
+
+@each $color in $meckco-bg-colors-light {
+  #{$color}.usa-tag {
+    color: $meckco-color-text;
+  }
+}

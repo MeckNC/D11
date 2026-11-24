@@ -1,0 +1,76 @@
+meck_regions.social_links:
+  type: config_object
+  label: 'Meck social links'
+  mapping:
+    links:
+      type: mapping
+      label: 'Social links'
+      mapping:
+        linkedin:
+          type: string
+          label: 'LinkedIn'
+        x:
+          type: string
+          label: 'X'
+        facebook:
+          type: string
+          label: 'Facebook'
+        instagram:
+          type: string
+          label: 'Instagram'
+        youtube:
+          type: string
+          label: 'YouTube'
+        threads:
+          type: string
+          label: 'Threads'
+
+meck_regions.event_category_colors:
+  type: config_object
+  label: 'Event category colors'
+  mapping:
+    colors:
+      type: sequence
+      label: 'Palette choices keyed by category UUID'
+      sequence:
+        type: string
+        label: 'Palette reference'
+
+meck_regions.settings:
+  type: config_object
+  label: 'Mecklenburg regions settings'
+  mapping:
+    site_role:
+      type: string
+      label: 'Site role'
+    url:
+      type: uri
+      label: 'Legacy county URL'
+    county_base_url:
+      type: uri
+      label: 'County source URL'
+      requiredKey: false
+    menu_mode:
+      type: string
+      label: 'Main menu'
+      constraints:
+        Choice:
+          choices: [inherit, local]
+    footer_mode:
+      type: string
+      label: 'Footer'
+      constraints:
+        Choice:
+          choices: [inherit, local]
+    social_mode:
+      type: string
+      label: 'Social links'
+      constraints:
+        Choice:
+          choices: [inherit, local]
+    utility_mode:
+      type: string
+      label: 'Utility links'
+      constraints:
+        Choice:
+          choices: [inherit, local]

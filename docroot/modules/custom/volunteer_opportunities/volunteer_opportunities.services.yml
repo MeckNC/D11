@@ -1,0 +1,5 @@
+services:
+  volunteer_opportunities.layout_builder_preview:
+    class: Drupal\volunteer_opportunities\EventSubscriber\LayoutBuilderPreviewSubscriber
+    tags:
+      - { name: event_subscriber }

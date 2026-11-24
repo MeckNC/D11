@@ -1,0 +1,28 @@
+{#This is a basic tempate file responsible for displaying the errors regarding authorization flow#}
+<div class="parent-wrapper">
+  <h2>{{ error_title }}</h2>
+  <div class="parent-content">
+
+    <h3>Error {{ error_code }}: {{ error_name }}</h3>
+    <p>{{ error_message }}</p>
+
+    <!-- Collapsible Request Details Section -->
+    <div class="request-details">
+      <button class="toggle-button" onclick="toggleDetails()">
+        <strong>Request Details</strong>
+        <span class="arrow">▼</span>
+      </button>
+      <div id="details-section" class="details-content">
+        <ul>
+          <li>
+            {{ error_details }}
+          </li>
+        </ul>
+      </div>
+    </div>
+    <p>
+      For support contact :
+      <a href="mailto:drupalsupport@xecurify.com">drupalsupport@xecurify.com</a>
+    </p>
+  </div>
+</div>

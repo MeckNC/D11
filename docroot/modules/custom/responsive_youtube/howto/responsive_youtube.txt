@@ -1,0 +1,29 @@
+How to add and update the Responsive YouTube video component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add a Responsive YouTube video to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Responsive YouTube video in the filter box, and pick Responsive YouTube video.
+
+3. Title and intro, and the Admin label
+Title and intro is already open at the top. This example uses the heading Example video, and keeps the heading level at H 2. The Admin label is at the bottom of that group, already filled in.
+
+4. The video
+Paste the YouTube link, and type a video title. That's what visitors and screen readers hear. Start at is optional, if you want the video to begin at a certain time. Shape stays at Automatic, which is 16 by 9, or 9 by 16 for Shorts links.
+
+5. Accessibility
+Accessibility is already open. This example leaves the accurate-captions box off, so the form shows a warning that captions are not confirmed. You can add a transcript, a transcript link, or a link to an audio-described version.
+
+6. Player options
+Under Player options, click-to-load is on, the recommended privacy setting, so the player waits until someone presses Play. Captions on by default stays on, and the video title stays below the player.
+
+7. Add the block and check the preview
+Then choose Add block, and check the preview. You'll see the heading, a click-to-load poster, and an editor-only note that the captions are not confirmed. Visitors do not see that note.
+
+8. Save
+When you're done, choose Save. Saving the layout doesn't publish the page.
+
+9. Check the result
+Now view the page. Here's the video, with the heading and a click-to-load poster, ready to play when a visitor chooses it. That's it. Your Responsive YouTube video is ready.
+

@@ -1,0 +1,6 @@
+builder:
+  # Editor form only (Layout Builder off-canvas): pill table, suggestions, notes.
+  version: 1.4.1
+  css:
+    component:
+      css/builder.css: {}

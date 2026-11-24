@@ -1,0 +1,107 @@
+image_long_description.data:
+  type: mapping
+  label: 'Image with long description'
+  mapping:
+    heading:
+      type: label
+      label: 'Title'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    tag:
+      type: label
+      label: 'Tag next to the title (optional)'
+    summary:
+      type: text_format
+      label: 'Intro (optional)'
+    image:
+      type: string
+      label: 'Image'
+    figure_title:
+      type: label
+      label: 'Image title (optional)'
+    alt_mode:
+      type: string
+      label: 'Alternative text (media or custom)'
+    alt:
+      type: label
+      label: 'Short alternative text (optional)'
+    caption:
+      type: label
+      label: 'Caption (optional)'
+    desc_label:
+      type: label
+      label: 'Button text'
+    description:
+      type: text_format
+      label: 'Long description'
+    open:
+      type: boolean
+      label: 'Show the description open when the page loads'
+    table_caption:
+      type: label
+      label: 'Table title'
+    table_data:
+      type: text
+      label: 'Table data'
+    note:
+      type: label
+      label: 'Footnote (optional)'
+    background:
+      type: string
+      label: 'Background color'
+    accent:
+      type: string
+      label: 'Accent color'
+
+block.settings.image_long_description:
+  type: block_settings
+  label: 'Image with long description block'
+  mapping:
+    data:
+      type: image_long_description.data
+      label: 'Settings'
+
+# Title settings (HeadingSettingsTrait): the same keys sit in image_long_description.data.
+image_long_description.heading_settings:
+  type: mapping
+  label: 'Title settings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+
+image_long_description.settings:
+  type: config_object
+  label: 'Image with Long Description settings'
+  mapping:
+    picker_browser:
+      type: string
+      label: 'Entity browser for picking the image (empty for Media Library)'

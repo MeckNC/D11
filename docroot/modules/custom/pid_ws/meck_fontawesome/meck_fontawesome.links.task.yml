@@ -1,0 +1,5 @@
+meck_fontawesome.settings:
+  title: 'Font Awesome icons'
+  route_name: meck_fontawesome.settings
+  base_route: system.themes_page
+  weight: 20

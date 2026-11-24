@@ -1,0 +1,26 @@
+block.settings.meck_cta:
+  type: block_settings
+  label: 'CTA cards block settings'
+  mapping:
+    data:
+      type: mapping
+      label: 'CTA cards'
+      mapping:
+        columns: { type: string, label: 'Cards per row (1, 2 or 3)' }
+        heading_level: { type: string, label: 'Card heading level (2-6)' }
+        cards:
+          type: sequence
+          label: 'Cards'
+          sequence:
+            type: mapping
+            label: 'Card'
+            mapping:
+              icon: { type: string, label: 'Font Awesome icon name' }
+              icon_style: { type: string, label: 'Font Awesome style' }
+              heading: { type: label, label: 'Heading' }
+              text: { type: text, label: 'Short text' }
+              button_text: { type: label, label: 'Button text' }
+              link: { type: string, label: 'Card link' }
+              bg_color: { type: string, label: 'Background (palette ref)' }
+              trim_color: { type: string, label: 'Trim (palette ref)' }
+              button_color: { type: string, label: 'Button (palette ref)' }

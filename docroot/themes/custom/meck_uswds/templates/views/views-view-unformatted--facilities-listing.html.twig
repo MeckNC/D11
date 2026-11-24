@@ -1,0 +1,34 @@
+{#
+/**
+ * @file
+ * Claude B: facilities_listing rows (Item 8.2). Data from Codex B's
+ * category_facilities array: category_name and facilities[] (title,
+ * details = address, link.url, image.image.src). The category highlight
+ * color (Datum field_meck_highlight) is not styled (Q1).
+ */
+#}
+{% set c = category_facilities|default({}) %}
+{% set heading_level = c.category_name ? 3 : 2 %}
+<div class="meckco-facilities-listing meck-grouped-listing">
+  {% if c.category_name %}
+    <h2 class="meck-grouped-listing__title">{{ c.category_name }}</h2>
+  {% endif %}
+  {% if c.facilities is not empty %}
+    <ul class="meck-card-list meck-card-list--cols-3">
+      {% for item in c.facilities %}
+        {% if item.title %}
+          <li class="meck-card-list__item">
+            {% include '@meck_uswds/content/meck-card.html.twig' with {
+              modifier: 'facility',
+              title: item.title,
+              url: item.link.url,
+              heading_level: heading_level,
+              summary: item.details|default('')|replace({'<br>': ', ', '<br/>': ', ', '<br />': ', '}),
+              image_src: item.image.image.src|default(null),
+            } only %}
+          </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  {% endif %}
+</div>

@@ -1,0 +1,20 @@
+{#
+/**
+ * @file
+ * Header search form.
+ *
+ * The markup is the meck_uswds:meck_search_form Single Directory Component
+ * (components/meck_search_form), which Drupal Canvas also places. This
+ * template only renders it with the same variables page.html.twig passes:
+ * - variant: 'header' (navy-bar search panel) or 'dept' (phone menu filter).
+ * - id: unique id prefix.
+ * - label: visible-to-screen-reader label.
+ * - search: {action, param}.
+ */
+#}
+{{ include('meck_uswds:meck_search_form', {
+  variant: variant ?? 'header',
+  id: id ?? '',
+  label: label ?? '',
+  search: search ?? null,
+}, with_context = false) -}}

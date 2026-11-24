@@ -1,0 +1,26 @@
+{# Preserve the theme hook's image and button arrays for existing callers. #}
+{%- set props = {
+  title: title,
+  heading_id: heading_id,
+  summary: summary,
+  gradient: gradient,
+  side: side == 'right' ? 'right' : 'left',
+  gradient_style: gradient_style,
+} -%}
+{%- if image -%}
+  {%- set props = props|merge({
+    image_src: image.src,
+    image_srcset: image.srcset|default(''),
+    image_width: image.width|default(0),
+    image_height: image.height|default(0),
+    image_alt: image.alt|default(''),
+  }) -%}
+{%- endif -%}
+{%- if button -%}
+  {%- set props = props|merge({
+    button_url: button.url,
+    button_label: button.label,
+    button_external: button.external ? true : false,
+  }) -%}
+{%- endif -%}
+{{- include('meck_gradient_hero:meck_gradient_hero', props, with_context = false) -}}

@@ -1,0 +1,4 @@
+administer meck keys:
+  title: 'Administer Meck keys and settings'
+  description: 'Enter, replace or clear the keys and settings Meck components use. Saved keys are never shown, but anyone with this permission can replace them.'
+  restrict access: true

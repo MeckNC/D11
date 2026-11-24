@@ -1,0 +1,33 @@
+{% extends '@organisms/footer/partials/_footer-secondary.twig' %}
+
+{% set path = active_theme_path() ? '/' ~active_theme_path()~ '/' : '' %}
+{% set logo = path~'images/mecknc_logo_horizontal.png' %}
+{% set logo_mobile = path~'images/mecknc_logo_vertical.png' %}
+
+{% block logo %}
+<a href="/" title="Homepage" aria-label="Mecklenburg County Home">
+  {% include '@atoms/image/image.twig' with {
+    alt: 'Mecklenburg county logo',
+    src: logo,
+    srcset: logo_mobile~' 496w, '~logo~' 818w',
+    sizes: '(max-width: 480px) 496px, 818px',
+    classNames: 'usa-footer__logo-img',
+  } %}
+</a>
+{% endblock %}
+
+{% block social %}
+  {{ drupal_entity('block', 'socialicon') }}
+{% endblock social %}
+
+{% block contact %}
+  {{ drupal_entity('block', 'contactinfo') }}
+{% endblock %}
+
+{% block copyright %}
+  <p>©{{ "now"|date('Y') }} Mecklenburg County Government</p>
+{% endblock %}
+
+{% block links %}
+  {{ drupal_entity('block', 'footersecondary') }}
+{% endblock %}

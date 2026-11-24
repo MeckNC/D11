@@ -1,0 +1,5 @@
+ravnur_live_stream.settings:
+  title: 'Ravnur Live Stream'
+  description: 'Allowed Ravnur embed hosts, live-status channel, change log and poster media types.'
+  route_name: ravnur_live_stream.settings
+  parent: system.admin_config_media

@@ -1,0 +1,21 @@
+services:
+  meck_tabs.content:
+    class: Drupal\meck_tabs\TabsContent
+    arguments: ['@entity_type.manager', '@entity_field.manager', '@plugin.manager.block', '@current_user', '@context.repository', '@context.handler', '@logger.channel.default', '@module_handler', '@meck_tabs.allowed']
+  # 1.3.0: which component types editors may put in a tab (set on www,
+  # read by every other site; the meck_fontawesome method).
+  meck_tabs.allowed:
+    class: Drupal\meck_tabs\AllowedComponents
+    arguments: ['@meck_fontawesome.allowed', '@config.factory', '@state', '@http_client', '@datetime.time', '@cache_tags.invalidator', '@logger.factory']
+  # 1.3.0: on Acquia Dev only, Shield lets /meck-tabs/allowed.json through
+  # (runtime override; keeps meck_fontawesome's own path too).
+  meck_tabs.shield_dev_exclusion:
+    class: Drupal\meck_tabs\Config\ShieldDevExclusion
+    arguments: ['@config.storage']
+    tags:
+      - { name: config.factory.override, priority: 6 }
+  meck_tabs.twig_extension:
+    class: Drupal\meck_tabs\TabsTwigExtension
+    arguments: ['@request_stack']
+    tags:
+      - { name: twig.extension }

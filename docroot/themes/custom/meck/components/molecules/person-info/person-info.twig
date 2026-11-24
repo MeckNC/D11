@@ -1,0 +1,20 @@
+<div class="person-info">
+  {% if image %}
+    <div class="person-info--image">
+      {% set image = (image and image.0) ? image|merge({rendered: image.0}) : image %}
+      {% include '@atoms/image/image.twig' with image only %}
+    </div>
+  {% endif %}
+  <div class="person-info--info">
+    {% include '@molecules/office-location/office-location.twig' with {
+      officeLocation: officeLocation,
+      officeHours: officeHours,
+      phone: phoneNumber,
+      email: email
+    } only %}
+
+    {% if socialIcons is defined %}
+      {% include '@molecules/social-media-icons/social-media-icons.twig' with socialIcons only %}
+    {% endif %}
+  </div>
+</div>

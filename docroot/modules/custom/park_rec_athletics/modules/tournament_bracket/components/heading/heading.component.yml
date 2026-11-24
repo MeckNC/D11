@@ -1,0 +1,34 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Heading
+status: stable
+description: 'Component title. Same markup and props as the meck theme "subheading" atom: a real h1-h6 for the page outline, meckco-heading-N for the look, and an optional meckco-highlight color bar.'
+props:
+  type: object
+  required:
+    - heading
+    - text
+  properties:
+    heading:
+      type: string
+      title: Heading level (the element)
+      enum: ['1', '2', '3', '4', '5', '6']
+    displayHeading:
+      type: string
+      title: Display heading style (meckco-heading-N)
+      enum: ['', '1', '2', '3', '4', '5', '6']
+    text:
+      type: string
+      title: Heading text
+    highlight:
+      type: string
+      title: Highlight color (meck colors.highlight value)
+      enum: ['', 'primary-color-teal', 'primary-color-poppy-red', 'primary-color-poppy-red-adjusted', 'primary-color-purple', 'text-color-black', 'text-color-adjusted-cool-gray', 'text-color-white', 'secondary-color-cool-gray', 'secondary-color-gold', 'secondary-color-blue', 'secondary-color-green', 'secondary-color-logo-blue']
+    textAlignCenter:
+      type: boolean
+      title: Text align center
+    id:
+      type: string
+      title: HTML id (target of aria-labelledby)
+    classNames:
+      type: string
+      title: Extra classes

@@ -1,0 +1,136 @@
+volunteer_opportunities.data:
+  type: mapping
+  label: 'Volunteer opportunities'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading (the page title already says it)'
+    intro:
+      type: text
+      label: 'Intro (optional)'
+    show_filter:
+      type: boolean
+      label: 'Show category filter buttons'
+    filter_label:
+      type: label
+      label: 'Filter label'
+    columns:
+      type: string
+      label: 'Cards per row on wide screens'
+    when_full:
+      type: string
+      label: 'When an opportunity is full'
+    signup_text:
+      type: label
+      label: 'Sign-up button text'
+    waitlist_text:
+      type: label
+      label: 'Waitlist button text'
+    hide_past:
+      type: boolean
+      label: 'Hide opportunities after their "Last day" date'
+    empty_text:
+      type: text
+      label: 'When there are no opportunities'
+    accent:
+      type: string
+      label: 'Card accent color'
+    button_color:
+      type: string
+      label: 'Button color'
+    background:
+      type: string
+      label: 'Background'
+    items:
+      type: sequence
+      label: 'Opportunities'
+      sequence:
+        type: volunteer_opportunities.items_item
+
+volunteer_opportunities.items_item:
+  type: mapping
+  label: 'Opportunity'
+  mapping:
+    title:
+      type: label
+      label: 'Opportunity'
+    category:
+      type: label
+      label: 'Category (optional)'
+    department:
+      type: label
+      label: 'Department (optional)'
+    summary:
+      type: text
+      label: 'Short description (optional)'
+    when:
+      type: label
+      label: 'When (optional)'
+    commitment:
+      type: label
+      label: 'Time commitment (optional)'
+    where:
+      type: label
+      label: 'Where (optional)'
+    spots_total:
+      type: string
+      label: 'Spots in total (optional)'
+    spots_taken:
+      type: string
+      label: 'Spots filled'
+    signup_url:
+      type: string
+      label: 'Sign-up link'
+    waitlist_url:
+      type: string
+      label: 'Waitlist link (optional)'
+    last_day:
+      type: string
+      label: 'Last day (optional)'
+
+block.settings.volunteer_opportunities:
+  type: block_settings
+  label: 'Volunteer opportunities block'
+  mapping:
+    data:
+      type: volunteer_opportunities.data
+      label: 'Settings'
+
+# Title settings (HeadingSettingsTrait): the same keys sit in volunteer_opportunities.data.
+volunteer_opportunities.heading_settings:
+  type: mapping
+  label: 'Title settings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading (the page title already says it)'

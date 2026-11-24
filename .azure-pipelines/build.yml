@@ -1,0 +1,38 @@
+trigger:
+  branches:
+    exclude:
+      - '*'
+  tags:
+    include:
+      - '*/*/*-v*-*'
+
+pool:
+  vmImage: 'ubuntu-22.04'
+
+variables:
+- group: acquia-deployment-config
+- template: vars/global.yml
+
+steps:
+  - template: steps/setup-php-composer-validate.yml
+    parameters:
+      runValidateStep: true
+
+  - template: steps/setup-ssh.yml
+
+  - template: steps/composer-cache.yml
+
+  - template: steps/yarn-cache.yml
+
+  - task: CmdLine@2
+    displayName: 'Checkout tag'
+    inputs:
+      script: |
+        git fetch --prune --unshallow --tags
+        git checkout $(AZURE_DEVOPS_REF_NAME)
+
+  - task: Bash@3
+    displayName: 'Deploy Tag'
+    inputs:
+      filePath: '$(SCRIPT_DIR)/azure/deploy_tag.sh'
+    condition: and(eq(variables.IS_PUSH, 'true'), eq(variables.IS_TAG, 'true'))

@@ -1,0 +1,13 @@
+meck_keys.admin_meck_components:
+  title: 'Meck Components'
+  description: 'Site-wide pages for Mecklenburg (Meck) components.'
+  parent: system.admin_config
+  route_name: meck_keys.admin_meck_components
+  weight: -5
+
+meck_keys.settings:
+  title: 'Keys and settings'
+  description: 'Keys and site settings used by Meck components. Saved keys are never shown again and are never exported.'
+  parent: meck_keys.admin_meck_components
+  route_name: meck_keys.settings
+  weight: 0

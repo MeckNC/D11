@@ -1,0 +1,34 @@
+<?php
+
+/**
+ * @file
+ * Font Awesome webfont: self-hosted font, icon picker, www-managed list.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Routing\RouteMatchInterface;
+
+/**
+ * Implements hook_help().
+ */
+function meck_fontawesome_help($route_name, RouteMatchInterface $route_match) {
+  if ($route_name === 'help.page.meck_fontawesome' || $route_name === 'meck_fontawesome.settings') {
+    return '<p>' . t('Font Awesome is self-hosted in this module: no kit, no CDN, no key. Meck components show an icon picker with only the styles and icons allowed on www. www is the single source of truth: it chooses the list on this page and publishes it; every other county site reads it automatically and shows it read-only. The font loads only on pages that show an icon.') . '</p>';
+  }
+  return NULL;
+}
+
+/**
+ * Implements hook_cron().
+ *
+ * Other sites re-read www's list when their copy is older than cache_ttl.
+ * A failed read keeps the last good list. www does nothing here.
+ */
+function meck_fontawesome_cron(): void {
+  /** @var \Drupal\meck_fontawesome\AllowedList $allowed */
+  $allowed = \Drupal::service('meck_fontawesome.allowed');
+  if (!$allowed->isSource()) {
+    $allowed->refreshIfStale();
+  }
+}

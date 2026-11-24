@@ -1,0 +1,45 @@
+{% if type =='textarea' %}
+  <textarea
+    class="usa-textarea"
+    id="{{ id }}"
+    name="{{ name }}"
+     {{ maxLength? 'maxlength="'~maxLength~'"' }}
+    {{ minLength? 'minlength="'~minLength~'"' }}
+    {{ pattern? 'pattern="'~pattern~'"' }}
+    {{ inputMode? 'inputmode="'~inputMode~'"' }}
+      value='{{ value }}'
+  ></textarea>
+{% else %}
+  <input
+    class="
+{{ type=='text' or type == 'search' or type=='email'? 'usa-input' }}
+{{ type=='file'? 'usa-file-input' }}
+{{ type=='radio'? 'usa-radio__input' }}
+{{ type=='range'? 'usa-range' }}
+{{ radioButtonTile? 'usa-radio__input--tile' }}
+{{ focused? 'usa-focus' }}
+{{ width? 'usa-input--'~width }}
+{{ classNames }}
+{{ validationStatus? 'usa-input--'~validationStatus }}"
+    id="{{ id }}"
+    name="{{ name }}"
+    type="{{ type }}"
+    {{ maxLength? 'maxlength="'~maxLength~'"' }}
+    {{ minLength? 'minlength="'~minLength~'"' }}
+    {{ pattern? 'pattern="'~pattern~'"' }}
+    {{ inputMode? 'inputmode="'~inputMode~'"' }}
+    value='{{ value }}'
+    {{ multiple? 'multiple' }}
+    {{ disabled? 'disabled' }}
+    {{ accepts? 'accept="'~accepts~'"' }}
+    {{ checked? 'checked' }}
+    {% if rangeSlider %}
+      {{ 'role="slider" min="'~rangeSlider.min~'" max="'~rangeSlider.max~'" step="'~rangeSlider.step~'"'}}
+    {% endif %}
+    {% if dataValidate %}
+      {{ dataValidate.uppercase? 'data-validate-uppercase="'~dataValidate.uppercase~'"' }}
+      {{ dataValidate.numerical? 'data-validate-numerical="'~dataValidate.numerical~'"' }}
+      {{ dataValidate.element? 'data-validate-uppercase="'~dataValidate.element~'"' }}
+    {% endif %}
+  />
+{% endif %}

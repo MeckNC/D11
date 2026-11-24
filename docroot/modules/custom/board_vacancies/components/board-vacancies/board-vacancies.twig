@@ -1,0 +1,74 @@
+{#
+/**
+ * @file
+ * Board and commission vacancies: one card per board. Works without
+ * JavaScript.
+ */
+#}
+{% set tag_name = heading ? 'section' : 'div' %}
+<{{ tag_name }}{{ attributes.addClass('brd', background_class ?: 'brd--bg-none', 'brd--accent-' ~ accent)|without('id') }} id="{{ id }}"{% if heading %} aria-labelledby="{{ id }}-h"{% endif %}>
+  <div class="brd__wrap">
+    {% if heading %}
+      <div class="brd__head{{ 'meckco-heading-text-align--center' in heading_classes ? ' brd__head--center' }}">
+        <{{ heading_level }} id="{{ id }}-h" class="brd__title{{ heading_classes ? ' ' ~ heading_classes }}">{{ heading }}</{{ heading_level }}>
+        {% if tag %}<span class="brd__tag">{{ tag }}</span>{% endif %}
+      </div>
+    {% elseif tag %}
+      <p class="brd__head"><span class="brd__tag">{{ tag }}</span></p>
+    {% endif %}
+    {% if summary %}<div class="brd__summary">{{ summary|raw }}</div>{% endif %}
+
+    {% if boards %}
+      <ul class="brd-list">
+        {% for b in boards %}
+          <li class="brd-card{{ b.closed ? ' brd-card--closed' }}" aria-labelledby="{{ b.hid }}">
+            <{{ sub_level }} id="{{ b.hid }}" class="brd-card__h">{{ b.name }}</{{ sub_level }}>
+            {% if b.closed %}
+              <p class="brd-card__seats brd-card__seats--closed">{{ 'Applications closed'|t }}</p>
+            {% elseif b.seats %}
+              <p class="brd-card__seats">{{ b.seats }}</p>
+            {% endif %}
+            {% if b.description %}<p class="brd-card__desc">{{ b.description }}</p>{% endif %}
+            <dl class="brd-card__facts">
+              {% if b.requirements %}
+                <div><dt>{{ 'Requirements'|t }}</dt><dd>
+                  {%- if b.requirements|length > 1 -%}
+                    <ul class="brd-card__req">{% for r in b.requirements %}<li>{{ r }}</li>{% endfor %}</ul>
+                  {%- else -%}{{ b.requirements|first }}{%- endif -%}
+                </dd></div>
+              {% endif %}
+              {% if b.term %}<div><dt>{{ 'Term'|t }}</dt><dd>{{ b.term }}</dd></div>{% endif %}
+              {% if b.meets %}<div><dt>{{ 'Meets'|t }}</dt><dd>{{ b.meets }}</dd></div>{% endif %}
+              <div><dt>{{ b.closed ? 'Deadline was'|t : (b.deadline ? 'Apply by'|t : 'Deadline'|t) }}</dt><dd>
+                {%- if b.deadline -%}
+                  <time class="brd-card__deadline{{ b.closed ? ' brd-card__deadline--past' }}" datetime="{{ b.deadline }}">{{ b.deadline_text }}</time>
+                {%- else -%}{{ 'Open until filled'|t }}{%- endif -%}
+              </dd></div>
+            </dl>
+            {% if b.apply_url or b.learn_url %}
+              <div class="brd-card__act">
+                {% if b.apply_url %}<a class="brd-btn" href="{{ b.apply_url }}">{{ b.apply_text }}<span class="brd-vh"> {{ b.apply_suffix }}</span></a>{% endif %}
+                {% if b.learn_url %}<a class="brd-card__more" href="{{ b.learn_url }}">{{ b.learn_text }}<span class="brd-vh"> {{ b.learn_suffix }}</span></a>{% endif %}
+              </div>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="brd__empty">{{ empty_text }}</p>
+    {% endif %}
+
+    {% if note or contact_text %}
+      <p class="brd__note">
+        {%- if note %}<span>{{ note }}</span>{% endif -%}
+        {%- if contact_text or contact_email or contact_phone %}
+          <span>{{ contact_text }}
+            {% if contact_email %}<a href="mailto:{{ contact_email }}">{{ contact_email }}</a>{% endif %}
+            {% if contact_email and contact_phone %}{{ 'or'|t }}{% endif %}
+            {% if contact_phone %}<a href="{{ contact_tel }}">{{ contact_phone }}</a>{% endif %}
+          </span>
+        {%- endif -%}
+      </p>
+    {% endif %}
+  </div>
+</{{ tag_name }}>

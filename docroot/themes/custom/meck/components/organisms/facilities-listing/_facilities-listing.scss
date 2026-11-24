@@ -1,0 +1,133 @@
+.meckco-facility-per-department-listing-cards {
+  >.usa-section>.grid-container {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .meckco-card__outer-wrapper {
+    border: 2px solid $meckco-border-color-gray;
+    border-radius: border-radius('md');
+    box-shadow: 0 px-to-rem(3) px-to-rem(6) #00000015;
+
+    &>a {
+      display: block;
+      text-decoration-line: none;
+      position: relative;
+      height: 100%;
+
+      &:focus-visible {
+        outline: .25rem solid $theme-focus-color;
+      }
+    }
+
+    .meckco-card__container {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+
+      &-facility-card-item {
+        padding-bottom: px-to-rem(28);
+        border-radius: px-to-rem(8);
+      }
+    }
+
+    .meckco-card__header {
+      text-align: center;
+    }
+
+    .usa-card__img {
+      height: px-to-rem(240);
+    }
+
+    .meckco-card__body {
+      text-align: center;
+      font-size: size('body', '3xs');
+      margin-bottom: 0;
+
+      &.meckco-card__body-facility-card-item {
+        padding-bottom: 0;
+        flex-grow: 1;
+
+        p {
+          margin-bottom: 0;
+        }
+
+        .address {
+          .country {
+            display: none;
+          }
+        }
+      }
+    }
+
+    .meckco-card__footer {
+      text-align: center;
+      font-size: size('body', 'xs');
+
+      &-facility-card-item {
+        @include highlight-below($width: 40%, $height: 3px, $gap: 0px);
+        flex-grow: 1;
+        padding-bottom: px-to-rem(28);
+      }
+
+      a {
+        font-size: size('body', 'xs');
+        display: block;
+        line-height: 1.6;
+      }
+    }
+
+    &.meckco-card__outer-wrapper--facility-card-item {
+
+      .meckco-card__container-facility-card-item {
+        &-facility-card-item {
+          .usa-card__heading {
+            font-size: size('ui', 'xs');
+            font-weight: font-weight('bold');
+            color: $meckco-primary-color-purple;
+          }
+        }
+
+        &-no-image {
+          .usa-card__heading {
+            font-size: size('ui', 'xs');
+            padding-top: px-to-rem(28);
+          }
+        }
+      }
+    }
+  }
+
+  .meckco-facilities-listing {
+    margin-bottom: px-to-rem(64);
+
+    @include at-media(desktop) {
+      margin-bottom: px-to-rem(72);
+    }
+
+    &-category-title {
+      border-bottom: px-to-rem(1) solid $meckco-border-color-gray;
+      padding-bottom: px-to-rem(16) !important;
+      margin-bottom: px-to-rem(32);
+
+      >h2 {
+        margin-top: 0;
+        margin-bottom: 0;
+        color: $meckco-primary-color-purple;
+
+        >a {
+          text-decoration-line: none;
+          color: $meckco-primary-color-purple !important;
+        }
+      }
+    }
+
+    &-cards {
+      .meckco-card-container {
+        padding: 0;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+      }
+    }
+  }
+}

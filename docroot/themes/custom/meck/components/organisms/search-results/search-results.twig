@@ -1,0 +1,5 @@
+<ol class="usa-collection meckco-search-result">
+  {% for item in searchResultItems %}
+    {% include '@organisms/search-results/_search-item.twig' with item %}
+  {% endfor %}
+</ol>

@@ -1,0 +1,49 @@
+{#
+/**
+ * @file
+ * Responsive Google map component.
+ *
+ * Order: "Skip map" link, the map (iframe, or a click-to-load placeholder),
+ * then the location text and links. The skip link moves focus to the text
+ * block after the map, so keyboard users do not have to tab through every
+ * control inside Google's iframe.
+ */
+#}
+{% set aspect = aspect in ['16x9', '4x3', '1x1', '21x9', 'fixed'] ? aspect : '16x9' %}
+{% set height = height in [300, 400, 450, 500, 600] ? height : 450 %}
+{% set shape_class = aspect == 'fixed' ? 'rgm--h-' ~ height : 'rgm--r-' ~ aspect %}
+{% set after_id = id ~ '-after' %}
+{% set title_id = id ~ '-title' %}
+{% set rgm_attributes = create_attribute({'id': id, 'data-rgm': click_to_load ? 'facade' : 'map'}) %}
+<div{{ rgm_attributes.addClass('rgm', 'rgm--' ~ (aspect == 'fixed' ? 'fixed' : 'ratio'), shape_class, click_to_load ? 'rgm--facade') }}>
+  <a class="rgm__skip" href="#{{ after_id }}" data-rgm-skip>{{ 'Skip map'|t }}<span class="rgm__vh">: {{ title }}</span></a>
+  <div class="rgm__frame">
+    {% set iframe %}
+      <iframe class="rgm__iframe" src="{{ src }}" title="{{ title }}" width="600" height="450" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    {% endset %}
+    {% if click_to_load %}
+      <div class="rgm__facade">
+        <svg class="rgm__pin" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="40" height="40"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
+        <p class="rgm__facade-title" id="{{ title_id }}">{{ title }}</p>
+        <p class="rgm__facade-text">{{ 'The interactive map is not loaded. Loading it connects to Google, which may set cookies.'|t }}</p>
+        <button type="button" class="rgm__load usa-button" data-rgm-load aria-describedby="{{ title_id }}" hidden>{{ 'Load interactive map'|t }}</button>
+        <template data-rgm-template>{{ iframe }}</template>
+      </div>
+    {% else %}
+      {{ iframe }}
+    {% endif %}
+  </div>
+  <div class="rgm__info" id="{{ after_id }}" tabindex="-1">
+    {% if location is not empty %}
+      <p class="rgm__location"><span class="rgm__label">{{ 'Location:'|t }}</span> <span class="rgm__address">{{ location|nl2br }}</span></p>
+    {% endif %}
+    <ul class="rgm__links">
+      {% if open_url is not empty %}
+        <li><a class="rgm__link usa-link" href="{{ open_url }}" target="_blank" rel="noopener noreferrer">{{ 'Open in Google Maps'|t }} <span class="rgm__newtab">{{ '(opens in new tab)'|t }}</span></a></li>
+      {% endif %}
+      {% if directions_url is not empty %}
+        <li><a class="rgm__link usa-link" href="{{ directions_url }}" target="_blank" rel="noopener noreferrer">{{ 'Get directions'|t }} <span class="rgm__newtab">{{ '(opens in new tab)'|t }}</span></a></li>
+      {% endif %}
+    </ul>
+  </div>
+</div>

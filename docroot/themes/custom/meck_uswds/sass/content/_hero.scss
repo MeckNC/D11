@@ -1,0 +1,178 @@
+// .meck-hero: the content hero from the approved child mockup
+// (child.css "Department page hero"). Desktop 1024px+: photo behind a
+// navy-to-blue gradient; phone: photo above a solid bright blue band.
+// 1.0.9: used by the event and park headers only; the node hero modifier
+// (.meck-hero--node) was removed with the Page/Global/Service/Facility hero.
+@use "../chrome/tokens" as *;
+@use "base" as *;
+
+.meck-hero {
+  @include full-bleed;
+  position: relative;
+  overflow: hidden;
+  background: $blue;
+  color: $white;
+  font-family: $font;
+}
+
+.meck-hero__media {
+  // Phone: the photo stacks above the text.
+  img,
+  picture {
+    display: block;
+    width: 100%;
+    height: 13.5rem;
+    object-fit: cover;
+    object-position: center 40%;
+  }
+}
+
+.meck-hero__content {
+  position: relative;
+}
+
+.meck-hero__inner {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: $max;
+  margin-inline: auto;
+  padding: 1.6rem 1rem 1.85rem;
+}
+
+.meck-hero__title {
+  margin: 0 0 0.85rem;
+  color: $white;
+  font-family: $font;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.meck-hero__text {
+  margin: 0 0 1.5rem;
+  color: $white;
+  font-size: 1rem;
+  line-height: 1.45;
+
+  p {
+    margin: 0;
+    color: inherit;
+  }
+}
+
+.meck-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.meck-hero__button {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.95rem 1.25rem;
+  border-radius: 8px;
+  background: $white;
+  color: $blue; // 6.3:1 on white
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 3px solid $white;
+    outline-offset: 3px;
+  }
+}
+
+@include desktop {
+  .meck-hero {
+    background: $navy;
+  }
+
+  .meck-hero--has-image {
+    min-height: 28.5rem;
+
+    .meck-hero__media {
+      position: absolute;
+      inset: 0;
+
+      // DAM media markup may wrap the image; let each wrapper fill the band.
+      :is(div, article, figure, a) {
+        height: 100%;
+        margin: 0;
+      }
+
+      img,
+      picture {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 70% center;
+      }
+    }
+
+    // Gradient from the approved child.css.
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(
+        90deg,
+        rgba(23, 44, 88, 0.88) 0%,
+        rgba(32, 88, 202, 0.78) 22%,
+        rgba(32, 88, 202, 0.42) 48%,
+        rgba(32, 88, 202, 0.12) 68%,
+        rgba(32, 88, 202, 0) 82%
+      );
+    }
+
+    .meck-hero__content {
+      z-index: 1;
+      display: flex;
+      min-height: 28.5rem;
+      align-items: center;
+    }
+  }
+
+  .meck-hero__inner {
+    padding: 3.5rem 1.5rem;
+  }
+
+  .meck-hero__title {
+    margin-bottom: 0.7rem;
+    font-size: 2.75rem;
+  }
+
+  .meck-hero__text {
+    max-width: 36rem;
+    margin-bottom: 1.6rem;
+    font-size: 1.05rem;
+  }
+
+  .meck-hero__button {
+    display: inline-flex;
+    width: auto;
+    min-width: 8.5rem;
+    padding: 0.8rem 1.6rem;
+    font-size: 1.05rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .meck-hero--has-image::before {
+    display: none;
+  }
+  .meck-hero__button {
+    border: 2px solid ButtonText;
+  }
+}

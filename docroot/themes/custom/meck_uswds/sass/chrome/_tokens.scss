@@ -1,0 +1,75 @@
+// Chrome tokens for the approved new-theme header and footer mockups
+// (/workspace/mockups/new-theme-header). Meck palette only; each value
+// reads the meck_colors custom property first, with the approved hex as
+// fallback. Orange #BF472D is the only orange used under white text.
+@use "../meck-settings" as meck;
+
+$navy: var(--meck-theme-primary, #{meck.$primary});           // #172C58
+$midnight: var(--meck-theme-primary-dark, #{meck.$primary-dark}); // #0F1B33
+$blue: var(--meck-theme-primary-vivid, #{meck.$primary-vivid});   // #2058CA
+$teal: var(--meck-theme-accent-cool, #{meck.$accent-cool});       // #337687
+$teal-dark: var(--meck-theme-secondary, #{meck.$secondary});      // #1B3B3B
+$orange: var(--meck-theme-accent-warm, #{meck.$accent-warm});     // #BF472D
+$periwinkle: var(--meck-theme-primary-light, #{meck.$primary-light});     // #C0CFE9
+$periwinkle-light: var(--meck-theme-primary-lighter, #{meck.$primary-lighter}); // #E6ECF6
+$white: #fff;
+$ink: #1a1a1a;
+$text: #333;
+$muted: #4d4d4d;
+$rule: #e5e5e5;
+$panel-gray: #f7f7f7;
+$sub-gray: var(--meck-county-2027-white-dark-1, #f1f1f1);
+$teal-rule: rgba(148, 202, 210, 0.55); // #94CAD2 at 55%, decorative rule
+$footer-a: #1e2f5b;
+$footer-b: #1c354f;
+$footer-c: #19274b;
+$font: var(--meck-theme-roboto, #{meck.$roboto});
+$max: 1200px;
+
+// Desktop chrome starts at 1024px.
+$header-bp: 1024px;
+$footer-bp: 1024px;
+
+@mixin desktop {
+  @media (min-width: $header-bp) { @content; }
+}
+@mixin phone {
+  @media (width < $header-bp) { @content; }
+}
+@mixin footer-desktop {
+  @media (min-width: $footer-bp) { @content; }
+}
+@mixin footer-phone {
+  @media (width < $footer-bp) { @content; }
+}
+
+// Focus: bright blue on light surfaces; white on navy / blue surfaces so
+// the ring keeps 3:1 against what it touches (WCAG 2.2 1.4.11, 2.4.7).
+@mixin focus-light {
+  &:focus-visible {
+    outline: 3px solid $blue;
+    outline-offset: 3px;
+  }
+}
+@mixin focus-dark {
+  &:focus-visible {
+    outline: 3px solid $white;
+    outline-offset: 2px;
+  }
+}
+
+@mixin reset-button {
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+@mixin reset-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

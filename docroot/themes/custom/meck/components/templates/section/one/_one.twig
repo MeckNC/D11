@@ -1,0 +1,11 @@
+{% extends "@templates/section/_section.twig" %}
+
+{% block content %}
+  {% block layout_prefix %}{% endblock layout_prefix %}
+    <div class="grid-row grid-gap">
+      <div class="grid-col inner-children">
+      {% block column_one_content %}{% endblock %}
+      </div>
+    </div>
+  {% block layout_suffix %}{% endblock layout_suffix %}
+{% endblock %}

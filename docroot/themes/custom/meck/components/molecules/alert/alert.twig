@@ -1,0 +1,8 @@
+<div class="usa-alert {{type? 'usa-alert--'~type}} {{slim? 'usa-alert--slim'}} {{noIcon? 'usa-alert--no-icon'}}">
+  <div class="usa-alert__body">
+    {%- if heading %}
+      <h4 class="usa-alert__heading">{{ heading }}</h4>
+    {%- endif %}
+    <p class="usa-alert__text">{{ text }}</p>
+  </div>
+</div>

@@ -1,0 +1,165 @@
+.side-by-side-cta {
+  text-align: center;
+  border: 0;
+  border-radius: px-to-rem(12);
+  padding-top: px-to-rem(58);
+  padding-bottom: px-to-rem(58);
+
+  &__container {
+    position: relative;
+    padding: px-to-rem(0) px-to-rem(117);
+
+    @include at-media-max('desktop') {
+      padding: px-to-rem(0) px-to-rem(16);
+    }
+  }
+
+  &__separator,
+  &__separator-mobile {
+    background-color: #707070;
+  }
+
+  &__separator {
+    @include center;
+    width: 1px;
+    height: calc(100% - 63px);
+
+    @include at-media-max('desktop') {
+      display: none;
+    }
+  }
+
+  &__separator-mobile {
+    @include center-horizontal;
+    width: calc(100% - 1rem);
+    height: 1px;
+    top: unset;
+    bottom: 0;
+
+    @include at-media('desktop') {
+      display: none;
+    }
+  }
+
+  .right-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    margin-top: auto;
+    border-top: none;
+    padding-left: px-to-rem(90);
+    padding-top: 1px;
+
+    @include at-media-max('desktop') {
+      padding-left: 0;
+      padding-top: px-to-rem(60);
+    }
+
+    &__content {
+      padding-top: px-to-rem(20);
+      @include at-media-max('desktop') {
+        padding-top: 0;
+      }
+    }
+  }
+
+  .left-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    margin-top: auto;
+    padding-right: px-to-rem(90);
+
+    @include at-media-max('desktop') {
+      padding-right: 0;
+      padding-bottom: px-to-rem(60);
+    }
+  }
+
+  &__header {
+    h3 {
+      margin-bottom: px-to-rem(20);
+
+      @include at-media-max('desktop') {
+        font-size: px-to-rem(28);
+        letter-spacing: 0.28px;
+        line-height: px-to-rem(36);
+        margin-top: 0;
+        margin-bottom: px-to-rem(9);
+      }
+    }
+  }
+
+  &__header-image {
+    margin-bottom: px-to-rem(25);
+
+    @include at-media-max('desktop') {
+      margin-bottom: px-to-rem(30);
+    }
+
+    img {
+      width: px-to-rem(150);
+    }
+  }
+
+  &__text,
+  &__contact {
+    p {
+      margin-top: 0;
+      margin-bottom: 0;
+      font-size: px-to-rem(20);
+      line-height: px-to-rem(28);
+      letter-spacing: 0;
+
+      @include at-media-max('desktop') {
+        font-size: px-to-rem(16);
+        line-height: px-to-rem(24);
+        letter-spacing: 0.16px;
+      }
+    }
+  }
+
+  &__button {
+    display: flex;
+    flex-grow: 1;
+    margin-top: px-to-rem(50);
+
+    @include at-media-max('desktop') {
+      margin-top: px-to-rem(38);
+    }
+
+    .usa-button {
+      width: auto;
+      margin-top: auto;
+      margin-left: auto;
+      margin-right: auto;
+    }
+  }
+
+  .meckco-highlight {
+    @include highlight-above($width: 80%, $height: 3px, $gap: px-to-rem(16));
+    margin-top: calc(2rem + 3px);
+
+    &:before {
+      width: 69.7%;
+      max-width: px-to-rem(274);
+      border-radius: px-to-rem(12);
+
+      @include at-media-max('desktop') {
+        width: 90%;
+      }
+    }
+  }
+
+  &--card_tag {
+    position: absolute;
+    top: px-to-rem(6);
+    right: 0;
+    opacity: 1;
+  }
+
+  .usa-tag {
+    padding: px-to-rem(8) px-to-rem(20) px-to-rem(12) px-to-rem(20);
+    border-radius: 0 px-to-rem(12);
+  }
+}

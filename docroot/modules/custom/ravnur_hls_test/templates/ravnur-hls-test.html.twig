@@ -1,0 +1,45 @@
+{#
+/**
+ * @file
+ * TEST ONLY: current Ravnur embed next to a native HLS player.
+ */
+#}
+<div class="rht" data-rht>
+  <p class="rht__note"><strong>Test page only.</strong> Compare the current Ravnur player with a native HLS player. Pick a channel, then press Play on each side.</p>
+
+  <fieldset class="rht__picker">
+    <legend>Channel</legend>
+    {% for c in channels %}
+      <div class="rht__radio">
+        <input type="radio" id="rht-ch-{{ c.id }}" name="rht-channel" value="{{ c.id }}"{% if c.id == default_channel %} checked{% endif %}>
+        <label for="rht-ch-{{ c.id }}">{{ c.label }} ({{ c.id }})</label>
+      </div>
+    {% endfor %}
+  </fieldset>
+  <p class="rht__status" data-rht-channel-status role="status" aria-live="polite"></p>
+
+  <div class="rht__grid">
+    <section class="rht__col" aria-labelledby="rht-h-current">
+      <h2 id="rht-h-current">Current Ravnur player</h2>
+      <div class="rht__frame">
+        <iframe data-rht-iframe src="{{ iframe_src }}" title="Current Ravnur player: {{ channels[default_channel].label }}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+      </div>
+      <p class="rht__diag" data-rht-diag-iframe><span class="rht__diag-label">Diagnostics:</span> <span data-rht-diag-iframe-text>Cross-origin player: state can't be read from this page. Channel ny1WRe.</span></p>
+    </section>
+
+    <section class="rht__col" aria-labelledby="rht-h-hls">
+      <h2 id="rht-h-hls">HLS player (test)</h2>
+      <div class="rht__frame rht__frame--hls">
+        <video data-rht-video controls playsinline preload="none" crossorigin="anonymous" aria-label="HLS test player: {{ channels[default_channel].label }}"></video>
+        <div class="rht__poster" data-rht-poster>
+          <button type="button" class="rht__play" data-rht-play>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="40" height="40"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+            <span data-rht-play-label>Play {{ channels[default_channel].label }}</span>
+          </button>
+        </div>
+      </div>
+      <p class="rht__message" data-rht-message role="status" aria-live="polite"></p>
+      <p class="rht__diag"><span class="rht__diag-label">Diagnostics:</span> <span data-rht-diag-hls>Not started.</span></p>
+    </section>
+  </div>
+</div>

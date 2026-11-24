@@ -1,0 +1,23 @@
+How to add and update the Font Awesome icons component
+
+1. Where the list lives
+Hi there. In the next couple of minutes, I'll show you how county sites choose their Font Awesome icons, and how editors pick one. The list lives on www, under Appearance, Font Awesome icons.
+
+2. Styles
+First, tick the icon styles sites may use, like Solid and Regular. Each style shows how many icons it has.
+
+3. Icons
+Next, the icons. Search all of Font Awesome, and press an icon to add it, or press it again to take it off. The names box below follows your picks.
+
+4. Save for every site
+Save the list. Every other county site reads it from www on its own, within about ten minutes. There's no key or password involved.
+
+5. Other sites
+On any other site, the same page is read-only and shows www's list. If you can't wait, press Check www now to read it right away.
+
+6. Pick an icon
+Now, in a component like CTA cards, the icon picker shows only the allowed icons. Type to find one, click it, and pick a style. Icons are decorative, so screen readers skip them.
+
+7. Save and check
+Save the block, and check the page. The icon comes from the county's own font files, and it only loads on pages that show an icon. That's it.
+

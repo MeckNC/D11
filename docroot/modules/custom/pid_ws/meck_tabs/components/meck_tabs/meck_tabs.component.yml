@@ -1,0 +1,219 @@
+'$schema': https://git.drupalcode.org/project/drupal/-/raw/11.x/core/assets/schemas/v1/metadata.schema.json
+name: Meck Tabbed
+group: Mecklenburg Components
+status: stable
+libraryOverrides:
+  dependencies:
+    - meck_tabs/tabs
+props:
+  type: object
+  required: [heading, tab_1_label, tab_2_label]
+  properties:
+    id:
+      title: Section ID
+      description: Leave blank to use the Canvas instance ID.
+      type: string
+    heading:
+      title: Section heading
+      type: string
+      examples: ['Find it']
+    heading_level:
+      title: Heading level
+      type: string
+      enum: [h1, h2, h3, h4, h5, h6]
+      examples: [h2]
+    intro:
+      title: Section introduction
+      type: string
+    phone_mode:
+      title: Phone layout
+      type: string
+      enum: [swipe, stack]
+      examples: [swipe]
+    style:
+      title: Section palette CSS variables
+      description: Optional --mt-head and --mt-accent declarations from the Meck palette.
+      type: string
+    tab_1_label:
+      title: Tab 1 label
+      type: string
+      examples: [Services]
+    tab_1_slug:
+      title: Tab 1 link name
+      type: string
+    tab_1_icon:
+      title: Tab 1 decorative icon name
+      type: string
+    tab_1_icon_style:
+      title: Tab 1 decorative icon style
+      type: string
+    tab_1_intro:
+      title: Tab 1 introduction
+      type: string
+    tab_1_view_all_text:
+      title: Tab 1 View all text
+      type: string
+    tab_1_view_all_link:
+      title: Tab 1 View all link
+      type: string
+    tab_1_selected:
+      title: Tab 1 selected by default
+      type: boolean
+    tab_1_accent_style:
+      title: Tab 1 accent palette CSS variable
+      type: string
+      description: Optional --mt-accent declaration from the Meck palette.
+    tab_2_label:
+      title: Tab 2 label
+      type: string
+      examples: [News]
+    tab_2_slug:
+      title: Tab 2 link name
+      type: string
+    tab_2_icon:
+      title: Tab 2 decorative icon name
+      type: string
+    tab_2_icon_style:
+      title: Tab 2 decorative icon style
+      type: string
+    tab_2_intro:
+      title: Tab 2 introduction
+      type: string
+    tab_2_view_all_text:
+      title: Tab 2 View all text
+      type: string
+    tab_2_view_all_link:
+      title: Tab 2 View all link
+      type: string
+    tab_2_selected:
+      title: Tab 2 selected by default
+      type: boolean
+    tab_2_accent_style:
+      title: Tab 2 accent palette CSS variable
+      type: string
+      description: Optional --mt-accent declaration from the Meck palette.
+    tab_3_label:
+      title: Tab 3 label
+      type: string
+    tab_3_slug:
+      title: Tab 3 link name
+      type: string
+    tab_3_icon:
+      title: Tab 3 decorative icon name
+      type: string
+    tab_3_icon_style:
+      title: Tab 3 decorative icon style
+      type: string
+    tab_3_intro:
+      title: Tab 3 introduction
+      type: string
+    tab_3_view_all_text:
+      title: Tab 3 View all text
+      type: string
+    tab_3_view_all_link:
+      title: Tab 3 View all link
+      type: string
+    tab_3_selected:
+      title: Tab 3 selected by default
+      type: boolean
+    tab_3_accent_style:
+      title: Tab 3 accent palette CSS variable
+      type: string
+      description: Optional --mt-accent declaration from the Meck palette.
+    tab_4_label:
+      title: Tab 4 label
+      type: string
+    tab_4_slug:
+      title: Tab 4 link name
+      type: string
+    tab_4_icon:
+      title: Tab 4 decorative icon name
+      type: string
+    tab_4_icon_style:
+      title: Tab 4 decorative icon style
+      type: string
+    tab_4_intro:
+      title: Tab 4 introduction
+      type: string
+    tab_4_view_all_text:
+      title: Tab 4 View all text
+      type: string
+    tab_4_view_all_link:
+      title: Tab 4 View all link
+      type: string
+    tab_4_selected:
+      title: Tab 4 selected by default
+      type: boolean
+    tab_4_accent_style:
+      title: Tab 4 accent palette CSS variable
+      type: string
+      description: Optional --mt-accent declaration from the Meck palette.
+    tab_5_label:
+      title: Tab 5 label
+      type: string
+    tab_5_slug:
+      title: Tab 5 link name
+      type: string
+    tab_5_icon:
+      title: Tab 5 decorative icon name
+      type: string
+    tab_5_icon_style:
+      title: Tab 5 decorative icon style
+      type: string
+    tab_5_intro:
+      title: Tab 5 introduction
+      type: string
+    tab_5_view_all_text:
+      title: Tab 5 View all text
+      type: string
+    tab_5_view_all_link:
+      title: Tab 5 View all link
+      type: string
+    tab_5_selected:
+      title: Tab 5 selected by default
+      type: boolean
+    tab_5_accent_style:
+      title: Tab 5 accent palette CSS variable
+      type: string
+      description: Optional --mt-accent declaration from the Meck palette.
+    tab_6_label:
+      title: Tab 6 label
+      type: string
+    tab_6_slug:
+      title: Tab 6 link name
+      type: string
+    tab_6_icon:
+      title: Tab 6 decorative icon name
+      type: string
+    tab_6_icon_style:
+      title: Tab 6 decorative icon style
+      type: string
+    tab_6_intro:
+      title: Tab 6 introduction
+      type: string
+    tab_6_view_all_text:
+      title: Tab 6 View all text
+      type: string
+    tab_6_view_all_link:
+      title: Tab 6 View all link
+      type: string
+    tab_6_selected:
+      title: Tab 6 selected by default
+      type: boolean
+    tab_6_accent_style:
+      title: Tab 6 accent palette CSS variable
+      type: string
+      description: Optional --mt-accent declaration from the Meck palette.
+slots:
+  panel_1:
+    title: Tab 1 panel content
+  panel_2:
+    title: Tab 2 panel content
+  panel_3:
+    title: Tab 3 panel content
+  panel_4:
+    title: Tab 4 panel content
+  panel_5:
+    title: Tab 5 panel content
+  panel_6:
+    title: Tab 6 panel content

@@ -1,0 +1,65 @@
+{#
+/**
+ * @file
+ * Hero search (meck_hero_search 1.0.0).
+ *
+ * One component: heading, intro, a real search form, the editor-approved
+ * Popular searches pills and an optional feature card. Only approved pills
+ * are passed in; suggestions are never rendered here.
+ *
+ * 1.4.0: data-meck-suggest only marks the input for the optional Search
+ * suggest combobox script; without that script the form is unchanged.
+ */
+#}
+{% set has_card = card is not empty %}
+<section class="meck-hero-search{{ has_card ? ' meck-hero-search--card' }}" id="{{ id }}" aria-labelledby="{{ id }}-h"{% if style %} style="{{ style }}"{% endif %} data-meck-hero-search>
+  <div class="meck-hero-search__inner">
+    <div class="meck-hero-search__main">
+      <{{ heading_level }} id="{{ id }}-h" class="meck-hero-search__heading">{{ heading }}</{{ heading_level }}>
+      {% if intro %}
+        <p class="meck-hero-search__intro">{{ intro }}</p>
+      {% endif %}
+      <form class="meck-hero-search__form" role="search" action="{{ search.action }}" method="get" accept-charset="UTF-8">
+        <label class="meck-hero-search__label" for="{{ id }}-q">{{ search.label }}</label>
+        <div class="meck-hero-search__row">
+          <svg class="meck-hero-search__icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 16l5.5 5.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          <input class="meck-hero-search__input" type="search" id="{{ id }}-q" name="{{ search.param }}"{% if search.placeholder %} placeholder="{{ search.placeholder }}"{% endif %} autocomplete="off" enterkeyhint="search" maxlength="128" data-meck-suggest>
+          <button class="meck-hero-search__button" type="submit">{{ search.button }}</button>
+        </div>
+      </form>
+      {% if pills %}
+        <nav class="meck-hero-search__popular" {% if pills_heading %}aria-labelledby="{{ id }}-p"{% else %}aria-label="{{ 'Popular searches'|t }}"{% endif %}>
+          {% if pills_heading %}
+            <{{ pills_heading_level }} id="{{ id }}-p" class="meck-hero-search__popular-heading">{{ pills_heading }}</{{ pills_heading_level }}>
+          {% endif %}
+          <ul class="meck-hero-search__pills">
+            {% for pill in pills %}
+              <li class="meck-hero-search__pill-item"><a class="meck-hero-search__pill" href="{{ pill.href }}"{% for k, v in pill.attributes %} {{ k }}="{{ v }}"{% endfor %}>{{ pill.label }}{% if pill.suffix %}<span class="visually-hidden"> {{ pill.suffix }}</span>{% endif %}</a></li>
+            {% endfor %}
+          </ul>
+        </nav>
+      {% endif %}
+    </div>
+    {% if has_card %}
+      <article class="meck-hero-search__card" aria-labelledby="{{ id }}-c">
+        {% if card.image %}
+          <div class="meck-hero-search__card-media">
+            <img class="meck-hero-search__card-img" src="{{ card.image.src }}" alt="{{ card.image.alt }}"{% if card.image.width %} width="{{ card.image.width }}"{% endif %}{% if card.image.height %} height="{{ card.image.height }}"{% endif %}{% if card.image.srcset %} srcset="{{ card.image.srcset }}" sizes="(min-width: 64em) 30rem, 100vw"{% endif %} decoding="async">
+          </div>
+        {% endif %}
+        <div class="meck-hero-search__card-body">
+          {% if card.tag %}
+            <p class="meck-hero-search__tag">{{ card.tag }}</p>
+          {% endif %}
+          <{{ card.heading_level }} id="{{ id }}-c" class="meck-hero-search__card-heading">{{ card.heading }}</{{ card.heading_level }}>
+          {% if card.body %}
+            <p class="meck-hero-search__card-text">{{ card.body }}</p>
+          {% endif %}
+          {% if card.button %}
+            <a class="meck-hero-search__card-button" href="{{ card.button.href }}"{% for k, v in card.button.attributes %} {{ k }}="{{ v }}"{% endfor %}>{{ card.button.text }}{% if card.button.suffix %}<span class="visually-hidden"> {{ card.button.suffix }}</span>{% endif %}<svg class="meck-hero-search__chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          {% endif %}
+        </div>
+      </article>
+    {% endif %}
+  </div>
+</section>

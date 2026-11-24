@@ -1,0 +1,89 @@
+meck_typography.overview:
+  path: '/admin/config/mecknc/typography'
+  defaults:
+    _form: '\Drupal\meck_typography\Form\OverviewForm'
+    _title: 'MeckNC Typography'
+  requirements:
+    _permission: 'administer meck typography'
+  options:
+    _admin_route: TRUE
+
+meck_typography.settings:
+  path: '/admin/config/mecknc/typography/settings'
+  defaults:
+    _form: '\Drupal\meck_typography\Form\SettingsForm'
+    _title: 'Site token overrides'
+  requirements:
+    _permission: 'administer meck typography'
+  options:
+    _admin_route: TRUE
+
+meck_typography.tokens:
+  path: '/admin/config/mecknc/typography/tokens'
+  defaults:
+    _controller: '\Drupal\meck_typography\Controller\TokensController::page'
+    _title: 'Typography tokens'
+  requirements:
+    _permission: 'administer meck typography'
+  options:
+    _admin_route: TRUE
+
+entity.meck_font.add_form:
+  path: '/admin/config/mecknc/typography/font/add'
+  defaults:
+    _entity_form: 'meck_font.add'
+    _title: 'Add font'
+  requirements:
+    _entity_create_access: 'meck_font'
+  options:
+    _admin_route: TRUE
+
+entity.meck_font.edit_form:
+  path: '/admin/config/mecknc/typography/font/{meck_font}'
+  defaults:
+    _entity_form: 'meck_font.edit'
+    _title_callback: '\Drupal\Core\Entity\Controller\EntityController::editTitle'
+  requirements:
+    _entity_access: 'meck_font.update'
+  options:
+    _admin_route: TRUE
+
+entity.meck_type_style.add_form:
+  path: '/admin/config/mecknc/typography/style/add'
+  defaults:
+    _entity_form: 'meck_type_style.add'
+    _title: 'Add style'
+  requirements:
+    _entity_create_access: 'meck_type_style'
+  options:
+    _admin_route: TRUE
+
+entity.meck_type_style.edit_form:
+  path: '/admin/config/mecknc/typography/style/{meck_type_style}'
+  defaults:
+    _entity_form: 'meck_type_style.edit'
+    _title_callback: '\Drupal\Core\Entity\Controller\EntityController::editTitle'
+  requirements:
+    _entity_access: 'meck_type_style.update'
+  options:
+    _admin_route: TRUE
+
+meck_typography.export:
+  path: '/admin/config/mecknc/typography/export'
+  defaults:
+    _form: '\Drupal\meck_typography\Form\ExportForm'
+    _title: 'Export typography (JSON)'
+  requirements:
+    _permission: 'administer meck typography'
+  options:
+    _admin_route: TRUE
+
+meck_typography.import:
+  path: '/admin/config/mecknc/typography/import'
+  defaults:
+    _form: '\Drupal\meck_typography\Form\ImportForm'
+    _title: 'Import typography (JSON)'
+  requirements:
+    _permission: 'administer meck typography'
+  options:
+    _admin_route: TRUE

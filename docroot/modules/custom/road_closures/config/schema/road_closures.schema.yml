@@ -1,0 +1,141 @@
+road_closures.data:
+  type: mapping
+  label: 'Road closures'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    intro:
+      type: text
+      label: 'Intro (optional)'
+    map_image:
+      type: string
+      label: 'Map image (optional)'
+    map_alt:
+      type: string
+      label: 'Alternative text (media, decorative or custom)'
+    map_alt_text:
+      type: label
+      label: 'Alt text for this block'
+    map_show:
+      type: string
+      label: 'Map'
+    map_caption:
+      type: label
+      label: 'Map caption'
+    show_legend:
+      type: boolean
+      label: 'Show legend'
+    hide_ended:
+      type: boolean
+      label: 'Hide closures after their end date'
+    sort:
+      type: string
+      label: 'Order'
+    empty_text:
+      type: text
+      label: 'When there are no closures'
+    background:
+      type: string
+      label: 'Background'
+    items:
+      type: sequence
+      label: 'Closures and projects'
+      sequence:
+        type: road_closures.items_item
+
+road_closures.items_item:
+  type: mapping
+  label: 'Closure'
+  mapping:
+    location:
+      type: label
+      label: 'Location'
+    status:
+      type: string
+      label: 'Status'
+    project:
+      type: label
+      label: 'Project (optional)'
+    start:
+      type: string
+      label: 'Start date (optional)'
+    end:
+      type: string
+      label: 'End date (optional)'
+    detour:
+      type: text
+      label: 'Detour and details (optional)'
+    link_text:
+      type: label
+      label: 'Link text (optional)'
+    link_url:
+      type: string
+      label: 'Link (optional)'
+    lat:
+      type: label
+      label: 'Latitude (optional)'
+    lng:
+      type: label
+      label: 'Longitude (optional)'
+    pin_x:
+      type: string
+      label: 'Pin position on the map image: across (%)'
+    pin_y:
+      type: string
+      label: 'Pin position on the map image: down (%)'
+
+block.settings.road_closures:
+  type: block_settings
+  label: 'Road closures block'
+  mapping:
+    data:
+      type: road_closures.data
+      label: 'Settings'
+
+# Title settings (HeadingSettingsTrait): the same keys sit in road_closures.data.
+road_closures.heading_settings:
+  type: mapping
+  label: 'Title settings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+
+road_closures.settings:
+  type: config_object
+  label: 'Road closures settings'
+  mapping:
+    picker_browser:
+      type: string
+      label: 'Entity browser used by the map image picker'

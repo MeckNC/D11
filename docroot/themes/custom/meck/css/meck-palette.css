@@ -1,0 +1,114 @@
+/**
+ * @file
+ * MeckNC Colors palette for the Mecklenburg theme (plain CSS, no build).
+ *
+ * Each theme color name is a CSS variable that reads the MeckNC Colors token
+ * (--meck-county-2020-*, printed by the meck_colors module on every page) and
+ * falls back to today's hex, so the site looks the same with or without
+ * meck_colors. The background (bg-meckco-*) and heading highlight
+ * (.meckco-highlight.*) classes are repeated here on those variables, so a
+ * color changed on the MeckNC Colors page reaches the theme without a
+ * yarn build. Loaded after meck/global, same selectors, same values today.
+ *
+ * text-color-black highlight is new: components save "text-color-black" for
+ * a Black heading highlight, which dist/style.css only styled as
+ * text-color-cool-black.
+ */
+
+:root {
+  --meck-primary-color-purple: var(--meck-county-2020-purple, #211746);
+  --meck-primary-color-teal: var(--meck-county-2020-teal, #00768a);
+  --meck-primary-color-poppy-red: var(--meck-county-2020-poppy-red, #ef3e3d);
+  --meck-primary-color-poppy-red-adjusted: var(--meck-county-2020-poppy-red-adjusted, #d93838);
+  --meck-secondary-color-logo-blue: var(--meck-county-2020-logo-blue, #001e62);
+  --meck-secondary-color-blue: var(--meck-county-2020-blue, #5aa3d2);
+  --meck-secondary-color-gold: var(--meck-county-2020-gold, #c1962e);
+  --meck-secondary-color-green: var(--meck-county-2020-green, #b0d239);
+  --meck-secondary-color-cool-gray: var(--meck-county-2020-cool-grey, #a1a1a4);
+  --meck-text-color-black: var(--meck-county-2020-black, #333333);
+  --meck-text-color-cool-black: var(--meck-county-2020-black, #333333);
+  --meck-text-color-adjusted-cool-gray: var(--meck-county-2020-dark-grey, #5d594d);
+  --meck-text-color-white: var(--meck-county-2020-white, #ffffff);
+  --meck-color-white: var(--meck-county-2020-white, #ffffff);
+  --meck-color-faded-purple: var(--meck-county-2020-faded-purple, #f5f5fa);
+  --meck-color-overlay-gray: var(--meck-county-2020-overlay-gray, #f5f5f6);
+}
+
+/* Section backgrounds. */
+.bg-meckco-primary-color-purple {
+  background-color: var(--meck-primary-color-purple);
+}
+.bg-meckco-primary-color-teal {
+  background-color: var(--meck-primary-color-teal);
+}
+.bg-meckco-primary-color-poppy-red {
+  background-color: var(--meck-primary-color-poppy-red);
+}
+.bg-meckco-primary-color-poppy-red-adjusted {
+  background-color: var(--meck-primary-color-poppy-red-adjusted);
+}
+.bg-meckco-secondary-color-logo-blue {
+  background-color: var(--meck-secondary-color-logo-blue);
+}
+.bg-meckco-secondary-color-blue {
+  background-color: var(--meck-secondary-color-blue);
+}
+.bg-meckco-secondary-color-cool-gray {
+  background-color: var(--meck-secondary-color-cool-gray);
+}
+.bg-meckco-secondary-color-gold {
+  background-color: var(--meck-secondary-color-gold);
+}
+.bg-meckco-secondary-color-green {
+  background-color: var(--meck-secondary-color-green);
+}
+.bg-meckco-color-white {
+  background-color: var(--meck-color-white);
+}
+.bg-meckco-color-overlay-gray {
+  background-color: var(--meck-color-overlay-gray);
+}
+.bg-meckco-color-faded-purple {
+  background-color: var(--meck-color-faded-purple);
+}
+
+/* Heading highlight bar. */
+.meckco-highlight.primary-color-teal::before {
+  background-color: var(--meck-primary-color-teal);
+}
+.meckco-highlight.primary-color-purple::before {
+  background-color: var(--meck-primary-color-purple);
+}
+.meckco-highlight.primary-color-poppy-red::before {
+  background-color: var(--meck-primary-color-poppy-red);
+}
+.meckco-highlight.primary-color-poppy-red-adjusted::before {
+  background-color: var(--meck-primary-color-poppy-red-adjusted);
+}
+.meckco-highlight.secondary-color-cool-gray::before {
+  background-color: var(--meck-secondary-color-cool-gray);
+}
+.meckco-highlight.secondary-color-gold::before {
+  background-color: var(--meck-secondary-color-gold);
+}
+.meckco-highlight.secondary-color-blue::before {
+  background-color: var(--meck-secondary-color-blue);
+}
+.meckco-highlight.secondary-color-green::before {
+  background-color: var(--meck-secondary-color-green);
+}
+.meckco-highlight.secondary-color-logo-blue::before {
+  background-color: var(--meck-secondary-color-logo-blue);
+}
+.meckco-highlight.text-color-cool-black::before {
+  background-color: var(--meck-text-color-cool-black);
+}
+.meckco-highlight.text-color-black::before {
+  background-color: var(--meck-text-color-black);
+}
+.meckco-highlight.text-color-white::before {
+  background-color: var(--meck-text-color-white);
+}
+.meckco-highlight.text-color-adjusted-cool-gray::before {
+  background-color: var(--meck-text-color-adjusted-cool-gray);
+}

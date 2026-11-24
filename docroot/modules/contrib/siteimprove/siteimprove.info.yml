@@ -1,0 +1,13 @@
+name: Siteimprove.ai Plugin
+type: module
+description: 'Siteimprove.ai allows users to continuously test, fix and optimize their work through actionable content and analytics insights.'
+core_version_requirement: ^10.2 || ^11
+dependencies:
+  - js_cookie:js_cookie
+package: Siteimprove.ai
+configure: siteimprove.settings_form
+
+# Information added by Drupal.org packaging script on 2026-05-29
+version: '3.0.5'
+project: 'siteimprove'
+datestamp: 1780054028

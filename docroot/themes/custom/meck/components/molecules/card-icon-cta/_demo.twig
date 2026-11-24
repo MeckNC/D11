@@ -1,0 +1,50 @@
+{% extends "@templates/section/card-container/card-container.html.twig" %}
+
+{% set row_two = [] %}
+{% for i in 1..2 %}
+  {% set c %}
+    {% include "@molecules/card-icon-cta/card-icon-cta.twig" with {
+      icon: {
+        faIcon: 'drafting-compass',
+        faStyle: 'light',
+        color: 'primary-color-purple',
+      },
+      cardText: 'Log in to your Hownowner Dashboard',
+      button: {
+        link: {
+          url: '#',
+          title: 'Join Us',
+        }
+      }} only %}
+  {% endset %}
+  {% set row_two = row_two|merge([c]) %}
+{% endfor %}
+
+{% set c %}
+  {% include "@molecules/card-icon-cta/card-icon-cta.twig" with {
+    icon: {
+      faIcon: 'drafting-compass',
+      faStyle: 'light',
+      color: 'primary-color-purple',
+    },
+    cardText: 'Log in to your Electronic Plan Management',
+    button: {
+      link: {
+        url: '#',
+        title: 'Join Us',
+      }
+    }} only %}
+{% endset %}
+{% set row_two = row_two|merge([c]) %}
+
+{% set row_three = [] %}
+
+{% set region_attributes = {
+  'row_two': create_attribute(),
+  'row_three': create_attribute(),
+} %}
+
+{% set content = {
+  'row_two': row_two,
+  'row_three': row_three,
+} %}

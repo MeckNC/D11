@@ -1,0 +1,40 @@
+/* Use the navbar inset within the available page canvas. */
+h1.meck-title-band.meck-title-band,
+.meck-node-title.meck-title-band {
+  --meck-title-band-default-gutter: 1rem;
+  --meck-title-band-gutter: var(--meck-navbar-gutter, var(--meck-title-band-default-gutter));
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: max(
+    var(--meck-title-band-gutter),
+    calc((100% - var(--meck-navbar-max-width, 90rem)) / 2 + var(--meck-title-band-gutter))
+  );
+  text-align: start;
+  color: var(--meck-title-band-foreground);
+  background-color: var(--meck-title-band-background);
+}
+
+/* Override the theme's direct title color, including heading-only bands. */
+.meck-node-title h1.meck-page-title.meck-title-band,
+h1.meck-page-title.meck-title-band,
+.meck-node-title.meck-title-band .meck-page-title,
+.meck-node-title.meck-title-band .meck-node-title__summary {
+  color: var(--meck-title-band-foreground);
+}
+
+.meck-node-title.meck-title-band {
+  padding-block: 1.125rem;
+}
+
+@media (min-width: 1024px) {
+  h1.meck-title-band.meck-title-band,
+  .meck-node-title.meck-title-band {
+    --meck-title-band-default-gutter: 2rem;
+  }
+
+  .meck-node-title.meck-title-band {
+    padding-block: 1.875rem;
+  }
+}

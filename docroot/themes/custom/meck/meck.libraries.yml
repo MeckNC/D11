@@ -1,0 +1,103 @@
+global:
+  css:
+    theme:
+      dist/style.css: {}
+  dependencies:
+    - core/drupal
+    - core/once
+card-js:
+  js:
+    /libraries/accessible-slick/slick/slick.min.js: {}
+    dist/js/templates/section/card-container/card-container.js: {}
+  dependencies:
+  - core/jquery
+
+ckeditor_responsive_table_styling:
+  version: VERSION
+  js:
+    js/responsive-table-styling.js: {}
+  dependencies:
+  - core/drupalSettings
+  - core/jquery
+  - core/drupal
+  - core/once
+
+services-search:
+  js:
+    components/molecules/forms/services-search/services-search.js: {}
+  dependencies:
+  - core/drupal
+  - core/once
+  - core/jquery
+parks-search:
+  js:
+    components/molecules/forms/parks-search/parks-search.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - core/jquery
+
+services-search-results:
+  js:
+    components/organisms/services-search-results/services-search-results.js: {}
+  dependencies:
+  - core/drupal
+  - core/once
+  - core/jquery
+
+parks-search-results:
+  js:
+    components/organisms/parks-search-results/parks-search-results.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - core/jquery
+
+footer-v2:
+  js:
+    components/organisms/footer-v2/footer-v2.js: {}
+  dependencies:
+  - core/drupal
+  - core/once
+
+megamenu-levels:
+  js:
+    components/organisms/header/header-megamenu.js: {}
+  dependencies:
+  - core/drupal
+  - core/once
+
+card-icon-tabs:
+  js:
+    components/molecules/card-icon-tabs/card-icon-tabs.js: {}
+  dependencies:
+  - core/drupal
+  - core/once
+
+# Font Awesome Pro 7, web-font (CSS) method. Files are copied from the
+# @fortawesome/fontawesome-pro npm package into dist/fontawesome/ at build time
+# (webpack/plugins/FontAwesomeAssetsWebpackPlugin.js). No Kit or CDN.
+icon-fa:
+  version: VERSION
+  css:
+    component:
+      dist/fontawesome/css/fontawesome.min.css: { minified: true }
+      dist/fontawesome/css/solid.min.css: { minified: true }
+      dist/fontawesome/css/regular.min.css: { minified: true }
+      dist/fontawesome/css/light.min.css: { minified: true }
+      dist/fontawesome/css/thin.min.css: { minified: true }
+      dist/fontawesome/css/duotone.min.css: { minified: true }
+      dist/fontawesome/css/brands.min.css: { minified: true }
+
+# icon-fa-v2 has no Font Awesome code of its own; it reuses meck/icon-fa so the
+# icon set is only downloaded once per page. (Its JS file is also registered
+# automatically by meck_library_info_build().)
+icon-fa-v2:
+  version: VERSION
+  dependencies:
+    - meck/icon-fa
+
+palette:
+  css:
+    theme:
+      css/meck-palette.css: {}

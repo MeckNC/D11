@@ -1,0 +1,15 @@
+<div class="card-icon-list">
+  <div class="card-icon-list__card">
+    <div class="card-icon-list__card-header">
+      {% include '@atoms/subheading/subheading.twig' with {heading: heading|default('3'), displayHeading: displayHeading|default('5'), text: iconTitle} only %}
+    </div>
+    <div class="card-icon-list__card-body">
+      {% for value in icons %}
+        <div class="card-icon-list__card-body--item">
+          {% include '@atoms/icon/icon-fa/icon-fa.twig' with value.icon only %}
+          {% include '@atoms/text/text.twig' with {text: value.details} only %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>

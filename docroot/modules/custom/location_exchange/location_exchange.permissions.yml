@@ -1,0 +1,4 @@
+administer location exchange:
+  title: 'Import/export location datasets'
+  description: 'Download potentially unpublished location content and explicitly apply reviewed location imports. Existing target edit permissions are also required.'
+  restrict access: true

@@ -1,0 +1,19 @@
+<div class="icon-with-list bg-meckco-color-white">
+  <div class="icon-with-list--content">
+      <div class="icon-with-list__card">
+        <div class="icon-with-list__card-icon meckco-highlight {{ highlight }}">
+          {% include '@atoms/icon/icon-fa/icon-fa.twig' with icon only %}
+        </div>
+        <div class="icon-with-list__card-body">
+          {% include '@atoms/subheading/subheading.twig' with {heading: 3, displayHeading: 5, text: title, classNames:'usa-accordion__heading'} only %}
+        </div>
+        <div class="usa-accordion__content usa-prose">
+          <ul class="usa-list usa-list--unstyled">
+            {% for subLink in links %}
+              <li>{% include '@atoms/link/link.twig' with subLink.link only %}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+  </div>
+</div>

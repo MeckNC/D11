@@ -1,0 +1,62 @@
+.grid-container.meckco-site-search {
+  .grid-row {
+    justify-content: center;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .meckco-site-search-wrapper {
+    border-radius: radius(1.5);
+    padding: px-to-rem(20) px-to-rem(32) px-to-rem(32) px-to-rem(32) !important;
+
+    h2 {
+      text-align: center;
+    }
+
+    form#views-exposed-form-search-page-3 {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      margin-top: px-to-rem(16);
+      font-family: family('body');
+
+      div.form-item-keyword {
+        width: 100%;
+        border: none;
+        display: inline-block;
+
+        input {
+          width: 100%;
+          border: none;
+          border-radius: radius('md');
+          display: inline-block;
+          padding: px-to-rem(20);
+          font-size: font-size('body', 'xl');
+          font-family: family('body');
+          &:focus {
+            outline: none;
+          }
+        }
+      }
+
+      div.form-actions {
+        display: inline-block;
+        margin-left: px-to-rem(-60);
+        input.meckco-search-button {
+          text-indent: -9999px;
+          height: px-to-rem(38);
+          width: px-to-rem(38);
+          background-size: px-to-rem(38);
+          @include add-background-svg("usa-icons/search");
+          @include svg-img-filter--poppy-red;
+          background-color: transparent;
+          border-radius: 0;
+
+          &:focus {
+            filter: none;
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{% extends '@templates/section/one/_one.twig' %}
+
+{% block column_one_content %}
+  {{ attach_library('meck/breadcrumb') }}
+  <nav class="usa-breadcrumb" aria-label="Breadcrumbs">
+        <ol class="usa-breadcrumb__list">
+          {% for item in items %}
+            {% if item.text or item.title %}
+              <li class="usa-breadcrumb__list-item {{loop.last ? 'usa-current'}}" {{ loop.last ? 'aria-current=page'}}>
+                {% if item.url %}
+                  {% include "@atoms/link/text-link/text-link.twig" with {
+                    link:{
+                      title: item.text,
+                      url: item.url},
+                    isBreadcrumbLink: true,
+                  } only %}
+                {% else %}
+                  {{ item.text }}
+                {% endif %}
+              </li>
+            {% endif %}
+          {% endfor %}
+        </ol>
+      </nav>
+{% endblock %}

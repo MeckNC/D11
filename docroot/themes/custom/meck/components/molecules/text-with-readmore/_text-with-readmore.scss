@@ -1,0 +1,29 @@
+.text-with-readmore {
+  display: flex;
+  justify-content: center;
+
+  &__header {
+    &-title {
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+
+    &.meckco-show-more-wrapper {
+      .meckco-show-more {
+        @include at-media-max(desktop) {
+          display: flex;
+        }
+      }
+    }
+  }
+
+  &-align__ {
+    &left {
+      text-align: left;
+    }
+
+    &center {
+      text-align: center;
+    }
+  }
+}

@@ -1,0 +1,13 @@
+miniorange_oauth_client_license_key: null
+miniorange_oauth_client_customer_id: ''
+miniorange_oauth_client_customer_admin_token: ''
+miniorange_oauth_client_customer_api_key: ''
+miniorange_oauth_client_force_auth: false
+miniorange_oauth_client_enable_backdoor: false
+miniorange_oauth_client_default_relaystate: ''
+miniorange_oauth_client_logout_url: ''
+miniorange_oauth_client_status: ''
+miniorange_oauth_client_customer_admin_phone: null
+miniorange_oauth_client_tx_id: null
+miniorange_oauth_client_auto_redirect_to_idp: false
+miniorange_oauth_client_base_url_checkbox: ''

@@ -1,0 +1,72 @@
+/**
+ * @file
+ * Row alignment (1.5.2), chosen per row in the builder.
+ *
+ * No class means the theme's alignment (cells: start, top). In stacked mode
+ * (small screens) each row is a card with labels above the values, so body
+ * cells go back to start alignment there to stay readable.
+ */
+.rtb .rtb__cell--align-left {
+  text-align: left;
+}
+.rtb .rtb__cell--align-center {
+  text-align: center;
+}
+.rtb .rtb__cell--align-right {
+  text-align: right;
+}
+.rtb .rtb__cell--valign-top {
+  vertical-align: top;
+}
+.rtb .rtb__cell--valign-middle {
+  vertical-align: middle;
+}
+.rtb .rtb__cell--valign-bottom {
+  vertical-align: bottom;
+}
+@container rtb (max-width: 479.98px) {
+  .rtb--stack.rtb--bp-480 .rtb__body .rtb__cell[class*="rtb__cell--align-"] {
+    text-align: start;
+  }
+}
+@container rtb (max-width: 639.98px) {
+  .rtb--stack.rtb--bp-640 .rtb__body .rtb__cell[class*="rtb__cell--align-"] {
+    text-align: start;
+  }
+}
+@container rtb (max-width: 767.98px) {
+  .rtb--stack.rtb--bp-768 .rtb__body .rtb__cell[class*="rtb__cell--align-"] {
+    text-align: start;
+  }
+}
+@container rtb (max-width: 1023.98px) {
+  .rtb--stack.rtb--bp-1024 .rtb__body .rtb__cell[class*="rtb__cell--align-"] {
+    text-align: start;
+  }
+}
+@supports not (container-type: inline-size) {
+  @media (max-width: 479.98px) {
+    .rtb--stack.rtb--bp-480 .rtb__body .rtb__cell[class*="rtb__cell--align-"] {
+      text-align: start;
+    }
+  }
+  @media (max-width: 639.98px) {
+    .rtb--stack.rtb--bp-640 .rtb__body .rtb__cell[class*="rtb__cell--align-"] {
+      text-align: start;
+    }
+  }
+  @media (max-width: 767.98px) {
+    .rtb--stack.rtb--bp-768 .rtb__body .rtb__cell[class*="rtb__cell--align-"] {
+      text-align: start;
+    }
+  }
+  @media (max-width: 1023.98px) {
+    .rtb--stack.rtb--bp-1024 .rtb__body .rtb__cell[class*="rtb__cell--align-"] {
+      text-align: start;
+    }
+  }
+}
+/* Custom breakpoint: .rtb--narrow is set by responsive-table.js. */
+.rtb--stack.rtb--narrow .rtb__body .rtb__cell[class*="rtb__cell--align-"] {
+  text-align: start;
+}

@@ -1,0 +1,12 @@
+feed_url: ''
+timeout: 5
+cache_ttl: 900
+json_items: jobs
+fields:
+  title: title
+  url: link
+  department: department
+  salary: salary
+  closes: closes
+  type: type
+  description: description

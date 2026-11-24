@@ -1,0 +1,7 @@
+<div class="meckco-header-mega-menu-promo">
+  {% if image %}
+    {% set image = image.0 ? image|merge({rendered: image.0}) : image %}
+    {% include '@atoms/image/image.twig' with image only %}
+  {% endif %}
+  {% include '@atoms/text/text.twig' with {text: text} only %}
+</div>

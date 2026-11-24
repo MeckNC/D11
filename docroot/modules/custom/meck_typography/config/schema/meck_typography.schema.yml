@@ -1,0 +1,149 @@
+meck_typography.settings:
+  type: config_object
+  label: 'MeckNC Typography settings'
+  mapping:
+    attach_tokens:
+      type: boolean
+      label: 'Attach typography token CSS (variables only) on every page'
+    load_fonts:
+      type: boolean
+      label: 'Load fonts on the public site (Google Fonts)'
+    semantic_overrides:
+      type: sequence
+      label: 'Per-site semantic overrides'
+      sequence:
+        type: string
+        label: 'CSS value'
+
+meck_typography.font.*:
+  type: config_entity
+  label: 'Font family'
+  mapping:
+    id:
+      type: string
+      label: 'ID'
+    label:
+      type: required_label
+      label: 'Name'
+    family:
+      type: string
+      label: 'CSS font-family name'
+    stack:
+      type: string
+      label: 'CSS font-family stack'
+    source:
+      type: string
+      label: 'Source'
+    google_family:
+      type: string
+      label: 'Google Fonts family'
+    font_weights:
+      type: sequence
+      label: 'Offered weights'
+      sequence:
+        type: integer
+        label: 'Weight'
+    font_styles:
+      type: sequence
+      label: 'Offered styles'
+      sequence:
+        type: string
+        label: 'Style'
+    weight:
+      type: weight
+      label: 'Weight'
+    hidden:
+      type: boolean
+      label: 'Hidden'
+    note:
+      type: text
+      label: 'Source note'
+
+meck_typography.style.*:
+  type: config_entity
+  label: 'Typography style'
+  mapping:
+    id:
+      type: string
+      label: 'ID'
+    label:
+      type: required_label
+      label: 'Name'
+    element:
+      type: string
+      label: 'Element'
+    font:
+      type: string
+      label: 'Font'
+    font_weight:
+      type: integer
+      label: 'Font weight'
+    font_style:
+      type: string
+      label: 'Font style'
+    text_transform:
+      type: string
+      label: 'Text transform'
+    text_decoration:
+      type: string
+      label: 'Text decoration'
+    letter_spacing:
+      type: string
+      label: 'Letter spacing'
+    size_desktop:
+      type: string
+      label: 'Desktop size'
+    size_mobile:
+      type: string
+      label: 'Mobile size'
+    line_height_desktop:
+      type: string
+      label: 'Desktop line height'
+    line_height_mobile:
+      type: string
+      label: 'Mobile line height'
+    color:
+      type: string
+      label: 'Color'
+    color_token:
+      type: string
+      label: 'Color token name'
+    spacing_before:
+      type: string
+      label: 'Spacing before'
+    spacing_after:
+      type: string
+      label: 'Spacing after'
+    max_width:
+      type: string
+      label: 'Max width'
+    list_indent:
+      type: string
+      label: 'List indent'
+    list_marker:
+      type: string
+      label: 'List marker'
+    border:
+      type: string
+      label: 'Border'
+    padding:
+      type: string
+      label: 'Padding'
+    focus_outline:
+      type: string
+      label: 'Focus outline'
+    background:
+      type: string
+      label: 'Background'
+    text_align:
+      type: string
+      label: 'Text align'
+    weight:
+      type: weight
+      label: 'Weight'
+    hidden:
+      type: boolean
+      label: 'Hidden'
+    note:
+      type: text
+      label: 'Source note'

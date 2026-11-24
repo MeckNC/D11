@@ -1,0 +1,105 @@
+_core:
+  default_config_hash: QfRxCsHzZ8_TOqax9jYAfQvj5Kq9Ve7vl4pVziKemhA
+source_lang: en
+widget_look: dropdown
+url_structure: none
+flag_size: '16'
+flag_style: 2d
+globe_size: '60'
+color_scheme: light
+alt_flags:
+  usa: 0
+  canada: 0
+  mexico: 0
+  argentina: 0
+  colombia: 0
+  brazil: 0
+  quebec: 0
+wrapper_selector: .gtranslate_wrapper
+float_position: bottom-left
+float_switcher_open_direction: top
+position: inline
+switcher_open_direction: bottom
+native_language_names: 1
+detect_browser_language: 0
+enable_cdn: 1
+add_new_line: 1
+select_language_label: 'Select Language'
+custom_domains: 0
+custom_domains_config: ''
+custom_css: ''
+languages:
+  en: en
+  ar: ar
+  bg: bg
+  zh-TW: zh-TW
+  hr: hr
+  cs: cs
+  da: da
+  nl: nl
+  fi: fi
+  fr: fr
+  de: de
+  el: el
+  hi: hi
+  it: it
+  ja: ja
+  ko: ko
+  'no': 'no'
+  pl: pl
+  pt: pt
+  ro: ro
+  ru: ru
+  es: es
+  sv: sv
+  ca: ca
+  tl: tl
+  iw: iw
+  id: id
+  lv: lv
+  lt: lt
+  sr: sr
+  sk: sk
+  sl: sl
+  uk: uk
+  vi: vi
+  sq: sq
+  et: et
+  hu: hu
+  th: th
+  tr: tr
+  fa: fa
+  af: af
+  sw: sw
+  cy: cy
+  be: be
+  is: is
+  yi: yi
+  hy: hy
+  az: az
+  eu: eu
+  ht: ht
+  ur: ur
+  bn: bn
+  bs: bs
+  ceb: ceb
+  eo: eo
+  gu: gu
+  hmn: hmn
+  km: km
+  lo: lo
+  ne: ne
+  pa: pa
+  so: so
+  ta: ta
+  te: te
+  yo: yo
+  zu: zu
+  my: my
+  am: am
+  co: co
+  haw: haw
+  ku: ku
+  xh: xh
+flag_languages:
+  en: en

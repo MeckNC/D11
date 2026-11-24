@@ -1,0 +1,51 @@
+{% import '@meck_uswds/chrome/icons.html.twig' as icons %}
+{% import '@meck_uswds/chrome/mega-links.html.twig' as menu %}
+{% set items = items|filter(item =>
+  item.title|render|striptags|trim|lower != 'home'
+  and not (item.url and item.url.routed and item.url.routeName == '<front>')
+) %}
+{% if items %}
+  <div class="meck-nav__list">
+    {% for item in items %}
+      {% if item.below %}
+        {% set panel_id = meck_county_nav_id ~ '-desktop-' ~ loop.index %}
+        <button type="button" class="meck-nav__toggle" aria-expanded="false" aria-controls="{{ panel_id }}" data-meck-nav-toggle>
+          {{ item.title == 'Residents' ? 'Resident'|t : item.title }}
+          {{ icons.chevron_down('meck-nav__chevron') }}
+        </button>
+        <div class="meck-dept-mega" id="{{ panel_id }}" hidden data-meck-county-mega>
+          {% include '@meck_uswds/chrome/mega-grid.html.twig' with {
+            department: false,
+            panel_id: panel_id,
+            label: item.title,
+            links: item.below,
+            root: item,
+            promo: item.promo|default(null),
+          } only %}
+        </div>
+      {% elseif menu.has_page(item.url)|trim %}
+        {{ menu.page_link(item, 'meck-nav__toggle') }}
+      {% else %}
+        <span class="meck-nav__toggle">{{ item.title }}</span>
+      {% endif %}
+    {% endfor %}
+  </div>
+  <div class="meck-nav__phone" data-meck-nav-phone>
+    {% for item in items %}
+      {% if item.below %}
+        {% set panel_id = meck_county_nav_id ~ '-phone-' ~ loop.index %}
+        <button type="button" class="meck-nav__toggle" aria-expanded="false" aria-controls="{{ panel_id }}" data-meck-nav-toggle>
+          <span>{{ item.title == 'Residents' ? 'Resident'|t : item.title }}</span>
+          {{ icons.chevron_down('meck-nav__chevron') }}
+        </button>
+        <div class="meck-nav__panel" id="{{ panel_id }}" hidden>
+          {{ menu.phone_list(item.below, item) }}
+        </div>
+      {% elseif menu.has_page(item.url)|trim %}
+        {{ menu.page_link(item, 'meck-nav__toggle') }}
+      {% else %}
+        <span class="meck-nav__toggle">{{ item.title }}</span>
+      {% endif %}
+    {% endfor %}
+  </div>
+{% endif %}

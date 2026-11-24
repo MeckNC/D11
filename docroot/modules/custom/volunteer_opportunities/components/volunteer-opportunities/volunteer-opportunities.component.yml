@@ -1,0 +1,28 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: 'Volunteer opportunities'
+status: stable
+description: 'Volunteer opportunity cards with category filter buttons, an announced count, spots left, and a waitlist button when full.'
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once
+props:
+  type: object
+  required: [id, cards]
+  properties:
+    id: { type: string }
+    title: { type: string }
+    title_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    heading_classes: { type: string }
+    sub_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    intro: { type: string }
+    background_class: { type: string }
+    accent: { type: string }
+    columns: { type: string }
+    chips: { type: array, description: 'key, label' }
+    filter_label: { type: string }
+    cards: { type: array, description: 'title, cat, category, department, summary, facts, last_day, spots, filled, full, button' }
+    today: { type: string }
+    hide_past: { type: boolean }
+    empty: { type: string }
+    bg_hex: { type: string }

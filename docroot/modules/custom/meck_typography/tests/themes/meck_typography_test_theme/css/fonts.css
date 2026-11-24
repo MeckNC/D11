@@ -1,0 +1,3 @@
+/* Like the meck theme's dist/style.css: Lato is self-hosted. */
+@font-face{font-family:Lato;font-style:normal;font-weight:400;src:url(../fonts/lato-regular.woff2) format("woff2")}
+@font-face{font-family:"Merriweather Web";font-style:normal;font-weight:400;src:url(../fonts/merriweather.woff2) format("woff2")}

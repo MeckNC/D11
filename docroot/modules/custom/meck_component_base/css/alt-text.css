@@ -1,0 +1,36 @@
+/**
+ * @file
+ * Live character warning under the shared alt-text field.
+ *
+ * Color #a01300 on #fff is about 8.1:1, well over WCAG 2.1 AA (4.5:1).
+ * A white background is set so a parent (the Layout Builder off-canvas
+ * tray) cannot wash the warning out.
+ */
+.meck-alt-length {
+  margin: 0.25rem 0 0;
+  color: #1b1b1b;
+}
+.meck-alt-length:empty {
+  margin: 0;
+  height: 0;
+  overflow: hidden;
+}
+.meck-alt-length--over {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0.25rem 0 0;
+  padding: 0.15rem 0.25rem;
+  color: #a01300;
+  font-weight: 700;
+  background: #fff;
+}
+
+/* The Layout Builder tray resets inherited colors. */
+#drupal-off-canvas-wrapper .meck-alt-length--over,
+#drupal-off-canvas-wrapper .meck-alt-length {
+  color: #1b1b1b;
+  background: #fff;
+}
+#drupal-off-canvas-wrapper .meck-alt-length--over {
+  color: #a01300;
+}

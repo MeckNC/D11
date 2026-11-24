@@ -1,0 +1,11 @@
+How to use the MeckNC Typography, Export tab
+
+1. The Export tab
+Hi there. The Export tab saves all of the fonts and text styles on this site as one file. Use it as a backup, or to copy them to another site.
+
+2. What the file holds
+The table shows what goes in the file: the font families, the text styles, and the site settings.
+
+3. Download
+Choose Download JSON file. Downloading doesn't change anything on this site. Keep the file somewhere safe. That's all there is to it.
+

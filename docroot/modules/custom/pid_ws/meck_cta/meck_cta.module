@@ -1,0 +1,20 @@
+<?php
+
+/**
+ * @file
+ * CTA cards: call-to-action cards in 1, 2 or 3 columns.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Routing\RouteMatchInterface;
+
+/**
+ * Implements hook_help().
+ */
+function meck_cta_help($route_name, RouteMatchInterface $route_match) {
+  if ($route_name === 'help.page.meck_cta') {
+    return '<p>' . t('CTA cards is one Layout Builder block: 1, 2 or 3 columns of cards, each with a Font Awesome icon, a heading, short text and a button. The whole card is one link. Pick the background, trim and button from MeckNC Colors; text is set to white or County black automatically so it is always readable. The block form has a "Watch how to update this component" video.') . '</p>';
+  }
+  return NULL;
+}

@@ -1,0 +1,229 @@
+@mixin hide-on-mobile {
+  display: none;
+  @include at-media("desktop") {
+    display: block;
+  }
+}
+
+@mixin hide-items($min) {
+  $next: calc(#{$min} + 1);
+  &-#{$min} > ul > li:nth-of-type(n+#{$next}) {
+    display: none;
+  }
+}
+
+@function cal-col-width($column-number) {
+  @if $column-number < 7 {
+    @if $column-number != 5 {
+      @return 12/($column-number);
+    } @else {
+      @return 3;
+    }
+  } @else {
+    @return 1;
+  }
+}
+
+.dialog-off-canvas-main-canvas {
+  & > .layout-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+
+    & > main {
+      flex-grow: 1;
+    }
+  }
+}
+
+div.content-attributes :first-child.usa-section {
+  padding-top: 0;
+  margin-top: 0;
+}
+
+.usa-section {
+  &.meckco-layout--column,
+  &.meckco-layout--full-width {
+    &:not([class*='meckco-section--spacing-outer']) {
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    &:not([class*='meckco-section--spacing-inner']) {
+      & .inner-children > *,
+      &.inner-children > * {
+        margin-top: 0;
+        margin-bottom: 0;
+      }
+    }
+  }
+}
+
+$mobile-sizes: (remove: 0, xs:units(2), sm:units(3), md:units(4), lg:units(4), xl:px-to-rem(36));
+$desktop-sizes: (remove: 0, xs:units(3), sm:px-to-rem(30), md:px-to-rem(36), lg:px-to-rem(46), xl:px-to-rem(60));
+
+@include at-media-max(desktop) {
+  @each $size, $value in $mobile-sizes {
+    .usa-section.meckco-section--spacing {
+      &-outer-#{$size} {
+        padding-top: $value;
+        padding-bottom: $value;
+
+        &:first-of-type {
+          margin-top: $value;
+        }
+
+        &:last-of-type {
+          margin-bottom: $value;
+        }
+      }
+
+      &-inner-#{$size} .inner-children > *,
+      &-inner-#{$size}.inner-children > *,
+      &-inner-#{$size}.inner-children > [class*='column-'] > *,
+      &-inner-#{$size} .inner-children > [class*='column-'] > * {
+        margin-top: $value *2;
+        margin-bottom: $value *2;
+
+        &:first-of-type {
+          margin-top: 0;
+        }
+
+        &:last-of-type {
+          margin-bottom: 0;
+        }
+
+        &.meckco-slick-slide-controls--mobile {
+          @if $value > 0.94 {
+            margin-top: -$value *2 !important;
+          }
+        }
+      }
+
+      // Inner spacing for multi column layout
+      &-inner-#{$size} .inner-children {
+        &:not(:first-of-type) {
+          margin-top: $value;
+        }
+
+        &:not(:last-of-type) {
+          margin-bottom: $value;
+        }
+      }
+    }
+  }
+}
+
+@include at-media(desktop) {
+  @each $size, $value in $desktop-sizes {
+    .usa-section.meckco-section--spacing {
+      &-outer-#{$size} {
+        padding-top: $value;
+        padding-bottom: $value;
+
+        &:first-of-type {
+          margin-top: $value;
+        }
+
+        &:last-of-type {
+          margin-bottom: $value;
+        }
+      }
+
+      &-inner-#{$size} .inner-children > *,
+      &-inner-#{$size}.inner-children > *,
+      &-inner-#{$size}.inner-children > [class*='column-'] > *,
+      &-inner-#{$size} .inner-children > [class*='column-'] > * {
+        margin-top: $value *2;
+        margin-bottom: $value *2;
+
+        &:first-child {
+          margin-top: 0;
+        }
+
+        &:last-child {
+          margin-bottom: 0;
+        }
+      }
+    }
+  }
+}
+
+$desktop-card-column-spacings: (1: 16, 2: 16, 3: 16, 4:16, 5: 16, 6:30, 7:48, 8:50, 9:50, 10:26, 11: 16, 12:0, 13: 10, 14:46, 16:16);
+$desktop-card-row-spacings: (1:16, 2: 30, 3: 20, 4:30, 5: 46, 6:16, 7: 27, 8:16, 9:16, 10:16, 11:41, 12:16, 13:16, 14:26, 16:16);
+$mobile-card-column-spacings: (2: 10, 3: 16, 4:10, 13:32, 14: 8);
+$mobile-card-row-spacings: (3: 16, 4: 16, 5: 16, 7: 12, 8:28, 9:28, 10: 14, 12:0, 13:16, 14:16, 16: 16);
+
+.meckco-card-container--body {
+  &.meckco-card__grid-spacing {
+    @include at-media(desktop) {
+      &-desktop {
+        @each $variant, $value in $desktop-card-column-spacings {
+          &-#{$variant} > ul.row-two-region {
+            margin-left: px-to-rem(-$value);
+            margin-right: px-to-rem(-$value);
+
+            > li {
+              padding-left: px-to-rem($value);
+              padding-right: px-to-rem($value);
+            }
+          }
+        }
+
+        @each $variant, $value in $desktop-card-row-spacings {
+          &-#{$variant} > ul.row-two-region {
+            > li {
+              padding-top: px-to-rem($value);
+              padding-bottom: px-to-rem($value);
+            }
+          }
+        }
+      }
+    }
+
+    @include at-media-max(desktop) {
+      &-mobile {
+        @each $variant, $value in $mobile-card-column-spacings {
+          &-#{$variant} > ul.row-two-region {
+            margin-left: px-to-rem(-$value);
+            margin-right: px-to-rem(-$value);
+
+            > li {
+              padding-left: px-to-rem($value);
+              padding-right: px-to-rem($value);
+            }
+          }
+        }
+
+        @each $variant, $value in $mobile-card-row-spacings {
+          &-#{$variant} > ul.row-two-region {
+            > li {
+              padding-top: px-to-rem($value);
+              padding-bottom: px-to-rem($value);
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+.meckco-main-content-container--with-sidebar {
+  padding-top: px-to-rem(8) !important;
+
+  .meckco-sidebar-col {
+    padding-bottom: px-to-rem(60);
+  }
+
+  .meckco-layout--full-width {
+    .column-one-region {
+      & > .grid-container,
+      & .text-banner > .grid-container {
+        @include at-media(desktop) {
+          padding-left: 0;
+          padding-right: 0;
+        }
+      }
+    }
+  }
+}

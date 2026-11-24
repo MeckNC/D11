@@ -1,0 +1,8 @@
+<div class="usa-sign-up">
+  {% include '@atoms/subheading/subheading.twig' with {heading:'2', text: 'Stay connected', classNames:'usa-sign-up__heading'} %}
+  <form class="usa-form">
+    {% include '@atoms/forms/form-element/form-label.twig' with {id:'email', text:'Your email address'} only %}
+    {% include '@atoms/forms/form-element/input-box.twig' with {id:'email',name:'email',type:'email'} only %}
+    {% include '@atoms/button/button.twig' with {text:'Sign up', type:'submit'} only %}
+  </form>
+</div>

@@ -1,0 +1,56 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck services hero
+status: stable
+group: Meck components
+description: A services heading with optional supporting text, action link and image.
+libraryDependencies:
+  - meck_services_hero/hero
+libraryOverrides:
+  dependencies:
+    - meck_services_hero/hero
+props:
+  type: object
+  properties:
+    eyebrow:
+      type: string
+      title: Eyebrow
+    headline:
+      type: string
+      title: Headline
+      pattern: '(.|\r?\n)*'
+      examples: ['Explore County services']
+    heading_tag:
+      type: string
+      title: Heading level
+      description: Use H1 only when the page title is hidden.
+      enum: [h1, h2]
+      meta:enum:
+        h1: H1
+        h2: H2
+      default: h2
+      examples: [h2]
+    lead:
+      type: string
+      title: Lead
+      pattern: '(.|\r?\n)*'
+      examples: ['Find programs and services in Mecklenburg County.']
+    link_url:
+      type: string
+      title: Link URL
+      format: uri-reference
+      x-allowed-schemes: [http, https, mailto, tel]
+    link_text:
+      type: string
+      title: Link text
+    icon:
+      type: string
+      title: Font Awesome icon
+      description: Enter a Font Awesome icon name. Leave blank to use the circle arrow.
+    image:
+      type: object
+      $ref: json-schema-definitions://canvas.module/image
+      title: Image
+    palette_style:
+      type: string
+      title: Meck palette style
+      description: Optional background and foreground custom properties using the Meck palette.

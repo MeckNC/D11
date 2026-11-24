@@ -1,0 +1,16 @@
+builder:
+  version: VERSION
+  css:
+    component:
+      css/builder.css: {}
+  js:
+    js/builder.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+button_fallback:
+  # Only attached when the active theme is not based on the meck theme.
+  version: VERSION
+  css:
+    theme:
+      css/button-fallback.css: {}

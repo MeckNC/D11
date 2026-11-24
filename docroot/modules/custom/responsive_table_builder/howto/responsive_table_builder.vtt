@@ -1,0 +1,156 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:03.332
+In the next couple of minutes,
+
+3
+00:00:03.332 --> 00:00:07.379
+I'll show you how to add a Responsive
+Table Builder table to a page,
+
+4
+00:00:07.379 --> 00:00:09.612
+fill it in, and check how it looks.
+
+5
+00:00:10.933 --> 00:00:14.552
+On the Layout tab, choose Add block where
+you want it to go.
+
+6
+00:00:14.752 --> 00:00:17.837
+Type Responsive Table Builder in the
+filter box,
+
+7
+00:00:17.837 --> 00:00:20.687
+and pick Responsive Table Builder (table).
+
+8
+00:00:22.067 --> 00:00:25.468
+Title and intro is already open at the
+top.
+
+9
+00:00:25.668 --> 00:00:29.072
+This example uses the heading Example
+hours table,
+
+10
+00:00:29.072 --> 00:00:31.606
+and keeps the heading level at H 2.
+
+11
+00:00:31.806 --> 00:00:35.566
+The Admin label is at the bottom of that
+group, already filled in.
+
+12
+00:00:36.933 --> 00:00:40.571
+Import from Excel or CSV is already open.
+
+13
+00:00:40.771 --> 00:00:44.386
+You can download a sample workbook, choose
+a file,
+
+14
+00:00:44.386 --> 00:00:47.429
+or paste cells, then preview and import.
+
+15
+00:00:47.629 --> 00:00:50.315
+This example types the cells instead.
+
+16
+00:00:51.667 --> 00:00:54.557
+Give the table a caption and a short
+description.
+
+17
+00:00:54.757 --> 00:00:56.819
+Top row is already headings.
+
+18
+00:00:57.019 --> 00:01:01.977
+Turn on First column is headings if the
+first column labels each row.
+
+19
+00:01:02.177 --> 00:01:04.460
+Header style stays at the theme default.
+
+20
+00:01:04.660 --> 00:01:06.331
+Then type the cells.
+
+21
+00:01:06.531 --> 00:01:09.536
+Add row and Add column grow the table.
+
+22
+00:01:10.867 --> 00:01:13.111
+Under Table size and Small screens,
+
+23
+00:01:13.111 --> 00:01:17.663
+you choose what happens when the table is
+narrower than the breakpoint:
+
+24
+00:01:17.663 --> 00:01:21.916
+stacked cards, which this example keeps,
+or a horizontal scroll.
+
+25
+00:01:22.116 --> 00:01:27.269
+The breakpoint stays at 640 pixels,
+measured on the table's column.
+
+26
+00:01:28.600 --> 00:01:31.221
+Then choose Add block, and check the
+preview.
+
+27
+00:01:31.421 --> 00:01:36.398
+You'll see the heading, the description, a
+caption, and the hours table.
+
+28
+00:01:37.600 --> 00:01:39.719
+When you're done, choose Save.
+
+29
+00:01:39.919 --> 00:01:42.707
+Saving the layout doesn't publish the
+page.
+
+30
+00:01:44.067 --> 00:01:45.491
+Now view the page.
+
+31
+00:01:45.691 --> 00:01:49.388
+Here's the table, with the heading, a
+description,
+
+32
+00:01:49.388 --> 00:01:54.048
+a bold caption, a teal header row, and a
+shaded first column.
+
+33
+00:01:54.248 --> 00:01:54.857
+That's it.
+
+34
+00:01:55.057 --> 00:01:58.045
+Your Responsive Table Builder table is
+ready.
+

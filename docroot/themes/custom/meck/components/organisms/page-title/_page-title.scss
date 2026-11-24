@@ -1,0 +1,53 @@
+.page-title {
+  border-radius: 12px;
+
+  &--heading {
+    padding-top: px-to-rem(60);
+    padding-bottom: px-to-rem(60);
+
+    @include at-media-max('desktop') {
+      padding-top: px-to-rem(32);
+      padding-bottom: px-to-rem(32);
+    }
+
+    h1 {
+      font-size: px-to-rem(36.8);
+      line-height: px-to-rem(41.6);
+      letter-spacing: 2.4px;
+      text-align: center;
+      margin: 0rem;
+      padding-left: px-to-rem(32);
+      padding-right: px-to-rem(32);
+      text-transform: none;
+
+      @include at-media-max('desktop') {
+        font-size: px-to-rem(28);
+        line-height: px-to-rem(36);
+        letter-spacing: 1.4px;
+        padding-left: px-to-rem(20);
+        padding-right: px-to-rem(20);
+      }
+    }
+    h2 {
+      font-family: Merriweather,Georgia,Cambria,Times New Roman,Times,serif;
+      letter-spacing: 2.4px;
+      text-align: center;
+      padding-left: px-to-rem(32);
+      padding-right: px-to-rem(32);
+      margin: 0;
+      font-size: px-to-rem(28);
+      line-height: px-to-rem(32);
+      font-weight: bold;
+
+      @include at-media-max('desktop') {
+        font-size: px-to-rem(15.5);
+        line-height: px-to-rem(36);
+        font-family: Merriweather,Georgia,Cambria,Times New Roman,Times,serif;
+        letter-spacing: 1.4px;
+        text-transform: uppercase;
+        padding-left: px-to-rem(20);
+        padding-right: px-to-rem(20);
+      }
+    }
+  }
+}

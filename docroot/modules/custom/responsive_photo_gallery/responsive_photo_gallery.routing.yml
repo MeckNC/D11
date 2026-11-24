@@ -1,0 +1,7 @@
+responsive_photo_gallery.settings:
+  path: '/admin/config/media/responsive-photo-gallery'
+  defaults:
+    _form: '\Drupal\responsive_photo_gallery\Form\SettingsForm'
+    _title: 'Responsive photo gallery'
+  requirements:
+    _permission: 'administer site configuration'

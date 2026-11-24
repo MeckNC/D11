@@ -1,0 +1,29 @@
+How to add and update the Responsive YouTube gallery component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add a Responsive YouTube gallery to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Responsive YouTube gallery in the filter box, and pick Responsive YouTube gallery.
+
+3. Title and intro
+Title and intro is already open at the top. This example uses the heading Example videos, and keeps the heading level at H 2.
+
+4. Video source and the notice
+Video source stays on Pick videos one by one. Length and the CC badge fill in only with a working YouTube API key. A note at the top of the form explains when YouTube can't be reached.
+
+5. Add two videos
+Add each video one by one. Paste the YouTube link, and type a title. That's what visitors and screen readers hear. This example adds two videos.
+
+6. Gallery settings
+Under Gallery settings, this example stays on a grid, and videos play in a dialog. Descriptions, length, and the CC label stay on, and tags stay off. Video titles stay at heading level 3, and captions turn on when a video starts.
+
+7. Add the block and check the preview
+Then choose Add block, and check the preview. You'll see the heading and two video thumbnails, each with a Play button, ready for a visitor to open.
+
+8. Save
+When you're done, choose Save. Saving the layout doesn't publish the page.
+
+9. Check the result
+Now view the page. Here's the gallery, with the heading and two videos, ready to play when a visitor chooses one. That's it. Your Responsive YouTube gallery is ready.
+

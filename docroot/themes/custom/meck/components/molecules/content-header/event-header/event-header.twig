@@ -1,0 +1,56 @@
+<div class="meckco-content-type-header meckco-content-type-header--event">
+  {% if image %}
+    {% set image = (image and image.0) ? image|merge({rendered: image.0}) : image %}
+    {% include '@atoms/image/image.twig' with image only %}
+  {% endif %}
+
+  {% include '@atoms/subheading/subheading.twig' with {heading:1, text: title, classNames: 'meckco-content-type-header-field meckco-content-type-header-field--title'} only %}
+
+  {% if category %}
+    <div class="meckco-content-type-header-field meckco-content-type-header-field--category">{{ category }}</div>
+  {% endif %}
+
+  {% if facilities %}
+    <div class="meckco-content-type-header-field meckco-content-type-header-field--facility">
+      <span class="facility-label">Facility: </span>
+      {% for item in facilities %}
+        {% if loop.index == 1 %}
+          <span>{{ item.facility }}</span>
+        {% else %}
+          <span>, {{ item.facility }}</span>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if location %}
+    {% set location = location %}
+    {% set location_url = 'https://www.google.com/maps/search/?api=1&query='~location %}
+    <div class="meckco-content-type-header-field meckco-content-type-header-field--location">
+      <span class="location-label">Location: </span>
+      {% include '@atoms/link/icon-link/icon-link.twig' with {
+        iconPosition: 'left',
+        icon: {
+          faIcon: 'location-dot',
+          faStyle: 'solid',
+        },
+        link: {
+          title: location,
+          url: location_url,
+        },
+      } only %}
+    </div>
+  {% endif %}
+
+  {% if datetime %}
+    <div class="meckco-content-type-header-field meckco-content-type-header-field--datetime">
+      {{ datetime }}
+    </div>
+  {% endif %}
+
+  {% if dateTimeDescription %}
+    <div class="meckco-content-type-header-field meckco-content-type-header-field--date-time-description">
+      {{ dateTimeDescription }}
+    </div>
+  {% endif %}
+</div>

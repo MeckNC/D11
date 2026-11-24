@@ -1,0 +1,37 @@
+{#
+/**
+ * @file
+ * One Figma event card (node 15:750). The JS Grid view builds the same markup.
+ *
+ * Every element comes from an existing Event field (see EventSource):
+ * image = field_image (only with "Display images"; no image, no area),
+ * title, date and time (field_event_datetime), and linked facilities
+ * (field_facility) followed by the address (field_event_address).
+ *
+ * Variables:
+ * - card: title, url, iso, date_text, time_text, facilities, address,
+ *   image (src, alt, width, height) or NULL.
+ * - level: heading level for the title (2-6).
+ * - icons: decorative Font Awesome webfont markup (aria-hidden).
+ */
+#}
+<article class="event-card{{ card.image ? ' event-card--has-image' }}">
+  {% if card.image %}
+    <div class="event-card__image"><img src="{{ card.image.src }}" alt="{{ card.image.alt }}" loading="lazy" decoding="async"{% if card.image.width %} width="{{ card.image.width }}"{% endif %}{% if card.image.height %} height="{{ card.image.height }}"{% endif %}></div>
+  {% endif %}
+  <h{{ level }} class="event-card__title"><a href="{{ card.url }}">{{ card.title }}</a></h{{ level }}>
+  {% if card.date_text %}
+    <p class="event-card__meta event-card__date">{{ icons.calendar }}<span><time datetime="{{ card.iso }}">{{ card.date_text }}</time></span></p>
+  {% endif %}
+  {% if card.time_text %}
+    <p class="event-card__meta event-card__time">{{ icons.clock }}<span>{{ card.time_text }}</span></p>
+  {% endif %}
+  {% if card.facilities or card.address %}
+    <p class="event-card__meta event-card__location">{{ icons.location }}<span>
+      {%- for facility in card.facilities -%}
+        <a href="{{ facility.url }}">{{ facility.title }}</a>{{ not loop.last or card.address ? ', ' }}
+      {%- endfor -%}
+      {{ card.address }}
+    </span></p>
+  {% endif %}
+</article>

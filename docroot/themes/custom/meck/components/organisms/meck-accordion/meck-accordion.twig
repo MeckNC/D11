@@ -1,0 +1,25 @@
+{% extends '@templates/section/one/_one.twig' %}
+
+{% block column_one_content %}
+  {{ attach_library('meck/accordion') }}
+  {% set accordion_id = header|clean_class~'-'~random(100,1000) %}
+  <div class="meckco-accordion">
+    <div class="desktop:grid-col-10 accordion-content">
+      <div class="accordion__header meckco-highlight {{ highlight }}">
+        {% include '@atoms/subheading/subheading.twig' with {heading: heading|default('3'), displayHeading: displayHeading|default('3'), text: header} only %}
+      </div>
+      <div class="usa-accordion" {{ multiselectable? 'aria-multiselectable="false"' }}>
+        {% for item in subitems %}
+          <h4 class="usa-accordion__heading">
+            <button class="usa-accordion__button" aria-controls={{ accordion_id }}-{{ loop.index }} >
+              {{ item.title }}
+            </button>
+          </h4>
+          <div id={{ accordion_id }}-{{ loop.index }} class="usa-accordion__content usa-prose" hidden>
+            {% include '@atoms/text/text.twig' with {text: item.text } only %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

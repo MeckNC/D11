@@ -1,0 +1,5 @@
+services:
+  acquia_contenthub_client_metadata_test.additional_client_metadata:
+    class: Drupal\acquia_contenthub_client_metadata_test\EventSubscriber\ClientMetaData\ClientMetaDataExtender
+    tags:
+      - { name: event_subscriber }

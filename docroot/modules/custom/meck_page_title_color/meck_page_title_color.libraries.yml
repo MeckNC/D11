@@ -1,0 +1,14 @@
+title:
+  version: 1.2.8
+  css:
+    theme:
+      css/title.css: {}
+  dependencies:
+    - meck_colors/tokens
+picker:
+  version: 1.0.0
+  css:
+    theme:
+      css/picker.css: {}
+  dependencies:
+    - meck_colors/picker

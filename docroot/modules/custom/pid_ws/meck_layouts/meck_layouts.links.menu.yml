@@ -1,0 +1,4 @@
+meck_layouts.settings:
+  title: 'Meck Layouts'
+  route_name: meck_layouts.settings
+  parent: system.themes_page

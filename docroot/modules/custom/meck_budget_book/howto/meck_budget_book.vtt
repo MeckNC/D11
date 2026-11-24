@@ -1,0 +1,142 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:05.965
+In the next couple of minutes, I'll show
+you how to add the Budget book to a page,
+
+3
+00:00:05.965 --> 00:00:08.001
+fill it in, and check how it looks.
+
+4
+00:00:09.333 --> 00:00:12.952
+On the Layout tab, choose Add block where
+you want it to go.
+
+5
+00:00:13.152 --> 00:00:17.993
+Type Budget book in the filter box, and
+pick Budget book, not Budget book part.
+
+6
+00:00:19.333 --> 00:00:21.664
+This module has three blocks.
+
+7
+00:00:21.864 --> 00:00:26.819
+Budget book is the full book; Budget book
+part places one chapter,
+
+8
+00:00:26.819 --> 00:00:31.324
+table, or agency; and Department budget
+places one agency.
+
+9
+00:00:31.524 --> 00:00:33.960
+This video is for the full Budget book.
+
+10
+00:00:34.160 --> 00:00:37.802
+The first field is Admin label, editors
+only.
+
+11
+00:00:38.002 --> 00:00:40.790
+Leave Fiscal year on newest published
+year,
+
+12
+00:00:40.790 --> 00:00:45.220
+so it updates when you publish a new year,
+or lock it to one year.
+
+13
+00:00:45.420 --> 00:00:50.777
+Show the book title prints a heading like
+FY2027 Adopted Budget.
+
+14
+00:00:50.977 --> 00:00:55.865
+Keep heading level at H2 unless this book
+title should be the page title,
+
+15
+00:00:55.865 --> 00:01:01.506
+and leave Show data download links on so a
+download section appears at the bottom.
+
+16
+00:01:02.867 --> 00:01:06.044
+If you ever need only one chapter or one
+agency,
+
+17
+00:01:06.044 --> 00:01:10.365
+that's the Budget book part or Department
+budget block instead.
+
+18
+00:01:10.565 --> 00:01:14.825
+Those have their own Page, Show, Year, or
+Department fields.
+
+19
+00:01:15.025 --> 00:01:19.891
+The figures themselves are imported under
+Annual budget, not in this form.
+
+20
+00:01:20.091 --> 00:01:25.030
+Collapsible and Hide this component from
+visitors stay at their defaults.
+
+21
+00:01:26.400 --> 00:01:29.982
+When you're done, choose Add block, and
+check the preview.
+
+22
+00:01:30.182 --> 00:01:34.139
+The FY2027 Adopted Budget appears on the
+layout,
+
+23
+00:01:34.139 --> 00:01:37.505
+with the contents list and key figures.
+
+24
+00:01:38.867 --> 00:01:40.492
+Then choose Save.
+
+25
+00:01:40.692 --> 00:01:42.756
+Saving doesn't publish the page.
+
+26
+00:01:44.133 --> 00:01:45.558
+Now view the page.
+
+27
+00:01:45.758 --> 00:01:49.922
+With one published year you'll see a note
+instead of the year picker;
+
+28
+00:01:49.922 --> 00:01:53.030
+the picker appears once more years are
+published.
+
+29
+00:01:53.230 --> 00:01:53.840
+That's it.
+
+30
+00:01:54.040 --> 00:01:55.973
+Your Budget book is ready.
+

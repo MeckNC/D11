@@ -1,0 +1,27 @@
+park_rec_athletics.settings:
+  title: 'Park and Rec Athletics Settings'
+  description: 'Sports, age groups, seasons, regions, facilities and courts shared by tournaments and leagues.'
+  route_name: park_rec_athletics.settings
+  parent: system.admin_config_content
+
+# One top-level "Athletics" item (soccer-ball icon). Each child shows only
+# to people whose permissions allow its route, so the Parks & Rec
+# scorekeeper role sees just Schedules & results.
+park_rec_athletics.athletics:
+  title: 'Athletics'
+  description: 'Leagues, schedules and results, tournaments and settings.'
+  route_name: park_rec_athletics.athletics
+  parent: system.admin
+  weight: -20
+park_rec_athletics.schedules_results:
+  title: 'Schedules & results'
+  description: 'Enter scores for league and tournament games, one day at a time.'
+  route_name: park_rec_athletics.schedules_results
+  parent: park_rec_athletics.athletics
+  weight: 1
+park_rec_athletics.athletics_settings:
+  title: 'Athletics settings'
+  description: 'Sports, age groups, seasons, regions, facilities and courts.'
+  route_name: park_rec_athletics.settings
+  parent: park_rec_athletics.athletics
+  weight: 10

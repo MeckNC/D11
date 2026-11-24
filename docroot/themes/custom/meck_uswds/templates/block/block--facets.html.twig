@@ -1,0 +1,16 @@
+{#
+/**
+ * @file
+ * Claude B: Facet blocks (Item 5.3). Same structure as the old theme.
+ */
+#}
+<div{{ attributes.addClass('meck-facet') }}>
+  {{ title_prefix }}
+  {% if label %}
+    <div class="facet-title meck-facet__title">{{ label }}</div>
+  {% endif %}
+  {{ title_suffix }}
+  {% block content %}
+    {{ content }}
+  {% endblock %}
+</div>

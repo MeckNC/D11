@@ -1,0 +1,16 @@
+builder:
+  version: VERSION
+  css:
+    component:
+      css/builder.css: {}
+  js:
+    js/builder.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupal.announce
+    - core/once
+button_fallback:
+  version: VERSION
+  css:
+    component:
+      css/button-fallback.css: {}

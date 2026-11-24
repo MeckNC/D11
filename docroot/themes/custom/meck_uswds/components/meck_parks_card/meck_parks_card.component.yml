@@ -1,0 +1,102 @@
+# Meck Parks card (meck_uswds) as a core Single Directory Component, so
+# Drupal Canvas lists it. It only composes meck_uswds:meck_card with
+# modifier park and heading_level 2, so the card markup has one copy.
+# The parks_search results block view template renders this component.
+#
+# Flattening for Drupal Canvas 1.13 (same rule as meck_card):
+# amenities [{term_name, icon}] -> amenity_1_* .. amenity_7_* (six amenities
+# plus the "More amenities" item). The view still passes `amenities`; core SDC
+# validation ignores undeclared variables, and when it is set it wins.
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck Parks card
+status: stable
+group: Meck components
+description: 'Park listing card: name, location, summary, amenity icons and an optional image. The title link is the only link and makes the whole card clickable.'
+libraryDependencies:
+  - meck_uswds/global
+props:
+  type: object
+  required:
+    - title
+  properties:
+    title:
+      type: string
+      title: Park name
+      examples:
+        - 'Freedom Park'
+    url:
+      type: string
+      format: uri-reference
+      title: Link
+      description: 'Optional. When set, the park name links here.'
+      examples:
+        - '/parks/freedom-park'
+    location:
+      type: string
+      title: Location
+      examples:
+        - '1900 East Blvd., Charlotte, NC 28203'
+    location_icon:
+      type: string
+      title: Location icon
+      description: 'Optional icon markup shown before the location.'
+    summary:
+      type: string
+      title: Summary
+      description: 'Plain text. Tags are removed.'
+    amenity_1_term_name:
+      type: string
+      title: 'Amenity 1 name'
+      description: 'Read by screen readers. An amenity with this empty is not shown.'
+    amenity_1_icon:
+      type: string
+      title: 'Amenity 1 icon'
+    amenity_2_term_name:
+      type: string
+      title: 'Amenity 2 name'
+      description: 'Read by screen readers. An amenity with this empty is not shown.'
+    amenity_2_icon:
+      type: string
+      title: 'Amenity 2 icon'
+    amenity_3_term_name:
+      type: string
+      title: 'Amenity 3 name'
+      description: 'Read by screen readers. An amenity with this empty is not shown.'
+    amenity_3_icon:
+      type: string
+      title: 'Amenity 3 icon'
+    amenity_4_term_name:
+      type: string
+      title: 'Amenity 4 name'
+      description: 'Read by screen readers. An amenity with this empty is not shown.'
+    amenity_4_icon:
+      type: string
+      title: 'Amenity 4 icon'
+    amenity_5_term_name:
+      type: string
+      title: 'Amenity 5 name'
+      description: 'Read by screen readers. An amenity with this empty is not shown.'
+    amenity_5_icon:
+      type: string
+      title: 'Amenity 5 icon'
+    amenity_6_term_name:
+      type: string
+      title: 'Amenity 6 name'
+      description: 'Read by screen readers. An amenity with this empty is not shown.'
+    amenity_6_icon:
+      type: string
+      title: 'Amenity 6 icon'
+    amenity_7_term_name:
+      type: string
+      title: 'Amenity 7 name'
+      description: 'Read by screen readers. An amenity with this empty is not shown.'
+    amenity_7_icon:
+      type: string
+      title: 'Amenity 7 icon'
+    image_src:
+      type: string
+      title: Image URL
+    image_alt:
+      type: string
+      title: Image alt text
+      description: 'Leave empty when the image is decorative; the park name names the card.'

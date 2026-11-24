@@ -1,0 +1,145 @@
+data_stat_cards.settings:
+  type: config_object
+  label: 'Data Stat Cards settings'
+  mapping:
+    max_cards:
+      type: integer
+      label: 'Maximum cards per block'
+    allow_count_up:
+      type: boolean
+      label: 'Editors may turn on the count-up animation'
+    default_accent:
+      type: string
+      label: 'Accent color for new cards'
+
+data_stat_cards.card:
+  type: mapping
+  label: 'Stat card'
+  mapping:
+    value:
+      type: label
+      label: 'Value'
+    value_sr:
+      type: label
+      label: 'Spoken value'
+    label:
+      type: label
+      label: 'Label'
+    icon:
+      type: string
+      label: 'Font Awesome icon name, without "fa-" (1.3.0)'
+    icon_style:
+      type: string
+      label: 'Font Awesome style: solid, regular, light, thin, duotone or brands (1.3.0)'
+    icon_color:
+      type: string
+      label: 'Icon color (meck colors.highlight value; 1.3.0)'
+    trend:
+      type: string
+      label: 'Trend direction'
+    trend_amount:
+      type: label
+      label: 'Change, for example 4% (1.3.0)'
+    trend_compare:
+      type: label
+      label: 'Compared with, for example "from FY2025" (1.3.0)'
+    trend_mood:
+      type: string
+      label: 'Is up good or bad: up_good, up_bad or neither (1.3.0)'
+    trend_text:
+      type: label
+      label: 'Trend text (1.2.0; shown only while Change and Compared with are empty)'
+    as_of_date:
+      type: string
+      label: 'As of date, Y-m-d (1.3.0)'
+    as_of:
+      type: label
+      label: 'As of text or period'
+    source_text:
+      type: label
+      label: 'Source link text'
+    source_url:
+      type: string
+      label: 'Source link'
+    link:
+      type: string
+      label: 'Card link (optional URI: entity:node/N, internal:/path or http(s) URL; added in 1.2.0)'
+    accent:
+      type: string
+      label: 'Accent color'
+
+data_stat_cards.section:
+  type: mapping
+  label: 'Stat cards'
+  mapping:
+    heading:
+      type: label
+      label: 'Section heading (1.0.x; moved to the block heading by update 10101)'
+    heading_level:
+      type: string
+      label: 'Heading level (1.0.x; moved to the block heading by update 10101)'
+    intro:
+      type: text_format
+      label: 'Intro text'
+    columns:
+      type: string
+      label: 'Columns on wide screens'
+    background:
+      type: string
+      label: 'Background'
+    count_up:
+      type: boolean
+      label: 'Count-up animation'
+    corners:
+      type: string
+      label: 'Corner style: rounded or square (1.3.0)'
+    cards:
+      type: sequence
+      label: 'Cards'
+      sequence:
+        type: data_stat_cards.card
+
+block.settings.data_stat_cards:
+  type: block_settings
+  label: 'Data stat cards block'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level (1-6)'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    stat_cards:
+      type: data_stat_cards.section
+
+data_stat_cards.heading:
+  type: mapping
+  label: 'Title and heading'
+  mapping:
+    title:
+      type: label
+      label: 'Title'
+    level:
+      type: string
+      label: 'Heading level (1-6)'
+    display:
+      type: string
+      label: 'Display heading style (empty: same as heading level)'
+    highlight:
+      type: string
+      label: 'Highlight (meck colors.highlight value)'
+    align_center:
+      type: boolean
+      label: 'Text align center'

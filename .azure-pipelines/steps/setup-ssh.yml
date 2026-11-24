@@ -1,0 +1,14 @@
+steps:
+
+- task: InstallSSHKey@0
+  displayName: 'Prepare deployment key'
+  inputs:
+    knownHostsEntry: $(ACQUIA-HOST)
+    sshPublicKey: $(SSH-PUBLIC-KEY)
+    sshKeySecureFile: 'SSH-PRIVATE-KEY'
+    sshPassphrase: $(SSH-PASSPHRASE)
+
+- task: Bash@3
+  displayName: 'Setup Environment'
+  inputs:
+    filePath: '$(SCRIPT_DIR)/azure/setup_env.sh'

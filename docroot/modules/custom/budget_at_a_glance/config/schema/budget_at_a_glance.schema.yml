@@ -1,0 +1,130 @@
+budget_at_a_glance.data:
+  type: mapping
+  label: 'Budget at a glance'
+  mapping:
+    bar_color:
+      type: string
+      label: 'Total card top bar color (1.1.7)'
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    intro:
+      type: text
+      label: 'Intro (optional)'
+    fiscal_year:
+      type: label
+      label: 'Fiscal year'
+    units:
+      type: string
+      label: 'Amounts are entered in'
+    total:
+      type: label
+      label: 'Total budget (optional)'
+    total_label:
+      type: label
+      label: 'Total label'
+    format:
+      type: string
+      label: 'Number style in the chart'
+    chart_heading:
+      type: label
+      label: 'Chart heading'
+    column_label:
+      type: label
+      label: 'Category column name'
+    summary:
+      type: text
+      label: 'Chart summary (optional)'
+    sort:
+      type: string
+      label: 'Order'
+    table:
+      type: string
+      label: 'Data table'
+    full_text:
+      type: label
+      label: 'Full budget button text'
+    full_url:
+      type: string
+      label: 'Full budget link (optional)'
+    csv:
+      type: string
+      label: 'Data download'
+    csv_url:
+      type: string
+      label: 'Data file link'
+    csv_text:
+      type: label
+      label: 'Data download text'
+    button_color:
+      type: string
+      label: 'Button color'
+    background:
+      type: string
+      label: 'Background'
+    categories:
+      type: sequence
+      label: 'Categories'
+      sequence:
+        type: budget_at_a_glance.categories_item
+
+budget_at_a_glance.categories_item:
+  type: mapping
+  label: 'Category'
+  mapping:
+    name:
+      type: label
+      label: 'Category'
+    amount:
+      type: label
+      label: 'Amount'
+    pattern:
+      type: string
+      label: 'Bar color'
+
+block.settings.budget_at_a_glance:
+  type: block_settings
+  label: 'Budget at a glance block'
+  mapping:
+    data:
+      type: budget_at_a_glance.data
+      label: 'Settings'
+
+# Title settings (HeadingSettingsTrait): the same keys sit in budget_at_a_glance.data.
+budget_at_a_glance.heading_settings:
+  type: mapping
+  label: 'Title settings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'

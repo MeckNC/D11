@@ -1,0 +1,36 @@
+{#
+/**
+ * @file
+ * Theme override to display a menu.
+ *
+ * Available variables:
+ * - menu_name: The machine name of the menu.
+ * - items: A nested list of menu items. Each menu item contains:
+ *   - attributes: HTML attributes for the menu item.
+ *   - below: The menu item child items.
+ *   - title: The menu link title.
+ *   - url: The menu link url, instance of \Drupal\Core\Url
+ *   - localized_options: Menu link localized options.
+ *   - is_expanded: TRUE if the link has visible children within the current
+ *     menu tree.
+ *   - is_collapsed: TRUE if the link has children within the current menu tree
+ *     that are not currently visible.
+ *   - in_active_trail: TRUE if the link is in the active trail.
+ */
+#}
+{% for key, item in items %}
+  {% if item.below and loop.index == 1 %}
+    {% for key, subitem in item.below %}
+      {% set children = item.below %}
+      {% set menu_attributes = create_attribute() %}
+      {% if menu_attributes.link %}
+        {% set subitem = subitem|merge({'attribute_link': menu_attributes.link}) %}
+      {% endif %}
+      {% set children = children|merge({(key): subitem}) %}
+      {% set item = item|merge({'below': children}) %}
+    {% endfor %}
+  {% endif %}
+  {% set items = items|merge({(key) : item}) %}
+{% endfor %}
+
+{% include '@organisms/footer/partials/_footer-primary-first-links.twig' with {primaryLinks: items} only %}

@@ -1,0 +1,56 @@
+<?php
+
+/**
+ * @file
+ * Hooks for the Meck hero module.
+ */
+
+declare(strict_types=1);
+
+use Drupal\meck_hero\MeckHeroTheme;
+
+/**
+ * Implements hook_theme().
+ */
+function meck_hero_theme(): array {
+  return [
+    'meck_hero' => [
+      'variables' => [
+        'level' => 'h1',
+        'display' => '2',
+        'title' => '',
+        'paragraphs' => [],
+        'image' => NULL,
+        'focus' => '50% 50%',
+        'buttons' => [],
+        'attributes' => [],
+      ],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for fieldset.
+ *
+ * The photo picker is a required <fieldset>; Drupal 10 puts required and
+ * aria-required on it, which are not allowed on the group role (axe:
+ * aria-allowed-attr). The legend marks it as required and the block form
+ * validates it.
+ */
+function meck_hero_preprocess_fieldset(array &$variables): void {
+  if (!empty($variables['element']['#meck_hero_picker'])) {
+    unset($variables['attributes']['aria-required'], $variables['attributes']['required']);
+  }
+}
+
+/**
+ * Implements hook_library_info_alter().
+ *
+ * Drops the meck/icon-fa dependency when the meck theme (or that library) is
+ * not installed, so sites without the theme get no missing-library error.
+ */
+function meck_hero_library_info_alter(array &$libraries, string $extension): void {
+  if ($extension === 'meck_hero' && isset($libraries['fontawesome']) && !MeckHeroTheme::fontAwesomeExists()) {
+    $libraries['fontawesome']['dependencies'] = array_values(array_diff($libraries['fontawesome']['dependencies'] ?? [], ['meck/icon-fa']));
+  }
+}

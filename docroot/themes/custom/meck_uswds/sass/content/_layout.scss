@@ -1,0 +1,236 @@
+// Layout Builder width, gutters, and spacing. Meck sections supply their
+// own inner gutters, including the compatibility layouts for stored Datum IDs.
+@use "../chrome/tokens" as *;
+@use "base" as *;
+
+.meck-section.meck-section--empty:not(:where(:is(#layout-builder, .layout-builder, .layout-builder-form) *)) {
+  display: none;
+}
+
+// Hide leftover empty title sections even before JS runs. The region has no
+// element children once the legacy page-title block is suppressed.
+.meck-section:not(:has(.meck-section__region > *)):not(:where(:is(#layout-builder, .layout-builder, .layout-builder-form) *)) {
+  display: none;
+}
+
+.layout-content:not(:has(.layout-builder-form, #layout-builder)) {
+  // Lets full-bleed bands (hero, news header) span the viewport without a
+  // horizontal scrollbar. "clip" keeps position: sticky working.
+  overflow-x: clip;
+}
+
+.layout-content {
+  font-family: $font;
+  color: $text;
+}
+
+.layout-content .layout:where(:not(.meck-section, :has(.meck-section))) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: $max;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+
+  @include phone {
+    padding-inline: 1rem;
+  }
+}
+
+.layout-content .layout {
+  // Multi-column core sections: a gutter between regions. Core sets the
+  // region flex-basis with flex-shrink 1, so the gap never overflows.
+  &.layout--twocol-section,
+  &.layout--threecol-section,
+  &.layout--fourcol-section,
+  &.layout--twocol,
+  &.layout--threecol-25-50-25,
+  &.layout--threecol-33-34-33 {
+    column-gap: 2rem;
+  }
+
+  // Nested layouts (a section inside a block) do not add a second gutter.
+  .layout {
+    padding-inline: 0;
+  }
+}
+
+.layout-content .layout + .layout {
+  margin-top: 2.5rem;
+}
+
+// Main output outside a container (1.0.8). Webform nodes, plain node bodies,
+// webform submissions, user and system forms and other full-width main
+// output get the same container as .meck-wrap and Layout Builder sections.
+// It works on structure, not on template names, so it covers the theme's
+// page and node templates and plain main-region markup alike.
+// $contained already supplies its own width or gutters, or is full-bleed.
+// Those boxes are not padded, and neither is anything inside them. Any
+// ancestor that holds one is not padded either. Its other children are
+// padded, so a hero stays full-bleed while the node footer next to it is
+// contained. The search page lays out its own columns.
+$contained: ".layout, .layout-builder, #gin_sidebar, .glb-sidebar, .meck-section, .meck-wrap, .meck-title-band, .meck-hero, .meck-news-header, .meck-listing-band, .mpf, .grid-container, .usa-section, [class*='full-width'], [class*='full-bleed'], [class*='hero']";
+// Transparent wrappers between main and the first real box.
+$main-wrappers: ".layout-content, .region";
+
+$main-item: ":is(div, article, section, form, header, footer, aside, nav, details, fieldset, figure, blockquote, p, h1, h2, h3, h4, h5, h6, ul, ol, dl):not(#{$main-wrappers}, #{$contained}, :has(#{$contained}), :is(#{$contained}) *)";
+
+.meck-main:not(.meckco-search-main) > :where(#{$main-item}),
+.meck-main:not(.meckco-search-main) :where(:is(#{$main-wrappers}, :has(#{$contained})) > #{$main-item}) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: $max;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+
+  @include phone {
+    padding-inline: 1rem;
+  }
+}
+
+// Full-width bands can sit inside a constrained node or block wrapper.
+.meck-main .layout-content:not(:has(.layout-builder-form, #layout-builder))
+  .meck-section--full-width {
+  @include full-bleed;
+}
+
+// Let Meck sections use the same full page width in the canvas and public view.
+.meck-main :is(#layout-builder, .meck-layout-builder-canvas):has(.meck-section) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: 0;
+  border-inline: 0;
+}
+
+// 1.0.42: the template prints #gin_sidebar before the canvas so a nested
+// preview form (hero search) cannot end the layout form before Save. Show
+// the canvas first again; at desktop the sidebar is fixed on the right.
+.meck-main .layout-builder-form:has(> .meck-layout-builder-canvas) {
+  display: flex;
+  flex-direction: column;
+}
+
+.meck-main .layout-builder-form > .meck-layout-builder-canvas {
+  order: -1;
+  min-width: 0;
+}
+
+@media (width >= 1024px) {
+  .meck-main .layout-builder-form #gin_sidebar.glb-sidebar {
+    box-sizing: border-box;
+    position: fixed;
+    width: var(--gin-sidebar-width, 360px);
+    max-width: var(--gin-sidebar-width, 360px);
+    margin-inline: 0;
+    left: auto;
+    right: 0;
+  }
+
+  .meck-main .layout-builder-form:has(#gin_sidebar.glb-sidebar) .meck-layout-builder-canvas {
+    box-sizing: border-box;
+    padding-inline-end: var(--gin-sidebar-width, 360px);
+  }
+}
+
+.layout-content .layout:last-child {
+  margin-bottom: 3rem;
+}
+
+// Blocks inside a region stack with a consistent rhythm.
+.layout-content .layout__region > * + * {
+  margin-top: 1.5rem;
+}
+
+// Media from the editor or DAM never overflows at 320px / 200% zoom.
+.layout-content :is(img, video, iframe) {
+  max-width: 100%;
+}
+.layout-content img {
+  height: auto;
+}
+
+.meck-node__content > * + * {
+  margin-top: 1.5rem;
+}
+
+// A basic custom block (Item 11.1) uses the same body text.
+.block-block-content {
+  overflow-wrap: anywhere;
+}
+
+// Webform page title (1.0.10). page.html.twig prints it as the first box in
+// main, so the main rule above gives it the content gutter. Type is the
+// theme's normal h1 (font and size are not changed here); only the theme
+// font, text color and spacing above the form are set.
+.meck-main > .meck-page-title,
+.meck-node-title:not(.meck-title-band) > .meck-page-title {
+  margin-block: 2rem 1.5rem;
+  font-family: $font;
+  color: $text;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+// Node title (1.0.11): Page, Global, Service and Facility pages without a
+// Gradient Hero print the node title (above) and the summary in
+// header.meck-node-title, which the main rule gives the content gutter.
+.meck-node-title:not(.meck-title-band) > .meck-node-title__summary {
+  margin-block: -0.5rem 1.5rem;
+  font-family: $font;
+  color: $text;
+  overflow-wrap: anywhere;
+}
+
+.meck-node-title.meck-title-band {
+  > .meck-page-title,
+  > .meck-node-title__summary {
+    margin: 0;
+    font-family: $font;
+    color: var(--meck-title-band-foreground);
+    overflow-wrap: anywhere;
+  }
+
+  > .meck-page-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1.17;
+  }
+
+  > .meck-node-title__summary {
+    margin-block-start: 0.75rem;
+    font-size: 1.125rem;
+    font-weight: 400;
+    line-height: 1.5rem;
+
+    // Keep nested emphasis and inline font weights at the summary weight.
+    * {
+      font-weight: inherit !important;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    > .meck-page-title {
+      font-size: 3rem;
+    }
+
+    > .meck-node-title__summary {
+      margin-block-start: 1rem;
+      font-weight: 600;
+      line-height: 1.17;
+    }
+  }
+}
+
+// 1.0.40: meck_component_base puts .meck-gutter on every component block
+// wrapper, and below 64em gutter.css gives it a 1rem inline margin. The full
+// width search hero paints its gray band on section.meck-hero-search inside
+// that wrapper, so the margin left gray-free strips at both phone edges.
+// Unwrap only the block that holds the hero. The hero keeps its own inner
+// gutter (padding and .meck-hero-search__inner). Other components keep
+// the 1rem gutter. This applies on public pages and in the canvas.
+@media (width < 64em) {
+  .meck-gutter:has(.meck-hero-search):not(:has(.meck-gutter)) {
+    margin-inline: 0;
+  }
+}

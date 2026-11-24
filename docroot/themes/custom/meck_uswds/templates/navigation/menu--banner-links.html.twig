@@ -1,0 +1,10 @@
+{% if items %}
+  <nav class="meck-banner-links" aria-label="{{ 'Banner links'|t }}">
+    <ul>
+      {% for item in items %}
+        {# Opt out of Drupal Extlink decoration for these plain text links. #}
+        <li>{{ link(item.title, item.url, {'data-extlink': ''}) }}</li>
+      {% endfor %}
+    </ul>
+  </nav>
+{% endif %}

@@ -1,0 +1,19 @@
+builder:
+  version: VERSION
+  css:
+    component:
+      css/builder.css: {}
+button_fallback:
+  # Only attached when the active theme is not based on the meck theme.
+  version: VERSION
+  css:
+    theme:
+      css/button-fallback.css: {}
+fontawesome:
+  # Font Awesome from the meck theme (icon-fa). fee_schedule_library_info_alter()
+  # drops the dependency when the theme or library is missing; the block
+  # then prints its built-in SVG icons instead.
+  version: VERSION
+  dependencies:
+    - core/drupal
+    - meck/icon-fa

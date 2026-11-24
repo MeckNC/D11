@@ -1,0 +1,17 @@
+{% extends '@templates/section/one/_one.twig' %}
+{% set bgColor = '' %}
+
+{% block column_one_content %}
+  <section class="hero-with-textbox">
+    {% block image %}
+      {% set image = (image and image.0) ? image|merge({rendered: image.0}) : image %}
+      {% include '@atoms/image/responsive-image.twig' with image only %}
+    {% endblock %}
+    {% if text is not empty %}
+      <div class="hero-with-textbox__content bg-meckco-{{ textBg }}">
+        {% include '@atoms/subheading/subheading.twig' with {heading: heading|default('1'), displayHeading: displayHeading|default('2'), text: title, classNames: 'hero-with-textbox__heading'} only %}
+        {% include '@atoms/text/text.twig' with {text: text} only %}
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

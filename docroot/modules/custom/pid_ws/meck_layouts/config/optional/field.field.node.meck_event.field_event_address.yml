@@ -1,0 +1,53 @@
+uuid: 3984abf6-e712-51db-a967-68268a02f9ed
+langcode: en
+status: true
+dependencies:
+  config:
+  - field.storage.node.field_event_address
+  - node.type.meck_event
+  module:
+  - address
+id: node.meck_event.field_event_address
+field_name: field_event_address
+entity_type: node
+bundle: meck_event
+label: Address
+description: ''
+required: false
+translatable: false
+default_value:
+- langcode:
+  country_code: US
+  administrative_area: NC
+  locality: Charlotte
+  dependent_locality:
+  postal_code: ''
+  sorting_code:
+  address_line1: ''
+  address_line2: ''
+  organization: ''
+  given_name:
+  additional_name:
+  family_name:
+default_value_callback: ''
+settings:
+  available_countries:
+    US: US
+  langcode_override: ''
+  field_overrides:
+    givenName:
+      override: hidden
+    additionalName:
+      override: hidden
+    familyName:
+      override: hidden
+    addressLine1:
+      override: optional
+    postalCode:
+      override: optional
+    locality:
+      override: optional
+    administrativeArea:
+      override: optional
+  fields: {}
+field_type: address

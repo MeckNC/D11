@@ -1,0 +1,35 @@
+{% set closeButtonIcon %}
+  {% include '@atoms/icon/icon-uswds/icon-uswds.twig' with {uswdsIcon:'close'} %}
+{% endset %}
+
+<a
+  href="#{{ id }}"
+  class="usa-button"
+  aria-controls="{{ id }}"
+  data-open-modal
+>{{ buttonText }}</a>
+
+<div
+  class="usa-modal {{ large? 'usa-modal--lg' }}"
+  id="{{ id }}"
+  aria-labelledby="{{ id }}-heading"
+  aria-describedby="{{ id }}-description"
+>
+  <div class="usa-modal__content">
+    <div class="usa-modal__main">
+      <h2 class="usa-modal__heading" id="{{ id }}-heading">
+        {{ modalContent.modalHeading }}
+      </h2>
+      <div class="usa-prose">
+        {{ modalContent.modalDescription }}
+      </div>
+      <div class="usa-modal__footer">
+        {% include "@molecules/button-group/button-group.twig" with modalContent.modalFooter %}
+      </div>
+    </div>
+    {% if forcedAction != true %}
+    {% include '@atoms/button/button.twig' with {text: closeButtonIcon, closeModal:true, classNames:'usa-modal__close'} %}
+    {% endif %}
+  </div>
+</div>
+

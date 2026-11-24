@@ -1,0 +1,12 @@
+services:
+  document_list.layout_builder_preview:
+    class: Drupal\document_list\EventSubscriber\LayoutBuilderPreviewSubscriber
+    tags:
+      - { name: event_subscriber }
+  # Used by the Media Library dialog (core media_library) to return the
+  # chosen document to the block form. Only called when media_library is on.
+  document_list.media_library_opener:
+    class: Drupal\document_list\DocumentListMediaOpener
+    arguments: []
+    tags:
+      - { name: media_library.opener }

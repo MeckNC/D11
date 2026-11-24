@@ -1,0 +1,84 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Interactive timeline
+status: stable
+description: 'An ordered list of dated entries. Vertical: alternating cards along a line that fills on scroll. Horizontal: a year picker showing one entry at a time (stacked list on narrow screens and without JavaScript).'
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once
+props:
+  type: object
+  required:
+    - id
+    - entries
+  properties:
+    id:
+      type: string
+      title: HTML ID
+      pattern: '^[A-Za-z][A-Za-z0-9_-]*$'
+    heading:
+      type: string
+      title: Heading (labels the section)
+    heading_none:
+      type: boolean
+      title: 'No heading (the region is named "Timeline")'
+    heading_level:
+      type: string
+      enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6']
+      default: h2
+    heading_classes:
+      type: string
+      description: 'Subheading atom classes from HeadingSettingsTrait::headingProps().'
+    entry_level:
+      type: string
+      enum: ['h2', 'h3', 'h4', 'h5', 'h6']
+      default: h3
+    layout:
+      type: string
+      enum: ['vertical', 'horizontal']
+      default: vertical
+    collapse_more:
+      type: boolean
+      default: true
+    animate:
+      type: boolean
+      default: true
+    block_style:
+      type: string
+      description: 'Inline --meck-block-* variables for non-default palette picks only (1.1.0), or empty.'
+    background:
+      type: string
+      description: 'palette = a MeckNC Colors pick (--meck-block-bg in block_style, 1.1.0).'
+      enum: ['faded-purple', 'white', 'none', 'palette']
+      default: faded-purple
+    start:
+      type: integer
+      title: 'Horizontal layout: index of the entry shown first (0 is the first)'
+      default: 0
+    entries:
+      type: array
+      items:
+        type: object
+        required: [date_label, title]
+        properties:
+          date_label: { type: string }
+          datetime: { type: string }
+          title: { type: string }
+          summary: { type: string, description: 'Filtered HTML from the text format.' }
+          more: { type: string, description: 'Filtered HTML from the text format.' }
+          image:
+            type: ['object', 'null']
+            properties:
+              src: { type: string }
+              width: { type: ['integer', 'null'] }
+              height: { type: ['integer', 'null'] }
+              alt: { type: string }
+              srcset: { type: string }
+              label: { type: string }
+          caption: { type: string }
+          link_text: { type: string }
+          link_url: { type: string }
+slots:
+  intro:
+    title: Intro text
+    description: 'Processed text shown under the heading.'

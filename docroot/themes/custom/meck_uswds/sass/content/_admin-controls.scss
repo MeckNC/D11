@@ -1,0 +1,25 @@
+// 1.0.41: Admin, Gin, Layout Builder Plus, and off-canvas switches.
+//
+// meck_uswds.theme does not add the USWDS checkbox classes to these
+// switches. This is a safety net at all widths in case a class still reaches
+// one of them: no USWDS box over the label, no 2rem label padding, and no
+// white wrapper background. The context selectors use :where() so Gin's own
+// switch styles still win. A complete USWDS checkbox (its input has
+// .usa-checkbox__input, so the label box is the visible checkbox) is left
+// alone. Public checkboxes keep their USWDS styles.
+$admin-switch-contexts: "#gin_sidebar, .glb-sidebar, .gin--navigation-top-bar, .gin-lb--form-actions, .glb-toolbar, #drupal-off-canvas, #drupal-off-canvas-wrapper, .ui-dialog-off-canvas, .glb-form-type--checkbox";
+
+.usa-checkbox:where(#{$admin-switch-contexts}, :is(#{$admin-switch-contexts}) *) {
+  background: transparent;
+}
+
+.usa-checkbox__label:where(:is(#{$admin-switch-contexts}) *, [for^="glb-"]):where(:not(.usa-checkbox__input ~ .usa-checkbox__label)) {
+  margin-top: 0;
+  padding-left: 0;
+
+  &::before,
+  &::after {
+    content: none;
+    display: none;
+  }
+}

@@ -1,0 +1,59 @@
+block.settings.tournament_bracket:
+  type: block_settings
+  label: 'Tournament Bracket block'
+  mapping:
+    tournament_id:
+      type: integer
+      label: 'Tournament ID'
+    heading:
+      type: label
+      label: 'Title'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    show:
+      type: mapping
+      label: 'What to show'
+      mapping:
+        next_up:
+          type: boolean
+          label: 'Next up card'
+        champion:
+          type: boolean
+          label: 'Champion card'
+        scores:
+          type: boolean
+          label: 'Scores'
+        seeds:
+          type: boolean
+          label: 'Seeds'
+        schedule:
+          type: boolean
+          label: 'Date, time and court on each game'
+        maps:
+          type: boolean
+          label: 'Google Maps link on facility names'
+        updated:
+          type: boolean
+          label: 'Updated date and time'
+        legend:
+          type: boolean
+          label: 'Legend'
+    mobile:
+      type: string
+      label: 'Phone layout: tabs or list'
+    accent:
+      type: string
+      label: 'Accent color (bars and icons only)'

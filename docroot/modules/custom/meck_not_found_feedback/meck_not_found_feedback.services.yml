@@ -1,0 +1,32 @@
+services:
+  meck_not_found_feedback.storage:
+    class: Drupal\meck_not_found_feedback\HitStorage
+    arguments: ['@database', '@datetime.time']
+  Drupal\meck_not_found_feedback\HitStorage: '@meck_not_found_feedback.storage'
+  meck_not_found_feedback.recorder:
+    class: Drupal\meck_not_found_feedback\HitRecorder
+    arguments: ['@meck_not_found_feedback.storage', '@config.factory', '@flood', '@private_key', '@datetime.time', '@logger.factory']
+  Drupal\meck_not_found_feedback\HitRecorder: '@meck_not_found_feedback.recorder'
+  # Logs every 404. Priority 250 puts it outside the internal page cache
+  # (page_cache, 200), so 404s served from the page cache are counted too,
+  # and inside reverse_proxy (300), so the host is the public one.
+  meck_not_found_feedback.middleware:
+    class: Drupal\meck_not_found_feedback\StackMiddleware\NotFoundLogger
+    arguments: ['@meck_not_found_feedback.recorder']
+    tags:
+      - { name: http_middleware, priority: 250, responder: false }
+  meck_not_found_feedback.not_found_flag:
+    class: Drupal\meck_not_found_feedback\EventSubscriber\NotFoundFlag
+    tags:
+      - { name: event_subscriber }
+  meck_not_found_feedback.page:
+    class: Drupal\meck_not_found_feedback\NotFoundPage
+    arguments: ['@config.factory', '@path_alias.manager', '@request_stack', '@current_route_match']
+  Drupal\meck_not_found_feedback\NotFoundPage: '@meck_not_found_feedback.page'
+  # Hides "Was this page helpful?" (meck_page_feedback) placed in Layout
+  # Builder on 404 pages.
+  meck_not_found_feedback.hide_page_feedback:
+    class: Drupal\meck_not_found_feedback\EventSubscriber\HidePageFeedback
+    arguments: ['@meck_not_found_feedback.page']
+    tags:
+      - { name: event_subscriber }

@@ -1,0 +1,371 @@
+/**
+ * @file
+ * Meck hero 1.0.0: "Photo focus" in the block form.
+ *
+ * Every rule also has a #drupal-off-canvas-wrapper form: the Layout Builder
+ * tray resets styles ("all: revert") with an id selector.
+ */
+#drupal-off-canvas-wrapper fieldset.mh-ff,
+fieldset.mh-ff {
+  margin: 1rem 0 0.5rem;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid #8e929c;
+  border-radius: 12px;
+  min-width: 0;
+  color: #1b1b1b;
+  background: #fff;
+  line-height: 1.4;
+  hyphens: manual;
+  overflow-wrap: break-word;
+}
+#drupal-off-canvas-wrapper fieldset.mh-ff > legend,
+fieldset.mh-ff > legend {
+  padding: 0.125rem 0.5rem;
+  border-radius: 12px;
+  color: #1b1b1b;
+  background: #fff;
+  font-weight: 700;
+}
+#drupal-off-canvas-wrapper .mh-ff__grid,
+.mh-ff__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  align-items: flex-start;
+}
+#drupal-off-canvas-wrapper .mh-ff__stage-wrap,
+.mh-ff__stage-wrap {
+  flex: 0 1 30rem;
+  min-width: 0;
+  max-width: 100%;
+}
+#drupal-off-canvas-wrapper .mh-ff__stage,
+.mh-ff__stage {
+  position: relative;
+  display: block;
+  width: 100%;
+  /* The script sets a max-width that keeps the photo at most 280px tall. */
+  max-width: 420px;
+  line-height: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f3f4f6;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+}
+#drupal-off-canvas-wrapper .mh-ff__img,
+.mh-ff__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  margin: 0;
+  pointer-events: none;
+}
+#drupal-off-canvas-wrapper .mh-ff__stage.is-broken .mh-ff__img,
+.mh-ff__stage.is-broken .mh-ff__img {
+  width: 320px;
+  height: 213px;
+  opacity: 0;
+}
+#drupal-off-canvas-wrapper .mh-ff__dot,
+.mh-ff__dot {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: 50%;
+  background: transparent;
+  cursor: grab;
+}
+#drupal-off-canvas-wrapper .mh-ff__dot::before,
+.mh-ff__dot::before {
+  content: "";
+  width: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: rgba(26, 68, 128, 0.25);
+  box-shadow: 0 0 0 3px #1a4480, 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+#drupal-off-canvas-wrapper .mh-ff__dot::after,
+.mh-ff__dot::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px #1a4480;
+}
+#drupal-off-canvas-wrapper .mh-ff__dot:focus,
+.mh-ff__dot:focus {
+  outline: 3px solid #1a4480;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 9px #fff;
+}
+#drupal-off-canvas-wrapper .mh-ff__dot:focus:not(:focus-visible),
+.mh-ff__dot:focus:not(:focus-visible) {
+  outline: 0;
+  box-shadow: none;
+}
+#drupal-off-canvas-wrapper .mh-ff__side,
+.mh-ff__side {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+#drupal-off-canvas-wrapper .mh-ff p,
+.mh-ff p {
+  margin: 0 0 0.5rem;
+}
+#drupal-off-canvas-wrapper .mh-ff .mh-ff__label,
+.mh-ff .mh-ff__label {
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+}
+#drupal-off-canvas-wrapper .mh-ff .mh-ff__status,
+.mh-ff .mh-ff__status {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+#drupal-off-canvas-wrapper .mh-ff__status svg,
+.mh-ff__status svg,
+#drupal-off-canvas-wrapper .mh-ff__status i,
+.mh-ff__status i,
+#drupal-off-canvas-wrapper .mh-ff__privacy svg,
+.mh-ff__privacy svg,
+#drupal-off-canvas-wrapper .mh-ff__privacy i,
+.mh-ff__privacy i {
+  flex: none;
+  margin-top: 0.2em;
+}
+#drupal-off-canvas-wrapper .mh-ff__status--ok,
+.mh-ff__status--ok {
+  color: #154c21;
+  background: #ecf3ec;
+  border-color: #4d8055;
+}
+#drupal-off-canvas-wrapper .mh-ff__status--info,
+.mh-ff__status--info {
+  color: #1a3d66;
+  background: #e7f0fa;
+  border-color: #5a7fb0;
+}
+#drupal-off-canvas-wrapper .mh-ff__status--manual,
+.mh-ff__status--manual {
+  color: #222330;
+  background: #f4f4f6;
+  border-color: #8e929c;
+}
+#drupal-off-canvas-wrapper .mh-ff .mh-ff__coords,
+.mh-ff .mh-ff__coords,
+#drupal-off-canvas-wrapper .mh-ff .mh-ff__help,
+.mh-ff .mh-ff__help,
+#drupal-off-canvas-wrapper .mh-ff .mh-ff__privacy,
+.mh-ff .mh-ff__privacy {
+  color: #545560;
+  font-size: 0.8125rem;
+}
+#drupal-off-canvas-wrapper .mh-ff .mh-ff__help,
+.mh-ff .mh-ff__help {
+  margin-top: 0.75rem;
+}
+#drupal-off-canvas-wrapper .mh-ff .mh-ff__privacy,
+.mh-ff .mh-ff__privacy {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0;
+}
+#drupal-off-canvas-wrapper .mh-ff .mh-ff__reset,
+.mh-ff .mh-ff__reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 0.25rem;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: #1a4480;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+#drupal-off-canvas-wrapper .mh-ff .mh-ff__reset[hidden],
+.mh-ff .mh-ff__reset[hidden] {
+  display: none;
+}
+#drupal-off-canvas-wrapper .mh-ff .mh-ff__reset:focus,
+.mh-ff .mh-ff__reset:focus {
+  outline: 3px solid #1a4480;
+  outline-offset: 2px;
+}
+/* Face boxes found by detection (decorative). */
+#drupal-off-canvas-wrapper .mh-ff__face,
+.mh-ff__face {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px dashed #fff;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+/* Live previews: the desktop (wide) and phone (375 wide) crops. */
+#drupal-off-canvas-wrapper .mh-ff__previews,
+.mh-ff__previews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-end;
+  margin-top: 1rem;
+}
+#drupal-off-canvas-wrapper .mh-ff__pv,
+.mh-ff__pv {
+  margin: 0;
+  min-width: 0;
+}
+#drupal-off-canvas-wrapper .mh-ff__pv--wide,
+.mh-ff__pv--wide {
+  flex: 1 1 16rem;
+  max-width: 26rem;
+}
+#drupal-off-canvas-wrapper .mh-ff__pv--phone,
+.mh-ff__pv--phone {
+  flex: 0 0 auto;
+  width: 8.5rem;
+}
+#drupal-off-canvas-wrapper .mh-ff__pv figcaption,
+.mh-ff__pv figcaption {
+  margin: 0 0 0.25rem;
+  color: #1b1b1b;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+#drupal-off-canvas-wrapper .mh-ff__pv figcaption span,
+.mh-ff__pv figcaption span {
+  font-weight: 400;
+}
+#drupal-off-canvas-wrapper .mh-ff__frame,
+.mh-ff__frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #e6e6e6;
+  line-height: 0;
+}
+#drupal-off-canvas-wrapper .mh-ff__pv--wide .mh-ff__frame,
+.mh-ff__pv--wide .mh-ff__frame {
+  aspect-ratio: 1248 / 552;
+}
+#drupal-off-canvas-wrapper .mh-ff__pv--phone .mh-ff__frame,
+.mh-ff__pv--phone .mh-ff__frame {
+  aspect-ratio: 375 / 552;
+  border-radius: 0;
+}
+#drupal-off-canvas-wrapper .mh-ff__frame img,
+.mh-ff__frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  object-fit: cover;
+}
+#drupal-off-canvas-wrapper .mh-ff__box,
+.mh-ff__box {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 1px dashed #1b1b1b;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.82);
+  color: #1b1b1b;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-align: center;
+}
+#drupal-off-canvas-wrapper .mh-ff .mh-ff__note,
+.mh-ff .mh-ff__note {
+  margin: 0.5rem 0 0;
+  color: #545560;
+  font-size: 0.8125rem;
+}
+/* Phone preview (1.0.1): phones show the text band without the photo. */
+#drupal-off-canvas-wrapper .mh-ff__frame--band,
+.mh-ff__frame--band {
+  padding: 0.5rem;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #c6c6cc;
+  line-height: 1.2;
+}
+#drupal-off-canvas-wrapper .mh-ff__band,
+.mh-ff__band {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  box-sizing: border-box;
+  padding: 0.6rem 0.5rem;
+  border-top: 3px solid #ef3e3d;
+  border-radius: 6px;
+  background: #211746;
+  color: #fff;
+}
+#drupal-off-canvas-wrapper .mh-ff__band-title,
+.mh-ff__band-title {
+  display: block;
+  margin-bottom: 0.15rem;
+  overflow-wrap: anywhere;
+  font-family: Georgia, serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+#drupal-off-canvas-wrapper .mh-ff__band-line,
+.mh-ff__band-line {
+  display: block;
+  height: 0.25rem;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.7);
+}
+#drupal-off-canvas-wrapper .mh-ff__band-line--short,
+.mh-ff__band-line--short {
+  width: 60%;
+}
+#drupal-off-canvas-wrapper .mh-ff__band-btn,
+.mh-ff__band-btn {
+  display: block;
+  height: 0.75rem;
+  margin-top: 0.25rem;
+  border-radius: 3px;
+  background: #d93838;
+}
+#drupal-off-canvas-wrapper .mh-ff__band-btn[hidden],
+.mh-ff__band-btn[hidden] {
+  display: none;
+}
+@media (forced-colors: active) {
+  #drupal-off-canvas-wrapper .mh-ff__dot::before,
+  .mh-ff__dot::before {
+    border-color: Canvas;
+    background: Highlight;
+  }
+  #drupal-off-canvas-wrapper .mh-ff__dot:focus,
+  .mh-ff__dot:focus {
+    outline-color: Highlight;
+  }
+}

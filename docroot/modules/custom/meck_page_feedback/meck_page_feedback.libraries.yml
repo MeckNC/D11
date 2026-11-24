@@ -1,0 +1,17 @@
+button_fallback:
+  # Only attached when the active theme is not based on the meck theme.
+  version: VERSION
+  css:
+    theme:
+      css/button-fallback.css: {}
+admin:
+  version: VERSION
+  css:
+    theme:
+      css/admin.css: {}
+tab:
+  # The "Page feedback" tab badge, in the admin and the front-end theme.
+  version: VERSION
+  css:
+    theme:
+      css/tab.css: {}

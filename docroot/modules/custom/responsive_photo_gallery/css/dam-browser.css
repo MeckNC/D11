@@ -1,0 +1,410 @@
+/**
+ * DAM image browser pop-up (meck_dam_image_modal_browser).
+ *
+ * Loaded only on that browser's Entity Browser form; every rule is scoped to
+ * form.meck-dam-browser (added by the module's form alter) and does not rely
+ * on the active theme. Class names ending in __card, __check, __grid,
+ * __actions, __filters, __apply and __count are added by dam-browser.js;
+ * fallbacks use the stock Drupal/Views classes.
+ *
+ * Colours on white: navy #211746 (15.9:1), muted #4b5563 (7.6:1), border
+ * #767b85 (4.5:1, WCAG 1.4.11), focus #0b5fa5 (6.6:1).
+ */
+
+body:has(form.meck-dam-browser),
+form.meck-dam-browser {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #1f2430;
+}
+html:has(form.meck-dam-browser) {
+  overflow-x: hidden;
+}
+body:has(form.meck-dam-browser) {
+  margin: 0;
+  background: #fff;
+  min-width: 0;
+  overflow-x: hidden;
+}
+/* No horizontal scrolling in the pop-up: nothing may be wider than it. */
+form.meck-dam-browser {
+  box-sizing: border-box;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: 0.75rem 1rem 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+form.meck-dam-browser *,
+form.meck-dam-browser *::before,
+form.meck-dam-browser *::after {
+  box-sizing: border-box;
+}
+form.meck-dam-browser :is(div, section, nav, fieldset, details, table, ul, ol, .view, .view-content, .views-element-container) {
+  max-width: 100%;
+  min-width: 0;
+}
+form.meck-dam-browser :is(img, input, select, textarea, button, iframe, video) {
+  max-width: 100%;
+}
+form.meck-dam-browser :is(label, legend, button, input, select, textarea, .form-item__label) {
+  font-family: inherit;
+}
+
+/* Result count ("Displaying 1 - 12 of 10000"). */
+form.meck-dam-browser :is(.meck-dam-browser__count, .view-header) {
+  margin: 0.25rem 0 0.75rem;
+  color: #4b5563;
+  font-size: 0.875rem;
+}
+
+/* Filters: one row that wraps. */
+form.meck-dam-browser :is(.meck-dam-browser__filters, .views-exposed-form) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+  margin: 0 0 1rem;
+  padding: 0.75rem;
+  border: 1px solid #d3d4d9;
+  border-radius: 6px;
+  background: #f8f9fb;
+}
+form.meck-dam-browser :is(.meck-dam-browser__filters, .views-exposed-form) :is(.form-item, .js-form-item, .form-actions) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  position: static;
+  margin: 0;
+  min-width: 0;
+}
+form.meck-dam-browser :is(.meck-dam-browser__filters, .views-exposed-form) .form-actions {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+form.meck-dam-browser :is(.meck-dam-browser__filters, .views-exposed-form) :is(.form-item, .js-form-item) {
+  flex: 1 1 14rem;
+  max-width: 24rem;
+}
+form.meck-dam-browser :is(.meck-dam-browser__filters, .views-exposed-form) label {
+  display: block;
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1f2430;
+}
+form.meck-dam-browser :is(.meck-dam-browser__filters, .views-exposed-form) :is(input[type="text"], input[type="search"], input:not([type]), select) {
+  width: 100%;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid #767b85;
+  border-radius: 4px;
+  background: #fff;
+  color: #1f2430;
+  font: inherit;
+}
+form.meck-dam-browser :is(.meck-dam-browser__filters, .views-exposed-form) :is(input, select):focus-visible {
+  outline: 3px solid #0b5fa5;
+  outline-offset: 1px;
+}
+form.meck-dam-browser .meck-dam-browser__apply,
+form.meck-dam-browser .views-exposed-form [type="submit"] {
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.5rem 1.25rem;
+  border: 2px solid #211746;
+  border-radius: 4px;
+  background: #fff;
+  color: #211746;
+  font: 600 0.9375rem/1.2 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  cursor: pointer;
+  box-shadow: none;
+  text-shadow: none;
+}
+form.meck-dam-browser .meck-dam-browser__apply:hover,
+form.meck-dam-browser .views-exposed-form [type="submit"]:hover {
+  background: #f0eef7;
+}
+form.meck-dam-browser .meck-dam-browser__apply:focus-visible,
+form.meck-dam-browser .views-exposed-form [type="submit"]:focus-visible {
+  outline: 3px solid #0b5fa5;
+  outline-offset: 2px;
+}
+
+/* Results: card grid. */
+form.meck-dam-browser .meck-dam-browser__grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr));
+  width: 100% !important;
+  max-width: 100%;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  padding: 0.375rem;
+  list-style: none;
+  float: none;
+}
+form.meck-dam-browser .meck-dam-browser__contents {
+  display: contents !important;
+}
+/* Clearfix pseudo-elements would become empty grid cells. */
+form.meck-dam-browser :is(.meck-dam-browser__grid, .meck-dam-browser__contents)::before,
+form.meck-dam-browser :is(.meck-dam-browser__grid, .meck-dam-browser__contents)::after {
+  content: none !important;
+  display: none !important;
+}
+form.meck-dam-browser .meck-dam-browser__card {
+  position: relative;
+  display: flex !important;
+  flex-direction: column;
+  gap: 0.375rem;
+  width: auto !important;
+  max-width: none;
+  height: auto !important;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 0.5rem;
+  float: none !important;
+  border: 1px solid #767b85;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  overflow: visible;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+form.meck-dam-browser .meck-dam-browser__card :is(div, a, span, figure, picture, p):has(img) {
+  position: static;
+  display: block;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  float: none;
+}
+form.meck-dam-browser .meck-dam-browser__card a {
+  color: inherit;
+  text-decoration: none;
+}
+form.meck-dam-browser .meck-dam-browser__card img {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+  max-width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: #f1f2f5;
+  border-radius: 3px;
+  margin: 0;
+}
+form.meck-dam-browser .meck-dam-browser__card > :not(.meck-dam-browser__check) {
+  position: static;
+}
+form.meck-dam-browser .meck-dam-browser__card:hover {
+  border-color: #211746;
+}
+
+/* The real checkbox: visible, top-left of the card, still focusable. */
+form.meck-dam-browser .meck-dam-browser__check {
+  position: absolute !important;
+  top: 0.75rem !important;
+  left: 0.75rem !important;
+  z-index: 2;
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  clip: auto !important;
+  clip-path: none !important;
+  overflow: visible !important;
+  transform: none !important;
+  line-height: 0;
+}
+form.meck-dam-browser .meck-dam-browser__input {
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
+  display: block !important;
+  width: 1.375rem !important;
+  height: 1.375rem !important;
+  margin: 0 !important;
+  opacity: 1 !important;
+  clip: auto !important;
+  clip-path: none !important;
+  transform: none !important;
+  appearance: auto !important;
+  -webkit-appearance: auto !important;
+  accent-color: #211746;
+  background: #fff;
+  cursor: pointer;
+  box-shadow: 0 0 0 2px #fff;
+}
+/* Its visible-label class stays hidden; the name is "Select item …". */
+form.meck-dam-browser .meck-dam-browser__check label {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+}
+
+/* Focus: blue ring around the whole card (the checkbox has focus). */
+form.meck-dam-browser .meck-dam-browser__card:has(.meck-dam-browser__input:focus-visible) {
+  outline: 3px solid #0b5fa5;
+  outline-offset: 3px;
+}
+form.meck-dam-browser .meck-dam-browser__input:focus-visible {
+  outline: 2px solid #0b5fa5 !important;
+  outline-offset: 2px !important;
+}
+
+/* Selected: 3 px navy edge plus a check badge (not colour alone). */
+form.meck-dam-browser .meck-dam-browser__card.is-selected,
+form.meck-dam-browser .meck-dam-browser__card:has(.meck-dam-browser__input:checked) {
+  border-color: #211746;
+  box-shadow: 0 0 0 2px #211746;
+  background: #f4f2fa;
+}
+form.meck-dam-browser .meck-dam-browser__card.is-selected::after,
+form.meck-dam-browser .meck-dam-browser__card:has(.meck-dam-browser__input:checked)::after {
+  content: "\2713";
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #211746;
+  color: #fff;
+  font: 700 1rem/1 system-ui, sans-serif;
+  pointer-events: none;
+}
+@media (forced-colors: active) {
+  form.meck-dam-browser .meck-dam-browser__card.is-selected,
+  form.meck-dam-browser .meck-dam-browser__card:has(.meck-dam-browser__input:checked) {
+    outline: 3px solid Highlight;
+    outline-offset: 0;
+  }
+  form.meck-dam-browser .meck-dam-browser__card.is-selected::after,
+  form.meck-dam-browser .meck-dam-browser__card:has(.meck-dam-browser__input:checked)::after {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border-color: Canvas;
+  }
+  form.meck-dam-browser .meck-dam-browser__card:has(.meck-dam-browser__input:focus-visible) {
+    outline-color: CanvasText;
+    outline-style: dashed;
+  }
+}
+
+/* Pager: inline list, no bullets. */
+form.meck-dam-browser :is(.pager, nav.pager, [role="navigation"]):not(.tabs) ul,
+form.meck-dam-browser .pager__items {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+form.meck-dam-browser :is(.pager__item, .pager li) {
+  display: inline-block;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+form.meck-dam-browser :is(.pager__item, .pager li)::before,
+form.meck-dam-browser :is(.pager__item, .pager li)::marker {
+  content: none;
+}
+form.meck-dam-browser :is(.pager__item, .pager li) a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.625rem;
+  border: 1px solid #d3d4d9;
+  border-radius: 4px;
+  color: #211746;
+  text-decoration: underline;
+}
+form.meck-dam-browser :is(.pager__item, .pager li) a:hover {
+  background: #f0eef7;
+}
+form.meck-dam-browser :is(.pager__item, .pager li) a:focus-visible {
+  outline: 3px solid #0b5fa5;
+  outline-offset: 2px;
+}
+form.meck-dam-browser :is(.pager__item.is-active, .pager li.is-active) a,
+form.meck-dam-browser .pager a[aria-current="page"] {
+  background: #211746;
+  border-color: #211746;
+  color: #fff;
+  text-decoration: none;
+}
+
+/* Sticky action bar with the primary "Select image" button. */
+form.meck-dam-browser :is(.meck-dam-browser__actions, [data-drupal-selector="edit-actions"]) {
+  position: sticky !important;
+  bottom: 0;
+  left: auto;
+  right: auto;
+  z-index: 5;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.75rem 0;
+  border-top: 1px solid #d3d4d9;
+  background: #fff;
+  width: auto;
+  max-width: 100%;
+  transform: none;
+}
+form.meck-dam-browser :is(.meck-dam-browser__submit, .is-entity-browser-submit) {
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.5rem 1.5rem;
+  border: 2px solid #211746;
+  border-radius: 4px;
+  background: #211746;
+  color: #fff;
+  font: 600 1rem/1.2 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  cursor: pointer;
+  box-shadow: none;
+  text-shadow: none;
+  position: static;
+}
+form.meck-dam-browser :is(.meck-dam-browser__submit, .is-entity-browser-submit):hover {
+  background: #352a66;
+  border-color: #352a66;
+  color: #fff;
+}
+form.meck-dam-browser :is(.meck-dam-browser__submit, .is-entity-browser-submit):focus-visible {
+  outline: 3px solid #0b5fa5;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* Widget tabs ("DAM Images"). */
+form.meck-dam-browser .eb-tabs ul {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid #d3d4d9;
+}

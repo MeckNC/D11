@@ -1,0 +1,24 @@
+block.settings.meck_quick_links:
+  type: block_settings
+  label: 'Quick links block settings'
+  mapping:
+    data:
+      type: mapping
+      label: 'Quick links'
+      mapping:
+        heading: { type: label, label: 'Section heading (optional)' }
+        heading_level: { type: string, label: 'Heading level (1-6)' }
+        intro: { type: text, label: 'Intro line' }
+        columns: { type: string, label: 'Columns: auto, 1, 2, 3 or 4' }
+        trim_color: { type: string, label: 'Left trim and arrow color (palette ref)' }
+        tiles:
+          type: sequence
+          label: 'Link tiles'
+          sequence:
+            type: mapping
+            mapping:
+              label: { type: label, label: 'Tile text' }
+              link: { type: string, label: 'Link' }
+        browse_enabled: { type: boolean, label: 'Show the Browse all button' }
+        browse_label: { type: label, label: 'Browse all button text' }
+        browse_link: { type: string, label: 'Browse all button link' }

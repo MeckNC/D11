@@ -1,0 +1,44 @@
+<div class="usa-footer__secondary-section">
+  <div class="grid-container">
+    <div class="grid-row grid-gap">
+      <div class="usa-footer__logo grid-row desktop:grid-col-4">
+        {% block logo %}
+          <a href="/" title="Homepage" aria-label="Mecklenburg County Home">
+          {% include '@atoms/image/image.twig' with {
+            alt: 'Mecklenburg county logo',
+            src: agencyLogo.src,
+            srcset: agencyLogoMobile.src~' 496w, '~agencyLogo.src~' 818w',
+            sizes: '(max-width: 480px) 496px, 818px',
+            classNames: 'usa-footer__logo-img',
+          } %}
+          </a>
+        {% endblock %}
+      </div>
+      <div class="usa-footer__contact-links desktop:grid-col-6 desktop:grid-offset-2">
+        <div class="usa-footer__social-links grid-row mobile:grid-gap-1px desktop:grid-gap-0">
+          {% block social %}
+            {% include '@molecules/social-icon/social-icon.twig' with {items: social} only %}
+          {% endblock %}
+        </div>
+        {% block contact %}
+          {% include '@molecules/contact-info/contact-info.twig' with {name: officeName, phone:phone, email:email} only %}
+        {% endblock %}
+      </div>
+    </div>
+
+    <div class="grid-row grid-gap">
+      <div class="grid-row desktop:grid-col-6">
+        <div class="meckco-copyright">
+          {% block copyright %}
+            <p>{{ copyrightText }}</p>
+          {% endblock %}
+        </div>
+      </div>
+      <div class="meckco-footer-secondary-links desktop:grid-col-6">
+        {% block links %}
+          {% include '@organisms/footer/partials/_footer-secondary-links.twig' with secondaryLinks %}
+        {% endblock links %}
+      </div>
+    </div>
+  </div>
+</div>

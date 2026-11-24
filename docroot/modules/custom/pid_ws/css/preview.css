@@ -1,0 +1,116 @@
+/**
+ * @file
+ * Editor-only treatment for a block hidden from visitors.
+ *
+ * 1.0.2: no opacity and no tint. The content renders exactly as visitors
+ * would see it if it were shown. Hidden is marked without relying on
+ * color: a dashed outline plus the "Hidden" label.
+ *
+ * 1.0.3 (Mike's call): red diagonal stripes from 1.0.0 cover the whole
+ * hidden block as a layer ON TOP of the content (::after), so editors
+ * cannot miss it. Mike accepts that text under the stripes may read below
+ * 4.5:1 in the Layout Builder editor only; visitors never get this markup.
+ * The layer has pointer-events: none and is not focusable, so clicks and
+ * keyboard focus reach the content and the pencil. The label and the
+ * pencil are stacked above it. No opacity anywhere.
+ *
+ * MeckNC Colors only:
+ * - Outline: County 2027 Black #000000 dashes on a County 2027 White
+ *   #ffffff ring, inside and outside the dashes. Black and white are 21:1,
+ *   and on any section background one of them is at least 4.58:1, so the
+ *   outline stays above 3:1 (WCAG 1.4.11) on light, dark and colored
+ *   sections alike.
+ * - Stripes: County 2020 Poppy Red (adjusted) #d93838, -45deg, 10px red
+ *   and 10px clear (the 1.0.0 angle and width).
+ * - Label: County 2020 Dark Grey #5d594d with white text (7.0:1). It has
+ *   its own background, so the section color and the stripes do not matter.
+ *
+ * Nothing moves. Windows high contrast: stripes off; outline and label use
+ * system colors.
+ */
+
+.meck-lb-hide-preview {
+  position: relative;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border: 2px dashed #000000;
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 2px #ffffff,
+    inset 0 0 0 2px #ffffff;
+}
+
+/* The stripes: over the whole block, inside the 1.0.2 white inner ring. */
+.meck-lb-hide-preview::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  z-index: 1;
+  border-radius: 4px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #d93838 0,
+    #d93838 10px,
+    transparent 10px,
+    transparent 20px
+  );
+  pointer-events: none;
+}
+
+/*
+ * The content is its own layer under the stripes, so a component's own
+ * z-index (e.g. the Ordinance listing form, z-index 2) cannot poke through.
+ */
+.meck-lb-hide-preview__content {
+  position: relative;
+  z-index: 0;
+}
+
+/*
+ * The label stays above the stripes. The pencil (.contextual) is already
+ * above them: core gives it position: absolute and z-index: 500.
+ */
+.meck-lb-hide-preview__badge {
+  position: relative;
+  z-index: 2;
+}
+
+.meck-lb-hide-preview__badge {
+  display: inline-block;
+  margin: 0 0 0.5rem;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid #ffffff;
+  border-radius: 999px;
+  background: #5d594d;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meck-lb-hide-preview,
+  .meck-lb-hide-preview::after {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .meck-lb-hide-preview {
+    border: 2px dashed CanvasText;
+    box-shadow: none;
+  }
+
+  .meck-lb-hide-preview::after {
+    display: none;
+  }
+
+  .meck-lb-hide-preview__badge {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+}

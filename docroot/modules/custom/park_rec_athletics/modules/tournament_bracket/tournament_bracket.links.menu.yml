@@ -1,0 +1,14 @@
+# 1.1.0: one Athletics menu (park_rec_athletics.athletics). "My tournaments"
+# and "Today's games" are no longer menu links: scorekeepers use
+# Athletics > Schedules & results. Both old URLs still work.
+tournament_bracket.list:
+  title: 'Tournaments'
+  description: 'Single-elimination tournaments, teams, seeds, scores and change logs.'
+  route_name: tournament_bracket.list
+  parent: park_rec_athletics.athletics
+  weight: 2
+tournament_bracket.scorekeepers:
+  title: 'Parks & Rec scorekeepers'
+  description: 'People who can keep score, and the sports and age groups they are limited to.'
+  route_name: tournament_bracket.scorekeepers
+  parent: entity.user.collection

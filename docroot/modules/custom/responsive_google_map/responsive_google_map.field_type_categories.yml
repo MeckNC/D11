@@ -1,0 +1,7 @@
+# Groups the county's field types under one card in "Add field". The same
+# category is defined by every Mecklenburg module with a field type; the
+# definitions are identical, so any one of them enabled is enough.
+mecklenburg_components:
+  label: 'Mecklenburg Components'
+  description: 'Accessible county components: map, live stream, table and YouTube video.'
+  weight: 10

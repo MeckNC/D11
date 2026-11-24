@@ -1,0 +1,10 @@
+# Embed from www.youtube-nocookie.com (privacy-enhanced mode). Turn off to
+# embed from www.youtube.com instead.
+privacy_enhanced: true
+# Poster image for the click-to-load facade:
+#   local:  fetch the thumbnail from i.ytimg.com on the server and serve it
+#           from public://responsive_youtube (no request to Google before Play).
+#   remote: link the thumbnail on i.ytimg.com directly (the visitor's browser
+#           contacts Google on page load; needs img-src i.ytimg.com in a CSP).
+#   none:   neutral placeholder, never fetch a thumbnail.
+poster: local

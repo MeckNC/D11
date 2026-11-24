@@ -1,0 +1,5 @@
+meck_tabs.settings:
+  title: 'Meck Tabs settings'
+  description: 'Components editors can put in a Meck Tabbed tab (managed on www; read-only on other sites).'
+  route_name: meck_tabs.settings
+  parent: system.themes_page

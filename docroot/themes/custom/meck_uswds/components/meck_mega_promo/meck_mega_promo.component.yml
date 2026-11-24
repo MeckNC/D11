@@ -1,0 +1,30 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Mega promo
+status: stable
+group: Meck components
+description: 'An optional photo, text and button alongside mega menu links.'
+libraryDependencies:
+  - meck_uswds/header
+props:
+  type: object
+  properties:
+    promo_text:
+      type: string
+      title: Promo text
+      examples:
+        - 'Explore county services and resources.'
+    image_src:
+      type: string
+      format: uri-reference
+      title: Image URL
+    image_alt:
+      type: string
+      title: Image alternative text
+    button_url:
+      type: string
+      format: uri-reference
+      title: Button URL
+    button_title:
+      type: string
+      title: Button text
+      description: 'Defaults to Read.'

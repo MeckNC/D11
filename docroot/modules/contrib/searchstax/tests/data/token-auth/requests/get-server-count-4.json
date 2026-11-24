@@ -1,0 +1,5 @@
+{
+    "method": "GET",
+    "uri": "https://searchcloud.example.searchstax.com/1234/firstapp-100/select?omitHeader=true&wt=json&json.nl=flat&q=%2A%3A%2A&start=0&rows=1&fl=id&fq=%2Bhash%3A%2A+%2Bindex_id%3A%2A&json.facet=%7B%22maxVersion%22%3A%22max%28_version_%29%22%2C%22siteHashes%22%3A%7B%22field%22%3A%22hash%22%2C%22limit%22%3A-1%2C%22type%22%3A%22terms%22%2C%22facet%22%3A%7B%22indexes%22%3A%7B%22field%22%3A%22index_id%22%2C%22limit%22%3A-1%2C%22type%22%3A%22terms%22%2C%22facet%22%3A%7B%22dataSources%22%3A%7B%22field%22%3A%22ss_search_api_datasource%22%2C%22limit%22%3A-1%2C%22type%22%3A%22terms%22%2C%22facet%22%3A%7B%22maxVersionPerDataSource%22%3A%22max%28_version_%29%22%7D%7D%7D%7D%7D%7D%7D",
+    "auth_header": "Token 9232215801aa9e201c1afa76270eb8065aa6964a"
+}

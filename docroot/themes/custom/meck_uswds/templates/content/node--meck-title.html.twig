@@ -1,0 +1,38 @@
+{#
+/**
+ * @file
+ * Page, Meck page, Global, Service and Facility full view.
+ *
+ * Prints the node title as the page h1 with the summary under it, then the
+ * node content. meck_node_title is empty when a Gradient Hero block is the
+ * h1 (meck_gradient_hero) or when the node is not the page's own node.
+ *
+ * Variables:
+ * - meck_node_title: {title, summary} or empty.
+ */
+#}
+<article{{ attributes }}>
+  {{ title_prefix }}
+  {% if meck_node_title %}
+    <header class="meck-node-title">
+      <h1{{ title_attributes.addClass('meck-page-title') }}>{{ meck_node_title.title }}</h1>
+      {% if meck_node_title.summary %}
+        <p class="meck-node-title__summary">{{ meck_node_title.summary }}</p>
+      {% endif %}
+    </header>
+  {% endif %}
+  {{ title_suffix }}
+
+  {% if display_submitted %}
+    <footer>
+      {{ author_picture }}
+      <div{{ author_attributes }}>
+        {% trans %}Submitted by {{ author_name }} on {{ date }}{% endtrans %}
+      </div>
+    </footer>
+  {% endif %}
+
+  <div{{ content_attributes }}>
+    {{ content }}
+  </div>
+</article>

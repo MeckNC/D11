@@ -1,0 +1,19 @@
+langcode: en
+status: true
+dependencies: {  }
+id: roboto_mono
+label: 'Roboto Mono'
+family: 'Roboto Mono'
+stack: '"Roboto Mono", ui-monospace, "Cascadia Code", Consolas, monospace'
+source: google
+google_family: 'Roboto Mono'
+font_weights:
+  - 300
+  - 400
+  - 700
+font_styles:
+  - normal
+  - italic
+weight: 30
+hidden: false
+note: 'meck theme monospace (USWDS Roboto Mono Web) for code and pre.'

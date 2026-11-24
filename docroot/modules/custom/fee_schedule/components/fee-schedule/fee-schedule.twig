@@ -1,0 +1,118 @@
+{#
+/**
+ * @file
+ * Fee schedule. A real table (explicit ARIA table roles keep the semantics
+ * when the rows become cards on narrow screens). The filters, count and no
+ * match message are hidden until fee-schedule.js runs. So are the sort
+ * buttons (the plain heading text shows until then), the narrow-screen
+ * "Sort by" drop-down and the Print button.
+ */
+#}
+{% set has_title = title is not empty %}
+{% set cols = 2 + (has_unit ? 1 : 0) + (has_notes ? 1 : 0) %}
+{% macro sorth(key, label, kind, icons, sortable) %}{% if sortable %}<span data-fee-sort-plain>{{ label }}</span><button type="button" class="usa-button usa-button--unstyled fee__sort" data-fee-sort="{{ key }}" data-fee-kind="{{ kind }}" hidden><span class="fee__sort-label">{{ label }}</span><span class="fee__sort-ico fee__sort-ico--none">{{ icons.sort }}</span><span class="fee__sort-ico fee__sort-ico--asc">{{ icons['sort-up'] }}</span><span class="fee__sort-ico fee__sort-ico--desc">{{ icons['sort-down'] }}</span></button>{% else %}{{ label }}{% endif %}{% endmacro %}
+{% set l_service = 'Service'|t %}{% set l_fee = 'Fee'|t %}{% set l_unit = 'Unit'|t %}{% set l_notes = 'Notes'|t %}
+<section{{ attributes.addClass('fee', background_class ?: 'fee--bg-none', background_class)|without('id') }} id="{{ id }}"{% if block_style %} style="{{ block_style }}"{% endif %} data-fee data-fee-total="{{ total }}"{% if has_title %} aria-labelledby="{{ id }}-t"{% else %} aria-label="{{ 'Fee schedule'|t }}"{% endif %}>
+  <div class="fee__wrap">
+    {% if has_title %}
+      <div class="fee__head{{ 'meckco-heading-text-align--center' in heading_classes ? ' fee__head--center' }}">
+        <{{ title_level }} id="{{ id }}-t" class="fee__title{{ heading_classes ? ' ' ~ heading_classes }}">{{ title }}</{{ title_level }}>
+      </div>
+    {% endif %}
+    {% if intro %}<p class="fee__intro">{{ intro|nl2br }}</p>{% endif %}
+    {% if effective or reviewed %}
+      <p class="fee__stamp">
+        {% if effective %}<span><strong>{{ 'Effective:'|t }}</strong> <time datetime="{{ effective.iso }}">{{ effective.text }}</time></span>{% endif %}
+        {% if reviewed %}<span><strong>{{ 'Last reviewed:'|t }}</strong> <time datetime="{{ reviewed.iso }}">{{ reviewed.text }}</time>{% if reviewed_by %} {{ 'by @office'|t({'@office': reviewed_by}) }}{% endif %}</span>{% endif %}
+      </p>
+    {% endif %}
+    {% if show_filter or show_category %}
+      <div class="fee__tools{{ show_filter and show_category ? ' fee__tools--both' }}" data-fee-tools role="search" aria-label="{{ 'Filter the fee table'|t }}" hidden>
+        {% if show_filter %}
+          <div class="fee__field">
+            <label class="fee__label" for="{{ id }}-q">{{ filter_label }}</label>
+            {% if filter_hint %}<p class="fee__hint" id="{{ id }}-qh">{{ filter_hint }}</p>{% endif %}
+            <div class="fee__search">
+              <svg class="fee__search-icon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg>
+              <input class="fee__input" type="search" id="{{ id }}-q" data-fee-q autocomplete="off" spellcheck="false" aria-controls="{{ id }}-table"{% if filter_hint %} aria-describedby="{{ id }}-qh"{% endif %}>
+            </div>
+          </div>
+        {% endif %}
+        {% if show_category %}
+          <div class="fee__field">
+            <label class="fee__label" for="{{ id }}-c">{{ 'Category'|t }}</label>
+            <select class="fee__select" id="{{ id }}-c" data-fee-cat aria-controls="{{ id }}-table">
+              <option value="">{{ 'All categories'|t }}</option>
+              {% for c in categories %}<option value="{{ c.id }}">{{ c.title }}</option>{% endfor %}
+            </select>
+          </div>
+        {% endif %}
+        <div class="fee__field fee__field--clear">
+          <button type="button" class="{{ button_classes }} fee__clear" data-fee-clear{% if button_style %} style="{{ button_style }}"{% endif %}>{{ 'Clear'|t }}<span class="fee-vh"> {{ 'the fee filters'|t }}</span></button>
+        </div>
+      </div>
+      <p class="fee__count" data-fee-count role="status" hidden>{% trans %}Showing 1 fee{% plural total %}Showing all {{ total }} fees{% endtrans %}</p>
+      <div class="fee__none" data-fee-none hidden>
+        <p>{{ none_text }}{% if contact %} <a href="{{ contact.url }}">{{ contact.text }}</a>{% endif %}</p>
+      </div>
+    {% endif %}
+    {% if sortable or show_print %}
+      <div class="fee__bar" data-fee-bar hidden>
+        {% if sortable %}
+          <div class="fee__field fee__sortby" data-fee-sortby>
+            <label class="fee__label" for="{{ id }}-s">{{ 'Sort by'|t }}</label>
+            <select class="fee__select" id="{{ id }}-s" data-fee-sortsel aria-controls="{{ id }}-table">
+              <option value="">{{ 'Original order'|t }}</option>
+              <option value="service:ascending">{{ 'Service, A to Z'|t }}</option>
+              <option value="service:descending">{{ 'Service, Z to A'|t }}</option>
+              <option value="fee:ascending">{{ 'Fee, low to high'|t }}</option>
+              <option value="fee:descending">{{ 'Fee, high to low'|t }}</option>
+              {% if has_unit %}
+                <option value="unit:ascending">{{ 'Unit, A to Z'|t }}</option>
+                <option value="unit:descending">{{ 'Unit, Z to A'|t }}</option>
+              {% endif %}
+            </select>
+          </div>
+          <p class="fee-vh" data-fee-sort-status role="status"></p>
+        {% endif %}
+        {% if show_print %}
+          <button type="button" class="{{ print_classes|default('usa-button usa-button--outline fee__print') }}"{% if print_style %} style="{{ print_style }}"{% endif %} data-fee-print>{{ icons.print }}<span>{{ 'Print'|t }}</span><span class="fee-vh"> {{ has_title ? title : 'the fee schedule'|t }}</span></button>
+        {% endif %}
+      </div>
+    {% endif %}
+    <div class="fee__table-wrap">
+      <table class="fee__table" id="{{ id }}-table" role="table">
+        <caption class="fee-vh">{{ has_title ? title : 'Fee schedule'|t }}{% if effective %}. {{ 'Effective @date'|t({'@date': effective.text}) }}{% endif %}</caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader" data-fee-col="service">{{ _self.sorth('service', l_service, 'text', icons, sortable) }}</th>
+            <th scope="col" role="columnheader" data-fee-col="fee">{{ _self.sorth('fee', l_fee, 'number', icons, sortable) }}</th>
+            {% if has_unit %}<th scope="col" role="columnheader" data-fee-col="unit">{{ _self.sorth('unit', l_unit, 'text', icons, sortable) }}</th>{% endif %}
+            {% if has_notes %}<th scope="col" role="columnheader">{{ l_notes }}</th>{% endif %}
+          </tr>
+        </thead>
+        {% for g in groups %}
+          <tbody role="rowgroup" data-fee-group="{{ g.id }}">
+            {% if g.title %}
+              <tr role="row" class="fee__group-row"><th colspan="{{ cols }}" scope="rowgroup" role="rowheader" id="{{ g.id }}" class="fee__group">{{ g.title }}</th></tr>
+            {% endif %}
+            {% for r in g.rows %}
+              <tr role="row" data-fee-row>
+                <th scope="row" role="rowheader" class="fee__service" data-label="{{ l_service }}"><span class="fee__v" data-fee-text>{{ r.service }}</span></th>
+                <td role="cell" class="fee__fee" data-label="{{ l_fee }}"><span class="fee__v" data-fee-text>{{ r.fee }}</span></td>
+                {% if has_unit %}<td role="cell" class="fee__unit{{ r.unit ? '' : ' fee__cell--empty' }}" data-label="{{ l_unit }}">{% if r.unit %}<span class="fee__v" data-fee-text>{{ r.unit }}</span>{% else %}<span aria-hidden="true">&mdash;</span><span class="fee-vh">{{ 'None'|t }}</span>{% endif %}</td>{% endif %}
+                {% if has_notes %}<td role="cell" class="fee__notes{{ r.notes ? '' : ' fee__cell--empty' }}" data-label="{{ l_notes }}">{% if r.notes %}<span class="fee__v" data-fee-text>{{ r.notes }}</span>{% else %}<span aria-hidden="true">&mdash;</span><span class="fee-vh">{{ 'None'|t }}</span>{% endif %}</td>{% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        {% endfor %}
+      </table>
+    </div>
+    {% if note or doc %}
+      <p class="fee__note">{{ note }}{% if doc %} <a href="{{ doc.url }}">{{ doc.text }}</a>{% endif %}</p>
+    {% endif %}
+    {% if contact %}
+      <div class="fee__buttons"><a class="{{ button_classes }}" href="{{ contact.url }}"{% if button_style %} style="{{ button_style }}"{% endif %}>{{ contact.text }}</a></div>
+    {% endif %}
+  </div>
+</section>

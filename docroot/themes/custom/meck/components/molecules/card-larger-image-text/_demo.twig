@@ -1,0 +1,42 @@
+{% extends "@templates/section/card-container/card-container.html.twig" %}
+
+{% set row_one %}
+  {% include "@atoms/subheading/subheading.twig" with {heading:2, text: 'Useful Information'} only %}
+{% endset %}
+
+{% set row_two = [] %}
+{% set image = 'images/storybook/image-styles/277x191.png' %}
+{% for i in 1..3 %}
+  {% set c %}
+    {% include "@molecules/card-larger-image-text/card-larger-image-text.twig" with {
+      title: 'Mecklenburg County Mandates',
+      image: {
+        src: image,
+        alt: 'Some example alt text'
+      },
+      highlight: 'primary-color-poppy-red',
+      details: '<p>Current Mecklenburg County Public Health Rule</p>',
+      link: {
+        link: {
+          url: '#',
+        },
+        target: '_blank',
+      },
+    } only %}
+  {% endset %}
+  {% set row_two = row_two|merge([c]) %}
+{% endfor %}
+
+{% set row_three = [] %}
+
+{% set region_attributes = {
+  'row_one': create_attribute(),
+  'row_two': create_attribute(),
+  'row_three': create_attribute(),
+} %}
+
+{% set content = {
+  'row_one': row_one,
+  'row_two': row_two,
+  'row_three': row_three,
+} %}

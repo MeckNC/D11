@@ -1,0 +1,5 @@
+meck_fontawesome.settings:
+  title: 'Font Awesome icons'
+  description: 'Allowed Font Awesome styles and icons (managed on www; read-only on other sites).'
+  route_name: meck_fontawesome.settings
+  parent: system.themes_page

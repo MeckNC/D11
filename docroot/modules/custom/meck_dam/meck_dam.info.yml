@@ -1,0 +1,5 @@
+name: Mecklenburg DAM
+type: module
+description: 'Customizations for Mecklenburg DAM integration.'
+package: Custom
+core_version_requirement: ^10.3 || ^11

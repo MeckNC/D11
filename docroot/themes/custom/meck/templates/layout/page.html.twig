@@ -1,0 +1,84 @@
+{{ attach_library('meck/expandable-button') }}
+<div class="layout-container">
+
+{#  <header role="banner">#}
+    {{ page.alerts }}
+
+    {% embed '@organisms/header/header.twig' %}
+      {% set megaMenu = true %}
+      {% set search = true %}
+
+      {% block logo %}
+        {{ page.header_logo }}
+      {% endblock %}
+
+      {% block navigation %}
+        {{ page.header_main_nav }}
+      {% endblock %}
+
+      {% block right %}
+        {{ page.header_right }}
+      {% endblock %}
+    {% endembed %}
+
+{#    {{ page.header }}#}
+{#  </header>#}
+
+    {{ page.breadcrumb }}
+
+  <main role="main">
+    <a id="main-content" tabindex="-1"></a>{# link is in html.html.twig #}
+    {% if page.attributes.has_sidebar %}
+      <div class="grid-container meckco-main-content-container--with-sidebar">
+        <div class="grid-row grid-gap">
+          {% embed '@organisms/side-bar/side-bar.twig' %}
+            {% block site_navigation %}
+              {{ page.sidebar }}
+              {{ drupal_entity('block', 'officelocation', check_access=false) }}
+            {% endblock %}
+          {% endembed %}
+          <div class="desktop:grid-col meckco-main-col">
+            <div class="layout-content">
+              {{ page.content }}
+            </div>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="layout-content">
+        {{ page.content }}
+      </div>
+    {% endif %}
+  </main>
+
+  {{ page.footer }}
+
+  {% embed '@organisms/footer/footer.twig' %}
+    {% set big='true' %}
+
+    {% block content %}
+      {% include '@molecules/scroll-back-to-top-button/scroll-back-to-top-button.twig' with {title: 'Back To Top'} %}
+
+      {% embed '@organisms/footer/partials/_footer-primary.twig' %}
+        {% block menu %}
+          {% embed '@organisms/footer/partials/_footer-primary-first.twig' %}
+            {% block links %}
+              {{ page.footer_menu }}
+            {% endblock %}
+
+            {% block location %}
+              {{ page.footer_about }}
+            {% endblock %}
+          {% endembed %}
+        {% endblock %}
+
+        {% block signup %}
+          {{ page.footer_right }}
+        {% endblock %}
+      {% endembed %}
+
+      {{ page.footer_secondary }}
+    {% endblock %}
+  {% endembed %}
+
+</div>

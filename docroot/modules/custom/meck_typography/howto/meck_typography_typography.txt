@@ -1,0 +1,20 @@
+How to use the MeckNC Typography, Typography tab
+
+1. The Typography tab
+Hi there. This is the Typography tab of MeckNC Typography, under Appearance. It holds the county fonts and text styles, with a live preview of each one.
+
+2. Preview controls
+Type your own sample text, and every specimen updates. The slider makes the previews bigger or smaller, and Mobile shows the mobile sizes. None of this is saved.
+
+3. The heading-order note
+This box is a WCAG 2.2 check. It warns when heading sizes do not step down from H1 to H6. It is a heads-up only, and it never blocks a save.
+
+4. Fonts
+Each font has a card with a specimen, its weights and its token. Use the Edit link on a card to change a font.
+
+5. Styles
+Each text style has a card too. You can change the family, weight, sizes and line height right on the card, and the specimen follows. The green or orange note under each card is its WCAG check.
+
+6. Save styles
+When you change a style, choose Save styles at the bottom. In this example nothing was changed, so I won't save. That's the Typography tab.
+

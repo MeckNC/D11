@@ -1,0 +1,12 @@
+adding:
+  dependencies:
+    config:
+      - search_api.server.local_solr_server
+  read_only: false
+  server: local_solr_server
+removing:
+  dependencies:
+    config:
+      - search_api.server.searchstax_studio_dev_server
+  read_only: true
+  server: null

@@ -1,0 +1,6 @@
+name: Entity Browser
+description: 'Provide a generic entity browser/picker/selector.'
+type: module
+package: Media
+core_version_requirement: ^10.3 || ^11
+configure: entity.entity_browser.collection

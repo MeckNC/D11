@@ -1,0 +1,25 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Language access notice
+status: stable
+description: 'Tells visitors, in their own language, that free interpreters are available. Full block (phone band and a card per language) or a compact banner. Each language gets its own lang code and text direction. No JavaScript.'
+props:
+  type: object
+  required: [id, languages, labels]
+  properties:
+    id: { type: string }
+    title: { type: string }
+    title_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    heading_classes: { type: string, description: 'Subheading atom classes from HeadingSettingsTrait::headingProps().' }
+    sub_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    intro: { type: string }
+    phone: { type: string }
+    tel: { type: string }
+    phone_label: { type: string }
+    placeholder: { type: string }
+    sample: { type: boolean }
+    layout: { type: string, enum: ['full', 'banner'] }
+    color: { type: string, enum: ['purple', 'teal', 'logo-blue', 'light-gold', 'faded-purple'] }
+    block_style: { type: string, description: 'Inline --meck-block-* variables for non-default palette picks only (1.1.0), or empty.' }
+    languages: { type: array, items: { type: object } }
+    buttons: { type: array, items: { type: object } }
+    labels: { type: object }

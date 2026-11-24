@@ -1,0 +1,205 @@
+/**
+ * @file
+ * Video rows in the gallery block form, sized for the narrow Layout Builder
+ * sidebar.
+ */
+.ryg-video-rows > .ryg-video-row,
+#drupal-off-canvas-wrapper .ryg-video-rows > .ryg-video-row {
+  margin-block: 0.75rem;
+}
+.ryg-video-row .js-media-library-selection img,
+#drupal-off-canvas-wrapper .ryg-video-row .js-media-library-selection img {
+  display: block;
+  width: 100%;
+  max-width: 16rem;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+#drupal-off-canvas-wrapper .ryg-video-row .js-media-library-item {
+  width: auto;
+  max-width: 16rem;
+  margin: 0;
+}
+/* The hidden "Update widget" button is pressed by script only. */
+.js .ryg-video-row .js-hide,
+#drupal-off-canvas-wrapper .ryg-video-row .js-hide {
+  display: none !important;
+}
+/* Explicit colours for the picker's buttons in the dark sidebar, so their
+   text keeps at least 4.5:1 whatever the tray's theme does. */
+#drupal-off-canvas-wrapper .ryg-video-row .media-library-item__remove,
+#drupal-off-canvas-wrapper .ryg-video-row .media-library-open-button,
+#drupal-off-canvas-wrapper .ryg-add-video,
+#drupal-off-canvas-wrapper .ryg-check-playlist,
+#drupal-off-canvas-wrapper .ryg-check-playlist:focus,
+#drupal-off-canvas-wrapper .ryg-video-op {
+  border: 1px solid #fff;
+  color: #fff;
+  background: #1b1b1b;
+}
+#drupal-off-canvas-wrapper .ryg-video-row .media-library-item__remove:hover,
+#drupal-off-canvas-wrapper .ryg-video-row .media-library-open-button:hover,
+#drupal-off-canvas-wrapper .ryg-add-video:hover,
+#drupal-off-canvas-wrapper .ryg-check-playlist:hover,
+#drupal-off-canvas-wrapper .ryg-video-op:hover {
+  color: #1b1b1b;
+  background: #fff;
+}
+#drupal-off-canvas-wrapper .ryg-video-rows :focus-visible,
+#drupal-off-canvas-wrapper .ryg-add-video:focus-visible,
+#drupal-off-canvas-wrapper .ryg-check-playlist:focus-visible,
+#drupal-off-canvas-wrapper .ryg-playlist-result :focus-visible {
+  outline: 3px solid #9fd1ff;
+  outline-offset: 2px;
+}
+
+/* 1.4.0: key line, "From YouTube" line and the playlist table. */
+.ryg-form-info {
+  margin-block: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-inline-start: 4px solid #0074bd;
+  background: #f3f4f9;
+  color: #1b1b1b;
+}
+.ryg-form-info--warning {
+  border-inline-start-color: #8a6100;
+  background: #fff8e5;
+}
+.ryg-form-info--ok {
+  border-inline-start-color: #2a7a2a;
+  background: #eef7ee;
+}
+.ryg-form-info a {
+  color: #00437a;
+  text-decoration: underline;
+}
+.ryg-playlist-table {
+  width: 100%;
+}
+.ryg-playlist-table td,
+.ryg-playlist-table th {
+  vertical-align: top;
+}
+.ryg-playlist-table .form-item {
+  margin: 0;
+}
+.ryg-playlist-table select,
+.ryg-playlist-table input {
+  width: 100%;
+  min-width: 6rem;
+  box-sizing: border-box;
+}
+.ryg-muted {
+  font-size: 0.875em;
+  opacity: 0.85;
+}
+.ryg-check-playlist {
+  margin-block: 0.25rem 0.75rem;
+}
+/* The Layout Builder tray is narrow: one video per block, with labels. */
+#drupal-off-canvas-wrapper .ryg-playlist-table thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+#drupal-off-canvas-wrapper .ryg-playlist-table,
+#drupal-off-canvas-wrapper .ryg-playlist-table tbody,
+#drupal-off-canvas-wrapper .ryg-playlist-table tr,
+#drupal-off-canvas-wrapper .ryg-playlist-table td {
+  display: block;
+  width: auto;
+}
+#drupal-off-canvas-wrapper .ryg-playlist-table tr {
+  margin-block: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid #8e929c;
+}
+#drupal-off-canvas-wrapper .ryg-playlist-table td {
+  padding: 0.25rem 0;
+  border: 0;
+}
+#drupal-off-canvas-wrapper .ryg-playlist-table td[data-ryg-label]::before {
+  content: attr(data-ryg-label);
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+/* 1.5.5: notices in the Layout Builder tray. The tray's look depends on
+   the site (the core off-canvas reset, the admin theme, or a light tray
+   theme). 1.5.4 gave the notices a dark background and white text, but on
+   the MikeT IDE the tray's own text color won over the white text, which left
+   dark text on the dark box. The tray notices now use the same light colors
+   as the rest of the admin, and every color is set on the box and on
+   everything inside it (with !important), so no tray style can leave text
+   on a background it can't be read on: #1b1b1b on #fff8e5 is 16.1:1, links
+   #00437a on #fff8e5 9.7:1, on #eef7ee 9.4:1, on #f3f4f9 9.6:1. */
+#drupal-off-canvas-wrapper .ryg-form-info,
+#drupal-off-canvas-wrapper .ryg-form-info.ryg-form-info {
+  margin-block: 0.5rem !important;
+  padding: 0.5rem 0.75rem !important;
+  border: 0 !important;
+  border-inline-start: 4px solid #0074bd !important;
+  border-radius: 0 !important;
+  color: #1b1b1b !important;
+  background: #f3f4f9 !important;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+#drupal-off-canvas-wrapper .ryg-form-info.ryg-form-info--warning {
+  border-inline-start-color: #8a6100 !important;
+  background: #fff8e5 !important;
+}
+#drupal-off-canvas-wrapper .ryg-form-info.ryg-form-info--ok {
+  border-inline-start-color: #2a7a2a !important;
+  background: #eef7ee !important;
+}
+#drupal-off-canvas-wrapper .ryg-form-info *:not(a, a *) {
+  color: inherit !important;
+  background: transparent !important;
+  opacity: 1 !important;
+}
+#drupal-off-canvas-wrapper .ryg-form-info a,
+#drupal-off-canvas-wrapper .ryg-form-info a:visited,
+#drupal-off-canvas-wrapper .ryg-form-info a * {
+  color: #00437a !important;
+  background: transparent !important;
+  text-decoration: underline !important;
+  text-underline-offset: 0.15em;
+  opacity: 1 !important;
+}
+#drupal-off-canvas-wrapper .ryg-form-info a:hover {
+  color: #002a4d !important;
+  text-decoration-thickness: 2px !important;
+}
+/* Visible focus: a 3px ring in the link color plus a white halo, inside the
+   notice's padding, so it shows on the light box whatever the tray around it
+   looks like (3:1 or more against the box and the halo). */
+#drupal-off-canvas-wrapper .ryg-form-info a:focus,
+#drupal-off-canvas-wrapper .ryg-form-info a:focus-visible {
+  outline: 3px solid #00437a !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 2px #fff !important;
+  border-radius: 2px;
+}
+#drupal-off-canvas-wrapper .ryg-form-info a:focus:not(:focus-visible) {
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+#drupal-off-canvas-wrapper .ryg-muted {
+  opacity: 1;
+  color: inherit;
+}
+
+.ryg-video-ops,
+#drupal-off-canvas-wrapper .ryg-video-ops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.5rem;
+}

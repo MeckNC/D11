@@ -1,0 +1,17 @@
+<div class="meckco-content-type-field meckco-content-type-field--document">
+  {% if label_hidden %}
+  {% else %}
+    <div class="meckco-content-type-field-label">{{ label }}</div>
+  {% endif %}
+
+  {% if documents %}
+    <div class="meckco-content-type-field--document">
+      {% for item in documents %}
+        <div class="meckco-content-type-field--document-item">
+          {% include '@molecules/quick-link-button/quick-link-button.twig' with {link: {link: {title: item.title, url: item.url}, target: item.target}, icon:{faIcon: 'file', faStyle: 'regular'}, outline: true} %}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+</div>

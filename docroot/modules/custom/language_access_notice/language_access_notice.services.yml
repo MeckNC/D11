@@ -1,0 +1,5 @@
+services:
+  language_access_notice.layout_builder_preview:
+    class: Drupal\language_access_notice\EventSubscriber\LayoutBuilderPreviewSubscriber
+    tags:
+      - { name: event_subscriber }

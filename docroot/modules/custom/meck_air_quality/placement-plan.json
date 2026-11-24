@@ -1,0 +1,13 @@
+{
+  "plan_version": 1,
+  "target": "MikeT IDE TEST site only",
+  "module": "meck_air_quality",
+  "steps": [
+    {"action": "enable_module", "command": "drush en meck_air_quality -y && drush cr"},
+    {"action": "configure_key", "optional": true, "where": "settings.php $settings['meck_air_quality.airnow_api_key'] or env MECK_AIRNOW_API_KEY or /admin/config/services/meck-air-quality", "never": "the key embedded in blog.mecknc.gov aqi-widget.js"},
+    {"action": "locate_legacy", "match_any": ["class=\"aqiwidget\"", "aqi-widget.js", "code.jquery.com/jquery-1.11.2"], "where": "homepage Layout Builder section containing heading 'Air Quality Data' (inline block / custom block body)"},
+    {"action": "place_block", "plugin_id": "meck_air_quality", "category": "AQ Widgets", "region": "same section/region as legacy block", "configuration": {"label_display": "0", "heading": "Air Quality Data", "heading_level": 2, "refresh": true}, "note": "pick heading_level to match the page outline; legacy used h3"},
+    {"action": "remove_legacy", "how": "remove the legacy block from that layout section (or remove its script markup); do not edit the shared WordPress files"},
+    {"action": "save_layout_and_verify", "checks": ["one Air Quality Data heading", "no requests to blog.mecknc.gov or code.jquery.com", "current card value or 'unavailable'", "forecast cards or 'Forecast unavailable'", "keyboard focus visible on link", "320px width single column"]}
+  ]
+}

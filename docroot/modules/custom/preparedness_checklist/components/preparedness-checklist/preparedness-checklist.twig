@@ -1,0 +1,56 @@
+{#
+/**
+ * @file
+ * Preparedness checklist. Each group is a fieldset with a legend (and a
+ * visible group heading for the page outline). The progress count becomes a
+ * polite live region once JavaScript has set it. Print, Clear all and the
+ * progress bar need JavaScript and stay hidden without it; the checkboxes
+ * still work.
+ */
+#}
+{% set has_title = title is not empty %}
+<section{{ attributes.addClass('prep', 'prep--g-' ~ group_color, 'prep--cols-' ~ columns, background_class ?: 'prep--bg-none', background_class)|without('id') }} id="{{ id }}"{% if block_style %} style="{{ block_style }}"{% endif %} data-prep{% if storage_key %} data-prep-store="{{ storage_key }}"{% endif %}{% if has_title %} aria-labelledby="{{ id }}-t"{% else %} aria-label="{{ 'Checklist'|t }}"{% endif %}>
+  <div class="prep__wrap">
+    {% if has_title %}
+      <div class="prep__head{{ 'meckco-heading-text-align--center' in heading_classes ? ' prep__head--center' }}">
+        <{{ title_level }} id="{{ id }}-t" class="prep__title{{ heading_classes ? ' ' ~ heading_classes }}">{{ title }}</{{ title_level }}>
+      </div>
+    {% endif %}
+    {% if intro %}<p class="prep__intro">{{ intro|nl2br }}</p>{% endif %}
+    <div class="prep__top" data-prep-top hidden>
+      {% if show_progress %}
+        <div class="prep__progress">
+          <p class="prep__count" data-prep-count data-total="{{ total }}">{{ total == 1 ? '0 of 1 item checked'|t : '0 of @n items checked'|t({'@n': total}) }}</p>
+          <span class="prep__bar" aria-hidden="true"><span data-prep-bar></span></span>
+        </div>
+      {% endif %}
+      {% if print or clear %}
+        <div class="prep__buttons">
+          {% if print %}<button type="button" class="{{ print.classes }}" data-prep-print{% if print.style %} style="{{ print.style }}"{% endif %}>{{ print.text }}</button>{% endif %}
+          {% if clear %}<button type="button" class="{{ clear.classes }}" data-prep-clear{% if clear.style %} style="{{ clear.style }}"{% endif %}>{{ clear.text }}</button>{% endif %}
+        </div>
+      {% endif %}
+    </div>
+    <p class="prep-vh" data-prep-say role="status"></p>
+    <div class="prep__groups">
+      {% for g in groups %}
+        <div class="prep__group">
+          <{{ sub_level }} class="prep__group-title" id="{{ id }}-g{{ loop.index }}">{{ g.name }}</{{ sub_level }}>
+          <fieldset class="prep__fieldset">
+            <legend class="prep-vh">{{ g.name }}</legend>
+            <p class="prep__gcount" data-prep-gcount hidden></p>
+            <ul class="prep__items">
+              {% for item in g.items %}
+                <li class="prep__item">
+                  <input type="checkbox" class="prep__check" id="{{ item.id }}" data-prep-key="{{ item.key }}">
+                  <label for="{{ item.id }}">{{ item.text }}</label>
+                </li>
+              {% endfor %}
+            </ul>
+          </fieldset>
+        </div>
+      {% endfor %}
+    </div>
+    {% if note %}<p class="prep__note" data-prep-note hidden>{{ note }}</p>{% endif %}
+  </div>
+</section>

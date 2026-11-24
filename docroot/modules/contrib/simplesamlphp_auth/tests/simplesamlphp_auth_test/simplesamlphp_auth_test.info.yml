@@ -1,0 +1,12 @@
+name: 'SimpleSAMLPHP Authentication Test module'
+type: module
+description: 'Support module for SimpleSAMLPHP Authentication tests'
+package: Testing
+dependencies:
+  - drupal:user
+hidden: true
+
+# Information added by Drupal.org packaging script on 2026-02-03
+version: '4.1.0'
+project: 'simplesamlphp_auth'
+datestamp: 1770155613

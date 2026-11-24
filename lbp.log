@@ -1,0 +1,9 @@
+nohup: ignoring input
+'lb_plus.settings:contextual_links': false
+
+
+ // Do you want to update contextual_links key in lb_plus.settings config?: yes.
+
+'lb_plus.settings:contextual_links': true
+
+ [success] Cache rebuild complete.

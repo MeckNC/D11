@@ -1,0 +1,56 @@
+<?php
+
+/**
+ * Set node autoexpire values.
+ */
+function meck_content_display_update_9000(&$sandbox) {
+  $states = [
+    'node_auto_expire_blog_d'	=> 30,
+    'node_auto_expire_blog_e' => 0,
+    'node_auto_expire_blog_ex' => 0,
+    'node_auto_expire_blog_p' => 60,
+    'node_auto_expire_blog_w' => 5,
+    'node_auto_expire_event_d' => 365,
+    'node_auto_expire_event_e' => 0,
+    'node_auto_expire_event_ex' => 0,
+    'node_auto_expire_event_p' => 0,
+    'node_auto_expire_event_w' => 30,
+    'node_auto_expire_facility_d' => 30,
+    'node_auto_expire_facility_e' => 0,
+    'node_auto_expire_facility_ex' => 0,
+    'node_auto_expire_facility_p' => 60,
+    'node_auto_expire_facility_w' => 5,
+    'node_auto_expire_global_d' => 30,
+    'node_auto_expire_global_e' => 0,
+    'node_auto_expire_global_ex' => 0,
+    'node_auto_expire_global_p' => 60,
+    'node_auto_expire_global_w' => 5,
+    'node_auto_expire_news_d' => 365,
+    'node_auto_expire_news_e' => 1,
+    'node_auto_expire_news_ex' => 0,
+    'node_auto_expire_news_p' => 0,
+    'node_auto_expire_news_w' => 30,
+    'node_auto_expire_page_d' => 365,
+    'node_auto_expire_page_e' => 1,
+    'node_auto_expire_page_ex' => 0,
+    'node_auto_expire_page_p' => 0,
+    'node_auto_expire_page_w' => 30,
+    'node_auto_expire_person_d' => 365,
+    'node_auto_expire_person_e' => 1,
+    'node_auto_expire_person_ex' => 0,
+    'node_auto_expire_person_p' => 0,
+    'node_auto_expire_person_w' => 30,
+    'node_auto_expire_service_d' => 365,
+    'node_auto_expire_service_e' => 1,
+    'node_auto_expire_service_ex' => 0,
+    'node_auto_expire_service_p' => 0,
+    'node_auto_expire_service_w' => 30,
+  ];
+
+  foreach ($states as $state => $value) {
+    \Drupal::state()->set($state, $value);
+  }
+}
+
+
+

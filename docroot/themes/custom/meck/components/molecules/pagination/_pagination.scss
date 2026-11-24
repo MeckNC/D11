@@ -1,0 +1,18 @@
+.usa-pagination {
+  @include typeset($theme-pagination-font-family, $theme-pagination-font-size);
+  .usa-current {
+    background-color: $meckco-primary-color-purple;
+  }
+
+  &__list {
+    flex-wrap: wrap;
+  }
+
+  &__item {
+    margin-bottom: px-to-rem(5);
+  }
+
+  &__button {
+    border-color: $meckco-border-color-gray;
+  }
+}

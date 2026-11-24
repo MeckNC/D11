@@ -1,0 +1,8 @@
+services:
+  job_listings.layout_builder_preview:
+    class: Drupal\job_listings\EventSubscriber\LayoutBuilderPreviewSubscriber
+    tags:
+      - { name: event_subscriber }
+  job_listings.feed:
+    class: Drupal\job_listings\JobListingsFeed
+    arguments: ['@http_client', '@config.factory', '@cache.data', '@logger.factory']

@@ -1,0 +1,293 @@
+<?php
+
+/**
+ * @file
+ * Meck budget book: theme hooks, help, page title and toolbar icon.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Render\Element;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Url;
+
+/**
+ * Implements hook_theme().
+ */
+function meck_budget_book_theme(): array {
+  return [
+    'mbb_page' => [
+      'variables' => [
+        'title' => NULL, 'eyebrow' => NULL, 'banners' => [], 'picker' => NULL, 'intro_title' => NULL,
+        'intro' => [], 'level' => 2, 'toc' => [], 'content' => [], 'back' => NULL,
+        'mode' => 'block', 'jump' => NULL, 'side' => NULL, 'where' => '', 'title_level' => 1, 'in_block' => FALSE, 'block_title_level' => NULL,
+      ],
+    ],
+    'mbb_jump' => [
+      'variables' => ['action' => '', 'items' => [], 'departments' => 0, 'has_nondept' => FALSE, 'current' => NULL, 'prev' => NULL, 'next' => NULL, 'hidden' => [], 'book_url' => NULL],
+    ],
+    'mbb_agency_grid' => [
+      'variables' => ['shift' => 0, 'id' => 'agencies', 'level' => 2, 'title' => '', 'intro' => '', 'groups' => [], 'grouped' => TRUE, 'count' => 0, 'nondept' => NULL, 'top_title' => ''],
+    ],
+    'mbb_chapter' => [
+      'variables' => ['shift' => 0, 'id' => '', 'title' => '', 'intro_title' => NULL, 'intro' => [], 'content' => [], 'empty' => '', 'top_title' => '', 'component_heading' => NULL, 'modifier' => []],
+    ],
+    'mbb_side' => [
+      'variables' => ['shift' => 0, 'chapters' => [], 'glance_url' => '', 'glance_current' => FALSE, 'items' => [], 'label' => NULL, 'after_glance' => []],
+    ],
+    'mbb_section' => [
+      'variables' => ['shift' => 0, 
+        'id' => '', 'level' => 2, 'title' => '', 'note' => '', 'chart' => NULL, 'chart_title' => '',
+        'table' => NULL, 'caption' => '', 'sortable' => FALSE, 'footnotes' => [], 'children_items' => [],
+      ],
+    ],
+    'mbb_picker' => [
+      'variables' => ['id' => 'mbb-picker', 'years' => [], 'fy' => NULL, 'compare' => NULL, 'preview' => FALSE, 'no_compare' => FALSE],
+    ],
+    'mbb_links' => [
+      'variables' => ['shift' => 0, 'id' => '', 'title' => '', 'level' => 2, 'items' => [], 'cards' => FALSE, 'filter' => FALSE],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_help().
+ */
+function meck_budget_book_help(string $route_name, RouteMatchInterface $route_match): ?string {
+  if ($route_name === 'help.page.meck_budget_book') {
+    $years = Url::fromRoute('meck_budget_book.admin.years')->toString();
+    $agencies = Url::fromRoute('meck_budget_book.admin.agencies')->toString();
+    $chapters = Url::fromRoute('meck_budget_book.admin.chapters')->toString();
+    return '<h2>' . t('About') . '</h2>'
+      . '<p>' . t('Meck budget book publishes the online budget book. Every chapter and every agency has one permanent page. Each budget year is a data set imported from the Budget office Excel templates, and each page has a year picker and a compare option. The newest published fiscal year is shown by default.') . '</p>'
+      . '<h2>' . t('Finding your way') . '</h2>'
+      . '<p>' . t('The whole budget book is one page, /budget, read top to bottom like an ordinance: Budget at a glance (the plain-words summary and key figures), then Budget Summaries, Revenue Detail, Expenditure Detail, Capital Improvement Program and Financial Appendices, then Agencies. Each chapter has a stable address, such as /budget#revenue, and each table keeps its own, such as /budget#mbb-revenuebysource. The separate chapter pages are gone (their old addresses show Page not found). Only the agency pages (/budget/agency/NAME and /budget/non-departmental) are separate.') . '</p>'
+      . '<p>' . t('Agencies, the last chapter, starts with a "Jump to an agency" box, then two parts: Departments, a card for every county department grouped by FY2027 Balanced Scorecard focus area, with its budget and full-time positions, and then Non-departmental, one card with its total. The Sort departments buttons switch between By service area (the grouped cards, shown first), A–Z and Largest (one list of every department, by name or by budget, largest first); the filter box works with each. Every agency page has the same jump box plus Previous and Next agency buttons (departments A–Z, then Non-departmental last). The agency cards also have their own page at /budget/agencies.') . '</p>'
+      . '<p>' . t('/budget and the agency pages have a Contents list on the left, like the ordinance pages: Budget at a glance, every chapter in book order, then Agencies with two sub-sections, Departments (A–Z) and then Non-departmental (its page and its programs). Every list starts collapsed. A list opens when the reader scrolls into its chapter, with the current section marked, and closes again when they scroll out; any toggle opens or closes a list by hand. Choosing an item on /budget glides to that section (it jumps with reduced motion turned on), moves keyboard focus to its heading and updates the address. Each chapter ends with a Back to top button, which glides to the very top of the page and moves focus to the page title. On an agency page, chapter links go to that chapter on /budget, and the chapter and sub-section that hold the page are marked with a bar. On phones a Contents bar sits under the page title and stays at the top of the screen (under the site header) as the reader scrolls; its Contents button opens the list as a panel over the page, and Close, the dimmed backdrop or Esc closes it.') . '</p>'
+      . '<h2>' . t('Admin menu') . '</h2>'
+      . '<p>' . t('Everything is under <em>Annual budget</em> in the admin toolbar: <a href=":years">Manage years</a> (start, import, review and publish a year; templates and examples), <a href=":chapters">Manage chapters</a> (chapter workbooks and page text for one year) and <a href=":agencies">Manage agencies</a> (agency workbooks and the focus area each agency is listed under).', [':years' => $years, ':chapters' => $chapters, ':agencies' => $agencies]) . '</p>'
+      . '<h2>' . t('Starting a year') . '</h2>'
+      . '<p>' . t('On <a href=":url">Manage years</a>, choose <em>Start new budget year</em>. The new draft copies the newest published year (departments, focus areas, page text and table list). Step 1 asks about new or defunct departments. If a new name is like, but not exactly, an agency from an earlier year (for example Economic Development Office and Office of Economic Development), a confirmation screen asks for each one: link it to an existing agency (it keeps its page and past years, and the new name is remembered for next year) or create a new agency. Nothing is saved until every name has an answer. Likewise, an Agency workbook whose Settings agency name is only like its row asks on the preview whether it is the same agency. The next screen lists every workbook with an Import button; every row starts as Not uploaded. Then review and publish.', [':url' => $years]) . '</p>'
+      . '<h2>' . t('Focus areas') . '</h2>'
+      . '<p>' . t('Each agency is listed under one focus area: Healthy and Thriving Community; Learning and Educational Opportunities; Jobs and Economic Opportunities; Environment, Culture, and Recreation; Safe and Prepared Community; or Internal services. The agency workbook\'s optional "Focus area" row sets it on import. An override chosen on Manage agencies wins over the workbook and is kept on re-import. Agencies with neither are listed under Internal services.') . '</p>'
+      . '<h2>' . t('Templates') . '</h2>'
+      . '<p>' . t('Download blank templates (template version 1.1; version 1.0 workbooks still import) and the EXAMPLE workbooks from Manage years. Do not rename sheets or headers, merge cells or use formulas. Years can be imported in any order; replacing data that is already imported asks you to confirm.') . '</p>'
+      . '<h2>' . t('Blocks') . '</h2>'
+      . '<p>' . t('The module provides the full book at /budget and the agency list at /budget/agencies. Both open to the newest published fiscal year. Readers can choose another published year, and budget editors can preview drafts.') . '</p>'
+      . '<p>' . t('H2 is the recommended setting. At H1 (since 1.4.2) the module hides the theme\'s page title on that page whether it is a block in a theme region or a Page title component in the page\'s layout (the purple "Budget" banner), and the hero styled .page-title. If the theme still shows another H1, the book title is read as a level-2 heading so screen readers hear one H1. Simplest fix with no code: remove the Page title component from the page\'s layout, or use H2. Since 1.4.2 every budget table that does not fit its column (for example the about 625-pixel content column next to the Contents list) switches to stacked cards, so nothing is clipped and the page never scrolls sideways. Since 1.4.3 this also works inside the meck theme\'s table wrapper, and the layout is built for a 1600-pixel screen, where Adopted fee changes is a full table. Since 1.5.4 Staff summary by agency puts each year over its FT, PT and LPT columns, so it stays a table next to Contents on screens 1280 pixels and wider. Since 1.5.5 Staff changes by agency does the same (FY2026, Transfers, Changes after prior-year budget, Changes in budget year and FY2027 over FT, PT and LPT). Since 1.5.6 Budget by agency and program and Program funding choice matrix use tighter cells and smaller figures, so they stay tables next to Contents too. Since 1.5.7 the peer county tax rate and project start year tables are pivoted: one row per county or department, with years across the top.') . '</p>'
+      . '<p>' . t('To embed the full book on another page, add the Budget book block from Mecklenburg Components in Layout Builder. It can follow the newest published year or show a fixed published year. The block also has settings for the book title and heading level.') . '</p>'
+      . '<p>' . t('The "Budget book part (one chapter, table or agency)" block places one chapter, one table or one agency page anywhere, with its own heading and heading level (H1 to H6, default H2). It was called "Budget book" before 1.4.1; blocks already placed are unchanged.') . '</p>'
+      . '<p>' . t('The "Department budget" block (1.5.0, button link 1.5.2) puts one department\'s budget on any page, for example a department homepage. Its only setting is Department, beside Drupal\'s standard Title and Display title fields (leave Display title off). It shows the same figures and layout as that department\'s page, /budget/agency/NAME, without the Contents list or jump box, and fits the column it is placed in: the newest published fiscal year (readers can pick another published year), the department name as an H2 heading with H3 section headings, and a View full budget book button to the full budget book for the year it shows, /budget?fy=YEAR (for example /budget?fy=2027). Use one per page. To add it: Layout tab, Add block, Mecklenburg Components, Department budget, pick the Department, Add block, Save layout.') . '</p>'
+      . '<p>' . t('Page margins (1.5.1): the Department budget block prints the theme\'s own container (grid-container, grid-row, grid-col, the same as the meck theme\'s Text block), so it keeps the 1,400-pixel site width and the theme\'s gutters and lines up with the blocks above and below. Themes without that grid get the same width and padding from the module. Nothing to set. The Budget book block still follows its section (One column or One column full width).') . '</p>'
+      . '<h2>' . t('Budget feed, remote sites and downloads (1.6.0)') . '</h2>'
+      . '<p>' . t('Every site with this module publishes its published budget years as a public, read-only JSON feed, one folder per fiscal year (fy2027, fy2028 and so on; "newest" is always the newest published year): /budget/api/years; /budget/api/fy2027/departments (the list); /budget/api/fy2027/departments/all (every department\'s full budget in one file); /budget/api/fy2027/departments/all.csv (the same as flat rows for Excel); /budget/api/fy2027/department/SLUG (one department). Draft years are never in the feed. Each answer carries "schema": 1.') . '</p>'
+      . '<p>' . t('Remote mode: on another site with this module (for example a department\'s own site), open <a href=":settings">Budget data source</a>, choose Remote budget site and enter the budget site\'s address (https://, for example https://budget.mecknc.gov). The Department budget block then reads one file per year, ADDRESS/budget/api/newest/departments/all, keeps it for 6 hours and shares it with every block on the site. It always shows the newest published year and changes over by itself when the budget site publishes a new year. Its View full budget book button goes to ADDRESS/budget?fy=YEAR. Cron refreshes the copy every hour; visitors never wait for the budget site. If the budget site cannot be reached the last copy stays on the page and a warning is logged (Reports > Recent log messages, type meck_budget_book); if there was never a copy the block shows nothing.', [':settings' => Url::fromRoute('meck_budget_book.settings')->toString()]) . '</p>'
+      . '<p>' . t('Download the data: the optional Budget book block ends with "Download the data", two buttons with the year being viewed as JSON (mecklenburg-budget-fy2027.json) and as CSV (mecklenburg-budget-fy2027.csv, opens in Excel; columns Fiscal year, Budget, Department, Department slug, Table, Row, Row label, Column, Value). Turn it off with the block setting "Show data download links".') . '</p>'
+      . '<h2>' . t('Version') . '</h2>'
+      . '<p>' . t('Departments can also be managed on each year page (1.4.0). Each department row has Import, Download template (the blank Excel Agency page workbook, the same for every department) and a pencil Edit button that opens Rename and Remove. Add department checks the name against every earlier agency and asks before linking a likely match. Rename keeps the agency address and remembers the old name; earlier years keep their printed name unless you tick Show the new name in earlier years too. Remove asks you to confirm and deletes only that year\'s data for the department; other years, its address and old names are kept. Non-departmental can\'t be removed. On a published year these changes show on the live site right away. Every change is logged.') . '</p>'
+      . '<p>' . t('1.4.1: admin icons (the pencil Edit button and the others) are built into the module, so they show in Claro and Gin without Font Awesome.') . '</p>'
+      . '<p>' . t('1.4.1: the Adopted fee changes table follows the printed book: a heading row for each department and fee group, Item and Comments wrap, fees are right aligned, a blank current fee shows New, and there are no totals. On phones it stacks into cards like the other tables.') . '</p>'
+      . '<p>' . t('1.6.0: the budget feed, the Budget data source setting (remote mode for the Department budget block) and the Download the data buttons on /budget. To update from 1.5.x, replace the module folder, then run drush updb (update 10160 sets Budget data source to This site, so nothing changes until you choose Remote) and drush cr.') . '</p>'
+      . '<p>' . t('Version @v. To update from 1.8.3, replace the module folder and rebuild Drupal caches. The module provides /budget and /budget/agencies as soon as the routes are rebuilt.', ['@v' => \Drupal::service('extension.list.module')->getExtensionInfo('meck_budget_book')['version'] ?? '1.8.4']) . '</p>';
+  }
+  return NULL;
+}
+
+/**
+ * Implements hook_theme_registry_alter().
+ *
+ * Some themes (the Mecklenburg "meck" theme, meck.theme
+ * meck_preprocess_html()) call renderer->renderRoot() on the sidebar region
+ * inside hook_preprocess_html(). renderRoot() may not be nested, so when
+ * anything inside that region also calls renderRoot(), or when a PHP \Error
+ * is thrown while it renders, every later page render in the same request
+ * fails with "A stray renderRoot() invocation is causing bubbling of attached
+ * assets to break." (core Renderer.php line 147) and the real error is hidden.
+ *
+ * On the budget book routes only, the theme's function is swapped for
+ * meck_budget_book_preprocess_html_safe(), which sets the same variable
+ * without renderRoot(). Every other route still runs the theme's own code.
+ */
+function meck_budget_book_theme_registry_alter(array &$theme_registry): void {
+  if (empty($theme_registry['html']['preprocess functions'])) {
+    return;
+  }
+  foreach ($theme_registry['html']['preprocess functions'] as $i => $fn) {
+    if ($fn === 'meck_preprocess_html') {
+      $theme_registry['html']['preprocess functions'][$i] = 'meck_budget_book_preprocess_html_safe';
+    }
+  }
+}
+
+/**
+ * Replacement for meck_preprocess_html() (see the registry alter above).
+ *
+ * On budget book routes the sidebar is rendered in isolation (a copy, no
+ * renderRoot(), so it can never be a "stray" nested root render) just to see
+ * if it has visible text, as the theme does. The region itself is still
+ * rendered normally by page.html.twig, so its cacheability metadata and
+ * attachments bubble as usual. On all other routes the theme's own function
+ * runs unchanged.
+ */
+function meck_budget_book_preprocess_html_safe(array &$variables): void {
+  $route = (string) \Drupal::routeMatch()->getRouteName();
+  if (!str_starts_with($route, 'meck_budget_book.')) {
+    if (function_exists('meck_preprocess_html')) {
+      meck_preprocess_html($variables);
+    }
+    return;
+  }
+  $has = FALSE;
+  $sidebar = $variables['page']['sidebar'] ?? NULL;
+  if (is_array($sidebar) && Element::children($sidebar)) {
+    $copy = $sidebar;
+    $has = trim(strip_tags((string) \Drupal::service('renderer')->renderInIsolation($copy))) !== '';
+  }
+  $variables['page']['attributes']['has_sidebar'] = $has;
+}
+
+/**
+ * The public budget book routes (page mode).
+ */
+function _meck_budget_book_public_route(?string $route): bool {
+  return in_array($route, [
+    'meck_budget_book.book', 'meck_budget_book.agencies',
+    'meck_budget_book.agency', 'meck_budget_book.nondept',
+  ], TRUE);
+}
+
+/**
+ * Implements hook_preprocess_page_title().
+ *
+ * The budget book prints its own H1 inside .mbb-wrap (site margins), so the
+ * theme's page title is emptied on the public budget routes. The browser
+ * title (head title) is unchanged.
+ */
+function meck_budget_book_preprocess_page_title(array &$variables): void {
+  $route = \Drupal::routeMatch();
+  if (_meck_budget_book_public_route($route->getRouteName())) {
+    $variables['title'] = '';
+    return;
+  }
+  // 1.4.1: a node whose layout has the Budget book block
+  // set to show its title as H1. Like meck_ordinance, the theme's title is
+  // emptied so the page has one H1. At H2 (the default) the node title stays.
+  if (_meck_budget_book_current_h1_node()) {
+    $variables['title'] = '';
+  }
+}
+
+/**
+ * The node being viewed when its Budget book block prints the H1 (1.4.2).
+ *
+ * Only the node's own page (entity.node.canonical) counts; the Layout
+ * Builder editor keeps the theme's title, so editors still see it there.
+ */
+function _meck_budget_book_current_h1_node(): ?\Drupal\Core\Entity\FieldableEntityInterface {
+  $route = \Drupal::routeMatch();
+  if ($route->getRouteName() !== 'entity.node.canonical') {
+    return NULL;
+  }
+  $node = $route->getParameter('node');
+  return $node instanceof \Drupal\Core\Entity\FieldableEntityInterface && _meck_budget_book_node_h1($node) ? $node : NULL;
+}
+
+/**
+ * Whether a block plugin is a page title or page-title banner (1.4.2).
+ *
+ * Core's "Page title" block, and the meck theme's Datum "Page title"
+ * component (datum_block:page-title, the purple banner with the page name).
+ */
+function _meck_budget_book_is_title_plugin(string $plugin_id): bool {
+  return $plugin_id === 'page_title_block' || (bool) preg_match('/^datum_block:page[-_]title/', $plugin_id);
+}
+
+/**
+ * Implements hook_block_access().
+ *
+ * 1.4.2: on the node whose Budget book block prints the H1, the theme's
+ * page title blocks (core Page title, Datum page-title banner) placed in a
+ * theme region are not shown, so the page has one H1.
+ */
+function meck_budget_book_block_access(\Drupal\block\Entity\Block $block, string $operation, \Drupal\Core\Session\AccountInterface $account): \Drupal\Core\Access\AccessResultInterface {
+  if ($operation !== 'view' || !_meck_budget_book_is_title_plugin((string) $block->getPluginId())) {
+    return \Drupal\Core\Access\AccessResult::neutral();
+  }
+  $node = _meck_budget_book_current_h1_node();
+  $result = $node ? \Drupal\Core\Access\AccessResult::forbidden('The Budget book block prints this page\'s H1.') : \Drupal\Core\Access\AccessResult::neutral();
+  $result->addCacheContexts(['route']);
+  if ($node) {
+    $result->addCacheableDependency($node);
+  }
+  return $result;
+}
+
+/**
+ * Implements hook_preprocess_html().
+ *
+ * 1.4.2: marks the page whose Budget book block prints the H1
+ * (mbb-book-h1 on <body>), so css/mbb.css can hide a theme title banner
+ * that is printed some other way (a .page-title outside the book).
+ */
+function meck_budget_book_preprocess_html(array &$variables): void {
+  if (_meck_budget_book_current_h1_node()) {
+    $variables['attributes']['class'][] = 'mbb-book-h1';
+  }
+}
+
+/**
+ * Whether a node's layout has a Budget book block that prints the H1.
+ */
+function _meck_budget_book_node_h1(\Drupal\Core\Entity\FieldableEntityInterface $node): bool {
+  if (!$node->hasField('layout_builder__layout') || $node->get('layout_builder__layout')->isEmpty()) {
+    return FALSE;
+  }
+  foreach ($node->get('layout_builder__layout')->getSections() as $section) {
+    foreach ($section->getComponents() as $component) {
+      $c = $component->get('configuration') ?? [];
+      if ($component->getPluginId() === 'meck_budget_book_page'
+        && \Drupal\meck_budget_book\Plugin\Block\BudgetBookPageBlock::printsH1($c)) {
+        return TRUE;
+      }
+    }
+  }
+  return FALSE;
+}
+
+/**
+ * Implements hook_page_attachments().
+ *
+ * Adds the book-open icon to the "Annual budget" admin menu item (Gin, core
+ * Toolbar and core Navigation) for anyone who sees an admin menu.
+ */
+function meck_budget_book_page_attachments(array &$attachments): void {
+  $account = \Drupal::currentUser();
+  $attachments['#cache']['contexts'][] = 'user.permissions';
+  if ($account->hasPermission('access toolbar') || $account->hasPermission('access navigation')) {
+    $attachments['#attached']['library'][] = 'meck_budget_book/toolbar_icons';
+  }
+}
+
+
+/**
+ * Implements hook_cron().
+ *
+ * 1.6.0: in remote mode (Budget data source = Remote budget site), refreshes
+ * the cached feed copies the Department budget blocks use: the years list
+ * and one all-departments file per published year. Copies younger than an hour are left alone, so a cron
+ * that runs often does not call the budget site each time.
+ */
+function meck_budget_book_cron(): void {
+  $remote = \Drupal::service('meck_budget_book.remote');
+  if (!$remote->isRemote()) {
+    return;
+  }
+  $last = (int) \Drupal::state()->get('meck_budget_book.remote_refreshed', 0);
+  if (\Drupal::time()->getRequestTime() - $last < 3600) {
+    return;
+  }
+  $n = $remote->refreshAll();
+  if ($n['failed']) {
+    \Drupal::logger('meck_budget_book')->warning('Budget feed refresh: @ok read, @failed could not be read (the last good copies are still shown).', ['@ok' => $n['ok'], '@failed' => $n['failed']]);
+  }
+}

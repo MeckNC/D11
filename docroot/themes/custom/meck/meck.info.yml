@@ -1,0 +1,50 @@
+name: Mecklenburg
+type: theme
+description: Datum and USWDS based theme for Mecklenburg County.
+core_version_requirement: ^10.3 || ^11
+base theme: stable9
+
+logo: images/logo.png
+
+dependencies:
+  - drupal:components
+
+# Libraries (These are loaded on every page. Use https://www.drupal.org/developing/api/8/assets#twig whenever possible.)
+libraries:
+  - 'meck/global'
+  - 'meck/palette'
+
+# CKEditor stylesheet loads in wysiwyg to give content editors a better experience
+ckeditor5-stylesheets:
+  - dist/style.css
+
+regions:
+  alerts: Alerts
+  header_logo: Header logo
+  header_main_nav: Header main nav
+  header_right: Header right
+  breadcrumb: Breadcrumb
+  sidebar: Sidebar
+  content: Content
+  footer_menu: Footer menu
+  footer_about: Footer about
+  footer_right: Footer right
+  footer_secondary: Footer secondary
+  hidden: Hidden
+
+# Remove unwanted system stylesheets
+# stylesheets-remove:
+#   - '@stable/css/system/components/align.module.css'
+
+components:
+  namespaces:
+    base:
+      - components/00-base
+    atoms:
+      - components/atoms
+    molecules:
+      - components/molecules
+    organisms:
+      - components/organisms
+    templates:
+      - components/templates

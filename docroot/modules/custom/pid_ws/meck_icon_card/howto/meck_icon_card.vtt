@@ -1,0 +1,110 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:06.175
+In the next couple of minutes, I'll show
+you how to set up the Icon card block:
+
+3
+00:00:06.175 --> 00:00:10.895
+the heading, the columns, the cards, their
+colors, and the Also popular links.
+
+4
+00:00:12.133 --> 00:00:14.242
+Start with Heading and intro.
+
+5
+00:00:14.442 --> 00:00:18.576
+The heading is optional, and H 2 is the
+usual level.
+
+6
+00:00:18.776 --> 00:00:21.448
+The cards' titles sit one level below it.
+
+7
+00:00:21.648 --> 00:00:23.576
+Add a short intro if you like,
+
+8
+00:00:23.576 --> 00:00:27.388
+and a link to all services, which shows at
+the top right.
+
+9
+00:00:28.733 --> 00:00:33.139
+Columns are set to Auto, so the cards fit
+the space they're placed in.
+
+10
+00:00:33.340 --> 00:00:34.961
+You can also pick one to four.
+
+11
+00:00:35.161 --> 00:00:37.569
+On phones, it's always one column.
+
+12
+00:00:38.933 --> 00:00:43.628
+Each card gets a title, a short
+description, and the page it links to.
+
+13
+00:00:43.828 --> 00:00:45.716
+The whole card is clickable.
+
+14
+00:00:45.916 --> 00:00:48.668
+For the icon, type its Font Awesome name,
+
+15
+00:00:48.668 --> 00:00:51.771
+like credit-card or phone, and pick a
+style.
+
+16
+00:00:55.933 --> 00:01:00.946
+Each card has its own color for the icon
+circle, the top trim, and the arrow.
+
+17
+00:01:01.146 --> 00:01:04.287
+Only county palette colors that are easy
+to see
+
+18
+00:01:04.287 --> 00:01:08.247
+on the white card are offered, so contrast
+always passes.
+
+19
+00:01:09.600 --> 00:01:14.297
+Also popular is an optional row of plain
+text links under the cards.
+
+20
+00:01:14.497 --> 00:01:18.902
+Drag the rows to change the order, or tick
+Remove to take one out.
+
+21
+00:01:20.267 --> 00:01:22.687
+Save the block, and check the page.
+
+22
+00:01:22.887 --> 00:01:25.880
+Here's the heading, your cards, and the
+links.
+
+23
+00:01:26.080 --> 00:01:26.690
+That's it.
+
+24
+00:01:26.890 --> 00:01:29.080
+Your Icon card block is ready.

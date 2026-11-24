@@ -1,0 +1,50 @@
+{#
+/**
+ * @file
+ * Meck hero: the meck theme's hero markup (components/organisms/hero) with
+ * the whole photo, cropped in the browser around the focus point.
+ *
+ * Available variables:
+ * - level: the heading element (h1 to h6).
+ * - display: the heading style number (meckco-heading-N).
+ * - title: the heading text.
+ * - paragraphs: plain text paragraphs.
+ * - image: src, srcset, sizes, width, height, alt ('' when decorative), or
+ *   empty.
+ * - focus: the CSS object-position, for example "62% 38%".
+ * - buttons: text, url and style (secondary or outline).
+ *
+ * Phones (below 40em, 640px): the <source> with a 1 x 1 data GIF wins over
+ * the <img>, so the photo is never downloaded there; meck-hero.css hides
+ * the picture and shows the text box as a solid band.
+ */
+#}
+<section{{ attributes.addClass('usa-hero', 'meck-hero', image ? null : 'meck-hero--no-image') }}>
+  {% if image %}
+    <div>
+      <div>
+        <picture>
+          <source media="(max-width: 39.99em)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="1" height="1">
+          <img src="{{ image.src }}"{% if image.srcset %} srcset="{{ image.srcset }}" sizes="{{ image.sizes }}"{% endif %}{% if image.width %} width="{{ image.width }}"{% endif %}{% if image.height %} height="{{ image.height }}"{% endif %} alt="{{ image.alt }}" loading="eager" fetchpriority="high" style="object-position: {{ focus }};">
+        </picture>
+      </div>
+    </div>
+  {% endif %}
+  <div class="usa-hero__callout meckco-hero__callout">
+    <{{ level }} class="usa-hero__heading meckco-heading-{{ display }}">{{ title }}</{{ level }}>
+    {% if paragraphs %}
+      <div>
+        {% for paragraph in paragraphs %}
+          <p>{{ paragraph|nl2br }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% if buttons %}
+      <ul class="usa-button-group">
+        {% for button in buttons %}
+          <li class="usa-button-group__item"><a class="usa-button usa-button--{{ button.style }}" href="{{ button.url }}">{{ button.text }}</a></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+</section>

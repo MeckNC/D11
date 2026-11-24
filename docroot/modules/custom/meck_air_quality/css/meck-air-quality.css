@@ -1,0 +1,71 @@
+/* Meck Air Quality — scoped to .maq; inherits theme font family. */
+.maq {
+  --maq-ink: #1b2a4a;
+  --maq-muted: #4a5568;
+  --maq-line: #d5dbe3;
+  --maq-link: #0b6468;
+  box-sizing: border-box;
+  color: var(--maq-ink);
+  background: #fff;
+  border: 1px solid var(--maq-line);
+  border-radius: 0.5rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  max-width: 100%;
+}
+.maq *, .maq *::before, .maq *::after { box-sizing: inherit; }
+.maq .maq__title { margin: 0 0 1.25rem; color: var(--maq-ink); line-height: 1.2; }
+.maq .maq__grid { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 48rem) {
+  .maq .maq__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.maq .maq__card { border: 1px solid var(--maq-line); border-radius: 0.5rem; padding: 1.25rem; min-width: 0; overflow-wrap: anywhere; }
+.maq .maq__card-title { font-size: 1.25rem; margin: 0 0 0.75rem; color: var(--maq-ink); line-height: 1.25; }
+.maq .maq__aqi { font-size: clamp(3rem, 8vw, 4.5rem); font-weight: 700; line-height: 1; margin: 0 0 0.75rem; }
+.maq p { margin: 0 0 0.5rem; }
+.maq .maq__badge { display: inline-block; font-weight: 700; padding: 0.25rem 0.75rem; border-radius: 0.375rem; border: 1px solid currentColor; }
+.maq .maq__meta { color: var(--maq-muted); font-size: 0.9375rem; }
+.maq .maq__note { color: var(--maq-muted); font-style: italic; }
+.maq .maq__list { list-style: none; margin: 0; padding: 0; }
+.maq .maq__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; padding: 0.75rem 0; border-top: 1px solid var(--maq-line); }
+.maq .maq__row:first-child { border-top: 0; padding-top: 0; }
+.maq .maq__pollutant { font-weight: 600; min-width: 4.5rem; }
+.maq .maq__value { font-weight: 700; min-width: 2.5rem; }
+.maq .maq__na { font-weight: 400; color: var(--maq-muted); }
+.maq .maq__cat { margin-left: auto; display: inline-flex; align-items: center; gap: 0.4rem; }
+.maq .maq__dot { width: 0.75rem; height: 0.75rem; border-radius: 50%; flex: none; }
+.maq .maq__more { margin: 1.25rem 0 0; }
+.maq .maq__link { color: var(--maq-link); text-decoration: underline; text-underline-offset: 0.15em; font-weight: 600; }
+.maq .maq__link:hover { text-decoration-thickness: 2px; }
+.maq .maq__link:focus-visible { outline: 3px solid var(--maq-ink); outline-offset: 3px; border-radius: 2px; }
+/* Category palette (badge text/background contrast >= 4.5:1; tested). */
+.maq .maq__badge.maq-cat-1 { background: #e3f4e8; color: #14532d; }
+.maq .maq__badge.maq-cat-2 { background: #fef6c7; color: #5c4300; }
+.maq .maq__badge.maq-cat-3 { background: #ffe8d1; color: #7a3300; }
+.maq .maq__badge.maq-cat-4 { background: #fde2e2; color: #8a1414; }
+.maq .maq__badge.maq-cat-5 { background: #f3e1ec; color: #6b0036; }
+.maq .maq__badge.maq-cat-6 { background: #eedde3; color: #4c0026; }
+.maq .maq__dot.maq-cat-1 { background: #00e400; box-shadow: 0 0 0 1px #1b2a4a; }
+.maq .maq__dot.maq-cat-2 { background: #ffff00; box-shadow: 0 0 0 1px #1b2a4a; }
+.maq .maq__dot.maq-cat-3 { background: #ff7e00; box-shadow: 0 0 0 1px #1b2a4a; }
+.maq .maq__dot.maq-cat-4 { background: #ff0000; box-shadow: 0 0 0 1px #1b2a4a; }
+.maq .maq__dot.maq-cat-5 { background: #8f3f97; }
+.maq .maq__dot.maq-cat-6 { background: #7e0023; }
+@media (forced-colors: active) {
+  .maq .maq__dot { forced-color-adjust: none; outline: 1px solid CanvasText; }
+  .maq .maq__badge { border-color: CanvasText; }
+}
+@media print { .maq { border-color: #000; } }
+
+/* Absent pollutants are explicit text, never a manufactured AQI/category. */
+.maq .maq__missing { color: var(--maq-muted); grid-column: 2 / -1; }
+@media (max-width: 47.999rem) {
+  .maq { padding: 0.75rem; }
+  .maq .maq__grid { gap: 0.625rem; }
+  .maq .maq__card { padding: 0.875rem; }
+  .maq .maq__card-title { margin-bottom: 0.5rem; }
+  .maq .maq__row { display: grid; grid-template-columns: minmax(3.75rem, 1fr) minmax(2rem, auto) minmax(0, 1.65fr); gap: 0.25rem 0.5rem; padding: 0.5rem 0; }
+  .maq .maq__pollutant, .maq .maq__value { min-width: 0; }
+  .maq .maq__cat { margin-left: 0; min-width: 0; align-items: baseline; overflow-wrap: anywhere; }
+  .maq .maq__dot { align-self: baseline; }
+  .maq .maq__more { margin-top: 0.875rem; }
+}

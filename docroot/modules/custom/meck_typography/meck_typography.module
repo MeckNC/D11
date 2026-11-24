@@ -1,0 +1,135 @@
+<?php
+
+/**
+ * @file
+ * MeckNC Typography: fonts, text styles, generated token CSS and specimens.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\meck_typography\HowtoTabs;
+use Drupal\meck_typography\GoogleFonts;
+use Drupal\meck_typography\Typography;
+
+/**
+ * Implements hook_help().
+ */
+function meck_typography_help($route_name, RouteMatchInterface $route_match) {
+  if ($route_name === 'meck_typography.overview') {
+    return '<p>' . t('Fonts and text styles are stored here and turned into CSS tokens such as <code>--meck-font-roboto</code> and <code>--meck-type-h1-size</code>. Installing this module does not change how the site looks: the tokens are CSS variables only, and the theme is not rewired. Use the live specimens to review a style before you save it. Cards warn, rather than block, when a value falls below a WCAG 2.2 minimum.') . '</p>';
+  }
+  return NULL;
+}
+
+/**
+ * Implements hook_library_info_build().
+ *
+ * Defines meck_typography/tokens: the generated stylesheet in public://.
+ */
+function meck_typography_library_info_build() {
+  $typography = \Drupal::service('meck_typography.typography');
+  $uri = $typography->cssUri();
+  $library = [
+    'version' => $typography->css()['hash'],
+    'css' => [],
+  ];
+  if ($uri) {
+    // Base layer, early, so later CSS can use the tokens. Variables only:
+    // no element rules, so the front end does not change appearance.
+    $library['css']['base'][$uri] = ['weight' => -50];
+  }
+  $libraries = ['tokens' => $library];
+  // meck_typography/google_fonts: the one css2 request for the public site
+  // (only defined when there is something to load).
+  if ($url = $typography->googleFontsUrl()) {
+    $libraries['google_fonts'] = [
+      'version' => substr(hash('sha256', $url), 0, 12),
+      'css' => [
+        'base' => [
+          $url => ['type' => 'external', 'minified' => TRUE, 'weight' => -60],
+        ],
+      ],
+    ];
+  }
+  return $libraries;
+}
+
+/**
+ * Implements hook_page_attachments().
+ *
+ * Adds typography tokens (CSS variables only) to every page when the
+ * "attach tokens" setting is on, and the Google Fonts request on public
+ * pages when "Load fonts on the public site" is on. This does not restyle
+ * headings or body text: the theme is not rewired.
+ */
+function meck_typography_page_attachments(array &$attachments) {
+  $typography = \Drupal::service('meck_typography.typography');
+  $attachments['#cache']['tags'] = array_merge($attachments['#cache']['tags'] ?? [], Typography::TAGS);
+  $attachments['#cache']['contexts'][] = 'url.path';
+  $attachments['#cache']['contexts'][] = 'route';
+  // The Google Fonts request leaves out families the theme loads itself.
+  $attachments['#cache']['contexts'][] = 'theme';
+  _meck_typography_attach_google_fonts($attachments, $typography);
+  if (!$typography->attachTokens()) {
+    return;
+  }
+  if ($typography->cssUri()) {
+    $attachments['#attached']['library'][] = 'meck_typography/tokens';
+    return;
+  }
+  $attachments['#attached']['html_head'][] = [
+    [
+      '#type' => 'html_tag',
+      '#tag' => 'style',
+      '#value' => $typography->css()['css'],
+      '#attributes' => ['id' => 'meck-typography-tokens'],
+    ],
+    'meck_typography_tokens',
+  ];
+}
+
+/**
+ * Adds the Google Fonts request and preconnects on public (non-admin) pages.
+ *
+ * Nothing is added when "Load fonts on the public site" is off or no
+ * visible style uses a Google font. This only loads the font files; the
+ * meck theme is not rewired, so what visitors see does not change until the
+ * theme uses the type styles.
+ */
+function _meck_typography_attach_google_fonts(array &$attachments, Typography $typography): void {
+  if (\Drupal::service('router.admin_context')->isAdminRoute()) {
+    return;
+  }
+  if (!$typography->googleFontsUrl()) {
+    return;
+  }
+  foreach (GoogleFonts::PRECONNECT as $href => $crossorigin) {
+    $attributes = ['rel' => 'preconnect', 'href' => $href];
+    if ($crossorigin) {
+      $attributes['crossorigin'] = '';
+    }
+    $attachments['#attached']['html_head'][] = [
+      ['#type' => 'html_tag', '#tag' => 'link', '#attributes' => $attributes],
+      'meck_typography_preconnect_' . md5($href),
+    ];
+  }
+  $attachments['#attached']['library'][] = 'meck_typography/google_fonts';
+}
+
+/**
+ * Implements hook_form_alter().
+ *
+ * Adds the folded "Watch how-to video" panel to the top of each tab's
+ * form. See \Drupal\meck_typography\HowtoTabs; the Tokens tab adds it in its
+ * controller.
+ */
+function meck_typography_form_alter(array &$form, FormStateInterface $form_state, $form_id) {
+  if (isset(HowtoTabs::FORMS[$form_id])) {
+    $panel = HowtoTabs::build(HowtoTabs::FORMS[$form_id]);
+    if ($panel) {
+      $form['meck_howto_tab'] = $panel;
+    }
+  }
+}

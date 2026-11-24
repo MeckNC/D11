@@ -1,0 +1,216 @@
+{#
+/**
+ * @file
+ * Ravnur live stream card. See live-stream-card.component.yml for the props.
+ *
+ * 1.3.0 adds a CC text badge on the poster (needs the captions
+ * confirmation) and an optional automatic "Live / Recorded" status.
+ * 1.3.3 removes the English | Español switch, Pop out player and Theater
+ * mode; "Ver en español" is a new-window button shown only while Live.
+ *
+ * Before Play the frame holds a decorative poster (or placeholder), a
+ * no-JavaScript link to the Ravnur watch page and a hidden Play <button>
+ * that the script reveals. Both use the meck theme's button classes
+ * (usa-button usa-button--secondary, the site's Primary button) with the
+ * optional county color from the "Play button color" setting. The iframe is only created by the script.
+ * 1.4.1: click to play with sound. Nothing plays and no iframe exists
+ * until the visitor presses Play; the script then creates the iframe with
+ * play_src (autostart=1, never mute=1). The "(starts muted)" hint, the
+ * muted notice and the muted autostart mode are gone. Live channels and
+ * events (live_note) show "Live meetings may start muted. Use the player's
+ * volume button." under the player (Ravnur's own live page starts a
+ * meeting that is on air muted); the Play button points to it with
+ * aria-describedby.
+ *
+ * 1.3.3: with player = 'dialog', Play opens a native modal <dialog> (the
+ * Responsive YouTube Gallery pattern) with the title, Close, the player,
+ * the Live/Recorded tag, "Ver en español" and the CC note. Browsers without
+ * <dialog> play in place.
+ *
+ * 1.3.2: Stop is an overlay button inside the player (top right). With
+ * automatic live status on, the agenda button comes first and is marked
+ * data-rls-live-only: the script shows it only while the status is Live.
+ *
+ * The heading slot holds the meck heading (ravnur_live_stream:heading).
+ */
+#}
+{% set layout = layout in ['media_right', 'media_left', 'media_full', 'media_only'] ? layout : 'media_right' %}
+{% set is_video = kind == 'media' %}
+{% set play_label = is_video ? 'Play video'|t : 'Play live stream'|t %}
+{% set stop_label = is_video ? 'Stop video'|t : 'Stop live stream'|t %}
+{%
+  set classes = [
+    'rls',
+    'rls--' ~ layout,
+    'rls--style-' ~ (style ?: 'none'),
+    style and style != 'none' ? 'rls--filled',
+    dark ? 'rls--dark',
+    'rls--click',
+    corners|default('rounded') == 'square' ? 'rls--square' : 'rls--rounded',
+  ]|merge(style_classes ? style_classes|split(' ') : [])
+%}
+{% set use_dialog = player|default('inline') == 'dialog' %}
+{% set new_window_icon %}<svg class="rls__icon rls__icon--after" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14zM5 5h6v2H5v12h12v-6h2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>{% endset %}
+{% set onair %}
+  <p class="rls__onair" data-rls-onair hidden>
+    <span class="rls__dot" aria-hidden="true"></span>
+    <span data-rls-onair-text></span>
+  </p>
+{% endset %}
+{% set text_block %}
+  <div class="rls__text{{ layout == 'media_only' ? ' rls__vh' }}">
+    {% if status_url and layout != 'media_only' %}{{ onair }}{% endif %}
+    {% if badge != 'none' and badge_text %}
+      <p class="rls__badge rls__badge--{{ badge }}">
+        <span class="rls__dot" aria-hidden="true"></span>
+        {{ badge_text }}
+      </p>
+    {% endif %}
+    {% if heading %}
+      {{ heading }}
+    {% endif %}
+    {% if layout != 'media_only' %}
+      {% for paragraph in paragraphs %}
+        <p class="rls__description">{{ paragraph|nl2br }}</p>
+      {% endfor %}
+      {% if schedule %}
+        <p class="rls__schedule">
+          <svg class="rls__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3zm12 8H5v9h14zM8 12h3v3H8z"/></svg>
+          <span>{{ schedule }}</span>
+        </p>
+      {% endif %}
+      {% if buttons %}
+        <ul class="rls__buttons usa-button-group" role="list">
+          {% for button in buttons %}
+            <li class="usa-button-group__item"{% if button.live_only %} data-rls-live-only{% endif %}>
+              <a class="{{ (button.classes|default(['usa-button', 'usa-button--secondary']))|merge(['rls__button', 'rls__button--' ~ button.variant|default('primary')])|join(' ') }}"{% if button.style %} style="{{ button.style }}"{% endif %} href="{{ button.url }}"{% if button.lang %} lang="{{ button.lang }}" data-rls-es-link{% endif %}{% if button.new_window %} target="_blank" rel="noopener"{% endif %}>
+                {{- button.label -}}
+                {%- if button.new_window -%}
+                  <span class="rls__vh" lang="en"> {{ '(opens in a new window)'|t }}</span>{{ new_window_icon }}
+                {%- endif -%}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endif %}
+  </div>
+{% endset %}
+{% set media_block %}
+  <div class="rls__media">
+    {% if skip_link %}
+      <a class="rls__skip" href="#{{ id }}-end">{{ is_video ? 'Skip past video player'|t : 'Skip past live stream player'|t }}<span class="rls__vh">: {{ title }}</span></a>
+    {% endif %}
+    <div class="rls__stage" data-rls-stage>
+    <div class="rls__player" data-rls-player>
+    <div class="rls__screen">
+    <div class="rls__frame" data-rls-frame>
+      {% if poster_url %}
+        <img class="rls__poster" src="{{ poster_url }}" alt=""{% if poster_width %} width="{{ poster_width }}"{% endif %}{% if poster_height %} height="{{ poster_height }}"{% endif %} loading="lazy" decoding="async">
+      {% else %}
+        <div class="rls__placeholder" aria-hidden="true"></div>
+      {% endif %}
+      {# The facade stacks the placeholder title above the Play button so they never overlap. #}
+      <div class="rls__facade">
+        {% if not poster_url or cc_badge %}
+          <div class="rls__facade-top">
+            {% if not poster_url %}
+              <span class="rls__placeholder-title" aria-hidden="true" data-rls-name>{{ title }}</span>
+            {% endif %}
+            {% if cc_badge %}
+              <p class="rls__cc"><abbr class="rls__cc-mark" title="{{ 'Closed captions'|t }}" aria-hidden="true">CC</abbr><span class="rls__cc-text">{{ 'Captions available'|t }}</span></p>
+            {% endif %}
+          </div>
+        {% endif %}
+        <div class="rls__play-area">
+          <button type="button" class="{{ (play_button.classes|default(['usa-button', 'usa-button--secondary']))|merge(['rls__play-button'])|join(' ') }}"{% if play_button.style %} style="{{ play_button.style }}"{% endif %} data-rls-play{% if use_dialog %} aria-haspopup="dialog"{% endif %}{% if live_note %} aria-describedby="{{ id }}-live-note"{% endif %} hidden>
+            <svg class="rls__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="24" height="24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+            {# 1.4.1: Play starts the player with sound. #}
+            <span>{{ play_label }}<span class="rls__vh">: <span data-rls-name>{{ title }}</span></span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+    {# 1.3.2: Stop sits inside the player, top right (Ravnur's own controls
+       are on the bottom bar). It is outside the frame, which the script
+       empties and refills, and is shown while the player is loaded. #}
+    <button type="button" class="rls__stop" data-rls-stop hidden>
+      <svg class="rls__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M18.3 5.7 16.9 4.3 12 9.2 7.1 4.3 5.7 5.7 10.6 12l-4.9 4.9 1.4 1.4 4.9-4.9 4.9 4.9 1.4-1.4-4.9-4.9z"/></svg>
+      <span class="rls__stop-label">{{ 'Stop'|t }}</span><span class="rls__vh"> {{ is_video ? 'video'|t : 'live stream'|t }}: <span data-rls-name>{{ title }}</span></span>
+    </button>
+    </div>
+    </div>
+    </div>
+    <p class="rls__notice" data-rls-notice role="status" aria-live="polite"></p>
+    {% if live_note %}
+      {# 1.4.1: Ravnur's player starts a meeting that is on air muted. #}
+      <p class="rls__live-note" id="{{ id }}-live-note" data-rls-live-note><svg class="rls__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05A4.47 4.47 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06A9 9 0 0 0 14 3.23z"/></svg><span>{{ "Live meetings may start muted. Use the player's volume button."|t }}</span></p>
+    {% endif %}
+    <div class="rls__controls">
+      {% if status_url and layout == 'media_only' %}{{ onair }}{% endif %}
+      {% if player_page_url %}
+        {# Plain text link, shown only without JavaScript (the player needs it). #}
+        <a class="rls__text-alt rls__nojs-link" href="{{ player_page_url }}" data-rls-nojs>{{ 'Watch on the Ravnur page'|t }}<span class="rls__vh">: {{ title }}</span></a>
+      {% endif %}
+      {% if text_alt_url %}
+        <a class="rls__text-alt" href="{{ text_alt_url }}">{{ text_alt_label ?: 'Agenda, minutes and transcript'|t }}<span class="rls__vh"> {{ 'for @title'|t({'@title': title}) }}</span></a>
+      {% endif %}
+    </div>
+    <p class="rls__vh" role="status" data-rls-status></p>
+    {% if player_page_url %}
+      <p class="rls__print">{{ 'Watch: @title'|t({'@title': title}) }} <span class="rls__print-url">{{ player_page_url }}</span></p>
+    {% endif %}
+    {% if use_dialog %}
+      {# 1.3.3: large overlay window (native modal dialog, the page behind
+         it is inert). The script fills the frame on Play and empties it on
+         Close or Escape. #}
+      <dialog class="rls-player" id="{{ id }}-player" aria-labelledby="{{ id }}-player-title" data-rls-dialog>
+        <div class="rls-player__inner">
+          <div class="rls-player__bar">
+            {% if status_url %}
+              <p class="rls__onair" data-rls-onair hidden>
+                <span class="rls__dot" aria-hidden="true"></span>
+                <span data-rls-onair-text></span>
+              </p>
+            {% endif %}
+            <h2 class="rls-player__title" id="{{ id }}-player-title" data-rls-name>{{ title }}</h2>
+            <button type="button" class="{{ (close_button.classes|default(['usa-button', 'usa-button--secondary_dark_bg']))|merge(['rls-player__close'])|join(' ') }}"{% if close_button.style %} style="{{ close_button.style }}"{% endif %} data-rls-close>
+              <svg class="rls__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z" fill="currentColor"/></svg>
+              <span>{{ 'Close'|t }}</span><span class="rls__vh"> {{ is_video ? 'video player'|t : 'live stream player'|t }}</span>
+            </button>
+          </div>
+          <div class="rls-player__frame" data-rls-dialog-frame></div>
+          <p class="rls-player__notice" data-rls-dialog-notice role="status" aria-live="polite"></p>
+          {% if live_note %}
+            <p class="rls-player__live-note"><svg class="rls__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05A4.47 4.47 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06A9 9 0 0 0 14 3.23z"/></svg><span>{{ "Live meetings may start muted. Use the player's volume button."|t }}</span></p>
+          {% endif %}
+          <div class="rls-player__details">
+            {% for button in buttons %}
+              {% if button.lang %}
+                <p class="rls-player__es"{% if button.live_only %} data-rls-live-only{% endif %}><a class="rls-player__link" href="{{ button.url }}" lang="{{ button.lang }}" target="_blank" rel="noopener">{{ button.label }}<span class="rls__vh" lang="en"> {{ '(opens in a new window)'|t }}</span>{{ new_window_icon }}</a></p>
+              {% endif %}
+            {% endfor %}
+            {% if cc_badge %}
+              <p class="rls__cc"><abbr class="rls__cc-mark" title="{{ 'Closed captions'|t }}" aria-hidden="true">CC</abbr><span class="rls__cc-text">{{ 'Captions available'|t }}</span></p>
+            {% endif %}
+          </div>
+        </div>
+      </dialog>
+    {% endif %}
+    {% if skip_link %}
+      <p class="rls__end" id="{{ id }}-end" tabindex="-1">{{ is_video ? 'End of video player'|t : 'End of live stream player'|t }}</p>
+    {% endif %}
+  </div>
+{% endset %}
+<div{{ attributes.addClass(classes).setAttribute('id', id).setAttribute('data-rls', '').setAttribute('data-rls-captions-live', captions_live ? 'true' : 'false') }} data-rls-src="{{ play_src }}" data-rls-mode="{{ use_dialog ? 'dialog' : 'inline' }}" data-rls-title="{{ title }}"{% if status_url %} data-rls-status-url="{{ status_url }}"{% endif %}{% if color_style %} style="{{ color_style }}"{% endif %}>
+  <div class="rls__inner">
+    {% if layout == 'media_right' %}
+      {{ text_block }}
+      {{ media_block }}
+    {% else %}
+      {% if layout == 'media_only' and heading %}{{ text_block }}{% endif %}
+      {{ media_block }}
+      {% if layout != 'media_only' %}{{ text_block }}{% endif %}
+    {% endif %}
+  </div>
+</div>

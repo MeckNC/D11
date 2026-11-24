@@ -1,0 +1,32 @@
+How to add and update the Office hours and contact card component
+
+1. Start on the Layout tab
+Hi there. I'll show you how to add an Office hours and contact card to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Office hours in the filter box, and pick Office hours and contact card. The form opens on the Layout tab.
+
+3. Admin label, Title and intro
+The first field is Admin label, editors only, and it's left as is. Choose Title and intro. Give the card a short title, and keep the heading level at H 2 unless your page needs something different. Add a short intro. This example notes that these are sample hours for the how-to video.
+
+4. Layout
+Choose the Layout tab. Single card is already selected, and Group days with the same hours is already on. The Town filter and Open now only options can stay on too. Those last two apply when you use the grid layout.
+
+5. The first location
+Choose the Locations tab, and add the first location. This example uses a test name, town, address, phone, and email, not a real office.
+
+6. Hours and notes
+Weekday hours go in Monday to Friday, when the times are the same. Hours in this example are 8 a.m. to 5 p.m. weekdays, 9 a.m. to noon on Saturday, and Closed on Sunday, plus a short note and a TTY number.
+
+7. Map, status, directions, and Hide
+Map stays at None for this example. Status badge and closed days can keep their default labels. You can point this at a Holiday schedule page if you have one. The directions button text and the background can stay at their defaults. Collapsible and Hide this component from visitors can stay at their defaults too.
+
+8. Preview
+Choose Add block, and check the preview. The new title and intro appear on the page.
+
+9. Save
+Then choose Save, at the top. The layout override has been saved. Saving doesn't publish the page.
+
+10. Check the result
+Now view the page. Here's your card, with the address, a Get directions button, contact details, and the hours, including an Open now badge. That's it. Your Office hours and contact card is now ready.
+

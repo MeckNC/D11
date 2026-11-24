@@ -1,0 +1,15 @@
+{{ attach_library('meck/expandable-button') }}
+{{ attach_library('meck/text-with-readmore') }}
+<div class="text-with-readmore text-with-readmore-align__{{ textAlignment }}">
+  <div class="text-with-readmore__header {{ displayShorterTextMobile? 'meckco-show-more-wrapper' }}"
+       {% if displayShorterTextMobile %}data-drupal-collapsed
+       data-drupal-collapse-show={{ mobileLineDisplay }}{% endif %}>
+    {% include '@atoms/subheading/subheading.twig' with {heading: heading|default('3'), displayHeading: displayHeading|default('3'), text: title, classNames: 'text-with-readmore__header-title'} only %}
+    <div class="text-with-readmore__header-subtext">
+      {% include '@atoms/text/text.twig' with {text: subText} only %}
+    </div>
+    {% if displayShorterTextMobile %}
+      {% include '@atoms/expandable-button/expandable-button.twig' with {expandText: 'Read More',collapseText: 'Read Less'} only %}
+    {% endif %}
+  </div>
+</div>

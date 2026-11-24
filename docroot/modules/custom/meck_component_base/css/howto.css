@@ -1,0 +1,129 @@
+/**
+ * @file
+ * How-to video button and player. Readable in Claro, Gin and the off-canvas
+ * tray: dark text on white, 4.5:1 or better, visible focus.
+ */
+.meck-howto-wrap {
+  margin: 0 0 1rem;
+}
+.meck-howto__open.button,
+#drupal-off-canvas-wrapper .meck-howto__open.button,
+#drupal-off-canvas .meck-howto__open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border: 2px solid #005ea2;
+  border-radius: 4px;
+  background: #fff;
+  color: #005ea2;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+}
+.meck-howto__open.button:hover,
+#drupal-off-canvas-wrapper .meck-howto__open.button:hover {
+  background: #005ea2;
+  color: #fff;
+}
+.meck-howto__open:focus-visible,
+.meck-howto__dialog button:focus-visible,
+.meck-howto__transcript:focus-visible,
+.meck-howto__title:focus-visible {
+  outline: 3px solid #2491ff;
+  outline-offset: 2px;
+}
+.meck-howto__icon {
+  flex: none;
+}
+.meck-howto__dialog {
+  box-sizing: border-box;
+  width: min(960px, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  margin: auto;
+  padding: 1rem 1.25rem 1.25rem;
+  overflow: auto;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  color: #1b1b1b;
+  font-family: inherit;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+.meck-howto__dialog:not([open]) {
+  display: none;
+}
+.meck-howto__dialog::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+}
+/* Fallback for browsers without <dialog>. */
+.meck-howto__dialog[role="dialog"][open] {
+  position: fixed;
+  inset: 1rem;
+  z-index: 10000;
+}
+.meck-howto__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 0.75rem;
+}
+.meck-howto__title {
+  margin: 0;
+  color: #1b1b1b;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+.meck-howto__close.button,
+.meck-howto__tx-toggle.button {
+  margin: 0;
+  padding: 0.4rem 0.9rem;
+  border: 2px solid #1b1b1b;
+  border-radius: 4px;
+  background: #fff;
+  color: #1b1b1b;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.meck-howto__close.button:hover,
+.meck-howto__tx-toggle.button:hover {
+  background: #1b1b1b;
+  color: #fff;
+}
+.meck-howto__video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - 12rem);
+  background: #000;
+}
+.meck-howto__hint {
+  margin: 0.5rem 0 0.75rem;
+  color: #454545;
+  font-size: 0.875rem;
+}
+.meck-howto__transcript {
+  max-height: 14rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  overflow: auto;
+  border: 1px solid #a9aeb1;
+  background: #f7f7f7;
+  color: #1b1b1b;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.meck-howto__transcript[hidden] {
+  display: none;
+}
+.meck-howto__transcript p {
+  margin: 0 0 0.75rem;
+}
+html.meck-howto-open {
+  overflow: hidden;
+}

@@ -1,0 +1,60 @@
+.usa-icon,
+.meckco-fa-icon {
+  &.meckco-primary-color-teal {
+    color: $meckco-primary-color-teal;
+  }
+
+  &.meckco-primary-color-poppy-red {
+    color: $meckco-primary-color-poppy-red;
+  }
+
+  &.meckco-primary-color-poppy-red-adjusted {
+    color: $meckco-primary-color-poppy-red-adjusted;
+  }
+
+  &.meckco-primary-color-purple {
+    color: $meckco-primary-color-purple;
+  }
+
+  &.meckco-text-color-black {
+    color: $meckco-color-text;
+  }
+
+  &.meckco-text-color-adjusted-cool-gray {
+    color: $meckco-color-text-adjusted;
+  }
+
+  &.meckco-secondary-color-cool-gray {
+    color: $meckco-secondary-color-cool-gray;
+  }
+
+  &.meckco-secondary-color-gold {
+    color: $meckco-secondary-color-gold;
+  }
+
+  &.meckco-secondary-color-blue {
+    color: $meckco-secondary-color-blue;
+  }
+
+  &.meckco-secondary-color-green {
+    color: $meckco-secondary-color-green;
+  }
+
+  &.meckco-secondary-color-logo-blue {
+    color: $meckco-secondary-color-logo-blue;
+  }
+}
+
+.meckco-fa-icon {
+  margin: 0 rem-to-px(5px);
+}
+
+// external link fa icon
+span.fa-ext.extlink {
+  margin-left: 0.25rem;
+}
+
+// See icon-fa.twig: hidden SVG that keeps extlink off icon links.
+svg.meckco-fa-extlink-guard {
+  display: none !important;
+}

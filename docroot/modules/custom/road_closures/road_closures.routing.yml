@@ -1,0 +1,7 @@
+road_closures.settings:
+  path: '/admin/config/media/road-closures'
+  defaults:
+    _form: '\Drupal\road_closures\Form\SettingsForm'
+    _title: 'Road closures'
+  requirements:
+    _permission: 'administer site configuration'

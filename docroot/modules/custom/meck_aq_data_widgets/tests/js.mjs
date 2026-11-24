@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const src=readFileSync(new URL('../js/widgets.js',import.meta.url),'utf8');
+const Drupal={behaviors:{}};new Function('Drupal','once',src)(Drupal,()=>[]);
+const {view}=Drupal.aqWidgets;
+assert.deepEqual(view([0,0,600,360],'in'),[60,36,480,288]);
+assert.deepEqual(view([60,36,480,288],'reset'),[0,0,600,360]);
+assert.equal(view([0,0,600,360],'left')[0],-120);
+assert.equal(view([0,0,600,360],'down')[1],72);
+assert.equal(view([0,0,600,360],'out')[2],720);
+let v=[0,0,600,360];for(let i=0;i<100;i++)v=view(v,'in');assert.ok(v[2]>=120);
+console.log('6 map viewport assertions passed');

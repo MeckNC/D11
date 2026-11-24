@@ -1,0 +1,5 @@
+responsive_youtube.settings:
+  title: 'Responsive YouTube'
+  description: 'Privacy-enhanced domain, poster images and caption defaults for YouTube embeds.'
+  route_name: responsive_youtube.settings
+  parent: system.admin_config_media

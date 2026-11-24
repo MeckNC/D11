@@ -1,0 +1,23 @@
+{% embed '@organisms/department-listing/department-listing.twig' %}
+  {% block cards %}
+    {% include '@molecules/card-title-with-text/_demo.twig' with {
+      header: 'center',
+      bgColor: 'none',
+      mainContainer: {
+        width: '12',
+      },
+      desktopDisplay: {
+        displayType: 'grid',
+        numberOfColumns: 3,
+        cardSpacing: '16',
+        cardAlignment: 'left',
+      },
+      mobileDisplay: {
+        displayType: 'collapsible',
+        numberOfColumns: 1,
+        cardSpacing: '16',
+        collapsibleShowItems: 3,
+      },
+    } only %}
+  {% endblock %}
+{% endembed %}

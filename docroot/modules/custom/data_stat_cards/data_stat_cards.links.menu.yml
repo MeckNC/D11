@@ -1,0 +1,5 @@
+data_stat_cards.settings:
+  title: 'Data Stat Cards'
+  description: 'Maximum cards per block, the optional count-up animation and the contrast-checked accent and background colors.'
+  route_name: data_stat_cards.settings
+  parent: system.admin_config_content

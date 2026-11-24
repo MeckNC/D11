@@ -1,0 +1,14 @@
+name: Workbench email
+type: module
+description: Send emails to users when workbench transitions occur
+core_version_requirement: ^10.5 || ^11 || ^12
+package: Workbench
+dependencies:
+  - drupal:filter
+  - drupal:content_moderation
+configure: entity.workbench_email_template.collection
+
+# Information added by Drupal.org packaging script on 2026-07-02
+version: '3.0.7'
+project: 'workbench_email'
+datestamp: 1782960710

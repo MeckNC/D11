@@ -1,0 +1,28 @@
+{#
+/**
+ * @file
+ * Places the Layout Builder canvas and Gin settings inside one form.
+ *
+ * The Gin sidebar (Save, Discard, preview toggles, revision fields, and the
+ * hidden form_build_id/form_token inputs) is printed BEFORE the canvas. The
+ * canvas can contain block previews with their own <form>, such as the hero
+ * search form. HTML does not allow nested forms, so the browser treats that
+ * inner </form> as the end of this form. Anything printed after it would
+ * have no form owner, and Save would submit nothing. CSS puts the canvas
+ * first visually (see sass/content/_layout.scss).
+ */
+#}
+<form{{ attributes.addClass('layout-builder-form') }}>
+  <div id="gin_sidebar" class="glb-sidebar layout-region">
+    <span id="gin-sidebar-draggable" class="gin-sidebar-draggable"></span>
+    <div class="glb-sidebar__content">
+      <div class="glb-sidebar__titlebar">
+        <div class="glb-sidebar__title">{{ 'Layout builder setting'|t }}</div>
+      </div>
+      {{ lb_sidebar }}
+    </div>
+  </div>
+  <div class="meck-layout-builder-canvas">
+    {{ lb_canvas }}
+  </div>
+</form>

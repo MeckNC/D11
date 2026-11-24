@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const src=readFileSync(new URL('../js/recent.js',import.meta.url),'utf8');
+assert.ok(!/jQuery|\$\(|fullCalendar/.test(src),'native only');
+const Drupal={behaviors:{},t:s=>s};globalThis.window={addEventListener(){}};
+new Function('Drupal','once',src)(Drupal,()=>[]);
+const {shift}=Drupal.aqRecent;
+assert.equal(shift('2026-11-30',1),'2026-12-01');assert.equal(shift('2026-11-01',-1),'2026-10-31');
+assert.equal(shift('2024-02-28',1),'2024-02-29');assert.equal(shift('2023-02-28',1),'2023-03-01');
+assert.equal(shift('2026-12-29',7),'2027-01-05');assert.equal(shift('2026-03-08',-7),'2026-03-01');
+console.log('6 recent date-navigation assertions passed');

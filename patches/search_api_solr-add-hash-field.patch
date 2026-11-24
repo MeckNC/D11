@@ -1,0 +1,19 @@
+diff --git a/src/Plugin/search_api/backend/SearchApiSolrBackend.php b/src/Plugin/search_api/backend/SearchApiSolrBackend.php
+--- a/src/Plugin/search_api/backend/SearchApiSolrBackend.php
++++ b/src/Plugin/search_api/backend/SearchApiSolrBackend.php	(date 1646975955468)
+@@ -4506,6 +4506,15 @@
+         'data_definition' => DataDefinition::create('string'),
+       ]);
+
++    $backend_defined_fields['hash'] = $this->getFieldsHelper()
++      ->createField($index, 'hash', [
++        'label' => 'Hash',
++        'description' => $this->t('Site hash.'),
++        'type' => 'string',
++        'property_path' => 'hash',
++        'data_definition' => DataDefinition::create('string'),
++      ]);
++
+     return $backend_defined_fields;
+   }
+

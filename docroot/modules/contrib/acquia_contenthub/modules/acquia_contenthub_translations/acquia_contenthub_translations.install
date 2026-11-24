@@ -1,0 +1,57 @@
+<?php
+
+/**
+ * @file
+ * Acquia Content Hub - Translations module install file.
+ */
+
+use Drupal\acquia_contenthub_translations\Data\EntityTranslations;
+use Drupal\acquia_contenthub_translations\Data\EntityTranslationsTracker;
+use Drupal\acquia_contenthub_translations\EntityHandler\HandlerRegistry;
+use Drupal\acquia_contenthub_translations\Form\ContentHubTranslationsSettingsForm;
+
+/**
+ * Implements hook_schema().
+ */
+function acquia_contenthub_translations_schema() {
+  $schema[EntityTranslationsTracker::TABLE] = EntityTranslationsTracker::schema();
+  $schema[EntityTranslations::TABLE] = EntityTranslations::schema();
+  return $schema;
+}
+
+/**
+ * Implements hook_install().
+ */
+function acquia_contenthub_translations_install() {
+  $warning_message = 'This module needs "translatable" attribute in CDF\'s metadata for content entities. Please re-enqueue and export content from publisher. Eg. "drush acquia:contenthub-re-queue --use-tracking-table".';
+  \Drupal::logger('acquia_contenthub_translations')->warning($warning_message);
+  \Drupal::messenger()->addWarning($warning_message);
+}
+
+/**
+ * Updates old handler configuration to new structure.
+ *
+ * "Old format" ==== "New format"
+ * "entity_type => handler_name" ==== "entity_type:bundle_name => handler_name"
+ */
+function acquia_contenthub_translations_update_82001(&$sandbox) {
+  $config = \Drupal::configFactory()->getEditable(ContentHubTranslationsSettingsForm::CONFIG);
+  $handler_settings = $config->get(HandlerRegistry::ENTITY_HANDLERS_CONFIG_KEY) ?? [];
+  foreach ($handler_settings as $handler_key => $handler_value) {
+    $handler_settings["$handler_key:$handler_key"] = $handler_value;
+    unset($handler_settings[$handler_key]);
+  }
+  $config->set(HandlerRegistry::ENTITY_HANDLERS_CONFIG_KEY, $handler_settings);
+  $unspecified_settings = $config->get(HandlerRegistry::UNSPECIFIED_CONFIG_KEY) ?? [];
+  foreach ($unspecified_settings as $unspecified_key => $unspecified_value) {
+    $unspecified_settings["$unspecified_key:$unspecified_key"] = $unspecified_value;
+    unset($unspecified_settings[$unspecified_key]);
+  }
+  $config->set(HandlerRegistry::UNSPECIFIED_CONFIG_KEY, $unspecified_settings);
+  $overridden_registry = $config->get(HandlerRegistry::OVERRIDDEN_HANDLERS_CONFIG_KEY) ?? [];
+  $overridden_registry = array_map(static function (string $value) {
+    return "$value:$value";
+  }, $overridden_registry);
+  $config->set(HandlerRegistry::OVERRIDDEN_HANDLERS_CONFIG_KEY, $overridden_registry);
+  $config->save();
+}

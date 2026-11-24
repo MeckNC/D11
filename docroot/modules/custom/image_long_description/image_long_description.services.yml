@@ -1,0 +1,9 @@
+services:
+  image_long_description.layout_builder_preview:
+    class: Drupal\image_long_description\EventSubscriber\LayoutBuilderPreviewSubscriber
+    tags:
+      - { name: event_subscriber }
+  image_long_description.dam_browser_route_subscriber:
+    class: Drupal\image_long_description\Routing\DamBrowserRouteSubscriber
+    tags:
+      - { name: event_subscriber }

@@ -1,0 +1,4 @@
+administer meck fontawesome:
+  title: 'Choose allowed Font Awesome styles and icons'
+  description: 'Only takes effect on www (the source site). On every other site the list is read-only.'
+  restrict access: true

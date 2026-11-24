@@ -1,0 +1,93 @@
+/**
+ * @file
+ * Meck hero: the photo crop. Everything else comes from the meck theme's
+ * hero styles (usa-hero, meckco-hero__callout); see hero-fallback.css for
+ * other themes.
+ *
+ * The whole photo is loaded and cropped here: object-fit: cover, with
+ * object-position (inline, from the block's focus point) deciding what
+ * stays in view. Heights match the meck theme hero: 34.5rem on tablets;
+ * the 1408 x 600 shape (at least 34.5rem tall) on desktops.
+ *
+ * Phones (below 40em, 640px) get no photo: the template's <source> keeps it
+ * from downloading, and the text box becomes a purple band (#211746, white
+ * text 16.46:1) with a poppy red top stripe, inside the page margins.
+ */
+.meck-hero picture {
+  display: block;
+}
+.meck-hero picture > img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: 34.5rem;
+  min-height: 34.5rem;
+  object-fit: cover;
+}
+@media (min-width: 64em) {
+  .meck-hero picture > img {
+    height: auto;
+    aspect-ratio: 1408 / 600;
+  }
+}
+/* No photo (it was deleted, or cannot be loaded): keep the text box in the
+   flow so it does not overlap the content before it. */
+.meck-hero.meck-hero--no-image .meckco-hero__callout {
+  position: static;
+  max-width: none;
+}
+/* Phones: no photo, the text box is a solid band. Selectors are one class
+   stronger than the meck theme's and hero-fallback.css's hero rules. */
+@media (max-width: 39.99em) {
+  .meck-hero.usa-hero picture {
+    display: none;
+  }
+  .meck-hero.usa-hero {
+    margin-right: 0;
+    margin-left: 0;
+    border-radius: 0.75rem;
+    background: none;
+  }
+  .meck-hero.usa-hero .meckco-hero__callout {
+    position: static;
+    right: auto;
+    bottom: auto;
+    box-sizing: border-box;
+    width: auto;
+    max-width: none;
+    height: auto;
+    margin: 0;
+    padding: 1.75rem 1.25rem;
+    border-top: 6px solid #ef3e3d;
+    border-radius: 0.75rem;
+    background: #211746;
+    color: #fff;
+    line-height: 1.5;
+  }
+  .meck-hero.usa-hero .meckco-hero__callout .usa-hero__heading,
+  .meck-hero.usa-hero .meckco-hero__callout p {
+    color: #fff;
+  }
+  /* Outline button: white on the purple band (red text would be 3.58:1). */
+  .meck-hero.usa-hero .meckco-hero__callout a.usa-button--outline,
+  .meck-hero.usa-hero .meckco-hero__callout a.usa-button--outline:visited {
+    color: #fff;
+    background-color: transparent;
+    box-shadow: inset 0 0 0 2px #fff;
+  }
+  .meck-hero.usa-hero .meckco-hero__callout a.usa-button--outline:hover,
+  .meck-hero.usa-hero .meckco-hero__callout a.usa-button--outline:active {
+    color: #211746;
+    background-color: #fff;
+  }
+  .meck-hero.usa-hero .meckco-hero__callout a.usa-button:focus,
+  .meck-hero.usa-hero .meckco-hero__callout a.usa-button:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
+}
+@media (forced-colors: active) {
+  .meck-hero .meckco-hero__callout {
+    border: 1px solid CanvasText;
+  }
+}

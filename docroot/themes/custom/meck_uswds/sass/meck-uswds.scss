@@ -1,0 +1,30 @@
+@use "meck-settings" as meck;
+
+@use "uswds-core" with (
+  $theme-image-path: "../img",
+  $theme-font-path: "../fonts",
+  $theme-show-compile-warnings: false,
+  $theme-color-primary: meck.$primary,
+  $theme-color-primary-vivid: meck.$primary-vivid,
+  $theme-color-primary-dark: meck.$primary-dark,
+  $theme-color-primary-light: meck.$primary-light,
+  $theme-color-primary-lighter: meck.$primary-lighter,
+  $theme-color-accent-warm: meck.$accent-warm,
+  $theme-color-accent-cool: meck.$accent-cool,
+  $theme-color-secondary: meck.$secondary,
+  $theme-link-color: "primary-vivid",
+  $theme-focus-color: "primary-vivid",
+  $theme-typeface-tokens: (
+    "roboto-token": (
+      display-name: "Roboto",
+      cap-height: 364px,
+      stack: "Helvetica Neue, Arial, sans-serif"
+    )
+  ),
+  $theme-font-type-sans: "roboto-token",
+  $theme-font-role-heading: "sans",
+  $theme-font-role-body: "sans",
+  $theme-font-role-ui: "sans"
+);
+
+@forward "uswds";

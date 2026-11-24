@@ -1,0 +1,69 @@
+# Changelog
+
+## 1.1.1 – Nov. 22, 2026
+
+- Use MeckNC Typography colors by default. The block's Colors settings can
+  opt into the MeckNC Colors palette from 1.1.0.
+- The separate AP toolbar button and its block-form integration were removed.
+  County Style Checker 1.0.3 offers the cleanup through **Check style**.
+
+## 1.1.0 – Nov. 21, 2026
+
+AP style button, Full HTML by default and MeckNC Colors on the page.
+
+- New blocks start in the existing Full HTML format (when the editor may use
+  it). Saved blocks keep their format. No text format or editor config is
+  added or changed.
+- "AP style" button in the CKEditor 5 toolbar of the Meck Text block form
+  only. It fixes days, dates and times in one Undo step and announces how
+  many fixes it made. Other Full HTML editors on the site, and on the same
+  page, do not get it: the button is added to a copy of the format's editor
+  settings when CKEditor starts inside the block form
+  (js/ap-style-ckeditor.js), never to the saved editor config.
+- The rules (js/ap-style.js): weekdays spelled out; Jan., Feb., Aug.,
+  Sept., Oct., Nov., Dec. with a day (March to July spelled out), full month
+  name without a day; no ordinals; the year only when it is not the current
+  year; 9 a.m., 9:30 p.m., noon, midnight; ranges 9-11 a.m. Month and day
+  names come from meck_component_base's ApDate.
+- Fix-up (Nov. 21, 2026, before release): every weekday abbreviation (Mon,
+  Tue, Tues, Wed, Weds, Thu, Thur, Thurs, Fri, Sat, Sun) is spelled out with
+  or without a period and in any case, as a whole word ("Weds, Feb 3rd,
+  2027" -> "Wednesday, Feb. 3, 2027"); lowercase "sat", "sun" and "wed" are
+  still left alone. A time at the end of a sentence that becomes noon or
+  midnight keeps the sentence's period ("Doors open 12:00 PM." -> "Doors
+  open noon.").
+- Page styles use MeckNC Colors palette colors only: text, headings, links
+  (visited, hover, focus), lists, quotes and tables, each pair 4.5:1 or more
+  for text and 3:1 or more for focus rings. Links are always underlined.
+  With a block or section background, one checked text color is used for
+  everything, as before.
+- Tables scroll inside their own box, named by the table caption and
+  reachable with the keyboard while the table is wider than the box
+  (src/TableRegions.php, js/meck-text.js). The theme's own table wrapper
+  steps aside inside the block.
+- Focus is kept clear of the theme's fixed header (scroll margin);
+  prefers-reduced-motion and forced colors are respected.
+- Typography color tokens (--meck-type-*-color) are no longer used for
+  colors; type sizes, weights and spacing still are.
+- Tests: Node unit tests for the transform (tests/js), the same cases and an
+  ApDate check in PHPUnit (ApStyleTransformTest), TableRegionsTest, and a
+  kernel test for the Full HTML default, the block-scoped button and table
+  regions. No config change, no update hook.
+
+## 1.0.0 – Nov. 16, 2026
+
+First release (Datum replacement, phase 1).
+
+- Meck Text block: CKEditor 5 with the county typography tokens, palette
+  background and text colors with the shared picker dialog and a contrast
+  check, no width or padding settings.
+- Preview-first copy from a Datum text block on the same page; the original
+  is kept. Off by default (`meck_text.settings datum_import`).
+- Safe embed text format and filter: iframes from allowed hosts only,
+  sandboxed; scripts and handlers removed. No role grants (administrators
+  only).
+- Optional county style checker button (only when meck_style_checker is
+  installed; it is not on www).
+- How-to video (MP4, captions, transcript) served by the site.
+- The CKEditor 5 config ships in the Drupal 10 form; on Drupal 11 core adds
+  the list `styles: false` key when it saves, with no warnings.

@@ -1,0 +1,25 @@
+
+steps:
+- task: Bash@3
+  displayName: 'Install Acquia CLI'
+  inputs:
+    targetType: 'inline'
+    script: |
+      echo "Install Acquia CLI"
+      curl -fsSL https://github.com/acquia/cli/releases/latest/download/acli.phar -o /usr/local/bin/acli
+      chmod +x /usr/local/bin/acli
+      acli --version
+
+      # Disable anonymous sharing of usage and performance data
+      echo "ACLI - Disable anonymous sharing of usage and performance data"
+      acli self:telemetry:disable --no-interaction --verbose
+
+      # Authenticate with Acquia.
+      echo "[login] Register Cloud Platform API credentials"
+      acli auth:login --no-interaction --verbose --key=${ACQUIACLI_KEY} --secret=${ACQUIACLI_SECRET}
+  env:
+    ACQUIACLI_KEY: $(ACQUIACLI-KEY)
+    ACQUIACLI_SECRET: $(ACQUIACLI-SECRET)
+    ACSF_API_USERNAME: $(ACSF_API_USERNAME)
+    ACSF_API_KEY: $(ACSF_API_KEY)
+    ACSF_FACTORY_URL: $(ACSF_FACTORY_URL) 

@@ -1,0 +1,51 @@
+meck_style_checker.settings:
+  type: config_object
+  label: 'County style checker settings'
+  mapping:
+    ap_groups:
+      type: mapping
+      label: 'AP Style rule groups'
+      mapping:
+        dates:
+          type: boolean
+          label: 'Dates'
+        times:
+          type: boolean
+          label: 'Times'
+        percent:
+          type: boolean
+          label: 'Percent'
+        numbers:
+          type: boolean
+          label: 'Numbers one through nine'
+        states:
+          type: boolean
+          label: 'State names'
+    save_reminder:
+      type: boolean
+      label: 'Remind on save'
+    rules:
+      type: sequence
+      label: 'County rules'
+      sequence:
+        type: mapping
+        label: 'Rule'
+        mapping:
+          find:
+            type: string
+            label: 'Find'
+          replace:
+            type: string
+            label: 'Replace with'
+          why:
+            type: string
+            label: 'Why'
+          whole_word:
+            type: boolean
+            label: 'Whole word'
+          match_case:
+            type: boolean
+            label: 'Match case'
+          first_reference:
+            type: boolean
+            label: 'First reference only'

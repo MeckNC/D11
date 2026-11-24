@@ -1,0 +1,3 @@
+administer property map:
+  title: 'Administer property map API settings'
+  restrict access: true

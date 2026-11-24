@@ -1,0 +1,23 @@
+How to add and update the Preparedness checklist component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add a Preparedness checklist to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Preparedness in the filter box, and pick Preparedness checklist.
+
+3. Admin label and Title and intro
+The first field is Admin label, editors only. Open Title and intro. You can give the checklist a short title, like Test emergency kit, and keep the heading level at H 2 unless your page needs something different. You can add a one-line intro.
+
+4. The starter groups
+The block comes with six starter groups you can edit, like Water, Food, and First aid. Open a group to change its heading, or to type the checklist items, one per line. Each line becomes a checkbox for the visitor.
+
+5. Add another group and common options
+Choose Add another group if you need a new section. You can move a group up or down, or remove it. Under the display options, the defaults remember checks only in that visitor's browser, and they show a progress count, Print, and Clear all. Nothing is sent to the county. At the bottom, Collapsible and Hide this component from visitors can stay at their defaults.
+
+6. Save
+When you're done, choose Add block, and check the preview. Then choose Save, at the top. You'll see that the layout override has been saved. Saving doesn't publish the page.
+
+7. Check the result
+Now view the page. Here's your checklist, in groups. Check an item, and the progress count updates. That's it. Your Preparedness checklist is ready.
+

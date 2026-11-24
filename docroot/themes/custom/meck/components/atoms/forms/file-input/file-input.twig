@@ -1,0 +1,13 @@
+<div class="usa-form-group {{inputBox.validationStatus == 'error'? 'usa-form-group--error'}} {{ formGroupClass? formGroupClass }}">
+  {% include "@atoms/forms/form-element/form-label.twig" with label %}
+
+  {% if msg %}
+    {% include "@atoms/forms/form-element/form-msg.twig" with msg %}
+  {% endif %}
+
+  {% if errMsg %}
+    {% include "@atoms/forms/form-element/form-msg.twig" with errMsg %}
+  {% endif %}
+
+  {% include "@atoms/forms/form-element/input-box.twig" with inputBox %}
+</div>

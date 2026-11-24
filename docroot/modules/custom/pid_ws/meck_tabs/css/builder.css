@@ -1,0 +1,55 @@
+/* Meck Tabbed editor form. */
+.meck-tabs-form .meck-tabs-form__tab {
+  margin-bottom: 1rem;
+}
+
+.meck-tabs-form .meck-tabs-form__items select {
+  max-width: 100%;
+}
+
+.meck-tabs-form .meck-tabs-form__help {
+  max-width: 48rem;
+}
+
+/* 1.2.0: content rows with Edit / Up / Down / Remove controls. */
+.meck-tabs-form .meck-tabs-form__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.meck-tabs-form .meck-tabs-form__row > .form-item,
+.meck-tabs-form .meck-tabs-form__row > .js-form-item {
+  flex: 1 1 16rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.meck-tabs-form .meck-tabs-form__ops {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.meck-tabs-form .meck-tabs-form__ops .button,
+.meck-tabs-form .meck-tabs-form__undo .button {
+  min-width: 44px;
+  min-height: 32px;
+  margin: 0;
+}
+
+.meck-tabs-form .meck-tabs-form__undo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.meck-tabs-form .meck-tabs-form__removed,
+.meck-tabs-form .meck-tabs-form__note {
+  margin: 0;
+}

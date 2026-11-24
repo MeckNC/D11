@@ -1,0 +1,20 @@
+<?php
+
+/**
+ * @file
+ * Hooks for the Responsive YouTube gallery module.
+ */
+
+declare(strict_types=1);
+
+use Drupal\responsive_youtube_gallery\YouTubeData;
+
+/**
+ * Implements hook_cron().
+ *
+ * Clears the cache tag of playlists that are due for a check, so pages kept
+ * by the internal page cache pick up videos added or removed on YouTube.
+ */
+function responsive_youtube_gallery_cron(): void {
+  \Drupal::service(YouTubeData::class)->cron();
+}

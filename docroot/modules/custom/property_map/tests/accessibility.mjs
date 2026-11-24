@@ -1,0 +1,54 @@
+// Component-owned contracts. Google engine/AT behavior is NOT simulated as certification.
+import fs from 'node:fs';import assert from 'node:assert/strict';
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
+const [base,file,output]=process.argv.slice(2),f=JSON.parse(fs.readFileSync(file));
+const browser=await chromium.launch({executablePath:process.env.BROWSER_PATH||'/opt/google/chrome/chrome',headless:true,args:['--no-sandbox']});
+const ctx=await browser.newContext({viewport:{width:1280,height:900}}),p=await ctx.newPage(),failures=[],checks=[];
+async function check(label,fn){try{await fn();checks.push({label,pass:true});console.log('PASS '+label);}catch(e){checks.push({label,pass:false,error:e.message});failures.push(label);console.log('FAIL '+label+': '+e.message);}}
+await ctx.addInitScript(()=>{
+ window.__a11yMap={maps:[],markers:[],popups:[]};
+ class Map {constructor(el,opts){this.el=el;this.options=opts;window.__a11yMap.maps.push(this);}fitBounds(){}panTo(v){this.pan=v;}setCenter(){}setZoom(){}}
+ class Marker extends HTMLElement {constructor(opts){super();Object.assign(this,opts);window.__a11yMap.markers.push(this);opts.map.el.append(this);}}
+ customElements.define('a11y-test-marker',Marker);
+ class InfoWindow {addListener(){return {remove(){}};}constructor(){this.labels={};window.__a11yMap.popups.push(this);}setContent(n){this.content=n;}setOptions(opts){Object.assign(this.labels,opts);}open(opts){this.openOptions=opts;}close(){}}
+ window.google={maps:{importLibrary:async()=>({}),Map,marker:{AdvancedMarkerElement:Marker},InfoWindow,LatLngBounds:class{extend(){}},event:{clearInstanceListeners(){}}}};
+});
+await ctx.route('**/*',async route=>{
+ const req=route.request();if(req.url().includes('googleapis.com'))return route.abort();
+ if(req.resourceType()==='document'&&new URL(req.url()).origin===base){const r=await route.fetch();let body=await r.text();body=body.replace(/(<script type="application\/json" data-drupal-selector="drupal-settings-json">)([\s\S]*?)(<\/script>)/,(_,a,json,c)=>{const s=JSON.parse(json);if(s.propertyMap){s.propertyMap.browserKey='TEST-ONLY-INVALID';s.propertyMap.mapId='TEST-ONLY-ID';}return a+JSON.stringify(s).replace(/</g,'\\u003c')+c;});return route.fulfill({response:r,body});}return route.continue();
+});
+try{
+ await p.goto(base+'/node/'+f.node);await p.waitForFunction(()=>window.__a11yMap.markers.length===20);
+ const root=p.locator('.property-map').first();
+ await check('visible headings label directory and persistent named map region',async()=>{
+  const r=await root.evaluate(el=>{const h=el.querySelector('.property-map__heading'),map=el.querySelector('.property-map__map-column');const refs=(map.getAttribute('aria-labelledby')||'').split(/\s+/);return{heading:h.id,root:el.getAttribute('aria-labelledby'),role:map.getAttribute('role'),refs,names:refs.map(id=>document.getElementById(id)?.textContent.trim())};});
+  assert.ok(r.heading);assert.equal(r.root,r.heading);assert.equal(r.role,'region');assert.ok(r.refs.includes(r.heading));assert.ok(r.names.every(Boolean));
+ });
+ await check('unique IDs and valid ARIA references for two instances',async()=>{assert.ok(await p.locator('.property-map').evaluateAll(roots=>{const all=roots.flatMap(r=>[...r.querySelectorAll('[id]')].map(e=>e.id));return all.length===new Set(all).size&&roots.every(r=>[...r.querySelectorAll('[aria-labelledby],[aria-describedby]')].every(e=>['aria-labelledby','aria-describedby'].every(a=>!e.hasAttribute(a)||e.getAttribute(a).split(/\s+/).every(id=>document.getElementById(id)))));}));});
+ await check('explicit camera pan/zoom and keyboard alternatives, no drag-only Street View launcher',async()=>{const opts=await p.evaluate(()=>window.__a11yMap.maps[0].options);assert.equal(opts.cameraControl,true);assert.equal(opts.keyboardShortcuts,true);assert.equal(opts.streetViewControl,false);});
+ await check('marker title already describes name/category/non-color symbol',async()=>{const names=await p.evaluate(()=>window.__a11yMap.markers.map(m=>({title:m.title,clickable:m.gmpClickable})));assert.ok(names.every(m=>m.title.includes('Synthetic test')&&m.title.includes('Synthetic ')&&/\([12]\)/.test(m.title)&&m.clickable));});
+ await root.locator('.property-map__show').first().focus();await p.keyboard.press('Enter');
+ await check('InfoWindow has current location ariaLabel without focus theft',async()=>{assert.equal(await p.evaluate(()=>window.__a11yMap.popups[0].labels.ariaLabel),'Synthetic test 00');assert.equal(await p.evaluate(()=>window.__a11yMap.popups[0].openOptions.shouldFocus),false);assert.ok(await root.locator('.property-map__show').first().evaluate(e=>e===document.activeElement));});
+ await check('selection status includes chosen name/address',async()=>{assert.match(await root.locator('.property-map__status').textContent(),/Synthetic test 00/);assert.match(await root.locator('.property-map__status').textContent(),/Not a real address 0/);});
+ await check('selection text and InfoWindow name preserve literal special characters safely',async()=>{const card=root.locator('.property-map__card').first();const name='Synthetic & <script>literal</script>';await card.evaluate((e,n)=>{e.dataset.name=n;e.dataset.address='Synthetic A & B';},name);await root.locator('.property-map__show').first().focus();await p.keyboard.press('Enter');assert.equal(await p.evaluate(()=>window.__a11yMap.popups[0].labels.ariaLabel),name);const status=await root.locator('.property-map__status').textContent();assert.ok(status.includes(name));assert.ok(status.includes('Synthetic A & B'));assert.equal(await root.locator('.property-map__status script').count(),0);});
+ await check('skip map reaches meaningful visible focus target',async()=>{await root.locator('.property-map__skip').focus();await p.keyboard.press('Enter');const target=await root.locator('.property-map__skip').getAttribute('href');const el=p.locator(target);assert.ok(await el.evaluate(e=>e===document.activeElement));assert.match(await el.textContent(),/End of map/);assert.ok(await el.evaluate(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>1&&r.height>1&&s.outlineStyle!=='none';}));});
+ await root.locator('input[type=search]').fill('test');await root.locator('select').selectOption(f.category);await root.locator('button[type=submit]').click();await p.waitForFunction(()=>document.querySelector('.property-map').dataset.total==='12');
+ await check('removing keyword with category retained returns focus to keyword',async()=>{const link=root.locator('.property-map__filter-link').filter({hasText:'Remove keyword'});await link.focus();await p.keyboard.press('Enter');await p.waitForFunction(()=>document.querySelector('.property-map input[type=search]').value==='');assert.ok(await root.locator('input[type=search]').evaluate(e=>e===document.activeElement));assert.equal(await root.locator('select').inputValue(),f.category);});
+ let fail=true;await ctx.route('**/node/*',async route=>{if(fail&&route.request().headers()['x-requested-with']){fail=false;return route.abort();}return route.fallback();});
+ await root.locator('.property-map__next').click();await root.locator('.property-map__error').waitFor({state:'visible'});
+ await check('failed request announces error, ends busy/loading and retains list',async()=>{assert.equal(await root.locator('.property-map__card').count(),10);assert.equal(await root.getAttribute('aria-busy'),null);assert.doesNotMatch(await root.locator('.property-map__status').textContent(),/Loading locations/);assert.equal(await root.locator('.property-map__error').getAttribute('role'),'alert');});
+ await ctx.unroute('**/node/*');await root.locator('.property-map__clear').click();await p.waitForFunction(()=>document.querySelector('.property-map').dataset.total==='23');
+ await root.locator('.property-map__next').focus();await p.keyboard.press('Enter');await p.waitForFunction(()=>document.querySelector('.property-map__list').children.length===20);
+ await check('1.1.6: keyboard load-more moves focus to the first new location, in view',async()=>{const d=await root.locator('.property-map__card').nth(10).evaluate(e=>{const r=e.getBoundingClientRect();return {active:e===document.activeElement,visibleFocus:e.matches(':focus-visible'),top:r.top,bottom:r.bottom,height:innerHeight};});assert.ok(d.active&&d.top>=-1&&d.bottom<=d.height+1,JSON.stringify(d));});
+ await root.locator('.property-map__next').focus();await p.keyboard.press('Enter');await p.waitForFunction(()=>document.querySelector('.property-map__list').children.length===23);
+ await check('1.1.6: final load focuses the first new location (visible indicator, in view); no Previous page',async()=>{assert.ok(await root.locator('.property-map__card').nth(20).evaluate(e=>{const r=e.getBoundingClientRect();return e===document.activeElement&&getComputedStyle(e).outlineStyle!=='none'&&r.top>=-1&&r.bottom<=innerHeight+1;}));assert.equal(await root.locator('.property-map__previous').count(),0);});
+ await root.locator('.property-map__show').first().focus();await p.evaluate(()=>window.dispatchEvent(new Event('property-map-auth-failure')));
+ await check('late map failure announces fallback and recovers hidden-control focus',async()=>{assert.match(await root.locator('.property-map__status').textContent(),/map unavailable/i);assert.ok(await root.locator('.property-map__map-status').evaluate(e=>e===document.activeElement));assert.equal(await root.locator('.property-map__card').count(),23);});
+ for(const width of [1280,640,320]){
+  await p.setViewportSize({width,height:900});await p.goto(base+'/node/'+f.node);
+  await root.locator('.property-map__heading').evaluate(e=>e.textContent='SyntheticUnbrokenHeading'.repeat(15));
+  await root.locator('.property-map__address').first().evaluate(e=>e.textContent='SyntheticUnbrokenAddress'.repeat(15));
+  await check('reflow/text spacing/200% text without clipping at '+width+'px',async()=>{await p.addStyleTag({content:'html{font-size:200%!important}.property-map *{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}.property-map p{margin-bottom:2em!important}'});const diag=await root.evaluate(e=>({width:e.clientWidth,scroll:e.scrollWidth,overflow:[...e.querySelectorAll('*')].filter(n=>n.clientWidth>1&&n.scrollWidth>n.clientWidth+1&&getComputedStyle(n).overflow!=='hidden').map(n=>({tag:n.tagName,class:n.className,width:n.clientWidth,scroll:n.scrollWidth,whiteSpace:getComputedStyle(n).whiteSpace}))}));assert.ok(diag.scroll<=diag.width+1,JSON.stringify(diag));});
+ }
+}finally{if(output)fs.writeFileSync(output,JSON.stringify({checks,failed:failures.length},null,2));await ctx.close();await browser.close();}
+assert.equal(failures.length,0,failures.join('; '));console.log('PASS '+checks.length+' targeted component accessibility checks (mock Google contract only)');

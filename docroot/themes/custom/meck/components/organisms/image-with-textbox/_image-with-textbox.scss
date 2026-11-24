@@ -1,0 +1,90 @@
+.image-with-textbox {
+  position: relative;
+
+  &__content {
+    @include at-media-max(desktop) {
+      margin-left: -1rem;
+      margin-right: -1rem;
+    }
+  }
+
+  &__image {
+    line-height: 0;
+
+    @include at-media-max(desktop) {
+      img {
+        height: px-to-rem(620);
+      }
+    }
+
+    @include at-media(desktop) {
+      border-radius: px-to-rem(12);
+      overflow: hidden;
+
+      img {
+        height: px-to-rem(532);
+      }
+    }
+
+    img {
+      object-fit: cover;
+    }
+  }
+
+  &__callout {
+    position: absolute;
+
+    @include at-media-max(desktop) {
+      @include center-horizontal;
+      top: unset;
+      width: 100%;
+      max-width: calc(100% - 24px);
+      bottom: px-to-rem(28);
+      padding: px-to-rem(20);
+      border-radius: px-to-rem(8);
+    }
+
+    @include at-media("desktop") {
+      width: px-to-rem(455);
+      right: 1rem;
+      bottom: 0;
+      padding: px-to-rem(20) px-to-rem(32);
+      border-radius: px-to-rem(12) 0;
+    }
+
+    .usa-button {
+      width: auto;
+    }
+  }
+
+  &__text {
+    margin-top: px-to-rem(9);
+    margin-bottom: px-to-rem(35);
+
+    @include at-media-max(desktop) {
+      font-weight: 300;
+      font-size: px-to-rem(14);
+    }
+
+    @include at-media(desktop) {
+      margin-top: px-to-rem(12);
+      margin-bottom: px-to-rem(44);
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  &__heading {
+    // font-size: px-to-rem(18);
+    margin-top: 0;
+    margin-bottom: 0;
+    @include at-media("desktop") {
+      // font-size: px-to-rem(22);
+      // line-height: 1.45;
+      // font-weight: normal;
+      margin-bottom: px-to-rem(12);
+    }
+  }
+}

@@ -1,0 +1,23 @@
+How to add and update the Plain language summary component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add a Plain language summary to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Plain language in the filter box, and pick Plain language summary.
+
+3. Admin label and Title and intro
+The first field is Admin label, editors only. Open Title and intro. Give it a short title, like Example policy, in plain words, and keep the heading level at H 2 unless your page needs something different. The optional tag is a short label, like Example, and you can add a one-line intro.
+
+4. The summary
+Under Plain language summary, write the summary in short, plain sentences. Aim for a few short bullets, and bold key dates or amounts if you need to. The full text link can point to the official wording below, or to a page somewhere else. Leave the URL empty to use the full text in this block.
+
+5. Full text and display
+Under Full text, you can paste the official wording. The expandable section keeps that long text closed at first, so the summary stays front and center. Display is just the background, and the defaults are fine for most pages. At the bottom, Collapsible and Hide this component from visitors can stay at their defaults.
+
+6. Save
+When you're done, choose Add block, and check the preview. Editors see a reading-level note. Visitors do not. Then choose Save, at the top. You'll see that the layout override has been saved. Saving doesn't publish the page.
+
+7. Check the result
+Now view the page. Here's the plain-words summary, with the official text tucked in the expandable section. That's it. Your Plain language summary is ready.
+

@@ -1,0 +1,58 @@
+<?php
+
+/**
+ * @file
+ * Hides individual Layout Builder blocks from visitors.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\layout_builder\Form\ConfigureBlockFormBase;
+use Drupal\meck_lb_hide\HideSetting;
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for layout_builder_configure_block.
+ *
+ * The add-block and update-block forms both use this base form.
+ */
+function meck_lb_hide_form_layout_builder_configure_block_alter(array &$form, FormStateInterface $form_state): void {
+  $form_object = $form_state->getFormObject();
+  if (!$form_object instanceof ConfigureBlockFormBase) {
+    return;
+  }
+
+  $form['meck_lb_hide'] = [
+    '#type' => 'container',
+    '#attributes' => ['class' => ['meck-lb-hide-toggle']],
+    '#weight' => 90,
+    'hidden' => [
+      '#type' => 'checkbox',
+      '#title' => t('Hide this component from visitors'),
+      '#description' => t("It stays on the page but visitors won't see it until you uncheck this."),
+      '#default_value' => HideSetting::isHidden($form_object->getCurrentComponent()) ? 1 : 0,
+      '#field_suffix' => [
+        '#type' => 'html_tag',
+        '#tag' => 'span',
+        '#value' => t('New'),
+        '#attributes' => ['class' => ['meck-lb-hide-toggle__new']],
+      ],
+    ],
+  ];
+  $form['actions']['#weight'] = 100;
+  $form['#attached']['library'][] = 'meck_lb_hide/form';
+  $form['#submit'][] = 'meck_lb_hide_configure_block_submit';
+}
+
+/**
+ * Saves the hide flag onto the block placement.
+ */
+function meck_lb_hide_configure_block_submit(array &$form, FormStateInterface $form_state): void {
+  $form_object = $form_state->getFormObject();
+  if (!$form_object instanceof ConfigureBlockFormBase) {
+    return;
+  }
+  $hidden = (bool) $form_state->getValue(['meck_lb_hide', 'hidden']);
+  HideSetting::setHidden($form_object->getCurrentComponent(), $hidden);
+  \Drupal::service('layout_builder.tempstore_repository')->set($form_object->getSectionStorage());
+}

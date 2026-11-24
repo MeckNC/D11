@@ -1,0 +1,27 @@
+acquia_dam.config:
+  title: 'Acquia DAM'
+  description: 'Configure Acquia DAM access credentials.'
+  route_name: acquia_dam.config
+  menu_name: admin
+  parent: system.admin_config_media
+acquia_dam.metadata_config:
+  title: 'Metadata'
+  description: 'Configure allowed metadata fields for DAM assets.'
+  route_name: acquia_dam.metadata_config
+  menu_name: admin
+  parent: acquia_dam.config
+  weight: 1
+acquia_dam.image_style_config:
+  title: 'Image styles'
+  description: 'Configure allowed image styles fields for DAM assets.'
+  route_name: acquia_dam.image_style_config
+  menu_name: admin
+  parent: acquia_dam.config
+  weight: 2
+acquia_dam.integration_links:
+  title: 'Integration links'
+  description: 'Track the synchronization of asset integration links.'
+  route_name: acquia_dam.integration_links
+  menu_name: admin
+  parent: acquia_dam.config
+  weight: 3

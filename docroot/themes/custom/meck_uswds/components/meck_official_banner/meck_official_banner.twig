@@ -1,0 +1,51 @@
+{#
+/**
+ * @file
+ * Official banner SDC (meck_uswds:meck_official_banner): the official
+ * website banner ("Here's how you know"). The only copy of this markup;
+ * templates/chrome/official-banner.html.twig includes it.
+ *
+ * Props:
+ * - banner_icon_path: folder holding icon-dot-gov.svg and icon-https.svg.
+ *   Falls back to the meck_uswds images/uswds folder when empty (Canvas).
+ *
+ * Slots:
+ * - banner_links: rendered banner menu markup.
+ *
+ * Twig callers may also pass `chevrons` ({down, up} icon render arrays from
+ * preprocess); when set, it wins. Otherwise icons.disclosure() prints its
+ * inline chevron SVG.
+ */
+#}
+{% import '@meck_uswds/chrome/icons.html.twig' as icons %}
+{% set banner_icon_path = banner_icon_path ?: file_url('themes/custom/meck_uswds/images/uswds') %}
+<section class="meck-official" aria-label="{{ 'Official website of Mecklenburg County'|t }}" data-meck-official>
+  <div class="meck-wrap meck-official__row">
+    <div class="meck-official__left">
+      <p>{{ 'An official website of Mecklenburg County.'|t }}</p>
+      <button type="button" class="meck-official__toggle" aria-expanded="false" aria-controls="meck-official-panel" data-meck-official-toggle>
+        <span class="meck-official__toggle-text">{{ "Here's how you know"|t }}</span>
+        {{ icons.disclosure(chevrons ?? null, 'meck-official__chevron') }}
+      </button>
+    </div>
+    {{ banner_links }}
+  </div>
+  <div class="meck-official__panel" id="meck-official-panel" hidden>
+    <div class="meck-wrap meck-official__grid">
+      <div class="usa-media-block">
+        <img class="usa-banner__icon usa-media-block__img" src="{{ banner_icon_path }}/icon-dot-gov.svg" role="img" alt="" aria-hidden="true">
+        <div class="usa-media-block__body">
+          <h2>{{ 'Official county websites use mecknc.gov'|t }}</h2>
+          <p>{{ 'A Mecklenburg County website belongs to an official government organization in the United States.'|t }}</p>
+        </div>
+      </div>
+      <div class="usa-media-block">
+        <img class="usa-banner__icon usa-media-block__img" src="{{ banner_icon_path }}/icon-https.svg" role="img" alt="" aria-hidden="true">
+        <div class="usa-media-block__body">
+          <h2>{{ 'Secure websites use HTTPS'|t }}</h2>
+          <p>{{ "A lock icon or https:// means you've safely connected to the official website. Share sensitive information only on official, secure websites."|t }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

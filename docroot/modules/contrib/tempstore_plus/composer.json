@@ -1,0 +1,30 @@
+{
+    "name": "drupal/tempstore_plus",
+    "description": "Pluggable tempstore strategies for Layout Builder.",
+    "type": "drupal-module",
+    "homepage": "https://drupal.org/project/tempstore_plus",
+    "authors": [
+        {
+            "name": "Tim Bozeman",
+            "homepage": "https://bozeman.engineering",
+            "role": "Maintainer"
+        },
+        {
+            "name": "See other contributors",
+            "homepage": "https://www.drupal.org/node/3560593/committers"
+        }
+    ],
+    "support": {
+        "issues": "https://drupal.org/project/issues/tempstore_plus",
+        "source": "https://cgit.drupalcode.org/tempstore_plus"
+    },
+    "license": "GPL-2.0-or-later",
+    "minimum-stability": "dev",
+    "repositories": [
+        {
+            "type": "composer",
+            "url": "https://packages.drupal.org/8"
+        }
+    ],
+    "abandoned": "drupal/daedalus"
+}

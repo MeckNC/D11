@@ -1,0 +1,27 @@
+{% extends '@atoms/link/link.twig' %}
+{% set target = link.target %}
+{% set link = link.link %}
+
+{% block prefix %}
+  {{ outline? '<div class="meckco-quick-link-button">' }}
+{% endblock %}
+
+{% block classNames %}meckco-quick-link{% endblock %}
+
+{% block linkText %}
+    {% if icon.faIcon %}
+      <div class="meckco-quick-link-button-icon">
+        {% include '@atoms/icon/icon-fa/icon-fa.twig' with {faIcon: icon.faIcon, faStyle: icon.faStyle, faSize: 'lg' } only %}
+      </div>
+    {% endif %}
+    <div class="meckco-quick-link-button-content">
+      <p class="meckco-quick-link-button-title">{{ link.title }}</p>
+      {% if text %}
+        <p class="meckco-quick-link-button-body-text">{{ text }}</p>
+      {% endif %}
+    </div>
+{% endblock %}
+
+{% block suffix %}
+  {{ outline? '</div>' }}
+{% endblock %}

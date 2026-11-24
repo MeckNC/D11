@@ -1,0 +1,57 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:06.502
+The Tokens tab lists every CSS typography
+token on this site.
+
+3
+00:00:06.702 --> 00:00:09.942
+It's read only, so it's a safe place to
+look things up.
+
+4
+00:00:11.267 --> 00:00:14.362
+Core tokens hold the fonts and the sizes.
+
+5
+00:00:14.562 --> 00:00:19.955
+Each row shows the layer, the token name,
+its value, and a plain label.
+
+6
+00:00:21.400 --> 00:00:26.396
+Further down are the size tokens for each
+style, for desktop and mobile.
+
+7
+00:00:26.596 --> 00:00:29.848
+Then the semantic tokens, which start with
+meck type.
+
+8
+00:00:30.048 --> 00:00:33.195
+Those are the ones to use in a theme or a
+component.
+
+9
+00:00:34.533 --> 00:00:37.825
+Remember, these are CSS variables only.
+
+10
+00:00:38.025 --> 00:00:39.660
+The theme isn't rewired,
+
+11
+00:00:39.660 --> 00:00:44.171
+so the site looks the same until a theme
+or component uses them.
+
+12
+00:00:44.371 --> 00:00:45.731
+That's the Tokens tab.
+

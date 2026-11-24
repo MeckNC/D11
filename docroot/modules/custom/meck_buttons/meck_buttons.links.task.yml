@@ -1,0 +1,5 @@
+meck_buttons.settings:
+  title: 'Meck Buttons'
+  route_name: meck_buttons.settings
+  base_route: system.themes_page
+  weight: 22

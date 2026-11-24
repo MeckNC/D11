@@ -1,0 +1,9 @@
+name: 'Meck component base alt test'
+type: module
+description: 'Test block with two shared image pickers and alt-text radios (1.5.6 DAM description alt e2e).'
+package: Testing
+hidden: true
+core_version_requirement: ^10.3 || ^11
+dependencies:
+  - drupal:media_library
+  - meck_component_base:meck_component_base

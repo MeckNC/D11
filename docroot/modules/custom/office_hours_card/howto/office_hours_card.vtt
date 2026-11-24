@@ -1,0 +1,172 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:05.769
+I'll show you how to add an Office hours
+and contact card to a page,
+
+3
+00:00:05.769 --> 00:00:08.093
+fill it in, and check how it looks.
+
+4
+00:00:09.467 --> 00:00:13.085
+On the Layout tab, choose Add block where
+you want it to go.
+
+5
+00:00:13.285 --> 00:00:17.951
+Type Office hours in the filter box, and
+pick Office hours and contact card.
+
+6
+00:00:18.151 --> 00:00:20.119
+The form opens on the Layout tab.
+
+7
+00:00:21.533 --> 00:00:27.128
+The first field is Admin label, editors
+only, and it's left as is.
+
+8
+00:00:27.328 --> 00:00:29.279
+Choose Title and intro.
+
+9
+00:00:29.479 --> 00:00:31.174
+Give the card a short title,
+
+10
+00:00:31.174 --> 00:00:35.985
+and keep the heading level at H 2 unless
+your page needs something different.
+
+11
+00:00:36.185 --> 00:00:37.477
+Add a short intro.
+
+12
+00:00:37.677 --> 00:00:41.908
+This example notes that these are sample
+hours for the how-to video.
+
+13
+00:00:43.267 --> 00:00:44.531
+Choose the Layout tab.
+
+14
+00:00:44.731 --> 00:00:50.673
+Single card is already selected, and Group
+days with the same hours is already on.
+
+15
+00:00:50.873 --> 00:00:55.103
+The Town filter and Open now only options
+can stay on too.
+
+16
+00:00:55.303 --> 00:00:58.658
+Those last two apply when you use the grid
+layout.
+
+17
+00:01:00.000 --> 00:01:03.914
+Choose the Locations tab, and add the
+first location.
+
+18
+00:01:04.114 --> 00:01:07.450
+This example uses a test name, town,
+
+19
+00:01:07.450 --> 00:01:11.771
+address, phone, and email, not a real
+office.
+
+20
+00:01:13.133 --> 00:01:17.465
+Weekday hours go in Monday to Friday, when
+the times are the same.
+
+21
+00:01:17.665 --> 00:01:24.398
+Hours in this example are 8 a.m. to 5 p.m.
+weekdays, 9 a.m. to noon on Saturday,
+
+22
+00:01:24.398 --> 00:01:29.345
+and Closed on Sunday, plus a short note
+and a TTY number.
+
+23
+00:01:30.667 --> 00:01:32.939
+Map stays at None for this example.
+
+24
+00:01:33.139 --> 00:01:37.047
+Status badge and closed days can keep
+their default labels.
+
+25
+00:01:37.247 --> 00:01:41.078
+You can point this at a Holiday schedule
+page if you have one.
+
+26
+00:01:41.278 --> 00:01:45.823
+The directions button text and the
+background can stay at their defaults.
+
+27
+00:01:46.023 --> 00:01:50.865
+Collapsible and Hide this component from
+visitors can stay at their defaults too.
+
+28
+00:01:52.200 --> 00:01:54.686
+Choose Add block, and check the preview.
+
+29
+00:01:54.886 --> 00:01:57.810
+The new title and intro appear on the
+page.
+
+30
+00:01:59.000 --> 00:02:00.939
+Then choose Save, at the top.
+
+31
+00:02:01.139 --> 00:02:03.356
+The layout override has been saved.
+
+32
+00:02:03.556 --> 00:02:05.621
+Saving doesn't publish the page.
+
+33
+00:02:07.000 --> 00:02:08.424
+Now view the page.
+
+34
+00:02:08.624 --> 00:02:12.846
+Here's your card, with the address, a Get
+directions button,
+
+35
+00:02:12.846 --> 00:02:17.218
+contact details, and the hours, including
+an Open now badge.
+
+36
+00:02:17.418 --> 00:02:18.028
+That's it.
+
+37
+00:02:18.228 --> 00:02:21.377
+Your Office hours and contact card is now
+ready.
+

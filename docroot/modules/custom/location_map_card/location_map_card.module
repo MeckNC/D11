@@ -1,0 +1,11 @@
+<?php
+
+/**
+ * @file
+ * Hooks for the Location and map card module.
+ */
+
+declare(strict_types=1);
+
+// 1.1.5: the map image picker is the shared meck_media_picker; its fieldset
+// fix is in meck_component_base_preprocess_fieldset().

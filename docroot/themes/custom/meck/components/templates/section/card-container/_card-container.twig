@@ -1,0 +1,81 @@
+{% extends "@templates/section/full-width/_full-width.twig" %}
+
+{% block column_one_content %}
+  <div class="usa-section grid-container meckco-card-container meckco-layout--column
+    {{ mainContainer.bgColor? 'bg-meckco-'~mainContainer.bgColor }}
+    {{ mainContainer.borderRadius? 'bg-meckco-border-radius' }}
+    {{ mainContainer.outerSpacing? 'meckco-section--spacing-outer-'~mainContainer.outerSpacing }}
+    {{ mainContainer.innerSpacing? 'meckco-section--spacing-inner-'~mainContainer.innerSpacing }}
+  ">
+    {% block layout_prefix %}{% endblock layout_prefix %}
+    <div class="grid-row grid-gap">
+      <div class="desktop:grid-col-{{ mainContainer.width }} inner-children">
+        <div
+          class="grid-row meckco-card-container--header {{ header == 'center'? 'meckco-card-container--header-center' }}">
+          <div class="grid-col-12">
+            {% block row_one_content %}
+            {% endblock %}
+          </div>
+        </div>
+
+        {% if desktopDisplay.displayType == 'grid' %}
+          {% set desktopClasses =  'meckco-card__grid-columns-desktop-'~desktopDisplay.numberOfColumns~' meckco-card__grid-spacing-desktop-'~desktopDisplay.cardSpacing~' meckco-card__grid-align-desktop-'~desktopDisplay.cardAlignment %}
+        {% elseif desktopDisplay.displayType == 'slider' %}
+          {% set desktopClasses =  'meckco-card__slider-show-'~desktopDisplay.slideShowItems %}
+        {% endif %}
+
+        {% if mobileDisplay.displayType == 'grid' %}
+          {% set mobileClasses =  'meckco-card__grid-columns-mobile-'~mobileDisplay.numberOfColumns~' meckco-card__grid-spacing-mobile-'~mobileDisplay.cardSpacing~' meckco-card__grid-align-mobile-'~mobileDisplay.cardAlignment %}
+        {% elseif mobileDisplay.displayType == 'slider' %}
+          {% set mobileClasses =  'meckco-card__slider-column-width-mobile-'~mobileDisplay.slideWidth %}
+        {% elseif mobileDisplay.displayType == 'collapsible' %}
+          {% set mobileClasses = 'meckco-show-more-wrapper meckco-card__grid-columns-mobile-'~mobileDisplay.numberOfColumns~' meckco-card__grid-spacing-mobile-'~mobileDisplay.cardSpacing %}
+          {% set mobileData = 'data-drupal-collapsed '~'data-drupal-collapse-show='~mobileDisplay.collapsibleShowItems %}
+        {% elseif mobileDisplay.displayType == 'accordion' %}
+          {% set mobileClasses = 'meckco-card__grid-spacing-mobile-'~mobileDisplay.cardSpacing %}
+        {% endif %}
+
+        <div class="meckco-card-container--body
+          meckco-card-container--body-desktop-display-{{ desktopDisplay.displayType }}
+          meckco-card-container--body-mobile-display-{{ mobileDisplay.displayType }}
+          {{ desktopClasses }}
+          {{ mobileClasses }}"
+          {{ mobileData }}>
+          {% block row_two_content %}
+          {% endblock %}
+
+          {% if mobileDisplay.displayType == 'collapsible' %}
+            {% include '@atoms/expandable-button/expandable-button.twig' with {expandText: 'Show More', collapseText: 'Show Less'} %}
+          {% endif %}
+        </div>
+
+        {% if mobileDisplay.displayType == 'slider' %}
+          <div class="meckco-slick-slide-controls
+        {{ mobileDisplay.displayType == 'slider' ? 'meckco-slick-slide-controls--mobile' }}">
+            <div class="meckco-slick-slide-controls__navigation">
+            <span class="navigation prev">
+              {% include '@atoms/icon/icon-uswds/icon-uswds.twig' with {size: 5, uswdsIcon: 'navigate_before'} only %}
+            </span>
+              <span class="navigation next">
+              {% include '@atoms/icon/icon-uswds/icon-uswds.twig' with {size: 5, uswdsIcon: 'navigate_next'} only %}
+            </span>
+            </div>
+          </div>
+        {% endif %}
+
+        <div class="grid-row meckco-card-container--footer">
+          <div class="grid-col-12">
+            {% block row_three_content %}
+            {% endblock %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% if mainContainer.tag.text %}
+      <div class="meckco-card-container--tag meckco-card-container--tag-{{ mainContainer.tag.position }}">
+        {% include '@atoms/tag/tag.twig' with {color: mainContainer.tag.color, text: mainContainer.tag.text, big:true, ariaHidden:true} only %}
+      </div>
+    {% endif %}
+    {% block layout_suffix %}{% endblock layout_suffix %}
+  </div>
+{% endblock column_one_content %}

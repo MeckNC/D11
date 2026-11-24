@@ -1,0 +1,44 @@
+{# Legacy Twig callers supply rendered media and structured action links. #}
+{% set heading_id = heading_id|default('page-title') %}
+{% set hero_image = modifier == 'node' ? rendered_image|default(null)|render : rendered_image %}
+<section class="meck-hero{{ (hero_image or image.src) ? ' meck-hero--has-image' }}{{ modifier ? ' meck-hero--' ~ modifier }}" aria-labelledby="{{ heading_id }}">
+  {% if hero_image or image.src %}
+    <div class="meck-hero__media">
+      {%- if hero_image -%}
+        {{ hero_image }}
+      {%- else -%}
+        <img src="{{ file_url(image.src) }}" alt="{{ image.alt|default('') }}"{% if image.width %} width="{{ image.width }}"{% endif %}{% if image.height %} height="{{ image.height }}"{% endif %}>
+      {%- endif -%}
+    </div>
+  {% endif %}
+  <div class="meck-hero__content">
+    <div class="meck-hero__inner">
+      <h1 class="meck-hero__title" id="{{ heading_id }}">{{ title }}</h1>
+      {% if text %}
+        <div class="meck-hero__text">{{ text }}</div>
+      {% endif %}
+      {% set hero_links = legacy_links %}
+      {% if legacy_links is not defined %}
+        {% set hero_links = links|default([])
+          |map(link => link|split('|', 2))
+          |filter(parts => parts|length == 2)
+          |map(parts => {url: parts[0]|trim, title: parts[1]|trim})
+          |filter(link => link.url matches '~^(?:/|#|https?://|mailto:|tel:)~i') %}
+      {% endif %}
+      {% set hero_links = hero_links|filter(link => link.url is not empty and link.title is not empty) %}
+      {% if hero_links|length %}
+        <div class="meck-hero__actions">
+          {% for link in hero_links %}
+            {% if modifier == 'node' %}
+              {% include 'meck_buttons:meck_button' with {
+                label: link.title, url: link.url, style: 'white', tone: 'blue',
+              } only %}
+            {% else %}
+              <a class="meck-hero__button" href="{{ link.url }}">{{ link.title }}</a>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>

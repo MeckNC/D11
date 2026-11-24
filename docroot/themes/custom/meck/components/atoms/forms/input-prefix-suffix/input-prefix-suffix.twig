@@ -1,0 +1,10 @@
+{% include "@atoms/forms/form-element/form-label.twig" with label %}
+<div class="usa-input-group {{ error? 'usa-input-group--error' }} usa-input-group--sm">
+  {% if prefix %}
+    {% include "@atoms/forms/input-prefix-suffix/prefix-suffix.twig" with prefix %}
+  {% endif %}
+  {% include "@atoms/forms/form-element/input-box.twig" with inputBox %}
+  {% if suffix %}
+    {% include "@atoms/forms/input-prefix-suffix/prefix-suffix.twig" with suffix %}
+  {% endif %}
+</div>

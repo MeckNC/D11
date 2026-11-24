@@ -1,0 +1,34 @@
+builder:
+  version: VERSION
+  css:
+    component:
+      css/builder.css: {}
+  js:
+    js/paste.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
+# "Width" menu: centered narrower blocks, full width on phones.
+width:
+  css:
+    component:
+      css/width.css: {}
+
+# Row alignment classes for the table component (1.5.2).
+align:
+  css:
+    component:
+      css/align.css: {}
+
+# Settings page: the inline "saved" confirmation (1.5.4).
+settings:
+  css:
+    component:
+      css/settings.css: {}
+
+# Header links on the meck theme: teal first row (1.6.3), gray header focus (1.6.4).
+meck_head:
+  css:
+    component:
+      css/meck-head.css: {}

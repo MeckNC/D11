@@ -1,0 +1,7 @@
+langcode: en
+status: true
+dependencies: {  }
+id: banner-links
+label: 'Banner links'
+description: 'Links in the official website banner and mobile menu.'
+locked: false

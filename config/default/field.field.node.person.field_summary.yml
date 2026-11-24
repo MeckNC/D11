@@ -1,0 +1,21 @@
+uuid: abba9045-6252-410e-9ab5-0c326684c0a2
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_summary
+    - node.type.person
+  module:
+    - text
+id: node.person.field_summary
+field_name: field_summary
+entity_type: node
+bundle: person
+label: Summary
+description: ''
+required: true
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: text_long

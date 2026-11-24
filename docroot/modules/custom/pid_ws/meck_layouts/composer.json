@@ -1,0 +1,8 @@
+{
+  "name": "drupal/meck_layouts",
+  "description": "Meck section layouts and responsive spacing for Drupal Layout Builder. Layout Builder Plus is optional.",
+  "type": "drupal-module",
+  "suggest": {
+    "drupal/lb_plus": "Optional. Version 3.6.13 enables Layout Builder Plus section tools when that module is installed."
+  }
+}

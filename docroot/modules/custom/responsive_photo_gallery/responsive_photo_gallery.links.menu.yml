@@ -1,0 +1,5 @@
+responsive_photo_gallery.settings:
+  title: 'Responsive photo gallery'
+  description: 'Choose which image media types editors can add to photo galleries.'
+  parent: system.admin_config_media
+  route_name: responsive_photo_gallery.settings

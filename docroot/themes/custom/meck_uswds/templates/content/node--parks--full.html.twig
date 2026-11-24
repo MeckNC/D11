@@ -1,0 +1,14 @@
+{#
+/**
+ * @file
+ * Claude B: Park full display (Item 8.7). Layout Builder output (parks_header
+ * block, details, amenities, location) prints as-is inside the article.
+ */
+#}
+<article{{ attributes.addClass('meck-node', 'meck-node--parks', 'park-content-page') }}>
+  {{ title_prefix }}
+  {{ title_suffix }}
+  <div{{ content_attributes.addClass('meck-node__content') }}>
+    {{ content }}
+  </div>
+</article>

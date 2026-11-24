@@ -1,0 +1,115 @@
+<?php
+
+/**
+ * @file
+ * Install hooks for Mecklenburg Ordinance.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_install().
+ */
+function meck_ordinance_install(bool $is_syncing): void {
+  if ($is_syncing) {
+    return;
+  }
+  // Editors can read the list route; nothing else to set up. Content type,
+  // fields, vocabulary and displays come from config/install.
+  \Drupal::messenger()->addStatus(t('Mecklenburg Ordinance installed. Add ordinances at Content > Add content > Ordinance. Place the "Ordinance list" block (Mecklenburg Components) on the homepage, or use /ordinances.'));
+}
+
+/**
+ * Show the ordinance title as the page H1 inside the ordinance layout.
+ */
+function meck_ordinance_update_10101(): string {
+  \Drupal::configFactory()->getEditable('meck_ordinance.settings')
+    ->set('show_title', TRUE)
+    ->save();
+  return (string) t('Ordinance pages now print the ordinance title as the H1.');
+}
+
+/**
+ * Add the optional "In plain words" field (field_ord_plain) to Ordinance.
+ */
+function meck_ordinance_update_10110(): string {
+  $dir = \Drupal::service('extension.list.module')->getPath('meck_ordinance') . '/config/install';
+  $source = new \Drupal\Core\Config\FileStorage($dir);
+  $etm = \Drupal::entityTypeManager();
+
+  if (!\Drupal\field\Entity\FieldStorageConfig::loadByName('node', 'field_ord_plain')) {
+    $etm->getStorage('field_storage_config')->create($source->read('field.storage.node.field_ord_plain'))->save();
+  }
+  if (!\Drupal\field\Entity\FieldConfig::loadByName('node', 'ordinance', 'field_ord_plain')) {
+    $etm->getStorage('field_config')->create($source->read('field.field.node.ordinance.field_ord_plain'))->save();
+  }
+
+  // Edit form: right after Summary, then shift the fields below it.
+  if ($form = $etm->getStorage('entity_form_display')->load('node.ordinance.default')) {
+    $form->setComponent('field_ord_plain', [
+      'type' => 'string_textarea',
+      'weight' => 2,
+      'region' => 'content',
+      'settings' => ['rows' => 5, 'placeholder' => ''],
+    ]);
+    foreach (['field_ord_number' => 3, 'field_ord_official_note' => 4, 'field_ord_sections' => 5, 'field_ord_tags' => 6] as $name => $weight) {
+      if ($c = $form->getComponent($name)) {
+        $form->setComponent($name, ['weight' => $weight] + $c);
+      }
+    }
+    $form->save();
+  }
+  // Display: the page layout prints the box itself; hide the raw field.
+  foreach (['node.ordinance.default', 'node.ordinance.teaser'] as $id) {
+    if ($view = $etm->getStorage('entity_view_display')->load($id)) {
+      $view->removeComponent('field_ord_plain')->save();
+    }
+  }
+  return (string) t('Added the "In plain words" field to Ordinance.');
+}
+
+/**
+ * Refresh the Sections and In plain words help text (docs only).
+ *
+ * Only replaces a description that still has the old default wording, so
+ * any text an admin changed is kept. No data or display changes.
+ */
+function meck_ordinance_update_10111(): string {
+  $old = [
+    'field_ord_sections' => 'Articles, sections and subsections in reading order. Drag to reorder. Body allows basic HTML only: paragraphs, bold, italic, links, lists, definition lists and tables.',
+    'field_ord_plain' => 'Optional. 3 to 5 short points in everyday words, one point per line. Plain text only, no HTML. Shown in an "In plain words" box under the title, above Article 1, with a note that the full text is the official version. Aim for grade 8 or lower; editors see the reading grade on the page. Leave blank to hide the box.',
+  ];
+  $dir = \Drupal::service('extension.list.module')->getPath('meck_ordinance') . '/config/install';
+  $source = new \Drupal\Core\Config\FileStorage($dir);
+  $done = 0;
+  foreach ($old as $name => $text) {
+    $field = \Drupal\field\Entity\FieldConfig::loadByName('node', 'ordinance', $name);
+    $new = $source->read('field.field.node.ordinance.' . $name)['description'] ?? NULL;
+    if ($field && $new && $field->getDescription() === $text) {
+      $field->setDescription($new)->save();
+      $done++;
+    }
+  }
+  return (string) t('Updated @n Ordinance field help text(s).', ['@n' => $done]);
+}
+
+/**
+ * Installs meck_component_base 1.2.0, the shared heading code.
+ */
+function meck_ordinance_update_10112(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_component_base')) {
+    \Drupal::service('module_installer')->install(['meck_component_base']);
+  }
+  return (string) t('The shared heading code (meck_component_base) is installed.');
+}
+
+/**
+ * Enable MeckNC Colors: color fields now read its palette (1.1.9).
+ */
+function meck_ordinance_update_10113(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_colors')) {
+    \Drupal::service('module_installer')->install(['meck_colors']);
+    return (string) t('Installed MeckNC Colors (meck_colors).');
+  }
+  return (string) t('MeckNC Colors was already enabled.');
+}

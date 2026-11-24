@@ -1,0 +1,246 @@
+uuid: 3bb46957-a32a-4953-93e6-50819347d1ef
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.node.event.field_age_group
+    - field.field.node.event.field_date_time
+    - field.field.node.event.field_date_time_description
+    - field.field.node.event.field_dates
+    - field.field.node.event.field_details
+    - field.field.node.event.field_event_address
+    - field.field.node.event.field_event_category
+    - field.field.node.event.field_event_datetime
+    - field.field.node.event.field_exclude_from_search
+    - field.field.node.event.field_facility
+    - field.field.node.event.field_image
+    - field.field.node.event.field_metatag
+    - field.field.node.event.field_program_type
+    - field.field.node.event.field_public_notice
+    - field.field.node.event.field_summary
+    - node.type.event
+  module:
+    - address
+    - date_augmenter
+    - datetime
+    - datetime_range
+    - layout_builder
+    - layout_builder_restrictions
+    - metatag
+    - smart_date
+    - text
+    - user
+third_party_settings:
+  layout_builder:
+    enabled: true
+    allow_custom: false
+    sections:
+      -
+        layout_id: layout_builder_blank
+        layout_settings:
+          label: ''
+        components: {  }
+        third_party_settings: {  }
+  layout_builder_restrictions:
+    allowed_block_categories: {  }
+    entity_view_mode_restriction:
+      allowed_layouts:
+        - 'datum_section:card_container'
+        - 'datum_section:four_column'
+        - 'datum_section:full-width'
+        - 'datum_section:one_column'
+        - 'datum_section:three_column'
+        - 'datum_section:two_column'
+      denylisted_blocks: {  }
+      allowlisted_blocks:
+        'Content fields':
+          - 'field_block:node:event:field_details'
+        'Dynamic components':
+          - event_header
+      restricted_categories:
+        - Accessibility
+        - 'Chaos Tools'
+        - Devel
+        - Facets
+        - Forms
+        - 'Lists (Views)'
+        - Menus
+        - 'Moderation Dashboard'
+        - 'React JSONSchema Form'
+        - 'Responsive Preview'
+        - 'Social Media Links Block'
+        - System
+        - User
+        - Views
+        - core
+    entity_view_mode_restriction_by_region:
+      allowed_layouts:
+        - 'datum_section:card_container'
+        - 'datum_section:four_column'
+        - 'datum_section:full-width'
+        - 'datum_section:one_column'
+        - 'datum_section:three_column'
+        - 'datum_section:two_column'
+      allowlisted_blocks: null
+      denylisted_blocks: null
+id: node.event.default
+targetEntityType: node
+bundle: event
+mode: default
+content:
+  content_moderation_control:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 0
+    region: content
+  field_age_group:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 15
+    region: column_one
+  field_date_time:
+    type: daterange_default
+    label: hidden
+    settings:
+      timezone_override: ''
+      format_type: html_time
+      from_to: both
+      separator: ' to '
+    third_party_settings: {  }
+    weight: 6
+    region: content
+  field_date_time_description:
+    type: basic_string
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 8
+    region: content
+  field_dates:
+    type: datetime_custom
+    label: hidden
+    settings:
+      timezone_override: ''
+      date_format: 'M j, Y'
+    third_party_settings: {  }
+    weight: 5
+    region: content
+  field_details:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 10
+    region: content
+  field_event_address:
+    type: address_default
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 14
+    region: column_one
+  field_event_category:
+    type: entity_reference_label
+    label: hidden
+    settings:
+      link: false
+    third_party_settings: {  }
+    weight: 3
+    region: content
+  field_event_datetime:
+    type: smartdate_default
+    label: hidden
+    settings:
+      timezone_override: ''
+      format_type: medium
+      format: default
+      force_chronological: true
+      add_classes: false
+      time_wrapper: true
+    third_party_settings:
+      date_augmenter:
+        status:
+          addtocal: '1'
+        weights:
+          order:
+            addtocal:
+              weight: '0'
+        settings:
+          addtocal:
+            label: 'Add to Calendar'
+            event_title: ''
+            location: '[node:field_event_location:value]'
+            description: '[node:field_details:value]'
+            max_desc: '60'
+            target: modal
+            past_events: 0
+        augmenter_settings:
+          fields__field_event_datetime__settings_edit_form__third_party_settings__date_augmenter__augmenter_settings__active_tab: ''
+    weight: 7
+    region: content
+  field_facility:
+    type: entity_reference_label
+    label: hidden
+    settings:
+      link: false
+    third_party_settings: {  }
+    weight: 4
+    region: content
+  field_image:
+    type: entity_reference_label
+    label: hidden
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 2
+    region: content
+  field_metatag:
+    type: metatag_empty_formatter
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 13
+    region: content
+  field_program_type:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 16
+    region: column_one
+  field_public_notice:
+    type: boolean
+    label: above
+    settings:
+      format: default
+      format_custom_false: ''
+      format_custom_true: ''
+    third_party_settings: {  }
+    weight: 12
+    region: content
+  field_summary:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 11
+    region: content
+  links:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 1
+    region: content
+hidden:
+  field_event_end: true
+  field_event_image: true
+  field_event_place: true
+  field_event_start: true
+  field_event_type: true
+  field_exclude_from_search: true
+  langcode: true
+  layout_builder__layout: true
+  search_api_excerpt: true

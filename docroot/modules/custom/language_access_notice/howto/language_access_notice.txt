@@ -1,0 +1,23 @@
+How to add and update the Language access notice component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add a Language access notice to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want the notice to go. Type Language access in the filter box, and pick Language access notice.
+
+3. Admin label, title, intro and phone
+The first field is Admin label, editors only. That name is just for you in Layout Builder. Open Title, intro and phone. Give the notice a short title, like Language access, and keep the heading level at H2 unless your page needs something different. You can add a one-line intro. Then type the interpreter phone number. It replaces the phone placeholder in each language. Leave Sample text checked until a qualified translator has reviewed every notice.
+
+4. Layout and the first language
+Under Layout and color, the Layout menu is a dropdown. Full block is a good default. Compact banner is a thinner strip, if you need that. The notice already comes with eight languages: Spanish, Vietnamese, Chinese, Arabic, French, Korean, Russian, and Portuguese. They start collapsed. Open the first one, Spanish, to review the notice in that language. You can add a link to a page in that language if you have one.
+
+5. Add another language and optional buttons
+If you need one more, choose Add another language and pick it from the list. You can move a language up or down, or remove it. Under Buttons, you can add a Request an interpreter link, for example /contact. At the bottom, Collapsible and Hide this component from visitors can stay at their defaults.
+
+6. Save
+When you're done, choose Add block, and check the preview. Then choose Save, at the top. You'll see that the layout override has been saved. Saving doesn't publish the page.
+
+7. Check the result
+Now view the page. Here's your notice, with a card for each language and the interpreter number. That's it. Your Language access notice is ready.
+

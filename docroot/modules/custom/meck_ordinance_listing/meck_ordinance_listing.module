@@ -1,0 +1,29 @@
+<?php
+
+/**
+ * @file
+ * Hooks for the Ordinance Listing module.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Block\BlockPluginInterface;
+use Drupal\meck_ordinance_listing\EventSubscriber\InstanceIdSubscriber;
+use Drupal\meck_ordinance_listing\Plugin\Block\OrdinanceListingBlock;
+
+/**
+ * Implements hook_block_build_BASE_BLOCK_ID_alter().
+ *
+ * 1.0.13: a listing placed with the block layout (a block config entity)
+ * uses the entity id in its HTML id seed, so two placements never share
+ * ids. Layout Builder placements get the component UUID from
+ * InstanceIdSubscriber.
+ * 1.0.14: InstanceIdSubscriber::apply() also writes the runtime
+ * instance_id configuration key and only calls setInstanceId() when it
+ * exists, so a stale PHP opcache cannot 500 the page.
+ */
+function meck_ordinance_listing_block_build_meck_ordinance_listing_alter(array &$build, BlockPluginInterface $block): void {
+  if ($block instanceof OrdinanceListingBlock && isset($build['#block']) && is_object($build['#block']) && method_exists($build['#block'], 'id')) {
+    InstanceIdSubscriber::apply($block, 'block:' . $build['#block']->id());
+  }
+}

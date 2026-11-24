@@ -1,0 +1,56 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Trash and recycling day lookup
+status: stable
+description: 'Street address search (a plain GET form) with pickup-day cards. Works without JavaScript; the JavaScript loads results in place and announces them.'
+props:
+  type: object
+  required: [id, key, form_heading, label, button, param, action, state]
+  properties:
+    id: { type: string }
+    key: { type: string }
+    preview: { type: boolean }
+    heading: { type: string }
+    heading_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    heading_classes: { type: string, description: 'Subheading atom classes from HeadingSettingsTrait::headingProps().' }
+    sub_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    result_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    tag: { type: string }
+    summary: { type: string, description: 'Filtered HTML.' }
+    form_heading: { type: string }
+    action: { type: string }
+    param: { type: string }
+    label: { type: string }
+    hint: { type: string }
+    button: { type: string }
+    value: { type: string }
+    error: { type: string }
+    state: { type: string, enum: ['idle', 'invalid', 'found', 'not_found', 'error', 'busy'] }
+    shown_address: { type: string }
+    demo: { type: boolean }
+    cards:
+      type: array
+      items:
+        type: object
+        properties:
+          icon: { type: string, enum: ['trash', 'recycling', 'yard', 'calendar'] }
+          label: { type: string }
+          value: { type: string }
+          detail: { type: string }
+    alert_heading: { type: string }
+    alert: { type: string }
+    service_notice: { type: string }
+    links:
+      type: array
+      items:
+        type: object
+        properties:
+          text: { type: string }
+          url: { type: string }
+    message: { type: string }
+    announce: { type: string }
+    note: { type: string }
+    background: { type: string, enum: ['faded-purple', 'white', 'none'] }
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once

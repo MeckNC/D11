@@ -1,0 +1,33 @@
+{%- set attributes = attributes.removeAttribute('data-component-id') -%}
+{%- if not layout_attributes_prepared|default(false) -%}
+  {%- set section = meck_section_attributes('card_container', {
+    bg_color: bg_color|default(''),
+    spacing_outer: spacing_outer|default('remove'),
+    spacing_inner: spacing_inner|default('remove'),
+    header_align: header_align|default('center'),
+    width: width|default('12'),
+    cards_per_row: cards_per_row|default('3'),
+  }) -%}
+  {%- set attributes = attributes.addClass(section.class) -%}
+  {%- if section.style is defined -%}
+    {%- set attributes = attributes.setAttribute('style', section.style) -%}
+  {%- endif -%}
+{%- endif -%}
+{{- attach_library('meck_layouts/sections') -}}
+<div{{ attributes }}>
+  <div class="meck-section__inner">
+    {% set row_one_content %}{% block row_one %}{{ row_one ?? '' }}{% endblock %}{% endset %}
+    {% set row_two_content %}{% block row_two %}{{ row_two ?? '' }}{% endblock %}{% endset %}
+    {% set row_three_content %}{% block row_three %}{{ row_three ?? '' }}{% endblock %}{% endset %}
+    {% set regions = {row_one: row_one_content, row_two: row_two_content, row_three: row_three_content} %}
+    {% for region, modifier in {'row_one': 'header', 'row_two': 'cards', 'row_three': 'footer'} %}
+      {% set region_content = regions[region] %}
+      {% if region_content|trim is not empty %}
+        {% set region_attribute = region_attributes[region] ?? create_attribute() %}
+        <div{{ region_attribute.addClass('meck-section__region', 'meck-section__region--' ~ modifier) }}>
+          {{ region_content }}
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>

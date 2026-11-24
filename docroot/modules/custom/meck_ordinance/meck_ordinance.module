@@ -1,0 +1,88 @@
+<?php
+
+/**
+ * @file
+ * Ordinance content type, page layout and list for ordinances.mecknc.gov.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Routing\RouteMatchInterface;
+
+/**
+ * Implements hook_help().
+ */
+function meck_ordinance_help(string $route_name, RouteMatchInterface $route_match): ?string {
+  if ($route_name === 'help.page.meck_ordinance') {
+    $out = '<p>' . t('Adds the Ordinance content type, the one-page ordinance layout and the "Ordinance list" block (Mecklenburg Components). The list is also at /ordinances.') . '</p>';
+    $out .= '<p>' . t('Each ordinance page has the ordinance title as its H1, an optional "In plain words" box, the Official version notice, a sticky Contents list that follows the scroll (on phones a Contents bar pinned to the top opens the list as a panel), Filter within this ordinance, Copy link on every heading, Back to top after each article and a Print button that prints the whole ordinance from Article 1. References such as "Section 7.200" become links.') . '</p>';
+    $out .= '<p>' . t('"Filter ordinances" on the list also searches the full text of every published ordinance from 3 letters (/ordinances/search.json). The site-wide Official version note and the H1 setting are at Configuration > Content authoring > Ordinance settings. Large ordinances can be loaded with the scripts in the module\'s scripts folder (import_zoning.php, import_subdivision.php). See README.md.') . '</p>';
+    return $out;
+  }
+  return NULL;
+}
+
+/**
+ * Implements hook_theme().
+ */
+function meck_ordinance_theme(): array {
+  return [
+    'meck_ordinance_page' => [
+      'variables' => [
+        'title' => '',
+        'show_title' => FALSE,
+        'summary' => '',
+        'reference' => '',
+        'official_note' => '',
+        'plain' => [],
+        'plain_grade' => [],
+        'xref_count' => [],
+        'articles' => [],
+        'unit_count' => 0,
+        'article_count' => 0,
+      ],
+    ],
+    'meck_ordinance_list' => [
+      'variables' => [
+        'bar_style' => '',
+        'heading' => '',
+        'heading_level' => 'h2',
+        'heading_style' => 'banner',
+        'heading_classes' => '',
+        'card_level' => 'h3',
+        'box_level' => 'h3',
+        'intro' => '',
+        'cards' => [],
+        'show_how' => TRUE,
+        'how_text' => '',
+        'show_official' => TRUE,
+        'official_note' => '',
+        'list_id' => 'meck-ord-list',
+        'search_url' => '',
+      ],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for page_title.
+ *
+ * The module prints the H1 itself on ordinance pages (when "show title" is
+ * on) and on /ordinances, so the theme's page title is emptied there to keep
+ * exactly one H1. Page title templates print nothing for an empty title.
+ */
+function meck_ordinance_preprocess_page_title(array &$variables): void {
+  $route = \Drupal::routeMatch();
+  $name = $route->getRouteName();
+  if ($name === 'meck_ordinance.list') {
+    $variables['title'] = '';
+    return;
+  }
+  if ($name === 'entity.node.canonical') {
+    $node = $route->getParameter('node');
+    if ($node instanceof \Drupal\node\NodeInterface && $node->bundle() === 'ordinance'
+      && \Drupal::config('meck_ordinance.settings')->get('show_title')) {
+      $variables['title'] = '';
+    }
+  }
+}

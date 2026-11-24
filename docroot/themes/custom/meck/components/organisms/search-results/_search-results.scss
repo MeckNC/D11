@@ -1,0 +1,180 @@
+.meckco-search-result {
+  list-style: none;
+  margin-top: 0;
+  &__item {
+    border-bottom: px-to-rem(1) solid $meckco-secondary-color-cool-gray;
+    margin-bottom: px-to-rem(40);
+    padding-bottom: px-to-rem(32);
+
+    @include at-media(desktop) {
+      margin-bottom: px-to-rem(56);
+      padding-bottom: px-to-rem(40);
+    }
+
+    &-link {
+      text-decoration: none;
+      display: block;
+    }
+
+    &-body {
+      &-title {
+        font-weight: font-weight('normal');
+        font-size: size('ui', lg);
+        color: $meckco-primary-color-purple;
+
+        @include at-media(desktop) {
+          font-size: size('ui', 'xl');
+        }
+      }
+      &-url {
+        color: $meckco-color-text-adjusted;
+        font-style: italic;
+        font-family: family('body');
+      }
+      &-summary {
+        font-family: family('body');
+        color: $meckco-text-color;
+      }
+    }
+  }
+}
+
+.block-facet--checkbox {
+  border-bottom: 1px solid $meckco-border-color-gray;
+  padding-bottom: px-to-rem(20);
+  margin-bottom: px-to-rem(20);
+
+  > .collapsiblock {
+    background: none;
+
+
+    > a {
+      text-decoration: none;
+    }
+
+    .facet-title {
+      font-size: size('body', '2xs');
+      font-weight: font-weight('bold');
+      color: $meckco-text-color;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      &::after {
+        box-sizing: border-box;
+        content: "";
+        filter: brightness(0) invert(1);
+        align-items: center;
+        display: flex;
+        justify-content: center;
+        order: 2;
+        height: px-to-rem(30px);
+        width: px-to-rem(30px);
+        background-size: px-to-rem(30px);
+        @include add-background-svg("usa-icons/expand_less");
+        @include svg-img-filter--poppy-red;
+      }
+    }
+  }
+
+  > .collapsiblockCollapsed {
+    .facet-title::after {
+      @include add-background-svg("usa-icons/expand_more");
+    }
+  }
+
+  > .facets-widget-checkbox {
+    > ul {
+      list-style-type: none;
+      padding-inline-start: 0;
+      margin-top: 0;
+      margin-bottom: 0;
+
+      li {
+        margin-top: px-to-rem(16);
+        display: flex;
+        > input[type="checkbox"] {
+          border-color: $meckco-secondary-color-cool-gray;
+          width: px-to-rem(18);
+          height: px-to-rem(18);
+          margin-right: px-to-rem(8);
+        }
+
+        > label {
+          font-size: font-size('body', '3xs');
+        }
+      }
+    }
+  }
+}
+
+// main search box
+main.meckco-search-main {
+
+  h1 {
+    text-align: center;
+  }
+
+  div.views-exposed-form.usa-search {
+    display: block;
+    margin-bottom: px-to-rem(50);
+    @include at-media(desktop) {
+      margin-bottom: px-to-rem(100);
+    }
+
+    form#views-exposed-form-search-page-2 {
+      width: 100%;
+      border-bottom: 7px solid rgba(93, 89, 77, 0.2);
+      font-family: family('body');
+
+      div.form-item-keyword {
+        width: calc(99% - 50px);
+        border: none;
+        display: inline-block;
+
+        input {
+          width: 100%;
+          border: none;
+          display: inline-block;
+          padding: px-to-rem(20);
+          font-size: font-size('body', 'xl');
+          font-family: family('body');
+        }
+      }
+
+      div.form-actions {
+        display: inline-block;
+        input.meckco-search-button {
+          text-indent: -9999px;
+          height: px-to-rem(38);
+          width: px-to-rem(38);
+          background-size: px-to-rem(38);
+          @include add-background-svg("usa-icons/search");
+          @include svg-img-filter--poppy-red;
+          background-color: transparent;
+          &:focus {
+            outline: none;
+          }
+        }
+      }
+
+      div.form-item-sort-by {
+        display: block;
+        position: absolute;
+        top: px-to-rem(100);
+        right: 0;
+
+        select {
+          @include red-select-drop-down;
+        }
+      }
+    }
+
+    div.meckco-search-result--count {
+      display: block;
+      position: absolute;
+      top: px-to-rem(100);
+      font-family: family('body');
+    }
+  }
+}

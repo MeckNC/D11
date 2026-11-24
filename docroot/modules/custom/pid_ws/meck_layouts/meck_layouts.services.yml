@@ -1,0 +1,66 @@
+services:
+  meck_layouts.section_twig:
+    class: Drupal\meck_layouts\SectionTwigExtension
+    arguments: ['@renderer']
+    tags:
+      - { name: twig.extension }
+  meck_layouts.page_title_twig:
+    class: Drupal\meck_layouts\PageTitleTwigExtension
+    arguments: ['@renderer', '@?meck_page_title_color.colors']
+    tags:
+      - { name: twig.extension }
+  meck_layouts.settings_subscriber:
+    class: Drupal\meck_layouts\EventSubscriber\SettingsSubscriber
+    tags:
+      - { name: event_subscriber }
+  meck_layouts.spacing:
+    class: Drupal\meck_layouts\Spacing
+    arguments: ['@config.factory']
+  meck_layouts.spacing_exchange:
+    class: Drupal\meck_layouts\Exchange\SpacingExchange
+    arguments: ['@entity_type.manager', '@config.factory', '@extension.list.module', '@datetime.time']
+  meck_layouts.spacing_feed:
+    class: Drupal\meck_layouts\SpacingFeed
+    arguments: ['@meck_layouts.spacing', '@config.factory', '@state', '@datetime.time', '@lock', '@request_stack']
+  Drupal\meck_layouts\Hook\SpacingHooks:
+    arguments: ['@meck_layouts.spacing_feed']
+  meck_layouts.shield_dev_exclusion:
+    class: Drupal\meck_layouts\Config\ShieldDevExclusion
+    arguments: ['@config.storage']
+    tags:
+      - { name: config.factory.override, priority: 8 }
+  meck_layouts.inline_block_exchange:
+    class: Drupal\meck_layouts\Exchange\InlineBlockExchange
+    arguments: ['@entity_type.manager', '@entity_field.manager', '@current_user']
+  meck_layouts.section_exchange:
+    class: Drupal\meck_layouts\Exchange\SectionExchange
+    arguments: ['@meck_layouts.spacing_exchange', '@plugin.manager.core.layout', '@plugin.manager.block', '@uuid', '@meck_colors.palette', '@meck_layouts.inline_block_exchange']
+
+  # Second pass (Claude): services the adapter, hooks and screens share.
+  meck_layouts.spacing_note:
+    class: Drupal\meck_layouts\SpacingNote
+    arguments: ['@meck_layouts.spacing_feed', '@config.factory']
+  meck_layouts.layout_operations:
+    class: Drupal\meck_layouts\LayoutOperations
+    arguments: ['@entity_type.manager', '@uuid', '@plugin.manager.core.layout']
+  meck_layouts.section_import_report:
+    class: Drupal\meck_layouts\Exchange\SectionImportReport
+    arguments: ['@meck_layouts.spacing', '@plugin.manager.core.layout', '@plugin.manager.block', '@meck_colors.palette', '@entity_type.manager']
+  Drupal\meck_layouts\Hook\LayoutBuilderHooks:
+    arguments: ['@meck_layouts.spacing', '@meck_layouts.spacing_note', '@plugin.manager.core.layout']
+  meck_layouts.block_style_subscriber:
+    class: Drupal\meck_layouts\EventSubscriber\BlockStyleSubscriber
+    tags:
+      - { name: event_subscriber }
+  meck_layouts.section_storage_loader:
+    class: Drupal\meck_layouts\LbPlus\StorageLoader
+    arguments: ['@plugin.manager.layout_builder.section_storage', '@layout_builder.tempstore_repository', '@csrf_token']
+  meck_layouts.lb_plus.route_subscriber:
+    class: Drupal\meck_layouts\LbPlus\RouteSubscriber
+    arguments: ['@module_handler']
+    tags:
+      - { name: event_subscriber }
+  Drupal\meck_layouts\Hook\EditorHooks:
+    arguments: ['@plugin.manager.core.layout', '@module_handler', '@extension.list.module', '@current_route_match', '@plugin.manager.menu.local_task', '@renderer', '@theme_handler']
+  Drupal\meck_layouts\LayoutClose:
+    arguments: ['@entity_type.manager', '@layout_builder.tempstore_repository', '@lock', '@module_handler', '@?tempstore_plus.strategy.layout']

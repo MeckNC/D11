@@ -1,0 +1,58 @@
+.hero-with-textbox {
+  position: relative;
+  background: none;
+  padding: 0;
+  margin: 0;
+  line-height: 0;
+  overflow: hidden;
+  @include u-radius(1.5);
+
+  @include at-media-max('desktop') {
+    @include u-radius(0);
+  }
+
+  picture>img {
+    min-height: px-to-rem(500);
+    object-fit: cover;
+  }
+
+  &__content {
+    @include u-radius(1.5);
+    position: absolute;
+    right: px-to-rem(52);
+    bottom: px-to-rem(48);
+    padding: px-to-rem(40) px-to-rem(44) px-to-rem(48);
+
+    @include at-media-max('desktop') {
+      text-align: center;
+      padding: px-to-rem(24);
+      margin-left: px-to-rem(16);
+      margin-right: px-to-rem(16);
+      right: 0;
+      width: calc(100% - px-to-rem(16) - px-to-rem(16));
+    }
+
+    .hero-with-textbox__heading {
+      margin-top: 0;
+      margin-bottom: 0;
+
+      &.meckco-heading-2 {
+        line-height: 1.2;
+        max-width: px-to-rem(467.04);
+        font-size: px-to-rem(32);
+      }
+    }
+
+    p {
+      max-width: px-to-rem(467);
+      margin-top: px-to-rem(16);
+      margin-bottom: 0;
+
+
+      @include at-media-max(desktop) {
+        max-width: calc(100% - 2rem);
+        word-break: break-word;
+      }
+    }
+  }
+}

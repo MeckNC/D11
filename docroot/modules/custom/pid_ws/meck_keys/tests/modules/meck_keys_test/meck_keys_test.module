@@ -1,0 +1,36 @@
+<?php
+
+/**
+ * @file
+ * Test keys for Meck keys and settings.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_meck_keys_info().
+ */
+function meck_keys_test_meck_keys_info(): array {
+  return [
+    'meck_keys_test.api_key' => [
+      'title' => 'Test API key',
+      'description' => 'Test only.',
+      'validate' => 'meck_keys_test_validate',
+    ],
+    'meck_keys_test.site_id' => [
+      'title' => 'Test site ID',
+      'secret' => FALSE,
+      'weight' => 5,
+    ],
+    'not a valid id' => [
+      'title' => 'Ignored',
+    ],
+  ];
+}
+
+/**
+ * Validate callback: rejects values starting with "bad".
+ */
+function meck_keys_test_validate(string $value): ?string {
+  return str_starts_with($value, 'bad') ? 'That is not a test key.' : NULL;
+}

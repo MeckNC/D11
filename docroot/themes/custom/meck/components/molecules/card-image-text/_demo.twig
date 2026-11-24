@@ -1,0 +1,41 @@
+{% extends "@templates/section/card-container/card-container.html.twig" %}
+
+{% set row_one %}
+  {% include "@atoms/subheading/subheading.twig" with {heading:2, text: 'Other Things To Do'} only %}
+{% endset %}
+
+{% set row_two = [] %}
+{% set image = 'images/storybook/image-styles/328x184.png' %}
+{% for i in 1..16 %}
+  {% set c %}
+    {% include "@molecules/card-image-text/card-image-text.twig" with {
+      cardName: 'Aquatics',
+      image: {
+        src: image,
+        alt: 'Some example alt text'
+      },
+      details: '<p>Activities and Facilities.</p>',
+      link: {
+        link: {
+          url: '#',
+        },
+        target: '_blank',
+      },
+    } only %}
+  {% endset %}
+  {% set row_two = row_two|merge([c]) %}
+{% endfor %}
+
+{% set row_three = [] %}
+
+{% set region_attributes = {
+  'row_one': create_attribute(),
+  'row_two': create_attribute(),
+  'row_three': create_attribute(),
+} %}
+
+{% set content = {
+  'row_one': row_one,
+  'row_two': row_two,
+  'row_three': row_three,
+} %}

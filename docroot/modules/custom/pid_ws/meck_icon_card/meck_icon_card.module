@@ -1,0 +1,20 @@
+<?php
+
+/**
+ * @file
+ * Icon card: Popular Services cards with icons for Layout Builder.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Routing\RouteMatchInterface;
+
+/**
+ * Implements hook_help().
+ */
+function meck_icon_card_help($route_name, RouteMatchInterface $route_match) {
+  if ($route_name === 'help.page.meck_icon_card') {
+    return '<p>' . t('Icon card is one Layout Builder block for a "Popular Services" section: an optional heading, intro line and "All services" link, then cards. Each card has a Font Awesome icon in a colored circle, a title with an arrow, a one-line description and one link; the whole card is clickable. Each card has its own MeckNC Colors color for the circle, the top trim and the arrow, and only colors that pass contrast on the white card can be picked. Columns are Auto (fits the section) or 1 to 4, and always 1 column on phones. An optional "Also popular" row adds plain text links.') . '</p>';
+  }
+  return NULL;
+}

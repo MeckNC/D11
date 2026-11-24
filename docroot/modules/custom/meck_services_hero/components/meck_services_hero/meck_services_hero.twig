@@ -1,0 +1,40 @@
+{% set heading_tag = heading_tag == 'h1' ? 'h1' : 'h2' %}
+{% set has_image = rendered_image or image.src %}
+{% set safe_link = link_url and link_url matches '~^(?:/(?![/\\x5c])|#|https?://|mailto:|tel:)~i' %}
+{% set safe_palette = palette_style and palette_style matches '/^--meck-services-hero-bg: var[(]--meck-[a-z0-9-]+[)]; --meck-services-hero-fg: (?:#000000|#ffffff)$/iD' %}
+<div class="meck-services-hero{% if has_image %} meck-services-hero--with-image{% endif %}"{% if safe_palette %} style="{{ palette_style }}"{% endif %}>
+  <div class="meck-services-hero__copy">
+    {% if eyebrow %}
+      <p class="meck-services-hero__eyebrow">{{ eyebrow }}</p>
+    {% endif %}
+    {% if headline %}
+      <{{ heading_tag }} class="meck-services-hero__headline">{{ headline }}</{{ heading_tag }}>
+    {% endif %}
+    {% if lead %}
+      <p class="meck-services-hero__lead">{{ lead }}</p>
+    {% endif %}
+    {% if safe_link and link_text %}
+      {% set action_icon = rendered_icon is defined ? rendered_icon : meck_services_hero_icon(icon|default('')) %}
+      <a class="meck-services-hero__link" href="{{ link_url }}">
+        <span>{{ link_text }}</span>
+        {% if action_icon %}
+          {{ action_icon }}
+        {% else %}
+          <svg class="meck-services-hero__arrow" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="14" cy="14" r="13"></circle>
+            <path d="M8 14h12m-5-5 5 5-5 5"></path>
+          </svg>
+        {% endif %}
+      </a>
+    {% endif %}
+  </div>
+  {% if has_image %}
+    <div class="meck-services-hero__image">
+      {%- if rendered_image -%}
+        {{ rendered_image }}
+      {%- else -%}
+        <img src="{{ file_url(image.src) }}" alt="{{ image.alt|default('') }}"{% if image.width %} width="{{ image.width }}"{% endif %}{% if image.height %} height="{{ image.height }}"{% endif %}>
+      {%- endif -%}
+    </div>
+  {% endif %}
+</div>

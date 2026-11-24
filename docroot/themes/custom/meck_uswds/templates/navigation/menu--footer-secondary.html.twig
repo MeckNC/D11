@@ -1,0 +1,14 @@
+{#
+/**
+ * @file
+ * Footer-secondary links for the thin bar under Stay connected. Absolute
+ * URLs come from meck_regions_preprocess_menu(); keep them.
+ */
+#}
+{% if items %}
+  <ul class="meck-footer-secondary__links">
+    {% for item in items %}
+      <li>{{ link(item.title, item.url) }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}

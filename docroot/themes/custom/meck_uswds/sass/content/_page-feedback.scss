@@ -1,0 +1,45 @@
+// Match the standard palette buttons in the feedback widget.
+.mpf button.usa-button:is(.mpf__vote, [data-mpf-skip], [data-mpf-send]):is(.usa-button--outline, .usa-button--secondary, .usa-button--secondary_dark_bg):not(.mpf__button--custom) {
+  --mpf-red: var(--meck-county-2020-poppy-red-adjusted, #d93838);
+  --mpf-white: var(--meck-theme-white);
+
+  border-color: var(--mpf-red);
+  background-color: var(--mpf-white);
+  color: var(--mpf-red);
+  box-shadow: none;
+  outline: none;
+  transition: none;
+
+  &:is(:hover, :active, [aria-pressed="true"], .is-selected),
+  &.usa-button--secondary {
+    background-color: var(--mpf-red);
+    color: var(--mpf-white);
+  }
+
+  &.usa-button--secondary:is(:hover, :active, [aria-pressed="true"], .is-selected) {
+    background-color: var(--mpf-white);
+    color: var(--mpf-red);
+  }
+
+  &.usa-button:is(:disabled, [aria-disabled="true"], .usa-button--disabled) {
+    border-color: var(--meck-county-2027-black-light-4);
+    background-color: var(--meck-county-2027-white-dark-1);
+    color: var(--meck-county-2027-black-light-3);
+  }
+
+  &:focus:not(:focus-visible) {
+    outline: none;
+    box-shadow: none;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--meck-theme-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--mpf-white);
+  }
+
+  svg {
+    fill: currentColor;
+    color: inherit;
+  }
+}

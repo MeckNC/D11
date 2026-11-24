@@ -1,0 +1,131 @@
+.meckco-show-more {
+  justify-content: center;
+  display: none;
+
+  &-button {
+    background: none;
+    color: $meckco-primary-color-teal;
+    width: auto;
+    display: flex;
+    align-items: center;
+    border: none;
+    cursor: pointer;
+
+    &::after {
+      box-sizing: border-box;
+      content: "";
+      filter: brightness(0) invert(1);
+      align-items: center;
+      display: flex;
+      justify-content: center;
+      margin-right: px-to-rem(4);
+      order: 2;
+      height: px-to-rem(30);
+      width: px-to-rem(30);
+      background-size: px-to-rem(30);
+      @include svg-img-filter--teal;
+    }
+
+    &.collapsed::after {
+      @include add-background-svg("usa-icons/expand_more");
+    }
+
+    &.expanded::after {
+      @include add-background-svg("usa-icons/expand_less");
+    }
+  }
+}
+
+// facets
+.meckco-mobile-expandable-btn {
+  @include at-media(desktop) {
+    display: none;
+  }
+
+  width: 100%;
+  background-color: $meckco-primary-color-teal;
+  text-align: left;
+  text-transform: capitalize;
+  margin: px-to-rem(24) 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  &:active,
+  &:hover,
+  &:visited,
+  &:focus {
+    background-color: $meckco-primary-color-teal;
+  }
+
+  &::after {
+    box-sizing: border-box;
+    content: "";
+    filter: brightness(0) invert(1);
+    align-items: center;
+    display: flex;
+    justify-content: center;
+    order: 2;
+    height: px-to-rem(30px);
+    width: px-to-rem(30px);
+    background-size: px-to-rem(30px);
+    @include add-background-svg("usa-icons/navigate_next");
+    @include svg-img-filter--white;
+  }
+
+  &[aria-expanded="true"]::after {
+    @include add-background-svg("usa-icons/expand_less");
+  }
+}
+
+@each $color in $meckco-bg-colors-dark {
+  #{$color} {
+    button.meckco-show-more-button {
+      color: $meckco-color-text-dark-bg;
+
+      &::after {
+        @include svg-img-filter--white;
+      }
+    }
+  }
+}
+
+@each $color in $meckco-bg-colors-all {
+  #{$color} {
+    @each $light-color in $meckco-bg-colors-light {
+      #{$light-color} {
+        button.meckco-show-more-button {
+          color: $meckco-primary-color-teal;
+
+          &::after {
+            @include svg-img-filter--teal;
+          }
+        }
+      }
+    }
+
+    @each $dark-color in $meckco-bg-colors-dark {
+      #{$dark-color} {
+        button.meckco-show-more-button {
+          color: $meckco-color-text-dark-bg;
+
+          &::after {
+            @include svg-img-filter--white;
+          }
+        }
+      }
+    }
+  }
+}
+
+//styles specifically for storybook
+div#story--atoms-button--button-dark-background {
+  background-color: $meckco-primary-color-purple;
+  padding: 1rem;
+}
+
+div#anchor--atoms-button--button-darkbg {
+  div.docs-story {
+    background-color: $meckco-primary-color-purple;
+  }
+}

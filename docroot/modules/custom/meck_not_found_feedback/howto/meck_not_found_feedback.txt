@@ -1,0 +1,20 @@
+How to add and update the Page not found (404 feedback) component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add the Page not found block to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Page not found in the filter box, and pick Page not found, 404 feedback.
+
+3. Admin label, title, and intro
+The first field is Admin label, editors only. The title is prefilled with Sorry, we can't find that page, and you can edit it. Intro text is the message under the title. You can replace it with a short line, like This is a test 404 message for the how-to video. Keep Show only when the page was not found turned on.
+
+4. Search box and popular links
+Under Advanced, search box, you can show a search field and point it at the site search page. Popular links are the helpful links on the 404 page. Add link text and a path for each one, like Test home and Contact us. A Contact us link can use the site setting if you leave it empty. At the bottom, Collapsible and Hide this component from visitors can stay at their defaults.
+
+5. Save
+When you're done, choose Add block, and check the preview. You'll see a banner that says Preview: visitors see this on broken links. Then choose Save, at the top. You'll see that the layout override has been saved. Saving doesn't publish the page.
+
+6. Check the result
+Now view the page. You'll see an editor preview, with the banner Preview: visitors see this on broken links. It shows the title, the intro, an example address, search, and the popular links. Visitors only see this on a broken link. That's it. Your Page not found block is ready.
+

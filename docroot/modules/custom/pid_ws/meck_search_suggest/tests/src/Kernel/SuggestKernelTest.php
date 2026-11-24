@@ -1,0 +1,193 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\Tests\meck_search_suggest\Kernel;
+
+use Drupal\Core\DependencyInjection\ContainerBuilder;
+use Drupal\KernelTests\KernelTestBase;
+use Drupal\meck_keys\KeyStore;
+use Drupal\meck_search_suggest\Config\TrackingOverride;
+use Drupal\meck_search_suggest\PopularTerms;
+use GuzzleHttp\Client;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Psr7\Response;
+use PHPUnit\Framework\Attributes\Group;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
+
+/**
+ * Install, Keys and settings entries, route, tracking override, popular.
+ *
+ * Every value here is a random test string made at run time; no real
+ * endpoint, token or key is used. Upstream calls go to a mock handler.
+ *
+ * @group meck_search_suggest
+ */
+#[Group('meck_search_suggest')]
+class SuggestKernelTest extends KernelTestBase {
+
+  /**
+   * {@inheritdoc}
+   */
+  protected static $modules = ['system', 'user'];
+
+  /**
+   * Mock upstream answers.
+   */
+  protected MockHandler $mock;
+
+  /**
+   * {@inheritdoc}
+   */
+  public function register(ContainerBuilder $container): void {
+    parent::register($container);
+    $this->mock = new MockHandler();
+    $container->set('http_client', new Client(['handler' => HandlerStack::create($this->mock)]));
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function setUp(): void {
+    parent::setUp();
+    $this->installEntitySchema('user');
+    $this->installConfig(['system']);
+    \Drupal::service('module_installer')->install(['meck_search_suggest']);
+    $this->container = \Drupal::getContainer();
+    $this->container->set('http_client', new Client(['handler' => HandlerStack::create($this->mock)]));
+  }
+
+  /**
+   * The Meck keys store.
+   */
+  protected function keys(): KeyStore {
+    return $this->container->get('meck_keys.store');
+  }
+
+  /**
+   * GET the suggest route.
+   */
+  protected function get(string $q): HttpResponse {
+    return $this->container->get('http_kernel')->handle(Request::create('/meck-search/suggest', 'GET', ['q' => $q]));
+  }
+
+  /**
+   * The 12 entries show in group "Site search (SearchStax)".
+   */
+  public function testKeysEntries(): void {
+    $defs = array_filter($this->keys()->definitions(), static fn(array $d): bool => $d['provider'] === 'meck_search_suggest');
+    $this->assertCount(12, $defs);
+    foreach ($defs as $def) {
+      $this->assertSame('Site search (SearchStax)', (string) $def['group']);
+    }
+    $this->assertNotNull($this->keys()->validate('meck_search_suggest.autosuggest_endpoint_dev', 'https://example.com/x/emsuggest'));
+  }
+
+  /**
+   * Empty keys: library not attached, route answers an empty list.
+   */
+  public function testEmptyKeys(): void {
+    $this->assertSame([], $this->container->get('meck_search_suggest.autosuggest')->attachments()['attached'] ?? []);
+    $response = $this->get('pay');
+    $this->assertSame(200, $response->getStatusCode());
+    $this->assertSame(['q' => 'pay', 'suggestions' => []], json_decode((string) $response->getContent(), TRUE));
+    $this->assertStringContainsString('max-age=900', (string) $response->headers->get('Cache-Control'));
+    $this->assertSame('noindex', $response->headers->get('X-Robots-Tag'));
+    $this->assertCount(0, $this->mock);
+    $this->assertFalse($this->container->get('meck_search_suggest.popular')->available());
+  }
+
+  /**
+   * With a dev endpoint and read token: upstream answer, cleaned, cached.
+   */
+  public function testSuggest(): void {
+    $token = $this->randomMachineName(24);
+    $this->keys()->set('meck_search_suggest.autosuggest_endpoint_dev', 'https://searchcloud-1-us-east-1.searchstax.com/1/test-core/emsuggest');
+    $this->keys()->set('meck_search_suggest.autosuggest_token_dev', $token);
+    $this->assertNotEmpty($this->container->get('meck_search_suggest.autosuggest')->attachments()['attached']['library']);
+    $this->mock->append(new Response(200, [], (string) json_encode([
+      'suggest' => ['s' => ['pa' => ['suggestions' => [['term' => '<b>pa</b>y taxes'], ['term' => 'Pay Taxes'], ['term' => 'parking']]]]],
+    ])));
+    $response = $this->get('pa');
+    $body = json_decode((string) $response->getContent(), TRUE);
+    $this->assertSame(['pay taxes', 'parking'], $body['suggestions']);
+    $this->assertStringNotContainsString($token, (string) $response->getContent());
+    $request = $this->mock->getLastRequest();
+    $this->assertSame('Token ' . $token, $request->getHeaderLine('Authorization'));
+
+    // One character: no upstream call.
+    $before = count($this->mock);
+    $response = $this->get('p');
+    $this->assertSame([], json_decode((string) $response->getContent(), TRUE)['suggestions']);
+    $this->assertSame($before, count($this->mock));
+
+    // Upstream failure: 200, empty, max-age 60.
+    $this->mock->append(new Response(500));
+    $response = $this->get('zz');
+    $this->assertSame(200, $response->getStatusCode());
+    $this->assertSame([], json_decode((string) $response->getContent(), TRUE)['suggestions']);
+    $this->assertStringContainsString('max-age=60', (string) $response->headers->get('Cache-Control'));
+  }
+
+  /**
+   * Over 15 requests in 10 s from one IP: 429, empty list, Retry-After.
+   */
+  public function testFlood(): void {
+    $this->keys()->set('meck_search_suggest.autosuggest_endpoint_dev', 'https://searchcloud-1-us-east-1.searchstax.com/1/test-core/emsuggest');
+    $this->keys()->set('meck_search_suggest.autosuggest_token_dev', $this->randomMachineName(24));
+    for ($i = 0; $i < 15; $i++) {
+      $this->mock->append(new Response(200, [], '{"suggest":{}}'));
+      $this->assertSame(200, $this->get('q' . $i)->getStatusCode());
+    }
+    $response = $this->get('q16');
+    $this->assertSame(429, $response->getStatusCode());
+    $this->assertSame('10', $response->headers->get('Retry-After'));
+    $this->assertSame([], json_decode((string) $response->getContent(), TRUE)['suggestions']);
+  }
+
+  /**
+   * Tracking: no override when blank; key and cookie gate off when set.
+   */
+  public function testTrackingOverride(): void {
+    $config = $this->container->get('config.factory');
+    $this->assertSame([], $this->container->get('meck_search_suggest.tracking_override')->loadOverrides(['searchstax.settings']));
+    $value = $this->randomMachineName(20);
+    $this->keys()->set('meck_search_suggest.tracking_key_dev', $value);
+    // A prod value is never read on dev/local.
+    $this->keys()->set('meck_search_suggest.tracking_key_prod', $this->randomMachineName(20));
+    $override = new TrackingOverride($this->container->get('keyvalue'), $this->container->get('meck_search_suggest.env'));
+    $this->assertSame([
+      'searchstax.settings' => ['analytics_key' => $value, 'eu_cookie_compliance' => ['enabled' => FALSE]],
+    ], $override->loadOverrides(['searchstax.settings']));
+    $this->assertSame([], $override->loadOverrides(['system.site']));
+    $this->assertNull($config->getEditable('searchstax.settings')->get('analytics_key') ?: NULL);
+  }
+
+  /**
+   * Popular: 403 blocks retries for 24 h; ok saves its own list.
+   */
+  public function testPopular(): void {
+    $popular = $this->container->get('meck_search_suggest.popular');
+    $this->assertFalse($popular->refresh());
+    $this->keys()->set('meck_search_suggest.popular_api_url', 'https://app.searchstax.com/api/v1/{app_id}/popular');
+    $this->keys()->set('meck_search_suggest.popular_app_id', '1');
+    $this->keys()->set('meck_search_suggest.popular_api_key', $this->randomMachineName(24));
+    $this->mock->append(new Response(403));
+    $this->assertFalse($popular->refresh());
+    $this->assertFalse($popular->available());
+    $last = \Drupal::state()->get(PopularTerms::STATE);
+    $this->assertGreaterThan(\Drupal::time()->getRequestTime(), $last['blocked_until']);
+    // Blocked: no call.
+    $this->assertFalse($popular->refresh());
+    $this->assertCount(0, $this->mock);
+
+    \Drupal::state()->set(PopularTerms::STATE, []);
+    $this->mock->append(new Response(200, [], '[{"query":"permits","count":1234}]'));
+    $this->assertTrue($popular->refresh());
+    $this->assertTrue($popular->available());
+    $this->assertSame([['term' => 'permits', 'count' => 1234]], $popular->terms());
+  }
+
+}

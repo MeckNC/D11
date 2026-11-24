@@ -1,0 +1,180 @@
+<?php
+
+namespace Drupal\Tests\page_manager\Unit;
+
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Drupal\Core\Cache\Context\CacheContextsManager;
+use Drupal\Core\DependencyInjection\ContainerBuilder;
+use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\Core\Extension\ModuleHandlerInterface;
+use Drupal\Core\Language\LanguageInterface;
+use Drupal\Core\Plugin\Context\ContextHandlerInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\page_manager\Entity\PageAccess;
+use Drupal\page_manager\PageInterface;
+use Drupal\Tests\UnitTestCase;
+use Prophecy\Argument;
+use Prophecy\PhpUnit\ProphecyTrait;
+
+/**
+ * Tests access for Page entities.
+ *
+ * @coversDefaultClass \Drupal\page_manager\Entity\PageAccess
+ *
+ * @group PageManager
+ */
+#[Group('PageManager')]
+class PageAccessTest extends UnitTestCase {
+
+  use ProphecyTrait;
+  /**
+   * The context handler.
+   *
+   * @var \Drupal\Core\Plugin\Context\ContextHandlerInterface|\PHPUnit\Framework\MockObject\MockObject
+   */
+  protected $contextHandler;
+
+  /**
+   * The Entity Type.
+   *
+   * @var \Drupal\Core\Entity\EntityTypeInterface|\PHPUnit\Framework\MockObject\MockObject
+   */
+  protected $entityType;
+
+  /**
+   * Cache Contexts Manager.
+   *
+   * @var \Drupal\Core\Cache\Context\CacheContextsManager|\Prophecy\Prophecy\ProphecyInterface
+   */
+  protected $cacheContextsManager;
+
+  /**
+   * Page Access Service.
+   *
+   * @var \Drupal\Core\Entity\EntityAccessControlHandlerInterface
+   */
+  protected $pageAccess;
+
+  /**
+   * @covers ::__construct
+   */
+  public function setUp(): void {
+    parent::setUp();
+    $this->contextHandler = $this->prophesize(ContextHandlerInterface::class);
+    $this->entityType = $this->prophesize(EntityTypeInterface::class);
+
+    $module_handler = $this->prophesize(ModuleHandlerInterface::class);
+    $module_handler->invokeAll(Argument::cetera())->willReturn([]);
+
+    $this->pageAccess = new PageAccess($this->entityType->reveal(), $this->contextHandler->reveal());
+    $this->pageAccess->setModuleHandler($module_handler->reveal());
+
+    $this->cacheContextsManager = $this->prophesize(CacheContextsManager::class);
+    $container = new ContainerBuilder();
+    $container->set('cache_contexts_manager', $this->cacheContextsManager->reveal());
+    \Drupal::setContainer($container);
+  }
+
+  /**
+   * Mocks the language an entity under test reports.
+   *
+   * ::getId() must be stubbed. EntityAccessControlHandler keys its static
+   * access cache by language code, and PHP 8.5 deprecates using NULL as an
+   * array offset, so a mock without that stub makes the test emit a
+   * deprecation.
+   *
+   * @return \Drupal\Core\Language\LanguageInterface
+   *   The mocked language.
+   */
+  protected function prophesizeLanguage() {
+    $language = $this->prophesize(LanguageInterface::class);
+    $language->getId()->willReturn(LanguageInterface::LANGCODE_NOT_SPECIFIED);
+    return $language->reveal();
+  }
+
+  /**
+   * @covers ::checkAccess
+   */
+  public function testAccessView() {
+    $page = $this->prophesize(PageInterface::class);
+
+    $page->getContexts()->willReturn([]);
+    $page->getAccessConditions()->willReturn([]);
+    $page->getAccessLogic()->willReturn('and');
+    $page->status()->willReturn(TRUE);
+    $page->language()->willReturn($this->prophesizeLanguage());
+
+    $page->uuid()->willReturn('some-uuid');
+    $page->getEntityTypeId()->shouldBeCalled();
+
+    $account = $this->prophesize(AccountInterface::class);
+    $account->id()->willReturn(2);
+
+    $this->assertTrue($this->pageAccess->access($page->reveal(), 'view', $account->reveal()));
+  }
+
+  /**
+   * @covers ::checkAccess
+   */
+  public function testAccessViewDisabled() {
+    $page = $this->prophesize(PageInterface::class);
+    $page->status()->willReturn(FALSE);
+    $page->getCacheTags()->willReturn(['page:1']);
+    $page->getCacheContexts()->willReturn([]);
+    $page->getCacheMaxAge()->willReturn(0);
+    $page->language()->willReturn($this->prophesizeLanguage());
+
+    $page->uuid()->willReturn('some-uuid');
+    $page->getEntityTypeId()->shouldBeCalled();
+
+    $account = $this->prophesize(AccountInterface::class);
+    $account->id()->willReturn(2);
+
+    $this->assertFalse($this->pageAccess->access($page->reveal(), 'view', $account->reveal()));
+  }
+
+  /**
+   * @covers ::checkAccess
+   *
+   * @dataProvider providerTestAccessDelete
+   */
+  #[DataProvider('providerTestAccessDelete')]
+  public function testAccessDelete($is_new, $expected) {
+    $this->entityType->getAdminPermission()->willReturn('test permission');
+
+    $page = $this->prophesize(PageInterface::class);
+    $page->isNew()->willReturn($is_new);
+    $page->language()->willReturn($this->prophesizeLanguage());
+
+    $page->uuid()->willReturn('some-uuid');
+    $page->getEntityTypeId()->shouldBeCalled();
+
+    // Ensure that the cache tag is added for the temporary conditions.
+    if ($is_new) {
+      $page->getCacheTags()->willReturn(['page:1']);
+      $page->getCacheContexts()->willReturn([]);
+      $page->getCacheMaxAge()->willReturn(0);
+    }
+    else {
+      $this->cacheContextsManager->assertValidTokens(['user.permissions'])->willReturn(TRUE);
+    }
+
+    $account = $this->prophesize(AccountInterface::class);
+    $account->id()->willReturn(2)->shouldBeCalled();
+    $account->hasPermission('test permission')->willReturn(TRUE);
+
+    $this->assertSame($expected, $this->pageAccess->access($page->reveal(), 'delete', $account->reveal()));
+  }
+
+  /**
+   * Provides data for testAccessDelete().
+   */
+  public static function providerTestAccessDelete() {
+    $data = [];
+    $data[] = [TRUE, FALSE];
+    $data[] = [FALSE, TRUE];
+    return $data;
+  }
+
+}

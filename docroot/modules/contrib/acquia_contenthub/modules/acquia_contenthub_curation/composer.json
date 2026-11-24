@@ -1,0 +1,19 @@
+{
+    "name": "drupal/acquia_contenthub_curation",
+    "description": "Provides curation tools & discovery interface for Acquia ContentHub.",
+    "license": "GPL-2.0-or-later",
+    "type": "drupal-module",
+    "require": {
+        "drupal/core": "^9.4.15 || ^10 || ^11"
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-3.9.x": "3.9.x-dev"
+        },
+        "drush": {
+            "services": {
+                "drush.services.yml": ">=9"
+            }
+        }
+    }
+}

@@ -1,0 +1,5 @@
+services:
+  road_closures.layout_builder_preview:
+    class: Drupal\road_closures\EventSubscriber\LayoutBuilderPreviewSubscriber
+    tags:
+      - { name: event_subscriber }

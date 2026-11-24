@@ -1,0 +1,12 @@
+{#
+/**
+ * @file
+ * Claude B: services_search filters block (the search form placed on other
+ * pages). Same markup as the old theme: the exposed form without sort.
+ */
+#}
+<div{{ attributes.addClass('meck-search-form', dom_id ? 'js-view-dom-id-' ~ dom_id) }}>
+  <div class="meckco-services-search-form">
+    {{ exposed|without('sort_bef_combine') }}
+  </div>
+</div>

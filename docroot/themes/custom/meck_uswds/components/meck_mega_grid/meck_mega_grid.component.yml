@@ -1,0 +1,26 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Mega grid
+status: stable
+group: Meck components
+description: 'Navigation grid with slots for links and a promo.'
+libraryDependencies:
+  - meck_uswds/header
+props:
+  type: object
+  properties:
+    panel_id:
+      type: string
+      title: Panel ID
+      description: 'Optional unique base ID for this grid.'
+    label:
+      type: string
+      title: Navigation label
+      examples:
+        - 'County services'
+slots:
+  link_content:
+    title: Links
+    description: 'Place Mega links components in the navigation column.'
+  promo_content:
+    title: Promo
+    description: 'Place a Mega promo component alongside the links.'

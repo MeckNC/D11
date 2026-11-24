@@ -1,0 +1,44 @@
+.card-icon-cta {
+  text-align: center;
+
+  &__card {
+    height: 100%;
+    box-shadow: 0px 3px 6px #00000015;
+    border: 2px solid #d2d2d6;
+    border-radius: px-to-rem(8);
+    padding: px-to-rem(58) px-to-rem(20) px-to-rem(64) px-to-rem(20);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    &-icon {
+      svg {
+        width: px-to-rem(76.49);
+        height: px-to-rem(76.49);
+      }
+    }
+
+    &-body {
+      flex-grow: 1;
+      &,
+      li,
+      p,
+      span,
+      label {
+        color: $meckco-text-color;
+        letter-spacing: 0;
+        font-size: px-to-rem(20);
+        line-height: px-to-rem(28);
+      }
+      padding-top: px-to-rem(24);
+      padding-bottom: px-to-rem(32);
+
+      @include at-media-max('desktop') {
+        font-size: px-to-rem(18);
+        letter-spacing: 0.18px;
+        color: $meckco-text-color;
+      }
+    }
+  }
+}

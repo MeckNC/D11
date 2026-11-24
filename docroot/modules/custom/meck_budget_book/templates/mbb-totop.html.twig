@@ -1,0 +1,3 @@
+{# Back to top (1.2.0): the meck_ordinance 1.1.6 control, same markup
+   pattern (outline button with an up arrow at the end of each chapter). #}
+{% if top_title %}<p class="mbb__totop-wrap"><a class="usa-button usa-button--outline mbb__totop" href="#mbb-top" aria-label="{{ 'Back to top of @title'|t({'@title': top_title}) }}"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> {{ 'Back to top'|t }}</a></p>{% endif %}

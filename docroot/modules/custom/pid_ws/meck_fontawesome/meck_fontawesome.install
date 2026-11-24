@@ -1,0 +1,50 @@
+<?php
+
+/**
+ * @file
+ * Install, requirements.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_requirements().
+ */
+function meck_fontawesome_requirements($phase): array {
+  if ($phase !== 'runtime') {
+    return [];
+  }
+  /** @var \Drupal\meck_fontawesome\AllowedList $allowed */
+  $allowed = \Drupal::service('meck_fontawesome.allowed');
+  /** @var \Drupal\meck_fontawesome\Catalog $catalog */
+  $catalog = \Drupal::service('meck_fontawesome.catalog');
+  [$role, $why] = $allowed->role();
+  $list = $allowed->current();
+  $value = t('@edition @v, @role, @n icons (@origin)', [
+    '@edition' => $catalog->edition() === 'pro' ? 'Pro' : 'Free stand-in',
+    '@v' => $catalog->version(),
+    '@role' => $role === 'source' ? t('www (source)') : t('reads www'),
+    '@n' => count($list['icons']),
+    '@origin' => $list['origin'],
+  ]);
+  $severity = REQUIREMENT_OK;
+  $description = $why;
+  if ($role !== 'source') {
+    $status = $allowed->status();
+    $description .= '. ' . t('Last read of @url: @m', [
+      '@url' => $allowed->feedUrl(),
+      '@m' => $status['message'] ?: t('not yet'),
+    ]);
+    if ($status['ok'] === FALSE || $list['origin'] === 'starter') {
+      $severity = REQUIREMENT_WARNING;
+    }
+  }
+  return [
+    'meck_fontawesome' => [
+      'title' => t('Font Awesome icons'),
+      'value' => $value,
+      'description' => $description,
+      'severity' => $severity,
+    ],
+  ];
+}

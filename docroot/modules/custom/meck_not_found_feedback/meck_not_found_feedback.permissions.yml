@@ -1,0 +1,7 @@
+view 404 feedback:
+  title: 'View 404 feedback (Broken links report)'
+  description: 'See the Broken links report and detail pages, and export them as CSV. Comments are already scrubbed of personal information.'
+administer 404 feedback:
+  title: 'Administer 404 feedback'
+  description: 'Change the 404 feedback settings (ignore list, retention, weekly email), and mark broken URLs as fixed or ignored.'
+  restrict access: true

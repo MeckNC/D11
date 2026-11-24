@@ -1,0 +1,4 @@
+# Where the Department budget block gets its budget data (1.6.0).
+# local: this site's budget book. remote: another site's /budget/api feed.
+source: local
+remote_url: ''

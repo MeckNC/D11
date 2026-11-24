@@ -1,0 +1,244 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_news_listing;
+
+use Drupal\Core\Entity\EntityRepositoryInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Entity\FieldableEntityInterface;
+use Drupal\Core\TypedData\ComplexDataInterface;
+use Drupal\meck_listings_date\ListingDateFormatter;
+use Drupal\views\ResultRow;
+use Drupal\views\Views;
+
+/**
+ * News data for the Meck News Listing block.
+ *
+ * Runs the same view the Datum blocks run (views.view.news_listing on the
+ * Search API index "content": type news, published, sorted by Published
+ * Date, newest first) with the same contextual filters (News Category and
+ * Facility UUIDs, then the site hash) and the same displays:
+ * block_2 (4 items), block_3 (6 items), block_1 (10 per page, full pager).
+ * Rows are read the same way the meck theme reads them.
+ *
+ * The card shows the same news card data the Datum card (card-news-simple)
+ * shows, all from existing News fields (node edit form in parentheses):
+ * - date pill: field_published_date (Published Date), for example
+ *   "Wednesday, Nov. 18" in the current year.
+ * - tag ("Department Tag" in Figma): field_news_category names (News
+ *   Category); the News type has no department field.
+ * - title: title (Title).
+ * - image: field_image (Image), only with "Display images".
+ */
+class NewsSource {
+
+  /**
+   * The Datum view.
+   */
+  public const VIEW = 'news_listing';
+
+  /**
+   * Display => [items, full pager] (from views.view.news_listing).
+   */
+  public const DISPLAYS = [
+    'block_2' => [4, FALSE],
+    'block_3' => [6, FALSE],
+    'block_1' => [10, TRUE],
+  ];
+
+  public function __construct(
+    protected EntityTypeManagerInterface $entityTypeManager,
+    protected EntityRepositoryInterface $entityRepository,
+    protected CardImage $cardImage,
+    protected ListingDateFormatter $dateFormatter,
+  ) {}
+
+  /**
+   * News for one display.
+   *
+   * @param string $display
+   *   The display: block_2, block_3 or block_1.
+   * @param string[] $args
+   *   News Category and Facility ("uuid+uuid" or "all").
+   * @param bool $preview
+   *   Whether this is a Layout Builder preview.
+   * @param bool $images
+   *   Whether cards get their image ("Display images").
+   *
+   * @return array{items: array<int, array>, total: int, pager: bool}
+   *   Card data, the total and whether a pager was set up.
+   */
+  public function page(string $display, array $args, bool $preview = FALSE, bool $images = FALSE): array {
+    $display = isset(self::DISPLAYS[$display]) ? $display : 'block_2';
+    $view = Views::getView(self::VIEW);
+    if (!$view || !$view->setDisplay($display) || !$view->access($display)) {
+      return ['items' => [], 'total' => 0, 'pager' => FALSE];
+    }
+    $view->setArguments(array_values($args));
+    $view->block_preview = $preview;
+    try {
+      $view->execute();
+    }
+    catch (\Throwable $e) {
+      \Drupal::logger('meck_news_listing')->warning('News listing view failed: @m', ['@m' => $e->getMessage()]);
+      return ['items' => [], 'total' => 0, 'pager' => FALSE];
+    }
+    $out = [];
+    foreach ($view->result as $row) {
+      if ($card = $this->rowToCard($row, $images)) {
+        $out[] = $card;
+      }
+    }
+    return [
+      'items' => $out,
+      'total' => (int) ($view->total_rows ?? count($out)),
+      'pager' => self::DISPLAYS[$display][1],
+    ];
+  }
+
+  /**
+   * Card data from one view row (the meck theme's row keys).
+   */
+  public function rowToCard(ResultRow $row, bool $images = FALSE): ?array {
+    $categories = [];
+    foreach ((array) ($row->{'entity:node/field_news_category:entity:name'} ?? []) as $name) {
+      if (is_scalar($name) && trim((string) $name) !== '') {
+        $categories[] = trim((string) $name);
+      }
+    }
+    if (!$categories && ($uuid = $this->rowValue($row, ['entity:node/field_news_category:entity:uuid'], 'uuid_6'))) {
+      $term = $this->entityRepository->loadEntityByUuid('taxonomy_term', $uuid);
+      if ($term) {
+        $categories[] = (string) $term->label();
+      }
+    }
+    $image = NULL;
+    if ($images && ($node = static::rowEntity($row))) {
+      $image = $this->cardImage->forNode($node);
+    }
+    return $this->card([
+      'title' => $this->rowValue($row, ['entity:node/title'], 'title'),
+      'url' => $this->rowValue($row, ['search_api_url|url', 'search_api_url'], 'url'),
+      'date' => $this->rowValue($row, ['entity:node/field_published_date'], 'field_published_date'),
+      'categories' => $categories,
+      'image' => $image,
+    ]);
+  }
+
+  /**
+   * The card image of a News node (existing Image field), or NULL.
+   */
+  public function imageFor(FieldableEntityInterface $node): ?array {
+    return $this->cardImage->forNode($node);
+  }
+
+  /**
+   * The node behind a Search API row, when it can be loaded.
+   */
+  public static function rowEntity(ResultRow $row): ?FieldableEntityInterface {
+    $object = $row->_object ?? NULL;
+    if (!$object && isset($row->_item) && is_object($row->_item) && method_exists($row->_item, 'getOriginalObject')) {
+      try {
+        $object = $row->_item->getOriginalObject();
+      }
+      catch (\Throwable) {
+        $object = NULL;
+      }
+    }
+    if ($object instanceof ComplexDataInterface && method_exists($object, 'getValue')) {
+      $object = $object->getValue();
+    }
+    if (!$object && isset($row->_entity)) {
+      $object = $row->_entity;
+    }
+    return $object instanceof FieldableEntityInterface ? $object : NULL;
+  }
+
+  /**
+   * Card data from raw values.
+   *
+   * @param array $raw
+   *   The title, url, date (timestamp or date string), categories
+   *   and image (from CardImage, or NULL).
+   *
+   * @return array|null
+   *   title, url, iso, date_text ("Monday, April 13, 2026"),
+   *   category, image, cache_tags; NULL without a title or link.
+   */
+  public function card(array $raw): ?array {
+    $title = trim((string) ($raw['title'] ?? ''));
+    $url = trim((string) ($raw['url'] ?? ''));
+    if ($title === '' || $url === '') {
+      return NULL;
+    }
+    $tz = date_default_timezone_get();
+    $date = $raw['date'] ?? NULL;
+    $ts = NULL;
+    if (is_int($date) || (is_string($date) && ctype_digit($date))) {
+      $ts = (int) $date;
+    }
+    elseif (is_string($date) && $date !== '') {
+      // Datetime fields store UTC without an offset.
+      $parsed = date_create($date, new \DateTimeZone('UTC'));
+      $ts = $parsed ? $parsed->getTimestamp() : NULL;
+    }
+    $published = $ts === NULL ? NULL : (new \DateTimeImmutable('@' . $ts))->setTimezone(new \DateTimeZone($tz));
+    $image = $raw['image'] ?? NULL;
+    return [
+      'title' => $title,
+      'url' => $url,
+      'iso' => $published?->format('Y-m-d') ?? '',
+      'date_text' => $published ? $this->dateFormatter->date($published) : '',
+      'category' => implode(', ', (array) ($raw['categories'] ?? [])),
+      'image' => is_array($image) && !empty($image['src']) ? [
+        'src' => (string) $image['src'],
+        'alt' => (string) ($image['alt'] ?? ''),
+        'width' => $image['width'] ?? NULL,
+        'height' => $image['height'] ?? NULL,
+      ] : NULL,
+      'cache_tags' => is_array($image) ? array_values($image['tags'] ?? []) : [],
+    ];
+  }
+
+  /**
+   * The first value of a row property (theme keys), else the index field.
+   */
+  protected function rowValue(ResultRow $row, array $keys, string $field_id): ?string {
+    foreach ($keys as $key) {
+      if (isset($row->{$key})) {
+        $value = static::scalar($row->{$key});
+        if ($value !== NULL) {
+          return $value;
+        }
+      }
+    }
+    if ($field_id !== '' && isset($row->_item) && is_object($row->_item) && method_exists($row->_item, 'getField')) {
+      $field = $row->_item->getField($field_id, FALSE);
+      if ($field) {
+        return static::scalar($field->getValues());
+      }
+    }
+    return NULL;
+  }
+
+  /**
+   * A string from a row value (first item; text objects use getText()).
+   */
+  protected static function scalar(mixed $value): ?string {
+    if (is_array($value)) {
+      $value = $value ? reset($value) : NULL;
+    }
+    if (is_object($value) && method_exists($value, 'getText')) {
+      $value = $value->getText();
+    }
+    if (is_object($value) && method_exists($value, '__toString')) {
+      $value = (string) $value;
+    }
+    if ($value === NULL || $value === '' || $value === FALSE || !is_scalar($value)) {
+      return NULL;
+    }
+    return (string) $value;
+  }
+
+}

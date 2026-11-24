@@ -1,0 +1,26 @@
+miniorange_saml_copy.icon:
+  version: VERSION
+  js:
+    js/addCopyIcon.js: {}
+  dependencies:
+    - core/jquery
+    - core/drupal
+
+miniorange_saml.admin:
+  version: VERSION
+  css:
+    layout:
+      css/miniorange_saml.module.css: {}
+  dependencies:
+    - core/jquery
+    - core/drupalSettings
+
+miniorange_saml.test:
+  version: VERSION
+  js:
+    js/testconfig.js: {}
+  dependencies:
+    - core/jquery
+    - core/jquery.once
+    - core/drupal
+    - core/drupalSettings

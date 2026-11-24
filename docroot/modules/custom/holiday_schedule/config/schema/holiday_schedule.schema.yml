@@ -1,0 +1,169 @@
+holiday_schedule.holidays_item:
+  type: mapping
+  label: 'Holiday'
+  mapping:
+    name:
+      type: label
+      label: 'Holiday name'
+    date:
+      type: string
+      label: 'Date'
+    end_date:
+      type: string
+      label: 'Last day (optional)'
+    s1:
+      type: string
+      label: 'Service 1 status'
+    s1_text:
+      type: label
+      label: 'Service 1 text (optional)'
+    s2:
+      type: string
+      label: 'Service 2 status'
+    s2_text:
+      type: label
+      label: 'Service 2 text (optional)'
+    s3:
+      type: string
+      label: 'Service 3 status'
+    s3_text:
+      type: label
+      label: 'Service 3 text (optional)'
+    s4:
+      type: string
+      label: 'Service 4 status'
+    s4_text:
+      type: label
+      label: 'Service 4 text (optional)'
+    s5:
+      type: string
+      label: 'Service 5 status'
+    s5_text:
+      type: label
+      label: 'Service 5 text (optional)'
+    s6:
+      type: string
+      label: 'Service 6 status'
+    s6_text:
+      type: label
+      label: 'Service 6 text (optional)'
+    note:
+      type: label
+      label: 'Note (optional)'
+
+holiday_schedule.data:
+  type: mapping
+  label: 'Holiday and closure schedule'
+  mapping:
+    heading:
+      type: label
+      label: 'Heading (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    tag:
+      type: label
+      label: 'Tag next to the heading (optional)'
+    summary:
+      type: text_format
+      label: 'Intro (optional)'
+    caption:
+      type: label
+      label: 'Table caption'
+    first_column:
+      type: label
+      label: 'First column heading'
+    service_1:
+      type: label
+      label: 'Service 1'
+    service_2:
+      type: label
+      label: 'Service 2 (optional)'
+    service_3:
+      type: label
+      label: 'Service 3 (optional)'
+    service_4:
+      type: label
+      label: 'Service 4 (optional)'
+    service_5:
+      type: label
+      label: 'Service 5 (optional)'
+    service_6:
+      type: label
+      label: 'Service 6 (optional)'
+    callout_heading:
+      type: label
+      label: 'Callout heading'
+    callout_body:
+      type: text_format
+      label: 'Callout text'
+    callout_icon:
+      type: string
+      label: 'Callout icon'
+    calendar_text:
+      type: label
+      label: 'Calendar link text'
+    calendar_url:
+      type: string
+      label: 'Calendar file URL (optional)'
+    calendar_info:
+      type: label
+      label: 'Calendar file type and size (optional)'
+    hide_past:
+      type: boolean
+      label: 'Hide holidays that have passed'
+    note:
+      type: label
+      label: 'Footnote (optional)'
+    background:
+      type: string
+      label: 'Background'
+    holidays:
+      type: sequence
+      label: 'Holidays'
+      sequence:
+        type: holiday_schedule.holidays_item
+
+block.settings.holiday_schedule:
+  type: block_settings
+  label: 'Holiday and closure schedule block'
+  mapping:
+    data:
+      type: holiday_schedule.data
+      label: 'Settings'
+
+# Title settings (HeadingSettingsTrait): the same keys sit in holiday_schedule.data.
+holiday_schedule.heading_settings:
+  type: mapping
+  label: 'Title settings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'

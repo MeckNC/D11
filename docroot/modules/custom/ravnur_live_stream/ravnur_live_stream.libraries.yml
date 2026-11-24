@@ -1,0 +1,12 @@
+admin:
+  version: VERSION
+  css:
+    component:
+      css/admin.css: {}
+
+button_fallback:
+  version: 1.3.5
+  # Only attached when the active theme is not based on the meck theme.
+  css:
+    theme:
+      css/button-fallback.css: {}

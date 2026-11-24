@@ -1,0 +1,214 @@
+responsive_photo_gallery.display_settings:
+  type: mapping
+  label: 'Photo gallery display settings'
+  mapping:
+    layout:
+      type: string
+      label: 'Layout'
+    columns_narrow:
+      type: integer
+      label: 'Columns in narrow containers'
+    columns_medium:
+      type: integer
+      label: 'Columns in medium containers'
+    columns_wide:
+      type: integer
+      label: 'Columns in wide containers'
+    aspect:
+      type: string
+      label: 'Image shape'
+    lightbox:
+      type: boolean
+      label: 'Lightbox'
+    show_captions:
+      type: boolean
+      label: 'Show captions'
+    show_credit:
+      type: boolean
+      label: 'Show photo credits (1.2.x; follows credit_display)'
+    credit_display:
+      type: string
+      label: 'Photo credits: both, overlay or none'
+    corners:
+      type: string
+      label: 'Corner style: rounded or square'
+    show_count:
+      type: boolean
+      label: 'Show the number of photos'
+    download:
+      type: boolean
+      label: 'Download full-size link in the overlay'
+    per_view_narrow:
+      type: integer
+      label: 'Slides per view, narrow'
+    per_view_medium:
+      type: integer
+      label: 'Slides per view, medium'
+    per_view_wide:
+      type: integer
+      label: 'Slides per view, wide'
+    loop:
+      type: boolean
+      label: 'Loop'
+    autoplay:
+      type: boolean
+      label: 'Rotate automatically'
+    interval:
+      type: integer
+      label: 'Seconds per slide'
+    picker:
+      type: boolean
+      label: 'Numbered slide buttons'
+    theme:
+      type: string
+      label: 'Button color'
+    extra_classes:
+      type: string
+      label: 'Extra CSS classes'
+
+responsive_photo_gallery.media_settings:
+  type: responsive_photo_gallery.display_settings
+  label: 'Photo gallery media settings'
+  mapping:
+    caption_source:
+      type: string
+      label: 'Caption source'
+    credit_field:
+      type: string
+      label: 'Credit field'
+    missing_file:
+      type: string
+      label: 'When there is no local file'
+
+field.formatter.settings.responsive_photo_gallery_image:
+  type: responsive_photo_gallery.display_settings
+  label: 'Responsive photo gallery image formatter settings'
+  mapping:
+    gallery_label:
+      type: label
+      label: 'Gallery name'
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level (1-6)'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    caption_source:
+      type: string
+      label: 'Caption source'
+
+field.formatter.settings.responsive_photo_gallery_media:
+  type: responsive_photo_gallery.media_settings
+  label: 'Responsive photo gallery media formatter settings'
+  mapping:
+    gallery_label:
+      type: label
+      label: 'Gallery name'
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level (1-6)'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+
+block.settings.responsive_photo_gallery:
+  type: block_settings
+  label: 'Responsive photo gallery block'
+  mapping:
+    media_uuids:
+      type: sequence
+      label: 'Media items'
+      sequence:
+        type: uuid
+        label: 'Media UUID'
+    captions:
+      type: text
+      label: 'Caption overrides'
+    alts:
+      type: text
+      label: 'Alt text overrides'
+    credits:
+      type: text
+      label: 'Photo credit overrides'
+    gallery_key:
+      type: string
+      label: 'Gallery id key'
+    gallery:
+      type: responsive_photo_gallery.media_settings
+      label: 'Gallery settings'
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level (1-6)'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+
+responsive_photo_gallery.settings:
+  type: config_object
+  label: 'Responsive photo gallery settings'
+  mapping:
+    allowed_media_types:
+      type: sequence
+      label: 'Media types editors may pick (empty for every image media type)'
+      sequence:
+        type: string
+        label: 'Media type'
+    picker_browser:
+      type: string
+      label: 'Entity browser for picking images (empty for Media Library)'
+
+responsive_photo_gallery.heading:
+  type: mapping
+  label: 'Title and heading'
+  mapping:
+    title:
+      type: label
+      label: 'Title'
+    level:
+      type: string
+      label: 'Heading level (1-6)'
+    display:
+      type: string
+      label: 'Display heading style (empty: same as heading level)'
+    highlight:
+      type: string
+      label: 'Highlight (meck colors.highlight value)'
+    align_center:
+      type: boolean
+      label: 'Text align center'

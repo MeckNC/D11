@@ -1,0 +1,97 @@
+{#
+/**
+ * @file
+ * Site-wide page feedback report (/admin/reports/page-feedback).
+ */
+#}
+{% set f = filters %}
+<div class="mpf-admin">
+  <p class="mpf-admin__intro">{{ intro }}{% if settings_url %} <a href="{{ settings_url }}">{{ 'Settings'|t }}</a>{% endif %}</p>
+  <div class="mpf-kpis">
+    {% for kpi in kpis %}
+      <div class="mpf-kpi"><div class="mpf-kpi__n">{{ kpi.n }}</div><div class="mpf-kpi__l">{{ kpi.l }}</div></div>
+    {% endfor %}
+  </div>
+
+  <h2>{{ 'Filter responses'|t }}</h2>
+  <form class="mpf-filters" method="get" action="{{ action }}" role="search" aria-label="{{ 'Filter feedback'|t }}">
+    <div class="mpf-field"><label for="mpf-from">{{ 'From'|t }}</label><input class="form-element" type="date" id="mpf-from" name="from" value="{{ f.from_date }}"></div>
+    <div class="mpf-field"><label for="mpf-to">{{ 'To'|t }}</label><input class="form-element" type="date" id="mpf-to" name="to" value="{{ f.to_date }}"></div>
+    <div class="mpf-field"><label for="mpf-page">{{ 'Page'|t }}</label><select class="form-element form-element--type-select" id="mpf-page" name="page_filter">
+      <option value="">{{ 'All pages'|t }}</option>
+      {% for o in pages %}<option value="{{ o.value }}"{{ o.selected ? ' selected' }}>{{ o.label }}</option>{% endfor %}
+    </select></div>
+    <div class="mpf-field"><label for="mpf-vote">{{ 'Helpful?'|t }}</label><select class="form-element form-element--type-select" id="mpf-vote" name="vote">
+      <option value="">{{ 'Yes and No'|t }}</option>
+      <option value="yes"{{ f.vote == 'yes' ? ' selected' }}>{{ 'Yes only'|t }}</option>
+      <option value="no"{{ f.vote == 'no' ? ' selected' }}>{{ 'No only'|t }}</option>
+    </select></div>
+    <div class="mpf-field"><label for="mpf-q">{{ 'Keyword'|t }}</label><input class="form-element" type="search" id="mpf-q" name="q" value="{{ f.q }}" placeholder="{{ 'e.g. fee, Spanish'|t }}"></div>
+    {% for k, v in sort %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+    <div class="mpf-btns">
+      <button type="submit" class="button button--primary">{{ 'Apply'|t }}</button>
+      <a class="button" href="{{ reset_url }}">{{ 'Reset'|t }}</a>
+      <a class="button" href="{{ export_url }}">{{ 'Export responses (CSV)'|t }}</a>
+      {% if pages_export_url %}<a class="button" href="{{ pages_export_url }}">{{ 'Export by page (CSV)'|t }}</a>{% endif %}
+    </div>
+  </form>
+  <p class="mpf-count" role="status">{{ count }}</p>
+  {% if page_context %}
+    <div class="mpf-context">
+      <p><strong>{{ 'Showing feedback for one page:'|t }}</strong> {% if page_context.url %}<a href="{{ page_context.url }}">{{ page_context.title }}</a>{% else %}{{ page_context.title }}{% endif %}{% if page_context.path and page_context.path != page_context.title %} <span class="mpf-meta">({{ page_context.path }})</span>{% endif %}</p>
+      <p class="mpf-context__links"><a href="{{ page_context.all_url }}">{{ 'Show all pages'|t }}</a>{% if page_context.tab_url %} · <a href="{{ page_context.tab_url }}">{{ 'Page feedback tab'|t }}<span class="visually-hidden"> {{ 'for'|t }} {{ page_context.title }}</span></a>{% endif %}</p>
+    </div>
+  {% endif %}
+
+  <h2 id="mpf-pages-h">{{ 'Helpful rate by page'|t }}</h2>
+  {% if summary %}
+  <div class="mpf-tablewrap" role="region" aria-labelledby="mpf-pages-h" tabindex="0">
+    <table class="mpf-table">
+      <caption class="visually-hidden">{{ summary_caption ?: 'Helpful rate by page, least helpful first'|t }}</caption>
+      <thead><tr>
+        {% for h in summary_head %}
+          <th scope="col" class="mpf-sortable{{ h.sort ? ' is-sorted' }}"{% if h.sort %} aria-sort="{{ h.sort }}"{% endif %}><a href="{{ h.url }}" class="mpf-sort">{{ h.label }}<span class="mpf-sort__ico mpf-sort__ico--{{ h.sort ?: 'none' }}" aria-hidden="true"></span><span class="visually-hidden">, {{ h.hint }}</span></a></th>
+        {% endfor %}
+      </tr></thead>
+      <tbody>
+      {% for r in summary %}
+        <tr>
+          <td>{% if r.detail_url %}<a href="{{ r.detail_url }}">{{ r.title }}<span class="visually-hidden">, {{ 'view responses'|t }}</span></a>{% else %}{{ r.title }}{% endif %}<br><span class="mpf-meta">{{ r.path }}{% if r.url %} · <a href="{{ r.url }}">{{ 'View page'|t }}<span class="visually-hidden"> {{ r.title }}</span></a>{% endif %}{% if r.tab_url %} · <a href="{{ r.tab_url }}">{{ 'Page feedback tab'|t }}<span class="visually-hidden"> {{ 'for'|t }} {{ r.title }}</span></a>{% endif %}</span></td>
+          <td>{{ r.responses }}</td><td>{{ r.yes }}</td><td>{{ r.no }}</td>
+          <td><div class="mpf-pct{{ r.flag ? ' mpf-pct--low' }}"><b>{{ r.percent }}%</b><span class="mpf-bar" aria-hidden="true"><span style="width:{{ r.percent }}%"></span></span>{% if r.flag %}<span class="mpf-flag">{{ 'Needs review'|t }}</span>{% endif %}</div></td>
+          <td>{% if r.latest_comment %}<time datetime="{{ r.latest_comment_datetime }}">{{ r.latest_comment }}</time>{% else %}<span aria-hidden="true">—</span><span class="visually-hidden">{{ 'No comments'|t }}</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ summary_pager }}
+  {% else %}
+  <p class="mpf-none">{{ 'No responses match these filters.'|t }}</p>
+  {% endif %}
+
+  <h2 id="mpf-resp-h">{{ 'Responses'|t }}</h2>
+  {% if responses %}
+  <div class="mpf-tablewrap" role="region" aria-labelledby="mpf-resp-h" tabindex="0">
+    <table class="mpf-table">
+      <caption class="visually-hidden">{{ 'Individual feedback responses, newest first'|t }}</caption>
+      <thead><tr><th scope="col">{{ 'Date'|t }}</th><th scope="col">{{ 'Page'|t }}</th><th scope="col">{{ 'Helpful?'|t }}</th><th scope="col">{{ 'Reason'|t }}</th><th scope="col">{{ 'Comment'|t }}</th></tr></thead>
+      <tbody>
+      {% for r in responses %}
+        <tr>
+          <td><time datetime="{{ r.datetime }}">{{ r.date }}</time></td>
+          <td>{% if r.url %}<a href="{{ r.url }}">{{ r.title }}</a>{% else %}{{ r.title }}{% endif %}</td>
+          <td><span class="mpf-tag mpf-tag--{{ r.helpful ? 'yes' : 'no' }}">{{ r.helpful ? 'Yes'|t : 'No'|t }}</span></td>
+          <td>{{ r.reasons ?: '—' }}</td>
+          <td class="mpf-comment">{{ r.comment ?: '—' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ responses_pager }}
+  {% else %}
+  <p class="mpf-none">{{ 'No responses match these filters.'|t }}</p>
+  {% endif %}
+  <p class="mpf-meta">{{ 'Comments are checked before they are saved: emails, phone numbers and ID or account numbers show as “[personal info removed]”.'|t }}</p>
+</div>

@@ -1,0 +1,69 @@
+{{ attach_library('meck/accordion') }}
+{{ attach_library('meck/header') }}
+
+{% include '@atoms/banner/banner.twig' with {language: 'english', tld: '.gov'} %}
+{# <div class="usa-overlay"></div> #}
+<header id="meckco-header" class="usa-header usa-header--basic {{ megaMenu? 'usa-header--megamenu' }} meckco-header">
+  <div class="grid-container usa-nav-container">
+    <div class="usa-navbar">
+      <button class="usa-menu-btn">
+        {% include '@atoms/icon/icon-fa/icon-fa.twig' with {faIcon: 'bars', faStyle: 'solid', faSize: '2xl', color: 'primary-color-purple'} only %}
+      </button>
+      <button class="usa-nav__close">
+        {% include '@atoms/icon/icon-fa/icon-fa.twig' with {faIcon: 'xmark', faStyle: 'solid', faSize: '2xl', color: 'primary-color-poppy-red'} only %}
+      </button>
+
+      <div class="usa-logo" id="basic-logo">
+        {% block logo %}
+          {% include '@atoms/logo/logo.twig' with logo only %}
+        {% endblock %}
+      </div>
+      <button class="usa-search-btn-mobile">
+        {% include '@atoms/icon/icon-fa/icon-fa.twig' with {faIcon: 'magnifying-glass', faStyle: 'regular', color: 'primary-color-poppy-red'} only %}
+      </button>
+    </div>
+    <nav aria-label="Mecklenburg county main navigation" class="usa-nav">
+      {% block navigation %}
+        {% if megaMenu %}
+          {% include '@organisms/header/partials/_header-navigation.twig' with menu %}
+        {% else %}
+          {% include '@organisms/header/partials/_header-basic-menu.twig' with menu %}
+        {% endif %}
+      {% endblock %}
+
+      {% block right %}
+        {% block gtranslate %}
+          {% include '@base/placeholder/_placeholder.twig' with {bgColor: 'color-faded-purple', place_holder: 'google translate'} %}
+        {% endblock %}
+
+        {% if search %}
+          {% block search %}
+            {% include '@molecules/forms/search/search.twig' with {
+              textInput: {
+                inputBox: {
+                  id: 'search-field-en-small',
+                  name: 'search',
+                  type: 'search',
+                },
+                label: {
+                  id: 'search-field-en-small',
+                  text: ' Search ',
+                  classNames: 'usa-sr-only',
+                },
+              },
+              button:{
+                image: {
+                  src: '/images/uswds/usa-icons-bg/search--white.svg',
+                  classNames: 'usa-search__submit-icon',
+                  alt: 'Search',
+                },
+                type: 'submit',
+              },
+              size: 'small',
+            } %}
+          {% endblock %}
+        {% endif %}
+      {% endblock %}
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,147 @@
+document_list.data:
+  type: mapping
+  label: 'Document list'
+  mapping:
+    bar_color:
+      type: string
+      label: 'Card accent bar color (1.4.4)'
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    intro:
+      type: text
+      label: 'Intro (optional)'
+    show_filter:
+      type: boolean
+      label: 'Show the "Filter documents" box'
+    filter_label:
+      type: label
+      label: 'Filter box label'
+    filter_hint:
+      type: label
+      label: 'Filter box hint'
+    show_category:
+      type: boolean
+      label: 'Show the Category list'
+    show_sort:
+      type: boolean
+      label: 'Show the "Sort by" list'
+    sort:
+      type: string
+      label: 'Order'
+    style:
+      type: string
+      label: 'Style'
+    layout:
+      type: string
+      label: 'Arrange'
+    show_date:
+      type: boolean
+      label: 'Show the Updated date'
+    no_match_text:
+      type: label
+      label: 'When nothing matches the filter'
+    background:
+      type: string
+      label: 'Background'
+    docs:
+      type: sequence
+      label: 'Documents'
+      sequence:
+        type: document_list.docs_item
+
+document_list.docs_item:
+  type: mapping
+  label: 'Document'
+  mapping:
+    # 1.4.0: "file" (default; blocks saved before 1.4.0 have no kind) or
+    # "page" (a web page: page is "entity:node/ID" or a URL).
+    kind:
+      type: string
+      label: 'Type'
+      requiredKey: false
+    document:
+      type: string
+      label: 'Document'
+    page:
+      type: string
+      label: 'Web page'
+      requiredKey: false
+    page_date:
+      type: string
+      label: 'Updated date (web page, optional)'
+      requiredKey: false
+    title:
+      type: label
+      label: 'Title (optional)'
+    category:
+      type: label
+      label: 'Category (optional)'
+    description:
+      type: text
+      label: 'Short description (optional)'
+    html_url:
+      type: string
+      label: 'Accessible HTML version (optional)'
+    # Deprecated in 1.3.0: removed from the form and ignored when rendering
+    # (type, size and date come from the file or Acquia DAM). Kept so blocks
+    # saved by 1.2.x still match the schema; dropped on the next save.
+    date:
+      type: string
+      label: 'Deprecated in 1.3.0: Updated date (ignored)'
+      requiredKey: false
+    type_override:
+      type: string
+      label: 'Deprecated in 1.3.0: File type label (ignored)'
+      requiredKey: false
+    size_override:
+      type: string
+      label: 'Deprecated in 1.3.0: File size (ignored)'
+      requiredKey: false
+
+block.settings.document_list:
+  type: block_settings
+  label: 'Document list block'
+  mapping:
+    data:
+      type: document_list.data
+      label: 'Settings'
+
+# Title settings (HeadingSettingsTrait): the same keys sit in document_list.data.
+document_list.heading_settings:
+  type: mapping
+  label: 'Title settings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'

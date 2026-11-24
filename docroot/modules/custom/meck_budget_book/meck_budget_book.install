@@ -1,0 +1,155 @@
+<?php
+
+/**
+ * @file
+ * Install, schema and uninstall for Meck budget book.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Cache\Cache;
+use Drupal\meck_budget_book\Spec;
+use Drupal\meck_budget_book\Store;
+use Drupal\user\Entity\Role;
+
+/**
+ * Implements hook_schema().
+ */
+function meck_budget_book_schema(): array {
+  $schema['meck_budget_year'] = [
+    'description' => 'Budget years: one row per fiscal year.',
+    'fields' => [
+      'fy' => ['type' => 'int', 'not null' => TRUE, 'description' => 'Fiscal year, for example 2027.'],
+      'stage' => ['type' => 'varchar', 'length' => 32, 'not null' => TRUE, 'default' => 'Adopted'],
+      'status' => ['type' => 'varchar', 'length' => 16, 'not null' => TRUE, 'default' => 'draft', 'description' => 'draft or published.'],
+      'departments' => ['type' => 'text', 'size' => 'big', 'description' => 'JSON list of departments (slug, name, kind).'],
+      'texts' => ['type' => 'text', 'size' => 'big', 'description' => 'JSON page intro texts.'],
+      'source_fy' => ['type' => 'int', 'not null' => FALSE, 'description' => 'Year this one was copied from.'],
+      'created' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+      'changed' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+      'published' => ['type' => 'int', 'not null' => FALSE],
+    ],
+    'primary key' => ['fy'],
+  ];
+  $schema['meck_budget_data'] = [
+    'description' => 'One imported workbook per year and item.',
+    'fields' => [
+      'fy' => ['type' => 'int', 'not null' => TRUE],
+      'item' => ['type' => 'varchar', 'length' => 128, 'not null' => TRUE, 'description' => 'glance, summaries, revenue, expenditure, cip, appendix or agency:SLUG.'],
+      'data' => ['type' => 'text', 'size' => 'big', 'not null' => TRUE, 'description' => 'JSON settings, tables and warnings.'],
+      'filename' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE, 'default' => ''],
+      'imported' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+      'uid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+      'example' => ['type' => 'int', 'size' => 'tiny', 'not null' => TRUE, 'default' => 0],
+      'warnings' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+    ],
+    'primary key' => ['fy', 'item'],
+  ];
+  return $schema;
+}
+
+/**
+ * Implements hook_install().
+ *
+ * The Budget editor role ships in config; this adds the core admin
+ * permissions it needs to reach the screens, when they exist.
+ */
+function meck_budget_book_install(): void {
+  $role = Role::load('budget_editor');
+  if (!$role) {
+    return;
+  }
+  $known = array_keys(\Drupal::service('user.permissions')->getPermissions());
+  foreach (['access toolbar', 'access navigation', 'view the administration theme', 'access administration pages'] as $perm) {
+    if (in_array($perm, $known, TRUE)) {
+      $role->grantPermission($perm);
+    }
+  }
+  $role->save();
+}
+
+/**
+ * Adds a focus area to every department of every budget year (1.1.0).
+ *
+ * The /budget agency cards are grouped by the budget book's Balanced
+ * Scorecard focus areas. Departments get the FY2027 assignment from
+ * Spec::FOCUS_DEFAULTS; unknown departments get none and show under
+ * "Internal services" until a workbook or Manage agencies sets one.
+ * Values already set (by an import or an override) are kept.
+ */
+function meck_budget_book_update_10100(): string {
+  $db = \Drupal::database();
+  $n = 0;
+  foreach ($db->select('meck_budget_year', 'y')->fields('y', ['fy', 'departments'])->execute()->fetchAllKeyed() as $fy => $json) {
+    $deps = json_decode($json ?: '[]', TRUE) ?: [];
+    $changed = FALSE;
+    foreach ($deps as &$d) {
+      if (!isset($d['focus']) || $d['focus'] === '') {
+        $d['focus'] = Spec::FOCUS_DEFAULTS[$d['slug'] ?? ''] ?? '';
+        $changed = $changed || $d['focus'] !== '';
+        $n += $d['focus'] !== '' ? 1 : 0;
+      }
+      if (!array_key_exists('focus_override', $d)) {
+        $d['focus_override'] = '';
+        $changed = TRUE;
+      }
+    }
+    unset($d);
+    if ($changed) {
+      $db->update('meck_budget_year')->fields(['departments' => json_encode(array_values($deps))])->condition('fy', $fy)->execute();
+    }
+  }
+  Cache::invalidateTags([Store::TAG]);
+  return (string) t('Focus areas set on @n department records.', ['@n' => $n]);
+}
+
+/**
+ * Lets the Budget editor role use the Navigation sidebar (Drupal 11), so the
+ * new "Annual budget" admin menu shows there too.
+ */
+function meck_budget_book_update_10101(): string {
+  $role = Role::load('budget_editor');
+  $known = array_keys(\Drupal::service('user.permissions')->getPermissions());
+  if ($role && in_array('access navigation', $known, TRUE) && !$role->hasPermission('access navigation')) {
+    $role->grantPermission('access navigation')->save();
+    return (string) t('Budget editor can now use the Navigation sidebar.');
+  }
+  return (string) t('No change needed.');
+}
+
+/**
+ * Adds the Budget data source setting (1.6.0): "This site" (local mode).
+ *
+ * Existing sites keep reading their own budget data. To show the budget
+ * site's data in the Department budget block instead, open Configuration >
+ * Content authoring > Budget data source.
+ */
+function meck_budget_book_update_10160(): string {
+  $config = \Drupal::configFactory()->getEditable('meck_budget_book.settings');
+  if ($config->isNew() || $config->get('source') === NULL) {
+    $config->set('source', 'local')->set('remote_url', (string) ($config->get('remote_url') ?? ''))->save(TRUE);
+    return (string) t('Budget data source set to This site (no change to what visitors see).');
+  }
+  return (string) t('Budget data source already set (@s).', ['@s' => $config->get('source')]);
+}
+
+/**
+ * Implements hook_uninstall().
+ *
+ * 1.6.0: forgets the remote feed state (the cached copies expire on their
+ * own and are cleared with the caches).
+ */
+function meck_budget_book_uninstall(): void {
+  \Drupal::state()->deleteMultiple(['meck_budget_book.remote_refreshed']);
+}
+
+/**
+ * Enable MeckNC Colors: color fields now read its palette (1.7.3).
+ */
+function meck_budget_book_update_10161(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_colors')) {
+    \Drupal::service('module_installer')->install(['meck_colors']);
+    return (string) t('Installed MeckNC Colors (meck_colors).');
+  }
+  return (string) t('MeckNC Colors was already enabled.');
+}

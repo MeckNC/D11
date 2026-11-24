@@ -1,0 +1,33 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Step-by-step guide
+status: stable
+description: 'Numbered steps for a county process, with an optional "at a glance" summary, checklists, facts and a button per step. Vertical stepper or expandable steps; optional "mark step done" checkboxes with a progress count. Works without JavaScript.'
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once
+props:
+  type: object
+  required: [id, steps, labels]
+  properties:
+    id: { type: string }
+    title: { type: string }
+    title_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    heading_classes: { type: string, description: 'Subheading atom classes from HeadingSettingsTrait::headingProps().' }
+    sub_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    sub2_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    intro: { type: array, items: { type: string } }
+    meta: { type: array, items: { type: object } }
+    layout: { type: string, enum: ['stepper', 'expandable'] }
+    number_bg: { type: string }
+    number_fg: { type: string }
+    show_done: { type: boolean }
+    storage_key: { type: string }
+    background: { type: string }
+    block_style:
+      type: string
+      description: 'Inline --meck-block-* variables for non-default palette picks only (theme-independent roles), or empty.'
+    background_class: { type: string }
+    expand_button: { type: object, description: 'Classes and inline color variables for the Expand all button.' }
+    steps: { type: array, items: { type: object } }
+    labels: { type: object }

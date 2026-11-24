@@ -1,0 +1,30 @@
+# responsive_table_builder.settings as saved by 1.5.2 (no palette refs), with
+# two custom styles an editor typed in the YAML box.
+allowed_formats:
+  - basic_html
+header_styles:
+  primary-color-purple:
+    label: 'Purple, white text'
+    classes: bg-meckco-primary-color-purple
+    background: '#211746'
+    text: '#ffffff'
+  secondary-color-gold:
+    label: 'Gold, dark text'
+    classes: bg-meckco-secondary-color-gold
+    background: '#c1962e'
+    text: '#1b1b1b'
+  color-faded-purple:
+    label: 'Faded purple, purple text'
+    classes: bg-meckco-color-faded-purple
+    background: '#F5F5FA'
+    text: '#211746'
+  custom-navy:
+    label: 'Navy, light text'
+    classes: ''
+    background: '#1a2b4c'
+    text: '#fafafa'
+  custom-mint:
+    label: 'Mint, black text'
+    classes: ''
+    background: '#c8f0dc'
+    text: '#000000'

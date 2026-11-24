@@ -1,0 +1,50 @@
+/**
+ * @file
+ * Editor styles: the Ravnur Live Stream form and Layout Builder notes.
+ */
+#drupal-off-canvas-wrapper .rls-form,
+.rls-form {
+  min-width: 0;
+  max-width: 100%;
+}
+#drupal-off-canvas-wrapper .rls-form input[type="text"],
+#drupal-off-canvas-wrapper .rls-form input[type="url"],
+#drupal-off-canvas-wrapper .rls-form textarea,
+#drupal-off-canvas-wrapper .rls-form select {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+#drupal-off-canvas-wrapper .rls-form details,
+#drupal-off-canvas-wrapper .rls-form summary {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+#drupal-off-canvas-wrapper .rls-form textarea {
+  width: 100%;
+}
+.rls-form__warning,
+#drupal-off-canvas-wrapper .rls-form__warning {
+  margin: 0.5rem 0 1rem;
+  padding: 0.5rem 0.75rem;
+  color: #1b1b1b;
+  border-left: 6px solid #8a5300;
+  background-color: #fff6e5;
+}
+#drupal-off-canvas-wrapper .rls-form__warning p,
+.rls-form__warning p {
+  margin: 0;
+  color: #1b1b1b;
+}
+#drupal-off-canvas-wrapper .rls-form__warning strong,
+.rls-form__warning strong {
+  color: #1b1b1b;
+}
+.rls-editor-warning {
+  margin: 0 0 0.5rem;
+  padding: 0.5rem 0.75rem;
+  color: #1b1b1b;
+  border-left: 6px solid #8a5300;
+  background-color: #fff6e5;
+  font-size: 0.95rem;
+}

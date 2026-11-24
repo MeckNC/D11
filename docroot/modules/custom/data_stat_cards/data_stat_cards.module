@@ -1,0 +1,28 @@
+<?php
+
+/**
+ * @file
+ * Hooks for Data Stat Cards.
+ */
+
+declare(strict_types=1);
+
+use Drupal\data_stat_cards\FontAwesome;
+
+/**
+ * Implements hook_library_info_alter().
+ *
+ * Font Awesome comes from the meck theme (meck/icon-fa). On sites without
+ * the theme, or with a theme version that has no icon-fa library, the
+ * dependency is removed so no missing-library error is raised; the cards
+ * then show their built-in SVG arrows and hide icons.
+ */
+function data_stat_cards_library_info_alter(array &$libraries, string $extension): void {
+  if ($extension !== 'data_stat_cards' || !isset($libraries['fontawesome'])) {
+    return;
+  }
+  if (!FontAwesome::themeLibraryExists()) {
+    $dependency = FontAwesome::THEME . '/' . FontAwesome::LIBRARY;
+    $libraries['fontawesome']['dependencies'] = array_values(array_diff($libraries['fontawesome']['dependencies'] ?? [], [$dependency]));
+  }
+}

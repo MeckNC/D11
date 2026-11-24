@@ -1,0 +1,16 @@
+services:
+  meck_ordinance_listing.builder:
+    class: Drupal\meck_ordinance_listing\OrdinanceListingBuilder
+    arguments:
+      - '@entity_type.manager'
+      - '@entity_field.manager'
+      - '@database'
+      - '@request_stack'
+      - '@pager.manager'
+      - '@date.formatter'
+      - '@config.factory'
+  # 1.0.13 / 1.0.14: per-placement HTML ids in Layout Builder.
+  meck_ordinance_listing.instance_id_subscriber:
+    class: Drupal\meck_ordinance_listing\EventSubscriber\InstanceIdSubscriber
+    tags:
+      - { name: event_subscriber }

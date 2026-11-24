@@ -1,0 +1,19 @@
+/* Icon card block form (Layout Builder off-canvas / Block layout). */
+.mic-builder .mic-cards td,
+.mic-builder .mic-also td {
+  vertical-align: top;
+}
+.mic-builder .mic-cards .form-item,
+.mic-builder .mic-also .form-item {
+  margin-block: 0.25rem;
+}
+.mic-builder .mic-cards input[type="text"],
+.mic-builder .mic-also input[type="text"] {
+  max-width: 100%;
+}
+.mic-builder .mic-card-row-title {
+  font-weight: 700;
+}
+.mic-builder .mic-note {
+  max-width: 48rem;
+}

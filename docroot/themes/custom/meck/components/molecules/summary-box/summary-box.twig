@@ -1,0 +1,14 @@
+<div class="usa-summary-box" role="region">
+  <div class="usa-summary-box__body">
+    <{{ summaryHeading.heading }} class="usa-summary-box__heading" id="summary-box-{{ summaryHeading.id }}">
+    {{ summaryHeading.text }}
+    </{{ summaryHeading.heading }}>
+  <div class="usa-summary-box__text">
+    <ul class="usa-list">
+      {% for item in listItems %}
+        <li>{{ item.text }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  </div>
+</div>

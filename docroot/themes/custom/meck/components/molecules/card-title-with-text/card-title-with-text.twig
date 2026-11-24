@@ -1,0 +1,12 @@
+<div class="meckco-card__outer-wrapper meckco-card__outer-wrapper--title-with-text bg-meckco-color-white a">
+  <a href="{{ link.url }}">
+    <div class="meckco-card__container meckco-card__container-title-with-text">
+      <div class="usa-card__header meckco-card__header meckco-card__header-title-with-text">
+        {% include '@atoms/subheading/subheading.twig' with {heading: heading|default('3'), displayHeading: displayHeading|default('3'), classNames: 'usa-card__heading', text: title} only %}
+      </div>
+      <div class="usa-card__body meckco-card__body meckco-card__body-title-with-text meckco-highlight {{ highlight|default('secondary-color-blue') }}">
+        {% include '@atoms/text/text.twig' with {text: details} only %}
+      </div>
+    </div>
+  </a>
+</div>

@@ -1,0 +1,50 @@
+# Header brand (the county seal, linked home) for meck_uswds as a core
+# Single Directory Component, so Drupal Canvas lists it.
+# templates/chrome/brand.html.twig (included from page.html.twig and
+# block--system-branding-block.html.twig) now only includes this component,
+# so it is the one copy of the markup.
+#
+# Flattening for Drupal Canvas 1.13, which cannot store object props:
+# - brand {seal_svg, seal_src, color} -> seal_svg, seal_src, color
+# The existing templates still pass `brand` (from _meck_uswds_brand()). Core
+# SDC validation ignores undeclared variables, and when `brand` is set it
+# wins over the flat props.
+# color has no schema pattern because Canvas 1.13 has no widget for a
+# pattern-constrained string; the twig accepts only #rrggbb instead.
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Header brand
+status: stable
+group: Meck components
+description: 'The Mecklenburg County seal, linked to the home page. Its accessible name is "Mecklenburg County" unless the visible county title is shown.'
+libraryDependencies:
+  - meck_uswds/header
+props:
+  type: object
+  properties:
+    show_county_title:
+      type: boolean
+      title: Show county title
+      description: 'Adds MeckNC.gov as the visible title and accessible name of the home link.'
+    href:
+      type: string
+      format: uri-reference
+      title: Link
+      description: 'Home page URL. Defaults to the site front page.'
+      examples:
+        - '/'
+    seal_svg:
+      type: string
+      title: Inline seal SVG
+      description: 'Optional. Sanitized single-color SVG markup. Twig callers pass it pre-sanitized; plain text entered here is escaped, so use the seal image URL instead.'
+    seal_src:
+      type: string
+      title: Seal image URL
+      description: 'Optional. Used when there is no inline seal. Defaults to the shipped county seal.'
+      examples:
+        - '/themes/custom/meck_uswds/images/mecknc-seal.svg'
+    color:
+      type: string
+      title: Seal color
+      description: 'Optional. Inline seal color as #rrggbb. Anything else falls back to white.'
+      examples:
+        - '#ffffff'

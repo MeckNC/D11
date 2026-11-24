@@ -1,0 +1,11 @@
+.usa-alert,
+.usa-site-alert {
+  .usa-alert__heading {
+    @include typeset($theme-alert-font-family, "sm");
+    color: $meckco-text-color;
+  }
+  .usa-alert__text {
+    @include typeset($theme-alert-font-family, "2xs");
+    color: $meckco-text-color;
+  }
+}

@@ -1,0 +1,22 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_pr_ties_allowed
+    - taxonomy.vocabulary.pr_sport
+id: taxonomy_term.pr_sport.field_pr_ties_allowed
+field_name: field_pr_ties_allowed
+entity_type: taxonomy_term
+bundle: pr_sport
+label: 'Ties allowed'
+description: 'Whether a regular-season game can end in a tie. Tournament games always need a winner.'
+required: false
+translatable: true
+default_value:
+  -
+    value: 0
+default_value_callback: ''
+settings:
+  on_label: 'On'
+  off_label: 'Off'
+field_type: boolean

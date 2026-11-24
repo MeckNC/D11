@@ -1,0 +1,205 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_hero_search;
+
+use Drupal\meck_colors\Palette;
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Cache\CacheableMetadata;
+use Drupal\meck_component_base\AltText;
+use Drupal\meck_component_base\LinkField;
+
+/**
+ * Builds the Hero search render array from normalized block data.
+ *
+ * Reads only the block's own saved settings. The suggestion store is never
+ * read here, so a suggestion cannot reach the page until an editor has
+ * approved it into the block's pills.
+ *
+ * Since 1.4.0 the search input is marked data-meck-suggest, and the shared
+ * combobox library of Search suggest (meck_search_suggest/combobox) is
+ * attached when that module is on and this environment has a usable
+ * auto-suggest endpoint. Otherwise nothing is attached and the page is the
+ * same as 1.3.2.
+ */
+final class HeroSearchRenderer {
+
+  /**
+   * Default CSS variable values (the component stylesheet's own defaults).
+   */
+  private const DEFAULT_TEXT = [
+    'bg' => HeroColors::BLACK,
+    'pill' => HeroColors::WHITE,
+    'button' => HeroColors::WHITE,
+    'tag' => HeroColors::WHITE,
+    'card_button' => HeroColors::WHITE,
+  ];
+
+  /**
+   * The render array.
+   *
+   * @param array $data
+   *   HeroSearchData::normalize() output.
+   * @param string $seed
+   *   Seed for the element id (stable per block).
+   */
+  public static function build(array $data, string $seed): array {
+    $cacheability = new CacheableMetadata();
+    $id = Html::getId('meck-hero-search-' . substr(hash('sha256', $seed), 0, 8));
+    $props = static::props($data, $id, $cacheability);
+    $build = [
+      '#type' => 'component',
+      '#component' => 'meck_hero_search:hero-search',
+      '#props' => $props,
+    ];
+    if (class_exists('\\Drupal\\meck_colors\\Palette')) {
+      $cacheability->addCacheTags(Palette::TAGS);
+    }
+    static::attachSuggest($build, $cacheability);
+    $cacheability->applyTo($build);
+    return $build;
+  }
+
+  /**
+   * Attaches Search suggest's combobox when it is usable here (1.4.0).
+   */
+  public static function attachSuggest(array &$build, CacheableMetadata $cacheability): void {
+    if (!\Drupal::hasService('meck_search_suggest.autosuggest')) {
+      return;
+    }
+    try {
+      $suggest = \Drupal::service('meck_search_suggest.autosuggest')->attachments();
+    }
+    catch (\Throwable) {
+      // Fail silent: the form works without suggestions.
+      return;
+    }
+    $cacheability->addCacheTags((array) ($suggest['tags'] ?? []));
+    if (!empty($suggest['attached'])) {
+      $build['#attached'] = array_merge_recursive($build['#attached'] ?? [], $suggest['attached']);
+    }
+  }
+
+  /**
+   * Component props.
+   */
+  public static function props(array $data, string $id, CacheableMetadata $cacheability): array {
+    $colors = HeroColors::resolve($data);
+    $pills = [];
+    foreach ($data['pills'] as $pill) {
+      $href = HeroSearchData::pillHref($data, $pill);
+      if ($href === NULL || $pill['label'] === '') {
+        continue;
+      }
+      $link = $pill['type'] === 'link' ? LinkField::attributes($href) : ['attributes' => [], 'suffix' => ''];
+      $pills[] = [
+        'label' => $pill['label'],
+        'href' => static::href($href),
+        'attributes' => $link['attributes'],
+        'suffix' => $link['suffix'],
+      ];
+    }
+    return [
+      'id' => $id,
+      'heading' => $data['heading'],
+      'heading_level' => 'h' . $data['heading_level'],
+      'intro' => $data['intro'],
+      'style' => static::style($colors),
+      'search' => [
+        'action' => static::href($data['search_path']),
+        'param' => $data['search_param'],
+        'label' => $data['search_label'] !== '' ? $data['search_label'] : 'Search mecknc.gov',
+        'placeholder' => $data['search_placeholder'],
+        'button' => $data['search_button'] !== '' ? $data['search_button'] : 'Search',
+      ],
+      'pills_heading' => $data['pills_heading'],
+      'pills_heading_level' => 'h' . $data['pills_heading_level'],
+      'pills' => $pills,
+      'card' => static::card($data, $cacheability),
+    ];
+  }
+
+  /**
+   * A site path as a URL with the base path; full addresses unchanged.
+   */
+  public static function href(string $value): string {
+    if (str_starts_with($value, '/') && !str_starts_with($value, '//')) {
+      $base = rtrim(base_path(), '/');
+      return $base . $value;
+    }
+    return $value;
+  }
+
+  /**
+   * The inline style: only colors that differ from the stylesheet defaults.
+   */
+  public static function style(array $colors): string {
+    $vars = [
+      'bg' => ['--mhs-bg', '--mhs-text'],
+      'pill' => ['--mhs-pill', '--mhs-pill-text'],
+      'button' => ['--mhs-btn', '--mhs-btn-text'],
+      'tag' => ['--mhs-tag', '--mhs-tag-text'],
+      'card_button' => ['--mhs-cbtn', '--mhs-cbtn-text'],
+    ];
+    $defaults = HeroColors::DEFAULTS;
+    $field = [
+      'bg' => 'bg_color',
+      'pill' => 'pill_color',
+      'button' => 'button_color',
+      'tag' => 'card_tag_color',
+      'card_button' => 'card_button_color',
+    ];
+    $out = [];
+    foreach ($vars as $key => [$fill, $text]) {
+      $c = $colors[$key];
+      if ($c['css'] === NULL) {
+        continue;
+      }
+      if ($c['ref'] !== $defaults[$field[$key]]) {
+        $out[] = $fill . ': ' . $c['css'];
+      }
+      if ($c['text'] !== NULL && $c['text'] !== self::DEFAULT_TEXT[$key]) {
+        $out[] = $text . ': ' . HeroColors::textCss($c['text']);
+      }
+    }
+    return implode('; ', $out);
+  }
+
+  /**
+   * The feature card props, or NULL when the card is off or has no heading.
+   */
+  public static function card(array $data, CacheableMetadata $cacheability): ?array {
+    if (empty($data['card_enabled']) || $data['card_heading'] === '') {
+      return NULL;
+    }
+    $image = NULL;
+    if ($data['card_media'] !== '') {
+      $media = HeroSearchMedia::loadMedia($data['card_media']);
+      $custom = $data['card_alt_mode'] === AltText::CUSTOM ? $data['card_alt_text'] : '';
+      if ($media) {
+        $image = HeroSearchMedia::image((string) $media->id(), $cacheability, 'wide', $custom);
+      }
+    }
+    $button = NULL;
+    $href = LinkField::safe($data['card_button_link']);
+    if ($data['card_button_text'] !== '' && $href !== NULL) {
+      $link = LinkField::attributes($href);
+      $button = [
+        'text' => $data['card_button_text'],
+        'href' => static::href($href),
+        'attributes' => $link['attributes'],
+        'suffix' => $link['suffix'],
+      ];
+    }
+    return [
+      'image' => $image ? array_intersect_key($image, array_flip(['src', 'alt', 'width', 'height', 'srcset'])) : NULL,
+      'tag' => $data['card_tag'],
+      'heading' => $data['card_heading'],
+      'heading_level' => 'h' . $data['card_heading_level'],
+      'body' => $data['card_body'],
+      'button' => $button,
+    ];
+  }
+
+}

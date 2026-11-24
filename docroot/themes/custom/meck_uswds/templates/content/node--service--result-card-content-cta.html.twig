@@ -1,0 +1,21 @@
+{#
+/**
+ * @file
+ * Claude B: Service result card (view mode result_card_content_cta, Item 8.1).
+ * Same field output as before (field_image, field_summary); new card markup.
+ */
+#}
+{% set has_image = content.field_image|render|striptags('<img><picture><source>')|trim is not empty %}
+<article{{ attributes.addClass('meck-card', 'meck-card--service', has_image ? 'meck-card--has-image') }}>
+  {% if has_image %}
+    <div class="meck-card__media">{{ content.field_image }}</div>
+  {% endif %}
+  <div{{ content_attributes.addClass('meck-card__body') }}>
+    {{ title_prefix }}
+    <h3 class="meck-card__title"><a class="meck-card__link" href="{{ url }}">{{ label }}</a></h3>
+    {{ title_suffix }}
+    {% if content.field_summary|render|trim is not empty %}
+      <div class="meck-card__summary">{{ content.field_summary }}</div>
+    {% endif %}
+  </div>
+</article>

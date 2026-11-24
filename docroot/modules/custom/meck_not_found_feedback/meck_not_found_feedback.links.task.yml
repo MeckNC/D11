@@ -1,0 +1,9 @@
+meck_not_found_feedback.report:
+  route_name: meck_not_found_feedback.report
+  base_route: meck_not_found_feedback.report
+  title: 'Broken links'
+meck_not_found_feedback.settings_tab:
+  route_name: meck_not_found_feedback.settings
+  base_route: meck_not_found_feedback.report
+  title: 'Settings'
+  weight: 10

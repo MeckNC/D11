@@ -1,0 +1,8 @@
+name: 'Meck keys test'
+type: module
+description: 'Registers test keys for the Meck keys kernel tests.'
+package: Testing
+hidden: true
+core_version_requirement: ^10.3 || ^11
+dependencies:
+  - meck_keys:meck_keys

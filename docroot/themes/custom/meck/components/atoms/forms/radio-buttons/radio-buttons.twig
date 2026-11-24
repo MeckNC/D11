@@ -1,0 +1,6 @@
+<fieldset class="usa-fieldset">
+  {% include "@atoms/forms/form-element/form-legend.twig" with legend %}
+  {% for item in radioButtons %}
+  {% include "@atoms/forms/radio-buttons/radio-input.twig" with item %}
+  {% endfor %}
+</fieldset>

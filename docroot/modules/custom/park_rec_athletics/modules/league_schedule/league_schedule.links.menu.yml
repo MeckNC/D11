@@ -1,0 +1,9 @@
+# 1.1.0: one Athletics menu (park_rec_athletics.athletics). The old
+# "League games to score" link is gone; that page now redirects to
+# Athletics > Schedules & results.
+league_schedule.list:
+  title: 'My Leagues'
+  description: 'Create, archive and restore leagues. Teams, schedules and standings.'
+  route_name: league_schedule.list
+  parent: park_rec_athletics.athletics
+  weight: 0

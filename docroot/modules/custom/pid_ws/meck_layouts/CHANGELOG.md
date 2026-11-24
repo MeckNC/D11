@@ -1,0 +1,152 @@
+# Changelog
+
+## 2.0.21
+
+- Classify each section by its layout ID before the meck_kind key, including stored Datum IDs, so a section labeled Full width in Layout Builder renders as Full width instead of falling back to a contained One column. One column sections keep the 1rem gutter on phones and the 12% gutter from 64em, even when they hold the search hero.
+- Remove the 2.0.20 search hero exception for one-column sections. The homepage hero stays edge to edge because its section is Full width.
+- Keep Full width sections as wide as their parent on public pages, with no full-viewport width, so the page does not scroll sideways and the gray hero lines up with the title band when the admin rail is open.
+
+## 2.0.20
+
+- Extend the search hero's gray background edge to edge in one-column sections with the contained width, such as the homepage. The section drops its side margins only when it holds the search hero, and other blocks in that section keep the 1rem gutter on phones and the 12% gutter from 64em. The hero keeps its own content padding, and no full-viewport width is used, so the page does not scroll sideways and the gray lines up with the title band when the admin rail is open.
+
+## 2.0.19
+
+- Extend the search hero's gray background edge to edge in Full width sections while preserving vertical block spacing.
+
+## 2.0.18
+
+- Remove backgrounds, visible borders, and box shadows from formatted summaries in the Layout Builder title preview so the saved title band color shows through.
+
+## 2.0.17
+
+- Wrap the Layout Builder title preview summary inside the title band and use the saved title-band text color throughout the summary, including formatted text.
+
+## 2.0.16
+
+- Remove horizontal padding from all Full width sections on public pages and in the Layout Builder canvas. Blocks keep their own padding.
+
+## 2.0.15
+
+- Move the node's page tasks on the Layout Builder page from a list at the top of the canvas to the same docked bar at the bottom as view mode. It uses the theme's Page tasks markup, library, and More menu, marks Layout as the current page, and keeps Page feedback's badge markup.
+- Keep the bar clear of the settings sidebar, the off-canvas tray, and the phone Layout settings drawer, and keep the drawer from covering the bar.
+- Filter the title preview summary through its text format, so pasted markup renders instead of showing as escaped tags. The Meck page title component gains a filtered summary slot; the plain-text summary prop is unchanged.
+
+## 2.0.14
+
+- Show the node's primary local tasks and title/intro preview on the Layout Builder canvas above its sections at desktop and phone widths, using a form key the theme already treats as a canvas child.
+- Reflow Gin admin actions, forms, tables, and Layout Builder controls on phones. Keep the Save, Preview, Delete, and sidebar triggers inside the phone top bar, and keep the Published toggle's existing label available to assistive technology.
+- Restore navigation drawer contrast and use manual hyphenation in Gin and the canvas.
+- Give shade labels and swatches room in the editor and let full-width sections fill the canvas.
+
+## 2.0.13
+
+- Restore the full section grip hit area and keep Remove section on the inline chrome with Drupal's confirmation form.
+- Show the node's primary local tasks and title/intro preview inside the Layout Builder canvas above its sections.
+- Preview the saved title-band palette and full summary with manual hyphenation.
+
+## 2.0.12
+
+- Show labeled, dashed outlines on Meck regions when Gin's Preview Regions is on, including when core region info is absent.
+- Put the section grip, Configure Section, and Remove section on one row in the Layout Builder Plus canvas.
+
+## 2.0.11
+
+- Add Remove section to the Meck section bar and the Layout Builder Plus canvas. Both links open Drupal's confirmation form.
+- Keep the Meck section bar visible below 1024 pixels.
+- Give Layout Builder config trays a white background so labels, descriptions, and dropdowns stay readable.
+
+## 2.0.10
+
+- Open the phone Layout Builder settings drawer from either Meck or Gin across both sidebar and form arrangements.
+- Fit the Gin Layout Builder toolbar into two rows on phones and keep both preview labels readable.
+
+## 2.0.9
+
+- Open Layout Builder settings in a keyboard-accessible drawer below 1024 pixels.
+- Give canvas controls a white backing and readable blue text on saved section colors.
+- Add Meck section grab handles to the classic Layout tab and retain the keyboard Move section controls.
+
+## 2.0.8
+
+- Remove the purple background from shipped default layouts. Sections with a palette color keep their selected background and readable text.
+- Give contained sections 12% side margins on desktop and retain the phone gutter.
+- Restore missing Layout Builder Plus section indicators after Ajax canvas updates.
+
+## 2.0.7
+
+- Put Close layout in the keyboard tab order next to Save layout when the layout is clean. Changed layouts retain keyboard access to Save layout and Discard changes.
+
+## 2.0.6
+
+- Restore direct block drag and drop within and between regions and sections on the Layout Builder Plus canvas. Each block has a visible grab handle and a Move block link that opens the core off-canvas form.
+
+## 2.0.5
+
+- Show Add section, Add block, and Configure Section on the Layout Builder Plus canvas.
+- Update hook `10201` enables `lb_plus.settings:contextual_links` when Plus is installed and the setting is off. This restores the block pencil.
+- Filter eligible blocks by Meck section type, including Datum section aliases, and restrict the Card container's Cards region to card components. The www allowlists came from Layout Builder Restrictions. Datum supplied component categories and section IDs. The new filter adds per-section choices alongside existing restrictions.
+- Offer Close layout in the editor actions for unchanged layouts. It clears an identical temporary draft and returns to the entity view without saving or prompting for confirmation. Changed layouts retain Save and Discard changes, including with Gin's hide-discard setting enabled.
+
+## 2.0.4
+
+2.0.4 adds compatibility aliases for stored Datum section IDs so existing sections render without migrating content.
+
+## 2.0.3
+
+- Remove the hard runtime dependency on Layout Builder Plus. Its editor
+  tools remain available when Plus is installed.
+- Add Meck full width as a core Single Directory Component listed in Drupal
+  Canvas and shared by Layout Builder.
+- Add the one-, two-, three- and four-column sections as core Single Directory
+  Components listed in Drupal Canvas and shared by Layout Builder.
+- Add Card container as a core Single Directory Component listed in Drupal
+  Canvas and shared by Layout Builder.
+
+## 2.0.2
+
+- Add Meck page title as a core Single Directory Component listed in Drupal
+  Canvas and shared by the Layout Builder block and Meck node template.
+- Support optional summary, title visibility and Meck palette title band props.
+
+## 2.0.1
+
+- Resolve the shared spacing feed from the county site for this environment.
+
+
+## 2.0.0 – unreleased
+
+Built on Layout Builder Plus 3.6.13, Drupal 11 only.
+
+- Spacing is a setting (Appearance > Meck Layouts, with Export and Import
+  tabs and the automatic pull from www); inner spacing has its own scale;
+  every size is printed as a CSS custom property.
+- Block padding and background for every block in a Meck section, on the
+  smaller block scale, with the shared MeckNC Colors 1.1.3 picker (colors
+  and tints). "Content" and "Padding and background" tabs in block settings.
+- Meck section bar in the Layout Builder Plus editor: Move section up, Move
+  section down, Duplicate section, Export section to file. Meck tools in the
+  editing toolbar: Move up/down, Export sections, Import from file. The
+  Duplicate tool also offers Duplicate section.
+- Export page sections and Import sections from file (files only), with a
+  preview of what is added, matched, missing or skipped. Imports land in the
+  unsaved layout.
+- Upgrade from 1.0.0 in place (update 10200); saved sections keep working.
+
+## 1.0.0 – Nov. 16, 2026
+
+First release (Datum replacement, phase 1).
+
+- Six section layouts: Meck: Full width, One column, Two columns, Three
+  columns, Four columns, Card container. Token styled, palette colors only
+  (shared picker dialog), theme independent, columns stack on phones.
+- Six new content types: Meck Event, Facility, Global, News, Page, Service,
+  with the same fields as the originals and Meck sections as their Layout
+  Builder defaults (overrides allowed). The old types and pages are not
+  changed.
+- Meck: Page title block (the page H1).
+- Editorial workflow switch for the Meck types: `meck_layouts.settings
+  editorial_workflow`, default ON (the six Meck types use the Editorial
+  workflow like the originals); set it to 0 to take them out. Update 10101
+  applies the stored setting.
+- Shipped config has stable uuids and matches the site's config/default.

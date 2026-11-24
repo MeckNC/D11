@@ -1,0 +1,106 @@
+/**
+ * @file
+ * Editor styles: the repeater builder and Layout Builder notes.
+ */
+#drupal-off-canvas-wrapper .mk-builder,
+.mk-builder {
+  min-width: 0;
+  max-width: 100%;
+}
+#drupal-off-canvas-wrapper .mk-builder input[type="text"],
+#drupal-off-canvas-wrapper .mk-builder input[type="url"],
+#drupal-off-canvas-wrapper .mk-builder textarea,
+#drupal-off-canvas-wrapper .mk-builder select,
+.mk-builder input[type="text"],
+.mk-builder input[type="url"],
+.mk-builder select {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+#drupal-off-canvas-wrapper .mk-builder fieldset,
+#drupal-off-canvas-wrapper .mk-builder details {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.mk-builder__item,
+#drupal-off-canvas-wrapper .mk-builder__item {
+  margin: 0 0 1rem;
+  padding: 0.75rem;
+  border: 1px solid #a9aeb1;
+  border-left: 6px solid var(--meck-county-2020-purple, #211746);
+  border-radius: 4px;
+}
+.mk-builder__ops,
+#drupal-off-canvas-wrapper .mk-builder__ops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.mk-builder__ops .button,
+#drupal-off-canvas-wrapper .mk-builder__ops .button {
+  margin: 0;
+}
+.mk-builder__help,
+.mk-builder__hint,
+#drupal-off-canvas-wrapper .mk-builder__help,
+#drupal-off-canvas-wrapper .mk-builder__hint {
+  margin: 0.25rem 0 0.75rem;
+}
+.mk-builder__hint,
+#drupal-off-canvas-wrapper .mk-builder__hint {
+  padding: 0.25rem 0.5rem;
+  color: #1b1b1b;
+  border-left: 4px solid #8a5300;
+  background-color: #fff6e5;
+}
+.mk-builder__status:empty {
+  display: none;
+}
+.mk-editor-warning {
+  margin: 0 0 0.5rem;
+  padding: 0.5rem 0.75rem;
+  color: #1b1b1b;
+  border-left: 6px solid #8a5300;
+  background-color: #fff6e5;
+  font-size: 0.95rem;
+}
+.mk-builder__list,
+#drupal-off-canvas-wrapper .mk-builder__list {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  margin: 1rem 0;
+}
+#drupal-off-canvas-wrapper .mk-builder input[type="date"],
+#drupal-off-canvas-wrapper .mk-builder input[type="number"] {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+/* Rich text fields (CKEditor 5) in the narrow Layout Builder tray: keep
+   the editor inside the row; the toolbar wraps instead of overflowing. */
+.mk-builder .form-type--text-format,
+.mk-builder .text-format-wrapper,
+.mk-builder .ck.ck-editor {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.mk-builder .ck.ck-editor__main > .ck-editor__editable {
+  min-height: 8rem;
+}
+
+/* 1.1.2: deadlines are collapsible details; the summary shows the name and
+   the due date ("1. Property tax bill – Jan. 5, 2027"). */
+.mk-builder details.mk-builder__item > summary,
+#drupal-off-canvas-wrapper .mk-builder details.mk-builder__item > summary {
+  font-weight: 700;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.mk-builder details.mk-builder__item[open] > summary,
+#drupal-off-canvas-wrapper .mk-builder details.mk-builder__item[open] > summary {
+  margin-bottom: 0.5rem;
+}

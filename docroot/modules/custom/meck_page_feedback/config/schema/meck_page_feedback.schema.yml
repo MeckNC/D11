@@ -1,0 +1,93 @@
+meck_page_feedback.settings:
+  type: config_object
+  label: 'Page feedback settings'
+  mapping:
+    auto_enabled:
+      type: boolean
+      label: 'Add the widget to the bottom of pages automatically'
+    node_types:
+      type: sequence
+      label: 'Content types'
+      sequence:
+        type: string
+        label: 'Content type'
+    exclude_paths:
+      type: string
+      label: 'Paths to exclude'
+    question:
+      type: label
+      label: 'Question'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    button_color:
+      type: string
+      label: 'Button color'
+    text_size:
+      type: string
+      label: 'Text size'
+      constraints:
+        Choice:
+          - small
+          - medium
+          - large
+    contact_url:
+      type: string
+      label: 'Contact us link'
+    threshold:
+      type: integer
+      label: 'Needs review below this helpful %'
+    min_responses:
+      type: integer
+      label: 'Minimum responses before a page is flagged'
+    flood_limit:
+      type: integer
+      label: 'Responses allowed per visitor per hour'
+    purge_days:
+      type: integer
+      label: 'Delete responses older than this many days (0 keeps them)'
+    digest_enabled:
+      type: boolean
+      label: 'Send a weekly digest email'
+    digest_email:
+      type: string
+      label: 'Digest email address'
+
+block.settings.meck_page_feedback:
+  type: block_settings
+  label: 'Page feedback block'
+  mapping:
+    data:
+      type: mapping
+      label: 'Page feedback'
+      mapping:
+        heading:
+          type: label
+          label: 'Question'
+        heading_level:
+          type: string
+          label: 'Heading level'
+        heading_display:
+          type: string
+          label: 'Display heading style (empty, 1-6 or hidden)'
+        heading_highlight:
+          type: string
+          label: 'Highlight'
+        heading_center:
+          type: boolean
+          label: 'Text align center'
+        button_color:
+          type: string
+          label: 'Button color'
+        text_size:
+          type: string
+          label: 'Text size (empty: use the site-wide setting)'

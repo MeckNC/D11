@@ -1,0 +1,44 @@
+{#
+/**
+ * @file
+ * Header brand SDC (meck_uswds:meck_header_brand): the county seal, linked
+ * home. The only copy of this markup; templates/chrome/brand.html.twig
+ * includes it.
+ *
+ * Props:
+ * - href: Front page URL. Falls back to the front page path when empty
+ *   (Canvas).
+ * - seal_svg: Sanitized inline SVG (currentColor), or empty.
+ * - seal_src: Image URL when the logo is not inlined. Falls back to the
+ *   shipped seal when empty (Canvas).
+ * - color: "#rrggbb" seal color. Falls back to white when empty or not
+ *   "#rrggbb" (Canvas).
+ *
+ * Twig callers may pass `brand` ({seal_svg, seal_src, color} from
+ * _meck_uswds_brand()); when set, it wins over the flat props.
+ *
+ * The visible county title names the link when present. A seal-only link
+ * uses "Mecklenburg County" as its accessible name.
+ */
+#}
+{% if brand is not defined or brand is null %}
+  {% set brand = {
+    seal_svg: seal_svg ?? null,
+    seal_src: seal_src ?: file_url('themes/custom/meck_uswds/images/mecknc-seal.svg'),
+    color: color is not empty and color matches '/^#[0-9a-fA-F]{6}$/' ? color : '#ffffff',
+  } %}
+  {% set href = href ?: path('<front>') %}
+{% endif %}
+<a class="meck-brand" href="{{ href }}" rel="home" style="--meck-seal-color: {{ brand.color }}">
+  {% if brand.seal_svg %}
+    <span class="meck-brand__seal" aria-hidden="true">{{ brand.seal_svg }}</span>
+    {% if not show_county_title %}
+      <span class="visually-hidden">{{ 'Mecklenburg County'|t }}</span>
+    {% endif %}
+  {% else %}
+    <img class="meck-brand__seal" src="{{ brand.seal_src }}" alt="{{ show_county_title ? '' : 'Mecklenburg County'|t }}">
+  {% endif %}
+  {% if show_county_title %}
+    <span class="meck-brand__title meck-header__title">MeckNC.gov</span>
+  {% endif %}
+</a>

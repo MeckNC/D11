@@ -1,0 +1,59 @@
+.icon-text {
+  text-align: center;
+  width: 100%;
+
+  &--content {
+    display: flex;
+    margin: auto;
+    justify-content: center;
+    height: 100%;
+
+    a {
+      text-decoration: none;
+      width: 100%;
+    }
+
+    .meckco-highlight {
+      @include highlight-above($width: 80%, $height: 3px, $gap: px-to-rem(28));
+
+      &:before {
+        width: 40px;
+        border-radius: px-to-rem(12);
+        margin-top: px-to-rem(18);
+      }
+    }
+  }
+
+  &__card {
+    box-shadow: 0px 3px 6px #00000015;
+    border: 2px solid #d2d2d6;
+    border-radius: 14px;
+    height: 100%;
+
+    &-icon {
+      margin-top: px-to-rem(16);
+
+      svg {
+        width: px-to-rem(32);
+        height: px-to-rem(32);
+      }
+    }
+
+    &-body {
+      color: $theme-color-primary;
+      letter-spacing: 0.14px;
+      font-size: px-to-rem(14);
+      line-height: px-to-rem(16);
+      font-family: "Lato";
+      margin-right: px-to-rem(16);
+      margin-left: px-to-rem(16);
+      margin-top: px-to-rem(24) !important;
+      padding: px-to-rem(16);
+      font-weight: font-weight('bold');
+    }
+
+    @include at-media-max("desktop") {
+      margin: auto;
+    }
+  }
+}

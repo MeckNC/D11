@@ -1,0 +1,8 @@
+{% extends '@templates/section/one/_one.twig' %}
+
+{% block column_one_content %}
+  {% if align is not defined %}
+    {% set align = 'right' %}
+  {% endif %}
+  {% include '@molecules/social-media-icons/social-media-icons.twig' %}
+{% endblock %}

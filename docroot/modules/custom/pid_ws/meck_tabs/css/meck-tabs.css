@@ -1,0 +1,445 @@
+/**
+ * Meck Tabbed (meck_tabs 1.2.0), modern style (tabs-modern-reference-20261118).
+ *
+ * MeckNC Colors only. Every color is a --mt-* variable whose default is a
+ * --meck-* palette token with the installed palette hex as fallback (no
+ * other hex values):
+ * - heading County 2020 Teal (editor setting); the section paints no
+ *   background (as in 1.1.0);
+ * - tabs: plain text; selected County 2020 Logo Blue (navy) and bold with
+ *   the accent underline; others County 2020 Dark Grey (6.99:1);
+ * - thin rule under the row: County 2020 Cool Grey;
+ * - accent (editor setting, default County 2020 Teal): selected underline
+ *   and View all link (and, as in 1.1.0, the focus ring and heading bar).
+ * - Panel content is styled exactly as in 1.1.0 (nothing here targets the
+ *   components inside a panel).
+ * Colors an editor changes come in as inline variables (contrast-checked).
+ */
+/*
+ * No layout shift while the theme's web fonts load: until Merriweather and
+ * Lato arrive, the heading and tab text use local Times/Arial-class faces
+ * resized to their metrics (size-adjust and ascent/descent overrides
+ * measured from Merriweather 700 against Liberation Serif, Times' metric
+ * twin, and Lato 400/700 against Liberation Sans, Arial's metric twin; the
+ * Lato values are the ones meck_hero_search uses). So the heading does not
+ * re-wrap and the tabs do not move when the fonts arrive.
+ */
+@font-face {
+  font-family: "Meck Tabs Merriweather Fallback";
+  font-style: normal;
+  font-weight: 700;
+  src: local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"), local("Liberation Serif Bold"), local("LiberationSerif-Bold"), local("Tinos Bold"), local("Times Bold");
+  size-adjust: 114.88%;
+  ascent-override: 85.65%;
+  descent-override: 23.76%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Meck Tabs Lato Fallback";
+  font-style: normal;
+  font-weight: 400;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo"), local("Helvetica");
+  size-adjust: 97.19%;
+  ascent-override: 101.56%;
+  descent-override: 21.92%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Meck Tabs Lato Fallback";
+  font-style: normal;
+  font-weight: 700;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Arimo Bold"), local("Helvetica Bold");
+  size-adjust: 92.42%;
+  ascent-override: 106.79%;
+  descent-override: 23.05%;
+  line-gap-override: 0%;
+}
+
+.meck-tabs {
+  --mt-head: var(--meck-county-2020-teal, #00768a);
+  --mt-accent: var(--meck-county-2020-teal, #00768a);
+  --mt-navy: var(--meck-county-2020-logo-blue, #001e62);
+  --mt-muted: var(--meck-county-2020-dark-grey, #5d594d);
+  --mt-rule: var(--meck-county-2020-cool-grey, #a1a1a4);
+  --mt-ink: var(--meck-county-2020-black, #333333);
+  --mt-bg: var(--meck-county-2020-white, #ffffff);
+  color: var(--mt-ink);
+  margin: 0 0 3rem;
+}
+
+.meck-tabs :is(.meck-tabs__intro, .meck-tabs__tab, .meck-tabs__panelintro, .meck-tabs__more, .meck-tabs__empty) {
+  font-family: var(--meck-font-lato, Lato), "Meck Tabs Lato Fallback", source-sans-pro, sans-serif;
+}
+
+.meck-tabs .meck-tabs__more .visually-hidden {
+  position: absolute !important;
+  overflow: hidden;
+  clip: rect(1px, 1px, 1px, 1px);
+  width: 1px;
+  height: 1px;
+  word-wrap: normal;
+}
+
+.meck-tabs__head {
+  margin-bottom: 1.5rem;
+}
+
+.meck-tabs .meck-tabs__heading {
+  margin: 0;
+  color: var(--mt-head);
+  font-family: "Merriweather Web", "Meck Tabs Merriweather Fallback", Georgia, Cambria, "Times New Roman", Times, serif;
+  font-size: 2.5rem;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.meck-tabs .meck-tabs__heading::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--mt-accent);
+  margin-top: 10px;
+}
+
+.meck-tabs__intro {
+  margin: 1rem 0 0;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  max-width: 48rem;
+}
+
+/* Tab row: plain text tabs, thin gray rule, View all at the right. */
+.meck-tabs__bar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0 24px;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--mt-rule);
+}
+
+.meck-tabs__tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 32px;
+  min-width: 0;
+}
+
+.meck-tabs .meck-tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  min-height: 48px;
+  min-width: 24px;
+  margin-bottom: -1px;
+  padding: 10px 4px 10px;
+  border: 0;
+  border-bottom: 4px solid transparent;
+  background: none;
+  color: var(--mt-muted);
+  font-size: 1.375rem;
+  line-height: 1.2;
+  font-weight: 400;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Reserve the bold width so the row never moves when a tab is selected. */
+.meck-tabs__label {
+  display: inline-grid;
+}
+
+.meck-tabs__label::after {
+  content: attr(data-label);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 700;
+  speak: never;
+}
+
+.meck-tabs .meck-tabs__tab:hover .meck-tabs__label {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.meck-tabs .meck-tabs__tab[aria-selected="true"] {
+  color: var(--mt-navy);
+  font-weight: 700;
+  border-bottom-color: var(--mt-accent);
+}
+
+.meck-tabs__icon {
+  flex: 0 0 auto;
+  font-size: 1.125rem;
+}
+
+.meck-tabs__more-wrap {
+  display: flex;
+  margin-left: auto;
+}
+
+.meck-tabs .meck-tabs__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 0 14px;
+  color: var(--mt-accent);
+  font-size: 1.375rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.meck-tabs .meck-tabs__more:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Arrow (decorative), drawn in the link color. */
+.meck-tabs .meck-tabs__arrow {
+  flex: 0 0 auto;
+  width: 1.1em;
+  height: 1em;
+  background-color: currentcolor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 16'%3E%3Cpath fill='black' d='M10.3 1.3 11.7 0 18 8l-6.3 8-1.4-1.3L14.9 9H0V7h14.9z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 16'%3E%3Cpath fill='black' d='M10.3 1.3 11.7 0 18 8l-6.3 8-1.4-1.3L14.9 9H0V7h14.9z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+@media (forced-colors: active) {
+  .meck-tabs .meck-tabs__arrow {
+    background-color: LinkText;
+  }
+}
+
+.meck-tabs .meck-tabs__more[hidden] {
+  display: none;
+}
+
+/*
+ * Visible focus ring (accent, at least 3:1 on white). Also on :focus so a
+ * theme's own [href]:focus ring (USWDS blue, not a palette color) never
+ * shows here. Nothing in the component overlaps it (2.4.11).
+ */
+.meck-tabs .meck-tabs__tab:focus,
+.meck-tabs .meck-tabs__tab:focus-visible,
+.meck-tabs .meck-tabs__panel:focus,
+.meck-tabs .meck-tabs__panel:focus-visible,
+.meck-tabs .meck-tabs__more:focus,
+.meck-tabs .meck-tabs__more:focus-visible {
+  outline: 3px solid var(--mt-accent);
+  outline-offset: 3px;
+}
+
+.meck-tabs .meck-tabs__tab:focus,
+.meck-tabs .meck-tabs__tab:focus-visible {
+  outline-offset: -3px;
+}
+
+.meck-tabs .meck-tabs__tab:focus:not(:focus-visible),
+.meck-tabs .meck-tabs__more:focus:not(:focus-visible) {
+  outline: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .meck-tabs .meck-tabs__tab {
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+}
+
+/*
+ * Panels share one grid cell: the section always has the height of the
+ * tallest panel, so switching tabs never moves anything below it (CLS 0).
+ * Hidden panels keep their space but are invisible and out of the
+ * accessibility tree and the tab order (visibility: hidden).
+ */
+.meck-tabs__panels {
+  display: grid;
+}
+
+.meck-tabs__panel {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.meck-tabs .meck-tabs__panel[hidden] {
+  display: block;
+  visibility: hidden;
+}
+
+.meck-tabs__panelhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 1.5rem;
+}
+
+.meck-tabs__panelintro {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+
+.meck-tabs__items {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.meck-tabs__item > :last-child {
+  margin-bottom: 0;
+}
+
+.meck-tabs__empty {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+/* Phone. */
+@media (max-width: 600px) {
+  .meck-tabs .meck-tabs__heading {
+    font-size: 1.875rem;
+    line-height: 1.27;
+  }
+
+  .meck-tabs__panelhead {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .meck-tabs__panelintro {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  /* The rule sits under the tabs; View all goes on its own line below. */
+  .meck-tabs__bar {
+    flex-direction: column;
+    align-items: stretch;
+    border-bottom: 0;
+  }
+
+  .meck-tabs__tablist {
+    border-bottom: 1px solid var(--mt-rule);
+  }
+
+  .meck-tabs__more-wrap {
+    margin-left: 0;
+  }
+
+  .meck-tabs .meck-tabs__more {
+    padding: 10px 0;
+    font-size: 1.125rem;
+  }
+
+  .meck-tabs .meck-tabs__tab {
+    font-size: 1.125rem;
+  }
+
+  /* Swipe (default): one scrolling row with a fade and arrow hint. */
+  /*
+   * contain: the row scrolls inside itself; its tabs (with icons) never
+   * widen the section or the page (reflow at 320 px and 200% zoom).
+   */
+  .meck-tabs--swipe .meck-tabs__tablist {
+    contain: inline-size;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 24px;
+    padding: 0 4px;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 48px;
+    scrollbar-width: none;
+  }
+
+  .meck-tabs--swipe .meck-tabs__tablist::-webkit-scrollbar {
+    display: none;
+  }
+
+  .meck-tabs--swipe .meck-tabs__tab {
+    scroll-snap-align: start;
+  }
+
+  /* Scroll cue (decorative): shown at the edge(s) where tabs are hidden. */
+  .meck-tabs--swipe .meck-tabs__bar::before,
+  .meck-tabs--swipe .meck-tabs__bar::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    width: 40px;
+    height: 48px;
+    color: var(--mt-accent);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .meck-tabs--swipe .meck-tabs__bar::before {
+    left: 0;
+    justify-content: flex-start;
+    padding-left: 2px;
+    background: linear-gradient(90deg, var(--mt-bg) 55%, transparent);
+  }
+
+  .meck-tabs--swipe .meck-tabs__bar::after {
+    right: 0;
+    justify-content: flex-end;
+    padding-right: 2px;
+    background: linear-gradient(270deg, var(--mt-bg) 55%, transparent);
+  }
+
+  .meck-tabs--swipe .meck-tabs__bar[data-more-left]::before {
+    content: "\2039";
+    opacity: 1;
+  }
+
+  .meck-tabs--swipe .meck-tabs__bar[data-more-right]::after {
+    content: "\203A";
+    opacity: 1;
+  }
+
+  /* Stack: the tabs become a stacked list, accent bar at the left. */
+  .meck-tabs--stack .meck-tabs__tablist {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+
+  .meck-tabs--stack .meck-tabs__tab {
+    width: 100%;
+    margin-bottom: 0;
+    padding: 10px 12px;
+    border-bottom: 0;
+    border-left: 4px solid transparent;
+    white-space: normal;
+  }
+
+  .meck-tabs--stack .meck-tabs__tab[aria-selected="true"] {
+    border-left-color: var(--mt-accent);
+  }
+}
+
+@media (forced-colors: active) {
+  .meck-tabs .meck-tabs__tab[aria-selected="true"] {
+    border-bottom-color: Highlight;
+  }
+
+  .meck-tabs--stack .meck-tabs__tab[aria-selected="true"] {
+    border-left-color: Highlight;
+  }
+}

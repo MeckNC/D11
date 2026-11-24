@@ -1,0 +1,233 @@
+// Primary colors
+$meckco-primary-color-teal: color('accent-cool');
+$meckco-primary-color-purple: color('primary');
+$meckco-primary-color-poppy-red-adjusted: color('secondary');
+$meckco-primary-color-poppy-red: color('secondary-light');
+
+// Text colors
+$meckco-text-color: #333333; // black
+$meckco-text-color-adjusted: #5d594d; // adjusted cool gray
+
+// Secondary colors
+$meckco-secondary-color-cool-gray: #a1a1a4;
+$meckco-secondary-color-gold: #c1962e;
+$meckco-secondary-color-blue: #5aa3d2;
+$meckco-secondary-color-green: #b0d239;
+$meckco-secondary-color-logo-blue: #001e62;
+
+// Gradient colors
+$meckco-gradient-color-teal: linear-gradient(59deg, $meckco-primary-color-teal 0%, #53B7d9 100%);
+$meckco-gradient-color-gray: linear-gradient(59deg, #5d594d 0%, #9b9b9d 100%);
+$meckco-gradient-color-purple: linear-gradient(59deg, $meckco-primary-color-purple 0%, #7e4999 100%);
+$meckco-gradient-color-purple-footer: linear-gradient(32deg, $meckco-primary-color-purple 0%, #7e4999 100%);
+$meckco-gradient-color-red: linear-gradient(59deg, $meckco-primary-color-poppy-red 0%, #ed1a85 100%);
+$meckco-gradient-color-gold: linear-gradient(59deg, #5d594d 0%, #bf942f 100%);
+$meckco-gradient-color-green: linear-gradient(59deg, #22582B 0%, $meckco-secondary-color-green 100%);
+$meckco-gradient-color-blue: linear-gradient(59deg, #4251A3 0%, $meckco-secondary-color-blue 100%);
+
+// Background colors light
+$bg-meckco-color-overlay-gray: #f5f5f6;
+$bg-meckco-color-faded-purple: #f5f5fa;
+
+// Other colors;
+$meckco-disabled-color: color("disabled");
+$meckco-border-color-gray: #c9c9c9;
+
+// Use colors below for specific UI elements
+// Header colors
+$meckco-color-header: $meckco-primary-color-purple;
+$meckco-color-header-dark-bg: white;
+
+// Text colors
+$meckco-color-text: $meckco-text-color;
+$meckco-color-text-adjusted: $meckco-text-color-adjusted;
+$meckco-color-text-dark-bg: white;
+$meckco-color-text-eyebrow: $meckco-primary-color-poppy-red-adjusted;
+
+// Links colors
+$meckco-color-link-main: $theme-link-color;
+$meckco-color-link-title: $meckco-primary-color-purple;
+
+// Titles color bar
+$meckco-color-title-bar-green: $meckco-secondary-color-green;
+$meckco-color-title-bar-blue: $meckco-secondary-color-blue;
+$meckco-color-title-bar-gold: $meckco-secondary-color-gold;
+
+// Border color
+$semi-white-border: (1px solid rgba(255, 255, 255, .5));
+
+// Lists of bg colors
+$meckco-bg-colors-dark: '.bg-meckco-primary-color-teal', '.bg-meckco-primary-color-poppy-red', '.bg-meckco-primary-color-poppy-red-adjusted', '.bg-meckco-primary-color-purple',
+'.bg-meckco-secondary-color-logo-blue', '.bg-meckco-secondary-color-gold', '.bg-meckco-secondary-color-blue', '.bg-meckco-secondary-color-green', '.bg-meckco-gradient-color-teal',
+'.bg-meckco-gradient-color-gray', '.bg-meckco-gradient-color-purple', '.bg-meckco-gradient-color-red', '.bg-meckco-gradient-color-gold', '.bg-meckco-gradient-color-green',
+'.bg-meckco-gradient-color-blue', '.bg-meckco-gradient-color-purple-footer';
+
+$meckco-bg-colors-light: '.bg-meckco-color-white', '.bg-meckco-color-faded-purple', '.bg-meckco-color-overlay-gray', '.bg-meckco-secondary-color-cool-gray';
+$meckco-bg-colors-all: join($meckco-bg-colors-light, $meckco-bg-colors-dark, $separator: auto, $bracketed: auto);
+
+@each $color in $meckco-bg-colors-dark {
+  #{$color} {
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    li,
+    p,
+    a,
+    a:hover,
+    a:focus,
+    a:visited,
+    a:active,
+    span,
+    label,
+    button.meckco-show-more-button {
+      color: $meckco-color-text-dark-bg;
+    }
+  }
+}
+
+@each $color in $meckco-bg-colors-light {
+  #{$color} {
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      color: $meckco-color-header;
+    }
+
+    a.usa-button--secondary,
+    button.usa-button--secondary {
+      color: $meckco-color-text-dark-bg;
+    }
+
+    li,
+    p,
+    span,
+    label {
+      color: $meckco-color-text;
+    }
+
+    a > span {
+      color: $meckco-color-link-main;
+    }
+  }
+}
+
+.bg-meckco-primary-color-poppy-red {
+  color: $meckco-color-text;
+  background-color: $meckco-primary-color-poppy-red;
+}
+
+.bg-meckco-primary-color-purple  {
+  background-color: $meckco-primary-color-purple;
+}
+
+.bg-meckco-primary-color-teal {
+  background-color: $meckco-primary-color-teal;
+}
+
+.bg-meckco-primary-color-poppy-red-adjusted {
+  background-color: $meckco-primary-color-poppy-red-adjusted;
+}
+
+.bg-meckco-secondary-color-logo-blue {
+  background-color: $meckco-secondary-color-logo-blue;
+}
+
+.bg-meckco-secondary-color-blue {
+  background-color: $meckco-secondary-color-blue;
+}
+
+.bg-meckco-secondary-color-cool-gray {
+  background-color: $meckco-secondary-color-cool-gray;
+}
+
+.bg-meckco-secondary-color-gold {
+  background-color: $meckco-secondary-color-gold;
+}
+
+.bg-meckco-secondary-color-green {
+  background-color: $meckco-secondary-color-green;
+}
+
+.bg-meckco-gradient-color-teal {
+  background: $meckco-gradient-color-teal;
+}
+
+.bg-meckco-gradient-color-gray {
+  background: $meckco-gradient-color-gray;
+}
+
+.bg-meckco-gradient-color-purple {
+  background: $meckco-gradient-color-purple;
+}
+
+.bg-meckco-gradient-color-purple-footer {
+  background: $meckco-gradient-color-purple-footer;
+}
+
+.bg-meckco-gradient-color-red {
+  background: $meckco-gradient-color-red;
+}
+
+.bg-meckco-gradient-color-gold {
+  background: $meckco-gradient-color-gold;
+}
+
+.bg-meckco-gradient-color-green {
+  background: $meckco-gradient-color-green;
+}
+
+.bg-meckco-gradient-color-blue {
+  background: $meckco-gradient-color-blue;
+}
+
+.bg-meckco-color-white {
+  background-color: #ffffff;
+}
+
+.bg-meckco-color-overlay-gray {
+  background-color: $bg-meckco-color-overlay-gray;
+}
+
+.bg-meckco-color-faded-purple {
+  background-color: $bg-meckco-color-faded-purple;
+}
+
+.story-color-group {
+  .datum-placeholder {
+    margin-bottom: .75rem;
+    margin-top: .75rem;
+    padding: 3rem 0.75rem;
+    text-align: center;
+  }
+}
+
+// Filter for svg files
+@mixin svg-img-filter--white {
+  filter: brightness(0) invert(1);
+}
+
+@mixin svg-img-filter--poppy-red {
+  filter: invert(42%) sepia(82%) saturate(6703%) hue-rotate(350deg) brightness(99%) contrast(87%);
+}
+
+@mixin svg-img-filter--cool-light {
+  filter: invert(30%) sepia(60%) saturate(1918%) hue-rotate(161deg) brightness(91%) contrast(101%);
+}
+
+@mixin svg-img-filter--teal {
+  filter: invert(30%) sepia(96%) saturate(635%) hue-rotate(147deg) brightness(97%) contrast(102%);
+}
+
+@mixin svg-img-filter--purple {
+  filter: invert(12%) sepia(50%) saturate(1452%) hue-rotate(224deg) brightness(91%) contrast(103%);
+}
+
+@mixin svg-img-filter--cool-light {
+  filter: invert(30%) sepia(60%) saturate(1918%) hue-rotate(161deg) brightness(91%) contrast(101%);
+}

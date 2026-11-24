@@ -1,0 +1,10 @@
+meck_page_feedback.report:
+  title: 'Page feedback'
+  description: 'Responses from the "Was this page helpful?" widget, by page, with comments and CSV export.'
+  route_name: meck_page_feedback.report
+  parent: system.admin_reports
+meck_page_feedback.settings:
+  title: 'Page feedback'
+  description: 'Where the "Was this page helpful?" widget shows, review threshold, retention and the weekly digest.'
+  route_name: meck_page_feedback.settings
+  parent: system.admin_config_content

@@ -1,0 +1,135 @@
+block.settings.maq_current:
+  type: block_settings
+  label: 'Current AQI indicator'
+  mapping:
+    heading:
+      type: label
+      label: Heading
+    heading_level:
+      type: string
+      label: 'Heading level (2-6)'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    display_style:
+      type: string
+      label: 'Display style'
+    intro:
+      type: text
+      label: 'Explanatory text'
+block.settings.maq_stations:
+  type: block_settings
+  label: 'Monitoring-site AQI'
+  mapping:
+    heading:
+      type: label
+      label: Heading
+    heading_level:
+      type: string
+      label: 'Heading level (2-6)'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    display_style:
+      type: string
+      label: 'Display style'
+block.settings.maq_weather:
+  type: block_settings
+  label: 'Meteorological data'
+  mapping:
+    heading:
+      type: label
+      label: Heading
+    heading_level:
+      type: string
+      label: 'Heading level (2-6)'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    display_style:
+      type: string
+      label: 'Display style'
+block.settings.maq_camera:
+  type: block_settings
+  label: 'Visibility camera'
+  mapping:
+    heading:
+      type: label
+      label: Heading
+    heading_level:
+      type: string
+      label: 'Heading level (2-6)'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    display_style:
+      type: string
+      label: 'Display style'
+block.settings.maq_map:
+  type: block_settings
+  label: 'Air quality station map'
+  mapping:
+    heading:
+      type: label
+      label: Heading
+    heading_level:
+      type: string
+      label: 'Heading level (2-6)'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    display_style:
+      type: string
+      label: 'Display style'
+block.settings.maq_recent:
+  type: block_settings
+  label: 'Recent AQI calendar and Highest Daily AQIs'
+  mapping:
+    heading:
+      type: label
+      label: Heading
+    heading_level:
+      type: string
+      label: 'Heading level (2-6)'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    display_style:
+      type: string
+      label: 'Display style'

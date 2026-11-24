@@ -1,0 +1,39 @@
+{% extends "@templates/section/card-container/_card-container.twig" %}
+{% set mainContainer = {
+  width: '12',
+} %}
+{% set desktopDisplay = {
+  displayType: 'grid',
+  numberOfColumns: 4,
+  cardSpacing: '13',
+} %}
+{% set mobileDisplay = {
+  displayType: 'grid',
+  numberOfColumns: 1,
+  cardSpacing: '13',
+} %}
+
+{% block row_two_content %}
+  {{ attach_library('meck/card-js') }}
+  <ul class="row-two-region grid-row meckco-card-group">
+    {% for item in items %}
+      <li class="meckco-card">
+        {% if display_images %}
+          {% include '@molecules/news-with-image/card-event-with-image.twig' with
+            {
+              item: item,
+              display_addres: display_address
+            }
+          %}
+        {% else %}
+          {% include '@molecules/card-event-simple/card-event-simple.twig' with
+            {
+              item: item,
+              display_addres: display_address
+            }
+          %}
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% endblock %}

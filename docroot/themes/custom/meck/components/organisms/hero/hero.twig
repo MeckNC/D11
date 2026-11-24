@@ -1,0 +1,27 @@
+{% extends '@templates/section/one/_one.twig' %}
+
+{% block column_one_content %}
+  <section class="usa-hero">
+    {% block image %}
+      {% set image = (image and image.0) ? image|merge({rendered: image.0}) : image %}
+      {% include '@atoms/image/responsive-image.twig' with image only %}
+    {% endblock %}
+    <div class="usa-hero__callout meckco-hero__callout">
+      {% include '@atoms/subheading/subheading.twig' with {heading: heading|default('1'), displayHeading: displayHeading|default('2'), text: title, classNames: 'usa-hero__heading'} only %}
+      {% include '@atoms/text/text.twig' with {text: text} only %}
+
+      <ul class="usa-button-group ">
+        {% if primaryLink %}
+          <li class="usa-button-group__item">
+            {% include '@atoms/link/button-link/button-link.twig' with {link: primaryLink.link, target: primaryLink.target, buttonStyle: 'secondary'} only %}
+          </li>
+        {% endif %}
+        {% if secondaryLink %}
+          <li class="usa-button-group__item">
+            {% include '@atoms/link/button-link/button-link.twig' with {link: secondaryLink.link, target: secondaryLink.target, buttonStyle: 'outline'} only %}
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </section>
+{% endblock %}

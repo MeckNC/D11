@@ -1,0 +1,6 @@
+{
+  "error": true,
+  "response_code": 401,
+  "error_message": "Unauthorized",
+  "stack_trace": null
+}

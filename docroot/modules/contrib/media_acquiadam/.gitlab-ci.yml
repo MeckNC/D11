@@ -1,0 +1,39 @@
+include:
+  - project: $_GITLAB_TEMPLATES_REPO
+    ref: $_GITLAB_TEMPLATES_REF
+    file:
+      - '/includes/include.drupalci.main.yml'
+      - '/includes/include.drupalci.variables.yml'
+      - '/includes/include.drupalci.workflows.yml'
+
+
+################
+# Create separate job for Drupal 9 testing.
+################
+composer-drupal-core-9:
+  extends: .composer-base
+  allow_failure: true
+  variables:
+    DRUPAL_CORE: ^9.5
+    PHP_VERSION: "8.1"
+    _TARGET_PHP_IMAGE_VARIANT: 'apache'
+
+phpunit-drupal-core-9:
+  needs:
+    - composer-drupal-core-9
+  extends: .phpunit-base
+  # @todo set allow_failure to false post security fix releases for twig.
+  allow_failure: true
+  stage: test
+  variables:
+    _TARGET_PHP_IMAGE_VARIANT: "apache"
+
+################
+# Drupal Current, previous and Next version testing.
+################
+variables:
+  OPT_IN_TEST_CURRENT: 1
+  OPT_IN_TEST_PREVIOUS_MAJOR: 1
+  OPT_IN_TEST_PREVIOUS_MINOR: 1
+  OPT_IN_TEST_NEXT_MINOR: 1
+  OPT_IN_TEST_NEXT_MAJOR: 1

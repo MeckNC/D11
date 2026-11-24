@@ -1,0 +1,38 @@
+<div class="two-column-links">
+  <div class="grid-container">
+    <div class="grid-row">
+      <div class="desktop:grid-col-5 mobile:grid-col-12 two-column-links--left">
+        <div class="two-column-links--left_header">
+          {% include '@atoms/subheading/subheading.twig' with {heading: left.heading|default('2'), displayHeading: left.displayHeading|default('4'), text: left.title} only %}
+          <hr>
+        </div>
+        <ul class="two-column-links--left_links usa-list usa-list--unstyled">
+          {% for value in left.links %}
+            <li class="two-column-links--left_link">
+              {% include '@atoms/link/link.twig' with value.link only %}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="desktop:grid-col-2 mobile:grid-col-12 two-column-links--image">
+        {% if image %}
+          {% set image = image.0 ? image|merge({rendered: image.0}) : image %}
+          {% include '@atoms/image/image.twig' with image only %}
+        {% endif %}
+      </div>
+      <div class="desktop:grid-col-5 mobile:grid-col-12 two-column-links--right">
+        <div class="two-column-links--right_header">
+          {% include '@atoms/subheading/subheading.twig' with {heading: right.heading|default('2'), displayHeading: right.displayHeading|default('4'), text: right.title} only %}
+          <hr>
+        </div>
+        <ul class="two-column-links--right_links usa-list usa-list--unstyled">
+          {% for key,value in right.links %}
+            <li class="two-column-links--right_link">
+              {% include '@atoms/link/link.twig' with value.link only %}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

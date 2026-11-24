@@ -1,0 +1,77 @@
+/**
+ * @file
+ * The DAM image picker in the block form. Fits the narrow
+ * Layout Builder sidebar.
+ */
+.dam-picker__table {
+  width: 100%;
+  margin-block: 0.5rem;
+}
+.dam-picker__table td {
+  vertical-align: top;
+}
+.dam-picker__thumb {
+  display: block;
+  width: 6rem;
+  height: 6rem;
+  max-width: none;
+  object-fit: cover;
+  border-radius: 0.25rem;
+}
+.dam-picker__name {
+  margin: 0 0 0.5rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.dam-picker__warning {
+  margin: 0 0 0.5rem;
+  padding: 0.25rem 0.5rem;
+  border-inline-start: 4px solid #8a6100;
+  background: #fff4d6;
+  color: #333;
+}
+.dam-picker__details .form-item,
+.dam-picker__table .form-item {
+  margin-block: 0 0.5rem;
+}
+.dam-picker__table input.form-text {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.dam-picker__status {
+  margin-block: 0.25rem;
+}
+/* The off-canvas tray resets styles with an ID selector; match it. */
+#drupal-off-canvas-wrapper .dam-picker__thumb {
+  width: 4.5rem;
+  height: 4.5rem;
+}
+#drupal-off-canvas-wrapper .dam-picker__table td {
+  padding: 0.5rem 0.25rem;
+}
+/* Core's off-canvas grey button (#f5f5f5 on #777) is 4.3:1; darken it. */
+#drupal-off-canvas-wrapper .dam-picker__remove,
+#drupal-off-canvas-wrapper .dam-picker [data-drupal-selector$="entity-browser-open-modal"] {
+  background-color: #595959;
+  color: #fff;
+}
+#drupal-off-canvas-wrapper .dam-picker__remove:hover,
+#drupal-off-canvas-wrapper .dam-picker__remove:focus,
+#drupal-off-canvas-wrapper .dam-picker [data-drupal-selector$="entity-browser-open-modal"]:hover,
+#drupal-off-canvas-wrapper .dam-picker [data-drupal-selector$="entity-browser-open-modal"]:focus {
+  background-color: #333;
+  color: #fff;
+}
+/* Keep the drag handle and thumbnail together and clear of the details. */
+.dam-picker__table td:first-child {
+  white-space: nowrap;
+}
+#drupal-off-canvas-wrapper .dam-picker__table td:first-child {
+  width: 6.5rem;
+  min-width: 6.5rem;
+}
+#drupal-off-canvas-wrapper .dam-picker__table td:first-child .dam-picker__thumb {
+  display: inline-block;
+  vertical-align: top;
+}

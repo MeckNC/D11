@@ -1,0 +1,23 @@
+How to add and update the League schedule and standings component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add a League schedule and standings block to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type League schedule in the filter box, and pick League schedule and standings.
+
+3. Title and intro
+Title and intro is already open. This example uses the title Example league standings. If you leave the title empty, the block uses the league name. Keep the heading level at H 2. Sub-headings like Standings and Schedule go one level down. Admin label is for editors only, and it stays at League schedule and standings.
+
+4. Pick the league and what to show
+Start typing the league name and pick it from the list. Draft leagues show only to staff until they're published. You can show standings and the schedule, or just one of them. Leave the Updated line and the team filter on, so visitors can find one team in the schedule. Teams, scores, and the schedule itself are managed under Athletics, not in this form.
+
+5. Add the block to the page
+Collapsible and Hide this component from visitors stay at their defaults. When you're done, choose Add block, and check the preview. The schedule appears on the layout, with a team filter and the list of weeks.
+
+6. Save
+Then choose Save. Saving doesn't publish the page.
+
+7. Check the result
+Now view the page. Here's the heading, the soccer season line, the Updated line, and the standings. The schedule has a team filter. This example narrows to 5 games for the Huntersville Hawks, then returns to all 15 games. That's it. Your League schedule and standings block is ready.
+

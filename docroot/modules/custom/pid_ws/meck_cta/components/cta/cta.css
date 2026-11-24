@@ -1,0 +1,264 @@
+/**
+ * CTA cards (meck_cta 1.0.0). Theme independent: every color is a --mcta-*
+ * variable whose value is a MeckNC Colors palette token with its installed
+ * hex as the fallback. The block prints each card's picks in its style
+ * attribute; the values below are the defaults (White card, Light Orange
+ * Darker trim and button, County 2020 Black text).
+ *
+ * Width: the component fills the Layout Builder region it is placed in.
+ * meck_component_base adds the 1rem side gutter on phones and tablets
+ * (.meck-gutter); from 64em up the component keeps its own 0.75rem side
+ * margin, and a 1.5rem top and bottom margin at every width.
+ * Columns: 1, 2 or 3, decided by the region's own width (container queries),
+ * so 3 columns in a narrow region become 2 or 1, and phones always get 1.
+ * Equal-height cards per row (grid stretch), buttons pushed to the bottom.
+ *
+ * No layout shift: no script; the icon badge has a fixed size before and
+ * after the self-hosted icon font arrives (font-display: swap); while the theme's Lato web
+ * font loads, text uses a local Arial-class face resized to Lato's metrics
+ * (meck_hero_search's ascent/descent overrides; size-adjust re-measured on
+ * CTA-style headings and button text: Lato 400 / 700 against Liberation Sans,
+ * mean width error under 0.3%), so text does not re-wrap when Lato arrives.
+ */
+@font-face {
+  font-family: "Meck CTA Lato Fallback";
+  font-style: normal;
+  font-weight: 400;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo"), local("Helvetica");
+  size-adjust: 98.03%;
+  ascent-override: 101.56%;
+  descent-override: 21.92%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Meck CTA Lato Fallback";
+  font-style: normal;
+  font-weight: 700;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Arimo Bold"), local("Helvetica Bold");
+  size-adjust: 93.61%;
+  ascent-override: 106.79%;
+  descent-override: 23.05%;
+  line-gap-override: 0%;
+}
+.meck-cta {
+  --mcta-focus: var(--meck-county-2027-county-dark-blue, #213f7d);
+  container: meck-cta / inline-size;
+  box-sizing: border-box;
+  margin-block: 1.5rem;
+  min-width: 0;
+}
+/* From 64em up (where meck_component_base adds no gutter) keep a 0.75rem
+   side margin, so cards in neighbouring Layout Builder regions never touch. */
+@media (min-width: 64em) {
+  .meck-cta {
+    margin-inline: 0.75rem;
+  }
+}
+.meck-cta *,
+.meck-cta *::before,
+.meck-cta *::after {
+  box-sizing: border-box;
+}
+.meck-cta,
+.meck-cta :is(.meck-cta__heading, .meck-cta__text, .meck-cta__button) {
+  font-family: var(--meck-font-lato, Lato), "Meck CTA Lato Fallback", source-sans-pro, sans-serif;
+}
+.meck-cta .meck-cta__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: stretch;
+}
+@container meck-cta (min-width: 38rem) {
+  .meck-cta--cols-2 .meck-cta__grid,
+  .meck-cta--cols-3 .meck-cta__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container meck-cta (min-width: 60rem) {
+  .meck-cta--cols-3 .meck-cta__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.meck-cta .meck-cta__item {
+  container: meck-cta-card / inline-size;
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.meck-cta .meck-cta__item::before,
+.meck-cta .meck-cta__item::marker {
+  content: none;
+}
+.meck-cta__card {
+  --mcta-bg: var(--meck-county-2020-white, #ffffff);
+  --mcta-text: var(--meck-county-2020-black, #333333);
+  --mcta-trim: var(--meck-park-and-rec-light-orange-darker, #bf472d);
+  --mcta-btn: var(--meck-park-and-rec-light-orange-darker, #bf472d);
+  --mcta-btn-text: var(--meck-county-2020-white, #ffffff);
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1.5rem 1.5rem 1.5rem 1.25rem;
+  background: var(--mcta-bg);
+  color: var(--mcta-text);
+  border: 1px solid var(--mcta-edge, var(--mcta-bg));
+  border-left: 0.5rem solid var(--mcta-trim);
+  border-radius: 0.375rem;
+  line-height: 1.5;
+}
+@container meck-cta-card (min-width: 24rem) {
+  .meck-cta__card {
+    padding: 1.75rem 1.75rem 1.75rem 1.5rem;
+  }
+  .meck-cta__card--icon {
+    flex-direction: row;
+    gap: 1.5rem;
+  }
+}
+/* Very narrow regions (a 25% column): tighter padding so words fit. */
+@container meck-cta-card (max-width: 15rem) {
+  .meck-cta__card {
+    padding: 1rem 0.875rem 1rem 0.75rem;
+  }
+  .meck-cta .meck-cta__card .meck-cta__heading {
+    font-size: 1.125rem;
+  }
+  .meck-cta .meck-cta__card .meck-cta__button {
+    padding: 0.5rem 0.625rem;
+  }
+}
+.meck-cta__badge {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--mcta-badge, var(--mcta-text));
+  color: var(--mcta-badge-glyph, var(--mcta-bg));
+  font-size: 1.5rem;
+  line-height: 1;
+  overflow: hidden;
+}
+.meck-cta__badge > * {
+  width: 1em;
+  height: 1em;
+  line-height: 1;
+}
+.meck-cta__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.meck-cta .meck-cta__card .meck-cta__heading {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  color: var(--mcta-text);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: normal;
+  text-transform: none;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+.meck-cta .meck-cta__card .meck-cta__link,
+.meck-cta .meck-cta__card .meck-cta__link:visited,
+.meck-cta .meck-cta__card .meck-cta__link:hover {
+  color: var(--mcta-text);
+  text-decoration: none;
+  background: none;
+  box-shadow: none;
+}
+.meck-cta .meck-cta__link::after {
+  content: "";
+  position: absolute;
+  inset: -1px -1px -1px -0.5rem;
+  border-radius: inherit;
+  z-index: 1;
+}
+.meck-cta__card:hover .meck-cta__link,
+.meck-cta .meck-cta__link:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+.meck-cta__card:hover .meck-cta__button {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.meck-cta .meck-cta__link:focus {
+  outline: none;
+}
+/* Focus: a 3px County Dark Blue ring outside the card (10:1 on a white
+   page) plus a 3px ring inside it in the card's text color (4.5:1+ on the
+   card), so the ring is visible on any page and any card color. */
+.meck-cta .meck-cta__link:focus-visible::after {
+  outline: 3px solid var(--mcta-focus);
+  outline-offset: 3px;
+  box-shadow: inset 0 0 0 3px var(--mcta-text);
+}
+.meck-cta .meck-cta__card .meck-cta__text {
+  margin: 0 0 1.25rem;
+  color: var(--mcta-text);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+.meck-cta .meck-cta__body--no-text .meck-cta__heading {
+  margin-bottom: 1.25rem;
+}
+.meck-cta .meck-cta__card .meck-cta__button {
+  display: inline-block;
+  margin-top: auto;
+  max-width: 100%;
+  padding: 0.625rem 1.25rem;
+  border: 2px solid var(--mcta-btn-edge, var(--mcta-btn));
+  border-radius: 0.25rem;
+  background: var(--mcta-btn);
+  color: var(--mcta-btn-text);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+.meck-cta .visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip: rect(1px, 1px, 1px, 1px);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  word-wrap: normal;
+}
+@media (forced-colors: active) {
+  .meck-cta__card {
+    border-color: CanvasText;
+  }
+  .meck-cta .meck-cta__button {
+    border-color: ButtonText;
+  }
+  .meck-cta .meck-cta__link:focus-visible::after {
+    outline-color: Highlight;
+  }
+}
+@media print {
+  .meck-cta .meck-cta__link::after {
+    content: none;
+  }
+}

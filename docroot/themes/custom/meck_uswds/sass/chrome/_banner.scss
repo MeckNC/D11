@@ -1,0 +1,197 @@
+// Official website banner (approved www + child mockups).
+@use "tokens" as *;
+
+.meck-official {
+  background: var(--meck-county-2027-white, #ffffff);
+  color: var(--meck-county-2027-black-light-1, #1a1a1a);
+  font-family: $font;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+
+  p {
+    margin: 0;
+  }
+}
+
+.meck-official__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 24px;
+
+  @include phone {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    min-height: 0;
+    font-size: 0.8125rem;
+  }
+}
+
+.meck-official__left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+  min-width: 0;
+}
+
+.meck-official__toggle {
+  @include reset-button;
+  @include focus-light;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 24px;
+  padding: 0;
+  font-size: inherit;
+
+  &:focus-visible {
+    position: relative;
+    z-index: 1;
+  }
+
+  @include phone {
+    min-height: 44px;
+  }
+}
+
+.meck-official__toggle > .meck-official__toggle-text,
+.usa-banner .usa-banner__button .usa-banner__button-text,
+.usa-banner .usa-banner__button:not(:has(.usa-banner__button-text)),
+.usa-banner .usa-banner__header-action {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.meck-official__chevron {
+  font-size: 1em;
+}
+
+.meck-banner-links {
+  ul {
+    @include reset-list;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+  }
+
+  li {
+    min-width: 0;
+  }
+
+  a:any-link {
+    @include focus-light;
+    display: inline-flex;
+    align-items: center;
+    min-width: 24px;
+    min-height: 24px;
+    color: inherit;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.meck-header :is(.meck-official__toggle, .meck-banner-links a):focus:not(:focus-visible) {
+  outline: none;
+}
+
+.meck-official__row .meck-banner-links {
+  @include phone {
+    display: none;
+  }
+}
+
+.meck-official__panel {
+  border-top: 1px solid $periwinkle;
+  background: $blue;
+  color: $white;
+  padding: 1rem 0 1.15rem;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.meck-official__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+  gap: 1rem;
+
+  @media (min-width: 700px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+  }
+
+  .usa-media-block {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 0.75rem;
+
+    // The county icons are blue and green rings that vanish on bright blue.
+    // A white disc behind each icon keeps both circles legible.
+    > .usa-banner__icon {
+      box-sizing: border-box;
+      float: none;
+      width: 2.5rem;
+      height: 2.5rem;
+      margin: 0;
+      padding: 2px;
+      border-radius: 50%;
+      background: $white;
+    }
+  }
+
+  h2 {
+    margin: 0 0 0.35rem;
+    color: inherit;
+    font-family: $font;
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  p {
+    max-width: 42rem;
+    color: inherit;
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+}
+
+.meck-disclosure {
+  display: inline-grid;
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  place-items: center;
+  line-height: 1;
+
+  svg {
+    display: block;
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  .meck-disclosure__flip {
+    transform: rotate(180deg);
+  }
+}
+
+.meck-official__chevron,
+.meck-official__chevron svg {
+  width: 1em;
+  height: 1em;
+}
+
+.meck-disclosure__up,
+[aria-expanded="true"] > .meck-disclosure > .meck-disclosure__down {
+  display: none;
+}
+
+[aria-expanded="true"] > .meck-disclosure > .meck-disclosure__up {
+  display: block;
+}

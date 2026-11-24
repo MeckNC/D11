@@ -1,0 +1,63 @@
+{#
+/**
+ * @file
+ * Site footer SDC (meck_uswds:meck_site_footer): local contact details,
+ * shared links and the sign-up panel. The only copy of this markup;
+ * templates/chrome/site-footer.html.twig includes it.
+ *
+ * Props:
+ * - logo_url: Footer lockup image URL (from _meck_uswds_logo_url()). Falls
+ *   back to the shipped lockup when empty (Canvas).
+ * - subscribe_url: "Sign up" link URL. Falls back to the site subscribe page
+ *   when empty (Canvas).
+ *
+ * Slots (rendered markup; each is optional):
+ * - footer_about, footer_offices: Contact panel content. The panel only
+ *   prints when one of them has content.
+ * - footer_menu: Shared footer links.
+ * - footer_social: Social links under the lockup.
+ * - footer_right: Extra content under the sign-up panel.
+ * - footer_secondary: Footer secondary row.
+ */
+#}
+{% set logo_url = logo_url ?: file_url('themes/custom/meck_uswds/images/mecknc-logo-lockup-white.svg') %}
+{% set subscribe_url = subscribe_url ?: path('<front>') ~ 'subscribe' %}
+<footer class="meck-footer" data-meck-footer>
+  <div class="meck-wrap meck-footer__grid">
+    <div class="meck-footer__brand">
+      <img class="meck-footer__logo" src="{{ logo_url }}" width="249" height="58" alt="{{ 'Mecklenburg County, North Carolina'|t }}">
+      {% if footer_about|render|trim is not empty or footer_offices|render|trim is not empty %}
+        <div class="meck-footer__contact" data-meck-footer-contact>
+          <div id="meck-footer-contact-panel" data-meck-footer-panel>
+            {{ footer_offices }}
+            {{ footer_about }}
+          </div>
+        </div>
+      {% endif %}
+      {{ footer_social }}
+    </div>
+
+    {% if footer_menu|render|trim is not empty %}
+      <div class="meck-footer__menu">
+        {{ footer_menu }}
+      </div>
+    {% endif %}
+
+    <div class="meck-footer__connect">
+      <section class="meck-subscribe meck-subscribe--link">
+        <div class="meck-subscribe__text">
+          <h2 class="meck-subscribe__heading">{{ 'Stay connected'|t }}</h2>
+          <p>{{ 'Sign up for email to stay connected to County news.'|t }}</p>
+        </div>
+        <a class="meck-subscribe__link" href="{{ subscribe_url }}">{{ 'Sign up'|t }}</a>
+      </section>
+      {{ footer_right }}
+    </div>
+
+    {% if footer_secondary|render|trim is not empty %}
+      <div class="meck-footer__secondary">
+        {{ footer_secondary }}
+      </div>
+    {% endif %}
+  </div>
+</footer>

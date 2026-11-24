@@ -1,0 +1,15 @@
+<fieldset class="usa-fieldset">
+  {% include "@atoms/forms/form-element/form-legend.twig" with legend %}
+  <div class="usa-alert usa-alert--info usa-alert--validation">
+    <div class="usa-alert__body">
+      <h3 class="usa-alert__heading">Code requirements</h3>
+      <ul class="usa-checklist" id="validate-code">
+        {% for item in checklist %}
+          <li class="usa-checklist__item" data-validator="{{ item.dataValidator }}">{{ item.text }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% include "@atoms/forms/form-element/form-label.twig" with label %}
+  {% include "@atoms/forms/form-element/input-box.twig" with inputBox %}
+</fieldset>

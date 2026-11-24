@@ -1,0 +1,352 @@
+// Shared listing card layout and Event/News variants.
+@use "../chrome/tokens" as *;
+@use "base" as *;
+
+.meck-card-list {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  grid-template-columns: minmax(0, 1fr);
+
+  @media (min-width: 640px) {
+    &--cols-2,
+    &--cols-3,
+    &--cols-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @include desktop {
+    &--cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    &--cols-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  // One card per row (search results, news v2).
+  &--rows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.meck-card-list__item {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  > .meck-card {
+    flex: 1 1 auto;
+  }
+}
+
+.meck-card {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid $rule;
+  border-radius: 8px;
+  background: $white;
+  color: $text;
+  font-family: $font;
+
+  &:hover .meck-card__link {
+    text-decoration: underline;
+  }
+
+  // The whole card shows the focus ring when its title link has focus.
+  &:has(.meck-card__link:focus-visible) {
+    @include focus-ring;
+  }
+}
+
+.meck-card__media {
+  img,
+  picture {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    height: auto;
+    object-fit: cover;
+  }
+}
+
+.meck-card__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem;
+
+  > * {
+    margin: 0;
+  }
+}
+
+.meck-card__title {
+  color: $navy;
+  font-family: $font;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.meck-card__link {
+  color: inherit;
+  text-decoration: none;
+
+  // Stretched link: the card is the target (no nested links).
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+    text-decoration: underline;
+  }
+}
+
+// Fallback ring where :has() is unsupported.
+@supports not selector(:has(a)) {
+  .meck-card__link:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.meck-card__date,
+.meck-card__location,
+.meck-card__type,
+.meck-card__eyebrow {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  color: $muted; // 8.5:1 on white
+  font-size: 0.95rem;
+  line-height: 1.4;
+
+  .meck-fa {
+    margin-top: 0.1em;
+  }
+}
+
+.meck-card__eyebrow {
+  color: $teal-dark;
+  font-weight: 600;
+}
+
+.meck-card__summary {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.meck-card__type {
+  margin-top: auto;
+  padding-top: 0.25rem;
+}
+
+// Rows (search results, news v2): image beside the text from 640px.
+.meck-card-list--rows .meck-card--has-image {
+  @media (min-width: 640px) {
+    flex-direction: row;
+
+    .meck-card__media {
+      flex: 0 0 clamp(10rem, 28%, 16rem);
+
+      img,
+      picture {
+        height: 100%;
+        aspect-ratio: auto;
+        min-height: 100%;
+      }
+    }
+  }
+}
+
+// Facility links under a service card (outside the stretched link).
+.meck-card-facilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0 0.25rem;
+  list-style: none;
+  font-size: 0.95rem;
+
+  a {
+    display: inline-block;
+    min-height: 1.5rem;
+    color: $blue;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .meck-card {
+    border-color: CanvasText;
+  }
+}
+
+// Other listing cards reuse the News surface and type hierarchy.
+.meck-card:not(.meck-card--event, .meck-card--news, .meck-card--park) {
+  @include card-surface;
+
+  .meck-card__title {
+    color: $card-navy;
+    font-size: $card-title-size;
+    line-height: 1.25;
+  }
+
+  :is(.meck-card__eyebrow, .meck-card__date, .meck-card__location, .meck-card__type) {
+    color: $card-gray;
+    font-size: $card-meta-size;
+    font-weight: 500;
+  }
+}
+
+// Event and News listing variants.
+$event-navy: var(--meck-county-2027-county-dark-blue, #213f7d);
+
+.meck-card--event,
+.meck-card--news {
+  border-width: 2px;
+  background: $card-white;
+  min-height: 24px;
+  overflow-wrap: anywhere;
+
+  .meck-card__title {
+    font-size: 1.25rem;
+    line-height: 1.25;
+  }
+
+  &:hover .meck-card__link:not(:focus-visible) {
+    text-decoration: none;
+  }
+
+  .meck-card__link::after {
+    // Stretch through the full inner edge of the card.
+    inset: -2px;
+  }
+
+  .meck-fa {
+    flex-shrink: 0;
+  }
+}
+
+.meck-card--event {
+  --event-accent: #{$card-gray};
+  --event-label: #{$card-white};
+  --event-meta: #{$card-gray};
+  --event-tint: var(--meck-county-2020-overlay-gray, #f5f5f6);
+
+  border-color: var(--event-accent);
+  border-radius: 12px;
+
+  &:hover,
+  &:active,
+  &:focus-within {
+    background: var(--event-tint);
+  }
+
+  .meck-card__category {
+    margin: 0;
+    padding: 0.25rem 1.25rem;
+    background: var(--event-accent);
+    color: var(--event-label);
+    font-size: 0.875rem;
+    font-style: italic;
+    line-height: 1.35;
+    text-align: right;
+  }
+
+  .meck-card__title {
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--meck-county-2027-county-blue-light-6, #a9b2c9);
+    color: $event-navy;
+  }
+
+  .meck-card__event-meta {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .meck-card__date,
+  .meck-card__location {
+    margin: 0;
+    color: var(--event-meta);
+    font-size: 0.875rem;
+
+    .meck-fa {
+      color: var(--event-accent);
+    }
+  }
+}
+
+.meck-card--news {
+  --news-pill-bg: #{$county-blue};
+  --news-pill-text: #{$card-white};
+  --news-tag: #{$card-gray};
+  --news-title: #{$card-navy};
+
+  border-color: $county-blue;
+  border-radius: $card-radius;
+
+  &:hover,
+  &:active,
+  &:focus-within {
+    --news-pill-bg: #{$card-white};
+    --news-pill-text: #{$county-blue};
+    --news-tag: #{$card-white};
+    --news-title: #{$card-white};
+
+    background: $county-blue;
+  }
+
+  .meck-card__date {
+    align-self: flex-start;
+    align-items: center;
+    max-width: 100%;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background: var(--news-pill-bg);
+    color: var(--news-pill-text);
+    font-size: 0.875rem;
+
+    .meck-fa {
+      margin: 0;
+    }
+  }
+
+  .meck-card__eyebrow {
+    color: var(--news-tag);
+    font-weight: 500;
+  }
+
+  .meck-card__title {
+    color: var(--news-title);
+  }
+}
+
+// Vertical News cards use the wide crop from the reference.
+.meck-card-list:not(.meck-card-list--rows) .meck-card--news .meck-card__media img {
+  aspect-ratio: 5 / 2;
+}
+
+@media (forced-colors: active) {
+  .meck-card--event,
+  .meck-card--news {
+    border-color: CanvasText;
+  }
+}

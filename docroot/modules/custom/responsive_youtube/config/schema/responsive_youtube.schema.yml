@@ -1,0 +1,152 @@
+responsive_youtube.settings:
+  type: config_object
+  label: 'Responsive YouTube settings'
+  mapping:
+    privacy_enhanced:
+      type: boolean
+      label: 'Use youtube-nocookie.com'
+    poster:
+      type: string
+      label: 'Poster image source'
+
+responsive_youtube.video:
+  type: mapping
+  label: 'YouTube video'
+  mapping:
+    url:
+      type: string
+      label: 'Normalized YouTube URL'
+    title:
+      type: label
+      label: 'Accessible title'
+    aspect:
+      type: string
+      label: 'Aspect ratio'
+    start:
+      type: integer
+      label: 'Start time (seconds)'
+    captions_verified:
+      type: boolean
+      label: 'Video has accurate captions'
+    transcript_value:
+      type: text
+      label: 'Transcript'
+    transcript_format:
+      type: string
+      label: 'Transcript text format'
+    transcript_url:
+      type: string
+      label: 'Transcript link'
+    described_url:
+      type: string
+      label: 'Audio-described version link'
+
+responsive_youtube.display:
+  type: mapping
+  label: 'YouTube display options'
+  mapping:
+    facade:
+      type: boolean
+      label: 'Click-to-load'
+    captions:
+      type: boolean
+      label: 'Show captions by default'
+    cc_lang:
+      type: string
+      label: 'Caption and player language'
+    show_title:
+      type: boolean
+      label: 'Show the title below the video'
+    skip_link:
+      type: boolean
+      label: 'Add a skip link past the player'
+
+block.settings.responsive_youtube:
+  type: block_settings
+  label: 'Responsive YouTube block'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level (1-6)'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    video:
+      type: responsive_youtube.video
+    display:
+      type: responsive_youtube.display
+    width:
+      type: string
+      label: 'Width on larger screens (full, 75, 67 or 50; centered when narrower)'
+
+field.formatter.settings.responsive_youtube:
+  type: responsive_youtube.display
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level (1-6)'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+
+field.widget.settings.responsive_youtube:
+  type: mapping
+  label: 'Responsive YouTube widget settings'
+  mapping: {}
+
+field.storage_settings.responsive_youtube:
+  type: mapping
+  label: 'Responsive YouTube storage settings'
+  mapping: {}
+
+field.field_settings.responsive_youtube:
+  type: mapping
+  label: 'Responsive YouTube field settings'
+  mapping: {}
+
+field.value.responsive_youtube:
+  type: responsive_youtube.video
+
+responsive_youtube.heading:
+  type: mapping
+  label: 'Title and heading'
+  mapping:
+    title:
+      type: label
+      label: 'Title'
+    level:
+      type: string
+      label: 'Heading level (1-6)'
+    display:
+      type: string
+      label: 'Display heading style (empty: same as heading level)'
+    highlight:
+      type: string
+      label: 'Highlight (meck colors.highlight value)'
+    align_center:
+      type: boolean
+      label: 'Text align center'

@@ -1,0 +1,82 @@
+<?php
+
+/**
+ * @file
+ * MeckNC Colors: color groups, generated token CSS and the swatch picker.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\meck_colors\HowtoTabs;
+use Drupal\meck_colors\Palette;
+
+/**
+ * Implements hook_help().
+ */
+function meck_colors_help($route_name, RouteMatchInterface $route_match) {
+  if ($route_name === 'meck_colors.overview') {
+    return '<p>' . t('Colors are grouped by brand. Each color gets a core token (for example <code>--meck-county-2027-teal</code>) plus 6 darker and 6 lighter shades. The site default group sets the semantic tokens such as <code>--meck-color-primary</code>. Hide a color instead of deleting it: hidden colors are not offered in pickers, but pages that already use them keep working.') . '</p>';
+  }
+  return NULL;
+}
+
+/**
+ * Implements hook_library_info_build().
+ *
+ * Defines meck_colors/tokens: the generated stylesheet in public://.
+ */
+function meck_colors_library_info_build() {
+  $palette = \Drupal::service('meck_colors.palette');
+  $uri = $palette->cssUri();
+  $library = [
+    'version' => $palette->css()['hash'],
+    'css' => [],
+  ];
+  if ($uri) {
+    // Base layer, early, so theme and component CSS can use the tokens.
+    $library['css']['base'][$uri] = ['weight' => -50];
+  }
+  return ['tokens' => $library];
+}
+
+/**
+ * Implements hook_page_attachments().
+ *
+ * Adds the color tokens to every page (front end and admin). If the
+ * generated file cannot be written, the same CSS is printed inline.
+ */
+function meck_colors_page_attachments(array &$attachments) {
+  $palette = \Drupal::service('meck_colors.palette');
+  $attachments['#cache']['tags'] = array_merge($attachments['#cache']['tags'] ?? [], Palette::TAGS);
+  if ($palette->cssUri()) {
+    $attachments['#attached']['library'][] = 'meck_colors/tokens';
+    return;
+  }
+  $attachments['#attached']['html_head'][] = [
+    [
+      '#type' => 'html_tag',
+      '#tag' => 'style',
+      '#value' => $palette->css()['css'],
+      '#attributes' => ['id' => 'meck-colors-tokens'],
+    ],
+    'meck_colors_tokens',
+  ];
+}
+
+/**
+ * Implements hook_form_alter().
+ *
+ * Adds the folded "Watch how-to video" panel to the top of each tab's
+ * form. See \Drupal\meck_colors\HowtoTabs; the Tokens tab adds it in its
+ * controller.
+ */
+function meck_colors_form_alter(array &$form, FormStateInterface $form_state, $form_id) {
+  if (isset(HowtoTabs::FORMS[$form_id])) {
+    $panel = HowtoTabs::build(HowtoTabs::FORMS[$form_id]);
+    if ($panel) {
+      $form['meck_howto_tab'] = $panel;
+    }
+  }
+}

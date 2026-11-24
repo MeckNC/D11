@@ -1,0 +1,37 @@
+{% set current_step = 0 %}
+{% set total_step = 0 %}
+
+<div class="usa-step-indicator {{ noLabel? 'usa-step-indicator--no-labels' }} {{ centered? 'usa-step-indicator--center' }} {{ counters.withCounters? 'usa-step-indicator--counters' }} {{ counters.smallCounters? 'usa-step-indicator--counters-sm' }}" aria-label="progress">
+  <ol class="usa-step-indicator__segments">
+    {% for item in stepItems %}
+      {% if item.status == 'current' %}
+        {% set current_step = loop.index %}
+      {% endif %}
+
+      {% if loop.last %}
+        {% set total_step = loop.index %}
+      {% endif %}
+    <li class="usa-step-indicator__segment {{ item.status == 'complete' or item.status == 'current' ? 'usa-step-indicator__segment--'~item.status }}">
+      <span class="usa-step-indicator__segment-label">
+        {{ item.label }}
+        {% if item.status == 'not-completed' %}
+          <span class="usa-sr-only">not completed</span>
+          {% elseif item.status == 'completed' %}
+          <span class="usa-sr-only">completed</span>
+        {% endif %}
+      </span>
+    </li>
+    {% endfor %}
+  </ol>
+
+  <div class="usa-step-indicator__header">
+    <h4 class="usa-step-indicator__heading">
+      <span class="usa-step-indicator__heading-counter">
+        <span class="usa-sr-only">Step</span>
+        <span class="usa-step-indicator__current-step">{{ current_step }}</span>
+        <span class="usa-step-indicator__total-steps">of {{ total_step }}</span>
+      </span>
+      <span class="usa-step-indicator__heading-text">{{ processHeading }}</span>
+    </h4>
+  </div>
+</div>

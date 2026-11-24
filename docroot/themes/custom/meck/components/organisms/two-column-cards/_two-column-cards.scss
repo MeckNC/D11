@@ -1,0 +1,146 @@
+.two-column-cards {
+  &--with-image {
+    .two-column-cards {
+      &__img {
+        img {
+          margin-top: px-to-rem(-130);
+
+          @include at-media-max(desktop) {
+            margin-top: px-to-rem(-80);
+          }
+        }
+      }
+
+      &__header {
+        h4 {
+          margin-top: px-to-rem(40);
+
+          @include at-media-max(desktop) {
+            margin-top: px-to-rem(24);
+          }
+        }
+      }
+
+      &__content {
+        margin-top: px-to-rem(130);
+
+        @include at-media-max(desktop) {
+          margin-top: px-to-rem(80);
+        }
+      }
+    }
+  }
+
+  &__img {
+    border-radius: px-to-rem(12);
+    position: relative;
+
+    img {
+      width: 100%;
+      border-radius: px-to-rem(12);
+      line-height: 0;
+    }
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    background: $bg-meckco-color-faded-purple;
+    padding-left: px-to-rem(32);
+    padding-right: px-to-rem(32);
+    padding-bottom: px-to-rem(46);
+    border-radius: px-to-rem(8);
+
+    ul {
+      margin-top: px-to-rem(18);
+      margin-bottom: px-to-rem(22);
+      list-style: none;
+
+      @include at-media-max(desktop) {
+        padding-left: px-to-rem(14);
+      }
+
+      li {
+        position: relative;
+        margin-top: px-to-rem(14);
+        margin-bottom: px-to-rem(14);
+        margin-left: px-to-rem(24);
+        font-size: px-to-rem(18);
+        font-weight: bold;
+
+        &::before {
+          content: "\2022";
+          color: $theme-color-secondary;
+          display: inline-block;
+          width: px-to-rem(8);
+          position: absolute;
+          left: px-to-rem(-24);
+        }
+
+        @include at-media-max(desktop) {
+          font-size: px-to-rem(16);
+        }
+      }
+    }
+
+    p {
+      margin: 0;
+    }
+
+    @include at-media-max(desktop) {
+      padding-left: px-to-rem(16);
+      padding-right: px-to-rem(16);
+      margin-left: px-to-rem(-16);
+      margin-right: px-to-rem(-16);
+    }
+  }
+
+  &__header {
+    h4 {
+      margin-top: px-to-rem(46);
+      margin-bottom: px-to-rem(24);
+
+      @include at-media-max(desktop) {
+        font-size: px-to-rem(24);
+        font-weight: bold;
+        margin-top: px-to-rem(46);
+        margin-bottom: px-to-rem(20);
+      }
+    }
+  }
+
+  &__text {
+    flex-grow: 1;
+  }
+
+  &__line {
+    width: 100%;
+    margin-top: px-to-rem(22);
+    margin-bottom: px-to-rem(22);
+    border: 1px solid $meckco-secondary-color-cool-gray;
+    opacity: 0.5;
+
+    @include at-media-max(desktop) {
+      width: 73%;
+    }
+  }
+
+  &__link {
+    text-align: center;
+  }
+
+  @include at-media(desktop) {
+    &--left,
+    &--right {
+      display: flex;
+      flex: 1;
+    }
+  }
+
+  @include at-media-max(desktop) {
+    &--right {
+      margin-top: px-to-rem(64);
+    }
+  }
+}

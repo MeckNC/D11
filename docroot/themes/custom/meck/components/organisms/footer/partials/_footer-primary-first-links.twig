@@ -1,0 +1,23 @@
+{% for item in primaryLinks %}
+  <div class="grid-col-12 mobile-lg:grid-col-6 desktop:grid-col">
+    <section
+      class="usa-footer__primary-content usa-footer__primary-content--collapsible"
+    >
+      {% include '@atoms/subheading/subheading.twig' with
+        {
+          heading: '2',
+          text: item.title,
+          classNames: 'usa-footer__primary-link',
+        } %}
+      {% if item.below %}
+        <ul class="usa-list usa-list--unstyled" id="footer-primary-links-{{ loop.index }}">
+          {% for subitem in item.below %}
+            <li class="usa-footer__secondary-link">
+              {% include '@atoms/link/text-link/text-link.twig' with {link: {title: subitem.title, url:subitem.url}, target: subitem.attribute_link.target} only %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </section>
+  </div>
+{% endfor %}

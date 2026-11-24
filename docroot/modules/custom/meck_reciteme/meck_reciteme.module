@@ -1,0 +1,92 @@
+<?php
+
+/**
+ * @file
+ * Connects the Meck masthead to Recite Me.
+ */
+
+use Drupal\Core\Cache\Cache;
+use Drupal\Core\Cache\CacheableMetadata;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\meck_keys\Form\KeysSettingsForm;
+
+/**
+ * Implements hook_meck_keys_info().
+ */
+function meck_reciteme_meck_keys_info(): array {
+  return [
+    'meck_reciteme.key' => [
+      'title' => t('Recite Me key'),
+      'description' => t('Browser key used by the accessibility and language tools in the Meck USWDS header.'),
+      'secret' => TRUE,
+    ],
+  ];
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for page templates.
+ */
+function meck_reciteme_preprocess_page(array &$variables): void {
+  if (\Drupal::theme()->getActiveTheme()->getName() !== 'meck_uswds'
+    || \Drupal::service('router.admin_context')->isAdminRoute()) {
+    return;
+  }
+
+  // Tag the fallback too, so setting the first key refreshes cached pages.
+  CacheableMetadata::createFromRenderArray($variables)
+    ->addCacheContexts(['theme'])
+    ->addCacheTags(['meck_reciteme.key'])
+    ->applyTo($variables);
+
+  $key = \Drupal::service('meck_keys.store')->get('meck_reciteme.key');
+  if ($key === NULL) {
+    return;
+  }
+
+  $injector = \Drupal::moduleHandler()->moduleExists('asset_injector')
+    ? \Drupal::entityTypeManager()->getStorage('asset_injector_js')->load('meck_reciteme')
+    : NULL;
+  if (!$injector || !$injector->status()) {
+    return;
+  }
+
+  $variables['meck_recite_enabled'] = TRUE;
+  $variables['#attached']['drupalSettings']['meckReciteMe'] = [
+    'key' => $key,
+    'enableFragment' => '#reciteEnable',
+  ];
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for the Meck keys settings form.
+ */
+function meck_reciteme_form_meck_keys_settings_alter(array &$form, FormStateInterface $form_state): void {
+  $form['#submit'][] = 'meck_reciteme_invalidate_key_cache';
+}
+
+/**
+ * Invalidates cached pages after the key form saves or clears the Recite key.
+ */
+function meck_reciteme_invalidate_key_cache(array &$form, FormStateInterface $form_state): void {
+  $field = KeysSettingsForm::elementKey('meck_reciteme.key');
+  foreach ($form_state->getValue('keys', []) as $group) {
+    $entry = $group[$field] ?? [];
+    if (!empty($entry['clear']) || trim((string) ($entry['value'] ?? '')) !== '') {
+      Cache::invalidateTags(['meck_reciteme.key']);
+      return;
+    }
+  }
+}
+
+/**
+ * Implements hook_asset_injector_library_info_build_alter().
+ */
+function meck_reciteme_asset_injector_library_info_build_alter(array &$libraries): void {
+  if (isset($libraries['js.meck_reciteme'])) {
+    $libraries['js.meck_reciteme']['dependencies'] = [
+      'core/drupal',
+      'core/drupalSettings',
+      'core/once',
+    ];
+  }
+}

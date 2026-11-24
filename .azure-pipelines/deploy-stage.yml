@@ -1,0 +1,76 @@
+#Deploy to stage
+
+trigger: none
+
+parameters:
+  - name: syncDbAndFiles
+    displayName: Sync database and files from prod
+    type: boolean
+    default: false
+  - name: sitesToSync
+    displayName: List of sites to sync(comma separated)
+    type: string
+    default: 'county,hub,template,bocc,pi,mgr'
+
+pool:
+  vmImage: 'ubuntu-22.04'
+
+variables:
+- group: acquia-deployment-config
+- template: vars/global.yml
+- template: vars/stage.yml
+
+steps:
+  - template: steps/setup-php-composer-validate.yml
+    parameters:
+      runValidateStep: false
+
+  - template: steps/setup-ssh.yml
+
+  - template: steps/yarn-cache.yml
+
+  - task: CmdLine@2
+    displayName: 'Create acquia directory'
+    inputs:
+      script: mkdir /tmp/acquia
+
+  - task: Bash@3
+    displayName: 'Deploy build branch'
+    inputs:
+      filePath: '$(SCRIPT_DIR)/azure/deploy_branch.sh'
+    condition: eq(variables.IS_STAGE_BRANCH, 'true')
+
+  - task: Bash@3
+    displayName: 'Deploy branch to Acquia'
+    inputs:
+      filePath: '$(SCRIPT_DIR)/azure/stage/code-deploy.sh'
+      workingDirectory: /tmp/acquia
+
+  - task: CmdLine@2
+    displayName: 'Stage database and files from production'
+    inputs:
+      script: 'php $(SCRIPT_DIR)/azure/stage/sync-db-and-files.php ${{ parameters.sitesToSync }}'
+      workingDirectory: '/tmp/acquia'
+    env:
+      ACSF_API_USERNAME: $(ACSF_API_USERNAME)
+      ACSF_API_KEY: $(ACSF_API_KEY)
+    condition: ${{ parameters.syncDbAndFiles }}
+
+  - task: CmdLine@2
+    displayName: 'Checkout deploy branch'
+    inputs:
+      script: 'php $(SCRIPT_DIR)/azure/stage/code-checkout.php'
+      workingDirectory: '/tmp/acquia'
+    env:
+      ACSF_API_USERNAME: $(ACSF_API_USERNAME)
+      ACSF_API_KEY: $(ACSF_API_KEY)
+
+  - task: Bash@3
+    displayName: 'Run config sync'
+    inputs:
+      filePath: '$(SCRIPT_DIR)/azure/stage/config-sync.sh'
+
+  - task: Bash@3
+    displayName: 'Create test users'
+    inputs:
+      filePath: '$(SCRIPT_DIR)/azure/stage/create-test-users.sh'

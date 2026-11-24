@@ -1,0 +1,56 @@
+{% set imageContent %}
+  <div class="image-with-faqs--image">
+    {% set image = (image and image.0) ? image|merge({rendered: image.0}) : image %}
+    {% include '@atoms/image/image.twig' with image only %}
+  </div>
+{% endset %}
+
+{% set textContent %}
+  <div class="image-with-faqs--content">
+    <div class="image-with-faqs--content_header">
+      {% set id =  title|replace({' ':'-'})|lower~'-'~random(100, 1000) %}
+      {% include '@atoms/subheading/subheading.twig' with {heading: heading|default('2'), displayHeading: displayHeading|default('4'), text: title, highlight: highlight, id:id} only %}
+      {% include '@atoms/text/text.twig' with {text: subText} only %}
+    </div>
+    <ul class="image-with-faqs--content_text" aria-labelledby={{ id }}>
+      {% for value in faqs %}
+        {% set link = value.link.link %}
+        {% set target = value.link.target %}
+        <li>
+          <div class="image-with-faqs--content_text-question meckco-heading-5">
+            {% if link.title %}
+              {% if link.url %}
+                {% include '@atoms/link/link.twig' with value.link only %}
+              {% else %}
+                <span>{{ link.title }}</span>
+              {% endif %}
+            {% endif %}
+          </div>
+          {% include '@atoms/text/text.twig' with {text: value.answer} only %}
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endset %}
+
+<div class="image-with-faqs image-with-faqs--pos-{{ imagePosition }}">
+  <div class="grid-container">
+    <div class="grid-row grid-gap">
+      {% if imagePosition == 'left' %}
+        <div class="desktop:grid-col-5 image-with-faqs--left">
+          {{ imageContent }}
+        </div>
+        <div class="desktop:grid-col-5 image-with-faqs--right">
+          {{ textContent }}
+        </div>
+      {% else %}
+        <div class="desktop:grid-col-5 image-with-faqs--left">
+          {{ textContent }}
+        </div>
+        <div class="desktop:grid-col-5 image-with-faqs--right">
+          {{ imageContent }}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,108 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_quick_links;
+
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Cache\CacheableMetadata;
+use Drupal\meck_colors\Palette;
+use Drupal\meck_component_base\LinkField;
+
+/**
+ * Builds the Quick links render array from normalized block data.
+ */
+final class QuickLinksRenderer {
+
+  /**
+   * The render array ([] when there is nothing to show).
+   *
+   * @param array $data
+   *   QuickLinksData::normalize() output.
+   * @param string $seed
+   *   Seed for the element id (stable per block).
+   */
+  public static function build(array $data, string $seed): array {
+    $id = Html::getId('meck-quick-links-' . substr(hash('sha256', $seed), 0, 8));
+    $props = static::props($data, $id);
+    $cacheability = new CacheableMetadata();
+    if (class_exists(Palette::class)) {
+      $cacheability->addCacheTags(Palette::TAGS);
+    }
+    if ($props['tiles'] === [] && $props['heading'] === '' && $props['browse'] === NULL) {
+      $build = [];
+      $cacheability->applyTo($build);
+      return $build;
+    }
+    $build = [
+      '#type' => 'component',
+      '#component' => 'meck_quick_links:quick-links',
+      '#props' => $props,
+    ];
+    $cacheability->applyTo($build);
+    return $build;
+  }
+
+  /**
+   * Component props.
+   */
+  public static function props(array $data, string $id): array {
+    $tiles = [];
+    foreach ($data['tiles'] as $tile) {
+      $href = LinkField::safe($tile['link']);
+      if ($href === NULL || $tile['label'] === '') {
+        continue;
+      }
+      $link = LinkField::attributes($href);
+      $tiles[] = [
+        'label' => $tile['label'],
+        'href' => static::href($href),
+        'attributes' => $link['attributes'],
+        'suffix' => $link['suffix'],
+      ];
+    }
+    $browse = NULL;
+    if (QuickLinksData::browseShown($data)) {
+      $href = (string) LinkField::safe($data['browse_link']);
+      $link = LinkField::attributes($href);
+      $browse = [
+        'label' => $data['browse_label'],
+        'href' => static::href($href),
+        'attributes' => $link['attributes'],
+        'suffix' => $link['suffix'],
+      ];
+    }
+    return [
+      'id' => $id,
+      'heading' => $data['heading'],
+      'heading_level' => 'h' . $data['heading_level'],
+      'intro' => $data['intro'],
+      'columns' => $data['columns'],
+      'style' => static::style($data),
+      'tiles' => $tiles,
+      'browse' => $browse,
+    ];
+  }
+
+  /**
+   * A site path as a URL with the base path; full addresses unchanged.
+   */
+  public static function href(string $value): string {
+    if (str_starts_with($value, '/') && !str_starts_with($value, '//')) {
+      return rtrim(base_path(), '/') . $value;
+    }
+    return $value;
+  }
+
+  /**
+   * Inline style: the trim color, only when it is not the default teal.
+   */
+  public static function style(array $data): string {
+    $trim = QuickLinksColors::trim($data['trim_color']);
+    if ($trim['ref'] === QuickLinksColors::DEFAULT_TRIM) {
+      return '';
+    }
+    return '--mql-trim: ' . $trim['css'];
+  }
+
+}

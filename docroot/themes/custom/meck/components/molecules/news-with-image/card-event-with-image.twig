@@ -1,0 +1,49 @@
+<div class="meckco-card-outer-wrapper--program">
+{% if item.link.url %}
+<a class="meckco-card__link-outer" href={{ item.link.url }} >
+  {% endif %}
+  <div class="usa-card__container meckco-card__container bg-meckco-color-faded-purple">
+    {% block header %}
+      <header class="usa-card__header meckco-card__header">
+        <time datetime={{ item.date }}>
+          {{ item.date|date('l, F j, Y') }}
+        </time>
+        <div class="usa-card__heading meckco-body-text-lead">
+          {{ item.title }}
+        </div>
+      </header>
+    {% endblock %}
+
+    <div class="usa-card__media meckco-card__media">
+      <div class="usa-card__img meckco-card__img">
+        {% if item.image %}
+        {% set image = (item.image and item.image.0) ? item.image|merge({rendered: item.image.0}) : item.image %}
+        {% include '@atoms/image/image.twig' with image only %}
+        {% endif %}
+      </div>
+    </div>
+    {% block body %}
+    {% endblock %}
+
+    {% block footer %}
+      <div class="usa-card__footer meckco-card__footer">
+
+        {% if display_address %}
+          {% if item.location and item.location|striptags  == 'online' %}
+            {% include '@atoms/icon/icon-fa/icon-fa.twig' with {faIcon: 'display' , faStyle: 'solid'} only %}
+            <span class="meckco-card__footer-location">{{ "Online" }} | </span>
+          {% else %}
+            {% include '@atoms/icon/icon-fa/icon-fa.twig' with {faIcon: 'location-dot' , faStyle: 'solid'} only %}
+            <span class="meckco-card__footer-location">{{ item.location|striptags('<span>')|raw }} | </span>
+          {% endif %}
+        {% endif %}
+
+        <span class="meckco-card__footer-type">{{ item.itemType|capitalize }}</span>
+      </div>
+    {% endblock %}
+
+  </div>
+  {% if item.link.url %}
+</a>
+{% endif %}
+</div>

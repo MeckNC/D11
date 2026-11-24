@@ -1,0 +1,17 @@
+{#
+/**
+ * @file
+ * Footer secondary SDC (meck_uswds:meck_footer_secondary): the copyright line
+ * and the secondary footer links. The only copy of this markup;
+ * templates/chrome/footer-secondary.html.twig includes it.
+ *
+ * Slots:
+ * - links: Optional. Rendered secondary footer links (menu or block content).
+ */
+#}
+<div class="meck-footer-secondary">
+  <p class="meck-footer-secondary__copy">&copy; {{ "now"|date("Y") }} {{ 'Mecklenburg County Government'|t }}</p>
+  {% if links %}
+    {{ links }}
+  {% endif %}
+</div>

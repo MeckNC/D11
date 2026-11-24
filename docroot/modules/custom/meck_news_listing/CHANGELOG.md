@@ -1,0 +1,30 @@
+# Changelog
+
+## 1.0.3
+
+- Use AP style for News date pills, omitting the current New York year.
+- Share the formatter and year-aware cache handling with the other listing.
+
+## 1.0.2
+
+- Add White and County Blue Figma card styles through the shared Meck Colors picker.
+
+## 1.0.1 (Nov 21, 2026)
+Public view only. No new fields, content types, views, Search API or other
+config; the module still installs no config.
+- New Figma news card (node 15:751), replacing the 1.0.0 card that reused
+  the Teal event frame: white card, County Blue border, County Blue date pill
+  with calendar icon, News Category tag, bold title. Hover, keyboard focus
+  and active: County Blue card, white pill, white text.
+- The card shows the same data as the Datum news card (card-news-simple):
+  Published Date ("Monday, April 13, 2026"), News Category, title. The
+  summary line of 1.0.0 is gone (not in Figma, not on the Datum card).
+- "Display images" now works: an image area at the top of each card from
+  the news item's existing Image field (field_image). No image, no image
+  area. Alt text is the media's own alt text, or empty (decorative).
+- New component setting "Card-grid columns": 2, 3 or 4 (default 3); 2 at
+  most at 64rem and below, 1 at 48rem and below. Long words wrap.
+
+## 1.0.0 (Nov 20, 2026)
+- First release: Meck News Listing Layout Builder block (Datum Latest News
+  listing / News listing settings, Figma news cards).

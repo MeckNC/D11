@@ -1,0 +1,53 @@
+.usa-hero {
+  position: relative;
+  background: none;
+  padding: 0;
+  margin: 0;
+  line-height: 0;
+  overflow: hidden;
+  @include u-radius(1.5);
+  @include at-media-max("desktop") {
+    @include u-radius(0);
+    margin-left: -1rem;
+    margin-right: -1rem;
+  }
+
+  picture > img {
+    min-height: 34.5rem;
+    object-fit: cover;
+    
+    @include at-media("desktop") {
+      width: 100%;
+    }
+  }
+
+  .meckco-hero__callout {
+    @include u-radius(1.5);
+
+    position: absolute;
+    background: white;
+    right: 1rem;
+    bottom: px-to-rem(28);
+    max-width: calc(100% - 2rem);
+    padding: 1.5rem px-to-rem(10);
+    width: fit-content;
+    height: fit-content;
+    @include at-media("desktop") {
+      max-width: 49%;
+      right: px-to-rem(42);
+      bottom: px-to-rem(20);
+      padding: 1.5rem 1.875rem;
+    }
+
+    .usa-hero__heading {
+      color: $meckco-color-header;
+      line-height: 1.2;
+      max-width: px-to-rem(467.04);
+      font-size: px-to-rem(32);
+    }
+
+    .usa-link.usa-button {
+      width: auto;
+    }
+  }
+}

@@ -1,0 +1,27 @@
+<?php
+
+/**
+ * @file
+ * Theme integration for Meck services hero.
+ */
+
+/**
+ * Implements hook_theme().
+ */
+function meck_services_hero_theme(): array {
+  return [
+    'meck_services_hero' => [
+      'variables' => [
+        'eyebrow' => '',
+        'headline' => '',
+        'heading_tag' => 'h2',
+        'lead' => '',
+        'link_text' => '',
+        'link_url' => '',
+        'icon' => [],
+        'image' => [],
+        'palette_style' => '',
+      ],
+    ],
+  ];
+}

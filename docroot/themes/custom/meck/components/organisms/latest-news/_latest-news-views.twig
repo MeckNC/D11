@@ -1,0 +1,79 @@
+{% extends "@templates/section/card-container/_card-container.twig" %}
+{% set mainContainer = {
+  width: '12',
+} %}
+{% if display_id == 'block_2' %}
+  {% set desktopDisplay = {
+    displayType: 'grid',
+    numberOfColumns: 2,
+    cardSpacing: '14',
+    cardAlignment: 'center',
+  } %}
+{% elseif display_id == 'block_3' %}
+  {% set desktopDisplay = {
+    displayType: 'grid',
+    numberOfColumns: 3,
+    cardSpacing: '14',
+    cardAlignment: 'center',
+  } %}
+{% endif %}
+{% set mobileDisplay = {
+  displayType: 'collapsible',
+  numberOfColumns: 2,
+  cardSpacing: '14',
+  collapsibleShowItems: 2,
+} %}
+{% if link_url and link_title %}
+  {% set link = {url: link_url, title: link_title} %}
+{% else %}
+  {% set link = {title:'View All News', url: '/news'} %}
+{% endif %}
+
+  {% block row_one_content %}
+    {% if items %}
+      {% if display_title %}
+        {% if  component_title is defined and component_title|length %}
+          <h2> {{ component_title }} </h2>
+        {% else %}
+          {{ header }}
+        {% endif %}
+      {% endif %}
+      {% include '@atoms/link/icon-link/icon-link.twig' with {
+        link,
+        icon:{
+          faIcon: 'angle-right',
+          faStyle: 'regular',
+        },
+        iconPosition: 'right'
+      } %}
+    {% endif %}
+  {% endblock %}
+
+  {% block row_two_content %}
+    {% if items %}
+      <ul class="row-two-region grid-row meckco-card-group">
+        {% for item in items %}
+          <li class="meckco-card">
+            {% if display_images %}
+              {% include '@molecules/news-with-image/news-with-image.twig' with item only %}
+            {% else %}
+              {% include '@molecules/card-news-simple/card-news-simple.twig' with item only %}
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endblock %}
+
+  {% block row_three_content %}
+    {% if items %}
+      {% include '@atoms/link/icon-link/icon-link.twig' with {
+        link,
+        icon:{
+          faIcon: 'angle-right',
+          faStyle: 'regular',
+        },
+        iconPosition: 'right'
+      } %}
+    {% endif %}
+  {% endblock %}

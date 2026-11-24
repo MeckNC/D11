@@ -1,0 +1,92 @@
+<?php
+
+/**
+ * @file
+ * Search suggest: shared autosuggest, SearchStax popular terms and tracking.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Cache\Cache;
+use Drupal\Core\Cache\CacheableMetadata;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Render\BubbleableMetadata;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\meck_search_suggest\SuggestSettings;
+use Drupal\views\ViewExecutable;
+
+/**
+ * Implements hook_help().
+ */
+function meck_search_suggest_help($route_name, RouteMatchInterface $route_match) {
+  if ($route_name === 'help.page.meck_search_suggest') {
+    return '<p>' . t('Search suggest adds suggestions to Hero search, header search and the site search results form. The browser asks this site, and the site asks SearchStax, so no SearchStax key reaches the browser. It also gives Hero search a list of SearchStax popular searches to pick pills from, and turns on SearchStax search tracking. Enter the endpoints and keys on Configuration > Meck Components > Keys and settings, under "Site search (SearchStax)." With nothing entered, search works exactly as before.') . '</p>';
+  }
+  return NULL;
+}
+
+/**
+ * Implements hook_meck_keys_info().
+ */
+function meck_search_suggest_meck_keys_info(): array {
+  return SuggestSettings::definitions();
+}
+
+/**
+ * Implements hook_page_attachments().
+ */
+function meck_search_suggest_page_attachments(array &$attachments): void {
+  _meck_search_suggest_attach_combobox($attachments);
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for views_exposed_form.
+ */
+function meck_search_suggest_form_views_exposed_form_alter(array &$form, FormStateInterface $form_state): void {
+  $view = $form_state->get('view');
+  if (!$view instanceof ViewExecutable || $view->id() !== 'search' || $view->display_handler->getOption('path') !== 'search') {
+    return;
+  }
+  if (in_array($form['keyword']['#type'] ?? NULL, ['textfield', 'search'], TRUE)) {
+    $form['keyword']['#attributes']['data-meck-suggest'] = 'true';
+    _meck_search_suggest_attach_combobox($form);
+  }
+}
+
+/**
+ * Adds the combobox assets and the cache tags for their availability.
+ */
+function _meck_search_suggest_attach_combobox(array &$build): void {
+  $combobox = \Drupal::service('meck_search_suggest.autosuggest')->attachments();
+  CacheableMetadata::createFromRenderArray($build)
+    ->addCacheTags($combobox['tags'])
+    ->applyTo($build);
+  if (isset($combobox['attached'])) {
+    $build['#attached'] = BubbleableMetadata::mergeAttachments($build['#attached'] ?? [], $combobox['attached']);
+  }
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for meck_keys_settings.
+ *
+ * Meck keys has no save event, so a saved entry takes effect without a
+ * cache rebuild through this extra submit handler.
+ */
+function meck_search_suggest_form_meck_keys_settings_alter(array &$form, FormStateInterface $form_state): void {
+  if (isset($form['actions']['submit'])) {
+    $form['#submit'][] = 'meck_search_suggest_keys_saved';
+  }
+}
+
+/**
+ * Submit handler: invalidates the caches that depend on the entries.
+ */
+function meck_search_suggest_keys_saved(array &$form, FormStateInterface $form_state): void {
+  Cache::invalidateTags([
+    SuggestSettings::TAG_AUTOSUGGEST,
+    SuggestSettings::TAG_POPULAR,
+    'config:searchstax.settings',
+  ]);
+  // Config overrides are cached per request only; reset the static cache.
+  \Drupal::configFactory()->reset('searchstax.settings');
+}

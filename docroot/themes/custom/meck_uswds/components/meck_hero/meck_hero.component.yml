@@ -1,0 +1,48 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck hero
+status: stable
+group: Meck components
+description: 'A page hero with an H1, optional intro, image and action links.'
+libraryDependencies:
+  - meck_uswds/global
+props:
+  type: object
+  required:
+    - title
+  properties:
+    title:
+      type: string
+      title: Title
+      examples:
+        - 'Join Here'
+    heading_id:
+      type: string
+      title: Heading ID
+      default: page-title
+      examples:
+        - page-title
+    text:
+      type: string
+      title: Intro text
+      examples:
+        - 'Explore parks and recreation in Mecklenburg County.'
+    image:
+      type: object
+      $ref: json-schema-definitions://canvas.module/image
+      title: Image
+      examples:
+        - src: /themes/custom/meck_uswds/assets/img/hero.webp
+          alt: ''
+    links:
+      type: array
+      title: Action links
+      description: 'Enter one link per item as URL | Link title. Use a site path starting with /, a fragment starting with #, or an HTTP, HTTPS, mailto or tel URL.'
+      items:
+        type: string
+      examples:
+        - - '/parks | Explore parks'
+    modifier:
+      type: string
+      title: Modifier
+      examples:
+        - parks

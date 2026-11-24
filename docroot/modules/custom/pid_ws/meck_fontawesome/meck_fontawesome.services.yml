@@ -1,0 +1,12 @@
+services:
+  meck_fontawesome.catalog:
+    class: Drupal\meck_fontawesome\Catalog
+    arguments: ['@extension.list.module', '@cache.default']
+  meck_fontawesome.allowed:
+    class: Drupal\meck_fontawesome\AllowedList
+    arguments: ['@config.factory', '@state', '@http_client', '@request_stack', '@datetime.time', '@cache_tags.invalidator', '@logger.factory', '@meck_fontawesome.catalog']
+  meck_fontawesome.shield_dev_exclusion:
+    class: Drupal\meck_fontawesome\Config\ShieldDevExclusion
+    arguments: ['@config.storage']
+    tags:
+      - { name: config.factory.override, priority: 5 }

@@ -1,0 +1,138 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:05.350
+In the next couple of minutes, I'll show
+you how to add a League
+
+3
+00:00:05.350 --> 00:00:09.957
+schedule and standings block to a page,
+fill it in, and check how it looks.
+
+4
+00:00:11.333 --> 00:00:14.952
+On the Layout tab, choose Add block where
+you want it to go.
+
+5
+00:00:15.152 --> 00:00:20.030
+Type League schedule in the filter box,
+and pick League schedule and standings.
+
+6
+00:00:21.400 --> 00:00:24.291
+Title and intro is already open.
+
+7
+00:00:24.491 --> 00:00:28.054
+This example uses the title Example league
+standings.
+
+8
+00:00:28.254 --> 00:00:32.080
+If you leave the title empty, the block
+uses the league name.
+
+9
+00:00:32.280 --> 00:00:34.291
+Keep the heading level at H 2.
+
+10
+00:00:34.491 --> 00:00:38.634
+Sub-headings like Standings and Schedule
+go one level down.
+
+11
+00:00:38.834 --> 00:00:44.765
+Admin label is for editors only, and it
+stays at League schedule and standings.
+
+12
+00:00:46.133 --> 00:00:49.277
+Start typing the league name and pick it
+from the list.
+
+13
+00:00:49.477 --> 00:00:53.086
+Draft leagues show only to staff until
+they're published.
+
+14
+00:00:53.286 --> 00:00:56.734
+You can show standings and the schedule,
+or just one of them.
+
+15
+00:00:56.934 --> 00:01:00.137
+Leave the Updated line and the team filter
+on,
+
+16
+00:01:00.137 --> 00:01:03.491
+so visitors can find one team in the
+schedule.
+
+17
+00:01:03.691 --> 00:01:09.733
+Teams, scores, and the schedule itself are
+managed under Athletics, not in this form.
+
+18
+00:01:11.067 --> 00:01:16.006
+Collapsible and Hide this component from
+visitors stay at their defaults.
+
+19
+00:01:16.206 --> 00:01:19.788
+When you're done, choose Add block, and
+check the preview.
+
+20
+00:01:19.988 --> 00:01:24.845
+The schedule appears on the layout, with a
+team filter and the list of weeks.
+
+21
+00:01:26.200 --> 00:01:27.825
+Then choose Save.
+
+22
+00:01:28.025 --> 00:01:30.090
+Saving doesn't publish the page.
+
+23
+00:01:31.467 --> 00:01:32.891
+Now view the page.
+
+24
+00:01:33.091 --> 00:01:38.339
+Here's the heading, the soccer season
+line, the Updated line, and the standings.
+
+25
+00:01:38.539 --> 00:01:40.595
+The schedule has a team filter.
+
+26
+00:01:40.795 --> 00:01:45.137
+This example narrows to 5 games for the
+Huntersville Hawks,
+
+27
+00:01:45.137 --> 00:01:47.422
+then returns to all 15 games.
+
+28
+00:01:47.622 --> 00:01:48.231
+That's it.
+
+29
+00:01:48.431 --> 00:01:51.616
+Your League schedule and standings block
+is ready.
+

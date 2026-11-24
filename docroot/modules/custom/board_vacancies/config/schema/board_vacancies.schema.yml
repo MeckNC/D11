@@ -1,0 +1,130 @@
+board_vacancies.boards_item:
+  type: mapping
+  label: 'Board'
+  mapping:
+    name:
+      type: label
+      label: 'Board name'
+    seats:
+      type: string
+      label: 'Seats open (optional)'
+    description:
+      type: text
+      label: 'What the board does (optional)'
+    requirements:
+      type: text
+      label: 'Requirements (optional)'
+    term:
+      type: label
+      label: 'Term (optional)'
+    meets:
+      type: label
+      label: 'Meets (optional)'
+    deadline:
+      type: string
+      label: 'Apply by (optional)'
+    apply_url:
+      type: string
+      label: 'Apply link URL (optional)'
+    apply_text:
+      type: label
+      label: 'Apply link text'
+    learn_url:
+      type: string
+      label: 'Learn more URL (optional)'
+    learn_text:
+      type: label
+      label: 'Learn more text'
+
+board_vacancies.data:
+  type: mapping
+  label: 'Board and commission vacancies'
+  mapping:
+    heading:
+      type: label
+      label: 'Title'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    tag:
+      type: label
+      label: 'Tag next to the heading (optional)'
+    summary:
+      type: text_format
+      label: 'Intro (optional)'
+    contact_text:
+      type: label
+      label: 'Contact lead-in'
+    contact_email:
+      type: string
+      label: 'Contact email (optional)'
+    contact_phone:
+      type: string
+      label: 'Contact phone (optional)'
+    sort:
+      type: string
+      label: 'Order'
+    past:
+      type: string
+      label: 'After the deadline passes'
+    empty_text:
+      type: label
+      label: 'Text when no seats are open'
+    note:
+      type: label
+      label: 'Footnote (optional)'
+    background:
+      type: string
+      label: 'Background color'
+    accent:
+      type: string
+      label: 'Accent color'
+    boards:
+      type: sequence
+      label: 'Boards'
+      sequence:
+        type: board_vacancies.boards_item
+
+block.settings.board_vacancies:
+  type: block_settings
+  label: 'Board and commission vacancies block'
+  mapping:
+    data:
+      type: board_vacancies.data
+      label: 'Settings'
+
+# Title settings (HeadingSettingsTrait): the same keys sit in board_vacancies.data.
+board_vacancies.heading_settings:
+  type: mapping
+  label: 'Title settings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'

@@ -1,0 +1,6 @@
+services:
+  media_acquiadam.commands:
+    class: \Drupal\media_acquiadam\Commands\AcquiadamCommands
+    arguments: ['@config.factory', '@queue', '@state', '@datetime.time', '@database', '@entity_type.manager', '@media_acquiadam.field_cleanup']
+    tags:
+      - { name: drush.command }

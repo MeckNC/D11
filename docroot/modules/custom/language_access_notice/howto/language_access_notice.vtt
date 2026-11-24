@@ -1,0 +1,172 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:03.312
+In the next couple of minutes,
+
+3
+00:00:03.312 --> 00:00:06.842
+I'll show you how to add a Language access
+notice to a page,
+
+4
+00:00:06.842 --> 00:00:09.051
+fill it in, and check how it looks.
+
+5
+00:00:10.333 --> 00:00:14.333
+On the Layout tab, choose Add block where
+you want the notice to go.
+
+6
+00:00:14.533 --> 00:00:19.159
+Type Language access in the filter box,
+and pick Language access notice.
+
+7
+00:00:20.333 --> 00:00:23.975
+The first field is Admin label, editors
+only.
+
+8
+00:00:24.175 --> 00:00:26.479
+That name is just for you in Layout
+Builder.
+
+9
+00:00:26.679 --> 00:00:29.279
+Open Title, intro and phone.
+
+10
+00:00:29.479 --> 00:00:32.814
+Give the notice a short title, like
+Language access,
+
+11
+00:00:32.814 --> 00:00:37.838
+and keep the heading level at H2 unless
+your page needs something different.
+
+12
+00:00:38.038 --> 00:00:39.766
+You can add a one-line intro.
+
+13
+00:00:39.966 --> 00:00:41.967
+Then type the interpreter phone number.
+
+14
+00:00:42.167 --> 00:00:45.599
+It replaces the phone placeholder in each
+language.
+
+15
+00:00:45.799 --> 00:00:48.013
+Leave Sample text checked until a
+
+16
+00:00:48.013 --> 00:00:51.317
+qualified translator has reviewed every
+notice.
+
+17
+00:00:52.667 --> 00:00:56.796
+Under Layout and color, the Layout menu is
+a dropdown.
+
+18
+00:00:56.996 --> 00:00:58.967
+Full block is a good default.
+
+19
+00:00:59.167 --> 00:01:02.441
+Compact banner is a thinner strip, if you
+need that.
+
+20
+00:01:02.641 --> 00:01:08.316
+The notice already comes with eight
+languages: Spanish, Vietnamese,
+
+21
+00:01:08.316 --> 00:01:13.294
+Chinese, Arabic, French, Korean, Russian,
+and Portuguese.
+
+22
+00:01:13.494 --> 00:01:14.824
+They start collapsed.
+
+23
+00:01:15.024 --> 00:01:19.741
+Open the first one, Spanish, to review the
+notice in that language.
+
+24
+00:01:19.941 --> 00:01:23.203
+You can add a link to a page in that
+language if you have one.
+
+25
+00:01:24.533 --> 00:01:28.901
+If you need one more, choose Add another
+language and pick it from the list.
+
+26
+00:01:29.101 --> 00:01:32.172
+You can move a language up or down, or
+remove it.
+
+27
+00:01:32.372 --> 00:01:38.303
+Under Buttons, you can add a Request an
+interpreter link, for example /contact.
+
+28
+00:01:38.503 --> 00:01:40.901
+At the bottom, Collapsible and Hide this
+
+29
+00:01:40.901 --> 00:01:44.108
+component from visitors can stay at their
+defaults.
+
+30
+00:01:45.800 --> 00:01:49.382
+When you're done, choose Add block, and
+check the preview.
+
+31
+00:01:49.582 --> 00:01:51.521
+Then choose Save, at the top.
+
+32
+00:01:51.721 --> 00:01:54.610
+You'll see that the layout override has
+been saved.
+
+33
+00:01:54.810 --> 00:01:56.875
+Saving doesn't publish the page.
+
+34
+00:01:58.200 --> 00:01:59.624
+Now view the page.
+
+35
+00:01:59.824 --> 00:02:04.358
+Here's your notice, with a card for each
+language and the interpreter number.
+
+36
+00:02:04.558 --> 00:02:05.167
+That's it.
+
+37
+00:02:05.367 --> 00:02:07.939
+Your Language access notice is ready.
+

@@ -1,0 +1,72 @@
+{#
+/**
+ * @file
+ * The Figma "Variant matrix" on Appearance > Meck Buttons (lock Q2, Q3, Q4).
+ *
+ * One row per tone: Solid default, Solid hover, White default, White hover.
+ * The default samples are real buttons (they hover and take focus like any
+ * Meck button). The hover samples are static, labeled pictures of the hover
+ * look, so it shows without hovering. Every sample says "Button Text".
+ *
+ * Available variables:
+ * - tones: tone key => tone name, in Figma order.
+ * - disabled: Whether to show disabled samples.
+ * - heading_id: The id of the "Variant matrix" heading.
+ */
+#}
+{% if disabled %}
+  {% set states = {
+    'solid': 'Solid disabled'|t,
+    'white': 'White disabled'|t,
+  } %}
+  {% set heading_id = heading_id ~ '-disabled' %}
+{% else %}
+  {% set states = {
+    'solid': 'Solid default'|t,
+    'solid_hover': 'Solid hover'|t,
+    'white': 'White default'|t,
+    'white_hover': 'White hover'|t,
+  } %}
+{% endif %}
+<div class="meck-buttons-matrix">
+  <h2 class="meck-buttons-matrix__heading" id="{{ heading_id }}">{{ disabled ? 'Disabled variants'|t : 'Variant matrix'|t }}</h2>
+  <table class="meck-buttons-matrix__table" aria-labelledby="{{ heading_id }}">
+    <thead>
+      <tr>
+        <th scope="col"><span class="visually-hidden">{{ 'Tone'|t }}</span></th>
+        {% for key, state in states %}
+          <th scope="col" class="meck-buttons-matrix__col meck-buttons-matrix__col--{{ key|clean_class }}">{{ state }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for tone, name in tones %}
+        <tr class="meck-buttons-matrix__row">
+          <th scope="row" class="meck-buttons-matrix__tone">{{ name }}</th>
+          {% for key, state in states %}
+            <td class="meck-buttons-matrix__cell meck-buttons-matrix__cell--{{ key|clean_class }}">
+              <span class="meck-buttons-matrix__state">{{ state }}</span>
+              {% if key == 'solid' or key == 'white' %}
+                {% include '@meck_buttons/meck-button.html.twig' with {
+                  label: 'Button Text'|t,
+                  style: key,
+                  tone: tone,
+                  disabled: disabled,
+                } only %}
+              {% else %}
+                <span class="meck-button meck-button--{{ key == 'solid_hover' ? 'solid' : 'white' }} meck-button--{{ tone }} is-hover">{{ 'Button Text'|t }}</span>
+              {% endif %}
+            </td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if not disabled %}
+  {% include '@meck_buttons/meck-buttons-matrix.html.twig' with {
+    tones: tones,
+    heading_id: heading_id,
+    disabled: true,
+  } only %}
+{% endif %}

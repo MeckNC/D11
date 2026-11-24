@@ -1,0 +1,10 @@
+name: 'Entity browser test configuration'
+type: module
+description: 'Test Configuration Forms.'
+package: Testing
+dependencies:
+  - entity_browser:entity_browser
+  - drupal:node
+  - drupal:path
+  - drupal:views
+  - drupal:user

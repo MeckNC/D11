@@ -1,0 +1,36 @@
+<?php
+
+/**
+ * @file
+ * Hooks for the Staff directory module.
+ */
+
+declare(strict_types=1);
+
+use Drupal\staff_directory\FontAwesome;
+
+/**
+ * Implements hook_preprocess_HOOK() for fieldset.
+ *
+ * The photo picker is a required <fieldset>; Drupal 10 puts required and
+ * aria-required on it, which are not allowed on the group role (axe:
+ * aria-allowed-attr). The legend marks it as required and the block form
+ * validates it.
+ */
+function staff_directory_preprocess_fieldset(array &$variables): void {
+  if (!empty($variables['element']['#sdir_picker'])) {
+    unset($variables['attributes']['aria-required'], $variables['attributes']['required']);
+  }
+}
+
+/**
+ * Implements hook_library_info_alter().
+ *
+ * Drops the meck/icon-fa dependency when the meck theme (or that library) is
+ * not installed, so sites without the theme get no missing-library error.
+ */
+function staff_directory_library_info_alter(array &$libraries, string $extension): void {
+  if ($extension === 'staff_directory' && isset($libraries['fontawesome']) && !FontAwesome::themeLibraryExists()) {
+    $libraries['fontawesome']['dependencies'] = array_values(array_diff($libraries['fontawesome']['dependencies'] ?? [], [FontAwesome::THEME . '/' . FontAwesome::LIBRARY]));
+  }
+}

@@ -1,0 +1,85 @@
+{# All content created after Feb'23 will have the color prefix but some older content may not have the color- value set. #}
+{% if not (background starts with 'color-') %}
+  {% set background = 'color-' ~ background %}
+{% endif %}
+
+
+{% set textContent %}
+  <div class="image-text--content">
+    <div class="image-text--content_title">
+      {% if header %}
+        {% set headingType = 3 %}
+      {% else %}
+        {% set headingType = 2 %}
+      {% endif %}
+      {% include '@atoms/subheading/subheading.twig' with {heading: headingType, displayHeading: 4, text: title, highlight: highlight} only %}
+    </div>
+    <div class="image-text--content_text">
+      {% include '@atoms/text/text.twig' with {text: details} only %}
+    </div>
+
+    <div class="image-text--content_button">
+      {% include '@atoms/link/button-link/button-link.twig' with button only %}
+    </div>
+  </div>
+{% endset %}
+
+{% set imageContent %}
+  <div class="image-text--image">
+    {% set image = (image and image.0) ? image|merge({rendered: image.0}) : image %}
+    {% include '@atoms/image/image.twig' with image only %}
+    {% if tag is not empty %}
+      <div class="image-text--image_tag">
+        {% include '@atoms/tag/tag.twig' with {color: tagBackground, text: tag, ariaHidden: true} only %}
+      </div>
+    {% endif %}
+  </div>
+{% endset %}
+
+<div class="usa-section image-text image-text--pos-{{ imagePosition }} image-text--variant-{{ variant }}">
+  <div class="image-text--background {{ variant == '4_6'? 'bg-meckco-'~background }}"></div>
+  <div class="grid-container">
+    {% if header %}
+      <div class="grid-row grid-gap">
+        {% include '@atoms/subheading/subheading.twig' with {heading: 2, displayHeading: 3, text: header, classNames: 'image-text--header'} only %}
+      </div>
+    {% endif %}
+    <div class="grid-row grid-gap">
+      {% if variant == '5_5' %}
+        {% if imagePosition == 'left' %}
+          <div class="tablet:grid-col-6 desktop:grid-col-6 image-text--left">
+            {{ imageContent }}
+          </div>
+          <div class="tablet:grid-col-6 desktop:grid-col-6 image-text--right">
+            {{ textContent }}
+          </div>
+        {% else %}
+          <div class="tablet:grid-col-6 desktop:grid-col-6 image-text--left">
+            {{ textContent }}
+          </div>
+          <div class="tablet:grid-col-6 desktop:grid-col-6 image-text--right">
+            {{ imageContent }}
+          </div>
+        {% endif %}
+      {% elseif variant == '4_6' %}
+        {% if imagePosition == 'left' %}
+          <div class="desktop:grid-col-5 image-text--left">
+            {{ imageContent }}
+          </div>
+          <div class="desktop:grid-col-7 image-text--right bg-meckco-{{ background }}">
+            {{ textContent }}
+          </div>
+        {% else %}
+          <div class="desktop:grid-col-1"></div>
+          <div class="desktop:grid-col-6 image-text--left bg-meckco-{{ background }}">
+            {{ textContent }}
+          </div>
+          <div class="desktop:grid-col-5 image-text--right">
+            {{ imageContent }}
+          </div>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+

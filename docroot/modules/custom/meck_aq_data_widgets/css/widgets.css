@@ -1,0 +1,81 @@
+.aqw { --ink:#1b2a4a;--line:#d5dbe3;--muted:#4a5568;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:.6rem;padding:1.25rem;margin-block:1rem;box-sizing:border-box;max-width:100%;overflow-wrap:anywhere; }
+.aqw *, .aqw *::before, .aqw *::after {box-sizing:inherit;}
+.aqw .aqw__heading {color:var(--ink);margin:0 0 1rem;line-height:1.25;}
+.aqw p {margin:0 0 .75rem;}
+.aqw a {color:#0b6468;text-decoration:underline;text-underline-offset:.15em;}
+.aqw :is(a,button,[tabindex]):focus-visible {outline:3px solid #1b2a4a;outline-offset:3px;scroll-margin-top:8rem;}
+.aqw button {font:inherit;color:#0b6468;background:#edf6f5;border:1px solid #0b6468;border-radius:4px;min-height:44px;min-width:44px;padding:.5rem .75rem;cursor:pointer;}
+.aqw button:disabled {cursor:wait;opacity:.7;}
+.aqw .aqw__reading {display:flex;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:.5rem;}
+.aqw .aqw__number {font-size:3rem;line-height:1.1;}
+.aqw .aqw__badge {font-weight:700;padding:.25rem .65rem;border-radius:5px;border:1px solid currentColor;}
+.aqw .aqw__meta {font-size:var(--meck-type-small-size, .875rem);color:var(--muted);line-height:1.45;display:block;}
+.aqw .aqw__notice {padding:.75rem;border-left:4px solid #0b6468;background:#edf6f5;}
+.aqw .aqw__bar {display:flex;position:relative;max-width:500px;height:14px;margin:1.25rem 0 1.5rem;}
+.aqw .aqw__pointer {position:absolute;top:12px;transform:translateX(-50%);font-size:14px;}
+.aqw .aqw__scale {display:flex;justify-content:space-between;max-width:500px;font-size:.8rem;margin-bottom:.75rem;}
+.aqw .aqw__dial {display:block;width:250px;max-width:100%;color:var(--ink);}
+.aqw .aqw__dial text {font-size:9px;fill:currentColor;}
+.aqw .aqw__arc {fill:none;stroke-width:12;}
+.aqw .aqw__table {border-collapse:collapse;width:100%;font-size:1rem;}
+.aqw caption {text-align:left;font-weight:600;padding:0 0 .5rem;}
+.aqw .aqw__table th,.aqw .aqw__table td {text-align:left;border-bottom:1px solid var(--line);padding:.7rem .5rem;vertical-align:top;background:none;color:var(--ink);}
+.aqw .aqw__mobile-label {display:none;}
+.aqw .aqw__dot {display:inline-block;width:.7rem;height:.7rem;border:1px solid #1b2a4a;border-radius:50%;margin-right:.4rem;}
+.aqw .aqw__metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:0 0 1rem;}
+.aqw dt {font-size:var(--meck-type-small-size, .875rem);}
+.aqw dd {font-weight:700;margin:.3rem 0 0;}
+.aqw figure {margin:0 0 1rem;}
+.aqw img {max-width:100%;height:auto;display:block;}
+.aqw figcaption {font-size:var(--meck-type-small-size, .875rem);margin-top:.5rem;}
+.aqw .aqw__references {display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.aqw .aqw__map svg {display:block;width:100%;max-height:450px;border:1px solid var(--line);margin-top:.75rem;}
+.aqw .aqw__map text {font-size:12px;fill:var(--ink);}
+.aqw .aqw__controls {display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0;}
+.aqw .aqw__status:empty {margin:0;}
+.aqw .aqw-cat-1 {background:#e3f4e8;color:#14532d;}.aqw .aqw-cat-2 {background:#fef6c7;color:#5c4300;}.aqw .aqw-cat-3 {background:#ffe8d1;color:#7a3300;}.aqw .aqw-cat-4 {background:#fde2e2;color:#8a1414;}.aqw .aqw-cat-5 {background:#f3e1ec;color:#6b0036;}.aqw .aqw-cat-6 {background:#eedde3;color:#4c0026;}
+.aqw .aqw-fill-1 {background:#00e400;}.aqw .aqw-fill-2 {background:#ffff00;}.aqw .aqw-fill-3 {background:#ff7e00;}.aqw .aqw-fill-4 {background:#ff0000;}.aqw .aqw-fill-5 {background:#8f3f97;}.aqw .aqw-fill-6 {background:#7e0023;}
+.aqw .aqw-stroke-1 {stroke:#00e400;}.aqw .aqw-stroke-2 {stroke:#ffff00;}.aqw .aqw-stroke-3 {stroke:#ff7e00;}.aqw .aqw-stroke-4 {stroke:#ff0000;}.aqw .aqw-stroke-5 {stroke:#8f3f97;}.aqw .aqw-stroke-6 {stroke:#7e0023;}
+@media (max-width:47.999rem){
+ .aqw {padding:.875rem;margin-block:.625rem;}
+ .aqw .aqw__metrics {grid-template-columns:repeat(2,minmax(0,1fr));gap:.875rem;}
+ .aqw .aqw__references {grid-template-columns:1fr;}
+ /* Retain native table display/semantics; wrap within narrow cells, never hide headers. */
+ .aqw .aqw__table {font-size:.8125rem;table-layout:fixed;}
+ .aqw .aqw__table th,.aqw .aqw__table td {padding:.5rem .25rem;overflow-wrap:anywhere;}
+}
+@media (forced-colors:active){.aqw .aqw__badge,.aqw .aqw__dot {border:1px solid CanvasText;}.aqw .aqw__pointer {color:CanvasText;}}
+
+.aqw .aqw__mobile-stations {display:none;}
+@media (max-width:47.999rem){
+ .aqw .aqw__desktop-table {display:none;}
+ .aqw .aqw__mobile-stations {display:block;}
+ .aqw .aqw__station-card {border-bottom:1px solid var(--line);padding:.625rem 0;}
+ .aqw .aqw__station-card :is(h3,h4,h5) {font-size:1rem;margin:0 0 .5rem;}
+ .aqw .aqw__station-card dl {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:0;}
+}
+
+.aqw .aqw__map .aqw__marker-label {fill:#fff;font-size:10px;font-weight:700;}
+
+.aqw .aqw__camera-layout {display:grid;grid-template-columns:1.2fr 1fr;gap:1rem;}
+@media(max-width:47.999rem){.aqw .aqw__camera-layout {grid-template-columns:1fr;gap:.5rem;}}
+
+.aqw .aqw__map .aqw__selected {stroke:#fff;stroke-width:4;paint-order:stroke fill;}
+
+/* Keep the current camera/fallback mutually exclusive even under theme image rules. */
+.aqw [data-camera-image][hidden], .aqw [data-camera-fallback][hidden], .aqw [data-camera-refresh][hidden] {display:none!important;}
+
+/* 1.0.9 optional Current AQI explanatory text (only when the block's intro is set). DOM is text-first. */
+.aqw.aqw--with-intro .aqw__current-layout {display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem;}
+.aqw.aqw--with-intro .aqw__intro {margin:0;}
+@media (min-width:48rem){
+ .aqw.aqw--with-intro .aqw__current-layout {grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem;align-items:start;}
+ .aqw.aqw--with-intro .aqw__visuals {grid-column:1;grid-row:1;}
+ .aqw.aqw--with-intro .aqw__intro {grid-column:2;grid-row:1;}
+}
+
+/* 1.0.10: combined station map/readings (maq_map) outer frame, same box as .aqw (no .aqw descendant rules applied to the map). */
+.aqw-frame {border:1px solid #d5dbe3;border-radius:.6rem;padding:1.25rem;margin-block:1rem;background:#fff;box-sizing:border-box;max-width:100%;}
+@media (max-width:47.999rem){
+ .aqw-frame {padding:.875rem;margin-block:.625rem;}
+}

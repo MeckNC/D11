@@ -1,0 +1,110 @@
+# The six Meck sections. Region machine names match Datum's so the later
+# migration maps 1:1. Settings and classes: src/SectionSettings.php.
+meck_full_width:
+  label: 'Meck: Full width'
+  description: Content edge to edge (no width limit). Background and spacing from the section.
+  category: Meck sections
+  class: Drupal\meck_layouts\Plugin\Layout\MeckSection
+  template: templates/meck-section
+  library: meck_layouts/sections
+  default_region: column_one
+  icon_map:
+  - - column_one
+  regions:
+    column_one:
+      label: Content
+  meck_kind: full_width
+meck_one_column:
+  label: 'Meck: One column'
+  description: One centered column.
+  category: Meck sections
+  class: Drupal\meck_layouts\Plugin\Layout\MeckSection
+  template: templates/meck-section
+  library: meck_layouts/sections
+  default_region: column_one
+  icon_map:
+  - - column_one
+  regions:
+    column_one:
+      label: Content
+  meck_kind: one_column
+meck_two_column:
+  label: 'Meck: Two columns'
+  description: Two columns (50/50, 25/75, 33/67, 67/33, 75/25). Stacks on phones.
+  category: Meck sections
+  class: Drupal\meck_layouts\Plugin\Layout\MeckSection
+  template: templates/meck-section
+  library: meck_layouts/sections
+  default_region: column_one
+  icon_map:
+  - - column_one
+    - column_two
+  regions:
+    column_one:
+      label: First column
+    column_two:
+      label: Second column
+  meck_kind: two_column
+meck_three_column:
+  label: 'Meck: Three columns'
+  description: Three columns. Stacks on phones.
+  category: Meck sections
+  class: Drupal\meck_layouts\Plugin\Layout\MeckSection
+  template: templates/meck-section
+  library: meck_layouts/sections
+  default_region: column_one
+  icon_map:
+  - - column_one
+    - column_two
+    - column_three
+  regions:
+    column_one:
+      label: First column
+    column_two:
+      label: Second column
+    column_three:
+      label: Third column
+  meck_kind: three_column
+meck_four_column:
+  label: 'Meck: Four columns'
+  description: Four columns; two per row on tablets, one on phones.
+  category: Meck sections
+  class: Drupal\meck_layouts\Plugin\Layout\MeckSection
+  template: templates/meck-section
+  library: meck_layouts/sections
+  default_region: column_one
+  icon_map:
+  - - column_one
+    - column_two
+    - column_three
+    - column_four
+  regions:
+    column_one:
+      label: First column
+    column_two:
+      label: Second column
+    column_three:
+      label: Third column
+    column_four:
+      label: Fourth column
+  meck_kind: four_column
+meck_card_container:
+  label: 'Meck: Card container'
+  description: A header, a grid of Meck card components (2, 3 or 4 per row) and a footer.
+  category: Meck sections
+  class: Drupal\meck_layouts\Plugin\Layout\MeckSection
+  template: templates/meck-section
+  library: meck_layouts/sections
+  default_region: row_one
+  icon_map:
+  - - row_one
+  - - row_two
+  - - row_three
+  regions:
+    row_one:
+      label: Header (heading and intro)
+    row_two:
+      label: Cards
+    row_three:
+      label: Footer (link or button)
+  meck_kind: card_container

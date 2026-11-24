@@ -1,0 +1,171 @@
+staff_directory.data:
+  type: mapping
+  label: 'Staff directory'
+  mapping:
+    bar_color:
+      type: string
+      label: 'Card top bar color (1.4.5)'
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    intro:
+      type: text
+      label: 'Intro (optional)'
+    organize:
+      type: string
+      label: 'Organize by (default)'
+    show_org:
+      type: boolean
+      label: 'Let visitors change the organization ("Organize by" list)'
+    show_az:
+      type: boolean
+      label: 'Show A to Z letter links when organized by name'
+    show_filter:
+      type: boolean
+      label: 'Show the filter box'
+    filter_label:
+      type: label
+      label: 'Filter box label'
+    filter_hint:
+      type: label
+      label: 'Filter box hint (optional)'
+    match_contact:
+      type: boolean
+      label: 'The filter also matches phone numbers and email addresses'
+    show_division:
+      type: boolean
+      label: 'Show a "Division" list to narrow the people'
+    no_match:
+      type: label
+      label: 'Text when nobody matches'
+    display:
+      type: string
+      label: 'Display'
+    background:
+      type: string
+      label: 'Background'
+    more_text:
+      type: label
+      label: 'Button text (optional)'
+    more_url:
+      type: string
+      label: 'Button link (optional)'
+    button_style:
+      type: string
+      label: 'Button style'
+    button_color:
+      type: string
+      label: 'Button color'
+    bulk:
+      type: text
+      label: 'Paste people from Excel or a CSV file (optional)'
+    bulk_headings:
+      type: boolean
+      label: 'First row is headings'
+    bulk_mode:
+      type: string
+      label: 'When importing (add or replace)'
+    people:
+      type: sequence
+      label: 'People'
+      sequence:
+        type: staff_directory.people_item
+
+staff_directory.people_item:
+  type: mapping
+  label: 'Person'
+  mapping:
+    first:
+      type: label
+      label: 'First name'
+    last:
+      type: label
+      label: 'Last name'
+    title:
+      type: label
+      label: 'Job title (optional)'
+    division:
+      type: label
+      label: 'Division (optional)'
+    department:
+      type: label
+      label: 'Department (optional)'
+    phone:
+      type: string
+      label: 'Phone (optional)'
+    email:
+      type: string
+      label: 'Email (optional)'
+    location:
+      type: label
+      label: 'Location or office (optional)'
+    linkedin:
+      type: string
+      label: 'LinkedIn profile URL (optional)'
+    photo:
+      type: string
+      label: 'Photo (optional)'
+    photo_alt:
+      type: string
+      label: 'Photo alternative text'
+    photo_alt_text:
+      type: label
+      label: 'Alt text for this block'
+    photo_focus_x:
+      type: float
+      label: 'Photo focus from left (percent, 0 to 100)'
+      nullable: true
+    photo_focus_y:
+      type: float
+      label: 'Photo focus from top (percent, 0 to 100)'
+      nullable: true
+    photo_focus_mode:
+      type: string
+      label: 'How the photo focus was set (auto, manual, none or empty)'
+
+block.settings.staff_directory:
+  type: block_settings
+  label: 'Staff directory block'
+  mapping:
+    data:
+      type: staff_directory.data
+      label: 'Settings'
+
+# Title settings (HeadingSettingsTrait): the same keys sit in staff_directory.data.
+staff_directory.heading_settings:
+  type: mapping
+  label: 'Title settings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'

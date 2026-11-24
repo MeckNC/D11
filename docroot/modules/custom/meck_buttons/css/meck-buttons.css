@@ -1,0 +1,142 @@
+/**
+ * @file
+ * Meck buttons (meck_buttons 1.0.1): Figma file P6cdTLB4o4MKf3zLsho4dK,
+ * "DS / Components / Button", node 1518:36.
+ *
+ * Classes (lock Q17): .meck-button plus a style (.meck-button--solid or
+ * .meck-button--white) and a tone (.meck-button--blue, --green, --teal,
+ * --purple, --orange, --gold). Never .usa-button, never
+ * --meck-color-button-*.
+ *
+ * Colors: the --meck-button-{tone}-bg, -bg-hover, -label and -outline
+ * tokens are generated from the styles chosen on www (library
+ * meck_buttons/tokens); they point at Meck Colors core tokens. White
+ * (labels, the White fill) and Navy (focus ring) are the County 2027
+ * palette tokens, as are the three shared disabled colors.
+ *
+ * Sizes (lock Q19, Q20): 183 x 50px is the minimum, labels wrap and the
+ * button never gets wider than its container; 16px / 10px padding (the 2px
+ * edge included), 10px radius; Roboto SemiBold 20px, line height 1.
+ *
+ * Focus (lock Q7): on :focus-visible, a 2px White ring next to the button
+ * and a 2px Navy ring outside it.
+ */
+
+:root {
+  --meck-button-width: 183px;
+  --meck-button-height: 50px;
+  --meck-button-padding-x: 16px;
+  --meck-button-padding-y: 10px;
+  --meck-button-radius: 10px;
+}
+
+.meck-button {
+  /* The tone in use (Blue unless a tone class says otherwise). */
+  --_meck-button-bg: var(--meck-button-blue-bg);
+  --_meck-button-bg-hover: var(--meck-button-blue-bg-hover);
+  --_meck-button-label: var(--meck-button-blue-label);
+  --_meck-button-outline: var(--meck-button-blue-outline);
+
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--meck-button-width);
+  max-width: 100%;
+  min-height: var(--meck-button-height);
+  margin: 0;
+  padding: calc(var(--meck-button-padding-y) - 2px) calc(var(--meck-button-padding-x) - 2px);
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  text-transform: none;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+  border: 2px solid;
+  border-radius: var(--meck-button-radius);
+  font-family: Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1;
+  appearance: none;
+}
+
+.meck-button--green {
+  --_meck-button-bg: var(--meck-button-green-bg);
+  --_meck-button-bg-hover: var(--meck-button-green-bg-hover);
+  --_meck-button-label: var(--meck-button-green-label);
+  --_meck-button-outline: var(--meck-button-green-outline);
+}
+
+.meck-button--teal {
+  --_meck-button-bg: var(--meck-button-teal-bg);
+  --_meck-button-bg-hover: var(--meck-button-teal-bg-hover);
+  --_meck-button-label: var(--meck-button-teal-label);
+  --_meck-button-outline: var(--meck-button-teal-outline);
+}
+
+.meck-button--purple {
+  --_meck-button-bg: var(--meck-button-purple-bg);
+  --_meck-button-bg-hover: var(--meck-button-purple-bg-hover);
+  --_meck-button-label: var(--meck-button-purple-label);
+  --_meck-button-outline: var(--meck-button-purple-outline);
+}
+
+.meck-button--orange {
+  --_meck-button-bg: var(--meck-button-orange-bg);
+  --_meck-button-bg-hover: var(--meck-button-orange-bg-hover);
+  --_meck-button-label: var(--meck-button-orange-label);
+  --_meck-button-outline: var(--meck-button-orange-outline);
+}
+
+.meck-button--gold {
+  --_meck-button-bg: var(--meck-button-gold-bg);
+  --_meck-button-bg-hover: var(--meck-button-gold-bg-hover);
+  --_meck-button-label: var(--meck-button-gold-label);
+  --_meck-button-outline: var(--meck-button-gold-outline);
+}
+
+/* Solid (the default style): the fill, white label. */
+.meck-button:not(.meck-button--white),
+.meck-button:not(.meck-button--white):visited {
+  color: var(--meck-county-2027-white, #FFFFFF);
+  border-color: var(--_meck-button-bg);
+  background-color: var(--_meck-button-bg);
+}
+
+.meck-button:not(.meck-button--white):hover {
+  color: var(--meck-county-2027-white, #FFFFFF);
+  border-color: var(--_meck-button-bg-hover);
+  background-color: var(--_meck-button-bg-hover);
+}
+
+/* White: white fill, 2px outline in the tone, the tone's label. */
+.meck-button.meck-button--white,
+.meck-button.meck-button--white:visited {
+  color: var(--_meck-button-label);
+  border-color: var(--_meck-button-outline);
+  background-color: var(--meck-county-2027-white, #FFFFFF);
+}
+
+/* White hover: the same as Solid default (Figma). */
+.meck-button.meck-button--white:hover {
+  color: var(--meck-county-2027-white, #FFFFFF);
+  border-color: var(--_meck-button-bg);
+  background-color: var(--_meck-button-bg);
+}
+
+/* Focus: 2px White next to the button, 2px Navy outside it (Q7). The
+   doubled class outranks theme-wide focus rules such as Claro and Gin's
+   ".page-wrapper :focus", so the ring is the same in every theme. */
+.meck-button.meck-button:focus-visible {
+  outline: 2px solid var(--meck-county-2027-navy, #001E62);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--meck-county-2027-white, #FFFFFF);
+}
+
+.meck-button.meck-button:disabled,
+.meck-button.meck-button[aria-disabled="true"] {
+  background-color: var(--meck-county-2027-white-dark-1);
+  color: var(--meck-county-2027-black-light-3);
+  border-color: var(--meck-county-2027-black-light-4);
+}

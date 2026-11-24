@@ -1,0 +1,39 @@
+parameters:
+  siteimprove.recheck_enabled_routes:
+    - 'entity.node.canonical'
+    - 'entity.node.edit_form'
+    - 'entity.taxonomy_term.canonical'
+    - 'entity.taxonomy_term.edit_form'
+    - 'entity.group.canonical'
+    - 'entity.group.edit_form'
+    - 'entity.group_relationship.canonical'
+
+  siteimprove.prepublish_check_enabled_routes:
+    - 'entity.node.canonical'
+    - 'entity.node.latest_version'
+    - 'entity.taxonomy_term.canonical'
+    - 'entity.taxonomy_term.latest_version'
+    - 'entity.group.canonical'
+    - 'entity.group.latest_version'
+    - 'entity.group.edit_form'
+    - 'entity.group_relationship.canonical'
+
+  siteimprove.other_enabled_routes:
+    - 'entity.node.canonical'
+    - 'entity.node.latest_version'
+    - 'entity.node.edit_form'
+    - 'entity.taxonomy_term.canonical'
+    - 'entity.taxonomy_term.latest_version'
+    - 'entity.taxonomy_term.edit_form'
+    - 'entity.group.canonical'
+    - 'entity.group.latest_version'
+    - 'entity.group.edit_form'
+    - 'entity.group_relationship.canonical'
+
+services:
+  siteimprove.utils:
+    class: Drupal\siteimprove\SiteimproveUtils
+    arguments: ['@config.factory', '@current_user', '@http_client', '@current_route_match', '@path.matcher', '@plugin.manager.siteimprove_domain', '@logger.factory', '@language_manager', '@entity.repository']
+  plugin.manager.siteimprove_domain:
+    class: Drupal\siteimprove\Plugin\SiteimproveDomainManager
+    parent: default_plugin_manager

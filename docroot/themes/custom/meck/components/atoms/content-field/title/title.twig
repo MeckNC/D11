@@ -1,0 +1,12 @@
+{% if title %}
+<div class="meckco-content-type-field meckco-content-type-field--title">
+    <div class="meckco-content-type-field--title-text">
+      {% include '@atoms/subheading/subheading.twig' with {
+        text: title,
+        heading: '1',
+        classNames: 'testClass',
+        textAlignCenter: false
+      } only %}
+    </div>
+</div>
+{% endif %}

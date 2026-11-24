@@ -1,0 +1,62 @@
+{% if items %}
+<nav aria-label="Pagination" class="usa-pagination" aria-labelledby="Pagination">
+  <ul class="usa-pagination__list pager__items js-pager__items">
+    {% if items.previous %}
+      <li class="usa-pagination__item usa-pagination__arrow">
+        <a
+          href="{{ items.previous.href }}"
+          class="usa-pagination__link usa-pagination__previous-page"
+          aria-label="Previous page"
+        >
+          {% include '@atoms/icon/icon-uswds/icon-uswds.twig' with {uswdsIcon: 'navigate_before'} %}
+          <span class="usa-pagination__link-text">Previous</span>
+        </a>
+      </li>
+    {% endif %}
+
+    {% if ellipses.previous %}
+      <li
+        class="usa-pagination__item usa-pagination__overflow"
+        role="presentation"
+      >
+        <span> … </span>
+      </li>
+    {% endif %}
+
+    {% for key, item in items.pages %}
+      {% set label = item.text? item.text: key %}
+      <li class="usa-pagination__item usa-pagination__page-no">
+        <a
+          href="{{ item.href }}"
+          class="usa-pagination__button {{ current == label ? 'usa-current' }}"
+          aria-label="Page {{- label -}}"
+        >
+          {{- label -}}
+        </a>
+      </li>
+    {% endfor %}
+
+    {% if ellipses.next %}
+      <li
+        class="usa-pagination__item usa-pagination__overflow"
+        role="presentation"
+      >
+        <span> … </span>
+      </li>
+    {% endif %}
+
+    {% if items.next %}
+      <li class="usa-pagination__item usa-pagination__arrow">
+        <a
+          href="{{ items.next.href }}"
+          class="usa-pagination__link usa-pagination__next-page"
+          aria-label="Next page"
+        >
+          <span class="usa-pagination__link-text">Next</span>
+          {% include '@atoms/icon/icon-uswds/icon-uswds.twig' with {uswdsIcon: 'navigate_next'} %}
+        </a>
+      </li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}

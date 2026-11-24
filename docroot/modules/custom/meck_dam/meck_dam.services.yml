@@ -1,0 +1,13 @@
+services:
+  meck_dam.focal_point_subscriber:
+    class: Drupal\meck_dam\EventSubscriber\DamFocalPointSubscriber
+    arguments:
+      - '@entity_type.manager'
+      - '@logger.channel.default'
+      - '@acquia_dam.image_style_support'
+    tags:
+      - { name: 'event_subscriber' }
+  meck_dam.responsive_image_hooks:
+    class: Drupal\meck_dam\Hook\ResponsiveImageHooks
+    arguments:
+      - '@entity_type.manager'

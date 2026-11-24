@@ -1,0 +1,38 @@
+nav.usa-breadcrumb {
+  background-color: unset;
+  @include at-media(desktop) {
+    margin-left: px-to-rem(150);
+  }
+
+  li.usa-breadcrumb__list-item {
+    font-size: size('body', '3xs');
+
+    &:not(:last-child)::after {
+      background-color: $meckco-primary-color-teal;
+    }
+
+    &.meckco-breadcrumb__list-item-mobile-show {
+      display: flex;
+
+      &::after {
+        order: 1;
+        mask: url('../images/uswds/usa-icons/navigate_before.svg') no-repeat left/contain;
+      }
+
+      a {
+        order: 2;
+      }
+    }
+
+    a.usa-breadcrumb__link span {
+      text-decoration: none;
+    }
+  }
+}
+
+#block-breadcrumbs {
+  margin-top: px-to-rem(-10);
+  @include at-media(desktop) {
+    margin-top: px-to-rem(-50);
+  }
+}

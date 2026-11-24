@@ -1,0 +1,10 @@
+builder:
+  version: VERSION
+  css:
+    component:
+      css/builder.css: {}
+heading:
+  version: VERSION
+  css:
+    component:
+      css/heading.css: {}

@@ -1,0 +1,13 @@
+asynchronous:
+  js:
+    js/asynchronous.js: {}
+  dependencies:
+    - core/jquery
+    - core/drupal
+    - core/drupalSettings
+
+admin:
+  version: 1.x
+  css:
+    theme:
+      css/vwo.admin.css: {}

@@ -1,0 +1,57 @@
+{#
+/**
+ * @file
+ * Claude B: Event header (meck_content_display event_header, Items 8.4, 11.2).
+ * The hero carries the title and photo; the event facts follow as a
+ * description list. Variables come from the plugin's #keys unchanged.
+ */
+#}
+{% set c = content %}
+<div{{ attributes.addClass('meck-content-header', 'meck-content-header--event', 'meckco-event-header') }}>
+  {{ title_prefix }}
+  {{ title_suffix }}
+  {% if c['#node_title'] %}
+    {% include '@meck_uswds/content/meck-hero.html.twig' with {
+      title: c['#node_title'],
+      image: c['#node_image'][0]|default(null),
+      heading_id: 'event-title',
+      modifier: 'event',
+    } only %}
+  {% endif %}
+  {% set has_facts = c['#datetime'] or c['#date_time_description'] or c['#category'] or c['#facilities'] or c['#location'] %}
+  {% if has_facts %}
+    <div class="meck-content-header__facts">
+      <dl class="meck-facts">
+        {% if c['#datetime'] or c['#date_time_description'] %}
+          <div class="meck-facts__row meck-facts__row--datetime">
+            <dt>{{ 'Date and time'|t }}</dt>
+            <dd>
+              {% if c['#datetime'] %}<div class="meck-facts__datetime">{{ c['#datetime'] }}</div>{% endif %}
+              {% if c['#date_time_description'] %}<div class="meck-facts__note">{{ c['#date_time_description'] }}</div>{% endif %}
+            </dd>
+          </div>
+        {% endif %}
+        {% if c['#category'] %}
+          <div class="meck-facts__row">
+            <dt>{{ 'Category'|t }}</dt>
+            <dd>{{ c['#category'] }}</dd>
+          </div>
+        {% endif %}
+        {% if c['#facilities'] %}
+          <div class="meck-facts__row">
+            <dt>{{ 'Facility'|t }}</dt>
+            <dd>{% for item in c['#facilities'] %}{{ item.facility }}{{ not loop.last ? ', ' }}{% endfor %}</dd>
+          </div>
+        {% endif %}
+        {% if c['#location'] %}
+          <div class="meck-facts__row">
+            <dt>{{ 'Location'|t }}</dt>
+            <dd>
+              <a class="meck-icon-link" href="https://www.google.com/maps/search/?api=1&amp;query={{ c['#location']|url_encode }}">{{ meck_icons.location }}<span>{{ c['#location'] }}</span></a>
+            </dd>
+          </div>
+        {% endif %}
+      </dl>
+    </div>
+  {% endif %}
+</div>

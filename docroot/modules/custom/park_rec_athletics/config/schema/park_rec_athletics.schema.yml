@@ -1,0 +1,23 @@
+park_rec_athletics.settings:
+  type: config_object
+  label: 'Park and Rec Athletics Settings'
+  mapping:
+    current_season:
+      type: integer
+      label: 'Current season (term ID), used as the default for new tournaments and leagues'
+    default_game_length:
+      type: integer
+      label: 'Default game length in minutes, for sports without their own length'
+    sport_game_lengths:
+      type: sequence
+      label: 'Game length per sport'
+      sequence:
+        type: mapping
+        label: 'Sport game length'
+        mapping:
+          sport:
+            type: integer
+            label: 'Sport (pr_sport term ID)'
+          minutes:
+            type: integer
+            label: 'Game length in minutes'

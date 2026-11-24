@@ -1,0 +1,18 @@
+{{- include('@meck_layouts/meck-column-section.html.twig', {
+  kind: 'three_column',
+  attributes: attributes,
+  layout_attributes_prepared: layout_attributes_prepared|default(false),
+  region_attributes: region_attributes|default({}),
+  settings: {
+    bg_color: bg_color|default(''),
+    spacing_outer: spacing_outer|default('remove'),
+    spacing_inner: spacing_inner|default('remove'),
+    columns: columns|default('33/33/33'),
+    gap: gap|default('md'),
+  },
+  regions: {
+    column_one: column_one ?? null,
+    column_two: column_two ?? null,
+    column_three: column_three ?? null,
+  },
+}, with_context = false) -}}

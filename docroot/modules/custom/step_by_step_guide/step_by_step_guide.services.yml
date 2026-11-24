@@ -1,0 +1,5 @@
+services:
+  step_by_step_guide.layout_builder_preview:
+    class: Drupal\step_by_step_guide\EventSubscriber\LayoutBuilderPreviewSubscriber
+    tags:
+      - { name: event_subscriber }

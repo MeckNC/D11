@@ -1,0 +1,38 @@
+<li class="usa-collection__item">
+
+    {% if style=="media-thumbnail" %}
+      {% include '@atoms/image/image.twig' with image %}
+    {% endif %}
+
+  {% if style=='calendar-display' %}
+    {% include './calendar-icon.twig' with datetime %}
+  {% endif %}
+
+  <div class="usa-collection__body">
+    {% include '@atoms/subheading/subheading.twig' with header %}
+    {% if style != 'headings-only' %}
+    <p class="usa-collection__description">
+      {{description}}
+    </p>
+    {% endif %}
+    {% if metaMoreInfo %}
+    <ul class="usa-collection__meta" aria-label="More information">
+      {% for item in metaMoreInfo %}
+      <li class="usa-collection__meta-item">
+        {{ item.text }}
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if metaTag %}
+      <ul class="usa-collection__meta" aria-label="Topics">
+        {% for item in metaTag %}
+          <li class="usa-collection__meta-item usa-tag {{ item.new? 'usa-tag--new' }}">
+            {{ item.text }}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+</li>

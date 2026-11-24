@@ -1,0 +1,5 @@
+meck_style_checker.settings:
+  title: 'County style checker'
+  description: 'AP Style and County style rules for the Check style button in CKEditor.'
+  parent: system.admin_config_content
+  route_name: meck_style_checker.settings

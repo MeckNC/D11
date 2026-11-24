@@ -1,0 +1,5 @@
+services:
+  meck_lb_hide.hidden_component:
+    class: Drupal\meck_lb_hide\EventSubscriber\HiddenComponentSubscriber
+    tags:
+      - { name: event_subscriber }

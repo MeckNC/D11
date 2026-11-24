@@ -1,0 +1,28 @@
+.meckco-person-card__container {
+  padding: px-to-rem(16) px-to-rem(20) px-to-rem(5) px-to-rem(16);
+  text-align: center;
+  border: none;
+  box-shadow: 0 px-to-rem(3) px-to-rem(6) $meckco-border-color-gray;
+
+  .meckco-person-card__img {
+    display: flex;
+    justify-content: center;
+
+    img {
+      border-radius: 50%;
+    }
+  }
+
+  .meckco-person-card__body {
+    padding: 0;
+
+    &-person-job-title {
+      color: $meckco-color-text-adjusted;
+      font-size: size('body', 'sm');
+    }
+  }
+
+  .meckco-person-card__footer {
+    padding-top: px-to-rem(32);
+  }
+}

@@ -1,0 +1,27 @@
+.meckco-content-type-field {
+  &-label {
+    font-weight: font-weight('bold');
+  }
+
+  time {
+    font-size: size('body', '3xs');
+  }
+
+  &--document {
+    &-item {
+      .meckco-quick-link-button{
+        @include at-media("desktop") {
+          min-width: px-to-rem(400);
+        }
+        margin-bottom: px-to-rem(20); 
+      }      
+    }
+  }
+
+}
+
+.add-to-calendar.modal {
+  > a {
+    display: block;
+  }
+}

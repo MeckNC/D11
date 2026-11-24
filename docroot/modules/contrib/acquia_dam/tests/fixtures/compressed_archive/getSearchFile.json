@@ -1,0 +1,212 @@
+{
+  "query": "Linus-linux FileType:compressed_archive",
+  "sort": "-created",
+  "query_explained": "Linus-linux File Type: compressed_archive",
+  "sort_explained": "Metadata: created (descending)",
+  "scroll_id": null,
+  "scroll_timeout": null,
+  "query_syntax_ok": true,
+  "include_archived": false,
+  "include_deleted": false,
+  "item_type": "asset",
+  "total_count": 1,
+  "offset": 0,
+  "limit": 10,
+  "items": [
+    {
+      "id": "0048cb0c-d174-4234-b220-8719a6f7f6bf",
+      "version_id": "5359354e-2a6b-4906-8879-d87dd6bb64cf",
+      "current_version": true,
+      "external_id": "6n4wrr3cby",
+      "filename": "certifications.zip",
+      "created_date": "2025-02-12T10:41:35Z",
+      "last_update_date": "2025-02-12T10:41:35Z",
+      "file_upload_date": "2025-02-12T10:41:35Z",
+      "deleted_date": null,
+      "released_and_not_expired": true,
+      "asset_properties": {
+        "favorite": false,
+        "popularity": 0,
+        "cutline_caption": ""
+      },
+      "file_properties": {
+        "format": "ZIP",
+        "format_type": "compressed_archive",
+        "size_in_kbytes": 133,
+        "size_in_bytes": 136913,
+        "image_properties": null,
+        "video_properties": null
+      },
+      "metadata": {
+        "fields": {
+          "asset_type": [
+            "Archives"
+          ],
+          "description": [],
+          "image_type": [],
+          "keywords": [],
+          "usage_rights": [],
+          "widen_original_filepath": [],
+          "year": [
+            "2025"
+          ]
+        }
+      },
+      "metadata_info": {
+        "field_set": "Primary Metadata Type",
+        "field_set_fields": [
+          {
+            "key": "asset_type",
+            "label": "Asset Type",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "Archives",
+              "Document",
+              "Audio",
+              "Images",
+              "Videos",
+              "Documents",
+              "PDFs"
+            ]
+          },
+          {
+            "key": "description",
+            "label": "Description",
+            "type": "text_multi_line",
+            "field_type": "text_multi_line",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "image_type",
+            "label": "Image Type",
+            "type": "selection_list_multi",
+            "field_type": "selection_list_multi",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "Headshot",
+              "Lifestyle",
+              "Product"
+            ]
+          },
+          {
+            "key": "keywords",
+            "label": "Keywords",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "usage_rights",
+            "label": "Usage Rights",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "Stock",
+              "Legal Approval Required",
+              "Open Use"
+            ]
+          },
+          {
+            "key": "widen_original_filepath",
+            "label": "Original Filepath",
+            "type": "text",
+            "field_type": "text",
+            "controlled_vocabulary": false,
+            "required": false,
+            "editable": true,
+            "vocabulary": null
+          },
+          {
+            "key": "year",
+            "label": "Year",
+            "type": "selection_list",
+            "field_type": "selection_list",
+            "controlled_vocabulary": true,
+            "required": false,
+            "editable": true,
+            "vocabulary": [
+              "2025",
+              "2024",
+              "2023"
+            ]
+          }
+        ]
+      },
+      "security": {
+        "expiration_date": null,
+        "release_date": "2025-02-12T10:41:35Z",
+        "asset_groups": [
+          "Public Assets"
+        ]
+      },
+      "status": null,
+      "thumbnails": {
+        "125px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/17385587/assets/asset-view/99b47d64-42d5-4890-9f1e-50b2903e810b/thumbnail/eyJ3IjoxMjUsImgiOjEyNSwic2NvcGUiOiJhcHAifQ==?sig.ver=1&sig.keyId=us-east-1.20240821&sig.expires=1741503600&sig=rahtdxEIU5hFh6PKWIDqCLbYyv3vL4KPaubuo6XiPtk",
+          "valid_until": "2025-03-09T06:36:19Z"
+        },
+        "160px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/17385587/assets/asset-view/99b47d64-42d5-4890-9f1e-50b2903e810b/thumbnail/eyJ3IjoxNjAsImgiOjE2MCwic2NvcGUiOiJhcHAifQ==?sig.ver=1&sig.keyId=us-east-1.20240821&sig.expires=1741503600&sig=kKrK8lOi96813q9vf9owYB7UYGKjoLpTMhfUPGSj5Mo",
+          "valid_until": "2025-03-09T06:36:19Z"
+        },
+        "2048px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/17385587/assets/asset-view/99b47d64-42d5-4890-9f1e-50b2903e810b/thumbnail/eyJ3IjoyMDQ4LCJoIjoyMDQ4LCJzY29wZSI6ImFwcCJ9?sig.ver=1&sig.keyId=us-east-1.20240821&sig.expires=1741503600&sig=AOW-FtKzvDvOUrtleNHiEmx6k8N8O_SgFt-PPfoBMvE",
+          "valid_until": "2025-03-09T06:36:19Z"
+        },
+        "300px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/17385587/assets/asset-view/99b47d64-42d5-4890-9f1e-50b2903e810b/thumbnail/eyJ3IjozMDAsImgiOjMwMCwic2NvcGUiOiJhcHAifQ==?sig.ver=1&sig.keyId=us-east-1.20240821&sig.expires=1741503600&sig=XX0hf4fzCaVJdDDg_z53A4TpRE8FRweIaFn5snjl_XY",
+          "valid_until": "2025-03-09T06:36:19Z"
+        },
+        "600px": {
+          "url": "https://previews.us-east-1.widencdn.net/preview/17385587/assets/asset-view/99b47d64-42d5-4890-9f1e-50b2903e810b/thumbnail/eyJ3Ijo2MDAsImgiOjYwMCwic2NvcGUiOiJhcHAifQ==?sig.ver=1&sig.keyId=us-east-1.20240821&sig.expires=1741503600&sig=eS6LlexuU7bupMceL4swXCz0BEwjgqpUE1UUIbxFu1o",
+          "valid_until": "2025-03-09T06:36:19Z"
+        }
+      },
+      "embeds": {
+        "original": {
+          "url": "https://laser.widen.net/content/6n4wrr3cby/original/certifications.zip?u=17p2we&download=true",
+          "html": "<a href=\"https://laser.widen.net/content/6n4wrr3cby/original/certifications.zip?u=17p2we&download=true\" target=\"_blank\">certifications.zip</a>",
+          "share": "https://laser.widen.net/content/6n4wrr3cby/original/certifications.zip?u=17p2we&download=true&x.share=t",
+          "apps": []
+        },
+        "templated": {
+          "url": "https://embed.widencdn.net/img/laser/6n4wrr3cby/{size}px@{scale}x/certifications.zip?q={quality}&x.template=y",
+          "html": null,
+          "share": "https://embed.widencdn.net/img/laser/6n4wrr3cby/{size}px@{scale}x/certifications.zip?q={quality}&x.template=y",
+          "apps": []
+        }
+      },
+      "expanded": {
+        "asset_properties": true,
+        "embeds": true,
+        "file_properties": true,
+        "metadata": true,
+        "metadata_info": true,
+        "metadata_vocabulary": true,
+        "security": true,
+        "status": false,
+        "thumbnails": true
+      },
+      "_links": {
+        "download": "https://orders-bb.us-east-1.widencdn.net/download-deferred/originals?actor=wrn%3Ausers%3Auser%3A17385587%3A17p2we&tracking=ewogICJkb19ub3RfdHJhY2siOiBmYWxzZSwKICAiYW5vbnltb3VzIjogZmFsc2UsCiAgInZpc2l0b3JfaWQiOiBudWxsLAogICJ1c2VyX3dybiI6ICJ3aWRlbjp1c2Vyczp1c2VyOkFDTVNaOjE3cDJ3ZSIKfQ%3D%3D&asset_wrn=wrn%3Aassets%3Aasset%3A17385587%3A6n4wrr3cby&custom_metadata=ewogICJhcHBfbmFtZSI6ICJheGlvbSIsCiAgImludGVuZGVkX3VzZV9jb2RlIjogbnVsbCwKICAiaW50ZW5kZWRfdXNlX3ZhbHVlIjogbnVsbCwKICAiaW50ZW5kZWRfdXNlX2VtYWlsIjogbnVsbCwKICAiY29sbGVjdGlvbl9pZCI6IG51bGwsCiAgInBvcnRhbF9pZCI6IG51bGwsCiAgInBvcnRhbF9hY2Nlc3NfY29kZV9lbWFpbCI6IG51bGwsCiAgImRhbV9vcmRlcl9pZCI6IG51bGwKfQ%3D%3D&Expires=1741460400&Signature=P09v1vmRic83BD6R6W7zSbCQaWujqk9KIDHR0QcS7ePe8dxq-wondYYhgAX40RXFx-BQ5kC5PgW29-EpkFwH3uw8XgErFHvZZRgfNfeWq3Q87Z~bRMWf4Nit8mOTbT1PUS2-LpjA5aeEGswXLxbkh~DKj944iVfo7J2me65Y8-q1SiYnSz9ZDd42be5-EbmzcYY5CNjp9CHajrWq9ZXsy1tw6eMH5NSo4OqPg~DsvNo4fCV1RhPJa1izf1Jl-M1BKOe-Sjn4eBCQdJflLtWOiiCBl9Va-FXS0ysvWIS4tSveLHYGYGesWQjeltqnKs7VKbvOfE3VzPW~AQYqt6n6wg__&Key-Pair-Id=APKAJM7FVRD2EPOYUXBQ",
+        "self": "https://api.widencollective.com/v2/assets/0048cb0c-d174-4234-b220-8719a6f7f6bf",
+        "self_all": "https://api.widencollective.com/v2/assets/0048cb0c-d174-4234-b220-8719a6f7f6bf?expand=asset_properties%2Cembeds%2Cfile_properties%2Cmetadata%2Cmetadata_info%2Cmetadata_vocabulary%2Csecurity%2Cthumbnails"
+      }
+    }
+  ]
+}

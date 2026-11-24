@@ -1,0 +1,20 @@
+How to add and update the Air quality component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add an Air quality block to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Air quality in the filter box, and pick Air quality.
+
+3. Title and heading
+Open Title and intro. The title is prefilled with Air Quality Data. You can change it, like Air quality, or leave the field empty if you don't want a heading. Heading level can stay at H 2, with the display style the same as the heading level, and highlight set to none.
+
+4. Admin label, refresh, and the bottom of the form
+The Admin label is for editors only. Leave Quietly refresh readings turned on, so the numbers stay current after the page loads. The API key and ZIP code live in the site settings, not on this form. At the bottom, Collapsible and Hide this component from visitors can stay at their defaults.
+
+5. Save
+When you're done, choose Add block, and check the preview. Then choose Save, at the top. You'll see that the layout override has been saved. Saving doesn't publish the page.
+
+6. Check the result
+Now view the page. Here's the current AQI, plus today's and tomorrow's forecast. If the feed is unavailable, the block shows a fallback message instead. That's it. Your Air quality block is ready.
+

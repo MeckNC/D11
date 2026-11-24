@@ -1,0 +1,17 @@
+settings:
+  version: 1.2.0
+  css:
+    theme:
+      css/settings.css: {}
+
+toolbar_icons:
+  version: 1.2.0
+  css:
+    theme:
+      css/toolbar-icons.css: {}
+
+results:
+  version: 1.2.0
+  css:
+    theme:
+      css/results.css: {}

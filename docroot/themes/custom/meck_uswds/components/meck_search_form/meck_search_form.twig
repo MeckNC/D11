@@ -1,0 +1,57 @@
+{#
+/**
+ * @file
+ * Search form SDC (meck_uswds:meck_search_form). The only copy of this
+ * markup; templates/chrome/search-form.html.twig includes it.
+ *
+ * The header search uses meck_search_suggest when enabled. The phone menu
+ * filter uses the header behavior to match links on the page.
+ *
+ * Props:
+ * - variant: 'header' (navy-bar search panel) or 'dept' (phone menu filter).
+ * - id: Unique id prefix. Falls back to a unique "meck-search" id (Canvas).
+ * - label: Visible-to-screen-reader label. Falls back to
+ *   "Search Mecklenburg County" (Canvas).
+ * - action: Search page URL. Falls back to /search (Canvas).
+ * - param: Query parameter name. Falls back to "keyword" (Canvas).
+ *
+ * Twig callers may pass `search` ({action, param} from meck_search); when
+ * set, it wins over the flat action and param props.
+ */
+#}
+{% if search is not defined or search is null %}
+  {% set search = {
+    action: action ?: path('<front>') ~ 'search',
+    param: param ?: 'keyword',
+  } %}
+  {% set id = id ?: 'meck-search'|clean_unique_id %}
+  {% set label = label ?: 'Search Mecklenburg County'|t %}
+{% endif %}
+{% import '@meck_uswds/chrome/icons.html.twig' as icons %}
+{% if variant == 'dept' %}
+  <div class="meck-dept-search" data-meck-menu-filter>
+    <label for="{{ id }}-q">{{ 'Filter menu'|t }}</label>
+    <div class="meck-dept-search__row">
+      <div class="meck-dept-search__field">
+        <input id="{{ id }}-q" type="text" autocomplete="off" maxlength="128">
+        <button type="button" class="meck-dept-search__clear meck-button meck-button--white meck-button--blue" data-meck-menu-filter-clear>
+          <span class="visually-hidden">{{ 'Clear filter'|t }}</span>
+          {{ icons.close('meck-dept-search__icon') }}
+        </button>
+      </div>
+    </div>
+    <div class="visually-hidden" aria-live="polite" aria-atomic="true" data-meck-menu-filter-count></div>
+    <div hidden data-meck-menu-filter-empty>{{ 'No links match.'|t }}</div>
+  </div>
+{% else %}
+  <form class="meck-search-form" role="search" action="{{ search.action }}" method="get" accept-charset="UTF-8">
+    <label class="visually-hidden" for="{{ id }}-q">{{ label }}</label>
+    <div class="meck-search-row">
+      <div class="meck-search-field">
+        {{ icons.search('meck-search-field__icon') }}
+        <input id="{{ id }}-q" name="{{ search.param }}" type="search" placeholder="{{ 'Search'|t }}" autocomplete="off" enterkeyhint="search" maxlength="128" data-meck-suggest>
+      </div>
+      <button class="meck-search-submit meck-button meck-button--white meck-button--blue" type="submit">{{ 'Search'|t }}</button>
+    </div>
+  </form>
+{% endif %}

@@ -1,0 +1,81 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Budget book stat cards
+status: stable
+description: 'A list of "big number" cards. Each card is a description list (label, then value and trend), shown value-first with CSS. Accent colors are decorative bars; card text is always on white.'
+props:
+  type: object
+  required:
+    - id
+    - cards
+  properties:
+    id:
+      type: string
+      title: HTML ID
+      pattern: '^[A-Za-z][A-Za-z0-9_-]*$'
+    heading_id:
+      type: string
+      title: HTML ID of the heading in the title slot (labels the section)
+    columns:
+      type: string
+      title: Columns on wide screens
+      enum: ['auto', '2', '3', '4']
+      default: auto
+    background:
+      type: string
+      title: Background key
+      enum: ['white', 'color-faded-purple', 'color-overlay-gray']
+      default: white
+    background_classes:
+      type: string
+      title: Theme classes for the background
+      pattern: '^[a-z0-9 _-]*$'
+    count_up:
+      type: boolean
+      title: Count-up animation (off by default; skipped under reduced motion)
+      default: false
+    cards:
+      type: array
+      items:
+        type: object
+        required:
+          - value
+          - label
+        properties:
+          value:
+            type: string
+            title: Value as shown
+          value_sr:
+            type: string
+            title: Spoken value (replaces the value for screen readers)
+          label:
+            type: string
+          trend:
+            type: string
+            enum: ['none', 'up', 'down', 'flat']
+          trend_text:
+            type: string
+          as_of:
+            type: string
+          source_text:
+            type: string
+          source_url:
+            type: string
+          link:
+            type: string
+            title: Card link (generated href; makes the whole card one link)
+          accent:
+            type: string
+            pattern: '^[a-z0-9-]+$'
+          accent_classes:
+            type: string
+            pattern: '^[a-z0-9 _-]*$'
+          accent_style:
+            type: string
+            title: Inline --mbbsc-accent for a palette bar color (1.8.0), else empty
+slots:
+  title:
+    title: Title
+    description: 'The block title (a meck_budget_book heading component with id heading_id). Labels the section.'
+  intro:
+    title: Intro text
+    description: 'Processed text (Basic HTML) shown under the heading.'

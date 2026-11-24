@@ -1,0 +1,5 @@
+services:
+  board_vacancies.layout_builder_preview:
+    class: Drupal\board_vacancies\EventSubscriber\LayoutBuilderPreviewSubscriber
+    tags:
+      - { name: event_subscriber }

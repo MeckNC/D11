@@ -1,0 +1,14 @@
+meck_regions.meck_components:
+  title: 'Meck Components'
+  route_name: meck_regions.meck_components
+  parent: system.admin_config
+
+meck_regions.social_links:
+  title: 'Social links'
+  route_name: meck_regions.social_links
+  parent: meck_regions.meck_components
+
+meck_regions.settings:
+  title: 'Mecklenburg regions'
+  route_name: meck_regions.settings
+  parent: system.themes_page

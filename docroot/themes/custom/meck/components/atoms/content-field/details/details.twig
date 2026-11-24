@@ -1,0 +1,12 @@
+<div class="meckco-content-type-field meckco-content-type-field--details">
+  {% if label_hidden %}
+  {% else %}
+    <div class="meckco-content-type-field-label">{{ label }}</div>
+  {% endif %}
+
+  {% if text %}
+    <div class="meckco-content-type-field--details-text">
+      {% include '@atoms/text/text.twig' with {text: text} only %}
+    </div>
+  {% endif %}
+</div>

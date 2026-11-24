@@ -1,0 +1,12 @@
+<div class="alert-banner usa-alert {{type? 'usa-alert--'~type}}" role="alert">
+  <div class="usa-alert__body">
+    {%- if heading %}
+      <div class="usa-alert__heading"><strong>{{ heading }}</strong></div>
+    {%- endif %}
+    {%- if text %}
+      <div class="usa-alert__text">
+        {% include '@atoms/text/text.twig' with {text: text} only %}
+      </div>
+    {%- endif %}
+  </div>
+</div>

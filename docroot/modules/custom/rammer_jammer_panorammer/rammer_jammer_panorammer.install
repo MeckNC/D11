@@ -1,0 +1,136 @@
+<?php
+
+/**
+ * @file
+ * Install and update hooks for Rammer Jammer Panorammer.
+ */
+
+declare(strict_types=1);
+
+use Drupal\rammer_jammer_panorammer\DamBrowserPicker;
+use Drupal\rammer_jammer_panorammer\HeadingSettings;
+use Drupal\rammer_jammer_panorammer\HeadingUpdater;
+
+/**
+ * Implements hook_install().
+ */
+function rammer_jammer_panorammer_install(bool $is_syncing): void {
+  if (!$is_syncing) {
+    // config/optional may already have created the browser; copy the site's
+    // DAM browser widgets into it so every picker shows the same view.
+    DamBrowserPicker::installBrowser(TRUE);
+  }
+}
+
+/**
+ * Adds the "Title and heading" settings to blocks and formatters.
+ *
+ * Existing panoramas get no heading (as before). A block whose core title was
+ * displayed gets that title as its heading (H2, as core printed it) and the
+ * core title is hidden, so the page shows the same text once. Covers the
+ * block layout, view displays and Layout Builder defaults and overrides.
+ */
+function rammer_jammer_panorammer_update_10101(array &$sandbox): string {
+  return HeadingUpdater::run(
+    $sandbox,
+    'rammer_jammer_panorammer',
+    '_rammer_jammer_panorammer_update_block_10101',
+    ['rammer_jammer_panorammer', 'rammer_jammer_panorammer_media'],
+    '_rammer_jammer_panorammer_update_formatter_10101',
+  );
+}
+
+/**
+ * Rewrites one block configuration (update 10101).
+ *
+ * @param array<string, mixed> $configuration
+ *   The block plugin configuration.
+ *
+ * @return array<string, mixed>
+ *   The updated configuration.
+ */
+function _rammer_jammer_panorammer_update_block_10101(array $configuration): array {
+  return HeadingUpdater::moveBlockLabel($configuration, (array) ($configuration['heading'] ?? []));
+}
+
+/**
+ * Adds heading settings to one formatter (update 10101).
+ *
+ * @param array<string, mixed> $settings
+ *   The formatter settings.
+ *
+ * @return array<string, mixed>
+ *   The updated settings.
+ */
+function _rammer_jammer_panorammer_update_formatter_10101(array $settings): array {
+  $settings['heading'] = HeadingSettings::normalizeHeading((array) ($settings['heading'] ?? []));
+  return $settings;
+}
+
+/**
+ * Adds the DAM image picker to the 360 viewer block form.
+ *
+ * Adds the "picker_browser" setting and creates the
+ * "meck_dam_image_modal_browser" entity browser (the widgets of the site's
+ * "rjsf_dam_image_browser", or config/optional) when it does not exist yet.
+ * Saved blocks keep their panorama: the media item is still stored by UUID.
+ * Without Entity Browser or the view, the Media Library picker stays.
+ */
+function rammer_jammer_panorammer_update_10102(): string {
+  $config = \Drupal::configFactory()->getEditable('rammer_jammer_panorammer.settings');
+  if ($config->get('picker_browser') === NULL) {
+    $config->set('picker_browser', DamBrowserPicker::BROWSER)->save(TRUE);
+  }
+  return DamBrowserPicker::installBrowser(FALSE);
+}
+
+/**
+ * Creates the "Panorama 360 (4096 wide)" image style when it is missing.
+ *
+ * The formatter help recommends it. Sites that installed the module before
+ * config/optional shipped it do not have it. An existing style (even one an
+ * editor changed) is left as it is, so this is safe to run again.
+ */
+function rammer_jammer_panorammer_update_10103(): string {
+  $storage = \Drupal::entityTypeManager()->getStorage('image_style');
+  if ($storage->load('panorammer_4096')) {
+    return (string) t('The "Panorama 360 (4096 wide)" image style already exists; left unchanged.');
+  }
+  /** @var \Drupal\image\ImageStyleInterface $style */
+  $style = $storage->create([
+    'name' => 'panorammer_4096',
+    'label' => 'Panorama 360 (4096 wide)',
+  ]);
+  $style->addImageEffect([
+    'id' => 'image_scale',
+    'weight' => 1,
+    'data' => [
+      'width' => 4096,
+      'height' => NULL,
+      'upscale' => FALSE,
+    ],
+  ]);
+  $style->save();
+  return (string) t('Created the "Panorama 360 (4096 wide)" image style (panorammer_4096: scale to 4096 pixels wide, no upscaling).');
+}
+
+/**
+ * Installs meck_component_base 1.2.0, the shared heading code.
+ */
+function rammer_jammer_panorammer_update_10104(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_component_base')) {
+    \Drupal::service('module_installer')->install(['meck_component_base']);
+  }
+  return (string) t('The shared heading code (meck_component_base) is installed.');
+}
+
+/**
+ * Enable MeckNC Colors: color fields now read its palette (1.2.12).
+ */
+function rammer_jammer_panorammer_update_10105(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_colors')) {
+    \Drupal::service('module_installer')->install(['meck_colors']);
+    return (string) t('Installed MeckNC Colors (meck_colors).');
+  }
+  return (string) t('MeckNC Colors was already enabled.');
+}

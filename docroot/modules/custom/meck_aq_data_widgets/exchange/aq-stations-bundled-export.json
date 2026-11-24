@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "dataset": "aq_stations",
+  "provenance": "Bundled 1.0.11 registry (EPA AQS coordinates). Start future updates from this file or from a fresh Export on the target site: edit/add rows, keep existing id values unchanged. Apply is a full replacement of the registry, shown in Preview before Apply.",
+  "locations": [
+    {
+      "id": "Garinger",
+      "name": "Garinger High School",
+      "lat": 35.2401,
+      "lon": -80.785683,
+      "datum": "WGS84",
+      "verified": true,
+      "source": "https://aqs.epa.gov/aqsweb/airdata/aqs_sites.zip",
+      "aqs_id": "37-119-0041",
+      "source_datum": "WGS84",
+      "source_name": "Garinger High School",
+      "address": "1130 EASTWAY DRIVE"
+    },
+    {
+      "id": "Remount",
+      "name": "Remount",
+      "lat": 35.213171,
+      "lon": -80.874084,
+      "datum": "WGS84",
+      "verified": true,
+      "source": "https://aqs.epa.gov/aqsweb/airdata/aqs_sites.zip",
+      "aqs_id": "37-119-0045",
+      "source_datum": "WGS84",
+      "source_name": "Remount",
+      "address": "1030 Remount Road"
+    },
+    {
+      "id": "University Meadows",
+      "name": "University Meadows",
+      "lat": 35.314158,
+      "lon": -80.713469,
+      "datum": "WGS84",
+      "verified": true,
+      "source": "https://aqs.epa.gov/aqsweb/airdata/aqs_sites.zip",
+      "aqs_id": "37-119-0046",
+      "source_datum": "WGS84",
+      "source_name": "University Meadows",
+      "address": "1660 Pavilion Boulevard"
+    },
+    {
+      "id": "Ramblewood Park",
+      "name": "Ramblewood Park",
+      "lat": 35.123954,
+      "lon": -80.907577,
+      "datum": "WGS84",
+      "verified": true,
+      "source": "https://aqs.epa.gov/aqsweb/airdata/aqs_sites.zip",
+      "aqs_id": "37-119-0047",
+      "source_datum": "NAD83",
+      "source_name": "Ramblewood Park",
+      "address": "10200 Nations Ford Road"
+    },
+    {
+      "id": "Friendship Park",
+      "name": "Friendship Park",
+      "lat": 35.281791,
+      "lon": -80.851473,
+      "datum": "WGS84",
+      "verified": true,
+      "source": "https://aqs.epa.gov/aqsweb/airdata/aqs_sites.zip",
+      "aqs_id": "37-119-0048",
+      "source_datum": "NAD83",
+      "source_name": "Friendship Park",
+      "address": "2310 Cindy Lane"
+    },
+    {
+      "id": "I-85 Equipment Drive",
+      "name": "I-85 Equipment Drive",
+      "lat": 35.278292,
+      "lon": -80.796996,
+      "datum": "WGS84",
+      "verified": true,
+      "source": "https://aqs.epa.gov/aqsweb/airdata/aqs_sites.zip",
+      "aqs_id": "37-119-0050",
+      "source_datum": "WGS84",
+      "source_name": "Equipment Dr",
+      "address": "4850 Equipment Drive"
+    }
+  ]
+}

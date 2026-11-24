@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.node.page.field_page_title_color
+    - node.type.page
+  module:
+    - meck_page_title_color
+id: node.page.default
+targetEntityType: node
+bundle: page
+mode: default
+content:
+  field_page_title_color:
+    type: meck_page_title_color
+    weight: 10
+    region: content
+    settings: { }
+    third_party_settings: { }
+hidden: { }

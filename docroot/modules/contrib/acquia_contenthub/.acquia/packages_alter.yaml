@@ -1,0 +1,13 @@
+drupal/acquia_contenthub: []
+
+# Remove webform module because it is not compatible with D11.
+drupal/webform: ~
+# Remove acquia_dam module because it is breaking integration test job.
+drupal/acquia_dam: ~
+# Remove acquia_search module because it is breaking isolated test job.
+drupal/acquia_search: ~
+# Remove canvas module because it is breaking test jobs in pipeline.
+drupal/canvas: ~
+
+drupal/acquia_contenthub_s3:
+  enable: false

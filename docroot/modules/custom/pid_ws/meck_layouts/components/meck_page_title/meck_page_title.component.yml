@@ -1,0 +1,45 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck page title
+status: stable
+group: Meck components
+description: 'The main page heading, with an optional summary and Meck palette title band.'
+props:
+  type: object
+  required:
+    - title
+  properties:
+    title:
+      type: string
+      title: Page title
+      examples:
+        - Parks and Recreation
+    summary:
+      type: string
+      title: Summary
+      description: 'Plain text shown below the title when the header is enabled.'
+      examples:
+        - Explore Mecklenburg County parks and programs.
+    show_header:
+      type: boolean
+      title: Show header
+      description: 'Wrap the heading and optional summary in a header.'
+      default: false
+      examples:
+        - false
+    color_ref:
+      type: string
+      title: Title band color
+      description: 'An approved Meck palette reference. Leave empty for no band.'
+      examples:
+        - park_and_rec/light_orange_darker
+    hide_title:
+      type: boolean
+      title: Hide title
+      description: 'Hide the heading and summary when another component provides the main heading.'
+      default: false
+      examples:
+        - false
+slots:
+  summary_content:
+    title: Filtered summary
+    description: 'Summary already filtered through its text format and wrapped in .meck-node-title__summary. Used instead of the plain-text summary when present.'

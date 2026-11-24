@@ -1,0 +1,167 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:03.240
+In the next couple of minutes,
+
+3
+00:00:03.240 --> 00:00:06.400
+I'll show you how to add an Ordinance
+listing to a page,
+
+4
+00:00:06.400 --> 00:00:08.525
+fill it in, and check how it looks.
+
+5
+00:00:09.867 --> 00:00:13.485
+On the Layout tab, choose Add block where
+you want it to go.
+
+6
+00:00:13.685 --> 00:00:18.101
+Type Ordinance listing in the filter box,
+and pick Ordinance listing.
+
+7
+00:00:21.000 --> 00:00:23.890
+Title and intro is already open.
+
+8
+00:00:24.090 --> 00:00:27.151
+This example uses the title Find an
+ordinance.
+
+9
+00:00:27.351 --> 00:00:30.372
+You can replace it, or leave the title
+empty.
+
+10
+00:00:30.572 --> 00:00:32.487
+Keep the heading level at H 2;
+
+11
+00:00:32.487 --> 00:00:36.084
+ordinance titles on the cards use the next
+level down.
+
+12
+00:00:36.284 --> 00:00:38.848
+Display heading style can be Hidden,
+
+13
+00:00:38.848 --> 00:00:43.127
+for screen readers only, or check No
+heading to show none.
+
+14
+00:00:43.327 --> 00:00:48.274
+Admin label is for editors only, and it
+stays at Ordinance listing.
+
+15
+00:00:49.600 --> 00:00:52.839
+You can replace the default search box
+hint if you like.
+
+16
+00:00:53.039 --> 00:00:57.341
+Ordinances per page starts at 24, and 24,
+36,
+
+17
+00:00:57.341 --> 00:01:02.079
+or 48 fill three cards per row on a wide
+screen.
+
+18
+00:01:02.279 --> 00:01:06.750
+Default topic can start the list on one
+topic, or leave it open to all.
+
+19
+00:01:06.950 --> 00:01:09.346
+At the bottom, Collapsible and Hide this
+
+20
+00:01:09.346 --> 00:01:12.311
+component from visitors stay at their
+defaults.
+
+21
+00:01:13.667 --> 00:01:17.248
+When you're done, choose Add block, and
+check the preview.
+
+22
+00:01:17.448 --> 00:01:20.410
+The listing appears on the layout, with
+the title,
+
+23
+00:01:20.410 --> 00:01:22.930
+the search box, and the ordinance cards.
+
+24
+00:01:24.267 --> 00:01:25.892
+Then choose Save.
+
+25
+00:01:26.092 --> 00:01:28.156
+Saving doesn't publish the page.
+
+26
+00:01:29.533 --> 00:01:30.958
+Now view the page.
+
+27
+00:01:31.158 --> 00:01:37.000
+Here's the searchable listing, showing 1
+to 14 of 14 ordinances.
+
+28
+00:01:37.200 --> 00:01:40.510
+Type a word, like air, and choose Search.
+
+29
+00:01:40.710 --> 00:01:44.924
+The list filters only when you choose
+Search, not as you type.
+
+30
+00:01:45.124 --> 00:01:48.839
+The results update in place, and the page
+doesn't jump.
+
+31
+00:01:49.039 --> 00:01:53.107
+This search narrows the list to 2
+ordinances for air.
+
+32
+00:01:54.467 --> 00:01:59.627
+Choose a topic, like Sample, and Apply, to
+narrow the list further.
+
+33
+00:01:59.827 --> 00:02:03.392
+Clear search and filters brings the full
+list back.
+
+34
+00:02:03.592 --> 00:02:06.026
+Clear takes a brief moment to update.
+
+35
+00:02:06.226 --> 00:02:06.835
+That's it.
+
+36
+00:02:07.035 --> 00:02:09.195
+Your Ordinance listing is ready.
+

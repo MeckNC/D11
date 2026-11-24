@@ -1,0 +1,180 @@
+/**
+ * @file
+ * League admin pages. Poppy red is an accent only.
+ */
+.ls-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.ls-actions .button,
+.ls-actions .usa-button {
+  margin: 0;
+}
+/* Top links on /admin/content/leagues: spaced, 44px tall, no bullets. */
+.ls-admin-links,
+.item-list .ls-admin-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+  list-style: none;
+  margin: 0.5rem 0 1.5rem;
+  padding: 0;
+}
+.ls-admin-links li,
+.item-list .ls-admin-links li {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ls-admin-links a {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid #dfe1e2;
+  border-radius: 12px;
+  background: #fff;
+  color: #005ea2;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+.ls-admin-links a:hover {
+  border-color: #005ea2;
+  text-decoration-thickness: 2px;
+}
+.ls-admin-links a:focus-visible {
+  outline: 3px solid #2491ff;
+  outline-offset: 2px;
+}
+.ls-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+.ls-summary li {
+  margin: 0;
+}
+.ls-status-form {
+  border: 1px solid #dfe1e2;
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  margin: 0 0 1rem;
+  max-width: 40rem;
+}
+.ls-conflicts {
+  border-left: 4px solid var(--meck-county-2020-poppy-red, #ef3e3d);
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  background: #fff;
+}
+.ls-ok {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+.ls-row--conflict td:first-child {
+  box-shadow: inset 4px 0 0 var(--meck-county-2020-poppy-red, #ef3e3d);
+}
+.ls-live {
+  min-height: 1.5em;
+  font-weight: 600;
+}
+.ls-preview {
+  border: 1px solid #dfe1e2;
+  border-radius: 12px;
+  padding: 1rem;
+  margin-top: 1.5rem;
+}
+.ls-score-fields .form-item {
+  max-width: 24rem;
+}
+.ls-log-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0 0 1rem;
+}
+.ls-log-filter label {
+  font-weight: 700;
+}
+.ls-ico {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+}
+.ls-ico svg {
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+}
+
+/* 1.1.0: My Leagues tabs and filters. */
+.ls-tabs ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  border-bottom: 2px solid #d9d4e6;
+}
+.ls-tabs li {
+  margin: 0;
+}
+.ls-tab {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border-radius: 12px 12px 0 0;
+  color: var(--meck-county-2020-purple, #211746);
+  font-weight: 600;
+  text-decoration: none;
+}
+.ls-tab:hover {
+  text-decoration: underline;
+}
+.ls-tab:focus-visible {
+  outline: 3px solid var(--meck-county-2020-purple, #211746);
+  outline-offset: 2px;
+}
+.ls-tab.is-active {
+  background: var(--meck-county-2020-purple, #211746);
+  color: #fff;
+  box-shadow: inset 0 -4px 0 var(--meck-county-2020-poppy-red, #ef3e3d);
+}
+.ls-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+  margin: 0 0 1rem;
+}
+.ls-filters .form-item {
+  margin: 0;
+}
+.ls-filters__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+.ls-league-form .usa-button,
+.ls-filters .usa-button,
+.ls-actions .usa-button {
+  border-radius: 12px;
+}
+.ls-table-scroll {
+  overflow-x: auto;
+}
+.ls-table-scroll:focus-visible {
+  outline: 3px solid var(--meck-county-2020-purple, #211746);
+}

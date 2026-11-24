@@ -1,0 +1,13 @@
+<div class="card-icon-cta">
+  <div class="card-icon-cta__card bg-meckco-color-white">
+    <div class="card-icon-cta__card-icon">
+      {% include '@atoms/icon/icon-fa/icon-fa.twig' with icon only %}
+    </div>
+    <div class="card-icon-cta__card-body">
+      {% include '@atoms/text/text.twig' with {text: cardText} only %}
+    </div>
+    <div class="card-icon-cta__card--footer">
+      {% include '@atoms/link/button-link/button-link.twig' with {link: button.link, target: button.target, buttonStyle:'secondary'} only %}
+    </div>
+  </div>
+</div>

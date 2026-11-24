@@ -1,0 +1,12 @@
+combobox:
+  # Any input marked data-meck-suggest (Hero search now, header search later).
+  version: 1.0.1
+  js:
+    js/combobox.js: {}
+  css:
+    component:
+      css/combobox.css: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once

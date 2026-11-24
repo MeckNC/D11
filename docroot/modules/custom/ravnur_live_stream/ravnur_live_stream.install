@@ -1,0 +1,176 @@
+<?php
+
+/**
+ * @file
+ * Install and update hooks for Ravnur live stream.
+ */
+
+declare(strict_types=1);
+
+use Drupal\ravnur_live_stream\ButtonStyles;
+use Drupal\ravnur_live_stream\HeadingSettings;
+use Drupal\ravnur_live_stream\HeadingUpdater;
+use Drupal\ravnur_live_stream\StreamData;
+use Drupal\ravnur_live_stream\StreamStyles;
+
+/**
+ * Adds heading settings and uses meck color values for card palettes.
+ *
+ * Blocks: the card heading and level move to the block "Title and heading"
+ * settings with display style H4 (the 1.0.x look), and the palette key
+ * changes to the meck value (same colors). Field formatters get heading
+ * settings with display style H4 and no fallback title, so item headings
+ * keep their look. Covers the block layout, entity view displays and Layout
+ * Builder defaults and overrides. Field item palettes saved by 1.0.x are
+ * mapped when rendered.
+ */
+function ravnur_live_stream_update_10101(array &$sandbox): string {
+  return HeadingUpdater::run(
+    $sandbox,
+    'ravnur_live_stream',
+    '_ravnur_live_stream_update_block_10101',
+    ['ravnur_live_stream'],
+    '_ravnur_live_stream_update_formatter_10101',
+  );
+}
+
+/**
+ * Rewrites one block configuration for ravnur_live_stream_update_10101().
+ *
+ * @param array<string, mixed> $configuration
+ *   The block plugin configuration.
+ *
+ * @return array<string, mixed>
+ *   The updated configuration.
+ */
+function _ravnur_live_stream_update_block_10101(array $configuration): array {
+  $stream = (array) ($configuration['stream'] ?? []);
+  $heading = HeadingSettings::normalizeHeading((array) ($configuration['heading'] ?? []));
+  if ($heading['title'] === '' && trim((string) ($stream['heading'] ?? '')) !== '') {
+    $heading = HeadingSettings::normalizeHeading([
+      'title' => (string) $stream['heading'],
+      'level' => (string) ($stream['heading_level'] ?? 'h2'),
+      'display' => '4',
+    ]);
+  }
+  $stream['heading'] = '';
+  $stream['heading_level'] = 'h2';
+  if (array_key_exists('style', $stream)) {
+    $stream['style'] = StreamStyles::key((string) $stream['style']);
+  }
+  $configuration['stream'] = $stream;
+  return HeadingUpdater::moveBlockLabel($configuration, $heading);
+}
+
+/**
+ * Rewrites formatter settings for ravnur_live_stream_update_10101().
+ *
+ * @param array<string, mixed> $settings
+ *   The formatter settings.
+ *
+ * @return array<string, mixed>
+ *   The updated settings.
+ */
+function _ravnur_live_stream_update_formatter_10101(array $settings): array {
+  if (!isset($settings['heading'])) {
+    $settings['heading'] = HeadingSettings::normalizeHeading(['display' => '4']);
+  }
+  return $settings;
+}
+
+/**
+ * Adds button style and color settings to saved live stream blocks.
+ *
+ * Buttons now use the meck theme's button classes. Saved blocks get the
+ * styles they had (main button Primary, the others Secondary) and the theme
+ * color, so they look like the site's buttons. Field items get the same
+ * defaults when rendered. Covers the block layout and Layout Builder
+ * defaults and overrides.
+ */
+function ravnur_live_stream_update_10102(array &$sandbox): string {
+  return HeadingUpdater::run($sandbox, 'ravnur_live_stream', '_ravnur_live_stream_update_block_10102');
+}
+
+/**
+ * Rewrites one block configuration for ravnur_live_stream_update_10102().
+ *
+ * @param array<string, mixed> $configuration
+ *   The block plugin configuration.
+ *
+ * @return array<string, mixed>
+ *   The updated configuration.
+ */
+function _ravnur_live_stream_update_block_10102(array $configuration): array {
+  $stream = (array) ($configuration['stream'] ?? []);
+  foreach (StreamData::BUTTONS as $button => $style) {
+    $stream[$button . '_style'] = ButtonStyles::style($stream[$button . '_style'] ?? NULL, $style);
+    $stream[$button . '_color'] = ButtonStyles::color($stream[$button . '_color'] ?? NULL);
+  }
+  $configuration['stream'] = $stream;
+  return $configuration;
+}
+
+/**
+ * Adds the Play button color setting to saved live stream blocks.
+ *
+ * The "Play live stream" button now uses the meck theme's Primary button
+ * (usa-button usa-button--secondary). Saved blocks get the theme color, so
+ * the button matches the site's buttons. Field items get the same default
+ * when rendered. Covers the block layout and Layout Builder defaults and
+ * overrides.
+ */
+function ravnur_live_stream_update_10103(array &$sandbox): string {
+  return HeadingUpdater::run($sandbox, 'ravnur_live_stream', '_ravnur_live_stream_update_block_10103');
+}
+
+/**
+ * Rewrites one block configuration for ravnur_live_stream_update_10103().
+ *
+ * @param array<string, mixed> $configuration
+ *   The block plugin configuration.
+ *
+ * @return array<string, mixed>
+ *   The updated configuration.
+ */
+function _ravnur_live_stream_update_block_10103(array $configuration): array {
+  $stream = (array) ($configuration['stream'] ?? []);
+  $stream['play_color'] = ButtonStyles::color($stream['play_color'] ?? NULL);
+  $configuration['stream'] = $stream;
+  return $configuration;
+}
+
+/**
+ * Adds optional cron live-status polling settings (off by default).
+ */
+function ravnur_live_stream_update_10137(): string {
+  $config = \Drupal::configFactory()->getEditable('ravnur_live_stream.settings');
+  if ($config->get('poll_on_cron') === NULL) {
+    $config->set('poll_on_cron', FALSE);
+  }
+  if ($config->get('cron_extra_channel') === NULL) {
+    $config->set('cron_extra_channel', '');
+  }
+  $config->save();
+  return (string) t('Ravnur Live Stream 1.3.7: cron live-status polling is available (off by default). Status flips are logged to watchdog and a downloadable text file.');
+}
+
+/**
+ * Installs meck_component_base 1.2.0, the shared heading code.
+ */
+function ravnur_live_stream_update_10138(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_component_base')) {
+    \Drupal::service('module_installer')->install(['meck_component_base']);
+  }
+  return (string) t('The shared heading code (meck_component_base) is installed.');
+}
+
+/**
+ * Enable MeckNC Colors: color fields now read its palette (1.3.11).
+ */
+function ravnur_live_stream_update_10139(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_colors')) {
+    \Drupal::service('module_installer')->install(['meck_colors']);
+    return (string) t('Installed MeckNC Colors (meck_colors).');
+  }
+  return (string) t('MeckNC Colors was already enabled.');
+}

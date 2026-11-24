@@ -1,0 +1,7 @@
+administer acquia_dam:
+  title: 'Administer Acquia DAM configurations'
+  description: 'Configure the Acquia DAM connection settings.'
+  restrict access: true
+authorize with acquia dam:
+  title: 'Authorize with Acquia DAM'
+  description: 'Allow users to authorize their account with Acquia DAM.'

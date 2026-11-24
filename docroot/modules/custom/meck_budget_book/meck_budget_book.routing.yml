@@ -1,0 +1,270 @@
+meck_budget_book.book:
+  path: '/budget'
+  defaults:
+    _controller: '\Drupal\meck_budget_book\Controller\PublicController::book'
+    _title: 'Budget'
+  requirements:
+    _permission: 'access content'
+
+meck_budget_book.agencies:
+  path: '/budget/agencies'
+  defaults:
+    _controller: '\Drupal\meck_budget_book\Controller\PublicController::agencies'
+    _title: 'Agency budgets'
+  requirements:
+    _permission: 'access content'
+
+# "Jump to an agency" without JavaScript: a GET form (?agency=slug).
+meck_budget_book.jump:
+  path: '/budget/agency'
+  defaults:
+    _controller: '\Drupal\meck_budget_book\Controller\PublicController::jump'
+  requirements:
+    _permission: 'access content'
+
+meck_budget_book.agency:
+  path: '/budget/agency/{slug}'
+  defaults:
+    _controller: '\Drupal\meck_budget_book\Controller\PublicController::agency'
+    _title_callback: '\Drupal\meck_budget_book\Controller\PublicController::agencyTitle'
+  requirements:
+    _permission: 'access content'
+    slug: '[a-z0-9-]+'
+meck_budget_book.nondept:
+  path: '/budget/non-departmental'
+  defaults:
+    _controller: '\Drupal\meck_budget_book\Controller\PublicController::agency'
+    _title: 'Non-departmental'
+    slug: 'non-departmental'
+  requirements:
+    _permission: 'access content'
+
+# 1.6.0: read-only JSON feed for other sites (the Public Information site's
+# Department budget block). Fiscal year folders: fy2027, fy2028 ... and
+# "newest". Only published years. Anonymous readers can open them.
+meck_budget_book.api.years:
+  path: '/budget/api/years'
+  defaults:
+    _controller: '\Drupal\meck_budget_book\Controller\FeedController::years'
+  methods: [GET]
+  requirements:
+    _permission: 'access content'
+meck_budget_book.api.departments:
+  path: '/budget/api/{year}/departments'
+  defaults:
+    _controller: '\Drupal\meck_budget_book\Controller\FeedController::departments'
+  methods: [GET]
+  requirements:
+    _permission: 'access content'
+    year: 'fy[0-9]{4}|newest'
+meck_budget_book.api.departments_all:
+  path: '/budget/api/{year}/departments/all'
+  defaults:
+    _controller: '\Drupal\meck_budget_book\Controller\FeedController::all'
+  methods: [GET]
+  requirements:
+    _permission: 'access content'
+    year: 'fy[0-9]{4}|newest'
+meck_budget_book.api.departments_csv:
+  path: '/budget/api/{year}/departments/all.csv'
+  defaults:
+    _controller: '\Drupal\meck_budget_book\Controller\FeedController::csv'
+  methods: [GET]
+  requirements:
+    _permission: 'access content'
+    year: 'fy[0-9]{4}|newest'
+meck_budget_book.api.department:
+  path: '/budget/api/{year}/department/{slug}'
+  defaults:
+    _controller: '\Drupal\meck_budget_book\Controller\FeedController::department'
+  methods: [GET]
+  requirements:
+    _permission: 'access content'
+    year: 'fy[0-9]{4}|newest'
+    slug: '[a-z0-9-]+'
+
+# 1.6.0: where the Department budget block gets its data.
+meck_budget_book.settings:
+  path: '/admin/config/content/budget-book'
+  defaults:
+    _form: '\Drupal\meck_budget_book\Form\SettingsForm'
+    _title: 'Budget data source'
+  requirements:
+    _permission: 'administer budget book'
+  options:
+    _admin_route: TRUE
+
+# Admin home: the "Annual budget" toolbar item (1.1.0).
+meck_budget_book.admin:
+  path: '/admin/budget'
+  defaults:
+    _controller: '\Drupal\meck_budget_book\Controller\AdminController::home'
+    _title: 'Annual budget'
+  requirements:
+    _permission: 'administer budget book'
+  options:
+    _admin_route: TRUE
+
+meck_budget_book.admin.years:
+  path: '/admin/budget/years'
+  defaults:
+    _controller: '\Drupal\meck_budget_book\Controller\AdminController::years'
+    _title: 'Manage years'
+  requirements:
+    _permission: 'administer budget book'
+  options:
+    _admin_route: TRUE
+
+meck_budget_book.admin.chapters:
+  path: '/admin/budget/chapters'
+  defaults:
+    _controller: '\Drupal\meck_budget_book\Controller\AdminController::chapters'
+    _title: 'Manage chapters'
+  requirements:
+    _permission: 'administer budget book'
+  options:
+    _admin_route: TRUE
+
+meck_budget_book.admin.agencies:
+  path: '/admin/budget/agencies'
+  defaults:
+    _controller: '\Drupal\meck_budget_book\Controller\AdminController::agencies'
+    _title: 'Manage agencies'
+  requirements:
+    _permission: 'administer budget book'
+  options:
+    _admin_route: TRUE
+
+# 1.0.x dashboard path: 301 to Manage years so bookmarks keep working.
+meck_budget_book.dashboard:
+  path: '/admin/content/budget-book'
+  defaults:
+    _controller: '\Drupal\meck_budget_book\Controller\AdminController::legacyDashboard'
+  requirements:
+    _permission: 'administer budget book'
+  options:
+    _admin_route: TRUE
+
+meck_budget_book.start:
+  path: '/admin/content/budget-book/start'
+  defaults:
+    _form: '\Drupal\meck_budget_book\Form\StartForm'
+    _title: 'Start new budget year'
+  requirements:
+    _permission: 'administer budget book'
+  options:
+    _admin_route: TRUE
+
+meck_budget_book.template:
+  path: '/admin/content/budget-book/template/{key}'
+  defaults:
+    _controller: '\Drupal\meck_budget_book\Controller\AdminController::template'
+  requirements:
+    _permission: 'administer budget book'
+    key: '[a-z]+'
+  options:
+    _admin_route: TRUE
+
+meck_budget_book.examples:
+  path: '/admin/content/budget-book/examples/{set}'
+  defaults:
+    _controller: '\Drupal\meck_budget_book\Controller\AdminController::examples'
+  requirements:
+    _permission: 'administer budget book'
+    set: 'FY[0-9]{4}|broken'
+  options:
+    _admin_route: TRUE
+
+meck_budget_book.wizard:
+  path: '/admin/content/budget-book/{fy}'
+  defaults:
+    _controller: '\Drupal\meck_budget_book\Controller\AdminController::wizard'
+    _title_callback: '\Drupal\meck_budget_book\Controller\AdminController::wizardTitle'
+  requirements:
+    _permission: 'administer budget book'
+    fy: '[0-9]{4}'
+  options:
+    _admin_route: TRUE
+
+meck_budget_book.departments:
+  path: '/admin/content/budget-book/{fy}/departments'
+  defaults:
+    _form: '\Drupal\meck_budget_book\Form\DepartmentsForm'
+    _title: 'Step 1: Departments'
+  requirements:
+    _permission: 'administer budget book'
+    fy: '[0-9]{4}'
+  options:
+    _admin_route: TRUE
+
+meck_budget_book.import:
+  path: '/admin/content/budget-book/{fy}/import/{item}'
+  defaults:
+    _form: '\Drupal\meck_budget_book\Form\ImportForm'
+    _title: 'Import a workbook'
+  requirements:
+    _permission: 'administer budget book'
+    fy: '[0-9]{4}'
+    item: '[a-z]+(:[a-z0-9-]+)?'
+  options:
+    _admin_route: TRUE
+
+meck_budget_book.text:
+  path: '/admin/content/budget-book/{fy}/text/{page}'
+  defaults:
+    _form: '\Drupal\meck_budget_book\Form\TextForm'
+    _title: 'Edit page text'
+  requirements:
+    _permission: 'administer budget book'
+    fy: '[0-9]{4}'
+    page: '[a-z]+'
+  options:
+    _admin_route: TRUE
+
+meck_budget_book.chapter:
+  path: '/admin/content/budget-book/{fy}/chapter/{chapter}'
+  defaults:
+    _form: '\Drupal\meck_budget_book\Form\ChapterForm'
+    _title: 'Edit chapter'
+  requirements:
+    _permission: 'administer budget book'
+    fy: '[0-9]{4}'
+    chapter: 'documents|process'
+  options:
+    _admin_route: TRUE
+
+meck_budget_book.review:
+  path: '/admin/content/budget-book/{fy}/review'
+  defaults:
+    _form: '\Drupal\meck_budget_book\Form\ReviewForm'
+    _title: 'Review and publish'
+  requirements:
+    _permission: 'administer budget book'
+    fy: '[0-9]{4}'
+  options:
+    _admin_route: TRUE
+
+meck_budget_book.delete:
+  path: '/admin/content/budget-book/{fy}/delete'
+  defaults:
+    _form: '\Drupal\meck_budget_book\Form\DeleteYearForm'
+    _title: 'Delete budget year'
+  requirements:
+    _permission: 'administer budget book'
+    fy: '[0-9]{4}'
+  options:
+    _admin_route: TRUE
+
+# 1.4.0: remove a department from one year (confirm screen). Add and
+# rename are inline forms on the year page (?op=add, ?op=rename&agency=).
+meck_budget_book.department_remove:
+  path: '/admin/content/budget-book/{fy}/department/{slug}/remove'
+  defaults:
+    _form: '\Drupal\meck_budget_book\Form\DepartmentRemoveForm'
+    _title: 'Remove department'
+  requirements:
+    _permission: 'administer budget book'
+    fy: '[0-9]{4}'
+    slug: '[a-z0-9-]+'
+  options:
+    _admin_route: TRUE

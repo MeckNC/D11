@@ -1,0 +1,102 @@
+a.usa-button,
+.usa-button {
+  text-transform: uppercase;
+  font-size: size('body', '2xs');
+  padding: px-to-rem(16) px-to-rem(30);
+  font-weight: normal;
+
+  &--secondary {
+    &:hover,
+    &:active,
+    &.usa-button--hover,
+    &.usa-button--active {
+      background-color: white;
+      color: $meckco-primary-color-poppy-red-adjusted;
+      box-shadow: $button-stroke $meckco-primary-color-poppy-red-adjusted;
+    }
+  }
+
+  &--secondary_dark_bg {
+    &,
+    &:visited {
+      background-color: white;
+      color: $meckco-primary-color-poppy-red;
+    }
+
+    &:hover,
+    &.usa-button--hover,
+    &:active,
+    &.usa-button--active {
+      background-color: white;
+      color: $meckco-primary-color-poppy-red-adjusted;
+    }
+  }
+
+  &--outline {
+    &,
+    &:visited {
+      color: color("secondary");
+      box-shadow: $button-stroke $meckco-primary-color-poppy-red-adjusted;
+    }
+
+    &:hover,
+    &.usa-button--hover,
+    &:active,
+    &.usa-button--active {
+      background-color: $meckco-primary-color-poppy-red-adjusted;
+      color: $meckco-color-text-dark-bg;
+      box-shadow: $button-stroke $meckco-primary-color-poppy-red-adjusted;
+    }
+
+  }
+
+  &--secondary_dark_bg {
+    &,
+    &:visited {
+      color: color("secondary");
+      box-shadow: transparent;
+    }
+
+    &:hover,
+    &.usa-button--hover,
+    &:active,
+    &.usa-button--active {
+      background-color: $meckco-primary-color-poppy-red-adjusted;
+      color: $meckco-color-text-dark-bg;
+      box-shadow: $button-stroke $meckco-primary-color-poppy-red-adjusted;
+    }
+
+  }
+
+  &--unstyled {
+    padding: 0;
+    text-transform: none;
+  }
+}
+
+// Outline buttons: readable text on light backgrounds (hover/active keep the dark-fill + light-text rule above).
+.usa-button.usa-button--outline,
+a.usa-button.usa-button--outline,
+.usa-button.usa-button--outline:visited {
+  color: #211746;
+  background-color: transparent;
+}
+
+.usa-button.usa-button--outline.usa-button--inverse,
+.usa-button.usa-button--outline.usa-button--inverse:visited {
+  color: #fff;
+}
+
+// meck-themebtn3:start
+// Both Appearance button styles use the same County 2027 disabled colors.
+.usa-button.usa-button.usa-button:is(:disabled, [aria-disabled="true"], .usa-button--disabled) {
+  background-color: var(--meck-county-2027-white-dark-1, #e5e5e5);
+  color: var(--meck-county-2027-black-light-3, #4d4d4d);
+  // USWDS clears the border on disabled hover. Keep the existing 2px stroke.
+  border: px-to-rem(2) solid var(--meck-county-2027-black-light-4, #666666);
+
+  &:not(:focus-visible) {
+    box-shadow: none;
+  }
+}
+// meck-themebtn3:end

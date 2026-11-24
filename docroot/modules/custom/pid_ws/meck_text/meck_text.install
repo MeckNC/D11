@@ -1,0 +1,19 @@
+<?php
+
+/**
+ * @file
+ * Install for Meck Text.
+ */
+
+declare(strict_types=1);
+
+use Drupal\meck_text\StyleBook;
+
+/**
+ * Implements hook_install().
+ */
+function meck_text_install($is_syncing) {
+  if (!$is_syncing) {
+    StyleBook::sync();
+  }
+}

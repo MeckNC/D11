@@ -1,0 +1,36 @@
+{
+    "name": "drupal/media_acquiadam",
+    "type": "drupal-module",
+    "description": "Integrates the Media module ecosystem with Acquia DAM.",
+    "license": "GPL-2.0-or-later",
+    "authors": [
+        {
+            "name": "Acquia",
+            "email": "sales@acquia.com",
+            "homepage": "https://acquia.com"
+        }
+    ],
+    "require": {
+        "drupal/fallback_formatter": "^1.0",
+        "drupal/acquia_dam": "^1.1.2"
+    },
+    "require-dev": {
+        "drupal/entity_browser": "^2.9",
+        "drupal/entity_embed": "^1.7",
+        "drupal/linkit": "^6.0 || ^7"
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-2.x": "2.x-dev"
+        },
+        "drush": {
+            "services": {
+                "drush.services.yml": "^9"
+            }
+        }
+    },
+    "support": {
+        "issues": "https://drupal.org/project/issues/media_acquiadam",
+        "source": "https://cgit.drupalcode.org/media_acquiadam"
+    }
+}

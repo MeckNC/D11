@@ -1,0 +1,19 @@
+langcode: en
+status: true
+dependencies: {  }
+id: roboto
+label: Roboto
+family: Roboto
+stack: 'Roboto, "Helvetica Neue", Arial, sans-serif'
+source: google
+google_family: Roboto
+font_weights:
+  - 400
+  - 600
+  - 700
+font_styles:
+  - normal
+  - italic
+weight: 0
+hidden: false
+note: 'Park Explorer Figma vwZsh9hNkuvWzp70kXMIfX, node 1:4114 (H1, H6, Paragraph, Paragraph SemiBold).'

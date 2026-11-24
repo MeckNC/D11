@@ -1,0 +1,16 @@
+<div class="usa-footer__primary-section">
+  <div class="grid-container">
+    <div class="grid-row grid-gap">
+      <div class="desktop:grid-col-9">
+        {% block menu %}
+          {% include '@organisms/footer/partials/_footer-primary-first.twig' with primaryLinks %}
+        {% endblock %}
+      </div>
+      <div class="desktop:grid-col-3">
+        {% block signup %}
+          {% include '@organisms/footer/partials/_signup-box.twig' %}
+        {% endblock %}
+      </div>
+    </div>
+  </div>
+</div>

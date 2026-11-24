@@ -1,0 +1,25 @@
+
+{# All content created after Feb'23 will have the color prefix but some older content may not have the color- value set. #}
+{% if not (background starts with 'color-') %}
+  {% set background = 'color-' ~ background %}
+{% endif %}
+
+<div class="usa-section awards-and-accreditation bg-meckco-{{ background }}">
+  <div class="grid-container">
+    <div class="grid-row">
+      <div class="grid-col-12 awards-and-accreditation__heading">
+        {% include '@atoms/subheading/subheading.twig' with {heading: heading|default('3'), displayHeading: displayHeading|default('3'), text: title} only %}
+      </div>
+    </div>
+    <div class="grid-row awards-and-accreditation__content">
+      <ul class="grid-col-12 desktop:grid-col-10 awards-and-accreditation__images">
+        {% for key, value in images %}
+          <li class="awards-and-accreditation__img">
+            {% set value = (value is iterable) ? value : {rendered: value} %}
+            {% include '@atoms/image/image.twig' with value only %}
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>

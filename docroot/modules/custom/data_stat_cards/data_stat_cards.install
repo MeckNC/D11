@@ -1,0 +1,138 @@
+<?php
+
+/**
+ * @file
+ * Install and update hooks for Data stat cards.
+ */
+
+declare(strict_types=1);
+
+use Drupal\data_stat_cards\HeadingSettings;
+use Drupal\data_stat_cards\HeadingUpdater;
+use Drupal\data_stat_cards\StatCardsData;
+use Drupal\data_stat_cards\StatCardStyles;
+
+/**
+ * Moves the section heading to the block heading and uses meck color values.
+ *
+ * The stat_cards heading and heading level become the block "Title and
+ * heading" settings (same text and level, display style "Same as heading
+ * level", no highlight), so pages keep their outline and look. Accent and
+ * background keys change to the meck theme values (same colors). Covers the
+ * block layout, Layout Builder defaults and overrides.
+ */
+function data_stat_cards_update_10101(array &$sandbox): string {
+  if (!isset($sandbox['queue'])) {
+    $config = \Drupal::configFactory()->getEditable('data_stat_cards.settings');
+    $config->set('default_accent', StatCardStyles::accentKey((string) $config->get('default_accent')))->save();
+  }
+  return HeadingUpdater::run($sandbox, 'data_stat_cards', '_data_stat_cards_update_block_10101');
+}
+
+/**
+ * Rewrites one block configuration for data_stat_cards_update_10101().
+ *
+ * @param array<string, mixed> $configuration
+ *   The block plugin configuration.
+ *
+ * @return array<string, mixed>
+ *   The updated configuration.
+ */
+function _data_stat_cards_update_block_10101(array $configuration): array {
+  $section = (array) ($configuration['stat_cards'] ?? []);
+  $heading = HeadingSettings::normalizeHeading((array) ($configuration['heading'] ?? []));
+  if ($heading['title'] === '' && trim((string) ($section['heading'] ?? '')) !== '') {
+    $heading = HeadingSettings::normalizeHeading([
+      'title' => (string) $section['heading'],
+      'level' => (string) ($section['heading_level'] ?? 'h2'),
+    ]);
+  }
+  unset($section['heading'], $section['heading_level']);
+  if (array_key_exists('background', $section)) {
+    $section['background'] = StatCardStyles::backgroundKey((string) $section['background']);
+  }
+  if (isset($section['cards']) && is_array($section['cards'])) {
+    foreach ($section['cards'] as &$card) {
+      if (is_array($card) && isset($card['accent'])) {
+        $card['accent'] = StatCardStyles::accentKey((string) $card['accent']);
+      }
+    }
+    unset($card);
+  }
+  $configuration['stat_cards'] = $section;
+  return HeadingUpdater::moveBlockLabel($configuration, $heading);
+}
+
+/**
+ * Adds the 1.3.0 settings (icons, trend chips, dates, corner style).
+ *
+ * Count-up is on for new blocks from 1.3.0. Saved blocks keep their own
+ * setting: where count_up was never stored it is written out as off, the
+ * 1.2.0 behavior. Every block gets Rounded corners and every card the new
+ * empty fields (no icon, no change, "neither"); 1.2.0 trend text is kept and
+ * still shown as written. Covers the block layout, Layout Builder defaults
+ * and overrides.
+ */
+function data_stat_cards_update_10102(array &$sandbox): string {
+  if (!isset($sandbox['queue'])) {
+    $config = \Drupal::configFactory()->getEditable('data_stat_cards.settings');
+    if ($config->get('allow_count_up') === NULL) {
+      $config->set('allow_count_up', TRUE)->save();
+    }
+  }
+  return HeadingUpdater::run($sandbox, 'data_stat_cards', '_data_stat_cards_update_block_10102');
+}
+
+/**
+ * Rewrites one block configuration for data_stat_cards_update_10102().
+ *
+ * @param array<string, mixed> $configuration
+ *   The block plugin configuration.
+ *
+ * @return array<string, mixed>
+ *   The updated configuration.
+ */
+function _data_stat_cards_update_block_10102(array $configuration): array {
+  $section = (array) ($configuration['stat_cards'] ?? []);
+  $section['count_up'] = !empty($section['count_up']);
+  if (!in_array($section['corners'] ?? NULL, StatCardsData::CORNERS, TRUE)) {
+    $section['corners'] = 'rounded';
+  }
+  if (isset($section['cards']) && is_array($section['cards'])) {
+    $empty = StatCardsData::emptyCard();
+    foreach ($section['cards'] as &$card) {
+      if (!is_array($card)) {
+        continue;
+      }
+      foreach (['icon', 'icon_style', 'icon_color', 'trend_amount', 'trend_compare', 'trend_mood', 'as_of_date'] as $key) {
+        if (!array_key_exists($key, $card)) {
+          $card[$key] = $empty[$key];
+        }
+      }
+    }
+    unset($card);
+  }
+  $configuration['stat_cards'] = $section;
+  return $configuration;
+}
+
+/**
+ * Installs meck_component_base 1.2.0, the shared heading code.
+ */
+function data_stat_cards_update_10103(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_component_base')) {
+    \Drupal::service('module_installer')->install(['meck_component_base']);
+  }
+  return (string) t('The shared heading code (meck_component_base) is installed.');
+}
+
+/**
+ * Enable MeckNC Colors: color fields now read its palette (1.3.3).
+ */
+function data_stat_cards_update_10104(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_colors')) {
+    \Drupal::service('module_installer')->install(['meck_colors']);
+    return (string) t('Installed MeckNC Colors (meck_colors).');
+  }
+  return (string) t('MeckNC Colors was already enabled.');
+}

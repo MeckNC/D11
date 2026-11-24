@@ -1,0 +1,134 @@
+<?php
+
+/**
+ * @file
+ * Gradient Hero: a Layout Builder block with the page h1.
+ */
+
+use Drupal\Core\Cache\CacheableMetadata;
+use Drupal\Core\Entity\Entity\EntityViewDisplay;
+use Drupal\Core\Entity\FieldableEntityInterface;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\layout_builder\Plugin\SectionStorage\OverridesSectionStorage;
+use Drupal\layout_builder\Entity\LayoutEntityDisplayInterface;
+
+/**
+ * Implements hook_help().
+ */
+function meck_gradient_hero_help($route_name, RouteMatchInterface $route_match) {
+  if ($route_name === 'help.page.meck_gradient_hero') {
+    return '<p>' . t('Provides the <em>Gradient Hero</em> block (Layout Builder, category Meck): a photo from the Media Library or Acquia DAM under a MeckNC Colors gradient (Dark Blue, Dark Gold, Dark Green, Dark Teal, Dark Purple or Dark Orange, on the left or right), with the title as the page heading, an optional summary and an optional white button on the solid part of the gradient. When a page layout has a Gradient Hero, the separate page title block is hidden there so the page keeps one main heading.') . '</p>';
+  }
+  return NULL;
+}
+
+/**
+ * Implements hook_theme().
+ */
+function meck_gradient_hero_theme($existing, $type, $theme, $path) {
+  return [
+    'meck_gradient_hero' => [
+      'variables' => [
+        'title' => '',
+        'summary' => '',
+        'image' => NULL,
+        'button' => NULL,
+        'heading_id' => 'meck-gradient-hero-title',
+        'gradient' => 'dark_blue',
+        'side' => 'left',
+        'gradient_style' => '',
+      ],
+    ],
+  ];
+}
+
+/**
+ * Plugin IDs of the page title blocks a Gradient Hero replaces.
+ */
+const MECK_GRADIENT_HERO_TITLE_BLOCKS = [
+  'page_title_block',
+  'datum_block:page-title',
+  'meck_layouts_page_title',
+];
+
+/**
+ * Implements hook_preprocess_HOOK() for block templates.
+ *
+ * The hero title is the page h1, so the page title block is emptied on the
+ * canonical page of an entity whose layout has a Gradient Hero.
+ */
+function meck_gradient_hero_preprocess_block(array &$variables): void {
+  if (!in_array($variables['plugin_id'] ?? '', MECK_GRADIENT_HERO_TITLE_BLOCKS, TRUE)) {
+    return;
+  }
+  $cacheability = new CacheableMetadata();
+  if (_meck_gradient_hero_route_has_hero($cacheability)) {
+    $variables['content'] = [];
+  }
+  CacheableMetadata::createFromRenderArray($variables)->merge($cacheability)->applyTo($variables);
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for page_title.
+ */
+function meck_gradient_hero_preprocess_page_title(array &$variables): void {
+  $cacheability = new CacheableMetadata();
+  if (_meck_gradient_hero_route_has_hero($cacheability)) {
+    $variables['title'] = NULL;
+  }
+  CacheableMetadata::createFromRenderArray($variables)->merge($cacheability)->applyTo($variables);
+}
+
+/**
+ * Whether the current canonical entity page shows a Gradient Hero.
+ *
+ * FALSE on every route that is not an entity's canonical page and for every
+ * entity whose layout has no Gradient Hero, so titles are only hidden on a
+ * page that really has the hero.
+ */
+function _meck_gradient_hero_route_has_hero(CacheableMetadata $cacheability): bool {
+  $cacheability->addCacheContexts(['route']);
+  $route = \Drupal::routeMatch();
+  if (!preg_match('/^entity\.([a-z0-9_]+)\.canonical$/', (string) $route->getRouteName(), $m)) {
+    return FALSE;
+  }
+  $entity = $route->getParameter($m[1]);
+  return $entity instanceof FieldableEntityInterface && meck_gradient_hero_entity_has_hero($entity, $cacheability);
+}
+
+/**
+ * Whether an entity's full view layout has a Gradient Hero (1.1.1).
+ *
+ * Reads the entity's Layout Builder override when the display allows one
+ * and the entity has it, otherwise the full view display's default layout.
+ * meck_uswds 1.0.11 calls this to skip the node title h1 under a hero.
+ */
+function meck_gradient_hero_entity_has_hero(FieldableEntityInterface $entity, CacheableMetadata $cacheability): bool {
+  $cacheability->addCacheableDependency($entity);
+  $memo = &drupal_static(__FUNCTION__, []);
+  $key = $entity->getEntityTypeId() . ':' . $entity->id() . ':' . ($entity->getLoadedRevisionId() ?? '');
+  if (!isset($memo[$key])) {
+    $display = EntityViewDisplay::collectRenderDisplay($entity, 'full');
+    $memo[$key] = ['display' => $display, 'found' => FALSE];
+    $sections = NULL;
+    if ($display instanceof LayoutEntityDisplayInterface && $display->isLayoutBuilderEnabled()) {
+      $field = OverridesSectionStorage::FIELD_NAME;
+      if ($display->isOverridable() && $entity->hasField($field) && !$entity->get($field)->isEmpty()) {
+        $sections = $entity->get($field)->getSections();
+      }
+      else {
+        $sections = $display->getSections();
+      }
+    }
+    foreach ($sections ?? [] as $section) {
+      foreach ($section->getComponents() as $component) {
+        if ($component->getPluginId() === 'meck_gradient_hero') {
+          $memo[$key]['found'] = TRUE;
+          break 2;
+        }
+      }
+    }
+  }
+  $cacheability->addCacheableDependency($memo[$key]['display']);
+  return $memo[$key]['found'];
+}

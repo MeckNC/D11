@@ -1,0 +1,5 @@
+
+services:
+  Drupal\workbench_email_test\Hook\WorkbenchEmailTestHooks:
+    class: Drupal\workbench_email_test\Hook\WorkbenchEmailTestHooks
+    autowire: true

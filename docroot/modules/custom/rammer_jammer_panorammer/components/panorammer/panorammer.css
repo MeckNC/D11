@@ -1,0 +1,279 @@
+/**
+ * @file
+ * Rammer Jammer Panorammer component styles.
+ *
+ * Theming hooks (CSS custom properties), set on .rjp or any ancestor:
+ *   --rjp-aspect-ratio   Viewer aspect ratio (set from the aspect_ratio prop).
+ *   --rjp-height         Fixed height (set from the height prop).
+ *   --rjp-max-height     Max viewer height (default 85 small-viewport units).
+ *   --rjp-focus-color    Focus ring colour (default #003a8c).
+ *   --rjp-focus-contrast Second focus ring colour (default #fff).
+ *                        Keep these two at 9:1 or more against each other, so
+ *                        that one of them is always 3:1 or more against any
+ *                        background (two-colour indicator, WCAG technique C40).
+ *   --rjp-btn-bg / --rjp-btn-fg / --rjp-btn-hover-bg  Toolbar buttons.
+ */
+.rjp {
+  --rjp-focus-color: #003a8c;
+  --rjp-focus-contrast: #fff;
+  --rjp-btn-bg: #1b1b1b;
+  --rjp-btn-fg: #fff;
+  --rjp-btn-hover-bg: #3a3a3a;
+  --rjp-max-height: 85vh;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin-block: 1rem;
+}
+@supports (height: 1svh) {
+  .rjp { --rjp-max-height: 85svh; }
+}
+.rjp *,
+.rjp *::before,
+.rjp *::after {
+  box-sizing: inherit;
+}
+.rjp__figure {
+  margin: 0;
+  padding: 0;
+}
+
+/* Stage ------------------------------------------------------------------ */
+.rjp__stage {
+  position: relative;
+  width: 100%;
+  background: #222;
+}
+/* No-JS / no-WebGL: just a responsive flat image at its natural ratio. */
+.rjp__fallback {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+/* Enhanced: fix the box to the requested ratio / height. */
+.rjp--enhanced .rjp__stage {
+  aspect-ratio: var(--rjp-aspect-ratio, 16 / 9);
+  max-height: var(--rjp-max-height);
+  min-height: 12rem;
+}
+.rjp--enhanced.rjp--fixed-height .rjp__stage {
+  aspect-ratio: auto;
+  height: var(--rjp-height, 480px);
+}
+.rjp--enhanced .rjp__fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rjp__viewport {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.rjp__viewport[hidden],
+.rjp__fallback[hidden],
+.rjp__load[hidden],
+.rjp__toolbar[hidden],
+.rjp__help[hidden] {
+  display: none !important;
+}
+
+/* Pannellum: we provide our own accessible controls. */
+.rjp .pnlm-controls-container,
+.rjp .pnlm-compass {
+  display: none !important;
+}
+/* Visible focus for the keyboard-operable viewport (Pannellum sets outline:0
+   and its WebGL canvas paints over an inset outline), so draw the ring on an
+   overlay pseudo-element. Two-tone ring stays visible over any imagery. */
+.rjp .rjp__viewport.pnlm-container:focus {
+  outline: none;
+}
+.rjp .rjp__viewport.pnlm-container:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  border: 4px solid var(--rjp-focus-color);
+  box-shadow: inset 0 0 0 3px var(--rjp-focus-contrast);
+}
+.rjp .pnlm-load-box,
+.rjp .pnlm-error-msg {
+  /* Pannellum's built-in loading box; keep text readable. */
+  color: #fff;
+  background-color: rgb(0 0 0 / 0.8);
+}
+
+/* Load button (auto_load: false) ----------------------------------------- */
+.rjp__load {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  max-width: calc(100% - 2rem);
+  padding: 0.6rem 1.1rem;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: var(--rjp-btn-bg);
+  color: var(--rjp-btn-fg);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.rjp__load .rjp__icon {
+  flex: none;
+}
+
+/* Toolbar ---------------------------------------------------------------- */
+.rjp__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.375rem;
+  background: #f2f2f2;
+  border: 1px solid #767676;
+  border-block-start: 0;
+}
+.rjp__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* WCAG 2.5.5 (AAA) 44px target size; comfortably exceeds 2.5.8. */
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--rjp-btn-bg);
+  color: var(--rjp-btn-fg);
+  cursor: pointer;
+}
+.rjp__btn:hover,
+.rjp__load:hover {
+  background: var(--rjp-btn-hover-bg);
+}
+.rjp__btn:focus-visible,
+.rjp__load:focus-visible {
+  outline: 3px solid var(--rjp-focus-color);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--rjp-focus-contrast);
+}
+.rjp__icon {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+.rjp__btn--rotate .rjp__icon--pause,
+.rjp__btn--rotate.is-playing .rjp__icon--play {
+  display: none;
+}
+.rjp__btn--rotate.is-playing .rjp__icon--pause {
+  display: inline;
+}
+
+/* Text ------------------------------------------------------------------- */
+.rjp__help,
+.rjp__caption {
+  margin: 0.5rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.rjp__caption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.rjp__caption-text {
+  font-weight: 600;
+}
+.rjp__attribution {
+  font-size: 0.8125rem;
+}
+
+/* Visually hidden but available to assistive technology. */
+.rjp__sr {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Full screen: the whole figure (viewer + toolbar) goes full screen. */
+.rjp__figure:fullscreen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: #000;
+}
+.rjp__figure:fullscreen .rjp__stage {
+  flex: 1 1 auto;
+  aspect-ratio: auto;
+  max-height: none;
+  height: auto;
+}
+.rjp__figure:fullscreen .rjp__help,
+.rjp__figure:fullscreen .rjp__caption {
+  display: none;
+}
+
+/* Narrow screens. */
+@media (max-width: 30em) {
+  .rjp--enhanced .rjp__stage {
+    /* Taller-than-wide boxes are easier to explore on phones. */
+    aspect-ratio: var(--rjp-mobile-aspect-ratio, 4 / 3);
+  }
+  .rjp__toolbar {
+    gap: 0.25rem;
+    padding: 0.25rem;
+  }
+}
+
+/* Forced colours (Windows High Contrast). */
+@media (forced-colors: active) {
+  .rjp__btn,
+  .rjp__load {
+    border: 1px solid ButtonText;
+  }
+  .rjp .rjp__viewport.pnlm-container:focus-visible::after {
+    border-color: Highlight;
+  }
+  .rjp__btn:focus-visible,
+  .rjp__load:focus-visible {
+    outline: 3px solid Highlight;
+  }
+  .rjp__icon {
+    fill: ButtonText;
+  }
+}
+
+/* Reduced motion: no transitions; autorotation is also suppressed in JS. */
+@media (prefers-reduced-motion: reduce) {
+  .rjp *,
+  .rjp *::before,
+  .rjp *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Let the preview / fallback image show through until the panorama loads. */
+.rjp--enhanced:not(.rjp--loaded) .rjp__viewport.pnlm-container {
+  background: transparent;
+}

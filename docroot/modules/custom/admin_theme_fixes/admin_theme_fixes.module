@@ -1,0 +1,234 @@
+<?php
+
+use Drupal\Core\Ajax\AddCssCommand;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\views\ViewExecutable;
+
+/**
+ * Implements hook_library_info_alter().
+ */
+function admin_theme_fixes_library_info_alter(&$libraries, $extension) {
+  if ($extension === 'gin_lb' && isset($libraries['gin_lb_form'])) {
+    $libraries['gin_lb_form']['dependencies'][] = 'admin_theme_fixes/fixes';
+  }
+
+  if ($extension === 'entity_browser') {
+    // Clicking the "Remove" or "Edit" buttons in the media browser doesn't
+    // trigger the event that makes Quick Edit display the "Save" button.
+    // Loading the drupal.file library before entity browser attaches the
+    // file button event handlers to the media browser buttons.
+    // @see Drupal.behaviors.fileButtons
+    $libraries['entity_reference']['dependencies'][] = 'file/drupal.file';
+  }
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter().
+ */
+function admin_theme_fixes_form_alter(array &$form, FormStateInterface $form_state) {
+  if ($form_state->has('entity_browser')) {
+    $form['#attached']['library'][] = 'admin_theme_fixes/browser.styling';
+  }
+
+  if ($form['#form_id'] === 'layout_builder_add_block' || $form['#form_id'] === 'layout_builder_update_block') {
+    $form['settings']['label_display']['#default_value'] = FALSE;
+    $form['settings']['label_display']['#access'] = FALSE;
+  }
+
+  // Disable the site administrator changing the cardinality of the facility category field.
+  if ($form['#form_id'] === 'field_config_edit_form'){
+    try {
+      $field_config = $form_state->getFormObject()->getEntity();
+      if ($field_config->getName() === 'field_facility_category' && $field_config->getTargetBundle() === 'facility') {
+        $form['field_storage']['subform']['cardinality_container']['cardinality']['#disabled'] = TRUE;
+      }
+    }
+    catch (\Exception $e) {
+      \Drupal::logger('admin_theme_fixes')->error(
+        'Error disabling cardinality for field_facility_category: @error',
+        ['@error' => $e->getMessage()]
+      );
+    }
+  }
+}
+
+
+/**
+ * Implements hook_js_settings_alter().
+ */
+function admin_theme_fixes_js_settings_alter(array &$settings) {
+  if (empty($settings['ajax'])) {
+    $settings['ajax'] = [];
+  }
+
+  $route_name = \Drupal::routeMatch()->getRouteName();
+  if (strpos($route_name, 'entity_browser') === 0 && isset($settings['ajaxPageState']['libraries'])) {
+    $libraries = explode(',', $settings['ajaxPageState']['libraries']);
+    // If we pretend EB's iframe library has not been previously loaded, it will
+    // ALWAYS be fetched from the server, preventing (in a crappy, kludgey way)
+    // the bug in #2768849.
+    $libraries = array_diff($libraries, ['entity_browser/iframe']);
+    $settings['ajaxPageState']['libraries'] = implode(',', $libraries);
+  }
+}
+
+/**
+ * Implements hook_ajax_render_alter().
+ */
+function admin_theme_fixes_ajax_render_alter(array &$data) {
+  $route = \Drupal::routeMatch()->getRouteName();
+  $query = \Drupal::request()->query;
+
+  if ($route == 'entity_embed.dialog') {
+    foreach ($data as &$command) {
+      if ($command['command'] == 'settings' && isset($command['settings']['ajaxPageState']['libraries'])) {
+        $libraries = explode(',', $command['settings']['ajaxPageState']['libraries']);
+        $libraries = array_diff($libraries, ['entity_browser/iframe']);
+        $command['settings']['ajaxPageState']['libraries'] = implode(',', $libraries);
+      }
+    }
+  }
+  elseif ($route == 'embed.preview' && $query->has('editor')) {
+    $style_sheets = [];
+
+    foreach ($data as $command) {
+      // Any CSS being added should be replicated in the editor.
+      if ($command['command'] == 'add_css') {
+        if (is_array($command['data'])) {
+          // Drupal 10.1+ passes an array of <link> attribute arrays.
+          foreach ($command['data'] as $style) {
+            if (!empty($style['href'])) {
+              $style_sheets[] = $style['href'];
+            }
+          }
+        }
+        else {
+          $matched = [];
+          // Assume (perhaps naively) that all the style sheets are embedded as
+          // <link /> tags.
+          preg_match_all('/href="([^"]+)"/', (string) $command['data'], $matched);
+          $style_sheets = array_merge($style_sheets, $matched[1]);
+        }
+      }
+    }
+
+    if ($style_sheets) {
+      // CKEditor 4's AddStyleSheetCommand was removed. CKEditor 5 renders in
+      // the main document, so the core add_css command makes the style sheets
+      // available to the editor (duplicate hrefs are de-duplicated client
+      // side).
+      $styles = array_map(static function ($href) {
+        return ['rel' => 'stylesheet', 'media' => 'all', 'href' => $href];
+      }, array_values(array_unique($style_sheets)));
+      $command = new AddCssCommand($styles);
+      $data[] = $command->render();
+    }
+  }
+}
+
+/**
+ * Preprocess function for grid views of the media library.
+ *
+ * @param array $variables
+ *   Template variables.
+ */
+function admin_theme_fixes_preprocess_views_view_grid(array &$variables) {
+  /** @var \Drupal\views\ViewExecutable $view */
+  $view = $variables['view'];
+
+  if ($view->display_handler->getPluginId() == 'entity_browser') {
+    foreach ($variables['items'] as &$item) {
+      foreach ($item['content'] as &$column) {
+        $column['attributes']['data-selectable'] = 'true';
+      }
+    }
+  }
+}
+
+/**
+ * Implements hook_views_pre_view().
+ */
+function admin_theme_fixes_views_pre_view(ViewExecutable $view, $display_id) {
+  // If the field_media_in_library field doesn't exist, there is no point in
+  // continuing here.
+  $field_map = Drupal::service('entity_field.manager')->getFieldMap();
+  if (empty($field_map['media']['field_media_in_library'])) {
+    return;
+  }
+
+  if ($view->id() === 'media_library' && strpos($display_id, 'widget') === 0) {
+    $filters = $view->display_handler->getOption('filters');
+    // Filter out media items where field_media_in_library is FALSE. If the view
+    // already has stored configuration for this field, it will be respected.
+    $filters += [
+      'field_media_in_library_value' => [
+        'id' => 'field_media_in_library_value',
+        'table' => 'media__field_media_in_library',
+        'field' => 'field_media_in_library_value',
+        'relationship' => 'none',
+        'group_type' => 'group',
+        'admin_label' => '',
+        'operator' => '=',
+        'value' => '1',
+        'group' => 1,
+        'exposed' => FALSE,
+        'expose' => [
+          'operator_id' => '',
+          'label' => '',
+          'description' => '',
+          'use_operator' => FALSE,
+          'operator' => '',
+          'operator_limit_selection' => FALSE,
+          'operator_list' => [],
+          'identifier' => '',
+          'required' => FALSE,
+          'remember' => FALSE,
+          'multiple' => FALSE,
+          'remember_roles' => [
+            'authenticated' => 'authenticated',
+          ],
+        ],
+        'is_grouped' => FALSE,
+        'group_info' => [
+          'label' => '',
+          'description' => '',
+          'identifier' => '',
+          'optional' => TRUE,
+          'widget' => 'select',
+          'multiple' => FALSE,
+          'remember' => FALSE,
+          'default_group' => 'All',
+          'default_group_multiple' => [],
+          'group_items' => [],
+        ],
+        'plugin_id' => 'boolean',
+      ],
+    ];
+    $view->display_handler->setOption('filters', $filters);
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for html__entity_browser__modal.
+ */
+function admin_theme_fixes_preprocess_html__entity_browser__rjsf_modal(&$variables) {
+  if (function_exists('gin_preprocess_html')) {
+    gin_preprocess_html($variables);
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for html__entity_browser__modal.
+ */
+function admin_theme_fixes_preprocess_html__entity_browser__iframe__video_embed_browser(&$variables) {
+  if (function_exists('gin_preprocess_html')) {
+    gin_preprocess_html($variables);
+  }
+}
+
+/**
+ * Implements hook_search_api_results_TAG_alter().
+ */
+function admin_theme_fixes_search_api_results_TAG_alter(\Drupal\search_api\Query\ResultSetInterface &$results) {
+
+}

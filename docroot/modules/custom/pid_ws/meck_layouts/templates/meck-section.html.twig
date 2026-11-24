@@ -1,0 +1,59 @@
+{#
+/**
+ * @file
+ * The six Meck sections (meck_layouts). Theme independent.
+ *
+ * - attributes: meck-section* classes and the --meck-section-* style.
+ * - region_attributes: per region.
+ * - content: the regions.
+ * - layout: the layout definition (its regions, in order).
+ *
+ * A plain <div>: sections add no landmark, so a page with many sections has
+ * no duplicate landmarks. The inner div is the width container.
+ */
+#}
+{% set kind = layout.get('meck_kind') %}
+{% for region, label in layout.getRegionLabels() %}
+  {% if region_attributes[region] is defined %}
+    {% set region_attribute = region_attributes[region].setAttribute('data-meck-region-label', label) %}
+  {% endif %}
+{% endfor %}
+{% if kind == 'full_width' %}
+  {{ include('meck_layouts:meck_full_width', {
+    attributes: attributes,
+    layout_attributes_prepared: true,
+    column_one_attributes: region_attributes.column_one,
+    column_one: content.column_one|default(null),
+  }, with_context = false) }}
+{% elseif kind in ['one_column', 'two_column', 'three_column', 'four_column'] %}
+  {% set component_context = {
+    attributes: attributes,
+    layout_attributes_prepared: true,
+    region_attributes: region_attributes,
+  } %}
+  {% for region in layout.getRegionNames() %}
+    {% set component_context = component_context|merge({(region): content[region] ?? null}) %}
+  {% endfor %}
+  {{ include('meck_layouts:meck_' ~ kind, component_context, with_context = false) }}
+{% elseif kind == 'card_container' %}
+  {{ include('meck_layouts:meck_card_container', {
+    attributes: attributes,
+    layout_attributes_prepared: true,
+    region_attributes: region_attributes,
+    row_one: content.row_one ?? null,
+    row_two: content.row_two ?? null,
+    row_three: content.row_three ?? null,
+  }, with_context = false) }}
+{% else %}
+<div{{ attributes }}>
+  <div class="meck-section__inner">
+    <div class="meck-section__columns">
+      {% for region in layout.getRegionNames() %}
+        <div{{ region_attributes[region].addClass('meck-section__region', 'meck-section__region--' ~ region|clean_class) }}>
+          {{ content[region] }}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}

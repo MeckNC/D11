@@ -1,0 +1,142 @@
+step_by_step_guide.data:
+  type: mapping
+  label: 'Step-by-step guide'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    intro:
+      type: text
+      label: 'Intro (optional)'
+    meta_time:
+      type: label
+      label: 'Total time (optional)'
+    meta_cost:
+      type: label
+      label: 'Cost (optional)'
+    meta_who:
+      type: label
+      label: 'Who it''s for (optional)'
+    layout:
+      type: string
+      label: 'Layout'
+    number_color:
+      type: string
+      label: 'Step number color'
+    button_color:
+      type: string
+      label: 'Button color (once for the block)'
+    show_done:
+      type: boolean
+      label: 'Show "Mark step done" checkboxes and a progress count'
+    remember_done:
+      type: boolean
+      label: 'Remember checked steps in the visitor''s browser'
+    background:
+      type: string
+      label: 'Background'
+    steps:
+      type: sequence
+      label: 'Steps'
+      sequence:
+        type: step_by_step_guide.steps_item
+
+step_by_step_guide.steps_item:
+  type: mapping
+  label: 'Step'
+  mapping:
+    title:
+      type: label
+      label: 'Step title'
+    body:
+      type: text
+      label: 'What to do (optional)'
+    checklist:
+      type: text
+      label: 'What you''ll need (optional)'
+    time:
+      type: label
+      label: 'Time (optional)'
+    location_type:
+      type: string
+      label: 'Location type: none, physical or online'
+    place_name:
+      type: label
+      label: 'Building name'
+    place_address:
+      type: label
+      label: 'Address'
+    online_text:
+      type: label
+      label: 'Link text'
+    online_url:
+      type: string
+      label: 'Online link'
+    where:
+      type: label
+      label: 'Old plain-text location (1.0.x)'
+    where_remove:
+      type: boolean
+      label: 'Remove the old location text (always saved as false)'
+    fee:
+      type: label
+      label: 'Fee (optional)'
+    button_text:
+      type: label
+      label: 'Button text (optional)'
+    button_url:
+      type: string
+      label: 'Button link (optional)'
+    button_style:
+      type: string
+      label: 'Button style'
+    button_color:
+      type: string
+      label: 'Old per-step button color (kept for update)'
+
+block.settings.step_by_step_guide:
+  type: block_settings
+  label: 'Step-by-step guide block'
+  mapping:
+    data:
+      type: step_by_step_guide.data
+      label: 'Settings'
+
+# Title settings (HeadingSettingsTrait): the same keys sit in step_by_step_guide.data.
+step_by_step_guide.heading_settings:
+  type: mapping
+  label: 'Title settings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'

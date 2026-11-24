@@ -1,0 +1,45 @@
+block.settings.meck_hero:
+  type: block_settings
+  label: 'Meck hero block'
+  mapping:
+    title:
+      type: label
+      label: 'Title'
+    heading_level:
+      type: string
+      label: 'Heading level (1 to 6)'
+    heading_display:
+      type: string
+      label: 'Heading style (1 to 6)'
+    text:
+      type: text
+      label: 'Text (plain text)'
+    media_uuid:
+      type: string
+      label: 'Photo (image media UUID)'
+    decorative:
+      type: boolean
+      label: 'Decorative photo (empty alt text)'
+    primary_text:
+      type: label
+      label: 'Primary button text'
+    primary_url:
+      type: string
+      label: 'Primary button link'
+    secondary_text:
+      type: label
+      label: 'Secondary button text'
+    secondary_url:
+      type: string
+      label: 'Secondary button link'
+    focus_x:
+      type: float
+      nullable: true
+      label: 'Photo focus, percent from left (0 to 100)'
+    focus_y:
+      type: float
+      nullable: true
+      label: 'Photo focus, percent from top (0 to 100)'
+    focus_mode:
+      type: string
+      label: 'Photo focus mode: auto, manual, none or empty'

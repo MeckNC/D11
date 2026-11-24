@@ -1,0 +1,11 @@
+.usa-site-alert--emergency {
+  .usa-alert__body {
+    .usa-alert__heading,
+    .usa-alert__text {
+      &,
+      & a {
+        color: $meckco-color-text-dark-bg;
+      }
+    }
+  }
+}

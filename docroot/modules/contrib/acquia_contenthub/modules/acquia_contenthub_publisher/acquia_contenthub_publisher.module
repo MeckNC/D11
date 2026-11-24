@@ -1,0 +1,153 @@
+<?php
+
+/**
+ * @file
+ * Drupal Module: Acquia Content Hub - Publisher.
+ *
+ * Publisher exports content from your Drupal site to Content Hub services.
+ */
+
+use Drupal\acquia_contenthub\Exception\EntityOriginMismatchException;
+use Drupal\acquia_contenthub_publisher\Plugin\Derivative\AchDynamicLocalTasks;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\paragraphs\ParagraphInterface;
+use Drupal\views\Plugin\views\query\QueryPluginBase;
+use Drupal\views\ViewExecutable;
+
+/**
+ * Implements hook_entity_insert().
+ *
+ * @throws \Exception
+ */
+function acquia_contenthub_publisher_entity_insert(EntityInterface $entity) {
+  _acquia_contenthub_publisher_enqueue_entity($entity, 'insert');
+}
+
+/**
+ * Implements hook_entity_update().
+ *
+ * @throws \Exception
+ */
+function acquia_contenthub_publisher_entity_update(EntityInterface $entity) {
+  _acquia_contenthub_publisher_enqueue_entity($entity, 'update');
+}
+
+/**
+ * Implements hook_entity_delete().
+ *
+ * @throws \Exception
+ */
+function acquia_contenthub_publisher_entity_delete(EntityInterface $entity) {
+  /** @var \Drupal\acquia_contenthub\Settings\ContentHubConfigurationInterface $ach_configurations */
+  $ach_configurations = \Drupal::service('acquia_contenthub.configuration');
+  if (!$ach_configurations->isConfigurationSet()) {
+    return;
+  }
+
+  /** @var \Drupal\acquia_contenthub_publisher\Libs\ExportSettingsInterface $ach_export_settings */
+  $ach_export_settings = \Drupal::service('acquia_contenthub_publisher.export_settings');
+
+  $uuid = $entity->uuid();
+  if (!$uuid) {
+    return;
+  }
+  /** @var \Drupal\acquia_contenthub\ContentHubCommonActions $common */
+  $common = \Drupal::service('acquia_contenthub_common_actions');
+  try {
+    $common->deleteRemoteEntity($uuid, FALSE, !$ach_export_settings->isEntityDeletionPropagationDisabled());
+  }
+  catch (EntityOriginMismatchException $exc) {
+    \Drupal::logger('acquia_contenthub')->info($exc->getMessage());
+  }
+  catch (\Exception $e) {
+    \Drupal::logger('acquia_contenthub')->error('{error_message}', ['error_message' => $e->getMessage()]);
+  }
+}
+
+/**
+ * Enqueues candidate entities for publishing.
+ *
+ * @param \Drupal\Core\Entity\EntityInterface $entity
+ *   The entity to enqueue to ContentHub.
+ * @param string $op
+ *   Operation.
+ *
+ * @throws \Exception
+ */
+function _acquia_contenthub_publisher_enqueue_entity(EntityInterface $entity, string $op) {
+  /** @var \Drupal\acquia_contenthub_publisher\ContentHubEntityEnqueuer $ch_entity_enqueuer */
+  $ch_entity_enqueuer = \Drupal::service('acquia_contenthub_publisher.entity_enqueuer');
+  $ch_entity_enqueuer->enqueueEntities($op, $entity);
+}
+
+/**
+ * Implements hook_entity_presave().
+ */
+function acquia_contenthub_publisher_paragraph_presave(ParagraphInterface $entity) {
+  // Enforces paragraph entity to have same revision id, if entity not changed.
+  $revision_flag = \Drupal::config('acquia_contenthub_publisher.features')->get('paragraphs_unchanged_disable_revision') ?? TRUE;
+  if ($revision_flag && !_acquia_contenthub_publisher_is_paragraph_changed($entity)) {
+    $entity->setNewRevision(FALSE);
+  }
+}
+
+/**
+ * Checks if current revision of paragraph is updated.
+ *
+ * @param \Drupal\paragraphs\ParagraphInterface $entity
+ *   The paragraph entity.
+ *
+ * @return bool
+ *   Returns true if current version of paragraph is changed.
+ */
+function _acquia_contenthub_publisher_is_paragraph_changed(ParagraphInterface $entity): bool {
+  // @phpstan-ignore-next-line
+  $original = $entity->original;
+  // Check if entity is changed from unpublished to published or vice versa.
+  // This is required to update the content of unpublished or published
+  // paragraph entities whenever there is transition from unpublished to
+  // published or vice versa.
+  if ($original instanceof ParagraphInterface  && $entity->isDefaultRevision() !== $original->isDefaultRevision()) {
+    return TRUE;
+  }
+  // Forces direct retrieval from entity storage.
+  // @phpstan-ignore-next-line
+  $entity->original = NULL;
+  $changed = $entity->isChanged();
+  // Reset to original state.
+  $entity->original = $original;
+
+  return $changed;
+}
+
+/**
+ * Implements hook_views_query_alter().
+ */
+function acquia_contenthub_publisher_views_query_alter(ViewExecutable $view, QueryPluginBase $query) {
+  if ($view->id() === 'ch_export_tracker') {
+    $order = \Drupal::request()->query->get('order');
+    if ($order === 'entity_label') {
+      $sort = \Drupal::request()->query->get('sort');
+      $sort_order = [
+        'asc' => 'ASC',
+        'desc' => 'DESC',
+      ];
+      // Set the new ordering in the query.
+      $query->orderby = [
+        0 => [
+          'field' => 'label',
+          'direction' => $sort_order[$sort],
+        ],
+      ];
+    }
+  }
+}
+
+/**
+ * Implements hook_local_tasks_alter().
+ */
+function acquia_contenthub_publisher_local_tasks_alter(&$local_tasks) {
+  $container = \Drupal::getContainer();
+  $local_task = AchDynamicLocalTasks::create($container, 'field_ui.fields');
+  $local_task->alterLocalTasks($local_tasks);
+}

@@ -1,0 +1,304 @@
+<?php
+
+/**
+ * @file
+ * League Schedule & Standings.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Block\BlockPluginInterface;
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\Url;
+use Drupal\league_schedule\EventSubscriber\InstanceIdSubscriber;
+use Drupal\league_schedule\Form\ScoreForm;
+use Drupal\league_schedule\Icons;
+use Drupal\league_schedule\Plugin\Block\LeagueScheduleBlock;
+use Drupal\taxonomy\TermInterface;
+
+/**
+ * Permissions given to the shared Parks & Rec scorekeeper role.
+ *
+ * @return string[]
+ *   Permission names.
+ */
+function _league_schedule_scorekeeper_permissions(): array {
+  return [
+    'manage league scores',
+    'edit league game schedule',
+    'view league change log',
+    'view the administration theme',
+  ];
+}
+
+/**
+ * Implements hook_help().
+ */
+function league_schedule_help(string $route_name, RouteMatchInterface $route_match): ?string {
+  if ($route_name === 'help.page.league_schedule' || $route_name === 'league_schedule.list') {
+    return '<p>' . t('Create a league, add its teams, then build the schedule automatically (round robin) or game by game. Scorekeepers enter scores and the standings update as soon as a score is saved. Place a league on a page with the "League schedule and standings" block in Layout Builder.') . '</p>';
+  }
+  return NULL;
+}
+
+/**
+ * Implements hook_theme().
+ */
+function league_schedule_theme(): array {
+  return [
+    'league_schedule' => [
+      'variables' => [
+        'id' => '',
+        'league_name' => '',
+        'heading_tag' => 'h2',
+        'heading_text' => '',
+        'sub_tag' => 'h3',
+        'week_tag' => 'h4',
+        'day_tag' => 'h5',
+        'meta' => [],
+        'updated' => '',
+        'preview' => FALSE,
+        'archived' => FALSE,
+        'icons' => [],
+        'show_standings' => TRUE,
+        'show_schedule' => TRUE,
+        'standings' => NULL,
+        'schedule' => NULL,
+        'filter' => NULL,
+      ],
+    ],
+    'league_schedule_term_listing' => [
+      'variables' => [
+        'id' => '',
+        'leagues' => [],
+        'tournaments' => [],
+        'show_tournaments' => FALSE,
+      ],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_modules_installed().
+ *
+ * Adds the league permissions to the shared Parks & Rec scorekeeper role
+ * (provided by park_rec_athletics). The role is created if it is missing.
+ * Core removes the permissions from the role again if this module is
+ * uninstalled; the role itself stays.
+ */
+function league_schedule_modules_installed(array $modules, bool $is_syncing): void {
+  if ($is_syncing || !in_array('league_schedule', $modules, TRUE)) {
+    return;
+  }
+  $storage = \Drupal::entityTypeManager()->getStorage('user_role');
+  $role = $storage->load('parks_rec_scorekeeper');
+  if (!$role) {
+    $role = $storage->create(['id' => 'parks_rec_scorekeeper', 'label' => 'Parks & Rec scorekeeper']);
+  }
+  foreach (_league_schedule_scorekeeper_permissions() as $permission) {
+    $role->grantPermission($permission);
+  }
+  $role->save();
+}
+
+/**
+ * Implements hook_library_info_alter().
+ *
+ * Drops the meck/icon-fa dependency when the theme library is missing; the
+ * built-in SVG icons are printed instead.
+ */
+function league_schedule_library_info_alter(array &$libraries, string $extension): void {
+  if ($extension !== 'league_schedule' || !isset($libraries['fontawesome'])) {
+    return;
+  }
+  if (!Icons::themeLibraryExists()) {
+    $dependency = Icons::THEME . '/' . Icons::LIBRARY;
+    $libraries['fontawesome']['dependencies'] = array_values(array_diff($libraries['fontawesome']['dependencies'] ?? [], [$dependency]));
+  }
+}
+
+/**
+ * Implements hook_park_rec_athletics_term_usage().
+ *
+ * Leagues use sports, age groups and seasons; leagues and games use courts.
+ * Used terms cannot be deleted (they can be retired instead).
+ */
+function league_schedule_park_rec_athletics_term_usage(string $vid, array $tids): array {
+  return \Drupal::service('league_schedule.storage')->termUsage($vid, $tids);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_update() for taxonomy_term.
+ */
+function league_schedule_taxonomy_term_update(TermInterface $term): void {
+  if (str_starts_with($term->bundle(), 'pr_')) {
+    \Drupal::service('cache_tags.invalidator')->invalidateTags(['league_schedule_list']);
+  }
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_view() for taxonomy_term.
+ *
+ * Public term pages of the four athletics vocabularies list their active
+ * leagues (published) and tournaments (upcoming or in progress).
+ */
+function league_schedule_taxonomy_term_view(array &$build, TermInterface $term, EntityViewDisplayInterface $display, string $view_mode): void {
+  $vid = $term->bundle();
+  if ($view_mode !== 'full' || !in_array($vid, ['pr_sport', 'pr_age_group', 'pr_season', 'pr_facility'], TRUE)) {
+    return;
+  }
+  $tid = (int) $term->id();
+  /** @var \Drupal\park_rec_athletics\AthleticsLists $lists */
+  $lists = \Drupal::service('park_rec_athletics.lists');
+  $children = [];
+  if ($vid === 'pr_facility') {
+    $children = array_map('intval', array_keys(\Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadChildren($tid)));
+  }
+  $leagues = [];
+  foreach (\Drupal::service('league_schedule.storage')->activeForTerm($vid, $tid, $children) as $league) {
+    $meta = array_filter([
+      $vid !== 'pr_sport' ? $lists->label($league['sport_tid']) : '',
+      $vid !== 'pr_age_group' ? $lists->label($league['age_group_tid']) : '',
+      $vid !== 'pr_season' ? $lists->label($league['season_tid']) : '',
+    ]);
+    $leagues[] = [
+      'name' => $league['name'],
+      'url' => Url::fromRoute('league_schedule.public', ['league_schedule_league' => $league['id']])->toString(),
+      'meta' => $meta ? '(' . implode(', ', $meta) . ')' : '',
+    ];
+  }
+  $tournaments = [];
+  $showTournaments = \Drupal::moduleHandler()->moduleExists('tournament_bracket')
+    && \Drupal::database()->schema()->tableExists('tournament_bracket_tournament');
+  if ($showTournaments) {
+    $column = [
+      'pr_sport' => 'sport_tid',
+      'pr_age_group' => 'age_group_tid',
+      'pr_season' => 'season_tid',
+      'pr_facility' => 'facility_tid',
+    ][$vid];
+    $query = \Drupal::database()->select('tournament_bracket_tournament', 't')
+      ->fields('t', ['id', 'name', 'status', 'sport_tid', 'age_group_tid', 'season_tid'])
+      ->condition('t.' . $column, $tid)
+      ->condition('t.status', 'finished', '<>');
+    // Archived tournaments (1.1.0+) are hidden from the public.
+    if (\Drupal::database()->schema()->fieldExists('tournament_bracket_tournament', 'archived')) {
+      $query->condition('t.archived', 0);
+    }
+    $rows = $query
+      ->orderBy('t.name')
+      ->execute();
+    $labels = ['upcoming' => t('Upcoming'), 'in_progress' => t('In progress')];
+    foreach ($rows as $r) {
+      $meta = array_filter([
+        (string) ($labels[$r->status] ?? ''),
+        $vid !== 'pr_sport' ? $lists->label((int) $r->sport_tid) : '',
+        $vid !== 'pr_age_group' ? $lists->label((int) $r->age_group_tid) : '',
+      ]);
+      $tournaments[] = ['name' => (string) $r->name, 'meta' => $meta ? '(' . implode(', ', $meta) . ')' : ''];
+    }
+  }
+  $build['league_schedule_listing'] = [
+    '#theme' => 'league_schedule_term_listing',
+    '#id' => 'ls-term-' . $tid,
+    '#leagues' => $leagues,
+    '#tournaments' => $tournaments,
+    '#show_tournaments' => $showTournaments,
+    '#weight' => 50,
+    '#attached' => ['library' => ['league_schedule/league']],
+    '#cache' => ['tags' => ['league_schedule_list', 'tournament_bracket_list', 'taxonomy_term_list']],
+  ];
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for fieldset.
+ *
+ * Core puts aria-required on the fieldset around required radios and
+ * checkboxes, which is not an allowed attribute there (axe
+ * aria-allowed-attr). Radio groups get role="radiogroup", which allows it;
+ * checkbox groups keep the visible "required" marker and server validation.
+ */
+function league_schedule_preprocess_fieldset(array &$variables): void {
+  $element = $variables['element'] ?? [];
+  if (empty($element['#ls_required_group'])) {
+    return;
+  }
+  $attributes = &$variables['attributes'];
+  if (is_object($attributes)) {
+    $attributes->removeAttribute('aria-required');
+    $attributes->removeAttribute('required');
+    if (($element['#type'] ?? '') === 'radios') {
+      $attributes->setAttribute('role', 'radiogroup');
+      $attributes->setAttribute('aria-required', 'true');
+    }
+    return;
+  }
+  unset($attributes['aria-required'], $attributes['required']);
+  if (($element['#type'] ?? '') === 'radios') {
+    $attributes['role'] = 'radiogroup';
+    $attributes['aria-required'] = 'true';
+  }
+}
+
+/**
+ * Implements hook_park_rec_athletics_day_games().
+ *
+ * League games on Athletics > Schedules & results: games on the day in draft
+ * or in-progress leagues that are not archived and that the user can score.
+ */
+function league_schedule_park_rec_athletics_day_games(string $date, AccountInterface $account): array {
+  /** @var \Drupal\league_schedule\LeagueStorage $storage */
+  $storage = \Drupal::service('league_schedule.storage');
+  /** @var \Drupal\league_schedule\LeagueAccess $access */
+  $access = \Drupal::service('league_schedule.access');
+  $lists = \Drupal::service('park_rec_athletics.lists');
+  $items = [];
+  foreach ($storage->listLeagues(['status' => ['draft', 'published']]) as $item) {
+    if (!$access->canScore($item, $account)) {
+      continue;
+    }
+    $league = $storage->load($item['id']);
+    foreach ($league['games'] as $g) {
+      if ($g['game_date'] !== $date) {
+        continue;
+      }
+      // A fresh object per game so each form keeps its own ID.
+      $form = ScoreForm::create(\Drupal::getContainer())->setInline((int) $g['id']);
+      $items[] = [
+        'sort' => ($g['game_time'] ?: '99:99') . '|' . $league['name'] . '|' . sprintf('%08d', $g['id']),
+        'kind' => 'league',
+        'title' => t('@home vs @away', [
+          '@home' => $storage->teamName($league, $g['home_team']),
+          '@away' => $storage->teamName($league, $g['away_team']),
+        ]),
+        'meta' => implode(' · ', array_filter([
+          $g['game_time'] ? $storage::formatTime($g['game_time']) : (string) t('Time not set'),
+          $g['court_tid'] ? $lists->label($g['court_tid']) : '',
+          $league['name'],
+        ])),
+        'link' => Url::fromRoute('league_schedule.schedule', ['league_schedule_league' => $league['id']]),
+        'link_title' => t('League schedule'),
+        'form' => \Drupal::formBuilder()->getForm($form, $league, (int) $g['id']),
+      ];
+    }
+  }
+  return $items;
+}
+
+/**
+ * Implements hook_block_build_BASE_BLOCK_ID_alter().
+ *
+ * 1.2.5: a league block placed with the block layout (a block config
+ * entity) uses the entity id in its HTML id seed. Layout Builder
+ * placements get the component UUID from InstanceIdSubscriber.
+ * 1.2.6: InstanceIdSubscriber::apply() also writes the runtime
+ * instance_id configuration key and only calls setInstanceId() when it
+ * exists, so a stale PHP opcache cannot 500 the page.
+ */
+function league_schedule_block_build_league_schedule_block_alter(array &$build, BlockPluginInterface $block): void {
+  if ($block instanceof LeagueScheduleBlock && isset($build['#block']) && is_object($build['#block']) && method_exists($build['#block'], 'id')) {
+    InstanceIdSubscriber::apply($block, 'block:' . $build['#block']->id());
+  }
+}

@@ -1,0 +1,4 @@
+administer job listings:
+  title: 'Administer job listings feed'
+  description: 'Set the jobs feed URL. The feed is fetched by the server.'
+  restrict access: true

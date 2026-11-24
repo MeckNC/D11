@@ -1,0 +1,5 @@
+responsive_table_builder.settings:
+  title: 'Responsive Table Builder'
+  description: 'Text formats allowed in table cells and header color styles.'
+  route_name: responsive_table_builder.settings
+  parent: system.admin_config_content

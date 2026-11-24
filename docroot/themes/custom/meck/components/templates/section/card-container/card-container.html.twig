@@ -1,0 +1,69 @@
+{% extends '@templates/section/card-container/_card-container.twig' %}
+
+{% if settings.values.bgColor is defined %}
+  {% set bgColor = settings.values.bgColor %}
+{% endif %}
+{% if settings.values.outerSpacing is defined %}
+  {% set outerSpacing = settings.values.outerSpacing %}
+{% endif %}
+{% set innerSpacing = 'remove' %}
+{% if settings.values.header is defined %}
+  {% set header = settings.values.header %}
+{% endif %}
+{% if settings.values.mainContainer is defined %}
+  {% set mainContainer = settings.values.mainContainer %}
+{% endif %}
+{% if settings.values.desktopDisplay is defined %}
+  {% set desktopDisplay = settings.values.desktopDisplay %}
+{% endif %}
+{% if settings.values.mobileDisplay is defined %}
+  {% set mobileDisplay = settings.values.mobileDisplay %}
+{% endif %}
+
+{% block layout_prefix %}
+  {% if attributes is defined and attributes|render %}
+    <div {{ attributes }}>
+  {% endif %}
+{% endblock layout_prefix %}
+
+{% block layout_suffix %}
+  {% if attributes is defined and attributes|render %}
+    </div>
+  {% endif %}
+{% endblock layout_suffix %}
+
+{% block row_one_content %}
+  <div {{ region_attributes.row_one.addClass('row-one-region') }}>
+    {{ content.row_one }}
+  </div>
+{% endblock %}
+
+{% set cards = content.row_two|without(['layout_builder_add_block', '#attributes', 'region_label']) %}
+
+{% block row_two_content %}
+  {{ content.row_two.region_label is defined ? content.row_two.region_label }}
+  {{ attach_library('meck/card-js') }}
+  <ul {{ region_attributes.row_two.addClass('row-two-region grid-row meckco-card-group') }}>
+    {% for key,card in cards %}
+      {% if card['#attributes'] is not defined %}
+        {% set cardAttributes = create_attribute() %}
+      {% else %}
+        {% set cardAttributes = create_attribute(card['#attributes']) %}
+      {% endif %}
+      <li {{ cardAttributes.addClass('meckco-card') }}>
+        {% if card['#attributes'] is defined %}
+          {{ card|without('#attributes') }}
+        {% else %}
+          {{ card }}
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+  {{ content.row_two.layout_builder_add_block is defined ? content.row_two.layout_builder_add_block }}
+{% endblock %}
+
+{% block row_three_content %}
+  <div {{ region_attributes.row_three.addClass('row-three-region') }}>
+    {{ content.row_three }}
+  </div>
+{% endblock %}

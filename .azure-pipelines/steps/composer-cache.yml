@@ -1,0 +1,20 @@
+# @TODO setup once https://github.com/microsoft/azure-pipelines-tasks/issues/11219 is resolved.
+# Paths to cache are
+#  "${{ env.COMPOSER_CACHE_DIR }}"
+#  vendor
+#  docroot/core
+#  docroot/libraries
+#  docroot/modules/contrib
+#  docroot/themes/contrib
+#  docroot/profiles/contrib
+#  drush/Commands
+
+steps:
+- script: echo "Add composer caching here"
+  displayName: '@TODO composer caching'
+
+#- task: Cache@2
+#  inputs:
+#    key: '"composer" | composer.lock'
+#    path: 'REPLACE ME WITH THE LIST ABOVE'
+#  displayName: Cache Composer packages

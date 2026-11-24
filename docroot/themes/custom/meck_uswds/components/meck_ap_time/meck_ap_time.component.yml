@@ -1,0 +1,20 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck content / AP time
+status: stable
+group: Meck components
+description: 'Formats a time in AP style.'
+props:
+  type: object
+  properties:
+    value:
+      type: string
+      title: Time
+      description: 'Enter a time in 24-hour HH:MM format.'
+      examples:
+        - '14:30'
+    omit_period:
+      type: boolean
+      title: Omit a.m. or p.m.
+      default: false
+      examples:
+        - false

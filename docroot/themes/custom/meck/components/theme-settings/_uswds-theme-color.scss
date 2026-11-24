@@ -1,0 +1,186 @@
+/*
+* * * * * ==============================
+* * * * * ==============================
+* * * * * ==============================
+* * * * * ==============================
+========================================
+========================================
+========================================
+----------------------------------------
+USWDS 2.13.0
+----------------------------------------
+COLOR SETTINGS
+----------------------------------------
+Read more about settings and
+USWDS color tokens in the documentation:
+https://designsystem.digital.gov/design-tokens/color
+----------------------------------------
+*/
+
+/*
+----------------------------------------
+Theme palette colors
+----------------------------------------
+*/
+
+// Base colors
+$theme-color-base-family: #a1a1a4; // secondary cool gray
+$theme-color-base-lightest: "gray-5";
+$theme-color-base-lighter: "gray-cool-10";
+$theme-color-base-light: #a1a1a4;
+$theme-color-base: #a1a1a4;
+$theme-color-base-dark: "gray-cool-60";
+$theme-color-base-darker: "gray-cool-70";
+$theme-color-base-darkest: "gray-90";
+$theme-color-base-ink: "gray-90";
+
+// Primary colors
+//$theme-color-primary-family: "blue";
+//$theme-color-primary-lighter: "blue-10";
+//$theme-color-primary-light: "blue-30";
+//$theme-color-primary: "blue-60v";
+//$theme-color-primary-vivid: "blue-warm-60v";
+//$theme-color-primary-dark: "blue-warm-70v";
+//$theme-color-primary-darker: "blue-warm-80v";
+$theme-color-primary-family: #211746; //purple
+$theme-color-primary: #211746;
+$theme-color-primary-light: #211746;
+$theme-color-primary-lighter: #211746;
+$theme-color-primary-lightest: false;
+$theme-color-primary-vivid: #211746;
+$theme-color-primary-dark: #211746;
+$theme-color-primary-darkest: false;
+
+// Secondary colors
+//$theme-color-secondary-family: "red";
+//$theme-color-secondary-lightest: false;
+//$theme-color-secondary-lighter: "red-cool-10";
+//$theme-color-secondary-light: "red-30";
+//$theme-color-secondary: "red-50";
+//$theme-color-secondary-vivid: "red-cool-50v";
+//$theme-color-secondary-dark: "red-60v";
+//$theme-color-secondary-darker: "red-70v";
+$theme-color-secondary-lightest: false;
+$theme-color-secondary-darkest: false;
+$theme-color-secondary-family: #d93838;  // poppy red adjusted
+$theme-color-secondary-lighter: #ef3e3d; // poppy red
+$theme-color-secondary-light: #ef3e3d;
+$theme-color-secondary: #d93838;
+$theme-color-secondary-vivid: #ef3e3d;
+$theme-color-secondary-dark: #d93838;
+$theme-color-secondary-darker: #d93838;
+
+// Accent warm colors
+// $theme-color-accent-warm-family: "orange";
+//$theme-color-accent-warm-lighter: "orange-10";
+//$theme-color-accent-warm-light: "orange-20v";
+//$theme-color-accent-warm: "orange-30v";
+// $theme-color-accent-warm-dark: "orange-50v";
+//$theme-color-accent-warm-darker: "orange-60";
+$theme-color-accent-warm-lightest: false;
+$theme-color-accent-warm-darkest: false;
+$theme-color-accent-warm-family: #c1962e; // secondary gold
+$theme-color-accent-warm: #c1962e;
+$theme-color-accent-warm-light: #c1962e;
+$theme-color-accent-warm-lighter: #c1962e;
+$theme-color-accent-warm-dark: #c1962e;
+$theme-color-accent-warm-darker: #c1962e;
+
+// Accent cool colors
+//$theme-color-accent-cool-family: "blue-cool";
+//$theme-color-accent-cool-lighter: "blue-cool-5v";
+//$theme-color-accent-cool-light: "blue-cool-20v";
+//$theme-color-accent-cool: "cyan-30v";
+//$theme-color-accent-cool-dark: "blue-cool-40v";
+//$theme-color-accent-cool-darker: "blue-cool-60v";
+$theme-color-accent-cool-lightest: false;
+// Meck Typography Round 1: MeckNC Colors Bright Blue, used as the focus color
+// ($theme-focus-color in _uswds-theme-general.scss).
+$theme-color-accent-cool-darkest: #2058ca;
+$theme-color-accent-cool-family: #00768a; // teal
+$theme-color-accent-cool-lighter: #00768a;
+$theme-color-accent-cool-light: #00768a;
+$theme-color-accent-cool: #00768a;
+$theme-color-accent-cool-dark: #00768a;
+$theme-color-accent-cool-darker: #00768a;
+
+/*
+----------------------------------------
+State palette colors
+----------------------------------------
+*/
+
+// Error colors
+//$theme-color-error-family: "red-warm";
+//$theme-color-error-lighter: "red-warm-10";
+//$theme-color-error-light: "red-warm-30v";
+//$theme-color-error: "red-warm-50v";
+//$theme-color-error-dark: "red-60v";
+//$theme-color-error-darker: "red-70";
+$theme-color-error-light: #ffd9d9;
+$theme-color-error: #d93838;
+
+// Warning colors
+//$theme-color-warning-family: "gold";
+//$theme-color-warning-lighter: "yellow-5";
+//$theme-color-warning-light: "yellow-10v";
+//$theme-color-warning: "gold-20v";
+//$theme-color-warning-dark: "gold-30v";
+//$theme-color-warning-darker: "gold-50v";
+$theme-color-warning-light: #ffedC2;
+$theme-color-warning: #c1962e;
+
+// Success colors
+//$theme-color-success-family: "green-cool";
+//$theme-color-success-lighter: "green-cool-5";
+//$theme-color-success-light: "green-cool-20v";
+//$theme-color-success: "green-cool-40v";
+//$theme-color-success-dark: "green-cool-50v";
+//$theme-color-success-darker: "green-cool-60v";
+$theme-color-success-light: #faffe8;
+$theme-color-success: #b0d239;
+
+// Info colors
+//$theme-color-info-family: "cyan";
+// $theme-color-info-lighter: "cyan-5";
+// $theme-color-info-light: "cyan-20";
+ //$theme-color-info: "cyan-30v";
+ //$theme-color-info-dark: "cyan-40v";
+ //$theme-color-info-darker: "blue-cool-60";
+$theme-color-info-light: #e4f4ff;
+$theme-color-info: #5aa3d2;
+
+// Disabled colors
+//$theme-color-disabled-family: "gray";
+//$theme-color-disabled: "gray-20";
+//$theme-color-disabled-dark: "gray-30";
+$theme-color-disabled-family: #a1a1a4; // cool gray
+$theme-color-disabled-light: #a1a1a4;
+$theme-color-disabled: #a1a1a4;
+
+// Emergency colors
+$theme-color-emergency: "red-warm-60v";
+$theme-color-emergency-dark: "red-warm-80";
+
+/*
+----------------------------------------
+General colors
+----------------------------------------
+*/
+
+// Body
+$theme-body-background-color: "white";
+
+// Text
+$theme-text-color: "ink";
+$theme-text-reverse-color: "white";
+
+// Links
+//$theme-link-color: "primary";
+$theme-link-color: "accent-cool";
+$theme-link-visited-color: "accent-cool";
+$theme-link-hover-color: "accent-cool";
+$theme-link-active-color: "accent-cool";
+$theme-link-reverse-color: "white";
+$theme-link-reverse-hover-color: "white";
+$theme-link-reverse-active-color: "white";

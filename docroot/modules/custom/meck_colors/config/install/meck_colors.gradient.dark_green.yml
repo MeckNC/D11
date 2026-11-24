@@ -1,0 +1,9 @@
+langcode: en
+status: true
+dependencies: {  }
+id: dark_green
+label: 'Dark Green'
+css: 'linear-gradient(83.88deg,#485322 17.22%,rgba(72,83,34,.75) 41.93%,rgba(72,83,34,0) 71.49%), linear-gradient(129deg,#363E1A 40.77%,rgba(54,62,26,0) 56.2%)'
+weight: 2
+hidden: false
+note: 'Figma "Final Meck Design Files", Hero and Page Titles (node 15:1265), left side. The right side is mirrored in code.'

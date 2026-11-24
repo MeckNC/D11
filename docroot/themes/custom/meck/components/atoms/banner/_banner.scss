@@ -1,0 +1,98 @@
+.usa-banner {
+  .grid-container.usa-accordion {
+    margin: auto;
+    p {
+      color: $meckco-color-text-dark-bg;
+    }
+  }
+
+  .usa-banner__header {
+    min-height: 0;
+
+    .usa-banner__inner {
+      align-items: center;
+      @include at-media(desktop) {
+        padding: 0;
+      }
+
+      .usa-banner__header-text {
+        display: inline;
+      }
+
+      .usa-banner__button {
+        color: white;
+        display: flex;
+        bottom: auto;
+        left: auto;
+        right: auto;
+        top: auto;
+        position: relative;
+        width: auto;
+        align-items: center;
+
+        @include at-media(desktop) {
+          margin-left: 0.5rem;
+        }
+
+        &:after {
+          mask: url('../images/uswds/usa-icons/expand_more.svg') no-repeat center/contain;
+          display: inline-block;
+          height: 1rem;
+          width: 1rem;
+          content: "";
+          vertical-align: middle;
+          position: relative;
+          background-color: white;
+        }
+
+        &[aria-expanded=true] {
+          height: auto;
+          padding: 0;
+
+          &:before {
+            content: none;
+          }
+
+          &:after {
+            mask: url('../images/uswds/usa-icons/expand_less.svg') no-repeat center/contain;
+          }
+        }
+
+        &[aria-expanded=false] {
+          background-image: url('../images/uswds/usa-icons/add.svg'),linear-gradient(transparent, transparent);
+          background-repeat: no-repeat;
+          background-size: 1.5rem;
+        }
+      }
+    }
+
+    &--expanded {
+      @include at-media-max(desktop) {
+        font-size: px-to-rem(10);
+        padding-right: 0;
+      }
+    }
+
+    &-flag {
+      @include at-media-max(desktop) {
+        height: px-to-rem(12);
+        width: auto;
+      }
+    }
+  }
+
+  .usa-banner__content {
+    @include at-media(desktop) {
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    p {
+      font-size: font-size($theme-banner-font-family, '2xs');
+    }
+
+    img.usa-banner__icon {
+      filter: brightness(0) invert(1);
+    }
+  }
+}

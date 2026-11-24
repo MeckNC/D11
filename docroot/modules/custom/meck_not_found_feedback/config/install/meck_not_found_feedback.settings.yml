@@ -1,0 +1,9 @@
+comments_enabled: true
+show_path: true
+retention_days: 180
+ignore_patterns: "/wp-admin*\n/wp-login.php\n*.php\n/.env\n/xmlrpc.php\n/favicon.ico\n/wp-content/*\n/wp-includes/*\n/.git*\n/.well-known/*\n/apple-touch-icon*"
+skip_bots: true
+internal_domains: "mecknc.gov\n*.mecknc.gov"
+contact_url: 'https://www.mecknc.gov/CharMeck311'
+flood_limit: 60
+digest_email: ''

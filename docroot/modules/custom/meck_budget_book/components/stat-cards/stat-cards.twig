@@ -1,0 +1,95 @@
+{#
+/**
+ * @file
+ * Data stat cards. See stat-cards.component.yml for the props.
+ *
+ * DOM order is label, then value, then trend, so screen readers hear
+ * "Total county budget, 2.4 billion dollars, Up 4% from FY2025". CSS shows
+ * the value first. Arrows and accent bars are decorative (aria-hidden).
+ * When a spoken value is set (or count-up is on) the visible value is
+ * aria-hidden and the spoken value, or the final value, is in visually
+ * hidden text, so a screen reader never hears an abbreviation or a number
+ * that is still counting.
+ *
+ * A card with a link (1.2.0) wraps its label, value and trend in one
+ * <a class="mbbsc__cardlink">, so the link is read as "label, value, trend"
+ * (never "click here"). The link is stretched over the whole card with CSS
+ * (::after); the separate "Source:" link stays outside the card link and
+ * above it, so links are never nested. Cards without a link are unchanged.
+ *
+ * The title slot holds the meck heading (meck_budget_book heading) and
+ * heading_id its id; the section is then labelled by the heading.
+ */
+#}
+{% set cols = columns in ['auto', '2', '3', '4'] ? columns : 'auto' %}
+{% set bg = background in ['white', 'color-faded-purple', 'color-overlay-gray'] ? background : 'white' %}
+{% set tag = title and heading_id ? 'section' : 'div' %}
+{%
+  set classes = [
+    'mbbsc',
+    'mbbsc--cols-' ~ cols,
+    'mbbsc--bg-' ~ bg,
+    bg != 'white' ? 'mbbsc--filled',
+  ]|merge(background_classes ? background_classes|split(' ') : [])
+%}
+<{{ tag }}{{ attributes.addClass(classes).setAttribute('id', id) }}{% if tag == 'section' %} aria-labelledby="{{ heading_id }}"{% endif %}{% if count_up %} data-mbbsc-countup{% endif %}>
+  {% if title %}
+    {{ title }}
+  {% endif %}
+  {% if intro %}
+    <div class="mbbsc__intro">{{ intro }}</div>
+  {% endif %}
+  <ul class="mbbsc__list" role="list">
+    {% for card in cards %}
+      {% set hide_visual = card.value_sr or count_up %}
+      <li class="mbbsc__item mbbsc__item--{{ card.accent ?: 'primary-color-purple' }}{{ card.link ? ' mbbsc__item--linked' }}"{% if card.accent_style %} style="{{ card.accent_style }}"{% endif %}>
+        <span class="mbbsc__accent{{ card.accent_classes ? ' ' ~ card.accent_classes }}" aria-hidden="true"></span>
+        {% if card.link %}<a class="mbbsc__cardlink" href="{{ card.link }}">{% endif %}
+        <dl class="mbbsc__card">
+          {% if card.link %}
+            <dt class="mbbsc__label"><span class="mbbsc__label-text">{{ card.label }}</span><svg class="mbbsc__go" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></dt>
+          {% else %}
+            <dt class="mbbsc__label">{{ card.label }}</dt>
+          {% endif %}
+          <dd class="mbbsc__value">
+            {%- if hide_visual -%}
+              <span class="mbbsc__number" aria-hidden="true"{% if count_up %} data-mbbsc-value="{{ card.value }}"{% endif %}>{{ card.value }}</span><span class="mbbsc__vh">{{ card.value_sr ?: card.value }}</span>
+            {%- else -%}
+              <span class="mbbsc__number">{{ card.value }}</span>
+            {%- endif -%}
+          </dd>
+          {% if card.trend_text %}
+            <dd class="mbbsc__trend mbbsc__trend--{{ card.trend ?: 'none' }}">
+              {% if card.trend == 'up' %}
+                <svg class="mbbsc__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 4l7 7-1.41 1.41L13 7.83V20h-2V7.83l-4.59 4.58L5 11z"/></svg>
+              {% elseif card.trend == 'down' %}
+                <svg class="mbbsc__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 20l-7-7 1.41-1.41L11 16.17V4h2v12.17l4.59-4.58L19 13z"/></svg>
+              {% elseif card.trend == 'flat' %}
+                <svg class="mbbsc__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M4 11h16v2H4z"/></svg>
+              {% endif %}
+              <span class="mbbsc__trend-text">{{ card.trend_text }}</span>
+            </dd>
+          {% endif %}
+        </dl>
+        {% if card.link %}</a>{% endif %}
+        {% if card.as_of or card.source_text %}
+          <div class="mbbsc__meta">
+            {% if card.as_of %}
+              <p class="mbbsc__asof">{{ card.as_of }}</p>
+            {% endif %}
+            {% if card.source_text %}
+              <p class="mbbsc__source">
+                {{- 'Source:'|t }}
+                {% if card.source_url -%}
+                  <a class="mbbsc__link" href="{{ card.source_url }}">{{ card.source_text }}</a>
+                {%- else -%}
+                  {{ card.source_text }}
+                {%- endif -%}
+              </p>
+            {% endif %}
+          </div>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</{{ tag }}>

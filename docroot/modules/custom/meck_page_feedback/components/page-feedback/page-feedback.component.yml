@@ -1,0 +1,28 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: 'Page feedback'
+status: stable
+description: '"Was this page helpful?" Yes / No buttons; after Yes, an optional comment; after No, optional reasons and a comment with a plain-language note not to type personal information. Sends to /meck-page-feedback/submit with JavaScript, so the page itself stays cacheable. Hidden when JavaScript is off.'
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once
+    - core/drupalSettings
+props:
+  type: object
+  required: [id, title, title_level, endpoint, token_url]
+  properties:
+    id: { type: string }
+    title: { type: string }
+    title_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    heading_classes: { type: string }
+    heading_style: { type: string, description: 'Inline --meck-block-highlight for a palette heading highlight (1.2.0), or empty.' }
+    endpoint: { type: string }
+    token_url: { type: string }
+    entity_type: { type: string }
+    entity_id: { type: string }
+    path: { type: string }
+    contact_url: { type: string }
+    reasons: { type: array, description: 'key, label' }
+    buttons: { type: object, description: 'yes, no, send, skip: classes (string) and style (string)' }
+    auto: { type: boolean }
+    size: { type: string, enum: ['small', 'medium', 'large'], description: 'Text size modifier (mpf--size-*). large = the original look.' }

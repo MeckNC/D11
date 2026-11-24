@@ -1,0 +1,13 @@
+meck_style_checker.settings:
+  path: '/admin/config/content/county-style'
+  defaults:
+    _form: '\Drupal\meck_style_checker\Form\SettingsForm'
+    _title: 'County style checker'
+  requirements:
+    _permission: 'administer county style rules'
+meck_style_checker.export:
+  path: '/admin/config/content/county-style/export'
+  defaults:
+    _controller: '\Drupal\meck_style_checker\Controller\ExportController::export'
+  requirements:
+    _permission: 'administer county style rules'

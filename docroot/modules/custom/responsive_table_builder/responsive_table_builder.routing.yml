@@ -1,0 +1,7 @@
+responsive_table_builder.settings:
+  path: '/admin/config/content/responsive-table-builder'
+  defaults:
+    _form: '\Drupal\responsive_table_builder\Form\SettingsForm'
+    _title: 'Responsive Table Builder'
+  requirements:
+    _permission: 'administer site configuration'

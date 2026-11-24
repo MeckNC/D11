@@ -1,0 +1,13 @@
+administer tournaments:
+  title: 'Administer tournaments'
+  description: 'Create, edit and delete tournaments, teams, seeds and courts; set scorekeeper access; change module settings; enter and correct any score; download change logs as CSV.'
+  restrict access: true
+manage tournament scores:
+  title: 'Manage tournament scores'
+  description: 'Enter and correct scores and winners (including forfeits) in tournaments allowed by the person''s sport and age group limits.'
+edit tournament game schedule:
+  title: 'Edit tournament game date, time and court'
+  description: 'Change the date, time and court of games in allowed tournaments. Needs "Manage tournament scores".'
+view tournament change log:
+  title: 'View tournament change log'
+  description: 'See who changed what, and when, in allowed tournaments.'

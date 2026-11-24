@@ -1,0 +1,227 @@
+responsive_youtube_gallery.display_settings:
+  type: mapping
+  label: 'YouTube gallery display settings'
+  mapping:
+    layout:
+      type: string
+      label: 'Layout'
+    columns_narrow:
+      type: integer
+      label: 'Columns in narrow containers'
+    columns_medium:
+      type: integer
+      label: 'Columns in medium containers'
+    columns_wide:
+      type: integer
+      label: 'Columns in wide containers'
+    player:
+      type: string
+      label: 'Where videos play'
+    per_view_narrow:
+      type: integer
+      label: 'Videos per view, narrow'
+    per_view_medium:
+      type: integer
+      label: 'Videos per view, medium'
+    per_view_wide:
+      type: integer
+      label: 'Videos per view, wide'
+    loop:
+      type: boolean
+      label: 'Loop'
+    picker:
+      type: boolean
+      label: 'Numbered slide buttons'
+    show_descriptions:
+      type: boolean
+      label: 'Show descriptions'
+    show_tags:
+      type: boolean
+      label: 'Show YouTube tags'
+    tags_max:
+      type: integer
+      label: 'Most tags per video'
+    show_length:
+      type: boolean
+      label: 'Show video length'
+    show_cc:
+      type: boolean
+      label: 'Show CC label'
+    heading_level:
+      type: string
+      label: 'Title element'
+    captions:
+      type: boolean
+      label: 'Captions on by default'
+    caption_lang:
+      type: string
+      label: 'Caption and player language'
+    theme:
+      type: string
+      label: 'Play button, link and slide number color'
+    button_style:
+      type: string
+      label: 'Button style (once for the block)'
+    button_color:
+      type: string
+      label: 'Button color (once for the block)'
+    button_style_carousel:
+      type: string
+      label: 'Carousel Previous/Next buttons: style (kept for update)'
+    button_color_carousel:
+      type: string
+      label: 'Old carousel button color (kept for update)'
+    button_style_stop:
+      type: string
+      label: 'Old Stop button style (kept for update)'
+    button_color_stop:
+      type: string
+      label: 'Old Stop button color (kept for update)'
+    button_style_player:
+      type: string
+      label: 'Old dialog player button style (kept for update)'
+    button_color_player:
+      type: string
+      label: 'Old dialog player button color (kept for update)'
+    button_color_play:
+      type: string
+      label: 'Old play button color (kept for update)'
+    corners:
+      type: string
+      label: 'Corner style (rounded, square)'
+    extra_classes:
+      type: string
+      label: 'Extra CSS classes'
+
+field.formatter.settings.responsive_youtube_gallery_link:
+  type: responsive_youtube_gallery.display_settings
+  label: 'Responsive YouTube gallery link formatter settings'
+  mapping:
+    gallery_label:
+      type: label
+      label: 'Gallery name'
+    heading_settings:
+      type: meck_component_base.heading_settings
+
+block.settings.responsive_youtube_gallery:
+  type: block_settings
+  label: 'Responsive YouTube gallery block'
+  mapping:
+    videos:
+      type: sequence
+      label: 'Videos'
+      sequence:
+        type: mapping
+        label: 'Video'
+        mapping:
+          url:
+            type: uri
+            label: 'YouTube link'
+          title:
+            type: label
+            label: 'Title'
+          description:
+            type: text
+            label: 'Caption or description'
+          captions_verified:
+            type: boolean
+            label: 'Accurate captions checked'
+          transcript_url:
+            type: string
+            label: 'Transcript link'
+          poster_uuid:
+            type: string
+            label: 'Poster media UUID'
+          cc:
+            type: string
+            label: 'CC badge (auto, show, hide)'
+    source:
+      type: string
+      label: 'Video source (videos, playlist)'
+    playlist:
+      type: mapping
+      label: 'YouTube playlist'
+      mapping:
+        id:
+          type: string
+          label: 'Playlist ID'
+        max:
+          type: integer
+          label: 'Most videos to show'
+        refresh:
+          type: integer
+          label: 'Refresh every (seconds)'
+        videos:
+          type: sequence
+          label: 'Per-video CC badge and transcript'
+          sequence:
+            type: mapping
+            label: 'Playlist video'
+            mapping:
+              video_id:
+                type: string
+                label: 'Video ID'
+              cc:
+                type: string
+                label: 'CC badge (auto, show, hide)'
+              transcript_url:
+                type: string
+                label: 'Transcript link'
+    gallery_key:
+      type: string
+      label: 'Gallery id key'
+    gallery:
+      type: responsive_youtube_gallery.display_settings
+      label: 'Gallery settings'
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level (1-6)'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+
+responsive_youtube_gallery.heading:
+  type: mapping
+  label: 'Title and heading'
+  mapping:
+    title:
+      type: label
+      label: 'Title'
+    level:
+      type: string
+      label: 'Heading level (1-6)'
+    display:
+      type: string
+      label: 'Display heading style (empty: same as heading level)'
+    highlight:
+      type: string
+      label: 'Highlight (meck colors.highlight value)'
+    align_center:
+      type: boolean
+      label: 'Text align center'
+
+responsive_youtube_gallery.settings:
+  type: config_object
+  label: 'YouTube gallery settings'
+  mapping:
+    cache_lifetime:
+      type: integer
+      label: 'Keep YouTube details for (seconds)'
+    key_id:
+      type: string
+      label: 'Key module key ID (optional)'
+    api_key:
+      type: string
+      label: 'YouTube API key: only as a settings.php override, never saved in configuration'

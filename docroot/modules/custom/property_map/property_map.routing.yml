@@ -1,0 +1,7 @@
+property_map.settings:
+  path: '/admin/config/content/property-map'
+  defaults:
+    _form: '\Drupal\property_map\Form\SettingsForm'
+    _title: 'Property map'
+  requirements:
+    _permission: 'administer property map'

@@ -1,0 +1,112 @@
+<?php
+
+/**
+ * @file
+ * Meck footer blocks: successors to the Datum footer blocks.
+ */
+
+use Drupal\Core\Routing\RouteMatchInterface;
+
+/**
+ * Implements hook_help().
+ */
+function meck_footer_blocks_help($route_name, RouteMatchInterface $route_match) {
+  if ($route_name === 'help.page.meck_footer_blocks') {
+    return '<p>' . t('Provides two blocks, <em>Meck contact info</em> and <em>Meck office location</em>, with plain fields. They print the same information as the Datum contact-info and office-location footer blocks, so Datum can be removed later. Placing them does not change or remove the Datum blocks.') . '</p>';
+  }
+  return NULL;
+}
+
+/**
+ * Implements hook_theme().
+ */
+function meck_footer_blocks_theme($existing, $type, $theme, $path) {
+  return [
+    'meck_contact_info' => [
+      'variables' => [
+        'name' => '',
+        'phone' => '',
+        'phone_href' => '',
+        'email' => '',
+      ],
+    ],
+    'meck_office_location' => [
+      'variables' => [
+        'title' => '',
+        'locations' => [],
+        'hours_label' => '',
+        'hours' => '',
+        'contact_label' => '',
+        'phone' => '',
+        'phone_href' => '',
+        'email' => '',
+      ],
+    ],
+  ];
+}
+
+/**
+ * Turns a display phone number into a tel: value (digits and a leading +).
+ */
+function meck_footer_blocks_phone_href(string $phone): string {
+  $phone = trim($phone);
+  if ($phone === '') {
+    return '';
+  }
+  $plus = str_starts_with($phone, '+') ? '+' : '';
+  $digits = preg_replace('/\D+/', '', $phone);
+  return $digits === '' ? '' : 'tel:' . $plus . $digits;
+}
+
+/**
+ * Implements hook_field_widget_info_alter().
+ *
+ * Drupal Canvas needs `canvas.transforms` on every widget it uses. The Canvas
+ * "link" transform turns a multi-value widget into a weight-sorted list of
+ * whole item objects when the field `title` setting is optional (1), which is
+ * what the `locations` list prop needs.
+ *
+ * @see \Drupal\meck_footer_blocks\Plugin\Field\FieldType\MeckOfficeItem::defaultFieldSettings()
+ */
+function meck_footer_blocks_field_widget_info_alter(array &$info): void {
+  if (isset($info['meck_office_default'])) {
+    $info['meck_office_default']['canvas']['transforms'] = ['link' => []];
+  }
+}
+
+/**
+ * Implements hook_canvas_storable_prop_shape_alter().
+ *
+ * Lets Drupal Canvas store the items of the meck_office_location SDC
+ * `locations` prop (`type: array`, `items: type: object` with the string
+ * keys label, line1, line2 and url): each item is one meck_office field item.
+ * Canvas then derives the list itself (unlimited cardinality, no maxItems).
+ *
+ * @see \Drupal\meck_footer_blocks\Plugin\Field\FieldType\MeckOfficeItem
+ */
+function meck_footer_blocks_canvas_storable_prop_shape_alter(object $storable_prop_shape): void {
+  if (!class_exists('Drupal\canvas\PropExpressions\StructuredData\FieldTypeObjectPropsExpression')) {
+    return;
+  }
+  $schema = $storable_prop_shape->shape->schema;
+  if (($schema['type'] ?? NULL) !== 'object' || isset($schema['$ref']) || !isset($schema['properties']) || !is_array($schema['properties'])) {
+    return;
+  }
+  $keys = array_keys($schema['properties']);
+  sort($keys);
+  if ($keys !== ['label', 'line1', 'line2', 'url']) {
+    return;
+  }
+  foreach ($schema['properties'] as $property) {
+    if (($property['type'] ?? NULL) !== 'string') {
+      return;
+    }
+  }
+  $props = [];
+  foreach (['label', 'line1', 'line2', 'url'] as $key) {
+    $props[$key] = new \Drupal\canvas\PropExpressions\StructuredData\FieldTypePropExpression('meck_office', $key);
+  }
+  $storable_prop_shape->fieldTypeProp = new \Drupal\canvas\PropExpressions\StructuredData\FieldTypeObjectPropsExpression('meck_office', $props);
+  $storable_prop_shape->fieldWidget = 'meck_office_default';
+  $storable_prop_shape->fieldInstanceSettings = ['title' => 1];
+}

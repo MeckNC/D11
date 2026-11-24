@@ -1,0 +1,37 @@
+{% if streetAddress1 or streetAddress2 %}
+  {% set location = location|striptags %}
+  {% set location = streetAddress1 ~ ' ' ~ streetAddress2 ~ ', ' ~ city ~ ', ' ~ state ~ ' - ' ~ zip %}
+  {% set multiLinelocation = '' %}
+  {% if streetAddress1|length %}
+    {% set multiLinelocation = streetAddress1 ~ '<br/>' %}
+  {% endif %}
+  {% if streetAddress2|length %}
+    {% set multiLinelocation = multiLinelocation ~ streetAddress2 ~ '<br/>' %}
+  {% endif %}
+  {% if city|length %}
+    {% set multiLinelocation = multiLinelocation ~ city ~ '<br/>' %}
+  {% endif %}
+  {% if state|length %}
+    {% set multiLinelocation = multiLinelocation ~ state %}
+  {% endif %}
+  {% if zip|length %}
+    {% set multiLinelocation = multiLinelocation ~ ' - ' ~ zip %}
+  {% endif %}    
+  {% if addressMultiLine %}
+    {% set location = multiLinelocation %}
+  {% endif %}
+  <div class="meckco-content-type-header-field meckco-content-type-header-field--location">
+    {{ locationLabelHidden? '': 'Location ' }}
+    {% include '@atoms/link/icon-link/icon-link.twig' with {
+      iconPosition: 'left',
+      icon: {
+        faIcon: 'location-dot',
+        faStyle: 'solid',
+      },
+      link: {
+        title: location,
+        url: locationUrl|default('https://www.google.com/maps/place/'~location),
+      },
+    } only %}
+  </div>
+{% endif %}

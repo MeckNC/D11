@@ -1,0 +1,61 @@
+{% if display_id == 'block_1' %}
+<div class="mecko-event-listing-outer-wrapper" id="meckoEventListing">
+  {% embed '@molecules/news-with-image/event-listing.twig' with
+    {
+      items: event_listing,
+      display_images: display_images,
+      display_addres: display_address
+    }
+  %}
+    {% block row_one_content %}
+      {{ header }}
+      {% if empty -%}
+        {{ empty }}
+      {% endif %}
+    {% endblock %}
+
+    {% block row_three_content %}
+      {{ pager }}
+      {{ footer }}
+    {% endblock %}
+  {% endembed %}
+</div>
+{% elseif display_id == 'block_2' %}
+  {% embed '@molecules/news-with-image/event-component.twig' with
+    {
+      items: event_listing,
+      display_images: display_images,
+      display_addres: display_address
+    }
+  %}
+    {% block row_one_content %}
+      {% if display_title %}
+        {% if  component_title is defined and component_title|length %}
+          <h2> {{ component_title }} </h2>
+        {% else %}
+          {{ header }}
+        {% endif %}
+      {% endif %}
+      {% set l_title = (link_title is defined and link_title is not empty) ? link_title :  "View All The Events" %}
+      {% set l_url = (link_url is defined and link_url is not empty) ? link_url : '/events' %}
+      {% include '@atoms/link/icon-link/icon-link.twig' with {
+        link: {title:l_title, url: l_url },
+        icon:{
+          faIcon: 'angle-right',
+          faStyle: 'regular',
+        },
+        iconPosition: 'right'
+      } %}
+      {% if empty -%}
+        {{ empty }}
+      {% endif %}
+    {% endblock %}
+
+    {% block row_three_content %}
+    {% endblock %}
+  {% endembed %}
+{% else %}
+  <div>else</div>
+{% endif %}
+
+

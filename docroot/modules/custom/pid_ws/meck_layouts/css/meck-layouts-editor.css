@@ -1,0 +1,462 @@
+/**
+ * Meck Layouts 2.0.0 editor styles (Layout Builder Plus, Claro or Gin).
+ *
+ * Matches the approved editor mockup (editor.html, editor-*.png). Scoped to
+ * meck-lb-* classes, so it does not depend on Gin Layout Builder (which does
+ * not style Layout Builder Plus) and does not change Gin or Claro.
+ * Meck palette only. Targets are at least 24 by 24 pixels (30 here).
+ */
+
+/* ---------- Section bar (Move up/down, Duplicate, Export, Remove) ---------- */
+.meck-lb-section {
+  position: relative;
+}
+.meck-lb-secbar {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #cccccc;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  box-sizing: border-box;
+  color: #000;
+  display: flex;
+  flex-wrap: wrap;
+  font: 400 14px/20px Roboto, Arial, sans-serif;
+  gap: 4px;
+  margin-block-end: 8px;
+  max-width: 100%;
+  opacity: 0;
+  padding: 4px;
+  pointer-events: none;
+  position: relative;
+  width: fit-content;
+  z-index: 1;
+}
+.meck-lb-section:hover > .meck-lb-secbar,
+.meck-lb-section:focus-within > .meck-lb-secbar,
+.meck-lb-pin-bars .meck-lb-secbar {
+  opacity: 1;
+}
+.meck-lb-section:hover > .meck-lb-secbar .meck-lb-ib,
+.meck-lb-section:focus-within > .meck-lb-secbar .meck-lb-ib,
+.meck-lb-pin-bars .meck-lb-secbar .meck-lb-ib {
+  pointer-events: auto;
+}
+@media (width < 1024px) {
+  .meck-lb-secbar {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .meck-lb-secbar .meck-lb-ib {
+    pointer-events: auto;
+  }
+}
+.meck-lb-secbar__name {
+  font-size: 12px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  padding: 0 8px 0 2px;
+}
+.meck-lb-secbar__sep {
+  background: #cccccc;
+  height: 20px;
+  margin: 0 2px;
+  width: 1px;
+}
+.meck-lb-ib {
+  align-items: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  color: #333333;
+  cursor: pointer;
+  display: inline-flex;
+  height: 30px;
+  justify-content: center;
+  margin: 0;
+  min-width: 30px;
+  padding: 0;
+  position: relative;
+  text-decoration: none;
+}
+.meck-lb-ib:hover {
+  background: #dfe7f4;
+  color: #163e8d;
+}
+.meck-lb-ib:focus-visible {
+  outline: 2px solid #2058ca;
+  outline-offset: 1px;
+}
+.meck-lb-ib[disabled] {
+  cursor: default;
+  opacity: 0.35;
+}
+.meck-lb-ib[disabled]:hover {
+  background: transparent;
+  color: #333333;
+}
+.meck-lb-icon {
+  height: 16px;
+  width: 16px;
+}
+/* Tooltip from the title, as on the mockup (also shown on keyboard focus). */
+.meck-lb-ib[title]:hover::after,
+.meck-lb-ib[title]:focus-visible::after {
+  background: #0f1b33;
+  border-radius: 4px;
+  color: #fff;
+  content: attr(title);
+  font-size: 11px;
+  left: 50%;
+  line-height: 16px;
+  padding: 2px 6px;
+  pointer-events: none;
+  position: absolute;
+  top: 36px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* Meck tools in Layout Builder Plus's toolbar carry a "Meck" badge. */
+[data-tool^="meck_"] .toolbar-button__label::after {
+  background: #283e79;
+  border-radius: 3px;
+  color: #fff;
+  content: "Meck";
+  font-size: 10px;
+  font-weight: 700;
+  margin-inline-start: 6px;
+  padding: 0 5px;
+}
+
+/* ---------- Block settings: Content | Padding and background ---------- */
+.meck-lb-tabs {
+  border-bottom: 1px solid #e5e5e5;
+  display: flex;
+  gap: 16px;
+  margin: 0 0 14px;
+}
+.meck-lb-tabs__tab {
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  color: #4d4d4d;
+  cursor: pointer;
+  font: 500 14px/20px Roboto, Arial, sans-serif;
+  min-height: 40px;
+  padding: 10px 0;
+}
+.meck-lb-tabs__tab[aria-selected="true"] {
+  border-bottom-color: #2058ca;
+  color: #163e8d;
+  font-weight: 700;
+}
+.meck-lb-tabs__tab:focus-visible {
+  outline: 2px solid #2058ca;
+  outline-offset: 2px;
+}
+.meck-lb-block-style {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.meck-lb-block-style__title {
+  font-size: 16px;
+  margin: 0;
+}
+.meck-lb-tabs-ready .meck-lb-block-style__title {
+  /* The tab names the panel. */
+  clip: rect(1px, 1px, 1px, 1px);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  width: 1px;
+}
+.meck-lb-help {
+  color: #4d4d4d;
+  font-size: 12px;
+  line-height: 17px;
+  margin: 4px 0 0;
+}
+.meck-lb-help--picker {
+  margin-top: -8px;
+}
+.meck-lb-wwwnote {
+  background: #e6ecf6;
+  border-radius: 6px;
+  color: #000;
+  font-size: 12px;
+  line-height: 17px;
+  padding: 8px 10px;
+}
+
+/* Spacing lists: name left, pixels right; the chosen row is highlighted. */
+.meck-lb-option-list {
+  border: 1px solid #999999;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.meck-lb-option-list .form-item,
+.meck-lb-option-list .js-form-item {
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+.meck-lb-option-list .form-item + .form-item {
+  border-top: 1px solid #e5e5e5;
+}
+.meck-lb-option-list input[type="radio"] {
+  height: 1px;
+  left: 0;
+  margin: 0;
+  opacity: 0;
+  position: absolute;
+  top: 0;
+  width: 1px;
+}
+.meck-lb-option-list label.option {
+  align-items: center;
+  color: #000;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  min-height: 32px;
+  padding: 6px 10px;
+  width: 100%;
+}
+.meck-lb-option-list label.option::before,
+.meck-lb-option-list label.option::after {
+  /* Hide admin-theme radio drawings; the row is the control. */
+  display: none;
+}
+.meck-lb-option__px {
+  color: #4d4d4d;
+  font-weight: 400;
+}
+.meck-lb-option-list input[type="radio"]:checked + label.option {
+  background: #dfe7f4;
+  color: #163e8d;
+  font-weight: 700;
+}
+.meck-lb-option-list input[type="radio"]:focus-visible + label.option {
+  outline: 2px solid #2058ca;
+  outline-offset: -2px;
+}
+.meck-lb-option-list label.option:hover {
+  background: #f5f5f6;
+}
+
+/* ---------- Export and import screens ---------- */
+.meck-lb-screen {
+  max-width: 720px;
+}
+.meck-lb-back {
+  display: inline-block;
+  margin: 0 0 12px;
+}
+.meck-lb-file {
+  align-items: center;
+  border: 1px solid #cccccc;
+  border-radius: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 10px;
+}
+.meck-lb-file__icon {
+  background: #dfe7f4;
+  border-radius: 4px;
+  color: #163e8d;
+  display: grid;
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  height: 42px;
+  place-items: center;
+  width: 36px;
+}
+.meck-lb-file__text {
+  flex: 1 1 16rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.meck-lb-file .meck-lb-file__another {
+  margin: 0;
+}
+.meck-lb-notice {
+  background: #f7ddb1;
+  border-left: 4px solid #a57829;
+  color: #000;
+  font-size: 13px;
+  margin: 0 0 12px;
+  padding: 8px 10px;
+}
+.meck-lb-preview {
+  border-collapse: collapse;
+  width: 100%;
+}
+.meck-lb-preview th,
+.meck-lb-preview td {
+  border-bottom: 1px solid #e5e5e5;
+  padding: 7px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+.meck-lb-preview th {
+  color: #4d4d4d;
+  font-size: 12px;
+  font-weight: 700;
+}
+.meck-lb-preview__status {
+  width: 150px;
+}
+.meck-lb-pill {
+  border-radius: 10px;
+  color: #000;
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+.meck-lb-pill--add { background: #dae7ab; }
+.meck-lb-pill--matched { background: #d9e2f2; }
+.meck-lb-pill--missing { background: #f7ddb1; }
+.meck-lb-pill--skipped { background: #f2c2b1; }
+.meck-lb-where {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.meck-lb-where label {
+  font-weight: 700;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meck-lb-secbar {
+    transition: none;
+  }
+}
+
+/* The canvas state is replaced on Ajax rebuilds, including with Gin actions. */
+.meck-lb-close,
+body:has(#layout-builder[data-meck-lb-state="clean"]) .meck-lb-discard {
+  display: none !important;
+}
+
+a.meck-lb-editor-link {
+  display: inline-flex;
+  align-items: center;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 0.375rem;
+  color: #2058CA;
+  background: #fff;
+  text-decoration: underline;
+}
+
+#layout-builder a.meck-lb-editor-link.layout-builder__link--meck-remove {
+  position: static;
+  text-indent: 0;
+}
+
+body:has(#layout-builder[data-meck-lb-state="clean"]) a.meck-lb-close {
+  display: inline-flex !important;
+}
+
+a.meck-lb-editor-link:hover {
+  color: #163e8d;
+}
+
+a.meck-lb-editor-link:focus-visible {
+  outline: 2px solid #2058CA;
+  outline-offset: 1px;
+}
+
+.meck-lb-block-move {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-block-end: 4px;
+}
+.meck-lb-section-handle {
+  margin-block-end: 4px;
+}
+
+.meck-lb-section-sortable > [data-meck-lb-section] > .section-indicator {
+  display: none !important;
+}
+
+.meck-lb-section-handle,
+.meck-lb-drag-handle {
+  background: #fff;
+  border: 1px solid #2058CA;
+  border-radius: 4px;
+  box-sizing: border-box;
+  color: #2058CA;
+  cursor: grab;
+  display: inline-grid;
+  min-block-size: 24px;
+  min-inline-size: 24px;
+  place-items: center;
+  touch-action: none;
+}
+.meck-lb-section-handle::before,
+.meck-lb-drag-handle::before {
+  background-image: radial-gradient(circle, currentColor 1.2px, transparent 1.5px);
+  background-size: 5px 5px;
+  block-size: 15px;
+  content: "";
+  inline-size: 10px;
+}
+.meck-lb-drag-handle:focus-visible {
+  outline: 2px solid #2058CA;
+  outline-offset: 1px;
+}
+.meck-lb-section-handle:active,
+.meck-lb-drag-handle:active,
+.meck-lb-drag-chosen .meck-lb-drag-handle {
+  cursor: grabbing;
+}
+[data-meck-move-url] .js-layout-builder-block.ui-state-drop {
+  opacity: 0.55;
+  outline: 2px dashed #2058CA;
+  outline-offset: -2px;
+}
+
+/* Keep Gin's editor controls above the sticky county header. */
+.layout-builder-form #gin_sidebar.glb-sidebar {
+  z-index: 500;
+}
+body:has(#layout-builder[data-meck-lb-state]) :is(.gin-secondary-toolbar, .top-bar):has(.top-bar__actions) {
+  z-index: 501;
+}
+
+
+@media (width < 30rem) {
+  .meck-lb-shade-row {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.375rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .meck-lb-shade-row > .meck-lb-shade-label {
+    position: static;
+    flex: 0 0 100%;
+    margin: 0;
+  }
+
+  .meck-lb-shade-row :is(button, [role="radio"]) {
+    min-inline-size: 24px;
+    min-block-size: 24px;
+  }
+}

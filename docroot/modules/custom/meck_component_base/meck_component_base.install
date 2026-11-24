@@ -1,0 +1,26 @@
+<?php
+
+/**
+ * @file
+ * Install hooks for the shared component heading library.
+ */
+
+declare(strict_types=1);
+
+/**
+ * No component on develop depends on this module yet.
+ *
+ * When a component switches its heading library to
+ * meck_component_base/heading, that component's .info.yml must depend on
+ * meck_component_base:meck_component_base and its update hook must install
+ * this module:
+ * @code
+ * function example_update_9001(): void {
+ *   \Drupal::service('module_installer')->install(['meck_component_base']);
+ * }
+ * @endcode
+ * Config import also needs meck_component_base: 0 in core.extension.yml.
+ */
+function meck_component_base_update_10001(): string {
+  return 'Shared heading library is available. Components still on their own heading library are unchanged until they depend on this module.';
+}

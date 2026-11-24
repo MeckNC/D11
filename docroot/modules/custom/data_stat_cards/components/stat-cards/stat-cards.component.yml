@@ -1,0 +1,134 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Data stat cards
+status: stable
+description: 'A list of "big number" cards. Each card is a description list (label, then value and trend), shown value-first with CSS. Accent colors are decorative bars; card text is always on white. Optional Font Awesome icons (meck icon-fa markup) and trend chips with the direction in words.'
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once
+props:
+  type: object
+  required:
+    - id
+    - cards
+  properties:
+    id:
+      type: string
+      title: HTML ID
+      pattern: '^[A-Za-z][A-Za-z0-9_-]*$'
+    heading_id:
+      type: string
+      title: HTML ID of the heading in the title slot (labels the section)
+    columns:
+      type: string
+      title: Columns on wide screens
+      enum: ['auto', '2', '3', '4']
+      default: auto
+    background:
+      type: string
+      title: Background key
+      enum: ['white', 'color-faded-purple', 'color-overlay-gray', 'palette']
+      default: white
+    background_classes:
+      type: string
+      title: Theme classes for the background
+      pattern: '^[a-z0-9 _-]*$'
+    count_up:
+      type: boolean
+      title: Count-up animation (on for new blocks since 1.3.0; skipped under reduced motion)
+      default: true
+    corners:
+      type: string
+      title: Corner style
+      enum: ['rounded', 'square']
+      default: rounded
+    fa_library:
+      type: boolean
+      title: The meck Font Awesome library is attached (assume icons load)
+      default: false
+    cards:
+      type: array
+      items:
+        type: object
+        required:
+          - value
+          - label
+        properties:
+          value:
+            type: string
+            title: Value as shown
+          value_sr:
+            type: string
+            title: Spoken value (replaces the value for screen readers)
+          label:
+            type: string
+          icon:
+            type: string
+            title: Font Awesome icon name, without "fa-"
+            pattern: '^([a-z0-9]+(-[a-z0-9]+)*)?$'
+          icon_classes:
+            type: string
+            title: Icon classes (meckco-fa-icon fa-{style} fa-{icon} meckco-{color})
+            pattern: '^[a-z0-9 _-]*$'
+          icon_color:
+            type: string
+            title: Theme color name or MeckNC Colors palette ref
+            pattern: '^[a-z0-9_/:-]*$'
+          icon_style:
+            type: string
+            title: Inline --dsc-icon for a palette color (1.4.0), else empty
+          trend:
+            type: string
+            enum: ['none', 'up', 'down', 'flat']
+          trend_icon:
+            type: string
+            title: Font Awesome arrow name
+            pattern: '^[a-z0-9-]*$'
+          trend_label:
+            type: string
+            title: Direction in words, with the change ("Up 4%")
+          trend_compare:
+            type: string
+            title: Compared with ("from FY2025")
+          trend_mood:
+            type: string
+            enum: ['good', 'bad', 'neutral']
+          trend_sr:
+            type: string
+            title: Visually hidden meaning (", an improvement")
+          trend_text:
+            type: string
+            title: Trend text saved with 1.2.0 (shown as written)
+          as_of_date:
+            type: string
+            title: As of date (Y-m-d, for the time element)
+          as_of_date_text:
+            type: string
+            title: As of date as shown (AP style)
+          as_of:
+            type: string
+            title: Period or as-of text, as written
+          source_text:
+            type: string
+          source_url:
+            type: string
+          link:
+            type: string
+            title: Card link (generated href; makes the whole card one link)
+          accent:
+            type: string
+            title: Theme color name or MeckNC Colors palette ref
+            pattern: '^[a-z0-9_/:-]+$'
+          accent_classes:
+            type: string
+            pattern: '^[a-z0-9 _-]*$'
+          accent_style:
+            type: string
+            title: Inline --dsc-accent for a palette color (1.4.0), else empty
+slots:
+  title:
+    title: Title
+    description: 'The block title (a data_stat_cards:heading component with id heading_id). Labels the section.'
+  intro:
+    title: Intro text
+    description: 'Processed text (Basic HTML) shown under the heading.'

@@ -1,0 +1,9 @@
+field.storage_settings.meck_page_title_color:
+  type: field.storage_settings.string
+
+field.value.meck_page_title_color:
+  type: field.value.string
+  mapping:
+    hide_title:
+      type: boolean
+      label: 'Hide page title'

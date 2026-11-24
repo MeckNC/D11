@@ -1,0 +1,41 @@
+<?php
+
+/**
+ * @file
+ * Meck Air Quality block.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_theme().
+ */
+function meck_air_quality_theme(): array {
+  return [
+    'meck_air_quality' => [
+      'variables' => [
+        'heading' => '',
+        'heading_tag' => 'h2',
+        'card_tag' => 'h3',
+        'heading_id' => '',
+        'heading_classes' => '',
+        'current' => [],
+        'forecast' => [],
+        'link_url' => '',
+        'auto_refresh' => FALSE,
+        'refresh_url' => '',
+        'body_only' => FALSE,
+      ],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_help().
+ */
+function meck_air_quality_help(string $route_name): ?string {
+  if ($route_name === 'help.page.meck_air_quality') {
+    return '<p>' . t('Place the "Air quality" block (Mecklenburg Components) in Layout Builder. The forecast needs a private AirNow API key configured in settings.php, the MECK_AIRNOW_API_KEY environment variable, or the settings form.') . '</p>';
+  }
+  return NULL;
+}

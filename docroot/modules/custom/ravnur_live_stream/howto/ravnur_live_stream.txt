@@ -1,0 +1,29 @@
+How to add and update the Ravnur live stream component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add a Ravnur live stream to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Ravnur in the filter box, and pick Ravnur live stream.
+
+3. Title and intro, and the Admin label
+Title and intro is already open at the top. Heading level stays at H 2. The Admin label is below that group, already filled in with Ravnur live stream.
+
+4. Embed link and video title
+Paste the Ravnur embed link or embed code, and type a video title. This example uses the county's public MeckTV channel, and the title Example Board meeting stream. That's what visitors and screen readers hear.
+
+5. Card text and layout
+Under Card text and layout, add a short description. Badge stays at No badge. You can add an optional schedule line. Layout is Video right of text, like the homepage, with no background, and rounded corners.
+
+6. Buttons, captions, and player options
+This example changes the main button to Watch past meetings, and points it at /media. Live captions are provided is on by default; turn it off, and only leave it on if the meeting really has live captions. That brings up a warning, because live meetings need real-time captions under WCAG 1.2.4. Leave Player options at Play in place, with full screen, the countdown, and the skip link on. Sound, autoplay muted, and Automatic live status stay off.
+
+7. Heading, Add block, and the preview
+Back at the top, the card heading is Example live stream. Then choose Add block, and check the preview. You'll see the heading, the schedule line, the Watch past meetings button, and the Play live stream poster. Editors also see a note that live captions aren't confirmed; visitors don't see that note.
+
+8. Save
+When you're done, choose Save. Saving the layout doesn't publish the page.
+
+9. Check the result
+Now view the page. Here's the heading, the schedule line, the Watch past meetings button, and the poster, Play live stream, starts muted. That's it. Your Ravnur live stream is ready.
+

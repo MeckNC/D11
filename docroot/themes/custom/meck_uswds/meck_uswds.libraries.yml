@@ -1,0 +1,192 @@
+global:
+  version: '1.0.42'
+  css:
+    theme:
+      assets/css/meck.css: {}
+      # Content surfaces (Claude B): Layout Builder sections, .meck-hero
+      # (event and park headers), content headers, listing cards and
+      # filters, fields, external link icons (1.0.9), webform page title
+      # (1.0.10), node title (1.0.11).
+      assets/css/meck-content.css: {}
+  js:
+    js/accessibility.js: {}
+    js/meck-empty-sections.js: {}
+    # 1.0.9: extlink icons after the link text, theme-wide.
+    js/meck-extlink.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - uswds/uswds
+    - meck_colors/tokens
+    - meck_typography/fonts
+    - meck_typography/tokens
+    - meck_buttons/buttons
+
+# USWDS 3 owns the standard behaviors. The Meck chrome (approved www and
+# child mockups) adds its own static banner, header, and footer files here.
+# No hook_library_info_build; no megamenu-levels / header-megamenu.js.
+accordion:
+  dependencies:
+    - uswds/uswds
+banner:
+  version: '1.0.11'
+  # Official website banner ("Here's how you know").
+  css:
+    component:
+      assets/css/meck-banner.css: {}
+  js:
+    js/meck-banner.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - uswds/uswds
+header:
+  # Navy bar, primary dropdowns, search panel, department mega, phone menu,
+  # sticky bar. Rebuilt from old header.js + the approved child-mega JS.
+  version: '1.0.39'
+  css:
+    component:
+      assets/css/meck-header.css: {}
+  js:
+    js/meck-header.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - uswds/uswds
+    - meck_uswds/banner
+footer-v2:
+  version: '1.0.8'
+  css:
+    component:
+      assets/css/meck-footer.css: {}
+  js:
+    js/meck-footer.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - uswds/uswds
+footer:
+  dependencies:
+    - meck_uswds/footer-v2
+
+icon-fa:
+  dependencies:
+    - meck_fontawesome/webfont
+icon-fa-v2:
+  dependencies:
+    - meck_uswds/icon-fa
+
+card-js:
+  js:
+    /libraries/accessible-slick/slick/slick.min.js: { minified: true }
+    js/card-container.js: {}
+  dependencies:
+    - core/drupal
+    - core/jquery
+
+ckeditor_responsive_table_styling:
+  js:
+    js/responsive-table-styling.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
+filter-mobile:
+  js:
+    js/filter-mobile.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
+services-search:
+  js:
+    js/services-search.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - core/jquery
+parks-search:
+  js:
+    js/parks-search.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - core/jquery
+services-search-results:
+  js:
+    js/services-search-results.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - core/jquery
+    - meck_uswds/filter-mobile
+parks-search-results:
+  js:
+    js/parks-search-results.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - core/jquery
+    - meck_uswds/filter-mobile
+
+card-icon-tabs:
+  js:
+    js/card-icon-tabs.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+breadcrumb:
+  js:
+    js/breadcrumb.js: {}
+  dependencies:
+    - core/drupal
+expandable-button:
+  js:
+    js/expandable-button.js: {}
+  dependencies:
+    - core/drupal
+popular-links:
+  js:
+    js/popular-links.js: {}
+  dependencies:
+    - core/drupal
+popular-services:
+  js:
+    js/popular-services.js: {}
+  dependencies:
+    - core/drupal
+search-results:
+  js:
+    js/search-results.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
+text-with-readmore:
+  js:
+    js/text-with-readmore.js: { minified: true }
+  dependencies:
+    - core/drupal
+    - meck_uswds/expandable-button
+
+page-tasks:
+  version: '1.0.21'
+  css:
+    theme:
+      assets/css/meck-page-tasks.css: {}
+  js:
+    js/meck-page-tasks.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupal.displace
+    - core/once
+    - meck_colors/tokens
+
+# 1.0.42: Layout Builder pages only. Points sidebar controls that ended up
+# outside the layout form (nested preview forms) back at it.
+layout-builder-form:
+  version: '1.0.42'
+  js:
+    js/meck-layout-builder-form.js: {}
+  dependencies:
+    - core/drupal

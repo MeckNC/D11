@@ -1,0 +1,130 @@
+{#
+/**
+ * @file
+ * Rammer Jammer Panorammer: accessible panoramic / 360° image viewer.
+ *
+ * Without JavaScript (or without WebGL) this renders a plain figure with the
+ * flat panorama image and its alt text. panorammer.js progressively enhances
+ * it into an interactive Pannellum viewer with an accessible control toolbar.
+ *
+ * See panorammer.component.yml for the full props reference.
+ */
+#}
+{% set rjp_type = type == 'partial' ? 'partial' : 'equirectangular' %}
+{% set rjp_auto_rotate = auto_rotate ?? 0 %}
+{% set rjp_show_controls = show_controls ?? true %}
+{% set rjp_auto_load = auto_load ?? true %}
+{% set rjp_id = (id ?: 'panorammer')|clean_unique_id %}
+{% set rjp_config = {
+  type: rjp_type,
+  src: src,
+  preview: preview ?: src,
+  haov: rjp_type == 'partial' ? (haov ?? 360) : 360,
+  vaov: rjp_type == 'partial' ? (vaov ?? 180) : 180,
+  vOffset: rjp_type == 'partial' ? (v_offset ?? 0) : 0,
+  yaw: yaw ?? 0,
+  pitch: pitch ?? 0,
+  hfov: hfov ?? 100,
+  autoRotate: rjp_auto_rotate,
+  autoLoad: rjp_auto_load,
+  showControls: rjp_show_controls,
+} %}
+{% set rjp_style = height
+  ? '--rjp-height: ' ~ height ~ ';'
+  : '--rjp-aspect-ratio: ' ~ (aspect_ratio ?: '16 / 9') ~ ';'
+%}
+{% set rjp_classes = [
+  'rjp',
+  'rjp--' ~ rjp_type,
+  height ? 'rjp--fixed-height',
+  rjp_auto_rotate != 0 ? 'rjp--has-rotation',
+] %}
+{% set attributes = attributes ?: create_attribute() %}
+<div{{ attributes
+  .addClass(rjp_classes)
+  .setAttribute('id', rjp_id)
+  .setAttribute('role', 'region')
+  .setAttribute('aria-roledescription', 'panorama viewer'|t)
+  .setAttribute('aria-label', alt)
+  .setAttribute('data-panorammer', '')
+  .setAttribute('data-panorammer-config', rjp_config|json_encode)
+  .setAttribute('style', rjp_style)
+}}>
+  <figure class="rjp__figure">
+    <div class="rjp__stage">
+      {# The no-JS / no-WebGL fallback: the flat image with its alt text. #}
+      <img class="rjp__fallback" src="{{ preview ?: src }}" alt="{{ alt }}" loading="lazy" decoding="async">
+      {# Pannellum mounts here. JS adds role, tabindex and labels. #}
+      <div class="rjp__viewport" id="{{ rjp_id }}-viewport" hidden></div>
+      <button type="button" class="rjp__load" hidden>
+        <svg class="rjp__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 4C6.5 4 2 6.7 2 10c0 2.6 2.8 4.8 6.7 5.6V18l3.3-3-3.3-3v2.1C5.9 13.4 4 11.8 4 10c0-2.2 3.6-4 8-4s8 1.8 8 4c0 1.5-1.6 2.8-4 3.5v2c3.5-.9 6-3 6-5.5 0-3.3-4.5-6-10-6z"/></svg>
+        <span>{{ 'Load interactive 360° view'|t }}</span>
+      </button>
+    </div>
+
+    <div class="rjp__toolbar" role="group" aria-label="{{ 'Panorama controls'|t }}" hidden>
+      {% if rjp_show_controls %}
+        <button type="button" class="rjp__btn" data-rjp-action="left">
+          <svg class="rjp__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg>
+          <span class="rjp__sr">{{ 'Look left'|t }}</span>
+        </button>
+        <button type="button" class="rjp__btn" data-rjp-action="right">
+          <svg class="rjp__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z"/></svg>
+          <span class="rjp__sr">{{ 'Look right'|t }}</span>
+        </button>
+        <button type="button" class="rjp__btn" data-rjp-action="up">
+          <svg class="rjp__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M7.4 15.4 6 14l6-6 6 6-1.4 1.4-4.6-4.6z"/></svg>
+          <span class="rjp__sr">{{ 'Look up'|t }}</span>
+        </button>
+        <button type="button" class="rjp__btn" data-rjp-action="down">
+          <svg class="rjp__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M7.4 8.6 6 10l6 6 6-6-1.4-1.4-4.6 4.6z"/></svg>
+          <span class="rjp__sr">{{ 'Look down'|t }}</span>
+        </button>
+        <button type="button" class="rjp__btn" data-rjp-action="zoom-in">
+          <svg class="rjp__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg>
+          <span class="rjp__sr">{{ 'Zoom in'|t }}</span>
+        </button>
+        <button type="button" class="rjp__btn" data-rjp-action="zoom-out">
+          <svg class="rjp__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M19 13H5v-2h14z"/></svg>
+          <span class="rjp__sr">{{ 'Zoom out'|t }}</span>
+        </button>
+        <button type="button" class="rjp__btn" data-rjp-action="reset">
+          <svg class="rjp__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
+          <span class="rjp__sr">{{ 'Reset view'|t }}</span>
+        </button>
+      {% endif %}
+      {% if rjp_auto_rotate != 0 %}
+        {# WCAG 2.2.2 Pause, Stop, Hide: always offered when auto-rotation is configured. #}
+        <button type="button" class="rjp__btn rjp__btn--rotate" data-rjp-action="rotate"
+          data-label-pause="{{ 'Pause auto-rotation'|t }}"
+          data-label-play="{{ 'Play auto-rotation'|t }}">
+          <svg class="rjp__icon rjp__icon--pause" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+          <svg class="rjp__icon rjp__icon--play" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <span class="rjp__sr rjp__rotate-label">{{ 'Play auto-rotation'|t }}</span>
+        </button>
+      {% endif %}
+      {% if rjp_show_controls %}
+        <button type="button" class="rjp__btn" data-rjp-action="fullscreen"
+          data-label-enter="{{ 'Enter full screen'|t }}"
+          data-label-exit="{{ 'Exit full screen'|t }}">
+          <svg class="rjp__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7zm-2-4h2V7h3V5H5zm12 7h-3v2h5v-5h-2zM14 5v2h3v3h2V5z"/></svg>
+          <span class="rjp__sr rjp__fullscreen-label">{{ 'Enter full screen'|t }}</span>
+        </button>
+      {% endif %}
+    </div>
+
+    <p class="rjp__help" id="{{ rjp_id }}-help" hidden>
+      {{ 'Keyboard: focus the panorama, then use the arrow keys (or W A S D) to look around, + and − to zoom, and Home to reset the view. You can also drag or swipe.'|t }}
+    </p>
+
+    {% if caption or description or attribution %}
+      <figcaption class="rjp__caption">
+        {% if caption %}<span class="rjp__caption-text">{{ caption }}</span>{% endif %}
+        {% if description %}<span class="rjp__description" id="{{ rjp_id }}-desc">{{ description }}</span>{% endif %}
+        {% if attribution %}<small class="rjp__attribution">{{ attribution }}</small>{% endif %}
+      </figcaption>
+    {% endif %}
+
+    <p class="rjp__status rjp__sr" role="status" aria-live="polite" aria-atomic="true"></p>
+  </figure>
+</div>

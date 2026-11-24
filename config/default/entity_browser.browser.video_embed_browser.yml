@@ -1,0 +1,32 @@
+uuid: 2f27d061-5dc0-4a15-9076-d415b9ddc5f8
+langcode: en
+status: true
+dependencies:
+  config:
+    - views.view.media_browser
+  module:
+    - views
+name: video_embed_browser
+label: 'Video embed browser'
+display: iframe
+display_configuration:
+  width: 100%
+  height: '1000'
+  link_text: 'Select videos'
+  auto_open: true
+  use_admin_theme: true
+selection_display: no_display
+selection_display_configuration: {  }
+widget_selector: tabs
+widget_selector_configuration: {  }
+widgets:
+  537016be-b16d-42e7-9db3-3b96800a54ab:
+    id: view
+    uuid: 537016be-b16d-42e7-9db3-3b96800a54ab
+    label: Videos
+    weight: 1
+    settings:
+      submit_text: 'Select videos'
+      auto_select: false
+      view: media_browser
+      view_display: entity_browser_1

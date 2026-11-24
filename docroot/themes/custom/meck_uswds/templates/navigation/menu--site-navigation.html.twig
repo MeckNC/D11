@@ -1,0 +1,54 @@
+{#
+/**
+ * @file
+ * Department menu (site-navigation): department tab + department mega.
+ * Rendered only on department sites (page.html.twig prints header_dept_nav
+ * when deptMenuExists). Local to each site; not a remote region.
+ *
+ * Markup is shared by desktop and phone (header.js moves it; CSS restyles):
+ * - Desktop: .meck-dept__switcher (Department / site name) opens
+ *   #meck-dept-mega under the navy bar. Column 1 lists the department links;
+ *   a parent with children is a button (right chevron) whose child list
+ *   shows in columns 2 and 3. The promo card sits on the right.
+ * - Phone: .meck-dept__id shows Department / name in the bar; the mega body
+ *   moves into the phone menu as the #2058CA Department accordion, the
+ *   links, and nested gray sub-lists. Every accordion is a real button with
+ *   aria-expanded.
+ *
+ * Department links come from site-navigation. When the menu has a single
+ * top item with children (the usual department root), its children are
+ * column 1 and its promo is the card.
+ * Each disclosure shows its immediate children as links, as in child.html.
+ * Extra variables: site_name and the root item promo.
+ */
+#}
+{% import '@meck_uswds/chrome/icons.html.twig' as icons %}
+{% set first = items|first %}
+{% set links = (items|length == 1 and first.below) ? first.below : items %}
+{% set promo = (items|length == 1) ? first.promo : null %}
+{% if links %}
+  <div class="meck-dept" data-meck-dept>
+    <button type="button" class="meck-dept__switcher" aria-expanded="false" aria-controls="meck-dept-mega" data-meck-dept-toggle>
+      <span class="meck-dept__eyebrow">{{ 'Department'|t }}</span>
+      <span class="meck-dept__name-row">
+        <span class="meck-dept__name">{{ site_name }}</span>
+        {{ icons.chevron_down('meck-dept__chevron') }}
+      </span>
+    </button>
+    <p class="meck-dept__id">
+      <span class="meck-dept__eyebrow">{{ 'Department'|t }}</span>
+      <span class="meck-dept__name">{{ site_name }}</span>
+    </p>
+
+    <div class="meck-dept-mega" id="meck-dept-mega" hidden data-meck-dept-mega>
+      {% include '@meck_uswds/chrome/mega-grid.html.twig' with {
+        department: true,
+        panel_id: 'meck-dept-mega',
+        label: site_name,
+        links: links,
+        root: null,
+        promo: promo,
+      } only %}
+    </div>
+  </div>
+{% endif %}

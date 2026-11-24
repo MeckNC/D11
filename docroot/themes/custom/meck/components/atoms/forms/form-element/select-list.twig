@@ -1,0 +1,5 @@
+<select class="usa-select" name="{{ name }}" id="{{ id }}">
+  {% for option in options %}
+    {% include "@atoms/forms/form-element/select-option.twig" with option %}
+  {% endfor %}
+</select>

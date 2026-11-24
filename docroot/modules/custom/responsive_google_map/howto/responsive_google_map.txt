@@ -1,0 +1,26 @@
+How to add and update the Responsive Google Map component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add a Responsive Google Map to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Responsive Google Map in the filter box, and pick Responsive Google Map.
+
+3. Title and intro, and the Admin label
+Title and intro is already open at the top. This example uses the heading Example location map, and keeps the heading level at H 2. The Admin label is below that group, already filled in with Responsive Google Map.
+
+4. Address, map title, location text, and Click to load
+Enter the address, 600 E. Fourth Street in Charlotte. The map title is for screen readers only; it isn't shown on the page. This example uses Map of the Charlotte-Mecklenburg Government Center, and location text under the map. Get directions is on by default. Click to load is off by default; turn on Click to load, the recommended privacy setting.
+
+5. Map size and options
+Under Map size and options, Shape stays at Widescreen, 16 by 9. There isn't a Height field. Zoom stays Automatic, and Map type stays Map. Zoom and map type apply only to links and addresses.
+
+6. Add the block and check the preview
+Then choose Add block, and check the preview. You'll see the heading, a placeholder with the map title and a cookie note, and a Load interactive map button.
+
+7. Save
+When you're done, choose Save. Saving the layout doesn't publish the page.
+
+8. Check the result
+Now view the page. Here's the heading, the placeholder with the map title, and the Load interactive map button. Location text appears under the map, with links to open it in Google Maps and get directions. That's it. Your Responsive Google Map is ready.
+

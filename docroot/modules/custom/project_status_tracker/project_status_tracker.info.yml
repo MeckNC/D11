@@ -1,0 +1,12 @@
+name: 'Project Status Tracker'
+type: module
+description: 'An accessible capital project status block for Layout Builder: phase stepper, latest updates, related documents, key facts and an optional map or project image (Acquia DAM/Widen). Documents come from the Media Library (Acquia DAM or local files) and can be listed by phase, each list folding open or closed (a small script; without it every list shows). No entity or media types.'
+package: 'Mecklenburg Components'
+core_version_requirement: ^10.3 || ^11
+version: '1.3.6'
+dependencies:
+  - drupal:filter
+  - drupal:media
+  - drupal:image
+  - meck_component_base:meck_component_base (>=1.5.9)
+  - meck_colors:meck_colors (>=1.0.2)

@@ -1,0 +1,16 @@
+name: 'Media: Acquia DAM - Reporting'
+description: 'Provides DAM asset usage information.'
+core_version_requirement: '^9.5 || ^10 || ^11'
+type: module
+package: Media
+dependencies:
+  - media_acquiadam:media_acquiadam
+  - drupal:file
+  - drupal:image
+  - entity_usage:entity_usage
+  - drupal:views
+
+# Information added by Drupal.org packaging script on 2026-03-19
+version: '2.1.5'
+project: 'media_acquiadam'
+datestamp: 1773922891

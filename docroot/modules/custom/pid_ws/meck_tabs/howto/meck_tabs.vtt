@@ -1,0 +1,125 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:06.214
+In the next couple of minutes, I'll show
+you how to set up the Meck Tabbed block:
+
+3
+00:00:06.214 --> 00:00:09.037
+the section heading, the tabs and what's
+in them,
+
+4
+00:00:09.037 --> 00:00:11.838
+the default tab, the phone layout, and
+colors.
+
+5
+00:00:13.200 --> 00:00:14.932
+Start with the section heading.
+
+6
+00:00:15.132 --> 00:00:19.768
+It's required, and screen readers use it
+as the name of the tabs.
+
+7
+00:00:19.968 --> 00:00:24.706
+Leave the level at H 2 unless this is the
+main heading on the page.
+
+8
+00:00:24.906 --> 00:00:27.355
+The intro line is optional.
+
+9
+00:00:28.733 --> 00:00:35.341
+Each tab has a short label, an optional
+icon, an intro line, and a View all link.
+
+10
+00:00:35.541 --> 00:00:40.306
+The content is always something that
+already exists, like the News listing.
+
+11
+00:00:40.506 --> 00:00:42.834
+This block never makes new content.
+
+12
+00:00:44.200 --> 00:00:46.877
+To add a tab, fill in the next empty one.
+
+13
+00:00:47.077 --> 00:00:49.758
+Pick its content from the list: a listing,
+
+14
+00:00:49.758 --> 00:00:54.248
+a block from the custom block library, or
+a block from block layout.
+
+15
+00:00:54.448 --> 00:00:58.555
+If you need something new, create it there
+first, then pick it here.
+
+16
+00:00:59.933 --> 00:01:02.156
+Choose which tab opens first.
+
+17
+00:01:02.356 --> 00:01:05.891
+To link straight to another tab, add
+question mark,
+
+18
+00:01:05.891 --> 00:01:09.161
+tab equals, and its link name to the
+address.
+
+19
+00:01:09.361 --> 00:01:13.521
+On phones, Swipe keeps the tabs in one
+row, and Stack lists them.
+
+20
+00:01:14.867 --> 00:01:18.018
+Under Colors, pick the selected tab, the
+underline,
+
+21
+00:01:18.018 --> 00:01:20.577
+and the accent from the county palette.
+
+22
+00:01:20.777 --> 00:01:23.850
+Only colors that are easy to read are
+offered.
+
+23
+00:01:25.200 --> 00:01:27.620
+Save the block, and check the page.
+
+24
+00:01:27.820 --> 00:01:29.761
+Click a tab to switch.
+
+25
+00:01:29.961 --> 00:01:34.083
+The page doesn't jump, and the address now
+links to that tab.
+
+26
+00:01:34.283 --> 00:01:34.892
+That's it.
+
+27
+00:01:35.092 --> 00:01:37.052
+Your Meck Tabbed block is ready.
+

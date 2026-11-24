@@ -1,0 +1,14 @@
+services:
+  meck_listings_date.formatter:
+    class: Drupal\meck_listings_date\ListingDateFormatter
+    arguments: ['@datetime.time']
+  cache_context.meck_listings_year:
+    class: Drupal\meck_listings_date\Cache\Context\ListingYearCacheContext
+    arguments: ['@meck_listings_date.formatter']
+    tags:
+      - { name: cache.context }
+  meck_listings_date.year_expiry:
+    class: Drupal\meck_listings_date\EventSubscriber\ListingYearExpirySubscriber
+    arguments: ['@meck_listings_date.formatter', '@datetime.time']
+    tags:
+      - { name: event_subscriber }

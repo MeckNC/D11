@@ -1,0 +1,182 @@
+/**
+ * @file
+ * The document picker in the block form (Layout Builder off-canvas tray).
+ */
+.pst-picker__status {
+  margin: 0.25rem 0 0.5rem;
+}
+.pst-picker__warning {
+  color: #a01300;
+  font-weight: 700;
+}
+.pst-picker__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.pst-picker__actions .button,
+.pst-picker__actions input[type="submit"] {
+  margin: 0;
+}
+/* The Layout Builder tray resets styles and gives buttons grey #777 with
+   #f5f5f5 text (under 4.5:1), so set the platform button look here. */
+#drupal-off-canvas-wrapper .pst-picker .pst-picker__update,
+.pst-picker .pst-picker__update {
+  display: none !important;
+}
+#drupal-off-canvas-wrapper .pst-picker .pst-picker__actions .usa-button,
+.pst-picker .pst-picker__actions .usa-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+#drupal-off-canvas-wrapper .pst-picker .pst-picker__actions .usa-button--secondary,
+.pst-picker .pst-picker__actions .usa-button--secondary {
+  color: #fff;
+  background: var(--meck-county-2020-poppy-red-adjusted, #d93838);
+  box-shadow: none;
+}
+#drupal-off-canvas-wrapper .pst-picker .pst-picker__actions .usa-button--outline,
+.pst-picker .pst-picker__actions .usa-button--outline {
+  color: #b51f1f;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px #b51f1f;
+}
+#drupal-off-canvas-wrapper .pst-picker .pst-picker__actions .usa-button:hover,
+.pst-picker .pst-picker__actions .usa-button:hover {
+  text-decoration: underline;
+}
+#drupal-off-canvas-wrapper .pst-picker .pst-picker__actions .usa-button:focus,
+.pst-picker .pst-picker__actions .usa-button:focus {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #1a4480;
+}
+
+/* 1.1.0: the picked file (icon, name, and the facts read from the file or
+   the DAM) and the "Filled in from the DAM" note under Title.
+   Every rule is repeated with #drupal-off-canvas-wrapper because core's
+   off-canvas reset (all: revert) would otherwise undo it in the Layout
+   Builder tray. The Font Awesome icons sit inside a span with core's
+   data-drupal-ck-style-fence attribute, which that reset skips, so the meck
+   theme's Font Awesome classes (webfont or SVG) still apply to them. */
+
+#drupal-off-canvas-wrapper .pst-picker__file,
+.pst-picker__file {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin: 0.25rem 0 0.5rem;
+  padding: 0.75rem 0.875rem;
+  background: #f7f7f9;
+  color: #1b1b1b;
+  border-radius: 12px;
+}
+
+#drupal-off-canvas-wrapper .pst-picker__text,
+.pst-picker__text {
+  display: block;
+  min-width: 0;
+}
+
+#drupal-off-canvas-wrapper .pst-picker__file .pst-picker__status,
+.pst-picker__file .pst-picker__status {
+  display: block;
+  margin: 0;
+  color: #1b1b1b;
+  overflow-wrap: anywhere;
+}
+
+#drupal-off-canvas-wrapper .pst-picker__status em.placeholder,
+.pst-picker__status em.placeholder {
+  font-style: normal;
+  font-weight: 700;
+}
+
+#drupal-off-canvas-wrapper .pst-picker__fence,
+.pst-picker__fence {
+  display: inline-flex;
+  flex: none;
+}
+
+.pst-picker__icon,
+.pst-picker__file svg.svg-inline--fa {
+  font-size: 2rem;
+  height: 2rem;
+  line-height: 1;
+  color: #5d594d;
+}
+.pst-picker__icon--pdf { color: #b3261e; }
+.pst-picker__icon--word { color: var(--meck-county-2020-logo-blue, #001e62); }
+.pst-picker__icon--sheet { color: #1c6b34; }
+.pst-picker__icon--slides { color: #8a4b08; }
+.pst-picker__icon--archive { color: #5b4a00; }
+.pst-picker__icon--image { color: #6a1b9a; }
+.pst-picker__icon--audio { color: #00627a; }
+.pst-picker__icon--video { color: #a3195b; }
+
+#drupal-off-canvas-wrapper ul.pst-picker__facts,
+ul.pst-picker__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#drupal-off-canvas-wrapper ul.pst-picker__facts li,
+ul.pst-picker__facts li {
+  display: block;
+  margin: 0;
+  padding: 0.0625rem 0.5rem;
+  font-size: 0.85rem;
+  color: #3d4551;
+  background: #fff;
+  border: 1px solid #a9aeb1;
+  border-radius: 12px;
+  list-style: none;
+}
+
+/* Auto-filled Title: a light fill and a 2px border. The note uses the text
+   color around it, so it keeps its contrast on the dark Layout Builder tray
+   and on light admin themes alike. */
+
+#drupal-off-canvas-wrapper .pst-autofilled,
+.pst-autofilled {
+  border-width: 2px !important;
+  background-color: var(--meck-county-2020-faded-purple, #f5f5fa) !important;
+  color: #1b1b1b !important;
+}
+
+#drupal-off-canvas-wrapper .pst-autofill-note,
+.pst-autofill-note {
+  display: flex;
+  gap: 0.375rem;
+  align-items: baseline;
+  margin: 0.3125rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: inherit;
+}
+
+#drupal-off-canvas-wrapper .pst-autofill-note .pst-picker__fence,
+.pst-autofill-note .pst-picker__fence {
+  align-self: center;
+}
+
+@media (forced-colors: active) {
+  #drupal-off-canvas-wrapper .pst-picker__file,
+  .pst-picker__file,
+  #drupal-off-canvas-wrapper ul.pst-picker__facts li,
+  ul.pst-picker__facts li {
+    border: 1px solid CanvasText;
+  }
+}

@@ -1,0 +1,142 @@
+/* Theme-independent roles (1.2.0): reset here so a nested copy never inherits
+   its parent's colors; a section group class cascades in through
+   --meck-section-*; a block's own pick is an inline --meck-block-*. */
+.lmc {
+  --meck-block-primary: var(--meck-section-primary, var(--meck-county-2020-purple, #211746));
+  --meck-block-bg: initial;
+  --meck-block-highlight: initial;
+  --meck-block-muted: #5d594d;
+  --lmc-purple: var(--meck-block-primary, #211746);
+  --lmc-link: #1a4480;
+  --lmc-muted: var(--meck-block-muted, #5d594d);
+  --lmc-ink: #1b1b1b;
+  container-type: inline-size;
+  container-name: lmc;
+  color: var(--lmc-ink);
+  line-height: 1.5;
+  margin-block: 1.5rem;
+  overflow-wrap: break-word;
+}
+.lmc.bg-meckco-color-faded-purple { background-color: var(--meck-county-2020-faded-purple, #f5f5fa); }
+.lmc.bg-meckco-color-overlay-gray { background-color: var(--meck-county-2020-overlay-gray, #f5f5f6); }
+.lmc.bg-meckco-color-white { background-color: #fff; }
+.lmc__wrap { padding: 2rem 1.5rem 2.5rem; max-width: 72rem; margin-inline: auto; }
+.lmc--bg-none .lmc__wrap { padding-inline: 0; }
+.lmc a:not(.usa-button) { color: var(--lmc-link); text-decoration: underline; text-underline-offset: 2px; }
+.lmc a:not(.usa-button):hover { text-decoration-thickness: 2px; }
+.lmc a:focus-visible, .lmc button:focus-visible, .lmc iframe:focus-visible, .lmc input:focus-visible, .lmc select:focus-visible, .lmc summary:focus-visible { outline: 3px solid var(--lmc-link); outline-offset: 2px; }
+.lmc-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.lmc__head { margin: 0 0 .5rem; }
+.lmc__head--center { text-align: center; }
+.lmc__title { margin: 0; color: var(--lmc-purple); }
+/* Default size at zero specificity, so a Display heading style class wins. */
+:where(.lmc__title) { font-size: 2rem; line-height: 1.2; }
+.lmc__intro { max-width: 72ch; margin: 0 0 1.5rem; font-size: var(--meck-type-body-size, 1.125rem); line-height: var(--meck-type-body-line-height, 1.5rem); }
+.lmc__head--center + .lmc__intro { margin-inline: auto; text-align: center; }
+.lmc__buttons { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; margin: 1rem 0 0; }
+.lmc .usa-button { margin: 0; min-height: 44px; }
+@container lmc (max-width: 40rem) {
+  .lmc__wrap { padding: 1.5rem 1rem 2rem; }
+  :where(.lmc__title) { font-size: 1.6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lmc * { transition: none !important; animation: none !important; }
+}
+/* Custom button colors (ButtonStyles::build()). */
+.lmc a.usa-button.lmc__button--custom,
+.lmc a.usa-button.lmc__button--custom:visited,
+.lmc button.usa-button.lmc__button--custom {
+  color: var(--lmc-btn-fg);
+  background-color: var(--lmc-btn-bg);
+  box-shadow: inset 0 0 0 2px var(--lmc-btn-border);
+}
+.lmc a.usa-button.lmc__button--custom:hover,
+.lmc a.usa-button.lmc__button--custom:active,
+.lmc button.usa-button.lmc__button--custom:hover {
+  color: var(--lmc-btn-hover-fg);
+  background-color: var(--lmc-btn-hover-bg);
+  box-shadow: inset 0 0 0 2px var(--lmc-btn-hover-border);
+}
+
+.lmc__card { display: grid; grid-template-columns: minmax(0, 1fr); background: #fff; border: 1px solid #c9c9d1; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0, 0, 0, .1); }
+.lmc--layout-left .lmc__card { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+.lmc .lmc__map { margin: 0; background: #eef1f3; border-bottom: 1px solid #c9c9d1; display: flex; flex-direction: column; position: relative; }
+/* Embedded Google map (1.1.0). */
+.lmc__frame { position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 15rem; background: #f0f0f0; }
+.lmc--layout-left .lmc__frame { aspect-ratio: auto; flex: 1 1 auto; min-height: 26rem; }
+.lmc__iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.lmc .lmc__skip { position: absolute; z-index: 2; top: .5rem; left: .5rem; overflow: hidden; clip: rect(1px, 1px, 1px, 1px); width: 1px; height: 1px; white-space: nowrap; }
+.lmc .lmc__skip:focus { overflow: visible; clip: auto; width: auto; height: auto; max-width: calc(100% - 1rem); padding: .5rem .75rem; white-space: normal; background: #fff; border: 1px solid #757575; font-weight: 700; outline: 3px solid #1a4480; outline-offset: 2px; }
+.lmc .lmc__map-desc:focus { outline: 3px solid #1a4480; outline-offset: -3px; }
+.lmc__facade { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; padding: 1rem; text-align: center; background-color: #f0f0f0; background-image: linear-gradient(rgba(0, 0, 0, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 0, 0, .05) 1px, transparent 1px); background-size: 2rem 2rem; }
+.lmc .lmc__facade p { margin: 0; max-width: 30rem; }
+.lmc .lmc__facade { hyphens: manual; }
+.lmc .lmc__load[hidden] { display: none; }
+.lmc .lmc__facade-title { font-weight: 700; font-size: var(--meck-type-body-size, 1.125rem); line-height: var(--meck-type-body-line-height, 1.5rem); }
+.lmc__pin { color: #1a4480; }
+.lmc--layout-left .lmc__map { border-bottom: 0; border-right: 1px solid #c9c9d1; }
+.lmc__map-img { display: block; width: 100%; height: auto; }
+.lmc .lmc__map-desc { margin: 0; padding: .75rem 1rem; font-family: inherit; font-size: .95rem; font-style: normal; color: var(--lmc-ink); background: #fff; border-top: 1px solid #c9c9d1; hyphens: manual; }
+.lmc--layout-left .lmc__map-desc { border-bottom: 1px solid #c9c9d1; }
+.lmc__body { padding: 1.75rem 1.875rem 2rem; min-width: 0; }
+.lmc .lmc__head { margin-bottom: 1rem; }
+.lmc .lmc__intro { margin: 0 0 1rem; font-size: var(--meck-type-body-size, 1.125rem); line-height: var(--meck-type-body-line-height, 1.5rem); }
+.lmc .lmc__address { display: flex; gap: .625rem; align-items: flex-start; margin: 0 0 1rem; font-size: var(--meck-type-body-size, 1.125rem); line-height: var(--meck-type-body-line-height, 1.5rem); }
+.lmc .lmc__contact { list-style: none; margin: 0; padding: 0; font-size: var(--meck-type-body-size, 1.125rem); line-height: var(--meck-type-body-line-height, 1.5rem); }
+.lmc .lmc__contact li { display: flex; gap: .625rem; align-items: flex-start; margin: 0 0 .375rem; padding: 0; }
+.lmc .lmc__contact li::before { content: none; }
+.lmc .lmc__contact a { overflow-wrap: anywhere; }
+.lmc__icon { flex: none; margin-top: .2rem; color: var(--meck-county-2020-teal, #00768a); }
+.lmc .lmc__where { margin: 0 0 1rem; padding: .625rem .875rem; background: #f0f7f8; border-left: 6px solid var(--meck-county-2020-teal, #00768a); border-radius: 0 6px 6px 0; }
+.lmc__buttons { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; margin: 0 0 .5rem; }
+.lmc .lmc__buttons .usa-button { display: inline-flex; align-items: center; gap: .5rem; }
+/* Get directions button: 12px corners (the card's corner size) instead of the
+   theme's 8px. a.usa-button inside .lmc__buttons (0,3,1) beats the meck
+   theme's .usa-button (0,1,0) and this module's own fallback .lmc .usa-button
+   (0,2,0), whatever order the CSS loads in. The Load interactive map button
+   is not changed. */
+.lmc .lmc__buttons a.usa-button { border-radius: 12px; }
+.lmc .lmc__info-h { display: flex; gap: .5rem; align-items: center; margin: 1.5rem 0 .5rem; font-size: 1rem; line-height: 1.3; letter-spacing: .04em; text-transform: uppercase; color: var(--lmc-muted); }
+.lmc .lmc__info-h .lmc__icon { margin-top: 0; }
+.lmc .lmc__list { margin: 0; padding-left: 1.25rem; }
+.lmc .lmc__list li { margin: .125rem 0; }
+.lmc .lmc__routes { margin: 0 0 .5rem; display: flex; flex-wrap: wrap; gap: .375rem; align-items: center; }
+.lmc .lmc__routes-label { font-weight: 700; margin-right: .25rem; }
+.lmc .lmc__route { display: inline-block; min-width: 1.75rem; text-align: center; font-weight: 700; font-size: .9rem; background: #005eb8; color: #fff; border-radius: 4px; padding: .0625rem .5rem; }
+.lmc .lmc__more { margin: .25rem 0 0; }
+.lmc .lmc__cols { display: grid; gap: 0 2rem; grid-template-columns: minmax(0, 1fr); }
+.lmc .lmc__sec { margin: 0; }
+.lmc .lmc__hours { margin: 0; padding: 0; }
+.lmc .lmc__hours > div { display: grid; grid-template-columns: minmax(8.5rem, auto) 1fr; gap: .25rem 1rem; padding: .375rem 0; border-bottom: 1px solid #dfe1e2; }
+.lmc .lmc__hours > div:last-child { border-bottom: 0; }
+.lmc .lmc__hours dt { font-weight: 700; margin: 0; }
+.lmc .lmc__hours dd { margin: 0; }
+.lmc .lmc__notes { margin: .5rem 0 0; padding: .5rem .75rem; list-style: none; background: #f0f7f8; border-left: 6px solid var(--meck-county-2020-teal, #00768a); border-radius: 0 6px 6px 0; font-size: .95rem; }
+.lmc .lmc__notes li { margin: .125rem 0; }
+.lmc .lmc__notes li::before { content: none; }
+@container lmc (min-width: 60rem) {
+  .lmc--layout-top .lmc__cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@container lmc (max-width: 22rem) {
+  .lmc .lmc__hours > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+.lmc .lmc__checks { list-style: none; margin: 0; padding: 0; }
+.lmc .lmc__checks li { display: flex; gap: .625rem; align-items: flex-start; padding: .25rem 0; margin: 0; }
+.lmc .lmc__checks li::before { content: none; }
+.lmc__check { flex: none; margin-top: .25rem; color: #3f5a00; }
+@container lmc (max-width: 46rem) {
+  .lmc--layout-left .lmc__card { grid-template-columns: minmax(0, 1fr); }
+  .lmc--layout-left .lmc__map { border-right: 0; border-bottom: 1px solid #c9c9d1; }
+  .lmc--layout-left .lmc__frame { aspect-ratio: 4 / 3; min-height: 15rem; flex: none; }
+  .lmc__body { padding: 1.25rem 1rem 1.5rem; }
+  .lmc .lmc__buttons .usa-button { width: 100%; justify-content: center; }
+}
+@media (forced-colors: active) {
+  .lmc__card { border: 1px solid CanvasText; }
+  .lmc .lmc__skip:focus, .lmc .lmc__map-desc:focus { outline-color: Highlight; }
+  .lmc .lmc__route { border: 1px solid CanvasText; }
+}
+@media print {
+  .lmc__card { box-shadow: none; }
+  .lmc .lmc__buttons a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .8rem; word-break: break-all; }
+}

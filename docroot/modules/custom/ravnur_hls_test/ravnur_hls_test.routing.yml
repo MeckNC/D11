@@ -1,0 +1,16 @@
+ravnur_hls_test.page:
+  path: '/ravnur-hls-test'
+  defaults:
+    _controller: '\Drupal\ravnur_hls_test\Controller\HlsTestController::page'
+    _title: 'Ravnur player test: current player vs HLS player'
+  requirements:
+    _permission: 'access content'
+ravnur_hls_test.live:
+  path: '/ravnur-hls-test/live/{channel}'
+  defaults:
+    _controller: '\Drupal\ravnur_hls_test\Controller\HlsTestController::live'
+  requirements:
+    _permission: 'access content'
+    channel: '[A-Za-z0-9]{4,16}'
+  options:
+    no_cache: TRUE

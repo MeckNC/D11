@@ -1,0 +1,14 @@
+{% if style=='ordered' %}
+<ol class="usa-list">
+  {% else %}
+  <ul class="usa-list {{ classNames }} {{ style=='unstyled'?'usa-list--unstyled'}}">
+    {% endif %}
+    {% for item in listItems %}
+      <li {{item.classNames? 'class="'~item.classNames~'"'}}>{{ item.text }}</li>
+    {% endfor %}
+
+    {% if style=='ordered' %}
+  </ul>
+{% else %}
+  </ul>
+  {% endif %}

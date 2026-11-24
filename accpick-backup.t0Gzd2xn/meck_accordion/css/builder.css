@@ -1,0 +1,7 @@
+/* Meck Accordion editor form (Layout Builder off-canvas and Block layout). */
+.macc-builder .macc-panel-form > summary {
+  font-weight: 700;
+}
+.macc-builder .macc-panel-form input[type="text"] {
+  max-width: 100%;
+}

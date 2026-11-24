@@ -1,0 +1,38 @@
+/**
+ * @file
+ * Property map block form (1.1.0): the same look as the spec builders.
+ */
+.pm-editor details,
+.pm-editor fieldset {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.pm-editor input[type="text"],
+.pm-editor input[type="number"],
+.pm-editor textarea,
+.pm-editor select {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+.pm-editor .mk-builder__item {
+  margin: 0 0 1rem;
+  padding: 0.75rem;
+  border: 1px solid #a9aeb1;
+  border-left: 6px solid var(--meck-county-2020-purple, #211746);
+  border-radius: 4px;
+}
+.pm-editor .mk-builder__subgroup {
+  margin: 1rem 0 0.5rem;
+  border-left: 4px solid #a9aeb1;
+}
+.pm-editor .mk-builder__ops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.pm-editor .mk-builder__help {
+  margin: 0.25rem 0 0.75rem;
+  color: #3d4551;
+}

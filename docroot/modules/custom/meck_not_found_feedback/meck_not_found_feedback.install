@@ -1,0 +1,200 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall hooks for 404 feedback / Broken links.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_schema().
+ *
+ * meck_404_hit: one row per "page not found" hit. No IP address, user ID,
+ * cookie or user agent is stored.
+ * meck_404_url: one row per broken address that an editor marked as fixed
+ * or ignored.
+ */
+function meck_not_found_feedback_schema(): array {
+  $schema['meck_404_hit'] = [
+    'description' => 'Page not found (404) hits. No IP address, user ID or cookie is stored.',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'url_hash' => [
+        'type' => 'varchar_ascii',
+        'length' => 32,
+        'not null' => TRUE,
+        'default' => '',
+        'description' => 'md5 of the broken path and query, groups hits.',
+      ],
+      'path' => [
+        'type' => 'varchar',
+        'length' => 255,
+        'not null' => TRUE,
+        'default' => '',
+        'description' => 'The broken path, starting with "/".',
+      ],
+      'query' => [
+        'type' => 'varchar',
+        'length' => 255,
+        'not null' => TRUE,
+        'default' => '',
+        'description' => 'Query string, without tracking parameters (utm_*, fbclid, gclid).',
+      ],
+      'referrer' => [
+        'type' => 'varchar',
+        'length' => 512,
+        'not null' => TRUE,
+        'default' => '',
+        'description' => 'Linking page: scheme, host and path only (no query, no fragment). Empty: no referrer.',
+      ],
+      'ref_host' => [
+        'type' => 'varchar',
+        'length' => 255,
+        'not null' => TRUE,
+        'default' => '',
+        'description' => 'Host of the linking page, lower case. Empty: no referrer.',
+      ],
+      'ref_type' => [
+        'type' => 'int',
+        'size' => 'tiny',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => '0 = no referrer, 1 = internal, 2 = external.',
+      ],
+      'source' => [
+        'type' => 'int',
+        'size' => 'tiny',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 1,
+        'description' => '1 = logged by the server, 2 = logged by the browser (404 served by a CDN cache).',
+      ],
+      'confirmed' => [
+        'type' => 'int',
+        'size' => 'tiny',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => '1 = the page not found block loaded in a browser for this hit.',
+      ],
+      'comment' => [
+        'type' => 'text',
+        'size' => 'normal',
+        'not null' => FALSE,
+        'description' => 'Optional "What were you looking for?" comment, 500 characters at most, personal information removed.',
+      ],
+      'commented' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'When the comment was sent, or 0.',
+      ],
+      'created' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+      ],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'created' => ['created'],
+      'url' => ['url_hash', 'created'],
+      'commented' => ['commented'],
+    ],
+  ];
+  $schema['meck_404_url'] = [
+    'description' => 'Broken addresses marked as fixed or ignored in the Broken links report.',
+    'fields' => [
+      'url_hash' => [
+        'type' => 'varchar_ascii',
+        'length' => 32,
+        'not null' => TRUE,
+        'default' => '',
+      ],
+      'path' => [
+        'type' => 'varchar',
+        'length' => 255,
+        'not null' => TRUE,
+        'default' => '',
+      ],
+      'query' => [
+        'type' => 'varchar',
+        'length' => 255,
+        'not null' => TRUE,
+        'default' => '',
+      ],
+      'fixed' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'When it was marked as fixed, or 0. Hits after this time reopen it.',
+      ],
+      'ignored' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'When it was added to the ignore list, or 0.',
+      ],
+    ],
+    'primary key' => ['url_hash'],
+  ];
+  return $schema;
+}
+
+/**
+ * Implements hook_install().
+ */
+function meck_not_found_feedback_install(): void {
+  \Drupal::state()->set('meck_not_found_feedback.installed', \Drupal::time()->getRequestTime());
+}
+
+/**
+ * Implements hook_uninstall().
+ *
+ * Drupal drops the tables (hook_schema) and deletes the config. This removes
+ * the module's state and flood entries too.
+ */
+function meck_not_found_feedback_uninstall(): void {
+  \Drupal::state()->deleteMultiple([
+    'meck_not_found_feedback.installed',
+    'meck_not_found_feedback.digest_last',
+    'meck_not_found_feedback.purge_last',
+  ]);
+  \Drupal::configFactory()->getEditable('meck_not_found_feedback.settings')->delete();
+  $db = \Drupal::database();
+  foreach (['meck_404_hit', 'meck_404_url'] as $table) {
+    if ($db->schema()->tableExists($table)) {
+      $db->schema()->dropTable($table);
+    }
+  }
+  if ($db->schema()->tableExists('flood')) {
+    $db->delete('flood')->condition('event', 'meck_not_found_feedback.%', 'LIKE')->execute();
+  }
+}
+
+/**
+ * Installs meck_component_base 1.2.0, the shared heading code.
+ */
+function meck_not_found_feedback_update_10001(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_component_base')) {
+    \Drupal::service('module_installer')->install(['meck_component_base']);
+  }
+  return (string) t('The shared heading code (meck_component_base) is installed.');
+}
+
+/**
+ * Enable MeckNC Colors: color fields now read its palette (1.0.7).
+ */
+function meck_not_found_feedback_update_10002(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_colors')) {
+    \Drupal::service('module_installer')->install(['meck_colors']);
+    return (string) t('Installed MeckNC Colors (meck_colors).');
+  }
+  return (string) t('MeckNC Colors was already enabled.');
+}

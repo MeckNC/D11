@@ -1,0 +1,29 @@
+How to add and update the Staff directory component
+
+1. Start on the Layout tab
+Hi there. I'll show you how to add a Staff directory to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Staff directory in the filter box, and pick Staff directory.
+
+3. Admin label, Title and intro
+The first field is Admin label, editors only. Title and intro is already selected. Give the directory a short title, and keep the heading level at H 2 unless your page needs something different. In the intro, mention that these are sample names, if this is a test page.
+
+4. The first person
+Select the People tab, and add the first person. This example uses a test name, job title, division, department, phone, email, and location, not a real person. Leave the LinkedIn link and the photo empty. If you include a photo, pick how the alternative text should work.
+
+5. Add a second person
+Choose Add another person, and add a second person the same way. You can Move up or Remove someone if you need to.
+
+6. Organize, Display, and Import
+Under Organize and filter, the default is Name, A to Z by last name, with a filter box and letter links. Display stays at Cards, with photo or initials. You can also import people from Excel or CSV, or paste them in. This example leaves the import unused.
+
+7. Collapsible, Hide, and preview
+Collapsible and Hide this component from visitors can stay at their defaults. Choose Add block, and check the preview.
+
+8. Save
+Then choose Save, at the top. The layout override has been saved. Saving doesn't publish the page.
+
+9. Check the result
+Now view the page. Here's your directory, with cards, A to Z links, and a Save contact button on each card. Type in the filter box, and matching names are suggested as you go. Clear the filter to see everyone again. That's it. Your Staff directory is ready.
+

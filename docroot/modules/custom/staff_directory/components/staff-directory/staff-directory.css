@@ -1,0 +1,247 @@
+/* Theme-independent roles (1.5.0): reset here so a nested copy never inherits
+   its parent's colors; a section group class cascades in through
+   --meck-section-*; a block's own pick is an inline --meck-block-*. */
+.sdir {
+  --meck-block-primary: var(--meck-section-primary, var(--meck-county-2020-purple, #211746));
+  --meck-block-bg: initial;
+  --meck-block-highlight: initial;
+  --meck-block-muted: #5d594d;
+  --sdir-bar: initial;
+  --sdir-purple: var(--meck-block-primary, #211746);
+  --sdir-link: #1a4480;
+  --sdir-muted: var(--meck-block-muted, #5d594d);
+  --sdir-ink: #1b1b1b;
+  container-type: inline-size;
+  container-name: sdir;
+  color: var(--sdir-ink);
+  line-height: 1.5;
+  margin-block: 1.5rem;
+  overflow-wrap: break-word;
+}
+.sdir.bg-meckco-color-faded-purple { background-color: var(--meck-county-2020-faded-purple, #f5f5fa); }
+.sdir.bg-meckco-color-overlay-gray { background-color: var(--meck-county-2020-overlay-gray, #f5f5f6); }
+.sdir.bg-meckco-color-white { background-color: #fff; }
+.sdir__wrap { padding: 2rem 1.5rem 2.5rem; max-width: 72rem; margin-inline: auto; }
+.sdir--bg-none .sdir__wrap { padding-inline: 0; }
+.sdir a:not(.usa-button) { color: var(--sdir-link); text-decoration: underline; text-underline-offset: 2px; }
+.sdir a:not(.usa-button):hover { text-decoration-thickness: 2px; }
+.sdir a:focus-visible, .sdir button:focus-visible, .sdir input:focus-visible, .sdir select:focus-visible, .sdir summary:focus-visible { outline: 3px solid var(--sdir-link); outline-offset: 2px; }
+.sdir-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; max-width: 100%; }
+.sdir__head { margin: 0 0 .5rem; }
+.sdir__head--center { text-align: center; }
+.sdir__title { margin: 0; color: var(--sdir-purple); }
+/* Default size at zero specificity, so a Display heading style class wins. */
+:where(.sdir__title) { font-size: 2rem; line-height: 1.2; }
+.sdir__intro { max-width: 72ch; margin: 0 0 1.5rem; font-size: var(--meck-type-paragraph-size, 1.125rem); }
+.sdir__head--center + .sdir__intro { margin-inline: auto; text-align: center; }
+.sdir__buttons { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; margin: 1rem 0 0; }
+.sdir .usa-button { margin: 0; min-height: 44px; }
+@container sdir (max-width: 40rem) {
+  .sdir__wrap { padding: 1.5rem 1rem 2rem; }
+  :where(.sdir__title) { font-size: 1.6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sdir * { transition: none !important; animation: none !important; }
+}
+/* Custom button colors (ButtonStyles::build()). */
+.sdir a.usa-button.sdir__button--custom,
+.sdir a.usa-button.sdir__button--custom:visited,
+.sdir button.usa-button.sdir__button--custom {
+  color: var(--sdir-btn-fg);
+  background-color: var(--sdir-btn-bg);
+  box-shadow: inset 0 0 0 2px var(--sdir-btn-border);
+}
+.sdir a.usa-button.sdir__button--custom:hover,
+.sdir a.usa-button.sdir__button--custom:active,
+.sdir button.usa-button.sdir__button--custom:hover {
+  color: var(--sdir-btn-hover-fg);
+  background-color: var(--sdir-btn-hover-bg);
+  box-shadow: inset 0 0 0 2px var(--sdir-btn-hover-border);
+}
+
+.sdir__tools { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: end; margin: 0 0 .75rem; }
+.sdir__tools:not(.sdir__tools--filter) { grid-template-columns: repeat(2, minmax(0, 16rem)); }
+.sdir__tools[hidden] { display: none; }
+.sdir__field { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.sdir .sdir__label { font-weight: 700; margin: 0 0 .25rem; color: var(--sdir-ink); }
+.sdir .sdir__hint { margin: 0 0 .375rem; font-size: .92rem; color: var(--sdir-muted); }
+.sdir__combo { position: relative; display: flex; gap: .5rem; align-items: stretch; }
+.sdir .sdir__input, .sdir .sdir__select { min-height: 44px; width: 100%; max-width: none; margin: 0; padding: .5rem .75rem; font: inherit; color: var(--sdir-ink); background-color: #fff; border: 2px solid #565c65; border-radius: 4px; box-sizing: border-box; }
+.sdir .sdir__input { flex: 1 1 auto; min-width: 0; }
+/* Clear filter: the site's outline button, in county purple. */
+.sdir .sdir__tools .usa-button.usa-button--outline.sdir__clear { flex: none; width: auto; min-height: 44px; margin: 0; padding: .25rem .875rem; background: #fff; color: var(--meck-county-2020-purple, #211746); box-shadow: inset 0 0 0 2px var(--meck-county-2020-purple, #211746); }
+.sdir .sdir__tools .usa-button.usa-button--outline.sdir__clear:hover { background: var(--meck-county-2020-purple, #211746); color: #fff; text-decoration: underline; }
+.sdir .sdir__tools .usa-button.usa-button--outline.sdir__clear:focus-visible { outline: 3px solid var(--sdir-link); outline-offset: 2px; }
+.sdir .sdir__clear[hidden] { display: none; }
+.sdir .sdir__listbox { position: absolute; z-index: 20; top: calc(100% + 2px); left: 0; right: 0; max-height: 20rem; overflow-y: auto; list-style: none; margin: 0; padding: .25rem 0; background: #fff; border: 2px solid var(--meck-county-2020-purple, #211746); border-radius: 4px; box-shadow: 0 4px 12px rgba(0, 0, 0, .2); }
+.sdir .sdir__listbox[hidden] { display: none; }
+.sdir .sdir__option { margin: 0; padding: .625rem .875rem; cursor: pointer; color: var(--sdir-ink); line-height: 1.35; }
+.sdir .sdir__option::before { content: none; }
+.sdir .sdir__option:hover { background: #ece9f5; }
+.sdir .sdir__opt-name { font-weight: 700; }
+.sdir .sdir__opt-meta { color: var(--sdir-muted); }
+.sdir .sdir__option[aria-selected="true"], .sdir .sdir__option[aria-selected="true"] .sdir__opt-meta { background: var(--meck-county-2020-purple, #211746); color: #fff; outline: 2px solid transparent; }
+.sdir .sdir__hl { text-decoration: underline; text-underline-offset: 2px; font-weight: 700; }
+.sdir .sdir__status { margin: 0 0 .5rem; font-weight: 700; color: var(--sdir-muted); }
+.sdir__az[hidden] { display: none; }
+.sdir .sdir__az-list { display: flex; flex-wrap: wrap; gap: .25rem; list-style: none; margin: 0 0 .5rem; padding: 0; }
+.sdir .sdir__az-list li { margin: 0; padding: 0; }
+.sdir .sdir__az-list li::before { content: none; }
+.sdir .sdir__az-list a, .sdir .sdir__az-off { display: inline-flex; align-items: center; justify-content: center; min-width: 2.5rem; min-height: 2.5rem; padding: 0 .375rem; box-sizing: border-box; border-radius: 4px; font-weight: 700; }
+.sdir .sdir__az-list a { border: 2px solid var(--meck-county-2020-purple, #211746); color: var(--meck-county-2020-purple, #211746); background: #fff; text-decoration: none; }
+.sdir .sdir__az-list a:hover { background: var(--meck-county-2020-purple, #211746); color: #fff; text-decoration: underline; }
+.sdir .sdir__az-off { color: var(--sdir-muted); border: 2px dashed #a9aeb1; background: transparent; }
+.sdir__group[hidden], .sdir .sdir__person[hidden] { display: none; }
+.sdir .sdir__group-title { font-size: 1.35rem; margin: 1.5rem 0 .75rem; padding-bottom: .375rem; border-bottom: 3px solid var(--meck-county-2020-gold, #c1962e); color: var(--sdir-purple); scroll-margin-top: 6rem; }
+.sdir .sdir__group-title:focus { outline: 3px solid var(--sdir-link); outline-offset: 2px; }
+.sdir .sdir__list { list-style: none; margin: 0; padding: 0; }
+.sdir .sdir__person { margin: 0; scroll-margin-top: 6rem; }
+.sdir .sdir__person::before { content: none; }
+.sdir .sdir__person:focus { outline: 3px solid var(--sdir-link); outline-offset: 2px; }
+.sdir .sdir__name { font-size: 1.15rem; line-height: 1.3; margin: 0; color: var(--sdir-purple); hyphens: manual; }
+/* 1.1.1: the name links to the person's email; theme link color and underline. */
+.sdir .sdir__name a.sdir__name-link { color: var(--sdir-link); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.sdir .sdir__name a.sdir__name-link:hover { text-decoration-thickness: 2px; }
+.sdir .sdir__name a.sdir__name-link:focus-visible { outline: 3px solid var(--sdir-link); outline-offset: 2px; }
+.sdir .sdir__job { margin: .125rem 0 0; font-weight: 700; color: var(--sdir-ink); }
+.sdir .sdir__facts { margin: .5rem 0 0; padding: 0; }
+.sdir .sdir__fact { margin: 0 0 .25rem; }
+.sdir .sdir__fact dt { display: inline; font-weight: 400; color: var(--sdir-muted); margin: 0; }
+.sdir .sdir__fact dt::after { content: ": "; }
+.sdir .sdir__fact dd { display: inline; margin: 0; }
+.sdir .sdir__fact a { overflow-wrap: anywhere; display: inline-block; padding: .125rem 0; }
+.sdir .sdir__pic { flex: none; }
+/* 1.1.4: photos match the initials circle (was 5rem). */
+.sdir .sdir__photo { display: block; flex: none; width: 3.75rem; height: 3.75rem; object-fit: cover; object-position: center 20%; border-radius: 50%; background: #e6e6e6; } /* 1.1.10: crop toward the top so faces stay in frame. */
+/* 1.1.4: initials circle 25% smaller (was 5rem / 1.6rem). */
+.sdir .sdir__initials { display: flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; width: 3.75rem; height: 3.75rem; aspect-ratio: 1; border-radius: 50%; background: var(--meck-county-2020-purple, #211746); color: #fff; font-size: 1.2rem; font-weight: 700; letter-spacing: .03em; }
+/* 1.1.9: the photo opens a lightbox. */
+.sdir .sdir__zoom { display: block; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; line-height: 0; cursor: zoom-in; }
+.sdir .sdir__zoom .sdir__photo { transition: box-shadow .15s ease-out; }
+.sdir .sdir__zoom:hover .sdir__photo { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1a4480; }
+.sdir .sdir__zoom:focus { outline: 3px solid #1a4480; outline-offset: 2px; }
+.sdir .sdir__zoom:focus:not(:focus-visible) { outline: none; }
+html.sdir-lb-lock { overflow: hidden; }
+.sdir .sdir__lightbox { box-sizing: border-box; position: fixed; inset: 0; width: 100%; max-width: 100vw; height: 100%; max-height: 100dvh; margin: 0; padding: 1rem; border: 0; background: transparent; color: #fff; overflow: auto; overscroll-behavior: contain; }
+.sdir .sdir__lightbox[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; animation: sdir-lb-fade .15s ease-out; }
+.sdir .sdir__lightbox::backdrop { background: rgba(0, 0, 0, .88); }
+@keyframes sdir-lb-fade { from { opacity: 0; } to { opacity: 1; } }
+.sdir .sdir__lightbox .usa-button.sdir__lb-close { align-self: flex-end; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; box-sizing: border-box; min-width: 44px; min-height: 44px; margin: 0; padding: .5rem 1rem; border: 2px solid #fff; border-radius: 12px; background: #fff; color: var(--meck-county-2020-purple, #211746); font-weight: 700; font-size: 1rem; line-height: 1.2; text-decoration: none; cursor: pointer; }
+.sdir .sdir__lightbox .usa-button.sdir__lb-close:hover { background: #e8e6f0; border-color: #e8e6f0; color: var(--meck-county-2020-purple, #211746); }
+.sdir .sdir__lightbox .usa-button.sdir__lb-close:focus { outline: 3px solid #fff; outline-offset: 3px; }
+.sdir .sdir__lightbox .sdir__lb-x { display: block; width: 1.25rem; height: 1.25rem; font-size: 1.25rem; line-height: 1; }
+.sdir .sdir__lb-figure { display: flex; flex-direction: column; align-items: center; gap: .5rem; max-width: 90vw; margin: 0; }
+.sdir .sdir__lb-img { display: block; width: auto; height: auto; max-width: 90vw; max-height: min(85vh, calc(100dvh - 9rem)); object-fit: contain; border-radius: 12px; background: #1b1b1b; }
+.sdir .sdir__lb-cap { max-width: 90vw; padding: .375rem .75rem; border-radius: 12px; background: #000; color: #fff; text-align: center; font-weight: 700; overflow-wrap: anywhere; }
+.sdir .sdir__lb-title { display: block; font-weight: 400; }
+.sdir .sdir__lb-title[hidden] { display: none; }
+/* Cards. */
+.sdir--cards .sdir__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
+.sdir--cards .sdir__person { display: flex; gap: 1rem; align-items: flex-start; align-self: stretch; padding: 1rem; background: #fff; border: 1px solid #c9c9d1; border-top: 4px solid var(--sdir-bar, var(--meck-county-2020-purple, #211746)); border-radius: 4px; min-width: 0; }
+.sdir--cards .sdir__body { min-width: 0; flex: 1 1 auto; }
+/* Compact list. */
+.sdir--list .sdir__list { border-top: 1px solid #c9c9d1; }
+.sdir--list .sdir__person { display: flex; gap: 1rem; align-items: flex-start; padding: .75rem .25rem; border-bottom: 1px solid #c9c9d1; }
+.sdir--list .sdir__photo { width: 3rem; height: 3rem; }
+.sdir--list .sdir__body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr); grid-template-rows: auto 1fr; align-items: start; gap: .125rem 1.5rem; flex: 1 1 auto; min-width: 0; }
+.sdir--list .sdir__name-row { grid-column: 1; }
+.sdir--list .sdir__job { grid-column: 1; margin: 0; font-weight: 400; }
+.sdir--list .sdir__facts { grid-column: 2; grid-row: 1 / span 2; margin: 0; display: flex; flex-wrap: wrap; gap: .125rem 1.25rem; }
+.sdir--list .sdir__fact { margin: 0; }
+.sdir .sdir__none { margin: 1rem 0 0; font-weight: 700; }
+/* 1.1.2: Copy email (small teal icon button after the name). */
+.sdir .sdir__name-row { min-width: 0; font-size: 1.15rem; line-height: 1.3; }
+.sdir .sdir__name-row .sdir__name { display: inline; }
+/* 1.1.5: Copy email is pinned to the top-right corner of the card (cards) or
+   sits in its own column beside the name (compact list), so it never wraps
+   onto a line by itself. It stays right after the name link in the markup. */
+.sdir .sdir__copy { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 32px; height: 32px; margin: 0; padding: 0; color: var(--meck-county-2020-teal, #00768a); background: transparent; border: 0; border-radius: 12px; font: inherit; font-size: .875rem; line-height: 1; cursor: pointer; }
+.sdir--cards .sdir__person { position: relative; }
+.sdir--cards .sdir__copy { position: absolute; top: .375rem; right: .375rem; z-index: 1; }
+.sdir--cards .sdir__name-row--copy { padding-right: 1.75rem; }
+.sdir--list .sdir__name-row--copy { display: flex; align-items: flex-start; gap: .25rem; }
+.sdir--list .sdir__name-row--copy .sdir__name { flex: 0 1 auto; min-width: 0; }
+.sdir--list .sdir__copy { flex: none; margin-top: -.25rem; }
+.sdir .sdir__copy[hidden] { display: none; }
+.sdir .sdir__copy:hover, .sdir .sdir__copy.is-copied { background: #e6f1f3; }
+.sdir .sdir__copy:focus-visible { outline: 3px solid var(--sdir-link); outline-offset: -1px; }
+.sdir .sdir__copy-icon { display: inline-flex; align-items: center; justify-content: center; width: 1em; height: 1em; }
+.sdir .sdir__copy-icon svg { width: 1em; height: 1em; }
+.sdir .sdir__copy .sdir__copy-icon--done, .sdir .sdir__copy.is-copied .sdir__copy-icon--copy { display: none; }
+.sdir .sdir__copy.is-copied .sdir__copy-icon--done { display: inline-flex; }
+/* 1.1.2: Save contact (the theme's red button; the theme gives its hover). */
+.sdir .sdir__save-wrap { margin: .75rem 0 0; }
+.sdir .usa-button.sdir__save { position: relative; display: inline-flex; white-space: nowrap; max-width: 100%; align-items: center; gap: .5rem; box-sizing: border-box; min-height: 44px; margin: 0; border-radius: 12px; }
+.sdir .usa-button.sdir__save .fa-solid { font-size: 1rem; }
+/* 1.4.4: the button text takes the button's white. The meck theme colors
+   every span on a white, faded purple or overlay gray section #333333
+   (2.75:1 on the red Secondary button). */
+.sdir .usa-button.sdir__save span { color: inherit; }
+.sdir .usa-button.sdir__save:focus-visible { outline: 3px solid var(--sdir-link); outline-offset: 2px; }
+.sdir--cards .sdir__person { flex-wrap: wrap; align-content: space-between; column-gap: .75rem; } /* 1.1.3: Save contact sits at the card bottom. */
+.sdir--cards .sdir__body { flex: 1 1 0; }
+.sdir--cards .sdir__save-wrap { flex: 1 1 100%; margin: 0; padding-top: .75rem; border-top: 1px solid #dfe1e2; }
+.sdir--cards .usa-button.sdir__save { width: 100%; justify-content: center; }
+.sdir--list .sdir__save-wrap { flex: none; width: 11rem; align-self: center; margin: 0; text-align: right; }
+/* Keep the columns lined up on rows with no Save contact button. */
+.sdir--list .sdir__person:not(:has(> .sdir__save-wrap))::after { content: ""; flex: none; width: 11rem; }
+/* 1.1.7: LinkedIn icon link, right of Save contact on the same bottom row.
+   LinkedIn's blue mark (Font Awesome fa-brands fa-linkedin, #0A66C2, 5.7:1 on white), 28px, in a 44x44 target
+   with 12px corners. Hover and focus never recolor the mark: hover adds a
+   2px #0A66C2 ring, focus a 3px ring in the link color. */
+.sdir .sdir__save-wrap--li { display: flex; align-items: center; gap: .5rem; }
+.sdir .sdir__li { display: inline-flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; width: 44px; height: 44px; margin: 0; padding: 0; border-radius: 12px; background: #fff; text-decoration: none; }
+.sdir .sdir__li-mark { display: block; width: 28px; height: 28px; }
+/* 1.1.8: Font Awesome fa-brands fa-linkedin (webfont <span> or the SVG+JS
+   <svg>, which keeps these classes). The glyph's square is 448/512 of the em,
+   so 32px gives the same 28px mark. The color never changes. */
+.sdir .sdir__li .sdir__li-icon, .sdir .sdir__li:hover .sdir__li-icon, .sdir .sdir__li:focus .sdir__li-icon { display: block; width: auto; height: 1em; margin: 0; font-size: 32px; line-height: 1; color: #0a66c2; }
+.sdir .sdir__li:hover { box-shadow: inset 0 0 0 2px #0a66c2; }
+.sdir .sdir__li:focus-visible { outline: 3px solid var(--sdir-link); outline-offset: 2px; box-shadow: inset 0 0 0 2px #0a66c2; }
+.sdir--cards .sdir__save-wrap--li .usa-button.sdir__save { flex: 1 1 auto; width: auto; min-width: 0; }
+.sdir--cards .sdir__save-wrap--li:not(:has(.sdir__save)) { justify-content: flex-start; }
+.sdir--list .sdir__save-wrap--li { justify-content: flex-end; }
+/* Wider right column when any person has LinkedIn, so buttons still line up. */
+.sdir--list.sdir--has-li .sdir__save-wrap { box-sizing: border-box; width: 14.5rem; }
+/* Rows without LinkedIn keep its 44px slot empty, so every Save contact lines up. */
+.sdir--list.sdir--has-li .sdir__save-wrap:not(.sdir__save-wrap--li) { padding-right: calc(44px + .5rem); }
+.sdir--list.sdir--has-li .sdir__person:not(:has(> .sdir__save-wrap))::after { width: 14.5rem; }
+/* Grouped by division: the group heading already names it. */
+.sdir[data-org="division"] .sdir__fact--division { display: none; }
+.sdir .sdir__buttons { margin-top: 1.5rem; }
+@container sdir (max-width: 48rem) {
+  .sdir__tools, .sdir__tools:not(.sdir__tools--filter) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .sdir__field--filter { grid-column: 1 / -1; }
+  .sdir--list .sdir__body { grid-template-columns: minmax(0, 1fr); }
+  .sdir--list .sdir__facts { grid-column: 1; grid-row: auto; margin-top: .25rem; }
+  .sdir--list .sdir__person { flex-wrap: wrap; }
+  .sdir--list .sdir__save-wrap, .sdir--list.sdir--has-li .sdir__save-wrap { flex: 1 1 100%; width: auto; text-align: left; }
+  .sdir--list .sdir__save-wrap--li { justify-content: flex-start; }
+  .sdir--list.sdir--has-li .sdir__save-wrap:not(.sdir__save-wrap--li) { padding-right: 0; }
+  .sdir--list .sdir__person::after { content: none; display: none; }
+}
+@container sdir (max-width: 30rem) {
+  .sdir__tools, .sdir__tools:not(.sdir__tools--filter) { grid-template-columns: minmax(0, 1fr); }
+  .sdir--cards .sdir__list { grid-template-columns: minmax(0, 1fr); }
+  .sdir--list .sdir__photo { width: 3.5rem; height: 3.5rem; }
+  .sdir--cards .sdir__photo, .sdir .sdir__initials { width: 2.625rem; height: 2.625rem; font-size: .9rem; } /* 1.1.4: was 3.5rem / 1.2rem. */
+  .sdir .sdir__az-list a, .sdir .sdir__az-off { min-width: 2.25rem; min-height: 2.25rem; }
+}
+@media (forced-colors: active) {
+  .sdir .sdir__initials { border: 2px solid CanvasText; forced-color-adjust: none; }
+  .sdir .sdir__option[aria-selected="true"] { outline: 3px solid Highlight; }
+  .sdir .sdir__az-off { border-color: GrayText; color: GrayText; }
+  .sdir .sdir__copy { color: ButtonText; }
+  .sdir .sdir__copy.is-copied { outline: 2px solid Highlight; }
+  .sdir .usa-button.sdir__save { border: 2px solid ButtonText; }
+  .sdir .sdir__li-mark, .sdir .sdir__li-icon { forced-color-adjust: none; }
+  .sdir .sdir__li:focus-visible { outline-color: Highlight; }
+  .sdir .sdir__zoom:focus, .sdir .sdir__lightbox .usa-button.sdir__lb-close:focus { outline-color: Highlight; }
+  .sdir .sdir__lightbox .usa-button.sdir__lb-close { border-color: ButtonText; }
+  .sdir .sdir__lightbox::backdrop { background: Canvas; }
+}
+@media print {
+  .sdir__tools, .sdir__az, .sdir .sdir__copy, .sdir .sdir__save-wrap, .sdir .sdir__lightbox { display: none !important; }
+  .sdir .sdir__person[hidden], .sdir__group[hidden] { display: flex; }
+  .sdir--cards .sdir__person { break-inside: avoid; }
+}

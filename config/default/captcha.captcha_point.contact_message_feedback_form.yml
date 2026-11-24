@@ -1,0 +1,9 @@
+uuid: 22cf0c5b-4b7e-497b-b8a5-84a5a5275e5c
+langcode: en
+status: false
+dependencies: {  }
+_core:
+  default_config_hash: MbTbUeeaumH8DjENUwT0-8uW9UuxyNHbF6jbKCLhYkk
+formId: contact_message_feedback_form
+captchaType: default
+label: contact_message_feedback_form

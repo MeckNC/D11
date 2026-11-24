@@ -1,0 +1,100 @@
+{#
+/**
+ * @file
+ * Holiday and closure schedule. A table on wide containers and cards on
+ * narrow ones (only one is displayed at a time). Works without JavaScript.
+ */
+#}
+{% set icons = {
+  trash: '<path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15" fill="none" stroke="currentColor" stroke-width="2"/>',
+  info: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7v.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2"/>',
+} %}
+{% macro status(cell) %}
+  {%- if cell.status == 'none' and not cell.text -%}
+    <span class="hol-st hol-st--none"><span aria-hidden="true">–</span><span class="hol-vh">{{ 'Not listed'|t }}</span></span>
+  {%- else -%}
+    <span class="hol-st hol-st--{{ cell.status }}">{% if cell.icon %}<span aria-hidden="true">{{ cell.icon }}</span> {% endif %}{{ cell.text }}</span>
+  {%- endif -%}
+{% endmacro %}
+{% set tag_name = heading ? 'section' : 'div' %}
+<{{ tag_name }}{{ attributes.addClass('hol', 'hol--bg-' ~ (background ?: 'faded-purple'), background == 'faded-purple' ? 'bg-meckco-color-faded-purple')|without('id') }} id="{{ id }}"{% if heading %} aria-labelledby="{{ id }}-h"{% endif %}>
+  <div class="hol__wrap">
+    {% if heading %}
+      <div class="hol__head{{ 'meckco-heading-text-align--center' in heading_classes ? ' hol__head--center' }}">
+        <{{ heading_level }} id="{{ id }}-h" class="hol__title{{ heading_classes ? ' ' ~ heading_classes }}">{{ heading }}</{{ heading_level }}>
+        {% if tag %}<span class="hol__tag">{{ tag }}</span>{% endif %}
+      </div>
+    {% endif %}
+    {% if summary %}<div class="hol__summary">{{ summary|raw }}</div>{% endif %}
+
+    {% if callout_heading %}
+      <div class="hol-callout" role="note" aria-labelledby="{{ id }}-c">
+        {% if callout_icon and callout_icon != 'none' %}<svg aria-hidden="true" focusable="false" width="28" height="28" viewBox="0 0 24 24">{{ icons[callout_icon]|raw }}</svg>{% endif %}
+        <div>
+          <{{ sub_level }} id="{{ id }}-c" class="hol-callout__h">{{ callout_heading }}</{{ sub_level }}>
+          {% if callout_body %}<div class="hol-callout__body">{{ callout_body|raw }}</div>{% endif %}
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="hol__panel">
+      {% if rows %}
+        {% if legend %}
+          <ul class="hol-legend" aria-label="{{ 'Status key'|t }}">
+            {% for item in legend %}<li>{{ _self.status(item) }}</li>{% endfor %}
+          </ul>
+        {% endif %}
+        <div class="hol-table">
+          <table>
+            <caption>{{ caption }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ first_column }}</th>
+                {% for service in services %}<th scope="col">{{ service }}</th>{% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in rows %}
+                <tr>
+                  <th scope="row">
+                    <span class="hol__name">{{ row.name }}</span>
+                    <time class="hol__date" datetime="{{ row.datetime }}">{{ row.date }}</time>
+                    {% if row.note %}<span class="hol__rownote">{{ row.note }}</span>{% endif %}
+                  </th>
+                  {% for cell in row.cells %}<td>{{ _self.status(cell) }}</td>{% endfor %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="hol-cards">
+          <p class="hol-cards__caption">{{ caption }}</p>
+          <ul class="hol-cards__list" role="list">
+            {% for row in rows %}
+              <li class="hol-card">
+                <{{ sub_level }} class="hol-card__h">{{ row.name }}</{{ sub_level }}>
+                <time class="hol__date" datetime="{{ row.datetime }}">{{ row.date }}</time>
+                {% if row.note %}<span class="hol__rownote">{{ row.note }}</span>{% endif %}
+                <dl>
+                  {% for cell in row.cells %}
+                    <div><dt>{{ cell.service }}</dt><dd>{{ _self.status(cell) }}</dd></div>
+                  {% endfor %}
+                </dl>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% else %}
+        <p class="hol__empty">{{ empty_text }}</p>
+      {% endif %}
+    </div>
+
+    {% if note or calendar_url %}
+      <p class="hol__note">
+        {%- if note %}<span>{{ note }}</span>{% endif -%}
+        {%- if calendar_url %}<a href="{{ calendar_url }}">{{ calendar_text }}{% if calendar_info %} ({{ calendar_info }}){% endif %}</a>{% endif -%}
+      </p>
+    {% endif %}
+  </div>
+</{{ tag_name }}>

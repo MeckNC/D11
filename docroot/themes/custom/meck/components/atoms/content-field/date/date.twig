@@ -1,0 +1,7 @@
+{% if date %}
+  <div class="meckco-content-type-field meckco-content-type-field--date">
+    <time datetime={{ date }}>
+      {{ date|date('l, F j, Y') }}
+    </time>
+  </div>
+{% endif %}

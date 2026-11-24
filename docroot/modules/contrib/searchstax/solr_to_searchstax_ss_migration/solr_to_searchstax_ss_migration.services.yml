@@ -1,0 +1,23 @@
+services:
+  logger.channel.solr_to_searchstax_ss_migration:
+    parent: logger.channel_base
+    arguments: [ 'solr_to_searchstax_ss_migration' ]
+  solr_to_searchstax_ss_migration.migration_helper:
+    class: Drupal\solr_to_searchstax_ss_migration\MigrationHelper
+    arguments:
+      - '@solr_to_searchstax_ss_migration.utility'
+      - '@searchstax.api'
+      - '@search_api.index_task_manager'
+      - '@entity_type.manager'
+      - '@language_manager'
+      - '@module_handler'
+      - '@?key.repository'
+      - '@?plugin.manager.search_api_autocomplete.search'
+      - '@logger.factory'
+      - '@messenger'
+      - '@string_translation'
+  solr_to_searchstax_ss_migration.utility:
+    class: Drupal\solr_to_searchstax_ss_migration\UtilityService
+    arguments:
+      - '@searchstax.utility'
+      - '@keyvalue'

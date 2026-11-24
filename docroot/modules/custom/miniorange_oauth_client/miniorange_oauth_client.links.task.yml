@@ -1,0 +1,42 @@
+miniorange_oauth_client.customer_setup:
+  route_name: miniorange_oauth_client.customer_setup
+  title: 'Register/Login'
+  weight: 10
+  base_route: miniorange_oauth_client.customer_setup
+
+miniorange_oauth_client.collection:
+  route_name: entity.client_config.collection
+  title: 'Configure OAuth'
+  weight: 20
+  base_route: miniorange_oauth_client.customer_setup
+
+miniorange_oauth_client.mapping:
+  route_name: miniorange_oauth_client.mapping
+  title: 'Attribute & Role Mapping'
+  weight: 30
+  base_route: miniorange_oauth_client.customer_setup
+
+miniorange_oauth_client.settings:
+  route_name: miniorange_oauth_client.settings
+  title: 'Sign In Settings'
+  weight: 40
+  base_route: miniorange_oauth_client.customer_setup
+
+miniorange_oauth_client.import_export:
+  route_name: miniorange_oauth_client.import_export
+  title: 'Import/Export'
+  weight: 50
+  base_route: miniorange_oauth_client.customer_setup
+
+miniorange_oauth_client.reports:
+  route_name: miniorange_oauth_client.reports
+  title: 'Login Reports'
+  weight: 60
+  base_route: miniorange_oauth_client.customer_setup
+
+miniorange_oauth_client.licensing:
+  route_name: miniorange_oauth_client.licensing
+  title: 'Upgrade Plans'
+  weight: 70
+  base_route: miniorange_oauth_client.customer_setup
+

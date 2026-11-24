@@ -1,0 +1,74 @@
+{#
+/**
+ * @file
+ * One broken address (/admin/reports/broken-links/url/{hash}).
+ */
+#}
+{% set tags = {internal: 'Internal'|t, external: 'External'|t, none: 'No referrer'|t} %}
+<div class="mnf-admin">
+  <p class="mnf-back"><a href="{{ back_url }}"><span aria-hidden="true">←</span> {{ 'Back to all broken links'|t }}</a></p>
+  {% if empty %}
+    <p class="mnf-none">{{ 'There is no data for this address. It may have been deleted after the retention period.'|t }}</p>
+  {% else %}
+  <h2 class="mnf-detail__h">{{ 'Broken URL:'|t }} <code>{{ display }}</code>
+    {% if status != 'open' %}<span class="mnf-tag mnf-tag--{{ status }}">{{ status == 'fixed' ? 'Marked fixed'|t : 'Ignored'|t }}</span>{% endif %}</h2>
+  <div class="mnf-kpis">
+    {% for kpi in kpis %}
+      <div class="mnf-kpi"><div class="mnf-kpi__n">{{ kpi.n }}</div><div class="mnf-kpi__l">{{ kpi.l }}</div></div>
+    {% endfor %}
+  </div>
+  <div class="mnf-det">
+    <div>
+      <section class="mnf-panel" aria-labelledby="mnf-refs-h">
+        <h2 id="mnf-refs-h">{{ 'Linked from'|t }}</h2>
+        {% if refs %}
+        <div class="mnf-tablewrap" role="region" aria-labelledby="mnf-refs-h" tabindex="0">
+          <table class="mnf-table">
+            <caption class="visually-hidden">{{ 'Referring pages and hit counts'|t }}</caption>
+            <thead><tr><th scope="col">{{ 'Referring page'|t }}</th><th scope="col">{{ 'Hits'|t }}</th><th scope="col">{{ 'Fix'|t }}</th></tr></thead>
+            <tbody>
+            {% for ref in refs %}
+              <tr>
+                <td>
+                  {% if ref.title %}<a href="{{ ref.url }}">{{ ref.title }}</a><br><span class="mnf-meta">{{ ref.label }}</span>
+                  {% elseif ref.url %}<a href="{{ ref.url }}">{{ ref.label }}</a>
+                  {% else %}{{ ref.label }}{% endif %}
+                  <span class="mnf-ref mnf-ref--{{ ref.type }}">{{ tags[ref.type] }}</span>
+                </td>
+                <td><b>{{ ref.hits }}</b></td>
+                <td>{% if ref.edit_url %}<a href="{{ ref.edit_url }}">{{ 'Edit page'|t }}<span class="visually-hidden"> {{ ref.title ?: ref.label }}</span></a>{% else %}<span class="mnf-meta">—</span>{% endif %}</td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}<p class="mnf-meta">{{ 'No referrers.'|t }}</p>{% endif %}
+        {% if tip %}<p class="mnf-meta">{{ tip }}</p>{% endif %}
+      </section>
+      {% if redirect_form or redirect_note %}
+      <section class="mnf-panel" aria-labelledby="mnf-redir-h">
+        <h2 id="mnf-redir-h">{{ 'Create redirect'|t }}</h2>
+        {{ redirect_form }}
+        {% if redirect_note %}<p class="mnf-meta">{{ redirect_note }}</p>{% endif %}
+      </section>
+      {% endif %}
+    </div>
+    <section class="mnf-panel" aria-labelledby="mnf-cmt-h">
+      <h2 id="mnf-cmt-h">{{ 'Visitor comments (@n)'|t({'@n': comment_count}) }}</h2>
+      <p class="mnf-meta">{% trans %}Personal information is removed before saving and marked like <span class="mnf-scrub">[personal info removed]</span>.{% endtrans %}</p>
+      {% if comments %}
+      <ul class="mnf-cmts">
+      {% for c in comments %}
+        <li class="mnf-cmt">
+          <p>{{ c.text }}</p>
+          <p class="mnf-meta"><time datetime="{{ c.iso }}">{{ c.date }}</time> · {{ 'from'|t }} {{ c.from }}</p>
+        </li>
+      {% endfor %}
+      </ul>
+      {% else %}<p>{{ 'No comments yet.'|t }}</p>{% endif %}
+      {% if all_comments_url %}<p><a href="{{ all_comments_url }}">{{ 'Show all @n comments'|t({'@n': comment_count}) }}</a></p>{% endif %}
+    </section>
+  </div>
+  {{ actions }}
+  {% endif %}
+</div>

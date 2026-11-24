@@ -1,0 +1,8 @@
+langcode: en
+status: true
+dependencies: {  }
+name: 'Athletics regions'
+vid: pr_region
+description: 'Parts of the county, such as North or Central. Each facility belongs to one region, and its leagues show that region.'
+weight: 4
+new_revision: false

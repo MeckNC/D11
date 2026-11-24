@@ -1,0 +1,15 @@
+uuid: 8158e6e2-a1d1-4949-8b42-9ab83bb30862
+langcode: en
+status: true
+dependencies: {  }
+name: 400x400
+label: 'Persons remote (400x400)'
+effects:
+  b046295e-3d3d-41b2-856b-4bb45121169c:
+    uuid: b046295e-3d3d-41b2-856b-4bb45121169c
+    id: image_scale_and_crop
+    weight: 1
+    data:
+      width: 400
+      height: 400
+      anchor: center-center

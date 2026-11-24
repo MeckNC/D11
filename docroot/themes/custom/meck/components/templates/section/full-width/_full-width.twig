@@ -1,0 +1,10 @@
+{% block layout_prefix %}{% endblock layout_prefix %}
+
+<div class="usa-section layout meckco-layout--full-width inner-children
+{{ bgColor? 'bg-meckco-'~bgColor }}
+{{ outerSpacing? 'meckco-section--spacing-outer-'~outerSpacing }}
+{{ innerSpacing? 'meckco-section--spacing-inner-'~innerSpacing }}">
+  {% block column_one_content %}{% endblock %}
+</div>
+
+{% block layout_suffix %}{% endblock layout_suffix %}

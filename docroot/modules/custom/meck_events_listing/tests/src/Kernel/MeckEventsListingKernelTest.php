@@ -1,0 +1,318 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\Tests\meck_events_listing\Kernel;
+
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Form\FormState;
+use Drupal\KernelTests\KernelTestBase;
+use Drupal\meck_events_listing\EventSource;
+use Drupal\meck_events_listing\Plugin\Block\MeckEventsListingBlock;
+use Drupal\taxonomy\Entity\Term;
+use Drupal\taxonomy\Entity\Vocabulary;
+use Drupal\Tests\media\Traits\MediaTypeCreationTrait;
+use Drupal\Tests\user\Traits\UserCreationTrait;
+use Drupal\file\Entity\File;
+use Drupal\media\Entity\Media;
+use PHPUnit\Framework\Attributes\Group;
+
+/**
+ * Meck Events Listing: Datum settings, live vocabularies, card data, ids.
+ *
+ * 1.0.1: cards use only existing Event fields; nothing new is installed.
+ *
+ * @group meck_events_listing
+ */
+#[Group('meck_events_listing')]
+class MeckEventsListingKernelTest extends KernelTestBase {
+
+  use MediaTypeCreationTrait;
+  use UserCreationTrait;
+
+  /**
+   * {@inheritdoc}
+   */
+  protected static $modules = [
+    'system', 'user', 'node', 'taxonomy', 'text', 'field', 'filter', 'views',
+    'file', 'image', 'media',
+  ];
+
+  /**
+   * Config names, entity types and node field storages before the install.
+   */
+  protected array $before = [];
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function setUp(): void {
+    parent::setUp();
+    $this->installEntitySchema('user');
+    $this->installEntitySchema('node');
+    $this->installEntitySchema('taxonomy_term');
+    $this->installEntitySchema('file');
+    $this->installEntitySchema('media');
+    $this->installSchema('file', ['file_usage']);
+    $this->installSchema('user', ['users_data']);
+    $this->installConfig(['system', 'node', 'filter', 'taxonomy', 'image', 'media']);
+    // Install the dependencies first so the snapshot only differs by what
+    // meck_events_listing itself adds.
+    \Drupal::service('module_installer')->install([
+      'meck_component_base', 'meck_colors', 'meck_fontawesome', 'meck_buttons',
+    ]);
+    $this->before = $this->snapshot();
+    \Drupal::service('module_installer')->install(['meck_events_listing']);
+    $this->container = \Drupal::getContainer();
+    $this->config('system.date')->set('timezone.default', 'America/New_York')->save();
+    date_default_timezone_set('America/New_York');
+    Html::resetSeenIds();
+  }
+
+  /**
+   * Config names, entity type ids and node field storage names.
+   */
+  protected function snapshot(): array {
+    \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+    \Drupal::entityTypeManager()->clearCachedDefinitions();
+    return [
+      'config' => \Drupal::service('config.storage')->listAll(),
+      'entity_types' => array_keys(\Drupal::entityTypeManager()->getDefinitions()),
+      'node_fields' => array_keys(\Drupal::service('entity_field.manager')->getFieldStorageDefinitions('node')),
+    ];
+  }
+
+  /**
+   * A block instance.
+   */
+  protected function block(array $config = []): MeckEventsListingBlock {
+    return \Drupal::service('plugin.manager.block')->createInstance('meck_events_listing', $config);
+  }
+
+  /**
+   * Defaults are the Datum defaults; settings are the Datum settings.
+   */
+  public function testDatumDefaults(): void {
+    $c = $this->block()->getConfiguration();
+    $this->assertTrue($c['display_title']);
+    $this->assertSame(4, $c['num_display'], 'Datum "Number to display" default is 4.');
+    $this->assertTrue($c['display_images']);
+    $this->assertTrue($c['display_address']);
+    $this->assertSame('none', $c['pagination']);
+    $this->assertSame('0', $c['label_display']);
+    $keys = ['event_categories', 'facilities', 'age_groups', 'program_types', 'title', 'link_title', 'link_url'];
+    foreach ($keys as $key) {
+      $this->assertArrayHasKey($key, $c);
+    }
+    $this->assertSame(['all', 'all', 'all', 'all'], MeckEventsListingBlock::viewArguments(MeckEventsListingBlock::normalize([])));
+    $u1 = '11111111-1111-4111-8111-111111111111';
+    $u2 = '22222222-2222-4222-8222-222222222222';
+    $args = MeckEventsListingBlock::viewArguments(MeckEventsListingBlock::normalize([
+      'event_categories' => [$u1, $u2],
+      'program_types' => [$u2, 'not-a-uuid'],
+    ]));
+    $this->assertSame([$u1 . '+' . $u2, 'all', 'all', $u2], $args, 'Same argument order and "+" separator as EventsViewsBlock.');
+    $this->assertSame(1, MeckEventsListingBlock::normalize(['num_display' => 0])['num_display']);
+    $this->assertSame('pager', MeckEventsListingBlock::normalize(['pagination' => 'pager'])['pagination']);
+  }
+
+  /**
+   * Card-grid columns: 2, 3 or 4, default 3.
+   */
+  public function testColumns(): void {
+    $this->assertSame(3, $this->block()->getConfiguration()['columns']);
+    $this->assertSame(4, MeckEventsListingBlock::normalize(['columns' => '4'])['columns']);
+    $this->assertSame(2, MeckEventsListingBlock::normalize(['columns' => 2])['columns']);
+    $this->assertSame(3, MeckEventsListingBlock::normalize(['columns' => 5])['columns']);
+    $this->assertSame(3, MeckEventsListingBlock::normalize(['columns' => 1])['columns']);
+    $form = $this->block(['columns' => 4])->blockForm([], new FormState());
+    $this->assertSame([2, 3, 4], array_keys($form['columns']['#options']));
+    $this->assertSame(4, $form['columns']['#default_value']);
+  }
+
+  /**
+   * The module adds no config, no fields and no entity types (Mike, Nov 21).
+   */
+  public function testNoNewConfigOrFields(): void {
+    $after = $this->snapshot();
+    $this->assertSame([], array_values(array_diff($after['config'], $this->before['config'])), 'No config objects installed.');
+    $this->assertSame([], array_values(array_diff($after['entity_types'], $this->before['entity_types'])), 'No entity types.');
+    $this->assertSame([], array_values(array_diff($after['node_fields'], $this->before['node_fields'])), 'No node fields.');
+    $this->assertNotContains('field_event_location_type', $after['node_fields']);
+    $dir = \Drupal::service('extension.list.module')->getPath('meck_events_listing');
+    $this->assertDirectoryDoesNotExist($dir . '/config/install');
+    $this->assertDirectoryDoesNotExist($dir . '/config/optional');
+    $this->assertFileDoesNotExist($dir . '/meck_events_listing.install');
+    // No code reads the dropped field idea.
+    $code = '';
+    $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS));
+    foreach ($files as $file) {
+      if (preg_match('/\.(php|module|twig|js|yml)$/', $file->getFilename()) && !str_contains($file->getPathname(), '/tests/')) {
+        $code .= file_get_contents($file->getPathname());
+      }
+    }
+    $this->assertStringNotContainsString('field_event_location_type', $code);
+    $this->assertStringNotContainsString("'hybrid'", strtolower($code));
+    $this->assertStringNotContainsString('--hybrid', strtolower($code));
+  }
+
+  /**
+   * Filter options come from the real vocabularies at form time.
+   */
+  public function testVocabulariesAreReadLive(): void {
+    Vocabulary::create(['vid' => 'events_category', 'name' => 'Event Category'])->save();
+    Vocabulary::create(['vid' => 'age_group', 'name' => 'Age Group'])->save();
+    $board = Term::create(['vid' => 'events_category', 'name' => 'Board of Elections', 'weight' => 1]);
+    $board->save();
+    $form = $this->block()->blockForm([], new FormState());
+    $this->assertSame([$board->uuid() => 'Board of Elections'], $form['event_categories']['#options']);
+    $this->assertTrue($form['event_categories']['#access']);
+    $this->assertFalse($form['program_types']['#access'], 'A vocabulary the site does not have is hidden.');
+
+    // A term added later shows up with no code change.
+    $bocc = Term::create(['vid' => 'events_category', 'name' => 'BOCC', 'weight' => 0]);
+    $bocc->save();
+    $form = $this->block(['event_categories' => [$board->uuid()]])->blockForm([], new FormState());
+    $this->assertSame([$bocc->uuid(), $board->uuid()], array_keys($form['event_categories']['#options']));
+    $this->assertSame([$board->uuid()], $form['event_categories']['#default_value']);
+    $keys = [
+      'display_title', 'title', 'num_display', 'pagination', 'facilities',
+      'age_groups', 'display_images', 'display_address', 'link',
+    ];
+    foreach ($keys as $key) {
+      $this->assertArrayHasKey($key, $form);
+    }
+    $this->assertSame(['facility'], $form['facilities']['#selection_settings']['target_bundles']);
+  }
+
+  /**
+   * Card data: AP dates and location fields.
+   */
+  public function testCardData(): void {
+    /** @var \Drupal\meck_events_listing\EventSource $source */
+    $source = \Drupal::service('meck_events_listing.source');
+    $start = (new \DateTimeImmutable('2026-11-24 18:00', new \DateTimeZone('America/New_York')))->getTimestamp();
+    $card = $source->card([
+      'title' => 'Board meeting',
+      'url' => '/event/board',
+      'start' => (string) $start,
+      'address' => '600 E 4th St',
+    ]);
+    $this->assertSame('2026-11-24', $card['date']);
+    $year = $this->container->get('meck_listings_date.formatter')->currentYear();
+    $this->assertSame('Tuesday, Nov. 24' . ($year === '2026' ? '' : ', 2026'), $card['date_text']);
+    $this->assertSame('6 p.m.', $card['time_text']);
+    $this->assertSame('600 E 4th St', $card['address']);
+    $this->assertSame([], $card['facilities']);
+    $this->assertNull($card['image'], 'No image field value: no image area.');
+
+    $no_location = $source->card(['title' => 'Board meeting', 'url' => '/e', 'start' => '2026-12-10T16:00:00Z']);
+    $this->assertSame('', $no_location['address']);
+    $this->assertSame([], $no_location['facilities']);
+    $this->assertSame('2026-12-10', $no_location['date']);
+
+    $facilities = [
+      ['title' => 'Main Library', 'url' => '/node/8'],
+      ['title' => 'County Office', 'url' => '/node/9'],
+    ];
+    $both = $source->card([
+      'title' => 'Open house',
+      'url' => '/event/open-house',
+      'address' => '600 E 4th St',
+      'facilities' => $facilities,
+    ]);
+    $this->assertSame($facilities, $both['facilities']);
+    $this->assertSame('600 E 4th St', $both['address']);
+
+    // The Address field's default value (Charlotte, NC, US) is no venue.
+    $default = ['country_code' => 'US', 'locality' => 'Charlotte', 'administrative_area' => 'NC'];
+    $this->assertSame('', EventSource::addressText($default));
+    $this->assertSame('County Office, 600 E 4th St, Suite 200, North Entrance, Charlotte, NC 28202', EventSource::addressText([
+      'organization' => 'County Office',
+      'address_line1' => '600 E 4th St',
+      'address_line2' => 'Suite 200',
+      'address_line3' => 'North Entrance',
+      'locality' => 'Charlotte',
+      'administrative_area' => 'NC',
+      'postal_code' => '28202',
+    ]));
+    $this->assertNull($source->card(['title' => '', 'url' => '/x']));
+
+    $pic = $source->card([
+      'title' => 'With image',
+      'url' => '/i',
+      'image' => [
+        'src' => '/sites/default/files/a.png',
+        'alt' => '',
+        'width' => 10,
+        'height' => 5,
+        'tags' => ['media:7'],
+      ],
+    ]);
+    $this->assertSame(['src' => '/sites/default/files/a.png', 'alt' => '', 'width' => 10, 'height' => 5], $pic['image'], 'Empty alt stays empty (decorative).');
+    $this->assertSame(['media:7'], $pic['cache_tags']);
+  }
+
+  /**
+   * The card image: the media's own alt, '' when it has none, no file = none.
+   */
+  public function testImageAltFromMedia(): void {
+    $this->setUpCurrentUser([], ['view media']);
+    $type = $this->createMediaType('image', ['id' => 'photo']);
+    $field = $type->getSource()->getSourceFieldDefinition($type)->getName();
+    file_put_contents('public://bus.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='));
+    $file = File::create(['uri' => 'public://bus.png']);
+    $file->save();
+    /** @var \Drupal\meck_events_listing\CardImage $images */
+    $images = \Drupal::service('meck_events_listing.card_image');
+
+    $media = Media::create([
+      'bundle' => 'photo',
+      'name' => 'bus-fleet.png',
+      $field => ['target_id' => $file->id(), 'alt' => 'Three county buses'],
+    ]);
+    $media->save();
+    $image = $images->forMedia($media);
+    $this->assertStringContainsString('bus.png', $image['src']);
+    $this->assertSame('Three county buses', $image['alt']);
+    $this->assertContains('media:' . $media->id(), $image['tags']);
+
+    $media->set($field, ['target_id' => $file->id(), 'alt' => '']);
+    $media->save();
+    $this->assertSame('', $images->forMedia($media)['alt'], 'No alt text: decorative, never the file name.');
+
+    unlink('public://bus.png');
+    $media = Media::load($media->id());
+    $this->assertNull($images->forMedia($media), 'File gone: no image area.');
+    $this->assertNull($images->forNode(NULL));
+  }
+
+  /**
+   * Without results the published page shows nothing (Datum behavior).
+   */
+  public function testEmptyAndUniqueIds(): void {
+    $build = $this->block()->build();
+    $this->assertArrayNotHasKey('#theme', $build);
+    $this->assertArrayHasKey('#cache', $build);
+
+    $a = $this->block();
+    $a->setInstanceId('aaaa-component');
+    $b = $this->block();
+    $b->setInstanceId('bbbb-component');
+    $this->assertNotSame($a->htmlId(), $b->htmlId(), 'Two placements with the same settings get different ids.');
+    $this->assertSame($a->htmlId(), $a->htmlId(), 'A placement keeps its id.');
+    $this->assertMatchesRegularExpression('/^meck-el-[0-9a-f]{10}$/', $a->htmlId());
+  }
+
+  /**
+   * Icons are Font Awesome webfont glyphs from meck_fontawesome.
+   */
+  public function testIcons(): void {
+    $icons = MeckEventsListingBlock::icons();
+    foreach (['calendar', 'clock', 'location', 'prev', 'next', 'arrow'] as $key) {
+      $this->assertStringContainsString('class="meck-fa', (string) $icons[$key], $key);
+      $this->assertStringContainsString('aria-hidden="true"', (string) $icons[$key], $key);
+    }
+  }
+
+}

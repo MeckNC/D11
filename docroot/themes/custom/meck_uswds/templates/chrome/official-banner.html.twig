@@ -1,0 +1,16 @@
+{#
+/**
+ * @file
+ * Official website banner ("Here's how you know").
+ *
+ * The markup is the meck_uswds:meck_official_banner Single Directory
+ * Component (components/meck_official_banner), which Drupal Canvas also
+ * places. This template only renders it with the same variables
+ * page.html.twig passes: chevrons, banner_icon_path, banner_links.
+ */
+#}
+{{ include('meck_uswds:meck_official_banner', {
+  chevrons: chevrons ?? null,
+  banner_icon_path: banner_icon_path ?? '',
+  banner_links: banner_links ?? null,
+}, with_context = false) -}}

@@ -1,0 +1,26 @@
+How to add and update the Tournament Bracket component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add a Tournament Bracket to a page, point it at a tournament, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Tournament in the filter box, and pick Tournament Bracket.
+
+3. Title and intro, then Admin label
+Title and intro is already open. Leave the title empty. The help says empty: the tournament name. Keep the heading level at H 2, leave display heading style as it is, leave highlight at none, and leave text align center and no heading off. Admin label is for editors only, and it stays at Tournament Bracket.
+
+4. Pick the tournament
+Then, under Tournament, start typing the name and pick EXAMPLE 2026 Fall Men's B Basketball Tournament. Teams, seeds, and scores are managed under Tournaments, not in this form.
+
+5. What to show, phones, and accent color
+Under What to show, all 8 boxes stay on: the Next up and Champion cards, scores, seeds, date and court, a maps link, the Updated line, and the How to read the bracket legend. On a phone, visitors get round buttons; on a wide screen every round shows side by side. Accent color is Poppy red in this example. Accent colors apply to bars and icons only, never behind text.
+
+6. Add the block and check the preview
+Collapsible and Hide this component from visitors stay at their defaults. When you're done, choose Add block, and check the preview. You'll see the Next up card for Semifinal 1, Game 5, the legend, and the Quarterfinals, Semifinals, Final, and Champion columns. Champion is To be decided.
+
+7. Save
+Then choose Save. Saving doesn't publish the page.
+
+8. Check the result
+Now view the page. Here's the heading, the 8-team single-elimination line, the Updated line, and the Next up card for Semifinal 1, Game 5. Below that, every round shows side by side, and Champion is To be decided. That's it. Your Tournament Bracket is ready.
+

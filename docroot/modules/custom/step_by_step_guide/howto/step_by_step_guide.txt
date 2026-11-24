@@ -1,0 +1,23 @@
+How to add and update the Step-by-step guide component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add a Step-by-step guide to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Step-by-step in the filter box, and pick Step-by-step guide.
+
+3. Admin label, Title and intro, and At a glance
+The first field is Admin label, editors only. Open Title and intro, and give the guide a short title. Keep the heading level at H 2 unless your page needs something different. In the At a glance section, you can add the time, the cost, and who it is for. Those are optional, and they show above the steps.
+
+4. The first step
+Now the steps. Give the step a short title, then describe what to do in plain language. You can add what they'll need, how long it takes, a fee, and a button. If the step happens in a building or online, you can set the location type and fill those fields.
+
+5. Add another step and display options
+Choose Add another step for each new one. You can move a step up or down, or remove it. Under Display, the vertical stepper shows every step open. Expandable steps let visitors open one at a time. You can show Mark step done checkboxes and a progress count. At the bottom, Collapsible and Hide this component from visitors can stay at their defaults.
+
+6. Save
+When you're done, choose Add block, and check the preview. Then choose Save, at the top. You'll see that the layout override has been saved. Saving doesn't publish the page.
+
+7. Check the result
+Now view the page. Here's your guide, with the time, cost, and who it's for at the top, and the two steps in order. That's it. Your Step-by-step guide is ready.
+

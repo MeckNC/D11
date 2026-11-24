@@ -1,0 +1,17 @@
+name: "Media: Acquia DAM Testing"
+type: module
+package: Testing
+description: "Testing for Media: Acquia DAM module."
+hidden: true
+dependencies:
+  - media_acquiadam:media_acquiadam
+  - drupal:file
+  - drupal:image
+  - drupal:media
+  - fallback_formatter:fallback_formatter
+  - drupal:path
+
+# Information added by Drupal.org packaging script on 2026-03-19
+version: '2.1.5'
+project: 'media_acquiadam'
+datestamp: 1773922891

@@ -1,0 +1,67 @@
+{% extends "@templates/section/card-container/_card-container.twig" %}
+{% set mainContainer = {
+  width: '12',
+} %}
+{% if display_id == 'block_1' %}
+  {% set desktopDisplay = {
+    displayType: 'grid',
+    numberOfColumns: 2,
+    cardSpacing: '14',
+    cardAlignment: 'center',
+  } %}
+{% elseif display_id == 'block_2' %}
+  {% set desktopDisplay = {
+    displayType: 'grid',
+    numberOfColumns: 3,
+    cardSpacing: '14',
+    cardAlignment: 'center',
+  } %}
+{% endif %}
+{% set mobileDisplay = {
+  displayType: 'collapsible',
+  numberOfColumns: 2,
+  cardSpacing: '14',
+  collapsibleShowItems: 2,
+} %}
+{% if link_url and link_title %}
+  {% set link = {url: link_url, title: link_title} %}
+{% endif %}
+
+{% block row_one_content %}
+  {% if items %}
+    <h2>{{ header }}</h2>
+    {% include '@atoms/link/icon-link/icon-link.twig' with {
+      link,
+      icon:{
+        faIcon: 'angle-right',
+        faStyle: 'regular',
+      },
+      iconPosition: 'right'
+    } %}
+  {% endif %}
+{% endblock %}
+
+{% block row_two_content %}
+  {% if items %}
+    <ul class="row-two-region grid-row meckco-card-group">
+      {% for item in items %}
+        <li class="meckco-card">
+          {% include '@molecules/card-blogs-simple/card-blogs-simple.twig' with item only %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endblock %}
+
+{% block row_three_content %}
+  {% if items %}
+    {% include '@atoms/link/icon-link/icon-link.twig' with {
+      link,
+      icon:{
+        faIcon: 'angle-right',
+        faStyle: 'regular',
+      },
+      iconPosition: 'right'
+    } %}
+  {% endif %}
+{% endblock %}

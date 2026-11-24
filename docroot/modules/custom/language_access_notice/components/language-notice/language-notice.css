@@ -1,0 +1,336 @@
+/**
+ * Language access notice. Colors: purple #211746, teal #00768a, logo blue
+ * #001e62, gold #c1962e (decorative edges only). Text pairs pass 4.5:1.
+ */
+/* Theme-independent roles (1.1.0): reset here so a nested copy never inherits
+   its parent's colors; a section group class cascades in through
+   --meck-section-*; a block's own pick is an inline --meck-block-*. */
+.lan {
+  --meck-block-primary: var(--meck-section-primary, var(--meck-county-2020-purple, #211746));
+  --meck-block-bg: initial;
+  --meck-block-highlight: initial;
+  --meck-block-muted: #5d594d;
+  --lan-bg: var(--meck-block-primary, #211746);
+  --lan-fg: #fff;
+  --lan-link: #fff;
+  --lan-accent: var(--meck-block-primary, #211746);
+  margin: 0 0 2rem;
+}
+.lan--c-teal { --lan-bg: var(--meck-county-2020-teal, #00768a); --lan-accent: var(--meck-county-2020-teal, #00768a); }
+.lan--c-logo-blue { --lan-bg: var(--meck-county-2020-logo-blue, #001e62); --lan-accent: var(--meck-county-2020-logo-blue, #001e62); }
+.lan--c-light-gold { --lan-bg: #fff; --lan-fg: var(--meck-county-2020-black, #333); --lan-link: var(--meck-county-2020-teal, #00768a); --lan-accent: var(--meck-county-2020-gold, #c1962e); }
+.lan--c-faded-purple { --lan-bg: var(--meck-county-2020-faded-purple, #f5f5fa); --lan-fg: var(--meck-county-2020-purple, #211746); --lan-link: var(--meck-county-2020-purple, #211746); --lan-accent: var(--meck-county-2020-purple, #211746); }
+
+.lan .lan__globe {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  fill: currentColor;
+}
+.lan--c-light-gold .lan__globe { fill: var(--meck-county-2020-purple, #211746); }
+
+/* Phone band. */
+.lan .lan__hero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.25rem;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 1.5rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 0.5rem;
+  color: var(--lan-fg);
+  background: var(--lan-bg);
+}
+.lan--c-light-gold .lan__hero,
+.lan--c-faded-purple .lan__hero,
+.lan--c-light-gold .lan__banner,
+.lan--c-faded-purple .lan__banner {
+  border: 1px solid #d6d6db;
+  border-left: 0.5rem solid var(--lan-accent);
+}
+.lan .lan__hero-text {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.lan .lan__intro {
+  max-width: 56ch;
+  margin: 0;
+  color: inherit;
+  font-size: 1.15rem;
+}
+.lan .lan__call {
+  margin: 0;
+  color: inherit;
+  font-weight: 700;
+}
+.lan .lan__call-label { display: block; font-size: 0.95rem; }
+.lan .lan__call-link,
+.lan .lan__call-link:visited {
+  color: var(--lan-link);
+  font-size: 1.35rem;
+  font-weight: 900;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.lan .lan__hero a:focus-visible,
+.lan .lan__banner a:focus-visible {
+  outline: 3px solid var(--lan-link);
+  outline-offset: 3px;
+}
+
+.lan .lan__sample {
+  margin: 0 0 1.25rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid var(--meck-county-2020-gold, #c1962e);
+  color: var(--meck-county-2020-black, #333);
+  background: #fff8e6;
+  font-size: 0.95rem;
+}
+
+/* Cards. */
+.lan .lan__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lan .lan__card {
+  margin: 0;
+  padding: 0.875rem 1rem;
+  border: 1px solid #d6d6db;
+  border-top: 6px solid var(--lan-accent);
+  border-radius: 0.5rem;
+  color: var(--meck-county-2020-black, #333);
+  background: #fff;
+}
+.lan .lan__card::before { content: none; }
+.lan .lan__card[dir="rtl"] { text-align: right; }
+.lan .lan__name {
+  margin: 0 0 0.125rem;
+  color: var(--meck-county-2020-purple, #211746);
+  font-family: Lato, "Source Sans Pro", sans-serif;
+  font-size: 1.15rem;
+  font-weight: 900;
+  line-height: 1.3;
+}
+.lan .lan__en {
+  margin: 0 0 0.5rem;
+  color: var(--meck-block-muted, #5d594d);
+  font-size: 0.9rem;
+}
+.lan .lan__card[dir="rtl"] .lan__en { text-align: right; }
+.lan .lan__text,
+.lan .lan__more {
+  margin: 0;
+  line-height: 1.7;
+}
+.lan .lan__more { margin-top: 0.5rem; }
+.lan .lan__phone { font-weight: 900; white-space: nowrap; }
+.lan .lan__card-phone { margin: 0.5rem 0 0; }
+.lan .lan__card a,
+.lan .lan__card a:visited { color: var(--meck-county-2020-teal, #00768a); text-decoration: underline; }
+.lan .lan__card a:hover { color: var(--meck-county-2020-purple, #211746); }
+
+/*
+ * Scripts that need their own fonts. The theme's Lato (and its serif heading
+ * font) has no glyphs for these scripts, so without a named font the browser
+ * picks any installed font that has them, sometimes a heavy display face.
+ * Each stack names the usual Windows, macOS/iOS, Android/Linux and Google
+ * fonts for the script, after Lato so digits, the phone number and Latin
+ * punctuation still match the theme. :lang() follows the inherited lang, so the English
+ * name (lang="en") keeps the theme font. Font size is unchanged.
+ */
+
+/* Arabic script (Arabic, Dari, Persian, Urdu, Pashto). */
+.lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(ar), :lang(fa), :lang(prs), :lang(ur), :lang(ps)) {
+  font-family: Lato, "Source Sans Pro", "Noto Sans Arabic", "Segoe UI", Tahoma, "Geeza Pro", "Noto Naskh Arabic", sans-serif;
+}
+
+/* Hebrew. */
+.lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(he), :lang(yi)) {
+  font-family: Lato, "Source Sans Pro", "Noto Sans Hebrew", "Segoe UI", "Arial Hebrew", sans-serif;
+}
+
+/* Tamil. */
+.lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(ta)) {
+  font-family: Lato, "Source Sans Pro", "Noto Sans Tamil", Latha, "Nirmala UI", "Tamil Sangam MN", "Tamil MN", "Hind Madurai", Catamaran, sans-serif;
+}
+
+/* Devanagari (Hindi, Marathi, Nepali). */
+.lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(hi), :lang(mr), :lang(ne), :lang(sa), :lang(mai)) {
+  font-family: Lato, "Source Sans Pro", "Noto Sans Devanagari", "Nirmala UI", Mangal, "Kohinoor Devanagari", "Devanagari Sangam MN", Mukta, Hind, sans-serif;
+}
+
+/* Telugu. */
+.lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(te)) {
+  font-family: Lato, "Source Sans Pro", "Noto Sans Telugu", "Nirmala UI", Gautami, "Kohinoor Telugu", "Telugu Sangam MN", "Hind Guntur", sans-serif;
+}
+
+/* Bengali. */
+.lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(bn), :lang(as)) {
+  font-family: Lato, "Source Sans Pro", "Noto Sans Bengali", "Nirmala UI", Vrinda, "Kohinoor Bangla", "Bangla Sangam MN", "Hind Siliguri", sans-serif;
+}
+
+/* Gujarati. */
+.lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(gu)) {
+  font-family: Lato, "Source Sans Pro", "Noto Sans Gujarati", "Nirmala UI", Shruti, "Kohinoor Gujarati", "Gujarati Sangam MN", "Hind Vadodara", sans-serif;
+}
+
+/* Gurmukhi (Punjabi). */
+.lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(pa)) {
+  font-family: Lato, "Source Sans Pro", "Noto Sans Gurmukhi", "Nirmala UI", Raavi, "Gurmukhi Sangam MN", "Mukta Mahee", sans-serif;
+}
+
+/* Kannada. */
+.lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(kn)) {
+  font-family: Lato, "Source Sans Pro", "Noto Sans Kannada", "Nirmala UI", Tunga, "Kannada Sangam MN", sans-serif;
+}
+
+/* Malayalam. */
+.lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(ml)) {
+  font-family: Lato, "Source Sans Pro", "Noto Sans Malayalam", "Nirmala UI", Kartika, "Malayalam Sangam MN", sans-serif;
+}
+
+/* Burmese. */
+.lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(my)) {
+  font-family: Lato, "Source Sans Pro", "Noto Sans Myanmar", "Myanmar Text", "Myanmar Sangam MN", Padauk, sans-serif;
+}
+
+/* Khmer. */
+.lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(km)) {
+  font-family: Lato, "Source Sans Pro", "Noto Sans Khmer", "Khmer UI", "Leelawadee UI", "Khmer Sangam MN", sans-serif;
+}
+
+/* Lao. */
+.lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(lo)) {
+  font-family: Lato, "Source Sans Pro", "Noto Sans Lao", "Lao UI", "Leelawadee UI", "Lao Sangam MN", sans-serif;
+}
+
+/* Thai. */
+.lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(th)) {
+  font-family: Lato, "Source Sans Pro", "Noto Sans Thai", "Leelawadee UI", Thonburi, sans-serif;
+}
+
+/* Ethiopic (Amharic, Tigrinya). */
+.lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(am), :lang(ti)) {
+  font-family: Lato, "Source Sans Pro", "Noto Sans Ethiopic", Ebrima, Nyala, Kefa, sans-serif;
+}
+
+/* Korean. */
+.lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(ko)) {
+  font-family: Lato, "Source Sans Pro", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "Apple SD Gothic Neo", "Nanum Gothic", NanumGothic, sans-serif;
+}
+
+/* Japanese. */
+.lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(ja)) {
+  font-family: Lato, "Source Sans Pro", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic", Meiryo, "Hiragino Sans", sans-serif;
+}
+
+/* Chinese, Simplified (default for zh). */
+.lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(zh)) {
+  font-family: Lato, "Source Sans Pro", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+
+/* Chinese, Traditional (after zh so it wins). */
+.lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(zh-Hant), :lang(zh-TW), :lang(zh-HK), :lang(zh-MO)) {
+  font-family: Lato, "Source Sans Pro", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", "PingFang TC", "Heiti TC", sans-serif;
+}
+
+/* No faux styling on these scripts: no letter spacing or case change, and
+ * bold rather than black (most of these fonts have no 900 weight, so 900 is
+ * drawn as a synthesized heavy bold). */
+.lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(ar), :lang(fa), :lang(prs), :lang(ur), :lang(ps), :lang(he), :lang(yi), :lang(ta), :lang(hi), :lang(mr), :lang(ne), :lang(sa), :lang(mai), :lang(te), :lang(bn), :lang(as), :lang(gu), :lang(pa), :lang(kn), :lang(ml), :lang(my), :lang(km), :lang(lo), :lang(th), :lang(am), :lang(ti), :lang(ko), :lang(ja), :lang(zh)) {
+  letter-spacing: normal;
+  text-transform: none;
+  font-style: normal;
+  overflow-wrap: break-word; /* long Tamil or Telugu words stay in the card */
+}
+.lan .lan__name:is(:lang(ar), :lang(fa), :lang(prs), :lang(ur), :lang(ps), :lang(he), :lang(yi), :lang(ta), :lang(hi), :lang(mr), :lang(ne), :lang(sa), :lang(mai), :lang(te), :lang(bn), :lang(as), :lang(gu), :lang(pa), :lang(kn), :lang(ml), :lang(my), :lang(km), :lang(lo), :lang(th), :lang(am), :lang(ti), :lang(ko), :lang(ja), :lang(zh)) { font-weight: 700; }
+
+/* Tall scripts (stacked vowel signs above and below) need more line height. */
+.lan .lan__name:is(:lang(ta), :lang(hi), :lang(mr), :lang(ne), :lang(sa), :lang(mai), :lang(te), :lang(bn), :lang(as), :lang(gu), :lang(pa), :lang(kn), :lang(ml), :lang(my), :lang(km), :lang(lo), :lang(th), :lang(am), :lang(ti), :lang(ar), :lang(fa), :lang(prs), :lang(ur), :lang(ps)) { line-height: 1.6; }
+.lan :is(.lan__name, .lan__text, .lan__more):is(:lang(my), :lang(km)) { line-height: 1.9; }
+.lan .lan__text:is(:lang(my), :lang(km)) { line-height: 2; }
+
+/* Compact banner. */
+.lan .lan__banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.125rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.5rem;
+  color: var(--lan-fg);
+  background: var(--lan-bg);
+}
+.lan .lan__banner .lan__globe { width: 1.75rem; height: 1.75rem; }
+.lan .lan__banner-title {
+  margin: 0;
+  color: inherit;
+  font-family: Lato, "Source Sans Pro", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.lan .lan__langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lan .lan__langs li { margin: 0; padding: 0; }
+.lan .lan__langs li::before { content: none; }
+.lan .lan__banner a,
+.lan .lan__banner a:visited {
+  color: var(--lan-link);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.lan .lan__banner-phone {
+  margin: 0 0 0 auto;
+  color: inherit;
+  white-space: nowrap;
+}
+
+/* Buttons (meck classes; custom colors use the --lan-btn-* variables). */
+.lan .lan__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.5rem 0 0;
+}
+.lan .lan__buttons a.usa-button.lan__button--custom,
+.lan .lan__buttons a.usa-button.lan__button--custom:visited {
+  color: var(--lan-btn-fg);
+  background-color: var(--lan-btn-bg);
+  box-shadow: inset 0 0 0 2px var(--lan-btn-border);
+}
+.lan .lan__buttons a.usa-button.lan__button--custom:hover,
+.lan .lan__buttons a.usa-button.lan__button--custom:focus-visible {
+  color: var(--lan-btn-hover-fg);
+  background-color: var(--lan-btn-hover-bg);
+  box-shadow: inset 0 0 0 2px var(--lan-btn-hover-border);
+}
+
+@media (max-width: 47.99em) {
+  .lan .lan__hero { padding: 1rem; }
+  .lan .lan__call-link { font-size: 1.2rem; }
+  .lan .lan__banner-phone { margin-left: 0; white-space: normal; }
+  .lan .lan__foot .usa-button { width: 100%; }
+}
+
+@media (forced-colors: active) {
+  .lan .lan__hero,
+  .lan .lan__banner,
+  .lan .lan__card { border: 1px solid CanvasText; }
+  .lan .lan__globe { fill: CanvasText; }
+}

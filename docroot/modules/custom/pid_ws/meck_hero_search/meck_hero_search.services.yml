@@ -1,0 +1,32 @@
+services:
+  meck_hero_search.suggestion_store:
+    class: Drupal\meck_hero_search\Suggestion\SuggestionStore
+    arguments: ['@keyvalue', '@datetime.time', '@cache_tags.invalidator']
+  meck_hero_search.suggestion_sources:
+    class: Drupal\meck_hero_search\Suggestion\SuggestionSources
+    arguments: ['@meck_hero_search.suggestion_store', '@logger.factory']
+    tags:
+      - { name: service_collector, tag: meck_hero_search.suggestion_source, call: addSource }
+  meck_hero_search.ga4_settings:
+    class: Drupal\meck_hero_search\Ga4\Ga4Settings
+    arguments: ['@state']
+  meck_hero_search.ga4_credentials:
+    class: Drupal\meck_hero_search\Ga4\Ga4Credentials
+    arguments: ['@?meck_keys.store', '@module_handler', '@entity_type.manager']
+  meck_hero_search.ga4_client:
+    class: Drupal\meck_hero_search\Ga4\Ga4Client
+    arguments: ['@http_client', '@datetime.time']
+  meck_hero_search.ga4_refresh:
+    class: Drupal\meck_hero_search\Ga4\Ga4Refresh
+    arguments: ['@meck_hero_search.source.ga4', '@meck_hero_search.suggestion_store', '@meck_hero_search.ga4_settings', '@datetime.time', '@config.factory', '@logger.factory']
+  meck_hero_search.source.ga4:
+    class: Drupal\meck_hero_search\Suggestion\Source\Ga4SiteSearchSource
+    arguments: ['@meck_hero_search.ga4_client', '@meck_hero_search.ga4_credentials', '@meck_hero_search.ga4_settings']
+    tags:
+      - { name: meck_hero_search.suggestion_source, priority: 10 }
+  meck_hero_search.source.searchstax:
+    class: Drupal\meck_hero_search\Suggestion\Source\SearchStaxPopularSource
+    # Optional (1.4.0): Search suggest's popular-terms reader.
+    arguments: ['@?meck_search_suggest.popular']
+    tags:
+      - { name: meck_hero_search.suggestion_source, priority: 5 }

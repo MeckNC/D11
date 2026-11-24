@@ -1,0 +1,292 @@
+/**
+ * Meck sections and block styles (meck_layouts 2.0.0). Theme independent:
+ * only meck-section* / meck-block* classes and --meck-* custom properties.
+ * Every value has a literal fallback, so the sections look right with any
+ * theme, with or without the MeckNC Colors and Typography modules.
+ *
+ * - Spacing (features 3, 4, 8): every size is a setting. The module prints
+ *   the live values once per page as --meck-<scale>-<size>-<desktop|mobile>
+ *   on :root (Appearance > Meck Layouts, shared from www); below they are
+ *   mapped to the phone value, and the desktop value from 64em. Changing a
+ *   value on www changes every page without saving a section again.
+ *   Section outer = space above and below; section inner = space inside;
+ *   block outer = space above and below the block; block inner = padding on
+ *   all sides of the block. "None" is 0.
+ * - Background: --meck-section-bg / --meck-block-bg (a palette token with
+ *   its hex fallback), text --meck-section-text / --meck-block-text (white
+ *   or County black, picked for 4.5:1 or more by the module).
+ * - Width: full width fills the region; the others are a centered
+ *   container with wider side margins on desktop.
+ * - Columns stack on phones (1.0.0 splits and container queries, so a
+ *   narrow Layout Builder preview stacks too).
+ */
+/* Generated from config/install/meck_layouts.settings.yml (fallbacks only;
+ * the live values come from the :root rule the module prints). */
+:where(.meck-section, .meck-block) {
+  --meck-s-out-xs: var(--meck-section-outer-xs-mobile, 16px);
+  --meck-s-out-sm: var(--meck-section-outer-sm-mobile, 24px);
+  --meck-s-out-md: var(--meck-section-outer-md-mobile, 32px);
+  --meck-s-out-lg: var(--meck-section-outer-lg-mobile, 32px);
+  --meck-s-out-xl: var(--meck-section-outer-xl-mobile, 36px);
+  --meck-s-in-xs: var(--meck-section-inner-xs-mobile, 32px);
+  --meck-s-in-sm: var(--meck-section-inner-sm-mobile, 48px);
+  --meck-s-in-md: var(--meck-section-inner-md-mobile, 64px);
+  --meck-s-in-lg: var(--meck-section-inner-lg-mobile, 64px);
+  --meck-s-in-xl: var(--meck-section-inner-xl-mobile, 72px);
+  --meck-b-out-xs: var(--meck-block-outer-xs-mobile, 8px);
+  --meck-b-out-sm: var(--meck-block-outer-sm-mobile, 12px);
+  --meck-b-out-md: var(--meck-block-outer-md-mobile, 16px);
+  --meck-b-out-lg: var(--meck-block-outer-lg-mobile, 24px);
+  --meck-b-out-xl: var(--meck-block-outer-xl-mobile, 32px);
+  --meck-b-in-xs: var(--meck-block-inner-xs-mobile, 12px);
+  --meck-b-in-sm: var(--meck-block-inner-sm-mobile, 16px);
+  --meck-b-in-md: var(--meck-block-inner-md-mobile, 24px);
+  --meck-b-in-lg: var(--meck-block-inner-lg-mobile, 32px);
+  --meck-b-in-xl: var(--meck-block-inner-xl-mobile, 36px);
+  --meck-gap-sm: var(--meck-column-gap-sm-mobile, 2px);
+  --meck-gap-md: var(--meck-column-gap-md-mobile, 24px);
+  --meck-gap-lg: var(--meck-column-gap-lg-mobile, 32px);
+}
+@media (min-width: 64em) {
+  :where(.meck-section, .meck-block) {
+    --meck-s-out-xs: var(--meck-section-outer-xs-desktop, 24px);
+    --meck-s-out-sm: var(--meck-section-outer-sm-desktop, 30px);
+    --meck-s-out-md: var(--meck-section-outer-md-desktop, 36px);
+    --meck-s-out-lg: var(--meck-section-outer-lg-desktop, 46px);
+    --meck-s-out-xl: var(--meck-section-outer-xl-desktop, 60px);
+    --meck-s-in-xs: var(--meck-section-inner-xs-desktop, 48px);
+    --meck-s-in-sm: var(--meck-section-inner-sm-desktop, 60px);
+    --meck-s-in-md: var(--meck-section-inner-md-desktop, 72px);
+    --meck-s-in-lg: var(--meck-section-inner-lg-desktop, 92px);
+    --meck-s-in-xl: var(--meck-section-inner-xl-desktop, 120px);
+    --meck-b-out-xs: var(--meck-block-outer-xs-desktop, 8px);
+    --meck-b-out-sm: var(--meck-block-outer-sm-desktop, 16px);
+    --meck-b-out-md: var(--meck-block-outer-md-desktop, 24px);
+    --meck-b-out-lg: var(--meck-block-outer-lg-desktop, 32px);
+    --meck-b-out-xl: var(--meck-block-outer-xl-desktop, 40px);
+    --meck-b-in-xs: var(--meck-block-inner-xs-desktop, 16px);
+    --meck-b-in-sm: var(--meck-block-inner-sm-desktop, 24px);
+    --meck-b-in-md: var(--meck-block-inner-md-desktop, 32px);
+    --meck-b-in-lg: var(--meck-block-inner-lg-desktop, 40px);
+    --meck-b-in-xl: var(--meck-block-inner-xl-desktop, 48px);
+    --meck-gap-sm: var(--meck-column-gap-sm-desktop, 2px);
+    --meck-gap-md: var(--meck-column-gap-md-desktop, 24px);
+    --meck-gap-lg: var(--meck-column-gap-lg-desktop, 32px);
+  }
+}
+
+.meck-section {
+  --meck-section-gap: var(--meck-gap-md);
+  box-sizing: border-box;
+  container: meck-section / inline-size;
+  font-family: var(--meck-type-body-family, inherit);
+  line-height: var(--meck-type-body-line-height, inherit);
+  min-width: 0;
+}
+.meck-section *,
+.meck-section *::before,
+.meck-section *::after {
+  box-sizing: border-box;
+}
+
+/* Section outer: space above and below the section. */
+.meck-section--outer-remove { padding-block: 0; }
+.meck-section--outer-xs { padding-block: var(--meck-s-out-xs); }
+.meck-section--outer-sm { padding-block: var(--meck-s-out-sm); }
+.meck-section--outer-md { padding-block: var(--meck-s-out-md); }
+.meck-section--outer-lg { padding-block: var(--meck-s-out-lg); }
+.meck-section--outer-xl { padding-block: var(--meck-s-out-xl); }
+
+/* Section inner: space inside, around the content (its own scale). */
+.meck-section--inner-remove > .meck-section__inner { padding-block: 0; }
+.meck-section--inner-xs > .meck-section__inner { padding-block: var(--meck-s-in-xs); }
+.meck-section--inner-sm > .meck-section__inner { padding-block: var(--meck-s-in-sm); }
+.meck-section--inner-md > .meck-section__inner { padding-block: var(--meck-s-in-md); }
+.meck-section--inner-lg > .meck-section__inner { padding-block: var(--meck-s-in-lg); }
+.meck-section--inner-xl > .meck-section__inner { padding-block: var(--meck-s-in-xl); }
+
+/* Sections without a palette color let the page background show through. */
+.meck-section:not(.meck-section--has-bg) {
+  background-color: transparent;
+}
+
+/* Keep content styles below component-specific colors. */
+.meck-section--has-bg {
+  background-color: var(--meck-section-bg, transparent);
+  color: var(--meck-section-text, inherit);
+}
+.meck-section--has-bg :where(h1, h2, h3, h4, h5, h6, p, li, dt, dd, blockquote, figcaption) {
+  color: inherit;
+}
+.meck-section--has-bg :where(a:not([class])) {
+  color: inherit;
+  text-decoration: underline;
+}
+/* A focus ring in the text color always reaches 3:1 on the background. */
+.meck-section--has-bg :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline-color: currentColor;
+}
+
+/* Blocks (feature 8): any block in a Meck section, on the smaller scale. */
+.meck-block {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.meck-block--outer-remove { margin-block: 0; }
+.meck-block--outer-xs { margin-block: var(--meck-b-out-xs); }
+.meck-block--outer-sm { margin-block: var(--meck-b-out-sm); }
+.meck-block--outer-md { margin-block: var(--meck-b-out-md); }
+.meck-block--outer-lg { margin-block: var(--meck-b-out-lg); }
+.meck-block--outer-xl { margin-block: var(--meck-b-out-xl); }
+.meck-block--inner-remove { padding: 0; }
+.meck-block--inner-xs { padding: var(--meck-b-in-xs); }
+.meck-block--inner-sm { padding: var(--meck-b-in-sm); }
+.meck-block--inner-md { padding: var(--meck-b-in-md); }
+.meck-block--inner-lg { padding: var(--meck-b-in-lg); }
+.meck-block--inner-xl { padding: var(--meck-b-in-xl); }
+.meck-block--has-bg {
+  background-color: var(--meck-block-bg, transparent);
+  color: var(--meck-block-text, inherit);
+}
+.meck-block--has-bg :where(h1, h2, h3, h4, h5, h6, p, li, dt, dd, blockquote, figcaption) {
+  color: inherit;
+}
+.meck-block--has-bg :where(a:not([class])) {
+  color: inherit;
+  text-decoration: underline;
+}
+.meck-block--has-bg :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline-color: currentColor;
+}
+
+/* Full width sections leave inline gutters to their blocks. */
+.meck-section--full-width > .meck-section__inner {
+  padding-inline: 0;
+}
+
+.meck-section--full-width :is(.meck-block, .meck-gutter):has(.meck-hero-search) {
+  padding-inline: 0;
+  margin-inline: 0;
+}
+
+/* Width. */
+.meck-section--contained > .meck-section__inner {
+  margin-inline: var(--meck-layout-gutter, 1rem);
+}
+@media (min-width: 64em) {
+  .meck-section--contained > .meck-section__inner {
+    margin-inline: 12%;
+  }
+}
+
+/* A Full width section fills its parent, as the homepage did in 2.0.20:
+ * no contained margins on the inner (this follows the contained rules so it
+ * wins if both classes are ever present), and no full-viewport width from
+ * the theme's public rule (.meck-main .layout-content:not(:has(...))
+ * .meck-section--full-width, specificity 1,3,0). The :not(#...) only lifts
+ * specificity to 1,4,0 so this wins in any load order; it matches every
+ * Full width section. No 100vw, so no horizontal scroll and nothing under
+ * an admin rail; the background lines up with the title band. */
+.meck-section--full-width > .meck-section__inner {
+  margin-inline: 0;
+}
+.meck-main .layout-content .meck-section.meck-section--full-width:not(#meck-section-full-width) {
+  width: auto;
+  max-width: none;
+  margin-inline: 0;
+}
+
+/* Columns. */
+.meck-section__columns {
+  display: grid;
+  gap: var(--meck-section-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.meck-section--gap-none { --meck-section-gap: 0; }
+.meck-section--gap-sm { --meck-section-gap: var(--meck-gap-sm); }
+.meck-section--gap-md { --meck-section-gap: var(--meck-gap-md); }
+.meck-section--gap-lg { --meck-section-gap: var(--meck-gap-lg); }
+.meck-section--gap-none .meck-section__columns,
+.meck-section--gap-sm .meck-section__columns {
+  row-gap: 1rem;
+}
+.meck-section__region {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+@container meck-section (min-width: 40em) {
+  .meck-section--four-column .meck-section__columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container meck-section (min-width: 48em) {
+  .meck-section--two-column .meck-section__columns,
+  .meck-section--three-column .meck-section__columns {
+    grid-template-columns: var(--meck-section-cols, repeat(auto-fit, minmax(0, 1fr)));
+  }
+}
+@container meck-section (min-width: 64em) {
+  .meck-section--four-column .meck-section__columns {
+    grid-template-columns: var(--meck-section-cols, repeat(4, minmax(0, 1fr)));
+  }
+}
+
+/* Card container: header, a grid of cards, footer. */
+.meck-section--card-container > .meck-section__inner > .meck-section__region + .meck-section__region {
+  margin-block-start: 1.5rem;
+}
+.meck-section--header-center .meck-section__region--header,
+.meck-section--header-center .meck-section__region--footer {
+  text-align: center;
+}
+.meck-section__region--cards {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.meck-section__region--cards > * {
+  min-width: 0;
+}
+/* Layout Builder's "Add block" link takes a whole row. */
+.meck-section__region--cards > .layout-builder__add-block {
+  grid-column: 1 / -1;
+}
+@container meck-section (min-width: 40em) {
+  .meck-section--cards-2 .meck-section__region--cards,
+  .meck-section--cards-3 .meck-section__region--cards,
+  .meck-section--cards-4 .meck-section__region--cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container meck-section (min-width: 64em) {
+  .meck-section--width-10 > .meck-section__inner > .meck-section__region { margin-inline: auto; max-width: 83.333%; }
+  .meck-section--width-8 > .meck-section__inner > .meck-section__region { margin-inline: auto; max-width: 66.667%; }
+  .meck-section--cards-3 .meck-section__region--cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .meck-section--cards-4 .meck-section__region--cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Layout Builder: keep empty regions visible and tappable. */
+.layout-builder__section .meck-section__region.layout-builder__region {
+  min-height: 3rem;
+}
+@media print {
+  .meck-section--has-bg,
+  .meck-block--has-bg {
+    background: none;
+    color: #000;
+  }
+}
+
+/* Meck page title (H1): Typography H1 tokens, else the theme's h1. */
+.meck-page-title {
+  color: var(--meck-section-text, var(--meck-type-h1-color, inherit));
+  font-family: var(--meck-type-h1-family, inherit);
+  font-size: var(--meck-type-h1-size, revert);
+  font-weight: var(--meck-type-h1-weight, 700);
+  line-height: var(--meck-type-h1-line-height, 1.208);
+  margin-block: 0 0.5em;
+  overflow-wrap: anywhere;
+}
+.meck-section--has-bg .meck-page-title {
+  color: var(--meck-section-text, inherit);
+}

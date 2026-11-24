@@ -1,0 +1,7 @@
+meck_hero_search.suggestions:
+  path: '/admin/config/mecknc/hero-search'
+  defaults:
+    _form: '\Drupal\meck_hero_search\Form\SuggestionsForm'
+    _title: 'Hero search: suggested Popular searches'
+  requirements:
+    _permission: 'administer meck hero search suggestions'

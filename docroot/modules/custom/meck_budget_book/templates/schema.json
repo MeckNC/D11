@@ -1,0 +1,2106 @@
+{
+ "version": "1.1",
+ "accepts": [
+  "1.0",
+  "1.1"
+ ],
+ "lists": {
+  "FiscalYears": [
+   "FY2000",
+   "FY2001",
+   "FY2002",
+   "FY2003",
+   "FY2004",
+   "FY2005",
+   "FY2006",
+   "FY2007",
+   "FY2008",
+   "FY2009",
+   "FY2010",
+   "FY2011",
+   "FY2012",
+   "FY2013",
+   "FY2014",
+   "FY2015",
+   "FY2016",
+   "FY2017",
+   "FY2018",
+   "FY2019",
+   "FY2020",
+   "FY2021",
+   "FY2022",
+   "FY2023",
+   "FY2024",
+   "FY2025",
+   "FY2026",
+   "FY2027",
+   "FY2028",
+   "FY2029",
+   "FY2030",
+   "FY2031",
+   "FY2032",
+   "FY2033",
+   "FY2034",
+   "FY2035",
+   "FY2036",
+   "FY2037",
+   "FY2038",
+   "FY2039",
+   "FY2040",
+   "FY2041",
+   "FY2042",
+   "FY2043",
+   "FY2044",
+   "FY2045",
+   "FY2046",
+   "FY2047",
+   "FY2048",
+   "FY2049",
+   "FY2050"
+  ],
+  "BudgetStages": [
+   "Adopted",
+   "Recommended"
+  ],
+  "YesNo": [
+   "Yes",
+   "No"
+  ],
+  "Agencies": [
+   "Asset & Facility Management",
+   "Board of County Commissioners",
+   "Board of Elections",
+   "Child, Family, & Adult Services",
+   "Community Service Grants",
+   "Community Support Services",
+   "County Manager's Office",
+   "Criminal Justice Services",
+   "Department of Community Resources",
+   "Emergency Medical Services",
+   "Financial Services Department",
+   "Fire Protection Service Districts",
+   "Historic Landmarks",
+   "Human Resources",
+   "Information Technology Services",
+   "Internal Audit",
+   "Joint City County Agencies",
+   "Land Use & Environmental Services",
+   "Law Enforcement Service Districts",
+   "Medical Examiner's Office",
+   "Non-Departmental",
+   "Office of Economic Development",
+   "Office of Housing & Community Development",
+   "Office of Tax Administration",
+   "Office of the County Attorney",
+   "Park & Recreation",
+   "Public Health Department",
+   "Public Information Department",
+   "Public Library",
+   "Register of Deeds",
+   "Sheriff's Office",
+   "County Assessor's Office",
+   "Transit Sales Tax",
+   "County Debt Service & Pay-Go",
+   "CMS Operating",
+   "CMS Capital Maintenance",
+   "CMS Debt Service",
+   "Central Piedmont Operating",
+   "Central Piedmont Capital Maintenance",
+   "Central Piedmont Debt",
+   "Charlotte-Mecklenburg Schools",
+   "Central Piedmont"
+  ],
+  "AgencyCodes": [
+   "AFM",
+   "ATY",
+   "AUD",
+   "BER",
+   "CFA",
+   "CJS",
+   "COG",
+   "COM",
+   "CPC",
+   "CSE",
+   "CSS",
+   "CTP",
+   "DCR",
+   "DSS",
+   "DSV",
+   "EDO",
+   "ELE",
+   "EMS",
+   "FCR",
+   "FIN",
+   "HCD",
+   "HLC",
+   "HLT",
+   "HRS",
+   "IPV",
+   "IST",
+   "JCC",
+   "LIB",
+   "LRP",
+   "LUE",
+   "MED",
+   "MGR",
+   "NDP",
+   "PCI",
+   "PID",
+   "PRK",
+   "REG",
+   "SCH",
+   "SFA",
+   "SHF",
+   "TAX",
+   "WIC",
+   "YFS"
+  ],
+  "RevenueSources": [
+   "Property Tax",
+   "Sales Tax",
+   "Charges For Services",
+   "Federal Sources",
+   "Appropriated Fund Balance",
+   "Other Revenues",
+   "Investment Income",
+   "Licenses & Permits",
+   "State Sources",
+   "Law Enforcement Service Districts",
+   "Fire Protection Service Districts",
+   "Local ABC Profits"
+  ],
+  "ExpenseCategories": [
+   "CMS Operating",
+   "Salaries & Benefits",
+   "Other Operating & Partners",
+   "Facilities & Land (County & Schools)",
+   "Special Revenue Funds"
+  ],
+  "Quadrants": [
+   "Required program, required amount",
+   "Required program, discretionary amount",
+   "Discretionary program, required amount",
+   "Discretionary program, discretionary amount"
+  ],
+  "Perspectives": [
+   "Community",
+   "Internal"
+  ],
+  "FocusAreas": [
+   "Healthy and Thriving Community",
+   "Learning and Educational Opportunities",
+   "Jobs and Economic Opportunities",
+   "Environment, Culture, and Recreation",
+   "Safe and Prepared Community",
+   "Financial Stewardship",
+   "Internal Processes",
+   "Organizational Effectiveness",
+   "Unaligned"
+  ],
+  "DistrictTypes": [
+   "Fire protection",
+   "Law enforcement"
+  ],
+  "Districts": [
+   "Charlotte",
+   "Cornelius",
+   "Davidson",
+   "Huntersville",
+   "Mint Hill",
+   "Pineville"
+  ],
+  "DistrictOtherSources": [
+   "Fund balance",
+   "General Fund"
+  ],
+  "FundingSections": [
+   "County Services",
+   "County Debt Service & Pay-Go",
+   "Education Services"
+  ],
+  "FinancialCategories": [
+   "Education & Literacy",
+   "Health & Human Services",
+   "Public Safety",
+   "Government Facilities & Equipment",
+   "Parks & Open Space",
+   "Environment & Land Use",
+   "Administration & Internal Support",
+   "Workforce & Economic Development",
+   "Financial Services",
+   "Housing",
+   "Pass-Through Funds",
+   "Other"
+  ],
+  "DebtServiceGroups": [
+   "Debt Service & Pay-As-You-Go",
+   "Capital Maintenance",
+   "Capital"
+  ],
+  "FundGroups": [
+   "General Fund",
+   "Enterprise Reserve Funds",
+   "Debt Service Fund",
+   "Law Enforcement Service Districts",
+   "Fire Protection Service Districts",
+   "Solid Waste Enterprise Fund",
+   "Code Enforcement Special Revenue Fund",
+   "Storm Water Enterprise Fund",
+   "Transit",
+   "Fee Collection",
+   "Representative Payee"
+  ],
+  "ReserveLists": [
+   "Technology reserve projects",
+   "Technology ongoing in operating budget",
+   "Capital reserve items",
+   "Capital reserve projects",
+   "Park capital reserve projects"
+  ],
+  "AdjustmentGroups": [
+   "Investing in our Employees",
+   "Departmental Program Enhancements",
+   "Other"
+  ],
+  "LineItems": [
+   "Personnel Services & Employee Benefits",
+   "Contractual Services",
+   "Commodities",
+   "Other Charges",
+   "Interdepartmental",
+   "Capital Outlay",
+   "Federal",
+   "State",
+   "Other",
+   "Appropriated Fund Balance",
+   "FT positions",
+   "PT positions",
+   "LPT positions"
+  ],
+  "CipDepartments": [
+   "AFM",
+   "ELAP",
+   "CPC",
+   "LIB",
+   "PRK",
+   "CMS"
+  ],
+  "CipLists": [
+   "Planned CIP",
+   "In process"
+  ],
+  "CipCategories": [
+   "CMS",
+   "CPCC",
+   "AFM",
+   "ELAP",
+   "LIB",
+   "PRK",
+   "Land"
+  ],
+  "PeerCounties": [
+   "Cabarrus",
+   "Cumberland",
+   "Durham",
+   "Forsyth",
+   "Gaston",
+   "Guilford",
+   "Iredell",
+   "Mecklenburg",
+   "Orange",
+   "Union",
+   "Wake"
+  ],
+  "PartyMajority": [
+   "Democrat",
+   "Republican",
+   "No Majority"
+  ],
+  "FeeDepartments": [
+   "Public Health",
+   "Land Use & Environmental Services",
+   "Park & Recreation",
+   "Historic Landmarks"
+  ]
+ },
+ "strict": [
+  "AdjustmentGroups",
+  "BudgetStages",
+  "CipLists",
+  "DebtServiceGroups",
+  "DistrictOtherSources",
+  "DistrictTypes",
+  "FiscalYears",
+  "FundingSections",
+  "LineItems",
+  "PartyMajority",
+  "Perspectives",
+  "Quadrants",
+  "ReserveLists",
+  "YesNo"
+ ],
+ "workbooks": {
+  "glance": {
+   "id": "MECKBB-GLANCE",
+   "file": "meckbb-at-a-glance-template-v1.xlsx",
+   "title": "At a glance (landing page stat cards and charts)",
+   "hash": "fbed539dc8951b96329ef2e569fa048c59f10b5ff180b61f2fa73bb5dda71dcd",
+   "agency": false,
+   "tables": [
+    {
+     "sheet": "Key figures",
+     "table": "tbl_KeyFigures",
+     "title": "Landing page stat cards",
+     "cols": [
+      [
+       "Figure",
+       "key"
+      ],
+      [
+       "Unit",
+       "unit"
+      ],
+      [
+       "Prior year",
+       "money"
+      ],
+      [
+       "Budget year",
+       "money"
+      ]
+     ],
+     "fixed": [
+      [
+       "Total adopted budget",
+       "Dollars"
+      ],
+      [
+       "County dollars",
+       "Dollars"
+      ],
+      [
+       "General Fund",
+       "Dollars"
+      ],
+      [
+       "Property tax rate",
+       "Cents per $100"
+      ],
+      [
+       "Full-time positions",
+       "Positions"
+      ],
+      [
+       "Assessed property value",
+       "Dollars"
+      ]
+     ],
+     "rowkinds": [
+      "money",
+      "money",
+      "money",
+      "cents",
+      "count",
+      "money"
+     ],
+     "rows": 6,
+     "computed": "Change from prior year text on each card (for example Up $50.4 million (2.0%))"
+    },
+    {
+     "sheet": "Revenue by source",
+     "table": "tbl_RevenueBySource",
+     "title": "Landing chart Total revenue by source; Revenue Detail Where the money comes from",
+     "cols": [
+      [
+       "Source",
+       "list:RevenueSources"
+      ],
+      [
+       "Prior year",
+       "money"
+      ],
+      [
+       "Budget year",
+       "money"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 60,
+     "computed": "Total, share of budget-year total (PDF shows both)"
+    },
+    {
+     "sheet": "Expense by category",
+     "table": "tbl_ExpenseByCategory",
+     "title": "Landing chart Expense by category",
+     "cols": [
+      [
+       "Category",
+       "list:ExpenseCategories"
+      ],
+      [
+       "Two years prior",
+       "money"
+      ],
+      [
+       "Prior year",
+       "money"
+      ],
+      [
+       "Budget year",
+       "money"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 60,
+     "computed": "Total appropriation, share of budget-year total (PDF shows both)"
+    }
+   ]
+  },
+  "summaries": {
+   "id": "MECKBB-SUMMARIES",
+   "file": "meckbb-budget-summaries-template-v1.xlsx",
+   "title": "Budget Summaries chapter",
+   "hash": "497caf577339e3cc9cb274c1af603bcf989327f3ab1fc1282f77199d80a8e5e3",
+   "agency": false,
+   "tables": [
+    {
+     "sheet": "Choice Matrix",
+     "table": "tbl_ChoiceMatrix",
+     "title": "Program Funding Choice Matrix",
+     "cols": [
+      [
+       "Program",
+       "text"
+      ],
+      [
+       "Agency code",
+       "list:AgencyCodes"
+      ],
+      [
+       "Quadrant",
+       "list:Quadrants"
+      ],
+      [
+       "FT",
+       "count"
+      ],
+      [
+       "PT",
+       "count"
+      ],
+      [
+       "LPT",
+       "count"
+      ],
+      [
+       "Federal",
+       "money"
+      ],
+      [
+       "State",
+       "money"
+      ],
+      [
+       "Other",
+       "money"
+      ],
+      [
+       "Fund balance",
+       "money"
+      ],
+      [
+       "County",
+       "money"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 400,
+     "computed": "Total cost per program; quadrant totals (PDF shows both)"
+    },
+    {
+     "sheet": "Agency and program",
+     "table": "tbl_AgencyProgram",
+     "title": "Budget by Agency and Program",
+     "cols": [
+      [
+       "Agency",
+       "list:Agencies"
+      ],
+      [
+       "Program",
+       "text"
+      ],
+      [
+       "FT",
+       "count"
+      ],
+      [
+       "PT",
+       "count"
+      ],
+      [
+       "LPT",
+       "count"
+      ],
+      [
+       "Federal",
+       "money"
+      ],
+      [
+       "State",
+       "money"
+      ],
+      [
+       "Other",
+       "money"
+      ],
+      [
+       "Fund balance",
+       "money"
+      ],
+      [
+       "County",
+       "money"
+      ],
+      [
+       "Prior year total",
+       "money"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 400,
+     "computed": "Budget-year total cost per program; agency totals (PDF shows both)"
+    },
+    {
+     "sheet": "Scorecard focus areas",
+     "table": "tbl_ScorecardFocusAreas",
+     "title": "Budget by Balanced Scorecard Focus Area",
+     "cols": [
+      [
+       "Perspective",
+       "list:Perspectives"
+      ],
+      [
+       "Focus area",
+       "list:FocusAreas"
+      ],
+      [
+       "Strategic objective",
+       "text"
+      ],
+      [
+       "Total budget",
+       "money"
+      ],
+      [
+       "County cost",
+       "money"
+      ],
+      [
+       "FT",
+       "count"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 60,
+     "computed": "Focus-area subtotals, percent of total budget, grand total (PDF shows all)"
+    },
+    {
+     "sheet": "CMS funding",
+     "table": "tbl_CmsFunding",
+     "title": "Charlotte-Mecklenburg Schools Funding",
+     "cols": [
+      [
+       "Item",
+       "key"
+      ],
+      [
+       "Unit",
+       "unit"
+      ],
+      [
+       "Four years prior",
+       "money"
+      ],
+      [
+       "Three years prior",
+       "money"
+      ],
+      [
+       "Two years prior",
+       "money"
+      ],
+      [
+       "Prior year",
+       "money"
+      ],
+      [
+       "Budget year",
+       "money"
+      ]
+     ],
+     "fixed": [
+      [
+       "Ongoing operating",
+       "Dollars"
+      ],
+      [
+       "One-time operating",
+       "Dollars"
+      ],
+      [
+       "CMS enrollment",
+       "Students"
+      ],
+      [
+       "Charter enrollment",
+       "Students"
+      ],
+      [
+       "Actual enrollment",
+       "Students"
+      ],
+      [
+       "Capital maintenance",
+       "Dollars"
+      ],
+      [
+       "One-time capital maintenance",
+       "Dollars"
+      ],
+      [
+       "Debt service",
+       "Dollars"
+      ]
+     ],
+     "rowkinds": [
+      "money",
+      "money",
+      "count",
+      "count",
+      "count",
+      "money",
+      "money",
+      "money"
+     ],
+     "rows": 8,
+     "computed": "Operating total, percent change, combined enrollment, operating cost per pupil, capital total (PDF shows all)"
+    },
+    {
+     "sheet": "Central Piedmont funding",
+     "table": "tbl_CpccFunding",
+     "title": "Central Piedmont funding",
+     "cols": [
+      [
+       "Item",
+       "key"
+      ],
+      [
+       "Unit",
+       "unit"
+      ],
+      [
+       "Four years prior",
+       "money"
+      ],
+      [
+       "Three years prior",
+       "money"
+      ],
+      [
+       "Two years prior",
+       "money"
+      ],
+      [
+       "Prior year",
+       "money"
+      ],
+      [
+       "Budget year",
+       "money"
+      ]
+     ],
+     "fixed": [
+      [
+       "Current expenses",
+       "Dollars"
+      ],
+      [
+       "Capital maintenance",
+       "Dollars"
+      ],
+      [
+       "One-time capital maintenance",
+       "Dollars"
+      ],
+      [
+       "Debt service",
+       "Dollars"
+      ]
+     ],
+     "rowkinds": [
+      "money",
+      "money",
+      "money",
+      "money"
+     ],
+     "rows": 4,
+     "computed": "Operating increase percent, capital total (PDF shows both)"
+    },
+    {
+     "sheet": "Staff summary",
+     "table": "tbl_StaffSummary",
+     "title": "FY Staff Summary Comparison by Agency",
+     "cols": [
+      [
+       "Agency",
+       "list:Agencies"
+      ],
+      [
+       "Three years prior FT",
+       "count"
+      ],
+      [
+       "Three years prior PT",
+       "count"
+      ],
+      [
+       "Three years prior LPT",
+       "count"
+      ],
+      [
+       "Two years prior FT",
+       "count"
+      ],
+      [
+       "Two years prior PT",
+       "count"
+      ],
+      [
+       "Two years prior LPT",
+       "count"
+      ],
+      [
+       "Prior year FT",
+       "count"
+      ],
+      [
+       "Prior year PT",
+       "count"
+      ],
+      [
+       "Prior year LPT",
+       "count"
+      ],
+      [
+       "Budget year FT",
+       "count"
+      ],
+      [
+       "Budget year PT",
+       "count"
+      ],
+      [
+       "Budget year LPT",
+       "count"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 60,
+     "computed": "TOTAL row (PDF shows it)"
+    },
+    {
+     "sheet": "Staff changes",
+     "table": "tbl_StaffChanges",
+     "title": "FY Staff Composition Changes by Agency",
+     "cols": [
+      [
+       "Agency",
+       "list:Agencies"
+      ],
+      [
+       "Position title",
+       "text"
+      ],
+      [
+       "Prior year FT",
+       "count"
+      ],
+      [
+       "Prior year PT",
+       "count"
+      ],
+      [
+       "Prior year LPT",
+       "count"
+      ],
+      [
+       "Transfers FT",
+       "count"
+      ],
+      [
+       "Transfers PT",
+       "count"
+      ],
+      [
+       "Transfers LPT",
+       "count"
+      ],
+      [
+       "Changes after prior-year budget FT",
+       "count"
+      ],
+      [
+       "Changes after prior-year budget PT",
+       "count"
+      ],
+      [
+       "Changes after prior-year budget LPT",
+       "count"
+      ],
+      [
+       "Changes in budget year FT",
+       "count"
+      ],
+      [
+       "Changes in budget year PT",
+       "count"
+      ],
+      [
+       "Changes in budget year LPT",
+       "count"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 400,
+     "computed": "Budget-year positions per agency (PDF shows them). Leave Position title blank on the agency row."
+    }
+   ]
+  },
+  "revenue": {
+   "id": "MECKBB-REVENUE",
+   "file": "meckbb-revenue-detail-template-v1.xlsx",
+   "title": "Revenue Detail chapter",
+   "hash": "89ed6c678adb982e5b2cd20f773320e1b289d4eae891bb4e2ae268436e4b7257",
+   "agency": false,
+   "tables": [
+    {
+     "sheet": "County dollar revenue",
+     "table": "tbl_CountyDollarRevenue",
+     "title": "County Dollar Revenue chart",
+     "cols": [
+      [
+       "Source",
+       "text"
+      ],
+      [
+       "Budget year",
+       "money"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 60,
+     "computed": "Share of total, total"
+    },
+    {
+     "sheet": "Assessed valuation",
+     "table": "tbl_AssessedValuation",
+     "title": "Assessed Valuation",
+     "cols": [
+      [
+       "Item",
+       "key"
+      ],
+      [
+       "Unit",
+       "unit"
+      ],
+      [
+       "Two years prior",
+       "money"
+      ],
+      [
+       "Prior year",
+       "money"
+      ],
+      [
+       "Budget year",
+       "money"
+      ]
+     ],
+     "fixed": [
+      [
+       "Real Property",
+       "Millions of dollars"
+      ],
+      [
+       "Personal Property",
+       "Millions of dollars"
+      ],
+      [
+       "Vehicles",
+       "Millions of dollars"
+      ],
+      [
+       "State Certifications",
+       "Millions of dollars"
+      ],
+      [
+       "Net Yield of One Cent",
+       "Dollars"
+      ],
+      [
+       "Tax Rate",
+       "Cents per $100"
+      ],
+      [
+       "Collection Rate",
+       "Percent"
+      ]
+     ],
+     "rowkinds": [
+      "millions",
+      "millions",
+      "millions",
+      "millions",
+      "money",
+      "cents",
+      "pct"
+     ],
+     "rows": 7,
+     "computed": "Total and percent change (PDF shows both)"
+    },
+    {
+     "sheet": "Property tax revenue",
+     "table": "tbl_PropertyTaxRevenue",
+     "title": "Property Tax Revenue",
+     "cols": [
+      [
+       "Item",
+       "key"
+      ],
+      [
+       "Prior year",
+       "money"
+      ],
+      [
+       "Budget year",
+       "money"
+      ]
+     ],
+     "fixed": [
+      [
+       "Net Property Taxes - Current"
+      ],
+      [
+       "Net Property Taxes - Prior"
+      ]
+     ],
+     "rowkinds": [
+      "money",
+      "money"
+     ],
+     "rows": 2,
+     "computed": "Total, dollar change, percent change (PDF shows all)"
+    },
+    {
+     "sheet": "Sales tax allocation",
+     "table": "tbl_SalesTaxAllocation",
+     "title": "Sales Tax Revenue",
+     "cols": [
+      [
+       "Allocation",
+       "key"
+      ],
+      [
+       "Budget year",
+       "money"
+      ]
+     ],
+     "fixed": [
+      [
+       "CMS Debt Service"
+      ],
+      [
+       "Unclassified"
+      ]
+     ],
+     "rowkinds": [
+      "money",
+      "money"
+     ],
+     "rows": 2,
+     "computed": "Total (PDF shows it)"
+    },
+    {
+     "sheet": "Service districts",
+     "table": "tbl_ServiceDistricts",
+     "title": "Fire Protection and Law Enforcement Service Districts",
+     "cols": [
+      [
+       "District type",
+       "list:DistrictTypes"
+      ],
+      [
+       "District",
+       "list:Districts"
+      ],
+      [
+       "Assessed value",
+       "money"
+      ],
+      [
+       "Tax rate",
+       "cents"
+      ],
+      [
+       "Collection rate",
+       "pct"
+      ],
+      [
+       "Budget year revenue",
+       "money"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 60,
+     "computed": "Total assessed value and total revenue per district type (PDF shows both; FY2027 PDF totals differ from the row sums by $1-2)"
+    },
+    {
+     "sheet": "District other funding",
+     "table": "tbl_DistrictOtherFunding",
+     "title": "Service district revenue summary",
+     "cols": [
+      [
+       "District type",
+       "list:DistrictTypes"
+      ],
+      [
+       "Source",
+       "list:DistrictOtherSources"
+      ],
+      [
+       "Amount",
+       "money"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 60,
+     "computed": "Total district tax revenue (from Service districts) and total (PDF shows both)"
+    },
+    {
+     "sheet": "Interest earned",
+     "table": "tbl_InterestEarned",
+     "title": "Total Interest Earned",
+     "cols": [
+      [
+       "Fund",
+       "key"
+      ],
+      [
+       "Three years prior",
+       "money"
+      ],
+      [
+       "Two years prior",
+       "money"
+      ],
+      [
+       "Prior year",
+       "money"
+      ],
+      [
+       "Budget year",
+       "money"
+      ]
+     ],
+     "fixed": [
+      [
+       "General Fund"
+      ],
+      [
+       "Enterprise Fund"
+      ],
+      [
+       "Debt Service Fund"
+      ]
+     ],
+     "rowkinds": [
+      "money",
+      "money",
+      "money"
+     ],
+     "rows": 3,
+     "computed": "Total (PDF shows it)"
+    },
+    {
+     "sheet": "Lottery distribution",
+     "table": "tbl_LotteryDistribution",
+     "title": "Distribution of Lottery Proceeds",
+     "cols": [
+      [
+       "Education program",
+       "text"
+      ],
+      [
+       "Percent",
+       "pct"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 60,
+     "computed": "Total (PDF shows it)"
+    },
+    {
+     "sheet": "County revenue comparison",
+     "table": "tbl_CountyRevenueComparison",
+     "title": "Comparison of County Revenue",
+     "cols": [
+      [
+       "Item",
+       "key"
+      ],
+      [
+       "Unit",
+       "unit"
+      ],
+      [
+       "Three years prior",
+       "money"
+      ],
+      [
+       "Two years prior",
+       "money"
+      ],
+      [
+       "Prior year",
+       "money"
+      ],
+      [
+       "Budget year",
+       "money"
+      ]
+     ],
+     "fixed": [
+      [
+       "Tax rate",
+       "Cents per $100"
+      ],
+      [
+       "Net Property Tax - Current",
+       "Dollars"
+      ],
+      [
+       "Net Property Tax - Prior",
+       "Dollars"
+      ],
+      [
+       "Sales Tax - One cent",
+       "Dollars"
+      ],
+      [
+       "Sales Tax - Half cent",
+       "Dollars"
+      ],
+      [
+       "Sales Tax - Additional half cent",
+       "Dollars"
+      ],
+      [
+       "Other Revenues",
+       "Dollars"
+      ],
+      [
+       "Interest On Investments",
+       "Dollars"
+      ],
+      [
+       "Estimated assessed valuation",
+       "Dollars"
+      ],
+      [
+       "Tax levy",
+       "Dollars"
+      ],
+      [
+       "Less uncollectible",
+       "Dollars"
+      ],
+      [
+       "Uncollectible percent",
+       "Percent"
+      ],
+      [
+       "Collection rate",
+       "Percent"
+      ]
+     ],
+     "rowkinds": [
+      "cents",
+      "money",
+      "money",
+      "money",
+      "money",
+      "money",
+      "money",
+      "money",
+      "money",
+      "money",
+      "money",
+      "pct",
+      "pct"
+     ],
+     "rows": 13,
+     "computed": "Both TOTALS rows and net yield of one cent (PDF shows all)"
+    },
+    {
+     "sheet": "Agency funding sources",
+     "table": "tbl_AgencyFundingSources",
+     "title": "Budget Summary by Agency & Funding Source",
+     "cols": [
+      [
+       "Section",
+       "list:FundingSections"
+      ],
+      [
+       "Agency",
+       "list:Agencies"
+      ],
+      [
+       "Federal",
+       "money"
+      ],
+      [
+       "State",
+       "money"
+      ],
+      [
+       "Other",
+       "money"
+      ],
+      [
+       "Fund balance",
+       "money"
+      ],
+      [
+       "County",
+       "money"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 100,
+     "computed": "Total budget per row, section totals, total appropriation (PDF shows all)"
+    }
+   ]
+  },
+  "expenditure": {
+   "id": "MECKBB-EXPENDITURE",
+   "file": "meckbb-expenditure-detail-template-v1.xlsx",
+   "title": "Expenditure Detail chapter",
+   "hash": "d20298a367280cd78f5bf76849d3adb7c856d8d61f87c9682a21039497da836b",
+   "agency": false,
+   "tables": [
+    {
+     "sheet": "Service areas",
+     "table": "tbl_ServiceAreas",
+     "title": "Appropriations by service area",
+     "cols": [
+      [
+       "Service area",
+       "key"
+      ],
+      [
+       "Budget year",
+       "money"
+      ]
+     ],
+     "fixed": [
+      [
+       "County Services"
+      ],
+      [
+       "Funding for CMS & CPCC"
+      ],
+      [
+       "Debt Service"
+      ]
+     ],
+     "rowkinds": [
+      "money",
+      "money",
+      "money"
+     ],
+     "rows": 3,
+     "computed": "Percent of total, total appropriation (PDF shows both)"
+    },
+    {
+     "sheet": "Financial categories",
+     "table": "tbl_FinancialCategories",
+     "title": "Expense by Financial Category",
+     "cols": [
+      [
+       "Category",
+       "list:FinancialCategories"
+      ],
+      [
+       "County funding",
+       "money"
+      ],
+      [
+       "Total funding",
+       "money"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 60,
+     "computed": "Percent of county, percent of total, totals (PDF shows all)"
+    },
+    {
+     "sheet": "Debt service fund",
+     "table": "tbl_DebtServiceFund",
+     "title": "Debt Service Fund",
+     "cols": [
+      [
+       "Group",
+       "list:DebtServiceGroups"
+      ],
+      [
+       "Item",
+       "text"
+      ],
+      [
+       "Debt service revenue",
+       "money"
+      ],
+      [
+       "County funding",
+       "money"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 60,
+     "computed": "Total funding per row and grand totals (PDF shows both)"
+    },
+    {
+     "sheet": "Fund balance allocations",
+     "table": "tbl_FundBalanceAllocations",
+     "title": "Fund Balance Allocation",
+     "cols": [
+      [
+       "Agency",
+       "list:Agencies"
+      ],
+      [
+       "Description",
+       "text"
+      ],
+      [
+       "Amount",
+       "money"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 100,
+     "computed": "Grand total (PDF shows it)"
+    },
+    {
+     "sheet": "Education and literacy",
+     "table": "tbl_EducationLiteracy",
+     "title": "Education & Literacy Funding",
+     "cols": [
+      [
+       "Item",
+       "text"
+      ],
+      [
+       "County",
+       "money"
+      ],
+      [
+       "Total",
+       "money"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 60,
+     "computed": "Totals (PDF shows them)"
+    },
+    {
+     "sheet": "Employee investments",
+     "table": "tbl_EmployeeInvestments",
+     "title": "Investments in Employees",
+     "cols": [
+      [
+       "Item",
+       "text"
+      ],
+      [
+       "Amount",
+       "money"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 60,
+     "computed": "Total (PDF shows it)"
+    },
+    {
+     "sheet": "General Fund history",
+     "table": "tbl_GeneralFundHistory",
+     "title": "General Fund Allocation Comparison",
+     "cols": [
+      [
+       "Fiscal year",
+       "list:FiscalYears"
+      ],
+      [
+       "CMS operating",
+       "money"
+      ],
+      [
+       "Central Piedmont operating",
+       "money"
+      ],
+      [
+       "County services",
+       "money"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 60,
+     "computed": "Total General Fund and all percent-of-total columns (PDF shows all)"
+    },
+    {
+     "sheet": "All funds",
+     "table": "tbl_AllFunds",
+     "title": "All Funds Comparison Summary",
+     "cols": [
+      [
+       "Fund group",
+       "list:FundGroups"
+      ],
+      [
+       "Fund",
+       "text"
+      ],
+      [
+       "Two years prior",
+       "money"
+      ],
+      [
+       "Prior year",
+       "money"
+      ],
+      [
+       "Budget year",
+       "money"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 100,
+     "computed": "Fund-group subtotals and total appropriation (PDF shows both)"
+    },
+    {
+     "sheet": "Agency comparison",
+     "table": "tbl_AgencyComparison",
+     "title": "Budget Comparison Summary by Agency",
+     "cols": [
+      [
+       "Section",
+       "list:FundingSections"
+      ],
+      [
+       "Agency",
+       "list:Agencies"
+      ],
+      [
+       "Two years prior",
+       "money"
+      ],
+      [
+       "Prior year",
+       "money"
+      ],
+      [
+       "Budget year",
+       "money"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 100,
+     "computed": "Budget-year difference, percent difference, section totals, total appropriation (PDF shows all)"
+    },
+    {
+     "sheet": "Enterprise reserves",
+     "table": "tbl_EnterpriseReserves",
+     "title": "Enterprise Reserve Funds",
+     "cols": [
+      [
+       "Reserve",
+       "key"
+      ],
+      [
+       "Prior year",
+       "money"
+      ],
+      [
+       "Budget year",
+       "money"
+      ]
+     ],
+     "fixed": [
+      [
+       "Capital"
+      ],
+      [
+       "Technology"
+      ],
+      [
+       "Fleet"
+      ],
+      [
+       "Park"
+      ]
+     ],
+     "rowkinds": [
+      "money",
+      "money",
+      "money",
+      "money"
+     ],
+     "rows": 4,
+     "computed": "Dollar change and total (PDF shows both)"
+    },
+    {
+     "sheet": "Reserve projects",
+     "table": "tbl_ReserveProjects",
+     "title": "Technology, Capital and Park Capital Reserve lists",
+     "cols": [
+      [
+       "List",
+       "list:ReserveLists"
+      ],
+      [
+       "Item",
+       "text"
+      ],
+      [
+       "Amount",
+       "money"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 400,
+     "computed": "Total per list (PDF shows it). Negative amounts allowed."
+    }
+   ]
+  },
+  "agency": {
+   "id": "MECKBB-AGENCY",
+   "file": "meckbb-agency-template-v1.xlsx",
+   "title": "Agency page (one file per agency; also used for Non-departmental)",
+   "hash": "4ea6c0658eed5886a4f79699ee8c89607ec5f33c8802c9fbdb11247fd372ce01",
+   "agency": true,
+   "tables": [
+    {
+     "sheet": "Programs",
+     "table": "tbl_Programs",
+     "title": "Program list for this agency (keys the other sheets)",
+     "cols": [
+      [
+       "Program",
+       "text"
+      ],
+      [
+       "Agency code",
+       "list:AgencyCodes"
+      ],
+      [
+       "Display order",
+       "count"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 60,
+     "computed": "Nothing; the agency programs table is built from Budget overview"
+    },
+    {
+     "sheet": "Budget overview",
+     "table": "tbl_BudgetOverview",
+     "title": "Budget overview, position summary, programs table, stat cards and 3-year chart",
+     "cols": [
+      [
+       "Program",
+       "text"
+      ],
+      [
+       "Line item",
+       "key"
+      ],
+      [
+       "Two years prior",
+       "money"
+      ],
+      [
+       "Prior year",
+       "money"
+      ],
+      [
+       "Budget year",
+       "money"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": [
+      "money",
+      "money",
+      "money",
+      "money",
+      "money",
+      "money",
+      "money",
+      "money",
+      "money",
+      "money",
+      "count",
+      "count",
+      "count"
+     ],
+     "rows": 533,
+     "computed": "Total Expense, Total Revenue, Net County Dollars for the agency and every program; programs table; stat cards (PDF shows all). Importer checks that program blocks add up to the Agency total block."
+    },
+    {
+     "sheet": "Funding adjustments",
+     "table": "tbl_FundingAdjustments",
+     "title": "Major Funding Adjustments",
+     "cols": [
+      [
+       "Group",
+       "list:AdjustmentGroups"
+      ],
+      [
+       "Adjustment",
+       "text"
+      ],
+      [
+       "FT",
+       "count"
+      ],
+      [
+       "PT",
+       "count"
+      ],
+      [
+       "LPT",
+       "count"
+      ],
+      [
+       "County",
+       "money"
+      ],
+      [
+       "Total",
+       "money"
+      ],
+      [
+       "Description",
+       "text"
+      ],
+      [
+       "Footnote",
+       "text"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 100,
+     "computed": "Nothing"
+    }
+   ]
+  },
+  "cip": {
+   "id": "MECKBB-CIP",
+   "file": "meckbb-capital-program-template-v1.xlsx",
+   "title": "Capital Improvement Program chapter",
+   "hash": "de917dfcc2d2baa26836e85610bab6f879432bb45c57a11585f6392c089cf123",
+   "agency": false,
+   "tables": [
+    {
+     "sheet": "Projects by start year",
+     "table": "tbl_ProjectsByStartYear",
+     "title": "Project Count by Fiscal Year Start Date",
+     "cols": [
+      [
+       "Department",
+       "list:CipDepartments"
+      ],
+      [
+       "Start fiscal year",
+       "list:FiscalYears"
+      ],
+      [
+       "Project count",
+       "count"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 100,
+     "computed": "Totals by department and by year (PDF shows both)"
+    },
+    {
+     "sheet": "Capital maintenance",
+     "table": "tbl_CapitalMaintenance",
+     "title": "Capital Maintenance Funding",
+     "cols": [
+      [
+       "Category",
+       "text"
+      ],
+      [
+       "Amount",
+       "money"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 60,
+     "computed": "None"
+    },
+    {
+     "sheet": "Debt ratios",
+     "table": "tbl_DebtRatios",
+     "title": "Debt Ratios",
+     "cols": [
+      [
+       "Ratio",
+       "key"
+      ],
+      [
+       "Unit",
+       "unit"
+      ],
+      [
+       "Target",
+       "money"
+      ],
+      [
+       "Prior-year estimate",
+       "money"
+      ]
+     ],
+     "fixed": [
+      [
+       "Direct Debt per Capita",
+       "Dollars"
+      ],
+      [
+       "Overall Debt per Capita",
+       "Dollars"
+      ],
+      [
+       "Direct Debt as % of Assessed Value",
+       "Percent"
+      ],
+      [
+       "Overall Debt as % of Assessed Value",
+       "Percent"
+      ],
+      [
+       "General Debt Service as % of total General Fund and Debt Service Fund revenues",
+       "Percent"
+      ],
+      [
+       "10 Year Payout",
+       "Percent"
+      ],
+      [
+       "Variable Rate Debt",
+       "Percent"
+      ]
+     ],
+     "rowkinds": [
+      "money",
+      "money",
+      "pct",
+      "pct",
+      "pct",
+      "pct",
+      "pct"
+     ],
+     "rows": 7,
+     "computed": "None. Leave Target blank where the PDF says NA."
+    },
+    {
+     "sheet": "Legal debt margin",
+     "table": "tbl_LegalDebtMargin",
+     "title": "Computation of Legal Debt Margin",
+     "cols": [
+      [
+       "Item",
+       "key"
+      ],
+      [
+       "Amount",
+       "money"
+      ]
+     ],
+     "fixed": [
+      [
+       "Assessed value"
+      ],
+      [
+       "Debt limit percent"
+      ],
+      [
+       "Total bonded debt"
+      ],
+      [
+       "Installment financings"
+      ],
+      [
+       "Bonds authorized and unissued"
+      ]
+     ],
+     "rowkinds": [
+      "money",
+      "pct",
+      "money",
+      "money",
+      "money"
+     ],
+     "rows": 5,
+     "computed": "Amount of debt applicable to debt limit, total debt applicable, legal debt margin (PDF shows all)"
+    },
+    {
+     "sheet": "Capital projects",
+     "table": "tbl_CapitalProjects",
+     "title": "Planned CIP projects and Fully Funded Projects in the Process of Delivery",
+     "cols": [
+      [
+       "List",
+       "list:CipLists"
+      ],
+      [
+       "Category",
+       "list:CipCategories"
+      ],
+      [
+       "Project name",
+       "text"
+      ],
+      [
+       "Start fiscal year",
+       "list:FiscalYears"
+      ],
+      [
+       "Budget",
+       "money"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 400,
+     "computed": "Totals per category and list (PDF shows them)"
+    }
+   ]
+  },
+  "appendix": {
+   "id": "MECKBB-APPENDIX",
+   "file": "meckbb-financial-appendices-template-v1.xlsx",
+   "title": "Financial appendices",
+   "hash": "92a0b4806beec8c67cc4e00fc74cc162ec92560aed6ca9aa89bda16d85955f3e",
+   "agency": false,
+   "tables": [
+    {
+     "sheet": "Peer county tax rates",
+     "table": "tbl_PeerCountyTaxRates",
+     "title": "Five Year Historical Comparison of Tax Rates",
+     "cols": [
+      [
+       "County",
+       "list:PeerCounties"
+      ],
+      [
+       "Fiscal year",
+       "list:FiscalYears"
+      ],
+      [
+       "Tax rate",
+       "cents"
+      ],
+      [
+       "Change",
+       "cents"
+      ],
+      [
+       "Revaluation year",
+       "list:YesNo"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 100,
+     "computed": "None (Change is typed because the oldest year has no earlier rate)"
+    },
+    {
+     "sheet": "Tax rate history",
+     "table": "tbl_TaxRateHistory",
+     "title": "Year and Majority Party; 20 Year Tax Summary chart",
+     "cols": [
+      [
+       "Fiscal year",
+       "list:FiscalYears"
+      ],
+      [
+       "Tax rate",
+       "cents"
+      ],
+      [
+       "Republicans",
+       "count"
+      ],
+      [
+       "Democrats",
+       "count"
+      ],
+      [
+       "Unaffiliated",
+       "count"
+      ],
+      [
+       "Party majority",
+       "list:PartyMajority"
+      ],
+      [
+       "Revaluation year",
+       "list:YesNo"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 60,
+     "computed": "Board make-up text (R-0 D-9 U-0)"
+    },
+    {
+     "sheet": "Tax per capita",
+     "table": "tbl_TaxPerCapita",
+     "title": "Property Tax Per Capita",
+     "cols": [
+      [
+       "Fiscal year",
+       "list:FiscalYears"
+      ],
+      [
+       "County population",
+       "count"
+      ],
+      [
+       "Property tax",
+       "money"
+      ],
+      [
+       "Revaluation year",
+       "list:YesNo"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 60,
+     "computed": "Per capita rate (PDF shows it)"
+    },
+    {
+     "sheet": "Revaluation budget",
+     "table": "tbl_RevaluationBudget",
+     "title": "Revaluation Budget",
+     "cols": [
+      [
+       "Budget item",
+       "text"
+      ],
+      [
+       "Three years prior actual",
+       "money"
+      ],
+      [
+       "Two years prior actual",
+       "money"
+      ],
+      [
+       "Prior year actual",
+       "money"
+      ],
+      [
+       "Budget year",
+       "money"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 60,
+     "computed": "Column totals and total revaluation budget (PDF shows both)"
+    },
+    {
+     "sheet": "Fee changes",
+     "table": "tbl_FeeChanges",
+     "title": "Adopted Fee Changes",
+     "cols": [
+      [
+       "Department",
+       "list:FeeDepartments"
+      ],
+      [
+       "Fee group",
+       "text"
+      ],
+      [
+       "Item",
+       "text"
+      ],
+      [
+       "Current fee",
+       "fee"
+      ],
+      [
+       "New fee",
+       "fee"
+      ],
+      [
+       "Revenue generated",
+       "money"
+      ],
+      [
+       "Comments",
+       "text"
+      ]
+     ],
+     "fixed": null,
+     "rowkinds": null,
+     "rows": 400,
+     "computed": "Change (new minus current). Enter Revenue generated once, on the first row of its fee group."
+    }
+   ]
+  }
+ }
+}

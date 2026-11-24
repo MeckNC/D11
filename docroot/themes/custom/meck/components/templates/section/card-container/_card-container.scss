@@ -1,0 +1,214 @@
+.meckco-card-container {
+  position: relative;
+
+  &.usa-section.grid-container {
+    // Remove extra margin from the mainContainer outer spacing.
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  & > .grid-row,
+  & > div > .grid-row {
+    justify-content: center;
+  }
+
+  &.bg-meckco-border-radius {
+    @include u-radius(1.5);
+
+    .meckco-card-container--tag-left > .usa-tag {
+      border-top-left-radius: px-to-rem(12);
+      border-bottom-right-radius: px-to-rem(12);
+    }
+
+    .meckco-card-container--tag-right > .usa-tag {
+      border-top-right-radius: px-to-rem(12);
+      border-bottom-left-radius: px-to-rem(12);
+    }
+  }
+
+  &--header {
+    &-center {
+      > div {
+        justify-content: center;
+
+        > * {
+          text-align: center;
+        }
+      }
+    }
+  }
+
+  &--body {
+    justify-content: center;
+
+    > ul.grid-row.meckco-card-group {
+      justify-content: center;
+      flex-direction: row;
+      padding-inline-start: 0;
+
+      @include at-media-max('desktop') {
+        row-gap: px-to-rem(16);
+      }
+
+      > li.meckco-card {
+        list-style: none;
+        display: flex;
+
+        > * {
+          width: 100%;
+        }
+        &:focus{
+          outline: .25rem solid $theme-focus-color;
+          outline-offset: px-to-rem(-10);
+        }
+      }
+    }
+
+    &.meckco-card__grid-columns {
+      &-desktop {
+        @include at-media(desktop) {
+          @for $i from 1 through 6 {
+            &-#{$i} > ul > li {
+              @include grid-col(cal-col-width($i));
+            }
+          }
+
+          &-5 > ul > li {
+            max-width: 20%;
+          }
+        }
+      }
+
+      &-mobile {
+        @include at-media-max(desktop) {
+          @for $i from 1 through 2 {
+            &-#{$i} > ul > li {
+              @include grid-col(cal-col-width($i));
+            }
+          }
+        }
+      }
+    }
+
+    &.meckco-card__grid-align {
+      &-mobile {
+        &-left {
+          > ul.grid-row.meckco-card-group {
+            justify-content: flex-start;
+          }
+        }
+
+        &-right {
+          > ul.grid-row.meckco-card-group {
+            justify-content: flex-end;
+          }
+        }
+      }
+
+      @include at-media(desktop) {
+        &-desktop {
+          &-left {
+            > ul.grid-row.meckco-card-group {
+              justify-content: flex-start;
+            }
+          }
+
+          &-right {
+            > ul.grid-row.meckco-card-group {
+              justify-content: flex-end;
+            }
+          }
+        }
+      }
+    }
+
+    &-desktop-display-slider {
+      .slick-track > .slick-slide {
+        padding-left: px-to-rem(16);
+        padding-right: px-to-rem(16);
+      }
+    }
+
+    &.meckco-card__slider-column-width-mobile {
+      &-277 {
+        .slick-track > .slick-slide {
+          width: px-to-rem(277);
+          padding-right: px-to-rem(32);
+        }
+      }
+
+      &-212 {
+        .slick-track > .slick-slide {
+          width: px-to-rem(212);
+          padding-right: px-to-rem(20);
+        }
+      }
+    }
+
+    &-mobile-display-collapsible {
+      &[data-drupal-collapsed] {
+        > ul.grid-row.meckco-card-group {
+          > li.meckco-card[hidden] {
+            display: none;
+          }
+        }
+      }
+    }
+
+    &-mobile-display-accordion {
+      @include at-media-max(desktop) {
+        ul.meckco-card-group > li.meckco-card {
+          width: 100%;
+
+          .usa-accordion__content {
+            hr.meckco-accordion__heading-underline {
+              border-top: px-to-rem(1) solid $bg-meckco-color-overlay-gray;
+              margin-bottom: px-to-rem(24);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  &--footer {
+    width: 100%;
+  }
+
+  &--tag {
+    position: absolute;
+    top: 0;
+
+    > span.usa-tag {
+      position: absolute;
+      padding: px-to-rem(12) px-to-rem(20);
+    }
+
+    &-left {
+      left: 0;
+    }
+
+    &-right {
+      right: 0;
+    }
+  }
+
+  .layout-builder__add-block {
+    min-width: 100%;
+  }
+}
+
+.icon-text--content,
+.meckco-card-outer-wrapper--program,
+.card-larger-image-text,
+.meckco-card__outer-wrapper--title-with-text {
+  &>a.ext {
+    position: relative;
+
+    span.extlink {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+    }
+  }
+}

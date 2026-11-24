@@ -1,0 +1,32 @@
+How to add and update the Road closures component
+
+1. Start on the Layout tab
+Hi there. I'll show you how to add a Road closures block to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Road closures in the filter box, and pick Road closures.
+
+3. Admin label and title
+The first field is Admin label, editors only. Title and intro is already open. Give the list a short title, and leave the heading level at H 2.
+
+4. Intro, optional map, and the first street
+The intro can say these are sample closures, if you're on a test page. A map image is optional, and this example leaves it empty. The street or intersection is the heading visitors see.
+
+5. First closure details
+This first item stays at Road closed. You can add a project name, start and end dates, and detour details.
+
+6. Add another closure
+Choose Add another closure for each new item. This second one is Upcoming, with its own dates and a short detour note.
+
+7. Display, Collapsible, and Hide
+Under Display, leave Show legend and Hide closures after their end date on. Collapsible and Hide this component from visitors can stay at their defaults.
+
+8. Preview
+When you're done, choose Add block, and check the preview.
+
+9. Save
+Then choose Save, at the top. The layout override has been saved. Saving doesn't publish the page.
+
+10. Check the result
+Now view the page. Here's your list, with status badges and dates. That's it. Your Road closures block is ready.
+

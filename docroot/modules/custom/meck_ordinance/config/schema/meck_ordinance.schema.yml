@@ -1,0 +1,78 @@
+meck_ordinance.settings:
+  type: config_object
+  label: 'Ordinance settings'
+  mapping:
+    official_note:
+      type: string
+      label: 'Default official version note'
+    show_title:
+      type: boolean
+      label: 'Print the ordinance title as H1 inside the ordinance layout'
+
+block.settings.meck_ordinance_list:
+  type: block_settings
+  label: 'Ordinance list block'
+  mapping:
+    heading:
+      type: label
+      label: 'Heading'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    banner:
+      type: boolean
+      label: 'Show the title in a banner'
+    intro:
+      type: label
+      label: 'Intro text'
+    show_how:
+      type: boolean
+      label: 'Show How to read the code'
+    how_text:
+      type: label
+      label: 'How to read text'
+    show_official:
+      type: boolean
+      label: 'Show Official version note'
+    card_bar:
+      type: string
+      label: 'Card top bar color (1.1.10; only saved when not the default)'
+
+field.storage_settings.meck_ordinance_section:
+  type: mapping
+  label: 'Ordinance section storage settings'
+field.field_settings.meck_ordinance_section:
+  type: mapping
+  label: 'Ordinance section field settings'
+field.value.meck_ordinance_section:
+  type: mapping
+  label: 'Default value'
+  mapping:
+    level:
+      type: string
+    number:
+      type: string
+    heading:
+      type: label
+    body:
+      type: text
+    history:
+      type: text
+field.widget.settings.meck_ordinance_section_default:
+  type: mapping
+  label: 'Ordinance section widget settings'
+field.formatter.settings.meck_ordinance_layout:
+  type: mapping
+  label: 'Ordinance layout formatter settings'

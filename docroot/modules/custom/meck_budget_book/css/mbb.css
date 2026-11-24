@@ -1,0 +1,600 @@
+/**
+ * @file
+ * Meck budget book public pages (1.2.0; tables fit their column, 1.4.2). Same look as Budget at a glance.
+ * Contrast on white: text #1b1b1b 17.22:1, purple #211746 16.46:1, links
+ * #1a4480 9.62:1, meta #3d4551 9.68:1. Bars (County Look & Feel 2.4.3, in
+ * order): teal 5.31, purple 16.46, poppy red 3.87, dark grey 7.00, purple
+ * 50% tint 3.28. The teal, poppy red and grey 50% tints are under 3:1, so
+ * they carry a #211746 hatch, and every bar has its value as direct text.
+ * Poppy red is only a bar or accent color, never behind text. 2D, no
+ * outlines, Lato.
+ */
+/* Theme-independent roles (1.8.0): reset here so a nested copy never inherits
+   its parent's colors; a section group class cascades in through
+   --meck-section-*; a block's own pick is an inline --meck-block-*. */
+.mbb {
+  --meck-block-primary: var(--meck-section-primary, var(--meck-county-2020-purple, #211746));
+  --meck-block-bg: initial;
+  --meck-block-highlight: initial;
+  --meck-block-muted: #5d594d;
+  --mbb-purple: var(--meck-block-primary, #211746);
+  --mbb-link: #1a4480;
+  --mbb-ink: #1b1b1b;
+  --mbb-meta: #3d4551;
+  --mbb-line: #dfe1e2;
+  --mbb-head-bg: var(--meck-county-2020-faded-purple, #f5f5fa);
+  --mbb-zebra: #fafafc;
+  container: mbb / inline-size;
+  color: var(--mbb-ink);
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+.mbb a:not(.usa-button) { color: var(--mbb-link); text-decoration: underline; text-underline-offset: 2px; }
+.mbb a:not(.usa-button):hover { text-decoration-thickness: 2px; }
+.mbb a:focus-visible, .mbb button:focus-visible, .mbb input:focus-visible, .mbb select:focus-visible, .mbb [tabindex]:focus-visible { outline: 3px solid var(--mbb-link); outline-offset: 2px; }
+.mbb-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.mbb .mbb-h { margin: 2rem 0 .75rem; color: var(--mbb-purple); font-family: Lato, source-sans-pro, "Helvetica Neue", Arial, sans-serif; }
+:where(.mbb .mbb-h) { font-size: 1.6rem; line-height: 1.25; }
+:where(.mbb .mbb-section .mbb-section .mbb-h) { font-size: 1.25rem; }
+.mbb-eyebrow { margin: 0 0 .75rem; font-weight: 700; color: var(--mbb-meta); text-transform: uppercase; letter-spacing: .04em; font-size: .9rem; }
+.mbb-intro { max-width: none; font-size: var(--meck-type-body-size, 1.125rem); line-height: var(--meck-type-body-line-height, 1.5rem); }
+.mbb-empty, .mbb-note { color: var(--mbb-meta); max-width: none; }
+.mbb-back { margin-top: 2rem; }
+
+/* Banners: text on a light tint; the left bar is the accent. */
+.mbb-banner { display: flex; gap: .75rem; align-items: flex-start; margin: 0 0 1rem; padding: .75rem 1rem; border-left: 6px solid var(--meck-county-2020-teal, #00768a); background: #e6f3f5; border-radius: 12px; }
+.mbb-banner p { margin: 0; }
+.mbb-banner .fa-solid { margin-top: .2rem; color: var(--meck-county-2020-teal, #00768a); }
+.mbb-banner--draft { border-left-color: var(--meck-county-2020-purple, #211746); background: var(--meck-county-2020-faded-purple, #f5f5fa); }
+.mbb-banner--draft .fa-solid { color: var(--meck-county-2020-purple, #211746); }
+
+/* Year picker. */
+.mbb-picker { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: flex-end; margin: 0 0 1.5rem; padding: 1rem; background: var(--mbb-head-bg); border-radius: 12px; }
+.mbb-picker__field { display: flex; flex-direction: column; gap: .25rem; }
+.mbb-picker label { font-weight: 700; color: var(--mbb-purple); }
+.mbb-picker select { min-height: 44px; min-width: 12rem; padding: .5rem; font: inherit; color: var(--mbb-ink); background: #fff; border: 1px solid #565c65; border-radius: 4px; }
+.mbb-picker .usa-button { margin: 0; min-height: 44px; border-radius: 12px; }
+.mbb-picker__one { margin: 0; color: var(--mbb-meta); }
+
+/* On this page. */
+.mbb-toc { margin: 0 0 1.5rem; padding: 1rem 1.25rem; border: 1px solid var(--mbb-line); border-radius: 12px; }
+.mbb-toc__title { margin: 0 0 .5rem; font-weight: 700; color: var(--mbb-purple); }
+.mbb-toc ul { margin: 0; padding-left: 1.25rem; columns: 2 18rem; }
+.mbb-toc li { margin: 0 0 .25rem; }
+
+/* Bar chart: text label, decorative bar, text value. */
+.mbb-chart { margin: 0 0 1rem; padding: 1.25rem 1.375rem; background: #fff; border: 2px solid var(--mbb-line); border-radius: 12px; }
+.mbb-chart__title { margin: 0 0 .75rem; font-family: Lato, source-sans-pro, "Helvetica Neue", Arial, sans-serif; font-size: 1.15rem; font-weight: 700; color: var(--mbb-purple); }
+.mbb-bars { list-style: none; margin: 0; padding: 0; }
+.mbb-bar { display: grid; grid-template-columns: minmax(9rem, 16rem) minmax(0, 1fr) auto; gap: 0 .75rem; align-items: center; margin: 0; padding: 0; }
+.mbb-bar::before { content: none; }
+.mbb-bar__label { padding: .3rem 0; text-align: right; line-height: 1.25; }
+.mbb-bar__track { display: block; min-height: 2.25rem; border-left: 1px solid #565c65; display: flex; align-items: center; }
+.mbb-bar__fill { display: block; min-width: 4px; height: 22px; background-color: var(--mbb-fill, #00768a); }
+.mbb-bar__value { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mbb-bar--p1 { --mbb-fill: var(--meck-county-2020-teal, #00768a); }
+.mbb-bar--p2 { --mbb-fill: var(--meck-county-2020-purple, #211746); }
+.mbb-bar--p3 { --mbb-fill: var(--meck-county-2020-poppy-red, #ef3e3d); }
+.mbb-bar--p4 { --mbb-fill: var(--meck-county-2020-dark-grey, #5d594d); }
+.mbb-bar--p5 { --mbb-fill: #80bac4; }
+.mbb-bar--p6 { --mbb-fill: #908ba2; }
+.mbb-bar--p7 { --mbb-fill: #f79e9e; }
+.mbb-bar--p8 { --mbb-fill: #aeaca6; }
+.mbb-bar--p5, .mbb-bar--p7, .mbb-bar--p8 { background-image: repeating-linear-gradient(45deg, var(--meck-county-2020-purple, #211746) 0 2px, transparent 2px 6px); }
+.mbb-chart__note { margin: .75rem 0 0; font-size: .95rem; color: var(--mbb-meta); }
+
+/* Tables. */
+.mbb-table-wrap { overflow-x: auto; margin: 0 0 1.5rem; background: #fff; border: 1px solid var(--mbb-line); border-radius: 12px; }
+.mbb .mbb-table { width: 100%; margin: 0; font-size: .98rem; font-variant-numeric: tabular-nums; border: 0; border-collapse: collapse; }
+.mbb .mbb-table th, .mbb .mbb-table td { padding: .5625rem .875rem; text-align: left; vertical-align: top; color: var(--mbb-ink); background: transparent; border: 0; border-top: 1px solid var(--mbb-line); }
+.mbb .mbb-table thead th { color: var(--mbb-purple); font-weight: 700; background: var(--mbb-head-bg); border-top: 2px solid var(--mbb-purple); vertical-align: bottom; }
+.mbb .mbb-table tbody th { font-weight: 700; }
+.mbb .mbb-table tbody tr:nth-child(even) { background: var(--mbb-zebra); }
+.mbb .mbb-table .mbb-num { text-align: right; white-space: nowrap; }
+.mbb .mbb-table .mbb-row--group th { color: var(--mbb-purple); background: var(--mbb-head-bg); font-size: 1rem; }
+.mbb .mbb-table .mbb-row--subtotal th, .mbb .mbb-table .mbb-row--subtotal td { font-style: italic; font-weight: 700; }
+.mbb .mbb-table .mbb-row--total th, .mbb .mbb-table .mbb-row--total td { font-weight: 700; border-top: 2px solid var(--mbb-purple); }
+/* 1.4.1: adopted fee changes, laid out like the printed book. The item
+   and comments columns take the spare width and wrap; the four money
+   columns stay narrow, right aligned and on one line. */
+.mbb .mbb-table--fees th, .mbb .mbb-table--fees td { padding: .5rem .625rem; }
+.mbb .mbb-table--fees thead th.mbb-num { white-space: normal; }
+.mbb .mbb-table--fees .mbb-col--item { min-width: 11rem; width: 34%; overflow-wrap: anywhere; }
+.mbb .mbb-table--fees .mbb-col--note { min-width: 12rem; width: 30%; font-size: .92rem; color: var(--mbb-meta); hyphens: manual; }
+.mbb .mbb-table--fees tbody th.mbb-col--item { font-weight: 400; }
+.mbb .mbb-table .mbb-row--subgroup th { padding-left: .875rem; color: var(--mbb-ink); font-weight: 700; background: #fff; border-top: 1px solid var(--mbb-purple); }
+.mbb .mbb-table--fees tbody { border-top: 0; }
+.mbb-sort { display: inline-flex; gap: .375rem; align-items: center; padding: 0; font: inherit; font-weight: 700; color: inherit; text-align: inherit; background: none; border: 0; cursor: pointer; }
+.mbb-sort .fa-solid { font-size: .8em; }
+/* 1.5.3: wide tables (8+ columns, e.g. Staff summary by agency) fit a
+   1600px screen next to Contents: numeric headers may wrap ("FY2024" over
+   "FT"), cells are a little tighter, and the wrapper and table sit flush
+   with the heading (no theme margins or padding). */
+.mbb .mbb-table-wrap { margin-inline: 0; padding: 0; }
+.mbb .mbb-table-wrap > .mbb-table { margin: 0; }
+.mbb .mbb-table-wrap--wide .mbb-table { font-size: .9375rem; }
+.mbb .mbb-table-wrap--wide .mbb-table th, .mbb .mbb-table-wrap--wide .mbb-table td { padding: .375rem .5rem; }
+.mbb .mbb-table-wrap--wide .mbb-table thead th.mbb-num { white-space: normal; }
+.mbb .mbb-table-wrap--wide .mbb-table thead .mbb-sort { flex-wrap: wrap; justify-content: flex-end; text-align: right; }
+.mbb .mbb-table-wrap--wide .mbb-table tbody th { min-width: 9rem; }
+.mbb-footnotes { font-size: .95rem; color: var(--mbb-meta); }
+/* 1.5.4: banded header (Staff summary by agency): the year sits over its
+   FT, PT and LPT columns, so each number column only needs a short label
+   and fits next to Contents on 1280-pixel and wider screens. */
+.mbb .mbb-table-wrap--banded .mbb-table thead th { white-space: nowrap; }
+.mbb .mbb-table-wrap--banded .mbb-table thead .mbb-bands th { border-bottom: 0; }
+.mbb .mbb-table-wrap--banded .mbb-table thead th.mbb-band { text-align: center; border-left: 1px solid var(--mbb-line); }
+.mbb .mbb-table-wrap--banded .mbb-table thead tr + tr th { border-top: 1px solid var(--mbb-line); }
+.mbb .mbb-table-wrap--banded .mbb-table thead .mbb-sort { flex-wrap: nowrap; }
+.mbb .mbb-table-wrap--banded .mbb-table :is(th, td) { padding-left: .4375rem; padding-right: .4375rem; }
+.mbb .mbb-table-wrap--banded .mbb-table .mbb-band-start { border-left: 1px solid var(--mbb-line); }
+.mbb .mbb-table-wrap--banded .mbb-table tbody th, .mbb .mbb-table-wrap--banded .mbb-table tfoot th { min-width: 8rem; overflow-wrap: break-word; }
+.mbb .mbb-table-wrap--banded.is-stacked .mbb-table :is(th, td) { border-left: 0; }
+
+/* Link lists and chapter cards. */
+.mbb-linklist { margin: 0; padding-left: 1.25rem; columns: 2 18rem; }
+.mbb-linklist li { margin: 0 0 .375rem; break-inside: avoid; }
+.mbb-linklist--cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; padding: 0; list-style: none; columns: auto; }
+.mbb-linklist--cards li { margin: 0; }
+.mbb-linklist--cards a { display: flex; align-items: center; min-height: 4.5rem; padding: 1rem 1.25rem; font-weight: 700; border: 2px solid var(--mbb-line); border-radius: 12px; background: #fff; }
+.mbb-linklist--cards a:hover { border-color: var(--mbb-purple); }
+.mbb-filter { margin: 0 0 1rem; display: flex; flex-direction: column; gap: .25rem; max-width: 24rem; }
+.mbb-filter label { font-weight: 700; color: var(--mbb-purple); }
+.mbb-filter input { min-height: 44px; padding: .5rem; font: inherit; border: 1px solid #565c65; border-radius: 4px; }
+
+@container mbb (max-width: 40rem) {
+  .mbb-bar { grid-template-columns: minmax(0, 1fr) auto; }
+  .mbb-bar__label { grid-column: 1 / -1; padding: .5rem 0 .125rem; text-align: left; font-weight: 700; }
+  .mbb-bar__track { min-height: 0; border-left: 0; }
+  .mbb-chart { padding: 1rem .875rem; }
+  .mbb-picker { flex-direction: column; align-items: stretch; }
+  .mbb-picker select { min-width: 0; }
+}
+/* Stacked cards: each row is a card with the column name beside each
+   value; no sorting. 1.4.2: a table turns into cards whenever it does not
+   fit its column, not only on phones. js/mbb-fit.js measures each table's
+   narrowest table width and adds is-stacked to the wrapper when the column
+   is narrower (the meck theme's book column next to Contents is about
+   625px). Every table is cards in a column under 36rem. Without
+   JavaScript, wider tables use fixed breakpoints by column count. */
+@container mbb (max-width: 36rem) {
+  .mbb .mbb-table-wrap { overflow: visible; background: none; border: 0; border-radius: 0; }
+  .mbb .mbb-table-wrap .mbb-table, .mbb .mbb-table-wrap .mbb-table tbody, .mbb .mbb-table-wrap .mbb-table tfoot, .mbb .mbb-table-wrap .mbb-table tr, .mbb .mbb-table-wrap .mbb-table th, .mbb .mbb-table-wrap .mbb-table td { display: block; width: 100%; box-sizing: border-box; }
+  .mbb .mbb-table-wrap .mbb-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+  .mbb .mbb-table-wrap .mbb-table tr, .mbb .mbb-table-wrap .mbb-table tbody tr:nth-child(even) { margin: 0 0 .5rem; overflow: hidden; background: #fff; border: 1px solid #737373; border-radius: 12px; }
+  .mbb .mbb-table-wrap .mbb-table .mbb-row--group { border: 0; background: none; }
+  .mbb .mbb-table-wrap .mbb-table .mbb-row--group th { padding: .75rem 0 .25rem; background: none; border: 0; }
+  .mbb .mbb-table-wrap .mbb-table tbody th, .mbb .mbb-table-wrap .mbb-table tfoot th { padding: .5rem .75rem; color: var(--mbb-purple); background: var(--mbb-head-bg); border-top: 0; }
+  .mbb .mbb-table-wrap .mbb-table .mbb-row--total th { color: #fff; background: var(--mbb-purple); }
+  .mbb .mbb-table-wrap .mbb-table td { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem .75rem; text-align: right; white-space: normal; border-top: 1px solid var(--mbb-line); }
+  .mbb .mbb-table-wrap .mbb-table td::before { content: attr(data-label); content: attr(data-label) / ""; font-weight: 700; text-align: left; color: var(--mbb-purple); }
+  .mbb .mbb-table-wrap .mbb-table td:empty { display: none; }
+  .mbb .mbb-table-wrap .mbb-table .mbb-num { white-space: normal; }
+  .mbb .mbb-table-wrap .mbb-table .mbb-row--subgroup { border: 0; background: none; }
+  .mbb .mbb-table-wrap .mbb-table .mbb-row--subgroup th { padding: .375rem 0 .25rem; font-size: .95rem; color: var(--mbb-ink); background: none; border: 0; }
+  .mbb .mbb-table-wrap .mbb-table--fees .mbb-row--group th { padding-top: 1rem; font-size: 1.125rem; border-bottom: 2px solid var(--mbb-purple); margin-bottom: .25rem; }
+  .mbb .mbb-table-wrap .mbb-table--fees .mbb-col--item, .mbb .mbb-table-wrap .mbb-table--fees .mbb-col--note { width: 100%; min-width: 0; }
+  .mbb .mbb-table-wrap .mbb-table--fees tbody th.mbb-col--item { font-weight: 700; }
+  .mbb .mbb-table-wrap .mbb-table td.mbb-col--note:not(:empty) { display: block; text-align: left; color: var(--mbb-ink); hyphens: manual; }
+  .mbb .mbb-table-wrap .mbb-table td.mbb-col--note::before { display: block; margin: 0 0 .125rem; }
+  .mbb .mbb-table-wrap .mbb-sort { display: none; }
+  .mbb .mbb-table-wrap .mbb-sort-label { display: inline !important; }
+}
+.mbb .mbb-table-wrap.is-stacked { overflow: visible; background: none; border: 0; border-radius: 0; }
+.mbb .mbb-table-wrap.is-stacked .mbb-table, .mbb .mbb-table-wrap.is-stacked .mbb-table tbody, .mbb .mbb-table-wrap.is-stacked .mbb-table tfoot, .mbb .mbb-table-wrap.is-stacked .mbb-table tr, .mbb .mbb-table-wrap.is-stacked .mbb-table th, .mbb .mbb-table-wrap.is-stacked .mbb-table td { display: block; width: 100%; box-sizing: border-box; }
+.mbb .mbb-table-wrap.is-stacked .mbb-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.mbb .mbb-table-wrap.is-stacked .mbb-table tr, .mbb .mbb-table-wrap.is-stacked .mbb-table tbody tr:nth-child(even) { margin: 0 0 .5rem; overflow: hidden; background: #fff; border: 1px solid #737373; border-radius: 12px; }
+.mbb .mbb-table-wrap.is-stacked .mbb-table .mbb-row--group { border: 0; background: none; }
+.mbb .mbb-table-wrap.is-stacked .mbb-table .mbb-row--group th { padding: .75rem 0 .25rem; background: none; border: 0; }
+.mbb .mbb-table-wrap.is-stacked .mbb-table tbody th, .mbb .mbb-table-wrap.is-stacked .mbb-table tfoot th { padding: .5rem .75rem; color: var(--mbb-purple); background: var(--mbb-head-bg); border-top: 0; }
+.mbb .mbb-table-wrap.is-stacked .mbb-table .mbb-row--total th { color: #fff; background: var(--mbb-purple); }
+.mbb .mbb-table-wrap.is-stacked .mbb-table td { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem .75rem; text-align: right; white-space: normal; border-top: 1px solid var(--mbb-line); }
+.mbb .mbb-table-wrap.is-stacked .mbb-table td::before { content: attr(data-label); content: attr(data-label) / ""; font-weight: 700; text-align: left; color: var(--mbb-purple); }
+.mbb .mbb-table-wrap.is-stacked .mbb-table td:empty { display: none; }
+.mbb .mbb-table-wrap.is-stacked .mbb-table .mbb-num { white-space: normal; }
+.mbb .mbb-table-wrap.is-stacked .mbb-table .mbb-row--subgroup { border: 0; background: none; }
+.mbb .mbb-table-wrap.is-stacked .mbb-table .mbb-row--subgroup th { padding: .375rem 0 .25rem; font-size: .95rem; color: var(--mbb-ink); background: none; border: 0; }
+.mbb .mbb-table-wrap.is-stacked .mbb-table--fees .mbb-row--group th { padding-top: 1rem; font-size: 1.125rem; border-bottom: 2px solid var(--mbb-purple); margin-bottom: .25rem; }
+.mbb .mbb-table-wrap.is-stacked .mbb-table--fees .mbb-col--item, .mbb .mbb-table-wrap.is-stacked .mbb-table--fees .mbb-col--note { width: 100%; min-width: 0; }
+.mbb .mbb-table-wrap.is-stacked .mbb-table--fees tbody th.mbb-col--item { font-weight: 700; }
+.mbb .mbb-table-wrap.is-stacked .mbb-table td.mbb-col--note:not(:empty) { display: block; text-align: left; color: var(--mbb-ink); hyphens: manual; }
+.mbb .mbb-table-wrap.is-stacked .mbb-table td.mbb-col--note::before { display: block; margin: 0 0 .125rem; }
+.mbb .mbb-table-wrap.is-stacked .mbb-sort { display: none; }
+.mbb .mbb-table-wrap.is-stacked .mbb-sort-label { display: inline !important; }
+@container mbb (max-width: 40rem) {
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) { overflow: visible; background: none; border: 0; border-radius: 0; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-table, :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-table tbody, :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-table tfoot, :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-table tr, :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-table th, :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-table td { display: block; width: 100%; box-sizing: border-box; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-table tr, :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-table tbody tr:nth-child(even) { margin: 0 0 .5rem; overflow: hidden; background: #fff; border: 1px solid #737373; border-radius: 12px; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-table .mbb-row--group { border: 0; background: none; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-table .mbb-row--group th { padding: .75rem 0 .25rem; background: none; border: 0; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-table tbody th, :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-table tfoot th { padding: .5rem .75rem; color: var(--mbb-purple); background: var(--mbb-head-bg); border-top: 0; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-table .mbb-row--total th { color: #fff; background: var(--mbb-purple); }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-table td { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem .75rem; text-align: right; white-space: normal; border-top: 1px solid var(--mbb-line); }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-table td::before { content: attr(data-label); content: attr(data-label) / ""; font-weight: 700; text-align: left; color: var(--mbb-purple); }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-table td:empty { display: none; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-table .mbb-num { white-space: normal; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-table .mbb-row--subgroup { border: 0; background: none; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-table .mbb-row--subgroup th { padding: .375rem 0 .25rem; font-size: .95rem; color: var(--mbb-ink); background: none; border: 0; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-table--fees .mbb-row--group th { padding-top: 1rem; font-size: 1.125rem; border-bottom: 2px solid var(--mbb-purple); margin-bottom: .25rem; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-table--fees .mbb-col--item, :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-table--fees .mbb-col--note { width: 100%; min-width: 0; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-table--fees tbody th.mbb-col--item { font-weight: 700; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-table td.mbb-col--note:not(:empty) { display: block; text-align: left; color: var(--mbb-ink); hyphens: manual; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-table td.mbb-col--note::before { display: block; margin: 0 0 .125rem; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-sort { display: none; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c4) .mbb-sort-label { display: inline !important; }
+}
+@container mbb (max-width: 48rem) {
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) { overflow: visible; background: none; border: 0; border-radius: 0; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-table, :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-table tbody, :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-table tfoot, :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-table tr, :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-table th, :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-table td { display: block; width: 100%; box-sizing: border-box; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-table tr, :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-table tbody tr:nth-child(even) { margin: 0 0 .5rem; overflow: hidden; background: #fff; border: 1px solid #737373; border-radius: 12px; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-table .mbb-row--group { border: 0; background: none; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-table .mbb-row--group th { padding: .75rem 0 .25rem; background: none; border: 0; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-table tbody th, :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-table tfoot th { padding: .5rem .75rem; color: var(--mbb-purple); background: var(--mbb-head-bg); border-top: 0; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-table .mbb-row--total th { color: #fff; background: var(--mbb-purple); }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-table td { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem .75rem; text-align: right; white-space: normal; border-top: 1px solid var(--mbb-line); }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-table td::before { content: attr(data-label); content: attr(data-label) / ""; font-weight: 700; text-align: left; color: var(--mbb-purple); }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-table td:empty { display: none; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-table .mbb-num { white-space: normal; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-table .mbb-row--subgroup { border: 0; background: none; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-table .mbb-row--subgroup th { padding: .375rem 0 .25rem; font-size: .95rem; color: var(--mbb-ink); background: none; border: 0; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-table--fees .mbb-row--group th { padding-top: 1rem; font-size: 1.125rem; border-bottom: 2px solid var(--mbb-purple); margin-bottom: .25rem; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-table--fees .mbb-col--item, :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-table--fees .mbb-col--note { width: 100%; min-width: 0; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-table--fees tbody th.mbb-col--item { font-weight: 700; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-table td.mbb-col--note:not(:empty) { display: block; text-align: left; color: var(--mbb-ink); hyphens: manual; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-table td.mbb-col--note::before { display: block; margin: 0 0 .125rem; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-sort { display: none; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c5, .mbb-table-wrap--fees) .mbb-sort-label { display: inline !important; }
+}
+@container mbb (max-width: 62rem) {
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) { overflow: visible; background: none; border: 0; border-radius: 0; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-table, :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-table tbody, :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-table tfoot, :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-table tr, :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-table th, :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-table td { display: block; width: 100%; box-sizing: border-box; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-table tr, :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-table tbody tr:nth-child(even) { margin: 0 0 .5rem; overflow: hidden; background: #fff; border: 1px solid #737373; border-radius: 12px; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-table .mbb-row--group { border: 0; background: none; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-table .mbb-row--group th { padding: .75rem 0 .25rem; background: none; border: 0; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-table tbody th, :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-table tfoot th { padding: .5rem .75rem; color: var(--mbb-purple); background: var(--mbb-head-bg); border-top: 0; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-table .mbb-row--total th { color: #fff; background: var(--mbb-purple); }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-table td { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem .75rem; text-align: right; white-space: normal; border-top: 1px solid var(--mbb-line); }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-table td::before { content: attr(data-label); content: attr(data-label) / ""; font-weight: 700; text-align: left; color: var(--mbb-purple); }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-table td:empty { display: none; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-table .mbb-num { white-space: normal; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-table .mbb-row--subgroup { border: 0; background: none; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-table .mbb-row--subgroup th { padding: .375rem 0 .25rem; font-size: .95rem; color: var(--mbb-ink); background: none; border: 0; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-table--fees .mbb-row--group th { padding-top: 1rem; font-size: 1.125rem; border-bottom: 2px solid var(--mbb-purple); margin-bottom: .25rem; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-table--fees .mbb-col--item, :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-table--fees .mbb-col--note { width: 100%; min-width: 0; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-table--fees tbody th.mbb-col--item { font-weight: 700; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-table td.mbb-col--note:not(:empty) { display: block; text-align: left; color: var(--mbb-ink); hyphens: manual; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-table td.mbb-col--note::before { display: block; margin: 0 0 .125rem; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-sort { display: none; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap:is(.mbb-table-wrap--c6, .mbb-table-wrap--c7) .mbb-sort-label { display: inline !important; }
+}
+@container mbb (max-width: 90rem) {
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide { overflow: visible; background: none; border: 0; border-radius: 0; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-table, :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-table tbody, :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-table tfoot, :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-table tr, :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-table th, :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-table td { display: block; width: 100%; box-sizing: border-box; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-table tr, :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-table tbody tr:nth-child(even) { margin: 0 0 .5rem; overflow: hidden; background: #fff; border: 1px solid #737373; border-radius: 12px; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-table .mbb-row--group { border: 0; background: none; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-table .mbb-row--group th { padding: .75rem 0 .25rem; background: none; border: 0; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-table tbody th, :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-table tfoot th { padding: .5rem .75rem; color: var(--mbb-purple); background: var(--mbb-head-bg); border-top: 0; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-table .mbb-row--total th { color: #fff; background: var(--mbb-purple); }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-table td { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem .75rem; text-align: right; white-space: normal; border-top: 1px solid var(--mbb-line); }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-table td::before { content: attr(data-label); content: attr(data-label) / ""; font-weight: 700; text-align: left; color: var(--mbb-purple); }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-table td:empty { display: none; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-table .mbb-num { white-space: normal; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-table .mbb-row--subgroup { border: 0; background: none; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-table .mbb-row--subgroup th { padding: .375rem 0 .25rem; font-size: .95rem; color: var(--mbb-ink); background: none; border: 0; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-table--fees .mbb-row--group th { padding-top: 1rem; font-size: 1.125rem; border-bottom: 2px solid var(--mbb-purple); margin-bottom: .25rem; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-table--fees .mbb-col--item, :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-table--fees .mbb-col--note { width: 100%; min-width: 0; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-table--fees tbody th.mbb-col--item { font-weight: 700; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-table td.mbb-col--note:not(:empty) { display: block; text-align: left; color: var(--mbb-ink); hyphens: manual; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-table td.mbb-col--note::before { display: block; margin: 0 0 .125rem; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-sort { display: none; }
+  :root:not(.mbb-fit) .mbb .mbb-table-wrap.mbb-table-wrap--wide .mbb-sort-label { display: inline !important; }
+}
+.mbb-sort-label { display: none; }
+@media (forced-colors: active) {
+  .mbb-bar__fill { forced-color-adjust: none; border: 1px solid CanvasText; }
+}
+@media print {
+  .mbb-picker, .mbb-filter, .mbb-toc { display: none; }
+  .mbb-table-wrap { overflow: visible; }
+}
+.mbb-banner--missing { border-left-color: var(--meck-county-2020-dark-grey, #5d594d); background: #f4f3f1; }
+.mbb-banner--missing .fa-solid { color: var(--meck-county-2020-dark-grey, #5d594d); }
+
+/* ===== 1.1.0: page wrap, agency jump, agency cards, chapter Contents nav ===== */
+/* Sticky header clearance (1.1.1). --mbb-header-h is the height of the
+   meck theme's fixed header once it sticks, including the round logo that
+   hangs below the bar: phones and tablets (under 64em) bar 74px, logo to
+   90px; desktop bar 87px, logo to 150px (measured on mecknc.gov, Nov. 2,
+   2026). Override --mbb-header-h on another theme if needed. The admin
+   toolbar offset that Drupal publishes is added on top. */
+:root{--mbb-gutter:1rem;--mbb-header-h:7.5rem;--mbb-sticky-top:calc(var(--mbb-header-h) + var(--drupal-displace-offset-top,0px))}
+@media (min-width:64em){:root{--mbb-gutter:54px;--mbb-header-h:9.5rem}}
+@media (min-width:87.5em){:root{--mbb-gutter:68px}}
+.mbb-wrap{max-width:87.5rem;margin-left:auto;margin-right:auto;padding:1.5rem var(--mbb-gutter) 2rem}
+.grid-container .mbb-wrap,.mbb-wrap .mbb-wrap{max-width:none;padding-left:0;padding-right:0}
+.mbb-title{margin:0 0 .25rem}
+/* Jump to an agency (ARIA 1.2 combobox, enhances a GET form with a native select) */
+.mbb-jump{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.75rem 1rem;background:var(--meck-county-2020-faded-purple, #f5f5fa);border:2px solid #dfe1e2;border-radius:12px;padding:1rem 1.25rem;margin:0 0 1.5rem}
+.mbb-jump__field{position:relative;flex:0 1 16rem;max-width:20rem;min-width:0} /* 1.6.1: smaller, room for Full approved budget */
+.mbb-jump__field select{max-width:100%;min-width:0;box-sizing:border-box} /* 1.4.2: no-JS select fits a phone */
+.mbb-jump label{display:block;font-weight:700;margin:0 0 .375rem;color:#1b1b1b}
+.mbb-jump__hint{display:block;font-weight:400;font-size:.9rem;color:#3d4551}
+.mbb-jump__box{display:flex;align-items:center;background:#fff;border:2px solid #565c65;border-radius:12px;padding:0 .5rem 0 .875rem;min-height:2.75rem}
+.mbb-jump__box:focus-within{outline:.25rem solid #2491ff;outline-offset:2px}
+.mbb-jump__box .fa-solid{color:var(--meck-block-muted, #5d594d);flex:none}
+.mbb-jump__box input{flex:1;min-width:0;border:0;font:inherit;padding:.5rem .625rem;background:transparent;outline:0}
+.mbb-jump__box button{border:0;background:none;color:var(--meck-county-2020-purple, #211746);padding:.5rem;cursor:pointer;border-radius:8px}
+.mbb-jump .usa-button{margin:0}
+.mbb-jump__list{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);margin:0;padding:.375rem;list-style:none;background:#fff;border:2px solid #565c65;border-radius:12px;box-shadow:0 8px 24px rgba(33,23,70,.18);max-height:20rem;overflow:auto}
+.mbb-jump__list li{display:flex;justify-content:space-between;gap:1rem;padding:.55rem .75rem;border-radius:8px;cursor:pointer}
+.mbb-jump__list li small{color:#3d4551;white-space:nowrap;font-size:.88rem}
+.mbb-jump__list li[aria-selected=true]{background:var(--meck-county-2020-purple, #211746);color:#fff;outline:2px solid var(--meck-county-2020-purple, #211746)}.mbb-jump__list li[aria-selected=true] small{color:#fff}
+.mbb-jump__list mark{background:none;color:inherit;font-weight:700;text-decoration:underline}
+.mbb-jump__status{flex-basis:100%;margin:0;font-size:.9rem;color:#3d4551}
+.mbb-jump__nav{display:flex;gap:.5rem 1.25rem;flex-wrap:wrap;margin-left:auto;font-size:.95rem}
+.mbb-jump__nav a{display:inline-flex;gap:.375rem;align-items:center}
+/* Previous and next agency (1.1.4): slim outline buttons. They look compact
+   but keep a 44px touch target; text is purple on white (contrast 15.6:1). */
+.mbb-jump__nav{gap:.5rem;align-items:center}
+.mbb-wrap .mbb-jump__nav .usa-button.mbb-pn,.mbb-jump__nav .mbb-pn{display:inline-flex;align-items:center;gap:.4rem;width:auto;margin:0;min-height:44px;padding:.35rem .8rem;font:700 .875rem/1.2 Lato,sans-serif;border:0;border-radius:12px;background:#fff;color:var(--meck-county-2020-purple, #211746);box-shadow:inset 0 0 0 2px var(--meck-county-2020-purple, #211746);text-decoration:none;text-transform:none;letter-spacing:normal}
+.mbb-wrap .mbb-jump__nav .usa-button.mbb-pn:hover,.mbb-jump__nav .mbb-pn:hover{background:var(--meck-county-2020-faded-purple, #f5f5fa);color:var(--meck-county-2020-purple, #211746);box-shadow:inset 0 0 0 3px var(--meck-county-2020-purple, #211746);text-decoration:underline}
+.mbb-wrap .mbb-jump__nav .usa-button.mbb-pn:focus,.mbb-jump__nav .mbb-pn:focus-visible{outline:.25rem solid #2491ff;outline-offset:2px}
+.mbb-pn .fa-solid{font-size:.75em}
+@media (forced-colors:active){.mbb-jump__nav .mbb-pn{border:2px solid ButtonText}}
+.mbb-jump select{font:inherit;padding:.6rem .75rem;border:2px solid #565c65;border-radius:12px;background:#fff;min-width:0;width:100%}
+/* 1.6.1: Full approved budget, an outline button beside Go (agency pages). */
+.mbb-wrap .mbb-jump .usa-button.mbb-jump__book,.mbb-jump .mbb-jump__book{display:inline-flex;align-items:center;gap:.4rem;width:auto;margin:0;min-height:44px;padding:.5rem 1rem;font:700 .95rem/1.2 Lato,sans-serif;border:0;border-radius:12px;background:#fff;color:var(--meck-county-2020-purple, #211746);box-shadow:inset 0 0 0 2px var(--meck-county-2020-purple, #211746);text-decoration:none;text-transform:none;letter-spacing:normal;white-space:nowrap}
+.mbb-wrap .mbb-jump .usa-button.mbb-jump__book:hover,.mbb-jump .mbb-jump__book:hover{background:var(--meck-county-2020-faded-purple, #f5f5fa);color:var(--meck-county-2020-purple, #211746);box-shadow:inset 0 0 0 3px var(--meck-county-2020-purple, #211746);text-decoration:underline}
+.mbb-wrap .mbb-jump .usa-button.mbb-jump__book:focus,.mbb-jump .mbb-jump__book:focus-visible{outline:.25rem solid #2491ff;outline-offset:2px}
+@media (forced-colors:active){.mbb-jump .mbb-jump__book{border:2px solid ButtonText}}
+/* Agency card grid (landing) */
+.mbb-agrid__tools{display:flex;flex-wrap:wrap;gap:1rem 1.5rem;align-items:flex-end;margin:0 0 1rem}
+.mbb-agrid__tools[hidden]{display:none}
+.mbb-agrid__tools .mbb-filter{margin:0}
+.mbb-agrid__tools label{display:block;font-weight:700;margin-bottom:.375rem}
+.mbb-agrid__tools input[type=search]{font:inherit;padding:.6rem .875rem;border:2px solid #565c65;border-radius:12px;width:22rem;max-width:100%}
+/* Sort toggle (1.1.2): usa-button outline buttons, 12px corners. The pressed
+   button is filled purple AND shows a check mark and a thicker underline, so
+   the state does not rely on color alone. */
+.mbb-seg{display:flex;flex-wrap:wrap;gap:.5rem}
+.mbb-wrap .mbb-seg .usa-button.mbb-seg__btn,.mbb-seg .mbb-seg__btn{display:inline-flex;align-items:center;gap:.4rem;margin:0;width:auto;min-height:44px;font:700 .95rem/1.2 Lato,sans-serif;padding:.6rem 1rem;border:0;border-radius:12px;background:#fff;color:var(--meck-county-2020-purple, #211746);box-shadow:inset 0 0 0 2px var(--meck-county-2020-purple, #211746);cursor:pointer;text-decoration:none;text-transform:none;letter-spacing:normal}
+.mbb-wrap .mbb-seg .usa-button.mbb-seg__btn:hover,.mbb-seg .mbb-seg__btn:hover{background:var(--meck-county-2020-faded-purple, #f5f5fa);color:var(--meck-county-2020-purple, #211746);box-shadow:inset 0 0 0 3px var(--meck-county-2020-purple, #211746)}
+.mbb-wrap .mbb-seg .usa-button.mbb-seg__btn[aria-pressed=true],.mbb-seg .mbb-seg__btn[aria-pressed=true]{background:var(--meck-county-2020-purple, #211746);color:#fff;box-shadow:inset 0 0 0 2px var(--meck-county-2020-purple, #211746);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.25em}
+.mbb-seg__on{display:none}
+.mbb-seg__btn[aria-pressed=true] .mbb-seg__on{display:inline-block}
+.mbb-wrap .mbb-seg .usa-button.mbb-seg__btn:focus,.mbb-seg .mbb-seg__btn:focus,.mbb-seg .mbb-seg__btn:focus-visible{outline:.25rem solid #2491ff;outline-offset:2px}
+@media (forced-colors:active){.mbb-seg__btn[aria-pressed=true]{border:3px solid ButtonText}}
+.mbb-agrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(16.5rem,1fr));gap:1rem}
+.mbb-agrid li{margin:0;padding:0}.mbb-agrid li::before{content:none}
+.mbb-acard{position:relative;display:flex;flex-direction:column;gap:.25rem;height:100%;border:2px solid #dfe1e2;border-radius:12px;padding:1rem 1.125rem;background:#fff}
+.mbb-acard:hover{border-color:var(--meck-county-2020-purple, #211746)}
+.mbb-acard:focus-within{outline:.25rem solid #2491ff;outline-offset:2px}
+.mbb-acard__h{font-size:1.05rem;margin:0 0 .25rem;line-height:1.3}
+.mbb-acard__h a{color:var(--meck-county-2020-purple, #211746);text-decoration:none}.mbb-acard__h a::after{content:"";position:absolute;inset:0;border-radius:12px}
+.mbb-acard__h a:hover{text-decoration:underline}
+.mbb-acard .amt{font:700 1.25rem/1.2 "Merriweather Web",Georgia,serif;color:var(--meck-county-2020-purple, #211746)}
+.mbb-acard .meta{font-size:.92rem;color:#3d4551;margin:0}
+.mbb-acard .bar{display:block;height:6px;background:#eceaf2;border-radius:3px;margin-top:auto;position:relative;overflow:hidden}
+.mbb-acard .bar span{position:absolute;inset:0 auto 0 0;background:var(--meck-county-2020-teal, #00768a)}
+.mbb-agroup{margin:1.5rem 0 .75rem;font-size:1.15rem;display:flex;gap:.5rem;align-items:center}
+/* Departments, then Non-departmental (1.1.4) */
+.mbb-agencies__part{margin-top:1.5rem}
+.mbb-agencies__part+.mbb-agencies__part{margin-top:2.5rem;padding-top:1.5rem;border-top:2px solid #dfe1e2}
+.mbb-agencies__ph{font-size:1.6rem;font-weight:700;margin:0 0 .75rem;color:var(--meck-county-2020-purple, #211746)}
+.mbb-agencies__n{font-weight:400;color:#3d4551}
+/* In-page targets (#agencies, chapter sections, focus-area groups, the
+   agency jump box and every heading) land below the sticky header. */
+.mbb-wrap [id],.mbb-wrap h2,.mbb-wrap h3,.mbb-wrap h4,.mbb-section{scroll-margin-top:calc(max(var(--mbb-sticky-top),var(--mbb-top,0px),var(--mbb-hdr,0px)) + 1rem)}
+@media (max-width:40em){.mbb-jump{padding:.875rem;gap:.75rem}.mbb-jump .mbb-jump__book{padding:.5rem .875rem}.mbb-jump__field{flex-basis:100%;max-width:none}.mbb-jump__nav{margin-left:0}.mbb-agrid{grid-template-columns:1fr}.mbb-agrid__tools input[type=search]{width:100%}}
+.mbb-wrap--nav{max-width:87.5rem}
+.mbb-jump__box button:focus{outline:.25rem solid #2491ff;outline-offset:2px}
+.mbb-agrid-flatwrap{margin-top:1rem}.mbb-agrid-flatwrap[hidden]{display:none}
+.mbb-agrid__count{flex-basis:100%;margin:0;font-size:.95rem;color:#3d4551}
+.mbb-agrid__sortlabel{display:block;font-weight:700;margin-bottom:.375rem}
+.mbb-agrid__none{margin:1rem 0;font-style:italic}
+.mbb-agroup .fa-solid{color:var(--meck-county-2020-purple, #211746)}
+.mbb-chapters+.mbb-agencies,.mbb-links+.mbb-agencies{margin-top:2rem}
+@media print{.mbb__side,.mbb__scrim,.mbb__mbar,.mbb-jump,.mbb-agrid__tools,.mbb__totop,.mbb__totop-wrap{display:none!important}.mbb__layout{display:block}}
+.mbb-agrid li[hidden],.mbb-agrid[hidden],[data-group][hidden]{display:none}
+/* The meck theme draws outline buttons in red; budget navigation controls
+   use the purple outline from the mockups (poppy stays an accent). */
+.mbb-wrap .usa-button.usa-button--outline{color:var(--meck-county-2020-purple, #211746);background:#fff;box-shadow:inset 0 0 0 2px var(--meck-county-2020-purple, #211746)}
+.mbb-wrap .usa-button.usa-button--outline:hover{background:var(--meck-county-2020-faded-purple, #f5f5fa);color:var(--meck-county-2020-purple, #211746)}
+
+/* ===== 1.1.6: Contents nav, the meck_ordinance 1.1.6 pattern =====
+   Same markup, sizes, colors, breakpoint (900px), sticky offsets and panel
+   as meck_ordinance's Contents, with an mbb prefix:
+   - Wider than 900px: a 300px sticky sidebar (2px #dfe1e2 border, 12px
+     corners) beside the content, below the page heading.
+   - 900px and narrower: a Contents bar between the page heading and the
+     content that sticks to the top of the screen, or just under a site
+     header or toolbar that is fixed or sticky at that moment (js/mbb-nav.js
+     measures it into --mbb-top), and opens Contents as a card over the page
+     (10vh from the top, 80vh tall) with a dimmed backdrop.
+   - Until js/mbb-nav.js runs (it puts mbb-js on <html>), and without
+     JavaScript, the bar is hidden and the full Contents list shows in the
+     page above the content, every list open. */
+.mbb-wrap--nav{max-width:87.5rem;container-type:normal}
+/* Container queries run on the heading block and the content column, not
+   the page wrapper, so nothing between the sticky bar or the fixed panel
+   and the viewport is a query container (1.1.6). */
+.mbb-wrap--nav .mbb__head,.mbb-wrap--nav .mbb__main{container:mbb / inline-size}
+.mbb-wrap--nav *,.mbb-wrap--nav *::before,.mbb-wrap--nav *::after{box-sizing:border-box}
+.mbb .fa-solid{line-height:1}
+/* The nav takes the theme's line height, like meck_ordinance; budget
+   content keeps its own. */
+.mbb-wrap--nav{line-height:inherit}
+.mbb-wrap--nav .mbb__head,.mbb-wrap--nav .mbb__main{line-height:1.5}
+.mbb__layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:40px;align-items:start;margin-top:22px}
+.mbb__layout>*,.mbb__main{min-width:0}
+.mbb__side{position:sticky;top:var(--mbb-sticky-top);max-height:calc(100vh - var(--mbb-sticky-top) - 16px);overflow:auto;background:#fff;border:2px solid #dfe1e2;border-radius:12px;padding:16px 0 12px;overflow-wrap:anywhere}
+.mbb__side-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mbb__side-hd h2{flex:1 1 auto}
+.mbb__close{display:none}
+.mbb__scrim{display:none}
+.mbb .mbb__side h2{font-size:1rem;margin:0 16px 8px;display:flex;gap:8px;align-items:center}
+.mbb__side ul{list-style:none;margin:0;padding:0;font-size:.95rem}
+.mbb__side ul[hidden]{display:none}
+.mbb__side li{margin:0;padding:0}.mbb__side li::before{content:none}
+.mbb__tart{border-top:1px solid #dfe1e2}.mbb__tart:first-child{border-top:0}
+.mbb__tog{display:flex;align-items:flex-start;gap:6px;width:100%;margin:0;text-align:left;background:none;border:0;border-left:4px solid transparent;border-radius:0;font:inherit;font-weight:700;font-size:.95rem;color:var(--meck-county-2020-purple, #211746);padding:8px 14px;cursor:pointer;line-height:1.35;text-transform:none;letter-spacing:normal}
+.mbb__tog .fa-solid,.mbb__tico{flex:none;width:.625em;text-align:center}
+.mbb__tog .fa-solid{margin-top:4px;transition:transform .15s}
+.mbb__tog[aria-expanded=true] .fa-solid{transform:rotate(90deg)}
+.mbb__tog.is-cur{border-left-color:var(--meck-county-2020-poppy-red, #ef3e3d);background:var(--meck-county-2020-faded-purple, #f5f5fa)}
+.mbb .mbb__side a{display:block;padding:5px 14px 5px 34px;text-decoration:none;color:#1b1b1b;border-left:4px solid transparent;line-height:1.35}
+.mbb .mbb__side a:hover{text-decoration:underline}
+.mbb .mbb__side a.mbb__tlink{display:flex;align-items:flex-start;gap:6px;font-weight:700;font-size:.95rem;color:var(--meck-block-primary, #211746);padding:8px 14px;line-height:1.35}
+.mbb .mbb__side a.is-on,.mbb .mbb__side a[aria-current=page]{border-left-color:var(--meck-county-2020-poppy-red, #ef3e3d);font-weight:700;color:var(--meck-block-primary, #211746);background:var(--meck-county-2020-faded-purple, #f5f5fa)}
+/* 1.1.7: Budget at a glance in the nav layout. Its key figures start
+   where a chapter's first section does. */
+.mbb__main > .mbbsc:first-child{margin-top:0}
+/* Agencies sub-sections (content-driven third level): the sub-section
+   toggle starts where the chapter's links do, and its links start under
+   the sub-section's title. */
+.mbb__tog--sub{padding:5px 14px 5px 30px;font-size:inherit}
+.mbb .mbb__side .mbb__grp a{padding-left:calc(34px + .625em + 6px)}
+.mbb__side :focus-visible{outline:.25rem solid #2491ff;outline-offset:-.25rem}
+.mbb__mbar{display:none}
+.mbb-lock{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.mbb__tog .fa-solid{transition:none}}
+@media (max-width:900px){
+  .mbb__layout{grid-template-columns:minmax(0,1fr);gap:0}
+  .mbb__side{position:static;max-height:none;margin:0 0 16px}
+  .mbb-js .mbb__side{display:none}
+  .mbb-js .mbb__side.is-open{display:block;position:fixed;z-index:1001;left:12px;right:12px;top:10vh;max-height:80vh;overflow:auto;overscroll-behavior:contain;margin:0;padding:0 0 12px;box-shadow:0 10px 32px rgba(0,0,0,.3)}
+  .mbb__side.is-open .mbb__side-hd{position:sticky;top:0;z-index:1;background:#fff;border-bottom:1px solid #dfe1e2;padding:10px 12px 10px 0;margin:0 0 6px}
+  .mbb .mbb__side.is-open .mbb__side-hd h2{margin:0 16px}
+  .mbb__side.is-open .mbb__close{display:inline-flex;align-items:center;gap:6px;margin:0;font:inherit;font-weight:700;font-size:.95rem;color:var(--meck-county-2020-purple, #211746);background:#fff;border:2px solid var(--meck-county-2020-purple, #211746);border-radius:12px;padding:.45rem .8rem;cursor:pointer;line-height:1.2;text-transform:none}
+  .mbb__close:focus-visible{outline:.25rem solid #2491ff;outline-offset:2px}
+  .mbb__scrim.is-open{display:block;position:fixed;inset:0;z-index:1000;background:rgba(27,27,27,.5)}
+  .mbb-js .mbb__mbar{display:flex;position:sticky;top:calc(var(--mbb-top,0px) + env(safe-area-inset-top,0px));z-index:5;background:#fff;box-shadow:0 -1px 0 #fff;border-bottom:2px solid #dfe1e2;margin:12px 0;padding:8px 0;gap:10px;align-items:center}
+  .mbb__where{flex:1 1 auto;min-width:0;font-size:.9rem;color:#3d4551;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mbb-js .mbb-wrap--nav [id],.mbb-js .mbb-wrap--nav h2,.mbb-js .mbb-wrap--nav h3,.mbb-js .mbb-wrap--nav .mbb-section{scroll-margin-top:calc(max(var(--mbb-top,0px),var(--mbb-hdr,0px)) + env(safe-area-inset-top,0px) + var(--mbb-mbar,64px) + 12px)}
+}
+/* The Contents button: the meck_ordinance usa-button outline (purple on
+   white, 12px corners, bold, left icon), whatever the theme does to
+   .usa-button (uppercase, full width on phones). */
+.mbb .usa-button.mbb__mtoggle{display:inline-flex;align-items:center;gap:8px;margin:0;border:0;border-radius:12px;padding:.75rem 1.25rem;font-weight:700;font-size:1rem;line-height:1;cursor:pointer;text-decoration:none;background:#fff;color:var(--meck-block-primary, #211746);box-shadow:inset 0 0 0 2px var(--meck-block-primary, #211746);flex-shrink:0;overflow-wrap:normal;justify-content:normal;min-height:0}
+.mbb .usa-button.mbb__mtoggle:hover{background:var(--meck-county-2020-faded-purple, #f5f5fa);color:var(--meck-block-primary, #211746)}
+.mbb .usa-button.mbb__mtoggle:focus-visible{outline:.25rem solid #2491ff;outline-offset:2px}
+@media (max-width:900px){.mbb .usa-button.mbb__mtoggle{padding:.55rem .9rem}}
+
+/* 1.2.0: /budget is one page. Each chapter is a section with an H2 and a
+   rule above it, like the articles on meck_ordinance pages, and ends with
+   the meck_ordinance 1.1.6 Back to top button. */
+.mbb-chap+.mbb-chap,.mbb-chap+.mbb-agencies{margin-top:2.5rem;padding-top:1.5rem;border-top:2px solid #dfe1e2}
+.mbb-chap>.mbb-chap__h{margin-top:0}
+.mbb-chap .mbb-empty{color:#3d4551}
+.mbb__totop-wrap{margin:1.5rem 0 0}
+.mbb .mbb__totop.usa-button{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;min-height:0;padding:.55rem 1rem;font-weight:700;font-size:.95rem;line-height:1;text-decoration:none;cursor:pointer;background:#fff;color:var(--meck-block-primary, #211746);box-shadow:inset 0 0 0 2px var(--meck-block-primary, #211746)}
+.mbb .mbb__totop.usa-button:hover{background:var(--meck-county-2020-faded-purple, #f5f5fa);color:var(--meck-block-primary, #211746)}
+
+/* 1.4.1 Budget book block (/budget is a Layout Builder page): the section
+   sets the width (1 col = site width, 1 col full width = the whole screen);
+   the gutters stay so text never touches the screen edge, and inside a
+   .grid-container the theme's own padding is used instead. */
+.mbb-wrap.mbb-wrap--block,.mbb-wrap--nav.mbb-wrap--block{max-width:none}
+.grid-container .mbb-wrap.mbb-wrap--block{padding-left:0;padding-right:0}
+
+/* 1.4.2: one H1 when the Budget book block prints the page title. The
+   module removes the theme's Page title blocks and the Datum page-title
+   banner on that node; this also hides a page-title banner the theme prints
+   any other way (body.mbb-book-h1 is set only on that node's own page). */
+body.mbb-book-h1 .page-title:not(.mbb *, .mbb-wrap *), body.mbb-book-h1 .block-page-title-block:not(.mbb *, .mbb-wrap *) { display: none !important; }
+
+/* 1.4.3: the meck theme wraps every <table> in div.text-editor-table-responsive
+   (overflow-x:auto; white-space:nowrap). Budget tables opt out (data-once,
+   mbb-fit.js unwraps any wrapper); if one is still there, neutralize it so
+   cells wrap and the table is measured against the budget column. */
+.mbb, .mbb-wrap { white-space: normal; }
+.mbb .text-editor-table-responsive { overflow: visible; white-space: normal; max-width: 100%; }
+.mbb .mbb-table, .mbb .mbb-table th, .mbb .mbb-table td { white-space: normal; min-width: 0; }
+.mbb .mbb-table { margin: 0; }
+
+/* 1.4.3: built for a 1600px screen. The contents column and its gap are a
+   little narrower so the content column is wider, and tables with seven or
+   more columns use tighter cell padding, so more of them fit as real tables
+   (only tables that still do not fit become cards; mbb-fit.js measures them
+   with these rules). */
+.mbb__layout { grid-template-columns: 272px minmax(0, 1fr); gap: 32px; }
+@media (max-width: 900px) { .mbb__layout { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+.mbb .mbb-table-wrap:is(.mbb-table-wrap--c7, .mbb-table-wrap--wide):not(.is-stacked) .mbb-table :is(th, td) { padding-left: .4375rem; padding-right: .4375rem; }
+/* 1.4.3: in a card, a long word such as "Windsor/Winterfield/Idlewild"
+   breaks instead of running past a narrow phone card. */
+.mbb .mbb-table-wrap.is-stacked .mbb-table td { overflow-wrap: anywhere; }
+@container mbb (max-width: 36rem) { .mbb .mbb-table-wrap .mbb-table td { overflow-wrap: anywhere; } }
+
+/* 1.5.0: Department budget block. Fits any page column; no Contents nav. */
+.mbb-dept { max-width: 100%; min-width: 0; }
+.mbb-dept .mbb-page { max-width: 100%; }
+.mbb-dept .mbb-h:first-child { margin-top: 0; }
+.mbb-dept__more { margin: 1.5rem 0 0; }
+.mbb-dept__more .usa-button { border-radius: 12px; box-sizing: border-box; max-width: 100%; white-space: normal; text-align: center; margin-right: 0; }
+
+/* 1.5.1: block container. The Department budget block (not the Budget
+   book block, which follows its section) prints the theme's own container markup (div.grid-container.usa-section ...
+   > .grid-row.grid-gap > .grid-col.inner-children), as the meck theme's
+   Datum components do, so the theme's max width (1400px) and gutters apply
+   and its edges line up with the blocks around them. The first rules are
+   a fallback for themes without the USWDS grid: zero specificity (:where),
+   so any theme .grid-container rule wins. */
+:where(.mbb-container) { box-sizing: border-box; max-width: 87.5rem; margin-left: auto; margin-right: auto; padding-left: 1rem; padding-right: 1rem; }
+@media (min-width: 40em) { :where(.mbb-container) { padding-left: 2rem; padding-right: 2rem; } }
+@media (min-width: 64em) { :where(.mbb-container) { padding-left: 4rem; padding-right: 4rem; } }
+/* A wide table must never push the column wider than the container. */
+.mbb-container > .grid-row > .grid-col { min-width: 0; max-width: 100%; }
+/* Already inside a padded container (for example a theme region or a
+   component that is a .grid-container): no second set of gutters. */
+.grid-container .mbb-container, .mbb-wrap .mbb-container { max-width: none; padding-left: 0; padding-right: 0; }
+
+/* 1.5.5: Staff changes by agency is banded too. Long band labels
+   ("Changes after prior-year budget") wrap over their 3 columns, and the
+   Position title column wraps at a sensible width. */
+.mbb .mbb-table-wrap--banded .mbb-table thead th.mbb-band { white-space: normal; vertical-align: bottom; }
+.mbb .mbb-table-wrap--banded .mbb-table tbody td:not(.mbb-num) { min-width: 6rem; overflow-wrap: break-word; }
+/* 1.5.5: the 17-column banded table (Staff changes) uses 5-pixel side
+   padding in its number cells so it fits next to Contents at 1280 pixels. */
+.mbb .mbb-table-wrap.mbb-table-wrap--banded.mbb-table-wrap--c17:not(.is-stacked) .mbb-table :is(th, td).mbb-num { padding-left: .3125rem; padding-right: .3125rem; }
+
+/* 1.5.6: the two program tables (Budget by agency and program, Program
+   funding choice matrix) stay a table next to Contents at 1280-1600:
+   narrower cell padding, figures and headings at .8125rem, and the
+   Program name wraps at 7rem. Nothing is cut; phones still get cards. */
+.mbb .mbb-table-wrap.mbb-table-wrap--programs:not(.is-stacked) .mbb-table :is(th, td) { padding-left: .25rem; padding-right: .25rem; }
+.mbb .mbb-table-wrap.mbb-table-wrap--programs:not(.is-stacked) .mbb-table :is(td.mbb-num, thead th, tfoot th, tfoot td) { font-size: .8125rem; }
+.mbb .mbb-table-wrap.mbb-table-wrap--programs .mbb-table tbody th { min-width: 7rem; overflow-wrap: break-word; }
+
+/* 1.5.7: pivoted tables (Spec 'pivot'): one row per county or department.
+   A marker letter (R = revaluation year) sits after the figure. */
+.mbb .mbb-mark { display: inline-block; margin-left: .25rem; padding: 0 .25rem; font-size: .75rem; font-weight: 700; line-height: 1.3; color: #fff; background: var(--mbb-purple); border-radius: 3px; vertical-align: .1em; }
+.mbb .mbb-table-legend { margin: .5rem 0 0; font-size: .9375rem; color: var(--mbb-ink); }
+.mbb .mbb-table-wrap--pivot:not(.is-stacked) .mbb-table thead th.mbb-band { text-align: center; }
+/* 1.5.7: pivoted tables stay a table down to a 40rem column (a 1,024-pixel
+   screen next to Contents, or a tablet): tight cells, .8125rem figures. */
+.mbb .mbb-table-wrap.mbb-table-wrap--pivot:not(.is-stacked) .mbb-table :is(th, td) { padding-left: .1875rem; padding-right: .1875rem; }
+.mbb .mbb-table-wrap.mbb-table-wrap--pivot:not(.is-stacked) .mbb-table :is(td.mbb-num, thead th, tfoot th, tfoot td) { font-size: .8125rem; }
+.mbb .mbb-table-wrap.mbb-table-wrap--pivot:not(.is-stacked) .mbb-table :is(tbody th, tfoot th) { min-width: 0; padding-left: .5rem; }
+.mbb .mbb-table-wrap--pivot .mbb-table { font-size: .9375rem; }
+.mbb .mbb-table-wrap--pivot .mbb-table thead th.mbb-num { white-space: normal; }
+.mbb .mbb-table-wrap--pivot .mbb-table thead .mbb-sort { flex-wrap: wrap; justify-content: flex-end; text-align: right; }
+
+/* 1.6.0: Download the data (Budget book block, bottom of /budget). */
+.mbb-downloads { margin: 2.5rem 0 1rem; }
+.mbb-downloads__list { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .75rem; }
+.mbb-downloads__list > li { margin: 0; padding: 0; }
+.mbb-downloads .usa-button { border-radius: 12px; box-sizing: border-box; max-width: 100%; white-space: normal; text-align: center; margin-right: 0; }
+
+/* 1.7.0: chapters built from components (Budget documents: Document list,
+   Compact cards; How this budget was made: Interactive timeline,
+   horizontal, white). They sit in the right column like every chapter and
+   use the mbb-chap chrome above (2px #dfe1e2 rule between chapters, Back to
+   top at the end). The headings are the components' own, styled by the
+   meck_component_base heading library; nothing here styles a heading. */
+.mbb-chap--component .docl__wrap{padding-block:0;padding-inline:0;max-width:none}
+.mbb-chap--component .itl{margin:0}
+.mbb-chap--component .docl__head > :first-child,.mbb-chap--component .itl__heading{margin-top:0}

@@ -1,0 +1,17 @@
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - responsive_photo_gallery
+name: rpg_landscape_960
+label: 'Photo gallery: 4:3 960'
+effects:
+  3b3a7a52-f574-59f8-8552-17bf38ee1290:
+    uuid: 3b3a7a52-f574-59f8-8552-17bf38ee1290
+    id: image_scale_and_crop
+    weight: 1
+    data:
+      width: 960
+      height: 720
+      anchor: center-center

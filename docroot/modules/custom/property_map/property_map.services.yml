@@ -1,0 +1,8 @@
+services:
+  property_map.geocoder:
+    class: Drupal\property_map\Geocoder
+    arguments: ['@database', '@http_client', '@datetime.time']
+  property_map.component_identity:
+    class: Drupal\property_map\EventSubscriber\ComponentIdentity
+    tags:
+      - { name: event_subscriber }

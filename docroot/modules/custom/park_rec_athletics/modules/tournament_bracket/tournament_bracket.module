@@ -1,0 +1,185 @@
+<?php
+
+/**
+ * @file
+ * Tournament Bracket: hooks.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\Url;
+use Drupal\taxonomy\TermInterface;
+use Drupal\tournament_bracket\Form\ScoreForm;
+use Drupal\tournament_bracket\Icons;
+use Drupal\tournament_bracket\TournamentStorage;
+
+/**
+ * Implements hook_help().
+ */
+function tournament_bracket_help(string $route_name, RouteMatchInterface $route_match): ?string {
+  switch ($route_name) {
+    case 'help.page.tournament_bracket':
+      return '<p>' . t('Single-elimination tournaments for Parks and Recreation. Staff create tournaments and seed teams at <a href=":list">Tournaments</a>. Scorekeepers enter scores at <a href=":mine">Athletics &gt; Schedules &amp; results</a>, limited to the sports and age groups set on each person’s <em>Scorekeeper access</em> tab. Winners advance automatically and every change is logged. Show a bracket on a page with the <em>Tournament Bracket</em> block in Layout Builder (category “Mecklenburg Components”).', [
+        ':list' => Url::fromRoute('tournament_bracket.list')->toString(),
+        ':mine' => Url::fromRoute('park_rec_athletics.schedules_results')->toString(),
+      ]) . '</p>';
+
+    case 'tournament_bracket.list':
+      return '<p>' . t('Each tournament is single elimination. Seeds can be changed until the first score is entered; after that, team names can still be fixed.') . '</p>';
+  }
+  return NULL;
+}
+
+/**
+ * Implements hook_theme().
+ */
+function tournament_bracket_theme(): array {
+  return [
+    'tournament_bracket' => [
+      'variables' => [
+        'heading' => NULL,
+        'title_id' => '',
+        'level' => 3,
+        'tournament' => [],
+        'prefix_id' => '',
+        'updated' => '',
+        'updated_iso' => '',
+        'next_up' => NULL,
+        'rounds' => [],
+        'champion' => NULL,
+        'show' => [],
+        'accent' => 'poppy',
+        'mobile' => 'tabs',
+        'icons' => [],
+      ],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_library_info_alter().
+ *
+ * Font Awesome comes from the meck theme (meck/icon-fa). Without the theme,
+ * or with a theme version that has no icon-fa library, the dependency is
+ * removed so no missing-library error is raised; the bracket then prints
+ * its built-in SVG icons.
+ */
+function tournament_bracket_library_info_alter(array &$libraries, string $extension): void {
+  if ($extension !== 'tournament_bracket' || !isset($libraries['fontawesome'])) {
+    return;
+  }
+  if (!Icons::themeLibraryExists()) {
+    $dependency = Icons::THEME . '/' . Icons::LIBRARY;
+    $libraries['fontawesome']['dependencies'] = array_values(array_diff($libraries['fontawesome']['dependencies'] ?? [], [$dependency]));
+  }
+}
+
+/**
+ * Implements hook_park_rec_athletics_term_usage().
+ *
+ * Tournaments use sports, age groups, seasons and facilities; games use
+ * courts (child terms of a facility). Used terms cannot be deleted.
+ */
+function tournament_bracket_park_rec_athletics_term_usage(string $vid, array $tids): array {
+  $columns = [
+    'pr_sport' => [[TournamentStorage::T_TOURNAMENT, 'sport_tid']],
+    'pr_age_group' => [[TournamentStorage::T_TOURNAMENT, 'age_group_tid']],
+    'pr_season' => [[TournamentStorage::T_TOURNAMENT, 'season_tid']],
+    'pr_facility' => [[TournamentStorage::T_TOURNAMENT, 'facility_tid'], [TournamentStorage::T_GAME, 'court_tid']],
+  ];
+  $out = [];
+  foreach ($columns[$vid] ?? [] as [$table, $column]) {
+    $query = \Drupal::database()->select($table, 'x')->condition('x.' . $column, $tids, 'IN');
+    $query->addField('x', $column, 'tid');
+    $query->addExpression('COUNT(*)', 'n');
+    foreach ($query->groupBy('x.' . $column)->execute()->fetchAllKeyed() as $tid => $n) {
+      $out[(int) $tid] = ($out[(int) $tid] ?? 0) + (int) $n;
+    }
+  }
+  return $out;
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_update() for taxonomy_term.
+ *
+ * A renamed sport, facility or court (or a changed address) shows on public
+ * brackets right away: rendered brackets carry each term's cache tag, and
+ * the admin list carries taxonomy_term_list.
+ */
+function tournament_bracket_taxonomy_term_update(TermInterface $term): void {
+  if (str_starts_with($term->bundle(), 'pr_')) {
+    \Drupal::service('cache_tags.invalidator')->invalidateTags(['tournament_bracket_list']);
+  }
+}
+
+/**
+ * Implements hook_modules_installed().
+ *
+ * Adds the tournament permissions to the shared Parks & Rec scorekeeper role
+ * (provided by park_rec_athletics). They are removed from the role again
+ * automatically if this module is uninstalled; the role itself stays.
+ */
+function tournament_bracket_modules_installed(array $modules, bool $is_syncing): void {
+  if ($is_syncing || !in_array('tournament_bracket', $modules, TRUE)) {
+    return;
+  }
+  $role = \Drupal::entityTypeManager()->getStorage('user_role')->load('parks_rec_scorekeeper');
+  if (!$role) {
+    return;
+  }
+  foreach (['manage tournament scores', 'edit tournament game schedule', 'view tournament change log'] as $permission) {
+    $role->grantPermission($permission);
+  }
+  $role->save();
+}
+
+/**
+ * Implements hook_park_rec_athletics_day_games().
+ *
+ * Tournament games on Athletics > Schedules & results: games on the day in
+ * tournaments that are not archived and that the user can score.
+ */
+function tournament_bracket_park_rec_athletics_day_games(string $date, AccountInterface $account): array {
+  /** @var \Drupal\tournament_bracket\TournamentStorage $storage */
+  $storage = \Drupal::service('tournament_bracket.storage');
+  /** @var \Drupal\tournament_bracket\TournamentAccess $access */
+  $access = \Drupal::service('tournament_bracket.access');
+  $db = \Drupal::database();
+  $query = $db->select(TournamentStorage::T_GAME, 'g');
+  $query->join(TournamentStorage::T_TOURNAMENT, 't', 't.id = g.tournament_id');
+  $query->fields('g', ['id', 'tournament_id'])
+    ->condition('g.game_date', $date)
+    ->condition('g.outcome', 'bye', '<>')
+    ->range(0, 200);
+  if ($storage->hasArchive()) {
+    $query->condition('t.archived', 0);
+  }
+  $access->filterQuery($query, $account);
+  $items = [];
+  foreach ($query->execute() as $row) {
+    $t = $storage->load((int) $row->tournament_id);
+    $g = $t['games'][(int) $row->id] ?? NULL;
+    if (!$t || !$g || !$access->canScore($account, $t)) {
+      continue;
+    }
+    $a = $storage->teamName($t, $g['team1'], t('To be decided'));
+    $b = $storage->teamName($t, $g['team2'], t('To be decided'));
+    $form = ScoreForm::create(\Drupal::getContainer())->setInline((int) $g['id']);
+    $items[] = [
+      'sort' => ($g['game_time'] ?: '99:99') . '|' . $t['name'] . '|' . sprintf('%04d', $g['number']),
+      'kind' => 'tournament',
+      'title' => t('Game @n: @a vs @b', ['@n' => $g['number'], '@a' => $a, '@b' => $b]),
+      'meta' => implode(' · ', array_filter([
+        $g['game_time'] ? TournamentStorage::formatTime($g['game_time']) : (string) t('Time not set'),
+        (string) ($g['court'] ?? ''),
+        $t['name'],
+      ])),
+      'link' => Url::fromRoute('tournament_bracket.score', ['tournament' => $t['id'], 'game' => $g['id']]),
+      'link_title' => t('Full score page (date, time and court)'),
+      'form' => \Drupal::formBuilder()->getForm($form, $t['id'], $g['id']),
+    ];
+  }
+  return $items;
+}

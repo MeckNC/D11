@@ -1,0 +1,5 @@
+name: Example blank
+description: 'This is a blank component for testing.'
+props:
+  type: object
+  properties: {}

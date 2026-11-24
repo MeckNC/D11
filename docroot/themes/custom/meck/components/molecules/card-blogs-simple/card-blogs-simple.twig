@@ -1,0 +1,19 @@
+<div class="meckco-card-outer-wrapper meckco-card-outer-wrapper--latest-blog">
+  {% if url %}
+  <a class="meckco-card__link-outer" href={{ url }}>
+    {% endif %}
+    <div class="meckco-latest-blog--item">
+      <time datetime={{ date }}>
+        {{ date|date('l, F j, Y') }}
+      </time>
+      {% include '@atoms/subheading/subheading.twig' with {heading: 6, text: title, classNames: 'meckco-latest-blog--item-title'} only %}
+
+      <div class="meckco-card__footer">
+        {% include '@atoms/icon/icon-fa/icon-fa.twig' with {faIcon: 'blog', faStyle: 'solid'} only %}
+        <span class="meckco-card__footer-type">Blog</span>
+      </div>
+    </div>
+    {% if url %}
+  </a>
+  {% endif %}
+</div>

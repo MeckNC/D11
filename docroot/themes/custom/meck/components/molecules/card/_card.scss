@@ -1,0 +1,29 @@
+.usa-card__container.meckco-card__container {
+  border: none;
+  background-color: $bg-meckco-color-faded-purple;
+  text-decoration: none;
+  border-radius: radius('md');
+
+  .usa-card__header.meckco-card__header {
+    h2,
+    h3,
+    h4,
+    h5 {
+      margin-top: 0;
+    }
+  }
+
+  .meckco-card__footer {
+    color: $meckco-primary-color-teal;
+
+    .meckco-fa-icon {
+      margin-left: 0;
+    }
+  }
+}
+
+a.meckco-card__link-outer {
+  text-decoration-line: none;
+  display: block;
+  height: 100%;
+}

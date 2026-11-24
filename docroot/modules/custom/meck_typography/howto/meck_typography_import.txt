@@ -1,0 +1,17 @@
+How to use the MeckNC Typography, Import tab
+
+1. The Import tab
+Hi there. The Import tab brings in a file made by the Export tab. You always see a preview first, and nothing changes until you apply it.
+
+2. Choose a file
+Choose the JSON file. In this example, I use a sample file where one style note is different.
+
+3. The remove option
+Leave Also remove turned off, so nothing on this site is deleted. Then choose Preview import.
+
+4. Read the preview
+The preview lists what would be added, changed or left alone. Here, one text style would change, and everything else is the same.
+
+5. Apply or cancel
+If it looks right, choose Apply import. If not, choose Cancel, and nothing changes. I'll cancel this one.
+

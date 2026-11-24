@@ -1,0 +1,205 @@
+/* Hero search editor form (Layout Builder off-canvas and admin pages). */
+.mhs-suggested > .details-wrapper > p,
+.mhs-suggested p {
+  max-width: 40rem;
+}
+/* 1.4.0: Suggested pills lists (GA4, SearchStax). Checkbox targets at least
+   24 x 24 CSS px; the label is clickable too. No new colors. */
+.mhs-suggested-list .form-type--checkbox input[type="checkbox"],
+.mhs-suggested-list .form-type-checkbox input[type="checkbox"] {
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
+.mhs-suggested-list .form-type--checkbox label,
+.mhs-suggested-list .form-type-checkbox label {
+  min-height: 1.5rem;
+}
+
+/* 1.4.1: Fit the Layout Builder tray (about 300 to 400px) with no clipping
+   and no horizontal scroll. Fieldsets default to min-width: min-content, and
+   #size and long button labels set wide minimums, so release them here. */
+.mhs-builder__section,
+.mhs-builder__section :is(fieldset, details, .form-item, .js-form-item, .fieldset-wrapper, .details-wrapper, .form-wrapper) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.mhs-builder__section {
+  overflow-wrap: break-word;
+}
+.mhs-builder__section :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+.mhs-builder__section :is(input[type="submit"], input[type="button"], button) {
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+}
+.mhs-builder__section .tabledrag-toggle-weight {
+  min-height: 1.5rem;
+}
+
+/* 1.4.1: Pills. Each row is a stacked card instead of a six-column table
+   that the tray clips. Every control shows its own label ("Pill 1 text",
+   "Pill 1 goes to", and so on), so the column headers are hidden. Row
+   order, drag handles, "Show row weights", names and values are unchanged. */
+table.mhs-pills,
+table.mhs-pills > tbody,
+table.mhs-pills > tbody > tr,
+table.mhs-pills > tbody > tr > td {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+table.mhs-pills {
+  margin-block: 0.5rem 1rem;
+  border: 0;
+}
+table.mhs-pills > caption {
+  display: block;
+  margin-block-end: 0.5rem;
+  padding: 0;
+  text-align: start;
+}
+table.mhs-pills > thead {
+  display: none;
+}
+table.mhs-pills > tbody > tr {
+  margin-block-end: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--meck-county-2027-black-light-4, #757575);
+  border-radius: 0.25rem;
+}
+table.mhs-pills > tbody > tr > td {
+  padding: 0;
+  border: 0;
+  vertical-align: top;
+}
+/* Claro (td) and gin_lb (.glb-table td) give every cell height: 4rem. The
+   stacked cells must grow with their label, control and margins instead,
+   or each field overlaps the next one. flow-root keeps the form-item
+   margins inside their own cell. */
+table.mhs-pills > tbody > tr,
+table.mhs-pills > tbody > tr > td {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+}
+table.mhs-pills > tbody > tr > td:not(:first-child) {
+  display: flow-root;
+}
+table.mhs-pills > tbody > tr > td + td {
+  margin-block-start: 0.5rem;
+}
+/* Tabledrag hides and shows the Order cells with an inline display style,
+   which wins over the block display above. */
+/* Drag handle beside the pill text (with or without the Claro/Gin
+   .tabledrag-cell-content wrapper). */
+table.mhs-pills > tbody > tr > td:first-child,
+table.mhs-pills .tabledrag-cell-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.25rem 0.5rem;
+}
+table.mhs-pills > tbody > tr > td:first-child > :is(.form-item, .js-form-item, .tabledrag-cell-content),
+table.mhs-pills .tabledrag-cell-content__item {
+  flex: 1 1 10rem;
+  min-width: 0;
+  margin: 0;
+}
+table.mhs-pills .tabledrag-handle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  margin: 0;
+}
+/* The drag handle sits beside or above the text field, inside its card. */
+table.mhs-pills > tbody > tr > td:first-child > .tabledrag-handle,
+table.mhs-pills .tabledrag-cell-content > .tabledrag-handle {
+  position: static;
+  float: none;
+  height: auto;
+}
+table.mhs-pills :is(.form-item, .js-form-item) {
+  margin-block: 0;
+}
+table.mhs-pills :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select) {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+/* Remove: checkbox and its label on one line, target at least 24 x 24. */
+table.mhs-pills input[type="checkbox"] {
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+}
+table.mhs-pills > tbody > tr > td:nth-child(5) label {
+  min-height: 1.5rem;
+}
+
+/* 1.4.1: "Show a feature card" is one switch with its full label. If the
+   theme still adds the USWDS label box to this switch (meck_uswds before
+   1.0.41), hide the box and its padding so the label reads in full. A
+   complete USWDS checkbox (input with .usa-checkbox__input) is left alone. */
+.mhs-card-toggle {
+  background: transparent;
+}
+.mhs-card-toggle .usa-checkbox__label:not(.usa-checkbox__input ~ .usa-checkbox__label) {
+  margin-top: 0;
+  padding-left: 0;
+}
+.mhs-card-toggle .usa-checkbox__label:not(.usa-checkbox__input ~ .usa-checkbox__label)::before,
+.mhs-card-toggle .usa-checkbox__label:not(.usa-checkbox__input ~ .usa-checkbox__label)::after {
+  content: none;
+  display: none;
+}
+
+/* 1.4.1: Replace image and Remove image line up on the left edge of the
+   picker: side by side when they fit, else stacked at full width. */
+.mhs-card .mmp-picker__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.5rem;
+  margin-inline: 0;
+  padding-inline: 0;
+}
+.mhs-card .mmp-picker__actions > :is(input, button, a, .button):not(.mmp-picker__update) {
+  flex: 1 1 9rem;
+  max-width: 100%;
+  min-height: 2.75rem;
+  margin: 0;
+  white-space: normal;
+}
+
+/* 1.4.1: The tray's own buttons (Update, Remove) stay inside the tray and
+   wrap instead of overflowing it. */
+form:has(table.mhs-pills) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+form:has(table.mhs-pills) > :is(.form-actions, [data-drupal-selector="edit-actions"]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+form:has(table.mhs-pills) > :is(.form-actions, [data-drupal-selector="edit-actions"]) > :is(input, button, a) {
+  max-width: 100%;
+  min-height: 1.5rem;
+  margin: 0;
+  white-space: normal;
+}

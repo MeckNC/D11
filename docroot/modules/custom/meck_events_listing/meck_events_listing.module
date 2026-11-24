@@ -1,0 +1,50 @@
+<?php
+
+/**
+ * @file
+ * Hooks for the Meck Events Listing module.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Routing\RouteMatchInterface;
+
+/**
+ * Implements hook_help().
+ */
+function meck_events_listing_help($route_name, RouteMatchInterface $route_match) {
+  if ($route_name === 'help.page.meck_events_listing') {
+    return '<p>' . t('Adds the "Meck Events Listing" Layout Builder block: upcoming events as cards, with a List view and a month Grid view. It reads the same view, filters and sorting as the Datum Events component and Event listing blocks.') . '</p>';
+  }
+  return NULL;
+}
+
+/**
+ * Implements hook_theme().
+ */
+function meck_events_listing_theme(): array {
+  return [
+    'meck_events_listing' => [
+      'variables' => [
+        'id' => '',
+        'title' => '',
+        'title_level' => 2,
+        'card_level' => 3,
+        'cards' => [],
+        'pager' => [],
+        'link' => NULL,
+        'empty' => '',
+        'grid' => FALSE,
+        'columns' => 3,
+        'icons' => [],
+      ],
+    ],
+    'meck_event_card' => [
+      'variables' => [
+        'card' => [],
+        'level' => 3,
+        'icons' => [],
+      ],
+    ],
+  ];
+}

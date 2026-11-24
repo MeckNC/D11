@@ -1,0 +1,32 @@
+widgets:
+  css:
+    component:
+      css/widgets.css: {}
+  js:
+    js/widgets.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
+readings:
+  js:
+    js/readings.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
+recent:
+  css:
+    component:
+      css/recent.css: {}
+  js:
+    js/recent.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
+block_form:
+  version: VERSION
+  css:
+    component:
+      css/block-form.css: {}

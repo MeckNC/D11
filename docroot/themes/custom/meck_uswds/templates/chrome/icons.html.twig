@@ -1,0 +1,30 @@
+{#
+/**
+ * @file
+ * Compatibility macros for the site chrome icon components.
+ *
+ * Every icon is decorative (aria-hidden, focusable false). The control that
+ * holds the icon carries the accessible name.
+ *
+ * Usage: {% import '@meck_uswds/chrome/icons.html.twig' as icons %}
+ *        {{ icons.chevron_down('meck-icon') }}
+ */
+#}
+
+{% macro chevron_down(class) %}{{ include('meck_uswds:meck_icon', { name: 'chevron_down', class: class ?? '' }, with_context = false) }}{% endmacro %}
+
+{% macro chevron_right(class) %}{{ include('meck_uswds:meck_icon', { name: 'chevron_right', class: class ?? '' }, with_context = false) }}{% endmacro %}
+
+{% macro search(class) %}{{ include('meck_uswds:meck_icon', { name: 'search', class: class ?? '' }, with_context = false) }}{% endmacro %}
+
+{% macro close(class) %}{{ include('meck_uswds:meck_icon', { name: 'close', class: class ?? '' }, with_context = false) }}{% endmacro %}
+
+{% macro accessibility(class) %}{{ include('meck_uswds:meck_icon', { name: 'accessibility', class: class ?? '' }, with_context = false) }}{% endmacro %}
+
+{% macro social(network, class) %}
+  {%- if network in ['linkedin', 'x', 'facebook', 'instagram', 'youtube', 'threads'] -%}
+    {{ include('meck_uswds:meck_icon', { name: network, class: class ?? '' }, with_context = false) }}
+  {%- endif -%}
+{% endmacro %}
+
+{% macro disclosure(chevrons, class) %}{{ include('meck_uswds:meck_disclosure_icon', { chevrons: chevrons, class: class ?? '' }, with_context = false) }}{% endmacro %}

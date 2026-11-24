@@ -1,0 +1,8 @@
+<?php
+/**
+ * @file
+ * Native AQ data widgets.
+ */
+function meck_aq_data_widgets_theme():array {
+ return ['meck_aq_data_widgets'=>['variables'=>['type'=>'','title'=>'','tag'=>'h2','child'=>'h3','classes'=>'','id'=>'','data'=>[]]],'meck_aq_recent'=>['variables'=>['title'=>'','tag'=>'h2','child'=>'h3','classes'=>'','id'=>'','data'=>[]]]];
+}

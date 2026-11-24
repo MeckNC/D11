@@ -1,0 +1,230 @@
+<?php
+
+/**
+ * @file
+ * Acquia Content Hub - Publisher module install file.
+ */
+
+use Drupal\acquia_contenthub_publisher\PublisherTracker;
+use Drupal\Core\Serialization\Yaml;
+
+/**
+ * Implements hook_schema().
+ */
+function acquia_contenthub_publisher_schema() {
+  $schema = [];
+  $schema['acquia_contenthub_publisher_export_tracking'] = [
+    'description' => 'Table for tracking which entities have been exported to contenthub.',
+    'fields' => [
+      'entity_type' => [
+        'type' => 'varchar',
+        'length' => 32,
+        'not null' => TRUE,
+        'default' => '',
+      ],
+      'entity_id' => [
+        'type' => 'varchar_ascii',
+        'length' => 255,
+        'not null' => TRUE,
+        'default' => '',
+      ],
+      'entity_uuid' => [
+        'type' => 'char',
+        'length' => 36,
+        'not null' => TRUE,
+        'default' => '',
+      ],
+      'status' => [
+        'description' => 'The status of an exported entity.',
+        'type' => 'varchar',
+        'default' => '',
+        'not null' => TRUE,
+        'length' => 36,
+      ],
+      'created' => [
+        'description' => "The CDF entity's created value.",
+        'type' => 'varchar',
+        'default' => '',
+        'not null' => TRUE,
+        'length' => 36,
+      ],
+      'modified' => [
+        'description' => "The CDF entity's modified value.",
+        'type' => 'varchar',
+        'default' => '',
+        'not null' => TRUE,
+        'length' => 36,
+      ],
+      'hash' => [
+        'type' => 'char',
+        'length' => 40,
+        'default' => '',
+      ],
+      'queue_id' => [
+        'description' => "Queue item to track queue record",
+        'type' => 'varchar',
+        'length' => 32,
+        'not null' => FALSE,
+      ],
+      'label' => [
+        'type' => 'varchar',
+        'description' => "Entity label of the exported entity",
+        'length' => 255,
+        'not null' => TRUE,
+      ],
+    ],
+    'primary key' => ['entity_uuid'],
+    'unique keys' => [
+      'entity' => ['entity_type', 'entity_id'],
+      'entity_uuid' => ['entity_uuid'],
+    ],
+  ];
+  return $schema;
+}
+
+/**
+ * Converts 1.x export queues to 2.x export queues.
+ */
+function acquia_contenthub_publisher_update_82001() {
+  $database = \Drupal::database();
+  $queue_items = $database->select('queue', 'q')
+    ->fields('q', ['data', 'item_id'])
+    ->condition('name', 'acquia_contenthub_export_queue')
+    ->execute()
+    ->fetchAll();
+
+  if (!$queue_items) {
+    return;
+  }
+
+  $exp_queue = \Drupal::queue('acquia_contenthub_publish_export');
+  foreach ($queue_items as $item) {
+    $data = unserialize($item->data);
+
+    foreach ($data->data as $entity_data) {
+      $new = new \stdClass();
+      $new->type = $entity_data['entity_type'];
+      $new->uuid = $entity_data['entity_uuid'];
+      $exp_queue->createItem($new);
+    }
+  }
+
+  $database
+    ->delete('queue')
+    ->condition('name', 'acquia_contenthub_export_queue')
+    ->execute();
+
+}
+
+/**
+ * Add the new database column.
+ */
+function acquia_contenthub_publisher_update_82002() {
+  $queue_id_column = [
+    'type' => 'varchar',
+    'description' => "Queue item to track queue record",
+    'length' => 32,
+    'not null' => FALSE,
+  ];
+  $schema = \Drupal::database()->schema();
+  $schema->addField('acquia_contenthub_publisher_export_tracking', 'queue_id', $queue_id_column);
+}
+
+/**
+ * Add paragraphs_unchanged_disable_revision flag.
+ */
+function acquia_contenthub_publisher_update_82003() {
+  $config_factory = \Drupal::configFactory();
+  $config = $config_factory->getEditable('acquia_contenthub_publisher.features');
+  $config->set('paragraphs_unchanged_disable_revision', TRUE);
+  $config->save();
+}
+
+/**
+ * Adds primary key in export tracking table.
+ */
+function acquia_contenthub_publisher_update_91001(): void {
+  $schema = \Drupal::database()->schema();
+  $schema->addPrimaryKey('acquia_contenthub_publisher_export_tracking', ['entity_uuid']);
+}
+
+/**
+ * Add new database column, Label.
+ */
+function acquia_contenthub_publisher_update_91002() {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->fieldExists(PublisherTracker::EXPORT_TRACKING_TABLE, 'label')) {
+    $label_column = [
+      'type' => 'varchar',
+      'description' => "Entity label of the exported entity",
+      'length' => 255,
+      'not null' => FALSE,
+    ];
+    $schema->addField(PublisherTracker::EXPORT_TRACKING_TABLE, 'label', $label_column);
+  }
+
+  // Populating the label field in the export_tracker_table.
+  $database = \Drupal::database();
+  $entity_types = $database->select(PublisherTracker::EXPORT_TRACKING_TABLE, 't')
+    ->fields('t', ['entity_type'])
+    ->distinct()
+    ->execute()
+    ->fetchCol();
+
+  foreach ($entity_types as $entity_type_id) {
+    $entity_storage = \Drupal::entityTypeManager()->getStorage($entity_type_id);
+    $batch_size = 1000;
+    $index = 0;
+
+    do {
+      $entity_ids = $database->select(PublisherTracker::EXPORT_TRACKING_TABLE, 't')
+        ->fields('t', ['entity_id'])
+        ->condition('entity_type', $entity_type_id)
+        ->range($index, $batch_size)
+        ->execute()
+        ->fetchCol();
+
+      if ($entities = $entity_storage->loadMultiple($entity_ids)) {
+        $upsert_query = $database->upsert(PublisherTracker::EXPORT_TRACKING_TABLE)
+          ->fields(['entity_type', 'entity_id', 'label'])
+          ->key('entity_type')
+          ->key('entity_id');
+        foreach ($entities as $entity_id => $entity) {
+          $upsert_query->values([
+            'entity_type' => $entity_type_id,
+            'entity_id' => $entity_id,
+            'label' => $entity->label() ?: $entity_id,
+          ]);
+        }
+        $upsert_query->execute();
+        $entity_storage->resetCache($entity_ids);
+      }
+      $index += $batch_size;
+    } while (count($entity_ids) === $batch_size);
+  }
+}
+
+/**
+ * Imports Acquia Content Hub Export Tracker view.
+ */
+function acquia_contenthub_publisher_update_91003() {
+  $path_to_module = \Drupal::service('extension.path.resolver')->getPath('module', 'acquia_contenthub_publisher');
+  $config_path = $path_to_module . '/config/optional/views.view.ch_export_tracker.yml';
+  $view_config = file_get_contents($config_path);
+
+  $view_data = Yaml::decode($view_config);
+
+  // Import the view configuration.
+  \Drupal::configFactory()->getEditable('views.view.ch_export_tracker')
+    ->setData($view_data)
+    ->save();
+
+  drupal_flush_all_caches();
+}
+
+/**
+ * Implements hook_install().
+ */
+function acquia_contenthub_publisher_install(): void {
+  \Drupal::service("acquia_contenthub.cdf_metrics_manager")->sendClientCdfUpdates();
+}

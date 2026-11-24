@@ -1,0 +1,12 @@
+<nav class="usa-footer__nav" aria-label="Footer navigation">
+  <div class="grid-row mobile-lg:grid-gap-lg">
+    {% block links %}
+      {% include '@organisms/footer/partials/_footer-primary-first-links.twig' %}
+    {% endblock %}
+    <div class="mobile-lg:grid-col-6 desktop:grid-col meckco-about-us-column">
+      {% block location %}
+        {% include '@molecules/office-location/office-location.twig' with {officeLocation: officeLocation, officeHours:officeHours, phone:phone, email:email} %}
+      {% endblock %}
+    </div>
+  </div>
+</nav>

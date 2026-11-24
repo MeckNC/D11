@@ -1,0 +1,20 @@
+openapi: 3.0.1
+info:
+  title: Acquia ContentHub
+  description: Module allowing Drupal sites to connect to Acquia Content Hub.
+  x-cortex-tag: acquia/acquia_contenthub
+  x-cortex-git:
+    github:
+      repository: acquia/acquia_contenthub
+  x-cortex-owners:
+    - type: GROUP
+      name: acquia/chs
+      provider: GITHUB
+      description: Team is admin of Content Hub Module.
+    - type: SLACK
+      channel: content-hub-eng
+      notificationsEnabled: true
+      description: Channel to get help related to Content Hub Module.
+  x-cortex-groups:
+    - drupal-cloud
+    - is-customer-facing

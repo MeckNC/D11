@@ -1,0 +1,364 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_events_listing;
+
+use Drupal\Core\Cache\CacheableMetadata;
+use Drupal\Core\Entity\FieldableEntityInterface;
+use Drupal\Core\TypedData\ComplexDataInterface;
+use Drupal\meck_listings_date\ListingDateFormatter;
+use Drupal\views\ResultRow;
+use Drupal\views\Views;
+
+/**
+ * Event data for the Meck Events Listing block.
+ *
+ * Runs the same view the Datum blocks run (views.view.event_listing on the
+ * Search API index "content": type event, published, end date today or
+ * later, sorted by the next event date, ascending) with the same contextual
+ * filters (Event Category, Facility, Age Group, Program Type UUIDs, then
+ * the site hash). Rows are read the same way the meck theme reads them
+ * (meck_preprocess_views_view()) and turned into card data.
+ *
+ * Every card element comes from a field the Event type already has (node
+ * edit form in parentheses):
+ * - title: title (Title).
+ * - date and time: event_date, the next occurrence of field_event_datetime
+ *   (Date and Time > Event datetime).
+ * - location: linked Facility titles (field_facility) followed by the
+ *   Address (field_event_address).
+ * - image: field_image (Image), only with "Display images".
+ */
+class EventSource {
+
+  /**
+   * The Datum view and its displays.
+   */
+  public const VIEW = 'event_listing';
+
+  /**
+   * The "Event listing" display (EventsViewsBlock): full pager.
+   */
+  public const DISPLAY_PAGER = 'block_1';
+
+  /**
+   * The "Events component" display (EventComponentsViewsBlock): no pager.
+   */
+  public const DISPLAY_NO_PAGER = 'block_2';
+
+  public function __construct(
+    protected CardImage $cardImage,
+    protected ListingDateFormatter $dateFormatter,
+  ) {}
+
+  /**
+   * One page of events for the List view.
+   *
+   * @param string[] $args
+   *   The four contextual filter values ("uuid+uuid" or "all").
+   * @param int $items
+   *   Items per page (Datum "Number to display").
+   * @param bool $pager
+   *   TRUE for the "Event listing" display (full pager), FALSE for the
+   *   "Events component" display (first N only).
+   * @param bool $preview
+   *   Whether this is a Layout Builder preview.
+   * @param bool $images
+   *   Whether cards get their image ("Display images").
+   *
+   * @return array{items: array<int, array>, total: int, pager: bool}
+   *   Card data, the total and whether a pager was set up.
+   */
+  public function page(array $args, int $items, bool $pager, bool $preview = FALSE, bool $images = FALSE): array {
+    $display = $pager ? self::DISPLAY_PAGER : self::DISPLAY_NO_PAGER;
+    $view = $this->view($display, $args, $preview);
+    if (!$view) {
+      return ['items' => [], 'total' => 0, 'pager' => FALSE];
+    }
+    $view->setItemsPerPage(max(1, $items));
+    try {
+      $view->execute();
+    }
+    catch (\Throwable $e) {
+      \Drupal::logger('meck_events_listing')->warning('Event listing view failed: @m', ['@m' => $e->getMessage()]);
+      return ['items' => [], 'total' => 0, 'pager' => FALSE];
+    }
+    $out = [];
+    foreach ($view->result as $row) {
+      if ($card = $this->rowToCard($row, $images)) {
+        $out[] = $card;
+      }
+    }
+    return [
+      'items' => $out,
+      'total' => (int) ($view->total_rows ?? count($out)),
+      'pager' => $pager,
+    ];
+  }
+
+  /**
+   * Upcoming events for the Grid view (same filters and sort, no pager).
+   *
+   * @return array<int, array>
+   *   Card data.
+   */
+  public function upcoming(array $args, int $max, bool $preview = FALSE, bool $images = FALSE): array {
+    $view = $this->view(self::DISPLAY_NO_PAGER, $args, $preview);
+    if (!$view) {
+      return [];
+    }
+    $view->setItemsPerPage(max(1, $max));
+    $view->setOffset(0);
+    try {
+      $view->execute();
+    }
+    catch (\Throwable $e) {
+      \Drupal::logger('meck_events_listing')->warning('Event listing view failed: @m', ['@m' => $e->getMessage()]);
+      return [];
+    }
+    $out = [];
+    foreach ($view->result as $row) {
+      if ($card = $this->rowToCard($row, $images)) {
+        $out[] = $card;
+      }
+    }
+    return $out;
+  }
+
+  /**
+   * The Datum view on a display, with arguments, or NULL.
+   */
+  protected function view(string $display, array $args, bool $preview) {
+    $view = Views::getView(self::VIEW);
+    if (!$view || !$view->setDisplay($display) || !$view->access($display)) {
+      return NULL;
+    }
+    $view->setArguments(array_values($args));
+    $view->block_preview = $preview;
+    return $view;
+  }
+
+  /**
+   * Card data from one view row (the meck theme's row keys).
+   */
+  public function rowToCard(ResultRow $row, bool $images = FALSE): ?array {
+    $raw = [
+      'title' => $this->rowValue($row, ['entity:node/title'], 'title'),
+      'url' => $this->rowValue($row, ['search_api_url|url', 'search_api_url'], 'url'),
+      'start' => $this->rowValue($row, ['event_date'], 'event_date'),
+    ];
+    $raw['id'] = $raw['url'] ?? '';
+    // Get the original field items for ordered facility links and address
+    // components, and for the media reference.
+    $node = static::rowEntity($row);
+    if ($node) {
+      $raw = array_merge($raw, $this->nodeValues($node, $images));
+      // The index may select a later occurrence of a recurring event.
+      $start = static::timestamp($raw['start']);
+      if ($start !== NULL && $node->hasField('field_event_datetime')) {
+        foreach ($node->get('field_event_datetime') as $occurrence) {
+          if (static::timestamp($occurrence->value) === $start) {
+            $raw['end'] = $occurrence->end_value;
+            break;
+          }
+        }
+      }
+    }
+    return $this->card($raw);
+  }
+
+  /**
+   * Values read straight from an Event node (existing fields only).
+   *
+   * @return array
+   *   Address, ordered Facility links, cache metadata and optional image.
+   */
+  public function nodeValues(FieldableEntityInterface $node, bool $images): array {
+    $cache = CacheableMetadata::createFromObject($node);
+    $address = '';
+    if ($node->hasField('field_event_address') && !$node->get('field_event_address')->isEmpty()) {
+      $field = $node->get('field_event_address');
+      $access = $field->access('view', NULL, TRUE);
+      $cache->addCacheableDependency($access);
+      if ($access->isAllowed()) {
+        $address = static::addressText($field->first()->getValue());
+      }
+    }
+    $facilities = [];
+    if ($node->hasField('field_facility')) {
+      $field = $node->get('field_facility');
+      $access = $field->access('view', NULL, TRUE);
+      $cache->addCacheableDependency($access);
+      if ($access->isAllowed()) {
+        foreach ($field->referencedEntities() as $facility) {
+          $access = $facility->access('view', NULL, TRUE);
+          $cache->addCacheableDependency($facility)->addCacheableDependency($access);
+          if ($access->isAllowed()) {
+            $url = $facility->toUrl()->toString(TRUE);
+            $cache->addCacheableDependency($url);
+            $facilities[] = [
+              'title' => (string) $facility->label(),
+              'url' => $url->getGeneratedUrl(),
+            ];
+          }
+        }
+      }
+    }
+    return [
+      'address' => $address,
+      'facilities' => $facilities,
+      'location_cache' => $cache,
+      'image' => $images ? $this->cardImage->forNode($node) : NULL,
+    ];
+  }
+
+  /**
+   * One-line address, ignoring the preset Charlotte, NC, US alone.
+   *
+   * @param array $a
+   *   Address field item values (organization, address_line1-3, locality,
+   *   administrative_area, postal_code).
+   */
+  public static function addressText(array $a): string {
+    [$organization, $line1, $line2, $line3, $place, $state, $zip] = array_map(
+      static fn(string $key): string => trim((string) ($a[$key] ?? '')),
+      [
+        'organization',
+        'address_line1',
+        'address_line2',
+        'address_line3',
+        'locality',
+        'administrative_area',
+        'postal_code',
+      ],
+    );
+    $street = array_filter([$organization, $line1, $line2, $line3], static fn(string $part): bool => $part !== '');
+    if (!$street && $place === 'Charlotte' && $state === 'NC' && $zip === '' && ($a['country_code'] ?? 'US') === 'US') {
+      return '';
+    }
+    return implode(', ', array_filter([...$street, $place, trim($state . ' ' . $zip)], static fn(string $part): bool => $part !== ''));
+  }
+
+  /**
+   * The node behind a Search API row, when it can be loaded.
+   */
+  public static function rowEntity(ResultRow $row): ?FieldableEntityInterface {
+    $object = $row->_object ?? NULL;
+    if (!$object && isset($row->_item) && is_object($row->_item) && method_exists($row->_item, 'getOriginalObject')) {
+      try {
+        $object = $row->_item->getOriginalObject();
+      }
+      catch (\Throwable) {
+        $object = NULL;
+      }
+    }
+    if ($object instanceof ComplexDataInterface && method_exists($object, 'getValue')) {
+      $object = $object->getValue();
+    }
+    if (!$object && isset($row->_entity)) {
+      $object = $row->_entity;
+    }
+    return $object instanceof FieldableEntityInterface ? $object : NULL;
+  }
+
+  /**
+   * Card data from raw values.
+   *
+   * @param array $raw
+   *   The id, title, url, start and optional end (timestamps or date strings),
+   *   address, facility links, location cache metadata and image (or NULL).
+   *
+   * @return array|null
+   *   id, title, url, date (Y-m-d, site time zone), iso, date_text,
+   *   time_text, facilities, address, image and cache metadata;
+   *   NULL without a title or link.
+   */
+  public function card(array $raw): ?array {
+    $title = trim((string) ($raw['title'] ?? ''));
+    $url = trim((string) ($raw['url'] ?? ''));
+    if ($title === '' || $url === '') {
+      return NULL;
+    }
+    $start = static::timestamp($raw['start'] ?? NULL);
+    $end = static::timestamp($raw['end'] ?? NULL);
+    $tz = new \DateTimeZone(date_default_timezone_get());
+    $startsAt = $start === NULL ? NULL : (new \DateTimeImmutable('@' . $start))->setTimezone($tz);
+    $endsAt = $end === NULL ? NULL : (new \DateTimeImmutable('@' . $end))->setTimezone($tz);
+    $image = $raw['image'] ?? NULL;
+    return [
+      'id' => (string) ($raw['id'] ?? $url),
+      'title' => $title,
+      'url' => $url,
+      'date' => $startsAt?->format('Y-m-d') ?? '',
+      'iso' => $startsAt?->format('c') ?? '',
+      'date_text' => $startsAt ? $this->dateFormatter->date($startsAt) : '',
+      'time_text' => $startsAt ? $this->dateFormatter->time($startsAt, $endsAt) : '',
+      'facilities' => $raw['facilities'] ?? [],
+      'address' => $raw['address'] ?? '',
+      'location_cache' => $raw['location_cache'] ?? new CacheableMetadata(),
+      'image' => is_array($image) && !empty($image['src']) ? [
+        'src' => (string) $image['src'],
+        'alt' => (string) ($image['alt'] ?? ''),
+        'width' => $image['width'] ?? NULL,
+        'height' => $image['height'] ?? NULL,
+      ] : NULL,
+      'cache_tags' => is_array($image) ? array_values($image['tags'] ?? []) : [],
+    ];
+  }
+
+  /**
+   * A Unix timestamp from a timestamp or date string.
+   */
+  public static function timestamp(mixed $value): ?int {
+    if ($value === NULL || $value === '' || $value === FALSE) {
+      return NULL;
+    }
+    if (is_int($value) || (is_string($value) && ctype_digit($value))) {
+      return (int) $value;
+    }
+    $t = strtotime((string) $value);
+    return $t === FALSE ? NULL : $t;
+  }
+
+  /**
+   * The first value of a row property (theme keys), else the index field.
+   */
+  protected function rowValue(ResultRow $row, array $keys, string $field_id): ?string {
+    foreach ($keys as $key) {
+      if (isset($row->{$key})) {
+        $value = static::scalar($row->{$key});
+        if ($value !== NULL) {
+          return $value;
+        }
+      }
+    }
+    if ($field_id !== '' && isset($row->_item) && is_object($row->_item) && method_exists($row->_item, 'getField')) {
+      $field = $row->_item->getField($field_id, FALSE);
+      if ($field) {
+        return static::scalar($field->getValues());
+      }
+    }
+    return NULL;
+  }
+
+  /**
+   * A string from a row value (first item; text objects use getText()).
+   */
+  protected static function scalar(mixed $value): ?string {
+    if (is_array($value)) {
+      $value = $value ? reset($value) : NULL;
+    }
+    if (is_object($value) && method_exists($value, 'getText')) {
+      $value = $value->getText();
+    }
+    if (is_object($value) && method_exists($value, '__toString')) {
+      $value = (string) $value;
+    }
+    if ($value === NULL || $value === '' || $value === FALSE || !is_scalar($value)) {
+      return NULL;
+    }
+    return (string) $value;
+  }
+
+}

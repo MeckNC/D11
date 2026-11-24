@@ -1,0 +1,19 @@
+{% for key, row in rows %}
+  {% set result = search_result_items[key] %}
+  <div{{ row.attributes }}>
+    {% if result.title %}
+      <h2>
+        {% if result.url %}
+          <a href="{{ result.url }}">{{ result.title }}</a>
+        {% else %}
+          {{ result.title }}
+        {% endif %}
+      </h2>
+      {% if result.summary %}
+        <p>{{ result.summary }}</p>
+      {% endif %}
+    {% else %}
+      {{ row.content }}
+    {% endif %}
+  </div>
+{% endfor %}

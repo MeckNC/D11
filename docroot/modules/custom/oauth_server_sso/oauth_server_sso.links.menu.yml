@@ -1,0 +1,35 @@
+oauth_server_sso.customer_setup:
+  route_name: oauth_server_sso.customer_setup
+  title: 'miniOrange OAuth Server Configuration'
+  description: 'Configure a Client Application that supports OAuth/OpenID Connect Protocol'
+  parent: user.admin_index
+
+oauth_server_sso.config_client:
+  route_name: oauth_server_sso.config_client
+  title: 'OAuth Server Configuration'
+  description: 'OAuth Server Configuration'
+  parent: oauth_server_sso.customer_setup
+
+oauth_server_sso.general_settings:
+  route_name: oauth_server_sso.general_settings
+  title: 'OAuth Server Configuration'
+  description: 'OAuth Server Configuration'
+  parent: oauth_server_sso.customer_setup
+
+oauth_server_sso.support:
+  route_name: oauth_server_sso.support
+  title: 'OAuth Server Configuration'
+  description: 'OAuth Server Configuration'
+  parent: oauth_server_sso.customer_setup
+
+oauth_server_sso.licensing:
+  route_name: oauth_server_sso.licensing
+  title: 'OAuth Server - Upgrade Plans tab'
+  description: 'OAuth Server - Upgrade Plans tab'
+  parent: oauth_server_sso.customer_setup
+
+oauth_server_sso.mapping:
+  route_name: oauth_server_sso.mapping
+  title: 'OAuth Server Mapping'
+  description: 'OAuth Server Mapping'
+  parent: oauth_server_sso.customer_setup

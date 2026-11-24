@@ -1,0 +1,38 @@
+{#
+/**
+ * @file
+ * "Jump to an agency". Without JavaScript: a select and a Go button (GET
+ * /budget/agency?agency=slug). js/mbb-jump.js swaps the select for an ARIA
+ * 1.2 combobox (list autocomplete) built from the same options.
+ *
+ * Order: the county departments A to Z, then Non-departmental last (its
+ * option reads "Non-departmental (countywide costs)"); previous and next
+ * links are slim usa-button outline buttons with chevrons (1.1.4); the
+ * follow the same order and wrap around.
+ *
+ * Variables: action, items (slug, name, url, amt, nondept), departments
+ * (count), has_nondept, current, prev, next (name, url), hidden (query
+ * arguments to keep), book_url (1.6.1, agency pages only: that fiscal
+ * year's full book, /budget or /budget?fy=YYYY, shown as the "Full approved
+ * budget" button next to Go; not set on /budget itself).
+ */
+#}
+<form class="mbb-jump" method="get" action="{{ action }}" role="search" aria-label="{{ 'Agency budgets'|t }}">
+  <div class="mbb-jump__field">
+    <label for="mbb-jump-sel" class="mbb-jump__label">{{ 'Jump to an agency'|t }} <span class="mbb-jump__hint">{% if has_nondept %}{{ '@n departments A to Z, then Non-departmental'|t({'@n': departments}) }}{% else %}{{ '@n agencies, A to Z'|t({'@n': items|length}) }}{% endif %}</span></label>
+    <select id="mbb-jump-sel" name="agency">
+      {% for i in items %}<option value="{{ i.slug }}" data-url="{{ i.url }}" data-amt="{{ i.amt }}"{{ i.slug == current ? ' selected' }}>{{ i.name }}{% if i.nondept %} {{ '(countywide costs)'|t }}{% endif %}</option>{% endfor %}
+    </select>
+  </div>
+  {% for k, v in hidden %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+  <button class="usa-button mbb-jump__go" type="submit"><span class="fa-solid fa-arrow-right" aria-hidden="true"></span> {{ 'Go'|t }}</button>
+{% if book_url %}
+  <a class="usa-button usa-button--outline mbb-jump__book" href="{{ book_url }}"><span class="fa-solid fa-book-open" aria-hidden="true"></span> {{ 'Full approved budget'|t }}</a>
+{% endif %}
+  {% if prev and next %}
+    <nav class="mbb-jump__nav" aria-label="{{ 'Previous and next agency'|t }}">
+      <a class="usa-button usa-button--outline mbb-pn" href="{{ prev.url }}" rel="prev"><span class="fa-solid fa-chevron-left" aria-hidden="true"></span><span class="mbb-vh">{{ 'Previous agency:'|t }} </span>{{ prev.name }}</a>
+      <a class="usa-button usa-button--outline mbb-pn" href="{{ next.url }}" rel="next"><span class="mbb-vh">{{ 'Next agency:'|t }} </span>{{ next.name }}<span class="fa-solid fa-chevron-right" aria-hidden="true"></span></a>
+    </nav>
+  {% endif %}
+</form>

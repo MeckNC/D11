@@ -1,0 +1,32 @@
+miniorange_oauth_client.admin:
+  version: VERSION
+  css:
+    layout:
+      css/miniorange_oauth_client.admin.css: {}
+
+miniorange_oauth_client.style_settings:
+  version: VERSION
+  css:
+    layout:
+      css/miniorange_oauth_client.style_settings.css: {}
+
+miniorange_oauth_client.pwd_grant_test_config:
+  version: VERSION
+  css:
+    layout:
+      css/miniorange_oauth_client.pwd_grant_test_config.css: {}   
+
+miniorange_oauth_client.oauth_config:
+  version: VERSION
+  js:
+    js/mo_oauth_config.js: {}
+
+miniorange_oauth_client.testconfig:
+  version: VERSION
+  js:
+    js/testconfig.js: {}
+
+miniorange_oauth_client.jsFunctions:
+  version: VERSION
+  js:
+    js/jsFunctions.js: {}

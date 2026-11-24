@@ -1,0 +1,74 @@
+{#
+/**
+ * @file
+ * Contents nav on /budget (the one-page book, 1.2.0: every link is an
+ * in-page anchor) and agency pages (chapter links go to /budget#chapter).
+ * Since 1.1.6 this is the
+ * meck_ordinance 1.1.6 Contents markup with an mbb prefix: one entry per
+ * chapter (.mbb__tart), each a toggle (.mbb__tog: chevron, then the title)
+ * over its list, or a plain link (.mbb__tlink) with an icon-width spacer so
+ * every label lines up. Agencies, the final chapter, has two sub-section
+ * toggles (1.1.4): Departments (A to Z) and then Non-departmental (its page
+ * and programs).
+ * Since 1.1.5 js/mbb-nav.js closes every list on load: a list opens when the
+ * reader scrolls into its sections on the page and closes when they scroll
+ * out. The toggle that holds the reader's place (or, before the first
+ * listed section, the page shown) is marked .is-cur, plus hidden text for
+ * screen readers on the chapter and sub-section that hold the page shown.
+ * Sticky on desktop; on phones js/mbb-nav.js opens it as a panel over the
+ * page from the Contents bar. Without JavaScript every list is open and,
+ * on phones, the list shows in the page above the content.
+ *
+ * Variables: chapters (key, title, url, current, overview (link text for
+ * the chapter link, default "Chapter overview"), sections: title, url,
+ * page (TRUE for the page being shown), groups (key, title, current (holds
+ * the page shown), items like sections)), glance_url, glance_current
+ * (TRUE on Budget at a glance, 1.1.7: that link is marked as the page).
+ *
+ * Agency pages (1.6.1): items (title, url) is set instead of chapters, a
+ * flat list of in-page links to that page's own sections (At a glance,
+ * Budget overview, Position summary, Total expense over three years,
+ * Programs, Major funding adjustments: only those the page has). No
+ * toggles, so js/mbb-nav.js only runs the scroll spy, phone panel and
+ * smooth links. label: the nav's accessible name (default "Budget book
+ * contents"; agency pages pass "Agency contents").
+ *
+ * 1.7.0: after_glance (title, url): flat links right after Budget at a
+ * glance, for the chapters built from components (Budget documents, How
+ * this budget was made). Plain links like Budget at a glance: no toggle,
+ * no chevron, no sub-sections.
+ */
+#}
+<nav class="mbb__side{{ items ? ' mbb__side--agency' }}" id="mbb-contents" aria-label="{{ label ?: 'Budget book contents'|t }}">
+  <div class="mbb__side-hd">
+    {% set tl = min(6, 2 + shift|default(0)) %}<h{{ tl }}><i class="fa-solid fa-list" aria-hidden="true"></i> {{ 'Contents'|t }}</h{{ tl }}>
+    <button class="mbb__close" type="button"><i class="fa-solid fa-xmark" aria-hidden="true"></i> {{ 'Close'|t }}<span class="mbb-vh"> {{ 'contents'|t }}</span></button>
+  </div>
+{% if items %}
+  <ul>
+    {% for s in items %}<li class="mbb__tart"><a class="mbb__tlink" href="{{ s.url }}"><span>{{ s.title }}</span></a></li>{% endfor %}
+  </ul>
+{% else %}
+  <ul>
+    <li class="mbb__tart"><a class="mbb__tlink" href="{{ glance_url }}"{% if glance_current %} aria-current="page"{% endif %}><span class="mbb__tico" aria-hidden="true"></span><span>{{ 'Budget at a glance'|t }}</span></a></li>
+    {% for s in after_glance %}<li class="mbb__tart"><a class="mbb__tlink" href="{{ s.url }}"><span class="mbb__tico" aria-hidden="true"></span><span>{{ s.title }}</span></a></li>{% endfor %}
+    {% for c in chapters %}
+      <li class="mbb__tart">
+        <button class="mbb__tog{{ c.current ? ' is-cur is-page' }}" type="button" aria-expanded="true" aria-controls="mbb-nav-{{ c.key }}" data-current="{{ c.current ? 'true' : 'false' }}"><i class="fa-solid fa-angle-right" aria-hidden="true"></i><span>{{ c.title }}{% if c.current %}<span class="mbb-vh"> {{ c.groups ? '(includes this page)'|t : '(this page)'|t }}</span>{% endif %}</span></button>
+        <ul id="mbb-nav-{{ c.key }}">
+          {% if not c.current or c.overview %}<li><a href="{{ c.url }}">{{ c.overview ?: 'Chapter overview'|t }}{% if not c.overview %}<span class="mbb-vh">: {{ c.title }}</span>{% endif %}</a></li>{% endif %}
+          {% for s in c.sections %}<li><a href="{{ s.url }}"{% if s.page %} aria-current="page" class="is-page"{% endif %}>{{ s.title }}</a></li>{% endfor %}
+          {% for g in c.groups %}
+            <li class="mbb__grp">
+              <button class="mbb__tog mbb__tog--sub{{ g.current ? ' is-cur is-page' }}" type="button" id="mbb-nav-{{ g.key }}-b" aria-expanded="true" aria-controls="mbb-nav-{{ g.key }}" data-current="{{ g.current ? 'true' : 'false' }}"><i class="fa-solid fa-angle-right" aria-hidden="true"></i><span>{{ g.title }}{% if g.current %}<span class="mbb-vh"> {{ '(includes this page)'|t }}</span>{% endif %}</span></button>
+              <ul id="mbb-nav-{{ g.key }}" aria-labelledby="mbb-nav-{{ g.key }}-b">
+                {% for s in g.items %}<li><a href="{{ s.url }}"{% if s.page %} aria-current="page" class="is-page"{% endif %}>{{ s.title }}</a></li>{% endfor %}
+              </ul>
+            </li>
+          {% endfor %}
+        </ul>
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}
+</nav>

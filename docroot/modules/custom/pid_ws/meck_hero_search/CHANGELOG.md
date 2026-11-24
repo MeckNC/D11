@@ -1,0 +1,139 @@
+# Changelog
+
+## 1.4.1 – Nov. 24, 2026
+
+Block form fixes for the Layout Builder Configure tray (about 300 to 400px wide). No new
+fields, no schema or config changes, and no change to the page markup, SearchStax, or GA4.
+Saved values load and save as before.
+
+- **Pills**: each pill row is now a stacked card instead of a six-column table that the tray
+  clipped on the right. Each control shows its own label ("Pill 1 text", "Pill 1 goes to",
+  "Pill 1 search term", "Pill 1 link", "Remove pill 1", and "Order of pill 1" when row weights
+  are shown). These are the same accessible names as before. Drag handles, "Show row
+  weights", field names and values are unchanged.
+- The tray no longer scrolls sideways: fieldsets, inputs, selects and long button labels
+  (such as "Re-rank suggestions for this range") fit and wrap inside the tray.
+- **Feature card**: "Show a feature card" is one switch with its full label. The stray box comes
+  from meck_uswds (fixed in meck_uswds 1.0.41). This form also hides that box if an older theme
+  still adds it. Replace image and Remove image line up on the left, side by side when
+  they fit and stacked at full width otherwise.
+- The tray's Update and Remove buttons wrap inside the tray. Drag handles, the Remove
+  checkboxes, and the "Show row weights" button have targets of at least 24 x 24 CSS px.
+- Section class hooks (`mhs-builder__section`, `mhs-popular`, `mhs-card`, `mhs-card-toggle`) for
+  the form CSS. The block settings subform has no wrapper of its own, so `mhs-builder` was not
+  printed.
+- **Pills fix-up**: Claro and Gin Layout Builder give every table cell a fixed height of 4rem,
+  so a stacked pill card's text field overlapped the next label and select. The pill cells now
+  grow with their label, control and margins, and the drag handle stays inside its card,
+  beside or above the pill text field.
+
+## 1.4.0 – Nov. 22, 2026
+
+Search hero to SearchStax (feature lock FINAL, Nov. 22, 2026). Install Search suggest
+(`meck_search_suggest` 1.0.0) first; this version is installed only over 1.3.2.
+
+- The search input gets `data-meck-suggest` (the only markup change). When Search suggest is on
+  and this environment has a usable auto-suggest endpoint, the block attaches its shared
+  combobox library (`meck_search_suggest/combobox`): suggestions under the search box as
+  visitors type, from SearchStax through the Drupal route `/meck-search/suggest`. Without
+  JavaScript, without Search suggest or without the entries, the form is exactly 1.3.2 and still
+  submits to `/search?keyword=`.
+- **SearchStax popular searches** is a real source now. It reads Search suggest's popular-terms
+  service (`@?meck_search_suggest.popular`) and no longer reads
+  `$settings['meck_hero_search']['sources']`. Without Search suggest it stays "Not connected."
+- Block form, **Suggested pills**: two labeled lists (each a fieldset with a legend),
+  "Google Analytics (GA4) top searches" first (always shown) and "SearchStax popular searches"
+  (shown only when the latest SearchStax fetch worked and is under 7 days old; otherwise the
+  plain note "SearchStax popular searches are unavailable right now."). Each row reads
+  "term (1,234)", with a visually hidden " views" for screen readers. Approve / Dismiss, Save
+  and the 0-8 pill limit work as before. A term in both lists is one pill: ticked in either
+  means approved; the GA4 spelling is kept when GA4 has it.
+- SearchStax terms and counts are a separate list: never written over GA4 rows or counts, and the
+  GA4 re-rank never touches them. Dismissing a SearchStax-only term stores a dismissed row with
+  no count (source "searchstax"), so it can be restored on the Hero search suggestions page.
+  Top N automatic and Most popular first stay GA4 only, as in 1.3.2.
+- Nightly cron and the **Get suggestions** / **Re-rank** buttons on the Hero search suggestions
+  page also ask Search suggest for a new SearchStax list (at most one call an hour).
+- Blocks that read the suggestion store also carry the cache tag `meck_search_suggest:popular`.
+- No update hooks, no schema or config change.
+
+## 1.3.2 – Nov. 19, 2026
+
+- The feature card image uses the DAM image picker (meck_component_base 1.5.7,
+  `#dam_default`): the dialog opens on the Acquia DAM tab, DAM only on a site
+  that has Acquia DAM. A saved image is kept. Requires meck_component_base
+  >= 1.5.7. No saved value or config change.
+
+## 1.3.1 (Nov 17, 2026)
+
+DAM alt text follow-up (Mike chose A2: "fix the 9 components and the photo gallery to never use
+the image name as alt text"; brief dam-alt-followup, Jarvis 4:11 PM ET).
+
+- Image alt text comes from the shared `AltText::mediaAlt()` (meck_component_base 1.5.6): an
+  Acquia DAM image uses its DAM description only; other images their own image alt. Never
+  the media name, title or file name. `HeroSearchMedia` no longer falls back to the image alt
+  copied from the title, the thumbnail alt, or the media name.
+- No description: the alt is empty, so the existing "write alt text or choose Decorative"
+  validation applies. Saved blocks and typed alt text are unchanged; no new update hooks.
+- Requires meck_component_base 1.5.6 (`>=1.5.6`).
+
+## 1.3.0 (Nov 17, 2026)
+- The GA4 service-account key moved to **Configuration > Meck Components > Keys and settings**
+  (new module Meck keys and settings, `meck_keys` 1.0.0, now a dependency). Store id
+  `meck_hero_search.ga4_key`, kept in the Meck keys store (key/value), never in config. The
+  Keys and settings page checks a pasted key is a service-account JSON key before saving it.
+- Hero search settings page (`/admin/config/mecknc/hero-search`): the key field is removed. It
+  still shows "Key saved" + the last 4 characters of client_email, with a link to Keys and
+  settings. **Save connection** saves the Property ID; **Test connection** uses the saved key.
+- The Key module key `meck_hero_search_ga4`, when present, still wins (unchanged).
+- Update 10001: turns on `meck_keys` if needed, moves a saved key from State
+  (`meck_hero_search.ga4_key`) into the Meck keys store and removes the State copy. A key
+  already saved on Keys and settings is kept. The key is never printed or logged.
+- Uninstall also clears the key from the Meck keys store.
+- Everything else (block, pills, suggestions, ranges, cron) is unchanged. The how-to video still
+  shows the old key box on the settings page (Round 2: re-record steps 9-10).
+
+## 1.2.0 (Nov 16, 2026)
+- New block setting **Sort pills**: "My order" (default, as before) or "Most popular first"
+  (the saved pills re-sorted on the page by searches in the block's time range; refreshed
+  nightly). The saved order is never rewritten; pills with no search data keep their order.
+- New block setting **Which pills to show**: "Pick pills by hand" (default, as before) or
+  **Top N automatic** (N = 4 to 12, default 8): the N most searched terms for the block's range,
+  no approval needed. Dismissed suggestions are never shown, nor terms with no searches in the
+  range, nor terms that look like personal data (an e-mail address or 6+ digits). Hand-picked
+  pills are kept for switching back.
+- New in the block form: **Time range for search counts** (site default, 7, 30, 90, 365 or custom
+  1-730) and **Re-rank suggestions for this range** (AJAX, live Google Analytics query for that
+  range; suggestions/counts only). The block form only shows whether Google Analytics is
+  connected; the key stays write-only on the settings page. Re-rank is limited to 10 per editor
+  per hour (flood).
+- Store keeps one count per range (`counts[days]`), so blocks with different ranges each sort by
+  their own range. Every store write invalidates the cache tag `meck_hero_search_suggestions`,
+  which only blocks on "Most popular first" or "Top N automatic" carry.
+- Nightly cron also re-ranks the ranges saved in blocks (at most 4, kept 180 days), then the
+  default range last.
+- Upgrade: no update hook and no config change. Blocks saved before 1.2.0 have no new keys and
+  read as "My order" + "Pick pills by hand": same pills, same order, and they still never read
+  the suggestion store.
+- How-to video: new steps 11-14.
+
+## 1.1.0 (Nov 16, 2026)
+- New: GA4 site-search suggestion source (Data API runReport: searchTerm / eventCount,
+  eventName = view_search_results, top 25). Install after 1.0.0.
+- New: settings on /admin/config/mecknc/hero-search: write-only service-account key (State API,
+  or the Key module when present; never config/code/repo), "Key saved" + last 4 characters of
+  client_email, GA4 Property ID (default 307552172), Test connection with plain-language results.
+- New: time-range picker (7, 30 default, 90, 365 days or custom 1-730): re-rank live from Google
+  for exactly that range (counts + dates used shown), save the nightly default.
+- New: nightly cron refresh with the saved range. Suggestions only; live pills never change.
+- Changed: duplicate suggestions merge (trim + case-insensitive, most common spelling, counts
+  summed), for GA4 and for CSV import. Suggestions list shows the range.
+- No update hook: nothing in config changes; settings and key live in State.
+- How-to video: new steps 9-10 (connection, time range).
+
+## 1.0.0 (Nov 16, 2026)
+- New: Hero search block and SDC (heading + intro, GET site search, 0-8 approved pills,
+  palette colors with contrast blocking, optional feature card, heading levels with warnings).
+- Suggested pills: approve-only workflow, pluggable sources (GA4 / SearchStax not connected),
+  CSV/paste import, dismiss/restore.
+- How-to video (mp4 + captions + transcript) in `howto/`.

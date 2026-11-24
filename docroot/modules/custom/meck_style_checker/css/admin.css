@@ -1,0 +1,6 @@
+.ckeditor5-toolbar-button-checkStyle { background-image: url(../icons/check-style.svg); }
+.meck-sc-admin .meck-sc-rules input[type="text"] { width: 100%; min-width: 8rem; }
+.meck-sc-admin fieldset { border-radius: 12px; }
+.meck-sc-admin .meck-sc-sample { background: #ffe066; color: #3d2e00; font-weight: 700; font-size: .75rem; padding: 0 .35rem; border-radius: 4px; }
+.meck-sc-admin .meck-sc-note { background: #fff8e1; border-left: 4px solid #8a6d00; border-radius: 12px; padding: .5rem .75rem; max-width: 48rem; }
+.meck-sc-admin .meck-sc-intro { border-left: 4px solid #ef3e3d; padding-left: .75rem; }

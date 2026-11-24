@@ -1,0 +1,60 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck social links
+status: stable
+group: Meck components
+description: 'Links to Mecklenburg County social media profiles.'
+libraryDependencies:
+  - meck_uswds/footer-v2
+props:
+  type: object
+  properties:
+    linkedin_url:
+      type: string
+      format: uri
+      title: LinkedIn URL
+      examples:
+        - 'https://www.linkedin.com/company/mecklenburg-county'
+    linkedin_label:
+      type: string
+      title: LinkedIn label
+      description: 'Defaults to LinkedIn.'
+    x_url:
+      type: string
+      format: uri
+      title: X URL
+    x_label:
+      type: string
+      title: X label
+      description: 'Defaults to X.'
+    facebook_url:
+      type: string
+      format: uri
+      title: Facebook URL
+    facebook_label:
+      type: string
+      title: Facebook label
+      description: 'Defaults to Facebook.'
+    instagram_url:
+      type: string
+      format: uri
+      title: Instagram URL
+    instagram_label:
+      type: string
+      title: Instagram label
+      description: 'Defaults to Instagram.'
+    youtube_url:
+      type: string
+      format: uri
+      title: YouTube URL
+    youtube_label:
+      type: string
+      title: YouTube label
+      description: 'Defaults to YouTube.'
+    threads_url:
+      type: string
+      format: uri
+      title: Threads URL
+    threads_label:
+      type: string
+      title: Threads label
+      description: 'Defaults to Threads.'

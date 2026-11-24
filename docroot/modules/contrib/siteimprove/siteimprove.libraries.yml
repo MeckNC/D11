@@ -1,0 +1,31 @@
+siteimprove:
+  js:
+    js/siteimprove.js: {}
+  dependencies:
+    - core/drupal
+    - core/jquery
+    - core/once
+    - js_cookie/js-cookie
+siteimprove.overlay:
+  license:
+    name: GPL-2.0+
+    url: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+  js:
+    https://cdn.siteimprove.net/cms/overlay-v1.js:
+      type: external
+siteimprove.overlay_latest:
+  license:
+    name: GPL-2.0+
+    url: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+  js:
+    https://cdn.siteimprove.net/cms/overlay-latest.js:
+      type: external
+siteimprove.settings:
+  css:
+    theme:
+      css/siteimprove.settings.css: {}
+siteimprove.toolbar:
+  css:
+    theme:
+      css/siteimprove.toolbar.css: {}
+

@@ -1,0 +1,34 @@
+{#
+/**
+ * @file
+ * simple_gmap output override. Same URLs as before; the map link opens a new
+ * window and says so; the static map has its alt text.
+ *
+ * The markup is the meck_uswds:meck_simple_gmap Single Directory Component
+ * (components/meck_simple_gmap), which Drupal Canvas also places. This
+ * template only renders it with the variables simple_gmap passes. The
+ * include_* flags are cast to booleans, the width and height to strings, and
+ * whole-number zoom and static_scale strings to integers. Unset numbers are
+ * left out, so SDC prop validation passes. Empty or false flags still hide the
+ * matching block.
+ */
+#}
+{{ include('meck_uswds:meck_simple_gmap', {
+  include_map: include_map ? true : false,
+  include_static_map: include_static_map ? true : false,
+  include_link: include_link ? true : false,
+  include_text: include_text ? true : false,
+  map_type: map_type ?? '',
+  url_suffix: url_suffix ?? '',
+  iframe_width: (iframe_width ?? '') ~ '',
+  iframe_height: (iframe_height ?? '') ~ '',
+  iframe_title: iframe_title ?? '',
+  zoom: zoom is not null and zoom matches '/^[0-9]+$/' ? zoom * 1 : zoom ?? null,
+  langcode: langcode ?? '',
+  static_scale: static_scale is not null and static_scale matches '/^[0-9]+$/' ? static_scale * 1 : static_scale ?? null,
+  static_map_type: static_map_type ?? '',
+  alt_text: alt_text ?? '',
+  link_text: link_text ?? '',
+  address_text: address_text ?? '',
+  apikey: apikey ?? '',
+}|filter(v => v is not null), with_context = false) -}}

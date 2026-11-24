@@ -1,0 +1,35 @@
+<div class="grid-row grid-gap-lg">
+  {% for item in items %}
+    <div class="usa-col grid-col-12">
+      <ul class="usa-nav__submenu-list">
+        <li class="usa-nav__submenu-item">
+          {% if (item.url is null or item.url is empty) or (item.url.options.external == FALSE and item.url.routeName == '<nolink>') %}
+            <span class="usa-nav__submenu-item--title">{{ item.title }}</span>
+          {% else %}
+            {% include '@atoms/link/link.twig' with {link: {title: item.title, url:item.url}} only %}
+          {% endif %}
+          {% if item.below %}
+            <ul class="usa-nav__submenu-list">
+              {% for subitem in item.below %}
+                <li class="usa-nav__submenu-item">
+                  {% if (subitem.url is null or subitem.url is empty) or (subitem.url.options.external == FALSE and subitem.url.routeName == '<nolink>') %}
+                    <span class="usa-nav__submenu-item--title">{{ subitem.title }}</span>
+                  {% else %}
+                    {% include '@atoms/link/link.twig' with {link: {title: subitem.title, url:subitem.url}} only %}
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </li>
+      </ul>
+    </div>
+  {% endfor %}
+  {% if promo %}
+    <div class="usa-col grid-col-12">
+      {% block promo %}
+        {% include '@molecules/mega-menu-promo/mega-menu-promo.twig' with promo %}
+      {% endblock %}
+    </div>
+  {% endif %}
+</div>

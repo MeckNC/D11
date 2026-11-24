@@ -1,0 +1,129 @@
+services:
+
+  acquia_contenthub.commands.cdf:
+    class: Drupal\acquia_contenthub\Commands\AcquiaContentHubCDFCommands
+    arguments: ['@acquia_contenthub_common_actions', '@entity.repository', '@entity_type.manager']
+    tags:
+      - { name: drush.command }
+
+  acquia_contenthub.commands.entity:
+    class: Drupal\acquia_contenthub\Commands\AcquiaContentHubEntityCommands
+    arguments: ['@entity.dependency.calculator', '@acquia_contenthub_common_actions', '@entity.repository', '@entity_type.manager']
+    tags:
+      - { name: drush.command }
+
+  acquia_contenthub.commands.filters:
+    class: Drupal\acquia_contenthub\Commands\AcquiaContentHubFiltersCommands
+    arguments: ['@acquia_contenthub.client.factory']
+    tags:
+      - { name: drush.command }
+
+  acquia_contenthub.commands.list:
+    class: Drupal\acquia_contenthub\Commands\AcquiaContentHubListCommands
+    arguments: ['@acquia_contenthub.client.factory']
+    tags:
+      - { name: drush.command }
+
+  acquia_contenthub.commands.purge:
+    class: Drupal\acquia_contenthub\Commands\AcquiaContentHubPurgeCommands
+    arguments: ['@acquia_contenthub.client.factory', '@extension.list.module', '@event_dispatcher', '@pub.sub_status.checker', '@queue', '@database', '@acquia_contenthub.cdf_metrics_manager']
+    tags:
+      - { name: drush.command }
+
+  acquia_contenthub.commands.secret:
+    class: Drupal\acquia_contenthub\Commands\AcquiaContentHubSecretCommands
+    arguments: ['@acquia_contenthub.configuration', '@acquia_contenthub.client.factory']
+    tags:
+      - { name: drush.command }
+
+  acquia_contenthub.commands.site:
+    class: Drupal\acquia_contenthub\Commands\AcquiaContentHubSiteCommands
+    arguments: ['@acquia_contenthub.client.factory', '@event_dispatcher', '@acquia_contenthub.connection_manager', '@acquia_contenthub.configuration', '@form_builder']
+    tags:
+      - { name: drush.command }
+
+  acquia_contenthub.commands.settings:
+    class: Drupal\acquia_contenthub\Commands\AcquiaContentHubSettingsCommands
+    arguments: [ '@acquia_contenthub.client.factory', '@acquia_contenthub.logger_channel', '@messenger', '@acquia_contenthub.configuration' ]
+    tags:
+      - { name: drush.command }
+
+  acquia_contenthub.commands.webhook:
+    class: Drupal\acquia_contenthub\Commands\AcquiaContentHubWebhookCommands
+    arguments: ['@acquia_contenthub.client.factory', '@event_dispatcher', '@acquia_contenthub.connection_manager', '@acquia_contenthub.cdf_metrics_manager']
+    tags:
+      - { name: drush.command }
+
+  acquia_contenthub.commands.webhook.interests:
+    class: Drupal\acquia_contenthub\Commands\AcquiaContentHubWebhookInterestCommands
+    arguments: ['@acquia_contenthub.client.factory', '@acquia_contenthub.connection_manager', '@acquia_contenthub.configuration', '@pub.sub_status.checker']
+    tags:
+      - { name: drush.command }
+
+  acquia_contenthub.commands.entity_scan:
+    class: Drupal\acquia_contenthub\Commands\AcquiaContentHubEntityScanCommands
+    arguments: [ '@acquia_contenthub.depcalc_cache_operator', '@acquia_contenthub.client.factory' ]
+    tags:
+      - { name: drush.command }
+
+  acquia_contenthub.commands.orphan_entity_scan:
+    class: Drupal\acquia_contenthub\Commands\AcquiaContentHubOrphanEntityScanCommands
+    arguments: [ '@pub.sub_status.checker', '@acquia_contenthub.client.factory', '@entity.repository']
+    calls:
+      - [ setSubscriberTracker, [ '@?acquia_contenthub_subscriber.tracker' ] ]
+    tags:
+      - { name: drush.command }
+
+  acquia_contenthub.commands.reindex:
+    class: Drupal\acquia_contenthub\Commands\AcquiaContentHubReindexCommands
+    arguments: ['@acquia_contenthub.client.factory']
+    tags:
+      - { name: drush.command }
+
+  acquia_contenthub_enqueue_entities.commands:
+    class: Drupal\acquia_contenthub\Commands\AcquiaContentHubEnqueueEntitiesCommands
+    arguments: ['@pub.sub_status.checker', '@acquia_contenthub.configuration']
+    calls:
+      - [ setPublisherRequeuer, [ '@?acquia_contenthub_publisher.requeuer'] ]
+      - [ setSubscriberRequeuer, [ '@?acquia_contenthub_subscriber.requeuer'] ]
+    tags:
+      - { name: drush.command }
+
+  acquia_contenthub_client_metadata.commands:
+    class: Drupal\acquia_contenthub\Commands\AcquiaContentHubClientMetaDataCommands
+    arguments: [ '@acquia_contenthub.client_metadata_manager', '@acquia_contenthub.logger_channel' ]
+    tags:
+      - { name: drush.command }
+
+  acquia_contenthub.commands.remote_settings:
+    class: Drupal\acquia_contenthub\Commands\AcquiaContentHubRemoteSettingsCommands
+    arguments: [ '@acquia_contenthub.client.factory' ]
+    tags:
+      - { name: drush.command }
+
+  acquia_contenthub.commands.queue_commands:
+    class: Drupal\acquia_contenthub\Commands\AcquiaContentHubQueueDetailsCommands
+    arguments: ['@pub.sub_status.checker']
+    calls:
+      - [ setPublisherExportQueueInspector, [ '@?acquia_contenthub_publisher.export_queue_inspector' ] ]
+      - [ setSubscriberImportQueueInspector, [ '@?acquia_contenthub_subscriber.import_queue_inspector' ] ]
+    tags:
+      - { name: drush.command }
+
+  acquia_contenthub.commands.update_client:
+    class: Drupal\acquia_contenthub\Commands\AcquiaContentHubClientCommands
+    arguments: ['@acquia_contenthub.configuration', '@acquia_contenthub.client.factory', '@acquia_contenthub.connection_manager', '@acquia_contenthub.cdf_metrics_manager', '@acquia_contenthub_common_actions']
+    tags:
+      - { name: drush.command }
+
+  acquia_contenthub.commands.queue_syndications:
+    class: Drupal\acquia_contenthub\Commands\AcquiaContentHubSyndicationQueueCommands
+    arguments: ['@acquia_contenthub.client.factory']
+    tags:
+      - { name: drush.command }
+
+  acquia_contenthub.commands.api:
+    class: Drupal\acquia_contenthub\Commands\AcquiaContentHubApiCommands
+    arguments: ['@acquia_contenthub.client.factory', '@acquia_contenthub.configuration']
+    tags:
+      - { name: drush.command }

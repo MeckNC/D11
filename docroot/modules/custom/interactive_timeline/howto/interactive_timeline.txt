@@ -1,0 +1,29 @@
+How to add and update the Interactive timeline component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add an Interactive timeline to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Interactive timeline in the filter box, and pick Interactive timeline.
+
+3. Admin label and Title and intro
+The first field is Admin label, editors only. Title and intro is already open. Give the timeline a short title, and keep the heading level at H2 unless your page needs something different. You can add a short intro.
+
+4. The first entry
+Now the entries. Date shown is the short label on the timeline, like 2024 or Spring 2025. Exact date for screen readers and search is optional. Entry title and Summary are the main text. More detail is optional, for a longer note. You can add an image from the DAM, and a link. This example leaves the image empty.
+
+5. Add another entry
+Choose Add another entry for each new milestone. The earlier entry collapses in the form. You can move an entry up or down, or remove it.
+
+6. Display
+Under Display, Vertical is the default. Horizontal lets visitors pick a year, and stacks as a list on phones. This example keeps Vertical, with the Read more button and motion on. Motion stays off for visitors who ask for reduced motion. Collapsible and Hide this component from visitors stay at their defaults.
+
+7. Add the block to the page
+When you're done, choose Add block, and check the preview.
+
+8. Save
+Then choose Save. Saving doesn't publish the page.
+
+9. Check the result
+Now view the page. Here's your timeline, with the two test milestones in order. If a Read more control is showing, you can open the extra detail. That's it. Your Interactive timeline is ready.
+

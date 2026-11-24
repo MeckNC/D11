@@ -1,0 +1,19 @@
+langcode: en
+status: true
+dependencies: {  }
+id: lato
+label: Lato
+family: Lato
+stack: 'Lato, source-sans-pro, sans-serif'
+source: google
+google_family: Lato
+font_weights:
+  - 300
+  - 400
+  - 700
+font_styles:
+  - normal
+  - italic
+weight: 10
+hidden: false
+note: 'meck theme body / UI sans. Compiled CSS: Lato, source-sans-pro, sans. Files at /themes/custom/meck/fonts/custom/lato/.'

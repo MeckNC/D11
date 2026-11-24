@@ -1,0 +1,389 @@
+<?php
+
+/**
+ * @file
+ * Park and Rec Athletics: shared lists, term access and delete protection.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\Url;
+use Drupal\park_rec_athletics\AthleticsLists;
+use Drupal\park_rec_athletics\ScorekeeperAccess;
+use Drupal\taxonomy\TermInterface;
+use Drupal\taxonomy\VocabularyInterface;
+
+/**
+ * Implements hook_help().
+ */
+function park_rec_athletics_help(string $route_name, RouteMatchInterface $route_match): ?string {
+  if ($route_name === 'help.page.park_rec_athletics') {
+    return '<p>' . t('Shared lists for Park and Recreation athletics, kept as taxonomy vocabularies: sports (with standings style, ties, tiebreak and score label), age groups (each one belongs to a sport), seasons (with optional dates), facilities (with a maps address and a region; courts and fields are child terms) and regions. Manage them, the current season and the game length for each sport from <a href=":url">Park and Rec Athletics Settings</a>. Scorekeepers enter league and tournament scores at <a href=":results">Schedules &amp; results</a>. Unpublish a term to retire it. Terms that are in use cannot be deleted.', [
+      ':results' => Url::fromRoute('park_rec_athletics.schedules_results')->toString(),
+      ':url' => Url::fromRoute('park_rec_athletics.settings')->toString(),
+    ]) . '</p>';
+  }
+  return NULL;
+}
+
+/**
+ * Implements hook_modules_installed().
+ *
+ * Adds starter sports and age groups to empty vocabularies. Runs here, not
+ * in hook_install(), because on Drupal 11 optional config (the vocabularies)
+ * is created after hook_install().
+ */
+function park_rec_athletics_modules_installed(array $modules, bool $is_syncing): void {
+  if ($is_syncing) {
+    return;
+  }
+  if (array_intersect($modules, ['park_rec_athletics', 'toolbar', 'navigation'])) {
+    _park_rec_athletics_role_menu_access();
+  }
+  if (array_intersect($modules, ['park_rec_athletics', 'path'])) {
+    _park_rec_athletics_path_widgets();
+  }
+  if (!in_array('park_rec_athletics', $modules, TRUE) || \Drupal::state()->get('park_rec_athletics.starter_terms')) {
+    return;
+  }
+  $etm = \Drupal::entityTypeManager();
+  $storage = $etm->getStorage('taxonomy_term');
+  $starter = [
+    AthleticsLists::SPORT => [
+      ['Basketball', 'games_back', FALSE, 'head_to_head', 'Points'],
+      ['Flag football', 'games_back', FALSE, 'head_to_head', 'Points'],
+      ['Soccer', 'points', TRUE, 'head_to_head', 'Goals'],
+      ['Softball', 'games_back', FALSE, 'head_to_head', 'Runs'],
+      ['Volleyball', 'games_back', FALSE, 'head_to_head', 'Sets'],
+    ],
+    AthleticsLists::AGE_GROUP => [['8U'], ['10U'], ['12U'], ["Adult Men's B"], ['Adult Co-ed']],
+  ];
+  foreach ($starter as $vid => $rows) {
+    if (!$etm->getStorage('taxonomy_vocabulary')->load($vid)) {
+      continue;
+    }
+    $count = $storage->getQuery()->accessCheck(FALSE)->condition('vid', $vid)->count()->execute();
+    if ($count) {
+      continue;
+    }
+    foreach ($rows as $weight => $row) {
+      $values = ['vid' => $vid, 'name' => $row[0], 'weight' => $weight, 'status' => 1];
+      if ($vid === AthleticsLists::SPORT) {
+        $values += [
+          'field_pr_standings_style' => $row[1],
+          'field_pr_ties_allowed' => (int) $row[2],
+          'field_pr_tiebreak' => $row[3],
+          'field_pr_score_label' => $row[4],
+        ];
+      }
+      $storage->create($values)->save();
+    }
+  }
+  \Drupal::state()->set('park_rec_athletics.starter_terms', TRUE);
+}
+
+/**
+ * Lets the shared scorekeeper role reach the admin menu.
+ *
+ * Works with either admin menu: Toolbar (Drupal 10) or Navigation (Drupal
+ * 11.3+ standard profile).
+ */
+function _park_rec_athletics_role_menu_access(): void {
+  $role = \Drupal::entityTypeManager()->getStorage('user_role')->load(ScorekeeperAccess::ROLE);
+  if (!$role) {
+    return;
+  }
+  $handler = \Drupal::moduleHandler();
+  $changed = FALSE;
+  foreach (['toolbar' => 'access toolbar', 'navigation' => 'access navigation'] as $module => $permission) {
+    if ($handler->moduleExists($module) && !$role->hasPermission($permission)) {
+      $role->grantPermission($permission);
+      $changed = TRUE;
+    }
+  }
+  if ($changed) {
+    $role->save();
+  }
+}
+
+/**
+ * Adds the URL alias widget to the shared vocabularies' term forms.
+ *
+ * Term pages are public (good for site search), so editors can give them
+ * readable URLs when the Path module is on. Path is not a dependency.
+ */
+function _park_rec_athletics_path_widgets(): void {
+  if (!\Drupal::moduleHandler()->moduleExists('path')) {
+    return;
+  }
+  $repository = \Drupal::service('entity_display.repository');
+  $vocabularies = \Drupal::entityTypeManager()->getStorage('taxonomy_vocabulary')->loadMultiple(AthleticsLists::VOCABULARIES);
+  foreach (array_keys($vocabularies) as $vid) {
+    $display = $repository->getFormDisplay('taxonomy_term', $vid);
+    if (!$display->getComponent('path')) {
+      $display->setComponent('path', ['type' => 'path', 'weight' => 30])->save();
+    }
+  }
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_view() for taxonomy_term.
+ *
+ * Public term pages: a facility shows a Google Maps directions link and its
+ * courts; a court links back to its facility.
+ */
+function park_rec_athletics_taxonomy_term_view(array &$build, EntityInterface $term, EntityViewDisplayInterface $display, string $view_mode): void {
+  if ($view_mode !== 'full' || $term->bundle() !== AthleticsLists::FACILITY) {
+    return;
+  }
+  /** @var \Drupal\park_rec_athletics\AthleticsLists $lists */
+  $lists = \Drupal::service('park_rec_athletics.lists');
+  $parents = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadParents((int) $term->id());
+  $parent = reset($parents);
+  if ($parent) {
+    $build['pr_facility'] = [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      '#weight' => -10,
+      'label' => ['#plain_text' => (string) t('Part of') . ' '],
+      'link' => $parent->toLink()->toRenderable(),
+    ];
+    $build['#cache']['tags'][] = 'taxonomy_term:' . $parent->id();
+    return;
+  }
+  $address = $lists->address((int) $term->id());
+  if ($address !== '') {
+    $build['pr_directions'] = [
+      '#type' => 'link',
+      '#title' => t('Get directions to @name (opens Google Maps in a new tab)', ['@name' => $term->label()]),
+      '#url' => Url::fromUri('https://www.google.com/maps/dir/?api=1&destination=' . rawurlencode($term->label() . ', ' . $address)),
+      '#attributes' => ['class' => ['usa-button', 'usa-button--outline'], 'target' => '_blank', 'rel' => 'noopener'],
+      '#prefix' => '<p class="pra-directions">',
+      '#suffix' => '</p>',
+      '#weight' => 20,
+    ];
+  }
+  $courts = $lists->courts((int) $term->id());
+  if ($courts) {
+    $build['pr_courts'] = [
+      '#type' => 'container',
+      '#weight' => 30,
+      'heading' => ['#type' => 'html_tag', '#tag' => 'h2', '#value' => t('Courts and fields')],
+      'list' => [
+        '#theme' => 'item_list',
+        '#items' => array_map(static fn($label) => ['#plain_text' => $label], array_values($courts)),
+      ],
+    ];
+  }
+  $build['#cache']['tags'][] = 'taxonomy_term_list:' . AthleticsLists::FACILITY;
+}
+
+/**
+ * Implements hook_user_delete().
+ */
+function park_rec_athletics_user_delete(AccountInterface $account): void {
+  \Drupal::service('park_rec_athletics.scorekeeper_access')->deleteLimits((int) $account->id());
+}
+
+/**
+ * Implements hook_park_rec_athletics_term_usage().
+ *
+ * Scorekeeper limits that name a sport or age group count as use.
+ */
+function park_rec_athletics_park_rec_athletics_term_usage(string $vid, array $tids): array {
+  if ($vid === AthleticsLists::REGION) {
+    // Facilities in a region count as use.
+    $out = [];
+    $storage = \Drupal::entityTypeManager()->getStorage('taxonomy_term');
+    foreach ($tids as $tid) {
+      $n = (int) $storage->getQuery()->accessCheck(FALSE)
+        ->condition('vid', AthleticsLists::FACILITY)
+        ->condition(AthleticsLists::REGION_FIELD, (int) $tid)
+        ->count()->execute();
+      if ($n) {
+        $out[(int) $tid] = $n;
+      }
+    }
+    return $out;
+  }
+  if (!in_array($vid, [AthleticsLists::SPORT, AthleticsLists::AGE_GROUP], TRUE)) {
+    return [];
+  }
+  return \Drupal::service('park_rec_athletics.scorekeeper_access')->termUsage($tids);
+}
+
+/**
+ * Number of records using a term, including its child terms (courts).
+ */
+function _park_rec_athletics_term_in_use(TermInterface $term): int {
+  /** @var \Drupal\park_rec_athletics\AthleticsLists $lists */
+  $lists = \Drupal::service('park_rec_athletics.lists');
+  $tids = [(int) $term->id()];
+  foreach (\Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadTree($term->bundle(), (int) $term->id()) as $child) {
+    $tids[] = (int) $child->tid;
+  }
+  return array_sum($lists->usage($term->bundle(), $tids));
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_access() for taxonomy_term.
+ *
+ * People with "Administer Park and Rec athletics" may manage terms in the
+ * shared vocabularies. Nobody may delete a term that is in use, or a facility
+ * whose courts are in use; unpublish it instead.
+ */
+function park_rec_athletics_taxonomy_term_access(EntityInterface $entity, string $operation, AccountInterface $account): AccessResult {
+  if (!in_array($entity->bundle(), AthleticsLists::VOCABULARIES, TRUE)) {
+    return AccessResult::neutral();
+  }
+  if ($operation === 'delete' && $entity instanceof TermInterface && !$entity->isNew() && _park_rec_athletics_term_in_use($entity) > 0) {
+    return AccessResult::forbidden('This term is used by athletics records. Unpublish it to retire it.')->setCacheMaxAge(0);
+  }
+  if (in_array($operation, ['view', 'update', 'delete'], TRUE)) {
+    return AccessResult::allowedIfHasPermission($account, 'administer park and rec athletics');
+  }
+  return AccessResult::neutral();
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_create_access() for taxonomy_term.
+ */
+function park_rec_athletics_taxonomy_term_create_access(AccountInterface $account, array $context, ?string $entity_bundle): AccessResult {
+  if ($entity_bundle !== NULL && in_array($entity_bundle, AthleticsLists::VOCABULARIES, TRUE)) {
+    return AccessResult::allowedIfHasPermission($account, 'administer park and rec athletics');
+  }
+  return AccessResult::neutral();
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_access() for taxonomy_vocabulary.
+ *
+ * Lets athletics admins open and reorder the shared vocabularies' term lists
+ * (not edit or delete the vocabularies themselves).
+ */
+function park_rec_athletics_taxonomy_vocabulary_access(EntityInterface $entity, string $operation, AccountInterface $account): AccessResult {
+  if (!in_array($entity->id(), AthleticsLists::VOCABULARIES, TRUE)) {
+    return AccessResult::neutral();
+  }
+  if (in_array($operation, ['access taxonomy overview', 'view', 'view label', 'reset all weights'], TRUE)) {
+    return AccessResult::allowedIfHasPermission($account, 'administer park and rec athletics');
+  }
+  if ($operation === 'delete' && $entity instanceof VocabularyInterface) {
+    $tids = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->getQuery()->accessCheck(FALSE)->condition('vid', $entity->id())->execute();
+    $used = array_sum(\Drupal::service('park_rec_athletics.lists')->usage((string) $entity->id(), array_values($tids)));
+    if ($used > 0) {
+      return AccessResult::forbidden('Terms in this vocabulary are used by athletics records.')->setCacheMaxAge(0);
+    }
+  }
+  return AccessResult::neutral();
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for taxonomy_term_form.
+ *
+ * Explains retiring, shows where a term is used, and offers a way back to
+ * the settings page.
+ */
+function park_rec_athletics_form_taxonomy_term_form_alter(array &$form, FormStateInterface $form_state): void {
+  $term = $form_state->getFormObject()->getEntity();
+  if (!$term instanceof TermInterface || !in_array($term->bundle(), AthleticsLists::VOCABULARIES, TRUE)) {
+    return;
+  }
+  if (isset($form['status'])) {
+    $form['status']['widget']['value']['#description'] = t('Uncheck to retire. Retired terms are hidden from new choices but still show on tournaments and other records that already use them.');
+  }
+  if ($term->bundle() === AthleticsLists::FACILITY && isset($form['relations']['parent'])) {
+    $form['relations']['#open'] = TRUE;
+    $form['relations']['parent']['#description'] = t('For a court or field, choose its facility here. Leave as &lt;root&gt; for a facility.');
+  }
+  if (!$term->isNew()) {
+    $used = _park_rec_athletics_term_in_use($term);
+    if ($used > 0) {
+      $form['pr_in_use'] = [
+        '#type' => 'container',
+        '#weight' => -100,
+        '#attributes' => ['class' => ['messages', 'messages--status'], 'role' => 'status'],
+        'text' => [
+          '#markup' => t('In use by @count athletics record(s). It cannot be deleted; uncheck <em>Published</em> to retire it.', ['@count' => $used]),
+        ],
+      ];
+    }
+  }
+  $form['actions']['pr_back'] = [
+    '#type' => 'link',
+    '#title' => t('Back to Park and Rec Athletics Settings'),
+    '#url' => Url::fromRoute('park_rec_athletics.settings'),
+    '#weight' => 100,
+    '#access' => \Drupal::currentUser()->hasPermission('administer park and rec athletics'),
+  ];
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_update() for taxonomy_term.
+ */
+function park_rec_athletics_taxonomy_term_update(TermInterface $term): void {
+  if (in_array($term->bundle(), AthleticsLists::VOCABULARIES, TRUE)) {
+    \Drupal::service('park_rec_athletics.lists')->resetCache();
+  }
+}
+
+/**
+ * Implements hook_page_attachments().
+ *
+ * Adds the soccer-ball icon to the Athletics admin menu item
+ * (Gin, core Toolbar and core Navigation) for anyone who sees an admin menu.
+ */
+function park_rec_athletics_page_attachments(array &$attachments): void {
+  $account = \Drupal::currentUser();
+  $attachments['#cache']['contexts'][] = 'user.permissions';
+  if ($account->hasPermission('access toolbar') || $account->hasPermission('access navigation')) {
+    $attachments['#attached']['library'][] = 'park_rec_athletics/toolbar_icons';
+  }
+}
+
+/**
+ * Implements hook_js_settings_alter().
+ *
+ * A "Page not found" or "Access denied" page is not an admin route, so the
+ * toolbar's "Back to site" link (core escapeAdmin, also used by Gin) would
+ * remember a mistyped Athletics admin URL as the last front-end page, and
+ * the link would then lead to a 404. Error pages at Athletics admin paths
+ * are marked as admin pages so they are never remembered. This also covers
+ * a site's custom 404 or 403 node page.
+ */
+function park_rec_athletics_js_settings_alter(array &$settings, $assets) {
+  if (!empty($settings['path']['currentPathIsAdmin'])) {
+    return;
+  }
+  // Every path under these prefixes is an admin page. When one is still
+  // not marked as admin, it is an error page (system.404, system.403, or a
+  // custom 404 or 403 page set in Basic site settings).
+  $request = \Drupal::requestStack()->getMainRequest();
+  $path = $request ? $request->getPathInfo() : '';
+  foreach (['/admin/athletics', '/admin/config/park-rec-athletics', '/admin/content/leagues', '/admin/content/tournaments'] as $prefix) {
+    if ($path === $prefix || str_starts_with($path, $prefix . '/')) {
+      $settings['path']['currentPathIsAdmin'] = TRUE;
+      return;
+    }
+  }
+}
+
+/**
+ * Implements hook_module_implements_alter().
+ *
+ * Runs park_rec_athletics_js_settings_alter() after system module, which is
+ * what sets path.currentPathIsAdmin.
+ */
+function park_rec_athletics_module_implements_alter(&$implementations, $hook) {
+  if ($hook === 'js_settings_alter' && isset($implementations['park_rec_athletics'])) {
+    $group = $implementations['park_rec_athletics'];
+    unset($implementations['park_rec_athletics']);
+    $implementations['park_rec_athletics'] = $group;
+  }
+}

@@ -1,0 +1,21 @@
+uuid: 5e41b0f3-0b9a-5440-af5d-00a5a254198c
+langcode: en
+status: true
+dependencies:
+  config:
+  - field.storage.node.layout_builder__layout
+  - node.type.meck_service
+  module:
+  - layout_builder
+id: node.meck_service.layout_builder__layout
+field_name: layout_builder__layout
+entity_type: node
+bundle: meck_service
+label: Layout
+description: ''
+required: false
+translatable: false
+default_value: {}
+default_value_callback: ''
+settings: {}
+field_type: layout_section

@@ -1,0 +1,76 @@
+import {ArgsTable, Meta, Story, Canvas} from '@storybook/addon-docs';
+import demo from './_demo.twig';
+import component from '../../templates/section/card-container/card-container.section';
+import schemaToArgs from "../../../utils/schemaToArgs";
+export const controlArgs = schemaToArgs(component.schema);
+export const Template = (args) => demo({...args});
+
+<Meta title="Cards/Title with text" component="Grid" argTypes={controlArgs}/>
+
+# Example
+
+A card container with Title with text cards in it.
+
+<Canvas>
+  <Story
+    name="Grid"
+    args={{
+      header: 'center',
+      bgColor: 'none',
+      outerSpacing: 'sm',
+      mainContainer: {
+        width: '12',
+        outerSpacing: 'remove',
+        innerSpacing: 'remove',
+      },
+      desktopDisplay: {
+        displayType: 'grid',
+        numberOfColumns: 3,
+        cardSpacing: '16',
+        cardAlignment: 'left',
+      },
+      mobileDisplay: {
+        displayType: 'collapsible',
+        numberOfColumns: 1,
+        cardSpacing: '16',
+        collapsibleShowItems: 3,
+      },
+    }}
+  >
+    {Template.bind({})}
+  </Story>
+</Canvas>
+
+<ArgsTable story='Grid'/>
+
+## Recommended settings
+|                                     | Field                           | Value           |
+|-------------------------------------|---------------------------------|-----------------|
+| **Card container**                  |                                 |                 |
+|                                     | Background                      | none            |
+| **Main content area**               |                                 |                 |
+|                                     | Content container width         | 12 columns      |
+| **Tag**                             |                                 |                 |
+|                                     | None of these settings are used |                 |
+| **Desktop display for body region** |                                 |                 |
+|                                     | Display type                    | Grid            |
+|                                     | Number of columns in each row   | 3               |
+|                                     | Card spacing                    | Title with text |
+|                                     | Card alignment                  | Left            |
+| **Mobile display for body region**  |                                 |                 |
+|                                     | Display type                    | Collapsible     |
+|                                     | Number of columns in each row   | 1               |
+|                                     | Card spacing                    | Title with text |
+|                                     | collapsibleShowItems            | 3               |
+
+## Recommended content
+Recommended content for each region.
+
+**Header Region**
+- None
+
+**Body Region**
+- 1-21 Title with text cards
+
+**Footer Region**
+- None

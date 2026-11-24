@@ -1,0 +1,43 @@
+{#
+/**
+ * @file
+ * Footer social icons (approved mockup: LinkedIn, X, Facebook, Instagram,
+ * YouTube, Threads). Each link's accessible name is "Mecklenburg County on
+ * <network>"; the icon is decorative.
+ *
+ * FooterRegions can supply links directly. Canvas uses the flat URL and label props.
+ *
+ * Variables:
+ * - links: list of {network, label, url}, in display order.
+ */
+#}
+{% import '@meck_uswds/chrome/icons.html.twig' as icons %}
+{% if links is not defined %}
+  {% set networks = {
+    linkedin: {url: linkedin_url ?? '', label: linkedin_label|default('LinkedIn'|t)},
+    x: {url: x_url ?? '', label: x_label|default('X'|t)},
+    facebook: {url: facebook_url ?? '', label: facebook_label|default('Facebook'|t)},
+    instagram: {url: instagram_url ?? '', label: instagram_label|default('Instagram'|t)},
+    youtube: {url: youtube_url ?? '', label: youtube_label|default('YouTube'|t)},
+    threads: {url: threads_url ?? '', label: threads_label|default('Threads'|t)},
+  } %}
+  {% set links = [] %}
+  {% for network, link in networks %}
+    {% set url = link.url|trim %}
+    {% if url matches '~^https?://[^/\\s?#]+~i' %}
+      {% set links = links|merge([{network: network, label: link.label, url: url}]) %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+{% if links %}
+  <ul class="meck-social">
+    {% for link in links %}
+      <li>
+        <a class="meck-social__link" href="{{ link.url }}">
+          <span class="visually-hidden">{{ 'Mecklenburg County on @network'|t({'@network': link.label}) }}</span>
+          {{ icons.social(link.network, 'meck-social__icon') }}
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}

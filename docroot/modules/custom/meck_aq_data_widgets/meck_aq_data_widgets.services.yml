@@ -1,0 +1,18 @@
+services:
+  meck_aq_data_widgets.feed:
+    class: Drupal\meck_aq_data_widgets\Feed
+    arguments: ['@http_client', '@cache.default', '@datetime.time', '@lock']
+  meck_aq_data_widgets.builder:
+    class: Drupal\meck_aq_data_widgets\Builder
+    arguments: ['@meck_aq_data_widgets.feed', '@page_cache_kill_switch']
+
+  meck_aq_data_widgets.component_identity:
+    class: Drupal\meck_aq_data_widgets\EventSubscriber\ComponentIdentity
+    tags:
+      - { name: event_subscriber }
+  meck_aq_data_widgets.recent_feed:
+    class: Drupal\meck_aq_data_widgets\RecentFeed
+    arguments: ['@http_client', '@cache.default', '@datetime.time', '@lock']
+  meck_aq_data_widgets.recent_builder:
+    class: Drupal\meck_aq_data_widgets\RecentBuilder
+    arguments: ['@meck_aq_data_widgets.recent_feed', '@page_cache_kill_switch']

@@ -1,0 +1,39 @@
+ravnur_live_stream.settings:
+  path: '/admin/config/media/ravnur-live-stream'
+  defaults:
+    _form: '\Drupal\ravnur_live_stream\Form\SettingsForm'
+    _title: 'Ravnur Live Stream'
+  requirements:
+    _permission: 'administer site configuration'
+
+ravnur_live_stream.status:
+  path: '/ravnur-live-stream/status/{channel}'
+  defaults:
+    _controller: '\Drupal\ravnur_live_stream\Controller\LiveStatusController::status'
+  requirements:
+    # Public on purpose: it returns only {"live": true|false|null} for a
+    # channel id, read from Ravnur's public channel list (cached 60 s).
+    _access: 'TRUE'
+    channel: '[A-Za-z0-9_-]{1,64}'
+  methods: [GET]
+  options:
+    no_cache: TRUE
+
+ravnur_live_stream.status_log_download:
+  path: '/admin/config/media/ravnur-live-stream/status-log/download'
+  defaults:
+    _controller: '\Drupal\ravnur_live_stream\Controller\StatusLogController::download'
+    _title: 'Download status change log'
+  requirements:
+    _permission: 'administer site configuration'
+  methods: [GET]
+
+ravnur_live_stream.status_log_clear:
+  path: '/admin/config/media/ravnur-live-stream/status-log/clear'
+  defaults:
+    _controller: '\Drupal\ravnur_live_stream\Controller\StatusLogController::clear'
+    _title: 'Clear status change log'
+  requirements:
+    _permission: 'administer site configuration'
+    _csrf_token: 'TRUE'
+  methods: [GET]

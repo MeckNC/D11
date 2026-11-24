@@ -1,0 +1,26 @@
+How to add and update the Job Listings component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add a Job listings block to a page, fill in some openings, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want the list to go. Type Job openings in the filter box, and pick Job openings.
+
+3. Title and intro
+Heading and intro is already open. Give the list a short title, like Example job openings, and keep the heading level at H2 unless your page needs something different. You can add a one-line intro. Leave the other title options at their defaults.
+
+4. Where the jobs come from
+Under Where the jobs come from, you can use the site's jobs feed, or type jobs in below. For this example, choose Typed in below. A site administrator connects the feed under Configuration, Web services, Job listings feed. You can also limit the list to one department, change the order, and hide jobs whose closing date has passed.
+
+5. Type in the first job
+Now the jobs. Type a job title, and add a department, a job type, a salary, and a closing date if you have them. Leave the closing date empty for Open until filled. The short description is optional, up to 300 characters, and it shows on the card. Paste the link to the job posting. Use only real openings when this goes on a public page.
+
+6. Add a second job, and glance at filters
+Add another job the same way for each opening. Each one has buttons to move it or remove it. Under Filters, the defaults give visitors a department list and a keyword box, with a Show jobs button. Those filters also work if JavaScript is off.
+
+7. Save
+When you're done, choose Add block, and check the preview. Then choose Save. Saving the layout does not publish the page.
+
+8. Check the result
+Now view the page. Here's your list, with a card for each opening and a View job link. Try the filters. Type a word, choose Show jobs, and the list narrows. That's it. Your job listings are ready.
+

@@ -1,0 +1,96 @@
+block.settings.meck_contact_info:
+  type: block_settings
+  label: 'Meck contact info block'
+  mapping:
+    name:
+      type: label
+      label: 'Office name'
+    phone:
+      type: string
+      label: 'Phone number'
+    email:
+      type: email
+      label: 'Email'
+
+block.settings.meck_office_location:
+  type: block_settings
+  label: 'Meck office location block'
+  mapping:
+    title:
+      type: label
+      label: 'Heading'
+    locations:
+      type: sequence
+      label: 'Offices'
+      sequence:
+        type: mapping
+        label: 'Office'
+        mapping:
+          label:
+            type: label
+            label: 'Office label'
+          address1:
+            type: string
+            label: 'Address line 1'
+          address2:
+            type: string
+            label: 'Address line 2'
+          city:
+            type: string
+            label: 'City'
+          state:
+            type: string
+            label: 'State'
+          zipcode:
+            type: string
+            label: 'ZIP code'
+          url:
+            type: string
+            label: 'Map link'
+    hours_label:
+      type: label
+      label: 'Hours label'
+    hours:
+      type: label
+      label: 'Office hours'
+    contact_label:
+      type: label
+      label: 'Contact label'
+    phone:
+      type: string
+      label: 'Phone number'
+    email:
+      type: email
+      label: 'Email'
+
+# The meck_office field type is only used by Drupal Canvas, for the items of
+# the meck_office_location SDC `locations` list prop.
+field.storage_settings.meck_office:
+  type: mapping
+  label: 'Meck office storage settings'
+  mapping: {  }
+
+field.field_settings.meck_office:
+  type: mapping
+  label: 'Meck office settings'
+  mapping:
+    title:
+      type: integer
+      label: 'Keep whole items in the Drupal Canvas form (1 = DRUPAL_OPTIONAL)'
+
+field.value.meck_office:
+  type: mapping
+  label: 'Default value'
+  mapping:
+    label:
+      type: label
+      label: 'Label'
+    line1:
+      type: string
+      label: 'Address line 1'
+    line2:
+      type: string
+      label: 'Address line 2'
+    url:
+      type: string
+      label: 'Map link'

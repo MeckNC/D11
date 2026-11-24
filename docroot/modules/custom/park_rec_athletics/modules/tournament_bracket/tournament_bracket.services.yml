@@ -1,0 +1,13 @@
+services:
+  tournament_bracket.storage:
+    class: Drupal\tournament_bracket\TournamentStorage
+    arguments: ['@database', '@datetime.time', '@current_user', '@cache_tags.invalidator', '@module_handler', '@park_rec_athletics.lists']
+  Drupal\tournament_bracket\TournamentStorage: '@tournament_bracket.storage'
+  tournament_bracket.access:
+    class: Drupal\tournament_bracket\TournamentAccess
+    arguments: ['@park_rec_athletics.scorekeeper_access', '@park_rec_athletics.lists']
+  Drupal\tournament_bracket\TournamentAccess: '@tournament_bracket.access'
+  tournament_bracket.renderer:
+    class: Drupal\tournament_bracket\BracketRenderer
+    arguments: ['@date.formatter', '@tournament_bracket.storage']
+  Drupal\tournament_bracket\BracketRenderer: '@tournament_bracket.renderer'

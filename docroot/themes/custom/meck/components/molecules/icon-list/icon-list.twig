@@ -1,0 +1,12 @@
+<ul class="usa-icon-list {{ isPrimary? 'usa-icon-list--primary' }} {{ size? 'usa-icon-list--size-'~size }}">
+  {% for item in iconListItems %}
+  <li class="usa-icon-list__item">
+    <div class="usa-icon-list__icon {{ item.icon.color? 'text-'~item.icon.color }}">
+      {% include "@atoms/icon/icon-fa/icon-fa.twig" with item.icon %}
+    </div>
+    <div class="usa-icon-list__content">
+      {{ item.text }}
+    </div>
+  </li>
+  {% endfor %}
+</ul>

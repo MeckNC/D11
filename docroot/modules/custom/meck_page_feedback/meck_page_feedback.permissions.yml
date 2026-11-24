@@ -1,0 +1,7 @@
+view page feedback:
+  title: 'View page feedback'
+  description: 'See the Page feedback report, the Page feedback tab on pages, and export feedback as CSV. Comments are already scrubbed of personal information.'
+administer page feedback:
+  title: 'Administer page feedback'
+  description: 'Change where the feedback widget shows, the review threshold, retention and the weekly digest email.'
+  restrict access: true

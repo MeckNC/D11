@@ -1,0 +1,15 @@
+services:
+  solr_to_searchstax_ss_migration.commands:
+    class: Drupal\solr_to_searchstax_ss_migration\Drush\Commands\SearchStaxMigrationCommands
+    arguments:
+      - '@searchstax.api'
+      - '@solr_to_searchstax_ss_migration.utility'
+      - '@solr_to_searchstax_ss_migration.migration_helper'
+      - '@searchstax.utility'
+      - '@entity_type.manager'
+      - '@module_handler'
+      - '@datetime.time'
+      - '@keyvalue.expirable'
+      - '@views.executable'
+    tags:
+      - { name: drush.command }

@@ -1,0 +1,43 @@
+{% extends '@templates/section/one/_one.twig' %}
+
+{# All content created after Feb'23 will have the color prefix but some older content may not have the color- value set. #}
+{% if not (background starts with 'color-') %}
+  {% set background = 'color-' ~ background %}
+{% endif %}
+
+{% set bgColor = background %}
+{% set outerSpacing = 'xl' %}
+
+{% block column_one_content %}
+  <div class="unordered-list">
+    <div class="grid-container">
+      <div class="desktop:grid-col-12 unordered-list">
+        <div class="unordered-list__container">
+          <div class="unordered-list--header">
+            {% include '@atoms/subheading/subheading.twig' with {heading: heading|default('2'), displayHeading: displayHeading|default('4'), text: title} only %}
+          </div>
+          <div class="unordered-list__contact {{ subText ? 'meckco-highlight ' ~ highlight }}">
+            {% include '@atoms/text/text.twig' with {text: subText} only %}
+          </div>
+        </div>
+        <div class="grid-row">
+          {% set desktopWidth = 12 / columns|length %}
+          {% for column in columns %}
+            <div class="desktop:grid-col-{{ desktopWidth }} mobile:grid-col-12 unordered-list--content">
+              {% include '@atoms/icon/icon-fa/icon-fa.twig' with column.icon only %}
+              <div class="unordered-list--content-text">
+                <ul class="unordered-list--links usa-list--unstyled">
+                  {% for item in column.list %}
+                    <li class="unordered-list--link">
+                      {{ item.text }}
+                    </li>
+                  {% endfor %}
+                </ul>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

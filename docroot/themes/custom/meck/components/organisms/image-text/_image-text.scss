@@ -1,0 +1,250 @@
+.image-text {
+  padding-top: px-to-rem(31);
+  padding-bottom: px-to-rem(31);
+  position: relative;
+
+  @include at-media-max('desktop') {
+    overflow: hidden;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-top: px-to-rem(64);
+    margin-bottom: px-to-rem(64);
+
+    &--left,
+    &--right {
+      text-align: center;
+    }
+  }
+
+  &--background {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: 63.3%;
+
+    @include at-media-max('desktop') {
+      width: 100%;
+      top: px-to-rem(168);
+      border-radius: 0;
+    }
+  }
+
+  &--header {
+    margin-bottom: px-to-rem(48);
+
+    @include at-media-max('desktop') {
+      margin-bottom: px-to-rem(32);
+      font-size: size('heading','lg');
+      color: $meckco-primary-color-purple;
+    }
+  }
+
+  &--image {
+    position: relative;
+    max-height: px-to-rem(414);
+    border-radius: 12px;
+    overflow: hidden;
+    display: inline-block;
+    line-height: 0;
+
+    &_tag {
+      position: absolute;
+      top: px-to-rem(6);
+
+      .usa-tag {
+        padding: px-to-rem(9) px-to-rem(16) px-to-rem(11) px-to-rem(16);
+      }
+    }
+  }
+
+  &--content {
+    margin-top: px-to-rem(78.5);
+    margin-bottom: px-to-rem(78.5);
+
+    @include at-media-max('desktop') {
+      margin-top: px-to-rem(32);
+      margin-bottom: px-to-rem(42);
+      padding-left: px-to-rem(4);
+      padding-right: px-to-rem(4);
+      text-align: center;
+    }
+
+    &_title {
+      margin-bottom: px-to-rem(24);
+
+      [class*='meckco-heading'] {
+        @include at-media-max(desktop) {
+          @include meckco-font-h2
+        }
+      }
+    }
+
+    &_text {
+      margin-bottom: px-to-rem(32);
+      margin-left: px-to-rem(24);
+
+      @include at-media-max('desktop') {
+        margin-left: 0;
+      }
+    }
+
+    &_button {
+      margin-left: px-to-rem(24);
+
+      @include at-media-max('desktop') {
+        margin-left: 0;
+      }
+
+      .usa-button {
+        width: auto;
+      }
+    }
+  }
+
+  &--pos-left {
+    .image-text {
+      &--background {
+        right: 0;
+        border-top-left-radius: 8px;
+        border-bottom-left-radius: 8px;
+      }
+
+      &--image {
+        &_tag {
+          .usa-tag {
+            border-bottom-right-radius: 12px;
+          }
+        }
+      }
+
+      &--content {
+        margin-left: px-to-rem(24);
+
+        @include at-media-max('desktop') {
+          margin-left: 0;
+        }
+      }
+    }
+  }
+
+  &--pos-right {
+    .image-text {
+      @include at-media-max('desktop') {
+        &--left {
+          order: 2;
+        }
+
+        &--right {
+          order: 1;
+        }
+      }
+
+      &--background {
+        left: 0;
+        border-top-right-radius: 8px;
+        border-bottom-right-radius: 8px;
+      }
+
+      &--image {
+        &_tag {
+          right: 0;
+
+          .usa-tag {
+            border-bottom-left-radius: 12px;
+          }
+
+          @include at-media-max('desktop') {
+            left: 0;
+            right: unset;
+
+            .usa-tag {
+              border-bottom-left-radius: 0;
+              border-bottom-right-radius: 12px;
+            }
+          }
+        }
+      }
+
+      &--content {
+        margin-left: px-to-rem(-14);
+        margin-right: px-to-rem(51);
+
+        @include at-media-max('desktop') {
+          margin-left: 0;
+          margin-right: 0;
+        }
+      }
+    }
+
+  }
+
+  &--variant-4_6 {
+    .image-text--content {
+      &_title {
+        .meckco-highlight {
+          @include at-media-max('desktop') {
+            @include highlight-below;
+          }
+        }
+      }
+    }
+  }
+
+  &--variant-5_5 {
+    .grid-row.grid-gap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      .image-text--content {
+        margin-top: auto;
+        margin-bottom: auto;
+
+          &_title,
+          &_text,
+          &_button {
+            text-align: left;
+
+            p {
+              margin-block-start: 0.5em;
+              margin-block-end: 0.5em;
+            }
+          }
+
+          &_title {
+            .meckco-highlight {
+              @include at-media-max('tablet') {
+                @include highlight-below;
+                margin-left: 0;
+                &::before {
+                  left: px-to-rem(20);
+                }
+              }
+            }
+          }
+      }
+    }
+
+    &.image-text--pos-right {
+      .image-text {
+        &--left {
+          order: 2;
+        }
+
+        &--right {
+          order: 1;
+        }
+
+        @include at-media('tablet') {
+          &--left {
+            order: 1;
+          }
+
+          &--right {
+            order: 2;
+          }
+        }
+      }
+    }
+  }
+}

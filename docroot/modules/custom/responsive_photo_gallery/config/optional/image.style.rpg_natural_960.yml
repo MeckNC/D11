@@ -1,0 +1,17 @@
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - responsive_photo_gallery
+name: rpg_natural_960
+label: 'Photo gallery: natural 960 wide'
+effects:
+  d3695065-6fa5-58b0-9b59-2e3bdff8d9e9:
+    uuid: d3695065-6fa5-58b0-9b59-2e3bdff8d9e9
+    id: image_scale
+    weight: 1
+    data:
+      width: 960
+      height: null
+      upscale: false

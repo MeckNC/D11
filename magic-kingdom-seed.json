@@ -1,0 +1,225 @@
+{
+  "title": "Magic Kingdom rides — Property Map test",
+  "heading": "Magic Kingdom rides — demo",
+  "batch_size": 10,
+  "independent_coordinates_confirmed": true,
+  "categories": [
+    "Coaster (demo category)",
+    "Boat ride (demo category)",
+    "Dark ride (demo category)",
+    "Family ride (demo category)"
+  ],
+  "locations": [
+    {
+      "name": "Space Mountain",
+      "description": "Indoor roller coaster in Tomorrowland where vehicles travel through a darkened space-themed show building. Official height requirement on the Disney page is 44\" (112 cm).",
+      "address": "Magic Kingdom Park, 1180 Seven Seas Drive, Lake Buena Vista, FL 32830",
+      "category": "Coaster (demo category)",
+      "url": "https://disneyworld.disney.go.com/attractions/magic-kingdom/space-mountain/",
+      "latitude": 28.419171,
+      "longitude": -81.577227,
+      "coordinate_source": "OpenStreetMap way/296326395 centroid (name=Space Mountain, wikidata=Q2306317); consistent with Wikidata Q2306317 P625 ≈ 28.4192,-81.5772"
+    },
+    {
+      "name": "Big Thunder Mountain Railroad",
+      "description": "Outdoor mine-train roller coaster in Frontierland themed as a runaway train through a desert landscape. Official height requirement on the Disney page is 38\" (97 cm).",
+      "address": "Magic Kingdom Park, 1180 Seven Seas Drive, Lake Buena Vista, FL 32830",
+      "category": "Coaster (demo category)",
+      "url": "https://disneyworld.disney.go.com/attractions/magic-kingdom/big-thunder-mountain-railroad/",
+      "latitude": 28.420264,
+      "longitude": -81.584672,
+      "coordinate_source": "OpenStreetMap way/324922684 centroid (name=Big Thunder Mountain Railroad, wikidata=Q859406); Wikidata Q85474505 / Q859406 P625 ≈ 28.4205,-81.5848"
+    },
+    {
+      "name": "Seven Dwarfs Mine Train",
+      "description": "Family roller coaster in Fantasyland with swinging mine-car vehicles and a brief indoor mine scene inspired by Snow White and the Seven Dwarfs. Official height requirement on the Disney page is 38\" (97 cm).",
+      "address": "Magic Kingdom Park, 1180 Seven Seas Drive, Lake Buena Vista, FL 32830",
+      "category": "Coaster (demo category)",
+      "url": "https://disneyworld.disney.go.com/attractions/magic-kingdom/seven-dwarfs-mine-train/",
+      "latitude": 28.420596,
+      "longitude": -81.580059,
+      "coordinate_source": "OpenStreetMap way/1313242613 centroid (name=Seven Dwarfs Mine Train, wikidata=Q2182970); Wikidata Q2182970 P625 ≈ 28.4206,-81.58"
+    },
+    {
+      "name": "TRON Lightcycle / Run",
+      "description": "High-speed launched roller coaster in Tomorrowland with motorcycle-style lightcycle vehicles in a TRON-inspired setting. Official height requirement on the Disney page is 48\" (122 cm).",
+      "address": "Magic Kingdom Park, 1180 Seven Seas Drive, Lake Buena Vista, FL 32830",
+      "category": "Coaster (demo category)",
+      "url": "https://disneyworld.disney.go.com/attractions/magic-kingdom/tron-lightcycle-run/",
+      "latitude": 28.420385,
+      "longitude": -81.576734,
+      "coordinate_source": "OpenStreetMap way/804994339 centroid (name=TRON Lightcycle / Run, wikidata=Q123594444); Wikidata Q123594444 P625 = 28.419819,-81.578019 (nearby; OSM way used as mapped footprint)"
+    },
+    {
+      "name": "The Barnstormer",
+      "description": "Short junior roller coaster in Storybook Circus (Fantasyland), also listed by Disney under the Great Goofini barnstorming theme. Official height requirement on the Disney page is 35\" (89 cm).",
+      "address": "Magic Kingdom Park, 1180 Seven Seas Drive, Lake Buena Vista, FL 32830",
+      "category": "Coaster (demo category)",
+      "url": "https://disneyworld.disney.go.com/attractions/magic-kingdom/barnstormer-starring-great-goofini/",
+      "latitude": 28.420585,
+      "longitude": -81.578452,
+      "coordinate_source": "OpenStreetMap way/296370636 centroid (name=The Barnstormer, wikidata=Q2884723); Wikidata Q2884723 P625 = 28.4205,-81.5784"
+    },
+    {
+      "name": "Pirates of the Caribbean",
+      "description": "Classic boat dark ride in Adventureland/Caribbean Plaza with Audio-Animatronics pirate scenes; guests board boats for an indoor voyage. Any height per Disney listing.",
+      "address": "Magic Kingdom Park, 1180 Seven Seas Drive, Lake Buena Vista, FL 32830",
+      "category": "Boat ride (demo category)",
+      "url": "https://disneyworld.disney.go.com/attractions/magic-kingdom/pirates-of-the-caribbean/",
+      "latitude": 28.41786,
+      "longitude": -81.584549,
+      "coordinate_source": "OpenStreetMap way/310187834 centroid (name=Pirates of the Caribbean, tourism=attraction, attraction=dark_ride, Bay Lake FL); English Wikipedia 'Pirates of the Caribbean (attraction)' Magic Kingdom coordinates 28.4180194,-81.5842194 nearby. Note: Wikidata/OSM link P10689:824031784 is Disneyland CA — not used."
+    },
+    {
+      "name": "Jungle Cruise",
+      "description": "Outdoor boat tour in Adventureland with a comedic skipper narration past themed rivers and Audio-Animatronics wildlife. Disney page notes a seasonal Jingle Cruise overlay at holiday time. Any height per Disney listing.",
+      "address": "Magic Kingdom Park, 1180 Seven Seas Drive, Lake Buena Vista, FL 32830",
+      "category": "Boat ride (demo category)",
+      "url": "https://disneyworld.disney.go.com/attractions/magic-kingdom/jungle-cruise/",
+      "latitude": 28.417965,
+      "longitude": -81.583502,
+      "coordinate_source": "OpenStreetMap way/236952531 centroid (name=Jungle Cruise, attraction=boat_ride) via Nominatim viewbox search in Magic Kingdom bbox; relation/3543895 also named Jungle Cruise nearby"
+    },
+    {
+      "name": "Tiana's Bayou Adventure",
+      "description": "Log-flume musical adventure in Frontierland inspired by The Princess and the Frog. Official height requirement on the Disney page is 40\" (102 cm).",
+      "address": "Magic Kingdom Park, 1180 Seven Seas Drive, Lake Buena Vista, FL 32830",
+      "category": "Boat ride (demo category)",
+      "url": "https://disneyworld.disney.go.com/attractions/magic-kingdom/tianas-bayou-adventure/",
+      "latitude": 28.419198,
+      "longitude": -81.585145,
+      "coordinate_source": "OpenStreetMap way/1286973606 centroid (name=Tiana's Bayou Adventure, tourism=attraction, attraction=log_flume) via Nominatim Magic Kingdom viewbox. Wikidata Q115857838 currently lists Disneyland CA coords only — not used."
+    },
+    {
+      "name": "\"it's a small world\"",
+      "description": "Indoor boat ride in Fantasyland past dolls and sets representing cultures around the world, with the well-known theme song. Any height per Disney listing.",
+      "address": "Magic Kingdom Park, 1180 Seven Seas Drive, Lake Buena Vista, FL 32830",
+      "category": "Boat ride (demo category)",
+      "url": "https://disneyworld.disney.go.com/attractions/magic-kingdom/its-a-small-world/",
+      "latitude": 28.420619,
+      "longitude": -81.582098,
+      "coordinate_source": "OpenStreetMap way/699034483 centroid (name=\"it's a small world\"); Wikidata Q137529286 P625 = 28.420565,-81.582049"
+    },
+    {
+      "name": "Haunted Mansion",
+      "description": "Omnimover dark ride in Liberty Square through a haunted estate with Ghost Host narration and Audio-Animatronics scenes. Any height per Disney listing; Disney notes mild fright without gore.",
+      "address": "Magic Kingdom Park, 1180 Seven Seas Drive, Lake Buena Vista, FL 32830",
+      "category": "Dark ride (demo category)",
+      "url": "https://disneyworld.disney.go.com/attractions/magic-kingdom/haunted-mansion/",
+      "latitude": 28.420695,
+      "longitude": -81.583009,
+      "coordinate_source": "OpenStreetMap way/41831418 centroid (name=The Haunted Mansion, wikidata=Q2030983, attraction=dark_ride); Wikidata Q2030983 P625 ≈ 28.4208,-81.5830"
+    },
+    {
+      "name": "Peter Pan's Flight",
+      "description": "Suspended dark ride in Fantasyland where vehicles resemble pirate ships flying over scenes from Peter Pan. Any height per Disney listing.",
+      "address": "Magic Kingdom Park, 1180 Seven Seas Drive, Lake Buena Vista, FL 32830",
+      "category": "Dark ride (demo category)",
+      "url": "https://disneyworld.disney.go.com/attractions/magic-kingdom/peter-pan-flight/",
+      "latitude": 28.42025,
+      "longitude": -81.582054,
+      "coordinate_source": "OpenStreetMap way/296377266 centroid (name=Peter Pan's Flight, tourism=attraction, attraction=dark_ride) via Nominatim Magic Kingdom viewbox"
+    },
+    {
+      "name": "Under the Sea ~ Journey of the Little Mermaid",
+      "description": "Omnimover dark ride in Fantasyland retelling The Little Mermaid with Audio-Animatronics and show scenes. Any height per Disney listing.",
+      "address": "Magic Kingdom Park, 1180 Seven Seas Drive, Lake Buena Vista, FL 32830",
+      "category": "Dark ride (demo category)",
+      "url": "https://disneyworld.disney.go.com/attractions/magic-kingdom/under-the-sea-journey-of-the-little-mermaid/",
+      "latitude": 28.421387,
+      "longitude": -81.579899,
+      "coordinate_source": "OpenStreetMap way/296373910 centroid (name=Under the Sea: Journey of the Little Mermaid, wikidata=Q3521602); Wikidata Q3521602 includes MK P625 ≈ 28.4194705,-81.5792776 (nearby; OSM way used as mapped footprint)"
+    },
+    {
+      "name": "The Many Adventures of Winnie the Pooh",
+      "description": "Dark ride in Fantasyland through Hundred Acre Wood scenes aboard Hunny Pot vehicles. Any height per Disney listing.",
+      "address": "Magic Kingdom Park, 1180 Seven Seas Drive, Lake Buena Vista, FL 32830",
+      "category": "Dark ride (demo category)",
+      "url": "https://disneyworld.disney.go.com/attractions/magic-kingdom/many-adventures-of-winnie-the-pooh/",
+      "latitude": 28.42003,
+      "longitude": -81.58031,
+      "coordinate_source": "OpenStreetMap way/296376464 centroid (name=The Many Adventures of Winnie the Pooh, wikidata=Q2785728); Wikidata Q2785728 P625 includes 28.4201,-81.5804"
+    },
+    {
+      "name": "Buzz Lightyear's Space Ranger Spin",
+      "description": "Interactive dark ride in Tomorrowland where riders use onboard blasters to score targets while helping Buzz Lightyear. Any height per Disney listing.",
+      "address": "Magic Kingdom Park, 1180 Seven Seas Drive, Lake Buena Vista, FL 32830",
+      "category": "Dark ride (demo category)",
+      "url": "https://disneyworld.disney.go.com/attractions/magic-kingdom/buzz-lightyear-space-ranger-spin/",
+      "latitude": 28.417981,
+      "longitude": -81.579771,
+      "coordinate_source": "OpenStreetMap way/779986016 centroid (name=Buzz Lightyear's Space Ranger Spin, wikidata=Q2916664, attraction=dark_ride) via Nominatim Magic Kingdom viewbox"
+    },
+    {
+      "name": "Dumbo the Flying Elephant",
+      "description": "Aerial carousel in Storybook Circus where riders control the height of Dumbo vehicles. Any height per Disney listing.",
+      "address": "Magic Kingdom Park, 1180 Seven Seas Drive, Lake Buena Vista, FL 32830",
+      "category": "Family ride (demo category)",
+      "url": "https://disneyworld.disney.go.com/attractions/magic-kingdom/dumbo-the-flying-elephant/",
+      "latitude": 28.420445,
+      "longitude": -81.578927,
+      "coordinate_source": "OpenStreetMap way/1313879104 centroid (name=Dumbo the Flying Elephant, wikidata=Q964565) via Nominatim Magic Kingdom viewbox. Wikidata Q964565 primary P625 is Disneyland — not used."
+    },
+    {
+      "name": "Mad Tea Party",
+      "description": "Spinning teacup ride in Fantasyland where guests can rotate their own cup while the platform turns. Any height per Disney listing.",
+      "address": "Magic Kingdom Park, 1180 Seven Seas Drive, Lake Buena Vista, FL 32830",
+      "category": "Family ride (demo category)",
+      "url": "https://disneyworld.disney.go.com/attractions/magic-kingdom/mad-tea-party/",
+      "latitude": 28.419985,
+      "longitude": -81.579756,
+      "coordinate_source": "OpenStreetMap way/296367720 centroid (name=Mad Tea Party, wikidata=Q2611856, attraction=spinner) via Nominatim Magic Kingdom viewbox. Wikidata type item primary P625 is Disneyland — not used."
+    },
+    {
+      "name": "The Magic Carpets of Aladdin",
+      "description": "Aerial carousel in Adventureland with carpet vehicles riders can tilt up and down. Any height per Disney listing.",
+      "address": "Magic Kingdom Park, 1180 Seven Seas Drive, Lake Buena Vista, FL 32830",
+      "category": "Family ride (demo category)",
+      "url": "https://disneyworld.disney.go.com/attractions/magic-kingdom/magic-carpets-of-aladdin/",
+      "latitude": 28.418453,
+      "longitude": -81.583487,
+      "coordinate_source": "OpenStreetMap way/699096734 centroid (name=The Magic Carpets of Aladdin, wikidata=Q2744001, attraction=carousel)"
+    },
+    {
+      "name": "Prince Charming Regal Carrousel",
+      "description": "Classic carousel in Fantasyland with ornate horses beneath Cinderella Castle courtyard theming. Any height per Disney listing.",
+      "address": "Magic Kingdom Park, 1180 Seven Seas Drive, Lake Buena Vista, FL 32830",
+      "category": "Family ride (demo category)",
+      "url": "https://disneyworld.disney.go.com/attractions/magic-kingdom/prince-charming-regal-carrousel/",
+      "latitude": 28.420135,
+      "longitude": -81.5812,
+      "coordinate_source": "OpenStreetMap way/296376958 centroid (name=Prince Charming Regal Carrousel, tourism=attraction, attraction=carousel) via Nominatim Magic Kingdom viewbox"
+    },
+    {
+      "name": "Astro Orbiter",
+      "description": "Elevated spinning rocket ride in Tomorrowland where guests control vehicle height while orbiting a central tower. Any height per Disney listing.",
+      "address": "Magic Kingdom Park, 1180 Seven Seas Drive, Lake Buena Vista, FL 32830",
+      "category": "Family ride (demo category)",
+      "url": "https://disneyworld.disney.go.com/attractions/magic-kingdom/astro-orbiter/",
+      "latitude": 28.418425,
+      "longitude": -81.57915,
+      "coordinate_source": "OpenStreetMap node/3000151783 (name=Astro Orbiter, wikidata=Q2776790, tourism=attraction, attraction=spinner) via Nominatim Magic Kingdom viewbox"
+    },
+    {
+      "name": "Tomorrowland Speedway",
+      "description": "Guided-track miniature car course in Tomorrowland. Disney lists 32\" (81 cm) to ride and 54\" (137 cm) to drive alone.",
+      "address": "Magic Kingdom Park, 1180 Seven Seas Drive, Lake Buena Vista, FL 32830",
+      "category": "Family ride (demo category)",
+      "url": "https://disneyworld.disney.go.com/attractions/magic-kingdom/tomorrowland-speedway/",
+      "latitude": 28.419744,
+      "longitude": -81.578964,
+      "coordinate_source": "OpenStreetMap way/296366634 centroid (name=Tomorrowland Speedway) via Nominatim Magic Kingdom viewbox; way is a named track segment without tourism=attraction tag — approximate ride footprint only"
+    },
+    {
+      "name": "Tomorrowland Transit Authority PeopleMover",
+      "description": "Elevated slow-moving tour of Tomorrowland on an open-air PeopleMover guideway. Any height per Disney listing; Disney notes guests must be ambulatory for this attraction.",
+      "address": "Magic Kingdom Park, 1180 Seven Seas Drive, Lake Buena Vista, FL 32830",
+      "category": "Family ride (demo category)",
+      "url": "https://disneyworld.disney.go.com/attractions/magic-kingdom/tomorrowland-transit-authority-peoplemover/",
+      "latitude": 28.418545,
+      "longitude": -81.578932,
+      "coordinate_source": "OpenStreetMap way/459326366 centroid (name=Tomorrowland Transit Authority PeopleMover, wikidata=Q2908764); Wikidata Q2908764 P625 ≈ 28.41833,-81.57917"
+    }
+  ],
+  "attribution": "Ride coordinates © OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/copyright — Demo categories, not official Disney classifications."
+}

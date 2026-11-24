@@ -1,0 +1,92 @@
+{#
+/**
+ * @file
+ * A budget book page or block body.
+ *
+ * Variables:
+ * - mode: 'page' on the budget book routes, 'block' in the Budget book block.
+ *   Page mode wraps the page in .mbb-wrap (site width and gutters) and
+ *   prints the H1; block mode prints title at the block's heading level.
+ * - title, eyebrow, banners, picker, intro_title, intro (paragraphs), level,
+ *   toc (blocks only), content, back.
+ * - jump: "Jump to an agency" bar (page mode, landing and agency pages).
+ * - side, where: Contents nav and phone Contents bar text (the page name
+ *   until the reader scrolls into a listed section), page mode on /budget
+ *   and agency pages. Since 1.1.6 the markup follows meck_ordinance:
+ *   .mbb__mbar, .mbb__layout, .mbb__side, .mbb__main. Since 1.2.0 the
+ *   wrapper is #mbb-top, the target of the Back to top buttons, and the
+ *   chapter pager is gone (one page).
+ * - title_level: the title heading level in page mode. Public routes use
+ *   H1. The Budget book block uses its configured Heading level.
+ * - in_block: TRUE in the Budget book block (1.4.1), which drops the wrap's
+ *   own max width so the Layout Builder section (1 col or 1 col full width)
+ *   sets the width.
+ * - block_title_level: block mode only (1.5.0, Department budget block): the
+ *   title's heading level when it differs from the section level.
+ */
+#}
+{% set head %}
+  {% if title %}
+    {% if mode == 'page' %}{% set tl = title_level|default(1) %}<h{{ tl }} class="mbb-title{{ tl > 1 ? ' meckco-heading-' ~ tl }}">{{ title }}</h{{ tl }}>{% else %}{% set bl = block_title_level|default(level) %}<h{{ bl }} class="mbb-h meckco-heading-{{ bl }}">{{ title }}</h{{ bl }}>{% endif %}
+  {% endif %}
+  {% if eyebrow %}<p class="mbb-eyebrow">{{ eyebrow }}</p>{% endif %}
+  {% for b in banners %}
+    <div class="mbb-banner mbb-banner--{{ b.type }}" role="note">
+      <span class="fa-solid {{ b.type == 'draft' ? 'fa-pen-to-square' : (b.type == 'missing' ? 'fa-circle-info' : 'fa-flask') }}" aria-hidden="true"></span>
+      <p><strong>{{ b.strong }}</strong> {{ b.text }}</p>
+    </div>
+  {% endfor %}
+  {{ jump }}
+  {{ picker }}
+{% endset %}
+{% set body %}
+  {% if intro %}
+    {% if intro_title %}
+      <section class="mbb-intro" aria-labelledby="mbb-intro-h">
+        <h{{ level }} id="mbb-intro-h" class="mbb-h meckco-heading-{{ level }}">{{ intro_title }}</h{{ level }}>
+        {% for p in intro %}<p>{{ p }}</p>{% endfor %}
+      </section>
+    {% else %}
+      <div class="mbb-intro">{% for p in intro %}<p>{{ p }}</p>{% endfor %}</div>
+    {% endif %}
+  {% endif %}
+  {% if toc %}
+    <nav class="mbb-toc" aria-label="{{ 'On this page'|t }}">
+      <p class="mbb-toc__title">{{ 'On this page'|t }}</p>
+      <ul>{% for i in toc %}<li><a href="{{ i.url }}">{{ i.title }}</a></li>{% endfor %}</ul>
+    </nav>
+  {% endif %}
+  {{ content }}
+  {% if back %}<p class="mbb-back"><a href="{{ back.url }}"><span class="fa-solid fa-arrow-left" aria-hidden="true"></span> {{ back.title }}</a></p>{% endif %}
+{% endset %}
+{% set wcls = in_block ? ' mbb-wrap--block' : '' %}
+{% if mode == 'page' and side %}
+  {# 1.1.6: same structure as meck_ordinance 1.1.6. The heading block spans
+     the page; the phone Contents bar sits between it and the two-column
+     layout (outside the grid), so it can stick for the whole page. #}
+  <div class="mbb mbb-page mbb-wrap mbb-wrap--nav{{ wcls }}" id="mbb-top">
+    <div class="mbb__head">
+      {{ head }}
+    </div>
+    <div class="mbb__mbar">
+      <button class="usa-button usa-button--outline mbb__mtoggle" type="button" aria-expanded="false" aria-controls="mbb-contents"><i class="fa-solid fa-list" aria-hidden="true"></i> {{ 'Contents'|t }}</button>
+      <span class="mbb__where" aria-hidden="true">{{ where }}</span>
+    </div>
+    <div class="mbb__layout">
+      {{ side }}
+      <div class="mbb__main">
+        {{ body }}
+      </div>
+    </div>
+  </div>
+{% elseif mode == 'page' %}
+  <div class="mbb mbb-page mbb-wrap{{ wcls }}">
+    {{ head }}
+    {{ body }}
+  </div>
+{% else %}
+  <div class="mbb mbb-page">
+    {{ head }}
+    {{ body }}
+  </div>
+{% endif %}

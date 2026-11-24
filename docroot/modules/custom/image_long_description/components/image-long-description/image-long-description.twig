@@ -1,0 +1,69 @@
+{#
+/**
+ * @file
+ * Image with a short alt text, a caption and a long description in a native
+ * <details> panel, with an optional data table. Works without JavaScript.
+ */
+#}
+{% set tag_name = heading ? 'section' : 'div' %}
+<{{ tag_name }}{{ attributes.addClass('ild', background_class ?: 'ild--bg-none', 'ild--accent-' ~ accent)|without('id') }} id="{{ id }}"{% if block_style %} style="{{ block_style }}"{% endif %}{% if heading %} aria-labelledby="{{ id }}-h"{% endif %}>
+  <div class="ild__wrap">
+    {% if heading %}
+      <div class="ild__head{{ 'meckco-heading-text-align--center' in heading_classes ? ' ild__head--center' }}">
+        <{{ heading_level }} id="{{ id }}-h" class="ild__title{{ heading_classes ? ' ' ~ heading_classes }}">{{ heading }}</{{ heading_level }}>
+        {% if tag %}<span class="ild__tag">{{ tag }}</span>{% endif %}
+      </div>
+    {% elseif tag %}
+      <p class="ild__head"><span class="ild__tag">{{ tag }}</span></p>
+    {% endif %}
+    {% if summary %}<div class="ild__summary">{{ summary|raw }}</div>{% endif %}
+
+    <div class="ild__card">
+      {% if figure_title %}
+        <{{ sub_level }} id="{{ id }}-ft" class="ild__fig-title">{{ figure_title }}</{{ sub_level }}>
+      {% endif %}
+      {% if image %}
+        <figure class="ild__figure">
+          <img class="ild__img" src="{{ image.src }}"{% if image.srcset %} srcset="{{ image.srcset }}" sizes="(min-width: 1120px) 1040px, 100vw"{% endif %} alt="{{ image.alt }}"{% if image.width %} width="{{ image.width }}"{% endif %}{% if image.height %} height="{{ image.height }}"{% endif %} loading="lazy" decoding="async">
+          {% if caption %}<figcaption class="ild__caption">{{ caption }}</figcaption>{% endif %}
+        </figure>
+      {% endif %}
+      {% if description %}
+        <details class="ild__desc" id="{{ id }}-d"{% if open %} open{% endif %}>
+          <summary class="ild__toggle"><span class="ild__toggle-text">{{ desc_label }}</span></summary>
+          <div class="ild__desc-body">
+            <div class="ild__text">{{ description|raw }}</div>
+            {% if table %}
+              <div class="ild__table-wrap" role="region" aria-labelledby="{{ id }}-tc" tabindex="0">
+                <table class="ild__table">
+                  <caption id="{{ id }}-tc" class="ild__table-caption">{{ table.caption }}</caption>
+                  <thead>
+                    <tr>
+                      {% for cell in table.head %}
+                        <th scope="col"{% if table.numeric[loop.index0] %} class="ild__num"{% endif %}>{{ cell }}</th>
+                      {% endfor %}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for row in table.rows %}
+                      <tr>
+                        {% for cell in row %}
+                          {% if loop.first %}
+                            <th scope="row">{{ cell }}</th>
+                          {% else %}
+                            <td{% if table.numeric[loop.index0] %} class="ild__num"{% endif %}>{{ cell }}</td>
+                          {% endif %}
+                        {% endfor %}
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% endif %}
+          </div>
+        </details>
+      {% endif %}
+    </div>
+    {% if note %}<p class="ild__note">{{ note }}</p>{% endif %}
+  </div>
+</{{ tag_name }}>

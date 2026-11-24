@@ -1,0 +1,6 @@
+{{ attach_library('meck/scroll-back-to-top-button') }}
+<div class="grid-container meckco-footer__return-to-top">
+  <button class="scrollToTopBtn">
+    {% include '@atoms/icon/icon-fa/icon-fa.twig' with {faIcon: 'angle-up', faStyle: 'solid'} only %}{{ title }}
+  </button>
+</div>

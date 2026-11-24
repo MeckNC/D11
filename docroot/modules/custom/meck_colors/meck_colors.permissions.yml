@@ -1,0 +1,4 @@
+administer meck colors:
+  title: 'Administer MeckNC Colors'
+  description: 'Add and edit color groups and colors, generate shades, hide colors, reorder them, and choose the site default group. Changes the colors every component and the site can use.'
+  restrict access: true

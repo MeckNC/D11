@@ -1,0 +1,124 @@
+due_date_reminder.data:
+  type: mapping
+  label: 'Due date reminder'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    intro:
+      type: text
+      label: 'Intro (optional)'
+    layout:
+      type: string
+      label: 'Layout'
+    color:
+      type: string
+      label: 'Color'
+    show_list:
+      type: boolean
+      label: 'Show the upcoming deadlines list'
+    list_max:
+      type: string
+      label: 'How many upcoming deadlines to list'
+    list_heading:
+      type: label
+      label: 'Upcoming list heading'
+    late_label:
+      type: label
+      label: 'Late information label'
+    empty_text:
+      type: text
+      label: 'When every deadline has passed'
+    button_color:
+      type: string
+      label: 'Button color'
+    background:
+      type: string
+      label: 'Background'
+    deadlines:
+      type: sequence
+      label: 'Deadlines'
+      sequence:
+        type: due_date_reminder.deadlines_item
+
+due_date_reminder.deadlines_item:
+  type: mapping
+  label: 'Deadline'
+  mapping:
+    label:
+      type: label
+      label: 'Deadline name'
+    date:
+      type: string
+      label: 'Due date'
+    # Formatted text {value, format} since 1.1.0; blocks saved before 1.1.0
+    # hold a plain string, so the type is not enforced (a text_format mapping
+    # would reject those strings when a default layout is saved).
+    description:
+      type: ignore
+      label: 'Details (optional)'
+    pay_text:
+      type: label
+      label: 'Primary button text (optional)'
+    pay_url:
+      type: string
+      label: 'Primary button link (optional)'
+    more_text:
+      type: label
+      label: 'Secondary button text (optional)'
+    more_url:
+      type: string
+      label: 'Secondary button link (optional)'
+    # Formatted text {value, format} since 1.1.0; blocks saved before 1.1.0
+    # hold a plain string, so the type is not enforced (a text_format mapping
+    # would reject those strings when a default layout is saved).
+    late:
+      type: ignore
+      label: 'If you are late (optional)'
+
+block.settings.due_date_reminder:
+  type: block_settings
+  label: 'Due date reminder block'
+  mapping:
+    data:
+      type: due_date_reminder.data
+      label: 'Settings'
+
+# Title settings (HeadingSettingsTrait): the same keys sit in due_date_reminder.data.
+due_date_reminder.heading_settings:
+  type: mapping
+  label: 'Title settings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'

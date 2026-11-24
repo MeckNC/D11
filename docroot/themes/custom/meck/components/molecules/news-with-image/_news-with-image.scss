@@ -1,0 +1,59 @@
+// @TODO why does importing this package break things?
+// @import '~uswds/src/stylesheets/components/card';
+.usa-card__container.meckco-card__container {
+  border: none;
+  text-decoration: none;
+  border-radius: radius('md');
+  margin-left: 0;
+  margin-right: 0;
+
+  .usa-card__header.meckco-card__header {
+    flex-grow: 2;
+
+    h2,
+    h3,
+    h4,
+    h5 {
+      margin-top: 0;
+    }
+
+    time {
+      font-size: size('body', '3xs');
+    }
+  }
+
+  .meckco-card__footer {
+    color: $meckco-primary-color-teal;
+
+    [class^="meckco-card__footer-"] {
+      font-size: size('body', '3xs');
+      font-weight: font-weight('bold');
+
+      span {
+        display: inline !important;
+      }
+
+      .country {
+        display: none !important;
+      }
+    }
+
+    .meckco-fa-icon {
+      margin-left: 0;
+    }
+  }
+}
+
+.meckco-card-outer-wrapper--program {
+  .meckco-card__img {
+    height: px-to-rem(177);
+  }
+}
+
+#block-views-block-event-listing-block-2 {
+  .meckco-card-container--header > .grid-col-12 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+}

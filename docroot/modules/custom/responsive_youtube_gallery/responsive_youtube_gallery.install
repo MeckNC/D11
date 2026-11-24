@@ -1,0 +1,195 @@
+<?php
+
+/**
+ * @file
+ * Install and update hooks for Responsive YouTube gallery.
+ */
+
+declare(strict_types=1);
+
+use Drupal\responsive_youtube_gallery\ButtonStyles;
+use Drupal\responsive_youtube_gallery\HeadingSettings;
+use Drupal\responsive_youtube_gallery\HeadingUpdater;
+use Drupal\responsive_youtube_gallery\VideoGalleryBuilder;
+
+/**
+ * Adds "Title and heading" settings and meck button colour values.
+ *
+ * Button colours become meck values (purple → primary-color-purple, teal →
+ * primary-color-teal, neutral → text-color-black; same colours). Galleries
+ * get no heading (as before), except a block whose core title was displayed:
+ * that title becomes its heading (H2, as core printed it) and the core title
+ * is hidden, so the page shows the same text once. Covers the block layout,
+ * view displays and Layout Builder defaults and overrides.
+ */
+function responsive_youtube_gallery_update_10101(array &$sandbox): string {
+  return HeadingUpdater::run($sandbox, 'responsive_youtube_gallery', '_responsive_youtube_gallery_update_block_10101', ['responsive_youtube_gallery_link'], '_responsive_youtube_gallery_update_formatter_10101');
+}
+
+/**
+ * Maps a 1.0.x button colour to its meck value.
+ */
+function _responsive_youtube_gallery_theme_10101(mixed $theme): mixed {
+  return is_string($theme) ? (VideoGalleryBuilder::LEGACY_THEMES[$theme] ?? $theme) : $theme;
+}
+
+/**
+ * Rewrites one block configuration (update 10101).
+ *
+ * @param array<string, mixed> $configuration
+ *   The block plugin configuration.
+ *
+ * @return array<string, mixed>
+ *   The updated configuration.
+ */
+function _responsive_youtube_gallery_update_block_10101(array $configuration): array {
+  if (isset($configuration['gallery']['theme'])) {
+    $configuration['gallery']['theme'] = _responsive_youtube_gallery_theme_10101($configuration['gallery']['theme']);
+  }
+  return HeadingUpdater::moveBlockLabel($configuration, (array) ($configuration['heading'] ?? []));
+}
+
+/**
+ * Updates one formatter's settings (update 10101).
+ *
+ * @param array<string, mixed> $settings
+ *   The formatter settings.
+ *
+ * @return array<string, mixed>
+ *   The updated settings.
+ */
+function _responsive_youtube_gallery_update_formatter_10101(array $settings): array {
+  if (isset($settings['theme'])) {
+    $settings['theme'] = _responsive_youtube_gallery_theme_10101($settings['theme']);
+  }
+  $settings['heading'] = HeadingSettings::normalizeHeading((array) ($settings['heading'] ?? []));
+  return $settings;
+}
+
+/**
+ * Adds button style and color settings; buttons use the meck theme classes.
+ *
+ * The text buttons (Stop, carousel and dialog Previous/Next, Close) become
+ * the site's buttons: Stop Primary, carousel buttons Secondary, dialog
+ * buttons "Primary on dark background". Galleries that used the default
+ * purple get the theme color; teal and black galleries keep that color on
+ * their buttons. Covers the block layout, view displays and Layout Builder
+ * defaults and overrides.
+ */
+function responsive_youtube_gallery_update_10102(array &$sandbox): string {
+  return HeadingUpdater::run($sandbox, 'responsive_youtube_gallery', '_responsive_youtube_gallery_update_block_10102', ['responsive_youtube_gallery_link'], '_responsive_youtube_gallery_update_settings_10102');
+}
+
+/**
+ * Rewrites one block configuration (update 10102).
+ *
+ * @param array<string, mixed> $configuration
+ *   The block plugin configuration.
+ *
+ * @return array<string, mixed>
+ *   The updated configuration.
+ */
+function _responsive_youtube_gallery_update_block_10102(array $configuration): array {
+  $configuration['gallery'] = _responsive_youtube_gallery_update_settings_10102((array) ($configuration['gallery'] ?? []));
+  return $configuration;
+}
+
+/**
+ * Adds the button settings to display settings (update 10102).
+ *
+ * @param array<string, mixed> $settings
+ *   Display (or formatter) settings.
+ *
+ * @return array<string, mixed>
+ *   The updated settings.
+ */
+function _responsive_youtube_gallery_update_settings_10102(array $settings): array {
+  $defaults = VideoGalleryBuilder::defaultSettings();
+  $theme = _responsive_youtube_gallery_theme_10101($settings['theme'] ?? '');
+  $color = in_array($theme, ['primary-color-teal', 'text-color-black'], TRUE) ? (string) $theme : '';
+  foreach (VideoGalleryBuilder::BUTTONS as $key) {
+    $settings['button_style_' . $key] = ButtonStyles::style($settings['button_style_' . $key] ?? NULL, $defaults['button_style_' . $key]);
+    $settings['button_color_' . $key] = array_key_exists('button_color_' . $key, $settings) ? ButtonStyles::color($settings['button_color_' . $key]) : $color;
+  }
+  return $settings;
+}
+
+/**
+ * Adds corner style, CC badge, video source and the site settings (1.4.0).
+ *
+ * Galleries get rounded corners (12 pixels, the new default), every video's
+ * CC badge becomes "Automatic" (with no YouTube API key that is the
+ * "accurate captions" box, as before) and blocks keep "Pick videos one by
+ * one". The YouTube gallery settings page starts with no key and keeps
+ * YouTube details for 6 hours. Covers the block layout, view displays and
+ * Layout Builder defaults and overrides.
+ */
+function responsive_youtube_gallery_update_10103(array &$sandbox): string {
+  $config = \Drupal::configFactory()->getEditable('responsive_youtube_gallery.settings');
+  if ($config->isNew()) {
+    $config->setData(['cache_lifetime' => 21600, 'key_id' => ''])->save(TRUE);
+  }
+  return HeadingUpdater::run($sandbox, 'responsive_youtube_gallery', '_responsive_youtube_gallery_update_block_10103', ['responsive_youtube_gallery_link'], '_responsive_youtube_gallery_update_settings_10103');
+}
+
+/**
+ * Rewrites one block configuration (update 10103).
+ *
+ * @param array<string, mixed> $configuration
+ *   The block plugin configuration.
+ *
+ * @return array<string, mixed>
+ *   The updated configuration.
+ */
+function _responsive_youtube_gallery_update_block_10103(array $configuration): array {
+  $configuration['gallery'] = _responsive_youtube_gallery_update_settings_10103((array) ($configuration['gallery'] ?? []));
+  $configuration['source'] = ($configuration['source'] ?? 'videos') === 'playlist' ? 'playlist' : 'videos';
+  foreach ((array) ($configuration['videos'] ?? []) as $delta => $video) {
+    if (is_array($video)) {
+      $configuration['videos'][$delta]['cc'] = in_array($video['cc'] ?? NULL, ['auto', 'show', 'hide'], TRUE) ? $video['cc'] : 'auto';
+    }
+  }
+  $playlist = (array) ($configuration['playlist'] ?? []);
+  $configuration['playlist'] = [
+    'id' => (string) ($playlist['id'] ?? ''),
+    'max' => (int) ($playlist['max'] ?? 12),
+    'refresh' => (int) ($playlist['refresh'] ?? 21600),
+    'videos' => array_values((array) ($playlist['videos'] ?? [])),
+  ];
+  return $configuration;
+}
+
+/**
+ * Adds the corner style to display (or formatter) settings (update 10103).
+ *
+ * @param array<string, mixed> $settings
+ *   Display (or formatter) settings.
+ *
+ * @return array<string, mixed>
+ *   The updated settings.
+ */
+function _responsive_youtube_gallery_update_settings_10103(array $settings): array {
+  $settings['corners'] = in_array($settings['corners'] ?? NULL, ['rounded', 'square'], TRUE) ? $settings['corners'] : 'rounded';
+  return $settings;
+}
+
+/**
+ * Installs meck_component_base 1.2.0, the shared heading code.
+ */
+function responsive_youtube_gallery_update_10104(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_component_base')) {
+    \Drupal::service('module_installer')->install(['meck_component_base']);
+  }
+  return (string) t('The shared heading code (meck_component_base) is installed.');
+}
+
+/**
+ * Enable MeckNC Colors: color fields now read its palette (1.5.8).
+ */
+function responsive_youtube_gallery_update_10105(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_colors')) {
+    \Drupal::service('module_installer')->install(['meck_colors']);
+    return (string) t('Installed MeckNC Colors (meck_colors).');
+  }
+  return (string) t('MeckNC Colors was already enabled.');
+}

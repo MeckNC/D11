@@ -1,0 +1,59 @@
+{#
+/**
+ * @file
+ * Meck News Listing: Figma news cards (node 15:751). No Grid/List toggle.
+ *
+ * Card (same data as the Datum card-news-simple card, existing News fields
+ * only): optional image (field_image, only with "Display images"; no image,
+ * no image area), date pill with calendar icon (field_published_date),
+ * tag (field_news_category names; "Department Tag" in Figma), title link
+ * (title). Default: white card, County Blue border and pill. Hover, focus
+ * and active: County Blue card, white pill, white text.
+ *
+ * Variables:
+ * - id: per-placement HTML id.
+ * - title, title_level, title_style: component heading ('' for none); the
+ *   style class is the theme's meckco-heading-N (Datum "title tag style").
+ * - card_level, card_style: card title heading level and style class.
+ * - dark_cards: whether to use the County Blue card style.
+ * - cards: title, url, iso, date_text, category, image (src, alt, width,
+ *   height) or NULL.
+ * - columns: card-grid columns on wide screens (2, 3 or 4).
+ * - pager: pager render array. link: url, text, target, rel, suffix.
+ * - icons: decorative Font Awesome webfont markup.
+ */
+#}
+{% set title_id = id ~ '-title' %}
+<section class="meck-news-listing meck-news-listing--{{ dark_cards ? 'county-blue' : 'white' }}" id="{{ id }}"{% if title %} aria-labelledby="{{ title_id }}"{% else %} aria-label="{{ 'News'|t }}"{% endif %}>
+  {% if title %}
+    <h{{ title_level }} class="meck-news-listing__title {{ title_style }}" id="{{ title_id }}">{{ title }}</h{{ title_level }}>
+  {% endif %}
+  <ul class="news-list news-list--cols-{{ columns }}">
+    {% for card in cards %}
+      <li>
+        <article class="news-card{{ dark_cards ? ' news-card--dark' }}{{ card.image ? ' news-card--has-image' }}">
+          {% if card.image %}
+            <div class="news-card__image"><img src="{{ card.image.src }}" alt="{{ card.image.alt }}" loading="lazy" decoding="async"{% if card.image.width %} width="{{ card.image.width }}"{% endif %}{% if card.image.height %} height="{{ card.image.height }}"{% endif %}></div>
+          {% endif %}
+          <div class="news-card__body">
+            {% if card.date_text %}
+              <p class="news-card__date">{{ icons.calendar }}<time datetime="{{ card.iso }}">{{ card.date_text }}</time></p>
+            {% endif %}
+            {% if card.category %}
+              <p class="news-card__tag">{{ card.category }}</p>
+            {% endif %}
+            <h{{ card_level }} class="news-card__title {{ card_style }}"><a href="{{ card.url }}">{{ card.title }}</a></h{{ card_level }}>
+          </div>
+        </article>
+      </li>
+    {% endfor %}
+  </ul>
+  {% if pager %}
+    {{ pager }}
+  {% endif %}
+  {% if link %}
+    <p class="meck-news-listing__link">
+      <a href="{{ link.url }}"{% if link.target %} target="{{ link.target }}"{% endif %}{% if link.rel %} rel="{{ link.rel }}"{% endif %}>{{ link.text }}{% if link.suffix %}<span class="visually-hidden"> {{ link.suffix }}</span>{% endif %}{{ icons.arrow }}</a>
+    </p>
+  {% endif %}
+</section>

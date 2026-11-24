@@ -1,0 +1,140 @@
+$slick-font-path: '/node_modules/@accessible360/accessible-slick/slick/fonts/' !default;
+$slick-loader-path: '/node_modules/@accessible360/accessible-slick/slick/' !default;
+$slick-font-family: "slick" !default;
+
+@import '~@accessible360/accessible-slick/slick/slick-theme';
+@import '~@accessible360/accessible-slick/slick/slick';
+
+.slick-track {
+  display: flex;
+  align-items: stretch;
+  padding-top: px-to-rem(20);
+  padding-bottom: px-to-rem(20);
+
+  .slick-slide {
+    height: inherit !important;
+    > div {
+      display: flex;
+      align-items: stretch;
+      height: 100%;
+
+      li.meckco-card > div {
+        height: 100%;
+      }
+    }
+  }
+}
+
+.slick-dots {
+  width: 50%;
+  display: flex;
+  justify-content: center;
+
+  @include at-media(desktop) {
+    width: 100%;
+  }
+
+  > li > button {
+    .slick-dot-icon {
+      opacity: 1;
+
+      &::before {
+        width: px-to-rem(12);
+        height: px-to-rem(12);
+        margin: px-to-rem(6);
+        content: '';
+        background-color: white;
+        border: px-to-rem(1) solid $meckco-primary-color-teal;
+        @include u-radius(1.5);
+      }
+    }
+
+    &[aria-current=true] {
+      .slick-dot-icon::before {
+        background-color: $meckco-primary-color-teal;
+        border-color: white;
+      }
+    }
+  }
+}
+
+.meckco-slick-slide-controls {
+  margin-right: px-to-rem(34);
+  @include at-media(desktop) {
+    display: none;
+  }
+
+  @include at-media(desktop) {
+    width: 100%;
+  }
+
+  &__navigation {
+    display: flex;
+    align-items: center;
+    justify-content: end;
+
+    .navigation {
+      margin-left: px-to-rem(10);
+      margin-right: px-to-rem(10);
+      cursor: pointer;
+      display: block !important;
+      &.slick-disabled {
+        opacity: 0.5;
+      }
+
+      > svg.usa-icon {
+        background: $meckco-primary-color-poppy-red-adjusted;
+        border-radius: 50%;
+        width: px-to-rem(40);
+        height: px-to-rem(40);
+        text-align: center;
+        vertical-align: middle;
+        color: white;
+      }
+    }
+  }
+}
+
+.meckco-card-container--body-desktop-display-slider {
+  button.slick-arrow {
+    height: px-to-rem(40);
+    width: px-to-rem(40);
+    background-color: white;
+    border-radius: 50%;
+
+    &::after {
+      border-radius: 50%;
+      width: px-to-rem(40);
+      height: px-to-rem(40);
+      vertical-align: middle;
+      box-sizing: border-box;
+      content: "";
+      align-items: center;
+      display: flex;
+      justify-content: center;
+      margin-right: px-to-rem(4);
+      order: 2;
+      background-size: px-to-rem(40);
+      @include svg-img-filter--poppy-red;
+    }
+
+    &.slick-prev {
+      left: px-to-rem(-40);
+      &::after {
+        @include add-background-svg("usa-icons/navigate_before");
+      }
+    }
+
+    &.slick-next {
+      right: px-to-rem(-40);
+      &::after {
+        @include add-background-svg("usa-icons/navigate_next");
+      }
+    }
+
+    &.slick-disabled {
+      opacity: 0.5;
+      display: none !important;
+    }
+  }
+}

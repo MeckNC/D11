@@ -1,0 +1,21 @@
+{%- set attributes = attributes.removeAttribute('data-component-id') -%}
+{%- if not layout_attributes_prepared|default(false) -%}
+  {%- set section = meck_full_width_attributes(bg_color|default(''), spacing_outer|default('remove'), spacing_inner|default('remove')) -%}
+  {%- set attributes = attributes.addClass(section.class) -%}
+  {%- if section.style is defined -%}
+    {%- set attributes = attributes.setAttribute('style', section.style) -%}
+  {%- endif -%}
+{%- endif -%}
+{%- set region = column_one_attributes ?? create_attribute() -%}
+{{- attach_library('meck_layouts/sections') -}}
+<div{{ attributes }}>
+  <div class="meck-section__inner">
+    <div class="meck-section__columns">
+      <div{{ region.addClass('meck-section__region', 'meck-section__region--column-one') }}>
+        {% block column_one %}
+          {{ column_one }}
+        {% endblock %}
+      </div>
+    </div>
+  </div>
+</div>

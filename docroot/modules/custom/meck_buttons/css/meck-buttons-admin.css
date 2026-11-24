@@ -1,0 +1,147 @@
+/**
+ * @file
+ * Appearance > Meck Buttons: the Figma "Variant matrix" panel (lock Q2, Q3).
+ *
+ * Panel: County 2020 Overlay Gray #F5F5F6 (Q3), 28px padding, 10px radius,
+ * "Variant matrix" Roboto Bold 24px in County 2027 Black. Buttons 28px
+ * apart, rows 24px apart, 76px between the Solid and the White pair, as in
+ * Figma. Column and tone labels and the static hover samples are Q2.
+ * Where the panel is narrower than the Figma matrix (960px; in Gin at a
+ * 1280px screen it is 814px), each tone's samples sit under the tone name,
+ * 24px apart, wrap when needed, and each sample shows its own label.
+ */
+
+.meck-buttons-matrix {
+  box-sizing: border-box;
+  max-width: 1296px;
+  margin-block: 0 2rem;
+  padding: 28px;
+  color: var(--meck-county-2027-black, #000000);
+  border-radius: 10px;
+  background-color: var(--meck-county-2020-overlay-gray, #F5F5F6);
+  container-type: inline-size;
+}
+
+.meck-buttons-matrix__heading {
+  margin: 0 0 22px;
+  color: inherit;
+  font-family: Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.meck-buttons-matrix__table {
+  width: auto;
+  margin: -24px -28px;
+  border: 0;
+  border-spacing: 28px 24px;
+  border-collapse: separate;
+  background: none;
+}
+
+.meck-buttons-matrix__table tr,
+.meck-buttons-matrix__table th,
+.meck-buttons-matrix__table td {
+  padding: 0;
+  text-align: start;
+  vertical-align: middle;
+  color: inherit;
+  border: 0;
+  background: none;
+}
+
+.meck-buttons-matrix__table th {
+  font-weight: 600;
+}
+
+.meck-buttons-matrix__table thead th {
+  vertical-align: bottom;
+}
+
+/* 76px between the Solid and the White pair (28px spacing + 48px). */
+.meck-buttons-matrix__table .meck-buttons-matrix__col--white,
+.meck-buttons-matrix__table .meck-buttons-matrix__cell--white {
+  padding-inline-start: 48px;
+}
+
+/* Each sample's own label shows only in the narrow layout. */
+.meck-buttons-matrix__state {
+  position: absolute !important;
+  overflow: hidden;
+  clip: rect(1px, 1px, 1px, 1px);
+  width: 1px;
+  height: 1px;
+  word-wrap: normal;
+}
+
+/* The static hover samples show the hover look. */
+.meck-buttons-matrix .meck-button.is-hover {
+  cursor: default;
+}
+
+.meck-buttons-matrix .meck-button.is-hover:not(.meck-button--white) {
+  border-color: var(--_meck-button-bg-hover);
+  background-color: var(--_meck-button-bg-hover);
+}
+
+.meck-buttons-matrix .meck-button.meck-button--white.is-hover {
+  color: var(--meck-county-2027-white, #FFFFFF);
+  border-color: var(--_meck-button-bg);
+  background-color: var(--_meck-button-bg);
+}
+
+@container (max-width: 959px) {
+  .meck-buttons-matrix__table,
+  .meck-buttons-matrix__table thead,
+  .meck-buttons-matrix__table tbody,
+  .meck-buttons-matrix__table th,
+  .meck-buttons-matrix__table td {
+    display: block;
+  }
+
+  .meck-buttons-matrix__table {
+    margin: 0;
+    border-spacing: 0;
+  }
+
+  .meck-buttons-matrix__table thead {
+    position: absolute !important;
+    overflow: hidden;
+    clip: rect(1px, 1px, 1px, 1px);
+    width: 1px;
+    height: 1px;
+  }
+
+  .meck-buttons-matrix__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+  }
+
+  .meck-buttons-matrix__row + .meck-buttons-matrix__row {
+    margin-block-start: 24px;
+  }
+
+  .meck-buttons-matrix__tone {
+    flex: 0 0 100%;
+  }
+
+  .meck-buttons-matrix__table .meck-buttons-matrix__cell--white {
+    padding-inline-start: 0;
+  }
+
+  .meck-buttons-matrix__cell {
+    max-width: 100%;
+  }
+
+  .meck-buttons-matrix__state {
+    position: static !important;
+    display: block;
+    overflow: visible;
+    clip: auto;
+    width: auto;
+    height: auto;
+    margin-block-end: 6px;
+  }
+}

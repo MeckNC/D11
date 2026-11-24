@@ -1,0 +1,8 @@
+services:
+  # Used by the Media Library dialog (core media_library) to return the
+  # chosen photo to the block form. Only called when media_library is on.
+  meck_hero.media_library_opener:
+    class: Drupal\meck_hero\MeckHeroMediaOpener
+    arguments: []
+    tags:
+      - { name: media_library.opener }

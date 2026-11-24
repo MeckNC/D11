@@ -1,0 +1,105 @@
+pdf_alternative.data:
+  type: mapping
+  label: 'Accessible PDF alternative'
+  mapping:
+    heading:
+      type: label
+      label: 'Document title'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    tag:
+      type: label
+      label: 'Tag next to the title (optional)'
+    summary:
+      type: text
+      label: 'Summary (optional)'
+    badge:
+      type: label
+      label: 'Badge'
+    published:
+      type: string
+      label: 'Published (optional)'
+    updated:
+      type: string
+      label: 'Updated (optional)'
+    department:
+      type: label
+      label: 'Department (optional)'
+    body:
+      type: text_format
+      label: 'Document text'
+    toc:
+      type: boolean
+      label: 'Show "On this page" links to each Heading 2'
+    toc_heading:
+      type: label
+      label: '"On this page" heading'
+    formats_heading:
+      type: label
+      label: 'Panel heading'
+    formats_intro:
+      type: label
+      label: 'Panel text'
+    file_text:
+      type: label
+      label: 'Download link text'
+    file_url:
+      type: string
+      label: 'Original file URL'
+    file_info:
+      type: label
+      label: 'File type and size'
+    request_text:
+      type: label
+      label: 'Request link text'
+    request_url:
+      type: string
+      label: 'Request link URL'
+    request_note:
+      type: label
+      label: 'Note under the request link'
+    note:
+      type: label
+      label: 'Footnote (optional)'
+    background:
+      type: string
+      label: 'Background'
+
+block.settings.pdf_alternative:
+  type: block_settings
+  label: 'Accessible PDF alternative block'
+  mapping:
+    data:
+      type: pdf_alternative.data
+      label: 'Settings'
+
+# Title settings (HeadingSettingsTrait): the same keys sit in pdf_alternative.data.
+pdf_alternative.heading_settings:
+  type: mapping
+  label: 'Title settings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'

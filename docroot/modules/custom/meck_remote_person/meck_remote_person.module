@@ -1,0 +1,19 @@
+<?php
+
+/**
+ * @file
+ * Contains meck_remote_person.module.
+ */
+
+/**
+ * Implements hook_theme().
+ */
+function meck_remote_person_theme() {
+  return [
+    'remote_person_block' => [
+      'variables' => [
+        'data' => [],
+      ],
+    ],
+  ];
+}

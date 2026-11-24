@@ -1,0 +1,95 @@
+<?php
+
+/**
+ * @file
+ * Acquia Content Hub - Unsubscribe module install file.
+ */
+
+use Drupal\acquia_contenthub_subscriber\SubscriberTracker;
+
+/**
+ * Implements hook_install().
+ *
+ * Sets entities as disconnected from Content Hub.
+ */
+function acquia_contenthub_unsubscribe_install() {
+  // Bail out early if there are not disconnected entities.
+  $state = \Drupal::state();
+  $disconnected_entities = $state->get('acquia_contenthub_update_82001_disconnected_entities', []);
+  if (empty($disconnected_entities)) {
+    return;
+  }
+
+  /** @var \Drupal\acquia_contenthub_subscriber\SubscriberTracker $tracker */
+  $tracker = \Drupal::service('acquia_contenthub_subscriber.tracker');
+
+  /** @var \Drupal\acquia_contenthub\Client\ClientFactory $client_factory */
+  $client_factory = \Drupal::service('acquia_contenthub.client.factory');
+
+  // Obtaining the Webhook.
+  /** @var \Drupal\acquia_contenthub\Settings\ContentHubConfigurationInterface $ach_configurations */
+  $ach_configurations = \Drupal::service('acquia_contenthub.configuration');
+  $config = $ach_configurations->getContentHubConfig();
+  $webhook_uuid = $ach_configurations->getSettings()->getWebhook('uuid');
+  if (empty($webhook_uuid)) {
+    \Drupal::logger('acquia_contenthub_unsubscribe')->error('There is no webhook defined for this site. Cannot add entities to interest list.');
+    return;
+  }
+
+  $entities = [];
+  foreach ($disconnected_entities as $key => $entity) {
+    $entities[] = $entity['uuid'];
+    // Disconnecting it from the tracker.
+    $tracker->setStatusByTypeId($entity['type'], $entity['id'], SubscriberTracker::AUTO_UPDATE_DISABLED);
+    print sprintf("Disconnected tracker for entity ID = %s, type = %s\n", $entity['id'], $entity['type']);
+  }
+
+  // Adding imported entities to interest list.
+  if (!empty($entities)) {
+    $send_update = $config->shouldSendContentHubUpdates();
+    if ($send_update) {
+      $client_factory
+        ->getClient()
+        ->addEntitiesToInterestList($webhook_uuid, $entities);
+      print "Added entities to interest list.\n";
+    }
+
+    // Deleting state variable.
+    $state->delete('acquia_contenthub_update_82001_disconnected_entities');
+  }
+}
+
+/**
+ * Implements hook_requirements().
+ */
+function acquia_contenthub_unsubscribe_requirements($phase) {
+  $requirements = [];
+  if ($phase === 'runtime') {
+    $requirements['acquia_contenthub_unsubscribe'] = [
+      'title' => t('Acquia Content Hub Unsubscribe'),
+      'severity' => REQUIREMENT_WARNING,
+      'value' => t('This feature is now deprecated in favor of new unsubscribe feature available in Publisher Dashboard'),
+    ];
+  }
+  return $requirements;
+}
+
+/**
+ * Implements hook_update_N().
+ *
+ * Updates locally disabled entities in interest list.
+ */
+function acquia_contenthub_unsubscribe_update_82001(&$sandbox) {
+  /** @var \Drupal\acquia_contenthub_subscriber\Libs\InterestList\InterestListHandler $interest_list_handler */
+  $interest_list_handler = \Drupal::service('acquia_contenthub_subscriber.interest_list_handler');
+  try {
+    $interest_list_handler->updateDisabledEntitiesOnInterestList();
+  }
+  catch (\Exception $e) {
+    \Drupal::logger('acquia_contenthub_unsubscribe')->error('Something went wrong while updating interest list with disabled entities. Error: {error}',
+      [
+        'error' => $e->getMessage(),
+      ]
+    );
+  }
+}

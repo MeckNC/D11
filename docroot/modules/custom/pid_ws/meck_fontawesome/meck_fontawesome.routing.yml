@@ -1,0 +1,22 @@
+meck_fontawesome.settings:
+  path: '/admin/appearance/meck-fontawesome'
+  defaults:
+    _form: '\Drupal\meck_fontawesome\Form\AllowedIconsForm'
+    _title: 'Font Awesome icons'
+  requirements:
+    _permission: 'administer meck fontawesome+administer blocks'
+meck_fontawesome.catalog:
+  path: '/admin/appearance/meck-fontawesome/catalog.json'
+  defaults:
+    _controller: '\Drupal\meck_fontawesome\Controller\FeedController::catalog'
+  requirements:
+    _permission: 'administer meck fontawesome+administer blocks'
+meck_fontawesome.feed:
+  path: '/meck-fontawesome/allowed.json'
+  defaults:
+    _controller: '\Drupal\meck_fontawesome\Controller\FeedController::feed'
+  methods: [GET]
+  requirements:
+    # Public, anonymous, read-only: the allowed style and icon names (not
+    # secret). Other county sites read it; no key or credential exists.
+    _access: 'TRUE'

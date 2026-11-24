@@ -1,0 +1,81 @@
+.cta-with-image {
+  .grid-container {
+    position: relative;
+  }
+
+  &--content {
+    @include center;
+    width: 72%;
+    text-align: center;
+    padding: 1rem 2rem;
+    @include at-media-max('desktop') {
+      width: 100%;
+    }
+    > div {
+      flex-grow: 1;
+    }
+
+    &_header {
+      position: relative;
+      display: inline-block;
+      margin-bottom: px-to-rem(24);
+
+      @include at-media('desktop') {
+        margin-bottom: px-to-rem(31);
+      }
+
+      [class*='meckco-heading'] {
+        color: white;
+        white-space: pre-line;
+        margin-bottom: px-to-rem(24);
+
+        @include at-media-max('desktop') {
+          margin-bottom: px-to-rem(31);
+          line-height: 28px;
+        }
+      }
+
+      hr {
+        border: 1px solid #737373;
+        margin-bottom: 0;
+      }
+    }
+
+    &_cta {
+      .usa-button {
+        background: white;
+        width: auto;
+
+        &:hover {
+          background-color: $meckco-primary-color-poppy-red-adjusted;
+        }
+      }
+    }
+  }
+
+  &--image {
+    line-height: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    
+
+    img {
+      object-fit: cover;
+      min-height: px-to-rem(306);
+
+      @include at-media('desktop') {
+        min-height: px-to-rem(436);
+      }
+    }
+  }
+
+  &--overlay {
+    background-color: black;
+    opacity: 0.465;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+}

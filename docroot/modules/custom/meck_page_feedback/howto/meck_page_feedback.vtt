@@ -1,0 +1,143 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:03.325
+In the next couple of minutes,
+
+3
+00:00:03.325 --> 00:00:06.764
+I'll show you how to add a Page feedback
+widget to a page,
+
+4
+00:00:06.764 --> 00:00:08.989
+fill it in, and check how it looks.
+
+5
+00:00:10.333 --> 00:00:13.952
+On the Layout tab, choose Add block where
+you want it to go.
+
+6
+00:00:14.152 --> 00:00:18.095
+Type Page feedback in the filter box, and
+pick Page feedback.
+
+7
+00:00:19.467 --> 00:00:23.108
+The first field is Admin label, editors
+only.
+
+8
+00:00:23.308 --> 00:00:25.372
+Open Title and intro.
+
+9
+00:00:25.572 --> 00:00:28.077
+The heading on this form is called
+Question,
+
+10
+00:00:28.077 --> 00:00:30.106
+because that's what visitors see.
+
+11
+00:00:30.306 --> 00:00:33.881
+You can type a question, like Was this
+test page helpful,
+
+12
+00:00:33.881 --> 00:00:37.042
+or leave it empty to use the site-wide
+question.
+
+13
+00:00:37.242 --> 00:00:39.382
+Heading level, heading style,
+
+14
+00:00:39.382 --> 00:00:43.000
+and highlight default to Use site-wide
+setting.
+
+15
+00:00:43.200 --> 00:00:45.796
+Leave them if you want the site settings
+to apply.
+
+16
+00:00:47.133 --> 00:00:52.032
+Button color and text size can also stay
+at the site-wide setting.
+
+17
+00:00:52.232 --> 00:00:55.309
+This block places the widget on this page
+only.
+
+18
+00:00:55.509 --> 00:00:59.812
+The site can also add the widget
+automatically to chosen content types,
+
+19
+00:00:59.812 --> 00:01:02.205
+from the Page feedback settings page.
+
+20
+00:01:02.405 --> 00:01:06.483
+That's also where the Contact us link and
+other site options are set.
+
+21
+00:01:06.683 --> 00:01:09.081
+At the bottom, Collapsible and Hide this
+
+22
+00:01:09.081 --> 00:01:12.288
+component from visitors can stay at their
+defaults.
+
+23
+00:01:13.667 --> 00:01:17.248
+When you're done, choose Add block, and
+check the preview.
+
+24
+00:01:17.448 --> 00:01:19.388
+Then choose Save, at the top.
+
+25
+00:01:19.587 --> 00:01:22.477
+You'll see that the layout override has
+been saved.
+
+26
+00:01:22.677 --> 00:01:24.742
+Saving doesn't publish the page.
+
+27
+00:01:25.933 --> 00:01:27.358
+Now view the page.
+
+28
+00:01:27.558 --> 00:01:31.626
+Here's the widget, with your question and
+the Yes and No buttons.
+
+29
+00:01:31.826 --> 00:01:34.190
+Don't submit a response on the test page.
+
+30
+00:01:34.390 --> 00:01:34.999
+That's it.
+
+31
+00:01:35.199 --> 00:01:37.552
+Your Page feedback widget is ready.
+

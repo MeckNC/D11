@@ -1,0 +1,232 @@
+<?php
+
+/**
+ * @file
+ * Mecklenburg DAM module.
+ */
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
+use Drupal\views\Plugin\views\cache\CachePluginBase;
+use Drupal\views\ViewExecutable;
+
+/**
+ * Implements hook_views_post_render().
+ *
+ * Prevents Acquia DAM's MediaLibraryState::fromRequest() from being called
+ * when an Acquia DAM view is rendered inside an Entity Browser context.
+ * Entity Browser does not pass Media Library state parameters, which causes
+ * an InvalidArgumentException.
+ *
+ * This hook fires BEFORE acquia_dam's own hook_views_post_render, so we can
+ * suppress its output when inside an entity_browser route.
+ */
+function meck_dam_views_post_render(ViewExecutable $view, &$output, CachePluginBase $cache): void {
+  // Only act on the Acquia DAM asset entity browser view.
+  if ($view->id() !== 'acquia_dam_asset_entity_browser') {
+    return;
+  }
+
+  $route_name = \Drupal::routeMatch()->getRouteName();
+  if (!$route_name || !str_starts_with($route_name, 'entity_browser')) {
+    return;
+  }
+
+  $auth_message_build = meck_dam_build_acquia_dam_auth_message();
+  if ($auth_message_build !== NULL) {
+    $output = $auth_message_build;
+    return;
+  }
+  if ($route_name && str_starts_with($route_name, 'entity_browser')) {
+    // Prevent acquia_dam's post_render from running on this view when
+    // displayed in entity browser context by removing the select_form field
+    // before acquia_dam inspects it. We only care that entity browser
+    // gets its own entity_browser_select field — not the media library one.
+    unset($view->field['media_library_select_form']);
+  }
+}
+/**
+ * Builds DAM configuration/authentication message for entity browser context.
+ *
+ * @return array|null
+ *   Render array message to show instead of view output, or NULL when all good.
+ */
+function meck_dam_build_acquia_dam_auth_message(): ?array {
+  $auth_service = \Drupal::service('acquia_dam.authentication_service');
+  $current_user = \Drupal::currentUser();
+
+  if (!$auth_service->isConfigured()) {
+    return [
+      '#type' => 'fieldset',
+      '#title' => t('Site is not configured for Acquia DAM. Please configure it to browse assets.'),
+      'link' => [
+        '#type' => 'link',
+        '#title' => t('Configure'),
+        '#url' => Url::fromRoute('acquia_dam.config'),
+        '#attached' => [
+          'library' => ['acquia_dam/acquia_dam.button'],
+        ],
+        '#attributes' => [
+          'class' => ['acquia-dam-button', 'acquia-dam-button--primary', 'button', 'button--primary'],
+          'role' => 'button',
+          'target' => '_blank',
+          'rel' => 'noopener noreferrer',
+        ],
+      ],
+    ];
+  }
+
+  if (!$auth_service->isSiteAuthenticated()) {
+    $return_link = Url::fromRoute('acquia_dam.site_auth')
+      ->setAbsolute()
+      ->toString();
+    $auth_url = $auth_service->generateAuthUrl($return_link);
+
+    return [
+      '#type' => 'fieldset',
+      '#title' => t('Site is not authenticated with Acquia DAM. Please authenticate it to browse assets. Once successfully authenticated, close this modal and reopen it to browse Acquia DAM assets.'),
+      'link' => [
+        '#type' => 'link',
+        '#title' => t('Authenticate'),
+        '#url' => Url::fromUri($auth_url),
+        '#attached' => [
+          'library' => ['acquia_dam/acquia_dam.button'],
+        ],
+        '#attributes' => [
+          'class' => ['acquia-dam-button', 'acquia-dam-button--primary', 'button', 'button--primary'],
+          'role' => 'button',
+          'target' => '_blank',
+          'rel' => 'noopener noreferrer',
+        ],
+      ],
+    ];
+  }
+
+  if (!$auth_service->isAuthenticated((int) $current_user->id())) {
+    $return_link = Url::fromRoute('acquia_dam.user_auth', [], [
+      'query' => ['uid' => $current_user->id()],
+    ])->setAbsolute()->toString();
+    $auth_url = $auth_service->generateAuthUrl($return_link);
+
+    return [
+      '#type' => 'fieldset',
+      '#title' => t('This user account is not authenticated with Acquia DAM. Please authenticate to browse assets.'),
+      'link' => [
+        '#type' => 'link',
+        '#title' => t('Authenticate'),
+        '#url' => Url::fromUri($auth_url),
+        '#cache' => [
+          'max-age' => 0,
+        ],
+        '#attached' => [
+          'library' => ['acquia_dam/acquia_dam.button'],
+        ],
+        '#attributes' => [
+          'class' => ['acquia-dam-button', 'acquia-dam-button--primary', 'button', 'button--primary'],
+          'role' => 'button',
+          'target' => '_blank',
+          'rel' => 'noopener noreferrer',
+        ],
+      ],
+    ];
+  }
+
+  return NULL;
+}
+
+/**
+ * Implements hook_views_pre_view().
+ *
+ * Adds our custom entity browser select field to the Acquia DAM entity browser view
+ * when it's displayed in an entity browser context.
+ */
+function meck_dam_views_pre_view(ViewExecutable $view, $display_id, array &$args): void {
+  // Only act on the entity browser display of our DAM asset view.
+  if ($view->id() !== 'acquia_dam_asset_entity_browser') {
+    return;
+  }
+
+  // Check if we're in an entity browser context.
+  $route_name = \Drupal::routeMatch()->getRouteName();
+  if (!$route_name || !str_starts_with($route_name, 'entity_browser')) {
+    return;
+  }
+
+  // Only add the field to the entity_browser display.
+  if ($display_id === 'acquia_dam_asset_entity_browser') {
+    // Remove the media library select form field if it exists.
+    if (isset($view->field['media_library_select_form'])) {
+      unset($view->field['media_library_select_form']);
+    }
+
+    // Add our custom entity browser select field.
+    $options = [
+      'id' => 'entity_browser_select',
+      'table' => 'acquia_dam_assets',
+      'field' => 'entity_browser_select',
+      'relationship' => 'none',
+      'group_type' => 'group',
+      'admin_label' => '',
+      'plugin_id' => 'meck_dam_entity_browser_select',
+      'label' => '',
+      'exclude' => FALSE,
+      'alter' => [
+        'alter_text' => FALSE,
+      ],
+      'element_type' => '',
+      'element_class' => '',
+      'element_label_type' => '',
+      'element_label_class' => '',
+      'element_label_colon' => FALSE,
+      'element_wrapper_type' => '',
+      'element_wrapper_class' => '',
+      'element_default_classes' => TRUE,
+      'empty' => '',
+      'hide_empty' => FALSE,
+      'empty_zero' => FALSE,
+      'hide_alter_empty' => TRUE,
+    ];
+
+    // Add the field as the first field in the display.
+    $view->display_handler->setOption('fields', [
+        'entity_browser_select' => $options,
+      ] + $view->display_handler->getOption('fields'));
+  }
+}
+
+/**
+ * Implements hook_views_data_alter().
+ */
+function meck_dam_views_data_alter(array &$data): void {
+  // Add entity browser select field for Acquia DAM assets.
+  $data['acquia_dam_assets']['entity_browser_select'] = [
+    'title' => t('Entity Browser Bulk select form'),
+    'help' => t('Provides a field for selecting DAM assets in Entity Browser.'),
+    'real field' => 'id',
+    'field' => [
+      'id' => 'meck_dam_entity_browser_select',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_element_info_alter().
+ *
+ * Register our custom acquia_dam_focal_point form element.
+ */
+function meck_dam_element_info_alter(array &$info):void {
+  // The form element is auto-discovered via plugin annotation,
+  // but we ensure it's properly registered here as well.
+  if (!isset($info['acquia_dam_focal_point'])) {
+    $info['acquia_dam_focal_point'] = [
+      '#input' => TRUE,
+      '#tree' => TRUE,
+      '#process' => [
+        [
+          'Drupal\meck_dam\Plugin\FormElement\AcquiaDamFocalPoint',
+          'process',
+        ],
+      ],
+    ];
+  }
+}

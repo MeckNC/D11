@@ -1,0 +1,12 @@
+services:
+  project_status_tracker.layout_builder_preview:
+    class: Drupal\project_status_tracker\EventSubscriber\LayoutBuilderPreviewSubscriber
+    tags:
+      - { name: event_subscriber }
+  # 1.1.0: used by the Media Library dialog (core media_library) to return the
+  # chosen document to the block form. Only called when media_library is on.
+  project_status_tracker.media_library_opener:
+    class: Drupal\project_status_tracker\ProjectTrackerMediaOpener
+    arguments: []
+    tags:
+      - { name: media_library.opener }

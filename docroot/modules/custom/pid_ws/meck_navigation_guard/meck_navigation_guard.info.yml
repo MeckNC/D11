@@ -1,0 +1,8 @@
+name: Meck Navigation Guard
+type: module
+description: Prevents incomplete Navigation layout components from entering block theming.
+package: Custom
+core_version_requirement: ^11
+version: 1.0.0
+dependencies:
+  - drupal:navigation

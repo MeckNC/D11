@@ -1,0 +1,75 @@
+{
+  "total_rows": "7",
+  "rows": [
+    {
+      "row": {
+        "SiteName": "23_Garinger",
+        "ParameterName": "TEMPOF",
+        "finalvalue": "63.661700000000003",
+        "hour": "12",
+        "RawLoggerFlags": "",
+        "Date": "2026-11-07 12:00:00.000"
+      }
+    },
+    {
+      "row": {
+        "SiteName": "23_Garinger",
+        "ParameterName": "BP",
+        "finalvalue": "742.23634400000003",
+        "hour": "12",
+        "RawLoggerFlags": "",
+        "Date": "2026-11-07 12:00:00.000"
+      }
+    },
+    {
+      "row": {
+        "SiteName": "23_Garinger",
+        "ParameterName": "PREC",
+        "finalvalue": "0.0",
+        "hour": "12",
+        "RawLoggerFlags": "",
+        "Date": "2026-11-07 12:00:00.000"
+      }
+    },
+    {
+      "row": {
+        "SiteName": "23_Garinger",
+        "ParameterName": "RH",
+        "finalvalue": "40.706266999999997",
+        "hour": "12",
+        "RawLoggerFlags": "",
+        "Date": "2026-11-07 12:00:00.000"
+      }
+    },
+    {
+      "row": {
+        "SiteName": "23_Garinger",
+        "ParameterName": "WSVMPH",
+        "finalvalue": "3.7869341799999998",
+        "hour": "12",
+        "RawLoggerFlags": "",
+        "Date": "2026-11-07 12:00:00.000"
+      }
+    },
+    {
+      "row": {
+        "SiteName": "23_Garinger",
+        "ParameterName": "WD",
+        "finalvalue": "32.429614600000001",
+        "hour": "12",
+        "RawLoggerFlags": "",
+        "Date": "2026-11-07 12:00:00.000"
+      }
+    },
+    {
+      "row": {
+        "SiteName": "23_Garinger",
+        "ParameterName": "SRAD",
+        "finalvalue": "640.25710400000003",
+        "hour": "12",
+        "RawLoggerFlags": "",
+        "Date": "2026-11-07 12:00:00.000"
+      }
+    }
+  ]
+}

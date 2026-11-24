@@ -1,0 +1,96 @@
+plain_language.data:
+  type: mapping
+  label: 'Plain language summary'
+  mapping:
+    bar_color:
+      type: string
+      label: 'Top bar color (1.1.5)'
+    heading:
+      type: label
+      label: 'Document title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    tag:
+      type: label
+      label: 'Tag next to the title (optional)'
+    intro:
+      type: text
+      label: 'Intro under the title (optional)'
+    plain_heading:
+      type: label
+      label: 'Summary heading'
+    plain_body:
+      type: text_format
+      label: 'Summary'
+    link_text:
+      type: label
+      label: 'Full text link text'
+    link_url:
+      type: string
+      label: 'Full text link URL (optional)'
+    disclaimer:
+      type: label
+      label: 'Disclaimer'
+    full_heading:
+      type: label
+      label: 'Full text heading'
+    full_body:
+      type: text_format
+      label: 'Full text (optional)'
+    full_collapsed:
+      type: boolean
+      label: 'Put the full text in an expandable section (closed at first)'
+    full_style:
+      type: string
+      label: 'Full text font'
+    note:
+      type: label
+      label: 'Footnote (optional)'
+    background:
+      type: string
+      label: 'Background'
+
+block.settings.plain_language_summary:
+  type: block_settings
+  label: 'Plain language summary block'
+  mapping:
+    data:
+      type: plain_language.data
+      label: 'Settings'
+
+# Title settings (HeadingSettingsTrait): the same keys sit in plain_language.data.
+plain_language.heading_settings:
+  type: mapping
+  label: 'Title settings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title'
+    heading_level:
+      type: string
+      label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'

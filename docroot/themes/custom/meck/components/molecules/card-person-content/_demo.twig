@@ -1,0 +1,44 @@
+{% extends "@templates/section/card-container/card-container.html.twig" %}
+
+{% set row_one %}
+  {% set image = 'images/storybook/image-styles/142x142.png' %}
+  {% include '@atoms/image/image.twig' with {
+    image: {
+      src: image,
+      alt: 'Some example alt text'
+    }} only %}
+  {% include "@atoms/subheading/subheading.twig" with {heading:2, text: 'Meet the County Leadership Team<br> & the County Commissioners'} only %}
+{% endset %}
+
+{% set row_two = [] %}
+{% set image = 'images/storybook/image-styles/142x142.png' %}
+{% for i in 1..8 %}
+  {% set c %}
+    {% include "@molecules/card-person-content/card-person-content.twig" with {
+      image: {
+        src: image,
+        alt: 'Some example alt text',
+      },
+      name: 'George Dunlap',
+      jobTitle: 'Chairman',
+      link: {
+        url: '#',
+      },
+    } only %}
+  {% endset %}
+  {% set row_two = row_two|merge([c]) %}
+{% endfor %}
+
+{% set row_three = [] %}
+
+{% set region_attributes = {
+  'row_one': create_attribute(),
+  'row_two': create_attribute(),
+  'row_three': create_attribute(),
+} %}
+
+{% set content = {
+  'row_one': row_one,
+  'row_two': row_two,
+  'row_three': row_three,
+} %}

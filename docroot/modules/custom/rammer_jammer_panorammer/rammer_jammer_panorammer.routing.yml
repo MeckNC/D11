@@ -1,0 +1,7 @@
+rammer_jammer_panorammer.settings:
+  path: '/admin/config/media/rammer-jammer-panorammer'
+  defaults:
+    _form: '\Drupal\rammer_jammer_panorammer\Form\SettingsForm'
+    _title: 'Rammer Jammer Panorammer'
+  requirements:
+    _permission: 'administer site configuration'

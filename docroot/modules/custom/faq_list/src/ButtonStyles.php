@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\faq_list;
+
+use Drupal\meck_component_base\ButtonStyles as BaseClass;
+
+/**
+ * Meck (USWDS) button styles (shared code in meck_component_base).
+ *
+ * 1.2.3: the private copy is replaced by the shared class, which reads its
+ * colors from the MeckNC Colors palette. Kept under this module's name so
+ * existing code and callers keep working.
+ */
+final class ButtonStyles extends BaseClass {
+}

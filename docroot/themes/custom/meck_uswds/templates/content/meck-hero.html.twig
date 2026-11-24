@@ -1,0 +1,27 @@
+{#
+/**
+ * @file
+ * Claude B: .meck-hero, the content hero from the approved child mockup
+ * (child.html "Join Here" hero, child-desktop-hero-1280.png,
+ * child-phone-390.png).
+ *
+ * Desktop (1024px and up): the photo fills the band behind a navy-to-blue
+ * gradient; text sits on the left. Phone: the photo stacks above a solid
+ * bright blue band, so text never sits on the photo.
+ *
+ * Variables:
+ * - title (required), heading_id (default 'page-title')
+ * - text: short intro (plain text or render array)
+ * - image: rendered image markup or render array (optional)
+ * - links: [{url, title}] buttons (white on blue, as in the mockup)
+ * - modifier: extra class suffix
+ */
+#}
+{% include 'meck_uswds:meck_hero' with {
+  title: title,
+  heading_id: heading_id|default('page-title'),
+  text: text|default(''),
+  rendered_image: image|default(null),
+  legacy_links: links|default([]),
+  modifier: modifier|default(''),
+} only %}

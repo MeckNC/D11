@@ -1,0 +1,20 @@
+How to add and update the Meck Text component
+
+1. Open the block form
+Hi there. In the next couple of minutes, I'll show you the Meck Text block: bringing in text from an old Datum text block, writing and styling text, and picking colors.
+
+2. Preview a Datum text block
+If this page already has Datum text blocks, they're listed here, in page order. Pick one and click Preview. You'll see the text exactly as the Datum block shows it now. Nothing is copied yet.
+
+3. Copy it in
+When it looks right, click Copy into this block. The text lands in the editor, ready to edit. The Datum block itself isn't changed or removed, so you can compare them side by side.
+
+4. Write and style text
+Edit the text like any other editor. Headings, lists and links use the county's type styles, so the text matches the rest of the site without any extra settings.
+
+5. Colors
+Under Colors, you can pick a background and a text color from the county palette. If the pair is hard to read, the form tells you before you save.
+
+6. Save and check
+Add the block, and save the layout. Check the page. Your Meck Text is in place, and the original Datum block is still there until you remove it yourself. That's it.
+

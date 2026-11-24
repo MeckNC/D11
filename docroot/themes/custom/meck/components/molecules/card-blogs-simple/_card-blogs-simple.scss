@@ -1,0 +1,26 @@
+.meckco-card-outer-wrapper--latest-blog {
+  border-bottom: px-to-rem(1) solid $meckco-border-color-gray;
+  padding-bottom: px-to-rem(20);
+
+  .meckco-latest-blog--item {
+    text-decoration: none;
+
+    &-title {
+      margin-top: px-to-rem(8);
+      margin-bottom: px-to-rem(8);
+      @include at-media-max(desktop) {
+        font-size: size('ui', '3xs');
+      }
+    }
+
+    time {
+      color: $meckco-text-color;
+    }
+
+    .meckco-card__footer {
+      svg {
+        margin-left: 0;
+      }
+    }
+  }
+}

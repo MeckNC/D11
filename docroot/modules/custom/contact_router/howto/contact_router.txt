@@ -1,0 +1,23 @@
+How to add and update the Contact us router component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add a Contact us router to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Contact in the filter box, and pick Contact us router.
+
+3. Admin label and Title and intro
+The first field is Admin label, editors only. Open Title and intro. Give it a short title, like Contact us, and keep the heading level at H 2 unless your page needs something different. In the intro, it helps to say this does not send a message, so visitors know nothing is submitted.
+
+4. The first topic
+Now the topics. Type the topic the way a resident would ask it, like Property tax bill or value. Then name the department or office, and add a phone, email, or hours if you have them. You can add a button to an online form, and a short Good to know note. Nothing in this block sends a message.
+
+5. Add another topic and common options
+Choose Add another topic for each new one. Type similar topics the same way. You can move a topic up or down, or remove it. Under Topic picker wording, the defaults work for most pages. Interpreter and relay line is there if you want to show those numbers. Colors and background can stay at the defaults. At the bottom, Collapsible and Hide this component from visitors can stay at their defaults.
+
+6. Save
+When you're done, choose Add block, and check the preview. Then choose Save, at the top. You'll see that the layout override has been saved. Saving doesn't publish the page.
+
+7. Check the result
+Now view the page. You'll see the title, and an intro that says this does not send a message. Pick a topic, and the right office appears, with the phone, the form button, and the note. Switch topics to see it change. That's it. Your Contact us router is ready.
+

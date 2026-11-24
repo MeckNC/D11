@@ -1,0 +1,26 @@
+{% extends "@templates/section/card-container/_card-container.twig" %}
+{% set mainContainer = {
+  width: '12',
+} %}
+{% set desktopDisplay = {
+  displayType: 'grid',
+  numberOfColumns: 3,
+  cardSpacing: '16',
+  cardAlignment: 'left',
+} %}
+{% set mobileDisplay = {
+  displayType: 'collapsible',
+  numberOfColumns: 1,
+  cardSpacing: '16',
+  collapsibleShowItems: 3,
+} %}
+
+{% block row_two_content %}
+  <ul class="row-two-region grid-row meckco-card-group">
+    {% for item in items %}
+      <li class="meckco-card">
+        {% include '@molecules/card-title-with-text/card-title-with-text.twig' with item only %}
+      </li>
+    {% endfor %}
+  </ul>
+{% endblock %}

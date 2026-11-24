@@ -1,0 +1,98 @@
+{#
+/**
+ * @file
+ * "Agency budgets" cards on Budget at a glance, in two parts (1.1.4):
+ * "Departments" (the county departments) and then "Non-departmental".
+ *
+ * Without JavaScript every card shows (departments grouped by focus area).
+ * js/mbb.js adds the filter box and the sort toggle for the departments:
+ * By service area (the grouped view, default), A–Z and Largest (one flat
+ * list of all department cards). When the cards are not grouped, only A–Z
+ * and Largest are offered. The Non-departmental card is not filtered or
+ * sorted.
+ *
+ * Variables: id, level, title, intro, groups (title, icon, id, items: name,
+ * url, amt, total, meta, pct), grouped, count (departments), nondept (one
+ * card plus intro, or NULL), top_title (1.2.0: on /budget, the page title
+ * for the Back to top button at the end of the Agencies chapter).
+ */
+#}
+{# 1.4.1: shift moves the tags down in the Budget book block; the classes
+   (the look) stay. lv/sl/hl/cl are tags, sv the Departments look. #}
+{% set sv = level + 1 > 6 ? 6 : level + 1 %}
+{% set lv = min(6, level + shift|default(0)) %}
+{% set sl = lv + 1 > 6 ? 6 : lv + 1 %}
+{% set hl = sl + 1 > 6 ? 6 : sl + 1 %}
+{% set cl = hl + 1 > 6 ? 6 : hl + 1 %}
+<section class="mbb-links mbb-agencies" id="{{ id }}" aria-labelledby="{{ id }}-h">
+  <h{{ lv }} id="{{ id }}-h" class="mbb-h meckco-heading-{{ level }}">{{ title }}</h{{ lv }}>
+  <p>{{ intro }}</p>
+  {% if count %}
+  <section class="mbb-agencies__part" id="{{ id }}-departments" aria-labelledby="{{ id }}-departments-h" data-mbb-agrid>
+  <h{{ sl }} id="{{ id }}-departments-h" class="mbb-h mbb-agencies__ph meckco-heading-{{ sv }}">{{ 'Departments'|t }} <span class="mbb-agencies__n">{{ '(@n)'|t({'@n': count}) }}</span></h{{ sl }}>
+  <div class="mbb-agrid__tools" hidden>
+    <div class="mbb-filter">
+      <label for="{{ id }}-q">{{ 'Filter departments'|t }}</label>
+      <input type="search" id="{{ id }}-q" placeholder="{{ 'Try “library” or “health”'|t }}" aria-describedby="{{ id }}-st" autocomplete="off">
+    </div>
+    <div class="mbb-sortgrp" role="group" aria-labelledby="{{ id }}-sl">
+      <span class="mbb-agrid__sortlabel" id="{{ id }}-sl">{{ 'Sort departments'|t }}</span>
+      <div class="mbb-seg">
+        {% if grouped %}
+          <button type="button" class="usa-button usa-button--outline mbb-seg__btn" aria-pressed="true" data-sort="group" data-say="{{ 'grouped by service area'|t }}"><span class="mbb-seg__on fa-solid fa-check" aria-hidden="true"></span>{{ 'By service area'|t }}</button>
+        {% endif %}
+        <button type="button" class="usa-button usa-button--outline mbb-seg__btn" aria-pressed="{{ grouped ? 'false' : 'true' }}" data-sort="az" data-say="{{ 'sorted A to Z'|t }}"><span class="mbb-seg__on fa-solid fa-check" aria-hidden="true"></span>{{ 'A–Z'|t }}</button>
+        <button type="button" class="usa-button usa-button--outline mbb-seg__btn" aria-pressed="false" data-sort="size" data-say="{{ 'largest budget first'|t }}"><span class="mbb-seg__on fa-solid fa-check" aria-hidden="true"></span>{{ 'Largest'|t }}</button>
+      </div>
+    </div>
+    <p id="{{ id }}-st" class="mbb-agrid__count" role="status">{{ 'Showing @n of @n departments'|t({'@n': count}) }}</p>
+  </div>
+  {% for g in groups %}
+    <div class="mbb-agroup-wrap" data-group>
+      {% if g.title %}<h{{ hl }} class="mbb-agroup" id="{{ g.id }}"><span class="fa-solid {{ g.icon }}" aria-hidden="true"></span> {{ g.title }}</h{{ hl }}>{% endif %}
+      <ul class="mbb-agrid"{% if g.title %} aria-labelledby="{{ g.id }}"{% else %} aria-label="{{ title }}"{% endif %}>
+        {% for a in g.items %}
+          <li data-name="{{ a.name|lower }}" data-total="{{ a.total }}">
+            <article class="mbb-acard">
+              {% set ch = g.title ? cl : hl %}
+              <h{{ ch }} class="mbb-acard__h"><a href="{{ a.url }}">{{ a.name }}</a></h{{ ch }}>
+              <span class="amt">{{ a.amt }}</span>
+              <p class="meta">{{ a.meta }}</p>
+              <span class="bar" aria-hidden="true"><span style="width: {{ a.pct }}%"></span></span>
+            </article>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endfor %}
+  {% if grouped %}
+    <div class="mbb-agrid-flatwrap" hidden>
+      <h{{ hl }} class="visually-hidden" id="{{ id }}-fh" data-az="{{ 'All departments, A to Z'|t }}" data-size="{{ 'All departments, largest budget first'|t }}">{{ 'All departments, A to Z'|t }}</h{{ hl }}>
+      <ul class="mbb-agrid mbb-agrid--flat" aria-labelledby="{{ id }}-fh"></ul>
+    </div>
+  {% else %}
+    <div class="mbb-agrid-flatwrap" hidden>
+      <ul class="mbb-agrid mbb-agrid--flat" aria-label="{{ 'All departments, largest budget first'|t }}"></ul>
+    </div>
+  {% endif %}
+  <p class="mbb-agrid__none" hidden>{{ 'No department names match. Try a shorter word.'|t }}</p>
+  </section>
+  {% endif %}
+  {% if nondept %}
+  <section class="mbb-agencies__part mbb-nondept" id="{{ id }}-nondept" aria-labelledby="{{ id }}-nondept-h">
+    <h{{ sl }} id="{{ id }}-nondept-h" class="mbb-h mbb-agencies__ph meckco-heading-{{ sv }}">{{ 'Non-departmental'|t }}</h{{ sl }}>
+    <p>{{ nondept.intro }}</p>
+    <ul class="mbb-agrid mbb-agrid--nd" aria-labelledby="{{ id }}-nondept-h">
+      <li>
+        <article class="mbb-acard">
+          <h{{ hl }} class="mbb-acard__h"><a href="{{ nondept.url }}">{{ nondept.name }}</a></h{{ hl }}>
+          <span class="amt">{{ nondept.amt }}</span>
+          <p class="meta">{{ nondept.meta }}</p>
+          <span class="bar" aria-hidden="true"><span style="width: {{ nondept.pct }}%"></span></span>
+        </article>
+      </li>
+    </ul>
+  </section>
+  {% endif %}
+  {% include '@meck_budget_book/mbb-totop.html.twig' %}
+</section>

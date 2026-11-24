@@ -1,0 +1,5 @@
+services:
+  location_map_card.layout_builder_preview:
+    class: Drupal\location_map_card\EventSubscriber\LayoutBuilderPreviewSubscriber
+    tags:
+      - { name: event_subscriber }

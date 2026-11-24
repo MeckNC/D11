@@ -1,0 +1,114 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Responsive table
+status: stable
+group: Content
+description: >-
+  Accessible data table with a caption, th/td cells with scope and headers,
+  and a small-container mode chosen per table: stacked cards (each row is a
+  card, each value labelled by its column header) or a keyboard-focusable
+  horizontal scroll region. Breakpoints use CSS container queries, so the
+  table adapts to the width of its Layout Builder column, not the screen.
+  Usually rendered via \Drupal\responsive_table_builder\TableRenderer, which
+  computes cell roles, IDs, headers and labels.
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once
+props:
+  type: object
+  required:
+    - id
+    - body_rows
+  properties:
+    id:
+      type: string
+      title: HTML ID
+      description: Unique ID; used as the prefix for caption, description and header IDs.
+      examples: ['rtb-1a2b3c4d5e']
+    caption:
+      type: string
+      title: Caption
+      description: Plain text table caption (accessible name of the table and of the scroll region).
+      examples: ['Library branch opening hours']
+    caption_hidden:
+      type: boolean
+      title: Visually hide caption
+      default: false
+    description:
+      type: string
+      title: Description
+      description: Optional plain text shown before the table and linked to it with aria-describedby.
+    mobile_mode:
+      type: string
+      title: Small-container mode
+      enum: [stack, scroll]
+      default: stack
+    breakpoint:
+      type: integer
+      title: Breakpoint (px)
+      description: Container width below which the small-container mode applies.
+      default: 640
+    preset:
+      type: string
+      title: Breakpoint preset
+      description: "'480', '640', '768' or '1024' use pure CSS container queries; 'custom' uses a small script."
+      enum: ['480', '640', '768', '1024', custom]
+      default: '640'
+    head_rows:
+      type: array
+      title: Header rows (thead)
+      items:
+        $ref: '#/$defs/row'
+    body_rows:
+      type: array
+      title: Body rows (tbody)
+      items:
+        $ref: '#/$defs/row'
+    header_style:
+      type: string
+      title: Header style key
+      description: Key of the header color style; empty for the default colors. Styled cells also carry the rtb__cell--hs class.
+      default: ''
+    header_bg:
+      type: string
+      title: Header background
+      description: Hex background color of styled header cells (validated; the only header color source since 1.6.0, so any theme shows it).
+      pattern: '^(#[0-9a-f]{6})?$'
+      default: ''
+    header_fg:
+      type: string
+      title: Header text color
+      description: Hex text color of styled header cells; at least 4.5:1 against header_bg. Also used for links and focus outlines in those cells.
+      pattern: '^(#[0-9a-f]{6})?$'
+      default: ''
+$defs:
+  row:
+    type: object
+    properties:
+      cells:
+        type: array
+        items:
+          type: object
+          properties:
+            tag:
+              type: string
+              enum: [td, th]
+            scope:
+              type: string
+              description: "'col', 'row' or '' (td)."
+            role:
+              type: string
+              enum: [cell, columnheader, rowheader]
+            id:
+              type: string
+            headers:
+              type: string
+              description: Space-separated IDs of the header cells for this cell.
+            label:
+              type: string
+              description: Plain text column header shown above the value in stacked mode (aria-hidden; screen readers use the table headers).
+            content:
+              type: [string, object]
+              description: Cell content. A render array (processed_text for formatted cells) or a Markup object of sanitized HTML; plain strings are escaped.
+            class:
+              type: string

@@ -1,0 +1,50 @@
+acquia_contenthub_publisher.exclude_settings:
+  type: config_object
+  label: 'Acquia ContentHub entity type or bundle exclude settings'
+  mapping:
+    exclude_config_entities:
+      type: boolean
+      label: 'Exclude all config entities'
+    exclude_entity_types:
+      type: sequence
+      label: 'Entity types to exclude'
+      sequence:
+        type: string
+        label: 'Entity type'
+    exclude_bundles:
+      type: sequence
+      label: 'Bundles to exclude'
+      sequence:
+        type: string
+        label: 'Bundle'
+    excluded_fields:
+      type: sequence
+      label: 'Entity type id'
+      sequence:
+        type: sequence
+        label: 'Bundle'
+        sequence:
+          type: sequence
+          label: 'Field List'
+          sequence:
+            type: string
+            label: 'Field name'
+
+acquia_contenthub_publisher.features:
+  type: config_object
+  label: 'Acquia ContentHub Publisher features'
+  mapping:
+    paragraphs_unchanged_disable_revision:
+      type: boolean
+      label: 'Enforce paragraph to have same revision, if entity unchanged'
+
+acquia_contenthub_publisher.export_settings:
+  type: config_object
+  label: 'Acquia ContentHub export settings'
+  mapping:
+    manual_export_mode:
+      type: boolean
+      label: 'Manual export mode'
+    disable_entity_deletion_propagation:
+      type: boolean
+      label: 'Disable entity deletion propagation'

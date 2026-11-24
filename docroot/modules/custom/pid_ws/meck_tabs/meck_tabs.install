@@ -1,0 +1,116 @@
+<?php
+
+/**
+ * @file
+ * Updates for Meck Tabbed.
+ */
+
+declare(strict_types=1);
+
+use Drupal\meck_fontawesome\Usage;
+use Drupal\meck_tabs\TabsColors;
+use Drupal\meck_tabs\TabsIcons;
+
+/**
+ * Version 1.1.0: tab icons from the meck_fontawesome webfont and picker.
+ *
+ * Turns meck_fontawesome on, then maps every saved tab icon (Block layout,
+ * Layout Builder defaults and overrides, current revisions) from the 1.0.0
+ * built-in set to its Font Awesome icon (TabsIcons::LEGACY, solid). The
+ * 1.0.0 id is kept in icon_legacy. Every icon in use is added to www's
+ * allowed list (on www). Nothing is deleted; no new revisions are made.
+ */
+function meck_tabs_update_10101(array &$sandbox): ?string {
+  if (!isset($sandbox['queue']) && !\Drupal::moduleHandler()->moduleExists('meck_fontawesome')) {
+    \Drupal::service('module_installer')->install(['meck_fontawesome']);
+  }
+  Usage::walk('meck_tabs', static function (array $config): array {
+    $pairs = [];
+    $changed = FALSE;
+    foreach ((array) ($config['data']['tabs'] ?? []) as $i => $tab) {
+      if (!is_array($tab)) {
+        continue;
+      }
+      $new = TabsIcons::upgradeTab($tab);
+      if ($new !== $tab) {
+        $config['data']['tabs'][$i] = $new;
+        $changed = TRUE;
+      }
+      if (($new['icon'] ?? '') !== '') {
+        $pairs[] = [$new['icon'], $new['icon_style']];
+      }
+    }
+    return [$changed ? $config : NULL, $pairs];
+  }, $sandbox);
+  return $sandbox['#finished'] >= 1 ? Usage::finish('Meck Tabbed 1.1.0', $sandbox) : NULL;
+}
+
+/**
+ * Version 1.2.0: modern style; accent picker for underline, View all, pills.
+ *
+ * The accent now colors the selected tab's underline, the View all link
+ * and the date pills, so it must reach 4.5:1 on white (default Teal). Every
+ * saved Meck Tabbed block (Block layout, Layout Builder defaults and
+ * overrides, current revisions; no new revisions) whose accent is the old
+ * 1.0.0/1.1.0 default (Park & Rec Light Orange Darker), missing, or no
+ * longer passing is set to County 2020 Teal; the old value is kept in
+ * accent_color_legacy. Any other passing accent is kept. Tabs, View all
+ * text and links, heading color and every other value are unchanged.
+ */
+function meck_tabs_update_10102(array &$sandbox): ?string {
+  Usage::walk('meck_tabs', static function (array $config): array {
+    $data = (array) ($config['data'] ?? []);
+    $old = (string) ($data['accent_color'] ?? '');
+    $hex = $old !== '' ? TabsColors::hex($old) : NULL;
+    $keep = $old !== '' && $old !== TabsColors::OLD_ACCENT_DEFAULT && $hex !== NULL && TabsColors::problem('accent_color', $hex) === NULL;
+    if ($keep || ($old === TabsColors::DEFAULTS['accent_color'])) {
+      return [NULL, []];
+    }
+    $config['data']['accent_color'] = TabsColors::DEFAULTS['accent_color'];
+    $config['data']['accent_color_legacy'] = $old;
+    return [$config, []];
+  }, $sandbox);
+  return $sandbox['#finished'] >= 1 ? Usage::finish('Meck Tabbed 1.2.0 accent', $sandbox) : NULL;
+}
+
+/**
+ * Implements hook_requirements().
+ *
+ * 1.3.0: the status report says where the allowed components come from,
+ * and warns when this site has not read www's list yet (every component is
+ * then allowed) or the last read failed.
+ */
+function meck_tabs_requirements($phase): array {
+  if ($phase !== 'runtime' || !\Drupal::hasService('meck_tabs.allowed')) {
+    return [];
+  }
+  /** @var \Drupal\meck_tabs\AllowedComponents $allowed */
+  $allowed = \Drupal::service('meck_tabs.allowed');
+  [$role, $why] = $allowed->role();
+  $list = $allowed->current();
+  $count = count($list['disallowed']);
+  $severity = REQUIREMENT_OK;
+  if ($role === 'source') {
+    $value = t('www (source): @n not allowed', ['@n' => $count]);
+    $description = $why;
+  }
+  else {
+    $status = $allowed->status();
+    $value = $list['origin'] === 'none' ? t('Not read from www yet') : t('Reads www: @n not allowed', ['@n' => $count]);
+    $description = $why . '. ' . t('Last read of @url: @m', [
+      '@url' => $allowed->feedUrl(),
+      '@m' => $status['message'] ?: t('not yet'),
+    ]);
+    if ($status['ok'] === FALSE || $list['origin'] === 'none') {
+      $severity = REQUIREMENT_WARNING;
+    }
+  }
+  return [
+    'meck_tabs_allowed' => [
+      'title' => t('Meck Tabs allowed components'),
+      'value' => $value,
+      'description' => $description,
+      'severity' => $severity,
+    ],
+  ];
+}

@@ -1,0 +1,8 @@
+# 1.0.6: in-place results for Search, Apply, the pager and "Clear search and
+# filters" (progressive enhancement over the plain GET form).
+listing:
+  js:
+    js/ordinance-listing.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

@@ -1,0 +1,123 @@
+responsive_google_map.settings:
+  type: config_object
+  label: 'Responsive Google Map settings'
+  mapping:
+    api_key:
+      type: string
+      label: 'Google Maps Embed API key (optional; better set in settings.php)'
+    click_to_load_default:
+      type: boolean
+      label: 'New maps load only after a click by default'
+
+# One map, as stored in block configuration (the field type stores the same
+# values in its own columns).
+responsive_google_map.map:
+  type: mapping
+  label: 'Responsive Google Map'
+  mapping:
+    source:
+      type: string
+      label: 'Google Maps link, embed URL or address (validated and normalized)'
+    title:
+      type: label
+      label: 'Map title (iframe title)'
+    location:
+      type: text
+      label: 'Location text shown below the map'
+    zoom:
+      type: integer
+      label: 'Zoom (0 = automatic)'
+    map_type:
+      type: string
+      label: 'Map type (roadmap or satellite)'
+    aspect:
+      type: string
+      label: 'Shape (16x9, 4x3, 1x1, 21x9 or fixed)'
+    height:
+      type: integer
+      label: 'Fixed height in pixels'
+    directions:
+      type: boolean
+      label: 'Show a Get directions link'
+    click_to_load:
+      type: boolean
+      label: 'Load the map only after a click'
+
+block.settings.responsive_google_map:
+  type: block_settings
+  label: 'Responsive Google Map block'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level (1-6)'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+    map:
+      type: responsive_google_map.map
+    width:
+      type: string
+      label: 'Width on larger screens (full, 75, 67 or 50; centered when narrower)'
+
+field.value.responsive_google_map:
+  type: responsive_google_map.map
+  label: 'Default value'
+
+field.formatter.settings.responsive_google_map:
+  type: mapping
+  label: 'Responsive Google map formatter settings'
+  mapping:
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level (1-6)'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+
+field.widget.settings.responsive_google_map:
+  type: mapping
+  label: 'Google map widget settings'
+
+responsive_google_map.heading:
+  type: mapping
+  label: 'Title and heading'
+  mapping:
+    title:
+      type: label
+      label: 'Title'
+    level:
+      type: string
+      label: 'Heading level (1-6)'
+    display:
+      type: string
+      label: 'Display heading style (empty: same as heading level)'
+    highlight:
+      type: string
+      label: 'Highlight (meck colors.highlight value)'
+    align_center:
+      type: boolean
+      label: 'Text align center'

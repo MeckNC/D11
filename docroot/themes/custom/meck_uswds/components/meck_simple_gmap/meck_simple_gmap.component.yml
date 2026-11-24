@@ -1,0 +1,129 @@
+# Simple Google map output for meck_uswds as a core Single Directory
+# Component, so Drupal Canvas lists it.
+# templates/simple-gmap-output.html.twig (the contrib simple_gmap output
+# override) now only includes this component, so it is the one copy of the
+# markup.
+#
+# The props are the variables the current template already uses. There are no
+# new fields. The URLs, zoom, map type, language, marker and query are built
+# the same way as before.
+#
+# Flattening for Drupal Canvas 1.13, which needs one JSON type per prop:
+# - zoom and static_scale are integers.
+# - iframe_width and iframe_height stay strings, because the formatter allows
+#   values such as "100%".
+# - The four include_* flags are booleans. The thin include casts them to true
+#   or false, so 0/1 or empty settings still hide the matching block.
+# apikey is a plain string prop. It is only printed into the static map URL.
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Simple Google map
+status: stable
+group: Meck components
+description: 'A Google map for an address: an embedded map, a static map image, a link that opens Google Maps in a new window and the address text. Each part can be turned on or off.'
+props:
+  type: object
+  properties:
+    include_map:
+      type: boolean
+      title: Show embedded map
+      description: 'Show the embedded map (iframe).'
+      default: false
+      examples:
+        - true
+    include_static_map:
+      type: boolean
+      title: Show static map
+      description: 'Show the static map image. Needs a Google Maps API key.'
+      default: false
+      examples:
+        - false
+    include_link:
+      type: boolean
+      title: Show map link
+      description: 'Show a link that opens Google Maps in a new window.'
+      default: false
+      examples:
+        - true
+    include_text:
+      type: boolean
+      title: Show address text
+      description: 'Show the address as text.'
+      default: false
+      examples:
+        - true
+    map_type:
+      type: string
+      title: Map type
+      description: 'Google map type code: m (map), k (satellite), h (hybrid) or p (terrain). k shows satellite in the embedded map.'
+      examples:
+        - 'm'
+    url_suffix:
+      type: string
+      title: Address query
+      description: 'The URL-encoded address used in every map URL.'
+      examples:
+        - '600+East+Fourth+Street%2C+Charlotte%2C+NC+28202'
+    iframe_width:
+      type: string
+      title: Width
+      description: 'Embedded and static map width, such as 200 or 100%.'
+      examples:
+        - '600'
+    iframe_height:
+      type: string
+      title: Height
+      description: 'Embedded and static map height, such as 200.'
+      examples:
+        - '400'
+    iframe_title:
+      type: string
+      title: Embedded map title
+      description: 'Accessible name for the embedded map.'
+      examples:
+        - 'Map of 600 East Fourth Street, Charlotte, NC 28202'
+    zoom:
+      type: integer
+      title: Zoom
+      description: 'Google Maps zoom level.'
+      examples:
+        - 14
+    langcode:
+      type: string
+      title: Language
+      description: 'Map language code, such as en.'
+      examples:
+        - 'en'
+    static_scale:
+      type: integer
+      title: Static map scale
+      description: 'Static map scale: 1 or 2.'
+      examples:
+        - 1
+    static_map_type:
+      type: string
+      title: Static map type
+      description: 'Static map type: roadmap, satellite, hybrid or terrain.'
+      examples:
+        - 'roadmap'
+    alt_text:
+      type: string
+      title: Static map alt text
+      description: 'Alt text for the static map image.'
+      examples:
+        - 'Map of 600 East Fourth Street, Charlotte, NC 28202'
+    link_text:
+      type: string
+      title: Link text
+      description: 'Text of the map link. The link also says "(opens in a new window)" to screen readers.'
+      examples:
+        - 'View larger map'
+    address_text:
+      type: string
+      title: Address text
+      description: 'The address shown as text.'
+      examples:
+        - '600 East Fourth Street, Charlotte, NC 28202'
+    apikey:
+      type: string
+      title: Google Maps API key
+      description: 'Optional. Used only in the static map URL.'

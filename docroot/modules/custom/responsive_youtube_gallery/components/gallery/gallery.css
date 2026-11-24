@@ -1,0 +1,603 @@
+/**
+ * Responsive YouTube gallery.
+ *
+ * Colours: Mecklenburg County palette (meck theme) with WCAG AA fallbacks.
+ * Controls use solid fills; text contrast >= 4.5:1, control and focus
+ * contrast >= 3:1 (see README for the measured values).
+ */
+/* Theme-independent roles (1.6.0): reset here so a nested copy never inherits
+   its parent's colors; a section group class cascades in through
+   --meck-section-*; a block's own pick is an inline --meck-block-*. */
+.ryg {
+  --meck-block-primary: var(--meck-section-primary, var(--meck-county-2020-purple, #211746));
+  --meck-block-secondary: var(--meck-section-secondary, var(--meck-county-2020-teal, #00768a));
+  --meck-block-accent: var(--meck-block-primary, #211746);
+  --meck-block-bg: initial;
+  --meck-block-highlight: initial;
+  --meck-block-muted: #5d594d;
+  --ryg-accent: var(--meck-block-accent, #211746); /* meck primary purple; 16:1 with white */
+  --ryg-accent-hover: var(--meck-block-secondary, #00768a); /* meck teal; 5.3:1 with white */
+  --ryg-on-accent: #fff;
+  --ryg-text: #1b1b1b;
+  --ryg-muted: var(--meck-block-muted, #5d594d); /* 6.4:1 on #f5f5fa faded purple */
+  --ryg-focus: #0050d8; /* 6.7:1 on white, paired with a white inner ring */
+  --ryg-gap: 1rem;
+  --ryg-cols: var(--ryg-cols-narrow, 1);
+  --ryg-per-view: var(--ryg-pv-narrow, 1);
+  container-type: inline-size;
+  container-name: ryg;
+  margin-block: 1rem;
+  color: var(--ryg-text);
+}
+.ryg--theme-primary-color-teal,
+.ryg--theme-teal {
+  --ryg-accent: var(--meck-county-2020-teal, #00768a);
+  --ryg-accent-hover: var(--meck-county-2020-purple, #211746);
+}
+.ryg--theme-text-color-black,
+.ryg--theme-neutral {
+  --ryg-accent: #1b1b1b;
+  --ryg-accent-hover: #565c65;
+}
+/* A palette accent (1.6.0, at least 4.5:1 on white): hover is the same
+   color darkened, which only raises its contrast. */
+.ryg--theme-block {
+  --ryg-accent-hover: color-mix(in srgb, var(--ryg-accent) 75%, #000);
+}
+
+/* Medium and wide containers (narrow Layout Builder columns stay narrow). */
+@container ryg (min-width: 30rem) {
+  .ryg__list, .ryg__carousel { --ryg-cols: var(--ryg-cols-medium, 2); --ryg-per-view: var(--ryg-pv-medium, 2); }
+}
+@container ryg (min-width: 48rem) {
+  .ryg__list, .ryg__carousel { --ryg-cols: var(--ryg-cols-wide, 3); --ryg-per-view: var(--ryg-pv-wide, 2); }
+}
+
+/* Grid. */
+.ryg__list, .ryg__picks {
+  display: grid;
+  grid-template-columns: repeat(var(--ryg-cols), minmax(0, 1fr));
+  gap: var(--ryg-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ryg__item, .ryg__pick-item {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.ryg__item::before, .ryg__item::marker, .ryg__pick-item::before, .ryg__pick-item::marker { content: none; }
+
+/* One video: 16:9 media box, then the text. */
+.ryg__video { min-width: 0; }
+.ryg__media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #1b1b1b;
+}
+.ryg__facade { position: absolute; inset: 0; }
+.ryg__facade[hidden] { display: none; }
+.ryg__thumb, .ryg__placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+.ryg__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--meck-county-2020-purple, #211746), var(--meck-county-2020-teal, #00768a));
+  color: #fff;
+}
+.ryg__iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+/* The link (no JS) and the Play button cover the whole thumbnail. */
+.ryg .ryg__cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 0;
+  padding: 0.5rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.ryg .ryg__cover[hidden] { display: none; }
+/*
+ * Play pills: the site Primary button (usa-button usa-button--secondary,
+ * #d93838 with white text) or the chosen Play button color. The colors
+ * come from --ryg-play-* (VideoGalleryBuilder::play()) because the theme's
+ * :hover would only fire on the pill, not on the whole cover. A white ring
+ * keeps the pill visible on any thumbnail.
+ */
+.ryg .ryg__cover .ryg__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: auto;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.625rem 1.25rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background-color: var(--ryg-play-bg, #d93838);
+  color: var(--ryg-play-fg, #fff);
+  font-size: 1rem;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: inset 0 0 0 2px var(--ryg-play-border, #d93838), 0 0 0 2px #fff, 0 0 0 4px rgb(0 0 0 / 0.6);
+}
+.ryg .ryg__cover:hover .ryg__pill,
+.ryg .ryg__cover:focus-visible .ryg__pill,
+.ryg .ryg__cover:active .ryg__pill {
+  background-color: var(--ryg-play-hover-bg, #fff);
+  color: var(--ryg-play-hover-fg, #d93838);
+  box-shadow: inset 0 0 0 2px var(--ryg-play-hover-border, #d93838), 0 0 0 2px #fff, 0 0 0 4px rgb(0 0 0 / 0.6);
+}
+.ryg .ryg__cover:focus-visible { outline-offset: -5px; }
+.ryg .ryg__cover:focus-visible .ryg__pill { text-decoration: underline; text-underline-offset: 0.2em; }
+
+.ryg__body { padding-top: 0.5rem; }
+.ryg .ryg__title {
+  margin: 0 0 0.25rem;
+  color: var(--ryg-text);
+  font-size: var(--meck-type-paragraph-size, 1.125rem);
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.ryg .ryg__description {
+  margin: 0 0 0.25rem;
+  color: var(--ryg-text);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ryg .ryg__extra { margin: 0; font-size: 0.9375rem; }
+.ryg .ryg__link {
+  display: inline-block;
+  padding-block: 0.375rem;
+  color: var(--ryg-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.ryg .ryg__link:hover { color: var(--ryg-accent-hover); text-decoration-thickness: 2px; }
+/* "Playing muted" message (polite live region, empty until needed). */
+.ryg .ryg__notice {
+  margin: 0.5rem 0;
+  padding: 0.375rem 0.75rem;
+  border-inline-start: 4px solid var(--ryg-accent);
+  color: var(--ryg-text);
+  font-weight: 700;
+  line-height: 1.5;
+}
+.ryg .ryg__notice:empty { margin: 0; padding: 0; border: 0; }
+.ryg .ryg__btn.ryg__stop { float: inline-end; margin: 0 0 0.5rem 0.5rem; }
+.ryg .ryg__btn.ryg__stop[hidden] { display: none; }
+
+/* Focus: 3px blue ring outside a 2px white ring, visible on any background. */
+.ryg a:focus-visible,
+.ryg button:focus-visible,
+.ryg iframe:focus-visible {
+  outline: 3px solid var(--ryg-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+.ryg .ryg__iframe:focus-visible { outline-offset: -3px; }
+
+/*
+ * Text buttons (Stop, carousel and dialog Previous/Next, Close) are the meck
+ * theme's buttons: usa-button--secondary (site Primary), usa-button--outline
+ * (Secondary) or usa-button--secondary_dark_bg. The gallery only lays out the
+ * icon and text; a chosen county color (or theme outline text that would
+ * miss 4.5:1 on the background) comes from ButtonStyles as custom properties
+ * on the .ryg__button--custom modifier.
+ */
+.ryg .ryg__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin: 0;
+  width: auto;
+}
+.ryg .ryg__btn span, .ryg .ryg__pill span { color: inherit; }
+.ryg .usa-button.ryg__button--custom,
+.ryg .usa-button.ryg__button--custom:visited {
+  color: var(--ryg-btn-fg);
+  background-color: var(--ryg-btn-bg);
+  box-shadow: inset 0 0 0 2px var(--ryg-btn-border);
+}
+.ryg .usa-button.ryg__button--custom:hover,
+.ryg .usa-button.ryg__button--custom:active {
+  color: var(--ryg-btn-hover-fg);
+  background-color: var(--ryg-btn-hover-bg);
+  box-shadow: inset 0 0 0 2px var(--ryg-btn-hover-border);
+}
+/* aria-disabled (carousel ends): still focusable, so not :disabled. */
+.ryg .usa-button.ryg__btn[aria-disabled="true"],
+.ryg .usa-button.ryg__btn[aria-disabled="true"]:hover {
+  color: var(--ryg-muted);
+  background-color: #fff;
+  box-shadow: inset 0 0 0 2px #565c65;
+  cursor: not-allowed;
+}
+.ryg__icon { flex: none; }
+
+/* Featured: the stage, then (wide) beside it the list of videos. */
+.ryg__featured {
+  display: grid;
+  gap: var(--ryg-gap);
+}
+@container ryg (min-width: 48rem) {
+  .ryg__featured { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
+}
+.ryg__stage { display: grid; gap: var(--ryg-gap); }
+.ryg--enhanced .ryg__stage-item:not(.is-current) { display: none; }
+.ryg__picklist[hidden] { display: none; }
+.ryg__picks { --ryg-cols: 1; gap: 0.5rem; }
+.ryg .ryg__pick {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  width: 100%;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.375rem;
+  border: 2px solid #dfe1e2;
+  border-radius: 0.25rem;
+  background: #fff;
+  color: var(--ryg-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.ryg .ryg__pick:hover { border-color: var(--ryg-play-on-white, #d93838); }
+.ryg .ryg__pick[aria-current="true"] {
+  border-color: var(--ryg-play-on-white, #d93838);
+  box-shadow: inset 4px 0 0 var(--ryg-play-on-white, #d93838);
+}
+.ryg__pick-media {
+  position: relative;
+  flex: 0 0 7.5rem;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #1b1b1b;
+}
+.ryg__pick-media .ryg__placeholder svg { width: 1.5rem; height: 1.5rem; }
+.ryg__pick-text { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+.ryg .ryg__pick-title { color: var(--ryg-text); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.ryg .ryg__pick-now {
+  display: none;
+  align-self: flex-start;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: var(--ryg-play-bg, #d93838);
+  color: var(--ryg-play-fg, #fff);
+  font-size: var(--meck-type-small-size, 0.875rem);
+  font-weight: 700;
+}
+.ryg .ryg__pick[aria-current="true"] .ryg__pick-now { display: inline-block; }
+@container ryg (max-width: 20rem) {
+  .ryg .ryg__pick { flex-direction: column; }
+  .ryg__pick-media { flex-basis: auto; width: 100%; }
+}
+
+/* Carousel. Without JS (no .ryg--enhanced) it is a grid of all slides. */
+.ryg__carousel { position: relative; }
+.ryg__track {
+  display: grid;
+  grid-template-columns: repeat(var(--ryg-cols), minmax(0, 1fr));
+  gap: var(--ryg-gap);
+}
+.ryg__controls, .ryg__picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.ryg__controls { margin-bottom: 0.75rem; }
+.ryg__controls .ryg__prev { margin-inline-start: auto; }
+.ryg__controls[hidden], .ryg__picker[hidden] { display: none; }
+.ryg--enhanced .ryg__viewport {
+  overflow: hidden;
+  margin-inline: calc(var(--ryg-gap) / -2);
+  touch-action: pan-y pinch-zoom;
+}
+.ryg--enhanced .ryg__track {
+  display: flex;
+  gap: 0;
+  transform: translateX(calc(var(--ryg-index, 0) * -100% / var(--ryg-per-view)));
+  transition: transform 0.45s ease;
+}
+.ryg--enhanced .ryg__slide {
+  flex: 0 0 calc(100% / var(--ryg-per-view));
+  box-sizing: border-box;
+  min-width: 0;
+  padding-inline: calc(var(--ryg-gap) / 2);
+}
+.ryg__picker { margin-top: 0.75rem; justify-content: center; }
+.ryg .ryg__dot {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+  border: 2px solid var(--ryg-play-on-white, #d93838);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ryg-play-on-white, #d93838);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ryg .ryg__dot span { color: inherit; }
+.ryg .ryg__dot:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.ryg .ryg__dot[aria-current="true"] {
+  border-color: var(--ryg-play-bg, #d93838);
+  background: var(--ryg-play-bg, #d93838);
+  color: var(--ryg-play-fg, #fff);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Dialog player (native modal dialog: the page behind it is inert). */
+html.ryg-scroll-lock { overflow: hidden; }
+.ryg .ryg-player {
+  box-sizing: border-box;
+  width: min(100vw - 1rem, 80rem);
+  max-width: none;
+  max-height: calc(100dvh - 1rem);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 2px solid #fff;
+  border-radius: 0.25rem;
+  background: #1b1b1b;
+  color: #fff;
+}
+.ryg-player::backdrop { background: rgb(0 0 0 / 0.85); }
+.ryg-player__inner { padding: 0.75rem 1rem 1rem; }
+.ryg-player__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+.ryg .ryg-player .ryg-player__title {
+  flex: 1 1 12rem;
+  margin: 0;
+  color: #fff;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.ryg-player__frame {
+  position: relative;
+  /* Keep 16:9 but fit the screen height with room for the controls. */
+  width: min(100%, calc((100dvh - 12rem) * 16 / 9));
+  min-width: min(100%, 16rem);
+  margin-inline: auto;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+.ryg-player__details { max-width: 60rem; margin: 0.75rem auto 0; }
+.ryg .ryg-player p { margin: 0 0 0.5rem; color: #fff; line-height: 1.5; overflow-wrap: anywhere; }
+.ryg .ryg-player .ryg-player__counter { color: #dfe1e2; font-size: 0.9375rem; }
+.ryg .ryg-player .ryg-player__description:empty, .ryg .ryg-player [hidden] { display: none; }
+.ryg .ryg-player .ryg-player__notice { max-width: 60rem; margin: 0.75rem auto 0; border-color: #fff; color: #fff; }
+.ryg .ryg-player .ryg-player__notice:empty { margin: 0 auto; }
+.ryg .ryg-player .ryg__link { color: #fff; }
+.ryg .ryg-player .ryg__link:hover { color: #dfe1e2; }
+.ryg .ryg-player a:focus-visible,
+.ryg .ryg-player button:focus-visible,
+.ryg .ryg-player iframe:focus-visible { outline-color: #73b3e7; box-shadow: 0 0 0 2px #1b1b1b; }
+.ryg-player__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: space-between;
+  margin-top: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ryg--enhanced .ryg__track { transition: none; }
+}
+
+/* Windows High Contrast / forced colours. */
+@media (forced-colors: active) {
+  .ryg .ryg__btn, .ryg .ryg__dot, .ryg .ryg__cover .ryg__pill, .ryg .ryg__pick-now {
+    border: 2px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+    box-shadow: none;
+  }
+  .ryg .ryg__dot[aria-current="true"], .ryg .ryg__pick[aria-current="true"] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .ryg .ryg__pick[aria-current="true"] .ryg__pick-title { color: HighlightText; }
+  .ryg .ryg__btn[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
+  .ryg a:focus-visible, .ryg button:focus-visible, .ryg iframe:focus-visible { outline-color: Highlight; }
+  .ryg .ryg-player { border-color: CanvasText; }
+}
+
+/* Print: thumbnails and titles, no controls or players. */
+@media print {
+  .ryg__controls, .ryg__picker, .ryg__picklist, .ryg__cover, .ryg__stop, .ryg-player, .ryg__iframe { display: none !important; }
+  .ryg__facade[hidden] { display: block !important; }
+  .ryg--enhanced .ryg__stage-item:not(.is-current) { display: block; }
+  .ryg--enhanced .ryg__viewport { overflow: visible; margin: 0; }
+  .ryg--enhanced .ryg__track {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    transform: none !important;
+  }
+  .ryg--enhanced .ryg__slide { padding: 0; }
+  .ryg__item, .ryg__slide { break-inside: avoid; }
+}
+
+/*
+ * 1.4.0: CC badge (top left) and length (bottom right) on the thumbnails.
+ * Decorative (aria-hidden): the same facts are in the Play button's
+ * accessible name. White on #1b1b1b at 92% = 17:1, with a white edge so
+ * they read on any poster.
+ */
+.ryg__badges { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.ryg__cc, .ryg__length {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.4rem;
+  border-radius: 0.25rem;
+  background: rgb(27 27 27 / 0.92);
+  color: #fff;
+  font-size: var(--meck-type-small-size, 0.875rem);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.7);
+}
+.ryg__cc { top: 0.5rem; left: 0.5rem; }
+.ryg__length { right: 0.5rem; bottom: 0.5rem; font-variant-numeric: tabular-nums; }
+.ryg__cc svg { width: 1rem; height: 1rem; }
+/* The Play pill stays above the badges. */
+.ryg .ryg__cover { z-index: 2; }
+
+/* Overlay: counter, Captions and length tags, titles on Previous/Next. */
+.ryg-player__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin: 0 0 0.5rem; }
+.ryg .ryg-player .ryg-player__meta p { margin: 0; }
+.ryg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid #dfe1e2;
+  border-radius: 0.25rem;
+  color: #fff;
+  font-size: var(--meck-type-small-size, 0.875rem);
+  font-weight: 700;
+}
+.ryg-chip svg { width: 1rem; height: 1rem; }
+.ryg-player__nav { align-items: center; }
+.ryg .ryg-player .ryg-player__hint { flex: 1 1 14rem; margin: 0; text-align: center; color: #dfe1e2; font-size: 0.9375rem; }
+.ryg-player__hint kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 0.3em;
+  border: 1px solid #dfe1e2;
+  border-bottom-width: 2px;
+  border-radius: 0.25rem;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+}
+.ryg-player__peek { display: block; font-size: 0.8125rem; font-weight: 400; text-transform: none; }
+.ryg-player__peek:empty { display: none; }
+/* Phones and touch screens: no keyboard tip; Previous and Next share the row. */
+@media (max-width: 30rem) {
+  .ryg .ryg-player .ryg-player__hint { display: none; }
+  .ryg-player__nav { flex-wrap: nowrap; }
+  .ryg .ryg-player__nav .ryg__btn { flex: 1 1 0; min-width: 0; padding-inline: 0.5rem; }
+  .ryg-player__peek { font-size: 0.75rem; }
+}
+@media (hover: none) and (pointer: coarse) {
+  .ryg .ryg-player .ryg-player__hint { display: none; }
+}
+@media (forced-colors: active) {
+  .ryg__cc, .ryg__length, .ryg-chip { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
+}
+/* Leave room for the tags row and the taller Previous/Next buttons. */
+.ryg-player__frame { width: min(100%, calc((100dvh - 17rem) * 16 / 9)); }
+
+/*
+ * 1.4.0: "Corner style": Rounded (12px, default) or Square, like
+ * ravnur_live_stream's --rls-radius. Thumbnails, the focus ring (outlines
+ * follow border-radius) and the overlay player frame.
+ */
+.ryg { --ryg-radius: 12px; }
+.ryg.ryg--square { --ryg-radius: 0; }
+.ryg .ryg__media { border-radius: var(--ryg-radius); isolation: isolate; }
+.ryg .ryg__cover, .ryg .ryg__facade, .ryg .ryg__iframe, .ryg .ryg__thumb, .ryg .ryg__placeholder { border-radius: var(--ryg-radius); }
+.ryg .ryg__pick-media { border-radius: min(var(--ryg-radius), 0.5rem); }
+.ryg .ryg__cc { top: 0.625rem; left: 0.625rem; }
+.ryg .ryg__length { right: 0.625rem; bottom: 0.625rem; }
+.ryg .ryg-player__frame { border-radius: var(--ryg-radius); overflow: hidden; }
+
+/* Print: no badges over the thumbnails' edges. */
+@media print {
+  .ryg__badges { display: none; }
+}
+
+/*
+ * 1.5.0: YouTube tags under the title. Plain text in small rounded pills
+ * (#1b1b1b on #f1f1f1, 15.6:1; #71767a border, 4.5:1 on white). The poppy
+ * red #ef3e3d is only a small decorative dot, never behind text, and the
+ * visible "Tags" label carries the meaning, not the color.
+ */
+.ryg .ryg__tags { margin: 0.375rem 0 0.25rem; }
+.ryg .ryg__tags-label {
+  margin: 0 0 0.25rem;
+  color: var(--ryg-text);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.ryg .ryg__tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ryg .ryg__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  max-width: 100%;
+  margin: 0;
+  padding: 0.1875rem 0.625rem;
+  border: 1px solid #71767a;
+  border-radius: min(var(--ryg-radius, 12px), 12px);
+  background: #f1f1f1;
+  color: #1b1b1b;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.ryg.ryg--square .ryg__tag { border-radius: 0; }
+.ryg .ryg__tag::before {
+  content: "";
+  flex: none;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--meck-county-2020-poppy-red, #ef3e3d);
+}
+.ryg .ryg__tag::marker { content: none; }
+@media (forced-colors: active) {
+  .ryg .ryg__tag { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
+  .ryg .ryg__tag::before { background: CanvasText; }
+}

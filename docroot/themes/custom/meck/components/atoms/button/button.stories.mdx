@@ -1,0 +1,92 @@
+import { ArgsTable, Meta, Story, Canvas } from '@storybook/addon-docs';
+import button from './button.twig';
+import component from './button.component';
+import schemaToArgs from "../../../utils/schemaToArgs";
+export const controlArgs = schemaToArgs(component.schema);
+
+<Meta title="Column content/Button" component="Button" argTypes={controlArgs} />
+
+export const Template = (args) => button({...args});
+
+# Button
+
+### USWDS 2.0 Button component
+
+Source: https://designsystem.digital.gov/components/button/
+
+<Canvas>
+  <Story
+    name="Primary button"
+    args={{text: 'Button', style: 'secondary'}}>
+  >
+    {Template.bind({})}
+  </Story>
+</Canvas>
+
+<ArgsTable story='Primary button' />
+
+## Primary button against a dark background
+<Canvas>
+  <Story
+    name="Button dark background"
+    args={{text: 'Button', style: 'secondary_dark_bg'}}
+  >
+    {Template.bind({})}
+  </Story>
+</Canvas>
+
+
+## Secondary button
+<Canvas>
+  <Story
+    name="Secondary button"
+    args={{text: 'Button', style: 'outline'}}
+  >
+    {Template.bind({})}
+  </Story>
+</Canvas>
+
+## Disabled button
+<Canvas>
+  <Story
+    name="Disabled button"
+    args={{text:'Button', style: 'disabled'}}
+  >
+    {Template.bind({})}
+  </Story>
+</Canvas>
+
+## Secondary disabled button
+<Canvas>
+  <Story
+    name="Secondary disabled button"
+    args={{text:'Button', style: 'secondary_disabled',}}
+  >
+    {Template.bind({})}
+  </Story>
+</Canvas>
+
+## Unstyled button
+<Canvas>
+  <Story
+    name="Unstyled button"
+    args={{text:'Button', unstyled: true}}
+  >
+    {Template.bind({})}
+  </Story>
+</Canvas>
+
+
+# Developer notes
+**Button style values do match their names**.
+
+When applying button styles be sure to check the component definition for
+available values. The current mappings are
+
+| Name | value |
+|------|-------|
+| Primary | secondary |
+| Primary dark background | secondary_dark_bg |
+| Secondary | outline |
+| Disabled | disabled |
+| Secondary Disabled | secondary_disabled |

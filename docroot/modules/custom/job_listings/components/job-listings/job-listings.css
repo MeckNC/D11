@@ -1,0 +1,129 @@
+/* Job openings. Meck/USWDS palette. */
+/* Theme-independent roles (1.1.0): reset here so a nested copy never inherits
+   its parent's colors; a section group class cascades in through
+   --meck-section-*; a block's own pick is an inline --meck-block-*. */
+.job {
+  --meck-block-primary: var(--meck-section-primary, var(--meck-county-2020-purple, #211746));
+  --meck-block-accent: var(--meck-block-primary, #211746);
+  --meck-block-bg: initial;
+  --meck-block-highlight: initial;
+  --meck-block-muted: #5d594d;
+  --job-purple: var(--meck-block-primary, #211746);
+  --job-link: #1a4480;
+  --job-muted: var(--meck-block-muted, #5d594d);
+  --job-ink: #1b1b1b;
+  --job-bg: var(--meck-county-2020-faded-purple, #f5f5fa);
+  container-type: inline-size;
+  container-name: job;
+  color: var(--job-ink);
+  line-height: 1.5;
+  margin-block: 1.5rem;
+  overflow-wrap: break-word;
+}
+.job [hidden] { display: none !important; }
+.job.bg-meckco-color-faded-purple { background-color: var(--meck-county-2020-faded-purple, #f5f5fa); }
+.job.bg-meckco-color-overlay-gray { background-color: var(--meck-county-2020-overlay-gray, #f5f5f6); }
+.job.bg-meckco-color-white { background-color: #fff; }
+.job--bg-none { background: transparent; }
+/* Accent (colors.primaryColor): card and message bars. */
+.job { --job-accent: var(--meck-block-accent, #211746); }
+.job--accent-primary-color-teal { --job-accent: var(--meck-county-2020-teal, #00768a); }
+.job--accent-primary-color-poppy-red { --job-accent: var(--meck-county-2020-poppy-red, #ef3e3d); }
+.job--accent-primary-color-poppy-red-adjusted { --job-accent: var(--meck-county-2020-poppy-red-adjusted, #d93838); }
+.job__wrap { padding: 2rem 1.5rem 2.5rem; max-width: 72rem; margin-inline: auto; }
+.job--bg-none .job__wrap { padding-inline: 0; }
+.job a:not(.usa-button) { color: var(--job-link); text-decoration: underline; text-underline-offset: 2px; }
+.job a:not(.usa-button):hover { text-decoration-thickness: 2px; }
+.job a:focus-visible, .job select:focus-visible, .job input:focus-visible, .job button:focus-visible { outline: 3px solid var(--job-link); outline-offset: 2px; border-radius: 2px; }
+.job-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.job__head { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: 0 0 .5rem; }
+.job__head--center { justify-content: center; text-align: center; }
+.job__title { margin: 0; color: var(--job-purple); }
+.job__tag { display: inline-block; border: 2px dashed var(--job-purple); color: var(--job-purple); background: #fff; font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: .125rem .625rem; border-radius: 4px; }
+.job__summary { max-width: 72ch; margin: 0 0 1.5rem; font-size: var(--meck-type-paragraph-size, 1.125rem); }
+.job__summary > :first-child { margin-top: 0; }
+.job__summary > :last-child { margin-bottom: 0; }
+
+.job__panel { background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0, 0, 0, .15); padding: 1.5rem; }
+.job__fh { margin: 0 0 1rem; font-size: 1.3rem; line-height: 1.3; color: var(--job-ink); }
+.job-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; gap: 1rem; align-items: end; }
+.job-form--kw { grid-template-columns: minmax(0, 1fr) auto; }
+.job-field label { display: block; font-weight: 700; margin-bottom: .375rem; }
+.job-field__hint { display: block; font-size: .95rem; color: var(--job-muted); margin: -.125rem 0 .375rem; }
+.job-field select, .job-field input { box-sizing: border-box; font: inherit; width: 100%; min-height: 44px; padding: .5625rem .75rem; border: 2px solid #5c5f66; border-radius: 4px; background: #fff; color: var(--job-ink); }
+/* Buttons (1.0.6): the theme's USWDS classes. Show jobs is
+   usa-button--secondary (filled), View job is usa-button--outline. The
+   theme gives the colors; this only sets 12px corners, a 44px minimum
+   height and a visible focus outline. */
+.job .usa-button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; box-sizing: border-box; width: auto; margin: 0; min-height: 44px; border-radius: 12px; cursor: pointer; }
+.job .usa-button:focus-visible { outline: 3px solid var(--job-link); outline-offset: 3px; border-radius: 12px; }
+.job__pv { margin: .75rem 0 0; font-size: .95rem; color: var(--job-muted); font-style: italic; }
+
+.job__count { margin: 1.25rem 0 .75rem; font-weight: 700; }
+.job__count:focus { outline: none; }
+.job__count:focus-visible { outline: 3px solid var(--job-link); outline-offset: 2px; }
+.job__msg { margin: 0 0 1rem; background: #fff; border-left: 6px solid var(--job-accent); border-radius: 12px; padding: 1rem 1.25rem; }
+.job-list { display: grid; gap: 1rem; list-style: none; margin: 0; padding: 0; }
+.job-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem 1.5rem; align-items: center; margin: 0; background: #fff; border-left: 6px solid var(--job-accent); border-radius: 12px; box-shadow: 0 1px 3px rgba(0, 0, 0, .15); padding: 1.25rem 1.5rem; }
+.job-card--closed { border-left-color: var(--job-muted); }
+.job-card__top { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .625rem; }
+.job-card__h { margin: 0; font-size: 1.25rem; line-height: 1.3; color: var(--job-purple); }
+.job-card__pill { display: inline-block; font-size: .85rem; font-weight: 700; border: 1px solid var(--job-purple); color: var(--job-purple); border-radius: 999px; padding: 0 .625rem; }
+.job-card__facts { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin: .375rem 0 0; }
+.job-card__facts > div { display: flex; flex-wrap: wrap; gap: 0 .375rem; }
+.job-card__facts dt { font-weight: 700; }
+.job-card__facts dd { margin: 0; color: var(--job-muted); }
+.job .job-card__btn { white-space: nowrap; }
+.job-card__desc { max-width: 72ch; margin: .5rem 0 0; color: var(--job-ink); white-space: pre-line; }
+
+/* External link icon (extlink module / theme) inside job buttons. The
+   component never adds one itself. Site-wide rules color it dark; here it
+   follows the button's text color in every state, including the outline
+   button's filled hover. */
+.job .usa-button .extlink,
+.job .usa-button .fa-ext,
+.job .usa-button .ext,
+.job .usa-button .extlink svg,
+.job .usa-button .fa-ext svg,
+.job .usa-button svg.ext,
+.job .usa-button svg.svg-inline--fa,
+.job .usa-button .extlink svg path,
+.job .usa-button .fa-ext svg path,
+.job .usa-button svg.ext path,
+.job .usa-button svg.svg-inline--fa path {
+  color: inherit !important;
+  fill: currentColor !important;
+  stroke: none !important;
+  background: none !important;
+}
+.job .usa-button .extlink,
+.job .usa-button .fa-ext { display: inline-flex; align-items: center; margin: 0; }
+.job .usa-button .extlink svg,
+.job .usa-button .fa-ext svg,
+.job .usa-button svg.ext { width: .875em; height: .875em; }
+.job__note { display: flex; flex-wrap: wrap; gap: .25rem .5rem; margin: 1.5rem 0 0; font-size: .95rem; color: var(--job-muted); }
+
+@container job (max-width: 48rem) {
+  .job-form, .job-form--kw { grid-template-columns: minmax(0, 1fr); }
+  .job-form .usa-button { width: 100%; }
+}
+@container job (max-width: 40rem) {
+  .job__wrap { padding: 1.5rem 1rem 2rem; }
+  .job__panel { padding: 1.125rem; }
+  .job-card { grid-template-columns: minmax(0, 1fr); padding: 1.125rem; }
+  .job-card__facts { flex-direction: column; }
+  .job .job-card__btn { width: 100%; white-space: normal; }
+}
+@media (forced-colors: active) {
+  .job-card, .job__panel, .job__msg { border: 1px solid CanvasText; }
+  .job .usa-button, .job-card__pill { border: 1px solid CanvasText; }
+  .job .usa-button .extlink, .job .usa-button .extlink svg, .job .usa-button .extlink svg path, .job .usa-button svg.ext, .job .usa-button svg.ext path { color: LinkText !important; fill: LinkText !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .job * { transition: none !important; animation: none !important; }
+}
+@media print {
+  .job { background: none; }
+  .job__panel, .job-card__btn { display: none; }
+  .job-card { box-shadow: none; border: 1px solid #000; break-inside: avoid; }
+}

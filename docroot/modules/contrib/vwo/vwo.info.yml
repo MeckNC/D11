@@ -1,0 +1,13 @@
+name: VWO (Wingify)
+type: module
+
+description: "Adds VWO (Wingify) javascript Smart Code to all or some of your site's pages."
+package: Statistics
+configure: vwo.settings
+
+core_version_requirement: ^8.9 || ^9 || ^10 || ^11
+
+# Information added by Drupal.org packaging script on 2026-06-13
+version: '8.x-2.1'
+project: 'vwo'
+datestamp: 1781340677

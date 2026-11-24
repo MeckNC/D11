@@ -1,0 +1,24 @@
+<div class="desktop:grid-col-2 meckco-sidebar-col">
+  <button class="usa-button meckco-mobile-expandable-btn side-navigation-btn" aria-expanded="false"
+          aria-controls="meckco-sidebar">SITE MENU
+  </button>
+  <div id="meckco-sidebar">
+    <aside class="layout-sidebar" role="complementary">
+      {% block site_navigation %}
+        {% include '@organisms/side-bar/side-navigation.twig' %}
+        {% include '@molecules/office-location/office-location.twig' with {
+          officeLocation:{
+            address1: '2145 Suttle Avenue',
+            city: 'Charlotte',
+            state: 'NC',
+            zipcode: '28208',
+            url: 'https://goo.gl/maps/w3fqKzN5R4tq7Dcf7',
+          },
+          officeHours: 'Mon-Fri 7 a.m. - 4 p.m.',
+          phone: '980-314-2900',
+          email: 'clerk@mecknc.gov',
+        } only %}
+      {% endblock %}
+    </aside>
+  </div>
+</div>

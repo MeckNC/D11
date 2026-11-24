@@ -1,0 +1,30 @@
+{#
+/**
+ * @file
+ * Claude B: News header (meck_content_display news_header, Items 8.5, 11.2).
+ * The editor's title and background colors are mapped to Meck palette
+ * surfaces in _meck_uswds_preprocess_content_header() so the title always
+ * meets AA; unknown colors fall back to light periwinkle with navy text.
+ */
+#}
+{% set c = content %}
+<div{{ attributes.addClass('meck-content-header', 'meck-content-header--news', 'block-meckco-news-header') }}>
+  {{ title_prefix }}
+  {{ title_suffix }}
+  <div class="meck-news-header meck-news-header--{{ meck_news_surface|default('periwinkle-light') }} meck-news-header--{{ meck_news_tone|default('light') }}">
+    <div class="meck-news-header__inner">
+      <h1 class="meck-news-header__title meck-news-header__title--{{ meck_news_title_tone|default('navy') }}">{{ c['#node_title'] }}</h1>
+      {% if c['#published_date'] %}
+        <p class="meck-news-header__date">{{ include('meck_uswds:meck_content', {value: c['#published_date']}, with_context = false) }}</p>
+      {% endif %}
+      {% set l1 = c['#link_1']|default({}) %}
+      {% set l2 = c['#link_2']|default({}) %}
+      {% if (l1.url and l1.title) or (l2.url and l2.title) %}
+        <div class="meck-news-header__actions">
+          {% if l1.url and l1.title %}<a class="{{ meck_news_link_1_classes|default('usa-button') }}" href="{{ l1.url }}">{{ l1.title }}</a>{% endif %}
+          {% if l2.url and l2.title %}<a class="{{ meck_news_link_2_classes|default('usa-button') }}" href="{{ l2.url }}">{{ l2.title }}</a>{% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>

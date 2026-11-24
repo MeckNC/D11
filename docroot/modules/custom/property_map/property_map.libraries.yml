@@ -1,0 +1,27 @@
+directory:
+  # 1.1.6: Load more without a Previous page link (new version so browsers
+  # fetch the changed JS and CSS).
+  version: 1.1.9
+  css:
+    component:
+      css/property-map.css: {}
+  js:
+    js/property-map.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - core/drupalSettings
+editor:
+  # The block form (Element\DirectoryEditor), 1.1.0.
+  version: 1.1.0
+  css:
+    component:
+      css/editor.css: {}
+category-colors:
+  # Live category color warnings in the block form (1.1.4, Addendum 18).
+  version: 1.1.4
+  js:
+    js/category-colors.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

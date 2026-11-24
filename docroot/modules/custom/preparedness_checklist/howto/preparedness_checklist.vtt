@@ -1,0 +1,147 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.347
+Hi there.
+
+2
+00:00:01.547 --> 00:00:03.276
+In the next couple of minutes,
+
+3
+00:00:03.276 --> 00:00:06.736
+I'll show you how to add a Preparedness
+checklist to a page,
+
+4
+00:00:06.736 --> 00:00:08.904
+fill it in, and check how it looks.
+
+5
+00:00:10.267 --> 00:00:13.885
+On the Layout tab, choose Add block where
+you want it to go.
+
+6
+00:00:14.085 --> 00:00:18.608
+Type Preparedness in the filter box, and
+pick Preparedness checklist.
+
+7
+00:00:19.933 --> 00:00:23.575
+The first field is Admin label, editors
+only.
+
+8
+00:00:23.775 --> 00:00:25.839
+Open Title and intro.
+
+9
+00:00:26.039 --> 00:00:29.744
+You can give the checklist a short title,
+like Test emergency kit,
+
+10
+00:00:29.744 --> 00:00:34.216
+and keep the heading level at H 2 unless
+your page needs something different.
+
+11
+00:00:34.416 --> 00:00:36.144
+You can add a one-line intro.
+
+12
+00:00:37.467 --> 00:00:40.810
+The block comes with six starter groups
+you can edit,
+
+13
+00:00:40.810 --> 00:00:42.979
+like Water, Food, and First aid.
+
+14
+00:00:43.179 --> 00:00:49.224
+Open a group to change its heading, or to
+type the checklist items, one per line.
+
+15
+00:00:49.424 --> 00:00:52.037
+Each line becomes a checkbox for the
+visitor.
+
+16
+00:00:53.400 --> 00:00:56.055
+Choose Add another group if you need a new
+section.
+
+17
+00:00:56.255 --> 00:00:59.257
+You can move a group up or down, or remove
+it.
+
+18
+00:00:59.457 --> 00:01:01.167
+Under the display options,
+
+19
+00:01:01.167 --> 00:01:05.114
+the defaults remember checks only in that
+visitor's browser,
+
+20
+00:01:05.114 --> 00:01:08.750
+and they show a progress count, Print, and
+Clear all.
+
+21
+00:01:08.950 --> 00:01:10.667
+Nothing is sent to the county.
+
+22
+00:01:10.867 --> 00:01:13.265
+At the bottom, Collapsible and Hide this
+
+23
+00:01:13.265 --> 00:01:16.473
+component from visitors can stay at their
+defaults.
+
+24
+00:01:17.800 --> 00:01:21.382
+When you're done, choose Add block, and
+check the preview.
+
+25
+00:01:21.582 --> 00:01:23.521
+Then choose Save, at the top.
+
+26
+00:01:23.721 --> 00:01:26.610
+You'll see that the layout override has
+been saved.
+
+27
+00:01:26.810 --> 00:01:28.875
+Saving doesn't publish the page.
+
+28
+00:01:30.200 --> 00:01:31.624
+Now view the page.
+
+29
+00:01:31.824 --> 00:01:34.076
+Here's your checklist, in groups.
+
+30
+00:01:34.276 --> 00:01:37.366
+Check an item, and the progress count
+updates.
+
+31
+00:01:37.566 --> 00:01:38.176
+That's it.
+
+32
+00:01:38.376 --> 00:01:40.959
+Your Preparedness checklist is ready.
+

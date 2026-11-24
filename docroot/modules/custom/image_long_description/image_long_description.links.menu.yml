@@ -1,0 +1,5 @@
+image_long_description.settings:
+  title: 'Image with Long Description'
+  description: 'Choose the image picker for Image with Long Description blocks.'
+  parent: system.admin_config_media
+  route_name: image_long_description.settings

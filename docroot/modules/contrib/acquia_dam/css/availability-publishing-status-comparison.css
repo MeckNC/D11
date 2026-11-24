@@ -1,0 +1,25 @@
+.comparison-result {
+  cursor: help;
+}
+
+.media-asset-status-in-sync {
+  background-image: url(../../../../core/misc/icons/73b355/check.svg);
+  background-repeat: no-repeat;
+  background-position: left;
+  padding-left: 20px;
+  color: #73b355;
+}
+.media-asset-status-out-of-sync {
+  background-image: url(../../../../core/misc/icons/e29700/warning.svg);
+  background-repeat: no-repeat;
+  background-position: left;
+  padding-left: 20px;
+  color: #e29700;
+}
+.media-asset-status-unknown {
+  background-image: url(../../../../core/misc/icons/787878/questionmark-disc.svg);
+  background-repeat: no-repeat;
+  background-position: left;
+  padding-left: 20px;
+  color: #787878;
+}

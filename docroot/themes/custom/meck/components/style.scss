@@ -1,0 +1,38 @@
+// -------------------------------------
+// Import Meck theme settings
+
+@import "theme-settings/uswds-theme-general";
+@import "theme-settings/uswds-theme-typography";
+@import "theme-settings/uswds-theme-spacing";
+@import "theme-settings/uswds-theme-color";
+@import "theme-settings/uswds-theme-utilities";
+@import "theme-settings/uswds-theme-components";
+
+// -------------------------------------
+// Import individual USWDS packages...
+// See https://designsystem.digital.gov/components/
+
+// First import required and global packages...
+@import 'uswds/src/stylesheets/packages/required';
+@import 'uswds/src/stylesheets/packages/global';
+
+// DO NOT IMPORT INDIVIDUAL PACKAGES HERE.
+// USWDS packages are not well defined and include the same
+// base components/elements multiple times leading to
+// excessive build times and bloated css files.
+@import 'uswds/src/stylesheets/packages/uswds-components';
+
+// -------------------------------------
+// Import theme custom styles
+
+@import "theme-settings/uswds-theme-custom-styles";
+
+// -------------------------------------
+// Import Meck components
+@import '00-base/**/*.scss';
+@import 'atoms/**/*.scss';
+@import 'molecules/**/*.scss';
+@import 'organisms/**/*.scss';
+@import 'templates/**/**/*.scss';
+//@import 'pages/**/*.scss';
+

@@ -1,0 +1,24 @@
+<?php
+
+/**
+ * @file
+ * Meck keys and settings: one store for the keys Meck components use.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Url;
+
+/**
+ * Implements hook_help().
+ */
+function meck_keys_help($route_name, RouteMatchInterface $route_match) {
+  if ($route_name === 'help.page.meck_keys' || $route_name === 'meck_keys.settings') {
+    $text = t('Keys and settings that Meck components need are entered once on <a href=":url">Keys and settings</a>. They are kept in the site database (key/value store), never in exported configuration, code or the repository. A saved key is never shown again: the page only says "Set" or "Not set". Leave a field empty to keep the saved value. Database dumps contain these values, so treat dumps as secret.', [
+      ':url' => Url::fromRoute('meck_keys.settings')->toString(),
+    ]);
+    return '<p>' . $text . '</p>';
+  }
+  return NULL;
+}

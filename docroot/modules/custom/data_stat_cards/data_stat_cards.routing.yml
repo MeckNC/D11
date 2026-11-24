@@ -1,0 +1,7 @@
+data_stat_cards.settings:
+  path: '/admin/config/content/data-stat-cards'
+  defaults:
+    _form: '\Drupal\data_stat_cards\Form\SettingsForm'
+    _title: 'Data Stat Cards'
+  requirements:
+    _permission: 'administer site configuration'

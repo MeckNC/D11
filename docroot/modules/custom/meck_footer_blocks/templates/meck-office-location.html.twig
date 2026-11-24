@@ -1,0 +1,27 @@
+{#
+/**
+ * @file
+ * Meck office location (successor to the Datum office-location component):
+ * heading, offices (label + address, optional map link), hours, phone, and
+ * email, as a description list (approved footer "Contact Us" column).
+ *
+ * Variables:
+ * - title: heading text (h2), optional.
+ * - locations: list of {label, line1, line2, url}.
+ * - hours_label, hours, contact_label, phone, phone_href, email.
+ *
+ * The markup itself is the meck_footer_blocks:meck_office_location Single
+ * Directory Component (components/meck_office_location), which Drupal
+ * Canvas also places. This template renders it.
+ */
+#}
+{{ include('meck_footer_blocks:meck_office_location', {
+  title: title ?? '',
+  locations: locations ?? [],
+  hours_label: hours_label ?? '',
+  hours: hours ?? '',
+  contact_label: contact_label ?? '',
+  phone: phone ?? '',
+  phone_href: phone_href ?? '',
+  email: email ?? '',
+}, with_context = false) -}}

@@ -1,0 +1,26 @@
+How to add and update the Location directory and map component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add a Location directory and map to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Location directory in the filter box, and pick Location directory and map.
+
+3. Admin label, Title and intro, and the map name
+Admin label is already at the top, pre-filled with Location directory and map. Title and intro is already open. This example uses the heading Example locations, and keeps the heading level at H 2. The map name for screen readers is inside this group, if you want a name that's different from the heading. This one is Example drop-off sites.
+
+4. Categories and the first location
+First add your categories, one per line, Recycling and Drop-off. Then open a location and enter the name, the street address, and a category. After you add the categories, the help says from the Categories list above. The address is what people use when the map doesn't load. A short description, a details page, and an image are optional.
+
+5. A second location
+Choose Add another location for each new site. This second one is South Example Drop-off, test, at 310 North Tryon Street. Visitors see the locations in A to Z order.
+
+6. Add the block and check the preview
+Leave Advanced, for site staff, collapsed, and leave Collapsible and Hide this component from visitors at their defaults. Then choose Add block, and check the preview. You'll see the heading, the filters, two locations in A to Z order, and a map of Charlotte. This site couldn't look up the coordinates, so a warning says they were saved without new map pins. Pins appear when the site can find the address or staff enter a pin, and until then each card says map location unavailable.
+
+7. Save
+When you're done, choose Save. Saving the layout doesn't publish the page.
+
+8. Check the result
+Now view the page. Here's the directory, with keyword search, a category filter, and two locations in A to Z order, showing 1 to 2 of 2. Each card lists the address and says map location unavailable. The map of Charlotte has a Skip map link, and no pins yet. That's it. Your Location directory and map is ready.
+

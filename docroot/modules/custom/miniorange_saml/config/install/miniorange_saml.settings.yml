@@ -1,0 +1,36 @@
+miniorange_saml_customer_admin_email: null
+miniorange_saml_license_key: null
+miniorange_saml_customer_id: ''
+miniorange_saml_customer_admin_token: ''
+miniorange_saml_customer_api_key: ''
+miniorange_saml_force_auth: false
+miniorange_saml_enable_backdoor: false
+miniorange_saml_default_relaystate: ''
+
+miniorange_saml_disable_autocreate_users: false
+
+miniorange_saml_status: ''
+miniorange_saml_customer_admin_phone: null
+miniorange_saml_tx_id: null
+miniorange_saml_customer_admin_password: ''
+miniorange_saml_auto_redirect_to_idp: false
+miniorange_saml_domain_based_sso: false
+miniorange_saml_domain_based_sso_textarea: ''
+miniorange_saml_default_redirect_url_after_logout: ''
+miniorange_saml_redirect_url_invalid_status: ''
+miniorange_saml_enable_attribute_restriction: false
+miniorange_saml_attribute_based_rules: ''
+miniorange_saml_restrict_redirect_outside_domain: false
+miniorange_saml_whitelist_domains: ''
+mo_saml_mapping_details_toggle: false
+
+mo_saml_metadata_OrganizationName: 'miniOrange'
+mo_saml_OrganizationDisplayName: 'miniOrange'
+mo_saml_OrganizationURL: 'https://miniorange.com'
+mo_saml_ContactPersonTechnicalName: 'miniOrange'
+mo_saml_ContactPersonTechnicalEmail: 'info@xecurify.com'
+mo_saml_ContactPersonSupportName: 'miniOrange'
+mo_saml_ContactPersonSupportEmail: 'info@xecurify.com'
+
+#Default IDP
+miniorange_saml_default_idp_index: 0

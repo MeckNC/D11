@@ -1,0 +1,894 @@
+// Navy bar, phone accordions, tools, search panel, phone menu, sticky bar.
+// Approved www mockup (index.html / styles.css). Header switches at 1024px.
+@use "tokens" as *;
+
+.meck-header {
+  position: relative;
+  z-index: 400;
+  color: $ink;
+}
+
+// Sticky navy bar (old meckHeader behavior). Desktop only and only on
+// screens tall enough, so the bar never hides much of the page; the official
+// banner scrolls away and the navy bar stays. scroll-padding keeps focused
+// and targeted elements clear of it (WCAG 2.2 2.4.11).
+@media (min-width: $header-bp) and (min-height: 600px) {
+  .meck-header {
+    position: sticky;
+    top: calc(var(--meck-official-h, 24px) * -1);
+  }
+
+  html {
+    scroll-padding-top: calc(var(--meck-navbar-h, 4.9375rem) + 1rem);
+  }
+
+  // A mega panel is a layer under the sticky bar (1.0.36), so it scrolls
+  // inside itself rather than running off the bottom of the screen.
+  .meck-search-panel,
+  .meck-dept-mega,
+  .meck-mega-slot > .usa-nav__submenu {
+    max-height: calc(100vh - var(--meck-navbar-h, 4.9375rem));
+    overflow-y: auto;
+  }
+}
+
+/* ===== Navy bar ===== */
+.meck-navbar {
+  position: relative;
+  background: $navy;
+  color: $white;
+
+  @include phone {
+    container-type: inline-size;
+  }
+}
+
+// The full-width title band uses the same inset as the centered navbar.
+.meck-page {
+  --meck-navbar-max-width: 90rem;
+  --meck-navbar-gutter: 1rem;
+
+  @include desktop {
+    --meck-navbar-gutter: 2rem;
+  }
+}
+
+.meck-official__row {
+  max-width: 90rem;
+
+  @include desktop {
+    padding-inline: 2rem;
+  }
+}
+
+.meck-navbar__row {
+  max-width: var(--meck-navbar-max-width);
+  padding-inline: var(--meck-navbar-gutter);
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.25vw, 2rem);
+  min-height: 4.9375rem;
+  padding-block: 0.55rem;
+
+  @include phone {
+    min-height: 3.5rem;
+    gap: 0.5rem;
+  }
+}
+
+@include phone {
+  .meck-header:not(.meck-header--dept) .meck-navbar__row {
+    flex-wrap: wrap;
+  }
+}
+
+.meck-navbar__brand {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.meck-header__title {
+  display: flex;
+  align-items: center;
+  min-height: 35.61px;
+  margin-left: 17.98px;
+  border-left: 0.5px solid var(--meck-divider-on-dark);
+  padding-left: 11.99px;
+}
+
+// The seal is centered in the navy bar. The seal is inline SVG painted with
+// currentColor, so --meck-seal-color (theme setting, validated hex printed
+// on the link) colors it. An uploaded multi-color or raster logo is an
+// <img> in the same box.
+.meck-brand {
+  @include focus-dark;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  color: $white;
+  text-decoration: none;
+
+  @include phone {
+    min-height: 44px;
+  }
+}
+
+.meck-brand__title {
+  height: 35.61px;
+  color: $white;
+  font-family: $font;
+  font-size: 27.97px;
+  font-weight: 700;
+  line-height: 23.97px;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.meck-brand__seal {
+  display: block;
+  flex: none;
+  // Size the cropped artwork about 10% larger than the former visible seal.
+  width: max(24px, 3.293rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  color: var(--meck-seal-color, #{$white});
+
+  @include phone {
+    width: max(24px, 2.239rem);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+  }
+}
+
+img.meck-brand__seal {
+  object-fit: contain;
+}
+
+/* ===== Primary nav (Residents, Businesses, Government) ===== */
+.meck-nav {
+  display: none;
+  min-width: 0;
+  margin-left: auto;
+
+  @include desktop {
+    display: flex;
+    align-items: center;
+  }
+}
+
+.meck-nav__list {
+  @include reset-list;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.meck-nav__toggle,
+.meck-header :is(.meck-nav, .meck-mobile-menu__nav) .usa-nav__primary > li > .usa-nav__link {
+  @include reset-button;
+  @include focus-dark;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.5rem;
+  border-radius: 4px;
+  color: $white;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  &:hover,
+  &:focus-visible {
+    color: $white;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+}
+
+.meck-nav__toggle[aria-expanded="true"],
+.meck-header :is(.meck-nav, .meck-mobile-menu__nav) .usa-nav__primary > li > .usa-nav__link[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.meck-nav__chevron {
+  width: 12px;
+  height: 12px;
+  transition: transform 0.15s ease;
+
+  [aria-expanded="true"] > & {
+    transform: rotate(180deg);
+  }
+
+  &.meck-disclosure {
+    font-size: 0.6875rem;
+    transform: none;
+  }
+}
+
+// The county region endpoint may still return the base USWDS menu.
+.meck-header :is(.meck-nav, .meck-mobile-menu__nav) .usa-nav__primary {
+  @include reset-list;
+
+  > li > .usa-nav__link {
+    height: auto;
+    background-image: none;
+
+    > span::after {
+      content: none;
+    }
+  }
+}
+
+.meck-nav .usa-nav__primary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.meck-header :is(.meck-mega-slot, .meck-mobile-menu__nav) .usa-nav__submenu {
+  position: static;
+  width: 100%;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: $midnight;
+  color: $white;
+  overflow-wrap: anywhere;
+
+  // USWDS extends the megamenu beyond its original container with pseudo
+  // elements. In the Meck slot the panel already spans the full width.
+  &::before,
+  &::after {
+    content: none;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+
+  a {
+    color: $white;
+  }
+}
+
+.meck-nav__phone {
+  display: none;
+
+  .meck-mobile-menu__nav & {
+    display: block;
+  }
+}
+
+/* ===== Tools: search, accessibility, menu ===== */
+.meck-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+
+  @include desktop {
+    margin-left: 0;
+  }
+}
+
+.meck-tool {
+  @include reset-button;
+  @include focus-dark;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.25rem;
+  border-radius: 4px;
+  color: $white;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    box-shadow: inset 0 -2px $white;
+  }
+}
+
+.meck-tool--a11y {
+  border-radius: 50%;
+
+  &:hover {
+    box-shadow: inset 0 0 0 2px $white;
+  }
+
+  .meck-fa {
+    width: 1em;
+    height: 1em;
+    vertical-align: 0;
+  }
+}
+
+.meck-tool__icon {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+  line-height: 1;
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .meck-tool--a11y & {
+    width: 24px;
+    height: 24px;
+    font-size: 24px;
+  }
+}
+
+.meck-tool--search {
+  .meck-tool__icon--close {
+    display: none;
+  }
+
+  &[aria-expanded="true"] {
+    background: rgba(255, 255, 255, 0.16);
+
+    .meck-tool__icon--open {
+      display: none;
+    }
+
+    .meck-tool__icon--close {
+      display: grid;
+    }
+  }
+}
+
+.meck-tool--menu {
+  @include desktop {
+    display: none;
+  }
+
+  .meck-tool__icon--close {
+    display: none;
+  }
+
+  &[aria-expanded="true"] {
+    .meck-tool__bars {
+      display: none;
+    }
+
+    .meck-tool__icon--close {
+      display: grid;
+    }
+  }
+}
+
+.meck-tool__bars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 18px;
+
+  span {
+    display: block;
+    height: 2px;
+    border-radius: 1px;
+    background: $white;
+  }
+}
+
+/* ===== Search panel ===== */
+.meck-search-panel {
+  position: relative;
+  z-index: 20;
+  padding: 1.5rem 0 1.75rem;
+  background: $white;
+  color: $ink;
+  box-shadow: 0 12px 28px rgba(15, 27, 51, 0.18);
+
+  &[hidden] {
+    display: none;
+  }
+
+  @include phone {
+    padding: 1.15rem 0 1.35rem;
+  }
+
+  // meck_search_suggest list sits under the whole row.
+  .meck-suggest {
+    top: 100%;
+  }
+}
+
+.meck-search-form {
+  margin: 0;
+}
+
+// No overflow: hidden here: the suggestion list must not be clipped.
+.meck-search-row {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px $navy;
+  background: $white;
+
+  &:focus-within {
+    box-shadow: 0 0 0 3px $white, 0 0 0 6px $blue;
+  }
+
+  @include phone {
+    border-radius: 1.25rem;
+  }
+}
+
+.meck-search-field {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 0.2rem 0 1.1rem;
+
+  input {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0.85rem 0.6rem 0.85rem 0;
+    border: 0;
+    background: transparent;
+    color: $ink;
+    font-family: $font;
+    font-size: 1.25rem;
+    line-height: 1.3;
+    outline: none;
+
+    &::placeholder {
+      color: $muted;
+      opacity: 1;
+    }
+
+    @include phone {
+      padding: 0.75rem 0.4rem 0.75rem 0;
+      font-size: 1.05rem;
+    }
+  }
+}
+
+.meck-search-field__icon {
+  width: 22px;
+  height: 22px;
+  color: $muted;
+}
+
+.meck-search-submit {
+  @include reset-button;
+  @include focus-light;
+  flex: 0 0 auto;
+  min-width: 7.5rem;
+  padding: 0.85rem 1.6rem;
+  border-radius: 0 999px 999px 0;
+  background: $orange;
+  color: $white;
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-align: center;
+
+  &:hover {
+    filter: brightness(0.92);
+  }
+
+  @include phone {
+    min-width: 5.5rem;
+    padding: 0.75rem 1.1rem;
+    border-radius: 0 1.25rem 1.25rem 0;
+    font-size: 1rem;
+  }
+}
+
+// Popular searches pills (www search panel).
+.meck-pills {
+  margin-top: 1.35rem;
+}
+
+.meck-pills__row + .meck-pills__row {
+  margin-top: 0.95rem;
+}
+
+.meck-pills__label {
+  margin: 0 0 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+
+  &--teal {
+    color: $teal;
+  }
+}
+
+.meck-pills__list {
+  @include reset-list;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+
+  li {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  a {
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    @include focus-light;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    @include phone { min-height: 44px; }
+    padding: 0.28rem 0.8rem;
+    border-radius: 999px;
+    color: $white;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &--teal a {
+    background: $teal;
+  }
+}
+
+/* ===== Phone menu ===== */
+.meck-mobile-menu {
+  &[hidden] {
+    display: none;
+  }
+
+  @include desktop {
+    display: none !important;
+  }
+
+  @include phone {
+    display: flex;
+    flex-direction: column;
+    background: $periwinkle-light;
+  }
+}
+
+// While the phone menu is open the page under it is hidden (mockup).
+@include phone {
+  body.meck-menu-open {
+    .meck-search-panel,
+    .meck-main,
+    .content_header,
+    .meck-footer,
+    .region-breadcrumb {
+      display: none !important;
+    }
+  }
+}
+
+// Phone menu accordions from the primary navigation region.
+.meck-mobile-menu__nav {
+  background: $navy;
+
+  .meck-nav__toggle,
+  .meck-header & .usa-nav__primary > li > .usa-nav__link {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    padding: 1.05rem 1rem;
+    border-bottom: 1px solid $periwinkle;
+    border-radius: 0;
+    color: $white;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.2;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    &:focus-visible {
+      outline-offset: -4px;
+    }
+  }
+
+  .meck-nav__chevron {
+    width: 16px;
+    height: 16px;
+  }
+
+  .meck-nav__panel {
+    background: $navy;
+
+    &[hidden] {
+      display: none;
+    }
+
+    ul {
+      @include reset-list;
+    }
+
+    ul ul {
+      padding-inline-start: 1rem;
+    }
+
+    a {
+      display: block;
+      min-height: 44px;
+      padding: 0.75rem 1rem;
+      color: $white;
+    }
+  }
+}
+
+// Utility links follow the primary accordions.
+.meck-mobile-menu__utility {
+  flex: 1 1 auto;
+  background: $periwinkle-light;
+
+  ul {
+    @include reset-list;
+  }
+
+  a {
+    @include focus-light;
+    display: block;
+    min-height: 44px;
+    padding: 1rem;
+    border-bottom: 1px solid $periwinkle;
+    color: $navy;
+    font-size: 1.05rem;
+    font-weight: 400;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline-offset: -4px;
+    }
+  }
+}
+
+.meck-mobile-menu > .meck-banner-links {
+  background: $periwinkle-light;
+  color: $navy;
+  font-size: 1.05rem;
+
+  ul {
+    display: block;
+  }
+
+  li {
+    width: 100%;
+  }
+
+  a:any-link {
+    @include focus-light;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: 1.05rem 1rem;
+    border-bottom: 1px solid $periwinkle;
+    color: $navy;
+    font-weight: 400;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline-offset: -4px;
+    }
+  }
+}
+
+// Nothing moved in (for example WWW unreachable): no empty landmark.
+.meck-mobile-menu__nav:empty,
+.meck-mobile-menu__utility:empty {
+  display: none;
+}
+
+
+// Scope dark-surface outlines to the header to override the global focus rule.
+.meck-header {
+  .meck-navbar :is(a, button):focus,
+  .meck-mega-slot :is(a, button):focus,
+  .meck-mobile-menu__nav :is(a, button):focus,
+  .meck-mobile-menu__dept .meck-dept-bar:focus {
+    outline: 3px solid $white;
+    outline-offset: 2px;
+  }
+
+  .meck-mobile-menu__nav .meck-nav__toggle:focus,
+  .meck-mobile-menu__dept .meck-dept-bar:focus {
+    outline-offset: -4px;
+  }
+
+  .meck-mobile-menu__nav .meck-nav__panel a:focus {
+    outline-offset: -3px;
+  }
+}
+
+// Suppress the legacy launcher injected outside the Drupal masthead.
+div.reciteme-button:not([data-meck-recite]) {
+  display: none !important;
+}
+
+/* ===== Phone menu, round 3 (shared USWDS and Meck markup) ===== */
+
+// USWDS draws the accordion +/- with `.usa-accordion__button::before` and
+// with the descendant rule `.usa-nav__primary button[aria-expanded] span::after`.
+// The Meck chevron is nested spans inside the button, so each span got its
+// own black +/- icon. Remove every USWDS icon; the Meck chevron is the only one.
+.meck-header .usa-nav__primary.usa-nav__primary button {
+  background-image: none;
+
+  &::before,
+  &::after,
+  span::before,
+  span::after {
+    content: none;
+    display: none;
+    background: none;
+    mask-image: none;
+  }
+}
+
+// One chevron per expandable row that turns when the row opens.
+.meck-header .meck-mobile-menu__nav {
+  .meck-nav__chevron.meck-disclosure {
+    flex: none;
+    transition: transform 0.2s ease;
+  }
+
+  .meck-nav__chevron > .meck-disclosure__down {
+    display: block;
+  }
+
+  .meck-nav__chevron > .meck-disclosure__up {
+    display: none;
+  }
+
+  [aria-expanded="true"] > .meck-nav__chevron,
+  [aria-expanded="true"] > .meck-nav__chevron.meck-disclosure {
+    transform: rotate(180deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .meck-nav__chevron,
+    .meck-nav__chevron.meck-disclosure {
+      transition: none;
+    }
+  }
+}
+
+// Submenu links and group headings: white on navy, one 1rem inset, equal
+// rows of at least 44px and one divider style. The doubled .meck-header
+// class beats USWDS phone rules such as
+// `.usa-nav__primary a:not(.usa-button):not(.usa-current)`, which set
+// gray #565c65 text with the same specificity and loaded later.
+.meck-header.meck-header .meck-mobile-menu__nav {
+  .usa-nav__submenu {
+    padding: 0;
+  }
+
+  .usa-nav__submenu .grid-row {
+    display: block;
+    margin: 0;
+
+    > * {
+      width: auto;
+      max-width: none;
+      padding: 0;
+    }
+  }
+
+  :is(.usa-nav__submenu-list, .usa-nav__submenu, .meck-nav__panel ul) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  :is(.usa-nav__submenu-item, .meck-nav__panel li) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 1rem;
+  }
+
+  // Divider below every row, headings and links alike, matching the
+  // top-level rows.
+  :is(.usa-nav__submenu-item--title, .meck-nav__heading),
+  :is(.usa-nav__submenu, .meck-nav__panel) a:not(.usa-button) {
+    display: block;
+    box-sizing: border-box;
+    min-height: 44px;
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid $periwinkle;
+    background: none;
+    color: $white;
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+
+  // Headings are labels; links are the targets.
+  :is(.usa-nav__submenu-item--title, .meck-nav__heading) {
+    font-weight: 700;
+  }
+
+  :is(.usa-nav__submenu, .meck-nav__panel) a:not(.usa-button) {
+    font-weight: 400;
+    text-decoration: none;
+
+    &:visited {
+      color: $white;
+    }
+
+    &:hover,
+    &:focus-visible {
+      background: none;
+      color: $white;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+
+    &:focus,
+    &:focus-visible {
+      outline: 3px solid $white;
+      outline-offset: -3px;
+    }
+  }
+
+  // The promo column has no content in the shared menu.
+  .meckco-header-mega-menu-promo:not(:has(img, a, p)) {
+    display: none;
+  }
+}
+
+// External site icon (Drupal extlink): inline at the end of the link text,
+// white and decorative. meck-header.js moves the icon into its link.
+.meck-header :is(.usa-nav__submenu, .meck-nav__panel, .meck-dept-mega) a {
+  .meck-ext-nobreak {
+    white-space: nowrap;
+  }
+
+  :is(svg.ext, span.ext, span.fa-ext, .meck-ext-icon) {
+    display: inline-block;
+    width: 0.875em;
+    height: 0.875em;
+    margin-inline-start: 0.3em;
+    vertical-align: -0.05em;
+    fill: currentColor;
+
+    path {
+      fill: currentColor;
+      stroke: currentColor;
+    }
+  }
+}

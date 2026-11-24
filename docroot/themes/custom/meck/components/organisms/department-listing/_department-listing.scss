@@ -1,0 +1,108 @@
+.meckco-services-listing-department-image {
+  img {
+    min-height: px-to-rem(180);
+    object-fit: cover;
+    border: px-to-rem(1) solid $meckco-border-color-gray;
+    border-radius: border-radius('md');
+  }
+}
+
+.meckco-services-listing-cards.highlight {
+  &-primary-color-teal {
+    li.meckco-card {
+      .meckco-card__body-title-with-text::before {
+        background-color: $meckco-primary-color-teal;
+      }
+    }
+  }
+
+  &-primary-color-purple {
+    li.meckco-card {
+      .meckco-card__body-title-with-text::before {
+        background-color: $meckco-primary-color-purple;
+      }
+    }
+  }
+
+  &-primary-color-poppy-red {
+    li.meckco-card {
+      .meckco-card__body-title-with-text::before {
+        background-color: $meckco-primary-color-poppy-red;
+      }
+    }
+  }
+
+  &-primary-color-poppy-red-adjusted {
+    li.meckco-card {
+      .meckco-card__body-title-with-text::before {
+        background-color: $meckco-primary-color-poppy-red-adjusted;
+      }
+    }
+  }
+
+  &-secondary-color-cool-gray {
+    li.meckco-card {
+      .meckco-card__body-title-with-text::before {
+        background-color: $meckco-secondary-color-cool-gray;
+      }
+    }
+  }
+
+  &-secondary-color-gold {
+    li.meckco-card {
+      .meckco-card__body-title-with-text::before {
+        background-color: $meckco-secondary-color-gold;
+      }
+    }
+  }
+
+  &-secondary-color-blue {
+    li.meckco-card {
+      .meckco-card__body-title-with-text::before {
+        background-color: $meckco-secondary-color-blue;
+      }
+    }
+  }
+
+  &-secondary-color-green {
+    li.meckco-card {
+      .meckco-card__body-title-with-text::before {
+        background-color: $meckco-secondary-color-green;
+      }
+    }
+  }
+
+  &-secondary-color-logo-blue {
+    li.meckco-card {
+      .meckco-card__body-title-with-text::before {
+        background-color: $meckco-secondary-color-logo-blue;
+      }
+    }
+  }
+
+  &-text-color-cool-black {
+    li.meckco-card {
+      .meckco-card__body-title-with-text::before {
+        background-color: $meckco-text-color;
+      }
+    }
+  }
+
+  &-text-color-black {
+    li.meckco-card {
+      .meckco-card__body-title-with-text::before {
+        background-color: $meckco-text-color;
+      }
+    }
+  }
+
+  &-text-color-adjusted-cool-gray {
+    li.meckco-card {
+      .meckco-card__body-title-with-text::before {
+        background-color: $meckco-color-text-adjusted;
+      }
+    }
+  }
+}
+
+

@@ -1,0 +1,25 @@
+{#
+/**
+ * @file
+ * Meck Service card SDC (meck_uswds:meck_service_card). Renders
+ * meck_uswds:meck_card with modifier service; no markup of its own, so it
+ * cannot drift from the card.
+ *
+ * Props (all optional except title):
+ * - title, url, image_src, image_alt, summary
+ * - heading_level (2-6, default 3; out of range falls back to 3)
+ *
+ * The node view mode result_card_content_cta keeps its own <article>
+ * template (node--service--result-card-content-cta.html.twig).
+ */
+#}
+{% set h = heading_level|default(3) %}
+{{ include('meck_uswds:meck_card', {
+  modifier: 'service',
+  heading_level: h in [2, 3, 4, 5, 6, '2', '3', '4', '5', '6'] ? h + 0 : 3,
+  title: title ?? '',
+  url: url ?? '',
+  image_src: image_src ?? '',
+  image_alt: image_alt ?? '',
+  summary: summary ?? '',
+}, with_context = false) -}}

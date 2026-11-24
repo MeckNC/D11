@@ -1,0 +1,23 @@
+How to add and update the Budget book component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add the Budget book to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want it to go. Type Budget book in the filter box, and pick Budget book, not Budget book part.
+
+3. Admin label and the book options
+This module has three blocks. Budget book is the full book; Budget book part places one chapter, table, or agency; and Department budget places one agency. This video is for the full Budget book. The first field is Admin label, editors only. Leave Fiscal year on newest published year, so it updates when you publish a new year, or lock it to one year. Show the book title prints a heading like FY2027 Adopted Budget. Keep heading level at H2 unless this book title should be the page title, and leave Show data download links on so a download section appears at the bottom.
+
+4. The other two blocks
+If you ever need only one chapter or one agency, that's the Budget book part or Department budget block instead. Those have their own Page, Show, Year, or Department fields. The figures themselves are imported under Annual budget, not in this form. Collapsible and Hide this component from visitors stay at their defaults.
+
+5. Add the block to the page
+When you're done, choose Add block, and check the preview. The FY2027 Adopted Budget appears on the layout, with the contents list and key figures.
+
+6. Save
+Then choose Save. Saving doesn't publish the page.
+
+7. Check the result
+Now view the page. With one published year you'll see a note instead of the year picker; the picker appears once more years are published. That's it. Your Budget book is ready.
+

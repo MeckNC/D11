@@ -1,0 +1,17 @@
+name: Acquia ContentHub Testing
+description: Support module for mocking server responses.
+package: Acquia ContentHub
+
+type: module
+core_version_requirement: '^9.4.15 || ^10 || ^11'
+
+dependencies:
+  - acquia_contenthub_test
+  - depcalc
+  - drupal:system (^9.4.15 || ^10 || ^11)
+  - paragraphs
+
+# Information added by Drupal.org packaging script on 2026-02-25
+version: '3.9.0'
+project: 'acquia_contenthub'
+datestamp: 1772016684

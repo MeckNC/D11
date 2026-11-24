@@ -1,0 +1,24 @@
+{#
+/**
+ * @file
+ * Displays local tasks, with a docked primary nav on frontend node pages.
+ */
+#}
+{% if primary %}
+  {% if meck_tasks_bar %}
+    {% set links = primary|render %}
+    {% if links|trim %}
+      {{ attach_library('meck_uswds/page-tasks') }}
+      <nav class="meck-page-tasks" aria-label="{{ 'Page tasks'|t }}" data-meck-page-tasks>
+        <ul class="meck-page-tasks__list">{{ links }}</ul>
+      </nav>
+    {% endif %}
+  {% else %}
+    <h2 class="visually-hidden">{{ 'Primary tabs'|t }}</h2>
+    <ul{{ attributes }}>{{ primary }}</ul>
+  {% endif %}
+{% endif %}
+{% if secondary %}
+  <h2 class="visually-hidden">{{ 'Secondary tabs'|t }}</h2>
+  <ul{{ attributes }}>{{ secondary }}</ul>
+{% endif %}

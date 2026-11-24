@@ -1,0 +1,16 @@
+{# Preserve existing hook_theme callers and pass the item arrays as panel slots. #}
+{%- set component = {
+  id: id,
+  heading: heading,
+  heading_level: heading_level,
+  intro: intro,
+  phone_mode: phone_mode,
+  style: style,
+  legacy_tabs: tabs,
+  tab_1_label: tabs[0].label|default(''),
+  tab_2_label: tabs[1].label|default(''),
+} -%}
+{%- for tab in tabs -%}
+  {%- set component = component|merge({('panel_' ~ loop.index): tab.items}) -%}
+{%- endfor -%}
+{{- include('meck_tabs:meck_tabs', component, with_context = false) -}}

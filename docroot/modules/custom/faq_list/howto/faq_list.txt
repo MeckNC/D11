@@ -1,0 +1,26 @@
+How to add and update the FAQ List component
+
+1. Start on the Layout tab
+Hi there. In the next couple of minutes, I'll show you how to add an FAQ list to a page, fill it in, and check how it looks.
+
+2. Add the block
+On the Layout tab, choose Add block where you want the list to go. Type FAQ in the filter box, and pick FAQ list, all answers visible.
+
+3. Title and intro
+Open Title and intro. Give the list a short title, like Frequently asked questions. Keep the heading level at H2, unless your page needs something different. You can add a one-line intro, and a Last reviewed date, so people know the answers are up to date.
+
+4. The first question
+Now the questions. The topic is optional. Questions with the same topic are grouped together. Type the question the way a resident would ask it. The answer is rich text, so you can use the toolbar for bold, links, and lists. Lead with the answer, in plain language.
+
+5. Add another question
+Choose Add question for each new one. Type the topic the same way to keep them together. Each question has buttons to move it up or down, or remove it.
+
+6. Common options
+The defaults under Filter and topic links work for most lists. You get a filter box, topic links, and Back to top links. Under Help link, you can add a button for anyone who didn't find their answer. And Colors and background sets the help button color and the background.
+
+7. Save
+When you're done, choose Add block, and check the preview. Then choose Save layout. Saving the layout doesn't publish the page.
+
+8. Check the result
+Now view the page. Here's your list, with every answer showing. Try the filter box. Type a word, and the list narrows as you go. That's it. Your FAQ list is ready.
+

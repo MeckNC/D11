@@ -1,0 +1,35 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: 'FAQ list'
+status: stable
+description: 'Frequently asked questions with every answer visible, a filter box, topic jump links and Back to top links.'
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once
+props:
+  type: object
+  required: [id, groups]
+  properties:
+    id: { type: string }
+    title: { type: string }
+    title_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    heading_classes: { type: string }
+    topic_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    question_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    intro: { type: string }
+    reviewed: { type: ['object', 'null'], description: 'iso, text' }
+    background_class: { type: string, description: 'bg-meckco-* class, meck-block-bg for a palette ref (1.3.0), or empty.' }
+    block_style: { type: string, description: 'Inline --meck-block-* variables for non-default palette picks only (1.3.0), or empty.' }
+    groups: { type: array, description: 'id, title, questions: [id, question, html (filtered rich text answer, or null for a plain text answer saved before 1.2.0), blocks (plain text answer parts)]' }
+    total: { type: integer }
+    show_filter: { type: boolean }
+    filter_label: { type: string }
+    filter_hint: { type: string }
+    none_text: { type: string }
+    show_topics: { type: boolean }
+    show_top: { type: boolean }
+    deep_links: { type: boolean, description: 'Stable question anchors, hash handling and "Copy link" buttons.' }
+    icons: { type: ['object', 'array'], description: 'Decorative icon markup (link, check), fixed strings.' }
+    help: { type: ['object', 'null'], description: 'text, link_text, url, classes, style' }
+    copy_classes: { type: string, description: 'Copy link button classes (ButtonStyles::build(), 1.3.3).' }
+    copy_style: { type: string, description: 'Copy link button inline --faq-btn-* variables on a tint, or empty.' }

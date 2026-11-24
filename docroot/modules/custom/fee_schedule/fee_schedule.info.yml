@@ -1,0 +1,10 @@
+name: 'Fee Schedule'
+type: module
+description: 'A fee schedule Layout Builder block: a table of fees grouped by category with the effective and last reviewed dates, a "Filter fees" box and a category filter with a live count, and rows that become labeled cards on phones. Fees are entered in the block form or pasted or imported from Excel or CSV (read in the browser, never uploaded).'
+package: Content
+core_version_requirement: ^10.3 || ^11
+version: '1.4.6'
+dependencies:
+  - drupal:filter
+  - meck_component_base:meck_component_base (>=1.5.3)
+  - meck_colors:meck_colors (>=1.0.2)

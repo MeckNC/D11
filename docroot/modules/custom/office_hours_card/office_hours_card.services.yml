@@ -1,0 +1,5 @@
+services:
+  office_hours_card.layout_builder_preview:
+    class: Drupal\office_hours_card\EventSubscriber\LayoutBuilderPreviewSubscriber
+    tags:
+      - { name: event_subscriber }

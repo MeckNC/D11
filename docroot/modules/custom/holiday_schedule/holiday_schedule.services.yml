@@ -1,0 +1,5 @@
+services:
+  holiday_schedule.layout_builder_preview:
+    class: Drupal\holiday_schedule\EventSubscriber\LayoutBuilderPreviewSubscriber
+    tags:
+      - { name: event_subscriber }

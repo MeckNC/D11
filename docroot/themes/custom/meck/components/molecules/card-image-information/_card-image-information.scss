@@ -1,0 +1,76 @@
+.card-image-information {
+  margin-bottom: px-to-rem(60);
+  display: flex;
+  align-items: stretch;
+  height: revert;
+
+  @include at-media-max(desktop) {
+    width: px-to-rem(220);
+    margin: px-to-rem(30) px-to-rem(10) px-to-rem(40) px-to-rem(10);
+  }
+
+  &__container {
+    border-color: #dcdee0;
+    margin-left: 0;
+    margin-right: 0;
+
+    .usa-card {
+      &__media {
+        .usa-card__img {
+          border-top-left-radius: px-to-rem(8);
+          border-top-right-radius: px-to-rem(8);
+        }
+      }
+
+      &__body {
+        p,
+        span,
+        label,
+        li {
+          color: $meckco-text-color;
+        }
+
+        a {
+          color: $meckco-primary-color-teal !important;
+        }
+      }
+    }
+  }
+  &__header {
+    .usa-card-heading {
+      width: auto;
+      letter-spacing: 0.28px;
+      color: #211746;
+      @include at-media-max(desktop) {
+        font-size: px-to-rem(24);
+        line-height: px-to-rem(34);
+        letter-spacing: 0.24px;
+      }
+    }
+  }
+  &--detailText {
+    width: auto;
+    letter-spacing: 0.18px !important;
+    color: #2d2d2d !important;
+    @include at-media-max('desktop') {
+      letter-spacing: 0.16px;
+      color: #2d2d2d !important;
+    }
+  }
+  &__body {
+    min-height: px-to-rem(30);
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+
+    a {
+      color: $theme-color-accent-cool !important;
+    }
+  }
+}
+.grayText {
+  font-size: 14px !important;
+  letter-spacing: 0px !important;
+  color: #6a6a6a !important;
+  line-height: 15px !important;
+  font-style: italic;
+}

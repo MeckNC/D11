@@ -1,0 +1,343 @@
+{
+    "name": "mecknc/county",
+    "type": "project",
+    "description": "Mecklenburg county sites.",
+    "require": {
+        "php": "^8.1 || ^8.2",
+        "accessible360/accessible-slick": "^1.0",
+        "acquia/acsf-tools": "^11.0",
+        "acquia/drs-acsf": "^1.0",
+        "acquia/drupal-environment-detector": "^1.4",
+        "acquia/memcache-settings": "^1",
+        "cweagans/composer-patches": "^1.7",
+        "drupal/acquia_cms_common": "^3.3",
+        "drupal/acquia_cms_document": "^1.4",
+        "drupal/acquia_cms_event": "^1.6",
+        "drupal/acquia_cms_image": "^1.6",
+        "drupal/acquia_cms_person": "^1.6",
+        "drupal/acquia_cms_place": "^1.5",
+        "drupal/acquia_connector": "^4.1",
+        "drupal/acquia_contenthub": "^3.8",
+        "drupal/acquia_dam": "^1.1",
+        "drupal/acquia_purge": "^1",
+        "drupal/acquia_search": "^3.1",
+        "drupal/acsf": "^2.83",
+        "drupal/add_content_by_bundle": "^1.2",
+        "drupal/address": "^2.0",
+        "drupal/addtocal_augment": "^1.2",
+        "drupal/admin_toolbar": "^3.0",
+        "drupal/aggregator": "^2.2",
+        "drupal/ai": "^1.5.3",
+        "drupal/ai_ckeditor": "^1.4",
+        "drupal/allowed_formats": "^3.0",
+        "drupal/asset_injector": "^2.21",
+        "drupal/autologout": "^1.8",
+        "drupal/better_exposed_filters": "^7.1",
+        "drupal/checklistapi": "^2.0",
+        "drupal/classy": "^2",
+        "drupal/clientside_validation": "^4.0",
+        "drupal/collapsiblock": "^4.1",
+        "drupal/component": "^1.0-rc3",
+        "drupal/components": "^3.2",
+        "drupal/config_filter": "^2.7",
+        "drupal/config_ignore": "^3.4",
+        "drupal/config_patch": "^3.0",
+        "drupal/config_rewrite": "^1.4",
+        "drupal/config_split": "^2.0",
+        "drupal/core": "11.4.13",
+        "drupal/core-composer-scaffold": "11.4.13",
+        "drupal/core-project-message": "11.4.13",
+        "drupal/core-recommended": "11.4.13",
+        "drupal/crop": "^2.6",
+        "drupal/ctools": "^4.1",
+        "drupal/date_augmenter": "^1.1",
+        "drupal/default_content": "^2.0@alpha",
+        "drupal/devel": "^5.4",
+        "drupal/diff": "^1",
+        "drupal/disqus": "^2.0@alpha",
+        "drupal/easy_breadcrumb": "^2.0.11",
+        "drupal/editoria11y": "^2",
+        "drupal/embed": "^1.5",
+        "drupal/entity_browser": "2.x-dev@dev",
+        "drupal/entity_clone": "^2.2@beta",
+        "drupal/entity_embed": "^1.5",
+        "drupal/entity_reference_revisions": "^1.9",
+        "drupal/externalauth": "^2.0",
+        "drupal/extlink": "3.0.1",
+        "drupal/facets": "^3.0",
+        "drupal/facets_pretty_paths": "^2.0",
+        "drupal/feeds": "^3.0@beta",
+        "drupal/field_group": "^3",
+        "drupal/focal_point": "^2.0",
+        "drupal/geocoder": "^4.34",
+        "drupal/geofield": "^1",
+        "drupal/gin": "^5.0.16",
+        "drupal/gin_lb": "^3.0@beta",
+        "drupal/gin_login": "^2.0",
+        "drupal/google_analytics": "^4.0",
+        "drupal/google_tag": "^2.0",
+        "drupal/gtranslate": "^3.0",
+        "drupal/hal": "^2.0",
+        "drupal/honeypot": "^2.2",
+        "drupal/imagemagick": "^4.0",
+        "drupal/imce": "^3.1",
+        "drupal/jquery_ui_datepicker": "^2.1",
+        "drupal/jquery_ui_slider": "^2.0",
+        "drupal/jquery_ui_touch_punch": "^1.1",
+        "drupal/jsonapi_extras": "^3",
+        "drupal/jsonapi_image_styles": "^3.0",
+        "drupal/jsonrpc": "2.1.2",
+        "drupal/layout_builder_operation_link": "^2.0",
+        "drupal/layout_builder_restrictions": "^3.0",
+        "drupal/lb_plus": "3.6.13",
+        "drupal/linkit": "^7.0",
+        "drupal/media_acquiadam": "^2.1",
+        "drupal/memcache": "^2.8",
+        "drupal/menu_item_extras": "^3.1",
+        "drupal/migrate_tools": "^6.1",
+        "drupal/moderation_dashboard": "^3.1",
+        "drupal/moderation_sidebar": "^1.4",
+        "drupal/msqrole": "^1.0",
+        "drupal/navigation_plus": "2.3.10",
+        "drupal/node_revision_delete": "^2.1",
+        "drupal/openai": "^1.0@beta",
+        "drupal/page_manager": "^4.1",
+        "drupal/panels": "^4.10",
+        "drupal/password_policy": "^4.0",
+        "drupal/path_redirect_import": "^2.0",
+        "drupal/pathauto": "^1.15",
+        "drupal/poll": "^2.0@alpha",
+        "drupal/purge": "^3.7",
+        "drupal/recaptcha": "^3",
+        "drupal/redirect": "^1.13",
+        "drupal/reroute_email": "^2.3@RC",
+        "drupal/responsive_preview": "^2.1",
+        "drupal/samlauth": "^3.4",
+        "drupal/scheduler": "2.x-dev@dev",
+        "drupal/scheduler_content_moderation_integration": "^3.0",
+        "drupal/schema_metatag": "^3.0",
+        "drupal/search_api": "^1.41",
+        "drupal/search_api_autocomplete": "^1.12",
+        "drupal/search_api_exclude_entity": "^3.0",
+        "drupal/search_api_solr": "^4.4",
+        "drupal/searchstax": "^1.12",
+        "drupal/seckit": "^2",
+        "drupal/section_library": "^2.0",
+        "drupal/shield": "^1",
+        "drupal/silktide": "^11.2.5",
+        "drupal/simple_sitemap": "^4.1",
+        "drupal/simplesamlphp_auth": "^4.1",
+        "drupal/siteimprove": "^3.0",
+        "drupal/smart_date": "^4.3",
+        "drupal/smart_trim": "^2.0",
+        "drupal/social_media_links": "^2.7",
+        "drupal/tempstore_plus": "1.0.5",
+        "drupal/time_range": "^9.0",
+        "drupal/twig_events": "1.0.1",
+        "drupal/twig_tweak": "^3.4",
+        "drupal/upgrade_status": "^4.3",
+        "drupal/username_enumeration_prevention": "^1.2",
+        "drupal/uswds": "3.3.1",
+        "drupal/vwo": "^2.1",
+        "drupal/webform": "^6.3",
+        "drupal/workbench_email": "^3.0",
+        "drupalrjsfeditor/drupal-rjsf--editor": "^1.0@alpha",
+        "drush/drush": "^13",
+        "ergebnis/composer-normalize": "^2.9",
+        "geocoder-php/google-maps-provider": "^4.6",
+        "mglaman/composer-drupal-lenient": "^1.0",
+        "phpspec/prophecy-phpunit": "^2.0",
+        "politsin/jquery-ui-touch-punch": "^1.0",
+        "wikimedia/composer-merge-plugin": "^2.0"
+    },
+    "config": {
+        "process-timeout": 0,
+        "sort-packages": true,
+        "allow-plugins": {
+            "acquia/blt": true,
+            "acquia/drupal-recommended-settings": true,
+            "composer/installers": true,
+            "cweagans/composer-patches": true,
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "drupal/console-extend-plugin": true,
+            "drupal/core-composer-scaffold": true,
+            "drupal/core-project-message": true,
+            "ergebnis/composer-normalize": true,
+            "mglaman/composer-drupal-lenient": true,
+            "php-http/discovery": true,
+            "phpstan/extension-installer": true,
+            "simplesamlphp/composer-module-installer": true,
+            "simplesamlphp/composer-xmlprovider-installer": true,
+            "tbachert/spi": true,
+            "wikimedia/composer-merge-plugin": true,
+            "symfony/runtime": true
+        }
+    },
+    "extra": {
+        "composer-exit-on-patch-failure": true,
+        "drupal-scaffold": {
+            "allowed-packages": [
+                "drupal/core"
+            ],
+            "file-mapping": {
+                "[web-root]/.htaccess": false,
+                "[web-root]/robots.txt": false
+            },
+            "gitignore": true,
+            "locations": {
+                "web-root": "docroot/"
+            },
+            "excludes": [
+                ".htaccess"
+            ]
+        },
+        "enable-patching": true,
+        "installer-paths": {
+            "docroot/core": [
+                "type:drupal-core"
+            ],
+            "docroot/libraries/{$name}": [
+                "type:drupal-library",
+                "type:bower-asset",
+                "type:npm-asset"
+            ],
+            "docroot/modules/contrib/{$name}": [
+                "type:drupal-module"
+            ],
+            "docroot/profiles/contrib/{$name}": [
+                "type:drupal-profile"
+            ],
+            "docroot/themes/contrib/{$name}": [
+                "type:drupal-theme"
+            ],
+            "drush/Commands/contrib/{$name}": [
+                "type:drupal-drush"
+            ]
+        },
+        "installer-types": [
+            "bower-asset",
+            "npm-asset"
+        ],
+        "patchLevel": {
+            "drupal/core": "-p2"
+        },
+        "patches": {
+            "drupal/gtranslate": {
+                "#3375925": "https://www.drupal.org/files/issues/2026-05-18/gtranslate-3375925-update-default-config-11.patch",
+                "Float widget - UI update": "patches/gtranslate-float-widget-js-ui-change.patch"
+            },
+            "acquia/cohesion": {
+                "Error: Attempt to modify property 'styles' on array": "https://gist.githubusercontent.com/panshulK/86e53ac29386142b4204ab885018b36c/raw/c05e9c959cd8102534ccc1923809f90bc735785c/site-studio-updated-style.patch"
+            },
+            "drupal/acquia_cms_article": {
+                "Temporary: Remove problematic update hook code since we no longer have those fields": "patches/acquia_cms_article-update-8004-8005-remove.patch"
+            },
+            "drupal/default_content": {
+                "2698425 - Duplicate content issues in default content": "https://www.drupal.org/files/issues/2024-08-30/2698425-do-not-re-import-existing-entities--acquia-starter-kit--2-0-0alpha3-2024-08-30.patch"
+            },
+            "drupal/focal_point": {
+                "Skip focal point effects for Acquia DAM cloud-hosted assets": "patches/focal_point-skip-acquia-dam.patch"
+            },
+            "drupal/crop": {
+                "Skip derivative flush for Acquia DAM cloud-hosted assets": "patches/crop-skip-derivative-flush-for-dam.patch"
+            },
+            "drupal/jsonrpc": {
+                "Enable session based authentication for jsonrpc routes": "patches/jsonrpc-session-based-auth.patch"
+            },
+            "drupal/search_api_solr": {
+                "Add hash as queryable property to solr index": "patches/search_api_solr-add-hash-field.patch"
+            },
+            "drupal/samlauth": {
+                "Add try catch to user presave": "patches/samlauth-add-try-catch-to-user-presave.patch"
+            },
+            "drupal/media_acquiadam": {
+                "Add css for pagination buttons": "patches/media-acquiadam-pagination-issue.patch"
+            },
+            "drupal/acquia_dam": {
+                "Drush update assets fix for 400: Search syntax error": "patches/contrib/acquia_dam/update-assets-error.patch",
+                "Focal point on DAM assets: honour the focal point for both focal_point_crop and focal_point_scale_and_crop, emit Widen's scaling keep region instead of a native-resolution anchor window, fix the .png crop-URI mismatch, and fall back to a centre crop instead of serving the full uncropped asset": "patches/contrib/acquia_dam/focal-point-crop-uri-extension.patch"
+            },
+            "drupal/core": {
+                "#3285721 - PHP8.1 deprecation ": "https://www.drupal.org/files/issues/2022-07-07/3294680-2.patch"
+            },
+            "drupal/webform_mautic": {
+                "Deprecated function: Creation of dynamic property": "patches/deprecated-function-webform-mautic.patch"
+            }
+        },
+        "patches-ignore": {
+            "drupal/acquia_cms_search": {
+                "drupal/search_api": {
+                    "3151796 - Problems when executing Search API tasks during install, updates": "https://www.drupal.org/files/issues/2022-11-04/search_api-3151796-division-by-zero-error-7.patch",
+                    "3236696 - Call to a member function preExecute() on null in SearchApiTagCache->alterCacheMetadata()": "https://www.drupal.org/files/issues/2022-08-02/3236696-5.patch"
+                }
+            }
+        },
+        "merge-plugin": {
+            "include": [
+                "docroot/modules/contrib/webform/composer.libraries.json"
+            ],
+            "ignore-duplicates": true
+        }
+    },
+    "repositories": [
+        {
+            "type": "composer",
+            "url": "https://packages.drupal.org/8"
+        },
+        {
+            "type": "package",
+            "package": {
+                "name": "drupalrjsfeditor/drupal-rjsf--editor",
+                "version": "1.0.0-alpha.40",
+                "dist": {
+                    "type": "tar",
+                    "url": "https://registry.npmjs.org/@drupal-rjsf/editor/-/editor-1.0.0-alpha.40.tgz"
+                },
+                "type": "drupal-library"
+            }
+        },
+        {
+            "type": "package",
+            "package": {
+                "name": "accessible360/accessible-slick",
+                "version": "1.0.1",
+                "type": "drupal-library",
+                "dist": {
+                    "type": "zip",
+                    "url": "https://github.com/Accessible360/accessible-slick/archive/master.zip"
+                }
+            }
+        },
+        {
+            "type": "package",
+            "package": {
+                "name": "shave/shave",
+                "version": "4.0.0",
+                "type": "drupal-library",
+                "dist": {
+                    "type": "zip",
+                    "url": "https://github.com/yowainwright/shave/archive/refs/tags/4.0.0.zip"
+                }
+            }
+        }
+    ],
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "scripts": {
+        "list-tickets": "bash ./scripts/local/list-tickets.sh",
+        "list-tickets:tostage": "bash ./scripts/local/list-tickets.sh develop staging",
+        "list-tickets:toprod": "bash ./scripts/local/list-tickets.sh staging main",
+        "xdebug-toggle": "bash ./scripts/local/xdebug-toggle.sh",
+        "uli": "drush uli -l local.mecknc.gov",
+        "frontend-build": [
+            "./scripts/build-theme.sh"
+        ],
+        "post-install-cmd-": [
+            "@frontend-build"
+        ]
+    },
+    "require-dev": {
+        "drupal/core-dev": "11.4.13",
+        "mglaman/drupal-check": "^1.4"
+    }
+}

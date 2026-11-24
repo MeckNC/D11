@@ -1,0 +1,6 @@
+name: 'Ravnur HLS test'
+type: module
+description: 'TEST ONLY. Compares the current Ravnur (MeckTV) embed with a native HLS player (hls.js) side by side at /ravnur-hls-test. No blocks, fields, entity or media types. Uninstall after testing.'
+package: 'Mecklenburg Components'
+core_version_requirement: ^10.3 || ^11
+version: '1.0.0'

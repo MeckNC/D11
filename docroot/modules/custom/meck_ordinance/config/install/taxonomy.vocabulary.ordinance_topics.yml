@@ -1,0 +1,8 @@
+langcode: en
+status: true
+dependencies: {}
+name: Ordinance topics
+vid: ordinance_topics
+description: Topics for ordinances. Used by the ordinance list filter.
+weight: 0
+new_revision: false

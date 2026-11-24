@@ -1,0 +1,25 @@
+services:
+  league_schedule.storage:
+    class: Drupal\league_schedule\LeagueStorage
+    arguments: ['@database', '@current_user', '@datetime.time', '@cache_tags.invalidator', '@park_rec_athletics.lists']
+  league_schedule.scheduler:
+    class: Drupal\league_schedule\Scheduler
+    arguments: ['@database', '@module_handler', '@park_rec_athletics.lists']
+  league_schedule.standings:
+    class: Drupal\league_schedule\Standings
+  league_schedule.access:
+    class: Drupal\league_schedule\LeagueAccess
+    arguments: ['@current_user', '@park_rec_athletics.scorekeeper_access', '@module_handler']
+  league_schedule.renderer:
+    class: Drupal\league_schedule\LeagueRenderer
+    arguments: ['@league_schedule.storage', '@league_schedule.standings', '@park_rec_athletics.lists', '@date.formatter', '@current_user', '@entity_type.manager']
+  league_schedule.league_converter:
+    class: Drupal\league_schedule\Routing\LeagueParamConverter
+    arguments: ['@league_schedule.storage']
+    tags:
+      - { name: paramconverter }
+  # 1.2.5 / 1.2.6: per-placement HTML ids in Layout Builder.
+  league_schedule.instance_id_subscriber:
+    class: Drupal\league_schedule\EventSubscriber\InstanceIdSubscriber
+    tags:
+      - { name: event_subscriber }

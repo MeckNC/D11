@@ -1,0 +1,26 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall hooks for the mecklenburg install profile.
+ */
+
+use Drupal\user\Entity\User;
+
+/**
+ * Implements hook_install().
+ *
+ * Perform actions to set up the site for this profile.
+ *
+ * @see system_install()
+ */
+function mecklenburg_install() {
+  // Assign user 1 the "administrator" role.
+  $user = User::load(1);
+  $user->roles[] = 'administrator';
+  $user->save();
+
+  // @TODO is there a better way to do this?
+  \Drupal::configFactory()->getEditable('system.site')->set('uuid', '28bf4311-cff7-4e17-9bea-5f4bc80b393f');
+}
+

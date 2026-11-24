@@ -1,0 +1,12 @@
+services:
+  staff_directory.layout_builder_preview:
+    class: Drupal\staff_directory\EventSubscriber\LayoutBuilderPreviewSubscriber
+    tags:
+      - { name: event_subscriber }
+  # Used by the Media Library dialog (core media_library) to return the
+  # chosen photo to the block form. Only called when media_library is on.
+  staff_directory.media_library_opener:
+    class: Drupal\staff_directory\StaffDirectoryMediaOpener
+    arguments: []
+    tags:
+      - { name: media_library.opener }

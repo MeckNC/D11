@@ -1,0 +1,9 @@
+services:
+  interactive_timeline.layout_builder_preview:
+    class: Drupal\interactive_timeline\EventSubscriber\LayoutBuilderPreviewSubscriber
+    tags:
+      - { name: event_subscriber }
+  interactive_timeline.dam_browser_route_subscriber:
+    class: Drupal\interactive_timeline\Routing\DamBrowserRouteSubscriber
+    tags:
+      - { name: event_subscriber }

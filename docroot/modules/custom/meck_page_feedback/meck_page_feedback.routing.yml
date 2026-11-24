@@ -1,0 +1,67 @@
+meck_page_feedback.submit:
+  path: '/meck-page-feedback/submit'
+  defaults:
+    _controller: '\Drupal\meck_page_feedback\Controller\SubmitController::submit'
+  methods: [POST]
+  requirements:
+    # Anyone can send feedback. Signed-in users (who have a session) must send
+    # the X-CSRF-Token header from /session/token, like core REST.
+    _access: 'TRUE'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    no_cache: TRUE
+
+meck_page_feedback.report:
+  path: '/admin/reports/page-feedback'
+  defaults:
+    _controller: '\Drupal\meck_page_feedback\Controller\ReportController::report'
+    _title: 'Page feedback report'
+  requirements:
+    _permission: 'view page feedback'
+  options:
+    _admin_route: TRUE
+
+meck_page_feedback.export:
+  path: '/admin/reports/page-feedback/export'
+  defaults:
+    _controller: '\Drupal\meck_page_feedback\Controller\ReportController::export'
+  requirements:
+    _permission: 'view page feedback'
+  options:
+    _admin_route: TRUE
+    no_cache: TRUE
+
+meck_page_feedback.export_pages:
+  path: '/admin/reports/page-feedback/export-pages'
+  defaults:
+    _controller: '\Drupal\meck_page_feedback\Controller\ReportController::exportPages'
+  requirements:
+    _permission: 'view page feedback'
+  options:
+    _admin_route: TRUE
+    no_cache: TRUE
+
+meck_page_feedback.node:
+  path: '/node/{node}/feedback'
+  defaults:
+    _controller: '\Drupal\meck_page_feedback\Controller\NodeFeedbackController::page'
+    _title_callback: '\Drupal\meck_page_feedback\Controller\NodeFeedbackController::title'
+  requirements:
+    _permission: 'view page feedback'
+    _entity_access: 'node.view'
+    node: \d+
+  options:
+    _admin_route: TRUE
+    parameters:
+      node:
+        type: entity:node
+
+meck_page_feedback.settings:
+  path: '/admin/config/content/page-feedback'
+  defaults:
+    _form: '\Drupal\meck_page_feedback\Form\SettingsForm'
+    _title: 'Page feedback'
+  requirements:
+    _permission: 'administer page feedback'
+  options:
+    _admin_route: TRUE

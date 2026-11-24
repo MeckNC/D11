@@ -1,0 +1,42 @@
+# Icons for the Meck tools in Layout Builder Plus's editing toolbar.
+meck_layouts:
+  enabled: true
+  label: 'Meck Layouts'
+  description: 'Icons for the Meck Layouts editing tools.'
+  version: 2.0.0
+  license:
+    name: GPL2-or-later
+    url: https://www.drupal.org/about/licensing
+    gpl-compatible: true
+  extractor: svg
+  config:
+    sources:
+      - assets/icons/*.svg
+  settings:
+    size:
+      title: 'Size'
+      description: 'Icon size.'
+      type: 'integer'
+      default: 20
+    class:
+      title: 'Class'
+      description: 'Icon class.'
+      type: 'string'
+      default: ''
+  template: >
+    <svg
+      {{ attributes
+          .setAttribute('viewBox', attributes.viewBox|default('0 0 24 24'))
+          .setAttribute('class', class)
+          .setAttribute('width', size|default('20'))
+          .setAttribute('height', size|default('20'))
+          .setAttribute('fill', 'none')
+          .setAttribute('stroke', 'currentColor')
+          .setAttribute('stroke-width', '2')
+          .setAttribute('stroke-linecap', 'round')
+          .setAttribute('stroke-linejoin', 'round')
+          .setAttribute('aria-hidden', 'true')
+      }}
+    >
+      {{ content }}
+    </svg>

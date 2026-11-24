@@ -1,0 +1,62 @@
+.icon-with-list {
+  border-radius: px-to-rem(8);
+
+  @include at-media(desktop) {
+    border: px-to-rem(2) solid $meckco-border-color-gray;
+  }
+  &--content {
+    height: 100%;
+  }
+
+  &__card {
+    height: 100%;
+    @include at-media(desktop) {
+      padding: px-to-rem(48) px-to-rem(24);
+    }
+
+    &-icon {
+      text-align: center;
+
+      @include hide-on-mobile;
+
+      &.meckco-highlight {
+        @include highlight-below($width: 80%, $height: 3px, $gap: px-to-rem(28));
+
+        &:before {
+          width: px-to-rem(126);
+          border-radius: px-to-rem(12);
+          margin-top: px-to-rem(18);
+        }
+      }
+
+      svg {
+        width: px-to-rem(86);
+        height: px-to-rem(60);
+      }
+    }
+
+    &-body {
+      @include at-media(desktop) {
+        padding-top: px-to-rem(16);
+      }
+      @include at-media-max(desktop) {
+        .usa-accordion__heading {
+          font-family: family('body');
+        }
+      }
+    }
+
+    .usa-accordion__content {
+      @include at-media(desktop) {
+        padding: px-to-rem(8) 0 0 0;
+        ul.usa-list > li {
+          margin-top: px-to-rem(16);
+        }
+      }
+
+      .usa-link {
+        font-size: size('body', '2xs');
+      }
+    }
+  }
+}

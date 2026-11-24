@@ -1,0 +1,106 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.320
+Hi there.
+
+2
+00:00:01.520 --> 00:00:03.449
+In the next couple of minutes,
+
+3
+00:00:03.449 --> 00:00:07.500
+I'll show you how county sites choose
+their Font Awesome icons,
+
+4
+00:00:07.500 --> 00:00:09.258
+and how editors pick one.
+
+5
+00:00:09.458 --> 00:00:15.110
+The list lives on www, under Appearance,
+Font Awesome icons.
+
+6
+00:00:16.467 --> 00:00:21.439
+First, tick the icon styles sites may use,
+like Solid and Regular.
+
+7
+00:00:21.639 --> 00:00:24.385
+Each style shows how many icons it has.
+
+8
+00:00:25.733 --> 00:00:27.272
+Next, the icons.
+
+9
+00:00:27.472 --> 00:00:31.032
+Search all of Font Awesome, and press an
+icon to add it,
+
+10
+00:00:31.032 --> 00:00:33.280
+or press it again to take it off.
+
+11
+00:00:33.480 --> 00:00:36.247
+The names box below follows your picks.
+
+12
+00:00:37.600 --> 00:00:38.671
+Save the list.
+
+13
+00:00:38.871 --> 00:00:44.847
+Every other county site reads it from www
+on its own, within about ten minutes.
+
+14
+00:00:45.047 --> 00:00:47.384
+There's no key or password involved.
+
+15
+00:00:48.733 --> 00:00:55.060
+On any other site, the same page is
+read-only and shows www's list.
+
+16
+00:00:55.260 --> 00:00:59.711
+If you can't wait, press Check www now to
+read it right away.
+
+17
+00:01:01.067 --> 00:01:07.878
+Now, in a component like CTA cards, the
+icon picker shows only the allowed icons.
+
+18
+00:01:08.078 --> 00:01:11.220
+Type to find one, click it, and pick a
+style.
+
+19
+00:01:11.420 --> 00:01:14.867
+Icons are decorative, so screen readers
+skip them.
+
+20
+00:01:16.200 --> 00:01:18.620
+Save the block, and check the page.
+
+21
+00:01:18.820 --> 00:01:21.889
+The icon comes from the county's own font
+files,
+
+22
+00:01:21.889 --> 00:01:24.916
+and it only loads on pages that show an
+icon.
+
+23
+00:01:25.116 --> 00:01:25.688
+That's it.
+

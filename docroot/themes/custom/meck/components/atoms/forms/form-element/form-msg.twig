@@ -1,0 +1,7 @@
+<span class="{{error? 'usa-error-message'}} {{ hint? 'usa-hint'}} {{ maxLength? 'usa-character-count__message' }}" id="{{ id }}" {{ maxLength? 'aria-live="polite"' }}>
+  {% if maxLength %}
+    You can enter up to {{ maxLength}} characters
+  {% else %}
+    {{ text }}
+  {% endif %}
+</span>

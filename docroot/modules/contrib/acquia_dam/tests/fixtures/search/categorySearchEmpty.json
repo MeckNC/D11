@@ -1,0 +1,17 @@
+{
+  "query": "cat:(Testing) ft:(audio)",
+  "sort": "-created_date",
+  "query_explained": "Category: Testing",
+  "sort_explained": "Created date (descending)",
+  "scroll_id": null,
+  "scroll_timeout": null,
+  "query_syntax_ok": true,
+  "include_archived": false,
+  "include_deleted": false,
+  "facets": null,
+  "item_type": "asset",
+  "total_count": 1,
+  "offset": 0,
+  "limit": 100,
+  "items": []
+}
