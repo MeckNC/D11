@@ -7,27 +7,23 @@ meck_regions.region_controller_getRegion:
   requirements:
     _access: 'TRUE'
 
-meck_regions.meck_components:
-  path: '/admin/config/meck-components'
+meck_regions.social_links:
+  path: '/admin/appearance/meck-social'
   defaults:
-    _controller: '\Drupal\system\Controller\SystemController::systemAdminMenuBlockPage'
-    _title: 'Meck Components'
+    _form: '\Drupal\meck_regions\Form\SocialLinksForm'
+    _title: 'Meck Social'
   requirements:
     _permission: 'administer meck social links'
-    _custom_access: '\Drupal\meck_regions\CountySite::access'
   options:
     _admin_route: TRUE
 
-meck_regions.social_links:
+meck_regions.social_links_legacy:
   path: '/admin/config/meck-components/social-links'
   defaults:
-    _form: '\Drupal\meck_regions\Form\SocialLinksForm'
-    _title: 'Social links'
+    _controller: '\Drupal\meck_regions\Controller\RegionsSettingsRedirect::redirectToSocial'
   requirements:
     _permission: 'administer meck social links'
-    _custom_access: '\Drupal\meck_regions\CountySite::access'
-  options:
-    _admin_route: TRUE
+  methods: [GET]
 
 meck_regions.event_category_colors:
   path: '/admin/appearance/meck-event-category-colors'
