@@ -3,5 +3,5 @@ type: module
 description: 'One admin page (Configuration > Meck Components > Keys and settings) where any Meck component keeps its keys and site settings. Values live in the database key/value store, never in exported configuration, code or the repository. Saved keys are never shown again: the page only says Set or Not set.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.0.0'
+version: '1.1.0'
 configure: meck_keys.settings

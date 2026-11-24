@@ -8,6 +8,7 @@ use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Config\ConfigFactoryOverrideInterface;
 use Drupal\Core\Config\StorageInterface;
 use Drupal\Core\KeyValueStore\KeyValueFactoryInterface;
+use Drupal\Core\Site\Settings;
 use Drupal\meck_keys\KeyStore;
 use Drupal\meck_search_suggest\Env;
 use Drupal\meck_search_suggest\SuggestSettings;
@@ -25,6 +26,8 @@ use Drupal\meck_search_suggest\SuggestSettings;
  * The value is read straight from the meck_keys key/value collection
  * (KeyStore::COLLECTION): meck_keys.store depends on extension.list.module,
  * which depends on config.factory, so a config override cannot use it.
+ * 1.0.2: like KeyStore::get() (meck_keys 1.1.0), a value in
+ * $settings['meck_keys'] (the environment's secrets.settings.php) wins.
  */
 final class TrackingOverride implements ConfigFactoryOverrideInterface {
 
@@ -49,7 +52,11 @@ final class TrackingOverride implements ConfigFactoryOverrideInterface {
   protected function trackingKey(): ?string {
     if ($this->key === FALSE) {
       try {
-        $value = $this->keyValueFactory->get(KeyStore::COLLECTION)->get(SuggestSettings::id('tracking_key', $this->env->suffix()));
+        $id = SuggestSettings::id('tracking_key', $this->env->suffix());
+        $environment = Settings::get(KeyStore::SETTINGS_KEY, []);
+        $value = is_array($environment) && is_string($environment[$id] ?? NULL) && trim($environment[$id]) !== ''
+          ? $environment[$id]
+          : $this->keyValueFactory->get(KeyStore::COLLECTION)->get($id);
         $this->key = is_string($value) && trim($value) !== '' ? trim($value) : NULL;
       }
       catch (\Throwable) {
