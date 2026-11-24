@@ -24,7 +24,7 @@ extlink_exclude_noreferrer: ''
 extlink_class: ext
 extlink_label: '(link is external)'
 extlink_img_class: false
-extlink_css_exclude: '.meckco-social-media-links-item, .usa-button '
+extlink_css_exclude: '.meckco-social-media-links-item, .usa-button, .meck-social'
 extlink_css_include: ''
 extlink_css_explicit: ''
 extlink_mailto_class: '0'
