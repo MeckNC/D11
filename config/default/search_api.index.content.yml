@@ -33,7 +33,6 @@ dependencies:
     - field.storage.taxonomy_term.field_image
     - search_api.server.searchstax_studio_stage_server
   module:
-    - ''
     - file
     - meck_search
     - media
