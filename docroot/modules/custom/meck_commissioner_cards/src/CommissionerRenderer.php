@@ -74,7 +74,9 @@ final class CommissionerRenderer {
     $link = NULL;
     $href = $card['link'] !== '' ? LinkField::safe($card['link']) : NULL;
     if ($href !== NULL) {
-      $extra = LinkField::attributes($href);
+      // County sites (*.mecknc.gov) open in the same tab, as the site's
+      // external link settings treat them as internal.
+      $extra = static::isCounty($href) ? ['attributes' => [], 'suffix' => ''] : LinkField::attributes($href);
       $link = [
         'href' => static::href($href),
         'target' => $extra['attributes']['target'] ?? NULL,
@@ -109,6 +111,14 @@ final class CommissionerRenderer {
   public static function icon(string $name): Markup|string {
     $markup = class_exists(Icon::class) ? Icon::markup($name, 'solid') : '';
     return $markup !== '' ? Markup::create($markup) : '';
+  }
+
+  /**
+   * TRUE for links to mecknc.gov or any of its subdomains.
+   */
+  public static function isCounty(string $href): bool {
+    $host = strtolower((string) parse_url($href, PHP_URL_HOST));
+    return $host === 'mecknc.gov' || str_ends_with($host, '.mecknc.gov');
   }
 
   /**
