@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.53
+
+- Phones: the header search button is gone. The site search (with suggestions) sits at the top of the menu in place of the "Filter menu" box, without the popular-search capsules.
+- Phones: "Languages and accessibility" is a full-width button (icon, then text) above that search; the header icon is hidden on phones.
+- The header accessibility icon's screen reader text is now "Languages and accessibility".
+
 ## 1.0.52
 
 - Search results: the result styles (divider, title link color and size) now apply; the rows have no views-row class.
