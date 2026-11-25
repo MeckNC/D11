@@ -12,6 +12,11 @@ function admin_theme_fixes_library_info_alter(&$libraries, $extension) {
     $libraries['gin_lb_form']['dependencies'][] = 'admin_theme_fixes/fixes';
   }
 
+  if ($extension === 'acquia_dam' && isset($libraries['media_library.style'])) {
+    // Keep the media dialog's button bar visible on phones.
+    $libraries['media_library.style']['dependencies'][] = 'admin_theme_fixes/dam_media_library';
+  }
+
   if ($extension === 'entity_browser') {
     // Clicking the "Remove" or "Edit" buttons in the media browser doesn't
     // trigger the event that makes Quick Edit display the "Save" button.

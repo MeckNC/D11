@@ -17,3 +17,9 @@ browser.styling:
   dependencies:
     - core/internal.backbone
     - core/jquery
+
+dam_media_library:
+  version: VERSION
+  css:
+    theme:
+      css/dam-media-library.css: { weight: 100 }
