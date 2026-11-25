@@ -22,7 +22,6 @@ module:
   admin_theme_fixes: 0
   admin_toolbar: 0
   admin_toolbar_tools: 0
-  aggregator: 0
   ai: 0
   ai_ckeditor: 0
   allowed_formats: 0
@@ -50,7 +49,6 @@ module:
   content_moderation: 0
   contextual: 0
   crop: 0
-  ctools: 0
   data_stat_cards: 0
   date_augmenter: 0
   datetime: 0
@@ -65,11 +63,8 @@ module:
   easy_breadcrumb: 0
   editor: 0
   editoria11y: 0
-  embed: 0
   entity_browser: 0
   entity_clone: 0
-  entity_embed: 0
-  entity_reference_revisions: 0
   facets: 0
   facets_pretty_paths: 0
   fallback_formatter: 0
@@ -91,7 +86,6 @@ module:
   gin_login: 0
   gin_toolbar: 0
   google_tag: 0
-  gtranslate: 0
   hal: 0
   history: 0
   holiday_schedule: 0
@@ -195,8 +189,6 @@ module:
   office_hours_card: 0
   options: 0
   page_cache: 0
-  page_manager: 0
-  panels: 0
   park_rec_athletics: 0
   password_policy_character_types: 0
   password_policy_length: 0
