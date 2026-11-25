@@ -7,7 +7,6 @@ dependencies:
     - core.entity_view_display.node.service.full
     - filter.format.filtered_html
     - filter.format.simple
-    - node.type.event
     - node.type.facility
     - node.type.news
     - node.type.page
@@ -100,7 +99,6 @@ permissions:
   - 'mark as hidden in editoria11y'
   - 'rebuild node access permissions'
   - 'revert all revisions'
-  - 'revert event revisions'
   - 'revert facility revisions'
   - 'revert news revisions'
   - 'revert page revisions'
@@ -127,7 +125,6 @@ permissions:
   - 'view any moderation dashboard'
   - 'view any unpublished content'
   - 'view editoria11y checker'
-  - 'view event revisions'
   - 'view latest version'
   - 'view news revisions'
   - 'view own unpublished content'
