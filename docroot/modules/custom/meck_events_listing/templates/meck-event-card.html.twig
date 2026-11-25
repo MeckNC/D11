@@ -17,6 +17,7 @@
  */
 #}
 <article class="event-card{{ card.image ? ' event-card--has-image' }}">
+  <div class="event-card__band" aria-hidden="true"></div>
   {% if card.image %}
     <div class="event-card__image"><img src="{{ card.image.src }}" alt="{{ card.image.alt }}" loading="lazy" decoding="async"{% if card.image.width %} width="{{ card.image.width }}"{% endif %}{% if card.image.height %} height="{{ card.image.height }}"{% endif %}></div>
   {% endif %}

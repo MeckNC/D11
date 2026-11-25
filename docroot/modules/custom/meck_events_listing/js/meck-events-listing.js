@@ -180,6 +180,9 @@
 
   Listing.prototype.card = function (ev, level) {
     var art = el('article', 'event-card' + (ev.image ? ' event-card--has-image' : ''));
+    var band = el('div', 'event-card__band');
+    band.setAttribute('aria-hidden', 'true');
+    art.appendChild(band);
     if (ev.image && ev.image.src) {
       // Existing Image field; alt is the media's alt text ('' = decorative).
       var fig = el('div', 'event-card__image');

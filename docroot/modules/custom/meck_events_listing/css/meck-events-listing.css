@@ -144,8 +144,6 @@
   min-height: 17rem;
   overflow: hidden;
   border: 2px solid var(--card-accent);
-  /* Solid band across the top (Figma 32:7196). */
-  border-top-width: 0.75rem;
   border-radius: 12px;
   background: var(--mel-white);
   color: var(--card-accent);
@@ -560,4 +558,19 @@
 .meck-events-listing .event-card__location a {
   color: inherit;
   text-decoration: underline;
+}
+
+/* Solid band across the top (Figma Events, "Banner - option 5"). It holds
+   the attendance label once Events have one; until then it is empty. */
+.meck-events-listing .event-card__band {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex: 0 0 auto;
+  min-height: 2rem;
+  padding: 0.25rem 1rem;
+  background: var(--card-accent);
+  color: var(--mel-white, #fff);
+  font-weight: 700;
+  line-height: 1.2;
 }
