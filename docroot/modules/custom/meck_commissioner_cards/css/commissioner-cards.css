@@ -166,14 +166,18 @@
   background: var(--mcc-party);
 }
 
-/* Party and district row (stacks, without the divider, when narrow). */
+/* Party and district row. Each item stays on one line; when both do not
+   fit, the district moves to the next line. Every item has the divider on
+   its left, and the row's overflow clips the divider of whichever item
+   starts a line, so a divider only ever shows between two items. */
 .meck-cc__meta {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
-  margin: 0.875rem 0 0;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 0.5rem;
+  margin: 0.875rem 0 0 calc(-0.5rem - 1px);
   padding: 0;
+  overflow: hidden;
   list-style: none;
   font-size: 1rem;
 }
@@ -181,31 +185,11 @@
 .meck-cc__meta li {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
+  gap: 0.3125rem;
+  margin: 0 0 0 -1px;
+  padding: 0 0.5rem;
+  border-left: 1px solid #a9aeb1;
   white-space: nowrap;
-}
-
-@container (min-width: 13rem) {
-  .meck-cc__meta {
-    flex-direction: row;
-    align-items: center;
-    gap: 0;
-  }
-
-  .meck-cc__meta li {
-    gap: 0.375rem;
-    padding: 0 0.5rem;
-  }
-
-  .meck-cc__meta li:first-child {
-    padding-left: 0;
-  }
-
-  .meck-cc__meta li + li {
-    border-left: 1px solid #a9aeb1;
-  }
 }
 
 .meck-cc__badge {
@@ -213,8 +197,8 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
+  width: 1.875rem;
+  height: 1.875rem;
   border-radius: 50%;
   background: var(--mcc-party);
   color: #fff;
@@ -224,7 +208,7 @@
 .meck-cc__pin {
   display: inline-flex;
   color: var(--mcc-navy);
-  font-size: 1.125rem;
+  font-size: 1rem;
 }
 
 .meck-cc__text {
