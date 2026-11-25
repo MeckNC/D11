@@ -13,6 +13,7 @@ use Drupal\Core\Render\BubbleableMetadata;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Drupal\media\MediaInterface;
+use Drupal\meck_component_base\Element\MediaPicker;
 use Drupal\meck_hero\Element\MeckHeroMediaPicker;
 use Drupal\meck_hero\MeckHeroFocus;
 use Drupal\meck_hero\MeckHeroMedia;
@@ -123,7 +124,30 @@ final class MeckHeroBlock extends BlockBase {
 
     $bundles = MeckHeroMedia::imageBundles();
     $media = MeckHeroMedia::loadMedia((string) $c['media_uuid']);
-    if ($bundles && MeckHeroMediaPicker::available()) {
+    if ($bundles && MediaPicker::available()) {
+      // The Meck component image picker, opening on Acquia DAM (CLAUDE.md),
+      // with the photo focus controls under the picked photo.
+      $form['media'] = [
+        '#type' => 'meck_media_picker',
+        '#title' => new TranslatableMarkup('Photo'),
+        '#allowed_bundles' => $bundles,
+        '#media_kind' => 'image',
+        '#dam_default' => TRUE,
+        '#meck_media_picker' => TRUE,
+        '#mmp_extra' => MeckHeroFocus::class . '::pickerExtra',
+        '#mmp_changed' => MeckHeroFocus::class . '::pickerChanged',
+        '#default_value' => $media?->id(),
+        '#required' => TRUE,
+        '#mh_focus' => [
+          'x' => $c['focus_x'],
+          'y' => $c['focus_y'],
+          'mode' => $c['focus_mode'],
+        ],
+        '#description' => new TranslatableMarkup('A wide photo works best. The photo is cropped to fit each screen; set the photo focus so the people or subject stay in view.') . ' ' . MediaPicker::chooseHelp($bundles, TRUE),
+      ];
+    }
+    elseif ($bundles && MeckHeroMediaPicker::available()) {
+      // Older picker, only when meck_component_base's picker is missing.
       $form['media'] = [
         '#type' => 'meck_hero_media_picker',
         '#title' => new TranslatableMarkup('Photo'),
@@ -135,7 +159,6 @@ final class MeckHeroBlock extends BlockBase {
           'y' => $c['focus_y'],
           'mode' => $c['focus_mode'],
         ],
-        '#description' => new TranslatableMarkup('A wide photo works best. The photo is cropped to fit each screen; set the photo focus so the people or subject stay in view.'),
       ];
     }
     else {
