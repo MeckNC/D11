@@ -4,8 +4,6 @@ services:
     arguments:
       - '@entity_type.manager'
       - '@entity.repository'
-      - '@cache.default'
-      - '@language_manager'
   menu_item_extras.menu_link_content_helper:
     class: Drupal\menu_item_extras\Service\MenuLinkContentService
     arguments:

@@ -123,6 +123,17 @@ acquia_dam.asset_update_check_route:
       media:
         type: entity:media
 
+acquia_dam.asset_download:
+  path: '/acquia-dam/download-asset/{media}'
+  defaults:
+    _controller: '\Drupal\acquia_dam\Controller\DownloadAssetController::downloadAsset'
+  requirements:
+    _entity_access: 'media.update'
+  options:
+    parameters:
+      media:
+        type: entity:media
+
 acquia_dam.metadata_config:
   path: '/admin/config/acquia-dam/metadata'
   defaults:

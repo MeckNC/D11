@@ -6,12 +6,16 @@ namespace Drupal\Tests\acquia_dam\Kernel;
 
 use Drupal\acquia_dam\Entity\MediaSourceField;
 use Drupal\media\Entity\Media;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Test media edit form.
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class MediaEditFormTest extends AcquiaDamKernelTestBase {
 
   /**

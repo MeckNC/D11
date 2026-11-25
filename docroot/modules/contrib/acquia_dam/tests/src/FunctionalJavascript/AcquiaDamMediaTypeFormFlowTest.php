@@ -6,6 +6,7 @@ namespace Drupal\Tests\acquia_dam\FunctionalJavascript;
 
 use Drupal\Tests\ckeditor5\Traits\CKEditor5TestTrait;
 use Drupal\user\UserInterface;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -13,6 +14,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  *
  * @group acquia_dam_functional_javascript
  */
+#[Group('acquia_dam_functional_javascript')]
 #[RunTestsInSeparateProcesses]
 class AcquiaDamMediaTypeFormFlowTest extends AcquiaDamWebDriverTestBase {
 

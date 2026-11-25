@@ -8,6 +8,7 @@
 .envrc.local
 .composer-plugin.env
 .vscode/
+/node_modules
 
 # Ignoring IDE and local development settings.
 /.editorconfig

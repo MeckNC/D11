@@ -72,6 +72,13 @@ function acquia_dam_views_data(): array {
       'id' => 'standard',
     ],
   ];
+  $data['acquia_dam_assets']['dam_metadata'] = [
+    'title' => t('DAM Metadata Field'),
+    'help' => t('Display any metadata field from the DAM asset (description, keywords, alt text, etc.). Select the specific field in the field settings.'),
+    'field' => [
+      'id' => 'dam_metadata_field',
+    ],
+  ];
   $data['acquia_dam_assets']['thumbnail'] = [
     'title' => t('Thumbnail'),
     'help' => t('A thumbnail preview'),

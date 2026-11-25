@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\depcalc\Kernel;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\depcalc\DependencyStack;
 use Drupal\depcalc\DependentEntityWrapper;
 use Drupal\KernelTests\KernelTestBase;
@@ -17,6 +19,8 @@ use Drupal\Tests\node\Traits\NodeCreationTrait;
  *
  * @group depcalc
  */
+#[Group('depcalc')]
+#[RunTestsInSeparateProcesses]
 class EntityLanguageTest extends KernelTestBase {
 
   use ContentTypeCreationTrait;
@@ -75,7 +79,6 @@ class EntityLanguageTest extends KernelTestBase {
     $this->installConfig(['language', 'field', 'filter', 'node', 'system']);
 
     $this->installSchema('node', 'node_access');
-    $this->installSchema('system', 'sequences');
 
     $this->installEntitySchema('node_type');
     $this->installEntitySchema('node');

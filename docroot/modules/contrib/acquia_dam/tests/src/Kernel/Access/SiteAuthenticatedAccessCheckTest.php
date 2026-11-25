@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace Drupal\Tests\acquia_dam\Kernel\Access;
 
 use Drupal\Tests\acquia_dam\Kernel\AcquiaDamKernelTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests SiteAuthenticatedAccessCheck.
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class SiteAuthenticatedAccessCheckTest extends AcquiaDamKernelTestBase {
 
   /**

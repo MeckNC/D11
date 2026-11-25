@@ -2,8 +2,6 @@ uuid: cbb1c6b6-002c-4f00-aa2d-910c79033a6e
 langcode: en
 status: true
 dependencies: {  }
-_core:
-  default_config_hash: Y9NmnZHQq20ASSyTNA6JnwtWrJJiSajOehGDtmUFdM0
 name: medium
 label: 'Medium (220×220)'
 effects:

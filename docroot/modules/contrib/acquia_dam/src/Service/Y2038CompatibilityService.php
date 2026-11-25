@@ -21,7 +21,6 @@ class Y2038CompatibilityService {
 
   use StringTranslationTrait;
 
-
   /**
    * Constructs a Y2038CompatibilityService object.
    *
@@ -172,7 +171,8 @@ class Y2038CompatibilityService {
 
       $field_definition = $field_definitions[$drupal_field];
 
-      // Only collect timestamp fields (skip base fields - they're handled separately).
+      // Only collect timestamp fields (skip base fields -
+      // they're handled separately).
       if ($field_definition->getType() === 'timestamp' && !$field_definition->getFieldStorageDefinition()->isBaseField()) {
         $fields_need_update[] = $drupal_field;
       }
@@ -208,7 +208,6 @@ class Y2038CompatibilityService {
       $schema->changeField($table, $field, $field, $field_spec);
     }
   }
-
 
   /**
    * Displays a message about fields updated to BIGINT.

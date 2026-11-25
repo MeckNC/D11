@@ -207,6 +207,15 @@ class AcquiaDamEntityHooks {
         'title' => $this->t('Sync metadata'),
         'url' => Url::fromRoute('acquia_dam.metadata_sync', ['media' => $media_item->id()]),
       ];
+
+      // Only expose the "Download asset" operation when the media type is
+      // configured to download and sync assets locally.
+      if (!empty($media_item->getSource()->getConfiguration()['download_assets'])) {
+        $operations['download_asset'] = [
+          'title' => $this->t('Download asset'),
+          'url' => Url::fromRoute('acquia_dam.asset_download', ['media' => $media_item->id()]),
+        ];
+      }
     }
 
     return $operations;
@@ -257,6 +266,5 @@ class AcquiaDamEntityHooks {
     // Register bundle fields for this new media type.
     $this->bundleFieldMap->registerBundleFields();
   }
-
 
 }

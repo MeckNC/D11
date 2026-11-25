@@ -1,0 +1,8 @@
+acquia_dam_migration_tools.configuration:
+  path: '/admin/config/acquia-dam/drupal-to-dam-migration'
+  defaults:
+    _controller: '\Drupal\acquia_dam_migration_tools\Controller\MigrationController::openMigrationForm'
+    _title_callback: '\Drupal\acquia_dam_migration_tools\Controller\MigrationController::title'
+  requirements:
+    _permission: 'administer acquia_dam'
+    _custom_access: '\Drupal\acquia_dam\Controller\AuthenticationController::checkAccess'

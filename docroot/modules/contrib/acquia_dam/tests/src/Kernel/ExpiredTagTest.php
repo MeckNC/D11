@@ -10,6 +10,8 @@ use Drupal\Core\Config\FileStorage;
 use Drupal\entity_test\Entity\EntityTest;
 use Drupal\media\Entity\Media;
 use Drupal\Tests\field\Traits\EntityReferenceFieldCreationTrait;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\Request;
 
 // Workaround to support tests against both Drupal 10.1 and Drupal 11.0.
@@ -23,6 +25,8 @@ if (!trait_exists(EntityReferenceFieldCreationTrait::class)) {
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class ExpiredTagTest extends AcquiaDamKernelTestBase {
 
   use EntityReferenceFieldCreationTrait;

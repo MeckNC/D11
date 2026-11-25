@@ -6,23 +6,28 @@ namespace Drupal\acquia_dam\Hook;
 
 use Drupal\acquia_dam\AssetVersionResolver;
 use Drupal\acquia_dam\BundleFieldMapService;
+use Drupal\acquia_dam\Entity\ImageAltTextField;
 use Drupal\acquia_dam\Entity\ManagedFileField;
 use Drupal\acquia_dam\Entity\ManagedImageField;
 use Drupal\acquia_dam\Entity\MediaSourceField;
 use Drupal\acquia_dam\IntegrationLinkRegister;
+use Drupal\acquia_dam\ImageStyleHelper;
 use Drupal\acquia_dam\Plugin\Field\FieldType\AssetItem;
 use Drupal\acquia_dam\Plugin\media\Source\Asset;
 use Drupal\acquia_dam\Service\Y2038CompatibilityService;
+use Drupal\Component\Utility\Unicode;
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Config\Config;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Entity\Entity\EntityFormDisplay;
 use Drupal\Core\Entity\EntityFieldManagerInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\Core\Field\FieldDefinitionInterface;
+use Drupal\Core\Field\WidgetPluginManager;
 use Drupal\Core\File\FileSystemInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Logger\LoggerChannelInterface;
@@ -30,6 +35,7 @@ use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Url;
+use Drupal\file\FileUsage\FileUsageInterface;
 use Drupal\media\Entity\MediaType;
 use Drupal\media\MediaInterface;
 use Drupal\media\MediaTypeInterface;
@@ -72,6 +78,12 @@ class AcquiaDamMediaHooks {
    *   The bundle field map service.
    * @param \Drupal\acquia_dam\AssetVersionResolver $assetVersionResolver
    *   The asset version resolver.
+   * @param \Drupal\file\FileUsage\FileUsageInterface $fileUsage
+   *   The file usage service.
+   * @param \Drupal\Core\Field\WidgetPluginManager $fieldWidgetManager
+   *   The field widget manager.
+   * @param \Drupal\acquia_dam\ImageStyleHelper $imageStyleHelper
+   *   The image style helper service.
    */
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
@@ -87,6 +99,9 @@ class AcquiaDamMediaHooks {
     private readonly Y2038CompatibilityService $y2038Compatibility,
     private readonly BundleFieldMapService $bundleFieldMap,
     private readonly AssetVersionResolver $assetVersionResolver,
+    private readonly FileUsageInterface $fileUsage,
+    private readonly WidgetPluginManager $fieldWidgetManager,
+    private readonly ImageStyleHelper $imageStyleHelper,
   ) {}
 
   /**
@@ -102,12 +117,13 @@ class AcquiaDamMediaHooks {
 
     $media_type_id = $media_type->id();
     $source_configuration = $media_type->get('source_configuration');
-    $download_assets = $source_configuration['download_assets'];
+    $download_assets = $source_configuration['download_assets'] ?? FALSE;
 
     // Check if download_assets setting has changed for existing media types.
-    $download_assets_unchanged = property_exists($media_type, 'original')
-      && isset($media_type->get('original')->get('source_configuration')['download_assets'])
-      && $media_type->get('original')->get('source_configuration')['download_assets'] == $download_assets;
+    $original_media_type = $this->getOriginalMediaType($media_type);
+    $original_source_configuration = $original_media_type?->get('source_configuration') ?? [];
+    $download_assets_unchanged = isset($original_source_configuration['download_assets'])
+      && $original_source_configuration['download_assets'] == $download_assets;
 
     // Only update view modes if the download_assets setting has changed.
     if (!$download_assets_unchanged) {
@@ -181,9 +197,11 @@ class AcquiaDamMediaHooks {
     }
 
     $original_field_map = [];
-    if (!$media_type->isNew()) {
-      $original_field_map = $media_type->get('original')->getFieldMap();
+    if (!$media_type->isNew() && ($original_media_type = $this->getOriginalMediaType($media_type))) {
+      $original_field_map = $original_media_type->getFieldMap();
     }
+
+    $this->syncManagedImageFormDisplay($media_type);
 
     // Find timestamp fields that need BIGINT conversion (only changed
     // mappings).
@@ -210,6 +228,8 @@ class AcquiaDamMediaHooks {
     if (!$source instanceof Asset) {
       return;
     }
+
+    $this->capAltTextLength($media_entity);
 
     // Handle unavailable assets during presave.
     // When an asset is no longer available in Acquia DAM (deleted), we need to
@@ -246,6 +266,7 @@ class AcquiaDamMediaHooks {
     }
 
     $source->getLocalThumbnailUri(
+      $media_entity,
       $source_field_item->asset_id,
       $source_field_item->version_id,
       $source_field_item->external_id,
@@ -263,6 +284,169 @@ class AcquiaDamMediaHooks {
         ]);
       }
     }
+  }
+
+  /**
+   * Returns the unsaved original of a media type being updated.
+   *
+   * Drupal core renamed how the storage exposes the original entity: up to
+   * 11.1 it was a dynamic $entity->original property, from 11.2 onwards it is
+   * set with EntityInterface::setOriginal() and only readable through
+   * getOriginal() (the magic property access remains as a deprecated fallback).
+   * property_exists($entity, 'original') therefore returns FALSE on 11.2+ and
+   * must not be used to detect the original.
+   *
+   * @param \Drupal\media\MediaTypeInterface $media_type
+   *   The media type being saved.
+   *
+   * @return \Drupal\media\MediaTypeInterface|null
+   *   The original entity, or NULL when the entity is new or the original is
+   *   not available on this core version.
+   */
+  private function getOriginalMediaType(MediaTypeInterface $media_type): ?MediaTypeInterface {
+    if ($media_type->isNew()) {
+      return NULL;
+    }
+    if (method_exists($media_type, 'getOriginal')) {
+      $original = $media_type->getOriginal();
+      return $original instanceof MediaTypeInterface ? $original : NULL;
+    }
+    // Drupal 9.5 - 11.1: dynamic property set by ConfigEntityStorage.
+    return property_exists($media_type, 'original') || isset($media_type->original)
+      ? $media_type->get('original')
+      : NULL;
+  }
+
+  /**
+   * Syncs the managed image field widget on the default form display.
+   *
+   * The managed image field is a bundle field, so it has no Field UI form
+   * display entry and cannot be configured through the UI. Its form display
+   * state on the default form display is derived from two media type
+   * settings:
+   * - "Download and sync assets" disabled: the field never receives data, so
+   *   it is hidden.
+   * - Enabled and selected as the crop image field: mirror what crop's
+   *   hook_form_media_type_form_alter() does for configurable fields — set
+   *   the focal point widget.
+   *
+   * Any other combination (downloads enabled with crop targeting another
+   * field) leaves the form display untouched.
+   *
+   * Scope is deliberately limited to the default form display, matching the
+   * requirement's reference to "Manage Form Display". Custom form modes are
+   * intentionally NOT synced: widgets there remain whatever an administrator
+   * configured.
+   *
+   * @param \Drupal\media\MediaTypeInterface $media_type
+   *   The media type being saved.
+   */
+  private function syncManagedImageFormDisplay(MediaTypeInterface $media_type): void {
+    $source_configuration = $media_type->get('source_configuration');
+    $download_assets = (bool) ($source_configuration['download_assets'] ?? FALSE);
+    $crop_image_field = (string) $media_type->getThirdPartySetting('crop', 'image_field');
+
+    $field_definitions = $this->entityFieldManager->getFieldDefinitions('media', $media_type->id());
+    // Presence of the managed image field implies an image-derivative bundle:
+    // hook_entity_bundle_field_info() only defines it for those.
+    $managed_field_present = isset($field_definitions[ManagedImageField::MANAGED_IMAGE_FIELD_NAME]);
+
+    $widget_id = ManagedImageField::FOCAL_POINT_WIDGET_ID;
+    $apply_focal_point = $download_assets
+      && $managed_field_present
+      && $crop_image_field === ManagedImageField::MANAGED_IMAGE_FIELD_NAME
+      && $this->fieldWidgetManager->hasDefinition($widget_id);
+    $hide = !$download_assets && $managed_field_present;
+
+    if (!$apply_focal_point && !$hide) {
+      return;
+    }
+
+    $display = EntityFormDisplay::load("media.{$media_type->id()}.default");
+    if (!$display instanceof EntityFormDisplay) {
+      // Form displays are created lazily; a bundle that has never had its
+      // "Manage form display" page visited may not have one yet. Create the
+      // default so the widget can be applied.
+      if (!$apply_focal_point) {
+        // Hiding is pointless on a display that does not exist yet.
+        return;
+      }
+      $display = EntityFormDisplay::create([
+        'targetEntityType' => 'media',
+        'bundle' => $media_type->id(),
+        'mode' => 'default',
+        'status' => TRUE,
+      ]);
+    }
+
+    if ($apply_focal_point) {
+      $component = $display->getComponent(ManagedImageField::MANAGED_IMAGE_FIELD_NAME);
+      if (($component['type'] ?? NULL) === $widget_id) {
+        return;
+      }
+
+      $options = [];
+      if ($component !== NULL && isset($component['settings'])) {
+        $options['settings'] = $component['settings'];
+      }
+      // Place the on-site stored asset image at the top of the form display
+      // when it gets enabled.
+      $display->setComponent(ManagedImageField::MANAGED_IMAGE_FIELD_NAME, ['type' => $widget_id, 'weight' => 0] + $options);
+      $display->save();
+      $this->logger->info('The %widget widget has been applied to the %field field on the default media form display of %media_type.', [
+        '%widget' => $widget_id,
+        '%field' => ManagedImageField::MANAGED_IMAGE_FIELD_NAME,
+        '%media_type' => $media_type->id(),
+      ]);
+    }
+    elseif ($display->getComponent(ManagedImageField::MANAGED_IMAGE_FIELD_NAME) !== NULL) {
+      $display->removeComponent(ManagedImageField::MANAGED_IMAGE_FIELD_NAME);
+      $display->save();
+      $this->logger->info('The %field field has been hidden on the default media form display of %media_type because asset downloads are disabled.', [
+        '%field' => ManagedImageField::MANAGED_IMAGE_FIELD_NAME,
+        '%media_type' => $media_type->id(),
+      ]);
+    }
+  }
+
+  /**
+   * Keeps alt text within the field's length limit.
+   *
+   * Asset::transformMetadataForStorage() already caps values coming from DAM
+   * metadata mapping, but alt text can also be set from the CKEditor media
+   * dialog or programmatically, and those paths do not run entity validation.
+   * This is the last line of defence before the value reaches a varchar
+   * column, so it is what guarantees no SQLSTATE[22001] on save.
+   *
+   * The value is otherwise left exactly as given.
+   *
+   * @param \Drupal\media\MediaInterface $media_entity
+   *   The media entity being saved.
+   */
+  private function capAltTextLength(MediaInterface $media_entity): void {
+    $field_name = ImageAltTextField::IMAGE_ALT_TEXT_FIELD_NAME;
+    if (!$media_entity->hasField($field_name)) {
+      return;
+    }
+    $alt_field = $media_entity->get($field_name);
+    if ($alt_field->isEmpty()) {
+      return;
+    }
+
+    $max_length = (int) $media_entity->getFieldDefinition($field_name)
+      ->getSetting('max_length');
+    if ($max_length <= 0 || mb_strlen((string) $alt_field->value) <= $max_length) {
+      return;
+    }
+
+    $media_entity->set(
+      $field_name,
+      Unicode::truncate((string) $alt_field->value, $max_length, TRUE, TRUE)
+    );
+    $this->logger->warning('Alt text for media %media_id exceeded @max characters and was truncated. Shorten the mapped DAM metadata field to avoid losing text.', [
+      '%media_id' => $media_entity->id() ?? 'new',
+      '@max' => $max_length,
+    ]);
   }
 
   /**
@@ -322,9 +506,7 @@ class AcquiaDamMediaHooks {
     ]);
 
     if ($source->getDerivativeId() === 'image' && $this->moduleHandler->moduleExists('crop')) {
-      /** @var \Drupal\acquia_dam\ImageStyleHelper $image_style_helper */
-      $image_style_helper = \Drupal::service('acquia_dam.image_style_support');
-      if ($crops = $image_style_helper->getCrops($media_entity)) {
+      if ($crops = $this->imageStyleHelper->getCrops($media_entity)) {
         foreach ($crops as $crop) {
           $crop->delete();
         }
@@ -349,15 +531,20 @@ class AcquiaDamMediaHooks {
 
       $storage_service = $this->entityTypeManager->getStorage('file');
       $file_entity = $storage_service->load($field_item->getValue()['target_id']);
-      $file_usage_service = \Drupal::service('file.usage');
-      $file_usage_data = $file_usage_service->listUsage($file_entity);
+
+      // Skip if the File entity is missing (e.g. residue from a prior install).
+      if (!$file_entity) {
+        continue;
+      }
+
+      $file_usage_data = $this->fileUsage->listUsage($file_entity);
 
       // Check if someone else also refers to the file: first remove our usage
       // from the array then compare the remainder.
       $module_name = 'acquia_dam';
       unset($file_usage_data[$module_name]);
       if (!empty($file_usage_data)) {
-        $file_usage_service->delete($file_entity, $module_name);
+        $this->fileUsage->delete($file_entity, $module_name);
         continue;
       }
 
@@ -395,7 +582,12 @@ class AcquiaDamMediaHooks {
       'value' => [
         '#type' => 'container',
         '#attributes' => [
-          'class' => ['field', 'field--name-availability-publishing-status-comparison', 'field--type-text', 'field__item'],
+          'class' => [
+            'field',
+            'field--name-availability-publishing-status-comparison',
+            'field--type-text',
+            'field__item',
+          ],
         ],
         'children' => [
           '#markup' => $entity->getSource()->getStatus($entity)?->isInSync($entity)

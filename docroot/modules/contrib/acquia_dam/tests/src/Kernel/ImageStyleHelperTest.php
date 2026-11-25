@@ -3,12 +3,17 @@
 namespace Drupal\Tests\acquia_dam\Kernel;
 
 use Drupal\image\Entity\ImageStyle;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests image style helper functions.
  *
- * @group acquia_dam_kernel
+ * @group acquia_dam_focal_point
  */
+#[Group('acquia_dam_focal_point')]
+#[RunTestsInSeparateProcesses]
 class ImageStyleHelperTest extends AcquiaDamKernelTestBase {
 
   /**
@@ -30,6 +35,7 @@ class ImageStyleHelperTest extends AcquiaDamKernelTestBase {
    */
   protected static $modules = [
     'crop',
+    'focal_point',
   ];
 
   /**
@@ -97,6 +103,7 @@ class ImageStyleHelperTest extends AcquiaDamKernelTestBase {
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
+  #[DataProvider('dataProviderCropUpdate')]
   public function testCropUpdate(int $x, float $width, int $y, float $height, array $expected_position) {
     $crop_values = [
       'type' => 'focal_point',
@@ -109,7 +116,10 @@ class ImageStyleHelperTest extends AcquiaDamKernelTestBase {
     /** @var \Drupal\crop\CropInterface $crop */
     $crop = $storage->create($crop_values);
 
-    $crop = $this->imageStyleHelper->relativeToAbsolute($x, $y, $width, $height, $crop);
+    $crop = $this->imageStyleHelper->applyAbsoluteToCrop(
+      $this->imageStyleHelper->relativeToAbsoluteEmbed($x, $y, $width, $height),
+      $crop
+    );
     $this->assertEquals($expected_position, $crop->position());
   }
 
@@ -182,8 +192,9 @@ class ImageStyleHelperTest extends AcquiaDamKernelTestBase {
    *
    * @dataProvider dataProviderAbsoluteToRelative
    */
+  #[DataProvider('dataProviderAbsoluteToRelative')]
   public function testAbsoluteToRelative(int $x, int $y, float $width, float $height, array $expected_position) {
-    $relative_position = $this->imageStyleHelper->absoluteToRelative($x, $y, $width, $height);
+    $relative_position = $this->imageStyleHelper->absoluteToRelativeEmbed($x, $y, $width, $height);
     $this->assertEquals($expected_position, $relative_position);
   }
 
@@ -215,6 +226,123 @@ class ImageStyleHelperTest extends AcquiaDamKernelTestBase {
         1500,
         1500,
         ['x' => 20, 'y' => 30],
+      ],
+    ];
+  }
+
+  /**
+   * Tests that Download and sync (file) conversions apply no 2048px cap.
+   *
+   * File crops are keyed to a local file URI, not "acquia-dam://styles/…",
+   * and must match focal_point's own unclamped math
+   * (FocalPointManager::relativeToAbsolute()) — unlike the Embed pair, which
+   * intentionally clamps at 2048px (see testCropUpdate()/
+   * testAbsoluteToRelative()). Both fixtures here are above that cap, on
+   * the long edge, so a regression that clamps this pair (or accidentally
+   * aliases it to the Embed pair) fails immediately instead of only on
+   * assets under 2048px, where the two are numerically indistinguishable.
+   *
+   * @param int $x
+   *   Relative x position (%).
+   * @param int $y
+   *   Relative y position (%).
+   * @param float $width
+   *   True source width, in pixels.
+   * @param float $height
+   *   True source height, in pixels.
+   * @param array $expected_absolute
+   *   Expected absolute pixel position — unclamped.
+   *
+   * @dataProvider dataProviderFileConversionAboveCap
+   */
+  #[DataProvider('dataProviderFileConversionAboveCap')]
+  public function testRelativeToAbsoluteFile(int $x, int $y, float $width, float $height, array $expected_absolute) {
+    $this->assertGreaterThan(2048, max($width, $height), 'Fixture must exceed the 2048px cap to be a meaningful test.');
+    $absolute = $this->imageStyleHelper->relativeToAbsoluteFile($x, $y, $width, $height);
+    $this->assertEquals($expected_absolute, $absolute, sprintf('Source %sx%s must convert unclamped.', $width, $height));
+
+    // The Embed pair must clamp the very same input to a different result,
+    // proving the two are genuinely distinct conversions above the cap.
+    $embed_absolute = $this->imageStyleHelper->relativeToAbsoluteEmbed($x, $y, $width, $height);
+    $this->assertNotEquals($absolute, $embed_absolute, sprintf('Embed and File conversions must diverge for a %sx%s source (above the 2048px cap); identical output means the space distinction was lost.', $width, $height));
+  }
+
+  /**
+   * Tests the inverse of testRelativeToAbsoluteFile().
+   *
+   * @param int $x
+   *   Absolute x position, in true pixels.
+   * @param int $y
+   *   Absolute y position, in true pixels.
+   * @param float $width
+   *   True source width, in pixels.
+   * @param float $height
+   *   True source height, in pixels.
+   * @param array $expected_relative
+   *   Expected relative (%) position.
+   *
+   * @dataProvider dataProviderFileConversionAboveCapAbsolute
+   */
+  #[DataProvider('dataProviderFileConversionAboveCapAbsolute')]
+  public function testAbsoluteToRelativeFile(int $x, int $y, float $width, float $height, array $expected_relative) {
+    $this->assertGreaterThan(2048, max($width, $height), 'Fixture must exceed the 2048px cap to be a meaningful test.');
+    $relative = $this->imageStyleHelper->absoluteToRelativeFile($x, $y, $width, $height);
+    $this->assertEquals($expected_relative, $relative, sprintf('Source %sx%s must convert unclamped.', $width, $height));
+
+    // Feeding the same true-space absolute through the Embed inverse must
+    // NOT recover the same relative value — this is the exact cross-wiring
+    // that caused the original bug, and it must stay reproducibly wrong if
+    // ever reintroduced by accident.
+    $embed_relative = $this->imageStyleHelper->absoluteToRelativeEmbed($x, $y, $width, $height);
+    $this->assertNotEquals($expected_relative, $embed_relative, 'Feeding a true-space absolute through the Embed (clamped) inverse must not silently recover the correct relative value.');
+  }
+
+  /**
+   * Data provider for testRelativeToAbsoluteFile().
+   *
+   * @return array
+   *   Test data and expected result for test.
+   */
+  public static function dataProviderFileConversionAboveCap(): array {
+    return [
+      'source_3000x2000_at_20_20' => [
+        20,
+        20,
+        3000.0,
+        2000.0,
+        ['x' => 600, 'y' => 400],
+      ],
+      'source_4092x4092_at_50_50' => [
+        50,
+        50,
+        4092.0,
+        4092.0,
+        ['x' => 2046, 'y' => 2046],
+      ],
+    ];
+  }
+
+  /**
+   * Data provider for testAbsoluteToRelativeFile().
+   *
+   * @return array
+   *   Test data and expected result for test.
+   */
+  public static function dataProviderFileConversionAboveCapAbsolute(): array {
+    return [
+      'source_3000x2000_at_600_400' => [
+        600,
+        400,
+        3000.0,
+        2000.0,
+        ['x' => 20, 'y' => 20],
+      ],
+      'source_4092x4092_at_2046_2046' => [
+        2046,
+        2046,
+        4092.0,
+        4092.0,
+        ['x' => 50, 'y' => 50],
       ],
     ];
   }
@@ -256,8 +384,10 @@ class ImageStyleHelperTest extends AcquiaDamKernelTestBase {
     $this->imageStyleHelper->getAllowedImageStyles();
     $this->assertCacheContainsCount($cache_id_allowed, [], 2, 'Cache contains 2 allowed image styles.');
 
-    // Verify cache invalidation on config change.
-    $this->config('acquia_dam.settings')->set('some_setting', 'value')->save();
+    // Verify cache invalidation on config change. Any key change works since
+    // Drupal invalidates the whole 'config:acquia_dam.settings' cache tag;
+    // reuse 'client_id' (unused elsewhere here) instead of a fake key.
+    $this->config('acquia_dam.settings')->set('domain', 'testdomain.widencollective.com')->save();
     $this->assertCacheEmpty($cache_id_support, 'Cache invalidated on config change.');
   }
 
@@ -333,6 +463,24 @@ class ImageStyleHelperTest extends AcquiaDamKernelTestBase {
     $this->assertNotContains('test_style_1', $allowed, 'Deleted style removed from config.');
     $this->assertContains('test_style_2', $allowed, 'Other style remains in config.');
     $this->assertCount(1, $allowed, 'Only one style remains.');
+  }
+
+  /**
+   * Tests the default focal point position falls back to the center.
+   */
+  public function testGetDefaultPositionFallback(): void {
+    // No focal_point.settings default configured yet.
+    self::assertSame('50,50', $this->imageStyleHelper->getDefaultPosition());
+  }
+
+  /**
+   * Tests the default focal point position is read from focal_point config.
+   */
+  public function testGetDefaultPositionFromConfig(): void {
+    $this->config('focal_point.settings')
+      ->set('default_value', '30,70')
+      ->save();
+    self::assertSame('30,70', $this->imageStyleHelper->getDefaultPosition());
   }
 
 }

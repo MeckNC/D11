@@ -48,7 +48,18 @@ class MenuItemContentDependencyCollector extends BaseDependencyCollector {
     if (!$parent) {
       return;
     }
-    [$parent_type, $uuid] = explode(':', $parent);
+    // The parent is a menu link plugin ID. Only entity-backed links, such as
+    // "menu_link_content:UUID", can be loaded. Static links, views links and
+    // links derived by other modules (e.g. taxonomy_menu) are not entities.
+    $parts = explode(':', $parent, 2);
+    if (count($parts) !== 2) {
+      return;
+    }
+    [$parent_type, $uuid] = $parts;
+    $parent_definition = \Drupal::entityTypeManager()->getDefinition($parent_type, FALSE);
+    if (!$parent_definition || !$parent_definition->hasKey('uuid')) {
+      return;
+    }
     /** @var \Drupal\Core\Entity\EntityInterface $parent_menu */
     $parent_menu = \Drupal::service('entity.repository')->loadEntityByUuid($parent_type, $uuid);
     if ($parent_menu && !$event->getStack()->hasDependency($parent_menu->uuid())) {

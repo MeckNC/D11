@@ -6,14 +6,22 @@ namespace Drupal\Tests\acquia_dam\Kernel;
 
 use Drupal\acquia_dam\Entity\MediaSourceField;
 use Drupal\media\Entity\Media;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the getAssetStatus method in the Asset class.
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 class AssetGetStatusTest extends AcquiaDamKernelTestBase {
 
+  /**
+   * {@inheritDoc}
+   */
   public function setUp(): void {
     parent::setUp();
     $this->installConfig('system');
@@ -24,6 +32,7 @@ class AssetGetStatusTest extends AcquiaDamKernelTestBase {
    *
    * @dataProvider assetStatusDataProvider
    */
+  #[DataProvider('assetStatusDataProvider')]
   public function testGetAssetStatus(string $asset_id, string $version_id, string $expected_status): void {
     $media_type = $this->createDocumentMediaType();
 

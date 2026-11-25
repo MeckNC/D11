@@ -1,0 +1,28 @@
+<?php
+
+/**
+ * @file
+ * Install / requirements hooks for telephone.
+ */
+
+use Drupal\Core\Extension\Requirement\RequirementSeverity;
+use libphonenumber\PhoneNumberUtil;
+
+/**
+ * Implements hook_requirements().
+ */
+function telephone_requirements($phase): array {
+  $requirements = [];
+
+  if ($phase === 'install' && !class_exists(PhoneNumberUtil::class)) {
+    $requirements['telephone_libphonenumber'] = [
+      'title' => t('Telephone: libphonenumber'),
+      'description' => t('The telephone module requires the <a href=":url">giggsey/libphonenumber-for-php</a> library. Install it via Composer.', [
+        ':url' => 'https://packagist.org/packages/giggsey/libphonenumber-for-php',
+      ]),
+      'severity' => RequirementSeverity::Error,
+    ];
+  }
+
+  return $requirements;
+}

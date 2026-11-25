@@ -8,6 +8,8 @@ use Drupal\canvas\PropExpressions\StructuredData\StructuredDataPropExpression;
 use Drupal\canvas\PropShape\StorablePropShape;
 use Drupal\media\Entity\MediaType;
 use Drupal\Tests\canvas\Kernel\MediaLibraryHookStoragePropAlterTest;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -19,6 +21,9 @@ use Symfony\Component\Yaml\Yaml;
  * @group acquia_dam_canvas
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_canvas')]
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 class AcquiaDamHookStoragePropShapeAlterTest extends MediaLibraryHookStoragePropAlterTest {
 
   /**
@@ -48,7 +53,10 @@ class AcquiaDamHookStoragePropShapeAlterTest extends MediaLibraryHookStorageProp
   }
 
   /**
+   * The expected storable prop shapes for the test.
+   *
    * @return \Drupal\canvas\PropShape\StorablePropShape[]
+   *   The storable prop shape.
    */
   public static function getExpectedStorablePropShapes(): array {
     $storable_prop_shapes = parent::getExpectedStorablePropShapes();

@@ -6,7 +6,9 @@ namespace Drupal\Tests\acquia_dam\Kernel;
 
 use Drupal\acquia_dam\Entity\MediaSourceField;
 use Drupal\media\Entity\Media;
-use Drupal\Tests\ckeditor5\Kernel\CKEditor5ValidationTestTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the Asset dynamic field type.
@@ -15,6 +17,8 @@ use Drupal\Tests\ckeditor5\Kernel\CKEditor5ValidationTestTrait;
  * @coversDefaultClass \Drupal\acquia_dam\Plugin\Field\FieldType\AssetFieldType
  * @covers \Drupal\acquia_dam\Plugin\Field\FieldType\ImageFieldType
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 class AssetFieldTypeTest extends AcquiaDamKernelTestBase {
 
   /**
@@ -30,10 +34,11 @@ class AssetFieldTypeTest extends AcquiaDamKernelTestBase {
   }
 
   /**
-   * Tests that dynamic asset fields are correctly populated for each media type.
+   * Test that dynamic asset fields are correctly populated for each media type.
    *
    * @param array $values
-   *   The values to use when creating the media entity, including bundle and source field data.
+   *   The values to use when creating the media entity, including bundle and
+   *   source field data.
    * @param array $expected_field_data
    *   The expected field data to assert on the created media entity.
    * @param array $expected_field_properties
@@ -41,6 +46,7 @@ class AssetFieldTypeTest extends AcquiaDamKernelTestBase {
    *
    * @dataProvider assetFieldDataProvider
    */
+  #[DataProvider('assetFieldDataProvider')]
   public function testAssetDynamicField(array $values, array $expected_field_data, array $expected_field_properties): void {
     $media = Media::create($values);
     self::assertSame([], self::violationsToArray($media->validate()));
@@ -75,10 +81,11 @@ class AssetFieldTypeTest extends AcquiaDamKernelTestBase {
   }
 
   /**
-   * Provides test data for different Acquia DAM asset types and their expected fields.
+   * Provides test data for Acquia DAM asset types and their expected fields.
    *
    * @return \Generator
-   *   Yields arrays with 'values' for media creation and 'expected_field_data' for assertions.
+   *   Yields arrays with 'values' for media creation and
+   *   'expected_field_data' for assertions.
    */
   public static function assetFieldDataProvider(): \Generator {
     $common_property = [
@@ -108,7 +115,7 @@ class AssetFieldTypeTest extends AcquiaDamKernelTestBase {
           'alt' => 'Test Image Asset',
           'width' => 157,
           'height' => 120,
-        ]
+        ],
       ],
       'expected_field_properties' => [
         'acquia_dam_image_item' => [
@@ -155,7 +162,7 @@ class AssetFieldTypeTest extends AcquiaDamKernelTestBase {
       'expected_field_data' => [
         'acquia_dam_video_item' => [
           'src' => 'https://laser.widen.net/content/mnmc58hipn/original/SD-Social%20Promo_.mp4',
-        ]
+        ],
       ],
       'expected_field_properties' => [
         'acquia_dam_video_item' => [
@@ -176,7 +183,7 @@ class AssetFieldTypeTest extends AcquiaDamKernelTestBase {
       'expected_field_data' => [
         'acquia_dam_pdf_item' => [
           'src' => 'https://laser.widen.net/content/8q3z9gm2ec/original/test-course-catalog-v2.pdf',
-        ]
+        ],
       ],
       'expected_field_properties' => [
         'acquia_dam_pdf_item' => [
@@ -197,7 +204,7 @@ class AssetFieldTypeTest extends AcquiaDamKernelTestBase {
       'expected_field_data' => [
         'acquia_dam_documents_item' => [
           'src' => 'https://laser.widen.net/content/rfnwimkigc/original/Best%20Practice%20-%20Content%20Architecture%20-%20v2.1.pptx',
-        ]
+        ],
       ],
       'expected_field_properties' => [
         'acquia_dam_documents_item' => [
@@ -218,7 +225,7 @@ class AssetFieldTypeTest extends AcquiaDamKernelTestBase {
       'expected_field_data' => [
         'acquia_dam_generic_item' => [
           'src' => 'https://laser.widen.net/content/yjezd5iwh5/original/eudaimonia_spin.zip',
-        ]
+        ],
       ],
       'expected_field_properties' => [
         'acquia_dam_generic_item' => [

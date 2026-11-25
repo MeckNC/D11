@@ -6,8 +6,6 @@ namespace Drupal\acquia_dam\Plugin\media\acquia_dam;
 
 use Drupal\acquia_dam\Plugin\media\Source\Asset;
 use Drupal\Core\Cache\CacheBackendInterface;
-use Drupal\Core\Config\Config;
-use Drupal\Core\Entity\Entity\EntityViewDisplay;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Plugin\DefaultPluginManager;
 

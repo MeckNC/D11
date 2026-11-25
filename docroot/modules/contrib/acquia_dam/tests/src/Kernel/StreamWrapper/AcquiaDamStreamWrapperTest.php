@@ -4,17 +4,23 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\acquia_dam\Kernel\StreamWrapper;
 
+use Drupal\acquia_dam\Exception\DamServerException;
 use Drupal\acquia_dam\StreamWrapper\AcquiaDamStreamWrapper;
 use Drupal\Core\File\FileUrlGeneratorInterface;
 use Drupal\Core\StreamWrapper\StreamWrapperInterface;
 use Drupal\image\Entity\ImageStyle;
 use Drupal\Tests\acquia_dam\Kernel\AcquiaDamKernelTestBase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the acquia-dam stream wrapper.
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class AcquiaDamStreamWrapperTest extends AcquiaDamKernelTestBase {
 
   /**
@@ -48,6 +54,7 @@ final class AcquiaDamStreamWrapperTest extends AcquiaDamKernelTestBase {
    *
    * @dataProvider provideUris
    */
+  #[DataProvider('provideUris')]
   public function testFileUrlGeneratorIntegration(string $uri, string $expected_url): void {
     $file_url_generator = $this->container->get('file_url_generator');
     assert($file_url_generator instanceof FileUrlGeneratorInterface);
@@ -113,6 +120,7 @@ final class AcquiaDamStreamWrapperTest extends AcquiaDamKernelTestBase {
    *
    * @dataProvider scaleAndCropEffectValues
    */
+  #[DataProvider('scaleAndCropEffectValues')]
   public function testImageScaleAndCrop(int $width, int $height, string $anchor, array $expected_parameters): void {
     $image_style = ImageStyle::create(['name' => $this->randomMachineName()]);
     $image_style->addImageEffect([
@@ -246,6 +254,55 @@ final class AcquiaDamStreamWrapperTest extends AcquiaDamKernelTestBase {
     self::assertEquals("acquia-dam://styles/$image_style_id/acquia-dam/56ff14de-02cd-41b5-9a73-c917eab19abf", $derivative_uri);
     $wrapper = $this->container->get('stream_wrapper_manager')->getViaUri($derivative_uri);
     self::assertEquals("https://laser.widen.net/content/kcnabdscl5/web/Wheel%20Illustration.ai?r=90&w=300&h=600&crop=yes&k=n", $wrapper->getExternalUrl());
+  }
+
+  /**
+   * Tests that a DAM API failure propagates instead of an empty URL.
+   */
+  public function testGetExternalUrlThrowsOnApiFailure(): void {
+    \Drupal::state()->set('acquia_dam_test.asset_http_error', 503);
+
+    $uri = 'acquia-dam://0324b0b2-5293-4aa0-b0aa-c85b003395e2';
+    $wrapper = $this->container->get('stream_wrapper_manager')->getViaUri($uri);
+    $this->expectException(DamServerException::class);
+    $wrapper->getExternalUrl();
+  }
+
+  /**
+   * Tests that a failed DAM request cannot be cached as a query-only URL.
+   */
+  public function testBuildUrlDoesNotReturnQueryOnlyUrlOnApiFailure(): void {
+    \Drupal::state()->set('acquia_dam_test.asset_http_error', 503);
+
+    $image_style = ImageStyle::create(['name' => $this->randomMachineName()]);
+    $image_style->save();
+    $url = NULL;
+    try {
+      $url = $image_style->buildUrl('acquia-dam://0324b0b2-5293-4aa0-b0aa-c85b003395e2', TRUE);
+    }
+    catch (DamServerException) {
+      // Expected: no URL is produced, so nothing can be cached.
+    }
+    self::assertNull($url, 'A failed DAM request must not yield a URL to cache.');
+  }
+
+  /**
+   * Tests that a 404 asset still degrades to an empty URL, by design.
+   */
+  public function testGetExternalUrlReturnsEmptyForNotFoundAsset(): void {
+    \Drupal::state()->set('acquia_dam_test.asset_http_error', 404);
+
+    $uri = 'acquia-dam://0324b0b2-5293-4aa0-b0aa-c85b003395e2';
+    $wrapper = $this->container->get('stream_wrapper_manager')->getViaUri($uri);
+    self::assertSame('', $wrapper->getExternalUrl());
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function tearDown(): void {
+    \Drupal::state()->delete('acquia_dam_test.asset_http_error');
+    parent::tearDown();
   }
 
   /**

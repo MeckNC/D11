@@ -6,6 +6,7 @@ namespace Drupal\acquia_dam\Plugin\views\argument;
 
 use Drupal\acquia_dam\Plugin\media\Source\Asset;
 use Drupal\media\MediaTypeInterface;
+use Drupal\views\Attribute\ViewsArgument;
 use Drupal\views\Plugin\views\argument\ArgumentPluginBase;
 use Drupal\views_remote_data\Plugin\views\query\RemoteDataQuery;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -15,6 +16,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *
  * @ViewsArgument("acquia_dam_asset_type")
  */
+#[ViewsArgument('acquia_dam_asset_type')]
 final class AssetTypeArgument extends ArgumentPluginBase {
 
   /**

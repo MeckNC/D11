@@ -8,7 +8,7 @@ dependencies:
   - drupal:content_moderation
 configure: entity.workbench_email_template.collection
 
-# Information added by Drupal.org packaging script on 2026-07-02
-version: '3.0.7'
+# Information added by Drupal.org packaging script on 2026-09-01
+version: '3.0.8'
 project: 'workbench_email'
-datestamp: 1782960710
+datestamp: 1788298385

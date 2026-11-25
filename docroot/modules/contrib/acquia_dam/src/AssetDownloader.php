@@ -4,6 +4,7 @@ namespace Drupal\acquia_dam;
 
 use Drupal\Core\Batch\BatchBuilder;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\media\MediaInterface;
 use Drupal\media\MediaTypeInterface;
 
 /**
@@ -64,6 +65,42 @@ final class AssetDownloader {
   }
 
   /**
+   * Builds a download batch for an explicit set of media IDs.
+   *
+   * Unlike buildBatch(), which pages over a whole media type, this processes
+   * only the given media items. Used when targeting specific assets/media
+   * (e.g. the "Download asset" action or the Drush --asset_id / --media_id
+   * options).
+   *
+   * @param int[] $media_ids
+   *   The media entity IDs to download.
+   * @param bool $redownload
+   *   Whether to force redownload of assets.
+   */
+  public static function buildBatchForMediaIds(array $media_ids, bool $redownload = TRUE): void {
+    $media_ids = array_values(array_unique(array_filter(array_map('intval', $media_ids))));
+    if (empty($media_ids)) {
+      return;
+    }
+    $total_media_items = count($media_ids);
+    $batch_builder = new BatchBuilder();
+    $batch_builder->setTitle(t('Downloading and syncing assets'))
+      ->setInitMessage(t('Starting the download and sync process'))
+      ->setErrorMessage(t('An error occurred during the download and sync process.'))
+      ->setProgressMessage(t('Processed @current out of @total media items.'))
+      ->setFinishCallback([self::class, 'finish']);
+
+    foreach ($media_ids as $media_item) {
+      $batch_builder->addOperation(
+        [self::class, 'process'],
+        [$media_item, $total_media_items, $redownload],
+      );
+    }
+
+    batch_set($batch_builder->toArray());
+  }
+
+  /**
    * Batch operation callback to process a media item.
    *
    * @param int $media_item
@@ -89,36 +126,10 @@ final class AssetDownloader {
     }
 
     try {
-      $asset_id = $media->getSource()->getMetadata($media, "asset_id");
-      /** @var \Drupal\acquia_dam\Plugin\media\acquia_dam\MediaSourceTypeInterface $source */
-      $source = $media->getSource();
-
-      // Check if the asset is available in Acquia DAM.
-      $status = $source->getMetadata($media, 'is_asset_available');
       $context['message'] = t('processing media item @id', [
         '@id' => $media->id(),
       ]);
-      // If the asset is not available, we need to unpublish the media entity.
-      if (!$status && $media->isPublished()) {
-        // The asset is not available in Acquia DAM, unpublish in Drupal.
-        $media->setUnpublished()->save();
-
-        // Log the unpublish action.
-        \Drupal::service('logger.channel.acquia_dam')->warning(
-          'The asset %asset_id is not available in Acquia DAM. Unpublished the media entity: @mid.',
-          [
-            '%asset_id' => $asset_id,
-            '@mid' => $media->id(),
-          ]
-        );
-        return;
-      }
-      $client = \Drupal::service('acquia_dam.client.factory')->getSiteClient();
-      $file = \Drupal::service('acquia_dam.asset_file_helper')->downloadFile($media, $media->getSource(), $client->getAsset($asset_id), $asset_id, $redownload);
-      if ($file) {
-        $media->set($source->getLocalFileAssetField(), ['target_id' => $file->id()]);
-        $media->save();
-      }
+      self::downloadForMedia($media, $redownload);
     }
     catch (\Exception $e) {
       \Drupal::service('logger.channel.acquia_dam')->error($e->getMessage());
@@ -136,6 +147,49 @@ final class AssetDownloader {
       '@current' => $context['sandbox']['progress'],
       '@total' => $context['sandbox']['max'],
     ]);
+  }
+
+  /**
+   * Downloads and syncs the latest finalized version for a single media item.
+   *
+   * Encapsulates the per-media download logic shared by the batch process()
+   * callback, the "Download asset" entity operation and the VBO action. If the
+   * asset is no longer available in Acquia DAM the published media item is
+   * unpublished instead.
+   *
+   * @param \Drupal\media\MediaInterface $media
+   *   The media entity to download the asset for.
+   * @param bool $redownload
+   *   Whether to force redownload of the asset.
+   */
+  public static function downloadForMedia(MediaInterface $media, bool $redownload = TRUE): void {
+    /** @var \Drupal\acquia_dam\Plugin\media\acquia_dam\MediaSourceTypeInterface $source */
+    $source = $media->getSource();
+    $asset_id = $source->getMetadata($media, 'asset_id');
+
+    // If the asset is not available, we need to unpublish the media entity.
+    $status = $source->getMetadata($media, 'is_asset_available');
+    if (!$status && $media->isPublished()) {
+      // The asset is not available in Acquia DAM, unpublish in Drupal.
+      $media->setUnpublished()->save();
+
+      // Log the unpublish action.
+      \Drupal::service('logger.channel.acquia_dam')->warning(
+        'The asset %asset_id is not available in Acquia DAM. Unpublished the media entity: @mid.',
+        [
+          '%asset_id' => $asset_id,
+          '@mid' => $media->id(),
+        ]
+      );
+      return;
+    }
+
+    $client = \Drupal::service('acquia_dam.client.factory')->getSiteClient();
+    $file = \Drupal::service('acquia_dam.asset_file_helper')->downloadFile($media, $source, $client->getAsset($asset_id), $asset_id, $redownload);
+    if ($file) {
+      $media->set($source->getLocalFileAssetField(), ['target_id' => $file->id()]);
+      $media->save();
+    }
   }
 
   /**

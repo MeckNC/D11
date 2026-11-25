@@ -10,12 +10,17 @@ use Drupal\Core\Form\FormState;
 use Drupal\media\Entity\Media;
 use Drupal\Tests\acquia_dam\Kernel\AcquiaDamKernelTestBase;
 use Drupal\Tests\media\Traits\MediaTypeCreationTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the MediaLibrarySelectForm views field plugin.
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class MediaLibrarySelectFormTest extends AcquiaDamKernelTestBase {
 
   use MediaTypeCreationTrait {
@@ -27,6 +32,7 @@ final class MediaLibrarySelectFormTest extends AcquiaDamKernelTestBase {
    *
    * @dataProvider providerSelectedIds
    */
+  #[DataProvider('providerSelectedIds')]
   public function testProcessInputValues(string $selected_ids, string $expected_ids): void {
     $this->drupalSetUpCurrentUser();
 

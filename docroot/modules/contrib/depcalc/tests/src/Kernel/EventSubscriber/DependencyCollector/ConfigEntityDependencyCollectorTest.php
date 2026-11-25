@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\depcalc\Kernel\EventSubscriber\DependencyCollector;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\depcalc\DependencyStack;
 use Drupal\depcalc\DependentEntityWrapper;
@@ -23,6 +25,8 @@ use Drupal\Tests\node\Traits\NodeCreationTrait;
  *
  * @covers \Drupal\depcalc\EventSubscriber\DependencyCollector\ConfigEntityDependencyCollector
  */
+#[Group('depcalc')]
+#[RunTestsInSeparateProcesses]
 class ConfigEntityDependencyCollectorTest extends KernelTestBase {
 
   use ContentTypeCreationTrait;

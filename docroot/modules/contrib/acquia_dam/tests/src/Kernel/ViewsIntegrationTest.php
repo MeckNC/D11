@@ -10,12 +10,16 @@ use Drupal\Core\Form\FormState;
 use Drupal\media\MediaInterface;
 use Drupal\views\Views;
 use Drupal\views_remote_data\Plugin\views\query\RemoteDataQuery;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Views integration tests.
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class ViewsIntegrationTest extends AcquiaDamKernelTestBase {
 
   /**

@@ -3,12 +3,16 @@
 namespace Drupal\Tests\acquia_dam\Kernel;
 
 use Drupal\media\Entity\Media;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Integration link tests.
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 class IntegrationLinkTest extends AcquiaDamKernelTestBase {
 
   /**

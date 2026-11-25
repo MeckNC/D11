@@ -11,12 +11,16 @@ use Drupal\media\Entity\Media;
 use Drupal\taxonomy\Entity\Term;
 use Drupal\taxonomy\Entity\Vocabulary;
 use Drupal\Tests\acquia_dam\Kernel\AcquiaDamKernelTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the Acquia DAM Drush commands for metadata mapping sync.
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class AcquiaDamAssetMetadataSyncDrushCommandsTest extends AcquiaDamKernelTestBase {
 
   /**
@@ -123,38 +127,39 @@ final class AcquiaDamAssetMetadataSyncDrushCommandsTest extends AcquiaDamKernelT
     $ids = $command->getMediaIdsForMetadataSync($media_type->id());
     self::assertCount(5, $ids);
 
-    // limit only — returns first 3.
+    // Limit only — returns first 3.
     $ids = $command->getMediaIdsForMetadataSync($media_type->id(), FALSE, 3);
     self::assertCount(3, $ids);
     self::assertSame((string) $media_ids[0], reset($ids));
     self::assertSame((string) $media_ids[2], end($ids));
 
-    // offset only — skips first 2, returns remaining 3.
+    // Offset only — skips first 2, returns remaining 3.
     $ids = $command->getMediaIdsForMetadataSync($media_type->id(), FALSE, 0, 2);
     self::assertCount(3, $ids);
     self::assertSame((string) $media_ids[2], reset($ids));
     self::assertSame((string) $media_ids[4], end($ids));
 
-    // offset + limit — skips first 1, returns next 2.
+    // Offset + limit — skips first 1, returns next 2.
     $ids = $command->getMediaIdsForMetadataSync($media_type->id(), FALSE, 2, 1);
     self::assertCount(2, $ids);
     self::assertSame((string) $media_ids[1], reset($ids));
     self::assertSame((string) $media_ids[2], end($ids));
 
-    // offset beyond total — returns empty.
+    // Offset beyond total — returns empty.
     $ids = $command->getMediaIdsForMetadataSync($media_type->id(), FALSE, 0, 10);
     self::assertEmpty($ids);
 
-    // limit exceeds total — returns all 5.
+    // Limit exceeds total — returns all 5.
     $ids = $command->getMediaIdsForMetadataSync($media_type->id(), FALSE, 100);
     self::assertCount(5, $ids);
 
-    // limit + offset combined, offset at end — returns empty.
+    // Limit + offset combined, offset at end — returns empty.
     $ids = $command->getMediaIdsForMetadataSync($media_type->id(), FALSE, 3, 3);
     self::assertCount(2, $ids);
     self::assertSame((string) $media_ids[3], reset($ids));
 
-    // resume + offset — resume applies mid> condition, then offset skips within that result.
+    // Resume + offset — resume applies mid> condition, then offset skips
+    // within that result.
     $media = Media::create([
       'bundle' => $media_type->id(),
       'name' => 'Test 5',

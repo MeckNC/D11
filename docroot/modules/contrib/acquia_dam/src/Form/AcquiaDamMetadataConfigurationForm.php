@@ -92,11 +92,11 @@ class AcquiaDamMetadataConfigurationForm extends ConfigFormBase {
         of metadata fields from the remote system on a site-wide basis. Only
         those which are checked here will be offered for mapping on media type
         configuration pages.') . '</p>' .
-        '<p>' . $this->t('See the
+      '<p>' . $this->t('See the
         <a href=":url" target="_blank">metadata configuration</a> documentation
         for more information.', [
-        ':url' => 'https://docs.acquia.com/acquia-dam/metadata-configuration',
-      ]) . '</p>',
+          ':url' => 'https://docs.acquia.com/acquia-dam/metadata-configuration',
+        ]) . '</p>',
     ];
     $form['metadata'] = [
       '#type' => 'tableselect',

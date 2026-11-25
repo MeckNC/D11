@@ -75,6 +75,7 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
         array (
             'lsolesen\\pel\\' => 13,
             'loophp\\phposinfo\\' => 17,
+            'libphonenumber\\' => 15,
         ),
         'd' =>
         array (
@@ -110,6 +111,7 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
         'S' =>
         array (
             'Symfony\\Runtime\\Symfony\\Component\\' => 34,
+            'Symfony\\Polyfill\\Time\\' => 22,
             'Symfony\\Polyfill\\Php86\\' => 23,
             'Symfony\\Polyfill\\Php85\\' => 23,
             'Symfony\\Polyfill\\Php84\\' => 23,
@@ -291,6 +293,7 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
             'Grasmash\\YamlCli\\' => 17,
             'Grasmash\\Expander\\' => 18,
             'Google\\Protobuf\\' => 16,
+            'Giggsey\\Locale\\' => 15,
             'Gettext\\Scanner\\' => 16,
             'Gettext\\Languages\\' => 18,
             'Gettext\\' => 8,
@@ -415,6 +418,10 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
         array (
             0 => __DIR__ . '/..' . '/loophp/phposinfo/src',
         ),
+        'libphonenumber\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/giggsey/libphonenumber-for-php/src',
+        ),
         'dekor\\' =>
         array (
             0 => __DIR__ . '/..' . '/dekor/php-array-table/src',
@@ -458,6 +465,10 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
         'Symfony\\Runtime\\Symfony\\Component\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/runtime/Internal',
+        ),
+        'Symfony\\Polyfill\\Time\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/symfony/polyfill-time',
         ),
         'Symfony\\Polyfill\\Php86\\' =>
         array (
@@ -1066,6 +1077,10 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
         'Google\\Protobuf\\' =>
         array (
             0 => __DIR__ . '/..' . '/google/protobuf/src/Google/Protobuf',
+        ),
+        'Giggsey\\Locale\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/giggsey/locale/src',
         ),
         'Gettext\\Scanner\\' =>
         array (
@@ -2805,7 +2820,7 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
         'SebastianBergmann\\Type\\UnknownType' => __DIR__ . '/..' . '/sebastian/type/src/type/UnknownType.php',
         'SebastianBergmann\\Type\\VoidType' => __DIR__ . '/..' . '/sebastian/type/src/type/VoidType.php',
         'SebastianBergmann\\Version' => __DIR__ . '/..' . '/sebastian/version/src/Version.php',
-        'SortDirection' => __DIR__ . '/..' . '/symfony/polyfill-php86/Resources/stubs/SortDirection.php',
+        'SortDirection' => __DIR__ . '/..' . '/league/csv/polyfill/SortDirection.php',
         'Stringable' => __DIR__ . '/..' . '/marc-mabe/php-enum/stubs/Stringable.php',
         'Symfony\\Component\\DependencyInjection\\ContainerInterface' => __DIR__ . '/..' . '/symfony/dependency-injection/ContainerInterface.php',
         'Symfony\\Component\\HttpFoundation\\FileBag' => __DIR__ . '/..' . '/symfony/http-foundation/FileBag.php',
@@ -2827,6 +2842,8 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
         'TheSeer\\Tokenizer\\TokenCollectionException' => __DIR__ . '/..' . '/theseer/tokenizer/src/TokenCollectionException.php',
         'TheSeer\\Tokenizer\\Tokenizer' => __DIR__ . '/..' . '/theseer/tokenizer/src/Tokenizer.php',
         'TheSeer\\Tokenizer\\XMLSerializer' => __DIR__ . '/..' . '/theseer/tokenizer/src/XMLSerializer.php',
+        'Time\\Duration' => __DIR__ . '/..' . '/symfony/polyfill-time/Resources/stubs/Time/Duration.php',
+        'Time\\TimeException' => __DIR__ . '/..' . '/symfony/polyfill-time/Resources/stubs/Time/TimeException.php',
         'UnhandledMatchError' => __DIR__ . '/..' . '/symfony/polyfill-php80/Resources/stubs/UnhandledMatchError.php',
         'ValueError' => __DIR__ . '/..' . '/symfony/polyfill-php80/Resources/stubs/ValueError.php',
         'geoPHP' => __DIR__ . '/..' . '/itamair/geophp/geoPHP.inc',

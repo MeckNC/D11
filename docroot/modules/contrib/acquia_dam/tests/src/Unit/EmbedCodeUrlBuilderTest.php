@@ -6,12 +6,15 @@ namespace Drupal\Tests\acquia_dam\Unit;
 
 use Drupal\acquia_dam\EmbedCodeUrlBuilder;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Unit test for the EmbedCodeUrlBuilder class.
  *
  * @group acquia_dam_unit
  */
+#[Group('acquia_dam_unit')]
 class EmbedCodeUrlBuilderTest extends UnitTestCase {
 
   /**
@@ -19,6 +22,7 @@ class EmbedCodeUrlBuilderTest extends UnitTestCase {
    *
    * @dataProvider effectProvider
    */
+  #[DataProvider('effectProvider')]
   public function testEmbedCodeUrlBuilder(array $effects, float $aspect_ratio, array $result) {
     self::assertEquals(
       $result,
@@ -52,6 +56,7 @@ class EmbedCodeUrlBuilderTest extends UnitTestCase {
    *
    * @dataProvider largeImageUpscaleProvider
    */
+  #[DataProvider('largeImageUpscaleProvider')]
   public function testImageScaleWithLargeImage(int $width, int $height, int $scale_width, int $scale_height, bool $upscale, array $result): void {
     self::assertEquals(
       $result,
@@ -76,6 +81,64 @@ class EmbedCodeUrlBuilderTest extends UnitTestCase {
         'uri'
       )
     );
+  }
+
+  /**
+   * Tests crop source URI candidates cover the storage forms.
+   *
+   * Crops are stored against the full derivative URI including its file
+   * extension. The extension-less derivative form is what core's
+   * ImageStyle::buildUri() yields, so the candidate list must include the
+   * extension-restored derivative or the stored row is never resolved.
+   *
+   * @param string $uri
+   *   The derivative URI to resolve.
+   * @param string[] $expected
+   *   The expected candidate crop URIs.
+   *
+   * @dataProvider cropSourceUrisProvider
+   */
+  #[DataProvider('cropSourceUrisProvider')]
+  public function testGetCropSourceUris(string $uri, array $expected): void {
+    self::assertEquals($expected, EmbedCodeUrlBuilder::getCropSourceUris($uri));
+  }
+
+  /**
+   * Test data for crop source URI candidates.
+   */
+  public static function cropSourceUrisProvider(): array {
+    $derivative = 'acquia-dam://styles/hero_banner_focal_point_200x60'
+      . '/acquia-dam/3f105534-d1ed-4a27-8109-d2bbcd285b7f'
+      . '/f3354cc8-4251-4af2-903b-69533b752281';
+    $source = 'acquia-dam://3f105534-d1ed-4a27-8109-d2bbcd285b7f'
+      . '/f3354cc8-4251-4af2-903b-69533b752281';
+
+    return [
+      'extension-less derivative resolves stored extension form' => [
+        $derivative,
+        [
+          $derivative,
+          $derivative . '.png',
+          $source,
+          $source . '.png',
+        ],
+      ],
+      'derivative with extension still resolves stored form' => [
+        $derivative . '.png',
+        [
+          $derivative . '.png',
+          $source,
+          $source . '.png',
+        ],
+      ],
+      'non-derivative uri is passed through with png variant' => [
+        $source,
+        [
+          $source,
+          $source . '.png',
+        ],
+      ],
+    ];
   }
 
   /**

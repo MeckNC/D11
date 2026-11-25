@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\acquia_dam\Kernel;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+
 /**
  * Tests that documentation links are present on configuration forms.
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class AcquiaDamDocsLinkTest extends AcquiaDamKernelTestBase {
 
   /**
@@ -23,6 +28,7 @@ final class AcquiaDamDocsLinkTest extends AcquiaDamKernelTestBase {
    * Data provider of form paths and expected doc link URLs.
    *
    * @return array
+   *   The config form options list.
    */
   public static function docsLinkDataProvider(): array {
     return [

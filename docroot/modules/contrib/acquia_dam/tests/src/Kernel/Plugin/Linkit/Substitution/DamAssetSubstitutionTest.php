@@ -7,14 +7,20 @@ namespace Drupal\Tests\acquia_dam\Kernel\Plugin\Linkit\Substitution;
 use Drupal\acquia_dam\Plugin\Linkit\Substitution\DamAsset;
 use Drupal\media\Entity\Media;
 use Drupal\Tests\acquia_dam\Kernel\AcquiaDamKernelTestBase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the DamAsset substitution plugin.
  *
  * @coversDefaultClass \Drupal\acquia_dam\Plugin\Linkit\Substitution\DamAsset
- * @group acquia_dam
+ * @group acquia_dam_kernel
  * @group linkit
  */
+#[Group('acquia_dam_kernel')]
+#[Group('linkit')]
+#[RunTestsInSeparateProcesses]
 class DamAssetSubstitutionTest extends AcquiaDamKernelTestBase {
 
   /**
@@ -129,6 +135,7 @@ class DamAssetSubstitutionTest extends AcquiaDamKernelTestBase {
    * @dataProvider mediaTypeProvider
    * @covers ::getUrl
    */
+  #[DataProvider('mediaTypeProvider')]
   public function testGetUrlWithDamAssets($create_method, $media_name, $field_values, $download_assets, $expected_pattern) {
     // Create configuration array with download_assets setting if specified.
     $config = $download_assets ? ['download_assets' => $download_assets] : [];

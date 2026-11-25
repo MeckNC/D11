@@ -65,7 +65,6 @@ function acquia_dam_token_info() {
 function acquia_dam_tokens($type, $tokens, array $data, array $options, BubbleableMetadata $bubbleable_metadata) {
   $replacements = [];
   // Support Token module or our replacement type if Token is not installed.
-
   if ($type === 'media' && isset($data['media'])) {
     $media = $data['media'];
   }

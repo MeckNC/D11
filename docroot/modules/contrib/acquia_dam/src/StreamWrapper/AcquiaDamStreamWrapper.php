@@ -326,6 +326,10 @@ final class AcquiaDamStreamWrapper implements StreamWrapperInterface {
 
   /**
    * {@inheritdoc}
+   *
+   * @throws \Drupal\acquia_dam\Exception\DamClientException
+   * @throws \Drupal\acquia_dam\Exception\DamServerException
+   * @throws \Drupal\acquia_dam\Exception\DamConnectException
    */
   public function getExternalUrl() {
     try {
@@ -335,7 +339,9 @@ final class AcquiaDamStreamWrapper implements StreamWrapperInterface {
       assert($this->asset !== NULL);
     }
     catch (DamClientException | DamServerException | DamConnectException $e) {
-      return '';
+      // Re-throw so a failed request is never cached as a query-only URL.
+      // The failure is already logged by DamExceptionHandler.
+      throw $e;
     }
 
     $asset_path_id = $this->asset['external_id'];
@@ -403,7 +409,9 @@ final class AcquiaDamStreamWrapper implements StreamWrapperInterface {
       $url = $this->getExternalUrl();
       return $this->getHttpClient()->get($url)->getBody();
     }
-    catch (RequestException $exception) {
+    catch (RequestException | DamClientException | DamServerException | DamConnectException $exception) {
+      // A DAM API failure must degrade to an unreadable stream (as before),
+      // not abort the PHP stream read. Nothing is cached on this path.
       return NULL;
     }
   }
@@ -438,9 +446,9 @@ final class AcquiaDamStreamWrapper implements StreamWrapperInterface {
       if ($image_style !== NULL) {
         $image_effects = $image_style->getEffects()->getConfiguration();
         try {
-          if (!empty($this->asset['file_properties'])){
+          if (!empty($this->asset['file_properties'])) {
             $image_properties = $this->asset['file_properties']['image_properties'];
-            if(isset($image_properties['width']) && isset($image_properties['height'])) {
+            if (isset($image_properties['width']) && isset($image_properties['height'])) {
               $this->imageStyleEffects = EmbedCodeUrlBuilder::mapImageEffects(
                 $image_effects,
                 $image_properties,

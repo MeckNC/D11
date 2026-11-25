@@ -64,9 +64,8 @@ final class MediaItemField {
    *   The media source ID.
    */
   public static function getFieldName(string $media_source_id): string {
-    return AssetFieldType::BASE_FIELD_NAME . "_". $media_source_id . "_item";
+    return AssetFieldType::BASE_FIELD_NAME . "_" . $media_source_id . "_item";
   }
-
 
   /**
    * Extracts the media source ID from the plugin definition.

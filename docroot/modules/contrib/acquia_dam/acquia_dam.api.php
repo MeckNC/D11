@@ -21,7 +21,9 @@
 
 use Drupal\acquia_dam\Entity\BundleFieldDefinition;
 use Drupal\acquia_dam\Entity\ManagedImageField;
+use Drupal\acquia_dam\Plugin\media\Source\Asset;
 use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\media\MediaTypeInterface;
 
 /**
  * Implements hook_entity_bundle_field_info_alter().
@@ -29,7 +31,23 @@ use Drupal\Core\Entity\EntityTypeInterface;
 function yourmodulename_entity_bundle_field_info_alter(&$fields, EntityTypeInterface $entity_type, $bundle) {
   $field_name = ManagedImageField::MANAGED_IMAGE_FIELD_NAME;
 
-  if ($bundle === 'acquia_dam_image_asset' && isset($fields[$field_name])) {
+  if ($entity_type->id() !== 'media' || !$bundle) {
+    return;
+  }
+
+  // Media type IDs are customer-defined, so the Image source plugin is
+  // identified by its derivative ID rather than by a hardcoded bundle ID.
+  $media_type_storage = \Drupal::entityTypeManager()->getStorage('media_type');
+  $media_type = $media_type_storage->load($bundle);
+  if (!$media_type instanceof MediaTypeInterface) {
+    return;
+  }
+
+  $source = $media_type->getSource();
+
+  if ($source instanceof Asset
+    && $source->getDerivativeId() === 'image'
+    && isset($fields[$field_name])) {
     assert($fields[$field_name] instanceof BundleFieldDefinition);
     // Define the desired file extensions at the end of the following line.
     $extension_list = $fields[$field_name]->getSetting('file_extensions') . ' avif';

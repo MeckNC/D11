@@ -12,6 +12,8 @@ use Drupal\Core\Field\FieldItemListInterface;
  */
 final class EntityEmbedTextDetector extends AssetDetectorBase {
 
+  use DamAssetResolverTrait;
+
   /**
    * List of field types supported by this detector.
    *
@@ -111,21 +113,7 @@ final class EntityEmbedTextDetector extends AssetDetectorBase {
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
   protected function parseAssetId(FieldItemListInterface $field): array {
-    $asset_ids = [];
-    $media_storage = $this->entityTypeManager->getStorage('media');
-    foreach (array_unique($this->parseEntityUuid($field)) as $entity_uuid) {
-      $media = $media_storage->loadByProperties(['uuid' => $entity_uuid]);
-
-      // In case if media item can not be loaded (eg. due to invalid UUID).
-      if (empty($media)) {
-        continue;
-      }
-
-      $media = current($media);
-      $asset_ids[] = $media->get('acquia_dam_asset_id')->asset_id;
-    }
-
-    return $asset_ids;
+    return $this->resolveAssetIds($this->entityTypeManager, $this->parseEntityUuid($field));
   }
 
 }

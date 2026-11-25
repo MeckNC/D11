@@ -31,8 +31,8 @@ const ed11yInitializer = function () {
     `#toolbar-administration *, ${drupalSettings.editoria11y.ignore_elements}` :
     '#toolbar-administration *';
   options.panelNoCover = !!drupalSettings.editoria11y.panel_no_cover ?
-    drupalSettings.editoria11y.panel_no_cover :
-    '#klaro-cookie-notice, #klaro_toggle_dialog, .same-page-preview-dialog.ui-dialog-position-side, #gin_sidebar, #admin-toolbar';
+    `${drupalSettings.editoria11y.panel_no_cover}, .back-to-top, a[href="#top"], #eca-inspector-applied-events, #klaro-cookie-notice, #klaro_toggle_dialog, .same-page-preview-dialog.ui-dialog-position-side, #gin_sidebar, #admin-toolbar` :
+    '.back-to-top, a[href="#top"], #eca-inspector-applied-events, #klaro-cookie-notice, #klaro_toggle_dialog, .same-page-preview-dialog.ui-dialog-position-side, #gin_sidebar, #admin-toolbar';
   if (drupalSettings.editoria11y.panel_pin === 'left') {
     options.panelPinTo = 'left';
   }

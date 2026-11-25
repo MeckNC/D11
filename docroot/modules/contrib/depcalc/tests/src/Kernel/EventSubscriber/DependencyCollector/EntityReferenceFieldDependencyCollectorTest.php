@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\depcalc\Kernel\EventSubscriber\DependencyCollector;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\depcalc\DependencyStack;
 use Drupal\depcalc\DependentEntityWrapper;
 use Drupal\KernelTests\KernelTestBase;
@@ -19,6 +21,8 @@ use Drupal\Tests\user\Traits\UserCreationTrait;
  *
  * @package src\Kernel\EventSubscriber\DependencyCollector
  */
+#[Group('depcalc')]
+#[RunTestsInSeparateProcesses]
 class EntityReferenceFieldDependencyCollectorTest extends KernelTestBase {
 
   use FieldTrait;
@@ -119,6 +123,42 @@ class EntityReferenceFieldDependencyCollectorTest extends KernelTestBase {
     $this->assertArrayHasKey($vocab->uuid(), $dependencies);
     $this->assertArrayHasKey($term1->uuid(), $dependencies);
     $this->assertArrayHasKey($term2->uuid(), $dependencies);
+  }
+
+  /**
+   * Tests that references to entity types without a UUID key are skipped.
+   *
+   * @throws \Drupal\Core\Entity\EntityStorageException
+   * @throws \Exception
+   */
+  public function testReferenceToEntityTypeWithoutUuid(): void {
+    $this->enableModules(['entity_test']);
+    $this->installEntitySchema('entity_test_no_uuid');
+
+    $bundle = 'depcalc_dummy_content_type';
+    $fieldName = 'field_no_uuid';
+    $this->createContentType(['type' => $bundle])->save();
+    $this->createEntityReferenceField('node', $bundle, $fieldName, 'No UUID', 'entity_test_no_uuid');
+
+    $target = $this->container->get('entity_type.manager')
+      ->getStorage('entity_test_no_uuid')
+      ->create(['name' => 'No UUID']);
+    $target->save();
+    $this->assertNull($target->uuid());
+
+    $user = $this->createUser();
+    $node = $this->createNode([
+      'type' => $bundle,
+      'uid' => $user->id(),
+      $fieldName => ['target_id' => $target->id()],
+    ]);
+
+    $dependencies = $this->calculateDependencies($node);
+    $this->assertArrayHasKey($user->uuid(), $dependencies);
+    unset($dependencies['module']);
+    foreach ($dependencies as $dependency) {
+      $this->assertNotSame('entity_test_no_uuid', $dependency->getEntityTypeId());
+    }
   }
 
   /**

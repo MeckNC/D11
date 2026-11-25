@@ -7,6 +7,8 @@ namespace Drupal\Tests\acquia_dam\Kernel;
 use Drupal\acquia_dam\AssetDownloader;
 use Drupal\acquia_dam\AssetRepository;
 use Drupal\Tests\media\Traits\MediaTypeCreationTrait;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the AssetDownloader functionality.
@@ -15,6 +17,8 @@ use Drupal\Tests\media\Traits\MediaTypeCreationTrait;
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 class AssetDownloaderTest extends AcquiaDamKernelTestBase {
 
   use MediaTypeCreationTrait {

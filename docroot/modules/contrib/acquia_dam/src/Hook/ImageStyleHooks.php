@@ -12,9 +12,8 @@ use Drupal\image\ImageStyleInterface;
 final class ImageStyleHooks {
 
   public function __construct(
-    private readonly ConfigFactoryInterface $configFactory
+    private readonly ConfigFactoryInterface $configFactory,
   ) {}
-
 
   /**
    * Implements hook_image_style_delete().
@@ -32,4 +31,5 @@ final class ImageStyleHooks {
       $config->set('allowed_image_styles', array_values($allowed_styles))->save();
     }
   }
+
 }

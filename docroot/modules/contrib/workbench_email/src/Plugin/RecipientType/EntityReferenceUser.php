@@ -68,7 +68,11 @@ class EntityReferenceUser extends EmailField {
    * {@inheritdoc}
    */
   protected function getEmailFromFieldItem(FieldItemInterface $field_item) {
-    return $field_item->entity->getEmail();
+    $user = $field_item->entity;
+    if (!$user->isActive()) {
+      return NULL;
+    }
+    return $user->getEmail();
   }
 
 }

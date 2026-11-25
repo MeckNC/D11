@@ -9,6 +9,9 @@ use Drupal\acquia_dam\Entity\MediaSourceField;
 use Drupal\media\Entity\Media;
 use Drupal\media\Entity\MediaType;
 use Drupal\media\MediaInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Kernel tests for the AssetUpdater service.
@@ -16,9 +19,8 @@ use Drupal\media\MediaInterface;
  * Covers every public method of AssetUpdater:
  *   - syncAssets()          · fetchUpdatedAssets()
  *   - categorizeAssets()    · unpublishAssets()
- *   - queueUpdateAssets()   · getDamMediaTypes()
- *   - checkAssetsFinalizedVersion()
- *   - processQueue()
+ *   - queueUpdateAssets()   · checkAssetsFinalizedVersion()
+ *   - processQueue()        · getDamMediaTypes()
  *
  * Extends AcquiaDamKernelTestBase to reuse its media-type factory helpers,
  * mocked HTTP client, DAM domain/token setup, and entity schema installs.
@@ -26,15 +28,29 @@ use Drupal\media\MediaInterface;
  * @coversDefaultClass \Drupal\acquia_dam\AssetUpdater
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class AssetUpdaterTest extends AcquiaDamKernelTestBase {
 
-  /** @var \Drupal\acquia_dam\AssetUpdater */
+  /**
+   * The asset update service.
+   *
+   * @var \Drupal\acquia_dam\AssetUpdater
+   */
   private AssetUpdater $assetUpdater;
 
-  /** Lazy-loaded image media type, shared within a single test run. */
+  /**
+   * Lazy-loaded image media type, shared within a single test run.
+   *
+   * @var \Drupal\media\Entity\MediaType|null
+   */
   private ?MediaType $imageMediaType = NULL;
 
-  /** Lazy-loaded PDF media type, shared within a single test run. */
+  /**
+   * Lazy-loaded PDF media type, shared within a single test run.
+   *
+   * @var \Drupal\media\Entity\MediaType|null
+   */
   private ?MediaType $pdfMediaType = NULL;
 
   /**
@@ -96,18 +112,18 @@ final class AssetUpdaterTest extends AcquiaDamKernelTestBase {
   }
 
   /**
-   * Six syncAssets() scenarios varying fixture, media entities, options, and
-   * expected stats.
+   * Tests syncAssets scenarios fixture, media entities, options, and stats.
    *
    * Columns:
-   *   fixture                - state key to set (NULL = default fixture)
-   *   media_specs            - array of media entities to create before the call
-   *   options                - syncAssets() options array
-   *   expected_stats         - subset of stat keys that must match
-   *   assert_media_unpublished - TRUE → assert first created media is unpublished
-   *   use_image_type_filter  - TRUE → inject getImageMediaType()->id() as 'media-type'
+   *   fixture - state key to set (NULL = default fixture)
+   *   media_specs - array of media entities to create before the call
+   *   options - syncAssets() options array
+   *   expected_stats - subset of stat keys that must match
+   *   assert_media_unpublished - TRUE → assert first created media unpublished
+   *   use_image_type_filter  - TRUE → inject id  as 'media-type'
    *
    * @return array<string, array{fixture: string|null, media_specs: array, options: array, expected_stats: array, assert_media_unpublished: bool, use_image_type_filter: bool}>
+   *   The asset status scenarios.
    */
   public static function syncAssetsProvider(): array {
     return [
@@ -115,55 +131,98 @@ final class AssetUpdaterTest extends AcquiaDamKernelTestBase {
         'fixture'                => 'lastEditedSearchEmpty.json',
         'media_specs'            => [],
         'options'                => ['since-timestamp' => 0],
-        'expected_stats'         => ['dam_processed' => 0, 'unpublished' => 0, 'queued_from_dam' => 0, 'queued_from_version_check' => 0],
+        'expected_stats'         => [
+          'dam_processed' => 0,
+          'unpublished' => 0,
+          'queued_from_dam' => 0,
+          'queued_from_version_check' => 0,
+        ],
         'assert_media_unpublished' => FALSE,
         'use_image_type_filter'    => FALSE,
       ],
       'released asset → queued_from_dam = 1' => [
         'fixture'                => NULL,
         'media_specs'            => [
-          ['type' => 'image', 'asset_id' => '56ff14de-02cd-41b5-9a73-c917eab19abf', 'version_id' => '4f656c07-6a08-47b3-9403-16082d2fcda5'],
+          [
+            'type' => 'image',
+            'asset_id' => '56ff14de-02cd-41b5-9a73-c917eab19abf',
+            'version_id' => '4f656c07-6a08-47b3-9403-16082d2fcda5',
+          ],
         ],
-        'options'                => ['since-timestamp' => 0],
-        'expected_stats'         => ['dam_processed' => 1, 'unpublished' => 0, 'queued_from_dam' => 1, 'queued_from_version_check' => 0],
+        'options' => ['since-timestamp' => 0],
+        'expected_stats' => [
+          'dam_processed' => 1,
+          'unpublished' => 0,
+          'queued_from_dam' => 1,
+          'queued_from_version_check' => 0,
+        ],
         'assert_media_unpublished' => FALSE,
         'use_image_type_filter'    => FALSE,
       ],
       'unreleased asset → immediately unpublished, not queued' => [
         'fixture'                => 'lastEditedSearchAssetBecameUnreleased.json',
         'media_specs'            => [
-          ['type' => 'image', 'asset_id' => '56ff14de-02cd-41b5-9a73-c917eab19abf', 'version_id' => '4f656c07-6a08-47b3-9403-16082d2fcda5'],
+          [
+            'type' => 'image',
+            'asset_id' => '56ff14de-02cd-41b5-9a73-c917eab19abf',
+            'version_id' => '4f656c07-6a08-47b3-9403-16082d2fcda5',
+          ],
         ],
         'options'                => ['since-timestamp' => 0],
-        'expected_stats'         => ['unpublished' => 1, 'queued_from_dam' => 0],
+        'expected_stats'         => [
+          'unpublished' => 1,
+          'queued_from_dam' => 0,
+        ],
         'assert_media_unpublished' => TRUE,
         'use_image_type_filter'    => FALSE,
       ],
       'finalized-version flag + outdated version → queued_from_version_check = 1' => [
         'fixture'                => 'lastEditedSearchEmpty.json',
         'media_specs'            => [
-          ['type' => 'image', 'asset_id' => '56ff14de-02cd-41b5-9a73-c917eab19abf', 'version_id' => '7b67948f-ee7e-405c-a0cd-344a24d8afb2'],
+          [
+            'type' => 'image',
+            'asset_id' => '56ff14de-02cd-41b5-9a73-c917eab19abf',
+            'version_id' => '7b67948f-ee7e-405c-a0cd-344a24d8afb2',
+          ],
         ],
-        'options'                => ['since-timestamp' => 0, 'finalized-version' => TRUE],
-        'expected_stats'         => ['dam_processed' => 0, 'queued_from_version_check' => 1],
+        'options' => ['since-timestamp' => 0, 'finalized-version' => TRUE],
+        'expected_stats' => [
+          'dam_processed' => 0,
+          'queued_from_version_check' => 1,
+        ],
         'assert_media_unpublished' => FALSE,
         'use_image_type_filter'    => FALSE,
       ],
       'finalized-version flag + current version → not queued' => [
         'fixture'                => 'lastEditedSearchEmpty.json',
         'media_specs'            => [
-          ['type' => 'image', 'asset_id' => '56ff14de-02cd-41b5-9a73-c917eab19abf', 'version_id' => '4f656c07-6a08-47b3-9403-16082d2fcda5'],
+          [
+            'type' => 'image',
+            'asset_id' => '56ff14de-02cd-41b5-9a73-c917eab19abf',
+            'version_id' => '4f656c07-6a08-47b3-9403-16082d2fcda5',
+          ],
         ],
-        'options'                => ['since-timestamp' => 0, 'finalized-version' => TRUE],
-        'expected_stats'         => ['dam_processed' => 0, 'queued_from_version_check' => 0],
+        'options' => ['since-timestamp' => 0, 'finalized-version' => TRUE],
+        'expected_stats' => [
+          'dam_processed' => 0,
+          'queued_from_version_check' => 0,
+        ],
         'assert_media_unpublished' => FALSE,
         'use_image_type_filter'    => FALSE,
       ],
       'media-type filter → only image type queued, pdf filtered out' => [
         'fixture'                => 'lastEditedSearch3Items.json',
         'media_specs'            => [
-          ['type' => 'image', 'asset_id' => '56ff14de-02cd-41b5-9a73-c917eab19abf', 'version_id' => '4f656c07-6a08-47b3-9403-16082d2fcda5'],
-          ['type' => 'pdf',   'asset_id' => '4f656c07-6a08-47b3-9403-16082d2fcda2', 'version_id' => 'c6a1d232-4460-43de-afd2-b3bd53ade80f'],
+          [
+            'type' => 'image',
+            'asset_id' => '56ff14de-02cd-41b5-9a73-c917eab19abf',
+            'version_id' => '4f656c07-6a08-47b3-9403-16082d2fcda5',
+          ],
+          [
+            'type' => 'pdf',
+            'asset_id' => '4f656c07-6a08-47b3-9403-16082d2fcda2',
+            'version_id' => 'c6a1d232-4460-43de-afd2-b3bd53ade80f',
+          ],
         ],
         'options'                => ['since-timestamp' => 0],
         'expected_stats'         => ['queued_from_dam' => 1],
@@ -174,6 +233,8 @@ final class AssetUpdaterTest extends AcquiaDamKernelTestBase {
   }
 
   /**
+   * Validate syncAssets() with multiple scenarios.
+   *
    * Tests syncAssets() across six scenarios: empty response, released/queued,
    * unreleased/unpublished, finalized-version with outdated and current
    * versions, and media-type filtering.
@@ -185,6 +246,7 @@ final class AssetUpdaterTest extends AcquiaDamKernelTestBase {
    * @covers ::unpublishAssets
    * @covers ::queueUpdateAssets
    */
+  #[DataProvider('syncAssetsProvider')]
   public function testSyncAssets(
     ?string $fixture,
     array $media_specs,
@@ -222,9 +284,10 @@ final class AssetUpdaterTest extends AcquiaDamKernelTestBase {
   /**
    * Three fetchUpdatedAssets() scenarios varying the fixture and expected IDs.
    *
-   * fixture = NULL means the default lastEditedSearch.json fixture is used.
+   * Fixture = NULL means the default lastEditedSearch.json fixture is used.
    *
    * @return array<string, array{fixture: string|null, expected_count: int, expected_ids: string[]}>
+   *   The asset respons scenarios.
    */
   public static function fetchUpdatedAssetsProvider(): array {
     return [
@@ -253,7 +316,7 @@ final class AssetUpdaterTest extends AcquiaDamKernelTestBase {
   /**
    * Tests fetchUpdatedAssets() across three fixture variants.
    *
-   * fetchUpdatedAssets() now returns a \Generator that yields one scroll page
+   * FetchUpdatedAssets() now returns a \Generator that yields one scroll page
    * at a time. The test collects all yielded items into a flat array for
    * assertion. Existing single-page fixtures (scroll_id: null) produce exactly
    * one yield (or zero for the empty fixture).
@@ -261,6 +324,7 @@ final class AssetUpdaterTest extends AcquiaDamKernelTestBase {
    * @dataProvider fetchUpdatedAssetsProvider
    * @covers ::fetchUpdatedAssets
    */
+  #[DataProvider('fetchUpdatedAssetsProvider')]
   public function testFetchUpdatedAssets(
     ?string $fixture,
     int $expected_count,
@@ -284,14 +348,13 @@ final class AssetUpdaterTest extends AcquiaDamKernelTestBase {
   }
 
   /**
-   * Tests that syncAssets() correctly processes items across multiple scroll
-   * pages and counts them all in dam_processed.
+   * Test syncAssets processes items across scroll pages and counts correctly.
    *
    * Uses scroll test mode 'success' which triggers the mock middleware to
    * serve two real scroll fixture pages:
    *   - Page 1 (search/scroll/search.json):          5 items
    *   - Page 2 (search/scroll/search_next_page.json): 2 items
-   *   - Page 3 (search/scroll/search_complete.json):  0 items → terminates
+   *   - Page 3 (search/scroll/search_complete.json):  0 items → terminates.
    *
    * Two media entities are created — one matching a page-1 asset and one
    * matching a page-2 asset. Both must appear in dam_processed and
@@ -335,8 +398,7 @@ final class AssetUpdaterTest extends AcquiaDamKernelTestBase {
   }
 
   /**
-   * Tests that a scroll exception mid-way does not discard already-processed
-   * pages and does not propagate as an unhandled exception to the caller.
+   * Test that mid-scroll exceptions keep processed page and are handled safely.
    *
    * Uses scroll test mode 'error' which serves page 1 successfully and then
    * returns {"error": true, "message": "Scroll ID expired."} on the first
@@ -365,7 +427,8 @@ final class AssetUpdaterTest extends AcquiaDamKernelTestBase {
       'Only page 1 items must be counted when the scroll continuation fails.'
     );
 
-    // The page-1 media entity must still be queued despite the mid-scroll error.
+    // The page-1 media entity must still be queued despite the
+    // mid-scroll error.
     $this->assertSame(
       1,
       $stats['queued_from_dam'],
@@ -374,8 +437,7 @@ final class AssetUpdaterTest extends AcquiaDamKernelTestBase {
   }
 
   /**
-   * Tests that syncAssets() returns all-zero stats and throws nothing when
-   * the scroll search returns no items at all.
+   * Tests syncAssets() returns zero stats and no errors on empty scroll search.
    *
    * Uses scroll test mode 'empty' which returns search_complete.json
    * (items: []) for the initial search, causing the generator to exhaust
@@ -405,6 +467,7 @@ final class AssetUpdaterTest extends AcquiaDamKernelTestBase {
    * Three categorizeAssets() status-flag variants for the classification test.
    *
    * @return array<string, array{item_fields: array, expected_update_count: int, expected_unpublish_count: int}>
+   *   The asset unavailable scenarios.
    */
   public static function categorizeAssetsClassificationProvider(): array {
     return [
@@ -427,8 +490,7 @@ final class AssetUpdaterTest extends AcquiaDamKernelTestBase {
   }
 
   /**
-   * Tests that categorizeAssets() routes each item to the correct group based
-   * on the asset's released/deleted status flags.
+   * Tests categorizeAssets() grouping based on released/deleted status flags.
    *
    * A single image media entity is created in every case; only the item_fields
    * vary between rows.
@@ -436,6 +498,7 @@ final class AssetUpdaterTest extends AcquiaDamKernelTestBase {
    * @dataProvider categorizeAssetsClassificationProvider
    * @covers ::categorizeAssets
    */
+  #[DataProvider('categorizeAssetsClassificationProvider')]
   public function testCategorizeAssetsClassification(
     array $item_fields,
     int $expected_update_count,
@@ -459,10 +522,11 @@ final class AssetUpdaterTest extends AcquiaDamKernelTestBase {
   }
 
   /**
-   * Tests three categorizeAssets() edge cases inline:
-   *   1. Empty item list → both groups are empty arrays.
-   *   2. Asset present in DAM response but no local media entity → silently skipped.
-   *   3. Mixed released/unreleased assets → each routed to the correct group.
+   * Tests three categorizeAssets() edge cases inline.
+   *
+   * 1. Empty item list → both groups are empty arrays.
+   * 2. Asset present in DAM response but no local media entity → silently skip.
+   * 3. Mixed released/unreleased assets → each routed to the correct group.
    *
    * @covers ::categorizeAssets
    */
@@ -493,6 +557,7 @@ final class AssetUpdaterTest extends AcquiaDamKernelTestBase {
    * Two unpublishAssets() scenarios: published vs already-unpublished media.
    *
    * @return array<string, array{initial_published: bool, assert_revision_log: bool, assert_no_new_rev: bool}>
+   *   The publish asset scenarios.
    */
   public static function unpublishAssetsProvider(): array {
     return [
@@ -519,6 +584,7 @@ final class AssetUpdaterTest extends AcquiaDamKernelTestBase {
    * @dataProvider unpublishAssetsProvider
    * @covers ::unpublishAssets
    */
+  #[DataProvider('unpublishAssetsProvider')]
   public function testUnpublishAssets(
     bool $initial_published,
     bool $assert_revision_log,
@@ -555,10 +621,10 @@ final class AssetUpdaterTest extends AcquiaDamKernelTestBase {
   }
 
   /**
-   * Two cache-clearing scenarios: one for unpublishAssets, one for
-   * queueUpdateAssets.
+   * Two cache-clearing scenarios: for unpublishAssets, and queueUpdateAssets.
    *
    * @return array<string, array{operation: string}>
+   *   The asset cron operation scenario.
    */
   public static function cacheCleaningProvider(): array {
     return [
@@ -568,13 +634,13 @@ final class AssetUpdaterTest extends AcquiaDamKernelTestBase {
   }
 
   /**
-   * Tests that both unpublishAssets() and queueUpdateAssets() clear the DAM
-   * asset cache entry for the processed asset.
+   * Test that unpublishAssets() and queueUpdateAssets() clear DAM asset cache.
    *
    * @dataProvider cacheCleaningProvider
    * @covers ::unpublishAssets
    * @covers ::queueUpdateAssets
    */
+  #[DataProvider('cacheCleaningProvider')]
   public function testCacheCleaning(string $operation): void {
     $asset_id  = '56ff14de-02cd-41b5-9a73-c917eab19abf';
     $cache_key = "asset:$asset_id";
@@ -593,87 +659,12 @@ final class AssetUpdaterTest extends AcquiaDamKernelTestBase {
   }
 
   /**
-   * Three getDamMediaTypes() scenarios: no filter, valid filter, unknown filter.
+   * Three checkAssetsFinalizedVersion() scenarios.
    *
-   * filter_type values:
-   *   NULL        → no filter (all types)
-   *   'image'     → resolved to $this->getImageMediaType()->id() in the test body
-   *   (any other) → passed as-is (simulates an unknown type ID)
-   *
-   * @return array<string, array{create_pdf: bool, filter_type: string|null, expect_image: bool, expect_pdf: bool, expect_count: int|null}>
-   */
-  public static function getDamMediaTypesProvider(): array {
-    return [
-      'no filter → all DAM media types returned' => [
-        'create_pdf'   => TRUE,
-        'filter_type'  => NULL,
-        'expect_image' => TRUE,
-        'expect_pdf'   => TRUE,
-        'expect_count' => NULL,
-      ],
-      'valid image-type filter → only that type returned' => [
-        'create_pdf'   => TRUE,
-        'filter_type'  => 'image',
-        'expect_image' => TRUE,
-        'expect_pdf'   => FALSE,
-        'expect_count' => 1,
-      ],
-      'unknown filter → falls back to all types' => [
-        'create_pdf'   => FALSE,
-        'filter_type'  => 'nonexistent_type_id',
-        'expect_image' => TRUE,
-        'expect_pdf'   => FALSE,
-        'expect_count' => NULL,
-      ],
-    ];
-  }
-
-  /**
-   * Tests getDamMediaTypes() with no filter, a valid type filter, and an
-   * unknown filter (falls back to all types).
-   *
-   * filter_type = 'image' is resolved to the actual image type ID in the body.
-   *
-   * @dataProvider getDamMediaTypesProvider
-   * @covers ::getDamMediaTypes
-   */
-  public function testGetDamMediaTypes(
-    bool $create_pdf,
-    ?string $filter_type,
-    bool $expect_image,
-    bool $expect_pdf,
-    ?int $expect_count,
-  ): void {
-    $image_type = $this->getImageMediaType();
-    $pdf_type   = $create_pdf ? $this->getPdfMediaType() : NULL;
-
-    // Resolve the sentinel 'image' token to the actual dynamic type ID.
-    $filter = match ($filter_type) {
-      NULL    => NULL,
-      'image' => $image_type->id(),
-      default => $filter_type,
-    };
-
-    $types = $this->assetUpdater->getDamMediaTypes($filter);
-
-    if ($expect_image) {
-      $this->assertArrayHasKey($image_type->id(), $types, 'Image type should be in the result.');
-    }
-    if ($pdf_type !== NULL) {
-      $expect_pdf
-        ? $this->assertArrayHasKey($pdf_type->id(), $types, 'PDF type should be in the result.')
-        : $this->assertArrayNotHasKey($pdf_type->id(), $types, 'PDF type should NOT be in the result.');
-    }
-    if ($expect_count !== NULL) {
-      $this->assertCount($expect_count, $types);
-    }
-  }
-
-  /**
-   * Three checkAssetsFinalizedVersion() scenarios: current, outdated, and
-   * multi-version asset.
+   * The asset versions current, outdated, and multi-version asset.
    *
    * @return array<string, array{asset_id: string, stored_version_id: string, expected_result: bool, expected_queue_count: int}>
+   *   The asset version scenarios.
    */
   public static function finalizedVersionComparisonProvider(): array {
     return [
@@ -699,8 +690,7 @@ final class AssetUpdaterTest extends AcquiaDamKernelTestBase {
   }
 
   /**
-   * Tests checkAssetsFinalizedVersion() for three scenarios: current version,
-   * outdated version, and multi-version asset.
+   * Tests checkAssetsFinalizedVersion() for current, outdated, multi versions.
    *
    * When a queue item is expected (expected_queue_count > 0) the payload is
    * also verified.
@@ -708,6 +698,7 @@ final class AssetUpdaterTest extends AcquiaDamKernelTestBase {
    * @dataProvider finalizedVersionComparisonProvider
    * @covers ::checkAssetsFinalizedVersion
    */
+  #[DataProvider('finalizedVersionComparisonProvider')]
   public function testCheckAssetsFinalizedVersionComparison(
     string $asset_id,
     string $stored_version_id,
@@ -738,6 +729,7 @@ final class AssetUpdaterTest extends AcquiaDamKernelTestBase {
    * keys you want to verify in each scenario.
    *
    * @return array<string, array{asset_specs: array, limit: int|null, expected: array}>
+   *   The queue scenario options.
    */
   public static function processQueueProvider(): array {
     return [
@@ -773,6 +765,7 @@ final class AssetUpdaterTest extends AcquiaDamKernelTestBase {
    * @dataProvider processQueueProvider
    * @covers ::processQueue
    */
+  #[DataProvider('processQueueProvider')]
   public function testProcessQueue(
     array $asset_specs,
     ?int $limit,

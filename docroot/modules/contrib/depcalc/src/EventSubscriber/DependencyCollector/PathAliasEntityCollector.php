@@ -49,6 +49,9 @@ class PathAliasEntityCollector extends BaseDependencyCollector {
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
   public function onCalculateDependencies(CalculateEntityDependenciesEvent $event) {
+    if (empty($event->getEntity())) {
+      return;
+    }
     if ($event->getEntity()->getEntityTypeId() === 'path_alias' && \Drupal::moduleHandler()->moduleExists('path_alias')) {
       /** @var \Drupal\path_alias\Entity\PathAlias $entity */
       $entity = $event->getEntity();

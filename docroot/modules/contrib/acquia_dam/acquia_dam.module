@@ -24,6 +24,7 @@ use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\Core\Hook\Attribute\LegacyRequirementsHook;
 use Drupal\Core\Template\Attribute;
 use Drupal\filter\FilterFormatInterface;
 use Drupal\image\ImageStyleInterface;
@@ -37,7 +38,7 @@ use Drupal\views\ViewExecutable;
  */
 #[LegacyRequirementsHook]
 function acquia_dam_requirements($phase) {
-  // Always initialize as an empty array
+  // Always initialize as an empty array.
   $requirements = [];
   if ($phase == 'runtime') {
     // Prevent duplication: Drupal 11.2+ automatically runs the OOP hook,
@@ -212,10 +213,12 @@ function acquia_dam_media_insert(MediaInterface $media_entity) {
 
 /**
  * Implements hook_cron().
+ *
+ * Refresh acquia_dam versions.
  */
 #[LegacyHook]
 function acquia_dam_cron() {
-  \Drupal::service(AcquiaDamSystemHooks::class)->cron();
+  \Drupal::service(AcquiaDamSystemHooks::class)->refreshAssets();
 }
 
 /**

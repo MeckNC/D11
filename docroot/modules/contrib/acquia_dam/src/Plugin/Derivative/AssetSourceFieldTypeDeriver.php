@@ -23,7 +23,7 @@ class AssetSourceFieldTypeDeriver extends DeriverBase implements ContainerDerive
    *   The media source plugin manager.
    */
   public function __construct(
-    private readonly PluginManagerInterface $mediaSourceManager
+    private readonly PluginManagerInterface $mediaSourceManager,
   ) {
   }
 
@@ -58,6 +58,5 @@ class AssetSourceFieldTypeDeriver extends DeriverBase implements ContainerDerive
     }
     return $this->derivatives;
   }
-
 
 }

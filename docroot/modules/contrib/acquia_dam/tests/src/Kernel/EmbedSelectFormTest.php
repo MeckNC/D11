@@ -8,7 +8,9 @@ use Drupal\acquia_dam\Form\EmbedSelectForm;
 use Drupal\Core\Entity\Entity\EntityViewDisplay;
 use Drupal\Core\Form\FormState;
 use Drupal\media\Entity\Media;
-use Drupal\media\Entity\MediaType;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the EmbedSelectForm default embed code selection.
@@ -17,6 +19,8 @@ use Drupal\media\Entity\MediaType;
  *
  * @coversDefaultClass \Drupal\acquia_dam\Form\EmbedSelectForm
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 class EmbedSelectFormTest extends AcquiaDamKernelTestBase {
 
   /**
@@ -39,6 +43,7 @@ class EmbedSelectFormTest extends AcquiaDamKernelTestBase {
    *
    * @covers ::buildForm
    */
+  #[DataProvider('embedCodeDefaultDataProvider')]
   public function testEmbedCodeDefault(string $display_setup, ?string $expected_default): void {
     $media_type = $this->createImageMediaType();
     $this->setUpViewDisplay($display_setup, $media_type->id());
@@ -66,6 +71,7 @@ class EmbedSelectFormTest extends AcquiaDamKernelTestBase {
    * Data provider for testEmbedCodeDefault.
    *
    * @return array<string, array{0: string, 1: string|null}>
+   *   The image style options.
    */
   public static function embedCodeDefaultDataProvider(): array {
     return [

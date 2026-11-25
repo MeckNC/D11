@@ -9,12 +9,16 @@ use Drupal\acquia_dam\Entity\MediaSourceField;
 use Drupal\acquia_dam\Plugin\Field\FieldType\AssetItem;
 use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\media\Entity\Media;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the Asset field item list.
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 class AssetFieldItemListTest extends AcquiaDamKernelTestBase {
 
   /**
@@ -49,6 +53,8 @@ class AssetFieldItemListTest extends AcquiaDamKernelTestBase {
   }
 
   /**
+   * Validate asset field item values.
+   *
    * Tests that the asset field item values based on the media type's asset
    * download configuration, and updates when the configuration changes.
    *

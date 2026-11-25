@@ -2,12 +2,17 @@
 
 namespace Drupal\Tests\acquia_dam\Kernel;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+
 /**
  * Test Acquia Dam and Media Acquia Dam menu links.
  *
  * @group acquia_dam_kernel
  * @requires module media_acquiadam
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 class DamMenuLinksTest extends AcquiaDamKernelTestBase {
 
   /**

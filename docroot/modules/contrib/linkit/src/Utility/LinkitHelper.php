@@ -104,7 +104,7 @@ class LinkitHelper {
 
     $entity = self::getEntityFromUserInput($input);
     if ($entity) {
-      return 'entity:' . $entity->getEntityTypeId() . '/' . $entity->id() . static::getQueryAndFragment($input);
+      return 'entity:' . $entity->getEntityTypeId() . '/' . $entity->id();
     }
 
     // It's a relative link. If it's a file, store it as `base:`. Otherwise it's
@@ -114,15 +114,15 @@ class LinkitHelper {
       ->getDirectoryPath();
 
     if (!empty($public_files_dir) && strpos($input, "/$public_files_dir") === 0) {
-      return "base:$input";
+      return "base:" . urldecode($input);
     }
     $scheme = parse_url($input, PHP_URL_SCHEME);
     // Check if the input already contains a scheme.
     if (!empty($scheme)) {
-      return $input;
+      return urldecode($input);
     }
 
-    return "internal:$input";
+    return "internal:" . urldecode($input);
   }
 
   /**

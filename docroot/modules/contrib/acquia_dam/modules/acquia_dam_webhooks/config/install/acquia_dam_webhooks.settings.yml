@@ -1,0 +1,5 @@
+webhook_enabled: false
+webhook_sync_frequency: 86400
+webhook_event_types: {  }
+webhook_asset_created_allow_all: false
+webhook_asset_created_groups: {  }

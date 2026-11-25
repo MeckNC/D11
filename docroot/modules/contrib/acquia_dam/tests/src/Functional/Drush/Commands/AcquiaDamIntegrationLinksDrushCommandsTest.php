@@ -12,12 +12,17 @@ use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
 use Drupal\Tests\BrowserTestBase;
 use Drush\TestTraits\DrushTestTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests Acquia DAM Integration Links Drush Commands.
  *
- * @group acquia_dam
+ * @group acquia_dam_functional
  */
+#[Group('acquia_dam_functional')]
+#[RunTestsInSeparateProcesses]
 class AcquiaDamIntegrationLinksDrushCommandsTest extends BrowserTestBase {
 
   use DrushTestTrait;
@@ -216,6 +221,7 @@ class AcquiaDamIntegrationLinksDrushCommandsTest extends BrowserTestBase {
    *
    * @dataProvider queueIntegrationLinksCommandProvider
    */
+  #[DataProvider('queueIntegrationLinksCommandProvider')]
   public function testQueueIntegrationLinksCommandVariants(array $options): void {
     // Clear queue before test to ensure clean state.
     $this->clearQueue();
@@ -246,6 +252,7 @@ class AcquiaDamIntegrationLinksDrushCommandsTest extends BrowserTestBase {
    *
    * @dataProvider processIntegrationLinksQueueProvider
    */
+  #[DataProvider('processIntegrationLinksQueueProvider')]
   public function testProcessIntegrationLinksQueueCommandVariants(array $options, bool $expect_limit_message): void {
     // Clear queue and re-populate for this test.
     $this->clearQueue();
@@ -319,6 +326,7 @@ class AcquiaDamIntegrationLinksDrushCommandsTest extends BrowserTestBase {
    *
    * @dataProvider validationTestProvider
    */
+  #[DataProvider('validationTestProvider')]
   public function testValidation(array $options, string $expected_message, ?string $setup_callback): void {
     if ($setup_callback) {
       $this->{$setup_callback}();
@@ -331,7 +339,10 @@ class AcquiaDamIntegrationLinksDrushCommandsTest extends BrowserTestBase {
 
   /**
    * Setup helper for non-DAM media type test.
+   *
+   * Invoked dynamically via the validationTestProvider() data provider.
    */
+  // phpcs:ignore DrupalPractice.Objects.UnusedPrivateMethod.UnusedMethod
   private function setupNonDamMediaType(): void {
     $media_type = \Drupal::entityTypeManager()->getStorage('media_type')->create([
       'id' => 'test_non_dam',

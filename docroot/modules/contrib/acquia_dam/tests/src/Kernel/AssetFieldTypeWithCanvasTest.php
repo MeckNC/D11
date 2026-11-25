@@ -9,6 +9,8 @@ use Drupal\acquia_dam\Entity\MediaSourceField;
 use Drupal\acquia_dam\Plugin\Field\FieldType\AssetItem;
 use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\media\Entity\Media;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the Asset field when canvas module is enabled.
@@ -18,6 +20,9 @@ use Drupal\media\Entity\Media;
  * @group acquia_dam_canvas
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_canvas')]
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 class AssetFieldTypeWithCanvasTest extends AssetFieldTypeTest {
 
   /**
@@ -26,13 +31,24 @@ class AssetFieldTypeWithCanvasTest extends AssetFieldTypeTest {
   protected static $modules = [
     'canvas',
     'token',
+    'options',
   ];
+
+  /**
+   * {@inheritdoc}
+   *
+   * The canvas module ships incomplete config schema (no schema for
+   * editor.editor.canvas_html_block), which is unrelated to acquia_dam.
+   */
+  // phpcs:ignore DrupalPractice.Objects.StrictSchemaDisabled.StrictConfigSchema
+  protected $strictConfigSchema = FALSE;
 
   /**
    * {@inheritdoc}
    */
   protected function setUp(): void {
-    // We can't call parent::setUp() as it would skip this test for Drupal 11.2+.
+    // We can't call parent::setUp() as it would skip this
+    // test for Drupal 11.2+.
     AcquiaDamKernelTestBase::setUp();
 
     $this->installConfig(['media', 'media_library', 'acquia_dam', 'system', 'canvas']);
@@ -57,9 +73,9 @@ class AssetFieldTypeWithCanvasTest extends AssetFieldTypeTest {
           'isComputed' => TRUE,
           'getConstraints' => [
             'UriTargetMediaType' => [
-              'mimeType' => 'image/*'
+              'mimeType' => 'image/*',
             ],
-            'Uri' =>  [
+            'Uri' => [
               'allowReferences' => TRUE,
             ],
             'UriScheme' => [
@@ -88,13 +104,13 @@ class AssetFieldTypeWithCanvasTest extends AssetFieldTypeTest {
     }
   }
 
-
   /**
-   * Tests the srcset_candidate_uri_template property for local and remote assets.
+   * Tests srcset_candidate_uri_template property for local and remote assets.
    *
-   * Ensures that when assets are downloaded locally, the srcset_candidate_uri_template
-   * contains the expected local file pattern. When assets are not downloaded,
-   * verifies that the property matches the expected remote URL pattern.
+   * Ensures that when assets are downloaded locally, the
+   * srcset_candidate_uri_template contains the expected local file pattern.
+   * When assets are not downloaded, verifies that the property matches the
+   * expected remote URL pattern.
    *
    * @covers \Drupal\acquia_dam\TypedData\AssetDerivativeWithParametrizedWidth
    */

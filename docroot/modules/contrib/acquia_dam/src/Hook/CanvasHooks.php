@@ -15,7 +15,6 @@ use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Hook\Order\OrderAfter;
 
 /**
- * @file
  * Hook implementations for acquia_dam & canvas integration.
  */
 class CanvasHooks {
@@ -27,7 +26,7 @@ class CanvasHooks {
    *   The entity type manager.
    */
   public function __construct(
-    private readonly EntityTypeManagerInterface $entityTypeManager
+    private readonly EntityTypeManagerInterface $entityTypeManager,
   ) {}
 
   /**
@@ -134,6 +133,7 @@ class CanvasHooks {
    *   Acqquia DAM source field name.
    *
    * @return non-empty-array<string, \Drupal\canvas\PropExpressions\StructuredData\FieldPropExpression|\Drupal\canvas\PropExpressions\StructuredData\ReferenceFieldPropExpression>
+   *   An array of FieldPropExpressions, keyed by the object property name.
    */
   protected function getObjectProps(string $media_source_plugin_id, BetterEntityDataDefinition $media_entity_type_and_bundle, string $source_field_name): array {
     return match ($media_source_plugin_id) {

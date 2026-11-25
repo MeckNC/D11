@@ -51,7 +51,7 @@
         "drupal/date_augmenter": "^1.1",
         "drupal/default_content": "^2.0@alpha",
         "drupal/devel": "^5.4",
-        "drupal/diff": "^1",
+        "drupal/diff": "^2.1",
         "drupal/disqus": "^2.0@alpha",
         "drupal/easy_breadcrumb": "^2.0.11",
         "drupal/editoria11y": "^2",
@@ -240,10 +240,6 @@
             },
             "drupal/media_acquiadam": {
                 "Add css for pagination buttons": "patches/media-acquiadam-pagination-issue.patch"
-            },
-            "drupal/acquia_dam": {
-                "Drush update assets fix for 400: Search syntax error": "patches/contrib/acquia_dam/update-assets-error.patch",
-                "Focal point on DAM assets: honour the focal point for both focal_point_crop and focal_point_scale_and_crop, emit Widen's scaling keep region instead of a native-resolution anchor window, fix the .png crop-URI mismatch, and fall back to a centre crop instead of serving the full uncropped asset": "patches/contrib/acquia_dam/focal-point-crop-uri-extension.patch"
             },
             "drupal/core": {
                 "#3285721 - PHP8.1 deprecation ": "https://www.drupal.org/files/issues/2022-07-07/3294680-2.patch"

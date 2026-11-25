@@ -5,6 +5,7 @@ namespace Drupal\acquia_dam\Plugin\views\field;
 use Drupal\acquia_dam\AssetUpdateChecker;
 use Drupal\acquia_dam\Enum\AssetStatus;
 use Drupal\media\MediaInterface;
+use Drupal\views\Attribute\ViewsField;
 use Drupal\views\Plugin\views\field\FieldPluginBase;
 use Drupal\views\ResultRow;
 use Drupal\views\Views;
@@ -19,6 +20,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *
  * @ViewsField("availability_publishing_status_comparison")
  */
+#[ViewsField('availability_publishing_status_comparison')]
 class AvailabilityPublishingStatusCompare extends FieldPluginBase {
 
   /**
@@ -44,7 +46,7 @@ class AvailabilityPublishingStatusCompare extends FieldPluginBase {
     array $configuration,
     string $plugin_id,
     array $plugin_definition,
-    AssetUpdateChecker $asset_update_checker
+    AssetUpdateChecker $asset_update_checker,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $this->assetUpdateChecker = $asset_update_checker;

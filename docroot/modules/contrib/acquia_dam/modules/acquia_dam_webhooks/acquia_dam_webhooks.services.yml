@@ -1,0 +1,46 @@
+services:
+  # Client services.
+  acquia_dam_webhooks.client:
+    class: Drupal\acquia_dam_webhooks\Client\AcquiaDamWebhookClient
+    arguments:
+      - '@acquia_dam.client.factory'
+      - '@acquia_dam.exception_handler'
+  Drupal\acquia_dam_webhooks\Client\AcquiaDamWebhookClient: '@acquia_dam_webhooks.client'
+
+  # Webhook management services.
+  acquia_dam_webhooks.webhook_manager:
+    class: Drupal\acquia_dam_webhooks\Webhook\WebhookManager
+    arguments:
+      - '@acquia_dam_webhooks.client'
+      - '@config.factory'
+      - '@state'
+      - '@logger.channel.acquia_dam_webhooks'
+  Drupal\acquia_dam_webhooks\Webhook\WebhookManager: '@acquia_dam_webhooks.webhook_manager'
+
+  # Webhook processing services.
+  acquia_dam_webhooks.webhook_processor:
+    class: Drupal\acquia_dam_webhooks\Service\WebhookProcessor
+    arguments:
+      - '@queue'
+      - '@cache_tags.invalidator'
+      - '@acquia_dam.client.factory'
+      - '@datetime.time'
+      - '@acquia_dam.asset_media_sync'
+      - '@entity_type.manager'
+      - '@logger.channel.acquia_dam_webhooks'
+  Drupal\acquia_dam_webhooks\Service\WebhookProcessor: '@acquia_dam_webhooks.webhook_processor'
+
+  # Logger channel for Acquia DAM Webhooks related messages.
+  logger.channel.acquia_dam_webhooks:
+    parent: logger.channel_base
+    arguments: ['acquia_dam_webhooks']
+
+  # Hooks
+  # @todo remove hooks section once we drop support for Drupal 10 and earlier.
+  Drupal\acquia_dam_webhooks\Hook\AcquiaDamWebhooksHooks:
+    class: Drupal\acquia_dam_webhooks\Hook\AcquiaDamWebhooksHooks
+    arguments:
+      - '@config.factory'
+      - '@state'
+      - '@logger.channel.acquia_dam_webhooks'
+      - '@acquia_dam_webhooks.webhook_manager'

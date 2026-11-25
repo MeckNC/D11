@@ -38,7 +38,7 @@ dependencies:
   - username_enumeration_prevention:username_enumeration_prevention
   - workbench_email:workbench_email
 
-# Information added by Drupal.org packaging script on 2025-09-12
-version: '3.3.13'
+# Information added by Drupal.org packaging script on 2026-10-07
+version: '3.3.14'
 project: 'acquia_cms_common'
-datestamp: 1757698599
+datestamp: 1791368355

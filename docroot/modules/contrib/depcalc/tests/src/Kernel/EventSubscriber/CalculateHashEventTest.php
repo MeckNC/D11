@@ -1,7 +1,9 @@
 <?php
 
-namespace Drupal\Tests\depcalc\Kernel;
+namespace Drupal\Tests\depcalc\Kernel\EventSubscriber;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\depcalc\DependencyCalculatorEvents;
 use Drupal\depcalc\Event\CalculateHashEvent;
 use Drupal\KernelTests\KernelTestBase;
@@ -17,6 +19,8 @@ use Drupal\user\Entity\Role;
  *
  * @group depcalc
  */
+#[Group('depcalc')]
+#[RunTestsInSeparateProcesses]
 class CalculateHashEventTest extends KernelTestBase {
 
   use NodeCreationTrait;

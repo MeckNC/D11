@@ -1,0 +1,35 @@
+services:
+  # Utility service for Acquia DAM migration tools.
+  acquia_dam_migration_tools.utility:
+    class: Drupal\acquia_dam_migration_tools\Services\AcquiaDamMigrationUtilityService
+  Drupal\acquia_dam_migration_tools\Services\AcquiaDamMigrationUtilityService: '@acquia_dam_migration_tools.utility'
+
+  # Logger channel for Acquia DAM Migration Tools related messages.
+  logger.channel.acquia_dam_migration_tools:
+    parent: logger.channel_base
+    arguments: [ 'acquia_dam_migration_tools' ]
+
+  # Migration queue service for managing migration tasks.
+  acquia_dam_migration_tools.migration_queue:
+    class: Drupal\acquia_dam_migration_tools\Services\MigrationQueueService
+    arguments:
+      - '@queue'
+      - '@state'
+      - '@database'
+      - '@config.factory'
+      - '@acquia_dam_migration_tools.utility'
+      - '@acquia_dam.upload_service'
+      - '@acquia_dam.client.factory'
+      - '@logger.channel.acquia_dam_migration_tools'
+  Drupal\acquia_dam_migration_tools\Services\MigrationQueueService: '@acquia_dam_migration_tools.migration_queue'
+
+  # Migration metadata mapper service.
+  acquia_dam_migration_tools.metadata_mapper:
+    class: Drupal\acquia_dam_migration_tools\Services\MigrationMetadataMapper
+    arguments:
+      - '@config.factory'
+      - '@entity_type.manager'
+      - '@acquia_dam.client.factory'
+      - '@logger.channel.acquia_dam_migration_tools'
+      - '@acquia_dam_migration_tools.utility'
+  Drupal\acquia_dam_migration_tools\Services\MigrationMetadataMapper: '@acquia_dam_migration_tools.metadata_mapper'

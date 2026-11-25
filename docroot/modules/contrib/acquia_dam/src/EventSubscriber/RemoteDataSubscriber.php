@@ -152,7 +152,7 @@ final class RemoteDataSubscriber implements EventSubscriberInterface {
     try {
       $results = $this
         ->clientFactory
-        ->getUserClient()->search(
+        ->getContextualClient()->search(
           implode(' ', $conditions),
           "{$direction}{$field_name}",
           $event->getLimit(),
@@ -195,9 +195,9 @@ final class RemoteDataSubscriber implements EventSubscriberInterface {
     $pager = $event->getView()->getPager();
     // We have to set the correct value for the pager. This value will be used
     // by Views Remote Data to set the total row count for the view.
-
-    // Due to Widen APIs limitation of processing a maximum of 10K data items at once,
-    // the total count is capped at 10K to avoid API errors.
+    // Due to the Acquia DAM (Widen) API limitation of processing a maximum
+    // of 10K data items at once, the total count is capped at 10K to avoid
+    // API errors.
     // Exceeding this limit may result in an error response from the API.
     $pager->total_items = min($results['total_count'], 10000);
   }

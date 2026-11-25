@@ -4,17 +4,21 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\acquia_dam\Kernel\Service;
 
+use Drupal\acquia_dam\Service\Y2038CompatibilityService;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\Tests\acquia_dam\Kernel\AcquiaDamKernelTestBase;
-use Drupal\acquia_dam\Service\Y2038CompatibilityService;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Kernel tests for Y2038CompatibilityService.
  *
- * @group acquia_dam
+ * @group acquia_dam_kernel
  * @coversDefaultClass \Drupal\acquia_dam\Service\Y2038CompatibilityService
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 class Y2038CompatibilityServiceTest extends AcquiaDamKernelTestBase {
 
   /**
@@ -183,7 +187,8 @@ class Y2038CompatibilityServiceTest extends AcquiaDamKernelTestBase {
     $schema = $this->container->get('database')->schema();
     $revision_table = "media_revision__{$field_name}";
     if ($schema->tableExists($revision_table)) {
-      // If revision table exists, verify the column exists (conversion happened).
+      // If revision table exists, verify the column
+      // exists (conversion happened).
       $this->assertTrue($schema->fieldExists($revision_table, "{$field_name}_value"));
     }
   }
@@ -247,8 +252,10 @@ class Y2038CompatibilityServiceTest extends AcquiaDamKernelTestBase {
     $media_type = $this->entityTypeManager->getStorage('media_type')->load($media_type->id());
     $original_map = ['expiration_date' => $field1];
     $media_type->setFieldMap([
-      'expiration_date' => $field1,  // Unchanged.
-      'release_date' => $field2,      // New mapping.
+    // Unchanged.
+      'expiration_date' => $field1,
+    // New mapping.
+      'release_date' => $field2,
     ]);
 
     // Find only changed fields.

@@ -87,6 +87,16 @@ final class MockedResponseMiddleware {
         }
         if ($request->getUri()->getHost() === 'api.widencollective.com') {
           $path = $request->getUri()->getPath();
+          if ($path === '/v2/uploads' && $request->getMethod() === 'POST') {
+            $response = file_get_contents(__DIR__ . '/../../../../fixtures/upload-response.json');
+            assert($response !== FALSE);
+            return new FulfilledPromise(new Response(201, ['Content-Type' => 'application/json'], $response));
+          }
+          if ($path === '/v2/uploads/profiles') {
+            $response = file_get_contents(__DIR__ . '/../../../../fixtures/profiles.json');
+            assert($response !== FALSE);
+            return new FulfilledPromise(new Response(200, ['Content-Type' => 'application/json'], $response));
+          }
           if ($path === '/v2/test') {
             if ($request->getHeader('Authorization')[0] === 'Bearer wat_laser_b1d3c61e03c65d0650550f35a330249e') {
               return new FulfilledPromise(new Response(200));
@@ -100,6 +110,10 @@ final class MockedResponseMiddleware {
         }
         if ($request->getUri()->getHost() === 'embed.widencdn.net' ||
           $request->getUri()->getHost() === 'test.widen.net') {
+          // Allow tests to simulate a thumbnail download failure.
+          if ($request->getUri()->getPath() !== '' && strpos($request->getUri()->getPath(), '/web/') !== FALSE && $this->state->get('acquia_dam_test.thumbnail_http_error')) {
+            return new FulfilledPromise(new Response(500));
+          }
           preg_match('/\/([0-9a-z]{10})\//', $path, $asset_external_id);
           $image = file_get_contents(__DIR__ . '/../../../../fixtures/remote_thumbnails/' . $asset_external_id[1] . '.png');
           return new FulfilledPromise(
@@ -177,20 +191,23 @@ final class MockedResponseMiddleware {
         }
         if ($path === '/v2/assets/search') {
           // Scroll search test mode.
-          // Activated when 'acquia_dam_test.scroll_search_mode' state is set AND
-          // the request carries scroll=true (always set by scrollSearch() internally).
+          // Activated when 'acquia_dam_test.scroll_search_mode' state is
+          // set AND the request carries scroll=true
+          // (always set by scrollSearch() internally).
           $scroll_mode = $this->state->get('acquia_dam_test.scroll_search_mode');
           if ($scroll_mode !== NULL && ($query['scroll'] ?? '') === 'true') {
             // Reset the continuation counter each time a fresh scroll session
             // starts so test methods do not bleed state into one another.
             $this->state->set('acquia_dam_test.scroll_continuation_call_count', 0);
             if ($scroll_mode === 'empty') {
-              // Simulate a zero-result first page: scroll terminates immediately.
+              // Simulate a zero-result first page: scroll
+              // terminates immediately.
               $response = file_get_contents(__DIR__ . '/../../../../fixtures/search/scroll/search_complete.json');
               assert($response !== FALSE);
               return new FulfilledPromise(new Response(200, [], $response));
             }
-            // 'success' and 'error' modes both serve the real first-page fixture.
+            // 'success' and 'error' modes both serve the real
+            // first-page fixture.
             $response = file_get_contents(__DIR__ . '/../../../../fixtures/search/scroll/search.json');
             assert($response !== FALSE);
             return new FulfilledPromise(new Response(200, [], $response));
@@ -219,13 +236,17 @@ final class MockedResponseMiddleware {
                 $fixture_file = 'getSearchIncludeDeleted.json';
               }
               $response = file_get_contents(__DIR__ . "/../../../../fixtures/$matches[1]/$fixture_file");
-            } elseif (strpos($search_query, $search_mapping[$matches[1]]) !== FALSE) {
+            }
+            elseif (strpos($search_query, $search_mapping[$matches[1]]) !== FALSE) {
               $response = file_get_contents(__DIR__ . "/../../../../fixtures/$matches[1]/getSearchFile.json");
-            } elseif (preg_match('/asset_type:\(\{(\w*)\}\)/i', $search_query, $results) === 1) {
+            }
+            elseif (preg_match('/asset_type:\(\{(\w*)\}\)/i', $search_query, $results) === 1) {
               $response = file_get_contents(__DIR__ . "/../../../../fixtures/search/assettype-$results[1].json");
-            } elseif (preg_match('/keywords:\((\w*)\)/i', $search_query, $results) === 1) {
+            }
+            elseif (preg_match('/keywords:\((\w*)\)/i', $search_query, $results) === 1) {
               $response = file_get_contents(__DIR__ . "/../../../../fixtures/search/keywords-$results[1].json");
-            } else {
+            }
+            else {
               $response = file_get_contents(__DIR__ . "/../../../../fixtures/$matches[1]/getSearchEmpty.json");
             }
             assert($response !== FALSE);
@@ -268,7 +289,8 @@ final class MockedResponseMiddleware {
           $scroll_mode = $this->state->get('acquia_dam_test.scroll_search_mode');
           if ($scroll_mode !== NULL) {
             if ($scroll_mode === 'error') {
-              // Simulate an expired or invalid scroll_id (JSON-body error, HTTP 200).
+              // Simulate an expired or invalid scroll_id
+              // (JSON-body error, HTTP 200).
               return new FulfilledPromise(new Response(200, [], Json::encode([
                 'error' => TRUE,
                 'message' => 'Scroll ID expired.',
@@ -284,7 +306,8 @@ final class MockedResponseMiddleware {
               assert($response !== FALSE);
               return new FulfilledPromise(new Response(200, [], $response));
             }
-            // Second continuation call: empty items → scrollSearch() breaks loop.
+            // Second continuation call: empty items → scrollSearch() breaks
+            // loop.
             $response = file_get_contents(__DIR__ . '/../../../../fixtures/search/scroll/search_complete.json');
             assert($response !== FALSE);
             return new FulfilledPromise(new Response(200, [], $response));
@@ -295,8 +318,15 @@ final class MockedResponseMiddleware {
         if (strpos($path, '/v2/assets/') === 0) {
           $asset_id = str_replace('/v2/assets/', '', $path);
 
+          // Allow tests to simulate an API failure fetching an asset.
+          $asset_http_error = $this->state->get('acquia_dam_test.asset_http_error');
+          if ($asset_http_error !== NULL) {
+            return new FulfilledPromise(new Response((int) $asset_http_error));
+          }
+
           // Allow tests to override the fixture for a specific asset via state,
-          // e.g. to simulate a RELEASED → UNRELEASED status transition mid-test.
+          // e.g. to simulate a RELEASED → UNRELEASED status transition
+          // mid-test.
           $asset_fixture_key = 'acquia_dam_test.asset_fixture_' . $asset_id;
           if ($fixture_file = $this->state->get($asset_fixture_key)) {
             $fixture_path = __DIR__ . "/../../../../fixtures/$fixture_file";
@@ -334,6 +364,20 @@ final class MockedResponseMiddleware {
             assert($response !== FALSE);
 
             $data = Json::decode($response);
+            // The DAM issues one integration link per asset and URL, and the
+            // tracking table is keyed by that ID. A single fixed ID for every
+            // node makes the second node's registration overwrite the first
+            // node's row, so scope the ID to the URL.
+            $data['uuid'] = self::integrationLinkId($auth_content->url);
+            return new FulfilledPromise(new Response(200, [], Json::encode($data)));
+          }
+          // Use a distinct integration link id for canvas pages so tracking
+          // rows do not merge with media rows.
+          if (str_contains($auth_content->url, '/page/')) {
+            $response = file_get_contents(__DIR__ . '/../../../../fixtures/integration_links/postIntegrationLinkCanvas.json');
+            assert($response !== FALSE);
+
+            $data = Json::decode($response);
             return new FulfilledPromise(new Response(200, [], Json::encode($data)));
           }
           $response = file_get_contents(__DIR__ . '/../../../../fixtures/integration_links/postIntegrationLink.json');
@@ -343,12 +387,21 @@ final class MockedResponseMiddleware {
         }
 
         // Integration link delete request.
+        if ($path === '/api/rest/integrationlink/ae93661e-bc39-4997-8f7d-c957aaade245') {
+          return new FulfilledPromise(new Response(200));
+        }
+
         if ($path === '/api/rest/integrationlink/ae93661e-bc39-4997-8f7d-c957aaade231') {
           return new FulfilledPromise(new Response(200));
         }
 
         if ($path === '/api/rest/integrationlink/ae93661e-bc39-4997-8f7d-c957aaade238') {
           return new FulfilledPromise(new Response(204));
+        }
+
+        // Deletion of a per-URL node integration link.
+        if (preg_match('#^/api/rest/integrationlink/[0-9a-fA-F-]{36}$#', $path) === 1) {
+          return new FulfilledPromise(new Response(200));
         }
 
         if ($path == '/api/rest/oauth/token') {
@@ -416,8 +469,9 @@ final class MockedResponseMiddleware {
         }
 
         if ($path === '/v2/user') {
-          $dam_token = $this->state->get('acquia_dam_token');
-          if ($dam_token && $dam_token !== 'expired_token') {
+          $auth_header = $request->getHeader('Authorization');
+          $token = !empty($auth_header[0]) ? str_replace('Bearer ', '', $auth_header[0]) : '';
+          if ($token && $token !== 'expired_token') {
             $response = file_get_contents(__DIR__ . '/../../../../fixtures/user/user.json');
           }
           else {
@@ -433,6 +487,27 @@ final class MockedResponseMiddleware {
         throw new \RuntimeException('Request URI not mocked: ' . $request->getUri());
       };
     };
+  }
+
+  /**
+   * Builds the integration link ID the DAM would return for a URL.
+   *
+   * @param string $url
+   *   The URL the integration link points at.
+   *
+   * @return string
+   *   A UUID-shaped identifier, stable per URL.
+   */
+  private static function integrationLinkId(string $url): string {
+    $hash = md5($url);
+    return sprintf(
+      '%s-%s-%s-%s-%s',
+      substr($hash, 0, 8),
+      substr($hash, 8, 4),
+      substr($hash, 12, 4),
+      substr($hash, 16, 4),
+      substr($hash, 20, 12),
+    );
   }
 
 }

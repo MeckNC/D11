@@ -148,11 +148,9 @@ final class EmbedCodeFactory implements TrustedCallbackInterface {
     $asset_field = $media->get(MediaSourceField::SOURCE_FIELD_NAME)->first();
     assert($asset_field instanceof AssetItem);
 
-    // Fetch alt text from the media entity, fallback to media label (without
-    // file extension) if not available.
-    $alt_text = $media->hasField(ImageAltTextField::IMAGE_ALT_TEXT_FIELD_NAME)
-      ? $media->get(ImageAltTextField::IMAGE_ALT_TEXT_FIELD_NAME)->value ?? pathinfo($media->label(), PATHINFO_FILENAME)
-      : pathinfo($media->label(), PATHINFO_FILENAME);
+    // Fetch alt text from the media entity, falling back to the media label
+    // without its file extension if not available.
+    $alt_text = ImageAltTextField::getAltText($media);
 
     // Providing the embed code of the thumbnail image is independent from the
     // media type.
@@ -214,7 +212,7 @@ final class EmbedCodeFactory implements TrustedCallbackInterface {
 
       case 'image':
         $image_properties = $source->getMetadata($media, 'image_properties');
-        $dimensions = self::getImageDimensions($format, $image_properties);
+        $dimensions = self::getImageDimensions($format, $image_properties, $media, $asset_field);
 
         if ($format === 'original') {
           $embed_code = [
@@ -290,17 +288,29 @@ final class EmbedCodeFactory implements TrustedCallbackInterface {
   }
 
   /**
-   * Get image dimensions from properties or image style.
+   * Get the delivered image dimensions for an embed format.
+   *
+   * The declared width and height must describe the bitmap Acquia DAM
+   * (Widen) actually returns, otherwise the browser stretches it into the
+   * declared box. The
+   * mapped effects give the real emitted w/h, which can differ from the style
+   * configuration: a focal point effect shrinks its box to the rendition, and
+   * an image larger than a source is scaled down to fit. The style's nominal
+   * box is only a fallback when no effect produced one.
    *
    * @param string $format
    *   The image style format.
    * @param array|null $image_properties
    *   Image properties from metadata.
+   * @param \Drupal\media\MediaInterface|null $media
+   *   The media entity, used to resolve the style effects.
+   * @param object|null $asset_field
+   *   The source field item carrying the asset and version IDs.
    *
    * @return array
    *   Array with 'width' and 'height' keys.
    */
-  private static function getImageDimensions(string $format, ?array $image_properties = NULL): array {
+  private static function getImageDimensions(string $format, ?array $image_properties = NULL, ?MediaInterface $media = NULL, $asset_field = NULL): array {
     // Use isset() to preserve valid zero dimensions (0 is falsy but valid).
     $width = (isset($image_properties['width']) && $image_properties['width'] !== '') ? $image_properties['width'] : NULL;
     $height = (isset($image_properties['height']) && $image_properties['height'] !== '') ? $image_properties['height'] : NULL;
@@ -309,6 +319,12 @@ final class EmbedCodeFactory implements TrustedCallbackInterface {
     if ($format !== 'original') {
       $image_style = ImageStyle::load($format);
       if ($image_style) {
+        // Prefer the delivered box so the attributes match the bitmap.
+        $emitted = self::getEmittedEffectDimensions($format, $image_style, $media, $asset_field);
+        if ($emitted !== NULL) {
+          return $emitted;
+        }
+
         return self::getImageStyleDimensions($image_style);
       }
     }
@@ -318,6 +334,48 @@ final class EmbedCodeFactory implements TrustedCallbackInterface {
       'width' => $width,
       'height' => $height,
     ];
+  }
+
+  /**
+   * Reads the width and height the style's effects will actually emit.
+   *
+   * @param string $format
+   *   The image style format.
+   * @param \Drupal\image\Entity\ImageStyle $image_style
+   *   The loaded image style.
+   * @param \Drupal\media\MediaInterface|null $media
+   *   The media entity.
+   * @param object|null $asset_field
+   *   The source field item carrying the asset and version IDs.
+   *
+   * @return array|null
+   *   Array with 'width' and 'height', or NULL when the effects emit neither.
+   */
+  private static function getEmittedEffectDimensions(string $format, ImageStyle $image_style, ?MediaInterface $media, $asset_field): ?array {
+    if ($media === NULL || $asset_field === NULL || empty($asset_field->asset_id) || empty($asset_field->version_id)) {
+      return NULL;
+    }
+
+    try {
+      $effects = EmbedCodeUrlBuilder::mapImageEffects(
+        $image_style->getEffects()->getConfiguration(),
+        $media->getSource()->getMetadata($media, 'image_properties'),
+        "acquia-dam://$asset_field->asset_id/$asset_field->version_id.png"
+      );
+    }
+    catch (\Exception $e) {
+      // Leave the style box as the declared size when effects cannot map.
+      return NULL;
+    }
+
+    if (isset($effects['w'], $effects['h']) && (int) $effects['w'] > 0 && (int) $effects['h'] > 0) {
+      return [
+        'width' => (int) $effects['w'],
+        'height' => (int) $effects['h'],
+      ];
+    }
+
+    return NULL;
   }
 
   /**

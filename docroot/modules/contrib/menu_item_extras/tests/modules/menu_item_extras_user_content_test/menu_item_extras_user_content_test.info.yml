@@ -1,0 +1,12 @@
+name: 'Menu Item Extras user content test'
+type: module
+description: 'Adds menu link content that varies by the current user.'
+package: Testing
+hidden: true
+dependencies:
+  - menu_item_extras:menu_item_extras
+
+# Information added by Drupal.org packaging script on 2026-10-08
+version: '3.2.0'
+project: 'menu_item_extras'
+datestamp: 1791473119

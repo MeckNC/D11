@@ -7,7 +7,9 @@ use Drupal\acquia_dam\Client\AcquiaDamClientFactory;
 use Drupal\acquia_dam\Exception\DamClientException;
 use Drupal\acquia_dam\Exception\DamServerException;
 use Drupal\acquia_dam\Plugin\views\MetadataFilterPluginTrait;
+use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\views\Attribute\ViewsFilter;
 use Drupal\views\Plugin\views\filter\InOperator;
 use Drupal\views_remote_data\Plugin\views\query\RemoteDataQuery;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -17,6 +19,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *
  * @ViewsFilter("asset_metadata_in_operator")
  */
+#[ViewsFilter('asset_metadata_in_operator')]
 class AssetMetadataInOperator extends InOperator {
 
   use MetadataFilterPluginTrait;
@@ -29,6 +32,13 @@ class AssetMetadataInOperator extends InOperator {
   protected $clientFactory;
 
   /**
+   * The cache backend.
+   *
+   * @var \Drupal\Core\Cache\CacheBackendInterface
+   */
+  protected $cacheBackend;
+
+  /**
    * Constructs a new AssetFieldTypeFilter object.
    *
    * @param array $configuration
@@ -39,10 +49,13 @@ class AssetMetadataInOperator extends InOperator {
    *   The plugin implementation definition.
    * @param \Drupal\acquia_dam\Client\AcquiaDamClientFactory $client_factory
    *   The Acquia DAM client factory.
+   * @param \Drupal\Core\Cache\CacheBackendInterface $cache_backend
+   *   The cache backend.
    */
-  public function __construct(array $configuration, $plugin_id, $plugin_definition, AcquiaDamClientFactory $client_factory) {
+  public function __construct(array $configuration, $plugin_id, $plugin_definition, AcquiaDamClientFactory $client_factory, CacheBackendInterface $cache_backend) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $this->clientFactory = $client_factory;
+    $this->cacheBackend = $cache_backend;
     $this->valueFormType = 'select';
   }
 
@@ -55,6 +68,7 @@ class AssetMetadataInOperator extends InOperator {
       $plugin_id,
       $plugin_definition,
       $container->get('acquia_dam.client.factory'),
+      $container->get('cache.default'),
     );
   }
 
@@ -63,8 +77,15 @@ class AssetMetadataInOperator extends InOperator {
    *
    * @throws \Drupal\acquia_dam\Exception\DamClientException
    */
-  public function getClient():AcquiaDamClient {
+  public function getClient(): AcquiaDamClient {
     return $this->clientFactory->getSiteClient();
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function getCacheBackend(): CacheBackendInterface {
+    return $this->cacheBackend;
   }
 
   /**
@@ -178,8 +199,10 @@ class AssetMetadataInOperator extends InOperator {
   private function processValue(): void {
     if (is_array($this->value)) {
       $this->value = array_map(fn($item) => '{' . $item . '}', $this->value);
-    } elseif ($this->value !== null && $this->value !== '') {
+    }
+    elseif ($this->value !== NULL && $this->value !== '') {
       $this->value = '{' . $this->value . '}';
     }
   }
+
 }

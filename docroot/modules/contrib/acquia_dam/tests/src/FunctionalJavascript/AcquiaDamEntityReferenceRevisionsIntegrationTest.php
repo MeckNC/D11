@@ -6,6 +6,8 @@ use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\media\Entity\Media;
 use Drupal\node\Entity\Node;
 use Drupal\Tests\acquia_dam\FunctionalJavascript\AcquiaDamWebDriverTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests integration with Acquia Site Studio.
@@ -13,6 +15,8 @@ use Drupal\Tests\acquia_dam\FunctionalJavascript\AcquiaDamWebDriverTestBase;
  * @group acquia_dam_functional_javascript
  * @requires module entity_reference_revisions
  */
+#[Group('acquia_dam_functional_javascript')]
+#[RunTestsInSeparateProcesses]
 final class AcquiaDamEntityReferenceRevisionsIntegrationTest extends AcquiaDamWebDriverTestBase {
 
   /**

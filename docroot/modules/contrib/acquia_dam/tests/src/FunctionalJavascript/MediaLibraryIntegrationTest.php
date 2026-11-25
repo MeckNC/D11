@@ -14,6 +14,9 @@ use Drupal\Tests\ckeditor5\Traits\CKEditor5TestTrait;
 use Drupal\Tests\field\Traits\EntityReferenceFieldCreationTrait;
 use Drupal\Tests\media\Traits\MediaTypeCreationTrait;
 use Drupal\Tests\TestFileCreationTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 // Workaround to support tests against both Drupal 10.1 and Drupal 11.0.
 // @todo Remove once we depend on Drupal 10.2.
@@ -31,6 +34,8 @@ if (!trait_exists(EntityReferenceFieldCreationTrait::class)) {
  * @see \Drupal\Tests\media_library\FunctionalJavascript\MediaLibraryTestBase
  * @see \Drupal\Tests\media_library\FunctionalJavascript\CKEditorIntegrationTest
  */
+#[Group('acquia_dam_functional_javascript_media_library_integration')]
+#[RunTestsInSeparateProcesses]
 class MediaLibraryIntegrationTest extends AcquiaDamWebDriverTestBase {
 
   use CKEditor5TestTrait;
@@ -77,6 +82,7 @@ class MediaLibraryIntegrationTest extends AcquiaDamWebDriverTestBase {
    *
    * @dataProvider assetProvider
    */
+  #[DataProvider('assetProvider')]
   public function testEditorMediaLibraryCkeditor(string $asset_type, string $asset_id, int $asset_count, string $format): void {
     $this->createAndLoginContentCreator();
     $this->grantSiteRegistrationToken();
@@ -266,6 +272,7 @@ class MediaLibraryIntegrationTest extends AcquiaDamWebDriverTestBase {
    *
    * @dataProvider searchAssetProvider
    */
+  #[DataProvider('searchAssetProvider')]
   public function testEditorMediaLibrarySearch(string $asset_type, int $asset_count, string $search_word, string $file_name, string $asset_search_value): void {
     $this->createAndLoginContentCreator();
     $this->grantSiteRegistrationToken();
@@ -375,6 +382,7 @@ class MediaLibraryIntegrationTest extends AcquiaDamWebDriverTestBase {
    *
    * @dataProvider searchErrorProvider
    */
+  #[DataProvider('searchErrorProvider')]
   public function testEditorMediaLibrarySearchWithErrors(string $search_word, string $expected_error_message): void {
     $this->createAndLoginContentCreator();
     $this->grantSiteRegistrationToken();
@@ -431,6 +439,7 @@ class MediaLibraryIntegrationTest extends AcquiaDamWebDriverTestBase {
    *
    * @dataProvider embedCodeData
    */
+  #[DataProvider('embedCodeData')]
   public function testEditorEmbedCodesForm(string $asset_id, string $asset_type, string $embed_code, string $expected_html, array $expected_attributes = []): void {
     $this->createAndLoginContentCreator();
     $this->grantSiteRegistrationToken();
@@ -481,6 +490,7 @@ class MediaLibraryIntegrationTest extends AcquiaDamWebDriverTestBase {
    *
    * @dataProvider embedCodeData
    */
+  #[DataProvider('embedCodeData')]
   public function testEditorEmbedCodes(string $asset_id, string $asset_type, string $embed_code, string $expected_html, array $expected_attributes = []): void {
     if (version_compare(\Drupal::VERSION, '10.3', '<')) {
       $expected_html = str_replace('webp', 'web', $expected_html);
@@ -730,6 +740,7 @@ class MediaLibraryIntegrationTest extends AcquiaDamWebDriverTestBase {
    *
    * @dataProvider viewFilterData
    */
+  #[DataProvider('viewFilterData')]
   public function testAssetMetaFilter(string $filter_name, string $display_key, string $filter_type, string $locator, string $filter_value, string $filter_value_other) {
     \Drupal::getContainer()->get('module_installer')->install(['views_ui']);
 
@@ -842,6 +853,7 @@ class MediaLibraryIntegrationTest extends AcquiaDamWebDriverTestBase {
    *
    * @dataProvider fieldAssetProvider
    */
+  #[DataProvider('fieldAssetProvider')]
   public function testFieldEmbedMediaLibrary(string $asset_type, string $asset_id, string $expected_html, array $expected_attributes = []) {
     $this->createMediaReferenceField();
     $this->createAndLoginContentCreator();
@@ -1154,6 +1166,7 @@ class MediaLibraryIntegrationTest extends AcquiaDamWebDriverTestBase {
    *
    * @dataProvider providerImageStyle
    */
+  #[DataProvider('providerImageStyle')]
   public function testMediaLibraryImageAssetEmbedCode(array $image_styles, int $count) {
     $this->createAndLoginContentCreator();
     $this->grantSiteRegistrationToken();

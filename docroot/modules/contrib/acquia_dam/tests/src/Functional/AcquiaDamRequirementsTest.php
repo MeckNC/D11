@@ -3,13 +3,16 @@
 namespace Drupal\Tests\acquia_dam\Functional;
 
 use Drupal\Tests\BrowserTestBase;
-use Drupal\user\UserInterface;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Functional test for Acquia DAM requirements.
  *
- * @group acquia_dam
+ * @group acquia_dam_functional
  */
+#[Group('acquia_dam_functional')]
+#[RunTestsInSeparateProcesses]
 class AcquiaDamRequirementsTest extends BrowserTestBase {
 
   /**
@@ -67,4 +70,5 @@ class AcquiaDamRequirementsTest extends BrowserTestBase {
     $this->assertSession()->pageTextContains('Authentication failed');
     $this->assertSession()->pageTextContains('DAM authentication is configured, but authentication failed. Visit the Acquia DAM configuration to re-connect this site.');
   }
+
 }

@@ -21,6 +21,8 @@
         "drupal/focal_point": "^1.5 || ^2.0",
         "drupal/gin": "^3 || ^4 || ^5",
         "drupal/key": "^1.0 || ^2.0",
-        "drupal/media_acquiadam": "^2.0"
+        "drupal/linkit": "^6.0 || ^7.0",
+        "drupal/media_acquiadam": "^2.0",
+        "drupal/media_library_edit": "^3"
     }
 }

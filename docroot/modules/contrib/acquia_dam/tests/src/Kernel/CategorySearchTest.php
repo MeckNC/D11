@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\acquia_dam\Kernel;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+
 /**
  * Tests that category search queries with special characters work correctly.
  *
@@ -13,12 +16,15 @@ namespace Drupal\Tests\acquia_dam\Kernel;
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class CategorySearchTest extends AcquiaDamKernelTestBase {
 
   /**
    * Provides data for category search tests.
    *
    * @return array<string, array{string, int}>
+   *   The category with special characters list.
    */
   public static function categorySearchDataProvider(): array {
     return [
@@ -29,8 +35,7 @@ final class CategorySearchTest extends AcquiaDamKernelTestBase {
   }
 
   /**
-   * Tests that a category search returns the expected number of assets
-   * and that each result item has the required fields.
+   * Test that category search returns expected asset count and required fields.
    *
    * @dataProvider categorySearchDataProvider
    */
