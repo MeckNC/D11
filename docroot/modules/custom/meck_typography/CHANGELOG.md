@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.13 (2026-11-25)
+
+- Mobile line height for H1 (was 1.104) and H5 (was 1.174) is now 1.2, the bottom of the WCAG 1.2–1.3 heading range. Clears the status report warning.
+
 ## 1.0.12 (2026-11-21)
 
 - Drupal 11 readiness: replaced deprecated FileSystemInterface::EXISTS_REPLACE with FileExists::Replace; no feature changes. Built on typo-r1c 1.0.11.

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6876871033e560e5568a8135143ca191",
+    "content-hash": "955e02c07cd4aa1bc5a2a4040e8d1d7f",
     "packages": [
         {
             "name": "accessible360/accessible-slick",
@@ -4949,77 +4949,6 @@
             }
         },
         {
-            "name": "drupal/collapsiblock",
-            "version": "4.4.0",
-            "source": {
-                "type": "git",
-                "url": "https://git.drupalcode.org/project/collapsiblock.git",
-                "reference": "4.4.0"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/collapsiblock-4.4.0.zip",
-                "reference": "4.4.0",
-                "shasum": "ab4f90b0961cd71abe3145ada63477d52d79ce30"
-            },
-            "require": {
-                "drupal/core": "^10 || ^11",
-                "drupal/js_cookie": "^1.0"
-            },
-            "require-dev": {
-                "drupal/gin": "^3.0@RC",
-                "php-forge/foxy": "^0.1"
-            },
-            "type": "drupal-module",
-            "extra": {
-                "drupal": {
-                    "version": "4.4.0",
-                    "datestamp": "1748065607",
-                    "security-coverage": {
-                        "status": "covered",
-                        "message": "Covered by Drupal's security advisory policy"
-                    }
-                }
-            },
-            "notification-url": "https://packages.drupal.org/8/downloads",
-            "license": [
-                "GPL-2.0-or-later"
-            ],
-            "authors": [
-                {
-                    "name": "Nedjo Rogers (nedjo)",
-                    "homepage": "https://www.drupal.org/u/nedjo",
-                    "role": "Maintainer"
-                },
-                {
-                    "name": "Jordan L (j0rd)",
-                    "homepage": "https://www.drupal.org/u/j0rd",
-                    "role": "Maintainer"
-                },
-                {
-                    "name": "Simon Perdrisat (gagarine)",
-                    "homepage": "https://www.drupal.org/u/gagarine",
-                    "role": "Maintainer"
-                },
-                {
-                    "name": "Max Pogonowski (darvanen)",
-                    "homepage": "https://www.drupal.org/u/darvanen",
-                    "role": "Maintainer"
-                },
-                {
-                    "name": "Sonvir Choudhary (sonvir249)",
-                    "homepage": "https://www.drupal.org/u/sonvir249",
-                    "role": "Maintainer"
-                }
-            ],
-            "description": "Provides a way to make individual Drupal blocks collapsible.",
-            "homepage": "https://www.drupal.org/project/collapsiblock",
-            "support": {
-                "source": "https://git.drupalcode.org/project/collapsiblock",
-                "issues": "https://www.drupal.org/project/issues/collapsiblock"
-            }
-        },
-        {
             "name": "drupal/component",
             "version": "1.0.0-rc5",
             "source": {
@@ -5132,75 +5061,6 @@
             "homepage": "https://drupal.org/project/components",
             "support": {
                 "source": "https://git.drupalcode.org/project/components"
-            }
-        },
-        {
-            "name": "drupal/config_filter",
-            "version": "2.7.0",
-            "source": {
-                "type": "git",
-                "url": "https://git.drupalcode.org/project/config_filter.git",
-                "reference": "8.x-2.7"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/config_filter-8.x-2.7.zip",
-                "reference": "8.x-2.7",
-                "shasum": "7fe7161b93c7e24c6db135f1cf82d144bef66e50"
-            },
-            "require": {
-                "drupal/core": "^8.8 || ^9 || ^10 || ^11"
-            },
-            "conflict": {
-                "drush/drush": "<10"
-            },
-            "suggest": {
-                "drupal/config_split": "Split site configuration for different environments."
-            },
-            "type": "drupal-module",
-            "extra": {
-                "drupal": {
-                    "version": "8.x-2.7",
-                    "datestamp": "1727472458",
-                    "security-coverage": {
-                        "status": "covered",
-                        "message": "Covered by Drupal's security advisory policy"
-                    }
-                }
-            },
-            "notification-url": "https://packages.drupal.org/8/downloads",
-            "license": [
-                "GPL-2.0-or-later"
-            ],
-            "authors": [
-                {
-                    "name": "Fabian Bircher",
-                    "homepage": "https://www.drupal.org/u/bircher",
-                    "email": "opensource@fabianbircher.com",
-                    "role": "Maintainer"
-                },
-                {
-                    "name": "Nuvole Web",
-                    "homepage": "http://nuvole.org",
-                    "email": "info@nuvole.org",
-                    "role": "Maintainer"
-                },
-                {
-                    "name": "pescetti",
-                    "homepage": "https://www.drupal.org/user/436244"
-                }
-            ],
-            "description": "Config Filter allows other modules to interact with a ConfigStorage through filter plugins.",
-            "homepage": "https://www.drupal.org/project/config_filter",
-            "keywords": [
-                "Drupal",
-                "configuration",
-                "configuration management"
-            ],
-            "support": {
-                "source": "https://git.drupalcode.org/project/config_filter",
-                "issues": "https://www.drupal.org/project/issues/config_filter",
-                "slack": "https://drupal.slack.com/archives/C45342CDD"
             }
         },
         {
@@ -12001,9 +11861,14 @@
             ],
             "description": "Integrates with SearchStax and SearchStudio.",
             "homepage": "https://www.drupal.org/project/searchstax",
+            "keywords": [
+                "Actively maintained",
+                "Administration tools"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/searchstax"
-            }
+            },
+            "published-time": "2026-06-27T09:17:08+00:00"
         },
         {
             "name": "drupal/seckit",
@@ -17806,6 +17671,15 @@
             },
             "time": "2026-10-22T17:12:42+00:00",
             "published-time": "2026-10-23T01:36:39+00:00"
+        },
+        {
+            "name": "npm-chartjs/chart.js",
+            "version": "4.4.9",
+            "dist": {
+                "type": "tar",
+                "url": "https://registry.npmjs.org/chart.js/-/chart.js-4.4.9.tgz"
+            },
+            "type": "drupal-library"
         },
         {
             "name": "nyholm/psr7",

@@ -2,7 +2,7 @@ _core:
   default_config_hash: D6_sxvscSTwEFTrFu0NG-4Rnk4pf-i8XBucCbWYzwh8
 cache:
   page:
-    max_age: 300
+    max_age: 1800
 css:
   preprocess: true
   compress: true
