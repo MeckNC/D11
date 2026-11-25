@@ -117,20 +117,16 @@
          old menu filter; the header search button is hidden (1.0.53). No
          popular-search capsules here. #}
       {# Phones: languages and accessibility as a full-width button above the
-         search; the header icon is hidden under 1024px (1.0.53). #}
-      <div class="meck-mobile-menu__a11y">
-        {% if meck_recite_enabled %}
+         search; the header icon is hidden under 1024px (1.0.53). Only shown
+         when Recite Me is on (1.0.54). #}
+      {% if meck_recite_enabled %}
+        <div class="meck-mobile-menu__a11y">
           <button type="button" class="meck-mobile-a11y" data-meck-recite aria-haspopup="dialog">
             <span class="meck-mobile-a11y__icon" aria-hidden="true">{{ meck_header_access_icon ?: icons.accessibility('') }}</span>
             <span>{{ 'Languages and accessibility'|t }}</span>
           </button>
-        {% else %}
-          <a class="meck-mobile-a11y" href="{{ meck_a11y_url }}">
-            <span class="meck-mobile-a11y__icon" aria-hidden="true">{{ meck_header_access_icon ?: icons.accessibility('') }}</span>
-            <span>{{ 'Languages and accessibility'|t }}</span>
-          </a>
-        {% endif %}
-      </div>
+        </div>
+      {% endif %}
       <div class="meck-mobile-menu__search">
         {% include '@meck_uswds/chrome/search-form.html.twig' with {
           variant: 'menu',
