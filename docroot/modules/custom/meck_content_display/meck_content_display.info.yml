@@ -2,4 +2,4 @@ name: 'Mecklenburg content display'
 type: module
 description: 'Custom display fields and forms in content types'
 core_version_requirement: ^10.3 || ^11
-package: 'Custom'
+package: 'Mecklenburg Components'

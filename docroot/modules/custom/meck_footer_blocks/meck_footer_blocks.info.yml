@@ -1,7 +1,7 @@
 name: 'Meck footer blocks'
 type: module
 description: 'Meck contact info and Meck office location blocks: plain-field successors to the Datum contact-info and office-location footer blocks. Both are also Single Directory Components for Drupal Canvas; the office location SDC takes a list of any number of offices.'
-package: 'Meck Components'
+package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11 || ^12
 version: '1.0.1'
 dependencies:

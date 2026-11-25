@@ -1,7 +1,7 @@
 name: 'Fee Schedule'
 type: module
 description: 'A fee schedule Layout Builder block: a table of fees grouped by category with the effective and last reviewed dates, a "Filter fees" box and a category filter with a live count, and rows that become labeled cards on phones. Fees are entered in the block form or pasted or imported from Excel or CSV (read in the browser, never uploaded).'
-package: Content
+package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
 version: '1.4.6'
 dependencies:
