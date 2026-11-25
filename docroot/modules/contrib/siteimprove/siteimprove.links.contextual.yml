@@ -1,8 +1,0 @@
-prepublish_check:
-  title: 'Siteimprove.ai Prepublish check'
-  route_name: 'siteimprove.check_prepublish'
-  group: 'siteimprove'
-recheck:
-  title: 'Siteimprove.ai Recheck'
-  route_name: 'siteimprove.check_recheck'
-  group: 'siteimprove'

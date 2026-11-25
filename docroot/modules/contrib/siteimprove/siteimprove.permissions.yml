@@ -1,9 +1,0 @@
-administer siteimprove:
-  title: 'Administer Siteimprove.ai Plugin'
-  description: 'Configure the Siteimprove.ai plugin.'
-use siteimprove:
-  title: 'Access Siteimprove.ai Plugin'
-  description: 'Access and use the Siteimprove.ai Plugin, overlay and its features.'
-use siteimprove prepublish:
-  title: 'Use Siteimprove.ai Prepublish Check'
-  description: 'Access and use Siteimprove.ai Prepublish content check.'
