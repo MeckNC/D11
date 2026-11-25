@@ -1,0 +1,361 @@
+/**
+ * @file
+ * Commissioner cards.
+ *
+ * A rounded card with a party-color bar on top; the photo down the left
+ * side; beside it a serif name, the role (bold) and title, a short
+ * party-color underline, a row with the party badge and the district, and a
+ * party-color button.
+ *
+ * Container queries: the grid fits up to the editor's choice of cards per
+ * row (4 at most); the party and district row stacks when the text column
+ * is narrow. With the block's option on, the chair card spans the row with a
+ * larger photo.
+ */
+
+.meck-cc {
+  container-type: inline-size;
+  --mcc-party: #3d4551;
+  --mcc-navy: #0b1f44;
+  --mcc-ink: #1b1b1b;
+  --mcc-line: #dfe1e2;
+  --mcc-focus: #2491ff;
+  --mcc-serif: "Merriweather Web", Merriweather, Georgia, Cambria, "Times New Roman", serif;
+  margin-block: 1.5rem;
+}
+
+.meck-cc__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meck-cc__item,
+.meck-cc__chair {
+  display: flex;
+  margin: 0;
+  padding: 0;
+}
+
+.meck-cc__chair {
+  margin-bottom: 1.5rem;
+}
+
+@container (min-width: 34rem) {
+  .meck-cc--cols-2 .meck-cc__grid,
+  .meck-cc--cols-3 .meck-cc__grid,
+  .meck-cc--cols-4 .meck-cc__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 54rem) {
+  .meck-cc--cols-3 .meck-cc__grid,
+  .meck-cc--cols-4 .meck-cc__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 72rem) {
+  .meck-cc--cols-4 .meck-cc__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* The card: photo down the left side, everything else beside it. */
+.meck-cc__card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  width: 100%;
+  padding: 1.5rem 1rem 1rem;
+  border: 1px solid var(--mcc-line);
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 8%);
+  color: var(--mcc-ink);
+  overflow: hidden;
+}
+
+.meck-cc__card--photo {
+  grid-template-columns: minmax(6.5rem, 32%) 1fr;
+}
+
+/* Party-color bar across the top. */
+.meck-cc__card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.625rem;
+  background: var(--mcc-party);
+}
+
+/* The photo fills the card's height, cropped toward the face. */
+.meck-cc__photo {
+  position: relative;
+  min-height: 12rem;
+  border-radius: 0.625rem;
+  overflow: hidden;
+  background: #e6e6e6;
+}
+
+.meck-cc__photo img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+.meck-cc__main {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.meck-cc__name {
+  margin: 0;
+  color: var(--mcc-navy);
+  font-family: var(--mcc-serif);
+  font-size: 1.625rem;
+  font-weight: 900;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
+
+.meck-cc__role {
+  margin: 0.25rem 0 0;
+  color: var(--mcc-navy);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.meck-cc__seat {
+  margin: 0.125rem 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+
+.meck-cc__rule {
+  display: block;
+  width: 3.5rem;
+  height: 0.25rem;
+  margin-top: 0.75rem;
+  border-radius: 0.125rem;
+  background: var(--mcc-party);
+}
+
+/* Party and district row (stacks, without the divider, when narrow). */
+.meck-cc__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0.875rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1rem;
+}
+
+.meck-cc__meta li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+}
+
+@container (min-width: 13rem) {
+  .meck-cc__meta {
+    flex-direction: row;
+    align-items: center;
+    gap: 0;
+  }
+
+  .meck-cc__meta li {
+    gap: 0.375rem;
+    padding: 0 0.5rem;
+  }
+
+  .meck-cc__meta li:first-child {
+    padding-left: 0;
+  }
+
+  .meck-cc__meta li + li {
+    border-left: 1px solid #a9aeb1;
+  }
+}
+
+.meck-cc__badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--mcc-party);
+  color: #fff;
+  font-size: 1rem;
+}
+
+.meck-cc__pin {
+  display: inline-flex;
+  color: var(--mcc-navy);
+  font-size: 1.125rem;
+}
+
+.meck-cc__text {
+  margin: 0.75rem 0 0;
+}
+
+/* Button at the bottom of the column; a click anywhere on the card follows it. */
+.meck-cc__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  margin-top: auto;
+  padding: 0.6875rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--mcc-party);
+  color: #fff;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* Narrow text column (phones): a smaller button that stays on one line. */
+@container (max-width: 13rem) {
+  .meck-cc__button {
+    gap: 0.375rem;
+    padding: 0.625rem 0.5rem;
+    font-size: 1rem;
+  }
+}
+
+/* Space above the button even when the column is not stretched. */
+.meck-cc__main > :nth-last-child(2) {
+  margin-bottom: 1rem;
+}
+
+.meck-cc__button:visited {
+  color: #fff;
+}
+
+.meck-cc__button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 1rem;
+}
+
+.meck-cc__card--linked:hover .meck-cc__button {
+  background: color-mix(in srgb, var(--mcc-party) 82%, #000);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.meck-cc__card--linked:hover {
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 14%);
+}
+
+.meck-cc__button:focus {
+  outline: none;
+}
+
+.meck-cc__button:focus-visible {
+  outline: 0.25rem solid var(--mcc-focus);
+  outline-offset: 0.25rem;
+}
+
+.meck-cc__card--linked:has(.meck-cc__button:focus-visible) {
+  box-shadow: 0 0 0 0.25rem var(--mcc-focus);
+}
+
+.meck-cc__arrow {
+  display: inline-flex;
+  transition: transform 0.15s ease-out;
+}
+
+.meck-cc__card--linked:hover .meck-cc__arrow {
+  transform: translateX(0.2rem);
+}
+
+/* Featured Chair (block option): the whole row, a larger photo. */
+.meck-cc__card--chair {
+  padding: 2rem 1.5rem 1.5rem;
+}
+
+.meck-cc__card--chair.meck-cc__card--photo {
+  grid-template-columns: minmax(9rem, 15rem) 1fr;
+  gap: 2rem;
+}
+
+.meck-cc__card--chair .meck-cc__photo {
+  min-height: 18rem;
+}
+
+.meck-cc__card--chair .meck-cc__main {
+  justify-content: center;
+  max-width: 34rem;
+}
+
+.meck-cc__card--chair .meck-cc__name {
+  font-size: 2.25rem;
+}
+
+.meck-cc__card--chair .meck-cc__role {
+  font-size: 1.375rem;
+}
+
+.meck-cc__card--chair .meck-cc__button {
+  margin-top: 1.5rem;
+  max-width: 22rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meck-cc__arrow {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .meck-cc__card::before,
+  .meck-cc__rule {
+    background: CanvasText;
+  }
+
+  .meck-cc__badge {
+    border: 1px solid CanvasText;
+  }
+
+  .meck-cc__button {
+    border: 2px solid ButtonText;
+  }
+}
+
+@media print {
+  .meck-cc__card {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+
+  .meck-cc__card::before,
+  .meck-cc__rule,
+  .meck-cc__badge,
+  .meck-cc__button {
+    print-color-adjust: exact;
+  }
+}

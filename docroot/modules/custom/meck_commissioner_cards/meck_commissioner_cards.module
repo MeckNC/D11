@@ -1,0 +1,27 @@
+<?php
+
+/**
+ * @file
+ * Commissioner cards: theme hook.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_theme().
+ */
+function meck_commissioner_cards_theme(): array {
+  return [
+    'meck_commissioner_cards' => [
+      'variables' => [
+        'id' => '',
+        'columns' => 3,
+        'heading_tag' => 'h3',
+        'button_text' => 'View Biography',
+        'icons' => [],
+        'chair' => NULL,
+        'cards' => [],
+      ],
+    ],
+  ];
+}

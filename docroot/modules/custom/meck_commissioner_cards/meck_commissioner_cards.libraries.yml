@@ -1,0 +1,7 @@
+cards:
+  version: 1.0.0
+  css:
+    component:
+      css/commissioner-cards.css: {}
+  dependencies:
+    - meck_fontawesome/webfont
