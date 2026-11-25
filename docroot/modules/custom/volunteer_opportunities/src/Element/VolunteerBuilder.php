@@ -17,6 +17,7 @@ use Drupal\volunteer_opportunities\FormattedText;
 use Drupal\volunteer_opportunities\VolunteerData;
 use Drupal\volunteer_opportunities\VolunteerSpec;
 use Drupal\filter\Entity\FilterFormat;
+use Drupal\meck_component_base\Element\MediaPicker;
 
 /**
  * Editor form for one Volunteer opportunities block.
@@ -411,7 +412,14 @@ class VolunteerBuilder extends FormElementBase {
         break;
 
       case 'media':
-        $el += static::mediaElement($def, (string) $value);
+        $media_element = static::mediaElement($def, (string) $value);
+        if (!empty($media_element['#meck_media_picker'])) {
+          // The Meck image picker is a fieldset: its own legend,
+          // description and required marker.
+          $el = $media_element;
+          break;
+        }
+        $el += $media_element;
         break;
 
       default:
@@ -439,6 +447,10 @@ class VolunteerBuilder extends FormElementBase {
     $id = $uuid !== '' ? VolunteerData::mediaIdFromUuid($uuid) : NULL;
     $element_info = \Drupal::service('plugin.manager.element_info');
     $description = new TranslatableMarkup('@d Choose an image from the Media Library, for example an Acquia DAM (Widen) image. Its alternative text comes from the media item.', ['@d' => !empty($def['description']) ? new TranslatableMarkup($def['description']) : '']);
+    if ($bundles && MediaPicker::available()) {
+      // The Meck component image picker, opening on Acquia DAM (CLAUDE.md).
+      return MediaPicker::specElement($def, $bundles, $id, 'image', TRUE);
+    }
     if ($element_info->hasDefinition('media_library')) {
       return [
         '#type' => 'media_library',
@@ -466,7 +478,7 @@ class VolunteerBuilder extends FormElementBase {
     $spec = VolunteerSpec::definition();
     $raw = VolunteerData::flatten((array) $form_state->getValue($element['#parents']));
     $trigger = $form_state->getTriggeringElement();
-    if (isset($trigger['#mk_op'])) {
+    if (isset($trigger['#mk_op']) || isset($trigger['#mmp_picker_depth'])) {
       $form_state->setValueForElement($element, VolunteerData::normalize($raw, TRUE));
       return;
     }
