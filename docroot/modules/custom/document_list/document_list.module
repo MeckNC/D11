@@ -21,31 +21,3 @@ function document_list_preprocess_fieldset(array &$variables): void {
   }
 }
 
-/**
- * Implements hook_library_info_alter().
- *
- * Font Awesome comes from the meck theme (meck/icon-fa). Without the theme,
- * or with a theme version that has no icon-fa library, the dependency is
- * removed so no missing-library error is raised.
- */
-function document_list_library_info_alter(array &$libraries, string $extension): void {
-  if ($extension !== 'document_list' || !isset($libraries['fontawesome'])) {
-    return;
-  }
-  $exists = FALSE;
-  try {
-    if (\Drupal::service('theme_handler')->themeExists('meck')) {
-      $file = \Drupal::service('extension.list.theme')->getPath('meck') . '/meck.libraries.yml';
-      if (is_file($file)) {
-        $libs = \Drupal\Component\Serialization\Yaml::decode((string) file_get_contents($file));
-        $exists = is_array($libs) && isset($libs['icon-fa']);
-      }
-    }
-  }
-  catch (\Throwable) {
-    $exists = FALSE;
-  }
-  if (!$exists) {
-    $libraries['fontawesome']['dependencies'] = array_values(array_diff($libraries['fontawesome']['dependencies'] ?? [], ['meck/icon-fa']));
-  }
-}

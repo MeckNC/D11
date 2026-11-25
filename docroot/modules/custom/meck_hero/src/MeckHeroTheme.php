@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\meck_hero;
 
-use Drupal\Component\Serialization\Yaml;
 
 /**
  * What the meck theme provides: hero styles and Font Awesome.
@@ -27,31 +26,14 @@ final class MeckHeroTheme {
   }
 
   /**
-   * Whether the meck theme and its icon-fa library are installed.
+   * Whether Meck Font Awesome (meck_fontawesome) is installed.
+   *
+   * 1.0.3: the icons come from Meck Font Awesome, not the old meck theme's
+   * icon-fa library, so the old theme can be retired. Without the module the
+   * form uses the same icons as inline SVG.
    */
   public static function fontAwesomeExists(): bool {
-    static $exists = NULL;
-    if ($exists !== NULL) {
-      return $exists;
-    }
-    $exists = FALSE;
-    if (!\Drupal::hasContainer()) {
-      return $exists;
-    }
-    try {
-      if (!\Drupal::service('theme_handler')->themeExists('meck')) {
-        return $exists;
-      }
-      $file = \Drupal::service('extension.list.theme')->getPath('meck') . '/meck.libraries.yml';
-      if (is_file($file)) {
-        $libraries = Yaml::decode((string) file_get_contents($file));
-        $exists = is_array($libraries) && isset($libraries['icon-fa']);
-      }
-    }
-    catch (\Throwable) {
-      $exists = FALSE;
-    }
-    return $exists;
+    return \Drupal::hasContainer() && \Drupal::moduleHandler()->moduleExists('meck_fontawesome');
   }
 
 }

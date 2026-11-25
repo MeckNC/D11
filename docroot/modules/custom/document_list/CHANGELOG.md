@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0
+
+- File icons (cards, the List style and the picker) and the autofill note's info icon come from Meck Font Awesome (`meck_fontawesome`) instead of the old meck theme's `icon-fa` library, so that theme can be retired. It has every icon Document List uses. Without Meck Font Awesome each document keeps its colored file-type tile, as before.
+
 ## 1.5.4
 
 - Use the shared filterable DAM document list.

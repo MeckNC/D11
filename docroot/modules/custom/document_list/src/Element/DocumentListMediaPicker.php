@@ -14,13 +14,16 @@ use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\Attribute\FormElement;
 use Drupal\Core\Render\Element\FormElementBase;
+use Drupal\Core\Render\Markup;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\document_list\DocumentListData;
 use Drupal\document_list\DocumentListMedia;
-use Drupal\media\MediaInterface;
-use Drupal\media_library\MediaLibraryState;
+use Drupal\document_list\DocumentListRenderer;
 use Drupal\meck_component_base\DamDocumentDialog;
 use Drupal\meck_component_base\Element\MediaPicker;
+use Drupal\meck_fontawesome\Icon;
+use Drupal\media\MediaInterface;
+use Drupal\media_library\MediaLibraryState;
 
 /**
  * One-document Media Library picker for the block form.
@@ -113,6 +116,12 @@ final class DocumentListMediaPicker extends FormElementBase {
     $element['#attributes']['class'][] = 'docl-picker__fieldset';
     $element['#attached']['library'][] = 'core/drupal.dialog.ajax';
     $element['#attached']['library'][] = 'document_list/picker';
+    // 1.6.0: icons from Meck Font Awesome; picker.js draws the autofill note's
+    // info icon from this markup.
+    if (DocumentListRenderer::iconsAvailable()) {
+      $element['#attached']['library'][] = Icon::LIBRARY;
+      $element['#attached']['drupalSettings']['documentList']['infoIcon'] = Icon::markup('circle-info', 'solid', ['docl-autofill-note__icon']);
+    }
     // 1.5.3: focus returns to the picker button when the dialog closes.
     $element['#attached']['library'][] = 'meck_component_base/media_picker';
     $bundles = array_values(array_map('strval', (array) $element['#allowed_bundles']));
@@ -173,7 +182,6 @@ final class DocumentListMediaPicker extends FormElementBase {
           ];
         }
       }
-      $element['#attached']['library'][] = 'document_list/fontawesome';
       $element['file'] = [
         '#type' => 'container',
         '#attributes' => ['class' => ['docl-picker__file']],
@@ -188,14 +196,11 @@ final class DocumentListMediaPicker extends FormElementBase {
             'data-drupal-ck-style-fence' => '',
             'aria-hidden' => 'true',
           ],
+          // 1.6.0: Meck Font Awesome (was the old meck theme's icon-fa).
           'i' => [
-            '#type' => 'html_tag',
-            '#tag' => 'i',
-            '#value' => '',
-            '#attributes' => [
-              'class' => ['meckco-fa-icon', 'fa-solid', 'fa-' . ($info['icon'] ?? DocumentListMedia::FALLBACK_ICON), 'docl-picker__icon', 'docl-picker__icon--' . ($info['family'] ?? 'other')],
-              'aria-hidden' => 'true',
-            ],
+            '#markup' => Markup::create(DocumentListRenderer::iconsAvailable()
+              ? Icon::markup($info['icon'] ?? DocumentListMedia::FALLBACK_ICON, 'solid', ['docl-picker__icon', 'docl-picker__icon--' . ($info['family'] ?? 'other')])
+              : ''),
           ],
         ],
         'text' => [
