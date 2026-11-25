@@ -85,6 +85,12 @@ final class CommissionerCardsBlock extends BlockBase {
       '#default_value' => $d['heading_level'],
       '#description' => $this->t('Use H3 when the cards sit under an H2 section heading, like "Meet your County Commissioners".'),
     ];
+    $form['layout']['chair_featured'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Give the Chair a row of its own with a larger photo'),
+      '#default_value' => $d['chair_featured'],
+      '#description' => $this->t('Off: the Chair is a normal card in its position (put it first). On: the Chair spans the row above the others.'),
+    ];
     $form['layout']['button_text'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Button text'),
@@ -127,12 +133,19 @@ final class CommissionerCardsBlock extends BlockBase {
         '#default_value' => $card['name'],
         '#maxlength' => CommissionerData::MAX_LENGTH['name'],
       ];
+      $c['role'] = [
+        '#type' => 'textfield',
+        '#title' => $this->t('Role (optional)'),
+        '#default_value' => $card['role'],
+        '#maxlength' => CommissionerData::MAX_LENGTH['role'],
+        '#description' => $this->t('Bold, under the name, for example "Chair", "Vice Chair" or "At-Large Commissioner".'),
+      ];
       $c['seat'] = [
         '#type' => 'textfield',
         '#title' => $this->t('Title (optional)'),
         '#default_value' => $card['seat'],
         '#maxlength' => CommissionerData::MAX_LENGTH['seat'],
-        '#description' => $this->t('Shown under the name, for example "County Commissioner", "Chair" or "Vice Chair".'),
+        '#description' => $this->t('Under the role, for example "County Commissioner".'),
       ];
       $c['district'] = [
         '#type' => 'textfield',
@@ -149,7 +162,8 @@ final class CommissionerCardsBlock extends BlockBase {
       ];
       $c['chair'] = [
         '#type' => 'checkbox',
-        '#title' => $this->t('This is the Chair (shown first, on its own row, with a larger photo)'),
+        '#title' => $this->t('This is the Chair'),
+        '#description' => $this->t('Gets a row of its own when that layout option is on.'),
         '#default_value' => $card['chair'],
       ];
       $c['photo'] = $this->photoField($bundles, $card['photo']);
@@ -229,6 +243,7 @@ final class CommissionerCardsBlock extends BlockBase {
       }
       $card = CommissionerData::normalizeCard([
         'name' => $row['name'] ?? '',
+        'role' => $row['role'] ?? '',
         'seat' => $row['seat'] ?? '',
         'district' => $row['district'] ?? '',
         'party' => $row['party'] ?? 'none',
@@ -275,6 +290,7 @@ final class CommissionerCardsBlock extends BlockBase {
       'columns' => $form_state->getValue(['layout', 'columns']),
       'heading_level' => $form_state->getValue(['layout', 'heading_level']),
       'button_text' => $form_state->getValue(['layout', 'button_text']),
+      'chair_featured' => (bool) $form_state->getValue(['layout', 'chair_featured']),
       'cards' => array_values($this->submittedCards($form_state)),
     ]);
   }

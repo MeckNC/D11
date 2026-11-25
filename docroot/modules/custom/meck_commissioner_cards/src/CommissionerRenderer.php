@@ -27,7 +27,7 @@ final class CommissionerRenderer {
    */
   public static function build(array $data, string $seed): array {
     $cacheability = new CacheableMetadata();
-    $split = CommissionerData::split($data['cards']);
+    $split = CommissionerData::split($data['cards'], $data['chair_featured']);
     $chair = $split['chair'] ? static::card($split['chair'], $cacheability, self::CHAIR_STYLE) : NULL;
     $cards = [];
     foreach ($split['cards'] as $card) {
@@ -88,6 +88,7 @@ final class CommissionerRenderer {
     }
     return [
       'name' => $card['name'],
+      'role' => $card['role'],
       'seat' => $card['seat'],
       'district' => $card['district'],
       'text' => $card['text'],

@@ -39,10 +39,12 @@ class CommissionerCardsKernelTest extends KernelTestBase {
     return [
       'columns' => '4',
       'heading_level' => '3',
+      'chair_featured' => TRUE,
       'cards' => [
         [
           'name' => 'Sample Vice Chair',
-          'seat' => 'Vice Chair',
+          'role' => 'Vice Chair',
+          'seat' => 'County Commissioner',
           'district' => 'At Large',
           'party' => 'democrat',
           'text' => 'First elected in 2020.',
@@ -132,8 +134,25 @@ class CommissionerCardsKernelTest extends KernelTestBase {
     // No bio link yet (only possible in old data): no anchor.
     $this->assertSame(0, $x->query('.//a', $items->item(1))->length);
     // Title and district.
-    $this->assertSame('Vice Chair', trim($x->query('.//*[@class="meck-cc__seat"]', $first)->item(0)->textContent));
+    $this->assertSame('Vice Chair', trim($x->query('.//*[@class="meck-cc__role"]', $first)->item(0)->textContent));
+    $this->assertSame('County Commissioner', trim($x->query('.//*[@class="meck-cc__seat"]', $first)->item(0)->textContent));
+    // No role: no empty role line.
+    $this->assertSame(0, $x->query('.//*[@class="meck-cc__role"]', $items->item(1))->length);
     $this->assertSame('At Large', trim($x->query('.//*[@class="meck-cc__district"]/span[2]', $first)->item(0)->textContent));
+  }
+
+  /**
+   * By default the Chair is a normal card in its position.
+   */
+  public function testChairNotFeatured(): void {
+    $data = $this->sample();
+    unset($data['chair_featured']);
+    $this->assertFalse(CommissionerData::normalize($data)['chair_featured']);
+    $x = $this->renderCards($data);
+    $this->assertSame(0, $x->query('//div[@class="meck-cc__chair"]')->length);
+    $items = $x->query('//ul[contains(@class,"meck-cc__grid")]/li');
+    $this->assertSame(4, $items->length);
+    $this->assertStringContainsString('Sample Chair', $items->item(1)->textContent);
   }
 
   /**
