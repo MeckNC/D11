@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.5
+
+- Cards have a solid band across the top in the card colour.
+- Calendar and clock icons are solid.
+- Location shows for events from other sites too, from the indexed address and facility names.
+- The address links to Google Maps (with a facility only, the facility name does).
+- "United States" (and US/USA) is trimmed from addresses.
+
 ## 1.0.4
 
 - Phone week strip: dots under each date show the day has events (one per

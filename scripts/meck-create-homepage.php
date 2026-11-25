@@ -177,7 +177,8 @@ $bocc = [
 
 $sections = [];
 foreach ([[$hero], [$news], [$events], [$mecktv], [$hiring], [$intro, ...$bocc]] as $i => $components) {
-  $section = new Section('meck_one_column', ['label' => '']);
+  // The hero search runs edge to edge; the rest sit in the content column.
+  $section = new Section($i === 0 ? 'meck_full_width' : 'meck_one_column', ['label' => '']);
   foreach ($components as $weight => $c) {
     $c->setWeight($weight);
     $section->appendComponent($c);

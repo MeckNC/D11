@@ -10,6 +10,7 @@
  *
  * Variables:
  * - card: title, url, iso, date_text, time_text, facilities, address,
+ *   map_url (Google Maps search for the address, else the first facility),
  *   image (src, alt, width, height) or NULL.
  * - level: heading level for the title (2-6).
  * - icons: decorative Font Awesome webfont markup (aria-hidden).
@@ -29,9 +30,18 @@
   {% if card.facilities or card.address %}
     <p class="event-card__meta event-card__location">{{ icons.location }}<span>
       {%- for facility in card.facilities -%}
-        <a href="{{ facility.url }}">{{ facility.title }}</a>{{ not loop.last or card.address ? ', ' }}
+        {%- if facility.url -%}
+          <a href="{{ facility.url }}">{{ facility.title }}</a>
+        {%- elseif not card.address and card.map_url -%}
+          <a class="event-card__map" href="{{ card.map_url }}">{{ facility.title }}<span class="visually-hidden"> {{ '(map)'|t }}</span></a>
+        {%- else -%}
+          {{ facility.title }}
+        {%- endif -%}
+        {{ not loop.last or card.address ? ', ' }}
       {%- endfor -%}
-      {{ card.address }}
+      {%- if card.address -%}
+        <a class="event-card__map" href="{{ card.map_url }}">{{ card.address }}<span class="visually-hidden"> {{ '(map)'|t }}</span></a>
+      {%- endif -%}
     </span></p>
   {% endif %}
 </article>

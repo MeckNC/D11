@@ -220,15 +220,32 @@
       var location = el('p', 'event-card__meta event-card__location');
       location.appendChild(this.icon('location'));
       var content = el('span');
+      var mapLink = function (text) {
+        var link = el('a', 'event-card__map', text);
+        link.href = ev.map_url;
+        var hidden = el('span', 'visually-hidden', ' ' + Drupal.t('(map)'));
+        link.appendChild(hidden);
+        return link;
+      };
       ev.facilities.forEach(function (facility, index) {
-        var link = el('a', null, facility.title);
-        link.href = facility.url;
-        content.appendChild(link);
+        if (facility.url) {
+          var link = el('a', null, facility.title);
+          link.href = facility.url;
+          content.appendChild(link);
+        }
+        else if (!ev.address && ev.map_url) {
+          content.appendChild(mapLink(facility.title));
+        }
+        else {
+          content.appendChild(document.createTextNode(facility.title));
+        }
         if (index < ev.facilities.length - 1 || ev.address) {
           content.appendChild(document.createTextNode(', '));
         }
       });
-      content.appendChild(document.createTextNode(ev.address));
+      if (ev.address) {
+        content.appendChild(ev.map_url ? mapLink(ev.address) : document.createTextNode(ev.address));
+      }
       location.appendChild(content);
       art.appendChild(location);
     }
