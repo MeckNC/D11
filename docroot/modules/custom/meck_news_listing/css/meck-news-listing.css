@@ -22,6 +22,8 @@
   --mnl-cols: 3;
   display: grid;
   grid-template-columns: repeat(var(--mnl-cols), minmax(0, 1fr));
+  /* Every row as tall as the tallest card, so later rows match row 1. */
+  grid-auto-rows: 1fr;
   gap: 2rem;
   margin: 0;
   padding: 0;
@@ -207,6 +209,7 @@
   .meck-news-listing .news-list--cols-3,
   .meck-news-listing .news-list--cols-4 {
     --mnl-cols: 1;
+    grid-auto-rows: auto;
     gap: 1.5rem;
   }
 
