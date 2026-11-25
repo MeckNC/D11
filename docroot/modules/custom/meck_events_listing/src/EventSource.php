@@ -42,6 +42,15 @@ class EventSource {
   ];
 
   /**
+   * Attendance values => Schema.org eventAttendanceMode.
+   */
+  public const ATTENDANCE_SCHEMA = [
+    'in_person' => 'https://schema.org/OfflineEventAttendanceMode',
+    'online' => 'https://schema.org/OnlineEventAttendanceMode',
+    'hybrid' => 'https://schema.org/MixedEventAttendanceMode',
+  ];
+
+  /**
    * The Datum view and its displays.
    */
   public const VIEW = 'event_listing';
