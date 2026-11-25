@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.61
+
+- Every search button (header search panel, phone menu, search page) is County 2027 Light Orange (#DF663D, Figma Primary) with a black label and icon (6.1:1, WCAG AA; white would be 3.4:1). Same color as the Hero search button (meck_hero_search 1.5.1).
+
 ## 1.0.60
 
 - The header search panel matches the Hero search bar: a 10px-radius box with a 2px dark edge, the search icon at the left, a solid red Search button joined to the right (Meck Buttons solid red, was white and blue), larger text, and "Popular searches" inline before the teal pills at the Hero's size. The phone menu search is unchanged.

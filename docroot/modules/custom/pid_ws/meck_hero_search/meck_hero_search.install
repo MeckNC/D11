@@ -138,3 +138,102 @@ function meck_hero_search_update_10003(): string {
 
   return (string) t('Hero search: @n existing block(s) keep their own pills. New blocks use the site-wide Meck Search capsules (Appearance > Meck Search).', ['@n' => $fixed]);
 }
+
+/**
+ * Search and card buttons on the old default orange become Light Orange.
+ *
+ * 1.5.1: the default button color is County 2027 Light Orange (#DF663D,
+ * black text), the same as every header search button. Blocks saved with
+ * the old default (Park and Rec Light Orange Darker, #BF472D) or with a
+ * value the picker no longer offers are moved to it; any other pick stays.
+ */
+function meck_hero_search_update_10004(): string {
+  $old = ['park_and_rec/light_orange_darker', 'county_2027/light_orange:dark-2'];
+  $new = \Drupal\meck_hero_search\HeroColors::DEFAULTS['button_color'];
+  $fixed = 0;
+  $fix = static function (array $data) use ($old, $new, &$fixed): ?array {
+    $changed = FALSE;
+    foreach (['button_color', 'card_button_color'] as $field) {
+      if (in_array($data[$field] ?? NULL, $old, TRUE)) {
+        $data[$field] = $new;
+        $changed = TRUE;
+      }
+    }
+    if ($changed) {
+      $fixed++;
+    }
+    return $changed ? $data : NULL;
+  };
+  $mark = static function (array $sections) use ($fix): array {
+    $changed = FALSE;
+    foreach ($sections as $section) {
+      foreach ($section->getComponents() as $component) {
+        $config = $component->get('configuration');
+        if (($config['id'] ?? '') === 'meck_hero_search' && ($data = $fix((array) ($config['data'] ?? []))) !== NULL) {
+          $config['data'] = $data;
+          $component->setConfiguration($config);
+          $changed = TRUE;
+        }
+      }
+    }
+    return [$sections, $changed];
+  };
+
+  // Layouts on content entities (every revision that holds a Hero search).
+  $field_manager = \Drupal::service('entity_field.manager');
+  $etm = \Drupal::entityTypeManager();
+  foreach ($field_manager->getFieldMapByFieldType('layout_section') as $entity_type_id => $fields) {
+    if (!isset($fields['layout_builder__layout'])) {
+      continue;
+    }
+    $storage = $etm->getStorage($entity_type_id);
+    $definition = $field_manager->getFieldStorageDefinitions($entity_type_id)['layout_builder__layout'] ?? NULL;
+    if (!$definition) {
+      continue;
+    }
+    $table = $storage->getTableMapping()->getDedicatedRevisionTableName($definition);
+    $ids = \Drupal::database()->select($table, 't')
+      ->fields('t', ['revision_id'])
+      ->condition('layout_builder__layout_section', '%meck_hero_search%', 'LIKE')
+      ->execute()
+      ->fetchCol();
+    foreach (array_unique($ids) as $revision_id) {
+      $entity = $storage->loadRevision($revision_id);
+      if (!$entity) {
+        continue;
+      }
+      [$sections, $changed] = $mark($entity->get('layout_builder__layout')->getSections());
+      if ($changed) {
+        $entity->get('layout_builder__layout')->setValue($sections);
+        $entity->setNewRevision(FALSE);
+        $entity->setSyncing(TRUE);
+        $entity->save();
+      }
+    }
+  }
+
+  // Default layouts (Layout Builder on a display).
+  foreach ($etm->getStorage('entity_view_display')->loadMultiple() as $display) {
+    if ($display instanceof \Drupal\layout_builder\Entity\LayoutBuilderEntityViewDisplay && $display->isLayoutBuilderEnabled()) {
+      [$sections, $changed] = $mark($display->getSections());
+      if ($changed) {
+        $display->removeAllSections();
+        foreach ($sections as $section) {
+          $display->appendSection($section);
+        }
+        $display->save();
+      }
+    }
+  }
+
+  // Placed blocks.
+  foreach ($etm->getStorage('block')->loadByProperties(['plugin' => 'meck_hero_search']) as $block) {
+    $settings = $block->get('settings');
+    if (($data = $fix((array) ($settings['data'] ?? []))) !== NULL) {
+      $settings['data'] = $data;
+      $block->set('settings', $settings)->save();
+    }
+  }
+
+  return (string) t('Hero search: @n block(s) moved from the old default orange to Light Orange (#DF663D, black text).', ['@n' => $fixed]);
+}

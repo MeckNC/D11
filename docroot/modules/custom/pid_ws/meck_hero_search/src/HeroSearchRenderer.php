@@ -31,9 +31,9 @@ final class HeroSearchRenderer {
   private const DEFAULT_TEXT = [
     'bg' => HeroColors::BLACK,
     'pill' => HeroColors::WHITE,
-    'button' => HeroColors::WHITE,
+    'button' => HeroColors::BLACK_DEEP,
     'tag' => HeroColors::WHITE,
-    'card_button' => HeroColors::WHITE,
+    'card_button' => HeroColors::BLACK_DEEP,
   ];
 
   /**
