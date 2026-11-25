@@ -42,7 +42,6 @@ dependencies:
     - system
     - taxonomy
     - toolbar
-    - webform
 id: content_admin
 label: 'Content Admin'
 weight: -7
@@ -127,14 +126,12 @@ permissions:
   - 'view all revisions'
   - 'view any moderation dashboard'
   - 'view any unpublished content'
-  - 'view any webform submission'
   - 'view editoria11y checker'
   - 'view event revisions'
   - 'view latest version'
   - 'view news revisions'
   - 'view own unpublished content'
   - 'view own unpublished media'
-  - 'view own webform submission'
   - 'view page revisions'
   - 'view scheduled content'
   - 'view section library templates'
