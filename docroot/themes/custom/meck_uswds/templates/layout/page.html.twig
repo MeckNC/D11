@@ -18,7 +18,7 @@
  * - meck_brand: header seal (see chrome/brand.html.twig).
  * - meck_search: header search settings (action, param, popular terms;
  *   1.0.46: pills and pills_heading from Appearance > Meck Search).
- * - meck_a11y_url: accessibility support link.
+ * - meck_a11y_url: accessibility support link (no longer used by the header icon, 1.0.54).
  * - meck_recite_enabled: Recite Me tools are available.
  * - meck_page_title: webform page h1 (1.0.10), or empty.
 
@@ -87,16 +87,12 @@
             </span>
             {{ icons.close('meck-tool__icon meck-tool__icon--close') }}
           </button>
+          {# Only when Recite Me is on (1.0.54); no fallback link. #}
           {% if meck_recite_enabled %}
             <button type="button" class="meck-tool meck-tool--a11y" data-meck-recite aria-haspopup="dialog">
               <span class="visually-hidden">{{ 'Languages and accessibility'|t }}</span>
               <span class="meck-tool__icon" aria-hidden="true">{{ meck_header_access_icon ?: icons.accessibility('') }}</span>
             </button>
-          {% else %}
-            <a class="meck-tool meck-tool--a11y" href="{{ meck_a11y_url }}">
-              <span class="visually-hidden">{{ 'Languages and accessibility'|t }}</span>
-              <span class="meck-tool__icon" aria-hidden="true">{{ meck_header_access_icon ?: icons.accessibility('') }}</span>
-            </a>
           {% endif %}
           <button type="button" class="meck-tool meck-tool--menu" aria-label="{{ 'Menu'|t }}" aria-expanded="false" aria-controls="meck-mobile-menu" data-meck-menu-toggle>
             <span class="meck-tool__bars" aria-hidden="true"><span></span><span></span><span></span></span>
