@@ -20,7 +20,7 @@ color: '#213F7D'
 color_token: county_2027/county_dark_blue
 spacing_before: '0'
 spacing_after: 2em
-max_width: 70ch
+max_width: 100%
 list_indent: ''
 list_marker: ''
 border: ''
