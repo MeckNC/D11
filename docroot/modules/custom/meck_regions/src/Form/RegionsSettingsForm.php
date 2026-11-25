@@ -56,6 +56,16 @@ final class RegionsSettingsForm extends ConfigFormBase {
         ? $this->t('A settings.php override sets the role on this environment, so "This site is" does not change it here.')
         : $this->t('Follows "This site is". When that is not set, the site_county config split decides.'),
     ];
+    $form['county_title'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Header title'),
+      '#description' => $this->t('Shown next to the county seal in the header of the parent site.'),
+      '#default_value' => $departments->countyTitle(),
+      '#maxlength' => 80,
+      '#states' => [
+        'visible' => [':input[name="site_department"]' => ['value' => SiteDepartment::COUNTY]],
+      ],
+    ];
     $form['www_note'] = [
       '#type' => 'container',
       '#attributes' => ['class' => ['messages', 'messages--status']],
@@ -223,6 +233,7 @@ final class RegionsSettingsForm extends ConfigFormBase {
     }
     $this->config(CountySource::CONFIG)
       ->set('site_department', (string) $form_state->getValue('site_department'))
+      ->set('county_title', trim((string) $form_state->getValue('county_title')))
       ->set('county_base_url', $form_state->getValue('county_base_url'))
       ->set('menu_mode', $form_state->getValue('menu_mode'))
       ->set('footer_mode', $form_state->getValue('footer_mode'))

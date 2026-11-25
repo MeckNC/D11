@@ -42,6 +42,10 @@ final class SiteDepartmentKernelTest extends KernelTestBase {
     $this->assertSame('department', $source->role());
     $this->assertSame('Park and Recreation', $departments->current()['name']);
 
+    $this->assertSame('Mecklenburg County Government', $departments->countyTitle());
+    $this->config('meck_regions.settings')->set('county_title', 'MeckNC.gov')->save();
+    $this->assertSame('MeckNC.gov', $departments->countyTitle());
+
     // A term that has gone away falls back to the site name.
     $parks->delete();
     $this->assertNull($departments->current());

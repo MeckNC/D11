@@ -1717,6 +1717,9 @@ function _meck_uswds_preprocess_page_chrome(array &$variables): void {
     : NULL;
   $variables['dept_name'] = $department['name'] ?? $variables['site_name'];
   $variables['dept_url'] = $department['url'] ?? '';
+  $variables['county_title'] = \Drupal::hasService('meck_regions.site_department')
+    ? \Drupal::service('meck_regions.site_department')->countyTitle()
+    : 'Mecklenburg County Government';
   $dept_cache->applyTo($variables);
   $variables['front_url'] = \Drupal\Core\Url::fromRoute('<front>')->toString();
   $variables['logo_url'] = _meck_uswds_logo_url();
