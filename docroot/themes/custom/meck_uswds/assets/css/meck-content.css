@@ -134,6 +134,22 @@
   overflow-wrap: anywhere;
 }
 
+/* 1.0.59: a Page title block (meck_layouts_page_title) in a Full width
+   section, as on Meck Event, lines up with the navigation bar the same way
+   the title band does (meck_page_title_color title.css). Full width sections
+   have no side padding, so on desktop the h1 sat at the edge. Below 1024px
+   the block wrapper's .meck-gutter margin (1rem) already does this. */
+@media (min-width: 1024px) {
+  .meck-section--full-width .block-meck-layouts-page-title > .meck-page-title {
+    --meck-page-title-gutter: var(--meck-navbar-gutter, 2rem);
+    box-sizing: border-box;
+    padding-inline: max(
+      var(--meck-page-title-gutter),
+      calc((100% - var(--meck-navbar-max-width, 90rem)) / 2 + var(--meck-page-title-gutter))
+    );
+  }
+}
+
 .meck-node-title.meck-title-band > .meck-page-title,
 .meck-node-title.meck-title-band > .meck-node-title__summary {
   margin: 0;
