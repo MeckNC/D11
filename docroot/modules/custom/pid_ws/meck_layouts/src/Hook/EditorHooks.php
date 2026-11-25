@@ -99,7 +99,10 @@ final class EditorHooks {
         '#weight' => -100,
         '#attributes' => ['class' => ['meck-lb-node-preview']],
         '#attached' => ['library' => ['meck_layouts/editor']],
-        'title' => $this->buildNodeTitle($node),
+        // Not "title": ContentEntityForm copies any top-level form value
+        // named like an entity field onto the entity, which emptied the
+        // node title on save.
+        'meck_node_title_preview' => $this->buildNodeTitle($node),
       ];
       unset($form['#sorted']);
     }
