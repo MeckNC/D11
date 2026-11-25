@@ -276,6 +276,14 @@ function meck_uswds_preprocess_menu(array &$variables) {
   if ($variables['menu_name'] === 'site-navigation') {
     $variables['site_name'] = \Drupal::config('system.site')->get('name');
     $variables['#cache']['tags'][] = 'config:system.site';
+    if (\Drupal::hasService('meck_regions.site_department')) {
+      $dept_cache = CacheableMetadata::createFromRenderArray($variables);
+      $department = \Drupal::service('meck_regions.site_department')->current($dept_cache);
+      $dept_cache->applyTo($variables);
+      if ($department) {
+        $variables['site_name'] = $department['name'];
+      }
+    }
   }
 }
 
@@ -1702,6 +1710,14 @@ function _meck_uswds_footer_offices(): array {
 function _meck_uswds_preprocess_page_chrome(array &$variables): void {
   $is_county = _meck_uswds_is_county_site();
   $variables['site_name'] = \Drupal::config('system.site')->get('name');
+  // Department sites name the Department term chosen under Meck regions.
+  $dept_cache = CacheableMetadata::createFromRenderArray($variables);
+  $department = \Drupal::hasService('meck_regions.site_department')
+    ? \Drupal::service('meck_regions.site_department')->current($dept_cache)
+    : NULL;
+  $variables['dept_name'] = $department['name'] ?? $variables['site_name'];
+  $variables['dept_url'] = $department['url'] ?? '';
+  $dept_cache->applyTo($variables);
   $variables['front_url'] = \Drupal\Core\Url::fromRoute('<front>')->toString();
   $variables['logo_url'] = _meck_uswds_logo_url();
   [$variables['meck_brand'], $brand_cache] = _meck_uswds_brand();
