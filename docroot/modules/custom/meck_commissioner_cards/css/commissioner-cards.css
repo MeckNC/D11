@@ -270,6 +270,22 @@
   transform: translateX(0.2rem);
 }
 
+/* 1.0.4: one column on phones. Where the grid is one card per row (under
+   34rem), each card stacks too: the photo across the top, the text below,
+   instead of the photo squeezed beside the text. The chair card as well. */
+@container (max-width: 33.99rem) {
+  .meck-cc .meck-cc__card--photo,
+  .meck-cc .meck-cc__card--chair.meck-cc__card--photo {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .meck-cc .meck-cc__photo,
+  .meck-cc .meck-cc__card--chair .meck-cc__photo {
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+}
+
 /* Featured Chair (block option): the whole row, a larger photo. */
 .meck-cc__card--chair {
   padding: 1.75rem 1.25rem 1.25rem;
