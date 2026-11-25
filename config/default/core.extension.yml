@@ -85,7 +85,6 @@ module:
   gin_toolbar: 0
   google_tag: 0
   hal: 0
-  history: 0
   holiday_schedule: 0
   honeypot: 0
   image: 0
@@ -105,7 +104,6 @@ module:
   language: 0
   language_access_notice: 0
   layout_builder: 0
-  layout_builder_expose_all_field_blocks: 0
   layout_builder_operation_link: 0
   layout_builder_restrictions: 0
   layout_builder_restrictions_by_region: 0
@@ -277,11 +275,11 @@ module:
   mecklenburg: 1000
 theme:
   claro: 0
-  meck: 0
   gin: 0
-  stable9: 0
   stable: 0
   classy: 0
   uswds: 0
   meck_uswds: 0
+  stable9: 0
+  meck: 0
 profile: mecklenburg
