@@ -12,6 +12,7 @@ use Drupal\Core\Extension\ThemeHandlerInterface;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\Core\Hook\Order\Order;
 use Drupal\Core\Layout\LayoutPluginManagerInterface;
 use Drupal\Core\Menu\LocalTaskManagerInterface;
 use Drupal\Core\Render\BubbleableMetadata;
@@ -72,6 +73,21 @@ final class EditorHooks {
       $card_ids,
       $this->moduleList->getAllInstalledInfo(),
     );
+  }
+
+  /**
+   * Keeps Discard changes a real button, after Gin Layout Builder's alter.
+   *
+   * gin_lb hides it with #access FALSE ("Hide Discard changes" setting).
+   * Turning it back on only in #after_build rendered a button the Form API
+   * never registered, so pressing it submitted the form's default button:
+   * Save layout. Access must be set before the form is built.
+   */
+  #[Hook('form_alter', order: Order::Last)]
+  public function discardButtonAccess(array &$form, FormStateInterface $form_state, string $form_id): void {
+    if (str_contains($form_id, 'layout_builder_form') && isset($form['actions']['discard_changes'])) {
+      $form['actions']['discard_changes']['#access'] = TRUE;
+    }
   }
 
   #[Hook('form_layout_builder_form_alter')]
