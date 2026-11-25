@@ -3,6 +3,8 @@
 ## 1.0.54
 
 - Phones: the icon on the "Languages and accessibility" menu button is larger (30px) and centered on the text.
+- Phones: the "Languages and accessibility" button is the theme's bright blue and pill-shaped, like the search bar.
+- Phones: the menu search's "Search" text button is now a round magnifier button inside the bar; the extra magnifier at the start of the bar is gone. New `menu` variant of the Search form component.
 
 ## 1.0.53
 
