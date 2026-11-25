@@ -1,7 +1,7 @@
 name: 'Plain Language Summary'
 type: module
 description: 'Puts a short "In plain words" summary above official or legal text, with a link to the full version and an optional full text section (open or expandable). Shows the summary reading grade to editors. Layout Builder block, no JavaScript.'
-package: Content
+package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
 version: '1.2.2'
 dependencies:

@@ -1,7 +1,7 @@
 name: 'Board and Commission Vacancies'
 type: module
 description: 'Lists open seats on boards and commissions: seats open, requirements, term, meetings, application deadline, and apply and learn-more links. Can hide seats whose deadline has passed. Layout Builder block, no JavaScript.'
-package: Content
+package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
 version: '1.1.0'
 dependencies:

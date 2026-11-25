@@ -1,7 +1,7 @@
 name: 'Meck gradient hero'
 type: module
 description: 'Gradient Hero, a Layout Builder block: a DAM or Media Library photo under a MeckNC Colors gradient (left or right), with the page h1, an optional summary and an optional white Meck button on the solid part of the gradient. Gradient Hero is now also a core Single Directory Component listed in Drupal Canvas.'
-package: 'Meck Components'
+package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11 || ^12
 version: '1.1.2'
 dependencies:

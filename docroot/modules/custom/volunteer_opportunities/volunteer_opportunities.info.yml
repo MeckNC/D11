@@ -1,7 +1,7 @@
 name: 'Volunteer Opportunities'
 type: module
 description: 'Volunteer opportunity cards with category filter buttons (count announced), spots left, and a "Join waitlist" button when full. Layout Builder block.'
-package: Content
+package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
 version: '1.1.0'
 dependencies:

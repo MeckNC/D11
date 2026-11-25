@@ -1,7 +1,7 @@
 name: 'Image with Long Description'
 type: module
 description: 'A chart, map or complex image (Acquia DAM/Widen or local media) with short alt text, a caption, and a full text description with an optional data table in an expandable panel that works without JavaScript. Layout Builder block. No entity or media types.'
-package: Content
+package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
 configure: image_long_description.settings
 version: '1.2.4'
