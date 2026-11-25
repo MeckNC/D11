@@ -56,17 +56,34 @@ final class RegionsSettingsForm extends ConfigFormBase {
         ? $this->t('A settings.php override sets the role on this environment, so "This site is" does not change it here.')
         : $this->t('Follows "This site is". When that is not set, the site_county config split decides.'),
     ];
-    $form['effective_county_source'] = [
+    $form['www_note'] = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['messages', 'messages--status']],
+      '#states' => [
+        'visible' => [':input[name="site_department"]' => ['value' => SiteDepartment::COUNTY]],
+      ],
+      'text' => ['#markup' => $this->t('This is the parent site. Other sites inherit from it, so the settings below do not apply here.')],
+    ];
+    $form['county_source'] = [
+      '#type' => 'details',
+      '#states' => [
+        'disabled' => [':input[name="site_department"]' => ['value' => SiteDepartment::COUNTY]],
+      ],
+      '#title' => $this->t('Advanced: county source'),
+      '#open' => FALSE,
+      '#description' => $this->t('Where department sites read the shared header, menus, footer and button colors. The default is right for each environment; change it only to test against another site.'),
+    ];
+    $form['county_source']['effective_county_source'] = [
       '#type' => 'item',
       '#title' => $this->t('Effective county source'),
       '#plain_text' => $origin['url'],
     ];
-    $form['source_override'] = [
+    $form['county_source']['source_override'] = [
       '#type' => 'item',
       '#title' => $this->t('Source override'),
       '#plain_text' => $origin['override'],
     ];
-    $form['county_base_url'] = [
+    $form['county_source']['county_base_url'] = [
       '#type' => 'textfield',
       '#title' => $this->t('County source URL'),
       '#description' => $this->t('Leave empty to use the environment default (dev, staging, or www). A settings.php override, if set, takes precedence.'),
@@ -81,7 +98,9 @@ final class RegionsSettingsForm extends ConfigFormBase {
         'local' => $this->t("Use this site's own menu"),
       ],
       '#default_value' => $source->elementMode('menu'),
-      '#required' => TRUE,
+      '#states' => [
+        'disabled' => [':input[name="site_department"]' => ['value' => SiteDepartment::COUNTY]],
+      ],
     ];
     $elements = [
       'footer' => [
@@ -110,7 +129,9 @@ final class RegionsSettingsForm extends ConfigFormBase {
           'local' => $local_label,
         ],
         '#default_value' => $source->elementMode($element),
-        '#required' => TRUE,
+        '#states' => [
+          'disabled' => [':input[name="site_department"]' => ['value' => SiteDepartment::COUNTY]],
+        ],
       ];
     }
     $form['#cache']['tags'] = Cache::mergeTags($form['#cache']['tags'] ?? [], [...CountySource::ROLE_TAGS, SiteDepartment::LIST_TAG]);
@@ -179,7 +200,7 @@ final class RegionsSettingsForm extends ConfigFormBase {
 
   public function validateForm(array &$form, FormStateInterface $form_state): void {
     parent::validateForm($form, $form_state);
-    $value = $form_state->getValue('county_base_url');
+    $value = (string) $form_state->getValue('county_base_url');
     if ($value !== '') {
       $origin = \Drupal::service('meck_regions.county_source')->validateOrigin($value);
       if ($origin === NULL) {
@@ -192,6 +213,14 @@ final class RegionsSettingsForm extends ConfigFormBase {
   }
 
   public function submitForm(array &$form, FormStateInterface $form_state): void {
+    // Greyed-out fields are not posted; keep their saved values.
+    $saved = $this->config(CountySource::CONFIG);
+    foreach (['county_base_url', 'menu_mode', 'footer_mode', 'social_mode', 'utility_mode'] as $key) {
+      $value = $form_state->getValue($key);
+      if ($value === NULL || ($key !== 'county_base_url' && !in_array($value, ['inherit', 'local'], TRUE))) {
+        $form_state->setValue($key, $saved->get($key) ?? ($key === 'county_base_url' ? '' : 'inherit'));
+      }
+    }
     $this->config(CountySource::CONFIG)
       ->set('site_department', (string) $form_state->getValue('site_department'))
       ->set('county_base_url', $form_state->getValue('county_base_url'))
