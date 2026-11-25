@@ -1,0 +1,37 @@
+/**
+ * Acquia DAM media library dialog: keep "Insert selected" reachable.
+ *
+ * acquia_dam/css/media-library.css sizes the dialog to 100vh. On phones
+ * 100vh is taller than the visible screen (it ignores the browser toolbar),
+ * so the button bar ends up hidden behind the toolbar. Size the dialog to the
+ * visible viewport and let only the results area scroll.
+ */
+.ui-dialog.media-library-widget-modal.ui-widget {
+  display: flex !important;
+  flex-direction: column;
+  height: 100vh !important;
+  height: 100dvh !important;
+  overflow: hidden;
+}
+
+.ui-dialog.media-library-widget-modal.ui-widget .ui-dialog-titlebar,
+.ui-dialog.media-library-widget-modal.ui-widget .ui-dialog-buttonpane {
+  flex: 0 0 auto;
+}
+
+.ui-dialog.media-library-widget-modal.ui-widget #drupal-modal {
+  flex: 1 1 auto;
+  height: auto !important;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.ui-dialog.media-library-widget-modal.ui-widget .ui-dialog-buttonpane {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Make the insert button read as a button in both light and dark Gin. */
+.ui-dialog.media-library-widget-modal.ui-widget .ui-dialog-buttonpane .button--primary {
+  color: #fff;
+  min-height: 2.75rem;
+}
