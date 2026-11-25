@@ -15,6 +15,9 @@ block.settings.meck_commissioner_cards:
         button_text:
           type: label
           label: 'Button text'
+        chair_featured:
+          type: boolean
+          label: 'Chair gets its own row'
         cards:
           type: sequence
           label: 'Cards'
@@ -25,6 +28,9 @@ block.settings.meck_commissioner_cards:
               name:
                 type: label
                 label: 'Name'
+              role:
+                type: label
+                label: 'Role'
               seat:
                 type: label
                 label: 'Title'
