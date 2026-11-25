@@ -1,4 +1,4 @@
-# Meck Events Listing (meck_events_listing) 1.0.3
+# Meck Events Listing (meck_events_listing) 1.0.4
 
 Layout Builder block "Meck Events Listing" (category Mecklenburg Components).
 

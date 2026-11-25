@@ -453,6 +453,15 @@
       btn.appendChild(document.createTextNode(' '));
       var dayNumber = el('span', 'num', String(parseISO(iso).getDate()));
       btn.appendChild(dayNumber);
+      // Dots under the date: one per event, up to 3. Visual only; the
+      // hidden day context below gives screen readers the count.
+      var dots = el('span', 'week-dots');
+      dots.setAttribute('aria-hidden', 'true');
+      for (var j = 0; j < Math.min(n, 3); j++) {
+        dots.appendChild(el('span', 'week-dot'));
+      }
+      btn.appendChild(dots);
+      if (n) { btn.classList.add('has-events'); }
       btn.appendChild(this.dayContext(iso, n));
       strip.appendChild(btn);
     }
