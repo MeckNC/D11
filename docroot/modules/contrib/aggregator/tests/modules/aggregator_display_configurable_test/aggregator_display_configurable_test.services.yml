@@ -1,5 +1,0 @@
-
-services:
-  Drupal\aggregator_display_configurable_test\Hook\AggregatorDisplayConfigurableTestHooks:
-    class: Drupal\aggregator_display_configurable_test\Hook\AggregatorDisplayConfigurableTestHooks
-    autowire: true
