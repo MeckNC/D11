@@ -315,4 +315,41 @@ class MeckEventsListingKernelTest extends KernelTestBase {
     }
   }
 
+
+  /**
+   * Attendance fills the Schema.org eventAttendanceMode unless one is typed.
+   */
+  public function testAttendanceSchema(): void {
+    \Drupal::service('module_installer')->install(['options', 'meck_events_listing']);
+    \Drupal\node\Entity\NodeType::create(['type' => 'event', 'name' => 'Event'])->save();
+    \Drupal\field\Entity\FieldStorageConfig::create([
+      'field_name' => 'field_event_attendance',
+      'entity_type' => 'node',
+      'type' => 'list_string',
+      'settings' => ['allowed_values' => ['in_person' => 'In person', 'online' => 'Online', 'hybrid' => 'In person and online']],
+    ])->save();
+    \Drupal\field\Entity\FieldConfig::create([
+      'field_name' => 'field_event_attendance',
+      'entity_type' => 'node',
+      'bundle' => 'event',
+      'label' => 'Attendance',
+    ])->save();
+    \Drupal::moduleHandler()->loadInclude('meck_events_listing', 'module');
+    $node = \Drupal\node\Entity\Node::create(['type' => 'event', 'title' => 'Meeting', 'field_event_attendance' => 'online']);
+
+    $tags = [];
+    $context = ['entity' => $node];
+    meck_events_listing_metatags_alter($tags, $context);
+    $this->assertSame('https://schema.org/OnlineEventAttendanceMode', $tags['schema_event_event_attendance_mode']);
+
+    $tags = ['schema_event_event_attendance_mode' => 'https://schema.org/MixedEventAttendanceMode'];
+    meck_events_listing_metatags_alter($tags, $context);
+    $this->assertSame('https://schema.org/MixedEventAttendanceMode', $tags['schema_event_event_attendance_mode']);
+
+    $node->set('field_event_attendance', NULL);
+    $tags = [];
+    meck_events_listing_metatags_alter($tags, $context);
+    $this->assertArrayNotHasKey('schema_event_event_attendance_mode', $tags);
+  }
+
 }

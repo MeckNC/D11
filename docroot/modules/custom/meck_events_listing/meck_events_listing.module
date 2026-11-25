@@ -48,3 +48,27 @@ function meck_events_listing_theme(): array {
     ],
   ];
 }
+
+/**
+ * Implements hook_metatags_alter().
+ *
+ * Fills the Schema.org eventAttendanceMode from the Attendance field, so
+ * editors choose it once. A value typed into the event's own Meta tags field
+ * still wins.
+ */
+function meck_events_listing_metatags_alter(array &$metatags, array &$context): void {
+  $entity = $context['entity'] ?? NULL;
+  if (!$entity instanceof \Drupal\node\NodeInterface || $entity->bundle() !== 'event') {
+    return;
+  }
+  if (trim((string) ($metatags['schema_event_event_attendance_mode'] ?? '')) !== '') {
+    return;
+  }
+  if (!$entity->hasField('field_event_attendance') || $entity->get('field_event_attendance')->isEmpty()) {
+    return;
+  }
+  $value = (string) $entity->get('field_event_attendance')->value;
+  if (isset(\Drupal\meck_events_listing\EventSource::ATTENDANCE_SCHEMA[$value])) {
+    $metatags['schema_event_event_attendance_mode'] = \Drupal\meck_events_listing\EventSource::ATTENDANCE_SCHEMA[$value];
+  }
+}
