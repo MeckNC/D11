@@ -1,0 +1,41 @@
+<?php
+
+/**
+ * @file
+ * Hooks for the Meck Services Cards module.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Routing\RouteMatchInterface;
+
+/**
+ * Implements hook_help().
+ */
+function meck_services_cards_help($route_name, RouteMatchInterface $route_match) {
+  if ($route_name === 'help.page.meck_services_cards') {
+    return '<p>' . t('Adds the "Meck Services Cards" Layout Builder block: services as wide list cards or regular cards. It reads the services listing search (this site, or every county site when Services listing is set to all sites under Configuration > Search > Meck > Listing settings) and filters by Service type, Program type, Age group and Facility.') . '</p>';
+  }
+  return NULL;
+}
+
+/**
+ * Implements hook_theme().
+ */
+function meck_services_cards_theme(): array {
+  return [
+    'meck_services_cards' => [
+      'variables' => [
+        'id' => '',
+        'title' => '',
+        'title_level' => 2,
+        'card_level' => 3,
+        'layout' => 'cards',
+        'columns' => 3,
+        'cards' => [],
+        'link' => NULL,
+        'icons' => [],
+      ],
+    ],
+  ];
+}
