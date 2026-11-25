@@ -30,6 +30,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Drupal\responsive_youtube_gallery\ApDate;
 use Drupal\meck_component_base\Heading;
 use Drupal\meck_component_base\HowtoVideo;
+use Drupal\meck_component_base\Element\MediaPicker;
 
 /**
  * A gallery of YouTube videos entered in the block form, or a playlist.
@@ -444,7 +445,20 @@ class ResponsiveYouTubeGalleryBlock extends BlockBase implements ContainerFactor
         '#maxlength' => 2048,
       ];
       $poster = $this->loadPoster($video['poster_uuid'] ?? '');
-      if ($use_library) {
+      if ($bundles && MediaPicker::available()) {
+        // The Meck component image picker, opening on Acquia DAM (CLAUDE.md).
+        $row['poster'] = [
+          '#type' => 'meck_media_picker',
+          '#title' => $this->t('Poster image (optional)'),
+          '#description' => $this->t('Replaces the YouTube thumbnail. It is decorative: the Play button is named after the title.') . ' ' . MediaPicker::chooseHelp($bundles, TRUE),
+          '#allowed_bundles' => $bundles,
+          '#media_kind' => 'image',
+          '#dam_default' => TRUE,
+          '#meck_media_picker' => TRUE,
+          '#default_value' => $poster?->id(),
+        ];
+      }
+      elseif ($use_library) {
         $row['poster'] = [
           '#type' => 'media_library',
           '#title' => $this->t('Poster image (optional)'),
@@ -811,8 +825,8 @@ class ResponsiveYouTubeGalleryBlock extends BlockBase implements ContainerFactor
           $form_videos[$k]['poster_uuid'] = $media->uuid();
         }
       }
-      elseif (is_array($poster) && ctype_digit((string) ($poster['target_id'] ?? ''))) {
-        $media = \Drupal::entityTypeManager()->getStorage('media')->load($poster['target_id']);
+      elseif (is_array($poster) && ctype_digit(preg_replace('/^media:/', '', (string) ($poster['target_id'] ?? '')))) {
+        $media = \Drupal::entityTypeManager()->getStorage('media')->load(preg_replace('/^media:/', '', (string) $poster['target_id']));
         if ($media) {
           $form_videos[$k]['poster_uuid'] = $media->uuid();
         }
@@ -1021,7 +1035,10 @@ class ResponsiveYouTubeGalleryBlock extends BlockBase implements ContainerFactor
         continue;
       }
       $poster = $row['poster'] ?? '';
-      $poster_id = is_array($poster) ? (string) ($poster[0]['target_id'] ?? '') : trim(explode(',', (string) $poster)[0]);
+      // Meck picker: ['target_id' => 'media:ID']; autocomplete: [0 => [...]];
+      // Media Library: "ID,ID".
+      $poster_id = is_array($poster) ? (string) ($poster['target_id'] ?? $poster[0]['target_id'] ?? '') : trim(explode(',', (string) $poster)[0]);
+      $poster_id = preg_replace('/^media:/', '', $poster_id);
       $poster_uuid = '';
       if ($poster_id !== '' && ($media = $this->entityRepository->getActive('media', $poster_id)) instanceof MediaInterface) {
         $poster_uuid = (string) $media->uuid();

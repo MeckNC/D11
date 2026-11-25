@@ -14,6 +14,7 @@ use Drupal\ravnur_live_stream\ButtonStyles;
 use Drupal\ravnur_live_stream\RavnurUrl;
 use Drupal\ravnur_live_stream\StreamData;
 use Drupal\ravnur_live_stream\StreamStyles;
+use Drupal\meck_component_base\Element\MediaPicker;
 
 /**
  * Form element for one Ravnur live stream card.
@@ -274,6 +275,20 @@ class LiveStream extends FormElementBase {
       $element['poster']['media'] = [
         '#type' => 'item',
         '#markup' => new TranslatableMarkup('No image media types are available, so the styled placeholder is used.'),
+      ];
+    }
+    elseif (MediaPicker::available()) {
+      // The Meck component image picker, opening on Acquia DAM (CLAUDE.md).
+      $element['poster']['media'] = [
+        '#type' => 'meck_media_picker',
+        '#title' => new TranslatableMarkup('Poster image'),
+        '#description' => $poster_description . ' ' . MediaPicker::chooseHelp($bundles, TRUE),
+        '#allowed_bundles' => $bundles,
+        '#media_kind' => 'image',
+        '#dam_default' => TRUE,
+        '#meck_media_picker' => TRUE,
+        '#default_value' => $media?->id(),
+        '#parents' => array_merge($parents, ['poster']),
       ];
     }
     elseif (\Drupal::service('plugin.manager.element_info')->hasDefinition('media_library')) {
@@ -560,7 +575,7 @@ class LiveStream extends FormElementBase {
     if (is_array($poster)) {
       $poster = $poster['target_id'] ?? reset($poster);
     }
-    $poster_id = (string) $poster;
+    $poster_id = preg_replace('/^media:/', '', (string) $poster);
     if (str_contains($poster_id, ',')) {
       // The media_library element returns a comma-separated list of ids.
       $poster_id = explode(',', $poster_id)[0];
