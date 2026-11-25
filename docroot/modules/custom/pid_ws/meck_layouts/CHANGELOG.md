@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.27
+
+- Fixed: **a Full width section's inner spacing left the content edge to edge.** Inner spacing only added space above and below. Now, in a Full width section with any inner size, the background still runs edge to edge but the content is inset to the site gutter, lined up with the navigation bar: 1rem on phones; from 64em 2rem, centered within the navbar's 90rem on wide screens. Inner spacing **None** keeps the content edge to edge (heroes, full-bleed images). Blocks' own 1rem phone gutter is dropped inside, so it isn't doubled.
+- The Full width section form says so under "Space inside the section (inner)".
+
 ## 2.0.26
 
 - Status report: the "Gin Toolbar and core Navigation are both on" check is now information, not a warning, while Gin Layout Builder is installed, because Gin Layout Builder requires Gin Toolbar and Navigation is the toolbar editors see. It still warns if Gin Toolbar is on without Gin Layout Builder.
