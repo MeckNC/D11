@@ -530,7 +530,8 @@ img.meck-brand__seal {
     padding-left: 1.25rem;
   }
 
-  .meck-search-submit--icon {
+  // Beats .meck-search-row .meck-search-submit in content/_listings.scss.
+  .meck-search-row .meck-search-submit--icon {
     display: grid;
     place-items: center;
     flex: 0 0 auto;
