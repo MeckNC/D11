@@ -147,7 +147,6 @@ module:
   meck_quick_links: 0
   meck_reciteme: 0
   meck_regions: 0
-  meck_remote_person: 0
   meck_search: 0
   meck_search_suggest: 0
   meck_services_cards: 0
