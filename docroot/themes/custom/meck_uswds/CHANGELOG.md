@@ -3,6 +3,7 @@
 ## 1.0.55
 
 - Responsive image breakpoints moved here from the old meck theme (`meck_uswds.breakpoints.yml`, same media queries). The Hero, Hero with textbox, CTA with image, Image with textbox and Department listing responsive image styles now use them, so the old theme can be uninstalled later. The README has notes on retiring it.
+- The Lato font entry is removed from Meck Typography's config (`meck_typography.font.lato`): Lato is replaced by Roboto, and no text style used it.
 
 ## 1.0.54
 
