@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.26
+
+- Status report: the "Gin Toolbar and core Navigation are both on" check is now information, not a warning, while Gin Layout Builder is installed, because Gin Layout Builder requires Gin Toolbar and Navigation is the toolbar editors see. It still warns if Gin Toolbar is on without Gin Layout Builder.
+
 ## 2.0.25
 
 - Editorial workflow switch: when an original type no longer exists (for example Event, once events move to Meck Event), the workflow widgets are copied from Basic page instead of being skipped.
