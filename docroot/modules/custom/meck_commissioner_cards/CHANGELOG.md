@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4
+
+- Phones: one column. Where the grid is one card per row (under 34rem), each card stacks too, with the photo across the top (4:3, cropped toward the face) and the text below, instead of the photo beside the text. The featured Chair card stacks the same way.
+
 ## 1.0.3
 
 - The button is a Meck button (meck_buttons 1.1.0, solid style) in the
