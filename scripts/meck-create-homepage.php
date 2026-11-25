@@ -12,8 +12,11 @@
  * - Events ....................... Meck Events Listing (meck_events_listing)
  * - Watch MeckTV ................. Ravnur Live Stream (ravnur_live_stream)
  * - We're Hiring! ................ CTA cards, 1 card (meck_cta)
- * - Meet your County Commissioners Meck Text intro + CTA cards, 3 per row,
- *                                  no photos (meck_text, meck_cta)
+ * - Meet your County Commissioners Meck Text intro + Commissioner cards,
+ *                                  3 per row (meck_text,
+ *                                  meck_commissioner_cards). Photos are not
+ *                                  set here: add them in Layout Builder
+ *                                  (Acquia DAM or the Media Library).
  *
  * Re-running updates the same page (found by its path alias /home) instead of
  * creating another one. It publishes the page, hides the page title band (the
@@ -27,6 +30,7 @@
 use Drupal\Component\Uuid\Php as Uuid;
 use Drupal\layout_builder\Section;
 use Drupal\layout_builder\SectionComponent;
+use Drupal\meck_commissioner_cards\CommissionerData;
 use Drupal\meck_cta\CtaData;
 use Drupal\meck_hero_search\HeroSearchData;
 use Drupal\meck_text\TextData;
@@ -121,39 +125,48 @@ $hiring = $component('meck_cta', 'meck_cta', "We're Hiring!", [
   ],
 ]);
 
-// 6. Meet your County Commissioners (no photos).
+// 6. Meet your County Commissioners.
 $intro_html = '<h2 class="text-align-center">Meet your County Commissioners...</h2>'
   . '<p class="text-align-center">The <a href="https://bocc.mecknc.gov/">Mecklenburg Board of County Commissioners</a> is the governing body of Mecklenburg County, consisting of nine commissioners - six representing districts and three elected at-large. You can <a href="https://watch.mecknc.gov">watch BOCC meetings</a> live and <a href="https://mecklenburg.legistar.com/Calendar.aspx">view each meeting\'s agenda</a>.</p>';
 $intro = $component('meck_text', 'meck_text', 'Meet your County Commissioners', [
   'data' => ['text' => ['value' => $intro_html, 'format' => 'full_html']] + TextData::defaults(),
 ]);
+// Name, role (bold line; '' for none), district, bio page slug. In the
+// order of the approved design; the Chair is a normal first card.
 $commissioners = [
-  ['Mark Jerrell', 'Chair and District 4', '2018', 'mark-jerrell'],
-  ['Leigh Altman', 'Vice Chair and At Large', '2020', 'leigh-altman'],
-  ['Arthur Griffin', 'At Large', '2022', 'arthur-griffin'],
-  ['George Dunlap', 'District 3', '2008', 'George-Dunlap'],
-  ['Laura Meier', 'District 5', '2020', 'laura-meier'],
-  ['Yvette Townsend-Ingram', 'At Large', '2024', 'yvette-townsend-ingram'],
-  ['Elaine Powell', 'District 1', '2018', 'elaine-powell'],
-  ['Susan Rodriguez-McDowell', 'District 6', '2018', 'susan-rodriguez-mcdowell'],
-  ['Vilma D. Leake', 'District 2', '2008', 'vilma-d-leake'],
+  ['Mark Jerrell', 'Chair', 'District 4', 'mark-jerrell'],
+  ['Leigh Altman', 'Vice Chair', 'At-Large', 'leigh-altman'],
+  ['Arthur Griffin', 'At-Large Commissioner', 'At-Large', 'arthur-griffin'],
+  ['Yvette Townsend-Ingram', '', 'At-Large', 'yvette-townsend-ingram'],
+  ['Elaine Powell', '', 'District 1', 'elaine-powell'],
+  ['Vilma D. Leake', '', 'District 2', 'vilma-d-leake'],
+  ['George Dunlap', '', 'District 3', 'George-Dunlap'],
+  ['Laura Meier', '', 'District 5', 'laura-meier'],
+  ['Susan Rodriguez-McDowell', '', 'District 6', 'susan-rodriguez-mcdowell'],
 ];
 $cards = [];
-foreach ($commissioners as [$name, $seat, $year, $slug]) {
-  $cards[] = $card($name, "$seat. First elected in $year.", "About $name", "https://bocc.mecknc.gov/$slug");
+foreach ($commissioners as [$name, $role, $district, $slug]) {
+  $cards[] = [
+    'name' => $name,
+    'role' => $role,
+    'seat' => 'County Commissioner',
+    'district' => $district,
+    'party' => 'democrat',
+    'chair' => $role === 'Chair',
+    'link' => "https://bocc.mecknc.gov/$slug",
+  ];
 }
-// CTA cards hold at most CtaData::MAX_CARDS (6) cards, so the nine
-// commissioners take two blocks, both 3 per row, that read as one grid.
-$bocc = [];
-foreach (array_chunk($cards, CtaData::MAX_CARDS) as $n => $chunk) {
-  $bocc[] = $component('meck_cta', 'meck_cta', 'County Commissioners ' . ($n + 1), [
-    'data' => [
+$bocc = [
+  $component('meck_commissioner_cards', 'meck_commissioner_cards', 'County Commissioners', [
+    'data' => CommissionerData::normalize([
       'columns' => '3',
       'heading_level' => '3',
-      'cards' => $chunk,
-    ],
-  ]);
-}
+      'button_text' => 'View Biography',
+      'chair_featured' => FALSE,
+      'cards' => $cards,
+    ]),
+  ]),
+];
 
 $sections = [];
 foreach ([[$hero], [$news], [$events], [$mecktv], [$hiring], [$intro, ...$bocc]] as $i => $components) {
