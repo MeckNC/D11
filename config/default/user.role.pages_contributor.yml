@@ -29,7 +29,6 @@ dependencies:
     - simple_sitemap
     - system
     - toolbar
-    - webform
 id: pages_contributor
 label: 'Pages Contributor'
 weight: -7
@@ -73,12 +72,10 @@ permissions:
   - 'use text format simple'
   - 'view all media revisions'
   - 'view any unpublished content'
-  - 'view any webform submission'
   - 'view editoria11y checker'
   - 'view latest version'
   - 'view own unpublished content'
   - 'view own unpublished media'
-  - 'view own webform submission'
   - 'view scheduled content'
   - 'view section library templates'
   - 'view the administration theme'
