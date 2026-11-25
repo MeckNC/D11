@@ -20,10 +20,12 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
  * allows for page areas, but MeckNC Colors has no entry for it, so it is
  * the picker's "no override" choice (saved as '') instead of a palette ref.
  *
- * Text on any fill is County 2020 White (#ffffff) or County 2020 Black
- * (#333333), whichever reaches 4.5:1. A pick where neither does, or where a
- * button or pill is under 3:1 against what is behind it, is refused
- * (errors()).
+ * Text on any fill is County 2020 White (#ffffff), County 2020 Black
+ * (#333333) or County 2027 Black (#000000), the first that reaches 4.5:1.
+ * County 2027 Black is what lets Light Orange (#DF663D, the Figma primary
+ * and the default search button) carry text: white is 3.4:1 on it, #333 is
+ * 3.7:1, black is 6.1:1. A pick where none does, or where a button or pill
+ * is under 3:1 against what is behind it, is refused (errors()).
  */
 final class HeroColors {
 
@@ -37,6 +39,11 @@ final class HeroColors {
    */
   public const WHITE = '#ffffff';
   public const BLACK = '#333333';
+
+  /**
+   * County 2027 Black: text on fills where neither of the above reaches 4.5:1.
+   */
+  public const BLACK_DEEP = '#000000';
   public const WHITE_REF = 'county_2020/white';
   public const BLACK_REF = 'county_2020/black';
 
@@ -48,13 +55,16 @@ final class HeroColors {
 
   /**
    * Defaults from the mockup (v16): teal pills, orange buttons, navy tag.
+   *
+   * 1.5.1: the buttons are County 2027 Light Orange (#DF663D, black text),
+   * the same as every header search button (meck_uswds 1.0.61).
    */
   public const DEFAULTS = [
     'bg_color' => '',
     'pill_color' => 'county_2020/teal',
-    'button_color' => 'park_and_rec/light_orange_darker',
+    'button_color' => 'county_2027/light_orange',
     'card_tag_color' => 'county_2027/county_dark_blue',
-    'card_button_color' => 'park_and_rec/light_orange_darker',
+    'card_button_color' => 'county_2027/light_orange',
   ];
 
   /**
@@ -178,8 +188,11 @@ final class HeroColors {
    * is right even on a site whose palette hides White or Black.
    */
   public static function textCss(string $text_hex): string {
-    $white = strtolower($text_hex) === strtolower(self::WHITE);
-    return $white ? 'var(--meck-county-2020-white, ' . self::WHITE . ')' : 'var(--meck-county-2020-black, ' . self::BLACK . ')';
+    return match (strtolower($text_hex)) {
+      self::WHITE => 'var(--meck-county-2020-white, ' . self::WHITE . ')',
+      self::BLACK_DEEP => 'var(--meck-county-2027-black, ' . self::BLACK_DEEP . ')',
+      default => 'var(--meck-county-2020-black, ' . self::BLACK . ')',
+    };
   }
 
   /**
@@ -208,10 +221,11 @@ final class HeroColors {
   /**
    * The palette text color for a fill (white first), or NULL.
    *
-   * NULL when neither County white nor County black reaches 4.5:1.
+   * White, then County 2020 Black, then County 2027 Black; NULL when none
+   * reaches 4.5:1.
    */
   public static function textOn(string $fill_hex): ?string {
-    foreach ([self::WHITE, self::BLACK] as $text) {
+    foreach ([self::WHITE, self::BLACK, self::BLACK_DEEP] as $text) {
       if (static::ratio($text, $fill_hex) >= 4.5) {
         return $text;
       }
@@ -311,8 +325,9 @@ final class HeroColors {
    *
    * - Hero text (heading, intro, label, "Popular searches") on the
    *   background: 4.5:1 with County 2020 Black or White.
-   * - Search button and pills: their text 4.5:1 on the fill, and the fill
-   *   3:1 against the hero background (WCAG 1.4.11).
+   * - Search button and pills: their text 4.5:1 on the fill; the pills 3:1
+   *   against the hero background and the button 3:1 against the white
+   *   search bar it sits in (WCAG 1.4.11).
    * - Feature card (white): tag text 4.5:1 on the tag; the card button text
    *   4.5:1 and the button 3:1 against the white card.
    *
@@ -330,10 +345,13 @@ final class HeroColors {
       $errors['bg_color'] = new TranslatableMarkup('Background @c: neither white nor County black text reaches 4.5:1 on it. Pick another background.', ['@c' => $label($c['bg']['ref'], $c['bg']['hex'])]);
     }
     $bg_hex = $c['bg']['hex'] ?? self::WARM;
+    // What each fill sits on: the pills on the hero background; the search
+    // button inside the white search bar (its 2px dark edge sets the bar
+    // off from the background), so 1.5.1 checks the button against white.
     foreach ([
-      'button' => ['button_color', 'Search button'],
-      'pill' => ['pill_color', 'Popular searches pills'],
-    ] as $key => [$field, $name]) {
+      'button' => ['button_color', 'Search button', self::CARD, 'search bar'],
+      'pill' => ['pill_color', 'Popular searches pills', NULL, NULL],
+    ] as $key => [$field, $name, $behind, $behind_name]) {
       $hex = $c[$key]['hex'];
       if ($hex === NULL) {
         $errors[$field] = new TranslatableMarkup('@name: pick a MeckNC Colors palette color.', ['@name' => $name]);
@@ -345,7 +363,15 @@ final class HeroColors {
           '@c' => $label($c[$key]['ref'], $hex),
         ]);
       }
-      elseif (static::ratio($hex, $bg_hex) < 3.0) {
+      elseif ($behind !== NULL && static::ratio($hex, $behind) < 3.0) {
+        $errors[$field] = new TranslatableMarkup('@name color @c is only @r:1 against the white @where (needs 3:1).', [
+          '@name' => $name,
+          '@c' => $label($c[$key]['ref'], $hex),
+          '@r' => number_format(floor(static::ratio($hex, $behind) * 100) / 100, 2),
+          '@where' => $behind_name,
+        ]);
+      }
+      elseif ($behind === NULL && static::ratio($hex, $bg_hex) < 3.0) {
         $errors[$field] = new TranslatableMarkup('@name color @c is only @r:1 against the background @b (needs 3:1). Pick another @lname color or another background.', [
           '@name' => $name,
           '@lname' => mb_strtolower($name),

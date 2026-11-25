@@ -44,7 +44,7 @@ class HeroSearchDataTest extends UnitTestCase {
     $this->assertSame([], $d['pills']);
     $this->assertFalse($d['card_enabled']);
     $this->assertSame('county_2020/teal', $d['pill_color']);
-    $this->assertSame('park_and_rec/light_orange_darker', $d['button_color']);
+    $this->assertSame('county_2027/light_orange', $d['button_color']);
     // Bad values fall back.
     $bad = HeroSearchData::normalize([
       'heading_level' => '7',

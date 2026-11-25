@@ -56,12 +56,12 @@
       </div>
       {% if variant == 'menu' %}
         {# Phone menu: a round icon button inside the bar (1.0.54). #}
-        <button class="meck-search-submit meck-search-submit--icon meck-button meck-button--solid meck-button--blue" type="submit">
+        <button class="meck-search-submit meck-search-submit--icon meck-button meck-button--solid meck-button--orange" type="submit">
           <span class="visually-hidden">{{ 'Search'|t }}</span>
           {{ icons.search('meck-search-submit__icon') }}
         </button>
       {% else %}
-        <button class="meck-search-submit meck-button meck-button--solid meck-button--red" type="submit">{{ 'Search'|t }}</button>
+        <button class="meck-search-submit meck-button meck-button--solid meck-button--orange" type="submit">{{ 'Search'|t }}</button>
       {% endif %}
     </div>
   </form>
