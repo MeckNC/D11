@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.49
+
+- Phones: the site name in the header is smaller (18–24px, scaling with the screen) and wraps to a second line instead of running off the edge.
+
 ## 1.0.48
 
 - County main menu: a top item whose children are all headings (no page) with links under them opens a column mega menu, as on www.mecknc.gov: each heading over its list of links, side by side, with the promo on the right when set. Other mega menus keep the flyout layout. Phones list the headings and links as before.
