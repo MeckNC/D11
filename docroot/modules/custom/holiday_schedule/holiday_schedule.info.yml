@@ -5,4 +5,5 @@ package: Content
 core_version_requirement: ^10.3 || ^11
 version: '1.0.5'
 dependencies:
+  - meck_component_base:meck_component_base
   - drupal:filter
