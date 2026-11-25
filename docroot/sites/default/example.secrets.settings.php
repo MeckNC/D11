@@ -37,3 +37,12 @@ $settings['meck_keys']['meck_search_suggest.tracking_key_prod'] = '';
 $settings['meck_keys']['meck_search_suggest.popular_api_url'] = '';
 $settings['meck_keys']['meck_search_suggest.popular_app_id'] = '';
 $settings['meck_keys']['meck_search_suggest.popular_api_key'] = '';
+
+// Search API: the SearchStax Read & Write token Drupal uses to read and index
+// (App Settings > All APIs > Search & Indexing > Tokens in SearchStax). The
+// server config in config/envs/{stage,prod} has an empty token; only the line
+// for this environment's server belongs in its secrets file.
+// Stage (app mecklenburgmeostage-16665):
+// $config['search_api.server.searchstax_studio_stage_server']['backend_config']['connector_config']['update_token'] = '';
+// Prod (app mecklenburgmeoprod-8118):
+// $config['search_api.server.searchstax_studio_prod_server']['backend_config']['connector_config']['update_token'] = '';
