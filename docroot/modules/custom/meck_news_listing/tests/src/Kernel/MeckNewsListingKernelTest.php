@@ -307,7 +307,10 @@ class MeckNewsListingKernelTest extends KernelTestBase {
       }
 
     };
-    $row = new ResultRow(['entity:node/title' => ['Adoption Day'], 'search_api_url|url' => ['https://news.mecknc.gov/news/x']]);
+    $row = new ResultRow([
+      'entity:node/title' => ['Adoption Day'],
+      'search_api_url|url' => ['https://news.mecknc.gov/news/x'],
+    ]);
     $row->_item = $item;
     $this->assertSame('Child, Family and Adult Services', $source->rowToCard($row)['category']);
   }
