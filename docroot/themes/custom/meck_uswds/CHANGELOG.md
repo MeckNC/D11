@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.54
+
+- Phones: the icon on the "Languages and accessibility" menu button is larger (30px) and centered on the text.
+
 ## 1.0.53
 
 - Phones: the header search button is gone. The site search (with suggestions) sits at the top of the menu in place of the "Filter menu" box, without the popular-search capsules.
