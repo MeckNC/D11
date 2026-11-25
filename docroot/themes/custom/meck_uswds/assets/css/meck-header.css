@@ -1384,3 +1384,52 @@ div.reciteme-button:not([data-meck-recite]) {
     max-width: 100%;
   }
 }
+
+/* ===== County column mega (1.0.48): headings with links, as on www ===== */
+@media (min-width: 1024px) {
+  .meck-mega-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  .meck-mega-cols--promo {
+    grid-template-columns: minmax(0, 1fr) 22.2%;
+  }
+  .meck-mega-cols__nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+    gap: 1.5rem 2.5rem;
+  }
+  .meck-mega-cols__title {
+    margin: 0 0 0.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(148, 202, 210, 0.55);
+    color: #fff;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .meck-mega-cols__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .meck-mega-cols__list a {
+    display: inline-block;
+    padding: 0.4rem 0;
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 400;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+  .meck-mega-cols__list a:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
+  .meck-mega-cols__list a:hover, .meck-mega-cols__list a.is-active {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
