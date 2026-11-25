@@ -9,10 +9,11 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 /**
  * Party choices: the label shown on the card, an icon and a band color.
  *
- * Every party gets the same treatment: a band with the party name in words
- * (color is never the only cue, WCAG 1.4.1), a Font Awesome icon and a
- * background that carries white text at 4.5:1 or better (checked in tests).
- * "none" shows no band, for nonpartisan seats.
+ * Every party gets the same treatment: the party color on the top bar, the
+ * name underline, the icon badge and the button, the party name in words
+ * (color is never the only cue, WCAG 1.4.1), and white button text at 4.5:1
+ * or better (checked in tests). "none" uses a neutral gray and shows no
+ * party badge, for nonpartisan seats.
  */
 final class Party {
 
@@ -20,12 +21,12 @@ final class Party {
    * Key => [label, icon, icon style, band color].
    */
   public const PARTIES = [
-    'democrat' => ['Democrat', 'democrat', 'solid', '#1a4480'],
-    'republican' => ['Republican', 'republican', 'solid', '#b50909'],
+    'democrat' => ['Democrat', 'democrat', 'solid', '#0b4fa8'],
+    'republican' => ['Republican', 'republican', 'solid', '#c41230'],
     'libertarian' => ['Libertarian', 'flag-usa', 'solid', '#6b4c00'],
     'green' => ['Green', 'leaf', 'solid', '#216e1f'],
     'unaffiliated' => ['Unaffiliated', 'circle-user', 'solid', '#565c65'],
-    'none' => ['No party shown', '', 'solid', ''],
+    'none' => ['No party shown', '', 'solid', '#3d4551'],
   ];
 
   /**

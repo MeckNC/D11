@@ -85,11 +85,18 @@ final class CommissionerCardsBlock extends BlockBase {
       '#default_value' => $d['heading_level'],
       '#description' => $this->t('Use H3 when the cards sit under an H2 section heading, like "Meet your County Commissioners".'),
     ];
+    $form['layout']['button_text'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Button text'),
+      '#default_value' => $d['button_text'],
+      '#maxlength' => CommissionerData::MAX_LENGTH['button_text'],
+      '#description' => $this->t('Shown on every card, for example "View Biography". Screen readers also hear the name: "View Biography, Mark Jerrell".'),
+    ];
 
     $form['cards_help'] = [
       '#type' => 'html_tag',
       '#tag' => 'p',
-      '#value' => $this->t('Up to @max cards. Each card needs a name and a bio page; the whole card links to the bio. Party shows as a colored band with the party name and an icon; pick "No party shown" for nonpartisan seats. Clear every field of a card to remove it.', ['@max' => CommissionerData::MAX_CARDS]),
+      '#value' => $this->t('Up to @max cards. Each card needs a name and a bio page; the whole card links to the bio. The party color is used on the top bar, underline, icon and button of each card, and the party name is written out; pick "No party shown" for nonpartisan seats. Clear every field of a card to remove it.', ['@max' => CommissionerData::MAX_CARDS]),
     ];
     $form['cards'] = ['#type' => 'container', '#tree' => TRUE];
     $rows = $d['cards'];
@@ -122,10 +129,17 @@ final class CommissionerCardsBlock extends BlockBase {
       ];
       $c['seat'] = [
         '#type' => 'textfield',
-        '#title' => $this->t('Seat (optional)'),
+        '#title' => $this->t('Title (optional)'),
         '#default_value' => $card['seat'],
         '#maxlength' => CommissionerData::MAX_LENGTH['seat'],
-        '#description' => $this->t('For example "Chair, District 4" or "At Large".'),
+        '#description' => $this->t('Shown under the name, for example "County Commissioner", "Chair" or "Vice Chair".'),
+      ];
+      $c['district'] = [
+        '#type' => 'textfield',
+        '#title' => $this->t('District (optional)'),
+        '#default_value' => $card['district'],
+        '#maxlength' => CommissionerData::MAX_LENGTH['district'],
+        '#description' => $this->t('Shown beside the party with a map pin, for example "District 4" or "At Large".'),
       ];
       $c['party'] = [
         '#type' => 'select',
@@ -149,7 +163,7 @@ final class CommissionerCardsBlock extends BlockBase {
       ];
       $c['link'] = LinkField::element([
         '#title' => $this->t('Bio page'),
-        '#description' => $this->t("The commissioner's bio page. The whole card links there; screen readers hear the name as the link."),
+        '#description' => $this->t("The commissioner's bio page. The button goes there, and so does a click anywhere on the card."),
       ], $card['link']);
       $c['weight'] = [
         '#type' => 'select',
@@ -216,6 +230,7 @@ final class CommissionerCardsBlock extends BlockBase {
       $card = CommissionerData::normalizeCard([
         'name' => $row['name'] ?? '',
         'seat' => $row['seat'] ?? '',
+        'district' => $row['district'] ?? '',
         'party' => $row['party'] ?? 'none',
         'photo' => static::photoUuid($row['photo'] ?? ''),
         'text' => $row['text'] ?? '',
@@ -259,6 +274,7 @@ final class CommissionerCardsBlock extends BlockBase {
     $this->configuration['data'] = CommissionerData::normalize([
       'columns' => $form_state->getValue(['layout', 'columns']),
       'heading_level' => $form_state->getValue(['layout', 'heading_level']),
+      'button_text' => $form_state->getValue(['layout', 'button_text']),
       'cards' => array_values($this->submittedCards($form_state)),
     ]);
   }
