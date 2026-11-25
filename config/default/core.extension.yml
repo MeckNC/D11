@@ -133,6 +133,7 @@ module:
   meck_budget_book: 0
   meck_buttons: 0
   meck_colors: 0
+  meck_commissioner_cards: 0
   meck_component_base: 0
   meck_content_display: 0
   meck_cta: 0

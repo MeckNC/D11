@@ -1,0 +1,42 @@
+block.settings.meck_commissioner_cards:
+  type: block_settings
+  label: 'Commissioner cards block'
+  mapping:
+    data:
+      type: mapping
+      label: 'Commissioner cards'
+      mapping:
+        columns:
+          type: string
+          label: 'Cards per row (2, 3 or 4)'
+        heading_level:
+          type: string
+          label: 'Name heading level'
+        cards:
+          type: sequence
+          label: 'Cards'
+          sequence:
+            type: mapping
+            label: 'Card'
+            mapping:
+              name:
+                type: label
+                label: 'Name'
+              seat:
+                type: label
+                label: 'Seat'
+              party:
+                type: string
+                label: 'Party key'
+              photo:
+                type: string
+                label: 'Photo media UUID'
+              text:
+                type: text
+                label: 'Short text'
+              link:
+                type: string
+                label: 'Link'
+              chair:
+                type: boolean
+                label: 'Chair'

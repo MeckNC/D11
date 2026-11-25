@@ -1,0 +1,112 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_commissioner_cards;
+
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+
+/**
+ * Party choices: the label shown on the card, an icon and a band color.
+ *
+ * Every party gets the same treatment: a band with the party name in words
+ * (color is never the only cue, WCAG 1.4.1), a Font Awesome icon and a
+ * background that carries white text at 4.5:1 or better (checked in tests).
+ * "none" shows no band, for nonpartisan seats.
+ */
+final class Party {
+
+  /**
+   * Key => [label, icon, icon style, band color].
+   */
+  public const PARTIES = [
+    'democrat' => ['Democrat', 'democrat', 'solid', '#1a4480'],
+    'republican' => ['Republican', 'republican', 'solid', '#b50909'],
+    'libertarian' => ['Libertarian', 'flag-usa', 'solid', '#6b4c00'],
+    'green' => ['Green', 'leaf', 'solid', '#216e1f'],
+    'unaffiliated' => ['Unaffiliated', 'circle-user', 'solid', '#565c65'],
+    'none' => ['No party shown', '', 'solid', ''],
+  ];
+
+  /**
+   * The white text drawn on every band.
+   */
+  public const TEXT = '#ffffff';
+
+  /**
+   * Form options: key => label.
+   */
+  public static function options(): array {
+    $out = [];
+    foreach (array_keys(self::PARTIES) as $key) {
+      $out[$key] = static::label($key);
+    }
+    return $out;
+  }
+
+  /**
+   * The translatable party name (literal strings, so they can be translated).
+   */
+  public static function label(string $key): TranslatableMarkup {
+    return match ($key) {
+      'democrat' => new TranslatableMarkup('Democrat'),
+      'republican' => new TranslatableMarkup('Republican'),
+      'libertarian' => new TranslatableMarkup('Libertarian'),
+      'green' => new TranslatableMarkup('Green'),
+      'unaffiliated' => new TranslatableMarkup('Unaffiliated'),
+      default => new TranslatableMarkup('No party shown'),
+    };
+  }
+
+  /**
+   * A valid party key ('none' for anything unknown).
+   */
+  public static function key(string $value): string {
+    return isset(self::PARTIES[$value]) ? $value : 'none';
+  }
+
+  /**
+   * Display data for a party, or NULL for "none".
+   *
+   * @return array|null
+   *   Keys: key, label (translatable), icon, style and color.
+   */
+  public static function get(string $value): ?array {
+    $key = static::key($value);
+    if ($key === 'none') {
+      return NULL;
+    }
+    [, $icon, $style, $color] = self::PARTIES[$key];
+    return [
+      'key' => $key,
+      'label' => static::label($key),
+      'icon' => $icon,
+      'style' => $style,
+      'color' => $color,
+    ];
+  }
+
+  /**
+   * WCAG contrast ratio of two #rrggbb colors.
+   */
+  public static function contrast(string $a, string $b): float {
+    $la = static::luminance($a);
+    $lb = static::luminance($b);
+    return (max($la, $lb) + 0.05) / (min($la, $lb) + 0.05);
+  }
+
+  /**
+   * WCAG relative luminance of a #rrggbb color.
+   */
+  public static function luminance(string $hex): float {
+    $hex = ltrim($hex, '#');
+    $out = 0.0;
+    foreach ([0.2126, 0.7152, 0.0722] as $i => $weight) {
+      $c = hexdec(substr($hex, $i * 2, 2)) / 255;
+      $c = $c <= 0.03928 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4;
+      $out += $weight * $c;
+    }
+    return $out;
+  }
+
+}
