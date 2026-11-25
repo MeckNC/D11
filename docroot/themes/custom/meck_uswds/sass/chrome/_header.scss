@@ -281,6 +281,13 @@ img.meck-brand__seal {
   }
 }
 
+// With a main menu, the menu takes the free space so it sits next to search.
+.meck-nav:not([hidden]) + .meck-tools {
+  @include desktop {
+    margin-left: 0;
+  }
+}
+
 .meck-tool {
   @include reset-button;
   @include focus-dark;
