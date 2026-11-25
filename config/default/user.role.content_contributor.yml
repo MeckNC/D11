@@ -5,7 +5,6 @@ dependencies:
   config:
     - filter.format.filtered_html
     - filter.format.simple
-    - node.type.event
     - node.type.facility
     - node.type.news
     - workflows.workflow.editorial
@@ -65,7 +64,6 @@ permissions:
   - 'import template from section library'
   - 'mark as hidden in editoria11y'
   - 'rebuild node access permissions'
-  - 'revert event revisions'
   - 'revert news revisions'
   - 'schedule publishing of nodes'
   - 'take_ownership_on_clone content_moderation_state entity'
@@ -82,7 +80,6 @@ permissions:
   - 'view all media revisions'
   - 'view any unpublished content'
   - 'view editoria11y checker'
-  - 'view event revisions'
   - 'view latest version'
   - 'view news revisions'
   - 'view own unpublished content'
