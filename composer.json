@@ -127,7 +127,6 @@
         "drupal/username_enumeration_prevention": "^1.2",
         "drupal/uswds": "3.3.1",
         "drupal/vwo": "^2.1",
-        "drupal/webform": "^6.3",
         "drupal/workbench_email": "^3.0",
         "drupalrjsfeditor/drupal-rjsf--editor": "^1.0@alpha",
         "drush/drush": "^13",
@@ -240,9 +239,6 @@
             },
             "drupal/core": {
                 "#3285721 - PHP8.1 deprecation ": "https://www.drupal.org/files/issues/2022-07-07/3294680-2.patch"
-            },
-            "drupal/webform_mautic": {
-                "Deprecated function: Creation of dynamic property": "patches/deprecated-function-webform-mautic.patch"
             }
         },
         "patches-ignore": {
@@ -254,9 +250,6 @@
             }
         },
         "merge-plugin": {
-            "include": [
-                "docroot/modules/contrib/webform/composer.libraries.json"
-            ],
             "ignore-duplicates": true
         }
     },

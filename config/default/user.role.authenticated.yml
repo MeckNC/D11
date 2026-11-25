@@ -2,11 +2,8 @@ uuid: 3d8ebc0a-e561-42a5-bb0a-a8fb254021b6
 langcode: en
 status: true
 dependencies:
-  config:
-    - filter.format.webform_default
   module:
     - file
-    - filter
     - media
     - system
 _core:
@@ -18,5 +15,4 @@ is_admin: false
 permissions:
   - 'access content'
   - 'delete own files'
-  - 'use text format webform_default'
   - 'view media'
