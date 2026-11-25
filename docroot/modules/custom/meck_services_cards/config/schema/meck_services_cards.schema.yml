@@ -23,6 +23,12 @@ block.settings.meck_services_cards:
     display_images:
       type: boolean
       label: 'Show images'
+    default_image:
+      type: string
+      label: 'Default image media UUID'
+    accent:
+      type: string
+      label: 'Card color (Meck palette ref)'
     service_types:
       type: sequence
       label: 'Service type term UUIDs'

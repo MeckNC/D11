@@ -74,6 +74,18 @@ $hero = $component('meck_hero_search', 'meck_hero_search', 'Search MeckNC.gov', 
   ] + HeroSearchData::defaults(),
 ]);
 
+// 1b. Popular Services (Meck Services Cards: regular cards, every county
+// site per the Services listing setting).
+$services = $component('meck_services_cards', 'meck_services_cards', 'Popular Services', [
+  'title' => 'Popular Services',
+  'title_tag' => '2',
+  'card_title_tag' => '3',
+  'layout' => 'cards',
+  'columns' => 3,
+  'limit' => 6,
+  'display_images' => FALSE,
+]);
+
 // 2. Latest News.
 $news = $component('meck_news_listing', 'meck_news_listing', 'Latest News', [
   'display_title' => TRUE,
@@ -176,7 +188,7 @@ $bocc = [
 ];
 
 $sections = [];
-foreach ([[$hero], [$news], [$events], [$mecktv], [$hiring], [$intro, ...$bocc]] as $i => $components) {
+foreach ([[$hero], [$services], [$news], [$events], [$mecktv], [$hiring], [$intro, ...$bocc]] as $i => $components) {
   // The hero search runs edge to edge; the rest sit in the content column.
   $section = new Section($i === 0 ? 'meck_full_width' : 'meck_one_column', ['label' => '']);
   foreach ($components as $weight => $c) {

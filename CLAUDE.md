@@ -1,0 +1,37 @@
+# Mecklenburg D11: standing rules for components
+
+These apply to every Meck component (Layout Builder blocks, SDCs and their
+settings forms), new or changed.
+
+## Image pickers
+
+- Always use the Meck media picker (`'#type' => 'meck_media_picker'`, from
+  `meck_component_base`) with `'#dam_default' => TRUE`, so the Acquia DAM
+  picker opens first, as in most Meck components.
+- Offer the site's image media types (`StaffDirectoryData::imageMediaTypes()`)
+  as `#allowed_bundles`, and describe the choice with
+  `MediaPicker::chooseHelp($bundles, TRUE)`.
+- Store the media **UUID** in block settings (convert the picker's
+  `media:ID` value), and render with `StaffDirectoryMedia::image()`.
+- When the picker is unavailable, keep the saved value (a `#type => value`
+  element) rather than dropping it.
+- Do not use plain file uploads, `media_library` widgets, `managed_file` or
+  URL text fields for component images.
+
+## Color pickers
+
+- Always use the Meck color picker (`'#type' => 'meck_color_picker'`, from
+  `meck_colors`) with `#groups` and/or `#refs` from the Meck palette, and
+  `'#shades' => FALSE` unless shades are needed.
+- Store the palette **ref** (for example `county_2027/county_blue`) and
+  render it with `meck_colors.palette`'s `cssVar()` (a `var(--meck-…)`
+  value), never a raw hex typed by an editor.
+- Do not use `#type => color`, free-text hex fields or plain selects of
+  colors when the Meck picker is available.
+
+## Other house rules
+
+- Body text is never centered.
+- Buttons use the Meck Buttons classes (`meck-button meck-button--solid
+  meck-button--{tone}`), not underlined links.
+- Never commit secrets; they live in `/mnt/files/<group>.<env>/secrets.settings.php`.
