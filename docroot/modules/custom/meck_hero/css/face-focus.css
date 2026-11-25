@@ -146,7 +146,11 @@ fieldset.mh-ff > legend {
 #drupal-off-canvas-wrapper .mh-ff__privacy svg,
 .mh-ff__privacy svg,
 #drupal-off-canvas-wrapper .mh-ff__privacy i,
-.mh-ff__privacy i {
+.mh-ff__privacy i,
+#drupal-off-canvas-wrapper .mh-ff__status .meck-fa,
+.mh-ff__status .meck-fa,
+#drupal-off-canvas-wrapper .mh-ff__privacy .meck-fa,
+.mh-ff__privacy .meck-fa {
   flex: none;
   margin-top: 0.2em;
 }

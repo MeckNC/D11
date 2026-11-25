@@ -8,6 +8,7 @@ use Drupal\Core\Render\Markup;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Drupal\media\MediaInterface;
+use Drupal\meck_fontawesome\Icon;
 
 /**
  * "Photo focus" in the hero block form.
@@ -68,11 +69,14 @@ final class MeckHeroFocus {
   }
 
   /**
-   * An icon: Font Awesome from the theme, else the same icon as inline SVG.
+   * An icon: Meck Font Awesome (1.0.3), else the same icon as inline SVG.
    */
   public static function icon(string $name, bool $fa): string {
     if ($fa) {
-      return '<i class="fa-solid fa-' . $name . '" aria-hidden="true"></i>';
+      $markup = Icon::markup($name, 'solid', ['mh-ff__fa']);
+      if ($markup !== '') {
+        return $markup;
+      }
     }
     [$w, $h, $d] = self::ICONS[$name] ?? self::ICONS['circle-info'];
     return '<svg class="mh-ff__svg" aria-hidden="true" focusable="false" viewBox="0 0 ' . $w . ' ' . $h . '" width="1em" height="1em"><path fill="currentColor" d="' . $d . '"/></svg>';
@@ -194,7 +198,7 @@ final class MeckHeroFocus {
       '#attached' => ['library' => ['meck_hero/face_focus']],
     ];
     if ($fa) {
-      $element['#attached']['library'][] = 'meck_hero/fontawesome';
+      $element['#attached']['library'][] = Icon::LIBRARY;
     }
     $element['ui'] = [
       '#type' => 'inline_template',

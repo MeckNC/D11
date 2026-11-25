@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- The Photo focus icons come from Meck Font Awesome (`meck_fontawesome`) instead of the old meck theme's `icon-fa` library, so that theme can be retired. Without Meck Font Awesome the form uses the same icons as inline SVG, as before.
+
 ## 1.0.2
 
 - The Photo picker is the Meck component image picker (opens on Acquia DAM), with the same photo focus controls under the picked photo (meck_component_base 1.5.11 `#mmp_extra`). The older Meck Hero picker remains only as a fallback.

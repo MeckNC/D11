@@ -68,7 +68,7 @@
             {% if cards %}
             {# 1.1.0 cards: one link (the title), no "Accessible HTML version" link (every posted document is accessible). #}
             <li class="docl__item docl__card docl__card--{{ style }}" id="{{ id }}-d{{ d.id }}" data-docl-item data-id="{{ d.id }}" data-title="{{ d.title }}" data-cat="{{ d.cat_key }}" data-date="{{ d.date }}" data-order="{{ d.order }}" data-text="{{ [d.title, d.category, d.description, d.type]|join(' ') }}">
-              {% set fi %}<span class="docl__fi docl__fi--{{ d.family }}" aria-hidden="true"><i class="meckco-fa-icon fa-solid fa-{{ d.icon }}" aria-hidden="true"></i><span class="docl__fi-tile">{{ d.tile ?: (d.type ?: 'FILE'|t) }}</span></span>{% endset %}
+              {% set fi %}<span class="docl__fi docl__fi--{{ d.family }}" aria-hidden="true">{{ d.icon_markup }}<span class="docl__fi-tile">{{ d.tile ?: (d.type ?: 'FILE'|t) }}</span></span>{% endset %}
               {% set link %}<{{ doc_level }} class="docl__name"><a href="{{ d.url }}">{{ d.title }}{% if d.link_extra %}<span class="docl-vh"> ({{ d.link_extra }})</span>{% endif %}</a></{{ doc_level }}>{% endset %}
               {% set show_cat = d.category and not grouped %}
               {% if style == 'grid' %}
@@ -93,7 +93,7 @@
             {% else %}
             <li class="docl__item" id="{{ id }}-d{{ d.id }}" data-docl-item data-id="{{ d.id }}" data-title="{{ d.title }}" data-cat="{{ d.cat_key }}" data-date="{{ d.date }}" data-order="{{ d.order }}" data-text="{{ [d.title, d.category, d.description, d.type]|join(' ') }}">
               {# 1.3.0: the List style shows the same file icon as the cards (by file extension), with the type tile as the fallback. #}
-              <span class="docl__fi docl__fi--list docl__fi--{{ d.family }}" aria-hidden="true"><i class="meckco-fa-icon fa-solid fa-{{ d.icon }}" aria-hidden="true"></i><span class="docl__fi-tile">{{ d.tile ?: (d.type ?: 'FILE'|t) }}</span></span>
+              <span class="docl__fi docl__fi--list docl__fi--{{ d.family }}" aria-hidden="true">{{ d.icon_markup }}<span class="docl__fi-tile">{{ d.tile ?: (d.type ?: 'FILE'|t) }}</span></span>
               <div class="docl__body">
                 <{{ doc_level }} class="docl__name"><a href="{{ d.url }}">{{ d.title }}{% if d.link_extra %}<span class="docl-vh"> ({{ d.link_extra }})</span>{% endif %}</a></{{ doc_level }}>
                 {% if d.link_extra or d.is_page or d.category %}
