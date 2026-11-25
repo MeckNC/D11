@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.24
+
+- Fixed: **Discard changes saved the layout.** Gin Layout Builder hides the button (#access FALSE); it was turned back on only in #after_build, so the Form API never registered it and a click submitted the default button, Save layout. Access is now set in a form_alter that runs last, before the form is built.
+
 ## 2.0.23
 
 - Fixed: saving a layout could fail with "Column 'title' cannot be null". The editor's title preview was a form element named `title`, and Drupal copies top-level form values named like a field onto the page, so it emptied the node title. It is now `meck_node_title_preview`.
