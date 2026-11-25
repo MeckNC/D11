@@ -13,6 +13,7 @@ use Drupal\layout_builder\Form\ConfigureBlockFormBase;
 use Drupal\meck_component_base\ComponentColors;
 use Drupal\meck_layouts\BlockStyle;
 use Drupal\meck_layouts\SectionSettings;
+use Drupal\meck_layouts\SectionType;
 use Drupal\meck_layouts\Spacing;
 use Drupal\meck_layouts\SpacingNote;
 use Drupal\meck_layouts\SpacingOptions;
@@ -74,6 +75,14 @@ final class LayoutBuilderHooks {
    * Applies to every block (Meck blocks, Views, field blocks and the rest):
    * the values are stored with the block placement, not in the block.
    */
+  /**
+   * Adds "Section type" so an existing Meck section can change type.
+   */
+  #[Hook('form_layout_builder_configure_section_alter')]
+  public function sectionFormAlter(array &$form, FormStateInterface $form_state): void {
+    SectionType::alterForm($form, $form_state);
+  }
+
   #[Hook('form_layout_builder_configure_block_alter')]
   public function blockFormAlter(array &$form, FormStateInterface $form_state): void {
     $object = $form_state->getFormObject();
