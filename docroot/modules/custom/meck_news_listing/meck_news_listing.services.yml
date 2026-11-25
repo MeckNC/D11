@@ -8,6 +8,15 @@ services:
       - '@entity.repository'
       - '@meck_news_listing.card_image'
       - '@meck_listings_date.formatter'
+      - '@meck_news_listing.remote_categories'
+  # News Category names from the county news site, for news from another
+  # site whose terms do not exist here (cached; see RemoteCategories).
+  meck_news_listing.remote_categories:
+    class: Drupal\meck_news_listing\RemoteCategories
+    arguments:
+      - '@http_client'
+      - '@cache.default'
+      - '@logger.factory'
   # The card image from the node's existing Image field (field_image).
   meck_news_listing.card_image:
     class: Drupal\meck_news_listing\CardImage

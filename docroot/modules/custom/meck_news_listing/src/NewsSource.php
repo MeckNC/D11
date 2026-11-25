@@ -27,8 +27,10 @@ use Drupal\views\Views;
  * - date pill: field_published_date (Published Date), for example
  *   "Wednesday, Nov. 18" in the current year.
  * - tag ("Department Tag" in Figma): field_news_category names (News
- *   Category), read from the index field news_category_name so news from
- *   another county site shows them; the News type has no department field.
+ *   Category): the index field news_category_name, else the terms here by
+ *   UUID, else the names news.mecknc.gov publishes (RemoteCategories), so
+ *   news from another county site shows them; the News type has no
+ *   department field.
  * - title: title (Title).
  * - image: field_image (Image), only with "Display images".
  */
@@ -61,6 +63,7 @@ class NewsSource {
     protected EntityRepositoryInterface $entityRepository,
     protected CardImage $cardImage,
     protected ListingDateFormatter $dateFormatter,
+    protected ?RemoteCategories $remoteCategories = NULL,
   ) {}
 
   /**
@@ -113,16 +116,28 @@ class NewsSource {
     // 1. The names stored in the index (news_category_name), so news from
     // another county site shows its category here too.
     $categories = static::indexValues($row, self::CATEGORY_NAME_FIELD);
-    // 2. The row value, 3. the term on this site by UUID.
+    // 2. The row value, 3. the terms on this site by UUID.
     foreach ($categories ? [] : (array) ($row->{'entity:node/field_news_category:entity:name'} ?? []) as $name) {
       if (is_scalar($name) && trim((string) $name) !== '') {
         $categories[] = trim((string) $name);
       }
     }
-    if (!$categories && ($uuid = $this->rowValue($row, ['entity:node/field_news_category:entity:uuid'], 'uuid_6'))) {
-      $term = $this->entityRepository->loadEntityByUuid('taxonomy_term', $uuid);
-      if ($term) {
-        $categories[] = (string) $term->label();
+    if (!$categories) {
+      // Every category UUID on the row (news can have several).
+      $uuids = static::indexValues($row, 'uuid_6');
+      if (!$uuids && ($uuid = $this->rowValue($row, ['entity:node/field_news_category:entity:uuid'], 'uuid_6'))) {
+        $uuids = [$uuid];
+      }
+      foreach ($uuids as $uuid) {
+        $term = $this->entityRepository->loadEntityByUuid('taxonomy_term', $uuid);
+        if ($term) {
+          $categories[] = (string) $term->label();
+        }
+      }
+      // 4. News from another county site: the names published by the news
+      // site (RemoteCategories), for UUIDs with no term here.
+      if (!$categories && $uuids && $this->remoteCategories) {
+        $categories = $this->remoteCategories->names($uuids);
       }
     }
     $image = NULL;
