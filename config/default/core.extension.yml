@@ -164,6 +164,7 @@ module:
   meck_remote_person: 0
   meck_search: 0
   meck_search_suggest: 0
+  meck_services_cards: 0
   meck_services_hero: 0
   meck_services_listing: 0
   meck_style_checker: 0

@@ -1,0 +1,51 @@
+block.settings.meck_services_cards:
+  type: block_settings
+  label: 'Meck Services Cards block'
+  mapping:
+    title:
+      type: label
+      label: 'Heading'
+    title_tag:
+      type: string
+      label: 'Heading level (2-6)'
+    card_title_tag:
+      type: string
+      label: 'Card title level (2-6)'
+    layout:
+      type: string
+      label: 'Card type: list (wide) or cards'
+    columns:
+      type: integer
+      label: 'Cards per row'
+    limit:
+      type: integer
+      label: 'Number of services (0 for all)'
+    display_images:
+      type: boolean
+      label: 'Show images'
+    service_types:
+      type: sequence
+      label: 'Service type term UUIDs'
+      sequence:
+        type: string
+    program_types:
+      type: sequence
+      label: 'Program type term UUIDs'
+      sequence:
+        type: string
+    age_groups:
+      type: sequence
+      label: 'Age group term UUIDs'
+      sequence:
+        type: string
+    facilities:
+      type: sequence
+      label: 'Facility node UUIDs'
+      sequence:
+        type: string
+    link_title:
+      type: label
+      label: 'Link text'
+    link_url:
+      type: string
+      label: 'Link'

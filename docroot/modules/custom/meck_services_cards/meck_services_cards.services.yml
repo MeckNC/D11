@@ -1,0 +1,11 @@
+services:
+  # Runs views.view.services_listing (Search API index "content") and turns
+  # its rows into card data.
+  meck_services_cards.source:
+    class: Drupal\meck_services_cards\ServiceSource
+    arguments:
+      - '@meck_news_listing.card_image'
+  meck_services_cards.instance_id_subscriber:
+    class: Drupal\meck_services_cards\EventSubscriber\InstanceIdSubscriber
+    tags:
+      - { name: event_subscriber }
