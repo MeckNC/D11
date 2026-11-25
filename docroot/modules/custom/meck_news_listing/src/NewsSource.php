@@ -27,7 +27,8 @@ use Drupal\views\Views;
  * - date pill: field_published_date (Published Date), for example
  *   "Wednesday, Nov. 18" in the current year.
  * - tag ("Department Tag" in Figma): field_news_category names (News
- *   Category); the News type has no department field.
+ *   Category), read from the index field news_category_name so news from
+ *   another county site shows them; the News type has no department field.
  * - title: title (Title).
  * - image: field_image (Image), only with "Display images".
  */
@@ -37,6 +38,14 @@ class NewsSource {
    * The Datum view.
    */
   public const VIEW = 'news_listing';
+
+  /**
+   * The index field holding the News Category names.
+   *
+   * Added in 1.0.4 so cards for news from another county site show the
+   * category.
+   */
+  public const CATEGORY_NAME_FIELD = 'news_category_name';
 
   /**
    * Display => [items, full pager] (from views.view.news_listing).
@@ -101,8 +110,11 @@ class NewsSource {
    * Card data from one view row (the meck theme's row keys).
    */
   public function rowToCard(ResultRow $row, bool $images = FALSE): ?array {
-    $categories = [];
-    foreach ((array) ($row->{'entity:node/field_news_category:entity:name'} ?? []) as $name) {
+    // 1. The names stored in the index (news_category_name), so news from
+    // another county site shows its category here too.
+    $categories = static::indexValues($row, self::CATEGORY_NAME_FIELD);
+    // 2. The row value, 3. the term on this site by UUID.
+    foreach ($categories ? [] : (array) ($row->{'entity:node/field_news_category:entity:name'} ?? []) as $name) {
       if (is_scalar($name) && trim((string) $name) !== '') {
         $categories[] = trim((string) $name);
       }
@@ -199,6 +211,22 @@ class NewsSource {
       ] : NULL,
       'cache_tags' => is_array($image) ? array_values($image['tags'] ?? []) : [],
     ];
+  }
+
+  /**
+   * All values of an index field on a row (from the search server), or [].
+   */
+  public static function indexValues(ResultRow $row, string $field_id): array {
+    $out = [];
+    if (isset($row->_item) && is_object($row->_item) && method_exists($row->_item, 'getField')) {
+      $field = $row->_item->getField($field_id, FALSE);
+      foreach ($field ? (array) $field->getValues() : [] as $value) {
+        if (is_scalar($value) && trim((string) $value) !== '') {
+          $out[] = trim((string) $value);
+        }
+      }
+    }
+    return array_values(array_unique($out));
   }
 
   /**
