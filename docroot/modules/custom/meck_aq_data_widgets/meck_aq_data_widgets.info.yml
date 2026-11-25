@@ -1,7 +1,7 @@
 name: 'AQ Data Widgets'
 type: module
 description: 'Six native air quality blocks with honest source/approval gates.'
-package: 'AQ Widgets'
+package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
 version: '1.0.18'
 dependencies:

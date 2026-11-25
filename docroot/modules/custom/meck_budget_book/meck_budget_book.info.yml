@@ -1,7 +1,7 @@
 name: 'Meck budget book'
 type: module
 description: 'Online budget book: permanent pages per chapter and agency, with yearly data imported from Excel templates, a year picker and compare years.'
-package: Content
+package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
 configure: meck_budget_book.admin.years
 version: '1.8.4'

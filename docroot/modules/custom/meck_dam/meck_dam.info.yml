@@ -1,7 +1,7 @@
 name: Mecklenburg DAM
 type: module
 description: 'Customizations for Mecklenburg DAM integration.'
-package: Custom
+package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
 dependencies:
   - acquia_dam:acquia_dam
