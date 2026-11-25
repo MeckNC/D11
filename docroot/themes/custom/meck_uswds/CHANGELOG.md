@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.51
+
+- www header: "Mecklenburg County Government" is the same size as the department name on department sites (18px, semi-bold) instead of 28px bold. Phones may wrap it.
+
 ## 1.0.50
 
 - Site search results show titles and summaries as plain text: summaries from the older county sites no longer show HTML such as `<p>` and `&nbsp;`, and are cut at about 300 characters.
