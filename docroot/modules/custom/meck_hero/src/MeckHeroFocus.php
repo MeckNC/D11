@@ -242,4 +242,34 @@ final class MeckHeroFocus {
     return $element;
   }
 
+
+  /**
+   * The photo focus controls under a photo picked in the Meck media picker
+   * ('#mmp_extra'). The block passes the saved focus as '#mh_focus'.
+   */
+  public static function pickerExtra(\Drupal\media\MediaInterface $media, array $element, \Drupal\Core\Form\FormStateInterface $form_state, string $key): array {
+    $focus = is_array($element['#mh_focus'] ?? NULL) ? $element['#mh_focus'] : ['x' => NULL, 'y' => NULL, 'mode' => ''];
+    $item_parents = array_slice($element['#parents'], 0, -1);
+    $submitted = \Drupal\Component\Utility\NestedArray::getValue($form_state->getUserInput(), $item_parents);
+    $input = [];
+    foreach (['x', 'y', 'mode'] as $part) {
+      if (is_array($submitted) && array_key_exists('focus_' . $part, $submitted)) {
+        $input[$part] = $submitted['focus_' . $part];
+      }
+    }
+    return static::element($media, $focus, $item_parents, $key, $input);
+  }
+
+  /**
+   * Resets the photo focus after a pick or Remove in the Meck media picker
+   * ('#mmp_changed'): a new photo runs face detection; no photo, no focus.
+   */
+  public static function pickerChanged(\Drupal\Core\Form\FormStateInterface $form_state, array $parents, string $event): void {
+    $item_parents = array_slice($parents, 0, -1);
+    $input = &$form_state->getUserInput();
+    foreach (['x' => '', 'y' => '', 'mode' => $event === 'pick' ? 'detect' : ''] as $part => $value) {
+      \Drupal\Component\Utility\NestedArray::setValue($input, array_merge($item_parents, ['focus_' . $part]), $value);
+    }
+  }
+
 }
