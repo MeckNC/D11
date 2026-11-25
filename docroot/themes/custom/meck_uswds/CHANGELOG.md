@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.47
+
+- Desktop header: the main menu sits next to search and accessibility instead of floating midway between the site name and the tools.
+
 ## 1.0.46
 
 - The header search panel shows the site-wide capsules from Appearance > Meck Search (meck_hero_search 1.5.0) on every site, when "Show these capsules in the header search" is on. Links to other sites open in a new tab and say so to screen readers. Without meck_hero_search 1.5.0, the www-only SearchStax capsules show as before.
