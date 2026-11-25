@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.25
+
+- Editorial workflow switch: when an original type no longer exists (for example Event, once events move to Meck Event), the workflow widgets are copied from Basic page instead of being skipped.
+
 ## 2.0.24
 
 - Fixed: **Discard changes saved the layout.** Gin Layout Builder hides the button (#access FALSE); it was turned back on only in #after_build, so the Form API never registered it and a click submitted the default button, Save layout. Access is now set in a form_alter that runs last, before the form is built.

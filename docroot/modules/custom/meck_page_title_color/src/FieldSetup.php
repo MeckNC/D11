@@ -25,7 +25,7 @@ final class FieldSetup {
    * Adds the one field to the bundles that exist on this site.
    */
   public static function install(bool $page_only = FALSE): void {
-    $bundles = $page_only ? ['page'] : array_merge(self::STANDARD_TITLES, ['news', 'event', 'parks', 'webform']);
+    $bundles = $page_only ? ['page'] : array_merge(self::STANDARD_TITLES, ['news', 'event', 'meck_event', 'parks', 'webform']);
     $manager = \Drupal::entityTypeManager();
     $config_path = dirname(__DIR__) . '/config';
     if (!FieldStorageConfig::loadByName('node', self::FIELD)) {
