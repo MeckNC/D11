@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.57
+
+- Fixed: **the Meck Hero block broke in this theme.** The theme's own hero template was named `meck-hero.html.twig`, the same name as the Meck Hero module's template, so Drupal used the theme's template for the Meck Hero block. It expects different variables: a hero with a photo crashed the page ("src is an invalid render array key") and one without a photo lost its intro text and buttons. The theme template is now `templates/content/meck-uswds-hero.html.twig`; the event and parks headers include it by its new name, and the Meck Hero block uses its own template again.
+
 ## 1.0.56
 
 - News and events cards and the local event card rows treat Meck Event the same as Event (date, location, category, no image), so listings keep working when events move to Meck Event and when the old Event type is gone.
