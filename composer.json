@@ -26,7 +26,6 @@
         "drupal/address": "^2.0",
         "drupal/addtocal_augment": "^1.2",
         "drupal/admin_toolbar": "^3.0",
-        "drupal/aggregator": "^2.2",
         "drupal/ai": "^1.5.3",
         "drupal/ai_ckeditor": "^1.4",
         "drupal/allowed_formats": "^3.0",
@@ -49,7 +48,6 @@
         "drupal/core-project-message": "11.4.13",
         "drupal/core-recommended": "11.4.13",
         "drupal/crop": "^2.6",
-        "drupal/ctools": "^4.1",
         "drupal/date_augmenter": "^1.1",
         "drupal/default_content": "^2.0@alpha",
         "drupal/devel": "^5.4",
@@ -57,11 +55,8 @@
         "drupal/disqus": "^2.0@alpha",
         "drupal/easy_breadcrumb": "^2.0.11",
         "drupal/editoria11y": "^2",
-        "drupal/embed": "^1.5",
         "drupal/entity_browser": "2.x-dev@dev",
         "drupal/entity_clone": "^2.2@beta",
-        "drupal/entity_embed": "^1.5",
-        "drupal/entity_reference_revisions": "^1.9",
         "drupal/externalauth": "^2.0",
         "drupal/extlink": "3.0.1",
         "drupal/facets": "^3.0",
@@ -76,7 +71,6 @@
         "drupal/gin_login": "^2.0",
         "drupal/google_analytics": "^4.0",
         "drupal/google_tag": "^2.0",
-        "drupal/gtranslate": "^3.0",
         "drupal/hal": "^2.0",
         "drupal/honeypot": "^2.2",
         "drupal/imagemagick": "^4.0",
@@ -101,8 +95,6 @@
         "drupal/navigation_plus": "2.3.10",
         "drupal/node_revision_delete": "^2.1",
         "drupal/openai": "^1.0@beta",
-        "drupal/page_manager": "^4.1",
-        "drupal/panels": "^4.10",
         "drupal/password_policy": "^4.0",
         "drupal/path_redirect_import": "^2.0",
         "drupal/pathauto": "^1.15",
@@ -222,10 +214,6 @@
             "drupal/core": "-p2"
         },
         "patches": {
-            "drupal/gtranslate": {
-                "#3375925": "https://www.drupal.org/files/issues/2026-05-18/gtranslate-3375925-update-default-config-11.patch",
-                "Float widget - UI update": "patches/gtranslate-float-widget-js-ui-change.patch"
-            },
             "acquia/cohesion": {
                 "Error: Attempt to modify property 'styles' on array": "https://gist.githubusercontent.com/panshulK/86e53ac29386142b4204ab885018b36c/raw/c05e9c959cd8102534ccc1923809f90bc735785c/site-studio-updated-style.patch"
             },
