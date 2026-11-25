@@ -33,3 +33,31 @@ Group 7 footer and map: `meck_uswds:meck_site_footer` (Site footer), `meck_uswds
 
 Group 6 Mega menu, Social links, and Icons: `meck_uswds:meck_mega_grid`, `meck_uswds:meck_mega_links`, `meck_uswds:meck_mega_promo`, `meck_uswds:meck_social_links`, `meck_uswds:meck_icon`, and `meck_uswds:meck_disclosure_icon`. The existing chrome templates include the SDCs, so public header, mega, and social markup stays the same.
 
+
+## Retiring the old meck theme (notes, 1.0.55)
+
+The old `meck` theme (`docroot/themes/custom/meck`, base theme Stable 9) is still installed but is not the site theme. Since 1.0.55, nothing on the site needs it to be *installed*. A few things still read files from its *folder*, so remove it in two steps.
+
+**Moved into meck_uswds (1.0.55)**
+
+- The five screen sizes are now `meck_uswds.breakpoints.yml`, with the same media queries as `meck.breakpoints.yml`: mobile, mobile-sm (377px), mobile-lg (480px), desktop (1024px) and widescreen (1400px).
+- These responsive image styles use the `meck_uswds` breakpoint group instead of `meck`: `hero`, `hero_with_textbox`, `cta_with_image`, `image_with_textbox` and `department_listing`. Before this, uninstalling `meck` deleted all five styles and changed the image media displays that use them (`default`, `hero`, `cta_with_image`, `image_with_textbox`).
+
+**Step 1: uninstall the theme.** This is safe now.
+
+```
+drush theme:uninstall -y meck stable9
+drush cex -y
+```
+
+Then check the export. It should only remove `meck` and `stable9` from `core.extension.yml`, remove `meck.settings.yml`, and remove blocks placed in the meck theme. If it deletes a responsive image style or changes a media display, stop: something still uses the `meck` breakpoints.
+
+Also delete the three blocks for the meck theme in `config/fresh-install`: `block.block.footer.yml`, `block.block.countyheadermainnav.yml` and `block.block.sitenavigation.yml`.
+
+**Step 2: delete the folder.** Do this only after these are cleared:
+
+- **`meck_hero/src/MeckHeroTheme.php` and `document_list/document_list.module`.** Both read `meck.libraries.yml` for its `icon-fa` library, only if the theme exists. Check that their fallback icons look right without it, then remove those checks.
+- **`meck_component_base.module`.** Its `MECK_COMPONENT_BASE_MISSING_ASSETS` list has `themes/custom/meck/js/accessibility.js`. Remove that line.
+- **Meck Typography's Lato font (`meck_typography.font.lato`).** Its note points at `/themes/custom/meck/fonts/custom/lato/`. If any site still uses Lato, move the font files into meck_uswds and update the font. Otherwise leave it.
+- **meck_fontawesome's Shield test.** It lists `/themes/custom/meck/images/mecknc_logo_seal.svg` as a county path. Update it if that logo moves.
+- Search the code for `themes/custom/meck/` and `getPath('meck')` once more before deleting.

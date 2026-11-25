@@ -1,0 +1,34 @@
+# Screen sizes for responsive images (1.0.55). Moved from the old meck theme
+# (meck.breakpoints.yml) with the same media queries, so the Hero, Hero with
+# textbox, CTA with image, Image with textbox and Department listing
+# responsive image styles no longer depend on that theme.
+meck_uswds.mobile:
+  label: mobile
+  mediaQuery: ''
+  weight: 0
+  multipliers:
+    - 1x
+meck_uswds.mobile-sm:
+  label: mobile-sm
+  mediaQuery: 'all and (min-width: 377px)'
+  weight: 1
+  multipliers:
+    - 1x
+meck_uswds.mobile-lg:
+  label: mobile-lg
+  mediaQuery: 'all and (min-width: 480px)'
+  weight: 2
+  multipliers:
+    - 1x
+meck_uswds.desktop:
+  label: desktop
+  mediaQuery: 'all and (min-width: 1024px)'
+  weight: 3
+  multipliers:
+    - 1x
+meck_uswds.widescreen:
+  label: widescreen
+  mediaQuery: 'all and (min-width: 1400px)'
+  weight: 4
+  multipliers:
+    - 1x
