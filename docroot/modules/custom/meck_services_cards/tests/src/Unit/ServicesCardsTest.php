@@ -30,6 +30,14 @@ final class ServicesCardsTest extends UnitTestCase {
 
     $this->assertSame(0, MeckServicesCardsBlock::normalize(['limit' => 0])['limit']);
     $this->assertSame('cards', MeckServicesCardsBlock::normalize(['layout' => 'cards'])['layout']);
+
+    // Default image is a media UUID; the card color a palette ref.
+    $c = MeckServicesCardsBlock::normalize(['default_image' => 'media:12', 'accent' => 'red; background:url(x)']);
+    $this->assertSame('', $c['default_image']);
+    $this->assertSame('county_2027/county_blue', $c['accent']);
+    $c = MeckServicesCardsBlock::normalize(['default_image' => '0b7c6f6e-1f2a-4c1e-9a0e-2f9d1c3b4a5d', 'accent' => 'county_2027/teal']);
+    $this->assertSame('0b7c6f6e-1f2a-4c1e-9a0e-2f9d1c3b4a5d', $c['default_image']);
+    $this->assertSame('county_2027/teal', $c['accent']);
   }
 
   public function testViewArgumentsOrder(): void {
