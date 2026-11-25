@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.53
+
+- Phones: the header search button is gone. The site search (with suggestions) sits at the top of the menu in place of the "Filter menu" box, without the popular-search capsules.
+
 ## 1.0.52
 
 - Search results: the result styles (divider, title link color and size) now apply; the rows have no views-row class.

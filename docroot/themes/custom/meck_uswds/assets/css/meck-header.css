@@ -406,6 +406,17 @@ img.meck-brand__seal {
     display: none;
   }
 }
+@media (width < 1024px) {
+  .meck-tool--search {
+    display: none;
+  }
+}
+
+.meck-mobile-menu__search {
+  padding: 0.9rem 1rem;
+  background: var(--meck-theme-primary-lighter, #e6ecf6);
+}
+
 .meck-tool--menu .meck-tool__icon--close {
   display: none;
 }

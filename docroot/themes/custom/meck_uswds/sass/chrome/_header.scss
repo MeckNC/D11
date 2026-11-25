@@ -367,6 +367,14 @@ img.meck-brand__seal {
   }
 }
 
+// Phones: the site search sits at the top of the menu (1.0.53), so the
+// header search button is not shown.
+.meck-tool--search {
+  @include phone {
+    display: none;
+  }
+}
+
 .meck-tool--menu {
   @include desktop {
     display: none;
@@ -569,6 +577,12 @@ img.meck-brand__seal {
 }
 
 /* ===== Phone menu ===== */
+// Site search at the top of the phone menu; no capsules here.
+.meck-mobile-menu__search {
+  padding: 0.9rem 1rem;
+  background: $periwinkle-light;
+}
+
 .meck-mobile-menu {
   &[hidden] {
     display: none;
