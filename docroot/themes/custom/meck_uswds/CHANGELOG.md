@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.52
+
+- Search results: the result styles (divider, title link color and size) now apply; the rows have no views-row class.
+
 ## 1.0.51
 
 - www header: "Mecklenburg County Government" is the same size as the department name on department sites (18px, semi-bold) instead of 28px bold. Phones may wrap it.
