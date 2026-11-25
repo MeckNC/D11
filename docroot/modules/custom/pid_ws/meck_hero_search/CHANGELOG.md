@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.1 – Nov. 25, 2026
+
+- **Search and feature card buttons default to County 2027 Light Orange** (#DF663D, the Figma primary) with **black** text (County 2027 Black, 6.1:1). White would be 3.4:1. Same color as every header search button (meck_uswds 1.0.61).
+- Text on a fill is white, County 2020 Black (#333) or, new, County 2027 Black (#000), the first that reaches 4.5:1. Light Orange and similar colors can now be picked.
+- The search button's 3:1 check is against the white search bar it sits in (it was the hero background). The pills are still checked against the background.
+- Update 10004: blocks saved with the old default (#BF472D) move to Light Orange; other picks stay.
+
 ## 1.5.0 – Nov. 24, 2026
 
 **Appearance > Meck Search** (`/admin/appearance/meck-search`, permission *Administer Meck Search capsules*): one set of Popular searches capsules per site, shown in the header search panel (theme meck_uswds 1.0.46) and in Hero search blocks that use them.
