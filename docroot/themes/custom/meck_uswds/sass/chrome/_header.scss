@@ -519,6 +519,45 @@ img.meck-brand__seal {
   }
 }
 
+// Phone menu search: the submit is a round icon button inside the bar.
+.meck-search-form--menu {
+  .meck-search-row {
+    align-items: center;
+    border-radius: 999px;
+  }
+
+  .meck-search-field {
+    padding-left: 1.25rem;
+  }
+
+  .meck-search-submit--icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    margin: 4px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: $navy;
+    color: $white;
+
+    &:hover {
+      background: $blue;
+      filter: none;
+    }
+  }
+
+  .meck-search-submit__icon {
+    display: block;
+    width: 22px;
+    height: 22px;
+  }
+}
+
 // Popular searches pills (www search panel).
 .meck-pills {
   margin-top: 1.35rem;
@@ -593,8 +632,8 @@ img.meck-brand__seal {
   margin: 0;
   padding: 0.7rem 1rem;
   border: 0;
-  border-radius: 8px;
-  background: $navy;
+  border-radius: 999px;
+  background: $blue;
   color: $white;
   font-family: $font;
   font-size: 1rem;
@@ -605,7 +644,7 @@ img.meck-brand__seal {
   cursor: pointer;
 
   &:hover {
-    background: $blue;
+    background: $navy;
     color: $white;
   }
 
