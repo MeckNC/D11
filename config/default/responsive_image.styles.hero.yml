@@ -7,24 +7,24 @@ dependencies:
     - image.style.banner
     - image.style.mobile_banner
   theme:
-    - meck
+    - meck_uswds
 id: hero
 label: Hero
 image_style_mappings:
   -
     image_mapping_type: image_style
     image_mapping: banner
-    breakpoint_id: meck.desktop
+    breakpoint_id: meck_uswds.desktop
     multiplier: 1x
   -
     image_mapping_type: image_style
     image_mapping: 1024x555
-    breakpoint_id: meck.mobile-sm
+    breakpoint_id: meck_uswds.mobile-sm
     multiplier: 1x
   -
     image_mapping_type: image_style
     image_mapping: mobile_banner
-    breakpoint_id: meck.mobile
+    breakpoint_id: meck_uswds.mobile
     multiplier: 1x
-breakpoint_group: meck
+breakpoint_group: meck_uswds
 fallback_image_style: mobile_banner

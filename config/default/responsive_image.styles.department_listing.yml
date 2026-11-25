@@ -6,19 +6,19 @@ dependencies:
     - image.style.1024x180
     - image.style.1048x360
   theme:
-    - meck
+    - meck_uswds
 id: department_listing
 label: 'Department listing'
 image_style_mappings:
   -
     image_mapping_type: image_style
     image_mapping: 1048x360
-    breakpoint_id: meck.desktop
+    breakpoint_id: meck_uswds.desktop
     multiplier: 1x
   -
     image_mapping_type: image_style
     image_mapping: 1024x180
-    breakpoint_id: meck.mobile
+    breakpoint_id: meck_uswds.mobile
     multiplier: 1x
-breakpoint_group: meck
+breakpoint_group: meck_uswds
 fallback_image_style: 1048x360
