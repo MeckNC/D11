@@ -6,8 +6,10 @@ namespace Drupal\document_list;
 
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Cache\CacheableMetadata;
+use Drupal\Core\Render\Markup;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\meck_component_base\HeadingSettingsTrait;
+use Drupal\meck_fontawesome\Icon;
 
 /**
  * Builds the document list render array.
@@ -116,9 +118,14 @@ final class DocumentListRenderer {
     }
     $sort = in_array($section['sort'], ['newest', 'title', 'oldest', 'manual', 'category'], TRUE) ? $section['sort'] : 'newest';
     $docs = static::sorted($docs, $sort);
+    // 1.6.0: file icons come from Meck Font Awesome. Without it (or for an
+    // icon it does not have) each document keeps its file-type tile.
+    $icons = static::iconsAvailable();
     foreach ($docs as $n => &$doc) {
       // Order index for "As entered", used by the Sort by list.
       $doc['order'] = $doc['i'];
+      $markup = $icons ? Icon::markup($doc['icon'], 'solid', ['docl__fi-icon']) : '';
+      $doc['icon_markup'] = $markup !== '' ? Markup::create($markup) : '';
     }
     unset($doc);
     $groups = [];
@@ -175,9 +182,12 @@ final class DocumentListRenderer {
       ],
       '#attached' => static::headingAttached(),
     ];
-    // File icons (cards and, from 1.3.0, the list) use Font Awesome from the
-    // meck theme (icon-fa). Without it the type tile is shown instead.
-    $build['#attached']['library'][] = 'document_list/fontawesome';
+    // File icons (cards and, from 1.3.0, the list) use Meck Font Awesome
+    // (1.6.0; was the old meck theme's icon-fa). Without it the type tile is
+    // shown instead.
+    if ($icons) {
+      $build['#attached']['library'][] = Icon::LIBRARY;
+    }
     if (!ButtonStyles::themeHasMeckButtons()) {
       $build['#attached']['library'][] = 'document_list/button_fallback';
     }
@@ -243,6 +253,14 @@ final class DocumentListRenderer {
       };
     });
     return $docs;
+  }
+
+
+  /**
+   * Whether Meck Font Awesome is installed (1.6.0).
+   */
+  public static function iconsAvailable(): bool {
+    return \Drupal::moduleHandler()->moduleExists('meck_fontawesome');
   }
 
 }

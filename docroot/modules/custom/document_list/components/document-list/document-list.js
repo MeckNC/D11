@@ -27,7 +27,10 @@
       once('document-list-fa', '[data-docl]', context).forEach((root) => {
         const check = () => {
           const i = root.querySelector('.docl__fi i');
-          const found = root.querySelector('.docl__fi svg')
+          // 1.6.0: Meck Font Awesome icons are drawn from the start (their
+          // box keeps its size while the font loads).
+          const found = root.querySelector('.docl__fi .meck-fa')
+            || root.querySelector('.docl__fi svg')
             || (i && /font awesome/i.test(getComputedStyle(i, '::before').getPropertyValue('font-family'))
               && getComputedStyle(i, '::before').getPropertyValue('content') !== 'none');
           root.classList.toggle('docl--fa', !!found);

@@ -18,13 +18,12 @@ picker:
     component:
       css/picker.css: {}
 fontawesome:
-  # Font Awesome from the meck theme (meck/icon-fa). meck_hero_library_info_alter()
-  # drops the dependency when the theme or its icon-fa library is missing;
-  # the form then uses inline SVG icons.
-  version: 1.0.0
+  # 1.0.3: no longer attached. The Photo focus icons come from Meck Font
+  # Awesome (meck_fontawesome/webfont, attached by MeckHeroFocus), not the old
+  # meck theme's icon-fa library. Kept, empty, so nothing that names it breaks.
+  version: 1.0.3
   dependencies:
     - core/drupal
-    - meck/icon-fa
 face_focus:
   # "Photo focus" in the block form (editors only). The face detector in
   # js/vendor/mediapipe (MediaPipe Tasks Vision 1.2.0, Apache-2.0) is loaded
