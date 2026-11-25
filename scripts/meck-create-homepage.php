@@ -191,6 +191,8 @@ $sections = [];
 foreach ([[$hero], [$services], [$news], [$events], [$mecktv], [$hiring], [$intro, ...$bocc]] as $i => $components) {
   // The hero search runs edge to edge; the rest sit in the content column.
   $section = new Section($i === 0 ? 'meck_full_width' : 'meck_one_column', ['label' => '']);
+  // Layout Builder Plus needs a section UUID, or the editor re-saves a copy.
+  $section->setThirdPartySetting('lb_plus', 'uuid', $uuid->generate());
   foreach ($components as $weight => $c) {
     $c->setWeight($weight);
     $section->appendComponent($c);
