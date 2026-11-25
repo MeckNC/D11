@@ -152,8 +152,8 @@ class MeckEventsListingKernelTest extends KernelTestBase {
       }
     }
     $this->assertStringNotContainsString('field_event_location_type', $code);
-    $this->assertStringNotContainsString("'hybrid'", strtolower($code));
-    $this->assertStringNotContainsString('--hybrid', strtolower($code));
+    // Attendance comes only from the site's Attendance field, never inferred.
+    $this->assertStringContainsString('field_event_attendance', $code);
   }
 
   /**

@@ -16,8 +16,8 @@
  * - icons: decorative Font Awesome webfont markup (aria-hidden).
  */
 #}
-<article class="event-card{{ card.image ? ' event-card--has-image' }}">
-  <div class="event-card__band" aria-hidden="true"></div>
+<article class="event-card{{ card.image ? ' event-card--has-image' }}{{ card.attendance ? ' event-card--' ~ card.attendance|clean_class }}">
+  <div class="event-card__band">{% if card.attendance_text %}<span class="visually-hidden">{{ 'Attendance:'|t }} </span>{{ card.attendance_text }}{% endif %}</div>
   {% if card.image %}
     <div class="event-card__image"><img src="{{ card.image.src }}" alt="{{ card.image.alt }}" loading="lazy" decoding="async"{% if card.image.width %} width="{{ card.image.width }}"{% endif %}{% if card.image.height %} height="{{ card.image.height }}"{% endif %}></div>
   {% endif %}
