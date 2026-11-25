@@ -337,8 +337,8 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
    */
   public static function icons(): array {
     $map = [
-      'calendar' => ['calendar', 'regular'],
-      'clock' => ['clock', 'regular'],
+      'calendar' => ['calendar', 'solid'],
+      'clock' => ['clock', 'solid'],
       'location' => ['location-dot', 'solid'],
       'prev' => ['chevron-left', 'solid'],
       'next' => ['chevron-right', 'solid'],

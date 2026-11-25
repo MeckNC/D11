@@ -165,7 +165,42 @@ class EventSource {
         }
       }
     }
+    else {
+      // Events from other sites (shared index): use the indexed address and
+      // facility names. Facility pages live on the other site, so no links.
+      $raw['address'] = static::cleanAddress((string) $this->rowValue($row, [], 'field_event_address'));
+      $raw['facilities'] = [];
+      if (isset($row->_item) && is_object($row->_item) && method_exists($row->_item, 'getField')) {
+        $field = $row->_item->getField('field_facility_title', FALSE);
+        foreach ($field ? (array) $field->getValues() : [] as $value) {
+          $value = is_object($value) && method_exists($value, 'getText') ? $value->getText() : $value;
+          if (is_scalar($value) && trim((string) $value) !== '') {
+            $raw['facilities'][] = ['title' => trim((string) $value), 'url' => ''];
+          }
+        }
+      }
+    }
     return $this->card($raw);
+  }
+
+  /**
+   * An address without its country, and without the preset city alone.
+   */
+  public static function cleanAddress(string $address): string {
+    $parts = array_values(array_filter(array_map('trim', explode(',', $address)), 'strlen'));
+    while ($parts && preg_match('/^(united states( of america)?|u\.?s\.?a?\.?)$/i', end($parts))) {
+      array_pop($parts);
+    }
+    $text = implode(', ', $parts);
+    return preg_match('/^charlotte,\s*nc$/i', $text) ? '' : $text;
+  }
+
+  /**
+   * A Google Maps search link for a place.
+   */
+  public static function mapUrl(string $place): string {
+    $place = trim($place);
+    return $place === '' ? '' : 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($place);
   }
 
   /**
@@ -182,7 +217,7 @@ class EventSource {
       $access = $field->access('view', NULL, TRUE);
       $cache->addCacheableDependency($access);
       if ($access->isAllowed()) {
-        $address = static::addressText($field->first()->getValue());
+        $address = static::cleanAddress(static::addressText($field->first()->getValue()));
       }
     }
     $facilities = [];
@@ -286,6 +321,12 @@ class EventSource {
     $startsAt = $start === NULL ? NULL : (new \DateTimeImmutable('@' . $start))->setTimezone($tz);
     $endsAt = $end === NULL ? NULL : (new \DateTimeImmutable('@' . $end))->setTimezone($tz);
     $image = $raw['image'] ?? NULL;
+    $address = static::cleanAddress((string) ($raw['address'] ?? ''));
+    $facilities = $raw['facilities'] ?? [];
+    $place = $address;
+    if ($place === '' && $facilities) {
+      $place = $facilities[0]['title'] . ', Mecklenburg County, NC';
+    }
     return [
       'id' => (string) ($raw['id'] ?? $url),
       'title' => $title,
@@ -294,8 +335,9 @@ class EventSource {
       'iso' => $startsAt?->format('c') ?? '',
       'date_text' => $startsAt ? $this->dateFormatter->date($startsAt) : '',
       'time_text' => $startsAt ? $this->dateFormatter->time($startsAt, $endsAt) : '',
-      'facilities' => $raw['facilities'] ?? [],
-      'address' => $raw['address'] ?? '',
+      'facilities' => $facilities,
+      'address' => $address,
+      'map_url' => static::mapUrl($place),
       'location_cache' => $raw['location_cache'] ?? new CacheableMetadata(),
       'image' => is_array($image) && !empty($image['src']) ? [
         'src' => (string) $image['src'],
