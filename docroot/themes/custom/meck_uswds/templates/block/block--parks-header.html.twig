@@ -11,7 +11,7 @@
   {{ title_prefix }}
   {{ title_suffix }}
   {% if c['#node_title'] %}
-    {% include '@meck_uswds/content/meck-hero.html.twig' with {
+    {% include '@meck_uswds/content/meck-uswds-hero.html.twig' with {
       title: c['#node_title'],
       text: c['#summary']|default(null),
       image: c['#node_image'][0]|default(null),
