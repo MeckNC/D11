@@ -352,7 +352,7 @@ final class BoardVacanciesData {
     if ($value === '') {
       return '';
     }
-    if (preg_match('/^(\d+)(,|$)/', $value, $m) || preg_match('/\((\d+)\)$/', $value, $m)) {
+    if (preg_match('/^(?:media:)?(\d+)(,|$)/', $value, $m) || preg_match('/\((\d+)\)$/', $value, $m)) {
       $media = \Drupal::entityTypeManager()->getStorage('media')->load($m[1]);
       return $media ? $media->uuid() : '';
     }
