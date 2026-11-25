@@ -452,14 +452,18 @@ function meck_uswds_preprocess_views_view_unformatted(array &$variables) {
     $variables['search_result_items'] = [];
     $rows = $variables['rows'];
     foreach ($rows as $row) {
+      $title = isset($row['content']['#row']->{'entity:node/title'}[0])
+        ? (is_object($row['content']['#row']->{'entity:node/title'}[0]) ? $row['content']['#row']->{'entity:node/title'}[0]->getText() : $row['content']['#row']->{'entity:node/title'}[0])
+        : '';
+      $summary = isset($row['content']['#row']->{'entity:node/field_summary'}[0])
+        ? (is_object($row['content']['#row']->{'entity:node/field_summary'}[0]) ? $row['content']['#row']->{'entity:node/field_summary'}[0]->getText() : $row['content']['#row']->{'entity:node/field_summary'}[0])
+        : '';
+      // Summaries from the older county sites are indexed as HTML
+      // ("<p>Text&nbsp;</p>"): show them as plain text, about 300 characters.
       $variables['search_result_items'][] = [
-        'title' =>  isset($row['content']['#row']->{'entity:node/title'}[0])
-          ? (is_object($row['content']['#row']->{'entity:node/title'}[0]) ? $row['content']['#row']->{'entity:node/title'}[0]->getText() : $row['content']['#row']->{'entity:node/title'}[0])
-          : '',
+        'title' => _meck_uswds_plain_text((string) $title),
         'url' => $row['content']['#row']->{'search_api_url|url'}[0] ?? '',
-        'summary' => isset($row['content']['#row']->{'entity:node/field_summary'}[0])
-          ? (is_object($row['content']['#row']->{'entity:node/field_summary'}[0]) ? $row['content']['#row']->{'entity:node/field_summary'}[0]->getText() : $row['content']['#row']->{'entity:node/field_summary'}[0])
-          : '',
+        'summary' => \Drupal\Component\Utility\Unicode::truncate(_meck_uswds_plain_text((string) $summary), 300, TRUE, TRUE),
       ];
     }
   }
@@ -2164,4 +2168,15 @@ function _meck_uswds_default_banner_links(): array {
       'accessibility_support' => $link(t('Accessibility Support'), 'https://ada.mecknc.gov'),
     ],
   ];
+}
+
+/**
+ * Plain text from stored HTML: tags removed, entities decoded, spaces
+ * collapsed (search result titles and summaries from the older sites).
+ */
+function _meck_uswds_plain_text(string $value): string {
+  $text = str_replace(['<br>', '<br/>', '<br />', '</p>', '</li>', '</div>'], ' ', $value);
+  $text = \Drupal\Component\Utility\Html::decodeEntities(strip_tags($text));
+  $text = preg_replace('/[\s\x{00A0}]+/u', ' ', $text) ?? $text;
+  return trim($text);
 }
