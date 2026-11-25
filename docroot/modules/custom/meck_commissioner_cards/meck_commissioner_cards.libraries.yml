@@ -1,5 +1,5 @@
 cards:
-  version: 1.0.3
+  version: 1.0.4
   css:
     component:
       css/commissioner-cards.css: {}
