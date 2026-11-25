@@ -97,6 +97,16 @@ class InterestListStorage implements InterestListStorageInterface {
   protected function fetchInterestList(string $webhook_uuid, string $site_role, array $query): array {
     $this->validateClient();
     if (!empty($query)) {
+      if (!empty($query['uuids'])) {
+        $uuid_chunks = array_chunk(explode(',', $query['uuids']), self::UUID_BATCH_SIZE);
+        $result = [];
+        foreach ($uuid_chunks as $chunk) {
+          $chunk_query = $query;
+          $chunk_query['uuids'] = implode(',', $chunk);
+          $result = array_merge($result, $this->client->getInterestList($webhook_uuid, $site_role, $chunk_query));
+        }
+        return $result;
+      }
       return $this->client->getInterestList($webhook_uuid, $site_role, $query);
     }
 

@@ -2,8 +2,6 @@ uuid: 19cbb474-95e2-4135-963e-fc1b24125675
 langcode: en
 status: true
 dependencies: {  }
-_core:
-  default_config_hash: J2n0RpFzS0-bgSyxjs6rSdgxB1rb-bTAgqywNx_964M
 name: large
 label: 'Large (480×480)'
 effects:

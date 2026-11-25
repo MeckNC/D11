@@ -2,6 +2,7 @@
 
 namespace Drupal\addtocal_augment\Plugin\DateAugmenter;
 
+use Drupal\addtocal_augment\IcsLink;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Datetime\DrupalDateTime;
@@ -9,6 +10,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Plugin\PluginFormInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\Core\Url;
 use Drupal\date_augmenter\Attribute\DateAugmenter;
 use Drupal\date_augmenter\DateAugmenter\DateAugmenterPluginBase;
 use Drupal\date_augmenter\Plugin\PluginFormTrait;
@@ -35,11 +37,19 @@ class AddToCal extends DateAugmenterPluginBase implements PluginFormInterface, C
   use PluginFormTrait;
 
   /**
+   * The maximum description length, regardless of the max_desc setting.
+   *
+   * The iCal payload is base64-encoded into the path of a URL, so an untrimmed
+   * description could exceed common request-line limits (often 8 KB).
+   */
+  const MAX_DESCRIPTION_LENGTH = 1000;
+
+  /**
    * The separator to be used with iCal.
    *
    * @var string
    */
-  public $separator = '%0D%0A';
+  public $separator = "\r\n";
 
   /**
    * The config factory.
@@ -49,12 +59,20 @@ class AddToCal extends DateAugmenterPluginBase implements PluginFormInterface, C
   protected $configFactory;
 
   /**
+   * Service that generates a link to the ICS render controller.
+   *
+   * @var \Drupal\addtocal_augment\IcsLink
+   */
+  protected $icsLink;
+
+  /**
    * {@inheritdoc}
    */
-  final public function __construct(array $configuration, $plugin_id, array $plugin_definition, ConfigFactoryInterface $config_factory) {
+  final public function __construct(array $configuration, $plugin_id, array $plugin_definition, ConfigFactoryInterface $config_factory, IcsLink $ics_link) {
     $configuration += $this->defaultConfiguration();
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $this->configFactory = $config_factory;
+    $this->icsLink = $ics_link;
   }
 
   /**
@@ -65,7 +83,8 @@ class AddToCal extends DateAugmenterPluginBase implements PluginFormInterface, C
       $configuration,
       $plugin_id,
       $plugin_definition,
-      $container->get('config.factory')
+      $container->get('config.factory'),
+      $container->get('addtocal_augment.ics_link')
     );
     /** @var \Drupal\Core\StringTranslation\TranslationInterface $translation */
     $translation = $container->get('string_translation');
@@ -78,9 +97,9 @@ class AddToCal extends DateAugmenterPluginBase implements PluginFormInterface, C
    *
    * @param array $output
    *   The existing render array, to be augmented, passed by reference.
-   * @param Drupal\Core\Datetime\DrupalDateTime $start
+   * @param \Drupal\Core\Datetime\DrupalDateTime $start
    *   The object which contains the start time.
-   * @param Drupal\Core\Datetime\DrupalDateTime|null $end
+   * @param \Drupal\Core\Datetime\DrupalDateTime|null $end
    *   The optional object which contains the end time.
    * @param array $options
    *   An array of options to further guide output.
@@ -88,18 +107,14 @@ class AddToCal extends DateAugmenterPluginBase implements PluginFormInterface, C
   public function augmentOutput(array &$output, DrupalDateTime $start, ?DrupalDateTime $end = NULL, array $options = []) {
     if ($data = $this->buildLinks($output, $start, $end, $options)) {
       $config = $options['settings'] ?? $this->defaultConfiguration();
-      $ical_render = $this->implodeRecursive($this->separator, $data['ical']);
-      $outlook_render = $this->implodeRecursive($this->separator, $data['outlook']);
-      $google_base = 'https://calendar.google.com/calendar/render?action=TEMPLATE&';
-      $google_render = $google_base . http_build_query($data['google']);
       // Generate a unique ID for DOM targeting purposes.
-      $id = Html::getUniqueId($data['google']['text']);
+      $id = Html::getUniqueId($data['label']);
       $output['addtocal'] = [
         '#theme' => 'addtocal_links',
         '#label' => $config['label'] ?? $this->t('Add to calendar'),
-        '#google' => $google_render,
-        '#ical' => $ical_render,
-        '#outlook' => $outlook_render,
+        '#google' => $data['google'],
+        '#ical' => $data['ical'],
+        '#outlook' => $data['outlook'],
         '#id' => $id,
         '#icons' => $config['icons'] ?? FALSE,
       ];
@@ -124,7 +139,7 @@ class AddToCal extends DateAugmenterPluginBase implements PluginFormInterface, C
   /**
    * Extracts timezone from start time.
    *
-   * @param Drupal\Core\Datetime\DrupalDateTime $start
+   * @param \Drupal\Core\Datetime\DrupalDateTime $start
    *   Start time of the event.
    * @param array $config
    *   Plugin configuration.
@@ -133,14 +148,7 @@ class AddToCal extends DateAugmenterPluginBase implements PluginFormInterface, C
    *   The timezone identifier.
    */
   protected function extractTimezone(DrupalDateTime $start, array $config): string|FALSE {
-    $timezone = $start->getTimezone();
-    if (empty($timezone)) {
-      $tz = $this->configFactory->get('system.date')->get('timezone');
-      $timezone = $tz['default'];
-    }
-    if ($timezone instanceof \DateTimeZone) {
-      $timezone = $timezone->getName();
-    }
+    $timezone = $start->getTimezone()->getName();
 
     // Default to ignoring UTC if not specifically configured.
     $ignore = $config['ignore_timezone_if_UTC'] ?? TRUE;
@@ -156,12 +164,12 @@ class AddToCal extends DateAugmenterPluginBase implements PluginFormInterface, C
    *
    * @param array $output
    *   The existing render array, to be augmented.
-   * @param Drupal\Core\Datetime\DrupalDateTime $start
+   * @param \Drupal\Core\Datetime\DrupalDateTime $start
    *   The object which contains the start time.
-   * @param Drupal\Core\Datetime\DrupalDateTime|null $end
+   * @param \Drupal\Core\Datetime\DrupalDateTime|null $end
    *   The optional object which contains the end time.
    * @param array $options
-   *   An array of options to further guide output.
+   *   An array containing 'label' and a URL object for each supported service.
    */
   public function buildLinks(array $output, DrupalDateTime $start, ?DrupalDateTime $end = NULL, array $options = []) {
     // Use provided settings if they exist, otherwise look for plugin config.
@@ -195,7 +203,13 @@ class AddToCal extends DateAugmenterPluginBase implements PluginFormInterface, C
     $timezone = $this->extractTimezone($start, $config);
     if (isset($options['allday']) && $options['allday']) {
       $start_formatted = $timezone ? $start->format("Ymd", ['timezone' => $timezone]) : $start->format("Ymd");
-      $end_formatted = $timezone ? $end->format("Ymd", ['timezone' => $timezone]) : $end->format("Ymd");
+      // All-day end dates in iCal and Google are exclusive, so use the day
+      // after the last day. Work on a copy so $end keeps its real value for
+      // the Outlook timestamps, and the caller's object (or $start, if $end
+      // defaulted to it) is not modified.
+      $exclusive_end = clone $end;
+      $exclusive_end->modify("+1 day");
+      $end_formatted = $timezone ? $exclusive_end->format("Ymd", ['timezone' => $timezone]) : $exclusive_end->format("Ymd");
       $prefix = ':';
     }
     else {
@@ -218,10 +232,18 @@ class AddToCal extends DateAugmenterPluginBase implements PluginFormInterface, C
     $description = NULL;
     if (!empty($config['description'])) {
       $description = $this->parseField($config['description'], $entity, TRUE, $retain_spacing);
-      $max_length = $config['max_desc'] ?? 60;
-      if ($max_length) {
+      $max_length = (int) ($config['max_desc'] ?? 60);
+      if ($max_length > 0 && $max_length <= static::MAX_DESCRIPTION_LENGTH) {
         // @todo Use Smart Trim if available.
-        $description = trim(substr($description, 0, $max_length));
+        $description = trim(mb_substr($description, 0, $max_length));
+        if ($ellipsis) {
+          $description .= '...';
+        }
+      }
+      elseif (mb_strlen($description) > static::MAX_DESCRIPTION_LENGTH) {
+        // Enforce a hard cap, since the iCal payload is embedded in a URL that
+        // must stay within web server and CDN request-line limits.
+        $description = trim(mb_substr($description, 0, static::MAX_DESCRIPTION_LENGTH));
         if ($ellipsis) {
           $description .= '...';
         }
@@ -234,7 +256,7 @@ class AddToCal extends DateAugmenterPluginBase implements PluginFormInterface, C
     $uuid = $entity->uuid() ?? Html::getUniqueId($label);
 
     // Build output.
-    $ical_link = ['data:text/calendar;charset=utf8,BEGIN:VCALENDAR'];
+    $ical_link = ['BEGIN:VCALENDAR'];
     $ical_link[] = 'PRODID:' . $this->configFactory->get('system.site')->get('name');
     if ($timezone) {
       $offset_from = $start->format('O', ['timezone' => $timezone]);
@@ -256,7 +278,7 @@ class AddToCal extends DateAugmenterPluginBase implements PluginFormInterface, C
     $ical_link[] = 'UID:' . $uuid;
 
     // Title.
-    $ical_link[] = 'SUMMARY:' . rawurlencode($label);
+    $ical_link[] = 'SUMMARY:' . $label;
     $google_link['text'] = $label;
 
     // Dates.
@@ -283,12 +305,12 @@ class AddToCal extends DateAugmenterPluginBase implements PluginFormInterface, C
         $description = str_replace("\r\n", "\\n", $description);
         $description = str_replace("\n", "\\n", $description);
       }
-      $ical_link[] = 'DESCRIPTION:' . rawurlencode($description);
+      $ical_link[] = 'DESCRIPTION:' . $description;
     }
 
     // Location.
     if ($location) {
-      $ical_link[] = 'LOCATION:' . rawurlencode($location);
+      $ical_link[] = 'LOCATION:' . $location;
       $google_link['location'] = $location;
     }
     $ical_link[] = 'END:VEVENT';
@@ -305,9 +327,10 @@ class AddToCal extends DateAugmenterPluginBase implements PluginFormInterface, C
     $outlook_link['end'] = 'DTEND:' . ($timezone ? $end->format($def_format_z) : $end->format($def_format));
 
     return [
-      'ical' => $ical_link,
-      'outlook' => $outlook_link,
-      'google' => $google_link,
+      'label' => $label,
+      'ical' => $this->icsLink($ical_link),
+      'outlook' => $this->icsLink($outlook_link),
+      'google' => $this->googleLink($google_link),
     ];
   }
 
@@ -440,7 +463,9 @@ class AddToCal extends DateAugmenterPluginBase implements PluginFormInterface, C
       '#title' => $this->t('Maximum description length'),
       '#type' => 'number',
       '#default_value' => $settings['max_desc'] ?? 60,
-      '#description' => $this->t('Trim the description to a specified length. Leave empty or use zero to not trim the value.'),
+      '#description' => $this->t('Trim the description to a specified length. Leave empty or use zero to use the maximum of @max characters.', ['@max' => static::MAX_DESCRIPTION_LENGTH]),
+      '#min' => 0,
+      '#max' => static::MAX_DESCRIPTION_LENGTH,
     ];
 
     $form['ellipsis'] = [
@@ -514,6 +539,34 @@ class AddToCal extends DateAugmenterPluginBase implements PluginFormInterface, C
       }
     }
     return implode($separator, $array);
+  }
+
+  /**
+   * Generate a link to the IcsController URL.
+   *
+   * @param array $ical_data
+   *   Ical attribute data generated by buildLinks().
+   *
+   * @return \Drupal\Core\Url
+   *   A URL to this site's ICS controller with a rendered/signed ics payload.
+   */
+  protected function icsLink(array $ical_data): Url {
+    $ical_render = $this->implodeRecursive($this->separator, $ical_data);
+    return $this->icsLink->buildUrl($ical_render);
+  }
+
+  /**
+   * Generate a link to Google Calendar.
+   *
+   * @param array $google_data
+   *   Calendar attributes by buildLinks().
+   *
+   * @return \Drupal\Core\Url
+   *   A URL to Google Calendar.
+   */
+  protected function googleLink(array $google_data): Url {
+    $uri = 'https://calendar.google.com/calendar/render?action=TEMPLATE&';
+    return Url::fromUri($uri, ['query' => $google_data, 'absolute' => TRUE]);
   }
 
 }

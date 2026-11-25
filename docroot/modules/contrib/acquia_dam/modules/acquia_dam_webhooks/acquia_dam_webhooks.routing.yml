@@ -1,0 +1,20 @@
+acquia_dam_webhooks.configuration:
+  path: '/admin/config/acquia-dam/webhooks'
+  defaults:
+    _form: '\Drupal\acquia_dam_webhooks\Form\AcquiaDamWebhookConfigForm'
+    _title: 'Acquia DAM Webhooks'
+  requirements:
+    _acquia_dam_site_authenticated_access_check: 'TRUE'
+    _permission: 'administer acquia_dam'
+
+acquia_dam_webhooks.webhook_receiver:
+  path: '/acquia-dam/webhook'
+  defaults:
+    _controller: '\Drupal\acquia_dam_webhooks\Controller\WebhookReceiverController::receive'
+    _title: 'Acquia DAM Webhook Receiver'
+  requirements:
+    _custom_access: '\Drupal\acquia_dam_webhooks\Controller\WebhookReceiverController::access'
+  methods: [POST]
+  options:
+    no_cache: TRUE
+    _auth: []

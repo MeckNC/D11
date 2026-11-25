@@ -7,12 +7,16 @@ namespace Drupal\Tests\acquia_dam\Kernel;
 use Drupal\Core\Render\BubbleableMetadata;
 use Drupal\media\Entity\Media;
 use Drupal\media\MediaInterface;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests tokens for the Acquia DAM media types.
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class TokensTest extends AcquiaDamKernelTestBase {
 
   /**
@@ -52,14 +56,14 @@ final class TokensTest extends AcquiaDamKernelTestBase {
       ],
     ]);
 
-    // Test embed-code:url token
+    // Test embed-code:url token.
     $this->assertTokenReplacements(
       ['embed-code:url' => '[media:embed-code:url]'],
       $this->media,
       ['[media:embed-code:url]' => 'https://laser.widen.net/content/8a1ouvfchk/original/Explorer-owners-manual.pdf?u=xgdchd&download=true']
     );
 
-    // Test asset-path token
+    // Test asset-path token.
     $this->assertTokenReplacements(
       ['asset-path' => '[media:asset-path]'],
       $this->media,
@@ -99,7 +103,7 @@ final class TokensTest extends AcquiaDamKernelTestBase {
       ],
     ]);
 
-    // Test acquia_dam_asset_id tokens
+    // Test acquia_dam_asset_id tokens.
     $this->assertTokenReplacements(
       [
         'acquia_dam_asset_id:asset_id' => '[media:acquia_dam_asset_id:asset_id]',
@@ -112,14 +116,14 @@ final class TokensTest extends AcquiaDamKernelTestBase {
       ]
     );
 
-    // Test embed-code:url token
+    // Test embed-code:url token.
     $this->assertTokenReplacements(
       ['embed-code:url' => '[media:embed-code:url]'],
       $this->media,
       ['[media:embed-code:url]' => 'https://laser.widen.net/content/8a1ouvfchk/original/Explorer-owners-manual.pdf?u=xgdchd&download=true']
     );
 
-    // Test asset-path token
+    // Test asset-path token.
     $this->assertTokenReplacements(
       ['asset-path' => '[media:asset-path]'],
       $this->media,

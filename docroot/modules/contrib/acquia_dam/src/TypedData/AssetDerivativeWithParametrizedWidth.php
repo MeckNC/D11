@@ -24,6 +24,9 @@ final class AssetDerivativeWithParametrizedWidth extends UriTemplate implements 
 
   use CacheableDependencyTrait;
 
+  /**
+   * Helper method to get parametrized width.
+   */
   private function getParametrizedImageStyle(): ParametrizedImageStyle {
     // @phpstan-ignore-next-line
     return ParametrizedImageStyle::load('canvas_parametrized_width');
@@ -64,22 +67,33 @@ final class AssetDerivativeWithParametrizedWidth extends UriTemplate implements 
     return $url_template;
   }
 
+  /**
+   * Helper method to get casted value.
+   */
   public function getCastedValue(): string {
     return $this->getValue();
   }
 
+  /**
+   * Helper method to get cache tags.
+   */
   public function getCacheTags() {
     return $this->getParametrizedImageStyle()->getCacheTags();
   }
 
+  /**
+   * Helper method to get cache contexts.
+   */
   public function getCacheContexts() {
     return $this->getParametrizedImageStyle()->getCacheContexts();
   }
 
+  /**
+   * Helper method to get cache max age.
+   */
   public function getCacheMaxAge() {
     return $this->getParametrizedImageStyle()->getCacheMaxAge();
   }
-
 
   /**
    * Replace template variables in a given template string.
@@ -87,11 +101,13 @@ final class AssetDerivativeWithParametrizedWidth extends UriTemplate implements 
    * @param string $template
    *   The template string containing variables to be replaced.
    * @param array $replacements
-   *   An associative array where keys are the variables to be replaced (including
-   *   curly braces) and values are the corresponding replacement values.
+   *   An associative array where keys are the variables to be replaced
+   *   (including curly braces) and values are the corresponding
+   *   replacement values.
    *
    * @return string
-   *   The template string with variables replaced by their corresponding values.
+   *   The template string with variables replaced by their
+   *   corresponding values.
    */
   private function replaceTemplateVariables(string $template, array $replacements): string {
     return str_replace(array_keys($replacements), array_values($replacements), $template);
@@ -109,7 +125,7 @@ final class AssetDerivativeWithParametrizedWidth extends UriTemplate implements 
    *   The constructed templated URL for the asset.
    */
   private function createTemplateUrl(MediaInterface $asset, Asset $source): string {
-    $domain = \Drupal::config('acquia_dam.settings')->get('domain');
+    $domain = \Drupal::service('acquia_dam.authentication_service')->getDomain();
     assert($domain !== NULL, 'The Acquia DAM domain should be configured.');
     $domain = strtok($domain, '.');
     $template = "https://{domain}.widen.net/content/{external_id}/{format}/{filename}?q=100&w={width}";

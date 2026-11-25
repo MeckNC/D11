@@ -14,8 +14,10 @@ class HmacAuthenticationEntryPoint implements AuthenticationEntryPointInterface
 {
     /**
      * {@inheritDoc}
+     *
+     * @return \Symfony\Component\HttpFoundation\Response
      */
-    public function start(Request $request, AuthenticationException $authException = null)
+    public function start(Request $request, ?AuthenticationException $authException = null)
     {
         $response = new Response();
         $response->setStatusCode(401, $authException ? $authException->getMessage() : null);

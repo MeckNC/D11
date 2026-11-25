@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Drupal\acquia_dam\Plugin\Field\FieldType;
 
+use Drupal\Core\Field\Attribute\FieldType;
 use Drupal\Core\Field\FieldItemBase;
 use Drupal\Core\Field\FieldStorageDefinitionInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\TypedData\DataDefinition;
 
 /**
@@ -18,7 +20,6 @@ use Drupal\Core\TypedData\DataDefinition;
  * DO NOT CHANGE ID in below, it is used in the deriver. If you want to change,
  * keep the same value for BASE_FIELD_NAME constant.
  *
- *
  * @FieldType(
  *   id = "acquia_dam",
  *   label = @Translation("Acquia DAM Asset Field Item"),
@@ -28,6 +29,14 @@ use Drupal\Core\TypedData\DataDefinition;
  *   deriver = "Drupal\acquia_dam\Plugin\Derivative\AssetSourceFieldTypeDeriver"
  * )
  */
+#[FieldType(
+  id: 'acquia_dam',
+  label: new TranslatableMarkup('Acquia DAM Asset Field Item'),
+  description: new TranslatableMarkup('Base field type for Acquia DAM asset field items.'),
+  no_ui: TRUE,
+  list_class: 'Drupal\acquia_dam\Plugin\Field\AssetFieldItemList',
+  deriver: 'Drupal\acquia_dam\Plugin\Derivative\AssetSourceFieldTypeDeriver',
+)]
 class AssetFieldType extends FieldItemBase {
 
   /**

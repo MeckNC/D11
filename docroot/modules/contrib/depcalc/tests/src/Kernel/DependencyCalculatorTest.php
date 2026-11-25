@@ -2,6 +2,9 @@
 
 namespace Drupal\Tests\depcalc\Kernel;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\depcalc\DependencyStack;
 use Drupal\depcalc\DependentEntityWrapper;
@@ -16,6 +19,8 @@ use Drupal\user\Entity\User;
  * @requires module path_alias
  * @group depcalc
  */
+#[Group('depcalc')]
+#[RunTestsInSeparateProcesses]
 class DependencyCalculatorTest extends KernelTestBase {
 
   /**
@@ -34,6 +39,7 @@ class DependencyCalculatorTest extends KernelTestBase {
     'image',
     'system',
     'field',
+    'filter',
     'text',
     'file',
   ];
@@ -62,7 +68,6 @@ class DependencyCalculatorTest extends KernelTestBase {
 
     $this->installSchema('file', ['file_usage']);
     $this->installSchema('comment', ['comment_entity_statistics']);
-    $this->installSchema('system', ['sequences']);
     $this->installEntitySchema('path_alias');
     $this->installEntitySchema('user');
     $this->installEntitySchema('node');
@@ -129,6 +134,7 @@ class DependencyCalculatorTest extends KernelTestBase {
    *
    * @dataProvider entityDependenciesDataProvider
    */
+  #[DataProvider('entityDependenciesDataProvider')]
   public function testEntityDependencies(string $entity_type, array $entities, array $expected_entities, array $expected_modules) {
     foreach ($entities as $entity_values) {
       /**
@@ -163,6 +169,7 @@ class DependencyCalculatorTest extends KernelTestBase {
    *
    * @dataProvider excludeConfigEntityDependenciesDataProvider
    */
+  #[DataProvider('excludeConfigEntityDependenciesDataProvider')]
   public function testExcludeConfigEntityDependencies(string $entity_type, array $entities, array $expected_entities): void {
     $entity = NULL;
     foreach ($entities as $entity_values) {
@@ -197,6 +204,25 @@ class DependencyCalculatorTest extends KernelTestBase {
     $this->expectException(\Exception::class);
     $this->expectExceptionMessage('The entity of type ' . $entity->getEntityTypeId() . ' by id ' . $entity->id() . ' does not have a valid UUID. This indicates a larger problem with your application and should be remedied before attempting to calculate dependencies.');
     new DependentEntityWrapper($entity);
+  }
+
+  /**
+   * Tests calculating dependencies for an entity that can no longer be loaded.
+   */
+  public function testEntityThatCannotBeLoaded(): void {
+    $entity = Term::create([
+      'name' => 'A deleted term',
+      'vid' => 'tags',
+    ]);
+    $entity->save();
+    $wrapper = new DependentEntityWrapper($entity);
+    $entity->delete();
+
+    $stack = new DependencyStack();
+    $dependencies = $this->calculator->calculateDependencies($wrapper, $stack);
+
+    $this->assertSame(['module' => []], $dependencies);
+    $this->assertNull($stack->getDependency($wrapper->getUuid()));
   }
 
   /**
@@ -274,12 +300,12 @@ class DependencyCalculatorTest extends KernelTestBase {
     return [
       [
         'user',
-      [
         [
-          'uuid' => '3e346612-34c0-4d83-a6ef-e181fd562281',
-          'name' => 'Test user',
+          [
+            'uuid' => '3e346612-34c0-4d83-a6ef-e181fd562281',
+            'name' => 'Test user',
+          ],
         ],
-      ],
         [
           '6e452034-9a51-42c4-8c51-eda1be63d048',
           '87932f74-b9c8-496a-829a-e3bf1d7a3610',
@@ -297,12 +323,12 @@ class DependencyCalculatorTest extends KernelTestBase {
       ],
       [
         'taxonomy_term',
-      [
         [
-          'name' => 'Test taxonomy term',
-          'vid' => 'tags',
+          [
+            'name' => 'Test taxonomy term',
+            'vid' => 'tags',
+          ],
         ],
-      ],
         ['4bc246fa-fb6e-4e27-922b-d77d89fb8fa5'],
         [
           'taxonomy',
@@ -310,16 +336,16 @@ class DependencyCalculatorTest extends KernelTestBase {
       ],
       [
         'node',
-      [
         [
-          'type' => 'article',
-          'title' => 'A test article',
-          'field_body' => 'body content',
-          'field_tags' => [1],
-          'field_image' => 1,
-          'uid' => 1,
+          [
+            'type' => 'article',
+            'title' => 'A test article',
+            'field_body' => 'body content',
+            'field_tags' => [1],
+            'field_image' => 1,
+            'uid' => 1,
+          ],
         ],
-      ],
         [
           'ab09f838-e8f3-4d3e-957c-685c6c82d01f',
           '2d666602-74c0-4d83-a6ef-d181fd562291',
@@ -368,25 +394,25 @@ class DependencyCalculatorTest extends KernelTestBase {
       ],
       [
         'node',
-      [
         [
-          'uuid' => '6fbfe3b5-1423-464f-8b97-e172e2294a8f',
-          'type' => 'article',
-          'title' => 'A test article',
-          'field_body' => 'body content',
-          'field_tags' => [1],
-          'field_image' => 1,
-          'uid' => 1,
+          [
+            'uuid' => '6fbfe3b5-1423-464f-8b97-e172e2294a8f',
+            'type' => 'article',
+            'title' => 'A test article',
+            'field_body' => 'body content',
+            'field_tags' => [1],
+            'field_image' => 1,
+            'uid' => 1,
+          ],
+          [
+            'uuid' => '855a3124-2484-4d2d-9c4a-b83b198ac4f1',
+            'type' => 'page',
+            'title' => 'A test page with a referenced article',
+            'field_body' => 'body content',
+            'field_article' => 1,
+            'uid' => 1,
+          ],
         ],
-        [
-          'uuid' => '855a3124-2484-4d2d-9c4a-b83b198ac4f1',
-          'type' => 'page',
-          'title' => 'A test page with a referenced article',
-          'field_body' => 'body content',
-          'field_article' => 1,
-          'uid' => 1,
-        ],
-      ],
         [
           '2d666602-74c0-4d83-a6ef-d181fd562291',
           '27202596-169e-4835-b9d4-c51ded9a03b8',
@@ -454,16 +480,16 @@ class DependencyCalculatorTest extends KernelTestBase {
     return [
       [
         'node',
-      [
         [
-          'type' => 'article',
-          'title' => 'A test article',
-          'field_body' => 'body content',
-          'field_tags' => [1],
-          'field_image' => 1,
-          'uid' => 1,
+          [
+            'type' => 'article',
+            'title' => 'A test article',
+            'field_body' => 'body content',
+            'field_tags' => [1],
+            'field_image' => 1,
+            'uid' => 1,
+          ],
         ],
-      ],
         [
           '2d666602-74c0-4d83-a6ef-d181fd562291',
           '4dcb20e3-b3cd-4b09-b157-fb3609b3fc93',
@@ -472,25 +498,25 @@ class DependencyCalculatorTest extends KernelTestBase {
       ],
       [
         'node',
-      [
         [
-          'uuid' => '6fbfe3b5-1423-464f-8b97-e172e2294a8f',
-          'type' => 'article',
-          'title' => 'A test article',
-          'field_body' => 'body content',
-          'field_tags' => [1],
-          'field_image' => 1,
-          'uid' => 1,
+          [
+            'uuid' => '6fbfe3b5-1423-464f-8b97-e172e2294a8f',
+            'type' => 'article',
+            'title' => 'A test article',
+            'field_body' => 'body content',
+            'field_tags' => [1],
+            'field_image' => 1,
+            'uid' => 1,
+          ],
+          [
+            'uuid' => '855a3124-2484-4d2d-9c4a-b83b198ac4f1',
+            'type' => 'page',
+            'title' => 'A test page with a referenced article',
+            'field_body' => 'body content',
+            'field_article' => 1,
+            'uid' => 1,
+          ],
         ],
-        [
-          'uuid' => '855a3124-2484-4d2d-9c4a-b83b198ac4f1',
-          'type' => 'page',
-          'title' => 'A test page with a referenced article',
-          'field_body' => 'body content',
-          'field_article' => 1,
-          'uid' => 1,
-        ],
-      ],
         [
           '2d666602-74c0-4d83-a6ef-d181fd562291',
           '6fbfe3b5-1423-464f-8b97-e172e2294a8f',

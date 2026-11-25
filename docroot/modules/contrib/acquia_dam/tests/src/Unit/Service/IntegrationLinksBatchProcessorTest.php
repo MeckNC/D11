@@ -4,29 +4,25 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\acquia_dam\Unit\Service;
 
-use Drupal\acquia_dam\AssetUpdater;
-use Drupal\acquia_dam\AssetUpdateChecker;
-use Drupal\acquia_dam\AssetVersionResolver;
-use Drupal\acquia_dam\Client\AcquiaDamClientFactory;
 use Drupal\acquia_dam\IntegrationLinkRegister;
+use Drupal\acquia_dam\MediaTypeResolver;
 use Drupal\acquia_dam\Service\IntegrationLinksBatchProcessor;
-use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
-use Drupal\Core\Queue\QueueFactory;
-use Drupal\Core\Queue\QueueWorkerManagerInterface;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Unit tests for IntegrationLinksBatchProcessor service.
  *
- * @group acquia_dam
+ * @group acquia_dam_unit
  * @coversDefaultClass \Drupal\acquia_dam\Service\IntegrationLinksBatchProcessor
  */
+#[Group('acquia_dam_unit')]
 class IntegrationLinksBatchProcessorTest extends UnitTestCase {
 
   /**
@@ -65,11 +61,15 @@ class IntegrationLinksBatchProcessorTest extends UnitTestCase {
   protected $loggerFactory;
 
   /**
-   * The asset updater.
+   * A real MediaTypeResolver instance, injected into the batch processor.
    *
-   * @var \Drupal\acquia_dam\AssetUpdater
+   * MediaTypeResolver is a final class, so it cannot be mocked directly; its
+   * getDamMediaTypes() is exercised through the mocked entity type manager
+   * instead.
+   *
+   * @var \Drupal\acquia_dam\MediaTypeResolver
    */
-  protected $assetUpdater;
+  protected $mediaTypeResolver;
 
   /**
    * The batch processor under test.
@@ -90,25 +90,7 @@ class IntegrationLinksBatchProcessorTest extends UnitTestCase {
     $this->moduleHandler = $this->createMock(ModuleHandlerInterface::class);
     $this->loggerFactory = $this->createMock(LoggerChannelFactoryInterface::class);
 
-    // Create a real AssetUpdater instance with mocked dependencies.
-    $assetUpdateChecker = $this->createMock(AssetUpdateChecker::class);
-    $assetVersionResolver = $this->createMock(AssetVersionResolver::class);
-    $queueFactory = $this->createMock(QueueFactory::class);
-    $queueWorkerManager = $this->createMock(QueueWorkerManagerInterface::class);
-    $assetUpdaterLogger = $this->createMock(LoggerChannelFactoryInterface::class);
-    $client_factory = $this->createMock(AcquiaDamClientFactory::class);
-    $time = $this->createMock(TimeInterface::class);
-
-    $this->assetUpdater = new AssetUpdater(
-      $this->entityTypeManager,
-      $assetUpdateChecker,
-      $assetVersionResolver,
-      $queueFactory,
-      $queueWorkerManager,
-      $assetUpdaterLogger,
-      $client_factory,
-      $time
-    );
+    $this->mediaTypeResolver = new MediaTypeResolver($this->entityTypeManager);
 
     // Setup logger.
     $logger = $this->createMock(LoggerChannelInterface::class);
@@ -120,7 +102,7 @@ class IntegrationLinksBatchProcessorTest extends UnitTestCase {
       $this->database,
       $this->moduleHandler,
       $this->loggerFactory,
-      $this->assetUpdater
+      $this->mediaTypeResolver
     );
   }
 
@@ -154,7 +136,7 @@ class IntegrationLinksBatchProcessorTest extends UnitTestCase {
   public function testProcessMediaEntitiesEmpty(): void {
     // Mock the media_type storage to return no media types with DAM source.
     $storage = $this->createMock(EntityStorageInterface::class);
-    $storage->method('loadByProperties')->willReturn([]);
+    $storage->method('loadMultiple')->willReturn([]);
 
     $this->entityTypeManager->method('getStorage')
       ->willReturnCallback(function ($entity_type) use ($storage) {

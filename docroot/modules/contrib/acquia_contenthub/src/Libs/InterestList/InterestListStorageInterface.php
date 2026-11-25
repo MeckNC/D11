@@ -9,6 +9,8 @@ interface InterestListStorageInterface {
 
   public const INTEREST_LIST_PAGINATION_SIZE = 3000;
 
+  public const UUID_BATCH_SIZE = 100;
+
   /**
    * Provides interest list if cached otherwise fetches from CH service.
    *

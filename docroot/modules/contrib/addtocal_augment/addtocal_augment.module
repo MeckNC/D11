@@ -2,15 +2,11 @@
 
 /**
  * @file
+ * Contains addtocal_augment.module.
  */
 
 use Drupal\Core\Hook\Attribute\LegacyHook;
 use Drupal\addtocal_augment\Hook\AddtocalAugmentHooks;
-
-/**
- * @file
- * Contains addtocal_augment.module.
- */
 
 /**
  * Implements hook_theme().

@@ -18,8 +18,7 @@ use Drupal\acquia_dam\Entity\MediaSourceField;
  *   asset_search_value = "video",
  * )
  */
-final class Video extends MediaSourceTypeBase implements MediaSourceTypeInterface
-{
+final class Video extends MediaSourceTypeBase implements MediaSourceTypeInterface {
 
   /**
    * Array of field configurations keyed by the base field name.

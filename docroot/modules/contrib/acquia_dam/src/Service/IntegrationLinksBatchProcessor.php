@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\acquia_dam\Service;
 
-use Drupal\acquia_dam\AssetUpdater;
 use Drupal\acquia_dam\IntegrationLinkRegister;
+use Drupal\acquia_dam\MediaTypeResolver;
 use Drupal\acquia_dam\Plugin\media\Source\Asset;
 use Drupal\acquia_dam_integration_links\EnhancedIntegrationLinkRegister;
 use Drupal\Core\Database\Connection;
@@ -37,8 +37,8 @@ class IntegrationLinksBatchProcessor {
    *   The module handler.
    * @param \Drupal\Core\Logger\LoggerChannelFactoryInterface $loggerFactory
    *   The logger factory.
-   * @param \Drupal\acquia_dam\AssetUpdater $assetUpdater
-   *   The asset updater service.
+   * @param \Drupal\acquia_dam\MediaTypeResolver $mediaTypeResolver
+   *   The media type resolver service.
    * @param \Drupal\acquia_dam_integration_links\EnhancedIntegrationLinkRegister $enhancedIntegrationLinkRegister
    *   The enhanced integration link registration service.
    */
@@ -48,7 +48,7 @@ class IntegrationLinksBatchProcessor {
     private readonly Connection $database,
     private readonly ModuleHandlerInterface $moduleHandler,
     private readonly LoggerChannelFactoryInterface $loggerFactory,
-    private readonly AssetUpdater $assetUpdater,
+    private readonly MediaTypeResolver $mediaTypeResolver,
     private readonly ?EnhancedIntegrationLinkRegister $enhancedIntegrationLinkRegister = NULL,
   ) {}
 
@@ -66,11 +66,11 @@ class IntegrationLinksBatchProcessor {
    *   Results with keys: total_queued, total_processed, media_types.
    */
   public function processMediaEntities(int $batch_size = 50, ?string $media_type_filter = NULL, ?callable $progressCallback = NULL): array {
-    $media_types = $this->assetUpdater->getDamMediaTypes($media_type_filter);
+    $media_type_ids = $this->mediaTypeResolver->getDamMediaTypeIds($media_type_filter);
     $total_queued = 0;
     $total_processed = 0;
 
-    foreach ($media_types as $media_type_id) {
+    foreach ($media_type_ids as $media_type_id) {
       $total_count = $this->getMediaCountByType($media_type_id);
 
       if ($total_count === 0) {
@@ -113,7 +113,7 @@ class IntegrationLinksBatchProcessor {
     return [
       'total_queued' => $total_queued,
       'total_processed' => $total_processed,
-      'media_types' => array_keys($media_types),
+      'media_types' => $media_type_ids,
     ];
   }
 
@@ -243,8 +243,8 @@ class IntegrationLinksBatchProcessor {
       $dam_reference_count = 0;
 
       foreach ($entity->getFields() as $field) {
-        // We only need entity_reference fields that are not empty.
-        if ($field->getFieldDefinition()->getType() !== 'entity_reference' || $field->isEmpty()) {
+        // We only need entity reference fields that are not empty.
+        if (!in_array($field->getFieldDefinition()->getType(), ['entity_reference', 'entity_reference_revisions'], TRUE) || $field->isEmpty()) {
           continue;
         }
         foreach ($field->referencedEntities() as $referenced_entity) {
@@ -389,7 +389,8 @@ class IntegrationLinksBatchProcessor {
    * Discover entity types that have fields referencing DAM media.
    *
    * This method dynamically discovers all content entity types that have
-   * entity_reference fields targeting media entities.
+   * entity reference fields (including entity_reference_revisions) targeting
+   * media entities.
    *
    * @return array
    *   Array of entity type IDs that have media reference fields.
@@ -401,7 +402,7 @@ class IntegrationLinksBatchProcessor {
     $entity_type_definitions = $this->entityTypeManager->getDefinitions();
 
     // Get all DAM media type IDs to check against.
-    $dam_media_types = array_keys($this->assetUpdater->getDamMediaTypes());
+    $dam_media_types = $this->mediaTypeResolver->getDamMediaTypeIds();
 
     foreach ($entity_type_definitions as $entity_type_id => $entity_type) {
       // Only process content entities (fieldable entities).
@@ -416,8 +417,8 @@ class IntegrationLinksBatchProcessor {
           ->loadByProperties(['entity_type' => $entity_type_id]);
 
         foreach ($field_storage_definitions as $field_storage) {
-          // Only check entity_reference fields.
-          if ($field_storage->getType() !== 'entity_reference') {
+          // Only check entity reference fields.
+          if (!in_array($field_storage->getType(), ['entity_reference', 'entity_reference_revisions'], TRUE)) {
             continue;
           }
 

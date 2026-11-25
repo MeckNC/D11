@@ -474,6 +474,7 @@ display:
                 combine_rewrite: ''
                 reset: false
                 reset_label: ''
+                no_reset: false
                 collapsible: false
                 collapsible_label: 'Sort options'
                 is_secondary: false
@@ -489,6 +490,7 @@ display:
                   collapsible: false
                   open_by_default: false
                   is_secondary: false
+                  no_reset: false
                   hide_label: false
                   field_classes: ''
       access:

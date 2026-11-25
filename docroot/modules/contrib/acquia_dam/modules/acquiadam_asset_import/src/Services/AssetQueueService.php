@@ -5,6 +5,7 @@ namespace Drupal\acquiadam_asset_import\Services;
 use Drupal\acquia_dam\Client\AcquiaDamClientFactory;
 use Drupal\acquia_dam\Entity\MediaSourceField;
 use Drupal\acquia_dam\MediaTypeResolver;
+use Drupal\acquia_dam\Service\AssetMediaImportService;
 use Drupal\Core\Config\ConfigFactory;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -92,6 +93,13 @@ class AssetQueueService implements AssetQueueInterface {
   protected $utilityService;
 
   /**
+   * The shared asset media import service.
+   *
+   * @var \Drupal\acquia_dam\Service\AssetMediaImportService
+   */
+  protected AssetMediaImportService $assetMediaImportService;
+
+  /**
    * Constructs an AssetQueueService service object.
    *
    * @param \Drupal\acquia_dam\Client\AcquiaDamClientFactory $user_client_factory
@@ -112,6 +120,8 @@ class AssetQueueService implements AssetQueueInterface {
    *   The database connection.
    * @param \Drupal\acquiadam_asset_import\Services\AssetImportUtilityService $utility_service
    *   The asset import utility service.
+   * @param \Drupal\acquia_dam\Service\AssetMediaImportService $asset_media_import_service
+   *   The shared asset media import service.
    */
   public function __construct(
     AcquiaDamClientFactory $user_client_factory,
@@ -123,6 +133,7 @@ class AssetQueueService implements AssetQueueInterface {
     MediaTypeResolver $media_type_resolver,
     Connection $connection,
     AssetImportUtilityService $utility_service,
+    AssetMediaImportService $asset_media_import_service,
   ) {
     $this->userClientFactory = $user_client_factory;
     $this->assetImportQueue = $queue_factory;
@@ -134,6 +145,7 @@ class AssetQueueService implements AssetQueueInterface {
     $this->sourceFieldName = MediaSourceField::SOURCE_FIELD_NAME;
     $this->database = $connection;
     $this->utilityService = $utility_service;
+    $this->assetMediaImportService = $asset_media_import_service;
   }
 
   /**
@@ -141,8 +153,6 @@ class AssetQueueService implements AssetQueueInterface {
    */
   public function addAssetsToQueue(): ?array {
     $import_details = [];
-    $response = $this->userClientFactory->getSiteClient()->getAssetGroups();
-    $asset_groups = isset($response['items']) ? array_column($response['items'], 'name', 'uuid') : [];
     $dam_import_config = $this->config->get('acquiadam_asset_import.settings');
     // If category import is set, then start import.
     if (!empty($dam_import_config->get('categories'))) {
@@ -227,7 +237,6 @@ class AssetQueueService implements AssetQueueInterface {
     return $import_details;
   }
 
-
   /**
    * Method to build search query.
    *
@@ -259,8 +268,8 @@ class AssetQueueService implements AssetQueueInterface {
 
       default:
         $this->damLoggerChannel->error('Invalid source type: %source', [
-            '%source' => $source,
-          ]);
+          '%source' => $source,
+        ]);
         return NULL;
     }
 
@@ -285,20 +294,10 @@ class AssetQueueService implements AssetQueueInterface {
    *   An array of non-existing assets, NULL if otherwise.
    */
   private function filterAndFormatAsset(array $asset_data, array $bundles, ?array $non_existing_assets): ?array {
-    if (!$asset_data['released_and_not_expired']) {
-      return NULL;
-    }
-
+    // Batch pre-filter: skip assets already confirmed to be in Drupal.
     if ($non_existing_assets && !in_array($asset_data['id'], $non_existing_assets)) {
       return NULL;
     }
-
-    $asset_media_type = $this->mediaTypeResolver->resolve($asset_data, $bundles);
-    if ($asset_media_type === NULL) {
-      return NULL;
-    }
-
-    $asset_media_type_id = $asset_media_type->id();
 
     // Skip asset if it's already added in the queue.
     $queued_assets = $this->getQueuedAssets();
@@ -306,14 +305,15 @@ class AssetQueueService implements AssetQueueInterface {
       return NULL;
     }
 
-    // Return asset data for queuing.
-    return [
-      'target_bundle' => $asset_media_type_id,
-      'file_name' => $asset_data['filename'],
-      'asset_uuid' => $asset_data['id'],
-      'version_id' => $asset_data['version_id'],
-      'queuer_uid' => $this->currentUser->id(),
-    ];
+    // Delegate availability check, deduplication, and bundle resolution.
+    $item = $this->assetMediaImportService->prepareImportItem($asset_data, $bundles);
+    if ($item === NULL) {
+      return NULL;
+    }
+
+    // Add bulk-import-specific queuer UID before queuing.
+    $item['queuer_uid'] = $this->currentUser->id();
+    return $item;
   }
 
   /**
@@ -383,8 +383,8 @@ class AssetQueueService implements AssetQueueInterface {
       if ($media_type) {
         $media_source = $media_type->getSource();
         $plugin_definition = $media_source->getPluginDefinition();
-        $asset_search_key = $plugin_definition['asset_search_key'] ?? null;
-        $asset_search_value = $plugin_definition['asset_search_value'] ?? null;
+        $asset_search_key = $plugin_definition['asset_search_key'] ?? NULL;
+        $asset_search_value = $plugin_definition['asset_search_value'] ?? NULL;
 
         if ($asset_search_key && $asset_search_value) {
           $filters[$asset_search_key][] = $asset_search_value;

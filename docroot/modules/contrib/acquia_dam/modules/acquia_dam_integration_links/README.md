@@ -2,16 +2,23 @@
 
 ## Overview
 
-This submodule extends the base Acquia DAM module by providing **comprehensive tracking** of DAM asset usage across your Drupal site. While the parent module's `IntegrationLinkRegister` handles basic media entity tracking, this submodule adds **deep discovery** capabilities to detect DAM assets embedded in entity reference fields, paragraphs, and text fields with entity embeds.
+This submodule extends the base Acquia DAM module by providing
+**comprehensive tracking** of DAM asset usage across your Drupal site.
+While the parent module's `IntegrationLinkRegister` handles basic media entity
+tracking, this submodule adds **deep discovery** capabilities to detect
+DAM assets embedded in entity reference fields, paragraphs, media embeds in
+text fields, Canvas component trees, and Site Studio layout canvases.
 
 ---
 
 ## What This Submodule Does
 
 Automatically detects Acquia DAM assets used in:
-- **Media reference fields** - Entity reference fields pointing to media entities
+- **Media reference fields** - Entity reference fields point to media entities
 - **Paragraph fields** - Recursive detection through nested paragraph entities
-- **Text fields with Entity Embed** - Assets embedded in WYSIWYG editors
+- **Text fields with embedded media** - `<drupal-media>` embeds in WYSIWYG editors
+- **Canvas component trees** - Media referenced by Drupal Canvas components
+- **Site Studio layout canvases** - Media referenced by Site Studio components and reusable components
 - **All content entity types** - Nodes, taxonomy terms, custom entities, etc.
 
 When content is created, updated, or deleted:
@@ -24,13 +31,13 @@ When content is created, updated, or deleted:
 
 ## Parent Module vs Submodule
 
-| Aspect        | Parent Module          | This Submodule                             |
-|---------------|------------------------|--------------------------------------------|
-| **Tracks**    | Media entities only    | All content entities with DAM references   |
-| **Detection** | Direct media hooks     | Multi-field, multi-type scanning           |
-| **Supports**  | Media entities         | Entity references, paragraphs, text embeds |
-| **Use Case**  | Simple media galleries | Complex nested content structures          |
-| **Required**  |Always                  | Optional for complex sites                 |
+| Aspect        | Parent Module          | This Submodule                                                   |
+|---------------|------------------------|------------------------------------------------------------------|
+| **Tracks**    | Media entities only    | All content entities with DAM references                         |
+| **Detection** | Direct media hooks     | Multi-field, multi-type scanning                                 |
+| **Supports**  | Media entities         | Entity references, paragraphs, media embeds, Canvas, Site Studio |
+| **Use Case**  | Simple media galleries | Complex nested content structures                                |
+| **Required**  | Always                 | Optional for complex sites                                       |
 
 ### Parent Module Example
 ```
@@ -41,9 +48,12 @@ Media Entity → DAM Asset → Creates integration link
 ```
 Article Node
   → Hero Image (entity reference) → Media → DAM Asset
-  → Body (entity embed) → Media → DAM Asset
-  → Layout (paragraphs) → Media → DAM Asset
+  → Body (embedded media) → Media → DAM Asset
   → All tracked with parent entity context
+
+Drupal Canvas Page
+  → Components → Media → DAM Asset
+  → All tracked with the Canvas page as parent entity context
 ```
 
 ---
@@ -52,7 +62,7 @@ Article Node
 
 ### ✅ **Enable if you have:**
 - Paragraphs with media references
-- Entity Embed in text fields (WYSIWYG)
+- Embedded media in text fields (WYSIWYG)
 - Complex nested content structures
 - Need accurate usage tracking across all content
 
@@ -73,7 +83,9 @@ Compare Old vs New → Calculate Changes
 Queue Registration → Queue Removal → Parent Module Processes
 ```
 
-**Key Point:** This submodule **discovers** assets, then delegates to the parent module's `IntegrationLinkRegister` for actual API communication and database operations.
+**Key Point:** This submodule **discovers** assets, then delegates to the
+parent module's `IntegrationLinkRegister` for actual API communication and
+database operations.
 
 ---
 
@@ -90,11 +102,13 @@ No UI configuration needed - works automatically once enabled.
 
 ## Performance
 
-**Impact:** Adds processing overhead on entity save (field scanning, recursive detection, database queries).
+**Impact:** Adds processing overhead on entity save (field scanning,
+recursive detection, database queries).
 
 **Optimization:**
 - Only processes eligible content entities
-- Skips media/paragraph entities (handled by parent)
+- Skips media entities on the direct hook (handled by the parent module)
+- Drupal Canvas assets are found by `CanvasAssetDetector`
 - Uses async queue for API operations
 - Deduplicates assets before processing
 
@@ -138,8 +152,55 @@ hook_entity_delete()  → removeAssetUsage()
 ```
 
 **Excluded Entities:**
-- Media entities (handled by parent module)
-- Paragraph entities (tracked via parent entity)
+- Media entities (handled by the parent module)
+- Paragraph entities (not processed by the direct hook; their assets are found
+  through the parent entity by `ParagraphsAssetDetector`)
 - Non-content entities
 
-**In short:** The parent module provides the **foundation** (API, database, queuing), while this submodule provides **intelligence** (discovering assets in complex structures).
+Drupal Canvas pages are processed through their own component tree fields
+(`CanvasAssetDetector`).
+
+**In short:** The parent module provides the **foundation**
+(API, database, queuing), while this submodule provides **intelligence**
+(discovering assets in complex structures).
+
+---
+
+## Creating a Custom Asset Detector
+
+A detector is a service tagged `asset_detector`. The submodule collects every
+tagged service from enabled modules and runs it on each eligible entity save,
+so supporting a new field type or third-party module needs no change here.
+
+To add one:
+
+1. Depend on `acquia_dam:acquia_dam_integration_links` in your module's info file.
+2. Extend `AssetDetectorBase` (or implement `AssetDetectorInterface`) and
+   return DAM asset uuids under `asset_to_register` (referenced now) and
+   `assets_to_remove` (referenced before but no longer). Always return both.
+3. Register the class as a service tagged `asset_detector`.
+4. Rebuild caches.
+
+To scan referenced entities (for example Drupal Canvas components), inject
+`acquia_dam_integration_links.tracker` and call `runAssetDiscovery()`.
+
+### Available to custom detectors
+
+| Member                       | Provided by                 |
+|------------------------------|-----------------------------|
+| `discoverAsset()`            | `AssetDetectorInterface`    |
+| `filterSupportedFields()`    | `AssetDetectorBase`         |
+| `hasRelevantUpdates()`       | `AssetDetectorBase`         |
+| `resolveAssetId()`           | `DamAssetResolverTrait`     |
+| `resolveAssetIds()`          | `DamAssetResolverTrait`     |
+| `resolveAssetIdsFromMedia()` | `DamAssetResolverTrait`     |
+| `loadMedia()`                | `DamAssetResolverTrait`     |
+| `extractEmbedUuid()`         | `MediaEmbedExtractionTrait` |
+| `runAssetDiscovery()`        | `AssetTracker`              |
+
+These are all supported API. Use them from inside your own detector
+class via `extends` or `use`, except `runAssetDiscovery()`,
+which is called on the injected `acquia_dam_integration_links.tracker` service.
+The bundled detectors (for example `CanvasAssetDetector`) are `final` except
+`ParagraphsAssetDetector`; extend `AssetDetectorBase` rather than a concrete
+detector.

@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\depcalc\Kernel\EventSubscriber\DependencyCollector;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\depcalc\DependencyStack;
 use Drupal\depcalc\DependentEntityWrapper;
@@ -20,6 +22,8 @@ use Drupal\Tests\user\Traits\UserCreationTrait;
  *
  * @package Drupal\Tests\depcalc\Kernel\EventSubscriber\DependencyCollector
  */
+#[Group('depcalc')]
+#[RunTestsInSeparateProcesses]
 class EntityPathAliasCollectorTest extends KernelTestBase {
 
   use NodeCreationTrait;

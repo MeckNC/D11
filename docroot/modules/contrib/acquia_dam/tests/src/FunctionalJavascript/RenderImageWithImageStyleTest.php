@@ -2,6 +2,10 @@
 
 namespace Drupal\Tests\acquia_dam\FunctionalJavascript;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+
 /**
  * Tests image render using On-site stored asset image field.
  *
@@ -15,6 +19,8 @@ namespace Drupal\Tests\acquia_dam\FunctionalJavascript;
  *
  * @group acquia_dam_functional_javascript_media_library
  */
+#[Group('acquia_dam_functional_javascript_media_library')]
+#[RunTestsInSeparateProcesses]
 final class RenderImageWithImageStyleTest extends AcquiaDamWebDriverTestBase {
 
   /**
@@ -94,6 +100,7 @@ final class RenderImageWithImageStyleTest extends AcquiaDamWebDriverTestBase {
    *
    * @dataProvider imageStyleProvider
    */
+  #[DataProvider('imageStyleProvider')]
   public function testImageWithImageStyle(string $image_style) {
     $asset_id = 'f2a9c03d-3664-477c-8013-e84504ed5adc';
     $filename = 'An asset with many versions.png';

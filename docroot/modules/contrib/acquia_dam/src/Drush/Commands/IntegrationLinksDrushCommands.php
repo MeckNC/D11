@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Drupal\acquia_dam\Drush\Commands;
 
 use Consolidation\AnnotatedCommand\CommandError;
-use Drupal\acquia_dam\AssetUpdater;
+use Drupal\acquia_dam\MediaTypeResolver;
 use Drupal\acquia_dam\Plugin\media\Source\Asset;
 use Drupal\acquia_dam\Service\IntegrationLinksBatchProcessor;
 use Drupal\acquia_dam\Service\IntegrationLinksQueueService;
@@ -29,15 +29,15 @@ final class IntegrationLinksDrushCommands extends DrushCommands {
    *   The integration links queue service.
    * @param \Drupal\acquia_dam\Service\IntegrationLinksBatchProcessor $batchProcessor
    *   The integration links batch processor service.
-   * @param \Drupal\acquia_dam\AssetUpdater $assetUpdater
-   *   The asset updater service.
+   * @param \Drupal\acquia_dam\MediaTypeResolver $mediaTypeResolver
+   *   The media type resolver service.
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
    *   The entity type manager.
    */
   public function __construct(
     private readonly IntegrationLinksQueueService $queueService,
     private readonly IntegrationLinksBatchProcessor $batchProcessor,
-    private readonly AssetUpdater $assetUpdater,
+    private readonly MediaTypeResolver $mediaTypeResolver,
     private readonly EntityTypeManagerInterface $entityTypeManager,
   ) {
     parent::__construct();
@@ -50,7 +50,7 @@ final class IntegrationLinksDrushCommands extends DrushCommands {
     return new static(
       $container->get('acquia_dam.integration_links_queue_service'),
       $container->get('acquia_dam.integration_links_batch_processor'),
-      $container->get('acquia_dam.asset_updater'),
+      $container->get('acquia_dam.media_type_resolver'),
       $container->get('entity_type.manager')
     );
   }
@@ -125,8 +125,8 @@ final class IntegrationLinksDrushCommands extends DrushCommands {
     }
     $this->output()->writeln('');
 
-    // Get all DAM media types using AssetUpdater service.
-    $media_types = $this->assetUpdater->getDamMediaTypes($media_type_filter);
+    // Get all DAM media types using the media type resolver service.
+    $media_types = $this->mediaTypeResolver->getDamMediaTypeIds($media_type_filter);
     $this->output()->writeln(sprintf('<info>Found %d DAM media type(s): %s</info>',
       count($media_types),
       implode(', ', $media_types)

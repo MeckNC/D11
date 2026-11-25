@@ -1,0 +1,56 @@
+[
+  {
+    "name": "WidenQA Upload Profile",
+    "release_date": null,
+    "immediate_release": true,
+    "asset_groups": [
+      "WidenQA AG"
+    ],
+    "metadata_type": "Primary Metadata Type"
+  },
+  {
+    "name": "Admin Only Assets",
+    "release_date": null,
+    "immediate_release": true,
+    "asset_groups": [
+      "Admin Only Assets"
+    ],
+    "metadata_type": "Primary Metadata Type"
+  },
+  {
+    "name": "Restricted Assets",
+    "release_date": null,
+    "immediate_release": true,
+    "asset_groups": [
+      "Restricted Assets"
+    ],
+    "metadata_type": "Primary Metadata Type"
+  },
+  {
+    "name": "For Review Assets",
+    "release_date": null,
+    "immediate_release": true,
+    "asset_groups": [
+      "For Review Assets"
+    ],
+    "metadata_type": "Primary Metadata Type"
+  },
+  {
+    "name": "Public Assets",
+    "release_date": null,
+    "immediate_release": true,
+    "asset_groups": [
+      "Public Assets AG"
+    ],
+    "metadata_type": "Primary Metadata Type"
+  },
+  {
+    "name": "Brand Profile",
+    "release_date": null,
+    "immediate_release": true,
+    "asset_groups": [
+      "Admin Only Assets"
+    ],
+    "metadata_type": "Primary Metadata Type"
+  }
+]

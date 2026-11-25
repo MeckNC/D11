@@ -9,12 +9,16 @@ use Drupal\acquia_dam\AssetDownloader;
 use Drupal\acquia_dam\Client\AcquiaDamClientFactory;
 use Drupal\acquia_dam\Exception\DamClientException;
 use Drupal\acquia_dam\Exception\DamConnectException;
+use Drupal\acquia_dam\Entity\ManagedFileField;
+use Drupal\acquia_dam\Entity\ManagedImageField;
 use Drupal\acquia_dam\Exception\DamServerException;
 use Drupal\acquia_dam\Plugin\media\Source\Asset;
+use Drupal\acquia_dam\Service\MediaTypeFieldOptions;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\Core\DependencyInjection\DependencySerializationTrait;
 use Drupal\Core\Entity\EntityDisplayRepositoryInterface;
 use Drupal\Core\Entity\EntityFieldManagerInterface;
+use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\Element;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
@@ -41,11 +45,11 @@ final class MediaTypeFormAlter implements ContainerInjectionInterface {
   protected $assetRepository;
 
   /**
-   * Entity field manager service.
+   * The media type field options service.
    *
-   * @var \Drupal\Core\Entity\EntityFieldManagerInterface
+   * @var \Drupal\acquia_dam\Service\MediaTypeFieldOptions
    */
-  protected $entityFieldManager;
+  protected $mediaTypeFieldOptions;
 
   /**
    * The entity display repository.
@@ -68,12 +72,25 @@ final class MediaTypeFormAlter implements ContainerInjectionInterface {
    */
   protected $requestStack;
 
+  /**
+   * The module handler.
+   *
+   * @var \Drupal\Core\Extension\ModuleHandlerInterface
+   */
+  protected $moduleHandler;
+
+  /**
+   * The entity field manager.
+   *
+   * @var \Drupal\Core\Entity\EntityFieldManagerInterface
+   */
+  protected $entityFieldManager;
 
   /**
    * Constructs a new MediaTypeFormAlter object.
    *
-   * @param \Drupal\Core\Entity\EntityFieldManagerInterface $entity_field_manager
-   *   The entity field manager.
+   * @param \Drupal\acquia_dam\Service\MediaTypeFieldOptions $media_type_field_options
+   *   The media type field options service.
    * @param \Drupal\acquia_dam\Client\AcquiaDamClientFactory $client_factory
    *   The Acquia DAM client factory.
    * @param \Drupal\Core\Entity\EntityDisplayRepositoryInterface $entity_display_repository
@@ -82,19 +99,27 @@ final class MediaTypeFormAlter implements ContainerInjectionInterface {
    *   The Asset Repository service.
    * @param \Symfony\Component\HttpFoundation\RequestStack $request_stack
    *   The request stack service.
+   * @param \Drupal\Core\Extension\ModuleHandlerInterface $module_handler
+   *   The module handler.
+   * @param \Drupal\Core\Entity\EntityFieldManagerInterface $entity_field_manager
+   *   The entity field manager.
    */
   public function __construct(
-    EntityFieldManagerInterface $entity_field_manager,
+    MediaTypeFieldOptions $media_type_field_options,
     AcquiaDamClientFactory $client_factory,
     EntityDisplayRepositoryInterface $entity_display_repository,
     AssetRepository $asset_repository,
     RequestStack $request_stack,
+    ModuleHandlerInterface $module_handler,
+    EntityFieldManagerInterface $entity_field_manager,
   ) {
     $this->requestStack = $request_stack;
     $this->clientFactory = $client_factory;
     $this->assetRepository = $asset_repository;
-    $this->entityFieldManager = $entity_field_manager;
     $this->entityDisplayRepository = $entity_display_repository;
+    $this->mediaTypeFieldOptions = $media_type_field_options;
+    $this->moduleHandler = $module_handler;
+    $this->entityFieldManager = $entity_field_manager;
   }
 
   /**
@@ -102,11 +127,13 @@ final class MediaTypeFormAlter implements ContainerInjectionInterface {
    */
   public static function create(ContainerInterface $container) {
     $instance = new self(
-      $container->get('entity_field.manager'),
+      $container->get('acquia_dam.media_type_field_options'),
       $container->get('acquia_dam.client.factory'),
       $container->get('entity_display.repository'),
       $container->get('acquia_dam.asset_repository'),
       $container->get('request_stack'),
+      $container->get('module_handler'),
+      $container->get('entity_field.manager'),
     );
     $instance->setStringTranslation($container->get('string_translation'));
     return $instance;
@@ -122,10 +149,10 @@ final class MediaTypeFormAlter implements ContainerInjectionInterface {
    */
   public function formAlter(array &$form, FormStateInterface $form_state): void {
     $form_object = $form_state->getFormObject();
-    $media_type = $form_object->getEntity();
     if (!$form_object instanceof MediaTypeForm) {
       return;
     }
+    $media_type = $form_object->getEntity();
     if (!$media_type instanceof MediaTypeInterface) {
       return;
     }
@@ -149,6 +176,12 @@ final class MediaTypeFormAlter implements ContainerInjectionInterface {
     // Add a validation handler to ensure uri_scheme is set when download_assets
     // is enabled.
     $form['#validate'][] = [$this, 'validateDownloadAssets'];
+
+    // Gate the "Crop configuration" fieldset added by
+    // crop_form_media_type_edit_form_alter(). This must run in #after_build
+    // because base-form alters execute before crop's
+    // hook_form_FORM_ID_alter(), so $form['crop'] does not exist yet here.
+    $form['#after_build'][] = [$this, 'alterCropConfiguration'];
 
     $uri_scheme_config = $media_type->getSource()->getConfiguration()['uri_scheme'] ?? '';
     $uri_scheme_form_value = $form_state->getValue(['source_configuration', 'uri_scheme']);
@@ -259,8 +292,16 @@ final class MediaTypeFormAlter implements ContainerInjectionInterface {
       'text_long' => $this->t('Long text'),
     ];
 
+    // The downloaded file's description column can be mapped on non-image
+    // bundles when download & sync is enabled. It is not a real media field
+    // (see ManagedFileField::DESCRIPTION_MAP_KEY), so it is offered here as a
+    // synthetic mapping target and applied during download.
+    $offer_file_description = $source->getDerivativeId() !== 'image'
+      && !empty($source->getConfiguration()['download_assets']);
+
     $metadata_attributes = $source->getMetadataAttributes();
     ksort($metadata_attributes);
+    $eligible_fields = $this->mediaTypeFieldOptions->getEligibleFields($media_type->id(), TRUE);
     foreach ($metadata_attributes as $attribute_name => $attribute_label) {
       // The metadata field may have been removed from the DAM, but it is still
       // configured to be used.
@@ -273,13 +314,7 @@ final class MediaTypeFormAlter implements ContainerInjectionInterface {
       }
 
       $options = [MediaSourceInterface::METADATA_FIELD_EMPTY => $this->t('- Skip field -')];
-      foreach ($this->entityFieldManager->getFieldDefinitions('media', $media_type->id()) as $field_name => $field) {
-        if ($field->getFieldStorageDefinition()->isBaseField()
-          && $field_name !== 'name'
-          || $field->isReadOnly()
-        ) {
-          continue;
-        }
+      foreach ($eligible_fields as $field_name => $field) {
         $field_type = $field->getType();
         $metadata_type = $metadata_field_types[$attribute_name];
 
@@ -290,6 +325,9 @@ final class MediaTypeFormAlter implements ContainerInjectionInterface {
         }
 
         $options[$field_name] = $field->getLabel();
+      }
+      if ($offer_file_description) {
+        $options[ManagedFileField::DESCRIPTION_MAP_KEY] = $this->t('Downloaded file: Description');
       }
 
       $row = [
@@ -388,6 +426,84 @@ final class MediaTypeFormAlter implements ContainerInjectionInterface {
    */
   public function ajaxRefreshSourceConfig(array &$form, FormStateInterface $form_state): array {
     return $form['source_dependent']['source_configuration'];
+  }
+
+  /**
+   * After-build callback that gates the crop configuration fieldset.
+   *
+   * The fieldset is added by crop_form_media_type_edit_form_alter(), which
+   * runs after this class's base-form alter, hence the #after_build approach.
+   *
+   * Visibility rules:
+   * - Server-side (#access): the media type source must be an image asset and
+   *   the focal point module must be installed.
+   * - Client-side (#states): the "Download and sync assets" checkbox is
+   *   checked, matching the mechanism used by uri_scheme and
+   *   preserve_filename_case. The element stays renderable so client-side
+   *   states can reveal it without an AJAX rebuild.
+   *
+   * @param array $form
+   *   The form.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   The current state of the form.
+   *
+   * @return array
+   *   The altered form.
+   */
+  public function alterCropConfiguration(array $form, FormStateInterface $form_state): array {
+    if (!isset($form['crop'])) {
+      return $form;
+    }
+
+    $media_type = $form_state->getFormObject()->getEntity();
+    // Safe to call unconditionally: this callback is only registered from
+    // formAlter() after the source has been verified to be an Asset, and
+    // #after_build cannot run without that registration.
+    $source = $media_type->getSource();
+    $is_image_asset = $source instanceof Asset && $source->getDerivativeId() === 'image';
+
+    if (!$is_image_asset || !$this->moduleHandler->moduleExists('focal_point')) {
+      $form['crop']['#access'] = FALSE;
+      return $form;
+    }
+
+    // Client-side visibility toggle: the fieldset is only relevant once
+    // assets are downloaded locally. This must apply unconditionally — it
+    // must not be skipped by the managed-field guard below.
+    $form['crop'] += ['#states' => []];
+    $form['crop']['#states'] += ['visible' => []];
+    $form['crop']['#states']['visible'][':input[name="source_configuration[download_assets]"]']['checked'] = TRUE;
+
+    // The managed image field is a bundle field, so crop's option list —
+    // which only includes Field UI-configurable fields — never contains it.
+    // Inject it so it can be selected as the crop target.
+    $managed_field = ManagedImageField::MANAGED_IMAGE_FIELD_NAME;
+    $field_definitions = $this->entityFieldManager->getFieldDefinitions('media', $media_type->id());
+    if (!isset($field_definitions[$managed_field])) {
+      // Nothing to inject; the visibility gating above still applies.
+      return $form;
+    }
+
+    if (($form['crop']['image_field']['#type'] ?? NULL) === 'value') {
+      // Crop found no eligible configurable fields and rendered a message
+      // instead of a select. Replace it with a select offering the managed
+      // image field, mirroring crop's own element definition.
+      unset($form['crop']['message']);
+      $form['crop']['image_field'] = [
+        '#type' => 'select',
+        '#title' => $this->t('Image field'),
+        '#options' => [],
+        '#default_value' => $media_type->getThirdPartySetting('crop', 'image_field'),
+        '#empty_option' => $this->t('- Skip field -'),
+        '#empty_value' => MediaSourceInterface::METADATA_FIELD_EMPTY,
+        '#description' => $this->t('Select field that stores image which needs to be cropped.'),
+      ];
+    }
+    $form['crop']['image_field']['#options'] = ($form['crop']['image_field']['#options'] ?? []) + [
+      $managed_field => (string) $field_definitions[$managed_field]->getLabel(),
+    ];
+
+    return $form;
   }
 
 }

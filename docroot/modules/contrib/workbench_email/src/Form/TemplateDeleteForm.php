@@ -4,7 +4,7 @@ namespace Drupal\workbench_email\Form;
 
 use Drupal\Core\Entity\EntityDeleteForm;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\Core\Messenger\Messenger;
+use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -16,14 +16,14 @@ class TemplateDeleteForm extends EntityDeleteForm {
   /**
    * Messenger.
    *
-   * @var \Drupal\Core\Messenger\Messenger
+   * @var \Drupal\Core\Messenger\MessengerInterface
    */
   protected $messenger;
 
   /**
    * {@inheritdoc}
    */
-  public function __construct(Messenger $messenger) {
+  public function __construct(MessengerInterface $messenger) {
     $this->messenger = $messenger;
   }
 

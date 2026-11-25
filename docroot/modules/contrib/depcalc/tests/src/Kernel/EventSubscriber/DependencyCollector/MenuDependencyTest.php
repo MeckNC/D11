@@ -2,6 +2,9 @@
 
 namespace Drupal\Tests\depcalc\Kernel\EventSubscriber\DependencyCollector;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Drupal\depcalc\DependencyStack;
 use Drupal\depcalc\DependentEntityWrapper;
 use Drupal\depcalc\Event\CalculateEntityDependenciesEvent;
@@ -15,6 +18,8 @@ use Drupal\KernelTests\KernelTestBase;
  *
  * @package Drupal\Tests\depcalc\Kernel\EventSubscriber\DependencyCollector
  */
+#[Group('depcalc')]
+#[RunTestsInSeparateProcesses]
 class MenuDependencyTest extends KernelTestBase {
 
   /**
@@ -40,7 +45,6 @@ class MenuDependencyTest extends KernelTestBase {
     $this->installEntitySchema('node');
     $this->installEntitySchema('menu_link_content');
     $this->installEntitySchema('path_alias');
-    $this->installSchema('system', ['sequences']);
     $user = \Drupal::entityTypeManager()->getStorage('user')->create(
           [
             'uuid' => '3e346612-34c0-4d83-a6ef-e181fd562281',
@@ -89,6 +93,7 @@ class MenuDependencyTest extends KernelTestBase {
    *
    * @dataProvider menuDependenciesDataProvider
    */
+  #[DataProvider('menuDependenciesDataProvider')]
   public function testMenuEntityDependencies(string $test_entity_type, string $test_entity_uuid, array $entities, array $expected_entities, array $expected_modules) {
     /**
 * @var \Drupal\Core\Entity\EntityRepositoryInterface $repository
@@ -126,17 +131,17 @@ class MenuDependencyTest extends KernelTestBase {
       // Stand alone menu link content entity.
         'menu_link_content',
         '6e452034-9a51-42c4-8c51-eda1be63d048',
-      [
-        'menu_link_content' => [
-          [
-            'uuid' => '6e452034-9a51-42c4-8c51-eda1be63d048',
-            'title' => 'Test 1',
-            'menu_name' => 'test',
-            'link' => 'http://www.google.com',
-            'external' => TRUE,
+        [
+          'menu_link_content' => [
+            [
+              'uuid' => '6e452034-9a51-42c4-8c51-eda1be63d048',
+              'title' => 'Test 1',
+              'menu_name' => 'test',
+              'link' => 'http://www.google.com',
+              'external' => TRUE,
+            ],
           ],
         ],
-      ],
         ['38584be3-605a-47b1-8881-838e1424d0f9'],
         [
           'menu_link_content',
@@ -147,29 +152,95 @@ class MenuDependencyTest extends KernelTestBase {
       [
         'menu_link_content',
         '6e452034-9a51-42c4-8c51-eda1be63d047',
+        [
+          'menu_link_content' => [
+            [
+              'uuid' => '6e452034-9a51-42c4-8c51-eda1be63d048',
+              'title' => 'Test 1',
+              'menu_name' => 'test',
+              'link' => 'http://www.google.com',
+              'external' => TRUE,
+            ],
+            [
+              'uuid' => '6e452034-9a51-42c4-8c51-eda1be63d047',
+              'title' => 'Test 2',
+              'menu_name' => 'test',
+              'link' => 'http://www.yahoo.com',
+              'external' => TRUE,
+              'parent' => 'menu_link_content:6e452034-9a51-42c4-8c51-eda1be63d048',
+            ],
+          ],
+        ],
+        [
+          '38584be3-605a-47b1-8881-838e1424d0f9',
+          '6e452034-9a51-42c4-8c51-eda1be63d048',
+        ],
+        [
+          'menu_link_content',
+          'system',
+        ],
+      ],
+      // Parent provided by taxonomy_menu, which is not an entity.
+      [
+        'menu_link_content',
+        '6e452034-9a51-42c4-8c51-eda1be63d047',
       [
         'menu_link_content' => [
-          [
-            'uuid' => '6e452034-9a51-42c4-8c51-eda1be63d048',
-            'title' => 'Test 1',
-            'menu_name' => 'test',
-            'link' => 'http://www.google.com',
-            'external' => TRUE,
-          ],
           [
             'uuid' => '6e452034-9a51-42c4-8c51-eda1be63d047',
             'title' => 'Test 2',
             'menu_name' => 'test',
             'link' => 'http://www.yahoo.com',
             'external' => TRUE,
-            'parent' => 'menu_link_content:6e452034-9a51-42c4-8c51-eda1be63d048',
+            'parent' => 'taxonomy_menu.menu_link:taxonomy_menu.menu_link.tags.5',
           ],
         ],
       ],
+        ['38584be3-605a-47b1-8881-838e1424d0f9'],
         [
-          '38584be3-605a-47b1-8881-838e1424d0f9',
-          '6e452034-9a51-42c4-8c51-eda1be63d048',
+          'menu_link_content',
+          'system',
         ],
+      ],
+      // Parent is a static menu link with no derivative.
+      [
+        'menu_link_content',
+        '6e452034-9a51-42c4-8c51-eda1be63d047',
+      [
+        'menu_link_content' => [
+          [
+            'uuid' => '6e452034-9a51-42c4-8c51-eda1be63d047',
+            'title' => 'Test 2',
+            'menu_name' => 'test',
+            'link' => 'http://www.yahoo.com',
+            'external' => TRUE,
+            'parent' => 'system.admin_structure',
+          ],
+        ],
+      ],
+        ['38584be3-605a-47b1-8881-838e1424d0f9'],
+        [
+          'menu_link_content',
+          'system',
+        ],
+      ],
+      // Parent is a views menu link.
+      [
+        'menu_link_content',
+        '6e452034-9a51-42c4-8c51-eda1be63d047',
+      [
+        'menu_link_content' => [
+          [
+            'uuid' => '6e452034-9a51-42c4-8c51-eda1be63d047',
+            'title' => 'Test 2',
+            'menu_name' => 'test',
+            'link' => 'http://www.yahoo.com',
+            'external' => TRUE,
+            'parent' => 'views_view:views.content.page_1',
+          ],
+        ],
+      ],
+        ['38584be3-605a-47b1-8881-838e1424d0f9'],
         [
           'menu_link_content',
           'system',

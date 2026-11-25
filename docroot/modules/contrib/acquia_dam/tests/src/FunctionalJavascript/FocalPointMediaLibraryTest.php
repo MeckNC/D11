@@ -6,6 +6,8 @@ use Drupal\acquia_dam\Entity\MediaSourceField;
 use Drupal\image\Entity\ImageStyle;
 use Drupal\media\Entity\Media;
 use Drupal\Tests\ckeditor5\Traits\CKEditor5TestTrait;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Focal point element test.
@@ -14,8 +16,10 @@ use Drupal\Tests\ckeditor5\Traits\CKEditor5TestTrait;
  * @requires module crop
  * @requires module ckeditor
  *
- * @group acquia_dam_functional_javascript_integration
+ * @group acquia_dam_focal_point
  */
+#[Group('acquia_dam_focal_point')]
+#[RunTestsInSeparateProcesses]
 class FocalPointMediaLibraryTest extends AcquiaDamWebDriverTestBase {
 
   use CKEditor5TestTrait;
@@ -147,7 +151,7 @@ class FocalPointMediaLibraryTest extends AcquiaDamWebDriverTestBase {
 
     $image_properties = $media->getSource()->getMetadata($media, 'image_properties');
     $position = $crop->position();
-    $relative = $image_style_helper->absoluteToRelative(
+    $relative = $image_style_helper->absoluteToRelativeEmbed(
       $position['x'],
       $position['y'],
       $image_properties['width'],

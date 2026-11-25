@@ -7,6 +7,8 @@ namespace Drupal\Tests\acquia_dam\Functional\Drush\Commands;
 use Drupal\media\Entity\Media;
 use Drupal\Tests\BrowserTestBase;
 use Drush\TestTraits\DrushTestTrait;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests for Acquia DAM Asset Update Drush Commands.
@@ -14,8 +16,10 @@ use Drush\TestTraits\DrushTestTrait;
  * Tests the refactored Drush commands that use AssetUpdater::syncAssets()
  * for efficient batch processing of DAM assets.
  *
- * @group acquia_dam
+ * @group acquia_dam_functional
  */
+#[Group('acquia_dam_functional')]
+#[RunTestsInSeparateProcesses]
 class AcquiaDamAssetUpdateDrushCommandsTest extends BrowserTestBase {
 
   use DrushTestTrait;
@@ -120,7 +124,7 @@ class AcquiaDamAssetUpdateDrushCommandsTest extends BrowserTestBase {
    */
   public function testQueueUpdateAssetsCommandVariants(
     array $options,
-    bool $with_finalized_check
+    bool $with_finalized_check,
   ): void {
     $this->drush('acquia-dam:queue-update-assets', [], $options);
 
@@ -135,7 +139,8 @@ class AcquiaDamAssetUpdateDrushCommandsTest extends BrowserTestBase {
       $this->assertStringContainsString("=== FINALIZED VERSION CHECK ===", $output);
       $this->assertStringContainsString("Additional media queued from version check:", $output);
       $this->assertStringContainsString("TOTAL media items queued for update: 2", $output);
-    } else {
+    }
+    else {
       $this->assertStringContainsString("TOTAL media items queued for update: 1", $output);
       $this->assertStringNotContainsString("FINALIZED VERSION CHECK", $output);
     }
@@ -382,7 +387,8 @@ class AcquiaDamAssetUpdateDrushCommandsTest extends BrowserTestBase {
     $media = $media_storage->load($mid);
     $this->assertSame('acquia_dam_video_asset', $media->bundle());
 
-    // Visit the /admin/content/media page and validate the media items are actually updated to new media type.
+    // Visit the /admin/content/media page and validate the media items are
+    // actually updated to new media type.
     $this->drupalLogin($this->drupalCreateUser([
       'access media overview',
       'administer media',
@@ -392,6 +398,33 @@ class AcquiaDamAssetUpdateDrushCommandsTest extends BrowserTestBase {
     $firstRow = $this->assertSession()->elementExists('css', 'table tbody tr:first-child');
     $this->assertStringContainsString('SD-Social Promo_.mp4', $firstRow->find('css', 'td.views-field-name')->getText());
     $this->assertStringContainsString('Acquia DAM: Video', $firstRow->find('css', 'td.views-field-bundle')->getText());
+  }
+
+  /**
+   * Tests that the media name is synced with DAM after a bundle change.
+   */
+  public function testResolveAssetMediaTypeSyncsMediaName(): void {
+    // An image media item backed by a video asset.
+    $media = Media::create([
+      'bundle' => 'acquia_dam_image_asset',
+      'acquia_dam_asset_id' => [
+        'asset_id' => 'efb03f75-3c42-497b-baa9-5ec79d1f56af',
+        'version_id' => '77b3dd66-e590-4259-82db-25e7f4e62778',
+      ],
+    ]);
+    $media->save();
+    // Stale value for the field mapped from the DAM filename.
+    $media->setName('Stale name')->save();
+    $mid = $media->id();
+
+    $this->drush('acquia-dam:resolve-asset-media-type', [], ['media-type' => 'acquia_dam_image_asset']);
+    $this->assertStringContainsString("Updated media $mid from acquia_dam_image_asset to acquia_dam_video_asset", $this->getOutput());
+
+    $media_storage = \Drupal::entityTypeManager()->getStorage('media');
+    $media_storage->resetCache([$mid]);
+    $media = $media_storage->load($mid);
+    $this->assertSame('acquia_dam_video_asset', $media->bundle());
+    $this->assertSame('SD-Social Promo_.mp4', $media->getName());
   }
 
   /**
@@ -413,6 +446,76 @@ class AcquiaDamAssetUpdateDrushCommandsTest extends BrowserTestBase {
 
     $output = $this->getOutput();
     $this->assertStringContainsString("No media items found to process", $output);
+  }
+
+  /**
+   * Tests queue-update-assets targeting a specific media ID.
+   *
+   * The image media created in setUp() is on an older version than the
+   * finalized one, so targeting it queues exactly one item and bypasses the
+   * DAM date-search path.
+   */
+  public function testQueueUpdateAssetsTargetedByMediaId(): void {
+    $this->drush('acquia-dam:queue-update-assets', [], ['media_id' => '1']);
+
+    $output = $this->getOutput();
+    $this->assertStringContainsString('=== TARGETED QUEUE RESULTS ===', $output);
+    $this->assertStringContainsString('Media items checked: 1', $output);
+    $this->assertStringContainsString('Media items queued for update: 1', $output);
+    $this->assertStringContainsString('Media items already in sync: 0', $output);
+    // The DAM date-search path must be skipped.
+    $this->assertStringNotContainsString('DAM API SYNC RESULTS', $output);
+  }
+
+  /**
+   * Tests queue-update-assets targeting a specific asset ID.
+   */
+  public function testQueueUpdateAssetsTargetedByAssetId(): void {
+    $this->drush('acquia-dam:queue-update-assets', [], ['asset_id' => '56ff14de-02cd-41b5-9a73-c917eab19abf']);
+
+    $output = $this->getOutput();
+    $this->assertStringContainsString('=== TARGETED QUEUE RESULTS ===', $output);
+    $this->assertStringContainsString('Media items queued for update: 1', $output);
+  }
+
+  /**
+   * Tests update-assets targeting queues and then processes the queue.
+   */
+  public function testUpdateAssetsTargetedProcessesQueue(): void {
+    $this->drush('acquia-dam:update-assets', [], ['media_id' => '1']);
+
+    $output = $this->getOutput();
+    $this->assertStringContainsString('=== TARGETED QUEUE RESULTS ===', $output);
+    $this->assertStringContainsString('Media items queued for update: 1', $output);
+    $this->assertStringContainsString('=== PROCESSING UPDATE QUEUE ===', $output);
+    $this->assertStringContainsString('=== QUEUE PROCESSING SUMMARY ===', $output);
+    $this->assertStringContainsString('Items processed: 1', $output);
+  }
+
+  /**
+   * Tests that unknown/out-of-scope targeted IDs are reported and skipped.
+   */
+  public function testTargetedUnknownIdsWarn(): void {
+    $this->drush('acquia-dam:queue-update-assets', [], ['media_id' => '999']);
+
+    $output = $this->getOutput();
+    $this->assertStringContainsString('Media ID 999 was not found', $output);
+    $this->assertStringContainsString('Media items checked: 0', $output);
+    $this->assertStringContainsString('Media items queued for update: 0', $output);
+  }
+
+  /**
+   * Tests that --date-filter is ignored when targeting specific IDs.
+   */
+  public function testTargetedIgnoresDateFilter(): void {
+    $this->drush('acquia-dam:queue-update-assets', [], [
+      'media_id' => '1',
+      'date-filter' => 'after 01/01/2020',
+    ]);
+
+    $output = $this->getOutput();
+    $this->assertStringContainsString('--date-filter and --finalized-version are ignored', $output);
+    $this->assertStringContainsString('=== TARGETED QUEUE RESULTS ===', $output);
   }
 
   /**

@@ -4,11 +4,19 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\acquia_dam\Kernel;
 
+use Drupal\media\Entity\MediaType;
+use Drupal\media\MediaTypeInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+
 /**
  * Tests the media type resolver service.
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class MediaTypeResolverTest extends AcquiaDamKernelTestBase {
 
   /**
@@ -16,6 +24,7 @@ final class MediaTypeResolverTest extends AcquiaDamKernelTestBase {
    *
    * @dataProvider resolveMediaTypeDataProvider
    */
+  #[DataProvider('resolveMediaTypeDataProvider')]
   public function testResolve(array $asset, string $expected_source_plugin_id): void {
     // Create all media types so the resolver has the full set to pick from.
     $this->createArchiveMediaType();
@@ -99,6 +108,7 @@ final class MediaTypeResolverTest extends AcquiaDamKernelTestBase {
    *
    * @dataProvider resolveGenericFallbackDataProvider
    */
+  #[DataProvider('resolveGenericFallbackDataProvider')]
   public function testResolveGenericFallback(array $asset, string $message): void {
     $this->createGenericMediaType();
     $this->createImageMediaType(['download_assets' => TRUE]);
@@ -164,6 +174,7 @@ final class MediaTypeResolverTest extends AcquiaDamKernelTestBase {
    *
    * @see \Drupal\acquia_dam\MediaTypeResolver::resolve()
    */
+  #[DataProvider('resolveImageWithDownloadAssetsDataProvider')]
   public function testResolveImageFormatTypeWithDownloadAssetsEnabled(
     array $asset,
     bool $download_assets,
@@ -245,6 +256,133 @@ final class MediaTypeResolverTest extends AcquiaDamKernelTestBase {
       'image',
       'SVG (format_type=image, download_assets=FALSE) must resolve to image media type.',
     ];
+  }
+
+  /**
+   * Tests that getDamMediaTypes() returns only Asset-source media types.
+   *
+   * @covers ::getDamMediaTypes
+   */
+  public function testGetDamMediaTypes(): void {
+    $image_type = $this->createImageMediaType();
+    $pdf_type = $this->createPdfMediaType();
+
+    // A non-DAM media type that must be excluded from the result.
+    $non_dam_type = MediaType::create([
+      'id' => 'core_image',
+      'label' => 'Core image',
+      'source' => 'image',
+    ]);
+    $non_dam_type->save();
+
+    $sut = $this->container->get('acquia_dam.media_type_resolver');
+    $media_types = $sut->getDamMediaTypes();
+
+    // The result is keyed by media type ID with MediaTypeInterface values.
+    self::assertArrayHasKey($image_type->id(), $media_types);
+    self::assertArrayHasKey($pdf_type->id(), $media_types);
+    self::assertInstanceOf(MediaTypeInterface::class, $media_types[$image_type->id()]);
+
+    // Media types that do not use the DAM Asset source are excluded.
+    self::assertArrayNotHasKey($non_dam_type->id(), $media_types);
+    self::assertCount(2, $media_types);
+  }
+
+  /**
+   * Tests getDamMediaTypes() with a valid, unknown, and no filter.
+   *
+   * @dataProvider getMediaTypesFilterDataProvider
+   *
+   * @covers ::getDamMediaTypes
+   */
+  #[DataProvider('getMediaTypesFilterDataProvider')]
+  public function testGetDamMediaTypesFilter(?string $filter_type, bool $expect_pdf, int $expect_count): void {
+    $image_type = $this->createImageMediaType();
+    $pdf_type = $this->createPdfMediaType();
+
+    $filter = $filter_type === 'image' ? $image_type->id() : $filter_type;
+
+    $sut = $this->container->get('acquia_dam.media_type_resolver');
+    $media_types = $sut->getDamMediaTypes($filter);
+
+    self::assertArrayHasKey($image_type->id(), $media_types, 'Image type should always be present.');
+    $expect_pdf
+      ? self::assertArrayHasKey($pdf_type->id(), $media_types, 'PDF type should be in the result.')
+      : self::assertArrayNotHasKey($pdf_type->id(), $media_types, 'PDF type should NOT be in the result.');
+    self::assertCount($expect_count, $media_types);
+  }
+
+  /**
+   * Data provider for testGetDamMediaTypesFilter.
+   */
+  public static function getMediaTypesFilterDataProvider(): array {
+    return [
+      'no filter → all DAM media types returned' => [
+        'filter_type' => NULL,
+        'expect_pdf' => TRUE,
+        'expect_count' => 2,
+      ],
+      'valid image-type filter → only that type returned' => [
+        'filter_type' => 'image',
+        'expect_pdf' => FALSE,
+        'expect_count' => 1,
+      ],
+      'unknown filter → falls back to all types' => [
+        'filter_type' => 'nonexistent_type_id',
+        'expect_pdf' => TRUE,
+        'expect_count' => 2,
+      ],
+    ];
+  }
+
+  /**
+   * Tests that getDamMediaTypeIds() returns only DAM media type IDs.
+   *
+   * @covers ::getDamMediaTypeIds
+   */
+  public function testGetDamMediaTypeIds(): void {
+    $image_type = $this->createImageMediaType();
+    $pdf_type = $this->createPdfMediaType();
+
+    // A non-DAM media type that must be excluded from the result.
+    $non_dam_type = MediaType::create([
+      'id' => 'core_image',
+      'label' => 'Core image',
+      'source' => 'image',
+    ]);
+    $non_dam_type->save();
+
+    $sut = $this->container->get('acquia_dam.media_type_resolver');
+    $ids = $sut->getDamMediaTypeIds();
+
+    self::assertContains($image_type->id(), $ids);
+    self::assertContains($pdf_type->id(), $ids);
+    self::assertNotContains($non_dam_type->id(), $ids);
+    self::assertCount(2, $ids);
+  }
+
+  /**
+   * Tests getDamMediaTypeIds() with a valid, unknown, and no filter.
+   *
+   * @dataProvider getMediaTypesFilterDataProvider
+   *
+   * @covers ::getDamMediaTypeIds
+   */
+  #[DataProvider('getMediaTypesFilterDataProvider')]
+  public function testGetDamMediaTypeIdsFilter(?string $filter_type, bool $expect_pdf, int $expect_count): void {
+    $image_type = $this->createImageMediaType();
+    $pdf_type = $this->createPdfMediaType();
+
+    $filter = $filter_type === 'image' ? $image_type->id() : $filter_type;
+
+    $sut = $this->container->get('acquia_dam.media_type_resolver');
+    $ids = $sut->getDamMediaTypeIds($filter);
+
+    self::assertContains($image_type->id(), $ids, 'Image type should always be present.');
+    $expect_pdf
+      ? self::assertContains($pdf_type->id(), $ids, 'PDF type should be in the result.')
+      : self::assertNotContains($pdf_type->id(), $ids, 'PDF type should NOT be in the result.');
+    self::assertCount($expect_count, $ids);
   }
 
 }

@@ -14,7 +14,7 @@ function js_cookie_library_info_alter(array &$libraries, $extension) {
   }
 
   // Handle CDN.
-  foreach ($libraries as $library_name => &$library) {
+  foreach ($libraries as &$library) {
     if (isset($library['directory']) && !file_exists(DRUPAL_ROOT . $library['directory'])) {
       if (isset($library['cdn']['js'])) {
         $library['js'] = $library['cdn']['js'];

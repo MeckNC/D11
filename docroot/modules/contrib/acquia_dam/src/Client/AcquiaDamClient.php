@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Drupal\acquia_dam\Client;
 
 use Drupal\acquia_dam\Exception\DamClientException;
-use Drupal\acquia_dam\Exception\DamConnectException;
-use Drupal\acquia_dam\Exception\DamServerException;
+use Drupal\acquia_dam\Exception\DamExceptionHandler;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Component\Serialization\Json;
 use Drupal\Core\Cache\CacheBackendInterface;
@@ -16,7 +15,6 @@ use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
-use GuzzleHttp\Exception\ConnectException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerInterface;
 
@@ -74,7 +72,6 @@ class AcquiaDamClient extends Client {
    *
    * @var string
    *   The expand parameters.
-   *
    */
   protected string $expand = 'asset_properties,embeds,file_properties,metadata,metadata_info,metadata_vocabulary,security,thumbnails';
 
@@ -99,6 +96,13 @@ class AcquiaDamClient extends Client {
   protected $domain;
 
   /**
+   * The DAM exception handler.
+   *
+   * @var \Drupal\acquia_dam\Exception\DamExceptionHandler
+   */
+  protected $exceptionHandler;
+
+  /**
    * Constructs a new Client object.
    *
    * @param \Drupal\Core\Cache\CacheBackendInterface $cache_backend
@@ -115,16 +119,19 @@ class AcquiaDamClient extends Client {
    *   The messenger service.
    * @param \Drupal\Core\Datetime\DateFormatterInterface $dateFormatter
    *   The date formatter service.
+   * @param \Drupal\acquia_dam\Exception\DamExceptionHandler $exceptionHandler
+   *   The DAM exception handler service.
    * @param string|null $domain
    *   The DAM domain.
    */
-  public function __construct(CacheBackendInterface $cache_backend, TimeInterface $time, ImmutableConfig $acquiaDamConfig, array $config, LoggerInterface $loggerChannel, MessengerInterface $messenger, DateFormatterInterface $dateFormatter, ?string $domain = null) {
+  public function __construct(CacheBackendInterface $cache_backend, TimeInterface $time, ImmutableConfig $acquiaDamConfig, array $config, LoggerInterface $loggerChannel, MessengerInterface $messenger, DateFormatterInterface $dateFormatter, DamExceptionHandler $exceptionHandler, ?string $domain = NULL) {
     $this->cacheBackend = $cache_backend;
     $this->time = $time;
     $this->acquiaDamConfig = $acquiaDamConfig;
     $this->damLoggerChannel = $loggerChannel;
     $this->messenger = $messenger;
     $this->dateFormatter = $dateFormatter;
+    $this->exceptionHandler = $exceptionHandler;
     $this->domain = $domain ?? $this->acquiaDamConfig->get('domain');
 
     parent::__construct($config);
@@ -179,12 +186,16 @@ class AcquiaDamClient extends Client {
         'expand' => implode(',', $expand),
         'include_deleted' => $include_deleted ? 'true' : 'false',
         'scroll' => $scroll ? 'true' : 'false',
+        // Always request natural language search results. Accounts without NLS
+        // enabled silently ignore this parameter, so it is safe to send
+        // unconditionally.
+        'include_natural_language_results' => 'true',
       ]);
       $response = $this->get('/v2/assets/search?' . $query);
       $data = (string) $response->getBody();
     }
     catch (\Exception $e) {
-      $this->throwDamException($e);
+      $this->exceptionHandler->handle($e);
     }
 
     return Json::decode($data);
@@ -234,10 +245,14 @@ class AcquiaDamClient extends Client {
         'limit' => $limit,
         'expand' => implode(',', $expand),
         'include_deleted' => $include_deleted ? 'true' : 'false',
+        // Mirror the initial search request so scroll continuation pages
+        // return the same natural language results and pagination
+        // context is preserved.
+        'include_natural_language_results' => 'true',
       ];
       // Only include query when provided; the API accepts it being absent on
-      // pure scroll-by-id requests but requires it to restore sort/limit context
-      // when those fields would otherwise default to null.
+      // pure scroll-by-id requests but requires it to restore sort/limit
+      // context when those fields would otherwise default to null.
       if ($query !== '') {
         $params['query'] = $query;
       }
@@ -245,7 +260,7 @@ class AcquiaDamClient extends Client {
       $data = (string) $response->getBody();
     }
     catch (\Exception $e) {
-      $this->throwDamException($e);
+      $this->exceptionHandler->handle($e);
     }
 
     return Json::decode($data);
@@ -300,7 +315,8 @@ class AcquiaDamClient extends Client {
     while (!empty($response['scroll_id'])) {
       // Pass the original query parameters so the API restores sort, limit,
       // expand and include_deleted context — without them those fields default
-      // to null and the response returns empty items, silently ending pagination.
+      // to null and the response returns empty items,
+      // silently ending pagination.
       $response = $this->searchWithScroll(
         $response['scroll_id'],
         $query,
@@ -359,7 +375,7 @@ class AcquiaDamClient extends Client {
         // If the asset is not found, return an empty array.
         return [];
       }
-      $this->throwDamException($e);
+      $this->exceptionHandler->handle($e);
     }
 
     assert($response instanceof ResponseInterface);
@@ -392,7 +408,7 @@ class AcquiaDamClient extends Client {
       $response = $this->get('/v2/assets/' . $asset_id . '/versions');
     }
     catch (\Exception $e) {
-      $this->throwDamException($e);
+      $this->exceptionHandler->handle($e);
     }
 
     assert($response instanceof ResponseInterface);
@@ -414,19 +430,19 @@ class AcquiaDamClient extends Client {
    * @throws \Drupal\acquia_dam\Exception\DamServerException
    * @throws \Drupal\acquia_dam\Exception\DamConnectException
    *
-   * @deprecated in acquia_dam:1.0.14 and is removed from acquia_dam:1.2.0.
+   * @deprecated in acquia_dam:1.0.14 and is removed from acquia_dam:2.0.0.
    * The getAssetVersionList method of V1 API will be removed, we recommend
    * using the getAssetVersions method instead with V2 API.
    * @see https://www.drupal.org/project/acquia_dam/issues/3462318
    */
   public function getAssetVersionList(string $id): array {
-    @trigger_error('AcquiaDamClient::getAssetVersionList() is deprecated in acquia_dam:1.0.14 and is removed from acquia_dam:1.2.0. The getAssetVersionList method of V1 API will be removed, we recommend using the getAssetLatestVersion method instead with V2 API. See https://www.drupal.org/project/acquia_dam/issues/3462318', E_USER_DEPRECATED);
+    @trigger_error('AcquiaDamClient::getAssetVersionList() is deprecated in acquia_dam:1.0.14 and is removed from acquia_dam:2.0.0. The getAssetVersionList method of V1 API will be removed, we recommend using the getAssetLatestVersion method instead with V2 API. See https://www.drupal.org/project/acquia_dam/issues/3462318', E_USER_DEPRECATED);
     try {
       $response = $this->get("https://$this->domain/api/rest/asset/uuid/$id/assetversions");
       $data = (string) $response->getBody();
     }
     catch (\Exception $e) {
-      $this->throwDamException($e);
+      $this->exceptionHandler->handle($e);
     }
 
     return Json::decode($data);
@@ -447,14 +463,14 @@ class AcquiaDamClient extends Client {
    * @throws \Drupal\acquia_dam\Exception\DamConnectException
    * @throws \Drupal\acquia_dam\Exception\DamServerException
    *
-   * @deprecated in acquia_dam:1.1.15 and is removed from acquia_dam:1.2.0.
+   * @deprecated in acquia_dam:1.1.15 and is removed from acquia_dam:2.0.0.
    *   Use scrollSearch() with a 'cat:($category_name) $filters' query instead,
    *   which lazily yields one page at a time and avoids loading all results
    *   into memory at once.
-   * @see \Drupal\acquia_dam\Client\AcquiaDamClient::scrollSearch()
+   * @see https://www.drupal.org/project/acquia_dam/issues/3620012
    */
   public function getAssetsInCategory(string $category_uuid, string $filters = ''): array {
-    @trigger_error('AcquiaDamClient::getAssetsInCategory() is deprecated in acquia_dam:1.1.15 and is removed from acquia_dam:1.2.0. Use scrollSearch() with a cat:($category_name) query instead. See \Drupal\acquia_dam\Client\AcquiaDamClient::scrollSearch()', E_USER_DEPRECATED);
+    @trigger_error('AcquiaDamClient::getAssetsInCategory() is deprecated in acquia_dam:1.1.15 and is removed from acquia_dam:2.0.0. Use scrollSearch() with a cat:($category_name) query instead. See https://www.drupal.org/project/acquia_dam/issues/3620012', E_USER_DEPRECATED);
     $category_name = $this->convertCategoryUuidToName($category_uuid);
     $query = trim("cat:($category_name) $filters");
     $all_items = [];
@@ -479,14 +495,14 @@ class AcquiaDamClient extends Client {
    * @throws \Drupal\acquia_dam\Exception\DamConnectException
    * @throws \Drupal\acquia_dam\Exception\DamServerException
    *
-   * @deprecated in acquia_dam:1.1.15 and is removed from acquia_dam:1.2.0.
+   * @deprecated in acquia_dam:1.1.15 and is removed from acquia_dam:2.0.0.
    *   Use scrollSearch() with an 'assetgroup:($asset_group_name) $filters'
    *   query instead, which lazily yields one page at a time and avoids loading
    *   all results into memory at once.
-   * @see \Drupal\acquia_dam\Client\AcquiaDamClient::scrollSearch()
+   * @see https://www.drupal.org/project/acquia_dam/issues/3620012
    */
   public function getAssetsInAssetGroup(string $asset_group_uuid, string $filters = ''): array {
-    @trigger_error('AcquiaDamClient::getAssetsInAssetGroup() is deprecated in acquia_dam:1.1.15 and is removed from acquia_dam:1.2.0. Use scrollSearch() with an assetgroup:($asset_group_name) query instead. See \Drupal\acquia_dam\Client\AcquiaDamClient::scrollSearch()', E_USER_DEPRECATED);
+    @trigger_error('AcquiaDamClient::getAssetsInAssetGroup() is deprecated in acquia_dam:1.1.15 and is removed from acquia_dam:2.0.0. Use scrollSearch() with an assetgroup:($asset_group_name) query instead. See https://www.drupal.org/project/acquia_dam/issues/3620012', E_USER_DEPRECATED);
     $asset_group_name = $this->convertAssetGroupUuidToName($asset_group_uuid);
 
     return $this->search("assetgroup:($asset_group_name) $filters");
@@ -525,7 +541,7 @@ class AcquiaDamClient extends Client {
       $data = (string) $response->getBody();
     }
     catch (\Exception $e) {
-      $this->throwDamException($e);
+      $this->exceptionHandler->handle($e);
     }
 
     return Json::decode($data);
@@ -547,7 +563,7 @@ class AcquiaDamClient extends Client {
       $this->request('DELETE', "https://$this->domain/api/rest/integrationlink/$intlink_uuid");
     }
     catch (\Exception $e) {
-      $this->throwDamException($e);
+      $this->exceptionHandler->handle($e);
     }
   }
 
@@ -564,21 +580,21 @@ class AcquiaDamClient extends Client {
    * @throws \Drupal\acquia_dam\Exception\DamServerException
    * @throws \Drupal\acquia_dam\Exception\DamConnectException
    *
-   * @deprecated in acquia_dam:1.1.14 and is removed from acquia_dam:1.2.0. Use
+   * @deprecated in acquia_dam:1.1.14 and is removed from acquia_dam:2.0.0. Use
    *   \Drupal\acquia_dam\Client\AcquiaDamClient::getDisplayKeysV1() instead,
    *   which fetches metadata field definitions from the V1 API and
    *   normalises the response to the same shape.
    *
-   * @see \Drupal\acquia_dam\Client\AcquiaDamClient::getDisplayKeysV1()
+   * @see https://www.drupal.org/project/acquia_dam/issues/3583808
    */
   public function getDisplayKeys(string $field_types): ?array {
-    @trigger_error(__CLASS__ . '::' . __FUNCTION__ . '() is deprecated in acquia_dam:1.1.14 and is removed from acquia_dam:1.2.0. Use ' . __CLASS__ . '::getDisplayKeysV1() instead. See https://www.drupal.org/project/acquia_dam/issues/3583808.', E_USER_DEPRECATED);
+    @trigger_error(__CLASS__ . '::' . __FUNCTION__ . '() is deprecated in acquia_dam:1.1.14 and is removed from acquia_dam:2.0.0. Use ' . __CLASS__ . '::getDisplayKeysV1() instead. See https://www.drupal.org/project/acquia_dam/issues/3583808', E_USER_DEPRECATED);
     try {
       $response = $this->get('/v2/metadata/fields/viewable?field_types=' . $field_types);
       $data = (string) $response->getBody();
     }
     catch (\Exception $e) {
-      $this->throwDamException($e);
+      $this->exceptionHandler->handle($e);
     }
 
     return Json::decode($data);
@@ -607,7 +623,7 @@ class AcquiaDamClient extends Client {
       $data = Json::decode((string) $response->getBody());
     }
     catch (\Exception $e) {
-      $this->throwDamException($e);
+      $this->exceptionHandler->handle($e);
     }
 
     return $this->normalizeV1MetadataResponse($data ?? []);
@@ -680,7 +696,7 @@ class AcquiaDamClient extends Client {
       $data = (string) $response->getBody();
     }
     catch (\Exception $e) {
-      $this->throwDamException($e);
+      $this->exceptionHandler->handle($e);
     }
 
     return Json::decode($data);
@@ -706,7 +722,7 @@ class AcquiaDamClient extends Client {
       $data = (string) $response->getBody();
     }
     catch (\Exception $e) {
-      $this->throwDamException($e);
+      $this->exceptionHandler->handle($e);
     }
 
     return Json::decode($data);
@@ -729,7 +745,7 @@ class AcquiaDamClient extends Client {
       $data = (string) $response->getBody();
     }
     catch (\Exception $e) {
-      $this->throwDamException($e);
+      $this->exceptionHandler->handle($e);
     }
 
     return Json::decode($data);
@@ -751,7 +767,7 @@ class AcquiaDamClient extends Client {
   public function convertCategoryNameToUuid(string $name, bool $all_data = FALSE): string|array|null {
     $all_categories = $this->getCategories();
 
-    return $this->convertNameToUuid('category', $all_categories, $name, $all_data = FALSE);
+    return $this->convertNameToUuid('category', $all_categories, $name, $all_data);
   }
 
   /**
@@ -806,7 +822,7 @@ class AcquiaDamClient extends Client {
       }
 
       // Return the identifier or null if not available.
-      return $data[$this->sourceMapping[$source]] ?? null;
+      return $data[$this->sourceMapping[$source]] ?? NULL;
     }
 
     return NULL;
@@ -845,6 +861,10 @@ class AcquiaDamClient extends Client {
   /**
    * Converts a asset group UUID to its corresponding name.
    *
+   * @param string $source
+   *   The source type.
+   * @param array $list
+   *   The list of asset group or category.
    * @param string $uuid
    *   UUID of the asset group in Widen.
    *
@@ -870,7 +890,8 @@ class AcquiaDamClient extends Client {
    *   Type of collections to fetch (e.g., 'global').
    *
    * @return array
-   *   List of collections with key 'items' or an empty array if an error occurs.
+   *   List of collections with key 'items' or an empty array if an
+   *   error occurs.
    *
    * @throws \Drupal\acquia_dam\Exception\DamClientException
    * @throws \Drupal\acquia_dam\Exception\DamServerException
@@ -896,46 +917,11 @@ class AcquiaDamClient extends Client {
       $collections = Json::decode($data);
     }
     catch (\Exception $e) {
-      $this->throwDamException($e);
+      $this->exceptionHandler->handle($e);
     }
 
     // Return the results or the default value if null.
     return $collections ?? $default_result;
-  }
-
-  /**
-   * Throws specific exception.
-   *
-   * @param \Exception $exception
-   *   Exception that occurred during request.
-   *
-   * @throws \Drupal\acquia_dam\Exception\DamClientException
-   * @throws \Drupal\acquia_dam\Exception\DamConnectException
-   * @throws \Drupal\acquia_dam\Exception\DamServerException
-   */
-  protected function throwDamException(\Exception $exception): void {
-    $this->damLoggerChannel->error($exception->getMessage());
-
-    if ($exception instanceof ClientException) {
-      $response = $exception->getResponse();
-      $status = $response->getStatusCode();
-      $message = "API responded with status: $status. If the issue persist contact the site admin. Error message: {$exception->getMessage()}";
-
-      if ($status === 401) {
-        $message = 'Unable to finish request due to authorization errors. If the issue persist contact the site admin.';
-      }
-      if ($status === 408) {
-        $message = 'Request timed out while trying to connect DAM API. If the issue persist contact the site admin.';
-      }
-
-      throw new DamClientException($message, $status, $exception);
-    }
-
-    if ($exception instanceof ConnectException) {
-      throw new DamConnectException('Unable to complete network request.', $exception->getCode(), $exception);
-    }
-
-    throw new DamServerException($exception->getMessage(), $exception->getCode(), $exception);
   }
 
   /**
@@ -1010,10 +996,6 @@ class AcquiaDamClient extends Client {
    *
    * @return string|null
    *   The username of the authenticated user, or null if not available.
-   *
-   * @throws \Drupal\acquia_dam\Exception\DamClientException
-   * @throws \Drupal\acquia_dam\Exception\DamServerException
-   * @throws \Drupal\acquia_dam\Exception\DamConnectException
    */
   public function getUser(): ?string {
     try {
@@ -1021,11 +1003,25 @@ class AcquiaDamClient extends Client {
       $data = (string) $response->getBody();
     }
     catch (\Exception $e) {
-      return null;
+      return NULL;
     }
 
     $user_data = Json::decode($data);
     return $user_data['username'] ?? NULL;
+  }
+
+  /**
+   * Checks if the current site token is valid.
+   *
+   * Validates the token by attempting to fetch the authenticated user from DAM.
+   * This is a more reliable check than just verifying a token exists in config,
+   * as it confirms the token can actually authenticate API requests.
+   *
+   * @return bool
+   *   TRUE if the token is valid and can authenticate, FALSE otherwise.
+   */
+  public function isTokenValid(): bool {
+    return $this->getUser() !== NULL;
   }
 
   /**
@@ -1071,6 +1067,33 @@ class AcquiaDamClient extends Client {
     // Release date is before tomorrow and the expiration date is later or
     // empty.
     return "rd:([before $tomorrow]) AND ed:((isEmpty) OR [after $today])";
+  }
+
+  /**
+   * Fetches upload profile list.
+   *
+   * @return array|null
+   *   List of the upload profiles or NULL if no profiles are available.
+   *
+   * @throws \Drupal\acquia_dam\Exception\DamClientException
+   * @throws \Drupal\acquia_dam\Exception\DamServerException
+   * @throws \Drupal\acquia_dam\Exception\DamConnectException
+   */
+  public function getUploadProfileList(): ?array {
+    $profiles = [];
+    try {
+      $response = $this->get('/v2/uploads/profiles');
+      $data = (string) $response->getBody();
+      $data = Json::decode($data, TRUE);
+      foreach ($data as $profile) {
+        $profiles[$profile['name']] = $profile['name'];
+      }
+    }
+    catch (\Exception $e) {
+      $this->throwDamException($e);
+    }
+
+    return $profiles;
   }
 
 }

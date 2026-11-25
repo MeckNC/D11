@@ -11,12 +11,16 @@ use Drupal\file\FileInterface;
 use Drupal\media\Entity\Media;
 use Drupal\media\Entity\MediaType;
 use Drupal\media\MediaInterface;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Media integration tests.
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class MediaIntegrationTest extends AcquiaDamKernelTestBase {
 
   /**
@@ -79,7 +83,7 @@ final class MediaIntegrationTest extends AcquiaDamKernelTestBase {
     self::assertEquals('0324b0b2-5293-4aa0-b0aa-c85b003395e2', $media->get('acquia_dam_asset_id')->asset_id);
     self::assertEquals('8a1ouvfchk', $media->get('acquia_dam_asset_id')->external_id);
     self::assertEquals(
-      'public://acquia_dam_thumbnails/0324b0b2-5293-4aa0-b0aa-c85b003395e2/bd7a95eb-17a4-48b6-88cf-5443739e3683.png',
+      'public://acquia_dam_thumbnails/0324b0b2-5293-4aa0-b0aa-c85b003395e2/explorer-owners-manual.png',
       $media_type->getSource()->getMetadata($media, 'thumbnail_uri')
     );
     self::assertFileExists($media_type->getSource()->getMetadata($media, 'thumbnail_uri'));
@@ -146,7 +150,7 @@ final class MediaIntegrationTest extends AcquiaDamKernelTestBase {
     $thumbnail = $media->get('thumbnail')->entity;
     self::assertInstanceOf(FileInterface::class, $thumbnail);
     self::assertEquals(
-      'public://acquia_dam_thumbnails/efb03f75-3c42-497b-baa9-5ec79d1f56af/4f656c07-6a08-47b3-9403-16082d2fcda3.png',
+      'public://acquia_dam_thumbnails/efb03f75-3c42-497b-baa9-5ec79d1f56af/sd-social-promo_.png',
       $thumbnail->getFileUri()
     );
     $revision_id = $media->getRevisionId();
@@ -159,7 +163,7 @@ final class MediaIntegrationTest extends AcquiaDamKernelTestBase {
     $thumbnail = $media->get('thumbnail')->entity;
     self::assertInstanceOf(FileInterface::class, $thumbnail);
     self::assertEquals(
-      'public://acquia_dam_thumbnails/efb03f75-3c42-497b-baa9-5ec79d1f56af/4f656c07-6a08-47b3-9403-16082d2fcda3.png',
+      'public://acquia_dam_thumbnails/efb03f75-3c42-497b-baa9-5ec79d1f56af/sd-social-promo_.png',
       $thumbnail->getFileUri()
     );
 
@@ -167,7 +171,7 @@ final class MediaIntegrationTest extends AcquiaDamKernelTestBase {
     $media_revision = $media_storage->loadRevision($revision_id);
     assert($media_revision instanceof MediaInterface);
     self::assertEquals(
-      'public://acquia_dam_thumbnails/efb03f75-3c42-497b-baa9-5ec79d1f56af/4f656c07-6a08-47b3-9403-16082d2fcda3.png',
+      'public://acquia_dam_thumbnails/efb03f75-3c42-497b-baa9-5ec79d1f56af/sd-social-promo_.png',
       $media_revision->get('thumbnail')->entity->getFileUri()
     );
   }
@@ -204,6 +208,7 @@ final class MediaIntegrationTest extends AcquiaDamKernelTestBase {
    * Data provider for testAssetFileDownloadPdf.
    *
    * @return array<string, array{string}>
+   *   The array of schemes.
    */
   public static function pdfUriSchemeProvider(): array {
     return [
@@ -213,9 +218,10 @@ final class MediaIntegrationTest extends AcquiaDamKernelTestBase {
   }
 
   /**
-   * Tests that a PDF asset binary is downloaded and that LocalFileUrlGenerator
-   * appends (public) or omits (private) the ?changed= query param.
+   * Tests that a PDF asset binary is downloaded.
    *
+   * Tests that a PDF asset binary is downloaded and that LocalFileUrlGenerator
+   *  appends (public) or omits (private) the ?changed= query param.
    * Covers the non-image (acquia_dam_managed_file) branch of
    * AssetFileEntityHelper::getFieldName(), which differs from the image test.
    *
@@ -250,6 +256,13 @@ final class MediaIntegrationTest extends AcquiaDamKernelTestBase {
 
     $file_entity = $media_entity->get('acquia_dam_managed_file')->entity;
     self::assertInstanceOf(FileInterface::class, $file_entity);
+
+    // No description mapping is configured, so the file description falls back
+    // to the DAM 'description' metadata (backward-compatible behaviour).
+    self::assertSame(
+      'Owners manual for all Explorer Bicycles, Clorox. Shaboopie',
+      $media_entity->get('acquia_dam_managed_file')->first()->description
+    );
 
     $file_uri = $file_entity->getFileUri();
 

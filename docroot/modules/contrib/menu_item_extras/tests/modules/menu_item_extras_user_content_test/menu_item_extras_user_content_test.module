@@ -1,0 +1,32 @@
+<?php
+
+/**
+ * @file
+ * Adds menu link content that varies by the required cache contexts.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Entity\EntityInterface;
+
+/**
+ * Implements hook_ENTITY_TYPE_view() for menu_link_content entities.
+ *
+ * The markup is the resolved value of each cache context core requires of
+ * anything it render caches, so changing one of them must change the output.
+ *
+ * See renderer.config.required_cache_contexts in core.services.yml.
+ */
+function menu_item_extras_user_content_test_menu_link_content_view(array &$build, EntityInterface $entity, EntityViewDisplayInterface $display, string $view_mode): void {
+  $build['required_contexts'] = [
+    '#markup' => implode(' ', [
+      \Drupal::service('cache_context.languages')->getContext('language_interface'),
+      \Drupal::service('cache_context.theme')->getContext(),
+      \Drupal::service('cache_context.user.permissions')->getContext(),
+    ]),
+    '#cache' => [
+      'contexts' => ['languages:language_interface', 'theme', 'user.permissions'],
+    ],
+  ];
+}

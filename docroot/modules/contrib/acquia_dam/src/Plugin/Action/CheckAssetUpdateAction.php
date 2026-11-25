@@ -7,8 +7,10 @@ namespace Drupal\acquia_dam\Plugin\Action;
 use Drupal\acquia_dam\AssetUpdateChecker;
 use Drupal\acquia_dam\Plugin\media\Source\Asset;
 use Drupal\Core\Action\ActionBase;
+use Drupal\Core\Action\Attribute\Action;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\TempStore\PrivateTempStoreFactory;
 use Drupal\media\MediaInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -22,6 +24,11 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *    type = "media"
  *  )
  */
+#[Action(
+  id: "asset_update_check_action",
+  label: new TranslatableMarkup("Check for asset update"),
+  type: "media"
+)]
 class CheckAssetUpdateAction extends ActionBase implements ContainerFactoryPluginInterface {
 
   /**
@@ -67,7 +74,7 @@ class CheckAssetUpdateAction extends ActionBase implements ContainerFactoryPlugi
     mixed $plugin_definition,
     PrivateTempStoreFactory $temp_store_factory,
     AccountInterface $current_user,
-    AssetUpdateChecker $asset_update_checker
+    AssetUpdateChecker $asset_update_checker,
   ) {
     $this->currentUser = $current_user;
     $this->tempStoreFactory = $temp_store_factory;
@@ -93,7 +100,7 @@ class CheckAssetUpdateAction extends ActionBase implements ContainerFactoryPlugi
   /**
    * {@inheritDoc}
    */
-  public function execute($media_item = NULL) {
+  public function execute($media_item = NULL, ?object $object = NULL) {
     if ($media_item !== NULL) {
       if ($media_item->getSource() instanceof Asset) {
         $this->assetUpdateChecker->checkAssets($media_item, (int) $this->currentUser->id());

@@ -25,7 +25,7 @@ class ConfigImportSubscriber implements EventSubscriberInterface {
   protected $assetRepository;
 
   /**
-   * Entity Type Manager
+   * Entity Type Manager.
    *
    * @var \Drupal\Core\Entity\EntityTypeManagerInterface
    */

@@ -91,7 +91,7 @@ class RecipientTypePluginsTest extends KernelTestBase {
     $workflow = $this->createEditorialWorkflow();
     $this->addEntityTypeAndBundleToWorkflow($workflow, 'node', 'test');
     $this->setUpEmailFieldForNodeBundle();
-    $this->createEntityReferenceField('node', 'test', 'field_approver', 'Approver', 'user');
+    $this->createEntityReferenceField('node', 'test', 'field_approver', 'Approver', 'user', cardinality: 2);
     Role::create(['id' => 'editor', 'label' => 'editor'])->save();
     $editor = $this->createUser(['use editorial transition publish']);
     $editor->setEmail('editor@example.com');
@@ -221,12 +221,16 @@ class RecipientTypePluginsTest extends KernelTestBase {
       $this->assertEquals($expectedDependencies, $dependencies);
     }
 
+    $blocked_user = $this->createUser(values: ['status' => 0]);
     $node = Node::create([
       'title' => 'test',
       'uid' => $this->author->id(),
       'type' => 'test',
       'field_email' => 'random@example.com',
-      'field_approver' => $this->approver->id(),
+      'field_approver' => [
+        ['target_id' => $this->approver->id()],
+        ['target_id' => $blocked_user->id()],
+      ],
       'revision_uid' => $this->lastAuthor->id(),
       'moderation_state' => 'draft',
     ]);

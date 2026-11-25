@@ -5,11 +5,15 @@
  * Import assets from Acquia DAM.
  */
 
+use Drupal\acquiadam_asset_import\Hook\AssetImportHooks;
+use Drupal\Core\Hook\Attribute\LegacyHook;
+
 /**
  * Implements hook_cron().
  *
  * Add assets to queue from Acquia DAM.
  */
+#[LegacyHook]
 function acquiadam_asset_import_cron() {
-  \Drupal::service('acquiadam_asset_import.asset_queue')->addAssetsToQueue();
+  \Drupal::service(AssetImportHooks::class)->addAssetsToQueue();
 }

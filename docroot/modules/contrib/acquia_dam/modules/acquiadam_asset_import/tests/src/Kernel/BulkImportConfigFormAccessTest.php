@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Drupal\Tests\acquiadam_asset_import\Kernel;
 
 use Drupal\Tests\acquia_dam\Kernel\AcquiaDamKernelTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests config form access.
@@ -13,6 +15,8 @@ use Drupal\Tests\acquia_dam\Kernel\AcquiaDamKernelTestBase;
  *
  * @group acquiadam_asset_import
  */
+#[Group('acquiadam_asset_import')]
+#[RunTestsInSeparateProcesses]
 final class BulkImportConfigFormAccessTest extends AcquiaDamKernelTestBase {
 
   /**

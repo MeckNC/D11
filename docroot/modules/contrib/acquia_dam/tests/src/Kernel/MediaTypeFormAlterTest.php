@@ -6,6 +6,7 @@ namespace Drupal\Tests\acquia_dam\Kernel;
 
 use Drupal\acquia_dam\Form\MediaTypeFormAlter;
 use Drupal\Core\Form\FormState;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\media\Entity\Media;
 use Drupal\media\MediaTypeForm;
@@ -15,6 +16,7 @@ use Drupal\media\MediaTypeForm;
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
 #[RunTestsInSeparateProcesses]
 class MediaTypeFormAlterTest extends AcquiaDamKernelTestBase {
 

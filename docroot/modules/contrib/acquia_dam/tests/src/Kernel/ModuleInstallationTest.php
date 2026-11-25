@@ -6,12 +6,16 @@ namespace Drupal\Tests\acquia_dam\Kernel;
 
 use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\media\Entity\MediaType;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests compatibility with module installation.
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class ModuleInstallationTest extends AcquiaDamKernelTestBase {
 
   /**

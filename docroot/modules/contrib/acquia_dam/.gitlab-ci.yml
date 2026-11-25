@@ -13,6 +13,8 @@ include:
 # would cause test failures on unsupported core versions.
 ################################################################################
 .composer-base:
+  variables:
+    _COMPOSER_YARN_INSTALL: '0'
   before_script:
     - |
       # Remove drupal/canvas from all other jobs.
@@ -63,10 +65,14 @@ phpunit-drupal-core-9:
       - _PHPUNIT_TESTGROUPS:
         - acquia_dam_unit
         - acquia_dam_kernel
+        - acquia_dam_functional
         - acquia_dam_functional_javascript
         - acquia_dam_functional_javascript_integration
         - acquiadam_asset_import
         - acquia_dam_integration_links
+        - acquia_dam_webhooks
+        - acquia_dam_focal_point
+        - acquia_dam_migration_tools
   variables:
     _TARGET_PHP_IMAGE_VARIANT: "apache"
 
@@ -80,10 +86,10 @@ variables:
   OPT_IN_TEST_NEXT_MINOR: 1
   OPT_IN_TEST_NEXT_MAJOR: 1
 
-# composer-lint: {allow_failure: false}
+composer-lint: {allow_failure: false}
 # eslint: {allow_failure: true}
 # cspell: {allow_failure: true}
-# phpcs: {allow_failure: false}
+phpcs: {allow_failure: false}
 #phpstan: {allow_failure: true}
 #phpstan (next minor): {allow_failure: true}
 #phpstan (next major): {allow_failure: true}
@@ -108,9 +114,13 @@ phpunit:
       - _PHPUNIT_TESTGROUPS:
         - acquia_dam_unit
         - acquia_dam_kernel
+        - acquia_dam_functional
         - acquia_dam_functional_javascript
         - acquia_dam_functional_javascript_integration
         - acquia_dam_functional_javascript_media_library_integration
         - acquia_dam_functional_javascript_media_library
         - acquiadam_asset_import
         - acquia_dam_integration_links
+        - acquia_dam_webhooks
+        - acquia_dam_focal_point
+        - acquia_dam_migration_tools

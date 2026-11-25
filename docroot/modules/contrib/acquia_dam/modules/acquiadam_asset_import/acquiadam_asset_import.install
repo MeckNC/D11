@@ -186,7 +186,8 @@ function acquiadam_asset_import_update_8113() {
         $encoded_key = base64_encode($key);
         $encoded_categories[$encoded_key] = $value;
         $categories_count++;
-      } else {
+      }
+      else {
         $encoded_categories[$key] = $value;
       }
     }

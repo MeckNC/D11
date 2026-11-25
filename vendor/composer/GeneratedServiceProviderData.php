@@ -26,7 +26,7 @@ final class GeneratedServiceProviderData {
             ],
             \OpenTelemetry\SDK\RegistrarInterface::class => [
                 \OpenTelemetry\Contrib\Otlp\Registrar::class, // open-telemetry/exporter-otlp 1.6.0 ("_register.php")
-                \OpenTelemetry\SDK\SdkRegistrar::class, // open-telemetry/exporter-otlp 1.6.0 ("_register.php")
+                \OpenTelemetry\SDK\SdkRegistrar::class, // open-telemetry/sdk 1.17.0 ("_register.php")
             ],
             \OpenTelemetry\API\Configuration\ConfigEnv\EnvComponentLoader::class => [
                 \OpenTelemetry\API\Instrumentation\Configuration\General\ConfigEnv\EnvComponentLoaderHttpConfig::class, // open-telemetry/sdk 1.17.0 (extra.spi)

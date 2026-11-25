@@ -5,8 +5,10 @@ namespace Drupal\acquia_dam;
 use Drupal\Component\Utility\Xss;
 use Drupal\Core\Cache\CacheTagsInvalidatorInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
+use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\Site\Settings;
 use Drupal\Core\State\State;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
@@ -100,6 +102,20 @@ final class AcquiadamAuthService {
   protected $damLoggerChannel;
 
   /**
+   * Entity type manager.
+   *
+   * @var \Drupal\Core\Entity\EntityTypeManagerInterface
+   */
+  protected $entityTypeManager;
+
+  /**
+   * The current user.
+   *
+   * @var \Drupal\Core\Session\AccountProxyInterface
+   */
+  protected $currentUser;
+
+  /**
    * Key repository service.
    *
    * @var \Drupal\key\KeyRepositoryInterface|null
@@ -125,10 +141,26 @@ final class AcquiadamAuthService {
    *   The cache tag invalidator.
    * @param \Drupal\Core\Logger\LoggerChannelInterface $dam_logger_channel
    *   The DAM logger channel.
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface|null $entity_type_manager
+   *   The entity type manager (optional).
+   * @param \Drupal\Core\Session\AccountProxyInterface $current_user
+   *   The current user.
    * @param \Drupal\key\KeyRepositoryInterface|null $key_repository
-   *   The key repository (optional).
+   *    The key repository (optional).
    */
-  public function __construct(UserData $userData, ConfigFactoryInterface $configFactory, ClientInterface $httpClient, State $state, ModuleHandlerInterface $moduleHandler, LoggerInterface $logger, CacheTagsInvalidatorInterface $cache_tags_invalidator, LoggerChannelInterface $dam_logger_channel, ?KeyRepositoryInterface $key_repository = NULL) {
+  public function __construct(
+    UserData $userData,
+    ConfigFactoryInterface $configFactory,
+    ClientInterface $httpClient,
+    State $state,
+    ModuleHandlerInterface $moduleHandler,
+    LoggerInterface $logger,
+    CacheTagsInvalidatorInterface $cache_tags_invalidator,
+    LoggerChannelInterface $dam_logger_channel,
+    EntityTypeManagerInterface $entity_type_manager,
+    AccountProxyInterface $current_user,
+    ?KeyRepositoryInterface $key_repository = NULL,
+  ) {
     $this->userData = $userData;
     $this->configFactory = $configFactory;
     $this->httpClient = $httpClient;
@@ -137,6 +169,8 @@ final class AcquiadamAuthService {
     $this->logger = $logger;
     $this->cacheTagsInvalidator = $cache_tags_invalidator;
     $this->damLoggerChannel = $dam_logger_channel;
+    $this->entityTypeManager = $entity_type_manager;
+    $this->currentUser = $current_user;
     $this->keyRepository = $key_repository;
   }
 
@@ -412,6 +446,18 @@ final class AcquiadamAuthService {
     if (!$this->isConfigured()) {
       return FALSE;
     }
+
+    // Site authentication is always required.
+    if (!$this->isSiteAuthenticated()) {
+      return TRUE;
+    }
+
+    // If user can use single site auth, no prompt needed.
+    if ($this->canUseSingleSiteAuth()) {
+      return FALSE;
+    }
+
+    // Check if user has seen prompt and is authenticated.
     $seen_prompt = $this->userData->get('acquia_dam', $user_id, 'seen_prompt') ?: FALSE;
     return !$seen_prompt && !$this->isAuthenticated($user_id);
   }
@@ -457,7 +503,7 @@ final class AcquiadamAuthService {
    * Gets the domain from credentials with caching.
    *
    * @return string|null
-   *    The domain.
+   *   The domain.
    */
   public function getDomain(): ?string {
     $credentials = $this->populateKeyCredentials();
@@ -468,7 +514,7 @@ final class AcquiadamAuthService {
    * Returns site token from state storage or credentials with caching.
    *
    * @return string|null
-   *     The site token.
+   *   The site token.
    */
   public function getSiteToken(): ?string {
     $credentials = $this->populateKeyCredentials();
@@ -479,7 +525,7 @@ final class AcquiadamAuthService {
    * Returns the authentication type.
    *
    * @return string
-   *  The authentication type.
+   *   The authentication type.
    */
   public function getAuthType(): string {
     return $this->configFactory->get('acquia_dam.settings')->get('auth_type');
@@ -618,7 +664,8 @@ final class AcquiadamAuthService {
         if (is_array($credentials)) {
           return $credentials;
         }
-        // Attempt to decode JSON string, return array or empty array on failure.
+        // Attempt to decode JSON string,
+        // return array or empty array on failure.
         if (is_string($credentials) && !empty($credentials)) {
           $decoded_credentials = json_decode($credentials, TRUE);
           $decoded_credentials['domain'] = !empty($decoded_credentials['domain']) ? Xss::filter(rtrim(preg_replace('#^https?://#', '', $decoded_credentials['domain']))) : '';
@@ -629,6 +676,81 @@ final class AcquiadamAuthService {
     }
 
     return [];
+  }
+
+  /**
+   * Gets roles with permission to create media entities.
+   *
+   * @return array
+   *   Array of role IDs and labels keyed by role ID.
+   */
+  public function getRolesWithMediaCreatePermission(): array {
+    if (!$this->entityTypeManager) {
+      return [];
+    }
+
+    $roles = $this->entityTypeManager->getStorage('user_role')->loadMultiple();
+    $role_options = [];
+
+    foreach ($roles as $role_id => $role) {
+      // Check if role has 'create media' permission.
+      if ($role->hasPermission('create media')) {
+        $role_options[$role_id] = $role->label();
+      }
+    }
+
+    return $role_options;
+  }
+
+  /**
+   * Checks if current user can use single site authentication.
+   *
+   * @return bool
+   *   TRUE if user has a role allowed for single site auth, FALSE otherwise.
+   */
+  public function canUseSingleSiteAuth(): bool {
+    $config = $this->configFactory->get('acquia_dam.settings');
+
+    // Feature must be enabled.
+    if (!$config->get('single_site_auth_enabled', FALSE)) {
+      return FALSE;
+    }
+
+    // Get allowed roles.
+    $allowed_roles = $config->get('single_site_auth_roles', []);
+    if (empty($allowed_roles)) {
+      return FALSE;
+    }
+
+    // Check if current user has any allowed role.
+    $user_roles = $this->currentUser->getRoles();
+
+    return !empty(array_intersect($user_roles, $allowed_roles));
+  }
+
+  /**
+   * Determines if user needs authentication based on single site auth mode.
+   *
+   * @param int|null $user_id
+   *   The user ID. If NULL, uses current user.
+   *
+   * @return bool
+   *   TRUE if user needs to authenticate, FALSE otherwise.
+   */
+  public function userNeedsAuthentication(?int $user_id = NULL): bool {
+    // Site must be authenticated first.
+    if (!$this->isSiteAuthenticated()) {
+      return TRUE;
+    }
+
+    // If user can use single site auth, no individual auth needed.
+    if ($this->canUseSingleSiteAuth()) {
+      return FALSE;
+    }
+
+    // Check if user is individually authenticated.
+    $user_id = $user_id ?? (int) $this->currentUser->id();
+    return !$this->isAuthenticated($user_id);
   }
 
 }

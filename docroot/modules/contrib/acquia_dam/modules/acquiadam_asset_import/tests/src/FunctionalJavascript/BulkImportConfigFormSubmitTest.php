@@ -6,6 +6,8 @@ namespace Drupal\Tests\acquiadam_asset_import\FunctionalJavascript;
 
 use Drupal\Tests\acquia_dam\FunctionalJavascript\AcquiaDamWebDriverTestBase;
 use Drupal\Tests\field\Traits\EntityReferenceFieldCreationTrait;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 // Workaround to support tests against both Drupal 10.1 and Drupal 11.0.
 // @todo Remove once we depend on Drupal 10.2.
@@ -20,6 +22,8 @@ if (!trait_exists(EntityReferenceFieldCreationTrait::class)) {
  *
  * @group acquiadam_asset_import
  */
+#[Group('acquiadam_asset_import')]
+#[RunTestsInSeparateProcesses]
 final class BulkImportConfigFormSubmitTest extends AcquiaDamWebDriverTestBase {
 
   use EntityReferenceFieldCreationTrait;
@@ -74,22 +78,22 @@ final class BulkImportConfigFormSubmitTest extends AcquiaDamWebDriverTestBase {
     $assert_session = $this->assertSession();
     $this->verifyInitialFormState($assert_session);
 
-    // Test initial category selection and table operations
+    // Test initial category selection and table operations.
     $this->selectSourceTypeAndAsset($source_type_id, $source_type_name, $name, $assert_session);
     $this->testTableOperations($source_type_name, $name, $assert_session);
 
-    // Test filtering with subset of media types
+    // Test filtering with subset of media types.
     $this->selectSourceTypeAndAsset($source_type_id, $source_type_name, $name, $assert_session);
     $this->enableFilteringAndSelectMediaTypes(['documents', 'image', 'pdf'], $assert_session);
     $this->addAndSaveConfiguration($assert_session);
 
-    // Test updating with all media types
+    // Test updating with all media types.
     $this->selectSourceTypeAndAsset($source_type_id, $source_type_name, $name, $assert_session);
     $this->verifyExistingSelections(['documents', 'image', 'pdf'], $assert_session);
     $this->selectAdditionalMediaTypes(['spinset', 'video'], $assert_session);
     $this->updateAndSaveConfiguration($assert_session);
 
-    // Final verification of all selections
+    // Final verification of all selections.
     $this->selectSourceTypeAndAsset($source_type_id, $source_type_name, $name, $assert_session);
     $this->verifyAllSelectionsChecked($expected_Selectors, $assert_session);
   }
@@ -134,7 +138,8 @@ final class BulkImportConfigFormSubmitTest extends AcquiaDamWebDriverTestBase {
     if ($source_type_id !== 'categories') {
       $asset_select_list = $assert_session->selectExists("{$source_type_id}_uuid");
       $asset_select_list->selectOption($name);
-    } else {
+    }
+    else {
       $this->selectCategoryFromDropdown($name, $assert_session);
     }
   }
@@ -150,7 +155,8 @@ final class BulkImportConfigFormSubmitTest extends AcquiaDamWebDriverTestBase {
     $assert_session->elementExists('css', 'li[data-crumbs="' . $name . '"] button')->click();
 
     $this->assertEquals($name, $assert_session->hiddenFieldExists('categories_uuid')->getValue());
-    sleep(2); // Wait for AJAX completion
+    // Wait for AJAX completion.
+    sleep(2);
   }
 
   /**
@@ -160,17 +166,17 @@ final class BulkImportConfigFormSubmitTest extends AcquiaDamWebDriverTestBase {
     $assert_session->elementExists('css', '#selected-data-table');
     $assert_session->pageTextContains('No category or asset group has been selected yet.');
 
-    // Enable filtering and add to table
+    // Enable filtering and add to table.
     $assert_session->elementExists('css', '[data-drupal-selector="edit-enable-filter"]')->check();
     $assert_session->pageTextContains('Import only assets which would be assigned to these media types');
     $assert_session->buttonExists('+ Add')->click();
     $assert_session->assertWaitOnAjaxRequest();
 
-    // Verify table content
+    // Verify table content.
     $this->verifyTableContent($source_type_name, $name, $assert_session);
     $assert_session->buttonExists('Save')->click();
 
-    // Test remove functionality
+    // Test remove functionality.
     $assert_session->buttonExists('Remove')->click();
     $assert_session->assertWaitOnAjaxRequest();
     $assert_session->pageTextContains('No category or asset group has been selected yet.');

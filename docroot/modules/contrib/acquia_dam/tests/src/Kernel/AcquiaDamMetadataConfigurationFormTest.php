@@ -5,20 +5,17 @@ declare(strict_types=1);
 namespace Drupal\Tests\acquia_dam\Kernel;
 
 use Drupal\Core\Url;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests AcquiaDamMetadataConfigurationForm (V1 metadata API path).
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class AcquiaDamMetadataConfigurationFormTest extends AcquiaDamKernelTestBase {
-
-  /**
-   * {@inheritdoc}
-   */
-  protected function setUp(): void {
-    parent::setUp();
-  }
 
   /**
    * Tests that the metadata config form loads and renders V1 fields.
@@ -38,11 +35,11 @@ final class AcquiaDamMetadataConfigurationFormTest extends AcquiaDamKernelTestBa
 
     $content = (string) $response->getContent();
     // Fields from the V1 fixture must appear as table rows.
-    self::assertStringContainsString('Asset Type',      $content);
-    self::assertStringContainsString('Description',     $content);
-    self::assertStringContainsString('Keywords',        $content);
-    self::assertStringContainsString('Image Type',      $content);
-    self::assertStringContainsString('Usage Rights',    $content);
+    self::assertStringContainsString('Asset Type', $content);
+    self::assertStringContainsString('Description', $content);
+    self::assertStringContainsString('Keywords', $content);
+    self::assertStringContainsString('Image Type', $content);
+    self::assertStringContainsString('Usage Rights', $content);
   }
 
   /**
@@ -78,10 +75,9 @@ final class AcquiaDamMetadataConfigurationFormTest extends AcquiaDamKernelTestBa
 
     $allowed = $this->config('acquia_dam.settings')->get('allowed_metadata');
     self::assertIsArray($allowed);
-    self::assertArrayHasKey('asset_type',  $allowed, 'asset_type should be saved.');
+    self::assertArrayHasKey('asset_type', $allowed, 'asset_type should be saved.');
     self::assertArrayHasKey('description', $allowed, 'description should be saved.');
     self::assertArrayNotHasKey('keywords', $allowed, 'Unchecked field must not be saved.');
   }
 
 }
-

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\acquia_dam\Hook;
 
-use Drupal\acquia_dam\Plugin\media\Source\Asset;
 use Drupal\acquia_dam\Plugin\views\field\MediaLibrarySelectForm;
 use Drupal\Component\Utility\UrlHelper;
 use Drupal\Core\Hook\Attribute\Hook;
@@ -20,8 +19,9 @@ class AcquiaDamViewsHooks {
   /**
    * Implements hook_views_pre_render().
    *
-   * This will take care of necessary classes which is added by the media_library
-   * to its view is extended to `acquia_dam_asset_library` as well.
+   * This will take care of necessary classes which is added by the
+   * media_library to its view is extended to `acquia_dam_asset_library`
+   * as well.
    */
   #[Hook('views_pre_render')]
   public function viewsPreRender(ViewExecutable $view): void {
@@ -91,6 +91,7 @@ class AcquiaDamViewsHooks {
   public function viewsPostRender(ViewExecutable $view, array &$output, CachePluginBase $cache): void {
     if ($view->id() === 'acquia_dam_asset_library') {
       $output['#attached']['library'][] = 'media_library/view';
+      $output['#attached']['library'][] = 'acquia_dam/acquia_dam.views';
       if (strpos($view->current_display, 'widget') === 0) {
         try {
           $query = MediaLibraryState::fromRequest($view->getRequest())->all();

@@ -60,7 +60,7 @@ class Cron implements CronInterface {
     AssetUpdater $assetUpdater,
     TimeInterface $time,
     StateInterface $state,
-    LoggerChannelFactoryInterface $loggerChannelFactory
+    LoggerChannelFactoryInterface $loggerChannelFactory,
   ) {
     $this->assetUpdater = $assetUpdater;
     $this->time = $time;

@@ -2,6 +2,7 @@
 
 namespace Drupal\acquia_dam\Plugin\views\filter;
 
+use Drupal\views\Attribute\ViewsFilter;
 use Drupal\views\Plugin\views\filter\StringFilter;
 use Drupal\views_remote_data\Plugin\views\query\RemoteDataQuery;
 
@@ -10,6 +11,7 @@ use Drupal\views_remote_data\Plugin\views\query\RemoteDataQuery;
  *
  * @ViewsFilter("asset_search_filter")
  */
+#[ViewsFilter('asset_search_filter')]
 class AssetSearchFilter extends StringFilter {
 
   /**

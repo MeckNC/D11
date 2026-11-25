@@ -60,7 +60,7 @@ class AssetFieldItemList extends FieldItemList {
       /** @var \Drupal\Core\File\FileUrlGeneratorInterface $file_url_generator */
       $file_url_generator = \Drupal::service('file_url_generator');
       $this->computedValue = [
-        'src' => $file_url_generator->generateString($uri)
+        'src' => $file_url_generator->generateString($uri),
       ];
       $this->list[0] = $this->createItem(0, $this->computedValue);
     }

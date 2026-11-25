@@ -10,12 +10,16 @@ use Drupal\media\Entity\Media;
 use Drupal\media\MediaTypeInterface;
 use Drupal\Tests\acquia_dam\Kernel\AcquiaDamKernelTestBase;
 use Drupal\views\Views;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the AvailabilityPublishingStatusCompare views plugin field.
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 class AvailabilityPublishingStatusCompareTest extends AcquiaDamKernelTestBase {
 
   /**
@@ -37,6 +41,7 @@ class AvailabilityPublishingStatusCompareTest extends AcquiaDamKernelTestBase {
    * Create DAM assets media.
    *
    * This method creates a media entity with the provided data.
+   *
    * @param \Drupal\media\MediaTypeInterface $media_type
    *   The media type to use for the media entity.
    * @param string $asset_id
@@ -108,13 +113,13 @@ class AvailabilityPublishingStatusCompareTest extends AcquiaDamKernelTestBase {
         'sync_status' => 'In sync',
         'dam_status' => 'Deleted',
         'drupal_status' => 'Unpublished',
-      ]
+      ],
     ];
     $renderer->executeInRenderContext(new RenderContext(), function () use ($view, $expectedRows) {
       foreach ($expectedRows as $index => $row) {
         $actual = $view->field['availability_publishing_status_comparison']->render($view->result[$index]);
 
-        // Test sync message
+        // Test sync message.
         $this->assertEquals($row['sync_message'], $actual['#sync_message'], "Sync message should match for row $index");
 
         // Test sync status (TranslatableMarkup object)

@@ -7,46 +7,24 @@
  * Calculates recursive dependencies of any entity.
  */
 
-use Drupal\Core\Cache\Cache;
 use Drupal\Core\Entity\EntityInterface;
-use Drupal\depcalc\DependencyCalculatorEvents;
-use Drupal\depcalc\Event\InvalidateDepcalcCacheEvent;
-use Drupal\Core\Site\Settings;
-use Drupal\depcalc\DepcalcRequirements;
+use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\depcalc\Hook\EntityHooks;
 
 /**
  * Implements hook_entity_presave().
  */
+#[LegacyHook]
 function depcalc_entity_presave(EntityInterface $entity) {
-  if ($entity->uuid()) {
-    $event = new InvalidateDepcalcCacheEvent($entity);
-    /** @var \Symfony\Component\EventDispatcher\EventDispatcherInterface $event_dispatcher */
-    $event_dispatcher = \Drupal::service('event_dispatcher');
-    $event_dispatcher->dispatch($event, DependencyCalculatorEvents::INVALIDATE_DEPCALC_CACHE);
-  }
+  // The class resolver also works with a container compiled before
+  // EntityHooks became a service.
+  \Drupal::classResolver(EntityHooks::class)->entityPresave($entity);
 }
 
 /**
  * Implements hook_entity_delete().
  */
+#[LegacyHook]
 function depcalc_entity_delete(EntityInterface $entity) {
-  if ($uuid = $entity->uuid()) {
-    $backend = \Drupal::cache('depcalc');
-    $backend->delete($uuid);
-    Cache::invalidateTags([$uuid]);
-  }
-}
-
-/**
- * Implements hook_requirements().
- */
-function depcalc_requirements($phase) {
-  $requirements = [];
-
-  if ($phase == 'install' || $phase == 'runtime') {
-    $depcalc_requirements = new DepcalcRequirements(Settings::getInstance());
-    return $depcalc_requirements->getRequirements();
-  }
-
-  return $requirements;
+  \Drupal::classResolver(EntityHooks::class)->entityDelete($entity);
 }

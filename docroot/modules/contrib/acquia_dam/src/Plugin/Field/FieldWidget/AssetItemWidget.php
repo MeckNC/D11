@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Drupal\acquia_dam\Plugin\Field\FieldWidget;
 
+use Drupal\Core\Field\Attribute\FieldWidget;
 use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\WidgetBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 
 /**
  * Field widget for the asset item field type.
@@ -20,6 +22,13 @@ use Drupal\Core\Form\FormStateInterface;
  *   }
  * )
  */
+#[FieldWidget(
+  id: "acquia_dam_asset_item",
+  label: new TranslatableMarkup("Asset IDs + remote thumbnail image"),
+  field_types: [
+    "acquia_dam_asset",
+  ],
+)]
 final class AssetItemWidget extends WidgetBase {
 
   /**

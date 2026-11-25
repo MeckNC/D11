@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\depcalc\Kernel;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\depcalc\DependentEntityWrapper;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\language\Entity\ConfigurableLanguage;
@@ -13,6 +15,8 @@ use Drupal\Tests\node\Traits\NodeCreationTrait;
  *
  * @group depcalc
  */
+#[Group('depcalc')]
+#[RunTestsInSeparateProcesses]
 class HashCalculatorTest extends KernelTestBase {
 
   use ContentTypeCreationTrait;

@@ -4,6 +4,7 @@ namespace Drupal\acquia_dam\Form;
 
 use Drupal\acquia_dam\EmbedCodeFactory;
 use Drupal\acquia_dam\ImageStyleHelper;
+use Drupal\acquia_dam\Plugin\media\Source\Asset;
 use Drupal\Component\Utility\Html;
 use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\Ajax\AjaxResponse;
@@ -16,6 +17,7 @@ use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Url;
 use Drupal\media\MediaInterface;
 use Drupal\media_library\MediaLibraryState;
+use Drupal\media_library\OpenerResolverInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 
@@ -53,6 +55,13 @@ class EmbedSelectForm extends FormBase {
   protected $messenger;
 
   /**
+   * The media library opener resolver.
+   *
+   * @var \Drupal\media_library\OpenerResolverInterface
+   */
+  protected $openerResolver;
+
+  /**
    * The EmbedSelectForm constructor.
    *
    * @param \Symfony\Component\HttpFoundation\RequestStack $requestStack
@@ -63,12 +72,15 @@ class EmbedSelectForm extends FormBase {
    *   Entity type manager.
    * @param \Drupal\Core\Messenger\MessengerInterface $messenger
    *   The messenger service.
+   * @param \Drupal\media_library\OpenerResolverInterface $openerResolver
+   *   The media library opener resolver.
    */
-  public function __construct(RequestStack $requestStack, ImageStyleHelper $imageStyleHelper, EntityTypeManagerInterface $entityTypeManager, MessengerInterface $messenger) {
+  public function __construct(RequestStack $requestStack, ImageStyleHelper $imageStyleHelper, EntityTypeManagerInterface $entityTypeManager, MessengerInterface $messenger, OpenerResolverInterface $openerResolver) {
     $this->requestStack = $requestStack;
     $this->imageStyleHelper = $imageStyleHelper;
     $this->entityTypeManager = $entityTypeManager;
     $this->messenger = $messenger;
+    $this->openerResolver = $openerResolver;
   }
 
   /**
@@ -80,6 +92,7 @@ class EmbedSelectForm extends FormBase {
       $container->get('acquia_dam.image_style_support'),
       $container->get('entity_type.manager'),
       $container->get('messenger'),
+      $container->get('media_library.opener_resolver'),
     );
   }
 
@@ -172,7 +185,7 @@ class EmbedSelectForm extends FormBase {
         }
       }
 
-      if ($media_item->bundle() === 'acquia_dam_image_asset') {
+      if ($asset instanceof Asset && $asset->getDerivativeId() === 'image') {
         if (count($embed_options) > 5) {
           $form['embed_code']['#type'] = 'select';
         }
@@ -194,7 +207,8 @@ class EmbedSelectForm extends FormBase {
           ],
         ];
 
-        $embed_code = NestedArray::getValue($form_state->getUserInput(), ['embed_code']);
+        $user_input = $form_state->getUserInput() ?? [];
+        $embed_code = NestedArray::getValue($user_input, ['embed_code']);
         if ($embed_code && $this->imageStyleHelper->getCropTypeOfFocalPointEffect($embed_code)) {
           /** @var \Drupal\acquia_dam\Plugin\media\Source\Asset $asset */
           $asset = $media_item->getSource();
@@ -250,6 +264,11 @@ class EmbedSelectForm extends FormBase {
         'callback' => '::submitEmbedFormAjax',
         'wrapper' => 'ajax-message',
         'disable-refocus' => TRUE,
+        // Note that core's setProgressIndicatorFullscreen() ignores any
+        // 'message', so only the type is set here.
+        'progress' => [
+          'type' => 'fullscreen',
+        ],
       ],
     ];
 
@@ -278,13 +297,13 @@ class EmbedSelectForm extends FormBase {
         new HtmlCommand('#ajax-message', implode('', $messages))
       );
     }
-    $request = \Drupal::requestStack()->getCurrentRequest();
+    $request = $this->requestStack->getCurrentRequest();
     $state = MediaLibraryState::fromRequest($request);
     $selected_ids = $form_state->getValue('selected_id');
     $state->set('embed_code', $form_state->getValue('embed_code'));
     $state->set('versioning', $form_state->getValue('versioning'));
     $state->set('focal_point', $form_state->getValue('focal_point'));
-    return \Drupal::service('media_library.opener_resolver')
+    return $this->openerResolver
       ->get($state)
       ->getSelectionResponse($state, $selected_ids)
       ->addCommand(new CloseDialogCommand());

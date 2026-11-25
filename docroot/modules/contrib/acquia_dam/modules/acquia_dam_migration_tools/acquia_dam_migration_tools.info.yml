@@ -1,0 +1,13 @@
+name: 'Acquia DAM Migration Tools'
+type: module
+description: 'Migration tools for moving from Drupal core media types to Acquia DAM media types. This module can be disabled once the migration is complete.'
+core_version_requirement: ^9.5 || ^10 || ^11
+package: Acquia DAM
+dependencies:
+  - acquia_dam:acquia_dam
+configure: acquia_dam_migration_tools.configuration
+
+# Information added by Drupal.org packaging script on 2026-11-12
+version: '1.1.20'
+project: 'acquia_dam'
+datestamp: 1794496365

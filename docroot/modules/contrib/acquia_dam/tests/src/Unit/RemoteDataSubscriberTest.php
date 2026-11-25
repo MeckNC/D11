@@ -17,6 +17,7 @@ use Drupal\Tests\UnitTestCase;
 use Drupal\views\Plugin\views\pager\PagerPluginBase;
 use Drupal\views\ViewExecutable;
 use Drupal\views_remote_data\Events\RemoteDataQueryEvent;
+use PHPUnit\Framework\Attributes\Group;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -25,6 +26,7 @@ use Psr\Log\LoggerInterface;
  * @group acquia_dam_unit
  * @coversDefaultClass \Drupal\acquia_dam\EventSubscriber\RemoteDataSubscriber
  */
+#[Group('acquia_dam_unit')]
 final class RemoteDataSubscriberTest extends UnitTestCase {
 
   /**
@@ -52,7 +54,7 @@ final class RemoteDataSubscriberTest extends UnitTestCase {
         ]
       )->willReturn(['total_count' => 0, 'items' => []]);
     $client_factory->expects($this->once())
-      ->method('getUserClient')
+      ->method('getContextualClient')
       ->willReturn($client);
 
     $now = 1671205561;

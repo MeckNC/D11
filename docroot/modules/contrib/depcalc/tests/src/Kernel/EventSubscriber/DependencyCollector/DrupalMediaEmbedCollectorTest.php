@@ -2,6 +2,10 @@
 
 namespace Drupal\Tests\depcalc\Kernel\EventSubscriber\DependencyCollector;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Drupal\filter\FilterFormatRepositoryInterface;
 use Drupal\depcalc\DependencyStack;
 use Drupal\depcalc\DependentEntityWrapper;
 use Drupal\media\Entity\Media;
@@ -18,6 +22,8 @@ use Drupal\Tests\node\Traits\NodeCreationTrait;
  *
  * @package Drupal\Tests\depcalc\Kernel\EventSubscriber\DependencyCollector
  */
+#[Group('depcalc')]
+#[RunTestsInSeparateProcesses]
 class DrupalMediaEmbedCollectorTest extends MediaEmbedFilterTestBase {
 
   use NodeCreationTrait, ContentTypeCreationTrait;
@@ -85,25 +91,34 @@ class DrupalMediaEmbedCollectorTest extends MediaEmbedFilterTestBase {
    *
    * @param array $embed_attributes
    *   Attributes to add for the embedded media entity.
+   * @param bool $valid_media_entity
+   *   Whether the embedded media entity is valid or not.
    *
    * @dataProvider providerTestExtractEmbeddedMediaEntities
    */
-  public function testExtractEmbeddedMediaEntities(array $embed_attributes) {
+  #[DataProvider('providerTestExtractEmbeddedMediaEntities')]
+  public function testExtractEmbeddedMediaEntities(array $embed_attributes, bool $valid_media_entity): void {
     $embed_code = '';
     foreach ($embed_attributes as $embed_attribute) {
       $embed_code .= $this->createEmbedCode($embed_attribute);
     }
 
-    $node = $this->createNode(
-          [
-            'body' => [
-          [
-            'value' => $embed_code,
-            'format' => filter_default_format(),
-          ],
-            ],
-          ]
-      );
+    // filter_default_format() is deprecated in drupal:11.4.0.
+    if ($this->container->has(FilterFormatRepositoryInterface::class)) {
+      $format = $this->container->get(FilterFormatRepositoryInterface::class)->getDefaultFormat()->id();
+    }
+    else {
+      $format = filter_default_format();
+    }
+
+    $node = $this->createNode([
+      'body' => [
+        [
+          'value' => $embed_code,
+          'format' => $format,
+        ],
+      ],
+    ]);
 
     try {
       $wrapper = new DependentEntityWrapper($node);
@@ -115,7 +130,9 @@ class DrupalMediaEmbedCollectorTest extends MediaEmbedFilterTestBase {
     $dependencies = $this->calculator->calculateDependencies($wrapper, new DependencyStack());
 
     foreach ($embed_attributes as $embed_attribute) {
-      $this->assertArrayHasKey($embed_attribute['data-entity-uuid'], $dependencies);
+      $valid_media_entity ?
+        $this->assertArrayHasKey($embed_attribute['data-entity-uuid'], $dependencies) :
+        $this->assertArrayNotHasKey($embed_attribute['data-entity-uuid'], $dependencies);
     }
 
   }
@@ -126,24 +143,35 @@ class DrupalMediaEmbedCollectorTest extends MediaEmbedFilterTestBase {
   public static function providerTestExtractEmbeddedMediaEntities() {
     return [
       'embed_media' => [
-      [
         [
-          'data-entity-type' => 'media',
-          'data-entity-uuid' => static::EMBEDDED_ENTITY_UUID,
+          [
+            'data-entity-type' => 'media',
+            'data-entity-uuid' => static::EMBEDDED_ENTITY_UUID,
+          ],
         ],
-      ],
+        TRUE,
       ],
       'embed_multiple_media' => [
-      [
         [
-          'data-entity-type' => 'media',
-          'data-entity-uuid' => static::EMBEDDED_ENTITY_UUID,
+          [
+            'data-entity-type' => 'media',
+            'data-entity-uuid' => static::EMBEDDED_ENTITY_UUID,
+          ],
+          [
+            'data-entity-type' => 'media',
+            'data-entity-uuid' => static::EMBEDDED_ENTITY_UUID_2,
+          ],
         ],
-        [
-          'data-entity-type' => 'media',
-          'data-entity-uuid' => static::EMBEDDED_ENTITY_UUID_2,
-        ],
+        TRUE,
       ],
+      'embed_non_existing_media' => [
+        [
+          [
+            'data-entity-type' => 'media',
+            'data-entity-uuid' => '00000000-0000-0000-0000-000000000000',
+          ],
+        ],
+        FALSE,
       ],
     ];
   }

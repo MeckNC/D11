@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Drupal\Tests\acquia_dam\Kernel;
 
 use Drupal\media_library\MediaLibraryState;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests that AssetLibraryBuilder renders links with correct button CSS classes.
@@ -17,9 +19,11 @@ use Drupal\media_library\MediaLibraryState;
  * so we can exercise each auth-state branch in isolation without the overhead
  * of a full browser.
  *
- * @group acquia_dam
+ * @group acquia_dam_kernel
  * @coversDefaultClass \Drupal\acquia_dam\AssetLibraryBuilder
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 class AcquiaDamLibraryButtonTest extends AcquiaDamKernelTestBase {
 
   /**
@@ -65,10 +69,6 @@ class AcquiaDamLibraryButtonTest extends AcquiaDamKernelTestBase {
     $this->buildMediaLibraryView->setAccessible(TRUE);
   }
 
-  // ---------------------------------------------------------------------------
-  // Data provider
-  // ---------------------------------------------------------------------------
-
   /**
    * Provides one row per auth-state branch.
    *
@@ -78,18 +78,27 @@ class AcquiaDamLibraryButtonTest extends AcquiaDamKernelTestBase {
    *   - the expected substring that must appear in the fieldset #title.
    *
    * @return array<string, array{string, string, string}>
+   *   The button options list.
    */
   public static function authStateProvider(): array {
     return [
-      'not_configured'         => ['setupNotConfigured',       'Configure',    'Site is not configured for Acquia DAM. Please configure it to browse assets.'],
-      'site_not_authenticated' => ['setupSiteNotAuthenticated', 'Authenticate', 'Site is not authenticated with Acquia DAM. Please authenticate it to browse assets. Once successfully authenticated, close this modal and reopen it to browse Acquia DAM assets.'],
-      'user_not_authenticated' => ['setupUserNotAuthenticated', 'Authenticate', 'This user account is not authenticated with Acquia DAM. Please authenticate to browse assets.'],
+      'not_configured'         => [
+        'setupNotConfigured',
+        'Configure',
+        'Site is not configured for Acquia DAM. Please configure it to browse assets.',
+      ],
+      'site_not_authenticated' => [
+        'setupSiteNotAuthenticated',
+        'Authenticate',
+        'Site is not authenticated with Acquia DAM. Please authenticate it to browse assets. Once successfully authenticated, close this modal and reopen it to browse Acquia DAM assets.',
+      ],
+      'user_not_authenticated' => [
+        'setupUserNotAuthenticated',
+        'Authenticate',
+        'This user account is not authenticated with Acquia DAM. Please authenticate to browse assets.',
+      ],
     ];
   }
-
-  // ---------------------------------------------------------------------------
-  // Test
-  // ---------------------------------------------------------------------------
 
   /**
    * Verifies the button render-array for every authentication-state branch.
@@ -123,20 +132,22 @@ class AcquiaDamLibraryButtonTest extends AcquiaDamKernelTestBase {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // Per-scenario setup helpers
-  // ---------------------------------------------------------------------------
-
   /**
    * Sets up the not-configured state (no domain / auth_type in config).
+   *
+   * Invoked dynamically via the authStateProvider() data provider.
    */
+  // phpcs:ignore DrupalPractice.Objects.UnusedPrivateMethod.UnusedMethod
   private function setupNotConfigured(): void {
     $this->clearDamDomain();
   }
 
   /**
    * Sets up DAM configured but site not authenticated.
+   *
+   * Invoked dynamically via the authStateProvider() data provider.
    */
+  // phpcs:ignore DrupalPractice.Objects.UnusedPrivateMethod.UnusedMethod
   private function setupSiteNotAuthenticated(): void {
     $this->disconnectDamSite();
     $this->addDamDomain();
@@ -144,15 +155,14 @@ class AcquiaDamLibraryButtonTest extends AcquiaDamKernelTestBase {
 
   /**
    * Sets up site authenticated but the current user without a DAM token.
+   *
+   * Invoked dynamically via the authStateProvider() data provider.
    */
+  // phpcs:ignore DrupalPractice.Objects.UnusedPrivateMethod.UnusedMethod
   private function setupUserNotAuthenticated(): void {
     $this->drupalSetUpCurrentUser([], [], FALSE);
     $this->revokeCurrentUserDamToken();
   }
-
-  // ---------------------------------------------------------------------------
-  // Low-level helpers
-  // ---------------------------------------------------------------------------
 
   /**
    * Invokes buildMediaLibraryView() with a minimal but valid MediaLibraryState.
@@ -177,7 +187,7 @@ class AcquiaDamLibraryButtonTest extends AcquiaDamKernelTestBase {
   /**
    * Clears the DAM domain config to simulate a not-configured state.
    *
-   * isConfigured() in AcquiadamAuthService checks that both `domain` and
+   * IsConfigured() in AcquiadamAuthService checks that both `domain` and
    * `auth_type` are non-empty, so removing the domain is sufficient.
    */
   private function clearDamDomain(): void {
@@ -191,7 +201,7 @@ class AcquiaDamLibraryButtonTest extends AcquiaDamKernelTestBase {
   /**
    * Adds the DAM domain config to simulate a not-authenticated state.
    *
-   * isConfigured() in AcquiadamAuthService checks that both `domain` and
+   * IsConfigured() in AcquiadamAuthService checks that both `domain` and
    * `auth_type` are non-empty, so adding the domain is sufficient.
    */
   private function addDamDomain(): void {
@@ -203,6 +213,8 @@ class AcquiaDamLibraryButtonTest extends AcquiaDamKernelTestBase {
   }
 
   /**
+   * Validate revoke user dam token.
+   *
    * Removes the DAM token from the current user's user_data row so that
    * isAuthenticated($uid) returns FALSE for them while the site token remains.
    */
@@ -212,8 +224,7 @@ class AcquiaDamLibraryButtonTest extends AcquiaDamKernelTestBase {
   }
 
   /**
-   * Asserts that a class list contains the full set of primary button classes
-   * introduced by the UX-improvement patch.
+   * Asserts that a class list contains the full set of primary button classes.
    *
    * Expected classes:
    *   - acquia-dam-button          (base DAM class)

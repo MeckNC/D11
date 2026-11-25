@@ -1,0 +1,51 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for Acquia DAM Migration Tools.
+ */
+
+/**
+ * Implements hook_schema().
+ */
+function acquia_dam_migration_tools_schema(): array {
+  $schema['acquia_dam_migration_queue_map'] = [
+    'description' => 'Tracks media IDs queued for migration to enable efficient dedup.',
+    'fields' => [
+      'media_id' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'description' => 'The media entity ID.',
+      ],
+      'queued_date' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'description' => 'Unix timestamp when the item was queued.',
+      ],
+    ],
+    'primary key' => ['media_id'],
+  ];
+  return $schema;
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function acquia_dam_migration_tools_uninstall(): void {
+  // Keep in sync with AcquiaDamMigrationUtilityService::getResetStateKeys()
+  // (module classes cannot be referenced here as they are not autoloaded
+  // during uninstall).
+  \Drupal::state()->deleteMultiple([
+    'acquia_dam.migration_queue_state',
+    'acquia_dam.migration_progress',
+    'acquia_dam.migration_process_finished',
+    'acquia_dam.migrated_data',
+    'acquia_dam.failed_uploads',
+  ]);
+
+  // Keep in sync with
+  // AcquiaDamMigrationUtilityService::getModuleSettingsName().
+  \Drupal::configFactory()->getEditable('acquia_dam_migration_tools.migration_preferences')->delete();
+}

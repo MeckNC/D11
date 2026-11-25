@@ -7,9 +7,11 @@ namespace Drupal\acquia_dam\Plugin\Field\FieldType;
 use Drupal\acquia_dam\Plugin\media\acquia_dam\MediaSourceTypeBase;
 use Drupal\acquia_dam\Plugin\media\acquia_dam\MediaSourceTypeInterface;
 use Drupal\acquia_dam\Plugin\media\Source\Asset;
+use Drupal\Core\Field\Attribute\FieldType;
 use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\Core\Field\FieldItemBase;
 use Drupal\Core\Field\FieldStorageDefinitionInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\TypedData\DataDefinition;
 
 /**
@@ -28,6 +30,14 @@ use Drupal\Core\TypedData\DataDefinition;
  * @property string $version_id
  * @property string $external_id
  */
+#[FieldType(
+  id: 'acquia_dam_asset',
+  label: new TranslatableMarkup('Asset'),
+  description: new TranslatableMarkup('Targets an asset in the Acquia DAM.'),
+  no_ui: TRUE,
+  default_formatter: 'acquia_dam_embed_code',
+  default_widget: 'acquia_dam_asset_item',
+)]
 final class AssetItem extends FieldItemBase {
 
   /**

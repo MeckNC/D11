@@ -8,12 +8,17 @@ use Drupal\acquia_dam\Plugin\media\acquia_dam\AssetMediaSourceManager;
 use Drupal\Component\Plugin\Discovery\CachedDiscoveryInterface;
 use Drupal\Component\Plugin\PluginManagerInterface;
 use Drupal\Core\Plugin\DefaultPluginManager;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests \Drupal\acquia_dam\Plugin\media\acquia_dam\AssetMediaSourceManager.
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class AssetMediaSourceManagerTest extends AcquiaDamKernelTestBase {
 
   /**
@@ -55,6 +60,7 @@ final class AssetMediaSourceManagerTest extends AcquiaDamKernelTestBase {
    *
    * @dataProvider definitionsProvider
    */
+  #[DataProvider('definitionsProvider')]
   public function testDefinitions(string $plugin_id, array $expectedFields): void {
     $definitions = $this->assetMediaSourceManager->getDefinitions();
 
@@ -84,7 +90,8 @@ final class AssetMediaSourceManagerTest extends AcquiaDamKernelTestBase {
     );
     $actualPluginIds = array_keys($definitions);
 
-    // Assert that the actual plugin IDs match the expected plugin IDs, regardless of order.
+    // Assert that the actual plugin IDs match the expected plugin IDs,
+    // regardless of order.
     $this->assertEqualsCanonicalizing($expectedPluginIds, $actualPluginIds, 'Definitions contain only expected plugins.');
   }
 
@@ -111,8 +118,11 @@ final class AssetMediaSourceManagerTest extends AcquiaDamKernelTestBase {
     ];
 
     return [
-      // Only the image plugin has field_list_item_class and field_type_class fields.
-      ['image', array_merge($annotationFields, ['field_list_item_class', 'field_type_class'])],
+      // Only the image plugin has field_list_item_class and
+      // field_type_class fields.
+      [
+        'image', array_merge($annotationFields, ['field_list_item_class', 'field_type_class']),
+      ],
       ['archive', $annotationFields],
       ['audio', $annotationFields],
       ['documents', $annotationFields],
@@ -124,6 +134,5 @@ final class AssetMediaSourceManagerTest extends AcquiaDamKernelTestBase {
       ['metadataassettestmediasource', $annotationFields],
     ];
   }
-
 
 }

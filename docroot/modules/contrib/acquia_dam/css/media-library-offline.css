@@ -1,0 +1,40 @@
+/**
+ * @file
+ * Styles for offline DAM media selection.
+ */
+
+/**
+ * Notice message shown when viewing existing DAM assets.
+ */
+.media-library-offline-notice {
+  background: #e0f7ff;
+  border-left: 4px solid #0074bd;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/**
+ * Empty state message.
+ */
+.media-library-empty-state {
+  padding: 40px 20px;
+  text-align: center;
+  color: #666;
+  font-size: 14px;
+}
+
+/**
+ * Badge for "Acquia DAM" source indicating it's for browsing/importing.
+ */
+.media-library-source-acquiadam_asset::after {
+  content: "Browse DAM";
+  background: #0074bd;
+  color: white;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 11px;
+  margin-left: 8px;
+  font-weight: normal;
+}

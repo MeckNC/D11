@@ -9,6 +9,8 @@ use Drupal\Core\Render\BubbleableMetadata;
 use Drupal\Core\Render\RenderContext;
 use Drupal\media\Entity\Media;
 use Drupal\media\MediaInterface;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests preprocess_media()'s CKEditor embed rendering.
@@ -21,12 +23,20 @@ use Drupal\media\MediaInterface;
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 class AcquiaDamThemeHooksTest extends AcquiaDamKernelTestBase {
 
+  /**
+   * {@inheritdoc}
+   */
   protected static $modules = [
     'filter',
   ];
 
+  /**
+   * {@inheritdoc}
+   */
   protected function setUp(): void {
     parent::setUp();
     $this->installConfig(['system', 'filter', 'media', 'media_library', 'acquia_dam']);
@@ -34,9 +44,9 @@ class AcquiaDamThemeHooksTest extends AcquiaDamKernelTestBase {
   }
 
   /**
-   * Writes view display config directly, bypassing EntityViewDisplay::setComponent().
+   * Writes view display config directly.
    *
-   * setComponent() runs FormatterPluginManager::prepareConfiguration() which
+   * SetComponent() runs FormatterPluginManager::prepareConfiguration() which
    * calls array_intersect_key() and can strip settings in kernel test
    * environments. Writing raw config avoids this.
    */

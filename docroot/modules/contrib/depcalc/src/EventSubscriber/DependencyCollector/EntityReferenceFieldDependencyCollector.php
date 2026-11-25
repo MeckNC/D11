@@ -44,6 +44,18 @@ class EntityReferenceFieldDependencyCollector extends BaseDependencyCollector {
             }
             $item->entity = $sub_entity;
           }
+          // Entity types without a UUID key cannot be tracked as dependencies.
+          // Skip them rather than failing the whole calculation.
+          if (!$item->entity->getEntityType()->hasKey('uuid')) {
+            \Drupal::service('depcalc.logger_channel')->warning('Skipping the @target_type entity @target_id referenced by @entity_type @entity_id in field @field: its entity type has no UUID, so it cannot be tracked as a dependency.', [
+              '@target_type' => $item->entity->getEntityTypeId(),
+              '@target_id' => $item->entity->id(),
+              '@entity_type' => $entity->getEntityTypeId(),
+              '@entity_id' => $entity->id(),
+              '@field' => $field->getName(),
+            ]);
+            continue;
+          }
           $item_entity_wrapper = new DependentEntityWrapper($item->entity);
           $local_dependencies = [];
           $this->mergeDependencies($item_entity_wrapper, $event->getStack(), $this->getCalculator()->calculateDependencies($item_entity_wrapper, $event->getStack(), $local_dependencies));

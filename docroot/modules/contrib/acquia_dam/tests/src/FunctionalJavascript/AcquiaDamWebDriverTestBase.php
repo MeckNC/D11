@@ -28,14 +28,6 @@ abstract class AcquiaDamWebDriverTestBase extends WebDriverTestBase {
 
   /**
    * {@inheritdoc}
-   *
-   * Remove when dropping support below Drupal 10.3.
-   */
-  //phpcs:ignore DrupalPractice.Objects.StrictSchemaDisabled.StrictConfigSchema
-  protected $strictConfigSchema = FALSE;
-
-  /**
-   * {@inheritdoc}
    */
   protected $defaultTheme = 'olivero';
 

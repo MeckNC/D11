@@ -36,6 +36,9 @@ class AcquiaDamSystemHooks {
    * @param \Drupal\Core\DependencyInjection\ClassResolverInterface $classResolver
    *   The class resolver.
    * @param \Drupal\acquia_dam\AcquiadamAuthService $authService
+   *   The authentication service.
+   * @param \Drupal\acquia_dam\Client\AcquiaDamClientFactory $damClientFactory
+   *   The DAM client factory.
    */
   public function __construct(
     private readonly Cron $cronService,
@@ -100,7 +103,7 @@ class AcquiaDamSystemHooks {
    * Refresh acquia_dam versions.
    */
   #[Hook('cron')]
-  public function cron(): void {
+  public function refreshAssets(): void {
     // Execute cron only if DAM is authenticated.
     if ($this->authService->isSiteAuthenticated()) {
       $this->cronService->run();
@@ -203,6 +206,7 @@ class AcquiaDamSystemHooks {
    *
    * This alteration ensures that the media library widget modal is styled
    * correctly by adding a custom dialog class. For more information,
+   *
    * @see https://www.drupal.org/project/drupal/issues/3474018
    *
    * @todo Once https://www.drupal.org/project/drupal/issues/3474018 is fixed,

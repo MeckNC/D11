@@ -231,6 +231,47 @@ class InterestListStorageTest extends UnitTestCase {
   /**
    * @covers ::getInterestList
    */
+  public function testUuidChunkingInInterestListStorage(): void {
+    $batch_size = InterestListStorageInterface::UUID_BATCH_SIZE;
+    $total = $batch_size + 1;
+    $uuids = [];
+    for ($i = 0; $i < $total; $i++) {
+      $uuids[] = sprintf('00000000-0000-0000-0000-%012d', $i);
+    }
+
+    $first_chunk = array_slice($uuids, 0, $batch_size);
+    $second_chunk = array_slice($uuids, $batch_size);
+
+    $first_response = [];
+    foreach ($first_chunk as $uuid) {
+      $first_response[$uuid] = ['status' => SyndicationStatus::IMPORT_SUCCESSFUL];
+    }
+    $second_response = [];
+    foreach ($second_chunk as $uuid) {
+      $second_response[$uuid] = ['status' => SyndicationStatus::IMPORT_SUCCESSFUL];
+    }
+
+    $this->client
+      ->getInterestList(self::WEBHOOK_UUID, 'subscriber', Argument::that(function ($arg) use ($first_chunk) {
+        return $arg['uuids'] === implode(',', $first_chunk);
+      }))
+      ->shouldBeCalledOnce()
+      ->willReturn($first_response);
+    $this->client
+      ->getInterestList(self::WEBHOOK_UUID, 'subscriber', Argument::that(function ($arg) use ($second_chunk) {
+        return $arg['uuids'] === implode(',', $second_chunk);
+      }))
+      ->shouldBeCalledOnce()
+      ->willReturn($second_response);
+
+    $sut = new InterestListStorage($this->clientFactory->reveal());
+    $result = $sut->getInterestList(self::WEBHOOK_UUID, 'subscriber', ['uuids' => $uuids]);
+    $this->assertSame(array_merge($first_response, $second_response), $result);
+  }
+
+  /**
+   * @covers ::getInterestList
+   */
   public function testResetCachingInInterestListStorage(): void {
     $response_data = [
       '0e714009-72f9-4016-8f26-5fae32e6abb8' => [

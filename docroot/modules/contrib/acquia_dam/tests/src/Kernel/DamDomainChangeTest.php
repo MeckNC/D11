@@ -2,11 +2,16 @@
 
 namespace Drupal\Tests\acquia_dam\Kernel;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+
 /**
  * Tests DAM authentication service disconnectSiteAndUsers method.
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 class DamDomainChangeTest extends AcquiaDamKernelTestBase {
 
   /**
@@ -35,8 +40,8 @@ class DamDomainChangeTest extends AcquiaDamKernelTestBase {
    */
   public function testDeleteAllUserData(): void {
     // Create two users with DAM user data.
-    $user1 = $this->drupalSetUpCurrentUser();
-    $user2 = $this->drupalSetUpCurrentUser();
+    $this->drupalSetUpCurrentUser();
+    $this->drupalSetUpCurrentUser();
 
     $auth_service = $this->container->get('acquia_dam.authentication_service');
     $user_data = $this->container->get('user.data');
