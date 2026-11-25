@@ -1,0 +1,48 @@
+{#
+/**
+ * @file
+ * The Meck Hero block (meck_hero module, theme hook "meck_hero") in this
+ * theme's hero design: the meck_uswds:meck_hero component (photo behind the
+ * blue gradient on desktop, stacked on phones). 1.0.58.
+ *
+ * The module's own template is built for the old meck theme. Both use the
+ * class "meck-hero", so its markup collided with this theme's hero styles
+ * and the photo had no height limit. This template maps the module's
+ * variables to the component instead.
+ *
+ * Not to be confused with templates/content/meck-uswds-hero.html.twig, the
+ * include the event and parks headers use (renamed in 1.0.57 so it no
+ * longer replaced this hook).
+ *
+ * Variables (from meck_hero_theme()):
+ * - level: heading element, h1 to h6.
+ * - display: the old theme's heading style number (not used here).
+ * - title: the heading text.
+ * - paragraphs: intro paragraphs (plain text).
+ * - image: src, srcset, sizes, width, height, alt, or NULL.
+ * - focus: CSS object-position from the block's Photo focus.
+ * - buttons: [{text, url, style}].
+ */
+#}
+{% set hero_text %}
+  {%- for paragraph in paragraphs -%}
+    <p>{{ paragraph|nl2br }}</p>
+  {%- endfor -%}
+{% endset %}
+{% set hero_image %}
+  {%- if image and image.src -%}
+    <img src="{{ image.src }}"
+      {%- if image.srcset %} srcset="{{ image.srcset }}" sizes="{{ image.sizes|default('100vw') }}"{% endif %}
+      {%- if image.width %} width="{{ image.width }}"{% endif %}
+      {%- if image.height %} height="{{ image.height }}"{% endif %} alt="{{ image.alt|default('') }}" loading="eager" fetchpriority="high" style="object-position: {{ focus|default('50% 50%') }};">
+  {%- endif -%}
+{% endset %}
+{% include 'meck_uswds:meck_hero' with {
+  title: title,
+  heading_id: 'meck-hero-' ~ title|clean_id,
+  heading_level: level|default('h1'),
+  text: paragraphs ? hero_text : '',
+  rendered_image: (image and image.src) ? hero_image : null,
+  legacy_links: buttons|default([])|map(b => {url: b.url, title: b.text}),
+  modifier: 'block',
+} only %}
