@@ -664,7 +664,9 @@ function meck_uswds_preprocess_views_view_unformatted(array &$variables) {
         'date' => $content->{'aggregated_field|aggregated_date'}[0] ?? NULL,
         'itemType' => $type,
       ];
-      if ($type === 'event') {
+      // Event and Meck Event (Layout Builder) share their fields.
+      $is_event = in_array($type, ['event', 'meck_event'], TRUE);
+      if ($is_event) {
         $item['date'] = ($content->{'event_date'}[0] ?? '') ?: $item['date'];
         $item['location'] = $content->{'entity:node/field_event_address:processed'}[0]
           ?? $content->{'entity:node/field_event_address'}[0] ?? NULL;
@@ -677,7 +679,7 @@ function meck_uswds_preprocess_views_view_unformatted(array &$variables) {
       else {
         $item['location'] = $content->{'entity:node/field_event_address:processed'}[0] ?? NULL;
       }
-      if ($type !== 'event' && $variables['display_images']) {
+      if (!$is_event && $variables['display_images']) {
         $item['image']['src'] = _meck_uswds_indexed_card_image($content);
       }
       $variables['news_events'][$idx] = $item;
@@ -2116,7 +2118,9 @@ function _meck_uswds_local_card_rows(\Drupal\views\ViewExecutable $view, string 
   $items = [];
   foreach ($view->result as $row) {
     $node = $row->_entity ?? NULL;
-    if (!$node instanceof \Drupal\node\NodeInterface || $node->bundle() !== $bundle || !$node->access('view')) {
+    // Event rows also take Meck Event nodes (same fields).
+    $bundles = $bundle === 'event' ? ['event', 'meck_event'] : [$bundle];
+    if (!$node instanceof \Drupal\node\NodeInterface || !in_array($node->bundle(), $bundles, TRUE) || !$node->access('view')) {
       continue;
     }
     $url = $node->toUrl()->toString();

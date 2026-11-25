@@ -84,7 +84,9 @@ final class EditorialSwitch {
       if (!$form) {
         continue;
       }
-      $source = EntityFormDisplay::load("node.$orig.default");
+      // The original type may be gone (for example Event once its content
+      // has moved to Meck Event): copy the widgets from Basic page instead.
+      $source = EntityFormDisplay::load("node.$orig.default") ?? EntityFormDisplay::load('node.page.default');
       $dirty = FALSE;
       foreach (self::WIDGETS as $name) {
         $component = $source ? $source->getComponent($name) : NULL;

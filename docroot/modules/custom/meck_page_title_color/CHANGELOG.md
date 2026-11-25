@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.9
+
+- Meck Event is in the list of types that get the Page title color field on install, matching Event.
+
 ## 1.2.8 (Nov. 23, 2026)
 
 - Promote heading-only title bands to the node title header when present.
