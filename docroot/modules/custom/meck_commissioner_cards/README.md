@@ -1,4 +1,4 @@
-# Commissioner cards (meck_commissioner_cards) 1.0.1
+# Commissioner cards (meck_commissioner_cards) 1.0.2
 
 A Layout Builder block for elected officials. Each card is a rounded card
 with a party-color bar on top and the photo down the left side. Beside the
