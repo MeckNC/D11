@@ -42,10 +42,10 @@ backend_config:
   connector: searchstax
   connector_config:
     scheme: https
-    host: searchcloud-28-us-east-1.searchstax.com
+    host: searchcloud-17-us-east-1.searchstax.com
     port: 443
     path: /
-    core: countyprod-12694
+    core: mecklenburgmeoprod-8118
     timeout: 5
     index_timeout: 15
     optimize_timeout: 10
@@ -57,8 +57,8 @@ backend_config:
     jmx: false
     jts: false
     solr_install_dir: ''
-    update_endpoint: 'https://searchcloud-28-us-east-1.searchstax.com/29847/countyprod-12694/update'
-    update_token: a811581d9e2d01f5f6b83c9f52dc8cd405040ce2
+    update_endpoint: 'https://searchcloud-17-us-east-1.searchstax.com/29847/mecklenburgmeoprod-8118/update'
+    update_token: ''
     autosuggest_endpoint: ''
     context: '29847'
     key_id: ''
