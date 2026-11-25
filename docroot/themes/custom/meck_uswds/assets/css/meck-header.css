@@ -1506,7 +1506,7 @@ div.reciteme-button:not([data-meck-recite]) {
 .meck-search-form--menu .meck-search-field {
   padding-left: 1.25rem;
 }
-.meck-search-form--menu .meck-search-submit--icon {
+.meck-search-form--menu .meck-search-row .meck-search-submit--icon {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
@@ -1521,7 +1521,7 @@ div.reciteme-button:not([data-meck-recite]) {
   background: var(--meck-theme-primary, #172c58);
   color: #fff;
 }
-.meck-search-form--menu .meck-search-submit--icon:hover {
+.meck-search-form--menu .meck-search-row .meck-search-submit--icon:hover {
   background: var(--meck-theme-primary-vivid, #2058ca);
   filter: none;
 }
