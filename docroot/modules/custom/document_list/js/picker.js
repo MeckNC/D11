@@ -9,7 +9,7 @@
  * says where the text came from, it is added to the field's description
  * (aria-describedby), and screen readers hear what was filled in.
  */
-((Drupal, once, $) => {
+((Drupal, once, $, drupalSettings) => {
   const NOTE = 'docl-autofill-note';
 
   const clear = (input) => {
@@ -54,10 +54,12 @@
     fence.className = 'docl-picker__fence';
     fence.setAttribute('data-drupal-ck-style-fence', '');
     fence.setAttribute('aria-hidden', 'true');
-    const icon = document.createElement('i');
-    icon.className = 'meckco-fa-icon fa-solid fa-circle-info';
-    icon.setAttribute('aria-hidden', 'true');
-    fence.append(icon);
+    // 1.6.0: the info icon is Meck Font Awesome markup from the server
+    // (drupalSettings); without it the note has no icon.
+    const iconMarkup = (drupalSettings.documentList || {}).infoIcon || '';
+    if (iconMarkup) {
+      fence.innerHTML = iconMarkup;
+    }
     const text = document.createElement('span');
     text.textContent = note;
     p.append(fence, text);
@@ -93,4 +95,4 @@
   };
 
   Drupal.documentListAutofill = { fill, clear };
-})(Drupal, once, window.jQuery);
+})(Drupal, once, window.jQuery, drupalSettings);

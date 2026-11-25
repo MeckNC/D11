@@ -140,9 +140,11 @@
 /* File icon: Font Awesome from the theme when found (docl--fa), else a tile. */
 .docl .docl__fi { flex: none; display: inline-flex; align-items: center; justify-content: center; color: var(--docl-muted, var(--meck-block-muted, #5d594d)); }
 .docl .docl__fi { min-width: 2.25rem; }
-.docl .docl__fi i, .docl .docl__fi svg { display: none; font-size: 2rem; line-height: 1; height: 2rem; width: auto; max-width: none; vertical-align: middle; }
+.docl .docl__fi .meck-fa, .docl .docl__fi i, .docl .docl__fi svg { display: none; font-size: 2rem; line-height: 1; height: 2rem; width: auto; max-width: none; vertical-align: middle; }
 .docl .docl__fi svg.svg-inline--fa { height: 2rem; width: auto; overflow: visible; }
 .docl.docl--fa .docl__fi i, .docl.docl--fa .docl__fi svg { display: inline-block; }
+/* 1.6.0: Meck Font Awesome icon box (font-display: swap keeps its size). */
+.docl.docl--fa .docl__fi .meck-fa { display: inline-block; font-size: 2rem; line-height: 1; }
 .docl.docl--fa .docl__fi-tile { display: none; }
 .docl .docl__fi-tile { display: flex; align-items: flex-end; justify-content: center; width: 2.25rem; height: 2.7rem; padding-bottom: .3rem; box-sizing: border-box; border-radius: 3px 10px 3px 3px; color: #fff; background: #565c65; font-size: .62rem; font-weight: 900; letter-spacing: .02em; }
 .docl .docl__fi--pdf { color: #b3261e; }
