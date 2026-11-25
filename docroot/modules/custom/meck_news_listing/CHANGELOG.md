@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.5
+
+- News from a county site on the old codebase (news.mecknc.gov) shows its
+  News Category tag: the shared index has only the category term UUIDs, so
+  the names come from the news site's public JSON:API, read once and cached
+  for 6 hours (10 minutes after a failure; requests time out after 4
+  seconds). No tag when the site cannot be reached. Source setting:
+  $settings['meck_news_listing.categories_source'] (empty turns it off).
+- Every category UUID on a row is used, not only the first.
+
 ## 1.0.4
 
 - The News Category tag under the date also shows for news from another

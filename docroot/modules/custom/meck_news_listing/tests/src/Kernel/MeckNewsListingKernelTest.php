@@ -11,7 +11,14 @@ use Drupal\meck_news_listing\NewsSource;
 use Drupal\meck_news_listing\Plugin\Block\MeckNewsListingBlock;
 use Drupal\taxonomy\Entity\Term;
 use Drupal\taxonomy\Entity\Vocabulary;
+use Drupal\Core\Cache\MemoryBackend;
+use Drupal\meck_news_listing\RemoteCategories;
 use Drupal\views\ResultRow;
+use GuzzleHttp\Client;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
+use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
@@ -213,6 +220,96 @@ class MeckNewsListingKernelTest extends KernelTestBase {
     // No index field and no term here: no tag, and no error.
     $plain = new ResultRow(['entity:node/title' => ['X'], 'search_api_url|url' => ['/x']]);
     $this->assertSame('', $source->rowToCard($plain)['category']);
+  }
+
+  /**
+   * A RemoteCategories reading from a fake news site.
+   */
+  protected function remote(array $responses, ?array &$history = NULL): RemoteCategories {
+    $history = [];
+    $stack = HandlerStack::create(new MockHandler($responses));
+    $stack->push(Middleware::history($history));
+    return new RemoteCategories(new Client(['handler' => $stack]), new MemoryBackend(\Drupal::service('datetime.time')), \Drupal::service('logger.factory'));
+  }
+
+  /**
+   * One JSON:API page of terms.
+   */
+  protected static function page(array $terms, ?string $next = NULL): Response {
+    $data = [];
+    foreach ($terms as $id => $name) {
+      $data[] = ['type' => 'taxonomy_term--news_category', 'id' => $id, 'attributes' => ['name' => $name]];
+    }
+    $body = ['data' => $data, 'links' => $next ? ['next' => ['href' => $next]] : []];
+    return new Response(200, ['Content-Type' => 'application/vnd.api+json'], json_encode($body));
+  }
+
+  /**
+   * News Category names from the news site: pages, cache, failure, host.
+   */
+  public function testRemoteCategories(): void {
+    $a = '25f9bfb5-22e4-4c18-8615-2c8313dc73a4';
+    $b = 'e8e0bb76-d11c-436f-9f93-4c63a41ed597';
+    $remote = $this->remote([
+      self::page([$a => 'Child, Family and Adult Services'], 'https://news.mecknc.gov/jsonapi/taxonomy_term/news_category?page%5Boffset%5D=50'),
+      self::page([$b => 'Health']),
+    ], $history);
+    $this->assertSame(['Child, Family and Adult Services', 'Health'], $remote->names([strtoupper($a), $b, 'not-known']));
+    $this->assertCount(2, $history, 'Both pages read.');
+    $this->assertSame('news.mecknc.gov', $history[0]['request']->getUri()->getHost());
+    $this->assertStringContainsString('/jsonapi/taxonomy_term/news_category', (string) $history[0]['request']->getUri());
+    // Cached for this request: no more calls.
+    $this->assertSame(['Health'], $remote->names([$b]));
+    $this->assertCount(2, $history);
+    // The site is down: no names, no exception.
+    $down = $this->remote([new Response(503)]);
+    $this->assertSame([], $down->names([$a]));
+    // A "next" link to another host is not followed.
+    $other = $this->remote([self::page([$a => 'One'], 'https://evil.example/next')], $history);
+    $this->assertSame(['One'], $other->names([$a]));
+    $this->assertCount(1, $history);
+  }
+
+  /**
+   * A card for news from another site gets its tag from the news site.
+   */
+  public function testCardCategoryFromNewsSite(): void {
+    $a = '25f9bfb5-22e4-4c18-8615-2c8313dc73a4';
+    $remote = $this->remote([self::page([$a => 'Child, Family and Adult Services'])]);
+    $source = new NewsSource(
+      \Drupal::entityTypeManager(),
+      \Drupal::service('entity.repository'),
+      \Drupal::service('meck_news_listing.card_image'),
+      \Drupal::service('meck_listings_date.formatter'),
+      $remote,
+    );
+    $field = new class($a) {
+
+      public function __construct(protected string $uuid) {}
+
+      /**
+       * The stored UUIDs.
+       */
+      public function getValues(): array {
+        return [$this->uuid];
+      }
+
+    };
+    $item = new class($field) {
+
+      public function __construct(protected object $field) {}
+
+      /**
+       * Only uuid_6 is on this row.
+       */
+      public function getField(string $id, bool $create = TRUE): ?object {
+        return $id === 'uuid_6' ? $this->field : NULL;
+      }
+
+    };
+    $row = new ResultRow(['entity:node/title' => ['Adoption Day'], 'search_api_url|url' => ['https://news.mecknc.gov/news/x']]);
+    $row->_item = $item;
+    $this->assertSame('Child, Family and Adult Services', $source->rowToCard($row)['category']);
   }
 
   /**
