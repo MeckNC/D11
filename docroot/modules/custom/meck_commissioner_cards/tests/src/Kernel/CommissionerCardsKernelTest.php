@@ -90,7 +90,7 @@ class CommissionerCardsKernelTest extends KernelTestBase {
       $this->assertTrue(\Drupal::moduleHandler()->moduleExists($module), $module);
     }
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('meck_commissioner_cards');
-    $this->assertSame('1.0.1', $info['version']);
+    $this->assertSame('1.0.2', $info['version']);
   }
 
   /**
