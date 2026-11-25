@@ -1,0 +1,109 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_commissioner_cards;
+
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Cache\CacheableMetadata;
+use Drupal\Core\Render\Markup;
+use Drupal\meck_component_base\LinkField;
+use Drupal\meck_fontawesome\Icon;
+use Drupal\staff_directory\StaffDirectoryMedia;
+
+/**
+ * Builds the Commissioner cards render array from normalized block data.
+ */
+final class CommissionerRenderer {
+
+  /**
+   * Image style for grid photos and for the chair's larger photo.
+   */
+  public const STYLE = 'large';
+  public const CHAIR_STYLE = 'wide';
+
+  /**
+   * The render array (empty when no card can be shown).
+   */
+  public static function build(array $data, string $seed): array {
+    $cacheability = new CacheableMetadata();
+    $split = CommissionerData::split($data['cards']);
+    $chair = $split['chair'] ? static::card($split['chair'], $cacheability, self::CHAIR_STYLE) : NULL;
+    $cards = [];
+    foreach ($split['cards'] as $card) {
+      $cards[] = static::card($card, $cacheability, self::STYLE);
+    }
+    $build = [];
+    if ($chair !== NULL || $cards !== []) {
+      $build = [
+        '#theme' => 'meck_commissioner_cards',
+        '#id' => Html::getId('meck-cc-' . substr(hash('sha256', $seed), 0, 8)),
+        '#columns' => (int) $data['columns'],
+        '#heading_tag' => 'h' . $data['heading_level'],
+        '#chair' => $chair,
+        '#cards' => $cards,
+        '#attached' => ['library' => ['meck_commissioner_cards/cards']],
+      ];
+    }
+    $cacheability->applyTo($build);
+    return $build;
+  }
+
+  /**
+   * Template variables for one card.
+   */
+  public static function card(array $card, CacheableMetadata $cacheability, string $style): array {
+    $party = Party::get($card['party']);
+    $photo = NULL;
+    if ($card['photo'] !== '') {
+      $image = StaffDirectoryMedia::image($card['photo'], $cacheability, $style);
+      if ($image !== NULL && !empty($image['src'])) {
+        $photo = [
+          'src' => $image['src'],
+          'srcset' => $image['srcset'] ?? '',
+          'width' => $image['width'] ?? NULL,
+          'height' => $image['height'] ?? NULL,
+        ];
+      }
+    }
+    $link = NULL;
+    $href = $card['link'] !== '' ? LinkField::safe($card['link']) : NULL;
+    if ($href !== NULL) {
+      $extra = LinkField::attributes($href);
+      $link = [
+        'href' => static::href($href),
+        'target' => $extra['attributes']['target'] ?? NULL,
+        'rel' => $extra['attributes']['rel'] ?? NULL,
+        'suffix' => $extra['suffix'] ?? '',
+      ];
+    }
+    $icon = '';
+    if ($party !== NULL && $party['icon'] !== '' && class_exists(Icon::class)) {
+      $icon = Icon::markup($party['icon'], $party['style']);
+    }
+    return [
+      'name' => $card['name'],
+      'seat' => $card['seat'],
+      'text' => $card['text'],
+      'party' => $party === NULL ? NULL : [
+        'key' => $party['key'],
+        'label' => $party['label'],
+        'icon' => $icon !== '' ? Markup::create($icon) : '',
+        'style' => '--mcc-party: ' . $party['color'] . '; --mcc-party-text: ' . Party::TEXT,
+      ],
+      'photo' => $photo,
+      'link' => $link,
+    ];
+  }
+
+  /**
+   * A site path as a URL with the base path; full addresses unchanged.
+   */
+  public static function href(string $value): string {
+    if (str_starts_with($value, '/') && !str_starts_with($value, '//')) {
+      return rtrim(base_path(), '/') . $value;
+    }
+    return $value;
+  }
+
+}

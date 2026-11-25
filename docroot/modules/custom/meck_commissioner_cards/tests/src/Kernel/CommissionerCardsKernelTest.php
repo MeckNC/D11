@@ -1,0 +1,184 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\Tests\meck_commissioner_cards\Kernel;
+
+use Drupal\KernelTests\KernelTestBase;
+use Drupal\meck_commissioner_cards\CommissionerData;
+use Drupal\meck_commissioner_cards\Party;
+use PHPUnit\Framework\Attributes\Group;
+
+/**
+ * Install, render, chair card, party band (words + icon) and contrast.
+ *
+ * @group meck_commissioner_cards
+ */
+#[Group('meck_commissioner_cards')]
+class CommissionerCardsKernelTest extends KernelTestBase {
+
+  /**
+   * {@inheritdoc}
+   */
+  protected static $modules = ['system', 'user', 'block'];
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function setUp(): void {
+    parent::setUp();
+    $this->installEntitySchema('user');
+    \Drupal::service('module_installer')->install(['meck_commissioner_cards']);
+    $this->container = \Drupal::getContainer();
+  }
+
+  /**
+   * Four commissioners; the second is the chair.
+   */
+  protected function sample(): array {
+    return [
+      'columns' => '4',
+      'heading_level' => '3',
+      'cards' => [
+        [
+          'name' => 'Sample Vice Chair',
+          'seat' => 'Vice Chair, At Large',
+          'party' => 'democrat',
+          'text' => 'First elected in 2020.',
+          'link' => '/commissioners/vice-chair',
+        ],
+        [
+          'name' => 'Sample Chair',
+          'seat' => 'Chair, District 4',
+          'party' => 'democrat',
+          'chair' => TRUE,
+          'link' => 'https://example.org/chair',
+        ],
+        ['name' => 'Sample Five', 'seat' => 'District 5', 'party' => 'republican'],
+        ['name' => 'Sample Nine', 'seat' => 'District 9', 'party' => 'none'],
+      ],
+    ];
+  }
+
+  /**
+   * Renders the block and returns an XPath over the HTML.
+   */
+  protected function renderCards(array $data): \DOMXPath {
+    $block = \Drupal::service('plugin.manager.block')->createInstance('meck_commissioner_cards', ['data' => CommissionerData::normalize($data)]);
+    $build = $block->build();
+    $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
+    $dom = new \DOMDocument();
+    @$dom->loadHTML('<?xml encoding="utf-8"?>' . $html);
+    return new \DOMXPath($dom);
+  }
+
+  /**
+   * Install: the block plugin exists, dependencies are on.
+   */
+  public function testInstall(): void {
+    $this->assertTrue(\Drupal::service('plugin.manager.block')->hasDefinition('meck_commissioner_cards'));
+    foreach (['staff_directory', 'meck_component_base', 'meck_fontawesome', 'media'] as $module) {
+      $this->assertTrue(\Drupal::moduleHandler()->moduleExists($module), $module);
+    }
+    $info = \Drupal::service('extension.list.module')->getExtensionInfo('meck_commissioner_cards');
+    $this->assertSame('1.0.0', $info['version']);
+  }
+
+  /**
+   * The chair gets its own row; the rest are a list; one link per card.
+   */
+  public function testRender(): void {
+    $x = $this->renderCards($this->sample());
+    $root = $x->query('//div[contains(@class,"meck-cc ")]')->item(0);
+    $this->assertNotNull($root);
+    $this->assertStringContainsString('meck-cc--cols-4', $root->getAttribute('class'));
+
+    $chair = $x->query('//div[@class="meck-cc__chair"]//article');
+    $this->assertSame(1, $chair->length);
+    $this->assertStringContainsString('meck-cc__card--chair', $chair->item(0)->getAttribute('class'));
+    $this->assertStringContainsString('Sample Chair', $chair->item(0)->textContent);
+    // The chair comes first in the page, before the grid.
+    $all = $x->query('//article');
+    $this->assertSame(4, $all->length);
+    $this->assertStringContainsString('Sample Chair', $all->item(0)->textContent);
+
+    $items = $x->query('//ul[contains(@class,"meck-cc__grid")]/li');
+    $this->assertSame(3, $items->length);
+
+    // Names are H3; a card with a link has exactly one link, on the name.
+    $this->assertSame(4, $x->query('//h3[@class="meck-cc__name"]')->length);
+    $first = $items->item(0);
+    $links = $x->query('.//a', $first);
+    $this->assertSame(1, $links->length);
+    $this->assertSame('h3', $links->item(0)->parentNode->nodeName);
+    $this->assertSame('/commissioners/vice-chair', $links->item(0)->getAttribute('href'));
+    // External link: new tab and the screen reader note.
+    $chair_link = $x->query('.//a', $chair->item(0))->item(0);
+    $this->assertSame('_blank', $chair_link->getAttribute('target'));
+    $this->assertStringContainsString('(opens in a new tab)', $chair_link->textContent);
+    // No bio link yet (only possible in old data): no anchor.
+    $this->assertSame(0, $x->query('.//a', $items->item(1))->length);
+  }
+
+  /**
+   * Party: the name in words, an icon hidden from screen readers, a color.
+   */
+  public function testParty(): void {
+    $x = $this->renderCards($this->sample());
+    $bands = $x->query('//p[@class="meck-cc__party"]');
+    // "No party shown" draws no band.
+    $this->assertSame(3, $bands->length);
+    $labels = [];
+    foreach ($bands as $band) {
+      $labels[] = trim($x->query('.//*[@class="meck-cc__party-label"]', $band)->item(0)->textContent);
+      $icon = $x->query('.//*[@class="meck-cc__party-icon"]', $band)->item(0);
+      $this->assertNotNull($icon);
+      $this->assertSame('true', $icon->getAttribute('aria-hidden'));
+    }
+    $this->assertSame(['Democrat', 'Democrat', 'Republican'], $labels);
+    $html = $x->document->saveHTML();
+    $this->assertStringContainsString('data-icon="democrat"', $html);
+    $this->assertStringContainsString('data-icon="republican"', $html);
+    $republican = $x->query('//article[contains(@class,"meck-cc__card--republican")]')->item(0);
+    $this->assertStringContainsString('--mcc-party: #b50909', $republican->getAttribute('style'));
+    $none = $x->query('//article[not(contains(@class,"meck-cc__card--democrat")) and not(contains(@class,"meck-cc__card--republican"))]')->item(0);
+    $this->assertSame('', $none->getAttribute('style'));
+  }
+
+  /**
+   * Every party band carries white text at 4.5:1 or better.
+   */
+  public function testContrast(): void {
+    foreach (Party::PARTIES as $key => [$label, , , $color]) {
+      if ($color === '') {
+        continue;
+      }
+      $this->assertGreaterThanOrEqual(4.5, Party::contrast($color, Party::TEXT), "$label ($color)");
+    }
+  }
+
+  /**
+   * One chair; columns 2-4; empty cards drop; the bio link is required.
+   */
+  public function testNormalize(): void {
+    $data = $this->sample();
+    $data['cards'][0]['chair'] = TRUE;
+    $data['columns'] = '6';
+    $data['cards'][] = ['name' => '', 'seat' => '', 'text' => ''];
+    $n = CommissionerData::normalize($data);
+    $this->assertSame('3', $n['columns']);
+    $this->assertCount(4, $n['cards']);
+    $this->assertSame([TRUE, FALSE, FALSE, FALSE], array_column($n['cards'], 'chair'));
+    $this->assertSame('none', CommissionerData::normalizeCard(['party' => 'whig'])['party']);
+    $this->assertSame('', CommissionerData::normalizeCard(['photo' => 'not-a-uuid'])['photo']);
+    $errors = CommissionerData::cardErrors(CommissionerData::normalizeCard(['name' => 'Sample']), 1);
+    $this->assertArrayHasKey('link', $errors);
+    $errors = CommissionerData::cardErrors(CommissionerData::normalizeCard(['name' => 'Sample', 'link' => '/bio']), 1);
+    $this->assertSame([], $errors);
+
+    $block = \Drupal::service('plugin.manager.block')->createInstance('meck_commissioner_cards', ['data' => CommissionerData::normalize([])]);
+    $build = $block->build();
+    $this->assertSame('', trim((string) \Drupal::service('renderer')->renderInIsolation($build)));
+  }
+
+}
