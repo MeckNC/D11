@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.7
+
+- Meck Event pages get the same Schema.org eventAttendanceMode from their Attendance field as Event pages (`hook_metatags_alter()` handles both types).
+
 ## 1.0.6
 
 - The event's Schema.org eventAttendanceMode (Meta tags) now comes from Attendance: In person → Offline, Online → Online, In person and online → Mixed. A value typed into the event's Meta tags still wins.

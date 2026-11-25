@@ -58,7 +58,7 @@ function meck_events_listing_theme(): array {
  */
 function meck_events_listing_metatags_alter(array &$metatags, array &$context): void {
   $entity = $context['entity'] ?? NULL;
-  if (!$entity instanceof \Drupal\node\NodeInterface || $entity->bundle() !== 'event') {
+  if (!$entity instanceof \Drupal\node\NodeInterface || !in_array($entity->bundle(), ['event', 'meck_event'], TRUE)) {
     return;
   }
   if (trim((string) ($metatags['schema_event_event_attendance_mode'] ?? '')) !== '') {
