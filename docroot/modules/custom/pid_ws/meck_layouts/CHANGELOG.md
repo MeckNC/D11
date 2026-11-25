@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.22
+
+- Gin dark mode: the Layout Builder settings sidebar, off-canvas tray and dialogs stay dark with Gin's dark colours. Before, they were forced white while their labels stayed light, so text was hard to read. Light mode is unchanged.
+- Close layout is a secondary button, like Discard changes, instead of a link.
+- Configure section has a Section type select for existing Meck sections: Full width, One to Four columns, Card container. Blocks keep their order; with fewer columns, the extra columns' blocks join the last one. Blocks from columns go into a Card container's header row. A Card container that has cards can't become a column section, and the form says why. Shared settings (label, background, spacing) carry over.
+
 ## 2.0.21
 
 - Classify each section by its layout ID before the meck_kind key, including stored Datum IDs, so a section labeled Full width in Layout Builder renders as Full width instead of falling back to a contained One column. One column sections keep the 1rem gutter on phones and the 12% gutter from 64em, even when they hold the search hero.
