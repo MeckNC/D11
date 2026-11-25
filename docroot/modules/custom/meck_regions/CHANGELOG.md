@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.8
+
+- On Meck regions, choosing Mecklenburg County (www) greys out the inheritance choices and the county source settings, with a note that they don't apply to the parent site. Their saved values are kept.
+- The county source fields moved into a collapsed "Advanced: county source" section.
+
 ## 1.0.7
 
 - Added "This site is" to Appearance > Meck regions. Choose Mecklenburg County (www) or a Department term (synced from Content Hub). The choice is saved by term UUID.
