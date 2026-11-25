@@ -111,9 +111,11 @@ if (is_string($env)) {
 // the default database cache row limit makes it recalculate constantly.
 $settings['database_cache_max_rows']['bins']['depcalc'] = -1;
 
-// Keep browser (HTML5) form validation on. Drupal 12 changes the default to
-// FALSE; setting it now keeps forms behaving the same through that upgrade.
-$settings['enable_html5_validation'] = TRUE;
+// Browser (HTML5) form validation off, as Drupal 12 defaults to and Drupal 13
+// requires. Drupal's server-side validation still checks every form and shows
+// its errors after submit, which screen readers handle more reliably than the
+// browser's pop-up bubbles.
+$settings['enable_html5_validation'] = FALSE;
 
 // Drupal recommends READ COMMITTED to avoid deadlocks under load.
 if (isset($databases['default']['default']) && is_array($databases['default']['default'])) {
