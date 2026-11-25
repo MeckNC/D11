@@ -1,5 +1,14 @@
 drupal/acquia_contenthub: []
 
+# symfony/runtime is a Composer plugin pulled in transitively by drupal/core-dev.
+# Registering it here causes ORCA to add it to allow-plugins (step 6) before
+# `composer require drupal/acquia_contenthub` runs (step 7). Pin to ^7.4 to
+# match drupal/core 11.x's requirement and avoid resolving to symfony/runtime
+# v8.x which conflicts.
+symfony/runtime:
+  type: composer-plugin
+  version: ^7.4
+
 # Remove webform module because it is not compatible with D11.
 drupal/webform: ~
 # Remove acquia_dam module because it is breaking integration test job.

@@ -10,6 +10,7 @@ use Drupal\media\MediaInterface;
  * Enum representing the status of an asset in DAM.
  */
 enum AssetStatus: string {
+
   case RELEASED = 'Released';
   case EXPIRED = 'Expired';
   case UNRELEASED = 'Unreleased';

@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\acquia_dam\Kernel;
 
+use Drupal\acquia_dam\Entity\ImageAltTextField;
 use Drupal\acquia_dam\Entity\MediaSourceField;
 use Drupal\Core\Url;
 use Drupal\media\Entity\Media;
 use Drupal\media\MediaInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -15,6 +19,8 @@ use Symfony\Component\HttpFoundation\Request;
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class AltTextMappingTest extends AcquiaDamKernelTestBase {
 
   /**
@@ -27,6 +33,7 @@ final class AltTextMappingTest extends AcquiaDamKernelTestBase {
    *
    * @dataProvider altTextTestProvider
    */
+  #[DataProvider('altTextTestProvider')]
   public function testAltTextMapping(string $metadata_field, string $expected_value): void {
     $media_type = $this->createImageMediaType();
     $this->drupalSetUpCurrentUser([], [
@@ -61,6 +68,122 @@ final class AltTextMappingTest extends AcquiaDamKernelTestBase {
     self::assertInstanceOf(MediaInterface::class, $sut);
     self::assertFalse($sut->get('acquia_dam_alt_text')->isEmpty());
     self::assertEquals($expected_value, $sut->get('acquia_dam_alt_text')->value);
+  }
+
+  /**
+   * Tests that alt text values under the limit are stored verbatim.
+   *
+   * Saving must not rewrite whitespace or otherwise massage the value; the
+   * only transformation applied is truncation of over-long values.
+   *
+   * @param string $input
+   *   The alt text value to save.
+   *
+   * @dataProvider altTextVerbatimProvider
+   */
+  #[DataProvider('altTextVerbatimProvider')]
+  public function testAltTextIsStoredVerbatim(string $input): void {
+    $media_type = $this->createImageMediaType();
+
+    $sut = Media::create([
+      'bundle' => $media_type->id(),
+      MediaSourceField::SOURCE_FIELD_NAME => [
+        'asset_id' => '56ff14de-02cd-41b5-9a73-c917eab19abf',
+      ],
+      'acquia_dam_alt_text' => $input,
+    ]);
+    $sut->save();
+    $sut = $this->reloadEntity($sut);
+    self::assertInstanceOf(MediaInterface::class, $sut);
+    self::assertSame($input, $sut->get('acquia_dam_alt_text')->value);
+  }
+
+  /**
+   * Data provider for testAltTextIsStoredVerbatim.
+   *
+   * @return \Generator
+   *   Data for testAltTextIsStoredVerbatim.
+   */
+  public static function altTextVerbatimProvider(): \Generator {
+    yield 'plain' => ['A clean alt text'];
+    yield 'repeated whitespace' => ['Two  spaces  kept'];
+    yield 'leading and trailing spaces' => ['  padded  '];
+    yield 'newline' => ["First line\nSecond line"];
+  }
+
+  /**
+   * Tests that alt text longer than the field limit is truncated, not fatal.
+   *
+   * The original bug (#3611070) was an unhandled SQLSTATE[22001] on save. The
+   * field stays a bounded string; over-long values are shortened rather than
+   * allowed to blow up or to grow without limit.
+   */
+  public function testAltTextIsCappedNotFatal(): void {
+    $media_type = $this->createImageMediaType();
+    $max = ImageAltTextField::IMAGE_ALT_TEXT_MAX_LENGTH;
+
+    $sut = Media::create([
+      'bundle' => $media_type->id(),
+      MediaSourceField::SOURCE_FIELD_NAME => [
+        'asset_id' => '56ff14de-02cd-41b5-9a73-c917eab19abf',
+      ],
+      'acquia_dam_alt_text' => str_repeat('a', $max + 500),
+    ]);
+    $sut->save();
+    $sut = $this->reloadEntity($sut);
+
+    self::assertLessThanOrEqual($max, mb_strlen($sut->get('acquia_dam_alt_text')->value));
+  }
+
+  /**
+   * Tests that the field carries a Length constraint for form validation.
+   *
+   * A string field gets this from StringItem::getConstraints(); string_long
+   * would give no constraint at all, so over-long input would reach the
+   * database instead of producing a validation error.
+   */
+  public function testAltTextHasLengthConstraint(): void {
+    $media_type = $this->createImageMediaType();
+    $max = ImageAltTextField::IMAGE_ALT_TEXT_MAX_LENGTH;
+
+    $definition = $this->container->get('entity_field.manager')
+      ->getFieldDefinitions('media', $media_type->id())['acquia_dam_alt_text'];
+    self::assertEquals('string', $definition->getType());
+    self::assertEquals($max, $definition->getSetting('max_length'));
+
+    $sut = Media::create([
+      'bundle' => $media_type->id(),
+      MediaSourceField::SOURCE_FIELD_NAME => [
+        'asset_id' => '56ff14de-02cd-41b5-9a73-c917eab19abf',
+      ],
+    ]);
+    $sut->set('acquia_dam_alt_text', str_repeat('b', $max + 1));
+    $violations = $sut->get('acquia_dam_alt_text')->validate();
+    self::assertGreaterThan(0, $violations->count());
+  }
+
+  /**
+   * Tests that alt text uses the native single-line textfield widget.
+   *
+   * Keeping the field a string means core's string_textfield widget applies
+   * with no custom plugin and no widget registry alterations.
+   */
+  public function testAltTextWidgetIsTextfield(): void {
+    $media_type = $this->createImageMediaType();
+
+    $form_display = $this->container->get('entity_display.repository')
+      ->getFormDisplay('media', $media_type->id(), 'default');
+    $form_display
+      ->setComponent('acquia_dam_alt_text', [
+        'type' => 'string_textfield',
+        'region' => 'content',
+      ])
+      ->save();
+
+    self::assertEquals(
+      'string_textfield',
+      $form_display->getRenderer('acquia_dam_alt_text')->getPluginId()
+    );
   }
 
   /**

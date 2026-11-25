@@ -23,15 +23,16 @@ jobs:
   release:
     permissions:
       contents: write  # for actions/upload-release-asset to upload release asset
+      id-token: write  # for npm trusted publishing (OIDC)
     needs: setup
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4.1.0
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6.1.0
+      - uses: actions/setup-node@v7
         with:
           registry-url: https://registry.npmjs.org/
-          node-version: 16
+          node-version: 24
           cache: pnpm
       - name: Setup and build
         run: |
@@ -47,7 +48,6 @@ jobs:
       - name: Publish to NPM
         run: ./scripts/publish.sh
         env:
-          NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN}}
           VERSION: ${{ needs.setup.outputs.version }}
       - name: Deploy Docs
         run: ./scripts/deploy-docs.sh "$VERSION" release
@@ -71,12 +71,12 @@ jobs:
     runs-on: ubuntu-latest
     if: "!github.event.release.prerelease"
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4.1.0
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6.1.0
+      - uses: actions/setup-node@v7
         with:
           registry-url: https://registry.npmjs.org/
-          node-version: 16
+          node-version: 24
           cache: pnpm
       - name: Setup and build
         run: |

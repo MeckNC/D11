@@ -6,6 +6,8 @@ namespace Drupal\Tests\acquiadam_asset_import\Kernel\Services;
 
 use Drupal\acquia_dam\Entity\MediaSourceField;
 use Drupal\Tests\acquia_dam\Kernel\AcquiaDamKernelTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the AssetQueueService functionality.
@@ -14,6 +16,8 @@ use Drupal\Tests\acquia_dam\Kernel\AcquiaDamKernelTestBase;
  *
  * @group acquiadam_asset_import
  */
+#[Group('acquiadam_asset_import')]
+#[RunTestsInSeparateProcesses]
 final class AssetQueueServiceTest extends AcquiaDamKernelTestBase {
 
   /**
@@ -218,13 +222,13 @@ final class AssetQueueServiceTest extends AcquiaDamKernelTestBase {
    * @covers ::getFilters
    */
   public function testGetFilters(): void {
-    // Create media types with different asset search configurations
+    // Create media types with different asset search configurations.
     $video_media_type = $this->createVideoMediaType();
     $audio_media_type = $this->createAudioMediaType();
 
-    // Test with single media type
+    // Test with single media type.
     $filter = $this->assetImportQueue->getFilters([
-      $video_media_type->id() => $video_media_type->id()
+      $video_media_type->id() => $video_media_type->id(),
     ]);
 
     $this->assertEquals(
@@ -233,7 +237,7 @@ final class AssetQueueServiceTest extends AcquiaDamKernelTestBase {
       'Expected correct filter string for video media type'
     );
 
-    // Test with multiple media types
+    // Test with multiple media types.
     $filter = $this->assetImportQueue->getFilters([
       $video_media_type->id() => $video_media_type->id(),
       $audio_media_type->id() => $audio_media_type->id(),
@@ -244,7 +248,7 @@ final class AssetQueueServiceTest extends AcquiaDamKernelTestBase {
       'Expected correct combined filter string for video and audio media types'
     );
 
-    // Test with non-existent media type
+    // Test with non-existent media type.
     $filter = $this->assetImportQueue->getFilters(['non_existent_type']);
     $this->assertEquals(
       '',
@@ -289,7 +293,7 @@ final class AssetQueueServiceTest extends AcquiaDamKernelTestBase {
         'source' => 'invalid_source',
         'id' => 'Testing',
         'bundles' => [],
-        'expected' => null,
+        'expected' => NULL,
       ],
     ];
   }
@@ -301,16 +305,16 @@ final class AssetQueueServiceTest extends AcquiaDamKernelTestBase {
    * @dataProvider buildQueryDataProvider
    */
   public function testBuildQuery(string $source, string $id, $bundles, $expected): void {
-    // Use reflection to access the private buildQuery method
+    // Use reflection to access the private buildQuery method.
     $reflection = new \ReflectionClass($this->assetImportQueue);
     $method = $reflection->getMethod('buildQuery');
-    $method->setAccessible(true);
+    $method->setAccessible(TRUE);
 
-    // Create media types with search configurations
+    // Create media types with search configurations.
     $video_media_type = $this->createVideoMediaType();
     $audio_media_type = $this->createAudioMediaType();
 
-    // Prepare bundle data based on the test case
+    // Prepare bundle data based on the test case.
     $bundleData = [];
     if ($bundles === 'single_bundle') {
       $bundleData = [$video_media_type->id() => $video_media_type->id()];
@@ -328,7 +332,7 @@ final class AssetQueueServiceTest extends AcquiaDamKernelTestBase {
       default => $id,
     };
 
-    // Execute the method and verify results
+    // Execute the method and verify results.
     $query = $method->invoke(
       $this->assetImportQueue,
       $source,
@@ -396,7 +400,6 @@ final class AssetQueueServiceTest extends AcquiaDamKernelTestBase {
       $query,
       'Query should contain curly braces to enforce exact matching.'
     );
-
 
     // Test actual import behavior: Configure with "Testing" category.
     $this->config('acquiadam_asset_import.settings')

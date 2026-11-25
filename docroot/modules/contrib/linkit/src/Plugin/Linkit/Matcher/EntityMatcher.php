@@ -346,6 +346,12 @@ class EntityMatcher extends ConfigurableMatcherBase {
 
       $entity = $this->entityRepository->getTranslationFromContext($entity);
       $suggestion = $this->createSuggestion($entity);
+      if ($query = parse_url($string, PHP_URL_QUERY)) {
+        $suggestion->setPath($suggestion->getPath() . '?' . $query);
+      }
+      if ($fragment = parse_url($string, PHP_URL_FRAGMENT)) {
+        $suggestion->setPath($suggestion->getPath() . '#' . $fragment);
+      }
       $suggestions->addSuggestion($suggestion);
     }
 
@@ -377,6 +383,14 @@ class EntityMatcher extends ConfigurableMatcherBase {
       // the matcher does not support LIKE.
       if ($entity_type instanceof ConfigEntityTypeInterface) {
         $query->condition($label_key, $search_string, 'CONTAINS');
+      }
+      elseif (ctype_digit($trimmed = trim((string) $search_string)) && ($id_key = $entity_type->getKey('id'))) {
+        // A numeric search string also matches the entity ID, so an entity
+        // can be looked up by its ID instead of only by its title.
+        $or = $query->orConditionGroup()
+          ->condition($label_key, '%' . $search_string . '%', 'LIKE')
+          ->condition($id_key, (int) $trimmed);
+        $query->condition($or);
       }
       else {
         $query->condition($label_key, '%' . $search_string . '%', 'LIKE');

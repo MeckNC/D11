@@ -6,12 +6,16 @@ namespace Drupal\Tests\acquia_dam\Functional;
 
 use Drupal\Tests\BrowserTestBase;
 use Drupal\user\UserInterface;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the /user/{uid}/acquia-dam page authorization flow.
  *
- * @group acquia_dam
+ * @group acquia_dam_functional
  */
+#[Group('acquia_dam_functional')]
+#[RunTestsInSeparateProcesses]
 class AcquiaDamUserAuthorizationButtonTest extends BrowserTestBase {
 
   /**
@@ -25,7 +29,7 @@ class AcquiaDamUserAuthorizationButtonTest extends BrowserTestBase {
   protected $defaultTheme = 'stark';
 
   /**
-   * Tests the Authorize → log out link lifecycle on the /user/{uid}/acquia-dam page.
+   * Tests the Authorize → log out link on the /user/{uid}/acquia-dam page.
    */
   public function testUserDamAuthorizationPage(): void {
     $this->grantDamDomain();

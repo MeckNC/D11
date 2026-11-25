@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\acquia_dam\Form;
 
-use Drupal\acquia_dam\AssetUpdater;
+use Drupal\acquia_dam\MediaTypeResolver;
 use Drupal\acquia_dam\Service\IntegrationLinksBatchProcessor;
 use Drupal\acquia_dam\Service\IntegrationLinksQueueService;
 use Drupal\Core\Database\Connection;
@@ -25,13 +25,17 @@ class AcquiaDamIntegrationLinksForm extends FormBase {
    *   The integration links queue service.
    * @param \Drupal\acquia_dam\Service\IntegrationLinksBatchProcessor $batchProcessor
    *   The integration links batch processor service.
-   * @param \Drupal\acquia_dam\AssetUpdater $assetUpdater
-   *   The asset updater service.
+   * @param \Drupal\acquia_dam\MediaTypeResolver $mediaTypeResolver
+   *   The media type resolver service.
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
+   *   The entity type manager service.
+   * @param \Drupal\Core\Database\Connection $database
+   *   The database service.
    */
   public function __construct(
     protected IntegrationLinksQueueService $queueService,
     protected IntegrationLinksBatchProcessor $batchProcessor,
-    protected AssetUpdater $assetUpdater,
+    protected MediaTypeResolver $mediaTypeResolver,
     protected EntityTypeManagerInterface $entityTypeManager,
     protected Connection $database,
   ) {}
@@ -43,7 +47,7 @@ class AcquiaDamIntegrationLinksForm extends FormBase {
     return new static(
       $container->get('acquia_dam.integration_links_queue_service'),
       $container->get('acquia_dam.integration_links_batch_processor'),
-      $container->get('acquia_dam.asset_updater'),
+      $container->get('acquia_dam.media_type_resolver'),
       $container->get('entity_type.manager'),
       $container->get('database'),
     );
@@ -64,14 +68,14 @@ class AcquiaDamIntegrationLinksForm extends FormBase {
 
     $form['description'] = [
       '#markup' => '<p>' . $this->t('Integration links help track where DAM assets are used in your Drupal site. Register links to see usage information in Acquia DAM.') . '</p>' .
-        '<p>' . $this->t('See the <a href=":url" target="_blank">documentation</a> for more information.', [
+      '<p>' . $this->t('See the <a href=":url" target="_blank">documentation</a> for more information.', [
         ':url' => 'https://docs.acquia.com/acquia-dam/how-do-i-use-register-integration-links-feature-acquia-dam-module',
       ]) . '</p>',
     ];
 
     // Get current statistics.
     $queue_count = $this->queueService->getQueueCount();
-    $dam_media_types = $this->assetUpdater->getDamMediaTypes();
+    $dam_media_types = $this->mediaTypeResolver->getDamMediaTypeIds();
     $is_enhanced_mode = $this->batchProcessor->isEnhancedModeEnabled();
 
     // Calculate total DAM assets and registered integration links count.

@@ -1,9 +1,22 @@
 <?php
 
+namespace Drupal\Tests\depcalc\Kernel;
+
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Drupal\Core\Extension\Requirement\RequirementSeverity;
 use Drupal\Core\Site\Settings;
 use Drupal\depcalc\DepcalcRequirements;
 use Drupal\KernelTests\KernelTestBase;
 
+/**
+ * Tests depcalc cache configuration requirements.
+ *
+ * @group depcalc
+ */
+#[Group('depcalc')]
+#[RunTestsInSeparateProcesses]
 class DepcalcRequirementsTest extends KernelTestBase {
 
   /**
@@ -22,18 +35,11 @@ class DepcalcRequirementsTest extends KernelTestBase {
   protected DepcalcRequirements $depcalcRequirements;
 
   /**
-   * {@inheritdoc}
-   */
-  protected function setUp(): void {
-    parent::setUp();
-    $this->installSchema('system', ['sequences']);
-  }
-
-  /**
-   * Tests cache configuration requirements for depcalc module
+   * Tests cache configuration requirements for depcalc module.
    *
    * @dataProvider requirementsDataProvider
    */
+  #[DataProvider('requirementsDataProvider')]
   public function testDepcalcRequirements(array $settings_data, int $expected_severity, string $expected_value): void {
     $settings = new Settings($settings_data);
     $this->depcalcRequirements = new DepcalcRequirements($settings);
@@ -43,7 +49,14 @@ class DepcalcRequirementsTest extends KernelTestBase {
     $this->assertArrayHasKey('depcalc_cache_config', $requirements);
     $requirement = $requirements['depcalc_cache_config'];
 
-    $this->assertEquals($expected_severity, $requirement['severity']);
+    $severity = $requirement['severity'];
+    if (enum_exists(RequirementSeverity::class)) {
+      // Drupal 11.2+ uses the enum; the REQUIREMENT_* constants are removed
+      // in Drupal 12.
+      $this->assertInstanceOf(RequirementSeverity::class, $severity);
+      $severity = $severity->value;
+    }
+    $this->assertSame($expected_severity, $severity);
     $this->assertEquals($expected_value, (string) $requirement['value']);
     $this->assertEquals('Depcalc Cache Configuration', (string) $requirement['title']);
   }

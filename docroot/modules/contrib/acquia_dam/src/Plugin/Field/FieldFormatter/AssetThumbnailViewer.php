@@ -3,11 +3,13 @@
 namespace Drupal\acquia_dam\Plugin\Field\FieldFormatter;
 
 use Drupal\acquia_dam\Plugin\media\Source\Asset;
+use Drupal\Core\Field\Attribute\FieldFormatter;
 use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\FormatterBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 
 /**
  * Displays a media thumbnail by hotlinking the image file directly from Widen.
@@ -20,7 +22,7 @@ use Drupal\Core\StringTranslation\StringTranslationTrait;
  *   }
  * )
  *
- * @deprecated in acquia_dam:1.1.0 and is removed from acquia_dam:1.2.0.
+ * @deprecated in acquia_dam:1.1.0 and is removed from acquia_dam:2.0.0.
  *   Functionality of directly linking remote thumbnail images from Widen now
  *   is taken over by the following combination of configuration:
  *   - A field instance of `acquia_dam_asset` type (usually the one provided
@@ -31,6 +33,11 @@ use Drupal\Core\StringTranslation\StringTranslationTrait;
  *
  * @see https://www.drupal.org/node/3493879
  */
+#[FieldFormatter(
+  id: 'acquia_dam_thumbnail',
+  label: new TranslatableMarkup('Acquia DAM Image Thumbnail'),
+  field_types: ['image'],
+)]
 final class AssetThumbnailViewer extends FormatterBase {
 
   use StringTranslationTrait;

@@ -104,7 +104,7 @@ class BulkImportConfigForm extends ConfigFormBase {
 
     $form['description'] = [
       '#markup' => '<p>' . $this->t('Import assets from Acquia DAM categories and asset groups into Drupal.') . '</p>' .
-        '<p>' . $this->t('See the <a href=":url" target="_blank">documentation</a> for more information.', [
+      '<p>' . $this->t('See the <a href=":url" target="_blank">documentation</a> for more information.', [
         ':url' => 'https://docs.acquia.com/acquia-dam/how-do-i-use-bulk-import-feature',
       ]) . '</p>',
     ];
@@ -179,19 +179,20 @@ class BulkImportConfigForm extends ConfigFormBase {
       if ($selected_source_type === 'categories') {
         $asset_group_widget = [
           '#type' => 'widen_categories',
-          // We need to ensure the AJAX callback works with the WidenCategories element
+          // We need to ensure the AJAX callback works with
+          // the WidenCategories element.
           '#ajax' => [
             'callback' => '::updateAssetsContainer',
             'wrapper' => 'media-bundles-container',
             'event' => 'change',
             'progress' => ['type' => 'throbber'],
             'effect' => 'fade',
-            // Debug information
+            // Debug information.
             'disable-refocus' => TRUE,
           ],
         ];
 
-        // Add a refresh button to trigger AJAX manually
+        // Add a refresh button to trigger AJAX manually.
         $form['wrapper']['source']['group']['refresh_categories'] = [
           '#type' => 'button',
           '#value' => $this->t('Refresh Assets'),
@@ -350,7 +351,7 @@ class BulkImportConfigForm extends ConfigFormBase {
   public function updateAssetsContainer(array &$form, FormStateInterface $form_state): array {
     $input = $form_state->getUserInput();
 
-    // Reset checked state
+    // Reset checked state.
     if (isset($form['wrapper']['source']['group']['assets']['media_bundles']['#options'])) {
       foreach ($form['wrapper']['source']['group']['assets']['media_bundles']['#options'] as $key => $label) {
         $form['wrapper']['source']['group']['assets']['media_bundles'][$key]['#checked'] = FALSE;
@@ -360,12 +361,13 @@ class BulkImportConfigForm extends ConfigFormBase {
     $selected_data = array_filter($this->getSelectedData($form_state));
     $source_type = $form_state->getValue('source_type');
 
-    // Special handling for categories because of the custom element
+    // Special handling for categories because of the custom element.
     $selected_asset = NULL;
     if ($source_type === 'categories') {
-      // Try multiple ways to get the value
+      // Try multiple ways to get the value.
       $selected_asset = $form_state->getValue('categories_uuid') ?? $input['categories_uuid'] ?? NULL;
-    } else {
+    }
+    else {
       $selected_asset = $form_state->getValue("{$source_type}_uuid") ?? NULL;
     }
 
@@ -502,7 +504,7 @@ class BulkImportConfigForm extends ConfigFormBase {
   private function fetchSourceOptions(string $source): ?array {
     try {
       if ($source === 'asset_groups') {
-        $response = $this->client->getUserClient()->getAssetGroups();
+        $response = $this->client->getContextualClient()->getAssetGroups();
       }
     }
     catch (\Exception $exception) {
@@ -535,6 +537,11 @@ class BulkImportConfigForm extends ConfigFormBase {
    *   Given form state.
    * @param string $key
    *   Given cache key.
+   * @param string $source
+   *   The source type option.
+   *
+   * @return array|null
+   *   The cached options or NULL if not available.
    */
   private function getCachedOptions(FormStateInterface $form_state, string $key, string $source = ''): ?array {
     if (!$form_state->has($key)) {
@@ -568,10 +575,10 @@ class BulkImportConfigForm extends ConfigFormBase {
    * If no category or asset group is selected then disbaled otherwise enabled.
    *
    * @param array $selected_data
-   *  The selected data.
+   *   The selected data.
    *
    * @return bool
-   *  Whether to show the save button.
+   *   Whether to show the save button.
    */
   protected function saveButtonVisibility(array $selected_data): bool {
     return empty($selected_data['categories'] ?? []) &&

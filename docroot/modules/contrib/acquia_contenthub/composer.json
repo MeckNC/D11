@@ -19,6 +19,16 @@
         "drupal/s3fs": "^3.5",
         "drupal/webform": "^6"
     },
+    "config": {
+        "allow-plugins": {
+            "symfony/runtime": true,
+            "composer/installers": true,
+            "drupal/core-composer-scaffold": true,
+            "phpstan/extension-installer": true,
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "php-http/discovery": true
+        }
+    },
     "extra": {
         "branch-alias": {
             "dev-3.9.x": "3.9.x-dev"

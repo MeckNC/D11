@@ -17,12 +17,11 @@ mkdir -p $deploy_dir
 cd $deploy_dir
 
 echo "Target git repository: $DRUPAL_ORG"
-echo "Git repository: ${GIT_URL}"
+echo "Git repository: ${GIT_SSH_URL}"
 echo "Target branch: $branch"
 
-# Communication through HTTPS requires an access token, avoids interactivity.
-export GIT_ASKPASS=$build_dir/scripts/ask_pass_gh.sh
-git clone $GIT_URL --branch $branch && cd acquia_contenthub || exit 1
+# SSH agent is pre-loaded with GIT_SSH_KEY by the pipeline (secret/pipeline-default).
+git clone $GIT_SSH_URL --branch $branch && cd acquia_contenthub || exit 1
 git remote add do $DRUPAL_ORG
 
 export GIT_ASKPASS=$build_dir/scripts/ask_pass_do.sh

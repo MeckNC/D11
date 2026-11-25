@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\acquia_dam\Form;
 
 use Drupal\acquia_dam\AcquiadamAuthService;
+use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Form\ConfirmFormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
@@ -31,16 +32,26 @@ class SiteDisconnectConfirm extends ConfirmFormBase {
   protected $authService;
 
   /**
+   * The config factory.
+   *
+   * @var \Drupal\Core\Config\ConfigFactoryInterface
+   */
+  protected $configFactory;
+
+  /**
    * SiteDisconnectConfirm constructor.
    *
    * @param \Symfony\Component\HttpFoundation\RequestStack $request_stack
    *   The request stack.
    * @param \Drupal\acquia_dam\AcquiadamAuthService $auth_service
    *   DAM Authentication service.
+   * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
+   *   The config factory.
    */
-  public function __construct(RequestStack $request_stack, AcquiadamAuthService $auth_service) {
+  public function __construct(RequestStack $request_stack, AcquiadamAuthService $auth_service, ConfigFactoryInterface $config_factory) {
     $this->requestStack = $request_stack;
     $this->authService = $auth_service;
+    $this->configFactory = $config_factory;
   }
 
   /**
@@ -49,7 +60,8 @@ class SiteDisconnectConfirm extends ConfirmFormBase {
   public static function create(ContainerInterface $container) {
     return new static(
       $container->get('request_stack'),
-      $container->get('acquia_dam.authentication_service')
+      $container->get('acquia_dam.authentication_service'),
+      $container->get('config.factory')
     );
   }
 
@@ -123,6 +135,12 @@ class SiteDisconnectConfirm extends ConfirmFormBase {
       $this->logger('acquia_dam')->error('Error during site logout request: ' . $exception->getMessage());
       return $this->redirect('acquia_dam.config');
     }
+
+    // Reset offline selection and single site auth settings on disconnect.
+    $config = $this->configFactory->getEditable('acquia_dam.settings');
+    $config->set('enable_offline_selection', FALSE);
+    $config->set('single_site_auth_enabled', FALSE);
+    $config->save();
 
     $this->messenger()->addMessage($this->t('Site successfully disconnected from Acquia DAM.'));
     $this->logger('acquia_dam')->info('The site was disconnected from Acquia DAM by user: <strong>@user</strong> using authentication method: <strong>@auth_type</strong>.', [

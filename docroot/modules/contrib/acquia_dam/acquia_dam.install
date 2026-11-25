@@ -7,6 +7,7 @@
 
 declare(strict_types=1);
 
+use Drupal\system\Entity\Action;
 use Drupal\acquia_dam\Entity\ImageAltTextField;
 use Drupal\acquia_dam\Entity\ManagedFileField;
 use Drupal\acquia_dam\Entity\ManagedImageField;
@@ -14,6 +15,7 @@ use Drupal\acquia_dam\Entity\MediaExpiryDateField;
 use Drupal\acquia_dam\Entity\MediaSourceField;
 use Drupal\acquia_dam\FormatAllowedHtmlModifier;
 use Drupal\acquia_dam\Plugin\media\Source\Asset;
+use Drupal\Component\Utility\Unicode;
 use Drupal\Core\Config\FileStorage;
 use Drupal\Core\Database\Database;
 use Drupal\Core\Entity\Sql\SqlContentEntityStorage;
@@ -534,15 +536,6 @@ function acquia_dam_update_9009() {
 }
 
 /**
- * Update the directory name structure used for the on-site stored asset files.
- */
-function acquia_dam_update_9011() {
-  $config = \Drupal::configFactory()->getEditable('acquia_dam.settings');
-  $config->set('asset_file_directory_path', 'dam/[media:acquia_dam_asset_id:external_id]');
-  $config->save(TRUE);
-}
-
-/**
  * DB update hook #9010.
  *
  * Updates existing `media_library` view mode definitions to use the `asset_id`
@@ -583,6 +576,15 @@ function acquia_dam_update_9010() {
     // Finally save the config object.
     $config->save(TRUE);
   }
+}
+
+/**
+ * Update the directory name structure used for the on-site stored asset files.
+ */
+function acquia_dam_update_9011() {
+  $config = \Drupal::configFactory()->getEditable('acquia_dam.settings');
+  $config->set('asset_file_directory_path', 'dam/[media:acquia_dam_asset_id:external_id]');
+  $config->save(TRUE);
 }
 
 /**
@@ -638,9 +640,9 @@ function acquia_dam_update_9012() {
   ];
 
   // Check if the action already exists.
-  if (!\Drupal\system\Entity\Action::load($action['id'])) {
+  if (!Action::load($action['id'])) {
     // Create the action.
-    $action_entity = \Drupal\system\Entity\Action::create($action);
+    $action_entity = Action::create($action);
     $action_entity->save();
   }
 }
@@ -720,7 +722,7 @@ function acquia_dam_update_9016() {
  */
 function acquia_dam_update_9017() {
   $config = \Drupal::configFactory()->getEditable('acquia_dam.settings');
-  $domain = $config->get('domain');
+  $domain = \Drupal::service('acquia_dam.authentication_service')->getDomain();
   if ($domain && (str_starts_with($domain, 'http://') || str_starts_with($domain, 'https://'))) {
     $parsed_url = parse_url($domain);
     if ($parsed_url && isset($parsed_url['host'])) {
@@ -758,7 +760,7 @@ function acquia_dam_update_9018() {
 
     foreach ($configs as $config_name) {
       try {
-        // Check if config file exists
+        // Check if config file exists.
         if ($source->exists($config_name)) {
           $entity = $entity_storage->createFromStorageRecord($source->read($config_name));
           $entity->save();
@@ -806,7 +808,7 @@ function acquia_dam_update_9019() {
  * to the system's default file scheme or 'public' for backward compatibility.
  */
 function acquia_dam_update_9020() {
-  $dam_media_types = \Drupal::service('acquia_dam.asset_updater')->getDamMediaTypes();
+  $dam_media_types = array_keys(\Drupal::service('acquia_dam.media_type_resolver')->getMediaTypes());
   $file_system_uri_scheme = \Drupal::service('config.factory')->get('system.file')->get('default_scheme') ?: 'public';
 
   /** @var \Drupal\media\MediaTypeInterface[] $media_types */
@@ -859,18 +861,16 @@ function acquia_dam_update_9021() {
  * are updated to use BIGINT for Y2038 compatibility.
  */
 function acquia_dam_update_9022() {
-  $entity_type_manager = \Drupal::entityTypeManager();
-  $dam_media_types = \Drupal::service('acquia_dam.asset_updater')->getDamMediaTypes();
-
   /** @var \Drupal\media\MediaTypeInterface[] $media_types */
-  $media_types = $entity_type_manager->getStorage('media_type')->loadMultiple($dam_media_types);
+  $media_types = \Drupal::service('acquia_dam.media_type_resolver')->getDamMediaTypes();
 
   $y2038_service = \Drupal::service('acquia_dam.y2038_compatibility');
   $total_updated = 0;
 
   foreach ($media_types as $media_type) {
     $field_names = $y2038_service->findFieldsNeedingBigintConversion($media_type, FALSE);
-    // Use service with $show_message = FALSE to avoid UI messages during update.
+    // Use service with $show_message = FALSE to avoid UI messages
+    // during update.
     $updated_count = $y2038_service->ensureBigintForMappedDateFields($media_type, $field_names, FALSE);
     $total_updated += $updated_count;
   }
@@ -969,54 +969,28 @@ function acquia_dam_update_9026() {
 }
 
 /**
- * Change acquia_dam_alt_text from string (varchar) to string_long (text).
+ * Superseded by update 9030; retained as a no-op.
  *
- * The hard-coded max_length of 512 on the string field type causes
- * SQLSTATE[22001] truncation errors when DAM-sourced alt text exceeds
- * 512 characters. Switching to string_long removes the DB-level limit.
+ * This update originally converted acquia_dam_alt_text from string (varchar
+ * 512) to string_long (text) to stop SQLSTATE[22001] truncation errors. That
+ * turned out to be the wrong fix: it disabled the length capping
+ * Asset::transformMetadataForStorage() applies to string fields, dropped the
+ * field's Length validation constraint, and replaced the single-line widget
+ * with a textarea. It also only rewrote entity.storage_schema.sql without
+ * touching the installed field storage definition, leaving every site with a
+ * permanent "The Alt text field needs to be updated" status error.
  *
- * This directly alters the database column and updates Drupal's stored
- * schema so that entity definition checks do not flag a mismatch.
+ * Update 9030 puts the field back to a string with a 4096 character limit and
+ * reconciles both key value stores. Emptying this hook means sites that have
+ * not run it yet convert their columns once (9030) instead of rebuilding the
+ * media__/media_revision__ tables twice. Sites that already ran the original
+ * body are unaffected: 9030 handles a text column and a varchar column alike.
+ *
+ * The function is kept rather than deleted so that sites sitting on schema
+ * 9026 do not see a gap in the update sequence.
  */
 function acquia_dam_update_9027() {
-  $database = \Drupal::database();
-  $schema = $database->schema();
-
-  $field_name = 'acquia_dam_alt_text';
-  $column_name = $field_name . '_value';
-  $tables = [
-    'media__' . $field_name,
-    'media_revision__' . $field_name,
-  ];
-
-  $specification = [
-    'type' => 'text',
-    'size' => 'big',
-    'not null' => FALSE,
-  ];
-
-  foreach ($tables as $table) {
-    if ($schema->tableExists($table) && $schema->fieldExists($table, $column_name)) {
-      $schema->changeField($table, $column_name, $column_name, $specification);
-    }
-  }
-
-  // Update the last-installed schema so entity definition checks pass.
-  $storage_schema = \Drupal::keyValue('entity.storage_schema.sql');
-  $key = 'media.field_schema_data.' . $field_name;
-  if ($schema_data = $storage_schema->get($key)) {
-    foreach ($schema_data as &$table_data) {
-      if (isset($table_data['fields'][$column_name])) {
-        $table_data['fields'][$column_name] = [
-          'type' => 'text',
-          'size' => 'big',
-          'not null' => FALSE,
-        ];
-      }
-    }
-    $storage_schema->set($key, $schema_data);
-  }
-
+  // Intentionally empty. See the docblock above and acquia_dam_update_9030().
 }
 
 /**
@@ -1047,7 +1021,7 @@ function acquia_dam_update_9028() {
 
     $derivative_id = '';
     $media_type = $media_type_storage->load($bundle);
-    if ($media_type && $media_type->getSource() instanceof \Drupal\acquia_dam\Plugin\media\Source\Asset) {
+    if ($media_type && $media_type->getSource() instanceof Asset) {
       $derivative_id = $media_type->getSource()->getDerivativeId();
     }
 
@@ -1085,4 +1059,136 @@ function acquia_dam_update_9028() {
       '@count' => $updated,
     ]);
   }
+}
+
+/**
+ * Rebuild the service container.
+ *
+ * DamExceptionHandler service extracted from AcquiaDamClient;
+ * AcquiaDamClientFactory now depends on it.
+ * The throwDamException() protected method was extracted to a standalone
+ * DamExceptionHandler service so that the acquia_dam_webhooks submodule can
+ * reuse the same exception-translation logic in WebhooksApiClient without
+ * coupling to AcquiaDamClient.
+ */
+function acquia_dam_update_9029() {
+  \Drupal::service('kernel')->invalidateContainer();
+}
+
+/**
+ * Convert alt text back to a bounded string and repair the stale definition.
+ *
+ * Update 9027 widened acquia_dam_alt_text to string_long (text) to stop
+ * SQLSTATE[22001] truncation errors, but that had three unintended effects:
+ * it disabled the length capping Asset::transformMetadataForStorage() applies
+ * to string fields, it dropped the field's Length validation constraint, and
+ * it swapped the single-line widget for a textarea. Alt text is a short,
+ * single-line value, so the field returns to a string with a much larger
+ * limit than the original 512.
+ *
+ * 9027 also only rewrote entity.storage_schema.sql and never touched the
+ * installed field storage definition in entity.definitions.installed, leaving
+ * a permanent "The Alt text field needs to be updated" status error. Routing
+ * the change through the entity definition update manager fixes both key
+ * value stores. The column alterations stay manual because, with data
+ * present, the SQL storage handler only reconciles indexes and the stored
+ * schema - it never touches columns.
+ *
+ * Reverting the type also means stored form displays that still say
+ * string_textfield become correct again, so no display migration is needed.
+ */
+function acquia_dam_update_9030() {
+  $database = \Drupal::database();
+  $schema = $database->schema();
+  $field_name = ImageAltTextField::IMAGE_ALT_TEXT_FIELD_NAME;
+  $column_name = $field_name . '_value';
+  $max_length = ImageAltTextField::IMAGE_ALT_TEXT_MAX_LENGTH;
+  $tables = ['media__' . $field_name, 'media_revision__' . $field_name];
+
+  // Narrowing text back to varchar truncates silently on a non-strict MySQL
+  // and aborts the update outright on a strict MySQL or on PostgreSQL, so
+  // shorten over-long values first and report how many rows were affected.
+  //
+  // LENGTH() is used rather than CHAR_LENGTH() because it is the only length
+  // function available across all three core database drivers: MySQL and
+  // SQLite return bytes, PostgreSQL returns characters. Byte length is always
+  // greater than or equal to character length, so this never misses an
+  // over-long row; it can only select extra ones, which the exact mb_strlen()
+  // check below then skips. Filtering in SQL keeps this off a full table scan
+  // in PHP on sites with large revision tables.
+  $truncated = 0;
+  foreach ($tables as $table) {
+    if (!$schema->tableExists($table) || !$schema->fieldExists($table, $column_name)) {
+      continue;
+    }
+    $candidates = $database->select($table, 't')
+      ->fields('t', ['entity_id', 'revision_id', 'langcode', 'delta', $column_name])
+      ->where("LENGTH(t.$column_name) > :max", [':max' => $max_length])
+      ->execute()
+      ->fetchAll();
+    foreach ($candidates as $row) {
+      if (mb_strlen((string) $row->{$column_name}) <= $max_length) {
+        continue;
+      }
+      $database->update($table)
+        ->fields([
+          $column_name => Unicode::truncate($row->{$column_name}, $max_length, TRUE, TRUE),
+        ])
+        ->condition('entity_id', $row->entity_id)
+        ->condition('revision_id', $row->revision_id)
+        ->condition('langcode', $row->langcode)
+        ->condition('delta', $row->delta)
+        ->execute();
+      $truncated++;
+    }
+  }
+
+  foreach ($tables as $table) {
+    if (!$schema->tableExists($table) || !$schema->fieldExists($table, $column_name)) {
+      continue;
+    }
+    // 9027 made the column nullable; the schema core generates for a string
+    // field is NOT NULL. Backfill any nulls before reasserting it.
+    $database->update($table)
+      ->fields([$column_name => ''])
+      ->isNull($column_name)
+      ->execute();
+    $schema->changeField($table, $column_name, $column_name, [
+      'type' => 'varchar',
+      'length' => $max_length,
+      'binary' => FALSE,
+      'not null' => TRUE,
+    ]);
+  }
+
+  $update_manager = \Drupal::entityDefinitionUpdateManager();
+  // Nothing to reconcile if the field storage was never installed.
+  if (!$update_manager->getFieldStorageDefinition($field_name, 'media')) {
+    return NULL;
+  }
+
+  $storage_definition = ImageAltTextField::getStorageDefinition('media');
+  // The columns are already in their target state, so tell the SQL storage
+  // handler not to raise FieldStorageDefinitionUpdateForbiddenException.
+  $storage_definition->setSetting('column_changes_handled', TRUE);
+  $update_manager->updateFieldStorageDefinition($storage_definition);
+
+  if ($truncated > 0) {
+    return t('Alt text is limited to @max characters again; @count stored value(s) longer than that were shortened.', [
+      '@max' => $max_length,
+      '@count' => $truncated,
+    ]);
+  }
+  return t('Alt text is limited to @max characters again. No stored values needed shortening.', [
+    '@max' => $max_length,
+  ]);
+}
+
+/**
+ * Rebuild the service container: new upload services added.
+ *
+ * AcquiaDamUploadService and MediaTypeFieldOptions service added.
+ */
+function acquia_dam_update_9031() {
+  \Drupal::service('kernel')->invalidateContainer();
 }

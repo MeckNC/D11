@@ -1,12 +1,10 @@
 name: Depcalc Testing
 description: Support module for depcalc module testing.
 package: Testing
-# version: VERSION
 type: module
-core_version_requirement: '^9.4.15 || ^10 || ^11'
 hidden: true
 
-# Information added by Drupal.org packaging script on 2025-09-03
-version: '8.x-1.23'
+# Information added by Drupal.org packaging script on 2026-11-19
+version: '8.x-1.24'
 project: 'depcalc'
-datestamp: 1756878193
+datestamp: 1795129700

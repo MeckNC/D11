@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Drupal\acquia_dam\Plugin\Linkit\Substitution;
 
 use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\linkit\Attribute\Substitution;
 use Drupal\linkit\Plugin\Linkit\Substitution\Media;
 use Drupal\media\MediaInterface;
 use Drupal\acquia_dam\Plugin\media\Source\Asset;
@@ -21,6 +23,10 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *   label = @Translation("Direct URL to Acquia DAM Assets"),
  * )
  */
+#[Substitution(
+  id: "acquia_dam_asset",
+  label: new TranslatableMarkup("Direct URL to Acquia DAM Assets"),
+)]
 class DamAsset extends Media {
 
   /**

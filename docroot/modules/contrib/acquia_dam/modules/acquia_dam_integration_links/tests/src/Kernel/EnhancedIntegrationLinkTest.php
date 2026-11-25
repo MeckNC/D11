@@ -9,6 +9,8 @@ use Drupal\node\Entity\Node;
 use Drupal\Tests\acquia_dam\Kernel\AcquiaDamKernelTestBase;
 use Drupal\Tests\field\Traits\EntityReferenceFieldCreationTrait;
 use Drupal\Tests\node\Traits\ContentTypeCreationTrait;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 // Workaround to support tests against both Drupal 10.1 and Drupal 11.0.
 // @todo Remove once we depend on Drupal 10.2.
@@ -23,6 +25,10 @@ if (!trait_exists(EntityReferenceFieldCreationTrait::class)) {
  * @group acquia_dam_integration_links
  * @group orca_ignore
  */
+#[Group('acquia_dam')]
+#[Group('acquia_dam_integration_links')]
+#[Group('orca_ignore')]
+#[RunTestsInSeparateProcesses]
 class EnhancedIntegrationLinkTest extends AcquiaDamKernelTestBase {
 
   use EntityReferenceFieldCreationTrait;

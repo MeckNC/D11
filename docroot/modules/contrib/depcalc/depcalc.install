@@ -1,0 +1,26 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for the depcalc module.
+ */
+
+use Drupal\Core\Hook\Attribute\LegacyRequirementsHook;
+use Drupal\depcalc\Hook\RuntimeRequirementsHook;
+
+/**
+ * Implements hook_requirements().
+ *
+ * Drupal 11.3 and later call
+ * \Drupal\depcalc\Hook\RuntimeRequirementsHook instead.
+ */
+#[LegacyRequirementsHook]
+function depcalc_requirements($phase) {
+  if ($phase == 'runtime') {
+    // The class resolver also works with a container compiled before
+    // RuntimeRequirementsHook became a service.
+    return \Drupal::classResolver(RuntimeRequirementsHook::class)();
+  }
+
+  return [];
+}

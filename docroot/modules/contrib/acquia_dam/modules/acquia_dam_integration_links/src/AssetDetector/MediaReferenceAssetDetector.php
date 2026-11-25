@@ -2,14 +2,14 @@
 
 namespace Drupal\acquia_dam_integration_links\AssetDetector;
 
-use Drupal\acquia_dam\Plugin\media\Source\Asset;
 use Drupal\Core\Entity\ContentEntityInterface;
-use Drupal\media\MediaInterface;
 
 /**
  * Detects DAM asset usage in media reference fields.
  */
 final class MediaReferenceAssetDetector extends AssetDetectorBase {
+
+  use DamAssetResolverTrait;
 
   /**
    * List of field types supported by this detector.
@@ -18,6 +18,7 @@ final class MediaReferenceAssetDetector extends AssetDetectorBase {
    */
   protected $supportedFieldTypes = [
     'entity_reference',
+    'entity_reference_revisions',
   ];
 
   /**
@@ -43,11 +44,11 @@ final class MediaReferenceAssetDetector extends AssetDetectorBase {
       if (isset($entity->original) && $has_relevant_updates) {
         // Media entities referenced before update.
         $old_referenced_entities = $entity->original->get($field->getName())->referencedEntities();
-        $old_asset_ids = array_merge($old_asset_ids, $this->getAssetIds($old_referenced_entities));
+        $old_asset_ids = array_merge($old_asset_ids, $this->resolveAssetIdsFromMedia($old_referenced_entities));
       }
       // Media entities referenced after update.
       $new_referenced_entities = $entity->get($field->getName())->referencedEntities();
-      $new_asset_ids = array_merge($new_asset_ids, $this->getAssetIds($new_referenced_entities));
+      $new_asset_ids = array_merge($new_asset_ids, $this->resolveAssetIdsFromMedia($new_referenced_entities));
     }
 
     // It can have duplicates, asset tracker will take care of those.
@@ -55,31 +56,6 @@ final class MediaReferenceAssetDetector extends AssetDetectorBase {
       'asset_to_register' => $new_asset_ids,
       'assets_to_remove' => $old_asset_ids,
     ];
-  }
-
-  /**
-   * Returns asset ids of given Media entities.
-   *
-   * @param \Drupal\media\MediaInterface[] $media_entities
-   *   Media entity array.
-   *
-   * @return array
-   *   Referenced DAM asset ids.
-   */
-  protected function getAssetIds(array $media_entities): array {
-    // Array filter to work with only media entities from proper source.
-    $media_entities = array_filter(
-      $media_entities,
-      static function (MediaInterface $media) {
-        return $media->getSource() instanceof Asset;
-      });
-
-    return array_map(
-      static function (MediaInterface $media) {
-        return $media->get('acquia_dam_asset_id')->asset_id;
-      },
-      $media_entities
-    );
   }
 
   /**

@@ -4,6 +4,7 @@ namespace Drupal\acquia_dam\Plugin\views\field;
 
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Url;
+use Drupal\views\Attribute\ViewsField;
 use Drupal\views\Plugin\views\field\FieldPluginBase;
 use Drupal\views\ResultRow;
 use Drupal\views\Views;
@@ -14,6 +15,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *
  * @ViewsField("dam_asset_usage_counter")
  */
+#[ViewsField('dam_asset_usage_counter')]
 class DamAssetUsageCounter extends FieldPluginBase {
 
   /**

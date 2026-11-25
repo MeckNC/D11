@@ -6,6 +6,9 @@ namespace Drupal\acquia_dam\Plugin\Field\FieldType;
 
 use Drupal\acquia_dam\EmbedCodeFactory;
 use Drupal\acquia_dam\Entity\MediaSourceField;
+use Drupal\acquia_dam\Exception\DamClientException;
+use Drupal\acquia_dam\Exception\DamConnectException;
+use Drupal\acquia_dam\Exception\DamServerException;
 use Drupal\acquia_dam\Plugin\media\Source\Asset;
 use Drupal\Core\Field\FieldItemList;
 use Drupal\Core\TypedData\ComputedItemListTrait;
@@ -50,8 +53,15 @@ final class ComputedEmbedCodes extends FieldItemList {
           }
           $uri = $style->buildUri($uri);
         }
+        try {
+          $href = $stream_wrapper_manager->getViaUri($uri)->getExternalUrl();
+        }
+        catch (DamClientException | DamServerException | DamConnectException) {
+          // Degrade to an empty href rather than aborting entity rendering.
+          $href = '';
+        }
         $embeds[$option] = [
-          'href' => $stream_wrapper_manager->getViaUri($uri)->getExternalUrl(),
+          'href' => $href,
         ];
       }
     }

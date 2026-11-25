@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\depcalc\Kernel\EventSubscriber\DependencyCollector;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\depcalc\DependencyStack;
 use Drupal\depcalc\DependentEntityWrapper;
 use Drupal\field\Entity\FieldConfig;
@@ -21,6 +23,8 @@ use Drupal\Tests\user\Traits\UserCreationTrait;
  *
  * @package Drupal\Tests\depcalc\Kernel\EventSubscriber\DependencyCollector
  */
+#[Group('depcalc')]
+#[RunTestsInSeparateProcesses]
 class LinkFieldCollectorTest extends KernelTestBase {
 
   use NodeCreationTrait {
@@ -63,7 +67,6 @@ class LinkFieldCollectorTest extends KernelTestBase {
     parent::setUp();
 
     $this->installSchema('node', 'node_access');
-    $this->installSchema('system', 'sequences');
     $this->installEntitySchema('node');
     $this->installEntitySchema('user');
     $this->installEntitySchema('path_alias');

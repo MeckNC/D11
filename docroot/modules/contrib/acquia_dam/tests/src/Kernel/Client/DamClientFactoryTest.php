@@ -4,6 +4,8 @@ namespace Drupal\Tests\acquia_dam\Kernel\Client;
 
 use Drupal\Tests\acquia_dam\Kernel\AcquiaDamKernelTestBase;
 use GuzzleHttp\HandlerStack;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Psr\Http\Message\UriInterface;
 
 /**
@@ -11,6 +13,8 @@ use Psr\Http\Message\UriInterface;
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 class DamClientFactoryTest extends AcquiaDamKernelTestBase {
 
   /**

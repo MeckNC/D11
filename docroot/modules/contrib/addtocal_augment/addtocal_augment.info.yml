@@ -6,7 +6,7 @@ package: 'Date Augmenter'
 dependencies:
   - 'date_augmenter:date_augmenter'
 
-# Information added by Drupal.org packaging script on 2026-06-25
-version: '1.2.6'
+# Information added by Drupal.org packaging script on 2026-11-09
+version: '1.2.7'
 project: 'addtocal_augment'
-datestamp: 1782418143
+datestamp: 1794239326

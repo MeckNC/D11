@@ -3,11 +3,14 @@
 namespace Drupal\Tests\acquia_dam\Kernel;
 
 use Drupal\acquia_dam\EmbedCodeFactory;
+use Drupal\acquia_dam\Plugin\Field\FieldFormatter\EmbedCodeFormatter;
 use Drupal\image\Entity\ImageStyle;
 use Drupal\media\Entity\Media;
 use Drupal\media\Entity\MediaType;
 use Drupal\media\MediaInterface;
-use ReflectionClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests embed code field formatter and dimension methods.
@@ -16,6 +19,8 @@ use ReflectionClass;
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 class EmbedCodeFormatterTest extends AcquiaDamKernelTestBase {
 
   /**
@@ -91,6 +96,95 @@ class EmbedCodeFormatterTest extends AcquiaDamKernelTestBase {
   }
 
   /**
+   * Tests the plugin tolerates optional display component keys.
+   *
+   * The field formatter config schema marks 'label' as omittable and
+   * 'third_party_settings' as requiredKey: false. A display component that
+   * omits them must still instantiate the plugin rather than raise a
+   * TypeError on a NULL constructor argument.
+   *
+   * @covers \Drupal\acquia_dam\Plugin\Field\FieldFormatter\EmbedCodeFormatter::create
+   *
+   * @dataProvider optionalComponentKeysProvider
+   */
+  #[DataProvider('optionalComponentKeysProvider')]
+  public function testCreateWithOptionalComponentKeys(array $extra): void {
+    $component = [
+      'type' => 'acquia_dam_embed_code',
+      'settings' => ['embed_style' => 'original'],
+    ] + $extra;
+
+    $formatter = \Drupal::service('plugin.manager.field.formatter')
+      ->createInstance(
+        'acquia_dam_embed_code',
+        $this->buildComponentConfiguration($component) + [
+          'prepare' => FALSE,
+        ],
+      );
+
+    self::assertInstanceOf(
+      EmbedCodeFormatter::class,
+      $formatter,
+      'Formatter instantiated despite omitted optional component keys.'
+    );
+  }
+
+  /**
+   * Builds a plugin configuration array for a display component.
+   *
+   * Only the keys the component actually declares are supplied, so a
+   * component that omits 'label' or 'third_party_settings' produces a
+   * configuration array that genuinely lacks them.
+   *
+   * @param array $component
+   *   The display component, with only the keys it declares.
+   *
+   * @return array
+   *   The configuration array accepted by the field formatter plugin manager.
+   */
+  private function buildComponentConfiguration(array $component): array {
+    $field_name = 'acquia_dam_asset_id';
+    $field_definitions = \Drupal::service('entity_field.manager')
+      ->getFieldDefinitions('media', $this->testMediaType->id());
+    self::assertArrayHasKey($field_name, $field_definitions);
+
+    $configuration = [
+      'field_definition' => $field_definitions[$field_name],
+      'settings' => $component['settings'],
+      'view_mode' => 'default',
+    ];
+    // Only supply the keys the component actually declares.
+    if (array_key_exists('label', $component)) {
+      $configuration['label'] = $component['label'];
+    }
+    if (array_key_exists('third_party_settings', $component)) {
+      $configuration['third_party_settings'] = $component['third_party_settings'];
+    }
+
+    return $configuration;
+  }
+
+  /**
+   * Test data for optional display component keys.
+   */
+  public static function optionalComponentKeysProvider(): array {
+    return [
+      'component omits label and third_party_settings' => [
+        [],
+      ],
+      'component has label only' => [
+        ['label' => 'hidden'],
+      ],
+      'component has third_party_settings only' => [
+        ['third_party_settings' => []],
+      ],
+      'component has both keys' => [
+        ['label' => 'hidden', 'third_party_settings' => []],
+      ],
+    ];
+  }
+
+  /**
    * Tests embed formatter.
    *
    * @dataProvider embedFormatterData
@@ -98,6 +192,7 @@ class EmbedCodeFormatterTest extends AcquiaDamKernelTestBase {
    *
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
+  #[DataProvider('embedFormatterData')]
   public function testEmbedFormatter(string $embed_style, string $embed_key) {
     $embed_data = file_get_contents(__DIR__ . "/../../fixtures/0324b0b2-5293-4aa0-b0aa-c85b003395e2.json");
     $asset_data = json_decode($embed_data, TRUE);
@@ -261,7 +356,7 @@ class EmbedCodeFormatterTest extends AcquiaDamKernelTestBase {
    *   The reflection method.
    */
   private function getPrivateMethod(string $methodName): \ReflectionMethod {
-    $reflection = new ReflectionClass(EmbedCodeFactory::class);
+    $reflection = new \ReflectionClass(EmbedCodeFactory::class);
     $method = $reflection->getMethod($methodName);
     $method->setAccessible(TRUE);
     return $method;
@@ -271,7 +366,8 @@ class EmbedCodeFormatterTest extends AcquiaDamKernelTestBase {
    * Data provider for getImageDimensions tests.
    *
    * @return array
-   *   Test cases with image properties, format, expected result, and description.
+   *   Test cases with image properties, format, expected result,
+   *   and description.
    */
   public static function getImageDimensionsDataProvider(): array {
     return [
@@ -280,7 +376,8 @@ class EmbedCodeFormatterTest extends AcquiaDamKernelTestBase {
         'thumbnail',
         ['width' => 800, 'height' => 600],
         'Should return original dimensions when valid',
-        FALSE, // No image style needed
+    // No image style needed.
+        FALSE,
       ],
       'missing_width' => [
         ['height' => 600],
@@ -333,14 +430,15 @@ class EmbedCodeFormatterTest extends AcquiaDamKernelTestBase {
    * @dataProvider getImageDimensionsDataProvider
    * @covers ::getImageDimensions
    */
+  #[DataProvider('getImageDimensionsDataProvider')]
   public function testGetImageDimensions(
     array $image_properties,
     string $format,
     array $expected,
     string $description,
-    $image_styles
+    $image_styles,
   ): void {
-    // Create required image styles
+    // Create required image styles.
     if ($image_styles) {
       foreach ($image_styles as $style_name => $dimensions) {
         $this->createTestImageStyle($style_name, $dimensions['width'], $dimensions['height']);
@@ -348,7 +446,7 @@ class EmbedCodeFormatterTest extends AcquiaDamKernelTestBase {
     }
 
     $method = $this->getPrivateMethod('getImageDimensions');
-    $result = $method->invokeArgs(null, [$format, $image_properties]);
+    $result = $method->invokeArgs(NULL, [$format, $image_properties]);
 
     $this->assertEquals($expected, $result, $description);
   }
@@ -442,18 +540,19 @@ class EmbedCodeFormatterTest extends AcquiaDamKernelTestBase {
    * @dataProvider getImageStyleDimensionsDataProvider
    * @covers ::getImageStyleDimensions
    */
+  #[DataProvider('getImageStyleDimensionsDataProvider')]
   public function testGetImageStyleDimensions(
     string $style_name,
     array $effects,
     array $expected,
-    string $description
+    string $description,
   ): void {
     $image_style = ImageStyle::create([
       'name' => $style_name,
       'label' => ucfirst(str_replace('_', ' ', $style_name)),
     ]);
 
-    // Add all effects to the image style
+    // Add all effects to the image style.
     foreach ($effects as $effect) {
       $image_style->addImageEffect($effect);
     }
@@ -461,7 +560,7 @@ class EmbedCodeFormatterTest extends AcquiaDamKernelTestBase {
     $image_style->save();
 
     $method = $this->getPrivateMethod('getImageStyleDimensions');
-    $result = $method->invokeArgs(null, [$image_style]);
+    $result = $method->invokeArgs(NULL, [$image_style]);
 
     $this->assertEquals($expected, $result, $description);
   }
@@ -505,14 +604,15 @@ class EmbedCodeFormatterTest extends AcquiaDamKernelTestBase {
    * @covers ::getImageDimensions
    * @covers ::getImageStyleDimensions
    */
+  #[DataProvider('integrationTestDataProvider')]
   public function testGetImageDimensionsIntegration(
     array $image_properties,
     string $format,
     array $expected,
     string $description,
-    $image_styles
+    $image_styles,
   ): void {
-    // Create required image styles
+    // Create required image styles.
     if ($image_styles) {
       foreach ($image_styles as $style_name => $dimensions) {
         $this->createTestImageStyle($style_name, $dimensions['width'], $dimensions['height']);
@@ -520,7 +620,7 @@ class EmbedCodeFormatterTest extends AcquiaDamKernelTestBase {
     }
 
     $method = $this->getPrivateMethod('getImageDimensions');
-    $result = $method->invokeArgs(null, [$format, $image_properties]);
+    $result = $method->invokeArgs(NULL, [$format, $image_properties]);
 
     $this->assertEquals($expected, $result, $description);
   }
@@ -634,7 +734,7 @@ class EmbedCodeFormatterTest extends AcquiaDamKernelTestBase {
   }
 
   /**
-   * Tests that remotely_referenced_thumbnail_image format has loading attribute.
+   * Tests remotely_referenced_thumbnail_image format has loading attribute.
    *
    * @covers ::renderAsset
    *
@@ -736,17 +836,17 @@ class EmbedCodeFormatterTest extends AcquiaDamKernelTestBase {
     $method = $this->getPrivateMethod('getImageDimensions');
 
     // Test case 1: Width is zero (valid for vertical crops).
-    $result = $method->invokeArgs(null, ['original', ['width' => 0, 'height' => 100]]);
+    $result = $method->invokeArgs(NULL, ['original', ['width' => 0, 'height' => 100]]);
     $this->assertSame(0, $result['width'], 'Zero width should be preserved, not converted to NULL');
     $this->assertSame(100, $result['height']);
 
     // Test case 2: Height is zero (valid for horizontal crops).
-    $result = $method->invokeArgs(null, ['original', ['width' => 100, 'height' => 0]]);
+    $result = $method->invokeArgs(NULL, ['original', ['width' => 100, 'height' => 0]]);
     $this->assertSame(100, $result['width']);
     $this->assertSame(0, $result['height'], 'Zero height should be preserved, not converted to NULL');
 
     // Test case 3: Both dimensions zero (edge case but valid).
-    $result = $method->invokeArgs(null, ['original', ['width' => 0, 'height' => 0]]);
+    $result = $method->invokeArgs(NULL, ['original', ['width' => 0, 'height' => 0]]);
     $this->assertSame(0, $result['width']);
     $this->assertSame(0, $result['height']);
   }
@@ -763,7 +863,7 @@ class EmbedCodeFormatterTest extends AcquiaDamKernelTestBase {
     $method = $this->getPrivateMethod('getImageDimensions');
 
     // Test case: Width is empty string (invalid).
-    $result = $method->invokeArgs(null, ['original', ['width' => '', 'height' => 100]]);
+    $result = $method->invokeArgs(NULL, ['original', ['width' => '', 'height' => 100]]);
     $this->assertNull($result['width'], 'Empty string width should be converted to NULL');
     $this->assertSame(100, $result['height']);
   }
@@ -826,7 +926,7 @@ class EmbedCodeFormatterTest extends AcquiaDamKernelTestBase {
   }
 
   /**
-   * Tests shouldShowImageLoadingAttribute for PDF type in media_library view mode.
+   * Tests shouldShowImageLoadingAttribute for PDF in media_library view mode.
    *
    * @covers \Drupal\acquia_dam\Plugin\Field\FieldFormatter\EmbedCodeFormatter::shouldShowImageLoadingAttribute
    */

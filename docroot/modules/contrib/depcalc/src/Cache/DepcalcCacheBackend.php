@@ -24,6 +24,15 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 class DepcalcCacheBackend implements CacheBackendInterface, CacheTagsInvalidatorInterface {
 
   /**
+   * The maximum number of cache items invalidated per tag in one pass.
+   *
+   * Invalidating loads and unserializes every affected dependency wrapper, so
+   * the items matching a tag are processed in chunks of this size to keep
+   * memory usage bounded.
+   */
+  const INVALIDATE_CHUNK_SIZE = 50;
+
+  /**
    * The cache backend to decorate.
    *
    * @var \Drupal\Core\Cache\CacheBackendInterface
@@ -84,11 +93,9 @@ class DepcalcCacheBackend implements CacheBackendInterface, CacheTagsInvalidator
     $r = new \ReflectionObject($backend);
 
     $p = $r->getProperty('connection');
-    $p->setAccessible(TRUE);
     $this->connection = $p->getValue($backend);
 
     $p = $r->getProperty('bin');
-    $p->setAccessible(TRUE);
     $this->bin = $p->getValue($backend);
   }
 
@@ -116,6 +123,9 @@ class DepcalcCacheBackend implements CacheBackendInterface, CacheTagsInvalidator
 
   /**
    * {@inheritdoc}
+   *
+   * @return object|false
+   *   The cache item or FALSE on failure.
    */
   public function get($cid, $allow_invalid = FALSE) {
     return $this->backend->get($cid, $allow_invalid);
@@ -123,6 +133,9 @@ class DepcalcCacheBackend implements CacheBackendInterface, CacheTagsInvalidator
 
   /**
    * {@inheritdoc}
+   *
+   * @return array
+   *   An array of cache item objects indexed by cache ID.
    */
   public function getMultiple(&$cids, $allow_invalid = FALSE) {
     return $this->backend->getMultiple($cids, $allow_invalid);
@@ -184,6 +197,12 @@ class DepcalcCacheBackend implements CacheBackendInterface, CacheTagsInvalidator
    * {@inheritdoc}
    */
   public function invalidateAll() {
+    // CacheBackendInterface::invalidateAll() is deprecated in drupal:11.2.0
+    // and removed from drupal:12.0.0 in favour of deleteAll().
+    if (version_compare(\Drupal::VERSION, '11.2.0', '>=')) {
+      $this->backend->deleteAll();
+      return;
+    }
     $this->backend->invalidateAll();
   }
 
@@ -224,8 +243,11 @@ class DepcalcCacheBackend implements CacheBackendInterface, CacheTagsInvalidator
         if (empty($cids)) {
           continue;
         }
-        // Allow for invalidated cache to be invalidated too.
-        $this->invalidateMultiple($cids, TRUE);
+        // Allow for invalidated cache to be invalidated too. Invalidate in
+        // chunks to avoid excessive memory usage.
+        foreach (array_chunk($cids, static::INVALIDATE_CHUNK_SIZE) as $chunk) {
+          $this->invalidateMultiple($chunk, TRUE);
+        }
       }
     }
     elseif ($this->backend instanceof CacheTagsInvalidatorInterface) {

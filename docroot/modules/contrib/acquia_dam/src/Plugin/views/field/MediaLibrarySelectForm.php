@@ -13,6 +13,7 @@ use Drupal\Core\Ajax\ReplaceCommand;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\media_library\MediaLibraryState;
 use Drupal\media_library\Plugin\views\field\MediaLibrarySelectForm as MediaEntityMediaLibrarySelectForm;
+use Drupal\views\Attribute\ViewsField;
 use Drupal\views\ResultRow;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,6 +27,7 @@ use Symfony\Component\HttpFoundation\Request;
  *
  * @phpstan-ignore-next-line
  */
+#[ViewsField('acquia_dam_media_library_select_form')]
 final class MediaLibrarySelectForm extends MediaEntityMediaLibrarySelectForm {
 
   /**
@@ -160,13 +162,36 @@ final class MediaLibrarySelectForm extends MediaEntityMediaLibrarySelectForm {
 
     parent::viewsForm($form, $form_state);
     $form['#submit'][] = [$this, 'processInputValues'];
+
+    // Detect the source to ensure we only apply DAM-specific customizations.
     $source = $this->view->getRequest()->query->get('source');
     if (!$source) {
+      // If source is not explicitly set, try to infer it from the allowed types.
       $allowed_type = array_values($this->view->getRequest()->query->all('media_library_allowed_types'))[0] ?? NULL;
       if ($allowed_type) {
-        $source = $this->entityTypeManager->getStorage('media_type')->load($allowed_type)->getSource()->getPluginDefinition()['provider'];
+        $media_type = $this->entityTypeManager->getStorage('media_type')->load($allowed_type);
+        if ($media_type) {
+          $source = $media_type->getSource()->getPluginDefinition()['provider'];
+        }
       }
     }
+
+    // Add a fullscreen progress indicator to the "Insert selected" button. Use
+    // 'fullscreen' to show the same centered spinner as when switching tabs.
+    // Note that core's setProgressIndicatorFullscreen() ignores any 'message',
+    // so only the type is set here.
+    // This class replaces core's MediaLibrarySelectForm for every view using the
+    // media_library_select_form field, so this covers the DAM asset library view
+    // as well as core's media_library view.
+    // @see \Drupal\acquia_dam\Hook\AcquiaDamViewsHooks::viewsPluginsFieldAlter()
+    if (isset($form['actions']['submit']['#ajax'])) {
+      $form['actions']['submit']['#ajax']['progress'] = [
+        'type' => 'fullscreen',
+      ];
+    }
+
+    // For CKEditor flow with DAM sources, customize the button text and callback.
+    // IMPORTANT: Only do this for acquia_dam source to avoid breaking core media types.
     if ($query === 'media_library.opener.editor' && $source === 'acquia_dam') {
       // @see \Drupal\layout_builder\Form\ConfigureBlockFormBase::doBuildForm().
       // @see https://www.drupal.org/node/2897377.

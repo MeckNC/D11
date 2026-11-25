@@ -1,7 +1,6 @@
 acquia_dam_mediaEmbedCode:
   ckeditor5:
     plugins:
-      # @todo why does acquia_dam.MediaEmbedCode not work? because of parent namespace?
       - mediaEmbedCode.MediaEmbedCode
   drupal:
     label: Embed Code
@@ -15,7 +14,6 @@ acquia_dam_mediaEmbedCode:
 acquia_dam_mediaRevisions:
   ckeditor5:
     plugins:
-      # @todo why does acquia_dam.mediaRevision not work? because of parent namespace?
       - mediaRevisions.MediaRevisions
     config:
       drupalMedia:
@@ -32,7 +30,6 @@ acquia_dam_mediaRevisions:
 acquia_dam_mediaExpired:
   ckeditor5:
     plugins:
-      # @todo why does acquia_dam.mediaExpired not work? because of parent namespace?
       - mediaExpired.MediaExpired
   drupal:
     label: Media expired

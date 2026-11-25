@@ -8,12 +8,17 @@ use Drupal\acquia_dam\AssetRepository;
 use Drupal\acquia_dam\Entity\MediaSourceField;
 use Drupal\media\Entity\Media;
 use Drupal\Tests\media\Traits\MediaTypeCreationTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests AssetRepository.
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class AssetRepositoryTest extends AcquiaDamKernelTestBase {
 
   use MediaTypeCreationTrait {
@@ -25,6 +30,7 @@ final class AssetRepositoryTest extends AcquiaDamKernelTestBase {
    *
    * @dataProvider providerImportIds
    */
+  #[DataProvider('providerImportIds')]
   public function testImport(array $selected_ids, array $expected_ids): void {
     $this->drupalSetUpCurrentUser();
     $this->setDamSiteToken();
@@ -67,6 +73,7 @@ final class AssetRepositoryTest extends AcquiaDamKernelTestBase {
    *
    * @dataProvider providerFindIds
    */
+  #[DataProvider('providerFindIds')]
   public function testFind(array $selected_ids, array $expected_ids): void {
     $this->drupalSetUpCurrentUser();
     $this->setDamSiteToken();

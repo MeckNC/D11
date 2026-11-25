@@ -69,14 +69,15 @@ class WidenCategories extends FormElement {
       'placeholder' => $input_field,
       'category_path' => [
         '#type' => 'hidden',
-        // Important: match the name exactly to what the form expects
+        // Important: match the name exactly to what the form expects.
         '#name' => $element['#name'],
         '#id' => $element['#id'] . '-path',
         // Hidden values cannot receive input from form state, it's always lost.
         '#value' => NestedArray::getValue($form_state->getUserInput(), $element['#array_parents']),
-        // Transfer any AJAX configuration from the parent element to ensure it fires on this element
+        // Transfer any AJAX configuration from the parent element to
+        // ensure it fires on this element.
         '#ajax' => $element['#ajax'] ?? NULL,
-        // Attributes to ensure AJAX integration
+        // Attributes to ensure AJAX integration.
         '#attributes' => [
           'data-drupal-selector' => 'edit-' . str_replace('_', '-', $element['#name']),
           'class' => ['widen-categories-ajax-trigger'],

@@ -51,7 +51,7 @@ class AcquiaDamCategoriesController implements ContainerInjectionInterface {
    * @throws \Drupal\acquia_dam\Exception\DamClientException
    */
   public function getCategory(Request $request): JsonResponse {
-    $client = $this->damClientFactory->getUserClient();
+    $client = $this->damClientFactory->getContextualClient();
 
     $category_path = rawurldecode($request->query->get('category', ''));
     if (!is_string($category_path)) {

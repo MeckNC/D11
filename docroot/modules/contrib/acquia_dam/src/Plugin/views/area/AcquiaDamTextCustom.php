@@ -2,6 +2,8 @@
 
 namespace Drupal\acquia_dam\Plugin\views\area;
 
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\views\Attribute\ViewsArea;
 use Drupal\views\Plugin\views\area\AreaPluginBase;
 use Drupal\views_remote_data\Plugin\views\query\RemoteDataQuery;
 
@@ -12,6 +14,7 @@ use Drupal\views_remote_data\Plugin\views\query\RemoteDataQuery;
  *
  * @ViewsArea("acquia_dam_no_results_text")
  */
+#[ViewsArea('acquia_dam_no_results_text')]
 final class AcquiaDamTextCustom extends AreaPluginBase {
 
   /**
@@ -22,7 +25,7 @@ final class AcquiaDamTextCustom extends AreaPluginBase {
 
     $no_results_message = "No result found ";
     foreach ($this->query->where as $condition_group) {
-      \Drupal::logger('acquia_dam')->info(print_r($condition_group['conditions'],true));
+      \Drupal::logger('acquia_dam')->info(print_r($condition_group['conditions'], TRUE));
       foreach ($condition_group['conditions'] as $condition) {
         $field = implode('.', $condition['field']);
         if ($field === 'search') {

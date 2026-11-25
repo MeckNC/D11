@@ -31,7 +31,7 @@ class DependencyStack {
   protected $ignoreCache = FALSE;
 
   /**
-   * An indicator whether this stack instances should ignore config entities..
+   * Whether to ignore config entities when calculating dependencies.
    *
    * @var bool
    */

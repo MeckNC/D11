@@ -1,4 +1,10 @@
 services:
+  # Exception handler for Acquia DAM related exceptions.
+  acquia_dam.exception_handler:
+    class: Drupal\acquia_dam\Exception\DamExceptionHandler
+    arguments: [ '@logger.channel.acquia_dam' ]
+  Drupal\acquia_dam\Exception\DamExceptionHandler: '@acquia_dam.exception_handler'
+
   # Client and authentication services.
   acquia_dam.client.factory:
     class: Drupal\acquia_dam\Client\AcquiaDamClientFactory
@@ -13,6 +19,7 @@ services:
       - '@config.factory'
       - '@messenger'
       - '@date.formatter'
+      - '@acquia_dam.exception_handler'
   Drupal\acquia_dam\Client\AcquiaDamClientFactory: '@acquia_dam.client.factory'
 
   acquia_dam.authentication_service:
@@ -26,6 +33,8 @@ services:
       - '@logger.channel.acquia_dam'
       - '@cache_tags.invalidator'
       - '@logger.channel.acquia_dam'
+      - '@entity_type.manager'
+      - '@current_user'
       - '@?key.repository'
   Drupal\acquia_dam\AcquiadamAuthService: '@acquia_dam.authentication_service'
 
@@ -62,7 +71,9 @@ services:
       - '@token'
       - '@logger.channel.acquia_dam'
       - '@file.repository'
+      - '@file.usage'
       - '@http_client'
+      - '@acquia_dam.image_style_support'
   Drupal\acquia_dam\AssetFileEntityHelper: '@acquia_dam.asset_file_helper'
 
   acquia_dam.asset_update_checker:
@@ -88,7 +99,39 @@ services:
       - '@logger.factory'
       - '@acquia_dam.client.factory'
       - '@datetime.time'
+      - '@acquia_dam.media_type_resolver'
   Drupal\acquia_dam\AssetUpdater: '@acquia_dam.asset_updater'
+
+  acquia_dam.asset_media_sync:
+    class: Drupal\acquia_dam\Service\AssetMediaSyncService
+    arguments:
+      - '@entity_type.manager'
+      - '@acquia_dam.client.factory'
+      - '@cache_tags.invalidator'
+      - '@datetime.time'
+      - '@event_dispatcher'
+      - '@acquia_dam.asset_version_resolver'
+      - '@acquia_dam.asset_file_helper'
+      - '@logger.channel.acquia_dam'
+      - '@module_handler'
+      - '@config.factory'
+  Drupal\acquia_dam\Service\AssetMediaSyncService: '@acquia_dam.asset_media_sync'
+
+  acquia_dam.asset_media_import:
+    class: Drupal\acquia_dam\Service\AssetMediaImportService
+    arguments:
+      - '@entity_type.manager'
+      - '@acquia_dam.media_type_resolver'
+      - '@database'
+      - '@logger.channel.acquia_dam'
+  Drupal\acquia_dam\Service\AssetMediaImportService: '@acquia_dam.asset_media_import'
+
+  acquia_dam.upload_service:
+    class: Drupal\acquia_dam\Service\AcquiaDamUploadService
+    arguments:
+      - '@acquia_dam.client.factory'
+      - '@logger.channel.acquia_dam'
+  Drupal\acquia_dam\Service\AcquiaDamUploadService: '@acquia_dam.upload_service'
 
   # Media type and field services.
   acquia_dam.media_type_resolver:
@@ -118,6 +161,12 @@ services:
     parent: default_plugin_manager
   Drupal\acquia_dam\Plugin\media\acquia_dam\AssetMediaSourceManager: '@plugin.manager.acquia_dam.asset_media_source'
 
+  acquia_dam.media_type_field_options:
+    class: Drupal\acquia_dam\Service\MediaTypeFieldOptions
+    arguments:
+      - '@entity_field.manager'
+  Drupal\acquia_dam\Service\MediaTypeFieldOptions: '@acquia_dam.media_type_field_options'
+
   # Decorate the media library services to integrate with Acquia DAM.
   acquia_dam.asset_library_builder:
     class: Drupal\acquia_dam\AssetLibraryBuilder
@@ -129,6 +178,8 @@ services:
       - [ setCurrentUser, [ '@current_user' ] ]
       - [ setLogger, [ '@logger.channel.acquia_dam' ] ]
       - [ setFileUrlGenerator, [ '@file_url_generator' ] ]
+      - [ setConfigFactory, [ '@config.factory' ] ]
+      - [ setClientFactory, [ '@acquia_dam.client.factory' ] ]
     parent: 'media_library.ui_builder'
     decorates: 'media_library.ui_builder'
 
@@ -147,6 +198,12 @@ services:
       - '@entity_type.manager'
       - '@entity_field.manager'
       - '@acquia_dam.media_library_field_widget_opener.inner'
+
+  acquia_dam.standalone_opener:
+    class: Drupal\acquia_dam\AcquiaDamStandaloneOpener
+    arguments: [ '@entity_type.manager' ]
+    tags:
+      - { name: media_library.opener }
 
   # Integration link registration services.
   acquia_dam.integration_link_register:
@@ -178,7 +235,7 @@ services:
       - '@database'
       - '@module_handler'
       - '@logger.factory'
-      - '@acquia_dam.asset_updater'
+      - '@acquia_dam.media_type_resolver'
       - '@?acquia_dam_integration_links.enhanced_register'
   Drupal\acquia_dam\Service\IntegrationLinksBatchProcessor: '@acquia_dam.integration_links_batch_processor'
 
@@ -206,6 +263,7 @@ services:
       - '@config.factory'
       - '@entity_type.manager'
       - '@cache.default'
+      - '@module_handler'
   Drupal\acquia_dam\ImageStyleHelper: '@acquia_dam.image_style_support'
 
   # File URL generator decorator.
@@ -334,6 +392,9 @@ services:
       - '@acquia_dam.y2038_compatibility'
       - '@acquia_dam.bundle_field_map'
       - '@acquia_dam.asset_version_resolver'
+      - '@file.usage'
+      - '@plugin.manager.field.widget'
+      - '@acquia_dam.image_style_support'
 
   Drupal\acquia_dam\Hook\ImageStyleHooks:
     class: \Drupal\acquia_dam\Hook\ImageStyleHooks

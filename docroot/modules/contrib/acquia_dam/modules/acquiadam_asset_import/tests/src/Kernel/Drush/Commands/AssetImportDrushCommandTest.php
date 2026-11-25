@@ -4,6 +4,8 @@ namespace Drupal\Tests\acquiadam_asset_import\Kernel\Drush\Commands;
 
 use Drupal\acquiadam_asset_import\Drush\Commands\AssetImportDrushCommands;
 use Drupal\Tests\acquia_dam\Kernel\AcquiaDamKernelTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the Drush command for importing Acquia DAM assets.
@@ -12,27 +14,29 @@ use Drupal\Tests\acquia_dam\Kernel\AcquiaDamKernelTestBase;
  *
  * @group acquiadam_asset_import
  */
+#[Group('acquiadam_asset_import')]
+#[RunTestsInSeparateProcesses]
 class AssetImportDrushCommandTest extends AcquiaDamKernelTestBase {
 
   /**
-  * {@inheritdoc}
-  */
+   * {@inheritdoc}
+   */
   protected static $modules = [
     'acquiadam_asset_import',
   ];
 
   /**
-  * The QueueFactory.
-  *
-  * @var \Drupal\Core\Queue\QueueFactory
-  */
+   * The QueueFactory.
+   *
+   * @var \Drupal\Core\Queue\QueueFactory
+   */
   protected $queueFactory;
 
   /**
-  * The command under test.
-  *
-  * @var \Drupal\acquiadam_asset_import\Drush\Commands\AssetImportDrushCommands
-  */
+   * The command under test.
+   *
+   * @var \Drupal\acquiadam_asset_import\Drush\Commands\AssetImportDrushCommands
+   */
   protected $command;
 
   /**
@@ -43,8 +47,8 @@ class AssetImportDrushCommandTest extends AcquiaDamKernelTestBase {
   protected $encodedCategoryName;
 
   /**
-  * {@inheritdoc}
-  */
+   * {@inheritdoc}
+   */
   protected function setUp(): void {
     parent::setUp();
 
@@ -61,7 +65,7 @@ class AssetImportDrushCommandTest extends AcquiaDamKernelTestBase {
       'source' => 'acquia_dam_asset:video',
       'source_configuration' => [
         'source_field' => 'acquia_dam_asset_id',
-        'download_assets' => false,
+        'download_assets' => FALSE,
       ],
     ]);
     $media_type->save();
@@ -79,10 +83,10 @@ class AssetImportDrushCommandTest extends AcquiaDamKernelTestBase {
   }
 
   /**
-  * Tests the queueAssets method when categories are configured.
-  *
-  * @covers ::queueAssets
-  */
+   * Tests the queueAssets method when categories are configured.
+   *
+   * @covers ::queueAssets
+   */
   public function testQueueAssetsSuccess(): void {
     $this->config('acquiadam_asset_import.settings')
       ->set('categories', [$this->encodedCategoryName => []])
@@ -93,10 +97,10 @@ class AssetImportDrushCommandTest extends AcquiaDamKernelTestBase {
   }
 
   /**
-  * Tests the queueAssets method when no categories are configured.
-  *
-  * @covers ::queueAssets
-  */
+   * Tests the queueAssets method when no categories are configured.
+   *
+   * @covers ::queueAssets
+   */
   public function testQueueAssetsNoAssets(): void {
     $this->config('acquiadam_asset_import.settings')
       ->set('categories', [])
@@ -107,11 +111,11 @@ class AssetImportDrushCommandTest extends AcquiaDamKernelTestBase {
   }
 
   /**
-  * Tests the importAssets and processQueue method.
-  *
-  * @covers ::processQueue
-  * @covers ::importAssets
-  */
+   * Tests the importAssets and processQueue method.
+   *
+   * @covers ::processQueue
+   * @covers ::importAssets
+   */
   public function testImportAssets(): void {
     $this->config('acquiadam_asset_import.settings')
       ->set('categories', [$this->encodedCategoryName => []])
@@ -163,9 +167,8 @@ class AssetImportDrushCommandTest extends AcquiaDamKernelTestBase {
 
     // Note: In Kernel tests, we test the command methods directly.
     // The actual Drush command aliases are tested in Functional tests.
-    // Here we verify the underlying methods work correctly for both command paths.
-
-    // Test queue operation (used by both ad:qia and ad-qia aliases).
+    // Here we verify the underlying methods work correctly for both command
+    // paths. Test queue operation (used by both ad:qia and ad-qia aliases).
     $this->assertSame(0, $this->queueFactory->get('acquia_dam_asset_import')->numberOfItems());
     $this->command->queueAssets();
     $this->assertSame(1, $this->queueFactory->get('acquia_dam_asset_import')->numberOfItems());
@@ -179,4 +182,5 @@ class AssetImportDrushCommandTest extends AcquiaDamKernelTestBase {
     $media_items = $media_storage->loadByProperties(['bundle' => 'acquia_dam_video_asset']);
     $this->assertCount(1, $media_items, 'Media item was created successfully via command methods.');
   }
+
 }

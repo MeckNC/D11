@@ -2,6 +2,9 @@
 
 namespace Drupal\Tests\depcalc\Kernel\EventSubscriber\DependencyCollector;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+
 /**
  * Test path alias dependency collector.
  *
@@ -11,6 +14,8 @@ namespace Drupal\Tests\depcalc\Kernel\EventSubscriber\DependencyCollector;
  *
  * @package Drupal\Tests\depcalc\Kernel\EventSubscriber\DependencyCollector
  */
+#[Group('depcalc')]
+#[RunTestsInSeparateProcesses]
 class PathAliasEntityCollectorTest extends EntityPathAliasCollectorTest {
 
   /**

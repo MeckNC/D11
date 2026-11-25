@@ -2,11 +2,16 @@
 
 namespace Drupal\Tests\acquia_dam\Kernel;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+
 /**
  * Test AuthPage controller.
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 class UserAuthPageTest extends AcquiaDamKernelTestBase {
 
   /**

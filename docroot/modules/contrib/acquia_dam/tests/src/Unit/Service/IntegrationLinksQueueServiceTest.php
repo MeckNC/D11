@@ -12,13 +12,15 @@ use Drupal\Core\Queue\QueueInterface;
 use Drupal\Core\Queue\QueueWorkerInterface;
 use Drupal\Core\Queue\QueueWorkerManagerInterface;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Unit tests for IntegrationLinksQueueService.
  *
- * @group acquia_dam
+ * @group acquia_dam_unit
  * @coversDefaultClass \Drupal\acquia_dam\Service\IntegrationLinksQueueService
  */
+#[Group('acquia_dam_unit')]
 class IntegrationLinksQueueServiceTest extends UnitTestCase {
 
   /**

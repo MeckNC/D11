@@ -85,10 +85,11 @@ class TranslatableEntityUpsertAction extends EntityUpsertAction {
    * {@inheritdoc}
    */
   public function execute(array $queue_items): void {
-    $client = $this->getClient();
     if (!$this->translationConfig->get('selective_language_import')) {
+      parent::execute($queue_items);
       return;
     }
+    $client = $this->getClient();
 
     $webhook_uuid = $client->getSettings()->getWebhook('uuid');
     if (!$webhook_uuid) {

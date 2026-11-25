@@ -4,6 +4,8 @@ namespace Drupal\acquia_dam\Plugin\QueueWorker;
 
 use Drupal\acquia_dam\IntegrationLinkRegister;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\Queue\Attribute\QueueWorker;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -15,6 +17,11 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *   cron = {"time" = 30}
  * )
  */
+#[QueueWorker(
+  id: 'acquia_dam_integration_links',
+  title: new TranslatableMarkup('Acquia DAM Integration links'),
+  cron: ['time' => 30],
+)]
 final class IntegrationLinks extends AssetQueueWorkerBase implements ContainerFactoryPluginInterface {
 
   /**

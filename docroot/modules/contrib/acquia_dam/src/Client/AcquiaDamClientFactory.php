@@ -3,6 +3,7 @@
 namespace Drupal\acquia_dam\Client;
 
 use Drupal\acquia_dam\AcquiadamAuthService;
+use Drupal\acquia_dam\Exception\DamExceptionHandler;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
@@ -92,6 +93,14 @@ class AcquiaDamClientFactory {
   protected $dateFormatter;
 
   /**
+   * The DAM exception handler.
+   *
+   * @var \Drupal\acquia_dam\Exception\DamExceptionHandler
+   */
+
+  protected $exceptionHandler;
+
+  /**
    * AcquiaDamClientFactory constructor.
    *
    * @param \GuzzleHttp\HandlerStack $stack
@@ -114,8 +123,10 @@ class AcquiaDamClientFactory {
    *   The messenger service.
    * @param \Drupal\Core\Datetime\DateFormatterInterface $dateFormatter
    *   The date formatter service.
+   * @param \Drupal\acquia_dam\Exception\DamExceptionHandler $exceptionHandler
+   *   The DAM exception handler service.
    */
-  public function __construct(HandlerStack $stack, ModuleExtensionList $module_list, CacheBackendInterface $cache_backend, AcquiadamAuthService $authService, AccountProxyInterface $currentUser, LoggerChannelInterface $loggerChannel, TimeInterface $time, ConfigFactoryInterface $configFactory, MessengerInterface $messenger, DateFormatterInterface $dateFormatter) {
+  public function __construct(HandlerStack $stack, ModuleExtensionList $module_list, CacheBackendInterface $cache_backend, AcquiadamAuthService $authService, AccountProxyInterface $currentUser, LoggerChannelInterface $loggerChannel, TimeInterface $time, ConfigFactoryInterface $configFactory, MessengerInterface $messenger, DateFormatterInterface $dateFormatter, DamExceptionHandler $exceptionHandler) {
     $this->stack = $stack;
     $this->moduleList = $module_list;
     $this->cacheBackend = $cache_backend;
@@ -126,6 +137,7 @@ class AcquiaDamClientFactory {
     $this->configFactory = $configFactory;
     $this->messenger = $messenger;
     $this->dateFormatter = $dateFormatter;
+    $this->exceptionHandler = $exceptionHandler;
   }
 
   /**
@@ -146,6 +158,25 @@ class AcquiaDamClientFactory {
    */
   public function getUserClient(): AcquiaDamClient {
     return $this->getClient(FALSE);
+  }
+
+  /**
+   * Returns the appropriate client based on authentication context.
+   *
+   * If single site auth is enabled and user has an allowed role,
+   * returns site client. Otherwise returns user client.
+   *
+   * @return \Drupal\acquia_dam\Client\AcquiaDamClient
+   *   DAM client.
+   */
+  public function getContextualClient(): AcquiaDamClient {
+    // If user can use single site auth, return site client.
+    if ($this->authService->canUseSingleSiteAuth()) {
+      return $this->getSiteClient();
+    }
+
+    // Otherwise, return user-specific client.
+    return $this->getUserClient();
   }
 
   /**
@@ -219,7 +250,7 @@ class AcquiaDamClientFactory {
       'handler' => $stack,
     ];
 
-    return new AcquiaDamClient($this->cacheBackend, $this->time, $acquia_dam_config, $config, $this->damLoggerChannel, $this->messenger, $this->dateFormatter, $domain);
+    return new AcquiaDamClient($this->cacheBackend, $this->time, $acquia_dam_config, $config, $this->damLoggerChannel, $this->messenger, $this->dateFormatter, $this->exceptionHandler, $domain);
   }
 
   /**

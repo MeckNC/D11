@@ -78,12 +78,10 @@ class AcquiaDamThemeHooks {
     $media = $variables['media'];
     // Acquia DAM stores image alt text in a dedicated field.
     // For asset images previously served via embed and now served locally,
-    // we need to dynamically assign the alt text value.
-    if ($media->hasField(ImageAltTextField::IMAGE_ALT_TEXT_FIELD_NAME)) {
-      $alt_field = $media->get(ImageAltTextField::IMAGE_ALT_TEXT_FIELD_NAME)->first();
-      if (isset($variables['content'][ManagedImageField::MANAGED_IMAGE_FIELD_NAME][0]['#item'])) {
-        $variables['content'][ManagedImageField::MANAGED_IMAGE_FIELD_NAME][0]['#item']->alt = $alt_field ? $alt_field->getValue() : '';
-      }
+    // we need to dynamically assign the alt text value. acquia_dam_alt_text is
+    // the source of truth, with a filename-without-extension fallback.
+    if (isset($variables['content'][ManagedImageField::MANAGED_IMAGE_FIELD_NAME][0]['#item'])) {
+      $variables['content'][ManagedImageField::MANAGED_IMAGE_FIELD_NAME][0]['#item']->alt = ImageAltTextField::getAltText($media);
     }
     // We change how to render only if 'data-embed-code-id' attribute is set.
     // Otherwise, we let the view mode configuration handle rendering.
@@ -191,8 +189,9 @@ class AcquiaDamThemeHooks {
   /**
    * Implements hook_preprocess_views_view_fields().
    *
-   * This will take care of necessary classes which is added by the media_library
-   * to its view is extended to `acquia_dam_assest_library` as well.
+   * This will take care of necessary classes which is added by the
+   * media_library to its view is extended to `acquia_dam_assest_library`
+   * as well.
    */
   #[Hook('preprocess_views_view_fields')]
   public function preprocessViewsViewFields(array &$variables): void {
@@ -281,6 +280,5 @@ class AcquiaDamThemeHooks {
       'field_media_revision_dialog',
     ];
   }
-
 
 }

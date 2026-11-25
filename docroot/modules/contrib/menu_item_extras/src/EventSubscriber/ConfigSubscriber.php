@@ -36,7 +36,7 @@ class ConfigSubscriber implements EventSubscriberInterface {
   /**
    * {@inheritdoc}
    */
-  public static function getSubscribedEvents() {
+  public static function getSubscribedEvents(): array {
     $events[ConfigEvents::STORAGE_TRANSFORM_EXPORT][] = ['onConfigExport'];
     return $events;
   }

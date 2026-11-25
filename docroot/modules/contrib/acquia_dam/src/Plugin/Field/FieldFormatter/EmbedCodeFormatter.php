@@ -7,10 +7,12 @@ namespace Drupal\acquia_dam\Plugin\Field\FieldFormatter;
 use Drupal\acquia_dam\EmbedCodeFactory;
 use Drupal\acquia_dam\Plugin\media\Source\Asset;
 use Drupal\Core\Entity\EntityStorageInterface;
+use Drupal\Core\Field\Attribute\FieldFormatter;
 use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\FormatterBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\media\Entity\MediaType;
 use Drupal\media\MediaInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -26,6 +28,11 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *   }
  * )
  */
+#[FieldFormatter(
+  id: 'acquia_dam_embed_code',
+  label: new TranslatableMarkup('Embed code'),
+  field_types: ['acquia_dam_asset'],
+)]
 final class EmbedCodeFormatter extends FormatterBase {
 
   /**
@@ -60,8 +67,9 @@ final class EmbedCodeFormatter extends FormatterBase {
    *   The definition of the field to which the formatter is associated.
    * @param array $settings
    *   The formatter settings.
-   * @param string $label
-   *   The formatter label display setting.
+   * @param string|null $label
+   *   The formatter label display setting. NULL when the display component
+   *   stores no label, which core's FormatterBase also permits.
    * @param string $view_mode
    *   The view mode.
    * @param array $third_party_settings
@@ -74,10 +82,10 @@ final class EmbedCodeFormatter extends FormatterBase {
     mixed $plugin_definition,
     FieldDefinitionInterface $field_definition,
     array $settings,
-    string $label,
+    ?string $label,
     string $view_mode,
     array $third_party_settings,
-    EntityStorageInterface $media_type_storage
+    EntityStorageInterface $media_type_storage,
   ) {
     parent::__construct($plugin_id, $plugin_definition, $field_definition, $settings, $label, $view_mode, $third_party_settings);
 
@@ -88,14 +96,16 @@ final class EmbedCodeFormatter extends FormatterBase {
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+    // 'label' and 'third_party_settings' are optional in the field formatter
+    // config schema, so a display component that omits them must not fatal.
     return new EmbedCodeFormatter(
       $plugin_id,
       $plugin_definition,
       $configuration['field_definition'],
-      $configuration['settings'],
-      $configuration['label'],
+      $configuration['settings'] ?? [],
+      $configuration['label'] ?? NULL,
       $configuration['view_mode'],
-      $configuration['third_party_settings'],
+      $configuration['third_party_settings'] ?? [],
       $container->get('entity_type.manager')->getStorage('media_type'),
     );
   }

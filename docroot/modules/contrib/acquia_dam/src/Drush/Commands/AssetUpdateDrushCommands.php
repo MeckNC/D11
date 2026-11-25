@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Drupal\acquia_dam\Drush\Commands;
 
 use Drupal\acquia_dam\AssetFileEntityHelper;
+use Drupal\acquia_dam\AssetRepository;
 use Drupal\acquia_dam\AssetUpdater;
 use Drupal\acquia_dam\Client\AcquiaDamClient;
 use Drupal\acquia_dam\Client\AcquiaDamClientFactory;
 use Drupal\acquia_dam\MediaTypeResolver;
+use Drupal\acquia_dam\MetadataRefreshTrait;
+use Drupal\acquia_dam\Plugin\media\Source\Asset;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -17,6 +20,7 @@ use Drupal\media\MediaInterface;
 use Drush\Attributes as CLI;
 use Drush\Commands\DrushCommands;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Drush commands for Acquia DAM media item operations.
@@ -24,6 +28,8 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 final class AssetUpdateDrushCommands extends DrushCommands {
 
   use StringTranslationTrait;
+  use DamTargetIdsTrait;
+  use MetadataRefreshTrait;
 
   /**
    * Media image field table name.
@@ -50,6 +56,10 @@ final class AssetUpdateDrushCommands extends DrushCommands {
    *   The asset file entity helper service.
    * @param \Drupal\Core\Database\Connection $connection
    *   The database connection.
+   * @param \Drupal\acquia_dam\AssetRepository $assetRepository
+   *   The asset repository service.
+   * @param \Symfony\Component\EventDispatcher\EventDispatcherInterface $eventDispatcher
+   *   The event dispatcher.
    */
   public function __construct(
     private readonly AssetUpdater $assetUpdater,
@@ -58,8 +68,17 @@ final class AssetUpdateDrushCommands extends DrushCommands {
     private readonly MediaTypeResolver $mediaTypeResolver,
     private readonly AssetFileEntityHelper $assetFileHelper,
     private readonly Connection $connection,
+    private readonly AssetRepository $assetRepository,
+    private readonly EventDispatcherInterface $eventDispatcher,
   ) {
     parent::__construct();
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function getEventDispatcher(): EventDispatcherInterface {
+    return $this->eventDispatcher;
   }
 
   /**
@@ -72,7 +91,9 @@ final class AssetUpdateDrushCommands extends DrushCommands {
       $container->get('acquia_dam.client.factory'),
       $container->get('acquia_dam.media_type_resolver'),
       $container->get('acquia_dam.asset_file_helper'),
-      $container->get('database')
+      $container->get('database'),
+      $container->get('acquia_dam.asset_repository'),
+      $container->get('event_dispatcher')
     );
   }
 
@@ -127,13 +148,16 @@ final class AssetUpdateDrushCommands extends DrushCommands {
    *   formats: "mm/dd/yyyy to mm/dd/yyyy" (between), "after mm/dd/yyyy",
    *   or "before mm/dd/yyyy".
    */
-
   #[CLI\Command(name: 'acquia-dam:queue-update-assets', aliases: ['ad:qua', 'adqua'])]
   #[CLI\Option(name: 'date-filter', description: 'Filter by date. Formats: "mm/dd/yyyy to mm/dd/yyyy" (between), "after mm/dd/yyyy", "before mm/dd/yyyy".')]
   #[CLI\Option(name: 'finalized-version', description: 'Additionally check remaining media for finalized version changes')]
   #[CLI\Option(name: 'batch-size', description: 'Number of media items to process in each batch')]
   #[CLI\Option(name: 'media-type', description: 'Specific media type to process')]
+  #[CLI\Option(name: 'asset_id', description: 'Comma-separated DAM asset IDs to queue. Queues only if the finalized version differs; ignores --date-filter/--finalized-version.')]
+  #[CLI\Option(name: 'media_id', description: 'Comma-separated media IDs to queue. Queues only if the finalized version differs; ignores --date-filter/--finalized-version.')]
   #[CLI\Usage(name: 'acquia-dam:queue-update-assets', description: 'Queue all assets from DAM')]
+  #[CLI\Usage(name: 'acquia-dam:queue-update-assets --media_id=12,34', description: 'Queue only the given media items if their version differs')]
+  #[CLI\Usage(name: 'acquia-dam:queue-update-assets --asset_id=abc123,def456', description: 'Queue only the given DAM assets if their version differs')]
   #[CLI\Usage(name: 'acquia-dam:queue-update-assets --date-filter="06/15/2026 to 07/15/2026"', description: 'Queue only assets changed between the given dates')]
   #[CLI\Usage(name: 'acquia-dam:queue-update-assets --date-filter="after 06/15/2026"', description: 'Queue only assets changed after the given date')]
   #[CLI\Usage(name: 'acquia-dam:queue-update-assets --date-filter="before 06/15/2026"', description: 'Queue only assets changed before the given date')]
@@ -151,9 +175,19 @@ final class AssetUpdateDrushCommands extends DrushCommands {
       'finalized-version' => FALSE,
       'batch-size' => 50,
       'media-type' => NULL,
+      'asset_id' => '',
+      'media_id' => '',
     ],
   ): void {
     try {
+      // When specific asset/media IDs are targeted, queue only those (if their
+      // finalized version differs) and skip the DAM date-search path.
+      $targets = $this->parseTargetIds($options);
+      if ($targets['targeted']) {
+        $this->queueTargetedMedia($targets, $options);
+        return;
+      }
+
       $this->output()->writeln('<info>=== STARTING DAM ASSET QUEUE OPERATION ===</info>');
       if (!empty($options['date-filter'])) {
         $this->output()->writeln(sprintf('<comment>Date filter applied: %s</comment>', $options['date-filter']));
@@ -313,7 +347,8 @@ final class AssetUpdateDrushCommands extends DrushCommands {
    *   workflow by combining queue-assets and process-queue commands. Its the
    *   most convenient way to perform a full asset update of Acquia DAM assets.
    *   Use --date-filter to limit assets by date. Supported formats:
-   *   "mm/dd/yyyy to mm/dd/yyyy" (between), "after mm/dd/yyyy", or "before mm/dd/yyyy".
+   *   "mm/dd/yyyy to mm/dd/yyyy" (between), "after mm/dd/yyyy",
+   *   or "before mm/dd/yyyy".
    */
   #[CLI\Command(name: 'acquia-dam:update-assets', aliases: ['ad:ua', 'adua'])]
   #[CLI\Option(name: 'date-filter', description: 'Filter by date. Formats: "mm/dd/yyyy to mm/dd/yyyy" (between), "after mm/dd/yyyy", "before mm/dd/yyyy".')]
@@ -321,7 +356,11 @@ final class AssetUpdateDrushCommands extends DrushCommands {
   #[CLI\Option(name: 'batch-size', description: 'Number of media items to process in each batch')]
   #[CLI\Option(name: 'limit', description: 'Maximum number of queue items to process')]
   #[CLI\Option(name: 'media-type', description: 'Specific media type to process')]
+  #[CLI\Option(name: 'asset_id', description: 'Comma-separated DAM asset IDs to update. Updates only if the finalized version differs; ignores --date-filter/--finalized-version.')]
+  #[CLI\Option(name: 'media_id', description: 'Comma-separated media IDs to update. Updates only if the finalized version differs; ignores --date-filter/--finalized-version.')]
   #[CLI\Usage(name: 'acquia-dam:update-assets', description: 'Queue and process all DAM media updates')]
+  #[CLI\Usage(name: 'acquia-dam:update-assets --media_id=12,34', description: 'Update only the given media items if their version differs')]
+  #[CLI\Usage(name: 'acquia-dam:update-assets --asset_id=abc123,def456', description: 'Update only the given DAM assets if their version differs')]
   #[CLI\Usage(name: 'acquia-dam:update-assets --date-filter="06/15/2026 to 07/15/2026"', description: 'Queue and process only assets changed between the given dates')]
   #[CLI\Usage(name: 'acquia-dam:update-assets --date-filter="after 06/15/2026"', description: 'Queue and process only assets changed after the given date')]
   #[CLI\Usage(name: 'acquia-dam:update-assets --date-filter="before 06/15/2026"', description: 'Queue and process only assets changed before the given date')]
@@ -340,12 +379,36 @@ final class AssetUpdateDrushCommands extends DrushCommands {
       'batch-size' => 50,
       'limit' => 0,
       'media-type' => NULL,
+      'asset_id' => '',
+      'media_id' => '',
     ],
   ): void {
     $this->output()->writeln('<info>=== STARTING DAM ASSET UPDATE AND PROCESSING ===</info>');
     $this->output()->writeln('');
 
     try {
+      // When specific asset/media IDs are targeted, queue only those (if their
+      // finalized version differs) then process the queue.
+      $targets = $this->parseTargetIds($options);
+      if ($targets['targeted']) {
+        $stats = $this->queueTargetedMedia($targets, $options);
+        if ($stats['queued'] > 0) {
+          $this->output()->writeln('');
+          $this->output()->writeln('<info>=== PROCESSING UPDATE QUEUE ===</info>');
+          $process_result = $this->assetUpdater->processQueue($options);
+          $this->output()->writeln('');
+          $this->output()->writeln('<info>=== QUEUE PROCESSING SUMMARY ===</info>');
+          $this->output()->writeln(sprintf('Items processed: <comment>%d</comment>', $process_result['processed']));
+          $this->output()->writeln(sprintf('Remaining items in queue: <comment>%d</comment>', $process_result['remaining']));
+          if ($process_result['errors'] > 0) {
+            $this->output()->writeln(sprintf('Errors encountered: <error>%d</error>', $process_result['errors']));
+          }
+        }
+        $this->output()->writeln('');
+        $this->output()->writeln('<info>=== DAM ASSET UPDATE AND PROCESSING COMPLETED ===</info>');
+        return;
+      }
+
       if (!empty($options['date-filter'])) {
         $this->output()->writeln(sprintf('<comment>Date filter applied: %s</comment>', $options['date-filter']));
       }
@@ -737,17 +800,63 @@ final class AssetUpdateDrushCommands extends DrushCommands {
     // Handle file migration if needed.
     $this->handleFileDataMigration(
       $media_id,
-      $media,
       $old_config,
       $new_config,
       $old_data_by_entity_image,
       $old_data_by_entity_file,
-      $new_media_type_id,
-      $asset_data,
-      $asset_id
+      $new_media_type_id
     );
 
+    // The loaded entity still carries the old bundle's field definitions and
+    // misses the raw table updates above, so reload it before syncing.
+    $media_storage->resetCache([$media_id]);
+    $media = $media_storage->load($media_id);
+    if ($media instanceof MediaInterface) {
+      $this->syncNewBundleData($media, $old_config, $new_config, $asset_data, $asset_id);
+    }
+
     return ['updated' => TRUE];
+  }
+
+  /**
+   * Syncs the media entity with the DAM asset after a bundle change.
+   *
+   * The new media type may map different DAM metadata, so mapped fields are
+   * refreshed and the media name is aligned with the DAM filename. Changes are
+   * saved on the revision created for the bundle change.
+   *
+   * @param \Drupal\media\MediaInterface $media
+   *   The media entity, loaded with its new bundle.
+   * @param array $old_config
+   *   The old media type configuration.
+   * @param array $new_config
+   *   The new media type configuration.
+   * @param array $asset_data
+   *   The DAM asset data.
+   * @param string $asset_id
+   *   The DAM asset ID.
+   */
+  private function syncNewBundleData(MediaInterface $media, array $old_config, array $new_config, array $asset_data, string $asset_id): void {
+    $source = $media->getSource();
+    if (!$source instanceof Asset) {
+      return;
+    }
+
+    // Only the new media type has "download and sync" enabled, so the asset
+    // has not been downloaded yet.
+    if (!$old_config['download_assets'] && $new_config['download_assets']) {
+      $this->assetFileHelper->downloadFile($media, $source, $asset_data, $asset_id);
+    }
+
+    $this->forceMappedFieldRefresh($media);
+
+    // Media items are named after the DAM filename on import.
+    if (!empty($asset_data['filename']) && $media->getName() !== $asset_data['filename']) {
+      $media->setName($asset_data['filename']);
+    }
+
+    $media->setNewRevision(FALSE);
+    $media->save();
   }
 
   /**
@@ -755,17 +864,13 @@ final class AssetUpdateDrushCommands extends DrushCommands {
    */
   private function handleFileDataMigration(
     int $media_id,
-    $media,
     array $old_config,
     array $new_config,
     array $old_data_by_entity_image,
     array $old_data_by_entity_file,
     string $new_media_type_id,
-    $asset_data,
-    string $asset_id,
   ): void {
     $old_render_method = $old_config['download_assets'];
-    $new_render_method = $new_config['download_assets'];
     $source = $new_config['source'];
 
     // Migrate local file data between tables when the old media type
@@ -790,13 +895,6 @@ final class AssetUpdateDrushCommands extends DrushCommands {
             $old_data_by_entity_file
           );
         }
-      }
-    }
-    else {
-      // If the old media type did not have "download and sync" enabled,
-      // but new media type does, we need to download the asset now.
-      if ($new_render_method) {
-        $this->assetFileHelper->downloadFile($media, $media->getSource(), $asset_data, $asset_id);
       }
     }
   }
@@ -839,42 +937,41 @@ final class AssetUpdateDrushCommands extends DrushCommands {
   }
 
   /**
-   * Parse the --date-filter option value into after/before timestamps.
+   * Resolves targeted asset/media IDs and queues them if their version differs.
    *
-   * @param string $date_filter
-   *   The raw date filter string from the CLI option.
+   * Shared by queue-update-assets and update-assets. Resolves the IDs via the
+   * asset repository (restricted to --media-type when given), reports any that
+   * could not be resolved, and queues each remaining item only when its
+   * finalized version differs.
+   *
+   * @param array $targets
+   *   The parsed targets from parseTargetIds().
+   * @param array $options
+   *   The command options array.
    *
    * @return array
-   *   An associative array with optional keys 'after' and 'before' as
-   *   Unix timestamps.
-   *
-   * @throws \InvalidArgumentException
-   *   When the date filter format is not recognized.
+   *   The stats array from AssetUpdater::queueSpecificMedia().
    */
-  private function parseDateFilter(string $date_filter): array {
-    $result = ['after' => NULL, 'before' => NULL];
-
-    // Between: "mm/dd/yyyy to mm/dd/yyyy".
-    if (preg_match('/^(\d{2}\/\d{2}\/\d{4})\s+to\s+(\d{2}\/\d{2}\/\d{4})$/', $date_filter, $matches)) {
-      $result['after'] = strtotime($matches[1]);
-      $result['before'] = strtotime($matches[2]);
-    }
-    // After: "after mm/dd/yyyy".
-    elseif (preg_match('/^after\s+(\d{2}\/\d{2}\/\d{4})$/', $date_filter, $matches)) {
-      $result['after'] = strtotime($matches[1]);
-    }
-    // Before: "before mm/dd/yyyy".
-    elseif (preg_match('/^before\s+(\d{2}\/\d{2}\/\d{4})$/', $date_filter, $matches)) {
-      $result['before'] = strtotime($matches[1]);
-    }
-    else {
-      throw new \InvalidArgumentException(sprintf(
-        'Invalid --date-filter format: "%s". Valid formats: "mm/dd/yyyy to mm/dd/yyyy", "after mm/dd/yyyy", "before mm/dd/yyyy".',
-        $date_filter
-      ));
+  private function queueTargetedMedia(array $targets, array $options): array {
+    if (!empty($options['date-filter']) || !empty($options['finalized-version'])) {
+      $this->output()->writeln('<comment>Targeting specific assets/media; --date-filter and --finalized-version are ignored.</comment>');
     }
 
-    return $result;
+    $result = $this->assetRepository->resolveMediaTargets(
+      $targets['asset_ids'],
+      $targets['media_ids'],
+      $options['media-type'] ?? NULL
+    );
+    $this->reportSkippedTargets($result['skipped']);
+
+    $stats = $this->assetUpdater->queueSpecificMedia($result['media_ids']);
+
+    $this->output()->writeln('<info>=== TARGETED QUEUE RESULTS ===</info>');
+    $this->output()->writeln(sprintf('Media items checked: <comment>%d</comment>', $stats['total']));
+    $this->output()->writeln(sprintf('Media items queued for update: <comment>%d</comment>', $stats['queued']));
+    $this->output()->writeln(sprintf('Media items already in sync: <comment>%d</comment>', $stats['in_sync']));
+
+    return $stats;
   }
 
 }

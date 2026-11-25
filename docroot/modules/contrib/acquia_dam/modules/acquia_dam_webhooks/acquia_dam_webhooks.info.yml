@@ -1,0 +1,13 @@
+name: 'Acquia DAM Webhooks'
+type: module
+description: 'Real-time asset sync via Acquia DAM webhook push events. Enables near-instant Drupal media updates when assets are created, updated, or deleted in Acquia DAM.'
+package: 'Acquia DAM'
+core_version_requirement: ^9.5 || ^10 || ^11
+dependencies:
+  - acquia_dam:acquia_dam
+configure: acquia_dam_webhooks.configuration
+
+# Information added by Drupal.org packaging script on 2026-11-12
+version: '1.1.20'
+project: 'acquia_dam'
+datestamp: 1794496365

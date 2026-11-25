@@ -29,6 +29,15 @@ class RouteSubscriber extends RouteSubscriberBase {
     if ($route = $collection->get('view.dam_content_overview.page_1')) {
       $route->addRequirements(['_acquia_dam_site_authenticated_access_check' => 'TRUE']);
     }
+
+    // Override the entity.media.add_form controller so that DAM-backed media
+    // types get the full media library UI (with the DAM asset picker) instead
+    // of the raw entity field form. Non-DAM types are forwarded back to the
+    // default entity form controller inside MediaAddController::addPage().
+    if ($route = $collection->get('entity.media.add_form')) {
+      $route->setDefault('_controller', '\Drupal\acquia_dam\Controller\MediaAddController::addPage');
+      $route->setDefault('_title_callback', '\Drupal\acquia_dam\Controller\MediaAddController::title');
+    }
   }
 
 }

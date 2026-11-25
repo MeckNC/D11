@@ -10,10 +10,12 @@ use Drupal\Core\Ajax\OpenModalDialogCommand;
 use Drupal\Core\Ajax\ReplaceCommand;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
+use Drupal\Core\Field\Attribute\FieldWidget;
 use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\media\Entity\Media;
 use Drupal\media\MediaInterface;
 use Drupal\media_library\Plugin\Field\FieldWidget\MediaLibraryWidget;
@@ -33,6 +35,15 @@ use Symfony\Component\HttpFoundation\Request;
  *   }
  * )
  */
+#[FieldWidget(
+  id: "entity_reference_revisions_asset_media_library",
+  label: new TranslatableMarkup("Entity Revision Asset Media Library"),
+  description: new TranslatableMarkup("A media library asset field for revisions"),
+  multiple_values: TRUE,
+  field_types: [
+    "entity_reference_revisions",
+  ],
+)]
 class EntityRevisionAssetMediaLibrary extends MediaLibraryWidget {
 
   /**

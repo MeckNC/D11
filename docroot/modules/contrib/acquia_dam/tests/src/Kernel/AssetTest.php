@@ -11,6 +11,9 @@ use Drupal\media\Entity\Media;
 use Drupal\media\Entity\MediaType;
 use Drupal\media\MediaTypeInterface;
 use Drupal\responsive_image\Entity\ResponsiveImageStyle;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -18,7 +21,18 @@ use Symfony\Component\HttpFoundation\Request;
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 class AssetTest extends AcquiaDamKernelTestBase {
+
+  /**
+   * {@inheritdoc}
+   *
+   * The Video/Audio derivative plugins carry a "file_extensions" key in
+   * their formatter config that has no corresponding config schema entry.
+   */
+  // phpcs:ignore DrupalPractice.Objects.StrictSchemaDisabled.StrictConfigSchema
+  protected $strictConfigSchema = FALSE;
 
   /**
    * {@inheritdoc}
@@ -77,6 +91,7 @@ class AssetTest extends AcquiaDamKernelTestBase {
    *
    * @dataProvider dataProviderDamMediaSourceFields
    */
+  #[DataProvider('dataProviderDamMediaSourceFields')]
   public function testNewMediaTypeDefaultFieldConfiguration(string $source_plugin_id, array $source_config, array $expected_config): void {
     // Create the media type with the specified source configuration.
     $media_type = $this->createMediaType($source_plugin_id, $source_config);
@@ -126,6 +141,7 @@ class AssetTest extends AcquiaDamKernelTestBase {
    *
    * @dataProvider dataProviderImageTypeFields
    */
+  #[DataProvider('dataProviderImageTypeFields')]
   public function testImageStyleSwap(array $existing_config, array $expected_config): void {
     $this->assertFormatterSwap($existing_config, $expected_config);
   }
@@ -669,6 +685,7 @@ class AssetTest extends AcquiaDamKernelTestBase {
    *
    * @dataProvider dataProviderImageResponsiveFormatSwap
    */
+  #[DataProvider('dataProviderImageResponsiveFormatSwap')]
   public function testImageResponsiveFormatSwap(array $existing_config, array $expected_config): void {
     $this->assertFormatterSwap($existing_config, $expected_config);
   }
@@ -887,8 +904,7 @@ class AssetTest extends AcquiaDamKernelTestBase {
   }
 
   /**
-   * Tests that Video and Audio source configurations are seeded with the
-   * correct file_extensions from the derivative plugin at creation time.
+   * Tests that AV source configurations seed file_extensions from derivative.
    *
    * Regression coverage: Asset::defaultConfiguration() previously called
    * $this->getFileExtensions() before configuration was initialised, always
@@ -901,6 +917,7 @@ class AssetTest extends AcquiaDamKernelTestBase {
    *
    * @dataProvider dataProviderFileExtensions
    */
+  #[DataProvider('dataProviderFileExtensions')]
   public function testFileExtensionsInSourceConfiguration(string $source_plugin_id, string $expected_extensions): void {
     $media_type = $this->createMediaType($source_plugin_id, ['download_assets' => TRUE]);
     $configuration = $media_type->getSource()->getConfiguration();
@@ -918,8 +935,7 @@ class AssetTest extends AcquiaDamKernelTestBase {
   }
 
   /**
-   * Tests that getFileExtensions() falls back to the derivative plugin when
-   * the stored configuration value is an empty string.
+   * Tests that getFileExtensions() falls back to derivative if config is empty.
    *
    * This covers existing media types created before the fix where '' was stored
    * in source config for file_extensions.
@@ -931,6 +947,7 @@ class AssetTest extends AcquiaDamKernelTestBase {
    *
    * @dataProvider dataProviderFileExtensions
    */
+  #[DataProvider('dataProviderFileExtensions')]
   public function testFileExtensionsFallbackForExistingMediaType(string $source_plugin_id, string $expected_extensions): void {
     $media_type = $this->createMediaType($source_plugin_id, ['download_assets' => TRUE]);
     $source = $media_type->getSource();
@@ -949,6 +966,8 @@ class AssetTest extends AcquiaDamKernelTestBase {
   }
 
   /**
+   * Tests that ManagedFileField carries the correct file_extensions setting.
+   *
    * Tests that ManagedFileField carries the correct file_extensions setting
    * on the bundle field definition, enabling the file_video / file_audio
    * formatter to be available for selection.
@@ -960,6 +979,7 @@ class AssetTest extends AcquiaDamKernelTestBase {
    *
    * @dataProvider dataProviderFileExtensions
    */
+  #[DataProvider('dataProviderFileExtensions')]
   public function testManagedFileFieldCarriesFileExtensions(string $source_plugin_id, string $expected_extensions): void {
     $media_type = $this->createMediaType($source_plugin_id, ['download_assets' => TRUE]);
 

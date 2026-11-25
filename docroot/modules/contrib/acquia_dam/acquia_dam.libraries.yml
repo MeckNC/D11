@@ -8,6 +8,11 @@ media_library.style.non_admin:
   css:
     theme:
       css/media-library-non_admin.css: { }
+media_library_offline:
+  version: VERSION
+  css:
+    theme:
+      css/media-library-offline.css: { }
 acquia_dam.embed_form.style:
   version: VERSION
   css:
@@ -91,3 +96,9 @@ acquia_dam.button:
   css:
     theme:
       css/acquia-dam-button.css: {}
+
+acquia_dam.views:
+  version: VERSION
+  css:
+    theme:
+      css/acquia-dam-views.css: {}

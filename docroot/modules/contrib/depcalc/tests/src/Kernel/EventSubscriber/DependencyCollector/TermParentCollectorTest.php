@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\depcalc\Kernel\EventSubscriber\DependencyCollector;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\taxonomy\Entity\Term;
 
@@ -14,6 +16,8 @@ use Drupal\taxonomy\Entity\Term;
  *
  * @group depcalc
  */
+#[Group('depcalc')]
+#[RunTestsInSeparateProcesses]
 class TermParentCollectorTest extends KernelTestBase {
 
   use CalculateDependenciesEventDispatcherTrait;
@@ -51,7 +55,6 @@ class TermParentCollectorTest extends KernelTestBase {
     $this->installEntitySchema('file');
     $this->installEntitySchema('path_alias');
     $this->installEntitySchema('taxonomy_term');
-    $this->installSchema('system', 'sequences');
     $this->installSchema('file', 'file_usage');
     $this->installConfig(
           [

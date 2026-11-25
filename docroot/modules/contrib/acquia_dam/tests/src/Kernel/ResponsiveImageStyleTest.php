@@ -6,12 +6,17 @@ namespace Drupal\Tests\acquia_dam\Kernel;
 
 use Drupal\media\Entity\Media;
 use Drupal\media\MediaInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests Acquia DAM responsive image field formatter.
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class ResponsiveImageStyleTest extends AcquiaDamKernelTestBase {
 
   /**
@@ -43,6 +48,7 @@ final class ResponsiveImageStyleTest extends AcquiaDamKernelTestBase {
    *
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
+  #[DataProvider('booleanProvider')]
   public function testMediaResponsiveImageStyles(bool $create_revision): void {
     $this->drupalSetUpCurrentUser();
     $this->setDamSiteToken();

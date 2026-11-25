@@ -6,6 +6,8 @@ namespace Drupal\Tests\acquia_dam\Kernel;
 
 use Drupal\acquia_dam\Client\AcquiaDamClient;
 use Drupal\acquia_dam\Exception\DamClientException;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Kernel tests for AcquiaDamClient scroll search methods.
@@ -23,6 +25,8 @@ use Drupal\acquia_dam\Exception\DamClientException;
  * @coversDefaultClass \Drupal\acquia_dam\Client\AcquiaDamClient
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class ScrollSearchTest extends AcquiaDamKernelTestBase {
 
   /**
@@ -86,9 +90,10 @@ final class ScrollSearchTest extends AcquiaDamKernelTestBase {
    * Tests that scrollSearch() yields all pages and returns every item.
    *
    * Fixture call sequence:
-   *   1. search(..., scroll=true) → search.json         (5 items, scroll_id)
-   *   2. searchWithScroll(scroll_id) → search_next_page.json (2 items, scroll_id)
-   *   3. searchWithScroll(scroll_id) → search_complete.json  (items: [] → loop breaks)
+   * 1. search(..., scroll=true) → search.json         (5 items, scroll_id)
+   * 2. searchWithScroll(scroll_id) → search_next_page.json (2 items, scroll_id)
+   * 3. searchWithScroll(scroll_id) → search_complete.json
+   * (items: [] → loop breaks)
    *
    * Expected: 2 page yields, 7 total items with the correct UUIDs.
    * Also verifies the raw first-page response carries the expected total_count
@@ -162,8 +167,9 @@ final class ScrollSearchTest extends AcquiaDamKernelTestBase {
    * Tests that scrollSearch() throws DamClientException on an API error body.
    *
    * Fixture call sequence:
-   *   1. search(..., scroll=true) → search.json          (5 items, scroll_id)
-   *   2. searchWithScroll(scroll_id) → {"error":true,"message":"Scroll ID expired."}
+   * 1. search(..., scroll=true) → search.json (5 items, scroll_id)
+   * 2. searchWithScroll(scroll_id) →
+   * {"error":true,"message":"Scroll ID expired."}
    *
    * scrollSearch() reads the error flag and throws DamClientException before
    * yielding a second page. The exception propagates to the caller.
@@ -186,4 +192,3 @@ final class ScrollSearchTest extends AcquiaDamKernelTestBase {
   }
 
 }
-

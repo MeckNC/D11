@@ -18,6 +18,8 @@ services:
       - '@acquia_dam.media_type_resolver'
       - '@acquia_dam.asset_file_helper'
       - '@database'
+      - '@acquia_dam.asset_repository'
+      - '@event_dispatcher'
     tags:
       - { name: drush.command }
   acquia_dam.metadata_sync_assets:
@@ -29,5 +31,15 @@ services:
       - '@cache_tags.invalidator'
       - '@datetime.time'
       - '@event_dispatcher'
+    tags:
+      - { name: drush.command }
+  acquia_dam.update_focal_point_media:
+    class: Drupal\acquia_dam\Drush\Commands\FocalPointUpdateDrushCommands
+    arguments:
+      - '@entity_type.manager'
+      - '@config.factory'
+      - '@acquia_dam.media_type_resolver'
+      - '@acquia_dam.image_style_support'
+      - '@cache_tags.invalidator'
     tags:
       - { name: drush.command }

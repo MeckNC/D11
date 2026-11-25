@@ -3,6 +3,10 @@ services:
     class: Drupal\addtocal_augment\Plugin\DateAugmenter\AddToCal
     arguments: ['@config.factory']
 
+  addtocal_augment.ics_link:
+    class: Drupal\addtocal_augment\IcsLink
+    arguments: [ '@private_key' ]
+
   Drupal\addtocal_augment\Hook\AddtocalAugmentHooks:
     class: Drupal\addtocal_augment\Hook\AddtocalAugmentHooks
     autowire: true

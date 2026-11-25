@@ -177,6 +177,30 @@ class PublisherTracker implements AcquiaContentHubEntityTrackerInterface {
   }
 
   /**
+   * Truncates label to 255 characters for database storage.
+   *
+   * The label column has a VARCHAR(255) limit in the database. Truncation is
+   * necessary because entity labels can exceed this limit, particularly when
+   * content from modules like Paragraphs appends suffixes like " (previous
+   * revision)". When truncation occurs, ellipses (...) are appended to
+   * indicate the label was cut. Note that truncated labels may affect
+   * Views title searches powered by ContentHubEntityTitleFilter.
+   *
+   * @param string|int|mixed $label
+   *   The label, which could be a string, integer, or TranslatableMarkup.
+   *
+   * @return string
+   *   The label truncated to 255 characters, with "..." appended if truncated.
+   */
+  protected function truncateLabel($label): string {
+    $label = (string) $label;
+    if (mb_strlen($label) > 255) {
+      return mb_substr($label, 0, 252) . '...';
+    }
+    return $label;
+  }
+
+  /**
    * Determines if an entity will be inserted or updated with a status.
    *
    * @param \Drupal\Core\Entity\EntityInterface $entity
@@ -218,7 +242,7 @@ class PublisherTracker implements AcquiaContentHubEntityTrackerInterface {
         'status' => $status,
         'modified' => $modified,
         'entity_uuid' => $entity->uuid(),
-        'label' => $entity->label() ?: $entity->id(),
+        'label' => $this->truncateLabel($entity->label() ?: $entity->id()),
       ];
       if ($hash) {
         $values['hash'] = $hash;
@@ -237,7 +261,7 @@ class PublisherTracker implements AcquiaContentHubEntityTrackerInterface {
         'modified' => $modified,
         'hash' => $hash,
         'queue_id' => $queue_id,
-        'label' => $entity->label() ?: $entity->id(),
+        'label' => $this->truncateLabel($entity->label() ?: $entity->id()),
       ];
     }
 
@@ -304,7 +328,7 @@ class PublisherTracker implements AcquiaContentHubEntityTrackerInterface {
           'modified' => $this->getModifiedTime($entities_data[$uuid]['entity']),
           'hash' => $entities_data[$uuid]['hash'],
           'queue_id' => $entities_data[$uuid]['queue_id'],
-          'label' => $entities_data[$uuid]['entity']->label() ?: $entities_data[$uuid]['entity']->id(),
+          'label' => $this->truncateLabel($entities_data[$uuid]['entity']->label() ?: $entities_data[$uuid]['entity']->id()),
         ];
         $insert_query->values($row);
       }
@@ -327,7 +351,7 @@ class PublisherTracker implements AcquiaContentHubEntityTrackerInterface {
           'status' => $status,
           'modified' => $this->getModifiedTime($entities_data[$uuid]['entity']),
           'entity_uuid' => $uuid,
-          'label' => $entities_data[$uuid]['entity']->label() ?: $entities_data[$uuid]['entity']->id(),
+          'label' => $this->truncateLabel($entities_data[$uuid]['entity']->label() ?: $entities_data[$uuid]['entity']->id()),
         ];
         $row['hash'] = $entities_data[$uuid]['hash'] ?? $existing_hash[$uuid];
         $row['queue_id'] = $entities_data[$uuid]['queue_id'] ?? $existing_queue_id[$uuid];
@@ -381,7 +405,7 @@ class PublisherTracker implements AcquiaContentHubEntityTrackerInterface {
       return;
     }
     $this->database->update(self::EXPORT_TRACKING_TABLE)
-      ->fields(['label' => $entity->label()])
+      ->fields(['label' => $this->truncateLabel($entity->label())])
       ->condition('entity_uuid', $entity->uuid(), '=')
       ->execute();
   }

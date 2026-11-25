@@ -2,11 +2,16 @@
 
 namespace Drupal\Tests\acquia_dam\FunctionalJavascript;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+
 /**
  * Test Acquia Dam site registration.
  *
  * @group acquia_dam_functional_javascript
  */
+#[Group('acquia_dam_functional_javascript')]
+#[RunTestsInSeparateProcesses]
 class AcquiaDamSiteRegistrationTest extends AcquiaDamWebDriverTestBase {
 
   /**
@@ -44,6 +49,19 @@ class AcquiaDamSiteRegistrationTest extends AcquiaDamWebDriverTestBase {
     $session->pageTextContains('Acquia DAM Configuration');
 
     $this->getSession()->getPage()->hasLink('Authenticate Site');
+  }
+
+  /**
+   * Tests API token fields are usable when the Key module is not installed.
+   */
+  public function testApiTokenFieldsWithoutKeyModule(): void {
+    $this->drupalLogin($this->adminUser);
+    $this->drupalGet('/admin/config/acquia-dam');
+
+    $assert_session = $this->assertSession();
+    $assert_session->fieldNotExists('key_id');
+    $this->assertTrue($assert_session->fieldExists('access_token')->isVisible());
+    $this->assertTrue($assert_session->fieldExists('domain')->isVisible());
   }
 
   /**

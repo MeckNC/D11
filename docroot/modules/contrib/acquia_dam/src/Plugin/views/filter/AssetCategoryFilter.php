@@ -3,6 +3,7 @@
 namespace Drupal\acquia_dam\Plugin\views\filter;
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\views\Attribute\ViewsFilter;
 use Drupal\views\Plugin\views\filter\StringFilter;
 use Drupal\views_remote_data\Plugin\views\query\RemoteDataQuery;
 
@@ -11,6 +12,7 @@ use Drupal\views_remote_data\Plugin\views\query\RemoteDataQuery;
  *
  * @ViewsFilter("asset_category_filter")
  */
+#[ViewsFilter('asset_category_filter')]
 class AssetCategoryFilter extends StringFilter {
 
   /**

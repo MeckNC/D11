@@ -1,0 +1,8 @@
+services:
+  acquia_dam_webhooks.drush_commands:
+    class: Drupal\acquia_dam_webhooks\Drush\Commands\WebhookDrushCommands
+    arguments:
+      - '@acquia_dam_webhooks.webhook_manager'
+      - '@config.factory'
+    tags:
+      - { name: drush.command }

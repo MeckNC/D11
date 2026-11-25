@@ -2,15 +2,19 @@
 
 namespace Drupal\Tests\acquia_dam\Kernel;
 
-use Drupal\Core\Url;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
+use Drupal\user\Entity\Role;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
- * Test config form access.
+ * Tests the Acquia DAM configuration form.
  *
  * @group acquia_dam_kernel
+ * @coversDefaultClass \Drupal\acquia_dam\Form\AcquiaDamConfigurationForm
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 class AcquiaDamConfigurationFormTest extends AcquiaDamKernelTestBase {
 
   /**
@@ -34,6 +38,7 @@ class AcquiaDamConfigurationFormTest extends AcquiaDamKernelTestBase {
    * Provides data for testFormAccess.
    *
    * @return array
+   *   The array of urls.
    */
   public static function formAccessDataProvider(): array {
     return [
@@ -84,7 +89,7 @@ class AcquiaDamConfigurationFormTest extends AcquiaDamKernelTestBase {
     );
     self::assertEquals(303, $response->getStatusCode());
 
-    // Visit configuration page to verify the success message and disconnection
+    // Visit configuration page to verify the success message and disconnection.
     $request = $this->getMockedRequest("/admin/config/acquia-dam", 'GET');
     $response = $this->processRequest($request);
     self::assertEquals(200, $response->getStatusCode());
@@ -106,7 +111,7 @@ class AcquiaDamConfigurationFormTest extends AcquiaDamKernelTestBase {
       '/admin/config/acquia-dam',
       $data
     );
-    // This should result in a 303 redirect to the authentication URL.
+    // This should result in a 303 redirect back to the configuration form.
     self::assertEquals(303, $response->getStatusCode());
 
     // Verify user data was cleared after domain change
@@ -117,7 +122,8 @@ class AcquiaDamConfigurationFormTest extends AcquiaDamKernelTestBase {
     $config = $this->container->get('config.factory')->get('acquia_dam.settings');
     self::assertEquals('test2.widencollective.com', $config->get('domain'));
 
-    // Step 4: Visit the configuration page and verify the new domain is displayed.
+    // Step 4: Visit the configuration page and verify
+    // the new domain is displayed.
     $request = $this->getMockedRequest("/admin/config/acquia-dam", 'GET');
     $response = $this->processRequest($request);
     self::assertEquals(200, $response->getStatusCode());
@@ -133,7 +139,6 @@ class AcquiaDamConfigurationFormTest extends AcquiaDamKernelTestBase {
    */
   public function testDomainChangeClearsUserDataAfterDisconnect(): void {
     $user_data = $this->container->get('user.data');
-    $auth_service = $this->container->get('acquia_dam.authentication_service');
 
     $this->drupalSetUpCurrentUser([], ['administer acquia_dam']);
 
@@ -168,6 +173,259 @@ class AcquiaDamConfigurationFormTest extends AcquiaDamKernelTestBase {
 
     // Step 3: Verify user data was cleared by the domain change.
     $this->assertEmpty($user_data->get('acquia_dam'));
+  }
+
+  /**
+   * Tests the access token is required for API token authentication.
+   *
+   * @throws \Exception
+   */
+  public function testApiTokenRequired(): void {
+    $this->drupalSetUpCurrentUser([], ['administer acquia_dam']);
+    $this->processRequest($this->getMockedRequest('/acquia-dam/disconnect', 'GET'));
+    $this->doFormSubmit('/acquia-dam/disconnect', [], 'Disconnect');
+
+    $this->processRequest($this->getMockedRequest('/admin/config/acquia-dam', 'GET'));
+    $response = $this->doFormSubmit('/admin/config/acquia-dam', [
+      'access_token' => '',
+      'domain' => 'test4.widencollective.com',
+    ]);
+    self::assertEquals(200, $response->getStatusCode());
+    self::assertStringContainsString('API access token field is required.', (string) $response->getContent());
+    $domain = $this->config('acquia_dam.settings')->get('domain');
+    self::assertNotEquals('test4.widencollective.com', $domain);
+  }
+
+  /**
+   * Creates roles and an admin user for the settings fieldset tests.
+   *
+   * Only roles with "create media" are offered as allowed roles.
+   */
+  private function prepareSettingsForm(): void {
+    foreach (['editor', 'reviewer'] as $role_id) {
+      Role::create(['id' => $role_id, 'label' => ucfirst($role_id)])
+        ->grantPermission('create media')
+        ->save();
+    }
+    Role::create(['id' => 'viewer', 'label' => 'Viewer'])->save();
+    $this->drupalSetUpCurrentUser([], ['administer acquia_dam']);
+  }
+
+  /**
+   * Loads the configuration form.
+   */
+  private function loadForm(): void {
+    $response = $this->processRequest($this->getMockedRequest('/admin/config/acquia-dam', 'GET'));
+    self::assertSame(200, $response->getStatusCode());
+  }
+
+  /**
+   * Loads the form, submits it and returns fresh settings config.
+   *
+   * Like a browser, unchecked checkboxes must be left out of the values.
+   *
+   * @param array $values
+   *   Submitted form values.
+   * @param string $op
+   *   The submit button label.
+   *
+   * @return \Drupal\Core\Config\ImmutableConfig
+   *   The settings after submission.
+   */
+  private function submit(array $values, string $op) {
+    $this->loadForm();
+    $this->doFormSubmit('/admin/config/acquia-dam', $values, $op);
+    $this->container->get('config.factory')->clearStaticCache();
+    return $this->config('acquia_dam.settings');
+  }
+
+  /**
+   * Tests the fieldsets render with their elements only when authenticated.
+   *
+   * @covers ::buildForm
+   */
+  public function testFieldsetsVisibility(): void {
+    $this->prepareSettingsForm();
+    $this->loadForm();
+    self::assertStringContainsString('Single site authentication mode', $this->getRawContent());
+    self::assertNotEmpty($this->cssSelect('input[name="single_site_auth_enabled"][type="checkbox"]'));
+    self::assertNotEmpty($this->cssSelect('input[value="Save single site authentication settings"]'));
+    self::assertStringContainsString('Offline media selection', $this->getRawContent());
+    self::assertNotEmpty($this->cssSelect('input[name="enable_offline_selection"][type="checkbox"]'));
+    self::assertNotEmpty($this->cssSelect('textarea[name="offline_notice"]'));
+    self::assertNotEmpty($this->cssSelect('input[value="Save offline selection settings"]'));
+
+    // The single site and offline selection fieldsets are hidden for a site that is not connected.
+    $this->disconnectDamSite();
+    $this->loadForm();
+    self::assertStringNotContainsString('Single site authentication mode', $this->getRawContent());
+    self::assertStringNotContainsString('Offline media selection', $this->getRawContent());
+  }
+
+  /**
+   * Tests only roles with the "create media" permission are offered.
+   *
+   * @covers ::buildForm
+   */
+  public function testOnlyMediaCreatorRolesAreOffered(): void {
+    $this->prepareSettingsForm();
+    $this->loadForm();
+    self::assertNotEmpty($this->cssSelect('input[name="single_site_auth_roles[editor]"]'));
+    self::assertNotEmpty($this->cssSelect('input[name="single_site_auth_roles[reviewer]"]'));
+    self::assertEmpty($this->cssSelect('input[name="single_site_auth_roles[viewer]"]'));
+    self::assertEmpty($this->cssSelect('input[name="single_site_auth_roles[anonymous]"]'));
+  }
+
+  /**
+   * Tests the form shows the stored single site auth settings.
+   *
+   * @covers ::buildForm
+   */
+  #[DataProvider('singleSiteSettingsProvider')]
+  public function testSingleSiteDefaultsReflectConfig(bool $enabled, array $roles): void {
+    $this->prepareSettingsForm();
+    $this->config('acquia_dam.settings')
+      ->set('single_site_auth_enabled', $enabled)
+      ->set('single_site_auth_roles', $roles)
+      ->save();
+    $this->loadForm();
+
+    $checkbox = $this->cssSelect('input[name="single_site_auth_enabled"]');
+    self::assertSame($enabled, isset($checkbox[0]->attributes()->checked));
+    foreach (['editor', 'reviewer'] as $role_id) {
+      $role_checkbox = $this->cssSelect('input[name="single_site_auth_roles[' . $role_id . ']"]');
+      self::assertSame(in_array($role_id, $roles, TRUE), isset($role_checkbox[0]->attributes()->checked), "Role $role_id checked state.");
+    }
+  }
+
+  /**
+   * Data provider for single site settings.
+   *
+   * @return array
+   *   Test scenarios.
+   */
+  public static function singleSiteSettingsProvider(): array {
+    return [
+      'enabled with one role' => [TRUE, ['editor']],
+      'enabled with two roles' => [TRUE, ['editor', 'reviewer']],
+      'disabled with a role kept' => [FALSE, ['reviewer']],
+      'disabled without roles' => [FALSE, []],
+    ];
+  }
+
+  /**
+   * Tests submitting stores the setting and only the checked roles.
+   *
+   * @covers ::validateSingleSiteAuthForm
+   * @covers ::submitSingleSiteAuthForm
+   */
+  public function testSingleSiteSubmitSavesSettings(): void {
+    $this->prepareSettingsForm();
+    $settings = $this->submit([
+      'single_site_auth_enabled' => 1,
+      'single_site_auth_roles' => ['editor' => 'editor'],
+    ], 'Save single site authentication settings');
+
+    self::assertTrue($settings->get('single_site_auth_enabled'));
+    self::assertSame(['editor' => 'editor'], $settings->get('single_site_auth_roles'));
+  }
+
+  /**
+   * Tests that enabling without any role is rejected and nothing is saved.
+   *
+   * @covers ::validateSingleSiteAuthForm
+   */
+  public function testSingleSiteRequiresRoleWhenEnabled(): void {
+    $this->prepareSettingsForm();
+    $settings = $this->submit(['single_site_auth_enabled' => 1], 'Save single site authentication settings');
+
+    self::assertStringContainsString('You must select at least one role when single site authentication mode is enabled.', $this->getRawContent());
+    self::assertFalse((bool) $settings->get('single_site_auth_enabled'));
+  }
+
+  /**
+   * Tests that disabling without roles is allowed.
+   *
+   * @covers ::submitSingleSiteAuthForm
+   */
+  public function testSingleSiteCanBeDisabledWithoutRoles(): void {
+    $this->prepareSettingsForm();
+    $this->config('acquia_dam.settings')
+      ->set('single_site_auth_enabled', TRUE)
+      ->set('single_site_auth_roles', ['editor'])
+      ->save();
+
+    $settings = $this->submit([], 'Save single site authentication settings');
+
+    self::assertFalse($settings->get('single_site_auth_enabled'));
+    self::assertSame([], $settings->get('single_site_auth_roles'));
+  }
+
+  /**
+   * Tests the settings saved by the form validate against the config schema.
+   */
+  public function testSettingsSchemaIsValid(): void {
+    $this->config('acquia_dam.settings')
+      ->set('single_site_auth_enabled', TRUE)
+      ->set('single_site_auth_roles', ['editor'])
+      ->set('enable_offline_selection', TRUE)
+      ->set('offline_notice', 'Notice')
+      ->save();
+
+    $violations = $this->container->get('config.typed')
+      ->get('acquia_dam.settings')
+      ->validate();
+    self::assertCount(0, $violations, (string) $violations);
+  }
+
+  /**
+   * Tests the form shows the stored offline selection settings.
+   *
+   * @covers ::buildForm
+   */
+  #[DataProvider('offlineSettingsProvider')]
+  public function testOfflineDefaultsReflectConfig(bool $enabled, string $notice): void {
+    $this->prepareSettingsForm();
+    $this->config('acquia_dam.settings')
+      ->set('enable_offline_selection', $enabled)
+      ->set('offline_notice', $notice)
+      ->save();
+    $this->loadForm();
+
+    $checkbox = $this->cssSelect('input[name="enable_offline_selection"]');
+    self::assertSame($enabled, isset($checkbox[0]->attributes()->checked));
+    self::assertSame($notice, trim((string) $this->cssSelect('textarea[name="offline_notice"]')[0]));
+  }
+
+  /**
+   * Tests submitting stores the offline selection settings.
+   *
+   * @covers ::submitOfflineSelectionForm
+   */
+  #[DataProvider('offlineSettingsProvider')]
+  public function testOfflineSubmitSavesSettings(bool $enabled, string $notice): void {
+    $this->prepareSettingsForm();
+    $values = ['offline_notice' => $notice];
+    if ($enabled) {
+      $values['enable_offline_selection'] = 1;
+    }
+    $settings = $this->submit($values, 'Save offline selection settings');
+
+    self::assertSame($enabled, $settings->get('enable_offline_selection'));
+    self::assertSame($notice, $settings->get('offline_notice'));
+  }
+
+  /**
+   * Data provider for offline selection settings.
+   *
+   * @return array
+   *   Test scenarios.
+   */
+  public static function offlineSettingsProvider(): array {
+    return [
+      'enabled with notice' => [TRUE, 'Test notice'],
+      'disabled with custom notice' => [FALSE, 'Custom notice text'],
+    ];
   }
 
 }

@@ -51,6 +51,10 @@ final class AssetUpdater {
    *   The Acquia DAM client factory.
    * @param \Drupal\Component\Datetime\TimeInterface $time
    *   The time service.
+   * @param \Drupal\acquia_dam\MediaTypeResolver|null $mediaTypeResolver
+   *   The media type resolver service. Only used by the deprecated
+   *   getDamMediaTypes() method; may be NULL when the service is constructed
+   *   without it.
    */
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
@@ -61,6 +65,7 @@ final class AssetUpdater {
     private readonly LoggerChannelFactoryInterface $loggerFactory,
     private readonly AcquiaDamClientFactory $clientFactory,
     private readonly TimeInterface $time,
+    private readonly ?MediaTypeResolver $mediaTypeResolver = NULL,
   ) {}
 
   /**
@@ -71,14 +76,14 @@ final class AssetUpdater {
    * 2. Categorizes into unpublish/update groups
    * 3. Processes unpublish operations
    * 4. Queues update operations
-   * 5. Optionally checks remaining media for finalized version changes
+   * 5. Optionally checks remaining media for finalized version changes.
    *
    * @param array $options
    *   Options array containing:
    *   - since-timestamp: int|null - Filter by date (null or 0 = all assets)
    *   - finalized-version: bool - Check remaining media for version changes
    *   - batch-size: int - Processing chunk size
-   *   - media-type: string|null - Filter by media type
+   *   - media-type: string|null - Filter by media type.
    *
    * @return array
    *   Summary array with processing statistics.
@@ -202,7 +207,7 @@ final class AssetUpdater {
     $client = $this->clientFactory->getSiteClient();
 
     try {
-      // yield from delegates every page yielded by scrollSearch() directly to
+      // Yield from delegates every page yielded by scrollSearch() directly to
       // this generator's caller, without buffering the full result set.
       yield from $client->scrollSearch(
         $query,
@@ -376,7 +381,7 @@ final class AssetUpdater {
   protected function checkRemainingMediaForVersionUpdates(
     array $processed_media,
     ?string $media_type_filter,
-    int $batch_size
+    int $batch_size,
   ): array {
     $media_storage = $this->entityTypeManager->getStorage('media');
 
@@ -431,7 +436,7 @@ final class AssetUpdater {
    * Filter update map by media type.
    *
    * @param array $update_map
-   *   [media_id => asset_id] map.
+   *   The [media_id => asset_id] map.
    * @param string $media_type
    *   Media type to filter by.
    *
@@ -514,22 +519,17 @@ final class AssetUpdater {
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   *
+   * @deprecated in acquia_dam:1.1.17 and is removed from acquia_dam:2.0.0.
+   *   Use \Drupal\acquia_dam\MediaTypeResolver::getDamMediaTypeIds() instead.
+   * @see https://www.drupal.org/project/acquia_dam/issues/3561028
    */
   public function getDamMediaTypes(?string $media_type_filter = NULL): array {
-    $media_type_storage = $this->entityTypeManager->getStorage('media_type');
+    @trigger_error('AssetUpdater::getDamMediaTypes() is deprecated in acquia_dam:1.1.17 and is removed from acquia_dam:2.0.0. The getDamMediaTypes method will be removed, we recommend using the MediaTypeResolver::getDamMediaTypeIds() method instead. See https://www.drupal.org/project/acquia_dam/issues/3561028', E_USER_DEPRECATED);
 
-    // Find all media types that use DAM assets.
-    $media_types = $media_type_storage->loadByProperties([
-      'source_configuration.source_field' => MediaSourceField::SOURCE_FIELD_NAME,
-    ]);
-
-    // Extract media type IDs using array_map.
-    $media_types = array_map(fn($media_type) => $media_type->id(), $media_types);
-
-    // Return filtered media type or all media types.
-    return $media_type_filter && isset($media_types[$media_type_filter])
-      ? [$media_type_filter => $media_type_filter]
-      : $media_types;
+    // Preserve the historical shape: array keyed by ID, valued by ID.
+    $ids = $this->mediaTypeResolver->getDamMediaTypeIds($media_type_filter);
+    return array_combine($ids, $ids);
   }
 
   /**
@@ -580,6 +580,42 @@ final class AssetUpdater {
       ]);
       return FALSE;
     }
+  }
+
+  /**
+   * Queues a specific set of media items for update if their version differs.
+   *
+   * Each media item is checked against its finalized version in DAM and only
+   * queued when the local version differs (deleted assets are unpublished).
+   * Reuses checkAssetsFinalizedVersion() so targeted updates behave the same
+   * way as the finalized-version pass of syncAssets().
+   *
+   * @param int[] $media_ids
+   *   The media entity IDs to check and conditionally queue.
+   *
+   * @return array
+   *   An array with keys 'total', 'queued' and 'in_sync'.
+   */
+  public function queueSpecificMedia(array $media_ids): array {
+    $result = ['total' => 0, 'queued' => 0, 'in_sync' => 0];
+    if (empty($media_ids)) {
+      return $result;
+    }
+
+    $media_storage = $this->entityTypeManager->getStorage('media');
+    foreach ($media_storage->loadMultiple($media_ids) as $media_item) {
+      $result['total']++;
+      // checkAssetsFinalizedVersion() returns FALSE only when it queued the
+      // item; TRUE means it was in sync (or unpublished as unavailable).
+      if ($this->checkAssetsFinalizedVersion($media_item, 0) === FALSE) {
+        $result['queued']++;
+      }
+      else {
+        $result['in_sync']++;
+      }
+    }
+
+    return $result;
   }
 
   /**

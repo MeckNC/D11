@@ -8,6 +8,7 @@ use Drupal\acquia_dam\Client\AcquiaDamClientFactory;
 use Drupal\acquia_dam\Entity\MediaExpiryDateField;
 use Drupal\acquia_dam\Entity\MediaSourceField;
 use Drupal\acquia_dam\Exception\AssetImportException;
+use Drupal\acquia_dam\Plugin\media\Source\Asset;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\media\MediaStorage;
 use Drupal\media\MediaTypeInterface;
@@ -170,9 +171,93 @@ final class AssetRepository {
   }
 
   /**
+   * Resolves DAM asset IDs and media IDs to a set of media entity IDs.
+   *
+   * Shared by the Drush commands that accept --asset_id / --media_id options.
+   * Asset IDs are resolved to media entities, explicit media IDs are included
+   * directly, and the combined set is filtered to media that exist, match the
+   * given bundle (when provided) and use the Acquia DAM asset source. IDs that
+   * cannot be resolved are categorized so callers can report them.
+   *
+   * @param string[] $asset_ids
+   *   DAM asset IDs (UUIDs).
+   * @param string[] $media_ids
+   *   Media entity IDs.
+   * @param string|null $bundle
+   *   Optional media type ID to restrict results to.
+   *
+   * @return array
+   *   An array with keys:
+   *   - media_ids: int[] resolved, valid media entity IDs.
+   *   - skipped: array of categorized unresolved inputs with keys
+   *     invalid_media_ids, not_found_media_ids, wrong_bundle_media_ids and
+   *     unmatched_asset_ids.
+   */
+  public function resolveMediaTargets(array $asset_ids, array $media_ids, ?string $bundle = NULL): array {
+    $skipped = [
+      'invalid_media_ids' => [],
+      'not_found_media_ids' => [],
+      'wrong_bundle_media_ids' => [],
+      'unmatched_asset_ids' => [],
+    ];
+
+    // Collect candidate media IDs from asset UUIDs and explicit media IDs.
+    $candidate_ids = [];
+    if (!empty($asset_ids)) {
+      foreach ($this->find($asset_ids) as $mid) {
+        $candidate_ids[(int) $mid] = (int) $mid;
+      }
+    }
+    $numeric_media_ids = [];
+    foreach ($media_ids as $mid) {
+      if (ctype_digit((string) $mid)) {
+        $numeric_media_ids[(int) $mid] = (int) $mid;
+        $candidate_ids[(int) $mid] = (int) $mid;
+      }
+      else {
+        $skipped['invalid_media_ids'][] = (string) $mid;
+      }
+    }
+
+    $media_storage = $this->getMediaStorage();
+    $loaded = $candidate_ids ? $media_storage->loadMultiple($candidate_ids) : [];
+    $resolved = [];
+    $matched_asset_ids = [];
+    foreach ($loaded as $mid => $media) {
+      $mid = (int) $mid;
+      if (($bundle === NULL || $media->bundle() === $bundle) && $media->getSource() instanceof Asset) {
+        $resolved[$mid] = $mid;
+        $matched_asset_ids[$media->get(MediaSourceField::SOURCE_FIELD_NAME)->asset_id] = TRUE;
+      }
+      elseif (isset($numeric_media_ids[$mid])) {
+        $skipped['wrong_bundle_media_ids'][] = $mid;
+      }
+    }
+
+    // Explicit media IDs that were not found at all.
+    foreach ($numeric_media_ids as $mid) {
+      if (!isset($loaded[$mid])) {
+        $skipped['not_found_media_ids'][] = $mid;
+      }
+    }
+
+    // Asset IDs that matched no media in the requested bundle.
+    foreach ($asset_ids as $asset_id) {
+      if (!isset($matched_asset_ids[$asset_id])) {
+        $skipped['unmatched_asset_ids'][] = $asset_id;
+      }
+    }
+
+    return [
+      'media_ids' => array_values($resolved),
+      'skipped' => $skipped,
+    ];
+  }
+
+  /**
    * Checks if an asset exists locally for a given bundle.
    *
-   * @param MediaTypeInterface $media_type
+   * @param \Drupal\media\MediaTypeInterface $media_type
    *   The media bundle to check.
    * @param int $filled
    *   Check whether we're looking for local assets or not. Defaults to filled.

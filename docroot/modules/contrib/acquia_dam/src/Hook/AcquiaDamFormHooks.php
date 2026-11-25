@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\acquia_dam\Hook;
 
 use Drupal\acquia_dam\Form\FocalPointMediaEditFormAlter;
+use Drupal\acquia_dam\Form\MappedFieldMediaEditFormAlter;
 use Drupal\acquia_dam\Form\MediaEmbedFormAlter;
 use Drupal\acquia_dam\Form\MediaTypeFormAlter;
 use Drupal\acquia_dam\Plugin\media\Source\Asset;
@@ -123,14 +124,6 @@ class AcquiaDamFormHooks {
     }
 
     assert($asset instanceof Asset);
-    // Act only when creating a media item.
-    if (str_ends_with($form_id, '_add_form')) {
-      // Disable the save button with a warning.
-      // @todo figure out a better user experience rather then driving users
-      //   into a dead-end street.
-      $this->messenger->addWarning($this->t('Media items cannot be added from this form, only through the media library when editing content.'));
-      $form['actions']['submit']['#disabled'] = TRUE;
-    }
 
     // Act only when editing a media item.
     if (str_ends_with($form_id, '_edit_form')) {
@@ -145,13 +138,20 @@ class AcquiaDamFormHooks {
         $form['status']['#attributes']['title'] = $constraint_message;
       }
 
-      // React on when Focal Point is present.
+      // React on when Focal Point is present. formAlter() also registers the
+      // download-mode sync submit handler before its embed-only early return.
       $focal_point_installed = $this->moduleHandler->moduleExists('focal_point');
       if ($focal_point_installed && $asset->getDerivativeId() === 'image') {
         $form_alter = $this->classResolver->getInstanceFromDefinition(FocalPointMediaEditFormAlter::class);
         assert($form_alter instanceof FocalPointMediaEditFormAlter);
         $form_alter->formAlter($form, $form_state);
       }
+
+      // Metadata-mapped fields are owned by DAM and only synced from it, so
+      // they are not editable in the media edit form.
+      $form_alter = $this->classResolver->getInstanceFromDefinition(MappedFieldMediaEditFormAlter::class);
+      assert($form_alter instanceof MappedFieldMediaEditFormAlter);
+      $form_alter->formAlter($form, $form_state);
     }
   }
 

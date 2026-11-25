@@ -17,6 +17,32 @@ final class ManagedImageField {
   public const MANAGED_IMAGE_FIELD_NAME = 'acquia_dam_managed_image';
 
   /**
+   * Maximum length of the image alt text column.
+   *
+   * Core's image field (\Drupal\image\Plugin\Field\FieldType\ImageItem) stores
+   * the alt value in a varchar(512) column. DAM descriptions can exceed this,
+   * so callers must truncate to this limit before writing to avoid
+   * SQLSTATE[22001] "Data too long" errors.
+   */
+  public const ALT_MAX_LENGTH = 512;
+
+  /**
+   * Maximum length of the image title column.
+   *
+   * Core's ImageItem stores the title value in a varchar(1024) column.
+   */
+  public const TITLE_MAX_LENGTH = 1024;
+
+  /**
+   * The form widget applied to the managed image field when crop is enabled.
+   *
+   * Plugin ids are stable public API contracts; referenced explicitly instead
+   * of discovered dynamically so behavior cannot silently change if another
+   * focal point widget ships.
+   */
+  public const FOCAL_POINT_WIDGET_ID = 'image_focal_point';
+
+  /**
    * Get the field storage definition.
    *
    * @param string $entity_type_id
@@ -69,6 +95,8 @@ final class ManagedImageField {
   private static function bundleFieldDefinition(string $uri_scheme = '', string $file_extensions = ''): BundleFieldDefinition {
     $bundle_field_definition = BundleFieldDefinition::create('image')
       ->setSetting('uri_scheme', $uri_scheme)
+      ->setSetting('alt_field', TRUE)
+      ->setSetting('alt_field_required', FALSE)
       ->setProvider('acquia_dam')
       ->setName(self::MANAGED_IMAGE_FIELD_NAME)
       ->setDescription(t('For keeping track of locally stored images of DAM assets.'))

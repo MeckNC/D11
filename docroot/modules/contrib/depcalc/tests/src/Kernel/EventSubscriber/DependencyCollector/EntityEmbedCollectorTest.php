@@ -2,6 +2,10 @@
 
 namespace Drupal\Tests\depcalc\Kernel\EventSubscriber\DependencyCollector;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Drupal\filter\FilterFormatRepositoryInterface;
 use Drupal\Component\Utility\Html;
 use Drupal\depcalc\DependencyStack;
 use Drupal\depcalc\DependentEntityWrapper;
@@ -19,6 +23,8 @@ use Drupal\Tests\user\Traits\UserCreationTrait;
  *
  * @package Drupal\Tests\depcalc\Kernel\EventSubscriber\DependencyCollector
  */
+#[Group('depcalc')]
+#[RunTestsInSeparateProcesses]
 class EntityEmbedCollectorTest extends KernelTestBase {
 
   use NodeCreationTrait;
@@ -81,7 +87,7 @@ class EntityEmbedCollectorTest extends KernelTestBase {
             'access content',
           ]
       );
-    $this->container->set('current_user', $user);
+    $this->container->get('current_user')->setAccount($user);
 
     // Create a sample node to be embedded.
     $this->createContentType(['type' => 'page', 'name' => 'Basic page']);
@@ -112,22 +118,29 @@ class EntityEmbedCollectorTest extends KernelTestBase {
    *
    * @dataProvider providerTestExtractEmbeddedEntities
    */
+  #[DataProvider('providerTestExtractEmbeddedEntities')]
   public function testExtractEmbeddedEntities(array $embed_attributes) {
     $embed_code = '';
     foreach ($embed_attributes as $embed_attribute) {
       $embed_code .= $this->createEmbedCode($embed_attribute);
     }
 
-    $node = $this->createNode(
-          [
-            'body' => [
-          [
-            'value' => $embed_code,
-            'format' => filter_default_format(),
-          ],
-            ],
-          ]
-      );
+    // filter_default_format() is deprecated in drupal:11.4.0.
+    if ($this->container->has(FilterFormatRepositoryInterface::class)) {
+      $format = $this->container->get(FilterFormatRepositoryInterface::class)->getDefaultFormat()->id();
+    }
+    else {
+      $format = filter_default_format();
+    }
+
+    $node = $this->createNode([
+      'body' => [
+        [
+          'value' => $embed_code,
+          'format' => $format,
+        ],
+      ],
+    ]);
 
     try {
       $wrapper = new DependentEntityWrapper($node);
@@ -171,27 +184,27 @@ class EntityEmbedCollectorTest extends KernelTestBase {
   public static function providerTestExtractEmbeddedEntities() {
     return [
       'embed_node' => [
-      [
         [
-          'data-entity-type' => 'node',
-          'data-entity-uuid' => static::EMBEDDED_ENTITY_UUID,
-          'data-view-mode' => 'teaser',
+          [
+            'data-entity-type' => 'node',
+            'data-entity-uuid' => static::EMBEDDED_ENTITY_UUID,
+            'data-view-mode' => 'teaser',
+          ],
         ],
-      ],
       ],
       'embed_multiple_node' => [
-      [
         [
-          'data-entity-type' => 'node',
-          'data-entity-uuid' => static::EMBEDDED_ENTITY_UUID,
-          'data-view-mode' => 'teaser',
+          [
+            'data-entity-type' => 'node',
+            'data-entity-uuid' => static::EMBEDDED_ENTITY_UUID,
+            'data-view-mode' => 'teaser',
+          ],
+          [
+            'data-entity-type' => 'node',
+            'data-entity-uuid' => static::EMBEDDED_ENTITY_UUID_2,
+            'data-view-mode' => 'teaser',
+          ],
         ],
-        [
-          'data-entity-type' => 'node',
-          'data-entity-uuid' => static::EMBEDDED_ENTITY_UUID_2,
-          'data-view-mode' => 'teaser',
-        ],
-      ],
       ],
     ];
   }

@@ -4,6 +4,7 @@ namespace Drupal\acquia_dam\Plugin\views\filter;
 
 use Drupal\acquia_dam\Client\AcquiaDamClientFactory;
 use Drupal\Core\Logger\LoggerChannelInterface;
+use Drupal\views\Attribute\ViewsFilter;
 use Drupal\views\Plugin\views\filter\InOperator;
 use Drupal\views_remote_data\Plugin\views\query\RemoteDataQuery;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -13,6 +14,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *
  * @ViewsFilter("acquia_dam_collection_filter")
  */
+#[ViewsFilter('acquia_dam_collection_filter')]
 class CollectionFilter extends InOperator {
 
   /**
@@ -70,7 +72,7 @@ class CollectionFilter extends InOperator {
     $this->valueOptions = [];
 
     try {
-      $client = $this->damClientFactory->getUserClient();
+      $client = $this->damClientFactory->getContextualClient();
       $collections = $client->getCollections();
 
       foreach ($collections['items'] ?? [] as $collection) {

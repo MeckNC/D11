@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Drupal\acquia_dam;
 
+use Drupal\acquia_dam\Client\AcquiadamClientFactory;
 use Drupal\acquia_dam\Plugin\media\Source\Asset;
 use Drupal\Component\Utility\Crypt;
 use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Extension\ModuleExtensionList;
 use Drupal\Core\File\FileUrlGeneratorInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
@@ -79,6 +81,20 @@ final class AssetLibraryBuilder extends MediaLibraryUiBuilder {
   protected MessengerInterface $messenger;
 
   /**
+   * Config factory service.
+   *
+   * @var \Drupal\Core\Config\ConfigFactoryInterface
+   */
+  protected ConfigFactoryInterface $configFactory;
+
+  /**
+   * The Acquia DAM client factory.
+   *
+   * @var \Drupal\acquia_dam\Client\AcquiadamClientFactory
+   */
+  protected AcquiadamClientFactory $clientFactory;
+
+  /**
    * Sets the messenger.
    *
    * @param \Drupal\Core\Messenger\MessengerInterface $messenger
@@ -146,6 +162,26 @@ final class AssetLibraryBuilder extends MediaLibraryUiBuilder {
    */
   public function setFileUrlGenerator(FileUrlGeneratorInterface $file_url_generator) {
     $this->fileUrlGenerator = $file_url_generator;
+  }
+
+  /**
+   * Sets the config factory.
+   *
+   * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
+   *   The config factory service.
+   */
+  public function setConfigFactory(ConfigFactoryInterface $config_factory) {
+    $this->configFactory = $config_factory;
+  }
+
+  /**
+   * Sets the client factory.
+   *
+   * @param \Drupal\acquia_dam\Client\AcquiadamClientFactory $client_factory
+   *   The Acquia DAM client factory.
+   */
+  public function setClientFactory(AcquiadamClientFactory $client_factory) {
+    $this->clientFactory = $client_factory;
   }
 
   /**
@@ -238,6 +274,11 @@ final class AssetLibraryBuilder extends MediaLibraryUiBuilder {
    * {@inheritdoc}
    */
   protected function buildMediaLibraryView(MediaLibraryState $state): array {
+    // Check if we're in offline mode (selecting existing DAM entities).
+    if ($this->isOfflineMode($state)) {
+      return $this->buildOfflineMediaLibrary($state);
+    }
+
     // @todo remove after https://www.drupal.org/project/drupal/issues/2971209.
     // Currently, there is no way to influence the View ID used for a specific
     // media type.
@@ -289,7 +330,7 @@ final class AssetLibraryBuilder extends MediaLibraryUiBuilder {
       ];
     }
 
-    if (!$this->damAuthService->isAuthenticated((int) $this->currentUser->id())) {
+    if ($this->damAuthService->userNeedsAuthentication((int) $this->currentUser->id())) {
       $return_link = Url::fromRoute('acquia_dam.user_auth', [], [
         'query' => [
           'uid' => $this->currentUser->id(),
@@ -394,7 +435,8 @@ final class AssetLibraryBuilder extends MediaLibraryUiBuilder {
       $untranslated = '';
       if ($link_title instanceof TranslatableMarkup) {
         $untranslated = $link_title->getUntranslatedString();
-      } elseif (is_array($link_title) && isset($link_title['#markup'])) {
+      }
+      elseif (is_array($link_title) && isset($link_title['#markup'])) {
         $untranslated = $link_title['#markup']->getUntranslatedString();
       }
       $title = $link['attributes']['data-title'];
@@ -432,6 +474,11 @@ final class AssetLibraryBuilder extends MediaLibraryUiBuilder {
     $grouped_allowed_types = [];
     /** @var array<string, \Drupal\media\MediaTypeInterface> $source_allowed_types */
     $source_allowed_types = $this->entityTypeManager->getStorage('media_type')->loadMultiple($allowed_type_ids);
+
+    // Check if offline selection is enabled AND site token is valid.
+    $config = $this->configFactory->get('acquia_dam.settings');
+    $offline_selection_enabled = $config->get('enable_offline_selection', TRUE) && $this->clientFactory->getSiteClient()->isTokenValid();
+
     foreach ($source_allowed_types as $source_allowed_type) {
       $provider = $source_allowed_type->getSource()->getPluginDefinition()['provider'];
       // Adjust the provider, for now, to only have `acquia_dam` and `core`.
@@ -442,6 +489,16 @@ final class AssetLibraryBuilder extends MediaLibraryUiBuilder {
         $grouped_allowed_types[$provider] = [];
       }
       $grouped_allowed_types[$provider][] = $source_allowed_type;
+
+      // If offline selection is enabled AND site token is valid, also add DAM types
+      // to a separate "acquia_dam_local_asset" group for selecting existing entities
+      // without individual user authentication.
+      if ($offline_selection_enabled && $provider === 'acquia_dam') {
+        if (!isset($grouped_allowed_types['acquia_dam_local_asset'])) {
+          $grouped_allowed_types['acquia_dam_local_asset'] = [];
+        }
+        $grouped_allowed_types['acquia_dam_local_asset'][] = $source_allowed_type;
+      }
     }
 
     // If the user hasn't authorized their Drupal account with the DAM, and
@@ -471,9 +528,12 @@ final class AssetLibraryBuilder extends MediaLibraryUiBuilder {
       return $this->buildNoSourceSelectedUi($state);
     }
 
-    // We entered an invalid state, revert to normal UI.
+    // If the stored source value is invalid (e.g., 'acquia_dam_local_asset' when
+    // offline selection is disabled), clear it and show the source selector.
     if (!isset($grouped_allowed_types[$source_value]) || count($grouped_allowed_types[$source_value]) === 0) {
-      return parent::buildUi($state);
+      // Clear the invalid source from user data.
+      $this->userData->delete('acquia_dam', $this->currentUser->id(), 'media_library_source');
+      return $this->buildNoSourceSelectedUi($state);
     }
 
     // Remember the source selection.
@@ -542,16 +602,31 @@ final class AssetLibraryBuilder extends MediaLibraryUiBuilder {
       'source' => 'acquia_dam',
     ] + $source_state_base;
 
+    $source_state_imported_dam = [
+      'source' => 'acquia_dam_local_asset',
+    ] + $source_state_base;
+
+    // Check if offline selection is enabled AND site token is valid.
+    $config = $this->configFactory->get('acquia_dam.settings');
+    $offline_selection_enabled = $config->get('enable_offline_selection', TRUE) && $this->clientFactory->getSiteClient()->isTokenValid();
+
+    $options = [
+      'none' => $this->t('Choose value'),
+      'acquia_dam' => $this->t('Acquia DAM'),
+      'core' => $this->t('Media Types'),
+    ];
+
+    // Add "Acquia DAM Local Assets" option if offline selection is enabled.
+    if ($offline_selection_enabled) {
+      $options['acquia_dam_local_asset'] = $this->t('Acquia DAM Local Assets');
+    }
+
     $source_menu = [
       '#type' => 'container',
       'field' => [
         '#type' => 'select',
         '#title' => $this->t('Select media source'),
-        '#options' => [
-          'none' => $this->t('Choose value'),
-          'acquia_dam' => $this->t('Acquia DAM'),
-          'core' => $this->t('Media Types'),
-        ],
+        '#options' => $options,
         '#attributes' => [
           'class' => ['js-acquia-dam-source-field'],
         ],
@@ -574,6 +649,12 @@ final class AssetLibraryBuilder extends MediaLibraryUiBuilder {
     $build['#attached']['drupalSettings']['media_library']['acquia_dam'] = Url::fromRoute('media_library.ui', [], [
       'query' => $source_state_acquia_dam,
     ])->toString();
+
+    if ($offline_selection_enabled) {
+      $build['#attached']['drupalSettings']['media_library']['acquia_dam_local_asset'] = Url::fromRoute('media_library.ui', [], [
+        'query' => $source_state_imported_dam,
+      ])->toString();
+    }
 
     if (isset($build['menu']['link']['#links']) && $state->get('source') !== NULL) {
       // Tagging each of our available url with the source parameter and total
@@ -612,6 +693,69 @@ final class AssetLibraryBuilder extends MediaLibraryUiBuilder {
       $is_allowed = AccessResult::forbidden('Unable to fetch necessary data for the form.');
     }
     return AccessResult::allowedIfHasPermission($account, 'view all media revisions')->andIf($is_allowed);
+  }
+
+  /**
+   * Checks if we're in offline mode (selecting existing DAM entities).
+   *
+   * @param \Drupal\media_library\MediaLibraryState $state
+   *   The media library state.
+   *
+   * @return bool
+   *   TRUE if in offline mode, FALSE otherwise.
+   */
+  protected function isOfflineMode(MediaLibraryState $state): bool {
+    $selected_type = $state->getSelectedTypeId();
+    if (!$selected_type) {
+      return FALSE;
+    }
+
+    $media_type = $this->entityTypeManager->getStorage('media_type')->load($selected_type);
+    if (!$media_type) {
+      return FALSE;
+    }
+
+    // Check if this is a DAM type AND if the source is "acquia_dam_local_asset"
+    // (not "acquia_dam" which is the DAM browse source).
+    $is_dam_type = $media_type->getSource() instanceof Asset;
+    $source = $state->get('source');
+
+    return $is_dam_type && $source === 'acquia_dam_local_asset';
+  }
+
+  /**
+   * Builds the offline media library (existing entities only).
+   *
+   * @param \Drupal\media_library\MediaLibraryState $state
+   *   The media library state.
+   *
+   * @return array
+   *   The render array.
+   */
+  protected function buildOfflineMediaLibrary(MediaLibraryState $state): array {
+    $build = [];
+
+    // Add a notice explaining this is offline selection, if configured.
+    $config = $this->configFactory->get('acquia_dam.settings');
+    $notice_text = $config->get('offline_notice', '');
+
+    if (!empty($notice_text)) {
+      $build['notice'] = [
+        '#type' => 'container',
+        '#attributes' => ['class' => ['media-library-offline-notice']],
+        '#markup' => $notice_text,
+      ];
+    }
+
+    // Use the standard Drupal media library view.
+    // This will show existing entities without making DAM API calls.
+    // The view has its own empty state handler ("No media available.").
+    $build['view'] = parent::buildMediaLibraryView($state);
+
+    // Attach the offline selection library.
+    $build['#attached']['library'][] = 'acquia_dam/media_library_offline';
+
+    return $build;
   }
 
 }

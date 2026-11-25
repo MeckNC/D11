@@ -95,7 +95,10 @@ function menu_item_extras_entity_base_field_info(EntityTypeInterface $entity_typ
  */
 function menu_item_extras_menu_link_content_presave(EntityInterface $entity) {
   /** @var \Drupal\menu_link_content\MenuLinkContentInterface $entity */
-  if (!empty($entity->original) && ($entity->original->getMenuName() !== $entity->getMenuName())) {
+  // D12: EntityBase::$original was renamed to $originalEntity with no BC
+  // magic getter (change record 3295826) — use getOriginal() when present.
+  $original_entity = method_exists($entity, 'getOriginal') ? $entity->getOriginal() : $entity->original;
+  if (!empty($original_entity) && ($original_entity->getMenuName() !== $entity->getMenuName())) {
     /** @var \Drupal\menu_item_extras\Service\MenuLinkContentServiceInterface $menu_links_helper */
     $menu_links_helper = \Drupal::service('menu_item_extras.menu_link_content_helper');
     $menu_links_helper->cleanupFields($entity);

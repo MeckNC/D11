@@ -17,6 +17,19 @@ final class ManagedFileField {
   public const MANAGED_FILE_FIELD_NAME = 'acquia_dam_managed_file';
 
   /**
+   * Synthetic field_map target for the downloaded file's description column.
+   *
+   * The managed file field's description is a column on the file field, not a
+   * mappable media field. Using this key as a field_map target lets the media
+   * type map a DAM attribute to it without core touching it: core
+   * Media::prepareSave() and MetadataRefreshTrait both skip field_map entries
+   * whose target is not a real field (hasField() is FALSE for this key). The
+   * value is instead applied to the description column during download by
+   * \Drupal\acquia_dam\AssetFileEntityHelper::getMappedDescription().
+   */
+  public const DESCRIPTION_MAP_KEY = 'acquia_dam_managed_file_description';
+
+  /**
    * Get the field storage definition.
    *
    * @param string $entity_type_id
@@ -46,7 +59,7 @@ final class ManagedFileField {
    */
   public static function getFieldDefinition(string $entity_type_id, string $bundle, string $bundle_label = '', string $file_extensions = ''): BundleFieldDefinition {
     if ($bundle_label !== '') {
-      @trigger_error('Passing a bundle label to ManagedFileField::getFieldDefinition() is deprecated in acquia_dam:1.1.0 and is removed from acquia_dam:1.2.0. This parameter never set the label, there is no replacement.', E_USER_DEPRECATED);
+      @trigger_error('Passing a bundle label to ManagedFileField::getFieldDefinition() is deprecated in acquia_dam:1.1.0 and is removed from acquia_dam:2.0.0. This parameter never set the label, there is no replacement. See https://www.drupal.org/project/acquia_dam/issues/3620012', E_USER_DEPRECATED);
     }
 
     // Get uri_scheme from media type source.

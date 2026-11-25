@@ -6,6 +6,7 @@ namespace Drupal\Tests\acquia_dam\Kernel;
 
 use Drupal\Core\Form\FormState;
 use Drupal\media\Entity\Media;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\media\MediaTypeForm;
 
@@ -14,6 +15,7 @@ use Drupal\media\MediaTypeForm;
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
 #[RunTestsInSeparateProcesses]
 class AssetConfigurationFormTest extends AcquiaDamKernelTestBase {
 
@@ -29,7 +31,8 @@ class AssetConfigurationFormTest extends AcquiaDamKernelTestBase {
    * Tests buildConfigurationForm when no media items exist.
    *
    * - download_assets NOT disabled
-   * - uri_scheme NOT disabled, has #states (visible only when download_assets checked)
+   * - uri_scheme NOT disabled, has #states (visible only when
+   * download_assets checked)
    * - preserve_filename_case NOT disabled, no #states (always visible)
    */
   public function testNoMediaItems(): void {
@@ -43,8 +46,7 @@ class AssetConfigurationFormTest extends AcquiaDamKernelTestBase {
   }
 
   /**
-   * Tests buildConfigurationForm when media exist, no local files,
-   * and no uri_scheme configured.
+   * Test buildConfigurationForm with existing media, no local file, URI scheme.
    *
    * - download_assets DISABLED (media exist && !downloaded && !scheme)
    * - uri_scheme NOT disabled, no #states (no local data to protect)
@@ -67,7 +69,7 @@ class AssetConfigurationFormTest extends AcquiaDamKernelTestBase {
    *
    * - download_assets NOT disabled (has_local_data is TRUE)
    * - uri_scheme DISABLED, has #states
-   * - preserve_filename_case NOT disabled, has #states
+   * - preserve_filename_case NOT disabled, has #states.
    */
   public function testLocalFilesExist(): void {
     $media_type = $this->createImageMediaType(['download_assets' => FALSE]);

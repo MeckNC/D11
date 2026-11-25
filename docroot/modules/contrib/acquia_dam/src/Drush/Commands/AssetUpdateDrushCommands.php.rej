@@ -1,0 +1,11 @@
+--- src/Drush/Commands/AssetUpdateDrushCommands.php
++++ src/Drush/Commands/AssetUpdateDrushCommands.php
+@@ -361,7 +361,7 @@ final class AssetUpdateDrushCommands extends DrushCommands {
+ 
+       $queue_result = $this->assetUpdater->syncAssets([
+         'since-timestamp' => NULL,
+-        'date-filter' => (string) $options['date-filter'] ?? 'before ' .date('mm/dd/yyyy'),
++        'date-filter' => !empty($options['date-filter']) ? (string) $options['date-filter'] : 'before ' . date('m/d/Y'),
+         'finalized-version' => (bool) $options['finalized-version'],
+         'batch-size' => (int) $options['batch-size'],
+         'media-type' => $options['media-type'],
