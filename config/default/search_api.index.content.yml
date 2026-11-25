@@ -7,12 +7,9 @@ dependencies:
     - field.storage.media.field_acquiadam_asset_image
     - field.storage.node.field_address
     - field.storage.node.field_age_group
-    - field.storage.node.field_biography
     - field.storage.node.field_dates
     - field.storage.node.field_department
     - field.storage.node.field_details
-    - field.storage.node.field_document
-    - field.storage.node.field_email
     - field.storage.node.field_event_address
     - field.storage.node.field_event_attendance
     - field.storage.node.field_event_category
@@ -20,7 +17,6 @@ dependencies:
     - field.storage.node.field_facility
     - field.storage.node.field_facility_category
     - field.storage.node.field_image
-    - field.storage.node.field_job_title
     - field.storage.node.field_location
     - field.storage.node.field_news_category
     - field.storage.node.field_program_type
@@ -40,9 +36,6 @@ dependencies:
     - search_api_exclude_entity
     - search_api_solr
     - taxonomy
-  enforced:
-    module:
-      - acquia_cms_search
 third_party_settings:
   search_api_solr:
     finalize: false
@@ -214,22 +207,6 @@ field_settings:
         - field.storage.node.field_age_group
       module:
         - taxonomy
-  field_biography:
-    label: Biography
-    datasource_id: 'entity:node'
-    property_path: field_biography
-    type: text
-    dependencies:
-      config:
-        - field.storage.node.field_biography
-  field_biography_processed:
-    label: 'Biography » Processed text'
-    datasource_id: 'entity:node'
-    property_path: 'field_biography:processed'
-    type: text
-    dependencies:
-      config:
-        - field.storage.node.field_biography
   field_dates:
     label: Dates
     datasource_id: 'entity:node'
@@ -285,22 +262,6 @@ field_settings:
     dependencies:
       config:
         - field.storage.node.field_details
-  field_document:
-    label: Plans
-    datasource_id: 'entity:node'
-    property_path: field_document
-    type: integer
-    dependencies:
-      config:
-        - field.storage.node.field_document
-  field_email:
-    label: 'Email address'
-    datasource_id: 'entity:node'
-    property_path: field_email
-    type: string
-    dependencies:
-      config:
-        - field.storage.node.field_email
   field_event_address:
     label: 'Event Address'
     datasource_id: 'entity:node'
@@ -369,14 +330,6 @@ field_settings:
         - field.storage.node.field_image
       module:
         - media
-  field_job_title:
-    label: 'Job Title'
-    datasource_id: 'entity:node'
-    property_path: field_job_title
-    type: string
-    dependencies:
-      config:
-        - field.storage.node.field_job_title
   field_location:
     label: Location
     datasource_id: 'entity:node'
