@@ -91,6 +91,13 @@ class MediaPicker extends FormElementBase {
       '#media_kind' => 'image',
       // 1.5.7: open on the Acquia DAM image tab; DAM only where DAM exists.
       '#dam_default' => FALSE,
+      // 1.5.11: optional controls shown under a picked image (for example
+      // Meck Hero's photo focus): a static callable string, called with
+      // ($media, $element, $form_state, $key), returning a render array.
+      '#mmp_extra' => NULL,
+      // 1.5.11: a static callable string, called with ($form_state,
+      // $element_parents, 'pick'|'remove') after a pick or Remove.
+      '#mmp_changed' => NULL,
       '#process' => [[static::class, 'processPicker']],
       '#theme_wrappers' => ['fieldset'],
     ];
@@ -196,6 +203,9 @@ class MediaPicker extends FormElementBase {
         '#limit_validation_errors' => $limit,
         '#mmp_picker_depth' => 2,
       ];
+    }
+    if ($media && is_string($element['#mmp_extra'] ?? NULL) && is_callable($element['#mmp_extra'])) {
+      $element['extra'] = call_user_func($element['#mmp_extra'], $media, $element, $form_state, $key);
     }
     // Pressed by the opener after a pick (hidden; Layout Builder needs
     // JavaScript, so there is no no-JS path to keep).
@@ -424,7 +434,24 @@ class MediaPicker extends FormElementBase {
    * Rebuilds the form with the picked image.
    */
   public static function rebuildSubmit(array &$form, FormStateInterface $form_state): void {
+    static::changed($form, $form_state, 'pick');
     $form_state->setRebuild();
+  }
+
+  /**
+   * Calls the element's #mmp_changed callback (1.5.11).
+   */
+  protected static function changed(array $form, FormStateInterface $form_state, string $event): void {
+    $trigger = $form_state->getTriggeringElement();
+    $depth = (int) ($trigger['#mmp_picker_depth'] ?? 0);
+    if ($depth < 1 || empty($trigger['#array_parents'])) {
+      return;
+    }
+    $element = NestedArray::getValue($form, array_slice($trigger['#array_parents'], 0, -1 * $depth));
+    $callback = $element['#mmp_changed'] ?? NULL;
+    if (is_string($callback) && is_callable($callback)) {
+      call_user_func($callback, $form_state, (array) $element['#parents'], $event);
+    }
   }
 
   /**
@@ -436,6 +463,7 @@ class MediaPicker extends FormElementBase {
     $input = &$form_state->getUserInput();
     NestedArray::setValue($input, array_merge($parents, ['target_id']), '');
     $form_state->setValue(array_merge($parents, ['target_id']), '');
+    static::changed($form, $form_state, 'remove');
     $form_state->setRebuild();
   }
 
