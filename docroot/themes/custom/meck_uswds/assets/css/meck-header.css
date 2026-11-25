@@ -158,6 +158,15 @@
   letter-spacing: 0;
   white-space: nowrap;
 }
+@media (width < 1024px) {
+  .meck-brand__title {
+    height: auto;
+    font-size: clamp(1.125rem, 4.6vw, 1.5rem);
+    line-height: 1.15;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+}
 
 .meck-brand__seal {
   display: block;
