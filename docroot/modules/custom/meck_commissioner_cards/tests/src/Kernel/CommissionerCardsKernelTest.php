@@ -42,20 +42,27 @@ class CommissionerCardsKernelTest extends KernelTestBase {
       'cards' => [
         [
           'name' => 'Sample Vice Chair',
-          'seat' => 'Vice Chair, At Large',
+          'seat' => 'Vice Chair',
+          'district' => 'At Large',
           'party' => 'democrat',
           'text' => 'First elected in 2020.',
           'link' => '/commissioners/vice-chair',
         ],
         [
           'name' => 'Sample Chair',
-          'seat' => 'Chair, District 4',
+          'seat' => 'Chair',
+          'district' => 'District 4',
           'party' => 'democrat',
           'chair' => TRUE,
           'link' => 'https://example.org/chair',
         ],
-        ['name' => 'Sample Five', 'seat' => 'District 5', 'party' => 'republican'],
-        ['name' => 'Sample Nine', 'seat' => 'District 9', 'party' => 'none'],
+        [
+          'name' => 'Sample Five',
+          'seat' => 'County Commissioner',
+          'district' => 'District 5',
+          'party' => 'republican',
+        ],
+        ['name' => 'Sample Nine', 'district' => 'District 9', 'party' => 'none'],
       ],
     ];
   }
@@ -105,19 +112,39 @@ class CommissionerCardsKernelTest extends KernelTestBase {
     $items = $x->query('//ul[contains(@class,"meck-cc__grid")]/li');
     $this->assertSame(3, $items->length);
 
-    // Names are H3; a card with a link has exactly one link, on the name.
+    // Names are H3 (not links); a card with a bio has one link, the button.
     $this->assertSame(4, $x->query('//h3[@class="meck-cc__name"]')->length);
+    $this->assertSame(0, $x->query('//h3//a')->length);
     $first = $items->item(0);
     $links = $x->query('.//a', $first);
     $this->assertSame(1, $links->length);
-    $this->assertSame('h3', $links->item(0)->parentNode->nodeName);
+    $this->assertSame('meck-cc__button', $links->item(0)->getAttribute('class'));
     $this->assertSame('/commissioners/vice-chair', $links->item(0)->getAttribute('href'));
+    // The name starts with the visible text (label in name), then the name.
+    $label = $x->query('./span[1]', $links->item(0))->item(0)->textContent;
+    $this->assertSame('View Biography, Sample Vice Chair', trim(preg_replace('/\s+/', ' ', $label)));
+    $arrow = $x->query('.//*[@class="meck-cc__arrow"]', $links->item(0))->item(0);
+    $this->assertSame('true', $arrow->getAttribute('aria-hidden'));
     // External link: new tab and the screen reader note.
     $chair_link = $x->query('.//a', $chair->item(0))->item(0);
     $this->assertSame('_blank', $chair_link->getAttribute('target'));
     $this->assertStringContainsString('(opens in a new tab)', $chair_link->textContent);
     // No bio link yet (only possible in old data): no anchor.
     $this->assertSame(0, $x->query('.//a', $items->item(1))->length);
+    // Title and district.
+    $this->assertSame('Vice Chair', trim($x->query('.//*[@class="meck-cc__seat"]', $first)->item(0)->textContent));
+    $this->assertSame('At Large', trim($x->query('.//*[@class="meck-cc__district"]/span[2]', $first)->item(0)->textContent));
+  }
+
+  /**
+   * The button text is a block setting.
+   */
+  public function testButtonText(): void {
+    $data = $this->sample();
+    $data['button_text'] = 'Meet  the commissioner';
+    $x = $this->renderCards($data);
+    $this->assertStringContainsString('Meet the commissioner, Sample Vice Chair', preg_replace('/\s+/', ' ', $x->query('//a')->item(1)->textContent));
+    $this->assertSame('View Biography', CommissionerData::normalize([])['button_text']);
   }
 
   /**
@@ -125,34 +152,33 @@ class CommissionerCardsKernelTest extends KernelTestBase {
    */
   public function testParty(): void {
     $x = $this->renderCards($this->sample());
-    $bands = $x->query('//p[@class="meck-cc__party"]');
-    // "No party shown" draws no band.
-    $this->assertSame(3, $bands->length);
+    $parties = $x->query('//li[@class="meck-cc__party"]');
+    // "No party shown" draws no party item.
+    $this->assertSame(3, $parties->length);
     $labels = [];
-    foreach ($bands as $band) {
-      $labels[] = trim($x->query('.//*[@class="meck-cc__party-label"]', $band)->item(0)->textContent);
-      $icon = $x->query('.//*[@class="meck-cc__party-icon"]', $band)->item(0);
-      $this->assertNotNull($icon);
-      $this->assertSame('true', $icon->getAttribute('aria-hidden'));
+    foreach ($parties as $party) {
+      $labels[] = trim($x->query('.//*[@class="meck-cc__party-label"]', $party)->item(0)->textContent);
+      $badge = $x->query('.//*[@class="meck-cc__badge"]', $party)->item(0);
+      $this->assertNotNull($badge);
+      $this->assertSame('true', $badge->getAttribute('aria-hidden'));
     }
     $this->assertSame(['Democrat', 'Democrat', 'Republican'], $labels);
     $html = $x->document->saveHTML();
     $this->assertStringContainsString('data-icon="democrat"', $html);
     $this->assertStringContainsString('data-icon="republican"', $html);
+    $this->assertStringContainsString('data-icon="location-dot"', $html);
+    $this->assertStringContainsString('data-icon="arrow-right"', $html);
     $republican = $x->query('//article[contains(@class,"meck-cc__card--republican")]')->item(0);
-    $this->assertStringContainsString('--mcc-party: #b50909', $republican->getAttribute('style'));
-    $none = $x->query('//article[not(contains(@class,"meck-cc__card--democrat")) and not(contains(@class,"meck-cc__card--republican"))]')->item(0);
+    $this->assertSame('--mcc-party: #c41230', $republican->getAttribute('style'));
+    $none = $x->query('//article[contains(@class,"meck-cc__card--none")]')->item(0);
     $this->assertSame('', $none->getAttribute('style'));
   }
 
   /**
-   * Every party band carries white text at 4.5:1 or better.
+   * Every party color carries white button text at 4.5:1 or better.
    */
   public function testContrast(): void {
-    foreach (Party::PARTIES as $key => [$label, , , $color]) {
-      if ($color === '') {
-        continue;
-      }
+    foreach (Party::PARTIES as [$label, , , $color]) {
       $this->assertGreaterThanOrEqual(4.5, Party::contrast($color, Party::TEXT), "$label ($color)");
     }
   }

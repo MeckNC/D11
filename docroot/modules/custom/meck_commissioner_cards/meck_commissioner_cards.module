@@ -17,6 +17,8 @@ function meck_commissioner_cards_theme(): array {
         'id' => '',
         'columns' => 3,
         'heading_tag' => 'h3',
+        'button_text' => 'View Biography',
+        'icons' => [],
         'chair' => NULL,
         'cards' => [],
       ],

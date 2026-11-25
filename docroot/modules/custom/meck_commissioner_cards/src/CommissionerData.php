@@ -11,10 +11,12 @@ use Drupal\meck_component_base\LinkField;
  * Saved settings of a Commissioner cards block: defaults, cleaning, checks.
  *
  * Block data: columns ('2', '3' or '4'; 4 is the most per row),
- * heading_level ('2' to '6', every card name) and cards. A card is a name,
- * seat ("Chair, District 4"), party key (Party::PARTIES), photo (media
- * UUID), short text, link (the bio page; required) and chair (TRUE shows it
- * first, on its own row, with a larger photo; only one card can be chair).
+ * heading_level ('2' to '6', every card name), button_text ("View
+ * Biography") and cards. A card is a name, title/seat ("County
+ * Commissioner", "Chair"), district ("District 4", "At Large"), party key
+ * (Party::PARTIES), photo (media UUID), short text, link (the bio page;
+ * required) and chair (TRUE shows it first, on its own row, with a larger
+ * photo; only one card can be chair).
  */
 final class CommissionerData {
 
@@ -29,8 +31,15 @@ final class CommissionerData {
   public const MAX_LENGTH = [
     'name' => 80,
     'seat' => 80,
+    'district' => 40,
     'text' => 240,
+    'button_text' => 40,
   ];
+
+  /**
+   * Default button text.
+   */
+  public const BUTTON_TEXT = 'View Biography';
 
   /**
    * Cards-per-row choices (4 is the most).
@@ -44,6 +53,7 @@ final class CommissionerData {
     return [
       'columns' => '3',
       'heading_level' => '3',
+      'button_text' => self::BUTTON_TEXT,
       'cards' => [],
     ];
   }
@@ -55,6 +65,7 @@ final class CommissionerData {
     return [
       'name' => '',
       'seat' => '',
+      'district' => '',
       'party' => 'none',
       'photo' => '',
       'text' => '',
@@ -87,9 +98,11 @@ final class CommissionerData {
       }
       $cards[] = $card;
     }
+    $button = trim((string) preg_replace('/\s+/u', ' ', (string) ($data['button_text'] ?? '')));
     return [
       'columns' => in_array($columns, self::COLUMNS, TRUE) ? $columns : $d['columns'],
       'heading_level' => preg_match('/^[2-6]$/', $level) ? $level : $d['heading_level'],
+      'button_text' => $button !== '' ? mb_substr($button, 0, self::MAX_LENGTH['button_text']) : $d['button_text'],
       'cards' => array_slice($cards, 0, self::MAX_CARDS),
     ];
   }
@@ -99,7 +112,7 @@ final class CommissionerData {
    */
   public static function normalizeCard(array $card): array {
     $out = static::emptyCard();
-    foreach (['name', 'seat', 'text'] as $key) {
+    foreach (['name', 'seat', 'district', 'text'] as $key) {
       $out[$key] = trim((string) preg_replace('/\s+/u', ' ', (string) ($card[$key] ?? '')));
     }
     $out['party'] = Party::key((string) ($card['party'] ?? ''));
@@ -114,7 +127,7 @@ final class CommissionerData {
    * TRUE when the editor left every field of a card empty.
    */
   public static function isEmpty(array $card): bool {
-    foreach (['name', 'seat', 'photo', 'text', 'link'] as $key) {
+    foreach (['name', 'seat', 'district', 'photo', 'text', 'link'] as $key) {
       if (trim((string) ($card[$key] ?? '')) !== '') {
         return FALSE;
       }
@@ -141,7 +154,7 @@ final class CommissionerData {
       $errors['link'] = new TranslatableMarkup('Card @n link: pick a page or paste a full web address starting with https://.', $args);
     }
     foreach (self::MAX_LENGTH as $key => $max) {
-      if (!isset($errors[$key]) && mb_strlen((string) $card[$key]) > $max) {
+      if (isset($card[$key]) && !isset($errors[$key]) && mb_strlen((string) $card[$key]) > $max) {
         $errors[$key] = new TranslatableMarkup('Card @n: keep it to @max characters.', $args + ['@max' => $max]);
       }
     }

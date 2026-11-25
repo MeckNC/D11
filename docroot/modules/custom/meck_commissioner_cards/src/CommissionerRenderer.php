@@ -40,6 +40,11 @@ final class CommissionerRenderer {
         '#id' => Html::getId('meck-cc-' . substr(hash('sha256', $seed), 0, 8)),
         '#columns' => (int) $data['columns'],
         '#heading_tag' => 'h' . $data['heading_level'],
+        '#button_text' => $data['button_text'],
+        '#icons' => [
+          'arrow' => static::icon('arrow-right'),
+          'pin' => static::icon('location-dot'),
+        ],
         '#chair' => $chair,
         '#cards' => $cards,
         '#attached' => ['library' => ['meck_commissioner_cards/cards']],
@@ -84,16 +89,25 @@ final class CommissionerRenderer {
     return [
       'name' => $card['name'],
       'seat' => $card['seat'],
+      'district' => $card['district'],
       'text' => $card['text'],
       'party' => $party === NULL ? NULL : [
         'key' => $party['key'],
         'label' => $party['label'],
         'icon' => $icon !== '' ? Markup::create($icon) : '',
-        'style' => '--mcc-party: ' . $party['color'] . '; --mcc-party-text: ' . Party::TEXT,
+        'color' => $party['color'],
       ],
       'photo' => $photo,
       'link' => $link,
     ];
+  }
+
+  /**
+   * Decorative icon markup (empty when meck_fontawesome cannot draw it).
+   */
+  public static function icon(string $name): Markup|string {
+    $markup = class_exists(Icon::class) ? Icon::markup($name, 'solid') : '';
+    return $markup !== '' ? Markup::create($markup) : '';
   }
 
   /**
