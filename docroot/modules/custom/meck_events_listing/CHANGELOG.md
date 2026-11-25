@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.4
+
+- Phone week strip: dots under each date show the day has events (one per
+  event, up to 3). They follow the button colour, so they turn white on the
+  selected day. Screen readers already get the count.
+
 ## 1.0.3
 
 - Use AP style for card dates, calendar labels and event times.

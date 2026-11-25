@@ -427,6 +427,29 @@
   font-weight: 600;
 }
 
+/* Event dots under the date. The row always takes space so every day lines
+   up; dots use the text colour, so they turn white on the selected day. */
+.meck-events-listing .week-dots {
+  display: flex;
+  gap: 0.2rem;
+  justify-content: center;
+  min-height: 0.5rem;
+}
+
+.meck-events-listing .week-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+@media (forced-colors: active) {
+  .meck-events-listing .week-dot {
+    background: ButtonText;
+    forced-color-adjust: none;
+  }
+}
+
 .meck-events-listing .week-count {
   font-size: 0.75rem;
   font-weight: 400;
