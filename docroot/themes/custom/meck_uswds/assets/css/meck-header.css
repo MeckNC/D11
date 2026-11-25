@@ -149,20 +149,17 @@
 }
 
 .meck-brand__title {
-  height: 35.61px;
+  /* Same size as the department name on department sites (1.0.51). */
   color: #fff;
   font-family: var(--meck-theme-roboto, Roboto, Helvetica Neue, Arial, sans-serif);
-  font-size: 27.97px;
-  font-weight: 700;
-  line-height: 23.97px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5rem;
   letter-spacing: 0;
   white-space: nowrap;
 }
 @media (width < 1024px) {
   .meck-brand__title {
-    height: auto;
-    font-size: clamp(1.125rem, 4.6vw, 1.5rem);
-    line-height: 1.15;
     white-space: normal;
     overflow-wrap: break-word;
   }
