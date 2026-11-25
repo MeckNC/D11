@@ -22,12 +22,14 @@ props:
     variant:
       type: string
       title: Variant
-      description: 'header (navy-bar search panel) or dept (phone menu filter).'
+      description: 'header (navy-bar search panel), menu (phone menu search with an icon button) or dept (phone menu filter).'
       enum:
         - header
+        - menu
         - dept
       meta:enum:
         header: Header
+        menu: Phone menu search
         dept: Menu filter
       default: header
       examples:
