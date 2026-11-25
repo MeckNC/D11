@@ -13,16 +13,50 @@
           {{ item.title == 'Residents' ? 'Resident'|t : item.title }}
           {{ icons.chevron_down('meck-nav__chevron') }}
         </button>
-        <div class="meck-dept-mega" id="{{ panel_id }}" hidden data-meck-county-mega>
-          {% include '@meck_uswds/chrome/mega-grid.html.twig' with {
-            department: false,
-            panel_id: panel_id,
-            label: item.title,
-            links: item.below,
-            root: item,
-            promo: item.promo|default(null),
-          } only %}
-        </div>
+        {#- Column menus (as on www.mecknc.gov): every child is a heading with
+            no page of its own and links under it. -#}
+        {% set columns = true %}
+        {% for child in item.below %}
+          {% if not child.below or menu.has_page(child.url)|trim %}
+            {% set columns = false %}
+          {% endif %}
+        {% endfor %}
+        {% if columns %}
+          <div class="meck-dept-mega meck-dept-mega--columns" id="{{ panel_id }}" hidden data-meck-county-mega>
+            <div class="meck-wrap">
+              <div class="meck-mega-cols{{ item.promo ? ' meck-mega-cols--promo' }}">
+                <nav class="meck-mega-cols__nav" aria-label="{{ item.title }}">
+                  {% for child in item.below %}
+                    {% set heading_id = panel_id ~ '-col-' ~ loop.index %}
+                    <div class="meck-mega-cols__col">
+                      <p class="meck-mega-cols__title" id="{{ heading_id }}">{{ child.title }}</p>
+                      <ul class="meck-mega-cols__list" aria-labelledby="{{ heading_id }}">
+                        {% for link in child.below %}
+                          {% set link_current = link.attributes and link.attributes.hasClass('usa-current') %}
+                          <li>{{ menu.page_link(link, link_current ? 'is-active' : '') }}</li>
+                        {% endfor %}
+                      </ul>
+                    </div>
+                  {% endfor %}
+                </nav>
+                {% if item.promo %}
+                  {% include 'meck_uswds:meck_mega_promo' with item.promo only %}
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {% else %}
+          <div class="meck-dept-mega" id="{{ panel_id }}" hidden data-meck-county-mega>
+            {% include '@meck_uswds/chrome/mega-grid.html.twig' with {
+              department: false,
+              panel_id: panel_id,
+              label: item.title,
+              links: item.below,
+              root: item,
+              promo: item.promo|default(null),
+            } only %}
+          </div>
+        {% endif %}
       {% elseif menu.has_page(item.url)|trim %}
         {{ menu.page_link(item, 'meck-nav__toggle') }}
       {% else %}
