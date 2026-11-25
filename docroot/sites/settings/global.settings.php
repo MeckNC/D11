@@ -93,6 +93,18 @@ if (is_string($env)) {
     }
   }
 
+  // Until cutover, the D11 stage sites search the production SearchStax
+  // collection read-only: searches and suggestions work, but nothing on
+  // stage indexes, deletes or clears documents there (the collection is
+  // shared by every live site). At cutover, set this to TRUE, deploy, and
+  // re-index each site (drush search-api:index content).
+  $meck_search_writable = FALSE;
+  if ($env === 'stage' && !$meck_search_writable) {
+    foreach ($search_index_list as $index_name) {
+      $config["search_api.index.$index_name"]['read_only'] = TRUE;
+    }
+  }
+
   // Loop through the server list and disable the unused servers.
   foreach($search_server_list as $server_env => $server_name) {
     // Check if server env is not current env.
