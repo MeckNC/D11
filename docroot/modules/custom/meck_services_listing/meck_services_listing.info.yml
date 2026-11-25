@@ -2,4 +2,4 @@ name: 'Meck Services Listing'
 type: module
 description: 'Mecklenburg services listing view customizations'
 core_version_requirement: '^10.3 || ^11'
-package: 'Custom'
+package: 'Mecklenburg Components'

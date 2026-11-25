@@ -1,7 +1,7 @@
 name: 'Trash and Recycling Day Lookup'
 type: module
 description: 'Address lookup for trash, recycling, yard waste and holiday pickup days. Works without JavaScript (a plain GET form); with JavaScript, results load in place and are announced. Connects to a configurable JSON service; demo mode shows EXAMPLE data. Layout Builder block.'
-package: Content
+package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
 version: '1.0.4'
 configure: trash_lookup.settings

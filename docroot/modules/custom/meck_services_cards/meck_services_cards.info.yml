@@ -2,7 +2,7 @@ name: 'Meck Services Cards'
 type: module
 description: 'Services as wide list cards or regular cards, from the shared services listing search (this site or all county sites) and its taxonomy filters.'
 core_version_requirement: ^10.3 || ^11
-package: 'Custom'
+package: 'Mecklenburg Components'
 version: '1.0.1'
 dependencies:
   - drupal:views

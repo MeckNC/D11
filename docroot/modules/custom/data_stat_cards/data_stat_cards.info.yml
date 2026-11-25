@@ -1,7 +1,7 @@
 name: 'Data Stat Cards'
 type: module
 description: 'Accessible "big number" stat cards for Layout Builder: value, label, optional Font Awesome icon, trend in words, as-of date and source link per card, meck palette accents and backgrounds. No entity or media types. Rendered by a Single Directory Component.'
-package: Content
+package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
 version: '1.4.3'
 configure: data_stat_cards.settings

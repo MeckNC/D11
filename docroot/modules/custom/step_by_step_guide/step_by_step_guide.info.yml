@@ -1,7 +1,7 @@
 name: 'Step-by-Step Guide'
 type: module
 description: 'Numbered steps for a county process (permits, records, benefits): an "at a glance" summary, a checklist, time, place and fee, and a button per step. Vertical stepper or expandable steps, with optional "mark step done" checkboxes. Layout Builder block.'
-package: Content
+package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
 version: '1.2.4'
 dependencies:
