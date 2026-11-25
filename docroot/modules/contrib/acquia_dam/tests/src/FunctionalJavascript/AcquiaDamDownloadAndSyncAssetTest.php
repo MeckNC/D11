@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace Drupal\Tests\acquia_dam\FunctionalJavascript;
 
 use Drupal\acquia_dam\Entity\ManagedImageField;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Test coverage for download and sync feature.
  *
  * @group acquia_dam_functional_javascript
  */
+#[Group('acquia_dam_functional_javascript')]
+#[RunTestsInSeparateProcesses]
 class AcquiaDamDownloadAndSyncAssetTest extends AcquiaDamWebDriverTestBase {
 
   /**
@@ -139,12 +143,13 @@ class AcquiaDamDownloadAndSyncAssetTest extends AcquiaDamWebDriverTestBase {
     $this->drupalGet('admin/structure/media/manage/acquia_dam_image_asset');
     $this->getSession()->getPage()->checkField('source_configuration[download_assets]');
     $this->getSession()->getPage()->selectFieldOption('source_configuration[uri_scheme]', 'private');
+    $this->assertSession()->assertWaitOnAjaxRequest();
     $this->getSession()->getPage()->pressButton('Save');
     $this->assertSession()->waitForText('The media type Acquia DAM: Image has been updated.');
 
     // Create node and add media from Acquia DAM.
     $this->drupalGet('node/add/page');
-    $this->getSession()->getPage()->fillField('Title', 'DAM media private file system Test');
+    $this->getSession()->getPage()->fillField('Title', 'Private DAM Media Test');
     $wrapper = $this->assertSession()->elementExists('css', '#field_acquia_dam-media-library-wrapper');
     $wrapper->pressButton('Add media');
 

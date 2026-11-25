@@ -78,7 +78,7 @@ final class GeneratedConfig
         0 => 'extension.neon',
       ),
     ),
-    'version' => '3.13.2',
+    'version' => '3.15.1',
     'phpstanVersionConstraint' => NULL,
   ),
   'phpstan/phpstan-deprecation-rules' => 

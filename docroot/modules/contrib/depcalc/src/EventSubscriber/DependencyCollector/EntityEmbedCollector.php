@@ -38,6 +38,9 @@ class EntityEmbedCollector extends BaseDependencyCollector {
     if (!\Drupal::moduleHandler()->moduleExists('entity_embed')) {
       return;
     }
+    if (empty($event->getEntity())) {
+      return;
+    }
     $this->extractEmbeddedEntities($event->getEntity(), $event);
   }
 

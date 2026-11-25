@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Drupal\Tests\acquia_dam\FunctionalJavascript;
 
 use Drupal\Tests\ckeditor5\Traits\CKEditor5TestTrait;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests Gin sticky form actions compatibility with Acquia DAM dialogs.
@@ -20,6 +22,8 @@ use Drupal\Tests\ckeditor5\Traits\CKEditor5TestTrait;
  *
  * @group acquia_dam_functional_javascript_media_library_integration
  */
+#[Group('acquia_dam_functional_javascript_media_library_integration')]
+#[RunTestsInSeparateProcesses]
 final class GinStickyFormActionsTest extends AcquiaDamWebDriverTestBase {
 
   use CKEditor5TestTrait;

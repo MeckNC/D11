@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace Drupal\Tests\acquia_dam\Kernel;
 
 use Drupal\views\Entity\View;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the DAM content overview view configuration.
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class ContentOverviewViewTest extends AcquiaDamKernelTestBase {
 
   /**

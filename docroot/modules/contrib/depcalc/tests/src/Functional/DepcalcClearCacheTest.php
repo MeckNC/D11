@@ -1,7 +1,9 @@
 <?php
 
-namespace Drupal\Tests\depcalc_ui\Functional;
+namespace Drupal\Tests\depcalc\Functional;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Tests\BrowserTestBase;
 use Drupal\Tests\depcalc\Kernel\DependencyHelperTrait;
 
@@ -10,6 +12,8 @@ use Drupal\Tests\depcalc\Kernel\DependencyHelperTrait;
  *
  * @group depcalc
  */
+#[Group('depcalc')]
+#[RunTestsInSeparateProcesses]
 class DepcalcClearCacheTest extends BrowserTestBase {
 
   use DependencyHelperTrait;

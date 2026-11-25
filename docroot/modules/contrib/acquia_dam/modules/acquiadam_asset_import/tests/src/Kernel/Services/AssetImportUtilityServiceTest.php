@@ -2,9 +2,10 @@
 
 namespace Drupal\Tests\acquiadam_asset_import\Kernel\Services;
 
-use Drupal\KernelTests\KernelTestBase;
 use Drupal\acquiadam_asset_import\Services\AssetImportUtilityService;
 use Drupal\Tests\acquia_dam\Kernel\AcquiaDamKernelTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Kernel tests for AssetImportUtilityService.
@@ -12,6 +13,8 @@ use Drupal\Tests\acquia_dam\Kernel\AcquiaDamKernelTestBase;
  * @group acquiadam_asset_import
  * @coversDefaultClass \Drupal\acquiadam_asset_import\Services\AssetImportUtilityService
  */
+#[Group('acquiadam_asset_import')]
+#[RunTestsInSeparateProcesses]
 final class AssetImportUtilityServiceTest extends AcquiaDamKernelTestBase {
 
   /**

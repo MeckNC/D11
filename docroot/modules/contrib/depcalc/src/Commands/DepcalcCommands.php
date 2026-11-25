@@ -8,6 +8,9 @@ use Drush\Commands\DrushCommands;
 /**
  * Drush commands for Depcalc.
  *
+ * Used by Drush 13 and earlier, which read drush.services.yml. Drush 15 and
+ * the core "dr" CLI use \Drupal\depcalc\Command\ClearCacheCommand instead.
+ *
  * @package Drupal\depcalc\Commands
  */
 class DepcalcCommands extends DrushCommands {
@@ -40,7 +43,7 @@ class DepcalcCommands extends DrushCommands {
    */
   public function clearDepcalcCache(): void {
     $this->cache->deleteAllPermanent();
-    $this->logger()->success(dt('Cleared depcalc cache.'));
+    $this->io()->success(dt('Cleared depcalc cache.'));
   }
 
 }

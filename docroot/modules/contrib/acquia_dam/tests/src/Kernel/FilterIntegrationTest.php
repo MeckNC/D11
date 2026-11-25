@@ -6,6 +6,8 @@ namespace Drupal\Tests\acquia_dam\Kernel;
 
 use Drupal\filter\Entity\FilterFormat;
 use Drupal\KernelTests\Core\Entity\EntityKernelTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests that filter formats are processed to include our data attribute.
@@ -14,6 +16,8 @@ use Drupal\KernelTests\Core\Entity\EntityKernelTestBase;
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class FilterIntegrationTest extends EntityKernelTestBase {
 
   /**

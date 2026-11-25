@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Drupal\acquia_dam\Plugin\media\Source;
 
 use Drupal\acquia_dam\Entity\MediaSourceField;
-use Drupal\acquia_dam\Service\EntityReferenceResolver;
 use Drupal\acquia_dam\Enum\AssetStatus;
 use Drupal\acquia_dam\Plugin\Field\FieldType\AssetItem;
 use Drupal\Component\Utility\Unicode;
@@ -13,14 +12,13 @@ use Drupal\Core\Config\Config;
 use Drupal\Core\Datetime\DrupalDateTime;
 use Drupal\Core\Entity\Entity\EntityViewDisplay;
 use Drupal\Core\Field\FieldDefinitionInterface;
-use Drupal\Core\File\Exception\FileException;
-use Drupal\Core\File\FileExists;
-use Drupal\Core\File\FileSystemInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\file\FileInterface;
 use Drupal\Core\StreamWrapper\StreamWrapperInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\datetime\Plugin\Field\FieldType\DateTimeItem;
 use Drupal\datetime\Plugin\Field\FieldType\DateTimeItemInterface;
+use Drupal\media\Attribute\MediaSource;
 use Drupal\media\MediaInterface;
 use Drupal\media\MediaSourceBase;
 use Drupal\media\MediaTypeInterface;
@@ -39,6 +37,14 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *   deriver = "Drupal\acquia_dam\Plugin\media\Source\AssetDeriver"
  * )
  */
+#[MediaSource(
+  id: 'acquia_dam_asset',
+  label: new TranslatableMarkup('DAM asset'),
+  description: new TranslatableMarkup('Reference a media asset from the Acquia DAM.'),
+  allowed_field_types: ['acquia_dam_asset'],
+  default_thumbnail_filename: 'no-thumbnail.png',
+  deriver: 'Drupal\acquia_dam\Plugin\media\Source\AssetDeriver',
+)]
 final class Asset extends MediaSourceBase {
 
   /**
@@ -82,6 +88,20 @@ final class Asset extends MediaSourceBase {
    * @var \Drupal\file\FileRepositoryInterface
    */
   private $fileRepository;
+
+  /**
+   * Records which asset version produced a thumbnail within this request.
+   *
+   * Keyed by asset UUID, each entry maps to ['version' => version ID,
+   * 'uri' => local thumbnail URI]. This is request-scoped only; it is what
+   * lets the thumbnail logic avoid re-downloading when both
+   * hook_media_presave() and core's media_prepareSave() fetch the preview for
+   * the same asset/version within a single save operation. It is not a
+   * persistent source of truth.
+   *
+   * @var array
+   */
+  private $thumbnailGeneratedForVersion = [];
 
   /**
    * Logger channel interface.
@@ -355,7 +375,7 @@ final class Asset extends MediaSourceBase {
         return $asset['file_properties']['size_in_kbytes'] * 1024;
 
       case 'thumbnail_uri':
-        return $this->getLocalThumbnailUri($asset_id, $version_id, $external_id);
+        return $this->getLocalThumbnailUri($media, $asset_id, $version_id, $external_id);
 
       case 'thumbnail_uri_remote':
         return $this->getRemoteThumbnailUri($external_id, $this->getValidFilename($asset), $version_id);
@@ -535,9 +555,9 @@ final class Asset extends MediaSourceBase {
       ],
       '#default_value' => $this->getPreserveFilenameCase(),
     ];
-    // When locally-downloaded media items exist, only show preserve_filename_case
-    // when download_assets is enabled. Otherwise, always show it so users can
-    // configure it before downloading.
+    // When locally-downloaded media items exist, only show
+    // preserve_filename_case when download_assets is enabled. Otherwise,
+    // always show it so users can configure it before downloading.
     if ($has_local_data) {
       $form['preserve_filename_case']['#states'] = [
         'visible' => [
@@ -568,7 +588,7 @@ final class Asset extends MediaSourceBase {
       ];
     }
 
-    // only for Image plugin.
+    // Only for Image plugin.
     if (isset($this->derivativePlugin) && $this->derivativePlugin->getPluginId() === 'image') {
       // Support custom file extensions.
       $form['file_extensions'] = [
@@ -718,10 +738,20 @@ final class Asset extends MediaSourceBase {
   /**
    * Handles local thumbnail images in general.
    *
-   * Returns existing file URIs, or saves the remote image otherwise. When
-   * doing so, also flushes off all the other versions' thumbnails for the
-   * given asset to ensure always the most recent one is being stored only.
+   * Downloads the latest preview for the given asset version and stores it in
+   * the asset's local thumbnail directory, reusing the File entity the media
+   * already references (and re-pointing it when the DAM asset is renamed).
+   * Stale files from earlier versions are removed with the directory. Because
+   * the preview is always fetched for the version being saved, the stored
+   * thumbnail never goes stale; no persistent state is required.
    *
+   * The method runs twice within a single media save - once from
+   * hook_media_presave() and once from core's thumbnail refresh
+   * (Media::prepareSave()). A request-scoped memo prevents the second call
+   * from re-downloading the same asset version.
+   *
+   * @param \Drupal\media\MediaInterface $media
+   *   The media entity whose thumbnail is being resolved.
    * @param string $asset_id
    *   The asset UUID.
    * @param string $version_id
@@ -736,25 +766,49 @@ final class Asset extends MediaSourceBase {
    *
    * @see \Drupal\media\Plugin\media\Source\OEmbed::getLocalThumbnailUri
    */
-  public function getLocalThumbnailUri(string $asset_id, string $version_id, string $external_id): ?string {
-    $directory = 'public://acquia_dam_thumbnails/' . $asset_id;
-    // If there is an existing local thumbnail for the version, return it.
-    if ($this->fileSystem->prepareDirectory($directory)) {
-      $files = $this->fileSystem->scanDirectory($directory, "/^$version_id\..*/");
-      if (count($files) > 0) {
-        return reset($files)->uri;
-      }
+  public function getLocalThumbnailUri(MediaInterface $media, string $asset_id, string $version_id, string $external_id): ?string {
+    $asset_directory = 'public://acquia_dam_thumbnails/' . $asset_id;
+
+    // Request-scoped memo: a thumbnail for this asset/version was already
+    // materialized earlier in this request (e.g. by core's thumbnail refresh
+    // before hook_media_presave() runs). Nothing has changed since, so reuse.
+    $generated = $this->thumbnailGeneratedForVersion[$asset_id] ?? NULL;
+    if (is_array($generated)
+      && $generated['version'] === $version_id
+      && $this->fileSystem->realpath($generated['uri'] ?? '') !== FALSE
+      && $this->fileRepository->loadByUri($generated['uri']) instanceof FileInterface) {
+      return $generated['uri'];
     }
+
     // Get the asset data.
     $asset_data = $this->fetchAssetData($asset_id, $version_id);
     if ($asset_data === NULL) {
-      return NULL;
+      return $this->existingThumbnailUri($media, $asset_directory);
     }
+
     // Get filename from the asset data.
     $filename = $this->getValidFilename($asset_data);
+    if ($filename === NULL) {
+      $this->damLoggerChannel->error(sprintf(
+        'Unable to determine a valid filename for the thumbnail of asset "%s"',
+        $asset_id,
+      ));
+
+      return $this->existingThumbnailUri($media, $asset_directory);
+    }
+
+    // The /web/ endpoint returns an image preview regardless of the source
+    // asset type. Force a .png extension so the File entity's MIME type
+    // matches an image and stays eligible for image-style processing.
+    $filename = pathinfo($filename, PATHINFO_FILENAME) . '.png';
+
+    $local_thumbnail_uri = $asset_directory . DIRECTORY_SEPARATOR . $filename;
+
     // Get remote thumbnail URL.
     $remote_thumbnail_url = $this->getRemoteThumbnailUri($external_id, $filename, $version_id);
-    // If the remote thumbnail URL is not set, return NULL.
+
+    // Download the bytes BEFORE touching local files, so a failed download
+    // never destroys the existing thumbnail.
     try {
       $response = $this->httpClient->request('GET', $remote_thumbnail_url);
     }
@@ -765,7 +819,7 @@ final class Asset extends MediaSourceBase {
         $e->getMessage()
       ));
 
-      return NULL;
+      return $this->existingThumbnailUri($media, $asset_directory);
     }
 
     if ($response->getStatusCode() !== 200) {
@@ -773,55 +827,61 @@ final class Asset extends MediaSourceBase {
         $remote_thumbnail_url
       ));
 
-      return NULL;
+      return $this->existingThumbnailUri($media, $asset_directory);
     }
 
-    $local_thumbnail_uri = $directory . DIRECTORY_SEPARATOR . $version_id . '.png';
-
-    if (!$this->fileSystem->prepareDirectory($directory, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS)) {
-      $this->damLoggerChannel->error(sprintf(
-        'Unable to prepare directory for the thumbnail of asset "%s"',
-        $asset_id,
+    $thumbnail_content = (string) $response->getBody();
+    if ($thumbnail_content === '') {
+      $this->damLoggerChannel->error(sprintf('Widen API returned an empty thumbnail at "%s"',
+        $remote_thumbnail_url
       ));
 
-      return NULL;
+      return $this->existingThumbnailUri($media, $asset_directory);
     }
 
-    // Delete the local thumbnail images of all other versions for this asset.
-    $files_to_delete = $this->fileSystem->scanDirectory($directory, '/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\.\S{3,}/', ['nomask' => "/$version_id.png/"]);
-
-    if (count($files_to_delete) > 0) {
-      foreach ($files_to_delete as $file) {
-        if ($file_delete = $this->fileRepository->loadByUri($file->uri)) {
-          $file_delete->delete();
-        }
-      }
+    // Create or update the managed thumbnail File entity. The existing entity
+    // is reused and re-pointed when the media already owns one, otherwise a
+    // fresh entity is created.
+    $file_entity = $this->assetFileHelper->createOrUpdateThumbnailFile($media, $asset_directory, $local_thumbnail_uri, $thumbnail_content);
+    if (!$file_entity instanceof FileInterface) {
+      return $this->existingThumbnailUri($media, $asset_directory);
     }
 
-    // w.r.t CR - https://www.drupal.org/node/3426517
-    if (version_compare(\Drupal::VERSION, '10.3.0', '>=')) {
-      $fileExists = FileExists::Replace;
-    }
-    else {
-      // @phpstan-ignore-next-line
-      $fileExists = FileSystemInterface::EXISTS_REPLACE;
-    }
-
-    try {
-      $this->fileSystem->saveData((string) $response->getBody(), $local_thumbnail_uri, $fileExists);
-    }
-    catch (FileException $e) {
-      $this->damLoggerChannel->error(sprintf(
-        'Unable to create thumbnail file at %s: %s %s',
-        $local_thumbnail_uri,
-        get_class($e),
-        $e->getMessage()
-      ));
-
-      return NULL;
-    }
+    $this->thumbnailGeneratedForVersion[$asset_id] = [
+      'version' => $version_id,
+      'uri' => $local_thumbnail_uri,
+    ];
 
     return $local_thumbnail_uri;
+  }
+
+  /**
+   * Returns the URI of the thumbnail the media currently references.
+   *
+   * Only a thumbnail the module owns (located inside the asset directory) is
+   * returned. The shared default media icon or any other external file is
+   * ignored, so a failed refresh never falls back to a file we do not manage.
+   *
+   * @param \Drupal\media\MediaInterface $media
+   *   The media entity.
+   * @param string $asset_directory
+   *   The asset thumbnail directory URI.
+   *
+   * @return string|null
+   *   The existing owned thumbnail URI, or NULL.
+   */
+  protected function existingThumbnailUri(MediaInterface $media, string $asset_directory): ?string {
+    $field_items = $media->get('thumbnail');
+    if ($field_items->isEmpty() || !($file_entity = $field_items->first()->entity) instanceof FileInterface) {
+      return NULL;
+    }
+
+    $uri = $file_entity->getFileUri();
+    if (!is_string($uri) || !str_starts_with($uri, $asset_directory . '/')) {
+      return NULL;
+    }
+
+    return $uri;
   }
 
   /**

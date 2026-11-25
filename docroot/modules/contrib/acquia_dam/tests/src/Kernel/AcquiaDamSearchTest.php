@@ -9,6 +9,7 @@ use Drupal\acquia_dam\Exception\DamClientException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Kernel tests for AcquiaDamClient search with released and include_deleted.
@@ -24,6 +25,7 @@ use PHPUnit\Framework\Attributes\Group;
  */
 #[CoversClass(AcquiaDamClient::class)]
 #[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class AcquiaDamSearchTest extends AcquiaDamKernelTestBase {
 
   /**
@@ -87,10 +89,11 @@ final class AcquiaDamSearchTest extends AcquiaDamKernelTestBase {
   /**
    * Data provider for testSearch().
    *
-   * getSearch.json has 2 items (all active).
+   * GetSearch.json has 2 items (all active).
    * getSearchIncludeDeleted.json has 3 items (2 active + 1 deleted).
    *
    * @return array<string, array{mixed}>
+   *   The search scenarios.
    */
   public static function providerSearchScenarios(): array {
     return [

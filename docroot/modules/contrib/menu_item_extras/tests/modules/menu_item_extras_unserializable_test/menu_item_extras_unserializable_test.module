@@ -1,0 +1,28 @@
+<?php
+
+/**
+ * @file
+ * Adds an element that cannot be serialized to the menu link content view.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Entity\EntityInterface;
+
+/**
+ * Implements hook_ENTITY_TYPE_view() for menu_link_content entities.
+ *
+ * Mirrors a plugin or form object that holds a service and is used as a
+ * callback, as better_exposed_filters does in
+ * SortWidgetBase::exposedFormAlter(). Services are not serializable, which is
+ * what DependencySerializationTrait exists for.
+ */
+function menu_item_extras_unserializable_test_menu_link_content_view(array &$build, EntityInterface $entity, EntityViewDisplayInterface $display, string $view_mode): void {
+  $build['unserializable'] = [
+    '#markup' => 'Unserializable element.',
+    '#submit' => [
+      [\Drupal::service('entity_type.manager'), 'getDefinitions'],
+    ],
+  ];
+}

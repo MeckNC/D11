@@ -131,7 +131,17 @@ class AuthenticationPage extends ControllerBase {
         'library' => ['acquia_dam/acquia_dam.button'],
       ],
       '#attributes' => [
-        'class' => $delete ? ['acquia-dam-button', 'acquia-dam-button--danger', 'button', 'button--danger'] : ['acquia-dam-button', 'acquia-dam-button--primary', 'button', 'button--primary'],
+        'class' => $delete ? [
+          'acquia-dam-button',
+          'acquia-dam-button--danger',
+          'button',
+          'button--danger',
+        ] : [
+          'acquia-dam-button',
+          'acquia-dam-button--primary',
+          'button',
+          'button--primary',
+        ],
         'role' => 'button',
       ],
     ];

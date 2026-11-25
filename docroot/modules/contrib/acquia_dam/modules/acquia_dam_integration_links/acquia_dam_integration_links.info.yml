@@ -6,7 +6,7 @@ package: Acquia DAM
 dependencies:
   - drupal:acquia_dam
 
-# Information added by Drupal.org packaging script on 2026-07-27
-version: '1.1.16'
+# Information added by Drupal.org packaging script on 2026-11-12
+version: '1.1.20'
 project: 'acquia_dam'
-datestamp: 1785148931
+datestamp: 1794496365

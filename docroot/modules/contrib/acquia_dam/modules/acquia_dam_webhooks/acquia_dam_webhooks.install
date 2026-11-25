@@ -1,0 +1,74 @@
+<?php
+
+/**
+ * @file
+ * Install, update, and uninstall hooks for the Acquia DAM Webhooks module.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Url;
+
+/**
+ * Implements hook_install().
+ */
+function acquia_dam_webhooks_install(bool $is_syncing): void {
+  if ($is_syncing) {
+    return;
+  }
+
+  // Auto-register webhooks if the parent site token is already configured and
+  // the webhook_enabled default is TRUE. On a fresh install of both modules
+  // together the token won't be set yet — the admin UI handles first-time
+  // registration after credentials are saved.
+  $settings    = \Drupal::config('acquia_dam.settings');
+  $wh_settings = \Drupal::config('acquia_dam_webhooks.settings');
+
+  if ($settings->get('token') && $wh_settings->get('webhook_enabled')) {
+    try {
+      \Drupal::service('acquia_dam_webhooks.webhook_manager')->register();
+    }
+    catch (\Exception $e) {
+      \Drupal::logger('acquia_dam_webhooks')->warning(
+        'Could not auto-register webhooks on install: @msg',
+        ['@msg' => $e->getMessage()]
+      );
+    }
+  }
+
+  \Drupal::messenger()->addStatus(t(
+    'Acquia DAM Webhooks module installed. Visit <a href=":url">Webhook settings</a> to register webhook configurations with Acquia DAM.',
+    [':url' => Url::fromRoute('acquia_dam_webhooks.configuration')->toString()]
+  ));
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function acquia_dam_webhooks_uninstall(): void {
+  // Best-effort deregistration while the token is still available.
+  try {
+    \Drupal::service('acquia_dam_webhooks.webhook_manager')->deregisterAll();
+  }
+  catch (\Exception $e) {
+    \Drupal::logger('acquia_dam_webhooks')->warning(
+      'Could not deregister webhooks on uninstall: @msg',
+      ['@msg' => $e->getMessage()]
+    );
+  }
+
+  // Remove all webhook-specific State keys.
+  $state = \Drupal::state();
+  foreach ([
+    'acquia_dam_webhooks.webhook_ids',
+    'acquia_dam_webhooks.webhook_last_sync',
+    'acquia_dam_webhooks.webhook_secret.asset_created',
+    'acquia_dam_webhooks.webhook_secret.asset_deleted',
+    'acquia_dam_webhooks.webhook_secret.asset_expiration_date_updated',
+    'acquia_dam_webhooks.webhook_secret.asset_metadata_value_updated',
+    'acquia_dam_webhooks.webhook_secret.asset_release_date_updated',
+    'acquia_dam_webhooks.webhook_secret.asset_version_added',
+  ] as $key) {
+    $state->delete($key);
+  }
+}

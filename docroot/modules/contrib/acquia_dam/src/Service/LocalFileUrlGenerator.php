@@ -2,6 +2,9 @@
 
 namespace Drupal\acquia_dam\Service;
 
+use Drupal\acquia_dam\Exception\DamClientException;
+use Drupal\acquia_dam\Exception\DamConnectException;
+use Drupal\acquia_dam\Exception\DamServerException;
 use Drupal\Core\File\FileUrlGeneratorInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Url;
@@ -14,19 +17,33 @@ class LocalFileUrlGenerator implements FileUrlGeneratorInterface {
 
   /**
    * The decorated service.
+   *
+   * @var \Drupal\Core\File\FileUrlGeneratorInterface
    */
   protected $innerService;
 
   /**
    * The entity type manager.
+   *
+   * @var \Drupal\Core\Entity\EntityTypeManagerInterface
    */
   protected $entityTypeManager;
 
   /**
    * Static cache for file timestamps to optimize performance.
+   *
+   * @var array
    */
   protected static $timestamps = [];
 
+  /**
+   * Constructs a new LocalFileUrlGenerator.
+   *
+   * @param \Drupal\Core\File\FileUrlGeneratorInterface $inner_service
+   *   The file url generator service to decorate.
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
+   *   The entity type manager service.
+   */
   public function __construct(FileUrlGeneratorInterface $inner_service, EntityTypeManagerInterface $entity_type_manager) {
     $this->innerService = $inner_service;
     $this->entityTypeManager = $entity_type_manager;
@@ -66,8 +83,37 @@ class LocalFileUrlGenerator implements FileUrlGeneratorInterface {
     return static::$timestamps[$uri];
   }
 
-  // Delegate all other required interface methods to the inner service.
-  public function generateString($uri): string { return $this->innerService->generateString($uri); }
-  public function generateAbsoluteString($uri): string { return $this->innerService->generateAbsoluteString($uri); }
-  public function transformRelative($file_url, bool $root_relative = true): string { return $this->innerService->transformRelative($file_url); }
+  /**
+   * Delegate to the generateString method of inner service.
+   */
+  public function generateString($uri): string {
+    try {
+      return $this->innerService->generateString($uri);
+    }
+    catch (DamClientException | DamServerException | DamConnectException) {
+      // Degrade to an empty URL rather than aborting rendering/serialization
+      // of content that references a DAM asset during an API outage.
+      return '';
+    }
+  }
+
+  /**
+   * Delegate to the generateAbsoluteString method of inner service.
+   *
+   * Intentionally not guarded: ImageStyle::buildUrl() goes through this and
+   * must keep failing loud so a DAM outage never yields a cacheable
+   * query-only derivative URL. Pinned by
+   * AcquiaDamStreamWrapperTest::testBuildUrlDoesNotReturnQueryOnlyUrlOnApiFailure().
+   */
+  public function generateAbsoluteString($uri): string {
+    return $this->innerService->generateAbsoluteString($uri);
+  }
+
+  /**
+   * Delegate to the transformRelative method of inner service.
+   */
+  public function transformRelative($file_url, bool $root_relative = TRUE): string {
+    return $this->innerService->transformRelative($file_url);
+  }
+
 }

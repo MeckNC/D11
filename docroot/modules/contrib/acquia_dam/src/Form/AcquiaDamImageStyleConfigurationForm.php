@@ -51,7 +51,7 @@ class AcquiaDamImageStyleConfigurationForm extends ConfigFormBase {
 
     $form['description'] = [
       '#markup' => '<p>' . $this->t('Configure which Drupal image styles are allowed to render Acquia DAM image assets. Only selected image styles will be available when displaying DAM assets.') . '</p>' .
-        '<p>' . $this->t('See the <a href=":url" target="_blank">configure image styles</a> documentation for more information.', [
+      '<p>' . $this->t('See the <a href=":url" target="_blank">configure image styles</a> documentation for more information.', [
         ':url' => 'https://docs.acquia.com/acquia-dam/configure-image-styles',
       ]) . '</p>',
     ];

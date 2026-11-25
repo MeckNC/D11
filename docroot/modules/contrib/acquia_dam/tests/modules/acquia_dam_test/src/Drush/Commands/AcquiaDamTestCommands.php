@@ -59,11 +59,13 @@ final class AcquiaDamTestCommands extends DrushCommands {
   #[CLI\Option(name: 'user-id', description: 'The user ID to set the token for')]
   #[CLI\Usage(name: 'acquia-dam:test-setup', description: 'Sets up Acquia DAM with default test values.')]
   #[CLI\Usage(name: 'acquia-dam:test-setup --domain=custom.widencollective.com --token=CUSTOM123 --user-id=2', description: 'Sets up Acquia DAM with custom values.')]
-  #[CLI\Usage(name: 'acquia-dam:test-setup --user-id=2', description: 'Sets up Acquia DAM for user with id 2.')]  public function testSetup(array $options = [
-    'domain' => 'laser.widencollective.com',
-    'token' => 'ABC123',
-    'user-id' => 1,
-  ]): void {
+  #[CLI\Usage(name: 'acquia-dam:test-setup --user-id=2', description: 'Sets up Acquia DAM for user with id 2.')]  public function testSetup(
+    array $options = [
+      'domain' => 'laser.widencollective.com',
+      'token' => 'ABC123',
+      'user-id' => 1,
+    ],
+  ): void {
     $domain = $options['domain'];
     $token = $options['token'];
     $userId = (int) $options['user-id'];
@@ -135,7 +137,8 @@ final class AcquiaDamTestCommands extends DrushCommands {
     $this->state->delete('acquia_dam_token');
     $this->logger()->success('Token cleared from state.');
 
-    // Note: User data is not cleared automatically to prevent accidental data loss.
+    // Note: User data is not cleared automatically to prevent
+    // accidental data loss.
     $this->logger()->warning('User data not cleared automatically. Clear manually if needed.');
 
     $this->logger()->success('✓ Acquia DAM test teardown completed!');

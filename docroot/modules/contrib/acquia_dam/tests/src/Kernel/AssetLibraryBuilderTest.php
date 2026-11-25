@@ -6,12 +6,16 @@ namespace Drupal\Tests\acquia_dam\Kernel;
 
 use Drupal\media\Entity\MediaType;
 use Drupal\media_library\MediaLibraryState;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * @coversDefaultClass \Drupal\acquia_dam\AssetLibraryBuilder
- * 
+ *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class AssetLibraryBuilderTest extends AcquiaDamKernelTestBase {
 
   /**

@@ -92,6 +92,14 @@ class DependencyCalculator {
       }
     }
 
+    // The wrapper reloads its entity on demand. If the entity has been deleted
+    // or can no longer be loaded, there is nothing to calculate and the
+    // dependency collectors cannot be given a NULL entity.
+    if (!$wrapper->getEntity()) {
+      $this->logger->warning(sprintf('Dependencies cannot be calculated for entity (%s, %s) because it could not be loaded.', $wrapper->getEntityTypeId(), $wrapper->getUuid()));
+      return $dependencies;
+    }
+
     // We add the dependency to the stack because we
     // need it there but the dependency data is WRONG,
     // so don't make it permanent in case something breaks before we get to

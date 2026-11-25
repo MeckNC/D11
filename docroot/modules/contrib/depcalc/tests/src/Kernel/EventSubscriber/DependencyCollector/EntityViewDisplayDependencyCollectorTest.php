@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\depcalc\Kernel\EventSubscriber\DependencyCollector;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Core\Entity\Entity\EntityViewDisplay;
 use Drupal\Core\Entity\Entity\EntityViewMode;
 use Drupal\KernelTests\KernelTestBase;
@@ -17,6 +19,8 @@ use Drupal\Tests\node\Traits\NodeCreationTrait;
  *
  * @group depcalc
  */
+#[Group('depcalc')]
+#[RunTestsInSeparateProcesses]
 class EntityViewDisplayDependencyCollectorTest extends KernelTestBase {
 
   use NodeCreationTrait;
@@ -59,7 +63,6 @@ class EntityViewDisplayDependencyCollectorTest extends KernelTestBase {
     $this->installEntitySchema('file');
     $this->installEntitySchema('path_alias');
     $this->installEntitySchema('taxonomy_term');
-    $this->installSchema('system', 'sequences');
     $this->installSchema('file', 'file_usage');
     $this->installConfig(
           [

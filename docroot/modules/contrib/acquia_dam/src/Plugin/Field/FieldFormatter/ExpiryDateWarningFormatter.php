@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Drupal\acquia_dam\Plugin\Field\FieldFormatter;
 
 use Drupal\acquia_dam\Entity\MediaExpiryDateField;
+use Drupal\Core\Field\Attribute\FieldFormatter;
 use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\FormatterBase;
 use Drupal\Core\Field\Plugin\Field\FieldType\TimestampItem;
 use Drupal\Core\Render\Markup;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\TypedData\Plugin\DataType\Timestamp;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -24,6 +26,11 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *   }
  * )
  */
+#[FieldFormatter(
+  id: 'acquia_dam_expry_date_warning',
+  label: new TranslatableMarkup('Expiration date warning'),
+  field_types: ['timestamp'],
+)]
 final class ExpiryDateWarningFormatter extends FormatterBase {
 
   /**

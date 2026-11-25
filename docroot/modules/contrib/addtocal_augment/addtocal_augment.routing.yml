@@ -1,0 +1,9 @@
+addtocal_augment.render_ics:
+  path: '/addtocal-augment/ics/{ics}/{signature}'
+  defaults:
+    _controller: '\Drupal\addtocal_augment\Controller\IcsController::renderIcs'
+  requirements:
+    _access: 'TRUE'
+    ics: '[A-Za-z0-9\-_]+'
+    signature: '[A-Za-z0-9\-_]+'
+  methods: [GET]

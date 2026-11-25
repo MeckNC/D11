@@ -6,6 +6,8 @@ namespace Drupal\Tests\acquia_dam\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\Tests\user\Traits\UserCreationTrait;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests compatibility with media_acquiadam.
@@ -13,6 +15,8 @@ use Drupal\Tests\user\Traits\UserCreationTrait;
  * @group acquia_dam_kernel
  * @requires module media_acquiadam
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class CompatibilityTest extends KernelTestBase {
 
   use UserCreationTrait;

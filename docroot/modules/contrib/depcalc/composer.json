@@ -3,10 +3,6 @@
     "type": "drupal-module",
     "description": "Calculates recursive dependencies of any entity.",
     "license": "GPL-2.0-or-later",
-    "require": {
-        "drupal/core": "^9.4.15 || ^10 || ^11",
-        "php": ">=7.4.0"
-    },
     "require-dev": {
         "drupal/entity_embed": "^1.0",
         "drupal/paragraphs": "^1",

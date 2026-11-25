@@ -10,6 +10,7 @@ declare(strict_types=1);
 use Drupal\acquia_dam\Entity\MediaSourceField;
 use Drupal\acquia_dam\Plugin\Field\FieldType\AssetItem;
 use Drupal\acquia_dam\Plugin\media\Source\Asset;
+use Drupal\Core\Config\FileStorage;
 use Drupal\Core\Database\Database;
 use Drupal\media\MediaTypeInterface;
 
@@ -138,4 +139,15 @@ function acquia_dam_post_update_default_configuration(&$sandbox) {
  */
 function acquia_dam_post_update_refresh_container(&$sandbox) {
   // Empty post-update hook.
+}
+
+/**
+ * Install the "Download asset" action for existing sites.
+ */
+function acquia_dam_post_update_add_download_asset_action(&$sandbox) {
+  $storage = \Drupal::entityTypeManager()->getStorage('action');
+  if (!$storage->load('asset_download_action')) {
+    $source = new FileStorage(__DIR__ . '/config/install');
+    $storage->createFromStorageRecord($source->read('system.action.asset_download_action'))->save();
+  }
 }

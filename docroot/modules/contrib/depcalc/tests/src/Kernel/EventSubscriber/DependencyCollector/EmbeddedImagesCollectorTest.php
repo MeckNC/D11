@@ -2,6 +2,9 @@
 
 namespace Drupal\Tests\depcalc\Kernel\EventSubscriber\DependencyCollector;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Drupal\depcalc\DependencyStack;
 use Drupal\depcalc\DependentEntityWrapper;
 use Drupal\depcalc\EventSubscriber\DependencyCollector\EmbeddedImagesCollector;
@@ -17,6 +20,8 @@ use Drupal\Tests\node\Traits\NodeCreationTrait;
  * @requires module path_alias
  * @group depcalc
  */
+#[Group('depcalc')]
+#[RunTestsInSeparateProcesses]
 class EmbeddedImagesCollectorTest extends KernelTestBase {
 
   use NodeCreationTrait;
@@ -84,6 +89,7 @@ class EmbeddedImagesCollectorTest extends KernelTestBase {
    *
    * @dataProvider dependenciesCalculationProvider
    */
+  #[DataProvider('dependenciesCalculationProvider')]
   public function testDependenciesCalculation(array $files_ids, array $usages) {
     $node = $this->createNode();
     foreach ($files_ids as $delta => $uuid) {
@@ -118,9 +124,10 @@ class EmbeddedImagesCollectorTest extends KernelTestBase {
    *
    * @dataProvider dependenciesCalculationProvider
    */
+  #[DataProvider('dependenciesCalculationProvider')]
   public function testDependenciesCalculationWithoutImagesCollector(array $files_ids, array $usages) {
-    $mock = $this->createMock(EmbeddedImagesCollector::class);
-    \Drupal::getContainer()->set('embedded_images.calculator', $mock);
+    $stub = $this->createStub(EmbeddedImagesCollector::class);
+    \Drupal::getContainer()->set('embedded_images.calculator', $stub);
 
     $node = $this->createNode();
     foreach ($files_ids as $delta => $uuid) {

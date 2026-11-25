@@ -53,7 +53,8 @@ interface MediaSourceTypeInterface extends ContainerFactoryPluginInterface {
   /**
    * Get the name of the actual field used to represent an asset.
    *
-   * Assets are represented by one field, but that field can change depending on the asset being shown.
+   * Assets are represented by one field, but that field can change
+   * depending on the asset being shown.
    *
    * @return string
    *   The Asset Field Name.
@@ -63,14 +64,17 @@ interface MediaSourceTypeInterface extends ContainerFactoryPluginInterface {
   /**
    * Get the formatter settings for a particular asset field.
    *
-   * This method is used by acquia_dam_entity_bundle_field_info to set some formatter settings on the field storage.
+   * This method is used by acquia_dam_entity_bundle_field_info to
+   * set some formatter settings on the field storage.
    *
-   * @param $managed_field_name
+   * @param string $managed_field_name
    *   The Managed Field.
+   *
    * @return array
-   *   Formatter settings for the specified field using a specific media source type.
+   *   Formatter settings for the specified field using a specific
+   *   media source type.
    */
-  public function getFormatter($managed_field_name): array;
+  public function getFormatter(string $managed_field_name): array;
 
   /**
    * Processes tokens for the asset media type.

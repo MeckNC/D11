@@ -155,6 +155,10 @@ class MenuLinkContentService implements MenuLinkContentServiceInterface {
       "menu_link_content",
       "menu_link_content_data",
     ];
+    // D12: StatementInterface::fetchAll() strictly types its fetch mode to
+    // the FetchAs enum (change record 3488338) — passing \PDO::FETCH_ASSOC
+    // (an int) is now a fatal TypeError, not a deprecation.
+    $fetch_mode = class_exists('\Drupal\Core\Database\Statement\FetchAs') ? \Drupal\Core\Database\Statement\FetchAs::Associative : \PDO::FETCH_ASSOC;
     $existing_data = [];
     foreach ($tables as $table) {
       // Get the old data.
@@ -162,7 +166,7 @@ class MenuLinkContentService implements MenuLinkContentServiceInterface {
         ->fields($table)
         ->orderBy('id', 'ASC')
         ->execute()
-        ->fetchAll(\PDO::FETCH_ASSOC);
+        ->fetchAll($fetch_mode);
       // Wipe it.
       $this->connection->truncate($table)->execute();
     }

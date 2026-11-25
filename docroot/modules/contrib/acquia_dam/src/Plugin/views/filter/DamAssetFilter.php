@@ -3,6 +3,7 @@
 namespace Drupal\acquia_dam\Plugin\views\filter;
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\views\Attribute\ViewsFilter;
 use Drupal\views\Plugin\views\filter\FilterPluginBase;
 use Drupal\views\Views;
 
@@ -11,6 +12,7 @@ use Drupal\views\Views;
  *
  * @ViewsFilter("dam_asset_filter")
  */
+#[ViewsFilter('dam_asset_filter')]
 class DamAssetFilter extends FilterPluginBase {
 
   /**

@@ -13,6 +13,14 @@ services:
       - '@acquia_dam.media_type_resolver'
       - '@database'
       - '@acquiadam_asset_import.utility'
+      - '@acquia_dam.asset_media_import'
   logger.channel.acquiadam_asset_import:
     parent: logger.channel_base
     arguments: [ 'acquiadam_asset_import' ]
+
+  # Hooks
+  # @todo remove hooks section once we drop support for Drupal 10 and earlier.
+  Drupal\acquiadam_asset_import\Hook\AssetImportHooks:
+    class: Drupal\acquiadam_asset_import\Hook\AssetImportHooks
+    arguments:
+      - '@acquiadam_asset_import.asset_queue'

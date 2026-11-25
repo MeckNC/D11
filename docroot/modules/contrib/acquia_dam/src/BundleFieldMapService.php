@@ -36,8 +36,6 @@ class BundleFieldMapService {
 
   /**
    * Registers all Acquia DAM bundle fields in the field map.
-   *
-   * @return void
    */
   public function registerBundleFields(): void {
     $media_entity_type = $this->entityTypeManager->getDefinition('media');
@@ -68,8 +66,6 @@ class BundleFieldMapService {
    *
    * @param string $bundle
    *   The bundle ID to unregister fields for.
-   *
-   * @return void
    */
   public function unregisterBundleFields(string $bundle): void {
     $media_entity_type = $this->entityTypeManager->getDefinition('media');

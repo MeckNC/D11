@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Drupal\Tests\acquia_dam\Unit\Client;
 
 use Drupal\acquia_dam\Client\AcquiaDamClient;
+use Drupal\acquia_dam\Exception\DamExceptionHandler;
+use Drupal\acquia_dam\Exception\DamServerException;
 use Drupal\Component\Datetime\Time;
 use Drupal\Component\Serialization\Json;
 use Drupal\Core\Cache\CacheBackendInterface;
@@ -14,6 +16,7 @@ use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Tests\UnitTestCase;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\Response;
+use PHPUnit\Framework\Attributes\Group;
 use Psr\Http\Message\RequestInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -23,6 +26,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
  *
  * @group acquia_dam_unit
  */
+#[Group('acquia_dam_unit')]
 final class AcquiaDamClientTest extends UnitTestCase {
 
   /**
@@ -61,6 +65,7 @@ final class AcquiaDamClientTest extends UnitTestCase {
       $logger,
       $this->createMock(MessengerInterface::class),
       $this->createMock(DateFormatterInterface::class),
+      $this->createMock(DamExceptionHandler::class),
       'laser.widencollective.com',
     );
     $first = $client->getAsset('foo', 'bar');
@@ -87,6 +92,7 @@ final class AcquiaDamClientTest extends UnitTestCase {
       $this->createMock(LoggerInterface::class),
       $this->createMock(MessengerInterface::class),
       $this->createMock(DateFormatterInterface::class),
+      $this->createMock(DamExceptionHandler::class),
       'laser.widencollective.com',
     );
   }
@@ -99,7 +105,7 @@ final class AcquiaDamClientTest extends UnitTestCase {
     self::assertNotFalse($fixture);
 
     $client = $this->createClient(new Response(200, [], $fixture));
-    $result  = $client->getDisplayKeysV1();
+    $result = $client->getDisplayKeysV1();
 
     self::assertIsArray($result);
     self::assertArrayHasKey('fields', $result);
@@ -108,19 +114,19 @@ final class AcquiaDamClientTest extends UnitTestCase {
     $by_key = array_column($result['fields'], NULL, 'display_key');
 
     // Confirmed discriminators from live V1 fixture:
-    self::assertEquals('selection_list',       $by_key['asset_type']['field_type']);
+    self::assertEquals('selection_list', $by_key['asset_type']['field_type']);
     self::assertEquals('selection_list_multi', $by_key['image_type']['field_type']);
-    self::assertEquals('selection_list',       $by_key['year']['field_type']);
-    self::assertEquals('selection_list',       $by_key['usage_rights']['field_type']);
-    self::assertEquals('text_multi_line',      $by_key['description']['field_type']);
-    self::assertEquals('text_multi_line',      $by_key['fileinformation']['field_type']);
-    self::assertEquals('text',                 $by_key['keywords']['field_type']);
-    self::assertEquals('text',                 $by_key['altText']['field_type']);
-    self::assertEquals('text',                 $by_key['widen_original_filepath']['field_type']);
+    self::assertEquals('selection_list', $by_key['year']['field_type']);
+    self::assertEquals('selection_list', $by_key['usage_rights']['field_type']);
+    self::assertEquals('text_multi_line', $by_key['description']['field_type']);
+    self::assertEquals('text_multi_line', $by_key['fileinformation']['field_type']);
+    self::assertEquals('text', $by_key['keywords']['field_type']);
+    self::assertEquals('text', $by_key['altText']['field_type']);
+    self::assertEquals('text', $by_key['widen_original_filepath']['field_type']);
 
     // Labels are preserved.
-    self::assertEquals('Asset Type',       $by_key['asset_type']['display_name']);
-    self::assertEquals('Description',      $by_key['description']['display_name']);
+    self::assertEquals('Asset Type', $by_key['asset_type']['display_name']);
+    self::assertEquals('Description', $by_key['description']['display_name']);
     self::assertEquals('File information.', $by_key['fileinformation']['display_name']);
   }
 
@@ -133,11 +139,12 @@ final class AcquiaDamClientTest extends UnitTestCase {
         'fields' => [
           ['displayKey' => 'mystery_field', 'displayName' => 'Mystery', 'discriminator' => 'UnknownFutureType'],
         ],
-      ]],
+      ],
+      ],
     ]);
 
     $client = $this->createClient(new Response(200, [], $v1_body));
-    $result  = $client->getDisplayKeysV1();
+    $result = $client->getDisplayKeysV1();
 
     self::assertEquals('text', $result['fields'][0]['field_type']);
   }
@@ -147,7 +154,7 @@ final class AcquiaDamClientTest extends UnitTestCase {
    */
   public function testGetDisplayKeysV1EmptyTypesReturnsEmptyFields(): void {
     $client = $this->createClient(new Response(200, [], Json::encode(['types' => []])));
-    $result  = $client->getDisplayKeysV1();
+    $result = $client->getDisplayKeysV1();
 
     self::assertEquals(['fields' => []], $result);
   }
@@ -180,6 +187,7 @@ final class AcquiaDamClientTest extends UnitTestCase {
       $this->createMock(LoggerInterface::class),
       $this->createMock(MessengerInterface::class),
       $this->createMock(DateFormatterInterface::class),
+      $this->createMock(DamExceptionHandler::class),
       'laser.widencollective.com',
     );
   }
@@ -215,6 +223,149 @@ final class AcquiaDamClientTest extends UnitTestCase {
     parse_str($captured_request->getUri()->getQuery(), $params);
     self::assertArrayHasKey('query', $params);
     self::assertSame('ft:(image)', $params['query']);
+  }
+
+  /**
+   * Tests that search() always requests natural language search results.
+   *
+   * The include_natural_language_results parameter must always be sent as
+   * 'true'; accounts without NLS enabled silently ignore it.
+   */
+  public function testSearchAlwaysRequestsNaturalLanguageResults(): void {
+    $client = $this->buildSearchClient($captured_request);
+    $client->search('ft:(image)', '-created_date', 10, 0, ['file_properties']);
+
+    self::assertNotNull($captured_request);
+    parse_str($captured_request->getUri()->getQuery(), $params);
+    self::assertArrayHasKey('include_natural_language_results', $params);
+    self::assertSame('true', $params['include_natural_language_results']);
+  }
+
+  /**
+   * Tests that searchWithScroll() delegates failures to DamExceptionHandler.
+   */
+  public function testSearchWithScrollUsesDamExceptionHandler(): void {
+    $exception_handler = $this->createMock(DamExceptionHandler::class);
+    $exception_handler->expects($this->once())
+      ->method('handle')
+      ->with($this->isInstanceOf(\Exception::class))
+      ->willThrowException(new DamServerException('scroll failure'));
+
+    $client = new AcquiaDamClient(
+      $this->createMock(CacheBackendInterface::class),
+      new Time(new RequestStack()),
+      $this->createMock(ImmutableConfig::class),
+      ['handler' => new MockHandler([new \Exception('scroll failure')])],
+      $this->createMock(LoggerInterface::class),
+      $this->createMock(MessengerInterface::class),
+      $this->createMock(DateFormatterInterface::class),
+      $exception_handler,
+      'laser.widencollective.com',
+    );
+
+    $this->expectException(DamServerException::class);
+    $client->searchWithScroll('scroll-id');
+  }
+
+  /**
+   * Tests that convertCategoryNameToUuid() respects the $all_data flag.
+   */
+  public function testConvertCategoryNameToUuidRespectsAllDataFlag(): void {
+    $categories = [
+      'items' => [
+        [
+          'id' => 'category-id-1',
+          'name' => 'Campaign Assets',
+        ],
+      ],
+    ];
+
+    $client = $this->getMockBuilder(AcquiaDamClient::class)
+      ->setConstructorArgs([
+        $this->createMock(CacheBackendInterface::class),
+        new Time(new RequestStack()),
+        $this->createMock(ImmutableConfig::class),
+        ['handler' => new MockHandler([new Response(200, [], '{}')])],
+        $this->createMock(LoggerInterface::class),
+        $this->createMock(MessengerInterface::class),
+        $this->createMock(DateFormatterInterface::class),
+        $this->createMock(DamExceptionHandler::class),
+        'laser.widencollective.com',
+      ])
+      ->onlyMethods(['getCategories'])
+      ->getMock();
+    $client->method('getCategories')->willReturn($categories);
+
+    $result = $client->convertCategoryNameToUuid('Campaign Assets', TRUE);
+    self::assertSame($categories['items'][0], $result);
+  }
+
+  /**
+   * Tests that getUser() returns NULL when the DAM API request fails.
+   */
+  public function testGetUserReturnsNullOnFailure(): void {
+    $client = new AcquiaDamClient(
+      $this->createMock(CacheBackendInterface::class),
+      new Time(new RequestStack()),
+      $this->createMock(ImmutableConfig::class),
+      ['handler' => new MockHandler([new \Exception('user failure')])],
+      $this->createMock(LoggerInterface::class),
+      $this->createMock(MessengerInterface::class),
+      $this->createMock(DateFormatterInterface::class),
+      $this->createMock(DamExceptionHandler::class),
+      'laser.widencollective.com',
+    );
+
+    self::assertNull($client->getUser());
+  }
+
+  /**
+   * Tests isTokenValid returns true when token is valid.
+   */
+  public function testIsTokenValidReturnsTrue(): void {
+    $client = $this->createClient(
+      new Response(200, [], Json::encode(['username' => 'test.user@example.com'])),
+    );
+
+    self::assertTrue($client->isTokenValid());
+  }
+
+  /**
+   * Tests isTokenValid returns false when token is invalid.
+   */
+  public function testIsTokenValidReturnsFalseOnInvalidToken(): void {
+    $client = new AcquiaDamClient(
+      $this->createMock(CacheBackendInterface::class),
+      new Time(new RequestStack()),
+      $this->createMock(ImmutableConfig::class),
+      ['handler' => new MockHandler([new Response(401, [], '')])],
+      $this->createMock(LoggerInterface::class),
+      $this->createMock(MessengerInterface::class),
+      $this->createMock(DateFormatterInterface::class),
+      $this->createMock(DamExceptionHandler::class),
+      'laser.widencollective.com',
+    );
+
+    self::assertFalse($client->isTokenValid());
+  }
+
+  /**
+   * Tests isTokenValid returns false when API call fails.
+   */
+  public function testIsTokenValidReturnsFalseOnException(): void {
+    $client = new AcquiaDamClient(
+      $this->createMock(CacheBackendInterface::class),
+      new Time(new RequestStack()),
+      $this->createMock(ImmutableConfig::class),
+      ['handler' => new MockHandler([new \Exception('Connection failed')])],
+      $this->createMock(LoggerInterface::class),
+      $this->createMock(MessengerInterface::class),
+      $this->createMock(DateFormatterInterface::class),
+      $this->createMock(DamExceptionHandler::class),
+      'laser.widencollective.com',
+    );
+
+    self::assertFalse($client->isTokenValid());
   }
 
 }

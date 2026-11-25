@@ -7,35 +7,30 @@
 
 declare(strict_types=1);
 
+use Drupal\acquia_dam_integration_links\Hook\IntegrationLinksHooks;
 use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Hook\Attribute\LegacyHook;
 
 /**
  * Implements hook_entity_insert().
  */
+#[LegacyHook]
 function acquia_dam_integration_links_entity_insert(EntityInterface $entity): void {
-  \Drupal::service('acquia_dam_integration_links.enhanced_register')->trackAssetUsage($entity);
+  \Drupal::service(IntegrationLinksHooks::class)->entityInsert($entity);
 }
 
 /**
  * Implements hook_entity_update().
  */
+#[LegacyHook]
 function acquia_dam_integration_links_entity_update(EntityInterface $entity): void {
-  \Drupal::service('acquia_dam_integration_links.enhanced_register')->trackAssetUsage($entity);
+  \Drupal::service(IntegrationLinksHooks::class)->entityUpdate($entity);
 }
 
 /**
  * Implements hook_entity_delete().
  */
+#[LegacyHook]
 function acquia_dam_integration_links_entity_delete(EntityInterface $entity): void {
-  $count = \Drupal::database()
-    ->select('acquia_dam_integration_link_tracking')
-    ->condition('entity_uuid', $entity->uuid())
-    ->countQuery()
-    ->execute()
-    ->fetchField();
-
-  // Do not list for deletion if media or the integration is already deleted.
-  if ($entity->uuid() && $count && $entity->getEntityTypeId() !== 'media') {
-    \Drupal::service('acquia_dam_integration_links.enhanced_register')->removeAssetUsage($entity);
-  }
+  \Drupal::service(IntegrationLinksHooks::class)->entityDelete($entity);
 }

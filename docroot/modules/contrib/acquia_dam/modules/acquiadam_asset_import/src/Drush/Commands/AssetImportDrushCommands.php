@@ -1,4 +1,5 @@
 <?php
+
 namespace Drupal\acquiadam_asset_import\Drush\Commands;
 
 use Drupal\acquiadam_asset_import\Services\AssetQueueService;
@@ -38,7 +39,7 @@ final class AssetImportDrushCommands extends DrushCommands {
   public function __construct(
     AssetQueueService $asset_queue_service,
     QueueFactory $queue_factory,
-    QueueWorkerManagerInterface $queue_worker_manager
+    QueueWorkerManagerInterface $queue_worker_manager,
   ) {
     parent::__construct();
     $this->assetQueueService = $asset_queue_service;
@@ -50,17 +51,19 @@ final class AssetImportDrushCommands extends DrushCommands {
    * Queue Acquia DAM assets for import.
    *
    * This command fetches available assets from Acquia DAM and adds them to the
-   * import queue for processing. Assets are queued but not immediately imported.
-   * Use the process-queue or import-assets commands to actually import the queued assets.
+   * import queue for processing. Assets are queued but not immediately
+   * imported. Use the process-queue or import-assets commands to actually
+   * import the queued assets.
    *
    * @command acquia-dam:queue-import-assets
    * @aliases ad:qia, ad-qia
    * @usage acquia-dam:queue-import-assets
    *   Queue all available Acquia DAM assets for import.
-   * @help This command discovers Acquia DAM assets and adds them to the processing queue.
-   *   No assets are actually imported by this command - it only queues them for later processing.
-   *   This is useful for separating the asset discovery phase from the import processing phase,
-   *   especially when dealing with large numbers of assets.
+   * @help This command discovers Acquia DAM assets and adds them to the
+   *   processing queue. No assets are actually imported by this command - it
+   *   only queues them for later processing. This is useful for separating
+   *   the asset discovery phase from the import processing phase, especially
+   *   when dealing with large numbers of assets.
    */
   #[CLI\Command(name: 'acquia-dam:queue-import-assets', aliases: ['ad:qia', 'ad-qia'])]
   #[CLI\Usage(name: 'acquia-dam:queue-import-assets', description: 'Queue all available Acquia DAM assets for import.')]
@@ -80,7 +83,7 @@ final class AssetImportDrushCommands extends DrushCommands {
 
       $this->output()->writeln('Assets queued successfully:');
 
-      // First, print the summary for each type
+      // First, print the summary for each type.
       foreach ($import_details as $type => $details) {
         $total_assets = 0;
         $queued_assets = 0;
@@ -121,21 +124,22 @@ final class AssetImportDrushCommands extends DrushCommands {
   /**
    * Process the Acquia DAM asset import queue.
    *
-   * This command processes items from the acquia_dam_asset_import queue, importing
-   * the actual assets into Drupal. It automatically queues assets first if the queue
-   * is empty, then processes them in configurable batches. Failed items are tracked
-   * and reported in the summary.
+   * This command processes items from the acquia_dam_asset_import queue,
+   * importing the actual assets into Drupal. It automatically queues assets
+   * first if the queue is empty, then processes them in configurable batches.
+   * Failed items are tracked and reported in the summary.
    *
    * @command acquia-dam:process-import-queue
    * @aliases ad:piq, ad-piq
    * @option batch-size
-   *   Number of queue items to process in each batch. Larger batches may be faster
-   *   but use more memory. Default: 10.
+   *   Number of queue items to process in each batch. Larger batches may
+   *   be faster but use more memory. Default: 10.
    * @option limit
    *   Maximum number of items to process in this execution. If not specified,
    *   all items in the queue will be processed. Default: 0 (no limit).
    * @usage acquia-dam:process-import-queue
-   *   Process all items in the acquia_dam_asset_import queue using default batch size of 10.
+   *   Process all items in the acquia_dam_asset_import queue using default
+   * batch size of 10.
    * @usage acquia-dam:process-import-queue --batch-size=50
    *   Process queue items in batches of 50 for faster processing.
    * @usage acquia-dam:process-import-queue --batch-size=5
@@ -144,23 +148,25 @@ final class AssetImportDrushCommands extends DrushCommands {
    *   Process only the first 100 items from the queue.
    * @usage acquia-dam:process-import-queue --limit=50 --batch-size=10
    *   Process 50 items maximum, in batches of 10.
-   * @help This command processes the Acquia DAM asset import queue and performs the actual
-   *   import of assets into Drupal. It handles various queue exceptions gracefully:
+   * @help This command processes the Acquia DAM asset import queue and performs
+   *   the actual import of assets into Drupal. It handles various queue
+   *   exceptions gracefully:
    *   - DelayedRequeueException: Items are released back to the queue for retry
    *   - SuspendQueueException: Processing stops temporarily
    *   - General exceptions: Items are marked as failed and removed from queue
    *
-   *   The command provides detailed progress reporting including batch-by-batch status
-   *   and a final summary of processed, failed, and remaining items.
+   *   The command provides detailed progress reporting including batch-by-batch
+   *   status and a final summary of processed, failed, and remaining items.
    *
-   *   Use the --limit option to process only a specific number of items per execution.
-   *   This is useful for:
+   *   Use the --limit option to process only a specific number of items per
+   *   execution. This is useful for:
    *   - Testing with a small subset of items
    *   - Gradual processing of large queues
    *   - Scheduled processing in smaller chunks
    *   - Avoiding timeouts on large queues
    *
-   *   If the queue is empty when this command runs, it will automatically queue assets first.
+   *   If the queue is empty when this command runs, it will automatically
+   *   queue assets first.
    */
   #[CLI\Command(name: 'acquia-dam:process-import-queue', aliases: ['ad:piq', 'ad-piq'])]
   #[CLI\Option(name: 'batch-size', description: 'Restrict command list to those commands defined in the specified file. Omit value to choose from a list of names.')]
@@ -256,16 +262,17 @@ final class AssetImportDrushCommands extends DrushCommands {
   /**
    * Import Acquia DAM assets (queue and process in one command).
    *
-   * This is a convenience command that combines the functionality of queue-assets
-   * and process-queue into a single operation. It first queues all available
-   * Acquia DAM assets, then immediately processes the queue to import them into Drupal.
-   * This is the recommended command for most import scenarios.
+   * This is a convenience command that combines the functionality of
+   * queue-assets and process-queue into a single operation. It first queues
+   * all available Acquia DAM assets, then immediately processes the queue to
+   * import them into Drupal. This is the recommended command for most import
+   * scenarios.
    *
    * @command acquia-dam:import-assets
    * @aliases ad:ia, ad-ia
    * @option batch-size
-   *   Number of queue items to process in each batch. Larger batches may be faster
-   *   but use more memory. Default: 10.
+   *   Number of queue items to process in each batch. Larger batches may be
+   *   faster but use more memory. Default: 10.
    * @option limit
    *   Maximum number of items to process in this execution. If not specified,
    *   all items in the queue will be processed. Default: 0 (no limit).
@@ -274,14 +281,15 @@ final class AssetImportDrushCommands extends DrushCommands {
    * @usage acquia-dam:import-assets --batch-size=50
    *   Queue and import assets processing in batches of 50 for faster imports.
    * @usage acquia-dam:import-assets --batch-size=1
-   *   Queue and import assets one at a time for maximum stability and debugging.
+   *   Queue and import assets one at a time for maximum stability and
+   * debugging.
    * @usage acquia-dam:import-assets --limit=25
    *   Queue all assets but only import the first 25 items.
    * @usage acquia-dam:import-assets --limit=100 --batch-size=20
    *   Queue all assets and import 100 items in batches of 20.
-   * @help This command provides a complete end-to-end asset import workflow by combining
-   *   the queue-assets and process-queue commands. It's the most convenient way to perform
-   *   a full import of Acquia DAM assets.
+   * @help This command provides a complete end-to-end asset import workflow
+   *   by combining the queue-assets and process-queue commands. It's the most
+   *   convenient way to perform a full import of Acquia DAM assets.
    *
    *   The command flow:
    *   1. Discovers and queues all available Acquia DAM assets
@@ -294,7 +302,8 @@ final class AssetImportDrushCommands extends DrushCommands {
    *
    *   Use the --batch-size option to control memory usage and processing speed:
    *   - Larger batch sizes (50-100): Faster processing, higher memory usage
-   *   - Smaller batch sizes (1-10): Slower processing, lower memory usage, better for debugging
+   *   - Smaller batch sizes (1-10): Slower processing, lower memory usage,
+   * better for debugging
    *   - Default (10): Good balance for most scenarios
    *
    *   Use the --limit option to control how many items are processed:

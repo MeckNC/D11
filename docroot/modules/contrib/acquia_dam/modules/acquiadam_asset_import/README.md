@@ -53,7 +53,8 @@ If migrating from the contributed `drupal/acquiadam_asset_import` module:
 ### Requirements
 
 - Site must be authenticated with Acquia DAM before running updates
-- If update fails with "unauthenticated" error, authenticate first then re-run `drush updb -y`
+- If update fails with "unauthenticated" error,
+authenticate first then re-run `drush updb -y`
 
 ### What Gets Migrated
 

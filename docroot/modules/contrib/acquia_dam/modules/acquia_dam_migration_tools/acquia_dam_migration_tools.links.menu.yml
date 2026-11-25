@@ -1,0 +1,6 @@
+acquia_dam_migration_tools.configuration:
+  title: 'Drupal to DAM Migration'
+  route_name: acquia_dam_migration_tools.configuration
+  description: 'Migrate from Drupal core media types to Acquia DAM'
+  parent: acquia_dam.config
+  weight: 6

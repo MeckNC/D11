@@ -100,7 +100,7 @@ class AssetUpdateChecker {
     LoggerChannelFactoryInterface $logger_channel_factory,
     MessengerInterface $messenger,
     AcquiaDamClientFactory $client_factory,
-    AssetVersionResolver $asset_version_resolver
+    AssetVersionResolver $asset_version_resolver,
   ) {
     $this->entityTypeManager = $entity_type_manager;
     $this->time = $actual_time;

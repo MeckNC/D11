@@ -70,7 +70,7 @@ final class DependencyCalculatorEvents {
   /**
    * Name of the event fired with a dependency is invalidated from the cache.
    *
-   * The event listener method recieves a
+   * The event listener method receives a
    * \Drupal\depcalc\Event\InvalidateDependenciesEvent instance.
    *
    * @Event

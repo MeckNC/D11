@@ -6,14 +6,19 @@ use Drupal\datetime\Plugin\Field\FieldType\DateTimeItem;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\media\Entity\Media;
-use Drupal\node\Entity\Node;
-use Drupal\node\Entity\NodeType;
+use Drupal\taxonomy\Entity\Term;
+use Drupal\taxonomy\Entity\Vocabulary;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests mapping of metadata.
  *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 class MediaSourceAssetMapTest extends AcquiaDamKernelTestBase {
 
   /**
@@ -55,6 +60,7 @@ class MediaSourceAssetMapTest extends AcquiaDamKernelTestBase {
    *
    * @dataProvider metadataMappingData
    */
+  #[DataProvider('metadataMappingData')]
   public function testMetadataMapWithVersion(string $metadata_field_name, string $field_type, array $field_storage_settings, array $expected_value) {
     $this->drupalSetUpCurrentUser();
 
@@ -243,6 +249,7 @@ class MediaSourceAssetMapTest extends AcquiaDamKernelTestBase {
    *
    * @dataProvider metadataMappingEntityReferenceData
    */
+  #[DataProvider('metadataMappingEntityReferenceData')]
   public function testMetadataMapWithVersionEntityReference(
     string $metadata_field_name,
     string $vocabulary_id,
@@ -261,12 +268,12 @@ class MediaSourceAssetMapTest extends AcquiaDamKernelTestBase {
     $media_type = $this->createImageMediaType();
 
     // Create the vocabulary and the expected term.
-    $vocabulary = \Drupal\taxonomy\Entity\Vocabulary::create([
+    $vocabulary = Vocabulary::create([
       'vid' => $vocabulary_id,
       'name' => $vocabulary_id,
     ]);
     $vocabulary->save();
-    $term = \Drupal\taxonomy\Entity\Term::create([
+    $term = Term::create([
       'vid' => $vocabulary_id,
       'name' => $term_name,
     ]);
@@ -360,6 +367,7 @@ class MediaSourceAssetMapTest extends AcquiaDamKernelTestBase {
    *
    * @dataProvider metadataMappingGenericEntityReferenceData
    */
+  #[DataProvider('metadataMappingGenericEntityReferenceData')]
   public function testMetadataMapWithGenericEntityReference(
     string $metadata_field_name,
     array $field_storage_settings,
@@ -444,6 +452,7 @@ class MediaSourceAssetMapTest extends AcquiaDamKernelTestBase {
    * Data provider for generic entity reference metadata mapping tests.
    *
    * @return \Generator
+   *   The generator yielding test data.
    */
   public static function metadataMappingGenericEntityReferenceData(): \Generator {
     yield 'assettype entity_reference node' => [

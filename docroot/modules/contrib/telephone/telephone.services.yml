@@ -1,0 +1,10 @@
+services:
+  _defaults:
+    autoconfigure: true
+    autowire: true
+
+  telephone.formatter:
+    class: Drupal\telephone\Service\TelephoneFormatter
+
+  telephone.validator:
+    class: Drupal\telephone\Service\TelephoneValidator

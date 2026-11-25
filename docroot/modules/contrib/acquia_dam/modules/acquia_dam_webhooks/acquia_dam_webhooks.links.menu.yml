@@ -1,0 +1,7 @@
+acquia_dam_webhooks.configuration:
+  title: 'Webhooks'
+  description: 'Register and manage real-time webhook push events from Acquia DAM.'
+  route_name: acquia_dam_webhooks.configuration
+  menu_name: admin
+  parent: acquia_dam.config
+  weight: 5

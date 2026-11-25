@@ -2,6 +2,9 @@
 
 namespace Drupal\Tests\depcalc\Kernel;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\file\Entity\File;
 use Drupal\KernelTests\KernelTestBase;
@@ -16,6 +19,8 @@ use Symfony\Component\DependencyInjection\Reference;
  *
  * @package Drupal\Tests\depcalc\Kernel
  */
+#[Group('depcalc')]
+#[RunTestsInSeparateProcesses]
 class ClearCacheTest extends KernelTestBase {
 
   use DependencyHelperTrait;
@@ -50,6 +55,7 @@ class ClearCacheTest extends KernelTestBase {
     'image',
     'system',
     'field',
+    'filter',
     'text',
     'file',
   ];
@@ -57,12 +63,15 @@ class ClearCacheTest extends KernelTestBase {
   /**
    * {@inheritdoc}
    */
-  public function register(ContainerBuilder $container) {
+  public function register(ContainerBuilder $container): void {
     parent::register($container);
-    // Change container to database cache backends.
+    // Change container to database cache backends. Keep the memory bin
+    // backends so memory bins such as cache.memory stay memory backends.
     $container
       ->register('cache_factory', 'Drupal\Core\Cache\CacheFactory')
       ->addArgument(new Reference('settings'))
+      ->addArgument([])
+      ->addArgument('%memory_cache_default_bin_backends%')
       ->addMethodCall('setContainer', [new Reference('service_container')]);
   }
 
@@ -76,7 +85,6 @@ class ClearCacheTest extends KernelTestBase {
 
     $this->installSchema('file', ['file_usage']);
     $this->installSchema('comment', ['comment_entity_statistics']);
-    $this->installSchema('system', ['sequences']);
     $this->installEntitySchema('path_alias');
     $this->installEntitySchema('user');
     $this->installEntitySchema('node');
@@ -144,6 +152,7 @@ class ClearCacheTest extends KernelTestBase {
    *
    * @dataProvider entityDataProvider
    */
+  #[DataProvider('entityDataProvider')]
   public function testClearCache(string $entity_type, array $entities, array $expected_entities): void {
     foreach ($entities as $entity_values) {
       /**
@@ -184,16 +193,16 @@ class ClearCacheTest extends KernelTestBase {
     return [
       [
         'node',
-      [
         [
-          'type' => 'article',
-          'title' => 'A test article',
-          'field_body' => 'body content',
-          'field_tags' => [1],
-          'field_image' => 1,
-          'uid' => 1,
+          [
+            'type' => 'article',
+            'title' => 'A test article',
+            'field_body' => 'body content',
+            'field_tags' => [1],
+            'field_image' => 1,
+            'uid' => 1,
+          ],
         ],
-      ],
         [
           'ab09f838-e8f3-4d3e-957c-685c6c82d01f',
           '2d666602-74c0-4d83-a6ef-d181fd562291',

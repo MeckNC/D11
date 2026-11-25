@@ -41,6 +41,9 @@ class DepcalcCacheFactory implements CacheFactoryInterface {
 
   /**
    * {@inheritdoc}
+   *
+   * @return \Drupal\Core\Cache\CacheBackendInterface
+   *   The cache backend object associated with the specified bin.
    */
   public function get($bin) {
     $backend = $this->factory->get('depcalc');

@@ -68,6 +68,8 @@ final class MetadataSyncController implements ContainerInjectionInterface {
    *   The translation service.
    * @param \Drupal\Component\Datetime\TimeInterface $time
    *   Time Interface.
+   * @param \Symfony\Component\EventDispatcher\EventDispatcherInterface $event_dispatcher
+   *   The event dispatcher.
    */
   public function __construct(CacheTagsInvalidatorInterface $cache_tags_invalidator, MessengerInterface $messenger, TranslationInterface $translation, TimeInterface $time, EventDispatcherInterface $event_dispatcher) {
     $this->cacheTagsInvalidator = $cache_tags_invalidator;

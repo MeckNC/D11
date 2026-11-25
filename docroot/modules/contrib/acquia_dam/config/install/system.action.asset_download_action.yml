@@ -1,0 +1,10 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - acquia_dam
+id: asset_download_action
+label: 'Download asset'
+type: media
+plugin: asset_download_action
+configuration: {  }

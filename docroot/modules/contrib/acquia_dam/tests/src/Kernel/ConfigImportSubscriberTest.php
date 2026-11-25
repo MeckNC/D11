@@ -7,14 +7,18 @@ namespace Drupal\Tests\acquia_dam\Kernel;
 use Drupal\acquia_dam\AssetDownloader;
 use Drupal\acquia_dam\AssetRepository;
 use Drupal\Core\Config\MemoryStorage;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the ConfigImportSubscriber functionality.
  *
  * @coversDefaultClass \Drupal\acquia_dam\EventSubscriber\ConfigImportSubscriber
- * 
+ *
  * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 class ConfigImportSubscriberTest extends AcquiaDamKernelTestBase {
 
   /**

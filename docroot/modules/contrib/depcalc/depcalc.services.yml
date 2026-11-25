@@ -3,6 +3,14 @@ services:
     class: Drupal\depcalc\DependencyCalculator
     arguments: ['@event_dispatcher', '@depcalc.logger_channel']
 
+  Drupal\depcalc\Hook\EntityHooks:
+    class: Drupal\depcalc\Hook\EntityHooks
+    arguments: ['@event_dispatcher', '@cache.depcalc', '@cache_tags.invalidator']
+
+  Drupal\depcalc\Hook\RuntimeRequirementsHook:
+    class: Drupal\depcalc\Hook\RuntimeRequirementsHook
+    arguments: ['@settings']
+
   cache.depcalc:
     class: Drupal\Core\Cache\CacheBackendInterface
     tags:

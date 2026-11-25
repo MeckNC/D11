@@ -4,19 +4,25 @@ declare(strict_types=1);
 
 namespace Drupal\acquia_dam;
 
+use Drupal\acquia_dam\Entity\ImageAltTextField;
 use Drupal\acquia_dam\Entity\ManagedFileField;
 use Drupal\acquia_dam\Entity\ManagedImageField;
 use Drupal\acquia_dam\Entity\MediaSourceField;
 use Drupal\acquia_dam\Plugin\media\Source\Asset;
+use Drupal\Component\Utility\Unicode;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityFieldManagerInterface;
+use Drupal\Core\Entity\EntityStorageException;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\File\Exception\FileException;
+use Drupal\Core\File\Exception\InvalidStreamWrapperException;
+use Drupal\Core\File\FileExists;
 use Drupal\Core\File\FileSystemInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Utility\Token;
 use Drupal\file\FileInterface;
 use Drupal\file\FileRepositoryInterface;
+use Drupal\file\FileUsage\FileUsageInterface;
 use Drupal\media\MediaInterface;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\TransferException;
@@ -85,11 +91,25 @@ final class AssetFileEntityHelper {
   protected $fileRepository;
 
   /**
+   * The file usage service.
+   *
+   * @var \Drupal\file\FileUsage\FileUsageInterface
+   */
+  protected $fileUsage;
+
+  /**
    * The HTTP client.
    *
    * @var \GuzzleHttp\Client
    */
   protected $httpClient;
+
+  /**
+   * The image style helper service.
+   *
+   * @var \Drupal\acquia_dam\ImageStyleHelper
+   */
+  protected $imageStyleHelper;
 
   /**
    * AssetFileEntityHelper constructor.
@@ -108,8 +128,12 @@ final class AssetFileEntityHelper {
    *   This module's own dedicated logger service.
    * @param \Drupal\file\FileRepositoryInterface $fileRepository
    *   The file repository service.
+   * @param \Drupal\file\FileUsage\FileUsageInterface $fileUsage
+   *   The file usage service.
    * @param \GuzzleHttp\Client $client
    *   The HTTP client.
+   * @param \Drupal\acquia_dam\ImageStyleHelper $imageStyleHelper
+   *   The image style helper service.
    */
   public function __construct(
     EntityTypeManagerInterface $entityTypeManager,
@@ -119,7 +143,9 @@ final class AssetFileEntityHelper {
     Token $token,
     LoggerChannelInterface $loggerChannel,
     FileRepositoryInterface $fileRepository,
+    FileUsageInterface $fileUsage,
     Client $client,
+    ImageStyleHelper $imageStyleHelper,
   ) {
     $this->entityTypeManager = $entityTypeManager;
     $this->entityFieldManager = $entityFieldManager;
@@ -129,7 +155,9 @@ final class AssetFileEntityHelper {
     $this->token = $token;
     $this->loggerChannel = $loggerChannel;
     $this->fileRepository = $fileRepository;
+    $this->fileUsage = $fileUsage;
     $this->httpClient = $client;
+    $this->imageStyleHelper = $imageStyleHelper;
   }
 
   /**
@@ -158,27 +186,134 @@ final class AssetFileEntityHelper {
 
     $this->ensureAssetMetadata($media_entity, $asset_data, $asset_id);
 
-    if (!$redownload && !$this->shouldRedownloadAsset($media_entity, $asset_data)) {
-      $existing_file = $this->getExistingFile($media_entity, $source_plugin);
-      if ($existing_file) {
-        return $existing_file;
+    $file_entity = (!$redownload && !$this->shouldRedownloadAsset($media_entity, $asset_data))
+      ? $this->getExistingFile($media_entity, $source_plugin)
+      : NULL;
+
+    $is_new_file = FALSE;
+    if (!$file_entity) {
+      $file_content = $this->downloadAssetContent($asset_data, $asset_id);
+      if (!$file_content) {
+        return NULL;
+      }
+
+      $file_entity = $this->createOrUpdateFileEntity($media_entity, $source_plugin, $file_content);
+      if (!$file_entity) {
+        return NULL;
+      }
+
+      $is_new_file = TRUE;
+      $this->updateMediaEntityReference($media_entity, $source_plugin, $file_entity, $asset_data);
+    }
+
+    // Mirror before generating derivatives, so a fresh download's styles are
+    // built from the preserved crop rather than the site default.
+    if ($file_entity && $source_plugin->getDerivativeId() === 'image') {
+      $this->mirrorEmbedFocalPointOntoSync($media_entity);
+    }
+
+    if ($is_new_file && $file_entity) {
+      $this->handleImageDerivatives($source_plugin, $file_entity);
+    }
+
+    return $file_entity;
+  }
+
+  /**
+   * Copies the Embed mode focal point onto the downloaded file.
+   *
+   * Prevents focal_point from setting the file crop to the site default.
+   * Runs before the caller saves the media. No-ops when: no crop type,
+   * missing dimensions, no downloaded file, file crop already set by the
+   * editor, no Embed crops, or Embed styles disagree (logs a warning).
+   */
+  protected function mirrorEmbedFocalPointOntoSync(MediaInterface $media_entity): void {
+    $focal_point_settings = $this->configFactory->get('focal_point.settings');
+    $crop_type = (string) $focal_point_settings->get('crop_type');
+    if ($crop_type === '') {
+      return;
+    }
+
+    // Prefer the source metadata, but fall back to the downloaded file, since
+    // image_properties is often still empty right after a download and the
+    // mirror would otherwise silently no-op.
+    $dimensions = $this->imageStyleHelper->getImageDimensions($media_entity);
+    [$width, $height] = $dimensions ?? [0, 0];
+    $file = $this->imageStyleHelper->getDownloadedFile($media_entity);
+    if ((!$width || !$height) && $file) {
+      $file_dimensions = @getimagesize($file->getFileUri());
+      if ($file_dimensions) {
+        [$width, $height] = $file_dimensions;
+      }
+    }
+    if (!$width || !$height) {
+      return;
+    }
+
+    if ($file) {
+      $default_position = $this->imageStyleHelper->getDefaultPosition();
+      $crop_storage = $this->entityTypeManager->getStorage('crop');
+      $file_crop = $crop_storage->getCrop($file->getFileUri(), $crop_type);
+      if ($file_crop) {
+        $current = $file_crop->position();
+        $current_relative = $this->imageStyleHelper->absoluteToRelativeFile(
+          (int) $current['x'],
+          (int) $current['y'],
+          $width,
+          $height
+        );
+        $current_key = $current_relative['x'] . ',' . $current_relative['y'];
+        if ($current_key !== $default_position) {
+          return;
+        }
       }
     }
 
-    $file_content = $this->downloadAssetContent($asset_data, $asset_id);
-    if (!$file_content) {
-      return NULL;
+    // Mirror only when all Embed styles agree, avoiding a load-order winner.
+    $positions = [];
+    foreach ($this->imageStyleHelper->getCrops($media_entity) as $crop) {
+      if ($crop->bundle() !== $crop_type) {
+        continue;
+      }
+      $uri = (string) $crop->get('uri')->value;
+      if (!str_starts_with($uri, 'acquia-dam://styles/')) {
+        continue;
+      }
+      $position = $crop->position();
+      $relative = $this->imageStyleHelper->absoluteToRelativeEmbed(
+        (int) $position['x'],
+        (int) $position['y'],
+        $width,
+        $height
+      );
+      $key = $relative['x'] . ',' . $relative['y'];
+      $positions[$key] = [$relative['x'], $relative['y']];
     }
 
-    $file_entity = $this->createOrUpdateFileEntity($media_entity, $source_plugin, $file_content);
-    if (!$file_entity) {
-      return NULL;
+    if (!$positions) {
+      $this->loggerChannel->notice(
+        'Skipping focal point mirror for media @media_id: no Embed crop rows to copy from.',
+        ['@media_id' => $media_entity->id()]
+      );
     }
-
-    $this->updateMediaEntityReference($media_entity, $source_plugin, $file_entity, $asset_data);
-    $this->handleImageDerivatives($source_plugin, $file_entity);
-
-    return $file_entity;
+    elseif (count($positions) === 1) {
+      [$x, $y] = reset($positions);
+      $this->imageStyleHelper->setFocalPointOnFile(
+        (int) $x,
+        (int) $y,
+        $media_entity,
+        [$width, $height]
+      );
+    }
+    elseif (count($positions) > 1) {
+      $this->loggerChannel->warning(
+        'Skipping focal point mirror for media @media_id: Embed image styles disagree on the focal point position (@positions).',
+        [
+          '@media_id' => $media_entity->id(),
+          '@positions' => implode(', ', array_keys($positions)),
+        ]
+      );
+    }
   }
 
   /**
@@ -397,10 +532,10 @@ final class AssetFileEntityHelper {
           @unlink($file_info->getPathname());
         }
       }
-    } catch (\UnexpectedValueException $e) {
+    }
+    catch (\UnexpectedValueException $e) {
       $this->loggerChannel->warning(
-        'Directory @directory was deleted during cleanup iteration. Error: @message',
-        [
+        'Directory @directory was deleted during cleanup iteration. Error: @message', [
           '@directory' => $directory,
           '@message' => $e->getMessage(),
         ]
@@ -426,23 +561,248 @@ final class AssetFileEntityHelper {
   }
 
   /**
+   * Creates or updates the local thumbnail file for a media entity.
+   *
+   * Mirrors createOrUpdateFileEntity() for the media's base 'thumbnail' field.
+   * When the media already references a thumbnail inside the given asset
+   * directory the same File entity is updated and re-pointed in place (so the
+   * fid stays stable and historical Drupal revisions keep working); otherwise
+   * a fresh File entity is created. The directory is cleaned of stale files
+   * and image-style derivatives are flushed afterwards.
+   *
+   * @param \Drupal\media\MediaInterface $media_entity
+   *   The media entity.
+   * @param string $directory
+   *   The asset thumbnail directory URI.
+   * @param string $target_uri
+   *   The URI the thumbnail should be stored at.
+   * @param string $content
+   *   The downloaded thumbnail bytes.
+   *
+   * @return \Drupal\file\FileInterface|null
+   *   The thumbnail file entity, or NULL on failure.
+   */
+  public function createOrUpdateThumbnailFile(MediaInterface $media_entity, string $directory, string $target_uri, string $content): ?FileInterface {
+    if (!$this->fileSystem->prepareDirectory($directory, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS)) {
+      $this->loggerChannel->warning('Unable to prepare @directory thumbnail directory.', [
+        '@directory' => $directory,
+      ]);
+      return NULL;
+    }
+
+    $existing_file = $this->getExistingThumbnailFileEntity($media_entity, $directory);
+    if ($existing_file instanceof FileInterface) {
+      $file_entity = $this->updateExistingThumbnailFile($existing_file, $target_uri, $content);
+    }
+    else {
+      $file_entity = $this->createNewThumbnailFile($content, $target_uri);
+    }
+
+    if (!$file_entity instanceof FileInterface) {
+      return NULL;
+    }
+
+    // Remove files left over from a previous naming scheme (or earlier
+    // versions) without touching files that are still referenced elsewhere.
+    $this->cleanThumbnailDirectory($directory, $file_entity->id());
+
+    // The thumbnail is an image regardless of the DAM media type, so cached
+    // image-style derivatives must be regenerated with the new bytes.
+    $this->clearFileDerivatives($file_entity);
+
+    return $file_entity;
+  }
+
+  /**
+   * Returns the thumbnail File entity the media currently references.
+   *
+   * Only thumbnails the module owns (i.e. located inside the given asset
+   * directory) are eligible for an in-place update. The default media icon,
+   * which is shared by every media item, must never be re-pointed or deleted.
+   *
+   * @param \Drupal\media\MediaInterface $media_entity
+   *   The media entity.
+   * @param string $directory
+   *   The asset thumbnail directory URI.
+   *
+   * @return \Drupal\file\FileInterface|null
+   *   The existing thumbnail file entity, or NULL when the media does not yet
+   *   reference a thumbnail in the asset directory.
+   */
+  protected function getExistingThumbnailFileEntity(MediaInterface $media_entity, string $directory): ?FileInterface {
+    $field_items = $media_entity->get('thumbnail');
+    if ($field_items->isEmpty() || !($file_entity = $field_items->first()->entity) instanceof FileInterface) {
+      return NULL;
+    }
+
+    $uri = $file_entity->getFileUri();
+    if (!is_string($uri) || !str_starts_with($uri, $directory . '/')) {
+      return NULL;
+    }
+
+    return $file_entity;
+  }
+
+  /**
+   * Updates an existing thumbnail File entity with fresh content.
+   *
+   * Writes the new bytes to the target URI and re-points the same File entity
+   * (same fid) so Drupal media fields and their references keep working when
+   * the DAM asset is renamed between versions.
+   *
+   * @param \Drupal\file\FileInterface $file_entity
+   *   The existing thumbnail file entity.
+   * @param string $target_uri
+   *   The URI the thumbnail should be stored at.
+   * @param string $content
+   *   The downloaded thumbnail bytes.
+   *
+   * @return \Drupal\file\FileInterface|null
+   *   The updated thumbnail file entity, or NULL on failure.
+   */
+  protected function updateExistingThumbnailFile(FileInterface $file_entity, string $target_uri, string $content): ?FileInterface {
+    if (file_put_contents($this->fileSystem->realpath($target_uri), (string) $content) === FALSE) {
+      $this->loggerChannel->warning('Unable to write thumbnail data to @file_path location.', [
+        '@file_path' => $target_uri,
+      ]);
+      return NULL;
+    }
+
+    $file_entity->setFileUri($target_uri);
+    $file_entity->setFilename(basename($target_uri));
+    $file_entity->save();
+
+    return $file_entity;
+  }
+
+  /**
+   * Creates a new thumbnail File entity from the given content.
+   *
+   * @param string $content
+   *   The downloaded thumbnail bytes.
+   * @param string $target_uri
+   *   The URI the thumbnail should be stored at.
+   *
+   * @return \Drupal\file\FileInterface|null
+   *   The new thumbnail file entity, or NULL on failure.
+   */
+  protected function createNewThumbnailFile(string $content, string $target_uri): ?FileInterface {
+    // w.r.t CR - https://www.drupal.org/node/3426517
+    if (version_compare(\Drupal::VERSION, '10.3.0', '>=')) {
+      $file_exists = FileExists::Replace;
+    }
+    else {
+      // @phpstan-ignore-next-line
+      $file_exists = FileSystemInterface::EXISTS_REPLACE;
+    }
+
+    try {
+      $this->fileRepository->writeData((string) $content, $target_uri, $file_exists);
+    }
+    catch (FileException | EntityStorageException | InvalidStreamWrapperException $e) {
+      $this->loggerChannel->error(sprintf(
+        'Unable to create thumbnail file at %s: %s %s',
+        $target_uri,
+        get_class($e),
+        $e->getMessage()
+      ));
+      return NULL;
+    }
+
+    $file_entity = $this->fileRepository->loadByUri($target_uri);
+    if (!$file_entity instanceof FileInterface) {
+      $this->loggerChannel->warning('Unable to load the newly created thumbnail at @file_path location.', [
+        '@file_path' => $target_uri,
+      ]);
+      return NULL;
+    }
+
+    return $file_entity;
+  }
+
+  /**
+   * Removes stale files from an asset's thumbnail directory.
+   *
+   * Deletes unmanaged and unreferenced files that are not the current
+   * thumbnail. Managed files that are still referenced elsewhere are kept so
+   * those media are never left with a dangling thumbnail reference.
+   *
+   * @param string $directory
+   *   The asset thumbnail directory URI.
+   * @param string $keep_file_id
+   *   The ID of the file entity currently in use.
+   */
+  public function cleanThumbnailDirectory(string $directory, string $keep_file_id): void {
+    try {
+      $iterator = new \FilesystemIterator($directory, \FilesystemIterator::SKIP_DOTS);
+    }
+    catch (\UnexpectedValueException $e) {
+      // Directory does not exist (or vanished) - nothing to clean.
+      return;
+    }
+
+    foreach ($iterator as $file_info) {
+      if (!$file_info->isFile() && !$file_info->isLink()) {
+        continue;
+      }
+
+      $uri = $directory . '/' . $file_info->getFilename();
+
+      $file_entity = $this->fileRepository->loadByUri($uri);
+      if ($file_entity instanceof FileInterface) {
+        // Never delete a managed file that is still referenced, otherwise the
+        // referencing media would be left with a dangling thumbnail.
+        if ($file_entity->id() === $keep_file_id || !empty($this->fileUsage->listUsage($file_entity))) {
+          continue;
+        }
+        $file_entity->delete();
+        continue;
+      }
+
+      try {
+        $this->fileSystem->delete($uri);
+      }
+      catch (FileException $e) {
+        $this->loggerChannel->error(sprintf(
+          'Unable to delete orphaned thumbnail file at %s: %s %s',
+          $uri,
+          get_class($e),
+          $e->getMessage()
+        ));
+      }
+    }
+  }
+
+  /**
    * Updates the media entity with file reference and metadata.
    */
   protected function updateMediaEntityReference(MediaInterface $media_entity, Asset $source_plugin, FileInterface $file_entity, array $asset_data): void {
     $field_name = $this->getFieldName($source_plugin);
     $values = ['target_id' => $file_entity->id()];
 
-    $asset_description = $this->getAssetDescription($asset_data, $source_plugin, $media_entity);
-
     switch ($field_name) {
       case ManagedFileField::MANAGED_FILE_FIELD_NAME:
         $values['display'] = 0;
-        $values['description'] = $asset_description;
+        $values['description'] = $this->getMappedDescription($asset_data, $source_plugin, $media_entity);
         break;
 
       case ManagedImageField::MANAGED_IMAGE_FIELD_NAME:
-        $values['alt'] = $asset_description;
-        $values['title'] = $asset_description;
+        // Core's image field limits alt/title column lengths (see the
+        // ManagedImageField constants). DAM descriptions can exceed these,
+        // which previously caused SQLSTATE[22001] "Data too long" failures.
+        //
+        // alt: sourced from whatever the media type maps to acquia_dam_alt_text
+        // (the single source of truth). Left empty when nothing is mapped or
+        // the mapped value is empty; the filename-without-extension fallback is
+        // applied at render by ImageAltTextField::getAltText() (see #3582217).
+        // title: the media name (mapped from the DAM filename), for the tooltip
+        // attribute — not a duplicate of the long description.
+        // Values are truncated (word-safe) to their column limits defensively.
+        $alt = $this->getMappedAltText($asset_data, $media_entity);
+        if ($alt !== '') {
+          $values['alt'] = Unicode::truncate($alt, ManagedImageField::ALT_MAX_LENGTH, TRUE);
+        }
+        $values['title'] = Unicode::truncate((string) $media_entity->getName(), ManagedImageField::TITLE_MAX_LENGTH, TRUE);
         $values['width'] = (int) $asset_data['file_properties']['image_properties']['width'] ?: NULL;
         $values['height'] = (int) $asset_data['file_properties']['image_properties']['height'] ?: NULL;
         break;
@@ -458,14 +818,74 @@ final class AssetFileEntityHelper {
   }
 
   /**
-   * Gets the asset description from metadata or filename.
+   * Gets the description for a downloaded (non-image) managed file.
+   *
+   * Resolution order:
+   * 1. The DAM attribute the media type maps to the file description
+   *    (ManagedFileField::DESCRIPTION_MAP_KEY), when download & sync is on.
+   * 2. The DAM 'description' metadata attribute (preserves the behaviour that
+   *    existed before mapping was configurable, so existing sites are
+   *    unaffected).
+   * 3. The filename, with its extension.
+   *
+   * @param array $asset_data
+   *   The DAM asset data.
+   * @param \Drupal\acquia_dam\Plugin\media\Source\Asset $source_plugin
+   *   The media source plugin.
+   * @param \Drupal\media\MediaInterface $media_entity
+   *   The media entity.
+   *
+   * @return string
+   *   The file description.
    */
-  protected function getAssetDescription(array $asset_data, Asset $source_plugin, MediaInterface $media_entity): string {
-    if (!empty($asset_data['metadata']['fields']['description'])) {
-      return reset($asset_data['metadata']['fields']['description']);
+  protected function getMappedDescription(array $asset_data, Asset $source_plugin, MediaInterface $media_entity): string {
+    $mapped_attribute = array_search(
+      ManagedFileField::DESCRIPTION_MAP_KEY,
+      $media_entity->bundle->entity->getFieldMap(),
+      TRUE
+    );
+    if ($mapped_attribute !== FALSE && !empty($asset_data['metadata']['fields'][$mapped_attribute])) {
+      return (string) reset($asset_data['metadata']['fields'][$mapped_attribute]);
     }
+    if (!empty($asset_data['metadata']['fields']['description'])) {
+      return (string) reset($asset_data['metadata']['fields']['description']);
+    }
+    // Fallback: filename with extension.
+    return (string) $source_plugin->getMetadata($media_entity, 'filename');
+  }
 
-    return $source_plugin->getMetadata($media_entity, 'filename');
+  /**
+   * Gets the DAM metadata value the media type maps to the alt-text field.
+   *
+   * The value stored for the managed image alt / managed file description is
+   * whatever the media type's field map points at acquia_dam_alt_text — the
+   * single source of truth for alt text. It is recomputed from the field map
+   * here (rather than read from the acquia_dam_alt_text field) because during
+   * sync the download runs before that field is refreshed.
+   *
+   * Returns '' when nothing is mapped to acquia_dam_alt_text or the mapped DAM
+   * attribute is empty. The filename-without-extension fallback is applied at
+   * render by \Drupal\acquia_dam\Entity\ImageAltTextField::getAltText() and is
+   * never persisted here (issue #3582217).
+   *
+   * @param array $asset_data
+   *   The DAM asset data.
+   * @param \Drupal\media\MediaInterface $media_entity
+   *   The media entity.
+   *
+   * @return string
+   *   The mapped alt text, or '' when unavailable.
+   */
+  protected function getMappedAltText(array $asset_data, MediaInterface $media_entity): string {
+    $alt_attribute = array_search(
+      ImageAltTextField::IMAGE_ALT_TEXT_FIELD_NAME,
+      $media_entity->bundle->entity->getFieldMap(),
+      TRUE
+    );
+    if ($alt_attribute !== FALSE && !empty($asset_data['metadata']['fields'][$alt_attribute])) {
+      return (string) reset($asset_data['metadata']['fields'][$alt_attribute]);
+    }
+    return '';
   }
 
   /**

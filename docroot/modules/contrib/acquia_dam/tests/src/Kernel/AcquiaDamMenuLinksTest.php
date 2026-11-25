@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\acquia_dam\Kernel;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+
 /**
  * Tests Acquia DAM admin menu links.
  *
- * @group acquia_dam
+ * @group acquia_dam_kernel
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class AcquiaDamMenuLinksTest extends AcquiaDamKernelTestBase {
 
   /**

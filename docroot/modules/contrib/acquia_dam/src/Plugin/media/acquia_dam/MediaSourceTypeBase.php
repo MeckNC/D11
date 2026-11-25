@@ -72,7 +72,7 @@ abstract class MediaSourceTypeBase extends PluginBase implements MediaSourceType
       'third_party_settings' => [],
       'region' => 'content',
       'weight' => 0,
-    ]
+    ],
   ];
 
   /**
@@ -127,8 +127,7 @@ abstract class MediaSourceTypeBase extends PluginBase implements MediaSourceType
   /**
    * {@inheritdoc}
    */
-  public function getFormatter($managed_field_name): array
-  {
+  public function getFormatter(string $managed_field_name): array {
     if (isset($this->assetFieldFormatterConfiguration[$managed_field_name])) {
       return $this->assetFieldFormatterConfiguration[$managed_field_name];
     }
@@ -148,7 +147,7 @@ abstract class MediaSourceTypeBase extends PluginBase implements MediaSourceType
    * @param array $active_field
    *   Settings for the (newly) active field.
    *
-   * @return Config|EntityViewDisplay
+   * @return \Drupal\Core\Config\Config|EntityViewDisplay
    *   This method can be used for both Config objects and Entity View Displays.
    */
   public function swapAssetFields(Config|EntityViewDisplay $view_display, string $existing_field_name, string $active_field_name, array $active_field): Config|EntityViewDisplay {
@@ -170,7 +169,7 @@ abstract class MediaSourceTypeBase extends PluginBase implements MediaSourceType
 
     // Update view display configuration.
     $view_display->set('content', $content_region);
-    $hidden_region[$existing_field_name] = true;
+    $hidden_region[$existing_field_name] = TRUE;
     unset($hidden_region[$active_field_name]);
     $view_display->set('hidden', $hidden_region);
 
@@ -183,11 +182,11 @@ abstract class MediaSourceTypeBase extends PluginBase implements MediaSourceType
    * @param array $content_region
    *   The content region.
    * @param string $existing_field_name
-   *    Existing field to disable in the display.
+   *   Existing field to disable in the display.
    * @param string $active_field_name
-   *    Name of the (newly) active field.
+   *   Name of the (newly) active field.
    * @param array $active_field
-   *    Settings for the (newly) active field.
+   *   Settings for the (newly) active field.
    *
    * @return array
    *   Return the active field data.

@@ -2,10 +2,15 @@
 
 namespace Drupal\acquia_dam;
 
+use Drupal\acquia_dam\Entity\ManagedImageField;
+use Drupal\acquia_dam\Entity\MediaSourceField;
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\crop\CropInterface;
+use Drupal\file\FileInterface;
+use Drupal\focal_point\FocalPointEffectBase;
 use Drupal\image\Entity\ImageStyle;
 use Drupal\media\MediaInterface;
 
@@ -41,6 +46,13 @@ class ImageStyleHelper {
   protected $cache;
 
   /**
+   * Module handler service.
+   *
+   * @var \Drupal\Core\Extension\ModuleHandlerInterface
+   */
+  protected $moduleHandler;
+
+  /**
    * ImageStyleHelper constructor.
    *
    * @param \Drupal\Core\Config\ConfigFactoryInterface $configFactory
@@ -49,11 +61,14 @@ class ImageStyleHelper {
    *   Entity type manager.
    * @param \Drupal\Core\Cache\CacheBackendInterface $cache
    *   Cache backend service.
+   * @param \Drupal\Core\Extension\ModuleHandlerInterface $module_handler
+   *   Module handler.
    */
-  public function __construct(ConfigFactoryInterface $configFactory, EntityTypeManagerInterface $entityTypeManager, CacheBackendInterface $cache) {
+  public function __construct(ConfigFactoryInterface $configFactory, EntityTypeManagerInterface $entityTypeManager, CacheBackendInterface $cache, ModuleHandlerInterface $module_handler) {
     $this->acquiaDamSettings = $configFactory;
     $this->entityTypeManager = $entityTypeManager;
     $this->cache = $cache;
+    $this->moduleHandler = $module_handler;
   }
 
   /**
@@ -197,11 +212,8 @@ class ImageStyleHelper {
       'entity_id' => $media->id(),
     ]);
 
-    $this->relativeToAbsolute(
-      $x,
-      $y,
-      $image_properties['width'],
-      $image_properties['height'],
+    $this->applyAbsoluteToCrop(
+      $this->relativeToAbsoluteEmbed($x, $y, $image_properties['width'], $image_properties['height']),
       $crop
     );
   }
@@ -227,11 +239,8 @@ class ImageStyleHelper {
     if ($crop = $this->entityTypeManager->getStorage('crop')->load($crop_id)) {
       $image_properties = $media->getSource()->getMetadata($media, 'image_properties');
 
-      $this->relativeToAbsolute(
-        $x,
-        $y,
-        $image_properties['width'],
-        $image_properties['height'],
+      $this->applyAbsoluteToCrop(
+        $this->relativeToAbsoluteEmbed($x, $y, $image_properties['width'], $image_properties['height']),
         $crop
       );
     }
@@ -263,6 +272,285 @@ class ImageStyleHelper {
   }
 
   /**
+   * Mirrors an Embed mode focal point onto the Download and sync file crop.
+   *
+   * @param int $x
+   *   Relative horizontal focal point.
+   * @param int $y
+   *   Relative vertical focal point.
+   * @param \Drupal\media\MediaInterface $media
+   *   The media entity to write the file crop on.
+   * @param int[]|null $dimensions
+   *   Optional [width, height] to use instead of the source metadata, for
+   *   callers that already resolved them (image_properties is often still
+   *   empty right after a download).
+   */
+  public function setFocalPointOnFile(int $x, int $y, MediaInterface $media, ?array $dimensions = NULL): void {
+    $file = $this->getDownloadedFile($media);
+    [$width, $height] = $dimensions ?? $this->getImageDimensions($media) ?? [0, 0];
+    $crop_type = (string) $this->acquiaDamSettings->get('focal_point.settings')->get('crop_type');
+    if (!$file || !$width || !$height || $crop_type === '') {
+      return;
+    }
+
+    $storage = $this->entityTypeManager->getStorage('crop');
+    $crop = $storage->getCrop($file->getFileUri(), $crop_type) ?: $storage->create([
+      'type' => $crop_type,
+      'uri' => $file->getFileUri(),
+      'entity_type' => 'file',
+      'entity_id' => $file->id(),
+    ]);
+
+    // File crops live in true (unclamped) pixel space.
+    $this->applyAbsoluteToCrop($this->relativeToAbsoluteFile($x, $y, $width, $height), $crop);
+  }
+
+  /**
+   * Mirrors the Download and sync focal point onto every Embed style.
+   *
+   * Also flushes each changed style against the ".png" source URI, so the
+   * change takes effect without a separate media save.
+   *
+   * @param \Drupal\media\MediaInterface $media
+   *   The media entity to mirror.
+   * @param bool $force
+   *   When TRUE, re-flush every focal point Embed style even when in sync.
+   *
+   * @return bool
+   *   TRUE when at least one Embed crop was written, or a style was flushed
+   *   while in sync. Core's flush() is a no-op when no derivative exists, so
+   *   the forced case reports the attempt, not a deletion.
+   */
+  public function mirrorSyncFocalPointOntoEmbed(MediaInterface $media, bool $force = FALSE): bool {
+    $file = $this->getDownloadedFile($media);
+    [$width, $height] = $this->getImageDimensions($media) ?? [0, 0];
+    $crop_type = (string) $this->acquiaDamSettings->get('focal_point.settings')->get('crop_type');
+    $storage = $this->entityTypeManager->getStorage('crop');
+    $file_crop = $file && $crop_type !== '' ? $storage->getCrop($file->getFileUri(), $crop_type) : NULL;
+    if (!$file_crop || !$width || !$height) {
+      return FALSE;
+    }
+
+    $position = $file_crop->position();
+    $relative = $this->absoluteToRelativeFile((int) $position['x'], (int) $position['y'], $width, $height);
+    $source_field = $media->get(MediaSourceField::SOURCE_FIELD_NAME);
+    $asset_id = $source_field->asset_id;
+    $version_id = $source_field->version_id;
+
+    $changed = FALSE;
+    foreach ($this->getAllowedImageStyles() as $image_style) {
+      $style_id = $image_style->id();
+      if ($this->getCropTypeOfFocalPointEffect($style_id) !== $crop_type) {
+        continue;
+      }
+      $existing_crop = $this->getCropEntityByPossibleUris($this->buildUriForCrop($asset_id, $version_id, $style_id), $crop_type);
+      if ($existing_crop) {
+        // Already in sync (compared in embed space): only re-flush when forced.
+        $existing_position = $existing_crop->position();
+        $existing_relative = $this->absoluteToRelativeEmbed((int) $existing_position['x'], (int) $existing_position['y'], $width, $height);
+        if ($existing_relative['x'] === $relative['x'] && $existing_relative['y'] === $relative['y']) {
+          if ($force && $this->flushEmbedStyle($style_id, $asset_id, $version_id)) {
+            $changed = TRUE;
+          }
+          continue;
+        }
+        $this->updateCrop($relative['x'], $relative['y'], $media, (int) $existing_crop->id());
+        $changed = TRUE;
+      }
+      else {
+        $this->saveCropEntity($relative['x'], $relative['y'], $media, $style_id);
+        $changed = TRUE;
+      }
+      // A written crop is a change even when no derivative existed to flush;
+      // only the flush result is conditional.
+      $this->flushEmbedStyle($style_id, $asset_id, $version_id);
+    }
+
+    return $changed;
+  }
+
+  /**
+   * Flushes an Embed style's derivatives against its candidate source URIs.
+   *
+   * The same URI variants used to look the crop up are flushed, so a crop
+   * stored under a legacy URI shape is not left with a stale derivative.
+   * ImageStyle::flush() takes the original image path, so the derivative URI
+   * itself is never passed: core rebuilds the derivative path from its
+   * argument, so a derivative would be re-prefixed and match nothing.
+   *
+   * @param string $style_id
+   *   The image style ID.
+   * @param string $asset_id
+   *   The DAM asset ID.
+   * @param string $version_id
+   *   The DAM asset version ID.
+   *
+   * @return bool
+   *   TRUE when the style was flushed. Core's flush() is a no-op when no
+   *   derivative exists yet, so this reports the attempt, not a deletion; the
+   *   caller treats a flush as a change worth invalidating caches for.
+   */
+  private function flushEmbedStyle(string $style_id, string $asset_id, string $version_id): bool {
+    if (!$asset_id || !$version_id) {
+      return FALSE;
+    }
+    $image_style = $this->entityTypeManager->getStorage('image_style')->load($style_id);
+    if (!$image_style) {
+      return FALSE;
+    }
+
+    $derivative_uri = $image_style->buildUri("acquia-dam://$asset_id/$version_id.png");
+    // Only the source forms are valid flush inputs. ImageStyle::flush() prepends
+    // the derivative prefix, so passing an existing derivative URI would build a
+    // nested, non-existent path. Filter on the derivative marker instead of
+    // relying on candidate ordering.
+    $candidates = array_filter(
+      EmbedCodeUrlBuilder::getCropSourceUris($derivative_uri),
+      static fn (string $candidate): bool => !str_contains($candidate, '://styles/')
+    );
+
+    // No file_exists() probe here: that resolves the acquia-dam:// wrapper and
+    // costs a live Acquia DAM (Widen) request per candidate.
+    foreach ($candidates as $source_uri) {
+      $image_style->flush($source_uri);
+    }
+
+    return TRUE;
+  }
+
+  /**
+   * Finds an embed crop row across the URI forms it may be stored under.
+   *
+   * Legacy rows can be keyed to the bare source URI or its .png form
+   * instead of the derivative URI, so all candidates are checked to avoid
+   * creating duplicates.
+   *
+   * @param string $uri
+   *   The derivative image URI.
+   * @param string $crop_type
+   *   The crop type to look up.
+   *
+   * @return \Drupal\crop\CropInterface|null
+   *   The crop entity, or NULL when no known URI form has a matching row.
+   */
+  private function getCropEntityByPossibleUris(string $uri, string $crop_type): ?CropInterface {
+    if ($uri === '') {
+      return NULL;
+    }
+    $storage = $this->entityTypeManager->getStorage('crop');
+    foreach (EmbedCodeUrlBuilder::getCropSourceUris($uri) as $candidate) {
+      $crop = $storage->getCrop($candidate, $crop_type);
+      if ($crop) {
+        return $crop;
+      }
+    }
+    return NULL;
+  }
+
+  /**
+   * Gets the media's downloaded file for Download and sync mode, if any.
+   */
+  public function getDownloadedFile(MediaInterface $media): ?FileInterface {
+    if (!$media->hasField(ManagedImageField::MANAGED_IMAGE_FIELD_NAME)) {
+      return NULL;
+    }
+    $managed_image = $media->get(ManagedImageField::MANAGED_IMAGE_FIELD_NAME)->first();
+    return $managed_image && !$managed_image->isEmpty() ? $managed_image->entity : NULL;
+  }
+
+  /**
+   * Gets the media's validated source image [width, height], or NULL.
+   */
+  public function getImageDimensions(MediaInterface $media): ?array {
+    $image_properties = $media->getSource()->getMetadata($media, 'image_properties');
+    if (empty($image_properties['width']) || empty($image_properties['height'])) {
+      return NULL;
+    }
+    return [(float) $image_properties['width'], (float) $image_properties['height']];
+  }
+
+  /**
+   * Converts relative (%) to absolute pixels in the 2048-clamped Embed space.
+   *
+   * Widen never receives images larger than 2048px, so embed crop positions
+   * use the clamped size, not true pixels. Use relativeToAbsoluteFile()/
+   * absoluteToRelativeFile() for Download and sync file crops.
+   *
+   * @param int $x
+   *   Relative x position.
+   * @param int $y
+   *   Relative y position.
+   * @param float $width
+   *   Image width.
+   * @param float $height
+   *   Image height.
+   *
+   * @return int[]
+   *   Array with 'x' and 'y' keys where values are absolute pixel positions.
+   */
+  public function relativeToAbsoluteEmbed(int $x, int $y, float $width, float $height): array {
+    [$width, $height] = $this->handleLargeImages($width, $height);
+
+    // Convert the JS relative position to absolute crop coordinates.
+    return [
+      'x' => (int) round(($x / 100.0) * $width),
+      'y' => (int) round(($y / 100.0) * $height),
+    ];
+  }
+
+  /**
+   * Sets a crop's position and persists it.
+   *
+   * Compute the absolute position with the relativeToAbsolute*() helper that
+   * matches the crop's URI space (acquia-dam:// vs a local file URI), then
+   * apply and save it here.
+   *
+   * @param int[] $absolute
+   *   Array with 'x' and 'y' keys, in the same pixel space the crop itself
+   *   is keyed to.
+   * @param \Drupal\crop\CropInterface $crop
+   *   Crop instance.
+   *
+   * @return \Drupal\crop\CropInterface
+   *   Crop instance after position is set and saved.
+   *
+   * @throws \Drupal\Core\Entity\EntityStorageException
+   */
+  public function applyAbsoluteToCrop(array $absolute, CropInterface $crop): CropInterface {
+    $crop->setPosition($absolute['x'], $absolute['y']);
+    $crop->save();
+    return $crop;
+  }
+
+  /**
+   * Converts absolute pixels to relative (%) in the Embed side's clamped space.
+   *
+   * See relativeToAbsoluteEmbed() for why this differs from the file-crop
+   * variant.
+   *
+   * @param int $x
+   *   Relative x position.
+   * @param int $y
+   *   Relative y position.
+   * @param float $width
+   *   Image width.
+   * @param float $height
+   *   Image height.
+   *
+   * @return int[]
+   *   Array with 'x' and 'y' keys where values are relative position values.
+   */
+  public function absoluteToRelativeEmbed(int $x, int $y, float $width, float $height): array {
+    // Apply the same clamp as relativeToAbsoluteEmbed() so the two invert.
+    [$width, $height] = $this->handleLargeImages($width, $height);
+
+    return [
+      'x' => $width ? (int) round($x / $width * 100) : 0,
+      'y' => $height ? (int) round($y / $height * 100) : 0,
+    ];
+  }
+
+  /**
    * Calculates absolute coordinates of position and updates crop instance.
    *
    * @param int $x
@@ -280,26 +568,27 @@ class ImageStyleHelper {
    *   Crop instance after position is set and saved.
    *
    * @throws \Drupal\Core\Entity\EntityStorageException
+   *
+   * @deprecated in acquia_dam:1.1.19 and is removed from acquia_dam:2.0.0. Use
+   *   ImageStyleHelper::applyAbsoluteToCrop() together with
+   *   ImageStyleHelper::relativeToAbsoluteEmbed() instead.
+   * @see https://www.drupal.org/project/acquia_dam/issues/3620012
    */
   public function relativeToAbsolute(int $x, int $y, float $width, float $height, CropInterface $crop): CropInterface {
-    [$width, $height] = $this->handleLargeImages($width, $height);
-
-    // Focal point JS provides relative location while crop entity
-    // expects exact coordinate on the original image. Let's convert.
-    $x = (int) round(($x / 100.0) * $width);
-    $y = (int) round(($y / 100.0) * $height);
-    $crop->setPosition($x, $y);
-    $crop->save();
-    return $crop;
+    @trigger_error('ImageStyleHelper::relativeToAbsolute() is deprecated in acquia_dam:1.1.19 and is removed from acquia_dam:2.0.0. Use ImageStyleHelper::applyAbsoluteToCrop() together with ImageStyleHelper::relativeToAbsoluteEmbed() instead. See https://www.drupal.org/project/acquia_dam/issues/3620012', E_USER_DEPRECATED);
+    return $this->applyAbsoluteToCrop(
+      $this->relativeToAbsoluteEmbed($x, $y, $width, $height),
+      $crop
+    );
   }
 
   /**
-   * Calculates absolute coordinates of position and updates crop instance.
+   * Calculates relative coordinates of a position.
    *
    * @param int $x
-   *   Relative x position.
+   *   Absolute x position.
    * @param int $y
-   *   Relative y position.
+   *   Absolute y position.
    * @param float $width
    *   Image width.
    * @param float $height
@@ -307,13 +596,61 @@ class ImageStyleHelper {
    *
    * @return int[]
    *   Array with 'x' and 'y' keys where values are relative position values.
+   *
+   * @deprecated in acquia_dam:1.1.19 and is removed from acquia_dam:2.0.0. Use
+   *   ImageStyleHelper::absoluteToRelativeEmbed() instead.
+   * @see https://www.drupal.org/project/acquia_dam/issues/3620012
    */
   public function absoluteToRelative(int $x, int $y, float $width, float $height): array {
-    // Since for calculating the absolute position in relativeToAbsolute we use
-    // DAM friendly width and height values, we have to call this here as well
-    // to get those correctly.
-    [$width, $height] = $this->handleLargeImages($width, $height);
+    @trigger_error('ImageStyleHelper::absoluteToRelative() is deprecated in acquia_dam:1.1.19 and is removed from acquia_dam:2.0.0. Use ImageStyleHelper::absoluteToRelativeEmbed() instead. See https://www.drupal.org/project/acquia_dam/issues/3620012', E_USER_DEPRECATED);
+    return $this->absoluteToRelativeEmbed($x, $y, $width, $height);
+  }
 
+  /**
+   * Converts relative (%) to absolute pixels in true, unclamped space.
+   *
+   * File crops are rendered by focal_point directly, which applies no 2048px
+   * cap, so their positions must use the image's true dimensions. Do not use
+   * the Embed variants here; they would silently clamp.
+   *
+   * @param int $x
+   *   Relative x position.
+   * @param int $y
+   *   Relative y position.
+   * @param float $width
+   *   True image width.
+   * @param float $height
+   *   True image height.
+   *
+   * @return int[]
+   *   Array with 'x' and 'y' keys where values are absolute pixel positions.
+   */
+  public function relativeToAbsoluteFile(int $x, int $y, float $width, float $height): array {
+    return [
+      'x' => (int) round($x / 100.0 * $width),
+      'y' => (int) round($y / 100.0 * $height),
+    ];
+  }
+
+  /**
+   * Converts absolute pixels to relative (%) in true, unclamped space.
+   *
+   * See relativeToAbsoluteFile() for why this differs from the embed-crop
+   * variant.
+   *
+   * @param int $x
+   *   Absolute x position, in true pixels.
+   * @param int $y
+   *   Absolute y position, in true pixels.
+   * @param float $width
+   *   True image width.
+   * @param float $height
+   *   True image height.
+   *
+   * @return int[]
+   *   Array with 'x' and 'y' keys where values are relative position values.
+   */
+  public function absoluteToRelativeFile(int $x, int $y, float $width, float $height): array {
     return [
       'x' => $width ? (int) round($x / $width * 100) : 0,
       'y' => $height ? (int) round($y / $height * 100) : 0,
@@ -344,32 +681,49 @@ class ImageStyleHelper {
   }
 
   /**
-   * Checks if the given image style has focal point crop effect.
+   * Returns the crop type used by the focal point effect of a style.
+   *
+   * Detects every effect plugin provided by focal_point (focal_point_crop,
+   * focal_point_scale_and_crop, focal_point_crop_by_width and any future
+   * subclass), mirroring the detection in focal_point's own
+   * FocalPointPreviewController::getFocalPointImageStyles(). Plain crop module
+   * effects are intentionally not matched.
    *
    * @param string $image_style
-   *   Imgae style id.
+   *   Image style id.
    *
    * @return string
-   *   If it has it returns the crop_type otherwise returns an empty string.
+   *   The crop_type configured on the effect, or an empty string when the
+   *   style does not exist or has no focal point effect.
    */
   public function getCropTypeOfFocalPointEffect(string $image_style): string {
+    if (!$this->moduleHandler->moduleExists('focal_point')) {
+      return '';
+    }
+
     $image_style = ImageStyle::load($image_style);
     if (!$image_style) {
       return '';
     }
 
     foreach ($image_style->getEffects() as $effect) {
-      // Both focal point effects carry a crop_type and both are offered a
-      // focal point in the media edit / embed forms. Matching only
-      // focal_point_crop meant a style using focal_point_scale_and_crop never
-      // got a focal point widget, and saveCropEntity() stored an empty type.
-      if (in_array($effect->getPluginId(), ['focal_point_crop', 'focal_point_scale_and_crop'], TRUE)) {
+      if (is_subclass_of($effect, FocalPointEffectBase::class)) {
         $config = $effect->getConfiguration();
         return $config['data']['crop_type'] ?? '';
       }
     }
 
     return '';
+  }
+
+  /**
+   * Returns the default focal point position from focal_point settings.
+   *
+   * @return string
+   *   Default position in "x,y" form.
+   */
+  public function getDefaultPosition(): string {
+    return $this->acquiaDamSettings->get('focal_point.settings')->get('default_value') ?: '50,50';
   }
 
   /**

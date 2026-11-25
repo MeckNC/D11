@@ -1,0 +1,79 @@
+acquia_dam_migration_tools.migration_preferences:
+  type: config_object
+  label: 'Acquia DAM Migration Tools settings'
+  mapping:
+    stored_values:
+      type: mapping
+      label: 'Stored migration values'
+      mapping:
+        current_page:
+          type: integer
+          label: 'Current wizard page'
+        core_media_types:
+          type: sequence
+          label: 'Core media type configurations keyed by media type machine name'
+          sequence:
+            type: mapping
+            label: 'Configuration for a single core media type'
+            mapping:
+              media_type_label:
+                type: label
+                label: 'Media type label'
+              sync_method:
+                type: string
+                label: 'Sync method (skip/embed/sync)'
+              profile:
+                type: string
+                label: 'Upload profile'
+              target_source_type:
+                type: string
+                label: 'Target Acquia DAM source plugin'
+              target_media_type:
+                type: string
+                label: 'Target Acquia DAM media type bundle'
+              include:
+                type: boolean
+                label: 'Include in migration'
+              media_source_type:
+                type: string
+                label: 'Core media source type'
+              media_source_field:
+                type: string
+                label: 'Core media source field name'
+              metadata_mapping:
+                type: sequence
+                label: 'Metadata field mapping (Drupal field machine name => Acquia DAM metadata display key)'
+                sequence:
+                  type: string
+                  label: 'Acquia DAM metadata display key'
+        migrated_media_types:
+          type: sequence
+          label: 'Migrated media type tracking keyed by media type machine name'
+          sequence:
+            type: mapping
+            label: 'Tracking data for a single migrated media type'
+            mapping:
+              include:
+                type: boolean
+                label: 'Include in migration'
+              media_type_label:
+                type: label
+                label: 'Media type label'
+              sync_method:
+                type: string
+                label: 'Sync method (skip/embed/sync)'
+              profile:
+                type: string
+                label: 'Upload profile'
+              target_source_type:
+                type: string
+                label: 'Target Acquia DAM source plugin'
+              target_media_type:
+                type: string
+                label: 'Target Acquia DAM media type bundle'
+              media_source_type:
+                type: string
+                label: 'Core media source type'
+              media_source_field:
+                type: string
+                label: 'Core media source field name'

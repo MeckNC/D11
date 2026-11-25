@@ -21,14 +21,6 @@ abstract class AcquiaDamKernelTestBase extends EntityKernelTestBase {
 
   /**
    * {@inheritdoc}
-   *
-   * Remove when dropping support below Drupal 10.3.
-   */
-  //phpcs:ignore DrupalPractice.Objects.StrictSchemaDisabled.StrictConfigSchema
-  protected $strictConfigSchema = FALSE;
-
-  /**
-   * {@inheritdoc}
    */
   protected static $modules = [
     'views',
@@ -295,7 +287,7 @@ abstract class AcquiaDamKernelTestBase extends EntityKernelTestBase {
     $configFactory = $this->container->get('config.factory');
     $configFactory->getEditable('acquia_dam.settings')
       ->set('domain', $domain)
-      ->set('auth_type', 'authorization_code')
+      ->set('auth_type', 'api_token')
       ->save();
   }
 
@@ -311,6 +303,67 @@ abstract class AcquiaDamKernelTestBase extends EntityKernelTestBase {
     $configFactory->getEditable('acquia_dam.settings')
       ->set('asset_file_directory_path', $directory_path)
       ->save();
+  }
+
+  /**
+   * Points the mocked API at an alternative fixture for an asset.
+   *
+   * @param string $asset_id
+   *   The asset id whose fixture to override.
+   * @param string $variant
+   *   The fixture suffix, e.g. 'no-description' for
+   *   "<asset_id>.no-description.json".
+   */
+  protected function overrideAssetFixture(string $asset_id, string $variant): void {
+    \Drupal::state()->set(
+      'acquia_dam_test.asset_fixture_' . $asset_id,
+      sprintf('%s.%s.json', $asset_id, $variant)
+    );
+  }
+
+  /**
+   * Reads the first value of a metadata field out of an asset fixture.
+   *
+   * @param string $asset_id
+   *   The asset id.
+   * @param string $field
+   *   The metadata field key.
+   * @param string|null $variant
+   *   The fixture suffix (e.g. 'no-description'), or NULL for the base fixture.
+   *
+   * @return string|null
+   *   The first value, or NULL when the field is absent or empty.
+   */
+  protected function getFixtureMetadataValue(string $asset_id, string $field, ?string $variant = NULL): ?string {
+    $path = sprintf(
+      '%s/tests/fixtures/%s%s.json',
+      \Drupal::service('extension.list.module')->getPath('acquia_dam'),
+      $asset_id,
+      $variant !== NULL ? '.' . $variant : ''
+    );
+    $data = json_decode((string) file_get_contents($path), TRUE);
+    $values = $data['metadata']['fields'][$field] ?? [];
+    return $values ? reset($values) : NULL;
+  }
+
+  /**
+   * Maps a single DAM metadata attribute to a field on a media type.
+   *
+   * Registers the attribute in allowed_metadata and points the media type's
+   * field map at the given target field (replacing any existing map).
+   *
+   * @param \Drupal\media\Entity\MediaType $media_type
+   *   The media type to configure.
+   * @param string $attribute
+   *   The DAM metadata attribute name.
+   * @param string $target_field
+   *   The field (or synthetic map key) to map the attribute to.
+   */
+  protected function mapDamAttributeToField(MediaType $media_type, string $attribute, string $target_field): void {
+    $this->config('acquia_dam.settings')
+      ->set('allowed_metadata', [$attribute => $attribute])
+      ->save();
+    $media_type->set('field_map', [$attribute => $target_field])->save();
   }
 
   /**
@@ -418,7 +471,6 @@ abstract class AcquiaDamKernelTestBase extends EntityKernelTestBase {
   protected function disconnectDamSite() {
     // Disconnect site and users first.
     $auth_service = $this->container->get('acquia_dam.authentication_service');
-    $user_data = $this->container->get('user.data');
     $auth_service->disconnectSiteAndUsers();
   }
 

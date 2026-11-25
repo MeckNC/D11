@@ -190,10 +190,14 @@ function acquia_contenthub_publisher_update_91002() {
           ->key('entity_type')
           ->key('entity_id');
         foreach ($entities as $entity_id => $entity) {
+          $label = (string) ($entity->label() ?: $entity_id);
+          if (mb_strlen($label) > 255) {
+            $label = mb_substr($label, 0, 252) . '...';
+          }
           $upsert_query->values([
             'entity_type' => $entity_type_id,
             'entity_id' => $entity_id,
-            'label' => $entity->label() ?: $entity_id,
+            'label' => $label,
           ]);
         }
         $upsert_query->execute();

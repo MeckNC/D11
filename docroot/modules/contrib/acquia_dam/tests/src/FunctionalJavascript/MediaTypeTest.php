@@ -13,13 +13,27 @@ use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\media\Entity\MediaType;
 use Drupal\media\MediaInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests creation of DAM asset media types and form/view display defaults.
  *
  * @group acquia_dam_functional_javascript_media_library
  */
+#[Group('acquia_dam_functional_javascript_media_library')]
+#[RunTestsInSeparateProcesses]
 final class MediaTypeTest extends AcquiaDamWebDriverTestBase {
+
+  /**
+   * {@inheritdoc}
+   *
+   * The Video/Audio derivative plugins carry a "file_extensions" key in
+   * their formatter config that has no corresponding config schema entry.
+   */
+  // phpcs:ignore DrupalPractice.Objects.StrictSchemaDisabled.StrictConfigSchema
+  protected $strictConfigSchema = FALSE;
 
   /**
    * {@inheritdoc}
@@ -45,6 +59,8 @@ final class MediaTypeTest extends AcquiaDamWebDriverTestBase {
    *   The media type label.
    * @param bool $use_download
    *   Whether the downloading feature is enabled on the media type or not.
+   * @param string $file_type
+   *   The file type.
    * @param string $file_extensions
    *   The list of file extensions.
    * @param bool $valid_extensions
@@ -54,6 +70,7 @@ final class MediaTypeTest extends AcquiaDamWebDriverTestBase {
    *
    * @see \Drupal\Tests\media\FunctionalJavascript\MediaSourceTestBase::doTestCreateMediaType
    */
+  #[DataProvider('damMediaTypeData')]
   public function testCreateDamMediaType(string $asset_type, string $label, bool $use_download = FALSE, string $file_type = '', string $file_extensions = '', bool $valid_extensions = FALSE): void {
     $this->grantSiteRegistrationToken();
     $user = $this->createUser([
@@ -134,7 +151,7 @@ final class MediaTypeTest extends AcquiaDamWebDriverTestBase {
       $display->clickLink('Manage');
     }
 
-    // view display mode.
+    // View display mode.
     if ($use_download) {
       // Verify that the embed code field is hidden.
       $this->assertSession()
@@ -247,7 +264,7 @@ final class MediaTypeTest extends AcquiaDamWebDriverTestBase {
       'keywords' => 'field_keywords',
       'filename' => 'name',
       'expiration_date' => 'acquia_dam_expiry_date',
-      'release_date' => 'field_release_date'
+      'release_date' => 'field_release_date',
     ], $media_type->getFieldMap());
 
     $media_storage = \Drupal::entityTypeManager()->getStorage('media');
@@ -292,6 +309,7 @@ final class MediaTypeTest extends AcquiaDamWebDriverTestBase {
    *
    * @dataProvider damMetadataExtraFields
    */
+  #[DataProvider('damMetadataExtraFields')]
   public function testMappableDateFields(string $field_name, string $field, string $expected_field_value): void {
     $field_storage = FieldStorageConfig::create([
       'entity_type' => 'media',
@@ -381,7 +399,7 @@ final class MediaTypeTest extends AcquiaDamWebDriverTestBase {
   }
 
   /**
-   * Tests that a new media type has default entity form & view mode configurations.
+   * Tests a new media type has default entity form & view mode configurations.
    */
   public function testNewMediaTypeHasDefaultEntityViewModeConfiguration() {
     $media_type = MediaType::create([

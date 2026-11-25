@@ -75,12 +75,7 @@ class LinkFieldCollector extends BaseDependencyCollector {
       }
       // Loop through entity fields.
       foreach ($fields as $field) {
-        // Get event dependencies.
-        /**
-         * Loop through field items for relevant dependencies.
-         *
-         * @var \Drupal\link\Plugin\Field\FieldType\LinkItem $item
-         */
+        /** @var \Drupal\link\Plugin\Field\FieldType\LinkItem $item */
         foreach ($field as $item) {
 
           // If values are empty, continue to next menu_link item.

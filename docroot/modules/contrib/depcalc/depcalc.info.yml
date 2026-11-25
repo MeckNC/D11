@@ -1,13 +1,13 @@
 name: Dependency Calculation
 type: module
 description: Calculates recursive dependencies of any entity.
-core_version_requirement: '^9.4.15 || ^10 || ^11'
+core_version_requirement: '^10.3 || ^11 || ^12'
 test_dependencies:
   - drupal:entity_embed
   - drupal:paragraphs
   - drupal:book
 
-# Information added by Drupal.org packaging script on 2025-09-03
-version: '8.x-1.23'
+# Information added by Drupal.org packaging script on 2026-11-19
+version: '8.x-1.24'
 project: 'depcalc'
-datestamp: 1756878193
+datestamp: 1795129700

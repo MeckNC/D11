@@ -12,12 +12,16 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Field\FieldTypePluginManagerInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Checks asset filename resolving against edge case situations.
  *
  * @group acquia_dam_unit
  */
+#[Group('acquia_dam_unit')]
 class AssetTest extends UnitTestCase {
 
   /**
@@ -107,6 +111,7 @@ class AssetTest extends UnitTestCase {
    *
    * @dataProvider inputProvider
    */
+  #[DataProvider('inputProvider')]
   public function testGetValidFilename(array $asset_data, string $expected): void {
     $this->assertEquals($expected, $this->sourcePlugin->getValidFilename($asset_data));
   }
@@ -216,6 +221,7 @@ class AssetTest extends UnitTestCase {
    * @covers \Drupal\acquia_dam\Plugin\media\Source\Asset::getValidFilename
    * @dataProvider preserveCaseInputProvider
    */
+  #[DataProvider('preserveCaseInputProvider')]
   public function testGetValidFilenameWithPreserveCase(array $asset_data, string $expected_lowercase, string $expected_original): void {
     // Test with preserve_filename_case = FALSE (default, lowercase).
     $result_lowercase = $this->sourcePlugin->getValidFilename($asset_data);
@@ -402,7 +408,8 @@ class AssetTest extends UnitTestCase {
    * @covers \Drupal\acquia_dam\Plugin\media\Source\Asset::getValidFilename
    */
   public function testRegexPatternVariesByPreserveSetting(): void {
-    // Test that uppercase letters are accepted when preserve_filename_case is TRUE.
+    // Test that uppercase letters are accepted when
+    // preserve_filename_case is TRUE.
     $asset_data_uppercase = [
       'filename' => 'UPPERCASE.PDF',
       'external_id' => 'test123',

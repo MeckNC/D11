@@ -59,14 +59,15 @@ class ImageFieldType extends AssetFieldType {
         ->setComputed(TRUE)
         ->setReadOnly(TRUE)
         ->setSettings([
-          'url' => (string)(new FieldTypePropExpression('acquia_dam:image', 'src')),
+          'url' => (string) (new FieldTypePropExpression('acquia_dam:image', 'src')),
           'query_parameters' => [
-            'alternateWidths' => (string)(new FieldTypePropExpression('acquia_dam:image', 'srcset_candidate_uri_template')),
+            'alternateWidths' => (string) (new FieldTypePropExpression('acquia_dam:image', 'srcset_candidate_uri_template')),
           ],
         ])
         ->addConstraint(UriTargetMediaTypeConstraint::PLUGIN_ID, ['mimeType' => 'image/*'])
-        // The ComputedFileUrl data type generates a browser-accessible URL (root-
-        // relative, absolute using HTTP, absolute using HTTPs or relative).
+        // The ComputedFileUrl data type generates a browser-accessible URL
+        // (root-relative, absolute using HTTP,
+        // absolute using HTTPs or relative).
         ->addConstraint(UriConstraint::PLUGIN_ID, ['allowReferences' => TRUE])
         ->addConstraint(UriSchemeConstraint::PLUGIN_ID, ['http', 'https'])
         ->setClass(ComputedUrlWithQueryString::class);

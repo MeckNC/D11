@@ -7,11 +7,13 @@ namespace Drupal\acquia_dam\Plugin\Field\FieldFormatter;
 use Drupal\acquia_dam\Entity\ImageAltTextField;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Field\Attribute\FieldFormatter;
 use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\FormatterBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Drupal\Core\Utility\LinkGeneratorInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -27,6 +29,11 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *   }
  * )
  */
+#[FieldFormatter(
+  id: 'acquia_dam_responsive_image',
+  label: new TranslatableMarkup('Acquia DAM Responsive Image'),
+  field_types: ['acquia_dam_asset'],
+)]
 final class ResponsiveImageFormatter extends FormatterBase {
 
   /**
@@ -218,8 +225,7 @@ final class ResponsiveImageFormatter extends FormatterBase {
       $uri .= "/$asset_field->version_id";
     }
 
-    $alt_text = $media->getFieldDefinition(ImageAltTextField::IMAGE_ALT_TEXT_FIELD_NAME) ?
-      $media->get(ImageAltTextField::IMAGE_ALT_TEXT_FIELD_NAME)->value : $media->label();
+    $alt_text = ImageAltTextField::getAltText($media);
 
     $elements[] = [
       '#theme' => 'responsive_image',

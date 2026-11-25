@@ -81,6 +81,9 @@ class DrupalMediaEmbedCollector extends BaseDependencyCollector {
                 continue;
               }
               $embed = current($embed);
+              if (empty($embed)) {
+                continue;
+              }
               $embed_wrapper = new DependentEntityWrapper($embed);
               $local_dependencies = [];
               $this->mergeDependencies($embed_wrapper, $event->getStack(), $this->getCalculator()

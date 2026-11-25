@@ -19,10 +19,21 @@ final class ImageFieldItemList extends AssetFieldItemList {
     parent::computeValue();
     if ($this->computedValue) {
       $entity = $this->getEntity();
+      // acquia_dam_alt_text is the single source of truth, with a shared
+      // filename-without-extension fallback (issue #3582217).
+      //
+      // The value is deliberately not truncated here. This list belongs to the
+      // fully computed acquia_dam field type - AssetFieldType::schema() returns
+      // an empty array - so nothing is ever written to a column and there is no
+      // length limit to respect. Capping it would only shorten the rendered alt
+      // attribute, and would disagree with the other renderers of the same
+      // value, which all emit it in full.
+      //
+      // @see \Drupal\acquia_dam\Entity\ImageAltTextField::getAltText()
+      // @see \Drupal\acquia_dam\Plugin\Field\FieldType\AssetFieldType::schema()
+      $alt = ImageAltTextField::getAltText($entity);
       $value = [
-        // Retrieve alt text from the media entity;
-        // use media label without file extension if alt text is unavailable.
-        'alt' => $entity->get(ImageAltTextField::IMAGE_ALT_TEXT_FIELD_NAME)->value ?? pathinfo($entity->label(), PATHINFO_FILENAME),
+        'alt' => (string) $alt,
         'width' => $this->getImageSize('width'),
         'height' => $this->getImageSize('height'),
       ];

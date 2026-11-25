@@ -25,7 +25,9 @@ ENV ORCA_PACKAGES_CONFIG_ALTER=../acquia_contenthub/.acquia/packages_alter.yaml
 
 RUN echo 'memory_limit = 2048M' >> /usr/local/etc/php/conf.d/docker-php-memlimit.ini
 
-RUN apk --update add jq
+RUN apk --update add jq openssh-client
+
+RUN mkdir -p -m 0700 $HOME/.ssh && ssh-keyscan github.com >> $HOME/.ssh/known_hosts
 
 WORKDIR $CI_WORKSPACE
 

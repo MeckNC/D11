@@ -6,10 +6,12 @@ use Drupal\acquia_dam\Client\AcquiaDamClientFactory;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\DestructableInterface;
 use Drupal\Core\Entity\ContentEntityInterface;
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityRepositoryInterface;
 use Drupal\Core\Entity\EntityTypeBundleInfoInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Queue\QueueFactory;
+use Drupal\Core\Url;
 
 /**
  * Register and remove integration links from Acquia DAM.
@@ -110,10 +112,10 @@ class IntegrationLinkRegister implements DestructableInterface {
    *
    * @param string $asset_id
    *   DAM asset id.
-   * @param \Drupal\Core\Entity\ContentEntityInterface $entity
-   *   Content entity instance.
+   * @param \Drupal\Core\Entity\EntityInterface $entity
+   *   Content or config entity instance.
    */
-  public function addIntegrationLinksList(string $asset_id, ContentEntityInterface $entity): void {
+  public function addIntegrationLinksList(string $asset_id, EntityInterface $entity): void {
     $this->integrations[$entity->uuid()]['asset_uuids'][] = $asset_id;
     $this->integrations[$entity->uuid()]['entity'] = $entity;
   }
@@ -206,7 +208,16 @@ class IntegrationLinkRegister implements DestructableInterface {
       if (is_null($entity)) {
         return;
       }
-      $url = $entity->toUrl()->setAbsolute()->toString();
+      $url = $this->getIntegrationLinkUrl($entity);
+      if ($url === NULL) {
+        $this->damLoggerChannel->warning(sprintf(
+          'Skipped integration link registration for asset: %s. No URL for %s %s.',
+          $asset_id,
+          $entity->getEntityTypeId(),
+          $entity->id()
+        ));
+        return;
+      }
       $client = $this->clientFactory->getSiteClient();
       $data = $client->registerIntegrationLink($asset_id, $url, $this->generateIntegrationLinkDescription($entity));
       $this->trackIntegration($asset_id, $entity->uuid(), $entity->getEntityTypeId(), $data['uuid'], $url);
@@ -358,21 +369,54 @@ class IntegrationLinkRegister implements DestructableInterface {
   }
 
   /**
+   * Builds the absolute URL registered as the integration link.
+   *
+   * Config entities such as Canvas content templates have no link templates,
+   * so toUrl() throws for them and their edit form route is used instead.
+   *
+   * @param \Drupal\Core\Entity\EntityInterface $entity
+   *   The entity to link to.
+   *
+   * @return string|null
+   *   The absolute URL, or NULL if the entity has no routable page.
+   */
+  protected function getIntegrationLinkUrl(EntityInterface $entity): ?string {
+    try {
+      if ($entity->hasLinkTemplate('canonical') || $entity->hasLinkTemplate('edit-form')) {
+        return $entity->toUrl()->setAbsolute()->toString();
+      }
+      $entity_type_id = $entity->getEntityTypeId();
+      return Url::fromRoute("entity.$entity_type_id.edit_form", [$entity_type_id => $entity->id()])
+        ->setAbsolute()
+        ->toString();
+    }
+    catch (\Exception) {
+      return NULL;
+    }
+  }
+
+  /**
    * Generates integration link description.
    *
    * Description can be 255 characters maximum.
    *
-   * @param \Drupal\Core\Entity\ContentEntityInterface $entity
+   * @param \Drupal\Core\Entity\EntityInterface $entity
    *   Entity instance.
    *
    * @return string
    *   Description for integration links.
    */
-  protected function generateIntegrationLinkDescription(ContentEntityInterface $entity): string {
+  protected function generateIntegrationLinkDescription(EntityInterface $entity): string {
     $bundle_info = $this->entityBundleInfo->getAllBundleInfo();
 
-    // Bundle label can be 50 chars maximum.
-    $bundle_label = $bundle_info[$entity->getEntityTypeId()][$entity->bundle()]['label'];
+    if ($entity instanceof ContentEntityInterface) {
+      // Bundle label can be 50 chars maximum.
+      $bundle_label = $bundle_info[$entity->getEntityTypeId()][$entity->bundle()]['label'];
+    }
+    else {
+      // Config entities have no bundles: the entity type id is the label.
+      $bundle_label = $entity->getEntityTypeId();
+    }
     $bundle_label = strlen($bundle_label) <= 50 ?
       $bundle_label
       : substr($bundle_label, 0, 47) . '...';

@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\acquia_dam\Kernel\Cron;
 
-use Drupal\acquia_dam\Client\AcquiaDamClient;
 use Drupal\acquia_dam\Entity\MediaSourceField;
 use Drupal\media\Entity\Media;
 use Drupal\Tests\acquia_dam\Kernel\AcquiaDamKernelTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the Acquia DAM cron service.
@@ -22,6 +23,8 @@ use Drupal\Tests\acquia_dam\Kernel\AcquiaDamKernelTestBase;
  * @group acquia_dam_kernel
  * @coversDefaultClass \Drupal\acquia_dam\Cron\Cron
  */
+#[Group('acquia_dam_kernel')]
+#[RunTestsInSeparateProcesses]
 final class CronTest extends AcquiaDamKernelTestBase {
 
   /**
@@ -46,7 +49,8 @@ final class CronTest extends AcquiaDamKernelTestBase {
    *   Cron::run()
    *     → AssetUpdater::syncAssets()
    *       → fetchUpdatedAssets()     returns 56ff14de-... (via search)
-   *       → categorizeAssets()       → 'update' group (released_and_not_expired: true)
+   *       → categorizeAssets() → 'update' group
+   *              (released_and_not_expired: true)
    *       → queueUpdateAssets()
    *         → deleteCachedAssets([asset_id])   ← assert cache cleared here
    *         → createItem(queue)
@@ -157,8 +161,8 @@ final class CronTest extends AcquiaDamKernelTestBase {
     // Pre-populate cache entries for all three assets.
     $dam_cache = $this->container->get('cache.acquia_dam');
     $dam_cache->set('asset:56ff14de-02cd-41b5-9a73-c917eab19abf', ['stale' => 'data1']);
-    $dam_cache->set('asset:4f656c07-6a08-47b3-9403-16082d2fcda2',   ['stale' => 'data2']);
-    $dam_cache->set('asset:f2a9c03d-3664-477c-8013-e84504ed5adc',   ['stale' => 'data3']);
+    $dam_cache->set('asset:4f656c07-6a08-47b3-9403-16082d2fcda2', ['stale' => 'data2']);
+    $dam_cache->set('asset:f2a9c03d-3664-477c-8013-e84504ed5adc', ['stale' => 'data3']);
 
     // Validate cached data for all three assets.
     $this->assertNotFalse(
@@ -194,20 +198,20 @@ final class CronTest extends AcquiaDamKernelTestBase {
   }
 
   /**
-   * Tests that an unpublished media item is re-published when its DAM asset is
-   * released again.
+   * Test that unpublished media is re-published when its DAM asset is released.
    *
    * Flow under test (full Drupal cron, refactored):
    *   Cron::run()
    *     → AssetUpdater::syncAssets()
-   *       → fetchUpdatedAssets()     returns 56ff14de-... (via search)
-   *       → categorizeAssets()       → 'update' group (released_and_not_expired: true)
+   *       → fetchUpdatedAssets() returns 56ff14de-... (via search)
+   *       → categorizeAssets() → 'update' group
+   *              (released_and_not_expired: true)
    *       → queueUpdateAssets()
    *         → deleteCachedAssets()
    *         → createItem(queue)      always — no version comparison
    *   MediaItemUpdater queue worker
    *     → getAsset()          fresh data: released_and_not_expired: true
-   *     → setPublished() + saves new revision   ← assert
+   *     → setPublished() + saves new revision   ← assert.
    *
    * Fixture used: lastEditedSearch.json (default)
    *   → 56ff14de-... (image, released_and_not_expired: true)
@@ -246,13 +250,13 @@ final class CronTest extends AcquiaDamKernelTestBase {
   }
 
   /**
-   * Tests that a published media item is unpublished when its DAM asset
-   * becomes unavailable (expired / unreleased).
+   * Test that published media is unpublished when its DAM asset is unavailable.
    *
    * With the refactored categorizeAssets() approach, the status signal comes
    * directly from the search response (released_and_not_expired field), so no
    * extra per-asset getAsset() API call is needed. The AssetUpdater unpublishes
-   * the media entity directly via unpublishAssets() — no queue worker involvement.
+   * the media entity directly via unpublishAssets() — no queue worker
+   * involvement.
    *
    * Test strategy:
    *   Step 1 — Create media while the search returns the asset as RELEASED
@@ -263,8 +267,9 @@ final class CronTest extends AcquiaDamKernelTestBase {
    *            asset becoming unavailable in DAM.
    *   Step 3 — Run cron:
    *            Cron::run() → AssetUpdater::syncAssets()
-   *              → categorizeAssets() reads the search payload → 'unpublish' group
-   *              → unpublishAssets() → setUnpublished()->save() directly   ← assert
+   *              → categorizeAssets() reads the search payload → 'unpublish'
+   *              group → unpublishAssets() → setUnpublished()->save() directly
+   *              ← assert
    *
    * Fixture for step 2: lastEditedSearchAssetBecameUnreleased.json
    *   → 56ff14de-... (released_and_not_expired: false, deleted_date: null)
@@ -376,4 +381,5 @@ final class CronTest extends AcquiaDamKernelTestBase {
     $this->assertGreaterThanOrEqual($before_run, $timestamp, 'Timestamp should be >= time before run.');
     $this->assertLessThanOrEqual($after_run, $timestamp, 'Timestamp should be <= time after run.');
   }
+
 }

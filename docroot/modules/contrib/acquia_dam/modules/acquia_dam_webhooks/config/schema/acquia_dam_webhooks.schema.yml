@@ -1,0 +1,38 @@
+acquia_dam_webhooks.settings:
+  type: config_object
+  label: 'Acquia DAM Webhooks settings'
+  mapping:
+    webhook_enabled:
+      type: boolean
+      label: 'Enable real-time webhook push events from Acquia DAM.'
+    webhook_sync_frequency:
+      type: integer
+      label: 'Frequency (in seconds) for automatic webhook health check and reconciliation.'
+    webhook_event_types:
+      type: sequence
+      label: 'DAM event types for which webhooks are registered.'
+      sequence:
+        type: string
+        label: 'Event type name'
+    webhook_asset_created_allow_all:
+      type: boolean
+      label: 'Process every asset_created event regardless of asset group or media type.'
+    webhook_asset_created_groups:
+      type: sequence
+      label: 'Asset groups to watch for asset_created processing, keyed by UUID.'
+      sequence:
+        type: mapping
+        label: 'Asset group import configuration.'
+        mapping:
+          name:
+            type: string
+            label: 'Asset group name (stored for display; UUID is the stable key).'
+          media_types:
+            type: sequence
+            label: 'Allowed Drupal media bundle IDs. Empty = all types.'
+            sequence:
+              type: string
+              label: 'Media bundle machine name.'
+              constraints:
+                NotBlank: []
+                ConfigExists: {}

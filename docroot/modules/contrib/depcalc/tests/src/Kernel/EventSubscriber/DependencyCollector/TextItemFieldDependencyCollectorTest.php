@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\depcalc\Kernel\EventSubscriber\DependencyCollector;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\editor\Entity\Editor;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\Tests\depcalc\Kernel\Traits\FieldTrait;
@@ -17,6 +19,8 @@ use Drupal\Tests\taxonomy\Traits\TaxonomyTestTrait;
  *
  * @group depcalc
  */
+#[Group('depcalc')]
+#[RunTestsInSeparateProcesses]
 class TextItemFieldDependencyCollectorTest extends KernelTestBase {
 
   use FieldTrait;
@@ -65,7 +69,6 @@ class TextItemFieldDependencyCollectorTest extends KernelTestBase {
     $this->installEntitySchema('path_alias');
     $this->installEntitySchema('taxonomy_term');
     $this->installEntitySchema('entity_test');
-    $this->installSchema('system', 'sequences');
     $this->installSchema('file', 'file_usage');
     $this->installConfig(
           [

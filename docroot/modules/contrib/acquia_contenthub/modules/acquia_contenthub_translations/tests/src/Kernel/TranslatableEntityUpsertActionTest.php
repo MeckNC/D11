@@ -182,6 +182,54 @@ class TranslatableEntityUpsertActionTest extends KernelTestBase {
   }
 
   /**
+   * Tests execute() falls back to parent when selective_language_import is off.
+   *
+   * @covers ::execute
+   */
+  public function testExecuteFallsBackToParentWhenSelectiveImportDisabled(): void {
+    $this->translationConfig->set('selective_language_import', FALSE)->save();
+
+    // Re-create the client mock with the expected calls for the parent path.
+    $client = $this->prophesize(ContentHubClient::class);
+    $webhook = ['uuid' => 'w-uuid'];
+    $settings = new Settings('foo', '89ea74ad-930a-46a3-9c4d-402d381e45d4', 'apikey', 'secretkey', 'https://example.com', '', $webhook);
+    $client->getSettings()->willReturn($settings);
+    $response = $this->prophesize(ResponseInterface::class);
+    $client->addEntitiesToInterestListBySiteRole(Argument::any(), Argument::any(), Argument::any())
+      ->willReturn($response->reveal());
+    // This call happens in processMultipleEntityUpserts() — verifying it is
+    // reached proves parent::execute() was invoked instead of a silent return.
+    $client->getInterestList('w-uuid', 'subscriber', Argument::any())
+      ->willReturn([])
+      ->shouldBeCalled();
+    $client->deleteInterest(Argument::any(), Argument::any())
+      ->willReturn($response->reveal());
+
+    $client_factory = $this->prophesize(ClientFactory::class);
+    $client_factory->getClient()->willReturn($client->reveal());
+    $this->container->set('acquia_contenthub.client.factory', $client_factory->reveal());
+
+    $importer = $this->getAssertImporter();
+
+    $queue_item = new QueueItem(
+      'item-id',
+      '11111111-1111-1111-1111-111111111111',
+      'different-client-uuid',
+      'visible',
+      [
+        'action' => ServiceQueueEntityActions::CREATE,
+        'type' => 'drupal8_content_entity',
+        'initiator' => 'different-initiator-uuid',
+      ],
+      date('Y-m-d H:i:s'),
+      date('Y-m-d H:i:s'),
+      date('Y-m-d H:i:s')
+    );
+
+    $importer->execute([$queue_item]);
+  }
+
+  /**
    * Tests execute() logs and returns if initiator is the same as client.
    */
   public function testExecuteInitiatorIsClient(): void {

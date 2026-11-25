@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\depcalc\Kernel\EventSubscriber\DependencyCollector;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
@@ -17,6 +19,8 @@ use Drupal\Tests\node\Traits\NodeCreationTrait;
  *
  * @group depcalc
  */
+#[Group('depcalc')]
+#[RunTestsInSeparateProcesses]
 class WorkflowCollectorTest extends KernelTestBase {
 
   use ContentModerationTestTrait;
@@ -50,7 +54,6 @@ class WorkflowCollectorTest extends KernelTestBase {
     $this->installEntitySchema('node');
     $this->installEntitySchema('user');
     $this->installEntitySchema('path_alias');
-    $this->installSchema('system', 'sequences');
     $this->installConfig(
           [
             'node',

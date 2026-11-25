@@ -1,0 +1,96 @@
+/**
+ * @file
+ * Styles for DAM views fields.
+ */
+
+/* Media library styles */
+.view-acquia-dam-asset-library.view-display-id-widget .media-library-item .media-library-item__preview {
+  padding-block-end: inherit;
+}
+
+/* Grid layout (widget view) - metadata below thumbnail */
+.view-acquia-dam-asset-library.view-display-id-widget .js-media-library-item .dam-metadata-field {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  color: #232429;
+  background-color: #fff;
+  box-sizing: border-box;
+  clear: both;
+  position: relative;
+}
+
+/* Ensure metadata fields appear below the content, not beside */
+.view-acquia-dam-asset-library.view-display-id-widget .js-media-library-item .dam-metadata-field .field-content {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+}
+
+/* Label styling for metadata fields in grid - consistent across all items */
+.view-acquia-dam-asset-library.view-display-id-widget .dam-metadata-field .views-label {
+  font-weight: 600;
+  display: inline;
+  margin-right: 4px;
+  color: #232429;
+  font-size: 0.8125rem;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.view-acquia-dam-asset-library.view-display-id-widget .dam-metadata-field .views-label:after {
+  content: ": ";
+}
+
+/* Force metadata fields to appear in their own row below thumbnails */
+.view-acquia-dam-asset-library.view-display-id-widget .js-media-library-item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 200px;
+  height: auto;
+  overflow: visible;
+}
+
+/* Ensure checkbox and thumbnail area don't interfere with metadata */
+.view-acquia-dam-asset-library.view-display-id-widget .js-media-library-item .media-library-item__click-to-select-checkbox,
+.view-acquia-dam-asset-library.view-display-id-widget .js-media-library-item .media-library-item__content {
+  flex-shrink: 0;
+  width: 100%;
+}
+
+/* Metadata rows should fill width and stack */
+.view-acquia-dam-asset-library.view-display-id-widget .js-media-library-item > .views-field {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Add small spacing between metadata fields */
+.view-acquia-dam-asset-library.view-display-id-widget .js-media-library-item .dam-metadata-field + .dam-metadata-field {
+  padding-top: 6px;
+  margin-top: 2px;
+}
+
+/* Ensure filename field doesn't interfere with metadata */
+.view-acquia-dam-asset-library.view-display-id-widget .js-media-library-item .views-field-filename {
+  display: block;
+  width: 100%;
+  padding: 4px 8px;
+  background: #fff;
+  word-wrap: break-word;
+}
+
+/* Table layout fallback (for non-grid displays) */
+.view-acquia-dam-asset-library.view-display-id-widget .views-table .dam-metadata-field {
+  min-width: 150px;
+  max-width: 400px;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  vertical-align: top;
+  padding: 8px;
+}

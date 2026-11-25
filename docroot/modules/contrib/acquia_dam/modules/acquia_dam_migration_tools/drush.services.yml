@@ -1,0 +1,11 @@
+services:
+  acquia_dam_migration_tools.commands:
+    class: Drupal\acquia_dam_migration_tools\Drush\Commands\AcquiaDamMigrationToolsCommands
+    arguments:
+      - '@config.factory'
+      - '@state'
+      - '@module_handler'
+      - '@acquia_dam_migration_tools.migration_queue'
+      - '@acquia_dam_migration_tools.utility'
+    tags:
+      - { name: drush.command }

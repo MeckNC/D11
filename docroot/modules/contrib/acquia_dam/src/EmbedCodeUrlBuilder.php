@@ -2,13 +2,15 @@
 
 namespace Drupal\acquia_dam;
 
+use Drupal\crop\CropInterface;
+
 /**
  * Create widen specific image url.
  */
 final class EmbedCodeUrlBuilder {
 
   /**
-   * Image formats available on the Widen end.
+   * Image formats available on the Acquia DAM (Widen) end.
    *
    * @see \Drupal\image\Plugin\Field\FieldType\ImageItem::defaultFieldSettings()
    */
@@ -18,11 +20,16 @@ final class EmbedCodeUrlBuilder {
     'jpg',
     'png',
     'web',
-#   'webp',
+  // 'webp',
   ];
 
   /**
    * Converts image effect plugin configuration to query parameters.
+   *
+   * Only one focal point effect per image style is supported: this
+   * translation produces a single crop box plus anchor per Widen URL, so
+   * when multiple focal point effects are chained the last one's dimensions
+   * win and can leave a stale anchor behind.
    *
    * @param array $effects
    *   Array of effects from a particular style.
@@ -55,71 +62,63 @@ final class EmbedCodeUrlBuilder {
     foreach ($effects as $effect) {
       switch ($effect['id']) {
         case 'focal_point_scale_and_crop':
-        case 'focal_point_crop':
-          $crop_width = $effect['data']['width'];
-          $crop_height = $effect['data']['height'];
-
-          // Always request the crop up front. A missing crop entity, or a
-          // crop larger than the source, must degrade to a centre crop rather
-          // than emitting no crop parameters at all -- that makes the CDN
-          // return the full, uncropped asset and blows out the layout.
           $values['crop'] = 'yes';
-          $values['w'] = $crop_width;
-          $values['h'] = $crop_height;
-
-          // Both focal point effects are handled identically here.
-          //
-          // Widen offers two mutually exclusive crop modes, and `a` silently
-          // wins whenever both are present:
-          //   - `a=x,y`  a literal pixel window at the asset's native
-          //              resolution. Pixel-accurate, but NEVER scaled, so a
-          //              1024x555 style against a 2000x1331 asset returns a
-          //              zoomed half-frame instead of the whole scaled image.
-          //   - `k=<keyword>` a true cover-scale-then-crop: the asset is
-          //              scaled to cover w x h and the named region is kept.
-          // There is no parameter that crops to a window *and* scales it, so
-          // honouring the focal point exactly and scaling are not both
-          // achievable. Scaling is what the image style promises, so we scale
-          // and express the editor's focal point as the nearest keep region.
-          if (!isset($effect['data']['crop_type'])) {
-            break;
-          }
-
-          $crop_storage = \Drupal::entityTypeManager()->getStorage('crop');
-          /** @var \Drupal\crop\CropInterface|null $crop */
-          $crop = $crop_storage->getCrop($uri, $effect['data']['crop_type']);
-          // Crop entities for DAM assets are saved against a derivative URI
-          // that carries a `.png` extension (see
-          // ImageStyleHelper::buildUriForCrop()), while the render path
-          // intentionally builds the derivative URI without an extension so
-          // the CDN can optimise the format (see
-          // AcquiaDamThemeHooks::preprocessResponsiveImage()). Retry the
-          // lookup with the extension so a stored focal point is applied.
-          if (!$crop) {
-            $crop = $crop_storage->getCrop($uri . '.png', $effect['data']['crop_type']);
-          }
-          if (!$crop) {
-            // No focal point set for this asset/style: centre crop.
-            \Drupal::logger('acquia_dam')->debug(sprintf('No crop entity for %s; falling back to centre crop.', $uri));
-            break;
-          }
-
-          /** @var \Drupal\acquia_dam\ImageStyleHelper $image_style_helper */
-          $image_style_helper = \Drupal::service('acquia_dam.image_style_support');
-          // Need to recalculate the values if those are higher than 2048.
-          [$calculated_with, $calculated_height] = $image_style_helper->handleLargeImages($image_properties['width'], $image_properties['height']);
-
-          $position = $crop->position();
-          $keep = self::calculateKeepRegionForWiden(
-            $position['x'],
-            $position['y'],
-            $crop_width,
-            $crop_height,
-            $calculated_with,
-            $calculated_height
+          $values['w'] = self::calculateScaleDimensions(
+            $image_properties['width'],
+            self::getDimensionValue($effect['data']['width']),
+            TRUE
           );
-          if ($keep !== NULL) {
-            $values['k'] = $keep;
+          $values['h'] = self::calculateScaleDimensions(
+            $image_properties['height'],
+            self::getDimensionValue($effect['data']['height']),
+            TRUE
+          );
+          $values['k'] = 'c';
+          if (isset($effect['data']['crop_type'])) {
+            $crop = self::findCropEntity($uri, $effect['data']['crop_type']);
+            if ($crop) {
+              /** @var \Drupal\acquia_dam\ImageStyleHelper $image_style_helper */
+              $image_style_helper = \Drupal::service('acquia_dam.image_style_support');
+              $position = $crop->position();
+              $relative = $image_style_helper->absoluteToRelativeEmbed(
+                $position['x'],
+                $position['y'],
+                $image_properties['width'],
+                $image_properties['height']
+              );
+              $values['k'] = self::focalPointToWidenKeep($relative['x'], $relative['y']);
+            }
+          }
+          break;
+
+        case 'focal_point_crop':
+          if (isset($effect['data']['crop_type'])) {
+            $params = self::getFocalPointCropParameters(
+              $image_properties,
+              $uri,
+              $effect['data']['crop_type'],
+              $effect['data']['width'],
+              $effect['data']['height']
+            );
+            if ($params) {
+              self::applyCropParameters($values, $params);
+            }
+          }
+          break;
+
+        case 'focal_point_crop_by_width':
+          // Crop to a fixed width keeping the source aspect ratio, anchored
+          // on the focal point. The height is derived from the source
+          // dimensions.
+          if (isset($effect['data']['width'])
+            && isset($effect['data']['crop_type'])
+            && !empty($image_properties['width'])) {
+            $crop_width = $effect['data']['width'];
+            $crop_height = (int) round($image_properties['height'] * ($crop_width / $image_properties['width']));
+            $params = self::getFocalPointCropParameters($image_properties, $uri, $effect['data']['crop_type'], $crop_width, $crop_height);
+            if ($params) {
+              self::applyCropParameters($values, $params);
+            }
           }
           break;
 
@@ -229,77 +228,185 @@ final class EmbedCodeUrlBuilder {
   }
 
   /**
-   * Maps a focal point to the nearest Widen "keep" region.
+   * Applies crop query parameters to the URL values array.
    *
-   * Widen's `k` parameter performs a true cover-scale-then-crop: the asset is
-   * scaled until it covers the requested width and height, then the named
-   * region is kept. Only one axis is ever cropped -- whichever overflows after
-   * the cover scale -- so only the three keep values along that axis are
-   * meaningful. We work out where the focal point would place the crop window
-   * in the scaled image and snap to whichever of the three available window
-   * positions (start, centre, end) is closest.
+   * Any stale 'a' anchor from an earlier effect is cleared first, then the
+   * crop's own parameters are copied over. 'color' is passed through when
+   * present (e.g. an image_rotate background) but is not cleared here.
    *
-   * @param int $focal_x
-   *   Focal point x coordinate, in source pixels.
-   * @param int $focal_y
-   *   Focal point y coordinate, in source pixels.
-   * @param int $crop_width
-   *   Target width of the image style.
-   * @param int $crop_height
-   *   Target height of the image style.
-   * @param int $origin_width
-   *   Width of the source image, already capped to Widen's maximum.
-   * @param int $origin_height
-   *   Height of the source image, already capped to Widen's maximum.
-   *
-   * @return string|null
-   *   A Widen keep keyword, or NULL when neither axis is cropped and Widen's
-   *   default is already correct.
+   * @param array $values
+   *   The accumulated URL query values, modified in place.
+   * @param array $params
+   *   Crop parameters from getFocalPointCropParameters().
    */
-  protected static function calculateKeepRegionForWiden(int $focal_x, int $focal_y, int $crop_width, int $crop_height, int $origin_width, int $origin_height): ?string {
-    if ($origin_width <= 0 || $origin_height <= 0 || $crop_width <= 0 || $crop_height <= 0) {
-      return NULL;
+  private static function applyCropParameters(array &$values, array $params): void {
+    $values['crop'] = $params['crop'];
+    $values['w'] = $params['w'];
+    $values['h'] = $params['h'];
+    unset($values['a']);
+    if (isset($params['a'])) {
+      $values['a'] = $params['a'];
+    }
+    if (isset($params['color'])) {
+      $values['color'] = $params['color'];
+    }
+  }
+
+  /**
+   * Builds the Widen crop parameters for a focal point crop.
+   *
+   * Resolves the crop entity, converts the style's crop box from original
+   * pixels into Widen's "web" rendition coordinate space (the source scaled to
+   * at most 2048px) so the delivered crop frames the same area as the local
+   * focal_point derivative, and converts the stored focal point position into a
+   * Widen anchor point. A box that still exceeds the rendition is scaled down
+   * uniformly to fit. Widen does not upscale a region smaller than the
+   * requested canvas, it pads it, so the emitted box is the region size.
+   *
+   * @param array $image_properties
+   *   Image properties.
+   * @param string $uri
+   *   Image uri.
+   * @param string $crop_type
+   *   Crop type of the focal point effect.
+   * @param int $crop_width
+   *   Width of the crop box, in original style pixels.
+   * @param int $crop_height
+   *   Height of the crop box, in original style pixels.
+   *
+   * @return array
+   *   Crop, width, height and anchor ('a') query parameters, or empty when the
+   *   crop cannot be applied (missing crop entity or unresolved dimensions).
+   */
+  protected static function getFocalPointCropParameters(array $image_properties, string $uri, string $crop_type, int $crop_width, int $crop_height): array {
+    $crop = self::findCropEntity($uri, $crop_type);
+    if (!$crop) {
+      \Drupal::logger('acquia_dam')->error(sprintf('Cannot find crop entity for %s', $uri));
+      return [];
     }
 
-    // Cover scale: the smallest factor that makes the source cover the target.
-    $scale = max($crop_width / $origin_width, $crop_height / $origin_height);
-    $scaled_width = $origin_width * $scale;
-    $scaled_height = $origin_height * $scale;
+    /** @var \Drupal\acquia_dam\ImageStyleHelper $image_style_helper */
+    $image_style_helper = \Drupal::service('acquia_dam.image_style_support');
+    // Clamp source dimensions to the Acquia DAM (Widen) 2048px rendition.
+    [$calculated_width, $calculated_height] = $image_style_helper->handleLargeImages($image_properties['width'], $image_properties['height']);
 
-    // How much of each axis has to be cropped away after that scale. Rounding
-    // error leaves a sub-pixel value on the axis that is not cropped.
-    $overflow_x = $scaled_width - $crop_width;
-    $overflow_y = $scaled_height - $crop_height;
-
-    if ($overflow_x < 1 && $overflow_y < 1) {
-      // Source and target share an aspect ratio; nothing is cropped away.
-      return NULL;
+    // Bail on missing dimensions (avoids divide by zero).
+    if ($calculated_width < 1 || $calculated_height < 1
+      || empty($image_properties['width']) || empty($image_properties['height'])) {
+      return [];
     }
 
-    if ($overflow_x >= $overflow_y) {
-      $offset = ($focal_x * $scale) - ($crop_width / 2);
-      $overflow = $overflow_x;
-      $regions = ['w', 'c', 'e'];
+    // Scale the crop box into the rendition's coordinate space so the framing
+    // matches the local derivative. Scale the true style box, then shrink
+    // uniformly below if it still exceeds the rendition: capping the box at
+    // 2048 before scaling would shrink it twice and warp the aspect ratio.
+    $scale_x = $calculated_width / $image_properties['width'];
+    $scale_y = $calculated_height / $image_properties['height'];
+    $crop_width = (int) round($crop_width * $scale_x);
+    $crop_height = (int) round($crop_height * $scale_y);
+
+    if ($crop_width < 1 || $crop_height < 1) {
+      return [];
+    }
+
+    // Shrink a box larger than the source to fit, keeping aspect ratio. The
+    // 2048 clamp cancels out of this ratio, so the branch fires whenever the
+    // style box exceeds the source, at any source size.
+    $overflow = max($crop_width / $calculated_width, $crop_height / $calculated_height);
+    if ($overflow > 1) {
+      $crop_width = (int) round($crop_width / $overflow);
+      $crop_height = (int) round($crop_height / $overflow);
+    }
+
+    $position = $crop->position();
+    return [
+      'crop' => 'yes',
+      'w' => $crop_width,
+      'h' => $crop_height,
+      'a' => self::calculateAnchorPointForWiden($position['x'], $crop_width, $calculated_width)
+      . ','
+      . self::calculateAnchorPointForWiden($position['y'], $crop_height, $calculated_height),
+    ];
+  }
+
+  /**
+   * Maps a relative focal point to the nearest Widen keep anchor.
+   *
+   * @param int $x
+   *   Relative horizontal focal point (0-100).
+   * @param int $y
+   *   Relative vertical focal point (0-100).
+   *
+   * @return string
+   *   Widen keep anchor: c, n, s, e, w, ne, nw, se, sw.
+   */
+  protected static function focalPointToWidenKeep(int $x, int $y): string {
+    $horizontal = $x < 34 ? 'w' : ($x > 66 ? 'e' : '');
+    $vertical = $y < 34 ? 'n' : ($y > 66 ? 's' : '');
+    $keep = $vertical . $horizontal;
+    return $keep === '' ? 'c' : $keep;
+  }
+
+  /**
+   * Lists the crop URI storage variants for a derivative URI.
+   *
+   * Core stores crops against the derivative URI, but legacy rows may use
+   * the bare source URI or its extension-less form, so all are returned in
+   * lookup order.
+   *
+   * @param string $uri
+   *   The derivative image uri to resolve.
+   *
+   * @return string[]
+   *   Deduplicated candidate crop URIs.
+   */
+  public static function getCropSourceUris(string $uri): array {
+    // Core pattern: {scheme}://styles/{style}/{scheme}/{target}. The scheme
+    // appears twice; extension-less rows are the legacy storage form.
+    if (preg_match('#^([a-z0-9-]+)://styles/[^/]+/[a-z0-9-]+/(.+?)(?:\.\w+)?$#', $uri, $matches)) {
+      $source_uri = $matches[1] . '://' . $matches[2];
     }
     else {
-      $offset = ($focal_y * $scale) - ($crop_height / 2);
-      $overflow = $overflow_y;
-      $regions = ['n', 'c', 's'];
+      $source_uri = $uri;
     }
+    // Crops are stored against the full derivative URI including its file
+    // extension. When the caller passes the extension-less form (core's
+    // buildUri() output), the extension-restored derivative is the only
+    // candidate that matches storage; deriving the source URI alone would
+    // strip the extension and never resolve the stored row. Only append an
+    // extension when the given URI does not already carry one, so a URI that
+    // already ends in .png does not also produce a .png.png lookup.
+    $candidates = [$uri];
+    if (!preg_match('#\.\w+$#', $uri)) {
+      $candidates[] = $uri . '.png';
+    }
+    return array_values(
+      array_unique(array_merge($candidates, [$source_uri, $source_uri . '.png']))
+    );
+  }
 
-    // Clamp the ideal window to the image, then snap to the nearest of the
-    // three window positions Widen can actually produce.
-    $offset = max(0.0, min((float) $overflow, (float) $offset));
-    $candidates = [0.0, $overflow / 2, (float) $overflow];
-
-    $best = 0;
-    foreach ($candidates as $index => $candidate) {
-      if (abs($candidate - $offset) < abs($candidates[$best] - $offset)) {
-        $best = $index;
+  /**
+   * Finds a crop across URI storage variants.
+   *
+   * Covers the derivative, derivative.png, bare, and bare.png forms.
+   *
+   * @param string $uri
+   *   The derivative image uri the stream wrapper looks up.
+   * @param string $crop_type
+   *   The crop type to look up.
+   *
+   * @return \Drupal\crop\CropInterface|null
+   *   The crop entity, or NULL when no known URI form has a matching row.
+   */
+  protected static function findCropEntity(string $uri, string $crop_type): ?CropInterface {
+    $storage = \Drupal::entityTypeManager()->getStorage('crop');
+    foreach (self::getCropSourceUris($uri) as $candidate) {
+      $crop = $storage->getCrop($candidate, $crop_type);
+      if ($crop) {
+        return $crop;
       }
     }
-
-    return $regions[$best];
+    return NULL;
   }
 
   /**
@@ -324,10 +431,12 @@ final class EmbedCodeUrlBuilder {
       return 0;
     }
     if ($coordinate + $crop_length / 2 > $origin_length) {
+      // The box is shrunk to fit the rendition above, so it can never be
+      // longer than the origin and this cannot drop below 0.
       return $origin_length - $crop_length;
     }
 
-    return $coordinate - $crop_length / 2;
+    return (int) round($coordinate - $crop_length / 2);
   }
 
 }

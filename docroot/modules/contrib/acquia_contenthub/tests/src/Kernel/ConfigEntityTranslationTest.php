@@ -24,7 +24,11 @@ class ConfigEntityTranslationTest extends ImportExportTestBase {
     'views',
     'node',
     'user',
+    'comment',
+    'filter',
+    'search',
     'acquia_contenthub_publisher',
+    'dblog',
   ];
 
   /**
@@ -70,6 +74,7 @@ class ConfigEntityTranslationTest extends ImportExportTestBase {
     $this->installSchema('acquia_contenthub_publisher', ['acquia_contenthub_publisher_export_tracking']);
     $this->installEntitySchema('block_content');
     $this->installConfig(['language', 'locale']);
+    $this->installSchema('dblog', 'watchdog');
     $this->installSchema('locale', [
       'locales_source',
       'locales_target',

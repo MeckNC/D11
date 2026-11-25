@@ -1,7 +1,9 @@
 <?php
 
-namespace Drupal\Tests\depcalc\Kernel;
+namespace Drupal\Tests\depcalc\Kernel\EventSubscriber;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\block_content\Entity\BlockContent;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\layout_builder\Plugin\SectionStorage\OverridesSectionStorage;
@@ -9,7 +11,9 @@ use Drupal\layout_builder\Section;
 use Drupal\layout_builder\SectionComponent;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
+use Drupal\Tests\depcalc\Kernel\DependencyHelperTrait;
 use Drupal\user\Entity\User;
+use Drupal\views\Entity\View;
 
 /**
  * Test dependency calculation for layout builder.
@@ -17,6 +21,8 @@ use Drupal\user\Entity\User;
  * @requires module path_alias
  * @group depcalc
  */
+#[Group('depcalc')]
+#[RunTestsInSeparateProcesses]
 class LayoutBuilderDependencyCalculatorTest extends KernelTestBase {
 
   use DependencyHelperTrait;
@@ -37,6 +43,7 @@ class LayoutBuilderDependencyCalculatorTest extends KernelTestBase {
     'block_content',
     'system',
     'field',
+    'filter',
     'text',
     'layout_discovery',
     'layout_builder',
@@ -102,6 +109,32 @@ class LayoutBuilderDependencyCalculatorTest extends KernelTestBase {
       );
     $block->save();
 
+    // A view with a block display to place in the layout. Drupal 12 no
+    // longer ships the who_s_online view.
+    View::create([
+      'id' => 'depcalc_test_users',
+      'label' => 'Depcalc test users',
+      'module' => 'views',
+      'base_table' => 'users_field_data',
+      'base_field' => 'uid',
+      'display' => [
+        'default' => [
+          'id' => 'default',
+          'display_title' => 'Default',
+          'display_plugin' => 'default',
+          'position' => 0,
+          'display_options' => [],
+        ],
+        'block_1' => [
+          'id' => 'block_1',
+          'display_title' => 'Block',
+          'display_plugin' => 'block',
+          'position' => 1,
+          'display_options' => [],
+        ],
+      ],
+    ])->save();
+
     $node_type = NodeType::create(
           [
             'name' => 'Landing Page',
@@ -146,7 +179,7 @@ class LayoutBuilderDependencyCalculatorTest extends KernelTestBase {
    * Tests the calculation of Layout Builder dependencies.
    */
   public function testEntityDependencies() {
-    $view = \Drupal::entityTypeManager()->getStorage('view')->load('who_s_online');
+    $view = \Drupal::entityTypeManager()->getStorage('view')->load('depcalc_test_users');
     // Calculate dependencies for an entity_view_display entity.
     /**
 * @var \Drupal\Core\Entity\EntityInterface $entity
@@ -228,8 +261,6 @@ class LayoutBuilderDependencyCalculatorTest extends KernelTestBase {
             'label' => 'Non-Inline Block',
             'provider' => 'block_content',
             'label_display' => 'visible',
-            'status' => TRUE,
-            'info' => '',
             'view_mode' => 'full',
             'context_mapping' => [],
           ]
@@ -237,7 +268,7 @@ class LayoutBuilderDependencyCalculatorTest extends KernelTestBase {
       // Export a view.
       new SectionComponent(
           '8c2741f3-7f82-47c5-a382-dcf4e216874f', 'content', [
-            'id' => 'views_block:who_s_online-who_s_online_block',
+            'id' => 'views_block:depcalc_test_users-block_1',
             'label' => '',
             'provider' => 'views',
             'label_display' => 'visible',

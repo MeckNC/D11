@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\acquia_dam;
 
-use Drupal\acquia_dam\Entity\ManagedImageField;
 use Drupal\acquia_dam\Plugin\media\Source\Asset;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\media\MediaTypeInterface;
@@ -57,7 +56,7 @@ final class MediaTypeResolver {
     ];
 
     // 1. Run a simple mapping logic based on media source plugin definitions.
-    foreach ($this->getMediaTypes() as $media_type) {
+    foreach ($this->getDamMediaTypes() as $media_type) {
       $source = $media_type->getSource();
       $definition = $source->getPluginDefinition();
       $property_name = $mapping[$definition['asset_search_key']] ?? $definition['asset_search_key'];
@@ -83,11 +82,13 @@ final class MediaTypeResolver {
     // stored in an 'Image' field. In this case, Drupal is unable to apply
     // image styles on such files when rendering the field. Therefore override
     // here the media type based on what an 'Image' field can render.
-    if ($result instanceof MediaTypeInterface && $result->id() === 'acquia_dam_image_asset') {
+    if ($result instanceof MediaTypeInterface
+      && $this->isImageMediaType($result)) {
       $media_type_config = $result->get('source_configuration');
 
       if (isset($media_type_config['download_assets']) && $media_type_config['download_assets']) {
-        $file_extension = strtolower(pathinfo($source->getValidFilename($asset), PATHINFO_EXTENSION));
+        $filename = $result->getSource()->getValidFilename($asset);
+        $file_extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
 
         $accepted_file_extensions = $media_type_config['file_extensions'] ?? '';
         // If there are no file extensions explicitly configured for
@@ -102,7 +103,14 @@ final class MediaTypeResolver {
         $search = [", ", ","];
         // Define the replacement value (a single space)
         $replace = " ";
-        $accepted_file_extensions = explode(' ', str_replace($search, $replace, $accepted_file_extensions));
+        // Normalise entries so that they match the lower-case, dot-less
+        // extension derived from pathinfo() below.
+        $accepted_file_extensions = array_map(
+          static function (string $extension): string {
+            return ltrim(strtolower(trim($extension)), '.');
+          },
+          explode(' ', str_replace($search, $replace, $accepted_file_extensions))
+        );
         if (!in_array($file_extension, $accepted_file_extensions)) {
           // Rely on the generic fallback at the end.
           $result = NULL;
@@ -126,27 +134,75 @@ final class MediaTypeResolver {
   }
 
   /**
+   * Checks whether a media type is backed by the Image asset source plugin.
+   *
+   * Media type IDs are customer-defined, so the Image source plugin is
+   * identified by its derivative plugin ID rather than by a hardcoded bundle
+   * ID.
+   *
+   * @param \Drupal\media\MediaTypeInterface|null $media_type
+   *   The media type to check, or NULL if it could not be loaded.
+   *
+   * @return bool
+   *   TRUE if the media type uses the Image asset source plugin.
+   */
+  public function isImageMediaType(?MediaTypeInterface $media_type): bool {
+    if (!$media_type instanceof MediaTypeInterface) {
+      return FALSE;
+    }
+    $source = $media_type->getSource();
+
+    return $source instanceof Asset && $source->getDerivativeId() === 'image';
+  }
+
+  /**
    * Gets media types with Asset source plugin.
    *
+   * @param string|null $media_type_filter
+   *   Optional media type ID to narrow the result to. If the given ID is not
+   *   a DAM-backed media type, the filter is ignored and all DAM media types
+   *   are returned.
+   *
    * @return \Drupal\media\MediaTypeInterface[]
-   *   The media types.
+   *   The media types, keyed by media type ID.
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    *
    * @phpstan-return array<string, \Drupal\media\MediaTypeInterface>
    */
-  private function getMediaTypes(): array {
-    static $media_types = [];
+  public function getDamMediaTypes(?string $media_type_filter = NULL): array {
+    // Deliberately uncached here: entity storage already maintains its own
+    // static cache for loadMultiple() and correctly invalidates it when a
+    // media type is saved, so an extra cache layer on top would risk
+    // returning stale results within the same request (e.g. right after a
+    // new DAM-backed media type is created).
+    $media_type_storage = $this->entityTypeManager->getStorage('media_type');
+    $media_types = array_filter($media_type_storage->loadMultiple(), static function (MediaTypeInterface $media_type) {
+      return $media_type->getSource() instanceof Asset;
+    });
 
-    if ($media_types === []) {
-      $media_type_storage = $this->entityTypeManager->getStorage('media_type');
-      $media_types = array_filter($media_type_storage->loadMultiple(), static function (MediaTypeInterface $media_type) {
-        return $media_type->getSource() instanceof Asset;
-      });
-    }
+    return $media_type_filter && isset($media_types[$media_type_filter])
+      ? [$media_type_filter => $media_types[$media_type_filter]]
+      : $media_types;
+  }
 
-    return $media_types;
+  /**
+   * Gets the IDs of DAM-backed media types.
+   *
+   * @param string|null $media_type_filter
+   *   Optional media type ID to narrow the result to. If the given ID is not
+   *   a DAM-backed media type, the filter is ignored and all DAM media type
+   *   IDs are returned.
+   *
+   * @return string[]
+   *   The DAM-backed media type IDs.
+   *
+   * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
+   * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
+   */
+  public function getDamMediaTypeIds(?string $media_type_filter = NULL): array {
+    return array_keys($this->getDamMediaTypes($media_type_filter));
   }
 
 }
