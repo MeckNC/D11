@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.4
+
+- The News Category tag under the date also shows for news from another
+  county site: the names are read from the new Search API field
+  news_category_name (index "content", config/default), then from the row,
+  then from the term on this site.
+
 ## 1.0.3
 
 - Use AP style for News date pills, omitting the current New York year.

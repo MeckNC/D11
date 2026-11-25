@@ -11,6 +11,7 @@ use Drupal\meck_news_listing\NewsSource;
 use Drupal\meck_news_listing\Plugin\Block\MeckNewsListingBlock;
 use Drupal\taxonomy\Entity\Term;
 use Drupal\taxonomy\Entity\Vocabulary;
+use Drupal\views\ResultRow;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
@@ -167,6 +168,51 @@ class MeckNewsListingKernelTest extends KernelTestBase {
     ]);
     $this->assertSame('Buses', $pic['image']['alt']);
     $this->assertSame(['media:9'], $pic['cache_tags']);
+  }
+
+  /**
+   * News from another county site shows its category.
+   *
+   * The names come from the index field news_category_name; the term does
+   * not exist on this site.
+   */
+  public function testCategoryFromIndex(): void {
+    $source = \Drupal::service('meck_news_listing.source');
+    $field = new class {
+
+      /**
+       * The stored names.
+       */
+      public function getValues(): array {
+        return ['Health', ' Parks ', 'Health', ''];
+      }
+
+    };
+    $item = new class($field) {
+
+      public function __construct(protected object $field) {}
+
+      /**
+       * The index field, or NULL.
+       */
+      public function getField(string $id, bool $create = TRUE): ?object {
+        return $id === 'news_category_name' ? $this->field : NULL;
+      }
+
+    };
+    $row = new ResultRow([
+      'entity:node/title' => ['Flu shots at the park'],
+      'search_api_url|url' => ['https://news.mecknc.gov/news/flu-shots'],
+      'entity:node/field_published_date' => ['2026-11-19T14:00:00'],
+      'entity:node/field_news_category:entity:uuid' => ['3f1d5c3e-0000-4000-8000-000000000001'],
+    ]);
+    $row->_item = $item;
+    $card = $source->rowToCard($row);
+    $this->assertSame('Health, Parks', $card['category']);
+    $this->assertSame('Flu shots at the park', $card['title']);
+    // No index field and no term here: no tag, and no error.
+    $plain = new ResultRow(['entity:node/title' => ['X'], 'search_api_url|url' => ['/x']]);
+    $this->assertSame('', $source->rowToCard($plain)['category']);
   }
 
   /**
