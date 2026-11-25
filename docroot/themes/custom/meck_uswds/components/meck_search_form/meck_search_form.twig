@@ -8,7 +8,8 @@
  * filter uses the header behavior to match links on the page.
  *
  * Props:
- * - variant: 'header' (navy-bar search panel) or 'dept' (phone menu filter).
+ * - variant: 'header' (navy-bar search panel), 'menu' (phone menu search
+ *   with a round icon button) or 'dept' (phone menu filter).
  * - id: Unique id prefix. Falls back to a unique "meck-search" id (Canvas).
  * - label: Visible-to-screen-reader label. Falls back to
  *   "Search Mecklenburg County" (Canvas).
@@ -44,14 +45,24 @@
     <div hidden data-meck-menu-filter-empty>{{ 'No links match.'|t }}</div>
   </div>
 {% else %}
-  <form class="meck-search-form" role="search" action="{{ search.action }}" method="get" accept-charset="UTF-8">
+  <form class="meck-search-form{{ variant == 'menu' ? ' meck-search-form--menu' }}" role="search" action="{{ search.action }}" method="get" accept-charset="UTF-8">
     <label class="visually-hidden" for="{{ id }}-q">{{ label }}</label>
     <div class="meck-search-row">
       <div class="meck-search-field">
-        {{ icons.search('meck-search-field__icon') }}
+        {% if variant != 'menu' %}
+          {{ icons.search('meck-search-field__icon') }}
+        {% endif %}
         <input id="{{ id }}-q" name="{{ search.param }}" type="search" placeholder="{{ 'Search'|t }}" autocomplete="off" enterkeyhint="search" maxlength="128" data-meck-suggest>
       </div>
-      <button class="meck-search-submit meck-button meck-button--white meck-button--blue" type="submit">{{ 'Search'|t }}</button>
+      {% if variant == 'menu' %}
+        {# Phone menu: a round icon button inside the bar (1.0.54). #}
+        <button class="meck-search-submit meck-search-submit--icon meck-button meck-button--solid meck-button--blue" type="submit">
+          <span class="visually-hidden">{{ 'Search'|t }}</span>
+          {{ icons.search('meck-search-submit__icon') }}
+        </button>
+      {% else %}
+        <button class="meck-search-submit meck-button meck-button--white meck-button--blue" type="submit">{{ 'Search'|t }}</button>
+      {% endif %}
     </div>
   </form>
 {% endif %}
