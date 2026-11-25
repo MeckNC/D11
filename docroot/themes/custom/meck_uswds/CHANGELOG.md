@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.50
+
+- Site search results show titles and summaries as plain text: summaries from the older county sites no longer show HTML such as `<p>` and `&nbsp;`, and are cut at about 300 characters.
+- Search results sit in the page width with padding, a divider between results, and linked titles.
+
 ## 1.0.49
 
 - Phones: the site name in the header is smaller (18–24px, scaling with the screen) and wraps to a second line instead of running off the edge.
