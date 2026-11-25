@@ -3,7 +3,7 @@
         'name' => 'mecknc/county',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => 'e4e0b50c6e992953b02b9acd8f7dea7aebb93b33',
+        'reference' => '1511e47ea707c4704e5a85de47732622633ddaee',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -1933,15 +1933,6 @@
             'aliases' => array(),
             'dev_requirement' => false,
         ),
-        'drupal/siteimprove' => array(
-            'pretty_version' => '3.0.5',
-            'version' => '3.0.5.0',
-            'reference' => '3.0.5',
-            'type' => 'drupal-module',
-            'install_path' => __DIR__ . '/../../docroot/modules/contrib/siteimprove',
-            'aliases' => array(),
-            'dev_requirement' => false,
-        ),
         'drupal/smart_date' => array(
             'pretty_version' => '4.3.1',
             'version' => '4.3.1.0',
@@ -2707,7 +2698,7 @@
         'mecknc/county' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => 'e4e0b50c6e992953b02b9acd8f7dea7aebb93b33',
+            'reference' => '1511e47ea707c4704e5a85de47732622633ddaee',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "955e02c07cd4aa1bc5a2a4040e8d1d7f",
+    "content-hash": "0634d2f82889a3bac2a65db7bc9043ea",
     "packages": [
         {
             "name": "accessible360/accessible-slick",
@@ -12267,82 +12267,6 @@
                 "source": "https://git.drupalcode.org/project/simplesamlphp_auth"
             },
             "published-time": "2026-02-03T21:53:27+00:00"
-        },
-        {
-            "name": "drupal/siteimprove",
-            "version": "3.0.5",
-            "source": {
-                "type": "git",
-                "url": "https://git.drupalcode.org/project/siteimprove.git",
-                "reference": "3.0.5"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/siteimprove-3.0.5.zip",
-                "reference": "3.0.5",
-                "shasum": "2f8b3979c21fdf38e09fb1eef0b4e108399a9e1a"
-            },
-            "require": {
-                "drupal/core": "^10.2 || ^11",
-                "drupal/js_cookie": "^1.0"
-            },
-            "require-dev": {
-                "drupal/domain_access": "*"
-            },
-            "type": "drupal-module",
-            "extra": {
-                "drupal": {
-                    "version": "3.0.5",
-                    "datestamp": "1780054026",
-                    "security-coverage": {
-                        "status": "covered",
-                        "message": "Covered by Drupal's security advisory policy"
-                    }
-                }
-            },
-            "notification-url": "https://packages.drupal.org/8/downloads",
-            "license": [
-                "GPL-2.0+"
-            ],
-            "authors": [
-                {
-                    "name": "beltofte",
-                    "homepage": "https://www.drupal.org/user/151799"
-                },
-                {
-                    "name": "cbccharlie",
-                    "homepage": "https://www.drupal.org/user/616836"
-                },
-                {
-                    "name": "kreynen",
-                    "homepage": "https://www.drupal.org/user/48877"
-                },
-                {
-                    "name": "mahde",
-                    "homepage": "https://www.drupal.org/user/3700378"
-                },
-                {
-                    "name": "mortenthorpe",
-                    "homepage": "https://www.drupal.org/user/870762"
-                },
-                {
-                    "name": "siteimprove",
-                    "homepage": "https://www.drupal.org/user/3521441"
-                },
-                {
-                    "name": "tlyngej",
-                    "homepage": "https://www.drupal.org/user/413139"
-                }
-            ],
-            "description": "Integration with Siteimprove.ai.",
-            "homepage": "https://www.drupal.org/project/siteimprove",
-            "keywords": [
-                "Drupal"
-            ],
-            "support": {
-                "source": "https://git.drupalcode.org/project/siteimprove",
-                "issues": "https://www.drupal.org/project/issues/siteimprove"
-            }
         },
         {
             "name": "drupal/smart_date",
