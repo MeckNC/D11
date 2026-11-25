@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.2
+
+- Photos fill the full height of the card again (a theme image rule set
+  their height back to auto).
+- 3 per row from a 64rem wide region and 4 from 84rem, so each card keeps
+  room for the photo beside the text; narrower regions show 2 per row.
+- Role and title wrap between words, never inside a word.
+
 ## 1.0.1
 
 - Links to county sites (*.mecknc.gov), like the bio pages on

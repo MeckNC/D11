@@ -52,14 +52,16 @@
   }
 }
 
-@container (min-width: 48rem) {
+/* 3 and 4 per row only when each card is wide enough (about 20rem) for
+   the photo beside the text. */
+@container (min-width: 64rem) {
   .meck-cc--cols-3 .meck-cc__grid,
   .meck-cc--cols-4 .meck-cc__grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-@container (min-width: 72rem) {
+@container (min-width: 84rem) {
   .meck-cc--cols-4 .meck-cc__grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -103,12 +105,15 @@
   background: #e6e6e6;
 }
 
-.meck-cc__photo img {
+/* Two classes so theme rules like "img { height: auto }" cannot win. */
+.meck-cc .meck-cc__photo img {
   position: absolute;
   inset: 0;
   display: block;
   width: 100%;
+  max-width: none;
   height: 100%;
+  max-height: none;
   object-fit: cover;
   object-position: 50% 20%;
 }
@@ -128,6 +133,13 @@
   font-weight: 900;
   line-height: 1.15;
   overflow-wrap: break-word;
+  hyphens: manual;
+}
+
+.meck-cc__role,
+.meck-cc__seat {
+  overflow-wrap: normal;
+  word-break: normal;
   hyphens: manual;
 }
 
