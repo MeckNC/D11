@@ -9,7 +9,9 @@
 - The top bar, underline and party badge use the same tone, so each card is
   one color.
 - Wider portrait (40% of the card) and a little less padding at the edges.
-- Party and district each stay on one line ("District 4", "At-Large").
+- Party and district each stay on one line ("District 4", "At-Large"); when
+  both do not fit side by side, the district moves to the next line and the
+  divider is hidden.
 
 ## 1.0.2
 
