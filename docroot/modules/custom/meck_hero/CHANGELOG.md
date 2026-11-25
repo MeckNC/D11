@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- The Photo picker is the Meck component image picker (opens on Acquia DAM), with the same photo focus controls under the picked photo (meck_component_base 1.5.11 `#mmp_extra`). The older Meck Hero picker remains only as a fallback.
+
 ## 1.0.1 - Oct. 30, 2026
 
 - **Phones show the hero without the photo.** Below 640px (`max-width: 39.99em`, the theme's 40em breakpoint) the photo is hidden and the hero becomes a #211746 text band with white text, 12px corners and a 6px poppy red (#ef3e3d) top stripe, inside the page margins. Red is only the stripe, never behind text. Always on, no setting.

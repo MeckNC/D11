@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.11
+
+- Media picker: `#mmp_extra` adds controls under a picked image (Meck Hero's photo focus uses it), and `#mmp_changed` is called after a pick or Remove. Both take a static callable string.
+
 ## 1.5.10
 
 - Show DAM document previews in the Media Library tile grid.
