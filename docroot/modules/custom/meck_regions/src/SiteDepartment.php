@@ -32,6 +32,14 @@ final class SiteDepartment {
   }
 
   /**
+   * The header title shown next to the seal on the parent (www) site.
+   */
+  public function countyTitle(): string {
+    $title = trim((string) ($this->config->get(CountySource::CONFIG)->get('county_title') ?? ''));
+    return $title !== '' ? $title : 'Mecklenburg County Government';
+  }
+
+  /**
    * Department options for the select, sorted by name, keyed by UUID.
    */
   public function options(): array {

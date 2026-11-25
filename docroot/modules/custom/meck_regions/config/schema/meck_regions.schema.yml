@@ -43,6 +43,10 @@ meck_regions.settings:
     site_role:
       type: string
       label: 'Site role'
+    county_title:
+      type: label
+      label: 'Header title on the parent site'
+      requiredKey: false
     site_department:
       type: string
       label: 'This site is: county, or a Department term UUID'

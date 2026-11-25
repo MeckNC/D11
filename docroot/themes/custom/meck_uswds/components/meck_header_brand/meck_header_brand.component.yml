@@ -24,7 +24,11 @@ props:
     show_county_title:
       type: boolean
       title: Show county title
-      description: 'Adds MeckNC.gov as the visible title and accessible name of the home link.'
+      description: 'Adds the county title as the visible title and accessible name of the home link.'
+    county_title:
+      type: string
+      title: County title
+      description: 'Text shown with Show county title. Defaults to Mecklenburg County Government.'
     href:
       type: string
       format: uri-reference

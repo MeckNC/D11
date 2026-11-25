@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.9
+
+- Added Header title to Meck regions (shown when This site is = Mecklenburg County). It sets the text next to the seal on the parent site. Default: Mecklenburg County Government, replacing the fixed "MeckNC.gov".
+
 ## 1.0.8
 
 - On Meck regions, choosing Mecklenburg County (www) greys out the inheritance choices and the county source settings, with a note that they don't apply to the parent site. Their saved values are kept.
