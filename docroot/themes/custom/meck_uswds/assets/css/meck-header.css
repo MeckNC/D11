@@ -317,6 +317,12 @@ img.meck-brand__seal {
   }
 }
 
+@media (min-width: 1024px) {
+  .meck-nav:not([hidden]) + .meck-tools {
+    margin-left: 0;
+  }
+}
+
 .meck-tool {
   margin: 0;
   border: 0;
