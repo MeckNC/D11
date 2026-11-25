@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.62
+
+- Removed the 1.0.59 page-title side padding. Full width sections with inner spacing now inset their content to the navbar gutter (meck_layouts 2.0.27), which lines the page title up the same way.
+
 ## 1.0.61
 
 - Every search button (header search panel, phone menu, search page) is County 2027 Light Orange (#DF663D, Figma Primary) with a black label and icon (6.1:1, WCAG AA; white would be 3.4:1). Same color as the Hero search button (meck_hero_search 1.5.1).
