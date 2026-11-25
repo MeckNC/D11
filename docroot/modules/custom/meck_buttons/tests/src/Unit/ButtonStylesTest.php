@@ -30,6 +30,10 @@ class ButtonStylesTest extends UnitTestCase {
     'purple' => ['#3B1D6C', '#180C2B', '#29144C'],
     'orange' => ['#B25231', '#592918', '#592918'],
     'gold' => ['#493C1A', '#80682D', '#493C1A'],
+    // 1.1.0: County 2020 tones.
+    'red' => ['#D93838', '#602138', '#D93838'],
+    'navy' => ['#001E62', '#283E79', '#001E62'],
+    'grey' => ['#5D594D', '#333333', '#5D594D'],
   ];
 
   /**
@@ -43,7 +47,7 @@ class ButtonStylesTest extends UnitTestCase {
    * Tones and picks are in Figma order and every default ref is well formed.
    */
   public function testDefaultsShape(): void {
-    $this->assertSame(['blue', 'green', 'teal', 'purple', 'orange', 'gold'], array_keys(ButtonStyles::TONES));
+    $this->assertSame(['blue', 'green', 'teal', 'purple', 'orange', 'gold', 'red', 'navy', 'grey'], array_keys(ButtonStyles::TONES));
     $this->assertSame('Green', ButtonStyles::TONES['green']);
     $this->assertSame(ButtonStyles::DEFAULTS, ButtonStyles::cleanTones(ButtonStyles::DEFAULTS));
     $this->assertSame('county_2027/navy', ButtonStyles::NAVY);
@@ -71,6 +75,19 @@ class ButtonStylesTest extends UnitTestCase {
   public function testCleanTones(): void {
     $bad = ButtonStyles::DEFAULTS;
     unset($bad['gold']);
+    $this->assertNull(ButtonStyles::cleanTones($bad));
+    // 1.1.0: a feed from a www without the County 2020 tones still works;
+    // those tones use their defaults. Unknown tones are refused.
+    $old = ButtonStyles::DEFAULTS;
+    unset($old['red'], $old['navy'], $old['grey']);
+    $old['blue']['bg'] = 'county_2027/bright_blue:dark-1';
+    $filled = ButtonStyles::cleanTones($old);
+    $this->assertSame(array_keys(ButtonStyles::TONES), array_keys($filled));
+    $this->assertSame(ButtonStyles::DEFAULTS['red'], $filled['red']);
+    $this->assertSame('county_2027/bright_blue:dark-1', $filled['blue']['bg']);
+    $this->assertSame(ButtonStyles::DEFAULTS['navy'], ButtonStyles::withDefaults($old)['navy']);
+    $bad = ButtonStyles::DEFAULTS;
+    $bad['pink'] = ButtonStyles::DEFAULTS['red'];
     $this->assertNull(ButtonStyles::cleanTones($bad));
     $bad = ButtonStyles::DEFAULTS;
     $bad['teal']['extra'] = 'county_2027/teal';

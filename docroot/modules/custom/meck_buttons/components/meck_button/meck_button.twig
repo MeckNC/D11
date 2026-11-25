@@ -16,7 +16,7 @@
 #}
 {{ attach_library('meck_buttons/buttons') }}
 {%- set style = style in ['solid', 'white'] ? style : 'solid' -%}
-{%- set tone = tone in ['blue', 'green', 'teal', 'purple', 'orange', 'gold'] ? tone : 'blue' -%}
+{%- set tone = tone in ['blue', 'green', 'teal', 'purple', 'orange', 'gold', 'red', 'navy', 'grey'] ? tone : 'blue' -%}
 {%- set attributes = (attributes ?? null) ?: create_attribute() -%}
 {%- set attributes = attributes.removeAttribute('data-component-id').addClass(['meck-button', 'meck-button--' ~ style, 'meck-button--' ~ tone]) -%}
 {%- if url -%}

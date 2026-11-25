@@ -47,8 +47,10 @@ final class CommissionerRenderer {
         ],
         '#chair' => $chair,
         '#cards' => $cards,
-        '#attached' => ['library' => ['meck_commissioner_cards/cards']],
+        '#attached' => ['library' => ['meck_commissioner_cards/cards', 'meck_buttons/buttons']],
       ];
+      // The Meck button colors are managed on www and can change.
+      $cacheability->addCacheTags(['meck_buttons:styles']);
     }
     $cacheability->applyTo($build);
     return $build;
@@ -94,11 +96,12 @@ final class CommissionerRenderer {
       'seat' => $card['seat'],
       'district' => $card['district'],
       'text' => $card['text'],
+      'tone' => Party::tone($card['party']),
       'party' => $party === NULL ? NULL : [
         'key' => $party['key'],
         'label' => $party['label'],
         'icon' => $icon !== '' ? Markup::create($icon) : '',
-        'color' => $party['color'],
+        'color' => Party::css($party['key']),
       ],
       'photo' => $photo,
       'link' => $link,

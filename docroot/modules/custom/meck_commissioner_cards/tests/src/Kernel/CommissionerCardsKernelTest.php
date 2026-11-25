@@ -6,6 +6,7 @@ namespace Drupal\Tests\meck_commissioner_cards\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\meck_commissioner_cards\CommissionerData;
+use Drupal\meck_buttons\ButtonStyles;
 use Drupal\meck_commissioner_cards\Party;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -86,11 +87,11 @@ class CommissionerCardsKernelTest extends KernelTestBase {
    */
   public function testInstall(): void {
     $this->assertTrue(\Drupal::service('plugin.manager.block')->hasDefinition('meck_commissioner_cards'));
-    foreach (['staff_directory', 'meck_component_base', 'meck_fontawesome', 'media'] as $module) {
+    foreach (['staff_directory', 'meck_buttons', 'meck_component_base', 'meck_fontawesome', 'media'] as $module) {
       $this->assertTrue(\Drupal::moduleHandler()->moduleExists($module), $module);
     }
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('meck_commissioner_cards');
-    $this->assertSame('1.0.2', $info['version']);
+    $this->assertSame('1.0.3', $info['version']);
   }
 
   /**
@@ -120,7 +121,8 @@ class CommissionerCardsKernelTest extends KernelTestBase {
     $first = $items->item(0);
     $links = $x->query('.//a', $first);
     $this->assertSame(1, $links->length);
-    $this->assertSame('meck-cc__button', $links->item(0)->getAttribute('class'));
+    // A Meck button (meck_buttons) in the party's tone.
+    $this->assertSame('meck-cc__button meck-button meck-button--solid meck-button--blue', $links->item(0)->getAttribute('class'));
     $this->assertSame('/commissioners/vice-chair', $links->item(0)->getAttribute('href'));
     // The name starts with the visible text (label in name), then the name.
     $label = $x->query('./span[1]', $links->item(0))->item(0)->textContent;
@@ -204,9 +206,17 @@ class CommissionerCardsKernelTest extends KernelTestBase {
     $this->assertStringContainsString('data-icon="location-dot"', $html);
     $this->assertStringContainsString('data-icon="arrow-right"', $html);
     $republican = $x->query('//article[contains(@class,"meck-cc__card--republican")]')->item(0);
-    $this->assertSame('--mcc-party: #c41230', $republican->getAttribute('style'));
+    // One color per card: the party's Meck button tone fill.
+    $this->assertSame('--mcc-party: var(--meck-button-red-bg, #d93838)', $republican->getAttribute('style'));
     $none = $x->query('//article[contains(@class,"meck-cc__card--none")]')->item(0);
-    $this->assertSame('', $none->getAttribute('style'));
+    $this->assertSame('--mcc-party: var(--meck-button-navy-bg, #001e62)', $none->getAttribute('style'));
+    // Button tones: Republican has no red Meck tone and uses Orange.
+    // Button tones (meck_buttons 1.1.0): every party tone is a Meck tone.
+    $this->assertSame('red', Party::tone('republican'));
+    $this->assertSame('navy', Party::tone('whig'));
+    foreach (Party::TONES as $tone) {
+      $this->assertArrayHasKey($tone, ButtonStyles::TONES);
+    }
   }
 
   /**
