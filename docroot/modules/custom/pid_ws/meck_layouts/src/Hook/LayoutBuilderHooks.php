@@ -215,11 +215,17 @@ final class LayoutBuilderHooks {
     $handler = \Drupal::moduleHandler();
     $requirements = [];
     if ($handler->moduleExists('gin_toolbar') && $handler->moduleExists('navigation')) {
+      // Gin Layout Builder requires Gin Toolbar, so while it is installed
+      // Gin Toolbar cannot be turned off. Navigation replaces the toolbar
+      // editors see, so this is information, not a warning.
+      $required = $handler->moduleExists('gin_lb');
       $requirements['meck_layouts_gin_toolbar'] = [
         'title' => $this->t('Meck Layouts: toolbars'),
         'value' => $this->t('Gin Toolbar and core Navigation are both on'),
-        'description' => $this->t('Layout Builder Plus uses core Navigation. Turn off Gin Toolbar so editors see one toolbar.'),
-        'severity' => REQUIREMENT_WARNING,
+        'description' => $required
+          ? $this->t('Gin Toolbar stays on because Gin Layout Builder requires it. Core Navigation is the toolbar editors see.')
+          : $this->t('Layout Builder Plus uses core Navigation. Turn off Gin Toolbar so editors see one toolbar.'),
+        'severity' => $required ? REQUIREMENT_INFO : REQUIREMENT_WARNING,
       ];
     }
     if ($handler->moduleExists('gin_lb')) {
