@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.60
+
+- The header search panel matches the Hero search bar: a 10px-radius box with a 2px dark edge, the search icon at the left, a solid red Search button joined to the right (Meck Buttons solid red, was white and blue), larger text, and "Popular searches" inline before the teal pills at the Hero's size. The phone menu search is unchanged.
+
 ## 1.0.59
 
 - A Page title block in a Full width section (the Meck Event layout) lines up with the navigation bar on desktop, like the title band, instead of sitting at the page edge.
