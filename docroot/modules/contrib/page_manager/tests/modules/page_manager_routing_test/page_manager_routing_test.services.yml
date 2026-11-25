@@ -1,5 +1,0 @@
-services:
-  _defaults:
-    autoconfigure: true
-  page_manager_routing_test.subscriber:
-    class: Drupal\page_manager_routing_test\Routing\RouteSubscriber

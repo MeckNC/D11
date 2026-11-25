@@ -1,5 +1,0 @@
-
-services:
-  Drupal\aggregator_test\Hook\AggregatorTestHooks:
-    class: Drupal\aggregator_test\Hook\AggregatorTestHooks
-    autowire: true

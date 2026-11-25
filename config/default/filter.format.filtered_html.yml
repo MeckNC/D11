@@ -6,7 +6,6 @@ dependencies:
     - core.entity_view_mode.media.embedded
   module:
     - editor
-    - entity_embed
     - linkit
     - media
 _core:
@@ -20,12 +19,6 @@ filters:
     provider: editor
     status: false
     weight: -42
-    settings: {  }
-  entity_embed:
-    id: entity_embed
-    provider: entity_embed
-    status: true
-    weight: -44
     settings: {  }
   filter_align:
     id: filter_align
