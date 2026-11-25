@@ -60,7 +60,7 @@ class EventHeader extends BlockBase implements ContainerFactoryPluginInterface {
   public function build() {
     $build = [];
     if ($node = $this->getContextValue('node')) {
-      if ($node->getType() == 'event') {
+      if (in_array($node->getType(), ['event', 'meck_event'], TRUE)) {
         $build['#node_title'] = $node->getTitle();
         if ($node->get('field_date_time_description')) {
           $build['#date_time_description'] = $node->get('field_date_time_description')->value;

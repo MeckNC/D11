@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.56
+
+- News and events cards and the local event card rows treat Meck Event the same as Event (date, location, category, no image), so listings keep working when events move to Meck Event and when the old Event type is gone.
+
 ## 1.0.55
 
 - Responsive image breakpoints moved here from the old meck theme (`meck_uswds.breakpoints.yml`, same media queries). The Hero, Hero with textbox, CTA with image, Image with textbox and Department listing responsive image styles now use them, so the old theme can be uninstalled later. The README has notes on retiring it.

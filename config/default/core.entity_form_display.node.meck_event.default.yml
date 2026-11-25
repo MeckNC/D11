@@ -9,12 +9,14 @@ dependencies:
     - field.field.node.meck_event.field_dates
     - field.field.node.meck_event.field_details
     - field.field.node.meck_event.field_event_address
+    - field.field.node.meck_event.field_event_attendance
     - field.field.node.meck_event.field_event_category
     - field.field.node.meck_event.field_event_datetime
     - field.field.node.meck_event.field_exclude_from_search
     - field.field.node.meck_event.field_facility
     - field.field.node.meck_event.field_image
     - field.field.node.meck_event.field_metatag
+    - field.field.node.meck_event.field_page_title_color
     - field.field.node.meck_event.field_program_type
     - field.field.node.meck_event.field_public_notice
     - field.field.node.meck_event.field_summary
@@ -22,9 +24,11 @@ dependencies:
     - node.type.meck_event
     - workflows.workflow.editorial
   module:
+    - options
     - address
     - content_moderation
     - field_group
+    - meck_page_title_color
     - media_library
     - metatag
     - path
@@ -53,6 +57,7 @@ third_party_settings:
         required_fields: true
     group_location:
       children:
+        - field_event_attendance
         - field_event_address
         - field_facility
       label: Location
@@ -113,6 +118,12 @@ content:
     region: content
     settings:
       wrapper_type: details
+    third_party_settings: {  }
+  field_event_attendance:
+    type: options_buttons
+    weight: 8
+    region: content
+    settings: {  }
     third_party_settings: {  }
   field_event_category:
     type: options_select
@@ -178,6 +189,12 @@ content:
     settings:
       sidebar: true
       use_details: true
+    third_party_settings: {  }
+  field_page_title_color:
+    type: meck_page_title_color
+    weight: 56
+    region: content
+    settings: {  }
     third_party_settings: {  }
   field_program_type:
     type: entity_reference_autocomplete

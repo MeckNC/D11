@@ -14,7 +14,7 @@
     <ul class="meck-card-list meck-card-list--cols-3">
       {% for item in news_events %}
         {% if item.title %}
-          {% set is_event = item.itemType == 'event' %}
+          {% set is_event = item.itemType in ['event', 'meck_event'] %}
           {% set is_news = item.itemType == 'news' %}
           {% set loc = item.location is defined ? item.location|render|striptags|trim : '' %}
           <li class="meck-card-list__item">

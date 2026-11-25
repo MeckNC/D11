@@ -48,7 +48,8 @@ class EventDate extends ProcessorPluginBase {
     if ($datasource_id == 'entity:node') {
       $node = $item->getOriginalObject()->getValue();
       $content_type = $node->getType();
-      if ($content_type == 'event') {
+      // Meck Event (Layout Builder) is indexed the same way as Event.
+      if (in_array($content_type, ['event', 'meck_event'], TRUE)) {
         $meck_event_date = '';
         if ($event_dates = $node->get('field_event_datetime')) {
           $current = time();
