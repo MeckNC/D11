@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.7
+
+- Added "This site is" to Appearance > Meck regions. Choose Mecklenburg County (www) or a Department term (synced from Content Hub). The choice is saved by term UUID.
+- The choice sets the site role: www for Mecklenburg County, department for any term. A settings.php `site_role` override still wins. With nothing chosen, the site_county config split decides, as before.
+- Department sites show the chosen term's name in the header instead of the site name.
+
 ## 1.0.6
 
 - Meck Social now installs with the county links for LinkedIn, X, Facebook, Instagram, YouTube and Threads.

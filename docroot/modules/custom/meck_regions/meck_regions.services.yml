@@ -2,3 +2,6 @@ services:
   meck_regions.county_source:
     class: Drupal\meck_regions\CountySource
     arguments: ['@config.factory', '@http_client', '@cache.default', '@datetime.time', '@language_manager']
+  meck_regions.site_department:
+    class: Drupal\meck_regions\SiteDepartment
+    arguments: ['@config.factory', '@entity_type.manager']
