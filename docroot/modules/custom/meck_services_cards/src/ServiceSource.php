@@ -51,7 +51,10 @@ class ServiceSource {
    */
   public function cards(array $args, int $limit = 0, bool $images = FALSE, bool $preview = FALSE): array {
     $view = Views::getView(self::VIEW);
-    if (!$view || !$view->setDisplay(self::DISPLAY) || !$view->access(self::DISPLAY)) {
+    // No $view->access() here: the view's access is "none", and its block
+    // displays report no access outside a block placement. The old Services
+    // listing block ran the view the same way.
+    if (!$view || !$view->setDisplay(self::DISPLAY)) {
       return [];
     }
     $view->setArguments(array_values($args));
