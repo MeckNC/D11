@@ -89,12 +89,12 @@
           </button>
           {% if meck_recite_enabled %}
             <button type="button" class="meck-tool meck-tool--a11y" data-meck-recite aria-haspopup="dialog">
-              <span class="visually-hidden">{{ 'Accessibility and language tools'|t }}</span>
+              <span class="visually-hidden">{{ 'Languages and accessibility'|t }}</span>
               <span class="meck-tool__icon" aria-hidden="true">{{ meck_header_access_icon ?: icons.accessibility('') }}</span>
             </button>
           {% else %}
             <a class="meck-tool meck-tool--a11y" href="{{ meck_a11y_url }}">
-              <span class="visually-hidden">{{ 'Accessibility support'|t }}</span>
+              <span class="visually-hidden">{{ 'Languages and accessibility'|t }}</span>
               <span class="meck-tool__icon" aria-hidden="true">{{ meck_header_access_icon ?: icons.accessibility('') }}</span>
             </a>
           {% endif %}
@@ -116,6 +116,21 @@
       {# Phones: the site search sits at the top of the menu, in place of the
          old menu filter; the header search button is hidden (1.0.53). No
          popular-search capsules here. #}
+      {# Phones: languages and accessibility as a full-width button above the
+         search; the header icon is hidden under 1024px (1.0.53). #}
+      <div class="meck-mobile-menu__a11y">
+        {% if meck_recite_enabled %}
+          <button type="button" class="meck-mobile-a11y" data-meck-recite aria-haspopup="dialog">
+            <span class="meck-mobile-a11y__icon" aria-hidden="true">{{ meck_header_access_icon ?: icons.accessibility('') }}</span>
+            <span>{{ 'Languages and accessibility'|t }}</span>
+          </button>
+        {% else %}
+          <a class="meck-mobile-a11y" href="{{ meck_a11y_url }}">
+            <span class="meck-mobile-a11y__icon" aria-hidden="true">{{ meck_header_access_icon ?: icons.accessibility('') }}</span>
+            <span>{{ 'Languages and accessibility'|t }}</span>
+          </a>
+        {% endif %}
+      </div>
       <div class="meck-mobile-menu__search">
         {% include '@meck_uswds/chrome/search-form.html.twig' with {
           variant: 'header',
