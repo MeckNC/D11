@@ -7,6 +7,7 @@ use Drupal\Core\Cache\Cache;
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\meck_regions\CountySource;
+use Drupal\meck_regions\SiteDepartment;
 
 /**
  * Configures the county origin and shared element inheritance.
@@ -26,13 +27,34 @@ final class RegionsSettingsForm extends ConfigFormBase {
     $source = \Drupal::service('meck_regions.county_source');
     $origin = $source->source();
     $form['howto'] = $this->buildHowto();
+    $departments = \Drupal::service('meck_regions.site_department');
+    $options = [SiteDepartment::COUNTY => $this->t('Mecklenburg County (www)')];
+    $terms = $departments->options();
+    if ($terms) {
+      $options[(string) $this->t('Departments')] = $terms;
+    }
+    $saved = $departments->value();
+    $form['site_department'] = [
+      '#type' => 'select',
+      '#title' => $this->t('This site is'),
+      '#options' => $options,
+      '#empty_option' => $this->t('- Not set -'),
+      '#empty_value' => '',
+      '#default_value' => ($saved === SiteDepartment::COUNTY || isset($terms[$saved])) ? $saved : '',
+      '#description' => $terms
+        ? $this->t('Mecklenburg County makes this the www site that other sites inherit from. Choosing a department makes this a department site and puts that department’s name in the header. Departments come from the Department vocabulary, synced from Content Hub.')
+        : $this->t('No Department terms are on this site yet. They arrive from Content Hub.'),
+    ];
+    if ($saved !== '' && $saved !== SiteDepartment::COUNTY && !isset($terms[$saved])) {
+      $form['site_department']['#description'] .= ' ' . $this->t('The saved department is no longer in the Department vocabulary. Choose it again.');
+    }
     $form['site_role'] = [
       '#type' => 'item',
       '#title' => $this->t('Site role'),
-      '#plain_text' => $source->role(),
+      '#plain_text' => $source->role() === 'county' ? $this->t('www (county)') : $this->t('Department'),
       '#description' => $config->hasOverrides('site_role')
-        ? $this->t('Set per environment in settings.php. Override active.')
-        : $this->t('Set per environment in settings.php. No override active.'),
+        ? $this->t('A settings.php override sets the role on this environment, so "This site is" does not change it here.')
+        : $this->t('Follows "This site is". When that is not set, the site_county config split decides.'),
     ];
     $form['effective_county_source'] = [
       '#type' => 'item',
@@ -91,7 +113,7 @@ final class RegionsSettingsForm extends ConfigFormBase {
         '#required' => TRUE,
       ];
     }
-    $form['#cache']['tags'] = Cache::mergeTags($form['#cache']['tags'] ?? [], CountySource::ROLE_TAGS);
+    $form['#cache']['tags'] = Cache::mergeTags($form['#cache']['tags'] ?? [], [...CountySource::ROLE_TAGS, SiteDepartment::LIST_TAG]);
     return parent::buildForm($form, $form_state);
   }
 
@@ -171,6 +193,7 @@ final class RegionsSettingsForm extends ConfigFormBase {
 
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     $this->config(CountySource::CONFIG)
+      ->set('site_department', (string) $form_state->getValue('site_department'))
       ->set('county_base_url', $form_state->getValue('county_base_url'))
       ->set('menu_mode', $form_state->getValue('menu_mode'))
       ->set('footer_mode', $form_state->getValue('footer_mode'))

@@ -14,7 +14,7 @@
  *   is, when the site_county config split is off (department sites).
  *
  * Extra variables (meck_uswds_preprocess_page()):
- * - deptMenuExists, site_name, front_url, logo_url (footer lockup).
+ * - deptMenuExists, site_name, dept_name, dept_url, front_url, logo_url (footer lockup).
  * - meck_brand: header seal (see chrome/brand.html.twig).
  * - meck_search: header search settings (action, param, popular terms;
  *   1.0.46: pills and pills_heading from Appearance > Meck Search).
@@ -65,7 +65,7 @@
               {% else %}
                 <p class="meck-dept__id meck-dept__id--static">
                   <span class="meck-dept__eyebrow">{{ 'Department'|t }}</span>
-                  <span class="meck-dept__name">{{ site_name }}</span>
+                  <span class="meck-dept__name">{{ dept_name|default(site_name) }}</span>
                 </p>
               {% endif %}
             </div>

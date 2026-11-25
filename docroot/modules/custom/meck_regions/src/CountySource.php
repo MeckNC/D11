@@ -38,6 +38,11 @@ final class CountySource {
     if ($config->hasOverrides('site_role')) {
       return 'department';
     }
+    // "This site is" on the Meck regions form.
+    $department = (string) ($config->get('site_department') ?? '');
+    if ($department !== '') {
+      return $department === 'county' ? 'county' : 'department';
+    }
 
     $split = \Drupal::hasService('config_split.manager')
       ? \Drupal::service('config_split.manager')->getSplitConfig('site_county')
