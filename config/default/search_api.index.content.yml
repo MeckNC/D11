@@ -23,7 +23,6 @@ dependencies:
     - field.storage.node.field_job_title
     - field.storage.node.field_location
     - field.storage.node.field_news_category
-    - field.storage.node.field_person_telephone
     - field.storage.node.field_program_type
     - field.storage.node.field_public_notice
     - field.storage.node.field_published_date
@@ -394,14 +393,6 @@ field_settings:
     dependencies:
       config:
         - field.storage.node.field_news_category
-  field_person_telephone:
-    label: 'Phone number'
-    datasource_id: 'entity:node'
-    property_path: field_person_telephone
-    type: string
-    dependencies:
-      config:
-        - field.storage.node.field_person_telephone
   field_program_type:
     label: 'Program Type'
     datasource_id: 'entity:node'
@@ -624,12 +615,10 @@ field_settings:
         'entity:node':
           ':default': default
           blog: search_index
-          event: search_index
           facility: search_index
           global: search_index
           news: search_index
           page: search_index
-          person: search_index
           service: search_index
         'entity:taxonomy_term':
           ':default': default

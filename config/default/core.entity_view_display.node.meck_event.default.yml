@@ -196,7 +196,7 @@ third_party_settings:
       denylisted_blocks: {  }
       allowlisted_blocks:
         'Content fields':
-          - 'field_block:node:event:field_details'
+          - 'field_block:node:meck_event:field_details'
         'Dynamic components':
           - event_header
       restricted_categories:
