@@ -14,9 +14,10 @@
  * - We're Hiring! ................ CTA cards, 1 card (meck_cta)
  * - Meet your County Commissioners Meck Text intro + Commissioner cards,
  *                                  3 per row (meck_text,
- *                                  meck_commissioner_cards). Photos are not
- *                                  set here: add them in Layout Builder
- *                                  (Acquia DAM or the Media Library).
+ *                                  meck_commissioner_cards). Photos: the
+ *                                  "Commissioner photo placeholder" media
+ *                                  item if the site has one; replace them
+ *                                  in Layout Builder.
  *
  * Re-running updates the same page (found by its path alias /home) instead of
  * creating another one. It publishes the page, hides the page title band (the
@@ -126,8 +127,9 @@ $hiring = $component('meck_cta', 'meck_cta', "We're Hiring!", [
 ]);
 
 // 6. Meet your County Commissioners.
-$intro_html = '<h2 class="text-align-center">Meet your County Commissioners...</h2>'
-  . '<p class="text-align-center">The <a href="https://bocc.mecknc.gov/">Mecklenburg Board of County Commissioners</a> is the governing body of Mecklenburg County, consisting of nine commissioners - six representing districts and three elected at-large. You can <a href="https://watch.mecknc.gov">watch BOCC meetings</a> live and <a href="https://mecklenburg.legistar.com/Calendar.aspx">view each meeting\'s agenda</a>.</p>';
+// Left-aligned: body text is never centered.
+$intro_html = '<h2>Meet your County Commissioners</h2>'
+  . '<p>The <a href="https://bocc.mecknc.gov/">Mecklenburg Board of County Commissioners</a> is the governing body of Mecklenburg County, consisting of nine commissioners - six representing districts and three elected at-large. You can <a href="https://watch.mecknc.gov">watch BOCC meetings</a> live and <a href="https://mecklenburg.legistar.com/Calendar.aspx">view each meeting\'s agenda</a>.</p>';
 $intro = $component('meck_text', 'meck_text', 'Meet your County Commissioners', [
   'data' => ['text' => ['value' => $intro_html, 'format' => 'full_html']] + TextData::defaults(),
 ]);
@@ -144,9 +146,14 @@ $commissioners = [
   ['Laura Meier', '', 'District 5', 'laura-meier'],
   ['Susan Rodriguez-McDowell', '', 'District 6', 'susan-rodriguez-mcdowell'],
 ];
+// Until the real photos are added, reuse the media item named
+// "Commissioner photo placeholder" when the site has one.
+$placeholder = \Drupal::entityTypeManager()->getStorage('media')->loadByProperties(['name' => 'Commissioner photo placeholder']);
+$photo = $placeholder ? reset($placeholder)->uuid() : '';
 $cards = [];
 foreach ($commissioners as [$name, $role, $district, $slug]) {
   $cards[] = [
+    'photo' => $photo,
     'name' => $name,
     'role' => $role,
     'seat' => 'County Commissioner',

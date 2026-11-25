@@ -24,7 +24,7 @@
  * - button_type: (optional) button (default), submit or reset.
  * - disabled: (optional) True when the action is unavailable.
  * - style: solid (default) or white.
- * - tone: blue (default), green, teal, purple, orange or gold.
+ * - tone: blue (default), green, teal, purple, orange, gold, red, navy or grey.
  * - attributes: (optional) More HTML attributes (an Attribute object; in an
  *   include use create_attribute()).
  *
@@ -34,7 +34,7 @@
  */
 #}
 {%- set style = style in ['solid', 'white'] ? style : 'solid' -%}
-{%- set tone = tone in ['blue', 'green', 'teal', 'purple', 'orange', 'gold'] ? tone : 'blue' -%}
+{%- set tone = tone in ['blue', 'green', 'teal', 'purple', 'orange', 'gold', 'red', 'navy', 'grey'] ? tone : 'blue' -%}
 {%- set button_type = button_type in ['submit', 'reset'] ? button_type : 'button' -%}
 {{- include('meck_buttons:meck_button', {
   label: label,

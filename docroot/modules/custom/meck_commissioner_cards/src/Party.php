@@ -18,16 +18,47 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 final class Party {
 
   /**
-   * Key => [label, icon, icon style, band color].
+   * Key => [label, icon, icon style, color].
+   *
+   * The color is the default fill of the party's Meck button tone (TONES),
+   * used as the fallback for that tone's token, so the bar, underline, badge
+   * and button of a card are one color.
    */
   public const PARTIES = [
-    'democrat' => ['Democrat', 'democrat', 'solid', '#0b4fa8'],
-    'republican' => ['Republican', 'republican', 'solid', '#c41230'],
-    'libertarian' => ['Libertarian', 'flag-usa', 'solid', '#6b4c00'],
-    'green' => ['Green', 'leaf', 'solid', '#216e1f'],
-    'unaffiliated' => ['Unaffiliated', 'circle-user', 'solid', '#565c65'],
-    'none' => ['No party shown', '', 'solid', '#3d4551'],
+    'democrat' => ['Democrat', 'democrat', 'solid', '#2058ca'],
+    'republican' => ['Republican', 'republican', 'solid', '#d93838'],
+    'libertarian' => ['Libertarian', 'flag-usa', 'solid', '#493c1a'],
+    'green' => ['Green', 'leaf', 'solid', '#5b682b'],
+    'unaffiliated' => ['Unaffiliated', 'circle-user', 'solid', '#5d594d'],
+    'none' => ['No party shown', '', 'solid', '#001e62'],
   ];
+
+  /**
+   * The Meck button tone (meck_buttons 1.1.0+) for each party.
+   */
+  public const TONES = [
+    'democrat' => 'blue',
+    'republican' => 'red',
+    'libertarian' => 'gold',
+    'green' => 'green',
+    'unaffiliated' => 'grey',
+    'none' => 'navy',
+  ];
+
+  /**
+   * The CSS color of a party: its Meck button tone's fill token.
+   */
+  public static function css(string $value): string {
+    $key = static::key($value);
+    return 'var(--meck-button-' . self::TONES[$key] . '-bg, ' . self::PARTIES[$key][3] . ')';
+  }
+
+  /**
+   * The Meck button tone for a party key.
+   */
+  public static function tone(string $value): string {
+    return self::TONES[static::key($value)];
+  }
 
   /**
    * The white text drawn on every band.

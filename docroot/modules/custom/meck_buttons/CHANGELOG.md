@@ -1,5 +1,18 @@
 # Changelog
 
+
+## 1.1.0
+
+- Three tones from the County 2020 palette: Red (Poppy Red adjusted
+  #D93838, hover County 2027 Burgundy #602138), Navy (Logo Blue #001E62,
+  hover County Blue #283E79) and Grey (Dark Grey #5D594D, hover Black
+  #333333). County 2020 colors have no shades, so each hover is the nearest
+  darker palette color. Every pair passes the same checks as the other tones.
+- Classes `.meck-button--red`, `--navy`, `--grey`; the render element, Twig
+  include and SDC accept the new tones; the admin page lists them.
+- Older feeds and saved picks without the new tones still work: those tones
+  use their defaults until www saves again.
+
 ## 1.0.4 (Nov. 23, 2026)
 
 - The existing render paths now include a core SDC, `components/meck_button/meck_button.component.yml`

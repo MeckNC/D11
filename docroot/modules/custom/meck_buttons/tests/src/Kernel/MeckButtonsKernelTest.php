@@ -44,6 +44,10 @@ class MeckButtonsKernelTest extends KernelTestBase {
     'purple' => ['#3B1D6C', '#180C2B', '#29144C'],
     'orange' => ['#B25231', '#592918', '#592918'],
     'gold' => ['#493C1A', '#80682D', '#493C1A'],
+    // 1.1.0: County 2020 tones.
+    'red' => ['#D93838', '#602138', '#D93838'],
+    'navy' => ['#001E62', '#283E79', '#001E62'],
+    'grey' => ['#5D594D', '#333333', '#5D594D'],
   ];
 
   /**
@@ -137,7 +141,7 @@ class MeckButtonsKernelTest extends KernelTestBase {
     $this->assertStringContainsString('--meck-button-gold-bg-hover: var(--meck-county-2027-gold-dark-3, #80682D);', $css);
     $this->assertStringContainsString('--meck-button-orange-label: var(--meck-county-2027-light-orange-dark-6, #592918);', $css);
     $this->assertStringContainsString('--meck-button-teal-outline: var(--meck-county-2027-teal, #337687);', $css);
-    $this->assertSame(24, substr_count($css, '--meck-button-'));
+    $this->assertSame(36, substr_count($css, '--meck-button-'));
     // The generated stylesheet and the tokens library.
     $uri = $styles->cssUri();
     $this->assertStringStartsWith('public://meck-buttons/meck-buttons-', $uri);
@@ -256,10 +260,10 @@ class MeckButtonsKernelTest extends KernelTestBase {
     $this->assertSame('county_2027/gold:dark-3', $form['tones']['gold']['bg_hover']['#default_value']);
     $this->assertArrayHasKey('submit', $form['actions']);
     $matrix = $this->html($form['matrix']);
-    $this->assertSame(36, substr_count($matrix, 'Button Text'));
-    $this->assertSame(24, substr_count($matrix, '<button '));
-    $this->assertSame(12, substr_count($matrix, ' disabled type="button"'));
-    $this->assertSame(12, substr_count($matrix, 'is-hover'));
+    $this->assertSame(54, substr_count($matrix, 'Button Text'));
+    $this->assertSame(36, substr_count($matrix, '<button '));
+    $this->assertSame(18, substr_count($matrix, ' disabled type="button"'));
+    $this->assertSame(18, substr_count($matrix, 'is-hover'));
     $this->assertStringContainsString('Variant matrix', $matrix);
 
     $values = ButtonStyles::DEFAULTS;
@@ -306,8 +310,8 @@ class MeckButtonsKernelTest extends KernelTestBase {
     $this->assertStringNotContainsString('<form', $html, 'Read-only: no form, nothing to submit.');
     $this->assertStringNotContainsString('<label', $html);
     $this->assertStringNotContainsString('meck-color-picker', $html);
-    $this->assertSame(24, substr_count($html, '<button '));
-    $this->assertSame(12, substr_count($html, ' disabled type="button"'));
+    $this->assertSame(36, substr_count($html, '<button '));
+    $this->assertSame(18, substr_count($html, ' disabled type="button"'));
     $this->assertStringContainsString('These button styles are managed on www.example.test. Changes made there reach this site within 10 minutes.', $about);
     $this->assertStringContainsString('Not read from www yet. Until it is, this site uses the standard button styles.', $about);
     $this->assertStringContainsString('could not read them: www answered HTTP 503. The last good copy is kept.', $about);
