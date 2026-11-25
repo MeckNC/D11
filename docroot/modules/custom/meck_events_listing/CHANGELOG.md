@@ -2,7 +2,7 @@
 
 ## 1.0.5
 
-- Cards have a solid band across the top in the card colour.
+- Cards have a solid 2rem band across the top in the card colour, matching the Figma Events cards. It is ready to hold an attendance label (In person / Online).
 - Calendar and clock icons are solid.
 - Location shows for events from other sites too, from the indexed address and facility names.
 - The address links to Google Maps (with a facility only, the facility name does).
