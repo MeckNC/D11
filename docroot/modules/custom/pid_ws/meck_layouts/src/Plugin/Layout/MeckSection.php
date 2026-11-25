@@ -151,6 +151,9 @@ class MeckSection extends LayoutDefault implements PluginFormInterface, Containe
       '#options' => $values ? SpacingOptions::selectOptions($values, 'section_inner') : $this->translated(SectionSettings::SPACING),
       '#default_value' => $s['spacing_inner'],
     ];
+    if ($kind === 'full_width') {
+      $form['spacing_inner']['#description'] = $this->t('Also sets the side padding: any size lines the content up with the navigation bar; None runs it edge to edge (for heroes and full-bleed images).');
+    }
     if (isset(SectionSettings::COLUMNS[$kind])) {
       $form['columns'] = [
         '#type' => 'select',

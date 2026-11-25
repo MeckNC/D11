@@ -16,7 +16,9 @@
  *   its hex fallback), text --meck-section-text / --meck-block-text (white
  *   or County black, picked for 4.5:1 or more by the module).
  * - Width: full width fills the region; the others are a centered
- *   container with wider side margins on desktop.
+ *   container with wider side margins on desktop. A full width section
+ *   with inner spacing insets its content to the navbar gutter (2.0.27);
+ *   with inner spacing None its content is edge to edge.
  * - Columns stack on phones (1.0.0 splits and container queries, so a
  *   narrow Layout Builder preview stacks too).
  */
@@ -194,6 +196,31 @@
   width: auto;
   max-width: none;
   margin-inline: 0;
+}
+
+/* 2.0.27: a Full width section with inner spacing keeps its background edge
+ * to edge but insets its content to the site gutter, lined up with the
+ * navigation bar (1rem on phones; from 64em 2rem, and centered within the
+ * navbar's 90rem on wide screens). Inner spacing "None" stays edge to edge,
+ * for heroes and other full-bleed blocks. Inside the padded inner the
+ * blocks' own phone gutter (.meck-gutter, 1rem) would double it, so it is 0.
+ * The meck_uswds theme sets --meck-navbar-gutter / --meck-navbar-max-width;
+ * other themes get the fallbacks. */
+.meck-section--full-width:not(.meck-section--inner-remove) > .meck-section__inner {
+  --meck-section-side: var(--meck-navbar-gutter, var(--meck-layout-gutter, 1rem));
+  padding-inline: var(--meck-section-side);
+}
+.meck-section--full-width:not(.meck-section--inner-remove) > .meck-section__inner .meck-gutter {
+  margin-inline: 0;
+}
+@media (min-width: 64em) {
+  .meck-section--full-width:not(.meck-section--inner-remove) > .meck-section__inner {
+    --meck-section-side: var(--meck-navbar-gutter, 2rem);
+    padding-inline: max(
+      var(--meck-section-side),
+      calc((100% - var(--meck-navbar-max-width, 90rem)) / 2 + var(--meck-section-side))
+    );
+  }
 }
 
 /* Columns. */
