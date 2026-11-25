@@ -69,3 +69,13 @@ function meck_regions_update_10005(): void {
   $defaults = \Drupal\Component\Serialization\Yaml::decode(file_get_contents($path));
   $config->set('links', $defaults['links'])->save();
 }
+
+/**
+ * Sets the parent site's header title to Mecklenburg County Government.
+ */
+function meck_regions_update_10006(): void {
+  $config = \Drupal::configFactory()->getEditable('meck_regions.settings');
+  if ($config->get('county_title') === NULL) {
+    $config->set('county_title', 'Mecklenburg County Government')->save();
+  }
+}

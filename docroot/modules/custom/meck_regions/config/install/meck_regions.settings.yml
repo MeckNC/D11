@@ -1,5 +1,6 @@
 site_role: department
 site_department: ''
+county_title: 'Mecklenburg County Government'
 county_base_url: ''
 menu_mode: inherit
 footer_mode: inherit

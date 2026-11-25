@@ -11,6 +11,8 @@
  * - seal_svg: Sanitized inline SVG (currentColor), or empty.
  * - seal_src: Image URL when the logo is not inlined. Falls back to the
  *   shipped seal when empty (Canvas).
+ * - county_title: Visible title with show_county_title. Defaults to
+ *   "Mecklenburg County Government".
  * - color: "#rrggbb" seal color. Falls back to white when empty or not
  *   "#rrggbb" (Canvas).
  *
@@ -39,6 +41,6 @@
     <img class="meck-brand__seal" src="{{ brand.seal_src }}" alt="{{ show_county_title ? '' : 'Mecklenburg County'|t }}">
   {% endif %}
   {% if show_county_title %}
-    <span class="meck-brand__title meck-header__title">MeckNC.gov</span>
+    <span class="meck-brand__title meck-header__title">{{ county_title ?: 'Mecklenburg County Government'|t }}</span>
   {% endif %}
 </a>
