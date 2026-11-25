@@ -7,16 +7,20 @@ namespace Drupal\meck_services_cards\Plugin\Block;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Block\Attribute\Block;
 use Drupal\Core\Block\BlockBase;
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
+use Drupal\meck_component_base\Element\MediaPicker;
 use Drupal\meck_component_base\Heading;
 use Drupal\meck_component_base\LinkField;
 use Drupal\meck_fontawesome\Icon;
 use Drupal\meck_news_listing\TermOptions;
 use Drupal\meck_services_cards\ServiceSource;
+use Drupal\staff_directory\StaffDirectoryData;
+use Drupal\staff_directory\StaffDirectoryMedia;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -40,6 +44,8 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
     'columns' => 3,
     'limit' => 6,
     'display_images' => FALSE,
+    'default_image' => '',
+    'accent' => 'county_2027/county_blue',
     'service_types' => [],
     'program_types' => [],
     'age_groups' => [],
@@ -49,6 +55,11 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
   ];
 
   public const LAYOUTS = ['list', 'cards'];
+
+  /**
+   * Palette group offered for the card accent (border, titles, link).
+   */
+  public const ACCENT_GROUPS = ['county_2027'];
   public const COLUMNS = [2, 3, 4];
   public const LIMITS = [3, 4, 6, 8, 9, 12, 0];
 
@@ -91,6 +102,7 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
       $out[$key] = match (TRUE) {
         is_bool($default) => (bool) $value,
         is_int($default) => (int) $value,
+        $key === 'default_image' => preg_match('/^[0-9a-f-]{36}$/i', trim((string) $value)) ? trim((string) $value) : '',
         is_array($default) => array_values(array_unique(array_filter(array_map('strval', (array) $value), static fn(string $v): bool => (bool) preg_match('/^[0-9a-f-]{36}$/i', $v)))),
         default => trim((string) $value),
       };
@@ -105,6 +117,9 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
     }
     if (!in_array($out['columns'], self::COLUMNS, TRUE)) {
       $out['columns'] = self::DEFAULTS['columns'];
+    }
+    if (!preg_match('#^[a-z0-9_]+/[a-z0-9_]+$#', $out['accent'])) {
+      $out['accent'] = self::DEFAULTS['accent'];
     }
     if (!in_array($out['limit'], self::LIMITS, TRUE)) {
       $out['limit'] = self::DEFAULTS['limit'];
@@ -187,6 +202,31 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
       '#default_value' => $c['display_images'],
       '#description' => $this->t("Shows each service's Image. Services without one, and services from another county site, show no image area."),
     ];
+    // Standing rule: images use the Meck DAM picker, colors the Meck picker.
+    $bundles = StaffDirectoryData::imageMediaTypes();
+    if ($bundles && MediaPicker::available()) {
+      $form['default_image'] = [
+        '#type' => 'meck_media_picker',
+        '#title' => $this->t('Default image (optional)'),
+        '#description' => $this->t('Shown on cards whose service has no image, including every service from another county site. It is decorative, so it needs no alt text here. @how', ['@how' => MediaPicker::chooseHelp($bundles, TRUE)]),
+        '#allowed_bundles' => $bundles,
+        '#dam_default' => TRUE,
+        '#default_value' => $c['default_image'] !== '' ? StaffDirectoryData::mediaIdFromUuid($c['default_image']) : NULL,
+        '#states' => ['visible' => [':input[name="settings[display_images]"]' => ['checked' => TRUE]]],
+      ];
+    }
+    else {
+      $form['default_image'] = ['#type' => 'value', '#value' => ['keep' => $c['default_image']]];
+    }
+    $form['accent'] = [
+      '#type' => 'meck_color_picker',
+      '#title' => $this->t('Card color'),
+      '#description' => $this->t('Card borders, card titles and the See More link.'),
+      '#groups' => self::ACCENT_GROUPS,
+      '#shades' => FALSE,
+      '#required' => TRUE,
+      '#default_value' => $c['accent'],
+    ];
     $form['filters'] = [
       '#type' => 'details',
       '#title' => $this->t('Filters'),
@@ -252,12 +292,40 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
       $values[$key] = array_keys(array_filter((array) $form_state->getValue(['filters', $key])));
     }
     $values['facilities'] = $this->terms->uuidsForNodeValues($form_state->getValue(['filters', 'facilities']));
+    $values['default_image'] = static::mediaUuid($form_state->getValue('default_image'));
+    $values['accent'] = $form_state->getValue('accent');
     $values['link_url'] = $form_state->getValue(['link', 'link_url']);
     $values['link_title'] = $form_state->getValue(['link', 'link_title']);
     foreach (static::normalize($values) as $key => $value) {
       $this->configuration[$key] = $value;
     }
     $this->configuration['label_display'] = '0';
+  }
+
+  /**
+   * The media UUID from a picker value ("media:ID") or a kept UUID.
+   */
+  protected static function mediaUuid(mixed $value): string {
+    if (is_array($value) && isset($value['keep'])) {
+      return (string) $value['keep'];
+    }
+    $target = is_array($value) ? (string) ($value['target_id'] ?? '') : (string) $value;
+    if (preg_match('/^media:(\d+)$/', $target, $m)) {
+      $media = \Drupal::entityTypeManager()->getStorage('media')->load((int) $m[1]);
+      return $media ? (string) $media->uuid() : '';
+    }
+    return '';
+  }
+
+  /**
+   * The CSS value of the accent palette ref, or '' for the default.
+   */
+  protected function accentCss(string $ref): string {
+    if (!\Drupal::hasService('meck_colors.palette')) {
+      return '';
+    }
+    $css = (string) (\Drupal::service('meck_colors.palette')->cssVar($ref) ?? '');
+    return preg_match('/^var\(--[a-z0-9-]+\)$/', $css) ? $css : '';
   }
 
   public function setInstanceId(string $instance_id): void {
@@ -281,14 +349,31 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
       'config:views.view.services_listing',
       'config:meck_search.listing_settings',
     ];
+    $fallback = NULL;
+    $meta = new CacheableMetadata();
+    if ($c['display_images'] && $c['default_image'] !== '') {
+      $image = StaffDirectoryMedia::image($c['default_image'], $meta, 'wide');
+      if ($image && !empty($image['src'])) {
+        $fallback = [
+          'src' => (string) $image['src'],
+          'alt' => '',
+          'width' => $image['width'] ?? NULL,
+          'height' => $image['height'] ?? NULL,
+        ];
+      }
+    }
     foreach ($cards as &$card) {
       $tags = array_merge($tags, $card['cache_tags'] ?? []);
       unset($card['cache_tags']);
       if (!$c['display_images']) {
         $card['image'] = NULL;
       }
+      elseif (!$card['image'] && $fallback) {
+        $card['image'] = $fallback;
+      }
     }
     unset($card);
+    $tags = array_merge($tags, $meta->getCacheTags());
     $cache = [
       'contexts' => ['languages:language_interface'],
       'tags' => array_values(array_unique($tags)),
@@ -331,6 +416,7 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
       '#layout' => $c['layout'],
       '#columns' => $c['columns'],
       '#cards' => $cards,
+      '#accent' => $this->accentCss($c['accent']),
       '#link' => $link,
       '#icons' => ['arrow' => Markup::create(Icon::markup('chevron-right', 'solid'))],
       '#attached' => ['library' => ['meck_services_cards/cards']],

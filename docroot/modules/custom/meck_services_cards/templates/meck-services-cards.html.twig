@@ -11,13 +11,14 @@
  * The whole card is one link (the title link stretches over the card).
  *
  * Variables:
+ * - accent: CSS color for borders, titles and the link ('' for default).
  * - id, title, title_level, card_level, layout ('list' or 'cards'),
  *   columns (2-4), cards (title, url, summary, image or NULL),
  *   link (url, text, target, rel, suffix) or NULL, icons.
  */
 #}
 {% set title_id = id ~ '-title' %}
-<section class="meck-services-cards meck-services-cards--{{ layout }}" id="{{ id }}"{% if title %} aria-labelledby="{{ title_id }}"{% else %} aria-label="{{ 'Services'|t }}"{% endif %}>
+<section class="meck-services-cards meck-services-cards--{{ layout }}" id="{{ id }}"{% if accent %} style="--msc-navy: {{ accent }}; --msc-title: {{ accent }};"{% endif %}{% if title %} aria-labelledby="{{ title_id }}"{% else %} aria-label="{{ 'Services'|t }}"{% endif %}>
   {% if title %}
     <h{{ title_level }} class="meck-services-cards__title" id="{{ title_id }}">{{ title }}</h{{ title_level }}>
   {% endif %}

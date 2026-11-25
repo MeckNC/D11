@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Default image: the Meck DAM image picker (Acquia DAM first, as in most Meck components). Shown on cards whose service has no image, including services from another county site. Decorative.
+- Card color: the Meck color picker (County 2027 palette) for card borders, card titles and the See More link. Default County Blue.
+
 ## 1.0.0
 
 - New "Meck Services Cards" block (Mecklenburg Components), from the Figma "Services Search" page.

@@ -33,6 +33,7 @@ function meck_services_cards_theme(): array {
         'layout' => 'cards',
         'columns' => 3,
         'cards' => [],
+        'accent' => '',
         'link' => NULL,
         'icons' => [],
       ],

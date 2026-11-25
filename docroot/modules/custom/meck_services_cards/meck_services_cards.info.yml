@@ -3,7 +3,7 @@ type: module
 description: 'Services as wide list cards or regular cards, from the shared services listing search (this site or all county sites) and its taxonomy filters.'
 core_version_requirement: ^10.3 || ^11
 package: 'Custom'
-version: '1.0.0'
+version: '1.0.1'
 dependencies:
   - drupal:views
   - search_api:search_api
@@ -11,3 +11,5 @@ dependencies:
   - meck_fontawesome:meck_fontawesome
   - meck_news_listing:meck_news_listing (>=1.0.5)
   - meck_search:meck_search
+  - meck_colors:meck_colors
+  - staff_directory:staff_directory
