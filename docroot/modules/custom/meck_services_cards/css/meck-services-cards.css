@@ -1,0 +1,183 @@
+/**
+ * @file
+ * Meck Services Cards: wide (list) and regular cards (Figma "Services Search").
+ */
+
+.meck-services-cards {
+  --msc-navy: var(--meck-county-2027-county-blue, #283E79);
+  --msc-title: var(--meck-county-2027-county-dark-blue, #213F7D);
+  --msc-text: var(--meck-county-2020-black, #333333);
+  --msc-rule: var(--meck-county-2027-county-blue-light-6, #A9B2C9);
+  --msc-hover: var(--meck-county-2020-overlay-gray, #EDEDEE);
+  --msc-white: var(--meck-county-2027-white, #FFFFFF);
+  container-type: inline-size;
+}
+
+.meck-services-cards__title {
+  margin: 0 0 1.25rem;
+  color: var(--msc-title);
+}
+
+.meck-services-cards :focus-visible {
+  outline: 2px solid var(--msc-navy);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--msc-white);
+}
+
+.msc-list {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.msc-list > li {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+/* Regular cards: a grid; every row as tall as the tallest card. */
+.msc-list--cards {
+  --msc-cols: 3;
+  grid-template-columns: repeat(var(--msc-cols), minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 1.5rem;
+}
+
+.msc-list--cols-2 { --msc-cols: 2; }
+.msc-list--cols-4 { --msc-cols: 4; }
+
+@container (max-width: 60rem) {
+  .msc-list--cols-3,
+  .msc-list--cols-4 { --msc-cols: 2; }
+}
+
+@container (max-width: 36rem) {
+  .msc-list--cards {
+    --msc-cols: 1;
+    grid-auto-rows: auto;
+  }
+}
+
+.msc-card {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--msc-white);
+  color: var(--msc-text);
+  transition: background-color 0.15s ease;
+}
+
+.msc-card:hover,
+.msc-card:focus-within {
+  background: var(--msc-hover);
+}
+
+/* Wide (list): navy border, image on the left when shown. */
+.msc-card--wide {
+  flex-direction: row;
+  align-items: stretch;
+  border: 2px solid var(--msc-navy);
+}
+
+.msc-card--wide .msc-card__image {
+  flex: 0 0 min(30%, 14rem);
+}
+
+/* Regular: light border, image on top inside the card. */
+.msc-card--regular {
+  flex-direction: column;
+  border: 1px solid var(--msc-rule);
+}
+
+.msc-card--regular .msc-card__image {
+  flex: 0 0 auto;
+  height: 9.9375rem;
+  margin: 1rem 1rem 0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.msc-card__image img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+}
+
+.msc-card__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 1rem 1.25rem;
+}
+
+.msc-card__title {
+  margin: 0;
+  color: var(--msc-title);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.msc-card__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The title link covers the whole card. */
+.msc-card__title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.msc-card__title a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.msc-card__summary {
+  margin: 0;
+  color: var(--msc-text);
+  font-size: 1rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+@container (max-width: 36rem) {
+  .msc-card--wide {
+    flex-direction: column;
+  }
+
+  .msc-card--wide .msc-card__image {
+    flex-basis: auto;
+    height: 9rem;
+  }
+}
+
+.meck-services-cards__link {
+  margin: 1.25rem 0 0;
+}
+
+.meck-services-cards__link a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  color: var(--msc-navy);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msc-card { transition: none; }
+}
