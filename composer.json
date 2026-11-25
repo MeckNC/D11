@@ -35,10 +35,8 @@
         "drupal/checklistapi": "^2.0",
         "drupal/classy": "^2",
         "drupal/clientside_validation": "^4.0",
-        "drupal/collapsiblock": "^4.1",
         "drupal/component": "^1.0-rc3",
         "drupal/components": "^3.2",
-        "drupal/config_filter": "^2.7",
         "drupal/config_ignore": "^3.4",
         "drupal/config_patch": "^3.0",
         "drupal/config_rewrite": "^1.4",
@@ -137,6 +135,7 @@
         "ergebnis/composer-normalize": "^2.9",
         "geocoder-php/google-maps-provider": "^4.6",
         "mglaman/composer-drupal-lenient": "^1.0",
+        "npm-chartjs/chart.js": "4.4.9",
         "phpspec/prophecy-phpunit": "^2.0",
         "politsin/jquery-ui-touch-punch": "^1.0",
         "wikimedia/composer-merge-plugin": "^2.0"
@@ -266,6 +265,18 @@
         {
             "type": "composer",
             "url": "https://packages.drupal.org/8"
+        },
+        {
+            "type": "package",
+            "package": {
+                "name": "npm-chartjs/chart.js",
+                "version": "4.4.9",
+                "type": "drupal-library",
+                "dist": {
+                    "type": "tar",
+                    "url": "https://registry.npmjs.org/chart.js/-/chart.js-4.4.9.tgz"
+                }
+            }
         },
         {
             "type": "package",

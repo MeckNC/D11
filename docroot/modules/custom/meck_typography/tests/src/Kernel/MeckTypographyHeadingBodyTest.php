@@ -23,15 +23,15 @@ class MeckTypographyHeadingBodyTest extends KernelTestBase {
   protected static $modules = ['system', 'user', 'meck_component_base', 'meck_typography'];
 
   /**
-   * The 1.0.11 (Round 1) seeds: id => [desktop size, desktop lh, mobile
+   * The 1.0.11 (Round 1) seeds, with the 1.0.13 mobile line heights (H1, H5 1.2): id => [desktop size, desktop lh, mobile
    * size, mobile lh]. Was the 1.0.8 seeds.
    */
   protected const SEEDS = [
-    'h1' => ['3rem', '1.208', '2.49rem', '1.104'],
+    'h1' => ['3rem', '1.208', '2.49rem', '1.2'],
     'h2' => ['2.49rem', '1.257', '2.24rem', '1.228'],
     'h3' => ['2.24rem', '1.228', '1.99rem', '1.256'],
     'h4' => ['1.99rem', '1.256', '1.74rem', '1.224'],
-    'h5' => ['1.74rem', '1.224', '1.49rem', '1.174'],
+    'h5' => ['1.74rem', '1.224', '1.49rem', '1.2'],
     'h6' => ['1.5rem', '1.167', '1.24rem', '1.315'],
     'paragraph' => ['1rem', '1.5', '1rem', '1.5'],
     'lead' => ['1.125rem', '1.556', '1.125rem', '1.5'],
