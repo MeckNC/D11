@@ -58,7 +58,7 @@
       {% endif %}
       {% if card.link %}
         <a class="meck-cc__button" href="{{ card.link.href }}"{% if card.link.target %} target="{{ card.link.target }}"{% endif %}{% if card.link.rel %} rel="{{ card.link.rel }}"{% endif %}>
-          <span>{{ button_text }}<span class="visually-hidden">, {{ card.name }}</span>{{ card.link.suffix }}</span>
+          <span>{{ button_text }}<span class="visually-hidden">, {{ card.name }}{% if card.link.suffix %} {{ card.link.suffix }}{% endif %}</span></span>
           <span class="meck-cc__arrow" aria-hidden="true">{{ icons.arrow }}</span>
         </a>
       {% endif %}

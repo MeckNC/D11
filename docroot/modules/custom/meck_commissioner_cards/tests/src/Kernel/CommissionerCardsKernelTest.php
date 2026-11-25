@@ -90,7 +90,7 @@ class CommissionerCardsKernelTest extends KernelTestBase {
       $this->assertTrue(\Drupal::moduleHandler()->moduleExists($module), $module);
     }
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('meck_commissioner_cards');
-    $this->assertSame('1.0.0', $info['version']);
+    $this->assertSame('1.0.1', $info['version']);
   }
 
   /**
@@ -131,6 +131,9 @@ class CommissionerCardsKernelTest extends KernelTestBase {
     $chair_link = $x->query('.//a', $chair->item(0))->item(0);
     $this->assertSame('_blank', $chair_link->getAttribute('target'));
     $this->assertStringContainsString('(opens in a new tab)', $chair_link->textContent);
+    // The note is for screen readers only.
+    $hidden = $x->query('.//*[@class="visually-hidden"]', $chair_link)->item(0);
+    $this->assertStringContainsString('(opens in a new tab)', $hidden->textContent);
     // No bio link yet (only possible in old data): no anchor.
     $this->assertSame(0, $x->query('.//a', $items->item(1))->length);
     // Title and district.
@@ -139,6 +142,19 @@ class CommissionerCardsKernelTest extends KernelTestBase {
     // No role: no empty role line.
     $this->assertSame(0, $x->query('.//*[@class="meck-cc__role"]', $items->item(1))->length);
     $this->assertSame('At Large', trim($x->query('.//*[@class="meck-cc__district"]/span[2]', $first)->item(0)->textContent));
+  }
+
+  /**
+   * County sites (*.mecknc.gov) open in the same tab, with no note.
+   */
+  public function testCountyLink(): void {
+    $data = $this->sample();
+    $data['cards'][0]['link'] = 'https://bocc.mecknc.gov/leigh-altman';
+    $x = $this->renderCards($data);
+    $link = $x->query('//a[@href="https://bocc.mecknc.gov/leigh-altman"]')->item(0);
+    $this->assertNotNull($link);
+    $this->assertSame('', $link->getAttribute('target'));
+    $this->assertStringNotContainsString('opens in a new tab', $link->textContent);
   }
 
   /**

@@ -52,7 +52,7 @@
   }
 }
 
-@container (min-width: 54rem) {
+@container (min-width: 48rem) {
   .meck-cc--cols-3 .meck-cc__grid,
   .meck-cc--cols-4 .meck-cc__grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.1
+
+- Links to county sites (*.mecknc.gov), like the bio pages on
+  bocc.mecknc.gov, open in the same tab, matching the site's external link
+  settings. Other links still open in a new tab.
+- The "(opens in a new tab)" note is for screen readers only (it was showing
+  on the button). The site's external link module skips these buttons, so the
+  note is not read twice.
+- 3 per row from a 48rem wide region (was 54rem), so the homepage column
+  fits 3.
+
 ## 1.0.0
 
 - New block: Commissioner cards. Rounded card with a party-color top bar and
