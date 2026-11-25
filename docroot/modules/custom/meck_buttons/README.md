@@ -1,7 +1,8 @@
 # Meck Buttons (meck_buttons)
 
 The MeckNC action buttons from Figma file P6cdTLB4o4MKf3zLsho4dK, page "DS / Components / Button"
-(node 1518:36). Two styles (Solid, White) in six tones (Blue, Green, Teal, Purple, Orange, Gold).
+(node 1518:36). Two styles (Solid, White) in nine tones: Blue, Green, Teal, Purple, Orange, Gold, and
+(1.1.0) Red, Navy and Grey from the County 2020 palette.
 
 Requires meck_colors >= 1.1.2 (palette, swatch picker) and meck_fontawesome >= 1.0.2 (which site is www,
 its address and the 10-minute cache time).
@@ -40,7 +41,7 @@ $build['apply'] = [
   // A Url or a string gives an <a>; without #url, a <button>.
   '#url' => Url::fromRoute('entity.node.canonical', ['node' => 12]),
   '#style' => 'white',   // solid (default) | white
-  '#tone' => 'teal',     // blue (default) | green | teal | purple | orange | gold
+  '#tone' => 'teal',     // blue (default) | green | teal | purple | orange | gold | red | navy | grey
   // '#button_type' => 'submit', for a <button> (default: button).
 ];
 ```

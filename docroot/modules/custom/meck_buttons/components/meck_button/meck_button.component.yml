@@ -70,6 +70,9 @@ props:
         - purple
         - orange
         - gold
+        - red
+        - navy
+        - grey
       meta:enum:
         blue: Blue
         green: Green
@@ -77,6 +80,9 @@ props:
         purple: Purple
         orange: Orange
         gold: Gold
+        red: Red
+        navy: Navy
+        grey: Grey
       default: blue
       examples:
         - blue

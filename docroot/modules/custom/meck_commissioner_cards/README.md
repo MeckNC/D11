@@ -1,4 +1,4 @@
-# Commissioner cards (meck_commissioner_cards) 1.0.2
+# Commissioner cards (meck_commissioner_cards) 1.0.3
 
 A Layout Builder block for elected officials. Each card is a rounded card
 with a party-color bar on top and the photo down the left side. Beside the
@@ -31,17 +31,18 @@ To remove a card, clear all of its fields.
 
 ## Party colors
 
-The party color is used on the top bar, the name underline, the icon badge
-and the button.
+Each party has a Meck button tone (meck_buttons 1.1.0). The button is a Meck
+button (solid) in that tone, and the top bar, name underline and icon badge
+use the same tone's fill, so the whole card is one color.
 
-| Party | Color | Icon | White text contrast |
-|---|---|---|---|
-| Democrat | #0b4fa8 | democrat | 7.8:1 |
-| Republican | #c41230 | republican | 6.0:1 |
-| Libertarian | #6b4c00 | flag-usa | 7.9:1 |
-| Green | #216e1f | leaf | 6.3:1 |
-| Unaffiliated | #565c65 | circle-user | 6.7:1 |
-| No party shown | #3d4551 (no badge) | | 9.7:1 |
+| Party | Meck tone (default fill) | Icon |
+|---|---|---|
+| Democrat | Blue (#2058CA) | democrat |
+| Republican | Red (#D93838) | republican |
+| Libertarian | Gold (#493C1A) | flag-usa |
+| Green | Green (#5B682B) | leaf |
+| Unaffiliated | Grey (#5D594D) | circle-user |
+| No party shown | Navy (#001E62), no badge | |
 
 Every party gets the same layout; only the color, icon and name change. The
 party name is always written out, so color is never the only cue (WCAG
@@ -69,5 +70,5 @@ face kept near the top.
 
 ## Requires
 
-meck_component_base 1.5.7+, meck_fontawesome, staff_directory 1.5.5+ and core
-Media.
+meck_buttons 1.1.0+, meck_component_base 1.5.7+, meck_fontawesome,
+staff_directory 1.5.5+ and core Media.

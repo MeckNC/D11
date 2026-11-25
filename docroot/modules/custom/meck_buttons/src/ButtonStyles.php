@@ -62,7 +62,16 @@ class ButtonStyles {
     'purple' => 'Purple',
     'orange' => 'Orange',
     'gold' => 'Gold',
+    // 1.1.0: County 2020 palette tones.
+    'red' => 'Red',
+    'navy' => 'Navy',
+    'grey' => 'Grey',
   ];
+
+  /**
+   * Tones a feed or saved copy may lack (added in 1.1.0).
+   */
+  public const OPTIONAL_TONES = ['red', 'navy', 'grey'];
 
   /**
    * The picks per tone (Q1).
@@ -106,6 +115,23 @@ class ButtonStyles {
       'bg' => 'county_2027/gold:dark-6',
       'bg_hover' => 'county_2027/gold:dark-3',
       'label' => 'county_2027/gold:dark-6',
+    ],
+    // 1.1.0: fills from the County 2020 palette. County 2020 colors have no
+    // shades, so each hover is the nearest darker County 2020 or 2027 color.
+    'red' => [
+      'bg' => 'county_2020/poppy_red_adjusted',
+      'bg_hover' => 'county_2027/burgundy',
+      'label' => 'county_2020/poppy_red_adjusted',
+    ],
+    'navy' => [
+      'bg' => 'county_2020/logo_blue',
+      'bg_hover' => 'county_2027/county_blue',
+      'label' => 'county_2020/logo_blue',
+    ],
+    'grey' => [
+      'bg' => 'county_2020/dark_grey',
+      'bg_hover' => 'county_2020/black',
+      'label' => 'county_2020/dark_grey',
     ],
   ];
 
@@ -171,7 +197,7 @@ class ButtonStyles {
     if ($this->isSource()) {
       $saved = $this->state->get(self::STATE_SOURCE);
       return is_array($saved) && is_array($saved['tones'] ?? NULL)
-        ? $saved + ['origin' => 'www']
+        ? ['tones' => self::withDefaults($saved['tones'])] + $saved + ['origin' => 'www']
         : ['tones' => self::DEFAULTS, 'updated' => 0, 'origin' => 'default'];
     }
     if ($refresh) {
@@ -179,15 +205,30 @@ class ButtonStyles {
     }
     $copy = $this->state->get(self::STATE_REMOTE);
     if (is_array($copy) && is_array($copy['tones'] ?? NULL)) {
-      return $copy + ['origin' => 'feed'];
+      return ['tones' => self::withDefaults($copy['tones'])] + $copy + ['origin' => 'feed'];
     }
     // www's own saved styles, when the role can't be told (drush without
     // --uri on www, for example while the token library is rebuilt). Only
     // www ever saves them, so other sites never have any.
     $saved = $this->state->get(self::STATE_SOURCE);
     return is_array($saved) && is_array($saved['tones'] ?? NULL)
-      ? $saved + ['origin' => 'www']
+      ? ['tones' => self::withDefaults($saved['tones'])] + $saved + ['origin' => 'www']
       : ['tones' => self::DEFAULTS, 'updated' => 0, 'origin' => 'default'];
+  }
+
+  /**
+   * Picks saved or read before a tone existed get that tone's defaults.
+   *
+   * 1.1.0 added Red, Navy and Grey: www's saved picks and the copies other
+   * sites keep from www's feed have only the first 6 tones until www saves
+   * again, so the missing tones use their locked defaults.
+   */
+  public static function withDefaults(array $tones): array {
+    $out = [];
+    foreach (array_keys(self::TONES) as $tone) {
+      $out[$tone] = is_array($tones[$tone] ?? NULL) ? $tones[$tone] : self::DEFAULTS[$tone];
+    }
+    return $out;
   }
 
   /**
@@ -198,17 +239,25 @@ class ButtonStyles {
   }
 
   /**
-   * Checks the shape: all 6 tones, the 3 picks each, valid ref syntax.
+   * Checks the shape: every tone, the 3 picks each, valid ref syntax.
+   *
+   * 1.1.0: the 6 original tones are required; the County 2020 tones (Red,
+   * Navy, Grey) may be missing, as in a feed from a www that has not been
+   * updated yet, and then use their defaults. Unknown tones are refused.
    *
    * @return array|null
    *   The tones in Figma order, or NULL when anything is missing or wrong.
    */
   public static function cleanTones(mixed $tones): ?array {
-    if (!is_array($tones) || count($tones) !== count(self::TONES)) {
+    if (!is_array($tones) || array_diff(array_keys($tones), array_keys(self::TONES)) !== []) {
       return NULL;
     }
     $out = [];
     foreach (array_keys(self::TONES) as $tone) {
+      if (!isset($tones[$tone]) && in_array($tone, self::OPTIONAL_TONES, TRUE)) {
+        $out[$tone] = self::DEFAULTS[$tone];
+        continue;
+      }
       if (!is_array($tones[$tone] ?? NULL) || count($tones[$tone]) !== count(self::FIELDS)) {
         return NULL;
       }
