@@ -718,7 +718,7 @@ img.meck-brand__seal {
   text-underline-offset: 3px;
 }
 .meck-search-panel .meck-search-row .meck-search-submit.meck-button:focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid var(--meck-county-2027-black, #000000);
   outline-offset: -7px;
 }
 .meck-search-panel .meck-pills {
@@ -1610,6 +1610,26 @@ div.reciteme-button:not([data-meck-recite]) {
 .meck-search-form--menu .meck-search-row .meck-search-submit--icon:hover {
   background: var(--meck-theme-primary-vivid, #2058ca);
   filter: none;
+}
+
+/* 1.0.61: every search button (header panel, phone menu, search page) is
+   County 2027 Light Orange (#DF663D, Figma Primary) with a black label
+   (6.1:1, WCAG AA). White on this orange is only 3.4:1. The doubled class
+   outranks Meck Buttons' white solid label; hover keeps the fill (the
+   panel button underlines, the others darken slightly). */
+.meck-search-submit.meck-button.meck-button,
+.meck-search-submit.meck-button.meck-button:visited,
+.meck-search-submit.meck-button.meck-button:hover {
+  --_meck-button-bg: var(--meck-county-2027-light-orange, #df663d);
+  --_meck-button-bg-hover: var(--meck-county-2027-light-orange, #df663d);
+  color: var(--meck-county-2027-black, #000000);
+  border-color: var(--meck-county-2027-light-orange, #df663d);
+  background-color: var(--meck-county-2027-light-orange, #df663d);
+}
+.meck-search-form--menu .meck-search-row .meck-search-submit--icon,
+.meck-search-form--menu .meck-search-row .meck-search-submit--icon:hover {
+  background: var(--meck-county-2027-light-orange, #df663d);
+  color: var(--meck-county-2027-black, #000000);
 }
 .meck-search-form--menu .meck-search-submit__icon {
   display: block;

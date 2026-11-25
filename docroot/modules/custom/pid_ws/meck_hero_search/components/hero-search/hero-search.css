@@ -40,12 +40,12 @@
   --mhs-text: var(--meck-county-2020-black, #333333);
   --mhs-pill: var(--meck-county-2020-teal, #00768a);
   --mhs-pill-text: var(--meck-county-2020-white, #ffffff);
-  --mhs-btn: var(--meck-park-and-rec-light-orange-darker, #bf472d);
-  --mhs-btn-text: var(--meck-county-2020-white, #ffffff);
+  --mhs-btn: var(--meck-county-2027-light-orange, #df663d);
+  --mhs-btn-text: var(--meck-county-2027-black, #000000);
   --mhs-tag: var(--meck-county-2027-county-dark-blue, #213f7d);
   --mhs-tag-text: var(--meck-county-2020-white, #ffffff);
-  --mhs-cbtn: var(--meck-park-and-rec-light-orange-darker, #bf472d);
-  --mhs-cbtn-text: var(--meck-county-2020-white, #ffffff);
+  --mhs-cbtn: var(--meck-county-2027-light-orange, #df663d);
+  --mhs-cbtn-text: var(--meck-county-2027-black, #000000);
   --mhs-card-heading: var(--meck-county-2027-county-dark-blue, #213f7d);
   --mhs-card-text: var(--meck-county-2020-black, #333333);
   --mhs-card-edge: var(--meck-county-2020-cool-grey, #a1a1a4);

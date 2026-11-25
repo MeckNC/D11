@@ -693,7 +693,7 @@ final class HeroSearchBlock extends BlockBase implements ContainerFactoryPluginI
       'help' => [
         '#type' => 'html_tag',
         '#tag' => 'p',
-        '#value' => $this->t('MeckNC Colors only. Text is white or County black, whichever is readable. A combination under the WCAG AA contrast minimum (4.5:1 for text, 3:1 for the button and pills against the background) cannot be saved.'),
+        '#value' => $this->t('MeckNC Colors only. Text is white or black, whichever is readable. A combination under the WCAG AA contrast minimum (4.5:1 for text; 3:1 for the pills against the background and the button against the search bar) cannot be saved.'),
       ],
     ];
     $form['colors']['bg_color'] = $this->picker($this->t('Background'), $d['bg_color'], TRUE, $this->t('Warm neutral #EFEEED (default: brand guide 10% Dark Grey backdrop)'));
