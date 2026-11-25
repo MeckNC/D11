@@ -4,7 +4,6 @@ status: true
 dependencies:
   config:
     - node.type.blog
-    - node.type.event
     - node.type.facility
     - node.type.global
     - node.type.meck_event
@@ -15,7 +14,6 @@ dependencies:
     - node.type.meck_service
     - node.type.news
     - node.type.page
-    - node.type.person
     - node.type.service
   module:
     - content_moderation
@@ -127,7 +125,6 @@ type_settings:
   entity_types:
     node:
       - blog
-      - event
       - facility
       - global
       - meck_event
@@ -138,6 +135,5 @@ type_settings:
       - meck_service
       - news
       - page
-      - person
       - service
   default_moderation_state: draft

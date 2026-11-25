@@ -3,10 +3,7 @@ _core:
 module:
   acquia_cms_common: 0
   acquia_cms_document: 0
-  acquia_cms_event: 0
   acquia_cms_image: 0
-  acquia_cms_person: 0
-  acquia_cms_place: 0
   acquia_connector: 0
   acquia_contenthub: 0
   acquia_contenthub_dashboard: 0
@@ -246,7 +243,6 @@ module:
   syslog: 0
   system: 0
   taxonomy: 0
-  telephone: 0
   text: 0
   time_range: 0
   token: 0
