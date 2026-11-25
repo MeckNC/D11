@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.23
+
+- Fixed: saving a layout could fail with "Column 'title' cannot be null". The editor's title preview was a form element named `title`, and Drupal copies top-level form values named like a field onto the page, so it emptied the node title. It is now `meck_node_title_preview`.
+
 ## 2.0.22
 
 - Gin dark mode: the Layout Builder settings sidebar, off-canvas tray and dialogs stay dark with Gin's dark colours. Before, they were forced white while their labels stayed light, so text was hard to read. Light mode is unchanged.
