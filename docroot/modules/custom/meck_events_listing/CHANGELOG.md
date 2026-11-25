@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.6
+
+- The event's Schema.org eventAttendanceMode (Meta tags) now comes from Attendance: In person → Offline, Online → Online, In person and online → Mixed. A value typed into the event's Meta tags still wins.
+
 ## 1.0.5
 
 - Cards have a solid 2rem band across the top in the card colour, matching the Figma Events cards. It shows the new Attendance field: In person (teal), Online (purple), In person & online (dark blue). Events with no Attendance get an empty teal band.
