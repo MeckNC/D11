@@ -102,3 +102,20 @@ if (is_string($env)) {
     }
   }
 }
+
+/**
+ * Status report fixes (2026-11).
+ */
+
+// Depcalc (Content Hub dependency calculation) needs an unlimited cache bin;
+// the default database cache row limit makes it recalculate constantly.
+$settings['database_cache_max_rows']['bins']['depcalc'] = -1;
+
+// Keep browser (HTML5) form validation on. Drupal 12 changes the default to
+// FALSE; setting it now keeps forms behaving the same through that upgrade.
+$settings['enable_html5_validation'] = TRUE;
+
+// Drupal recommends READ COMMITTED to avoid deadlocks under load.
+if (isset($databases['default']['default']) && is_array($databases['default']['default'])) {
+  $databases['default']['default']['isolation_level'] = 'READ COMMITTED';
+}
