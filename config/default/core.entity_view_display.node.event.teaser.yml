@@ -10,6 +10,7 @@ dependencies:
     - field.field.node.event.field_dates
     - field.field.node.event.field_details
     - field.field.node.event.field_event_address
+    - field.field.node.event.field_event_attendance
     - field.field.node.event.field_event_category
     - field.field.node.event.field_event_datetime
     - field.field.node.event.field_exclude_from_search
@@ -89,6 +90,7 @@ content:
     weight: 1
     region: content
 hidden:
+  field_event_attendance: true
   field_age_group: true
   field_categories: true
   field_date_time: true
