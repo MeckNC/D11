@@ -555,3 +555,51 @@ body.glb-preview-regions--enable :is(#layout-builder, .layout-builder) .meck-sec
   padding-inline: 0;
   border-inline-width: 0;
 }
+
+/* Gin dark mode: keep the editor panels dark (2.0.22). The rules above force
+   a white panel for light mode, but Gin's dark-mode text colour is light, so
+   labels went light-on-white. In dark mode the panels and their controls use
+   Gin's own dark colours, which also sets them apart from the page. */
+.gin--dark-mode :is(.ui-widget.ui-dialog.ui-dialog-off-canvas,
+    .ui-dialog.ui-dialog-off-canvas,
+    #drupal-off-canvas-wrapper,
+    #drupal-off-canvas-wrapper .ui-dialog-content,
+    #drupal-off-canvas,
+    #drupal-off-canvas.ui-dialog-content,
+    #layout-builder-modal,
+    .ui-dialog:has(#layout-builder-modal),
+    .ui-dialog:has(#layout-builder-modal) .ui-dialog-content,
+    #gin_sidebar,
+    #gin_sidebar.glb-sidebar),
+.gin--dark-mode :is(.ui-dialog.ui-dialog-off-canvas, #drupal-off-canvas-wrapper, .ui-dialog:has(#layout-builder-modal))
+  :is(.ui-dialog-titlebar, .ui-dialog-title, .ui-dialog-titlebar-close) {
+  color-scheme: dark;
+  background: var(--gin-bg-layer, #2a2a2d) !important;
+  background-color: var(--gin-bg-layer, #2a2a2d) !important;
+  color: var(--gin-color-text, #e1e1e1) !important;
+}
+
+.gin--dark-mode :is(.ui-dialog.ui-dialog-off-canvas, #drupal-off-canvas-wrapper, .ui-dialog:has(#layout-builder-modal))
+  .ui-dialog-titlebar-close .ui-icon-closethick {
+  background: var(--gin-color-text, #e1e1e1) !important;
+  background-color: var(--gin-color-text, #e1e1e1) !important;
+}
+
+.gin--dark-mode :is(.ui-dialog.ui-dialog-off-canvas, #drupal-off-canvas-wrapper, #drupal-off-canvas, #layout-builder-modal, .ui-dialog:has(#layout-builder-modal), #gin_sidebar)
+  :is(.description, .form-item__description, .fieldset__description, .form-item .description) {
+  color: var(--gin-color-text-light, #c4c4c4) !important;
+}
+
+.gin--dark-mode :is(.ui-dialog.ui-dialog-off-canvas, #drupal-off-canvas-wrapper, #drupal-off-canvas, #layout-builder-modal, .ui-dialog:has(#layout-builder-modal), #gin_sidebar)
+  :is(select, option, optgroup, textarea, input:not([type="submit"]):not([type="button"]):not([type="image"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"])) {
+  color-scheme: dark;
+  background-color: var(--gin-bg-input, #1b1b1d) !important;
+  color: var(--gin-color-text, #e1e1e1) !important;
+  border-color: var(--gin-border-color-form-element, #8e929c) !important;
+}
+
+.gin--dark-mode :is(.ui-dialog.ui-dialog-off-canvas, #drupal-off-canvas-wrapper, #drupal-off-canvas, #layout-builder-modal, .ui-dialog:has(#layout-builder-modal), #gin_sidebar)
+  :is(input, textarea, button, a, summary, select):focus-visible {
+  outline-color: #8fb4ff !important;
+  box-shadow: 0 0 0 2px var(--gin-bg-layer, #2a2a2d);
+}
