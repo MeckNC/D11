@@ -33,6 +33,15 @@ use Drupal\views\Views;
 class EventSource {
 
   /**
+   * Attendance values (field_event_attendance) => band label.
+   */
+  public const ATTENDANCE = [
+    'in_person' => 'In person',
+    'online' => 'Online',
+    'hybrid' => 'In person & online',
+  ];
+
+  /**
    * The Datum view and its displays.
    */
   public const VIEW = 'event_listing';
@@ -169,6 +178,7 @@ class EventSource {
       // Events from other sites (shared index): use the indexed address and
       // facility names. Facility pages live on the other site, so no links.
       $raw['address'] = static::cleanAddress((string) $this->rowValue($row, [], 'field_event_address'));
+      $raw['attendance'] = (string) $this->rowValue($row, [], 'field_event_attendance');
       $raw['facilities'] = [];
       if (isset($row->_item) && is_object($row->_item) && method_exists($row->_item, 'getField')) {
         $field = $row->_item->getField('field_facility_title', FALSE);
@@ -240,7 +250,12 @@ class EventSource {
         }
       }
     }
+    $attendance = '';
+    if ($node->hasField('field_event_attendance') && !$node->get('field_event_attendance')->isEmpty()) {
+      $attendance = (string) $node->get('field_event_attendance')->value;
+    }
     return [
+      'attendance' => $attendance,
       'address' => $address,
       'facilities' => $facilities,
       'location_cache' => $cache,
@@ -338,6 +353,8 @@ class EventSource {
       'facilities' => $facilities,
       'address' => $address,
       'map_url' => static::mapUrl($place),
+      'attendance' => isset(static::ATTENDANCE[$raw['attendance'] ?? '']) ? $raw['attendance'] : '',
+      'attendance_text' => isset(static::ATTENDANCE[$raw['attendance'] ?? '']) ? (string) t(static::ATTENDANCE[$raw['attendance']]) : '',
       'location_cache' => $raw['location_cache'] ?? new CacheableMetadata(),
       'image' => is_array($image) && !empty($image['src']) ? [
         'src' => (string) $image['src'],
