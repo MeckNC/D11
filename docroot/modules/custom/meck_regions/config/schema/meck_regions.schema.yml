@@ -43,6 +43,10 @@ meck_regions.settings:
     site_role:
       type: string
       label: 'Site role'
+    site_department:
+      type: string
+      label: 'This site is: county, or a Department term UUID'
+      requiredKey: false
     url:
       type: uri
       label: 'Legacy county URL'
