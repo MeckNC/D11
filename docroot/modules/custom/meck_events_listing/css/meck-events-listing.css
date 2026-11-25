@@ -561,7 +561,7 @@
 }
 
 /* Solid band across the top (Figma Events, "Banner - option 5"). It holds
-   the attendance label once Events have one; until then it is empty. */
+   the Attendance label (field_event_attendance); empty when not set. */
 .meck-events-listing .event-card__band {
   display: flex;
   justify-content: flex-end;
@@ -573,4 +573,12 @@
   color: var(--mel-white, #fff);
   font-weight: 700;
   line-height: 1.2;
+}
+
+.meck-events-listing .event-card--online {
+  --card-accent: var(--meck-county-2027-purple, #5E4B8B);
+}
+
+.meck-events-listing .event-card--hybrid {
+  --card-accent: var(--meck-county-2027-county-dark-blue, #213F7D);
 }
