@@ -144,6 +144,8 @@
   min-height: 17rem;
   overflow: hidden;
   border: 2px solid var(--card-accent);
+  /* Solid band across the top (Figma 32:7196). */
+  border-top-width: 0.75rem;
   border-radius: 12px;
   background: var(--mel-white);
   color: var(--card-accent);
@@ -553,4 +555,9 @@
 
 .meck-events-listing__link {
   margin: 1.5rem 0 0;
+}
+
+.meck-events-listing .event-card__location a {
+  color: inherit;
+  text-decoration: underline;
 }
