@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.6
+
+- Grid rows are all the height of the tallest card, so a second row matches the first. One-column (phone) lists keep natural heights.
+
 ## 1.0.5
 
 - News from a county site on the old codebase (news.mecknc.gov) shows its
