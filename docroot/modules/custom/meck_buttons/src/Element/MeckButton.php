@@ -22,7 +22,8 @@ use Drupal\meck_buttons\ButtonStyles;
  *   the <button> only.
  * - #disabled: (optional) TRUE when the action is unavailable.
  * - #style: 'solid' (default) or 'white'.
- * - #tone: 'blue' (default), 'green', 'teal', 'purple', 'orange' or 'gold'.
+ * - #tone: 'blue' (default), 'green', 'teal', 'purple', 'orange', 'gold',
+ *   'red', 'navy' or 'grey'.
  * - #attributes: (optional) More HTML attributes.
  *
  * Usage:

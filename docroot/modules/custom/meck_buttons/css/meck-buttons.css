@@ -96,6 +96,27 @@
   --_meck-button-outline: var(--meck-button-gold-outline);
 }
 
+.meck-button--red {
+  --_meck-button-bg: var(--meck-button-red-bg);
+  --_meck-button-bg-hover: var(--meck-button-red-bg-hover);
+  --_meck-button-label: var(--meck-button-red-label);
+  --_meck-button-outline: var(--meck-button-red-outline);
+}
+
+.meck-button--navy {
+  --_meck-button-bg: var(--meck-button-navy-bg);
+  --_meck-button-bg-hover: var(--meck-button-navy-bg-hover);
+  --_meck-button-label: var(--meck-button-navy-label);
+  --_meck-button-outline: var(--meck-button-navy-outline);
+}
+
+.meck-button--grey {
+  --_meck-button-bg: var(--meck-button-grey-bg);
+  --_meck-button-bg-hover: var(--meck-button-grey-bg-hover);
+  --_meck-button-label: var(--meck-button-grey-label);
+  --_meck-button-outline: var(--meck-button-grey-outline);
+}
+
 /* Solid (the default style): the fill, white label. */
 .meck-button:not(.meck-button--white),
 .meck-button:not(.meck-button--white):visited {

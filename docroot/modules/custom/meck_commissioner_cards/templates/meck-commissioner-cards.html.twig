@@ -12,17 +12,18 @@
  * - chair: the featured card (own row, larger photo) when the block's
  *   "Chair gets its own row" option is on, otherwise NULL.
  * - cards: the other cards. Each: name, role, seat, district, text, party
- *   (key, label, icon, color) or NULL, photo (src, srcset, width, height) or
+ *   (key, label, icon, color) or NULL, tone (the Meck button tone), photo (src, srcset, width, height) or
  *   NULL, link (href, target, rel, suffix) or NULL.
  *
  * Layout: the photo down the left side, everything else in a column beside
  * it. Reading order: name, role, title, party, district, text, then the one
- * link ("View Biography, NAME"). The whole card is the link's click area.
+ * link ("View Biography, NAME"), a Meck button (meck_buttons) in the party's
+ * tone. The whole card is the link's click area.
  * Photos are decorative (alt="") because the name is right next to them.
  */
 #}
 {% macro card(card, heading_tag, button_text, icons, chair) %}
-  <article class="meck-cc__card{{ chair ? ' meck-cc__card--chair' }}{{ card.photo ? ' meck-cc__card--photo' }}{{ card.link ? ' meck-cc__card--linked' }} meck-cc__card--{{ card.party ? card.party.key : 'none' }}"{% if card.party %} style="--mcc-party: {{ card.party.color }}"{% endif %}>
+  <article class="meck-cc__card{{ chair ? ' meck-cc__card--chair' }}{{ card.photo ? ' meck-cc__card--photo' }}{{ card.link ? ' meck-cc__card--linked' }} meck-cc__card--{{ card.party ? card.party.key : 'none' }}" style="--mcc-party: {{ card.party ? card.party.color : 'var(--meck-button-navy-bg, #001e62)' }}">
     {% if card.photo %}
       <div class="meck-cc__photo">
         <img src="{{ card.photo.src }}"{% if card.photo.srcset %} srcset="{{ card.photo.srcset }}" sizes="{{ chair ? '(min-width: 48rem) 20rem, 40vw' : '(min-width: 48rem) 11rem, 40vw' }}"{% endif %} alt=""{% if card.photo.width %} width="{{ card.photo.width }}"{% endif %}{% if card.photo.height %} height="{{ card.photo.height }}"{% endif %} loading="lazy" decoding="async">
@@ -57,7 +58,7 @@
         <p class="meck-cc__text">{{ card.text }}</p>
       {% endif %}
       {% if card.link %}
-        <a class="meck-cc__button" href="{{ card.link.href }}"{% if card.link.target %} target="{{ card.link.target }}"{% endif %}{% if card.link.rel %} rel="{{ card.link.rel }}"{% endif %}>
+        <a class="meck-cc__button meck-button meck-button--solid meck-button--{{ card.tone }}" href="{{ card.link.href }}"{% if card.link.target %} target="{{ card.link.target }}"{% endif %}{% if card.link.rel %} rel="{{ card.link.rel }}"{% endif %}>
           <span>{{ button_text }}<span class="visually-hidden">, {{ card.name }}{% if card.link.suffix %} {{ card.link.suffix }}{% endif %}</span></span>
           <span class="meck-cc__arrow" aria-hidden="true">{{ icons.arrow }}</span>
         </a>

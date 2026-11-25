@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.3
+
+- The button is a Meck button (meck_buttons 1.1.0, solid style) in the
+  party's tone: Democrat Blue, Republican Red, Libertarian Gold, Green Green,
+  Unaffiliated Grey, no party Navy. Its colors, hover and focus ring come from
+  Meck Buttons, and it is never underlined.
+- The top bar, underline and party badge use the same tone, so each card is
+  one color.
+- Wider portrait (40% of the card) and a little less padding at the edges.
+- Party and district each stay on one line ("District 4", "At-Large"); when
+  both do not fit side by side, the district moves to the next line and the
+  divider is hidden.
+
 ## 1.0.2
 
 - Photos fill the full height of the card again (a theme image rule set
