@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.58
+
+- **Meck Hero block uses this theme's hero design.** The module's template is built for the old meck theme, and both use the class `meck-hero`, so the two sets of styles collided and the photo had no height limit (it ran about 800px tall on a wide screen). New `templates/block/meck-hero.html.twig` renders the block through `meck_uswds:meck_hero`: photo behind the blue gradient on desktop (28.5rem), stacked on phones, the block's Photo focus as the photo's object-position, intro paragraphs, and the buttons as Meck Buttons (white on blue).
+- `meck_uswds:meck_hero` has a new optional `heading_level` prop (h1 to h6, default h1), so a hero below the page title can use h2. The event and parks headers are unchanged. Buttons use Meck Buttons for the `block` modifier as well as `node`.
+
 ## 1.0.57
 
 - Fixed: **the Meck Hero block broke in this theme.** The theme's own hero template was named `meck-hero.html.twig`, the same name as the Meck Hero module's template, so Drupal used the theme's template for the Meck Hero block. It expects different variables: a hero with a photo crashed the page ("src is an invalid render array key") and one without a photo lost its intro text and buttons. The theme template is now `templates/content/meck-uswds-hero.html.twig`; the event and parks headers include it by its new name, and the Meck Hero block uses its own template again.

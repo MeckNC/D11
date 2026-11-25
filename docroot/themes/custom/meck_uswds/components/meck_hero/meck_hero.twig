@@ -1,5 +1,6 @@
 {# Legacy Twig callers supply rendered media and structured action links. #}
 {% set heading_id = heading_id|default('page-title') %}
+{% set heading_tag = heading_level in ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] ? heading_level : 'h1' %}
 {% set hero_image = modifier == 'node' ? rendered_image|default(null)|render : rendered_image %}
 <section class="meck-hero{{ (hero_image or image.src) ? ' meck-hero--has-image' }}{{ modifier ? ' meck-hero--' ~ modifier }}" aria-labelledby="{{ heading_id }}">
   {% if hero_image or image.src %}
@@ -13,7 +14,7 @@
   {% endif %}
   <div class="meck-hero__content">
     <div class="meck-hero__inner">
-      <h1 class="meck-hero__title" id="{{ heading_id }}">{{ title }}</h1>
+      <{{ heading_tag }} class="meck-hero__title" id="{{ heading_id }}">{{ title }}</{{ heading_tag }}>
       {% if text %}
         <div class="meck-hero__text">{{ text }}</div>
       {% endif %}
@@ -29,7 +30,7 @@
       {% if hero_links|length %}
         <div class="meck-hero__actions">
           {% for link in hero_links %}
-            {% if modifier == 'node' %}
+            {% if modifier in ['node', 'block'] %}
               {% include 'meck_buttons:meck_button' with {
                 label: link.title, url: link.url, style: 'white', tone: 'blue',
               } only %}
