@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.59
+
+- A Page title block in a Full width section (the Meck Event layout) lines up with the navigation bar on desktop, like the title band, instead of sitting at the page edge.
+
 ## 1.0.58
 
 - **Meck Hero block uses this theme's hero design.** The module's template is built for the old meck theme, and both use the class `meck-hero`, so the two sets of styles collided and the photo had no height limit (it ran about 800px tall on a wide screen). New `templates/block/meck-hero.html.twig` renders the block through `meck_uswds:meck_hero`: photo behind the blue gradient on desktop (28.5rem), stacked on phones, the block's Photo focus as the photo's object-position, intro paragraphs, and the buttons as Meck Buttons (white on blue).
