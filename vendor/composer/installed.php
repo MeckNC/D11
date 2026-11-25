@@ -3,7 +3,7 @@
         'name' => 'mecknc/county',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => '1720315ced41f6c7bb72e6cdeb4d88ba45296bfa',
+        'reference' => 'edb7cd2b6a206ccfd2c2b99d20fd256f1498e9dc',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -1605,15 +1605,6 @@
             'aliases' => array(),
             'dev_requirement' => false,
         ),
-        'drupal/msqrole' => array(
-            'pretty_version' => '1.0.21',
-            'version' => '1.0.21.0',
-            'reference' => '1.0.21',
-            'type' => 'drupal-module',
-            'install_path' => __DIR__ . '/../../docroot/modules/contrib/msqrole',
-            'aliases' => array(),
-            'dev_requirement' => false,
-        ),
         'drupal/navigation_plus' => array(
             'pretty_version' => '2.3.10',
             'version' => '2.3.10.0',
@@ -2734,7 +2725,7 @@
         'mecknc/county' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => '1720315ced41f6c7bb72e6cdeb4d88ba45296bfa',
+            'reference' => 'edb7cd2b6a206ccfd2c2b99d20fd256f1498e9dc',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
