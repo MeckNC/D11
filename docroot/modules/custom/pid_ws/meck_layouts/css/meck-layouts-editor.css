@@ -460,3 +460,9 @@ body:has(#layout-builder[data-meck-lb-state]) :is(.gin-secondary-toolbar, .top-b
     min-block-size: 24px;
   }
 }
+
+/* Close layout is a button (2.0.22), matching Discard changes. */
+a.meck-lb-close {
+  justify-content: center;
+  text-decoration: none;
+}

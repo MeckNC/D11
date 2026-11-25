@@ -61,7 +61,11 @@ final class LayoutClose implements ContainerInjectionInterface {
         'section_storage_type' => $storage->getStorageType(),
         'section_storage' => $storage->getStorageId(),
       ]),
-      '#attributes' => ['class' => ['meck-lb-editor-link', 'meck-lb-close']],
+      // A button, like Save layout and Discard changes beside it.
+      '#attributes' => [
+        'class' => ['button', 'glb-button', 'glb-button--secondary', 'meck-lb-close'],
+        'role' => 'button',
+      ],
       '#weight' => max(
         $form['actions']['submit']['#weight'] ?? 0,
         $form['actions']['discard_changes']['#weight'] ?? 0,
