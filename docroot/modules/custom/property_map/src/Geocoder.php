@@ -6,7 +6,6 @@ namespace Drupal\property_map;
 
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Database\Connection;
-use Drupal\Core\Site\Settings;
 use GuzzleHttp\ClientInterface;
 
 /**
@@ -40,7 +39,7 @@ final class Geocoder {
     if (!$force && $this->coordinates($address)) {
       return TRUE;
     }
-    $key = (string) Settings::get('property_map_geocoding_key', '');
+    $key = PropertyMapKeys::geocoding();
     if ($key === '' || trim($address) === '') {
       return FALSE;
     }

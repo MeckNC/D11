@@ -59,8 +59,28 @@ final class MapRenderer {
    * The Maps Embed API key, if one is configured.
    */
   public static function apiKey(): string {
-    $key = trim((string) \Drupal::config(MapData::CONFIG)->get('api_key'));
+    // 1.2.0 order: settings.php ($config[...]['api_key'] or
+    // $settings['meck_keys']['responsive_google_map.api_key']), then
+    // Configuration > Meck Components > Keys and settings, then a key saved
+    // on this module's settings page before 1.2.0 (update 10104 moves it).
+    $config = \Drupal::config(MapData::CONFIG);
+    $key = $config->hasOverrides('api_key') ? trim((string) $config->get('api_key')) : '';
+    if ($key === '' && \Drupal::hasService('meck_keys.store')) {
+      $key = trim((string) \Drupal::service('meck_keys.store')->get(MapData::KEY_ID));
+    }
+    if ($key === '') {
+      $key = trim((string) $config->get('api_key'));
+    }
     return preg_match('/^[A-Za-z0-9_\-]{20,100}$/', $key) ? $key : '';
+  }
+
+  /**
+   * Validate callback for the Keys and settings entry (never quotes it).
+   */
+  public static function validateKey(string $value): ?string {
+    return preg_match('/^[A-Za-z0-9_\-]{20,100}$/', trim($value))
+      ? NULL
+      : (string) t('The API key can only contain letters, numbers, "-" and "_" (20 to 100 characters).');
   }
 
   /**

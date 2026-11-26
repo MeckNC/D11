@@ -1,0 +1,44 @@
+<?php
+
+/**
+ * @file
+ * Hooks for Responsive Google Map.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Cache\Cache;
+use Drupal\responsive_google_map\MapData;
+use Drupal\responsive_google_map\MapRenderer;
+
+/**
+ * Implements hook_meck_keys_info().
+ *
+ * Since 1.2.0 the Maps Embed API key is entered on Configuration > Meck
+ * Components > Keys and settings with the other component keys.
+ */
+function responsive_google_map_meck_keys_info(): array {
+  return [
+    MapData::KEY_ID => [
+      'title' => t('Google Maps Embed API key (optional)'),
+      'description' => t('Used by Google Map. Without a key, addresses and links use Google’s keyless embed; with one, they use the Maps Embed API (place mode). Embed code needs no key. Restrict the key to the Maps Embed API and the County’s domains in Google Cloud.'),
+      'secret' => TRUE,
+      'group' => t('Google Map'),
+      'validate' => [MapRenderer::class, 'validateKey'],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for meck_keys_settings.
+ */
+function responsive_google_map_form_meck_keys_settings_alter(array &$form): void {
+  $form['#submit'][] = '_responsive_google_map_keys_saved';
+}
+
+/**
+ * Submit handler: Keys and settings saved, so maps rebuild with the key.
+ */
+function _responsive_google_map_keys_saved(): void {
+  Cache::invalidateTags(['rendered']);
+}

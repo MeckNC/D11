@@ -3,10 +3,11 @@ type: module
 description: 'Multi-location directory stored in block configuration, with server filtering and Google Maps.'
 package: Mecklenburg Components
 core_version_requirement: ^10.3 || ^11
-version: '1.1.11'
+version: '1.2.0'
 dependencies:
   - meck_component_base:meck_component_base (>=1.5.7)
   - meck_colors:meck_colors (>=1.0.2)
+  - meck_keys:meck_keys (>=1.2.0)
   - drupal:node
   - drupal:layout_builder
   - drupal:media_library

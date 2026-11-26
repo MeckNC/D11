@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 – Nov. 26, 2026
+
+- Both Google keys are entered on **Configuration > Meck Components > Keys and settings** (Property map tab): the public browser key and the server geocoding key. New dependency: meck_keys 1.2.0.
+- Update 10003 moves the browser key from configuration into Keys and settings and empties the configuration value, so it is no longer exported. `$settings['property_map_geocoding_key']` in settings.php still wins for the geocoding key.
+
 ## 1.1.11 – Nov. 19, 2026
 
 - The image picker is the DAM image picker (meck_component_base 1.5.7,

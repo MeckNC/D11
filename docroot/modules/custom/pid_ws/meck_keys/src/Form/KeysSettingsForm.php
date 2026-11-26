@@ -69,6 +69,12 @@ final class KeysSettingsForm extends FormBase {
       ];
       return $form;
     }
+    // 1.2.0: one tab per component (group). Values keep the
+    // keys][group][item tree; the tabs only change how the page looks.
+    $form['tabs'] = [
+      '#type' => 'vertical_tabs',
+      '#title' => $this->t('Components'),
+    ];
     $form['keys'] = ['#tree' => TRUE];
     foreach ($definitions as $id => $definition) {
       $group = 'g_' . substr(hash('sha256', (string) $definition['group']), 0, 12);
@@ -76,7 +82,7 @@ final class KeysSettingsForm extends FormBase {
         $form['keys'][$group] = [
           '#type' => 'details',
           '#title' => (string) $definition['group'],
-          '#open' => TRUE,
+          '#group' => 'tabs',
         ];
       }
       $key = self::elementKey($id);

@@ -27,3 +27,24 @@ function meck_air_quality_update_10002(): string {
   }
   return (string) t('MeckNC Colors was already enabled.');
 }
+
+/**
+ * Moves the AirNow key to Configuration > Meck Components > Keys and settings.
+ *
+ * Installs Meck keys and settings (new dependency in 1.1.0) when it is not on
+ * yet, moves a key entered on the Air quality settings page from the State
+ * API into the Meck keys store and removes the old copy. The key is never
+ * printed or logged.
+ */
+function meck_air_quality_update_10003(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_keys')) {
+    \Drupal::service('module_installer')->install(['meck_keys']);
+  }
+  $result = \Drupal::service('meck_air_quality.key_provider')->moveLegacyKey();
+  \Drupal\Core\Cache\Cache::invalidateTags(['rendered']);
+  return match ($result) {
+    'moved' => (string) t('Air quality: the saved AirNow key now lives on Configuration > Meck Components > Keys and settings. The old copy was removed.'),
+    'kept' => (string) t('Air quality: Keys and settings already had an AirNow key; it was kept. The old copy was removed.'),
+    default => (string) t('Air quality: no saved AirNow key to move. Enter it on Configuration > Meck Components > Keys and settings.'),
+  };
+}

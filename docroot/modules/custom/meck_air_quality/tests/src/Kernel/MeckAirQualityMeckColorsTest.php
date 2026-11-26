@@ -47,7 +47,7 @@ class MeckAirQualityMeckColorsTest extends KernelTestBase {
     $this->assertSame('#211746', strtolower((string) ComponentColors::palette()->hex('county_2020/purple')));
     $path = \Drupal::service('extension.list.module')->getPath('meck_air_quality');
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('meck_air_quality');
-    $this->assertSame('1.0.8', $info['version']);
+    $this->assertSame('1.1.0', $info['version']);
     $this->assertContains('meck_colors:meck_colors (>=1.0.2)', $info['dependencies']);
     $this->assertContains('meck_component_base:meck_component_base (>=1.4.2)', $info['dependencies']);
     foreach (glob($path . '/config/install/*.yml') ?: [] as $file) {

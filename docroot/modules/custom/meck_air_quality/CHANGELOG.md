@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 – Nov. 26, 2026
+
+- The AirNow API key is entered on **Configuration > Meck Components > Keys and settings** (Air quality tab) with the other component keys. New dependency: meck_keys 1.2.0.
+- Update 10003 moves a key entered on the Air quality settings page to Keys and settings and removes the old copy. It is never printed or logged.
+- The Air quality settings page keeps the ZIP code and shows where the key comes from, with a link to Keys and settings. settings.php and the `MECK_AIRNOW_API_KEY` environment variable still take priority.
+
 ## 1.0.8 – Nov. 14, 2026
 
 - The CSS has no County 2020 palette colors (the AQI category colors are the

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0 – Nov. 26, 2026
+
+- The collection data service key can be entered on **Configuration > Meck Components > Keys and settings** (Trash lookup tab). `$settings['trash_lookup_api_key']` in settings.php still takes priority. New dependency: meck_keys 1.2.0 (update 10001 installs it).
+
 ## 1.0.4 (23 Oct 2026)
 
 ### Changed

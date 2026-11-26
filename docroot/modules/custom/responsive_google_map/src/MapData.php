@@ -30,6 +30,11 @@ final class MapData {
   public const CONFIG = 'responsive_google_map.settings';
 
   /**
+   * Meck keys store id of the Maps Embed API key (1.2.0).
+   */
+  public const KEY_ID = 'responsive_google_map.api_key';
+
+  /**
    * Map titles that do not describe the map (lowercase, no punctuation).
    */
   public const VAGUE_TITLES = [
