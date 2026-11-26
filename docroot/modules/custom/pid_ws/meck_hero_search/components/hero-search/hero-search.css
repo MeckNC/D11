@@ -349,3 +349,301 @@
 .meck-hero-search .meck-suggest .meck-suggest__option {
   font-family: var(--meck-font-lato, Lato), "Meck Hero Lato Fallback", source-sans-pro, sans-serif;
 }
+/* ==========================================================================
+   1.6.0 photo design (.meck-hero-search--photo).
+
+   A decorative backdrop (aria-hidden): an optional photo, a palette tint
+   over it and a curved wave, with white text on top. Every color is a
+   --mhs-* variable holding a MeckNC Colors token; the block prints only the
+   ones an editor changed.
+
+   Tint opacity: never under 0.85 where text sits (HeroColors::
+   TINT_TEXT_ALPHA is 0.84), so white text passes 4.5:1 even over a white
+   part of the photo. tint-b only shows toward the right edge on wide
+   screens (beside or under the card) and behind the wave on phones.
+
+   Phones and tablets (under 56.25em): the backdrop sits behind the text
+   only and the card follows below the wave, on the wave base color (the
+   inner wrapper is display: contents so the backdrop, text and card share
+   one grid). From 37.5em the card turns sideways. From 56.25em: two
+   columns over a full-height backdrop, the card over the wave.
+   ========================================================================== */
+.meck-hero-search--photo {
+  --mhs-tint-a: var(--meck-county-2027-navy, #001e62);
+  --mhs-tint-b: var(--meck-county-2027-teal, #337687);
+  --mhs-wave-a: var(--meck-county-2027-light-turquoise, #4da7b4);
+  --mhs-wave-b: var(--meck-park-and-rec-light-turquoise-200, #94cad2);
+  --mhs-wave-base: var(--meck-county-2020-white, #ffffff);
+  --mhs-text: var(--meck-county-2020-white, #ffffff);
+  --mhs-wave-h: clamp(3.5rem, 2rem + 8vw, 11rem);
+  --mhs-side: var(--meck-navbar-gutter, var(--meck-layout-gutter, 1.25rem));
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  padding: 0;
+  background: var(--mhs-wave-base);
+  color: var(--mhs-text);
+}
+.meck-hero-search--photo .meck-hero-search__inner {
+  display: contents;
+}
+.meck-hero-search__backdrop {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--mhs-tint-a);
+}
+.meck-hero-search .meck-hero-search__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+.meck-hero-search .meck-hero-search__photo--left { object-position: 15% 50%; }
+.meck-hero-search .meck-hero-search__photo--right { object-position: 85% 50%; }
+.meck-hero-search .meck-hero-search__photo--top { object-position: 50% 15%; }
+.meck-hero-search .meck-hero-search__photo--bottom { object-position: 50% 85%; }
+.meck-hero-search__tint {
+  position: absolute;
+  inset: 0;
+  opacity: 0.95;
+  background: linear-gradient(180deg, var(--mhs-tint-a) calc(100% - var(--mhs-wave-h)), var(--mhs-tint-b));
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), #000);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), #000);
+}
+.meck-hero-search__wave {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: var(--mhs-wave-h);
+  display: block;
+}
+.meck-hero-search__wave-a { stop-color: var(--mhs-wave-a); }
+.meck-hero-search__wave-b { stop-color: var(--mhs-wave-b); }
+.meck-hero-search__wave-base { fill: var(--mhs-wave-base); }
+.meck-hero-search--photo .meck-hero-search__main {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 1;
+  padding: 2rem var(--mhs-side) 2.5rem;
+}
+.meck-hero-search--photo.meck-hero-search--wave .meck-hero-search__main {
+  padding-bottom: calc(var(--mhs-wave-h) + 1.25rem);
+}
+.meck-hero-search__accent {
+  display: block;
+  width: 4.5rem;
+  height: 0.5rem;
+  margin: 0 0 1.25rem;
+  border-radius: 4px;
+  background: var(--mhs-btn);
+}
+.meck-hero-search--photo .meck-hero-search__heading {
+  font-size: clamp(2.125rem, 1.3rem + 3.4vw, 4rem);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+.meck-hero-search--photo .meck-hero-search__intro {
+  max-width: 40rem;
+  font-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
+  line-height: 1.5;
+}
+.meck-hero-search--photo .meck-hero-search__form {
+  max-width: 44rem;
+}
+/* The label stays for screen readers; the white bar and icon show its role. */
+.meck-hero-search--photo .meck-hero-search__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.meck-hero-search--photo .meck-hero-search__row {
+  min-height: 4.25rem;
+  padding: 0.375rem;
+  gap: 0.5rem;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+.meck-hero-search--photo .meck-hero-search__row:focus-within {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  outline: 3px solid var(--mhs-text);
+  outline-offset: 3px;
+}
+.meck-hero-search--photo .meck-hero-search__icon {
+  margin-left: 0.875rem;
+  color: var(--meck-county-2020-teal, #00768a);
+}
+.meck-hero-search.meck-hero-search--photo .meck-hero-search__input {
+  min-height: 3.5rem;
+  font-size: 1.1875rem;
+}
+.meck-hero-search.meck-hero-search--photo .meck-hero-search__button {
+  min-height: 3.5rem;
+  padding: 0 2rem;
+  border-radius: 8px;
+  font-size: 1.1875rem;
+}
+.meck-hero-search--photo .meck-hero-search__popular {
+  margin-top: 1.75rem;
+  max-width: 44rem;
+}
+.meck-hero-search.meck-hero-search--photo .meck-hero-search__popular-heading {
+  display: block;
+  margin: 0 0 0.75rem;
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+.meck-hero-search.meck-hero-search--photo .meck-hero-search__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+.meck-hero-search.meck-hero-search--photo .meck-hero-search__pill-item {
+  margin: 0;
+}
+.meck-hero-search.meck-hero-search--photo .meck-hero-search__pill {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.125rem;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+.meck-hero-search.meck-hero-search--photo .meck-hero-search__pill:focus-visible {
+  outline: 3px solid var(--mhs-text);
+  outline-offset: 3px;
+}
+.meck-hero-search--photo .meck-hero-search__card {
+  grid-area: 2 / 1;
+  position: relative;
+  z-index: 1;
+  margin: 0 var(--mhs-side) 2rem;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+.meck-hero-search--photo .meck-hero-search__card-body {
+  padding: 1.5rem 1.5rem 1.75rem;
+}
+.meck-hero-search--photo .meck-hero-search__card--image .meck-hero-search__tag {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  margin: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+.meck-hero-search.meck-hero-search--photo .meck-hero-search__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.meck-hero-search__star {
+  flex: 0 0 auto;
+}
+.meck-hero-search.meck-hero-search--photo .meck-hero-search__card-heading {
+  font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.125rem);
+}
+.meck-hero-search.meck-hero-search--photo .meck-hero-search__card-button {
+  min-height: 3rem;
+  border-radius: 8px;
+}
+@media (max-width: 29.99em) {
+  .meck-hero-search.meck-hero-search--photo .meck-hero-search__button {
+    padding: 0 1.125rem;
+    font-size: 1.0625rem;
+  }
+  .meck-hero-search.meck-hero-search--photo .meck-hero-search__input {
+    padding: 0 0.375rem;
+    font-size: 1.0625rem;
+  }
+}
+/* Tablets: the card turns sideways (photo left, text right). */
+@media (min-width: 37.5em) and (max-width: 56.24em) {
+  .meck-hero-search--photo .meck-hero-search__card--image {
+    display: grid;
+    grid-template-columns: minmax(12rem, 40%) minmax(0, 1fr);
+  }
+  .meck-hero-search--photo .meck-hero-search__card--image .meck-hero-search__card-media {
+    aspect-ratio: auto;
+    min-height: 100%;
+  }
+  .meck-hero-search--photo .meck-hero-search__main {
+    padding-top: 3rem;
+  }
+}
+/* Wide screens: two columns over a full-height backdrop. */
+@media (min-width: 56.25em) {
+  .meck-hero-search--photo {
+    display: block;
+    padding: clamp(3rem, 1rem + 4vw, 5.5rem) var(--mhs-side) 2.5rem;
+  }
+  .meck-hero-search--photo.meck-hero-search--wave {
+    padding-bottom: calc(var(--mhs-wave-h) * 0.45 + 1.5rem);
+  }
+  .meck-hero-search--photo .meck-hero-search__backdrop {
+    position: absolute;
+    inset: 0;
+  }
+  .meck-hero-search--photo .meck-hero-search__tint {
+    background: linear-gradient(100deg, var(--mhs-tint-a) 62%, var(--mhs-tint-b));
+    -webkit-mask-image: linear-gradient(100deg, #000, rgba(0, 0, 0, 0.9) 62%, rgba(0, 0, 0, 0.58));
+    mask-image: linear-gradient(100deg, #000, rgba(0, 0, 0, 0.9) 62%, rgba(0, 0, 0, 0.58));
+  }
+  /* No card: the text may run wider, so the tint stays even. */
+  .meck-hero-search--photo:not(.meck-hero-search--card) .meck-hero-search__tint {
+    background: var(--mhs-tint-a);
+    -webkit-mask-image: none;
+    mask-image: none;
+    opacity: 0.9;
+  }
+  .meck-hero-search--photo .meck-hero-search__inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    max-width: var(--meck-navbar-max-width, 90rem);
+    margin: 0 auto;
+  }
+  .meck-hero-search--photo.meck-hero-search--card .meck-hero-search__inner {
+    grid-template-columns: minmax(0, 1.45fr) minmax(19rem, 1fr);
+    gap: clamp(2rem, 4vw, 5rem);
+  }
+  .meck-hero-search--photo .meck-hero-search__main,
+  .meck-hero-search--photo.meck-hero-search--wave .meck-hero-search__main {
+    grid-area: auto;
+    padding: 0;
+  }
+  .meck-hero-search--photo .meck-hero-search__card {
+    grid-area: auto;
+    margin: 0;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+  }
+}
+@media (forced-colors: active) {
+  .meck-hero-search__backdrop {
+    forced-color-adjust: none;
+    background: Canvas;
+  }
+  .meck-hero-search__photo,
+  .meck-hero-search__tint,
+  .meck-hero-search__wave {
+    display: none;
+  }
+  .meck-hero-search--photo {
+    color: CanvasText;
+  }
+}

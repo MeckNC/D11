@@ -68,6 +68,32 @@ final class HeroColors {
   ];
 
   /**
+   * Photo design defaults (1.6.0): navy tint fading to teal, turquoise wave.
+   *
+   * The tint lies over the background photo: tint_start under the text,
+   * tint_end toward the right (wide screens) or the bottom (phones). The wave
+   * is a turquoise band (wave_start to wave_end) above wave_base, which
+   * should match the section under the hero (white by default).
+   */
+  public const PHOTO_DEFAULTS = [
+    'tint_start' => 'county_2027/navy',
+    'tint_end' => 'county_2027/teal',
+    'wave_start' => 'county_2027/light_turquoise',
+    'wave_end' => 'park_and_rec/light_turquoise_200',
+    'wave_base' => 'county_2020/white',
+  ];
+
+  /**
+   * Least tint opacity under any hero text (photo design, see the CSS).
+   *
+   * The stylesheet's tint is never thinner than 0.85 where text sits. The
+   * check assumes the photo is pure white there (the worst case), so white
+   * text on tint_start must reach 4.5:1 with the tint at this opacity over
+   * white.
+   */
+  public const TINT_TEXT_ALPHA = 0.84;
+
+  /**
    * Installed palette hex per ref (fallback only; see class comment).
    */
   public const PALETTE_HEX = [
@@ -283,6 +309,73 @@ final class HeroColors {
   }
 
   /**
+   * A fill laid over white at an opacity: "#rrggbb".
+   */
+  public static function overWhite(string $hex, float $alpha): string {
+    $hex = ltrim($hex, '#');
+    $out = '#';
+    for ($i = 0; $i < 3; $i++) {
+      $c = hexdec(substr($hex, $i * 2, 2));
+      $out .= sprintf('%02x', (int) round($c * $alpha + 255 * (1 - $alpha)));
+    }
+    return $out;
+  }
+
+  /**
+   * TRUE when white hero text stays readable on a tint color (photo design).
+   */
+  public static function tintOk(string $hex): bool {
+    return static::ratio(self::WHITE, static::overWhite($hex, self::TINT_TEXT_ALPHA)) >= 4.5;
+  }
+
+  /**
+   * Palette refs for the photo design pickers (1.6.0).
+   *
+   * @param bool $text
+   *   TRUE for tint_start (white text must stay readable on it); FALSE for
+   *   the decorative tint_end and wave colors (any palette color).
+   *
+   * @return string[]
+   *   Refs.
+   */
+  public static function designRefs(bool $text): array {
+    $palette = static::palette();
+    $candidates = [];
+    if ($palette) {
+      foreach ($palette->groups() as $gid => $group) {
+        foreach ($palette->colors($gid) as $key => $color) {
+          $candidates[] = $gid . '/' . $key;
+        }
+      }
+    }
+    else {
+      $candidates = array_keys(self::PALETTE_HEX);
+    }
+    $refs = [];
+    foreach ($candidates as $ref) {
+      $hex = static::hex($ref);
+      if ($hex !== NULL && (!$text || static::tintOk($hex))) {
+        $refs[] = $ref;
+      }
+    }
+    return $refs;
+  }
+
+  /**
+   * CSS values of the photo design colors: key => var(), NULL when missing.
+   *
+   * @return array<string, ?string>
+   *   Keyed tint_start, tint_end, wave_start, wave_end, wave_base.
+   */
+  public static function designCss(array $data): array {
+    $out = [];
+    foreach (array_keys(self::PHOTO_DEFAULTS) as $key) {
+      $out[$key] = static::css((string) ($data[$key] ?? ''));
+    }
+    return $out;
+  }
+
+  /**
    * Resolved colors for a block: hex, CSS and text colors.
    *
    * @param array $data
@@ -328,6 +421,11 @@ final class HeroColors {
    * - Search button and pills: their text 4.5:1 on the fill; the pills 3:1
    *   against the hero background and the button 3:1 against the white
    *   search bar it sits in (WCAG 1.4.11).
+   * - 1.6.0 photo design: white hero text on tint_start (at the least tint
+   *   opacity, over a white photo) 4.5:1. The pills there are identified by
+   *   their own text (white on the pill, 4.5:1), so they are not checked
+   *   3:1 against the tint (WCAG 1.4.11 does not require a visible pill
+   *   edge when the text identifies the link).
    * - Feature card (white): tag text 4.5:1 on the tag; the card button text
    *   4.5:1 and the button 3:1 against the white card.
    *
@@ -338,7 +436,30 @@ final class HeroColors {
     $c = static::resolve($data);
     $errors = [];
     $label = static fn(string $ref, ?string $hex): string => static::label($ref) . ($hex ? ' (' . strtoupper($hex) . ')' : '');
-    if ($c['bg']['hex'] === NULL) {
+    $photo = ($data['design'] ?? 'classic') === 'photo';
+    if ($photo) {
+      // 1.6.0 photo design: white text on the tint; the background picker
+      // is not used.
+      $start = static::hex((string) ($data['tint_start'] ?? ''));
+      if ($start === NULL) {
+        $errors['tint_start'] = new TranslatableMarkup('Tint color: pick a MeckNC Colors palette color.');
+      }
+      elseif (!static::tintOk($start)) {
+        $errors['tint_start'] = new TranslatableMarkup('Tint color @c is too light: white text over the photo would be under 4.5:1. Pick a darker tint.', ['@c' => $label((string) $data['tint_start'], $start)]);
+      }
+      $decorative = [
+        'tint_end' => 'Tint fade color',
+        'wave_start' => 'Wave color',
+        'wave_end' => 'Wave fade color',
+        'wave_base' => 'Color under the wave',
+      ];
+      foreach ($decorative as $field => $name) {
+        if (static::hex((string) ($data[$field] ?? '')) === NULL) {
+          $errors[$field] = new TranslatableMarkup('@name: pick a MeckNC Colors palette color.', ['@name' => $name]);
+        }
+      }
+    }
+    elseif ($c['bg']['hex'] === NULL) {
       $errors['bg_color'] = new TranslatableMarkup('Background: pick a MeckNC Colors palette color.');
     }
     elseif ($c['bg']['text'] === NULL) {
@@ -371,7 +492,7 @@ final class HeroColors {
           '@where' => $behind_name,
         ]);
       }
-      elseif ($behind === NULL && static::ratio($hex, $bg_hex) < 3.0) {
+      elseif ($behind === NULL && !$photo && static::ratio($hex, $bg_hex) < 3.0) {
         $errors[$field] = new TranslatableMarkup('@name color @c is only @r:1 against the background @b (needs 3:1). Pick another @lname color or another background.', [
           '@name' => $name,
           '@lname' => mb_strtolower($name),
