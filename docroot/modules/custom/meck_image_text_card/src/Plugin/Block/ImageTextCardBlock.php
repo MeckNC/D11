@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Drupal\meck_image_text_card\Plugin\Block;
 
 use Drupal\Component\Utility\Html;
+use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\Block\Attribute\Block;
 use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Form\SubformStateInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Render\ElementInfoManagerInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
@@ -136,21 +138,53 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
     ];
     $form['section']['color'] = $this->colorPicker($d['color']);
 
+    // Card rows: the saved cards (at least one), plus rows added with "Add
+    // card", minus rows taken off with "Remove". Rows keep their index so
+    // typed values stay with their card when the list changes.
+    $state = static::listState($form_state);
+    $rows = $state->get('mitc_rows') ?? range(0, max(1, count($d['cards'])) - 1);
+    $state->set('mitc_rows', $rows);
+    $wrapper = Html::cleanCssIdentifier('mitc-cards-' . ($form_state instanceof SubformStateInterface ? implode('-', $form['#parents'] ?? ['settings']) : 'settings'));
     $form['cards'] = [
       '#type' => 'container',
       '#tree' => TRUE,
+      '#prefix' => '<div id="' . $wrapper . '">',
+      '#suffix' => '</div>',
+      '#weight' => 50,
     ];
-    $count = min(ImageTextCardData::MAX_CARDS, max(3, count($d['cards']) + 2));
-    for ($i = 0; $i < $count; $i++) {
+    $ajax = ['callback' => [static::class, 'cardsAjax'], 'wrapper' => $wrapper, 'effect' => 'none'];
+    foreach (array_values($rows) as $position => $i) {
       $card = $d['cards'][$i] ?? ImageTextCardData::emptyCard();
-      $form['cards'][$i] = $this->cardForm($i, $card);
+      $form['cards'][$i] = $this->cardForm($position, $card, !isset($d['cards'][$i]));
+      $form['cards'][$i]['remove'] = [
+        '#type' => 'submit',
+        '#value' => $this->t('Remove card @n', ['@n' => $position + 1]),
+        '#name' => 'mitc_remove_' . $wrapper . '_' . $i,
+        '#mitc_row' => $i,
+        '#submit' => [[static::class, 'removeCardSubmit']],
+        '#ajax' => $ajax,
+        '#limit_validation_errors' => [],
+        '#attributes' => ['class' => ['button--small', 'button--danger', 'mitc-remove']],
+        '#access' => count($rows) > 1,
+      ];
     }
-    $form['cards_note'] = [
+    $form['cards']['add'] = [
+      '#type' => 'submit',
+      '#value' => $this->t('Add card'),
+      '#name' => 'mitc_add_' . $wrapper,
+      '#submit' => [[static::class, 'addCardSubmit']],
+      '#ajax' => $ajax,
+      '#limit_validation_errors' => [],
+      '#attributes' => ['class' => ['button--small', 'mitc-add']],
+      '#access' => count($rows) < ImageTextCardData::MAX_CARDS,
+      '#weight' => 100,
+    ];
+    $form['cards']['note'] = [
       '#type' => 'html_tag',
       '#tag' => 'p',
-      '#value' => $this->t('Leave a card empty, or tick Remove, to take it off. Up to @max cards; save and reopen for more empty cards.', ['@max' => ImageTextCardData::MAX_CARDS]),
+      '#value' => $this->t('@n of up to @max cards. A card left empty is not shown.', ['@n' => count($rows), '@max' => ImageTextCardData::MAX_CARDS]),
       '#attributes' => ['class' => ['mitc-note']],
-      '#weight' => 90,
+      '#weight' => 101,
     ];
 
     $form['more'] = [
@@ -175,12 +209,12 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
   /**
    * The fields of one card.
    */
-  protected function cardForm(int $i, array $card): array {
+  protected function cardForm(int $i, array $card, bool $new = FALSE): array {
     $n = $i + 1;
     $el = [
       '#type' => 'details',
       '#title' => $card['title'] !== '' ? $this->t('Card @n: @title', ['@n' => $n, '@title' => $card['title']]) : $this->t('Card @n', ['@n' => $n]),
-      '#open' => $card['title'] === '' && $i === 0,
+      '#open' => $new || ($card['title'] === '' && $i === 0),
       '#attributes' => ['class' => ['mitc-card-form']],
     ];
     $el['tag'] = [
@@ -223,11 +257,49 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       '#description' => $this->t('"Learn More >" makes the whole card clickable. Or pick an approved Meck Button; their colors are set on Appearance > Meck Buttons.'),
       '#attributes' => ['class' => ['meck-button-choices', 'mitc-action-choices']],
     ];
-    $el['remove'] = [
-      '#type' => 'checkbox',
-      '#title' => $this->t('Remove card @n', ['@n' => $n]),
-    ];
     return $el;
+  }
+
+  /**
+   * The form state that keeps the card rows (the whole form's, in a subform).
+   */
+  protected static function listState(FormStateInterface $form_state): FormStateInterface {
+    return $form_state instanceof SubformStateInterface ? $form_state->getCompleteFormState() : $form_state;
+  }
+
+  /**
+   * "Add card": one more empty row.
+   */
+  public static function addCardSubmit(array &$form, FormStateInterface $form_state): void {
+    $rows = (array) ($form_state->get('mitc_rows') ?? [0]);
+    if (count($rows) < ImageTextCardData::MAX_CARDS) {
+      $rows[] = $rows ? max($rows) + 1 : 0;
+    }
+    $form_state->set('mitc_rows', array_values($rows));
+    $form_state->setRebuild();
+  }
+
+  /**
+   * "Remove card N": takes that row off (at least one row stays).
+   */
+  public static function removeCardSubmit(array &$form, FormStateInterface $form_state): void {
+    $row = $form_state->getTriggeringElement()['#mitc_row'] ?? NULL;
+    $rows = (array) ($form_state->get('mitc_rows') ?? [0]);
+    if ($row !== NULL && count($rows) > 1) {
+      $rows = array_values(array_diff($rows, [$row]));
+    }
+    $form_state->set('mitc_rows', $rows);
+    $form_state->setRebuild();
+  }
+
+  /**
+   * Ajax: the rebuilt card list.
+   */
+  public static function cardsAjax(array &$form, FormStateInterface $form_state): array {
+    $parents = $form_state->getTriggeringElement()['#array_parents'];
+    // "Add card" sits in the list; "Remove" sits in a card in the list.
+    $cut = end($parents) === 'add' ? -1 : -2;
+    return NestedArray::getValue($form, array_slice($parents, 0, $cut)) ?? [];
   }
 
   /**
@@ -287,7 +359,7 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
     $v = $form_state->getValues();
     $cards = [];
     foreach ((array) ($v['cards'] ?? []) as $row) {
-      if (!is_array($row) || !empty($row['remove'])) {
+      if (!is_array($row) || !array_key_exists('title', $row)) {
         continue;
       }
       $row['media_uuid'] = StaffDirectoryData::mediaUuid($row['image'] ?? '');
@@ -313,7 +385,7 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
     // Map normalized card positions back to the form rows they came from.
     $rows = [];
     foreach ((array) $form_state->getValue('cards') as $i => $row) {
-      if (!is_array($row) || !empty($row['remove'])) {
+      if (!is_array($row) || !array_key_exists('title', $row)) {
         continue;
       }
       $clean = ImageTextCardData::cleanCard($row + ['media_uuid' => StaffDirectoryData::mediaUuid($row['image'] ?? '')]);

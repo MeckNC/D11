@@ -22,5 +22,8 @@ and an optional "See More" link under the cards.
 Variants from Figma map to what you fill in: no tag, no image, image and title
 only, clickable or not.
 
+Cards: **Add card** adds one (up to 12) and **Remove card** takes one off,
+right in the settings form.
+
 Requires meck_component_base, meck_buttons (1.4.0+), meck_colors and
 staff_directory (the shared image helpers).

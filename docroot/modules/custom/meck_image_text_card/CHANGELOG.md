@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 (Nov. 26, 2026)
+
+- Cards are added and removed in the settings form: "Add card" adds an empty
+  card and each card has a "Remove card" button (Ajax, no save and reopen).
+  Starts with the saved cards (or one empty card); up to 12.
+
 ## 1.0.1 (Nov. 26, 2026)
 
 - In a Card container (the only section type that allows it), the block spans
