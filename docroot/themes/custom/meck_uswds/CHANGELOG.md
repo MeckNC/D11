@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.69
+
+- Meck Global pages print their own page title, like Meck Page.
+
 ## 1.0.68
 
 - The footer contact panel shows the offices from Meck office location even when there is only one. Before, fewer than two offices hid every address.

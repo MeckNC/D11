@@ -6,6 +6,7 @@ dependencies:
     - field.field.node.meck_global.field_exclude_from_search
     - field.field.node.meck_global.field_image
     - field.field.node.meck_global.field_metatag
+    - field.field.node.meck_global.field_page_title_color
     - field.field.node.meck_global.field_summary
     - field.field.node.meck_global.layout_builder__layout
     - node.type.meck_global
@@ -52,16 +53,16 @@ third_party_settings:
         - meck_four_column
         - meck_card_container
       denylisted_blocks: {  }
-      allowlisted_blocks: {  }
+      allowlisted_blocks:
+        Webform:
+          - webform_block
       restricted_categories:
         - Accessibility
         - 'Chaos Tools'
         - 'Content fields'
         - Devel
         - 'Dynamic components'
-        - Facets
         - Forms
-        - 'Lists (Views)'
         - Menus
         - 'Moderation Dashboard'
         - 'React JSONSchema Form'
@@ -113,6 +114,7 @@ hidden:
   content_moderation_control: true
   field_exclude_from_search: true
   field_metatag: true
+  field_page_title_color: true
   langcode: true
   layout_builder__layout: true
   search_api_excerpt: true
