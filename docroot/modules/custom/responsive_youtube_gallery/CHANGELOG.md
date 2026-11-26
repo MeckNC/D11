@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.0 – Nov. 26, 2026
+
+- The YouTube Data API key is now entered on **Configuration > Meck Components > Keys and settings** (`/admin/config/meck-components/keys`, group "YouTube gallery"), with the other component keys. New dependency: meck_keys 1.1.0.
+- Update 10106 moves a key saved on the YouTube gallery settings page to Keys and settings and removes the old copy. It is never printed or logged.
+- The YouTube gallery settings page (Configuration > Media > YouTube gallery) shows where the key comes from and its last four characters, and keeps **Test key**. It links to Keys and settings.
+- Saving Keys and settings clears the gallery cache, so lengths and CC badges show right away.
+- settings.php (`$settings['youtube_gallery_api_key']`, `$config[...]['api_key']` or `$settings['meck_keys']['responsive_youtube_gallery.api_key']`) and the Key module still take priority.
+
 ## 1.6.3 – Nov. 15, 2026
 
 Muted gray (Mike approved; brief drewb-muted-gray-29-modules, Jarvis 9:17 PM ET).

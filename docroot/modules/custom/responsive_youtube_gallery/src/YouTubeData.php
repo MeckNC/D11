@@ -15,6 +15,7 @@ use Drupal\Core\Site\Settings;
 use Drupal\Core\State\StateInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\StringTranslation\TranslationInterface;
+use Drupal\meck_keys\KeyStore;
 use GuzzleHttp\ClientInterface;
 use Psr\Log\LoggerInterface;
 
@@ -29,10 +30,14 @@ use Psr\Log\LoggerInterface;
  * logged once; callers then fall back to the 1.3.0 behavior (no length, CC
  * badge from the editor's checkbox only).
  *
- * The key comes from, in order: settings.php ($settings['youtube_gallery_api_key']
- * or $config['responsive_youtube_gallery.settings']['api_key']), a Key
- * module key chosen on the settings page, or the key saved on the settings
- * page (State, so it is not exported with configuration).
+ * The key comes from, in order: settings.php
+ * ($settings['youtube_gallery_api_key'],
+ * $config['responsive_youtube_gallery.settings']['api_key'] or
+ * $settings['meck_keys']['responsive_youtube_gallery.api_key']), a Key
+ * module key chosen on the settings page, or the key entered on
+ * Configuration > Meck Components > Keys and settings (1.7.0; meck_keys
+ * store, never exported). A key saved on this module's own page before 1.7.0
+ * (State) is still read until update 10106 moves it.
  */
 final class YouTubeData {
 
@@ -69,9 +74,14 @@ final class YouTubeData {
   public const SETTINGS_KEY = 'youtube_gallery_api_key';
 
   /**
-   * State key for the key saved on the settings page.
+   * State key for the key saved on the settings page before 1.7.0.
    */
   public const STATE_KEY = 'responsive_youtube_gallery.api_key';
+
+  /**
+   * Meck keys store id (Configuration > Meck Components > Keys and settings).
+   */
+  public const STORE_ID = 'responsive_youtube_gallery.api_key';
 
   /**
    * State key for the last "Test key" result.
@@ -109,6 +119,7 @@ final class YouTubeData {
     private readonly LoggerInterface $logger,
     TranslationInterface $string_translation,
     private readonly CacheTagsInvalidatorInterface $cacheTagsInvalidator,
+    private readonly ?KeyStore $keyStore = NULL,
   ) {
     $this->setStringTranslation($string_translation);
   }
@@ -146,10 +157,13 @@ final class YouTubeData {
    * Where the key comes from and its value.
    *
    * @return array{source: string, key: string, label: string}
-   *   Source 'settings' (settings.php), 'key' (Key module), 'site' (saved on
-   *   the settings page) or '' (none).
+   *   Source 'settings' (settings.php), 'key' (Key module), 'site' (entered
+   *   on Keys and settings) or '' (none).
    */
   public function keyInfo(): array {
+    if ($this->keyStore && $this->keyStore->fromEnvironment(self::STORE_ID)) {
+      return ['source' => 'settings', 'key' => (string) $this->keyStore->get(self::STORE_ID), 'label' => ''];
+    }
     $value = Settings::get(self::SETTINGS_KEY);
     if (is_string($value) && trim($value) !== '') {
       return ['source' => 'settings', 'key' => trim($value), 'label' => ''];
@@ -178,11 +192,54 @@ final class YouTubeData {
         $this->logger->warning('The Key module key @id could not be read.', ['@id' => $key_id]);
       }
     }
+    $value = $this->keyStore?->get(self::STORE_ID);
+    if (is_string($value) && $value !== '') {
+      return ['source' => 'site', 'key' => $value, 'label' => ''];
+    }
+    // Saved on this module's page before 1.7.0 (update 10106 moves it).
     $value = $this->state->get(self::STATE_KEY);
     if (is_string($value) && $value !== '') {
       return ['source' => 'site', 'key' => $value, 'label' => ''];
     }
     return ['source' => '', 'key' => '', 'label' => ''];
+  }
+
+  /**
+   * Validate callback for the Keys and settings entry (never quotes it).
+   */
+  public static function validateKey(string $value): ?string {
+    return preg_match('/^[A-Za-z0-9_-]{20,128}$/', trim($value))
+      ? NULL
+      : (string) t('That doesn’t look like a YouTube API key. Keys are letters, numbers, dashes and underscores, usually 39 characters starting with “AIza”.');
+  }
+
+  /**
+   * Moves a key saved on this module's page (State) to Keys and settings.
+   *
+   * @return string
+   *   'moved', 'kept' (Keys and settings already had one) or 'none'.
+   */
+  public function moveLegacyKey(): string {
+    $old = $this->state->get(self::STATE_KEY);
+    if (!is_string($old) || $old === '' || !$this->keyStore) {
+      return 'none';
+    }
+    $result = 'kept';
+    if (!$this->keyStore->has(self::STORE_ID)) {
+      $this->keyStore->set(self::STORE_ID, $old);
+      $result = 'moved';
+    }
+    $this->state->delete(self::STATE_KEY);
+    $this->cacheTagsInvalidator->invalidateTags([self::CACHE_TAG]);
+    return $result;
+  }
+
+  /**
+   * Called when Keys and settings is saved: galleries pick up a new key.
+   */
+  public function keysSaved(): void {
+    $this->state->delete(self::STATE_TEST);
+    $this->cacheTagsInvalidator->invalidateTags([self::CACHE_TAG]);
   }
 
   /**

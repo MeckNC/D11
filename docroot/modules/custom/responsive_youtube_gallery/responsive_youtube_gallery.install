@@ -193,3 +193,23 @@ function responsive_youtube_gallery_update_10105(): string {
   }
   return (string) t('MeckNC Colors was already enabled.');
 }
+
+/**
+ * Moves the YouTube API key to Configuration > Meck Components > Keys and settings.
+ *
+ * Installs Meck keys and settings (new dependency in 1.7.0) when it is not
+ * on yet, moves a key saved on the YouTube gallery settings page from the
+ * State API into the Meck keys store and removes the old copy. The key is
+ * never printed or logged.
+ */
+function responsive_youtube_gallery_update_10106(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_keys')) {
+    \Drupal::service('module_installer')->install(['meck_keys']);
+  }
+  $result = \Drupal::service('responsive_youtube_gallery.youtube_data')->moveLegacyKey();
+  return match ($result) {
+    'moved' => (string) t('YouTube gallery: the saved API key now lives on Configuration > Meck Components > Keys and settings. The old copy was removed.'),
+    'kept' => (string) t('YouTube gallery: Keys and settings already had an API key; it was kept. The old copy was removed.'),
+    default => (string) t('YouTube gallery: no saved API key to move. Enter it on Configuration > Meck Components > Keys and settings.'),
+  };
+}

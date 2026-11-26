@@ -18,3 +18,35 @@ use Drupal\responsive_youtube_gallery\YouTubeData;
 function responsive_youtube_gallery_cron(): void {
   \Drupal::service(YouTubeData::class)->cron();
 }
+
+/**
+ * Implements hook_meck_keys_info().
+ *
+ * Since 1.7.0 the YouTube Data API key is entered on Configuration > Meck
+ * Components > Keys and settings with the other component keys.
+ */
+function responsive_youtube_gallery_meck_keys_info(): array {
+  return [
+    YouTubeData::STORE_ID => [
+      'title' => t('YouTube Data API key'),
+      'description' => t('Used by YouTube gallery for video lengths, the automatic CC badge and playlists. From Google Cloud Console (APIs & Services > Credentials), with the YouTube Data API v3 turned on. Test it on Configuration > Media > YouTube gallery.'),
+      'secret' => TRUE,
+      'group' => t('YouTube gallery'),
+      'validate' => [YouTubeData::class, 'validateKey'],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for meck_keys_settings.
+ */
+function responsive_youtube_gallery_form_meck_keys_settings_alter(array &$form): void {
+  $form['#submit'][] = '_responsive_youtube_gallery_keys_saved';
+}
+
+/**
+ * Submit handler: Keys and settings saved, so galleries use the new key.
+ */
+function _responsive_youtube_gallery_keys_saved(): void {
+  \Drupal::service('responsive_youtube_gallery.youtube_data')->keysSaved();
+}
