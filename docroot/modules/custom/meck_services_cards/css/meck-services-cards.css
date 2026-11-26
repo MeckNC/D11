@@ -14,6 +14,14 @@
   container-type: inline-size;
 }
 
+/*
+ * In a Card container the block is one grid cell; it lays out its own cards,
+ * so it spans the whole row.
+ */
+.meck-section__region--cards > .block-meck-services-cards {
+  grid-column: 1 / -1;
+}
+
 .meck-services-cards__title {
   margin: 0 0 1.25rem;
   color: var(--msc-title);
