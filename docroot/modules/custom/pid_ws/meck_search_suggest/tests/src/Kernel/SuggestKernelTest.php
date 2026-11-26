@@ -7,7 +7,9 @@ namespace Drupal\Tests\meck_search_suggest\Kernel;
 use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\meck_keys\KeyStore;
+use Drupal\meck_search_suggest\Config\IndexTokenOverride;
 use Drupal\meck_search_suggest\Config\TrackingOverride;
+use Drupal\meck_search_suggest\Env;
 use Drupal\meck_search_suggest\PopularTerms;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
@@ -74,11 +76,11 @@ class SuggestKernelTest extends KernelTestBase {
   }
 
   /**
-   * The 12 entries show in group "Site search (SearchStax)".
+   * The 15 entries show in group "Site search (SearchStax)".
    */
   public function testKeysEntries(): void {
     $defs = array_filter($this->keys()->definitions(), static fn(array $d): bool => $d['provider'] === 'meck_search_suggest');
-    $this->assertCount(12, $defs);
+    $this->assertCount(15, $defs);
     foreach ($defs as $def) {
       $this->assertSame('Site search (SearchStax)', (string) $def['group']);
     }
@@ -163,6 +165,36 @@ class SuggestKernelTest extends KernelTestBase {
     ], $override->loadOverrides(['searchstax.settings']));
     $this->assertSame([], $override->loadOverrides(['system.site']));
     $this->assertNull($config->getEditable('searchstax.settings')->get('analytics_key') ?: NULL);
+  }
+
+  /**
+   * 1.1.0 indexing token: applied to this env's SearchStax server only.
+   */
+  public function testIndexTokenOverride(): void {
+    $kv = $this->container->get('keyvalue');
+    // Local and the IDE: no SearchStax server, never a token.
+    $local = $this->container->get('meck_search_suggest.index_token_override');
+    $this->assertNull($local->name());
+    $this->keys()->set('meck_search_suggest.index_token_dev', 'dev-token-value');
+    $this->assertSame([], $local->loadOverrides(['search_api.server.searchstax_studio_dev_server', 'search_api.server.local_solr_server']));
+    // Dev: the dev entry on the dev server.
+    $dev = new class() extends Env {
+      public function name(): string {
+        return 'dev';
+      }
+    };
+    $override = new IndexTokenOverride($kv, $dev);
+    $this->assertSame('search_api.server.searchstax_studio_dev_server', $override->name());
+    $this->assertSame([
+      'search_api.server.searchstax_studio_dev_server' => ['backend_config' => ['connector_config' => ['update_token' => 'dev-token-value']]],
+    ], $override->loadOverrides(['search_api.server.searchstax_studio_dev_server']));
+    $this->assertSame([], $override->loadOverrides(['search_api.server.searchstax_studio_prod_server']));
+    // Blank: nothing.
+    $this->keys()->clear('meck_search_suggest.index_token_dev');
+    $this->assertSame([], (new IndexTokenOverride($kv, $dev))->loadOverrides(['search_api.server.searchstax_studio_dev_server']));
+    // A prod value is never read on dev.
+    $this->keys()->set('meck_search_suggest.index_token_prod', 'prod-token-value');
+    $this->assertSame([], (new IndexTokenOverride($kv, $dev))->loadOverrides(['search_api.server.searchstax_studio_dev_server']));
   }
 
   /**
