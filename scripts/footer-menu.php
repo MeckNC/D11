@@ -1,9 +1,8 @@
 <?php
 
 /**
- * Fills the Footer menu (and Employee Access in Footer secondary) with the
- * columns and links on www.mecknc.gov. Safe to run again: an item that
- * already exists (same title under the same parent) is left as it is.
+ * Fills the Footer menu with the columns and links on www.mecknc.gov. Safe
+ * to run again: an item that already exists (same title under the same parent) is left as it is.
  *
  * drush php:script ../scripts/footer-menu.php   (from docroot/)
  */
@@ -31,9 +30,6 @@ $columns = [
     'Public Record Requests' => 'https://pi.mecknc.gov/Services/Public-Records-Requests',
     'Request a Speaker' => 'https://www.mecknc.gov/Need-a-Speaker',
   ],
-];
-$secondary = [
-  'Employee Access' => 'https://www.mecknc.gov/employee-access',
 ];
 
 $storage = \Drupal::entityTypeManager()->getStorage('menu_link_content');
@@ -70,11 +66,6 @@ foreach ($columns as $heading => $links) {
     [, $state] = $add('footer', $title, $uri, 'menu_link_content:' . $parent->uuid(), $cw++);
     $counts[$state]++;
   }
-}
-$sw = 0;
-foreach ($secondary as $title => $uri) {
-  [, $state] = $add('footer-secondary', $title, $uri, '', $sw++);
-  $counts[$state]++;
 }
 \Drupal::service('plugin.manager.menu.link')->rebuild();
 echo "Footer menu: {$counts['added']} added, {$counts['kept']} already there.\n";

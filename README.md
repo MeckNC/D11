@@ -137,7 +137,7 @@ drush cr
 - **SearchStax module stays on 1.12.0.** 1.13.0 and 1.14.0 conflict with Solarium 7, which every current Search API Solr needs. Update when 1.15 is released.
 - **Predictive search:** keys per environment at `/admin/config/meck-components/keys` (the IDE and local use the Dev fields). The dictionary lives in SearchStax (Optimizations > Auto-Suggest); suggestions need at least 2 characters.
 - **Fresh installs:** `config/fresh-install` no longer has Webform items (39 files); with Webform removed they would stop the import.
-- **Footer menu (content, not config):** on www, run `drush php:script ../scripts/footer-menu.php` (from `docroot/`), then `drush cr`. It adds the Website Information, Getting Started and Assistance columns and Employee Access, with the same links as www.mecknc.gov. Safe to run again.
+- **Footer menu (content, not config):** on www, run `drush php:script ../scripts/footer-menu.php` (from `docroot/`), then `drush cr`. It adds the Website Information, Getting Started and Assistance columns with the same links as www.mecknc.gov (not Employee Access, which D11 does not use). Safe to run again.
 
 **Behavior changes editors may notice**
 
