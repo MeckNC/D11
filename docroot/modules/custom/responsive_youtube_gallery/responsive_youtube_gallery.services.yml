@@ -12,6 +12,7 @@ services:
       - '@logger.channel.responsive_youtube_gallery'
       - '@string_translation'
       - '@cache_tags.invalidator'
+      - '@?meck_keys.store'
   Drupal\responsive_youtube_gallery\YouTubeData: '@responsive_youtube_gallery.youtube_data'
   responsive_youtube_gallery.builder:
     class: Drupal\responsive_youtube_gallery\VideoGalleryBuilder
