@@ -602,3 +602,25 @@ html.ryg-scroll-lock { overflow: hidden; }
   .ryg .ryg__tag::before { background: CanvasText; }
 }
 
+
+/* 1.6.5: the Meck Buttons Play pill (theme color). Meck Buttons sets the
+   fill, label and edge; the pill keeps its compact size, the ring that
+   shows on any thumbnail, and the hover of the whole cover. */
+.ryg .ryg__cover .ryg__pill.meck-button {
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 2px solid var(--_meck-button-bg);
+  background-color: var(--_meck-button-bg);
+  color: var(--meck-county-2027-white, #fff);
+  font-size: 1rem;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgb(0 0 0 / 0.6);
+}
+.ryg .ryg__cover:hover .ryg__pill.meck-button,
+.ryg .ryg__cover:focus-visible .ryg__pill.meck-button,
+.ryg .ryg__cover:active .ryg__pill.meck-button {
+  border-color: var(--_meck-button-bg-hover);
+  background-color: var(--_meck-button-bg-hover);
+  color: var(--meck-county-2027-white, #fff);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgb(0 0 0 / 0.6);
+}

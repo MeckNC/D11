@@ -1517,3 +1517,13 @@ svg.ext.ext path {
   color: #333;
   line-height: 1.5;
 }
+
+/* 1.0.64: the viewport meta now has viewport-fit=cover (so the page tasks
+   bar can clear Safari's toolbar). Keep page content out of the notch on
+   landscape phones; the insets are 0 in portrait and on desktops. */
+@supports (padding: env(safe-area-inset-left)) {
+  body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+}

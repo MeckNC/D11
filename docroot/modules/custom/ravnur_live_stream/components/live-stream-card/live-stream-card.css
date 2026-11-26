@@ -975,3 +975,13 @@ html.rls-scroll-lock {
     display: none !important;
   }
 }
+
+/* 1.4.3: Meck Buttons. The Play button keeps its shadow and ring on the
+   poster; on hover anywhere on the poster it takes the Meck hover fill. */
+[data-rls-ready] .rls__facade:hover .rls__play-button.meck-button {
+  border-color: var(--_meck-button-bg-hover);
+  background-color: var(--_meck-button-bg-hover);
+}
+.rls .rls__play-button.meck-button span {
+  color: inherit;
+}

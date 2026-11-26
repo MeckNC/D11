@@ -1131,6 +1131,20 @@ function meck_uswds_preprocess_input__textarea(&$variables) {
  */
 function meck_uswds_preprocess_form_element(&$variables) {
   if (isset($variables['element']['#gin_lb_form'])) {
+    // 1.0.64: the base USWDS theme still adds usa-radio / usa-checkbox to the
+    // wrapper and label, but Gin's Layout Builder input template never gets
+    // usa-radio__input, so the native radio and USWDS's drawn circle both
+    // showed, the circle on top of the option text. Layout Builder forms keep
+    // Gin's own radios and checkboxes.
+    if (in_array($variables['type'] ?? '', ['radio', 'checkbox'], TRUE)) {
+      $strip = ['usa-radio', 'usa-checkbox', 'usa-radio__label', 'usa-checkbox__label', 'usa-label'];
+      if (isset($variables['attributes']['class']) && is_array($variables['attributes']['class'])) {
+        $variables['attributes']['class'] = array_values(array_diff($variables['attributes']['class'], $strip));
+      }
+      if (isset($variables['label']['#attributes']['class']) && is_array($variables['label']['#attributes']['class'])) {
+        $variables['label']['#attributes']['class'] = array_values(array_diff($variables['label']['#attributes']['class'], $strip));
+      }
+    }
     return;
   }
 
@@ -2183,4 +2197,24 @@ function _meck_uswds_plain_text(string $value): string {
   $text = \Drupal\Component\Utility\Html::decodeEntities(strip_tags($text));
   $text = preg_replace('/[\s\x{00A0}]+/u', ' ', $text) ?? $text;
   return trim($text);
+}
+
+/**
+ * Implements hook_page_attachments_alter().
+ *
+ * 1.0.64: viewport-fit=cover on core's viewport meta tag. Without it, iOS
+ * reports env(safe-area-inset-bottom) as 0, so the fixed View / Edit /
+ * Layout bar (meck-page-tasks.css) sat behind Safari's bottom toolbar and
+ * the home indicator. The bar already pads itself with the safe-area
+ * insets; page content is not affected.
+ */
+function meck_uswds_page_attachments_alter(array &$attachments): void {
+  foreach ($attachments['#attached']['html_head'] ?? [] as $i => $item) {
+    if (($item[1] ?? '') === 'viewport' && isset($item[0]['#attributes']['content'])) {
+      $content = (string) $item[0]['#attributes']['content'];
+      if (!str_contains($content, 'viewport-fit')) {
+        $attachments['#attached']['html_head'][$i][0]['#attributes']['content'] = $content . ', viewport-fit=cover';
+      }
+    }
+  }
 }

@@ -262,3 +262,25 @@
     content: none;
   }
 }
+
+/* 1.1.1: the card button is a Meck Button (shape, size, font, phone width),
+   still in the colors chosen in the block (contrast-checked by CtaColors),
+   so the doubled classes win over the Meck Buttons tone. The whole card is
+   the link, so the button keeps the card's hover underline. */
+.meck-cta .meck-cta__card .meck-cta__button.meck-button.meck-button {
+  align-self: flex-start;
+  margin-top: auto;
+  border-color: var(--mcta-btn-edge, var(--mcta-btn));
+  border-radius: var(--meck-button-radius, 10px);
+  background-color: var(--mcta-btn);
+  color: var(--mcta-btn-text);
+  font-family: Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+@media (max-width: 39.99em) {
+  .meck-cta .meck-cta__card .meck-cta__button.meck-button.meck-button {
+    align-self: stretch;
+  }
+}

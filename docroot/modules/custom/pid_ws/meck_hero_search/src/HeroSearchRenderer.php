@@ -53,6 +53,12 @@ final class HeroSearchRenderer {
       '#component' => 'meck_hero_search:hero-search',
       '#props' => $props,
     ];
+    // 1.6.2: the search and card buttons are Meck Buttons (enabled on every
+    // site; not a hard dependency, so the module's own parent-site fetch
+    // never runs in this module's tests).
+    if (\Drupal::moduleHandler()->moduleExists('meck_buttons')) {
+      $build['#attached']['library'][] = 'meck_buttons/buttons';
+    }
     if (class_exists('\\Drupal\\meck_colors\\Palette')) {
       $cacheability->addCacheTags(Palette::TAGS);
     }

@@ -124,3 +124,4 @@ libraryOverrides:
     - core/drupal
     - core/once
     - responsive_youtube_gallery/heading
+    - meck_buttons/buttons

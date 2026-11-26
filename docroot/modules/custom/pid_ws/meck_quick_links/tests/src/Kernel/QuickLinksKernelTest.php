@@ -59,7 +59,7 @@ class QuickLinksKernelTest extends KernelTestBase {
     $this->assertTrue(\Drupal::moduleHandler()->moduleExists('meck_colors'));
     $this->assertTrue(\Drupal::moduleHandler()->moduleExists('meck_component_base'));
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('meck_quick_links');
-    $this->assertSame('1.0.1', $info['version']);
+    $this->assertSame('1.0.2', $info['version']);
     $this->assertContains('meck_colors:meck_colors (>=1.0.2)', $info['dependencies']);
     $this->assertContains('meck_component_base:meck_component_base (>=1.4.2)', $info['dependencies']);
     $palette = \Drupal::service('meck_colors.palette');
@@ -100,7 +100,7 @@ class QuickLinksKernelTest extends KernelTestBase {
     $this->assertSame('/node/2', $m[1][1]);
     $this->assertStringContainsString('href="https://d1.mecknc.gov/" target="_blank" rel="noopener"', $html);
     $this->assertStringContainsString('Department 1<span class="visually-hidden"> (opens in a new tab)</span>', $html);
-    $this->assertStringContainsString('class="meck-quick-links__button" href="https://www.mecknc.gov/Departments"', $html);
+    $this->assertStringContainsString('class="meck-quick-links__button meck-button meck-button--white meck-button--teal meck-button--phone-full" href="https://www.mecknc.gov/Departments"', $html);
     $this->assertStringContainsString('role="list"', $html);
     // Default trim: no inline style.
     $this->assertStringNotContainsString('style="', $html);
