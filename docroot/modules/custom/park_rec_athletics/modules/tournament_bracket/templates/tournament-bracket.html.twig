@@ -48,9 +48,9 @@
       </dl>
       <div class="tb-btn-row">
         {% if next_up.maps %}
-          <a class="usa-button usa-button--secondary tb-btn" href="{{ next_up.maps }}" target="_blank" rel="noopener">{{ icons.location }}{{ 'Directions'|t }}<span class="visually-hidden"> {% trans %}to {{ facility }} (opens Google Maps in a new tab){% endtrans %}</span></a>
+          <a class="meck-button meck-button--solid meck-button--orange tb-btn" href="{{ next_up.maps }}" target="_blank" rel="noopener">{{ icons.location }}{{ 'Directions'|t }}<span class="visually-hidden"> {% trans %}to {{ facility }} (opens Google Maps in a new tab){% endtrans %}</span></a>
         {% endif %}
-        <a class="usa-button usa-button--outline tb-btn" href="#{{ p }}-{{ next_up.game_id }}">{{ 'See this game in the bracket'|t }}</a>
+        <a class="meck-button meck-button--white meck-button--orange tb-btn" href="#{{ p }}-{{ next_up.game_id }}">{{ 'See this game in the bracket'|t }}</a>
       </div>
       {% if next_up.note %}<p class="tb-next__note">{{ next_up.note }}</p>{% endif %}
     </section>

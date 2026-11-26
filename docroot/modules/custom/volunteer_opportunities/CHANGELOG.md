@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 – Nov. 26, 2026
+
+- Buttons are Meck Buttons when meck_buttons is installed (shared mapping in meck_component_base 1.6.0).
+
 ## 1.1.0 – Nov. 11, 2026
 
 Admin usability fixes (Layout Builder block forms).

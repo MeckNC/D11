@@ -226,7 +226,8 @@ class StreamRenderer {
    *   The same, with Meck Buttons classes unless a color was picked.
    */
   public static function meckButton(array $built, string $style): array {
-    if (in_array('rls__button--custom', $built['classes'], TRUE)) {
+    // meck_component_base 1.6.0: build() already returns Meck Buttons.
+    if (in_array('rls__button--custom', $built['classes'], TRUE) || in_array('meck-button', $built['classes'], TRUE)) {
       return $built;
     }
     return [

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4 – Nov. 26, 2026
+
+- Hero buttons are Meck Buttons (Primary: Solid Orange, Secondary: White Orange) in a .meck-buttons group.
+
 ## 1.0.3
 
 - The Photo focus icons come from Meck Font Awesome (`meck_fontawesome`) instead of the old meck theme's `icon-fa` library, so that theme can be retired. Without Meck Font Awesome the form uses the same icons as inline SVG, as before.

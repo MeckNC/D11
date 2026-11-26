@@ -48,7 +48,7 @@ class FaqListMeckColorsTest extends KernelTestBase {
     $this->assertSame('#211746', strtolower((string) ComponentColors::palette()->hex('county_2020/purple')));
     $path = \Drupal::service('extension.list.module')->getPath('faq_list');
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('faq_list');
-    $this->assertSame('1.3.4', $info['version']);
+    $this->assertSame('1.3.5', $info['version']);
     $this->assertContains('meck_colors:meck_colors (>=1.0.2)', $info['dependencies']);
     $this->assertContains('meck_component_base:meck_component_base (>=1.5.3)', $info['dependencies']);
     foreach (glob($path . '/config/install/*.yml') ?: [] as $file) {

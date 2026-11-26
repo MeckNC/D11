@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 – Nov. 26, 2026
+
+- The "Load interactive map" button is a Meck Button (Solid Orange).
+
 ## 1.2.0 – Nov. 26, 2026
 
 - The optional Maps Embed API key is entered on **Configuration > Meck Components > Keys and settings** (Google Map tab). New dependency: meck_keys 1.2.0.

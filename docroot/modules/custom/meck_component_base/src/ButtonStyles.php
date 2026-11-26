@@ -8,7 +8,10 @@ use Drupal\Component\Utility\Html;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 
 /**
- * Meck (USWDS) button styles and county colors for component buttons.
+ * Button styles and county colors for component buttons.
+ *
+ * 1.6.0: with meck_buttons installed, build() returns Meck Button classes
+ * (see meck()); the USWDS classes below are the fallback without it.
  *
  * Shared copy (meck_component_base 1.3.0) of the class each component used to
  * carry. Components keep a small subclass with their old class name.
@@ -177,6 +180,94 @@ class ButtonStyles {
   }
 
   /**
+   * Whether component buttons use Meck Buttons (1.6.0).
+   *
+   * TRUE when meck_buttons is installed. Its stylesheet then loads on every
+   * page (meck_buttons 1.3.0), and build() returns Meck Button classes:
+   * meck-button, a style (solid or white) and a tone. Without it (or with
+   * no Drupal container, as in unit tests) the old USWDS classes are used.
+   */
+  public static function useMeckButtons(): bool {
+    try {
+      return \Drupal::hasContainer() && \Drupal::moduleHandler()->moduleExists('meck_buttons');
+    }
+    catch (\Throwable) {
+      return FALSE;
+    }
+  }
+
+  /**
+   * Meck Button classes for a saved style and color (1.6.0).
+   *
+   * Primary is Solid; Secondary and Primary on dark background are White
+   * (white fill, outline and label in the tone). The theme color is Orange,
+   * the Meck primary; a County color becomes the nearest Meck tone. Tone
+   * colors and their contrast are set on Appearance > Meck Buttons.
+   *
+   * @return array{classes: list<string>, style: string}
+   *   Classes for the button; style is always ''.
+   */
+  public static function meck(string $style, string $color): array {
+    $style = static::style($style);
+    return [
+      'classes' => [
+        'meck-button',
+        $style === 'primary' ? 'meck-button--solid' : 'meck-button--white',
+        'meck-button--' . static::tone(static::color($color)),
+      ],
+      'style' => '',
+    ];
+  }
+
+  /**
+   * The Meck Button tone for a cleaned color key ('' is the theme color).
+   */
+  public static function tone(string $color): string {
+    $fixed = [
+      '' => 'orange',
+      'primary-color-purple' => 'purple',
+      'primary-color-teal' => 'teal',
+      'primary-color-poppy-red-adjusted' => 'red',
+      'secondary-color-logo-blue' => 'navy',
+      'secondary-color-blue' => 'blue',
+      'secondary-color-gold' => 'gold',
+      'secondary-color-green' => 'green',
+      'secondary-color-cool-gray' => 'grey',
+      'text-color-black' => 'grey',
+      'text-color-adjusted-cool-gray' => 'grey',
+    ];
+    if (isset($fixed[$color])) {
+      return $fixed[$color];
+    }
+    // A palette ref such as "county_2027/teal": the tone its name names.
+    $name = strtolower((string) substr($color, (int) strrpos($color, '/')));
+    foreach ([
+      'turquoise' => 'teal',
+      'teal' => 'teal',
+      'purple' => 'purple',
+      'orange' => 'orange',
+      'gold' => 'gold',
+      'yellow' => 'gold',
+      'green' => 'green',
+      'lime' => 'green',
+      'poppy' => 'red',
+      'red' => 'red',
+      'navy' => 'navy',
+      'logo_blue' => 'navy',
+      'dark_blue' => 'navy',
+      'blue' => 'blue',
+      'gray' => 'grey',
+      'grey' => 'grey',
+      'black' => 'grey',
+    ] as $word => $tone) {
+      if (str_contains($name, $word)) {
+        return $tone;
+      }
+    }
+    return 'orange';
+  }
+
+  /**
    * Classes and inline custom properties for one button.
    *
    * @param string $style
@@ -192,6 +283,9 @@ class ButtonStyles {
    *   Classes for the button and its style attribute ('' for none).
    */
   public static function build(string $style, string $color, string $prefix, string $background = '#ffffff'): array {
+    if (static::useMeckButtons()) {
+      return static::meck($style, $color);
+    }
     $style = static::style($style);
     $color = static::color($color);
     $classes = ['usa-button', static::STYLES[$style]];

@@ -634,9 +634,9 @@ final class Builder {
       '#markup' => '<section class="mbb-downloads" id="download" aria-labelledby="mbb-downloads-h">'
         . '<h' . $level . ' id="mbb-downloads-h" class="mbb-h mbb-chap__h meckco-heading-2">Download the data</h' . $level . '>'
         . '<p>Every department’s FY' . $fy . ' ' . $e($stage) . ' budget figures from this book, in one file. The JSON file has the same data as the budget feed; the CSV file has one figure per row and opens in Excel.</p>'
-        . '<ul class="usa-button-group mbb-downloads__list">'
-        . '<li class="usa-button-group__item"><a class="usa-button usa-button--outline mbb-btn" href="' . $e($json->getGeneratedUrl()) . '" download="' . Feed::fileName($fy, 'json') . '" type="application/json">Download FY' . $fy . ' budget data (JSON)</a></li>'
-        . '<li class="usa-button-group__item"><a class="usa-button usa-button--outline mbb-btn" href="' . $e($csv->getGeneratedUrl()) . '" download="' . Feed::fileName($fy, 'csv') . '" type="text/csv">Download FY' . $fy . ' budget data (CSV, opens in Excel)</a></li>'
+        . '<ul class="meck-buttons mbb-downloads__list">'
+        . '<li><a class="meck-button meck-button--white meck-button--orange mbb-btn" href="' . $e($json->getGeneratedUrl()) . '" download="' . Feed::fileName($fy, 'json') . '" type="application/json">Download FY' . $fy . ' budget data (JSON)</a></li>'
+        . '<li><a class="meck-button meck-button--white meck-button--orange mbb-btn" href="' . $e($csv->getGeneratedUrl()) . '" download="' . Feed::fileName($fy, 'csv') . '" type="text/csv">Download FY' . $fy . ' budget data (CSV, opens in Excel)</a></li>'
         . '</ul></section>',
     ];
     return $this->applyLinks($build);
