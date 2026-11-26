@@ -2,10 +2,18 @@
 
 ## 1.1.0
 
-- Group services: "By department" shows a heading (with an accent bar in the card color) for each department, departments A to Z, as the old Services listing "Group results by: Department" did. Services with no department come last, with no heading. Heading level is its own setting.
-- Department filter: matched by department name, so services from other county sites (whose term IDs differ) are included.
-- "Show where each service is available": adds "This service is available at:" and a link to each facility in the service's Facility field (indexed facility title and absolute URL). Links sit above the card's whole-card link, so each is its own target. Only http(s) links are shown.
-- To give one department another color (for example Initiatives in gold), place a second block filtered to that department.
+Every option and field of the old "Services listing" block, so its placements can move to this block:
+
+- Group results by: None, or Department: a heading for each department (linked to its Department URL, with an accent bar), departments A to Z. Heading level is its own setting.
+- Display department description (beside the cards on wide screens) and Display department image (above the cards), when grouped.
+- Display service image now includes services from other county sites (their indexed image).
+- Summary: short (about 220 characters) or the whole summary, as the old listing showed.
+- "Show where each service is available": "This service is available at:" and a link to each facility in the service's Facility field. Links sit above the card's whole-card link, so each is its own target.
+- Department filter, listing the departments that have services in the index (every county site it includes), matched by name.
+- Department colors: each department's heading bar and card accent line use, in order, this block's color for it, the Department term's new Department color, or the Card color. The County 2020 palette (Poppy red adjusted, Gold) is offered with County 2027.
+- New Department color field (field_meck_color, a Meck palette ref edited with the Meck color picker) on Department terms, added by a post-update. Department headings use the term's URL, description and image when the index has none.
+- scripts/meck-www-departments.php imports Department terms from www.mecknc.gov (and --also= other county sites): description, Department URL, image (same DAM asset) and www's highlight color as the Department color.
+- Regular cards end with a short accent line, as on www.
 
 ## 1.0.1
 

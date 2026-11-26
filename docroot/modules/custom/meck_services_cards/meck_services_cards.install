@@ -1,0 +1,19 @@
+<?php
+
+/**
+ * @file
+ * Install hooks for Meck Services Cards.
+ */
+
+declare(strict_types=1);
+
+use Drupal\meck_services_cards\DepartmentColorField;
+
+/**
+ * Implements hook_install().
+ */
+function meck_services_cards_install(bool $is_syncing): void {
+  if (!$is_syncing) {
+    DepartmentColorField::install();
+  }
+}

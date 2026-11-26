@@ -201,11 +201,77 @@
   background: var(--msc-accent);
 }
 
+.meck-services-cards__group-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.meck-services-cards__group-title a:hover,
+.meck-services-cards__group-title a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Description beside the cards (a quarter of the width) on wide screens. */
+.meck-services-cards__group--with-description {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  column-gap: 1.5rem;
+}
+
+.meck-services-cards__group--with-description > .meck-services-cards__group-title {
+  grid-column: 1 / -1;
+}
+
+.meck-services-cards__group-description {
+  color: var(--msc-text);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.meck-services-cards__group-description > :first-child {
+  margin-top: 0;
+}
+
+@container (max-width: 48rem) {
+  .meck-services-cards__group--with-description {
+    display: block;
+  }
+
+  .meck-services-cards__group-description {
+    margin-bottom: 1.25rem;
+  }
+}
+
+.meck-services-cards__group-image {
+  margin: 0 0 1.5rem;
+  aspect-ratio: 1048 / 360;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.meck-services-cards__group-image img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Regular cards end with a short accent line (www's card highlight). */
+.msc-card--regular::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 9rem;
+  height: 3px;
+  margin: 0 1.25rem 1.25rem;
+  background: var(--msc-accent);
+}
+
 /* "This service is available at:" facility links. */
 .msc-card__facilities {
   margin-top: auto;
-  padding-top: 0.75rem;
-  border-top: 3px solid var(--msc-accent);
+  padding-top: 0.5rem;
   font-size: 1rem;
   line-height: 1.4;
 }

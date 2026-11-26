@@ -5,6 +5,8 @@ core_version_requirement: ^10.3 || ^11
 package: 'Mecklenburg Components'
 version: '1.1.0'
 dependencies:
+  - drupal:field
+  - drupal:taxonomy
   - drupal:views
   - search_api:search_api
   - meck_component_base:meck_component_base

@@ -6,22 +6,25 @@
  * Two card types:
  * - list: wide cards, one per row: title and summary (optional image on the
  *   left). Navy border; light grey on hover and focus.
- * - cards: regular cards in a grid: optional image, title and summary. No
- *   date (services have none).
+ * - cards: regular cards in a grid: optional image, title, summary and an
+ *   accent line. No date (services have none).
  * The title link stretches over the card. Facility links ("This service is
  * available at:") sit above that link layer so each one can be clicked.
  *
- * Grouped by department: one heading (with an accent bar) and one list per
- * department, departments A to Z.
+ * Grouped by department (as the old Services listing's "Group results by:
+ * Department"): for each department, A to Z, a heading linked to the
+ * department, with an accent bar in its color; optionally its description
+ * beside the cards and its image above them.
  *
  * Variables:
  * - accent: CSS color for borders, titles, headings and the link ('' for
  *   default).
  * - id, title, title_level, card_level, layout ('list' or 'cards'),
- *   columns (2-4), cards (title, url, summary, image or NULL, department,
- *   facilities: list of title and url), link (url, text, target, rel,
- *   suffix) or NULL, icons.
- * - groups: list of name and cards when grouped by department, else empty.
+ *   columns (2-4), cards (title, url, summary, image or NULL, facilities:
+ *   list of title and url), link (url, text, target, rel, suffix) or NULL,
+ *   icons.
+ * - groups: list of name, url, description (markup or ''), image (URL or
+ *   ''), accent (CSS color or '') and cards; empty when not grouped.
  * - group_level: department heading level.
  */
 #}
@@ -33,8 +36,21 @@
   {% endif %}
   {% for set in sets %}
     {% if set.name %}
-      <div class="meck-services-cards__group">
-        <h{{ group_level }} class="meck-services-cards__group-title">{{ set.name }}</h{{ group_level }}>
+      <div class="meck-services-cards__group{{ set.description ? ' meck-services-cards__group--with-description' }}"{% if set.accent %} style="--msc-accent: {{ set.accent }};"{% endif %}>
+        <h{{ group_level }} class="meck-services-cards__group-title">
+          {%- if set.url -%}
+            <a href="{{ set.url }}">{{ set.name }}</a>
+          {%- else -%}
+            {{ set.name }}
+          {%- endif -%}
+        </h{{ group_level }}>
+        {% if set.description %}
+          <div class="meck-services-cards__group-description">{{ set.description }}</div>
+        {% endif %}
+        <div class="meck-services-cards__group-body">
+          {% if set.image %}
+            <div class="meck-services-cards__group-image"><img src="{{ set.image }}" alt="" loading="lazy" decoding="async"></div>
+          {% endif %}
     {% endif %}
     <ul class="msc-list msc-list--{{ layout }}{{ layout == 'cards' ? ' msc-list--cols-' ~ columns }}">
       {% for card in set.cards %}
@@ -64,6 +80,7 @@
       {% endfor %}
     </ul>
     {% if set.name %}
+        </div>
       </div>
     {% endif %}
   {% endfor %}

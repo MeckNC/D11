@@ -4,14 +4,29 @@ Layout Builder block **Meck Services Cards** (Mecklenburg Components): services 
 
 ## Settings
 
+Every option of the old "Services listing" block, plus a few:
+
 - **Heading** and its level (optional).
+- **Group results by:** None (one A–Z list) or **Department**: a heading per department, linked to its Department URL, departments A–Z. With Department: **Department heading level**, **Display department description**, **Display department image**.
 - **Card type:** Wide (list) or Regular cards; **Cards per row** (2–4) for Regular.
-- **Number of services:** 3, 4, 6, 8, 9, 12 or All.
-- **Show images:** the service's Image field. Services from another county site have no image here.
-- **Group services:** none (one A–Z list) or **By department**: a heading per department, departments A–Z; **Department heading level**.
+- **Number of services:** 3, 4, 6, 8, 9, 12 or All (the old listing showed all).
+- **Summary:** short (about 220 characters) or whole.
+- **Display service image**, including services from other county sites; optional **Default image**.
 - **Show where each service is available:** "This service is available at:" with a link to each facility in the service's Facility field.
-- **Filters:** Service type, Program type, Age group, Facility, Department (matched by name across county sites). Empty means every term.
+- **Card color** and **Department colors** (Meck color picker). A department's color is, in order: this block's color for it, its Department term's Department color, else the Card color.
+- **Filters:** Department (names from the index, so every county site's departments), Service type, Program type, Age group, Facility. Empty means every term.
 - **"See More" link** (optional).
+
+## Department metadata
+
+Department headings use the index (the service's Department term on its own site). Where the index has no URL, description or image, the block uses this site's Department term of the same name. Its **Department color** field (`field_meck_color`, added by a post-update) sets the department's color.
+
+Import the departments from www (and other county sites for departments www lacks, such as Initiatives):
+
+```
+drush php:script scripts/meck-www-departments.php -- --dry-run
+drush php:script scripts/meck-www-departments.php -- --also=https://health.mecknc.gov
+```
 
 ## Data
 
