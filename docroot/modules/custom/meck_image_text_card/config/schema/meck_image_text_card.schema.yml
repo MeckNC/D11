@@ -27,6 +27,12 @@ block.settings.meck_image_text_card:
         more_link:
           type: string
           label: 'See More link'
+        default_image:
+          type: string
+          label: 'Default image media UUID'
+        phone:
+          type: string
+          label: 'Phone layout (stack or carousel)'
         cards:
           type: sequence
           label: 'Cards'

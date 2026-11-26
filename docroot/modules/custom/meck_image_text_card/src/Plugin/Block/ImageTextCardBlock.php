@@ -137,6 +137,20 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       '#description' => $this->t('On wide screens. A narrow section gets fewer so cards are never squeezed; phones show one card per row.'),
     ];
     $form['section']['color'] = $this->colorPicker($d['color']);
+    $form['section']['default_image'] = $this->imageField(
+      $d['default_image'],
+      $this->t('Default image (optional)'),
+      $this->t('Shown on cards that have no image of their own. It is decorative there, so screen readers skip it.'),
+    );
+    $form['section']['phone'] = [
+      '#type' => 'radios',
+      '#title' => $this->t('On phones'),
+      '#options' => [
+        'stack' => $this->t('One card per row'),
+        'carousel' => $this->t('Swipe-through carousel (Previous and Next buttons, "1 of N")'),
+      ],
+      '#default_value' => $d['phone'],
+    ];
 
     // Card rows: the saved cards (at least one), plus rows added with "Add
     // card", minus rows taken off with "Remove". Rows keep their index so
@@ -337,13 +351,13 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
    *
    * When the picker is unavailable the saved image is kept.
    */
-  protected function imageField(string $uuid): array {
+  protected function imageField(string $uuid, ?TranslatableMarkup $title = NULL, ?TranslatableMarkup $help = NULL): array {
     $bundles = StaffDirectoryData::imageMediaTypes();
     if ($this->elementInfo->getInfo('meck_media_picker') && (!method_exists(MediaPicker::class, 'available') || MediaPicker::available())) {
       return MediaPicker::damImage([
         '#type' => 'meck_media_picker',
-        '#title' => $this->t('Image (optional)'),
-        '#description' => MediaPicker::chooseHelp($bundles, TRUE) . ' ' . $this->t('Its alt text comes from the media item; leave the alt text empty in the DAM for a decorative image.'),
+        '#title' => $title ?? $this->t('Image (optional)'),
+        '#description' => MediaPicker::chooseHelp($bundles, TRUE) . ' ' . ($help ?? $this->t('Its alt text comes from the media item; leave the alt text empty in the DAM for a decorative image.')),
         '#allowed_bundles' => $bundles,
         '#media_kind' => 'image',
         '#default_value' => $uuid !== '' ? StaffDirectoryData::mediaIdFromUuid($uuid) : NULL,
@@ -374,6 +388,8 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       'cards' => $cards,
       'more_text' => $v['more']['more_text'] ?? '',
       'more_link' => $v['more']['more_link'] ?? '',
+      'default_image' => StaffDirectoryData::mediaUuid($v['section']['default_image'] ?? ''),
+      'phone' => $v['section']['phone'] ?? 'stack',
     ]);
   }
 
@@ -427,9 +443,16 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
     if (class_exists(Palette::class)) {
       $cache->addCacheTags(Palette::TAGS);
     }
+    $fallback = NULL;
+    if ($d['default_image'] !== '' && ($image = StaffDirectoryMedia::image($d['default_image'], $cache, self::IMAGE_STYLE))) {
+      // Decorative on cards that have no image of their own.
+      $fallback = ['alt' => ''] + array_intersect_key($image, array_flip(['src', 'srcset', 'width', 'height']));
+    }
     $cards = [];
     foreach ($d['cards'] as $card) {
-      $cards[] = $this->buildCard($card, $cache);
+      $built = $this->buildCard($card, $cache);
+      $built['image'] ??= $fallback;
+      $cards[] = $built;
     }
     if ($cards === []) {
       $build = [];
@@ -457,7 +480,9 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       '#color' => ImageTextCardData::cssVar($d['color']) ?? ImageTextCardData::cssVar(ImageTextCardData::DEFAULT_COLOR) ?? '#337687',
       '#cards' => $cards,
       '#more' => $more,
-      '#attached' => ['library' => ['meck_image_text_card/card', 'meck_buttons/buttons']],
+      '#phone' => $d['phone'],
+      '#list_id' => Html::getUniqueId('mitc-list'),
+      '#attached' => ['library' => array_merge(['meck_image_text_card/card', 'meck_buttons/buttons'], $d['phone'] === 'carousel' && count($cards) > 1 ? ['meck_image_text_card/carousel'] : [])],
     ];
     $cache->applyTo($build);
     return $build;
