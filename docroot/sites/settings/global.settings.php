@@ -128,6 +128,18 @@ if (is_string($env)) {
     }
   }
 
+  // Dev indexes into its own SearchStax app (mecklenburgmeo_dev, App ID
+  // 16664; server searchstax_studio_dev_server), never the shared production
+  // collection, so Search Studio and Auto-Suggest on dev have documents. The
+  // update token is a secret: secrets.settings.php in
+  // /mnt/files/<group>.dev/ sets
+  // $config['search_api.server.searchstax_studio_dev_server']['backend_config']['connector_config']['update_token'].
+  if ($env === 'dev') {
+    foreach ($search_index_list as $index_name) {
+      $config["search_api.index.$index_name"]['read_only'] = FALSE;
+    }
+  }
+
   // Loop through the server list and disable the unused servers.
   foreach($search_server_list as $server_env => $server_name) {
     // Check if server env is not current env.

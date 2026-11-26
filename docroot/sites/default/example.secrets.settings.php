@@ -42,6 +42,8 @@ $settings['meck_keys']['meck_search_suggest.popular_api_key'] = '';
 // (App Settings > All APIs > Search & Indexing > Tokens in SearchStax). The
 // server config in config/envs/{stage,prod} has an empty token; only the line
 // for this environment's server belongs in its secrets file.
+// Dev (app mecklenburgmeodev-16664, mecklenburgmeo_dev; dev indexes there):
+// $config['search_api.server.searchstax_studio_dev_server']['backend_config']['connector_config']['update_token'] = '';
 // Stage (app mecklenburgmeostage-16665):
 // $config['search_api.server.searchstax_studio_stage_server']['backend_config']['connector_config']['update_token'] = '';
 // Prod (app mecklenburgmeoprod-8118):
