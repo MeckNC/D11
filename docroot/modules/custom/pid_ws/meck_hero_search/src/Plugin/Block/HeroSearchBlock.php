@@ -704,7 +704,11 @@ final class HeroSearchBlock extends BlockBase implements ContainerFactoryPluginI
     $form['colors']['pill_color'] = $this->picker($this->t('Popular searches capsules'), $d['pill_color'], FALSE);
     $form['colors']['pill_color']['#description'] = $this->t('The capsule fill. Its text is white or black, whichever is readable.');
     $form['colors']['button_color'] = $this->picker($this->t('Search button'), $d['button_color'], FALSE);
-    $form['colors']['button_color']['#description'] = $this->t('In the photo design this is also the accent bar above the heading.');
+
+    // 1.6.1: the bar under the heading, as on the other homepage sections.
+    $form['colors']['accent_color'] = $this->picker($this->t('Accent bar under the heading'), $d['accent_color'], FALSE, NULL, HeroColors::designRefs(FALSE));
+    $form['colors']['accent_color']['#description'] = $this->t('Photo design only. Decorative.');
+    $form['colors']['accent_color']['#states'] = $photo;
 
     // 1.6.0 photo design gradients.
     $form['colors']['tint'] = [
@@ -981,6 +985,7 @@ final class HeroSearchBlock extends BlockBase implements ContainerFactoryPluginI
       'wave_start' => $v['colors']['wave']['wave_start'] ?? '',
       'wave_end' => $v['colors']['wave']['wave_end'] ?? '',
       'wave_base' => $v['colors']['wave']['wave_base'] ?? '',
+      'accent_color' => $v['colors']['accent_color'] ?? '',
       'bg_color' => $v['colors']['bg_color'] ?? '',
       'pill_color' => $v['colors']['pill_color'] ?? '',
       'button_color' => $v['colors']['button_color'] ?? '',
@@ -1112,6 +1117,7 @@ final class HeroSearchBlock extends BlockBase implements ContainerFactoryPluginI
       'wave_start' => $form['colors']['wave']['wave_start'],
       'wave_end' => $form['colors']['wave']['wave_end'],
       'wave_base' => $form['colors']['wave']['wave_base'],
+      'accent_color' => $form['colors']['accent_color'],
     ];
     foreach ($colors as $field => $message) {
       $form_state->setError($targets[$field], $message);

@@ -179,6 +179,7 @@ final class HeroSearchRenderer {
         'wave_start' => '--mhs-wave-a',
         'wave_end' => '--mhs-wave-b',
         'wave_base' => '--mhs-wave-base',
+        'accent_color' => '--mhs-accent',
       ];
       foreach (HeroColors::designCss($design) as $key => $css) {
         if ($css !== NULL && $design[$key] !== HeroColors::PHOTO_DEFAULTS[$key]) {

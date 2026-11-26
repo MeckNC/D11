@@ -81,6 +81,8 @@ final class HeroColors {
     'wave_start' => 'county_2027/light_turquoise',
     'wave_end' => 'park_and_rec/light_turquoise_200',
     'wave_base' => 'county_2020/white',
+    // 1.6.1: the bar under the heading (Light Orange shows on the navy).
+    'accent_color' => 'county_2027/light_orange',
   ];
 
   /**
@@ -452,6 +454,7 @@ final class HeroColors {
         'wave_start' => 'Wave color',
         'wave_end' => 'Wave fade color',
         'wave_base' => 'Color under the wave',
+        'accent_color' => 'Accent bar',
       ];
       foreach ($decorative as $field => $name) {
         if (static::hex((string) ($data[$field] ?? '')) === NULL) {

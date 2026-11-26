@@ -375,6 +375,7 @@
   --mhs-wave-b: var(--meck-park-and-rec-light-turquoise-200, #94cad2);
   --mhs-wave-base: var(--meck-county-2020-white, #ffffff);
   --mhs-text: var(--meck-county-2020-white, #ffffff);
+  --mhs-accent: var(--meck-county-2027-light-orange, #df663d);
   --mhs-wave-h: clamp(3.5rem, 2rem + 8vw, 11rem);
   --mhs-side: var(--meck-navbar-gutter, var(--meck-layout-gutter, 1.25rem));
   position: relative;
@@ -437,13 +438,16 @@
 .meck-hero-search--photo.meck-hero-search--wave .meck-hero-search__main {
   padding-bottom: calc(var(--mhs-wave-h) + 1.25rem);
 }
-.meck-hero-search__accent {
+/* 1.6.1: the accent bar sits under the heading, as on the other homepage
+   sections (72 x 6px); its own palette color, Light Orange by default. */
+.meck-hero-search--photo .meck-hero-search__heading::after {
+  content: "";
   display: block;
   width: 4.5rem;
-  height: 0.5rem;
-  margin: 0 0 1.25rem;
-  border-radius: 4px;
-  background: var(--mhs-btn);
+  height: 6px;
+  margin-top: 0.875rem;
+  border-radius: 3px;
+  background: var(--mhs-accent);
 }
 .meck-hero-search--photo .meck-hero-search__heading {
   font-size: clamp(2.125rem, 1.3rem + 3.4vw, 4rem);
