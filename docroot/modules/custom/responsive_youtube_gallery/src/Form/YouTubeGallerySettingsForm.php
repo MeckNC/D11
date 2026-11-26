@@ -15,18 +15,18 @@ use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\State\StateInterface;
+use Drupal\Core\Url;
 use Drupal\responsive_youtube_gallery\YouTubeData;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Drupal\responsive_youtube_gallery\ApDate;
 
 /**
- * Site settings: the YouTube Data API key and how long details are kept.
+ * Site settings: tests the YouTube API key; sets how long details are kept.
  *
- * A key typed here is kept in State (not in exported configuration). It can
- * also come from settings.php ($settings['youtube_gallery_api_key'] or
- * $config['responsive_youtube_gallery.settings']['api_key']) or from the Key
- * module; then the field is locked. The key is never printed in the page:
- * the field holds a placeholder that ends in the key's last four characters.
+ * 1.7.0: the key is entered on Configuration > Meck Components > Keys and
+ * settings (meck_keys). It can also come from settings.php or the Key module.
+ * This page shows where it comes from, its last four characters and the
+ * "Test key" result; the key itself is never printed.
  */
 final class YouTubeGallerySettingsForm extends ConfigFormBase {
 
@@ -78,13 +78,6 @@ final class YouTubeGallerySettingsForm extends ConfigFormBase {
   }
 
   /**
-   * The placeholder shown for a saved key.
-   */
-  private static function mask(string $key): string {
-    return self::MASK . mb_substr($key, -4);
-  }
-
-  /**
    * Formats a time in AP Style: "7:05 a.m. Oct. 27, 2026 EDT".
    */
   private function when(int $timestamp): string {
@@ -98,7 +91,6 @@ final class YouTubeGallerySettingsForm extends ConfigFormBase {
   public function buildForm(array $form, FormStateInterface $form_state): array {
     $config = $this->config('responsive_youtube_gallery.settings');
     $info = $this->youtubeData->keyInfo();
-    $locked = in_array($info['source'], ['settings', 'key'], TRUE);
     $last4 = $info['key'] !== '' ? mb_substr($info['key'], -4) : '';
 
     $form['#attached']['library'][] = 'responsive_youtube_gallery/settings_form';
@@ -119,88 +111,52 @@ final class YouTubeGallerySettingsForm extends ConfigFormBase {
       '#type' => 'container',
       '#attributes' => ['class' => ['ryg-key-row']],
     ];
-    if ($locked) {
-      $form['api']['key_row']['api_key_locked'] = [
-        '#type' => 'textfield',
-        '#title' => $this->t('YouTube API key'),
-        '#id' => 'ryg-api-key',
-        '#value' => $info['source'] === 'key'
-          ? (string) $this->t('From the Key module: @label', ['@label' => $info['label']])
-          : (string) $this->t('Set in settings file'),
-        '#disabled' => TRUE,
-        '#description' => $this->helpSteps(),
-        '#after_build' => ['::describeKey'],
-      ];
-    }
-    else {
-      $form['api']['key_row']['api_key'] = [
-        '#type' => 'password',
-        '#title' => $this->t('YouTube API key'),
-        '#id' => 'ryg-api-key',
-        '#maxlength' => 128,
-        '#size' => 46,
-        '#attributes' => [
-          'autocomplete' => 'off',
-          'spellcheck' => 'false',
-          'class' => ['ryg-api-key'],
-        ] + ($last4 !== '' ? ['value' => self::mask($info['key'])] : []),
-        '#description' => $this->helpSteps(),
-        '#after_build' => ['::describeKey'],
-      ];
-      $form['api']['key_row']['buttons'] = [
-        '#type' => 'container',
-        '#attributes' => ['class' => ['ryg-key-buttons']],
-        'show' => [
-          '#type' => 'html_tag',
-          '#tag' => 'button',
-          '#value' => $this->t('Show key'),
-          '#attributes' => [
-            'type' => 'button',
-            'class' => ['button', 'button--small', 'ryg-show-key'],
-            'aria-pressed' => 'false',
-            'aria-controls' => 'ryg-api-key',
-            'data-ryg-show' => $this->t('Show key'),
-            'data-ryg-hide' => $this->t('Hide key'),
-            // Shown by script; without it the button would do nothing.
-            'hidden' => 'hidden',
-          ],
-        ],
-        'test' => [
-          '#type' => 'submit',
-          '#value' => $this->t('Test key'),
-          '#name' => 'ryg_test_key',
-          '#button_type' => 'small',
-          '#attributes' => ['class' => ['button--small', 'ryg-test-key']],
-          '#submit' => ['::testKeySubmit'],
-          '#limit_validation_errors' => [['api_key']],
-          '#ajax' => [
-            'callback' => '::testKeyAjax',
-            'wrapper' => self::STATUS,
-            'progress' => ['type' => 'throbber', 'message' => $this->t('Testing the key with YouTube')],
-          ],
-        ],
-      ];
-    }
-    if ($locked) {
-      $form['api']['key_row']['buttons']['test'] = [
+    // 1.7.0: the key is entered on Configuration > Meck Components > Keys and
+    // settings with the other component keys; this page tests it.
+    $keys_url = Url::fromRoute('meck_keys.settings')->toString();
+    $form['api']['key_row']['api_key_locked'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('YouTube API key'),
+      '#id' => 'ryg-api-key',
+      '#value' => match ($info['source']) {
+        'key' => (string) $this->t('From the Key module: @label', ['@label' => $info['label']]),
+        'settings' => (string) $this->t('Set in settings file'),
+        'site' => (string) $this->t('Entered on Keys and settings'),
+        default => (string) $this->t('Not set'),
+      },
+      '#disabled' => TRUE,
+      '#description' => $this->helpSteps(),
+      '#after_build' => ['::describeKey'],
+    ];
+    $form['api']['key_row']['buttons'] = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['ryg-key-buttons']],
+      'test' => [
         '#type' => 'submit',
         '#value' => $this->t('Test key'),
         '#name' => 'ryg_test_key',
         '#attributes' => ['class' => ['button--small', 'ryg-test-key']],
         '#submit' => ['::testKeySubmit'],
         '#limit_validation_errors' => [],
+        '#access' => $info['key'] !== '',
         '#ajax' => [
           'callback' => '::testKeyAjax',
           'wrapper' => self::STATUS,
           'progress' => ['type' => 'throbber', 'message' => $this->t('Testing the key with YouTube')],
         ],
-      ];
-    }
+      ],
+    ];
     $status = match ($info['source']) {
-      'site' => $this->t('Saved key ends in <strong>…@last4</strong>. Leave the field as it is to keep it; clear it and save to remove it.', ['@last4' => $last4]),
+      'site' => $this->t('The key is entered on <a href=":url">Keys and settings</a> and ends in <strong>…@last4</strong>. Change or remove it there.', [
+        ':url' => $keys_url,
+        '@last4' => $last4,
+      ]),
       'settings' => $this->t('The key is set in the settings file and ends in <strong>…@last4</strong>. Change it there.', ['@last4' => $last4]),
-      'key' => $this->t('The key comes from the Key module key “@label” and ends in <strong>…@last4</strong>. Change it there.', ['@label' => $info['label'], '@last4' => $last4]),
-      default => $this->t('No key is saved yet.'),
+      'key' => $this->t('The key comes from the Key module key “@label” and ends in <strong>…@last4</strong>. Change it there.', [
+        '@label' => $info['label'],
+        '@last4' => $last4,
+      ]),
+      default => $this->t('No key yet. Enter it on <a href=":url">Configuration > Meck Components > Keys and settings</a>, then test it here.', [':url' => $keys_url]),
     };
     $form['api']['key_status'] = [
       '#type' => 'html_tag',
@@ -435,18 +391,10 @@ final class YouTubeGallerySettingsForm extends ConfigFormBase {
   }
 
   /**
-   * The key to test: the one typed in the field, or the active key.
+   * The key to test: the active key (1.7.0: entered on Keys and settings).
    */
   private function keyToTest(FormStateInterface $form_state): array {
-    $info = $this->youtubeData->keyInfo();
-    $typed = trim((string) $form_state->getValue('api_key', ''));
-    if ($info['source'] === 'site' && $typed === self::mask($info['key'])) {
-      $typed = '';
-    }
-    if (in_array($info['source'], ['settings', 'key'], TRUE) || $typed === '') {
-      return [$info['key'], TRUE];
-    }
-    return [$typed, FALSE];
+    return [$this->youtubeData->apiKey(), TRUE];
   }
 
   /**
@@ -481,51 +429,8 @@ final class YouTubeGallerySettingsForm extends ConfigFormBase {
   /**
    * {@inheritdoc}
    */
-  public function validateForm(array &$form, FormStateInterface $form_state): void {
-    $info = $this->youtubeData->keyInfo();
-    if (!in_array($info['source'], ['settings', 'key'], TRUE)) {
-      $typed = trim((string) $form_state->getValue('api_key', ''));
-      if ($typed !== '' && $typed !== self::mask($info['key']) && !preg_match('/^[A-Za-z0-9_-]{20,128}$/', $typed)) {
-        $form_state->setErrorByName('api_key', $this->t('That doesn’t look like a YouTube API key. Keys are letters, numbers, dashes and underscores, usually 39 characters starting with “AIza”.'));
-      }
-    }
-    parent::validateForm($form, $form_state);
-  }
-
-  /**
-   * {@inheritdoc}
-   */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
-    $info = $this->youtubeData->keyInfo();
     $changed = FALSE;
-    if (!in_array($info['source'], ['settings', 'key'], TRUE)) {
-      $typed = trim((string) $form_state->getValue('api_key', ''));
-      $old = (string) ($this->state->get(YouTubeData::STATE_KEY) ?? '');
-      if ($old !== '' && $typed === self::mask($old)) {
-        // The placeholder: keep the saved key.
-      }
-      elseif ($typed === '') {
-        if ($old !== '') {
-          $this->state->delete(YouTubeData::STATE_KEY);
-          $this->state->delete(YouTubeData::STATE_TEST);
-          $changed = TRUE;
-          $this->messenger()->addStatus($this->t('The YouTube API key was removed.'));
-        }
-      }
-      elseif ($typed !== $old) {
-        $this->state->set(YouTubeData::STATE_KEY, $typed);
-        $changed = TRUE;
-        $test = $this->youtubeData->test($typed);
-        $test['hash'] = hash('sha256', $typed);
-        $this->state->set(YouTubeData::STATE_TEST, $test);
-        if ($test['ok']) {
-          $this->messenger()->addStatus($this->t('The YouTube API key was saved and works.'));
-        }
-        else {
-          $this->messenger()->addWarning($this->t('The YouTube API key was saved, but YouTube did not accept it: @reason', ['@reason' => $test['message']]));
-        }
-      }
-    }
     $config = $this->config('responsive_youtube_gallery.settings');
     $lifetime = (int) $form_state->getValue('cache_lifetime');
     $key_id = (string) ($form_state->getValue('key_id') ?? $config->get('key_id') ?? '');
