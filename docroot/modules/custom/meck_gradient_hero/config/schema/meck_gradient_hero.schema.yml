@@ -8,6 +8,9 @@ block.settings.meck_gradient_hero:
     title:
       type: label
       label: 'Title'
+    heading_level:
+      type: string
+      label: 'Heading level (2-6)'
     summary:
       type: text
       label: 'Summary'

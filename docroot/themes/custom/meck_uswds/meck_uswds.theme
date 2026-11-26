@@ -364,8 +364,8 @@ function meck_uswds_preprocess_node(&$variables) {
   $variables['content_attributes']['class'][] = 'content-attributes';
   // Page, Meck page, Global, Service and Facility pages print the node title as
   // the page h1 (node--meck-title.html.twig), with the summary under it.
-  // The 1.0.7 image hero (field_image) is gone; a Gradient Hero block, when
-  // placed, is the h1 instead. On the IDE nothing else prints this h1: no
+  // The 1.0.7 image hero (field_image) is gone. A Gradient Hero block does
+  // not replace this h1 (1.0.72). On the IDE nothing else prints this h1: no
   // page title block is placed and the Datum page title prints no markup
   // under this theme (round 7 root cause, BUILD-NOTES.md).
   if (empty($variables['page']) || ($variables['view_mode'] ?? '') !== 'full') {
@@ -376,10 +376,8 @@ function meck_uswds_preprocess_node(&$variables) {
     return;
   }
   $cacheability = CacheableMetadata::createFromRenderArray($variables);
-  if (_meck_uswds_page_has_gradient_hero($node, $cacheability)) {
-    $cacheability->applyTo($variables);
-    return;
-  }
+  // 1.0.72: the title shows with a Gradient Hero too (the hero heading is an
+  // H2); only the page's Hide page title option hides it (title band).
   $title = ['title' => (string) $node->label()];
   if ($node->hasField('field_summary')) {
     $items = $node->get('field_summary');

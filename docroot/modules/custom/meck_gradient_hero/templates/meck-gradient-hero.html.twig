@@ -2,6 +2,7 @@
 {%- set props = {
   title: title,
   heading_id: heading_id,
+  heading_level: heading_level|default('2'),
   summary: summary,
   gradient: gradient,
   side: side == 'right' ? 'right' : 'left',

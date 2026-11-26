@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.72
+
+- The page title shows on pages with a Gradient Hero too. Only the page's
+  Hide page title option hides it (meck_gradient_hero 1.2.0 makes the hero
+  heading an H2, so the page keeps one h1).
+
 ## 1.0.71
 
 - Layout Builder dialogs (Remove section, Remove block and other confirmations): Cancel has the same shape as the Remove button beside it (6px corners, 48px tall, 16px bold). Its colors are unchanged.
