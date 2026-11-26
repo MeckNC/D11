@@ -9,7 +9,7 @@ Snapshot of the Mecklenburg County Digital Experience Platform codebase, exporte
 
 | Component | Version |
 |---|---|
-| Drupal core | 11.4.13 |
+| Drupal core | 11.4.14 |
 | PHP | 8.3 (IDE ran 8.3.37) |
 | Database | MySQL 8.0 (IDE ran Percona 8.0.46). Drupal 11 needs MySQL 8.0+ or MariaDB 10.6+ |
 | Composer | 2.x (IDE ran 2.11.1) |
@@ -29,7 +29,7 @@ Snapshot of the Mecklenburg County Digital Experience Platform codebase, exporte
 
 - `composer.json`, `composer.lock`: PHP dependencies. `vendor/`, `docroot/core`, `docroot/modules/contrib`, `docroot/themes/contrib` and `docroot/libraries` are committed; run `composer install` anyway to restore a few gitignored build files (for example in the `ai` and `ai_ckeditor` modules).
 - `config/default`: the site's configuration (sync directory; `settings.php` points at `../config`).
-- `config/fresh-install`: 123 items for new installs only: 83 block placements, 3 webforms, 33 webform option lists, `system.site`, `meck_search.*` and menu link overrides. In this copy `system.site` sets the front page to `/user/login` and clears the 404 page, because the original targets (`/node/536`, `/404`) are content. **Never import this folder into a site that already has a database**: it would overwrite that site's blocks, webforms and site settings.
+- `config/fresh-install`: 81 items for new installs only: 77 block placements, `system.site`, `meck_search.*` and menu link overrides. (The 3 webforms, 33 webform option lists and 3 webform block placements were removed with Webform on 2026-11-25.) In this copy `system.site` sets the front page to `/user/login` and clears the 404 page, because the original targets (`/node/536`, `/404`) are content. **Never import this folder into a site that already has a database**: it would overwrite that site's blocks and site settings.
 - `config/sites`, `config/site_type`, `config/envs`: Site Factory, site-type (publisher/subscriber) and per-environment config.
 - `factory-hooks/`: Acquia Site Factory settings includes.
 - `salt.txt`: the Drupal hash salt, read by Acquia's recommended settings. Keep this repo private.
@@ -104,6 +104,48 @@ After a fresh install:
 - Set the secrets above, then reindex search: `drush search-api:index`.
 
 This was tested on an Acquia Cloud IDE (Acquia MEO) on 2026-11-24. `settings.php` falls back to MEO's `<group>-settings.common.inc` when the classic `<group>-settings.inc` is missing.
+
+## Upgrade notes
+
+Steps for environments that already run this codebase. Newest first.
+
+### 2026-11-25 (PRs #57 to #73)
+
+**Code and packages**
+
+| Package | Was | Now |
+|---|---|---|
+| Drupal core (with core-recommended, scaffold, project-message, core-dev) | 11.4.13 | 11.4.14 |
+| drupal/field_group | 3.6.0 | 4.0.0 |
+| drupal/geofield | 1.67.0 | 10.3.5 (the 8.x-1.x branch is no longer maintained) |
+| drupal/search_api_solr | 4.x-dev snapshot | 4.4.0 stable (`^4.4@stable`) |
+| drupal/webform | installed | removed (not used) |
+| acquia_cms_event, acquia_cms_person, acquia_cms_place, telephone | installed | removed |
+
+**Deploy**
+
+```bash
+composer install
+drush updb -y        # meck_hero_search_update_10004 moves Hero search buttons saved with the old orange (#BF472D) to Light Orange
+drush cim -y
+drush cr
+```
+
+- **`composer install` may stop with "The .git directory is missing from .../docroot/modules/contrib/search_api_solr".** The old 4.x-dev build was installed from git. Delete that folder and run `composer install` again; it then installs 4.4.0 and applies `patches/search_api_solr-add-hash-field.patch`.
+- **Search index:** `search_api.index.content` is now exported with `status: true`. Before, every config import disabled it ("Cannot search on a disabled index"). Never save the index or the Search API server form on the IDE or on stage: they point at the shared production SearchStax collection.
+- **Stage reads the production SearchStax collection read-only** (`$meck_search_writable = FALSE` in `docroot/sites/settings/global.settings.php`). At cutover: set it to `TRUE`, deploy, run `drush search-api:index content` on each site, and stop indexing from D10.
+- **SearchStax module stays on 1.12.0.** 1.13.0 and 1.14.0 conflict with Solarium 7, which every current Search API Solr needs. Update when 1.15 is released.
+- **Predictive search:** keys per environment at `/admin/config/meck-components/keys` (the IDE and local use the Dev fields). The dictionary lives in SearchStax (Optimizations > Auto-Suggest); suggestions need at least 2 characters.
+- **Fresh installs:** `config/fresh-install` no longer has Webform items (39 files); with Webform removed they would stop the import.
+- **Footer menu (content, not config):** on www, run `drush php:script ../scripts/footer-menu.php` (from `docroot/`), then `drush cr`. It adds the Website Information, Getting Started and Assistance columns and Employee Access, with the same links as www.mecknc.gov. Safe to run again.
+
+**Behavior changes editors may notice**
+
+- Full width sections with any inner spacing now inset their content to the navigation bar gutter; inner spacing None stays edge to edge (meck_layouts 2.0.27).
+- All search buttons (header, phone menu, search page, Hero search) are Light Orange #DF663D with black text (meck_uswds 1.0.61, meck_hero_search 1.5.1).
+- Commissioner cards are one per row on phones.
+- Every Meck custom module is listed under **Mecklenburg Components** on Extend.
+- Public registration is set to administrators only (`user.settings: register: admin_only`).
 
 ## Local development (DDEV, optional)
 
