@@ -1,0 +1,47 @@
+/**
+ * Layout Builder editor forms (1.0.67): configure block, add block and
+ * section settings, in the modal dialog or the side tray.
+ *
+ * The USWDS base theme caps forms at 20rem and inputs, selects, textareas,
+ * labels, combo boxes and file inputs at 30rem. In an editor dialog that left
+ * every component's settings in a narrow strip. Here every field uses the full
+ * width of its dialog or tray. Public-site forms keep the USWDS widths.
+ */
+.meck-lb-form-full,
+.meck-lb-form-full .usa-form,
+.meck-lb-form-full .usa-form--large,
+.meck-lb-form-full .usa-input,
+.meck-lb-form-full .usa-input-group,
+.meck-lb-form-full .usa-select,
+.meck-lb-form-full .usa-textarea,
+.meck-lb-form-full .usa-label,
+.meck-lb-form-full .usa-legend,
+.meck-lb-form-full .usa-hint,
+.meck-lb-form-full .usa-range,
+.meck-lb-form-full .usa-combo-box,
+.meck-lb-form-full .usa-combo-box__input,
+.meck-lb-form-full .usa-file-input,
+.meck-lb-form-full .usa-date-picker__wrapper,
+.meck-lb-form-full .usa-fieldset,
+.meck-lb-form-full .usa-form-group,
+.meck-lb-form-full .description,
+.meck-lb-form-full details,
+.meck-lb-form-full fieldset {
+  max-width: none;
+}
+.meck-lb-form-full input[type="text"],
+.meck-lb-form-full input[type="url"],
+.meck-lb-form-full input[type="email"],
+.meck-lb-form-full input[type="search"],
+.meck-lb-form-full select,
+.meck-lb-form-full textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+.meck-lb-form-full input[type="text"],
+.meck-lb-form-full input[type="url"],
+.meck-lb-form-full input[type="email"],
+.meck-lb-form-full input[type="search"],
+.meck-lb-form-full textarea {
+  width: 100%;
+}

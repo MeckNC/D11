@@ -227,21 +227,22 @@ final class QuickLinksBlock extends BlockBase implements ContainerFactoryPluginI
       $row['label'] = [
         '#type' => 'textfield',
         '#title' => $this->t('Tile @n text', ['@n' => $n]),
-        '#title_display' => 'invisible',
+        // Shown when the tiles stack in a narrow tray (css/builder.css).
+        '#title_display' => 'before',
         '#default_value' => $tile['label'],
         '#size' => 24,
         '#maxlength' => QuickLinksData::LABEL_MAX,
       ];
       $row['link'] = LinkField::element([
         '#title' => $this->t('Tile @n link', ['@n' => $n]),
-        '#title_display' => 'invisible',
+        '#title_display' => 'before',
         '#size' => 28,
         '#description' => '',
       ], $tile['link']);
       $row['remove'] = [
         '#type' => 'checkbox',
         '#title' => $this->t('Remove tile @n', ['@n' => $n]),
-        '#title_display' => 'invisible',
+        '#title_display' => 'after',
       ];
       $row['weight'] = [
         '#type' => 'weight',
