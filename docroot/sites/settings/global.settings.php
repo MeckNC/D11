@@ -31,6 +31,29 @@ foreach ($additionalSettingsFiles as $settingsFile) {
   }
 }
 
+/**
+ * Shared secrets for every site in the environment.
+ *
+ * One file per environment, /mnt/files/<group>.<env>/secrets.settings.php
+ * (template: docroot/sites/default/example.secrets.settings.php), read by
+ * every site on that environment, so keys are set once, not per site. Values
+ * there win over the Keys and settings page (meck_keys).
+ *
+ * Site Factory loaded it through factory-hooks/post-settings-php/secrets.php,
+ * but MEO runs only 000-includes.php from that folder, so on MEO nothing
+ * loaded it. MECK_SECRETS_LOADED keeps it to one load where both paths run.
+ */
+$meck_secrets_group = getenv('AH_SITE_GROUP') ?: ($_ENV['AH_SITE_GROUP'] ?? '');
+$meck_secrets_env = getenv('AH_SITE_ENVIRONMENT') ?: ($_ENV['AH_SITE_ENVIRONMENT'] ?? '');
+if (!defined('MECK_SECRETS_LOADED') && $meck_secrets_group !== '' && $meck_secrets_env !== '') {
+  $meck_secrets_file = sprintf('/mnt/files/%s.%s/secrets.settings.php', $meck_secrets_group, $meck_secrets_env);
+  if (is_readable($meck_secrets_file)) {
+    define('MECK_SECRETS_LOADED', TRUE);
+    // phpcs:ignore
+    require $meck_secrets_file;
+  }
+}
+
 if (Environment::isProdEnv()) {
   $config['google_tag.container.mecklenburg_county_d9']['include_environment'] = TRUE;
   $config['google_tag.container.mecklenburg_county_d9']['environment_id'] = 'env-2';

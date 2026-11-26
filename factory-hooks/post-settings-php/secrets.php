@@ -8,6 +8,8 @@
  */
 $secrets_file = sprintf('/mnt/files/%s.%s/secrets.settings.php', $_ENV['AH_SITE_GROUP'],$_ENV['AH_SITE_ENVIRONMENT']);
 
-if (file_exists($secrets_file)) {
+// global.settings.php loads the same file on MEO; load it only once.
+if (!defined('MECK_SECRETS_LOADED') && file_exists($secrets_file)) {
+  define('MECK_SECRETS_LOADED', TRUE);
   require $secrets_file;
 }
