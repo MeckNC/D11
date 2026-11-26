@@ -462,6 +462,21 @@ $parse = static function (string $html, array $local) use ($clean, $text, $hasCl
           $flush();
         }
         $items = $b->nodeName === 'li' ? [$b] : iterator_to_array($xp->query(".//li[contains(@class,'meckco-card')]", $b));
+        if ($b->nodeName !== 'li') {
+          // Text and images around the cards (a heading, intro or picture).
+          $rest = $b->cloneNode(TRUE);
+          $rxp = new \DOMXPath($b->ownerDocument);
+          foreach (iterator_to_array($rxp->query(".//li[contains(@class,'meckco-card')]", $rest)) as $li) {
+            $li->parentNode->removeChild($li);
+          }
+          $rest_html = $clean($rest, $local);
+          if (trim(strip_tags($rest_html, '<img>')) !== '') {
+            $h = $rxp->query('.//h1|.//h2|.//h3|.//h4', $rest)->item(0);
+            $label = $label ?: ($h ? mb_substr($text($h), 0, 80) : 'Intro');
+            $buffer .= $rest_html;
+            $flush();
+          }
+        }
         array_push($cards, ...$items);
         continue;
       }
