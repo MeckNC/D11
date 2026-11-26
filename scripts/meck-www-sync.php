@@ -715,7 +715,7 @@ $parse = static function (string $html, array $local, string $page_title = '') u
             $container = $p;
           }
         }
-        $key = spl_object_id($container);
+        $key = (string) $container->getNodePath();
         if (isset($services_done[$key])) {
           // Already built with an earlier group of the same listing.
           if ($services_done[$key]) {
