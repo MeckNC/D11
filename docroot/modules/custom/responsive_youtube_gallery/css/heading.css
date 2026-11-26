@@ -1,0 +1,23 @@
+/* 1.6.4: the block heading ("Videos") gets the homepage section heading look
+   (as Icon cards, Tabs and Quick links): teal, with a short Light Orange
+   Darker bar under it. A heading with a highlight color keeps its own bar
+   beside it instead. */
+.responsive-youtube-gallery-title {
+  margin: 0 0 1.25rem;
+  color: var(--meck-county-2020-teal, #00768a);
+  font-weight: 700;
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+  line-height: 1.25;
+}
+.responsive-youtube-gallery-title:not(.meckco-highlight)::after {
+  content: "";
+  display: block;
+  width: 4.5rem;
+  height: 6px;
+  margin-top: 0.625rem;
+  border-radius: 3px;
+  background: var(--meck-park-and-rec-light-orange-darker, #bf472d);
+}
+@media (forced-colors: active) {
+  .responsive-youtube-gallery-title:not(.meckco-highlight)::after { background: CanvasText; }
+}
