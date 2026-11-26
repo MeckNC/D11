@@ -22,10 +22,11 @@
  *     gradient title band   -> the page title color field
  *     text, headings, lists -> Meck Text
  *     button-only blocks    -> Meck Button blocks (buttons in text: Meck Buttons)
- *     image and text        -> two columns: image | text with a Meck Button;
- *                              two or more in a row -> one Image Text Card
- *                              block (image: the same DAM asset, found by its
- *                              Widen ID; title, text and a Meck Button)
+ *     image and text        -> one Image Text block per run of them (image
+ *                              left or right: the same DAM asset, found by
+ *                              its Widen ID; heading with its accent color,
+ *                              text, up to two Meck Buttons); without the
+ *                              Image Text module, two columns as before
  *     text banner           -> Meck Text on a colored band
  *     hero with text box    -> Gradient Hero (the page's main image)
  *     services listings     -> a Card container with Meck Services Cards,
@@ -913,14 +914,32 @@ $parse = static function (string $html, array $local, string $page_title = '') u
         $text_html = $content ? $clean($content, $local) : '';
         $a = $img_html !== '' ? $meckText($img_html, 'Image', $left ? 'column_one' : 'column_two') : NULL;
         $b = $meckText($text_html, $heading ? $text($heading) : 'Text', $left ? 'column_two' : 'column_one');
+        // Column split (www variant-A_B: image share of 12 columns), and
+        // www button classes as Meck Button styles.
+        $split = '50';
+        if (($v = $classMatch($unit, '/^image-text--variant-(\d+_\d+)$/')) !== NULL) {
+          [$ca, $cb] = array_map('intval', explode('_', $v));
+          $share = ($left ? $ca : $cb) / max(1, $ca + $cb) * 100;
+          $split = $share < 45 ? '40' : ($share > 55 ? '60' : '50');
+        }
+        $btn_style = static function (\DOMElement $a): string {
+          $c = ' ' . $a->getAttribute('class') . ' ';
+          if (str_contains($c, 'outline') || str_contains($c, '--white')) {
+            return 'white:red';
+          }
+          return str_contains($c, '--secondary') ? 'solid:red' : 'solid:blue';
+        };
         $two = $section('meck_two_column', array_filter([$a, $b]), $band_bg, $outer, 'md', $left ? '33/67' : '67/33');
         // The same content as an Image Text Card, used when two or more image
         // and text sections come in a row.
-        $button = $content ? $xp->query(".//a[@href][contains(@class,'button') or contains(@class,'btn')]", $content)->item(0) : NULL;
+        // Up to two buttons (www's image and text sections allow two).
+        $buttons = $content ? array_slice(iterator_to_array($xp->query(".//a[@href][contains(@class,'button') or contains(@class,'btn')]", $content)), 0, 2) : [];
+        $button = $buttons[0] ?? NULL;
+        $button2 = $buttons[1] ?? NULL;
         $paras = [];
         if ($content) {
           foreach ($xp->query('.//p', $content) as $p) {
-            if ($button && ($p->contains($button))) {
+            if (($button && $p->contains($button)) || ($button2 && $p->contains($button2))) {
               continue;
             }
             if (($t = $text($p)) !== '') {
@@ -934,6 +953,13 @@ $parse = static function (string $html, array $local, string $page_title = '') u
           'text' => implode("\n\n", $paras),
           'link' => $button instanceof \DOMElement ? $abs($button->getAttribute('href'), $local) : '',
           'action' => $button instanceof \DOMElement ? $text($button) : '',
+          'link2' => $button2 instanceof \DOMElement ? $abs($button2->getAttribute('href'), $local) : '',
+          'action2' => $button2 instanceof \DOMElement ? $text($button2) : '',
+          'style' => $button instanceof \DOMElement ? $btn_style($button) : '',
+          'style2' => $button2 instanceof \DOMElement ? $btn_style($button2) : '',
+          'side' => $left ? 'left' : 'right',
+          'accent' => $heading instanceof \DOMElement ? ($colors[preg_replace('/^(?:primary|secondary)-color-/', '', (string) $classMatch($heading, '/^((?:primary|secondary)-color-[a-z-]+)$/'))] ?? '') : '',
+          'split' => $split,
         ]);
         $sections[] = $two;
         continue;
@@ -1020,12 +1046,45 @@ $parse = static function (string $html, array $local, string $page_title = '') u
       }
     }
   }
-  // Two or more image and text sections in a row: one Image Text Card block.
+  // Image and text sections in a row: one Image Text block (or, without
+  // that module, two or more as an Image Text Card block).
+  $has_image_text = \Drupal::service('plugin.manager.block')->hasDefinition('meck_image_text');
   $has_cards = \Drupal::service('plugin.manager.block')->hasDefinition('meck_image_text_card');
   $grouped = [];
   $run = [];
-  $flush_run = function () use (&$run, &$grouped, $has_cards, $dam_widen, $component, $uuid) {
-    if (count($run) >= 2 && $has_cards) {
+  $flush_run = function () use (&$run, &$grouped, $has_image_text, $has_cards, $dam_widen, $component, $uuid, $section) {
+    if ($run && $has_image_text) {
+      $items = [];
+      $splits = [];
+      foreach ($run as $s) {
+        $c = $s->getThirdPartySetting('meck_www_sync', 'card');
+        $splits[] = $c['split'] ?? '50';
+        $items[] = [
+          'media_uuid' => $c['img'] !== '' ? ((string) $dam_widen($c['img'])) : '',
+          'side' => $c['side'] ?? 'left',
+          'title' => $c['title'],
+          'accent' => $c['accent'] ?? '',
+          'text' => $c['text'],
+          'link' => $c['link'],
+          'action_text' => $c['action'],
+          'action_style' => ($c['style'] ?? '') ?: 'solid:red',
+          'link2' => $c['link2'] ?? '',
+          'action_text2' => $c['action2'] ?? '',
+          'action_style2' => ($c['style2'] ?? '') ?: 'solid:red',
+        ];
+      }
+      // The most common split of the run.
+      $counts = array_count_values($splits);
+      arsort($counts);
+      $grouped[] = $section('meck_one_column', [$component('meck_image_text', $items[0]['title'] ?: 'Image text', ['data' => [
+        'heading' => '',
+        'heading_level' => '2',
+        'item_level' => '2',
+        'split' => (string) array_key_first($counts),
+        'items' => $items,
+      ]])], '', 'sm', 'remove');
+    }
+    elseif (count($run) >= 2 && $has_cards) {
       $cards = [];
       foreach ($run as $s) {
         $c = $s->getThirdPartySetting('meck_www_sync', 'card');
@@ -1037,6 +1096,9 @@ $parse = static function (string $html, array $local, string $page_title = '') u
           'link' => $c['link'],
           'action_text' => $c['action'] !== '' ? $c['action'] : 'Learn More',
           'action_style' => $c['action'] !== '' ? 'solid:orange' : 'link',
+          'link2' => $c['link2'] ?? '',
+          'action_text2' => $c['action2'] ?? '',
+          'action_style2' => 'white:orange',
         ];
       }
       $columns = count($cards) >= 3 ? '3' : '2';
