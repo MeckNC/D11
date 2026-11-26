@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0 (Nov. 26, 2026)
+
+- New **Meck Button** block (Mecklenburg Components): one or two buttons, each with its own text, link and an approved style (Solid or White in the Meck Buttons tones), aligned left or center. Links use the shared page autocomplete; outside links open in a new tab and say so to screen readers.
+- Now requires meck_component_base (the shared link field).
+
 ## 1.3.0
 
 - The button styles load on every page (`hook_page_attachments()`), because component buttons are now Meck Buttons (meck_component_base 1.6.0).

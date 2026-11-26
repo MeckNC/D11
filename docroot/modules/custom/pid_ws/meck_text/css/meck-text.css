@@ -163,8 +163,9 @@
 .meck-text li > :is(ul, ol) { margin-block: 0.375em 0; }
 .meck-text li::marker { color: currentColor; }
 
-/* Links: always underlined (the link blue is not 3:1 against the text). */
-.meck-text a {
+/* Links: always underlined (the link blue is not 3:1 against the text).
+   Meck Buttons keep their own look (meck_buttons). */
+.meck-text a:not(.meck-button) {
   color: var(--meck-text-c-link);
   font-weight: var(--meck-type-link-weight, inherit);
   text-decoration-line: underline;
@@ -172,16 +173,16 @@
   text-underline-offset: 0.15em;
   scroll-margin-block: 9rem 10rem;
 }
-.meck-text a:visited { color: var(--meck-text-c-visited); }
-.meck-text a:hover,
-.meck-text a:active {
+.meck-text a:not(.meck-button):visited { color: var(--meck-text-c-visited); }
+.meck-text a:not(.meck-button):hover,
+.meck-text a:not(.meck-button):active {
   color: var(--meck-text-c-hover);
   text-decoration-line: underline;
   text-decoration-thickness: 3px;
 }
-.meck-text a:focus { outline: 3px solid var(--meck-text-c-focus); outline-offset: 2px; }
-.meck-text a:focus:not(:focus-visible) { outline: none; }
-.meck-text a:focus-visible {
+.meck-text a:not(.meck-button):focus { outline: 3px solid var(--meck-text-c-focus); outline-offset: 2px; }
+.meck-text a:not(.meck-button):focus:not(:focus-visible) { outline: none; }
+.meck-text a:not(.meck-button):focus-visible {
   outline: 3px solid var(--meck-text-c-focus);
   outline-offset: 2px;
   text-decoration-thickness: 3px;
@@ -264,9 +265,9 @@
 @media (forced-colors: active) {
   .meck-text,
   .meck-text :is(h2, h3, h4, h5, h6, p, ul, ol, li, blockquote, table, caption, th, td) { color: CanvasText; }
-  .meck-text a { color: LinkText; }
-  .meck-text a:visited { color: VisitedText; }
-  .meck-text a:focus-visible,
+  .meck-text a:not(.meck-button) { color: LinkText; }
+  .meck-text a:not(.meck-button):visited { color: VisitedText; }
+  .meck-text a:not(.meck-button):focus-visible,
   .meck-text__table[tabindex]:focus-visible { outline: 3px solid Highlight; }
   .meck-text--has-bg { background: Canvas; border: 1px solid CanvasText; }
   .meck-text blockquote { border-inline-start-color: CanvasText; }

@@ -20,7 +20,8 @@
  * - The rendered page: its Layout Builder sections (the JSON:API leaves the
  *   layout out), rebuilt with Meck components:
  *     gradient title band   -> the page title color field
- *     text, headings, lists -> Meck Text (buttons become Meck Buttons)
+ *     text, headings, lists -> Meck Text
+ *     button-only blocks    -> Meck Button blocks (buttons in text: Meck Buttons)
  *     image and text        -> two columns: image | text with a Meck Button
  *     text banner           -> Meck Text on a colored band
  *     cards                 -> a Card container, one Meck Text per card
@@ -230,7 +231,7 @@ $component = static function (string $plugin, string $label, array $config, stri
   return new SectionComponent($uuid->generate(), $region, [
     'id' => $plugin,
     'label' => mb_substr($label, 0, 120) ?: $plugin,
-    'provider' => $plugin,
+    'provider' => ['meck_button_block' => 'meck_buttons'][$plugin] ?? $plugin,
     'label_display' => '0',
   ] + $config);
 };
@@ -324,7 +325,7 @@ $section = static function (string $layout, array $components, string $bg = '', 
 
 // ------------------------------------------------------- Layout parser.
 // Turns one live page into Meck sections. Returns [sections, title color, notes].
-$parse = static function (string $html, array $local) use ($clean, $text, $hasClass, $classMatch, $colors, $meckText, $quickLinks, $cardHtml, $cardSection, $youtube, $section, $abs): array {
+$parse = static function (string $html, array $local) use ($component, $clean, $text, $hasClass, $classMatch, $colors, $meckText, $quickLinks, $cardHtml, $cardSection, $youtube, $section, $abs): array {
   $dom = new \DOMDocument();
   libxml_use_internal_errors(TRUE);
   $dom->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_NOERROR | LIBXML_NOWARNING);
@@ -386,7 +387,7 @@ $parse = static function (string $html, array $local) use ($clean, $text, $hasCl
   };
 
   // Builds Meck components from a list of live blocks (one region).
-  $build_blocks = function (array $blocks, string $region = 'column_one', bool $sections_ok = TRUE) use (&$notes, $clean, $text, $hasClass, $xp, $local, $abs, $meckText, $quickLinks, $cardHtml, $cardSection, $youtube): array {
+  $build_blocks = function (array $blocks, string $region = 'column_one', bool $sections_ok = TRUE) use ($component, &$notes, $clean, $text, $hasClass, $xp, $local, $abs, $meckText, $quickLinks, $cardHtml, $cardSection, $youtube): array {
     $out = [];
     $buffer = '';
     $label = '';
@@ -512,6 +513,30 @@ $parse = static function (string $html, array $local) use ($clean, $text, $hasCl
           $out[] = $youtube('https://www.youtube.com/watch?v=' . $m[1], (string) $iframe->getAttribute('title'));
         }
         continue;
+      }
+      // A block that is only buttons becomes a Meck Button block.
+      $btns = iterator_to_array($xp->query(".//a[@href][contains(@class,'button') or contains(@class,'btn')]", $b));
+      if ($btns) {
+        $rest = $text($b);
+        foreach ($btns as $a) {
+          $rest = trim(str_replace($text($a), '', $rest));
+        }
+        if ($rest === '') {
+          $flush();
+          foreach (array_chunk($btns, 2) as $pair) {
+            $buttons = [];
+            foreach ($pair as $a) {
+              $buttons[] = [
+                'text' => mb_substr($text($a), 0, 60),
+                'link' => $abs($a->getAttribute('href'), $local),
+                'style' => str_contains((string) $a->getAttribute('class'), 'outline') ? 'white' : 'solid',
+                'tone' => 'orange',
+              ];
+            }
+            $out[] = $component('meck_button_block', $buttons[0]['text'], ['buttons' => $buttons, 'align' => 'left'], $region);
+          }
+          continue;
+        }
       }
       // Anything else is text.
       if ($label === '') {

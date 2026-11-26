@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3 – Nov. 26, 2026
+
+- Meck Buttons inside text keep their own look: the text link styles (underline, link colors, focus ring) no longer apply to `.meck-button` links.
+
 ## 1.1.2 – Nov. 26, 2026
 
 - Text that holds only a script (such as a County sign-up form embed in Full
