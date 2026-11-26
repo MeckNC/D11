@@ -42,6 +42,9 @@ class GradientHeroBlock extends BlockBase {
     return [
       'media_uuid' => '',
       'title' => '',
+      // 1.2.0: the heading level. The page title is the page's h1, so the
+      // hero heading is H2 by default (H2-H6, selectable).
+      'heading_level' => '2',
       'summary' => '',
       'button_uri' => '',
       'button_label' => '',
@@ -113,10 +116,16 @@ class GradientHeroBlock extends BlockBase {
     $form['title'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Title'),
-      '#description' => $this->t("The page's main heading (h1). Remove any other page title block from this layout."),
+      '#description' => $this->t('The hero heading. The page title still shows above the layout, unless Hide page title is ticked on the page.'),
       '#default_value' => $this->configuration['title'],
       '#maxlength' => 255,
       '#required' => TRUE,
+    ];
+    $form['heading_level'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Heading level'),
+      '#options' => array_combine(['2', '3', '4', '5', '6'], ['H2', 'H3', 'H4', 'H5', 'H6']),
+      '#default_value' => static::headingLevel($this->configuration['heading_level'] ?? '2'),
     ];
     $form['summary'] = [
       '#type' => 'textarea',
@@ -230,6 +239,7 @@ class GradientHeroBlock extends BlockBase {
     $media = GradientHeroMedia::loadMedia(static::submittedMediaId($form_state->getValue('image')));
     $this->configuration['media_uuid'] = $media ? (string) $media->uuid() : '';
     $this->configuration['title'] = trim((string) $form_state->getValue('title'));
+    $this->configuration['heading_level'] = static::headingLevel($form_state->getValue('heading_level'));
     $this->configuration['summary'] = trim((string) $form_state->getValue('summary'));
     $uri = trim((string) $form_state->getValue('button_url'));
     $this->configuration['button_uri'] = $uri;
@@ -262,10 +272,20 @@ class GradientHeroBlock extends BlockBase {
       '#gradient' => $gradient['id'],
       '#side' => $side,
       '#gradient_style' => $gradient['style'],
+      '#heading_level' => static::headingLevel($this->configuration['heading_level'] ?? '2'),
       '#heading_id' => Html::getClass('meck-gradient-hero-' . substr(hash('sha256', $title . "\n" . $this->configuration['media_uuid']), 0, 10)),
     ];
     $metadata->applyTo($build);
     return $build;
+  }
+
+  /**
+   * A heading level '2'-'6' ('2' for anything else, and for blocks saved
+   * before 1.2.0, whose heading was the page h1).
+   */
+  public static function headingLevel(mixed $value): string {
+    $value = is_scalar($value) ? ltrim(strtolower((string) $value), 'h') : '';
+    return preg_match('/^[2-6]$/', $value) ? $value : '2';
   }
 
   /**
