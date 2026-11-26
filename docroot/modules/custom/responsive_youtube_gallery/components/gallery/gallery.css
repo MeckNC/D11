@@ -601,3 +601,4 @@ html.ryg-scroll-lock { overflow: hidden; }
   .ryg .ryg__tag { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
   .ryg .ryg__tag::before { background: CanvasText; }
 }
+

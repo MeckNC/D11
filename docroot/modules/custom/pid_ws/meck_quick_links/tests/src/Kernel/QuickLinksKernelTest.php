@@ -59,7 +59,7 @@ class QuickLinksKernelTest extends KernelTestBase {
     $this->assertTrue(\Drupal::moduleHandler()->moduleExists('meck_colors'));
     $this->assertTrue(\Drupal::moduleHandler()->moduleExists('meck_component_base'));
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('meck_quick_links');
-    $this->assertSame('1.0.0', $info['version']);
+    $this->assertSame('1.0.1', $info['version']);
     $this->assertContains('meck_colors:meck_colors (>=1.0.2)', $info['dependencies']);
     $this->assertContains('meck_component_base:meck_component_base (>=1.4.2)', $info['dependencies']);
     $palette = \Drupal::service('meck_colors.palette');

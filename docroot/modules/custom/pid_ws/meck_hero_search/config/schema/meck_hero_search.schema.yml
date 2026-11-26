@@ -40,6 +40,7 @@ block.settings.meck_hero_search:
         wave_start: { type: string, label: 'Wave color (palette ref)' }
         wave_end: { type: string, label: 'Wave fade color (palette ref)' }
         wave_base: { type: string, label: 'Color under the wave (palette ref)' }
+        accent_color: { type: string, label: 'Photo design accent bar under the heading (palette ref)' }
         bg_color: { type: string, label: 'Classic background (palette ref, empty = warm neutral)' }
         pill_color: { type: string, label: 'Pill color (palette ref)' }
         button_color: { type: string, label: 'Search button color (palette ref)' }
