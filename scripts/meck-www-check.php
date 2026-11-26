@@ -21,7 +21,7 @@ $www = 'https://www.mecknc.gov';
 $self = rtrim(getenv('MECK_CHECK_BASE') ?: \Drupal::request()->getSchemeAndHttpHost(), '/');
 $http = \Drupal::httpClient();
 
-$paths = \Drupal::database()->query("SELECT a.alias FROM {path_alias} a JOIN {node_revision} r ON a.path = CONCAT('/node/', r.nid) WHERE r.revision_log_message LIKE 'Built from www.mecknc.gov%' GROUP BY a.alias ORDER BY a.alias")->fetchCol();
+$paths = \Drupal::database()->query("SELECT a.alias FROM {path_alias} a JOIN {node_revision} r ON a.path = CONCAT('/node/', r.nid) WHERE r.revision_log LIKE 'Built from www.mecknc.gov%' GROUP BY a.alias ORDER BY a.alias")->fetchCol();
 
 $norm = static fn(string $s): string => trim(preg_replace('/[^a-z0-9]+/', ' ', mb_strtolower(html_entity_decode($s, ENT_QUOTES | ENT_HTML5))));
 $main = static function (string $html): ?\DOMXPath {
