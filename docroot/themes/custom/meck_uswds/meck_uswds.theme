@@ -987,6 +987,12 @@ function meck_uswds_preprocess_form(array &$variables): void {
         ['usa-form', 'uswds-form-full', 'uswds-form-entity']
       ));
     }
+    // Every field uses the full width of the dialog or tray too (not the
+    // main layout form, which wraps the page preview).
+    if (!$is_layout_builder) {
+      $variables['attributes']['class'][] = 'meck-lb-form-full';
+      $variables['#attached']['library'][] = 'meck_uswds/layout-builder-dialog-forms';
+    }
   }
   if (!$is_layout_builder) {
     return;
