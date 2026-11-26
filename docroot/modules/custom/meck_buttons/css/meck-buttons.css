@@ -59,6 +59,10 @@
   font-weight: 600;
   line-height: 1;
   appearance: none;
+  /* 1.2.0: a word space between flex children. The external-link script
+     wraps a link's last word in its own span (.meck-ext-nobreak), and flex
+     layout drops the space before it ("Agendas andminutes"). */
+  column-gap: 0.3em;
 }
 
 .meck-button--green {
