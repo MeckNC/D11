@@ -61,7 +61,7 @@ Config Ignore (with export filtering) keeps these out of `config/default`: `acqu
 
 ## Secrets to set per environment
 
-Set these in the Acquia environment (for example a `secrets.settings.php` in the environment's `/mnt/files/` folder, or the admin UI). Do not commit them.
+Set these once per environment in `/mnt/files/<group>.<env>/secrets.settings.php` (template: `docroot/sites/default/example.secrets.settings.php`). Every site on the environment reads that one file (`docroot/sites/settings/global.settings.php`), and its values win over each site's Keys and settings page. Do not commit them.
 
 - SearchStax: the `key_value` of keys `searchstax_solr_connector_credentials` and `searchstax_analytics_credentials`, and `backend_config.connector_config.update_token` on `search_api.server.searchstax_studio_stage_server`. They are blank in this copy.
 - Acquia Connector, Acquia Content Hub, OAuth and miniOrange SSO settings (kept out of git by Config Ignore).
