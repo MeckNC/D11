@@ -446,7 +446,7 @@ $cardData = static function (\DOMElement $li, array $local) use ($text, $abs, $d
       $heading_link = $heading_link ?: $abs($a->getAttribute('href'), $local);
     }
     else {
-      $button ??= [$label, $abs($a->getAttribute('href'), $local)];
+      $button ??= [$label, $abs($a->getAttribute('href'), $local), str_contains((string) $a->getAttribute('class'), 'outline')];
     }
   }
   $src = $img instanceof \DOMElement ? (string) $img->getAttribute('src') : '';
@@ -457,7 +457,7 @@ $cardData = static function (\DOMElement $li, array $local) use ($text, $abs, $d
     'text' => mb_substr($body ? $text($body) : '', 0, 400),
     'link' => $button ? $button[1] : $heading_link,
     'action_text' => $button ? mb_substr($button[0], 0, 40) : 'Learn More',
-    'action_style' => $button ? 'solid:orange' : 'link',
+    'action_style' => $button ? ($button[2] ? 'white:orange' : 'solid:orange') : 'link',
   ];
 };
 // Live cards as Image text card blocks (12 cards each); without that module,
