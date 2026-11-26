@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5
+
+- The allowed icon list comes from the **Meck regions parent site**, the same source as menus, Meck Colors, Typography, Tabs, Buttons and section spacing. The parent site publishes it; every other site follows it. Meck Tabs' allowed components follow the same parent (they use this module's source). `$settings['meck_fontawesome_source_url']` and `$settings['meck_fontawesome_role']` still win; this module's own `source_url` is only used where meck_regions is not installed.
+
 ## 1.0.4 (Nov 17, 2026)
 - Load more now announces how many icons loaded, in the same single polite
   status region as the count: "240 more icons loaded. Showing 480 of 1,895."
