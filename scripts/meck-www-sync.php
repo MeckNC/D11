@@ -1179,7 +1179,7 @@ $parse = static function (string $html, array $local, string $page_title = '') u
       // The most common split of the run.
       $counts = array_count_values($splits);
       arsort($counts);
-      $grouped[] = $section('meck_one_column', [$component('meck_image_text', $items[0]['title'] ?: 'Image text', ['data' => [
+      $grouped[] = $section('meck_one_column', [$component('meck_image_text', $items[0]['title'] ?: 'Image text (2 col)', ['data' => [
         'heading' => '',
         'heading_level' => '2',
         'item_level' => '2',

@@ -1,6 +1,6 @@
 block.settings.meck_image_text_card:
   type: block_settings
-  label: 'Image text card'
+  label: 'Image text cards'
   mapping:
     data:
       type: mapping

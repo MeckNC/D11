@@ -1,4 +1,4 @@
-name: 'Image text card'
+name: 'Image text cards'
 type: module
 description: 'Meck Image Text Card (Figma "Image Text Card"): cards with an optional tag band, an Acquia DAM image (Meck media picker), a title, short text and an action: a "Learn More >" link that makes the whole card clickable, or an approved Meck Button. 2-4 cards per row, one Meck palette color (Meck color picker) for the border, tag band and hover tint, and an optional "See More" link.'
 package: 'Mecklenburg Components'
