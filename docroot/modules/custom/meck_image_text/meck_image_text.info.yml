@@ -1,0 +1,13 @@
+name: 'Image text'
+type: module
+description: 'Meck Image Text (www "Image and text"): one block of items, each a two-column band with an Acquia DAM image (Meck media picker) on the left or right, a heading with a Meck palette accent bar, text and zero, one or two Meck Buttons. Items are added and removed in the settings form; heading levels are selectable.'
+package: 'Mecklenburg Components'
+core_version_requirement: ^10.3 || ^11
+version: '1.0.0'
+dependencies:
+  - drupal:block
+  - drupal:media
+  - meck_component_base:meck_component_base
+  - meck_buttons:meck_buttons (>=1.4.0)
+  - meck_colors:meck_colors
+  - staff_directory:staff_directory
