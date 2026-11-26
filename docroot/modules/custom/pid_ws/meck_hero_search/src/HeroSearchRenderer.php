@@ -100,12 +100,16 @@ final class HeroSearchRenderer {
         'suffix' => $link['suffix'],
       ];
     }
+    $photo = $data['design'] === 'photo';
     return [
       'id' => $id,
+      'design' => $photo ? 'photo' : 'classic',
+      'backdrop' => $photo ? static::backdrop($data, $cacheability) : NULL,
+      'wave' => $photo && $data['wave'],
       'heading' => $data['heading'],
       'heading_level' => 'h' . $data['heading_level'],
       'intro' => $data['intro'],
-      'style' => static::style($colors),
+      'style' => static::style($colors, $photo ? $data : NULL),
       'search' => [
         'action' => static::href($data['search_path']),
         'param' => $data['search_param'],
@@ -134,7 +138,7 @@ final class HeroSearchRenderer {
   /**
    * The inline style: only colors that differ from the stylesheet defaults.
    */
-  public static function style(array $colors): string {
+  public static function style(array $colors, ?array $design = NULL): string {
     $vars = [
       'bg' => ['--mhs-bg', '--mhs-text'],
       'pill' => ['--mhs-pill', '--mhs-pill-text'],
@@ -152,6 +156,10 @@ final class HeroSearchRenderer {
     ];
     $out = [];
     foreach ($vars as $key => [$fill, $text]) {
+      if ($key === 'bg' && $design !== NULL) {
+        // The photo design has no flat background; its text is white.
+        continue;
+      }
       $c = $colors[$key];
       if ($c['css'] === NULL) {
         continue;
@@ -163,7 +171,51 @@ final class HeroSearchRenderer {
         $out[] = $text . ': ' . HeroColors::textCss($c['text']);
       }
     }
+    if ($design !== NULL) {
+      // 1.6.0 photo design: tint and wave colors that differ from the CSS.
+      $names = [
+        'tint_start' => '--mhs-tint-a',
+        'tint_end' => '--mhs-tint-b',
+        'wave_start' => '--mhs-wave-a',
+        'wave_end' => '--mhs-wave-b',
+        'wave_base' => '--mhs-wave-base',
+      ];
+      foreach (HeroColors::designCss($design) as $key => $css) {
+        if ($css !== NULL && $design[$key] !== HeroColors::PHOTO_DEFAULTS[$key]) {
+          $out[] = $names[$key] . ': ' . $css;
+        }
+      }
+    }
     return implode('; ', $out);
+  }
+
+  /**
+   * Image styles of the background photo: [main, small].
+   *
+   * The Gradient hero styles (1920 and 960 wide) when this site has them,
+   * otherwise "wide" and "large".
+   */
+  public static function backdropStyles(): array {
+    $styles = \Drupal::entityTypeManager()->getStorage('image_style');
+    return [
+      $styles->load('meck_gradient_hero') ? 'meck_gradient_hero' : 'wide',
+      $styles->load('meck_gradient_hero_phone') ? 'meck_gradient_hero_phone' : 'large',
+    ];
+  }
+
+  /**
+   * The background photo props (decorative: empty alt), or NULL.
+   */
+  public static function backdrop(array $data, CacheableMetadata $cacheability): ?array {
+    if ($data['bg_media'] === '') {
+      return NULL;
+    }
+    [$main, $small] = static::backdropStyles();
+    $image = HeroSearchMedia::imageByUuid($data['bg_media'], $cacheability, $main, '', $small);
+    if ($image === NULL) {
+      return NULL;
+    }
+    return array_intersect_key($image, array_flip(['src', 'width', 'height', 'srcset'])) + ['focus' => $data['bg_focus']];
   }
 
   /**

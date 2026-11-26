@@ -9,12 +9,36 @@
  *
  * 1.4.0: data-meck-suggest only marks the input for the optional Search
  * suggest combobox script; without that script the form is unchanged.
+ *
+ * 1.6.0: design 'photo' adds a decorative backdrop (optional photo, the
+ * palette tint and the wave, all aria-hidden) and an accent bar. The
+ * heading, form, pills and card markup are the same in both designs.
  */
 #}
 {% set has_card = card is not empty %}
-<section class="meck-hero-search{{ has_card ? ' meck-hero-search--card' }}" id="{{ id }}" aria-labelledby="{{ id }}-h"{% if style %} style="{{ style }}"{% endif %} data-meck-hero-search>
+{% set photo = design == 'photo' %}
+{% set classes = [
+  'meck-hero-search',
+  has_card ? 'meck-hero-search--card',
+  photo ? 'meck-hero-search--photo' : 'meck-hero-search--classic',
+  photo and backdrop ? 'meck-hero-search--has-photo',
+  photo and wave ? 'meck-hero-search--wave',
+]|filter(c => c) %}
+<section class="{{ classes|join(' ') }}" id="{{ id }}" aria-labelledby="{{ id }}-h"{% if style %} style="{{ style }}"{% endif %} data-meck-hero-search>
+  {% if photo %}
+    <div class="meck-hero-search__backdrop" aria-hidden="true">
+      {% if backdrop %}
+        <img class="meck-hero-search__photo meck-hero-search__photo--{{ backdrop.focus }}" src="{{ backdrop.src }}" alt=""{% if backdrop.width %} width="{{ backdrop.width }}"{% endif %}{% if backdrop.height %} height="{{ backdrop.height }}"{% endif %}{% if backdrop.srcset %} srcset="{{ backdrop.srcset }}" sizes="100vw"{% endif %} fetchpriority="high" decoding="async">
+      {% endif %}
+      <span class="meck-hero-search__tint"></span>
+      {% if wave %}
+        <svg class="meck-hero-search__wave" viewBox="0 0 1600 200" preserveAspectRatio="none" focusable="false"><defs><linearGradient id="{{ id }}-wv" x1="0" x2="1" y1="0" y2="0"><stop offset="0" class="meck-hero-search__wave-a"/><stop offset="1" class="meck-hero-search__wave-b"/></linearGradient></defs><path class="meck-hero-search__wave-band" d="M0 120 C 500 215, 1100 120, 1600 0 L1600 200 L0 200 Z" fill="url(#{{ id }}-wv)"/><path class="meck-hero-search__wave-base" d="M0 165 C 550 230, 1150 150, 1600 70 L1600 200 L0 200 Z"/></svg>
+      {% endif %}
+    </div>
+  {% endif %}
   <div class="meck-hero-search__inner">
     <div class="meck-hero-search__main">
+      {% if photo %}<span class="meck-hero-search__accent" aria-hidden="true"></span>{% endif %}
       <{{ heading_level }} id="{{ id }}-h" class="meck-hero-search__heading">{{ heading }}</{{ heading_level }}>
       {% if intro %}
         <p class="meck-hero-search__intro">{{ intro }}</p>
@@ -41,7 +65,7 @@
       {% endif %}
     </div>
     {% if has_card %}
-      <article class="meck-hero-search__card" aria-labelledby="{{ id }}-c">
+      <article class="meck-hero-search__card{{ card.image ? ' meck-hero-search__card--image' }}" aria-labelledby="{{ id }}-c">
         {% if card.image %}
           <div class="meck-hero-search__card-media">
             <img class="meck-hero-search__card-img" src="{{ card.image.src }}" alt="{{ card.image.alt }}"{% if card.image.width %} width="{{ card.image.width }}"{% endif %}{% if card.image.height %} height="{{ card.image.height }}"{% endif %}{% if card.image.srcset %} srcset="{{ card.image.srcset }}" sizes="(min-width: 64em) 30rem, 100vw"{% endif %} decoding="async">
@@ -49,7 +73,7 @@
         {% endif %}
         <div class="meck-hero-search__card-body">
           {% if card.tag %}
-            <p class="meck-hero-search__tag">{{ card.tag }}</p>
+            <p class="meck-hero-search__tag">{% if photo %}<svg class="meck-hero-search__star" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>{% endif %}{{ card.tag }}</p>
           {% endif %}
           <{{ card.heading_level }} id="{{ id }}-c" class="meck-hero-search__card-heading">{{ card.heading }}</{{ card.heading_level }}>
           {% if card.body %}

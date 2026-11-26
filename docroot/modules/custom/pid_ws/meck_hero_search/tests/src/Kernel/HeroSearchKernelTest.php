@@ -48,7 +48,7 @@ class HeroSearchKernelTest extends KernelTestBase {
     $this->assertTrue(\Drupal::moduleHandler()->moduleExists('meck_component_base'));
     $this->assertTrue(\Drupal::moduleHandler()->moduleExists('meck_keys'));
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('meck_hero_search');
-    $this->assertSame('1.5.1', $info['version']);
+    $this->assertSame('1.6.0', $info['version']);
     $this->assertContains('meck_keys:meck_keys (>=1.0.0)', $info['dependencies']);
     $this->assertContains('meck_colors:meck_colors (>=1.0.2)', $info['dependencies']);
     $this->assertContains('meck_component_base:meck_component_base (>=1.5.7)', $info['dependencies']);
@@ -103,7 +103,7 @@ class HeroSearchKernelTest extends KernelTestBase {
     // No pills: no nav at all.
     $this->assertStringNotContainsString('<nav', $this->renderHero([]));
     // A palette pick prints its token.
-    $html = $this->renderHero(['bg_color' => 'county_2027/county_dark_blue', 'button_color' => 'county_2020/white']);
+    $html = $this->renderHero(['design' => 'classic', 'bg_color' => 'county_2027/county_dark_blue', 'button_color' => 'county_2020/white']);
     $this->assertStringContainsString('--mhs-bg: var(--meck-county-2027-county-dark-blue, #213f7d)', $html);
     $this->assertStringContainsString('--mhs-text: var(--meck-county-2020-white, #ffffff)', $html);
     $this->assertStringContainsString('--mhs-btn-text: var(--meck-county-2020-black, #333333)', $html);
@@ -158,6 +158,93 @@ class HeroSearchKernelTest extends KernelTestBase {
     $this->assertStringContainsString('--mhs-cbtn: var(--meck-county-2020-teal, #00768a)', $html);
     // Card on but no heading: not shown.
     $this->assertStringNotContainsString('meck-hero-search__card"', $this->renderHero(['card_enabled' => TRUE]));
+  }
+
+  /**
+   * 1.6.0 photo design: backdrop, tint, wave and accent; classic has none.
+   */
+  public function testPhotoDesign(): void {
+    $pills = [['label' => 'Pay taxes', 'type' => 'term', 'term' => 'pay taxes']];
+    $html = $this->renderHero(['pills' => $pills]);
+    $this->assertStringContainsString('meck-hero-search--photo', $html, 'new blocks use the photo design');
+    $this->assertStringContainsString('<div class="meck-hero-search__backdrop" aria-hidden="true">', $html);
+    $this->assertStringContainsString('meck-hero-search__tint', $html);
+    $this->assertMatchesRegularExpression('#<svg class="meck-hero-search__wave"[^>]*>.*fill="url\(\#meck-hero-search-[0-9a-f]{8}-wv\)"#s', $html);
+    $this->assertStringContainsString('meck-hero-search__accent', $html);
+    $this->assertStringNotContainsString('<img', $html, 'no photo picked: tint only');
+    $this->assertStringNotContainsString('style="', $html, 'default photo colors print no inline style');
+    // The search, label and pills are the same markup as the classic design.
+    $this->assertMatchesRegularExpression('#<label class="meck-hero-search__label" for="[^"]+-q">Search mecknc.gov</label>#', $html);
+    $this->assertStringContainsString('href="/search?keyword=pay%20taxes"', $html);
+    // Picked tint and wave colors print their palette tokens.
+    $html = $this->renderHero([
+      'tint_start' => 'county_2027/midnight_navy',
+      'tint_end' => 'county_2027/purple',
+      'wave_start' => 'county_2020/teal',
+      'wave_end' => 'county_2020/blue',
+      'wave_base' => 'county_2020/overlay_gray',
+      'bg_color' => 'county_2020/teal',
+    ]);
+    $this->assertStringContainsString('--mhs-tint-a: var(--meck-county-2027-midnight-navy, #0f1b33)', $html);
+    $this->assertStringContainsString('--mhs-tint-b: var(--meck-county-2027-purple, #3b1d6c)', $html);
+    $this->assertStringContainsString('--mhs-wave-a: var(--meck-county-2020-teal, #00768a)', $html);
+    $this->assertStringContainsString('--mhs-wave-b: var(--meck-county-2020-blue, #5aa3d2)', $html);
+    $this->assertStringContainsString('--mhs-wave-base: var(--meck-county-2020-overlay-gray, #f5f5f6)', $html);
+    $this->assertStringNotContainsString('--mhs-bg', $html, 'the classic background is not used');
+    // Wave off.
+    $html = $this->renderHero(['wave' => FALSE]);
+    $this->assertStringNotContainsString('meck-hero-search__wave', $html);
+    $this->assertStringNotContainsString('meck-hero-search--wave', $html);
+    // A photo that no longer exists: left out, the tint stays.
+    $html = $this->renderHero(['bg_media' => '00000000-0000-4000-8000-000000000000']);
+    $this->assertStringNotContainsString('<img', $html);
+    $this->assertStringContainsString('meck-hero-search__tint', $html);
+    // Classic: none of it.
+    $html = $this->renderHero(['design' => 'classic', 'pills' => $pills]);
+    $this->assertStringContainsString('meck-hero-search--classic', $html);
+    $this->assertStringNotContainsString('backdrop', $html);
+    $this->assertStringNotContainsString('accent', $html);
+    // Feature card in the photo design: star on the tag.
+    $html = $this->renderHero(['card_enabled' => TRUE, 'card_heading' => 'HOMES: Apply by Nov. 20']);
+    $this->assertMatchesRegularExpression('#<p class="meck-hero-search__tag"><svg class="meck-hero-search__star"[^>]*aria-hidden="true"#', $html);
+    $this->assertStringContainsString('Featured story</p>', $html);
+  }
+
+  /**
+   * Update 10005: blocks saved before 1.6.0 keep the classic design.
+   */
+  public function testUpdateKeepsExistingClassic(): void {
+    \Drupal::service('module_installer')->install(['block']);
+    \Drupal::service('theme_installer')->install(['stark']);
+    // A placed block as 1.5 saved it (no design key), written raw.
+    \Drupal::configFactory()->getEditable('block.block.hero_old')->setData([
+      'langcode' => 'en',
+      'status' => TRUE,
+      'dependencies' => ['module' => ['meck_hero_search']],
+      'id' => 'hero_old',
+      'theme' => 'stark',
+      'region' => 'content',
+      'weight' => 0,
+      'provider' => NULL,
+      'plugin' => 'meck_hero_search',
+      'settings' => [
+        'id' => 'meck_hero_search',
+        'label' => 'Hero',
+        'label_display' => '0',
+        'provider' => 'meck_hero_search',
+        'data' => ['heading' => 'Old hero', 'bg_color' => ''],
+      ],
+      'visibility' => [],
+    ])->save();
+    \Drupal::moduleHandler()->loadInclude('meck_hero_search', 'install');
+    $message = meck_hero_search_update_10005();
+    $this->assertStringContainsString('1 existing block', $message);
+    \Drupal::service('config.factory')->reset();
+    $data = \Drupal::config('block.block.hero_old')->get('settings.data');
+    $this->assertSame('classic', $data['design']);
+    $this->assertSame('Old hero', $data['heading']);
+    // Running it again changes nothing.
+    $this->assertStringContainsString('0 existing block', meck_hero_search_update_10005());
   }
 
 }
