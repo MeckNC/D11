@@ -1,0 +1,748 @@
+<?php
+
+/**
+ * @file
+ * Builds (or refreshes) www.mecknc.gov's content on this site with Meck components.
+ *
+ * Usage:
+ *   drush php:script scripts/meck-www-sync.php
+ *   drush php:script scripts/meck-www-sync.php -- --only=/About --dry-run
+ *
+ * Options:
+ *   --dry-run   Print what each page would become; save nothing.
+ *   --only=     One live path (for example /About); repeatable as a comma list.
+ *   --draft     Save as draft revisions instead of published.
+ *
+ * Two public sources, read-only:
+ * - JSON:API (https://www.mecknc.gov/jsonapi): titles, URL aliases,
+ *   summaries, the main image (matched to the same Acquia DAM asset), terms,
+ *   and the facility and news fields.
+ * - The rendered page: its Layout Builder sections (the JSON:API leaves the
+ *   layout out), rebuilt with Meck components:
+ *     gradient title band   -> the page title color field
+ *     text, headings, lists -> Meck Text (buttons become Meck Buttons)
+ *     image and text        -> two columns: image | text with a Meck Button
+ *     text banner           -> Meck Text on a colored band
+ *     cards                 -> CTA cards
+ *     quick-link buttons    -> Quick links
+ *     department listings   -> Quick links (a snapshot of the live items)
+ *     YouTube video         -> YouTube
+ *     embedded scripts      -> reported, to place by hand
+ *
+ * Re-running updates the same nodes (matched by URL alias); nothing is
+ * duplicated. The homepage, test pages and the 404 page are skipped.
+ */
+
+use Drupal\Component\Uuid\Php as Uuid;
+use Drupal\layout_builder\Section;
+use Drupal\layout_builder\SectionComponent;
+use Drupal\media\Entity\Media;
+use Drupal\meck_cta\CtaData;
+use Drupal\meck_quick_links\QuickLinksData;
+use Drupal\node\Entity\Node;
+use Drupal\taxonomy\Entity\Term;
+
+$args = (array) ($extra ?? []);
+$dry = in_array('--dry-run', $args, TRUE);
+$draft = in_array('--draft', $args, TRUE);
+$only = [];
+foreach ($args as $a) {
+  if (str_starts_with($a, '--only=')) {
+    $only = array_filter(array_map(fn($p) => '/' . trim($p, " /"), explode(',', substr($a, 7))));
+  }
+}
+
+const WWW = 'https://www.mecknc.gov';
+$types = [
+  'page' => 'meck_page',
+  'service' => 'meck_service',
+  'global' => 'meck_global',
+  'facility' => 'meck_facility',
+  'news' => 'meck_news',
+];
+$skip_paths = ['/Home', '/home', '/404', '/personalization-test-page'];
+$skip_titles = ['Test Page', 'Personalization Test Page', 'Personalize Campaign Test'];
+// Title band and section colors on www => Meck palette refs.
+$colors = [
+  'purple' => 'county_2020/purple',
+  'blue' => 'county_2020/blue',
+  'red' => 'county_2020/poppy_red_adjusted',
+  'poppy-red' => 'county_2020/poppy_red_adjusted',
+  'poppy-red-adjusted' => 'county_2020/poppy_red_adjusted',
+  'teal' => 'county_2020/teal',
+  'gold' => 'county_2020/gold',
+  'green' => 'county_2020/green',
+  'logo-blue' => 'county_2020/logo_blue',
+  'overlay-gray' => 'county_2020/overlay_gray',
+  'white' => '',
+  'none' => '',
+];
+
+$uuid = new Uuid();
+$etm = \Drupal::entityTypeManager();
+$http = \Drupal::httpClient();
+$report = [];
+
+// ---------------------------------------------------------------- Helpers.
+$get = static function (string $url) use ($http): string {
+  return (string) $http->get($url, ['timeout' => 60, 'headers' => ['Accept' => '*/*']])->getBody();
+};
+$jsonapi = static function (string $path) use ($get): array {
+  $out = ['data' => [], 'included' => []];
+  $url = WWW . $path;
+  while ($url) {
+    $r = json_decode($get($url), TRUE) ?: [];
+    $out['data'] = array_merge($out['data'], $r['data'] ?? []);
+    $out['included'] = array_merge($out['included'], $r['included'] ?? []);
+    $url = $r['links']['next']['href'] ?? '';
+  }
+  return $out;
+};
+$abs = static function (string $href, array $local) : string {
+  $href = trim($href);
+  if ($href === '' || preg_match('~^(https?:|mailto:|tel:|#)~i', $href)) {
+    return $href;
+  }
+  if (str_starts_with($href, '//')) {
+    return 'https:' . $href;
+  }
+  if (str_starts_with($href, '/')) {
+    $path = strtok($href, '?#');
+    // Pages this script builds keep their local path; others point at www.
+    return in_array(strtolower($path), $local, TRUE) ? $href : WWW . $href;
+  }
+  return $href;
+};
+$hasClass = static fn(\DOMElement $e, string $c): bool => in_array($c, preg_split('/\s+/', (string) $e->getAttribute('class')), TRUE);
+$classMatch = static function (\DOMElement $e, string $regex): ?string {
+  foreach (preg_split('/\s+/', (string) $e->getAttribute('class')) as $c) {
+    if (preg_match($regex, $c, $m)) {
+      return $m[1] ?? $c;
+    }
+  }
+  return NULL;
+};
+$text = static fn(?\DOMNode $n): string => $n ? trim(preg_replace('/\s+/u', ' ', $n->textContent)) : '';
+
+// Clean HTML for Meck Text: allowed attributes only, absolute www links,
+// Meck Buttons for buttons, no scripts, styles or inline SVG.
+$clean = static function (\DOMNode $node, array $local) use ($abs, &$clean): string {
+  $doc = new \DOMDocument();
+  $doc->appendChild($doc->importNode($node, TRUE));
+  $xp = new \DOMXPath($doc);
+  foreach (iterator_to_array($xp->query('//script|//style|//svg|//noscript|//button[contains(@class,"close")]')) as $bad) {
+    $bad->parentNode?->removeChild($bad);
+  }
+  $keep_attr = ['href', 'src', 'alt', 'title', 'target', 'rel', 'colspan', 'rowspan', 'scope', 'class', 'id'];
+  foreach (iterator_to_array($xp->query('//*')) as $el) {
+    $is_button = $el->nodeName === 'a' && preg_match('/\busa-button\b|\bbutton\b|\bbtn\b/', (string) $el->getAttribute('class'));
+    $outline = $is_button && str_contains((string) $el->getAttribute('class'), 'outline');
+    foreach (iterator_to_array($el->attributes) as $attr) {
+      if (!in_array($attr->name, $keep_attr, TRUE)) {
+        $el->removeAttribute($attr->name);
+      }
+    }
+    if ($el->hasAttribute('href')) {
+      $el->setAttribute('href', $abs($el->getAttribute('href'), $local));
+    }
+    if ($el->hasAttribute('src')) {
+      $el->setAttribute('src', $abs($el->getAttribute('src'), []));
+    }
+    if ($el->hasAttribute('id')) {
+      $el->removeAttribute('id');
+    }
+    $classes = array_values(array_filter(preg_split('/\s+/', (string) $el->getAttribute('class')), fn($c) => preg_match('/^(meckco-heading-\d|meckco-highlight|usa-list(--[a-z]+)?|usa-table(--[a-z]+)?)$/', $c)));
+    if ($is_button) {
+      $classes = ['meck-button', $outline ? 'meck-button--white' : 'meck-button--solid', 'meck-button--orange'];
+    }
+    $classes ? $el->setAttribute('class', implode(' ', $classes)) : $el->removeAttribute('class');
+  }
+  $html = $doc->saveHTML();
+  // Drop empty wrappers and whitespace runs.
+  $html = preg_replace(['~<(div|span|p)>\s*(&nbsp;|\xc2\xa0)?\s*</\1>~u', '/\s+/u'], ['', ' '], $html);
+  return trim($html);
+};
+
+// The IDE media item for a www DAM image, matched by DAM asset ID.
+$media_cache = [];
+$dam_media = static function (?array $asset, string $name) use (&$media_cache, $etm, $dry, &$report): ?string {
+  if (!$asset || empty($asset['asset_id'])) {
+    return NULL;
+  }
+  $id = $asset['asset_id'];
+  if (isset($media_cache[$id])) {
+    return $media_cache[$id];
+  }
+  $storage = $etm->getStorage('media');
+  $found = $storage->loadByProperties(['bundle' => 'acquia_dam_image', 'acquia_dam_asset_id.asset_id' => $id]);
+  $media = $found ? reset($found) : NULL;
+  if (!$media && !$dry) {
+    try {
+      $media = Media::create([
+        'bundle' => 'acquia_dam_image',
+        'name' => $name ?: $id,
+        'acquia_dam_asset_id' => [
+          'asset_id' => $id,
+          'version_id' => $asset['version_id'] ?? NULL,
+          'external_id' => $asset['external_id'] ?? NULL,
+        ],
+        'status' => 1,
+        'uid' => 1,
+      ]);
+      $media->save();
+    }
+    catch (\Throwable $e) {
+      $report[] = "  ! DAM image $id could not be linked: " . $e->getMessage();
+      $media = NULL;
+    }
+  }
+  return $media_cache[$id] = $media?->uuid();
+};
+
+// A term in a vocabulary by name (created when missing).
+$term_cache = [];
+$term = static function (string $vid, string $name) use (&$term_cache, $etm, $dry): ?int {
+  $key = "$vid|" . mb_strtolower($name);
+  if (isset($term_cache[$key])) {
+    return $term_cache[$key];
+  }
+  $found = $etm->getStorage('taxonomy_term')->loadByProperties(['vid' => $vid, 'name' => $name]);
+  if ($found) {
+    return $term_cache[$key] = (int) reset($found)->id();
+  }
+  if ($dry || !$etm->getStorage('taxonomy_vocabulary')->load($vid)) {
+    return NULL;
+  }
+  $t = Term::create(['vid' => $vid, 'name' => $name]);
+  $t->save();
+  return $term_cache[$key] = (int) $t->id();
+};
+
+// ------------------------------------------------- Component builders.
+$component = static function (string $plugin, string $label, array $config, string $region = 'column_one') use ($uuid): SectionComponent {
+  return new SectionComponent($uuid->generate(), $region, [
+    'id' => $plugin,
+    'label' => mb_substr($label, 0, 120) ?: $plugin,
+    'provider' => $plugin,
+    'label_display' => '0',
+  ] + $config);
+};
+$meckText = static fn(string $html, string $label, string $region = 'column_one') => $component('meck_text', $label, ['data' => [
+  'text' => ['value' => $html, 'format' => 'full_html'],
+  'bg_color' => '',
+  'text_color' => '',
+  'use_palette_colors' => FALSE,
+]], $region);
+$quickLinks = static fn(array $tiles, string $heading = '') => $component('meck_quick_links', $heading ?: 'Links', ['data' => QuickLinksData::normalize([
+  'heading' => $heading,
+  'heading_level' => '2',
+  'columns' => 'auto',
+  'tiles' => $tiles,
+  'browse_enabled' => FALSE,
+] + QuickLinksData::defaults())]);
+$ctaCards = static fn(array $cards) => $component('meck_cta', 'Cards', ['data' => CtaData::normalize([
+  'columns' => count($cards) >= 3 ? '3' : '2',
+  'heading_level' => '2',
+  'cards' => array_map(fn($c) => $c + CtaData::emptyCard(), $cards),
+])]);
+$youtube = static fn(string $url, string $title) => $component('responsive_youtube', $title ?: 'Video', [
+  'video' => ['url' => $url, 'title' => $title] + \Drupal\responsive_youtube\VideoData::defaults(),
+  'display' => \Drupal\responsive_youtube\VideoData::displayDefaults(),
+  'width' => 'full',
+]);
+$section = static function (string $layout, array $components, string $bg = '', string $outer = 'sm', string $inner = 'remove', ?string $columns = NULL) use ($uuid): Section {
+  $settings = ['label' => '', 'bg_color' => $bg, 'spacing_outer' => $outer, 'spacing_inner' => $inner];
+  if ($columns) {
+    $settings['columns'] = $columns;
+  }
+  $s = new Section($layout, $settings);
+  $s->setThirdPartySetting('lb_plus', 'uuid', $uuid->generate());
+  foreach (array_values($components) as $w => $c) {
+    $c->setWeight($w);
+    $s->appendComponent($c);
+  }
+  return $s;
+};
+
+// ------------------------------------------------------- Layout parser.
+// Turns one live page into Meck sections. Returns [sections, title color, notes].
+$parse = static function (string $html, array $local) use ($clean, $text, $hasClass, $classMatch, $colors, $meckText, $quickLinks, $ctaCards, $youtube, $section, $abs): array {
+  $dom = new \DOMDocument();
+  libxml_use_internal_errors(TRUE);
+  $dom->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_NOERROR | LIBXML_NOWARNING);
+  libxml_clear_errors();
+  $xp = new \DOMXPath($dom);
+  $cls = fn(string $c) => "contains(concat(' ', normalize-space(@class), ' '), ' $c ')";
+  $main = $xp->query('//main')->item(0) ?? $dom->documentElement;
+  $sections = [];
+  $title_color = NULL;
+  $notes = [];
+  $color = function (?string $name) use ($colors): string {
+    return $name !== NULL ? ($colors[$name] ?? '') : '';
+  };
+  $spacing = fn(\DOMElement $e, string $which) => $classMatch($e, "/^meckco-section--spacing-$which-([a-z]+)$/") ?? ($which === 'outer' ? 'sm' : 'remove');
+
+  // Region children of a unit (one live section).
+  $blocks_of = function (\DOMElement $unit) use ($xp): array {
+    $regions = [];
+    foreach ($xp->query(".//*[contains(@class,'-region')]", $unit) as $r) {
+      // Outermost regions of this unit only.
+      $p = $r->parentNode;
+      $nested = FALSE;
+      while ($p && $p !== $unit) {
+        if ($p instanceof \DOMElement && str_contains((string) $p->getAttribute('class'), '-region')) {
+          $nested = TRUE;
+          break;
+        }
+        $p = $p->parentNode;
+      }
+      if (!$nested) {
+        $regions[] = $r;
+      }
+    }
+    $out = [];
+    foreach ($regions as $r) {
+      $kids = [];
+      foreach ($r->childNodes as $c) {
+        if ($c instanceof \DOMElement) {
+          $kids[] = $c;
+        }
+      }
+      // Unwrap one plain wrapper div.
+      while (count($kids) === 1 && $kids[0]->nodeName === 'div' && trim((string) $kids[0]->getAttribute('class')) === '') {
+        $inner = [];
+        foreach ($kids[0]->childNodes as $c) {
+          if ($c instanceof \DOMElement) {
+            $inner[] = $c;
+          }
+        }
+        if (!$inner) {
+          break;
+        }
+        $kids = $inner;
+      }
+      $out[] = $kids;
+    }
+    return $out;
+  };
+
+  // Builds Meck components from a list of live blocks (one region).
+  $build_blocks = function (array $blocks, string $region = 'column_one') use (&$notes, $clean, $text, $hasClass, $xp, $local, $abs, $meckText, $quickLinks, $ctaCards, $youtube): array {
+    $out = [];
+    $buffer = '';
+    $label = '';
+    $tiles = [];
+    $cards = [];
+    $flush = function () use (&$buffer, &$label, &$tiles, &$cards, &$out, $meckText, $quickLinks, $ctaCards, $region) {
+      if (trim(strip_tags($buffer, '<img><iframe>')) !== '') {
+        $out[] = $meckText($buffer, $label ?: 'Text', $region);
+      }
+      if ($tiles) {
+        $out[] = $quickLinks($tiles);
+      }
+      if ($cards) {
+        $out[] = $ctaCards($cards);
+      }
+      $buffer = '';
+      $label = '';
+      $tiles = [];
+      $cards = [];
+    };
+    foreach ($blocks as $b) {
+      $class = (string) $b->getAttribute('class');
+      if (in_array($b->nodeName, ['script', 'style', 'noscript'], TRUE) || $xp->query('.//script', $b)->length) {
+        $notes[] = 'an embedded script or widget (place by hand)';
+        continue;
+      }
+      if (str_contains($class, 'meckco-quick-link-button')) {
+        if ($buffer !== '' || $cards) {
+          $flush();
+        }
+        foreach ($xp->query('.//a[@href]', $b) as $a) {
+          $tiles[] = ['label' => $text($a), 'link' => $abs($a->getAttribute('href'), $local)];
+        }
+        continue;
+      }
+      if ($b->nodeName === 'li' && str_contains($class, 'meckco-card') || $xp->query(".//li[contains(@class,'meckco-card')]", $b)->length) {
+        if ($buffer !== '' || $tiles) {
+          $flush();
+        }
+        $items = $b->nodeName === 'li' ? [$b] : iterator_to_array($xp->query(".//li[contains(@class,'meckco-card')]", $b));
+        foreach ($items as $li) {
+          $a = $xp->query('.//a[@href]', $li)->item(0);
+          $h = $xp->query('.//h1|.//h2|.//h3|.//h4|.//h5|.//h6', $li)->item(0);
+          $body = $xp->query(".//*[contains(@class,'usa-card__body')]", $li)->item(0);
+          $atext = $a ? $text($a) : '';
+          $cards[] = [
+            'heading' => mb_substr($text($h) ?: $atext, 0, 80),
+            'text' => mb_substr($text($body), 0, 400),
+            'button_text' => mb_substr(($atext && $atext !== $text($h)) ? $atext : 'Learn more', 0, 40),
+            'link' => $a ? $abs($a->getAttribute('href'), $local) : '',
+          ];
+        }
+        continue;
+      }
+      if (str_contains($class, 'views-element-container')) {
+        $flush();
+        $seen = [];
+        $rows = iterator_to_array($xp->query(".//*[contains(@class,'views-row')]|.//li|.//article", $b));
+        $anchors = [];
+        foreach ($rows ?: [$b] as $row) {
+          $a = $xp->query('.//a[@href]', $row)->item(0);
+          if ($a) {
+            $anchors[] = $a;
+          }
+        }
+        foreach ($anchors as $a) {
+          $href = $abs($a->getAttribute('href'), $local);
+          $label_a = $text($a);
+          if ($label_a === '' || isset($seen[$href]) || preg_match('/^(learn more|read more|more|view)$/i', $label_a)) {
+            continue;
+          }
+          $seen[$href] = TRUE;
+          $tiles[] = ['label' => mb_substr($label_a, 0, 80), 'link' => $href];
+        }
+        $flush();
+        $notes[] = 'a department listing, rebuilt as Quick links (a snapshot)';
+        continue;
+      }
+      if (str_contains($class, 'yt_container') || $xp->query(".//iframe[contains(@src,'youtube')]", $b)->length) {
+        $flush();
+        $iframe = $xp->query('.//iframe', $b)->item(0);
+        if ($iframe && preg_match('~(?:embed/|v=)([A-Za-z0-9_-]{11})~', (string) $iframe->getAttribute('src'), $m)) {
+          $out[] = $youtube('https://www.youtube.com/watch?v=' . $m[1], (string) $iframe->getAttribute('title'));
+        }
+        continue;
+      }
+      // Anything else is text.
+      if ($label === '') {
+        $h = in_array($b->nodeName, ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'], TRUE) ? $b : $xp->query('.//h2|.//h3|.//h4', $b)->item(0);
+        $label = $h ? mb_substr($text($h), 0, 80) : '';
+      }
+      if ($tiles || $cards) {
+        $flush();
+      }
+      $buffer .= $clean($b, $local);
+    }
+    $flush();
+    return $out;
+  };
+
+  $tops = [];
+  foreach ($xp->query(".//div[" . $cls('usa-section') . "]", $main) as $s) {
+    $p = $s->parentNode;
+    $inside = FALSE;
+    while ($p && $p !== $main) {
+      if ($p instanceof \DOMElement && $hasClass($p, 'usa-section')) {
+        $inside = TRUE;
+        break;
+      }
+      $p = $p->parentNode;
+    }
+    if (!$inside) {
+      $tops[] = $s;
+    }
+  }
+
+  foreach ($tops as $top) {
+    $bg = $color($classMatch($top, '/^bg-meckco-(?:color-)?([a-z-]+)$/'));
+    // Gradient title band.
+    $title = $xp->query(".//*[" . $cls('page-title') . "]", $top)->item(0);
+    if ($title instanceof \DOMElement) {
+      $title_color = $color($classMatch($title, '/^bg-meckco-gradient-color-([a-z-]+)$/')) ?: NULL;
+      continue;
+    }
+    // Units: nested column sections, or the top section itself.
+    $units = [];
+    foreach ($xp->query(".//div[" . $cls('usa-section') . "]", $top) as $n) {
+      $p = $n->parentNode;
+      $direct = TRUE;
+      while ($p && $p !== $top) {
+        if ($p instanceof \DOMElement && $hasClass($p, 'usa-section')) {
+          $direct = FALSE;
+          break;
+        }
+        $p = $p->parentNode;
+      }
+      if ($direct) {
+        $units[] = $n;
+      }
+    }
+    if (!$units) {
+      $units = [$top];
+    }
+    foreach ($units as $unit) {
+      $outer = $spacing($unit, 'outer');
+      $inner = $spacing($unit, 'inner');
+      // Image and text.
+      if ($hasClass($unit, 'image-text')) {
+        $img = $xp->query(".//*[contains(@class,'image-text--image')]//img", $unit)->item(0);
+        $content = $xp->query(".//*[contains(@class,'image-text--content')]", $unit)->item(0);
+        $band = $xp->query(".//*[contains(@class,'image-text--background')]", $unit)->item(0);
+        $band_bg = $band instanceof \DOMElement ? $color($classMatch($band, '/^bg-meckco-(?:color-)?([a-z-]+)$/')) : '';
+        $left = str_contains((string) $unit->getAttribute('class'), 'pos-left');
+        $heading = $content ? $xp->query('.//h1|.//h2|.//h3|.//h4|.//h5', $content)->item(0) : NULL;
+        $img_html = $img ? $clean($img, $local) : '';
+        $text_html = $content ? $clean($content, $local) : '';
+        $a = $img_html !== '' ? $meckText($img_html, 'Image', $left ? 'column_one' : 'column_two') : NULL;
+        $b = $meckText($text_html, $heading ? $text($heading) : 'Text', $left ? 'column_two' : 'column_one');
+        $sections[] = $section('meck_two_column', array_filter([$a, $b]), $band_bg, $outer, 'md', $left ? '33/67' : '67/33');
+        continue;
+      }
+      // Text banner: text on a colored band.
+      if ($hasClass($unit, 'text-banner') || $xp->query(".//*[" . $cls('text-banner') . "]", $unit)->length && !$xp->query(".//*[contains(@class,'-region')]", $unit)->length) {
+        $banner = $hasClass($unit, 'text-banner') ? $unit : $xp->query(".//*[" . $cls('text-banner') . "]", $unit)->item(0);
+        $band = $xp->query(".//*[contains(@class,'bg-meckco')]", $banner)->item(0);
+        $band_bg = $band instanceof \DOMElement ? $color($classMatch($band, '/^bg-meckco-(?:color-)?([a-z-]+)$/')) : $bg;
+        $sections[] = $section('meck_one_column', [$meckText($clean($banner, $local), 'Banner')], $band_bg, $outer, 'md');
+        continue;
+      }
+      $regions = $blocks_of($unit);
+      if (!$regions) {
+        // No regions: treat the unit's own children as blocks.
+        $kids = [];
+        foreach ($unit->childNodes as $c) {
+          if ($c instanceof \DOMElement) {
+            $kids[] = $c;
+          }
+        }
+        $regions = [$kids];
+      }
+      // Blocks that are themselves image-text or text-banner sections.
+      $plain_regions = [];
+      foreach ($regions as $ri => $blocks) {
+        $keep = [];
+        foreach ($blocks as $blk) {
+          if ($hasClass($blk, 'image-text') || $hasClass($blk, 'text-banner')) {
+            // Recurse through the unit handling above via a synthetic unit.
+            if ($keep) {
+              $plain_regions[$ri][] = $keep;
+              $keep = [];
+            }
+            $plain_regions[$ri][] = $blk;
+            continue;
+          }
+          $keep[] = $blk;
+        }
+        if ($keep) {
+          $plain_regions[$ri][] = $keep;
+        }
+      }
+      $region_names = ['column_one', 'column_two', 'column_three', 'column_four'];
+      $n = count($regions);
+      if ($n > 1) {
+        $components = [];
+        foreach ($regions as $ri => $blocks) {
+          $components = array_merge($components, $build_blocks($blocks, $region_names[$ri] ?? 'column_one'));
+        }
+        if ($components) {
+          $layout = [2 => 'meck_two_column', 3 => 'meck_three_column', 4 => 'meck_four_column'][$n] ?? 'meck_one_column';
+          $sections[] = $section($layout, $components, $bg, $outer, $inner);
+        }
+        continue;
+      }
+      foreach ($plain_regions[0] ?? [] as $part) {
+        if ($part instanceof \DOMElement) {
+          // An image-text or text-banner inside a region: parse it as a unit.
+          [$sub] = (function () use ($part) {
+            return [$part];
+          })();
+          $html_sub = $sub->ownerDocument->saveHTML($sub);
+          [$subs] = $GLOBALS['__meck_www_parse']('<main><div class="usa-section">' . $html_sub . '</div></main>', $local);
+          array_push($sections, ...$subs);
+          continue;
+        }
+        $components = $build_blocks($part);
+        if ($components) {
+          $sections[] = $section('meck_one_column', $components, $bg, $outer, $inner);
+        }
+      }
+    }
+  }
+  return [$sections, $title_color, array_values(array_unique($notes))];
+};
+$GLOBALS['__meck_www_parse'] = $parse;
+
+// ------------------------------------------------------- JSON:API read.
+$items = [];
+foreach ($types as $live => $bundle) {
+  $res = $jsonapi("/jsonapi/node/$live?include=field_image&page%5Blimit%5D=50");
+  $included = [];
+  foreach ($res['included'] as $inc) {
+    $included[$inc['id']] = $inc;
+  }
+  foreach ($res['data'] as $d) {
+    $a = $d['attributes'];
+    $path = $a['path']['alias'] ?? NULL;
+    if (!$path || in_array($path, $skip_paths, TRUE) || in_array($a['title'], $skip_titles, TRUE) || empty($a['status'])) {
+      continue;
+    }
+    if ($only && !in_array(strtolower($path), array_map('strtolower', $only), TRUE)) {
+      continue;
+    }
+    $img = $d['relationships']['field_image']['data'] ?? NULL;
+    $img = isset($img['id']) ? ($included[$img['id']] ?? NULL) : NULL;
+    $items[] = [
+      'live' => $live,
+      'bundle' => $bundle,
+      'path' => $path,
+      'title' => $a['title'],
+      'summary' => trim(html_entity_decode(strip_tags((string) ($a['field_summary'] ?? '')), ENT_QUOTES | ENT_HTML5)),
+      'created' => strtotime((string) $a['created']) ?: NULL,
+      'image' => $img ? ['asset' => $img['attributes']['acquia_dam_asset_id'] ?? NULL, 'name' => $img['attributes']['name'] ?? ''] : NULL,
+      'attributes' => $a,
+      'relationships' => $d['relationships'],
+    ];
+  }
+}
+$local = array_map(fn($i) => strtolower($i['path']), $items);
+echo ($dry ? '[dry run] ' : '') . count($items) . " www items to build.\n";
+
+// Term names of a relationship (one request per term set, cached).
+$rel_names = static function (array $rel) use ($get): array {
+  $names = [];
+  foreach ((array) ($rel['data'] ?? []) as $ref) {
+    if (!isset($ref['type'], $ref['id']) || !str_starts_with($ref['type'], 'taxonomy_term--')) {
+      continue;
+    }
+    $vocab = substr($ref['type'], 15);
+    static $cache = [];
+    $key = $ref['id'];
+    if (!isset($cache[$key])) {
+      $r = json_decode($get(WWW . "/jsonapi/taxonomy_term/$vocab/{$ref['id']}?fields%5Btaxonomy_term--$vocab%5D=name"), TRUE);
+      $cache[$key] = $r['data']['attributes']['name'] ?? NULL;
+    }
+    if ($cache[$key]) {
+      $names[] = $cache[$key];
+    }
+  }
+  return $names;
+};
+
+// ------------------------------------------------------- Build each item.
+$title_refs = NULL;
+if (\Drupal::hasService('meck_page_title_color.colors')) {
+  try {
+    $title_refs = \Drupal::service('meck_page_title_color.colors')->allowedRefs();
+  }
+  catch (\Throwable) {
+    $title_refs = NULL;
+  }
+}
+$alias_manager = \Drupal::service('path_alias.manager');
+$built = 0;
+foreach ($items as $item) {
+  $path = $item['path'];
+  try {
+    $html = $get(WWW . $path);
+    [$sections, $title_color, $notes] = $parse($html, $local);
+  }
+  catch (\Throwable $e) {
+    $report[] = "SKIPPED $path: " . $e->getMessage();
+    continue;
+  }
+
+  // The node: matched by alias, so re-runs update it.
+  $existing = $alias_manager->getPathByAlias($path);
+  $node = preg_match('~^/node/(\d+)$~', $existing, $m) ? Node::load($m[1]) : NULL;
+  if ($node && $node->bundle() !== $item['bundle']) {
+    $report[] = "SKIPPED $path: an existing {$node->bundle()} node already uses this address.";
+    continue;
+  }
+  $new = !$node;
+  if ($new) {
+    $node = Node::create(['type' => $item['bundle'], 'uid' => 1]);
+    $node->set('path', ['alias' => $path, 'pathauto' => 0]);
+    if ($item['created']) {
+      $node->setCreatedTime($item['created']);
+    }
+  }
+  $node->setTitle($item['title']);
+  if ($node->hasField('field_summary')) {
+    $node->set('field_summary', $item['summary']);
+  }
+  if ($node->hasField('field_image') && $item['image']) {
+    $uuid_img = $dam_media($item['image']['asset'], $item['image']['name']);
+    if ($uuid_img && ($media = \Drupal::service('entity.repository')->loadEntityByUuid('media', $uuid_img))) {
+      $node->set('field_image', ['target_id' => $media->id()]);
+    }
+  }
+  // Terms (same vocabulary names on both sites).
+  foreach ($item['relationships'] as $field => $rel) {
+    if (!str_starts_with($field, 'field_') || !$node->hasField($field) || $field === 'field_image') {
+      continue;
+    }
+    $def = $node->getFieldDefinition($field);
+    if ($def->getType() !== 'entity_reference' || $def->getSetting('target_type') !== 'taxonomy_term') {
+      continue;
+    }
+    $vids = array_keys((array) ($def->getSetting('handler_settings')['target_bundles'] ?? []));
+    $ids = [];
+    foreach ($rel_names($rel) as $name) {
+      if ($vids && ($tid = $term($vids[0], $name))) {
+        $ids[] = ['target_id' => $tid];
+      }
+    }
+    $node->set($field, $ids);
+  }
+  // Facility and news fields (same field names on both sites).
+  foreach (['field_address', 'field_location', 'field_details', 'field_published_date'] as $field) {
+    if (!$node->hasField($field) || !array_key_exists($field, $item['attributes']) || $item['attributes'][$field] === NULL) {
+      continue;
+    }
+    $v = $item['attributes'][$field];
+    if ($field === 'field_details' && is_array($v)) {
+      $v = ['value' => $v['value'] ?? '', 'summary' => $v['summary'] ?? '', 'format' => 'full_html'];
+    }
+    if ($field === 'field_location' && is_array($v)) {
+      $v = $v['value'] ?? ($v['latlon'] ?? json_encode($v));
+    }
+    if ($field === 'field_published_date' && is_string($v)) {
+      $v = substr($v, 0, 19);
+    }
+    if ($field === 'field_address' && is_array($v)) {
+      unset($v['langcode']);
+    }
+    try {
+      $node->set($field, $v);
+    }
+    catch (\Throwable $e) {
+      $report[] = "  ! $path: $field not copied (" . $e->getMessage() . ')';
+    }
+  }
+  // Title band color and the layout.
+  if ($node->hasField('field_page_title_color')) {
+    $ref = ($title_color && ($title_refs === NULL || in_array($title_color, $title_refs, TRUE))) ? $title_color : NULL;
+    $node->set('field_page_title_color', ['value' => $ref, 'hide_title' => 0]);
+  }
+  if ($node->hasField('layout_builder__layout') && $sections) {
+    $node->set('layout_builder__layout', $sections);
+  }
+
+  $count = [];
+  foreach ($sections as $s) {
+    foreach ($s->getComponents() as $c) {
+      $id = $c->getPluginId();
+      $count[$id] = ($count[$id] ?? 0) + 1;
+    }
+  }
+  $summary = implode(', ', array_map(fn($k, $v) => "$v $k", array_keys($count), $count)) ?: 'fields only';
+  $report[] = sprintf('%s %-52s %s: %d sections (%s)%s', $new ? '+' : '~', $path, $item['bundle'], count($sections), $summary, $notes ? '; note: ' . implode('; ', $notes) : '');
+
+  if ($dry) {
+    continue;
+  }
+  $state = $draft ? 'draft' : 'published';
+  if ($node->hasField('moderation_state')) {
+    $node->set('moderation_state', $state);
+  }
+  $draft ? $node->setUnpublished() : $node->setPublished();
+  $node->setNewRevision(TRUE);
+  $node->setRevisionUserId(1);
+  $node->setRevisionLogMessage('Built from www.mecknc.gov by scripts/meck-www-sync.php');
+  $node->save();
+  $built++;
+}
+
+echo implode("\n", $report) . "\n";
+echo $dry ? "Dry run: nothing saved.\n" : "Saved $built nodes (" . ($draft ? 'drafts' : 'published') . ").\n";
