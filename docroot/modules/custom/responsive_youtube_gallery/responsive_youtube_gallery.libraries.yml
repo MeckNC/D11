@@ -27,3 +27,12 @@ playlist_fallback:
   css:
     component:
       css/playlist-fallback.css: {}
+  dependencies:
+    - responsive_youtube_gallery/heading
+
+heading:
+  # 1.6.4: the block heading's section look (teal, bar under it), for the
+  # gallery and the playlist link alike.
+  css:
+    component:
+      css/heading.css: {}
