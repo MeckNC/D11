@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.5 – Nov. 26, 2026
+
+- The "Show games" filter button is a Meck Button (White Orange).
+
 ## 1.3.4 – Nov. 21, 2026
 
 - Apply the Meck Colors Park and Rec palette to public schedules and

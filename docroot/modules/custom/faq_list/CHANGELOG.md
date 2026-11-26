@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.5 – Nov. 26, 2026
+
+- The fallback Copy link button class is a Meck Button (White Orange).
+
 ## 1.3.4 – Nov. 15, 2026
 
 Muted gray (Mike approved; brief drewb-muted-gray-29-modules, Jarvis 9:17 PM ET).

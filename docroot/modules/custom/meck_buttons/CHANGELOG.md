@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0
+
+- The button styles load on every page (`hook_page_attachments()`), because component buttons are now Meck Buttons (meck_component_base 1.6.0).
+
 
 ## 1.1.0
 

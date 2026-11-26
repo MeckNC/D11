@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.7 – Nov. 26, 2026
+
+- The fallback Print button class is a Meck Button (White Orange).
+
 ## 1.4.6 – Nov. 15, 2026
 
 Muted gray (Mike approved; brief drewb-muted-gray-29-modules, Jarvis 9:17 PM ET).

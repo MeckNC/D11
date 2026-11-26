@@ -48,7 +48,7 @@ class FeeScheduleMeckColorsTest extends KernelTestBase {
     $this->assertSame('#211746', strtolower((string) ComponentColors::palette()->hex('county_2020/purple')));
     $path = \Drupal::service('extension.list.module')->getPath('fee_schedule');
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('fee_schedule');
-    $this->assertSame('1.4.6', $info['version']);
+    $this->assertSame('1.4.7', $info['version']);
     $this->assertContains('meck_colors:meck_colors (>=1.0.2)', $info['dependencies']);
     $this->assertContains('meck_component_base:meck_component_base (>=1.5.3)', $info['dependencies']);
     foreach (glob($path . '/config/install/*.yml') ?: [] as $file) {

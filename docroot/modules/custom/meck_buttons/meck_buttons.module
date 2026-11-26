@@ -116,3 +116,16 @@ function meck_buttons_library_info_build(): array {
 function meck_buttons_cron(): void {
   \Drupal::service('meck_buttons.styles')->refreshIfStale();
 }
+
+/**
+ * Implements hook_page_attachments().
+ *
+ * 1.3.0: component buttons are Meck Buttons (meck_component_base 1.6.0,
+ * ButtonStyles::build()), so the button styles load on every page. The
+ * styles' cache tag goes with the page, so pages are refreshed when the
+ * tone colors change.
+ */
+function meck_buttons_page_attachments(array &$attachments): void {
+  $attachments['#attached']['library'][] = 'meck_buttons/buttons';
+  $attachments['#cache']['tags'][] = ButtonStyles::CACHE_TAG;
+}
