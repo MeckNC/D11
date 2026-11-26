@@ -1725,12 +1725,6 @@ function _meck_uswds_footer_offices(): array {
     $office['#locations'] = $locations;
     $build[$block->id()] = $office;
   }
-  if (count($offices) < 2) {
-    foreach ($build as &$office) {
-      $office['#locations'] = [];
-    }
-    unset($office);
-  }
   $cacheability->applyTo($build);
   return $build;
 }

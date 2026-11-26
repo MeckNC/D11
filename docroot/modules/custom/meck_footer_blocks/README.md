@@ -1,4 +1,4 @@
-# Meck footer blocks 1.0.1
+# Meck footer blocks 1.0.2
 
 Two blocks with plain settings fields. They print the same information as the
 Datum footer blocks, so Datum can be removed later:
