@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2
+
+- In a Card container (the only section type that allows it), the block spans the whole card row instead of one card cell; it lays out its own cards.
+
 ## 1.1.1
 
 - Reads every matching service, in pages of 200. With no pager the search returned only its first 100 services (A to Z), so the Department filter and grouping missed most services.
