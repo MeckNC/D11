@@ -19,6 +19,7 @@ function meck_image_text_theme(): array {
         'heading_id' => '',
         'item_level' => '2',
         'split' => '50',
+        'card' => 'rounded',
         'items' => [],
       ],
     ],

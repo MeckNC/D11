@@ -38,7 +38,14 @@ final class ImageTextData {
   /**
    * The default heading accent color.
    */
-  public const DEFAULT_ACCENT = 'county_2020/logo_blue';
+  public const DEFAULT_ACCENT = '';
+
+  /**
+   * Card styles (Figma "Image Text (1 Column)"): Rounded or Square, both a
+   * white card with a grey border and the image filling its side; or none
+   * (the image and text with no card).
+   */
+  public const CARDS = ['rounded', 'square', 'none'];
 
   /**
    * Block defaults.
@@ -49,6 +56,7 @@ final class ImageTextData {
       'heading_level' => '2',
       'item_level' => '2',
       'split' => '50',
+      'card' => 'rounded',
       'items' => [],
     ];
   }
@@ -60,6 +68,7 @@ final class ImageTextData {
     return [
       'media_uuid' => '',
       'side' => $side,
+      'tag' => '',
       'title' => '',
       'accent' => self::DEFAULT_ACCENT,
       'text' => '',
@@ -115,6 +124,7 @@ final class ImageTextData {
     return [
       'media_uuid' => preg_match('/^[0-9a-f-]{36}$/i', $uuid) ? $uuid : '',
       'side' => in_array($item['side'], self::SIDES, TRUE) ? $item['side'] : 'left',
+      'tag' => static::line($item['tag'], 40),
       'title' => static::line($item['title'], 150),
       'accent' => static::ref($item['accent']),
       'text' => mb_substr($text, 0, 1500),
@@ -187,6 +197,7 @@ final class ImageTextData {
       'heading_level' => static::level($d['heading_level']),
       'item_level' => static::level($d['item_level']),
       'split' => in_array((string) $d['split'], self::SPLITS, TRUE) ? (string) $d['split'] : '50',
+      'card' => in_array((string) $d['card'], self::CARDS, TRUE) ? (string) $d['card'] : 'rounded',
       'items' => array_slice($items, 0, self::MAX_ITEMS),
     ];
   }

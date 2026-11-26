@@ -11,13 +11,15 @@
  * - heading, heading_level, heading_id: optional heading above the items.
  * - item_level: each item heading's level.
  * - split: image column share, '40', '50' or '60'.
- * - items: side ('left'|'right'), image (src, srcset, width, height, alt) or
+ * - card: 'rounded', 'square' (a bordered card, image filling its side) or
+ *   'none'.
+ * - items: side ('left'|'right'), tag, image (src, srcset, width, height, alt) or
  *   NULL, title, accent (CSS color or ''), paragraphs, buttons (render arrays).
  */
 #}
 {%- set heading_tag = 'h' ~ heading_level -%}
 {%- set item_tag = 'h' ~ item_level -%}
-<section class="mit mit--split-{{ split }}"{% if heading %} aria-labelledby="{{ heading_id }}"{% endif %}>
+<section class="mit mit--split-{{ split }} mit--card-{{ card|default('rounded') }}"{% if heading %} aria-labelledby="{{ heading_id }}"{% endif %}>
   {% if heading %}
     <{{ heading_tag }} class="mit__heading" id="{{ heading_id }}">{{ heading }}</{{ heading_tag }}>
   {% endif %}
@@ -29,6 +31,9 @@
         </div>
       {% endif %}
       <div class="mit__content">
+        {% if item.tag %}
+          <p class="mit__tag">{{ item.tag }}</p>
+        {% endif %}
         <{{ item_tag }} class="mit__title{{ item.accent ? ' mit__title--accent' }}">{{ item.title }}</{{ item_tag }}>
         {% for p in item.paragraphs %}
           <p class="mit__text">{{ p }}</p>

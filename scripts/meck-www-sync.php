@@ -1121,7 +1121,7 @@ $parse = static function (string $html, array $local, string $page_title = '') u
           'media_uuid' => $c['img'] !== '' ? ((string) $dam_widen($c['img'])) : '',
           'side' => $c['side'] ?? 'left',
           'title' => $c['title'],
-          'accent' => $c['accent'] ?? '',
+          'accent' => '',
           'text' => $c['text'],
           'link' => $c['link'],
           'action_text' => $c['action'],

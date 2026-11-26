@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 (Nov. 26, 2026)
+
+- Matches Figma "Image Text (1 Column)": new Card style setting (Rounded, the default, or Square: a white card with a grey border and the image filling its side; or No card), an optional Tag pill above each heading, a larger navy heading and 18px body text.
+- The heading accent bar is optional and off for new items (Figma has none).
+
 ## 1.0.0 (Nov. 26, 2026)
 
 - First release: Meck Image Text (www "image and text") as one block of
