@@ -360,7 +360,7 @@ final class MeckTextBlock extends BlockBase {
     if (class_exists(Palette::class)) {
       $cache->addCacheTags(Palette::TAGS);
     }
-    if (trim(FormattedText::toPlainText($d['text']['value'])) === '' && !preg_match('/<(iframe|img|drupal-media|table)\b/i', $d['text']['value'])) {
+    if (trim(FormattedText::toPlainText($d['text']['value'])) === '' && !preg_match('/<(iframe|img|drupal-media|table|script)\b/i', $d['text']['value'])) {
       $build = [];
       $cache->applyTo($build);
       return $build;

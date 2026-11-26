@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2 – Nov. 26, 2026
+
+- Text that holds only a script (such as a County sign-up form embed in Full
+  HTML) is shown instead of being treated as empty.
+
 ## 1.1.1 – Nov. 22, 2026
 
 - Use MeckNC Typography colors by default. The block's Colors settings can
