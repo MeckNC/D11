@@ -632,7 +632,8 @@ $parse = static function (string $html, array $local, string $page_title = '') u
   };
 
   // Builds Meck components from a list of live blocks (one region).
-  $build_blocks = function (array $blocks, string $region = 'column_one', bool $sections_ok = TRUE) use ($component, &$notes, $clean, $text, $hasClass, $xp, $local, $abs, $meckText, $quickLinks, $cardHtml, $cardSection, $youtube, $servicesSection): array {
+  $services_done = [];
+  $build_blocks = function (array $blocks, string $region = 'column_one', bool $sections_ok = TRUE) use (&$services_done, $component, &$notes, $clean, $text, $hasClass, $xp, $local, $abs, $meckText, $quickLinks, $cardHtml, $cardSection, $youtube, $servicesSection): array {
     $out = [];
     $buffer = '';
     $label = '';
@@ -705,12 +706,30 @@ $parse = static function (string $html, array $local, string $page_title = '') u
         }
       }
       // A services listing: live Meck Services Cards when a term matches it.
-      if ($sections_ok && $xp->query(".//*[contains(concat(' ', normalize-space(@class), ' '), ' meckco-services-listing ')]", $b)->length) {
-        $services = $servicesSection($b, $xp);
-        if ($services) {
-          $flush();
-          $out[] = $services;
-          continue;
+      if ($sections_ok && $xp->query("descendant-or-self::*[contains(concat(' ', normalize-space(@class), ' '), ' meckco-services-listing ')]", $b)->length) {
+        // The whole listing view (all its department groups) is one block.
+        $container = $b;
+        for ($p = $b; $p instanceof \DOMElement; $p = $p->parentNode) {
+          if (str_contains(' ' . $p->getAttribute('class') . ' ', ' views-element-container ')) {
+            $container = $p;
+            break;
+          }
+        }
+        $key = spl_object_id($container);
+        if (isset($services_done[$key])) {
+          // Already built with an earlier group of the same listing.
+          if ($services_done[$key]) {
+            continue;
+          }
+        }
+        else {
+          $services = $servicesSection($container, $xp);
+          $services_done[$key] = (bool) $services;
+          if ($services) {
+            $flush();
+            $out[] = $services;
+            continue;
+          }
         }
         $notes[] = 'a services listing with no single matching term (kept as cards; run scripts/meck-www-terms.php?)';
       }
