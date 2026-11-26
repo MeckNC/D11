@@ -2,6 +2,10 @@ services:
   meck_regions.county_source:
     class: Drupal\meck_regions\CountySource
     arguments: ['@config.factory', '@http_client', '@cache.default', '@datetime.time', '@language_manager']
+  # 1.0.11: Meck Colors (with gradients) and Typography from the parent site.
+  meck_regions.design_sync:
+    class: Drupal\meck_regions\DesignSync
+    arguments: ['@meck_regions.county_source', '@module_handler', '@entity_type.manager', '@state', '@logger.factory']
   meck_regions.site_department:
     class: Drupal\meck_regions\SiteDepartment
     arguments: ['@config.factory', '@entity_type.manager']

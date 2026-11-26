@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.11
+
+- **Meck Colors (groups, colors and gradients) and Meck Typography come live from the parent site.** On cron, each department site reads `/meck-regions/settings/colors` and `/meck-regions/settings/typography` and applies them through the modules' own import (validate first, write only what changed, remove what the parent no longer has). Before, the feed was read only to clear caches; the values actually came from git on each deploy. A failed or invalid read changes nothing and is logged.
+- The colors feed now carries the gradients (Gradient Hero).
+- Department sites show a note on the Meck Colors and Typography pages: change them on the parent site.
+- `config_ignore` keeps `meck_colors.*`, `meck_typography.*` and `meck_layouts.settings:spacing` out of `drush cim`, so a deploy no longer overwrites them on any site.
+- Removed the broken `tabs` entry from the settings feed (it called a method that does not exist). Meck Tabs' allowed components have their own feed from the same parent.
+
 ## 1.0.10
 
 - Section spacing (meck_layouts) is shared from the parent site through the Meck regions settings feed, `/meck-regions/settings/spacing`, like Meck Colors, Typography and Tabs. One source for all sites.
