@@ -155,6 +155,8 @@ $news_ref = $listing('meck_home_news', 'meck_news_listing', 'Homepage news (show
   'display_title' => FALSE,
   'title' => 'News',
   'title_tag' => '3',
+  // 3x2: the 6 newest stories.
+  'layout' => 'block_3',
   'columns' => 3,
   'link_title' => 'View All News',
   'link_url' => 'https://news.mecknc.gov',
