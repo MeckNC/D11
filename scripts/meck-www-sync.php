@@ -23,7 +23,7 @@
  *     text, headings, lists -> Meck Text (buttons become Meck Buttons)
  *     image and text        -> two columns: image | text with a Meck Button
  *     text banner           -> Meck Text on a colored band
- *     cards                 -> CTA cards
+ *     cards                 -> a Card container, one Meck Text per card
  *     quick-link buttons    -> Quick links
  *     department listings   -> Quick links (a snapshot of the live items)
  *     YouTube video         -> YouTube
@@ -37,7 +37,6 @@ use Drupal\Component\Uuid\Php as Uuid;
 use Drupal\layout_builder\Section;
 use Drupal\layout_builder\SectionComponent;
 use Drupal\media\Entity\Media;
-use Drupal\meck_cta\CtaData;
 use Drupal\meck_quick_links\QuickLinksData;
 use Drupal\node\Entity\Node;
 use Drupal\taxonomy\Entity\Term;
@@ -241,6 +240,62 @@ $meckText = static fn(string $html, string $label, string $region = 'column_one'
   'text_color' => '',
   'use_palette_colors' => FALSE,
 ]], $region);
+// One live card as Meck Text: image, heading, body and a Meck button.
+$cardHtml = static function (\DOMElement $li, array $local) use ($clean, $text, $abs): string {
+  $xp = new \DOMXPath($li->ownerDocument);
+  $img = $xp->query('.//img', $li)->item(0);
+  $h = $xp->query('.//h1|.//h2|.//h3|.//h4|.//h5|.//h6', $li)->item(0);
+  $body = $xp->query(".//*[contains(@class,'usa-card__body')]", $li)->item(0);
+  $heading = $text($h);
+  $links = iterator_to_array($xp->query('.//a[@href]', $li));
+  $html = $img ? $clean($img, $local) : '';
+  $button = NULL;
+  $heading_link = NULL;
+  foreach ($links as $a) {
+    $label = $text($a);
+    $inside_heading = $h && ($a->contains($h) || $h->contains($a));
+    if ($inside_heading || $label === '' || $label === $heading) {
+      $heading_link ??= $abs($a->getAttribute('href'), $local);
+    }
+    else {
+      $button ??= [$label, $abs($a->getAttribute('href'), $local)];
+    }
+  }
+  if ($heading !== '') {
+    $e = htmlspecialchars($heading);
+    $html .= '<h3>' . ($heading_link ? '<a href="' . htmlspecialchars($heading_link) . '">' . $e . '</a>' : $e) . '</h3>';
+  }
+  if ($body) {
+    // The body without its links' button markup.
+    $html .= preg_replace('~^<div>|</div>$~', '', $clean($body, $local));
+  }
+  if ($button) {
+    $html .= '<p><a class="meck-button meck-button--solid meck-button--orange" href="' . htmlspecialchars($button[1]) . '">' . htmlspecialchars($button[0]) . '</a></p>';
+  }
+  return $html;
+};
+// Cards as a Card container section, one Meck Text per card.
+$cardSection = static function (array $items, array $local, string $bg = '') use ($cardHtml, $meckText, $text, $uuid): Section {
+  $s = new Section('meck_card_container', [
+    'label' => '',
+    'bg_color' => $bg,
+    'spacing_outer' => 'sm',
+    'spacing_inner' => 'remove',
+    'header_align' => 'left',
+    'width' => '12',
+    'cards_per_row' => count($items) >= 3 ? '3' : '2',
+  ]);
+  $s->setThirdPartySetting('lb_plus', 'uuid', $uuid->generate());
+  $xp = NULL;
+  foreach (array_values($items) as $w => $li) {
+    $xp ??= new \DOMXPath($li->ownerDocument);
+    $h = $xp->query('.//h1|.//h2|.//h3|.//h4|.//h5|.//h6', $li)->item(0);
+    $c = $meckText($cardHtml($li, $local), $text($h) ?: 'Card', 'row_two');
+    $c->setWeight($w);
+    $s->appendComponent($c);
+  }
+  return $s;
+};
 $quickLinks = static fn(array $tiles, string $heading = '') => $component('meck_quick_links', $heading ?: 'Links', ['data' => QuickLinksData::normalize([
   'heading' => $heading,
   'heading_level' => '2',
@@ -248,11 +303,6 @@ $quickLinks = static fn(array $tiles, string $heading = '') => $component('meck_
   'tiles' => $tiles,
   'browse_enabled' => FALSE,
 ] + QuickLinksData::defaults())]);
-$ctaCards = static fn(array $cards) => $component('meck_cta', 'Cards', ['data' => CtaData::normalize([
-  'columns' => count($cards) >= 3 ? '3' : '2',
-  'heading_level' => '2',
-  'cards' => array_map(fn($c) => $c + CtaData::emptyCard(), $cards),
-])]);
 $youtube = static fn(string $url, string $title) => $component('responsive_youtube', $title ?: 'Video', [
   'video' => ['url' => $url, 'title' => $title] + \Drupal\responsive_youtube\VideoData::defaults(),
   'display' => \Drupal\responsive_youtube\VideoData::displayDefaults(),
@@ -274,7 +324,7 @@ $section = static function (string $layout, array $components, string $bg = '', 
 
 // ------------------------------------------------------- Layout parser.
 // Turns one live page into Meck sections. Returns [sections, title color, notes].
-$parse = static function (string $html, array $local) use ($clean, $text, $hasClass, $classMatch, $colors, $meckText, $quickLinks, $ctaCards, $youtube, $section, $abs): array {
+$parse = static function (string $html, array $local) use ($clean, $text, $hasClass, $classMatch, $colors, $meckText, $quickLinks, $cardHtml, $cardSection, $youtube, $section, $abs): array {
   $dom = new \DOMDocument();
   libxml_use_internal_errors(TRUE);
   $dom->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_NOERROR | LIBXML_NOWARNING);
@@ -335,21 +385,26 @@ $parse = static function (string $html, array $local) use ($clean, $text, $hasCl
   };
 
   // Builds Meck components from a list of live blocks (one region).
-  $build_blocks = function (array $blocks, string $region = 'column_one') use (&$notes, $clean, $text, $hasClass, $xp, $local, $abs, $meckText, $quickLinks, $ctaCards, $youtube): array {
+  $build_blocks = function (array $blocks, string $region = 'column_one', bool $sections_ok = TRUE) use (&$notes, $clean, $text, $hasClass, $xp, $local, $abs, $meckText, $quickLinks, $cardHtml, $cardSection, $youtube): array {
     $out = [];
     $buffer = '';
     $label = '';
     $tiles = [];
     $cards = [];
-    $flush = function () use (&$buffer, &$label, &$tiles, &$cards, &$out, $meckText, $quickLinks, $ctaCards, $region) {
+    $flush = function () use (&$buffer, &$label, &$tiles, &$cards, &$out, $meckText, $quickLinks, $cardHtml, $cardSection, $text, $region, $sections_ok, $local) {
       if (trim(strip_tags($buffer, '<img><iframe>')) !== '') {
         $out[] = $meckText($buffer, $label ?: 'Text', $region);
       }
       if ($tiles) {
         $out[] = $quickLinks($tiles);
       }
-      if ($cards) {
-        $out[] = $ctaCards($cards);
+      if ($cards && $sections_ok) {
+        $out[] = $cardSection($cards, $local);
+      }
+      elseif ($cards) {
+        foreach ($cards as $li) {
+          $out[] = $meckText($cardHtml($li, $local), 'Card', $region);
+        }
       }
       $buffer = '';
       $label = '';
@@ -376,18 +431,7 @@ $parse = static function (string $html, array $local) use ($clean, $text, $hasCl
           $flush();
         }
         $items = $b->nodeName === 'li' ? [$b] : iterator_to_array($xp->query(".//li[contains(@class,'meckco-card')]", $b));
-        foreach ($items as $li) {
-          $a = $xp->query('.//a[@href]', $li)->item(0);
-          $h = $xp->query('.//h1|.//h2|.//h3|.//h4|.//h5|.//h6', $li)->item(0);
-          $body = $xp->query(".//*[contains(@class,'usa-card__body')]", $li)->item(0);
-          $atext = $a ? $text($a) : '';
-          $cards[] = [
-            'heading' => mb_substr($text($h) ?: $atext, 0, 80),
-            'text' => mb_substr($text($body), 0, 400),
-            'button_text' => mb_substr(($atext && $atext !== $text($h)) ? $atext : 'Learn more', 0, 40),
-            'link' => $a ? $abs($a->getAttribute('href'), $local) : '',
-          ];
-        }
+        array_push($cards, ...$items);
         continue;
       }
       if (str_contains($class, 'views-element-container')) {
@@ -541,7 +585,7 @@ $parse = static function (string $html, array $local) use ($clean, $text, $hasCl
       if ($n > 1) {
         $components = [];
         foreach ($regions as $ri => $blocks) {
-          $components = array_merge($components, $build_blocks($blocks, $region_names[$ri] ?? 'column_one'));
+          $components = array_merge($components, $build_blocks($blocks, $region_names[$ri] ?? 'column_one', FALSE));
         }
         if ($components) {
           $layout = [2 => 'meck_two_column', 3 => 'meck_three_column', 4 => 'meck_four_column'][$n] ?? 'meck_one_column';
@@ -560,9 +604,21 @@ $parse = static function (string $html, array $local) use ($clean, $text, $hasCl
           array_push($sections, ...$subs);
           continue;
         }
-        $components = $build_blocks($part);
-        if ($components) {
-          $sections[] = $section('meck_one_column', $components, $bg, $outer, $inner);
+        $run = [];
+        foreach ($build_blocks($part) as $piece) {
+          if ($piece instanceof Section) {
+            if ($run) {
+              $sections[] = $section('meck_one_column', $run, $bg, $outer, $inner);
+              $run = [];
+            }
+            $piece->setLayoutSettings(['bg_color' => $bg] + $piece->getLayoutSettings());
+            $sections[] = $piece;
+            continue;
+          }
+          $run[] = $piece;
+        }
+        if ($run) {
+          $sections[] = $section('meck_one_column', $run, $bg, $outer, $inner);
         }
       }
     }
@@ -729,6 +785,9 @@ foreach ($items as $item) {
 
   $count = [];
   foreach ($sections as $s) {
+    if ($s->getLayoutId() === 'meck_card_container') {
+      $count['card sections'] = ($count['card sections'] ?? 0) + 1;
+    }
     foreach ($s->getComponents() as $c) {
       $id = $c->getPluginId();
       $count[$id] = ($count[$id] ?? 0) + 1;
