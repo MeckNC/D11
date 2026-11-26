@@ -449,6 +449,14 @@ $parse = static function (string $html, array $local) use ($clean, $text, $hasCl
       }
       if (str_contains($class, 'views-element-container')) {
         $flush();
+        // The listing's own header (heading, intro, image) is page text.
+        foreach ($xp->query(".//*[contains(@class,'view-header')]", $b) as $vh) {
+          $buffer .= $clean($vh, $local);
+        }
+        if ($buffer !== '') {
+          $label = 'Listing intro';
+          $flush();
+        }
         $seen = [];
         $rows = iterator_to_array($xp->query(".//*[contains(@class,'views-row')]|.//li|.//article", $b));
         $anchors = [];
