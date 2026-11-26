@@ -689,7 +689,7 @@ $parse = static function (string $html, array $local, string $page_title = '') u
 
   // Builds Meck components from a list of live blocks (one region).
   $services_done = [];
-  $build_blocks = function (array $blocks, string $region = 'column_one', bool $sections_ok = TRUE) use (&$services_done, $component, &$notes, $clean, $text, $hasClass, $xp, $local, $abs, $meckText, $quickLinks, $cardHtml, $cardSection, $cardBlocks, $hasImageTextCard, $youtube, $servicesSection): array {
+  $build_blocks = function (array $blocks, string $region = 'column_one', bool $sections_ok = TRUE) use (&$services_done, $component, &$notes, $clean, $text, $hasClass, $xp, $local, $abs, $meckText, $quickLinks, $cardHtml, $cardSection, $cardBlocks, $hasImageTextCard, $youtube, $servicesSection, $section): array {
     $out = [];
     $buffer = '';
     $label = '';
@@ -844,6 +844,51 @@ $parse = static function (string $html, array $local, string $page_title = '') u
         $iframe = $xp->query('.//iframe', $b)->item(0);
         if ($iframe && preg_match('~(?:embed/|v=)([A-Za-z0-9_-]{11})~', (string) $iframe->getAttribute('src'), $m)) {
           $out[] = $youtube('https://www.youtube.com/watch?v=' . $m[1], (string) $iframe->getAttribute('title'));
+        }
+        continue;
+      }
+      // Datum Text CTA: two halves (heading, text, button) side by side. It
+      // becomes a 50/50 two-column section: Meck Text and a Meck Button block
+      // in each column (or the same pieces one after another in a column).
+      $cta = $hasClass($b, 'text-cta') ? $b : $xp->query(".//*[" . "contains(concat(' ', normalize-space(@class), ' '), ' text-cta ')" . "]", $b)->item(0);
+      if ($cta instanceof \DOMElement && $xp->query(".//*[contains(@class,'left-container') or contains(@class,'right-container')]", $cta)->length) {
+        $flush();
+        $halves = [];
+        foreach ($xp->query(".//*[contains(@class,'left-container') or contains(@class,'right-container')]", $cta) as $half) {
+          if (!$half instanceof \DOMElement || str_contains((string) $half->getAttribute('class'), 'right-container__')) {
+            continue;
+          }
+          $col = count($halves) === 0 ? 'column_one' : 'column_two';
+          $buttons = [];
+          foreach (iterator_to_array($xp->query(".//*[contains(@class,'text-cta__button')]//a[@href]", $half)) as $a) {
+            $buttons[] = [
+              'text' => mb_substr($text($a), 0, 60),
+              'link' => $abs($a->getAttribute('href'), $local),
+              'style' => str_contains((string) $a->getAttribute('class'), 'outline') ? 'white' : 'solid',
+              'tone' => 'orange',
+            ];
+          }
+          $copy = $half->cloneNode(TRUE);
+          $cxp = new \DOMXPath($half->ownerDocument);
+          foreach (iterator_to_array($cxp->query(".//*[contains(@class,'text-cta__button') or contains(@class,'separator')]", $copy)) as $drop) {
+            $drop->parentNode?->removeChild($drop);
+          }
+          $h = $cxp->query('.//h2|.//h3|.//h4|.//h5', $copy)->item(0);
+          $pieces = [];
+          $html = $clean($copy, $local);
+          if (trim(strip_tags($html)) !== '') {
+            $pieces[] = $meckText($html, $h ? mb_substr($text($h), 0, 80) : 'Text', $sections_ok ? $col : $region);
+          }
+          if ($buttons) {
+            $pieces[] = $component('meck_button_block', $buttons[0]['text'], ['buttons' => array_slice($buttons, 0, 2), 'align' => 'left'], $sections_ok ? $col : $region);
+          }
+          $halves[] = $pieces;
+        }
+        if ($sections_ok && count($halves) === 2) {
+          $out[] = $section('meck_two_column', array_merge(...$halves), '', 'sm', 'remove', '50/50');
+        }
+        else {
+          array_push($out, ...array_merge(...$halves));
         }
         continue;
       }
