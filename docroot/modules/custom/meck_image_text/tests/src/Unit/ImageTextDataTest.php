@@ -64,7 +64,10 @@ final class ImageTextDataTest extends UnitTestCase {
    * Card style and tag: Rounded by default, the tag trimmed.
    */
   public function testCardAndTag(): void {
-    $d = ImageTextData::normalize(['card' => 'oval', 'items' => [['title' => 'Bills', 'tag' => '  Finance  ']]]);
+    $d = ImageTextData::normalize([
+      'card' => 'oval',
+      'items' => [['title' => 'Bills', 'tag' => '  Finance  ']],
+    ]);
     $this->assertSame('rounded', $d['card']);
     $this->assertSame('Finance', $d['items'][0]['tag']);
     $this->assertSame('square', ImageTextData::normalize(['card' => 'square'])['card']);

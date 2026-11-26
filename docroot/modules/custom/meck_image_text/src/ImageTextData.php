@@ -41,9 +41,10 @@ final class ImageTextData {
   public const DEFAULT_ACCENT = '';
 
   /**
-   * Card styles (Figma "Image Text (1 Column)"): Rounded or Square, both a
-   * white card with a grey border and the image filling its side; or none
-   * (the image and text with no card).
+   * Card styles (Figma "Image Text (1 Column)").
+   *
+   * Rounded or Square: a white card with a grey border, the image filling its
+   * side. None: the image and text with no card.
    */
   public const CARDS = ['rounded', 'square', 'none'];
 
