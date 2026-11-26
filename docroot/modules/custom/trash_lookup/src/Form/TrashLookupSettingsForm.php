@@ -6,7 +6,7 @@ namespace Drupal\trash_lookup\Form;
 
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\Core\Site\Settings;
+use Drupal\Core\Url;
 use Drupal\trash_lookup\TrashLookupClient;
 
 /**
@@ -93,16 +93,18 @@ final class TrashLookupSettingsForm extends ConfigFormBase {
       '#default_value' => $config->get('flood_limit') ?: 30,
       '#description' => $this->t('Protects the data service. Remembered answers do not count.'),
     ];
-    $has_key = (string) (Settings::get('trash_lookup_api_key') ?? '') !== '';
+    $has_key = TrashLookupClient::apiKey() !== '';
     $form['key'] = [
       '#type' => 'details',
       '#title' => $this->t('API key'),
       '#open' => $has_key,
     ];
+    // 1.1.0: the key is entered on Keys and settings.
     $form['key']['status'] = [
-      '#markup' => '<p>' . ($has_key
-        ? $this->t('An API key is set in settings.php. It is never shown here.')
-        : $this->t('No API key is set. If the service needs one, add <code>$settings[\'trash_lookup_api_key\'] = getenv(\'TRASH_LOOKUP_API_KEY\');</code> to settings.php. Keys are never stored in configuration.')) . '</p>',
+      '#markup' => '<p>' . $this->t('@status Enter or change it on <a href=":url">Configuration > Meck Components > Keys and settings</a> (Trash lookup tab). <code>$settings[\'trash_lookup_api_key\']</code> in settings.php takes priority. The key is never shown here.', [
+        '@status' => $has_key ? $this->t('An API key is set.') : $this->t('No API key is set.'),
+        ':url' => Url::fromRoute('meck_keys.settings')->toString(),
+      ]) . '</p>',
     ];
     $form['key']['api_key_name'] = [
       '#type' => 'textfield',

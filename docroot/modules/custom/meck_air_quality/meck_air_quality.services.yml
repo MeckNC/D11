@@ -1,7 +1,7 @@
 services:
   meck_air_quality.key_provider:
     class: Drupal\meck_air_quality\KeyProvider
-    arguments: ['@state']
+    arguments: ['@state', '@?meck_keys.store']
   meck_air_quality.fetcher:
     class: Drupal\meck_air_quality\AirQualityFetcher
     factory: ['Drupal\meck_air_quality\AirQualityFetcher', 'create']

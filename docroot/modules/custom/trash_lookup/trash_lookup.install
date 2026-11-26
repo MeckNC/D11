@@ -1,0 +1,18 @@
+<?php
+
+/**
+ * @file
+ * Install and update hooks for Trash lookup.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Installs Meck keys and settings, where the data service key now goes.
+ */
+function trash_lookup_update_10001(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_keys')) {
+    \Drupal::service('module_installer')->install(['meck_keys']);
+  }
+  return (string) t('Trash lookup: the data service key can now be entered on Configuration > Meck Components > Keys and settings. A key in settings.php keeps working.');
+}

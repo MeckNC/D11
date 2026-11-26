@@ -146,7 +146,7 @@ class TrashLookupClient {
       'headers' => ['Accept' => 'application/json'],
       'stream' => TRUE,
     ];
-    $key = (string) (Settings::get('trash_lookup_api_key') ?? '');
+    $key = static::apiKey();
     if ($key !== '' && preg_match('/^[A-Za-z0-9_\-]{1,64}$/', $key_name)) {
       if ($key_in === 'query') {
         $options['query'] = [$key_name => $key];
@@ -263,6 +263,26 @@ class TrashLookupClient {
         'notice' => '',
       ],
     ];
+  }
+
+  /**
+   * Meck keys store id of the data service key (1.1.0).
+   */
+  public const KEY_ID = 'trash_lookup.api_key';
+
+  /**
+   * The data service key, or ''.
+   *
+   * $settings['trash_lookup_api_key'] in settings.php first, then
+   * Configuration > Meck Components > Keys and settings (1.1.0). Never
+   * printed or logged.
+   */
+  public static function apiKey(): string {
+    $key = trim((string) (Settings::get('trash_lookup_api_key') ?? ''));
+    if ($key === '' && \Drupal::hasService('meck_keys.store')) {
+      $key = trim((string) \Drupal::service('meck_keys.store')->get(self::KEY_ID));
+    }
+    return $key;
   }
 
 }
