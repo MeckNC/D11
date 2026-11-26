@@ -51,7 +51,7 @@ abstract class AqBlockBase extends BlockBase implements ContainerFactoryPluginIn
     '#type'=>'link',
     '#title'=>$this->t('Import/export saved locations (opens in a new tab; save this block and layout first)'),
     '#url'=>\Drupal\Core\Url::fromRoute('location_exchange.manage'),
-    '#attributes'=>['class'=>['button','button--small','usa-button','usa-button--outline','maq-exchange-button'],'target'=>'_blank','rel'=>'noopener'],
+    '#attributes'=>['class'=>['meck-button','meck-button--white','meck-button--orange','maq-exchange-button'],'target'=>'_blank','rel'=>'noopener'],
     '#attached'=>['library'=>['meck_aq_data_widgets/block_form']],
     '#prefix'=>'<div class="form-item maq-exchange">',
     '#suffix'=>'</div>',

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.5 – Nov. 26, 2026
+
+- The JSON and CSV download buttons are Meck Buttons (White Orange) in a .meck-buttons group.
+
 ## 1.8.4 – Nov. 23, 2026
 
 - Restored `/budget` as a module route for the full budget book.

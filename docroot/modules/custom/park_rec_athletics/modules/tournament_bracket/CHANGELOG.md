@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.3 – Nov. 26, 2026
+
+- The "Directions" and "See this game" buttons are Meck Buttons.
+
 ## 1.3.2 – Nov. 15, 2026
 
 Muted gray (Mike approved; brief drewb-muted-gray-29-modules, Jarvis 9:17 PM ET).

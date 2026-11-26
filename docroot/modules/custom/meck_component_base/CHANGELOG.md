@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0
+
+- Component buttons are Meck Buttons. With meck_buttons installed, `ButtonStyles::build()` returns `meck-button`, a style (`meck-button--solid` for Primary, `meck-button--white` for Secondary and Primary on dark background) and a tone. The theme color is Orange; a County color becomes the nearest Meck tone (`ButtonStyles::tone()`). Saved block settings are unchanged. Without meck_buttons the USWDS classes are still used.
+
 ## 1.5.11
 
 - Media picker: `#mmp_extra` adds controls under a picked image (Meck Hero's photo focus uses it), and `#mmp_changed` is called after a pick or Remove. Both take a static callable string.

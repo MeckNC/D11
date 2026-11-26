@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.6 – Nov. 26, 2026
+
+- The Search and Apply buttons are Meck Buttons (Solid Orange).
+
 ## 1.1.2 – Nov. 15, 2026
 
 Muted gray (Mike approved; brief drewb-muted-gray-29-modules, Jarvis 9:17 PM ET).

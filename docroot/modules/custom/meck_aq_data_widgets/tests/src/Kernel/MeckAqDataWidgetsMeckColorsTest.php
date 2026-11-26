@@ -47,7 +47,7 @@ class MeckAqDataWidgetsMeckColorsTest extends KernelTestBase {
     $this->assertSame('#211746', strtolower((string) ComponentColors::palette()->hex('county_2020/purple')));
     $path = \Drupal::service('extension.list.module')->getPath('meck_aq_data_widgets');
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('meck_aq_data_widgets');
-    $this->assertSame('1.0.18', $info['version']);
+    $this->assertSame('1.0.19', $info['version']);
     $this->assertContains('meck_colors:meck_colors (>=1.0.2)', $info['dependencies']);
     $this->assertContains('meck_component_base:meck_component_base (>=1.4.2)', $info['dependencies']);
     foreach (glob($path . '/config/install/*.yml') ?: [] as $file) {

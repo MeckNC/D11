@@ -174,7 +174,7 @@
               </p>
             {% endif %}
             <h2 class="rls-player__title" id="{{ id }}-player-title" data-rls-name>{{ title }}</h2>
-            <button type="button" class="{{ (close_button.classes|default(['usa-button', 'usa-button--secondary_dark_bg']))|merge(['rls-player__close'])|join(' ') }}"{% if close_button.style %} style="{{ close_button.style }}"{% endif %} data-rls-close>
+            <button type="button" class="{{ (close_button.classes|default(['meck-button', 'meck-button--white', 'meck-button--orange']))|merge(['rls-player__close'])|join(' ') }}"{% if close_button.style %} style="{{ close_button.style }}"{% endif %} data-rls-close>
               <svg class="rls__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z" fill="currentColor"/></svg>
               <span>{{ 'Close'|t }}</span><span class="rls__vh"> {{ is_video ? 'video player'|t : 'live stream player'|t }}</span>
             </button>

@@ -57,7 +57,7 @@
                 <div class="faq__q-row">
                   <{{ question_level }} class="faq__q" id="{{ q.id }}" data-faq-anchor tabindex="-1"><span class="faq__q-mark" aria-hidden="true">{{ 'Q'|t }}</span><span class="faq__q-text" data-faq-text>{{ q.question }}</span></{{ question_level }}>
                   <div class="faq__copy-wrap" data-faq-copy-wrap hidden>
-                    <button type="button" class="{{ copy_classes|default('usa-button usa-button--outline faq__copy') }}"{% if copy_style %} style="{{ copy_style }}"{% endif %} data-faq-copy aria-describedby="{{ q.id }}">{{ icons.link }}{{ icons.check }}<span class="faq-vh">{{ 'Copy link to this question'|t }}</span></button>
+                    <button type="button" class="{{ copy_classes|default('meck-button meck-button--white meck-button--orange faq__copy') }}"{% if copy_style %} style="{{ copy_style }}"{% endif %} data-faq-copy aria-describedby="{{ q.id }}">{{ icons.link }}{{ icons.check }}<span class="faq-vh">{{ 'Copy link to this question'|t }}</span></button>
                     <span class="faq__copied" data-faq-copied role="status"></span>
                   </div>
                 </div>

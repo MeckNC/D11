@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.19 – Nov. 26, 2026
+
+- The AirNow exchange link is a Meck Button (White Orange).
+
 ## 1.0.16 – Nov. 15, 2026
 
 Theme-independent type.

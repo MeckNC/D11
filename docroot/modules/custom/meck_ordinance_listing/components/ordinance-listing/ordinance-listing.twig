@@ -34,7 +34,7 @@
       {% if search_hint %}<p class="meck-ol__hint" id="{{ id }}-qh">{{ search_hint }}</p>{% endif %}
       <div class="meck-ol__row">
         <input class="meck-ol__input usa-input" type="search" id="{{ id }}-q" name="q" value="{{ q }}" maxlength="{{ max_query }}" autocomplete="off" spellcheck="false"{% if search_hint %} aria-describedby="{{ id }}-qh"{% endif %}>
-        <button class="meck-ol__submit usa-button usa-button--secondary" type="submit">{{ search_icon }}<span>{{ 'Search'|t }}</span></button>
+        <button class="meck-ol__submit meck-button meck-button--solid meck-button--orange" type="submit">{{ search_icon }}<span>{{ 'Search'|t }}</span></button>
       </div>
     </div>
 
@@ -59,7 +59,7 @@
         </select>
       </div>
       <div class="meck-ol__actions">
-        <button class="meck-ol__apply usa-button usa-button--secondary" type="submit">{{ 'Apply'|t }}</button>
+        <button class="meck-ol__apply meck-button meck-button--solid meck-button--orange" type="submit">{{ 'Apply'|t }}</button>
         {% if active %}<a class="meck-ol__reset" href="{{ clear_url }}" data-meck-ol-nav="clear">{{ 'Clear search and filters'|t }}</a>{% endif %}
       </div>
     </div>

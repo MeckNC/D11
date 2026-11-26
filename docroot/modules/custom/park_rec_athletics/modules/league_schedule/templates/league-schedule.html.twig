@@ -67,7 +67,7 @@
                 <option value="{{ t.id }}"{% if t.selected %} selected{% endif %}>{{ t.name }}</option>
               {% endfor %}
             </select>
-            <button type="submit" class="usa-button usa-button--outline ls-filter__button">{{ icons.filter }}<span>{{ 'Show games'|t }}</span></button>
+            <button type="submit" class="meck-button meck-button--white meck-button--orange ls-filter__button">{{ icons.filter }}<span>{{ 'Show games'|t }}</span></button>
           </div>
           <p class="ls-filter__status" role="status" aria-live="polite" data-ls-status>{{ filter.status }}</p>
         </form>

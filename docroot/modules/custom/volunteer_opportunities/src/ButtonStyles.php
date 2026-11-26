@@ -145,6 +145,10 @@ final class ButtonStyles {
    *   Classes for the button and its style attribute ('' for none).
    */
   public static function build(string $style, string $color, string $prefix, string $background = '#ffffff'): array {
+    // 1.x: Meck Buttons when meck_buttons is installed (shared mapping).
+    if (\Drupal\meck_component_base\ButtonStyles::useMeckButtons()) {
+      return \Drupal\meck_component_base\ButtonStyles::meck($style, $color);
+    }
     $style = self::style($style);
     $color = self::color($color);
     $classes = ['usa-button', self::STYLES[$style]];

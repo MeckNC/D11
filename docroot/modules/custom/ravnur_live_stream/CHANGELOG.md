@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.6 – Nov. 26, 2026
+
+- The Play and Close buttons keep the Meck Button classes that ButtonStyles::build() now returns (meck_component_base 1.6.0).
+
 ## 1.4.5 – Nov. 26, 2026
 
 - The note under the player ("Live meetings may start muted. Use the player's volume button.") no longer has the accent bar on its left. The speaker icon still marks it.
