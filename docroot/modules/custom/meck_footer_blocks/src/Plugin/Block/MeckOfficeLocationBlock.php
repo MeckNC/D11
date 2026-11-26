@@ -68,6 +68,20 @@ class MeckOfficeLocationBlock extends BlockBase {
 
   /**
    * {@inheritdoc}
+   *
+   * The saved office list replaces the default offices. The parent's deep
+   * merge appends numbered list items, so saved offices landed after the two
+   * default ones and the form and footer kept showing the defaults.
+   */
+  public function setConfiguration(array $configuration) {
+    parent::setConfiguration($configuration);
+    if (isset($configuration['locations']) && is_array($configuration['locations'])) {
+      $this->configuration['locations'] = array_values($configuration['locations']);
+    }
+  }
+
+  /**
+   * {@inheritdoc}
    */
   public function blockForm($form, FormStateInterface $form_state): array {
     $config = $this->configuration;

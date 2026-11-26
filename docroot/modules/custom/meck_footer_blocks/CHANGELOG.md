@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 (Nov. 26, 2026)
+
+- Meck office location: saved offices now replace the two default offices.
+  Before, Drupal appended them after the defaults, so edits to the offices
+  were saved but the form and footer kept showing Business Office 1 and 2.
+
 ## 1.0.1 (Nov. 23, 2026)
 - The existing render paths now include core SDCs, `components/meck_contact_info/`
   and `components/meck_office_location/` (`.component.yml` and `.twig` each), so
