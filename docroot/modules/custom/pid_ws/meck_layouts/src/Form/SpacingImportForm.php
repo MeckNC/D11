@@ -57,13 +57,13 @@ final class SpacingImportForm extends ImportFormBase {
   public function buildForm(array $form, FormStateInterface $form_state) {
     $form = parent::buildForm($form, $form_state);
     unset($form['remove']);
-    if (!$this->feed->isSource() && $this->feed->isEnabled()) {
+    if (!$this->feed->isSource()) {
       $form['pull_notice'] = [
         '#type' => 'container',
         '#weight' => -90,
         '#attributes' => ['class' => ['messages', 'messages--warning']],
         'text' => [
-          '#markup' => $this->t('This site reads spacing from www automatically. An imported file is replaced at the next read from www unless the automatic pull is turned off in this site’s settings.'),
+          '#markup' => $this->t('This site reads spacing from the parent site (Meck regions) automatically. An imported file is replaced at the next read.'),
         ],
       ];
     }

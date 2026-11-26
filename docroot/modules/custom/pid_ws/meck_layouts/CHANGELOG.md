@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.28
+
+- **Section spacing has one source:** the parent site set in Meck regions. Department sites read it from `/meck-regions/settings/spacing` (meck_regions 1.0.10), the same feed as Meck Colors, Typography and Tabs, and always follow it: the per-site `pull_enabled` switch is no longer read. The spacing form stays read-only on department sites; the Import tab warns that an import is replaced at the next read.
+
 ## 2.0.27
 
 - Fixed: **a Full width section's inner spacing left the content edge to edge.** Inner spacing only added space above and below. Now, in a Full width section with any inner size, the background still runs edge to edge but the content is inset to the site gutter, lined up with the navigation bar: 1rem on phones; from 64em 2rem, centered within the navbar's 90rem on wide screens. Inner spacing **None** keeps the content edge to edge (heroes, full-bleed images). Blocks' own 1rem phone gutter is dropped inside, so it isn't doubled.

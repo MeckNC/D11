@@ -15,7 +15,11 @@ use Symfony\Component\HttpFoundation\RequestStack;
  */
 final class SpacingFeed {
 
-  public const PATH = '/meck-layouts/spacing.json';
+  /**
+   * 2.0.28: read through meck_regions' settings feed, the same parent
+   * endpoint as Meck Colors, Typography and Tabs.
+   */
+  public const PATH = '/meck-regions/settings/spacing';
   private const TTL = 600;
   private const CHECKED = 'meck_layouts.spacing_checked';
   private const READ = 'meck_layouts.spacing_read';
@@ -37,8 +41,14 @@ final class SpacingFeed {
     return \Drupal::service('meck_regions.county_source')->role() === 'county';
   }
 
+  /**
+   * Department sites always follow the parent site (2.0.28).
+   *
+   * The per-site pull_enabled switch is no longer read: section spacing has
+   * one source, the parent set in meck_regions, like Meck Colors.
+   */
   public function isEnabled(): bool {
-    return (bool) $this->configFactory->get(Spacing::CONFIG)->get('pull_enabled');
+    return TRUE;
   }
 
   public function lastRead(): ?int {

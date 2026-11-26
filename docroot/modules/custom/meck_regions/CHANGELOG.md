@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.10
+
+- Section spacing (meck_layouts) is shared from the parent site through the Meck regions settings feed, `/meck-regions/settings/spacing`, like Meck Colors, Typography and Tabs. One source for all sites.
+
 ## 1.0.9
 
 - Added Header title to Meck regions (shown when This site is = Mecklenburg County). It sets the text next to the seal on the parent site. Default: Mecklenburg County Government, replacing the fixed "MeckNC.gov".

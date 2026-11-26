@@ -81,7 +81,7 @@ final class RegionsSettingsForm extends ConfigFormBase {
       ],
       '#title' => $this->t('Advanced: county source'),
       '#open' => FALSE,
-      '#description' => $this->t('Where department sites read the shared header, menus, footer and button colors. The default is right for each environment; change it only to test against another site.'),
+      '#description' => $this->t('Where department sites read the shared header, menus, footer, Meck Colors, Typography, Tabs and section spacing. The default is right for each environment; change it only to test against another site.'),
     ];
     $form['county_source']['effective_county_source'] = [
       '#type' => 'item',
