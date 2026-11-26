@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 – Nov. 26, 2026
+
+- New **SearchStax read and write token (indexing)** entries (Dev, Stage, Prod) on **Configuration > Mecklenburg Components > Keys and settings** (`/admin/config/meck-components/keys`). The token is entered in the browser; no SSH is needed.
+- `Config\IndexTokenOverride` applies the current environment's token to that environment's Search API server (`backend_config.connector_config.update_token`) at runtime. Nothing is exported, and git keeps the empty token.
+- It only touches `searchstax_*` servers, so the Acquia IDE and local sites never get a token. A token in `secrets.settings.php` (`$config` or `$settings['meck_keys']`) still wins.
+
 ## 1.0.2 – Nov. 24, 2026
 
 - The SearchStax tracking override reads the environment value from `$settings['meck_keys']` (meck_keys 1.1.0) before the site database, the same as every other Meck key.
