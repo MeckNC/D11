@@ -10,6 +10,7 @@
   --msc-rule: var(--meck-county-2027-county-blue-light-6, #A9B2C9);
   --msc-hover: var(--meck-county-2020-overlay-gray, #EDEDEE);
   --msc-white: var(--meck-county-2027-white, #FFFFFF);
+  --msc-accent: var(--msc-navy);
   container-type: inline-size;
 }
 
@@ -174,6 +175,62 @@
   gap: 0.35em;
   color: var(--msc-navy);
   font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Grouped by department: a heading with an accent bar and a rule under it. */
+.meck-services-cards__group + .meck-services-cards__group {
+  margin-top: 3rem;
+}
+
+.meck-services-cards__group-title {
+  margin: 0 0 1.5rem;
+  padding: 0 0 0.75rem;
+  border-bottom: 1px solid var(--msc-rule);
+  color: var(--msc-title);
+}
+
+.meck-services-cards__group-title::before {
+  content: "";
+  display: inline-block;
+  width: 0.3rem;
+  height: 1.1em;
+  margin-right: 0.6rem;
+  vertical-align: -0.15em;
+  background: var(--msc-accent);
+}
+
+/* "This service is available at:" facility links. */
+.msc-card__facilities {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 3px solid var(--msc-accent);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.msc-card__facilities-label {
+  margin: 0 0 0.25rem;
+  color: var(--msc-text);
+  font-weight: 700;
+}
+
+.msc-card__facility-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.msc-card__facility-list li {
+  margin: 0 0 0.25rem;
+}
+
+/* Above the title link that covers the card, so each link is its own target. */
+.msc-card__facility-list a {
+  position: relative;
+  z-index: 1;
+  color: var(--msc-navy);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

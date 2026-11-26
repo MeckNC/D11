@@ -49,6 +49,20 @@ block.settings.meck_services_cards:
       label: 'Facility node UUIDs'
       sequence:
         type: string
+    departments:
+      type: sequence
+      label: 'Department term UUIDs (matched by name)'
+      sequence:
+        type: string
+    group_by:
+      type: string
+      label: 'Group services: none or department'
+    group_title_tag:
+      type: string
+      label: 'Department heading level (2-6)'
+    show_facilities:
+      type: boolean
+      label: 'Show "This service is available at:" facility links'
     link_title:
       type: label
       label: 'Link text'

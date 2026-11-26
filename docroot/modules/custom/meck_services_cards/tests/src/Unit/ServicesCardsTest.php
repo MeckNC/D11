@@ -65,4 +65,55 @@ final class ServicesCardsTest extends UnitTestCase {
     $this->assertStringEndsWith('…', $card['summary']);
   }
 
+  public function testGroupingAndFacilitySettings(): void {
+    $c = MeckServicesCardsBlock::normalize([]);
+    $this->assertSame('none', $c['group_by']);
+    $this->assertSame('2', $c['group_title_tag']);
+    $this->assertFalse($c['show_facilities']);
+    $this->assertSame([], $c['departments']);
+
+    $c = MeckServicesCardsBlock::normalize(['group_by' => 'site', 'group_title_tag' => '9', 'show_facilities' => 1, 'departments' => ['Public Health', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa']]);
+    $this->assertSame('none', $c['group_by']);
+    $this->assertSame('2', $c['group_title_tag']);
+    $this->assertTrue($c['show_facilities']);
+    $this->assertSame(['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'], $c['departments']);
+    $this->assertSame('department', MeckServicesCardsBlock::normalize(['group_by' => 'department'])['group_by']);
+  }
+
+  public function testFacilitiesArePairedAndSafe(): void {
+    $links = ServiceSource::facilities(
+      ['Ella B. Scarborough Community Resource Center', 'Bad', 'Valerie C. Woodard Community Resource Center', 'Ella again', 'No URL'],
+      ['https://dcr.mecknc.gov/ella', 'javascript:alert(1)', 'https://dcr.mecknc.gov/valerie', 'https://dcr.mecknc.gov/ella'],
+    );
+    $this->assertSame([
+      ['title' => 'Ella B. Scarborough Community Resource Center', 'url' => 'https://dcr.mecknc.gov/ella'],
+      ['title' => 'Valerie C. Woodard Community Resource Center', 'url' => 'https://dcr.mecknc.gov/valerie'],
+    ], $links);
+
+    $card = ServiceSource::card([
+      'title' => 'WIC',
+      'url' => '/wic',
+      'department' => 'Public&nbsp;Health',
+      'facility_titles' => ['Northwest Public Health Department'],
+      'facility_urls' => ['https://health.mecknc.gov/northwest'],
+    ]);
+    $this->assertSame('Public Health', $card['department']);
+    $this->assertCount(1, $card['facilities']);
+    $this->assertSame([], ServiceSource::card(['title' => 'X', 'url' => '/x'])['facilities']);
+  }
+
+  public function testGroupSortsDepartmentsAndPutsNoneLast(): void {
+    $card = static fn(string $t, string $d): array => ['title' => $t, 'department' => $d];
+    $groups = ServiceSource::group([
+      $card('Prenatal to Three', 'Initiatives'),
+      $card('Orphan', ''),
+      $card('Adoption', 'Child, Family and Adult Services'),
+      $card('Energy Assistance', 'Department of Community Resources'),
+      $card('Foster Care', 'Child, Family and Adult Services'),
+    ]);
+    $this->assertSame(['Child, Family and Adult Services', 'Department of Community Resources', 'Initiatives', ''], array_column($groups, 'name'));
+    $this->assertSame(['Adoption', 'Foster Care'], array_column($groups[0]['cards'], 'title'));
+    $this->assertSame([], ServiceSource::group([]));
+  }
+
 }

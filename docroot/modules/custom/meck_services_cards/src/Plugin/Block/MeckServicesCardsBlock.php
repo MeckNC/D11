@@ -50,11 +50,16 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
     'program_types' => [],
     'age_groups' => [],
     'facilities' => [],
+    'departments' => [],
+    'group_by' => 'none',
+    'group_title_tag' => '2',
+    'show_facilities' => FALSE,
     'link_title' => '',
     'link_url' => '',
   ];
 
   public const LAYOUTS = ['list', 'cards'];
+  public const GROUP_BY = ['none', 'department'];
 
   /**
    * Palette group offered for the card accent (border, titles, link).
@@ -107,13 +112,16 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
         default => trim((string) $value),
       };
     }
-    foreach (['title_tag', 'card_title_tag'] as $key) {
+    foreach (['title_tag', 'card_title_tag', 'group_title_tag'] as $key) {
       if (!preg_match('/^[2-6]$/', $out[$key])) {
         $out[$key] = self::DEFAULTS[$key];
       }
     }
     if (!in_array($out['layout'], self::LAYOUTS, TRUE)) {
       $out['layout'] = self::DEFAULTS['layout'];
+    }
+    if (!in_array($out['group_by'], self::GROUP_BY, TRUE)) {
+      $out['group_by'] = self::DEFAULTS['group_by'];
     }
     if (!in_array($out['columns'], self::COLUMNS, TRUE)) {
       $out['columns'] = self::DEFAULTS['columns'];
@@ -186,6 +194,23 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
       '#description' => $this->t('On wide screens. Narrower screens use fewer, and phones show one.'),
       '#states' => ['visible' => [':input[name="settings[layout]"]' => ['value' => 'cards']]],
     ];
+    $form['group_by'] = [
+      '#type' => 'radios',
+      '#title' => $this->t('Group services'),
+      '#options' => [
+        'none' => $this->t('No grouping: one list, A to Z'),
+        'department' => $this->t('By department: a heading for each department, departments A to Z'),
+      ],
+      '#default_value' => $c['group_by'],
+    ];
+    $form['group_title_tag'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Department heading level'),
+      '#options' => static::headingOptions(),
+      '#default_value' => $c['group_title_tag'],
+      '#description' => $this->t('Use a level below the Heading above when there is one, and above the card titles.'),
+      '#states' => ['visible' => [':input[name="settings[group_by]"]' => ['value' => 'department']]],
+    ];
     $limits = [];
     foreach (self::LIMITS as $n) {
       $limits[$n] = $n === 0 ? $this->t('All') : (string) $n;
@@ -218,10 +243,16 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
     else {
       $form['default_image'] = ['#type' => 'value', '#value' => ['keep' => $c['default_image']]];
     }
+    $form['show_facilities'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Show where each service is available'),
+      '#default_value' => $c['show_facilities'],
+      '#description' => $this->t("Adds \"This service is available at:\" and a link to each facility in the service's Facility field. Services with no facility show nothing extra."),
+    ];
     $form['accent'] = [
       '#type' => 'meck_color_picker',
       '#title' => $this->t('Card color'),
-      '#description' => $this->t('Card borders, card titles and the See More link.'),
+      '#description' => $this->t('Card borders, card titles, department headings and the See More link. To give one department its own color, add a second block filtered to that department.'),
       '#groups' => self::ACCENT_GROUPS,
       '#shades' => FALSE,
       '#required' => TRUE,
@@ -230,7 +261,7 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
     $form['filters'] = [
       '#type' => 'details',
       '#title' => $this->t('Filters'),
-      '#open' => (bool) array_filter([$c['service_types'], $c['program_types'], $c['age_groups'], $c['facilities']]),
+      '#open' => (bool) array_filter([$c['service_types'], $c['program_types'], $c['age_groups'], $c['facilities'], $c['departments']]),
       '#description' => $this->t('Leave a filter empty for every term. Whether services come from this site only or from every county site is set under Configuration > Search > Meck > Listing settings (Services listing).'),
     ];
     foreach (self::VOCABULARIES as $key => [$vid, $label]) {
@@ -243,6 +274,15 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
         '#access' => (bool) $options,
       ];
     }
+    $departments = $this->terms->options('department');
+    $form['filters']['departments'] = [
+      '#type' => 'checkboxes',
+      '#title' => $this->t('Department'),
+      '#options' => $departments,
+      '#default_value' => array_values(array_intersect($c['departments'], array_keys($departments))),
+      '#description' => $this->t('Services from other county sites are matched by department name.'),
+      '#access' => (bool) $departments,
+    ];
     $facilities = $this->terms->nodesByUuid($c['facilities']);
     $form['filters']['facilities'] = [
       '#type' => 'entity_autocomplete',
@@ -285,10 +325,10 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
 
   public function blockSubmit($form, FormStateInterface $form_state): void {
     $values = [];
-    foreach (['title', 'title_tag', 'card_title_tag', 'layout', 'columns', 'limit', 'display_images'] as $key) {
+    foreach (['title', 'title_tag', 'card_title_tag', 'layout', 'columns', 'limit', 'display_images', 'group_by', 'group_title_tag', 'show_facilities'] as $key) {
       $values[$key] = $form_state->getValue($key);
     }
-    foreach (array_keys(self::VOCABULARIES) as $key) {
+    foreach ([...array_keys(self::VOCABULARIES), 'departments'] as $key) {
       $values[$key] = array_keys(array_filter((array) $form_state->getValue(['filters', $key])));
     }
     $values['facilities'] = $this->terms->uuidsForNodeValues($form_state->getValue(['filters', 'facilities']));
@@ -318,6 +358,25 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
   }
 
   /**
+   * Department names for saved Department term UUIDs (missing terms dropped).
+   *
+   * @return string[]
+   *   The names.
+   */
+  protected function departmentNames(array $uuids): array {
+    if (!$uuids) {
+      return [];
+    }
+    try {
+      $terms = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadByProperties(['uuid' => $uuids, 'vid' => 'department']);
+    }
+    catch (\Throwable) {
+      return [];
+    }
+    return array_values(array_map(static fn($t): string => (string) $t->label(), $terms));
+  }
+
+  /**
    * The CSS value of the accent palette ref, or '' for the default.
    */
   protected function accentCss(string $ref): string {
@@ -341,13 +400,21 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
   public function build(): array {
     $c = static::normalize($this->configuration);
     $preview = (bool) $this->inPreview;
-    $cards = $this->source->cards(static::viewArguments($c), $c['limit'], $c['display_images'], $preview);
+    $departments = $this->departmentNames($c['departments']);
+    // Every saved department was deleted: show nothing rather than everything.
+    if ($c['departments'] && !$departments) {
+      $cards = [];
+    }
+    else {
+      $cards = $this->source->cards(static::viewArguments($c), $c['limit'], $c['display_images'], $preview, $departments);
+    }
     $tags = [
       'node_list',
       'taxonomy_term_list',
       'search_api_list:content',
       'config:views.view.services_listing',
       'config:meck_search.listing_settings',
+      'taxonomy_term_list:department',
     ];
     $fallback = NULL;
     $meta = new CacheableMetadata();
@@ -365,6 +432,9 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
     foreach ($cards as &$card) {
       $tags = array_merge($tags, $card['cache_tags'] ?? []);
       unset($card['cache_tags']);
+      if (!$c['show_facilities']) {
+        $card['facilities'] = [];
+      }
       if (!$c['display_images']) {
         $card['image'] = NULL;
       }
@@ -416,6 +486,8 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
       '#layout' => $c['layout'],
       '#columns' => $c['columns'],
       '#cards' => $cards,
+      '#groups' => $c['group_by'] === 'department' ? ServiceSource::group($cards) : [],
+      '#group_level' => (int) $c['group_title_tag'],
       '#accent' => $this->accentCss($c['accent']),
       '#link' => $link,
       '#icons' => ['arrow' => Markup::create(Icon::markup('chevron-right', 'solid'))],
