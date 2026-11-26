@@ -423,8 +423,13 @@ $parse = static function (string $html, array $local) use ($clean, $text, $hasCl
         }
       }
       if ($embeds) {
-        $flush();
-        $out[] = $meckText('<div class="meck-embed">' . implode('', $embeds) . '</div>', 'County form', $region);
+        // With the text before it: Meck Text shows nothing for a block that
+        // has no visible text of its own.
+        if ($tiles || $cards) {
+          $flush();
+        }
+        $label = $label ?: 'County form';
+        $buffer .= '<div class="meck-embed">' . implode('', $embeds) . '</div>';
         continue;
       }
       // A block with a script but real content keeps its content (the script
