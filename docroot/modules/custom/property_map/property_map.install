@@ -76,3 +76,34 @@ function property_map_update_10002(): string {
   }
   return (string) t('MeckNC Colors was already enabled.');
 }
+
+/**
+ * Moves the browser API key to Configuration > Meck Components > Keys and settings.
+ *
+ * Installs Meck keys and settings (new dependency in 1.2.0) when it is not on
+ * yet, moves the browser key saved on the Property map settings page
+ * (configuration) into the Meck keys store and empties the configuration
+ * value, so the key is no longer exported. The key is never printed or
+ * logged.
+ */
+function property_map_update_10003(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_keys')) {
+    \Drupal::service('module_installer')->install(['meck_keys']);
+  }
+  $config = \Drupal::configFactory()->getEditable('property_map.settings');
+  $old = trim((string) $config->get('browser_key'));
+  if ($old === '') {
+    return (string) t('Property map: no saved browser key to move. Enter it on Configuration > Meck Components > Keys and settings.');
+  }
+  $store = \Drupal::service('meck_keys.store');
+  $id = \Drupal\property_map\PropertyMapKeys::BROWSER;
+  $moved = !$store->has($id);
+  if ($moved) {
+    $store->set($id, $old);
+  }
+  $config->set('browser_key', '')->save();
+  \Drupal\Core\Cache\Cache::invalidateTags(['rendered']);
+  return $moved
+    ? (string) t('Property map: the browser key now lives on Configuration > Meck Components > Keys and settings and is no longer in configuration.')
+    : (string) t('Property map: Keys and settings already had a browser key; it was kept. The configuration copy was emptied.');
+}

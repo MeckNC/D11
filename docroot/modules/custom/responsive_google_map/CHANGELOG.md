@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 – Nov. 26, 2026
+
+- The optional Maps Embed API key is entered on **Configuration > Meck Components > Keys and settings** (Google Map tab). New dependency: meck_keys 1.2.0.
+- Update 10104 moves a key saved on the Google Map settings page into Keys and settings and empties the configuration value, so the key is no longer exported. `$config['responsive_google_map.settings']['api_key']` in settings.php still wins.
+
 ## 1.1.7 – Nov. 15, 2026
 
 Theme-independent colors and type.

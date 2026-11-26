@@ -1,0 +1,27 @@
+<?php
+
+/**
+ * @file
+ * Hooks for Trash lookup.
+ */
+
+declare(strict_types=1);
+
+use Drupal\trash_lookup\TrashLookupClient;
+
+/**
+ * Implements hook_meck_keys_info().
+ *
+ * Since 1.1.0 the data service key can be entered on Configuration > Meck
+ * Components > Keys and settings with the other component keys.
+ */
+function trash_lookup_meck_keys_info(): array {
+  return [
+    TrashLookupClient::KEY_ID => [
+      'title' => t('Collection data service key'),
+      'description' => t('Used by Trash lookup when the collection data service needs a key. The header or query parameter name is set on the Trash lookup settings page. $settings[\'trash_lookup_api_key\'] in settings.php takes priority.'),
+      'secret' => TRUE,
+      'group' => t('Trash lookup'),
+    ],
+  ];
+}

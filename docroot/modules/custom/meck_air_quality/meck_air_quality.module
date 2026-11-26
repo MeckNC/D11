@@ -7,6 +7,9 @@
 
 declare(strict_types=1);
 
+use Drupal\Core\Cache\Cache;
+use Drupal\meck_air_quality\KeyProvider;
+
 /**
  * Implements hook_theme().
  */
@@ -38,4 +41,39 @@ function meck_air_quality_help(string $route_name): ?string {
     return '<p>' . t('Place the "Air quality" block (Mecklenburg Components) in Layout Builder. The forecast needs a private AirNow API key configured in settings.php, the MECK_AIRNOW_API_KEY environment variable, or the settings form.') . '</p>';
   }
   return NULL;
+}
+
+/**
+ * Implements hook_meck_keys_info().
+ *
+ * Since 1.1.0 the AirNow key is entered on Configuration > Meck Components >
+ * Keys and settings with the other component keys.
+ */
+function meck_air_quality_meck_keys_info(): array {
+  return [
+    KeyProvider::STORE_ID => [
+      'title' => t('AirNow API key'),
+      'description' => t('Used by Air quality for the AirNow forecast cards. From docs.airnowapi.org (free account). The @s setting in settings.php or the @e environment variable take priority.', [
+        '@s' => KeyProvider::SETTING,
+        '@e' => KeyProvider::ENV,
+      ]),
+      'secret' => TRUE,
+      'group' => t('Air quality'),
+      'validate' => [KeyProvider::class, 'validate'],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for meck_keys_settings.
+ */
+function meck_air_quality_form_meck_keys_settings_alter(array &$form): void {
+  $form['#submit'][] = '_meck_air_quality_keys_saved';
+}
+
+/**
+ * Submit handler: Keys and settings saved, so forecast cards rebuild.
+ */
+function _meck_air_quality_keys_saved(): void {
+  Cache::invalidateTags(['rendered']);
 }

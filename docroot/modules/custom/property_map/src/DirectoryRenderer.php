@@ -245,7 +245,7 @@ final class DirectoryRenderer {
       '#attached' => [
         'library' => ['property_map/directory'],
         'drupalSettings' => ['propertyMap' => [
-          'browserKey' => (string) $settings->get('browser_key'),
+          'browserKey' => PropertyMapKeys::browser(),
           'mapId' => (string) $settings->get('map_id'),
           'center' => [
             'lat' => (float) $settings->get('latitude'),

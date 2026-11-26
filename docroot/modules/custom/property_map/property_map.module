@@ -6,7 +6,9 @@
  */
 
 use Drupal\Core\Block\BlockPluginInterface;
+use Drupal\Core\Cache\Cache;
 use Drupal\property_map\Plugin\Block\PropertyMapBlock;
+use Drupal\property_map\PropertyMapKeys;
 
 /**
  * Implements hook_theme().
@@ -36,4 +38,45 @@ function property_map_block_view_alter(array &$build, BlockPluginInterface $bloc
   if ($block instanceof PropertyMapBlock && !empty($build['#id'])) {
     $block->runtimeId = 'placement-' . $build['#id'];
   }
+}
+
+/**
+ * Implements hook_meck_keys_info().
+ *
+ * Since 1.2.0 both Google keys are entered on Configuration > Meck
+ * Components > Keys and settings with the other component keys.
+ */
+function property_map_meck_keys_info(): array {
+  return [
+    PropertyMapKeys::BROWSER => [
+      'title' => t('Google Maps browser API key'),
+      'description' => t('Used by Property map to show the map (Maps JavaScript API). It is sent to visitors’ browsers, so restrict it by HTTP referrer to the County’s domains in Google Cloud.'),
+      'secret' => TRUE,
+      'group' => t('Property map'),
+      'weight' => 0,
+      'validate' => [PropertyMapKeys::class, 'validate'],
+    ],
+    PropertyMapKeys::GEOCODING => [
+      'title' => t('Google geocoding server key'),
+      'description' => t('Used by Property map to find coordinates when an editor saves an address (Geocoding API). Never sent to browsers; restrict it to the Geocoding API. $settings[\'property_map_geocoding_key\'] in settings.php takes priority.'),
+      'secret' => TRUE,
+      'group' => t('Property map'),
+      'weight' => 1,
+      'validate' => [PropertyMapKeys::class, 'validate'],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for meck_keys_settings.
+ */
+function property_map_form_meck_keys_settings_alter(array &$form): void {
+  $form['#submit'][] = '_property_map_keys_saved';
+}
+
+/**
+ * Submit handler: Keys and settings saved, so maps get the new key.
+ */
+function _property_map_keys_saved(): void {
+  Cache::invalidateTags(['rendered']);
 }

@@ -8,11 +8,12 @@ use Drupal\Core\Cache\Cache;
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\State\StateInterface;
+use Drupal\Core\Url;
 use Drupal\meck_air_quality\KeyProvider;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
- * ZIP code (config) and write-only API key override (State, not exported).
+ * ZIP code (config). The AirNow key is entered on Keys and settings (1.1.0).
  */
 final class SettingsForm extends ConfigFormBase {
 
@@ -72,18 +73,14 @@ final class SettingsForm extends ConfigFormBase {
       '#title' => $this->t('AirNow API key'),
       '#markup' => $source ? $this->t('A key is configured (source: @s). The value is never displayed.', ['@s' => $source]) : $this->t('No key configured. The forecast cards will say "Forecast unavailable".'),
     ];
-    $form['api_key'] = [
-      '#type' => 'password',
-      '#title' => $this->t('Set or replace the key stored in site state'),
-      '#description' => $this->t('Preferred: the @s setting in settings.php or the @e environment variable, which take priority. Leave blank to keep the current value.', [
+    $form['key_where'] = [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      '#value' => $this->t('Enter or change the key on <a href=":url">Configuration > Meck Components > Keys and settings</a> (Air quality tab). The @s setting in settings.php or the @e environment variable take priority.', [
+        ':url' => Url::fromRoute('meck_keys.settings')->toString(),
         '@s' => KeyProvider::SETTING,
         '@e' => KeyProvider::ENV,
       ]),
-      '#attributes' => ['autocomplete' => 'off'],
-    ];
-    $form['clear_key'] = [
-      '#type' => 'checkbox',
-      '#title' => $this->t('Remove the key stored in site state'),
     ];
     return parent::buildForm($form, $form_state);
   }
@@ -95,10 +92,6 @@ final class SettingsForm extends ConfigFormBase {
     if (!preg_match('/^\d{5}$/', (string) $form_state->getValue('zip'))) {
       $form_state->setErrorByName('zip', $this->t('Enter a five-digit ZIP code.'));
     }
-    $key = trim((string) $form_state->getValue('api_key'));
-    if ($key !== '' && !preg_match('/^[A-Za-z0-9-]{8,64}$/', $key)) {
-      $form_state->setErrorByName('api_key', $this->t('That does not look like an AirNow API key.'));
-    }
   }
 
   /**
@@ -106,13 +99,6 @@ final class SettingsForm extends ConfigFormBase {
    */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     $this->config('meck_air_quality.settings')->set('zip', $form_state->getValue('zip'))->save();
-    $state = $this->state;
-    if ($form_state->getValue('clear_key')) {
-      $state->delete(KeyProvider::STATE);
-    }
-    elseif (($key = trim((string) $form_state->getValue('api_key'))) !== '') {
-      $state->set(KeyProvider::STATE, $key);
-    }
     Cache::invalidateTags(['rendered']);
     parent::submitForm($form, $form_state);
   }
