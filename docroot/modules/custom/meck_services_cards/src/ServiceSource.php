@@ -203,29 +203,52 @@ class ServiceSource {
   }
 
   /**
-   * The view's result rows, or none when the view is missing or fails.
+   * Rows fetched per page from the index.
+   *
+   * With no pager the search returns only its first 100 rows (A to Z), and
+   * Acquia Search refuses very large pages, so the rows are read in pages.
+   */
+  public const PAGE_SIZE = 200;
+
+  /**
+   * Most pages read (PAGE_SIZE x MAX_PAGES services).
+   */
+  public const MAX_PAGES = 15;
+
+  /**
+   * Every result row of the view, read page by page; none when the view is
+   * missing or fails.
    *
    * @return \Drupal\views\ResultRow[]
    *   The rows.
    */
   protected function rows(array $args, bool $preview = FALSE): array {
-    $view = Views::getView(self::VIEW);
-    // No $view->access() here: the view's access is "none", and its block
-    // displays report no access outside a block placement. The old Services
-    // listing block ran the view the same way.
-    if (!$view || !$view->setDisplay(self::DISPLAY)) {
-      return [];
+    $rows = [];
+    for ($page = 0; $page < self::MAX_PAGES; $page++) {
+      $view = Views::getView(self::VIEW);
+      // No $view->access() here: the view's access is "none", and its block
+      // displays report no access outside a block placement. The old Services
+      // listing block ran the view the same way.
+      if (!$view || !$view->setDisplay(self::DISPLAY)) {
+        return $rows;
+      }
+      $view->setArguments(array_values($args));
+      $view->setItemsPerPage(self::PAGE_SIZE);
+      $view->setOffset($page * self::PAGE_SIZE);
+      $view->block_preview = $preview;
+      try {
+        $view->execute();
+      }
+      catch (\Throwable $e) {
+        \Drupal::logger('meck_services_cards')->warning('Services listing view failed: @m', ['@m' => $e->getMessage()]);
+        return $rows;
+      }
+      array_push($rows, ...array_values($view->result));
+      if (count($view->result) < self::PAGE_SIZE) {
+        break;
+      }
     }
-    $view->setArguments(array_values($args));
-    $view->block_preview = $preview;
-    try {
-      $view->execute();
-    }
-    catch (\Throwable $e) {
-      \Drupal::logger('meck_services_cards')->warning('Services listing view failed: @m', ['@m' => $e->getMessage()]);
-      return [];
-    }
-    return $view->result;
+    return $rows;
   }
 
   /**
