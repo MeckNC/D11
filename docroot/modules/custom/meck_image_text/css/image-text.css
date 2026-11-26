@@ -8,6 +8,8 @@
   --mit-gap: clamp(1.5rem, 4vw, 4rem);
   --mit-ink: var(--meck-county-2020-black, #333333);
   --mit-title: var(--meck-county-2027-county-dark-blue, #213F7D);
+  --mit-border: #b2b2b2;
+  --mit-tag: var(--meck-county-2027-bright-blue, #2058ca);
   container-type: inline-size;
 }
 
@@ -59,8 +61,22 @@
 .mit__title {
   margin: 0 0 1rem;
   color: var(--mit-title);
-  font-size: 1.5rem;
-  line-height: 1.3;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* The tag pill above the heading (Figma "Finance"). */
+.mit__tag {
+  display: inline-block;
+  margin: 0 0 1.5rem;
+  padding: 0.375rem 1rem;
+  border-radius: 999px;
+  background: var(--mit-tag);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
 .mit__title--accent {
@@ -70,8 +86,39 @@
 
 .mit__text {
   margin: 0 0 1rem;
-  font-size: 1rem;
-  line-height: 1.5;
+  font-size: 1.125rem;
+  line-height: 1.33;
+}
+
+/* Rounded and Square cards (Figma "Image Text (1 Column)"): a white card
+   with a grey border, the image filling its side, the text padded. */
+.mit--card-rounded .mit__item,
+.mit--card-square .mit__item {
+  gap: 0;
+  align-items: stretch;
+  margin-block: 0 2rem;
+  padding: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--mit-border);
+}
+.mit--card-rounded .mit__item {
+  border-radius: 1rem;
+}
+.mit--card-rounded .mit__media,
+.mit--card-square .mit__media {
+  min-height: 18rem;
+}
+.mit--card-rounded .mit__image,
+.mit--card-square .mit__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mit--card-rounded .mit__content,
+.mit--card-square .mit__content {
+  align-self: center;
+  padding: clamp(1.5rem, 4cqi, 3.5rem);
 }
 
 .mit__buttons {
@@ -92,5 +139,16 @@
 
   .mit__item--no-image {
     grid-template-areas: "content";
+  }
+
+  .mit--card-rounded .mit__media,
+  .mit--card-square .mit__media {
+    min-height: 0;
+  }
+
+  .mit--card-rounded .mit__image,
+  .mit--card-square .mit__image {
+    height: auto;
+    aspect-ratio: 16 / 9;
   }
 }

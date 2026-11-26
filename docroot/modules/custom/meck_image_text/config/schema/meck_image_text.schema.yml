@@ -18,6 +18,9 @@ block.settings.meck_image_text:
         split:
           type: string
           label: 'Image width percent (40, 50, 60)'
+        card:
+          type: string
+          label: 'Card style (rounded, square, none)'
         items:
           type: sequence
           label: 'Items'
@@ -31,6 +34,9 @@ block.settings.meck_image_text:
               side:
                 type: string
                 label: 'Image side (left or right)'
+              tag:
+                type: label
+                label: 'Tag'
               title:
                 type: label
                 label: 'Heading'

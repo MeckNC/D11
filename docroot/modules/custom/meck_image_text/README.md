@@ -1,4 +1,4 @@
-# Image text (meck_image_text) 1.0.0
+# Image text (meck_image_text) 1.1.0
 
 The Meck **Image Text** component for Layout Builder: www's "image and text"
 sections as one block.

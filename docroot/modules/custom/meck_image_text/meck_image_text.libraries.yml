@@ -1,11 +1,11 @@
 image-text:
-  version: 1.0.0
+  version: 1.1.0
   css:
     component:
       css/image-text.css: {}
 builder:
   # The block settings form.
-  version: 1.0.0
+  version: 1.1.0
   css:
     theme:
       css/builder.css: {}

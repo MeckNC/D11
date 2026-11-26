@@ -144,6 +144,17 @@ final class ImageTextBlock extends BlockBase implements ContainerFactoryPluginIn
       '#default_value' => $d['split'],
       '#description' => $this->t('On wide screens. Phones show the image above the text.'),
     ];
+    $form['section']['card'] = [
+      '#type' => 'radios',
+      '#title' => $this->t('Card style'),
+      '#options' => [
+        'rounded' => $this->t('Rounded card'),
+        'square' => $this->t('Square card'),
+        'none' => $this->t('No card (image and text only)'),
+      ],
+      '#default_value' => $d['card'],
+      '#description' => $this->t('Rounded and Square: a white card with a grey border, the image filling its side (Figma Image Text 1 Column).'),
+    ];
 
     // Item rows: the saved items (at least one), plus rows added with "Add
     // item", minus rows taken off with "Remove". Rows keep their index so
@@ -219,6 +230,13 @@ final class ImageTextBlock extends BlockBase implements ContainerFactoryPluginIn
       '#default_value' => $item['side'],
       '#attributes' => ['class' => ['container-inline']],
     ];
+    $el['tag'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Tag (optional)'),
+      '#description' => $this->t('A short label above the heading, for example Finance.'),
+      '#default_value' => $item['tag'],
+      '#maxlength' => 40,
+    ];
     $el['title'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Heading'),
@@ -268,7 +286,7 @@ final class ImageTextBlock extends BlockBase implements ContainerFactoryPluginIn
   protected function accentPicker(string $value): array {
     $element = [
       '#title' => $this->t('Heading accent color'),
-      '#description' => $this->t('The bar beside the heading.'),
+      '#description' => $this->t('Optional bar beside the heading. The Figma design has none.'),
       '#default_value' => $value,
     ];
     if ($this->elementInfo->getInfo('meck_color_picker')) {
@@ -364,6 +382,7 @@ final class ImageTextBlock extends BlockBase implements ContainerFactoryPluginIn
       'heading_level' => $v['section']['heading_level'] ?? '2',
       'item_level' => $v['section']['item_level'] ?? '2',
       'split' => $v['section']['split'] ?? '50',
+      'card' => $v['section']['card'] ?? 'rounded',
       'items' => array_values(static::rows($form_state)),
     ]);
   }
@@ -433,6 +452,7 @@ final class ImageTextBlock extends BlockBase implements ContainerFactoryPluginIn
       }
       $items[] = [
         'side' => $item['side'],
+        'tag' => $item['tag'],
         'image' => $image ? array_intersect_key($image, array_flip(['src', 'srcset', 'width', 'height', 'alt'])) : NULL,
         'title' => $item['title'],
         'accent' => ImageTextData::cssVar($item['accent']) ?? '',
@@ -452,6 +472,7 @@ final class ImageTextBlock extends BlockBase implements ContainerFactoryPluginIn
       '#heading_id' => Html::getUniqueId('mit-heading'),
       '#item_level' => $d['item_level'],
       '#split' => $d['split'],
+      '#card' => $d['card'],
       '#items' => $items,
       '#attached' => ['library' => ['meck_image_text/image-text', 'meck_buttons/buttons']],
     ];
