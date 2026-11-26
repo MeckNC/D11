@@ -16,8 +16,8 @@
  *                                 disabled Block layout blocks the tabs show)
  * - Heating help + We're Hiring . CTA cards, 2 columns, on a light grey band
  * - Find a Department ........... Quick links, 12 tiles + Browse all
- * - Videos ...................... YouTube gallery (the County's uploads
- *                                 playlist) on a light grey band
+ * - Videos ...................... YouTube gallery, 6 hand-picked County
+ *                                 videos, on a light grey band
  * - Watch MeckTV ................ Ravnur live stream card
  *
  * The page is saved as a new Draft revision of the /home page: the published
@@ -188,6 +188,8 @@ $tabs = $component('meck_tabs', 'meck_tabs', 'News and Events', ['data' => TabsD
     $tab('Events', 'calendar-days', 'Upcoming County events and public meetings.', '', '', $events_ref),
   ],
   'default_tab' => 'news',
+  // The bar under the heading matches the other homepage sections.
+  'accent_color' => 'park_and_rec/light_orange_darker',
 ])]);
 
 // 4. Heating help and We're Hiring (CTA cards).
@@ -245,13 +247,34 @@ $departments = $component('meck_quick_links', 'meck_quick_links', 'Find a Depart
   'browse_link' => 'https://www.mecknc.gov/Departments',
 ])]);
 
-// 6. Videos: the County's YouTube uploads playlist (needs the YouTube key
-// in Meck keys for thumbnails; without it the block links to the playlist).
+// 6. Videos: six hand-picked County videos (youtube.com/user/meckgov),
+// newest first. Specific videos show thumbnails without the YouTube API
+// key; with the key they also get lengths and caption labels. Editors
+// change the list in the block (Video source: Specific videos).
+$picked = [];
+foreach ([
+  ['BRLwEuMaHv0', 'What’s Trending Mecklenburg 11/25/26'],
+  ['u1rCC57Er6E', 'Recycle More at Mecklenburg County Solid Waste Centers'],
+  ['eQC_BYXoUKA', 'Project BOAST: Helping Small Businesses and Nonprofits Prosper Through Change'],
+  ['0pN_vSALNvg', 'Talking With Mike: Solid Waste Director Jeff Smithberger'],
+  ['aGJmrWyu68w', 'Operation Green Light: Commissioner George Dunlap on Supporting Our Veterans'],
+  ['a2urA47kZtM', 'BOCC 2026 Fall Retreat: Envisioning Mecklenburg County for a New Generation'],
+] as [$id, $title]) {
+  $picked[] = [
+    'url' => 'https://www.youtube.com/watch?v=' . $id,
+    'title' => $title,
+    'description' => '',
+    'captions_verified' => FALSE,
+    'transcript_url' => '',
+    'poster_uuid' => '',
+    'cc' => 'auto',
+  ];
+}
 $videos = $component('responsive_youtube_gallery', 'responsive_youtube_gallery', 'Videos', [
-  'source' => 'playlist',
-  'videos' => [],
+  'source' => 'videos',
+  'videos' => $picked,
   'playlist' => ['id' => 'UUmRNAZal65rkbZKYnfN4N5A', 'max' => 6, 'refresh' => 21600, 'videos' => []],
-  'gallery_key' => '',
+  'gallery_key' => 'home-videos',
   'gallery' => ['columns_wide' => 3, 'columns_medium' => 2, 'columns_narrow' => 1, 'show_descriptions' => FALSE]
   + \Drupal\responsive_youtube_gallery\VideoGalleryBuilder::defaultSettings(),
   'heading' => 'Videos',
