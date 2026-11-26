@@ -295,7 +295,11 @@ $mecktv = $component('ravnur_live_stream', 'ravnur_live_stream', 'Watch MeckTV',
     'heading' => 'Watch MeckTV',
     'heading_level' => 'h2',
     'description' => 'Now streaming 24/7 programming about County services, initiatives and live Board of County Commissioners meeting coverage, in English and Spanish.',
-    'badge' => 'live',
+    // Automatic Live / Recorded (watches the Board of County Commissioners
+    // channel): red "Live" only while a meeting is on air, navy "Recorded"
+    // otherwise. A fixed 'live' badge would say Live all the time.
+    'badge' => 'none',
+    'live_status' => TRUE,
     'layout' => 'media_right',
     'past_label' => 'Watch on MeckTV',
     'past_url' => 'https://watch.mecknc.gov',
