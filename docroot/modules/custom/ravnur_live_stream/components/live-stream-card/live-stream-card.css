@@ -16,11 +16,14 @@
   --meck-block-highlight: initial;
   --rls-bg: transparent;
   --rls-text: #1b1b1b;
-  --rls-heading: var(--meck-block-primary, #211746);
+  /* 1.4.3: teal heading with a Light Orange Darker bar under it, the
+     homepage section heading look (Icon cards, Tabs, Quick links, YouTube
+     gallery). The card's text and accent colors still override both. */
+  --rls-heading: var(--meck-county-2020-teal, #00768a);
   --rls-link: #1a4480;
   /* The meck/USWDS focus color, as in Responsive YouTube (3.2:1 on white). */
   --rls-focus: #2491ff;
-  --rls-accent: var(--meck-block-secondary, #00768a);
+  --rls-accent: var(--meck-park-and-rec-light-orange-darker, #bf472d);
   /* Player corners ("Corner style" setting; Square sets 0). */
   --rls-radius: 12px;
   container: rls / inline-size;
@@ -122,15 +125,18 @@
 }
 /* The card's own accent bar, used when no meck highlight is chosen. */
 .rls .rls__heading--bar {
-  padding-left: 1.25rem;
+  font-family: var(--meck-theme-roboto, Roboto, Helvetica Neue, Arial, sans-serif);
+  font-weight: 700;
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+  line-height: 1.25;
 }
-.rls .rls__heading--bar::before {
-  position: absolute;
-  top: 0.15em;
-  bottom: 0.15em;
-  left: 0;
-  width: 8px;
+.rls .rls__heading--bar::after {
   content: "";
+  display: block;
+  width: 4.5rem;
+  height: 6px;
+  margin-top: 0.625rem;
+  border-radius: 3px;
   background-color: var(--rls-accent);
 }
 .rls .rls__description {
@@ -577,7 +583,7 @@
   .rls .rls__placeholder-title {
     color: CanvasText;
   }
-  .rls .rls__heading--bar::before {
+  .rls .rls__heading--bar::after {
     background-color: CanvasText;
   }
 }
