@@ -155,18 +155,18 @@ $news_ref = $listing('meck_home_news', 'meck_news_listing', 'Homepage news (show
   'display_title' => FALSE,
   'title' => 'News',
   'title_tag' => '3',
-  // 3x2: the 6 newest stories.
-  'layout' => 'block_3',
-  'columns' => 3,
+  // 2x2: the 4 newest stories, matching the 4 events beside them.
+  'layout' => 'block_2',
+  'columns' => 2,
   'link_title' => 'View All News',
   'link_url' => 'https://news.mecknc.gov',
 ]);
 $events_ref = $listing('meck_home_events', 'meck_events_listing', 'Homepage events (shown in News and Events tabs)', [
   'display_title' => FALSE,
   'title' => 'Events',
-  // Tabs keep both panels the height of the taller one: 3 events, not 6.
-  'num_display' => 3,
-  'columns' => 3,
+  // 2x2 like News; the tabs stretch the shorter panel's cards to match.
+  'num_display' => 4,
+  'columns' => 2,
   'display_images' => FALSE,
   'display_address' => TRUE,
   'link_title' => 'View All Events',

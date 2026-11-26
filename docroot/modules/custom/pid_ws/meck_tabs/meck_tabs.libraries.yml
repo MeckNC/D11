@@ -2,7 +2,7 @@ tabs:
   # Front end: ARIA tabs (roving tabindex, arrow/Home/End keys), ?tab= deep
   # link, phone swipe cue. Without JavaScript the tabs are plain links
   # (?tab=<slug>) and the server opens that tab.
-  version: 1.2.0
+  version: 1.3.3
   css:
     component:
       css/meck-tabs.css: {}

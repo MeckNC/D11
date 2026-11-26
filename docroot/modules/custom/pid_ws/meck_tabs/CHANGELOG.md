@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.3 (Nov. 26, 2026)
+
+- The shorter tab panel fills the shared height instead of leaving an empty strip: News and Events listing card rows stretch. Panels still share one height, so switching tabs moves nothing.
+
 ## 1.3.1 (Nov. 23, 2026)
 
 - Meck Tabbed is a core Single Directory Component listed and enabled in Drupal Canvas

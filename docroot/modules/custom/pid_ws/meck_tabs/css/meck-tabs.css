@@ -270,7 +270,39 @@
 
 .meck-tabs__panel {
   grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+}
+
+/*
+ * 1.3.3: the shorter panel fills the shared height instead of leaving an
+ * empty strip: its items, and the card rows of a News or Events listing in
+ * it, stretch. The tallest panel is unchanged, so nothing moves.
+ */
+.meck-tabs__panel > .meck-tabs__items {
+  flex: 1 1 auto;
+  grid-auto-rows: minmax(min-content, 1fr);
+}
+.meck-tabs__item {
+  display: flex;
+  flex-direction: column;
+}
+.meck-tabs__item .meck-news-listing,
+.meck-tabs__item .meck-events-listing,
+.meck-tabs__item .meck-events-listing__list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+.meck-tabs__item .news-list,
+.meck-tabs__item .event-list {
+  flex: 1 1 auto;
+  grid-auto-rows: 1fr;
+}
+.meck-tabs__item .news-list > li > *,
+.meck-tabs__item .event-list > li > * {
+  height: 100%;
 }
 
 .meck-tabs .meck-tabs__panel[hidden] {
