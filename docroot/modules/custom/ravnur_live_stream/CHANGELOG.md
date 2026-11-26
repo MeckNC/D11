@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.5 – Nov. 26, 2026
+
+- The note under the player ("Live meetings may start muted. Use the player's volume button.") no longer has the accent bar on its left. The speaker icon still marks it.
+
 ## 1.4.2 – Nov. 21, 2026
 
 - Drupal 11 readiness: replaced deprecated FileSystemInterface::EXISTS_REPLACE (and renderPlain) with 10.3+ APIs; no feature changes.
