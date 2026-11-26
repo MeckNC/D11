@@ -27,7 +27,8 @@
  *     quick-link buttons    -> Quick links
  *     department listings   -> Quick links (a snapshot of the live items)
  *     YouTube video         -> YouTube
- *     embedded scripts      -> reported, to place by hand
+ *     go.mecknc.gov forms   -> Meck Text (Full HTML) with the form script
+ *     other embedded scripts -> reported, to place by hand
  *
  * Re-running updates the same nodes (matched by URL alias); nothing is
  * duplicated. The homepage, test pages and the 404 page are skipped.
@@ -63,7 +64,6 @@ $skip_paths = ['/Home', '/home', '/404', '/personalization-test-page'];
 // Live pages built around embedded widgets or with no layout: not wanted here.
 $skip_paths = array_merge($skip_paths, [
   '/MeckTV',
-  '/Subscribe',
   '/weather',
   '/facility/charlotte-mecklenburg-government-center',
   '/facility/northwest-public-health-department',
@@ -413,6 +413,19 @@ $parse = static function (string $html, array $local) use ($clean, $text, $hasCl
     };
     foreach ($blocks as $b) {
       $class = (string) $b->getAttribute('class');
+      // County form embeds (go.mecknc.gov) are kept as they are on www.
+      $embeds = [];
+      foreach ($xp->query('descendant-or-self::script[@src]', $b) as $sc) {
+        $src = $abs((string) $sc->getAttribute('src'), []);
+        if (preg_match('~^https?://go\.mecknc\.gov/~i', $src)) {
+          $embeds[] = '<script type="text/javascript" src="' . htmlspecialchars($src) . '"></script>';
+        }
+      }
+      if ($embeds) {
+        $flush();
+        $out[] = $meckText('<div class="meck-embed">' . implode('', $embeds) . '</div>', 'County form', $region);
+        continue;
+      }
       if (in_array($b->nodeName, ['script', 'style', 'noscript'], TRUE) || $xp->query('.//script', $b)->length) {
         $notes[] = 'an embedded script or widget (place by hand)';
         continue;
