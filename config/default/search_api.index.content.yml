@@ -153,6 +153,16 @@ field_settings:
         - field.storage.node.field_department
       module:
         - taxonomy
+  description:
+    label: Description
+    property_path: aggregated_field
+    type: text
+    configuration:
+      type: first
+      fields:
+        - 'entity:node/field_summary'
+        - 'entity:node/field_details:summary_processed'
+        - 'entity:taxonomy_term/description:processed'
   end_value:
     label: 'Event datetime » End timestamp value'
     datasource_id: 'entity:node'
