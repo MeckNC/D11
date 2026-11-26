@@ -11,16 +11,27 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Publishes the public settings used by department sites.
+ *
+ * One source for every site: Meck Colors, Typography, Tabs and (1.0.10)
+ * meck_layouts section spacing, all from the parent site.
  */
 final class SettingsFeedController {
 
   public function get(string $component): CacheableJsonResponse {
-    $module = 'meck_' . $component;
+    // Section spacing belongs to meck_layouts; the others to meck_<name>.
+    $module = $component === 'spacing' ? 'meck_layouts' : 'meck_' . $component;
     if (!CountySite::isCounty() || !\Drupal::moduleHandler()->moduleExists($module)) {
       throw new NotFoundHttpException();
     }
 
-    if ($component === 'tabs') {
+    if ($component === 'spacing') {
+      $data = \Drupal::service('meck_layouts.spacing')->values();
+      if (!$data) {
+        throw new NotFoundHttpException();
+      }
+      $tags = ['config:meck_layouts.settings'];
+    }
+    elseif ($component === 'tabs') {
       $data = TabsData::localDefaults();
       $tags = ['config:meck_tabs.settings'];
     }

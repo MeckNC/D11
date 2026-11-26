@@ -42,9 +42,6 @@ final class SpacingForm extends FormBase {
       $form['status']['#markup'] = $last === NULL
         ? $this->t('This site has not read spacing from www yet.')
         : $this->t('Last read from www on @date.', ['@date' => $this->dates->format($last, 'short')]);
-      if (!$this->feed->isEnabled()) {
-        $form['pull_status']['#markup'] = $this->t('Automatic updates from www are off.');
-      }
     }
     $form['#cache']['max-age'] = 0;
     $form['spacing']['#tree'] = TRUE;

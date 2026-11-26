@@ -31,7 +31,7 @@ final class SpacingTest extends UnitTestCase {
   public function testShieldExclusionPreservesOtherPaths(): void {
     $paths = ShieldDevExclusion::mergePaths(['method' => 0, 'paths' => '/existing']);
     self::assertStringStartsWith("/existing\n", $paths);
-    self::assertStringContainsString('/meck-layouts/spacing.json', $paths);
+    self::assertStringContainsString('/meck-regions/settings/spacing', $paths);
     self::assertNull(ShieldDevExclusion::mergePaths(['method' => 0, 'paths' => $paths]));
     self::assertNull(ShieldDevExclusion::mergePaths(['method' => 1, 'paths' => '/existing']));
   }

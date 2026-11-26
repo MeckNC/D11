@@ -76,11 +76,20 @@ class AllowedList {
   ) {}
 
   /**
-   * The www address (settings.php override, else config).
+   * The parent site's address.
+   *
+   * 1.0.5: the Meck regions parent site (meck_regions.county_source), the
+   * same source as menus, Meck Colors, Typography, Tabs, Buttons and section
+   * spacing. A settings.php override still wins; this module's own
+   * source_url is only a fallback where meck_regions is not installed.
    */
   public function sourceUrl(): string {
-    $url = (string) (Settings::get('meck_fontawesome_source_url') ?? $this->configFactory->get('meck_fontawesome.settings')->get('source_url') ?? '');
-    return rtrim(trim($url), '/');
+    $url = Settings::get('meck_fontawesome_source_url');
+    if ($url === NULL && \Drupal::hasService('meck_regions.county_source')) {
+      $url = \Drupal::service('meck_regions.county_source')->baseUrl();
+    }
+    $url ??= $this->configFactory->get('meck_fontawesome.settings')->get('source_url') ?? '';
+    return rtrim(trim((string) $url), '/');
   }
 
   /**
@@ -118,6 +127,13 @@ class AllowedList {
     $forced = Settings::get('meck_fontawesome_role');
     if ($forced === 'source' || $forced === 'subscriber') {
       return [$forced, 'settings.php ($settings[\'meck_fontawesome_role\'])'];
+    }
+    // 1.0.5: the Meck regions parent site is the source; every other site
+    // follows it.
+    if (\Drupal::hasService('meck_regions.county_source')) {
+      return \Drupal::service('meck_regions.county_source')->role() === 'county'
+        ? ['source', 'this site is the Meck regions parent site']
+        : ['subscriber', 'Meck regions: the parent site is ' . (static::hostOf($this->sourceUrl()) ?: 'not set')];
     }
     $own = $this->ownHost();
     $hosts = array_filter(array_merge([static::hostOf($this->sourceUrl())], array_map('strtolower', array_map('strval', (array) $this->configFactory->get('meck_fontawesome.settings')->get('source_hosts')))));
