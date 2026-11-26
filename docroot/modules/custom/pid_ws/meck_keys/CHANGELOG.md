@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.0 (Nov 26, 2026)
+- Keys and settings page: one tab per component (vertical tabs) instead of a long list of open sections. Field names and saved values are unchanged.
+
 ## 1.1.0 (Nov 24, 2026)
 - New: environment values. `$settings['meck_keys']['<store id>'] = '...';` in settings.php, normally in the environment's `/mnt/files/<group>.<env>/secrets.settings.php`, which `factory-hooks/post-settings-php/secrets.php` loads on every site. A value set there wins over the site database, so every site and every new install has it without anyone re-entering it. The file stays outside the repository.
 - Keys and settings page: an environment value shows **Set for this environment (secrets.settings.php)**, and its field and Clear box are disabled. Saving the page never writes an environment value to the database.

@@ -47,7 +47,7 @@ class ResponsiveGoogleMapMeckColorsTest extends KernelTestBase {
     $this->assertSame('#211746', strtolower((string) ComponentColors::palette()->hex('county_2020/purple')));
     $path = \Drupal::service('extension.list.module')->getPath('responsive_google_map');
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('responsive_google_map');
-    $this->assertSame('1.1.7', $info['version']);
+    $this->assertSame('1.2.0', $info['version']);
     $this->assertContains('meck_colors:meck_colors (>=1.0.2)', $info['dependencies']);
     $this->assertContains('meck_component_base:meck_component_base (>=1.5.0)', $info['dependencies']);
     foreach (glob($path . '/config/install/*.yml') ?: [] as $file) {

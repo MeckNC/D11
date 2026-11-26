@@ -69,3 +69,34 @@ function responsive_google_map_update_10103(): string {
   }
   return (string) t('MeckNC Colors was already enabled.');
 }
+
+/**
+ * Moves the Maps Embed API key to Configuration > Meck Components > Keys and settings.
+ *
+ * Installs Meck keys and settings (new dependency in 1.2.0) when it is not on
+ * yet, moves a key saved on the Google Map settings page (configuration) into
+ * the Meck keys store and empties the configuration value, so the key is no
+ * longer exported. A key set in settings.php is left alone. The key is never
+ * printed or logged.
+ */
+function responsive_google_map_update_10104(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('meck_keys')) {
+    \Drupal::service('module_installer')->install(['meck_keys']);
+  }
+  $config = \Drupal::configFactory()->getEditable(\Drupal\responsive_google_map\MapData::CONFIG);
+  $old = trim((string) $config->get('api_key'));
+  if ($old === '') {
+    return (string) t('Google Map: no saved API key to move. Enter it on Configuration > Meck Components > Keys and settings if you use one.');
+  }
+  $store = \Drupal::service('meck_keys.store');
+  $id = \Drupal\responsive_google_map\MapData::KEY_ID;
+  $result = $store->has($id) ? 'kept' : 'moved';
+  if ($result === 'moved') {
+    $store->set($id, $old);
+  }
+  $config->set('api_key', '')->save();
+  \Drupal\Core\Cache\Cache::invalidateTags(['rendered']);
+  return $result === 'moved'
+    ? (string) t('Google Map: the saved API key now lives on Configuration > Meck Components > Keys and settings and is no longer in configuration.')
+    : (string) t('Google Map: Keys and settings already had an API key; it was kept. The configuration copy was emptied.');
+}
