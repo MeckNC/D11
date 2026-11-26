@@ -61,13 +61,15 @@ final class HeroSearchMedia {
    *   The main image style (its width is used for the Widen CDN too).
    * @param string $alt_override
    *   Alt text that replaces the media alt text.
+   * @param string $small_style
+   *   The image style of the smaller srcset size (1.6.0; default "large").
    *
    * @return array|null
    *   Keys: src, width, height, alt ('' when the image has none), srcset,
    *   label, source ("file", "dam" or "thumbnail"). NULL when there is
    *   nothing to show.
    */
-  public static function image(string $id, CacheableMetadata $cacheability, string $style = 'wide', string $alt_override = ''): ?array {
+  public static function image(string $id, CacheableMetadata $cacheability, string $style = 'wide', string $alt_override = '', string $small_style = 'large'): ?array {
     $media = static::loadMedia($id);
     if (!$media instanceof MediaInterface) {
       return NULL;
@@ -91,7 +93,7 @@ final class HeroSearchMedia {
       $first = $media->get($field)->first();
       if ($first instanceof FileItem && $first->entity instanceof FileInterface) {
         if (static::fileIsReadable($first->entity)) {
-          $image = static::fileImage($media, $first, $style, $alt_override, $cacheability);
+          $image = static::fileImage($media, $first, $style, $alt_override, $cacheability, $small_style);
           if ($image !== NULL) {
             return $image;
           }
@@ -104,7 +106,7 @@ final class HeroSearchMedia {
 
     // 2. Acquia DAM image: the Widen CDN.
     if (static::isDamImageType($type)) {
-      $image = static::damImage($media, $style, $alt_override, $cacheability);
+      $image = static::damImage($media, $style, $alt_override, $cacheability, $small_style);
       if ($image !== NULL) {
         return $image;
       }
@@ -117,7 +119,7 @@ final class HeroSearchMedia {
     $thumbnail = $media->get('thumbnail')->first();
     if ($thumbnail instanceof FileItem && $thumbnail->entity instanceof FileInterface && static::fileIsReadable($thumbnail->entity)) {
       $logger->notice('Media @id (@bundle) "@label" is shown with its thumbnail.', $context);
-      $image = static::fileImage($media, $thumbnail, $style, $alt_override, $cacheability);
+      $image = static::fileImage($media, $thumbnail, $style, $alt_override, $cacheability, $small_style);
       if ($image !== NULL) {
         $image['source'] = 'thumbnail';
         return $image;
@@ -208,7 +210,7 @@ final class HeroSearchMedia {
   /**
    * Builds image data from a local image file item.
    */
-  private static function fileImage(MediaInterface $media, FileItem $item, string $style, string $alt_override, CacheableMetadata $cacheability): ?array {
+  private static function fileImage(MediaInterface $media, FileItem $item, string $style, string $alt_override, CacheableMetadata $cacheability, string $small_style = 'large'): ?array {
     /** @var \Drupal\file\FileInterface $file */
     $file = $item->entity;
     $access = $file->access('view', NULL, TRUE);
@@ -234,8 +236,8 @@ final class HeroSearchMedia {
         $width = (int) $dims['width'];
         $height = (int) $dims['height'];
       }
-      $small = ImageStyle::load('large');
-      if ($small && $style !== 'large' && $small->supportsUri($uri)) {
+      $small = ImageStyle::load($small_style);
+      if ($small && $style !== $small_style && $small->supportsUri($uri)) {
         $cacheability->addCacheableDependency($small);
         $sd = ['width' => $orig_w ?: NULL, 'height' => $orig_h ?: NULL];
         $small->transformDimensions($sd, $uri);
@@ -265,7 +267,7 @@ final class HeroSearchMedia {
    * resize parameter, from the image style widths, never wider than the
    * original.
    */
-  private static function damImage(MediaInterface $media, string $style, string $alt_override, CacheableMetadata $cacheability): ?array {
+  private static function damImage(MediaInterface $media, string $style, string $alt_override, CacheableMetadata $cacheability, string $small_style = 'large'): ?array {
     $field = static::DAM_SOURCE_FIELD;
     $asset_id = $media->hasField($field) ? trim((string) $media->get($field)->asset_id) : '';
     $context = ['@id' => $media->id(), '@bundle' => $media->bundle(), '@label' => $media->label()];
@@ -297,7 +299,7 @@ final class HeroSearchMedia {
     $orig_w = isset($properties['width']) ? (int) $properties['width'] : 0;
     $orig_h = isset($properties['height']) ? (int) $properties['height'] : 0;
     $sizes = [];
-    foreach (array_unique([$style, 'large']) as $style_id) {
+    foreach (array_unique([$style, $small_style]) as $style_id) {
       $image_style = ImageStyle::load($style_id);
       if (!$image_style) {
         continue;
@@ -352,6 +354,26 @@ final class HeroSearchMedia {
     }
     $media = \Drupal::entityTypeManager()->getStorage('media')->load($id);
     return $media instanceof MediaInterface ? $media : NULL;
+  }
+
+  /**
+   * Loads a media item by UUID, or NULL (1.6.0: the background photo).
+   */
+  public static function loadByUuid(string $uuid): ?MediaInterface {
+    if (!preg_match(HeroSearchData::UUID_PATTERN, $uuid)) {
+      return NULL;
+    }
+    $found = \Drupal::entityTypeManager()->getStorage('media')->loadByProperties(['uuid' => $uuid]);
+    $media = reset($found);
+    return $media instanceof MediaInterface ? $media : NULL;
+  }
+
+  /**
+   * Image data for a media UUID (see image()), or NULL.
+   */
+  public static function imageByUuid(string $uuid, CacheableMetadata $cacheability, string $style = 'wide', string $alt_override = '', string $small_style = 'large'): ?array {
+    $media = static::loadByUuid($uuid);
+    return $media ? static::image((string) $media->id(), $cacheability, $style, $alt_override, $small_style) : NULL;
   }
 
   /**

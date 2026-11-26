@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.6.0 – Nov. 25, 2026
+
+**Photo design** (the Nov. 25 redesign mockup), now the default for new Hero search blocks. Same search, pills, Search suggest, GA4 and SearchStax features as before.
+
+- **Background photo** (optional): Meck media picker with the Acquia DAM tab first, saved by media **UUID**. It is decorative (empty alt, inside an `aria-hidden` backdrop). It is a real `<img>` with `srcset` (the Gradient hero image styles, 1920 and 960 wide, when the site has them) and `fetchpriority="high"`. **Keep in view** setting: center, left, right, top or bottom.
+- **Palette tint** over the photo: **Tint color** under the text, fading to the **Tint fade color** on the right (wide screens) or at the bottom (phones). Defaults: County 2027 Navy to County 2027 Teal. Without a photo the hero is the tint.
+- **Curved edge (wave)**, on by default: a **Wave color** band fading to the **Wave fade color**, over the **Color under the wave**. Defaults: Light Turquoise to Light Turquoise 200, over white. It is inline SVG, colored by CSS variables.
+- All colors are Meck color pickers saving palette refs, printed as `var(--meck-…)` tokens, and only when changed. The **Popular searches capsules** color picker is unchanged; its default is still County 2020 Teal.
+- White text. The tint is never thinner than 0.85 under text, and **Tint color** only offers colors where white text passes 4.5:1 even over a white part of the photo (`HeroColors::tintOk()`). Capsules keep the 4.5:1 text check. They are not checked 3:1 against the tint, because their own text identifies them (WCAG 1.4.11).
+- Layout: two columns from 900px with the card over the wave. Below that the card moves under the wave, sideways from 600 to 900px and stacked under 600px. An orange accent bar uses the search button color. The visible search label becomes screen-reader only, and the white bar and icon show its role. The card tag gets a star icon and the card corners are rounder.
+- **Classic** keeps the 1.0 to 1.5 flat look (Design: Classic). **Update 10005 sets Classic on every existing block**, so nothing changes on live pages until an editor switches.
+- New `HeroSearchMedia::loadByUuid()` and `imageByUuid()`. `image()` takes the small `srcset` style.
+
 ## 1.5.1 – Nov. 25, 2026
 
 - **Search and feature card buttons default to County 2027 Light Orange** (#DF663D, the Figma primary) with **black** text (County 2027 Black, 6.1:1). White would be 3.4:1. Same color as every header search button (meck_uswds 1.0.61).

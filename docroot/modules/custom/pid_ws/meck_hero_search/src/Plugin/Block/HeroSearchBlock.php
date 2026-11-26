@@ -230,6 +230,7 @@ final class HeroSearchBlock extends BlockBase implements ContainerFactoryPluginI
       }
 
     }
+    $this->designForm($form, $form_state, $d);
     $this->colorsForm($form, $d);
     $this->cardForm($form, $form_state, $d);
     return $form;
@@ -696,16 +697,135 @@ final class HeroSearchBlock extends BlockBase implements ContainerFactoryPluginI
         '#value' => $this->t('MeckNC Colors only. Text is white or black, whichever is readable. A combination under the WCAG AA contrast minimum (4.5:1 for text; 3:1 for the pills against the background and the button against the search bar) cannot be saved.'),
       ],
     ];
+    $classic = ['visible' => [':input[name="settings[design][design]"]' => ['value' => 'classic']]];
+    $photo = ['visible' => [':input[name="settings[design][design]"]' => ['value' => 'photo']]];
     $form['colors']['bg_color'] = $this->picker($this->t('Background'), $d['bg_color'], TRUE, $this->t('Warm neutral #EFEEED (default: brand guide 10% Dark Grey backdrop)'));
-    $form['colors']['pill_color'] = $this->picker($this->t('Popular searches pills'), $d['pill_color'], FALSE);
+    $form['colors']['bg_color']['#states'] = $classic;
+    $form['colors']['pill_color'] = $this->picker($this->t('Popular searches capsules'), $d['pill_color'], FALSE);
+    $form['colors']['pill_color']['#description'] = $this->t('The capsule fill. Its text is white or black, whichever is readable.');
     $form['colors']['button_color'] = $this->picker($this->t('Search button'), $d['button_color'], FALSE);
+    $form['colors']['button_color']['#description'] = $this->t('In the photo design this is also the accent bar above the heading.');
+
+    // 1.6.0 photo design gradients.
+    $form['colors']['tint'] = [
+      '#type' => 'fieldset',
+      '#title' => $this->t('Photo tint (gradient over the photo)'),
+      '#states' => $photo,
+    ];
+    $form['colors']['tint']['tint_start'] = $this->picker($this->t('Tint color'), $d['tint_start'], FALSE, NULL, HeroColors::designRefs(TRUE));
+    $form['colors']['tint']['tint_start']['#description'] = $this->t('Under the heading, search and capsules. Only colors dark enough for white text over any photo are offered.');
+    $form['colors']['tint']['tint_end'] = $this->picker($this->t('Tint fade color'), $d['tint_end'], FALSE, NULL, HeroColors::designRefs(FALSE));
+    $form['colors']['tint']['tint_end']['#description'] = $this->t('The tint fades to this color toward the right edge on wide screens (behind the card) and at the bottom on phones. No text sits on it.');
+    $form['colors']['wave'] = [
+      '#type' => 'fieldset',
+      '#title' => $this->t('Wave (curved edge)'),
+      '#states' => $photo,
+    ];
+    $form['colors']['wave']['wave_start'] = $this->picker($this->t('Wave color'), $d['wave_start'], FALSE, NULL, HeroColors::designRefs(FALSE));
+    $form['colors']['wave']['wave_start']['#description'] = $this->t('The band\'s color on the left.');
+    $form['colors']['wave']['wave_end'] = $this->picker($this->t('Wave fade color'), $d['wave_end'], FALSE, NULL, HeroColors::designRefs(FALSE));
+    $form['colors']['wave']['wave_end']['#description'] = $this->t('The band fades to this color on the right.');
+    $form['colors']['wave']['wave_base'] = $this->picker($this->t('Color under the wave'), $d['wave_base'], FALSE, NULL, HeroColors::designRefs(FALSE));
+    $form['colors']['wave']['wave_base']['#description'] = $this->t('Match the section below the hero (white on most pages). On phones the feature card sits on this color.');
+  }
+
+  /**
+   * 1.6.0: design, background photo, its focus and the wave.
+   */
+  protected function designForm(array &$form, FormStateInterface $form_state, array $d): void {
+    $form['design'] = [
+      '#type' => 'details',
+      '#title' => $this->t('Design and background photo'),
+      '#open' => TRUE,
+      '#attributes' => ['class' => ['mhs-builder__section']],
+    ];
+    $form['design']['design'] = [
+      '#type' => 'radios',
+      '#title' => $this->t('Design'),
+      '#options' => [
+        'photo' => $this->t('Photo: full-width photo with a color tint and a curved edge, white text'),
+        'classic' => $this->t('Classic: flat background color, dark text'),
+      ],
+      '#default_value' => $d['design'],
+    ];
+    $photo = ['visible' => [':input[name="settings[design][design]"]' => ['value' => 'photo']]];
+
+    // The picker's current value while editing (as the card image does).
+    $complete = $form_state instanceof SubformStateInterface ? $form_state->getCompleteFormState() : $form_state;
+    $input = $complete->getUserInput();
+    $path = ['design', 'bg_media', 'target_id'];
+    $raw = NestedArray::getValue($input, array_merge(['settings'], $path)) ?? NestedArray::getValue($input, $path);
+    if (is_string($raw)) {
+      $media_id = preg_match('/(\d+)$/', $raw, $m) ? $m[1] : '';
+    }
+    else {
+      $saved = $d['bg_media'] !== '' ? HeroSearchMedia::loadByUuid($d['bg_media']) : NULL;
+      $media_id = $saved ? (string) $saved->id() : '';
+    }
+    $bundles = HeroSearchMedia::imageBundles();
+    if (MediaPicker::available()) {
+      $form['design']['bg_media'] = [
+        '#type' => 'meck_media_picker',
+        '#title' => $this->t('Background photo (optional)'),
+        '#allowed_bundles' => $bundles,
+        '#media_kind' => 'image',
+        '#dam_default' => TRUE,
+        '#default_value' => $media_id !== '' ? (int) $media_id : NULL,
+        '#description' => $this->t('@how Decorative: screen readers skip it. Use a wide photo at least 1920 pixels across; the tint keeps the text readable. Without a photo the hero is the tint color.', ['@how' => MediaPicker::chooseHelp($bundles, TRUE)]),
+        '#states' => $photo,
+      ];
+    }
+    else {
+      // The picker is missing: keep the saved photo rather than drop it.
+      $form['design']['bg_media'] = ['#type' => 'value', '#value' => $d['bg_media']];
+    }
+    $form['design']['bg_focus'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Keep in view when the photo is cropped'),
+      '#options' => [
+        'center' => $this->t('Center'),
+        'left' => $this->t('Left side'),
+        'right' => $this->t('Right side'),
+        'top' => $this->t('Top'),
+        'bottom' => $this->t('Bottom'),
+      ],
+      '#default_value' => $d['bg_focus'],
+      '#description' => $this->t('Phones show a narrow slice of the photo.'),
+      '#states' => $photo,
+    ];
+    $form['design']['wave'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Curved edge (wave) at the bottom'),
+      '#default_value' => $d['wave'],
+      '#states' => $photo,
+    ];
+  }
+
+  /**
+   * The background photo's UUID from the submitted picker value ('' if none).
+   */
+  protected function submittedBgMedia(FormStateInterface $form_state): string {
+    $value = $form_state->getValue(['design', 'bg_media']);
+    if (is_array($value)) {
+      $value = $value['target_id'] ?? '';
+    }
+    $value = trim((string) $value);
+    if (preg_match(HeroSearchData::UUID_PATTERN, $value)) {
+      // The fallback value element: the saved UUID.
+      return $value;
+    }
+    if (!preg_match('/(\d+)$/', $value, $m)) {
+      return '';
+    }
+    $media = HeroSearchMedia::loadMedia($m[1]);
+    return $media ? (string) $media->uuid() : '';
   }
 
   /**
    * A palette picker (or a select when meck_colors' picker is missing).
    */
-  protected function picker(TranslatableMarkup $title, string $value, bool $background, ?TranslatableMarkup $empty = NULL): array {
-    $refs = HeroColors::refs($background);
+  protected function picker(TranslatableMarkup $title, string $value, bool $background, ?TranslatableMarkup $empty = NULL, ?array $refs = NULL): array {
+    $refs ??= HeroColors::refs($background);
     if ($this->elementInfo->getInfo('meck_color_picker')) {
       return [
         '#type' => 'meck_color_picker',
@@ -852,6 +972,15 @@ final class HeroSearchBlock extends BlockBase implements ContainerFactoryPluginI
       'auto_count' => $v['popular']['auto_count'] ?? (string) HeroSearchData::AUTO_DEFAULT,
       'range_days' => $this->submittedDays((array) ($v['popular']['range'] ?? [])),
       'pills_site' => !empty($v['popular']['pills_site']),
+      'design' => $v['design']['design'] ?? 'photo',
+      'bg_media' => $this->submittedBgMedia($form_state),
+      'bg_focus' => $v['design']['bg_focus'] ?? 'center',
+      'wave' => !empty($v['design']['wave']),
+      'tint_start' => $v['colors']['tint']['tint_start'] ?? '',
+      'tint_end' => $v['colors']['tint']['tint_end'] ?? '',
+      'wave_start' => $v['colors']['wave']['wave_start'] ?? '',
+      'wave_end' => $v['colors']['wave']['wave_end'] ?? '',
+      'wave_base' => $v['colors']['wave']['wave_base'] ?? '',
       'bg_color' => $v['colors']['bg_color'] ?? '',
       'pill_color' => $v['colors']['pill_color'] ?? '',
       'button_color' => $v['colors']['button_color'] ?? '',
@@ -978,6 +1107,11 @@ final class HeroSearchBlock extends BlockBase implements ContainerFactoryPluginI
       'button_color' => $form['colors']['button_color'],
       'card_tag_color' => $form['card']['fields']['card_tag_color'],
       'card_button_color' => $form['card']['fields']['card_button_color'],
+      'tint_start' => $form['colors']['tint']['tint_start'],
+      'tint_end' => $form['colors']['tint']['tint_end'],
+      'wave_start' => $form['colors']['wave']['wave_start'],
+      'wave_end' => $form['colors']['wave']['wave_end'],
+      'wave_base' => $form['colors']['wave']['wave_base'],
     ];
     foreach ($colors as $field => $message) {
       $form_state->setError($targets[$field], $message);
