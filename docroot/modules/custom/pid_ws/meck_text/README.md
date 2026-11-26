@@ -1,4 +1,4 @@
-# Meck Text (meck_text) 1.1.2
+# Meck Text (meck_text) 1.1.3
 
 A text block for Layout Builder that replaces Datum's text block, plus a
 "Safe embed" text format and a one-step way to copy text out of an existing

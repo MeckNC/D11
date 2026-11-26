@@ -1,0 +1,18 @@
+/* Meck Button block settings: the approved styles as a grid of previews. */
+.meck-button-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.5rem 0.75rem;
+}
+.meck-button-choices .form-item,
+.meck-button-choices .js-form-item {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+}
+.meck-button-choices label .meck-button-choice {
+  pointer-events: none;
+  min-width: 6rem;
+  justify-content: center;
+}

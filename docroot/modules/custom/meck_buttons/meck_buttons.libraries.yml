@@ -2,7 +2,7 @@
 # built in meck_buttons_library_info_build() from public://meck-buttons/.
 buttons:
   # .meck-button classes and the fixed size tokens.
-  version: 1.0.3
+  version: 1.0.4
   css:
     component:
       css/meck-buttons.css: {}
@@ -14,5 +14,13 @@ admin:
   css:
     theme:
       css/meck-buttons-admin.css: {}
+  dependencies:
+    - meck_buttons/buttons
+button-block-form:
+  # The Meck Button block's settings form: the style choice grid (1.4.0).
+  version: 1.0.0
+  css:
+    theme:
+      css/meck-button-block-form.css: {}
   dependencies:
     - meck_buttons/buttons
