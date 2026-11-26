@@ -42,3 +42,7 @@ settings forms), new or changed.
   session links, no "Generated with/by" footers, and no AI tool names in
   commit messages, author or committer names, branch names or PR text.
   Commits are authored as Mike Taylor <Mike.Taylor@mecklenburgcountync.gov>.
+- Open pull requests yourself, with Mike's GitHub login: run `gh pr create`
+  in the Acquia Cloud IDE terminal (`--body-file`, no AI notes), then check
+  the PR text. Do not hand over compare links, and do not open PRs with any
+  tool that adds its own footer.
