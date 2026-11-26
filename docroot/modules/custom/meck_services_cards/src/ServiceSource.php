@@ -232,9 +232,13 @@ class ServiceSource {
       if (!$view || !$view->setDisplay(self::DISPLAY)) {
         return $rows;
       }
+      // The display's "none" pager ignores setItemsPerPage(): swap in a
+      // "some" pager for this page of rows.
+      $view->display_handler->setOption('pager', [
+        'type' => 'some',
+        'options' => ['items_per_page' => self::PAGE_SIZE, 'offset' => $page * self::PAGE_SIZE],
+      ]);
       $view->setArguments(array_values($args));
-      $view->setItemsPerPage(self::PAGE_SIZE);
-      $view->setOffset($page * self::PAGE_SIZE);
       $view->block_preview = $preview;
       try {
         $view->execute();
