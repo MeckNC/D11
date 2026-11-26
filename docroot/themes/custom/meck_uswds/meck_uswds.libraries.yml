@@ -173,7 +173,7 @@ text-with-readmore:
     - meck_uswds/expandable-button
 
 page-tasks:
-  version: '1.0.21'
+  version: '1.0.22'
   css:
     theme:
       assets/css/meck-page-tasks.css: {}
