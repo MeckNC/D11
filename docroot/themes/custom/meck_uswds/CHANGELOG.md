@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.68
+
+- The footer contact panel shows the offices from Meck office location even when there is only one. Before, fewer than two offices hid every address.
+
 ## 1.0.67
 
 - Layout Builder forms (configure block, add block, section settings) no longer get USWDS `usa-form`, which capped them at 20rem. Block settings now use the full width of their dialog or tray instead of a 320px strip, so tables such as the Quick links tiles no longer overflow.
