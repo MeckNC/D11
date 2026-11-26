@@ -121,9 +121,9 @@ final class ExchangeKernelTest extends KernelTestBase {
     self::assertFalse($feed->refreshIfStale());
     self::assertSame($remote, $spacing->values());
     self::assertSame($now - 1200, $feed->lastRead());
+    // 2.0.28: the per-site switch no longer stops department sites.
     $this->config(Spacing::CONFIG)->set('pull_enabled', FALSE)->save();
-    $now += 600;
-    self::assertFalse($feed->refreshIfStale());
+    self::assertTrue($feed->isEnabled());
   }
 
   public function testSectionSelectionPreviewAndDraftApply(): void {
