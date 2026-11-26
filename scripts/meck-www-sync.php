@@ -348,7 +348,8 @@ $parse = static function (string $html, array $local) use ($clean, $text, $hasCl
       $p = $r->parentNode;
       $nested = FALSE;
       while ($p && $p !== $unit) {
-        if ($p instanceof \DOMElement && str_contains((string) $p->getAttribute('class'), '-region')) {
+        // Regions inside another region, or inside a listing's own markup.
+        if ($p instanceof \DOMElement && (str_contains((string) $p->getAttribute('class'), '-region') || str_contains((string) $p->getAttribute('class'), 'views-element-container'))) {
           $nested = TRUE;
           break;
         }
