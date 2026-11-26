@@ -43,6 +43,19 @@ $main = static function (string $html): ?\DOMXPath {
 };
 $root = static fn(\DOMXPath $xp) => $xp->query('//main')->item(0) ?? $xp->document->documentElement;
 
+// The kind of live block an element sits in, for the summary.
+$kind = static function (\DOMNode $n): string {
+  $map = ['page-title' => 'title band', 'image-text' => 'image and text', 'meckco-card' => 'card', 'views-element-container' => 'listing', 'text-banner' => 'text banner', 'text-cta' => 'text CTA', 'meckco-quick-link-button' => 'quick links', 'yt_container' => 'video', 'usa-accordion' => 'accordion', 'usa-table' => 'table'];
+  for ($e = $n; $e instanceof \DOMElement; $e = $e->parentNode) {
+    foreach ($map as $c => $label) {
+      if (str_contains(' ' . $e->getAttribute('class') . ' ', $c)) {
+        return $label;
+      }
+    }
+  }
+  return 'text';
+};
+$kinds = [];
 $total = 0;
 foreach ($paths as $path) {
   if ($only && !in_array(strtolower($path), $only, TRUE)) {
@@ -71,7 +84,9 @@ foreach ($paths as $path) {
     if (str_word_count($t) < 2 || str_contains($ide_text, " $t ")) {
       continue;
     }
-    $missing_text[$t] = mb_substr(trim(preg_replace('/\s+/u', ' ', $el->textContent)), 0, 110);
+    $k = $kind($el);
+    $kinds["text in $k"] = ($kinds["text in $k"] ?? 0) + 1;
+    $missing_text[$t] = "[$k] " . mb_substr(trim(preg_replace('/\s+/u', ' ', $el->textContent)), 0, 110);
   }
 
   // Links: compared by path (www host and relative are the same).
@@ -90,7 +105,9 @@ foreach ($paths as $path) {
     if ($k === '' || str_starts_with($k, '#') || isset($ide_links[$k])) {
       continue;
     }
-    $missing_links[$k] = trim(preg_replace('/\s+/u', ' ', $a->textContent)) . ' -> ' . $k;
+    $kk = $kind($a);
+    $kinds["link in $kk"] = ($kinds["link in $kk"] ?? 0) + 1;
+    $missing_links[$k] = "[$kk] " . trim(preg_replace('/\s+/u', ' ', $a->textContent)) . ' -> ' . $k;
   }
 
   // Images: widen embed code or file name.
@@ -109,7 +126,9 @@ foreach ($paths as $path) {
   foreach ($live->query('.//img[@src]', $lr) as $i) {
     $k = $img_key($i->getAttribute('src'));
     if (!isset($ide_imgs[$k]) && !str_contains(strtolower($ide_html), $k)) {
-      $missing_imgs[$k] = ($i->getAttribute('alt') ?: '(no alt)') . ' [' . $k . ']';
+      $kk = $kind($i);
+      $kinds["image in $kk"] = ($kinds["image in $kk"] ?? 0) + 1;
+      $missing_imgs[$k] = "[$kk] " . ($i->getAttribute('alt') ?: '(no alt)') . ' [' . $k . ']';
     }
   }
 
@@ -125,5 +144,10 @@ foreach ($paths as $path) {
   foreach ($missing_imgs as $i) {
     echo "    img:  $i\n";
   }
+}
+arsort($kinds);
+echo "By kind:\n";
+foreach ($kinds as $k => $n) {
+  echo "  $n $k\n";
 }
 echo "Total missing items: $total\n";
