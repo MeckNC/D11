@@ -80,10 +80,10 @@
         </p>
       {% endif %}
       {% if buttons %}
-        <ul class="rls__buttons usa-button-group" role="list">
+        <ul class="rls__buttons meck-buttons" role="list">
           {% for button in buttons %}
-            <li class="usa-button-group__item"{% if button.live_only %} data-rls-live-only{% endif %}>
-              <a class="{{ (button.classes|default(['usa-button', 'usa-button--secondary']))|merge(['rls__button', 'rls__button--' ~ button.variant|default('primary')])|join(' ') }}"{% if button.style %} style="{{ button.style }}"{% endif %} href="{{ button.url }}"{% if button.lang %} lang="{{ button.lang }}" data-rls-es-link{% endif %}{% if button.new_window %} target="_blank" rel="noopener"{% endif %}>
+            <li{% if button.live_only %} data-rls-live-only{% endif %}>
+              <a class="{{ (button.classes|default(['meck-button', 'meck-button--solid', 'meck-button--orange']))|merge(['rls__button', 'rls__button--' ~ button.variant|default('primary')])|join(' ') }}"{% if button.style %} style="{{ button.style }}"{% endif %} href="{{ button.url }}"{% if button.lang %} lang="{{ button.lang }}" data-rls-es-link{% endif %}{% if button.new_window %} target="_blank" rel="noopener"{% endif %}>
                 {{- button.label -}}
                 {%- if button.new_window -%}
                   <span class="rls__vh" lang="en"> {{ '(opens in a new window)'|t }}</span>{{ new_window_icon }}
@@ -123,7 +123,7 @@
           </div>
         {% endif %}
         <div class="rls__play-area">
-          <button type="button" class="{{ (play_button.classes|default(['usa-button', 'usa-button--secondary']))|merge(['rls__play-button'])|join(' ') }}"{% if play_button.style %} style="{{ play_button.style }}"{% endif %} data-rls-play{% if use_dialog %} aria-haspopup="dialog"{% endif %}{% if live_note %} aria-describedby="{{ id }}-live-note"{% endif %} hidden>
+          <button type="button" class="{{ (play_button.classes|default(['meck-button', 'meck-button--solid', 'meck-button--orange']))|merge(['rls__play-button'])|join(' ') }}"{% if play_button.style %} style="{{ play_button.style }}"{% endif %} data-rls-play{% if use_dialog %} aria-haspopup="dialog"{% endif %}{% if live_note %} aria-describedby="{{ id }}-live-note"{% endif %} hidden>
             <svg class="rls__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="24" height="24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
             {# 1.4.1: Play starts the player with sound. #}
             <span>{{ play_label }}<span class="rls__vh">: <span data-rls-name>{{ title }}</span></span></span>

@@ -38,6 +38,8 @@ final class QuickLinksRenderer {
       '#type' => 'component',
       '#component' => 'meck_quick_links:quick-links',
       '#props' => $props,
+      // 1.0.2: "Browse all" is a Meck Button.
+      '#attached' => ['library' => ['meck_buttons/buttons']],
     ];
     $cacheability->applyTo($build);
     return $build;

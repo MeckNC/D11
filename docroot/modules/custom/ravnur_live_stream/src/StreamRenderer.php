@@ -201,11 +201,37 @@ class StreamRenderer {
    */
   protected function buttonStyle(array $s, string $button, array $palette): array {
     $style = (string) $s[$button . '_style'];
-    $built = ButtonStyles::build($style, (string) $s[$button . '_color'], 'rls', (string) $palette['background']);
+    $built = static::meckButton(ButtonStyles::build($style, (string) $s[$button . '_color'], 'rls', (string) $palette['background']), $style);
     return [
       'variant' => $style,
       'classes' => $built['classes'],
       'style' => $built['style'],
+    ];
+  }
+
+  /**
+   * Meck Buttons classes for a button left on the theme color (1.4.3).
+   *
+   * Primary is Meck Buttons Solid Orange, the other styles White Orange
+   * (white fill, orange label and edge), so the card's buttons match the
+   * rest of the page and follow the Meck Buttons styles set on the parent
+   * site. A county color picked in the block keeps its custom colors.
+   *
+   * @param array{classes: list<string>, style: string} $built
+   *   ButtonStyles::build() output.
+   * @param string $style
+   *   The ButtonStyles style key.
+   *
+   * @return array{classes: list<string>, style: string}
+   *   The same, with Meck Buttons classes unless a color was picked.
+   */
+  public static function meckButton(array $built, string $style): array {
+    if (in_array('rls__button--custom', $built['classes'], TRUE)) {
+      return $built;
+    }
+    return [
+      'classes' => ['meck-button', $style === 'primary' ? 'meck-button--solid' : 'meck-button--white', 'meck-button--orange'],
+      'style' => '',
     ];
   }
 
@@ -224,7 +250,7 @@ class StreamRenderer {
    *   Button props.
    */
   protected function playButton(array $s): array {
-    return ButtonStyles::build('primary', (string) $s['play_color'], 'rls', '#1b1b1b');
+    return static::meckButton(ButtonStyles::build('primary', (string) $s['play_color'], 'rls', '#1b1b1b'), 'primary');
   }
 
   /**

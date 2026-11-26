@@ -43,6 +43,8 @@ final class CtaRenderer {
     if ($props['has_icons']) {
       $build['#attached']['library'][] = 'meck_fontawesome/webfont';
     }
+    // 1.1.1: the card buttons are Meck Buttons.
+    $build['#attached']['library'][] = 'meck_buttons/buttons';
     $cacheability->applyTo($build);
     return $build;
   }
