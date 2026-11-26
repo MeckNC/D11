@@ -22,6 +22,12 @@ final class CountySource {
   public const ROLE_TAGS = [self::TAG, self::SPLIT_TAG];
   private const PRODUCTION = 'https://www.mecknc.gov';
 
+  /**
+   * The parent (County) site on MEO stage and dev (1.0.12).
+   */
+  private const STAGE = 'https://county-mecklenburgmeostage.prod.acquia-sites.com';
+  private const DEV = 'https://county-mecklenburgmeodev.prod.acquia-sites.com';
+
   public function __construct(
     private ConfigFactoryInterface $config,
     private ClientInterface $client,
@@ -112,6 +118,9 @@ final class CountySource {
     }
     $allowed = $loopback || in_array($host, [
       'www.mecknc.gov',
+      'county-mecklenburgmeostage.prod.acquia-sites.com',
+      'county-mecklenburgmeodev.prod.acquia-sites.com',
+      // Site Factory, until it is retired.
       'county.dev-mecklenburgacsf.acsitefactory.com',
       'county.test-mecklenburgacsf.acsitefactory.com',
     ], TRUE);
@@ -134,9 +143,10 @@ final class CountySource {
     if ($environment === '' && is_callable([EnvironmentDetector::class, 'getEnvironments'])) {
       $environment = array_key_first(array_filter(EnvironmentDetector::getEnvironments()));
     }
+    // 1.0.12: the MEO parent site (the County site) in each environment.
     return match ($environment) {
-      '01dev', 'dev' => 'https://county.dev-mecklenburgacsf.acsitefactory.com',
-      '01test', 'test', 'stage', 'staging' => 'https://county.test-mecklenburgacsf.acsitefactory.com',
+      '01dev', 'dev' => self::DEV,
+      '01test', 'test', 'stage', 'staging' => self::STAGE,
       default => self::PRODUCTION,
     };
   }
