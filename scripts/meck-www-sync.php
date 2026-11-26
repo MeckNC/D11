@@ -22,7 +22,10 @@
  *     gradient title band   -> the page title color field
  *     text, headings, lists -> Meck Text
  *     button-only blocks    -> Meck Button blocks (buttons in text: Meck Buttons)
- *     image and text        -> two columns: image | text with a Meck Button
+ *     image and text        -> two columns: image | text with a Meck Button;
+ *                              two or more in a row -> one Image Text Card
+ *                              block (image: the same DAM asset, found by its
+ *                              Widen ID; title, text and a Meck Button)
  *     text banner           -> Meck Text on a colored band
  *     hero with text box    -> Gradient Hero (the page's main image)
  *     services listings     -> a Card container with Meck Services Cards,
@@ -300,6 +303,63 @@ $dam_media = static function (?array $asset, string $name) use (&$media_cache, $
   return $media_cache[$id] = $media?->uuid();
 };
 
+// A DAM image media UUID for a Widen image URL (mecknc.widen.net/content/
+// <external id>/...): this site's media with that external ID, else the DAM
+// asset found by file name (and the same external ID), linked as media.
+$widen_cache = [];
+$dam_widen = static function (string $src) use (&$widen_cache, $etm, $dry, &$report): ?string {
+  if (!preg_match('~widen\.net/content/([a-z0-9]+)/[^/]+/([^?#]+)~i', $src, $m)) {
+    return NULL;
+  }
+  [, $ext, $file] = $m;
+  if (array_key_exists($ext, $widen_cache)) {
+    return $widen_cache[$ext];
+  }
+  $storage = $etm->getStorage('media');
+  $found = $storage->loadByProperties(['bundle' => 'acquia_dam_image', 'acquia_dam_asset_id.external_id' => $ext]);
+  if ($found) {
+    return $widen_cache[$ext] = reset($found)->uuid();
+  }
+  if (!\Drupal::hasService('acquia_dam.client.factory')) {
+    return $widen_cache[$ext] = NULL;
+  }
+  $base = pathinfo(rawurldecode($file), PATHINFO_FILENAME);
+  try {
+    $res = \Drupal::service('acquia_dam.client.factory')->getSiteClient()->search('fn:' . $base . '*', '-created_date', 20);
+  }
+  catch (\Throwable $e) {
+    $report[] = "  ! DAM search failed for $base: " . $e->getMessage();
+    return $widen_cache[$ext] = NULL;
+  }
+  $hit = NULL;
+  foreach ($res['items'] ?? [] as $item) {
+    if (($item['external_id'] ?? '') === $ext) {
+      $hit = $item;
+      break;
+    }
+  }
+  if (!$hit) {
+    $report[] = "  ! No DAM asset for image $ext ($base)";
+    return $widen_cache[$ext] = NULL;
+  }
+  $found = $storage->loadByProperties(['bundle' => 'acquia_dam_image', 'acquia_dam_asset_id.asset_id' => $hit['id']]);
+  if ($found) {
+    return $widen_cache[$ext] = reset($found)->uuid();
+  }
+  if ($dry) {
+    return $widen_cache[$ext] = NULL;
+  }
+  $media = Media::create([
+    'bundle' => 'acquia_dam_image',
+    'name' => $hit['filename'] ?? $base,
+    'acquia_dam_asset_id' => ['asset_id' => $hit['id'], 'version_id' => $hit['version_id'] ?? NULL, 'external_id' => $ext],
+    'status' => 1,
+    'uid' => 1,
+  ]);
+  $media->save();
+  return $widen_cache[$ext] = $media->uuid();
+};
+
 // A term in a vocabulary by name (created when missing).
 $term_cache = [];
 $term = static function (string $vid, string $name) use (&$term_cache, $etm, $dry): ?int {
@@ -500,7 +560,7 @@ $servicesSection = static function (\DOMElement $block, \DOMXPath $xp, string $b
 
 // ------------------------------------------------------- Layout parser.
 // Turns one live page into Meck sections. Returns [sections, title color, notes].
-$parse = static function (string $html, array $local, string $page_title = '') use ($component, $clean, $text, $hasClass, $classMatch, $colors, $meckText, $quickLinks, $cardHtml, $cardSection, $youtube, $section, $abs, $servicesSection): array {
+$parse = static function (string $html, array $local, string $page_title = '') use ($component, $clean, $text, $hasClass, $classMatch, $colors, $meckText, $quickLinks, $cardHtml, $cardSection, $youtube, $section, $abs, $servicesSection, $dam_widen, $uuid): array {
   $dom = new \DOMDocument();
   libxml_use_internal_errors(TRUE);
   $dom->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_NOERROR | LIBXML_NOWARNING);
@@ -512,7 +572,8 @@ $parse = static function (string $html, array $local, string $page_title = '') u
   if ($page_title !== '') {
     $norm = static fn(string $t): string => mb_strtolower(trim((string) preg_replace('/\s+/u', ' ', $t)));
     foreach (iterator_to_array($xp->query('.//h1', $main)) as $h1) {
-      if ($norm($h1->textContent) === $norm($page_title)) {
+      // A hero's heading stays: it becomes the Gradient Hero title (h1).
+      if ($norm($h1->textContent) === $norm($page_title) && !$xp->query("ancestor::section[contains(concat(' ', normalize-space(@class), ' '), ' hero-with-textbox ')]", $h1)->length) {
         $h1->parentNode?->removeChild($h1);
       }
     }
@@ -809,9 +870,9 @@ $parse = static function (string $html, array $local, string $page_title = '') u
               $summary .= ($summary !== '' ? "\n\n" : '') . $text($p);
             }
           }
-          $sections[] = $section('meck_one_column', [$component('meck_gradient_hero', $text($h) ?: 'Hero', [
+          $sections[] = $section('meck_one_column', [$component('meck_gradient_hero', $text($h) ?: ($page_title ?: 'Hero'), [
             'media_uuid' => '',
-            'title' => $text($h),
+            'title' => $text($h) ?: $page_title,
             'summary' => $summary,
             'button_uri' => '',
             'button_label' => '',
@@ -833,7 +894,29 @@ $parse = static function (string $html, array $local, string $page_title = '') u
         $text_html = $content ? $clean($content, $local) : '';
         $a = $img_html !== '' ? $meckText($img_html, 'Image', $left ? 'column_one' : 'column_two') : NULL;
         $b = $meckText($text_html, $heading ? $text($heading) : 'Text', $left ? 'column_two' : 'column_one');
-        $sections[] = $section('meck_two_column', array_filter([$a, $b]), $band_bg, $outer, 'md', $left ? '33/67' : '67/33');
+        $two = $section('meck_two_column', array_filter([$a, $b]), $band_bg, $outer, 'md', $left ? '33/67' : '67/33');
+        // The same content as an Image Text Card, used when two or more image
+        // and text sections come in a row.
+        $button = $content ? $xp->query(".//a[@href][contains(@class,'button') or contains(@class,'btn')]", $content)->item(0) : NULL;
+        $paras = [];
+        if ($content) {
+          foreach ($xp->query('.//p', $content) as $p) {
+            if ($button && ($p->contains($button))) {
+              continue;
+            }
+            if (($t = $text($p)) !== '') {
+              $paras[] = $t;
+            }
+          }
+        }
+        $two->setThirdPartySetting('meck_www_sync', 'card', [
+          'img' => $img instanceof \DOMElement ? (string) $img->getAttribute('src') : '',
+          'title' => $heading ? $text($heading) : '',
+          'text' => implode("\n\n", $paras),
+          'link' => $button instanceof \DOMElement ? $abs($button->getAttribute('href'), $local) : '',
+          'action' => $button instanceof \DOMElement ? $text($button) : '',
+        ]);
+        $sections[] = $two;
         continue;
       }
       // Text banner: text on a colored band.
@@ -918,6 +1001,66 @@ $parse = static function (string $html, array $local, string $page_title = '') u
       }
     }
   }
+  // Two or more image and text sections in a row: one Image Text Card block.
+  $has_cards = \Drupal::service('plugin.manager.block')->hasDefinition('meck_image_text_card');
+  $grouped = [];
+  $run = [];
+  $flush_run = function () use (&$run, &$grouped, $has_cards, $dam_widen, $component, $uuid) {
+    if (count($run) >= 2 && $has_cards) {
+      $cards = [];
+      foreach ($run as $s) {
+        $c = $s->getThirdPartySetting('meck_www_sync', 'card');
+        $cards[] = [
+          'tag' => '',
+          'media_uuid' => $c['img'] !== '' ? ((string) $dam_widen($c['img'])) : '',
+          'title' => $c['title'],
+          'text' => $c['text'],
+          'link' => $c['link'],
+          'action_text' => $c['action'] !== '' ? $c['action'] : 'Learn More',
+          'action_style' => $c['action'] !== '' ? 'solid:orange' : 'link',
+        ];
+      }
+      $columns = count($cards) >= 3 ? '3' : '2';
+      $cs = new Section('meck_card_container', [
+        'label' => '',
+        'bg_color' => '',
+        'spacing_outer' => 'sm',
+        'spacing_inner' => 'remove',
+        'header_align' => 'left',
+        'width' => '12',
+        'cards_per_row' => $columns,
+      ]);
+      $cs->setThirdPartySetting('lb_plus', 'uuid', $uuid->generate());
+      $cs->appendComponent($component('meck_image_text_card', 'Image text cards', ['data' => [
+        'heading' => '',
+        'heading_level' => '2',
+        'intro' => '',
+        'columns' => $columns,
+        'color' => 'county_2027/teal',
+        'cards' => $cards,
+        'more_text' => 'See More',
+        'more_link' => '',
+      ]], 'row_two'));
+      $grouped[] = $cs;
+    }
+    else {
+      foreach ($run as $s) {
+        $s->unsetThirdPartySetting('meck_www_sync', 'card');
+        $grouped[] = $s;
+      }
+    }
+    $run = [];
+  };
+  foreach ($sections as $s) {
+    if ($s->getThirdPartySetting('meck_www_sync', 'card')) {
+      $run[] = $s;
+      continue;
+    }
+    $flush_run();
+    $grouped[] = $s;
+  }
+  $flush_run();
+  $sections = $grouped;
   return [$sections, $title_color, array_values(array_unique($notes))];
 };
 $GLOBALS['__meck_www_parse'] = $parse;
