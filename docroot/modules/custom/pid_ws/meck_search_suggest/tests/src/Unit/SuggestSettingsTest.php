@@ -11,7 +11,7 @@ use Drupal\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
- * The 12 Keys and settings entries (lock section 4) and their checks.
+ * The 15 Keys and settings entries (lock section 4) and their checks.
  *
  * @group meck_search_suggest
  */
@@ -43,6 +43,9 @@ class SuggestSettingsTest extends UnitTestCase {
       'meck_search_suggest.tracking_key_dev' => ['SearchStax search tracking key (Dev)', TRUE],
       'meck_search_suggest.tracking_key_stage' => ['SearchStax search tracking key (Stage)', TRUE],
       'meck_search_suggest.tracking_key_prod' => ['SearchStax search tracking key (Prod)', TRUE],
+      'meck_search_suggest.index_token_dev' => ['SearchStax read and write token (indexing) (Dev)', TRUE],
+      'meck_search_suggest.index_token_stage' => ['SearchStax read and write token (indexing) (Stage)', TRUE],
+      'meck_search_suggest.index_token_prod' => ['SearchStax read and write token (indexing) (Prod)', TRUE],
       'meck_search_suggest.popular_api_url' => ['SearchStax Popular Search API URL', FALSE],
       'meck_search_suggest.popular_app_id' => ['SearchStax app ID for popular searches', FALSE],
       'meck_search_suggest.popular_api_key' => ['SearchStax Popular Search API key', TRUE],

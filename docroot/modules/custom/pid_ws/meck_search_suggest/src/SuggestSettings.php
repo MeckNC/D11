@@ -40,6 +40,9 @@ class SuggestSettings {
     'autosuggest_endpoint' => ['SearchStax auto-suggest endpoint', FALSE],
     'autosuggest_token' => ['SearchStax read-only search token', TRUE],
     'tracking_key' => ['SearchStax search tracking key', TRUE],
+    // 1.1.0: the token Drupal indexes with (applied to this environment's
+    // Search API server by Config\IndexTokenOverride).
+    'index_token' => ['SearchStax read and write token (indexing)', TRUE],
   ];
 
   /**
@@ -72,6 +75,7 @@ class SuggestSettings {
       'autosuggest_endpoint' => new TranslatableMarkup('From SearchStax "All APIs > Search & Indexing." An https address on searchstax.com that ends in /emsuggest. Leave empty to turn off autosuggest on this environment.'),
       'autosuggest_token' => new TranslatableMarkup('Optional. A read-only token for the auto-suggest endpoint. Needed when this environment\'s SearchStax server is turned off (for example the Acquia IDE).'),
       'tracking_key' => new TranslatableMarkup('Turns on SearchStax search tracking on search results pages for every visitor. Leave empty to keep tracking off on this environment.'),
+      'index_token' => new TranslatableMarkup('The Read & Write token from SearchStax "All APIs > Search & Indexing > Tokens" for this environment\'s app. Drupal uses it to index content into SearchStax. A token in the environment\'s secrets.settings.php wins over this one. The Acquia IDE never uses it (its search server is not a SearchStax one).'),
     ];
     $out = [];
     $weight = 0;
