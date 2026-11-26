@@ -400,10 +400,10 @@ function meck_uswds_preprocess_node(&$variables) {
 }
 
 /**
- * Whether a Page, Meck page, Global, Service or Facility node owns its h1.
+ * Whether a Page, Meck page, Global, Meck global, Service or Facility node owns its h1.
  */
 function _meck_uswds_has_node_title(mixed $node): bool {
-  return $node instanceof NodeInterface && in_array($node->bundle(), ['page', 'meck_page', 'global', 'service', 'facility'], TRUE);
+  return $node instanceof NodeInterface && in_array($node->bundle(), ['page', 'meck_page', 'global', 'meck_global', 'service', 'facility'], TRUE);
 }
 
 /**

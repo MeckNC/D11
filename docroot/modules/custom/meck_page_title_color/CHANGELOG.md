@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.10
+
+- Meck Global gets the same page title default as Meck Page (the default title band when no color is chosen).
+
 ## 1.2.9
 
 - Meck Event is in the list of types that get the Page title color field on install, matching Event.
