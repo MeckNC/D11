@@ -85,6 +85,8 @@ class SuggestSettingsTest extends UnitTestCase {
 
   /**
    * Without the Acquia detector the env is local, which reads _dev.
+   *
+   * The auto-suggest entries follow the collection it searches (_prod).
    */
   public function testEnvFallback(): void {
     $env = new Env();
@@ -93,6 +95,8 @@ class SuggestSettingsTest extends UnitTestCase {
     }
     $this->assertContains($env->suffix(), ['dev', 'stage', 'prod']);
     $this->assertSame('dev', Env::SUFFIX['local']);
+    $this->assertSame(['local' => 'prod', 'dev' => 'dev', 'stage' => 'prod', 'prod' => 'prod'], Env::SEARCH_SUFFIX);
+    $this->assertContains($env->searchSuffix(), ['dev', 'prod']);
   }
 
 }

@@ -32,6 +32,25 @@ class Env {
   ];
 
   /**
+   * Auto-suggest entries to read per environment (1.1.1).
+   *
+   * Auto-suggest has to ask the collection the site actually searches, or it
+   * suggests nothing. Until cutover, local, the Acquia IDE and stage search
+   * the production collection read-only (global.settings.php), so they read
+   * the _prod auto-suggest endpoint and read-only token. Dev searches its own
+   * app. Only the read-only auto-suggest entries follow this map: the tracking
+   * key and the indexing token still use SUFFIX, so no other environment
+   * sends analytics to, or can write to, the production collection. At
+   * cutover, set 'stage' => 'stage' here when $meck_search_writable is set.
+   */
+  public const SEARCH_SUFFIX = [
+    'local' => 'prod',
+    'dev' => 'dev',
+    'stage' => 'prod',
+    'prod' => 'prod',
+  ];
+
+  /**
    * The env's search server (same list as global.settings.php).
    */
   public const SERVER = [
@@ -78,6 +97,13 @@ class Env {
    */
   public function suffix(): string {
     return self::SUFFIX[$this->name()];
+  }
+
+  /**
+   * The store id suffix of the auto-suggest entries this environment reads.
+   */
+  public function searchSuffix(): string {
+    return self::SEARCH_SUFFIX[$this->name()];
   }
 
   /**

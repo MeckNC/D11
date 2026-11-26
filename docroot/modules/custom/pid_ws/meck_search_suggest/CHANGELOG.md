@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 – Nov. 26, 2026
+
+- Auto-suggest now asks the collection the site actually searches. Until cutover, local, the Acquia IDE and stage search the production collection read-only, so they read the **Prod** auto-suggest endpoint and read-only token (`Env::SEARCH_SUFFIX`). Before this, the IDE asked the empty mecklenburgmeo_dev app and always showed no suggestions.
+- Only the read-only auto-suggest entries changed. The tracking key and the indexing token still follow each environment's own entries, so no other environment sends analytics to, or can write to, the production collection.
+- At cutover, set `'stage' => 'stage'` in `Env::SEARCH_SUFFIX` when stage gets its own writable collection.
+
 ## 1.1.0 – Nov. 26, 2026
 
 - New **SearchStax read and write token (indexing)** entries (Dev, Stage, Prod) on **Configuration > Mecklenburg Components > Keys and settings** (`/admin/config/meck-components/keys`). The token is entered in the browser; no SSH is needed.
