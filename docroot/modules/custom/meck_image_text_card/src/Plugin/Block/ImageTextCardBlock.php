@@ -1,0 +1,443 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_image_text_card\Plugin\Block;
+
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Block\Attribute\Block;
+use Drupal\Core\Block\BlockBase;
+use Drupal\Core\Cache\CacheableMetadata;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\Render\ElementInfoManagerInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\Core\Url;
+use Drupal\meck_buttons\ButtonStyles;
+use Drupal\meck_buttons\Plugin\Block\MeckButtonBlock;
+use Drupal\meck_colors\Palette;
+use Drupal\meck_component_base\Element\MediaPicker;
+use Drupal\meck_component_base\Heading;
+use Drupal\meck_component_base\LinkField;
+use Drupal\meck_image_text_card\ImageTextCardData;
+use Drupal\staff_directory\StaffDirectoryData;
+use Drupal\staff_directory\StaffDirectoryMedia;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+
+/**
+ * Meck Image Text Card: tag, DAM image, title, text and an action.
+ *
+ * The action is a "Learn More >" link that makes the whole card clickable,
+ * or an approved Meck Button. 2-4 columns, one Meck palette color.
+ */
+#[Block(
+  id: 'meck_image_text_card',
+  admin_label: new TranslatableMarkup('Image text card'),
+  category: new TranslatableMarkup('Mecklenburg Components'),
+)]
+final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPluginInterface {
+
+  /**
+   * The image style for card images (Figma card image 342x183).
+   */
+  public const IMAGE_STYLE = '344x192';
+
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+    protected ElementInfoManagerInterface $elementInfo,
+  ) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+    return new static($configuration, $plugin_id, $plugin_definition, $container->get('element_info'));
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function defaultConfiguration() {
+    return ['label_display' => '0', 'data' => ImageTextCardData::defaults()] + parent::defaultConfiguration();
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * The saved cards replace the defaults (a deep merge would append them).
+   */
+  public function setConfiguration(array $configuration) {
+    parent::setConfiguration($configuration);
+    if (isset($configuration['data']['cards']) && is_array($configuration['data']['cards'])) {
+      $this->configuration['data']['cards'] = array_values($configuration['data']['cards']);
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function buildConfigurationForm(array $form, FormStateInterface $form_state) {
+    $form = parent::buildConfigurationForm($form, $form_state);
+    Heading::adminLabelField($form);
+    return $form;
+  }
+
+  /**
+   * The normalized saved settings.
+   */
+  protected function data(): array {
+    return ImageTextCardData::normalize((array) ($this->configuration['data'] ?? []));
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function blockForm($form, FormStateInterface $form_state) {
+    $d = $this->data();
+    $form['#attached']['library'][] = 'meck_image_text_card/builder';
+    $form['#attached']['library'][] = 'meck_buttons/buttons';
+    $form['#attributes']['class'][] = 'mitc-builder';
+
+    $form['section'] = [
+      '#type' => 'details',
+      '#title' => $this->t('Heading, columns and color'),
+      '#open' => TRUE,
+    ];
+    $form['section']['heading'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Heading (optional)'),
+      '#default_value' => $d['heading'],
+      '#maxlength' => 120,
+    ];
+    $form['section']['heading_level'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Heading level'),
+      '#options' => array_combine(['1', '2', '3', '4', '5', '6'], ['H1', 'H2', 'H3', 'H4', 'H5', 'H6']),
+      '#default_value' => $d['heading_level'],
+      '#description' => $this->t('Default H2. Card titles are one level below it (H3 under an H2), with or without a heading here.'),
+    ];
+    $form['section']['intro'] = [
+      '#type' => 'textarea',
+      '#title' => $this->t('Intro (optional)'),
+      '#default_value' => $d['intro'],
+      '#rows' => 2,
+      '#maxlength' => 300,
+    ];
+    $form['section']['columns'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Cards per row'),
+      '#options' => ['2' => $this->t('2'), '3' => $this->t('3'), '4' => $this->t('4')],
+      '#default_value' => $d['columns'],
+      '#description' => $this->t('On wide screens. A narrow section gets fewer so cards are never squeezed; phones show one card per row.'),
+    ];
+    $form['section']['color'] = $this->colorPicker($d['color']);
+
+    $form['cards'] = [
+      '#type' => 'container',
+      '#tree' => TRUE,
+    ];
+    $count = min(ImageTextCardData::MAX_CARDS, max(3, count($d['cards']) + 2));
+    for ($i = 0; $i < $count; $i++) {
+      $card = $d['cards'][$i] ?? ImageTextCardData::emptyCard();
+      $form['cards'][$i] = $this->cardForm($i, $card);
+    }
+    $form['cards_note'] = [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      '#value' => $this->t('Leave a card empty, or tick Remove, to take it off. Up to @max cards; save and reopen for more empty cards.', ['@max' => ImageTextCardData::MAX_CARDS]),
+      '#attributes' => ['class' => ['mitc-note']],
+      '#weight' => 90,
+    ];
+
+    $form['more'] = [
+      '#type' => 'details',
+      '#title' => $this->t('"See More" link (optional)'),
+      '#open' => $d['more_link'] !== '',
+      '#weight' => 100,
+    ];
+    $form['more']['more_text'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Link text'),
+      '#default_value' => $d['more_text'],
+      '#maxlength' => 40,
+    ];
+    $form['more']['more_link'] = LinkField::element([
+      '#title' => $this->t('Link'),
+      '#description' => $this->t('Shown under the cards. Leave empty for no link.'),
+    ], $d['more_link']);
+    return $form;
+  }
+
+  /**
+   * The fields of one card.
+   */
+  protected function cardForm(int $i, array $card): array {
+    $n = $i + 1;
+    $el = [
+      '#type' => 'details',
+      '#title' => $card['title'] !== '' ? $this->t('Card @n: @title', ['@n' => $n, '@title' => $card['title']]) : $this->t('Card @n', ['@n' => $n]),
+      '#open' => $card['title'] === '' && $i === 0,
+      '#attributes' => ['class' => ['mitc-card-form']],
+    ];
+    $el['tag'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Tag (optional)'),
+      '#description' => $this->t('A short label in the colored band on top, for example New Service.'),
+      '#default_value' => $card['tag'],
+      '#maxlength' => 40,
+    ];
+    $el['image'] = $this->imageField($card['media_uuid']);
+    $el['title'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Title'),
+      '#default_value' => $card['title'],
+      '#maxlength' => 100,
+    ];
+    $el['text'] = [
+      '#type' => 'textarea',
+      '#title' => $this->t('Text (optional)'),
+      '#default_value' => $card['text'],
+      '#rows' => 3,
+      '#maxlength' => 400,
+    ];
+    $el['link'] = LinkField::element([
+      '#title' => $this->t('Link (optional)'),
+      '#description' => $this->t('Leave empty for a card without a link. @help', ['@help' => LinkField::HELP]),
+    ], $card['link']);
+    $el['action_text'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Link or button text'),
+      '#default_value' => $card['action_text'],
+      '#maxlength' => 40,
+      '#description' => $this->t('Default: Learn More.'),
+    ];
+    $el['action_style'] = [
+      '#type' => 'radios',
+      '#title' => $this->t('Link style'),
+      '#options' => static::actionChoices(),
+      '#default_value' => $card['action_style'],
+      '#description' => $this->t('"Learn More >" makes the whole card clickable. Or pick an approved Meck Button; their colors are set on Appearance > Meck Buttons.'),
+      '#attributes' => ['class' => ['meck-button-choices', 'mitc-action-choices']],
+    ];
+    $el['remove'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Remove card @n', ['@n' => $n]),
+    ];
+    return $el;
+  }
+
+  /**
+   * The action choices: the text link, then the approved Meck Buttons.
+   */
+  public static function actionChoices(): array {
+    $label = (string) new TranslatableMarkup('Learn More link (whole card clickable)');
+    return [ImageTextCardData::LINK_STYLE => '<span class="mitc-choice-link" aria-hidden="true">Learn More &gt;</span><span class="visually-hidden">' . Html::escape($label) . '</span>'] + MeckButtonBlock::choices();
+  }
+
+  /**
+   * The card color picker (Meck color picker; a select without meck_colors).
+   */
+  protected function colorPicker(string $value): array {
+    $refs = ImageTextCardData::refs();
+    $element = [
+      '#title' => $this->t('Card color'),
+      '#description' => $this->t('The card border, tag band and hover tint. Only palette colors dark enough for the white tag text are offered.'),
+      '#default_value' => in_array($value, $refs, TRUE) ? $value : ImageTextCardData::DEFAULT_COLOR,
+    ];
+    if ($this->elementInfo->getInfo('meck_color_picker')) {
+      return $element + [
+        '#type' => 'meck_color_picker',
+        '#refs' => $refs,
+        '#shades' => FALSE,
+        '#empty_option' => FALSE,
+        '#attributes' => ['class' => ['meck-component-color']],
+      ];
+    }
+    return $element + ['#type' => 'select', '#options' => array_combine($refs, $refs)];
+  }
+
+  /**
+   * The image field: the Meck media picker, Acquia DAM first.
+   *
+   * When the picker is unavailable the saved image is kept.
+   */
+  protected function imageField(string $uuid): array {
+    $bundles = StaffDirectoryData::imageMediaTypes();
+    if ($this->elementInfo->getInfo('meck_media_picker') && (!method_exists(MediaPicker::class, 'available') || MediaPicker::available())) {
+      return MediaPicker::damImage([
+        '#type' => 'meck_media_picker',
+        '#title' => $this->t('Image (optional)'),
+        '#description' => MediaPicker::chooseHelp($bundles, TRUE) . ' ' . $this->t('Its alt text comes from the media item; leave the alt text empty in the DAM for a decorative image.'),
+        '#allowed_bundles' => $bundles,
+        '#media_kind' => 'image',
+        '#default_value' => $uuid !== '' ? StaffDirectoryData::mediaIdFromUuid($uuid) : NULL,
+      ]);
+    }
+    return ['#type' => 'value', '#value' => $uuid];
+  }
+
+  /**
+   * Flattens the submitted form into block data.
+   */
+  protected function submitted(FormStateInterface $form_state): array {
+    $v = $form_state->getValues();
+    $cards = [];
+    foreach ((array) ($v['cards'] ?? []) as $row) {
+      if (!is_array($row) || !empty($row['remove'])) {
+        continue;
+      }
+      $row['media_uuid'] = StaffDirectoryData::mediaUuid($row['image'] ?? '');
+      $cards[] = $row;
+    }
+    return ImageTextCardData::normalize([
+      'heading' => $v['section']['heading'] ?? '',
+      'heading_level' => $v['section']['heading_level'] ?? '2',
+      'intro' => $v['section']['intro'] ?? '',
+      'columns' => $v['section']['columns'] ?? '3',
+      'color' => $v['section']['color'] ?? '',
+      'cards' => $cards,
+      'more_text' => $v['more']['more_text'] ?? '',
+      'more_link' => $v['more']['more_link'] ?? '',
+    ]);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function blockValidate($form, FormStateInterface $form_state) {
+    $data = $this->submitted($form_state);
+    // Map normalized card positions back to the form rows they came from.
+    $rows = [];
+    foreach ((array) $form_state->getValue('cards') as $i => $row) {
+      if (!is_array($row) || !empty($row['remove'])) {
+        continue;
+      }
+      $clean = ImageTextCardData::cleanCard($row + ['media_uuid' => StaffDirectoryData::mediaUuid($row['image'] ?? '')]);
+      if (!ImageTextCardData::isEmpty($clean)) {
+        $rows[] = $i;
+      }
+    }
+    foreach (ImageTextCardData::errors($data) as $key => $message) {
+      if (str_starts_with($key, 'cards.')) {
+        [, $pos, $field] = explode('.', $key);
+        $form_state->setErrorByName('cards][' . ($rows[(int) $pos] ?? 0) . '][' . $field, $message);
+      }
+      elseif ($key === 'cards') {
+        $form_state->setErrorByName('cards][0][title', $message);
+      }
+      elseif ($key === 'more_link') {
+        $form_state->setErrorByName('more][more_link', $message);
+      }
+      else {
+        $form_state->setErrorByName('section][' . $key, $message);
+      }
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function blockSubmit($form, FormStateInterface $form_state) {
+    $this->configuration['data'] = $this->submitted($form_state);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function build() {
+    $d = $this->data();
+    $cache = new CacheableMetadata();
+    $cache->addCacheTags([ButtonStyles::CACHE_TAG]);
+    if (class_exists(Palette::class)) {
+      $cache->addCacheTags(Palette::TAGS);
+    }
+    $cards = [];
+    foreach ($d['cards'] as $card) {
+      $cards[] = $this->buildCard($card, $cache);
+    }
+    if ($cards === []) {
+      $build = [];
+      $cache->applyTo($build);
+      return $build;
+    }
+    $more = NULL;
+    if ($d['more_link'] !== '' && ($safe = LinkField::safe($d['more_link'])) !== NULL) {
+      $extra = LinkField::attributes($safe);
+      $more = [
+        'text' => $d['more_text'],
+        'url' => static::url($safe)->toString(),
+        'attributes' => $extra['attributes'],
+        'suffix' => $extra['suffix'],
+      ];
+    }
+    $build = [
+      '#theme' => 'meck_image_text_card',
+      '#heading' => $d['heading'],
+      '#heading_level' => $d['heading_level'],
+      '#heading_id' => Html::getUniqueId('mitc-heading'),
+      '#card_level' => ImageTextCardData::cardLevel($d),
+      '#intro' => $d['intro'],
+      '#columns' => $d['columns'],
+      '#color' => ImageTextCardData::cssVar($d['color']) ?? ImageTextCardData::cssVar(ImageTextCardData::DEFAULT_COLOR) ?? '#337687',
+      '#cards' => $cards,
+      '#more' => $more,
+      '#attached' => ['library' => ['meck_image_text_card/card', 'meck_buttons/buttons']],
+    ];
+    $cache->applyTo($build);
+    return $build;
+  }
+
+  /**
+   * Template variables for one card.
+   */
+  protected function buildCard(array $card, CacheableMetadata $cache): array {
+    $image = $card['media_uuid'] !== '' ? StaffDirectoryMedia::image($card['media_uuid'], $cache, self::IMAGE_STYLE) : NULL;
+    $out = [
+      'tag' => $card['tag'],
+      'image' => $image ? array_intersect_key($image, array_flip(['src', 'srcset', 'width', 'height', 'alt'])) : NULL,
+      'title' => $card['title'],
+      'text' => $card['text'],
+      'link' => NULL,
+      'button' => NULL,
+    ];
+    $safe = $card['link'] !== '' ? LinkField::safe($card['link']) : NULL;
+    if ($safe === NULL) {
+      return $out;
+    }
+    $extra = LinkField::attributes($safe);
+    if ($card['action_style'] === ImageTextCardData::LINK_STYLE) {
+      $out['link'] = [
+        'text' => $card['action_text'],
+        'url' => static::url($safe)->toString(),
+        'attributes' => $extra['attributes'],
+        'suffix' => $extra['suffix'],
+      ];
+      return $out;
+    }
+    [$style, $tone] = explode(':', $card['action_style'], 2);
+    $attributes = $extra['attributes'];
+    // Names the card, so several "Learn More" buttons are told apart.
+    $attributes['aria-label'] = trim($card['action_text'] . ': ' . $card['title'] . ' ' . $extra['suffix']);
+    $out['button'] = [
+      '#type' => 'meck_button',
+      '#label' => $card['action_text'],
+      '#url' => static::url($safe),
+      '#style' => $style,
+      '#tone' => $tone,
+      '#attributes' => $attributes,
+    ];
+    return $out;
+  }
+
+  /**
+   * A Url for a safe link string.
+   */
+  protected static function url(string $link): Url {
+    return preg_match('~^(https?:|mailto:|tel:)~i', $link) ? Url::fromUri($link) : Url::fromUserInput($link);
+  }
+
+}

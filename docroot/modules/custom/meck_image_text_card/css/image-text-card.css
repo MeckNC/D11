@@ -1,0 +1,153 @@
+/**
+ * Meck Image Text Card (Figma "Image Text Card").
+ *
+ * --mitc-color: the card color (a Meck palette var), set on .mitc.
+ */
+.mitc {
+  --mitc-gap: 2rem;
+  --mitc-cols: 3;
+  --mitc-min: 17rem;
+  --mitc-ink: var(--meck-county-2027-midnight-navy, #0f1b33);
+  --mitc-title: var(--meck-county-2027-county-blue, #283e79);
+  --mitc-tint: color-mix(in srgb, var(--mitc-color) 10%, #fff);
+  margin-block: 1rem;
+  color: var(--mitc-ink);
+}
+.mitc--cols-2 { --mitc-cols: 2; }
+.mitc--cols-3 { --mitc-cols: 3; }
+.mitc--cols-4 { --mitc-cols: 4; --mitc-min: 15rem; }
+
+.mitc__heading {
+  margin: 0 0 0.75rem;
+  color: var(--mitc-title);
+}
+.mitc__intro {
+  margin: 0 0 1.5rem;
+  max-width: 48rem;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+/* Up to --mitc-cols per row; a narrow section gets fewer, never squeezed. */
+.mitc__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(var(--mitc-min), calc((100% - (var(--mitc-cols) - 1) * var(--mitc-gap)) / var(--mitc-cols))), 1fr));
+  gap: var(--mitc-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mitc__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 3px solid var(--mitc-color);
+  border-radius: 10px;
+}
+
+.mitc__tag {
+  margin: 0;
+  padding: 0.75rem 1.5rem;
+  background: var(--mitc-color);
+  color: #fff;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.33;
+}
+
+.mitc__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 344 / 192;
+  object-fit: cover;
+}
+
+.mitc__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+}
+.mitc__title {
+  margin: 0;
+  color: var(--mitc-title);
+  font-size: clamp(1.375rem, 1.15rem + 0.6vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.mitc__text {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.33;
+}
+
+/* "Learn More >": bottom right; its area covers the whole card. */
+.mitc__more {
+  align-self: flex-end;
+  margin-top: auto;
+  color: var(--mitc-ink);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.33;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+.mitc__more::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.mitc__more:focus { outline: none; }
+.mitc__action {
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+/* Clickable cards: the Figma hover tint, and the focus ring on the card. */
+.mitc__card--clickable:hover,
+.mitc__card--clickable:focus-within {
+  background: var(--mitc-tint);
+}
+.mitc__card--clickable:hover .mitc__more {
+  text-decoration-thickness: 3px;
+}
+.mitc__card--clickable:has(.mitc__more:focus-visible) {
+  outline: 3px solid var(--meck-focus-color, #2491ff);
+  outline-offset: 3px;
+}
+
+.mitc__see-more {
+  margin: 1.5rem 0 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.mitc__see-more a {
+  color: var(--mitc-ink);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+.mitc__see-more a:hover { text-decoration-thickness: 3px; }
+
+/* Phones: one card per row. */
+@media (max-width: 39.99em) {
+  .mitc { --mitc-gap: 1.25rem; }
+  .mitc__grid { grid-template-columns: 1fr; }
+  .mitc__tag { padding: 0.625rem 1.5rem; font-size: 1rem; }
+}
+
+@media (forced-colors: active) {
+  .mitc__card { border-color: CanvasText; }
+  .mitc__tag { border-block-end: 1px solid CanvasText; }
+  .mitc__card--clickable:has(.mitc__more:focus-visible) { outline-color: Highlight; }
+}
+
+@media print {
+  .mitc__card { break-inside: avoid; }
+}

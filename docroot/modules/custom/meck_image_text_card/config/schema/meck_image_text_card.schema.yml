@@ -1,0 +1,57 @@
+block.settings.meck_image_text_card:
+  type: block_settings
+  label: 'Image text card'
+  mapping:
+    data:
+      type: mapping
+      label: 'Image text card data'
+      mapping:
+        heading:
+          type: label
+          label: 'Heading'
+        heading_level:
+          type: string
+          label: 'Heading level'
+        intro:
+          type: text
+          label: 'Intro'
+        columns:
+          type: string
+          label: 'Cards per row'
+        color:
+          type: string
+          label: 'Card color (palette ref)'
+        more_text:
+          type: label
+          label: 'See More text'
+        more_link:
+          type: string
+          label: 'See More link'
+        cards:
+          type: sequence
+          label: 'Cards'
+          sequence:
+            type: mapping
+            label: 'Card'
+            mapping:
+              tag:
+                type: label
+                label: 'Tag'
+              media_uuid:
+                type: string
+                label: 'Image media UUID'
+              title:
+                type: label
+                label: 'Title'
+              text:
+                type: text
+                label: 'Text'
+              link:
+                type: string
+                label: 'Link'
+              action_text:
+                type: label
+                label: 'Link or button text'
+              action_style:
+                type: string
+                label: 'Link style (link, or solid/white:tone)'

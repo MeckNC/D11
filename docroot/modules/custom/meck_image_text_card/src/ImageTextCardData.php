@@ -1,0 +1,266 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_image_text_card;
+
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\meck_buttons\ButtonStyles;
+use Drupal\meck_component_base\LinkField;
+
+/**
+ * Block data for Meck Image Text Card: defaults, cleaning, colors and checks.
+ *
+ * Figma "Image Text Card": cards with an optional tag band, an optional
+ * image, a title, optional text and an optional action. With a link the
+ * action is either a "Learn More >" text link (the whole card is clickable
+ * and gets the hover tint) or an approved Meck Button.
+ */
+final class ImageTextCardData {
+
+  /**
+   * Most cards in one block.
+   */
+  public const MAX_CARDS = 12;
+
+  /**
+   * Cards per row on wide screens.
+   */
+  public const COLUMNS = ['2', '3', '4'];
+
+  /**
+   * The card color a new block starts with (Figma Backgrounds/Dark Teal).
+   */
+  public const DEFAULT_COLOR = 'county_2027/teal';
+
+  /**
+   * The action style for the "Learn More >" text link.
+   */
+  public const LINK_STYLE = 'link';
+
+  /**
+   * Minimum contrast of the card color against white (the tag band text).
+   */
+  public const MIN_RATIO = 4.5;
+
+  /**
+   * Defaults for a new block.
+   */
+  public static function defaults(): array {
+    return [
+      'heading' => '',
+      'heading_level' => '2',
+      'intro' => '',
+      'columns' => '3',
+      'color' => self::DEFAULT_COLOR,
+      'cards' => [],
+      'more_text' => 'See More',
+      'more_link' => '',
+    ];
+  }
+
+  /**
+   * An empty card.
+   */
+  public static function emptyCard(): array {
+    return [
+      'tag' => '',
+      'media_uuid' => '',
+      'title' => '',
+      'text' => '',
+      'link' => '',
+      'action_text' => 'Learn More',
+      'action_style' => self::LINK_STYLE,
+    ];
+  }
+
+  /**
+   * A trimmed single-line string.
+   */
+  public static function line(mixed $value, int $max): string {
+    $value = is_scalar($value) ? (string) $value : '';
+    return mb_substr(trim((string) preg_replace('/\s+/u', ' ', $value)), 0, $max);
+  }
+
+  /**
+   * A heading level '1'-'6'.
+   */
+  public static function level(mixed $value, string $default = '2'): string {
+    $value = ltrim(strtolower(is_scalar($value) ? (string) $value : ''), 'h');
+    return preg_match('/^[1-6]$/', $value) ? $value : $default;
+  }
+
+  /**
+   * The card title level: one below the section heading (H6 at most).
+   */
+  public static function cardLevel(array $data): string {
+    return (string) min(6, (int) $data['heading_level'] + 1);
+  }
+
+  /**
+   * An action style: "link", or "solid:tone" / "white:tone" (Meck Buttons).
+   */
+  public static function actionStyle(mixed $value): string {
+    $value = is_scalar($value) ? (string) $value : '';
+    if ($value === self::LINK_STYLE) {
+      return $value;
+    }
+    [$style, $tone] = array_pad(explode(':', $value, 2), 2, '');
+    return in_array($style, ['solid', 'white'], TRUE) && isset(ButtonStyles::TONES[$tone]) ? "$style:$tone" : self::LINK_STYLE;
+  }
+
+  /**
+   * One cleaned card.
+   */
+  public static function cleanCard(array $card): array {
+    $card += static::emptyCard();
+    $uuid = is_scalar($card['media_uuid']) ? trim((string) $card['media_uuid']) : '';
+    return [
+      'tag' => static::line($card['tag'], 40),
+      'media_uuid' => preg_match('/^[0-9a-f-]{36}$/i', $uuid) ? $uuid : '',
+      'title' => static::line($card['title'], 100),
+      'text' => mb_substr(trim(is_scalar($card['text']) ? (string) $card['text'] : ''), 0, 400),
+      'link' => static::line($card['link'], 2048),
+      'action_text' => static::line($card['action_text'], 40) ?: 'Learn More',
+      'action_style' => static::actionStyle($card['action_style']),
+    ];
+  }
+
+  /**
+   * TRUE when a card has nothing in it.
+   */
+  public static function isEmpty(array $card): bool {
+    return $card['title'] === '' && $card['tag'] === '' && $card['media_uuid'] === '' && $card['text'] === '' && $card['link'] === '';
+  }
+
+  /**
+   * Normalized block data (any saved or submitted shape).
+   */
+  public static function normalize(array $data): array {
+    $d = $data + static::defaults();
+    $cards = [];
+    foreach (array_values((array) $d['cards']) as $card) {
+      if (!is_array($card)) {
+        continue;
+      }
+      $card = static::cleanCard($card);
+      if (!static::isEmpty($card)) {
+        $cards[] = $card;
+      }
+    }
+    $color = is_scalar($d['color']) ? (string) $d['color'] : '';
+    return [
+      'heading' => static::line($d['heading'], 120),
+      'heading_level' => static::level($d['heading_level']),
+      'intro' => static::line($d['intro'], 300),
+      'columns' => in_array((string) $d['columns'], self::COLUMNS, TRUE) ? (string) $d['columns'] : '3',
+      'color' => preg_match('~^[a-z0-9_]+/[a-z0-9_]+$~', $color) ? $color : self::DEFAULT_COLOR,
+      'cards' => array_slice($cards, 0, self::MAX_CARDS),
+      'more_text' => static::line($d['more_text'], 40) ?: 'See More',
+      'more_link' => static::line($d['more_link'], 2048),
+    ];
+  }
+
+  /**
+   * Errors for normalized data: field key => message.
+   *
+   * Card errors are keyed "cards.N.field" (N from 0).
+   */
+  public static function errors(array $data): array {
+    $errors = [];
+    if ($data['more_link'] !== '' && LinkField::safe($data['more_link']) === NULL) {
+      $errors['more_link'] = new TranslatableMarkup('Use a page on this site, a path that starts with /, or an https:// address.');
+    }
+    if (static::hex($data['color']) === NULL) {
+      $errors['color'] = new TranslatableMarkup('Pick a MeckNC Colors palette color for the cards.');
+    }
+    elseif (!static::passes((string) static::hex($data['color']))) {
+      $errors['color'] = new TranslatableMarkup('That card color is too light for the white tag text (needs 4.5:1). Pick a darker palette color.');
+    }
+    if ($data['cards'] === []) {
+      $errors['cards'] = new TranslatableMarkup('Add at least one card with a title.');
+    }
+    foreach ($data['cards'] as $i => $card) {
+      $n = $i + 1;
+      if ($card['title'] === '') {
+        $errors["cards.$i.title"] = new TranslatableMarkup('Card @n: enter a title.', ['@n' => $n]);
+      }
+      if ($card['link'] !== '' && LinkField::safe($card['link']) === NULL) {
+        $errors["cards.$i.link"] = new TranslatableMarkup('Card @n: use a page on this site, a path that starts with /, or an https:// address.', ['@n' => $n]);
+      }
+    }
+    return $errors;
+  }
+
+  /**
+   * The palette service, or NULL when meck_colors is not available.
+   */
+  public static function palette(): ?object {
+    return \Drupal::hasContainer() && \Drupal::hasService('meck_colors.palette') ? \Drupal::service('meck_colors.palette') : NULL;
+  }
+
+  /**
+   * The #rrggbb of a palette ref, or NULL.
+   */
+  public static function hex(string $ref): ?string {
+    $hex = static::palette()?->hex($ref);
+    return is_string($hex) && preg_match('/^#[0-9a-f]{6}$/i', $hex) ? strtolower($hex) : NULL;
+  }
+
+  /**
+   * The CSS value of a palette ref (a var(--meck-…) value), or NULL.
+   */
+  public static function cssVar(string $ref): ?string {
+    $css = static::palette()?->cssVar($ref);
+    return is_string($css) && $css !== '' ? $css : NULL;
+  }
+
+  /**
+   * WCAG 2.x contrast ratio of two #rrggbb colors.
+   */
+  public static function ratio(string $a, string $b): float {
+    $l = static function (string $hex): float {
+      $hex = ltrim($hex, '#');
+      $out = 0.0;
+      foreach ([0.2126, 0.7152, 0.0722] as $i => $w) {
+        $c = hexdec(substr($hex, $i * 2, 2)) / 255;
+        $out += $w * ($c <= 0.04045 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4);
+      }
+      return $out;
+    };
+    $la = $l($a);
+    $lb = $l($b);
+    return (max($la, $lb) + 0.05) / (min($la, $lb) + 0.05);
+  }
+
+  /**
+   * TRUE when a color passes as a card color (4.5:1 with white).
+   */
+  public static function passes(string $hex): bool {
+    return static::ratio($hex, '#ffffff') >= self::MIN_RATIO;
+  }
+
+  /**
+   * The palette refs the card color picker offers: every passing color.
+   *
+   * @return string[]
+   *   Refs.
+   */
+  public static function refs(): array {
+    $palette = static::palette();
+    if (!$palette) {
+      return [self::DEFAULT_COLOR];
+    }
+    $refs = [];
+    foreach (array_keys($palette->groups()) as $group) {
+      foreach (array_keys($palette->colors($group)) as $key) {
+        $hex = static::hex("$group/$key");
+        if ($hex !== NULL && static::passes($hex)) {
+          $refs[] = "$group/$key";
+        }
+      }
+    }
+    return $refs ?: [self::DEFAULT_COLOR];
+  }
+
+}
