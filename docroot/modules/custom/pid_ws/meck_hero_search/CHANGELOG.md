@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.1 – Nov. 26, 2026
+
+- Photo design: the accent bar moves **under** the heading (72 × 6px, rounded), like the other homepage section headings. It has its own Meck color picker, **Accent bar under the heading**, with Light Orange as the default. It no longer follows the search button color.
+
 ## 1.6.0 – Nov. 25, 2026
 
 **Photo design** (the Nov. 25 redesign mockup), now the default for new Hero search blocks. Same search, pills, Search suggest, GA4 and SearchStax features as before.

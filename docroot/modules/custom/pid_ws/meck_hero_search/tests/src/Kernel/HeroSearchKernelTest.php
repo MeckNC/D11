@@ -48,7 +48,7 @@ class HeroSearchKernelTest extends KernelTestBase {
     $this->assertTrue(\Drupal::moduleHandler()->moduleExists('meck_component_base'));
     $this->assertTrue(\Drupal::moduleHandler()->moduleExists('meck_keys'));
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('meck_hero_search');
-    $this->assertSame('1.6.0', $info['version']);
+    $this->assertSame('1.6.1', $info['version']);
     $this->assertContains('meck_keys:meck_keys (>=1.0.0)', $info['dependencies']);
     $this->assertContains('meck_colors:meck_colors (>=1.0.2)', $info['dependencies']);
     $this->assertContains('meck_component_base:meck_component_base (>=1.5.7)', $info['dependencies']);
@@ -170,7 +170,7 @@ class HeroSearchKernelTest extends KernelTestBase {
     $this->assertStringContainsString('<div class="meck-hero-search__backdrop" aria-hidden="true">', $html);
     $this->assertStringContainsString('meck-hero-search__tint', $html);
     $this->assertMatchesRegularExpression('#<svg class="meck-hero-search__wave"[^>]*>.*fill="url\(\#meck-hero-search-[0-9a-f]{8}-wv\)"#s', $html);
-    $this->assertStringContainsString('meck-hero-search__accent', $html);
+    $this->assertStringNotContainsString('meck-hero-search__accent', $html, '1.6.1: the bar is the heading\'s ::after');
     $this->assertStringNotContainsString('<img', $html, 'no photo picked: tint only');
     $this->assertStringNotContainsString('style="', $html, 'default photo colors print no inline style');
     // The search, label and pills are the same markup as the classic design.
@@ -183,8 +183,10 @@ class HeroSearchKernelTest extends KernelTestBase {
       'wave_start' => 'county_2020/teal',
       'wave_end' => 'county_2020/blue',
       'wave_base' => 'county_2020/overlay_gray',
+      'accent_color' => 'county_2020/white',
       'bg_color' => 'county_2020/teal',
     ]);
+    $this->assertStringContainsString('--mhs-accent: var(--meck-county-2020-white, #ffffff)', $html);
     $this->assertStringContainsString('--mhs-tint-a: var(--meck-county-2027-midnight-navy, #0f1b33)', $html);
     $this->assertStringContainsString('--mhs-tint-b: var(--meck-county-2027-purple, #3b1d6c)', $html);
     $this->assertStringContainsString('--mhs-wave-a: var(--meck-county-2020-teal, #00768a)', $html);
@@ -203,7 +205,7 @@ class HeroSearchKernelTest extends KernelTestBase {
     $html = $this->renderHero(['design' => 'classic', 'pills' => $pills]);
     $this->assertStringContainsString('meck-hero-search--classic', $html);
     $this->assertStringNotContainsString('backdrop', $html);
-    $this->assertStringNotContainsString('accent', $html);
+    $this->assertStringNotContainsString('--mhs-accent', $html);
     // Feature card in the photo design: star on the tag.
     $html = $this->renderHero(['card_enabled' => TRUE, 'card_heading' => 'HOMES: Apply by Nov. 20']);
     $this->assertMatchesRegularExpression('#<p class="meck-hero-search__tag"><svg class="meck-hero-search__star"[^>]*aria-hidden="true"#', $html);
