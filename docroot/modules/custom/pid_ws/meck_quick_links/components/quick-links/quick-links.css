@@ -61,6 +61,7 @@
   /* 1.0.1: the homepage section heading look (as Icon cards and Tabs):
      teal, with a short Light Orange Darker bar under it. */
   color: var(--meck-county-2020-teal, #00768a);
+  font-family: var(--meck-theme-roboto, Roboto, Helvetica Neue, Arial, sans-serif);
   font-weight: 700;
   font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
   line-height: 1.25;
