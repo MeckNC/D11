@@ -429,6 +429,61 @@ $cardHtml = static function (\DOMElement $li, array $local) use ($clean, $text, 
   }
   return $html;
 };
+// One live card as Image text card data (meck_image_text_card).
+$cardData = static function (\DOMElement $li, array $local) use ($text, $abs, $dam_widen): array {
+  $xp = new \DOMXPath($li->ownerDocument);
+  $img = $xp->query('.//img', $li)->item(0);
+  $h = $xp->query('.//h1|.//h2|.//h3|.//h4|.//h5|.//h6', $li)->item(0);
+  $body = $xp->query(".//*[contains(@class,'usa-card__body')]", $li)->item(0);
+  $tag = $xp->query(".//*[contains(@class,'usa-tag') or contains(@class,'card__tag') or contains(@class,'tag')]", $li)->item(0);
+  $heading = $text($h);
+  $heading_link = '';
+  $button = NULL;
+  foreach ($xp->query('.//a[@href]', $li) as $a) {
+    $label = $text($a);
+    $inside_heading = $h && ($a->contains($h) || $h->contains($a));
+    if ($inside_heading || $label === '' || $label === $heading || preg_match('/^(learn|read) more\W*$/i', $label)) {
+      $heading_link = $heading_link ?: $abs($a->getAttribute('href'), $local);
+    }
+    else {
+      $button ??= [$label, $abs($a->getAttribute('href'), $local)];
+    }
+  }
+  $src = $img instanceof \DOMElement ? (string) $img->getAttribute('src') : '';
+  return [
+    'tag' => $tag ? mb_substr($text($tag), 0, 40) : '',
+    'media_uuid' => $src !== '' ? (string) ($dam_widen($src) ?? '') : '',
+    'title' => mb_substr($heading, 0, 100),
+    'text' => mb_substr($body ? $text($body) : '', 0, 400),
+    'link' => $button ? $button[1] : $heading_link,
+    'action_text' => $button ? mb_substr($button[0], 0, 40) : 'Learn More',
+    'action_style' => $button ? 'solid:orange' : 'link',
+  ];
+};
+// Live cards as Image text card blocks (12 cards each); without that module,
+// a Card container with one Meck Text per card.
+$cardBlocks = static function (array $items, array $local, string $region = 'column_one') use ($cardData, $component): array {
+  $out = [];
+  foreach (array_chunk(array_values($items), 12) as $chunk) {
+    $cards = array_map(fn(\DOMElement $li) => $cardData($li, $local), $chunk);
+    $cards = array_values(array_filter($cards, fn(array $c) => $c['title'] !== ''));
+    if (!$cards) {
+      continue;
+    }
+    $out[] = $component('meck_image_text_card', $cards[0]['title'], ['data' => [
+      'heading' => '',
+      'heading_level' => '2',
+      'intro' => '',
+      'columns' => count($cards) >= 3 ? '3' : '2',
+      'color' => 'county_2027/teal',
+      'cards' => $cards,
+      'more_text' => 'See More',
+      'more_link' => '',
+    ]], $region);
+  }
+  return $out;
+};
+$hasImageTextCard = \Drupal::service('plugin.manager.block')->hasDefinition('meck_image_text_card');
 // Cards as a Card container section, one Meck Text per card.
 $cardSection = static function (array $items, array $local, string $bg = '') use ($cardHtml, $meckText, $text, $uuid): Section {
   $s = new Section('meck_card_container', [
@@ -561,7 +616,7 @@ $servicesSection = static function (\DOMElement $block, \DOMXPath $xp, string $b
 
 // ------------------------------------------------------- Layout parser.
 // Turns one live page into Meck sections. Returns [sections, title color, notes].
-$parse = static function (string $html, array $local, string $page_title = '') use ($component, $clean, $text, $hasClass, $classMatch, $colors, $meckText, $quickLinks, $cardHtml, $cardSection, $youtube, $section, $abs, $servicesSection, $dam_widen, $uuid): array {
+$parse = static function (string $html, array $local, string $page_title = '') use ($component, $clean, $text, $hasClass, $classMatch, $colors, $meckText, $quickLinks, $cardHtml, $cardSection, $youtube, $section, $abs, $servicesSection, $dam_widen, $uuid, $cardBlocks, $hasImageTextCard): array {
   $dom = new \DOMDocument();
   libxml_use_internal_errors(TRUE);
   $dom->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_NOERROR | LIBXML_NOWARNING);
@@ -634,20 +689,23 @@ $parse = static function (string $html, array $local, string $page_title = '') u
 
   // Builds Meck components from a list of live blocks (one region).
   $services_done = [];
-  $build_blocks = function (array $blocks, string $region = 'column_one', bool $sections_ok = TRUE) use (&$services_done, $component, &$notes, $clean, $text, $hasClass, $xp, $local, $abs, $meckText, $quickLinks, $cardHtml, $cardSection, $youtube, $servicesSection): array {
+  $build_blocks = function (array $blocks, string $region = 'column_one', bool $sections_ok = TRUE) use (&$services_done, $component, &$notes, $clean, $text, $hasClass, $xp, $local, $abs, $meckText, $quickLinks, $cardHtml, $cardSection, $cardBlocks, $hasImageTextCard, $youtube, $servicesSection): array {
     $out = [];
     $buffer = '';
     $label = '';
     $tiles = [];
     $cards = [];
-    $flush = function () use (&$buffer, &$label, &$tiles, &$cards, &$out, $meckText, $quickLinks, $cardHtml, $cardSection, $text, $region, $sections_ok, $local) {
+    $flush = function () use (&$buffer, &$label, &$tiles, &$cards, &$out, $meckText, $quickLinks, $cardHtml, $cardSection, $cardBlocks, $hasImageTextCard, $text, $region, $sections_ok, $local) {
       if (trim(strip_tags($buffer, '<img><iframe>')) !== '') {
         $out[] = $meckText($buffer, $label ?: 'Text', $region);
       }
       if ($tiles) {
         $out[] = $quickLinks($tiles);
       }
-      if ($cards && $sections_ok) {
+      if ($cards && $hasImageTextCard) {
+        array_push($out, ...$cardBlocks($cards, $local, $region));
+      }
+      elseif ($cards && $sections_ok) {
         $out[] = $cardSection($cards, $local);
       }
       elseif ($cards) {
