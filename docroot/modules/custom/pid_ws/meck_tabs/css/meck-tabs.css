@@ -89,8 +89,10 @@
 .meck-tabs .meck-tabs__heading {
   margin: 0;
   color: var(--mt-head);
-  font-family: "Merriweather Web", "Meck Tabs Merriweather Fallback", Georgia, Cambria, "Times New Roman", Times, serif;
-  font-size: 2.5rem;
+  /* 1.3.2: Roboto, like the other homepage section headings (Icon cards,
+     Quick links, YouTube gallery). */
+  font-family: var(--meck-theme-roboto, Roboto, Helvetica Neue, Arial, sans-serif);
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
   line-height: 1.25;
   font-weight: 700;
 }
@@ -98,11 +100,11 @@
 .meck-tabs .meck-tabs__heading::after {
   content: "";
   display: block;
-  width: 72px;
+  width: 4.5rem;
   height: 6px;
   border-radius: 3px;
   background: var(--mt-accent);
-  margin-top: 10px;
+  margin-top: 0.625rem;
 }
 
 .meck-tabs__intro {
@@ -306,11 +308,6 @@
 
 /* Phone. */
 @media (max-width: 600px) {
-  .meck-tabs .meck-tabs__heading {
-    font-size: 1.875rem;
-    line-height: 1.27;
-  }
-
   .meck-tabs__panelhead {
     flex-direction: column;
     align-items: flex-start;
