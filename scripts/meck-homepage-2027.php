@@ -155,7 +155,8 @@ $news_ref = $listing('meck_home_news', 'meck_news_listing', 'Homepage news (show
   'display_title' => FALSE,
   'title' => 'News',
   'title_tag' => '3',
-  // 2x2: the 4 newest stories, matching the 4 events beside them.
+  // The 4 newest stories; in the tabs they show as a headline list beside
+  // the 4 events (Meck Tabs 1.3.3).
   'layout' => 'block_2',
   'columns' => 2,
   'link_title' => 'View All News',
@@ -164,7 +165,7 @@ $news_ref = $listing('meck_home_news', 'meck_news_listing', 'Homepage news (show
 $events_ref = $listing('meck_home_events', 'meck_events_listing', 'Homepage events (shown in News and Events tabs)', [
   'display_title' => FALSE,
   'title' => 'Events',
-  // 2x2 like News; the tabs stretch the shorter panel's cards to match.
+  // 4 events, 2 per row; the tabs match the News panel's height.
   'num_display' => 4,
   'columns' => 2,
   'display_images' => FALSE,

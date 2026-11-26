@@ -2,7 +2,7 @@
 
 ## 1.3.3 (Nov. 26, 2026)
 
-- The shorter tab panel fills the shared height instead of leaving an empty strip: News and Events listing card rows stretch. Panels still share one height, so switching tabs moves nothing.
+- News and Events tabs come out close in height: News in a tab is a headline list (one card per row), and Events drops the listing's tall minimum card height. The shorter panel's card rows stretch a little to fill the shared height, so there is no empty strip and switching tabs still moves nothing.
 
 ## 1.3.1 (Nov. 23, 2026)
 

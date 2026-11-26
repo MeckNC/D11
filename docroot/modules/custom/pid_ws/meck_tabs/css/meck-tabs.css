@@ -276,9 +276,12 @@
 }
 
 /*
- * 1.3.3: the shorter panel fills the shared height instead of leaving an
- * empty strip: its items, and the card rows of a News or Events listing in
- * it, stretch. The tallest panel is unchanged, so nothing moves.
+ * 1.3.3: News and Events tabs come out close in height, and the shorter one
+ * fills the shared height instead of leaving an empty strip.
+ * - News in a tab is a headline list (one card per row); Events keeps its
+ *   grid without the listing's tall minimum card height.
+ * - The shorter panel's card rows stretch a little to fill. The tallest
+ *   panel is unchanged, so switching tabs moves nothing.
  */
 .meck-tabs__panel > .meck-tabs__items {
   flex: 1 1 auto;
@@ -299,6 +302,12 @@
 .meck-tabs__item .event-list {
   flex: 1 1 auto;
   grid-auto-rows: 1fr;
+}
+.meck-tabs__item .news-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+.meck-tabs__item .meck-events-listing .event-card {
+  min-height: 0;
 }
 .meck-tabs__item .news-list > li > *,
 .meck-tabs__item .event-list > li > * {
