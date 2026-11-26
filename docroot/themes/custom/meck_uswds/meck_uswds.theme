@@ -975,12 +975,17 @@ function meck_uswds_preprocess_form(array &$variables): void {
   $element = $variables['element'];
   $form_id = str_replace('-', '_', $element['#form_id'] ?? $element['#id'] ?? '');
   $is_layout_builder = str_contains($form_id, 'layout_builder_form');
-  if ($is_layout_builder || isset($element['#gin_lb_form'])) {
+  // Layout Builder dialogs and trays (configure block, add block, section
+  // settings) are not admin routes, so the USWDS base theme gives their forms
+  // usa-form, which caps them at 20rem: block settings then sit in a 320px
+  // strip of a wide dialog and tables overflow. Editor forms use the full
+  // width of their dialog or tray.
+  if ($is_layout_builder || isset($element['#gin_lb_form']) || str_starts_with($form_id, 'layout_builder_')) {
     if (isset($variables['attributes']['class'])) {
-      $variables['attributes']['class'] = array_diff(
+      $variables['attributes']['class'] = array_values(array_diff(
         $variables['attributes']['class'],
-        ['uswds-form-full', 'uswds-form-entity']
-      );
+        ['usa-form', 'uswds-form-full', 'uswds-form-entity']
+      ));
     }
   }
   if (!$is_layout_builder) {

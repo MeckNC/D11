@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.67
+
+- Layout Builder forms (configure block, add block, section settings) no longer get USWDS `usa-form`, which capped them at 20rem. Block settings now use the full width of their dialog or tray instead of a 320px strip, so tables such as the Quick links tiles no longer overflow.
+
 ## 1.0.62
 
 - Removed the 1.0.59 page-title side padding. Full width sections with inner spacing now inset their content to the navbar gutter (meck_layouts 2.0.27), which lines the page title up the same way.
