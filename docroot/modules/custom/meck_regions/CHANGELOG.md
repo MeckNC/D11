@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.12 – Nov. 26, 2026
+
+- Each MEO environment reads its own County (parent) site by default: dev `https://county-mecklenburgmeodev.prod.acquia-sites.com`, stage `https://county-mecklenburgmeostage.prod.acquia-sites.com`, prod `https://www.mecknc.gov`. Those hosts are allowed on the Meck regions form. The Site Factory hosts stay allowed until it is retired.
+- `config/default/meck_regions.settings.yml` no longer sets `county_base_url` to an old Cloud IDE address, which overrode the environment default on every site that imported config.
+
 ## 1.0.11
 
 - **Meck Colors (groups, colors and gradients) and Meck Typography come live from the parent site.** On cron, each department site reads `/meck-regions/settings/colors` and `/meck-regions/settings/typography` and applies them through the modules' own import (validate first, write only what changed, remove what the parent no longer has). Before, the feed was read only to clear caches; the values actually came from git on each deploy. A failed or invalid read changes nothing and is logged.
