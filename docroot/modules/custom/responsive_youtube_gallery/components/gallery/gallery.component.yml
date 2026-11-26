@@ -123,3 +123,4 @@ libraryOverrides:
   dependencies:
     - core/drupal
     - core/once
+    - responsive_youtube_gallery/heading
