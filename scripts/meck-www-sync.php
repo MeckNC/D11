@@ -24,6 +24,12 @@
  *     button-only blocks    -> Meck Button blocks (buttons in text: Meck Buttons)
  *     image and text        -> two columns: image | text with a Meck Button
  *     text banner           -> Meck Text on a colored band
+ *     hero with text box    -> Gradient Hero (the page's main image)
+ *     services listings     -> a Card container with Meck Services Cards,
+ *                              live from the services index, filtered by the
+ *                              term that gives exactly www's services (needs
+ *                              scripts/meck-www-terms.php run first); a
+ *                              listing with no such term stays as cards
  *     cards                 -> a Card container, one Meck Text per card
  *     quick-link buttons    -> Quick links
  *     department listings   -> Quick links (a snapshot of the live items)
@@ -131,6 +137,93 @@ $classMatch = static function (\DOMElement $e, string $regex): ?string {
   return NULL;
 };
 $text = static fn(?\DOMNode $n): string => $n ? trim(preg_replace('/\s+/u', ' ', $n->textContent)) : '';
+
+// ------------------------------------------------------ Services listings.
+// A service URL as the index keeps it, for comparing.
+$norm_url = static fn(string $u): string => strtolower(rtrim(preg_replace('~^http://~i', 'https://', trim($u)), '/'));
+// Every indexed service: URL => [age_groups|program_types|service_types => [term UUID => TRUE]].
+$services_index = NULL;
+$services_of = static function () use (&$services_index, $norm_url): array {
+  if ($services_index !== NULL) {
+    return $services_index;
+  }
+  $services_index = [];
+  $index = \Drupal::entityTypeManager()->getStorage('search_api_index')->load('content');
+  if (!$index) {
+    return $services_index;
+  }
+  $fields = ['uuid_3' => 'age_groups', 'uuid_7' => 'program_types', 'uuid_8' => 'service_types'];
+  for ($offset = 0; $offset < 5000; $offset += 200) {
+    $q = $index->query();
+    $q->addCondition('type', 'service');
+    $q->range($offset, 200);
+    $q->setOption('search_api_bypass_access', TRUE);
+    $found = $q->execute()->getResultItems();
+    foreach ($found as $item) {
+      $u = $item->getField('url', FALSE);
+      $url = $u ? $norm_url((string) ($u->getValues()[0] ?? '')) : '';
+      if ($url === '') {
+        continue;
+      }
+      $services_index[$url] ??= [];
+      foreach ($fields as $field => $key) {
+        $f = $item->getField($field, FALSE);
+        foreach ($f ? $f->getValues() : [] as $id) {
+          $services_index[$url][$key][(string) $id] = TRUE;
+        }
+      }
+    }
+    if (count($found) < 200) {
+      break;
+    }
+  }
+  return $services_index;
+};
+// The Meck Services Cards filter that returns exactly these service URLs:
+// one Service type, Age group or Program type term (this site's, with
+// www's UUID), or NULL.
+$services_filter = static function (array $urls) use ($services_of, $norm_url): ?array {
+  if (!$urls || !\Drupal::hasService('meck_services_cards.source')) {
+    return NULL;
+  }
+  $want = array_values(array_unique(array_map($norm_url, $urls)));
+  sort($want);
+  $index = $services_of();
+  $candidates = NULL;
+  foreach ($want as $url) {
+    if (!isset($index[$url])) {
+      return NULL;
+    }
+    $tags = [];
+    foreach ($index[$url] as $key => $ids) {
+      foreach (array_keys($ids) as $id) {
+        $tags["$key|$id"] = TRUE;
+      }
+    }
+    $candidates = $candidates === NULL ? $tags : array_intersect_key($candidates, $tags);
+  }
+  $order = ['service_types' => 0, 'age_groups' => 1, 'program_types' => 2];
+  $arg = ['age_groups' => 0, 'program_types' => 1, 'service_types' => 3];
+  $keys = array_keys($candidates ?? []);
+  usort($keys, fn($a, $b) => $order[explode('|', $a)[0]] <=> $order[explode('|', $b)[0]]);
+  $source = \Drupal::service('meck_services_cards.source');
+  $terms = \Drupal::entityTypeManager()->getStorage('taxonomy_term');
+  foreach ($keys as $candidate) {
+    [$key, $id] = explode('|', $candidate);
+    // The block's filter form only keeps terms that exist here.
+    if (!$terms->loadByProperties(['uuid' => $id])) {
+      continue;
+    }
+    $args = ['all', 'all', 'all', 'all'];
+    $args[$arg[$key]] = $id;
+    $got = array_values(array_unique(array_map(fn($c) => $norm_url($c['url']), $source->cards($args))));
+    sort($got);
+    if ($got === $want) {
+      return [$key => [$id]];
+    }
+  }
+  return NULL;
+};
 
 // Clean HTML for Meck Text: allowed attributes only, absolute www links,
 // Meck Buttons for buttons, no scripts, styles or inline SVG.
@@ -323,9 +416,91 @@ $section = static function (string $layout, array $components, string $bg = '', 
   return $s;
 };
 
+// A live services listing (one Views block, possibly grouped by department)
+// as a Card container with Meck Services Cards, or NULL when no single term
+// gives exactly its services.
+$servicesSection = static function (\DOMElement $block, \DOMXPath $xp, string $bg = '') use ($component, $uuid, $colors, $text, $classMatch, $services_filter): ?Section {
+  $is = "contains(concat(' ', normalize-space(@class), ' '), ' meckco-services-listing ')";
+  $listings = iterator_to_array($xp->query(".//*[$is]", $block));
+  if (!$listings) {
+    return NULL;
+  }
+  $urls = [];
+  $dept_colors = [];
+  $grouped = FALSE;
+  $images = FALSE;
+  $facilities = FALSE;
+  $columns = 3;
+  foreach ($listings as $listing) {
+    $h = $xp->query(".//*[contains(@class,'meckco-services-listing-department-title')]//h2", $listing)->item(0);
+    if ($h instanceof \DOMElement && $text($h) !== '') {
+      $grouped = TRUE;
+      $key = preg_replace('/^(?:primary|secondary)-color-/', '', (string) $classMatch($h, '/^((?:primary|secondary)-color-[a-z-]+)$/'));
+      if ($key !== '' && ($colors[$key] ?? '') !== '') {
+        $dept_colors[] = ['department' => $text($h), 'color' => $colors[$key]];
+      }
+    }
+    foreach ($xp->query(".//li[contains(@class,'meckco-card')]", $listing) as $li) {
+      $a = $xp->query(".//*[contains(@class,'meckco-card__container')]/a[@href]", $li)->item(0) ?? $xp->query('.//a[@href]', $li)->item(0);
+      if ($a instanceof \DOMElement) {
+        $href = trim($a->getAttribute('href'));
+        $urls[] = str_starts_with($href, '/') ? WWW . $href : $href;
+      }
+      $images = $images || $xp->query('.//img', $li)->length > 0;
+      $facilities = $facilities || $xp->query(".//*[contains(@class,'usa-card__footer')]//a[@href]", $li)->length > 0;
+    }
+    $grid = $xp->query(".//*[contains(@class,'meckco-card__grid-columns-desktop-')]", $listing)->item(0);
+    if ($grid instanceof \DOMElement && ($n = $classMatch($grid, '/^meckco-card__grid-columns-desktop-(\d)$/'))) {
+      $columns = max(2, min(4, (int) $n));
+    }
+  }
+  $filter = $services_filter($urls);
+  if ($filter === NULL) {
+    return NULL;
+  }
+  $config = $filter + [
+    'title' => '',
+    'title_tag' => '2',
+    'card_title_tag' => '3',
+    'layout' => 'cards',
+    'columns' => $columns,
+    'limit' => 0,
+    'summary' => 'full',
+    'display_images' => $images,
+    'default_image' => '',
+    'accent' => 'county_2027/county_blue',
+    'show_facilities' => $facilities,
+    'group_by' => $grouped ? 'department' : 'none',
+    'group_title_tag' => '2',
+    'show_department_description' => FALSE,
+    'show_department_image' => FALSE,
+    'department_colors' => $dept_colors,
+    'service_types' => [],
+    'program_types' => [],
+    'age_groups' => [],
+    'facilities' => [],
+    'departments' => [],
+    'link_title' => '',
+    'link_url' => '',
+  ];
+  $config = $filter + $config;
+  $s = new Section('meck_card_container', [
+    'label' => '',
+    'bg_color' => $bg,
+    'spacing_outer' => 'sm',
+    'spacing_inner' => 'remove',
+    'header_align' => 'left',
+    'width' => '12',
+    'cards_per_row' => (string) $columns,
+  ]);
+  $s->setThirdPartySetting('lb_plus', 'uuid', $uuid->generate());
+  $s->appendComponent($component('meck_services_cards', 'Services', $config, 'row_two'));
+  return $s;
+};
+
 // ------------------------------------------------------- Layout parser.
 // Turns one live page into Meck sections. Returns [sections, title color, notes].
-$parse = static function (string $html, array $local, string $page_title = '') use ($component, $clean, $text, $hasClass, $classMatch, $colors, $meckText, $quickLinks, $cardHtml, $cardSection, $youtube, $section, $abs): array {
+$parse = static function (string $html, array $local, string $page_title = '') use ($component, $clean, $text, $hasClass, $classMatch, $colors, $meckText, $quickLinks, $cardHtml, $cardSection, $youtube, $section, $abs, $servicesSection): array {
   $dom = new \DOMDocument();
   libxml_use_internal_errors(TRUE);
   $dom->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_NOERROR | LIBXML_NOWARNING);
@@ -396,7 +571,7 @@ $parse = static function (string $html, array $local, string $page_title = '') u
   };
 
   // Builds Meck components from a list of live blocks (one region).
-  $build_blocks = function (array $blocks, string $region = 'column_one', bool $sections_ok = TRUE) use ($component, &$notes, $clean, $text, $hasClass, $xp, $local, $abs, $meckText, $quickLinks, $cardHtml, $cardSection, $youtube): array {
+  $build_blocks = function (array $blocks, string $region = 'column_one', bool $sections_ok = TRUE) use ($component, &$notes, $clean, $text, $hasClass, $xp, $local, $abs, $meckText, $quickLinks, $cardHtml, $cardSection, $youtube, $servicesSection): array {
     $out = [];
     $buffer = '';
     $label = '';
@@ -467,6 +642,16 @@ $parse = static function (string $html, array $local, string $page_title = '') u
           $buffer .= $clean($vh, $local);
           $vh->parentNode->removeChild($vh);
         }
+      }
+      // A services listing: live Meck Services Cards when a term matches it.
+      if ($sections_ok && $xp->query(".//*[contains(concat(' ', normalize-space(@class), ' '), ' meckco-services-listing ')]", $b)->length) {
+        $services = $servicesSection($b, $xp);
+        if ($services) {
+          $flush();
+          $out[] = $services;
+          continue;
+        }
+        $notes[] = 'a services listing with no single matching term (kept as cards; run scripts/meck-www-terms.php?)';
       }
       if ($b->nodeName === 'li' && str_contains($class, 'meckco-card') || $xp->query(".//li[contains(@class,'meckco-card')]", $b)->length) {
         if ($buffer !== '' || $tiles) {
@@ -607,6 +792,35 @@ $parse = static function (string $html, array $local, string $page_title = '') u
     foreach ($units as $unit) {
       $outer = $spacing($unit, 'outer');
       $inner = $spacing($unit, 'inner');
+      // Hero with a text box: a Gradient Hero (photo: the page's main image,
+      // set when the node is built).
+      $hero = $xp->query(".//section[" . $cls('hero-with-textbox') . "]", $unit)->item(0);
+      if ($hero instanceof \DOMElement && \Drupal::service('plugin.manager.block')->hasDefinition('meck_gradient_hero')) {
+        $rest = $text($unit);
+        $hero_text = $text($hero);
+        if (trim(str_replace($hero_text, '', $rest)) === '') {
+          $box = $xp->query(".//*[contains(@class,'hero-with-textbox__content')]", $hero)->item(0);
+          $tone = $box instanceof \DOMElement ? $classMatch($box, '/^bg-meckco-gradient-color-([a-z]+)/') : NULL;
+          $gradients = ['purple' => 'dark_purple', 'blue' => 'dark_blue', 'gold' => 'dark_gold', 'green' => 'dark_green', 'teal' => 'dark_teal', 'orange' => 'dark_orange'];
+          $h = $xp->query('.//h1|.//h2', $hero)->item(0);
+          $summary = '';
+          if ($box instanceof \DOMElement) {
+            foreach ($xp->query('.//p', $box) as $p) {
+              $summary .= ($summary !== '' ? "\n\n" : '') . $text($p);
+            }
+          }
+          $sections[] = $section('meck_one_column', [$component('meck_gradient_hero', $text($h) ?: 'Hero', [
+            'media_uuid' => '',
+            'title' => $text($h),
+            'summary' => $summary,
+            'button_uri' => '',
+            'button_label' => '',
+            'gradient' => $gradients[$tone ?? ''] ?? 'dark_blue',
+            'gradient_side' => 'right',
+          ])], '', $outer, $inner);
+          continue;
+        }
+      }
       // Image and text.
       if ($hasClass($unit, 'image-text')) {
         $img = $xp->query(".//*[contains(@class,'image-text--image')]//img", $unit)->item(0);
@@ -859,6 +1073,17 @@ foreach ($items as $item) {
   if ($node->hasField('field_page_title_color')) {
     $ref = ($title_color && ($title_refs === NULL || in_array($title_color, $title_refs, TRUE))) ? $title_color : NULL;
     $node->set('field_page_title_color', ['value' => $ref, 'hide_title' => 0]);
+  }
+  // Gradient Heroes use the page's main image.
+  $main_media = $node->hasField('field_image') && ($m_entity = $node->get('field_image')->entity) ? $m_entity->uuid() : '';
+  foreach ($sections as $s) {
+    foreach ($s->getComponents() as $c) {
+      $conf = $c->get('configuration');
+      if (($conf['id'] ?? '') === 'meck_gradient_hero' && ($conf['media_uuid'] ?? '') === '' && $main_media !== '') {
+        $conf['media_uuid'] = $main_media;
+        $c->setConfiguration($conf);
+      }
+    }
   }
   if ($node->hasField('layout_builder__layout') && $sections) {
     $node->set('layout_builder__layout', $sections);
