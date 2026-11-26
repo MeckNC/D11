@@ -1,12 +1,17 @@
 $schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
 name: Hero search
 status: stable
-description: 'Home page hero: heading, intro, a labeled site search form (role=search, GET), editor-approved Popular searches pills in a labeled nav list, and an optional right-hand feature card that stacks under the search on phones. No JavaScript of its own; since 1.4.0 the input is marked data-meck-suggest for the optional Search suggest combobox.'
+description: 'Home page hero (1.6.0: photo design with a full-width photo, palette tint and curved wave, or the classic flat design): heading, intro, a labeled site search form (role=search, GET), editor-approved Popular searches pills in a labeled nav list, and an optional right-hand feature card that stacks under the search on phones. No JavaScript of its own; since 1.4.0 the input is marked data-meck-suggest for the optional Search suggest combobox.'
 props:
   type: object
   required: [id, heading, heading_level, search]
   properties:
     id: { type: string }
+    design: { type: string, enum: ['photo', 'classic'], description: '1.6.0: photo (backdrop photo, palette tint, wave) or classic (flat background).' }
+    backdrop:
+      type: [object, 'null']
+      description: 'Photo design background photo (decorative): src, width, height, srcset, focus (center, left, right, top, bottom).'
+    wave: { type: boolean, description: 'Photo design: draw the curved wave at the bottom.' }
     heading: { type: string }
     heading_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
     intro: { type: string }

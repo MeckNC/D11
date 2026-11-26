@@ -31,7 +31,16 @@ block.settings.meck_hero_search:
         auto_count: { type: string, label: 'Top N automatic: N (4-12)' }
         range_days: { type: string, label: 'Time range for search counts in days (empty = site default)' }
         pills_site: { type: boolean, label: 'Use the site-wide Meck Search capsules (Appearance > Meck Search)' }
-        bg_color: { type: string, label: 'Background (palette ref, empty = warm neutral)' }
+        design: { type: string, label: 'Design: photo (1.6.0) or classic' }
+        bg_media: { type: string, label: 'Photo design background photo (media UUID)' }
+        bg_focus: { type: string, label: 'Background photo focus: center, left, right, top or bottom' }
+        wave: { type: boolean, label: 'Photo design: curved edge (wave)' }
+        tint_start: { type: string, label: 'Photo tint color under the text (palette ref)' }
+        tint_end: { type: string, label: 'Photo tint fade color (palette ref)' }
+        wave_start: { type: string, label: 'Wave color (palette ref)' }
+        wave_end: { type: string, label: 'Wave fade color (palette ref)' }
+        wave_base: { type: string, label: 'Color under the wave (palette ref)' }
+        bg_color: { type: string, label: 'Classic background (palette ref, empty = warm neutral)' }
         pill_color: { type: string, label: 'Pill color (palette ref)' }
         button_color: { type: string, label: 'Search button color (palette ref)' }
         card_enabled: { type: boolean, label: 'Show the feature card' }

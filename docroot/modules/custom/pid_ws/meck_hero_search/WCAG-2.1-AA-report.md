@@ -27,6 +27,17 @@ scripted checks. Drupal 11.4.11 (meck theme) and Drupal 10.6.20 (Olivero).
 | 4.1.3 status messages | the Re-rank result is a `role="status"` live region, updated in place (no page reload, focus stays on the button) |
 | 3.2.2 on input | choosing a radio only shows/hides the related field; nothing is sent until Re-rank or Save is pressed |
 
+## 1.6.0 (Nov. 25, 2026): photo design, code-level targets, not yet tested
+
+| Criterion | 1.6.0 code |
+|---|---|
+| 1.1.1 | The background photo is decorative: `alt=""` inside an `aria-hidden` backdrop, with the tint and wave. The feature card image keeps its required alt text. |
+| 1.4.3 | White hero text on the tint. The tint is at least 0.85 opaque under text; the Tint color picker only offers colors where white passes 4.5:1 at 0.84 over pure white (the worst photo pixel), and saving refuses others. Default County 2027 Navy: 9.7:1 at that worst case. |
+| 1.4.11 | Capsules: white text 4.5:1 on the capsule fill (default teal 5.3:1). The capsule edge is not checked 3:1 against the tint (teal on navy is 2.9:1): the link is identified by its text, not its shape. Search button still 3:1 against the white bar. Focus rings are 3px white, outside the bar and capsules. |
+| 1.3.1, 2.4.6 | The search label is visually hidden in the photo design but still the input's label. Placeholder is a hint only. Same headings, nav and list markup as classic. |
+| 1.4.10 | One column below 900px, no horizontal scroll at 320px; the wave height scales with the width. |
+| Forced colors | Photo, tint and wave hidden; system colors. |
+
 ## 1.4.0 (Nov. 22, 2026): code-level targets, not yet tested
 
 Built on the box without browser, axe or screen reader runs; Mike runs those (lock section 6,

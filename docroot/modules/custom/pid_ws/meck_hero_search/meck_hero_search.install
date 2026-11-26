@@ -237,3 +237,98 @@ function meck_hero_search_update_10004(): string {
 
   return (string) t('Hero search: @n block(s) moved from the old default orange to Light Orange (#DF663D, black text).', ['@n' => $fixed]);
 }
+
+/**
+ * Hero search block data: design "classic" on every existing block (1.6.0).
+ *
+ * 1.6.0 adds the photo design and makes it the default for new blocks. A
+ * saved block's settings are merged with the new defaults when it loads, so
+ * without this every existing hero would switch to the photo design. Each
+ * block saved before 1.6.0 gets design "classic" and looks as before; an
+ * editor switches it under "Design and background photo". Layouts on
+ * content (published and latest revisions), default layouts and placed
+ * blocks.
+ */
+function meck_hero_search_update_10005(): string {
+  $fixed = 0;
+  $fix = static function (array $data) use (&$fixed): ?array {
+    if (array_key_exists('design', $data)) {
+      return NULL;
+    }
+    $data['design'] = 'classic';
+    $fixed++;
+    return $data;
+  };
+  $mark = static function (array $sections) use ($fix): array {
+    $changed = FALSE;
+    foreach ($sections as $section) {
+      foreach ($section->getComponents() as $component) {
+        $config = $component->get('configuration');
+        if (($config['id'] ?? '') === 'meck_hero_search' && ($data = $fix((array) ($config['data'] ?? []))) !== NULL) {
+          $config['data'] = $data;
+          $component->setConfiguration($config);
+          $changed = TRUE;
+        }
+      }
+    }
+    return [$sections, $changed];
+  };
+
+  // Layouts on content entities (every revision that holds a Hero search).
+  $field_manager = \Drupal::service('entity_field.manager');
+  $etm = \Drupal::entityTypeManager();
+  foreach ($field_manager->getFieldMapByFieldType('layout_section') as $entity_type_id => $fields) {
+    if (!isset($fields['layout_builder__layout'])) {
+      continue;
+    }
+    $storage = $etm->getStorage($entity_type_id);
+    $definition = $field_manager->getFieldStorageDefinitions($entity_type_id)['layout_builder__layout'] ?? NULL;
+    if (!$definition) {
+      continue;
+    }
+    $table = $storage->getTableMapping()->getDedicatedRevisionTableName($definition);
+    $ids = \Drupal::database()->select($table, 't')
+      ->fields('t', ['revision_id'])
+      ->condition('layout_builder__layout_section', '%meck_hero_search%', 'LIKE')
+      ->execute()
+      ->fetchCol();
+    foreach (array_unique($ids) as $revision_id) {
+      $entity = $storage->loadRevision($revision_id);
+      if (!$entity) {
+        continue;
+      }
+      [$sections, $changed] = $mark($entity->get('layout_builder__layout')->getSections());
+      if ($changed) {
+        $entity->get('layout_builder__layout')->setValue($sections);
+        $entity->setNewRevision(FALSE);
+        $entity->setSyncing(TRUE);
+        $entity->save();
+      }
+    }
+  }
+
+  // Default layouts (Layout Builder on a display).
+  foreach ($etm->getStorage('entity_view_display')->loadMultiple() as $display) {
+    if ($display instanceof \Drupal\layout_builder\Entity\LayoutBuilderEntityViewDisplay && $display->isLayoutBuilderEnabled()) {
+      [$sections, $changed] = $mark($display->getSections());
+      if ($changed) {
+        $display->removeAllSections();
+        foreach ($sections as $section) {
+          $display->appendSection($section);
+        }
+        $display->save();
+      }
+    }
+  }
+
+  // Placed blocks.
+  foreach ($etm->getStorage('block')->loadByProperties(['plugin' => 'meck_hero_search']) as $block) {
+    $settings = $block->get('settings');
+    if (($data = $fix((array) ($settings['data'] ?? []))) !== NULL) {
+      $settings['data'] = $data;
+      $block->set('settings', $settings)->save();
+    }
+  }
+
+  return (string) t('Hero search: @n existing block(s) kept on the Classic design. New blocks use the Photo design.', ['@n' => $fixed]);
+}

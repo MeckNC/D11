@@ -56,6 +56,25 @@ final class HeroSearchData {
   public const AUTO_DEFAULT = 8;
 
   /**
+   * Designs (1.6.0): 'photo' (new blocks) or 'classic'.
+   *
+   * Photo is the full-width photo, tint and wave. Classic is the flat
+   * background of 1.0 to 1.5; blocks saved before 1.6.0 keep it (update
+   * 10005) until an editor switches.
+   */
+  public const DESIGNS = ['photo', 'classic'];
+
+  /**
+   * Which part of the background photo stays in view when it is cropped.
+   */
+  public const FOCUS = ['center', 'left', 'right', 'top', 'bottom'];
+
+  /**
+   * A media UUID (the background photo is saved by UUID).
+   */
+  public const UUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/';
+
+  /**
    * The defaults of a new block (the v16 mockup).
    */
   public static function defaults(): array {
@@ -77,17 +96,22 @@ final class HeroSearchData {
       'range_days' => '',
       // 1.5.0: new blocks use the site-wide Meck Search capsules.
       'pills_site' => TRUE,
+      // 1.6.0: the photo design (see DESIGNS).
+      'design' => 'photo',
+      'bg_media' => '',
+      'bg_focus' => 'center',
+      'wave' => TRUE,
       'card_enabled' => FALSE,
       'card_media' => '',
       'card_alt_mode' => 'media',
       'card_alt_text' => '',
-      'card_tag' => '',
+      'card_tag' => 'Featured story',
       'card_heading' => '',
       'card_heading_level' => '2',
       'card_body' => '',
       'card_button_text' => '',
       'card_button_link' => '',
-    ] + HeroColors::DEFAULTS;
+    ] + HeroColors::DEFAULTS + HeroColors::PHOTO_DEFAULTS;
   }
 
   /**
@@ -118,6 +142,15 @@ final class HeroSearchData {
         $out[$key] = HeroColors::DEFAULTS[$key];
       }
     }
+    foreach (HeroColors::PHOTO_DEFAULTS as $key => $default) {
+      if (!HeroColors::isRef($out[$key])) {
+        $out[$key] = $default;
+      }
+    }
+    // Blocks saved before 1.6.0 have no design key: they stay classic.
+    $out['design'] = array_key_exists('design', $data) && in_array($out['design'], self::DESIGNS, TRUE) ? $out['design'] : 'classic';
+    $out['bg_media'] = preg_match(self::UUID_PATTERN, strtolower($out['bg_media'])) ? strtolower($out['bg_media']) : '';
+    $out['bg_focus'] = in_array($out['bg_focus'], self::FOCUS, TRUE) ? $out['bg_focus'] : 'center';
     if ($out['pill_color'] === '') {
       $out['pill_color'] = HeroColors::DEFAULTS['pill_color'];
     }

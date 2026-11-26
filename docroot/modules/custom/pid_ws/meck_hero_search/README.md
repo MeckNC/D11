@@ -1,4 +1,4 @@
-# Hero search (meck_hero_search) 1.4.0
+# Hero search (meck_hero_search) 1.6.0
 
 A homepage hero: heading, optional intro, a real site search form, editor-approved
 "Popular searches" pills and an optional feature card on the right. Layout Builder /
@@ -10,6 +10,12 @@ Requires: Drupal 10.3+ or 11, media, image, **meck_component_base 1.5.7+**, **me
 SearchStax popular searches (1.4.0).
 
 ## Editor fields
+- **Design and background photo** (1.6.0): **Photo** (default for new blocks) is a full-width
+  photo under a Meck color tint with white text, an accent bar and a curved wave at the bottom.
+  **Classic** is the flat background with dark text (every block saved before 1.6.0, by update
+  10005). For Photo, choose the **background photo** (Meck media picker, Acquia DAM tab first,
+  saved by UUID, decorative), **Keep in view when cropped** (center, left, right, top, bottom)
+  and **Curved edge (wave)** (on or off).
 - **Heading and intro**: heading (required), heading level H1-H6 (default H1), intro (optional).
 - **Search box**: label (default "Search mecknc.gov", always visible), placeholder, button text
   (default "Search"), results page (default `/search`) and parameter (default `keyword`).
@@ -33,13 +39,25 @@ SearchStax popular searches (1.4.0).
   for the block's range. On "Pick pills by hand" they are never shown on a page until an editor
   ticks Approve in the block form and saves. Dismiss hides one for every block (and from every
   Top N block at once).
-- **Colors** (MeckNC Colors palette only): background (default warm neutral #EFEEED),
-  pills (default County 2020 Teal #00768A, white text), search button (default Light Orange
-  Darker #BF472D). Combinations under 4.5:1 text or 3:1 against the background are blocked.
+- **Colors** (Meck color pickers, MeckNC palette only):
+  - **Popular searches capsules** (default County 2020 Teal #00768A, white text) and
+    **Search button** (default County 2027 Light Orange #DF663D, black text; also the
+    photo design's accent bar). Text under 4.5:1 is blocked; the button must be 3:1 against
+    the white search bar.
+  - Classic: **Background** (default warm neutral #EFEEED). Pills must be 3:1 against it.
+  - Photo, **Photo tint**: **Tint color** under the text (default County 2027 Navy; only
+    colors where white text passes 4.5:1 at the tint's least opacity over a white photo are
+    offered) and **Tint fade color** (default County 2027 Teal; right edge on wide screens,
+    bottom on phones; no text on it).
+  - Photo, **Wave**: **Wave color** (default Light Turquoise #4DA7B4), **Wave fade color**
+    (default Light Turquoise 200 #94CAD2) and **Color under the wave** (default White;
+    match the next section, the feature card sits on it on phones).
 - **Feature card** (optional): image from the shared media picker (alt text required: the image's
   own alt or block-only alt), tag + tag color, heading + level (default H2), body, button text,
-  link and color (default orange), contrast-checked against the white card. Stacks under the
-  search below 64em.
+  link and color (default orange), contrast-checked against the white card. Classic: stacks under the
+  search below 64em. Photo: beside the search from 56.25em (900px), over the wave; under the
+  wave below that, sideways from 37.5em (600px). Default tag for new blocks: "Featured story"
+  (a star icon in the photo design).
 - A heading level warning appears when a sub-heading is a higher level than the main heading.
 - "Watch how to update this component" plays `howto/meck_hero_search.mp4` (captions + transcript).
 
