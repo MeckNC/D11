@@ -18,7 +18,13 @@ foreach ($args as $a) {
   }
 }
 $www = 'https://www.mecknc.gov';
-$self = rtrim(getenv('MECK_CHECK_BASE') ?: \Drupal::request()->getSchemeAndHttpHost(), '/');
+$kernel = \Drupal::service('http_kernel');
+// This site's page, rendered in-process as an anonymous visitor.
+$render = static function (string $path) use ($kernel): string {
+  $request = \Symfony\Component\HttpFoundation\Request::create($path);
+  $response = $kernel->handle($request, \Symfony\Component\HttpKernel\HttpKernelInterface::SUB_REQUEST);
+  return (string) $response->getContent();
+};
 $http = \Drupal::httpClient();
 
 $paths = \Drupal::database()->query("SELECT a.alias FROM {path_alias} a JOIN {node_revision} r ON a.path = CONCAT('/node/', r.nid) WHERE r.revision_log LIKE 'Built from www.mecknc.gov%' GROUP BY a.alias ORDER BY a.alias")->fetchCol();
@@ -44,7 +50,7 @@ foreach ($paths as $path) {
   }
   try {
     $live = $main((string) $http->get($www . $path, ['timeout' => 60])->getBody());
-    $ide = $main((string) $http->get($self . $path, ['timeout' => 60, 'http_errors' => FALSE])->getBody());
+    $ide = $main($render($path));
   }
   catch (\Throwable $e) {
     echo "$path: could not fetch (" . $e->getMessage() . ")\n";

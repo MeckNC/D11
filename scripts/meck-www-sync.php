@@ -61,6 +61,14 @@ $types = [
   'news' => 'meck_news',
 ];
 $skip_paths = ['/Home', '/home', '/404', '/personalization-test-page'];
+// Live pages built around embedded widgets or with no layout: not wanted here.
+$skip_paths = array_merge($skip_paths, [
+  '/MeckTV',
+  '/Subscribe',
+  '/weather',
+  '/facility/charlotte-mecklenburg-government-center',
+  '/facility/northwest-public-health-department',
+]);
 $skip_titles = ['Test Page', 'Personalization Test Page', 'Personalize Campaign Test'];
 // Title band and section colors on www => Meck palette refs.
 $colors = [
@@ -574,7 +582,7 @@ foreach ($types as $live => $bundle) {
   foreach ($res['data'] as $d) {
     $a = $d['attributes'];
     $path = $a['path']['alias'] ?? NULL;
-    if (!$path || in_array($path, $skip_paths, TRUE) || in_array($a['title'], $skip_titles, TRUE) || empty($a['status'])) {
+    if (!$path || in_array(strtolower($path), array_map('strtolower', $skip_paths), TRUE) || in_array($a['title'], $skip_titles, TRUE) || empty($a['status'])) {
       continue;
     }
     if ($only && !in_array(strtolower($path), array_map('strtolower', $only), TRUE)) {
