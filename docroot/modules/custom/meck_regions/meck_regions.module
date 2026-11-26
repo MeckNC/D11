@@ -65,19 +65,31 @@ function meck_regions_cron(): void {
   if ($source->role() === 'county') {
     return;
   }
-  foreach (['colors', 'typography', 'tabs'] as $name) {
-    if (!\Drupal::moduleHandler()->moduleExists('meck_' . $name)) {
-      continue;
-    }
-    $data = $source->fetch("/meck-regions/settings/$name");
-    unset($data['exported'], $data['site_name'], $data['module_version']);
-    $hash = hash('sha256', serialize([$source->baseUrl(), $data]));
-    $key = 'meck_regions.feed_hash.' . $name;
-    if (\Drupal::state()->get($key) !== $hash) {
-      \Drupal::state()->set($key, $hash);
-      \Drupal::service('cache_tags.invalidator')->invalidateTags([
-        'library_info', 'config:meck_' . $name . '.settings',
-      ]);
-    }
+  // 1.0.11: copy the parent's Meck Colors (with gradients) and Typography
+  // onto this site. Before, the feed was read only to clear caches.
+  \Drupal::service('meck_regions.design_sync')->syncAll();
+}
+
+/**
+ * Implements hook_form_alter().
+ *
+ * On department sites, the Meck Colors and Typography pages say where these
+ * settings are managed: they are copied from the parent site on cron, so a
+ * change made here is replaced at the next copy.
+ */
+function meck_regions_form_alter(array &$form, \Drupal\Core\Form\FormStateInterface $form_state, string $form_id): void {
+  if (!preg_match('/^meck_(colors|typography)_(overview|settings|import)$/', $form_id)) {
+    return;
   }
+  $source = \Drupal::service('meck_regions.county_source');
+  $form['#cache']['tags'][] = 'config:meck_regions.settings';
+  if ($source->role() === 'county') {
+    return;
+  }
+  $form['meck_regions_parent_note'] = [
+    '#type' => 'container',
+    '#weight' => -100,
+    '#attributes' => ['class' => ['messages', 'messages--warning']],
+    'text' => ['#markup' => t('These settings come from the parent site (@url) and are copied here on cron. Change them on the parent site; a change made here is replaced at the next copy.', ['@url' => $source->baseUrl()])],
+  ];
 }

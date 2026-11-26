@@ -6,14 +6,16 @@ use Drupal\Core\Cache\CacheableJsonResponse;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\meck_regions\CountySource;
 use Drupal\meck_regions\CountySite;
-use Drupal\meck_tabs\TabsData;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Publishes the public settings used by department sites.
  *
- * One source for every site: Meck Colors, Typography, Tabs and (1.0.10)
- * meck_layouts section spacing, all from the parent site.
+ * One source for every site: Meck Colors (with gradients, 1.0.11), Meck
+ * Typography and meck_layouts section spacing (1.0.10), all from the parent
+ * site. Meck Buttons, Font Awesome icons and Meck Tabs' allowed components
+ * have their own feeds from the same parent. (1.0.11: the old 'tabs' entry
+ * is gone; it called a method that does not exist.)
  */
 final class SettingsFeedController {
 
@@ -31,16 +33,17 @@ final class SettingsFeedController {
       }
       $tags = ['config:meck_layouts.settings'];
     }
-    elseif ($component === 'tabs') {
-      $data = TabsData::localDefaults();
-      $tags = ['config:meck_tabs.settings'];
-    }
     else {
       $exchange = \Drupal::service($module . '.exchange');
       $data = $exchange->export();
       $tags = $component === 'colors'
         ? \Drupal\meck_colors\Palette::TAGS
         : \Drupal\meck_typography\Typography::TAGS;
+      if ($component === 'colors') {
+        // 1.0.11: gradients ride with the colors (Gradient Hero).
+        $data['gradients'] = \Drupal::service('meck_regions.design_sync')->exportGradients();
+        $tags[] = 'config:meck_gradient_list';
+      }
     }
 
     $response = new CacheableJsonResponse($data);
