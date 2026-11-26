@@ -395,15 +395,61 @@ function meck_uswds_preprocess_node(&$variables) {
       }
     }
   }
+  $actions = _meck_uswds_title_buttons($node, $cacheability);
+  if ($actions) {
+    $title['actions'] = $actions;
+  }
   $cacheability->applyTo($variables);
   $variables['meck_node_title'] = $title;
 }
 
 /**
- * Whether a Page, Meck page, Global, Meck global, Service or Facility node owns its h1.
+ * The title buttons (field_title_buttons) as Meck Buttons, or [] (1.0.70).
+ *
+ * The first link is the primary button (Solid), the second the secondary
+ * (White), both in the color of field_title_button_tone.
+ */
+function _meck_uswds_title_buttons(NodeInterface $node, CacheableMetadata $cacheability): array {
+  if (!$node->hasField('field_title_buttons') || !\Drupal::service('element_info')->getInfo('meck_button')) {
+    return [];
+  }
+  $items = $node->get('field_title_buttons');
+  $access = $items->access('view', NULL, TRUE);
+  $cacheability->addCacheableDependency($access);
+  if ($items->isEmpty() || !$access->isAllowed()) {
+    return [];
+  }
+  $tone = $node->hasField('field_title_button_tone') ? (string) $node->get('field_title_button_tone')->value : '';
+  $tones = class_exists('Drupal\\meck_buttons\\ButtonStyles') ? \Drupal\meck_buttons\ButtonStyles::TONES : ['orange' => 'Orange'];
+  $tone = isset($tones[$tone]) ? $tone : 'orange';
+  $build = [];
+  foreach ($items as $delta => $item) {
+    if ($delta > 1 || trim((string) $item->title) === '') {
+      continue;
+    }
+    try {
+      $url = $item->getUrl();
+    }
+    catch (\Throwable) {
+      continue;
+    }
+    $build[] = [
+      '#type' => 'meck_button',
+      '#label' => trim((string) $item->title),
+      '#url' => $url,
+      '#style' => $delta === 0 ? 'solid' : 'white',
+      '#tone' => $tone,
+    ];
+  }
+  return $build;
+}
+
+/**
+ * Whether a Page, Meck page, Global, Meck global, Service, Meck service or
+ * Facility node owns its h1.
  */
 function _meck_uswds_has_node_title(mixed $node): bool {
-  return $node instanceof NodeInterface && in_array($node->bundle(), ['page', 'meck_page', 'global', 'meck_global', 'service', 'facility'], TRUE);
+  return $node instanceof NodeInterface && in_array($node->bundle(), ['page', 'meck_page', 'global', 'meck_global', 'service', 'meck_service', 'facility'], TRUE);
 }
 
 /**

@@ -8,10 +8,13 @@ dependencies:
     - field.field.node.meck_service.field_exclude_from_search
     - field.field.node.meck_service.field_image
     - field.field.node.meck_service.field_metatag
+    - field.field.node.meck_service.field_page_title_color
     - field.field.node.meck_service.field_program_type
     - field.field.node.meck_service.field_service_facility
     - field.field.node.meck_service.field_service_type
     - field.field.node.meck_service.field_summary
+    - field.field.node.meck_service.field_title_button_tone
+    - field.field.node.meck_service.field_title_buttons
     - field.field.node.meck_service.field_user_type
     - field.field.node.meck_service.layout_builder__layout
     - node.type.meck_service
@@ -223,6 +226,9 @@ content:
 hidden:
   content_moderation_control: true
   field_exclude_from_search: true
+  field_page_title_color: true
+  field_title_button_tone: true
+  field_title_buttons: true
   langcode: true
   layout_builder__layout: true
   search_api_excerpt: true
