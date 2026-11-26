@@ -439,6 +439,17 @@ $parse = static function (string $html, array $local) use ($clean, $text, $hasCl
         }
         continue;
       }
+      // A listing's own header (heading, intro, image) is page text.
+      if (str_contains($class, 'views-element-container')) {
+        foreach ($xp->query(".//*[contains(@class,'view-header')]", $b) as $vh) {
+          if ($tiles || $cards) {
+            $flush();
+          }
+          $label = $label ?: 'Listing intro';
+          $buffer .= $clean($vh, $local);
+          $vh->parentNode->removeChild($vh);
+        }
+      }
       if ($b->nodeName === 'li' && str_contains($class, 'meckco-card') || $xp->query(".//li[contains(@class,'meckco-card')]", $b)->length) {
         if ($buffer !== '' || $tiles) {
           $flush();
@@ -449,14 +460,6 @@ $parse = static function (string $html, array $local) use ($clean, $text, $hasCl
       }
       if (str_contains($class, 'views-element-container')) {
         $flush();
-        // The listing's own header (heading, intro, image) is page text.
-        foreach ($xp->query(".//*[contains(@class,'view-header')]", $b) as $vh) {
-          $buffer .= $clean($vh, $local);
-        }
-        if ($buffer !== '') {
-          $label = 'Listing intro';
-          $flush();
-        }
         $seen = [];
         $rows = iterator_to_array($xp->query(".//*[contains(@class,'views-row')]|.//li|.//article", $b));
         $anchors = [];
