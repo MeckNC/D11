@@ -3,6 +3,7 @@
 ## 1.0.67
 
 - Layout Builder forms (configure block, add block, section settings) no longer get USWDS `usa-form`, which capped them at 20rem. Block settings now use the full width of their dialog or tray instead of a 320px strip, so tables such as the Quick links tiles no longer overflow.
+- New library `layout-builder-dialog-forms`: in those forms (class `meck-lb-form-full`) text fields, selects, textareas, labels, combo boxes and file inputs fill the dialog or tray, instead of stopping at the USWDS 30rem field cap. The main layout form and public-site forms are unchanged.
 
 ## 1.0.62
 

@@ -193,3 +193,11 @@ layout-builder-form:
     js/meck-layout-builder-form.js: {}
   dependencies:
     - core/drupal
+
+# 1.0.67: Layout Builder editor forms (dialog and tray) use the full width of
+# their pane; lifts the USWDS 20rem form and 30rem field caps there only.
+layout-builder-dialog-forms:
+  version: '1.0.67'
+  css:
+    component:
+      css/layout-builder-dialog-forms.css: {}
