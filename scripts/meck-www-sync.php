@@ -706,7 +706,7 @@ $parse = static function (string $html, array $local, string $page_title = '') u
         }
       }
       // A services listing: live Meck Services Cards when a term matches it.
-      if ($sections_ok && $xp->query("descendant-or-self::*[contains(concat(' ', normalize-space(@class), ' '), ' meckco-services-listing ')]", $b)->length) {
+      if ($sections_ok && $xp->query("ancestor-or-self::*[contains(concat(' ', normalize-space(@class), ' '), ' meckco-services-listing ')] | descendant::*[contains(concat(' ', normalize-space(@class), ' '), ' meckco-services-listing ')]", $b)->length) {
         // The whole listing view (all its department groups) is one block.
         $container = $b;
         for ($p = $b; $p instanceof \DOMElement; $p = $p->parentNode) {
