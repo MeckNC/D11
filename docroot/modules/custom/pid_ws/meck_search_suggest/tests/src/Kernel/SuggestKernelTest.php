@@ -102,12 +102,17 @@ class SuggestKernelTest extends KernelTestBase {
   }
 
   /**
-   * With a dev endpoint and read token: upstream answer, cleaned, cached.
+   * Local reads the prod endpoint and read token: answer, cleaned, cached.
    */
   public function testSuggest(): void {
+    // Dev entries alone do nothing on local (1.1.1: local searches prod).
+    $this->keys()->set('meck_search_suggest.autosuggest_endpoint_dev', 'https://searchcloud-1-us-east-1.searchstax.com/1/dev-core/emsuggest');
+    $this->keys()->set('meck_search_suggest.autosuggest_token_dev', $this->randomMachineName(24));
+    $this->assertNull($this->container->get('meck_search_suggest.settings')->endpoint());
+
     $token = $this->randomMachineName(24);
-    $this->keys()->set('meck_search_suggest.autosuggest_endpoint_dev', 'https://searchcloud-1-us-east-1.searchstax.com/1/test-core/emsuggest');
-    $this->keys()->set('meck_search_suggest.autosuggest_token_dev', $token);
+    $this->keys()->set('meck_search_suggest.autosuggest_endpoint_prod', 'https://searchcloud-1-us-east-1.searchstax.com/1/test-core/emsuggest');
+    $this->keys()->set('meck_search_suggest.autosuggest_token_prod', $token);
     $this->assertNotEmpty($this->container->get('meck_search_suggest.autosuggest')->attachments()['attached']['library']);
     $this->mock->append(new Response(200, [], (string) json_encode([
       'suggest' => ['s' => ['pa' => ['suggestions' => [['term' => '<b>pa</b>y taxes'], ['term' => 'Pay Taxes'], ['term' => 'parking']]]]],
@@ -137,8 +142,8 @@ class SuggestKernelTest extends KernelTestBase {
    * Over 15 requests in 10 s from one IP: 429, empty list, Retry-After.
    */
   public function testFlood(): void {
-    $this->keys()->set('meck_search_suggest.autosuggest_endpoint_dev', 'https://searchcloud-1-us-east-1.searchstax.com/1/test-core/emsuggest');
-    $this->keys()->set('meck_search_suggest.autosuggest_token_dev', $this->randomMachineName(24));
+    $this->keys()->set('meck_search_suggest.autosuggest_endpoint_prod', 'https://searchcloud-1-us-east-1.searchstax.com/1/test-core/emsuggest');
+    $this->keys()->set('meck_search_suggest.autosuggest_token_prod', $this->randomMachineName(24));
     for ($i = 0; $i < 15; $i++) {
       $this->mock->append(new Response(200, [], '{"suggest":{}}'));
       $this->assertSame(200, $this->get('q' . $i)->getStatusCode());
