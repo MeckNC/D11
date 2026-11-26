@@ -426,7 +426,14 @@ $parse = static function (string $html, array $local) use ($clean, $text, $hasCl
         $out[] = $meckText('<div class="meck-embed">' . implode('', $embeds) . '</div>', 'County form', $region);
         continue;
       }
-      if (in_array($b->nodeName, ['script', 'style', 'noscript'], TRUE) || $xp->query('.//script', $b)->length) {
+      // A block with a script but real content keeps its content (the script
+      // is dropped by the cleanup); a script-only block is reported.
+      $own_text = '';
+      foreach ($xp->query('.//text()[not(ancestor::script) and not(ancestor::style) and not(ancestor::noscript)]', $b) as $t) {
+        $own_text .= $t->nodeValue;
+      }
+      $has_content = mb_strlen(trim(preg_replace('/\s+/u', ' ', $own_text))) > 20 || $xp->query('.//img', $b)->length;
+      if (in_array($b->nodeName, ['script', 'style', 'noscript'], TRUE) || ($xp->query('.//script', $b)->length && !$has_content)) {
         $notes[] = 'an embedded script or widget (place by hand)';
         continue;
       }
