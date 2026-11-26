@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- Reads every matching service, in pages of 200. With no pager the search returned only its first 100 services (A to Z), so the Department filter and grouping missed most services.
+
 ## 1.1.0
 
 Every option and field of the old "Services listing" block, so its placements can move to this block:
