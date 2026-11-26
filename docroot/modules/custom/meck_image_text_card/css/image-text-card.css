@@ -3,6 +3,14 @@
  *
  * --mitc-color: the card color (a Meck palette var), set on .mitc.
  */
+/*
+ * In a Card container the block is one grid cell; it lays out its own cards,
+ * so it spans the whole row.
+ */
+.meck-section__region--cards > .block-meck-image-text-card {
+  grid-column: 1 / -1;
+}
+
 .mitc {
   --mitc-gap: 2rem;
   --mitc-cols: 3;
