@@ -2,16 +2,16 @@
 .mql-builder #mql-tiles-wrap {
   container-type: inline-size;
 }
-.mql-builder .mql-tiles input[type="text"],
-.mql-builder .mql-tiles .form-autocomplete {
+.mql-builder #mql-tiles-wrap .mql-tiles input[type="text"],
+.mql-builder #mql-tiles-wrap .mql-tiles .form-autocomplete {
   box-sizing: border-box;
   width: 100%;
   min-width: 6rem;
 }
-.mql-builder .mql-tiles td {
+.mql-builder #mql-tiles-wrap .mql-tiles td {
   vertical-align: top;
 }
-.mql-builder .mql-tiles caption {
+.mql-builder #mql-tiles-wrap .mql-tiles caption {
   font-size: 0.875rem;
   font-weight: 400;
   line-height: 1.4;
@@ -22,7 +22,7 @@
 }
 
 /* Wide (Block layout): a table; the column headers name the fields. */
-.mql-builder .mql-tiles td label {
+.mql-builder #mql-tiles-wrap .mql-tiles td label {
   position: absolute !important;
   overflow: hidden;
   clip: rect(1px, 1px, 1px, 1px);
@@ -34,47 +34,48 @@
 /*
  * Narrow (the Layout Builder tray): each tile is a card with its own labels,
  * full-width fields and nothing cut off. The front-end theme's usa-table
- * borders and padding do not apply here.
+ * borders and padding do not apply here. Selectors start at #mql-tiles-wrap
+ * so they outrank the off-canvas tray's #drupal-off-canvas-wrapper reset.
  */
 @container (max-width: 40rem) {
-  .mql-builder table.mql-tiles,
-  .mql-builder table.mql-tiles tbody,
-  .mql-builder table.mql-tiles tr,
-  .mql-builder table.mql-tiles td {
+  .mql-builder #mql-tiles-wrap table.mql-tiles,
+  .mql-builder #mql-tiles-wrap table.mql-tiles tbody,
+  .mql-builder #mql-tiles-wrap table.mql-tiles tr,
+  .mql-builder #mql-tiles-wrap table.mql-tiles td {
     display: block;
     box-sizing: border-box;
     width: 100%;
   }
-  .mql-builder table.mql-tiles caption {
+  .mql-builder #mql-tiles-wrap table.mql-tiles caption {
     display: block;
     margin-bottom: 0.75rem;
   }
-  .mql-builder table.mql-tiles thead {
+  .mql-builder #mql-tiles-wrap table.mql-tiles thead {
     position: absolute !important;
     overflow: hidden;
     clip: rect(1px, 1px, 1px, 1px);
     width: 1px;
     height: 1px;
   }
-  .mql-builder table.mql-tiles tr {
+  .mql-builder #mql-tiles-wrap table.mql-tiles tr {
     margin: 0 0 0.75rem;
     padding: 0.5rem 0.75rem 0.75rem;
     border: 1px solid #c6cace;
     border-radius: 0.25rem;
     background: #fff;
   }
-  .mql-builder table.mql-tiles td,
-  .mql-builder table.mql-tiles.usa-table td {
+  .mql-builder #mql-tiles-wrap table.mql-tiles td,
+  .mql-builder #mql-tiles-wrap table.mql-tiles.usa-table td {
     height: auto;
     padding: 0.25rem 0;
     border: 0;
     background: transparent;
   }
-  .mql-builder table.mql-tiles td.tabledrag-hide[style*="none"],
-  .mql-builder table.mql-tiles td:empty {
+  .mql-builder #mql-tiles-wrap table.mql-tiles td.tabledrag-hide[style*="none"],
+  .mql-builder #mql-tiles-wrap table.mql-tiles td:empty {
     display: none;
   }
-  .mql-builder table.mql-tiles td label {
+  .mql-builder #mql-tiles-wrap table.mql-tiles td label {
     position: static !important;
     overflow: visible;
     clip: auto;
@@ -83,27 +84,27 @@
     margin: 0 0 0.25rem;
     font-weight: 600;
   }
-  .mql-builder table.mql-tiles td .form-type--checkbox label,
-  .mql-builder table.mql-tiles td .form-item--checkbox label,
-  .mql-builder table.mql-tiles input[type="checkbox"] + label {
+  .mql-builder #mql-tiles-wrap table.mql-tiles td .form-type--checkbox label,
+  .mql-builder #mql-tiles-wrap table.mql-tiles td .form-item--checkbox label,
+  .mql-builder #mql-tiles-wrap table.mql-tiles input[type="checkbox"] + label {
     display: inline;
     margin: 0 0 0 0.375rem;
     font-weight: 400;
   }
-  .mql-builder table.mql-tiles .form-item,
-  .mql-builder table.mql-tiles .glb-form-item,
-  .mql-builder table.mql-tiles .usa-form-group {
+  .mql-builder #mql-tiles-wrap table.mql-tiles .form-item,
+  .mql-builder #mql-tiles-wrap table.mql-tiles .glb-form-item,
+  .mql-builder #mql-tiles-wrap table.mql-tiles .usa-form-group {
     margin: 0;
   }
-  .mql-builder table.mql-tiles td + td {
+  .mql-builder #mql-tiles-wrap table.mql-tiles td + td {
     padding-top: 0.5rem;
   }
-  .mql-builder table.mql-tiles .usa-label {
+  .mql-builder #mql-tiles-wrap table.mql-tiles .usa-label {
     max-width: none;
     margin-top: 0;
   }
   /* The drag handle sits on its own line above "Tile n text". */
-  .mql-builder table.mql-tiles a.tabledrag-handle {
+  .mql-builder #mql-tiles-wrap table.mql-tiles a.tabledrag-handle {
     display: inline-block;
     float: none;
     margin: 0 0 0.25rem;
