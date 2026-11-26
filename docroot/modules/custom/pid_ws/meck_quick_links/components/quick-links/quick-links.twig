@@ -28,7 +28,7 @@
   {% endif %}
   {% if browse %}
     <div class="meck-quick-links__browse">
-      <a class="meck-quick-links__button" href="{{ browse.href }}"{% for k, v in browse.attributes %} {{ k }}="{{ v }}"{% endfor %}>{{ browse.label }}{% if browse.suffix %}<span class="visually-hidden"> {{ browse.suffix }}</span>{% endif %}</a>
+      <a class="meck-quick-links__button meck-button meck-button--white meck-button--teal meck-button--phone-full" href="{{ browse.href }}"{% for k, v in browse.attributes %} {{ k }}="{{ v }}"{% endfor %}>{{ browse.label }}{% if browse.suffix %}<span class="visually-hidden"> {{ browse.suffix }}</span>{% endif %}</a>
     </div>
   {% endif %}
 </{{ tag }}>

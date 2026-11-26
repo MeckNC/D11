@@ -47,7 +47,7 @@
         <div class="meck-hero-search__row">
           <svg class="meck-hero-search__icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 16l5.5 5.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
           <input class="meck-hero-search__input" type="search" id="{{ id }}-q" name="{{ search.param }}"{% if search.placeholder %} placeholder="{{ search.placeholder }}"{% endif %} autocomplete="off" enterkeyhint="search" maxlength="128" data-meck-suggest>
-          <button class="meck-hero-search__button" type="submit">{{ search.button }}</button>
+          <button class="meck-hero-search__button meck-button meck-button--solid meck-button--orange" type="submit">{{ search.button }}</button>
         </div>
       </form>
       {% if pills %}
@@ -79,7 +79,7 @@
             <p class="meck-hero-search__card-text">{{ card.body }}</p>
           {% endif %}
           {% if card.button %}
-            <a class="meck-hero-search__card-button" href="{{ card.button.href }}"{% for k, v in card.button.attributes %} {{ k }}="{{ v }}"{% endfor %}>{{ card.button.text }}{% if card.button.suffix %}<span class="visually-hidden"> {{ card.button.suffix }}</span>{% endif %}<svg class="meck-hero-search__chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="meck-hero-search__card-button meck-button meck-button--solid meck-button--orange meck-button--phone-full" href="{{ card.button.href }}"{% for k, v in card.button.attributes %} {{ k }}="{{ v }}"{% endfor %}>{{ card.button.text }}{% if card.button.suffix %}<span class="visually-hidden"> {{ card.button.suffix }}</span>{% endif %}<svg class="meck-hero-search__chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           {% endif %}
         </div>
       </article>

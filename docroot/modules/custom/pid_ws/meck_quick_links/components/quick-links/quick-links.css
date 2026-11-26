@@ -212,3 +212,29 @@
     color: LinkText;
   }
 }
+
+/* 1.0.2: "Browse all" is a Meck Button, White Teal (white fill, teal label
+   and edge; filled on hover), with the Meck Buttons colors, shape, font and
+   focus ring, full width on phones. */
+.meck-quick-links .meck-quick-links__button.meck-button.meck-button,
+.meck-quick-links .meck-quick-links__button.meck-button.meck-button:visited {
+  border-color: var(--_meck-button-outline);
+  border-radius: var(--meck-button-radius, 10px);
+  background-color: var(--meck-county-2027-white, #fff);
+  color: var(--_meck-button-label);
+  font-family: Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+}
+.meck-quick-links .meck-quick-links__button.meck-button.meck-button:hover {
+  border-color: var(--_meck-button-bg);
+  background-color: var(--_meck-button-bg);
+  color: var(--meck-county-2027-white, #fff);
+}
+.meck-quick-links .meck-quick-links__button.meck-button.meck-button:focus-visible {
+  outline: 2px solid var(--meck-county-2027-navy, #001e62);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--meck-county-2027-white, #fff);
+}
