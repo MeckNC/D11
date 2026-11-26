@@ -708,11 +708,11 @@ $parse = static function (string $html, array $local, string $page_title = '') u
       // A services listing: live Meck Services Cards when a term matches it.
       if ($sections_ok && $xp->query("ancestor-or-self::*[contains(concat(' ', normalize-space(@class), ' '), ' meckco-services-listing ')] | descendant::*[contains(concat(' ', normalize-space(@class), ' '), ' meckco-services-listing ')]", $b)->length) {
         // The whole listing view (all its department groups) is one block.
+        // The outermost views container: a grouped view nests one per group.
         $container = $b;
         for ($p = $b; $p instanceof \DOMElement; $p = $p->parentNode) {
           if (str_contains(' ' . $p->getAttribute('class') . ' ', ' views-element-container ')) {
             $container = $p;
-            break;
           }
         }
         $key = spl_object_id($container);
