@@ -8,3 +8,8 @@ dependencies:
   - facets:facets_exposed_filters
   - search_api_solr:search_api_solr
   - views:views
+
+# Information added by Drupal.org packaging script on 2026-07-28
+version: '4.4.0'
+project: 'search_api_solr'
+datestamp: 1785233389

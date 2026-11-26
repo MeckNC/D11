@@ -105,7 +105,7 @@
         "drupal/search_api": "^1.41",
         "drupal/search_api_autocomplete": "^1.12",
         "drupal/search_api_exclude_entity": "^3.0",
-        "drupal/search_api_solr": "^4.4",
+        "drupal/search_api_solr": "^4.4@stable",
         "drupal/searchstax": "^1.12",
         "drupal/seckit": "^2",
         "drupal/section_library": "^2.0",
