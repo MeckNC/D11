@@ -238,23 +238,52 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       '#rows' => 3,
       '#maxlength' => 400,
     ];
+    // Zero, one or two buttons.
+    $el['buttons_note'] = [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      '#value' => $this->t('A card can have no button, one or two. Leave a link empty for no button.'),
+      '#attributes' => ['class' => ['mitc-note']],
+    ];
     $el['link'] = LinkField::element([
-      '#title' => $this->t('Link (optional)'),
+      '#title' => $this->t('Button 1 link (optional)'),
       '#description' => $this->t('Leave empty for a card without a link. @help', ['@help' => LinkField::HELP]),
     ], $card['link']);
     $el['action_text'] = [
       '#type' => 'textfield',
-      '#title' => $this->t('Link or button text'),
+      '#title' => $this->t('Button 1 text'),
       '#default_value' => $card['action_text'],
       '#maxlength' => 40,
       '#description' => $this->t('Default: Learn More.'),
     ];
     $el['action_style'] = [
       '#type' => 'radios',
-      '#title' => $this->t('Link style'),
+      '#title' => $this->t('Button 1 style'),
       '#options' => static::actionChoices(),
       '#default_value' => $card['action_style'],
-      '#description' => $this->t('"Learn More >" makes the whole card clickable. Or pick an approved Meck Button; their colors are set on Appearance > Meck Buttons.'),
+      '#description' => $this->t('"Learn More >" makes the whole card clickable (when there is no button 2). Or pick an approved Meck Button; their colors are set on Appearance > Meck Buttons.'),
+      '#attributes' => ['class' => ['meck-button-choices', 'mitc-action-choices']],
+    ];
+    $el['button2'] = [
+      '#type' => 'details',
+      '#title' => $this->t('Button 2 (optional)'),
+      '#open' => $card['link2'] !== '',
+    ];
+    $el['button2']['link2'] = LinkField::element([
+      '#title' => $this->t('Button 2 link'),
+      '#description' => $this->t('Leave empty for no second button. @help', ['@help' => LinkField::HELP]),
+    ], $card['link2']);
+    $el['button2']['action_text2'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Button 2 text'),
+      '#default_value' => $card['action_text2'],
+      '#maxlength' => 40,
+    ];
+    $el['button2']['action_style2'] = [
+      '#type' => 'radios',
+      '#title' => $this->t('Button 2 style'),
+      '#options' => MeckButtonBlock::choices(),
+      '#default_value' => $card['action_style2'],
       '#attributes' => ['class' => ['meck-button-choices', 'mitc-action-choices']],
     ];
     return $el;
@@ -363,6 +392,7 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
         continue;
       }
       $row['media_uuid'] = StaffDirectoryData::mediaUuid($row['image'] ?? '');
+      $row += (array) ($row['button2'] ?? []);
       $cards[] = $row;
     }
     return ImageTextCardData::normalize([
@@ -388,7 +418,7 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       if (!is_array($row) || !array_key_exists('title', $row)) {
         continue;
       }
-      $clean = ImageTextCardData::cleanCard($row + ['media_uuid' => StaffDirectoryData::mediaUuid($row['image'] ?? '')]);
+      $clean = ImageTextCardData::cleanCard($row + (array) ($row['button2'] ?? []) + ['media_uuid' => StaffDirectoryData::mediaUuid($row['image'] ?? '')]);
       if (!ImageTextCardData::isEmpty($clean)) {
         $rows[] = $i;
       }
@@ -396,7 +426,8 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
     foreach (ImageTextCardData::errors($data) as $key => $message) {
       if (str_starts_with($key, 'cards.')) {
         [, $pos, $field] = explode('.', $key);
-        $form_state->setErrorByName('cards][' . ($rows[(int) $pos] ?? 0) . '][' . $field, $message);
+        $group = str_ends_with($field, '2') ? 'button2][' : '';
+        $form_state->setErrorByName('cards][' . ($rows[(int) $pos] ?? 0) . '][' . $group . $field, $message);
       }
       elseif ($key === 'cards') {
         $form_state->setErrorByName('cards][0][title', $message);
@@ -475,7 +506,14 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       'text' => $card['text'],
       'link' => NULL,
       'button' => NULL,
+      'button2' => NULL,
+      // The whole card is one link only with a "Learn More >" link alone.
+      'clickable' => FALSE,
     ];
+    $safe2 = $card['link2'] !== '' && $card['action_text2'] !== '' ? LinkField::safe($card['link2']) : NULL;
+    if ($safe2 !== NULL) {
+      $out['button2'] = $this->button($safe2, $card['action_text2'], $card['action_style2'], $card['title']);
+    }
     $safe = $card['link'] !== '' ? LinkField::safe($card['link']) : NULL;
     if ($safe === NULL) {
       return $out;
@@ -488,21 +526,30 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
         'attributes' => $extra['attributes'],
         'suffix' => $extra['suffix'],
       ];
+      $out['clickable'] = $out['button2'] === NULL;
       return $out;
     }
-    [$style, $tone] = explode(':', $card['action_style'], 2);
+    $out['button'] = $this->button($safe, $card['action_text'], $card['action_style'], $card['title']);
+    return $out;
+  }
+
+  /**
+   * A Meck Button render array for a safe link.
+   */
+  protected function button(string $safe, string $text, string $action_style, string $title): array {
+    $extra = LinkField::attributes($safe);
+    [$style, $tone] = explode(':', $action_style, 2);
     $attributes = $extra['attributes'];
     // Names the card, so several "Learn More" buttons are told apart.
-    $attributes['aria-label'] = trim($card['action_text'] . ': ' . $card['title'] . ' ' . $extra['suffix']);
-    $out['button'] = [
+    $attributes['aria-label'] = trim($text . ': ' . $title . ' ' . $extra['suffix']);
+    return [
       '#type' => 'meck_button',
-      '#label' => $card['action_text'],
+      '#label' => $text,
       '#url' => static::url($safe),
       '#style' => $style,
       '#tone' => $tone,
       '#attributes' => $attributes,
     ];
-    return $out;
   }
 
   /**

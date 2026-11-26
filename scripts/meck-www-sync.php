@@ -916,11 +916,14 @@ $parse = static function (string $html, array $local, string $page_title = '') u
         $two = $section('meck_two_column', array_filter([$a, $b]), $band_bg, $outer, 'md', $left ? '33/67' : '67/33');
         // The same content as an Image Text Card, used when two or more image
         // and text sections come in a row.
-        $button = $content ? $xp->query(".//a[@href][contains(@class,'button') or contains(@class,'btn')]", $content)->item(0) : NULL;
+        // Up to two buttons (www's image and text sections allow two).
+        $buttons = $content ? array_slice(iterator_to_array($xp->query(".//a[@href][contains(@class,'button') or contains(@class,'btn')]", $content)), 0, 2) : [];
+        $button = $buttons[0] ?? NULL;
+        $button2 = $buttons[1] ?? NULL;
         $paras = [];
         if ($content) {
           foreach ($xp->query('.//p', $content) as $p) {
-            if ($button && ($p->contains($button))) {
+            if (($button && $p->contains($button)) || ($button2 && $p->contains($button2))) {
               continue;
             }
             if (($t = $text($p)) !== '') {
@@ -934,6 +937,8 @@ $parse = static function (string $html, array $local, string $page_title = '') u
           'text' => implode("\n\n", $paras),
           'link' => $button instanceof \DOMElement ? $abs($button->getAttribute('href'), $local) : '',
           'action' => $button instanceof \DOMElement ? $text($button) : '',
+          'link2' => $button2 instanceof \DOMElement ? $abs($button2->getAttribute('href'), $local) : '',
+          'action2' => $button2 instanceof \DOMElement ? $text($button2) : '',
         ]);
         $sections[] = $two;
         continue;
@@ -1037,6 +1042,9 @@ $parse = static function (string $html, array $local, string $page_title = '') u
           'link' => $c['link'],
           'action_text' => $c['action'] !== '' ? $c['action'] : 'Learn More',
           'action_style' => $c['action'] !== '' ? 'solid:orange' : 'link',
+          'link2' => $c['link2'] ?? '',
+          'action_text2' => $c['action2'] ?? '',
+          'action_style2' => 'white:orange',
         ];
       }
       $columns = count($cards) >= 3 ? '3' : '2';
