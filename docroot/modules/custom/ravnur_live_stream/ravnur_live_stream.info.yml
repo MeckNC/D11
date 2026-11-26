@@ -3,7 +3,7 @@ type: module
 description: 'Accessible Ravnur (MeckTV) live stream and video embeds from a pasted embed link or iframe code: a Layout Builder block and a field (no media types). Click-to-load facade with a real Play button, Stop button, required player title, live-caption confirmation, meck/USWDS card layouts and palettes. Rendered by a Single Directory Component.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.4.3'
+version: '1.4.4'
 configure: ravnur_live_stream.settings
 dependencies:
   - meck_component_base:meck_component_base (>=1.5.0)

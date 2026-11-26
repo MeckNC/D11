@@ -660,6 +660,8 @@
 .meck-hero-search .meck-hero-search__button.meck-button.meck-button:visited,
 .meck-hero-search .meck-hero-search__button.meck-button.meck-button:hover {
   min-width: 0;
+  font-family: Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-weight: 600;
   border-color: var(--mhs-btn);
   background-color: var(--mhs-btn);
   color: var(--mhs-btn-text);
@@ -668,6 +670,8 @@
 .meck-hero-search .meck-hero-search__card-button.meck-button.meck-button:visited,
 .meck-hero-search .meck-hero-search__card-button.meck-button.meck-button:hover {
   border-color: var(--mhs-cbtn);
+  font-family: Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-weight: 600;
   border-radius: var(--meck-button-radius, 10px);
   background-color: var(--mhs-cbtn);
   color: var(--mhs-cbtn-text);
