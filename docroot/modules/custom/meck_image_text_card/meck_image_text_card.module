@@ -1,0 +1,29 @@
+<?php
+
+/**
+ * @file
+ * Meck Image Text Card.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_theme().
+ */
+function meck_image_text_card_theme(): array {
+  return [
+    'meck_image_text_card' => [
+      'variables' => [
+        'heading' => '',
+        'heading_level' => '2',
+        'heading_id' => '',
+        'card_level' => '3',
+        'intro' => '',
+        'columns' => '3',
+        'color' => '',
+        'cards' => [],
+        'more' => NULL,
+      ],
+    ],
+  ];
+}
