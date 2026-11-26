@@ -35,3 +35,10 @@ settings forms), new or changed.
 - Buttons use the Meck Buttons classes (`meck-button meck-button--solid
   meck-button--{tone}`), not underlined links.
 - Never commit secrets; they live in `/mnt/files/<group>.<env>/secrets.settings.php`.
+
+## Commits and pull requests
+
+- No AI attribution anywhere: no `Co-Authored-By` lines for AI tools, no
+  session links, no "Generated with/by" footers, and no AI tool names in
+  commit messages, author or committer names, branch names or PR text.
+  Commits are authored as Mike Taylor <Mike.Taylor@mecklenburgcountync.gov>.
