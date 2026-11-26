@@ -45,7 +45,7 @@ backend_config:
     host: searchcloud-34-us-east-1.searchstax.com
     port: 443
     path: /
-    core: countydev-12686
+    core: mecklenburgmeodev-16664
     timeout: 5
     index_timeout: 15
     optimize_timeout: 10
@@ -57,8 +57,8 @@ backend_config:
     jmx: false
     jts: false
     solr_install_dir: ''
-    update_endpoint: 'https://searchcloud-34-us-east-1.searchstax.com/29847/countydev-12686/update'
-    update_token: 8d63d5bdff37e14cda8c2e4a603602aa7f6111da
+    update_endpoint: 'https://searchcloud-34-us-east-1.searchstax.com/29847/mecklenburgmeodev-16664/update'
+    update_token: ''
     autosuggest_endpoint: ''
     context: '29847'
     key_id: ''
