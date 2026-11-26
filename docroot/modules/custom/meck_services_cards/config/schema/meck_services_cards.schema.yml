@@ -49,6 +49,41 @@ block.settings.meck_services_cards:
       label: 'Facility node UUIDs'
       sequence:
         type: string
+    departments:
+      type: sequence
+      label: 'Department names (matched by name across county sites)'
+      sequence:
+        type: string
+    group_by:
+      type: string
+      label: 'Group results by: none or department'
+    group_title_tag:
+      type: string
+      label: 'Department heading level (2-6)'
+    show_department_description:
+      type: boolean
+      label: 'Display department description'
+    show_department_image:
+      type: boolean
+      label: 'Display department image'
+    department_colors:
+      type: sequence
+      label: 'Department colors'
+      sequence:
+        type: mapping
+        mapping:
+          department:
+            type: string
+            label: 'Department name'
+          color:
+            type: string
+            label: 'Meck palette ref'
+    summary:
+      type: string
+      label: 'Summary: short or full'
+    show_facilities:
+      type: boolean
+      label: 'Show "This service is available at:" facility links'
     link_title:
       type: label
       label: 'Link text'

@@ -5,6 +5,7 @@ dependencies:
   config:
     - field.field.taxonomy_term.department.field_department_url
     - field.field.taxonomy_term.department.field_image
+    - field.field.taxonomy_term.department.field_meck_color
     - taxonomy.vocabulary.department
   module:
     - link
@@ -38,6 +39,14 @@ content:
     region: content
     settings:
       media_types: {  }
+    third_party_settings: {  }
+  field_meck_color:
+    type: string_textfield
+    weight: 4
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
     third_party_settings: {  }
   langcode:
     type: language_select

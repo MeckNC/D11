@@ -6,6 +6,7 @@ namespace Drupal\meck_services_cards;
 
 use Drupal\Component\Utility\Html;
 use Drupal\Component\Utility\Unicode;
+use Drupal\Component\Utility\Xss;
 use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\Core\TypedData\ComplexDataInterface;
 use Drupal\meck_news_listing\CardImage;
@@ -22,10 +23,18 @@ use Drupal\views\Views;
  * site hash filter is this site, or every county site when Services listing
  * is set to all sites (meck_search listing settings).
  *
- * Card data, all from existing Service fields:
- * - title (Title), url, summary (Summary, as plain text);
- * - image (Image) for services on this site, only with "Display images".
- *   Services from another site have no image here.
+ * Every field the old "Services listing" block (and the meck themes'
+ * services listing) showed, all read from the index so services from other
+ * county sites have them too:
+ * - title, url, summary (Summary, as plain text);
+ * - image: the service's Image. A service on this site uses its media (with
+ *   its alt text); a service from another site uses the indexed image URL
+ *   (decorative, as the title names the card);
+ * - facilities: each referenced Facility's title and absolute URL, for the
+ *   "This service is available at:" links;
+ * - department: the Department term's name, URL (Department URL),
+ *   description (processed) and image, for the department headings.
+ *   Departments are matched by name, because term IDs differ between sites.
  */
 class ServiceSource {
 
@@ -33,9 +42,38 @@ class ServiceSource {
   public const DISPLAY = 'block_2';
 
   /**
-   * Longest summary shown on a card, in characters.
+   * Longest summary shown on a "short" card, in characters.
    */
   public const SUMMARY_LENGTH = 220;
+
+  /**
+   * Tags allowed in a department description (from the term's text format).
+   */
+  public const DESCRIPTION_TAGS = ['a', 'em', 'strong', 'b', 'i', 'p', 'br', 'ul', 'ol', 'li'];
+
+  /**
+   * Index fields read from each row: card key => [row properties, field id].
+   */
+  public const FIELDS = [
+    'title' => [['entity:node/title'], 'title'],
+    'url' => [['search_api_url|url', 'search_api_url'], 'url'],
+    'summary' => [['entity:node/field_summary'], 'field_summary'],
+    'image_url' => [['entity:node/field_image:entity:name'], 'field_image_url_name'],
+    'image_style_url' => [['entity:node/field_image:entity:field_acquiadam_asset_image:entity:uri:url'], 'node__image_style__node_fid__277x177'],
+    'department' => [['entity:node/field_department:entity:name'], 'department_name'],
+    'department_url' => [['entity:node/field_department:entity:field_department_url'], 'field_department_url'],
+    'department_description' => [['entity:node/field_department:entity:description:processed'], 'processed'],
+    'department_image_url' => [['entity:node/field_department:entity:field_image:entity:name'], 'field_department_image_url_name'],
+    'department_image_style_url' => [['entity:node/field_department:entity:field_image:entity:field_acquiadam_asset_image:entity:uri:url'], 'department__image_style__department_fid__1048x360'],
+  ];
+
+  /**
+   * Multi-value index fields: card key => [row properties, field id].
+   */
+  public const MULTI_FIELDS = [
+    'facility_titles' => [['entity:node/field_service_facility:entity:title'], 'field_service_facility_title'],
+    'facility_urls' => [['entity:node/field_service_facility:entity:absolute_url'], 'field_service_facility_absolute_url'],
+  ];
 
   public function __construct(protected CardImage $cardImage) {}
 
@@ -48,29 +86,23 @@ class ServiceSource {
    *   Most cards to return; 0 for all.
    * @param bool $images
    *   Whether cards get their image.
+   * @param bool $preview
+   *   Whether this is a Layout Builder preview.
+   * @param string[] $departments
+   *   Department names to keep (any case); empty keeps every service.
+   * @param bool $full_summary
+   *   Whole summaries (as the old Services listing showed) instead of short.
    */
-  public function cards(array $args, int $limit = 0, bool $images = FALSE, bool $preview = FALSE): array {
-    $view = Views::getView(self::VIEW);
-    // No $view->access() here: the view's access is "none", and its block
-    // displays report no access outside a block placement. The old Services
-    // listing block ran the view the same way.
-    if (!$view || !$view->setDisplay(self::DISPLAY)) {
-      return [];
-    }
-    $view->setArguments(array_values($args));
-    $view->block_preview = $preview;
-    try {
-      $view->execute();
-    }
-    catch (\Throwable $e) {
-      \Drupal::logger('meck_services_cards')->warning('Services listing view failed: @m', ['@m' => $e->getMessage()]);
-      return [];
-    }
+  public function cards(array $args, int $limit = 0, bool $images = FALSE, bool $preview = FALSE, array $departments = [], bool $full_summary = FALSE): array {
+    $wanted = array_map(static fn(string $n): string => mb_strtolower(trim($n)), $departments);
     $out = [];
     $seen = [];
-    foreach ($view->result as $row) {
-      $card = $this->rowToCard($row, $images);
+    foreach ($this->rows($args, $preview) as $row) {
+      $card = $this->rowToCard($row, $images, $full_summary);
       if (!$card) {
+        continue;
+      }
+      if ($wanted && !in_array(mb_strtolower($card['department']['name']), $wanted, TRUE)) {
         continue;
       }
       // The same service published on two sites shows once.
@@ -88,43 +120,258 @@ class ServiceSource {
   }
 
   /**
+   * Every department name with services in the listing, A to Z.
+   *
+   * For the Department filter and colors: names come from the index, so
+   * departments whose terms live on another county site are offered too.
+   *
+   * @return array<string, string>
+   *   Name => name.
+   */
+  public function departmentNames(): array {
+    $cid = 'meck_services_cards:departments';
+    $cache = \Drupal::cache();
+    if ($hit = $cache->get($cid)) {
+      return $hit->data;
+    }
+    $names = [];
+    foreach ($this->rows(['all', 'all', 'all', 'all']) as $row) {
+      $name = static::plain((string) static::rowValue($row, ...self::FIELDS['department']));
+      if ($name !== '') {
+        $names[$name] = $name;
+      }
+    }
+    uksort($names, 'strnatcasecmp');
+    $cache->set($cid, $names, time() + 3600, ['search_api_list:content', 'config:meck_search.listing_settings']);
+    return $names;
+  }
+
+  /**
+   * This site's Department terms, by lower-case name.
+   *
+   * Each has its color (Department color, a palette ref), URL (Department
+   * URL), description (processed) and image URL. Imported from www by
+   * scripts/meck-www-departments.php, and used where the index has none, so
+   * every department shows the same heading data on every site.
+   *
+   * @return array<string, array{color: string, url: string, description: string, image: string, tags: string[]}>
+   *   The departments.
+   */
+  public function localDepartments(): array {
+    static $cache = NULL;
+    if ($cache !== NULL) {
+      return $cache;
+    }
+    $cache = [];
+    try {
+      $terms = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadByProperties(['vid' => DepartmentColorField::VOCABULARY]);
+    }
+    catch (\Throwable) {
+      return $cache;
+    }
+    foreach ($terms as $term) {
+      $color = $term->hasField(DepartmentColorField::FIELD) ? trim((string) $term->get(DepartmentColorField::FIELD)->value) : '';
+      $url = '';
+      if ($term->hasField('field_department_url') && !$term->get('field_department_url')->isEmpty()) {
+        try {
+          $url = $term->get('field_department_url')->first()->getUrl()->toString();
+        }
+        catch (\Throwable) {
+          $url = '';
+        }
+      }
+      $description = '';
+      if ($term->hasField('description') && !$term->get('description')->isEmpty()) {
+        $description = (string) ($term->get('description')->processed ?? '');
+      }
+      $image = '';
+      $tags = $term->getCacheTags();
+      if ($term->hasField('field_image') && ($media = $term->get('field_image')->entity)) {
+        $data = $this->cardImage->forMedia($media);
+        $image = (string) ($data['src'] ?? '');
+        $tags = array_merge($tags, $data['tags'] ?? []);
+      }
+      $cache[mb_strtolower(static::plain((string) $term->label()))] = [
+        'color' => preg_match('#^[a-z0-9_]+/[a-z0-9_]+$#', $color) ? $color : '',
+        'url' => static::department(['department_url' => $url])['url'],
+        'description' => static::department(['department_description' => $description])['description'],
+        'image' => static::imageUrl($image),
+        'tags' => $tags,
+      ];
+    }
+    return $cache;
+  }
+
+  /**
+   * The view's result rows, or none when the view is missing or fails.
+   *
+   * @return \Drupal\views\ResultRow[]
+   *   The rows.
+   */
+  protected function rows(array $args, bool $preview = FALSE): array {
+    $view = Views::getView(self::VIEW);
+    // No $view->access() here: the view's access is "none", and its block
+    // displays report no access outside a block placement. The old Services
+    // listing block ran the view the same way.
+    if (!$view || !$view->setDisplay(self::DISPLAY)) {
+      return [];
+    }
+    $view->setArguments(array_values($args));
+    $view->block_preview = $preview;
+    try {
+      $view->execute();
+    }
+    catch (\Throwable $e) {
+      \Drupal::logger('meck_services_cards')->warning('Services listing view failed: @m', ['@m' => $e->getMessage()]);
+      return [];
+    }
+    return $view->result;
+  }
+
+  /**
    * Card data from one view row.
    */
-  public function rowToCard(ResultRow $row, bool $images = FALSE): ?array {
-    $image = NULL;
-    if ($images && ($node = static::rowEntity($row))) {
-      $image = $this->cardImage->forNode($node);
+  public function rowToCard(ResultRow $row, bool $images = FALSE, bool $full_summary = FALSE): ?array {
+    $raw = [];
+    foreach (self::FIELDS as $key => [$props, $field_id]) {
+      $raw[$key] = static::rowValue($row, $props, $field_id);
     }
-    return static::card([
-      'title' => static::rowValue($row, ['entity:node/title'], 'title'),
-      'url' => static::rowValue($row, ['search_api_url|url', 'search_api_url'], 'url'),
-      'summary' => static::rowValue($row, ['entity:node/field_summary'], 'field_summary'),
-      'image' => $image,
-    ]);
+    foreach (self::MULTI_FIELDS as $key => [$props, $field_id]) {
+      $raw[$key] = static::rowValues($row, $props, $field_id);
+    }
+    $raw['image'] = NULL;
+    if ($images && ($node = static::rowEntity($row))) {
+      $raw['image'] = $this->cardImage->forNode($node);
+    }
+    return static::card($raw, $images, $full_summary);
   }
 
   /**
    * Card data from raw values, or NULL without a title or link.
    */
-  public static function card(array $raw): ?array {
+  public static function card(array $raw, bool $images = TRUE, bool $full_summary = FALSE): ?array {
     $title = static::plain((string) ($raw['title'] ?? ''));
     $url = trim((string) ($raw['url'] ?? ''));
     if ($title === '' || $url === '') {
       return NULL;
     }
+    $summary = static::plain((string) ($raw['summary'] ?? ''));
     $image = $raw['image'] ?? NULL;
-    return [
-      'title' => $title,
-      'url' => $url,
-      'summary' => Unicode::truncate(static::plain((string) ($raw['summary'] ?? '')), self::SUMMARY_LENGTH, TRUE, TRUE),
-      'image' => is_array($image) && !empty($image['src']) ? [
+    if (is_array($image) && !empty($image['src'])) {
+      $image = [
         'src' => (string) $image['src'],
         'alt' => (string) ($image['alt'] ?? ''),
         'width' => $image['width'] ?? NULL,
         'height' => $image['height'] ?? NULL,
-      ] : NULL,
-      'cache_tags' => is_array($image) ? array_values($image['tags'] ?? []) : [],
+      ];
+    }
+    elseif ($images && ($src = static::imageUrl($raw['image_style_url'] ?? NULL, $raw['image_url'] ?? NULL))) {
+      // A service from another county site: its indexed image, decorative.
+      $image = ['src' => $src, 'alt' => '', 'width' => NULL, 'height' => NULL];
+    }
+    else {
+      $image = NULL;
+    }
+    return [
+      'title' => $title,
+      'url' => $url,
+      'summary' => $full_summary ? $summary : Unicode::truncate($summary, self::SUMMARY_LENGTH, TRUE, TRUE),
+      'image' => $images ? $image : NULL,
+      'facilities' => static::facilities((array) ($raw['facility_titles'] ?? []), (array) ($raw['facility_urls'] ?? [])),
+      'department' => static::department($raw),
+      'cache_tags' => is_array($raw['image'] ?? NULL) ? array_values($raw['image']['tags'] ?? []) : [],
     ];
+  }
+
+  /**
+   * Department data from raw values: name, url, description and image.
+   */
+  public static function department(array $raw): array {
+    $url = trim((string) ($raw['department_url'] ?? ''));
+    if ($url !== '' && !preg_match('#^(https?://|/)#i', $url)) {
+      $url = '';
+    }
+    $description = trim(Xss::filter((string) ($raw['department_description'] ?? ''), self::DESCRIPTION_TAGS));
+    if (static::plain($description) === '') {
+      $description = '';
+    }
+    $image = static::imageUrl($raw['department_image_style_url'] ?? NULL, $raw['department_image_url'] ?? NULL);
+    return [
+      'name' => static::plain((string) ($raw['department'] ?? '')),
+      'url' => $url,
+      'description' => $description,
+      'image' => $image,
+    ];
+  }
+
+  /**
+   * The first http(s) image address among the candidates, or ''.
+   */
+  public static function imageUrl(mixed ...$candidates): string {
+    foreach ($candidates as $candidate) {
+      $url = trim((string) $candidate);
+      if (preg_match('#^https?://\S+$#i', $url)) {
+        return $url;
+      }
+    }
+    return '';
+  }
+
+  /**
+   * Facility links from the indexed titles and URLs, paired by position.
+   *
+   * Only http(s) addresses are kept; a facility listed twice shows once.
+   *
+   * @return array<int, array{title: string, url: string}>
+   *   The links, in field order.
+   */
+  public static function facilities(array $titles, array $urls): array {
+    $titles = array_values($titles);
+    $urls = array_values($urls);
+    $out = [];
+    foreach ($titles as $i => $title) {
+      $title = static::plain((string) static::scalar($title));
+      $url = trim((string) static::scalar($urls[$i] ?? NULL));
+      if ($title === '' || !preg_match('#^https?://#i', $url) || isset($out[$url])) {
+        continue;
+      }
+      $out[$url] = ['title' => $title, 'url' => $url];
+    }
+    return array_values($out);
+  }
+
+  /**
+   * Cards grouped by department, groups sorted by name.
+   *
+   * Each group carries its department's URL, description and image (from
+   * the first card that has each). Services with no department come last, in
+   * a group with no name.
+   *
+   * @return array<int, array{name: string, url: string, description: string, image: string, cards: array}>
+   *   The groups.
+   */
+  public static function group(array $cards): array {
+    $groups = [];
+    foreach ($cards as $card) {
+      $dept = (array) ($card['department'] ?? []) + ['name' => '', 'url' => '', 'description' => '', 'image' => ''];
+      $name = (string) $dept['name'];
+      $groups[$name] ??= ['name' => $name, 'url' => '', 'description' => '', 'image' => '', 'cards' => []];
+      foreach (['url', 'description', 'image'] as $key) {
+        if ($groups[$name][$key] === '' && (string) $dept[$key] !== '') {
+          $groups[$name][$key] = (string) $dept[$key];
+        }
+      }
+      $groups[$name]['cards'][] = $card;
+    }
+    uksort($groups, static function ($a, $b): int {
+      $a = (string) $a;
+      $b = (string) $b;
+      if ($a === '' || $b === '') {
+        return $a === '' ? ($b === '' ? 0 : 1) : -1;
+      }
+      return strnatcasecmp($a, $b);
+    });
+    return array_values($groups);
   }
 
   /**
@@ -176,6 +423,33 @@ class ServiceSource {
       }
     }
     return NULL;
+  }
+
+  /**
+   * Every value of a row property, else of the index field.
+   *
+   * @return string[]
+   *   The values as strings (empty ones dropped).
+   */
+  protected static function rowValues(ResultRow $row, array $keys, string $field_id): array {
+    $raw = NULL;
+    foreach ($keys as $key) {
+      if (isset($row->{$key})) {
+        $raw = $row->{$key};
+        break;
+      }
+    }
+    if ($raw === NULL && isset($row->_item) && is_object($row->_item) && method_exists($row->_item, 'getField')) {
+      $field = $row->_item->getField($field_id, FALSE);
+      $raw = $field ? $field->getValues() : NULL;
+    }
+    $out = [];
+    foreach (is_array($raw) ? $raw : [$raw] as $value) {
+      if (($text = static::scalar($value)) !== NULL) {
+        $out[] = $text;
+      }
+    }
+    return $out;
   }
 
   /**

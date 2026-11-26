@@ -65,4 +65,97 @@ final class ServicesCardsTest extends UnitTestCase {
     $this->assertStringEndsWith('…', $card['summary']);
   }
 
+  public function testGroupingAndDepartmentSettings(): void {
+    $c = MeckServicesCardsBlock::normalize([]);
+    $this->assertSame('none', $c['group_by']);
+    $this->assertSame('2', $c['group_title_tag']);
+    $this->assertSame('short', $c['summary']);
+    $this->assertFalse($c['show_facilities']);
+    $this->assertFalse($c['show_department_description']);
+    $this->assertFalse($c['show_department_image']);
+    $this->assertSame([], $c['departments']);
+    $this->assertSame([], $c['department_colors']);
+
+    $c = MeckServicesCardsBlock::normalize([
+      'group_by' => 'site',
+      'group_title_tag' => '9',
+      'summary' => 'long',
+      'show_facilities' => 1,
+      'departments' => ['Public Health', ' public health ', '<b>Initiatives</b>', '', ['x']],
+      'department_colors' => [
+        ['department' => 'Initiatives', 'color' => 'county_2020/gold'],
+        ['department' => 'initiatives', 'color' => 'county_2020/teal'],
+        ['department' => 'Public Health', 'color' => '#ff0000'],
+        ['department' => '', 'color' => 'county_2020/gold'],
+      ],
+    ]);
+    $this->assertSame('none', $c['group_by']);
+    $this->assertSame('2', $c['group_title_tag']);
+    $this->assertSame('short', $c['summary']);
+    $this->assertTrue($c['show_facilities']);
+    $this->assertSame(['Public Health', 'Initiatives'], $c['departments']);
+    $this->assertSame([['department' => 'Initiatives', 'color' => 'county_2020/gold']], $c['department_colors']);
+    $this->assertSame('department', MeckServicesCardsBlock::normalize(['group_by' => 'department'])['group_by']);
+    $this->assertSame('full', MeckServicesCardsBlock::normalize(['summary' => 'full'])['summary']);
+    $this->assertSame('county_2020/poppy_red_adjusted', MeckServicesCardsBlock::normalize(['accent' => 'county_2020/poppy_red_adjusted'])['accent']);
+  }
+
+  public function testFacilitiesArePairedAndSafe(): void {
+    $links = ServiceSource::facilities(
+      ['Ella B. Scarborough Community Resource Center', 'Bad', 'Valerie C. Woodard Community Resource Center', 'Ella again', 'No URL'],
+      ['https://dcr.mecknc.gov/ella', 'javascript:alert(1)', 'https://dcr.mecknc.gov/valerie', 'https://dcr.mecknc.gov/ella'],
+    );
+    $this->assertSame([
+      ['title' => 'Ella B. Scarborough Community Resource Center', 'url' => 'https://dcr.mecknc.gov/ella'],
+      ['title' => 'Valerie C. Woodard Community Resource Center', 'url' => 'https://dcr.mecknc.gov/valerie'],
+    ], $links);
+    $this->assertSame([], ServiceSource::card(['title' => 'X', 'url' => '/x'])['facilities']);
+  }
+
+  public function testCardCarriesEveryListingField(): void {
+    $card = ServiceSource::card([
+      'title' => 'WIC',
+      'url' => 'https://health.mecknc.gov/wic',
+      'summary' => str_repeat('Nutrition services. ', 20),
+      'image_url' => 'https://mecknc.widen.net/content/wic.jpg',
+      'department' => 'Public&nbsp;Health',
+      'department_url' => 'https://health.mecknc.gov',
+      'department_description' => '<p onclick="x()">Keeps <script>alert(1)</script><a href="/ph">people</a> healthy.</p>',
+      'department_image_url' => 'not a url',
+      'department_image_style_url' => 'https://health.mecknc.gov/styles/1048x360/ph.jpg',
+      'facility_titles' => ['Northwest Public Health Department'],
+      'facility_urls' => ['https://health.mecknc.gov/northwest'],
+    ], TRUE, TRUE);
+    $this->assertSame(['src' => 'https://mecknc.widen.net/content/wic.jpg', 'alt' => '', 'width' => NULL, 'height' => NULL], $card['image']);
+    $this->assertGreaterThan(ServiceSource::SUMMARY_LENGTH, mb_strlen($card['summary']));
+    $this->assertSame('Public Health', $card['department']['name']);
+    $this->assertSame('https://health.mecknc.gov', $card['department']['url']);
+    $this->assertSame('<p>Keeps alert(1)<a href="/ph">people</a> healthy.</p>', $card['department']['description']);
+    $this->assertSame('https://health.mecknc.gov/styles/1048x360/ph.jpg', $card['department']['image']);
+    $this->assertCount(1, $card['facilities']);
+
+    // Images off: none, even with an indexed image. Unsafe department URL dropped.
+    $card = ServiceSource::card(['title' => 'T', 'url' => '/t', 'image_url' => 'https://x/y.jpg', 'department_url' => 'javascript:alert(1)'], FALSE);
+    $this->assertNull($card['image']);
+    $this->assertSame('', $card['department']['url']);
+  }
+
+  public function testGroupSortsDepartmentsAndKeepsTheirData(): void {
+    $card = static fn(string $t, string $d, string $url = '', string $desc = ''): array => ['title' => $t, 'department' => ['name' => $d, 'url' => $url, 'description' => $desc, 'image' => '']];
+    $groups = ServiceSource::group([
+      $card('Prenatal to Three', 'Initiatives'),
+      $card('Orphan', ''),
+      $card('Adoption', 'Child, Family and Adult Services'),
+      $card('Energy Assistance', 'Department of Community Resources', 'https://dcr.mecknc.gov'),
+      $card('Foster Care', 'Child, Family and Adult Services', 'https://cfas.mecknc.gov', '<p>CFAS</p>'),
+    ]);
+    $this->assertSame(['Child, Family and Adult Services', 'Department of Community Resources', 'Initiatives', ''], array_column($groups, 'name'));
+    $this->assertSame(['Adoption', 'Foster Care'], array_column($groups[0]['cards'], 'title'));
+    // The first card with a value fills the group's URL and description.
+    $this->assertSame('https://cfas.mecknc.gov', $groups[0]['url']);
+    $this->assertSame('<p>CFAS</p>', $groups[0]['description']);
+    $this->assertSame('https://dcr.mecknc.gov', $groups[1]['url']);
+    $this->assertSame([], ServiceSource::group([]));
+  }
+
 }

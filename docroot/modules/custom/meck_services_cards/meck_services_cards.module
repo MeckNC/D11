@@ -7,7 +7,9 @@
 
 declare(strict_types=1);
 
+use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\meck_services_cards\DepartmentColorField;
 
 /**
  * Implements hook_help().
@@ -33,10 +35,19 @@ function meck_services_cards_theme(): array {
         'layout' => 'cards',
         'columns' => 3,
         'cards' => [],
+        'groups' => [],
+        'group_level' => 2,
         'accent' => '',
         'link' => NULL,
         'icons' => [],
       ],
     ],
   ];
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for the Department term form.
+ */
+function meck_services_cards_form_taxonomy_term_department_form_alter(array &$form, FormStateInterface $form_state): void {
+  DepartmentColorField::alterForm($form, $form_state);
 }
