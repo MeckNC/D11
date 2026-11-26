@@ -17,6 +17,15 @@ Every option of the old "Services listing" block, plus a few:
 - **Filters:** Department (names from the index, so every county site's departments), Service type, Program type, Age group, Facility. Empty means every term.
 - **"See More" link** (optional).
 
+## Filter terms
+
+Services on every county site are tagged with www's Age group, Program type and Service type terms, and the filters match them by UUID. Import them with their UUIDs:
+
+```
+drush php:script scripts/meck-www-terms.php -- --dry-run
+drush php:script scripts/meck-www-terms.php
+```
+
 ## Department metadata
 
 Department headings use the index (the service's Department term on its own site). Where the index has no URL, description or image, the block uses this site's Department term of the same name. Its **Department color** field (`field_meck_color`, added by a post-update) sets the department's color.
