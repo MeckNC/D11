@@ -23,6 +23,8 @@ function meck_image_text_card_theme(): array {
         'color' => '',
         'cards' => [],
         'more' => NULL,
+        'phone' => 'stack',
+        'list_id' => '',
       ],
     ],
   ];

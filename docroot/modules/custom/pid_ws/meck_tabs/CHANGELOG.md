@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.3 (Nov. 26, 2026)
+
+- News and Events tabs come out close in height: News in a tab is a headline list (one card per row), and Events drops the listing's tall minimum card height. The shorter panel's card rows stretch a little to fill the shared height, so there is no empty strip and switching tabs still moves nothing.
+
 ## 1.3.1 (Nov. 23, 2026)
 
 - Meck Tabbed is a core Single Directory Component listed and enabled in Drupal Canvas

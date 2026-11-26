@@ -4,7 +4,7 @@ block.settings.meck_image_text:
   mapping:
     data:
       type: mapping
-      label: 'Image text'
+      label: 'Image text (2 col)'
       mapping:
         heading:
           type: label
