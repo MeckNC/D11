@@ -1266,10 +1266,13 @@ final class VideoGalleryBuilder {
     foreach ($vars as $name => $value) {
       $css .= '--ryg-play-' . $name . ':' . $value . ';';
     }
-    $classes = ['usa-button', 'usa-button--secondary'];
-    if ($color !== '') {
-      $classes[] = 'ryg__pill--' . $color;
+    if ($color === '') {
+      // 1.6.5: left on the theme color, the pill is a Meck Buttons Solid
+      // Orange button (colors from the Meck Buttons styles), not the
+      // theme's usa-button.
+      return ['classes' => ['meck-button', 'meck-button--solid', 'meck-button--orange'], 'style' => ''];
     }
+    $classes = ['usa-button', 'usa-button--secondary', 'ryg__pill--' . $color];
     return ['classes' => $classes, 'style' => $css];
   }
 

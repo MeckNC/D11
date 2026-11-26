@@ -161,3 +161,38 @@
   color: var(--meck-county-2027-black-light-3);
   border-color: var(--meck-county-2027-black-light-4);
 }
+
+/* 1.2.0: a row of buttons (.meck-buttons) and phone width.
+   Side by side with a 12px gap; on phones (under 40em) every Meck button
+   in a group, and any button marked .meck-button--phone-full, is full
+   width, one per line. */
+.meck-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meck-buttons > li {
+  margin: 0;
+  padding: 0;
+}
+
+@media (max-width: 39.99em) {
+  .meck-buttons {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .meck-buttons > li {
+    width: 100%;
+  }
+  .meck-buttons > .meck-button,
+  .meck-buttons > li > .meck-button,
+  .meck-button.meck-button--phone-full {
+    display: flex;
+    width: 100%;
+  }
+}
