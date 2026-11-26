@@ -83,7 +83,15 @@ class SuggestSettings {
       foreach (self::ENVS as $suffix => $env_label) {
         $definition = [
           'title' => new TranslatableMarkup('@label (@env)', ['@label' => $label, '@env' => $env_label]),
-          'description' => new TranslatableMarkup('@help Read on @env only (local and the Acquia IDE read the Dev entries).', ['@help' => $help[$base], '@env' => $env_label]),
+          'description' => str_starts_with($base, 'autosuggest_')
+            ? new TranslatableMarkup('@help Read on @env. Until cutover, stage, local and the Acquia IDE search the production collection, so they read the Prod auto-suggest entries.', [
+              '@help' => $help[$base],
+              '@env' => $env_label,
+            ])
+            : new TranslatableMarkup('@help Read on @env only (local and the Acquia IDE read the Dev entries).', [
+              '@help' => $help[$base],
+              '@env' => $env_label,
+            ]),
           'secret' => $secret,
           'group' => $group,
           'weight' => $weight++,
@@ -165,7 +173,7 @@ class SuggestSettings {
    * The env's auto-suggest endpoint when it passes validation, or NULL.
    */
   public function endpoint(): ?string {
-    $value = $this->current('autosuggest_endpoint');
+    $value = $this->searched('autosuggest_endpoint');
     return $value !== NULL && static::validateEndpoint($value) === NULL ? trim($value) : NULL;
   }
 
@@ -173,7 +181,17 @@ class SuggestSettings {
    * The env's read-only search token, or NULL (only for the upstream call).
    */
   public function token(): ?string {
-    return $this->current('autosuggest_token');
+    return $this->searched('autosuggest_token');
+  }
+
+  /**
+   * An auto-suggest entry for the collection this environment searches.
+   *
+   * See Env::SEARCH_SUFFIX: local, the Acquia IDE and stage read the _prod
+   * entries until cutover.
+   */
+  protected function searched(string $base): ?string {
+    return $this->store->get(self::id($base, $this->env->searchSuffix()));
   }
 
   /**
