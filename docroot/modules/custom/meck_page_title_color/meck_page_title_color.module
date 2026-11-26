@@ -6,6 +6,8 @@
  */
 
 use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\Core\Entity\FieldableEntityInterface;
+use Drupal\Core\Field\FieldStorageDefinitionInterface;
 use Drupal\meck_page_title_color\FieldSetup;
 use Drupal\meck_page_title_color\TitleBand;
 
@@ -23,4 +25,17 @@ function meck_page_title_color_entity_bundle_field_info_alter(array &$fields, En
  */
 function meck_page_title_color_element_info_alter(array &$info): void {
   $info['page']['#pre_render'][] = [TitleBand::class, 'prepare'];
+}
+
+/**
+ * Allowed values of field_title_button_tone: the approved Meck Button colors.
+ *
+ * The primary title button is Solid and the secondary White in this color
+ * (meck_buttons). Without meck_buttons, Orange is the only choice.
+ */
+function meck_page_title_color_button_tones(FieldStorageDefinitionInterface $definition, ?FieldableEntityInterface $entity = NULL, bool &$cacheable = TRUE): array {
+  if (class_exists('Drupal\\meck_buttons\\ButtonStyles') && \Drupal::moduleHandler()->moduleExists('meck_buttons')) {
+    return array_map(static fn(string $label) => (string) t($label), \Drupal\meck_buttons\ButtonStyles::TONES);
+  }
+  return ['orange' => (string) t('Orange')];
 }

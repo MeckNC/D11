@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.11
+
+- Meck Service gets the Meck Page title default.
+- `meck_page_title_color_button_tones()`: the approved Meck Button colors, the allowed values of the Title button color field.
+
 ## 1.2.10
 
 - Meck Global gets the same page title default as Meck Page (the default title band when no color is chosen).

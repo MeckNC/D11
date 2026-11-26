@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.70
+
+- Meck Service pages print their own page title (with the title band), like Meck Page.
+- Title buttons: up to two Meck Buttons (primary Solid, secondary White, one color) on the right of the page title, from field_title_buttons and field_title_button_tone. On narrow screens they sit under the title.
+
 ## 1.0.69
 
 - Meck Global pages print their own page title, like Meck Page.

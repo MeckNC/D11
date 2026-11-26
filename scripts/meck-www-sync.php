@@ -325,7 +325,7 @@ $section = static function (string $layout, array $components, string $bg = '', 
 
 // ------------------------------------------------------- Layout parser.
 // Turns one live page into Meck sections. Returns [sections, title color, notes].
-$parse = static function (string $html, array $local) use ($component, $clean, $text, $hasClass, $classMatch, $colors, $meckText, $quickLinks, $cardHtml, $cardSection, $youtube, $section, $abs): array {
+$parse = static function (string $html, array $local, string $page_title = '') use ($component, $clean, $text, $hasClass, $classMatch, $colors, $meckText, $quickLinks, $cardHtml, $cardSection, $youtube, $section, $abs): array {
   $dom = new \DOMDocument();
   libxml_use_internal_errors(TRUE);
   $dom->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_NOERROR | LIBXML_NOWARNING);
@@ -333,6 +333,15 @@ $parse = static function (string $html, array $local) use ($component, $clean, $
   $xp = new \DOMXPath($dom);
   $cls = fn(string $c) => "contains(concat(' ', normalize-space(@class), ' '), ' $c ')";
   $main = $xp->query('//main')->item(0) ?? $dom->documentElement;
+  // The page title prints from the node (title band); drop a copy of it.
+  if ($page_title !== '') {
+    $norm = static fn(string $t): string => mb_strtolower(trim((string) preg_replace('/\s+/u', ' ', $t)));
+    foreach (iterator_to_array($xp->query('.//h1', $main)) as $h1) {
+      if ($norm($h1->textContent) === $norm($page_title)) {
+        $h1->parentNode?->removeChild($h1);
+      }
+    }
+  }
   $sections = [];
   $title_color = NULL;
   $notes = [];
@@ -771,7 +780,7 @@ foreach ($items as $item) {
   $path = $item['path'];
   try {
     $html = $get(WWW . $path);
-    [$sections, $title_color, $notes] = $parse($html, $local);
+    [$sections, $title_color, $notes] = $parse($html, $local, $item['title']);
   }
   catch (\Throwable $e) {
     $report[] = "SKIPPED $path: " . $e->getMessage();

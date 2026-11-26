@@ -1,5 +1,5 @@
 global:
-  version: '1.0.44'
+  version: '1.0.45'
   css:
     theme:
       assets/css/meck.css: {}
