@@ -156,18 +156,19 @@ $news_ref = $listing('meck_home_news', 'meck_news_listing', 'Homepage news (show
   'title' => 'News',
   'title_tag' => '3',
   'columns' => 3,
-  'link_title' => '',
-  'link_url' => '',
+  'link_title' => 'View All News',
+  'link_url' => 'https://news.mecknc.gov',
 ]);
 $events_ref = $listing('meck_home_events', 'meck_events_listing', 'Homepage events (shown in News and Events tabs)', [
   'display_title' => FALSE,
   'title' => 'Events',
-  'num_display' => 6,
+  // Tabs keep both panels the height of the taller one: 3 events, not 6.
+  'num_display' => 3,
   'columns' => 3,
   'display_images' => FALSE,
   'display_address' => TRUE,
-  'link_title' => '',
-  'link_url' => '',
+  'link_title' => 'View All Events',
+  'link_url' => 'https://calendar.mecknc.gov/',
 ]);
 $tab = static fn(string $label, string $icon, string $intro, string $all, string $link, string $ref): array => [
   'label' => $label,
@@ -182,8 +183,9 @@ $tabs = $component('meck_tabs', 'meck_tabs', 'News and Events', ['data' => TabsD
   'heading' => 'News and Events',
   'heading_level' => '2',
   'tabs' => [
-    $tab('News', 'newspaper', 'The latest news releases from Mecklenburg County.', 'View All News', 'https://news.mecknc.gov', $news_ref),
-    $tab('Events', 'calendar-days', 'Upcoming County events and public meetings.', 'View All Events', 'https://calendar.mecknc.gov/', $events_ref),
+    // The listings print their own "View All" link, so the tabs have none.
+    $tab('News', 'newspaper', 'The latest news releases from Mecklenburg County.', '', '', $news_ref),
+    $tab('Events', 'calendar-days', 'Upcoming County events and public meetings.', '', '', $events_ref),
   ],
   'default_tab' => 'news',
 ])]);
@@ -235,7 +237,8 @@ $departments = $component('meck_quick_links', 'meck_quick_links', 'Find a Depart
   'heading' => 'Find a Department',
   'heading_level' => '2',
   'intro' => 'Go straight to the County department or office you need.',
-  'columns' => '4',
+  // Three across: long department names wrap whole words.
+  'columns' => '3',
   'tiles' => $tiles,
   'browse_enabled' => TRUE,
   'browse_label' => 'Browse all departments',
@@ -284,9 +287,9 @@ $plan = [
   ['meck_full_width', [$hero], '', 'remove'],
   ['meck_one_column', [$services], '', 'lg'],
   ['meck_one_column', [$tabs], '', 'md'],
-  ['meck_full_width', [$cta], $grey, 'lg'],
+  ['meck_one_column', [$cta], $grey, 'lg'],
   ['meck_one_column', [$departments], '', 'lg'],
-  ['meck_full_width', [$videos], $grey, 'lg'],
+  ['meck_one_column', [$videos], $grey, 'lg'],
   ['meck_one_column', [$mecktv], '', 'lg'],
 ];
 $sections = [];
