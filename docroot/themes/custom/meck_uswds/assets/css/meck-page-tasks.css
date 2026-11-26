@@ -143,31 +143,3 @@
 ) {
   translate: 0 calc(-1 * var(--meck-page-tasks-height));
 }
-
-/* 1.0.65: phones. Safari on iOS 26 floats its toolbars over the page, so a
-   bar fixed to the bottom (or top) of the screen ends up under them. On
-   phones the bar sits in the page instead: under the site header, above the
-   page title, where nothing covers it. Its height no longer offsets the
-   page or other floating controls (the !important outranks the inline value
-   meck-page-tasks.js sets), and "More" opens downward. */
-@media (max-width: 40em) {
-  .meck-has-page-tasks {
-    --meck-page-tasks-height: 0px !important;
-    scroll-padding-bottom: 0;
-  }
-  .meck-has-page-tasks body {
-    padding-bottom: 0;
-  }
-  .meck-has-page-tasks .meck-page-tasks {
-    position: relative;
-    inset: auto;
-    z-index: 100;
-    padding-bottom: 0.25rem;
-  }
-  .meck-page-tasks .meck-page-tasks__overflow {
-    inset-block-end: auto;
-    inset-block-start: 100%;
-    max-height: 70vh;
-    max-height: 70dvh;
-  }
-}
