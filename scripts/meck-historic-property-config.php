@@ -27,9 +27,17 @@ $source = new FileStorage($dir);
 $etm = \Drupal::entityTypeManager();
 $cm = \Drupal::service('config.manager');
 
-$fields = ['field_address', 'field_details', 'field_exclude_from_search', 'field_facility_category', 'field_image', 'field_location', 'field_metatag', 'field_summary', 'layout_builder__layout'];
+$fields = [
+  'field_address', 'field_details', 'field_exclude_from_search',
+  'field_facility_category', 'field_image', 'field_location',
+  'field_metatag', 'field_summary', 'layout_builder__layout',
+];
 // Meck Historic Property's own fields (and their vocabularies).
-$own = ['field_historic_area', 'field_historic_property_type', 'field_designation_status', 'field_designation_date', 'field_year_built', 'field_architect', 'field_architectural_style', 'field_open_to_public'];
+$own = [
+  'field_historic_area', 'field_historic_property_type',
+  'field_designation_status', 'field_designation_date', 'field_year_built',
+  'field_architect', 'field_architectural_style', 'field_open_to_public',
+];
 $names = [
   'taxonomy.vocabulary.meck_historic_area',
   'taxonomy.vocabulary.meck_historic_property_type',
