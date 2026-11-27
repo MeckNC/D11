@@ -24,14 +24,14 @@ use Symfony\Component\HttpFoundation\RequestStack;
 /**
  * Meck Listing Filter: the search page from the Figma designs.
  *
- * Filters on the left (Keyword box, facet groups with counts, Clear and
- * Search buttons), results on the right ("1 - 10 of 36 Results", Sort by,
- * cards, numbered pages). Nothing changes until Search is pressed: the form
+ * Filters on the left (Keyword box, facet groups with counts, Clear All and
+ * Apply buttons), results on the right ("1 - 10 of 36 Results", Sort by,
+ * cards, numbered pages). Nothing changes until Apply is pressed: the form
  * is a plain GET form, so each search is an ordinary page address that can
  * be bookmarked and shared.
  *
  * Results come from the source's saved copy of the index (Snapshot), so a
- * search, Clear, sort or page change never queries SearchStax.
+ * filter, Clear All, sort or page change never queries SearchStax.
  */
 #[Block(
   id: 'meck_listing_filter',
@@ -54,7 +54,7 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
   ];
 
   /**
-   * Meck Buttons tones offered for the Search and Clear buttons.
+   * Meck Buttons tones offered for the Apply and Clear All buttons.
    */
   public const TONES = [
     'navy' => 'Navy (Services Search design)',
@@ -168,7 +168,7 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
       '#title' => $this->t('Button tone'),
       '#options' => self::TONES,
       '#default_value' => isset(self::TONES[$config['tone']]) ? $config['tone'] : 'navy',
-      '#description' => $this->t('Meck Buttons tone for the Search and Clear buttons and ticked boxes.'),
+      '#description' => $this->t('Meck Buttons tone for the Apply and Clear All buttons and ticked boxes.'),
     ];
     return $form;
   }

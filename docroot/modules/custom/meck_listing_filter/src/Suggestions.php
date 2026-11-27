@@ -11,7 +11,7 @@ namespace Drupal\meck_listing_filter;
  * typing never queries SearchStax. Three kinds:
  * - item: a service, property or park; picking it opens its page;
  * - option: a filter option (a department, an amenity); picking it ticks
- *   that box, and the results change when Search is pressed;
+ *   that box, and the results change when Apply is pressed;
  * - word: a synonym; picking it fills the Keyword box.
  */
 final class Suggestions {

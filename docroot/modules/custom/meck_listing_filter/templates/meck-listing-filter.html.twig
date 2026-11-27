@@ -70,8 +70,15 @@
           {% endfor %}
 
           <div class="mlf__actions">
-            <a class="meck-button meck-button--solid meck-button--{{ tone }} meck-button--white mlf__clear" href="{{ clear_url }}">{{ 'Clear'|t }}</a>
-            <button type="submit" class="meck-button meck-button--solid meck-button--{{ tone }} mlf__submit">{{ 'Search'|t }}</button>
+            {# Clear All: a link back to the unfiltered list once filters are
+               applied; before that, a gray disabled button that turns on
+               when a box is ticked or a keyword typed. #}
+            {% if searched %}
+              <a class="meck-button meck-button--solid meck-button--{{ tone }} meck-button--white mlf__clear" href="{{ clear_url }}" data-mlf-clear>{{ 'Clear All'|t }}</a>
+            {% else %}
+              <button type="button" class="meck-button meck-button--solid meck-button--{{ tone }} meck-button--white mlf__clear" disabled data-mlf-clear>{{ 'Clear All'|t }}</button>
+            {% endif %}
+            <button type="submit" class="meck-button meck-button--solid meck-button--{{ tone }} mlf__submit">{{ 'Apply'|t }}</button>
           </div>
         </div>
       </aside>

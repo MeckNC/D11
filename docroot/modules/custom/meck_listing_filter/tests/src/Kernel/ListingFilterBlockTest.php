@@ -88,11 +88,16 @@ class ListingFilterBlockTest extends KernelTestBase {
     $this->assertStringContainsString('Green Park', $html);
     $this->assertStringNotContainsString('Red Mill', $html);
     $this->assertStringContainsString('aria-current="page"', $html);
+    // Apply, and a disabled Clear All until something is chosen.
+    $this->assertStringContainsString('mlf__submit">Apply</button>', $html);
+    $this->assertMatchesRegularExpression('#<button type="button" class="[^"]*mlf__clear" disabled data-mlf-clear>Clear All</button>#', $html);
 
     // Ticking Red: two results; the index is not read again.
     $html = $this->renderBlock(['f' => ['color' => ['red']]]);
     $this->assertStringContainsString('Showing 1 – 2 of 2 things', $html);
     $this->assertStringContainsString('value="red" checked', $html);
+    // Filters applied: Clear All links back to the unfiltered list.
+    $this->assertMatchesRegularExpression('#<a class="[^"]*mlf__clear" href="/[^"]*" data-mlf-clear>Clear All</a>#', $html);
     $this->assertStringNotContainsString('Blue House', $html);
     $this->assertSame(1, $this->container->get('state')->get('meck_listing_filter_test.reads'));
 

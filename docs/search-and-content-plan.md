@@ -89,8 +89,9 @@ Starting lists (to be checked against the real terms):
   - Historic properties: the park design in full, with Region and Property
     type facets, no icons, and a "Property details" sidebar instead of
     amenities.
-- Layout: Keyword box, facet groups with counts, **Search** and **Clear**
-  buttons (nothing filters until Search is pressed), result count, Sort,
+- Layout: Keyword box, facet groups with counts, **Apply** and **Clear All**
+  buttons (nothing filters until Apply is pressed; Clear All is gray and
+  disabled until something is ticked or typed), result count, Sort,
   numbered pages (10 per page).
 - Data: a cached snapshot of the index, refreshed on a schedule (default
   hourly, 8am to 6pm Eastern, weekdays; editable in Search settings).

@@ -28,8 +28,9 @@ tone (Navy for services, Green for parks).
   site for …" (/search?keyword=…, set in `meck_listing_filter.settings`
   site_search); only that click can cause a SearchStax query.
 
-- The form is a plain GET form: nothing changes until **Search** is pressed;
-  **Clear** opens the page with no search. Every search is a normal address
+- The form is a plain GET form: nothing changes until **Apply** is pressed;
+  **Clear All** (gray and disabled until something is ticked or typed)
+  opens the list unfiltered. Every filter is a normal address
   (`?keys=…&f[department][]=public-health&sort=az&page=1`).
 - Ticked options in one group widen the results; groups narrow each other.
   Counts in a group ignore that group's own ticks.
@@ -43,7 +44,7 @@ The Keyword box suggests, after two letters:
 
 - names (a service, property or park): picking one opens its page;
 - filter options (a department, a region, an amenity): picking one ticks
-  that box, and the results change when Search is pressed;
+  that box, and the results change when Apply is pressed;
 - synonyms: picking one fills the Keyword box.
 
 The list comes from the saved copy (`/meck-listing-filter/suggestions/

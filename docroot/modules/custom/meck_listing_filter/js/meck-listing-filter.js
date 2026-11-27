@@ -3,7 +3,7 @@
  * Meck Listing Filter: small helpers. Without JavaScript the form still
  * works (every option is shown and Sort has its own button).
  *
- * Nothing here searches: results change only when the form is sent (Search,
+ * Nothing here filters: results change only when the form is sent (Apply,
  * or a new Sort order, which only reorders the saved results).
  */
 ((Drupal, once) => {
@@ -134,7 +134,7 @@
           input.value = '';
           input.dispatchEvent(new Event('input'));
           if (status) {
-            status.textContent = Drupal.t('@label ticked under @group. Press Search to see the results.', {
+            status.textContent = Drupal.t('@label ticked under @group. Press Apply to see the results.', {
               '@label': s.label,
               '@group': s.group_label,
             });
@@ -248,6 +248,33 @@
         }
         if (input && input.dataset.mlfSuggest && window.fetch) {
           suggest(root, input);
+        }
+
+        // Clear All: gray and disabled until something is ticked or typed.
+        // Before anything is applied it clears the form here; once filters
+        // are applied it is a link back to the unfiltered list.
+        const clearAll = root.querySelector('button[data-mlf-clear]');
+        if (clearAll && form) {
+          const boxes = () => [...form.querySelectorAll('input[type="checkbox"]')];
+          const update = () => {
+            clearAll.disabled = !(boxes().some((box) => box.checked) || (input && input.value.trim() !== ''));
+          };
+          form.addEventListener('change', update);
+          form.addEventListener('input', update);
+          clearAll.addEventListener('click', () => {
+            boxes().forEach((box) => {
+              box.checked = false;
+            });
+            if (input) {
+              input.value = '';
+              input.dispatchEvent(new Event('input'));
+            }
+            update();
+            if (input) {
+              input.focus();
+            }
+          });
+          update();
         }
 
         // Show more / Show less in long groups.
