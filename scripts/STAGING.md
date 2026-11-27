@@ -51,7 +51,8 @@ drush php:script scripts/meck-facility-listing.php
 
 ## Blog turned off
 
-The Blog content type is removed from config/default (it had no content).
+The Blog content type and the Blog Admin and Blog Contributor roles are
+removed from config/default (Blog had no content).
 On a site that still has it, remove it without a full config import:
 
 ```
