@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.3 – Nov. 27, 2026
+
+- Photo design on wide screens: the content is the navigation bar's content width (its 90rem less its gutters), so the heading lines up with the logo and the card with the header tools. It was the full 90rem, 2rem wider on each side.
+
 ## 1.6.1 – Nov. 26, 2026
 
 - Photo design: the accent bar moves **under** the heading (72 × 6px, rounded), like the other homepage section headings. It has its own Meck color picker, **Accent bar under the heading**, with Light Orange as the default. It no longer follows the search button color.
