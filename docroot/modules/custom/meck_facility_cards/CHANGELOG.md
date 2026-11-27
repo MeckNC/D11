@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2
+
+- Partner sites left out by default: facilities whose only category is Ryan
+  White Part A Subrecipients (partner clinics, listed with the Location
+  directory and map block instead). New filter setting **Include partner
+  sites**.
+
 ## 1.0.1
 
 - One building under another name merges too: same address and the same

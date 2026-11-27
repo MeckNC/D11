@@ -58,6 +58,14 @@ class FacilitySource extends ServiceSource {
   public const PROJECT_CATEGORIES = ['Park Project', 'Greenway Project', 'Planning Study', 'Facility Project'];
 
   /**
+   * Categories of partner sites, not county facilities.
+   *
+   * The Ryan White clinics are listed with the Location directory and map
+   * block (Property map) instead.
+   */
+  public const PARTNER_CATEGORIES = ['Ryan White Part A Subrecipients'];
+
+  /**
    * Categories too general to show as a tag or group by.
    */
   public const GENERIC_CATEGORIES = ['County Facility'];
@@ -80,6 +88,13 @@ class FacilitySource extends ServiceSource {
   public bool $projects = FALSE;
 
   /**
+   * Whether cards() keeps partner sites when not told.
+   *
+   * The block sets this from its "Include partner sites" setting.
+   */
+  public bool $partners = FALSE;
+
+  /**
    * Cards, A to Z, one per building.
    *
    * @param string[] $args
@@ -97,9 +112,12 @@ class FacilitySource extends ServiceSource {
    *   Whole summaries instead of short.
    * @param bool|null $projects
    *   Whether to keep projects and studies; NULL for $this->projects.
+   * @param bool|null $partners
+   *   Whether to keep partner sites; NULL for $this->partners.
    */
-  public function cards(array $args, int $limit = 0, bool $images = FALSE, bool $preview = FALSE, array $departments = [], bool $full_summary = FALSE, ?bool $projects = NULL): array {
+  public function cards(array $args, int $limit = 0, bool $images = FALSE, bool $preview = FALSE, array $departments = [], bool $full_summary = FALSE, ?bool $projects = NULL, ?bool $partners = NULL): array {
     $projects ??= $this->projects;
+    $partners ??= $this->partners;
     $all = [];
     foreach ($this->rows($args, $preview) as $row) {
       if ($card = $this->rowToCard($row, $images, $full_summary)) {
@@ -111,6 +129,9 @@ class FacilitySource extends ServiceSource {
     $out = [];
     foreach ($cards as $card) {
       if (!$projects && static::onlyProjects($card['categories'])) {
+        continue;
+      }
+      if (!$partners && static::onlyPartners($card['categories'])) {
         continue;
       }
       if ($wanted && !array_intersect($wanted, array_map('mb_strtolower', $card['categories']))) {
@@ -338,6 +359,14 @@ class FacilitySource extends ServiceSource {
   }
 
   /**
+   * Whether every category is a partner site's (none: not a partner).
+   */
+  public static function onlyPartners(array $categories): bool {
+    $categories = array_diff($categories, self::GENERIC_CATEGORIES);
+    return $categories && !array_diff($categories, self::PARTNER_CATEGORIES);
+  }
+
+  /**
    * An indexed address, tidied.
    *
    * "1801 Rozzelles Ferry E\Road , Charlotte" becomes
@@ -413,7 +442,7 @@ class FacilitySource extends ServiceSource {
       return $hit->data;
     }
     $names = [];
-    foreach ($this->cards([], 0, FALSE, FALSE, [], FALSE, TRUE) as $card) {
+    foreach ($this->cards([], 0, FALSE, FALSE, [], FALSE, TRUE, TRUE) as $card) {
       foreach ($card['categories'] as $name) {
         $names[$name] = $name;
       }
@@ -431,7 +460,7 @@ class FacilitySource extends ServiceSource {
     $key = (int) $images . (int) $full_summary;
     if (!isset($memo[$key])) {
       $memo[$key] = [];
-      foreach ($this->cards([], 0, $images, FALSE, [], $full_summary, TRUE) as $card) {
+      foreach ($this->cards([], 0, $images, FALSE, [], $full_summary, TRUE, TRUE) as $card) {
         $memo[$key][static::normUrl($card['url'])] ??= $card;
       }
     }

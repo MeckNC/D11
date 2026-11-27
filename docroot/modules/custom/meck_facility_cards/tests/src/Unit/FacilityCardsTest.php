@@ -119,6 +119,10 @@ final class FacilityCardsTest extends UnitTestCase {
     $this->assertTrue(FacilitySource::onlyProjects(['Park Project', 'Greenway Project']));
     $this->assertFalse(FacilitySource::onlyProjects(['Park Project', 'Pavilions']));
     $this->assertFalse(FacilitySource::onlyProjects([]));
+    $this->assertTrue(FacilitySource::onlyPartners(['Ryan White Part A Subrecipients']));
+    $this->assertTrue(FacilitySource::onlyPartners(['County Facility', 'Ryan White Part A Subrecipients']));
+    $this->assertFalse(FacilitySource::onlyPartners(['Public Health', 'Ryan White Part A Subrecipients']));
+    $this->assertFalse(FacilitySource::onlyPartners([]));
     $this->assertSame('1801 Rozzelles Ferry E Road, Charlotte', FacilitySource::address('1801 Rozzelles Ferry E\\Road , Charlotte'));
     $this->assertSame('https://www.google.com/maps/search/?api=1&query=430%20Stitt%20Road%2C%20Charlotte', FacilitySource::directionsUrl('430 Stitt Road, Charlotte'));
     $this->assertSame('northwestpublichealthdepartment', FacilitySource::nameKey('North West Public Health Department - new title'));
@@ -134,6 +138,7 @@ final class FacilityCardsTest extends UnitTestCase {
     $this->assertTrue($c['show_address']);
     $this->assertTrue($c['show_tags']);
     $this->assertFalse($c['include_projects']);
+    $this->assertFalse($c['include_partners']);
     $c = MeckFacilityCardsBlock::normalize([
       'show_facilities' => FALSE,
       'include_projects' => 1,
