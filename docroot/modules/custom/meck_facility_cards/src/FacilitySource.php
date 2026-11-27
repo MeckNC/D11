@@ -144,6 +144,9 @@ class FacilitySource extends ServiceSource {
     $card['location'] = static::plain((string) static::rowValue($row, [], 'field_location'));
     $card['categories'] = static::categories(static::rowValues($row, [], 'parent_name'));
     $card['has_image_source'] = (bool) static::rowValue($row, [], 'field_image_url_name');
+    // This site's own Meck Facility page (built by
+    // scripts/meck-facility-pages.php) rather than a county site's.
+    $card['local'] = static::rowValue($row, [], 'type') === 'meck_facility';
     $card['department'] = [
       'name' => static::primaryCategory($card['categories']),
       'url' => '',
@@ -181,10 +184,12 @@ class FacilitySource extends ServiceSource {
    * One card per building, with every copy's services.
    *
    * Copies are matched by name (case, spacing, punctuation, a trailing
-   * "(VCW)" and "- new title" ignored). The copy kept is the one most
-   * services point to, then one with an address, then an image, then by
-   * SITE_ORDER; it takes the first address, location and image any copy
-   * has, and every copy's categories. A card's position is its first copy's (A to Z).
+   * "(VCW)" and "- new title" ignored). This site's own Meck Facility page
+   * wins; else the copy most services point to, then one with an address,
+   * then an image, then by SITE_ORDER. The card takes the first address,
+   * location and image any copy has, and every copy's categories.
+   * source_url is the best county site copy (the one a Meck Facility page
+   * is built from), even when this site's page wins. A card's position is its first copy's (A to Z).
    *
    * @param array[] $cards
    *   Facility cards.
@@ -211,6 +216,7 @@ class FacilitySource extends ServiceSource {
         $site = (string) parse_url($copy['url'], PHP_URL_HOST);
         $rank = array_search($site, self::SITE_ORDER, TRUE);
         $scored[$i] = [
+          !empty($copy['local']) ? 1 : 0,
           count($mine),
           $copy['address'] !== '' ? 1 : 0,
           ($copy['image'] || !empty($copy['has_image_source'])) ? 1 : 0,
@@ -218,12 +224,17 @@ class FacilitySource extends ServiceSource {
         ];
       }
       $best = 0;
+      $source = NULL;
       foreach ($scored as $i => $score) {
         if ($score > $scored[$best]) {
           $best = $i;
         }
+        if (empty($copies[$i]['local']) && ($source === NULL || $score > $scored[$source])) {
+          $source = $i;
+        }
       }
       $card = $copies[$best];
+      $card['source_url'] = $source !== NULL ? $copies[$source]['url'] : '';
       foreach ($copies as $copy) {
         foreach (['address', 'location'] as $key) {
           if ($card[$key] === '' && $copy[$key] !== '') {
@@ -238,7 +249,7 @@ class FacilitySource extends ServiceSource {
       $card['department']['name'] = static::primaryCategory($card['categories']);
       uasort($links, static fn(array $a, array $b): int => strnatcasecmp($a['title'], $b['title']));
       $card['facilities'] = array_values($links);
-      unset($card['has_image_source']);
+      unset($card['has_image_source'], $card['local']);
       $out[] = $card;
     }
     return $out;

@@ -32,6 +32,9 @@ Prod stores facilities unevenly, so the block cleans them up:
   trailing "(VCW)" and "- new title"). The card is the copy most services
   point to, then one with an address, then an image, then dcr, health,
   parkandrec, wipeoutwaste; it gets every copy's services.
+- **This site's page first.** Once scripts/meck-facility-pages.php has
+  built this site's one Meck Facility page for a building, the card links to
+  it (with every copy's services still listed).
 - **No hub pages.** A facility with other facilities under its address
   (dcr's "Community Resource Centers") is left out.
 - **Clean categories.** "PRK - Nature Centers" and "Nature Centers - Cloned"
@@ -51,3 +54,11 @@ The Meck Services Cards settings, with these differences:
 - **Show the services offered here** (on by default), **Show the address,
   with a Directions link** (on) and **Show categories as tags** (on).
 - Not offered: department description and image.
+
+## One page per building
+
+`scripts/meck-facility-pages.php` builds exactly one Meck Facility page on
+this site for each building the cards show, from the copy the card picks,
+at `/facility/` plus the building's name. Run it with `--list` to see the
+buildings and copies, and `--dry-run` before saving. Re-running updates the
+same pages.
