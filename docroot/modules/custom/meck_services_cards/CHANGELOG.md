@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0
+
+- Template: optional card tags (pills above the title) and details (lines
+  under the title, each with an optional icon and link), and the
+  `facilities_label` variable (text above a card's links), for blocks built
+  on this one (Meck Facility Cards). Services cards are unchanged.
+
 ## 1.2.2
 
 - Template variable `label`: the section's accessible name when it has no

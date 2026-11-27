@@ -309,6 +309,65 @@
   text-underline-offset: 3px;
 }
 
+/* Optional tags above the title and detail lines under it (blocks built on
+   this one, such as Meck Facility Cards). */
+.msc-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+}
+
+.msc-card__tag {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  background: var(--msc-rule);
+  color: var(--msc-text);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.msc-card__details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  color: var(--msc-text);
+  font-size: 1rem;
+  line-height: 1.4;
+  list-style: none;
+}
+
+.msc-card__detail {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+
+.msc-card__detail-icon {
+  flex: 0 0 1rem;
+  color: var(--msc-navy);
+  text-align: center;
+}
+
+.msc-card__detail-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Above the title link that covers the card, like the facility links. */
+.msc-card__detail-link {
+  position: relative;
+  z-index: 1;
+  color: var(--msc-navy);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .msc-card { transition: none; }
 }

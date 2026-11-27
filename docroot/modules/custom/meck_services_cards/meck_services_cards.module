@@ -42,6 +42,8 @@ function meck_services_cards_theme(): array {
         'icons' => [],
         // Accessible name of the section when it has no heading.
         'label' => '',
+        // Text above each card's facility links ('' for the services text).
+        'facilities_label' => '',
       ],
     ],
   ];

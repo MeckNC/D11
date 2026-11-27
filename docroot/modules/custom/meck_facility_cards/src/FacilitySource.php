@@ -1,0 +1,459 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_facility_cards;
+
+use Drupal\meck_services_cards\ServiceSource;
+use Drupal\search_api\Entity\Index;
+use Drupal\views\ResultRow;
+
+/**
+ * Facility data for the Meck Facility Cards block.
+ *
+ * Reads the shared Search API index "content" the way Meck Services Cards
+ * reads services: every published Facility on every county site, plus this
+ * site's Meck Facility pages; hl.mecknc.gov's landmarks (site hash "hlc")
+ * are left out (Meck Historic Property Cards lists them).
+ *
+ * Prod stores facilities unevenly, so the cards clean them up:
+ * - copies of one building on several sites (the Community Resource Centers
+ *   are on up to five) show once: the copy most services point to (then the
+ *   one with an address, an image), with every copy's services;
+ * - hub pages (a facility with other facilities under its address, such as
+ *   dcr.mecknc.gov's "Community Resource Centers") are left out;
+ * - categories are cleaned ("PRK - Nature Centers" and "Nature Centers - Cloned"
+ *   become "Nature Centers"), and facilities whose only categories are
+ *   projects or studies (Park Project, Greenway Project, Planning Study,
+ *   Facility Project) are left out unless asked for.
+ *
+ * Each card has the ServiceSource card keys plus: address, location (the
+ * place name, for example "Freedom Park"), categories, and facilities: the
+ * services that name this facility (in the shape of the services' facility
+ * links), for "Services offered here:". The department key holds the first
+ * category, for grouping and the Category filter.
+ */
+class FacilitySource extends ServiceSource {
+
+  public const INDEX = 'content';
+
+  /**
+   * Facility types: the county sites' and this site's.
+   */
+  public const TYPES = ['facility', 'meck_facility'];
+
+  /**
+   * Service types whose Facility field links services to facilities.
+   */
+  public const SERVICE_TYPES = ['service', 'meck_service'];
+
+  /**
+   * Site hash of hl.mecknc.gov, whose facilities are historic landmarks.
+   */
+  public const LANDMARK_HASH = 'hlc';
+
+  /**
+   * Categories that are projects or studies, not places.
+   */
+  public const PROJECT_CATEGORIES = ['Park Project', 'Greenway Project', 'Planning Study', 'Facility Project'];
+
+  /**
+   * Categories too general to show as a tag or group by.
+   */
+  public const GENERIC_CATEGORIES = ['County Facility'];
+
+  /**
+   * Sites whose copy of a shared building wins a tie, best first.
+   */
+  public const SITE_ORDER = ['dcr.mecknc.gov', 'health.mecknc.gov', 'parkandrec.mecknc.gov', 'wipeoutwaste.mecknc.gov'];
+
+  /**
+   * Whether cards() keeps projects and studies when not told.
+   *
+   * The block sets this from its "Include projects and studies" setting.
+   */
+  public bool $projects = FALSE;
+
+  /**
+   * Cards, A to Z, one per building.
+   *
+   * @param string[] $args
+   *   Not used (facilities have no service terms).
+   * @param int $limit
+   *   Most cards; 0 for all.
+   * @param bool $images
+   *   Whether cards get their image.
+   * @param bool $preview
+   *   Whether this is a Layout Builder preview.
+   * @param string[] $departments
+   *   Category names to keep (any of the facility's categories); empty keeps
+   *   every facility.
+   * @param bool $full_summary
+   *   Whole summaries instead of short.
+   * @param bool|null $projects
+   *   Whether to keep projects and studies; NULL for $this->projects.
+   */
+  public function cards(array $args, int $limit = 0, bool $images = FALSE, bool $preview = FALSE, array $departments = [], bool $full_summary = FALSE, ?bool $projects = NULL): array {
+    $projects ??= $this->projects;
+    $all = [];
+    foreach ($this->rows($args, $preview) as $row) {
+      if ($card = $this->rowToCard($row, $images, $full_summary)) {
+        $all[] = $card;
+      }
+    }
+    $cards = static::merge(static::withoutHubs($all), $this->servicesByFacility());
+    $wanted = array_map(static fn(string $n): string => mb_strtolower(trim($n)), $departments);
+    $out = [];
+    foreach ($cards as $card) {
+      if (!$projects && static::onlyProjects($card['categories'])) {
+        continue;
+      }
+      if ($wanted && !array_intersect($wanted, array_map('mb_strtolower', $card['categories']))) {
+        continue;
+      }
+      $out[] = $card;
+      if ($limit > 0 && count($out) >= $limit) {
+        break;
+      }
+    }
+    return $out;
+  }
+
+  /**
+   * Card data from one row, with the facility's own fields.
+   */
+  public function rowToCard(ResultRow $row, bool $images = FALSE, bool $full_summary = FALSE): ?array {
+    $card = parent::rowToCard($row, $images, $full_summary);
+    if (!$card) {
+      return NULL;
+    }
+    if ($images && !$card['image']) {
+      $path = '';
+      foreach (['node__image_style__node_fid__277x177', 'field_image_url_name'] as $field_id) {
+        $path = (string) static::rowValue($row, [], $field_id);
+        if ($path !== '') {
+          break;
+        }
+      }
+      $site = (string) static::rowValue($row, [], 'site');
+      if ($src = static::absoluteImage($path, $site !== '' ? $site : $card['url'])) {
+        $card['image'] = ['src' => $src, 'alt' => '', 'width' => NULL, 'height' => NULL];
+      }
+    }
+    $card['address'] = static::address((string) static::rowValue($row, [], 'field_address'));
+    $card['location'] = static::plain((string) static::rowValue($row, [], 'field_location'));
+    $card['categories'] = static::categories(static::rowValues($row, [], 'parent_name'));
+    $card['has_image_source'] = (bool) static::rowValue($row, [], 'field_image_url_name');
+    $card['department'] = [
+      'name' => static::primaryCategory($card['categories']),
+      'url' => '',
+      'description' => '',
+      'image' => '',
+    ];
+    $card['facilities'] = [];
+    return $card;
+  }
+
+  /**
+   * Cards without hub pages (with other facilities under their address).
+   *
+   * @param array[] $cards
+   *   Facility cards.
+   *
+   * @return array[]
+   *   The cards that are not hubs, in order.
+   */
+  public static function withoutHubs(array $cards): array {
+    $paths = array_map(static fn(array $c): string => static::normUrl($c['url']), $cards);
+    $out = [];
+    foreach ($cards as $i => $card) {
+      foreach ($paths as $other) {
+        if (str_starts_with($other, $paths[$i] . '/')) {
+          continue 2;
+        }
+      }
+      $out[] = $card;
+    }
+    return $out;
+  }
+
+  /**
+   * One card per building, with every copy's services.
+   *
+   * Copies are matched by name (case, spacing, punctuation, a trailing
+   * "(VCW)" and "- new title" ignored). The copy kept is the one most
+   * services point to, then one with an address, then an image, then by
+   * SITE_ORDER; it takes the first address, location and image any copy
+   * has, and every copy's categories. A card's position is its first copy's (A to Z).
+   *
+   * @param array[] $cards
+   *   Facility cards.
+   * @param array<string, array> $services
+   *   normUrl(facility address) => list of service links (title, url).
+   *
+   * @return array[]
+   *   The merged cards.
+   */
+  public static function merge(array $cards, array $services): array {
+    $groups = [];
+    foreach ($cards as $card) {
+      $groups[static::nameKey($card['title'])][] = $card;
+    }
+    $out = [];
+    foreach ($groups as $copies) {
+      $links = [];
+      $scored = [];
+      foreach ($copies as $i => $copy) {
+        $mine = $services[static::normUrl($copy['url'])] ?? [];
+        foreach ($mine as $link) {
+          $links[mb_strtolower($link['title'])] ??= $link;
+        }
+        $site = (string) parse_url($copy['url'], PHP_URL_HOST);
+        $rank = array_search($site, self::SITE_ORDER, TRUE);
+        $scored[$i] = [
+          count($mine),
+          $copy['address'] !== '' ? 1 : 0,
+          ($copy['image'] || !empty($copy['has_image_source'])) ? 1 : 0,
+          $rank === FALSE ? -99 : -$rank,
+        ];
+      }
+      $best = 0;
+      foreach ($scored as $i => $score) {
+        if ($score > $scored[$best]) {
+          $best = $i;
+        }
+      }
+      $card = $copies[$best];
+      foreach ($copies as $copy) {
+        foreach (['address', 'location'] as $key) {
+          if ($card[$key] === '' && $copy[$key] !== '') {
+            $card[$key] = $copy[$key];
+          }
+        }
+        if (!$card['image'] && $copy['image']) {
+          $card['image'] = $copy['image'];
+        }
+        $card['categories'] = static::categories([...$card['categories'], ...$copy['categories']]);
+      }
+      $card['department']['name'] = static::primaryCategory($card['categories']);
+      uasort($links, static fn(array $a, array $b): int => strnatcasecmp($a['title'], $b['title']));
+      $card['facilities'] = array_values($links);
+      unset($card['has_image_source']);
+      $out[] = $card;
+    }
+    return $out;
+  }
+
+  /**
+   * A building's name as compared across sites.
+   */
+  public static function nameKey(string $title): string {
+    $title = mb_strtolower(static::plain($title));
+    $title = (string) preg_replace('/\s*-\s*new title$/', '', $title);
+    $title = (string) preg_replace('/\s*\([^)]*\)\s*$/', '', $title);
+    return (string) preg_replace('/[^a-z0-9]+/', '', $title);
+  }
+
+  /**
+   * Category names, cleaned: no "PRK - " or " - Cloned", each once.
+   *
+   * @param string[] $names
+   *   Facility Category names from the index.
+   *
+   * @return string[]
+   *   The names, in order.
+   */
+  public static function categories(array $names): array {
+    $out = [];
+    foreach ($names as $name) {
+      $name = static::plain((string) $name);
+      $name = (string) preg_replace('/^PRK\s*-\s*/i', '', $name);
+      $name = trim((string) preg_replace('/\s*-\s*Cloned$/i', '', $name));
+      if ($name !== '') {
+        $out[mb_strtolower($name)] ??= $name;
+      }
+    }
+    return array_values($out);
+  }
+
+  /**
+   * The category to group by: the first that is not too general.
+   */
+  public static function primaryCategory(array $categories): string {
+    foreach ($categories as $name) {
+      if (!in_array($name, self::GENERIC_CATEGORIES, TRUE)) {
+        return $name;
+      }
+    }
+    return $categories[0] ?? '';
+  }
+
+  /**
+   * Whether every category is a project or study (none: not a project).
+   */
+  public static function onlyProjects(array $categories): bool {
+    return $categories && !array_diff($categories, self::PROJECT_CATEGORIES);
+  }
+
+  /**
+   * An indexed address, tidied.
+   *
+   * "1801 Rozzelles Ferry E\Road , Charlotte" becomes
+   * "1801 Rozzelles Ferry E Road, Charlotte".
+   */
+  public static function address(string $value): string {
+    $value = static::plain(str_replace('\\', ' ', $value));
+    $value = (string) preg_replace('/\s+,/', ',', $value);
+    $value = (string) preg_replace('/\s{2,}/', ' ', $value);
+    return trim($value, " ,");
+  }
+
+  /**
+   * A Google Maps directions link for an address.
+   */
+  public static function directionsUrl(string $address): string {
+    return 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($address);
+  }
+
+  /**
+   * An image path made absolute against a site or page address, or ''.
+   */
+  public static function absoluteImage(string $path, string $base): string {
+    $path = trim($path);
+    if (preg_match('#^https?://\S+$#i', $path)) {
+      return $path;
+    }
+    if (!str_starts_with($path, '/') || str_starts_with($path, '//')) {
+      return '';
+    }
+    $scheme = parse_url($base, PHP_URL_SCHEME);
+    $host = parse_url($base, PHP_URL_HOST);
+    if (!in_array($scheme, ['http', 'https'], TRUE) || !$host) {
+      return '';
+    }
+    return 'https://' . $host . str_replace(' ', '%20', $path);
+  }
+
+  /**
+   * Services that name each facility, by normalized facility address.
+   *
+   * @return array<string, array<int, array{title: string, url: string}>>
+   *   The service links.
+   */
+  public function servicesByFacility(): array {
+    static $memo = NULL;
+    if ($memo !== NULL) {
+      return $memo;
+    }
+    $memo = [];
+    foreach ($this->search(self::SERVICE_TYPES, FALSE) as $item) {
+      $row = new ResultRow(['_item' => $item]);
+      $title = static::plain((string) static::rowValue($row, [], 'title'));
+      $url = trim((string) static::rowValue($row, [], 'url'));
+      if ($title === '' || !preg_match('#^https?://#i', $url)) {
+        continue;
+      }
+      foreach (static::rowValues($row, [], 'field_service_facility_absolute_url') as $facility) {
+        $memo[static::normUrl($facility)][$url] = ['title' => $title, 'url' => $url];
+      }
+    }
+    $memo = array_map('array_values', $memo);
+    return $memo;
+  }
+
+  /**
+   * Every town or category with facilities, A to Z (filter and colors).
+   */
+  public function departmentNames(): array {
+    $cid = 'meck_facility_cards:categories';
+    $cache = \Drupal::cache();
+    if ($hit = $cache->get($cid)) {
+      return $hit->data;
+    }
+    $names = [];
+    foreach ($this->cards([], 0, FALSE, FALSE, [], FALSE, TRUE) as $card) {
+      foreach ($card['categories'] as $name) {
+        $names[$name] = $name;
+      }
+    }
+    uksort($names, 'strnatcasecmp');
+    $cache->set($cid, $names, time() + 3600, ['search_api_list:' . self::INDEX]);
+    return $names;
+  }
+
+  /**
+   * Every facility by normalized page address, for hand-picked rows.
+   */
+  public function byUrl(bool $images = FALSE, bool $full_summary = FALSE): array {
+    static $memo = [];
+    $key = (int) $images . (int) $full_summary;
+    if (!isset($memo[$key])) {
+      $memo[$key] = [];
+      foreach ($this->cards([], 0, $images, FALSE, [], $full_summary, TRUE) as $card) {
+        $memo[$key][static::normUrl($card['url'])] ??= $card;
+      }
+    }
+    return $memo[$key];
+  }
+
+  /**
+   * No local terms for categories: colors come from the block only.
+   */
+  public function localDepartments(): array {
+    return [];
+  }
+
+  /**
+   * Every facility in the index, A to Z, as view-style rows.
+   */
+  protected function rows(array $args, bool $preview = FALSE): array {
+    return array_map(static fn($item): ResultRow => new ResultRow(['_item' => $item]), $this->search(self::TYPES, TRUE));
+  }
+
+  /**
+   * Published index items of the given types, A to Z, read in pages.
+   *
+   * @param string[] $types
+   *   Content types.
+   * @param bool $skip_landmarks
+   *   Whether to leave out hl.mecknc.gov's items.
+   *
+   * @return \Drupal\search_api\Item\ItemInterface[]
+   *   The items.
+   */
+  protected function search(array $types, bool $skip_landmarks): array {
+    $items = [];
+    try {
+      $index = Index::load(self::INDEX);
+    }
+    catch (\Throwable) {
+      $index = NULL;
+    }
+    if (!$index || !$index->status()) {
+      return $items;
+    }
+    for ($page = 0; $page < self::MAX_PAGES; $page++) {
+      try {
+        $query = $index->query();
+        $query->addCondition('published', TRUE);
+        $query->addCondition('type', $types, 'IN');
+        if ($skip_landmarks) {
+          $query->addCondition('hash', self::LANDMARK_HASH, '<>');
+        }
+        $query->sort('title', 'ASC');
+        $query->range($page * self::PAGE_SIZE, self::PAGE_SIZE);
+        $found = array_values($query->execute()->getResultItems());
+      }
+      catch (\Throwable $e) {
+        \Drupal::logger('meck_facility_cards')->warning('Facility search failed: @m', ['@m' => $e->getMessage()]);
+        return $items;
+      }
+      array_push($items, ...$found);
+      if (count($found) < self::PAGE_SIZE) {
+        break;
+      }
+    }
+    return $items;
+  }
+
+}
