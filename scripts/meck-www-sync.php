@@ -21,10 +21,18 @@
  *               last part of the live address (for example /historic-properties
  *               turns /facility/potts-barber-shop into
  *               /historic-properties/potts-barber-shop); links between built
- *               pages follow.
+ *               pages follow. Two live pages with the same last part get the
+ *               part before it too (for example /historic-properties/
+ *               matthews-school).
+ *   --skip-parents  Leave out live pages that have other built pages under
+ *               their address (hub pages such as hl.mecknc.gov's town and
+ *               neighborhood pages); links to them point at the live site.
+ *   --skip-category=  Leave out live pages whose terms are all in this
+ *               comma list (for example hl.mecknc.gov's area hubs, tagged
+ *               only "Designated Historic Landmarks" or "Charlotte").
  *
  * Historic properties from hl.mecknc.gov:
- *   drush php:script scripts/meck-www-sync.php -- --source=https://hl.mecknc.gov --types=facility:meck_historic_property --path-prefix=/historic-properties
+ *   drush php:script scripts/meck-www-sync.php -- --source=https://hl.mecknc.gov --types=facility:meck_historic_property --path-prefix=/historic-properties --skip-parents --skip-category="Designated Historic Landmarks,Charlotte"
  *
  * Two public sources, read-only:
  * - JSON:API (https://www.mecknc.gov/jsonapi): titles, URL aliases,
@@ -76,6 +84,8 @@ $only = [];
 $source = 'https://www.mecknc.gov';
 $type_map = [];
 $prefix = '';
+$skip_parents = in_array('--skip-parents', $args, TRUE);
+$skip_terms = [];
 foreach ($args as $a) {
   if (str_starts_with($a, '--source=')) {
     $source = rtrim(substr($a, 9), '/');
@@ -87,6 +97,9 @@ foreach ($args as $a) {
         $type_map[$l] = $b;
       }
     }
+  }
+  if (str_starts_with($a, '--skip-category=')) {
+    $skip_terms = array_filter(array_map(fn($t) => mb_strtolower(trim($t, " \"'")), explode(',', substr($a, 16))));
   }
   if (str_starts_with($a, '--path-prefix=')) {
     $prefix = '/' . trim(substr($a, 14), ' /');
@@ -105,11 +118,13 @@ $types = $type_map ?: [
   'news' => 'meck_news',
 ];
 // The local address of a built page (the live one unless --path-prefix).
-$map_path = static function (string $path) use ($prefix): string {
+// Filled once the live items are known (see "Local addresses" below).
+$path_map = [];
+$map_path = static function (string $path) use ($prefix, &$path_map): string {
   if ($prefix === '' || $prefix === '/') {
     return $path;
   }
-  return $prefix . '/' . strtolower(basename(rtrim($path, '/')));
+  return $path_map[strtolower($path)] ?? ($prefix . '/' . strtolower(basename(rtrim($path, '/'))));
 };
 $skip_paths = ['/Home', '/home', '/404', '/personalization-test-page'];
 // Live pages built around embedded widgets or with no layout: not wanted here.
@@ -1367,6 +1382,60 @@ foreach ($types as $live => $bundle) {
       'attributes' => $a,
       'relationships' => $d['relationships'],
     ];
+  }
+}
+// Pages tagged only with --skip-category terms.
+if ($skip_terms) {
+  $names = [];
+  $items = array_values(array_filter($items, function ($i) use ($skip_terms, $get, &$names, &$report) {
+    $terms = [];
+    foreach ($i['relationships'] as $rel) {
+      foreach ((array) ($rel['data'] ?? []) as $ref) {
+        if (!isset($ref['type'], $ref['id']) || !str_starts_with($ref['type'], 'taxonomy_term--')) {
+          continue;
+        }
+        $vocab = substr($ref['type'], 15);
+        if (!array_key_exists($ref['id'], $names)) {
+          $r = json_decode($get(WWW . "/jsonapi/taxonomy_term/$vocab/{$ref['id']}?fields%5Btaxonomy_term--$vocab%5D=name"), TRUE);
+          $names[$ref['id']] = $r['data']['attributes']['name'] ?? '';
+        }
+        $terms[] = mb_strtolower($names[$ref['id']]);
+      }
+    }
+    if ($terms && !array_diff($terms, $skip_terms)) {
+      $report[] = "- {$i['path']}: left out (tagged only " . implode(', ', array_unique($terms)) . ')';
+      return FALSE;
+    }
+    return TRUE;
+  }));
+}
+// Hub pages: live pages with other built pages under their address.
+if ($skip_parents) {
+  $all = array_map(fn($i) => strtolower(rtrim($i['path'], '/')), $items);
+  $items = array_values(array_filter($items, function ($i) use ($all, &$report) {
+    $p = strtolower(rtrim($i['path'], '/'));
+    foreach ($all as $other) {
+      if (str_starts_with($other, $p . '/')) {
+        $report[] = "- {$i['path']}: left out (hub page with built pages under it)";
+        return FALSE;
+      }
+    }
+    return TRUE;
+  }));
+}
+// Local addresses: the last part of the live address, or the last two
+// when that part is not unique.
+if ($prefix !== '' && $prefix !== '/') {
+  $last = [];
+  foreach ($items as $i) {
+    $last[strtolower(basename(rtrim($i['path'], '/')))][] = strtolower($i['path']);
+  }
+  foreach ($last as $slug => $paths) {
+    foreach ($paths as $p) {
+      $parts = explode('/', trim($p, '/'));
+      $parent = count($parts) > 1 ? $parts[count($parts) - 2] . '-' : '';
+      $path_map[$p] = $prefix . '/' . (count($paths) > 1 ? $parent : '') . $slug;
+    }
   }
 }
 $local = array_map(fn($i) => strtolower($i['path']), $items);
