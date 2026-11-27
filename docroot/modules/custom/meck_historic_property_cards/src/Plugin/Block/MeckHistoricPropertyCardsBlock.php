@@ -43,7 +43,9 @@ class MeckHistoricPropertyCardsBlock extends MeckServicesCardsBlock {
    * Settings: service-only ones are always off or empty.
    */
   public static function normalize(array $c): array {
+    $show = in_array($c['show'] ?? '', ['properties', 'areas'], TRUE) ? $c['show'] : 'properties';
     $c = parent::normalize($c);
+    $c['show'] = $show;
     $c['show_facilities'] = FALSE;
     $c['show_department_description'] = FALSE;
     $c['show_department_image'] = FALSE;
@@ -57,7 +59,18 @@ class MeckHistoricPropertyCardsBlock extends MeckServicesCardsBlock {
    * {@inheritdoc}
    */
   public function blockForm($form, FormStateInterface $form_state): array {
+    $c = static::normalize($this->configuration);
     $form = parent::blockForm($form, $form_state);
+    $form['show'] = [
+      '#type' => 'radios',
+      '#title' => $this->t('Show'),
+      '#options' => [
+        'properties' => $this->t('Historic properties: one card per landmark'),
+        'areas' => $this->t('Towns and districts: one card per town or neighborhood (Matthews, Plaza Midwood…), with its number of historic properties'),
+      ],
+      '#default_value' => $c['show'],
+      '#weight' => ($form['source']['#weight'] ?? 0) - 1,
+    ];
     $form['title']['#description'] = $this->t('Optional, for example "Historic properties". Leave blank for no heading.');
     $form['source']['#title'] = $this->t('Properties shown');
     $form['source']['#options'] = [
@@ -106,6 +119,7 @@ class MeckHistoricPropertyCardsBlock extends MeckServicesCardsBlock {
    */
   public function blockSubmit($form, FormStateInterface $form_state): void {
     parent::blockSubmit($form, $form_state);
+    $this->configuration['show'] = (string) $form_state->getValue('show');
     $this->configuration = static::normalize($this->configuration) + $this->configuration;
   }
 
@@ -113,15 +127,46 @@ class MeckHistoricPropertyCardsBlock extends MeckServicesCardsBlock {
    * {@inheritdoc}
    */
   public function build(): array {
+    $c = static::normalize($this->configuration);
+    $this->source->mode = $c['show'];
     $build = parent::build();
     if (isset($build['#markup'])) {
       $build['#markup'] = '<div>' . $this->t('Meck Historic Property Cards placeholder. No historic properties match these settings yet. This message will not show on the published page.') . '</div>';
     }
     if (isset($build['#theme'])) {
-      $build['#label'] = (string) $this->t('Historic properties');
+      $areas = array_map('mb_strtolower', array_keys($this->source->departmentNames()));
+      $build['#cards'] = array_map(fn(array $card): array => $this->propertyCard($card, $c['show'], $areas), $build['#cards']);
+      foreach ($build['#groups'] as &$group) {
+        $group['cards'] = array_map(fn(array $card): array => $this->propertyCard($card, $c['show'], $areas), $group['cards']);
+      }
+      unset($group);
+      $build['#label'] = (string) ($c['show'] === 'areas' ? $this->t('Towns and districts') : $this->t('Historic properties'));
       $build['#cache']['tags'] = array_values(array_diff($build['#cache']['tags'], ['config:views.view.services_listing']));
     }
     return $build;
+  }
+
+  /**
+   * A card with its property types as tags and its details.
+   *
+   * @param array $card
+   *   Card data from HistoricPropertySource.
+   * @param string $show
+   *   What the block shows: "properties" or "areas".
+   * @param string[] $areas
+   *   Every area name, lower case (not shown as property types).
+   */
+  public function propertyCard(array $card, string $show, array $areas): array {
+    if ($show === 'areas') {
+      $count = (int) ($card['count'] ?? 0);
+      $card['details'] = $count ? [['text' => (string) $this->formatPlural($count, '1 historic property', '@count historic properties')]] : [];
+      $card['tags'] = [];
+      return $card;
+    }
+    $card['tags'] = array_slice(HistoricPropertySource::types($card, $areas), 0, 3);
+    $year = (string) ($card['year_built'] ?? '');
+    $card['details'] = $year !== '' ? [['text' => (string) $this->t('Built @year', ['@year' => $year])]] : [];
+    return $card;
   }
 
   /**

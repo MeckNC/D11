@@ -30,6 +30,14 @@ the card), the same way services from other county sites show their images.
 Unlike services, the listing does not depend on Configuration > Search >
 Meck > Listing settings: it always reads hl.mecknc.gov and this site.
 
+## Show
+
+- **Historic properties** (default): one card per landmark, with its property
+  types as tags and "Built …" when the page has a Year built.
+- **Towns and districts:** one card per town or neighborhood (hl.mecknc.gov's
+  hub pages, such as Matthews or Plaza Midwood), with its number of historic
+  properties. Grouped by town, Charlotte's neighborhoods share a heading.
+
 ## Settings
 
 The Meck Services Cards settings, with these differences:

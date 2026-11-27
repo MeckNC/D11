@@ -9,9 +9,11 @@
  *   drush php:script scripts/meck-historic-property-config.php -- --dry-run.
  *
  * Creates (or updates) only these items from config/default, in dependency
- * order: the node type, its field instances, the promote override, the form
- * and view displays, and the URL alias pattern; then adds the type to the
- * Editorial workflow. Nothing else in config/default is read or changed, and
+ * order: the Historic areas and Historic property types vocabularies, the
+ * historic fields' storage, the node type, its field instances, the promote
+ * override, the form and view displays, and the URL alias pattern; then adds
+ * the type to the Editorial workflow. Re-running after an update adds the
+ * new fields to a site that already has the type. Nothing else in config/default is read or changed, and
  * no search config is touched (the content index takes every node type).
  */
 
@@ -25,8 +27,18 @@ $source = new FileStorage($dir);
 $etm = \Drupal::entityTypeManager();
 $cm = \Drupal::service('config.manager');
 
-$names = ['node.type.meck_historic_property'];
-foreach (['field_address', 'field_details', 'field_exclude_from_search', 'field_facility_category', 'field_image', 'field_location', 'field_metatag', 'field_summary', 'layout_builder__layout'] as $f) {
+$fields = ['field_address', 'field_details', 'field_exclude_from_search', 'field_facility_category', 'field_image', 'field_location', 'field_metatag', 'field_summary', 'layout_builder__layout'];
+// Meck Historic Property's own fields (and their vocabularies).
+$own = ['field_historic_area', 'field_historic_property_type', 'field_designation_status', 'field_designation_date', 'field_year_built', 'field_architect', 'field_architectural_style', 'field_open_to_public'];
+$names = [
+  'taxonomy.vocabulary.meck_historic_area',
+  'taxonomy.vocabulary.meck_historic_property_type',
+];
+foreach ($own as $f) {
+  $names[] = "field.storage.node.$f";
+}
+$names[] = 'node.type.meck_historic_property';
+foreach ([...$fields, ...$own] as $f) {
   $names[] = "field.field.node.meck_historic_property.$f";
 }
 $names[] = 'core.base_field_override.node.meck_historic_property.promote';

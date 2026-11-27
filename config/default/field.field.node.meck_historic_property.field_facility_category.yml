@@ -11,8 +11,8 @@ field_name: field_facility_category
 entity_type: node
 bundle: meck_historic_property
 label: 'Facility Category'
-description: ''
-required: true
+description: 'The category from hl.mecknc.gov (kept for reference). Use Area and Property type instead.'
+required: false
 translatable: false
 default_value: {  }
 default_value_callback: ''

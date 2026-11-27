@@ -43,6 +43,21 @@ class HistoricPropertySource extends ServiceSource {
   public const LOCAL_TYPE = 'meck_historic_property';
 
   /**
+   * The hl.mecknc.gov categories that are not property types.
+   *
+   * The rest (House, Church, Cemetery…) are shown as property types, unless
+   * they name an area.
+   */
+  public const NOT_TYPES = ['Designated Historic Landmarks', 'Historic Landmark', 'Charlotte', 'County Facility'];
+
+  /**
+   * What cards() lists: "properties", or "areas" (towns and districts).
+   *
+   * The block sets this from its Show setting.
+   */
+  public string $mode = 'properties';
+
+  /**
    * Cards, A to Z; hub pages left out, each card with its town or area.
    *
    * The arguments match ServiceSource::cards(); the view arguments are not
@@ -57,7 +72,8 @@ class HistoricPropertySource extends ServiceSource {
     }
     $wanted = array_map(static fn(string $n): string => mb_strtolower(trim($n)), $departments);
     $out = [];
-    foreach (static::preferLocal(static::withAreas($all)) as $card) {
+    $list = $this->mode === 'areas' ? static::areas($all) : static::preferLocal(static::withAreas($all));
+    foreach ($list as $card) {
       if ($wanted && !in_array(mb_strtolower($card['department']['name']), $wanted, TRUE)) {
         continue;
       }
@@ -105,7 +121,11 @@ class HistoricPropertySource extends ServiceSource {
       $parent = static::parentUrl($paths[$i]);
       $name = '';
       $url = '';
-      if (isset($hubs[$parent])) {
+      if (!empty($card['area_local'])) {
+        // This site's page: its own Area field.
+        $name = $card['area_local'];
+      }
+      elseif (isset($hubs[$parent])) {
         $name = $hubs[$parent]['title'];
         $url = $hubs[$parent]['url'];
       }
@@ -116,6 +136,81 @@ class HistoricPropertySource extends ServiceSource {
       $out[] = $card;
     }
     return $out;
+  }
+
+  /**
+   * The towns and districts: hub pages, each with its property count.
+   *
+   * A hub is a card with other cards under its address (hl.mecknc.gov's
+   * Matthews, Plaza Midwood…). Each gets details.count (properties directly
+   * under it) and, as department, the hub above it (Plaza Midwood is in
+   * Charlotte), for grouping. Hubs with no properties of their own (only
+   * other hubs under them, such as Charlotte) are left out.
+   *
+   * @param array[] $cards
+   *   Card data for every hl.mecknc.gov item and local page.
+   *
+   * @return array[]
+   *   The area cards, A to Z.
+   */
+  public static function areas(array $cards): array {
+    $properties = static::withAreas($cards);
+    $counts = [];
+    foreach ($properties as $card) {
+      if ($card['department']['url'] !== '') {
+        $key = static::normUrl($card['department']['url']);
+        $counts[$key] = ($counts[$key] ?? 0) + 1;
+      }
+    }
+    $by_path = [];
+    foreach ($cards as $card) {
+      $by_path[static::normUrl($card['url'])] = $card;
+    }
+    $out = [];
+    foreach ($by_path as $path => $card) {
+      if (empty($counts[$path])) {
+        continue;
+      }
+      $parent = static::parentUrl($path);
+      $card['count'] = $counts[$path];
+      $card['department'] = [
+        'name' => isset($by_path[$parent]) ? $by_path[$parent]['title'] : '',
+        'url' => isset($by_path[$parent]) ? $by_path[$parent]['url'] : '',
+        'description' => '',
+        'image' => '',
+      ];
+      $out[] = $card;
+    }
+    usort($out, static fn(array $a, array $b): int => strnatcasecmp($a['title'], $b['title']));
+    return $out;
+  }
+
+  /**
+   * The property types to show on a card.
+   *
+   * This site's pages use their Property type field; hl.mecknc.gov's use
+   * its categories, less NOT_TYPES and area names.
+   *
+   * @param array $card
+   *   A property card.
+   * @param string[] $areas
+   *   Every area name (lower case).
+   *
+   * @return string[]
+   *   The types.
+   */
+  public static function types(array $card, array $areas): array {
+    if (!empty($card['types_local'])) {
+      return $card['types_local'];
+    }
+    $skip = [...array_map('mb_strtolower', self::NOT_TYPES), ...$areas];
+    $out = [];
+    foreach ((array) ($card['categories'] ?? []) as $name) {
+      if ($name !== '' && !in_array(mb_strtolower($name), $skip, TRUE)) {
+        $out[mb_strtolower($name)] ??= $name;
+      }
+    }
+    return array_values($out);
   }
 
   /**
@@ -148,7 +243,12 @@ class HistoricPropertySource extends ServiceSource {
         continue;
       }
       if (static::isSource($kept['url'])) {
-        $card['department'] = $kept['department']['name'] !== '' ? $kept['department'] : $card['department'];
+        // This site's Area wins; the same name keeps the hub page link.
+        $mine = $card['department']['name'];
+        if ($mine === '' || mb_strtolower($mine) === mb_strtolower($kept['department']['name'])) {
+          $card['department'] = $kept['department']['name'] !== '' ? $kept['department'] : $card['department'];
+        }
+        $card['categories'] = ($card['categories'] ?? []) ?: ($kept['categories'] ?? []);
         $out[$key] = $card;
       }
       elseif ($kept['department']['name'] === '') {
@@ -186,12 +286,32 @@ class HistoricPropertySource extends ServiceSource {
   /**
    * Card data from one row, with hl.mecknc.gov's image paths made absolute.
    *
-   * hl.mecknc.gov indexes its images as paths on its own site
+   * The hl.mecknc.gov site indexes its images as paths on its own site
    * ("/sites/hlc/files/..."); the card needs a full address.
    */
   public function rowToCard(ResultRow $row, bool $images = FALSE, bool $full_summary = FALSE): ?array {
     $card = parent::rowToCard($row, $images, $full_summary);
-    if (!$card || !$images || $card['image']) {
+    if (!$card) {
+      return NULL;
+    }
+    $card['categories'] = array_values(array_filter(array_map(
+      static fn($name): string => static::plain((string) $name),
+      static::rowValues($row, [], 'parent_name'),
+    )));
+    // This site's page: its own details. Only for this site's own type, as
+    // another site's item can share a node ID with an unrelated local node.
+    $entity = static::rowValue($row, [], 'type') === self::LOCAL_TYPE ? static::rowEntity($row) : NULL;
+    if ($entity && $entity->bundle() === self::LOCAL_TYPE && $entity->hasField('field_historic_area')) {
+      $card['area_local'] = (string) ($entity->get('field_historic_area')->entity?->label() ?? '');
+      $card['types_local'] = [];
+      foreach ($entity->get('field_historic_property_type') as $item) {
+        if ($item->entity) {
+          $card['types_local'][] = (string) $item->entity->label();
+        }
+      }
+      $card['year_built'] = trim((string) $entity->get('field_year_built')->value);
+    }
+    if (!$images || $card['image']) {
       return $card;
     }
     $path = '';
@@ -232,7 +352,7 @@ class HistoricPropertySource extends ServiceSource {
    */
   public function byUrl(bool $images = FALSE, bool $full_summary = FALSE): array {
     static $memo = [];
-    $key = (int) $images . (int) $full_summary;
+    $key = $this->mode . (int) $images . (int) $full_summary;
     if (!isset($memo[$key])) {
       $memo[$key] = [];
       foreach ($this->cards([], 0, $images, FALSE, [], $full_summary) as $card) {
@@ -252,7 +372,11 @@ class HistoricPropertySource extends ServiceSource {
       return $hit->data;
     }
     $names = [];
-    foreach ($this->cards([]) as $card) {
+    $mode = $this->mode;
+    $this->mode = 'properties';
+    $cards = $this->cards([]);
+    $this->mode = $mode;
+    foreach ($cards as $card) {
       $name = $card['department']['name'];
       if ($name !== '') {
         $names[$name] = $name;
