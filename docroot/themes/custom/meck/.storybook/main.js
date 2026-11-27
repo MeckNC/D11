@@ -1,6 +1,6 @@
 module.exports = {
   stories: [
-    '../components/**/*.stories.mdx',
+    '../components/**/*.mdx',
     '../components/**/!(icon-fa-v2).stories.@(js|jsx|ts|tsx)',
   ],
 
