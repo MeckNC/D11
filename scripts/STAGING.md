@@ -37,7 +37,9 @@ links to hl.mecknc.gov.
 Needs PR #125 (Meck Facility Cards and scripts/meck-facility-pages.php)
 and #122 (`--path-from-title`). Builds one Meck Facility page for each
 building, from the copy Meck Facility Cards shows (copies on several county
-sites become one page). See scripts/meck-facility-pages.php.
+sites become one page). See scripts/meck-facility-pages.php. Staging (and
+later prod) only: the IDE keeps no facility pages, and Meck Facility Cards
+there links to the county sites' copies.
 
 ```
 drush en meck_facility_cards
