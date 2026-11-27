@@ -128,14 +128,15 @@ Starting lists (to be checked against the real terms):
   checking production use and the contract).
 - Identical policy pages (/privacy and similar): one page on www, 301
   redirects from every other site.
-- /subscribe: copied from www by `drush meck:global-export` /
-  `meck:global-import` (Drupal cron on the daytime schedule, and after each
-  deploy),
-  read-only on other sites, built with Meck Tabs:
+- /subscribe: the County Subscriptions block is shared from www by Meck
+  Global Content (copied on every deploy and with Run cron > Global content
+  sync; never on a schedule), read-only on other sites, shown with Meck
+  Tabs:
   - **County Subscriptions**: the shared block from www.
   - **Department Subscriptions**: a local block each site edits; hidden when
     empty (Meck Tabs gets a single-panel option).
-- The list of global pages lives on www (Appearance > Meck Global Pages).
+- What is shared (blocks and redirects) is set on www in Appearance > Meck
+  Global Content.
 
 ## 6. Build order
 

@@ -1,0 +1,14 @@
+# Under the admin toolbar's "Run cron" (admin_toolbar_tools).
+meck_global_content.sync_now:
+  title: 'Global content sync'
+  description: 'Copy the shared blocks and redirects from www to this site now.'
+  route_name: meck_global_content.sync_now
+  menu_name: admin
+  parent: system.run_cron
+  weight: 0
+meck_global_content.settings:
+  title: 'Meck Global Content'
+  description: 'The blocks and redirects www shares with every county site.'
+  route_name: meck_global_content.settings
+  parent: system.themes_page
+  weight: 32

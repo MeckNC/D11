@@ -135,3 +135,13 @@ See `docs/search-and-content-plan.md`. Turn modules on with `drush en`
 Needs sign-off before Stage: adding `field_meck_locations` and the shared
 category/audience keys to the content index (then a reindex), so services
 from other sites can be filtered by them.
+
+## Global content (shared blocks and redirects)
+
+1. Every site: `drush en meck_global_content -y` (needs Redirect, already on).
+2. www: Appearance > Meck Global Content: tick the shared blocks (for
+   example County Subscriptions) and add redirects such as
+   `/privacy => https://www.mecknc.gov/privacy`.
+3. Other sites copy them on every deploy (`drush meck-global:sync` in the
+   workflow) or with admin toolbar > Run cron > Global content sync. There
+   is no scheduled run.

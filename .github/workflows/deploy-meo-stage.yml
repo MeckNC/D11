@@ -3,7 +3,8 @@
 # Run it from GitHub: Actions > "Deploy to MEO Stage" > Run workflow.
 # It pushes a branch or tag of this repository (default main) to the MEO
 # application's Git as "stage-release" (plus a dated tag), switches the Stage
-# environment to it, then runs only "drush updb" and "drush cr" on every Stage
+# environment to it, then runs only "drush updb", "drush cr" and "drush
+# meck-global:sync" (shared blocks and redirects from www) on every Stage
 # site (every domain on the environment), five at a time. It never runs
 # "drush cim", never touches search config or indexes and never copies
 # databases. The repository holds the built code (vendor, core and contrib
@@ -137,6 +138,11 @@ jobs:
             echo "== $uri"
             if acli remote:drush "$MEO_ENV" -- --uri="$uri" updb -y \
               && acli remote:drush "$MEO_ENV" -- --uri="$uri" cr; then
+              # Global content from www (shared blocks, redirects). Never
+              # fails the deploy: a site without the module, or www not
+              # answering, keeps what it had.
+              acli remote:drush "$MEO_ENV" -- --uri="$uri" meck-global:sync \
+                || echo "global content sync skipped: $uri"
               echo "ok: $uri"
             else
               echo "FAILED: $uri"; echo "$uri" >> "$FAILED"
