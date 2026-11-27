@@ -1393,6 +1393,12 @@ foreach ($types as $live => $bundle) {
     ];
   }
 }
+// Every live page's title by address, before any is left out: a Meck
+// Historic Property's Area is the title of the hub page above it.
+$live_titles = [];
+foreach ($items as $i) {
+  $live_titles[strtolower(rtrim($i['path'], '/'))] = $i['title'];
+}
 // Pages tagged only with --skip-category terms.
 if ($skip_terms) {
   $names = [];
@@ -1557,6 +1563,37 @@ foreach ($items as $item) {
       }
     }
     $node->set($field, $ids);
+  }
+  // Meck Historic Property: Area from the hub page above the landmark on
+  // hl.mecknc.gov (Matthews, Plaza Midwood…); Property type from the live
+  // categories that are not areas or hubs (House, Church…); Designation
+  // "designated" when not yet set. Editors' other details are kept.
+  if ($node->hasField('field_historic_area')) {
+    // The hub page just above, else that folder in words ("west-inner"
+    // becomes "West Inner"); nothing at the top of the landmarks.
+    $area = '';
+    $up = strtolower(rtrim($item['path'], '/'));
+    $up = ($cut = strrpos($up, '/')) > 0 ? substr($up, 0, $cut) : '';
+    if (isset($live_titles[$up])) {
+      $area = $live_titles[$up];
+    }
+    elseif ($up !== '' && !preg_match('~/(designated-historic-landmarks|properties)$~', $up)) {
+      $area = ucwords(str_replace('-', ' ', basename($up)));
+    }
+    $node->set('field_historic_area', $area !== '' && ($tid = $term('meck_historic_area', $area)) ? ['target_id' => $tid] : []);
+    if ($node->hasField('field_historic_property_type')) {
+      $not_types = array_map('mb_strtolower', [...array_values($live_titles), 'Designated Historic Landmarks', 'Historic Landmark', 'Charlotte', 'County Facility']);
+      $types = [];
+      foreach ($rel_names($item['relationships']['field_facility_category'] ?? []) as $name) {
+        if (!in_array(mb_strtolower($name), $not_types, TRUE) && ($tid = $term('meck_historic_property_type', $name))) {
+          $types[] = ['target_id' => $tid];
+        }
+      }
+      $node->set('field_historic_property_type', $types);
+    }
+    if ($node->hasField('field_designation_status') && $node->get('field_designation_status')->isEmpty()) {
+      $node->set('field_designation_status', 'designated');
+    }
   }
   // Facility and news fields (same field names on both sites).
   foreach (['field_address', 'field_location', 'field_details', 'field_published_date'] as $field) {

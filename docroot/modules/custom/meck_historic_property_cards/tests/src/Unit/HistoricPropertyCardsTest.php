@@ -84,6 +84,34 @@ final class HistoricPropertyCardsTest extends UnitTestCase {
   }
 
   /**
+   * Towns and districts: hubs with their property counts, grouped by town.
+   */
+  public function testAreas(): void {
+    $areas = HistoricPropertySource::areas([
+      $this->card('Charlotte', self::HL . '/charlotte'),
+      $this->card('Plaza Midwood', self::HL . '/charlotte/plaza-midwood'),
+      $this->card('Garinger High School', self::HL . '/charlotte/plaza-midwood/garinger-high-school'),
+      $this->card('Midwood Theater', self::HL . '/charlotte/plaza-midwood/midwood-theater'),
+      $this->card('Matthews', self::HL . '/matthews'),
+      $this->card('Matthews School', self::HL . '/matthews/matthews-school'),
+    ]);
+    $this->assertSame(['Matthews', 'Plaza Midwood'], array_column($areas, 'title'));
+    $this->assertSame([1, 2], array_column($areas, 'count'));
+    $this->assertSame('', $areas[0]['department']['name']);
+    $this->assertSame('Charlotte', $areas[1]['department']['name']);
+  }
+
+  /**
+   * Property types: this site's field, else categories less areas and hubs.
+   */
+  public function testTypes(): void {
+    $card = ['categories' => ['Designated Historic Landmarks', 'Cornelius', 'House', 'house', 'Charlotte']];
+    $this->assertSame(['House'], HistoricPropertySource::types($card, ['cornelius']));
+    $card['types_local'] = ['Commercial building'];
+    $this->assertSame(['Commercial building'], HistoricPropertySource::types($card, ['cornelius']));
+  }
+
+  /**
    * Parent addresses and address parts in words.
    */
   public function testParentUrlAndWords(): void {
@@ -112,6 +140,9 @@ final class HistoricPropertyCardsTest extends UnitTestCase {
     $this->assertSame([], $c['service_types']);
     $this->assertSame(['Matthews'], $c['departments']);
     $this->assertSame('cards', $c['layout']);
+    $this->assertSame('properties', $c['show']);
+    $this->assertSame('areas', MeckHistoricPropertyCardsBlock::normalize(['show' => 'areas'])['show']);
+    $this->assertSame('properties', MeckHistoricPropertyCardsBlock::normalize(['show' => 'bogus'])['show']);
   }
 
 }

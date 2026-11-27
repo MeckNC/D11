@@ -9,8 +9,11 @@ Needs PRs #121 (content type, import options) and #122 (hub pages left
 out). The IDE keeps no landmark pages: Meck Historic Property Cards there
 links to hl.mecknc.gov.
 
-1. Add the Meck Historic Property content type (only this config; no full
-   config import):
+1. Add the Meck Historic Property content type and its fields (Area,
+   Property type, Designation, Designation date, Year built, Architect or
+   builder, Architectural style, Open to the public) and their vocabularies
+   (only this config; no full config import). Re-running adds new fields to
+   a site that already has the type:
 
    ```
    drush php:script scripts/meck-historic-property-config.php -- --dry-run
@@ -26,7 +29,11 @@ links to hl.mecknc.gov.
    drush php:script scripts/meck-www-sync.php -- --source=https://hl.mecknc.gov --types=facility:meck_historic_property --path-prefix=/historic-properties --skip-parents --skip-category="Designated Historic Landmarks,Charlotte"
    ```
 
-   Re-running updates the same pages; nothing is duplicated. With Meck
+   Re-running updates the same pages; nothing is duplicated. Each page gets
+   its Area (the town or neighborhood page above it on hl.mecknc.gov) and
+   Property type (its other categories), and Designation "Designated
+   historic landmark" when empty. Editors fill in the other details; a
+   re-run keeps them. With Meck
    Historic Property Cards 1.0.1 (#124), each imported landmark shows once in
    the cards, linked to its page here.
 
