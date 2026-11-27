@@ -27,6 +27,9 @@
  *   --skip-parents  Leave out live pages that have other built pages under
  *               their address (hub pages such as hl.mecknc.gov's town and
  *               neighborhood pages); links to them point at the live site.
+ *   --path-from-title  With --path-prefix: the prefix plus the page title
+ *               (for example /facility/valerie-c-woodard-community-resource-
+ *               center) instead of the last part of the live address.
  *   --skip-category=  Leave out live pages whose terms are all in this
  *               comma list (for example hl.mecknc.gov's area hubs, tagged
  *               only "Designated Historic Landmarks" or "Charlotte").
@@ -85,6 +88,7 @@ $source = 'https://www.mecknc.gov';
 $type_map = [];
 $prefix = '';
 $skip_parents = in_array('--skip-parents', $args, TRUE);
+$from_title = in_array('--path-from-title', $args, TRUE);
 $skip_terms = [];
 foreach ($args as $a) {
   if (str_starts_with($a, '--source=')) {
@@ -1428,7 +1432,11 @@ if ($skip_parents) {
 if ($prefix !== '' && $prefix !== '/') {
   $last = [];
   foreach ($items as $i) {
-    $last[strtolower(basename(rtrim($i['path'], '/')))][] = strtolower($i['path']);
+    $slug = $from_title
+      ? trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower(\Drupal::transliteration()->transliterate((string) preg_replace('/\s*\([^)]*\)\s*$/', '', $i['title'])))), '-')
+      : '';
+    $slug = $slug !== '' ? $slug : strtolower(basename(rtrim($i['path'], '/')));
+    $last[$slug][] = strtolower($i['path']);
   }
   foreach ($last as $slug => $paths) {
     foreach ($paths as $p) {
