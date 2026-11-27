@@ -1,0 +1,8 @@
+langcode: en
+status: true
+dependencies: {  }
+name: 'Meck Audience'
+vid: meck_audience
+description: 'Shared audiences: who a service is for (Appearance > Meck Service Categories, managed on www). Do not edit terms here.'
+weight: 0
+new_revision: false

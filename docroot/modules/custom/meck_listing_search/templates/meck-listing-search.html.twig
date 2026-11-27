@@ -1,0 +1,157 @@
+{#
+/**
+ * @file
+ * Meck Listing Search (Figma "Services Search" and "Park Search").
+ *
+ * Variables:
+ * - id: unique id; source: listing source id; layout: wide or grid.
+ * - heading: the filters heading ("Filters").
+ * - action, clear_url: this page's address without and with no query.
+ * - keys: the Keyword box value.
+ * - groups: facet groups, each with key, label, open, icons and options
+ *   (key, label, count, selected).
+ * - show_more: options shown per group before "Show more".
+ * - results: items (title, url, summary, image, address, tag, icons).
+ * - total, from, to: result counts; sort, sorts: the sort choice.
+ * - pager: links (type, page, label, url, current, disabled).
+ * - searched: TRUE when keywords or options were used.
+ * - tone: Meck Buttons tone; icons: TRUE when cards show amenity icons.
+ */
+#}
+{% set form_id = id ~ '-form' %}
+<div{{ create_attribute({'id': id, 'class': ['mls', 'mls--' ~ layout, 'mls--tone-' ~ tone]}) }} data-mls>
+  <form class="mls__form" id="{{ form_id }}" method="get" action="{{ action }}" role="search" aria-label="{{ 'Search and filter'|t }}">
+    <div class="mls__layout">
+      <aside class="mls__filters" aria-labelledby="{{ id }}-heading">
+        <div class="mls__filters-head">
+          <h2 class="mls__heading" id="{{ id }}-heading">{{ heading ?: 'Filters'|t }}</h2>
+          <button type="button" class="mls__toggle" aria-expanded="true" aria-controls="{{ id }}-panel" hidden data-mls-toggle>{{ 'Show filters'|t }}</button>
+        </div>
+        <div class="mls__panel" id="{{ id }}-panel">
+          <div class="mls__field">
+            <label class="mls__label" for="{{ id }}-keys">{{ 'Keyword'|t }}</label>
+            <div class="mls__keyword">
+              <input class="mls__input" type="search" id="{{ id }}-keys" name="keys" value="{{ keys }}" maxlength="100" autocomplete="off">
+              <button type="button" class="mls__keyword-clear" aria-label="{{ 'Clear keyword'|t }}" hidden data-mls-clear-keys><span aria-hidden="true">&times;</span></button>
+            </div>
+          </div>
+
+          {% for group in groups %}
+            <details class="mls__group"{{ group.open ? ' open' }}>
+              <summary class="mls__group-summary">
+                <span class="mls__group-label">{{ group.label }}</span>
+                {% if group.selected %}<span class="mls__group-count">{{ '@count selected'|t({'@count': group.selected}) }}</span>{% endif %}
+              </summary>
+              <fieldset class="mls__fieldset">
+                <legend class="visually-hidden">{{ group.label }}</legend>
+                <ul class="mls__options" id="{{ id }}-{{ group.key }}-options">
+                  {% for option in group.options %}
+                    {% set option_id = id ~ '-' ~ group.key ~ '-' ~ loop.index %}
+                    <li class="mls__option{{ loop.index > show_more and not option.selected ? ' mls__option--more' }}">
+                      <input class="mls__checkbox" type="checkbox" id="{{ option_id }}" name="f[{{ group.key }}][]" value="{{ option.key }}"{{ option.selected ? ' checked' }}>
+                      <label class="mls__option-label" for="{{ option_id }}">{{ option.label }} <span class="mls__option-count">({{ option.count }})</span></label>
+                    </li>
+                  {% endfor %}
+                </ul>
+                {% if group.options|length > show_more %}
+                  <button type="button" class="mls__more" aria-controls="{{ id }}-{{ group.key }}-options" aria-expanded="false" hidden data-mls-more data-less="{{ 'Show less'|t }}" data-more="{{ 'Show more'|t }}">{{ 'Show more'|t }}</button>
+                {% endif %}
+              </fieldset>
+            </details>
+          {% endfor %}
+
+          <div class="mls__actions">
+            <a class="meck-button meck-button--solid meck-button--{{ tone }} meck-button--white mls__clear" href="{{ clear_url }}">{{ 'Clear'|t }}</a>
+            <button type="submit" class="meck-button meck-button--solid meck-button--{{ tone }} mls__submit">{{ 'Search'|t }}</button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="mls__main">
+        <div class="mls__bar">
+          <p class="mls__count" role="status">
+            {% if total %}
+              {{ '@from – @to of @total Results'|t({'@from': from, '@to': to, '@total': total}) }}
+            {% else %}
+              {{ '0 Results'|t }}
+            {% endif %}
+          </p>
+          {% if total > 1 and sorts|length > 1 %}
+            <div class="mls__sort">
+              <label class="mls__sort-label" for="{{ id }}-sort">{{ 'Sort by'|t }}</label>
+              <select class="mls__select" id="{{ id }}-sort" name="sort" data-mls-sort>
+                {% for key, label in sorts %}
+                  <option value="{{ key }}"{{ key == sort ? ' selected' }}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              <noscript><button type="submit" class="mls__sort-apply">{{ 'Sort'|t }}</button></noscript>
+            </div>
+          {% endif %}
+        </div>
+
+        {% if results %}
+          <ul class="mls__results mls__results--{{ layout }}">
+            {% for item in results %}
+              <li class="mls__result">
+                <article class="mls-card{{ item.image ? '' : ' mls-card--no-image' }}">
+                  {% if item.image %}
+                    <div class="mls-card__image">
+                      <img src="{{ item.image.src }}" alt="{{ item.image.alt }}" loading="lazy" decoding="async">
+                    </div>
+                  {% endif %}
+                  <div class="mls-card__body">
+                    {% if item.tag %}<p class="mls-card__tag">{{ item.tag }}</p>{% endif %}
+                    <h3 class="mls-card__title"><a class="mls-card__link" href="{{ item.url }}">{{ item.title }}</a></h3>
+                    {% if item.address %}
+                      <p class="mls-card__address">{% if icons %}<span class="mls-card__pin" aria-hidden="true"></span>{% endif %}{{ item.address }}</p>
+                    {% endif %}
+                    {% if item.summary %}<p class="mls-card__summary">{{ item.summary }}</p>{% endif %}
+                    {% if icons and item.icons %}
+                      <ul class="mls-card__icons">
+                        {% for icon in item.icons|slice(0, 7) %}
+                          <li class="mls-card__icon" title="{{ icon.label }}"><span class="fa-solid fa-{{ icon.icon }}" aria-hidden="true"></span><span class="visually-hidden">{{ icon.label }}</span></li>
+                        {% endfor %}
+                        {% if item.icons|length > 7 %}
+                          <li class="mls-card__icon mls-card__icon--more">+{{ item.icons|length - 7 }}<span class="visually-hidden"> {{ 'more amenities'|t }}</span></li>
+                        {% endif %}
+                      </ul>
+                    {% endif %}
+                  </div>
+                </article>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="mls__empty">
+            {% if searched %}
+              <p>{{ 'Nothing matches your search. Try other words or fewer filters.'|t }}</p>
+              <p><a href="{{ clear_url }}">{{ 'Clear the search'|t }}</a></p>
+            {% else %}
+              <p>{{ 'Nothing to list yet. Please check back soon.'|t }}</p>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        {% if pager %}
+          <nav class="mls__pager" aria-label="{{ 'Results pages'|t }}">
+            <ul class="mls__pager-list">
+              {% for link in pager %}
+                <li class="mls__pager-item mls__pager-item--{{ link.type }}">
+                  {% if link.type == 'gap' %}
+                    <span class="mls__pager-gap" aria-hidden="true">…</span>
+                  {% elseif link.current %}
+                    <span class="mls__pager-link mls__pager-link--current" aria-current="page"><span class="visually-hidden">{{ 'Page'|t }} </span>{{ link.label }}</span>
+                  {% elseif link.disabled %}
+                    <span class="mls__pager-link mls__pager-link--disabled" aria-disabled="true">{{ link.label }}</span>
+                  {% else %}
+                    <a class="mls__pager-link" href="{{ link.url }}">{% if link.type == 'page' %}<span class="visually-hidden">{{ 'Page'|t }} </span>{{ link.label }}{% else %}{{ link.label }}{% endif %}</a>
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          </nav>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+</div>

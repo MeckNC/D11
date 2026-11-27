@@ -1,0 +1,43 @@
+<?php
+
+/**
+ * @file
+ * Meck Service Categories: shared service lists managed on www.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Url;
+use Drupal\meck_service_categories\CategoryLists;
+
+/**
+ * Implements hook_cron().
+ *
+ * Other sites re-read www's lists when their copy is more than 10 minutes
+ * old, then make their vocabularies match. www makes its own match (a
+ * no-op when nothing changed).
+ */
+function meck_service_categories_cron(): void {
+  $lists = \Drupal::service('meck_service_categories.lists');
+  $lists->refreshIfStale();
+  $current = $lists->current();
+  if ($current['origin'] !== 'none') {
+    \Drupal::service('meck_service_categories.sync')->sync($current['lists']);
+  }
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for taxonomy_overview_terms.
+ *
+ * The three shared vocabularies are managed from Appearance > Meck Service
+ * Categories; say so where editors would otherwise change them.
+ */
+function meck_service_categories_form_taxonomy_overview_terms_alter(array &$form): void {
+  $vocabulary = $form['#vocabulary'] ?? NULL;
+  $shared = array_column(CategoryLists::LISTS, 'vocabulary');
+  if ($vocabulary && in_array($vocabulary->id(), $shared, TRUE)) {
+    \Drupal::messenger()->addWarning(t('This list is shared by every county site and managed in <a href=":url">Appearance &gt; Meck Service Categories</a> on www. Changes made here are replaced at the next update.', [
+      ':url' => Url::fromRoute('meck_service_categories.settings')->toString(),
+    ]));
+  }
+}

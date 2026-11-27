@@ -1,0 +1,51 @@
+<?php
+
+/**
+ * @file
+ * Meck Listing Search: search pages on a saved copy of the search index.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_cron().
+ *
+ * Rebuilds each listing's saved copy when it is due: by default every 60
+ * minutes from 8am to 6pm Eastern, Monday to Friday (Appearance > Meck
+ * Listing Search). This is the only time the listings query SearchStax.
+ */
+function meck_listing_search_cron(): void {
+  \Drupal::service('meck_listing_search.snapshot')->refreshDue();
+}
+
+/**
+ * Implements hook_theme().
+ */
+function meck_listing_search_theme(): array {
+  return [
+    'meck_listing_search' => [
+      'variables' => [
+        'id' => '',
+        'source' => '',
+        'layout' => 'wide',
+        'heading' => 'Filters',
+        'action' => '',
+        'keys' => '',
+        'groups' => [],
+        'show_more' => 8,
+        'hidden' => [],
+        'results' => [],
+        'total' => 0,
+        'from' => 0,
+        'to' => 0,
+        'sort' => '',
+        'sorts' => [],
+        'pager' => [],
+        'clear_url' => '',
+        'searched' => FALSE,
+        'tone' => 'navy',
+        'icons' => FALSE,
+      ],
+    ],
+  ];
+}

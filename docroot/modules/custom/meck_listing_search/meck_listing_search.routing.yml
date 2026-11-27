@@ -1,0 +1,10 @@
+# Appearance > Meck Listing Search: refresh schedule, synonyms, Refresh now.
+meck_listing_search.settings:
+  path: '/admin/appearance/meck-listing-search'
+  defaults:
+    _form: '\Drupal\meck_listing_search\Form\SettingsForm'
+    _title: 'Meck Listing Search'
+  requirements:
+    _permission: 'administer meck listing search'
+  options:
+    _admin_route: TRUE

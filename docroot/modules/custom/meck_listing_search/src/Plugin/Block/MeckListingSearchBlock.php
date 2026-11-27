@@ -1,0 +1,282 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_listing_search\Plugin\Block;
+
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Block\Attribute\Block;
+use Drupal\Core\Block\BlockBase;
+use Drupal\Core\Cache\Cache;
+use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\Core\Url;
+use Drupal\meck_listing_search\Pager;
+use Drupal\meck_listing_search\Query;
+use Drupal\meck_listing_search\Searcher;
+use Drupal\meck_listing_search\Snapshot;
+use Drupal\meck_listing_search\SourceManager;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
+
+/**
+ * Meck Listing Search: the search page from the Figma designs.
+ *
+ * Filters on the left (Keyword box, facet groups with counts, Clear and
+ * Search buttons), results on the right ("1 - 10 of 36 Results", Sort by,
+ * cards, numbered pages). Nothing changes until Search is pressed: the form
+ * is a plain GET form, so each search is an ordinary page address that can
+ * be bookmarked and shared.
+ *
+ * Results come from the source's saved copy of the index (Snapshot), so a
+ * search, Clear, sort or page change never queries SearchStax.
+ */
+#[Block(
+  id: 'meck_listing_search',
+  admin_label: new TranslatableMarkup('Meck Listing Search'),
+  category: new TranslatableMarkup('Mecklenburg Components'),
+)]
+class MeckListingSearchBlock extends BlockBase implements ContainerFactoryPluginInterface {
+
+  /**
+   * Saved settings and their defaults.
+   */
+  public const DEFAULTS = [
+    'source' => '',
+    'heading' => 'Filters',
+    'per_page' => 10,
+    'show_more' => 8,
+    'collapsed' => [],
+    'labels' => [],
+    'tone' => 'navy',
+  ];
+
+  /**
+   * Meck Buttons tones offered for the Search and Clear buttons.
+   */
+  public const TONES = [
+    'navy' => 'Navy (Services Search design)',
+    'green' => 'Green (Park Search design)',
+    'blue' => 'Blue',
+    'teal' => 'Teal',
+  ];
+
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+    protected SourceManager $sources,
+    protected Snapshot $snapshot,
+    protected RequestStack $requestStack,
+    protected ConfigFactoryInterface $configFactory,
+  ) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+      $container->get('meck_listing_search.sources'),
+      $container->get('meck_listing_search.snapshot'),
+      $container->get('request_stack'),
+      $container->get('config.factory'),
+    );
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function defaultConfiguration(): array {
+    return self::DEFAULTS;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function blockForm($form, FormStateInterface $form_state): array {
+    $config = $this->getConfiguration() + self::DEFAULTS;
+    $options = $this->sources->options();
+    if (!$options) {
+      $form['none'] = [
+        '#markup' => '<p>' . $this->t('Nothing can be listed on this site yet: turn on Meck Services Cards (services) or Meck Historic Property Cards (historic properties).') . '</p>',
+      ];
+      return $form;
+    }
+    $form['source'] = [
+      '#type' => 'select',
+      '#title' => $this->t('What to list'),
+      '#options' => $options,
+      '#default_value' => isset($options[$config['source']]) ? $config['source'] : array_key_first($options),
+      '#required' => TRUE,
+      '#description' => $this->t('Each kind of content has its own filters. Results come from a saved copy of the search index, refreshed on the schedule in Appearance > Meck Listing Search.'),
+    ];
+    $form['heading'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Filters heading'),
+      '#default_value' => $config['heading'],
+      '#maxlength' => 60,
+    ];
+    $form['per_page'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Results per page'),
+      '#options' => [6 => 6, 8 => 8, 10 => 10, 12 => 12, 20 => 20],
+      '#default_value' => (int) $config['per_page'],
+    ];
+    $form['show_more'] = [
+      '#type' => 'number',
+      '#title' => $this->t('Options shown in each group before "Show more"'),
+      '#min' => 3,
+      '#max' => 50,
+      '#default_value' => (int) $config['show_more'],
+    ];
+    $groups = [];
+    foreach ($this->sources->all() as $source) {
+      foreach ($source->facets() as $key => $facet) {
+        $groups[$key] = $facet['label'] . ' (' . $source->label() . ')';
+      }
+    }
+    $form['collapsed'] = [
+      '#type' => 'checkboxes',
+      '#title' => $this->t('Groups that start closed'),
+      '#options' => $groups,
+      '#default_value' => array_values((array) $config['collapsed']),
+      '#description' => $this->t('A group with a ticked option always starts open.'),
+    ];
+    $form['labels'] = [
+      '#type' => 'details',
+      '#title' => $this->t('Group labels'),
+      '#description' => $this->t('Leave empty to use the standard label.'),
+      '#tree' => TRUE,
+    ];
+    foreach ($groups as $key => $label) {
+      $form['labels'][$key] = [
+        '#type' => 'textfield',
+        '#title' => $label,
+        '#default_value' => (string) ($config['labels'][$key] ?? ''),
+        '#maxlength' => 60,
+      ];
+    }
+    $form['tone'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Button tone'),
+      '#options' => self::TONES,
+      '#default_value' => isset(self::TONES[$config['tone']]) ? $config['tone'] : 'navy',
+      '#description' => $this->t('Meck Buttons tone for the Search and Clear buttons and ticked boxes.'),
+    ];
+    return $form;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function blockSubmit($form, FormStateInterface $form_state): void {
+    $values = $form_state->getValues();
+    $this->configuration['source'] = (string) ($values['source'] ?? '');
+    $this->configuration['heading'] = trim((string) ($values['heading'] ?? ''));
+    $this->configuration['per_page'] = (int) ($values['per_page'] ?? 10);
+    $this->configuration['show_more'] = min(50, max(3, (int) ($values['show_more'] ?? 8)));
+    $this->configuration['collapsed'] = array_values(array_filter((array) ($values['collapsed'] ?? []), 'is_string'));
+    $this->configuration['labels'] = array_filter(array_map(static fn($v): string => trim((string) $v), (array) ($values['labels'] ?? [])));
+    $tone = (string) ($values['tone'] ?? 'navy');
+    $this->configuration['tone'] = isset(self::TONES[$tone]) ? $tone : 'navy';
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function build(): array {
+    $config = $this->getConfiguration() + self::DEFAULTS;
+    $source = $this->sources->get((string) $config['source']);
+    if (!$source) {
+      return [];
+    }
+    $request = $this->requestStack->getCurrentRequest();
+    $query = Query::fromParameters($request ? $request->query->all() : []);
+    $snapshot = $this->snapshot->get($source->id());
+    $synonyms = Searcher::parseSynonyms((string) $this->configFactory->get('meck_listing_search.settings')->get('synonyms'));
+    $facets = $source->facets();
+    foreach ($facets as $key => $facet) {
+      if (!empty($config['labels'][$key])) {
+        $facets[$key]['label'] = (string) $config['labels'][$key];
+      }
+    }
+    $result = Searcher::run($snapshot['items'], $facets, $query, (int) $config['per_page'], $synonyms);
+
+    $groups = [];
+    foreach ($result['facets'] as $key => $group) {
+      if (!$group['options']) {
+        continue;
+      }
+      $group['open'] = $group['selected'] > 0 || !in_array($key, (array) $config['collapsed'], TRUE);
+      $group['icons'] = !empty($facets[$key]['icons']);
+      $groups[] = $group;
+    }
+
+    $pager = [];
+    foreach (Pager::links($result['page'], $result['pages']) as $link) {
+      if ($link['page'] !== NULL && !$link['disabled'] && !$link['current']) {
+        $link['url'] = $this->url($query->parameters(['page' => $link['page'], 'sort' => $query->sort]));
+      }
+      $pager[] = $link;
+    }
+
+    $sorts = [];
+    foreach (Searcher::SORTS as $key => $label) {
+      if ($key === 'relevance' && $query->keys === '') {
+        continue;
+      }
+      $sorts[$key] = $label;
+    }
+
+    $id = Html::getUniqueId('meck-listing-search-' . $source->id());
+    return [
+      '#theme' => 'meck_listing_search',
+      '#id' => $id,
+      '#source' => $source->id(),
+      '#layout' => $source->cardLayout(),
+      '#heading' => (string) $config['heading'],
+      '#action' => $this->url([]),
+      '#keys' => $query->keys,
+      '#groups' => $groups,
+      '#show_more' => (int) $config['show_more'],
+      '#results' => $result['items'],
+      '#total' => $result['total'],
+      '#from' => $result['from'],
+      '#to' => $result['to'],
+      '#sort' => $result['sort'],
+      '#sorts' => $sorts,
+      '#pager' => $pager,
+      '#clear_url' => $this->url([]),
+      '#searched' => !$query->isEmpty(),
+      '#tone' => (string) $config['tone'],
+      '#icons' => (bool) array_filter(array_column($facets, 'icons')),
+      '#attached' => ['library' => ['meck_listing_search/search']],
+      '#cache' => [
+        'contexts' => ['url.path', 'url.query_args'],
+        'tags' => [Snapshot::cacheTag($source->id()), 'config:meck_listing_search.settings'],
+      ],
+    ];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getCacheContexts(): array {
+    return Cache::mergeContexts(parent::getCacheContexts(), ['url.path', 'url.query_args']);
+  }
+
+  /**
+   * This page's address with the given query parameters.
+   */
+  protected function url(array $parameters): string {
+    return Url::fromRoute('<current>', [], ['query' => $parameters])->toString();
+  }
+
+}

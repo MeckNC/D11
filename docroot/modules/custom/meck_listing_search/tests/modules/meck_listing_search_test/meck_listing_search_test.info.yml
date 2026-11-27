@@ -1,0 +1,8 @@
+name: 'Meck Listing Search test'
+type: module
+description: 'A fake listing source for Meck Listing Search tests.'
+package: Testing
+core_version_requirement: ^10.3 || ^11
+hidden: true
+dependencies:
+  - meck_listing_search:meck_listing_search

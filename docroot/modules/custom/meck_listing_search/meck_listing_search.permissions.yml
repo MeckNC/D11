@@ -1,0 +1,4 @@
+administer meck listing search:
+  title: 'Administer Meck Listing Search'
+  description: 'Open Appearance > Meck Listing Search: the refresh schedule, synonyms and "Refresh now".'
+  restrict access: true

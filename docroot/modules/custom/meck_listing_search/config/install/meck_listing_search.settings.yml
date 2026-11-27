@@ -1,0 +1,12 @@
+refresh:
+  interval: 60
+  start_hour: 8
+  end_hour: 18
+  weekdays_only: true
+  timezone: America/New_York
+synonyms: |
+  trash: solid waste, garbage, recycling
+  shots: immunizations, vaccines
+  marriage license: register of deeds
+  taxes: tax, assessor
+  jail: detention, sheriff

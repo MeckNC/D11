@@ -1,0 +1,18 @@
+services:
+  # The lists: kept on www, read from www's feed everywhere else.
+  meck_service_categories.lists:
+    class: Drupal\meck_service_categories\CategoryLists
+    arguments:
+      - '@meck_fontawesome.allowed'
+      - '@config.factory'
+      - '@state'
+      - '@http_client'
+      - '@datetime.time'
+      - '@cache_tags.invalidator'
+      - '@logger.factory'
+  # Keeps this site's three vocabularies matching the lists (by key).
+  meck_service_categories.sync:
+    class: Drupal\meck_service_categories\TermSync
+    arguments:
+      - '@entity_type.manager'
+      - '@logger.factory'

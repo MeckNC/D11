@@ -1,0 +1,19 @@
+services:
+  # The listing sources on this site (services tagged
+  # meck_listing_search.source; added by MeckListingSearchServiceProvider for
+  # each card module that is turned on).
+  meck_listing_search.sources:
+    class: Drupal\meck_listing_search\SourceManager
+    tags:
+      - { name: service_collector, call: addSource, tag: meck_listing_search.source }
+  # The saved copy of each source's items (key/value storage).
+  meck_listing_search.snapshot:
+    class: Drupal\meck_listing_search\Snapshot
+    arguments:
+      - '@meck_listing_search.sources'
+      - '@keyvalue'
+      - '@lock'
+      - '@datetime.time'
+      - '@config.factory'
+      - '@cache_tags.invalidator'
+      - '@logger.factory'

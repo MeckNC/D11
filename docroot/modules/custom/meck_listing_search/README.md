@@ -1,0 +1,49 @@
+# Meck Listing Search
+
+Search pages for services, historic properties and parks, built from the
+Figma designs ("Services Search" in Final Meck Design Files, "Park Search"
+in Park and Rec Figma CN). See `docs/search-and-content-plan.md`.
+
+## What editors get
+
+Place the **Meck Listing Search** block (Mecklenburg Components) and choose
+what it lists:
+
+| Listing | Needs | Facets | Cards |
+|---|---|---|---|
+| Services | Meck Services Cards | Department, Facility, Audience, Category | Wide (image left) |
+| Historic properties | Meck Historic Property Cards | Region, Property type | Two columns, no icons |
+| Parks | (Park type, coming) | Region, Amenities | Two columns, amenity icons |
+
+Block settings: filters heading, results per page, options shown before
+"Show more", groups that start closed, group labels, and the Meck Buttons
+tone (Navy for services, Green for parks).
+
+## How searching works
+
+- The form is a plain GET form: nothing changes until **Search** is pressed;
+  **Clear** opens the page with no search. Every search is a normal address
+  (`?keys=…&f[department][]=public-health&sort=az&page=1`).
+- Ticked options in one group widen the results; groups narrow each other.
+  Counts in a group ignore that group's own ticks.
+- Keywords must all match (title, summary, facet labels, extra text); title
+  matches rank first. Synonyms are set in Appearance > Meck Listing Search.
+- Sort: Relevance (with keywords), A to Z, Z to A. Ten results per page.
+
+## No SearchStax queries from visitors
+
+Each listing works on a saved copy of the search index (key/value storage,
+so clearing caches never forces a query). The copy is rebuilt:
+
+- by cron, when due: by default every hour from 8am to 6pm Eastern, Monday
+  to Friday (Appearance > Meck Listing Search);
+- with **Refresh … now** on that page;
+- with `drush meck-listing:refresh [source]`.
+
+A failed rebuild, or an index answering with nothing, keeps the last good
+copy. A listing with no copy yet builds one on first view (once).
+
+## Adding a listing
+
+Implement `ListingSourceInterface` and tag the service
+`meck_listing_search.source`. Sources never mix content types.

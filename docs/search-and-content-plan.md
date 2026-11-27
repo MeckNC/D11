@@ -1,0 +1,147 @@
+# Search pages and shared content: plan and decisions
+
+Agreed November 2026. This records what was decided, so the build and the
+data clean-up follow one plan. "Index" means the shared Search API index
+`content` on SearchStax, which every county site writes to.
+
+## 1. Where each content type lives
+
+| Content type | Created and found only on | Linked to | Search page facets |
+|---|---|---|---|
+| Meck Facility | www (mecknc.gov) | Services | (used as the Location facet of service search) |
+| Park | parkandrec.mecknc.gov | Amenities, Park region | Region, Amenities |
+| Meck Historic Property | hl.mecknc.gov | Property type, Region | Region, Property type |
+| Meck Service | every department site | Department, Facility, Audience, Category | Department, Facility, Audience, Category |
+
+- The three property types are separate and never share content:
+  parks and historic properties never have services; facilities never have
+  amenities.
+- Each type (and its vocabularies) is installed only on its home site, so
+  copies cannot be created elsewhere.
+- Recreation centers, pools, nature centers, pavilions and greenways are
+  **park amenities**, not separate pages. A few amenities get a feature card
+  on the park page (photo, text, "Reserve" or "MeckPass" badge).
+- Other sites show parks, properties and facilities from the index (card
+  blocks, map block, site search); they never hold copies of these
+  vocabularies.
+
+## 2. Duplicate facilities
+
+- Today the same building exists on several sites (the CRC on up to five),
+  because services could only link to facilities on their own site.
+- Clean-up: a review spreadsheet lists each building, its copies, its home
+  site (www, parkandrec or hl) and the proposed main copy. After approval a
+  script creates the one page on the home site, adds 301 redirects from every
+  copy, unpublishes the copies and relinks services, events and news.
+
+## 3. Services
+
+### Facets
+
+| Facet | Field | Source of options |
+|---|---|---|
+| Department | `field_department` (one per service, required) | Shared list on www; each site has a default department filled in automatically |
+| Facility | New location field: **Online** + www Meck Facility pages, several allowed, optional short note per location ("Tuesdays only") | Cached snapshot of www facilities |
+| Audience | `field_user_type` (changed to allow several) | Shared list on www |
+| Category | `field_service_type` | Shared list on www |
+
+Starting lists (to be checked against the real terms):
+
+- Audience: Residents (everyone), Seniors, Veterans, Families & children,
+  Youth & teens, People with disabilities, Businesses, Property owners, Job
+  seekers, Immigrants & new residents, Nonprofits & partners.
+- Category: Health & wellness, Mental health & substance use, Housing &
+  homelessness, Food & nutrition, Jobs & financial help, Taxes & property,
+  Courts, legal & justice, Voting & elections, Records, permits & licenses,
+  Environment, trash & recycling, Animals & pets, Safety & emergencies,
+  Children & family support, Senior & adult services, Community &
+  volunteering.
+
+### Appearance > Meck Service Categories
+
+- Edited on www only (permission "Edit Meck Service Categories"); every
+  other site shows it read-only ("Managed on www.mecknc.gov") and reads it
+  from a feed, as Meck Tabs does.
+- Tabs: Departments, Categories, Audiences, Search settings (facets shown,
+  order, labels, collapsed, "Show more" limit, refresh window).
+- Every option has a fixed key (for example `seniors`), so renaming a label
+  never breaks services. Sites copy the options into local vocabularies
+  matched by key; editors can only tick them, never add terms.
+
+### Breaking off the shared taxonomy
+
+- New clean vocabularies `meck_department`, `meck_service_category`,
+  `meck_audience`, filled only from the www feed.
+- The service fields keep their names and point at the new vocabularies,
+  so the index paths (`field_department:entity:name` and so on) stay the same.
+- Existing services move across with an approved mapping spreadsheet
+  (old term -> new key); the old shared vocabularies are hidden, then deleted.
+- Local vocabularies (news, events, `pr_*` on parkandrec, historic on hl)
+  stay local and editable.
+
+## 4. Search pages
+
+- One shared component for services, parks and historic properties, built
+  from the Figma designs:
+  - Services: "Final Meck Design Files", Services Search (desktop and mobile).
+  - Parks: "Park and Rec Figma CN", Park Search, Park Explorer and Park
+    Details.
+  - Historic properties: the park design in full, with Region and Property
+    type facets, no icons, and a "Property details" sidebar instead of
+    amenities.
+- Layout: Keyword box, facet groups with counts, **Search** and **Clear**
+  buttons (nothing filters until Search is pressed), result count, Sort,
+  numbered pages (10 per page).
+- Data: a cached snapshot of the index, refreshed on a schedule (default
+  hourly, 8am to 6pm Eastern, weekdays; editable in Search settings).
+  Filtering, keywords, counts, sorting and paging run in PHP on that
+  snapshot, so visitors never cause SearchStax queries. If a refresh fails,
+  the last good snapshot stays.
+- Options with no results are hidden; long groups show about 8 options
+  and "Show more".
+- Sort: A to Z, and best match when a keyword is entered.
+
+### Popular lists
+
+- Popular Parks and Popular Historic Properties (and later Popular services):
+  pages push a `*_view` event with the item's key to the data layer; a daily
+  server job asks Google Analytics (GA4 Data API, read-only service account,
+  key in `secrets.settings.php`) for the most-viewed items over 30 days.
+  Editors can pin or hide items; the last good list (or a manual list) is
+  used if analytics is unavailable.
+
+## 5. Global pages and Content Hub
+
+- Content Hub is used today only for shared taxonomy and the Global page
+  type. Both are replaced, so Content Hub will be removed from D11 (after
+  checking production use and the contract).
+- Identical policy pages (/privacy and similar): one page on www, 301
+  redirects from every other site.
+- /subscribe: copied from www by `drush meck:global-export` /
+  `meck:global-import` (after each deploy and on the daytime schedule),
+  read-only on other sites, built with Meck Tabs:
+  - **County Subscriptions**: the shared block from www.
+  - **Department Subscriptions**: a local block each site edits; hidden when
+    empty (Meck Tabs gets a single-panel option).
+- The list of global pages lives on www (Appearance > Meck Global Pages).
+
+## 6. Build order
+
+1. Shared search component (snapshot, facets, layout): module
+   `meck_listing_search` (built; services and historic property sources).
+2. Appearance > Meck Service Categories (lists, feed, keyed vocabularies):
+   module `meck_service_categories` (built; service fields not yet pointed
+   at the new vocabularies).
+3. Service form: department default and required, location checklist with
+   notes, Audience allows several.
+4. Historic property search page (data exists today).
+5. Park type, its vocabularies and the Park search page on parkandrec.
+6. Meck Global Pages: drush copy, redirects, Meck Tabs single-panel option.
+
+Needs Acquia and live data first:
+
+- Term mapping and facility duplicate spreadsheets, and the scripts that
+  apply them.
+- Production checks: Content Hub use, /subscribe differences.
+- Adding the location field to the index (needs sign-off; reindex).
+- Testing on the IDE, then Stage.

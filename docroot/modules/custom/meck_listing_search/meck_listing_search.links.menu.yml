@@ -1,0 +1,6 @@
+meck_listing_search.settings:
+  title: 'Meck Listing Search'
+  description: 'When the service, historic property and park search pages refresh their copy of the search index, and the synonyms the Keyword box understands.'
+  route_name: meck_listing_search.settings
+  parent: system.themes_page
+  weight: 30
