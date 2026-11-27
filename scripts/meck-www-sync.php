@@ -69,7 +69,9 @@
  *     other embedded scripts -> reported, to place by hand
  *
  * Re-running updates the same nodes (matched by URL alias); nothing is
- * duplicated. The homepage, test pages and the 404 page are skipped.
+ * duplicated. Pages that hold Meck Facility Cards or Meck Historic Property
+ * Cards (placed by hand or by scripts/meck-facility-listing.php) are kept as
+ * they are. The homepage, test pages and the 404 page are skipped.
  */
 
 use Drupal\Component\Uuid\Php as Uuid;
@@ -1502,6 +1504,22 @@ foreach ($items as $item) {
   $node = preg_match('~^/node/(\d+)$~', $existing, $m) ? Node::load($m[1]) : NULL;
   if ($node && $node->bundle() !== $item['bundle']) {
     $report[] = "SKIPPED $path: an existing {$node->bundle()} node already uses this address.";
+    continue;
+  }
+  // Pages given a hand-placed live listing (scripts/meck-facility-listing.php)
+  // keep their layout; re-running the sync would put the snapshot back.
+  $placed = [];
+  if ($node && $node->hasField('layout_builder__layout')) {
+    foreach ($node->get('layout_builder__layout')->getSections() as $s) {
+      foreach ($s->getComponents() as $c) {
+        if (in_array($c->getPluginId(), ['meck_facility_cards', 'meck_historic_property_cards'], TRUE)) {
+          $placed[] = $c->getPluginId();
+        }
+      }
+    }
+  }
+  if ($placed) {
+    $report[] = "= $path: kept as is (has " . implode(', ', array_unique($placed)) . ')';
     continue;
   }
   $new = !$node;

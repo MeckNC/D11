@@ -1,0 +1,247 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_facility_cards\Plugin\Block;
+
+use Drupal\Core\Block\Attribute\Block;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Render\Markup;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\meck_facility_cards\FacilitySource;
+use Drupal\meck_fontawesome\Icon;
+use Drupal\meck_services_cards\Plugin\Block\MeckServicesCardsBlock;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+
+/**
+ * Meck Facility Cards: Meck Services Cards for facilities.
+ *
+ * The same settings, cards and template as Meck Services Cards, with
+ * facilities in place of services (every county site's facilities from the
+ * shared index, one card per building) and Category in place of Department.
+ * Each card adds the facility's own details: its address with a Directions
+ * link, its place (for example "Freedom Park"), its categories, and the
+ * services offered there (services whose Facility field names it).
+ */
+#[Block(
+  id: 'meck_facility_cards',
+  admin_label: new TranslatableMarkup('Meck Facility Cards'),
+  category: new TranslatableMarkup('Mecklenburg Components'),
+)]
+class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
+
+  /**
+   * Settings this block adds to Meck Services Cards', with defaults.
+   */
+  public const FACILITY_DEFAULTS = [
+    'show_address' => TRUE,
+    'show_tags' => TRUE,
+    'include_projects' => FALSE,
+  ];
+
+  /**
+   * Most category tags on a card.
+   */
+  public const MAX_TAGS = 3;
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+      $container->get('meck_facility_cards.source'),
+      $container->get('meck_news_listing.term_options'),
+    );
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function defaultConfiguration(): array {
+    return static::FACILITY_DEFAULTS + ['show_facilities' => TRUE] + parent::defaultConfiguration();
+  }
+
+  /**
+   * Settings: services' plus this block's; service-only ones off or empty.
+   *
+   * "Show where each service is available" becomes "Show the services
+   * offered here" (on by default).
+   */
+  public static function normalize(array $c): array {
+    if (!array_key_exists('show_facilities', $c)) {
+      $c['show_facilities'] = TRUE;
+    }
+    $out = parent::normalize($c);
+    foreach (static::FACILITY_DEFAULTS as $key => $default) {
+      $out[$key] = (bool) ($c[$key] ?? $default);
+    }
+    $out['show_department_description'] = FALSE;
+    $out['show_department_image'] = FALSE;
+    foreach ([...array_keys(self::VOCABULARIES), 'facilities'] as $key) {
+      $out[$key] = [];
+    }
+    return $out;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function blockForm($form, FormStateInterface $form_state): array {
+    $c = static::normalize($this->configuration);
+    $this->source->projects = $c['include_projects'];
+    $form = parent::blockForm($form, $form_state);
+    $form['title']['#description'] = $this->t('Optional, for example "Facilities". Leave blank for no heading.');
+    $form['source']['#title'] = $this->t('Facilities shown');
+    $form['source']['#options'] = [
+      'filters' => $this->t('By filters: every facility that matches the Filters below'),
+      'list' => $this->t('Hand-picked: the rows below, in order'),
+    ];
+    $form['group_by']['#options'] = [
+      'none' => $this->t('None: one list, A to Z'),
+      'department' => $this->t('Category: a heading for each category, A to Z'),
+    ];
+    $form['department']['#title'] = $this->t('Category headings');
+    $form['department']['group_title_tag']['#title'] = $this->t('Category heading level');
+    $form['department']['show_department_description']['#access'] = FALSE;
+    $form['department']['show_department_image']['#access'] = FALSE;
+    $form['layout']['#options']['list'] = $this->t('Wide (list): one facility per row');
+    $form['limit']['#title'] = $this->t('Number of facilities');
+    $form['limit']['#description'] = '';
+    $form['summary']['#options']['full'] = $this->t('Whole summary');
+    $form['display_images']['#title'] = $this->t('Display facility image');
+    $form['display_images']['#description'] = $this->t("Shows each facility's Image, including facilities from other county sites.");
+    if (($form['default_image']['#type'] ?? '') === 'meck_media_picker') {
+      $form['default_image']['#description'] = str_replace((string) $this->t('whose service has no image'), (string) $this->t('whose facility has no image'), (string) $form['default_image']['#description']);
+    }
+    $form['show_facilities']['#title'] = $this->t('Show the services offered here');
+    $form['show_facilities']['#description'] = $this->t('Adds "Services offered here:" and a link to each service whose Facility field names this facility, on any county site.');
+    $form['show_address'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Show the address, with a Directions link'),
+      '#default_value' => $c['show_address'],
+      '#description' => $this->t('Also shows the place, for example "Freedom Park", when the facility names one.'),
+      '#weight' => ($form['show_facilities']['#weight'] ?? 0),
+    ];
+    $form['show_tags'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Show categories as tags'),
+      '#default_value' => $c['show_tags'],
+    ];
+    $form['accent']['#description'] = $this->t('Card borders, card titles, the accent line on each card, category headings and the See More link.');
+    $form['department_colors']['#title'] = $this->t('Category colors');
+    $form['department_colors']['#description'] = $this->t("A category's own color for its heading bar and the accent line on its cards. Others use the Card color.");
+    foreach (array_keys($form['department_colors']) as $i) {
+      if (is_int($i)) {
+        $form['department_colors'][$i]['department']['#title'] = $this->t('Category @n', ['@n' => $i + 1]);
+        $form['department_colors'][$i]['color']['#title'] = $this->t('Color for category @n', ['@n' => $i + 1]);
+      }
+    }
+    $form['filters']['#description'] = $this->t("Leave a filter empty for every facility. Facilities come from every county site (the same building on several sites shows once); hl.mecknc.gov's historic landmarks are in Meck Historic Property Cards instead.");
+    $form['filters']['departments']['#title'] = $this->t('Category');
+    $form['filters']['departments']['#description'] = $this->t('Shows facilities with any of these categories.');
+    foreach ([...array_keys(self::VOCABULARIES), 'facilities'] as $key) {
+      $form['filters'][$key]['#access'] = FALSE;
+    }
+    $form['filters']['include_projects'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Include projects and studies'),
+      '#default_value' => $c['include_projects'],
+      '#description' => $this->t('Facilities whose only categories are Park Project, Greenway Project, Planning Study or Facility Project. They are left out by default: they are plans, not places to visit.'),
+    ];
+    $form['filters']['#open'] = (bool) ($c['departments'] || $c['include_projects']);
+    return $form;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function blockSubmit($form, FormStateInterface $form_state): void {
+    parent::blockSubmit($form, $form_state);
+    $this->configuration['show_address'] = (bool) $form_state->getValue('show_address');
+    $this->configuration['show_tags'] = (bool) $form_state->getValue('show_tags');
+    $this->configuration['include_projects'] = (bool) $form_state->getValue(['filters', 'include_projects']);
+    $this->configuration = static::normalize($this->configuration) + $this->configuration;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function build(): array {
+    $c = static::normalize($this->configuration);
+    $this->source->projects = $c['include_projects'];
+    $build = parent::build();
+    if (isset($build['#markup'])) {
+      $build['#markup'] = '<div>' . $this->t('Meck Facility Cards placeholder. No facilities match these settings yet. This message will not show on the published page.') . '</div>';
+    }
+    if (!isset($build['#theme'])) {
+      return $build;
+    }
+    $icons = [
+      'address' => Markup::create(Icon::markup('location-dot', 'solid')),
+      'location' => Markup::create(Icon::markup('tree', 'solid')),
+    ];
+    $build['#cards'] = array_map(fn(array $card): array => $this->facilityCard($card, $c, $icons), $build['#cards']);
+    foreach ($build['#groups'] as &$group) {
+      $group['cards'] = array_map(fn(array $card): array => $this->facilityCard($card, $c, $icons, $group['name']), $group['cards']);
+    }
+    unset($group);
+    $build['#label'] = (string) $this->t('Facilities');
+    $build['#facilities_label'] = (string) $this->t('Services offered here:');
+    $build['#cache']['tags'] = array_values(array_diff($build['#cache']['tags'], ['config:views.view.services_listing']));
+    return $build;
+  }
+
+  /**
+   * A card with its facility details and tags for the template.
+   *
+   * @param array $card
+   *   Card data from FacilitySource (manual hand-picked cards have none).
+   * @param array $c
+   *   Normalized settings.
+   * @param array $icons
+   *   Icon markup: address, location.
+   * @param string $group
+   *   The category heading the card is under ('' when not grouped).
+   */
+  public function facilityCard(array $card, array $c, array $icons, string $group = ''): array {
+    $details = [];
+    $address = (string) ($card['address'] ?? '');
+    $location = (string) ($card['location'] ?? '');
+    if ($c['show_address']) {
+      if ($location !== '' && mb_stripos($card['title'], $location) === FALSE && mb_stripos($address, $location) === FALSE) {
+        $details[] = ['text' => (string) $this->t('At @place', ['@place' => $location]), 'icon' => $icons['location']];
+      }
+      if ($address !== '') {
+        $details[] = [
+          'text' => $address,
+          'icon' => $icons['address'],
+          'url' => FacilitySource::directionsUrl($address),
+          'link_text' => (string) $this->t('Directions'),
+          'link_suffix' => (string) $this->t('to @name (opens Google Maps)', ['@name' => $card['title']]),
+        ];
+      }
+    }
+    $tags = [];
+    if ($c['show_tags']) {
+      foreach ((array) ($card['categories'] ?? []) as $name) {
+        if (!in_array($name, FacilitySource::GENERIC_CATEGORIES, TRUE) && mb_strtolower($name) !== mb_strtolower($group)) {
+          $tags[] = $name;
+        }
+      }
+    }
+    $card['details'] = $details;
+    $card['tags'] = array_slice($tags, 0, self::MAX_TAGS);
+    return $card;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function htmlId(): string {
+    return str_replace('meck-sc-', 'meck-fc-', parent::htmlId());
+  }
+
+}
