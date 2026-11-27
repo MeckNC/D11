@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Adds the Historic Property content type's config without a full import.
+ * Adds the Meck Historic Property content type's config without a full import.
  *
  * Usage:
  *   drush php:script scripts/meck-historic-property-config.php

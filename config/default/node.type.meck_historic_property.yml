@@ -29,7 +29,7 @@ third_party_settings:
     minimum_age_to_delete: 0
     minimum_revisions_to_keep: 6
     when_to_delete: 0
-name: 'Historic Property'
+name: 'Meck Historic Property'
 type: meck_historic_property
 description: 'A historic property or designated landmark (imported from hl.mecknc.gov). Same fields as Meck Facility for now, with Meck sections as the default layout (Layout Builder overrides allowed).'
 help: null

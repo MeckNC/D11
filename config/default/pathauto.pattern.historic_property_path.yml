@@ -7,7 +7,7 @@ dependencies:
   module:
     - node
 id: historic_property_path
-label: 'Historic property path'
+label: 'Meck Historic Property path'
 type: 'canonical_entities:node'
 pattern: '/historic-properties/[node:title]'
 selection_criteria:
