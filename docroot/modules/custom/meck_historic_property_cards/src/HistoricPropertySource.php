@@ -57,17 +57,10 @@ class HistoricPropertySource extends ServiceSource {
     }
     $wanted = array_map(static fn(string $n): string => mb_strtolower(trim($n)), $departments);
     $out = [];
-    $seen = [];
-    foreach (static::withAreas($all) as $card) {
+    foreach (static::preferLocal(static::withAreas($all)) as $card) {
       if ($wanted && !in_array(mb_strtolower($card['department']['name']), $wanted, TRUE)) {
         continue;
       }
-      // The same property on hl.mecknc.gov and on this site shows once.
-      $key = mb_strtolower($card['title'] . '|' . $card['summary']);
-      if (isset($seen[$key]) || isset($seen[$card['url']])) {
-        continue;
-      }
-      $seen[$key] = $seen[$card['url']] = TRUE;
       $out[] = $card;
       if ($limit > 0 && count($out) >= $limit) {
         break;
@@ -123,6 +116,53 @@ class HistoricPropertySource extends ServiceSource {
       $out[] = $card;
     }
     return $out;
+  }
+
+  /**
+   * One card per property: this site's page wins over hl.mecknc.gov's.
+   *
+   * A property imported onto this site (scripts/meck-www-sync.php) and
+   * still on hl.mecknc.gov shows once, in the place of the first copy, with
+   * this site's link and the town or area of the hl.mecknc.gov copy.
+   * Copies are matched by title; two properties of the same name on one
+   * site both show.
+   *
+   * @param array[] $cards
+   *   Cards from withAreas().
+   *
+   * @return array[]
+   *   The cards, in order, one per title.
+   */
+  public static function preferLocal(array $cards): array {
+    $out = [];
+    foreach ($cards as $card) {
+      $key = mb_strtolower(trim($card['title']));
+      if (!isset($out[$key])) {
+        $out[$key] = $card;
+        continue;
+      }
+      $kept = $out[$key];
+      if (static::isSource($kept['url']) === static::isSource($card['url'])) {
+        // Two properties of the same name on one site: both show.
+        $out[$key . '|' . static::normUrl($card['url'])] = $card;
+        continue;
+      }
+      if (static::isSource($kept['url'])) {
+        $card['department'] = $kept['department']['name'] !== '' ? $kept['department'] : $card['department'];
+        $out[$key] = $card;
+      }
+      elseif ($kept['department']['name'] === '') {
+        $out[$key]['department'] = $card['department'];
+      }
+    }
+    return array_values($out);
+  }
+
+  /**
+   * Whether a page address is on hl.mecknc.gov.
+   */
+  public static function isSource(string $url): bool {
+    return strtolower((string) parse_url($url, PHP_URL_HOST)) === 'hl.mecknc.gov';
   }
 
   /**

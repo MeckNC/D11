@@ -55,6 +55,35 @@ final class HistoricPropertyCardsTest extends UnitTestCase {
   }
 
   /**
+   * This site's copy of a property replaces hl.mecknc.gov's, keeping its area.
+   */
+  public function testLocalCopyWins(): void {
+    $cards = HistoricPropertySource::withAreas([
+      $this->card('Matthews', self::HL . '/matthews'),
+      $this->card('Matthews School', self::HL . '/matthews/matthews-school'),
+      $this->card('Outen Pottery', self::HL . '/matthews/outen-pottery'),
+      $this->card('Matthews School', 'https://stage.example.gov/historic-properties/matthews-school'),
+    ]);
+    $out = HistoricPropertySource::preferLocal($cards);
+    $this->assertSame(['Matthews School', 'Outen Pottery'], array_column($out, 'title'));
+    $this->assertSame('https://stage.example.gov/historic-properties/matthews-school', $out[0]['url']);
+    $this->assertSame('Matthews', $out[0]['department']['name']);
+    $this->assertSame(self::HL . '/matthews/outen-pottery', $out[1]['url']);
+
+    // Same name, both on hl.mecknc.gov: both show.
+    $twins = HistoricPropertySource::withAreas([
+      $this->card('Mill House', self::HL . '/davidson/mill-house'),
+      $this->card('Mill House', self::HL . '/matthews/mill-house'),
+    ]);
+    $this->assertCount(2, HistoricPropertySource::preferLocal($twins));
+
+    // This site's copy first (A to Z ties): it still gets the area.
+    $out = HistoricPropertySource::preferLocal([$cards[2], $cards[0]]);
+    $this->assertSame('https://stage.example.gov/historic-properties/matthews-school', $out[0]['url']);
+    $this->assertSame('Matthews', $out[0]['department']['name']);
+  }
+
+  /**
    * Parent addresses and address parts in words.
    */
   public function testParentUrlAndWords(): void {

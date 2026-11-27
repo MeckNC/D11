@@ -16,7 +16,8 @@ services cards read:
 - **This site's Meck Historic Property pages** (content type
   `meck_historic_property`).
 
-A property published on both shows once. hl.mecknc.gov also stores its town
+A property on both shows once, with this site's page as the link (matched by
+title). hl.mecknc.gov also stores its town
 and neighborhood pages (Matthews, Plaza Midwood and so on) as Facilities: a
 result with other results under its address is such a hub page, so it is
 left out, and its title becomes the **Town or area** of the properties under
