@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Drupal\Tests\meck_listing_search\Unit;
+namespace Drupal\Tests\meck_listing_filter\Unit;
 
-use Drupal\meck_listing_search\Pager;
-use Drupal\meck_listing_search\Query;
-use Drupal\meck_listing_search\RefreshWindow;
-use Drupal\meck_listing_search\Searcher;
-use Drupal\meck_listing_search\Source\HistoricPropertyListingSource;
-use Drupal\meck_listing_search\Source\ServiceListingSource;
-use Drupal\meck_listing_search\Suggestions;
+use Drupal\meck_listing_filter\Pager;
+use Drupal\meck_listing_filter\Query;
+use Drupal\meck_listing_filter\RefreshWindow;
+use Drupal\meck_listing_filter\Searcher;
+use Drupal\meck_listing_filter\Source\HistoricPropertyListingSource;
+use Drupal\meck_listing_filter\Source\ServiceListingSource;
+use Drupal\meck_listing_filter\Suggestions;
 use Drupal\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -18,7 +18,7 @@ use PHPUnit\Framework\Attributes\Group;
 /**
  * Search, facets, paging and the refresh window, with no index involved.
  */
-#[Group('meck_listing_search')]
+#[Group('meck_listing_filter')]
 #[CoversClass(Searcher::class)]
 #[CoversClass(Query::class)]
 #[CoversClass(Pager::class)]

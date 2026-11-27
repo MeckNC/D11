@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Drupal\meck_listing_search\Plugin\Block;
+namespace Drupal\meck_listing_filter\Plugin\Block;
 
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Block\Attribute\Block;
@@ -13,16 +13,16 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
-use Drupal\meck_listing_search\Pager;
-use Drupal\meck_listing_search\Query;
-use Drupal\meck_listing_search\Searcher;
-use Drupal\meck_listing_search\Snapshot;
-use Drupal\meck_listing_search\SourceManager;
+use Drupal\meck_listing_filter\Pager;
+use Drupal\meck_listing_filter\Query;
+use Drupal\meck_listing_filter\Searcher;
+use Drupal\meck_listing_filter\Snapshot;
+use Drupal\meck_listing_filter\SourceManager;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
- * Meck Listing Search: the search page from the Figma designs.
+ * Meck Listing Filter: the search page from the Figma designs.
  *
  * Filters on the left (Keyword box, facet groups with counts, Clear and
  * Search buttons), results on the right ("1 - 10 of 36 Results", Sort by,
@@ -34,11 +34,11 @@ use Symfony\Component\HttpFoundation\RequestStack;
  * search, Clear, sort or page change never queries SearchStax.
  */
 #[Block(
-  id: 'meck_listing_search',
-  admin_label: new TranslatableMarkup('Meck Listing Search'),
+  id: 'meck_listing_filter',
+  admin_label: new TranslatableMarkup('Meck Listing Filter'),
   category: new TranslatableMarkup('Mecklenburg Components'),
 )]
-class MeckListingSearchBlock extends BlockBase implements ContainerFactoryPluginInterface {
+class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPluginInterface {
 
   /**
    * Saved settings and their defaults.
@@ -83,8 +83,8 @@ class MeckListingSearchBlock extends BlockBase implements ContainerFactoryPlugin
       $configuration,
       $plugin_id,
       $plugin_definition,
-      $container->get('meck_listing_search.sources'),
-      $container->get('meck_listing_search.snapshot'),
+      $container->get('meck_listing_filter.sources'),
+      $container->get('meck_listing_filter.snapshot'),
       $container->get('request_stack'),
       $container->get('config.factory'),
     );
@@ -115,7 +115,7 @@ class MeckListingSearchBlock extends BlockBase implements ContainerFactoryPlugin
       '#options' => $options,
       '#default_value' => isset($options[$config['source']]) ? $config['source'] : array_key_first($options),
       '#required' => TRUE,
-      '#description' => $this->t('Each kind of content has its own filters. Results come from a saved copy of the search index, refreshed on the schedule in Appearance > Meck Listing Search.'),
+      '#description' => $this->t('Each kind of content has its own filters. Results come from a saved copy of the search index, refreshed on the schedule in Appearance > Meck Listing Filter.'),
     ];
     $form['heading'] = [
       '#type' => 'textfield',
@@ -200,7 +200,7 @@ class MeckListingSearchBlock extends BlockBase implements ContainerFactoryPlugin
     $request = $this->requestStack->getCurrentRequest();
     $query = Query::fromParameters($request ? $request->query->all() : []);
     $snapshot = $this->snapshot->get($source->id());
-    $synonyms = Searcher::parseSynonyms((string) $this->configFactory->get('meck_listing_search.settings')->get('synonyms'));
+    $synonyms = Searcher::parseSynonyms((string) $this->configFactory->get('meck_listing_filter.settings')->get('synonyms'));
     $facets = $source->facets();
     foreach ($facets as $key => $facet) {
       if (!empty($config['labels'][$key])) {
@@ -235,9 +235,9 @@ class MeckListingSearchBlock extends BlockBase implements ContainerFactoryPlugin
       $sorts[$key] = $label;
     }
 
-    $id = Html::getUniqueId('meck-listing-search-' . $source->id());
+    $id = Html::getUniqueId('meck-listing-filter-' . $source->id());
     return [
-      '#theme' => 'meck_listing_search',
+      '#theme' => 'meck_listing_filter',
       '#id' => $id,
       '#source' => $source->id(),
       '#layout' => $source->cardLayout(),
@@ -257,11 +257,13 @@ class MeckListingSearchBlock extends BlockBase implements ContainerFactoryPlugin
       '#searched' => !$query->isEmpty(),
       '#tone' => (string) $config['tone'],
       '#icons' => (bool) array_filter(array_column($facets, 'icons')),
-      '#suggest_url' => Url::fromRoute('meck_listing_search.suggestions', ['source' => $source->id()])->toString(),
-      '#attached' => ['library' => ['meck_listing_search/search']],
+      '#nouns' => array_values($source->nouns()) + ['item', 'items'],
+      '#site_search_url' => $this->siteSearchUrl($query->keys),
+      '#suggest_url' => Url::fromRoute('meck_listing_filter.suggestions', ['source' => $source->id()])->toString(),
+      '#attached' => ['library' => ['meck_listing_filter/search']],
       '#cache' => [
         'contexts' => ['url.path', 'url.query_args'],
-        'tags' => [Snapshot::cacheTag($source->id()), 'config:meck_listing_search.settings'],
+        'tags' => [Snapshot::cacheTag($source->id()), 'config:meck_listing_filter.settings'],
       ],
     ];
   }
@@ -271,6 +273,27 @@ class MeckListingSearchBlock extends BlockBase implements ContainerFactoryPlugin
    */
   public function getCacheContexts(): array {
     return Cache::mergeContexts(parent::getCacheContexts(), ['url.path', 'url.query_args']);
+  }
+
+  /**
+   * The whole-site search address for the keywords, or '' without them.
+   *
+   * Only followed when a visitor clicks "Search the whole site", so it is
+   * the only place a listing leads to a SearchStax query.
+   */
+  protected function siteSearchUrl(string $keys): string {
+    $settings = (array) $this->configFactory->get('meck_listing_filter.settings')->get('site_search');
+    $path = (string) ($settings['path'] ?? '/search');
+    $param = (string) ($settings['param'] ?? 'keyword');
+    if ($keys === '' || !str_starts_with($path, '/') || !preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/', $param)) {
+      return '';
+    }
+    try {
+      return Url::fromUserInput($path, ['query' => [$param => $keys]])->toString();
+    }
+    catch (\Throwable) {
+      return '';
+    }
   }
 
   /**

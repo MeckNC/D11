@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Drupal\meck_listing_search;
+namespace Drupal\meck_listing_filter;
 
 /**
  * Keyword search, facets with counts, sorting and paging over a snapshot.
@@ -33,7 +33,7 @@ final class Searcher {
    *   Snapshot items (see ListingSourceInterface::items()).
    * @param array<string, array{label: string, order?: string[]}> $facets
    *   The source's facet groups, in display order.
-   * @param \Drupal\meck_listing_search\Query $query
+   * @param \Drupal\meck_listing_filter\Query $query
    *   The visitor's query.
    * @param int $per_page
    *   Results per page.

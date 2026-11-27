@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Drupal\meck_listing_search\Form;
+namespace Drupal\meck_listing_filter\Form;
 
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
@@ -10,14 +10,14 @@ use Drupal\Core\Config\TypedConfigManagerInterface;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\meck_listing_search\RefreshWindow;
-use Drupal\meck_listing_search\Searcher;
-use Drupal\meck_listing_search\Snapshot;
-use Drupal\meck_listing_search\SourceManager;
+use Drupal\meck_listing_filter\RefreshWindow;
+use Drupal\meck_listing_filter\Searcher;
+use Drupal\meck_listing_filter\Snapshot;
+use Drupal\meck_listing_filter\SourceManager;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
- * Appearance > Meck Listing Search: refresh schedule, synonyms, Refresh now.
+ * Appearance > Meck Listing Filter: refresh schedule, synonyms, Refresh now.
  */
 class SettingsForm extends ConfigFormBase {
 
@@ -39,8 +39,8 @@ class SettingsForm extends ConfigFormBase {
     return new static(
       $container->get('config.factory'),
       $container->get('config.typed'),
-      $container->get('meck_listing_search.sources'),
-      $container->get('meck_listing_search.snapshot'),
+      $container->get('meck_listing_filter.sources'),
+      $container->get('meck_listing_filter.snapshot'),
       $container->get('date.formatter'),
       $container->get('datetime.time'),
     );
@@ -50,21 +50,21 @@ class SettingsForm extends ConfigFormBase {
    * {@inheritdoc}
    */
   public function getFormId(): string {
-    return 'meck_listing_search_settings';
+    return 'meck_listing_filter_settings';
   }
 
   /**
    * {@inheritdoc}
    */
   protected function getEditableConfigNames(): array {
-    return ['meck_listing_search.settings'];
+    return ['meck_listing_filter.settings'];
   }
 
   /**
    * {@inheritdoc}
    */
   public function buildForm(array $form, FormStateInterface $form_state): array {
-    $config = $this->config('meck_listing_search.settings');
+    $config = $this->config('meck_listing_filter.settings');
     $refresh = (array) $config->get('refresh');
     $window = RefreshWindow::fromSettings($refresh);
 
@@ -179,7 +179,7 @@ class SettingsForm extends ConfigFormBase {
         $lines[] = trim($line);
       }
     }
-    $this->config('meck_listing_search.settings')
+    $this->config('meck_listing_filter.settings')
       ->set('refresh', [
         'interval' => $window->interval,
         'start_hour' => $window->start,

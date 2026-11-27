@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Drupal\meck_listing_search;
+namespace Drupal\meck_listing_filter;
 
 /**
  * The numbered pager from the Figma: First, Back, 1 2 3 … 25, Next, Last.

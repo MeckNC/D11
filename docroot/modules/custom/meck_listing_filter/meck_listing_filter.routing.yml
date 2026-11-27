@@ -1,19 +1,19 @@
-# Appearance > Meck Listing Search: refresh schedule, synonyms, Refresh now.
-meck_listing_search.settings:
-  path: '/admin/appearance/meck-listing-search'
+# Appearance > Meck Listing Filter: refresh schedule, synonyms, Refresh now.
+meck_listing_filter.settings:
+  path: '/admin/appearance/meck-listing-filter'
   defaults:
-    _form: '\Drupal\meck_listing_search\Form\SettingsForm'
-    _title: 'Meck Listing Search'
+    _form: '\Drupal\meck_listing_filter\Form\SettingsForm'
+    _title: 'Meck Listing Filter'
   requirements:
-    _permission: 'administer meck listing search'
+    _permission: 'administer meck listing filter'
   options:
     _admin_route: TRUE
-# 1.1.0: the Keyword box suggestions, from the saved copy (public, cached;
+# The Keyword box suggestions, from the saved copy (public, cached;
 # never queries SearchStax).
-meck_listing_search.suggestions:
-  path: '/meck-listing-search/suggestions/{source}'
+meck_listing_filter.suggestions:
+  path: '/meck-listing-filter/suggestions/{source}'
   defaults:
-    _controller: '\Drupal\meck_listing_search\Controller\SuggestionsController::suggestions'
+    _controller: '\Drupal\meck_listing_filter\Controller\SuggestionsController::suggestions'
   methods: [GET]
   requirements:
     source: '[a-z][a-z0-9_]{0,63}'

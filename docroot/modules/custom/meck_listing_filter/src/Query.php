@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Drupal\meck_listing_search;
+namespace Drupal\meck_listing_filter;
 
 /**
  * A visitor's search, read from the page address.

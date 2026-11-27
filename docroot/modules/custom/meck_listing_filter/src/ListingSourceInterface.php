@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Drupal\meck_listing_search;
+namespace Drupal\meck_listing_filter;
 
 /**
- * Something a Meck Listing Search page lists.
+ * Something a Meck Listing Filter page lists.
  *
  * Services, historic properties or parks.
- * A source is a service tagged "meck_listing_search.source". Each content
+ * A source is a service tagged "meck_listing_filter.source". Each content
  * type has its own source, facets and data; sources never mix content.
  */
 interface ListingSourceInterface {
@@ -22,6 +22,16 @@ interface ListingSourceInterface {
    * Name shown to editors, for example "Services".
    */
   public function label(): string;
+
+  /**
+   * What one and several items are called: ["service", "services"].
+   *
+   * For "Showing 1 - 10 of 36 services".
+   *
+   * @return string[]
+   *   Singular and plural, lower case.
+   */
+  public function nouns(): array;
 
   /**
    * The facet groups, in display order.

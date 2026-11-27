@@ -1,6 +1,6 @@
-meck_listing_search.settings:
+meck_listing_filter.settings:
   type: config_object
-  label: 'Meck Listing Search settings'
+  label: 'Meck Listing Filter settings'
   mapping:
     refresh:
       type: mapping
@@ -21,13 +21,23 @@ meck_listing_search.settings:
         timezone:
           type: string
           label: 'Time zone'
+    site_search:
+      type: mapping
+      label: 'Whole-site search (the "Search the whole site" link)'
+      mapping:
+        path:
+          type: path
+          label: 'Results page'
+        param:
+          type: string
+          label: 'Keyword parameter'
     synonyms:
       type: string
       label: 'Synonyms (one "word: other words" per line)'
 
-block.settings.meck_listing_search:
+block.settings.meck_listing_filter:
   type: block_settings
-  label: 'Meck Listing Search block'
+  label: 'Meck Listing Filter block'
   mapping:
     source:
       type: string

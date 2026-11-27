@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Drupal\Tests\meck_listing_search\Kernel;
+namespace Drupal\Tests\meck_listing_filter\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
-use Drupal\meck_listing_search\Plugin\Block\MeckListingSearchBlock;
-use Drupal\meck_listing_search\Snapshot;
+use Drupal\meck_listing_filter\Plugin\Block\MeckListingFilterBlock;
+use Drupal\meck_listing_filter\Snapshot;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\Request;
-use Drupal\meck_listing_search\Controller\SuggestionsController;
+use Drupal\meck_listing_filter\Controller\SuggestionsController;
 
 /**
  * The block renders from the saved copy; the index is read only to build it.
  */
-#[Group('meck_listing_search')]
+#[Group('meck_listing_filter')]
 #[RunTestsInSeparateProcesses]
-class ListingSearchBlockTest extends KernelTestBase {
+class ListingFilterBlockTest extends KernelTestBase {
 
   /**
    * {@inheritdoc}
@@ -26,8 +26,8 @@ class ListingSearchBlockTest extends KernelTestBase {
     'system',
     'user',
     'block',
-    'meck_listing_search',
-    'meck_listing_search_test',
+    'meck_listing_filter',
+    'meck_listing_filter_test',
   ];
 
   /**
@@ -35,7 +35,7 @@ class ListingSearchBlockTest extends KernelTestBase {
    */
   protected function setUp(): void {
     parent::setUp();
-    $this->installConfig(['meck_listing_search']);
+    $this->installConfig(['meck_listing_filter']);
     $items = [];
     foreach (['Red Barn' => 'red', 'Blue House' => 'blue', 'Red Mill' => 'red', 'Green Park' => 'green'] as $title => $color) {
       $items[] = [
@@ -51,7 +51,7 @@ class ListingSearchBlockTest extends KernelTestBase {
         'text' => '',
       ];
     }
-    $this->container->get('state')->set('meck_listing_search_test.items', $items);
+    $this->container->get('state')->set('meck_listing_filter_test.items', $items);
   }
 
   /**
@@ -65,8 +65,8 @@ class ListingSearchBlockTest extends KernelTestBase {
       'per_page' => 2,
       'show_more' => 3,
       'tone' => 'green',
-    ] + MeckListingSearchBlock::DEFAULTS;
-    $block = $this->container->get('plugin.manager.block')->createInstance('meck_listing_search', $settings);
+    ] + MeckListingFilterBlock::DEFAULTS;
+    $block = $this->container->get('plugin.manager.block')->createInstance('meck_listing_filter', $settings);
     $build = $block->build();
     $html = (string) $this->container->get('renderer')->renderInIsolation($build);
     $this->container->get('request_stack')->pop();
@@ -78,11 +78,11 @@ class ListingSearchBlockTest extends KernelTestBase {
    */
   public function testBlock(): void {
     $html = $this->renderBlock();
-    $this->assertSame(1, $this->container->get('state')->get('meck_listing_search_test.reads'));
-    $this->assertStringContainsString('1 – 2 of 4 Results', $html);
-    $this->assertStringContainsString('mls--grid', $html);
-    $this->assertStringContainsString('meck-button meck-button--solid meck-button--green mls__submit', $html);
-    $this->assertStringContainsString('Red <span class="mls__option-count">(2)</span>', $html);
+    $this->assertSame(1, $this->container->get('state')->get('meck_listing_filter_test.reads'));
+    $this->assertStringContainsString('Showing 1 – 2 of 4 things', $html);
+    $this->assertStringContainsString('mlf--grid', $html);
+    $this->assertStringContainsString('meck-button meck-button--solid meck-button--green mlf__submit', $html);
+    $this->assertStringContainsString('Red <span class="mlf__option-count">(2)</span>', $html);
     // A to Z, two per page.
     $this->assertStringContainsString('Blue House', $html);
     $this->assertStringContainsString('Green Park', $html);
@@ -91,34 +91,37 @@ class ListingSearchBlockTest extends KernelTestBase {
 
     // Ticking Red: two results; the index is not read again.
     $html = $this->renderBlock(['f' => ['color' => ['red']]]);
-    $this->assertStringContainsString('1 – 2 of 2 Results', $html);
+    $this->assertStringContainsString('Showing 1 – 2 of 2 things', $html);
     $this->assertStringContainsString('value="red" checked', $html);
     $this->assertStringNotContainsString('Blue House', $html);
-    $this->assertSame(1, $this->container->get('state')->get('meck_listing_search_test.reads'));
+    $this->assertSame(1, $this->container->get('state')->get('meck_listing_filter_test.reads'));
 
     // Keywords, and nothing found.
     $html = $this->renderBlock(['keys' => 'mill']);
-    $this->assertStringContainsString('1 – 1 of 1 Results', $html);
+    $this->assertStringContainsString('Showing 1 – 1 of 1 thing', $html);
     $html = $this->renderBlock(['keys' => 'castle']);
-    $this->assertStringContainsString('Nothing matches your search', $html);
+    $this->assertStringContainsString('No things match', $html);
+    $this->assertStringContainsString('This only filters the list of things.', $html);
+    $this->assertStringContainsString('href="/search?keyword=castle"', $html);
+    $this->assertStringContainsString('placeholder="Filter by name or keyword"', $html);
 
     // A failed refresh keeps the last good copy; so does an empty answer.
-    $snapshot = $this->container->get('meck_listing_search.snapshot');
-    $this->container->get('state')->set('meck_listing_search_test.fail', TRUE);
+    $snapshot = $this->container->get('meck_listing_filter.snapshot');
+    $this->container->get('state')->set('meck_listing_filter_test.fail', TRUE);
     $this->assertFalse($snapshot->refresh('test'));
     $this->assertCount(4, $snapshot->get('test')['items']);
     $this->assertFalse($snapshot->status()['test']['ok']);
-    $this->container->get('state')->set('meck_listing_search_test.fail', FALSE);
-    $this->container->get('state')->set('meck_listing_search_test.items', []);
+    $this->container->get('state')->set('meck_listing_filter_test.fail', FALSE);
+    $this->container->get('state')->set('meck_listing_filter_test.items', []);
     $this->assertFalse($snapshot->refresh('test'));
     $this->assertCount(4, $snapshot->get('test')['items']);
 
     // A real change invalidates the listing's cache tag.
     $items = [['id' => 'x', 'title' => 'New', 'url' => 'https://example.com/new', 'facets' => []]];
-    $this->container->get('state')->set('meck_listing_search_test.items', $items);
+    $this->container->get('state')->set('meck_listing_filter_test.items', $items);
     $this->assertTrue($snapshot->refresh('test'));
     $this->assertCount(1, $snapshot->get('test')['items']);
-    $this->assertSame('meck_listing_search:test', Snapshot::cacheTag('test'));
+    $this->assertSame('meck_listing_filter:test', Snapshot::cacheTag('test'));
   }
 
   /**
@@ -129,18 +132,18 @@ class ListingSearchBlockTest extends KernelTestBase {
     $data = json_decode((string) $controller->suggestions('test')->getContent(), TRUE);
     // Only the default synonyms: no copy yet, and none is built.
     $this->assertSame(['word'], array_values(array_unique(array_column($data['suggestions'], 'type'))));
-    $this->assertNull($this->container->get('state')->get('meck_listing_search_test.reads'));
+    $this->assertNull($this->container->get('state')->get('meck_listing_filter_test.reads'));
 
-    $this->container->get('meck_listing_search.snapshot')->refresh('test');
+    $this->container->get('meck_listing_filter.snapshot')->refresh('test');
     $response = $controller->suggestions('test');
     $data = json_decode((string) $response->getContent(), TRUE);
     $this->assertSame('Blue House', $data['suggestions'][0]['label']);
-    $this->assertContains('meck_listing_search:test', $response->getCacheableMetadata()->getCacheTags());
+    $this->assertContains('meck_listing_filter:test', $response->getCacheableMetadata()->getCacheTags());
     $this->assertSame(404, $controller->suggestions('nope')->getStatusCode());
 
     $html = $this->renderBlock();
     $this->assertStringContainsString('role="combobox"', $html);
-    $this->assertStringContainsString('data-mls-suggest="/meck-listing-search/suggestions/test"', $html);
+    $this->assertStringContainsString('data-mlf-suggest="/meck-listing-filter/suggestions/test"', $html);
   }
 
 }

@@ -1,6 +1,6 @@
 /**
  * @file
- * Meck Listing Search: small helpers. Without JavaScript the form still
+ * Meck Listing Filter: small helpers. Without JavaScript the form still
  * works (every option is shown and Sort has its own button).
  *
  * Nothing here searches: results change only when the form is sent (Search,
@@ -81,8 +81,8 @@
    * The Keyword box suggestions: an ARIA combobox.
    */
   const suggest = (root, input) => {
-    const listbox = root.querySelector('[data-mls-suggestions]');
-    const status = root.querySelector('[data-mls-suggest-status]');
+    const listbox = root.querySelector('[data-mlf-suggestions]');
+    const status = root.querySelector('[data-mlf-suggest-status]');
     if (!listbox) {
       return;
     }
@@ -127,8 +127,8 @@
           if (group) {
             group.open = true;
           }
-          const list = box.closest('.mls__options');
-          if (list && box.closest('.mls__option--more')) {
+          const list = box.closest('.mlf__options');
+          if (list && box.closest('.mlf__option--more')) {
             list.classList.add('is-expanded');
           }
           input.value = '';
@@ -153,15 +153,15 @@
       items.forEach((s, i) => {
         const li = document.createElement('li');
         li.id = `${listbox.id}-${i}`;
-        li.className = `mls__suggestion mls__suggestion--${s.type}`;
+        li.className = `mlf__suggestion mlf__suggestion--${s.type}`;
         li.setAttribute('role', 'option');
         li.setAttribute('aria-selected', 'false');
         const label = document.createElement('span');
-        label.className = 'mls__suggestion-label';
+        label.className = 'mlf__suggestion-label';
         label.textContent = s.label;
         li.append(label);
         const hint = document.createElement('span');
-        hint.className = 'mls__suggestion-hint';
+        hint.className = 'mlf__suggestion-hint';
         if (s.type === 'item') {
           hint.textContent = Drupal.t('Open page');
         } else if (s.type === 'option') {
@@ -196,7 +196,7 @@
         return;
       }
       timer = window.setTimeout(() => {
-        load(input.dataset.mlsSuggest).then((list) => {
+        load(input.dataset.mlfSuggest).then((list) => {
           if (input.value === value && document.activeElement === input) {
             render(match(list, value));
           }
@@ -204,7 +204,7 @@
       }, 120);
     });
     // Start loading when the box is first used, not on page load.
-    input.addEventListener('focus', () => load(input.dataset.mlsSuggest), { once: true });
+    input.addEventListener('focus', () => load(input.dataset.mlfSuggest), { once: true });
     input.addEventListener('keydown', (event) => {
       if (listbox.hidden || !shown.length) {
         return;
@@ -226,14 +226,14 @@
     input.addEventListener('blur', () => window.setTimeout(close, 150));
   };
 
-  Drupal.behaviors.meckListingSearch = {
+  Drupal.behaviors.meckListingFilter = {
     attach(context) {
-      once('meck-listing-search', '[data-mls]', context).forEach((root) => {
+      once('meck-listing-filter', '[data-mlf]', context).forEach((root) => {
         const form = root.querySelector('form');
 
         // Keyword box: the × button empties it.
         const input = root.querySelector('input[name="keys"]');
-        const clear = root.querySelector('[data-mls-clear-keys]');
+        const clear = root.querySelector('[data-mlf-clear-keys]');
         if (input && clear) {
           const sync = () => {
             clear.hidden = input.value === '';
@@ -246,12 +246,12 @@
           });
           sync();
         }
-        if (input && input.dataset.mlsSuggest && window.fetch) {
+        if (input && input.dataset.mlfSuggest && window.fetch) {
           suggest(root, input);
         }
 
         // Show more / Show less in long groups.
-        root.querySelectorAll('[data-mls-more]').forEach((button) => {
+        root.querySelectorAll('[data-mlf-more]').forEach((button) => {
           const list = root.querySelector(`#${button.getAttribute('aria-controls')}`);
           if (!list) {
             return;
@@ -265,14 +265,14 @@
         });
 
         // A new Sort order is applied at once.
-        const sort = root.querySelector('[data-mls-sort]');
+        const sort = root.querySelector('[data-mlf-sort]');
         if (sort && form) {
           sort.addEventListener('change', () => form.requestSubmit ? form.requestSubmit() : form.submit());
         }
 
         // Phones: filters behind a "Show filters" button.
-        const toggle = root.querySelector('[data-mls-toggle]');
-        const filters = root.querySelector('.mls__filters');
+        const toggle = root.querySelector('[data-mlf-toggle]');
+        const filters = root.querySelector('.mlf__filters');
         if (toggle && filters) {
           const narrow = window.matchMedia('(max-width: 47.99em)');
           const label = (open) => {

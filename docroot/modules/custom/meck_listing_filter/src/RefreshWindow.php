@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Drupal\meck_listing_search;
+namespace Drupal\meck_listing_filter;
 
 /**
  * When a snapshot may be rebuilt from SearchStax.

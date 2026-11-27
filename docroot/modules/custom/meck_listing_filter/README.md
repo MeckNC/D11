@@ -1,12 +1,14 @@
-# Meck Listing Search
+# Meck Listing Filter
 
-Search pages for services, historic properties and parks, built from the
+Listing filters for services, historic properties and parks: they narrow
+one list, they do not search the whole site (that stays at /search). Built
+from the
 Figma designs ("Services Search" in Final Meck Design Files, "Park Search"
 in Park and Rec Figma CN). See `docs/search-and-content-plan.md`.
 
 ## What editors get
 
-Place the **Meck Listing Search** block (Mecklenburg Components) and choose
+Place the **Meck Listing Filter** block (Mecklenburg Components) and choose
 what it lists:
 
 | Listing | Needs | Facets | Cards |
@@ -19,7 +21,12 @@ Block settings: filters heading, results per page, options shown before
 "Show more", groups that start closed, group labels, and the Meck Buttons
 tone (Navy for services, Green for parks).
 
-## How searching works
+## How filtering works
+
+- Wording says what it is: "Filter by name or keyword", "Showing 1 - 10
+  of 36 services". When nothing matches, a link offers "Search the whole
+  site for …" (/search?keyword=…, set in `meck_listing_filter.settings`
+  site_search); only that click can cause a SearchStax query.
 
 - The form is a plain GET form: nothing changes until **Search** is pressed;
   **Clear** opens the page with no search. Every search is a normal address
@@ -27,7 +34,7 @@ tone (Navy for services, Green for parks).
 - Ticked options in one group widen the results; groups narrow each other.
   Counts in a group ignore that group's own ticks.
 - Keywords must all match (title, summary, facet labels, extra text); title
-  matches rank first. Synonyms are set in Appearance > Meck Listing Search.
+  matches rank first. Synonyms are set in Appearance > Meck Listing Filter.
 - Sort: Relevance (with keywords), A to Z, Z to A. Ten results per page.
 
 ## Suggestions as you type
@@ -39,7 +46,7 @@ The Keyword box suggests, after two letters:
   that box, and the results change when Search is pressed;
 - synonyms: picking one fills the Keyword box.
 
-The list comes from the saved copy (`/meck-listing-search/suggestions/
+The list comes from the saved copy (`/meck-listing-filter/suggestions/
 {source}`, public, cached until the copy or synonyms change), is loaded once
 when the box is first used, and is matched in the browser. Typing never
 queries SearchStax. It is an ARIA combobox: arrow keys, Enter and Escape.
@@ -50,9 +57,9 @@ Each listing works on a saved copy of the search index (key/value storage,
 so clearing caches never forces a query). The copy is rebuilt:
 
 - by cron, when due: by default every hour from 8am to 6pm Eastern, Monday
-  to Friday (Appearance > Meck Listing Search);
+  to Friday (Appearance > Meck Listing Filter);
 - with **Refresh … now** on that page;
-- with `drush meck-listing:refresh [source]`.
+- with `drush meck-listing-filter:refresh [source]`.
 
 A failed rebuild, or an index answering with nothing, keeps the last good
 copy. A listing with no copy yet builds one on first view (once).
@@ -60,4 +67,4 @@ copy. A listing with no copy yet builds one on first view (once).
 ## Adding a listing
 
 Implement `ListingSourceInterface` and tag the service
-`meck_listing_search.source`. Sources never mix content types.
+`meck_listing_filter.source`. Sources never mix content types.

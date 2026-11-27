@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Meck Listing Search: search pages on a saved copy of the search index.
+ * Meck Listing Filter: search pages on a saved copy of the search index.
  */
 
 declare(strict_types=1);
@@ -12,18 +12,18 @@ declare(strict_types=1);
  *
  * Rebuilds each listing's saved copy when it is due: by default every 60
  * minutes from 8am to 6pm Eastern, Monday to Friday (Appearance > Meck
- * Listing Search). This is the only time the listings query SearchStax.
+ * Listing Filter). This is the only time the listings query SearchStax.
  */
-function meck_listing_search_cron(): void {
-  \Drupal::service('meck_listing_search.snapshot')->refreshDue();
+function meck_listing_filter_cron(): void {
+  \Drupal::service('meck_listing_filter.snapshot')->refreshDue();
 }
 
 /**
  * Implements hook_theme().
  */
-function meck_listing_search_theme(): array {
+function meck_listing_filter_theme(): array {
   return [
-    'meck_listing_search' => [
+    'meck_listing_filter' => [
       'variables' => [
         'id' => '',
         'source' => '',
@@ -46,6 +46,8 @@ function meck_listing_search_theme(): array {
         'tone' => 'navy',
         'icons' => FALSE,
         'suggest_url' => '',
+        'nouns' => ['item', 'items'],
+        'site_search_url' => '',
       ],
     ],
   ];

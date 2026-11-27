@@ -134,7 +134,7 @@ Starting lists (to be checked against the real terms):
 ## 6. Build order
 
 1. Shared search component (snapshot, facets, layout): module
-   `meck_listing_search` (built; services and historic property sources).
+   `meck_listing_filter` (built; services and historic property sources).
 2. Appearance > Meck Service Categories (lists, feed, keyed vocabularies):
    module `meck_service_categories` (built; service fields not yet pointed
    at the new vocabularies).

@@ -63,9 +63,9 @@ class ServiceCategoriesForm extends FormBase {
     $form['intro'] = [
       '#markup' => '<p>' . $this->t('The Departments, Categories and Audiences that services are tagged with and that the service search filters by. They are the same on every county site: www sets them and every other site follows. Each option has a fixed key, so renaming a label never breaks the services tagged with it.') . '</p>',
     ];
-    if ($this->routeExists('meck_listing_search.settings')) {
-      $form['intro']['#markup'] .= '<p>' . $this->t('Search page refresh times and synonyms are in <a href=":url">Appearance &gt; Meck Listing Search</a>.', [
-        ':url' => Url::fromRoute('meck_listing_search.settings')->toString(),
+    if ($this->routeExists('meck_listing_filter.settings')) {
+      $form['intro']['#markup'] .= '<p>' . $this->t('Search page refresh times and synonyms are in <a href=":url">Appearance &gt; Meck Listing Filter</a>.', [
+        ':url' => Url::fromRoute('meck_listing_filter.settings')->toString(),
       ]) . '</p>';
     }
 

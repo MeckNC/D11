@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Drupal\meck_listing_search;
+namespace Drupal\meck_listing_filter;
 
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Cache\CacheTagsInvalidatorInterface;
@@ -18,11 +18,11 @@ use Drupal\Core\Logger\LoggerChannelFactoryInterface;
  * Kept in key/value storage (not the cache), so clearing caches never
  * forces a SearchStax query. Rebuilt by cron inside the refresh window
  * (RefreshWindow), by "Refresh now" on the settings page, or by
- * drush meck-listing:refresh. A failed rebuild keeps the last good copy.
+ * drush meck-listing-filter:refresh. A failed rebuild keeps the last good copy.
  */
 class Snapshot {
 
-  public const COLLECTION = 'meck_listing_search.snapshot';
+  public const COLLECTION = 'meck_listing_filter.snapshot';
 
   /**
    * Most items kept per source.
@@ -43,7 +43,7 @@ class Snapshot {
    * The cache tag of a source's listing pages.
    */
   public static function cacheTag(string $source): string {
-    return 'meck_listing_search:' . $source;
+    return 'meck_listing_filter:' . $source;
   }
 
   /**
@@ -99,7 +99,7 @@ class Snapshot {
    * The refresh schedule from the settings.
    */
   public function window(): RefreshWindow {
-    return RefreshWindow::fromSettings((array) $this->configFactory->get('meck_listing_search.settings')->get('refresh'));
+    return RefreshWindow::fromSettings((array) $this->configFactory->get('meck_listing_filter.settings')->get('refresh'));
   }
 
   /**
@@ -136,7 +136,7 @@ class Snapshot {
     if (!$source) {
       return FALSE;
     }
-    $lock = 'meck_listing_search:' . $id;
+    $lock = 'meck_listing_filter:' . $id;
     if (!$this->lock->acquire($lock, 120)) {
       return FALSE;
     }
@@ -165,7 +165,7 @@ class Snapshot {
       return TRUE;
     }
     catch (\Throwable $e) {
-      $this->loggerFactory->get('meck_listing_search')->warning('Could not rebuild the @s listing: @m. The last good copy is kept.', [
+      $this->loggerFactory->get('meck_listing_filter')->warning('Could not rebuild the @s listing: @m. The last good copy is kept.', [
         '@s' => $id,
         '@m' => $e->getMessage(),
       ]);

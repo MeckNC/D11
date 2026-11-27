@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Drupal\meck_listing_search\Drush\Commands;
+namespace Drupal\meck_listing_filter\Drush\Commands;
 
-use Drupal\meck_listing_search\Snapshot;
-use Drupal\meck_listing_search\SourceManager;
+use Drupal\meck_listing_filter\Snapshot;
+use Drupal\meck_listing_filter\SourceManager;
 use Drush\Attributes as CLI;
 use Drush\Commands\DrushCommands;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
- * Drush commands for Meck Listing Search (Drush 12 and 13).
+ * Drush commands for Meck Listing Filter (Drush 12 and 13).
  */
-final class MeckListingSearchCommands extends DrushCommands {
+final class MeckListingFilterCommands extends DrushCommands {
 
   public function __construct(
     protected SourceManager $sources,
@@ -27,18 +27,18 @@ final class MeckListingSearchCommands extends DrushCommands {
    */
   public static function create(ContainerInterface $container): self {
     return new self(
-      $container->get('meck_listing_search.sources'),
-      $container->get('meck_listing_search.snapshot'),
+      $container->get('meck_listing_filter.sources'),
+      $container->get('meck_listing_filter.snapshot'),
     );
   }
 
   /**
    * Rebuilds listing copies from the search index now.
    */
-  #[CLI\Command(name: 'meck-listing:refresh', aliases: ['mls-refresh'])]
+  #[CLI\Command(name: 'meck-listing-filter:refresh', aliases: ['mlf-refresh'])]
   #[CLI\Argument(name: 'source', description: 'A listing (services, historic_properties…); all when left out.')]
-  #[CLI\Usage(name: 'drush meck-listing:refresh', description: 'Rebuild every listing on this site.')]
-  #[CLI\Usage(name: 'drush meck-listing:refresh services', description: 'Rebuild the services listing only.')]
+  #[CLI\Usage(name: 'drush meck-listing-filter:refresh', description: 'Rebuild every listing on this site.')]
+  #[CLI\Usage(name: 'drush meck-listing-filter:refresh services', description: 'Rebuild the services listing only.')]
   public function refresh(string $source = ''): int {
     $ids = $source !== '' ? [$source] : array_keys($this->sources->all());
     $failed = 0;

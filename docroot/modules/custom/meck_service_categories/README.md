@@ -2,7 +2,7 @@
 
 Appearance > Meck Service Categories: the shared **Departments**,
 **Categories** and **Audiences** that services are tagged with and that the
-service search (Meck Listing Search) filters by. See
+service search (Meck Listing Filter) filters by. See
 `docs/search-and-content-plan.md`.
 
 ## How it works

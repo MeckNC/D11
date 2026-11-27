@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Drupal\meck_listing_search_test;
+namespace Drupal\meck_listing_filter_test;
 
 use Drupal\Core\State\StateInterface;
-use Drupal\meck_listing_search\ListingSourceInterface;
+use Drupal\meck_listing_filter\ListingSourceInterface;
 
 /**
  * Items from State, counting how often the "index" is read.
@@ -31,6 +31,13 @@ class TestSource implements ListingSourceInterface {
   /**
    * {@inheritdoc}
    */
+  public function nouns(): array {
+    return ['thing', 'things'];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function facets(): array {
     return ['color' => ['label' => 'Color']];
   }
@@ -46,11 +53,11 @@ class TestSource implements ListingSourceInterface {
    * {@inheritdoc}
    */
   public function items(): array {
-    $this->state->set('meck_listing_search_test.reads', (int) $this->state->get('meck_listing_search_test.reads', 0) + 1);
-    if ($this->state->get('meck_listing_search_test.fail')) {
+    $this->state->set('meck_listing_filter_test.reads', (int) $this->state->get('meck_listing_filter_test.reads', 0) + 1);
+    if ($this->state->get('meck_listing_filter_test.fail')) {
       throw new \RuntimeException('index down');
     }
-    return (array) $this->state->get('meck_listing_search_test.items', []);
+    return (array) $this->state->get('meck_listing_filter_test.items', []);
   }
 
 }

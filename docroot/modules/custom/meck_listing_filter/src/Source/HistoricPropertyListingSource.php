@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Drupal\meck_listing_search\Source;
+namespace Drupal\meck_listing_filter\Source;
 
 use Drupal\meck_historic_property_cards\HistoricPropertySource;
-use Drupal\meck_listing_search\ListingSourceInterface;
-use Drupal\meck_listing_search\Query;
+use Drupal\meck_listing_filter\ListingSourceInterface;
+use Drupal\meck_listing_filter\Query;
 
 /**
  * Historic properties, one per property.
@@ -33,6 +33,13 @@ class HistoricPropertyListingSource implements ListingSourceInterface {
    */
   public function label(): string {
     return 'Historic properties';
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function nouns(): array {
+    return ['historic property', 'historic properties'];
   }
 
   /**

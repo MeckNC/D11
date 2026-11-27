@@ -4,6 +4,9 @@ refresh:
   end_hour: 18
   weekdays_only: true
   timezone: America/New_York
+site_search:
+  path: /search
+  param: keyword
 synonyms: |
   trash: solid waste, garbage, recycling
   shots: immunizations, vaccines

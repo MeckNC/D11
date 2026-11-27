@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Drupal\meck_listing_search;
+namespace Drupal\meck_listing_filter;
 
 use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\Core\DependencyInjection\ServiceProviderBase;
-use Drupal\meck_listing_search\Source\HistoricPropertyListingSource;
-use Drupal\meck_listing_search\Source\ServiceListingSource;
+use Drupal\meck_listing_filter\Source\HistoricPropertyListingSource;
+use Drupal\meck_listing_filter\Source\ServiceListingSource;
 use Symfony\Component\DependencyInjection\Reference;
 
 /**
@@ -16,18 +16,18 @@ use Symfony\Component\DependencyInjection\Reference;
  * Services need Meck Services Cards; historic properties need Meck Historic
  * Property Cards. A site without the module simply has no such source.
  */
-class MeckListingSearchServiceProvider extends ServiceProviderBase {
+class MeckListingFilterServiceProvider extends ServiceProviderBase {
 
   /**
    * Source service => [module, class, data service].
    */
   public const SOURCES = [
-    'meck_listing_search.source.services' => [
+    'meck_listing_filter.source.services' => [
       'meck_services_cards',
       ServiceListingSource::class,
       'meck_services_cards.source',
     ],
-    'meck_listing_search.source.historic_properties' => [
+    'meck_listing_filter.source.historic_properties' => [
       'meck_historic_property_cards',
       HistoricPropertyListingSource::class,
       'meck_historic_property_cards.source',
@@ -45,7 +45,7 @@ class MeckListingSearchServiceProvider extends ServiceProviderBase {
       }
       $container->register($id, $class)
         ->addArgument(new Reference($data))
-        ->addTag('meck_listing_search.source');
+        ->addTag('meck_listing_filter.source');
     }
   }
 
