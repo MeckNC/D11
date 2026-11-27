@@ -63,6 +63,11 @@ class FacilitySource extends ServiceSource {
   public const GENERIC_CATEGORIES = ['County Facility'];
 
   /**
+   * Group heading for facilities with no category.
+   */
+  public const OTHER = 'Other facilities';
+
+  /**
    * Sites whose copy of a shared building wins a tie, best first.
    */
   public const SITE_ORDER = ['dcr.mecknc.gov', 'health.mecknc.gov', 'parkandrec.mecknc.gov', 'wipeoutwaste.mecknc.gov'];
@@ -201,8 +206,19 @@ class FacilitySource extends ServiceSource {
    */
   public static function merge(array $cards, array $services): array {
     $groups = [];
+    $by_place = [];
     foreach ($cards as $card) {
-      $groups[static::nameKey($card['title'])][] = $card;
+      $key = static::nameKey($card['title']);
+      // The same address and the same first two words of the name: one
+      // building under another name (ada's "Valerie C. Woodard Center").
+      $place = static::placeKey($card);
+      if (!isset($groups[$key]) && $place !== '' && isset($by_place[$place])) {
+        $key = $by_place[$place];
+      }
+      if ($place !== '') {
+        $by_place[$place] ??= $key;
+      }
+      $groups[$key][] = $card;
     }
     $out = [];
     foreach ($groups as $copies) {
@@ -256,6 +272,21 @@ class FacilitySource extends ServiceSource {
   }
 
   /**
+   * A building's address and first two name words, or '' without address.
+   *
+   * Two facilities in one park share an address but not their first words
+   * ("Mahlon Adams Indoor Pavilion…", "Cordelia Park Indoor Pavilion…").
+   */
+  public static function placeKey(array $card): string {
+    $address = (string) preg_replace('/[^a-z0-9]+/', '', mb_strtolower((string) ($card['address'] ?? '')));
+    if ($address === '') {
+      return '';
+    }
+    $words = preg_split('/[^a-z0-9]+/', mb_strtolower(static::plain((string) $card['title'])), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    return $address . '|' . implode(' ', array_slice($words, 0, 2));
+  }
+
+  /**
    * A building's name as compared across sites.
    */
   public static function nameKey(string $title): string {
@@ -296,7 +327,7 @@ class FacilitySource extends ServiceSource {
         return $name;
       }
     }
-    return $categories[0] ?? '';
+    return $categories[0] ?? self::OTHER;
   }
 
   /**

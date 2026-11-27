@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1
+
+- One building under another name merges too: same address and the same
+  first two words of the name (ada.mecknc.gov's "Valerie C. Woodard Center").
+- Facilities with no category are grouped under "Other facilities" instead of
+  a group with no heading.
+
 ## 1.0.0
 
 - First release: Layout Builder block **Meck Facility Cards**, built on Meck
