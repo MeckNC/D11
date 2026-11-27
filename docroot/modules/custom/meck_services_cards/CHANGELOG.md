@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+
+- Services shown: **By filters** (as before) or **Hand-picked**: rows of
+  cards, in order, added and removed in the form (up to 24). A row with a
+  service's page address shows that service live (title, summary, image and
+  locations from the index); any other link makes a manual card from the
+  title, summary and DAM image entered, in the same style. For www's
+  hand-built service lists (for example Services for Seniors).
+
 ## 1.1.2
 
 - In a Card container (the only section type that allows it), the block spans the whole card row instead of one card cell; it lays out its own cards.

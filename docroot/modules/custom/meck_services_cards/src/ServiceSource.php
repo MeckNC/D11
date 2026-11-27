@@ -120,6 +120,33 @@ class ServiceSource {
   }
 
   /**
+   * A service page address as compared: https, lower case, no trailing /.
+   */
+  public static function normUrl(string $url): string {
+    return strtolower(rtrim((string) preg_replace('~^http://~i', 'https://', trim($url)), '/'));
+  }
+
+  /**
+   * Every service in the listing as a card, by normalized page address.
+   *
+   * For hand-picked cards: a row whose address is a service shows it live.
+   *
+   * @return array<string, array>
+   *   normUrl() => card.
+   */
+  public function byUrl(bool $images = FALSE, bool $full_summary = FALSE): array {
+    static $memo = [];
+    $key = (int) $images . (int) $full_summary;
+    if (!isset($memo[$key])) {
+      $memo[$key] = [];
+      foreach ($this->cards(['all', 'all', 'all', 'all'], 0, $images, FALSE, [], $full_summary) as $card) {
+        $memo[$key][static::normUrl($card['url'])] ??= $card;
+      }
+    }
+    return $memo[$key];
+  }
+
+  /**
    * Every department name with services in the listing, A to Z.
    *
    * For the Department filter and colors: names come from the index, so

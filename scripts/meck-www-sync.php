@@ -34,6 +34,9 @@
  *                              term that gives exactly www's services (needs
  *                              scripts/meck-www-terms.php run first); a
  *                              listing with no such term stays as cards
+ *     cards that are mostly links to services
+ *                           -> hand-picked Meck Services Cards (services
+ *                              live; other cards as manual cards)
  *     cards                 -> a Card container, one Meck Text per card
  *     quick-link buttons    -> Quick links
  *     department listings   -> Quick links (a snapshot of the live items)
@@ -462,8 +465,52 @@ $cardData = static function (\DOMElement $li, array $local) use ($text, $abs, $d
 };
 // Live cards as Image text card blocks (12 cards each); without that module,
 // a Card container with one Meck Text per card.
-$cardBlocks = static function (array $items, array $local, string $region = 'column_one') use ($cardData, $component): array {
+$cardBlocks = static function (array $items, array $local, string $region = 'column_one') use ($cardData, $component, $services_of, $norm_url): array {
   $out = [];
+  // Cards that are mostly links to services (www's hand-built service lists,
+  // for example Services for Seniors): one hand-picked Meck Services Cards
+  // block. A service shows live; any other card keeps its title, summary and
+  // image as a manual card.
+  if (\Drupal::service('plugin.manager.block')->hasDefinition('meck_services_cards') && count($items) >= 2) {
+    $cards = array_values(array_filter(array_map(fn(\DOMElement $li) => $cardData($li, $local), $items), fn(array $c) => $c['title'] !== '' && $c['link'] !== ''));
+    $index = $services_of();
+    $live = count(array_filter($cards, fn(array $c) => isset($index[$norm_url($c['link'])])));
+    if ($cards && $live * 2 >= count($cards)) {
+      $rows = [];
+      foreach (array_slice($cards, 0, 24) as $c) {
+        $rows[] = ['url' => $c['link'], 'title' => $c['title'], 'summary' => $c['text'], 'media_uuid' => $c['media_uuid']];
+      }
+      $images = (bool) array_filter($cards, fn(array $c) => $c['media_uuid'] !== '');
+      $out[] = $component('meck_services_cards', 'Services', [
+        'source' => 'list',
+        'rows' => $rows,
+        'title' => '',
+        'title_tag' => '2',
+        'card_title_tag' => '3',
+        'layout' => 'cards',
+        'columns' => count($rows) >= 3 ? 3 : 2,
+        'limit' => 0,
+        'summary' => 'full',
+        'display_images' => $images,
+        'default_image' => '',
+        'accent' => 'county_2027/county_blue',
+        'show_facilities' => TRUE,
+        'group_by' => 'none',
+        'group_title_tag' => '2',
+        'show_department_description' => FALSE,
+        'show_department_image' => FALSE,
+        'department_colors' => [],
+        'service_types' => [],
+        'program_types' => [],
+        'age_groups' => [],
+        'facilities' => [],
+        'departments' => [],
+        'link_title' => '',
+        'link_url' => '',
+      ], $region);
+      return $out;
+    }
+  }
   foreach (array_chunk(array_values($items), 12) as $chunk) {
     $cards = array_map(fn(\DOMElement $li) => $cardData($li, $local), $chunk);
     $cards = array_values(array_filter($cards, fn(array $c) => $c['title'] !== ''));
@@ -1441,6 +1488,13 @@ foreach ($items as $item) {
   $node->setRevisionUserId(1);
   $node->setRevisionLogMessage('Built from www.mecknc.gov by scripts/meck-www-sync.php');
   $node->save();
+  // An unsaved Layout Builder draft would hide the new layout in the editor.
+  $drafts = \Drupal::service('tempstore.shared')->get('layout_builder.section_storage.overrides');
+  foreach (['default', 'full'] as $mode) {
+    foreach (['', '.' . $node->language()->getId()] as $lang) {
+      $drafts->delete('node.' . $node->id() . '.' . $mode . $lang);
+    }
+  }
   $built++;
 }
 
