@@ -100,6 +100,12 @@ Starting lists (to be checked against the real terms):
 - Options with no results are hidden; long groups show about 8 options
   and "Show more".
 - Sort: A to Z, and best match when a keyword is entered.
+- Keyword box suggestions (from the saved copy, matched in the browser):
+  names open the page; filter options tick their box; synonyms fill the box.
+  For parks this includes every amenity ("Dog Park", "Splash Pad"…), with its
+  icon, both on the Park Search page and in the Park Explorer box on the
+  parks homepage. In Park Explorer, picking an amenity adds it to the
+  Amenities field; Search then opens Park Search with those filters ticked.
 
 ### Popular lists
 
