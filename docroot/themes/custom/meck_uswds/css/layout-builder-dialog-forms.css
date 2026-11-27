@@ -52,6 +52,10 @@
  * Layout Builder submit button beside it (6px corners, 48px tall, 16px bold).
  * Its own colors stay.
  */
+/* 1.0.73: the off-canvas reset (#drupal-off-canvas-wrapper :where(...)
+   { revert }) outranks class selectors, so the dialog rule carries the ID. */
+#drupal-off-canvas-wrapper .meck-lb-form-full a.button.dialog-cancel,
+#drupal-off-canvas-wrapper .glb-canvas-form a.button.dialog-cancel,
 .meck-lb-form-full a.button.dialog-cancel,
 .glb-canvas-form a.button.dialog-cancel {
   display: inline-flex;

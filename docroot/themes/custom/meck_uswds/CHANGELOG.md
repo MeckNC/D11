@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.73
+
+- Layout Builder dialog Cancel really has the Remove button's shape: the rule now carries #drupal-off-canvas-wrapper, because the off-canvas reset (an ID selector) outranked it in the side dialog.
+
 ## 1.0.72
 
 - The page title shows on pages with a Gradient Hero too. Only the page's
