@@ -10,7 +10,6 @@ dependencies:
     - field.field.node.meck_park.field_metatag
     - field.field.node.meck_park.field_park_alert
     - field.field.node.meck_park.field_park_amenities
-    - field.field.node.meck_park.field_park_contacts
     - field.field.node.meck_park.field_park_hours
     - field.field.node.meck_park.field_park_region
     - field.field.node.meck_park.field_park_reserve
@@ -21,6 +20,7 @@ dependencies:
   module:
     - layout_builder
     - meck_layouts
+    - meck_park
     - meck_property_page
     - text
     - user
@@ -84,18 +84,11 @@ third_party_settings:
             uuid: 5b2f6a8e-1c1d-4f0e-9a51-6d1b0c7d2a03
             region: column_one
             configuration:
-              id: 'field_block:node:meck_park:field_park_contacts'
-              label: 'Contact us'
+              id: meck_park_contact
+              label: 'Park contact'
               label_display: '0'
-              provider: layout_builder
-              context_mapping:
-                entity: layout_builder.entity
-                view_mode: view_mode
-              formatter:
-                type: text_default
-                label: above
-                settings: {  }
-                third_party_settings: {  }
+              provider: meck_park
+              context_mapping: {  }
             weight: 1
             additional: {  }
           5b2f6a8e-1c1d-4f0e-9a51-6d1b0c7d2a04:
@@ -125,7 +118,6 @@ hidden:
   field_metatag: true
   field_park_alert: true
   field_park_amenities: true
-  field_park_contacts: true
   field_park_hours: true
   field_park_region: true
   field_park_reserve: true

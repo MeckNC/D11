@@ -18,6 +18,10 @@ data clean-up follow one plan. "Index" means the shared Search API index
   amenities.
 - Each type (and its vocabularies) is installed only on its home site, so
   copies cannot be created elsewhere.
+- Every park page shows the same Contact Us section, edited once by park
+  admins in Content > Park contact.
+- Amenity icons are picked with the Meck Font Awesome picker (only icons
+  allowed on www).
 - Recreation centers, pools, nature centers, pavilions and greenways are
   **park amenities**, not separate pages. A few amenities get a feature card
   on the park page (photo, text, "Reserve" or "MeckPass" badge).

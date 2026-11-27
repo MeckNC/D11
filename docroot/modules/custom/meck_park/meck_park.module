@@ -1,0 +1,60 @@
+<?php
+
+/**
+ * @file
+ * Meck Park: the Font Awesome picker for amenity icons.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\meck_park\ParkTerms;
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for taxonomy_term_form.
+ *
+ * On a park amenity, the Icon field is the Meck Font Awesome picker (only
+ * the icons www allows, searchable, keyboard friendly), as in other Meck
+ * components. It saves "style:name"; without the picker the plain name box
+ * stays.
+ */
+function meck_park_form_taxonomy_term_form_alter(array &$form, FormStateInterface $form_state): void {
+  $term = $form_state->getFormObject()->getEntity();
+  if ($term->bundle() !== 'meck_park_amenity' || !$term->hasField('field_meck_icon')
+    || !\Drupal::service('element_info')->getInfo('meck_fa_icon_picker')) {
+    return;
+  }
+  [$style, $name] = ParkTerms::splitIcon((string) $term->get('field_meck_icon')->value);
+  if (isset($form['field_meck_icon'])) {
+    $form['field_meck_icon']['#access'] = FALSE;
+  }
+  $form['meck_icon'] = [
+    '#type' => 'meck_fa_icon_picker',
+    '#title' => t('Icon'),
+    '#default_value' => ['icon' => $name, 'style' => $style],
+    '#description' => t('Shown on park cards, the park page, the Amenities filter and in suggestions. Only the icons allowed on www are offered.'),
+    '#weight' => $form['field_meck_icon']['#weight'] ?? 5,
+    '#tree' => TRUE,
+  ];
+  $form['#entity_builders'][] = 'meck_park_amenity_icon_builder';
+}
+
+/**
+ * Entity builder: saves the picked icon as "style:name".
+ */
+function meck_park_amenity_icon_builder(string $entity_type, EntityInterface $term, array &$form, FormStateInterface $form_state): void {
+  $picked = (array) $form_state->getValue('meck_icon');
+  $term->set('field_meck_icon', ParkTerms::joinIcon((string) ($picked['icon'] ?? ''), (string) ($picked['style'] ?? '')));
+}
+
+/**
+ * Implements hook_theme().
+ */
+function meck_park_theme(): array {
+  return [
+    'meck_park_contact' => [
+      'variables' => ['heading' => 'Contact Us', 'entries' => []],
+    ],
+  ];
+}

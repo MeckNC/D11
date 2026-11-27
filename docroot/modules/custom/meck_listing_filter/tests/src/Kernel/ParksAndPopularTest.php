@@ -85,10 +85,14 @@ class ParksAndPopularTest extends KernelTestBase {
     $this->assertSame('Freedom Park', $freedom['title']);
     $this->assertSame(['north' => 'North'], $freedom['facets']['region']);
     $this->assertSame(['dog-park' => 'Dog Park', 'playground' => 'Playground'], $freedom['facets']['amenities']);
-    $this->assertSame([['label' => 'Dog Park', 'icon' => 'dog'], ['label' => 'Playground', 'icon' => 'child-reaching']], $freedom['icons']);
+    $expected = [
+      ['label' => 'Dog Park', 'icon' => 'solid:dog'],
+      ['label' => 'Playground', 'icon' => 'solid:child-reaching'],
+    ];
+    $this->assertSame($expected, $freedom['icons']);
     $this->assertSame('Dog Park', $freedom['tag']);
     $facets = $source->facets();
-    $this->assertSame('dog', $facets['amenities']['option_icons']['dog-park']);
+    $this->assertSame('solid:dog', $facets['amenities']['option_icons']['dog-park']);
     $this->assertSame(['north', 'central', 'south'], $facets['region']['order']);
 
     // Unpublishing a park takes it off at once.

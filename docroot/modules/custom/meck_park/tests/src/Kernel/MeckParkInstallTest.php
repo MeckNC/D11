@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\meck_park\Kernel;
 
+use Drupal\Core\Form\FormState;
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\meck_park\Form\ParkContactForm;
+use Drupal\meck_park\ParkContact;
 use Drupal\meck_park\ParkTerms;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -28,6 +31,7 @@ class MeckParkInstallTest extends KernelTestBase {
     'filter',
     'link',
     'taxonomy',
+    'block',
   ];
 
   /**
@@ -43,7 +47,7 @@ class MeckParkInstallTest extends KernelTestBase {
     $fields = $this->container->get('entity_field.manager')->getFieldDefinitions('node', 'meck_park');
     $own = [
       'field_park_amenities', 'field_park_region', 'field_park_hours', 'field_park_tag',
-      'field_park_alert', 'field_park_contacts', 'field_park_reserve',
+      'field_park_alert', 'field_park_reserve',
     ];
     foreach ($own as $name) {
       $this->assertArrayHasKey($name, $fields, $name);
@@ -51,7 +55,7 @@ class MeckParkInstallTest extends KernelTestBase {
     $terms = $etm->getStorage('taxonomy_term')->loadByProperties(['vid' => 'meck_park_amenity']);
     $this->assertCount(count(ParkTerms::AMENITIES), $terms);
     $dog = $etm->getStorage('taxonomy_term')->loadByProperties(['vid' => 'meck_park_amenity', 'name' => 'Dog Park']);
-    $this->assertSame('dog', reset($dog)->get('field_meck_icon')->value);
+    $this->assertSame('solid:dog', reset($dog)->get('field_meck_icon')->value);
     $this->assertCount(3, $etm->getStorage('taxonomy_term')->loadByProperties(['vid' => 'meck_park_region']));
     // Seeding again adds nothing.
     $this->assertSame(0, ParkTerms::seed($etm));
@@ -64,6 +68,85 @@ class MeckParkInstallTest extends KernelTestBase {
     ]);
     $park->save();
     $this->assertCount(count(ParkTerms::AMENITIES), $park->get('field_park_amenities'));
+  }
+
+  /**
+   * The amenity form uses the Font Awesome picker and saves "style:name".
+   */
+  public function testIconPicker(): void {
+    $this->installEntitySchema('user');
+    $this->installEntitySchema('node');
+    $this->installEntitySchema('taxonomy_term');
+    $this->container->get('module_installer')->install(['meck_fontawesome', 'meck_park']);
+    $this->assertSame(['regular', 'dog'], ParkTerms::splitIcon('Regular:Dog'));
+    $this->assertSame(['solid', 'dog'], ParkTerms::splitIcon('dog'));
+    $this->assertSame('', ParkTerms::joinIcon('', 'solid'));
+    $this->assertSame('solid:tree', ParkTerms::joinIcon('tree', ''));
+
+    $terms = $this->container->get('entity_type.manager')->getStorage('taxonomy_term');
+    $dog = $terms->loadByProperties(['vid' => 'meck_park_amenity', 'name' => 'Dog Park']);
+    $dog = reset($dog);
+    $form = $this->container->get('entity.form_builder')->getForm($dog);
+    $this->assertSame('meck_fa_icon_picker', $form['meck_icon']['#type']);
+    $this->assertSame(['icon' => 'dog', 'style' => 'solid'], $form['meck_icon']['#default_value']);
+    $this->assertContains('meck_park_amenity_icon_builder', $form['#entity_builders']);
+
+    $state = new FormState();
+    $state->setValue('meck_icon', ['icon' => 'paw', 'style' => 'regular']);
+    $form_array = [];
+    meck_park_amenity_icon_builder('taxonomy_term', $dog, $form_array, $state);
+    $this->assertSame('regular:paw', $dog->get('field_meck_icon')->value);
+  }
+
+  /**
+   * The shared Contact Us section: defaults, cleaning, form and block.
+   */
+  public function testContact(): void {
+    $this->installEntitySchema('user');
+    $this->installEntitySchema('node');
+    $this->installEntitySchema('taxonomy_term');
+    $this->container->get('module_installer')->install(['meck_park']);
+    $contact = $this->container->get('meck_park.contact');
+    $this->assertSame('Contact Us', $contact->get()['heading']);
+    $this->assertSame('General Inquiries or Concerns', $contact->get()['entries'][0]['title']);
+    $this->assertSame('tel:9803141000', ParkContact::tel('(980) 314-1000'));
+    $this->assertSame('', ParkContact::tel('911'));
+
+    $empty = ['title' => '', 'text' => '', 'phone' => '', 'link_label' => '', 'link_url' => ''];
+    $state = new FormState();
+    $state->setValues([
+      'heading' => 'Questions?',
+      'entries' => [
+        ['title' => 'Parks office <b>main</b>', 'phone' => '980-314-1000'] + $empty,
+        $empty,
+        ['title' => 'Bad link', 'link_label' => 'Go', 'link_url' => 'javascript:alert(1)'] + $empty,
+      ],
+    ]);
+    $this->container->get('form_builder')->submitForm(ParkContactForm::class, $state);
+    $this->assertNotEmpty($state->getErrors());
+
+    $state = new FormState();
+    $state->setValues([
+      'heading' => 'Questions?',
+      'entries' => [
+        ['title' => 'Parks office <b>main</b>', 'phone' => '980-314-1000'] + $empty,
+        $empty,
+        ['title' => 'Maintenance', 'link_label' => 'Request', 'link_url' => '/service-request'] + $empty,
+        ...array_fill(0, 3, $empty),
+      ],
+    ]);
+    $this->container->get('form_builder')->submitForm(ParkContactForm::class, $state);
+    $this->assertSame([], $state->getErrors());
+    $saved = $contact->get();
+    $this->assertSame('Questions?', $saved['heading']);
+    $this->assertSame(['Parks office main', 'Maintenance'], array_column($saved['entries'], 'title'));
+
+    $block = $this->container->get('plugin.manager.block')->createInstance('meck_park_contact', []);
+    $build = $block->build();
+    $html = (string) $this->container->get('renderer')->renderInIsolation($build);
+    $this->assertStringContainsString('href="tel:9803141000"', $html);
+    $this->assertStringContainsString('href="/service-request"', $html);
+    $this->assertContains(ParkContact::CACHE_TAG, $build['#cache']['tags']);
   }
 
 }

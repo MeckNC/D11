@@ -1,0 +1,35 @@
+/* Park contact (Figma Park Details "Contact Us"). Text is never centered. */
+.mpc {
+  margin: 1.5rem 0;
+  padding: 1.25rem 1.5rem;
+  border-radius: 0.5rem;
+  background: var(--meck-county-2027-white-dark-1, #F3F7F1);
+}
+
+.mpc__heading {
+  margin: 0 0 1rem;
+  color: var(--meck-county-2027-county-dark-blue, #213F7D);
+  font-size: 1.25rem;
+}
+
+.mpc__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 2rem;
+}
+
+.mpc__title {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.mpc__text {
+  margin: 0 0 0.5rem;
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 47.99em) {
+  .mpc__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

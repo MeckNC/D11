@@ -66,7 +66,7 @@ final class ParkTerms {
         $storage->create([
           'vid' => 'meck_park_amenity',
           'name' => $name,
-          'field_meck_icon' => $icon,
+          'field_meck_icon' => static::joinIcon($icon, 'solid'),
           'weight' => $weight,
         ])->save();
         $created++;
@@ -80,6 +80,25 @@ final class ParkTerms {
       }
     }
     return $created;
+  }
+
+  /**
+   * A saved icon as [style, name]: "style:name", or a bare name (Solid).
+   */
+  public static function splitIcon(string $value): array {
+    $value = strtolower(trim($value));
+    [$style, $name] = str_contains($value, ':') ? explode(':', $value, 2) : ['solid', $value];
+    $style = preg_match('/^[a-z]+(-[a-z]+)*$/', $style) ? $style : 'solid';
+    $name = preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/', $name) ? $name : '';
+    return [$style, $name];
+  }
+
+  /**
+   * The value to save for a picked icon: "style:name", or '' for none.
+   */
+  public static function joinIcon(string $name, string $style): string {
+    [$style, $name] = static::splitIcon(($style !== '' ? $style : 'solid') . ':' . $name);
+    return $name === '' ? '' : $style . ':' . $name;
   }
 
 }

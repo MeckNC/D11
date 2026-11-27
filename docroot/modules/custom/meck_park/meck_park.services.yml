@@ -1,0 +1,5 @@
+services:
+  # The Contact Us section on every park page (Content > Park contact).
+  meck_park.contact:
+    class: Drupal\meck_park\ParkContact
+    arguments: ['@state', '@cache_tags.invalidator']

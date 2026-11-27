@@ -10,7 +10,6 @@ dependencies:
     - field.field.node.meck_park.field_metatag
     - field.field.node.meck_park.field_park_alert
     - field.field.node.meck_park.field_park_amenities
-    - field.field.node.meck_park.field_park_contacts
     - field.field.node.meck_park.field_park_hours
     - field.field.node.meck_park.field_park_region
     - field.field.node.meck_park.field_park_reserve
@@ -77,14 +76,6 @@ content:
     region: content
     settings:
       rows: 2
-      placeholder: ''
-    third_party_settings: {  }
-  field_park_contacts:
-    type: text_textarea
-    weight: 5
-    region: content
-    settings:
-      rows: 4
       placeholder: ''
     third_party_settings: {  }
   created:

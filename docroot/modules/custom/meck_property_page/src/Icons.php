@@ -19,10 +19,10 @@ final class Icons {
     $available = class_exists(Icon::class) && \Drupal::hasService('meck_fontawesome.catalog');
     foreach ($amenities as &$amenity) {
       $markup = '';
-      $name = $available ? Icon::cleanName((string) ($amenity['icon'] ?? '')) : '';
+      [$style, $name] = $available ? static::split((string) ($amenity['icon'] ?? '')) : ['solid', ''];
       if ($name !== '' && Icon::isValidName($name)) {
         try {
-          $markup = Icon::markup($name, 'solid');
+          $markup = Icon::markup($name, $style);
         }
         catch (\Throwable) {
           $markup = '';
@@ -31,6 +31,15 @@ final class Icons {
       $amenity['markup'] = $markup !== '' ? Markup::create($markup) : NULL;
     }
     return $amenities;
+  }
+
+  /**
+   * A saved icon as [style, name]: "style:name", or a bare name (Solid).
+   */
+  public static function split(string $value): array {
+    $value = strtolower(trim($value));
+    [$style, $name] = str_contains($value, ':') ? explode(':', $value, 2) : ['solid', $value];
+    return [Icon::isValidStyle($style) ? $style : 'solid', Icon::cleanName($name)];
   }
 
   /**

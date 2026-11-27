@@ -122,7 +122,9 @@ See `docs/search-and-content-plan.md`. Turn modules on with `drush en`
    Amenities and Park regions lists with icons, and the page layout). Make
    a Park Search page with the **Meck Listing Filter** block (Parks, Green
    tone) and put the **Meck Listing Explorer** block on the parks homepage
-   (Filter page: that page's path).
+   (Filter page: that page's path). Park admins edit the Contact Us section
+   shown on every park page in Content > Park contact (permission "Edit the
+   park contact section").
 7. **hl only:** `drush en meck_property_page -y`, then re-run
    `drush php:script scripts/meck-historic-property-config.php` (Historic
    area becomes Region; pages get the property header and sidebar). Make a
