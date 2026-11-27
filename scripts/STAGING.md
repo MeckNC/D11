@@ -1,5 +1,25 @@
 # Staging (and later prod) steps
 
+## Deploying code to MEO Stage
+
+Azure DevOps pipeline `.azure-pipelines/deploy-meo-stage.yml` (manual run;
+the older `deploy-*.yml` pipelines deploy to the Site Factory, not MEO):
+
+1. Pushes a GitHub ref (default `main`) to the MEO application's Git as the
+   branch `stage-release` (plus a dated tag), and switches Stage to it.
+2. Runs `drush updb` and `drush cr` on every Stage site (every domain on the
+   Stage environment), five at a time.
+
+It never runs `drush cim`, never touches search config or indexes and never
+copies databases. Its one-time Azure DevOps setup (credentials, pinned SSH
+host keys) is described at the top of the file. Confirm the environment
+alias (`mecklenburgmeo.stage`) and the Git URL there before the first run.
+
+A new Stage site also needs, once: to be associated with Stage in Acquia
+Cloud (Sites), a D11 database (copied from the IDE or MEO Dev, not from the
+old Site Factory prod), its files, and its secrets file in
+`/mnt/files/<group>.stage/secrets.settings.php`. Then run the steps below.
+
 Steps to run on staging after a deploy. They are not run on the IDE.
 Run each with `--dry-run` first where offered, and check the output.
 
