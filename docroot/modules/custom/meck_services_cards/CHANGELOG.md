@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.2
+
+- Template variable `label`: the section's accessible name when it has no
+  heading (default "Services"), for blocks built on this one (Meck Historic
+  Property Cards).
+
 ## 1.2.1
 
 - Hand-picked rows: on a row that is a live service, a title, summary or image

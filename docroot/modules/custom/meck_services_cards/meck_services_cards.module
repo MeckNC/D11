@@ -40,6 +40,8 @@ function meck_services_cards_theme(): array {
         'accent' => '',
         'link' => NULL,
         'icons' => [],
+        // Accessible name of the section when it has no heading.
+        'label' => '',
       ],
     ],
   ];
