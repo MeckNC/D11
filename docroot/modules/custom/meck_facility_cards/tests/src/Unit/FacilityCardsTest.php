@@ -77,6 +77,27 @@ final class FacilityCardsTest extends UnitTestCase {
   }
 
   /**
+   * Same address and first words merge; a shared park address does not.
+   */
+  public function testSameAddress(): void {
+    $out = FacilitySource::merge([
+      $this->card('Valerie C. Woodard Community Resource Center', 'https://dcr.mecknc.gov/crc/vcw', '3205 Freedom Drive, Charlotte, NC, 28208', ['Community Resource Center']),
+      $this->card('Mecklenburg County Public Health', 'https://health.mecknc.gov/mcph', '3205 Freedom Drive Suite 8000, Charlotte, NC, 28208'),
+      $this->card('Valerie C. Woodard Center', 'https://ada.mecknc.gov/facility/valerie-c-woodard-center', '3205 Freedom Drive, Charlotte, NC, 28208'),
+      $this->card('Mahlon Adams Indoor Pavilion at Freedom Park', 'https://parkandrec.mecknc.gov/a', '2435 Cumberland Ave., Charlotte, NC, 28203'),
+      $this->card('Freedom Park Outdoor Pavilion', 'https://parkandrec.mecknc.gov/b', '2435 Cumberland Ave., Charlotte, NC, 28203'),
+    ], []);
+    $this->assertSame([
+      'Valerie C. Woodard Community Resource Center',
+      'Mecklenburg County Public Health',
+      'Mahlon Adams Indoor Pavilion at Freedom Park',
+      'Freedom Park Outdoor Pavilion',
+    ], array_column($out, 'title'));
+    // No category: grouped under "Other facilities".
+    $this->assertSame('Other facilities', $out[1]['department']['name']);
+  }
+
+  /**
    * Hub pages with facilities under them are left out.
    */
   public function testHubsLeftOut(): void {

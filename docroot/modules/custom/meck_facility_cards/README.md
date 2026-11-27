@@ -29,7 +29,8 @@ Prod stores facilities unevenly, so the block cleans them up:
 - **One card per building.** The Community Resource Centers are on up to
   five sites (dcr, health, css, cfas, conserve), and the health departments
   on three. Copies are matched by name (ignoring case, punctuation, a
-  trailing "(VCW)" and "- new title"). The card is the copy most services
+  trailing "(VCW)" and "- new title"), or by the same address and the same
+  first two words of the name ("Valerie C. Woodard Center"). The card is the copy most services
   point to, then one with an address, then an image, then dcr, health,
   parkandrec, wipeoutwaste; it gets every copy's services.
 - **This site's page first.** Once scripts/meck-facility-pages.php has
