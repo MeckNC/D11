@@ -12,6 +12,19 @@
  *   --dry-run   Print what each page would become; save nothing.
  *   --only=     One live path (for example /About); repeatable as a comma list.
  *   --draft     Save as draft revisions instead of published.
+ *   --source=   Another county site to read instead of www, for example
+ *               https://hl.mecknc.gov (same Datum JSON:API and markup).
+ *   --types=    Which live types become which local types, as live:local
+ *               pairs (default page, service, global, facility and news to
+ *               their Meck types), for example facility:meck_historic_property.
+ *   --path-prefix=  Give the built nodes new addresses: the prefix plus the
+ *               last part of the live address (for example /historic-properties
+ *               turns /facility/potts-barber-shop into
+ *               /historic-properties/potts-barber-shop); links between built
+ *               pages follow.
+ *
+ * Historic properties from hl.mecknc.gov:
+ *   drush php:script scripts/meck-www-sync.php -- --source=https://hl.mecknc.gov --types=facility:meck_historic_property --path-prefix=/historic-properties
  *
  * Two public sources, read-only:
  * - JSON:API (https://www.mecknc.gov/jsonapi): titles, URL aliases,
@@ -60,20 +73,44 @@ $args = (array) ($extra ?? []);
 $dry = in_array('--dry-run', $args, TRUE);
 $draft = in_array('--draft', $args, TRUE);
 $only = [];
+$source = 'https://www.mecknc.gov';
+$type_map = [];
+$prefix = '';
 foreach ($args as $a) {
+  if (str_starts_with($a, '--source=')) {
+    $source = rtrim(substr($a, 9), '/');
+  }
+  if (str_starts_with($a, '--types=')) {
+    foreach (explode(',', substr($a, 8)) as $pair) {
+      [$l, $b] = array_map('trim', explode(':', $pair, 2)) + [1 => ''];
+      if ($l !== '' && $b !== '') {
+        $type_map[$l] = $b;
+      }
+    }
+  }
+  if (str_starts_with($a, '--path-prefix=')) {
+    $prefix = '/' . trim(substr($a, 14), ' /');
+  }
   if (str_starts_with($a, '--only=')) {
     $only = array_filter(array_map(fn($p) => '/' . trim($p, " /"), explode(',', substr($a, 7))));
   }
 }
 
-const WWW = 'https://www.mecknc.gov';
-$types = [
+define('WWW', $source);
+$types = $type_map ?: [
   'page' => 'meck_page',
   'service' => 'meck_service',
   'global' => 'meck_global',
   'facility' => 'meck_facility',
   'news' => 'meck_news',
 ];
+// The local address of a built page (the live one unless --path-prefix).
+$map_path = static function (string $path) use ($prefix): string {
+  if ($prefix === '' || $prefix === '/') {
+    return $path;
+  }
+  return $prefix . '/' . strtolower(basename(rtrim($path, '/')));
+};
 $skip_paths = ['/Home', '/home', '/404', '/personalization-test-page'];
 // Live pages built around embedded widgets or with no layout: not wanted here.
 $skip_paths = array_merge($skip_paths, [
@@ -119,7 +156,7 @@ $jsonapi = static function (string $path) use ($get): array {
   }
   return $out;
 };
-$abs = static function (string $href, array $local) : string {
+$abs = static function (string $href, array $local) use ($map_path) : string {
   $href = trim($href);
   if ($href === '' || preg_match('~^(https?:|mailto:|tel:|#)~i', $href)) {
     return $href;
@@ -130,7 +167,11 @@ $abs = static function (string $href, array $local) : string {
   if (str_starts_with($href, '/')) {
     $path = strtok($href, '?#');
     // Pages this script builds keep their local path; others point at www.
-    return in_array(strtolower($path), $local, TRUE) ? $href : WWW . $href;
+    if (in_array(strtolower($path), $local, TRUE)) {
+      $rest = substr($href, strlen($path));
+      return $map_path($path) . $rest;
+    }
+    return WWW . $href;
   }
   return $href;
 };
@@ -1329,7 +1370,7 @@ foreach ($types as $live => $bundle) {
   }
 }
 $local = array_map(fn($i) => strtolower($i['path']), $items);
-echo ($dry ? '[dry run] ' : '') . count($items) . " www items to build.\n";
+echo ($dry ? '[dry run] ' : '') . count($items) . ' items from ' . WWW . " to build.\n";
 
 // Term names of a relationship (one request per term set, cached).
 $rel_names = static function (array $rel) use ($get): array {
@@ -1365,9 +1406,10 @@ if (\Drupal::hasService('meck_page_title_color.colors')) {
 $alias_manager = \Drupal::service('path_alias.manager');
 $built = 0;
 foreach ($items as $item) {
-  $path = $item['path'];
+  $live_path = $item['path'];
+  $path = $map_path($live_path);
   try {
-    $html = $get(WWW . $path);
+    $html = $get(WWW . $live_path);
     [$sections, $title_color, $notes] = $parse($html, $local, $item['title']);
   }
   catch (\Throwable $e) {
@@ -1486,7 +1528,7 @@ foreach ($items as $item) {
   $draft ? $node->setUnpublished() : $node->setPublished();
   $node->setNewRevision(TRUE);
   $node->setRevisionUserId(1);
-  $node->setRevisionLogMessage('Built from www.mecknc.gov by scripts/meck-www-sync.php');
+  $node->setRevisionLogMessage('Built from ' . preg_replace('~^https?://~', '', WWW) . ' by scripts/meck-www-sync.php');
   $node->save();
   // An unsaved Layout Builder draft would hide the new layout in the editor.
   $drafts = \Drupal::service('tempstore.shared')->get('layout_builder.section_storage.overrides');
