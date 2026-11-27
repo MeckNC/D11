@@ -2,18 +2,21 @@
 
 ## Deploying code to MEO Stage
 
-Azure DevOps pipeline `.azure-pipelines/deploy-meo-stage.yml` (manual run;
-the older `deploy-*.yml` pipelines deploy to the Site Factory, not MEO):
+GitHub Actions workflow `.github/workflows/deploy-meo-stage.yml`: on GitHub,
+**Actions > Deploy to MEO Stage > Run workflow** (the Azure DevOps
+`deploy-*.yml` pipelines deploy to the old Site Factory, not MEO):
 
-1. Pushes a GitHub ref (default `main`) to the MEO application's Git as the
-   branch `stage-release` (plus a dated tag), and switches Stage to it.
+1. Pushes a branch or tag (default `main`) to the MEO application's Git as
+   `stage-release` (plus a dated tag) and switches Stage to it.
 2. Runs `drush updb` and `drush cr` on every Stage site (every domain on the
    Stage environment), five at a time.
 
 It never runs `drush cim`, never touches search config or indexes and never
-copies databases. Its one-time Azure DevOps setup (credentials, pinned SSH
-host keys) is described at the top of the file. Confirm the environment
-alias (`mecklenburgmeo.stage`) and the Git URL there before the first run.
+copies databases. Set up once in GitHub (Settings > Secrets and variables >
+Actions): secrets `MEO_ACQUIA_API_KEY`, `MEO_ACQUIA_API_SECRET` and
+`MEO_SSH_PRIVATE_KEY`, and variable `MEO_KNOWN_HOSTS` (host keys confirmed
+by Acquia). Details at the top of the file. Confirm the environment alias
+(`mecklenburgmeo.stage`) and the Git URL there before the first run.
 
 A new Stage site also needs, once: to be associated with Stage in Acquia
 Cloud (Sites), a D11 database (copied from the IDE or MEO Dev, not from the
