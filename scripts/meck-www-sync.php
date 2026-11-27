@@ -131,13 +131,16 @@ $map_path = static function (string $path) use ($prefix, &$path_map): string {
   return $path_map[strtolower($path)] ?? ($prefix . '/' . strtolower(basename(rtrim($path, '/'))));
 };
 $skip_paths = ['/Home', '/home', '/404', '/personalization-test-page'];
-// Live pages built around embedded widgets or with no layout: not wanted here.
-$skip_paths = array_merge($skip_paths, [
-  '/MeckTV',
-  '/weather',
-  '/facility/charlotte-mecklenburg-government-center',
-  '/facility/northwest-public-health-department',
-]);
+// www pages built around embedded widgets or with no layout: not wanted
+// here (www only: other sites use some of the same addresses).
+if (WWW === 'https://www.mecknc.gov') {
+  $skip_paths = array_merge($skip_paths, [
+    '/MeckTV',
+    '/weather',
+    '/facility/charlotte-mecklenburg-government-center',
+    '/facility/northwest-public-health-department',
+  ]);
+}
 $skip_titles = ['Test Page', 'Personalization Test Page', 'Personalize Campaign Test'];
 // Title band and section colors on www => Meck palette refs.
 $colors = [
