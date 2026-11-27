@@ -1,0 +1,7 @@
+services:
+  # Reads hl.mecknc.gov's landmarks and this site's Meck Historic Property
+  # pages from the Search API index "content" as Meck Services Cards data.
+  meck_historic_property_cards.source:
+    class: Drupal\meck_historic_property_cards\HistoricPropertySource
+    arguments:
+      - '@meck_news_listing.card_image'

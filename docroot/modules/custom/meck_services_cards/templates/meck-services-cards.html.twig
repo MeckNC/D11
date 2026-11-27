@@ -30,7 +30,7 @@
 #}
 {% set title_id = id ~ '-title' %}
 {% set sets = groups ?: [{name: '', cards: cards}] %}
-<section class="meck-services-cards meck-services-cards--{{ layout }}{{ groups ? ' meck-services-cards--grouped' }}" id="{{ id }}"{% if accent %} style="--msc-navy: {{ accent }}; --msc-title: {{ accent }}; --msc-accent: {{ accent }};"{% endif %}{% if title %} aria-labelledby="{{ title_id }}"{% else %} aria-label="{{ 'Services'|t }}"{% endif %}>
+<section class="meck-services-cards meck-services-cards--{{ layout }}{{ groups ? ' meck-services-cards--grouped' }}" id="{{ id }}"{% if accent %} style="--msc-navy: {{ accent }}; --msc-title: {{ accent }}; --msc-accent: {{ accent }};"{% endif %}{% if title %} aria-labelledby="{{ title_id }}"{% else %} aria-label="{{ label ?: 'Services'|t }}"{% endif %}>
   {% if title %}
     <h{{ title_level }} class="meck-services-cards__title" id="{{ title_id }}">{{ title }}</h{{ title_level }}>
   {% endif %}
