@@ -31,6 +31,28 @@ meck_listing_filter.settings:
         param:
           type: string
           label: 'Keyword parameter'
+    popular:
+      type: sequence
+      label: 'Popular lists, by listing'
+      sequence:
+        type: mapping
+        mapping:
+          count:
+            type: integer
+            label: 'How many'
+          days:
+            type: integer
+            label: 'Days of page views'
+          pins:
+            type: sequence
+            label: 'Always show (addresses)'
+            sequence:
+              type: string
+          hides:
+            type: sequence
+            label: 'Never show (addresses)'
+            sequence:
+              type: string
     synonyms:
       type: string
       label: 'Synonyms (one "word: other words" per line)'
@@ -61,6 +83,37 @@ block.settings.meck_listing_filter:
       label: 'Group labels'
       sequence:
         type: label
+    tone:
+      type: string
+      label: 'Button tone'
+
+block.settings.meck_listing_explorer:
+  type: block_settings
+  label: 'Meck Listing Explorer block'
+  mapping:
+    source:
+      type: string
+      label: 'What to explore'
+    heading:
+      type: label
+      label: Heading
+    target:
+      type: path
+      label: 'Filter page'
+    groups:
+      type: sequence
+      label: 'How each filter shows'
+      sequence:
+        type: string
+    button:
+      type: label
+      label: 'Button label'
+    popular:
+      type: boolean
+      label: 'Show the Popular list'
+    popular_heading:
+      type: label
+      label: 'Popular heading'
     tone:
       type: string
       label: 'Button tone'

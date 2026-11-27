@@ -1,0 +1,18 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - menu_ui
+third_party_settings:
+  menu_ui:
+    available_menus:
+      - main
+      - site-navigation
+    parent: 'site-navigation:'
+name: 'Meck Park'
+type: meck_park
+description: 'A park, greenway or nature preserve (parkandrec.mecknc.gov only): address, hours, region, amenities and a Meck sections layout (Figma Park Details). Listed and filtered by the Meck Listing Filter (Parks).'
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: false

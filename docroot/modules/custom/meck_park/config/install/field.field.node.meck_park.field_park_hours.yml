@@ -1,0 +1,19 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_park_hours
+    - node.type.meck_park
+
+id: node.meck_park.field_park_hours
+field_name: field_park_hours
+entity_type: node
+bundle: meck_park
+label: 'Hours'
+description: 'For example: Daily, 7 a.m. to sunset.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

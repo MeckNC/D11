@@ -13,6 +13,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
+use Drupal\meck_listing_filter\IconMarkup;
 use Drupal\meck_listing_filter\Pager;
 use Drupal\meck_listing_filter\Query;
 use Drupal\meck_listing_filter\Searcher;
@@ -216,6 +217,13 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
       }
       $group['open'] = $group['selected'] > 0 || !in_array($key, (array) $config['collapsed'], TRUE);
       $group['icons'] = !empty($facets[$key]['icons']);
+      if ($group['icons']) {
+        $icons = (array) ($facets[$key]['option_icons'] ?? []);
+        foreach ($group['options'] as &$option) {
+          $option['icon'] = isset($icons[$option['key']]) ? IconMarkup::render((string) $icons[$option['key']]) : NULL;
+        }
+        unset($option);
+      }
       $groups[] = $group;
     }
 
@@ -225,6 +233,18 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
         $link['url'] = $this->url($query->parameters(['page' => $link['page'], 'sort' => $query->sort]));
       }
       $pager[] = $link;
+    }
+
+    $show_icons = (bool) array_filter(array_column($facets, 'icons'));
+    $results = $result['items'];
+    if ($show_icons) {
+      foreach ($results as &$item) {
+        foreach ($item['icons'] as &$icon) {
+          $icon['markup'] = IconMarkup::render((string) ($icon['icon'] ?? ''));
+        }
+        unset($icon);
+      }
+      unset($item);
     }
 
     $sorts = [];
@@ -246,7 +266,7 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
       '#keys' => $query->keys,
       '#groups' => $groups,
       '#show_more' => (int) $config['show_more'],
-      '#results' => $result['items'],
+      '#results' => $results,
       '#total' => $result['total'],
       '#from' => $result['from'],
       '#to' => $result['to'],
@@ -256,11 +276,11 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
       '#clear_url' => $this->url([]),
       '#searched' => !$query->isEmpty(),
       '#tone' => (string) $config['tone'],
-      '#icons' => (bool) array_filter(array_column($facets, 'icons')),
+      '#icons' => $show_icons,
       '#nouns' => array_values($source->nouns()) + ['item', 'items'],
       '#site_search_url' => $this->siteSearchUrl($query->keys),
       '#suggest_url' => Url::fromRoute('meck_listing_filter.suggestions', ['source' => $source->id()])->toString(),
-      '#attached' => ['library' => ['meck_listing_filter/search']],
+      '#attached' => ['library' => ['meck_listing_filter/search', ...($show_icons ? IconMarkup::libraries() : [])]],
       '#cache' => [
         'contexts' => ['url.path', 'url.query_args'],
         'tags' => [Snapshot::cacheTag($source->id()), 'config:meck_listing_filter.settings'],

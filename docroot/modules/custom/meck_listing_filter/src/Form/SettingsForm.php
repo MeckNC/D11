@@ -10,6 +10,7 @@ use Drupal\Core\Config\TypedConfigManagerInterface;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\meck_listing_filter\PopularItems;
 use Drupal\meck_listing_filter\RefreshWindow;
 use Drupal\meck_listing_filter\Searcher;
 use Drupal\meck_listing_filter\Snapshot;
@@ -28,6 +29,7 @@ class SettingsForm extends ConfigFormBase {
     protected Snapshot $snapshot,
     protected DateFormatterInterface $dateFormatter,
     protected TimeInterface $time,
+    protected PopularItems $popular,
   ) {
     parent::__construct($config_factory, $typed_config);
   }
@@ -43,6 +45,7 @@ class SettingsForm extends ConfigFormBase {
       $container->get('meck_listing_filter.snapshot'),
       $container->get('date.formatter'),
       $container->get('datetime.time'),
+      $container->get('meck_listing_filter.popular'),
     );
   }
 
@@ -144,12 +147,74 @@ class SettingsForm extends ConfigFormBase {
       '#value' => $window->timezone,
     ];
 
+    $form['popular'] = [
+      '#type' => 'details',
+      '#title' => $this->t('Popular lists'),
+      '#open' => FALSE,
+      '#tree' => TRUE,
+      '#description' => $this->t('The Popular list in the Explorer box (for example Popular Parks): most viewed in Google Analytics, using the property and key saved for the Hero search, re-ranked once a day. Pinned items come first; hidden ones never show.'),
+    ];
+    foreach ($this->sources->all() as $id => $source) {
+      $settings = $this->popular->settings($id);
+      $status = $this->popular->status($id);
+      $form['popular'][$id] = [
+        '#type' => 'fieldset',
+        '#title' => $source->label(),
+        '#description' => $status['checked']
+          ? $this->t('Last ranked @when: @result.', [
+            '@when' => $this->dateFormatter->format($status['checked'], 'short'),
+            '@result' => $status['ok'] ? $status['message'] : $this->t('failed (@m); the last ranking is kept', ['@m' => $status['message']]),
+          ])
+          : $this->t('Not ranked yet.'),
+      ];
+      $form['popular'][$id]['count'] = [
+        '#type' => 'number',
+        '#title' => $this->t('How many'),
+        '#min' => 1,
+        '#max' => 24,
+        '#default_value' => $settings['count'],
+      ];
+      $form['popular'][$id]['days'] = [
+        '#type' => 'select',
+        '#title' => $this->t('Page views from the last'),
+        '#options' => [
+          7 => $this->t('7 days'),
+          30 => $this->t('30 days'),
+          90 => $this->t('90 days'),
+          365 => $this->t('year'),
+        ],
+        '#default_value' => $settings['days'],
+      ];
+      $form['popular'][$id]['pins'] = [
+        '#type' => 'textarea',
+        '#title' => $this->t('Always show'),
+        '#rows' => 3,
+        '#default_value' => implode("\n", $settings['pins']),
+        '#description' => $this->t('One page address or path per line (for example /parks/freedom-park), in order.'),
+      ];
+      $form['popular'][$id]['hides'] = [
+        '#type' => 'textarea',
+        '#title' => $this->t('Never show'),
+        '#rows' => 2,
+        '#default_value' => implode("\n", $settings['hides']),
+        '#description' => $this->t('For example a closed park.'),
+      ];
+      $form['popular'][$id]['rank'] = [
+        '#type' => 'submit',
+        '#value' => $this->t('Re-rank @label now', ['@label' => $source->label()]),
+        '#name' => 'rank_' . $id,
+        '#source' => $id,
+        '#submit' => ['::rankNow'],
+        '#limit_validation_errors' => [],
+      ];
+    }
+
     $form['synonyms'] = [
       '#type' => 'textarea',
       '#title' => $this->t('Synonyms'),
       '#default_value' => (string) $config->get('synonyms'),
       '#rows' => 8,
-      '#description' => $this->t('One group per line, for example <code>trash: solid waste, garbage, recycling</code>. Every word or phrase on a line also finds the others, so someone typing "trash" finds Solid Waste.'),
+      '#description' => $this->t('One group per line. <code>trash, solid waste, garbage</code> (the SearchStax format; <code>trash: solid waste, garbage</code> also works): every word or phrase on the line finds the others, so someone typing "trash" finds Solid Waste. <code>bill => invoice, statement</code>: one way only. The same lines can be uploaded to SearchStax (Site Search > Synonyms, TXT file) so both searches match alike.'),
     ];
 
     return parent::buildForm($form, $form_state);
@@ -175,7 +240,7 @@ class SettingsForm extends ConfigFormBase {
     // Tidy the synonyms: one normalized line per group.
     $lines = [];
     foreach (preg_split('/\R/u', (string) $form_state->getValue('synonyms')) ?: [] as $line) {
-      if (count(Searcher::parseSynonyms($line)) >= 2) {
+      if (Searcher::parseSynonyms($line)) {
         $lines[] = trim($line);
       }
     }
@@ -188,8 +253,45 @@ class SettingsForm extends ConfigFormBase {
         'timezone' => $window->timezone,
       ])
       ->set('synonyms', implode("\n", $lines))
+      ->set('popular', $this->popularValues((array) $form_state->getValue('popular')))
       ->save();
     parent::submitForm($form, $form_state);
+  }
+
+  /**
+   * Clean popular settings from the form.
+   */
+  protected function popularValues(array $values): array {
+    $lines = static fn(string $text): array => array_values(array_filter(array_map(
+      static fn(string $line): string => trim($line),
+      preg_split('/\R/u', $text) ?: [],
+    ), static fn(string $line): bool => (bool) preg_match('#^(https?://|/)\S*$#i', $line)));
+    $out = [];
+    foreach ($values as $id => $row) {
+      if (!is_array($row) || !$this->sources->get((string) $id)) {
+        continue;
+      }
+      $out[$id] = [
+        'count' => min(24, max(1, (int) ($row['count'] ?? 9))),
+        'days' => min(365, max(7, (int) ($row['days'] ?? 30))),
+        'pins' => array_slice($lines((string) ($row['pins'] ?? '')), 0, 24),
+        'hides' => array_slice($lines((string) ($row['hides'] ?? '')), 0, 200),
+      ];
+    }
+    return $out;
+  }
+
+  /**
+   * Submit handler for "Re-rank … now": reads Google Analytics now.
+   */
+  public function rankNow(array &$form, FormStateInterface $form_state): void {
+    $id = (string) ($form_state->getTriggeringElement()['#source'] ?? '');
+    if ($this->popular->refresh($id)) {
+      $this->messenger()->addStatus($this->t('Re-ranked from Google Analytics.'));
+    }
+    else {
+      $this->messenger()->addError($this->t('Could not re-rank: @m', ['@m' => $this->popular->status($id)['message']]));
+    }
   }
 
   /**

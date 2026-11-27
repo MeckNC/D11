@@ -1,0 +1,15 @@
+widget:
+  version: 1.0.0
+  css:
+    theme:
+      css/meck-service-locations-widget.css: {}
+  js:
+    js/meck-service-locations-widget.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+list:
+  version: 1.0.0
+  css:
+    component:
+      css/meck-service-locations.css: {}

@@ -1,0 +1,21 @@
+<?php
+
+/**
+ * @file
+ * Meck Service Locations: Online and facilities for services.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_modules_installed().
+ *
+ * The field on Meck Service is optional configuration, installed after
+ * hook_install(); place it on the forms once it exists.
+ */
+function meck_service_locations_modules_installed(array $modules, bool $is_syncing): void {
+  if (!$is_syncing && in_array('meck_service_locations', $modules, TRUE)) {
+    \Drupal::moduleHandler()->loadInclude('meck_service_locations', 'install');
+    meck_service_locations_place_field();
+  }
+}

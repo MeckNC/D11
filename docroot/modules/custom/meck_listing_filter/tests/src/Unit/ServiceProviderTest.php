@@ -33,4 +33,16 @@ class ServiceProviderTest extends UnitTestCase {
     $this->assertTrue($definition->hasTag('meck_listing_filter.source'));
   }
 
+  /**
+   * Parks: a source reading this site's own content.
+   */
+  public function testParks(): void {
+    $container = new ContainerBuilder();
+    $container->setParameter('container.modules', ['meck_park' => [], 'meck_historic_property_cards' => []]);
+    (new MeckListingFilterServiceProvider())->register($container);
+    $this->assertSame('meck_listing_filter.local_nodes', (string) $container->getDefinition('meck_listing_filter.source.parks')->getArgument(0));
+    $historic = $container->getDefinition('meck_listing_filter.source.historic_properties');
+    $this->assertSame('meck_listing_filter.local_nodes', (string) $historic->getArgument(1));
+  }
+
 }

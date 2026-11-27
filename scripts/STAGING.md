@@ -92,3 +92,44 @@ drush cr
 ```
 
 It stops if any Blog content exists or if search config would change.
+
+## Listing filters, parks and shared service lists
+
+See `docs/search-and-content-plan.md`. Turn modules on with `drush en`
+(never `drush cim`), in this order. Nothing here changes search config.
+
+1. **Every site:** `drush en meck_listing_filter meck_service_categories -y`.
+   Appearance > Meck Listing Filter shows the refresh schedule; the first
+   cron run builds each list. `drush meck-listing-filter:refresh` builds
+   them now.
+2. **www:** in Appearance > Meck Service Categories, check the Categories
+   and Audiences, add the Departments (run
+   `drush php:script scripts/meck-service-terms-report.php -- --departments`
+   on each site and paste the lists into "Add several at once"), then
+   **Save and share with every site**.
+3. **Every other site:** Appearance > Meck Service Categories > **Load now**,
+   and set **This site** (the department new services start with).
+4. **Term mapping (each site):**
+   `drush php:script scripts/meck-service-terms-report.php > terms.csv`.
+   Combine the sheets, review `new_key`, then
+   `drush php:script scripts/meck-service-taxonomy.php -- --mapping=terms.csv`
+   (dry run) and again with `--apply`.
+5. **Service locations (sites with services):**
+   `drush en meck_service_locations -y`, then
+   `drush php:script scripts/meck-service-locations-migrate.php` (dry run)
+   and again with `-- --apply` to copy the old Facility links.
+6. **parkandrec only:** `drush en meck_park -y` (adds Meck Park, the
+   Amenities and Park regions lists with icons, and the page layout). Make
+   a Park Search page with the **Meck Listing Filter** block (Parks, Green
+   tone) and put the **Meck Listing Explorer** block on the parks homepage
+   (Filter page: that page's path).
+7. **hl only:** `drush en meck_property_page -y`, then re-run
+   `drush php:script scripts/meck-historic-property-config.php` (Historic
+   area becomes Region; pages get the property header and sidebar). Make a
+   Historic Property Search page with the Meck Listing Filter block.
+8. **Popular lists:** use the GA4 property and key already saved for the
+   Hero search. Re-rank in Appearance > Meck Listing Filter > Popular lists.
+
+Needs sign-off before Stage: adding `field_meck_locations` and the shared
+category/audience keys to the content index (then a reindex), so services
+from other sites can be filtered by them.

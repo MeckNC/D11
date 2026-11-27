@@ -1,0 +1,8 @@
+langcode: en
+status: true
+dependencies: {  }
+name: 'Park amenities'
+vid: meck_park_amenity
+description: 'What a park has (Playground, Dog Park, Splash Pad…), each with a Font Awesome icon. Used for the park icons, the All Amenities list and the Amenities filter.'
+weight: 0
+new_revision: false

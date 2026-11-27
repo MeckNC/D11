@@ -58,7 +58,7 @@
                     {% set option_id = id ~ '-' ~ group.key ~ '-' ~ loop.index %}
                     <li class="mlf__option{{ loop.index > show_more and not option.selected ? ' mlf__option--more' }}">
                       <input class="mlf__checkbox" type="checkbox" id="{{ option_id }}" name="f[{{ group.key }}][]" value="{{ option.key }}"{{ option.selected ? ' checked' }}>
-                      <label class="mlf__option-label" for="{{ option_id }}">{{ option.label }} <span class="mlf__option-count">({{ option.count }})</span></label>
+                      <label class="mlf__option-label" for="{{ option_id }}">{% if group.icons and option.icon %}<span class="mlf__option-icon">{{ option.icon }}</span>{% endif %}{{ option.label }} <span class="mlf__option-count">({{ option.count }})</span></label>
                     </li>
                   {% endfor %}
                 </ul>
@@ -125,7 +125,7 @@
                     {% if icons and item.icons %}
                       <ul class="mlf-card__icons">
                         {% for icon in item.icons|slice(0, 7) %}
-                          <li class="mlf-card__icon" title="{{ icon.label }}"><span class="fa-solid fa-{{ icon.icon }}" aria-hidden="true"></span><span class="visually-hidden">{{ icon.label }}</span></li>
+                          <li class="mlf-card__icon" title="{{ icon.label }}">{% if icon.markup %}{{ icon.markup }}<span class="visually-hidden">{{ icon.label }}</span>{% else %}<span class="mlf-card__icon-text">{{ icon.label }}</span>{% endif %}</li>
                         {% endfor %}
                         {% if item.icons|length > 7 %}
                           <li class="mlf-card__icon mlf-card__icon--more">+{{ item.icons|length - 7 }}<span class="visually-hidden"> {{ 'more amenities'|t }}</span></li>

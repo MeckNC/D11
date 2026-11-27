@@ -1,0 +1,33 @@
+<?php
+
+/**
+ * @file
+ * Meck Park: starting amenities and regions, and the Editorial workflow.
+ */
+
+declare(strict_types=1);
+
+use Drupal\meck_park\ParkTerms;
+
+/**
+ * Implements hook_install().
+ *
+ * Adds the amenities and regions from the Figma Park Search design (each
+ * only when no term of that name exists), and moderates Meck Park like the
+ * other Meck types.
+ */
+function meck_park_install(bool $is_syncing): void {
+  if ($is_syncing) {
+    return;
+  }
+  ParkTerms::seed(\Drupal::entityTypeManager());
+  $etm = \Drupal::entityTypeManager();
+  $workflow = $etm->hasDefinition('workflow') ? $etm->getStorage('workflow')->load('editorial') : NULL;
+  if ($workflow) {
+    $plugin = $workflow->getTypePlugin();
+    if (!$plugin->appliesToEntityTypeAndBundle('node', 'meck_park')) {
+      $plugin->addEntityTypeAndBundle('node', 'meck_park');
+      $workflow->save();
+    }
+  }
+}

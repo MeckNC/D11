@@ -1,0 +1,19 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_park_tag
+    - node.type.meck_park
+
+id: node.meck_park.field_park_tag
+field_name: field_park_tag
+entity_type: node
+bundle: meck_park
+label: 'Tag'
+description: 'Optional short label at the top of the park page and card, for example Dog Park or Nature Preserve.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

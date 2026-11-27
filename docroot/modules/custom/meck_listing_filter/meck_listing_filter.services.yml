@@ -17,3 +17,20 @@ services:
       - '@config.factory'
       - '@cache_tags.invalidator'
       - '@logger.factory'
+  # This site's own content, for listings that never use the index (parks
+  # on parkandrec, historic properties on hl).
+  meck_listing_filter.local_nodes:
+    class: Drupal\meck_listing_filter\Source\LocalNodes
+    arguments: ['@entity_type.manager']
+  # Popular items from Google Analytics page views (daily).
+  meck_listing_filter.popular:
+    class: Drupal\meck_listing_filter\PopularItems
+    arguments:
+      - '@meck_listing_filter.sources'
+      - '@meck_listing_filter.snapshot'
+      - '@keyvalue'
+      - '@config.factory'
+      - '@datetime.time'
+      - '@cache_tags.invalidator'
+      - '@logger.factory'
+      - '@service_container'

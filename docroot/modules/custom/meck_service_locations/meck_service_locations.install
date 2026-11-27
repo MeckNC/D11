@@ -1,0 +1,46 @@
+<?php
+
+/**
+ * @file
+ * Meck Service Locations: puts the field on the Meck Service forms.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_install().
+ */
+function meck_service_locations_install(bool $is_syncing): void {
+  if (!$is_syncing) {
+    meck_service_locations_place_field();
+  }
+}
+
+/**
+ * Puts the field on the Meck Service forms.
+ *
+ * Adds the checklist to the Meck Service edit form (after Summary) and the
+ * "Where to go" list to its default display, when the type and field exist.
+ * Layout Builder pages can also place it as a field block.
+ */
+function meck_service_locations_place_field(): void {
+  if (!\Drupal::entityTypeManager()->getStorage('field_config')->load('node.meck_service.field_meck_locations')) {
+    return;
+  }
+  $repository = \Drupal::service('entity_display.repository');
+  $repository->getFormDisplay('node', 'meck_service', 'default')
+    ->setComponent('field_meck_locations', [
+      'type' => 'meck_service_location_checklist',
+      'weight' => 24,
+      'region' => 'content',
+    ])
+    ->save();
+  $repository->getViewDisplay('node', 'meck_service', 'default')
+    ->setComponent('field_meck_locations', [
+      'type' => 'meck_service_location_list',
+      'label' => 'above',
+      'weight' => 20,
+      'region' => 'content',
+    ])
+    ->save();
+}

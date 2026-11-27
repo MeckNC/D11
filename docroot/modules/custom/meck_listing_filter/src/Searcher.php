@@ -157,22 +157,45 @@ final class Searcher {
   /**
    * Synonyms from the settings text.
    *
-   * One line per group: "trash: solid waste, garbage". Every word or phrase
-   * on a line matches the others, both ways.
+   * One group per line, in either form:
+   * - "trash: solid waste, garbage" or "trash, solid waste, garbage" (the
+   *   SearchStax / Solr format): every word or phrase finds the others;
+   * - "bill => invoice, statement" (Solr one-way): typing "bill" also finds
+   *   invoice and statement, but not the other way round.
    *
    * @return array<string, string[]>
    *   Word or phrase => the others, all normalized.
    */
   public static function parseSynonyms(string $text): array {
     $map = [];
+    $add = static function (string $from, array $to) use (&$map): void {
+      $to = array_values(array_diff($to, [$from]));
+      if ($from !== '' && $to) {
+        $map[$from] = array_values(array_unique([...($map[$from] ?? []), ...$to]));
+      }
+    };
+    $words = static fn(string $part): array => array_values(array_unique(array_filter(array_map(
+      [static::class, 'normalize'],
+      preg_split('/[:,]/u', $part) ?: [],
+    ))));
     foreach (preg_split('/\R/u', $text) ?: [] as $line) {
-      $parts = preg_split('/[:,]/u', $line) ?: [];
-      $words = array_values(array_unique(array_filter(array_map([static::class, 'normalize'], $parts))));
-      if (count($words) < 2) {
+      if (trim($line) === '' || str_starts_with(trim($line), '#')) {
         continue;
       }
-      foreach ($words as $word) {
-        $map[$word] = array_values(array_unique([...($map[$word] ?? []), ...array_diff($words, [$word])]));
+      if (str_contains($line, '=>')) {
+        [$left, $right] = explode('=>', $line, 2);
+        $targets = $words($right);
+        foreach ($words($left) as $word) {
+          $add($word, $targets);
+        }
+        continue;
+      }
+      $group = $words($line);
+      if (count($group) < 2) {
+        continue;
+      }
+      foreach ($group as $word) {
+        $add($word, $group);
       }
     }
     return $map;

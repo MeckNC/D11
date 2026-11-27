@@ -66,13 +66,18 @@ final class Suggestions {
             continue;
           }
           $seen[$id] = TRUE;
-          $options[] = [
+          $option = [
             'type' => 'option',
             'label' => trim((string) $label),
             'group' => (string) $group,
             'group_label' => (string) $facets[$group]['label'],
             'key' => (string) $key,
           ];
+          $icon = (string) ($facets[$group]['option_icons'][$key] ?? '');
+          if ($icon !== '') {
+            $option['icon'] = $icon;
+          }
+          $options[] = $option;
         }
       }
     }

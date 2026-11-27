@@ -111,9 +111,9 @@ Starting lists (to be checked against the real terms):
 ### Popular lists
 
 - Popular Parks and Popular Historic Properties (and later Popular services):
-  pages push a `*_view` event with the item's key to the data layer; a daily
-  server job asks Google Analytics (GA4 Data API, read-only service account,
-  key in `secrets.settings.php`) for the most-viewed items over 30 days.
+  a daily cron job asks Google Analytics (GA4 Data API) for the most-viewed
+  pages over 30 days, using the property and key already saved for the Hero
+  search (Keys and settings), and matches them to the listing.
   Editors can pin or hide items; the last good list (or a manual list) is
   used if analytics is unavailable.
 
@@ -125,7 +125,8 @@ Starting lists (to be checked against the real terms):
 - Identical policy pages (/privacy and similar): one page on www, 301
   redirects from every other site.
 - /subscribe: copied from www by `drush meck:global-export` /
-  `meck:global-import` (after each deploy and on the daytime schedule),
+  `meck:global-import` (Drupal cron on the daytime schedule, and after each
+  deploy),
   read-only on other sites, built with Meck Tabs:
   - **County Subscriptions**: the shared block from www.
   - **Department Subscriptions**: a local block each site edits; hidden when
@@ -140,9 +141,15 @@ Starting lists (to be checked against the real terms):
    module `meck_service_categories` (built; service fields not yet pointed
    at the new vocabularies).
 3. Service form: department default and required, location checklist with
-   notes, Audience allows several.
-4. Historic property search page (data exists today).
-5. Park type, its vocabularies and the Park search page on parkandrec.
+   notes, Audience allows several (built: `meck_service_categories` This
+   site setting, `meck_service_locations`, scripts
+   `meck-service-terms-report.php`, `meck-service-taxonomy.php`,
+   `meck-service-locations-migrate.php`).
+4. Historic property search page (built: reads hl's own pages there;
+   Region label; header and sidebar from `meck_property_page`).
+5. Park type, its vocabularies and the Park search page on parkandrec
+   (built: `meck_park`, parks source, Meck Listing Explorer, Popular from
+   GA4 page views via the Hero search's key).
 6. Meck Global Pages: drush copy, redirects, Meck Tabs single-panel option.
 
 Needs Acquia and live data first:

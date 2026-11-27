@@ -1,0 +1,69 @@
+{#
+/**
+ * @file
+ * Meck Listing Explorer (Figma "Park Explorer"): Keyword, dropdowns and
+ * Apply, which opens the filter page; then the Popular list.
+ */
+#}
+<div{{ create_attribute({'id': id, 'class': ['mlx', 'mlf', 'mlf--tone-' ~ tone]}) }} data-mlf>
+  <h2 class="mlx__heading">{{ heading }}</h2>
+  <form class="mlx__form" method="get" action="{{ action }}" role="search" aria-label="{{ heading }}">
+    <div class="mlx__field mlx__field--keys">
+      <label class="mlf__label" for="{{ id }}-keys">{{ 'Keyword'|t }}</label>
+      <div class="mlf__keyword">
+        <input class="mlf__input" type="search" id="{{ id }}-keys" name="keys" maxlength="100" autocomplete="off" placeholder="{{ 'Type to search @things'|t({'@things': nouns[1]}) }}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="{{ id }}-suggestions" aria-describedby="{{ id }}-suggest-help" data-mlf-suggest="{{ suggest_url }}">
+        <button type="button" class="mlf__keyword-clear" aria-label="{{ 'Clear keyword'|t }}" hidden data-mlf-clear-keys><span aria-hidden="true">&times;</span></button>
+        <ul class="mlf__suggestions" id="{{ id }}-suggestions" role="listbox" aria-label="{{ 'Suggestions'|t }}" hidden data-mlf-suggestions></ul>
+        <span class="visually-hidden" id="{{ id }}-suggest-help">{{ 'Suggestions appear as you type. Use the up and down arrows to choose one.'|t }}</span>
+        <span class="visually-hidden" role="status" aria-live="polite" data-mlf-suggest-status></span>
+      </div>
+    </div>
+    {% for group in groups %}
+      <div class="mlx__field">
+        {% if group.display == 'select' %}
+          <label class="mlf__label" for="{{ id }}-{{ group.key }}">{{ group.label }}</label>
+          <select class="mlf__select mlx__select" id="{{ id }}-{{ group.key }}" name="f[{{ group.key }}][]">
+            <option value="">{{ 'Any @label'|t({'@label': group.label|lower}) }}</option>
+            {% for option in group.options %}
+              <option value="{{ option.key }}">{{ option.label }} ({{ option.count }})</option>
+            {% endfor %}
+          </select>
+        {% else %}
+          <span class="mlf__label" id="{{ id }}-{{ group.key }}-label">{{ group.label }}</span>
+          <details class="mlx__multi" data-mlx-multi data-empty="{{ 'Type to search for @label'|t({'@label': group.label|lower}) }}" data-some="{{ '@count selected'|t }}">
+            <summary class="mlx__multi-summary" aria-describedby="{{ id }}-{{ group.key }}-label">{{ 'Type to search for @label'|t({'@label': group.label|lower}) }}</summary>
+            <div class="mlx__multi-panel">
+              <label class="visually-hidden" for="{{ id }}-{{ group.key }}-filter">{{ 'Filter @label'|t({'@label': group.label|lower}) }}</label>
+              <input class="mlf__input mlx__multi-filter" type="search" id="{{ id }}-{{ group.key }}-filter" autocomplete="off" placeholder="{{ 'Type to narrow the list'|t }}" data-mlx-filter>
+              <fieldset class="mlf__fieldset">
+                <legend class="visually-hidden">{{ group.label }}</legend>
+                <ul class="mlf__options mlx__multi-options">
+                  {% for option in group.options %}
+                    {% set option_id = id ~ '-' ~ group.key ~ '-' ~ loop.index %}
+                    <li class="mlf__option" data-label="{{ option.label|lower }}">
+                      <input class="mlf__checkbox" type="checkbox" id="{{ option_id }}" name="f[{{ group.key }}][]" value="{{ option.key }}">
+                      <label class="mlf__option-label" for="{{ option_id }}">{% if option.icon %}<span class="mlf__option-icon">{{ option.icon }}</span>{% endif %}{{ option.label }} <span class="mlf__option-count">({{ option.count }})</span></label>
+                    </li>
+                  {% endfor %}
+                </ul>
+              </fieldset>
+            </div>
+          </details>
+        {% endif %}
+      </div>
+    {% endfor %}
+    <div class="mlx__field mlx__field--submit">
+      <button type="submit" class="meck-button meck-button--solid meck-button--{{ tone }} mlx__submit">{{ button }}</button>
+    </div>
+  </form>
+  {% if popular %}
+    <div class="mlx__popular">
+      <h3 class="mlx__popular-heading">{{ popular_heading }}</h3>
+      <ul class="mlx__popular-list">
+        {% for item in popular %}
+          <li><a class="mlx__popular-link" href="{{ item.url }}">{{ item.title }}<span class="mlx__arrow" aria-hidden="true"></span></a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+</div>

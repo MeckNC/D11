@@ -91,6 +91,32 @@ class ServiceCategoriesForm extends FormBase {
       $this->messenger()->addWarning($this->t('These are the starting lists. Nothing is shared with other sites until you save.'));
     }
 
+    $departments = [];
+    foreach ((array) ($current['lists']['departments'] ?? []) as $option) {
+      if (empty($option['hidden'])) {
+        $departments[$option['key']] = $option['label'];
+      }
+    }
+    $form['site'] = [
+      '#type' => 'details',
+      '#title' => $this->t('This site'),
+      '#open' => TRUE,
+    ];
+    $form['site']['department'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Department new services start with'),
+      '#options' => $departments,
+      '#empty_option' => $this->t('- None -'),
+      '#default_value' => (string) $this->config('meck_service_categories.site')->get('department'),
+      '#description' => $this->t('New Meck Service pages on this site get this department; editors can change it. Each site sets its own.'),
+    ];
+    $form['site']['save_site'] = [
+      '#type' => 'submit',
+      '#value' => $this->t("Save this site's department"),
+      '#submit' => ['::saveSite'],
+      '#limit_validation_errors' => [['department']],
+    ];
+
     $form['lists'] = ['#tree' => TRUE];
     foreach (CategoryLists::LISTS as $id => $info) {
       $options = (array) ($current['lists'][$id] ?? []);
@@ -198,6 +224,14 @@ class ServiceCategoriesForm extends FormBase {
       }
       $form['lists'][$id]['options'] = $table;
       if ($source) {
+        $form['lists'][$id]['bulk'] = [
+          '#type' => 'textarea',
+          '#title' => $this->t('Add several at once'),
+          '#rows' => 3,
+          '#description' => $this->t('One per line: a label, or "key,label" (for example the --departments list from scripts/meck-service-terms-report.php). Added at the end; keys already in the list are skipped.'),
+        ];
+      }
+      if ($source) {
         $form['lists'][$id]['help'] = [
           '#markup' => '<p class="description">' . $this->t('Hidden options stay on services that already have them but cannot be chosen or filtered by. Removed options are taken off every site (their terms are unpublished, not deleted).') . '</p>',
         ];
@@ -274,6 +308,7 @@ class ServiceCategoriesForm extends FormBase {
           'url' => trim((string) ($row['url'] ?? '')),
         ];
       }
+      $lists[$id] = array_merge($lists[$id], static::bulk((string) $form_state->getValue(['lists', $id, 'bulk']), array_column($lists[$id], 'key')));
     }
     if ($this->lists->save($lists)) {
       $done = $this->sync->sync($this->lists->current()['lists']);
@@ -283,6 +318,18 @@ class ServiceCategoriesForm extends FormBase {
         '@n' => $done['unpublished'],
       ]));
     }
+  }
+
+  /**
+   * Submit handler: saves this site's department.
+   */
+  public function saveSite(array &$form, FormStateInterface $form_state): void {
+    $key = (string) $form_state->getValue('department');
+    if ($key !== '' && !preg_match(CategoryLists::KEY_PATTERN, $key)) {
+      return;
+    }
+    $this->configFactory()->getEditable('meck_service_categories.site')->set('department', $key)->save();
+    $this->messenger()->addStatus($this->t("This site's department is saved."));
   }
 
   /**
@@ -302,6 +349,38 @@ class ServiceCategoriesForm extends FormBase {
       '@u' => $done['updated'],
       '@n' => $done['unpublished'],
     ]));
+  }
+
+  /**
+   * Options from the "Add several at once" box, skipping known keys.
+   *
+   * @return array[]
+   *   New options.
+   */
+  public static function bulk(string $text, array $known): array {
+    $out = [];
+    $seen = array_flip($known);
+    foreach (preg_split('/\R/u', $text) ?: [] as $line) {
+      $line = trim($line);
+      if ($line === '' || preg_match('/^key\s*,\s*label/i', $line)) {
+        continue;
+      }
+      $parts = str_getcsv($line);
+      if (count($parts) >= 2 && preg_match(CategoryLists::KEY_PATTERN, trim((string) $parts[0]))) {
+        $key = trim((string) $parts[0]);
+        $label = trim((string) $parts[1]);
+      }
+      else {
+        $label = $line;
+        $key = CategoryLists::keyFor($label);
+      }
+      if ($label === '' || $key === '' || isset($seen[$key])) {
+        continue;
+      }
+      $seen[$key] = TRUE;
+      $out[] = ['key' => $key, 'label' => $label, 'hidden' => FALSE, 'url' => ''];
+    }
+    return $out;
   }
 
   /**

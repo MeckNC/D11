@@ -267,4 +267,18 @@ class SearcherTest extends UnitTestCase {
     $this->assertSame([['type' => 'word', 'label' => 'garbage'], ['type' => 'word', 'label' => 'trash']], array_slice($list, -2));
   }
 
+  /**
+   * Synonyms in our format and the SearchStax (Solr) formats.
+   */
+  public function testSynonymFormats(): void {
+    $map = Searcher::parseSynonyms("trash: solid waste\nlaptop,notebook , computer\nbill => invoice, statement\n# comment, ignored\nlonely");
+    $this->assertSame(['solid waste'], $map['trash']);
+    $this->assertSame(['trash'], $map['solid waste']);
+    $this->assertSame(['notebook', 'computer'], $map['laptop']);
+    $this->assertSame(['invoice', 'statement'], $map['bill']);
+    $this->assertArrayNotHasKey('invoice', $map);
+    $this->assertArrayNotHasKey('# comment', $map);
+    $this->assertArrayNotHasKey('lonely', $map);
+  }
+
 }

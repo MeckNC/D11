@@ -118,11 +118,28 @@
         return;
       }
       if (s.type === 'option') {
+        const select = [...root.querySelectorAll('select')].find(
+          (el) => el.name === `f[${s.group}][]` && [...el.options].some((o) => o.value === s.key),
+        );
+        if (select) {
+          select.value = s.key;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+          input.value = '';
+          input.dispatchEvent(new Event('input'));
+          if (status) {
+            status.textContent = Drupal.t('@label chosen under @group. Press Apply to see the results.', {
+              '@label': s.label,
+              '@group': s.group_label,
+            });
+          }
+          return;
+        }
         const box = [...root.querySelectorAll('input[type="checkbox"]')].find(
           (el) => el.name === `f[${s.group}][]` && el.value === s.key,
         );
         if (box) {
           box.checked = true;
+          box.dispatchEvent(new Event('change', { bubbles: true }));
           const group = box.closest('details');
           if (group) {
             group.open = true;
@@ -158,7 +175,14 @@
         li.setAttribute('aria-selected', 'false');
         const label = document.createElement('span');
         label.className = 'mlf__suggestion-label';
-        label.textContent = s.label;
+        if (s.icon_html) {
+          // Icon markup drawn by our own server (Font Awesome glyph only).
+          const icon = document.createElement('span');
+          icon.className = 'mlf__suggestion-icon';
+          icon.innerHTML = s.icon_html;
+          label.append(icon);
+        }
+        label.append(document.createTextNode(s.label));
         li.append(label);
         const hint = document.createElement('span');
         hint.className = 'mlf__suggestion-hint';
@@ -296,6 +320,38 @@
         if (sort && form) {
           sort.addEventListener('change', () => form.requestSubmit ? form.requestSubmit() : form.submit());
         }
+
+        // Explorer: type-to-search lists of boxes (Amenities).
+        root.querySelectorAll('[data-mlx-multi]').forEach((multi) => {
+          const summary = multi.querySelector('summary');
+          const filter = multi.querySelector('[data-mlx-filter]');
+          const items = [...multi.querySelectorAll('.mlf__option')];
+          const count = () => {
+            const n = items.filter((li) => li.querySelector('input').checked).length;
+            summary.textContent = n ? multi.dataset.some.replace('@count', n) : multi.dataset.empty;
+          };
+          multi.addEventListener('change', count);
+          if (filter) {
+            filter.addEventListener('input', () => {
+              const q = normalize(filter.value);
+              items.forEach((li) => {
+                li.hidden = q !== '' && !normalize(li.dataset.label || '').includes(q);
+              });
+            });
+            multi.addEventListener('toggle', () => {
+              if (multi.open) {
+                filter.focus();
+              }
+            });
+          }
+          multi.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && multi.open) {
+              multi.open = false;
+              summary.focus();
+            }
+          });
+          count();
+        });
 
         // Phones: filters behind a "Show filters" button.
         const toggle = root.querySelector('[data-mlf-toggle]');

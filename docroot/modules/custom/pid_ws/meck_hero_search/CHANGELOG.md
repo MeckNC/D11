@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.0 – Nov. 27, 2026
+
+- Ga4Client::topPages(): most-viewed pages by host and path, for Meck Listing Filter's Popular lists (Popular Parks, Popular Historic Properties). Uses the same GA4 property and key; read on a daily schedule, never per visit.
+
 ## 1.6.3 – Nov. 27, 2026
 
 - Photo design on wide screens: the content is the navigation bar's content width (its 90rem less its gutters), so the heading lines up with the logo and the card with the header tools. It was the full 90rem, 2rem wider on each side.

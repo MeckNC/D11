@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\meck_service_categories;
 
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 
 /**
@@ -90,6 +92,39 @@ class TermSync {
       ]);
     }
     return $done;
+  }
+
+  /**
+   * The term ID of this site's department, or NULL.
+   */
+  public function siteDepartmentTerm(): ?int {
+    $key = (string) \Drupal::config('meck_service_categories.site')->get('department');
+    if ($key === '') {
+      return NULL;
+    }
+    return $this->termByKey('meck_department', $key);
+  }
+
+  /**
+   * A shared term's ID by key, or NULL.
+   */
+  public function termByKey(string $vocabulary, string $key): ?int {
+    $terms = $this->entityTypeManager->getStorage('taxonomy_term')->loadByProperties([
+      'vid' => $vocabulary,
+      'field_meck_key' => $key,
+    ]);
+    return $terms ? (int) array_key_first($terms) : NULL;
+  }
+
+  /**
+   * TRUE when a node's field points at the shared vocabulary of a list.
+   */
+  public function usesSharedList(EntityInterface $node, string $field, string $list): bool {
+    if (!$node instanceof FieldableEntityInterface || !$node->hasField($field)) {
+      return FALSE;
+    }
+    $bundles = (array) ($node->getFieldDefinition($field)->getSetting('handler_settings')['target_bundles'] ?? []);
+    return array_keys($bundles) === [CategoryLists::LISTS[$list]['vocabulary']];
   }
 
 }

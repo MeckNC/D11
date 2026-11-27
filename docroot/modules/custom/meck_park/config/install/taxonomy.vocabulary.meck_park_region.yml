@@ -1,0 +1,8 @@
+langcode: en
+status: true
+dependencies: {  }
+name: 'Park regions'
+vid: meck_park_region
+description: 'Part of the county a park is in (North, Central, South). Used for the Region filter.'
+weight: 0
+new_revision: false

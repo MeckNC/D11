@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_park_contacts
+    - node.type.meck_park
+  module:
+    - text
+id: node.meck_park.field_park_contacts
+field_name: field_park_contacts
+entity_type: node
+bundle: meck_park
+label: 'Contact us'
+description: 'Phone numbers and e-mail addresses for questions, reservations and maintenance requests.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: text_long

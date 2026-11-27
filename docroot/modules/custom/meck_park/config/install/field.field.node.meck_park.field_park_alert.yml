@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_park_alert
+    - node.type.meck_park
+  module:
+    - text
+id: node.meck_park.field_park_alert
+field_name: field_park_alert
+entity_type: node
+bundle: meck_park
+label: 'Alert'
+description: 'Optional notice shown at the top of the page, for example a closure or renovation.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: text_long

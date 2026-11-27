@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Drupal\meck_listing_filter\Source;
 
+use Drupal\Core\Site\Settings;
 use Drupal\meck_historic_property_cards\HistoricPropertySource;
 use Drupal\meck_listing_filter\ListingSourceInterface;
 use Drupal\meck_listing_filter\Query;
+use Drupal\search_api_solr\Utility\Utility;
 
 /**
  * Historic properties, one per property.
@@ -19,7 +21,43 @@ use Drupal\meck_listing_filter\Query;
  */
 class HistoricPropertyListingSource implements ListingSourceInterface {
 
-  public function __construct(protected HistoricPropertySource $properties) {}
+  /**
+   * Short designation labels for the card tag.
+   */
+  public const TAGS = [
+    'designated' => 'Historic Landmark',
+    'district' => 'Historic District',
+    'study_list' => 'Study List',
+    'former' => 'Former Landmark',
+  ];
+
+  public function __construct(
+    protected HistoricPropertySource $properties,
+    protected ?LocalNodes $nodes = NULL,
+  ) {}
+
+  /**
+   * TRUE on hl.mecknc.gov, the home of historic properties.
+   *
+   * There the listing reads this site's Meck Historic Property pages from
+   * the database. Elsewhere it reads hl.mecknc.gov's from the index.
+   * settings.php can force it: $settings['meck_listing_filter_historic_local'].
+   */
+  public function isLocal(): bool {
+    $forced = Settings::get('meck_listing_filter_historic_local');
+    if (is_bool($forced)) {
+      return $forced && $this->nodes !== NULL;
+    }
+    if ($this->nodes === NULL) {
+      return FALSE;
+    }
+    try {
+      return class_exists(Utility::class) && Utility::getSiteHash() === HistoricPropertySource::SOURCE_HASH;
+    }
+    catch (\Throwable) {
+      return FALSE;
+    }
+  }
 
   /**
    * {@inheritdoc}
@@ -63,6 +101,9 @@ class HistoricPropertyListingSource implements ListingSourceInterface {
    * {@inheritdoc}
    */
   public function items(): array {
+    if ($this->isLocal()) {
+      return $this->localItems();
+    }
     // The data service is shared with the card blocks: set its mode for
     // this read only.
     $mode = $this->properties->mode;
@@ -74,6 +115,35 @@ class HistoricPropertyListingSource implements ListingSourceInterface {
       $this->properties->mode = $mode;
     }
     return static::itemsFromCards($cards);
+  }
+
+  /**
+   * Snapshot items from this site's Meck Historic Property pages.
+   */
+  public function localItems(): array {
+    $out = [];
+    foreach ($this->nodes->published('meck_historic_property') as $node) {
+      $item = LocalNodes::base($node);
+      if ($item['url'] === '') {
+        continue;
+      }
+      $status = $node->hasField('field_designation_status') ? (string) $node->get('field_designation_status')->value : '';
+      $item['address'] = LocalNodes::address($node);
+      $item['tag'] = self::TAGS[$status] ?? '';
+      $item['facets'] = array_filter([
+        'region' => LocalNodes::termOptions($node, 'field_historic_area'),
+        'type' => LocalNodes::termOptions($node, 'field_historic_property_type'),
+      ]);
+      $words = [];
+      foreach (['field_year_built', 'field_architect', 'field_architectural_style'] as $field) {
+        if ($node->hasField($field)) {
+          $words[] = trim((string) $node->get($field)->value);
+        }
+      }
+      $item['text'] = trim(implode(' ', $words));
+      $out[] = $item;
+    }
+    return $out;
   }
 
   /**

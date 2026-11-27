@@ -7,6 +7,8 @@
 
 declare(strict_types=1);
 
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
 use Drupal\meck_service_categories\CategoryLists;
 
@@ -39,5 +41,48 @@ function meck_service_categories_form_taxonomy_overview_terms_alter(array &$form
     \Drupal::messenger()->addWarning(t('This list is shared by every county site and managed in <a href=":url">Appearance &gt; Meck Service Categories</a> on www. Changes made here are replaced at the next update.', [
       ':url' => Url::fromRoute('meck_service_categories.settings')->toString(),
     ]));
+  }
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_prepare_form() for node.
+ *
+ * A new Meck Service starts with this site's department (Appearance > Meck
+ * Service Categories > This site), once Department uses the shared list.
+ */
+function meck_service_categories_node_prepare_form(EntityInterface $node, string $operation, FormStateInterface $form_state): void {
+  if ($node->bundle() !== 'meck_service' || !$node->isNew() || !$node->hasField('field_department') || !$node->get('field_department')->isEmpty()) {
+    return;
+  }
+  $tid = \Drupal::service('meck_service_categories.sync')->siteDepartmentTerm();
+  if ($tid) {
+    $node->set('field_department', $tid);
+  }
+}
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for node_form.
+ *
+ * On Meck Service: Department is required once it uses the shared list,
+ * and the three shared fields say where their options come from.
+ */
+function meck_service_categories_form_node_form_alter(array &$form, FormStateInterface $form_state): void {
+  $node = $form_state->getFormObject()->getEntity();
+  if ($node->bundle() !== 'meck_service') {
+    return;
+  }
+  $sync = \Drupal::service('meck_service_categories.sync');
+  $note = t('Options come from Appearance > Meck Service Categories on www and are the same on every county site.');
+  foreach (['field_department' => 'departments', 'field_service_type' => 'categories', 'field_user_type' => 'audiences'] as $field => $list) {
+    if (!isset($form[$field]['widget']) || !$sync->usesSharedList($node, $field, $list)) {
+      continue;
+    }
+    $form[$field]['widget']['#description'] = $note;
+    if ($field === 'field_department') {
+      $form[$field]['widget']['#required'] = TRUE;
+      if (isset($form[$field]['widget'][0]['target_id'])) {
+        $form[$field]['widget'][0]['target_id']['#required'] = TRUE;
+      }
+    }
   }
 }

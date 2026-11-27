@@ -8,6 +8,7 @@ use Drupal\Core\Cache\CacheableJsonResponse;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
+use Drupal\meck_listing_filter\IconMarkup;
 use Drupal\meck_listing_filter\Searcher;
 use Drupal\meck_listing_filter\Snapshot;
 use Drupal\meck_listing_filter\SourceManager;
@@ -54,9 +55,19 @@ final class SuggestionsController implements ContainerInjectionInterface {
     }
     else {
       $synonyms = Searcher::parseSynonyms((string) $this->configFactory->get('meck_listing_filter.settings')->get('synonyms'));
+      $suggestions = Suggestions::build($this->snapshot->peek($source), $listing->facets(), $synonyms);
+      // Amenity icons drawn here, so the browser only places our markup.
+      foreach ($suggestions as &$suggestion) {
+        if (!empty($suggestion['icon'])) {
+          $markup = IconMarkup::render((string) $suggestion['icon']);
+          $suggestion['icon_html'] = $markup ? (string) $markup : '';
+        }
+        unset($suggestion['icon']);
+      }
+      unset($suggestion);
       $response = new CacheableJsonResponse([
         'source' => $source,
-        'suggestions' => Suggestions::build($this->snapshot->peek($source), $listing->facets(), $synonyms),
+        'suggestions' => $suggestions,
       ]);
       $response->setPublic();
       $response->setMaxAge(3600);

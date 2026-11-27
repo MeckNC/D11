@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Drupal\Tests\meck_service_categories\Kernel;
 
 use Drupal\Core\Form\FormState;
+use Drupal\field\Entity\FieldConfig;
+use Drupal\field\Entity\FieldStorageConfig;
+use Drupal\node\Entity\NodeType;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\meck_service_categories\Form\ServiceCategoriesForm;
 use Drupal\meck_service_categories\CategoryLists;
@@ -32,6 +35,7 @@ class ServiceCategoriesTest extends KernelTestBase {
     'text',
     'filter',
     'taxonomy',
+    'node',
     'meck_fontawesome',
     'meck_service_categories',
   ];
@@ -244,6 +248,46 @@ class ServiceCategoriesTest extends KernelTestBase {
     ]);
     $builder->submitForm(ServiceCategoriesForm::class, $state);
     $this->assertNotEmpty($state->getErrors());
+  }
+
+  /**
+   * A new Meck Service starts with this site's department.
+   */
+  public function testSiteDepartment(): void {
+    $this->setSetting('meck_fontawesome_role', 'source');
+    $this->installEntitySchema('node');
+    NodeType::create(['type' => 'meck_service', 'name' => 'Meck Service'])->save();
+    FieldStorageConfig::create([
+      'field_name' => 'field_department',
+      'entity_type' => 'node',
+      'type' => 'entity_reference',
+      'settings' => ['target_type' => 'taxonomy_term'],
+    ])->save();
+    FieldConfig::create([
+      'field_name' => 'field_department',
+      'entity_type' => 'node',
+      'bundle' => 'meck_service',
+      'settings' => [
+        'handler' => 'default:taxonomy_term',
+        'handler_settings' => ['target_bundles' => ['meck_department' => 'meck_department']],
+      ],
+    ])->save();
+    $this->lists()->save([
+      'departments' => [['key' => 'public-health', 'label' => 'Public Health']],
+      'categories' => [],
+      'audiences' => [],
+    ]);
+    $sync = $this->container->get('meck_service_categories.sync');
+    $sync->sync($this->lists()->current()['lists']);
+    $this->config('meck_service_categories.site')->set('department', 'public-health')->save();
+
+    $nodes = $this->container->get('entity_type.manager')->getStorage('node');
+    $node = $nodes->create(['type' => 'meck_service', 'title' => 'New']);
+    $this->assertTrue($sync->usesSharedList($node, 'field_department', 'departments'));
+    $this->assertFalse($sync->usesSharedList($node, 'field_department', 'audiences'));
+    \Drupal::moduleHandler()->loadInclude('meck_service_categories', 'module');
+    meck_service_categories_node_prepare_form($node, 'default', new FormState());
+    $this->assertSame('Public Health', $node->get('field_department')->entity->label());
   }
 
 }
