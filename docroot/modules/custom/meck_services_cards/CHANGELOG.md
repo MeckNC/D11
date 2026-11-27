@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1
+
+- Hand-picked rows: on a row that is a live service, a title, summary or image
+  entered on the row replaces the service's own (the link and locations stay
+  live), so a page can keep www's own card wording and images.
+
 ## 1.2.0
 
 - Services shown: **By filters** (as before) or **Hand-picked**: rows of

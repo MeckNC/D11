@@ -523,7 +523,7 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
     $form['rows']['help'] = [
       '#type' => 'html_tag',
       '#tag' => 'p',
-      '#value' => $this->t("Each row is a card. Use a service's page address and the card shows that service live (its title, summary, image and locations). Any other link makes a card from the title, summary and image you enter."),
+      '#value' => $this->t("Each row is a card. Use a service's page address and the card shows that service live (its title, summary, image and locations); a title, summary or image entered here replaces the service's own. Any other link makes a card from the title, summary and image you enter."),
     ];
     $bundles = StaffDirectoryData::imageMediaTypes();
     $picker = $bundles && MediaPicker::available();
@@ -541,20 +541,20 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
       ], $row['url']);
       $form['rows'][$i]['title'] = [
         '#type' => 'textfield',
-        '#title' => $this->t('Title (for a link that is not a service)'),
+        '#title' => $this->t('Title (required for a link that is not a service; for a service, replaces its own)'),
         '#default_value' => $row['title'],
         '#maxlength' => 150,
       ];
       $form['rows'][$i]['summary'] = [
         '#type' => 'textarea',
-        '#title' => $this->t('Summary (for a link that is not a service)'),
+        '#title' => $this->t('Summary (optional; for a service, replaces its own)'),
         '#default_value' => $row['summary'],
         '#rows' => 2,
         '#maxlength' => 600,
       ];
       $form['rows'][$i]['image'] = $picker ? [
         '#type' => 'meck_media_picker',
-        '#title' => $this->t('Image (for a link that is not a service; optional)'),
+        '#title' => $this->t('Image (optional; for a service, replaces its own)'),
         '#description' => MediaPicker::chooseHelp($bundles, TRUE),
         '#allowed_bundles' => $bundles,
         '#dam_default' => TRUE,
@@ -710,6 +710,17 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
     foreach ($c['rows'] as $row) {
       $live = $row['url'] !== '' ? ($services[ServiceSource::normUrl($row['url'])] ?? NULL) : NULL;
       if ($live) {
+        // A title, summary or image entered on the row replaces the
+        // service's own; the link and locations stay live.
+        if ($row['title'] !== '') {
+          $live['title'] = $row['title'];
+        }
+        if ($row['summary'] !== '') {
+          $live['summary'] = ServiceSource::card(['title' => 'x', 'url' => 'x', 'summary' => $row['summary']], FALSE, $c['summary'] === 'full')['summary'];
+        }
+        if ($c['display_images'] && $row['media_uuid'] !== '' && ($img = $this->rowImage($row['media_uuid'], $meta))) {
+          $live['image'] = $img;
+        }
         $cards[] = $live;
         continue;
       }
@@ -717,13 +728,7 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
       if ($row['title'] === '' || $safe === NULL) {
         continue;
       }
-      $image = NULL;
-      if ($c['display_images'] && $row['media_uuid'] !== '') {
-        $data = StaffDirectoryMedia::image($row['media_uuid'], $meta, 'wide');
-        if ($data && !empty($data['src'])) {
-          $image = ['src' => (string) $data['src'], 'alt' => (string) ($data['alt'] ?? ''), 'width' => $data['width'] ?? NULL, 'height' => $data['height'] ?? NULL];
-        }
-      }
+      $image = $c['display_images'] && $row['media_uuid'] !== '' ? $this->rowImage($row['media_uuid'], $meta) : NULL;
       $href = $safe;
       if (str_starts_with($safe, '/')) {
         try {
@@ -740,6 +745,17 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
       }
     }
     return $cards;
+  }
+
+  /**
+   * A row's image (DAM media), or NULL.
+   */
+  protected function rowImage(string $uuid, CacheableMetadata $meta): ?array {
+    $data = StaffDirectoryMedia::image($uuid, $meta, 'wide');
+    if (!$data || empty($data['src'])) {
+      return NULL;
+    }
+    return ['src' => (string) $data['src'], 'alt' => (string) ($data['alt'] ?? ''), 'width' => $data['width'] ?? NULL, 'height' => $data['height'] ?? NULL];
   }
 
   /**
