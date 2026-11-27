@@ -1,0 +1,6 @@
+entity.meck_global_alert.collection:
+  title: 'Global alerts'
+  description: 'Alerts across the top of every page on every county site.'
+  route_name: entity.meck_global_alert.collection
+  parent: system.admin_content
+  weight: 15

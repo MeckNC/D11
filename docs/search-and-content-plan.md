@@ -138,7 +138,21 @@ Starting lists (to be checked against the real terms):
 - What is shared (blocks and redirects) is set on www in Appearance > Meck
   Global Content.
 
-## 6. Build order
+## 6. Alerts
+
+- **Global alerts** (Meck Global Alerts): full width across the top of
+  every page on every site (Figma Global Alert: red, yellow, blue, green;
+  Font Awesome icon from the picker). Only the global alert team, only on
+  www. Save, switch on or off, duplicate, delete; optional start and end;
+  links in the message and an optional button (pick a news story or paste
+  an address). Up to three at once, red first; red cannot be closed. The
+  strip is always in the page and shown or hidden within about a minute by
+  a browser check of www; cron keeps a copy for visitors without
+  JavaScript. Push notifications later, from the same form.
+- **Page alerts** (Meck Page Alert): USWDS alert boxes inside one page for
+  department editors and less urgent notices.
+
+## 7. Build order
 
 1. Shared search component (snapshot, facets, layout): module
    `meck_listing_filter` (built; services and historic property sources).
@@ -155,7 +169,8 @@ Starting lists (to be checked against the real terms):
 5. Park type, its vocabularies and the Park search page on parkandrec
    (built: `meck_park`, parks source, Meck Listing Explorer, Popular from
    GA4 page views via the Hero search's key).
-6. Meck Global Pages: drush copy, redirects, Meck Tabs single-panel option.
+6. Global content: shared blocks and redirects (built: `meck_global_content`);
+   Meck Tabs single-panel option still to do.
 
 Needs Acquia and live data first:
 

@@ -145,3 +145,12 @@ from other sites can be filtered by them.
 3. Other sites copy them on every deploy (`drush meck-global:sync` in the
    workflow) or with admin toolbar > Run cron > Global content sync. There
    is no scheduled run.
+
+## Alerts
+
+1. Every site: `drush en meck_global_alerts meck_page_alert -y`.
+2. www only: give the global alert team's role **Post global alerts**
+   (nobody else). They work in Content > Global alerts.
+3. Every site shows the alerts strip at the top of each page; nothing to
+   place. Department editors add in-page notices with the **Meck page
+   alert** block.

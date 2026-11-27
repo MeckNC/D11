@@ -1,0 +1,30 @@
+# Duplicate an alert (as a switched-off copy) and open it for editing.
+entity.meck_global_alert.duplicate:
+  path: '/admin/content/global-alerts/{meck_global_alert}/duplicate'
+  defaults:
+    _controller: '\Drupal\meck_global_alerts\Controller\AlertController::duplicate'
+  requirements:
+    _entity_access: 'meck_global_alert.update'
+    _csrf_token: 'TRUE'
+  options:
+    _admin_route: TRUE
+# Switch an alert on or off from the list.
+entity.meck_global_alert.toggle:
+  path: '/admin/content/global-alerts/{meck_global_alert}/toggle'
+  defaults:
+    _controller: '\Drupal\meck_global_alerts\Controller\AlertController::toggle'
+  requirements:
+    _entity_access: 'meck_global_alert.update'
+    _csrf_token: 'TRUE'
+  options:
+    _admin_route: TRUE
+# Public, read-only list of the alerts showing now (on www only). Every page
+# on every county site reads it to show or hide alerts at once.
+meck_global_alerts.feed:
+  path: '/meck-global-alerts.json'
+  defaults:
+    _controller: '\Drupal\meck_global_alerts\Controller\AlertController::feed'
+  methods: [GET]
+  requirements:
+    # Open on purpose: only alerts that are showing now, which are public.
+    _access: 'TRUE'

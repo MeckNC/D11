@@ -1,0 +1,302 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_global_alerts;
+
+use Drupal\Component\Datetime\TimeInterface;
+use Drupal\Component\Utility\Html;
+use Drupal\Component\Utility\UrlHelper;
+use Drupal\Component\Utility\Xss;
+use Drupal\Core\Cache\CacheTagsInvalidatorInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Logger\LoggerChannelFactoryInterface;
+use Drupal\Core\Site\Settings;
+use Drupal\Core\State\StateInterface;
+use Drupal\meck_fontawesome\AllowedList;
+use Drupal\meck_fontawesome\Icon;
+use Drupal\meck_global_alerts\Entity\GlobalAlert;
+use GuzzleHttp\ClientInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
+
+/**
+ * The alerts showing now, as plain data for pages and the feed.
+ *
+ * On www they come from the alerts themselves. On every other site cron
+ * keeps a copy of www's feed, so pages show the alerts without JavaScript;
+ * as each page loads, the browser also asks www for the alerts showing now
+ * and shows or hides them at once.
+ */
+class AlertData {
+
+  public const FORMAT = 'meck_global_alerts/1';
+  public const FEED_PATH = '/meck-global-alerts.json';
+  public const STATE_COPY = 'meck_global_alerts.copy';
+  public const CACHE_TAG = 'meck_global_alert_list';
+  public const COPY_TAG = 'meck_global_alerts:copy';
+  public const MAX_SHOWN = 3;
+  public const FEED_MAX_AGE = 60;
+  public const TONE_ORDER = ['red' => 0, 'yellow' => 1, 'blue' => 2, 'green' => 3];
+
+  public function __construct(
+    protected AllowedList $fontawesome,
+    protected EntityTypeManagerInterface $entityTypeManager,
+    protected StateInterface $state,
+    protected ClientInterface $httpClient,
+    protected TimeInterface $time,
+    protected CacheTagsInvalidatorInterface $invalidator,
+    protected LoggerChannelFactoryInterface $loggerFactory,
+    protected RequestStack $requestStack,
+  ) {}
+
+  /**
+   * TRUE on www, where alerts are written.
+   */
+  public function isSource(): bool {
+    return $this->fontawesome->isSource();
+  }
+
+  /**
+   * The feed address on www.
+   */
+  public function feedUrl(): string {
+    return $this->isSource() ? self::FEED_PATH : $this->fontawesome->sourceUrl() . self::FEED_PATH;
+  }
+
+  /**
+   * The alerts to put in a page now (www: live; elsewhere: the copy).
+   *
+   * @return array[]
+   *   Plain alert data (see toArray()).
+   */
+  public function current(): array {
+    if ($this->isSource()) {
+      return $this->showing($this->time->getCurrentTime());
+    }
+    return array_values((array) ($this->state->get(self::STATE_COPY)['alerts'] ?? []));
+  }
+
+  /**
+   * The alerts showing at a time: red first, then newest; at most three.
+   *
+   * @return array[]
+   *   Plain alert data.
+   */
+  public function showing(int $now): array {
+    $alerts = array_filter($this->enabled(), static fn(GlobalAlert $a): bool => $a->isShowing($now));
+    usort($alerts, static fn(GlobalAlert $a, GlobalAlert $b): int => (self::TONE_ORDER[$a->tone()] <=> self::TONE_ORDER[$b->tone()])
+      ?: ((int) $b->get('changed')->value <=> (int) $a->get('changed')->value));
+    return array_map([$this, 'toArray'], array_slice($alerts, 0, self::MAX_SHOWN));
+  }
+
+  /**
+   * Seconds until an active alert starts or ends (for cache times).
+   */
+  public function secondsToNextChange(int $now): int {
+    $next = PHP_INT_MAX;
+    foreach ($this->enabled() as $alert) {
+      foreach (['start', 'end'] as $field) {
+        $time = (int) $alert->get($field)->value;
+        if ($time > $now) {
+          $next = min($next, $time - $now);
+        }
+      }
+    }
+    return $next;
+  }
+
+  /**
+   * Switched-on alerts.
+   *
+   * @return \Drupal\meck_global_alerts\Entity\GlobalAlert[]
+   *   The alerts.
+   */
+  protected function enabled(): array {
+    $storage = $this->entityTypeManager->getStorage('meck_global_alert');
+    $ids = $storage->getQuery()->accessCheck(FALSE)->condition('status', 1)->execute();
+    return $ids ? array_values($storage->loadMultiple($ids)) : [];
+  }
+
+  /**
+   * One alert as plain data, with links that work on every site.
+   */
+  public function toArray(GlobalAlert $alert): array {
+    $base = $this->baseUrl();
+    $text = '';
+    if (!$alert->get('text')->isEmpty()) {
+      $text = (string) ($alert->get('text')->first()->processed ?? '');
+    }
+    $button = NULL;
+    if (!$alert->get('button')->isEmpty()) {
+      $item = $alert->get('button')->first();
+      try {
+        $url = $item->getUrl()->setAbsolute()->toString();
+      }
+      catch (\Throwable) {
+        $url = '';
+      }
+      $title = trim((string) $item->title);
+      if ($url !== '' && $title !== '') {
+        $button = ['title' => $title, 'url' => $url];
+      }
+    }
+    return static::clean([
+      'id' => $alert->uuid(),
+      'tone' => $alert->tone(),
+      'icon' => $alert->icon(),
+      'heading' => (string) $alert->get('heading')->value,
+      'text' => static::absoluteLinks($text, $base),
+      'button' => $button,
+      'version' => (int) $alert->get('changed')->value,
+    ]);
+  }
+
+  /**
+   * One alert made safe to show.
+   *
+   * Known color, plain heading, text with links, bold and italic only,
+   * https:// (or site) addresses only, icon markup added.
+   *
+   * @return array|null
+   *   The alert, or NULL when it cannot be shown.
+   */
+  public static function clean(mixed $alert): ?array {
+    if (!is_array($alert) || !is_string($alert['id'] ?? NULL) || !preg_match('/^[0-9a-f-]{36}$/', $alert['id'])) {
+      return NULL;
+    }
+    $tone = isset(GlobalAlert::TONES[$alert['tone'] ?? '']) ? (string) $alert['tone'] : 'blue';
+    $text = Xss::filter((string) ($alert['text'] ?? ''), ['a', 'strong', 'em', 'br', 'p']);
+    // Only web links: no javascript: or other schemes.
+    $text = (string) preg_replace_callback('/<a\s[^>]*>/i', static function (array $m): string {
+      if (preg_match('/href\s*=\s*"([^"]*)"/i', $m[0], $href) && preg_match('#^(https?://|/)#i', html_entity_decode($href[1]))) {
+        return '<a href="' . Html::escape(html_entity_decode($href[1])) . '">';
+      }
+      return '<a>';
+    }, $text);
+    $heading = mb_substr(trim(strip_tags((string) ($alert['heading'] ?? ''))), 0, 80);
+    if (trim(strip_tags($text)) === '' && $heading === '') {
+      return NULL;
+    }
+    $button = NULL;
+    if (is_array($alert['button'] ?? NULL)) {
+      $url = trim((string) ($alert['button']['url'] ?? ''));
+      $title = mb_substr(trim(strip_tags((string) ($alert['button']['title'] ?? ''))), 0, 60);
+      if ($title !== '' && preg_match('#^(https?://|/)#i', $url) && UrlHelper::isValid($url, str_starts_with($url, 'http'))) {
+        $button = ['title' => $title, 'url' => $url];
+      }
+    }
+    $icon = (string) ($alert['icon'] ?? '');
+    return [
+      'id' => $alert['id'],
+      'tone' => $tone,
+      'icon' => $icon,
+      'icon_html' => static::iconHtml($icon !== '' ? $icon : GlobalAlert::DEFAULT_ICONS[$tone]),
+      'heading' => $heading,
+      'text' => $text,
+      'button' => $button,
+      'dismissible' => $tone !== 'red',
+      'version' => (int) ($alert['version'] ?? 0),
+    ];
+  }
+
+  /**
+   * Links to this site's own pages made absolute (for other sites).
+   */
+  public static function absoluteLinks(string $html, string $base): string {
+    if ($base === '') {
+      return $html;
+    }
+    return (string) preg_replace('#href="/(?!/)#i', 'href="' . rtrim($base, '/') . '/', $html);
+  }
+
+  /**
+   * Reads www's feed into this site's copy (cron; not on www).
+   *
+   * @return bool
+   *   TRUE when a good copy was read.
+   */
+  public function refreshCopy(): bool {
+    if ($this->isSource()) {
+      return FALSE;
+    }
+    $url = $this->feedUrl();
+    try {
+      $scheme = parse_url($url, PHP_URL_SCHEME);
+      if (AllowedList::hostOf($url) === '' || ($scheme !== 'https' && !($scheme === 'http' && Settings::get('meck_fontawesome_allow_http', FALSE)))) {
+        throw new \RuntimeException('the www address must start with https://');
+      }
+      $response = $this->httpClient->request('GET', $url, [
+        'timeout' => 5,
+        'connect_timeout' => 3,
+        'allow_redirects' => FALSE,
+        'http_errors' => FALSE,
+        'headers' => ['Accept' => 'application/json'],
+      ]);
+      if ($response->getStatusCode() !== 200) {
+        throw new \RuntimeException('www answered HTTP ' . $response->getStatusCode());
+      }
+      $data = json_decode((string) $response->getBody()->read(262145), TRUE, 8);
+      if (!is_array($data) || ($data['format'] ?? NULL) !== self::FORMAT || !is_array($data['alerts'] ?? NULL)) {
+        throw new \RuntimeException('the alerts were not in the expected format');
+      }
+      $alerts = array_values(array_filter(array_map([static::class, 'clean'], array_slice($data['alerts'], 0, self::MAX_SHOWN))));
+      $old = $this->state->get(self::STATE_COPY);
+      $this->state->set(self::STATE_COPY, ['alerts' => $alerts, 'fetched' => $this->time->getCurrentTime()]);
+      if (($old['alerts'] ?? NULL) !== $alerts) {
+        $this->invalidator->invalidateTags([self::COPY_TAG]);
+      }
+      return TRUE;
+    }
+    catch (\Throwable $e) {
+      $this->loggerFactory->get('meck_global_alerts')->notice('Could not read the global alerts from www (@url): @m. The last copy is kept; pages still check www as they load.', [
+        '@url' => $url,
+        '@m' => $e->getMessage(),
+      ]);
+      return FALSE;
+    }
+  }
+
+  /**
+   * Font Awesome markup for "style:name", or ''.
+   */
+  public static function iconHtml(string $value): string {
+    [$style, $name] = static::splitIcon($value);
+    if ($name === '' || !class_exists(Icon::class) || !\Drupal::hasService('meck_fontawesome.catalog')) {
+      return '';
+    }
+    try {
+      return Icon::markup($name, $style);
+    }
+    catch (\Throwable) {
+      return '';
+    }
+  }
+
+  /**
+   * A saved icon as [style, name]: "style:name", or a bare name (Solid).
+   */
+  public static function splitIcon(string $value): array {
+    $value = strtolower(trim($value));
+    [$style, $name] = str_contains($value, ':') ? explode(':', $value, 2) : ['solid', $value];
+    $style = preg_match('/^[a-z]+(-[a-z]+)*$/', $style) ? $style : 'solid';
+    $name = preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/', $name) ? $name : '';
+    return [$style, $name];
+  }
+
+  /**
+   * The value to save for a picked icon: "style:name".
+   */
+  public static function joinIcon(string $name, string $style): string {
+    [$style, $name] = static::splitIcon(($style !== '' ? $style : 'solid') . ':' . $name);
+    return $name === '' ? '' : $style . ':' . $name;
+  }
+
+  /**
+   * This site's address (for making links absolute), or ''.
+   */
+  protected function baseUrl(): string {
+    $request = $this->requestStack->getCurrentRequest();
+    return $request ? $request->getSchemeAndHttpHost() : '';
+  }
+
+}

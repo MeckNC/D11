@@ -1,0 +1,25 @@
+{#
+/**
+ * @file
+ * Global alerts (Figma "Global Alert"): full width across the top of the
+ * page. Always present; empty and hidden when no alert is showing. The
+ * browser checks www as the page loads and redraws this list.
+ */
+#}
+<div class="mga" data-mga data-mga-feed="{{ feed }}" role="region" aria-label="{{ 'Alerts'|t }}"{{ alerts ? '' : ' hidden' }}>
+  {% for alert in alerts %}
+    <section class="mga__alert mga__alert--{{ alert.tone }}" data-mga-id="{{ alert.id }}" data-mga-version="{{ alert.version }}"{{ alert.heading ? ' aria-labelledby="mga-' ~ alert.id ~ '"' : ' aria-label="' ~ 'Alert'|t ~ '"' }}>
+      <div class="mga__icon" aria-hidden="true">{{ alert.icon_markup }}</div>
+      <div class="mga__body">
+        {% if alert.heading %}<h2 class="mga__heading" id="mga-{{ alert.id }}">{{ alert.heading }}</h2>{% endif %}
+        <div class="mga__text">{{ alert.text_markup }}</div>
+        {% if alert.button %}
+          <a class="mga__button" href="{{ alert.button.url }}">{{ alert.button.title }}</a>
+        {% endif %}
+      </div>
+      {% if alert.dismissible %}
+        <button type="button" class="mga__close" data-mga-close aria-label="{{ 'Close this alert'|t }}"><span aria-hidden="true">&times;</span></button>
+      {% endif %}
+    </section>
+  {% endfor %}
+</div>
