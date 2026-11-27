@@ -30,6 +30,20 @@ tone (Navy for services, Green for parks).
   matches rank first. Synonyms are set in Appearance > Meck Listing Search.
 - Sort: Relevance (with keywords), A to Z, Z to A. Ten results per page.
 
+## Suggestions as you type
+
+The Keyword box suggests, after two letters:
+
+- names (a service, property or park): picking one opens its page;
+- filter options (a department, a region, an amenity): picking one ticks
+  that box, and the results change when Search is pressed;
+- synonyms: picking one fills the Keyword box.
+
+The list comes from the saved copy (`/meck-listing-search/suggestions/
+{source}`, public, cached until the copy or synonyms change), is loaded once
+when the box is first used, and is matched in the browser. Typing never
+queries SearchStax. It is an ARIA combobox: arrow keys, Enter and Escape.
+
 ## No SearchStax queries from visitors
 
 Each listing works on a saved copy of the search index (key/value storage,

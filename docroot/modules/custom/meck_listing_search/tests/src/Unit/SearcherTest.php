@@ -10,6 +10,7 @@ use Drupal\meck_listing_search\RefreshWindow;
 use Drupal\meck_listing_search\Searcher;
 use Drupal\meck_listing_search\Source\HistoricPropertyListingSource;
 use Drupal\meck_listing_search\Source\ServiceListingSource;
+use Drupal\meck_listing_search\Suggestions;
 use Drupal\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -22,6 +23,7 @@ use PHPUnit\Framework\Attributes\Group;
 #[CoversClass(Query::class)]
 #[CoversClass(Pager::class)]
 #[CoversClass(RefreshWindow::class)]
+#[CoversClass(Suggestions::class)]
 class SearcherTest extends UnitTestCase {
 
   /**
@@ -240,6 +242,29 @@ class SearcherTest extends UnitTestCase {
       ],
     ]);
     $this->assertSame(['region' => ['plaza-midwood' => 'Plaza Midwood'], 'type' => ['house' => 'House']], $items[0]['facets']);
+  }
+
+  /**
+   * Suggestions: names, then filter options, then synonyms; no duplicates.
+   */
+  public function testSuggestions(): void {
+    $items = $this->items();
+    foreach ($items as &$item) {
+      $item['url'] = 'https://example.com/' . $item['id'];
+    }
+    unset($item);
+    $items[] = ['id' => 'x', 'title' => 'No page', 'url' => 'javascript:alert(1)', 'facets' => []];
+    $list = Suggestions::build($items, self::FACETS, Searcher::parseSynonyms('garbage: trash'));
+    $this->assertSame(['item', 'item', 'item', 'item'], array_column(array_slice($list, 0, 4), 'type'));
+    $this->assertSame('Dental Clinic', $list[0]['label']);
+    $this->assertNotContains('No page', array_column($list, 'label'));
+    $options = array_values(array_filter($list, static fn(array $s): bool => $s['type'] === 'option'));
+    // Public Health appears once although two services have it.
+    $this->assertSame(1, count(array_keys(array_column($options, 'label'), 'Public Health')));
+    $health = $options[array_search('Public Health', array_column($options, 'label'), TRUE)];
+    $expected = ['group' => 'department', 'group_label' => 'Department', 'key' => 'public-health'];
+    $this->assertSame($expected, array_intersect_key($health, $expected));
+    $this->assertSame([['type' => 'word', 'label' => 'garbage'], ['type' => 'word', 'label' => 'trash']], array_slice($list, -2));
   }
 
 }

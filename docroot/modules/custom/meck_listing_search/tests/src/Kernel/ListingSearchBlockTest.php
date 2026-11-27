@@ -10,6 +10,7 @@ use Drupal\meck_listing_search\Snapshot;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\Request;
+use Drupal\meck_listing_search\Controller\SuggestionsController;
 
 /**
  * The block renders from the saved copy; the index is read only to build it.
@@ -118,6 +119,28 @@ class ListingSearchBlockTest extends KernelTestBase {
     $this->assertTrue($snapshot->refresh('test'));
     $this->assertCount(1, $snapshot->get('test')['items']);
     $this->assertSame('meck_listing_search:test', Snapshot::cacheTag('test'));
+  }
+
+  /**
+   * The suggestions endpoint reads the saved copy and never builds one.
+   */
+  public function testSuggestionsEndpoint(): void {
+    $controller = SuggestionsController::create($this->container);
+    $data = json_decode((string) $controller->suggestions('test')->getContent(), TRUE);
+    // Only the default synonyms: no copy yet, and none is built.
+    $this->assertSame(['word'], array_values(array_unique(array_column($data['suggestions'], 'type'))));
+    $this->assertNull($this->container->get('state')->get('meck_listing_search_test.reads'));
+
+    $this->container->get('meck_listing_search.snapshot')->refresh('test');
+    $response = $controller->suggestions('test');
+    $data = json_decode((string) $response->getContent(), TRUE);
+    $this->assertSame('Blue House', $data['suggestions'][0]['label']);
+    $this->assertContains('meck_listing_search:test', $response->getCacheableMetadata()->getCacheTags());
+    $this->assertSame(404, $controller->suggestions('nope')->getStatusCode());
+
+    $html = $this->renderBlock();
+    $this->assertStringContainsString('role="combobox"', $html);
+    $this->assertStringContainsString('data-mls-suggest="/meck-listing-search/suggestions/test"', $html);
   }
 
 }

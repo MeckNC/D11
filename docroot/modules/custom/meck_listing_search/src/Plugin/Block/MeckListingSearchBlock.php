@@ -257,6 +257,7 @@ class MeckListingSearchBlock extends BlockBase implements ContainerFactoryPlugin
       '#searched' => !$query->isEmpty(),
       '#tone' => (string) $config['tone'],
       '#icons' => (bool) array_filter(array_column($facets, 'icons')),
+      '#suggest_url' => Url::fromRoute('meck_listing_search.suggestions', ['source' => $source->id()])->toString(),
       '#attached' => ['library' => ['meck_listing_search/search']],
       '#cache' => [
         'contexts' => ['url.path', 'url.query_args'],

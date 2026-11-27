@@ -3,7 +3,7 @@ type: module
 description: 'Search pages for services, historic properties and parks (Figma "Services Search" and "Park Search"): Keyword box, facet groups with counts, Search and Clear buttons, sort and numbered pages. Works on a saved copy of the search index, refreshed on a schedule (Appearance > Meck Listing Search), so visitors never cause SearchStax queries.'
 core_version_requirement: ^10.3 || ^11
 package: 'Mecklenburg Components'
-version: '1.0.0'
+version: '1.1.0'
 configure: meck_listing_search.settings
 dependencies:
   - drupal:block

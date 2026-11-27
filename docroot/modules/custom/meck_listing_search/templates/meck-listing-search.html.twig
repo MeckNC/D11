@@ -16,6 +16,8 @@
  * - pager: links (type, page, label, url, current, disabled).
  * - searched: TRUE when keywords or options were used.
  * - tone: Meck Buttons tone; icons: TRUE when cards show amenity icons.
+ * - suggest_url: the Keyword box suggestions (loaded once, matched in the
+ *   browser; never a SearchStax query).
  */
 #}
 {% set form_id = id ~ '-form' %}
@@ -31,8 +33,13 @@
           <div class="mls__field">
             <label class="mls__label" for="{{ id }}-keys">{{ 'Keyword'|t }}</label>
             <div class="mls__keyword">
-              <input class="mls__input" type="search" id="{{ id }}-keys" name="keys" value="{{ keys }}" maxlength="100" autocomplete="off">
+              <input class="mls__input" type="search" id="{{ id }}-keys" name="keys" value="{{ keys }}" maxlength="100" autocomplete="off"{% if suggest_url %} role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="{{ id }}-suggestions" aria-describedby="{{ id }}-suggest-help" data-mls-suggest="{{ suggest_url }}"{% endif %}>
               <button type="button" class="mls__keyword-clear" aria-label="{{ 'Clear keyword'|t }}" hidden data-mls-clear-keys><span aria-hidden="true">&times;</span></button>
+              {% if suggest_url %}
+                <ul class="mls__suggestions" id="{{ id }}-suggestions" role="listbox" aria-label="{{ 'Suggestions'|t }}" hidden data-mls-suggestions></ul>
+                <span class="visually-hidden" id="{{ id }}-suggest-help">{{ 'Suggestions appear as you type. Use the up and down arrows to choose one.'|t }}</span>
+                <span class="visually-hidden" role="status" aria-live="polite" data-mls-suggest-status></span>
+              {% endif %}
             </div>
           </div>
 

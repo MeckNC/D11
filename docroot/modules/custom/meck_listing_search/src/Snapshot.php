@@ -65,6 +65,17 @@ class Snapshot {
   }
 
   /**
+   * A source's saved items, never building one (for public endpoints).
+   *
+   * @return array[]
+   *   The items; none when no copy has been built yet.
+   */
+  public function peek(string $source): array {
+    $saved = $this->store()->get($source);
+    return is_array($saved) ? array_values((array) ($saved['items'] ?? [])) : [];
+  }
+
+  /**
    * When each source was last built, and whether that worked.
    *
    * @return array<string, array{built: int, ok: bool, message: string, count: int}>

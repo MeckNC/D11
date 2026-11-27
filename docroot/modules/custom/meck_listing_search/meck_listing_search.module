@@ -45,6 +45,7 @@ function meck_listing_search_theme(): array {
         'searched' => FALSE,
         'tone' => 'navy',
         'icons' => FALSE,
+        'suggest_url' => '',
       ],
     ],
   ];
