@@ -1,0 +1,50 @@
+# Staging (and later prod) steps
+
+Steps to run on staging after a deploy. They are not run on the IDE.
+Run each with `--dry-run` first where offered, and check the output.
+
+## Meck Historic Property pages (hl.mecknc.gov landmarks)
+
+Needs PRs #121 (content type, import options) and #122 (hub pages left
+out). The IDE keeps no landmark pages: Meck Historic Property Cards there
+links to hl.mecknc.gov.
+
+1. Add the Meck Historic Property content type (only this config; no full
+   config import):
+
+   ```
+   drush php:script scripts/meck-historic-property-config.php -- --dry-run
+   drush php:script scripts/meck-historic-property-config.php
+   drush cr
+   ```
+
+2. Import hl.mecknc.gov's landmarks as Meck Historic Property pages at
+   `/historic-properties/...` (town and neighborhood hub pages left out):
+
+   ```
+   drush php:script scripts/meck-www-sync.php -- --source=https://hl.mecknc.gov --types=facility:meck_historic_property --path-prefix=/historic-properties --skip-parents --skip-category="Designated Historic Landmarks,Charlotte" --dry-run
+   drush php:script scripts/meck-www-sync.php -- --source=https://hl.mecknc.gov --types=facility:meck_historic_property --path-prefix=/historic-properties --skip-parents --skip-category="Designated Historic Landmarks,Charlotte"
+   ```
+
+   Re-running updates the same pages; nothing is duplicated. With Meck
+   Historic Property Cards 1.0.1 (#124), each imported landmark shows once in
+   the cards, linked to its page here.
+
+3. Enable the cards block if the deploy has not: `drush en meck_historic_property_cards`.
+
+## Meck Facility pages (one per building)
+
+Needs PR #125 (Meck Facility Cards and scripts/meck-facility-pages.php)
+and #122 (`--path-from-title`). Builds one Meck Facility page for each
+building, from the copy Meck Facility Cards shows (copies on several county
+sites become one page). See scripts/meck-facility-pages.php. Staging (and
+later prod) only: the IDE keeps no facility pages, and Meck Facility Cards
+there links to the county sites' copies.
+
+```
+drush en meck_facility_cards
+drush php:script scripts/meck-facility-pages.php -- --dry-run
+drush php:script scripts/meck-facility-pages.php
+drush php:script scripts/meck-facility-listing.php -- --dry-run
+drush php:script scripts/meck-facility-listing.php
+```
