@@ -37,6 +37,7 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
     'show_address' => TRUE,
     'show_tags' => TRUE,
     'include_projects' => FALSE,
+    'include_partners' => FALSE,
   ];
 
   /**
@@ -92,6 +93,7 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
   public function blockForm($form, FormStateInterface $form_state): array {
     $c = static::normalize($this->configuration);
     $this->source->projects = $c['include_projects'];
+    $this->source->partners = $c['include_partners'];
     $form = parent::blockForm($form, $form_state);
     $form['title']['#description'] = $this->t('Optional, for example "Facilities". Leave blank for no heading.');
     $form['source']['#title'] = $this->t('Facilities shown');
@@ -151,7 +153,13 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
       '#default_value' => $c['include_projects'],
       '#description' => $this->t('Facilities whose only categories are Park Project, Greenway Project, Planning Study or Facility Project. They are left out by default: they are plans, not places to visit.'),
     ];
-    $form['filters']['#open'] = (bool) ($c['departments'] || $c['include_projects']);
+    $form['filters']['include_partners'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Include partner sites'),
+      '#default_value' => $c['include_partners'],
+      '#description' => $this->t('Facilities whose only category is Ryan White Part A Subrecipients (partner clinics, not county facilities). They are left out by default: list them with the Location directory and map block instead.'),
+    ];
+    $form['filters']['#open'] = (bool) ($c['departments'] || $c['include_projects'] || $c['include_partners']);
     return $form;
   }
 
@@ -163,6 +171,7 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
     $this->configuration['show_address'] = (bool) $form_state->getValue('show_address');
     $this->configuration['show_tags'] = (bool) $form_state->getValue('show_tags');
     $this->configuration['include_projects'] = (bool) $form_state->getValue(['filters', 'include_projects']);
+    $this->configuration['include_partners'] = (bool) $form_state->getValue(['filters', 'include_partners']);
     $this->configuration = static::normalize($this->configuration) + $this->configuration;
   }
 
@@ -172,6 +181,7 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
   public function build(): array {
     $c = static::normalize($this->configuration);
     $this->source->projects = $c['include_projects'];
+    $this->source->partners = $c['include_partners'];
     $build = parent::build();
     if (isset($build['#markup'])) {
       $build['#markup'] = '<div>' . $this->t('Meck Facility Cards placeholder. No facilities match these settings yet. This message will not show on the published page.') . '</div>';

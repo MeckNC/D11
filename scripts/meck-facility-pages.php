@@ -26,7 +26,8 @@
  * example /facility/valerie-c-woodard-community-resource-center). The page
  * is matched by that address, so re-running updates the same page, even if
  * a different copy is picked later; nothing is duplicated. Hub pages and
- * hl.mecknc.gov's landmarks are left out, as in the cards. Once the pages
+ * hl.mecknc.gov's landmarks and partner sites (the Ryan White clinics) are
+ * left out, as in the cards. Once the pages
  * exist, Meck Facility Cards links to them.
  */
 
@@ -40,7 +41,8 @@ if (!\Drupal::hasService('meck_facility_cards.source')) {
   return;
 }
 $source = \Drupal::service('meck_facility_cards.source');
-$cards = $source->cards([], 0, FALSE, FALSE, [], FALSE, $projects);
+// Partner sites (Ryan White clinics) get no page: Property map lists them.
+$cards = $source->cards([], 0, FALSE, FALSE, [], FALSE, $projects, FALSE);
 
 // The county copy each page is built from, by site.
 $by_site = [];

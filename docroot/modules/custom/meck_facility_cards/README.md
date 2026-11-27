@@ -43,6 +43,10 @@ Prod stores facilities unevenly, so the block cleans them up:
 - **Places, not plans.** Facilities whose only categories are Park Project,
   Greenway Project, Planning Study or Facility Project are left out unless
   **Include projects and studies** is on.
+- **County facilities, not partners.** Facilities whose only category is
+  Ryan White Part A Subrecipients (partner clinics) are left out unless
+  **Include partner sites** is on; list them with the Location directory and
+  map block (Property map) instead.
 
 ## Settings
 
