@@ -3,7 +3,6 @@ langcode: en
 status: true
 dependencies:
   config:
-    - node.type.blog
     - node.type.facility
     - node.type.global
     - node.type.meck_event
@@ -125,7 +124,6 @@ type_settings:
       weight: -1
   entity_types:
     node:
-      - blog
       - facility
       - global
       - meck_event

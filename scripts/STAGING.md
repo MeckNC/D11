@@ -48,3 +48,16 @@ drush php:script scripts/meck-facility-pages.php
 drush php:script scripts/meck-facility-listing.php -- --dry-run
 drush php:script scripts/meck-facility-listing.php
 ```
+
+## Blog turned off
+
+The Blog content type is removed from config/default (it had no content).
+On a site that still has it, remove it without a full config import:
+
+```
+drush php:script scripts/meck-remove-blog.php -- --dry-run
+drush php:script scripts/meck-remove-blog.php
+drush cr
+```
+
+It stops if any Blog content exists or if search config would change.

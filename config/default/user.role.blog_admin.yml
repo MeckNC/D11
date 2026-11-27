@@ -3,10 +3,8 @@ langcode: en
 status: true
 dependencies:
   config:
-    - core.entity_view_display.node.blog.default
     - filter.format.filtered_html
     - filter.format.simple
-    - node.type.blog
     - workflows.workflow.editorial
   module:
     - content_moderation
@@ -45,22 +43,14 @@ permissions:
   - 'administer sitemap settings'
   - 'clone content_moderation_state entity'
   - 'clone node entity'
-  - 'configure all blog node layout overrides'
-  - 'configure editable blog node layout overrides'
-  - 'create blog content'
   - 'create media'
   - 'create url aliases'
-  - 'delete any blog content'
   - 'delete media'
-  - 'delete own blog content'
   - 'delete own files'
-  - 'edit any blog content'
-  - 'edit own blog content'
   - 'edit search api exclude entity'
   - 'import template from section library'
   - 'mark as hidden in editoria11y'
   - 'rebuild node access permissions'
-  - 'revert blog revisions'
   - 'schedule publishing of nodes'
   - 'take_ownership_on_clone content_moderation_state entity'
   - 'take_ownership_on_clone node entity'
@@ -79,7 +69,6 @@ permissions:
   - 'view all media revisions'
   - 'view any moderation dashboard'
   - 'view any unpublished content'
-  - 'view blog revisions'
   - 'view editoria11y checker'
   - 'view latest version'
   - 'view own unpublished content'
