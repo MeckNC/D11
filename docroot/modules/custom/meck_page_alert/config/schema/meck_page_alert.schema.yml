@@ -1,0 +1,16 @@
+block.settings.meck_page_alert:
+  type: block_settings
+  label: 'Meck page alert block'
+  mapping:
+    type:
+      type: string
+      label: Kind
+    heading:
+      type: label
+      label: Heading
+    heading_level:
+      type: string
+      label: 'Heading level'
+    text:
+      type: text_format
+      label: Message

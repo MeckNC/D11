@@ -1,0 +1,12 @@
+services:
+  meck_global_alerts.data:
+    class: Drupal\meck_global_alerts\AlertData
+    arguments:
+      - '@meck_fontawesome.allowed'
+      - '@entity_type.manager'
+      - '@state'
+      - '@http_client'
+      - '@datetime.time'
+      - '@cache_tags.invalidator'
+      - '@logger.factory'
+      - '@request_stack'

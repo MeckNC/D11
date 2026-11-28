@@ -112,6 +112,38 @@ final class ServicesCardsTest extends UnitTestCase {
     $this->assertSame([], ServiceSource::card(['title' => 'X', 'url' => '/x'])['facilities']);
   }
 
+  public function testLocationsAndSharedKeys(): void {
+    // Meck Service Locations, when indexed, replace the old Facility field;
+    // Online is a flag, not a facility link.
+    $card = ServiceSource::card([
+      'title' => 'Medicaid',
+      'url' => 'https://dss.mecknc.gov/medicaid',
+      'facility_titles' => ['Old Facility'],
+      'facility_urls' => ['https://dss.mecknc.gov/old'],
+      'location_keys' => ['online', 'https://dcr.mecknc.gov/ella'],
+      'location_titles' => ['Online', 'Ella B. Scarborough Community Resource Center'],
+      'audience_keys' => ['Seniors', 'seniors', 'Bad key!', 'families'],
+      'category_keys' => ['health-care'],
+    ]);
+    $this->assertSame([['title' => 'Ella B. Scarborough Community Resource Center', 'url' => 'https://dcr.mecknc.gov/ella']], $card['facilities']);
+    $this->assertTrue($card['online']);
+    $this->assertSame(['seniors', 'families'], $card['audience_keys']);
+    $this->assertSame(['health-care'], $card['category_keys']);
+
+    // Lists that do not line up, or none: the old Facility field.
+    $card = ServiceSource::card([
+      'title' => 'T',
+      'url' => '/t',
+      'facility_titles' => ['Old Facility'],
+      'facility_urls' => ['https://dss.mecknc.gov/old'],
+      'location_keys' => ['https://dcr.mecknc.gov/ella'],
+      'location_titles' => [],
+    ]);
+    $this->assertSame('Old Facility', $card['facilities'][0]['title']);
+    $this->assertFalse($card['online']);
+    $this->assertSame([], $card['audience_keys']);
+  }
+
   public function testCardCarriesEveryListingField(): void {
     $card = ServiceSource::card([
       'title' => 'WIC',

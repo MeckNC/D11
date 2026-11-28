@@ -1,0 +1,28 @@
+/* Location checklist on the Meck Service edit form. */
+.msl-widget__list {
+  max-height: 24rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+  overflow-y: auto;
+  border: 1px solid #ccc;
+  border-radius: 0.25rem;
+}
+
+.msl-widget__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid #eee;
+}
+
+.msl-widget__row > .form-item {
+  margin: 0;
+}
+
+.msl-widget__row--online {
+  margin-bottom: 0.5rem;
+  border-bottom: 0;
+  font-weight: 600;
+}

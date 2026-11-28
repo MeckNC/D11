@@ -1,0 +1,6 @@
+services:
+  meck_listing_filter_test.source:
+    class: Drupal\meck_listing_filter_test\TestSource
+    arguments: ['@state']
+    tags:
+      - { name: meck_listing_filter.source }

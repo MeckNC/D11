@@ -35,6 +35,8 @@ settings forms), new or changed.
 - Buttons use the Meck Buttons classes (`meck-button meck-button--solid
   meck-button--{tone}`), not underlined links.
 - Never commit secrets; they live in `/mnt/files/<group>.<env>/secrets.settings.php`.
+- The D11 sites hold no PII or personal data (Stage included), so testing and
+  tooling need no personal-data precautions.
 
 ## Commits and pull requests
 

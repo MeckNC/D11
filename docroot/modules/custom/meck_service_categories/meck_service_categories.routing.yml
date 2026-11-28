@@ -1,0 +1,20 @@
+# Appearance > Meck Service Categories (editable on www, read-only elsewhere).
+meck_service_categories.settings:
+  path: '/admin/appearance/meck-service-categories'
+  defaults:
+    _form: '\Drupal\meck_service_categories\Form\ServiceCategoriesForm'
+    _title: 'Meck Service Categories'
+  requirements:
+    _permission: 'edit meck service categories'
+  options:
+    _admin_route: TRUE
+# Public, anonymous, read-only feed of www's lists (category names and keys,
+# not secret). Other county sites read it; no key or credential.
+meck_service_categories.feed:
+  path: '/meck-service-categories.json'
+  defaults:
+    _controller: '\Drupal\meck_service_categories\Controller\FeedController::feed'
+  methods: [GET]
+  requirements:
+    # Open on purpose: anonymous child sites read it.
+    _access: 'TRUE'

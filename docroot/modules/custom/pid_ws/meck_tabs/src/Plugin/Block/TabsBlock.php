@@ -470,7 +470,7 @@ final class TabsBlock extends BlockBase implements ContainerFactoryPluginInterfa
       }
     }
     if ($used < TabsData::MIN_TABS) {
-      $form_state->setError($form['tabs'][$used]['label'], $this->t('Add at least @min tabs (a label and content for each).', ['@min' => TabsData::MIN_TABS]));
+      $form_state->setError($form['tabs'][$used]['label'], $this->t('Add at least one tab (a label and content).'));
     }
     $default = (int) $form_state->getValue(['display', 'default_tab']);
     if (($rows[$default]['label'] ?? '') === '') {

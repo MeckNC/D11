@@ -1,0 +1,40 @@
+<?php
+
+/**
+ * @file
+ * Meck Property Page: the park and historic property header and sidebar.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_theme().
+ */
+function meck_property_page_theme(): array {
+  return [
+    'meck_property_header' => [
+      'variables' => [
+        'title' => '',
+        'image' => NULL,
+        'icons' => [],
+        'tag' => '',
+        'summary' => '',
+        'address' => [],
+        'directions' => '',
+        'hours' => '',
+        'buttons' => [],
+        'alert' => NULL,
+        'heading_level' => 'h1',
+      ],
+    ],
+    'meck_property_details' => [
+      'variables' => [
+        'kind' => '',
+        'heading' => '',
+        'amenities' => [],
+        'rows' => [],
+        'shown' => 10,
+      ],
+    ],
+  ];
+}

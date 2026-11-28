@@ -1,0 +1,23 @@
+langcode: en
+status: true
+dependencies: {  }
+name: 'Global alert'
+format: meck_alert
+weight: 20
+roles: {  }
+filters:
+  filter_html:
+    id: filter_html
+    provider: filter
+    status: true
+    weight: -10
+    settings:
+      allowed_html: '<br> <p> <a href hreflang title data-entity-type data-entity-uuid data-entity-substitution> <strong> <em>'
+      filter_html_help: false
+      filter_html_nofollow: false
+  filter_htmlcorrector:
+    id: filter_htmlcorrector
+    provider: filter
+    status: true
+    weight: 10
+    settings: {  }

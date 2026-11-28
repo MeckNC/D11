@@ -126,6 +126,17 @@
   border-bottom: 1px solid var(--mt-rule);
 }
 
+/* One tab: no tab bar; only its View all link, on the right, no rule. */
+.meck-tabs--single .meck-tabs__bar {
+  justify-content: flex-end;
+  margin-bottom: 1rem;
+  border-bottom: 0;
+}
+
+.meck-tabs--single .meck-tabs__bar:not(:has(.meck-tabs__more)) {
+  display: none;
+}
+
 .meck-tabs__tablist {
   display: flex;
   flex-wrap: wrap;

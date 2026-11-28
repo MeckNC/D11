@@ -1,0 +1,176 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\Tests\meck_global_alerts\Kernel;
+
+use Drupal\KernelTests\KernelTestBase;
+use Drupal\meck_global_alerts\AlertAccessControlHandler;
+use Drupal\meck_global_alerts\AlertData;
+use Drupal\meck_global_alerts\Controller\AlertController;
+use Drupal\meck_global_alerts\Entity\GlobalAlert;
+use Drupal\Tests\user\Traits\UserCreationTrait;
+use GuzzleHttp\Client;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Psr7\Response;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+
+/**
+ * Alerts on www, the feed, page top, and the copy on other sites.
+ */
+#[Group('meck_global_alerts')]
+#[RunTestsInSeparateProcesses]
+class GlobalAlertsTest extends KernelTestBase {
+
+  use UserCreationTrait;
+
+  /**
+   * {@inheritdoc}
+   */
+  protected static $modules = [
+    'system',
+    'user',
+    'filter',
+    'text',
+    'link',
+    'options',
+    'meck_fontawesome',
+    'meck_global_alerts',
+  ];
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function setUp(): void {
+    parent::setUp();
+    $this->installEntitySchema('user');
+    $this->installEntitySchema('meck_global_alert');
+    $this->installConfig(['filter', 'meck_global_alerts']);
+  }
+
+  /**
+   * Creates an alert.
+   */
+  protected function alert(array $values): GlobalAlert {
+    $alert = GlobalAlert::create($values + [
+      'label' => 'Test',
+      'tone' => 'blue',
+      'status' => TRUE,
+      'text' => [
+        'value' => '<p>Offices closed. <a href="/news/closure">Read the story</a> <script>x</script></p>',
+        'format' => 'meck_alert',
+      ],
+    ]);
+    $alert->save();
+    return $alert;
+  }
+
+  /**
+   * On www: order, times, feed, duplicate and switch, access.
+   */
+  public function testWww(): void {
+    $this->setSetting('meck_fontawesome_role', 'source');
+    $now = \Drupal::time()->getCurrentTime();
+    $blue = $this->alert(['label' => 'Blue']);
+    $red = $this->alert(['label' => 'Red', 'tone' => 'red', 'heading' => 'Closure']);
+    $this->alert(['label' => 'Later', 'tone' => 'yellow', 'start' => $now + 600]);
+    $this->alert(['label' => 'Ended', 'tone' => 'green', 'end' => $now - 60]);
+    $this->alert(['label' => 'Off', 'status' => FALSE]);
+    $data = $this->container->get('meck_global_alerts.data');
+    $showing = $data->showing($now);
+    $this->assertSame([$red->uuid(), $blue->uuid()], array_column($showing, 'id'));
+    $this->assertFalse($showing[0]['dismissible']);
+    $this->assertTrue($showing[1]['dismissible']);
+    $this->assertStringContainsString('<a href="http://localhost/news/closure">Read the story</a>', $showing[0]['text']);
+    $this->assertStringNotContainsString('script', $showing[0]['text']);
+    $this->assertSame('solid:triangle-exclamation', $showing[0]['icon']);
+    $this->assertSame(600, $data->secondsToNextChange($now));
+
+    $response = AlertController::create($this->container)->feed();
+    $body = json_decode((string) $response->getContent(), TRUE);
+    $this->assertSame(AlertData::FORMAT, $body['format']);
+    $this->assertCount(2, $body['alerts']);
+    $this->assertSame('*', $response->headers->get('Access-Control-Allow-Origin'));
+    $this->assertLessThanOrEqual(60, $response->getMaxAge());
+
+    $controller = AlertController::create($this->container);
+    $controller->duplicate($red);
+    $copies = $this->container->get('entity_type.manager')->getStorage('meck_global_alert')->loadByProperties(['label' => 'Copy of Red']);
+    $copy = reset($copies);
+    $this->assertFalse((bool) $copy->get('status')->value);
+    $this->assertNotSame($red->uuid(), $copy->uuid());
+    $controller->toggle($red);
+    $this->assertSame([$blue->uuid()], array_column($data->showing($now), 'id'));
+
+    $team = $this->createUser(['post global alerts']);
+    $other = $this->createUser(['access content']);
+    $this->assertTrue(AlertAccessControlHandler::writeAccess($team)->isAllowed());
+    $this->assertFalse(AlertAccessControlHandler::writeAccess($other)->isAllowed());
+
+    $page_top = [];
+    meck_global_alerts_page_top($page_top);
+    $html = (string) $this->container->get('renderer')->renderInIsolation($page_top);
+    $this->assertStringContainsString('data-mga-feed="/meck-global-alerts.json"', $html);
+    $this->assertStringContainsString('mga__alert--blue', $html);
+    $this->assertStringContainsString('data-mga-close', $html);
+  }
+
+  /**
+   * Another site: never writes alerts; keeps a copy of www's feed.
+   */
+  public function testOtherSite(): void {
+    $this->setSetting('meck_fontawesome_role', 'subscriber');
+    $this->setSetting('meck_fontawesome_source_url', 'https://www.example.gov');
+    $team = $this->createUser(['post global alerts']);
+    $this->assertFalse(AlertAccessControlHandler::writeAccess($team)->isAllowed());
+    $feed = json_encode([
+      'format' => AlertData::FORMAT,
+      'alerts' => [
+        [
+          'id' => '0b1c1a3e-5a6b-4c7d-8e9f-0a1b2c3d4e5f',
+          'tone' => 'red',
+          'icon' => 'solid:triangle-exclamation',
+          'heading' => 'Closure',
+          'text' => '<p>Closed. <a href="javascript:alert(1)">bad</a> <a href="https://www.example.gov/news/x">story</a></p>',
+          'button' => ['title' => 'Read more', 'url' => 'javascript:x'],
+          'version' => 5,
+        ],
+      ],
+    ]);
+    $mock = new MockHandler([
+      new Response(200, ['Content-Type' => 'application/json'], $feed),
+      new Response(500, [], ''),
+    ]);
+    $this->container->set('http_client', new Client(['handler' => HandlerStack::create($mock)]));
+    $this->container->set('meck_global_alerts.data', NULL);
+    $data = $this->container->get('meck_global_alerts.data');
+    $this->assertSame('https://www.example.gov/meck-global-alerts.json', $data->feedUrl());
+    $this->assertTrue($data->refreshCopy());
+    $alerts = $data->current();
+    $this->assertCount(1, $alerts);
+    $this->assertStringNotContainsString('javascript', $alerts[0]['text']);
+    $this->assertStringContainsString('<a href="https://www.example.gov/news/x">story</a>', $alerts[0]['text']);
+    $this->assertNull($alerts[0]['button']);
+    $this->assertFalse($alerts[0]['dismissible']);
+    // Www down: the copy stays.
+    $this->assertFalse($data->refreshCopy());
+    $this->assertCount(1, $data->current());
+  }
+
+  /**
+   * The add form: color, icon picker, message limited to the alert format.
+   */
+  public function testForm(): void {
+    $this->installConfig(['system']);
+    $this->setSetting('meck_fontawesome_role', 'source');
+    $this->setCurrentUser($this->createUser(['post global alerts']));
+    $form = $this->container->get('entity.form_builder')->getForm(GlobalAlert::create([]), 'add');
+    $this->assertSame('meck_fa_icon_picker', $form['icon_picker']['#type']);
+    $this->assertSame(['meck_alert'], $form['text']['widget'][0]['#allowed_formats']);
+    $this->assertArrayHasKey('red', $form['tone']['widget']['#options']);
+    $this->assertArrayHasKey('button', $form);
+  }
+
+}

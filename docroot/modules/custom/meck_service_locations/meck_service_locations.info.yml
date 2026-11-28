@@ -1,0 +1,10 @@
+name: 'Meck Service Locations'
+type: module
+description: 'Where a service is offered: Online and/or any county facility (one per building, from the shared facility list), each with an optional short note ("Tuesdays only"). A checklist on the Meck Service edit form and a "Where to go" list on the page.'
+core_version_requirement: ^10.3 || ^11
+package: 'Mecklenburg Components'
+version: '1.0.0'
+dependencies:
+  - drupal:field
+  - drupal:node
+  - meck_listing_filter:meck_listing_filter

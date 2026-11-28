@@ -12,7 +12,18 @@ GitHub Actions workflow `.github/workflows/deploy-meo-stage.yml`: on GitHub,
    Stage environment), five at a time.
 
 It never runs `drush cim`, never touches search config or indexes and never
-copies databases. Set up once in GitHub (Settings > Secrets and variables >
+copies databases.
+
+**Turn on modules** (a tick box on the run form, off by default): also runs
+`drush en -y` on each site with that site's list from
+`scripts/meck-modules.yml` (every site gets the shared modules; parkandrec
+also gets Meck Park; hl gets the property page; sites other than parkandrec
+and hl get service locations). It only adds modules,
+never turns any off, and the run summary lists what to do next on each site.
+To see a site's list without deploying:
+`python3 scripts/meck_modules.py parkandrec.mecknc.gov --explain`. To change
+which sites get what, edit `scripts/meck-modules.yml` and check it with
+`python3 scripts/meck_modules.py --check`. Set up once in GitHub (Settings > Secrets and variables >
 Actions): secrets `MEO_ACQUIA_API_KEY`, `MEO_ACQUIA_API_SECRET` and
 `MEO_SSH_PRIVATE_KEY`, and variable `MEO_KNOWN_HOSTS` (host keys confirmed
 by Acquia). Details at the top of the file. Confirm the environment alias
@@ -79,6 +90,22 @@ drush php:script scripts/meck-facility-listing.php -- --dry-run
 drush php:script scripts/meck-facility-listing.php
 ```
 
+### Archive the old copies (department sites)
+
+Once the www pages exist and are in the search index, run on each
+department site (not www), with Meck Facility Cards 1.0.3:
+
+```
+drush php:script scripts/meck-facility-archive.php
+drush php:script scripts/meck-facility-archive.php -- --apply
+```
+
+The first run only lists this site's Facility pages for buildings that now
+have a www /facility/ page. With `--apply` each moves to Archived
+(unpublished, revisions kept, restorable); nothing is deleted, no redirect is
+made (old addresses show "page not found"), and the workflow's Archived
+emails for them are not sent.
+
 ## Blog turned off
 
 The Blog content type and the Blog Admin and Blog Contributor roles are
@@ -92,3 +119,99 @@ drush cr
 ```
 
 It stops if any Blog content exists or if search config would change.
+
+## Listing filters, parks and shared service lists
+
+See `docs/search-and-content-plan.md`. Turn modules on with the workflow's
+**Turn on modules** option (or `drush en` by hand, never `drush cim`), in
+this order. Nothing here changes search config.
+
+1. **Every site:** `drush en meck_listing_filter meck_service_categories -y`.
+   Appearance > Meck Listing Filter shows the refresh schedule; the first
+   cron run builds each list. `drush meck-listing-filter:refresh` builds
+   them now.
+2. **www:** in Appearance > Meck Service Categories, check the Categories
+   and Audiences, add the Departments (run
+   `drush php:script scripts/meck-service-terms-report.php -- --departments`
+   on each site and paste the lists into "Add several at once"), then
+   **Save and share with every site**.
+3. **Every other site:** Appearance > Meck Service Categories > **Load now**,
+   and set **This site** (the department new services start with).
+4. **Term mapping (each site):**
+   `drush php:script scripts/meck-service-terms-report.php > terms.csv`.
+   Combine the sheets, review `new_key`, then
+   `drush php:script scripts/meck-service-taxonomy.php -- --mapping=terms.csv`
+   (dry run) and again with `--apply`.
+5. **Service locations (sites with services):**
+   `drush en meck_service_locations -y`, then
+   `drush php:script scripts/meck-service-locations-migrate.php` (dry run)
+   and again with `-- --apply` to copy the old Facility links.
+6. **parkandrec only:** `drush en meck_park -y` (adds Meck Park, the
+   Amenities and Park regions lists with icons, and the Figma Park Details
+   layout; it turns on Meck Property Page with it for the header and details
+   blocks). Make
+   a Park Search page with the **Meck Listing Filter** block (Parks, Green
+   tone) and put the **Meck Listing Explorer** block on the parks homepage
+   (Filter page: that page's path). Park admins edit the Contact Us section
+   shown on every park page in Content > Park contact (permission "Edit the
+   park contact section").
+   **Park pages:** parkandrec has no park pages yet. `scripts/meck-park-import.php`
+   makes one Draft Meck Park for each of the 159 parks with facilities on the
+   Park and Rec park map (`scripts/data/park-regions.csv`, from
+   MCPR-Park-Map-WEB.pdf in the DAM), filled from the county GIS Park
+   Locations layer (Jeff Adams Tennis Center and Southview are left out: they
+   become their own pages): title (the longer name where the two differ),
+   region, park type (Neighborhood, Community, Regional, Town Park),
+   address, map location, hours, a "Make a Reservation" button where the
+   layer marks reservable facilities, and amenities from the layer's flags
+   (the 42 approved amenities; rules in `Drupal\meck_park\ParkImport`).
+   Photos are left for editors (DAM). On parkandrec:
+   `drush php:script scripts/meck-park-import.php` (lists every page), then
+   again with `-- --apply`. Re-running only fills empty fields and adds
+   missing amenities. From GitHub: Deploy to MEO Stage with **Park import**
+   set to "list only", read the run summary, then "apply".
+7. **hl only:** `drush en meck_property_page -y`, then re-run
+   `drush php:script scripts/meck-historic-property-config.php` (Historic
+   area becomes Region; pages get the property header and sidebar). Make a
+   Historic Property Search page with the Meck Listing Filter block.
+8. **Popular lists:** use the GA4 property and key already saved for the
+   Hero search. Re-rank in Appearance > Meck Listing Filter > Popular lists.
+
+9. **Index fields (approved for Stage first; production after testing):**
+   after steps 4 and 5, add the shared category and audience keys and the
+   service locations to the content index, so services from every county
+   site can be filtered by them:
+
+   ```
+   drush php:script scripts/meck-service-index-fields.php
+   drush php:script scripts/meck-service-index-fields.php -- --apply
+   drush sapi-i content
+   ```
+
+   The first run only lists the four fields (meck_category_key,
+   meck_audience_key, meck_location_key, meck_location_title) and skips any
+   whose source is not on the site yet. With `--apply` it adds them (plain
+   strings: no Solr schema or server change) and queues this site's services
+   to re-index. On production it also needs `--production`. Run it on each
+   site whose services should be filterable.
+
+## Global content (shared blocks and redirects)
+
+1. Every site: `drush en meck_global_content -y` (needs Redirect, already on).
+2. www: Appearance > Meck Global Content: tick the shared blocks (for
+   example County Subscriptions) and add redirects such as
+   `/privacy => https://www.mecknc.gov/privacy`.
+3. Other sites copy them on every deploy (`drush meck-global:sync` in the
+   workflow) or with admin toolbar > Run cron > Global content sync. There
+   is no scheduled run.
+
+## Alerts
+
+1. Every site: `drush en meck_global_alerts meck_page_alert -y`.
+2. www only: the global alert team is www's administrators (the
+   administrator role already has every permission, including **Post global
+   alerts**; give it to no other role). They work in Content > Global
+   alerts.
+3. Every site shows the alerts strip at the top of each page; nothing to
+   place. Department editors add in-page notices with the **Meck page
+   alert** block.

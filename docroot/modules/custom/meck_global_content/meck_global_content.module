@@ -1,0 +1,30 @@
+<?php
+
+/**
+ * @file
+ * Meck Global Content: shared blocks are read-only away from www.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Form\FormStateInterface;
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for block_content_form.
+ *
+ * A block copied from www cannot be changed here (the next sync would undo
+ * it): say so and take away Save and Delete.
+ */
+function meck_global_content_form_block_content_form_alter(array &$form, FormStateInterface $form_state): void {
+  $block = $form_state->getFormObject()->getEntity();
+  $global = \Drupal::service('meck_global_content.sync');
+  if ($block->isNew() || $global->isSource() || !$global->isShared($block->uuid())) {
+    return;
+  }
+  \Drupal::messenger()->addWarning(t('This block is shared by every county site and managed on @host. Change it there; it is copied here at the next deploy or Global content sync.', ['@host' => $global->sourceHost()]));
+  foreach (['submit', 'delete'] as $action) {
+    if (isset($form['actions'][$action])) {
+      $form['actions'][$action]['#access'] = FALSE;
+    }
+  }
+}

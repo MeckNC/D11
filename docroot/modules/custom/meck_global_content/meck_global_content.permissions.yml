@@ -1,0 +1,4 @@
+administer meck global content:
+  title: 'Administer Meck Global Content'
+  description: 'Choose the shared blocks and redirects (on www), and run Global content sync on any site.'
+  restrict access: true

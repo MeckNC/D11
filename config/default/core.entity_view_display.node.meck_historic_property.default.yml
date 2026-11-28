@@ -28,6 +28,7 @@ dependencies:
     - layout_builder
     - layout_builder_restrictions
     - meck_layouts
+    - meck_property_page
     - options
     - text
     - user
@@ -37,42 +38,44 @@ third_party_settings:
     allow_custom: true
     sections:
       -
-        layout_id: meck_full_width
-        layout_settings:
-          label: ''
-          context_mapping: {  }
-          bg_color: county_2020/purple
-          spacing_outer: remove
-          spacing_inner: md
-        components:
-          19227a31-a090-4f1a-a2dc-63ac7e9c8a9a:
-            uuid: 19227a31-a090-4f1a-a2dc-63ac7e9c8a9a
-            region: column_one
-            configuration:
-              id: meck_layouts_page_title
-              label: 'Meck page title (H1)'
-              label_display: '0'
-              provider: meck_layouts
-              context_mapping:
-                entity: layout_builder.entity
-            weight: 1
-            additional: {  }
-        third_party_settings: {  }
-      -
         layout_id: meck_one_column
         layout_settings:
-          label: ''
+          label: 'Property header'
           context_mapping: {  }
           bg_color: ''
           spacing_outer: md
           spacing_inner: remove
         components:
-          7e7ec44b-5913-4dd2-a64e-dae4ee2bccbe:
-            uuid: 7e7ec44b-5913-4dd2-a64e-dae4ee2bccbe
+          6c1d8a3e-2b4f-4e7a-9c10-7e2a1d0b3f01:
+            uuid: 6c1d8a3e-2b4f-4e7a-9c10-7e2a1d0b3f01
+            region: column_one
+            configuration:
+              id: meck_property_header
+              label: 'Meck property header'
+              label_display: '0'
+              provider: meck_property_page
+              context_mapping:
+                entity: layout_builder.entity
+            weight: 0
+            additional: {  }
+        third_party_settings: {  }
+      -
+        layout_id: meck_two_column
+        layout_settings:
+          label: 'About and property details'
+          context_mapping: {  }
+          bg_color: ''
+          spacing_outer: md
+          spacing_inner: remove
+          columns: 67/33
+          gap: lg
+        components:
+          6c1d8a3e-2b4f-4e7a-9c10-7e2a1d0b3f02:
+            uuid: 6c1d8a3e-2b4f-4e7a-9c10-7e2a1d0b3f02
             region: column_one
             configuration:
               id: 'field_block:node:meck_historic_property:field_details'
-              label: Details
+              label: About
               label_display: '0'
               provider: layout_builder
               context_mapping:
@@ -83,198 +86,19 @@ third_party_settings:
                 label: hidden
                 settings: {  }
                 third_party_settings: {  }
-            weight: 2
+            weight: 0
             additional: {  }
-          4711fd32-11f2-4c7f-aca3-56835be96bb6:
-            uuid: 4711fd32-11f2-4c7f-aca3-56835be96bb6
-            region: column_one
+          6c1d8a3e-2b4f-4e7a-9c10-7e2a1d0b3f03:
+            uuid: 6c1d8a3e-2b4f-4e7a-9c10-7e2a1d0b3f03
+            region: column_two
             configuration:
-              id: 'field_block:node:meck_historic_property:field_location'
-              label: Location
+              id: meck_property_details
+              label: 'Meck property details'
               label_display: '0'
-              provider: layout_builder
+              provider: meck_property_page
               context_mapping:
                 entity: layout_builder.entity
-                view_mode: view_mode
-              formatter:
-                type: string
-                label: hidden
-                settings:
-                  link_to_entity: false
-                third_party_settings: {  }
-            weight: 3
-            additional: {  }
-          b1be4c54-4f03-4656-8236-c5d8483b666d:
-            uuid: b1be4c54-4f03-4656-8236-c5d8483b666d
-            region: column_one
-            configuration:
-              id: 'field_block:node:meck_historic_property:field_address'
-              label: Address
-              label_display: '0'
-              provider: layout_builder
-              context_mapping:
-                entity: layout_builder.entity
-                view_mode: view_mode
-              formatter:
-                type: address_default
-                label: hidden
-                settings: {  }
-                third_party_settings: {  }
-            weight: 4
-            additional: {  }
-          19bae4c7-ce47-4900-8227-399c895db162:
-            uuid: 19bae4c7-ce47-4900-8227-399c895db162
-            region: column_one
-            configuration:
-              id: 'field_block:node:meck_historic_property:field_historic_area'
-              label: 'Area'
-              label_display: '0'
-              provider: layout_builder
-              context_mapping:
-                entity: layout_builder.entity
-                view_mode: view_mode
-              formatter:
-                type: entity_reference_label
-                label: inline
-                settings:
-                  link: false
-                third_party_settings: {  }
-            weight: 5
-            additional: {  }
-          f9176b7c-6f61-4dad-ba4f-be6910a589fc:
-            uuid: f9176b7c-6f61-4dad-ba4f-be6910a589fc
-            region: column_one
-            configuration:
-              id: 'field_block:node:meck_historic_property:field_historic_property_type'
-              label: 'Property type'
-              label_display: '0'
-              provider: layout_builder
-              context_mapping:
-                entity: layout_builder.entity
-                view_mode: view_mode
-              formatter:
-                type: entity_reference_label
-                label: inline
-                settings:
-                  link: false
-                third_party_settings: {  }
-            weight: 6
-            additional: {  }
-          15313d15-36fa-45e9-a8fc-1173b75a1a4e:
-            uuid: 15313d15-36fa-45e9-a8fc-1173b75a1a4e
-            region: column_one
-            configuration:
-              id: 'field_block:node:meck_historic_property:field_designation_status'
-              label: 'Designation'
-              label_display: '0'
-              provider: layout_builder
-              context_mapping:
-                entity: layout_builder.entity
-                view_mode: view_mode
-              formatter:
-                type: list_default
-                label: inline
-                settings: {  }
-                third_party_settings: {  }
-            weight: 7
-            additional: {  }
-          1e57644b-42b3-4a91-8576-6f2b96d6c7a0:
-            uuid: 1e57644b-42b3-4a91-8576-6f2b96d6c7a0
-            region: column_one
-            configuration:
-              id: 'field_block:node:meck_historic_property:field_designation_date'
-              label: 'Designation date'
-              label_display: '0'
-              provider: layout_builder
-              context_mapping:
-                entity: layout_builder.entity
-                view_mode: view_mode
-              formatter:
-                type: datetime_default
-                label: inline
-                settings:
-                  timezone_override: ''
-                  format_type: standard_date_format
-                third_party_settings: {  }
-            weight: 8
-            additional: {  }
-          29211866-2c78-4da8-a3e8-77584e91c9fc:
-            uuid: 29211866-2c78-4da8-a3e8-77584e91c9fc
-            region: column_one
-            configuration:
-              id: 'field_block:node:meck_historic_property:field_year_built'
-              label: 'Year built'
-              label_display: '0'
-              provider: layout_builder
-              context_mapping:
-                entity: layout_builder.entity
-                view_mode: view_mode
-              formatter:
-                type: string
-                label: inline
-                settings:
-                  link_to_entity: false
-                third_party_settings: {  }
-            weight: 9
-            additional: {  }
-          a503031c-3a12-4149-9959-479b2ac05467:
-            uuid: a503031c-3a12-4149-9959-479b2ac05467
-            region: column_one
-            configuration:
-              id: 'field_block:node:meck_historic_property:field_architect'
-              label: 'Architect or builder'
-              label_display: '0'
-              provider: layout_builder
-              context_mapping:
-                entity: layout_builder.entity
-                view_mode: view_mode
-              formatter:
-                type: string
-                label: inline
-                settings:
-                  link_to_entity: false
-                third_party_settings: {  }
-            weight: 10
-            additional: {  }
-          7633f3bf-6d24-4907-a352-a1f90c258fda:
-            uuid: 7633f3bf-6d24-4907-a352-a1f90c258fda
-            region: column_one
-            configuration:
-              id: 'field_block:node:meck_historic_property:field_architectural_style'
-              label: 'Architectural style'
-              label_display: '0'
-              provider: layout_builder
-              context_mapping:
-                entity: layout_builder.entity
-                view_mode: view_mode
-              formatter:
-                type: string
-                label: inline
-                settings:
-                  link_to_entity: false
-                third_party_settings: {  }
-            weight: 11
-            additional: {  }
-          bcf1a166-df9c-417b-b95c-50d5dfb7dbc1:
-            uuid: bcf1a166-df9c-417b-b95c-50d5dfb7dbc1
-            region: column_one
-            configuration:
-              id: 'field_block:node:meck_historic_property:field_open_to_public'
-              label: 'Open to the public'
-              label_display: '0'
-              provider: layout_builder
-              context_mapping:
-                entity: layout_builder.entity
-                view_mode: view_mode
-              formatter:
-                type: boolean
-                label: inline
-                settings:
-                  format: custom
-                  format_custom_false: 'No, private property'
-                  format_custom_true: 'Yes'
-                third_party_settings: {  }
-            weight: 12
+            weight: 0
             additional: {  }
         third_party_settings: {  }
   layout_builder_restrictions:

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+
+- Cards read the shared category and audience keys and Meck Service Locations from the index (fields added by scripts/meck-service-index-fields.php): facility links come from the locations when indexed (else the old Facility field), plus an Online flag and the keys. Nothing changes until those index fields exist.
+
 ## 1.3.0
 
 - Template: optional card tags (pills above the title) and details (lines

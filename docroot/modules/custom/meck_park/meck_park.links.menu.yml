@@ -1,0 +1,6 @@
+meck_park.contact:
+  title: 'Park contact'
+  description: 'The Contact Us section shown on every park page.'
+  route_name: meck_park.contact
+  parent: system.admin_content
+  weight: 20

@@ -1,0 +1,10 @@
+# The shared lists live in State (not configuration), as Meck Tabs and Meck
+# Font Awesome keep theirs, so a config import never changes them. Only this
+# site's own default department is configuration.
+meck_service_categories.site:
+  type: config_object
+  label: 'This site (Meck Service Categories)'
+  mapping:
+    department:
+      type: string
+      label: 'Department key new services start with'

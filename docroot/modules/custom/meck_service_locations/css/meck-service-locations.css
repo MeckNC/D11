@@ -1,0 +1,23 @@
+/* "Where to go" on service pages. */
+.msl-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.msl-list > li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin: 0 0 0.75rem;
+  padding: 0 0 0.75rem;
+  border-bottom: 1px solid var(--meck-county-2027-county-blue-light-6, #A9B2C9);
+}
+
+.msl-list__name {
+  font-weight: 700;
+}
+
+.msl-list__note {
+  font-style: italic;
+}

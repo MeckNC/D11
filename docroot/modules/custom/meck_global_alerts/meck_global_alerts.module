@@ -1,0 +1,66 @@
+<?php
+
+/**
+ * @file
+ * Meck Global Alerts: alerts across the top of every page on every site.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Render\Markup;
+use Drupal\meck_global_alerts\AlertData;
+
+/**
+ * Implements hook_page_top().
+ *
+ * The alerts strip goes above everything (full width, before the header) on
+ * every public page. It is always in the page, empty and hidden when no
+ * alert is showing; as the page loads the browser asks www for the alerts
+ * showing now, so switching one on or off on www shows or hides it on every
+ * site within about a minute.
+ */
+function meck_global_alerts_page_top(array &$page_top): void {
+  if (\Drupal::service('router.admin_context')->isAdminRoute()) {
+    return;
+  }
+  $data = \Drupal::service('meck_global_alerts.data');
+  $now = \Drupal::time()->getCurrentTime();
+  $alerts = [];
+  foreach ($data->current() as $alert) {
+    $alert['icon_markup'] = $alert['icon_html'] !== '' ? Markup::create($alert['icon_html']) : NULL;
+    $alert['text_markup'] = Markup::create($alert['text']);
+    $alerts[] = $alert;
+  }
+  $max_age = $data->isSource() ? min(3600, $data->secondsToNextChange($now)) : 3600;
+  $page_top['meck_global_alerts'] = [
+    '#theme' => 'meck_global_alerts',
+    '#alerts' => $alerts,
+    '#feed' => $data->feedUrl(),
+    '#attached' => ['library' => ['meck_global_alerts/alerts']],
+    '#cache' => [
+      'tags' => [AlertData::CACHE_TAG, AlertData::COPY_TAG, 'config:meck_fontawesome.settings'],
+      'max-age' => max(60, $max_age),
+    ],
+  ];
+}
+
+/**
+ * Implements hook_cron().
+ *
+ * Away from www, keeps this site's copy of the alerts showing now, for
+ * visitors without JavaScript. Pages still check www as they load.
+ */
+function meck_global_alerts_cron(): void {
+  \Drupal::service('meck_global_alerts.data')->refreshCopy();
+}
+
+/**
+ * Implements hook_theme().
+ */
+function meck_global_alerts_theme(): array {
+  return [
+    'meck_global_alerts' => [
+      'variables' => ['alerts' => [], 'feed' => ''],
+    ],
+  ];
+}

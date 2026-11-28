@@ -54,15 +54,20 @@ class Catalog {
       return $this->index = $hit->data;
     }
     $data = is_file($file) ? json_decode((string) file_get_contents($file), TRUE) : NULL;
-    $index = ['edition' => 'none', 'version' => '', 'styles' => [], 'icons' => []];
+    $index = ['edition' => 'none', 'version' => '', 'styles' => [], 'icons' => [], 'county' => []];
     if (is_array($data)) {
       $index['edition'] = (string) ($data['edition'] ?? 'free');
       $index['version'] = (string) ($data['version'] ?? '');
+      $index['county'] = array_values(array_filter((array) ($data['county'] ?? []), 'is_string'));
       foreach ((array) ($data['styles'] ?? []) as $key => $style) {
         if (is_array($style) && is_file($this->path('webfonts/' . ($style['file'] ?? '-')))) {
           $index['styles'][(string) $key] = [
             'label' => (string) ($style['label'] ?? $key),
             'duotone' => !empty($style['duotone']),
+            // How the secondary layer is drawn: 'ss01' (Font Awesome 7, the
+            // same character in stylistic set 1) or 'liga' (Font Awesome 6,
+            // the character twice).
+            'layer' => ($style['layer'] ?? '') === 'ss01' ? 'ss01' : 'liga',
             'count' => (int) ($style['count'] ?? 0),
           ];
         }
@@ -93,7 +98,20 @@ class Catalog {
   }
 
   /**
-   * Shipped styles: key => [label, duotone, count].
+   * The county's own icons, built from its Font Awesome Kit.
+   *
+   * Every site may use them whatever the allowed list says.
+   *
+   * @return string[]
+   *   Icon names that are in the shipped files.
+   */
+  public function county(): array {
+    $index = $this->index();
+    return array_values(array_filter($index['county'], fn(string $name): bool => isset($index['icons'][$name])));
+  }
+
+  /**
+   * Shipped styles: key => [label, duotone, layer, count].
    */
   public function styles(): array {
     return $this->index()['styles'];

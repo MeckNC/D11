@@ -1,0 +1,204 @@
+name,region,map_number,parkland_only
+Abersham Park,North,1,
+Allen Hills Park,North,2,
+Auten Nature Preserve,North,3,yes
+Back Creek Park,North,4,yes
+Bailey Road Park,North,5,yes
+Blythe Landing Park,North,6,
+Briarwood Park,North,7,
+Buckeye Cove Nature Preserve,North,8,
+Buckthorn Park,North,9,yes
+Caldwell Park,North,10,yes
+Charles and Ida Graham Park,North,11,yes
+Clarks Creek Park and Nature Preserve,North,12,
+Cook Park,North,13,yes
+Coulwood Park,North,14,
+Cowans Ford Wildlife Refuge,North,15,
+David B. Waymer Park and Aeromodeller Park,North,16,
+Delta Creek Park,North,17,
+Derita Park,North,18,
+Devonshire Park,North,19,
+Eagles Landing Park,North,20,
+East Region Gap Park,North,21,yes
+Eastfield Park,North,22,yes
+Eastway Park,North,23,
+Eva B. Barber Park,North,24,
+Ferrelltown Park and Nature Preserve,North,25,yes
+Firestone Park,North,26,
+Forest Pawtuckett Park,North,27,
+Fred Alexander Park,North,28,
+Friendship Sportsplex,North,29,
+Gar Creek Nature Preserve,North,30,yes
+Greene Street Park,North,31,yes
+Haymarket Nature Preserve,North,32,yes
+Hidden Valley Park,North,33,yes
+Hornets Nest Park,North,34,
+Howie Acres Park,North,35,
+Huntersville Athletic Park,North,36,
+IBM Drive Park,North,37,yes
+Jetton Park,North,38,
+Kirk Farm Fields Park,North,39,
+Latta Nature Preserve,North,40,
+Mallard Creek Park,North,41,
+Marmac Road Park,North,42,yes
+McDowell Creek Park,North,43,yes
+McIlwaine Park,North,44,yes
+Melody Park,North,45,yes
+Nevin Park,North,46,
+Newell Park,North,47,
+North Mecklenburg Park,North,48,
+Northlake Park,North,49,yes
+Oak Hills Park,North,50,
+Oehler Nature Preserve,North,51,yes
+Possum Walk Nature Preserve,North,52,yes
+R.C. Bradford Park,North,53,
+Ramsey Creek Park,North,54,
+Reedy Creek Park and Nature Preserve,North,55,
+Ribbonwalk Nature Preserve,North,56,
+Richard Barry Memorial Park,North,57,
+Riverside Drive Park,North,58,yes
+Robbins Park,North,59,
+Robert L. Smith Park,North,60,
+Rocky River Bluff Nature Preserve,North,61,yes
+Rozzelles Ferry Nature Preserve,North,62,yes
+Rural Hill Nature Preserve,North,63,
+Sherman Branch Nature Preserve,North,64,
+Shuffletown Park,North,65,
+Shuffletown Prairie Nature Preserve,North,66,yes
+Sugaw Creek Park,North,67,
+Teddington Park,North,68,yes
+Thereasea Clark Elder Park,North,69,
+Tom Hunter Park,North,70,
+Tuckaseegee Park,North,71,
+Unity Park,North,72,
+University Meadows Park,North,73,
+Viewmont Park,North,74,
+West Branch Nature Preserve,North,75,
+West Mecklenburg Park,North,76,yes
+White Park,North,77,yes
+Abbott Park,Central,1,
+Alexander Park,Central,2,
+Amay James Park,Central,3,yes
+Anita Stroud Park,Central,4,
+Biddleville Park,Central,5,
+Bryant Park,Central,6,
+Camp Greene Park,Central,7,
+Chantilly Park,Central,8,
+Charles Avenue Park,Central,9,
+Cherry Park,Central,10,
+Clanton Park,Central,11,
+Collins Park,Central,12,
+Colonial Park,Central,13,
+Cordelia Park,Central,14,
+Davis Flohr Park,Central,15,
+Double Oaks Park,Central,16,yes
+Dowd Park,Central,17,
+Druid Hills Park,Central,18,
+Eastover Park,Central,19,
+E.B. Moore Park,Central,20,
+Edgehill Park,Central,21,
+Elizabeth Park,Central,22,
+Enderly Park,Central,23,
+First Ward Park,Central,24,
+Five Points Park,Central,25,
+Fourth Ward Park,Central,26,
+Frazier Park,Central,27,
+Freedom Park,Central,28,
+Greenville Park,Central,29,
+Grier Heights Park,Central,30,
+Independence Park,Central,31,
+James Dennis Rash Park,Central,32,
+L.C. Coleman Park,Central,33,
+Lakewood Park,Central,34,
+Latta Park,Central,35,
+Lincoln Heights Park,Central,36,
+Little Peoples Park,Central,37,
+Marshall Park,Central,38,
+Martin Luther King Jr. Park,Central,39,
+Merry Oaks Park,Central,40,
+Midtown Park,Central,41,
+Midwood Park,Central,42,
+Ninth Street Park,Central,43,
+North Charlotte Park,Central,44,
+Pearl Street Park,Central,45,
+Pressley Road Park,Central,46,
+Progress Park,Central,47,
+Randolph Road Park,Central,48,
+Reid Park,Central,49,
+Revolution Park,Central,50,
+Romare Bearden Park,Central,51,
+Sedgefield Park,Central,52,
+Seversville Park,Central,53,
+Shamrock Park,Central,54,
+Sixteenth Street Park,Central,55,
+Solomans Park,Central,56,
+Southside Park,Central,57,
+Southview Park,Central,58,
+Southwest Park,Central,59,
+Thompson Park,Central,60,
+Tryon Hills Park,Central,61,
+Veterans Park,Central,62,
+Waddell Street Park,Central,63,
+West Charlotte Park,Central,64,
+Westerly Hills Park,Central,65,
+Wilmore Centennial Park,Central,66,
+Wilmore Park,Central,67,
+Wingate Park,Central,68,
+Albemarle Road Park,South,1,
+Archdale Park,South,2,
+Ballantyne Park,South,3,
+Berewick Park,South,4,
+Berryhill Nature Preserve,South,5,yes
+Big Rock Nature Preserve,South,6,
+Campbell Creek Park,South,7,
+Capps Park,South,8,yes
+Carmel Road Park,South,9,
+Cedarwood Park,South,10,
+Colonel Francis J. Beatty Park,South,11,
+Copperhead Island,South,12,
+Elon Park,South,13,
+Evergreen Nature Preserve,South,14,
+Ezell Farm Park,South,15,
+Fairview Road Park,South,16,yes
+Flat Branch Park and Nature Preserve,South,17,
+Grayson Park,South,18,
+Harrisburg Road Park,South,19,
+Hickory Grove Park,South,20,
+Hickory View Park,South,21,yes
+Huntingtowne Farms Park,South,22,
+Idlewild Road Park,South,23,
+Independence Pointe Park,South,24,yes
+Iswa Nature Preserve,South,25,
+James Boyce Park,South,26,
+Jeff Adams Tennis Center,South,27,
+Julian Underwood Park,South,28,
+Kilborne Park,South,29,
+Lakeview Park,South,30,yes
+Marion Diehl Park,South,31,
+Mason Wallace Park,South,32,
+Mayerling Drive Park,South,33,yes
+McAlpine Creek Park,South,34,
+McDowell Nature Preserve,South,35,
+McKee Road Park,South,36,
+Mecklenburg County Sportsplex,South,37,
+Methodist Home Park,South,38,
+Monroe Road Park,South,39,
+Oakhurst Park,South,40,
+Olde Providence Park,South,41,
+Park Road Park,South,42,
+Pine Valley Park,South,43,
+Providence Nature Preserve,South,44,yes
+Rama Road Park,South,45,
+Ramblewood Park,South,46,
+Reddman Park,South,47,yes
+Renaissance Park,South,48,
+Sheffield Park,South,49,
+Springfield Park,South,50,
+Steele Creek Park,South,51,
+Stevens Creek Nature Preserve,South,52,
+T.M. Winget Park and Nature Preserve,South,53,yes
+West Cove Park,South,54,yes
+William R. Davie Park,South,55,
+Winterfield Park,South,56,
+York Road Palisades Park,South,57,
+Yorkmont Park,South,58,

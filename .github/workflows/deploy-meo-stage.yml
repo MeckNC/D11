@@ -3,8 +3,12 @@
 # Run it from GitHub: Actions > "Deploy to MEO Stage" > Run workflow.
 # It pushes a branch or tag of this repository (default main) to the MEO
 # application's Git as "stage-release" (plus a dated tag), switches the Stage
-# environment to it, then runs only "drush updb" and "drush cr" on every Stage
-# site (every domain on the environment), five at a time. It never runs
+# environment to it, then runs only "drush updb", "drush cr" and "drush
+# meck-global:sync" (shared blocks and redirects from www) on every Stage
+# site (every domain on the environment), five at a time. With "Turn on
+# modules" ticked it also runs "drush en" on each site with that site's list
+# from scripts/meck-modules.yml (before the cache clear and the sync); it
+# only adds modules, and the run summary lists what to do next per site. It never runs
 # "drush cim", never touches search config or indexes and never copies
 # databases. The repository holds the built code (vendor, core and contrib
 # are committed), so there is no build step.
@@ -43,6 +47,15 @@ on:
         description: 'Sites (domains, comma separated; "all" for every Stage domain)'
         required: true
         default: 'all'
+      enable_modules:
+        description: 'Turn on modules from scripts/meck-modules.yml (drush en; never cim, never turns any off)'
+        type: boolean
+        default: false
+      park_import:
+        description: 'parkandrec: make Draft Meck Parks from the park map list and the county GIS layer (scripts/meck-park-import.php)'
+        type: choice
+        options: ['no', 'list only', 'apply']
+        default: 'no'
 
 concurrency:
   group: meo-stage
@@ -68,6 +81,13 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
           fetch-depth: 0
+
+      - name: Check the module list
+        if: ${{ inputs.enable_modules }}
+        run: |
+          set -euo pipefail
+          python3 -c 'import yaml' 2>/dev/null || pip install --user pyyaml
+          python3 scripts/meck_modules.py --check
 
       - name: SSH key and pinned host keys
         env:
@@ -116,9 +136,10 @@ jobs:
           # again is harmless and covers the first run.
           acli api:environments:code-switch "$MEO_ENV" "$MEO_BRANCH" --task-wait --no-interaction
 
-      - name: updb and cr on Stage sites
+      - name: updb, modules and cr on Stage sites
         env:
           SITES: ${{ inputs.sites }}
+          ENABLE_MODULES: ${{ inputs.enable_modules }}
         run: |
           set -euo pipefail
           if [ "$SITES" = "all" ]; then
@@ -135,8 +156,21 @@ jobs:
           update_site() {
             local uri="https://$(echo "$1" | xargs)"
             echo "== $uri"
+            local mods=""
+            if [ "$ENABLE_MODULES" = "true" ]; then
+              if ! mods=$(python3 scripts/meck_modules.py "$uri"); then
+                echo "FAILED (module list): $uri"; echo "$uri" >> "$FAILED"; return
+              fi
+            fi
             if acli remote:drush "$MEO_ENV" -- --uri="$uri" updb -y \
+              && { [ -z "$mods" ] || { echo "modules for $uri: $mods"; \
+                   acli remote:drush "$MEO_ENV" -- --uri="$uri" en -y $mods; }; } \
               && acli remote:drush "$MEO_ENV" -- --uri="$uri" cr; then
+              # Global content from www (shared blocks, redirects). Never
+              # fails the deploy: a site without the module, or www not
+              # answering, keeps what it had.
+              acli remote:drush "$MEO_ENV" -- --uri="$uri" meck-global:sync \
+                || echo "global content sync skipped: $uri"
               echo "ok: $uri"
             else
               echo "FAILED: $uri"; echo "$uri" >> "$FAILED"
@@ -147,9 +181,53 @@ jobs:
             while [ "$(jobs -r | wc -l)" -ge "$PARALLEL" ]; do wait -n || true; done
           done
           wait || true
+          if [ "$ENABLE_MODULES" = "true" ]; then
+            {
+              echo "## Modules turned on, and what to do next"
+              for d in "${DOMAINS[@]}"; do
+                echo; echo "### $(echo "$d" | xargs)"; echo '```'
+                python3 scripts/meck_modules.py "$(echo "$d" | xargs)" --explain
+                echo '```'
+              done
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
           if [ -s "$FAILED" ]; then
             echo "Failed sites:"; cat "$FAILED"; exit 1
           fi
+
+      - name: Park import on parkandrec (${{ inputs.park_import }})
+        if: ${{ inputs.park_import != 'no' }}
+        env:
+          MODE: ${{ inputs.park_import }}
+          SITES: ${{ inputs.sites }}
+        run: |
+          set -euo pipefail
+          python3 -c 'import yaml' 2>/dev/null || pip install --user pyyaml
+          if [ "$SITES" = "all" ]; then
+            acli api:environments:domain-list "$MEO_ENV" --no-interaction > "$RUNNER_TEMP/domains.json"
+            mapfile -t DOMAINS < <(jq -r '.[] | (.hostname // .name // empty)' "$RUNNER_TEMP/domains.json" | sort -u)
+          else
+            IFS=',' read -r -a DOMAINS <<< "$SITES"
+          fi
+          PARKS=""
+          for d in "${DOMAINS[@]}"; do
+            d=$(echo "$d" | xargs)
+            key=$(python3 -c 'import sys; sys.path.insert(0, "scripts"); import meck_modules; print(meck_modules.site_key(sys.argv[1]))' "$d")
+            if [ "$key" = "parkandrec" ]; then PARKS="$d"; break; fi
+          done
+          if [ -z "$PARKS" ]; then
+            echo "No parkandrec domain among the sites."; exit 1
+          fi
+          ARGS=()
+          if [ "$MODE" = "apply" ]; then ARGS+=(--apply); fi
+          echo "== https://$PARKS ($MODE)"
+          acli remote:drush "$MEO_ENV" -- --uri="https://$PARKS" php:script --script-path=../scripts:scripts meck-park-import -- "${ARGS[@]}" | tee "$RUNNER_TEMP/parks.txt"
+          {
+            echo "## Park import on $PARKS ($MODE)"
+            echo '```'
+            cat "$RUNNER_TEMP/parks.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Sign out and remove the key
         if: always()

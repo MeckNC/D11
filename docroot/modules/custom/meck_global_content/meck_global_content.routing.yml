@@ -1,0 +1,31 @@
+# Appearance > Meck Global Content: what www shares (read-only elsewhere).
+meck_global_content.settings:
+  path: '/admin/appearance/meck-global-content'
+  defaults:
+    _form: '\Drupal\meck_global_content\Form\GlobalContentForm'
+    _title: 'Meck Global Content'
+  requirements:
+    _permission: 'administer meck global content'
+  options:
+    _admin_route: TRUE
+# Run cron > Global content sync: copy www's shared content to this site now.
+meck_global_content.sync_now:
+  path: '/admin/config/system/global-content-sync'
+  defaults:
+    _form: '\Drupal\meck_global_content\Form\SyncNowForm'
+    _title: 'Global content sync'
+  requirements:
+    _permission: 'administer meck global content'
+  options:
+    _admin_route: TRUE
+# Public, read-only feed of what www shares (block text and redirect paths;
+# nothing private). Other county sites read it; no key or credential.
+meck_global_content.feed:
+  path: '/meck-global-content.json'
+  defaults:
+    _controller: '\Drupal\meck_global_content\Controller\FeedController::feed'
+  methods: [GET]
+  requirements:
+    # Open on purpose: anonymous child sites read it; it holds only content
+    # www publishes anyway.
+    _access: 'TRUE'

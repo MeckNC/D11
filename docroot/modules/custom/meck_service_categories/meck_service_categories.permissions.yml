@@ -1,0 +1,4 @@
+edit meck service categories:
+  title: 'Edit Meck Service Categories'
+  description: 'Open Appearance > Meck Service Categories. Changes can only be made on www; on every other site the lists are read-only.'
+  restrict access: true

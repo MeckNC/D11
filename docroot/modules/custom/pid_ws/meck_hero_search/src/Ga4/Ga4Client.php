@@ -143,6 +143,94 @@ final class Ga4Client {
   }
 
   /**
+   * The runReport body for page views by host and path (1.7.0).
+   */
+  public static function pagesBody(int $days, int $limit, array $hosts): array {
+    $filter = [
+      'filter' => [
+        'fieldName' => 'hostName',
+        'inListFilter' => ['values' => array_values($hosts), 'caseSensitive' => FALSE],
+      ],
+    ];
+    return [
+      'dateRanges' => [Ga4Range::dateRange($days)],
+      'dimensions' => [['name' => 'hostName'], ['name' => 'pagePath']],
+      'metrics' => [['name' => 'screenPageViews']],
+      'dimensionFilter' => $filter,
+      'orderBys' => [['metric' => ['metricName' => 'screenPageViews'], 'desc' => TRUE]],
+      'limit' => (string) $limit,
+    ];
+  }
+
+  /**
+   * Most-viewed pages on the given sites (1.7.0).
+   *
+   * For "Popular parks" and the like: Meck Listing Filter matches these
+   * paths to its listings. Read on a daily schedule, never per visit.
+   *
+   * @param array{client_email: string, private_key: string} $key
+   *   From Ga4Credentials::get().
+   * @param string $property
+   *   GA4 property ID.
+   * @param int $days
+   *   Days back, 1 to 730.
+   * @param string[] $hosts
+   *   Host names to include (at least one).
+   * @param int $limit
+   *   Rows to ask for (up to 10000).
+   *
+   * @return array<int, array{host: string, path: string, views: int}>
+   *   Most viewed first; paths without the query string.
+   *
+   * @throws \Drupal\meck_hero_search\Ga4\Ga4Exception
+   *   With a plain-language message.
+   */
+  public function topPages(array $key, string $property, int $days, array $hosts, int $limit = 2000): array {
+    if (!Ga4Settings::validProperty($property)) {
+      throw new Ga4Exception('The Property ID must be the GA4 property number (6 to 12 digits), for example 307552172.');
+    }
+    $hosts = array_values(array_filter(array_map('strtolower', $hosts)));
+    if (!$hosts) {
+      throw new Ga4Exception('No site address to ask Google Analytics about.');
+    }
+    $token = $this->token($key);
+    $url = $this->endpoints()['api'] . '/properties/' . $property . ':runReport';
+    try {
+      $response = $this->http->request('POST', $url, [
+        'headers' => ['Authorization' => 'Bearer ' . $token, 'Accept' => 'application/json'],
+        'json' => self::pagesBody(max(1, min(730, $days)), max(10, min(10000, $limit)), $hosts),
+        'timeout' => 20,
+        'http_errors' => TRUE,
+      ]);
+    }
+    catch (\Throwable $e) {
+      throw $this->plain($e, 'api', $property, $key);
+    }
+    $data = json_decode((string) $response->getBody(), TRUE);
+    if (!is_array($data)) {
+      throw new Ga4Exception('Google Analytics sent back something that is not a report. Try again later.');
+    }
+    $views = [];
+    foreach ((array) ($data['rows'] ?? []) as $row) {
+      $host = strtolower((string) ($row['dimensionValues'][0]['value'] ?? ''));
+      $path = (string) ($row['dimensionValues'][1]['value'] ?? '');
+      $path = '/' . trim((string) strtok($path, '?#'), '/');
+      if ($host === '' || $path === '' || $host === '(not set)') {
+        continue;
+      }
+      $id = $host . $path;
+      $views[$id] = [
+        'host' => $host,
+        'path' => $path,
+        'views' => ($views[$id]['views'] ?? 0) + (int) ($row['metricValues'][0]['value'] ?? 0),
+      ];
+    }
+    $views = array_values($views);
+    usort($views, static fn(array $a, array $b): int => $b['views'] <=> $a['views']);
+    return $views;
+  }
+
+  /**
    * A signed JWT assertion for the token endpoint.
    */
   public function assertion(array $key, string $aud): string {

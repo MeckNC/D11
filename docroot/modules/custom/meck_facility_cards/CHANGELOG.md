@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- Each card lists every copy's address (`copies`), so scripts/meck-facility-archive.php can find the department-site copies of a building that has a www page.
+
 ## 1.0.2
 
 - Partner sites left out by default: facilities whose only category is Ryan

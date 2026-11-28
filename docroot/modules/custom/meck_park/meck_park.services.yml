@@ -1,0 +1,9 @@
+services:
+  # The Contact Us section on every park page (Content > Park contact).
+  meck_park.contact:
+    class: Drupal\meck_park\ParkContact
+    arguments: ['@state', '@cache_tags.invalidator']
+  # Park pages: the Park Details layout with Meck Property Page, else plain.
+  meck_park.display:
+    class: Drupal\meck_park\ParkDisplay
+    arguments: ['@entity_type.manager', '@entity_field.manager', '@module_handler', '@config.installer', '@config.factory']

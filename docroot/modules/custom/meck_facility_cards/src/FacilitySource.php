@@ -215,7 +215,8 @@ class FacilitySource extends ServiceSource {
    * then an image, then by SITE_ORDER. The card takes the first address,
    * location and image any copy has, and every copy's categories.
    * source_url is the best county site copy (the one a Meck Facility page
-   * is built from), even when this site's page wins. A card's position is its first copy's (A to Z).
+   * is built from), even when this site's page wins. copies lists every
+   * copy's address. A card's position is its first copy's (A to Z).
    *
    * @param array[] $cards
    *   Facility cards.
@@ -272,6 +273,8 @@ class FacilitySource extends ServiceSource {
       }
       $card = $copies[$best];
       $card['source_url'] = $source !== NULL ? $copies[$source]['url'] : '';
+      // Every copy's address (used by scripts/meck-facility-archive.php).
+      $card['copies'] = array_values(array_unique(array_filter(array_column($copies, 'url'))));
       foreach ($copies as $copy) {
         foreach (['address', 'location'] as $key) {
           if ($card[$key] === '' && $copy[$key] !== '') {

@@ -1,0 +1,6 @@
+meck_service_categories.settings:
+  title: 'Meck Service Categories'
+  description: 'The shared Departments, Categories and Audiences for services (edited on www; every county site follows).'
+  route_name: meck_service_categories.settings
+  parent: system.themes_page
+  weight: 31

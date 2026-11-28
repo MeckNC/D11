@@ -1,0 +1,4 @@
+administer meck listing filter:
+  title: 'Administer Meck Listing Filter'
+  description: 'Open Appearance > Meck Listing Filter: the refresh schedule, synonyms and "Refresh now".'
+  restrict access: true

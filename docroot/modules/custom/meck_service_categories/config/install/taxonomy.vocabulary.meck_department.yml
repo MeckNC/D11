@@ -1,0 +1,8 @@
+langcode: en
+status: true
+dependencies: {  }
+name: 'Meck Department'
+vid: meck_department
+description: 'Shared department list (Appearance > Meck Service Categories, managed on www). Do not edit terms here.'
+weight: 0
+new_revision: false

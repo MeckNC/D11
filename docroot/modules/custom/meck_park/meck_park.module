@@ -1,0 +1,94 @@
+<?php
+
+/**
+ * @file
+ * Meck Park: amenity icon picker and the park page display.
+ *
+ * The park page works with or without Meck Property Page.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\meck_park\ParkDisplay;
+use Drupal\meck_park\ParkTerms;
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for taxonomy_term_form.
+ *
+ * On a park amenity, the Icon field is the Meck Font Awesome picker (only
+ * the icons www allows, searchable, keyboard friendly), as in other Meck
+ * components. It saves "style:name"; without the picker the plain name box
+ * stays.
+ */
+function meck_park_form_taxonomy_term_form_alter(array &$form, FormStateInterface $form_state): void {
+  $term = $form_state->getFormObject()->getEntity();
+  if ($term->bundle() !== 'meck_park_amenity' || !$term->hasField('field_meck_icon')
+    || !\Drupal::service('element_info')->getInfo('meck_fa_icon_picker')) {
+    return;
+  }
+  [$style, $name] = ParkTerms::splitIcon((string) $term->get('field_meck_icon')->value);
+  if (isset($form['field_meck_icon'])) {
+    $form['field_meck_icon']['#access'] = FALSE;
+  }
+  $form['meck_icon'] = [
+    '#type' => 'meck_fa_icon_picker',
+    '#title' => t('Icon'),
+    '#default_value' => ['icon' => $name, 'style' => $style],
+    '#description' => t('Shown on park cards, the park page, the Amenities filter and in suggestions. Only the icons allowed on www are offered.'),
+    '#weight' => $form['field_meck_icon']['#weight'] ?? 5,
+    '#tree' => TRUE,
+  ];
+  $form['#entity_builders'][] = 'meck_park_amenity_icon_builder';
+}
+
+/**
+ * Entity builder: saves the picked icon as "style:name".
+ */
+function meck_park_amenity_icon_builder(string $entity_type, EntityInterface $term, array &$form, FormStateInterface $form_state): void {
+  $picked = (array) $form_state->getValue('meck_icon');
+  $term->set('field_meck_icon', ParkTerms::joinIcon((string) ($picked['icon'] ?? ''), (string) ($picked['style'] ?? '')));
+}
+
+/**
+ * Implements hook_theme().
+ */
+function meck_park_theme(): array {
+  return [
+    'meck_park_contact' => [
+      'variables' => ['heading' => 'Contact Us', 'entries' => []],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_modules_installed().
+ *
+ * Turning Meck Property Page on (after Meck Park) swaps the plain park page
+ * for the Figma Park Details layout.
+ */
+function meck_park_modules_installed(array $modules, bool $is_syncing): void {
+  if ($is_syncing || !array_intersect($modules, ['meck_property_page', 'layout_builder', 'meck_layouts'])) {
+    return;
+  }
+  if (\Drupal::service('meck_park.display')->applyParkLayout()) {
+    \Drupal::logger('meck_park')->notice('Park pages now use the Park Details layout.');
+  }
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_view() for node.
+ *
+ * On the plain park page (no Park Details layout yet), adds the park
+ * contact section below the fields, as the layout would.
+ */
+function meck_park_node_view(array &$build, EntityInterface $node, EntityViewDisplayInterface $display, string $view_mode): void {
+  if ($node->bundle() !== 'meck_park' || !in_array($view_mode, ['full', 'default'], TRUE)
+    || ParkDisplay::usesLayout($display)) {
+    return;
+  }
+  $block = \Drupal::service('plugin.manager.block')->createInstance('meck_park_contact');
+  $build['meck_park_contact'] = $block->build() + ['#weight' => 200];
+}

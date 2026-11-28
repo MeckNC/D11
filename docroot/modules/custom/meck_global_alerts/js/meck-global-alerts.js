@@ -1,0 +1,151 @@
+/**
+ * @file
+ * Global alerts: as the page loads, ask www which alerts are showing now
+ * and redraw the strip, so an alert switched on or off on www shows or
+ * hides on every site within about a minute. A visitor's "close" is
+ * remembered on their device until the alert changes. Red alerts cannot be
+ * closed.
+ */
+((Drupal, once) => {
+  const KEY = 'meck-global-alerts-closed';
+
+  const closed = () => {
+    try {
+      return JSON.parse(window.localStorage.getItem(KEY) || '{}') || {};
+    } catch (e) {
+      return {};
+    }
+  };
+
+  const remember = (id, version) => {
+    try {
+      const list = closed();
+      list[id] = version;
+      window.localStorage.setItem(KEY, JSON.stringify(list));
+    } catch (e) {
+      // Private browsing: the alert closes for this page only.
+    }
+  };
+
+  /**
+   * Copies only links, bold, italic, paragraphs and line breaks.
+   */
+  const safeText = (html) => {
+    const doc = new DOMParser().parseFromString(`<div>${html || ''}</div>`, 'text/html');
+    const out = document.createElement('div');
+    const copy = (from, to) => {
+      from.childNodes.forEach((node) => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          to.append(node.textContent);
+          return;
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) {
+          return;
+        }
+        const tag = node.tagName.toLowerCase();
+        if (['strong', 'em', 'p', 'br', 'a'].includes(tag)) {
+          const el = document.createElement(tag);
+          if (tag === 'a') {
+            const href = node.getAttribute('href') || '';
+            if (/^(https?:\/\/|\/)/i.test(href)) {
+              el.setAttribute('href', href);
+            }
+          }
+          copy(node, el);
+          to.append(el);
+        } else {
+          copy(node, to);
+        }
+      });
+    };
+    copy(doc.body.firstChild, out);
+    return out;
+  };
+
+  const build = (alert) => {
+    const section = document.createElement('section');
+    section.className = `mga__alert mga__alert--${alert.tone}`;
+    section.dataset.mgaId = alert.id;
+    section.dataset.mgaVersion = alert.version;
+    const icon = document.createElement('div');
+    icon.className = 'mga__icon';
+    icon.setAttribute('aria-hidden', 'true');
+    // Icon markup made by www's server: a Font Awesome glyph only.
+    icon.innerHTML = alert.icon_html || '';
+    const body = document.createElement('div');
+    body.className = 'mga__body';
+    if (alert.heading) {
+      const h = document.createElement('h2');
+      h.className = 'mga__heading';
+      h.id = `mga-${alert.id}`;
+      h.textContent = alert.heading;
+      body.append(h);
+      section.setAttribute('aria-labelledby', h.id);
+    } else {
+      section.setAttribute('aria-label', Drupal.t('Alert'));
+    }
+    const text = safeText(alert.text);
+    text.className = 'mga__text';
+    body.append(text);
+    if (alert.button && /^(https?:\/\/|\/)/i.test(alert.button.url)) {
+      const a = document.createElement('a');
+      a.className = 'mga__button';
+      a.href = alert.button.url;
+      a.textContent = alert.button.title;
+      body.append(a);
+    }
+    section.append(icon, body);
+    if (alert.dismissible) {
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'mga__close';
+      close.dataset.mgaClose = '';
+      close.setAttribute('aria-label', Drupal.t('Close this alert'));
+      close.innerHTML = '<span aria-hidden="true">&times;</span>';
+      section.append(close);
+    }
+    return section;
+  };
+
+  const tidy = (root) => {
+    const list = closed();
+    root.querySelectorAll('[data-mga-id]').forEach((el) => {
+      const isClosed = !el.classList.contains('mga__alert--red') && String(list[el.dataset.mgaId]) === String(el.dataset.mgaVersion);
+      el.hidden = isClosed;
+    });
+    root.hidden = !root.querySelector('[data-mga-id]:not([hidden])');
+  };
+
+  Drupal.behaviors.meckGlobalAlerts = {
+    attach(context) {
+      once('meck-global-alerts', '[data-mga]', context).forEach((root) => {
+        root.addEventListener('click', (event) => {
+          const button = event.target.closest('[data-mga-close]');
+          if (!button) {
+            return;
+          }
+          const alert = button.closest('[data-mga-id]');
+          remember(alert.dataset.mgaId, alert.dataset.mgaVersion);
+          tidy(root);
+        });
+        tidy(root);
+        const feed = root.dataset.mgaFeed;
+        if (!feed || !window.fetch) {
+          return;
+        }
+        fetch(feed, { headers: { Accept: 'application/json' }, credentials: 'omit' })
+          .then((response) => (response.ok ? response.json() : null))
+          .then((data) => {
+            if (!data || !Array.isArray(data.alerts)) {
+              return;
+            }
+            root.replaceChildren(...data.alerts.slice(0, 3).map(build));
+            tidy(root);
+          })
+          .catch(() => {
+            // www not reachable: keep the alerts this page was built with.
+          });
+      });
+    },
+  };
+})(Drupal, once);

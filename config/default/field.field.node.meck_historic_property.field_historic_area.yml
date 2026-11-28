@@ -10,7 +10,7 @@ id: node.meck_historic_property.field_historic_area
 field_name: field_historic_area
 entity_type: node
 bundle: meck_historic_property
-label: 'Area'
+label: Region
 description: 'The town, Charlotte neighborhood or historic district the property is in. Historic Property Cards group and filter by it.'
 required: false
 translatable: false

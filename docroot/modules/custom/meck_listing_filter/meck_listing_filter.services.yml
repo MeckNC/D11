@@ -1,0 +1,36 @@
+services:
+  # The listing sources on this site (services tagged
+  # meck_listing_filter.source; added by MeckListingFilterServiceProvider for
+  # each card module that is turned on).
+  meck_listing_filter.sources:
+    class: Drupal\meck_listing_filter\SourceManager
+    tags:
+      - { name: service_collector, call: addSource, tag: meck_listing_filter.source }
+  # The saved copy of each source's items (key/value storage).
+  meck_listing_filter.snapshot:
+    class: Drupal\meck_listing_filter\Snapshot
+    arguments:
+      - '@meck_listing_filter.sources'
+      - '@keyvalue'
+      - '@lock'
+      - '@datetime.time'
+      - '@config.factory'
+      - '@cache_tags.invalidator'
+      - '@logger.factory'
+  # This site's own content, for listings that never use the index (parks
+  # on parkandrec, historic properties on hl).
+  meck_listing_filter.local_nodes:
+    class: Drupal\meck_listing_filter\Source\LocalNodes
+    arguments: ['@entity_type.manager']
+  # Popular items from Google Analytics page views (daily).
+  meck_listing_filter.popular:
+    class: Drupal\meck_listing_filter\PopularItems
+    arguments:
+      - '@meck_listing_filter.sources'
+      - '@meck_listing_filter.snapshot'
+      - '@keyvalue'
+      - '@config.factory'
+      - '@datetime.time'
+      - '@cache_tags.invalidator'
+      - '@logger.factory'
+      - '@service_container'

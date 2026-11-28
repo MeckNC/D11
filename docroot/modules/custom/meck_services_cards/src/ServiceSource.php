@@ -73,7 +73,18 @@ class ServiceSource {
   public const MULTI_FIELDS = [
     'facility_titles' => [['entity:node/field_service_facility:entity:title'], 'field_service_facility_title'],
     'facility_urls' => [['entity:node/field_service_facility:entity:absolute_url'], 'field_service_facility_absolute_url'],
+    // Shared keys and locations (scripts/meck-service-index-fields.php adds
+    // these index fields); empty until then.
+    'audience_keys' => [['entity:node/field_user_type:entity:field_meck_key'], 'meck_audience_key'],
+    'category_keys' => [['entity:node/field_service_type:entity:field_meck_key'], 'meck_category_key'],
+    'location_keys' => [['entity:node/field_meck_locations:key'], 'meck_location_key'],
+    'location_titles' => [['entity:node/field_meck_locations:title'], 'meck_location_title'],
   ];
+
+  /**
+   * The Online location's key (Meck Service Locations).
+   */
+  public const ONLINE = 'online';
 
   public function __construct(protected CardImage $cardImage) {}
 
@@ -331,7 +342,10 @@ class ServiceSource {
       'url' => $url,
       'summary' => $full_summary ? $summary : Unicode::truncate($summary, self::SUMMARY_LENGTH, TRUE, TRUE),
       'image' => $images ? $image : NULL,
-      'facilities' => static::facilities((array) ($raw['facility_titles'] ?? []), (array) ($raw['facility_urls'] ?? [])),
+      'facilities' => static::locationFacilities($raw),
+      'online' => in_array(self::ONLINE, static::keys((array) ($raw['location_keys'] ?? [])), TRUE),
+      'audience_keys' => static::keys((array) ($raw['audience_keys'] ?? [])),
+      'category_keys' => static::keys((array) ($raw['category_keys'] ?? [])),
       'department' => static::department($raw),
       'cache_tags' => is_array($raw['image'] ?? NULL) ? array_values($raw['image']['tags'] ?? []) : [],
     ];
@@ -378,6 +392,48 @@ class ServiceSource {
    *
    * @return array<int, array{title: string, url: string}>
    *   The links, in field order.
+   */
+  /**
+   * Facility links: from Meck Service Locations when indexed, else Facility.
+   */
+  public static function locationFacilities(array $raw): array {
+    $keys = array_values((array) ($raw['location_keys'] ?? []));
+    $titles = array_values((array) ($raw['location_titles'] ?? []));
+    // Each location has a key and a title, so the two lists line up; if
+    // they do not, fall back to the old Facility field.
+    if ($keys && count($keys) === count($titles)) {
+      $urls = [];
+      $names = [];
+      foreach ($keys as $i => $key) {
+        if (static::scalar($key) !== self::ONLINE) {
+          $urls[] = $key;
+          $names[] = $titles[$i];
+        }
+      }
+      return static::facilities($names, $urls);
+    }
+    return static::facilities((array) ($raw['facility_titles'] ?? []), (array) ($raw['facility_urls'] ?? []));
+  }
+
+  /**
+   * Shared keys (lowercase letters, digits, - and _), unique, in order.
+   *
+   * @return string[]
+   *   The keys.
+   */
+  public static function keys(array $values): array {
+    $out = [];
+    foreach ($values as $value) {
+      $key = strtolower(trim((string) static::scalar($value)));
+      if ($key !== '' && preg_match('/^[a-z0-9][a-z0-9_-]{0,99}$/', $key)) {
+        $out[$key] = $key;
+      }
+    }
+    return array_values($out);
+  }
+
+  /**
+   * Facility links from titles and addresses (same order).
    */
   public static function facilities(array $titles, array $urls): array {
     $titles = array_values($titles);

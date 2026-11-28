@@ -1,0 +1,206 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_listing_filter;
+
+use Drupal\Component\Datetime\TimeInterface;
+use Drupal\Core\Cache\CacheTagsInvalidatorInterface;
+use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\KeyValueStore\KeyValueFactoryInterface;
+use Drupal\Core\Logger\LoggerChannelFactoryInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+
+/**
+ * Popular items (Popular Parks, Popular Historic Properties…).
+ *
+ * Ranked by page views from Google Analytics, using the GA4 property and
+ * key already saved for the Hero search (meck_hero_search). Read once a
+ * day by cron, never per visit. Editors can always show (pin) or never show
+ * (hide) items in Appearance > Meck Listing Filter. Without analytics, the
+ * pinned items show.
+ */
+class PopularItems {
+
+  public const COLLECTION = 'meck_listing_filter.popular';
+
+  /**
+   * Seconds between reads from Google Analytics.
+   */
+  public const INTERVAL = 86400;
+
+  public function __construct(
+    protected SourceManager $sources,
+    protected Snapshot $snapshot,
+    protected KeyValueFactoryInterface $keyValueFactory,
+    protected ConfigFactoryInterface $configFactory,
+    protected TimeInterface $time,
+    protected CacheTagsInvalidatorInterface $invalidator,
+    protected LoggerChannelFactoryInterface $loggerFactory,
+    protected ContainerInterface $container,
+  ) {}
+
+  /**
+   * A source's popular settings: count, days, pins, hides.
+   *
+   * @return array{count: int, days: int, pins: string[], hides: string[]}
+   *   The settings; pins and hides are page addresses.
+   */
+  public function settings(string $source): array {
+    $all = (array) $this->configFactory->get('meck_listing_filter.settings')->get('popular');
+    $own = (array) ($all[$source] ?? []);
+    return [
+      'count' => min(24, max(1, (int) ($own['count'] ?? 9))),
+      'days' => min(365, max(7, (int) ($own['days'] ?? 30))),
+      'pins' => array_values(array_filter(array_map('strval', (array) ($own['pins'] ?? [])))),
+      'hides' => array_values(array_filter(array_map('strval', (array) ($own['hides'] ?? [])))),
+    ];
+  }
+
+  /**
+   * The popular items to show: pins first, then most viewed.
+   *
+   * @return array[]
+   *   Snapshot items.
+   */
+  public function items(string $source): array {
+    $settings = $this->settings($source);
+    $by_id = [];
+    $by_path = [];
+    foreach ($this->snapshot->peek($source) as $item) {
+      $id = static::key((string) ($item['url'] ?? ''));
+      $by_id[$id] = $item;
+      $by_path[(string) parse_url($id, PHP_URL_PATH)] ??= $id;
+    }
+    // Editors may type a full address or just the path (/parks/latta-park).
+    $resolve = static function (string $url) use ($by_path): string {
+      $key = static::key($url);
+      return str_starts_with($key, '/') ? ($by_path[$key] ?? $key) : $key;
+    };
+    $hides = array_flip(array_map($resolve, $settings['hides']));
+    $ranked = (array) ($this->store()->get($source)['ranked'] ?? []);
+    $out = [];
+    foreach ([...array_map($resolve, $settings['pins']), ...$ranked] as $id) {
+      if (!isset($by_id[$id]) || isset($out[$id]) || isset($hides[$id])) {
+        continue;
+      }
+      $out[$id] = $by_id[$id];
+      if (count($out) >= $settings['count']) {
+        break;
+      }
+    }
+    return array_values($out);
+  }
+
+  /**
+   * When each source was last ranked: [checked, ok, message].
+   */
+  public function status(string $source): array {
+    $saved = (array) $this->store()->get($source);
+    return [
+      'checked' => (int) ($saved['checked'] ?? 0),
+      'ok' => (bool) ($saved['ok'] ?? FALSE),
+      'message' => (string) ($saved['message'] ?? ''),
+    ];
+  }
+
+  /**
+   * Re-ranks every source whose ranking is a day old (cron).
+   */
+  public function refreshDue(): void {
+    foreach (array_keys($this->sources->all()) as $id) {
+      if ($this->time->getCurrentTime() - $this->status($id)['checked'] >= self::INTERVAL) {
+        $this->refresh($id);
+      }
+    }
+  }
+
+  /**
+   * Re-ranks one source from Google Analytics page views.
+   *
+   * @return bool
+   *   TRUE when a ranking was saved.
+   */
+  public function refresh(string $source): bool {
+    $now = $this->time->getCurrentTime();
+    $saved = (array) $this->store()->get($source);
+    try {
+      if (!$this->container->has('meck_hero_search.ga4_client')) {
+        throw new \RuntimeException('Google Analytics is not set up (Meck Hero Search is off)');
+      }
+      $key = $this->container->get('meck_hero_search.ga4_credentials')->get();
+      if (!$key) {
+        throw new \RuntimeException('no Google Analytics key is saved (Configuration > Meck Components > Keys and settings)');
+      }
+      $property = (string) $this->container->get('meck_hero_search.ga4_settings')->propertyId();
+      $items = $this->snapshot->peek($source);
+      $hosts = [];
+      foreach ($items as $item) {
+        $host = strtolower((string) parse_url((string) ($item['url'] ?? ''), PHP_URL_HOST));
+        if ($host !== '') {
+          $hosts[$host] = $host;
+        }
+      }
+      if (!$hosts) {
+        throw new \RuntimeException('the listing has no items with full addresses yet');
+      }
+      $wanted = [];
+      foreach ($items as $item) {
+        $wanted[static::key((string) $item['url'])] = TRUE;
+      }
+      $ranked = [];
+      $rows = $this->container->get('meck_hero_search.ga4_client')
+        ->topPages($key, $property, $this->settings($source)['days'], array_slice(array_values($hosts), 0, 20));
+      foreach ($rows as $row) {
+        $id = static::key('https://' . $row['host'] . $row['path']);
+        if (isset($wanted[$id]) && !in_array($id, $ranked, TRUE)) {
+          $ranked[] = $id;
+        }
+        if (count($ranked) >= 100) {
+          break;
+        }
+      }
+      $this->store()->set($source, [
+        'ranked' => $ranked,
+        'checked' => $now,
+        'ok' => TRUE,
+        'message' => count($ranked) . ' ranked',
+      ]);
+      if (($saved['ranked'] ?? NULL) !== $ranked) {
+        $this->invalidator->invalidateTags([Snapshot::cacheTag($source)]);
+      }
+      return TRUE;
+    }
+    catch (\Throwable $e) {
+      $this->store()->set($source, [
+        'ranked' => (array) ($saved['ranked'] ?? []),
+        'checked' => $now,
+        'ok' => FALSE,
+        'message' => $e->getMessage(),
+      ]);
+      $this->loggerFactory->get('meck_listing_filter')->notice('Popular @s not re-ranked: @m. The last ranking is kept.', [
+        '@s' => $source,
+        '@m' => $e->getMessage(),
+      ]);
+      return FALSE;
+    }
+  }
+
+  /**
+   * An address as compared: https, lower case, no trailing slash or query.
+   */
+  public static function key(string $url): string {
+    $url = strtolower(trim($url));
+    $url = (string) preg_replace('~^http://~', 'https://', $url);
+    $url = (string) strtok($url, '?#');
+    return rtrim($url, '/');
+  }
+
+  /**
+   * The key/value store.
+   */
+  protected function store() {
+    return $this->keyValueFactory->get(self::COLLECTION);
+  }
+
+}

@@ -1,0 +1,129 @@
+<?php
+
+/**
+ * @file
+ * Meck Listing Filter: search pages on a saved copy of the search index.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\EntityInterface;
+
+/**
+ * Implements hook_cron().
+ *
+ * Rebuilds each listing's saved copy when it is due: by default every 60
+ * minutes from 8am to 6pm Eastern, Monday to Friday (Appearance > Meck
+ * Listing Filter). This is the only time the listings query SearchStax.
+ */
+function meck_listing_filter_cron(): void {
+  \Drupal::service('meck_listing_filter.snapshot')->refreshDue();
+  // Popular items: re-ranked from Google Analytics once a day.
+  \Drupal::service('meck_listing_filter.popular')->refreshDue();
+}
+
+/**
+ * Implements hook_entity_insert().
+ */
+function meck_listing_filter_entity_insert(EntityInterface $entity): void {
+  meck_listing_filter_local_changed($entity);
+}
+
+/**
+ * Implements hook_entity_update().
+ */
+function meck_listing_filter_entity_update(EntityInterface $entity): void {
+  meck_listing_filter_local_changed($entity);
+}
+
+/**
+ * Implements hook_entity_delete().
+ */
+function meck_listing_filter_entity_delete(EntityInterface $entity): void {
+  meck_listing_filter_local_changed($entity);
+}
+
+/**
+ * Rebuilds a listing that reads this site's own content when it changes.
+ *
+ * Parks (and historic properties on hl) come from the database, not the
+ * index, so a saved park shows at once. Rebuilding them reads only the
+ * database, never SearchStax.
+ */
+function meck_listing_filter_local_changed(EntityInterface $entity): void {
+  $sources = [];
+  if ($entity->getEntityTypeId() === 'node') {
+    $sources = match ($entity->bundle()) {
+      'meck_park' => ['parks'],
+      'meck_historic_property' => ['historic_properties'],
+      default => [],
+    };
+  }
+  elseif ($entity->getEntityTypeId() === 'taxonomy_term') {
+    $sources = match ($entity->bundle()) {
+      'meck_park_amenity', 'meck_park_region' => ['parks'],
+      'meck_historic_area', 'meck_historic_property_type' => ['historic_properties'],
+      default => [],
+    };
+  }
+  if (!$sources) {
+    return;
+  }
+  $manager = \Drupal::service('meck_listing_filter.sources');
+  foreach ($sources as $id) {
+    $source = $manager->get($id);
+    if ($source && (!method_exists($source, 'isLocal') || $source->isLocal())) {
+      \Drupal::service('meck_listing_filter.snapshot')->refresh($id);
+    }
+  }
+}
+
+/**
+ * Implements hook_theme().
+ */
+function meck_listing_filter_theme(): array {
+  return [
+    'meck_listing_filter' => [
+      'variables' => [
+        'id' => '',
+        'source' => '',
+        'layout' => 'wide',
+        'heading' => 'Filters',
+        'action' => '',
+        'keys' => '',
+        'groups' => [],
+        'show_more' => 8,
+        'hidden' => [],
+        'results' => [],
+        'total' => 0,
+        'from' => 0,
+        'to' => 0,
+        'sort' => '',
+        'sorts' => [],
+        'pager' => [],
+        'clear_url' => '',
+        'searched' => FALSE,
+        'tone' => 'navy',
+        'icons' => FALSE,
+        'suggest_url' => '',
+        'nouns' => ['item', 'items'],
+        'site_search_url' => '',
+      ],
+    ],
+    'meck_listing_explorer' => [
+      'variables' => [
+        'id' => '',
+        'heading' => '',
+        'action' => '',
+        'keys_label' => 'Keyword',
+        'groups' => [],
+        'button' => 'Apply',
+        'tone' => 'navy',
+        'suggest_url' => '',
+        'popular_heading' => '',
+        'popular' => [],
+        'nouns' => ['item', 'items'],
+      ],
+    ],
+  ];
+}

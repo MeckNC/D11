@@ -1,0 +1,5 @@
+entity.meck_global_alert.add_form:
+  route_name: entity.meck_global_alert.add_form
+  title: 'Add global alert'
+  appears_on:
+    - entity.meck_global_alert.collection

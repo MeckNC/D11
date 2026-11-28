@@ -1,0 +1,10 @@
+# Content > Park contact: the Contact Us section on every park page.
+meck_park.contact:
+  path: '/admin/content/park-contact'
+  defaults:
+    _form: '\Drupal\meck_park\Form\ParkContactForm'
+    _title: 'Park contact'
+  requirements:
+    _permission: 'edit park contact'
+  options:
+    _admin_route: TRUE

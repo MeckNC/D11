@@ -1,0 +1,84 @@
+<?php
+
+/**
+ * @file
+ * Meck Park: starting amenities, regions, workflow and park page display.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Config\FileStorage;
+use Drupal\meck_park\ParkTerms;
+
+/**
+ * Implements hook_install().
+ *
+ * Adds the amenities and regions from the Figma Park Search design (each
+ * only when no term of that name exists), and moderates Meck Park like the
+ * other Meck types.
+ */
+function meck_park_install(bool $is_syncing): void {
+  if ($is_syncing) {
+    return;
+  }
+  ParkTerms::seed(\Drupal::entityTypeManager());
+  // Without Meck Property Page the Park Details layout is not installed;
+  // give parks a plain page until it is turned on.
+  \Drupal::service('meck_park.display')->ensurePlain();
+  $etm = \Drupal::entityTypeManager();
+  $workflow = $etm->hasDefinition('workflow') ? $etm->getStorage('workflow')->load('editorial') : NULL;
+  if ($workflow) {
+    $plugin = $workflow->getTypePlugin();
+    if (!$plugin->appliesToEntityTypeAndBundle('node', 'meck_park')) {
+      $plugin->addEntityTypeAndBundle('node', 'meck_park');
+      $workflow->save();
+    }
+  }
+}
+
+/**
+ * Adds the Park type list and field.
+ */
+function meck_park_update_10001(): string {
+  $etm = \Drupal::entityTypeManager();
+  $source = new FileStorage(\Drupal::service('extension.list.module')->getPath('meck_park') . '/config/install');
+  $made = [];
+  foreach ([
+    'taxonomy_vocabulary' => 'taxonomy.vocabulary.meck_park_type',
+    'field_storage_config' => 'field.storage.node.field_park_type',
+    'field_config' => 'field.field.node.meck_park.field_park_type',
+  ] as $type => $name) {
+    $storage = $etm->getStorage($type);
+    $id = substr($name, strpos($name, '.', strpos($name, '.') + 1) + 1);
+    if (!$storage->load($id) && ($values = $source->read($name))) {
+      $storage->createFromStorageRecord($values)->save();
+      $made[] = $name;
+    }
+  }
+  $form = $etm->getStorage('entity_form_display')->load('node.meck_park.default');
+  if ($form && !$form->getComponent('field_park_type')) {
+    $form->setComponent('field_park_type', ['type' => 'options_select', 'weight' => 6])->save();
+  }
+  ParkTerms::seed($etm);
+  return $made ? 'Added: ' . implode(', ', $made) . '.' : 'Park type was already there.';
+}
+
+/**
+ * Gives five amenities the county's own icons (Meck Font Awesome 1.1.0).
+ *
+ * Only a term still on the old icon changes; one an editor changed is kept.
+ */
+function meck_park_update_10002(): string {
+  $storage = \Drupal::entityTypeManager()->getStorage('taxonomy_term');
+  $changed = [];
+  foreach (ParkTerms::COUNTY_ICONS as $name => [$old, $new]) {
+    foreach ($storage->loadByProperties(['vid' => 'meck_park_amenity', 'name' => $name]) as $term) {
+      [$style, $icon] = ParkTerms::splitIcon((string) $term->get('field_meck_icon')->value);
+      if ($icon === $old) {
+        $term->set('field_meck_icon', ParkTerms::joinIcon($new, $style))->save();
+        $changed[] = $name;
+      }
+    }
+  }
+  return $changed ? 'County icons for: ' . implode(', ', $changed) . '.' : 'No amenity was on an old icon.';
+}
