@@ -17,8 +17,8 @@ copies databases.
 **Turn on modules** (a tick box on the run form, off by default): also runs
 `drush en -y` on each site with that site's list from
 `scripts/meck-modules.yml` (every site gets the shared modules; parkandrec
-also gets Meck Park and the property page; hl gets the property page; sites
-other than parkandrec and hl get service locations). It only adds modules,
+also gets Meck Park; hl gets the property page; sites other than parkandrec
+and hl get service locations). It only adds modules,
 never turns any off, and the run summary lists what to do next on each site.
 To see a site's list without deploying:
 `python3 scripts/meck_modules.py parkandrec.mecknc.gov --explain`. To change
@@ -130,8 +130,12 @@ this order. Nothing here changes search config.
    `drush en meck_service_locations -y`, then
    `drush php:script scripts/meck-service-locations-migrate.php` (dry run)
    and again with `-- --apply` to copy the old Facility links.
-6. **parkandrec only:** `drush en meck_park -y` (adds Meck Park, the
-   Amenities and Park regions lists with icons, and the page layout). Make
+6. **parkandrec only:** `drush en meck_park -y` (adds Meck Park and the
+   Amenities and Park regions lists with icons). Meck Property Page stays
+   off to start, so park pages are a plain page (fields, then the park
+   contact); `drush en meck_property_page -y` later switches every park page
+   to the Figma Park Details layout (a layout already customized with Layout
+   Builder is left alone). Make
    a Park Search page with the **Meck Listing Filter** block (Parks, Green
    tone) and put the **Meck Listing Explorer** block on the parks homepage
    (Filter page: that page's path). Park admins edit the Contact Us section

@@ -43,11 +43,15 @@ groups:
       Re-run drush php:script scripts/meck-historic-property-config.php
       (Region label and the property header and sidebar).
 
+  # Meck Property Page stays off on parkandrec to start: park pages are a
+  # plain page (fields, then the park contact). Add meck_property_page here
+  # (or drush en it there) later and park pages switch to the Figma Park
+  # Details layout by themselves.
   - label: Parks (parkandrec)
     sites: [parkandrec]
     modules:
-      - meck_property_page
       - meck_park
     then: >-
       Make the Park Search page and put the Meck Listing Explorer on the parks
-      homepage (scripts/STAGING.md, Listing filters step 6).
+      homepage (scripts/STAGING.md, Listing filters step 6). Park pages are
+      plain until Meck Property Page is turned on.

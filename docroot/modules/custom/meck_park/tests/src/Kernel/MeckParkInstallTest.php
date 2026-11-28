@@ -8,6 +8,7 @@ use Drupal\Core\Form\FormState;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\meck_park\Form\ParkContactForm;
 use Drupal\meck_park\ParkContact;
+use Drupal\meck_park\ParkDisplay;
 use Drupal\meck_park\ParkTerms;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -147,6 +148,46 @@ class MeckParkInstallTest extends KernelTestBase {
     $this->assertStringContainsString('href="tel:9803141000"', $html);
     $this->assertStringContainsString('href="/service-request"', $html);
     $this->assertContains(ParkContact::CACHE_TAG, $build['#cache']['tags']);
+  }
+
+  /**
+   * Without Meck Property Page, parks get a plain page with the contact.
+   */
+  public function testPlainDisplay(): void {
+    $this->installEntitySchema('user');
+    $this->installEntitySchema('node');
+    $this->installEntitySchema('taxonomy_term');
+    $this->installConfig(['system', 'filter', 'node']);
+    $installer = $this->container->get('module_installer');
+    $installer->install(['meck_park']);
+    $this->assertFalse($this->container->get('module_handler')->moduleExists('meck_property_page'));
+
+    $service = $this->container->get('meck_park.display');
+    $display = $service->display();
+    $this->assertNotNull($display);
+    $this->assertFalse(ParkDisplay::usesLayout($display));
+    $this->assertSame('above', $display->getComponent('field_park_hours')['label']);
+    $this->assertNotNull($display->getComponent('field_park_amenities'));
+    $this->assertLessThan(
+      $display->getComponent('field_park_hours')['weight'],
+      $display->getComponent('field_park_tag')['weight'],
+    );
+
+    // Running it again changes nothing that matters; no layout to swap in.
+    $service->ensurePlain();
+    $this->assertFalse($service->applyParkLayout());
+    $this->assertFalse(ParkDisplay::usesLayout($service->display()));
+
+    $park = $this->container->get('entity_type.manager')->getStorage('node')->create([
+      'type' => 'meck_park',
+      'title' => 'Freedom Park',
+      'field_park_hours' => '6 a.m. to 11 p.m.',
+    ]);
+    $park->save();
+    $build = $this->container->get('entity_type.manager')->getViewBuilder('node')->view($park, 'full');
+    $html = (string) $this->container->get('renderer')->renderInIsolation($build);
+    $this->assertStringContainsString('6 a.m. to 11 p.m.', $html);
+    $this->assertStringContainsString('Contact Us', $html);
   }
 
 }

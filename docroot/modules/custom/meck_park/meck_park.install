@@ -2,7 +2,8 @@
 
 /**
  * @file
- * Meck Park: starting amenities and regions, and the Editorial workflow.
+ * Meck Park: starting amenities and regions, the Editorial workflow and
+ * the park page display.
  */
 
 declare(strict_types=1);
@@ -21,6 +22,9 @@ function meck_park_install(bool $is_syncing): void {
     return;
   }
   ParkTerms::seed(\Drupal::entityTypeManager());
+  // Without Meck Property Page the Park Details layout is not installed;
+  // give parks a plain page until it is turned on.
+  \Drupal::service('meck_park.display')->ensurePlain();
   $etm = \Drupal::entityTypeManager();
   $workflow = $etm->hasDefinition('workflow') ? $etm->getStorage('workflow')->load('editorial') : NULL;
   if ($workflow) {
