@@ -72,6 +72,8 @@ final class FacilityCardsTest extends UnitTestCase {
     $out = FacilitySource::merge([...$cards, $local], $services);
     $this->assertSame('https://meck.example.gov/facility/ella-b-scarborough-community-resource-center', $out[0]['url']);
     $this->assertSame('https://dcr.mecknc.gov/crc/ebs', $out[0]['source_url']);
+    $this->assertContains('https://meck.example.gov/facility/ella-b-scarborough-community-resource-center', $out[0]['copies']);
+    $this->assertContains('https://dcr.mecknc.gov/crc/ebs', $out[0]['copies']);
     $this->assertSame(['Child Support', 'Immunizations', 'Medicaid'], array_column($out[0]['facilities'], 'title'));
     $this->assertArrayNotHasKey('local', $out[0]);
   }

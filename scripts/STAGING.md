@@ -90,6 +90,22 @@ drush php:script scripts/meck-facility-listing.php -- --dry-run
 drush php:script scripts/meck-facility-listing.php
 ```
 
+### Archive the old copies (department sites)
+
+Once the www pages exist and are in the search index, run on each
+department site (not www), with Meck Facility Cards 1.0.3:
+
+```
+drush php:script scripts/meck-facility-archive.php
+drush php:script scripts/meck-facility-archive.php -- --apply
+```
+
+The first run only lists this site's Facility pages for buildings that now
+have a www /facility/ page. With `--apply` each moves to Archived
+(unpublished, revisions kept, restorable); nothing is deleted, no redirect is
+made (old addresses show "page not found"), and the workflow's Archived
+emails for them are not sent.
+
 ## Blog turned off
 
 The Blog content type and the Blog Admin and Blog Contributor roles are
