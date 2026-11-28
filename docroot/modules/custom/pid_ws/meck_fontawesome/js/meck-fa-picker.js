@@ -25,6 +25,32 @@
     return picker.querySelector('.meck-fa-picker__choice input[type="radio"]:checked');
   }
 
+  /**
+   * Adds or removes a preview's duotone layer to match its style.
+   */
+  function layer(picker, glyph, style) {
+    let duo = {};
+    try {
+      duo = JSON.parse(picker.dataset.meckFaDuo || '{}');
+    }
+    catch (e) {
+      duo = {};
+    }
+    const primary = glyph.querySelector('.meck-fa__p');
+    let secondary = glyph.querySelector('.meck-fa__s');
+    if (secondary) {
+      secondary.remove();
+    }
+    glyph.classList.toggle('meck-fa--duo', Boolean(duo[style]));
+    if (duo[style] && primary) {
+      secondary = document.createElement('span');
+      const ss01 = duo[style] === 'ss01';
+      secondary.className = ss01 ? 'meck-fa__s meck-fa__s--ss01' : 'meck-fa__s';
+      secondary.textContent = ss01 ? primary.textContent : primary.textContent + primary.textContent;
+      glyph.append(secondary);
+    }
+  }
+
   function apply(picker) {
     const input = picker.querySelector('[data-meck-fa-filter]');
     const q = (input ? input.value : '').trim().toLowerCase();
@@ -55,6 +81,7 @@
       const glyph = choice.querySelector('.meck-fa');
       if (glyph && style && styles.includes(style)) {
         glyph.className = glyph.className.replace(STYLE_CLASS, `meck-fa--${style}`);
+        layer(picker, glyph, style);
       }
     });
     const count = picker.querySelector('[data-meck-fa-count]');

@@ -163,13 +163,21 @@ class AllowedList {
   public function current(bool $refresh = FALSE): array {
     if ($this->isSource()) {
       $list = $this->state->get(self::STATE_SOURCE);
-      return is_array($list) ? $list + ['origin' => 'www'] : $this->starter();
+      return $this->withCounty(is_array($list) ? $list + ['origin' => 'www'] : $this->starter());
     }
     if ($refresh) {
       $this->refreshIfStale();
     }
     $list = $this->state->get(self::STATE_REMOTE);
-    return is_array($list) ? $list + ['origin' => 'feed'] : $this->starter();
+    return $this->withCounty(is_array($list) ? $list + ['origin' => 'feed'] : $this->starter());
+  }
+
+  /**
+   * Adds the county's own icons, allowed on every site.
+   */
+  protected function withCounty(array $list): array {
+    $list['icons'] = array_values(array_unique(array_merge($list['icons'], $this->catalog->county())));
+    return $list;
   }
 
   /**

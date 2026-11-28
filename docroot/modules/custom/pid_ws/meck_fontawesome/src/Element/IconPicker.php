@@ -136,6 +136,15 @@ class IconPicker extends FormElementBase {
     $element['#attached']['library'][] = 'meck_fontawesome/picker';
     $element['#attributes']['class'][] = 'meck-fa-picker';
     $element['#attributes']['data-meck-fa-picker'] = '';
+    // Duotone styles (key => layer method), so a style switch in the browser
+    // can add or remove the secondary layer of each preview.
+    $duo = [];
+    foreach (\Drupal::service('meck_fontawesome.catalog')->styles() as $key => $style) {
+      if (!empty($style['duotone'])) {
+        $duo[$key] = $style['layer'] ?? 'liga';
+      }
+    }
+    $element['#attributes']['data-meck-fa-duo'] = json_encode($duo, JSON_FORCE_OBJECT);
     // The allowed list lives in State and follows www: never cache the form.
     $element['#cache']['tags'][] = AllowedList::CACHE_TAG;
     $element['#cache']['max-age'] = 0;

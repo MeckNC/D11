@@ -71,6 +71,13 @@ final class AllowedIconsForm extends FormBase {
       '#attributes' => ['class' => ['meck-fa-admin__about']],
       'files' => ['#markup' => '<p>' . $edition . ' ' . $this->t('No kit, CDN or key is used. The font loads only on pages that show an icon.') . '</p>'],
     ];
+    $county = $this->catalog->county();
+    if ($county) {
+      $names = array_map(fn(string $n): string => (string) $this->catalog->icon($n)[0], $county);
+      $form['about']['county'] = [
+        '#markup' => '<p>' . $this->t("County icons, always allowed on every site: @names. They are built from the county's Font Awesome Kit into the Solid, Regular and Duotone styles (scripts/meck-fa-from-theme.py).", ['@names' => implode(', ', $names)]) . '</p>',
+      ];
+    }
     if ($source) {
       $feed = Url::fromRoute('meck_fontawesome.feed', [], ['absolute' => TRUE])->toString();
       $text = $this->t('Every other county site reads it from <a href=":feed">:feed</a> and shows it read-only. They re-read it when their copy is more than @min minutes old (on cron and whenever an icon picker opens). (@why.)', [

@@ -38,6 +38,10 @@
   inset: 0;
   opacity: 0.4;
 }
+.meck-fa__s--ss01,
+#drupal-off-canvas-wrapper .meck-fa__s--ss01 {
+  font-feature-settings: "ss01";
+}
 @media (forced-colors: active) {
   .meck-fa {
     forced-color-adjust: auto;

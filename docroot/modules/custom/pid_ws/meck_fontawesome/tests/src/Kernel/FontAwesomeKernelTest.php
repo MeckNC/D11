@@ -57,6 +57,13 @@ final class FontAwesomeKernelTest extends KernelTestBase {
   }
 
   /**
+   * A saved list as current() gives it: plus the county icons (1.1.0).
+   */
+  protected function withCounty(array $icons): array {
+    return array_values(array_unique(array_merge($icons, \Drupal::service('meck_fontawesome.catalog')->county())));
+  }
+
+  /**
    * Shield on Dev: the feed path is added at runtime only; Prod is untouched.
    */
   public function testShieldDevExclusion(): void {
@@ -123,6 +130,20 @@ final class FontAwesomeKernelTest extends KernelTestBase {
     $css = file_get_contents(DRUPAL_ROOT . '/' . \Drupal::service('extension.list.module')->getPath('meck_fontawesome') . '/css/meck-fa-fonts.css');
     $this->assertSame(substr_count($css, '@font-face'), substr_count($css, 'font-display: swap;'));
     $this->assertStringNotContainsString('http', str_replace('Generated', '', $css));
+    // County icons (from the Kit) are part of the Font Awesome styles and
+    // allowed on every site, whatever the list says.
+    foreach ($catalog->county() as $name) {
+      $this->assertTrue($catalog->has($name, 'solid'));
+      $this->assertContains($name, $this->allowed()->current()['icons']);
+      $this->assertStringContainsString('meck-fa--solid', Icon::markup($name, 'solid'));
+    }
+    // Font Awesome 7 duotone: the secondary layer is one character in ss01.
+    $styles = $catalog->styles();
+    if (!empty($styles['duotone']['duotone']) && $styles['duotone']['layer'] === 'ss01') {
+      $html = Icon::markup('tree', 'duotone');
+      $this->assertStringContainsString('meck-fa--duo', $html);
+      $this->assertStringContainsString('<span class="meck-fa__s meck-fa__s--ss01">' . mb_chr(0xf1bb) . '</span>', $html);
+    }
   }
 
   /**
@@ -150,12 +171,12 @@ final class FontAwesomeKernelTest extends KernelTestBase {
     $this->assertTrue($this->allowed()->save(['solid', 'regular'], ['phone', 'briefcase', 'bad name']));
     $list = $this->allowed()->current();
     $this->assertSame('www', $list['origin']);
-    $this->assertSame(['briefcase', 'phone'], $list['icons']);
+    $this->assertSame($this->withCounty(['briefcase', 'phone']), $list['icons']);
     $response = FeedController::create($this->container)->feed();
     $this->assertSame(200, $response->getStatusCode());
     $body = json_decode((string) $response->getContent(), TRUE);
     $this->assertSame(AllowedList::FORMAT, $body['format']);
-    $this->assertSame(['briefcase', 'phone'], $body['icons']);
+    $this->assertSame($this->withCounty(['briefcase', 'phone']), $body['icons']);
     $this->assertSame(['solid', 'regular'], $body['styles']);
     $this->assertContains(AllowedList::CACHE_TAG, $response->getCacheableMetadata()->getCacheTags());
     // adopt(): icons already in use are added on www.
@@ -180,7 +201,7 @@ final class FontAwesomeKernelTest extends KernelTestBase {
     ]);
     $this->mock->append(new Response(200, $json, $good));
     $this->assertTrue($this->allowed()->refresh());
-    $this->assertSame(['house', 'phone'], $this->allowed()->current()['icons']);
+    $this->assertSame($this->withCounty(['house', 'phone']), $this->allowed()->current()['icons']);
     $this->assertSame('feed', $this->allowed()->current()['origin']);
     $this->assertSame('https://www.example.gov/meck-fontawesome/allowed.json', $this->allowed()->status()['url']);
     foreach ([
@@ -193,14 +214,14 @@ final class FontAwesomeKernelTest extends KernelTestBase {
     ] as $i => $bad) {
       $this->mock->append($bad);
       $this->assertFalse($this->allowed()->refresh(), "bad answer $i");
-      $this->assertSame(['house', 'phone'], $this->allowed()->current()['icons'], "last good list kept after bad answer $i");
+      $this->assertSame($this->withCounty(['house', 'phone']), $this->allowed()->current()['icons'], "last good list kept after bad answer $i");
       $this->assertFalse($this->allowed()->status()['ok']);
     }
     // Plain http is refused unless the box-only setting allows it.
     $this->setSetting('meck_fontawesome_source_url', 'http://www.example.gov');
     $this->assertFalse($this->allowed()->refresh());
     $this->assertStringContainsString('https', $this->allowed()->status()['message']);
-    $this->assertSame(['house', 'phone'], $this->allowed()->current()['icons']);
+    $this->assertSame($this->withCounty(['house', 'phone']), $this->allowed()->current()['icons']);
     // refreshIfStale() does nothing while the copy is fresh.
     $count = $this->mock->count();
     $this->allowed()->refreshIfStale();
@@ -225,7 +246,7 @@ final class FontAwesomeKernelTest extends KernelTestBase {
     $state = new FormState();
     $built = IconPicker::processPicker($element, $state, $form);
     $names = array_keys($built['icon']['#options']);
-    $this->assertSame(['', 'credit-card', 'house', 'phone', 'tree'], array_map('strval', $names) === $names ? $this->sorted($names) : $this->sorted(array_map('strval', $names)));
+    $this->assertSame($this->sorted($this->withCounty(['', 'credit-card', 'house', 'phone', 'tree'])), array_map('strval', $names) === $names ? $this->sorted($names) : $this->sorted(array_map('strval', $names)));
     $this->assertSame(['solid', 'regular'], array_keys($built['style']['#options']));
     $this->assertStringContainsString('(saved)', (string) $built['icon']['#options']['tree']);
     // House has no Regular glyph in Free: refused; credit-card has one.
@@ -256,7 +277,7 @@ final class FontAwesomeKernelTest extends KernelTestBase {
     $this->installEntitySchema('user');
     $this->setUpCurrentUser([], ['administer meck fontawesome']);
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('meck_fontawesome');
-    $this->assertSame('1.0.5', $info['version']);
+    $this->assertSame('1.1.0', $info['version']);
     $lib = \Drupal::service('library.discovery')->getLibraryByName('meck_fontawesome', 'admin');
     $this->assertSame('1.0.4', $lib['version']);
     $js = file_get_contents(\Drupal::service('extension.list.module')->getPath('meck_fontawesome') . '/js/meck-fa-admin.js');
@@ -315,7 +336,7 @@ final class FontAwesomeKernelTest extends KernelTestBase {
     foreach (['fa-brands fa-android', 'fab fa-android', '<i class="fa-brands fa-android"></i>'] as $pasted) {
       $state = $submit(['solid', 'regular'], "house\n" . $pasted);
       $this->assertSame([], array_map('strval', $state->getErrors()), $pasted);
-      $this->assertEqualsCanonicalizing(['house', 'android'], $this->allowed()->current()['icons'], $pasted);
+      $this->assertEqualsCanonicalizing($this->withCounty(['house', 'android']), $this->allowed()->current()['icons'], $pasted);
     }
     $warnings = array_map('strval', \Drupal::messenger()->messagesByType('warning'));
     $this->assertNotEmpty($warnings);

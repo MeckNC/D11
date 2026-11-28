@@ -87,11 +87,23 @@ supplied by the county, never downloaded by a bot):
 3. Clear caches. Saved icons keep their names; a style the files lack is drawn in Solid.
 
 **Now Pro (Nov. 28, 2026):** the module ships Font Awesome **Pro 7.3.1** (Solid, Regular,
-Light, Thin, Brands; 5,406 icons), copied from the meck theme's own build of the county's
-licensed Pro package by `python3 scripts/meck-fa-from-theme.py` (no zip or download needed;
-re-run it after the theme's Font Awesome is updated). Every Free 6.7.2 icon name is still
-there. Duotone is left out until the module draws Font Awesome 7 duotone. On www, tick the
-new styles (Light, Thin) on the admin page if sites may use them.
+Light, Thin, Duotone, Brands; 5,406 icons), copied from the meck theme's own build of the
+county's licensed Pro package by `python3 scripts/meck-fa-from-theme.py` (no zip or download
+needed; re-run it after the theme's Font Awesome is updated). Every Free 6.7.2 icon name is
+still there. On www, tick the new styles (Light, Thin, Duotone) on the admin page if sites
+may use them.
+
+## County icons (from the Font Awesome Kit)
+The county's own icons, uploaded to its Font Awesome Kit (MeckNC.gov), are drawn as font
+characters in the Solid, Regular and Duotone styles, so editors pick them like any other icon,
+and every site may use them whatever the allowed list says. The sites do not load the Kit, so
+an icon added or changed in the Kit is brought in by hand:
+
+1. Copy each icon's SVG shapes into `scripts/data/fa-custom-icons.txt` (one line per icon and
+   style: `name-style#viewBox#paths`; see `scripts/meck_fa_custom.py`).
+2. Run `python3 scripts/meck-fa-from-theme.py`. It builds `fa-custom-{solid,regular,duotone}.woff`
+   and adds the icons to the catalog (code points from U+E9C0, in name order).
+3. Commit and deploy; clear caches.
 
 ## Updates from component 1.0.0
 CTA cards, Icon card and Meck Tabbed 1.1.0 each have an update hook that turns this module on

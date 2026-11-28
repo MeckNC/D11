@@ -91,11 +91,18 @@ final class Icon {
     }
     $class = array_merge(['meck-fa', 'meck-fa--' . $draw], $classes);
     $inner = '<span class="meck-fa__p">' . $char . '</span>';
-    if (!empty($catalog->styles()[$draw]['duotone'])) {
-      // Font Awesome 6 duotone: the secondary layer is the code point twice
-      // (a ligature in the duotone font), drawn at 40% behind the primary.
+    $style = $catalog->styles()[$draw];
+    if (!empty($style['duotone'])) {
+      // Duotone: a secondary layer drawn at 40% behind the primary. Font
+      // Awesome 7 draws it as the same code point in stylistic set 1 (ss01);
+      // Font Awesome 6 as the code point twice (a ligature).
       $class[] = 'meck-fa--duo';
-      $inner .= '<span class="meck-fa__s">' . $char . $char . '</span>';
+      if (($style['layer'] ?? 'liga') === 'ss01') {
+        $inner .= '<span class="meck-fa__s meck-fa__s--ss01">' . $char . '</span>';
+      }
+      else {
+        $inner .= '<span class="meck-fa__s">' . $char . $char . '</span>';
+      }
     }
     return '<span class="' . Html::escape(implode(' ', $class)) . '" aria-hidden="true" data-icon="' . Html::escape($name) . '">' . $inner . '</span>';
   }

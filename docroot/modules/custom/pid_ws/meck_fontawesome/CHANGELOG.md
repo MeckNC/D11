@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- **County icons.** The county's own icons from its Font Awesome Kit (Gazebo, Indoor Pavilion, Playground, Skatepark, Swings) are now real font characters in the Solid, Regular and Duotone styles, picked like any other icon. They are built by `scripts/meck-fa-from-theme.py` (with `scripts/meck_fa_custom.py`) from the shapes in `scripts/data/fa-custom-icons.txt` into small WOFF fonts, added to each style's font name with `unicode-range` U+E9C0 to U+E9C4. Every site may use them whatever the allowed list says (`Catalog::county()`); the Allowed icons page lists them.
+- **Duotone (Pro).** Font Awesome 7 Duotone is shipped. Its secondary layer is the same character in stylistic set 1 (`ss01`), so the catalog marks the style `"layer": "ss01"` and `Icon::markup()` draws one character with class `meck-fa__s--ss01`; Font Awesome 6 files still use the doubled-character ligature. The picker preview adds or removes the layer when the style changes. 229 Pro icons (letters, digits, simple arrows) have no duotone shape and are left out of that style (`scripts/data/fa-no-duotone.txt`).
+- Duotone is not on the starter list; www's administrators add the style to the allowed list when they want it.
+- Module only: no config, no update hook.
+
 ## 1.0.5
 
 - The allowed icon list comes from the **Meck regions parent site**, the same source as menus, Meck Colors, Typography, Tabs, Buttons and section spacing. The parent site publishes it; every other site follows it. Meck Tabs' allowed components follow the same parent (they use this module's source). `$settings['meck_fontawesome_source_url']` and `$settings['meck_fontawesome_role']` still win; this module's own `source_url` is only used where meck_regions is not installed.
