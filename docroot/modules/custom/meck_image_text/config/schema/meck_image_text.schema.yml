@@ -1,0 +1,66 @@
+block.settings.meck_image_text:
+  type: block_settings
+  label: 'Image text block'
+  mapping:
+    data:
+      type: mapping
+      label: 'Image text (2 col)'
+      mapping:
+        heading:
+          type: label
+          label: 'Heading'
+        heading_level:
+          type: string
+          label: 'Heading level (2-6)'
+        item_level:
+          type: string
+          label: 'Item heading level (2-6)'
+        split:
+          type: string
+          label: 'Image width percent (40, 50, 60)'
+        card:
+          type: string
+          label: 'Card style (rounded, square, none)'
+        items:
+          type: sequence
+          label: 'Items'
+          sequence:
+            type: mapping
+            label: 'Item'
+            mapping:
+              media_uuid:
+                type: string
+                label: 'Image media UUID'
+              side:
+                type: string
+                label: 'Image side (left or right)'
+              tag:
+                type: label
+                label: 'Tag'
+              title:
+                type: label
+                label: 'Heading'
+              accent:
+                type: string
+                label: 'Heading accent color (Meck palette ref)'
+              text:
+                type: text
+                label: 'Text'
+              link:
+                type: string
+                label: 'Button 1 link'
+              action_text:
+                type: label
+                label: 'Button 1 text'
+              action_style:
+                type: string
+                label: 'Button 1 style (solid/white:tone)'
+              link2:
+                type: string
+                label: 'Button 2 link'
+              action_text2:
+                type: label
+                label: 'Button 2 text'
+              action_style2:
+                type: string
+                label: 'Button 2 style (solid/white:tone)'

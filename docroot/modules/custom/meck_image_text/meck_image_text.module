@@ -1,0 +1,27 @@
+<?php
+
+/**
+ * @file
+ * Meck Image Text.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_theme().
+ */
+function meck_image_text_theme(): array {
+  return [
+    'meck_image_text' => [
+      'variables' => [
+        'heading' => '',
+        'heading_level' => '2',
+        'heading_id' => '',
+        'item_level' => '2',
+        'split' => '50',
+        'card' => 'rounded',
+        'items' => [],
+      ],
+    ],
+  ];
+}

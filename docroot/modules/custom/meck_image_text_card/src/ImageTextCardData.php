@@ -61,8 +61,15 @@ final class ImageTextCardData {
       'cards' => [],
       'more_text' => 'See More',
       'more_link' => '',
+      'default_image' => '',
+      'phone' => 'stack',
     ];
   }
+
+  /**
+   * Phone layouts: one card per row, or a swipe-through carousel (Figma).
+   */
+  public const PHONE = ['stack', 'carousel'];
 
   /**
    * An empty card.
@@ -184,6 +191,8 @@ final class ImageTextCardData {
       'cards' => array_slice($cards, 0, self::MAX_CARDS),
       'more_text' => static::line($d['more_text'], 40) ?: 'See More',
       'more_link' => static::line($d['more_link'], 2048),
+      'default_image' => is_scalar($d['default_image']) && preg_match('/^[0-9a-f-]{36}$/i', (string) $d['default_image']) ? (string) $d['default_image'] : '',
+      'phone' => in_array((string) $d['phone'], self::PHONE, TRUE) ? (string) $d['phone'] : 'stack',
     ];
   }
 

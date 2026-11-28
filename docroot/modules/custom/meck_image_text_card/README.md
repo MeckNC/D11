@@ -1,4 +1,4 @@
-# Image text card (meck_image_text_card) 1.0.0
+# Image text cards (meck_image_text_card) 1.2.0
 
 The Meck Image Text Card component for Layout Builder, from Figma "Image Text
 Card" (Final Meck Design Files).
@@ -18,6 +18,11 @@ The block also has an optional heading and intro, 2, 3 or 4 cards per row
 (fewer in narrow sections, one on phones), one **card color** from the Meck
 palette (Meck color picker; only colors dark enough for the white tag text),
 and an optional "See More" link under the cards.
+
+Block settings also offer a **Default image** (Meck media picker, Acquia DAM
+first) shown, as a decorative image, on cards without their own image, and
+**On phones**: one card per row, or a swipe-through carousel with Previous,
+Next and "1 of N" (Figma "Mobile Click thru").
 
 Variants from Figma map to what you fill in: no tag, no image, image and title
 only, clickable or not.

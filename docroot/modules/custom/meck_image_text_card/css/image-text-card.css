@@ -155,6 +155,67 @@
   .mitc__tag { padding: 0.625rem 1.5rem; font-size: 1rem; }
 }
 
+/* Phones, carousel: the cards scroll sideways one at a time (Figma). */
+@media (max-width: 39.99em) {
+  .mitc--phone-carousel .mitc__grid {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .mitc--phone-carousel .mitc__grid::-webkit-scrollbar {
+    display: none;
+  }
+  .mitc--phone-carousel .mitc__card {
+    flex: 0 0 86%;
+    scroll-snap-align: start;
+  }
+}
+.mitc__nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.mitc__nav[hidden] {
+  display: none;
+}
+.mitc__navbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 2px solid var(--mitc-color);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--mitc-color);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.mitc__navbtn:hover:not(:disabled) {
+  background: var(--mitc-tint);
+}
+.mitc__navbtn:focus-visible {
+  outline: 3px solid var(--meck-focus-color, #2491ff);
+  outline-offset: 2px;
+}
+.mitc__navbtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.mitc__count {
+  margin: 0;
+  min-width: 4.5rem;
+  font-size: 1rem;
+  text-align: center;
+}
+
 @media (forced-colors: active) {
   .mitc__card { border-color: CanvasText; }
   .mitc__tag { border-block-end: 1px solid CanvasText; }

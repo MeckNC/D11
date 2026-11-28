@@ -3,7 +3,7 @@
 Version 1.1.2 provides **Gradient Hero** as a core Single Directory Component
 listed in Drupal Canvas. It also provides the **Gradient Hero** Layout Builder
 block in the **Meck** category. On wide screens (1024px and up), the photo fills the band under a MeckNC Colors
-gradient (meck_colors 1.1.4 or later). The white title (the page h1), an
+gradient (meck_colors 1.1.4 or later). The white heading (H2 by default), an
 optional summary and an optional white Meck button with a navy label sit on
 the solid side of the gradient, left or right, over a solid block in the
 gradient's solid color, so text is never placed on the photo alone. On
@@ -27,12 +27,10 @@ phones, the photo stacks above a block in the solid color.
 - **Gradient side.** Left (default) or Right: the side where the gradient
   is solid and the text sits. The right side is the Figma gradient mirrored.
   Blocks saved before 1.1.0 render as Dark Blue, left.
-- **Title.** Required. It renders as the page's h1. On the canonical page of
-  an entity whose layout has a Gradient Hero, the module empties the page
-  title blocks (`page_title_block`, `datum_block:page-title`,
-  `meck_layouts_page_title`) so the page keeps one h1. meck_uswds 1.0.11
-  also skips its node title h1 there (`meck_gradient_hero_entity_has_hero()`).
-  On pages without a Gradient Hero nothing is hidden.
+- **Title.** Required. The hero heading: H2 by default, with a selectable
+  **Heading level** (H2-H6). The page title always shows above the layout
+  (the page's h1); only the page's **Hide page title** option hides it
+  (1.2.0; before, a hero hid the page title and was the h1).
 - **Summary.** Optional plain text.
 - **Button URL and Button label.** The URL accepts a page picked in the
   autocomplete, a site path such as /node/1, or a full https:// address.

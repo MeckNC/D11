@@ -1,0 +1,7 @@
+services:
+  # Reads every county site's facilities (and the services that name them)
+  # from the Search API index "content" as Meck Services Cards data.
+  meck_facility_cards.source:
+    class: Drupal\meck_facility_cards\FacilitySource
+    arguments:
+      - '@meck_news_listing.card_image'

@@ -132,6 +132,7 @@ module:
   meck_hero: 0
   meck_hero_search: 0
   meck_icon_card: 0
+  meck_image_text: 0
   meck_image_text_card: 0
   meck_keys: 0
   meck_layouts: 0

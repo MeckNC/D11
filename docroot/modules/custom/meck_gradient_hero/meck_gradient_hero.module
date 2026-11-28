@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Gradient Hero: a Layout Builder block with the page h1.
+ * Gradient Hero: a Layout Builder block (photo, gradient, heading, button).
  */
 
 use Drupal\Core\Cache\CacheableMetadata;
@@ -17,7 +17,7 @@ use Drupal\layout_builder\Entity\LayoutEntityDisplayInterface;
  */
 function meck_gradient_hero_help($route_name, RouteMatchInterface $route_match) {
   if ($route_name === 'help.page.meck_gradient_hero') {
-    return '<p>' . t('Provides the <em>Gradient Hero</em> block (Layout Builder, category Meck): a photo from the Media Library or Acquia DAM under a MeckNC Colors gradient (Dark Blue, Dark Gold, Dark Green, Dark Teal, Dark Purple or Dark Orange, on the left or right), with the title as the page heading, an optional summary and an optional white button on the solid part of the gradient. When a page layout has a Gradient Hero, the separate page title block is hidden there so the page keeps one main heading.') . '</p>';
+    return '<p>' . t('Provides the <em>Gradient Hero</em> block (Layout Builder, category Meck): a photo from the Media Library or Acquia DAM under a MeckNC Colors gradient (Dark Blue, Dark Gold, Dark Green, Dark Teal, Dark Purple or Dark Orange, on the left or right), with a heading (H2 by default; the level is selectable), an optional summary and an optional white button on the solid part of the gradient. The page title always shows, unless Hide page title is ticked on the page.') . '</p>';
   }
   return NULL;
 }
@@ -34,49 +34,13 @@ function meck_gradient_hero_theme($existing, $type, $theme, $path) {
         'image' => NULL,
         'button' => NULL,
         'heading_id' => 'meck-gradient-hero-title',
+        'heading_level' => '2',
         'gradient' => 'dark_blue',
         'side' => 'left',
         'gradient_style' => '',
       ],
     ],
   ];
-}
-
-/**
- * Plugin IDs of the page title blocks a Gradient Hero replaces.
- */
-const MECK_GRADIENT_HERO_TITLE_BLOCKS = [
-  'page_title_block',
-  'datum_block:page-title',
-  'meck_layouts_page_title',
-];
-
-/**
- * Implements hook_preprocess_HOOK() for block templates.
- *
- * The hero title is the page h1, so the page title block is emptied on the
- * canonical page of an entity whose layout has a Gradient Hero.
- */
-function meck_gradient_hero_preprocess_block(array &$variables): void {
-  if (!in_array($variables['plugin_id'] ?? '', MECK_GRADIENT_HERO_TITLE_BLOCKS, TRUE)) {
-    return;
-  }
-  $cacheability = new CacheableMetadata();
-  if (_meck_gradient_hero_route_has_hero($cacheability)) {
-    $variables['content'] = [];
-  }
-  CacheableMetadata::createFromRenderArray($variables)->merge($cacheability)->applyTo($variables);
-}
-
-/**
- * Implements hook_preprocess_HOOK() for page_title.
- */
-function meck_gradient_hero_preprocess_page_title(array &$variables): void {
-  $cacheability = new CacheableMetadata();
-  if (_meck_gradient_hero_route_has_hero($cacheability)) {
-    $variables['title'] = NULL;
-  }
-  CacheableMetadata::createFromRenderArray($variables)->merge($cacheability)->applyTo($variables);
 }
 
 /**

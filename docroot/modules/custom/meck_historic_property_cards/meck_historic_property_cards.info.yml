@@ -1,0 +1,9 @@
+name: 'Meck Historic Property Cards'
+type: module
+description: 'Historic properties as wide list cards or regular cards, exactly like Meck Services Cards: hl.mecknc.gov landmarks live from the shared county search index, plus this site''s Meck Historic Property pages, grouped or filtered by town or area.'
+core_version_requirement: ^10.3 || ^11
+package: 'Mecklenburg Components'
+version: '1.1.0'
+dependencies:
+  - search_api:search_api
+  - meck_services_cards:meck_services_cards (>=1.2.2)

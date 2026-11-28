@@ -14,18 +14,25 @@ use Drupal\Tests\UnitTestCase;
  */
 final class ButtonsTest extends UnitTestCase {
 
+  /**
+   * Counts zero, one or two buttons.
+   */
   public function testButtonCount(): void {
     $card = static fn(array $c): array => ImageTextCardData::cleanCard($c + ['title' => 'T']);
     $this->assertSame(0, ImageTextCardData::buttonCount($card([])));
     $this->assertSame(1, ImageTextCardData::buttonCount($card(['link' => '/a'])));
-    $this->assertSame(2, ImageTextCardData::buttonCount($card(['link' => '/a', 'link2' => '/b', 'action_text2' => 'More'])));
+    $both = ['link' => '/a', 'link2' => '/b', 'action_text2' => 'More'];
+    $this->assertSame(2, ImageTextCardData::buttonCount($card($both)));
     // Button 2 needs its text.
     $this->assertSame(1, ImageTextCardData::buttonCount($card(['link' => '/a', 'link2' => '/b'])));
     // Button 2 alone.
     $this->assertSame(1, ImageTextCardData::buttonCount($card(['link2' => '/b', 'action_text2' => 'Go'])));
   }
 
-  public function testButton2StyleIsAlwaysAMeckButton(): void {
+  /**
+   * Button 2 always uses a Meck Button style.
+   */
+  public function testSecondButtonStyleIsMeckButton(): void {
     $this->assertSame('solid:orange', ImageTextCardData::buttonStyle('solid:orange'));
     $this->assertSame('white:teal', ImageTextCardData::buttonStyle('white:teal'));
     $this->assertSame(ImageTextCardData::BUTTON2_STYLE, ImageTextCardData::buttonStyle('link'));
@@ -36,6 +43,9 @@ final class ButtonsTest extends UnitTestCase {
     $this->assertSame(ImageTextCardData::BUTTON2_STYLE, $card['action_style2']);
   }
 
+  /**
+   * A card with only button 2 is not empty.
+   */
   public function testCardWithOnlyButton2IsNotEmpty(): void {
     $card = ImageTextCardData::cleanCard(['link2' => '/b']);
     $this->assertFalse(ImageTextCardData::isEmpty($card));
