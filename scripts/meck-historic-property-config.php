@@ -34,13 +34,14 @@ $fields = [
 ];
 // Meck Historic Property's own fields (and their vocabularies).
 $own = [
-  'field_historic_area', 'field_historic_property_type',
+  'field_historic_area', 'field_historic_neighborhood', 'field_historic_property_type',
   'field_designation_status', 'field_designation_date', 'field_year_built',
   'field_architect', 'field_architectural_style', 'field_open_to_public',
 ];
 $names = [
   'taxonomy.vocabulary.meck_historic_area',
   'taxonomy.vocabulary.meck_historic_property_type',
+  'taxonomy.vocabulary.meck_historic_neighborhood',
 ];
 foreach ($own as $f) {
   $names[] = "field.storage.node.$f";

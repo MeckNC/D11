@@ -11,7 +11,7 @@ field_name: field_historic_area
 entity_type: node
 bundle: meck_historic_property
 label: Region
-description: 'The town, Charlotte neighborhood or historic district the property is in. Historic Property Cards group and filter by it.'
+description: 'The larger area the property is in, as hl.mecknc.gov groups landmarks (for example South Inner, Uptown or Davidson). Historic Property Cards group and filter by it; Neighborhood is the finer grouping.'
 required: false
 translatable: false
 default_value: {  }

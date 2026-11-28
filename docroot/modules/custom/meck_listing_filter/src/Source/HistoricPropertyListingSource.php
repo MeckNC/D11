@@ -16,8 +16,10 @@ use Drupal\search_api_solr\Utility\Utility;
  * Hl.mecknc.gov's landmarks and this site's Meck Historic Property pages,
  * as Meck Historic Property Cards lists them.
  *
- * Facets: Region (the property's town or district) and Property type. Laid
- * out as the Park Search design, without icons.
+ * Facets: Region (the larger area, as hl.mecknc.gov groups landmarks),
+ * Property type and Neighborhood (from the county GIS; this site's pages
+ * only, closed until opened). Laid out as the Park Search design, without
+ * icons.
  */
 class HistoricPropertyListingSource implements ListingSourceInterface {
 
@@ -87,6 +89,7 @@ class HistoricPropertyListingSource implements ListingSourceInterface {
     return [
       'region' => ['label' => 'Region'],
       'type' => ['label' => 'Property type'],
+      'neighborhood' => ['label' => 'Neighborhood', 'closed' => TRUE],
     ];
   }
 
@@ -133,6 +136,7 @@ class HistoricPropertyListingSource implements ListingSourceInterface {
       $item['facets'] = array_filter([
         'region' => LocalNodes::termOptions($node, 'field_historic_area'),
         'type' => LocalNodes::termOptions($node, 'field_historic_property_type'),
+        'neighborhood' => $node->hasField('field_historic_neighborhood') ? LocalNodes::termOptions($node, 'field_historic_neighborhood') : [],
       ]);
       $words = [];
       foreach (['field_year_built', 'field_architect', 'field_architectural_style'] as $field) {

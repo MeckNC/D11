@@ -31,11 +31,12 @@
  *               (for example /facility/valerie-c-woodard-community-resource-
  *               center) instead of the last part of the live address.
  *   --skip-category=  Leave out live pages whose terms are all in this
- *               comma list (for example hl.mecknc.gov's area hubs, tagged
- *               only "Designated Historic Landmarks" or "Charlotte").
+ *               comma list (for example hl.mecknc.gov's area hubs and list
+ *               pages, tagged only "Designated Historic Landmarks",
+ *               "Historic Landmark" or "Charlotte").
  *
  * Historic properties from hl.mecknc.gov:
- *   drush php:script scripts/meck-www-sync.php -- --source=https://hl.mecknc.gov --types=facility:meck_historic_property --path-prefix=/historic-properties --skip-parents --skip-category="Designated Historic Landmarks,Charlotte"
+ *   drush php:script scripts/meck-www-sync.php -- --source=https://hl.mecknc.gov --types=facility:meck_historic_property --path-prefix=/historic-properties --skip-parents --skip-category="Designated Historic Landmarks,Historic Landmark,Charlotte"
  *
  * Two public sources, read-only:
  * - JSON:API (https://www.mecknc.gov/jsonapi): titles, URL aliases,
@@ -1399,6 +1400,22 @@ $live_titles = [];
 foreach ($items as $i) {
   $live_titles[strtolower(rtrim($i['path'], '/'))] = $i['title'];
 }
+// Hub pages (pages with others under their address) by lower-case title:
+// on hl.mecknc.gov the areas (Matthews, South Inner, Uptown…), also used as
+// categories, so a landmark outside the area folders still gets its area.
+$hub_names = [];
+$live_paths = array_keys($live_titles);
+foreach ($live_titles as $path => $title) {
+  foreach ($live_paths as $other) {
+    if ($other !== $path && str_starts_with($other, $path . '/')) {
+      $hub_names[mb_strtolower($title)] = $title;
+      break;
+    }
+  }
+}
+foreach (['designated historic landmarks', 'historic landmark', 'historic properties', 'properties'] as $not_area) {
+  unset($hub_names[$not_area]);
+}
 // Pages tagged only with --skip-category terms.
 if ($skip_terms) {
   $names = [];
@@ -1564,10 +1581,12 @@ foreach ($items as $item) {
     }
     $node->set($field, $ids);
   }
-  // Meck Historic Property: Area from the hub page above the landmark on
-  // hl.mecknc.gov (Matthews, Plaza Midwood…); Property type from the live
-  // categories that are not areas or hubs (House, Church…); Designation
-  // "designated" when not yet set. Editors' other details are kept.
+  // Meck Historic Property: Region from the hub page above the landmark on
+  // hl.mecknc.gov (Matthews, South Inner…), or from its area category when
+  // it is outside the area folders; Property type from the live categories
+  // that are not areas or hubs (House, Church…); Designation "designated"
+  // when not yet set. A live page with no area or no type keeps the page's
+  // own; editors' other details are kept.
   if ($node->hasField('field_historic_area')) {
     // The hub page just above, else that folder in words ("west-inner"
     // becomes "West Inner"); nothing at the top of the landmarks.
@@ -1577,10 +1596,23 @@ foreach ($items as $item) {
     if (isset($live_titles[$up])) {
       $area = $live_titles[$up];
     }
-    elseif ($up !== '' && !preg_match('~/(designated-historic-landmarks|properties)$~', $up)) {
+    elseif ($up !== '' && $up !== '/facility' && !preg_match('~/(designated-historic-landmarks|properties)$~', $up)) {
       $area = ucwords(str_replace('-', ' ', basename($up)));
     }
-    $node->set('field_historic_area', $area !== '' && ($tid = $term('meck_historic_area', $area)) ? ['target_id' => $tid] : []);
+    // Outside the area folders (/facility/freeman-house): the category that
+    // is an area (Matthews, Uptown…).
+    if ($area === '') {
+      foreach ($rel_names($item['relationships']['field_facility_category'] ?? []) as $name) {
+        if (isset($hub_names[mb_strtolower($name)])) {
+          $area = $hub_names[mb_strtolower($name)];
+          break;
+        }
+      }
+    }
+    // No area found: keep what the page has (an editor's or an earlier run's).
+    if ($area !== '' && ($tid = $term('meck_historic_area', $area))) {
+      $node->set('field_historic_area', ['target_id' => $tid]);
+    }
     if ($node->hasField('field_historic_property_type')) {
       $not_types = array_map('mb_strtolower', [...array_values($live_titles), 'Designated Historic Landmarks', 'Historic Landmark', 'Charlotte', 'County Facility']);
       $types = [];
@@ -1589,7 +1621,11 @@ foreach ($items as $item) {
           $types[] = ['target_id' => $tid];
         }
       }
-      $node->set('field_historic_property_type', $types);
+      // No live type: keep what the page has (an editor's, or one from
+      // scripts/meck-historic-gis.php).
+      if ($types) {
+        $node->set('field_historic_property_type', $types);
+      }
     }
     if ($node->hasField('field_designation_status') && $node->get('field_designation_status')->isEmpty()) {
       $node->set('field_designation_status', 'designated');
