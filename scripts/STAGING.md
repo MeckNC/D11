@@ -155,6 +155,13 @@ this order. Nothing here changes search config.
    (Filter page: that page's path). Park admins edit the Contact Us section
    shown on every park page in Content > Park contact (permission "Edit the
    park contact section").
+   **Park regions:** every park's region (North, Central, South) comes from
+   the Park and Rec park map (MCPR-Park-Map-WEB.pdf in the DAM), saved as
+   `scripts/data/park-regions.csv` (203 parks). On parkandrec:
+   `drush php:script scripts/meck-park-regions.php` (lists the changes, the
+   pages that match no listed park, and the listed parks with no page), then
+   again with `-- --apply`. Add `--create-missing` to make a Draft Meck Park
+   (title and region) for each listed park that has no page yet.
 7. **hl only:** `drush en meck_property_page -y`, then re-run
    `drush php:script scripts/meck-historic-property-config.php` (Historic
    area becomes Region; pages get the property header and sidebar). Make a
