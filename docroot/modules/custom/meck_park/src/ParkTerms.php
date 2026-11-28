@@ -17,7 +17,7 @@ final class ParkTerms {
    * From the county GIS Park Locations layer's amenity flags, as approved
    * (Nov. 27, 2026), most common first: see ParkImport::FLAGS. Nature
    * centers count as Nature Preserve; mountain bike and bike trails are one;
-   * walking and running trails are one.
+   * walking and running trails are one; boating and sailing are one.
    */
   public const AMENITIES = [
     'Playground' => 'child-reaching',
@@ -44,7 +44,7 @@ final class ParkTerms {
     'Dock or Pier' => 'anchor',
     'Splash Pad' => 'water',
     'Amphitheater' => 'masks-theater',
-    'Boating' => 'sailboat',
+    'Boating and Sailing' => 'sailboat',
     'Horseshoes' => 'magnet',
     'Gaga Ball' => 'circle-dot',
     'Gazebo' => 'archway',
@@ -57,10 +57,8 @@ final class ParkTerms {
     'Conference Center' => 'people-group',
     'Swimming' => 'person-swimming',
     'Table Tennis' => 'table-tennis-paddle-ball',
-    'Fire Pit' => 'fire',
     'Horseback Riding' => 'horse',
     'RC Flying Field' => 'plane',
-    'Sailing' => 'sailboat',
     'Shuffleboard' => 'hockey-puck',
   ];
 

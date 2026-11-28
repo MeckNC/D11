@@ -60,7 +60,7 @@ final class ParkImport {
    *
    * Flags not listed are left out (camping, recreation center, fitness
    * equipment, gardens, ADA, open green space, shade arbor, concessions,
-   * interpretive exhibits, environmental education and others).
+   * interpretive exhibits, environmental education, fire pit and others).
    */
   public const FLAGS = [
     'playground' => 'Playground',
@@ -88,7 +88,7 @@ final class ParkImport {
     'dockpier' => 'Dock or Pier',
     'spraygroun' => 'Splash Pad',
     'ampitheate' => 'Amphitheater',
-    'boating' => 'Boating',
+    'boating' => 'Boating and Sailing',
     'horseshoe' => 'Horseshoes',
     'gagaball' => 'Gaga Ball',
     'gazebo' => 'Gazebo',
@@ -101,10 +101,9 @@ final class ParkImport {
     'confcenter' => 'Conference Center',
     'swimming' => 'Swimming',
     'tabletenni' => 'Table Tennis',
-    'firepit' => 'Fire Pit',
     'horseback' => 'Horseback Riding',
     'rcflyarea' => 'RC Flying Field',
-    'sailing' => 'Sailing',
+    'sailing' => 'Boating and Sailing',
     'shuflboard' => 'Shuffleboard',
   ];
 
