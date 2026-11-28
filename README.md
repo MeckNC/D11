@@ -109,6 +109,21 @@ This was tested on an Acquia Cloud IDE (Acquia MEO) on 2026-11-24. `settings.php
 
 Steps for environments that already run this codebase. Newest first.
 
+### 2026-11-28 (PRs #133 to #140)
+
+Deploy with **Turn on modules** ticked, then follow `scripts/STAGING.md` in
+order: listing filters and parks (park import: list, then apply), the
+historic property config, the hl.mecknc.gov import and the county GIS
+details (list, then apply), the service index fields and the facility
+archive. Highlights: Meck Listing Filter and Explorer, Meck Park, Meck
+Property Page, Meck Global Alerts and Global Content, Font Awesome Pro with
+the county's own icons, Meck Image Text Card 1.3.0, config splits per site
+(no `drush cim` until one site is tried and signed off), and the Site
+Factory leftovers removed. Make the Acquia deploy keys new first (see
+`scripts/STAGING.md`, after the Acquia security incident). Pull requests are
+tested on Stage as described in `scripts/STAGING.md` ("Testing a pull
+request on Stage").
+
 ### 2026-11-25 (PRs #57 to #73)
 
 **Code and packages**
