@@ -38,13 +38,8 @@ if (function_exists('acquia_hosting_db_choose_active')) {
   acquia_hosting_db_choose_active($conf['acquia_hosting_site_info']['db'], 'default', $databases, $conf);
 }
 
-// Enable the County config split for the County site id.
-if (isset($GLOBALS['config']['acsf_site_id']) && $GLOBALS['config']['acsf_site_id'] === 126) {
-  $config['config_split.config_split.site_county']['status'] = TRUE;
-}
-else {
-  $config['config_split.config_split.site_other']['status'] = TRUE;
-}
+// Environment and site config splits, by Acquia environment and hostname.
+require_once __DIR__ . '/meo-splits.php';
 
 /**
  * Reference - docroot/core/assets/scaffold/files/example.settings.local.php
