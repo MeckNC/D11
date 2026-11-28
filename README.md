@@ -31,7 +31,7 @@ Snapshot of the Mecklenburg County Digital Experience Platform codebase, exporte
 - `config/default`: the site's configuration (sync directory; `settings.php` points at `../config`).
 - `config/fresh-install`: 81 items for new installs only: 77 block placements, `system.site`, `meck_search.*` and menu link overrides. (The 3 webforms, 33 webform option lists and 3 webform block placements were removed with Webform on 2026-11-25.) In this copy `system.site` sets the front page to `/user/login` and clears the 404 page, because the original targets (`/node/536`, `/404`) are content. **Never import this folder into a site that already has a database**: it would overwrite that site's blocks and site settings.
 - `config/sites`, `config/site_type`, `config/envs`: Site Factory, site-type (publisher/subscriber) and per-environment config.
-- `factory-hooks/`: Acquia Site Factory settings includes.
+- `factory-hooks/`: settings includes (`post-settings-php/000-includes.php` is loaded by `docroot/sites/default/settings.php`; the name dates from Site Factory).
 - `salt.txt`: the Drupal hash salt, read by Acquia's recommended settings. Keep this repo private.
 - `docroot/modules/custom`: custom modules (43 `meck_*` modules are enabled).
 
@@ -95,7 +95,7 @@ Between environments of the same Acquia application, the Cloud UI can copy the d
 
 Run `bash scripts/d11-fresh-install.sh` from the repo root. **It replaces the current database.** It installs the `mecklenburg` profile, sets the site UUID, enables themes and contrib/core modules first, imports `config/default`, then imports `config/fresh-install` with Config Ignore paused. Read the comments in the script for why each step is needed. Then log in with `drush user:login` (from `docroot/`).
 
-On Site Factory, create new sites from the Factory UI instead.
+(Site Factory is retired; new MEO sites are added in Acquia Cloud, see scripts/STAGING.md.)
 
 After a fresh install:
 
@@ -184,4 +184,5 @@ npm run build     # compiles CSS and tokens, copies USWDS JS, images and fonts i
 
 - Hidden IDE backup folders (names like `.something-backup-<timestamp>`) were removed and are ignored via `.gitignore`.
 - The codebase was built for Acquia Site Factory (`acsf` modules, `meck_acsf`, `config/sites`, `factory-hooks/`). On a plain Acquia Cloud environment these stay enabled; the running IDE site already works with them outside Site Factory.
+- Site Factory is retired. Its Azure DevOps pipelines, `scripts/azure/`, the `manual-deploy-*.sh` scripts (which ran `drush cim` on every site) and the Site Factory-only hooks (`factory-hooks/db-update`, `post-install`, `post-site-install`) are removed. Still to remove, in this order: uninstall `acsf`, `acsf_duplication`, `acsf_theme`, `acsf_variables` and `meck_acsf` on every site (`drush pmu`, Stage first), then drop `drupal/acsf`, `acquia/acsf-tools` and `acquia/drs-acsf` with Composer. Removing the code while those modules are on would break the sites.
 - The repo root also holds working files from development (zip files, logs, `composer.json.pre-*` backups). Drupal does not use them.
