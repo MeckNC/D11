@@ -85,9 +85,10 @@ class ParksAndPopularTest extends KernelTestBase {
     $this->assertSame('Freedom Park', $freedom['title']);
     $this->assertSame(['north' => 'North'], $freedom['facets']['region']);
     $this->assertSame(['dog-park' => 'Dog Park', 'playground' => 'Playground'], $freedom['facets']['amenities']);
+    // Icons in amenity order (most common first).
     $expected = [
-      ['label' => 'Dog Park', 'icon' => 'solid:dog'],
       ['label' => 'Playground', 'icon' => 'solid:child-reaching'],
+      ['label' => 'Dog Park', 'icon' => 'solid:dog'],
     ];
     $this->assertSame($expected, $freedom['icons']);
     $this->assertSame('Dog Park', $freedom['tag']);

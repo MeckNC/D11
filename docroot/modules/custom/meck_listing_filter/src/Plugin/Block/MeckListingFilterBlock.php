@@ -48,11 +48,26 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
     'source' => '',
     'heading' => 'Filters',
     'per_page' => 10,
-    'show_more' => 8,
+    // 0: the listing's own default (SHOW_MORE).
+    'show_more' => 0,
     'collapsed' => [],
     'labels' => [],
     'tone' => 'navy',
   ];
+
+  /**
+   * Options shown per group before "Show more", by listing (else 8).
+   *
+   * Parks list 20 of their 40 amenities first.
+   */
+  public const SHOW_MORE = ['parks' => 20];
+
+  /**
+   * Options shown per group before "Show more" for a listing.
+   */
+  public static function showMore(int $saved, string $source): int {
+    return $saved >= 3 ? min(50, $saved) : (self::SHOW_MORE[$source] ?? 8);
+  }
 
   /**
    * Meck Buttons tones offered for the Apply and Clear All buttons.
@@ -133,9 +148,10 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
     $form['show_more'] = [
       '#type' => 'number',
       '#title' => $this->t('Options shown in each group before "Show more"'),
+      '#description' => $this->t('Leave empty for the default: 20 for Parks, 8 for the others.'),
       '#min' => 3,
       '#max' => 50,
-      '#default_value' => (int) $config['show_more'],
+      '#default_value' => (int) $config['show_more'] >= 3 ? (int) $config['show_more'] : NULL,
     ];
     $groups = [];
     foreach ($this->sources->all() as $source) {
@@ -182,7 +198,8 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
     $this->configuration['source'] = (string) ($values['source'] ?? '');
     $this->configuration['heading'] = trim((string) ($values['heading'] ?? ''));
     $this->configuration['per_page'] = (int) ($values['per_page'] ?? 10);
-    $this->configuration['show_more'] = min(50, max(3, (int) ($values['show_more'] ?? 8)));
+    $show_more = (int) ($values['show_more'] ?? 0);
+    $this->configuration['show_more'] = $show_more > 0 ? min(50, max(3, $show_more)) : 0;
     $this->configuration['collapsed'] = array_values(array_filter((array) ($values['collapsed'] ?? []), 'is_string'));
     $this->configuration['labels'] = array_filter(array_map(static fn($v): string => trim((string) $v), (array) ($values['labels'] ?? [])));
     $tone = (string) ($values['tone'] ?? 'navy');
@@ -265,7 +282,7 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
       '#action' => $this->url([]),
       '#keys' => $query->keys,
       '#groups' => $groups,
-      '#show_more' => (int) $config['show_more'],
+      '#show_more' => static::showMore((int) $config['show_more'], $source->id()),
       '#results' => $results,
       '#total' => $result['total'],
       '#from' => $result['from'],

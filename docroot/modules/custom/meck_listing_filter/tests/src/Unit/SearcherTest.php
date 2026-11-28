@@ -9,6 +9,7 @@ use Drupal\meck_listing_filter\Query;
 use Drupal\meck_listing_filter\RefreshWindow;
 use Drupal\meck_listing_filter\Searcher;
 use Drupal\meck_listing_filter\Source\HistoricPropertyListingSource;
+use Drupal\meck_listing_filter\Plugin\Block\MeckListingFilterBlock;
 use Drupal\meck_listing_filter\Source\ServiceListingSource;
 use Drupal\meck_listing_filter\Suggestions;
 use Drupal\Tests\UnitTestCase;
@@ -295,6 +296,16 @@ class SearcherTest extends UnitTestCase {
     $this->assertArrayNotHasKey('invoice', $map);
     $this->assertArrayNotHasKey('# comment', $map);
     $this->assertArrayNotHasKey('lonely', $map);
+  }
+
+  /**
+   * Options before "Show more": 20 for parks, 8 otherwise, or the saved one.
+   */
+  public function testShowMore(): void {
+    $this->assertSame(20, MeckListingFilterBlock::showMore(0, 'parks'));
+    $this->assertSame(8, MeckListingFilterBlock::showMore(0, 'services'));
+    $this->assertSame(12, MeckListingFilterBlock::showMore(12, 'parks'));
+    $this->assertSame(50, MeckListingFilterBlock::showMore(90, 'parks'));
   }
 
 }
