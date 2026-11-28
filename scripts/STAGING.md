@@ -161,7 +161,13 @@ this order. Nothing here changes search config.
    `drush php:script scripts/meck-park-regions.php` (lists the changes, the
    pages that match no listed park, and the listed parks with no page), then
    again with `-- --apply`. Add `--create-missing` to make a Draft Meck Park
-   (title and region) for each listed park that has no page yet.
+   (title and region) for each listed park that has no page yet, and
+   `--skip-parkland` to leave out the 42 parks the map marks "parkland
+   without facilities". parkandrec has no park pages yet, so the first run
+   makes 161 Draft parks. From GitHub: Deploy to MEO Stage with **Park
+   regions** set to "list only", read the run summary, then run it again set
+   to "apply" (both use --create-missing --skip-parkland, on parkandrec
+   only).
 7. **hl only:** `drush en meck_property_page -y`, then re-run
    `drush php:script scripts/meck-historic-property-config.php` (Historic
    area becomes Region; pages get the property header and sidebar). Make a

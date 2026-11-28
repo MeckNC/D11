@@ -51,6 +51,11 @@ on:
         description: 'Turn on modules from scripts/meck-modules.yml (drush en; never cim, never turns any off)'
         type: boolean
         default: false
+      park_regions:
+        description: 'parkandrec: make Draft Meck Parks with their region from scripts/data/park-regions.csv (parkland without facilities left out)'
+        type: choice
+        options: ['no', 'list only', 'apply']
+        default: 'no'
 
 concurrency:
   group: meo-stage
@@ -189,6 +194,40 @@ jobs:
           if [ -s "$FAILED" ]; then
             echo "Failed sites:"; cat "$FAILED"; exit 1
           fi
+
+      - name: Park regions on parkandrec (${{ inputs.park_regions }})
+        if: ${{ inputs.park_regions != 'no' }}
+        env:
+          MODE: ${{ inputs.park_regions }}
+          SITES: ${{ inputs.sites }}
+        run: |
+          set -euo pipefail
+          python3 -c 'import yaml' 2>/dev/null || pip install --user pyyaml
+          if [ "$SITES" = "all" ]; then
+            acli api:environments:domain-list "$MEO_ENV" --no-interaction > "$RUNNER_TEMP/domains.json"
+            mapfile -t DOMAINS < <(jq -r '.[] | (.hostname // .name // empty)' "$RUNNER_TEMP/domains.json" | sort -u)
+          else
+            IFS=',' read -r -a DOMAINS <<< "$SITES"
+          fi
+          PARKS=""
+          for d in "${DOMAINS[@]}"; do
+            d=$(echo "$d" | xargs)
+            key=$(python3 -c 'import sys; sys.path.insert(0, "scripts"); import meck_modules; print(meck_modules.site_key(sys.argv[1]))' "$d")
+            if [ "$key" = "parkandrec" ]; then PARKS="$d"; break; fi
+          done
+          if [ -z "$PARKS" ]; then
+            echo "No parkandrec domain among the sites."; exit 1
+          fi
+          ARGS=(--create-missing --skip-parkland)
+          if [ "$MODE" = "apply" ]; then ARGS+=(--apply); fi
+          echo "== https://$PARKS ($MODE)"
+          acli remote:drush "$MEO_ENV" -- --uri="https://$PARKS" php:script --script-path=../scripts:scripts meck-park-regions -- "${ARGS[@]}" | tee "$RUNNER_TEMP/parks.txt"
+          {
+            echo "## Park regions on $PARKS ($MODE)"
+            echo '```'
+            cat "$RUNNER_TEMP/parks.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Sign out and remove the key
         if: always()

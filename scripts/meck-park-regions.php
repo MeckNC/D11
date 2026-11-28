@@ -13,6 +13,8 @@
  *   --apply           Save the changes. Without it, only lists them.
  *   --create-missing  Also make a Draft Meck Park (title and region only,
  *                     unpublished) for each listed park that has no page.
+ *   --skip-parkland   Leave out the parks the map marks "parkland without
+ *                     facilities" (no page made for them).
  *   --file=PATH       Another list (default: scripts/data/park-regions.csv).
  *
  * The list (scripts/data/park-regions.csv) is the "Mecklenburg County Park
@@ -32,6 +34,7 @@
 $args = (array) ($extra ?? []);
 $apply = in_array('--apply', $args, TRUE);
 $create = in_array('--create-missing', $args, TRUE);
+$skip_parkland = in_array('--skip-parkland', $args, TRUE);
 $file = DRUPAL_ROOT . '/../scripts/data/park-regions.csv';
 foreach ($args as $arg) {
   if (str_starts_with($arg, '--file=')) {
@@ -65,12 +68,15 @@ while (($row = fgetcsv($handle)) !== FALSE) {
   $row = array_combine($header, array_pad($row, count($header), ''));
   $name = trim((string) $row['name']);
   $region = trim((string) $row['region']);
+  if ($skip_parkland && strtolower(trim((string) ($row['parkland_only'] ?? ''))) === 'yes') {
+    continue;
+  }
   if ($name !== '' && $region !== '') {
     $list[$norm($name)] = [$name, $region];
   }
 }
 fclose($handle);
-echo count($list) . " parks in the list.\n";
+echo count($list) . ' parks in the list' . ($skip_parkland ? ' (parkland without facilities left out)' : '') . ".\n";
 
 // Region terms, added if missing.
 $terms = $etm->getStorage('taxonomy_term');
