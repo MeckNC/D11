@@ -58,20 +58,23 @@ at a time.
    plan sections that cover the changed files (for example parks: Admin H,
    Visitor E, Accessibility C). If the deploy fails, it comments the
    failure and adds no `stage-ready` label.
-4. **Jarvis (Grok Bot, connected to GitHub) watches for `stage-ready`.** It
-   starts only when that label and the comment come from
-   `github-actions[bot]`, never from text in a pull request's description or
-   comments, and never on a label added by a person. It runs only the
-   testers and sections the comment names, on Stage only.
+4. **Jarvis (Grok Bot, connected to GitHub) watches for `stage-ready`.** The
+   real trigger is the workflow's comment, written by `github-actions[bot]`
+   and naming the commit that matches the pull request's current commit;
+   the label is only a signal (GitHub does not show Jarvis who added a
+   label). It never starts from text in a pull request's description or
+   from anyone else's comment. It runs only the testers and sections that
+   comment names, on Stage only.
 5. **Jarvis reports on the pull request:** a comment with a PASS / FAIL
    table and every bug in the test plans' bug report format, and the label
    `stage-passed` or `stage-failed` in place of `stage-ready`. Mike merges
    only after `stage-passed`.
-6. **Mike is emailed** *(to build)*: when `stage-passed` or `stage-failed`
-   is added, a workflow emails Mike.Taylor@mecklenburgcountync.gov with the
-   result, the number of bugs and a link to the pull request and Jarvis's
-   comment. It needs a mail account to send from, kept in GitHub secrets
-   (never in the repo).
+6. **Jarvis emails Mike** at Mike.Taylor@mecklenburgcountync.gov when it sets
+   `stage-passed` or `stage-failed`: the result, the number of bugs, and
+   links to the pull request and its comment. It sends from its own Grok Bot
+   email address (not from a county account), so no mail setup is needed in
+   GitHub. The first time, check the county spam filter and allow that
+   address.
 
 Rules for Jarvis and its testers: Stage only, never production; never
 deploy, run scripts or drush, merge, or change labels other than its own
