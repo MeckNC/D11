@@ -2,8 +2,9 @@
 
 /**
  * @file
- * Meck Park: the Font Awesome picker for amenity icons, and the park page
- * display with or without Meck Property Page.
+ * Meck Park: amenity icon picker and the park page display.
+ *
+ * The park page works with or without Meck Property Page.
  */
 
 declare(strict_types=1);

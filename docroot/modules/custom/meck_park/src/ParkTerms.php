@@ -12,12 +12,26 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 final class ParkTerms {
 
   /**
+   * Amenities given a county icon (1.0.1): name => [old icon, county icon].
+   *
+   * The 10002 update moves a term still on the old icon over.
+   */
+  public const COUNTY_ICONS = [
+    'Playground' => ['child-reaching', 'playground'],
+    'Swings' => ['child', 'swings'],
+    'Indoor Pavilion' => ['house-chimney-user', 'indoor-pavilion'],
+    'Gazebo' => ['people-roof', 'gazebo'],
+    'Skate Park' => ['person-skating', 'skatepark'],
+  ];
+
+  /**
    * The park amenities: name => Font Awesome icon (Solid).
    *
    * Racquet, pickleball, table-picnic, court-sport, flying-disc, fishing-rod
-   * and cabin are Font Awesome Pro icons: they draw once Meck Font Awesome
-   * has the county's Pro files (its README, "Pro or Free"); until then those
-   * amenities show their name as text.
+   * and cabin are Font Awesome Pro icons (Meck Font Awesome ships Pro).
+   * Playground, Swings, Indoor Pavilion, Gazebo and Skate Park use the
+   * county's own icons from its Font Awesome Kit (Meck Font Awesome 1.1.0),
+   * which every site may use.
    *
    * From the county GIS Park Locations layer's amenity flags, as approved
    * (Nov. 27, 2026), most common first: see ParkImport::FLAGS. Nature
@@ -25,9 +39,9 @@ final class ParkTerms {
    * walking and running trails are one; boating and sailing are one.
    */
   public const AMENITIES = [
-    'Playground' => 'child-reaching',
+    'Playground' => 'playground',
     'Parking' => 'square-parking',
-    'Swings' => 'child',
+    'Swings' => 'swings',
     'Outdoor Shelter' => 'person-shelter',
     'Walking and Running Trails' => 'person-running',
     'Basketball' => 'basketball',
@@ -41,7 +55,7 @@ final class ParkTerms {
     'Nature Preserve' => 'tree',
     'Fishing' => 'fishing-rod',
     'Batting Cage' => 'baseball',
-    'Indoor Pavilion' => 'house-chimney-user',
+    'Indoor Pavilion' => 'indoor-pavilion',
     'Disc Golf' => 'flying-disc',
     'Mountain Biking Trails' => 'person-biking',
     'Pickleball' => 'pickleball',
@@ -52,11 +66,11 @@ final class ParkTerms {
     'Boating and Sailing' => 'sailboat',
     'Horseshoes' => 'magnet',
     'Gaga Ball' => 'circle-dot',
-    'Gazebo' => 'people-roof',
+    'Gazebo' => 'gazebo',
     'NFL Play 60' => 'football',
     'Historic Site' => 'cabin',
     'Motor Boating' => 'ship',
-    'Skate Park' => 'person-skating',
+    'Skate Park' => 'skatepark',
     'BMX Biking' => 'bicycle',
     'Bocce' => 'bowling-ball',
     'Conference Center' => 'people-group',

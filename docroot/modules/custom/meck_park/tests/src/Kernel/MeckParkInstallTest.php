@@ -63,6 +63,20 @@ class MeckParkInstallTest extends KernelTestBase {
     // Seeding again adds nothing.
     $this->assertSame(0, ParkTerms::seed($etm));
 
+    // County icons (1.0.1): new terms get them; the update moves a term
+    // still on the old icon and keeps one an editor changed.
+    $by_name = fn(string $name) => current($etm->getStorage('taxonomy_term')->loadByProperties([
+      'vid' => 'meck_park_amenity',
+      'name' => $name,
+    ]));
+    $this->assertSame('solid:playground', $by_name('Playground')->get('field_meck_icon')->value);
+    $by_name('Playground')->set('field_meck_icon', 'regular:child-reaching')->save();
+    $by_name('Gazebo')->set('field_meck_icon', 'solid:tree')->save();
+    \Drupal::moduleHandler()->loadInclude('meck_park', 'install');
+    $this->assertStringContainsString('Playground', meck_park_update_10002());
+    $this->assertSame('regular:playground', $by_name('Playground')->get('field_meck_icon')->value);
+    $this->assertSame('solid:tree', $by_name('Gazebo')->get('field_meck_icon')->value);
+
     $park = $etm->getStorage('node')->create([
       'type' => 'meck_park',
       'title' => 'Freedom Park',
