@@ -14,6 +14,11 @@ final class ParkTerms {
   /**
    * The park amenities: name => Font Awesome icon (Solid).
    *
+   * Racquet, pickleball, table-picnic, court-sport, flying-disc, fishing-rod
+   * and cabin are Font Awesome Pro icons: they draw once Meck Font Awesome
+   * has the county's Pro files (its README, "Pro or Free"); until then those
+   * amenities show their name as text.
+   *
    * From the county GIS Park Locations layer's amenity flags, as approved
    * (Nov. 27, 2026), most common first: see ParkImport::FLAGS. Nature
    * centers count as Nature Preserve; mountain bike and bike trails are one;
@@ -23,23 +28,23 @@ final class ParkTerms {
     'Playground' => 'child-reaching',
     'Parking' => 'square-parking',
     'Swings' => 'child',
-    'Outdoor Shelter' => 'campground',
+    'Outdoor Shelter' => 'person-shelter',
     'Walking and Running Trails' => 'person-running',
     'Basketball' => 'basketball',
-    'Multipurpose Field' => 'flag',
+    'Multipurpose Field' => 'court-sport',
     'Restrooms' => 'restroom',
-    'Picnic Area' => 'utensils',
-    'Ball Field' => 'baseball',
-    'Tennis' => 'baseball-bat-ball',
+    'Picnic Area' => 'table-picnic',
+    'Ball Field' => 'court-sport',
+    'Tennis' => 'racquet',
     'Volleyball' => 'volleyball',
     'Greenway Access' => 'person-walking',
     'Nature Preserve' => 'tree',
-    'Fishing' => 'fish',
-    'Batting Cage' => 'baseball-bat-ball',
+    'Fishing' => 'fishing-rod',
+    'Batting Cage' => 'baseball',
     'Indoor Pavilion' => 'people-roof',
-    'Disc Golf' => 'compact-disc',
+    'Disc Golf' => 'flying-disc',
     'Mountain Biking Trails' => 'person-biking',
-    'Pickleball' => 'table-tennis-paddle-ball',
+    'Pickleball' => 'pickleball',
     'Dog Park' => 'dog',
     'Dock or Pier' => 'anchor',
     'Splash Pad' => 'water',
@@ -47,9 +52,9 @@ final class ParkTerms {
     'Boating and Sailing' => 'sailboat',
     'Horseshoes' => 'magnet',
     'Gaga Ball' => 'circle-dot',
-    'Gazebo' => 'archway',
+    'Gazebo' => 'person-shelter',
     'NFL Play 60' => 'football',
-    'Historic Site' => 'landmark',
+    'Historic Site' => 'cabin',
     'Motor Boating' => 'ship',
     'Skate Park' => 'person-skating',
     'BMX Biking' => 'bicycle',
