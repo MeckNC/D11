@@ -43,8 +43,8 @@ groups:
       Re-run drush php:script scripts/meck-historic-property-config.php
       (Region label and the property header and sidebar).
 
-  # Meck Property Page gives park pages the Figma Park Details layout (its
-  # property header and details blocks; it is not historic properties).
+  # Meck Park turns Meck Property Page on with it (the Park Details layout's
+  # header and details blocks; it is not historic properties).
   - label: Parks (parkandrec)
     sites: [parkandrec]
     modules:

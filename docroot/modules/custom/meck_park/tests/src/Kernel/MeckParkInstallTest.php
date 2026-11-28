@@ -151,7 +151,8 @@ class MeckParkInstallTest extends KernelTestBase {
   }
 
   /**
-   * Without Meck Property Page, parks get a plain page with the contact.
+   * Without the Park Details layout (no Layout Builder here), parks get a
+   * plain page with the contact instead of no display.
    */
   public function testPlainDisplay(): void {
     $this->installEntitySchema('user');
@@ -160,7 +161,8 @@ class MeckParkInstallTest extends KernelTestBase {
     $this->installConfig(['system', 'filter', 'node']);
     $installer = $this->container->get('module_installer');
     $installer->install(['meck_park']);
-    $this->assertFalse($this->container->get('module_handler')->moduleExists('meck_property_page'));
+    // Meck Park turns Meck Property Page on with it.
+    $this->assertTrue($this->container->get('module_handler')->moduleExists('meck_property_page'));
 
     $service = $this->container->get('meck_park.display');
     $display = $service->display();
