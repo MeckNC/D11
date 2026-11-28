@@ -1,43 +1,15 @@
-import {ArgsTable, Meta, Story, Canvas} from '@storybook/addon-docs';
-import demo from './demo.twig';
-import component from '../../templates/section/card-container/card-container.section';
-import schemaToArgs from "../../../utils/schemaToArgs";
-export const controlArgs = schemaToArgs(component.schema);
-export const Template = (args) => demo({...args});
+import { Meta, Canvas, ArgTypes } from '@storybook/blocks';
+import * as Stories from './card-news-simple-grid.stories';
 
-<Meta title="Cards/Events Simple" component="Grid" argTypes={controlArgs}/>
+<Meta of={Stories} name="Grid guide" />
 
 # Example
 
 A card container with News simple cards in it. This will ONLY be used to generate dynamic components from views content. The recommended settings below is for reference only.
 
-<Canvas>
-  <Story
-    name="Grid"
-    args={{
-      bgColor: 'none',
-      mainContainer: {
-        width: '10',
-      },
-      desktopDisplay: {
-        displayType: 'grid',
-        numberOfColumns: 3,
-        cardSpacing: '14',
-        cardAlignment: 'center',
-      },
-      mobileDisplay: {
-        displayType: 'collapsible',
-        numberOfColumns: 2,
-        cardSpacing: '14',
-        collapsibleShowItems: 2,
-      },
-    }}
-  >
-    {Template.bind({})}
-  </Story>
-</Canvas>
+<Canvas of={Stories.Grid} />
 
-<ArgsTable story='Grid'/>
+<ArgTypes of={Stories.Grid} />
 
 ## Recommended settings
 |                                     | Field                           | Value           |
@@ -51,11 +23,11 @@ A card container with News simple cards in it. This will ONLY be used to generat
 | **Desktop display for body region** |                                 |                 |
 |                                     | Display type                    | Grid            |
 |                                     | Number of columns in each row   | 3               |
-|                                     | Card spacing                    | Events simple   |
+|                                     | Card spacing                    | News simple     |
 | **Mobile display for body region**  |                                 |                 |
 |                                     | Display type                    | Collapsible     |
 |                                     | Number of columns in each row   | 2               |
-|                                     | Card spacing                    | Events simple   |
+|                                     | Card spacing                    | News simple     |
 |                                     | Number of items to show         | 2               |
 
 ## Recommended content
@@ -65,7 +37,7 @@ Recommended content for each region.
 - None
 
 **Body Region**
-- 4 or 6 Event simple cards
+- 4 or 6 News simple cards
 
 **Footer Region**
 - None

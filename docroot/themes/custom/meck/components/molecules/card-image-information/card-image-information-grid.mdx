@@ -1,43 +1,15 @@
-import {ArgsTable, Meta, Story, Canvas} from '@storybook/addon-docs';
-import demo from './_demo.twig';
-import component from '../../templates/section/card-container/card-container.section';
-import schemaToArgs from "../../../utils/schemaToArgs";
-export const controlArgs = schemaToArgs(component.schema);
-export const Template = (args) => demo({...args});
+import { Meta, Canvas, ArgTypes } from '@storybook/blocks';
+import * as Stories from './card-image-information-grid.stories';
 
-<Meta title="Cards/Image information" component="Grid" argTypes={controlArgs}/>
+<Meta of={Stories} name="Grid guide" />
 
 # Example
 
 A card container with Image information in it.
 
-<Canvas>
-  <Story
-    name="Grid"
-    args={{
-      header: 'center',
-      outerSpacing: 'xl',
-      mainContainer: {
-        width: '10',
-      },
-      desktopDisplay: {
-        displayType: 'grid',
-        numberOfColumns: 3,
-        cardSpacing: '6',
-        cardAlignment: 'center',
-      },
-       mobileDisplay: {
-        displayType: 'slider',
-        slideWidth: 'full',
-      },
-    }}
-    argTypes={controlArgs}
-  >
-    {Template.bind({})}
-  </Story>
-</Canvas>
+<Canvas of={Stories.Grid} />
 
-<ArgsTable story='Grid'/>
+<ArgTypes of={Stories.Grid} />
 
 ## Recommended settings
 |                                     | Field                           | Value                   |
