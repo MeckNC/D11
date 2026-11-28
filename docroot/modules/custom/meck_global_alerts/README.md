@@ -5,8 +5,9 @@ Alerts across the very top of every page on every county site (Figma
 white square (picked with the Meck Font Awesome picker), optional heading,
 a message with bold, italic and links, and an optional button.
 
-- **Who:** only the global alert team, on www (permission "Post global
-  alerts"). Other sites can never write alerts.
+- **Who:** www's administrators (the administrator role has every
+  permission, including "Post global alerts"; give it to no other role).
+  Other sites can never write alerts, not even their administrators.
 - **Where:** Content > Global alerts: add, edit, switch on or off,
   duplicate (as a switched-off copy) and delete. Keep ready-made alerts
   switched off and switch them on when needed. Optional start and end times.

@@ -142,7 +142,7 @@ Starting lists (to be checked against the real terms):
 
 - **Global alerts** (Meck Global Alerts): full width across the top of
   every page on every site (Figma Global Alert: red, yellow, blue, green;
-  Font Awesome icon from the picker). Only the global alert team, only on
+  Font Awesome icon from the picker). Only www's administrators, only on
   www. Save, switch on or off, duplicate, delete; optional start and end;
   links in the message and an optional button (pick a news story or paste
   an address). Up to three at once, red first; red cannot be closed. The

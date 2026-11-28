@@ -163,8 +163,10 @@ from other sites can be filtered by them.
 ## Alerts
 
 1. Every site: `drush en meck_global_alerts meck_page_alert -y`.
-2. www only: give the global alert team's role **Post global alerts**
-   (nobody else). They work in Content > Global alerts.
+2. www only: the global alert team is www's administrators (the
+   administrator role already has every permission, including **Post global
+   alerts**; give it to no other role). They work in Content > Global
+   alerts.
 3. Every site shows the alerts strip at the top of each page; nothing to
    place. Department editors add in-page notices with the **Meck page
    alert** block.

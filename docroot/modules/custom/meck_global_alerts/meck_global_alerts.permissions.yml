@@ -1,4 +1,4 @@
 post global alerts:
   title: 'Post global alerts'
-  description: 'Write, switch on and off, duplicate and delete the alerts shown at the top of every page on every county site. Only on www; give it only to the global alert team.'
+  description: 'Write, switch on and off, duplicate and delete the alerts shown at the top of every page on every county site. Only on www; www administrators have it already, give it to no other role.'
   restrict access: true
