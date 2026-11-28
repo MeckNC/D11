@@ -180,22 +180,27 @@ Needs Acquia and live data first:
 - Adding the location field to the index (needs sign-off; reindex).
 - Testing on the IDE, then Stage.
 
-## 8. Later: config splits for MEO
+## 8. Config splits for MEO (started on feature/meo-config-splits)
 
 For Stage testing, modules are turned on from a checked-in list
 (`scripts/meck-modules.yml`, the deploy workflow's **Turn on modules** option)
-with `drush en`, and config is never imported. Before production, move MEO to
-proper config management so each site's config lives in Git:
+with `drush en`, and config is never imported. Moving MEO to proper config
+management, so each site's config lives in Git:
 
-- Switch splits on by site hostname (the current hook in
-  `factory-hooks/post-settings-php/000-includes.php` uses the Site Factory
-  site ID, which MEO does not have, so every MEO site gets "Site: Other" and
-  the stage/prod environment splits are never on).
-- Add splits for parkandrec (Meck Park), hl (property page) and County, and
-  fold `scripts/meck-modules.yml` into them.
-- Exclude search settings and site-specific settings from import
-  (config_ignore), then re-export config/default from a known-good site.
-- Only then add `drush cim` to the deploy, tried first on one Stage site.
+- Done on the branch: `factory-hooks/post-settings-php/meo-splits.php`
+  switches environment splits on from Acquia's `AH_SITE_ENVIRONMENT` (dev,
+  stage for test/stage, prod, local for the IDE and on-demand environments)
+  and site splits from the hostname's site key (www and the bare domain are
+  County, parkandrec and hl have their own splits, the rest are Other). The
+  site key rule matches `scripts/meck_modules.py`. The old Site Factory rule
+  (site 126 is County) is removed; Site Factory is retired. New splits:
+  `site_parkandrec` (Meck Park, Meck Property Page) and `site_hl` (Meck
+  Property Page). Search config (`search_api.*`, `search_api_solr.*`,
+  `search_api_autocomplete.*`, `searchstax.*`) is now in config_ignore.
+- Still to do: check every real dev, stage and prod hostname with
+  `php scripts/check-meo-splits.php < domains.txt` once Acquia is back;
+  re-export config/default and the split
+  folders from a known-good site; try `drush cim` on one Stage site, with
+  sign-off, before any deploy runs it.
 
-A separate, reviewed piece of work; until it lands, deploys never run
-`drush cim`.
+Until that sign-off, deploys never run `drush cim`.

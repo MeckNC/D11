@@ -29,7 +29,7 @@ NAME = re.compile(r"^[a-z][a-z0-9_]*$")
 def site_key(hostname):
     """parkandrec.mecknc.gov, stage-parkandrec.x, parkandrec-stage.x and stage.parkandrec.x -> parkandrec.
 
-    (feature/meo-config-splits uses the same rule for config splits.)
+    The same rule as meck_meo_site_key() in factory-hooks/post-settings-php/meo-splits.php.
     """
     host = hostname.strip().lower()
     host = re.sub(r"^[a-z]+://", "", host).split("/")[0].split(":")[0]
