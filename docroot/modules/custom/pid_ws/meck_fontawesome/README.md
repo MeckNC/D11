@@ -86,6 +86,13 @@ supplied by the county, never downloaded by a bot):
    admin page; tick the ones sites may use on www.
 3. Clear caches. Saved icons keep their names; a style the files lack is drawn in Solid.
 
+**Now Pro (Nov. 28, 2026):** the module ships Font Awesome **Pro 7.3.1** (Solid, Regular,
+Light, Thin, Brands; 5,406 icons), copied from the meck theme's own build of the county's
+licensed Pro package by `python3 scripts/meck-fa-from-theme.py` (no zip or download needed;
+re-run it after the theme's Font Awesome is updated). Every Free 6.7.2 icon name is still
+there. Duotone is left out until the module draws Font Awesome 7 duotone. On www, tick the
+new styles (Light, Thin) on the admin page if sites may use them.
+
 ## Updates from component 1.0.0
 CTA cards, Icon card and Meck Tabbed 1.1.0 each have an update hook that turns this module on
 and walks every saved block (Block layout, Layout Builder defaults and overrides, current
