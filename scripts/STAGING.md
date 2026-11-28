@@ -3,8 +3,8 @@
 ## Deploying code to MEO Stage
 
 GitHub Actions workflow `.github/workflows/deploy-meo-stage.yml`: on GitHub,
-**Actions > Deploy to MEO Stage > Run workflow** (the Azure DevOps
-`deploy-*.yml` pipelines deploy to the old Site Factory, not MEO):
+**Actions > Deploy to MEO Stage > Run workflow** (Site Factory and its Azure
+DevOps pipelines are retired):
 
 1. Pushes a branch or tag (default `main`) to the MEO application's Git as
    `stage-release` (plus a dated tag) and switches Stage to it.
