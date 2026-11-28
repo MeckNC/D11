@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\Tests\meck_facility_cards\Kernel;
+
+use Drupal\KernelTests\KernelTestBase;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+
+/**
+ * The shared card template renders facility tags, details and services.
+ *
+ * @group meck_facility_cards
+ */
+#[RunTestsInSeparateProcesses]
+final class FacilityCardsTemplateTest extends KernelTestBase {
+
+  /**
+   * {@inheritdoc}
+   */
+  protected static $modules = ['system', 'meck_news_listing', 'meck_listings_date', 'meck_services_cards'];
+
+  /**
+   * Tags, detail lines with a link, and the facilities label render.
+   */
+  public function testFacilityCard(): void {
+    $build = [
+      '#theme' => 'meck_services_cards',
+      '#id' => 'meck-fc-test',
+      '#layout' => 'cards',
+      '#label' => 'Facilities',
+      '#facilities_label' => 'Services offered here:',
+      '#cards' => [[
+        'title' => 'Ella B. Scarborough Community Resource Center',
+        'url' => 'https://dcr.mecknc.gov/crc/ebs',
+        'summary' => 'One-stop services.',
+        'image' => NULL,
+        'tags' => ['Community Resource Center'],
+        'details' => [[
+          'text' => '430 Stitt Road, Charlotte',
+          'url' => 'https://www.google.com/maps/search/?api=1&query=430%20Stitt%20Road',
+          'link_text' => 'Directions',
+          'link_suffix' => 'to Ella B. Scarborough (opens Google Maps)',
+          'icon' => '',
+        ],
+        ],
+        'facilities' => [['title' => 'Medicaid', 'url' => 'https://dcr.mecknc.gov/medicaid']],
+      ],
+      ],
+    ];
+    $services = $build;
+    $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
+    $this->assertStringContainsString('aria-label="Facilities"', $html);
+    $this->assertStringContainsString('<span class="msc-card__tag">Community Resource Center</span>', $html);
+    $this->assertStringContainsString('430 Stitt Road, Charlotte', $html);
+    $this->assertStringContainsString('class="msc-card__detail-link" href="https://www.google.com/maps/search/?api=1&amp;query=430%20Stitt%20Road">Directions', $html);
+    $this->assertStringContainsString('Services offered here:', $html);
+    $this->assertStringNotContainsString('This service is available at:', $html);
+
+    // A services card (no new keys) renders as before.
+    $services['#facilities_label'] = '';
+    $services['#label'] = '';
+    unset($services['#cards'][0]['tags'], $services['#cards'][0]['details']);
+    $html = (string) \Drupal::service('renderer')->renderInIsolation($services);
+    $this->assertStringContainsString('aria-label="Services"', $html);
+    $this->assertStringContainsString('This service is available at:', $html);
+    $this->assertStringNotContainsString('msc-card__details', $html);
+  }
+
+}

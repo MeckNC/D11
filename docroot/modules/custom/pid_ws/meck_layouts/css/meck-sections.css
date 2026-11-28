@@ -175,9 +175,19 @@
 .meck-section--contained > .meck-section__inner {
   margin-inline: var(--meck-layout-gutter, 1rem);
 }
+/* 2.0.29: from 64em, a contained section's content lines up with the
+ * navigation bar at every width: the navbar's gutter (2rem), centered within
+ * its 90rem on wide screens; the same inset as a Full width section with
+ * inner spacing. Before, a 12% margin made content wider than the menu on
+ * wide screens and narrower on smaller ones. */
 @media (min-width: 64em) {
   .meck-section--contained > .meck-section__inner {
-    margin-inline: 12%;
+    --meck-section-side: var(--meck-navbar-gutter, 2rem);
+    margin-inline: 0;
+    padding-inline: max(
+      var(--meck-section-side),
+      calc((100% - var(--meck-navbar-max-width, 90rem)) / 2 + var(--meck-section-side))
+    );
   }
 }
 

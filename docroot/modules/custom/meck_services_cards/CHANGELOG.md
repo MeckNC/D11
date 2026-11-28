@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.3.0
+
+- Template: optional card tags (pills above the title) and details (lines
+  under the title, each with an optional icon and link), and the
+  `facilities_label` variable (text above a card's links), for blocks built
+  on this one (Meck Facility Cards). Services cards are unchanged.
+
+## 1.2.2
+
+- Template variable `label`: the section's accessible name when it has no
+  heading (default "Services"), for blocks built on this one (Meck Historic
+  Property Cards).
+
+## 1.2.1
+
+- Hand-picked rows: on a row that is a live service, a title, summary or image
+  entered on the row replaces the service's own (the link and locations stay
+  live), so a page can keep www's own card wording and images.
+
+## 1.2.0
+
+- Services shown: **By filters** (as before) or **Hand-picked**: rows of
+  cards, in order, added and removed in the form (up to 24). A row with a
+  service's page address shows that service live (title, summary, image and
+  locations from the index); any other link makes a manual card from the
+  title, summary and DAM image entered, in the same style. For www's
+  hand-built service lists (for example Services for Seniors).
+
 ## 1.1.2
 
 - In a Card container (the only section type that allows it), the block spans the whole card row instead of one card cell; it lays out its own cards.

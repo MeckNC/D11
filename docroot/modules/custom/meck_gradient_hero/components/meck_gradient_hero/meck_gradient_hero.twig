@@ -20,7 +20,9 @@
   {% endif %}
   <div class="meck-gradient-hero__panel">
     <div class="meck-gradient-hero__inner">
-      <h1 class="meck-gradient-hero__title" id="{{ heading_id }}">{{ title }}</h1>
+      {%- set level = heading_level|default('2') -%}
+      {%- set level = level in ['2', '3', '4', '5', '6', 2, 3, 4, 5, 6] ? level : '2' -%}
+      <h{{ level }} class="meck-gradient-hero__title" id="{{ heading_id }}">{{ title }}</h{{ level }}>
       {% if summary %}
         <p class="meck-gradient-hero__summary">{{ summary|nl2br }}</p>
       {% endif %}

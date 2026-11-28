@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.29
+
+- Fixed: **contained sections were wider than the menu on wide screens** (and narrower on smaller ones). From 64em their content used a 12% side margin with no limit. Now it lines up with the navigation bar at every width, like a Full width section with inner spacing: the navbar's 2rem gutter, centered within its 90rem on wide screens.
+
 ## 2.0.28
 
 - **Section spacing has one source:** the parent site set in Meck regions. Department sites read it from `/meck-regions/settings/spacing` (meck_regions 1.0.10), the same feed as Meck Colors, Typography and Tabs, and always follow it: the per-site `pull_enabled` switch is no longer read. The spacing form stays read-only on department sites; the Import tab warns that an import is replaced at the next read.

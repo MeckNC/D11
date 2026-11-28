@@ -141,4 +141,25 @@ final class ImageTextCardTest extends KernelTestBase {
     $this->assertCount(1, $block->getConfiguration()['data']['cards']);
   }
 
+  /**
+   * Phone layout and default image: cleaned, and the carousel attached.
+   */
+  public function testPhoneCarouselAndDefaultImage(): void {
+    $d = ImageTextCardData::normalize(['phone' => 'slider', 'default_image' => 'not-a-uuid']);
+    $this->assertSame('stack', $d['phone']);
+    $this->assertSame('', $d['default_image']);
+
+    $block = $this->container->get('plugin.manager.block')->createInstance('meck_image_text_card', [
+      'data' => [
+        'phone' => 'carousel',
+        'cards' => [['title' => 'One'], ['title' => 'Two']],
+      ],
+    ]);
+    $build = $block->build();
+    $this->assertContains('meck_image_text_card/carousel', $build['#attached']['library']);
+    $html = (string) $this->container->get('renderer')->renderInIsolation($build);
+    $this->assertStringContainsString('mitc--phone-carousel', $html);
+    $this->assertMatchesRegularExpression('~<ul class="mitc__grid" role="list" id="mitc-list[^"]*">~', $html);
+  }
+
 }

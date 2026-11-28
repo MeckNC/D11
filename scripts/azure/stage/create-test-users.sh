@@ -16,8 +16,6 @@ __add_user "administrator" "stage.admin" "stage.admin@nomail.invalid" "Perficien
 __add_user "content_contributor" "stage.content_contrib" "stage.content_contrib@nomail.invalid" "Perficient1!"
 __add_user "public_information_officer" "stage.pio" "stage.pio@nomail.invalid" "Perficient1!"
 __add_user "webmaster" "stage.webmaster" "stage.webmaster@nomail.invalid" "Perficient1!"
-__add_user "blog_admin" "stage.blog_admin" "stage.blog_admin@nomail.invalid" "Perficient1!"
-__add_user "blog_contributor" "stage.blog_contributor" "stage.blog_contributor@nomail.invalid" "Perficient1!"
 __add_user "content_admin" "stage.content_admin" "stage.content_admin@nomail.invalid" "Perficient1!"
 __add_user "department_services_contributor" "stage.department_services_contributor" "stage.department_services_contributor@nomail.invalid" "Perficient1!"
 __add_user "facilities_contributor" "stage.facilities_contributor" "stage.facilities_contributor@nomail.invalid" "Perficient1!"

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+
+- The page title always shows. A Gradient Hero no longer hides the page
+  title block or the node title; only the page's own "Hide page title"
+  option hides it.
+- The hero heading is no longer the page h1: its level is selectable
+  (H2-H6) and defaults to H2, so the page keeps one h1 (the page title).
+  Blocks saved before 1.2.0 render with an H2.
+
 ## 1.1.2
 
 - Add Gradient Hero as a core Single Directory Component listed in Drupal Canvas.

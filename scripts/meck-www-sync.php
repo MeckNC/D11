@@ -12,6 +12,30 @@
  *   --dry-run   Print what each page would become; save nothing.
  *   --only=     One live path (for example /About); repeatable as a comma list.
  *   --draft     Save as draft revisions instead of published.
+ *   --source=   Another county site to read instead of www, for example
+ *               https://hl.mecknc.gov (same Datum JSON:API and markup).
+ *   --types=    Which live types become which local types, as live:local
+ *               pairs (default page, service, global, facility and news to
+ *               their Meck types), for example facility:meck_historic_property.
+ *   --path-prefix=  Give the built nodes new addresses: the prefix plus the
+ *               last part of the live address (for example /historic-properties
+ *               turns /facility/potts-barber-shop into
+ *               /historic-properties/potts-barber-shop); links between built
+ *               pages follow. Two live pages with the same last part get the
+ *               part before it too (for example /historic-properties/
+ *               matthews-school).
+ *   --skip-parents  Leave out live pages that have other built pages under
+ *               their address (hub pages such as hl.mecknc.gov's town and
+ *               neighborhood pages); links to them point at the live site.
+ *   --path-from-title  With --path-prefix: the prefix plus the page title
+ *               (for example /facility/valerie-c-woodard-community-resource-
+ *               center) instead of the last part of the live address.
+ *   --skip-category=  Leave out live pages whose terms are all in this
+ *               comma list (for example hl.mecknc.gov's area hubs, tagged
+ *               only "Designated Historic Landmarks" or "Charlotte").
+ *
+ * Historic properties from hl.mecknc.gov:
+ *   drush php:script scripts/meck-www-sync.php -- --source=https://hl.mecknc.gov --types=facility:meck_historic_property --path-prefix=/historic-properties --skip-parents --skip-category="Designated Historic Landmarks,Charlotte"
  *
  * Two public sources, read-only:
  * - JSON:API (https://www.mecknc.gov/jsonapi): titles, URL aliases,
@@ -34,6 +58,9 @@
  *                              term that gives exactly www's services (needs
  *                              scripts/meck-www-terms.php run first); a
  *                              listing with no such term stays as cards
+ *     cards that are mostly links to services
+ *                           -> hand-picked Meck Services Cards (services
+ *                              live; other cards as manual cards)
  *     cards                 -> a Card container, one Meck Text per card
  *     quick-link buttons    -> Quick links
  *     department listings   -> Quick links (a snapshot of the live items)
@@ -42,7 +69,9 @@
  *     other embedded scripts -> reported, to place by hand
  *
  * Re-running updates the same nodes (matched by URL alias); nothing is
- * duplicated. The homepage, test pages and the 404 page are skipped.
+ * duplicated. Pages that hold Meck Facility Cards or Meck Historic Property
+ * Cards (placed by hand or by scripts/meck-facility-listing.php) are kept as
+ * they are. The homepage, test pages and the 404 page are skipped.
  */
 
 use Drupal\Component\Uuid\Php as Uuid;
@@ -57,28 +86,63 @@ $args = (array) ($extra ?? []);
 $dry = in_array('--dry-run', $args, TRUE);
 $draft = in_array('--draft', $args, TRUE);
 $only = [];
+$source = 'https://www.mecknc.gov';
+$type_map = [];
+$prefix = '';
+$skip_parents = in_array('--skip-parents', $args, TRUE);
+$from_title = in_array('--path-from-title', $args, TRUE);
+$skip_terms = [];
 foreach ($args as $a) {
+  if (str_starts_with($a, '--source=')) {
+    $source = rtrim(substr($a, 9), '/');
+  }
+  if (str_starts_with($a, '--types=')) {
+    foreach (explode(',', substr($a, 8)) as $pair) {
+      [$l, $b] = array_map('trim', explode(':', $pair, 2)) + [1 => ''];
+      if ($l !== '' && $b !== '') {
+        $type_map[$l] = $b;
+      }
+    }
+  }
+  if (str_starts_with($a, '--skip-category=')) {
+    $skip_terms = array_filter(array_map(fn($t) => mb_strtolower(trim($t, " \"'")), explode(',', substr($a, 16))));
+  }
+  if (str_starts_with($a, '--path-prefix=')) {
+    $prefix = '/' . trim(substr($a, 14), ' /');
+  }
   if (str_starts_with($a, '--only=')) {
     $only = array_filter(array_map(fn($p) => '/' . trim($p, " /"), explode(',', substr($a, 7))));
   }
 }
 
-const WWW = 'https://www.mecknc.gov';
-$types = [
+define('WWW', $source);
+$types = $type_map ?: [
   'page' => 'meck_page',
   'service' => 'meck_service',
   'global' => 'meck_global',
   'facility' => 'meck_facility',
   'news' => 'meck_news',
 ];
+// The local address of a built page (the live one unless --path-prefix).
+// Filled once the live items are known (see "Local addresses" below).
+$path_map = [];
+$map_path = static function (string $path) use ($prefix, &$path_map): string {
+  if ($prefix === '' || $prefix === '/') {
+    return $path;
+  }
+  return $path_map[strtolower($path)] ?? ($prefix . '/' . strtolower(basename(rtrim($path, '/'))));
+};
 $skip_paths = ['/Home', '/home', '/404', '/personalization-test-page'];
-// Live pages built around embedded widgets or with no layout: not wanted here.
-$skip_paths = array_merge($skip_paths, [
-  '/MeckTV',
-  '/weather',
-  '/facility/charlotte-mecklenburg-government-center',
-  '/facility/northwest-public-health-department',
-]);
+// www pages built around embedded widgets or with no layout: not wanted
+// here (www only: other sites use some of the same addresses).
+if (WWW === 'https://www.mecknc.gov') {
+  $skip_paths = array_merge($skip_paths, [
+    '/MeckTV',
+    '/weather',
+    '/facility/charlotte-mecklenburg-government-center',
+    '/facility/northwest-public-health-department',
+  ]);
+}
 $skip_titles = ['Test Page', 'Personalization Test Page', 'Personalize Campaign Test'];
 // Title band and section colors on www => Meck palette refs.
 $colors = [
@@ -116,7 +180,7 @@ $jsonapi = static function (string $path) use ($get): array {
   }
   return $out;
 };
-$abs = static function (string $href, array $local) : string {
+$abs = static function (string $href, array $local) use ($map_path) : string {
   $href = trim($href);
   if ($href === '' || preg_match('~^(https?:|mailto:|tel:|#)~i', $href)) {
     return $href;
@@ -127,7 +191,11 @@ $abs = static function (string $href, array $local) : string {
   if (str_starts_with($href, '/')) {
     $path = strtok($href, '?#');
     // Pages this script builds keep their local path; others point at www.
-    return in_array(strtolower($path), $local, TRUE) ? $href : WWW . $href;
+    if (in_array(strtolower($path), $local, TRUE)) {
+      $rest = substr($href, strlen($path));
+      return $map_path($path) . $rest;
+    }
+    return WWW . $href;
   }
   return $href;
 };
@@ -462,8 +530,52 @@ $cardData = static function (\DOMElement $li, array $local) use ($text, $abs, $d
 };
 // Live cards as Image text card blocks (12 cards each); without that module,
 // a Card container with one Meck Text per card.
-$cardBlocks = static function (array $items, array $local, string $region = 'column_one') use ($cardData, $component): array {
+$cardBlocks = static function (array $items, array $local, string $region = 'column_one') use ($cardData, $component, $services_of, $norm_url): array {
   $out = [];
+  // Cards that are mostly links to services (www's hand-built service lists,
+  // for example Services for Seniors): one hand-picked Meck Services Cards
+  // block. A service shows live; any other card keeps its title, summary and
+  // image as a manual card.
+  if (\Drupal::service('plugin.manager.block')->hasDefinition('meck_services_cards') && count($items) >= 2) {
+    $cards = array_values(array_filter(array_map(fn(\DOMElement $li) => $cardData($li, $local), $items), fn(array $c) => $c['title'] !== '' && $c['link'] !== ''));
+    $index = $services_of();
+    $live = count(array_filter($cards, fn(array $c) => isset($index[$norm_url($c['link'])])));
+    if ($cards && $live * 2 >= count($cards)) {
+      $rows = [];
+      foreach (array_slice($cards, 0, 24) as $c) {
+        $rows[] = ['url' => $c['link'], 'title' => $c['title'], 'summary' => $c['text'], 'media_uuid' => $c['media_uuid']];
+      }
+      $images = (bool) array_filter($cards, fn(array $c) => $c['media_uuid'] !== '');
+      $out[] = $component('meck_services_cards', 'Services', [
+        'source' => 'list',
+        'rows' => $rows,
+        'title' => '',
+        'title_tag' => '2',
+        'card_title_tag' => '3',
+        'layout' => 'cards',
+        'columns' => count($rows) >= 3 ? 3 : 2,
+        'limit' => 0,
+        'summary' => 'full',
+        'display_images' => $images,
+        'default_image' => '',
+        'accent' => 'county_2027/county_blue',
+        'show_facilities' => TRUE,
+        'group_by' => 'none',
+        'group_title_tag' => '2',
+        'show_department_description' => FALSE,
+        'show_department_image' => FALSE,
+        'department_colors' => [],
+        'service_types' => [],
+        'program_types' => [],
+        'age_groups' => [],
+        'facilities' => [],
+        'departments' => [],
+        'link_title' => '',
+        'link_url' => '',
+      ], $region);
+      return $out;
+    }
+  }
   foreach (array_chunk(array_values($items), 12) as $chunk) {
     $cards = array_map(fn(\DOMElement $li) => $cardData($li, $local), $chunk);
     $cards = array_values(array_filter($cards, fn(array $c) => $c['title'] !== ''));
@@ -1179,7 +1291,7 @@ $parse = static function (string $html, array $local, string $page_title = '') u
       // The most common split of the run.
       $counts = array_count_values($splits);
       arsort($counts);
-      $grouped[] = $section('meck_one_column', [$component('meck_image_text', $items[0]['title'] ?: 'Image text', ['data' => [
+      $grouped[] = $section('meck_one_column', [$component('meck_image_text', $items[0]['title'] ?: 'Image text (2 col)', ['data' => [
         'heading' => '',
         'heading_level' => '2',
         'item_level' => '2',
@@ -1281,8 +1393,72 @@ foreach ($types as $live => $bundle) {
     ];
   }
 }
+// Every live page's title by address, before any is left out: a Meck
+// Historic Property's Area is the title of the hub page above it.
+$live_titles = [];
+foreach ($items as $i) {
+  $live_titles[strtolower(rtrim($i['path'], '/'))] = $i['title'];
+}
+// Pages tagged only with --skip-category terms.
+if ($skip_terms) {
+  $names = [];
+  $items = array_values(array_filter($items, function ($i) use ($skip_terms, $get, &$names, &$report) {
+    $terms = [];
+    foreach ($i['relationships'] as $rel) {
+      foreach ((array) ($rel['data'] ?? []) as $ref) {
+        if (!isset($ref['type'], $ref['id']) || !str_starts_with($ref['type'], 'taxonomy_term--')) {
+          continue;
+        }
+        $vocab = substr($ref['type'], 15);
+        if (!array_key_exists($ref['id'], $names)) {
+          $r = json_decode($get(WWW . "/jsonapi/taxonomy_term/$vocab/{$ref['id']}?fields%5Btaxonomy_term--$vocab%5D=name"), TRUE);
+          $names[$ref['id']] = $r['data']['attributes']['name'] ?? '';
+        }
+        $terms[] = mb_strtolower($names[$ref['id']]);
+      }
+    }
+    if ($terms && !array_diff($terms, $skip_terms)) {
+      $report[] = "- {$i['path']}: left out (tagged only " . implode(', ', array_unique($terms)) . ')';
+      return FALSE;
+    }
+    return TRUE;
+  }));
+}
+// Hub pages: live pages with other built pages under their address.
+if ($skip_parents) {
+  $all = array_map(fn($i) => strtolower(rtrim($i['path'], '/')), $items);
+  $items = array_values(array_filter($items, function ($i) use ($all, &$report) {
+    $p = strtolower(rtrim($i['path'], '/'));
+    foreach ($all as $other) {
+      if (str_starts_with($other, $p . '/')) {
+        $report[] = "- {$i['path']}: left out (hub page with built pages under it)";
+        return FALSE;
+      }
+    }
+    return TRUE;
+  }));
+}
+// Local addresses: the last part of the live address, or the last two
+// when that part is not unique.
+if ($prefix !== '' && $prefix !== '/') {
+  $last = [];
+  foreach ($items as $i) {
+    $slug = $from_title
+      ? trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower(\Drupal::transliteration()->transliterate((string) preg_replace('/\s*\([^)]*\)\s*$/', '', $i['title'])))), '-')
+      : '';
+    $slug = $slug !== '' ? $slug : strtolower(basename(rtrim($i['path'], '/')));
+    $last[$slug][] = strtolower($i['path']);
+  }
+  foreach ($last as $slug => $paths) {
+    foreach ($paths as $p) {
+      $parts = explode('/', trim($p, '/'));
+      $parent = count($parts) > 1 ? $parts[count($parts) - 2] . '-' : '';
+      $path_map[$p] = $prefix . '/' . (count($paths) > 1 ? $parent : '') . $slug;
+    }
+  }
+}
 $local = array_map(fn($i) => strtolower($i['path']), $items);
-echo ($dry ? '[dry run] ' : '') . count($items) . " www items to build.\n";
+echo ($dry ? '[dry run] ' : '') . count($items) . ' items from ' . WWW . " to build.\n";
 
 // Term names of a relationship (one request per term set, cached).
 $rel_names = static function (array $rel) use ($get): array {
@@ -1318,9 +1494,10 @@ if (\Drupal::hasService('meck_page_title_color.colors')) {
 $alias_manager = \Drupal::service('path_alias.manager');
 $built = 0;
 foreach ($items as $item) {
-  $path = $item['path'];
+  $live_path = $item['path'];
+  $path = $map_path($live_path);
   try {
-    $html = $get(WWW . $path);
+    $html = $get(WWW . $live_path);
     [$sections, $title_color, $notes] = $parse($html, $local, $item['title']);
   }
   catch (\Throwable $e) {
@@ -1333,6 +1510,22 @@ foreach ($items as $item) {
   $node = preg_match('~^/node/(\d+)$~', $existing, $m) ? Node::load($m[1]) : NULL;
   if ($node && $node->bundle() !== $item['bundle']) {
     $report[] = "SKIPPED $path: an existing {$node->bundle()} node already uses this address.";
+    continue;
+  }
+  // Pages given a hand-placed live listing (scripts/meck-facility-listing.php)
+  // keep their layout; re-running the sync would put the snapshot back.
+  $placed = [];
+  if ($node && $node->hasField('layout_builder__layout')) {
+    foreach ($node->get('layout_builder__layout')->getSections() as $s) {
+      foreach ($s->getComponents() as $c) {
+        if (in_array($c->getPluginId(), ['meck_facility_cards', 'meck_historic_property_cards'], TRUE)) {
+          $placed[] = $c->getPluginId();
+        }
+      }
+    }
+  }
+  if ($placed) {
+    $report[] = "= $path: kept as is (has " . implode(', ', array_unique($placed)) . ')';
     continue;
   }
   $new = !$node;
@@ -1370,6 +1563,37 @@ foreach ($items as $item) {
       }
     }
     $node->set($field, $ids);
+  }
+  // Meck Historic Property: Area from the hub page above the landmark on
+  // hl.mecknc.gov (Matthews, Plaza Midwood…); Property type from the live
+  // categories that are not areas or hubs (House, Church…); Designation
+  // "designated" when not yet set. Editors' other details are kept.
+  if ($node->hasField('field_historic_area')) {
+    // The hub page just above, else that folder in words ("west-inner"
+    // becomes "West Inner"); nothing at the top of the landmarks.
+    $area = '';
+    $up = strtolower(rtrim($item['path'], '/'));
+    $up = ($cut = strrpos($up, '/')) > 0 ? substr($up, 0, $cut) : '';
+    if (isset($live_titles[$up])) {
+      $area = $live_titles[$up];
+    }
+    elseif ($up !== '' && !preg_match('~/(designated-historic-landmarks|properties)$~', $up)) {
+      $area = ucwords(str_replace('-', ' ', basename($up)));
+    }
+    $node->set('field_historic_area', $area !== '' && ($tid = $term('meck_historic_area', $area)) ? ['target_id' => $tid] : []);
+    if ($node->hasField('field_historic_property_type')) {
+      $not_types = array_map('mb_strtolower', [...array_values($live_titles), 'Designated Historic Landmarks', 'Historic Landmark', 'Charlotte', 'County Facility']);
+      $types = [];
+      foreach ($rel_names($item['relationships']['field_facility_category'] ?? []) as $name) {
+        if (!in_array(mb_strtolower($name), $not_types, TRUE) && ($tid = $term('meck_historic_property_type', $name))) {
+          $types[] = ['target_id' => $tid];
+        }
+      }
+      $node->set('field_historic_property_type', $types);
+    }
+    if ($node->hasField('field_designation_status') && $node->get('field_designation_status')->isEmpty()) {
+      $node->set('field_designation_status', 'designated');
+    }
   }
   // Facility and news fields (same field names on both sites).
   foreach (['field_address', 'field_location', 'field_details', 'field_published_date'] as $field) {
@@ -1439,8 +1663,15 @@ foreach ($items as $item) {
   $draft ? $node->setUnpublished() : $node->setPublished();
   $node->setNewRevision(TRUE);
   $node->setRevisionUserId(1);
-  $node->setRevisionLogMessage('Built from www.mecknc.gov by scripts/meck-www-sync.php');
+  $node->setRevisionLogMessage('Built from ' . preg_replace('~^https?://~', '', WWW) . ' by scripts/meck-www-sync.php');
   $node->save();
+  // An unsaved Layout Builder draft would hide the new layout in the editor.
+  $drafts = \Drupal::service('tempstore.shared')->get('layout_builder.section_storage.overrides');
+  foreach (['default', 'full'] as $mode) {
+    foreach (['', '.' . $node->language()->getId()] as $lang) {
+      $drafts->delete('node.' . $node->id() . '.' . $mode . $lang);
+    }
+  }
   $built++;
 }
 

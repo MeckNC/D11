@@ -3,12 +3,12 @@ langcode: en
 status: true
 dependencies:
   config:
-    - node.type.blog
     - node.type.facility
     - node.type.global
     - node.type.meck_event
     - node.type.meck_facility
     - node.type.meck_global
+    - node.type.meck_historic_property
     - node.type.meck_news
     - node.type.meck_page
     - node.type.meck_service
@@ -124,12 +124,12 @@ type_settings:
       weight: -1
   entity_types:
     node:
-      - blog
       - facility
       - global
       - meck_event
       - meck_facility
       - meck_global
+      - meck_historic_property
       - meck_news
       - meck_page
       - meck_service

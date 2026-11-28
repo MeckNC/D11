@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 (Nov. 26, 2026)
+
+- Renamed "Image text (2 col)" in Layout Builder, so it is not confused with "Image text cards".
+
 ## 1.1.0 (Nov. 26, 2026)
 
 - Matches Figma "Image Text (1 Column)": new Card style setting (Rounded, the default, or Square: a white card with a grey border and the image filling its side; or No card), an optional Tag pill above each heading, a larger navy heading and 18px body text.

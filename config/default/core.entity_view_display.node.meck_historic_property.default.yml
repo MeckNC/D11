@@ -1,0 +1,389 @@
+uuid: 83ac3cdc-3403-4916-b06c-f0a19bc4bfe7
+langcode: en
+status: true
+dependencies:
+  config:
+    - core.date_format.standard_date_format
+    - field.field.node.meck_historic_property.field_address
+    - field.field.node.meck_historic_property.field_architect
+    - field.field.node.meck_historic_property.field_architectural_style
+    - field.field.node.meck_historic_property.field_designation_date
+    - field.field.node.meck_historic_property.field_designation_status
+    - field.field.node.meck_historic_property.field_details
+    - field.field.node.meck_historic_property.field_exclude_from_search
+    - field.field.node.meck_historic_property.field_facility_category
+    - field.field.node.meck_historic_property.field_historic_area
+    - field.field.node.meck_historic_property.field_historic_property_type
+    - field.field.node.meck_historic_property.field_image
+    - field.field.node.meck_historic_property.field_location
+    - field.field.node.meck_historic_property.field_metatag
+    - field.field.node.meck_historic_property.field_open_to_public
+    - field.field.node.meck_historic_property.field_summary
+    - field.field.node.meck_historic_property.field_year_built
+    - field.field.node.meck_historic_property.layout_builder__layout
+    - node.type.meck_historic_property
+  module:
+    - address
+    - datetime
+    - layout_builder
+    - layout_builder_restrictions
+    - meck_layouts
+    - options
+    - text
+    - user
+third_party_settings:
+  layout_builder:
+    enabled: true
+    allow_custom: true
+    sections:
+      -
+        layout_id: meck_full_width
+        layout_settings:
+          label: ''
+          context_mapping: {  }
+          bg_color: county_2020/purple
+          spacing_outer: remove
+          spacing_inner: md
+        components:
+          19227a31-a090-4f1a-a2dc-63ac7e9c8a9a:
+            uuid: 19227a31-a090-4f1a-a2dc-63ac7e9c8a9a
+            region: column_one
+            configuration:
+              id: meck_layouts_page_title
+              label: 'Meck page title (H1)'
+              label_display: '0'
+              provider: meck_layouts
+              context_mapping:
+                entity: layout_builder.entity
+            weight: 1
+            additional: {  }
+        third_party_settings: {  }
+      -
+        layout_id: meck_one_column
+        layout_settings:
+          label: ''
+          context_mapping: {  }
+          bg_color: ''
+          spacing_outer: md
+          spacing_inner: remove
+        components:
+          7e7ec44b-5913-4dd2-a64e-dae4ee2bccbe:
+            uuid: 7e7ec44b-5913-4dd2-a64e-dae4ee2bccbe
+            region: column_one
+            configuration:
+              id: 'field_block:node:meck_historic_property:field_details'
+              label: Details
+              label_display: '0'
+              provider: layout_builder
+              context_mapping:
+                entity: layout_builder.entity
+                view_mode: view_mode
+              formatter:
+                type: text_default
+                label: hidden
+                settings: {  }
+                third_party_settings: {  }
+            weight: 2
+            additional: {  }
+          4711fd32-11f2-4c7f-aca3-56835be96bb6:
+            uuid: 4711fd32-11f2-4c7f-aca3-56835be96bb6
+            region: column_one
+            configuration:
+              id: 'field_block:node:meck_historic_property:field_location'
+              label: Location
+              label_display: '0'
+              provider: layout_builder
+              context_mapping:
+                entity: layout_builder.entity
+                view_mode: view_mode
+              formatter:
+                type: string
+                label: hidden
+                settings:
+                  link_to_entity: false
+                third_party_settings: {  }
+            weight: 3
+            additional: {  }
+          b1be4c54-4f03-4656-8236-c5d8483b666d:
+            uuid: b1be4c54-4f03-4656-8236-c5d8483b666d
+            region: column_one
+            configuration:
+              id: 'field_block:node:meck_historic_property:field_address'
+              label: Address
+              label_display: '0'
+              provider: layout_builder
+              context_mapping:
+                entity: layout_builder.entity
+                view_mode: view_mode
+              formatter:
+                type: address_default
+                label: hidden
+                settings: {  }
+                third_party_settings: {  }
+            weight: 4
+            additional: {  }
+          19bae4c7-ce47-4900-8227-399c895db162:
+            uuid: 19bae4c7-ce47-4900-8227-399c895db162
+            region: column_one
+            configuration:
+              id: 'field_block:node:meck_historic_property:field_historic_area'
+              label: 'Area'
+              label_display: '0'
+              provider: layout_builder
+              context_mapping:
+                entity: layout_builder.entity
+                view_mode: view_mode
+              formatter:
+                type: entity_reference_label
+                label: inline
+                settings:
+                  link: false
+                third_party_settings: {  }
+            weight: 5
+            additional: {  }
+          f9176b7c-6f61-4dad-ba4f-be6910a589fc:
+            uuid: f9176b7c-6f61-4dad-ba4f-be6910a589fc
+            region: column_one
+            configuration:
+              id: 'field_block:node:meck_historic_property:field_historic_property_type'
+              label: 'Property type'
+              label_display: '0'
+              provider: layout_builder
+              context_mapping:
+                entity: layout_builder.entity
+                view_mode: view_mode
+              formatter:
+                type: entity_reference_label
+                label: inline
+                settings:
+                  link: false
+                third_party_settings: {  }
+            weight: 6
+            additional: {  }
+          15313d15-36fa-45e9-a8fc-1173b75a1a4e:
+            uuid: 15313d15-36fa-45e9-a8fc-1173b75a1a4e
+            region: column_one
+            configuration:
+              id: 'field_block:node:meck_historic_property:field_designation_status'
+              label: 'Designation'
+              label_display: '0'
+              provider: layout_builder
+              context_mapping:
+                entity: layout_builder.entity
+                view_mode: view_mode
+              formatter:
+                type: list_default
+                label: inline
+                settings: {  }
+                third_party_settings: {  }
+            weight: 7
+            additional: {  }
+          1e57644b-42b3-4a91-8576-6f2b96d6c7a0:
+            uuid: 1e57644b-42b3-4a91-8576-6f2b96d6c7a0
+            region: column_one
+            configuration:
+              id: 'field_block:node:meck_historic_property:field_designation_date'
+              label: 'Designation date'
+              label_display: '0'
+              provider: layout_builder
+              context_mapping:
+                entity: layout_builder.entity
+                view_mode: view_mode
+              formatter:
+                type: datetime_default
+                label: inline
+                settings:
+                  timezone_override: ''
+                  format_type: standard_date_format
+                third_party_settings: {  }
+            weight: 8
+            additional: {  }
+          29211866-2c78-4da8-a3e8-77584e91c9fc:
+            uuid: 29211866-2c78-4da8-a3e8-77584e91c9fc
+            region: column_one
+            configuration:
+              id: 'field_block:node:meck_historic_property:field_year_built'
+              label: 'Year built'
+              label_display: '0'
+              provider: layout_builder
+              context_mapping:
+                entity: layout_builder.entity
+                view_mode: view_mode
+              formatter:
+                type: string
+                label: inline
+                settings:
+                  link_to_entity: false
+                third_party_settings: {  }
+            weight: 9
+            additional: {  }
+          a503031c-3a12-4149-9959-479b2ac05467:
+            uuid: a503031c-3a12-4149-9959-479b2ac05467
+            region: column_one
+            configuration:
+              id: 'field_block:node:meck_historic_property:field_architect'
+              label: 'Architect or builder'
+              label_display: '0'
+              provider: layout_builder
+              context_mapping:
+                entity: layout_builder.entity
+                view_mode: view_mode
+              formatter:
+                type: string
+                label: inline
+                settings:
+                  link_to_entity: false
+                third_party_settings: {  }
+            weight: 10
+            additional: {  }
+          7633f3bf-6d24-4907-a352-a1f90c258fda:
+            uuid: 7633f3bf-6d24-4907-a352-a1f90c258fda
+            region: column_one
+            configuration:
+              id: 'field_block:node:meck_historic_property:field_architectural_style'
+              label: 'Architectural style'
+              label_display: '0'
+              provider: layout_builder
+              context_mapping:
+                entity: layout_builder.entity
+                view_mode: view_mode
+              formatter:
+                type: string
+                label: inline
+                settings:
+                  link_to_entity: false
+                third_party_settings: {  }
+            weight: 11
+            additional: {  }
+          bcf1a166-df9c-417b-b95c-50d5dfb7dbc1:
+            uuid: bcf1a166-df9c-417b-b95c-50d5dfb7dbc1
+            region: column_one
+            configuration:
+              id: 'field_block:node:meck_historic_property:field_open_to_public'
+              label: 'Open to the public'
+              label_display: '0'
+              provider: layout_builder
+              context_mapping:
+                entity: layout_builder.entity
+                view_mode: view_mode
+              formatter:
+                type: boolean
+                label: inline
+                settings:
+                  format: custom
+                  format_custom_false: 'No, private property'
+                  format_custom_true: 'Yes'
+                third_party_settings: {  }
+            weight: 12
+            additional: {  }
+        third_party_settings: {  }
+  layout_builder_restrictions:
+    allowed_block_categories: {  }
+    entity_view_mode_restriction:
+      allowed_layouts:
+        - meck_full_width
+        - meck_one_column
+        - meck_two_column
+        - meck_three_column
+        - meck_four_column
+        - meck_card_container
+      denylisted_blocks: {  }
+      allowlisted_blocks:
+        'Content fields':
+          - 'field_block:node:meck_historic_property:field_address'
+          - 'field_block:node:meck_historic_property:field_architect'
+          - 'field_block:node:meck_historic_property:field_architectural_style'
+          - 'field_block:node:meck_historic_property:field_designation_date'
+          - 'field_block:node:meck_historic_property:field_designation_status'
+          - 'field_block:node:meck_historic_property:field_details'
+          - 'field_block:node:meck_historic_property:field_historic_area'
+          - 'field_block:node:meck_historic_property:field_historic_property_type'
+          - 'field_block:node:meck_historic_property:field_location'
+          - 'field_block:node:meck_historic_property:field_open_to_public'
+          - 'field_block:node:meck_historic_property:field_year_built'
+        'Lists (Views)':
+          - 'views_block:event_listing-block_2'
+      restricted_categories:
+        - Accessibility
+        - 'Chaos Tools'
+        - Devel
+        - 'Dynamic components'
+        - Facets
+        - Forms
+        - Menus
+        - 'Moderation Dashboard'
+        - 'React JSONSchema Form'
+        - 'Responsive Preview'
+        - 'Social Media Links Block'
+        - System
+        - User
+        - Views
+        - core
+    entity_view_mode_restriction_by_region:
+      allowed_layouts:
+        - meck_full_width
+        - meck_one_column
+        - meck_two_column
+        - meck_three_column
+        - meck_four_column
+        - meck_card_container
+      allowlisted_blocks: null
+      denylisted_blocks: null
+id: node.meck_historic_property.default
+targetEntityType: node
+bundle: meck_historic_property
+mode: default
+content:
+  field_address:
+    type: address_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 4
+    region: content
+  field_details:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 2
+    region: content
+  field_facility_category:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 5
+    region: column_one
+  field_location:
+    type: string
+    label: hidden
+    settings:
+      link_to_entity: false
+    third_party_settings: {  }
+    weight: 3
+    region: content
+  links:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 1
+    region: content
+hidden:
+  content_moderation_control: true
+  field_architect: true
+  field_architectural_style: true
+  field_designation_date: true
+  field_designation_status: true
+  field_exclude_from_search: true
+  field_facility_category: true
+  field_historic_area: true
+  field_historic_property_type: true
+  field_image: true
+  field_metatag: true
+  field_open_to_public: true
+  field_summary: true
+  field_year_built: true
+  langcode: true
+  layout_builder__layout: true
+  search_api_excerpt: true

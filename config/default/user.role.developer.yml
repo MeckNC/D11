@@ -3,13 +3,11 @@ langcode: en
 status: true
 dependencies:
   config:
-    - core.entity_view_display.node.blog.default
     - core.entity_view_display.node.global.default
     - core.entity_view_display.node.page.default
     - core.entity_view_display.node.service.full
     - filter.format.filtered_html
     - filter.format.simple
-    - node.type.blog
     - node.type.facility
     - node.type.global
     - node.type.news
@@ -112,18 +110,15 @@ permissions:
   - 'bypass node access'
   - 'clone content_moderation_state entity'
   - 'clone node entity'
-  - 'configure all blog node layout overrides'
   - 'configure all global node layout overrides'
   - 'configure all page node layout overrides'
   - 'configure all service node layout overrides'
   - 'configure any layout'
-  - 'configure editable blog node layout overrides'
   - 'configure editable global node layout overrides'
   - 'configure editable page node layout overrides'
   - 'configure editable service node layout overrides'
   - 'configure layout builder restrictions'
   - 'create and edit custom blocks'
-  - 'create blog content'
   - 'create facility content'
   - 'create global content'
   - 'create media'
@@ -142,7 +137,6 @@ permissions:
   - 'create terms in tags'
   - 'create terms in user_type'
   - 'create url aliases'
-  - 'delete any blog content'
   - 'delete any facility content'
   - 'delete any global content'
   - 'delete any media'
@@ -150,7 +144,6 @@ permissions:
   - 'delete any page content'
   - 'delete any service content'
   - 'delete media'
-  - 'delete own blog content'
   - 'delete own facility content'
   - 'delete own files'
   - 'delete own global content'
@@ -169,13 +162,11 @@ permissions:
   - 'delete terms in service_type'
   - 'delete terms in tags'
   - 'delete terms in user_type'
-  - 'edit any blog content'
   - 'edit any facility content'
   - 'edit any global content'
   - 'edit any news content'
   - 'edit any page content'
   - 'edit any service content'
-  - 'edit own blog content'
   - 'edit own facility content'
   - 'edit own global content'
   - 'edit own news content'
@@ -200,7 +191,6 @@ permissions:
   - 'mark as hidden in editoria11y'
   - 'rebuild node access permissions'
   - 'revert all revisions'
-  - 'revert blog revisions'
   - 'revert facility revisions'
   - 'revert global revisions'
   - 'revert news revisions'
@@ -230,7 +220,6 @@ permissions:
   - 'view all revisions'
   - 'view any moderation dashboard'
   - 'view any unpublished content'
-  - 'view blog revisions'
   - 'view editoria11y checker'
   - 'view facility revisions'
   - 'view global revisions'

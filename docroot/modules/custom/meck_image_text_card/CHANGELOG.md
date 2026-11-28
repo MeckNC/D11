@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 (Nov. 26, 2026)
+
+- Renamed "Image text cards" in Layout Builder.
+- Default image: a block setting (Meck media picker, DAM first) shown on cards that have no image of their own, as a decorative image.
+- On phones: one card per row (default) or a swipe-through carousel with Previous and Next buttons and a "1 of N" status (Figma "Mobile Click thru"). Without JavaScript the cards still swipe.
+
 ## 1.1.0 (Nov. 26, 2026)
 
 - Cards are added and removed in the settings form: "Add card" adds an empty

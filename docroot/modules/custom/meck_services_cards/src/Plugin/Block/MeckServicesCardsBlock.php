@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Drupal\meck_services_cards\Plugin\Block;
 
 use Drupal\Component\Utility\Html;
+use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\Block\Attribute\Block;
 use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Form\SubformStateInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
@@ -65,7 +67,17 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
     'departments' => [],
     'link_title' => '',
     'link_url' => '',
+    // 1.2.0: "filters" (services from the index by the filters below) or
+    // "list" (hand-picked rows, in order: a service's page address shows that
+    // service live; any other link is a manual card).
+    'source' => 'filters',
+    'rows' => [],
   ];
+
+  /**
+   * Most hand-picked rows.
+   */
+  public const MAX_ROWS = 24;
 
   public const LAYOUTS = ['list', 'cards'];
   public const GROUP_BY = ['none', 'department'];
@@ -135,6 +147,7 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
         $key === 'default_image' => preg_match('/^[0-9a-f-]{36}$/i', trim((string) $value)) ? trim((string) $value) : '',
         $key === 'departments' => static::names((array) $value),
         $key === 'department_colors' => static::departmentColors((array) $value),
+        $key === 'rows' => static::rows((array) $value),
         is_array($default) => array_values(array_unique(array_filter(array_map('strval', (array) $value), static fn(string $v): bool => (bool) preg_match('/^[0-9a-f-]{36}$/i', $v)))),
         default => trim((string) $value),
       };
@@ -148,6 +161,9 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
       if (!in_array($out[$key], $allowed, TRUE)) {
         $out[$key] = self::DEFAULTS[$key];
       }
+    }
+    if (!in_array($out['source'], ['filters', 'list'], TRUE)) {
+      $out['source'] = 'filters';
     }
     if (!in_array($out['columns'], self::COLUMNS, TRUE)) {
       $out['columns'] = self::DEFAULTS['columns'];
@@ -183,6 +199,33 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
       }
     }
     return array_values($out);
+  }
+
+  /**
+   * Hand-picked rows: url, title, summary, media_uuid (empty rows dropped).
+   *
+   * @return array<int, array{url: string, title: string, summary: string, media_uuid: string}>
+   *   The rows, in order.
+   */
+  public static function rows(array $rows): array {
+    $out = [];
+    foreach ($rows as $row) {
+      if (!is_array($row)) {
+        continue;
+      }
+      $line = static fn($v, int $max): string => mb_substr(trim((string) preg_replace('/\s+/u', ' ', is_scalar($v) ? (string) $v : '')), 0, $max);
+      $uuid = is_scalar($row['media_uuid'] ?? NULL) ? trim((string) $row['media_uuid']) : '';
+      $clean = [
+        'url' => $line($row['url'] ?? '', 2048),
+        'title' => $line($row['title'] ?? '', 150),
+        'summary' => $line($row['summary'] ?? '', 600),
+        'media_uuid' => preg_match('/^[0-9a-f-]{36}$/i', $uuid) ? $uuid : '',
+      ];
+      if ($clean['url'] !== '' || $clean['title'] !== '') {
+        $out[] = $clean;
+      }
+    }
+    return array_slice($out, 0, self::MAX_ROWS);
   }
 
   /**
@@ -249,6 +292,16 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
       '#options' => static::headingOptions(),
       '#default_value' => $c['title_tag'],
     ];
+    $form['source'] = [
+      '#type' => 'radios',
+      '#title' => $this->t('Services shown'),
+      '#options' => [
+        'filters' => $this->t('By filters: every service that matches the Filters below'),
+        'list' => $this->t('Hand-picked: the rows below, in order'),
+      ],
+      '#default_value' => $c['source'],
+    ];
+    $this->rowsForm($form, $form_state, $c);
     $form['group_by'] = [
       '#type' => 'radios',
       '#title' => $this->t('Group results by'),
@@ -395,6 +448,7 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
     }
     $form['filters'] = [
       '#type' => 'details',
+      '#states' => ['visible' => [':input[name="settings[source]"]' => ['value' => 'filters']]],
       '#title' => $this->t('Filters'),
       '#open' => (bool) array_filter([$c['service_types'], $c['program_types'], $c['age_groups'], $c['facilities'], $c['departments']]),
       '#description' => $this->t('Leave a filter empty for every term. Whether services come from this site only or from every county site is set under Configuration > Search > Meck > Listing settings (Services listing).'),
@@ -450,7 +504,155 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
     return $form;
   }
 
+  /**
+   * The hand-picked rows: add and remove them (Ajax), up to MAX_ROWS.
+   */
+  protected function rowsForm(array &$form, FormStateInterface $form_state, array $c): void {
+    $state = $form_state instanceof SubformStateInterface ? $form_state->getCompleteFormState() : $form_state;
+    $rows = $state->get('msc_rows') ?? range(0, max(1, count($c['rows'])) - 1);
+    $state->set('msc_rows', $rows);
+    $wrapper = Html::cleanCssIdentifier('msc-rows-' . implode('-', $form['#parents'] ?? ['settings']));
+    $ajax = ['callback' => [static::class, 'rowsAjax'], 'wrapper' => $wrapper, 'effect' => 'none'];
+    $form['rows'] = [
+      '#type' => 'container',
+      '#tree' => TRUE,
+      '#prefix' => '<div id="' . $wrapper . '">',
+      '#suffix' => '</div>',
+      '#states' => ['visible' => [':input[name="settings[source]"]' => ['value' => 'list']]],
+    ];
+    $form['rows']['help'] = [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      '#value' => $this->t("Each row is a card. Use a service's page address and the card shows that service live (its title, summary, image and locations); a title, summary or image entered here replaces the service's own. Any other link makes a card from the title, summary and image you enter."),
+    ];
+    $bundles = StaffDirectoryData::imageMediaTypes();
+    $picker = $bundles && MediaPicker::available();
+    foreach (array_values($rows) as $position => $i) {
+      $row = $c['rows'][$i] ?? ['url' => '', 'title' => '', 'summary' => '', 'media_uuid' => ''];
+      $n = $position + 1;
+      $form['rows'][$i] = [
+        '#type' => 'details',
+        '#title' => $row['title'] !== '' ? $this->t('Card @n: @t', ['@n' => $n, '@t' => $row['title']]) : ($row['url'] !== '' ? $this->t('Card @n: @u', ['@n' => $n, '@u' => $row['url']]) : $this->t('Card @n', ['@n' => $n])),
+        '#open' => !isset($c['rows'][$i]),
+      ];
+      $form['rows'][$i]['url'] = LinkField::element([
+        '#title' => $this->t('Service page or link'),
+        '#description' => $this->t("A service's page address shows that service live. @help", ['@help' => LinkField::HELP]),
+      ], $row['url']);
+      $form['rows'][$i]['title'] = [
+        '#type' => 'textfield',
+        '#title' => $this->t('Title (required for a link that is not a service; for a service, replaces its own)'),
+        '#default_value' => $row['title'],
+        '#maxlength' => 150,
+      ];
+      $form['rows'][$i]['summary'] = [
+        '#type' => 'textarea',
+        '#title' => $this->t('Summary (optional; for a service, replaces its own)'),
+        '#default_value' => $row['summary'],
+        '#rows' => 2,
+        '#maxlength' => 600,
+      ];
+      $form['rows'][$i]['image'] = $picker ? [
+        '#type' => 'meck_media_picker',
+        '#title' => $this->t('Image (optional; for a service, replaces its own)'),
+        '#description' => MediaPicker::chooseHelp($bundles, TRUE),
+        '#allowed_bundles' => $bundles,
+        '#dam_default' => TRUE,
+        '#default_value' => $row['media_uuid'] !== '' ? StaffDirectoryData::mediaIdFromUuid($row['media_uuid']) : NULL,
+      ] : ['#type' => 'value', '#value' => ['keep' => $row['media_uuid']]];
+      $form['rows'][$i]['remove'] = [
+        '#type' => 'submit',
+        '#value' => $this->t('Remove card @n', ['@n' => $n]),
+        '#name' => 'msc_remove_' . $wrapper . '_' . $i,
+        '#msc_row' => $i,
+        '#submit' => [[static::class, 'removeRowSubmit']],
+        '#ajax' => $ajax,
+        '#limit_validation_errors' => [],
+        '#attributes' => ['class' => ['button--small', 'button--danger']],
+        '#access' => count($rows) > 1,
+      ];
+    }
+    $form['rows']['add'] = [
+      '#type' => 'submit',
+      '#value' => $this->t('Add card'),
+      '#name' => 'msc_add_' . $wrapper,
+      '#submit' => [[static::class, 'addRowSubmit']],
+      '#ajax' => $ajax,
+      '#limit_validation_errors' => [],
+      '#attributes' => ['class' => ['button--small']],
+      '#access' => count($rows) < self::MAX_ROWS,
+    ];
+  }
+
+  /**
+   * "Add card": one more empty row.
+   */
+  public static function addRowSubmit(array &$form, FormStateInterface $form_state): void {
+    $rows = (array) ($form_state->get('msc_rows') ?? [0]);
+    if (count($rows) < self::MAX_ROWS) {
+      $rows[] = $rows ? max($rows) + 1 : 0;
+    }
+    $form_state->set('msc_rows', array_values($rows));
+    $form_state->setRebuild();
+  }
+
+  /**
+   * "Remove card N": takes that row off (at least one row stays).
+   */
+  public static function removeRowSubmit(array &$form, FormStateInterface $form_state): void {
+    $row = $form_state->getTriggeringElement()['#msc_row'] ?? NULL;
+    $rows = (array) ($form_state->get('msc_rows') ?? [0]);
+    if ($row !== NULL && count($rows) > 1) {
+      $rows = array_values(array_diff($rows, [$row]));
+    }
+    $form_state->set('msc_rows', $rows);
+    $form_state->setRebuild();
+  }
+
+  /**
+   * Ajax: the rebuilt rows.
+   */
+  public static function rowsAjax(array &$form, FormStateInterface $form_state): array {
+    $parents = $form_state->getTriggeringElement()['#array_parents'];
+    $cut = end($parents) === 'add' ? -1 : -2;
+    return NestedArray::getValue($form, array_slice($parents, 0, $cut)) ?? [];
+  }
+
+  /**
+   * The submitted rows (form row index => row values).
+   */
+  protected static function submittedRows(FormStateInterface $form_state): array {
+    $out = [];
+    foreach ((array) $form_state->getValue('rows') as $i => $row) {
+      if (is_array($row) && array_key_exists('url', $row)) {
+        $row['media_uuid'] = static::mediaUuid($row['image'] ?? '');
+        $out[$i] = $row;
+      }
+    }
+    return $out;
+  }
+
   public function blockValidate($form, FormStateInterface $form_state): void {
+    if ($form_state->getValue('source') === 'list') {
+      $services = $this->source->byUrl();
+      $count = 0;
+      foreach (static::submittedRows($form_state) as $i => $row) {
+        $clean = static::rows([$row])[0] ?? NULL;
+        if (!$clean) {
+          continue;
+        }
+        $count++;
+        if ($clean['url'] !== '' && LinkField::safe($clean['url']) === NULL) {
+          $form_state->setErrorByName("rows][$i][url", $this->t('Card @n: enter a page, a /path or a full https:// address.', ['@n' => $count]));
+        }
+        elseif (!isset($services[ServiceSource::normUrl($clean['url'])]) && $clean['title'] === '') {
+          $form_state->setErrorByName("rows][$i][title", $this->t("Card @n: this link is not a service's page, so enter a title.", ['@n' => $count]));
+        }
+      }
+      if ($count === 0) {
+        $form_state->setErrorByName('rows', $this->t('Add at least one card.'));
+      }
+    }
     $url = trim((string) $form_state->getValue(['link', 'link_url']));
     if ($url !== '' && LinkField::safe($url) === NULL) {
       $form_state->setErrorByName('link][link_url', $this->t('Enter a page, a /path or a full https:// address.'));
@@ -475,6 +677,8 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
     $values['accent'] = $form_state->getValue('accent');
     $values['link_url'] = $form_state->getValue(['link', 'link_url']);
     $values['link_title'] = $form_state->getValue(['link', 'link_title']);
+    $values['source'] = $form_state->getValue('source');
+    $values['rows'] = array_values(static::submittedRows($form_state));
     foreach (static::normalize($values) as $key => $value) {
       $this->configuration[$key] = $value;
     }
@@ -494,6 +698,64 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
       return $media ? (string) $media->uuid() : '';
     }
     return '';
+  }
+
+  /**
+   * Cards for the hand-picked rows, in order: a service's page address gives
+   * that service live from the index; any other link a manual card.
+   */
+  protected function listCards(array $c, CacheableMetadata $meta): array {
+    $services = $this->source->byUrl($c['display_images'], $c['summary'] === 'full');
+    $cards = [];
+    foreach ($c['rows'] as $row) {
+      $live = $row['url'] !== '' ? ($services[ServiceSource::normUrl($row['url'])] ?? NULL) : NULL;
+      if ($live) {
+        // A title, summary or image entered on the row replaces the
+        // service's own; the link and locations stay live.
+        if ($row['title'] !== '') {
+          $live['title'] = $row['title'];
+        }
+        if ($row['summary'] !== '') {
+          $live['summary'] = ServiceSource::card(['title' => 'x', 'url' => 'x', 'summary' => $row['summary']], FALSE, $c['summary'] === 'full')['summary'];
+        }
+        if ($c['display_images'] && $row['media_uuid'] !== '' && ($img = $this->rowImage($row['media_uuid'], $meta))) {
+          $live['image'] = $img;
+        }
+        $cards[] = $live;
+        continue;
+      }
+      $safe = $row['url'] !== '' ? LinkField::safe($row['url']) : NULL;
+      if ($row['title'] === '' || $safe === NULL) {
+        continue;
+      }
+      $image = $c['display_images'] && $row['media_uuid'] !== '' ? $this->rowImage($row['media_uuid'], $meta) : NULL;
+      $href = $safe;
+      if (str_starts_with($safe, '/')) {
+        try {
+          $href = Url::fromUserInput($safe)->toString();
+        }
+        catch (\Throwable) {
+          $href = $safe;
+        }
+      }
+      $card = ServiceSource::card(['title' => $row['title'], 'url' => $href, 'summary' => $row['summary']], $c['display_images'], $c['summary'] === 'full');
+      if ($card) {
+        $card['image'] = $image;
+        $cards[] = $card;
+      }
+    }
+    return $cards;
+  }
+
+  /**
+   * A row's image (DAM media), or NULL.
+   */
+  protected function rowImage(string $uuid, CacheableMetadata $meta): ?array {
+    $data = StaffDirectoryMedia::image($uuid, $meta, 'wide');
+    if (!$data || empty($data['src'])) {
+      return NULL;
+    }
+    return ['src' => (string) $data['src'], 'alt' => (string) ($data['alt'] ?? ''), 'width' => $data['width'] ?? NULL, 'height' => $data['height'] ?? NULL];
   }
 
   /**
@@ -551,7 +813,10 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
   public function build(): array {
     $c = static::normalize($this->configuration);
     $preview = (bool) $this->inPreview;
-    $cards = $this->source->cards(static::viewArguments($c), $c['limit'], $c['display_images'], $preview, $c['departments'], $c['summary'] === 'full');
+    $meta = new CacheableMetadata();
+    $cards = $c['source'] === 'list'
+      ? $this->listCards($c, $meta)
+      : $this->source->cards(static::viewArguments($c), $c['limit'], $c['display_images'], $preview, $c['departments'], $c['summary'] === 'full');
     $tags = [
       'node_list',
       'taxonomy_term_list',
@@ -560,7 +825,6 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
       'config:meck_search.listing_settings',
     ];
     $fallback = NULL;
-    $meta = new CacheableMetadata();
     if ($c['display_images'] && $c['default_image'] !== '') {
       $image = StaffDirectoryMedia::image($c['default_image'], $meta, 'wide');
       if ($image && !empty($image['src'])) {

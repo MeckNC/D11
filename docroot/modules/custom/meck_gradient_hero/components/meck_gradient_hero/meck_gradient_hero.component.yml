@@ -19,6 +19,12 @@ props:
       type: string
       title: Page heading
       examples: ['Explore Mecklenburg County']
+    heading_level:
+      type: string
+      title: Heading level
+      description: 2-6. The page title is the page h1, so the hero heading is H2 by default.
+      enum: ['2', '3', '4', '5', '6']
+      default: '2'
     heading_id:
       type: string
       title: Heading ID

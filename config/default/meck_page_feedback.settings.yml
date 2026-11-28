@@ -2,13 +2,11 @@ _core:
   default_config_hash: xJz_i3Hfi-SW_EXPejHVtwCTslz4limF1_uFS-55lpw
 auto_enabled: true
 node_types:
-  - blog
   - event
   - facility
   - global
   - news
   - page
-  - person
   - service
 exclude_paths: |-
   /user/*

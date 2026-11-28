@@ -90,3 +90,24 @@ block.settings.meck_services_cards:
     link_url:
       type: string
       label: 'Link'
+    source:
+      type: string
+      label: 'Services shown: filters or list (hand-picked)'
+    rows:
+      type: sequence
+      label: 'Hand-picked cards'
+      sequence:
+        type: mapping
+        mapping:
+          url:
+            type: string
+            label: 'Service page or link'
+          title:
+            type: label
+            label: 'Title (a link that is not a service)'
+          summary:
+            type: text
+            label: 'Summary (a link that is not a service)'
+          media_uuid:
+            type: string
+            label: 'Image media UUID (a link that is not a service)'

@@ -31,7 +31,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  */
 #[Block(
   id: 'meck_image_text',
-  admin_label: new TranslatableMarkup('Image text'),
+  admin_label: new TranslatableMarkup('Image text (2 col)'),
   category: new TranslatableMarkup('Mecklenburg Components'),
 )]
 final class ImageTextBlock extends BlockBase implements ContainerFactoryPluginInterface {

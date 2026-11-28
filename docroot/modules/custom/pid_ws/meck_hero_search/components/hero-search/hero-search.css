@@ -615,11 +615,13 @@
     mask-image: none;
     opacity: 0.9;
   }
+  /* 1.6.3: the navbar's content width (its 90rem less its gutters), so the
+   * heading lines up with the logo and the card with the header tools. */
   .meck-hero-search--photo .meck-hero-search__inner {
     position: relative;
     z-index: 1;
     display: grid;
-    max-width: var(--meck-navbar-max-width, 90rem);
+    max-width: calc(var(--meck-navbar-max-width, 90rem) - 2 * var(--mhs-side));
     margin: 0 auto;
   }
   .meck-hero-search--photo.meck-hero-search--card .meck-hero-search__inner {
