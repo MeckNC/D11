@@ -38,17 +38,7 @@ if (function_exists('acquia_hosting_db_choose_active')) {
   acquia_hosting_db_choose_active($conf['acquia_hosting_site_info']['db'], 'default', $databases, $conf);
 }
 
-// Old Site Factory: the County config split for the County site id,
-// Other for every other site.
-if (isset($GLOBALS['config']['acsf_site_id'])) {
-  if ($GLOBALS['config']['acsf_site_id'] === 126) {
-    $config['config_split.config_split.site_county']['status'] = TRUE;
-  }
-  else {
-    $config['config_split.config_split.site_other']['status'] = TRUE;
-  }
-}
-// MEO: environment and site splits by Acquia environment and hostname.
+// Environment and site config splits, by Acquia environment and hostname.
 require_once __DIR__ . '/meo-splits.php';
 
 /**

@@ -4,8 +4,8 @@
  * @file
  * Config splits on MEO: which environment and which site this is.
  *
- * Included from 000-includes.php. On the old Site Factory (acsf_site_id set)
- * nothing here runs; 000-includes.php keeps its own County/Other rule there.
+ * Included from 000-includes.php. (Site Factory is retired; its rule, site
+ * 126 is County, is gone.)
  *
  * - Environment splits (dev, stage, prod, local) follow Acquia's own
  *   AH_SITE_ENVIRONMENT, never the hostname.
@@ -77,12 +77,10 @@ if (!function_exists('meck_meo_site_key')) {
 
 }
 
-if (empty($GLOBALS['config']['acsf_site_id'])) {
-  $meck_env = (string) (getenv('AH_SITE_ENVIRONMENT') ?: '');
-  $config['config_split.config_split.' . meck_meo_env_split($meck_env)]['status'] = TRUE;
-  $meck_host = (string) ($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? '');
-  if ($meck_host !== '' && $meck_host !== 'default') {
-    $config['config_split.config_split.' . meck_meo_site_split(meck_meo_site_key($meck_host))]['status'] = TRUE;
-  }
-  unset($meck_env, $meck_host);
+$meck_env = (string) (getenv('AH_SITE_ENVIRONMENT') ?: '');
+$config['config_split.config_split.' . meck_meo_env_split($meck_env)]['status'] = TRUE;
+$meck_host = (string) ($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? '');
+if ($meck_host !== '' && $meck_host !== 'default') {
+  $config['config_split.config_split.' . meck_meo_site_split(meck_meo_site_key($meck_host))]['status'] = TRUE;
 }
+unset($meck_env, $meck_host);

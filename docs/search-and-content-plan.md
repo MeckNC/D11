@@ -193,13 +193,13 @@ management, so each site's config lives in Git:
   and site splits from the hostname's site key (www and the bare domain are
   County, parkandrec and hl have their own splits, the rest are Other). The
   site key rule matches `scripts/meck_modules.py`. The old Site Factory rule
-  (site 126 is County) is kept for Site Factory only. New splits:
+  (site 126 is County) is removed; Site Factory is retired. New splits:
   `site_parkandrec` (Meck Park, Meck Property Page) and `site_hl` (Meck
   Property Page). Search config (`search_api.*`, `search_api_solr.*`,
   `search_api_autocomplete.*`, `searchstax.*`) is now in config_ignore.
 - Still to do: check every real dev, stage and prod hostname with
   `php scripts/check-meo-splits.php < domains.txt` once Acquia is back;
-  confirm site 126 (County) is www; re-export config/default and the split
+  re-export config/default and the split
   folders from a known-good site; try `drush cim` on one Stage site, with
   sign-off, before any deploy runs it.
 
