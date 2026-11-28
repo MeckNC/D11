@@ -1,9 +1,9 @@
 name: 'Meck Property Page'
 type: module
-description: 'The Figma Park Details page parts for parks and historic properties: the property header (photo, name, amenity icons, tag, summary, address with Directions, hours, buttons, alert) and the sidebar (All Amenities, or Property details). Layout Builder blocks that read the page''s own fields.'
+description: 'The Figma Park Details page parts for parks and historic properties: the property header (photo, name, amenity icons, tag, summary, address with Directions, hours, buttons, alert) the sidebar (All Amenities, or Property details) and a Google map (with Responsive Google Map). Layout Builder blocks that read the page''s own fields.'
 core_version_requirement: ^10.3 || ^11
 package: 'Mecklenburg Components'
-version: '1.0.0'
+version: '1.1.0'
 dependencies:
   - drupal:block
   - drupal:node

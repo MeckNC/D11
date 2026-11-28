@@ -183,3 +183,22 @@
     gap: 1rem;
   }
 }
+
+/* Map (Meck property map), under the sidebar: the same box and heading. */
+.mpp-map {
+  --mpp-title: var(--meck-county-2027-county-dark-blue, #213F7D);
+  --mpp-rule: var(--meck-county-2027-county-blue-light-6, #A9B2C9);
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--mpp-rule);
+  border-radius: 0.5rem;
+}
+
+.mpp-map__heading {
+  margin: -1rem -1rem 1rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--mpp-title);
+  color: #FFFFFF;
+  font-size: 1rem;
+}

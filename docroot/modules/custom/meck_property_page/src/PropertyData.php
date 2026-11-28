@@ -146,6 +146,20 @@ final class PropertyData {
   }
 
   /**
+   * What the map shows: the map location's "lat, lng", else the address.
+   *
+   * @return string
+   *   "lat,lng", an address, or '' (no map).
+   */
+  public static function mapSource(FieldableEntityInterface $node): string {
+    $location = static::text($node, 'field_location');
+    if (preg_match('/^\s*(-?\d{1,2}(\.\d+)?)\s*,\s*(-?\d{1,3}(\.\d+)?)\s*$/', $location, $m)) {
+      return $m[1] . ',' . $m[3];
+    }
+    return implode(', ', static::addressLines($node));
+  }
+
+  /**
    * A Google Maps directions address, from the map location or address.
    */
   public static function directions(array $address, string $location): string {
