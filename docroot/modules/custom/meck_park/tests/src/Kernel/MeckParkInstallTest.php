@@ -151,8 +151,9 @@ class MeckParkInstallTest extends KernelTestBase {
   }
 
   /**
-   * Without the Park Details layout (no Layout Builder here), parks get a
-   * plain page with the contact instead of no display.
+   * Without the Park Details layout, parks get a plain page with contact.
+   *
+   * (No Layout Builder here, so the layout cannot be installed.)
    */
   public function testPlainDisplay(): void {
     $this->installEntitySchema('user');

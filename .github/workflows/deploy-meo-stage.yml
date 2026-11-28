@@ -51,8 +51,8 @@ on:
         description: 'Turn on modules from scripts/meck-modules.yml (drush en; never cim, never turns any off)'
         type: boolean
         default: false
-      park_regions:
-        description: 'parkandrec: make Draft Meck Parks with their region from scripts/data/park-regions.csv (parkland without facilities left out)'
+      park_import:
+        description: 'parkandrec: make Draft Meck Parks from the park map list and the county GIS layer (scripts/meck-park-import.php)'
         type: choice
         options: ['no', 'list only', 'apply']
         default: 'no'
@@ -195,10 +195,10 @@ jobs:
             echo "Failed sites:"; cat "$FAILED"; exit 1
           fi
 
-      - name: Park regions on parkandrec (${{ inputs.park_regions }})
-        if: ${{ inputs.park_regions != 'no' }}
+      - name: Park import on parkandrec (${{ inputs.park_import }})
+        if: ${{ inputs.park_import != 'no' }}
         env:
-          MODE: ${{ inputs.park_regions }}
+          MODE: ${{ inputs.park_import }}
           SITES: ${{ inputs.sites }}
         run: |
           set -euo pipefail
@@ -218,12 +218,12 @@ jobs:
           if [ -z "$PARKS" ]; then
             echo "No parkandrec domain among the sites."; exit 1
           fi
-          ARGS=(--create-missing --skip-parkland)
+          ARGS=()
           if [ "$MODE" = "apply" ]; then ARGS+=(--apply); fi
           echo "== https://$PARKS ($MODE)"
-          acli remote:drush "$MEO_ENV" -- --uri="https://$PARKS" php:script --script-path=../scripts:scripts meck-park-regions -- "${ARGS[@]}" | tee "$RUNNER_TEMP/parks.txt"
+          acli remote:drush "$MEO_ENV" -- --uri="https://$PARKS" php:script --script-path=../scripts:scripts meck-park-import -- "${ARGS[@]}" | tee "$RUNNER_TEMP/parks.txt"
           {
-            echo "## Park regions on $PARKS ($MODE)"
+            echo "## Park import on $PARKS ($MODE)"
             echo '```'
             cat "$RUNNER_TEMP/parks.txt"
             echo '```'

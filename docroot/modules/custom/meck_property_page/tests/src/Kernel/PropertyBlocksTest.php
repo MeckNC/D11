@@ -62,7 +62,7 @@ class PropertyBlocksTest extends KernelTestBase {
     $header = PropertyData::header($park);
     $this->assertSame('Dog Park', $header['tag']);
     $this->assertSame([['title' => 'Reserve a Pavilion', 'url' => 'https://example.com/reserve']], $header['buttons']);
-    $this->assertSame('Amphitheater', $header['icons'][0]['label']);
+    $this->assertSame('Playground', $header['icons'][0]['label']);
     $this->assertSame('', $header['directions']);
     $this->assertSame(
       'https://www.google.com/maps/dir/?api=1&destination=35.1957%2C-80.84',

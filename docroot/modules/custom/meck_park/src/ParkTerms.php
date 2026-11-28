@@ -12,38 +12,56 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 final class ParkTerms {
 
   /**
-   * Amenities from the Figma Park Search design: name => Font Awesome icon.
+   * The park amenities: name => Font Awesome icon (Solid).
    *
-   * Recreation centers, pools, nature centers and pavilions are amenities,
-   * not pages of their own.
+   * From the county GIS Park Locations layer's amenity flags, as approved
+   * (Nov. 27, 2026), most common first: see ParkImport::FLAGS. Nature
+   * centers count as Nature Preserve; mountain bike and bike trails are one;
+   * walking and running trails are one.
    */
   public const AMENITIES = [
-    'Amphitheater' => 'masks-theater',
-    'BMX Biking' => 'bicycle',
-    'Baseball' => 'baseball',
-    'Basketball' => 'basketball',
-    'Boat Ramp' => 'sailboat',
-    'Disc Golf' => 'compact-disc',
-    'Dog Park' => 'dog',
-    'Fishing' => 'fish',
-    'Golf' => 'golf-ball-tee',
-    'Greenway' => 'person-walking',
-    'Leisure Trail' => 'person-hiking',
-    'Mountain Biking Trails' => 'person-biking',
-    'Nature Center' => 'leaf',
-    'Nature Preserve' => 'tree',
-    'Outdoor Shelter' => 'campground',
-    'Pavilion' => 'people-roof',
-    'Pickleball' => 'table-tennis-paddle-ball',
     'Playground' => 'child-reaching',
-    'Recreation Center' => 'building',
+    'Parking' => 'square-parking',
+    'Swings' => 'child',
+    'Outdoor Shelter' => 'campground',
+    'Walking and Running Trails' => 'person-running',
+    'Basketball' => 'basketball',
+    'Multipurpose Field' => 'flag',
     'Restrooms' => 'restroom',
-    'Skate Park' => 'person-skating',
-    'Soccer' => 'futbol',
-    'Splash Pad' => 'water',
-    'Swimming' => 'person-swimming',
+    'Picnic Area' => 'utensils',
+    'Ball Field' => 'baseball',
     'Tennis' => 'baseball-bat-ball',
     'Volleyball' => 'volleyball',
+    'Greenway Access' => 'person-walking',
+    'Nature Preserve' => 'tree',
+    'Fishing' => 'fish',
+    'Batting Cage' => 'baseball-bat-ball',
+    'Indoor Pavilion' => 'people-roof',
+    'Disc Golf' => 'compact-disc',
+    'Mountain Biking Trails' => 'person-biking',
+    'Pickleball' => 'table-tennis-paddle-ball',
+    'Dog Park' => 'dog',
+    'Dock or Pier' => 'anchor',
+    'Splash Pad' => 'water',
+    'Amphitheater' => 'masks-theater',
+    'Boating' => 'sailboat',
+    'Horseshoes' => 'magnet',
+    'Gaga Ball' => 'circle-dot',
+    'Gazebo' => 'archway',
+    'NFL Play 60' => 'football',
+    'Historic Site' => 'landmark',
+    'Motor Boating' => 'ship',
+    'Skate Park' => 'person-skating',
+    'BMX Biking' => 'bicycle',
+    'Bocce' => 'bowling-ball',
+    'Conference Center' => 'people-group',
+    'Swimming' => 'person-swimming',
+    'Table Tennis' => 'table-tennis-paddle-ball',
+    'Fire Pit' => 'fire',
+    'Horseback Riding' => 'horse',
+    'RC Flying Field' => 'plane',
+    'Sailing' => 'sailboat',
+    'Shuffleboard' => 'hockey-puck',
   ];
 
   /**

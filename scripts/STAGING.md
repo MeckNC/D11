@@ -155,19 +155,19 @@ this order. Nothing here changes search config.
    (Filter page: that page's path). Park admins edit the Contact Us section
    shown on every park page in Content > Park contact (permission "Edit the
    park contact section").
-   **Park regions:** every park's region (North, Central, South) comes from
-   the Park and Rec park map (MCPR-Park-Map-WEB.pdf in the DAM), saved as
-   `scripts/data/park-regions.csv` (203 parks). On parkandrec:
-   `drush php:script scripts/meck-park-regions.php` (lists the changes, the
-   pages that match no listed park, and the listed parks with no page), then
-   again with `-- --apply`. Add `--create-missing` to make a Draft Meck Park
-   (title and region) for each listed park that has no page yet, and
-   `--skip-parkland` to leave out the 42 parks the map marks "parkland
-   without facilities". parkandrec has no park pages yet, so the first run
-   makes 161 Draft parks. From GitHub: Deploy to MEO Stage with **Park
-   regions** set to "list only", read the run summary, then run it again set
-   to "apply" (both use --create-missing --skip-parkland, on parkandrec
-   only).
+   **Park pages:** parkandrec has no park pages yet. `scripts/meck-park-import.php`
+   makes one Draft Meck Park for each of the 161 parks with facilities on the
+   Park and Rec park map (`scripts/data/park-regions.csv`, from
+   MCPR-Park-Map-WEB.pdf in the DAM), filled from the county GIS Park
+   Locations layer: title (the longer name where the two differ), region,
+   address, map location, hours, a "Make a Reservation" button where the
+   layer marks reservable facilities, and amenities from the layer's flags
+   (the 42 approved amenities; rules in `Drupal\meck_park\ParkImport`).
+   Photos are left for editors (DAM). On parkandrec:
+   `drush php:script scripts/meck-park-import.php` (lists every page), then
+   again with `-- --apply`. Re-running only fills empty fields and adds
+   missing amenities. From GitHub: Deploy to MEO Stage with **Park import**
+   set to "list only", read the run summary, then "apply".
 7. **hl only:** `drush en meck_property_page -y`, then re-run
    `drush php:script scripts/meck-historic-property-config.php` (Historic
    area becomes Region; pages get the property header and sidebar). Make a
