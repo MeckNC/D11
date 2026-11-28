@@ -67,6 +67,11 @@ at a time.
    table and every bug in the test plans' bug report format, and the label
    `stage-passed` or `stage-failed` in place of `stage-ready`. Mike merges
    only after `stage-passed`.
+6. **Mike is emailed** *(to build)*: when `stage-passed` or `stage-failed`
+   is added, a workflow emails Mike.Taylor@mecklenburgcountync.gov with the
+   result, the number of bugs and a link to the pull request and Jarvis's
+   comment. It needs a mail account to send from, kept in GitHub secrets
+   (never in the repo).
 
 Rules for Jarvis and its testers: Stage only, never production; never
 deploy, run scripts or drush, merge, or change labels other than its own
