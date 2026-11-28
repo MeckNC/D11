@@ -4,6 +4,6 @@ status: true
 dependencies: {  }
 name: 'Historic areas'
 vid: meck_historic_area
-description: 'Towns, Charlotte neighborhoods and historic districts that Meck Historic Property pages belong to.'
+description: 'The larger areas hl.mecknc.gov groups landmarks by (Charlotte areas such as South Inner and Uptown, and the towns).'
 weight: 0
 new_revision: false

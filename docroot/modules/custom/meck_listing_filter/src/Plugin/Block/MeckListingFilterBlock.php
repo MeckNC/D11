@@ -51,9 +51,38 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
     // 0: the listing's own default (SHOW_MORE).
     'show_more' => 0,
     'collapsed' => [],
+    // FALSE until the settings form is saved: groups whose facet says
+    // 'closed' (for example Neighborhood) then start closed.
+    'collapsed_saved' => FALSE,
     'labels' => [],
     'tone' => 'navy',
   ];
+
+  /**
+   * Group keys that start closed.
+   *
+   * The saved setting once the form has been saved; before that, the groups
+   * the listings mark 'closed' (Historic properties: Neighborhood).
+   *
+   * @param array $config
+   *   The block settings.
+   * @param \Drupal\meck_listing_filter\ListingSourceInterface[] $sources
+   *   The listings whose defaults apply.
+   */
+  public static function closedGroups(array $config, array $sources): array {
+    if (!empty($config['collapsed_saved']) || !empty($config['collapsed'])) {
+      return array_values((array) $config['collapsed']);
+    }
+    $closed = [];
+    foreach ($sources as $source) {
+      foreach ($source->facets() as $key => $facet) {
+        if (!empty($facet['closed'])) {
+          $closed[] = (string) $key;
+        }
+      }
+    }
+    return array_values(array_unique($closed));
+  }
 
   /**
    * Options shown per group before "Show more", by listing (else 8).
@@ -163,7 +192,7 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
       '#type' => 'checkboxes',
       '#title' => $this->t('Groups that start closed'),
       '#options' => $groups,
-      '#default_value' => array_values((array) $config['collapsed']),
+      '#default_value' => static::closedGroups($config, $this->sources->all()),
       '#description' => $this->t('A group with a ticked option always starts open.'),
     ];
     $form['labels'] = [
@@ -201,6 +230,7 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
     $show_more = (int) ($values['show_more'] ?? 0);
     $this->configuration['show_more'] = $show_more > 0 ? min(50, max(3, $show_more)) : 0;
     $this->configuration['collapsed'] = array_values(array_filter((array) ($values['collapsed'] ?? []), 'is_string'));
+    $this->configuration['collapsed_saved'] = TRUE;
     $this->configuration['labels'] = array_filter(array_map(static fn($v): string => trim((string) $v), (array) ($values['labels'] ?? [])));
     $tone = (string) ($values['tone'] ?? 'navy');
     $this->configuration['tone'] = isset(self::TONES[$tone]) ? $tone : 'navy';
@@ -226,13 +256,14 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
       }
     }
     $result = Searcher::run($snapshot['items'], $facets, $query, (int) $config['per_page'], $synonyms);
+    $closed = static::closedGroups($config, [$source]);
 
     $groups = [];
     foreach ($result['facets'] as $key => $group) {
       if (!$group['options']) {
         continue;
       }
-      $group['open'] = $group['selected'] > 0 || !in_array($key, (array) $config['collapsed'], TRUE);
+      $group['open'] = $group['selected'] > 0 || !in_array($key, $closed, TRUE);
       $group['icons'] = !empty($facets[$key]['icons']);
       if ($group['icons']) {
         $icons = (array) ($facets[$key]['option_icons'] ?? []);

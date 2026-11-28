@@ -43,8 +43,8 @@ Needs PRs #121 (content type, import options) and #122 (hub pages left
 out). The IDE keeps no landmark pages: Meck Historic Property Cards there
 links to hl.mecknc.gov.
 
-1. Add the Meck Historic Property content type and its fields (Area,
-   Property type, Designation, Designation date, Year built, Architect or
+1. Add the Meck Historic Property content type and its fields (Region,
+   Neighborhood, Property type, Designation, Designation date, Year built, Architect or
    builder, Architectural style, Open to the public) and their vocabularies
    (only this config; no full config import). Re-running adds new fields to
    a site that already has the type:
@@ -59,19 +59,38 @@ links to hl.mecknc.gov.
    `/historic-properties/...` (town and neighborhood hub pages left out):
 
    ```
-   drush php:script scripts/meck-www-sync.php -- --source=https://hl.mecknc.gov --types=facility:meck_historic_property --path-prefix=/historic-properties --skip-parents --skip-category="Designated Historic Landmarks,Charlotte" --dry-run
-   drush php:script scripts/meck-www-sync.php -- --source=https://hl.mecknc.gov --types=facility:meck_historic_property --path-prefix=/historic-properties --skip-parents --skip-category="Designated Historic Landmarks,Charlotte"
+   drush php:script scripts/meck-www-sync.php -- --source=https://hl.mecknc.gov --types=facility:meck_historic_property --path-prefix=/historic-properties --skip-parents --skip-category="Designated Historic Landmarks,Historic Landmark,Charlotte" --dry-run
+   drush php:script scripts/meck-www-sync.php -- --source=https://hl.mecknc.gov --types=facility:meck_historic_property --path-prefix=/historic-properties --skip-parents --skip-category="Designated Historic Landmarks,Historic Landmark,Charlotte"
    ```
 
-   Re-running updates the same pages; nothing is duplicated. Each page gets
-   its Area (the town or neighborhood page above it on hl.mecknc.gov) and
-   Property type (its other categories), and Designation "Designated
-   historic landmark" when empty. Editors fill in the other details; a
+   Re-running updates the same pages; nothing is duplicated. About 386
+   landmarks. Each page gets its Region (the area page above it on
+   hl.mecknc.gov, such as South Inner, Uptown or Matthews; for the few
+   landmarks outside the area folders, their area category) and Property
+   type (its other categories; about 110 have none), and Designation
+   "Designated historic landmark" when empty. The area pages and the
+   Houses, Cemeteries and Churches list pages are left out. A live page
+   with no area or type keeps what the page already has. Editors fill in the other details; a
    re-run keeps them. With Meck
    Historic Property Cards 1.0.1 (#124), each imported landmark shows once in
    the cards, linked to its page here.
 
 3. Enable the cards block if the deploy has not: `drush en meck_historic_property_cards`.
+
+4. Add details from the county GIS (Local Historic Property layer):
+   Neighborhood, and Property type, Year built, Architectural style,
+   Designation date and Map location where a page has none. It never makes
+   or removes a page, and changes nothing an editor filled in. Read the
+   list first (pages it could not match, and county landmarks with no page,
+   are listed at the end for the Landmarks staff):
+
+   ```
+   drush php:script scripts/meck-historic-gis.php
+   drush php:script scripts/meck-historic-gis.php -- --apply
+   ```
+
+   On the Historic Property Search page the Neighborhood filter starts
+   closed (untick it under "Groups that start closed" to show it open).
 
 ## Meck Facility pages (one per building)
 

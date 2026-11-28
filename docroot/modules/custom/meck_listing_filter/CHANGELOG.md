@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- Historic properties: a **Neighborhood** filter (this site's Meck Historic
+  Property pages), after Region and Property type.
+- A listing can mark a filter group as starting closed (Neighborhood does).
+  It applies until the block's settings form is saved; after that,
+  "Groups that start closed" decides, as before.
+
 ## 1.0.0
 
 - First version: the Meck Listing Filter block (Figma Services Search and

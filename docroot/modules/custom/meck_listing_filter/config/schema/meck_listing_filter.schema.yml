@@ -78,6 +78,9 @@ block.settings.meck_listing_filter:
       label: 'Groups that start closed'
       sequence:
         type: string
+    collapsed_saved:
+      type: boolean
+      label: 'Groups that start closed has been saved'
     labels:
       type: sequence
       label: 'Group labels'

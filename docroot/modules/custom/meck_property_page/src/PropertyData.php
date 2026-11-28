@@ -62,6 +62,7 @@ final class PropertyData {
       }
     };
     $add('Region', static::labels($node, 'field_historic_area'));
+    $add('Neighborhood', static::labels($node, 'field_historic_neighborhood'));
     $add('Property type', static::labels($node, 'field_historic_property_type'));
     $add('Year built', static::text($node, 'field_year_built'));
     $add('Architect or builder', static::text($node, 'field_architect'));

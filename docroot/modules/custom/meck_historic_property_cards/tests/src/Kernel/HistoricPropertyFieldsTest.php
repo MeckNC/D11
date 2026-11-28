@@ -30,7 +30,7 @@ final class HistoricPropertyFieldsTest extends KernelTestBase {
    * The historic fields.
    */
   private const FIELDS = [
-    'field_historic_area', 'field_historic_property_type', 'field_designation_status',
+    'field_historic_area', 'field_historic_neighborhood', 'field_historic_property_type', 'field_designation_status',
     'field_designation_date', 'field_year_built', 'field_architect',
     'field_architectural_style', 'field_open_to_public',
   ];
@@ -45,7 +45,11 @@ final class HistoricPropertyFieldsTest extends KernelTestBase {
     NodeType::create(['type' => 'meck_historic_property', 'name' => 'Meck Historic Property'])->save();
     $files = new FileStorage(DRUPAL_ROOT . '/../config/default');
     $etm = \Drupal::entityTypeManager();
-    $names = ['taxonomy.vocabulary.meck_historic_area', 'taxonomy.vocabulary.meck_historic_property_type'];
+    $names = [
+      'taxonomy.vocabulary.meck_historic_area',
+      'taxonomy.vocabulary.meck_historic_neighborhood',
+      'taxonomy.vocabulary.meck_historic_property_type',
+    ];
     foreach (self::FIELDS as $field) {
       $names[] = "field.storage.node.$field";
     }
@@ -62,12 +66,15 @@ final class HistoricPropertyFieldsTest extends KernelTestBase {
 
     $area = Term::create(['vid' => 'meck_historic_area', 'name' => 'Plaza Midwood']);
     $area->save();
+    $hood = Term::create(['vid' => 'meck_historic_neighborhood', 'name' => 'Fourth Ward']);
+    $hood->save();
     $house = Term::create(['vid' => 'meck_historic_property_type', 'name' => 'House']);
     $house->save();
     $node = Node::create([
       'type' => 'meck_historic_property',
       'title' => 'Garinger High School',
       'field_historic_area' => $area->id(),
+      'field_historic_neighborhood' => $hood->id(),
       'field_historic_property_type' => [$house->id()],
       'field_designation_status' => 'designated',
       'field_designation_date' => '1992-04-13',
@@ -80,6 +87,7 @@ final class HistoricPropertyFieldsTest extends KernelTestBase {
     $node->save();
     $node = Node::load($node->id());
     $this->assertSame('Plaza Midwood', $node->get('field_historic_area')->entity->label());
+    $this->assertSame('Fourth Ward', $node->get('field_historic_neighborhood')->entity->label());
     $this->assertSame('House', $node->get('field_historic_property_type')->entity->label());
     $this->assertSame('designated', $node->get('field_designation_status')->value);
     $this->assertSame('1992-04-13', $node->get('field_designation_date')->value);

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+
+- `HistoricGis`: county GIS details for Meck Historic Property pages (the
+  Local Historic Property layer): matching a page to the layer by name, a
+  looser name or street address; Neighborhood with spelling fixes; the
+  layer's types sorted into hl.mecknc.gov's ten property types; year
+  built, style, designation date and map location. Used by
+  `scripts/meck-historic-gis.php`.
+
 ## 1.1.0
 
 - New setting **Show**: Historic properties (one card per landmark) or
