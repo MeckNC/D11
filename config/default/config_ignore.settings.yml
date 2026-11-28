@@ -14,6 +14,10 @@ ignored_config_entities:
   - 'meck_regions.settings:site_department'
   - 'miniorange_*'
   - 'oauth_*'
+  - 'search_api.*'
+  - 'search_api_autocomplete.*'
+  - 'search_api_solr.*'
+  - 'searchstax.*'
   - shield.shield_enable
   - system.site
   - 'webform.webform.*'

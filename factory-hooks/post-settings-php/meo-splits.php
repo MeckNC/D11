@@ -1,0 +1,88 @@
+<?php
+
+/**
+ * @file
+ * Config splits on MEO: which environment and which site this is.
+ *
+ * Included from 000-includes.php. On the old Site Factory (acsf_site_id set)
+ * nothing here runs; 000-includes.php keeps its own County/Other rule there.
+ *
+ * - Environment splits (dev, stage, prod, local) follow Acquia's own
+ *   AH_SITE_ENVIRONMENT, never the hostname.
+ * - Site splits follow the site key: the hostname's own name without a
+ *   dev/stage/test part (meck_meo_site_key()). www is County; parkandrec and
+ *   hl have their own splits; every other site is Other.
+ *
+ * Splits only change anything on a config import (drush cim), which no
+ * MEO deploy runs until this is approved (docs/search-and-content-plan.md,
+ * section 8). scripts/meck_modules.py uses the same site keys.
+ *
+ * phpcs:disable DrupalPractice.CodeAnalysis.VariableAnalysis
+ */
+
+if (!function_exists('meck_meo_site_key')) {
+
+  /**
+   * The site key for a hostname, the same as scripts/meck_modules.py.
+   *
+   * parkandrec.mecknc.gov, parkandrec.dev.mecknc.gov,
+   * parkandrec-stage.mecknc.gov, stage-parkandrec.mecknc.gov and
+   * stage.parkandrec.mecknc.gov are all "parkandrec".
+   */
+  function meck_meo_site_key(string $host): string {
+    $env = '(?:stage|staging|test|dev|qa|ode\d*)';
+    $host = strtolower(trim($host));
+    $host = preg_replace('#^[a-z]+://#', '', $host);
+    $host = explode(':', explode('/', $host)[0])[0];
+    $labels = array_values(array_filter(explode('.', $host), 'strlen'));
+    if (count($labels) > 2 && preg_match('/^' . $env . '$/', $labels[0])) {
+      array_shift($labels);
+    }
+    $first = $labels[0] ?? '';
+    $first = preg_replace('/^' . $env . '[-_]/', '', $first);
+    $first = preg_replace('/[-_]' . $env . '$/', '', $first);
+    return $first;
+  }
+
+  /**
+   * The environment split for an AH_SITE_ENVIRONMENT value.
+   */
+  function meck_meo_env_split(string $environment): string {
+    $environment = strtolower($environment);
+    if (preg_match('/^(prod|production|\d*live)$/', $environment)) {
+      return 'prod';
+    }
+    if (preg_match('/^(test|stage|staging)$/', $environment)) {
+      return 'stage';
+    }
+    if (preg_match('/^(dev|development)$/', $environment)) {
+      return 'dev';
+    }
+    // The Cloud IDE, on-demand environments and local machines.
+    return 'local';
+  }
+
+  /**
+   * The site split for a site key.
+   */
+  function meck_meo_site_split(string $key): string {
+    $splits = [
+      'www' => 'site_county',
+      'mecknc' => 'site_county',
+      'parkandrec' => 'site_parkandrec',
+      'hl' => 'site_hl',
+    ];
+    return $splits[$key] ?? 'site_other';
+  }
+
+}
+
+if (empty($GLOBALS['config']['acsf_site_id'])) {
+  $meck_env = (string) (getenv('AH_SITE_ENVIRONMENT') ?: '');
+  $config['config_split.config_split.' . meck_meo_env_split($meck_env)]['status'] = TRUE;
+  $meck_host = (string) ($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? '');
+  if ($meck_host !== '' && $meck_host !== 'default') {
+    $config['config_split.config_split.' . meck_meo_site_split(meck_meo_site_key($meck_host))]['status'] = TRUE;
+  }
+  unset($meck_env, $meck_host);
+}
