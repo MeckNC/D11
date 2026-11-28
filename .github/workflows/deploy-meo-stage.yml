@@ -5,7 +5,10 @@
 # application's Git as "stage-release" (plus a dated tag), switches the Stage
 # environment to it, then runs only "drush updb", "drush cr" and "drush
 # meck-global:sync" (shared blocks and redirects from www) on every Stage
-# site (every domain on the environment), five at a time. It never runs
+# site (every domain on the environment), five at a time. With "Turn on
+# modules" ticked it also runs "drush en" on each site with that site's list
+# from scripts/meck-modules.yml (before the cache clear and the sync); it
+# only adds modules, and the run summary lists what to do next per site. It never runs
 # "drush cim", never touches search config or indexes and never copies
 # databases. The repository holds the built code (vendor, core and contrib
 # are committed), so there is no build step.
@@ -44,6 +47,10 @@ on:
         description: 'Sites (domains, comma separated; "all" for every Stage domain)'
         required: true
         default: 'all'
+      enable_modules:
+        description: 'Turn on modules from scripts/meck-modules.yml (drush en; never cim, never turns any off)'
+        type: boolean
+        default: false
 
 concurrency:
   group: meo-stage
@@ -69,6 +76,13 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
           fetch-depth: 0
+
+      - name: Check the module list
+        if: ${{ inputs.enable_modules }}
+        run: |
+          set -euo pipefail
+          python3 -c 'import yaml' 2>/dev/null || pip install --user pyyaml
+          python3 scripts/meck_modules.py --check
 
       - name: SSH key and pinned host keys
         env:
@@ -117,9 +131,10 @@ jobs:
           # again is harmless and covers the first run.
           acli api:environments:code-switch "$MEO_ENV" "$MEO_BRANCH" --task-wait --no-interaction
 
-      - name: updb and cr on Stage sites
+      - name: updb, modules and cr on Stage sites
         env:
           SITES: ${{ inputs.sites }}
+          ENABLE_MODULES: ${{ inputs.enable_modules }}
         run: |
           set -euo pipefail
           if [ "$SITES" = "all" ]; then
@@ -136,7 +151,15 @@ jobs:
           update_site() {
             local uri="https://$(echo "$1" | xargs)"
             echo "== $uri"
+            local mods=""
+            if [ "$ENABLE_MODULES" = "true" ]; then
+              if ! mods=$(python3 scripts/meck_modules.py "$uri"); then
+                echo "FAILED (module list): $uri"; echo "$uri" >> "$FAILED"; return
+              fi
+            fi
             if acli remote:drush "$MEO_ENV" -- --uri="$uri" updb -y \
+              && { [ -z "$mods" ] || { echo "modules for $uri: $mods"; \
+                   acli remote:drush "$MEO_ENV" -- --uri="$uri" en -y $mods; }; } \
               && acli remote:drush "$MEO_ENV" -- --uri="$uri" cr; then
               # Global content from www (shared blocks, redirects). Never
               # fails the deploy: a site without the module, or www not
@@ -153,6 +176,16 @@ jobs:
             while [ "$(jobs -r | wc -l)" -ge "$PARALLEL" ]; do wait -n || true; done
           done
           wait || true
+          if [ "$ENABLE_MODULES" = "true" ]; then
+            {
+              echo "## Modules turned on, and what to do next"
+              for d in "${DOMAINS[@]}"; do
+                echo; echo "### $(echo "$d" | xargs)"; echo '```'
+                python3 scripts/meck_modules.py "$(echo "$d" | xargs)" --explain
+                echo '```'
+              done
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
           if [ -s "$FAILED" ]; then
             echo "Failed sites:"; cat "$FAILED"; exit 1
           fi

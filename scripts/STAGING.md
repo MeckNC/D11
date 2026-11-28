@@ -12,7 +12,18 @@ GitHub Actions workflow `.github/workflows/deploy-meo-stage.yml`: on GitHub,
    Stage environment), five at a time.
 
 It never runs `drush cim`, never touches search config or indexes and never
-copies databases. Set up once in GitHub (Settings > Secrets and variables >
+copies databases.
+
+**Turn on modules** (a tick box on the run form, off by default): also runs
+`drush en -y` on each site with that site's list from
+`scripts/meck-modules.yml` (every site gets the shared modules; parkandrec
+also gets Meck Park and the property page; hl gets the property page; sites
+other than parkandrec and hl get service locations). It only adds modules,
+never turns any off, and the run summary lists what to do next on each site.
+To see a site's list without deploying:
+`python3 scripts/meck_modules.py parkandrec.mecknc.gov --explain`. To change
+which sites get what, edit `scripts/meck-modules.yml` and check it with
+`python3 scripts/meck_modules.py --check`. Set up once in GitHub (Settings > Secrets and variables >
 Actions): secrets `MEO_ACQUIA_API_KEY`, `MEO_ACQUIA_API_SECRET` and
 `MEO_SSH_PRIVATE_KEY`, and variable `MEO_KNOWN_HOSTS` (host keys confirmed
 by Acquia). Details at the top of the file. Confirm the environment alias
@@ -95,8 +106,9 @@ It stops if any Blog content exists or if search config would change.
 
 ## Listing filters, parks and shared service lists
 
-See `docs/search-and-content-plan.md`. Turn modules on with `drush en`
-(never `drush cim`), in this order. Nothing here changes search config.
+See `docs/search-and-content-plan.md`. Turn modules on with the workflow's
+**Turn on modules** option (or `drush en` by hand, never `drush cim`), in
+this order. Nothing here changes search config.
 
 1. **Every site:** `drush en meck_listing_filter meck_service_categories -y`.
    Appearance > Meck Listing Filter shows the refresh schedule; the first

@@ -1,0 +1,53 @@
+# Which Meck modules each MEO site gets.
+#
+# Read by scripts/meck_modules.py and by the "Turn on modules" option of the
+# Deploy to MEO Stage workflow, which runs "drush en" with the list for each
+# site. Modules are only ever turned on, never off; one already on is left
+# alone. Nothing here imports config (no "drush cim") or touches search
+# settings. See scripts/STAGING.md for what to do after each one is on.
+#
+# A site is known by its key: the first part of its hostname, without a
+# stage/test/dev prefix or suffix (parkandrec.mecknc.gov, stage-parkandrec...
+# and parkandrec-stage... are all "parkandrec").
+#
+# Groups run in this order. "sites: all" means every site; "except" leaves
+# sites out; otherwise "sites" lists the keys that get the group.
+
+groups:
+  - label: Every site
+    sites: all
+    modules:
+      - meck_listing_filter
+      - meck_service_categories
+      - meck_global_content
+      - meck_global_alerts
+      - meck_page_alert
+      - meck_facility_cards
+      - meck_historic_property_cards
+
+  - label: Sites with services (not parks or historic landmarks)
+    sites: all
+    except: [parkandrec, hl]
+    modules:
+      - meck_service_locations
+    then: >-
+      Copy the old Facility links: drush php:script
+      scripts/meck-service-locations-migrate.php (dry run), then with
+      -- --apply.
+
+  - label: Historic landmarks (hl)
+    sites: [hl]
+    modules:
+      - meck_property_page
+    then: >-
+      Re-run drush php:script scripts/meck-historic-property-config.php
+      (Region label and the property header and sidebar).
+
+  - label: Parks (parkandrec)
+    sites: [parkandrec]
+    modules:
+      - meck_property_page
+      - meck_park
+    then: >-
+      Make the Park Search page and put the Meck Listing Explorer on the parks
+      homepage (scripts/STAGING.md, Listing filters step 6).

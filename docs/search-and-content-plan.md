@@ -179,3 +179,23 @@ Needs Acquia and live data first:
 - Production checks: Content Hub use, /subscribe differences.
 - Adding the location field to the index (needs sign-off; reindex).
 - Testing on the IDE, then Stage.
+
+## 8. Later: config splits for MEO
+
+For Stage testing, modules are turned on from a checked-in list
+(`scripts/meck-modules.yml`, the deploy workflow's **Turn on modules** option)
+with `drush en`, and config is never imported. Before production, move MEO to
+proper config management so each site's config lives in Git:
+
+- Switch splits on by site hostname (the current hook in
+  `factory-hooks/post-settings-php/000-includes.php` uses the Site Factory
+  site ID, which MEO does not have, so every MEO site gets "Site: Other" and
+  the stage/prod environment splits are never on).
+- Add splits for parkandrec (Meck Park), hl (property page) and County, and
+  fold `scripts/meck-modules.yml` into them.
+- Exclude search settings and site-specific settings from import
+  (config_ignore), then re-export config/default from a known-good site.
+- Only then add `drush cim` to the deploy, tried first on one Stage site.
+
+A separate, reviewed piece of work; until it lands, deploys never run
+`drush cim`.
