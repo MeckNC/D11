@@ -22,15 +22,21 @@ MODULE_DIRS = [
     os.path.join(HERE, "..", "docroot", "modules", "contrib"),
     os.path.join(HERE, "..", "docroot", "modules", "pid_ws"),
 ]
-ENV_WORDS = r"(?:stage|staging|test|dev|qa)"
+ENV_WORDS = r"(?:stage|staging|test|dev|qa|ode\d*)"
 NAME = re.compile(r"^[a-z][a-z0-9_]*$")
 
 
 def site_key(hostname):
-    """parkandrec.mecknc.gov, stage-parkandrec.x and parkandrec-stage.x -> parkandrec."""
+    """parkandrec.mecknc.gov, stage-parkandrec.x, parkandrec-stage.x and stage.parkandrec.x -> parkandrec.
+
+    (feature/meo-config-splits uses the same rule for config splits.)
+    """
     host = hostname.strip().lower()
     host = re.sub(r"^[a-z]+://", "", host).split("/")[0].split(":")[0]
-    first = host.split(".")[0]
+    labels = [part for part in host.split(".") if part]
+    if len(labels) > 2 and re.fullmatch(ENV_WORDS, labels[0]):
+        labels = labels[1:]
+    first = labels[0] if labels else ""
     first = re.sub(r"^" + ENV_WORDS + r"[-_]", "", first)
     first = re.sub(r"[-_]" + ENV_WORDS + r"$", "", first)
     return first
