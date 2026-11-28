@@ -162,9 +162,23 @@ this order. Nothing here changes search config.
 8. **Popular lists:** use the GA4 property and key already saved for the
    Hero search. Re-rank in Appearance > Meck Listing Filter > Popular lists.
 
-Needs sign-off before Stage: adding `field_meck_locations` and the shared
-category/audience keys to the content index (then a reindex), so services
-from other sites can be filtered by them.
+9. **Index fields (approved for Stage first; production after testing):**
+   after steps 4 and 5, add the shared category and audience keys and the
+   service locations to the content index, so services from every county
+   site can be filtered by them:
+
+   ```
+   drush php:script scripts/meck-service-index-fields.php
+   drush php:script scripts/meck-service-index-fields.php -- --apply
+   drush sapi-i content
+   ```
+
+   The first run only lists the four fields (meck_category_key,
+   meck_audience_key, meck_location_key, meck_location_title) and skips any
+   whose source is not on the site yet. With `--apply` it adds them (plain
+   strings: no Solr schema or server change) and queues this site's services
+   to re-index. On production it also needs `--production`. Run it on each
+   site whose services should be filterable.
 
 ## Global content (shared blocks and redirects)
 

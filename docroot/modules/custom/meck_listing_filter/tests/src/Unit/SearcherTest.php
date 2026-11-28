@@ -232,6 +232,22 @@ class SearcherTest extends UnitTestCase {
       'audience' => ['families' => 'Families & children'],
     ], $item['facets']);
 
+    // Indexed keys (scripts/meck-service-index-fields.php), labelled from
+    // the shared lists; unknown or hidden keys are left out; Online too.
+    $item = ServiceListingSource::item([
+      'title' => 'Food Assistance',
+      'url' => 'https://dss.mecknc.gov/services/food',
+      'facilities' => [],
+      'online' => TRUE,
+      'audience_keys' => ['seniors', 'gone'],
+      'category_keys' => ['food'],
+    ], ['audience' => ['seniors' => 'Seniors'], 'category' => ['food' => 'Food & nutrition']]);
+    $this->assertSame([
+      'facility' => ['online' => 'Online'],
+      'audience' => ['seniors' => 'Seniors'],
+      'category' => ['food' => 'Food & nutrition'],
+    ], $item['facets']);
+
     $items = HistoricPropertyListingSource::itemsFromCards([
       [
         'title' => 'Victoria',

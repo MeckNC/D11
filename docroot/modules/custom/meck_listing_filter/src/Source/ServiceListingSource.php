@@ -15,10 +15,13 @@ use Drupal\meck_services_cards\ServiceSource;
  * meck_search.
  *
  * Facets: Department, Facility, Audience and Category. Department and
- * Facility come from the index today. Audience and Category appear once
- * services carry the shared keys from Appearance > Meck Service Categories
- * (the index fields meck_audience_key/name and meck_category_key/name);
- * until then those groups have no options and are not shown.
+ * Facility come from the index today (Facility from Meck Service Locations
+ * once indexed, with Online). Audience and Category appear once services
+ * carry the shared keys from Appearance > Meck Service Categories and the
+ * index has them (scripts/meck-service-index-fields.php adds
+ * meck_audience_key, meck_category_key, meck_location_key and
+ * meck_location_title); labels come from the shared lists, so a hidden or
+ * removed option never shows. Until then those groups are not shown.
  */
 class ServiceListingSource implements ListingSourceInterface {
 
@@ -68,17 +71,27 @@ class ServiceListingSource implements ListingSourceInterface {
    * {@inheritdoc}
    */
   public function items(): array {
+    $labels = ['audience' => [], 'category' => []];
+    if (\Drupal::hasService('meck_service_categories.lists')) {
+      $lists = \Drupal::service('meck_service_categories.lists');
+      $labels = ['audience' => $lists->options('audiences'), 'category' => $lists->options('categories')];
+    }
     $out = [];
     foreach ($this->services->cards(['all', 'all', 'all', 'all'], 0, TRUE) as $card) {
-      $out[] = static::item($card);
+      $out[] = static::item($card, $labels);
     }
     return $out;
   }
 
   /**
    * A snapshot item from a Meck Services Cards card.
+   *
+   * @param array $card
+   *   The card.
+   * @param array $labels
+   *   Shared list labels: ['audience' => [key => label], 'category' => ...].
    */
-  public static function item(array $card): array {
+  public static function item(array $card, array $labels = []): array {
     $facets = ['department' => [], 'facility' => [], 'audience' => [], 'category' => []];
     $department = trim((string) ($card['department']['name'] ?? ''));
     if ($department !== '') {
@@ -90,7 +103,18 @@ class ServiceListingSource implements ListingSourceInterface {
         $facets['facility'][Query::optionKey($title)] = $title;
       }
     }
-    // Shared keys from Meck Service Categories, when the card has them.
+    if (!empty($card['online'])) {
+      $facets['facility'][Query::optionKey('Online')] = 'Online';
+    }
+    // Shared keys from the index, labelled from the shared lists.
+    foreach (['audience' => 'audience_keys', 'category' => 'category_keys'] as $group => $field) {
+      foreach ((array) ($card[$field] ?? []) as $key) {
+        if (is_string($key) && isset($labels[$group][$key])) {
+          $facets[$group][$key] = (string) $labels[$group][$key];
+        }
+      }
+    }
+    // Older cards with key => label pairs.
     foreach (['audience' => 'audiences', 'category' => 'categories_shared'] as $group => $field) {
       foreach ((array) ($card[$field] ?? []) as $key => $label) {
         if (is_string($key) && preg_match(Query::KEY_PATTERN, $key) && trim((string) $label) !== '') {
