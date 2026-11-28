@@ -130,12 +130,11 @@ this order. Nothing here changes search config.
    `drush en meck_service_locations -y`, then
    `drush php:script scripts/meck-service-locations-migrate.php` (dry run)
    and again with `-- --apply` to copy the old Facility links.
-6. **parkandrec only:** `drush en meck_park -y` (adds Meck Park and the
-   Amenities and Park regions lists with icons). Meck Property Page stays
-   off to start, so park pages are a plain page (fields, then the park
-   contact); `drush en meck_property_page -y` later switches every park page
-   to the Figma Park Details layout (a layout already customized with Layout
-   Builder is left alone). Make
+6. **parkandrec only:** `drush en meck_property_page meck_park -y` (adds
+   Meck Park, the Amenities and Park regions lists with icons, and the Figma
+   Park Details layout, built from Meck Property Page's header and details
+   blocks; without Meck Property Page, park pages fall back to a plain page
+   until it is turned on). Make
    a Park Search page with the **Meck Listing Filter** block (Parks, Green
    tone) and put the **Meck Listing Explorer** block on the parks homepage
    (Filter page: that page's path). Park admins edit the Contact Us section
