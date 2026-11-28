@@ -67,11 +67,21 @@ if (!$index->isValidDatasource('entity:node')) {
   return;
 }
 
+$taxonomy = 'scripts/meck-service-taxonomy.php --apply';
+$locations = 'drush en meck_service_locations';
 $wanted = [
-  'meck_category_key' => ['Service category » shared key', 'field_service_type:entity:field_meck_key', 'scripts/meck-service-taxonomy.php --apply (Categories on the shared list)'],
-  'meck_audience_key' => ['Audience » shared key', 'field_user_type:entity:field_meck_key', 'scripts/meck-service-taxonomy.php --apply (Audiences on the shared list)'],
-  'meck_location_key' => ['Where offered » key', 'field_meck_locations:key', 'drush en meck_service_locations'],
-  'meck_location_title' => ['Where offered » name', 'field_meck_locations:title', 'drush en meck_service_locations'],
+  'meck_category_key' => [
+    'Service category » shared key',
+    'field_service_type:entity:field_meck_key',
+    $taxonomy,
+  ],
+  'meck_audience_key' => [
+    'Audience » shared key',
+    'field_user_type:entity:field_meck_key',
+    $taxonomy,
+  ],
+  'meck_location_key' => ['Where offered » key', 'field_meck_locations:key', $locations],
+  'meck_location_title' => ['Where offered » name', 'field_meck_locations:title', $locations],
 ];
 
 $helper = \Drupal::service('search_api.fields_helper');
