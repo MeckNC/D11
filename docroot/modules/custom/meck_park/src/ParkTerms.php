@@ -68,8 +68,9 @@ final class ParkTerms {
   public const REGIONS = ['North', 'Central', 'South'];
 
   /**
-   * Park types (the county GIS layer's types; nature preserves are an
-   * amenity, so they are Community parks here).
+   * Park types, from the county GIS layer's types.
+   *
+   * Nature preserves are an amenity, so they are Community parks here.
    */
   public const TYPES = ['Neighborhood', 'Community', 'Regional', 'Town Park'];
 
