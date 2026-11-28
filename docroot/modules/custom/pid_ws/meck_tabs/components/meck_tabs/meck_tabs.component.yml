@@ -7,7 +7,7 @@ libraryOverrides:
     - meck_tabs/tabs
 props:
   type: object
-  required: [heading, tab_1_label, tab_2_label]
+  required: [heading, tab_1_label]
   properties:
     id:
       title: Section ID

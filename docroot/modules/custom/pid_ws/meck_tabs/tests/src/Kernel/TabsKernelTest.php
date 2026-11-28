@@ -150,7 +150,7 @@ class TabsKernelTest extends KernelTestBase {
    */
   public function testInstall(): void {
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('meck_tabs');
-    $this->assertSame('1.3.2', $info['version']);
+    $this->assertSame('1.3.4', $info['version']);
     $this->assertContains('meck_fontawesome:meck_fontawesome (>=1.0.2)', $info['dependencies']);
     $this->assertContains('meck_colors:meck_colors (>=1.0.2)', $info['dependencies']);
     $this->assertContains('meck_component_base:meck_component_base (>=1.4.2)', $info['dependencies']);
@@ -260,7 +260,7 @@ class TabsKernelTest extends KernelTestBase {
   }
 
   /**
-   * Heading level, Stack mode, colors, and fewer than two tabs.
+   * Heading level, Stack mode, colors, one tab and no tabs.
    */
   public function testSettings(): void {
     [$html] = $this->renderTabs($this->data([
@@ -280,11 +280,23 @@ class TabsKernelTest extends KernelTestBase {
     $data['tabs'][0]['view_all_text'] = '';
     [$html] = $this->renderTabs($data);
     $this->assertStringNotContainsString('data-for="services"', $html);
+    // One tab (1.3.4): a plain section, no tab bar, content shown.
     $data = $this->data();
     unset($data['tabs'][1]);
     [$html, $cache] = $this->renderTabs($data);
     $this->assertStringNotContainsString('role="tablist"', $html);
+    $this->assertStringNotContainsString('role="tab"', $html);
+    $this->assertStringNotContainsString('data-meck-tabs', $html);
+    $this->assertStringContainsString('meck-tabs--single', $html);
+    $this->assertStringContainsString('Find it (test)', $html);
+    $this->assertSame(1, substr_count($html, '<div class="meck-tabs__item">'));
+    $this->assertMatchesRegularExpression('#<a class="meck-tabs__more" href="/services" data-for="services">View all<span class="visually-hidden"> Services</span>#', $html);
+    $this->assertDoesNotMatchRegularExpression('#meck-tabs__panel"[^>]*hidden#', $html);
     $this->assertContains('url.query_args:tab', $cache->getCacheContexts());
+    // No tabs at all: nothing.
+    $data['tabs'] = [];
+    [$html] = $this->renderTabs($data);
+    $this->assertStringNotContainsString('meck-tabs__heading', $html);
   }
 
   /**

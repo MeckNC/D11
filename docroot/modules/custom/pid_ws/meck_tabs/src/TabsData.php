@@ -12,7 +12,7 @@ final class TabsData {
   /**
    * Tabs per section.
    */
-  public const MIN_TABS = 2;
+  public const MIN_TABS = 1;
   public const MAX_TABS = 6;
 
   /**

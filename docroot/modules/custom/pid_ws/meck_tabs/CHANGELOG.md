@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.4 (Nov. 27, 2026)
+
+- One tab is allowed: it shows as a plain section (heading, intro, the tab's content and its View all link) without the tab bar or tab roles, for example a subscriptions page with only County Subscriptions. Add a second tab and the tab bar comes back.
+
 ## 1.3.3 (Nov. 26, 2026)
 
 - News and Events tabs come out close in height: News in a tab is a headline list (one card per row), and Events drops the listing's tall minimum card height. The shorter panel's card rows stretch a little to fill the shared height, so there is no empty strip and switching tabs still moves nothing.
