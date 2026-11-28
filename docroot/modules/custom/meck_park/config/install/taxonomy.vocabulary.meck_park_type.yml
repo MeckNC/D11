@@ -1,0 +1,8 @@
+langcode: en
+status: true
+dependencies: {  }
+name: 'Park types'
+vid: meck_park_type
+description: 'What kind of park it is (Neighborhood, Community, Regional, Town Park). Used for the Park Type filter.'
+weight: 0
+new_revision: false

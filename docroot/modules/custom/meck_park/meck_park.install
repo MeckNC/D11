@@ -35,3 +35,30 @@ function meck_park_install(bool $is_syncing): void {
     }
   }
 }
+
+/**
+ * Adds the Park type list and field.
+ */
+function meck_park_update_10001(): string {
+  $etm = \Drupal::entityTypeManager();
+  $source = new \Drupal\Core\Config\FileStorage(\Drupal::service('extension.list.module')->getPath('meck_park') . '/config/install');
+  $made = [];
+  foreach ([
+    'taxonomy_vocabulary' => 'taxonomy.vocabulary.meck_park_type',
+    'field_storage_config' => 'field.storage.node.field_park_type',
+    'field_config' => 'field.field.node.meck_park.field_park_type',
+  ] as $type => $name) {
+    $storage = $etm->getStorage($type);
+    $id = substr($name, strpos($name, '.', strpos($name, '.') + 1) + 1);
+    if (!$storage->load($id) && ($values = $source->read($name))) {
+      $storage->createFromStorageRecord($values)->save();
+      $made[] = $name;
+    }
+  }
+  $form = $etm->getStorage('entity_form_display')->load('node.meck_park.default');
+  if ($form && !$form->getComponent('field_park_type')) {
+    $form->setComponent('field_park_type', ['type' => 'options_select', 'weight' => 6])->save();
+  }
+  \Drupal\meck_park\ParkTerms::seed($etm);
+  return $made ? 'Added: ' . implode(', ', $made) . '.' : 'Park type was already there.';
+}

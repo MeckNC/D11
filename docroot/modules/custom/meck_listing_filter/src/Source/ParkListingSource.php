@@ -47,6 +47,10 @@ class ParkListingSource implements ListingSourceInterface {
         'label' => 'Region',
         'order' => array_keys($this->nodes->vocabulary('meck_park_region')),
       ],
+      'type' => [
+        'label' => 'Park Type',
+        'order' => array_keys($this->nodes->vocabulary('meck_park_type')),
+      ],
       'amenities' => [
         'label' => 'Amenities',
         'icons' => TRUE,
@@ -87,6 +91,7 @@ class ParkListingSource implements ListingSourceInterface {
       $item['icons'] = $icons;
       $item['facets'] = array_filter([
         'region' => LocalNodes::termOptions($node, 'field_park_region'),
+        'type' => $node->hasField('field_park_type') ? LocalNodes::termOptions($node, 'field_park_type') : [],
         'amenities' => $amenities,
       ]);
       $out[] = $item;

@@ -49,6 +49,7 @@ class ParkImportTest extends UnitTestCase {
       ['name' => 'Wilmore Centennial Park', 'region' => 'Central', 'parkland' => FALSE],
       ['name' => 'Back Creek Park', 'region' => 'North', 'parkland' => TRUE],
       ['name' => 'Nowhere Park', 'region' => 'South', 'parkland' => FALSE],
+      ['name' => 'Jeff Adams Tennis Center', 'region' => 'South', 'parkland' => FALSE],
     ];
     $features = [
       $this->feature('Freedom Park', 'Central', [
@@ -72,6 +73,8 @@ class ParkImportTest extends UnitTestCase {
     $this->assertSame(['Nowhere Park'], $plan['unmatched']);
     $parks = array_column($plan['parks'], NULL, 'list_name');
     $this->assertArrayNotHasKey('Back Creek Park', $parks, 'Parkland without facilities is left out.');
+    $this->assertArrayNotHasKey('Jeff Adams Tennis Center', $parks, 'Built as its own page.');
+    $this->assertSame('Neighborhood', $parks['Freedom Park']['type']);
 
     $freedom = $parks['Freedom Park'];
     $this->assertSame(['Playground', 'Swings', 'Walking and Running Trails'], $freedom['amenities']);
@@ -97,6 +100,10 @@ class ParkImportTest extends UnitTestCase {
     $clarks = $parks['Clarks Creek Park and Nature Preserve'];
     $this->assertSame('Clarks Creek Park and Nature Preserve', $clarks['title']);
     $this->assertSame(['Nature Preserve', 'Mountain Biking Trails'], $clarks['amenities']);
+    $this->assertSame('Neighborhood', $clarks['type'], 'The main point (the park) gives the type.');
+    $preserve = ParkImport::park(['name' => 'Latta Nature Preserve', 'region' => 'North'], [$this->feature('Latta Nature Preserve', 'North', ['prktype' => 'Nature Preserve'])]);
+    $this->assertSame('Community', $preserve['type']);
+    $this->assertContains('Nature Preserve', $preserve['amenities']);
 
     // The longer name wins.
     $this->assertSame('Wilmore Centennial Park at Southend', $parks['Wilmore Centennial Park']['title']);

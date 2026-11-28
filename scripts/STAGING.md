@@ -156,10 +156,12 @@ this order. Nothing here changes search config.
    shown on every park page in Content > Park contact (permission "Edit the
    park contact section").
    **Park pages:** parkandrec has no park pages yet. `scripts/meck-park-import.php`
-   makes one Draft Meck Park for each of the 161 parks with facilities on the
+   makes one Draft Meck Park for each of the 159 parks with facilities on the
    Park and Rec park map (`scripts/data/park-regions.csv`, from
    MCPR-Park-Map-WEB.pdf in the DAM), filled from the county GIS Park
-   Locations layer: title (the longer name where the two differ), region,
+   Locations layer (Jeff Adams Tennis Center and Southview are left out: they
+   become their own pages): title (the longer name where the two differ),
+   region, park type (Neighborhood, Community, Regional, Town Park),
    address, map location, hours, a "Make a Reservation" button where the
    layer marks reservable facilities, and amenities from the layer's flags
    (the 42 approved amenities; rules in `Drupal\meck_park\ParkImport`).

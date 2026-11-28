@@ -14,10 +14,12 @@
  *                        facilities" (left out by default).
  *   --file=PATH          Another list (default scripts/data/park-regions.csv).
  *
- * For each park on the Park and Rec park map (scripts/data/park-regions.csv,
- * 161 parks with facilities), it reads the county's Park Locations GIS layer
+ * For each park on the Park and Rec park map (scripts/data/park-regions.csv:
+ * 159 parks with facilities; Jeff Adams Tennis Center and Southview are built
+ * later as their own pages), it reads the county's Park Locations GIS layer
  * and makes a Draft Meck Park with: the title (the longer of the two names),
- * region, address, map location, hours, a "Make a Reservation" button where
+ * region, park type, address, map location, hours, a "Make a Reservation"
+ * button where
  * the layer marks reservable facilities, and the amenities from the layer's
  * flags. See Drupal\meck_park\ParkImport for the rules. Photos are left for
  * editors (from the DAM).
@@ -107,10 +109,11 @@ foreach ($plan['parks'] as $park) {
   }
   $node = $existing[ParkImport::norm($park['title'])] ?? $existing[ParkImport::norm($park['list_name'])] ?? NULL;
   $line = sprintf(
-    '%s %s [%s] %s | %s | %s | %d amenities%s',
+    '%s %s [%s, %s] %s | %s | %s | %d amenities%s',
     $node ? '~' : '+',
     $park['title'],
     $park['region'],
+    $park['type'],
     $park['address'] ? $park['address']['address_line1'] . ', ' . $park['address']['locality'] : 'no address',
     $park['location'] ?: 'no location',
     $park['hours'] ?: 'no hours',
@@ -134,6 +137,7 @@ foreach ($plan['parks'] as $park) {
     }
   };
   $fill('field_park_region', $term_id('meck_park_region', $park['region']) ?: NULL);
+  $fill('field_park_type', $term_id('meck_park_type', $park['type']) ?: NULL);
   $fill('field_address', $park['address']);
   $fill('field_location', $park['location']);
   $fill('field_park_hours', $park['hours']);

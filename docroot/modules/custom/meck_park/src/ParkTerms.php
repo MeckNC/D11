@@ -68,6 +68,12 @@ final class ParkTerms {
   public const REGIONS = ['North', 'Central', 'South'];
 
   /**
+   * Park types (the county GIS layer's types; nature preserves are an
+   * amenity, so they are Community parks here).
+   */
+  public const TYPES = ['Neighborhood', 'Community', 'Regional', 'Town Park'];
+
+  /**
    * Adds the starting terms that are missing (by name).
    *
    * @return int
@@ -89,10 +95,15 @@ final class ParkTerms {
       }
       $weight++;
     }
-    foreach (self::REGIONS as $weight => $name) {
-      if (!$storage->loadByProperties(['vid' => 'meck_park_region', 'name' => $name])) {
-        $storage->create(['vid' => 'meck_park_region', 'name' => $name, 'weight' => $weight])->save();
-        $created++;
+    foreach (['meck_park_region' => self::REGIONS, 'meck_park_type' => self::TYPES] as $vid => $names) {
+      if (!$etm->getStorage('taxonomy_vocabulary')->load($vid)) {
+        continue;
+      }
+      foreach ($names as $weight => $name) {
+        if (!$storage->loadByProperties(['vid' => $vid, 'name' => $name])) {
+          $storage->create(['vid' => $vid, 'name' => $name, 'weight' => $weight])->save();
+          $created++;
+        }
       }
     }
     return $created;

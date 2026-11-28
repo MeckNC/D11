@@ -108,6 +108,24 @@ final class ParkImport {
   ];
 
   /**
+   * Parks left out: built later as their own pages, linked from parks.
+   */
+  public const EXCLUDE = ['Jeff Adams Tennis Center', 'Southview Park'];
+
+  /**
+   * The layer's park types => park types (ParkTerms::TYPES).
+   *
+   * Nature preserves and centers are the Nature Preserve amenity, and
+   * Community parks; any other type is Community too.
+   */
+  public const TYPES = [
+    'Neighborhood' => 'Neighborhood',
+    'Community' => 'Community',
+    'Regional' => 'Regional',
+    'Town Park' => 'Town Park',
+  ];
+
+  /**
    * The reservation button label.
    */
   public const RESERVE_LABEL = 'Make a Reservation';
@@ -162,7 +180,7 @@ final class ParkImport {
    *   Leave out parkland without facilities.
    *
    * @return array{parks: array, unmatched: string[]}
-   *   parks: title, list_name, region, address, location, hours, reserve,
+   *   parks: title, list_name, region, type, address, location, hours, reserve,
    *   amenities (names), points (the layer's names used).
    */
   public static function plan(array $list, array $features, bool $skip_parkland = TRUE): array {
@@ -174,7 +192,7 @@ final class ParkImport {
     $parks = [];
     $unmatched = [];
     foreach ($list as $entry) {
-      if ($skip_parkland && $entry['parkland']) {
+      if (($skip_parkland && $entry['parkland']) || in_array($entry['name'], self::EXCLUDE, TRUE)) {
         continue;
       }
       $points = [];
@@ -238,6 +256,7 @@ final class ParkImport {
       'title' => $title,
       'list_name' => $entry['name'],
       'region' => $entry['region'],
+      'type' => self::TYPES[trim((string) ($main['prktype'] ?? ''))] ?? 'Community',
       'address' => static::address($main),
       'location' => static::location((array) ($points[0]['geometry'] ?? [])),
       'hours' => static::hours($main),

@@ -58,6 +58,8 @@ class MeckParkInstallTest extends KernelTestBase {
     $dog = $etm->getStorage('taxonomy_term')->loadByProperties(['vid' => 'meck_park_amenity', 'name' => 'Dog Park']);
     $this->assertSame('solid:dog', reset($dog)->get('field_meck_icon')->value);
     $this->assertCount(3, $etm->getStorage('taxonomy_term')->loadByProperties(['vid' => 'meck_park_region']));
+    $this->assertCount(count(ParkTerms::TYPES), $etm->getStorage('taxonomy_term')->loadByProperties(['vid' => 'meck_park_type']));
+    $this->assertArrayHasKey('field_park_type', $fields);
     // Seeding again adds nothing.
     $this->assertSame(0, ParkTerms::seed($etm));
 
