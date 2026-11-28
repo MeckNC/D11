@@ -61,3 +61,12 @@ block.settings.meck_image_text_card:
               action_style:
                 type: string
                 label: 'Link style (link, or solid/white:tone)'
+              link2:
+                type: string
+                label: 'Button 2 link'
+              action_text2:
+                type: label
+                label: 'Button 2 text'
+              action_style2:
+                type: string
+                label: 'Button 2 style (solid/white:tone)'

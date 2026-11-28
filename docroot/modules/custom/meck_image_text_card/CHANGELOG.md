@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 (Nov. 28, 2026)
+
+- A card can have no button, one or two: an optional **Button 2** (link,
+  text and a Meck Button style) next to button 1. With button 2 a "Learn
+  More >" button 1 is an ordinary link (the card is no longer one big link).
+
 ## 1.2.0 (Nov. 26, 2026)
 
 - Renamed "Image text cards" in Layout Builder.

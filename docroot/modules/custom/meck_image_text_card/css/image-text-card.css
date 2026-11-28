@@ -107,13 +107,18 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 0.15em;
 }
-.mitc__more::after {
+.mitc__card--clickable .mitc__more::after {
   content: "";
   position: absolute;
   inset: 0;
 }
-.mitc__more:focus { outline: none; }
+.mitc__card--clickable .mitc__more:focus { outline: none; }
+/* A "Learn More >" link beside button 2 is an ordinary link. */
+.mitc__more + .mitc__action { margin-top: 0.5rem; }
 .mitc__action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   margin-top: auto;
   padding-top: 0.5rem;
 }

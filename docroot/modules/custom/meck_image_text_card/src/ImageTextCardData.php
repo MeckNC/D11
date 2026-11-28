@@ -39,6 +39,11 @@ final class ImageTextCardData {
   public const LINK_STYLE = 'link';
 
   /**
+   * The default style of a card's second button (a Meck Button).
+   */
+  public const BUTTON2_STYLE = 'white:blue';
+
+  /**
    * Minimum contrast of the card color against white (the tag band text).
    */
   public const MIN_RATIO = 4.5;
@@ -78,6 +83,9 @@ final class ImageTextCardData {
       'link' => '',
       'action_text' => 'Learn More',
       'action_style' => self::LINK_STYLE,
+      'link2' => '',
+      'action_text2' => '',
+      'action_style2' => self::BUTTON2_STYLE,
     ];
   }
 
@@ -117,6 +125,21 @@ final class ImageTextCardData {
   }
 
   /**
+   * A second-button style: "solid:tone" or "white:tone" (no text link).
+   */
+  public static function buttonStyle(mixed $value): string {
+    $style = static::actionStyle($value);
+    return $style === self::LINK_STYLE ? self::BUTTON2_STYLE : $style;
+  }
+
+  /**
+   * How many buttons a card shows: 0, 1 or 2 (a link needs its text).
+   */
+  public static function buttonCount(array $card): int {
+    return ($card['link'] !== '' ? 1 : 0) + ($card['link2'] !== '' && $card['action_text2'] !== '' ? 1 : 0);
+  }
+
+  /**
    * One cleaned card.
    */
   public static function cleanCard(array $card): array {
@@ -130,6 +153,9 @@ final class ImageTextCardData {
       'link' => static::line($card['link'], 2048),
       'action_text' => static::line($card['action_text'], 40) ?: 'Learn More',
       'action_style' => static::actionStyle($card['action_style']),
+      'link2' => static::line($card['link2'], 2048),
+      'action_text2' => static::line($card['action_text2'], 40),
+      'action_style2' => static::buttonStyle($card['action_style2']),
     ];
   }
 
@@ -137,7 +163,7 @@ final class ImageTextCardData {
    * TRUE when a card has nothing in it.
    */
   public static function isEmpty(array $card): bool {
-    return $card['title'] === '' && $card['tag'] === '' && $card['media_uuid'] === '' && $card['text'] === '' && $card['link'] === '';
+    return $card['title'] === '' && $card['tag'] === '' && $card['media_uuid'] === '' && $card['text'] === '' && $card['link'] === '' && $card['link2'] === '';
   }
 
   /**
@@ -196,6 +222,12 @@ final class ImageTextCardData {
       }
       if ($card['link'] !== '' && LinkField::safe($card['link']) === NULL) {
         $errors["cards.$i.link"] = new TranslatableMarkup('Card @n: use a page on this site, a path that starts with /, or an https:// address.', ['@n' => $n]);
+      }
+      if ($card['link2'] !== '' && LinkField::safe($card['link2']) === NULL) {
+        $errors["cards.$i.link2"] = new TranslatableMarkup('Card @n, button 2: use a page on this site, a path that starts with /, or an https:// address.', ['@n' => $n]);
+      }
+      if ($card['link2'] !== '' && $card['action_text2'] === '') {
+        $errors["cards.$i.action_text2"] = new TranslatableMarkup('Card @n: enter the text of button 2.', ['@n' => $n]);
       }
     }
     return $errors;

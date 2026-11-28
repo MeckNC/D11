@@ -27,6 +27,9 @@ Next and "1 of N" (Figma "Mobile Click thru").
 Variants from Figma map to what you fill in: no tag, no image, image and title
 only, clickable or not.
 
+Each card has no button, one or two: **Button 1** ("Learn More >" or a Meck
+Button) and an optional **Button 2** (a Meck Button).
+
 Cards: **Add card** adds one (up to 12) and **Remove card** takes one off,
 right in the settings form.
 

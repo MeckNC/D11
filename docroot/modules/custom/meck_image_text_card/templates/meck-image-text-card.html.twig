@@ -29,7 +29,7 @@
   {% endif %}
   <ul class="mitc__grid" role="list" id="{{ list_id }}">
     {% for card in cards %}
-      <li class="mitc__card{{ card.link ? ' mitc__card--clickable' }}{{ card.image ? '' : ' mitc__card--no-image' }}">
+      <li class="mitc__card{{ card.clickable ? ' mitc__card--clickable' }}{{ card.image ? '' : ' mitc__card--no-image' }}">
         {% if card.tag %}
           <p class="mitc__tag">{{ card.tag }}</p>
         {% endif %}
@@ -43,8 +43,9 @@
           {% endif %}
           {% if card.link %}
             <a class="mitc__more" href="{{ card.link.url }}"{% for name, value in card.link.attributes %} {{ name }}="{{ value }}"{% endfor %}>{{ card.link.text }}<span class="visually-hidden">: {{ card.title }}{{ card.link.suffix ? ' ' ~ card.link.suffix }}</span><span class="mitc__arrow" aria-hidden="true"> &gt;</span></a>
-          {% elseif card.button %}
-            <div class="mitc__action">{{ card.button }}</div>
+          {% endif %}
+          {% if card.button or card.button2 %}
+            <div class="mitc__action">{{ card.button }}{{ card.button2 }}</div>
           {% endif %}
         </div>
       </li>
