@@ -134,7 +134,7 @@ class PropertyBlocksTest extends KernelTestBase {
     $this->assertSame('responsive_google_map:google-map', $build['map']['#component']);
     $this->assertSame('Map of Freedom Park', $build['map']['#props']['title']);
     $this->assertFalse($build['map']['#props']['click_to_load']);
-    $this->assertSame('', $build['map']['#props']['directions_url']);
+    $this->assertStringStartsWith('https://www.google.com/maps/dir/', $build['map']['#props']['directions_url']);
     $html = (string) $this->container->get('renderer')->renderInIsolation($build);
     $this->assertStringContainsString('<h2 class="mpp-map__heading">Map</h2>', $html);
     $this->assertStringContainsString('title="Map of Freedom Park"', $html);

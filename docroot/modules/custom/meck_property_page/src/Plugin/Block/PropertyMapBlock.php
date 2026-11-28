@@ -14,7 +14,8 @@ use Drupal\responsive_google_map\MapRenderer;
  * Meck property map: a Google map of the park or property.
  *
  * Drawn by Responsive Google Map (same markup, Skip map link, title, text
- * address and "Open in Google Maps" as every other county map) from the
+ * address, "Open in Google Maps" and "Get directions" as every other county
+ * map) from the
  * page's Map location ("lat, lng") or its address. Shows right away (no
  * click to load). Nothing is shown without Responsive Google Map, or when
  * the page has neither.
@@ -48,8 +49,8 @@ class PropertyMapBlock extends PropertyBlockBase {
       'title' => (string) $this->t('Map of @name', ['@name' => $node->label()]),
       'location' => $address ? implode("\n", $address) : '',
       'aspect' => '4x3',
-      // The header already has Directions.
-      'directions' => FALSE,
+      // Get directions, like every other county map.
+      'directions' => TRUE,
       'click_to_load' => FALSE,
     ], 'meck-property-map-' . $node->id());
     if (!isset($map['#component'])) {
