@@ -29,6 +29,11 @@
 # each run waits for approval.
 #
 # See scripts/STAGING.md for the one-time steps a new Stage site needs.
+#
+# The "Test a pull request on Stage" workflow (stage-pr-test.yml) also runs
+# this one, for a pull request labeled ready-for-test. Both share one queue
+# ("meo-stage"): one deploy at a time, and GitHub keeps only the newest
+# waiting run, so a second waiting run replaces the first.
 
 name: Deploy to MEO Stage
 
@@ -56,13 +61,36 @@ on:
         type: choice
         options: ['no', 'list only', 'apply']
         default: 'no'
-
-concurrency:
-  group: meo-stage
-  cancel-in-progress: false
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
+      deploy_code:
+        type: boolean
+        default: true
+      sites:
+        type: string
+        default: 'all'
+      enable_modules:
+        type: boolean
+        default: false
+      park_import:
+        type: string
+        default: 'no'
+      pr_number:
+        description: 'Pull request being tested: the run stops if its ready-for-test label is gone or it has a newer commit'
+        type: string
+        default: ''
+    outputs:
+      sha:
+        value: ${{ jobs.deploy.outputs.sha }}
+      domains:
+        value: ${{ jobs.deploy.outputs.domains }}
 
 permissions:
   contents: read
+  pull-requests: read
 
 env:
   MEO_GIT_URL: 'ssh://us-east-1.vcs.acquia.io/06a382e5-0607-4d86-b6d9-13154797b2e6'
@@ -75,12 +103,46 @@ jobs:
     runs-on: ubuntu-24.04
     environment: meo-stage
     timeout-minutes: 90
+    # The queue is on the job, so manual runs and pull request runs share it.
+    concurrency:
+      group: meo-stage
+      cancel-in-progress: false
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+      domains: ${{ steps.sites.outputs.domains }}
     steps:
+      - name: Pull request still waiting for this commit?
+        if: ${{ inputs.pr_number }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ inputs.pr_number }}
+          WANT: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          # Checked once the queue reaches this run, not when it was queued.
+          gh api "repos/$REPO/pulls/$PR" > "$RUNNER_TEMP/pr.json"
+          HEAD=$(jq -r '.head.sha' "$RUNNER_TEMP/pr.json")
+          STATE=$(jq -r '.state' "$RUNNER_TEMP/pr.json")
+          if [ "$STATE" != "open" ]; then
+            echo "Stopped: pull request #$PR is $STATE. Nothing deployed."; exit 1
+          fi
+          if ! jq -e '.labels | map(.name) | index("ready-for-test")' "$RUNNER_TEMP/pr.json" > /dev/null; then
+            echo "Stopped: ready-for-test was removed from #$PR. Nothing deployed."; exit 1
+          fi
+          if [ "$HEAD" != "$WANT" ]; then
+            echo "Stopped: #$PR has a newer commit ($HEAD). Nothing deployed."; exit 1
+          fi
+
       - name: Check out ${{ inputs.ref }}
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref }}
           fetch-depth: 0
+
+      - name: Commit
+        id: commit
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Check the module list
         if: ${{ inputs.enable_modules }}
@@ -137,6 +199,7 @@ jobs:
           acli api:environments:code-switch "$MEO_ENV" "$MEO_BRANCH" --task-wait --no-interaction
 
       - name: updb, modules and cr on Stage sites
+        id: sites
         env:
           SITES: ${{ inputs.sites }}
           ENABLE_MODULES: ${{ inputs.enable_modules }}
@@ -152,6 +215,7 @@ jobs:
             echo "No Stage domains found."; exit 1
           fi
           echo "${#DOMAINS[@]} site(s): ${DOMAINS[*]}"
+          echo "domains=$(printf '%s,' "${DOMAINS[@]}" | tr -d ' ' | sed 's/,$//')" >> "$GITHUB_OUTPUT"
           FAILED="$RUNNER_TEMP/failed.txt"; : > "$FAILED"
           update_site() {
             local uri="https://$(echo "$1" | xargs)"
