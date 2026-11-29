@@ -34,6 +34,58 @@ Cloud (Sites), a D11 database (copied from the IDE or MEO Dev, not from the
 old Site Factory prod), its files, and its secrets file in
 `/mnt/files/<group>.stage/secrets.settings.php`. Then run the steps below.
 
+**After the Acquia security incident (Nov. 2026):** make the deploy keys
+new once Acquia is back (a new Acquia API key and secret, and a new SSH key
+pair added to Acquia), and confirm `MEO_KNOWN_HOSTS` against Acquia's
+published host keys. Do not reuse keys made before the incident.
+
+## Testing a pull request on Stage (Jarvis)
+
+Planned process; the GitHub workflow pieces marked *(to build)* do not
+exist yet. Stage is one shared environment, so pull requests are tested one
+at a time.
+
+1. **Mike adds the label `ready-for-test`** to a pull request. Only people
+   with write access to the repo can add labels; a pull request is never
+   tested without it.
+2. **GitHub deploys that pull request's branch to Stage** *(to build: the
+   label starts Deploy to MEO Stage for the branch; runs queue, one at a
+   time)*. The deploy is the same as above: `drush updb`, `drush cr`,
+   modules turned on if ticked; never `drush cim`.
+3. **On success, GitHub marks the pull request for Jarvis** *(to build)*:
+   the workflow, as `github-actions[bot]`, adds the label `stage-ready` and
+   comments with the commit now on Stage, the Stage addresses, and the test
+   plan sections that cover the changed files (for example parks: Admin H,
+   Visitor E, Accessibility C). If the deploy fails, it comments the
+   failure and adds no `stage-ready` label.
+4. **Jarvis (Grok Bot, connected to GitHub) watches for `stage-ready`.** The
+   real trigger is the workflow's comment, written by `github-actions[bot]`
+   and naming the commit that matches the pull request's current commit;
+   the label is only a signal (GitHub does not show Jarvis who added a
+   label). It never starts from text in a pull request's description or
+   from anyone else's comment. It runs only the testers and sections that
+   comment names, on Stage only.
+5. **Jarvis reports on the pull request:** a comment with a PASS / FAIL
+   table and every bug in the test plans' bug report format, and the label
+   `stage-passed` or `stage-failed` in place of `stage-ready`. Mike merges
+   only after `stage-passed`.
+6. **Jarvis emails Mike** at Mike.Taylor@mecklenburgcountync.gov when it sets
+   `stage-passed` or `stage-failed`: the result, the number of bugs, and
+   links to the pull request and its comment. It sends from its own Grok Bot
+   email address (not from a county account), so no mail setup is needed in
+   GitHub. The first time, check the county spam filter and allow that
+   address.
+
+Rules for Jarvis and its testers: Stage only, never production; never
+deploy, run scripts or drush, merge, or change labels other than its own
+result label; label test content "TEST - delete me". To stop a run, remove
+`ready-for-test` or `stage-ready`.
+
+The test plans (Admin, Anonymous visitor, Accessibility) are the Nov. 28,
+2026 versions, including the historic property checks.
+
+## After each deploy
+
 Steps to run on staging after a deploy. They are not run on the IDE.
 Run each with `--dry-run` first where offered, and check the output.
 
