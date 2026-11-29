@@ -45,9 +45,13 @@ Planned process; the GitHub workflow pieces marked *(to build)* do not
 exist yet. Stage is one shared environment, so pull requests are tested one
 at a time.
 
-1. **Mike adds the label `ready-for-test`** to a pull request. Only people
-   with write access to the repo can add labels; a pull request is never
-   tested without it.
+1. **Jarvis opens the pull request and adds the label `ready-for-test`.** It
+   uses the GitHub website, signed in with Mike's account (credentials Mike
+   gave it; never written into the repo, a prompt or a report), not an app
+   connection, so no "with Cursor" or other app badge appears. Title and
+   description carry no AI notes or tool names. Mike can also open a pull
+   request and add the label himself. A pull request is never tested
+   without the label.
 2. **GitHub deploys that pull request's branch to Stage** *(to build: the
    label starts Deploy to MEO Stage for the branch; runs queue, one at a
    time)*. The deploy is the same as above: `drush updb`, `drush cr`,
@@ -67,18 +71,23 @@ at a time.
    comment names, on Stage only.
 5. **Jarvis reports on the pull request:** a comment with a PASS / FAIL
    table and every bug in the test plans' bug report format, and the label
-   `stage-passed` or `stage-failed` in place of `stage-ready`. Mike merges
-   only after `stage-passed`.
-6. **Jarvis emails Mike** at Mike.Taylor@mecklenburgcountync.gov when it sets
-   `stage-passed` or `stage-failed`: the result, the number of bugs, and
-   links to the pull request and its comment. It sends from its own Grok Bot
-   email address (not from a county account), so no mail setup is needed in
-   GitHub. The first time, check the county spam filter and allow that
-   address.
+   `stage-passed` or `stage-failed` in place of `stage-ready`.
+6. **Jarvis merges on the website only after `stage-passed`**, with no open
+   Blocker or Major bug and the pull request still on the commit that was
+   tested. It never merges a `stage-failed` pull request, one with merge
+   conflicts or failing checks, or anything into a branch other than
+   `main`. Merging into `main` does not deploy anything to production.
+7. **Jarvis emails Mike** at Mike.Taylor@mecklenburgcountync.gov when it sets
+   `stage-passed` or `stage-failed`, and again when it merges: the result,
+   the number of bugs, and links to the pull request and its comment. It
+   sends from its own Grok Bot email address (not from a county account), so
+   no mail setup is needed in GitHub. The first time, check the county spam
+   filter and allow that address.
 
 Rules for Jarvis and its testers: Stage only, never production; never
-deploy, run scripts or drush, merge, or change labels other than its own
-result label; label test content "TEST - delete me". To stop a run, remove
+deploy, run scripts or drush, push code, or change labels other than
+`ready-for-test` and its own result labels; merge only as in step 6; label
+test content "TEST - delete me". To stop a run or a merge, remove
 `ready-for-test` or `stage-ready`.
 
 The test plans (Admin, Anonymous visitor, Accessibility) are the Nov. 28,
