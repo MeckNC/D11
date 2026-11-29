@@ -41,8 +41,8 @@ published host keys. Do not reuse keys made before the incident.
 
 ## Testing a pull request on Stage (Jarvis)
 
-Planned process; the GitHub workflow pieces marked *(to build)* do not
-exist yet. Stage is one shared environment, so pull requests are tested one
+The workflow is `.github/workflows/stage-pr-test.yml` ("Test a pull request
+on Stage"). Stage is one shared environment, so pull requests are tested one
 at a time.
 
 1. **Jarvis opens the pull request and adds the label `ready-for-test`.** It
@@ -52,16 +52,23 @@ at a time.
    description carry no AI notes or tool names. Mike can also open a pull
    request and add the label himself. A pull request is never tested
    without the label.
-2. **GitHub deploys that pull request's branch to Stage** *(to build: the
-   label starts Deploy to MEO Stage for the branch; runs queue, one at a
-   time)*. The deploy is the same as above: `drush updb`, `drush cr`,
-   modules turned on if ticked; never `drush cim`.
-3. **On success, GitHub marks the pull request for Jarvis** *(to build)*:
-   the workflow, as `github-actions[bot]`, adds the label `stage-ready` and
-   comments with the commit now on Stage, the Stage addresses, and the test
-   plan sections that cover the changed files (for example parks: Admin H,
-   Visitor E, Accessibility C). If the deploy fails, it comments the
-   failure and adds no `stage-ready` label.
+2. **GitHub deploys that pull request's commit to Stage.** The label starts
+   the workflow, which comments that the commit is queued ("Do not test
+   yet") and runs Deploy to MEO Stage for that commit on every Stage site,
+   with **Turn on modules** on: `drush updb`, `drush en` with each site's
+   list, `drush cr`; never `drush cim`, no park import. Runs wait in one
+   queue with manual deploys. A pull request that changes only
+   documentation (`.md` files, `docs/`, pictures) is not deployed and goes
+   straight to step 3, marked docs only.
+3. **On success, GitHub marks the pull request for Jarvis:** as
+   `github-actions[bot]`, it comments **Ready to test on Stage** with the
+   commit now on Stage, the Stage sites, and the test plan sections that
+   cover the changed files (from `scripts/data/stage-test-map.yml`; for
+   example parks: Admin E and H, Visitor E, Accessibility B, C and D), and
+   adds the label `stage-ready`. If the deploy fails, is cancelled or is
+   stopped, it comments **Not ready to test** with the reason and the run
+   link, adds no `stage-ready`, and takes `ready-for-test` off; adding
+   `ready-for-test` again starts a new run.
 4. **Jarvis (Grok Bot, connected to GitHub) watches for `stage-ready`.** The
    real trigger is the workflow's comment, written by `github-actions[bot]`
    and naming the commit that matches the pull request's current commit;
@@ -88,7 +95,30 @@ Rules for Jarvis and its testers: Stage only, never production; never
 deploy, run scripts or drush, push code, or change labels other than
 `ready-for-test` and its own result labels; merge only as in step 6; label
 test content "TEST - delete me". To stop a run or a merge, remove
-`ready-for-test` or `stage-ready`.
+`ready-for-test` or `stage-ready`: taking `ready-for-test` off before the
+deploy starts stops it; once it has started it finishes, but the pull
+request is not marked `stage-ready`.
+
+How the workflow behaves:
+
+- **New commits.** Pushing to a pull request that has `ready-for-test` takes
+  off `stage-ready`, `stage-passed` and `stage-failed` and deploys the new
+  commit. A result for an older commit is dropped.
+- **The queue keeps one waiting run.** If a deploy is running and two more
+  wait, GitHub keeps only the newest; the replaced one comments **Not ready
+  to test** (cancelled), and its label needs adding again later.
+- **Forks** are never deployed; the workflow only runs for branches in
+  MeckNC/D11, into `main`.
+- **Which sections run** comes from `scripts/data/stage-test-map.yml`.
+  Check a change with
+  `python3 scripts/meck_stage_tests.py --files changed.txt --explain`
+  (one path per line). Core, contrib and `composer` changes run every
+  section.
+- **Set up once:** the same secrets and variable as Deploy to MEO Stage. If
+  the `meo-stage` environment limits which branches can deploy (Settings >
+  Environments > meo-stage > Deployment branches), allow pull requests too,
+  or every run stops at the environment. If the environment has required
+  reviewers, each pull request's deploy waits for Mike's approval.
 
 The test plans (Admin, Anonymous visitor, Accessibility) are the Nov. 28,
 2026 versions, including the historic property checks.

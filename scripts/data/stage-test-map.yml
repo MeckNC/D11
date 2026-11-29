@@ -1,0 +1,150 @@
+# Which test plan sections cover which changed files.
+#
+# Read by scripts/meck_stage_tests.py, which the "Test a pull request on
+# Stage" workflow runs to write its comment for the test bot. Every rule a
+# changed file matches adds its sites and sections; a file no rule matches
+# adds the "other" sections. Section letters are those of the Nov. 28, 2026
+# test plans (Admin Tester, Anonymous Visitor Tester, Accessibility Tester).
+#
+# paths: shell-style patterns from the repository root ("**" any folders).
+# sites: site keys (scripts/meck-modules.yml); leave out for every site.
+# full: true means the change can touch anything, so every section runs.
+
+docs_only:
+  # A pull request that changes only these is not deployed; the bot reviews
+  # the text and needs no Stage run.
+  - "**/*.md"
+  - "docs/**"
+  - "*.png"
+  - "*.svg"
+  - "LICENSE.txt"
+
+other:
+  admin: [B, C]
+  visitor: [A, G]
+  accessibility: [F]
+
+rules:
+  - label: Core, contrib modules and libraries
+    paths: ["composer.json", "composer.lock", "vendor/**", "docroot/core/**",
+            "docroot/modules/contrib/**", "docroot/themes/contrib/**",
+            "docroot/libraries/**", "patches/**", "recipes/**"]
+    full: true
+
+  - label: Parks
+    paths: ["docroot/modules/custom/meck_park/**", "scripts/meck-park-import.php",
+            "scripts/data/*park*"]
+    sites: [parkandrec]
+    admin: [E, H]
+    visitor: [E]
+    accessibility: [B, C, D]
+
+  - label: Historic properties
+    paths: ["docroot/modules/custom/meck_historic_property_cards/**",
+            "docroot/modules/custom/meck_property_page/**",
+            "scripts/meck-historic-*.php", "scripts/meck-www-sync.php",
+            "config/default/*historic*"]
+    sites: [hl]
+    admin: [E, I]
+    visitor: [F]
+    accessibility: [B, C]
+
+  - label: Listing filter
+    paths: ["docroot/modules/custom/meck_listing_filter/**"]
+    admin: [D, E]
+    visitor: [D, E, F]
+    accessibility: [B]
+
+  - label: Service categories
+    paths: ["docroot/modules/custom/meck_service_categories/**",
+            "scripts/meck-service-*.php"]
+    sites: [www]
+    admin: [F]
+    visitor: [D]
+
+  - label: Service locations
+    paths: ["docroot/modules/custom/meck_service_locations/**"]
+    admin: [G]
+    visitor: [D]
+
+  - label: Global content
+    paths: ["docroot/modules/custom/meck_global_content/**"]
+    sites: [www]
+    admin: [J]
+    visitor: [H]
+
+  - label: Global alerts
+    paths: ["docroot/modules/custom/meck_global_alerts/**"]
+    sites: [www]
+    admin: [K]
+    visitor: [B]
+    accessibility: [A]
+
+  - label: Page alerts
+    paths: ["docroot/modules/custom/meck_page_alert/**"]
+    admin: [L]
+    visitor: [G]
+
+  - label: Icons
+    paths: ["docroot/modules/custom/pid_ws/meck_fontawesome/**",
+            "scripts/meck-fa-*", "scripts/meck_fa_*", "scripts/data/fa-*"]
+    admin: [C]
+    visitor: [G]
+    accessibility: [D]
+
+  - label: Tabs
+    paths: ["docroot/modules/custom/pid_ws/meck_tabs/**"]
+    admin: [C]
+    visitor: [G]
+    accessibility: [E]
+
+  - label: Search
+    paths: ["docroot/modules/custom/meck_search/**",
+            "docroot/modules/custom/pid_ws/meck_hero_search/**",
+            "docroot/modules/custom/pid_ws/meck_search_suggest/**",
+            "config/default/search_api*"]
+    admin: [M]
+    visitor: [C]
+
+  - label: Feedback and 404s
+    paths: ["docroot/modules/custom/meck_not_found_feedback/**",
+            "docroot/modules/custom/meck_page_feedback/**"]
+    admin: [N]
+    visitor: [H]
+
+  - label: Sign-in
+    paths: ["docroot/modules/custom/meck_saml/**", "samlauth/**",
+            "simplesamlphp/**", "docroot/modules/custom/miniorange_*/**",
+            "docroot/modules/custom/oauth_server_sso/**"]
+    admin: [A]
+
+  - label: Documents and media
+    paths: ["docroot/modules/custom/meck_dam/**",
+            "docroot/modules/custom/document_list/**",
+            "docroot/modules/custom/pdf_alternative/**"]
+    admin: [B]
+    accessibility: [G]
+
+  - label: Theme
+    paths: ["docroot/themes/custom/**"]
+    admin: [C]
+    visitor: [A, G]
+    accessibility: [A, B, C, D, E, G]
+
+  - label: Config
+    paths: ["config/**"]
+    admin: [B, M]
+
+  - label: Deploy, cron and site settings
+    paths: [".github/**", "scripts/meck_modules.py", "scripts/meck-modules.yml",
+            "scripts/meck_stage_tests.py", "scripts/data/stage-test-map.yml",
+            "factory-hooks/**", "hooks/**", "docroot/sites/**", "drush/**"]
+    admin: [O]
+
+  # Last: any other component. fallback: only for files no rule above matched.
+  - label: Other components
+    fallback: true
+    paths: ["docroot/modules/custom/**"]
+    admin: [C]
+    visitor: [G]
+    accessibility: [F]

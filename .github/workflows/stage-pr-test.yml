@@ -1,0 +1,196 @@
+# Test a pull request on MEO Stage.
+#
+# Adding the label "ready-for-test" to a pull request into main deploys that
+# pull request's commit to Stage with "Deploy to MEO Stage" (code, drush
+# updb, modules from scripts/meck-modules.yml turned on, drush cr; never
+# drush cim), then marks it for the test bot:
+#   - success: comments "Ready to test on Stage" with the commit, the Stage
+#     sites and the test plan sections for the changed files
+#     (scripts/data/stage-test-map.yml), and adds the label "stage-ready";
+#   - failure, cancelled or stopped: comments why, adds no stage-ready and
+#     takes ready-for-test off, so adding it again starts a new run.
+# A pull request that changes only documentation is not deployed: it gets
+# the comment (marked docs only) and stage-ready straight away.
+# A new commit on a labeled pull request takes off the old result labels and
+# runs again. Taking ready-for-test off before the deploy starts stops it.
+#
+# Stage is one environment: runs wait in the "meo-stage" queue (shared with
+# manual deploys), and GitHub keeps only the newest waiting run, so a run
+# replaced in the queue says so and needs the label added again.
+#
+# The comments are written by github-actions[bot]; the test bot starts only
+# from a "Ready to test on Stage" comment by github-actions[bot] whose commit
+# matches the pull request's current commit (scripts/STAGING.md). Pull
+# requests from forks are never deployed.
+
+name: Test a pull request on Stage
+
+on:
+  pull_request:
+    types: [labeled, synchronize, reopened]
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  prepare:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      ((github.event.action == 'labeled' && github.event.label.name == 'ready-for-test') ||
+       (github.event.action != 'labeled' && contains(github.event.pull_request.labels.*.name, 'ready-for-test')))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    outputs:
+      sha: ${{ steps.files.outputs.sha }}
+      docs_only: ${{ steps.files.outputs.docs_only }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Check out the pull request's commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Labels exist
+        run: |
+          set -uo pipefail
+          make() { gh api "repos/$REPO/labels" -f name="$1" -f color="$2" -f description="$3" > /dev/null 2>&1 || true; }
+          make ready-for-test 0e8a16 "Deploy this pull request to Stage and test it"
+          make stage-ready fbca04 "On Stage, waiting for the test bot"
+          make stage-passed 0e8a16 "Tested on Stage: passed"
+          make stage-failed d93f0b "Tested on Stage: failed"
+
+      - name: Take off old result labels
+        run: |
+          for l in stage-ready stage-passed stage-failed; do
+            gh api -X DELETE "repos/$REPO/issues/$PR/labels/$l" > /dev/null 2>&1 || true
+          done
+
+      - name: Changed files
+        id: files
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)' | sort -u > "$RUNNER_TEMP/changed.txt"
+          echo "$(wc -l < "$RUNNER_TEMP/changed.txt") changed file(s)"
+          python3 -c 'import yaml' 2>/dev/null || pip install --user pyyaml
+          python3 scripts/meck_stage_tests.py --files "$RUNNER_TEMP/changed.txt" --explain
+          echo "docs_only=$(python3 scripts/meck_stage_tests.py --files "$RUNNER_TEMP/changed.txt" --docs-only)" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Docs only, so ready now
+        if: ${{ steps.files.outputs.docs_only == 'true' }}
+        run: |
+          set -euo pipefail
+          {
+            echo "<!-- meck-stage-test sha=$SHA docs-only -->"
+            echo "**Ready to test on Stage** (docs only)"
+            echo
+            echo "- Commit: \`$SHA\`"
+            echo "- Nothing was deployed: this pull request changes only documentation."
+            echo
+            echo "Review the changed text against the code and the test plans; no Stage testing is needed."
+            echo
+            echo "Changed:"
+            sed 's/^/- /' "$RUNNER_TEMP/changed.txt"
+          } > "$RUNNER_TEMP/comment.md"
+          gh pr comment "$PR" --repo "$REPO" --body-file "$RUNNER_TEMP/comment.md"
+          gh api "repos/$REPO/issues/$PR/labels" -f "labels[]=stage-ready" > /dev/null
+
+      - name: Say it is queued
+        if: ${{ steps.files.outputs.docs_only != 'true' }}
+        run: |
+          printf '%s\n' "<!-- meck-stage-queued sha=$SHA -->" \
+            "Deploying commit \`$SHA\` to Stage (it waits for any other Stage deploy first). Do not test yet: a **Ready to test on Stage** comment follows when it is done." \
+            > "$RUNNER_TEMP/queued.md"
+          gh pr comment "$PR" --repo "$REPO" --body-file "$RUNNER_TEMP/queued.md"
+
+  deploy:
+    needs: prepare
+    if: ${{ needs.prepare.outputs.docs_only == 'false' }}
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/deploy-meo-stage.yml
+    with:
+      ref: ${{ needs.prepare.outputs.sha }}
+      deploy_code: true
+      sites: all
+      enable_modules: true
+      park_import: 'no'
+      pr_number: ${{ format('{0}', github.event.pull_request.number) }}
+    secrets: inherit
+
+  report:
+    needs: [prepare, deploy]
+    if: ${{ always() && needs.prepare.result == 'success' && needs.prepare.outputs.docs_only == 'false' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ needs.prepare.outputs.sha }}
+      RESULT: ${{ needs.deploy.result }}
+      DOMAINS: ${{ needs.deploy.outputs.domains }}
+      RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Check out the pull request's commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+
+      - name: Comment and label
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/pulls/$PR" > "$RUNNER_TEMP/pr.json"
+          HEAD=$(jq -r '.head.sha' "$RUNNER_TEMP/pr.json")
+          LABELED=$(jq -r '.labels | map(.name) | index("ready-for-test") != null' "$RUNNER_TEMP/pr.json")
+          OUT="$RUNNER_TEMP/comment.md"
+          untag() { gh api -X DELETE "repos/$REPO/issues/$PR/labels/ready-for-test" > /dev/null 2>&1 || true; }
+
+          if [ "$HEAD" != "$SHA" ]; then
+            # A newer commit has its own run; this one says nothing more.
+            echo "Pull request moved on to $HEAD; no comment for $SHA."
+            exit 0
+          fi
+
+          if [ "$RESULT" = "success" ] && [ "$LABELED" = "true" ]; then
+            gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)' | sort -u > "$RUNNER_TEMP/changed.txt"
+            python3 -c 'import yaml' 2>/dev/null || pip install --user pyyaml
+            python3 scripts/meck_stage_tests.py --files "$RUNNER_TEMP/changed.txt" \
+              --sha "$SHA" --domains "$DOMAINS" --run "$RUN" > "$OUT"
+            gh pr comment "$PR" --repo "$REPO" --body-file "$OUT"
+            gh api "repos/$REPO/issues/$PR/labels" -f "labels[]=stage-ready" > /dev/null
+            exit 0
+          fi
+
+          case "$RESULT" in
+            success) WHY="ready-for-test was taken off while it deployed. Stage now has this commit, but it is not marked for testing." ;;
+            cancelled) WHY="the deploy was cancelled, or another Stage deploy replaced it in the queue. Nothing new may be on Stage." ;;
+            skipped) WHY="the deploy did not start." ;;
+            *) if [ "$LABELED" = "true" ]; then
+                 WHY="the deploy failed. Stage may have part of this commit. See the run log."
+               else
+                 WHY="ready-for-test was taken off, so it stopped before deploying."
+               fi ;;
+          esac
+          {
+            echo "<!-- meck-stage-deploy-failed sha=$SHA -->"
+            echo "**Not ready to test:** $WHY"
+            echo
+            echo "- Commit: \`$SHA\`"
+            echo "- Run: $RUN"
+            echo
+            echo "Do not test. Add \`ready-for-test\` again to retry."
+          } > "$OUT"
+          gh pr comment "$PR" --repo "$REPO" --body-file "$OUT"
+          untag
