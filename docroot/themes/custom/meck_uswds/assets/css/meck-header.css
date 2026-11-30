@@ -56,7 +56,8 @@
   html {
     scroll-padding-top: calc(var(--meck-navbar-h, 4.9375rem) + 1rem);
   }
-  .meck-search-panel,
+  /* The search panel is one row, so it is left out: scrolling it would clip
+     the search suggestions, which open below the panel (1.0.75). */
   .meck-dept-mega,
   .meck-mega-slot > .usa-nav__submenu {
     max-height: calc(100vh - var(--meck-navbar-h, 4.9375rem));

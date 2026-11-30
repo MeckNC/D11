@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.75
+
+- Header search: the search suggestions show in full on desktop. The
+  search panel had the mega menus' "scroll if taller than the screen"
+  rule, which cut the list off at the panel's edge so it looked hidden
+  behind the hero. The panel is one row, so it no longer scrolls (header
+  library 1.0.40).
+
 ## 1.0.74
 
 - Status messages (errors, warnings, confirmations) run the full width of
