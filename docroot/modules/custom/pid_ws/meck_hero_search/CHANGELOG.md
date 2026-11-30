@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.7.1 – Nov. 30, 2026
+
+Meck Search page (Appearance > Meck Search):
+
+- **Fetch now** under "Suggestions from Google Analytics": gets the top
+  searches straight away instead of waiting for the nightly refresh. It
+  saves nothing else on the page; tick terms and save as before. Until
+  Google Analytics is connected it is shown greyed out, with links to where
+  the key (Keys and settings) and the property ID (Hero search suggestions)
+  are set, and the section opens when there is nothing to pick.
+- **This site's public address** under "Search terms from", shown with
+  "This site's address only": the host name Google Analytics records for
+  the site, for example www.mecknc.gov. Set it where the site is opened on
+  another address (the Cloud IDE, Stage's Acquia address); empty keeps the
+  address the page is open on. Ga4Settings::publicHost() and
+  setPublicHost(); siteHost() uses it first, currentHost() is the old
+  behavior.
+- Tests: version checks now read 1.7.1 (they still expected 1.6.2).
+
 ## 1.7.0 – Nov. 27, 2026
 
 - Ga4Client::topPages(): most-viewed pages by host and path, for Meck Listing Filter's Popular lists (Popular Parks, Popular Historic Properties). Uses the same GA4 property and key; read on a daily schedule, never per visit.

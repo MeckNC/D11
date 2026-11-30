@@ -93,6 +93,61 @@ class MeckSearchKernelTest extends KernelTestBase {
   }
 
   /**
+   * Fetch now (1.7.1): shown, but off until Google Analytics is connected.
+   */
+  public function testFetchNowNeedsConnection(): void {
+    $form = \Drupal::formBuilder()->getForm(MeckSearchForm::class);
+    $button = $form['suggestions']['fetch']['fetch_now'];
+    $this->assertSame('Fetch now', (string) $button['#value']);
+    $this->assertTrue($button['#disabled']);
+    $this->assertTrue($form['suggestions']['#open'], 'Open when there is nothing to pick yet.');
+    $html = (string) \Drupal::service('renderer')->renderInIsolation($form);
+    $this->assertStringContainsString('Fetch now works once Google Analytics is connected', $html);
+    $this->assertStringContainsString('/admin/config/meck-components/keys', $html);
+
+    // Pressing it anyway saves nothing and says why.
+    $this->setPills([['label' => 'Recycling', 'type' => 'link', 'term' => '', 'link' => '/recycling']]);
+    $state = (new FormState())->setValues(['heading' => 'Changed', 'op' => 'Fetch now'])
+      ->setTriggeringElement($button);
+    \Drupal::formBuilder()->submitForm(MeckSearchForm::class, $state);
+    $this->assertNotSame('Changed', \Drupal::service('meck_hero_search.site_pills')->settings()['heading']);
+  }
+
+  /**
+   * This site's public address (1.7.1) wins over the address it is open on.
+   */
+  public function testPublicHost(): void {
+    $settings = \Drupal::service('meck_hero_search.ga4_settings');
+    $this->assertSame('', $settings->publicHost());
+    $settings->setScope('site', []);
+    $settings->setPublicHost('https://WWW.MeckNC.gov/home');
+    $this->assertSame('www.mecknc.gov', $settings->publicHost());
+    $this->assertSame('www.mecknc.gov', $settings->siteHost());
+    $this->assertSame(['www.mecknc.gov'], $settings->resolvedHosts());
+    $settings->setPublicHost('');
+    $this->assertSame('', $settings->publicHost());
+
+    // The form refuses a value that is not a host name, and saves a good one.
+    $state = (new FormState())->setValues([
+      'heading' => 'Popular searches',
+      'pills' => [],
+      'scope' => 'site',
+      'public_host' => 'not a host!',
+      'hosts' => '',
+      'op' => 'Save configuration',
+    ]);
+    \Drupal::formBuilder()->submitForm(MeckSearchForm::class, $state);
+    $this->assertArrayHasKey('public_host', $state->getErrors());
+    $state->setValue('public_host', 'parks.mecknc.gov');
+    $state->clearErrors();
+    \Drupal::formBuilder()->submitForm(MeckSearchForm::class, $state);
+    $this->assertSame([], array_map('strval', $state->getErrors()));
+    $this->assertSame('parks.mecknc.gov', $settings->publicHost());
+    $html = (string) \Drupal::service('renderer')->renderInIsolation(\Drupal::formBuilder()->getForm(MeckSearchForm::class));
+    $this->assertStringContainsString("This site's address only (parks.mecknc.gov)", $html);
+  }
+
+  /**
    * Saving the form: ticked suggestions are added, removed rows go.
    */
   public function testFormSubmit(): void {
