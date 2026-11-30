@@ -94,4 +94,13 @@ final class UserFormDamTest extends AcquiaDamKernelTestBase {
     $this->assertNotNull(meck_dam_build_acquia_dam_auth_message());
   }
 
+  /**
+   * Acquia DAM is linked under Configuration > Meck Components.
+   */
+  public function testMenuLink(): void {
+    $definitions = $this->container->get('plugin.manager.menu.link')->getDefinitions();
+    $this->assertSame('acquia_dam.config', $definitions['meck_dam.acquia_dam_config']['route_name']);
+    $this->assertSame('meck_keys.admin_meck_components', $definitions['meck_dam.acquia_dam_config']['parent']);
+  }
+
 }
