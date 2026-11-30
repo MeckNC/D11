@@ -74,6 +74,13 @@ final class UserFormHooks {
       return $element;
     }
 
+    // Single site authentication covers this account (own account only, so
+    // the current user's roles are this account's roles).
+    if ($this->auth->canUseSingleSiteAuth() && !$this->auth->isAuthenticated($uid)) {
+      $element['status'] = $this->status($this->t('<strong>Connected through the site.</strong> Your role uses the site\'s Acquia DAM connection, so there is nothing to authorize.'), TRUE);
+      $element['link'] = $config_link;
+      return $element;
+    }
     if ($this->auth->isAuthenticated($uid)) {
       $element['status'] = $this->status($this->t('<strong>Connected.</strong> Your account can browse and add Acquia DAM assets.'), TRUE);
       $element['link'] = [

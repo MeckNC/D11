@@ -102,7 +102,9 @@ function meck_dam_build_acquia_dam_auth_message(): ?array {
     ];
   }
 
-  if (!$auth_service->isAuthenticated((int) $current_user->id())) {
+  // Single site authentication: these roles browse with the site's
+  // connection and never need to authorize personally.
+  if (!$auth_service->canUseSingleSiteAuth() && !$auth_service->isAuthenticated((int) $current_user->id())) {
     $return_link = Url::fromRoute('acquia_dam.user_auth', [], [
       'query' => ['uid' => $current_user->id()],
     ])->setAbsolute()->toString();

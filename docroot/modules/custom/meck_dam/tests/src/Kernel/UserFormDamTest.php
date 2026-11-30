@@ -68,4 +68,30 @@ final class UserFormDamTest extends AcquiaDamKernelTestBase {
     $this->assertArrayNotHasKey('meck_dam', $form);
   }
 
+  /**
+   * Single site authentication: allowed roles need no personal Authorize.
+   */
+  public function testSingleSiteAuth(): void {
+    $role = $this->createRole(['authorize with acquia dam', 'create media']);
+    $this->config('acquia_dam.settings')
+      ->set('single_site_auth_enabled', TRUE)
+      ->set('single_site_auth_roles', [$role => $role])
+      ->save();
+    $me = $this->createUser();
+    $me->addRole($role);
+    $me->save();
+    $this->setCurrentUser($me);
+    $html = (string) $this->container->get('renderer')->renderInIsolation(
+      $this->container->get('meck_dam.user_form_hooks')->build((int) $me->id(), FALSE));
+    $this->assertStringContainsString('Connected through the site.', $html);
+    $this->assertStringNotContainsString('Authorize with Acquia DAM', $html);
+    // The picker shows assets, not the "not authenticated" message.
+    $this->assertNull(meck_dam_build_acquia_dam_auth_message());
+
+    // A role not on the list still needs to authorize.
+    $other = $this->createUser(['authorize with acquia dam', 'create media']);
+    $this->setCurrentUser($other);
+    $this->assertNotNull(meck_dam_build_acquia_dam_auth_message());
+  }
+
 }
