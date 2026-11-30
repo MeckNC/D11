@@ -11,3 +11,8 @@ services:
     class: Drupal\meck_dam\Hook\ResponsiveImageHooks
     arguments:
       - '@entity_type.manager'
+  meck_dam.user_form_hooks:
+    class: Drupal\meck_dam\Hook\UserFormHooks
+    arguments:
+      - '@acquia_dam.authentication_service'
+      - '@current_user'
