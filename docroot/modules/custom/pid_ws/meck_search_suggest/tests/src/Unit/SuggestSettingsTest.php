@@ -29,33 +29,46 @@ class SuggestSettingsTest extends UnitTestCase {
   }
 
   /**
-   * Ids, labels, secret flags and group exactly as locked.
+   * Ids, SearchStax's labels, secret flags, and one tab per environment.
    */
   public function testDefinitions(): void {
     $defs = SuggestSettings::definitions();
     $expected = [
-      'meck_search_suggest.autosuggest_endpoint_dev' => ['SearchStax auto-suggest endpoint (Dev)', FALSE],
-      'meck_search_suggest.autosuggest_endpoint_stage' => ['SearchStax auto-suggest endpoint (Stage)', FALSE],
-      'meck_search_suggest.autosuggest_endpoint_prod' => ['SearchStax auto-suggest endpoint (Prod)', FALSE],
-      'meck_search_suggest.autosuggest_token_dev' => ['SearchStax read-only search token (Dev)', TRUE],
-      'meck_search_suggest.autosuggest_token_stage' => ['SearchStax read-only search token (Stage)', TRUE],
-      'meck_search_suggest.autosuggest_token_prod' => ['SearchStax read-only search token (Prod)', TRUE],
-      'meck_search_suggest.tracking_key_dev' => ['SearchStax search tracking key (Dev)', TRUE],
-      'meck_search_suggest.tracking_key_stage' => ['SearchStax search tracking key (Stage)', TRUE],
-      'meck_search_suggest.tracking_key_prod' => ['SearchStax search tracking key (Prod)', TRUE],
-      'meck_search_suggest.index_token_dev' => ['SearchStax read and write token (indexing) (Dev)', TRUE],
-      'meck_search_suggest.index_token_stage' => ['SearchStax read and write token (indexing) (Stage)', TRUE],
-      'meck_search_suggest.index_token_prod' => ['SearchStax read and write token (indexing) (Prod)', TRUE],
-      'meck_search_suggest.popular_api_url' => ['SearchStax Popular Search API URL', FALSE],
-      'meck_search_suggest.popular_app_id' => ['SearchStax app ID for popular searches', FALSE],
-      'meck_search_suggest.popular_api_key' => ['SearchStax Popular Search API key', TRUE],
+      'meck_search_suggest.autosuggest_endpoint_dev' => ['Auto-Suggest API (Dev)', FALSE, 'dev'],
+      'meck_search_suggest.autosuggest_token_dev' => ['Read Only token (Dev)', TRUE, 'dev'],
+      'meck_search_suggest.index_token_dev' => ['Read & Write token (Dev)', TRUE, 'dev'],
+      'meck_search_suggest.tracking_key_dev' => ['Tracking Key (Dev)', TRUE, 'dev'],
+      'meck_search_suggest.autosuggest_endpoint_stage' => ['Auto-Suggest API (Stage)', FALSE, 'stage'],
+      'meck_search_suggest.autosuggest_token_stage' => ['Read Only token (Stage)', TRUE, 'stage'],
+      'meck_search_suggest.index_token_stage' => ['Read & Write token (Stage)', TRUE, 'stage'],
+      'meck_search_suggest.tracking_key_stage' => ['Tracking Key (Stage)', TRUE, 'stage'],
+      'meck_search_suggest.autosuggest_endpoint_prod' => ['Auto-Suggest API (Prod)', FALSE, 'prod'],
+      'meck_search_suggest.autosuggest_token_prod' => ['Read Only token (Prod)', TRUE, 'prod'],
+      'meck_search_suggest.index_token_prod' => ['Read & Write token (Prod)', TRUE, 'prod'],
+      'meck_search_suggest.tracking_key_prod' => ['Tracking Key (Prod)', TRUE, 'prod'],
+      'meck_search_suggest.popular_api_url' => ['Popular Searches Endpoint', FALSE, 'prod'],
+      'meck_search_suggest.popular_app_id' => ['App ID', FALSE, 'prod'],
+      'meck_search_suggest.popular_api_key' => ['Discovery API Key', TRUE, 'prod'],
     ];
     $this->assertSame(array_keys($expected), array_keys($defs));
-    foreach ($expected as $id => [$title, $secret]) {
+    foreach ($expected as $id => [$title, $secret, $env]) {
       $this->assertSame($title, (string) $defs[$id]['title'], $id);
       $this->assertSame($secret, $defs[$id]['secret'], $id);
-      $this->assertSame(SuggestSettings::GROUP, (string) $defs[$id]['group'], $id);
+      $this->assertSame(SuggestSettings::ENV_GROUPS[$env], (string) $defs[$id]['group'], $id);
     }
+    // The tabs sort Dev, Stage, Production by name.
+    $groups = array_values(SuggestSettings::ENV_GROUPS);
+    $sorted = $groups;
+    sort($sorted);
+    $this->assertSame($groups, $sorted);
+  }
+
+  /**
+   * 1.2.0: the app ID can be read from the Popular Searches Endpoint.
+   */
+  public function testAppIdFromUrl(): void {
+    $this->assertSame('8118', SuggestSettings::appIdFromUrl('https://app.searchstax.com/api/v1/8118/popular-search/'));
+    $this->assertNull(SuggestSettings::appIdFromUrl('https://analytics2-us.searchstax.com/'));
   }
 
   /**

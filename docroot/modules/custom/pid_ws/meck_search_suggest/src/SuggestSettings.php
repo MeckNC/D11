@@ -19,7 +19,10 @@ use Drupal\meck_keys\KeyStore;
 class SuggestSettings {
 
   /**
-   * Group title on the Keys and settings page.
+   * Group title on the Keys and settings page before 1.2.0.
+   *
+   * @deprecated 1.2.0: the entries are on one tab per environment
+   *   (ENV_GROUPS).
    */
   public const GROUP = 'Site search (SearchStax)';
 
@@ -35,20 +38,43 @@ class SuggestSettings {
 
   /**
    * Per-env entries: base id => [label, secret].
+   *
+   * 1.2.0: labels as SearchStax shows them (All APIs tabs), in the order
+   * they appear there, so each environment can be filled from one app.
    */
   public const PER_ENV = [
-    'autosuggest_endpoint' => ['SearchStax auto-suggest endpoint', FALSE],
-    'autosuggest_token' => ['SearchStax read-only search token', TRUE],
-    'tracking_key' => ['SearchStax search tracking key', TRUE],
+    'autosuggest_endpoint' => ['Auto-Suggest API', FALSE],
+    'autosuggest_token' => ['Read Only token', TRUE],
     // 1.1.0: the token Drupal indexes with (applied to this environment's
     // Search API server by Config\IndexTokenOverride).
-    'index_token' => ['SearchStax read and write token (indexing)', TRUE],
+    'index_token' => ['Read & Write token', TRUE],
+    'tracking_key' => ['Tracking Key', TRUE],
   ];
 
   /**
    * Environment suffixes and their labels.
    */
   public const ENVS = ['dev' => 'Dev', 'stage' => 'Stage', 'prod' => 'Prod'];
+
+  /**
+   * 1.2.0: one Keys and settings tab per environment, named with its app.
+   * Numbered because the page sorts tabs by name.
+   */
+  public const ENV_GROUPS = [
+    'dev' => 'SearchStax 1: Dev (mecklenburgmeo_dev)',
+    'stage' => 'SearchStax 2: Stage (mecklenburgmeo_stage)',
+    'prod' => 'SearchStax 3: Production (mecklenburgmeo_prod)',
+  ];
+
+  /**
+   * Where each entry is on SearchStax (All APIs tab).
+   */
+  public const WHERE = [
+    'autosuggest_endpoint' => 'Search & Indexing',
+    'autosuggest_token' => 'Search & Indexing > Tokens',
+    'index_token' => 'Search & Indexing > Tokens',
+    'tracking_key' => 'Analytics',
+  ];
 
   public function __construct(
     protected KeyStore $store,
@@ -70,25 +96,32 @@ class SuggestSettings {
    *   Definitions keyed by store id.
    */
   public static function definitions(): array {
-    $group = new TranslatableMarkup('Site search (SearchStax)');
     $help = [
-      'autosuggest_endpoint' => new TranslatableMarkup('From SearchStax "All APIs > Search & Indexing." An https address on searchstax.com that ends in /emsuggest. Leave empty to turn off autosuggest on this environment.'),
-      'autosuggest_token' => new TranslatableMarkup('Optional. A read-only token for the auto-suggest endpoint. Needed when this environment\'s SearchStax server is turned off (for example the Acquia IDE).'),
+      'autosuggest_endpoint' => new TranslatableMarkup('The address that ends in /emsuggest. Leave empty to turn off autosuggest on this environment.'),
+      'autosuggest_token' => new TranslatableMarkup('Optional. A token with the Read role, for the Auto-Suggest endpoint. Needed when this environment\'s SearchStax server is turned off (for example the Acquia IDE).'),
+      'index_token' => new TranslatableMarkup('The token with the Read, Write role. Drupal uses it to index content into SearchStax. A token in the environment\'s secrets.settings.php wins over this one. The Acquia IDE never uses it (its search server is not a SearchStax one).'),
       'tracking_key' => new TranslatableMarkup('Turns on SearchStax search tracking on search results pages for every visitor. Leave empty to keep tracking off on this environment.'),
-      'index_token' => new TranslatableMarkup('The Read & Write token from SearchStax "All APIs > Search & Indexing > Tokens" for this environment\'s app. Drupal uses it to index content into SearchStax. A token in the environment\'s secrets.settings.php wins over this one. The Acquia IDE never uses it (its search server is not a SearchStax one).'),
     ];
     $out = [];
     $weight = 0;
-    foreach (self::PER_ENV as $base => [$label, $secret]) {
-      foreach (self::ENVS as $suffix => $env_label) {
+    // 1.2.0: grouped by environment, then in SearchStax's own order.
+    foreach (self::ENVS as $suffix => $env_label) {
+      $group = new TranslatableMarkup(self::ENV_GROUPS[$suffix]);
+      foreach (self::PER_ENV as $base => [$label, $secret]) {
+        $where = new TranslatableMarkup('SearchStax: All APIs > @where.', ['@where' => self::WHERE[$base]]);
         $definition = [
-          'title' => new TranslatableMarkup('@label (@env)', ['@label' => $label, '@env' => $env_label]),
+          // The label goes in as text, not a placeholder, so "&" in
+          // "Read & Write token" is not escaped.
+          // phpcs:ignore Drupal.Semantics.FunctionT.NotLiteralString
+          'title' => new TranslatableMarkup($label . ' (@env)', ['@env' => $env_label]),
           'description' => str_starts_with($base, 'autosuggest_')
-            ? new TranslatableMarkup('@help Read on @env. Until cutover, stage, local and the Acquia IDE search the production collection, so they read the Prod auto-suggest entries.', [
+            ? new TranslatableMarkup('@where @help Read on @env. Until cutover, stage, local and the Acquia IDE search the production collection, so they read the Prod auto-suggest entries.', [
+              '@where' => $where,
               '@help' => $help[$base],
               '@env' => $env_label,
             ])
-            : new TranslatableMarkup('@help Read on @env only (local and the Acquia IDE read the Dev entries).', [
+            : new TranslatableMarkup('@where @help Read on @env only (local and the Acquia IDE read the Dev entries).', [
+              '@where' => $where,
               '@help' => $help[$base],
               '@env' => $env_label,
             ]),
@@ -102,25 +135,27 @@ class SuggestSettings {
         $out[self::id($base, $suffix)] = $definition;
       }
     }
+    // Popular searches: production's app only, so on the Production tab.
+    $group = new TranslatableMarkup(self::ENV_GROUPS['prod']);
     $out['meck_search_suggest.popular_api_url'] = [
-      'title' => new TranslatableMarkup('SearchStax Popular Search API URL'),
-      'description' => new TranslatableMarkup('An https address on searchstax.com. Shared by all environments. Used for the SearchStax list of Hero search pill suggestions.'),
+      'title' => new TranslatableMarkup('Popular Searches Endpoint'),
+      'description' => new TranslatableMarkup('SearchStax: All APIs > Discovery. Paste the whole address. Shared by all environments. Used for the SearchStax list of Hero search pill suggestions.'),
       'secret' => FALSE,
       'group' => $group,
       'weight' => $weight++,
       'validate' => [self::class, 'validatePopularUrl'],
     ];
     $out['meck_search_suggest.popular_app_id'] = [
-      'title' => new TranslatableMarkup('SearchStax app ID for popular searches'),
-      'description' => new TranslatableMarkup('Digits only. Shared by all environments.'),
+      'title' => new TranslatableMarkup('App ID'),
+      'description' => new TranslatableMarkup('The number in the Popular Searches Endpoint (…/api/v1/<em>8118</em>/popular-search/). Can be left empty when the endpoint above has it. Digits only. Shared by all environments.'),
       'secret' => FALSE,
       'group' => $group,
       'weight' => $weight++,
       'validate' => [self::class, 'validateAppId'],
     ];
     $out['meck_search_suggest.popular_api_key'] = [
-      'title' => new TranslatableMarkup('SearchStax Popular Search API key'),
-      'description' => new TranslatableMarkup('Shared by all environments. The key needs the SearchStax Popular Search permission.'),
+      'title' => new TranslatableMarkup('Discovery API Key'),
+      'description' => new TranslatableMarkup('SearchStax: All APIs > Discovery. Shared by all environments.'),
       'secret' => TRUE,
       'group' => $group,
       'weight' => $weight,
@@ -153,6 +188,13 @@ class SuggestSettings {
       return (string) new TranslatableMarkup('Use an https address on searchstax.com.');
     }
     return NULL;
+  }
+
+  /**
+   * The app ID in a Popular Searches Endpoint (…/api/v1/8118/…), or NULL.
+   */
+  public static function appIdFromUrl(string $url): ?string {
+    return preg_match('#/api/v\d+/(\d{1,20})/#', $url, $m) === 1 ? $m[1] : NULL;
   }
 
   /**
@@ -211,6 +253,10 @@ class SuggestSettings {
     $url = $this->store->get('meck_search_suggest.popular_api_url');
     $app = $this->store->get('meck_search_suggest.popular_app_id');
     $key = $this->store->get('meck_search_suggest.popular_api_key');
+    // 1.2.0: the app ID can come from the endpoint (…/api/v1/8118/…).
+    if (($app === NULL || trim($app) === '') && $url !== NULL) {
+      $app = static::appIdFromUrl($url);
+    }
     if ($url === NULL || $app === NULL || $key === NULL || static::validatePopularUrl($url) !== NULL || static::validateAppId($app) !== NULL) {
       return NULL;
     }
