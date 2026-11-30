@@ -2,13 +2,9 @@ uuid: 22a8c2d9-7907-463e-a48d-62e52d4ec394
 langcode: en
 status: true
 dependencies:
-  module:
-    - collapsiblock
   theme:
     - uswds
-third_party_settings:
-  collapsiblock:
-    collapse_action: 0
+third_party_settings: {  }
 id: uswds_primaryadminactions
 theme: uswds
 region: content

@@ -103,7 +103,7 @@ After a fresh install:
 - Placed custom blocks whose block content does not exist yet show as broken or missing until that content is created.
 - Set the secrets above, then reindex search: `drush search-api:index`.
 
-This was tested on an Acquia Cloud IDE (Acquia MEO) on 2026-11-24. `settings.php` falls back to MEO's `<group>-settings.common.inc` when the classic `<group>-settings.inc` is missing.
+This was tested on an Acquia Cloud IDE (Acquia MEO) on 2026-11-24, and again on 2026-11-30 after the config splits and module removals (the script now leaves out config for split-only modules such as the Meck Historic Property display, imports the search index, facets and search views with Config Ignore off, and the fresh-install blocks no longer name Collapsiblock). `settings.php` falls back to MEO's `<group>-settings.common.inc` when the classic `<group>-settings.inc` is missing.
 
 ## Upgrade notes
 

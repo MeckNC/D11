@@ -1,9 +1,36 @@
 #!/bin/bash
-# Fresh, no-content install of this site (tested on Acquia Cloud IDE, Drupal 11.4.13).
+# Fresh, no-content install of this site (tested on Acquia Cloud IDE, Drupal 11.4.13;
+# updated Nov. 30, 2026 for the config splits and Config Ignore's search entries).
 # WARNING: replaces the current database. Usage: bash scripts/d11-fresh-install.sh
 set -o pipefail
 cd "$(dirname "$0")/../docroot" || exit 1
 SRC=/tmp/cfg-merged; rm -rf $SRC; mkdir $SRC; cp ../config/default/*.yml ../config/fresh-install/*.yml $SRC/
+# Leave out config that needs a module only a site split turns on (the hl and
+# parkandrec splits add meck_property_page and meck_park, so for example the
+# Meck Historic Property display), and config that depends on what is left out.
+# Those sites get it from their own setup steps (scripts/STAGING.md).
+SRC=$SRC php -r '
+require "../vendor/autoload.php";
+$src = getenv("SRC");
+$ext = Symfony\Component\Yaml\Yaml::parseFile("$src/core.extension.yml");
+$on = array_merge(array_keys($ext["module"]), array_keys($ext["theme"] ?? []), ["core"]);
+$gone = [];
+do {
+  $more = FALSE;
+  foreach (glob("$src/*.yml") as $f) {
+    $name = basename($f, ".yml");
+    $d = Symfony\Component\Yaml\Yaml::parseFile($f) ?: [];
+    $missing = array_diff($d["dependencies"]["module"] ?? [], $on);
+    $needs = array_intersect($d["dependencies"]["config"] ?? [], $gone);
+    if ($missing || $needs) {
+      echo "left out: $name (needs " . implode(", ", array_merge($missing, $needs)) . ")\n";
+      unlink($f);
+      $gone[] = $name;
+      $more = TRUE;
+    }
+  }
+} while ($more);
+' || exit 1
 U=$(grep '^uuid:' $SRC/system.site.yml | awk '{print $2}')
 YAML='require "../vendor/autoload.php"; $e = Symfony\Component\Yaml\Yaml::parseFile("../config/default/core.extension.yml");'
 THEMES=$(php -r "$YAML echo implode(',', array_keys(\$e['theme']));")
@@ -17,6 +44,21 @@ drush pm:enable -y $CONTRIB || echo 'pm:enable reported an error; continuing'
 drush entity:delete crop -y; drush entity:delete media -y
 drush config:set jsonapi_extras.settings validate_configuration_integrity 0 -y
 CFG_SOURCE=$SRC drush php:script ../scripts/uuid-sync.php
+# Config Ignore off for the first import too: it keeps search_api.*,
+# searchstax.*, meck_colors.* and others out of imports on running sites, but
+# a new site needs them (facets and search views depend on the index). Config
+# Ignore reads its list from the config being imported, so the merged folder
+# gets an empty list here; the steps below put the real one back. The index
+# stays read-only outside Dev (docroot/sites/settings/global.settings.php), so
+# nothing is written to SearchStax.
+SRC=$SRC php -r '
+require "../vendor/autoload.php";
+$f = getenv("SRC") . "/config_ignore.settings.yml";
+$d = Symfony\Component\Yaml\Yaml::parseFile($f);
+$d["ignored_config_entities"] = [];
+file_put_contents($f, Symfony\Component\Yaml\Yaml::dump($d, 4, 2));
+' || exit 1
+drush php:eval "\Drupal::configFactory()->getEditable('config_ignore.settings')->set('ignored_config_entities', [])->save();"
 drush config:import -y --source=$SRC || exit 5
 # Some referenced_image displays block the partial import; the final full import recreates them.
 for c in $(drush sqlq "SELECT name FROM config WHERE name LIKE 'core.entity_view_display.%.referenced_image'"); do drush config:delete $c -y; done
@@ -26,5 +68,8 @@ CFG_SOURCE=../config/fresh-install drush php:script ../scripts/uuid-sync.php
 drush config:import --partial --source=../config/fresh-install -y; R=$?
 mkdir -p /tmp/ci && cp ../config/default/config_ignore.settings.yml /tmp/ci/ && drush config:import --partial --source=/tmp/ci -y
 [ $R -eq 0 ] || exit 6
-drush config:import -y || exit 7
+# Final full import with Config Ignore on, from the filtered folder (so config
+# for split-only modules stays out) with the real Config Ignore list back.
+cp ../config/default/config_ignore.settings.yml $SRC/
+drush config:import -y --source=$SRC || exit 7
 drush cache:rebuild && echo INSTALL_OK
