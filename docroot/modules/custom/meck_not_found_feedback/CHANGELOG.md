@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.4 – Nov. 30, 2026
+
+- The 404 page's search box shows search suggestions as you type, like the
+  header, menu, hero and results-page search boxes. It uses Search
+  suggest's combobox when that module is installed and connected; without
+  it the box works as before.
+- Tests: version check reads 1.1.4.
+
 ## 1.1.3 – Nov. 23, 2026
 
 The theme-region block no longer previews on every Layout Builder editor page. It still appears on real 404s and when viewing or editing the layout of the site’s 404 page.

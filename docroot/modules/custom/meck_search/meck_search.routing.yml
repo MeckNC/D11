@@ -1,8 +1,9 @@
 meck_search.search:
   path: '/admin/config/search/meck'
   defaults:
-    _controller: '\Drupal\system\Controller\SystemController::overview'
-    link_id: 'meck_search.search'
+    # Lists the child links (Site settings, Listing settings). overview()
+    # showed nothing, because it only lists links that have children.
+    _controller: '\Drupal\system\Controller\SystemController::systemAdminMenuBlockPage'
     _title: 'Mecklenburg search'
   requirements:
     _permission: 'access administration pages'
