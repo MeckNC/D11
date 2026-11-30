@@ -34,15 +34,15 @@ class SuggestSettingsTest extends UnitTestCase {
   public function testDefinitions(): void {
     $defs = SuggestSettings::definitions();
     $expected = [
-      'meck_search_suggest.autosuggest_endpoint_dev' => ['Auto-Suggest endpoint (Dev)', FALSE, 'dev'],
+      'meck_search_suggest.autosuggest_endpoint_dev' => ['Auto-Suggest API (Dev)', FALSE, 'dev'],
       'meck_search_suggest.autosuggest_token_dev' => ['Read Only token (Dev)', TRUE, 'dev'],
       'meck_search_suggest.index_token_dev' => ['Read & Write token (Dev)', TRUE, 'dev'],
       'meck_search_suggest.tracking_key_dev' => ['Tracking Key (Dev)', TRUE, 'dev'],
-      'meck_search_suggest.autosuggest_endpoint_stage' => ['Auto-Suggest endpoint (Stage)', FALSE, 'stage'],
+      'meck_search_suggest.autosuggest_endpoint_stage' => ['Auto-Suggest API (Stage)', FALSE, 'stage'],
       'meck_search_suggest.autosuggest_token_stage' => ['Read Only token (Stage)', TRUE, 'stage'],
       'meck_search_suggest.index_token_stage' => ['Read & Write token (Stage)', TRUE, 'stage'],
       'meck_search_suggest.tracking_key_stage' => ['Tracking Key (Stage)', TRUE, 'stage'],
-      'meck_search_suggest.autosuggest_endpoint_prod' => ['Auto-Suggest endpoint (Prod)', FALSE, 'prod'],
+      'meck_search_suggest.autosuggest_endpoint_prod' => ['Auto-Suggest API (Prod)', FALSE, 'prod'],
       'meck_search_suggest.autosuggest_token_prod' => ['Read Only token (Prod)', TRUE, 'prod'],
       'meck_search_suggest.index_token_prod' => ['Read & Write token (Prod)', TRUE, 'prod'],
       'meck_search_suggest.tracking_key_prod' => ['Tracking Key (Prod)', TRUE, 'prod'],

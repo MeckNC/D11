@@ -43,7 +43,7 @@ class SuggestSettings {
    * they appear there, so each environment can be filled from one app.
    */
   public const PER_ENV = [
-    'autosuggest_endpoint' => ['Auto-Suggest endpoint', FALSE],
+    'autosuggest_endpoint' => ['Auto-Suggest API', FALSE],
     'autosuggest_token' => ['Read Only token', TRUE],
     // 1.1.0: the token Drupal indexes with (applied to this environment's
     // Search API server by Config\IndexTokenOverride).

@@ -8,8 +8,9 @@ Keys and settings, laid out to match SearchStax:
   Dev (mecklenburgmeo_dev)", "2: Stage (mecklenburgmeo_stage)" and "3:
   Production (mecklenburgmeo_prod)". Each can be filled from one app
   without switching.
-- Labels are SearchStax's own, in its order: Auto-Suggest endpoint, Read
-  Only token, Read & Write token (Search & Indexing), Tracking Key
+- Labels are SearchStax's own, in its order: Auto-Suggest API, Read
+  Only token, Read & Write token (Search & Indexing; the Access Rights
+  column), Tracking Key
   (Analytics). Each says which All APIs tab it is on.
 - Popular searches (Production tab): Popular Searches Endpoint, App ID and
   Discovery API Key. The App ID can be left empty when the endpoint has it
