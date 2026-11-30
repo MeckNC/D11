@@ -149,21 +149,11 @@ class RavnurLiveStreamClickSoundTest extends KernelTestBase {
       $this->assertStringNotContainsString('data-rls-muted-hint', $html, $id);
       $this->assertMatchesRegularExpression('/data-rls-src="https:\/\/[^"]+\?autostart=1[^"]*"/', $html, $id);
       $this->assertStringContainsString('rls--click', $html, $id);
-      $live = ($configuration['stream']['kind'] ?? 'live') !== 'media';
-      // 1.4.9: the volume button needs a wide player (full screen on small
-      // screens).
-      $note = 'Live meetings may start muted. Use the player’s volume button (on a small screen, open the player full screen first)';
-      if ($live) {
-        $this->assertStringContainsString($note, $html, $id);
-        $this->assertMatchesRegularExpression('/aria-describedby="(rls-[0-9a-f]+)-live-note"[^>]*>.*id="\1-live-note"/s', $html, $id);
-      }
-      else {
-        $this->assertStringNotContainsString($note, $html, $id);
-        $this->assertStringNotContainsString('-live-note', $html, $id);
-      }
+      // 1.4.10: no muted-meeting note on any card.
+      $this->assertStringNotContainsString('may start muted', $html, $id);
+      $this->assertStringNotContainsString('-live-note', $html, $id);
       if (($configuration['stream']['player'] ?? 'inline') === 'dialog') {
         $this->assertStringContainsString('data-rls-mode="dialog"', $html, $id);
-        $this->assertSame($live ? 2 : 0, substr_count($html, $note), $id);
       }
     }
   }
@@ -280,16 +270,6 @@ class RavnurLiveStreamClickSoundTest extends KernelTestBase {
         $this->assertSame($strip($before), $strip($after), $id);
       }
     }
-  }
-
-  /**
-   * 1.4.8: the note says full screen, and names the past-meetings button.
-   */
-  public function testLiveNoteNamesWatchButton(): void {
-    $renderer = $this->container->get('ravnur_live_stream.renderer');
-    $method = new \ReflectionMethod($renderer, 'liveNoteText');
-    $this->assertSame('Live meetings may start muted. Use the player’s volume button (on a small screen, open the player full screen first), or use “Watch on MeckTV.”', $method->invoke($renderer, ['past_label' => 'Watch on MeckTV'], 'https://watch.mecknc.gov'));
-    $this->assertSame('Live meetings may start muted. Use the player’s volume button (on a small screen, open the player full screen first).', $method->invoke($renderer, ['past_label' => ''], ''));
   }
 
 }

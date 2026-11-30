@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.10 – Nov. 30, 2026
+
+- Removed the muted-meeting note ("Live meetings may start muted…") from
+  the card and the pop-up player: Play starts with sound, and the player
+  is wide enough to show its volume button (1.4.9). The Play button no
+  longer points to the note.
+
 ## 1.4.9 – Nov. 30, 2026
 
 - Ravnur's player shows its volume button only when it is about 620px wide

@@ -133,13 +133,6 @@ props:
       type: boolean
       title: Show the "CC Captions available" text badge on the poster
       default: false
-    live_note:
-      type: boolean
-      title: 'Show the muted-meeting note (live channels and events, 1.4.1)'
-      default: false
-    live_note_text:
-      type: string
-      title: 'The muted-meeting note: where to get sound (1.4.7)'
     player:
       type: string
       title: Where the stream plays
