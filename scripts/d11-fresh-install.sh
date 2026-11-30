@@ -68,5 +68,8 @@ CFG_SOURCE=../config/fresh-install drush php:script ../scripts/uuid-sync.php
 drush config:import --partial --source=../config/fresh-install -y; R=$?
 mkdir -p /tmp/ci && cp ../config/default/config_ignore.settings.yml /tmp/ci/ && drush config:import --partial --source=/tmp/ci -y
 [ $R -eq 0 ] || exit 6
-drush config:import -y || exit 7
+# Final full import with Config Ignore on, from the filtered folder (so config
+# for split-only modules stays out) with the real Config Ignore list back.
+cp ../config/default/config_ignore.settings.yml $SRC/
+drush config:import -y --source=$SRC || exit 7
 drush cache:rebuild && echo INSTALL_OK
