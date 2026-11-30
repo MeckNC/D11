@@ -9,7 +9,7 @@ services:
       - { name: service_collector, tag: meck_hero_search.suggestion_source, call: addSource }
   meck_hero_search.ga4_settings:
     class: Drupal\meck_hero_search\Ga4\Ga4Settings
-    arguments: ['@state', '@request_stack']
+    arguments: ['@state', '@request_stack', '@?meck_keys.store']
   meck_hero_search.ga4_credentials:
     class: Drupal\meck_hero_search\Ga4\Ga4Credentials
     arguments: ['@?meck_keys.store', '@module_handler', '@entity_type.manager']

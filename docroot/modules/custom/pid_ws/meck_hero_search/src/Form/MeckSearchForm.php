@@ -197,9 +197,8 @@ final class MeckSearchForm extends ConfigFormBase {
         '#type' => 'html_tag',
         '#tag' => 'p',
         '#attributes' => ['class' => ['description']],
-        '#value' => $this->t('Fetch now works once Google Analytics is connected: save the Google Analytics key on <a href=":keys">Keys and settings</a> and the property ID on <a href=":ga">Hero search suggestions</a>.', [
+        '#value' => $this->t('Fetch now works once Google Analytics is connected: save the Google Analytics key, and the property ID if it is not mecknc.gov\'s, on <a href=":keys">Keys and settings</a>.', [
           ':keys' => Url::fromRoute('meck_keys.settings')->toString(),
-          ':ga' => Url::fromRoute('meck_hero_search.suggestions')->toString(),
         ]),
       ];
     }

@@ -7,9 +7,8 @@ Meck Search page (Appearance > Meck Search):
 - **Fetch now** under "Suggestions from Google Analytics": gets the top
   searches straight away instead of waiting for the nightly refresh. It
   saves nothing else on the page; tick terms and save as before. Until
-  Google Analytics is connected it is shown greyed out, with links to where
-  the key (Keys and settings) and the property ID (Hero search suggestions)
-  are set, and the section opens when there is nothing to pick.
+  Google Analytics is connected it is shown greyed out, with a link to
+  Keys and settings. The section opens when there is nothing to pick.
 - **This site's public address** under "Search terms from", shown with
   "This site's address only": the host name Google Analytics records for
   the site, for example www.mecknc.gov. Set it where the site is opened on
@@ -17,6 +16,18 @@ Meck Search page (Appearance > Meck Search):
   address the page is open on. Ga4Settings::publicHost() and
   setPublicHost(); siteHost() uses it first, currentHost() is the old
   behavior.
+
+Google Analytics settings in one place:
+
+- The **GA4 property ID** is now on Configuration > Meck Components > Keys
+  and settings (Hero search group), next to the Google Analytics key. Empty
+  means mecknc.gov's property, 307552172. Like the other keys it can be set
+  once per environment in that environment's secrets file
+  (`$settings['meck_keys']['meck_hero_search.ga4_property']`).
+- Hero search suggestions shows the property ID read-only, with a link;
+  **Test connection** uses the saved one. "Save connection" is gone.
+- Update 10006 copies a property ID saved on the old page to Keys and
+  settings, so nothing needs re-entering.
 - Tests: version checks now read 1.7.1 (they still expected 1.6.2).
 
 ## 1.7.0 – Nov. 27, 2026

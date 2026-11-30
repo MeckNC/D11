@@ -106,31 +106,22 @@ final class SuggestionsForm extends FormBase {
         '@last4' => $summary['last4'],
       ]);
     }
+    // 1.7.1: the property ID is set on Keys and settings, with the key.
     $form['ga4']['ga4_property'] = [
-      '#type' => 'textfield',
+      '#type' => 'item',
       '#title' => $this->t('GA4 Property ID'),
-      '#default_value' => $this->ga4Settings->propertyId(),
-      '#size' => 14,
-      '#maxlength' => 12,
-      '#required' => TRUE,
-      '#description' => $this->t('The GA4 property number (Admin > Property details). mecknc.gov: @id.', ['@id' => Ga4Settings::DEFAULT_PROPERTY]),
-      '#attributes' => ['inputmode' => 'numeric', 'autocomplete' => 'off'],
+      '#markup' => $this->t('@id. Change it on <a href=":url">Keys and settings</a>, next to the key.', [
+        '@id' => $this->ga4Settings->propertyId(),
+        ':url' => $keys_href,
+      ]),
     ];
     $form['ga4']['actions'] = ['#type' => 'actions'];
-    $form['ga4']['actions']['save_connection'] = [
-      '#type' => 'submit',
-      '#value' => $this->t('Save connection'),
-      '#submit' => ['::saveConnection'],
-      '#validate' => ['::validateConnection'],
-      '#limit_validation_errors' => [['ga4_property']],
-      '#button_type' => 'primary',
-    ];
     $form['ga4']['actions']['test_connection'] = [
       '#type' => 'submit',
       '#value' => $this->t('Test connection'),
       '#submit' => ['::testConnection'],
       '#validate' => ['::validateConnection'],
-      '#limit_validation_errors' => [['ga4_property']],
+      '#limit_validation_errors' => [],
     ];
 
     $days = $this->ga4Settings->rangeDays();
@@ -338,30 +329,22 @@ final class SuggestionsForm extends FormBase {
   }
 
   /**
-   * Checks the property ID (and, for a test, that a key is saved).
+   * Checks that a key is saved and the property ID is usable.
    */
   public function validateConnection(array &$form, FormStateInterface $form_state): void {
-    if (!$this->credentials->has() && ($form_state->getTriggeringElement()['#submit'][0] ?? '') === '::testConnection') {
+    if (!$this->credentials->has()) {
       $form_state->setErrorByName('ga4_property', $this->t('No key is saved. Enter it on Configuration > Meck Components > Keys and settings first.'));
     }
-    if (!Ga4Settings::validProperty((string) $form_state->getValue('ga4_property'))) {
-      $form_state->setErrorByName('ga4_property', $this->t('GA4 Property ID: use the property number, 6 to 12 digits (for example @id).', ['@id' => Ga4Settings::DEFAULT_PROPERTY]));
+    if (!Ga4Settings::validProperty($this->ga4Settings->propertyId())) {
+      $form_state->setErrorByName('ga4_property', $this->t('GA4 Property ID: set the property number (6 to 12 digits) on Keys and settings.'));
     }
-  }
-
-  /**
-   * Saves the property ID (the key is saved on Keys and settings).
-   */
-  public function saveConnection(array &$form, FormStateInterface $form_state): void {
-    $this->ga4Settings->setPropertyId((string) $form_state->getValue('ga4_property'));
-    $this->messenger()->addStatus($this->t('Property ID @p saved.', ['@p' => $this->ga4Settings->propertyId()]));
   }
 
   /**
    * Runs a one-row report with the saved key.
    */
   public function testConnection(array &$form, FormStateInterface $form_state): void {
-    $property = trim((string) $form_state->getValue('ga4_property'));
+    $property = $this->ga4Settings->propertyId();
     try {
       $key = $this->credentials->get();
       if ($key === NULL) {
