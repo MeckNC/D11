@@ -44,12 +44,20 @@ drush pm:enable -y $CONTRIB || echo 'pm:enable reported an error; continuing'
 drush entity:delete crop -y; drush entity:delete media -y
 drush config:set jsonapi_extras.settings validate_configuration_integrity 0 -y
 CFG_SOURCE=$SRC drush php:script ../scripts/uuid-sync.php
-# Config Ignore paused for the first import too: it keeps search_api.*,
+# Config Ignore off for the first import too: it keeps search_api.*,
 # searchstax.*, meck_colors.* and others out of imports on running sites, but
-# a new site needs them (facets and search views depend on the index). The
-# import brings config_ignore.settings back. The index stays read-only outside
-# Dev (docroot/sites/settings/global.settings.php), so nothing is written to
-# SearchStax.
+# a new site needs them (facets and search views depend on the index). Config
+# Ignore reads its list from the config being imported, so the merged folder
+# gets an empty list here; the steps below put the real one back. The index
+# stays read-only outside Dev (docroot/sites/settings/global.settings.php), so
+# nothing is written to SearchStax.
+SRC=$SRC php -r '
+require "../vendor/autoload.php";
+$f = getenv("SRC") . "/config_ignore.settings.yml";
+$d = Symfony\Component\Yaml\Yaml::parseFile($f);
+$d["ignored_config_entities"] = [];
+file_put_contents($f, Symfony\Component\Yaml\Yaml::dump($d, 4, 2));
+' || exit 1
 drush php:eval "\Drupal::configFactory()->getEditable('config_ignore.settings')->set('ignored_config_entities', [])->save();"
 drush config:import -y --source=$SRC || exit 5
 # Some referenced_image displays block the partial import; the final full import recreates them.
