@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 – Nov. 30, 2026
+
+- Keys and settings: each key sits in its own rounded box, and "Not set."
+  is shown in red with a red bar beside it, so missing keys stand out.
+
 ## 1.2.0 (Nov 26, 2026)
 - Keys and settings page: one tab per component (vertical tabs) instead of a long list of open sections. Field names and saved values are unchanged.
 

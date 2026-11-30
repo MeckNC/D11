@@ -55,6 +55,7 @@ final class KeysSettingsForm extends FormBase {
    */
   public function buildForm(array $form, FormStateInterface $form_state): array {
     $form['#attributes']['autocomplete'] = 'off';
+    $form['#attached']['library'][] = 'meck_keys/keys_form';
     $form['intro'] = [
       '#type' => 'html_tag',
       '#tag' => 'p',
@@ -97,7 +98,7 @@ final class KeysSettingsForm extends FormBase {
         ? ($status['updated'] !== NULL
           ? $this->t('<strong>Set</strong> (saved @date).', ['@date' => $this->dateFormatter->format($status['updated'], 'medium')])
           : $this->t('<strong>Set</strong>.'))
-        : $this->t('<strong>Not set.</strong>'));
+        : $this->t('<strong class="meck-keys-not-set">Not set.</strong>'));
       $element['status'] = [
         '#type' => 'html_tag',
         '#tag' => 'p',

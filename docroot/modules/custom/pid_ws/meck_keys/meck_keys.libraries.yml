@@ -1,0 +1,5 @@
+keys_form:
+  version: 1.2.1
+  css:
+    theme:
+      css/meck-keys.css: {}
