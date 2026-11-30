@@ -93,6 +93,17 @@ class Env {
   }
 
   /**
+   * TRUE on the Acquia Cloud IDE (1.2.1).
+   *
+   * The IDE searches the production collection read-only through the stage
+   * server's config (global.settings.php), so it needs the Prod token.
+   */
+  public function isIde(): bool {
+    $class = self::DETECTOR;
+    return class_exists($class) && method_exists($class, 'isAhIdeEnv') && (bool) $class::isAhIdeEnv();
+  }
+
+  /**
    * The store id suffix for this environment (dev, stage or prod).
    */
   public function suffix(): string {

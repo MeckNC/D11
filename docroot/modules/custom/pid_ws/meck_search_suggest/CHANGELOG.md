@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.1 – Nov. 30, 2026
+
+- The Acquia Cloud IDE searches the live production collection
+  (mecklenburgmeo_prod) read-only, so search results list the live site's
+  pages. global.settings.php points the stage server's config at
+  production on the IDE and forces the index read-only; IndexTokenOverride
+  gives it the "Read & Write token (Prod)" from Keys and settings. Nothing
+  is indexed, deleted or cleared from the IDE. Env::isIde().
+
 ## 1.2.0 – Nov. 30, 2026
 
 Keys and settings, laid out to match SearchStax:

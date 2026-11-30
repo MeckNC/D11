@@ -36,6 +36,11 @@ final class IndexTokenOverride implements ConfigFactoryOverrideInterface {
    */
   protected string|null|false $token = FALSE;
 
+  /**
+   * The server the Cloud IDE searches with (pointed at production).
+   */
+  public const IDE_SERVER = 'searchstax_studio_stage_server';
+
   public function __construct(
     protected KeyValueFactoryInterface $keyValueFactory,
     protected Env $env,
@@ -45,6 +50,11 @@ final class IndexTokenOverride implements ConfigFactoryOverrideInterface {
    * The overridden configuration name, or NULL off SearchStax.
    */
   public function name(): ?string {
+    // 1.2.1: the Cloud IDE reads production through the stage server's
+    // config, read-only (global.settings.php).
+    if ($this->env->isIde()) {
+      return 'search_api.server.' . self::IDE_SERVER;
+    }
     $server = $this->env->serverId();
     return str_starts_with($server, 'searchstax_') ? 'search_api.server.' . $server : NULL;
   }
@@ -55,7 +65,7 @@ final class IndexTokenOverride implements ConfigFactoryOverrideInterface {
   protected function token(): ?string {
     if ($this->token === FALSE) {
       try {
-        $id = SuggestSettings::id('index_token', $this->env->suffix());
+        $id = SuggestSettings::id('index_token', $this->env->isIde() ? 'prod' : $this->env->suffix());
         $environment = Settings::get(KeyStore::SETTINGS_KEY, []);
         $value = is_array($environment) && is_string($environment[$id] ?? NULL) && trim($environment[$id]) !== ''
           ? $environment[$id]
@@ -89,7 +99,7 @@ final class IndexTokenOverride implements ConfigFactoryOverrideInterface {
    * {@inheritdoc}
    */
   public function getCacheSuffix() {
-    return 'meck_search_suggest_index_' . $this->env->suffix();
+    return 'meck_search_suggest_index_' . ($this->env->isIde() ? 'ide' : $this->env->suffix());
   }
 
   /**
