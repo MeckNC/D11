@@ -72,6 +72,24 @@ table.mpf-table th.is-sorted { background: #e6e8f2; }
 .mpf-context { margin: .875rem 0 0; padding: .75rem 1rem; border: 1px solid #dedfe4; border-left: 6px solid #003ecc; border-radius: 6px; background: #f9f9fc; }
 .mpf-context p { margin: 0; }
 .mpf-context__links { margin-top: .375rem !important; }
+/* "Page feedback" column on the Content page (1.3.0). The fill color is a
+   palette variable set inline (green: County 2027 Green, 4.6:1 on the track;
+   red: County 2020 Poppy Red adjusted, 3.6:1); the text says the same in words. */
+.mpf-col { display: flex; align-items: center; gap: .5rem; min-width: 10rem; }
+a.mpf-col { text-decoration: none; }
+a.mpf-col .mpf-col__label { text-decoration: underline; text-underline-offset: 2px; }
+a.mpf-col:hover .mpf-col__label { text-decoration-thickness: 2px; }
+a.mpf-col:focus-visible { outline: 3px solid #003ecc; outline-offset: 2px; border-radius: 4px; }
+.mpf-col__bar { flex: none; width: 5rem; height: 10px; background: #e4e5ea; border-radius: 5px; overflow: hidden; }
+.mpf-col__bar > span { display: block; height: 100%; }
+.mpf-col__text { font-size: .875rem; line-height: 1.3; }
+.mpf-col__label { font-weight: 600; white-space: nowrap; }
+.mpf-col__n { display: block; font-size: .8rem; color: var(--meck-block-muted, #5d594d); white-space: nowrap; }
+.mpf-col--none { font-size: .875rem; color: var(--meck-block-muted, #5d594d); }
+@media (forced-colors: active) {
+  .mpf-col__bar { border: 1px solid CanvasText; }
+  .mpf-col__bar > span { forced-color-adjust: none; background-color: Highlight !important; }
+}
 @media (forced-colors: active) {
   .mpf-sort__ico--ascending, .mpf-sort__ico--descending { forced-color-adjust: auto; }
 }

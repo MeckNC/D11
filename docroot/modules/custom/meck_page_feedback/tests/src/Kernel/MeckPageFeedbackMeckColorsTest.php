@@ -48,7 +48,7 @@ class MeckPageFeedbackMeckColorsTest extends KernelTestBase {
     $this->assertSame('#211746', strtolower((string) ComponentColors::palette()->hex('county_2020/purple')));
     $path = \Drupal::service('extension.list.module')->getPath('meck_page_feedback');
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('meck_page_feedback');
-    $this->assertSame('1.2.3', $info['version']);
+    $this->assertSame('1.3.0', $info['version']);
     $this->assertContains('meck_colors:meck_colors (>=1.0.2)', $info['dependencies']);
     $this->assertContains('meck_component_base:meck_component_base (>=1.5.1)', $info['dependencies']);
     foreach (glob($path . '/config/install/*.yml') ?: [] as $file) {

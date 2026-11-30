@@ -7,6 +7,8 @@
 
 declare(strict_types=1);
 
+use Drupal\meck_page_feedback\ContentViewColumn;
+
 /**
  * Implements hook_schema().
  *
@@ -90,6 +92,7 @@ function meck_page_feedback_schema(): array {
  */
 function meck_page_feedback_install(): void {
   \Drupal::state()->set('meck_page_feedback.installed', \Drupal::time()->getRequestTime());
+  ContentViewColumn::add();
 }
 
 /**
@@ -149,4 +152,14 @@ function meck_page_feedback_update_10104(): string {
     return (string) t('Installed MeckNC Colors (meck_colors).');
   }
   return (string) t('MeckNC Colors was already enabled.');
+}
+
+/**
+ * Add the "Page feedback" column to the Content page (admin/content).
+ *
+ * A green or red bar for each page's helpful or not-helpful share, shown
+ * only to users with "View page feedback". Runs again without changes.
+ */
+function meck_page_feedback_update_10105(): string {
+  return ContentViewColumn::add();
 }

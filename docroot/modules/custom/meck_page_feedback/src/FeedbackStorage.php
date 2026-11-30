@@ -462,6 +462,39 @@ class FeedbackStorage {
   }
 
   /**
+   * Responses and Yes answers for several nodes at once (any date).
+   *
+   * Used by the "Page feedback" column on the Content page: one query for
+   * every row on the page of results.
+   *
+   * @param int[] $nids
+   *   Node IDs.
+   *
+   * @return array<int, array{responses: int, yes: int}>
+   *   Keyed by node ID; nodes without responses are left out.
+   */
+  public function nodeStats(array $nids): array {
+    $nids = array_values(array_unique(array_filter(array_map('intval', $nids))));
+    if (!$nids) {
+      return [];
+    }
+    $out = [];
+    foreach (array_chunk($nids, 500) as $chunk) {
+      $q = $this->database->select(static::TABLE, 'f')
+        ->fields('f', ['entity_id'])
+        ->condition('entity_type', 'node')
+        ->condition('entity_id', $chunk, 'IN')
+        ->groupBy('f.entity_id');
+      $q->addExpression('COUNT(*)', 'responses');
+      $q->addExpression('SUM(f.helpful)', 'yes');
+      foreach ($q->execute() as $r) {
+        $out[(int) $r->entity_id] = ['responses' => (int) $r->responses, 'yes' => (int) $r->yes];
+      }
+    }
+    return $out;
+  }
+
+  /**
    * First and last response times for a node.
    *
    * @return array{first: int, last: int}
