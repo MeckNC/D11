@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.76
+
+- Media pickers fill their window. USWDS caps `.usa-form` at 20rem, which
+  squeezed the media library's filters and asset grid into one narrow
+  column. Applies to every picker: Acquia DAM and core media, images and
+  documents (global library 1.0.47).
+
 ## 1.0.75
 
 - Header search: the search suggestions show in full on desktop. The
