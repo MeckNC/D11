@@ -99,7 +99,7 @@ class SuggestSettings {
     $help = [
       'autosuggest_endpoint' => new TranslatableMarkup('The address that ends in /emsuggest. Leave empty to turn off autosuggest on this environment.'),
       'autosuggest_token' => new TranslatableMarkup('Optional. A token with the Read role, for the Auto-Suggest endpoint. Needed when this environment\'s SearchStax server is turned off (for example the Acquia IDE).'),
-      'index_token' => new TranslatableMarkup('The token with the Read, Write role. Drupal uses it to index content into SearchStax. A token in the environment\'s secrets.settings.php wins over this one. The Acquia IDE never uses it (its search server is not a SearchStax one).'),
+      'index_token' => new TranslatableMarkup('The token with the Read, Write role. Drupal uses it to index content into SearchStax. A token in the environment\'s secrets.settings.php wins over this one. The Acquia IDE uses the Prod token to search the live collection read-only, and never indexes with it.'),
       'tracking_key' => new TranslatableMarkup('Turns on SearchStax search tracking on search results pages for every visitor. Leave empty to keep tracking off on this environment.'),
     ];
     $out = [];

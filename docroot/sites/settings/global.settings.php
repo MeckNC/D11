@@ -148,6 +148,27 @@ if (is_string($env)) {
       $config["search_api.server.$server_name"]['status'] = FALSE;
     }
   }
+
+  // The Acquia Cloud IDE has no search server of its own. It searches the
+  // live production SearchStax collection (mecklenburgmeo_prod, App ID
+  // 8118) READ-ONLY, so results list the live site's pages with their live
+  // links. The index is forced read-only, so the IDE never indexes, deletes
+  // or clears anything there. The stage server's config is reused and
+  // pointed at production for the request; nothing is saved or exported.
+  // The token comes from Keys and settings, "Read & Write token (Prod)"
+  // (meck_search_suggest's IndexTokenOverride); without it, search shows
+  // its usual error.
+  if (Environment::isAhIdeEnv()) {
+    $meck_ide_server = 'searchstax_studio_stage_server';
+    $config["search_api.server.$meck_ide_server"]['status'] = TRUE;
+    $config["search_api.server.$meck_ide_server"]['backend_config']['connector_config']['host'] = 'searchcloud-17-us-east-1.searchstax.com';
+    $config["search_api.server.$meck_ide_server"]['backend_config']['connector_config']['core'] = 'mecklenburgmeoprod-8118';
+    $config["search_api.server.$meck_ide_server"]['backend_config']['connector_config']['update_endpoint'] = 'https://searchcloud-17-us-east-1.searchstax.com/29847/mecklenburgmeoprod-8118/update';
+    foreach ($search_index_list as $index_name) {
+      $config["search_api.index.$index_name"]['server'] = $meck_ide_server;
+      $config["search_api.index.$index_name"]['read_only'] = TRUE;
+    }
+  }
 }
 
 /**
