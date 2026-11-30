@@ -86,6 +86,10 @@
   max-width: none;
   object-fit: cover;
 }
+/* 1.7.1: wins over the theme's ".layout-content img { height: auto; }",
+   which let the 4:3 thumbnail keep its own height and show YouTube's black
+   letterbox bar along the top. */
+.ryg .ryg__thumb, .ryg .ryg__placeholder { height: 100%; }
 .ryg__placeholder {
   display: flex;
   align-items: center;

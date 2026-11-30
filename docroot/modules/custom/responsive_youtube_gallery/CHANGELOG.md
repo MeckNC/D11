@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.1 – Nov. 30, 2026
+
+- Thumbnails fill their 16:9 box again, without YouTube's black bar along
+  the top. The theme's `.layout-content img { height: auto; }` was beating
+  the gallery's `height: 100%`, so the 4:3 thumbnail kept its own height.
+- Tests: version check reads 1.7.1.
+
 ## 1.7.0 – Nov. 26, 2026
 
 - The YouTube Data API key is now entered on **Configuration > Meck Components > Keys and settings** (`/admin/config/meck-components/keys`, group "YouTube gallery"), with the other component keys. New dependency: meck_keys 1.1.0.
