@@ -1,4 +1,0 @@
-administer trash lookup:
-  title: 'Administer trash and recycling day lookup'
-  description: 'Set the pickup day data service. The lookup URL is fetched by the server.'
-  restrict access: true

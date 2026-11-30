@@ -1,5 +1,0 @@
-trash_lookup.settings:
-  title: 'Trash and recycling day lookup'
-  description: 'Connect the pickup day data service, or keep demo mode.'
-  parent: system.admin_config_services
-  route_name: trash_lookup.settings
