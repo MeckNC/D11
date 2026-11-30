@@ -1,4 +1,4 @@
-# Page Feedback (Mecklenburg) — `meck_page_feedback` 1.1.3
+# Page Feedback (Mecklenburg) — `meck_page_feedback` 1.3.0
 
 A “Was this page helpful?” widget for mecknc.gov. People choose **Yes** or **No**. After **Yes**, they can leave an optional “Anything we could improve?” comment or skip. After **No**, they can pick reasons and write a short comment (500 characters at most). Before a comment is saved, personal information in it (emails, phone numbers, SSNs and ID or account numbers, including spelled-out emails) is replaced with “[personal info removed]”.
 
@@ -8,6 +8,7 @@ What the module includes:
 - **Report:** Reports → Page feedback report (`/admin/reports/page-feedback`).
 - **Node tab:** a **Page feedback** tab on every node, with a badge such as “72% helpful” or “No feedback”.
 - **CSV export:** individual responses, and (1.1.0) a per-page summary.
+- **Content page column (1.3.0):** a **Page feedback** bar on Content (`/admin/content`).
 
 ## Report (1.1.0)
 
@@ -20,6 +21,32 @@ What the module includes:
 - **Retention purge.**
 
 Responses go in the module’s own table, `meck_page_feedback`. It does **not** store names, emails, IP addresses or user IDs. It adds no entity, media or content types.
+
+## Content page column (1.3.0)
+
+Content (`/admin/content`) gets a **Page feedback** column after **Updated**,
+for users with **View page feedback** (others don't see it):
+- **Green bar** when at least half of a page's answers are Yes. Its length is
+  the helpful share, so 80% helpful fills 80% of the bar.
+- **Red bar** when most answers are No. Its length is the not-helpful share,
+  so 30% helpful shows a red bar at 70% not helpful.
+- Beside the bar, the same in words ("80% helpful", "70% not helpful") and
+  the number of responses, so color is never the only cue. Pages without
+  answers say "No feedback".
+- Each bar links to the page's **Page feedback** tab.
+- The column heading sorts by helpful %, least helpful first on the first
+  click; pages without answers stay last.
+
+Colors are MeckNC Colors palette variables: County 2027 Green
+(`county_2027/green`) and County 2020 Poppy Red adjusted
+(`county_2020/poppy_red_adjusted`).
+
+The column is the Views field **Page feedback** (`meck_page_feedback_bar`,
+on content), so it can be added to other content views too. Update
+`meck_page_feedback_update_10105` (and installing the module) adds it to
+each site's Content view, after **Updated**; running it again changes
+nothing. Uninstalling the module takes it off again first, so the Content
+view stays enabled.
 
 ## Install
 

@@ -11,6 +11,7 @@ use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Url;
+use Drupal\meck_page_feedback\ContentViewColumn;
 use Drupal\meck_page_feedback\FeedbackStorage;
 use Drupal\node\NodeInterface;
 
@@ -238,4 +239,34 @@ function meck_page_feedback_mail(string $key, array &$message, array $params): v
   $lines[] = t('Turn this email off on the Page feedback settings page.');
   // The digest holds counts and paths only, never comment text.
   $message['body'] = array_map('strval', $lines);
+}
+
+/**
+ * Implements hook_module_preuninstall().
+ *
+ * Takes the Page feedback column off the Content page before this module
+ * goes, so Views does not disable the Content view.
+ */
+function meck_page_feedback_module_preuninstall(string $module): void {
+  if ($module === 'meck_page_feedback') {
+    ContentViewColumn::remove();
+  }
+}
+
+/**
+ * Implements hook_views_data_alter().
+ *
+ * Adds a "Page feedback" field to content views (used as a column on the
+ * Content page): a green or red bar for the page's helpful or not-helpful
+ * share of "Was this page helpful?" answers.
+ */
+function meck_page_feedback_views_data_alter(array &$data): void {
+  $data['node_field_data']['meck_page_feedback'] = [
+    'title' => t('Page feedback'),
+    'help' => t('A bar for the page\'s share of helpful (green) or not helpful (red) "Was this page helpful?" answers, linked to its Page feedback tab. Only shown to users who can view page feedback.'),
+    'field' => [
+      'id' => 'meck_page_feedback_bar',
+      'click sortable' => TRUE,
+    ],
+  ];
 }

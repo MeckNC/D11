@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.3.0 – Nov. 30, 2026
+
+Page feedback on the Content page.
+
+- New **Page feedback** column on Content (`/admin/content`), after Updated,
+  for users with "View page feedback": a green bar for the helpful share when
+  at least half the answers are Yes, or a red bar for the not-helpful share
+  when most are No. The longer the bar, the closer to 100%. Text beside it
+  says the same with the number of responses; "No feedback" when there are
+  none. Each bar links to the page's Page feedback tab. Sortable by helpful %
+  (pages without answers last).
+- Views field "Page feedback" (`meck_page_feedback_bar`) on content, so other
+  content views can use it. One query per page of results
+  (`FeedbackStorage::nodeStats()`).
+- Colors from MeckNC Colors: County 2027 Green and County 2020 Poppy Red
+  adjusted (palette variables).
+- Update `meck_page_feedback_update_10105` adds the column to each site's
+  Content view (the deploy runs `drush updb`; no config import needed). The
+  module's install does the same; uninstalling takes it off first so the
+  Content view is not disabled.
+- Install: replace the module folder, then `drush updb -y` and `drush cr`.
+
 ## 1.2.3 – Nov. 23, 2026
 
 - Show the “Was this page helpful?” widget only to anonymous users.
