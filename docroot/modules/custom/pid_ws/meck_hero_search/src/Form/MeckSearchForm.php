@@ -173,10 +173,40 @@ final class MeckSearchForm extends ConfigFormBase {
       ],
       '#options' => $options,
       '#empty' => $top === []
-        ? $this->t('No Google Analytics search data on this site yet. It is fetched every night once the Google Analytics key is saved.')
+        ? $this->t('No Google Analytics search data on this site yet. Use Fetch now once Google Analytics is connected, or wait for the nightly refresh.')
         : $this->t('Every current top search is already a capsule.'),
       '#js_select' => FALSE,
     ];
+    // 1.7.1: fetch the top searches now instead of waiting for the night.
+    // Nothing else on the page is saved; ticked capsules still need Save.
+    $connected = $this->ga4Refresh->isConnected();
+    $form['suggestions']['fetch'] = [
+      '#type' => 'actions',
+      'fetch_now' => [
+        '#type' => 'submit',
+        '#value' => $this->t('Fetch now'),
+        '#name' => 'fetch_now',
+        '#submit' => ['::fetchNow'],
+        '#limit_validation_errors' => [],
+        '#disabled' => !$connected,
+        '#button_type' => 'secondary',
+      ],
+    ];
+    if (!$connected) {
+      $form['suggestions']['fetch']['note'] = [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#attributes' => ['class' => ['description']],
+        '#value' => $this->t('Fetch now works once Google Analytics is connected: save the Google Analytics key on <a href=":keys">Keys and settings</a> and the property ID on <a href=":ga">Hero search suggestions</a>.', [
+          ':keys' => Url::fromRoute('meck_keys.settings')->toString(),
+          ':ga' => Url::fromRoute('meck_hero_search.suggestions')->toString(),
+        ]),
+      ];
+    }
+    // Open the section when there is nothing to pick yet, so Fetch now shows.
+    if ($top === []) {
+      $form['suggestions']['#open'] = TRUE;
+    }
     $form['suggestions']['add_note'] = [
       '#type' => 'html_tag',
       '#tag' => 'p',
@@ -201,6 +231,21 @@ final class MeckSearchForm extends ConfigFormBase {
       ],
       '#default_value' => $this->ga4Settings->scope(),
       '#description' => $this->scopeNote(),
+    ];
+    // 1.7.1: the address Google Analytics knows this site by, when it is
+    // opened on another one (the Cloud IDE, Stage, before the domain moves).
+    $current = $this->ga4Settings->currentHost();
+    $form['scope']['public_host'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t("This site's public address"),
+      '#default_value' => $this->ga4Settings->publicHost(),
+      '#placeholder' => 'www.mecknc.gov',
+      '#size' => 40,
+      '#maxlength' => 253,
+      '#description' => $current !== ''
+        ? $this->t('The host name visitors use, as Google Analytics records it, for example www.mecknc.gov or parks.mecknc.gov. Leave empty to use the address this page is open on (@current).', ['@current' => $current])
+        : $this->t('The host name visitors use, as Google Analytics records it, for example www.mecknc.gov or parks.mecknc.gov. Leave empty to use the address this page is open on.'),
+      '#states' => ['visible' => [':input[name="scope"]' => ['value' => 'site']]],
     ];
     $form['scope']['hosts'] = [
       '#type' => 'textarea',
@@ -324,6 +369,10 @@ final class MeckSearchForm extends ConfigFormBase {
         $form_state->setErrorByName('pills', $message);
       }
     }
+    $public = trim((string) $form_state->getValue('public_host'));
+    if ($public !== '' && Ga4Settings::cleanHosts($public) === []) {
+      $form_state->setErrorByName('public_host', $this->t("This site's public address: use a host name only, for example www.mecknc.gov."));
+    }
     $typed = trim((string) $form_state->getValue('hosts'));
     $hosts = Ga4Settings::cleanHosts($typed);
     if ($form_state->getValue('scope') === 'list' && $hosts === []) {
@@ -332,6 +381,27 @@ final class MeckSearchForm extends ConfigFormBase {
     $lines = array_filter(array_map('trim', preg_split('/[\s,]+/', $typed)));
     if (count($lines) > count($hosts) && count($lines) <= Ga4Settings::MAX_HOSTS) {
       $form_state->setErrorByName('hosts', $this->t('These addresses: use host names only, for example parks.mecknc.gov.'));
+    }
+  }
+
+  /**
+   * Fetch now: re-ranks the Google Analytics top searches straight away.
+   *
+   * Uses the saved "Search terms from" addresses and the nightly range. The
+   * capsules and other fields on the page are not saved.
+   */
+  public function fetchNow(array &$form, FormStateInterface $form_state): void {
+    if (!$this->ga4Refresh->isConnected()) {
+      $this->messenger()->addError($this->t('Google Analytics is not connected on this site, so nothing was fetched.'));
+      return;
+    }
+    $days = $this->ga4Settings->rangeDays();
+    $result = $this->ga4Refresh->run($days, 'manual');
+    if ($result['ok']) {
+      $this->messenger()->addStatus($this->t('Fetched: @n top searches for the last @days days. Tick the ones to add as capsules, then save.', ['@n' => $result['terms'], '@days' => $days]));
+    }
+    else {
+      $this->messenger()->addError($this->t('Nothing was fetched: @m', ['@m' => $result['message']]));
     }
   }
 
@@ -346,9 +416,10 @@ final class MeckSearchForm extends ConfigFormBase {
     ]);
     $this->config(SitePills::CONFIG)->setData($data)->save();
 
-    $before = [$this->ga4Settings->scope(), $this->ga4Settings->hostList()];
+    $before = [$this->ga4Settings->scope(), $this->ga4Settings->hostList(), $this->ga4Settings->publicHost()];
     $this->ga4Settings->setScope((string) $form_state->getValue('scope'), Ga4Settings::cleanHosts((string) $form_state->getValue('hosts')));
-    $changed = $before !== [$this->ga4Settings->scope(), $this->ga4Settings->hostList()];
+    $this->ga4Settings->setPublicHost((string) $form_state->getValue('public_host'));
+    $changed = $before !== [$this->ga4Settings->scope(), $this->ga4Settings->hostList(), $this->ga4Settings->publicHost()];
 
     if ($form_state->getValue('refresh')) {
       $days = $this->ga4Settings->rangeDays();

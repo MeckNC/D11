@@ -211,12 +211,30 @@ final class Ga4Settings {
   }
 
   /**
-   * This site's address: the current request's, else the last one seen.
+   * This site's public address (1.7.1), for example www.mecknc.gov.
    *
-   * Cron run from drush without --uri has no real host ("default"), so the
-   * last real address seen on a web request is remembered and used then.
+   * The address visitors use and Google Analytics records. Set it where the
+   * site is opened on another address (the Cloud IDE, Stage's Acquia address
+   * or before the domain moves); empty means the address the site is on.
    */
-  public function siteHost(): string {
+  public function publicHost(): string {
+    $host = (string) ($this->get()['public_host'] ?? '');
+    return self::validHost($host) ? $host : '';
+  }
+
+  /**
+   * Saves the public address; anything not a host name clears it.
+   */
+  public function setPublicHost(string $host): void {
+    $clean = self::cleanHosts($host);
+    $this->put('public_host', $clean[0] ?? '');
+  }
+
+  /**
+   * The address the site is opened on: the current request's, else the last
+   * one seen (cron from drush without --uri has no real host, "default").
+   */
+  public function currentHost(): string {
     $request = $this->requestStack?->getCurrentRequest();
     $host = $request ? strtolower($request->getHost()) : '';
     if (self::validHost($host)) {
@@ -227,6 +245,15 @@ final class Ga4Settings {
     }
     $saved = (string) ($this->get()['site_host'] ?? '');
     return self::validHost($saved) ? $saved : '';
+  }
+
+  /**
+   * This site's address: the public address when set (1.7.1), else the
+   * address the site is opened on (currentHost()).
+   */
+  public function siteHost(): string {
+    $public = $this->publicHost();
+    return $public !== '' ? $public : $this->currentHost();
   }
 
   /**

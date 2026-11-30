@@ -87,7 +87,7 @@ class DamPickerDefaultTest extends KernelTestBase {
    */
   public function testVersion(): void {
     $info = \Drupal::service('info_parser')->parse(dirname(__DIR__, 3) . '/meck_hero_search.info.yml');
-    $this->assertSame('1.6.2', $info['version']);
+    $this->assertSame('1.7.1', $info['version']);
     $this->assertContains('meck_component_base:meck_component_base (>=1.5.7)', $info['dependencies']);
   }
 
