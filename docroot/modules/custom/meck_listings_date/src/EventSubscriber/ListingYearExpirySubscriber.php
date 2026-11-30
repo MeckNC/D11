@@ -40,7 +40,7 @@ final class ListingYearExpirySubscriber implements EventSubscriberInterface {
     foreach (['max-age', 's-maxage'] as $directive) {
       $age = $response->headers->getCacheControlDirective($directive);
       if ($age !== NULL && (int) $age > $remaining) {
-        $response->headers->addCacheControlDirective($directive, $remaining);
+        $response->headers->addCacheControlDirective($directive, (string) $remaining);
       }
     }
   }
