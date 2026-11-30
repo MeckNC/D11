@@ -1,0 +1,9 @@
+# Acquia DAM's settings, next to Keys and settings (Configuration > Meck
+# Components). Acquia DAM's own link stays under Configuration > Media.
+meck_dam.acquia_dam_config:
+  title: 'Acquia DAM'
+  description: 'Acquia DAM connection, single site authentication, metadata and image styles.'
+  route_name: acquia_dam.config
+  menu_name: admin
+  parent: meck_keys.admin_meck_components
+  weight: 10
