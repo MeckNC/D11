@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\meck_hero_search\Ga4;
 
 use Drupal\Core\State\StateInterface;
+use Drupal\meck_keys\KeyStore;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
@@ -35,9 +36,15 @@ final class Ga4Settings {
    */
   public const MAX_HOSTS = 20;
 
+  /**
+   * The property ID's id on Keys and settings (1.7.1).
+   */
+  public const PROPERTY_STORE_ID = 'meck_hero_search.ga4_property';
+
   public function __construct(
     protected StateInterface $state,
     protected ?RequestStack $requestStack = NULL,
+    protected ?KeyStore $keyStore = NULL,
   ) {}
 
   /**
@@ -75,6 +82,11 @@ final class Ga4Settings {
    * The GA4 property ID.
    */
   public function propertyId(): string {
+    // 1.7.1: Keys and settings (or the environment's secrets file) first.
+    $stored = trim((string) $this->keyStore?->get(self::PROPERTY_STORE_ID));
+    if (self::validProperty($stored)) {
+      return $stored;
+    }
     return (string) $this->get()['property_id'];
   }
 
@@ -82,7 +94,21 @@ final class Ga4Settings {
    * Sets the property ID.
    */
   public function setPropertyId(string $id): void {
-    $this->put('property_id', trim($id));
+    $id = trim($id);
+    if ($this->keyStore !== NULL && self::validProperty($id)) {
+      $this->keyStore->set(self::PROPERTY_STORE_ID, $id);
+    }
+    $this->put('property_id', $id);
+  }
+
+  /**
+   * Keys and settings check for the property ID (empty is allowed).
+   */
+  public static function validatePropertyValue(string $value): ?string {
+    $value = trim($value);
+    return $value === '' || self::validProperty($value)
+      ? NULL
+      : (string) t('Use the property number, 6 to 12 digits (for example @id).', ['@id' => self::DEFAULT_PROPERTY]);
   }
 
   /**

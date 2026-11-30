@@ -332,3 +332,21 @@ function meck_hero_search_update_10005(): string {
 
   return (string) t('Hero search: @n existing block(s) kept on the Classic design. New blocks use the Photo design.', ['@n' => $fixed]);
 }
+
+/**
+ * Moves a saved GA4 property ID to Keys and settings (1.7.1).
+ *
+ * The property ID now sits next to the Google Analytics key on Keys and
+ * settings. A property saved on the Hero search suggestions page is copied
+ * there; the default (mecknc.gov's) needs nothing.
+ */
+function meck_hero_search_update_10006(): string {
+  $saved = (string) (\Drupal::state()->get(\Drupal\meck_hero_search\Ga4\Ga4Settings::STATE_KEY)['property_id'] ?? '');
+  $store = \Drupal::hasService('meck_keys.store') ? \Drupal::service('meck_keys.store') : NULL;
+  $id = \Drupal\meck_hero_search\Ga4\Ga4Settings::PROPERTY_STORE_ID;
+  if ($store === NULL || !\Drupal\meck_hero_search\Ga4\Ga4Settings::validProperty($saved) || $saved === \Drupal\meck_hero_search\Ga4\Ga4Settings::DEFAULT_PROPERTY || $store->has($id)) {
+    return 'GA4 property ID: nothing to move.';
+  }
+  $store->set($id, $saved);
+  return "GA4 property ID $saved moved to Keys and settings.";
+}

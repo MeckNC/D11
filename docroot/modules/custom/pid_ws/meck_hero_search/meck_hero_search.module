@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\meck_hero_search\Ga4\Ga4Credentials;
+use Drupal\meck_hero_search\Ga4\Ga4Settings;
 
 /**
  * Implements hook_help().
@@ -48,6 +49,14 @@ function meck_hero_search_cron(): void {
  */
 function meck_hero_search_meck_keys_info(): array {
   return [
+    Ga4Settings::PROPERTY_STORE_ID => [
+      'title' => t('Google Analytics property ID'),
+      'description' => t('The GA4 property number (Admin > Property details), 6 to 12 digits. Leave empty for mecknc.gov\'s property, @id.', ['@id' => Ga4Settings::DEFAULT_PROPERTY]),
+      'secret' => FALSE,
+      'group' => t('Hero search'),
+      'weight' => -1,
+      'validate' => [Ga4Settings::class, 'validatePropertyValue'],
+    ],
     Ga4Credentials::STORE_ID => [
       'title' => t('Google Analytics service-account key (JSON)'),
       'description' => t('Used by Hero search for "Suggested pills" from GA4 site searches. Paste the whole JSON key file of a Google Cloud service account that has Viewer access to the GA4 property.'),

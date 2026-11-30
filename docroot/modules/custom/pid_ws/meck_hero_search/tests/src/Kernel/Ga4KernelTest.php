@@ -10,6 +10,7 @@ use Drupal\KernelTests\KernelTestBase;
 use Drupal\block\Entity\Block;
 use Drupal\meck_hero_search\Form\SuggestionsForm;
 use Drupal\meck_hero_search\Ga4\Ga4Credentials;
+use Drupal\meck_hero_search\Ga4\Ga4Settings;
 use Drupal\meck_hero_search\Ga4\Ga4Exception;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ConnectException;
@@ -326,7 +327,9 @@ class Ga4KernelTest extends KernelTestBase {
     $this->assertStringNotContainsString('PRIVATE KEY', $html);
     $this->assertStringNotContainsString('name="ga4_key"', $html);
     $this->assertStringContainsString('href="/admin/config/meck-components/keys"', $html);
-    $this->assertStringContainsString('value="307552172"', $html);
+    // 1.7.1: the property ID is shown, and changed on Keys and settings.
+    $this->assertStringContainsString('307552172. Change it on', $html);
+    $this->assertStringNotContainsString('name="ga4_property"', $html);
     // Uninstall forgets the key.
     \Drupal::service('module_installer')->uninstall(['meck_hero_search']);
     $this->assertNull(\Drupal::state()->get(Ga4Credentials::LEGACY_STATE_KEY));
@@ -342,7 +345,6 @@ class Ga4KernelTest extends KernelTestBase {
       $state->setValues([
         'range_choice' => $choice,
         'range_custom' => $custom,
-        'ga4_property' => '307552172',
         'op' => $op,
       ]);
       \Drupal::formBuilder()->submitForm(SuggestionsForm::class, $state);
@@ -666,6 +668,32 @@ class Ga4KernelTest extends KernelTestBase {
     ]);
     $this->assertSame('Pay taxes', $data['pills'][0]['label'], 'hand-picked pills kept');
     $this->assertSame([45], array_keys(\Drupal::service('meck_hero_search.ga4_settings')->blockRanges(1794816000)));
+  }
+
+  /**
+   * 1.7.1: the property ID lives on Keys and settings.
+   */
+  public function testPropertyIdOnKeysAndSettings(): void {
+    $ga4 = \Drupal::service('meck_hero_search.ga4_settings');
+    $store = \Drupal::service('meck_keys.store');
+    $this->assertSame(Ga4Settings::DEFAULT_PROPERTY, $ga4->propertyId());
+    $store->set(Ga4Settings::PROPERTY_STORE_ID, '123456789');
+    $this->assertSame('123456789', $ga4->propertyId());
+    // A bad stored value falls back rather than breaking Fetch now.
+    $store->set(Ga4Settings::PROPERTY_STORE_ID, 'abc');
+    $this->assertSame(Ga4Settings::DEFAULT_PROPERTY, $ga4->propertyId());
+    $this->assertNotNull(Ga4Settings::validatePropertyValue('abc'));
+    $this->assertNull(Ga4Settings::validatePropertyValue(''));
+    $this->assertNull(Ga4Settings::validatePropertyValue('307552172'));
+    // The definition appears on Keys and settings, not as a secret.
+    $info = \Drupal::moduleHandler()->invoke('meck_hero_search', 'meck_keys_info');
+    $this->assertFalse($info[Ga4Settings::PROPERTY_STORE_ID]['secret']);
+    // The update copies a property saved the old way.
+    $store->clear(Ga4Settings::PROPERTY_STORE_ID);
+    \Drupal::state()->set(Ga4Settings::STATE_KEY, ['property_id' => '555555555']);
+    \Drupal::moduleHandler()->loadInclude('meck_hero_search', 'install');
+    meck_hero_search_update_10006();
+    $this->assertSame('555555555', $store->get(Ga4Settings::PROPERTY_STORE_ID));
   }
 
 }
