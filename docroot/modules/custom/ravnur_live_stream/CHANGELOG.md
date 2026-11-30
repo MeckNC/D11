@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.7 – Nov. 30, 2026
+
+- The muted-meeting note no longer sends people to a volume button: Ravnur's
+  embedded player has none, and it starts live meetings muted. Live cards
+  now say "Live meetings play muted in this player. For sound, use “Watch
+  on MeckTV.”", naming the card's past-meetings button, or just the first
+  sentence when the card has no such button. Same note in the pop-up
+  player.
+- Tests: version check reads 1.4.7 (it still expected 1.4.1).
+
 ## 1.4.6 – Nov. 26, 2026
 
 - The Play and Close buttons keep the Meck Button classes that ButtonStyles::build() now returns (meck_component_base 1.6.0).

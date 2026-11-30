@@ -169,6 +169,9 @@ class StreamRenderer {
         // 1.4.1: live channels and events (not videos) say that a live
         // meeting may start muted (Ravnur's player, not the card).
         'live_note' => $s['kind'] !== 'media',
+        // 1.4.7: the embedded player has no volume control, so the note
+        // points to the card's watch button for sound.
+        'live_note_text' => $this->liveNoteText($s, $past_url),
         'player' => $s['player'],
         'close_button' => $this->closeButton($s),
         'status_url' => $status_url,
@@ -357,6 +360,21 @@ class StreamRenderer {
       }
     }
     return $link;
+  }
+
+  /**
+   * The muted-meeting note (1.4.7).
+   *
+   * Ravnur starts a live meeting that is on air muted, and its embedded
+   * player has no volume button, so the note says where to get sound: the
+   * card's watch button (for example "Watch on MeckTV"), else only that
+   * the meeting plays muted here.
+   */
+  protected function liveNoteText(array $s, string $past_url): string {
+    if ($s['past_label'] !== '' && $past_url !== '') {
+      return (string) $this->t('Live meetings play muted in this player. For sound, use “@button.”', ['@button' => $s['past_label']]);
+    }
+    return (string) $this->t('Live meetings play muted in this player.');
   }
 
 }
