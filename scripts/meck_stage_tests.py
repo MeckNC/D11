@@ -129,7 +129,7 @@ def comment(data, files, sha, domains, run_url=""):
         shown = ", ".join(f"https://{d}" for d in found) or "none found on Stage"
         lines.append(f"- Sites: {shown}")
         if missing:
-            lines.append(f"- Not on Stage: {', '.join(missing)} (report it, do not test elsewhere)")
+            lines.append(f"- Not a D11 site on Stage yet: {', '.join(missing)} (skip its sections and say so in the report; do not test elsewhere)")
     lines += ["", "| Tester | Sections |", "|---|---|"]
     for key, name in TESTERS:
         got = sorted(sections[key])

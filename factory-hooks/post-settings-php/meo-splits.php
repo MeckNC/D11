@@ -27,7 +27,9 @@ if (!function_exists('meck_meo_site_key')) {
    *
    * parkandrec.mecknc.gov, parkandrec.dev.mecknc.gov,
    * parkandrec-stage.mecknc.gov, stage-parkandrec.mecknc.gov and
-   * stage.parkandrec.mecknc.gov are all "parkandrec".
+   * stage.parkandrec.mecknc.gov are all "parkandrec", and so is Acquia's
+   * parks-mecklenburgmeostage.prod.acquia-sites.com (MEO names: county is
+   * www, parks is parkandrec, hlc is hl).
    */
   function meck_meo_site_key(string $host): string {
     $env = '(?:stage|staging|test|dev|qa|ode\d*)';
@@ -39,9 +41,16 @@ if (!function_exists('meck_meo_site_key')) {
       array_shift($labels);
     }
     $first = $labels[0] ?? '';
+    // Acquia's own addresses (county-mecklenburgmeostage.prod.acquia-
+    // sites.com): the site's name is before "-<group><env>".
+    if (preg_match('/\.(acquia-sites|acsitefactory)\.com$/', $host) && str_contains($first, '-')) {
+      $first = substr($first, 0, strrpos($first, '-'));
+    }
     $first = preg_replace('/^' . $env . '[-_]/', '', $first);
     $first = preg_replace('/[-_]' . $env . '$/', '', $first);
-    return $first;
+    // MEO sites keep their Site Factory names.
+    $names = ['county' => 'www', 'home' => 'www', 'parks' => 'parkandrec', 'hlc' => 'hl'];
+    return $names[$first] ?? $first;
   }
 
   /**
