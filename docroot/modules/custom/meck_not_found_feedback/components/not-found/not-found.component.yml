@@ -19,7 +19,7 @@ props:
     heading_style: { type: string, description: 'Inline --meck-block-highlight for a palette heading highlight (1.1.0), or empty.' }
     intro: { type: string }
     tried: { type: string, description: 'The path and query the visitor tried (already scrubbed). Empty: the line is hidden.' }
-    search: { type: ['object', 'null'], description: 'action, param, label; null hides the search box' }
+    search: { type: ['object', 'null'], description: 'action, param, label, suggest (1.1.4: search suggestions on); null hides the search box' }
     links_heading: { type: string }
     links: { type: array, description: 'title, url' }
     comments: { type: boolean }

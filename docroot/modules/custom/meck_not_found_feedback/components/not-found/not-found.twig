@@ -23,7 +23,7 @@
   <form class="mnf__search" role="search" aria-label="{{ 'Search the site'|t }}" action="{{ search.action }}" method="get" accept-charset="UTF-8">
     <label class="mnf__label" for="{{ id }}-q">{{ search.label }}</label>
     <div class="mnf__search-row">
-      <input class="mnf__input" type="search" id="{{ id }}-q" name="{{ search.param }}" value="" size="30" maxlength="128" autocomplete="off" enterkeyhint="search">
+      <input class="mnf__input" type="search" id="{{ id }}-q" name="{{ search.param }}" value="" size="30" maxlength="128" autocomplete="off" enterkeyhint="search"{% if search.suggest %} data-meck-suggest{% endif %}>
       <button type="submit" class="{{ buttons.search.classes|default('usa-button usa-button--secondary') }}"{% if buttons.search.style %} style="{{ buttons.search.style }}"{% endif %}><svg class="mnf__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>{{ 'Search'|t }}</button>
     </div>
   </form>

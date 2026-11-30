@@ -14,6 +14,7 @@ use Drupal\Core\Entity\Element\EntityAutocomplete;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\Render\BubbleableMetadata;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
@@ -519,6 +520,16 @@ final class NotFoundBlock extends BlockBase implements ContainerFactoryPluginInt
       '#cache' => $cache,
     ];
     $build['#cache']['tags'] = Cache::mergeTags($build['#cache']['tags'], $link_tags);
+    // 1.1.4: search suggestions, like every other site search box, when
+    // Search suggest is installed and connected.
+    if ($search !== NULL && \Drupal::hasService('meck_search_suggest.autosuggest')) {
+      $combobox = \Drupal::service('meck_search_suggest.autosuggest')->attachments();
+      $build['#cache']['tags'] = Cache::mergeTags($build['#cache']['tags'], $combobox['tags']);
+      if (isset($combobox['attached'])) {
+        $build['#attached'] = BubbleableMetadata::mergeAttachments($build['#attached'], $combobox['attached']);
+        $build['#props']['search']['suggest'] = TRUE;
+      }
+    }
     if (!ButtonStyles::themeHasMeckButtons()) {
       $build['#attached']['library'][] = 'meck_not_found_feedback/button_fallback';
     }
