@@ -11,6 +11,7 @@ use Drupal\meck_search_suggest\Config\IndexTokenOverride;
 use Drupal\meck_search_suggest\Config\TrackingOverride;
 use Drupal\meck_search_suggest\Env;
 use Drupal\meck_search_suggest\PopularTerms;
+use Drupal\meck_search_suggest\SuggestSettings;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
@@ -76,13 +77,13 @@ class SuggestKernelTest extends KernelTestBase {
   }
 
   /**
-   * The 15 entries show in group "Site search (SearchStax)".
+   * The 15 entries show on the three SearchStax environment tabs.
    */
   public function testKeysEntries(): void {
     $defs = array_filter($this->keys()->definitions(), static fn(array $d): bool => $d['provider'] === 'meck_search_suggest');
     $this->assertCount(15, $defs);
     foreach ($defs as $def) {
-      $this->assertSame('Site search (SearchStax)', (string) $def['group']);
+      $this->assertContains((string) $def['group'], array_values(SuggestSettings::ENV_GROUPS));
     }
     $this->assertNotNull($this->keys()->validate('meck_search_suggest.autosuggest_endpoint_dev', 'https://example.com/x/emsuggest'));
   }

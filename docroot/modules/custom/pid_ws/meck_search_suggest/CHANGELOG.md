@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.2.0 – Nov. 30, 2026
+
+Keys and settings, laid out to match SearchStax:
+
+- One tab per environment, named with its SearchStax app: "SearchStax 1:
+  Dev (mecklenburgmeo_dev)", "2: Stage (mecklenburgmeo_stage)" and "3:
+  Production (mecklenburgmeo_prod)". Each can be filled from one app
+  without switching.
+- Labels are SearchStax's own, in its order: Auto-Suggest endpoint, Read
+  Only token, Read & Write token (Search & Indexing), Tracking Key
+  (Analytics). Each says which All APIs tab it is on.
+- Popular searches (Production tab): Popular Searches Endpoint, App ID and
+  Discovery API Key. The App ID can be left empty when the endpoint has it
+  (…/api/v1/8118/popular-search/).
+- Store ids are unchanged, so saved values stay.
+- Not yet fixed: SuggestKernelTest::testEmptyKeys and testSuggest already
+  fail on main.
+
 ## 1.1.1 – Nov. 26, 2026
 
 - Auto-suggest now asks the collection the site actually searches. Until cutover, local, the Acquia IDE and stage search the production collection read-only, so they read the **Prod** auto-suggest endpoint and read-only token (`Env::SEARCH_SUFFIX`). Before this, the IDE asked the empty mecklenburgmeo_dev app and always showed no suggestions.

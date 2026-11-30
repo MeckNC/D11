@@ -20,7 +20,7 @@ use Drupal\views\ViewExecutable;
  */
 function meck_search_suggest_help($route_name, RouteMatchInterface $route_match) {
   if ($route_name === 'help.page.meck_search_suggest') {
-    return '<p>' . t('Search suggest adds suggestions to Hero search, header search and the site search results form. The browser asks this site, and the site asks SearchStax, so no SearchStax key reaches the browser. It also gives Hero search a list of SearchStax popular searches to pick pills from, and turns on SearchStax search tracking. Enter the endpoints and keys on Configuration > Meck Components > Keys and settings, under "Site search (SearchStax)." With nothing entered, search works exactly as before.') . '</p>';
+    return '<p>' . t('Search suggest adds suggestions to Hero search, header search and the site search results form. The browser asks this site, and the site asks SearchStax, so no SearchStax key reaches the browser. It also gives Hero search a list of SearchStax popular searches to pick pills from, and turns on SearchStax search tracking. Enter the endpoints and keys on Configuration > Meck Components > Keys and settings, on the SearchStax Dev, Stage and Production tabs (one per SearchStax app). With nothing entered, search works exactly as before.') . '</p>';
   }
   return NULL;
 }
