@@ -17,8 +17,8 @@
  * until the visitor presses Play; the script then creates the iframe with
  * play_src (autostart=1, never mute=1). The "(starts muted)" hint, the
  * muted notice and the muted autostart mode are gone. Live channels and
- * events (live_note) show live_note_text under the player (1.4.8: Ravnur's
- * player shows its volume button only in full screen) (Ravnur's own live page starts a
+ * events (live_note) show live_note_text under the player (1.4.9: Ravnur's
+ * player shows its volume button only from about 620px wide) (Ravnur's own live page starts a
  * meeting that is on air muted); the Play button points to it with
  * aria-describedby.
  *
@@ -144,7 +144,7 @@
     <p class="rls__notice" data-rls-notice role="status" aria-live="polite"></p>
     {% if live_note %}
       {# 1.4.1: Ravnur's player starts a meeting that is on air muted. #}
-      <p class="rls__live-note" id="{{ id }}-live-note" data-rls-live-note><svg class="rls__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05A4.47 4.47 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06A9 9 0 0 0 14 3.23z"/></svg><span>{{ live_note_text|default("Live meetings may start muted. For sound, open the player full screen and use its volume button."|t) }}</span></p>
+      <p class="rls__live-note" id="{{ id }}-live-note" data-rls-live-note><svg class="rls__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05A4.47 4.47 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06A9 9 0 0 0 14 3.23z"/></svg><span>{{ live_note_text|default("Live meetings may start muted. Use the player’s volume button (on a small screen, open the player full screen first)."|t) }}</span></p>
     {% endif %}
     <div class="rls__controls">
       {% if status_url and layout == 'media_only' %}{{ onair }}{% endif %}
@@ -182,7 +182,7 @@
           <div class="rls-player__frame" data-rls-dialog-frame></div>
           <p class="rls-player__notice" data-rls-dialog-notice role="status" aria-live="polite"></p>
           {% if live_note %}
-            <p class="rls-player__live-note"><svg class="rls__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05A4.47 4.47 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06A9 9 0 0 0 14 3.23z"/></svg><span>{{ live_note_text|default("Live meetings may start muted. For sound, open the player full screen and use its volume button."|t) }}</span></p>
+            <p class="rls-player__live-note"><svg class="rls__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05A4.47 4.47 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06A9 9 0 0 0 14 3.23z"/></svg><span>{{ live_note_text|default("Live meetings may start muted. Use the player’s volume button (on a small screen, open the player full screen first)."|t) }}</span></p>
           {% endif %}
           <div class="rls-player__details">
             {% for button in buttons %}

@@ -150,8 +150,9 @@ class RavnurLiveStreamClickSoundTest extends KernelTestBase {
       $this->assertMatchesRegularExpression('/data-rls-src="https:\/\/[^"]+\?autostart=1[^"]*"/', $html, $id);
       $this->assertStringContainsString('rls--click', $html, $id);
       $live = ($configuration['stream']['kind'] ?? 'live') !== 'media';
-      // 1.4.8: the volume button is only in full screen.
-      $note = 'Live meetings may start muted. For sound, open the player full screen and use its volume button';
+      // 1.4.9: the volume button needs a wide player (full screen on small
+      // screens).
+      $note = 'Live meetings may start muted. Use the player’s volume button (on a small screen, open the player full screen first)';
       if ($live) {
         $this->assertStringContainsString($note, $html, $id);
         $this->assertMatchesRegularExpression('/aria-describedby="(rls-[0-9a-f]+)-live-note"[^>]*>.*id="\1-live-note"/s', $html, $id);
@@ -287,8 +288,8 @@ class RavnurLiveStreamClickSoundTest extends KernelTestBase {
   public function testLiveNoteNamesWatchButton(): void {
     $renderer = $this->container->get('ravnur_live_stream.renderer');
     $method = new \ReflectionMethod($renderer, 'liveNoteText');
-    $this->assertSame('Live meetings may start muted. For sound, open the player full screen and use its volume button, or use “Watch on MeckTV.”', $method->invoke($renderer, ['past_label' => 'Watch on MeckTV'], 'https://watch.mecknc.gov'));
-    $this->assertSame('Live meetings may start muted. For sound, open the player full screen and use its volume button.', $method->invoke($renderer, ['past_label' => ''], ''));
+    $this->assertSame('Live meetings may start muted. Use the player’s volume button (on a small screen, open the player full screen first), or use “Watch on MeckTV.”', $method->invoke($renderer, ['past_label' => 'Watch on MeckTV'], 'https://watch.mecknc.gov'));
+    $this->assertSame('Live meetings may start muted. Use the player’s volume button (on a small screen, open the player full screen first).', $method->invoke($renderer, ['past_label' => ''], ''));
   }
 
 }
