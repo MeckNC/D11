@@ -150,10 +150,8 @@ class RavnurLiveStreamClickSoundTest extends KernelTestBase {
       $this->assertMatchesRegularExpression('/data-rls-src="https:\/\/[^"]+\?autostart=1[^"]*"/', $html, $id);
       $this->assertStringContainsString('rls--click', $html, $id);
       $live = ($configuration['stream']['kind'] ?? 'live') !== 'media';
-      // 1.4.7: the player has no volume button, so the note never sends
-      // people to one.
-      $this->assertStringNotContainsString('volume button', $html, $id);
-      $note = 'Live meetings play muted in this player.';
+      // 1.4.8: the volume button is only in full screen.
+      $note = 'Live meetings may start muted. For sound, open the player full screen and use its volume button';
       if ($live) {
         $this->assertStringContainsString($note, $html, $id);
         $this->assertMatchesRegularExpression('/aria-describedby="(rls-[0-9a-f]+)-live-note"[^>]*>.*id="\1-live-note"/s', $html, $id);
@@ -284,13 +282,13 @@ class RavnurLiveStreamClickSoundTest extends KernelTestBase {
   }
 
   /**
-   * 1.4.7: with a past-meetings button, the note names it for sound.
+   * 1.4.8: the note says full screen, and names the past-meetings button.
    */
   public function testLiveNoteNamesWatchButton(): void {
     $renderer = $this->container->get('ravnur_live_stream.renderer');
     $method = new \ReflectionMethod($renderer, 'liveNoteText');
-    $this->assertSame('Live meetings play muted in this player. For sound, use “Watch on MeckTV.”', $method->invoke($renderer, ['past_label' => 'Watch on MeckTV'], 'https://watch.mecknc.gov'));
-    $this->assertSame('Live meetings play muted in this player.', $method->invoke($renderer, ['past_label' => ''], ''));
+    $this->assertSame('Live meetings may start muted. For sound, open the player full screen and use its volume button, or use “Watch on MeckTV.”', $method->invoke($renderer, ['past_label' => 'Watch on MeckTV'], 'https://watch.mecknc.gov'));
+    $this->assertSame('Live meetings may start muted. For sound, open the player full screen and use its volume button.', $method->invoke($renderer, ['past_label' => ''], ''));
   }
 
 }

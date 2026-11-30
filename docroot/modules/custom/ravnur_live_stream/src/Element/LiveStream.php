@@ -510,7 +510,7 @@ class LiveStream extends FormElementBase {
     // only when the visitor presses it.
     $element['player']['sound_note'] = [
       '#type' => 'item',
-      '#markup' => new TranslatableMarkup('Nothing plays until a visitor presses Play; Play starts the player with sound. Ravnur starts live meetings that are on air muted, and its embedded player has no volume button, so live cards tell visitors to use the card’s past-meetings button (for example “Watch on MeckTV”) for sound.'),
+      '#markup' => new TranslatableMarkup('Nothing plays until a visitor presses Play; Play starts the player with sound. Ravnur starts live meetings that are on air muted, and its player shows the volume button only in full screen, so live cards tell visitors to open full screen for sound (or to use the card’s past-meetings button, for example “Watch on MeckTV”).'),
     ];
     return $element;
   }
