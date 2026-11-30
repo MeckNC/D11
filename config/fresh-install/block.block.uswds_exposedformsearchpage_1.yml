@@ -5,13 +5,10 @@ dependencies:
   config:
     - views.view.search
   module:
-    - collapsiblock
     - views
   theme:
     - uswds
-third_party_settings:
-  collapsiblock:
-    collapse_action: 0
+third_party_settings: {  }
 id: uswds_exposedformsearchpage_1
 theme: uswds
 region: header_top
