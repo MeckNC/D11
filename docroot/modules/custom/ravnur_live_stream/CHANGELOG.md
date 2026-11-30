@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.8 – Nov. 30, 2026
+
+- Ravnur's player does have a volume button, but only in full screen. The
+  live note now reads "Live meetings may start muted. For sound, open the
+  player full screen and use its volume button, or use “Watch on MeckTV.”"
+  (the second part only when the card has that button).
+
 ## 1.4.7 – Nov. 30, 2026
 
 - The muted-meeting note no longer sends people to a volume button: Ravnur's
