@@ -1,0 +1,38 @@
+{#
+/**
+ * @file
+ * Status messages (errors, warnings, confirmations) as full-width bands.
+ *
+ * Same markup as the USWDS base theme, plus the meck-messages-full-width
+ * class: the colored band runs edge to edge across the page, while the
+ * icon, side bar and text line up with the header and full-width sections,
+ * see assets/css/meck-messages.css. The "full-width" in the class name also
+ * keeps the content-width rule in meck-content.css off the wrapper.
+ *
+ * Available variables:
+ * - message_list: List of messages to be displayed, grouped by type.
+ * - status_headings: List of all status types.
+ * - attributes: HTML attributes for the element, including:
+ *   - class: HTML classes.
+ */
+#}
+{% for type, messages in message_list %}
+  {% set kind = type == 'error' ? 'error' : (type == 'warning' ? 'warning' : 'success') %}
+<div role="contentinfo" aria-label="{{ status_headings[type] }}"{{ attributes|without('role', 'aria-label').addClass('meck-messages-full-width', 'meck-messages-full-width--' ~ kind) }}>
+  <div class="usa-alert usa-alert--{{ kind }}"{% if type == 'error' %} role="alert"{% endif %}>
+    <div class="usa-alert__body">
+      {% if messages|length > 1 %}
+      <ul>
+        {% for message in messages %}
+        <li class="usa-alert__text">{{ message }}</li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="usa-alert__text">
+        {{ messages|first }}
+      </p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endfor %}
