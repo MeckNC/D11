@@ -37,3 +37,15 @@ allowed_metadata:
   description: Description
   altText: 'Alt Text'
 asset_file_directory_path: 'dam/[media:acquia_dam_asset_id:external_id]'
+single_site_auth_enabled: true
+single_site_auth_roles:
+  administrator: administrator
+  webmaster: webmaster
+  developer: developer
+  content_admin: content_admin
+  public_information_officer: public_information_officer
+  budget_editor: budget_editor
+  content_contributor: content_contributor
+  department_services_contributor: department_services_contributor
+  facilities_contributor: facilities_contributor
+  pages_contributor: pages_contributor
