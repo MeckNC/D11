@@ -34,6 +34,32 @@ Cloud (Sites), a D11 database (copied from the IDE or MEO Dev, not from the
 old Site Factory prod), its files, and its secrets file in
 `/mnt/files/<group>.stage/secrets.settings.php`. Then run the steps below.
 
+**Which Stage sites are D11 (`MEO_D11_SITES`).** As of Nov. 30, 2026, MEO
+Stage holds 51 sites that are still **Drupal 10** copies of the Site
+Factory sites (County was 10.6.21, with Webform, Panels, ctools, Site
+Factory and the other modules D11 removed still on), and neither MEO Dev
+nor the IDE has a D11 database. D11 code on a D10 database breaks that
+site. So:
+
+- The GitHub variable `MEO_D11_SITES` lists the site keys that already have
+  a D11 database on Stage, for example `www`, then `www, parkandrec, hl`,
+  and finally `all`. Deploys (manual and pull request runs) run `updb`,
+  modules, the global content sync and the park import only on those
+  sites; the others are listed in the run summary as "Not D11 yet, left
+  alone". Without the variable, the deploy stops before pushing any code.
+- Pushing code still changes every site on Stage (one codebase), so before
+  the first D11 deploy, confirm nobody needs the D10 sites on Stage.
+- Site keys come from `scripts/meck_modules.py` (`site_key()`), the same
+  rule as `meck_meo_site_key()` in `factory-hooks/post-settings-php/meo-splits.php`.
+  MEO sites keep their Site Factory names, so Acquia's own addresses map:
+  `county-mecklenburgmeostage.prod.acquia-sites.com` is `www`, `parks-…` is
+  `parkandrec`, `hlc-…` is `hl`; others keep their name (`afm`, `health`, …).
+  Check a list with `python3 scripts/meck_modules.py --pick "www" < domains.txt`.
+- Making a site D11 on Stage: a fresh install with `scripts/d11-fresh-install.sh`
+  (it replaces that site's database), then the content rebuild from its live
+  site with `scripts/meck-www-sync.php` (dry run first, then `--draft`), then
+  add its key to `MEO_D11_SITES`. County (`www`) first.
+
 **After the Acquia security incident (Nov. 2026):** make the deploy keys
 new once Acquia is back (a new Acquia API key and secret, and a new SSH key
 pair added to Acquia), and confirm `MEO_KNOWN_HOSTS` against Acquia's

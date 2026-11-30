@@ -4,6 +4,11 @@
   meck_modules.py HOSTNAME             modules for that site, space separated
   meck_modules.py HOSTNAME --explain   the same, by group, with what to do next
   meck_modules.py --check              check the list (every module exists)
+  meck_modules.py --pick "KEYS"        read Stage domains (one per line) and
+                                       print one domain per site whose key
+                                       is in KEYS ("all", or keys separated by
+                                       commas or spaces); the rest are listed
+                                       as skipped on stderr
 
 Used by the "Turn on modules" option of the Deploy to MEO Stage workflow,
 which runs "drush en -y" with the list. It only ever adds modules.
@@ -23,11 +28,22 @@ MODULE_DIRS = [
     os.path.join(HERE, "..", "docroot", "modules", "pid_ws"),
 ]
 ENV_WORDS = r"(?:stage|staging|test|dev|qa|ode\d*)"
+# Acquia's own addresses for a site: county-mecklenburgmeostage.prod.acquia-
+# sites.com (MEO) or county.dev-mecklenburgacsf.acsitefactory.com (Site
+# Factory). The site's name is the first label, before "-<group><env>".
+ACQUIA_HOST = re.compile(r"\.(?:acquia-sites\.com|acsitefactory\.com)$")
+# MEO sites keep their Site Factory names; these are the keys the D11 code
+# uses for them (the same as meck_meo_site_key() in meo-splits.php).
+MEO_NAMES = {"county": "www", "home": "www", "parks": "parkandrec", "hlc": "hl"}
 NAME = re.compile(r"^[a-z][a-z0-9_]*$")
 
 
 def site_key(hostname):
     """parkandrec.mecknc.gov, stage-parkandrec.x, parkandrec-stage.x and stage.parkandrec.x -> parkandrec.
+
+    Acquia's own addresses use the site's MEO name, mapped by MEO_NAMES:
+    parks-mecklenburgmeostage.prod.acquia-sites.com -> parkandrec,
+    county-mecklenburgmeostage.prod.acquia-sites.com -> www.
 
     The same rule as meck_meo_site_key() in factory-hooks/post-settings-php/meo-splits.php.
     """
@@ -37,9 +53,31 @@ def site_key(hostname):
     if len(labels) > 2 and re.fullmatch(ENV_WORDS, labels[0]):
         labels = labels[1:]
     first = labels[0] if labels else ""
+    if ACQUIA_HOST.search(host) and "-" in first:
+        first = first.rsplit("-", 1)[0]
     first = re.sub(r"^" + ENV_WORDS + r"[-_]", "", first)
     first = re.sub(r"[-_]" + ENV_WORDS + r"$", "", first)
-    return first
+    return MEO_NAMES.get(first, first)
+
+
+def pick(domains, keys):
+    """One domain per site whose key is in keys; returns (kept, skipped).
+
+    keys is "all" or site keys separated by commas or spaces. Several domains
+    of one site give that site once, preferring Acquia's own address (always
+    on this environment), then the first in sorted order.
+    """
+    wanted = {k for k in re.split(r"[,\s]+", keys.strip().lower()) if k}
+    kept, skipped, seen = [], [], set()
+    domains = {d.strip() for d in domains if d.strip()}
+    for domain in sorted(domains, key=lambda d: (not ACQUIA_HOST.search(d.lower()), d)):
+        key = site_key(domain)
+        if "all" not in wanted and key not in wanted:
+            skipped.append(domain)
+        elif key not in seen:
+            seen.add(key)
+            kept.append(domain)
+    return kept, skipped
 
 
 def load(path=LIST):
@@ -105,6 +143,12 @@ def main(argv):
             print("Not in the codebase: " + ", ".join(missing))
             return 1
         print("ok: %d groups" % len(groups))
+        return 0
+    if len(argv) == 3 and argv[1] == "--pick":
+        kept, skipped = pick(sys.stdin.read().split(), argv[2])
+        for domain in skipped:
+            print("skipped (not a D11 site yet): " + domain, file=sys.stderr)
+        print("\n".join(kept))
         return 0
     if len(argv) < 2 or argv[1].startswith("-"):
         print(__doc__.strip())

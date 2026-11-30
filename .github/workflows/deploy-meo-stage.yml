@@ -30,6 +30,11 @@
 #
 # See scripts/STAGING.md for the one-time steps a new Stage site needs.
 #
+# Only sites listed in the repository variable MEO_D11_SITES (site keys, or
+# "all") get updb, modules and imports: Stage started as Drupal 10 copies,
+# and D11 code on a D10 database breaks that site. Without the variable the
+# run stops before pushing code. See scripts/STAGING.md.
+#
 # The "Test a pull request on Stage" workflow (stage-pr-test.yml) also runs
 # this one, for a pull request labeled ready-for-test. Both share one queue
 # ("meo-stage"): one deploy at a time, and GitHub keeps only the newest
@@ -110,7 +115,24 @@ jobs:
     outputs:
       sha: ${{ steps.commit.outputs.sha }}
       domains: ${{ steps.sites.outputs.domains }}
+    env:
+      # Site keys that already have a D11 database on Stage (repository
+      # variable MEO_D11_SITES): "www", "www, parkandrec", ... or "all".
+      # Stage started as Drupal 10 copies of the Site Factory sites; D11 code
+      # on a D10 database breaks that site, so only these get updb, modules
+      # and imports. Keys: scripts/meck_modules.py site_key() (MEO's county is
+      # www, parks is parkandrec, hlc is hl).
+      D11_SITES: ${{ vars.MEO_D11_SITES }}
     steps:
+      - name: D11 sites set?
+        run: |
+          if [ -z "$(echo "$D11_SITES" | tr -d '[:space:],')" ]; then
+            echo "::error::Set the repository variable MEO_D11_SITES first: the site keys that already have a D11 database on Stage (for example www). Nothing was deployed."
+            echo "Stage's sites started as Drupal 10 copies; pushing D11 code changes every site on Stage, so confirm which sites are D11 (scripts/STAGING.md)."
+            exit 1
+          fi
+          echo "D11 sites on Stage: $D11_SITES"
+
       - name: Pull request still waiting for this commit?
         if: ${{ inputs.pr_number }}
         env:
@@ -211,8 +233,20 @@ jobs:
           else
             IFS=',' read -r -a DOMAINS <<< "$SITES"
           fi
-          if [ "${#DOMAINS[@]}" -eq 0 ]; then
-            echo "No Stage domains found."; exit 1
+          # Only D11 sites, one domain per site (Acquia's own address first).
+          mapfile -t DOMAINS < <(printf '%s\n' "${DOMAINS[@]}" \
+            | python3 scripts/meck_modules.py --pick "$D11_SITES" 2> "$RUNNER_TEMP/skipped.txt")
+          if [ -s "$RUNNER_TEMP/skipped.txt" ]; then
+            {
+              echo "## Not D11 yet, left alone ($(wc -l < "$RUNNER_TEMP/skipped.txt"))"
+              echo "MEO_D11_SITES: \`$D11_SITES\`"
+              echo '```'
+              sed 's/^skipped (not a D11 site yet): //' "$RUNNER_TEMP/skipped.txt"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ "${#DOMAINS[@]}" -eq 0 ] || [ -z "${DOMAINS[0]}" ]; then
+            echo "No D11 sites among the Stage domains (MEO_D11_SITES: $D11_SITES)."; exit 1
           fi
           echo "${#DOMAINS[@]} site(s): ${DOMAINS[*]}"
           echo "domains=$(printf '%s,' "${DOMAINS[@]}" | tr -d ' ' | sed 's/,$//')" >> "$GITHUB_OUTPUT"
@@ -273,14 +307,12 @@ jobs:
           else
             IFS=',' read -r -a DOMAINS <<< "$SITES"
           fi
-          PARKS=""
-          for d in "${DOMAINS[@]}"; do
-            d=$(echo "$d" | xargs)
-            key=$(python3 -c 'import sys; sys.path.insert(0, "scripts"); import meck_modules; print(meck_modules.site_key(sys.argv[1]))' "$d")
-            if [ "$key" = "parkandrec" ]; then PARKS="$d"; break; fi
-          done
+          # parkandrec, and only if it is a D11 site.
+          PARKS=$(printf '%s\n' "${DOMAINS[@]}" \
+            | python3 scripts/meck_modules.py --pick "$D11_SITES" 2>/dev/null \
+            | python3 scripts/meck_modules.py --pick parkandrec 2>/dev/null | head -1)
           if [ -z "$PARKS" ]; then
-            echo "No parkandrec domain among the sites."; exit 1
+            echo "No parkandrec domain among the D11 sites (MEO_D11_SITES: $D11_SITES)."; exit 1
           fi
           ARGS=()
           if [ "$MODE" = "apply" ]; then ARGS+=(--apply); fi
