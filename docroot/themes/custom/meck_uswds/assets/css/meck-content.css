@@ -1560,3 +1560,13 @@ svg.ext.ext path {
     padding-right: env(safe-area-inset-right);
   }
 }
+
+/* Media pickers (1.0.76): USWDS caps .usa-form at 20rem, which squeezed the
+   media library's filters and asset grid into one narrow column. Every
+   picker (Acquia DAM and core media, images and documents) fills its
+   dialog instead. */
+.media-library-wrapper .usa-form,
+.ui-dialog .media-library-content .usa-form,
+[data-meck-dam-documents] .usa-form {
+  max-width: none;
+}
