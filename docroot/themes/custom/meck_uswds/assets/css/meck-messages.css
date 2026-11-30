@@ -1,0 +1,37 @@
+/**
+ * Status messages as full-width bands (meck_uswds 1.0.74).
+ *
+ * templates/misc/status-messages.html.twig wraps each message type in
+ * .meck-messages-full-width. The USWDS alert's background runs edge to edge;
+ * its body (icon, side bar and text) lines up with the header and full-width
+ * sections: the navigation bar column (--meck-navbar-max-width and
+ * --meck-navbar-gutter from meck-header.css, 90rem and 2rem on desktop).
+ * The side bar keeps the USWDS color for the type (inherit takes the alert's
+ * own border-left-color). Text stays left-aligned.
+ */
+.meck-messages-full-width {
+  width: 100%;
+  max-width: none;
+  padding-inline: 0;
+  margin-inline: 0;
+}
+.meck-messages-full-width > .usa-alert {
+  border-left-width: 0;
+  margin-top: 0;
+}
+.meck-messages-full-width > .usa-alert > .usa-alert__body {
+  box-sizing: border-box;
+  width: calc(100% - 2 * var(--meck-navbar-gutter, 1rem));
+  max-width: calc(var(--meck-navbar-max-width, 90rem) - 2 * var(--meck-navbar-gutter, 2rem));
+  margin-inline: auto;
+  border-left: 0.5rem solid;
+  border-left-color: inherit;
+}
+.meck-messages-full-width + .meck-messages-full-width > .usa-alert {
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+@media (forced-colors: active) {
+  .meck-messages-full-width > .usa-alert {
+    border-block: 1px solid CanvasText;
+  }
+}

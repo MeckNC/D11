@@ -1,5 +1,5 @@
 global:
-  version: '1.0.45'
+  version: '1.0.46'
   css:
     theme:
       assets/css/meck.css: {}
@@ -8,6 +8,8 @@ global:
       # filters, fields, external link icons (1.0.9), webform page title
       # (1.0.10), node title (1.0.11).
       assets/css/meck-content.css: {}
+      # 1.0.74: status messages as full-width bands.
+      assets/css/meck-messages.css: {}
   js:
     js/accessibility.js: {}
     js/meck-empty-sections.js: {}

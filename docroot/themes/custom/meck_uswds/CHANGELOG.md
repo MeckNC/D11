@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.74
+
+- Status messages (errors, warnings, confirmations) run the full width of
+  the page: the colored band goes edge to edge, while the icon, side bar and
+  text line up with the header and full-width sections (new templates/misc/status-messages.html.twig
+  and assets/css/meck-messages.css). Text stays left-aligned.
+
 ## 1.0.73
 
 - Layout Builder dialog Cancel really has the Remove button's shape: the rule now carries #drupal-off-canvas-wrapper, because the off-canvas reset (an ID selector) outranked it in the side dialog.
