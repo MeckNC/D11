@@ -169,8 +169,8 @@ class StreamRenderer {
         // 1.4.1: live channels and events (not videos) say that a live
         // meeting may start muted (Ravnur's player, not the card).
         'live_note' => $s['kind'] !== 'media',
-        // 1.4.8: the player shows its volume button only in full screen,
-        // so the note says so (and names the card's watch button).
+        // 1.4.9: the volume button needs a player about 620px wide; the
+        // note says to use full screen on a small screen.
         'live_note_text' => $this->liveNoteText($s, $past_url),
         'player' => $s['player'],
         'close_button' => $this->closeButton($s),
@@ -363,18 +363,18 @@ class StreamRenderer {
   }
 
   /**
-   * The muted-meeting note (1.4.8).
+   * The muted-meeting note (1.4.9).
    *
-   * Ravnur starts a live meeting that is on air muted, and its player shows
-   * the volume button only in full screen, so the note says to open full
-   * screen. The card's watch button (for example "Watch on MeckTV") is
+   * Ravnur starts a live meeting that is on air muted. Its player shows the
+   * volume button only from about 620px wide, which the card now gives it
+   * on wide screens; on a small screen it appears in full screen. The card's watch button (for example "Watch on MeckTV") is
    * named as the other way to get sound.
    */
   protected function liveNoteText(array $s, string $past_url): string {
     if ($s['past_label'] !== '' && $past_url !== '') {
-      return (string) $this->t('Live meetings may start muted. For sound, open the player full screen and use its volume button, or use “@button.”', ['@button' => $s['past_label']]);
+      return (string) $this->t('Live meetings may start muted. Use the player’s volume button (on a small screen, open the player full screen first), or use “@button.”', ['@button' => $s['past_label']]);
     }
-    return (string) $this->t('Live meetings may start muted. For sound, open the player full screen and use its volume button.');
+    return (string) $this->t('Live meetings may start muted. Use the player’s volume button (on a small screen, open the player full screen first).');
   }
 
 }

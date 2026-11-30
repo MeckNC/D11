@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.9 – Nov. 30, 2026
+
+- Ravnur's player shows its volume button only when it is about 620px wide
+  or more (it is not a full-screen-only control). Side-by-side cards now
+  start at a 64rem card width and keep the player at least 40rem (640px)
+  wide, so the volume button shows; narrower cards stack, with the player
+  full width.
+- The live note: "Live meetings may start muted. Use the player’s volume
+  button (on a small screen, open the player full screen first), or use
+  “Watch on MeckTV.”"
+
 ## 1.4.8 – Nov. 30, 2026
 
 - Ravnur's player does have a volume button, but only in full screen. The

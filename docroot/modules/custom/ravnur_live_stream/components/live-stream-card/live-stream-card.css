@@ -93,13 +93,16 @@
   gap: 1.5rem;
   align-items: center;
 }
-@container rls (min-width: 40rem) {
+/* 1.4.9: side by side only from 64rem, with the player at least 40rem
+   (640px) wide: Ravnur's player shows its volume button only from about
+   620px. Narrower cards stack, so the player takes the full width. */
+@container rls (min-width: 64rem) {
   .rls--media_right .rls__inner {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-columns: minmax(0, 5fr) minmax(40rem, 6fr);
     gap: 2rem;
   }
   .rls--media_left .rls__inner {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    grid-template-columns: minmax(40rem, 6fr) minmax(0, 5fr);
     gap: 2rem;
   }
 }
