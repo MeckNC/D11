@@ -1,0 +1,31 @@
+/**
+ * Keys and settings: a rounded box per key, and "Not set." in red (1.2.1).
+ */
+.meck-keys-item {
+  margin-block: 0 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--gin-border-color, #d3d4d9);
+  border-radius: 0.5rem;
+  background: var(--gin-bg-layer, #fff);
+}
+
+.meck-keys-item:last-child {
+  margin-block-end: 0;
+}
+
+.meck-keys-status {
+  margin-block: 0 0.75rem;
+}
+
+.meck-keys-status--unset {
+  border-left: 0.25rem solid var(--gin-color-danger, #d72222);
+  padding-inline-start: 0.5rem;
+}
+
+.meck-keys-not-set {
+  color: var(--gin-color-danger, #d72222);
+}
+
+.meck-keys-item .form-item {
+  margin-block: 0.5rem;
+}

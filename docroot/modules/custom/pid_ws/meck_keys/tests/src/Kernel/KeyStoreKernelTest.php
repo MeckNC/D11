@@ -162,7 +162,8 @@ class KeyStoreKernelTest extends KernelTestBase {
    */
   public function testPageNeverShowsSecret(): void {
     $html = $this->page();
-    $this->assertStringContainsString('Test API key: <strong>Not set.</strong>', $html);
+    $this->assertStringContainsString('Test API key: <strong class="meck-keys-not-set">Not set.</strong>', $html);
+    $this->assertStringContainsString('meck-keys-item', $html);
     $this->assertStringContainsString('type="password"', $html);
     $this->assertStringNotContainsString('Clear the saved value', $html);
 
@@ -201,7 +202,7 @@ class KeyStoreKernelTest extends KernelTestBase {
     $this->assertSame('second-' . self::SECRET, $this->store()->get('meck_keys_test.api_key'));
     $this->submit('', NULL, TRUE);
     $this->assertFalse($this->store()->has('meck_keys_test.api_key'));
-    $this->assertStringContainsString('Test API key: <strong>Not set.</strong>', $this->page());
+    $this->assertStringContainsString('Test API key: <strong class="meck-keys-not-set">Not set.</strong>', $this->page());
 
     // Nothing in messages or the log ever quoted a value.
     $this->assertStringNotContainsString(self::SECRET, $this->logsAndMessages());
