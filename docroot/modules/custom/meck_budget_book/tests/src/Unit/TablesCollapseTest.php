@@ -108,14 +108,54 @@ final class TablesCollapseTest extends UnitTestCase {
   }
 
   /**
-   * Other grouped tables are unchanged.
+   * Focus areas fold, and closed groups show Total budget, not the share.
    *
    * @covers ::view
    */
-  public function testOtherGroupedTablesUnchanged(): void {
+  public function testFocusAreasShowKeyColumn(): void {
     $t = Spec::table('summaries', 'tbl_ScorecardFocusAreas');
     $this->assertNotNull($t);
-    $this->assertEmpty($t['display']['collapse'] ?? NULL);
+    $row = fn(string $f, string $o, int $b) => [
+      'Perspective' => 'Community',
+      'Focus area' => $f,
+      'Strategic objective' => $o,
+      'Total budget' => $b,
+      'County cost' => 1,
+      'FT' => 1,
+    ];
+    $view = Tables::view($t, [$row('Safe', 'A', 100), $row('Safe', 'B', 50), $row('Healthy', 'C', 30)], 2027, 'Adopted');
+    $this->assertTrue($view['collapse']);
+    $this->assertSame('focus area', $view['noun']);
+    $this->assertSame('objective', $view['rows_noun']);
+    $this->assertSame('Total budget', $view['head'][$view['key']]['text']);
+    $groups = array_values(array_filter($view['body'], fn($r) => isset($r['group'])));
+    $this->assertSame('$150', $groups[0]['amt']);
+    $this->assertSame('Total budget', $groups[0]['amt_label']);
+  }
+
+  /**
+   * Flat fold tables: the key column is the compare column.
+   *
+   * @covers ::view
+   */
+  public function testFoldTablesKeyColumn(): void {
+    foreach (['tbl_StaffSummary', 'tbl_StaffChanges', 'tbl_CmsFunding', 'tbl_CpccFunding', 'tbl_KeyFigures'] as $table) {
+      $t = Spec::table($table === 'tbl_KeyFigures' ? 'glance' : 'summaries', $table);
+      $this->assertNotNull($t, $table);
+      $this->assertTrue($t['display']['fold'] ?? FALSE, $table);
+      $this->assertArrayNotHasKey('collapse', $t['display'], $table);
+    }
+    $t = Spec::table('summaries', 'tbl_StaffSummary');
+    $row = ['Agency' => 'Board of Elections'];
+    foreach (['Three years prior', 'Two years prior', 'Prior year', 'Budget year'] as $y) {
+      foreach (['FT', 'PT', 'LPT'] as $k) {
+        $row["$y $k"] = 1;
+      }
+    }
+    $view = Tables::view($t, [$row, ['Agency' => 'Public Library'] + $row], 2027, 'Adopted');
+    $this->assertFalse($view['collapse']);
+    $this->assertStringContainsString('FT', $view['head'][$view['key']]['text']);
+    $this->assertSame(10, $view['key']);
   }
 
 }
