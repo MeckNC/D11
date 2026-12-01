@@ -123,7 +123,8 @@ final class TablesCollapseTest extends UnitTestCase {
       'County cost' => 1,
       'FT' => 1,
     ];
-    $view = Tables::view($t, [$row('Safe', 'A', 100), $row('Safe', 'B', 50), $row('Healthy', 'C', 30)], 2027, 'Adopted');
+    $rows = [$row('Safe', 'A', 100), $row('Safe', 'B', 50), $row('Healthy', 'C', 30)];
+    $view = Tables::view($t, $rows, 2027, 'Adopted');
     $this->assertTrue($view['collapse']);
     $this->assertSame('focus area', $view['noun']);
     $this->assertSame('objective', $view['rows_noun']);
