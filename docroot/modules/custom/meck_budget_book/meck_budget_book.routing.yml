@@ -30,6 +30,14 @@ meck_budget_book.agency:
   requirements:
     _permission: 'access content'
     slug: '[a-z0-9-]+'
+# 1.13.0: "Jump to a section" without JavaScript (GET ?section= or ?q=).
+meck_budget_book.intro_jump:
+  path: '/budget/introduction'
+  defaults:
+    _controller: '\Drupal\meck_budget_book\Controller\PublicController::introJump'
+  requirements:
+    _permission: 'access content'
+
 # 1.9.0: Introduction section pages.
 meck_budget_book.intro:
   path: '/budget/introduction/{section}'

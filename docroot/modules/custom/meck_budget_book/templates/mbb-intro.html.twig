@@ -4,11 +4,13 @@
  * 1.9.0: the Introduction section picker on /budget.
  *
  * A list of the year's Introduction text sections (number, title, read
- * time) beside a preview of the chosen one (kicker, summary, fact chips,
- * Read button). js/mbb-intro.js makes it an ARIA tabs widget (vertical
- * tablist, one panel shown, arrow keys, Home and End). Without JavaScript
- * every preview shows, one after another, each with its Read button, and
- * the list links to them.
+ * time) and a preview of each (kicker, title, read time, summary, fact
+ * chips, Read button). 1.13.0: js/mbb-intro.js makes it a carousel (APG
+ * carousel pattern): one preview at a time, Previous and Next buttons
+ * (small Meck Buttons), the list as numbered dots between them, "2 of 6",
+ * Left and Right arrow keys, Home and End, and swipe on touch screens.
+ * Without JavaScript every preview shows, one after another, each with its
+ * Read button, and the list links to them.
  *
  * Variables:
  * - id: the widget id.
@@ -29,6 +31,7 @@
       <section class="mbb-intro-pick__panel" id="{{ id }}-{{ i.key }}" aria-labelledby="{{ id }}-{{ i.key }}-h">
         {% if i.kicker %}<p class="mbb-intro-pick__kicker">{{ i.kicker }}</p>{% endif %}
         <h{{ h }} id="{{ id }}-{{ i.key }}-h" class="mbb-intro-pick__h">{{ i.title }}</h{{ h }}>
+        <p class="mbb-intro-pick__read">{{ i.read == 1 ? '1 min read'|t : '@n min read'|t({'@n': i.read}) }}</p>
         {% if i.summary %}<p class="mbb-intro-pick__summary">{{ i.summary }}</p>{% endif %}
         {% if i.facts %}<ul class="mbb-intro-facts">{% for f in i.facts %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}
         <p class="mbb-intro-pick__go"><a class="meck-button meck-button--solid meck-button--orange" href="{{ i.url }}">{{ 'Read the @t'|t({'@t': i.title}) }}</a></p>

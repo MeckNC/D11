@@ -132,6 +132,42 @@ final class PublicController extends ControllerBase {
   }
 
   /**
+   * 1.13.0: "Jump to a section" without JavaScript. A known section (or a
+   * typed name that matches one) opens its page; the Roadmap and anything
+   * else go to the Introduction on /budget.
+   */
+  public function introJump(Request $request): LocalRedirectResponse {
+    $keep = self::keep($request);
+    $key = (string) $request->query->get('section', '');
+    $q = mb_strtolower(trim((string) $request->query->get('q', '')));
+    $fy = $keep['fy'] ?? $this->store->newestPublished();
+    $year = $fy ? $this->store->year((int) $fy) : NULL;
+    $found = NULL;
+    if (isset(Intro::SECTIONS[$key])) {
+      $found = $key;
+    }
+    elseif ($q !== '' && $year) {
+      $hits = [];
+      foreach (Intro::shown($year) as $s) {
+        $t = mb_strtolower(Intro::title($year, $s));
+        if ($t === $q) {
+          $hits = [$s];
+          break;
+        }
+        if (str_contains($t, $q)) {
+          $hits[] = $s;
+        }
+      }
+      $found = count($hits) === 1 ? $hits[0] : NULL;
+    }
+    if ($found !== NULL && $found !== 'roadmap' && (!$year || Intro::filled($year, $found))) {
+      return self::goTo(Url::fromRoute('meck_budget_book.intro', ['section' => $found], ['query' => $keep]), 302);
+    }
+    $frag = $found === 'roadmap' ? Intro::ROADMAP_ID : 'introduction';
+    return self::goTo(Builder::bookUrl(['query' => $keep, 'fragment' => $frag]), 302);
+  }
+
+  /**
    * "Jump to an agency" without JavaScript: /budget/agency?agency=slug.
    *
    * Also accepts q (typed text): an exact or single matching name opens that

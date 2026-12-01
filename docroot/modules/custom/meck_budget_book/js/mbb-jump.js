@@ -1,6 +1,7 @@
 /**
  * @file
- * "Jump to an agency": turns the select and Go button into an ARIA 1.2
+ * "Jump to an agency" (and, 1.13.0, "Jump to a section" on Introduction
+ * pages, .mbb-jump--section): turns the select and Go button into an ARIA 1.2
  * combobox with list autocomplete. Type to narrow, arrow keys to choose,
  * Enter to open the agency page. Without this file the select and Go
  * button work as a plain GET form.
@@ -42,12 +43,12 @@
         lb.id = 'mbb-jump-lb';
         lb.className = 'mbb-jump__list';
         lb.setAttribute('role', 'listbox');
-        lb.setAttribute('aria-label', Drupal.t('Agencies'));
+        lb.setAttribute('aria-label', form.dataset.listLabel || Drupal.t('Agencies'));
         lb.hidden = true;
         const status = document.createElement('p');
         status.className = 'mbb-jump__status mbb-vh';
         status.setAttribute('role', 'status');
-        if (hint) { hint.id = 'mbb-jump-hint'; hint.textContent = Drupal.t('Type a name, like “library” or “health”'); input.setAttribute('aria-describedby', 'mbb-jump-hint'); }
+        if (hint) { hint.id = 'mbb-jump-hint'; hint.textContent = form.dataset.hint || Drupal.t('Type a name, like “library” or “health”'); input.setAttribute('aria-describedby', 'mbb-jump-hint'); }
         label.setAttribute('for', 'mbb-jump-in');
         sel.replaceWith(box);
         field.append(lb);
@@ -97,9 +98,12 @@
           lb.hidden = false;
           input.setAttribute('aria-expanded', 'true');
           setActive(-1);
+          const sec = form.classList.contains('mbb-jump--section');
           status.textContent = shown.length
-            ? Drupal.formatPlural(shown.length, '1 agency matches. Use the arrow keys to choose, then press Enter.', '@count agencies match. Use the arrow keys to choose, then press Enter.')
-            : Drupal.t('No agencies match.');
+            ? (sec
+              ? Drupal.formatPlural(shown.length, '1 section matches. Use the arrow keys to choose, then press Enter.', '@count sections match. Use the arrow keys to choose, then press Enter.')
+              : Drupal.formatPlural(shown.length, '1 agency matches. Use the arrow keys to choose, then press Enter.', '@count agencies match. Use the arrow keys to choose, then press Enter.'))
+            : (sec ? Drupal.t('No sections match.') : Drupal.t('No agencies match.'));
         };
         const go = (o) => {
           input.value = o.name;
