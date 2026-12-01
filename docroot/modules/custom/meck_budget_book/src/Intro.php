@@ -8,9 +8,10 @@ use Drupal\Component\Utility\Html;
 use Drupal\Core\Security\TrustedCallbackInterface;
 
 /**
- * The Introduction chapter (1.9.0): five text sections OMB writes each year,
- * plus the Budget Roadmap (the Interactive timeline chapter, ComponentChapters
- * key "process").
+ * The Introduction chapter (1.9.0).
+ *
+ * Five text sections OMB writes each year, plus the Budget Roadmap (the
+ * Interactive timeline chapter, ComponentChapters key "process").
  *
  * Each text section is stored in the year's texts JSON under intro_<key>
  * (like the chapter intros, so no table or config change): title (optional
@@ -154,6 +155,7 @@ final class Intro implements TrustedCallbackInterface {
 
   /**
    * The body's H3 subheadings: [id, text], for the "On this page" chips.
+   *
    * The ids match the ones postRender() gives the rendered headings.
    */
   public static function headings(string $html): array {

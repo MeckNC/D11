@@ -39,8 +39,12 @@ class MeckBudgetBookIntroTest extends KernelTestBase {
    */
   private function year(array $texts): void {
     \Drupal::service('meck_budget_book.store')->saveYear([
-      'fy' => 2027, 'stage' => 'Adopted', 'status' => 'published', 'published' => 1,
-      'departments' => [], 'texts' => $texts,
+      'fy' => 2027,
+      'stage' => 'Adopted',
+      'status' => 'published',
+      'published' => 1,
+      'departments' => [],
+      'texts' => $texts,
     ]);
   }
 
