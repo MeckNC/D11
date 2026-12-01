@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.9.1 – Dec. 1, 2026
+
+- /budget, the Introduction pages and agency pages use the full page width,
+  with the same side gutters; the 87.5rem (1200px here) cap is gone. The
+  Budget book block was already full width in a full-width section.
+- Library `public` 1.9.1. No update hook. Install: `git pull`, then `drush cr`.
+
 ## 1.9.0 – Dec. 1, 2026
 
 The Introduction: the budget book's narrative sections, written for the web.

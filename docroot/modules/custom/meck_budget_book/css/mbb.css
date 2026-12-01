@@ -315,7 +315,9 @@
 :root{--mbb-gutter:1rem;--mbb-header-h:7.5rem;--mbb-sticky-top:calc(var(--mbb-header-h) + var(--drupal-displace-offset-top,0px))}
 @media (min-width:64em){:root{--mbb-gutter:54px;--mbb-header-h:9.5rem}}
 @media (min-width:87.5em){:root{--mbb-gutter:68px}}
-.mbb-wrap{max-width:87.5rem;margin-left:auto;margin-right:auto;padding:1.5rem var(--mbb-gutter) 2rem}
+/* 1.9.1: the book's pages use the full page width (side gutters only); the
+   87.5rem cap left wide margins on large screens. */
+.mbb-wrap{max-width:none;margin-left:auto;margin-right:auto;padding:1.5rem var(--mbb-gutter) 2rem}
 .grid-container .mbb-wrap,.mbb-wrap .mbb-wrap{max-width:none;padding-left:0;padding-right:0}
 .mbb-title{margin:0 0 .25rem}
 /* Jump to an agency (ARIA 1.2 combobox, enhances a GET form with a native select) */
@@ -391,7 +393,7 @@
    agency jump box and every heading) land below the sticky header. */
 .mbb-wrap [id],.mbb-wrap h2,.mbb-wrap h3,.mbb-wrap h4,.mbb-section{scroll-margin-top:calc(max(var(--mbb-sticky-top),var(--mbb-top,0px),var(--mbb-hdr,0px)) + 1rem)}
 @media (max-width:40em){.mbb-jump{padding:.875rem;gap:.75rem}.mbb-jump .mbb-jump__book{padding:.5rem .875rem}.mbb-jump__field{flex-basis:100%;max-width:none}.mbb-jump__nav{margin-left:0}.mbb-agrid{grid-template-columns:1fr}.mbb-agrid__tools input[type=search]{width:100%}}
-.mbb-wrap--nav{max-width:87.5rem}
+.mbb-wrap--nav{max-width:none}
 .mbb-jump__box button:focus{outline:.25rem solid #2491ff;outline-offset:2px}
 .mbb-agrid-flatwrap{margin-top:1rem}.mbb-agrid-flatwrap[hidden]{display:none}
 .mbb-agrid__count{flex-basis:100%;margin:0;font-size:.95rem;color:#3d4551}
@@ -419,7 +421,7 @@
    - Until js/mbb-nav.js runs (it puts mbb-js on <html>), and without
      JavaScript, the bar is hidden and the full Contents list shows in the
      page above the content, every list open. */
-.mbb-wrap--nav{max-width:87.5rem;container-type:normal}
+.mbb-wrap--nav{max-width:none;container-type:normal}
 /* Container queries run on the heading block and the content column, not
    the page wrapper, so nothing between the sticky bar or the fixed panel
    and the viewport is a query container (1.1.6). */
