@@ -228,3 +228,8 @@
 .meck-news-listing__link {
   margin: 1.5rem 0 0;
 }
+
+/* News and Events tabs: show 6 news items (3 columns x 2 rows). */
+.meck-tabs .meck-news-listing .news-list--cols-3 > li:nth-child(n+7) {
+  display: none;
+}
