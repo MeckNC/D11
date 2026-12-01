@@ -392,6 +392,13 @@
   display: none;
 }
 
+.meck-events-listing .week-empty {
+  margin: 0.75rem 0 0;
+}
+.meck-events-listing .week-empty__next {
+  margin-left: 0.25rem;
+}
+
 .meck-events-listing .week-strip {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.9
+
+- Grid view opens on the first week that has events when the current week
+  has none (and no week was saved), so a quiet or holiday week no longer
+  looks like the grid is broken. Applies to the desktop week grid and the
+  phone week strip.
+- An empty week says "No events this week." with a "Next event: …" button
+  that jumps to it (library 1.0.6).
+
 ## 1.0.8
 
 - Grid view on desktop shows one week (the current week to start), not the
