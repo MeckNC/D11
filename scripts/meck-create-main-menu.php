@@ -7,7 +7,8 @@
  * Run on the county (www) site: drush php:script scripts/meck-create-main-menu.php
  *
  * Top items: Residents, Businesses, Government (each a mega menu of headed
- * columns) and Public Notices (a link). Headings are <nolink> items; the
+ * columns). Public Notices is not part of the D11 menu (Nov. 30, 2026): an
+ * existing top-level Public Notices item is removed. Headings are <nolink> items; the
  * theme renders a top item whose children are all headings with links as
  * the column mega (meck_uswds 1.0.48).
  *
@@ -32,7 +33,7 @@ $menu = [
       ['Pay Taxes and Fees', 'https://tax.mecknc.gov/services/pay'],
       ['View Arrest Records', 'https://mecksheriffweb.mecklenburgcountync.gov/'],
       ['Vote in Mecklenburg County', 'https://vote.mecknc.gov/'],
-      ['Work for Mecklenburg County', 'https://meckcounty.csod.com/ux/ats/careersite/1/home'],
+      ['Work for Mecklenburg County', 'https://meckcounty.csod.com/ux/ats/careersite/1/home?c=meckcounty'],
       ['Recycle in Mecklenburg County', 'https://wipeoutwaste.mecknc.gov/'],
       ['Use the Accessibility Toolbar', 'https://www.mecknc.gov/Accessibility-Toolbar'],
     ],
@@ -69,7 +70,8 @@ $menu = [
     ],
   ],
 ];
-$links = ['Public Notices' => 'https://calendar.mecknc.gov/'];
+// Top-level items that are not in the D11 menu: removed when found.
+$remove = ['Public Notices'];
 
 $storage = \Drupal::entityTypeManager()->getStorage('menu_link_content');
 
@@ -120,9 +122,16 @@ foreach ($menu as $title => $columns) {
     }
   }
 }
-foreach ($links as $title => $url) {
-  $top($title, $url, $weight++)->set('link', ['uri' => $url])->save();
+$removed = 0;
+foreach ($remove as $title) {
+  foreach ($storage->loadByProperties(['menu_name' => 'main', 'title' => $title]) as $link) {
+    if ((string) $link->getParentId() === '') {
+      $delete_below($link);
+      $link->delete();
+      $removed++;
+    }
+  }
 }
 
 \Drupal::service('plugin.manager.menu.link')->rebuild();
-echo "Main navigation: Residents, Businesses, Government mega menus and Public Notices.\n";
+echo "Main navigation: Residents, Businesses and Government mega menus." . ($removed ? " Removed Public Notices.\n" : "\n");
