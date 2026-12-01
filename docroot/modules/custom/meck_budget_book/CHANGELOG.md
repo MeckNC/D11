@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.12.0 – Dec. 1, 2026
+
+Public buttons are Meck Buttons.
+
+- Go (agency finder) and Show (year picker) are Solid Purple; Full approved
+  budget, the previous and next agency links, the sort toggle (By service
+  area, A–Z, Largest), Contents and Back to top are White Purple. The sort
+  toggle's pressed button takes the Solid look. The old usa-button
+  overrides are gone. Admin screens are unchanged.
+
+## 1.11.3 – Dec. 1, 2026
+
+- Wide screens: the row count in each group's caption bar ("3 programs")
+  is right-aligned. Phones keep it under the name, with the key figure on
+  the right.
+
 ## 1.11.2 – Dec. 1, 2026
 
 - Phones: a department (or other group) with one program no longer lists
