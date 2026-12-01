@@ -2,19 +2,29 @@
 
 ## 1.8.6 – Dec. 1, 2026
 
-Budget by agency and program is an accordion, so Budget Summaries is shorter.
+Budget by agency and program and the Program funding choice matrix are
+accordions, so Budget Summaries is much shorter.
 
-- Each department is one closed box: its name (with the program count) and its
-  subtotal. Opening it shows its program rows. The name is a button
-  (`aria-expanded`, `aria-controls` = the department's tbody).
-- "Expand all" / "Collapse all" button above the table.
-- Phones (stacked cards): a closed department's subtotal card shows only Total
-  cost.
-- Without JavaScript, and when printing, every row shows. A link to a row in a
-  closed department opens it.
-- New display rule `collapse` (`Spec::DISPLAY`), on `tbl_AgencyProgram` only.
-  Compare view is unchanged (it has no groups).
-- `js/mbb-fit.js` measures accordion tables open, so opening a department never
+- Each department (or quadrant, in the choice matrix) opens and closes on its
+  own; opening one never closes another. Closed, it is one button row:
+  chevron, name, row count and, on phones, Total cost. On wide screens its
+  "Department total" / "Quadrant total" row also shows. Opening it shows its
+  program rows.
+- A department with one program does not fold and has no total row (it would
+  repeat the program).
+- Above each table: "Find a department or program" / "Find a quadrant or
+  program" (a program match opens its group; the count is announced) and
+  "Expand all" / "Collapse all" (accessible name ends "departments" or
+  "quadrants").
+- Accessibility: the chevron is an inline SVG (no icon font); the button has
+  `aria-expanded` and `aria-controls`; totals are no longer italic or repeat
+  the group name; focus and opened rows are kept clear of the sticky bars
+  (WCAG 2.2 2.4.11); the hover underline only applies on devices that hover.
+- Without JavaScript, and when printing, every row shows. A link to a row in
+  a closed group opens it.
+- New display rule `collapse` (the group noun) in `Spec::DISPLAY`. Compare
+  view is unchanged (it has no groups).
+- `js/mbb-fit.js` measures accordion tables open, so opening a group never
   switches the table to cards; `Drupal.mbbFit(wrap)` re-checks after a toggle.
 - Library `public` version 1.8.6. Unit test `TablesCollapseTest`.
 - No update hook, no config change. Install: `git pull`, then `drush cr`.

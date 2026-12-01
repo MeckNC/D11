@@ -67,16 +67,18 @@ final class Spec {
    * [label, op, row keys, kind]. change: [from, to] columns.
    * compare: column compared across years (FALSE = not comparable).
    * total_where: only rows where [column => ''] count toward totals.
-   * collapse: (1.8.6, grouped tables) each group is an accordion: closed, it
-   * shows the group name and its subtotal; open, the rows in between.
+   * collapse: (1.8.6, grouped tables) the group noun ('department',
+   * 'quadrant'): each group is an accordion that opens on its own. Closed,
+   * it shows the group name, its row count and its "<Noun> total"; open,
+   * the rows in between. The noun names the find box and Expand all.
    */
   public const DISPLAY = [
     'tbl_KeyFigures' => ['title' => 'Key figures', 'compare' => 'Budget year', 'change' => ['Prior year', 'Budget year']],
     'tbl_RevenueBySource' => ['title' => 'Where the money comes from', 'chart' => ['Source', 'Budget year'], 'share' => 'Budget year', 'total' => TRUE],
     'tbl_ExpenseByCategory' => ['title' => 'Where the money goes', 'chart' => ['Category', 'Budget year'], 'share' => 'Budget year', 'total' => TRUE],
-    'tbl_ChoiceMatrix' => ['title' => 'Program funding choice matrix', 'group' => 'Quadrant', 'total' => TRUE,
+    'tbl_ChoiceMatrix' => ['title' => 'Program funding choice matrix', 'group' => 'Quadrant', 'total' => TRUE, 'collapse' => 'quadrant',
       'calc' => [['Total cost', 'sum', ['Federal', 'State', 'Other', 'Fund balance', 'County'], 'money']], 'compare' => 'Total cost', 'class' => 'programs'],
-    'tbl_AgencyProgram' => ['title' => 'Budget by agency and program', 'group' => 'Agency', 'total' => TRUE, 'collapse' => TRUE,
+    'tbl_AgencyProgram' => ['title' => 'Budget by agency and program', 'group' => 'Agency', 'total' => TRUE, 'collapse' => 'department',
       'calc' => [['Total cost', 'sum', ['Federal', 'State', 'Other', 'Fund balance', 'County'], 'money']], 'compare' => 'Total cost', 'class' => 'programs'],
     'tbl_ScorecardFocusAreas' => ['title' => 'Budget by Balanced Scorecard focus area', 'group' => 'Focus area', 'total' => TRUE, 'share' => 'Total budget', 'compare' => 'Total budget'],
     'tbl_CmsFunding' => ['title' => 'Charlotte-Mecklenburg Schools funding', 'derived' => [
