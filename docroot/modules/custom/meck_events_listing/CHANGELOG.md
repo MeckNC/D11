@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.8
+
+- Grid view on desktop shows one week (the current week to start), not the
+  whole month: one row of seven days with the same event chips and "+ more"
+  list. Previous week / Next week replace Previous month / Next month; the
+  heading reads "Week of …". Arrow keys move across days and into the next
+  or previous week; Page Up / Page Down move a week. Phones keep the week
+  strip (library 1.0.5).
+
 ## 1.0.7
 
 - Meck Event pages get the same Schema.org eventAttendanceMode from their Attendance field as Event pages (`hook_metatags_alter()` handles both types).

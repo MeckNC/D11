@@ -3,12 +3,13 @@
 
 /**
  * @file
- * Meck Events Listing: List/Grid toggle, desktop month grid, phone week strip.
+ * Meck Events Listing: List/Grid toggle, desktop week grid (1.0.8: one week,
+ * not the whole month), phone week strip.
  *
  * Ported from the approved behavior mockup (events-grid-mock/js/app.js):
  * - List (server-rendered) is the default; Grid is opt-in (aria-pressed).
- * - Month grid: a real <table role="grid">, one tab stop (roving tabindex),
- *   arrow keys, Home/End (week start/end) and PageUp/PageDown (month).
+ * - Week grid: a real <table role="grid">, one tab stop (roving tabindex),
+ *   arrow keys, Home/End (week start/end) and PageUp/PageDown (week).
  *   Each day shows up to 3 capsules, or 2 and "+N more", which opens the
  *   day's full list below the grid and moves focus to its heading.
  * - Phones (48rem and below): a week strip with Previous/Next week buttons
@@ -346,11 +347,20 @@
     return days;
   };
 
+  Listing.prototype.weekCells = function (week) {
+    var days = [];
+    for (var i = 0; i < 7; i++) {
+      days.push(addDays(week, i));
+    }
+    return days;
+  };
+
   Listing.prototype.renderMonth = function () {
     var st = this.state;
     var self = this;
     var label = this.$('[data-mel-month-label]');
-    label.textContent = this.monthLabel(st.month);
+    // 1.0.8: the desktop grid shows one week (st.week), not the month.
+    label.textContent = Drupal.t('Week of @date', {'@date': this.longDate(st.week)});
     var root = this.$('[data-mel-month-view]');
     root.textContent = '';
     var table = el('table', 'month-grid');
@@ -367,7 +377,7 @@
     table.appendChild(thead);
     var tbody = el('tbody');
     var row;
-    this.monthCells(st.month).forEach(function (iso, i) {
+    this.weekCells(st.week).forEach(function (iso, i) {
       if (i % 7 === 0) {
         row = el('tr');
         tbody.appendChild(row);
@@ -375,7 +385,6 @@
       var evs = self.eventsOn(iso);
       var td = el('td');
       td.setAttribute('data-date', iso);
-      if (iso.slice(0, 7) !== st.month) { td.classList.add('outside'); }
       if (iso === self.today) {
         td.classList.add('today');
         td.setAttribute('aria-current', 'date');
@@ -557,7 +566,7 @@
       case 'PageUp':
       case 'PageDown':
         e.preventDefault();
-        this.goMonth(e.key === 'PageUp' ? -1 : 1);
+        this.goWeek(e.key === 'PageUp' ? -1 : 1);
         this.focusCell(this.focusDate, true);
         return;
 
@@ -574,7 +583,8 @@
         return;
     }
     e.preventDefault();
-    if (next.slice(0, 7) !== this.state.month) {
+    if (startOfWeek(next) !== this.state.week) {
+      this.state.week = startOfWeek(next);
       this.state.month = next.slice(0, 7);
       this.state.more = null;
       this.state.day = next;
