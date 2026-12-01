@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.11.2 – Dec. 1, 2026
+
+- Phones: a department (or other group) with one program no longer lists
+  the same figures twice. Its caption names the program ("1 program: Board
+  Governance") and the open card shows only the Department total. Wide
+  screens keep both rows.
+
 ## 1.11.1 – Dec. 1, 2026
 
 Clearer division between groups in the accordion tables.
