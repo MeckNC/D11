@@ -2,3 +2,6 @@
 # local: this site's budget book. remote: another site's /budget/api feed.
 source: local
 remote_url: ''
+# 1.10.0: page title band color, a Meck palette ref. Empty: the standard
+# pages' default Page title color.
+title_band_color: ''

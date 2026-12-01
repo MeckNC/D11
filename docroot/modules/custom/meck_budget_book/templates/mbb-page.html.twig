@@ -23,11 +23,26 @@
  *   sets the width.
  * - block_title_level: block mode only (1.5.0, Department budget block): the
  *   title's heading level when it differs from the section level.
+ * - band: {background, foreground} or NULL (1.10.0). On the public routes the
+ *   H1 sits in the standard pages' solid color title band
+ *   (header.meck-node-title.meck-title-band, meck_page_title_color), above
+ *   the book's wrap so it runs edge to edge.
+ * - subtitle: plain text under the title (1.10.0, /budget only), in the band
+ *   as the standard summary, or under a plain H1.
  */
 #}
+{% set band_html %}
+  {% if band and title and mode == 'page' %}
+    <header class="meck-node-title meck-title-band mbb-band" style="--meck-title-band-background: {{ band.background }}; --meck-title-band-foreground: {{ band.foreground }}">
+      <h1 class="mbb-title meck-page-title">{{ title }}</h1>
+      {% if subtitle %}<p class="meck-node-title__summary">{{ subtitle }}</p>{% endif %}
+    </header>
+  {% endif %}
+{% endset %}
 {% set head %}
-  {% if title %}
+  {% if title and not (band and mode == 'page') %}
     {% if mode == 'page' %}{% set tl = title_level|default(1) %}<h{{ tl }} class="mbb-title{{ tl > 1 ? ' meckco-heading-' ~ tl }}">{{ title }}</h{{ tl }}>{% else %}{% set bl = block_title_level|default(level) %}<h{{ bl }} class="mbb-h meckco-heading-{{ bl }}">{{ title }}</h{{ bl }}>{% endif %}
+    {% if subtitle %}<p class="mbb-subtitle">{{ subtitle }}</p>{% endif %}
   {% endif %}
   {% if eyebrow %}<p class="mbb-eyebrow">{{ eyebrow }}</p>{% endif %}
   {% for b in banners %}
@@ -63,6 +78,7 @@
    area at 1200px except elements whose class contains "full-width"; the
    book's pages use the full width (the wrap keeps its own gutters). #}
 {% set wcls = (in_block ? ' mbb-wrap--block' : '') ~ ' mbb-wrap--full-width' %}
+{{ band_html }}
 {% if mode == 'page' and side %}
   {# 1.1.6: same structure as meck_ordinance 1.1.6. The heading block spans
      the page; the phone Contents bar sits between it and the two-column

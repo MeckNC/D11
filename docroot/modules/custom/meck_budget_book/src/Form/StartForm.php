@@ -66,6 +66,10 @@ final class StartForm extends FormBase {
     foreach (Spec::TEXT_PAGES as $p => $label) {
       $texts[$p] = ['text' => $from['texts'][$p]['text'] ?? '', 'checked' => FALSE];
     }
+    // 1.10.0: the landing subtitle is copied to check with its text.
+    if (trim((string) ($from['texts']['landing']['subtitle'] ?? '')) !== '') {
+      $texts['landing']['subtitle'] = (string) $from['texts']['landing']['subtitle'];
+    }
     // 1.9.0: the Introduction text sections, copied to check (not the
     // Roadmap: each year's timeline starts empty, like other component
     // chapters).

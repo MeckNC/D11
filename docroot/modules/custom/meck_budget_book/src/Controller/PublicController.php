@@ -57,7 +57,7 @@ final class PublicController extends ControllerBase {
     if ($build === NULL) {
       throw new NotFoundHttpException();
     }
-    return $build;
+    return Builder::titleBand($build);
   }
 
   /**
@@ -68,7 +68,7 @@ final class PublicController extends ControllerBase {
     if ($build === NULL) {
       throw new NotFoundHttpException();
     }
-    return $build;
+    return Builder::titleBand($build);
   }
 
   /**
@@ -121,14 +121,14 @@ final class PublicController extends ControllerBase {
    * The full budget book.
    */
   public function book(Request $request): array {
-    return $this->builder->page('landing', $this->opts($request));
+    return Builder::titleBand($this->builder->page('landing', $this->opts($request)));
   }
 
   /**
    * The agency budget list.
    */
   public function agencies(Request $request): array {
-    return $this->builder->page('agencies', $this->opts($request));
+    return Builder::titleBand($this->builder->page('agencies', $this->opts($request)));
   }
 
   /**

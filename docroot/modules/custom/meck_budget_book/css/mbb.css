@@ -320,6 +320,9 @@
 .mbb-wrap{max-width:none;margin-left:auto;margin-right:auto;padding:1.5rem var(--mbb-gutter) 2rem}
 .grid-container .mbb-wrap,.mbb-wrap .mbb-wrap{max-width:none;padding-left:0;padding-right:0}
 .mbb-title{margin:0 0 .25rem}
+/* 1.10.0: subtitle under a plain (unbanded) title; in the band it is the
+   standard .meck-node-title__summary. */
+.mbb-subtitle{margin:0 0 1rem;font-size:1.125rem;line-height:1.5;max-width:60rem}
 /* Jump to an agency (ARIA 1.2 combobox, enhances a GET form with a native select) */
 .mbb-jump{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.75rem 1rem;background:var(--meck-county-2020-faded-purple, #f5f5fa);border:2px solid #dfe1e2;border-radius:12px;padding:1rem 1.25rem;margin:0 0 1.5rem}
 .mbb-jump__field{position:relative;flex:0 1 16rem;max-width:20rem;min-width:0} /* 1.6.1: smaller, room for Full approved budget */

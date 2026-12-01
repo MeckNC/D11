@@ -49,7 +49,7 @@ final class Spec {
    * Pages that carry an editable intro text (copied year to year).
    */
   public const TEXT_PAGES = [
-    'landing' => 'Landing page: "In plain words"',
+    'landing' => 'Landing page: subtitle and "In plain words"',
     'summaries' => 'Budget Summaries intro',
     'revenue' => 'Revenue Detail intro',
     'expenditure' => 'Expenditure Detail intro',
