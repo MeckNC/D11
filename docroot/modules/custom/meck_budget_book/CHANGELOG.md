@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.11.1 – Dec. 1, 2026
+
+Clearer division between groups in the accordion tables.
+
+- Each group (department, quadrant, focus area, agency) opens with a solid
+  purple caption bar (white text) and closes with its total row on a light
+  purple tint over a 3px purple rule.
+- Gap between groups widened to 1.75rem (1rem on phones); the "All" table
+  sits 2.5rem (1.5rem on phones) below the last group and its Total row
+  gets the same tint and rule.
+- Phones: cards take a purple border to match the caption bar.
+
 ## 1.11.0 – Dec. 1, 2026
 
 Each department is its own table, and opening one moves nothing.

@@ -777,3 +777,20 @@ html:has(.mbb-table--acc) { scroll-padding-top: calc(max(var(--mbb-sticky-top), 
 .mbb table.mbb-acc--all > caption > .mbb-acc__plain { display: block; padding: .625rem .75rem; color: #fff; }
 .mbb table.mbb-acc--all > caption > .mbb-acc__plain .mbb-acc__amt { display: none; }
 .mbb .mbb-table-wrap.is-stacked table.mbb-acc--all > caption .mbb-acc__btn--phone { color: #fff; }
+/* 1.11.1: stronger division between groups. Each group opens with a solid
+   purple bar (its caption) and ends with its total row on a tint over a
+   heavy purple rule, with a clear gap before the next group. The "All"
+   table sits further apart. */
+.mbb .mbb-acc-tables > table.mbb-table--part + table.mbb-table--part { margin-top: 1.75rem; }
+.mbb .mbb-acc-tables > table.mbb-table--part + table.mbb-acc--all { margin-top: 2.5rem; }
+.mbb table.mbb-table--part > caption.mbb-acc__cap { background: var(--mbb-purple); border: 0; border-radius: 10px 10px 0 0; }
+.mbb table.mbb-table--part > caption :is(.mbb-acc__btn, .mbb-acc__n, .mbb-acc__amt, .mbb-acc__plain) { color: #fff; }
+.mbb table.mbb-table--part > caption .mbb-acc__btn:focus-visible { outline-color: #fff; }
+.mbb table.mbb-table--part tr.mbb-row--subtotal > :is(th, td) { background: #e9e6f2; font-weight: 700; border-bottom: 3px solid var(--mbb-purple); }
+.mbb .mbb-table-wrap.is-stacked table.mbb-table--part { border-color: var(--mbb-purple); border-radius: 10px; }
+.mbb .mbb-table-wrap.is-stacked table.mbb-table--part + table.mbb-table--part { margin-top: 1rem; }
+.mbb .mbb-table-wrap.is-stacked table.mbb-table--part + table.mbb-acc--all { margin-top: 1.5rem; }
+.mbb .mbb-table-wrap.is-stacked table.mbb-table--part > caption.mbb-acc__cap { border-radius: 0; }
+.mbb .mbb-table-wrap.is-stacked table.mbb-table--part tr.mbb-row--subtotal > :is(th, td) { border-bottom: 0; }
+.mbb table.mbb-table--part tr.mbb-row--all > :is(th, td) { background: #e9e6f2; font-weight: 700; border-bottom: 3px solid var(--mbb-purple); }
+.mbb .mbb-table-wrap.is-stacked table.mbb-table--part tr.mbb-row--all > :is(th, td) { border-bottom: 0; }
