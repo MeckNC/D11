@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.14.0 – Dec. 1, 2026
+
+Non-County agency budgets.
+
+- **Contents nav:** the Agencies chapter, "All agency budgets" and every
+  department and Non-departmental program link are gone. In their place,
+  two plain in-page links: **Department Budgets** (#agencies-departments)
+  and **Non-County Agency Budgets** (#agencies-noncounty).
+- **Cards:** on /budget the Agency budgets section has "Department Budgets"
+  (the department cards, as before) and "Non-County Agency Budgets": one
+  card per Non-departmental program (16 for FY2027), its budget, positions
+  and a bar scaled among them. It replaces the single Non-departmental
+  card. Names drop "(NDP)" and are title-cased (`Spec::programName()`).
+- **Pages:** each non-County agency has its own page,
+  /budget/non-county/{slug} (route `meck_budget_book.noncounty`): At a
+  glance cards, Budget overview (every line item), Position summary and the
+  three-year chart, from its program block; a note linking to its line in
+  the Non-departmental budget; and "Jump to a non-County agency" (type-ahead,
+  Full approved budget, previous and next; GET /budget/non-county without
+  JavaScript). Funding adjustments stay on the Non-departmental page, which
+  is unchanged.
+
 ## 1.13.0 – Dec. 1, 2026
 
 Introduction: carousel, in-page Contents link, section jump bar.

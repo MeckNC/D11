@@ -283,6 +283,42 @@ final class Spec {
   }
 
   /**
+   * 1.14.0: a Non-departmental program's name as a non-County agency
+   * name. Drops the "(NDP)" tag; names typed in capitals become title case,
+   * with short words lower case and known acronyms kept
+   * ("CENTRALINA REGIONAL COUNCIL OF GOVERNMENTS (NDP)" → "Centralina
+   * Regional Council of Governments"). Mixed-case names are kept as typed.
+   */
+  public static function programName(string $raw): string {
+    $n = trim((string) preg_replace('/\s*\(NDP\)\s*$/i', '', trim($raw)));
+    if ($n === '' || $n !== mb_strtoupper($n)) {
+      return $n;
+    }
+    $small = ['a', 'an', 'and', 'as', 'at', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'with'];
+    $keep = ['ABC', 'COG', 'NC', 'CMS', 'CPCC', 'YMCA', 'MEDIC', 'US'];
+    $words = preg_split('/(\s+|-|\/)/', mb_strtolower($n), -1, PREG_SPLIT_DELIM_CAPTURE);
+    $out = '';
+    $first = TRUE;
+    foreach ($words as $w) {
+      if ($w === '' || preg_match('/^(\s+|-|\/)$/', $w)) {
+        $out .= $w;
+        continue;
+      }
+      if (in_array(mb_strtoupper($w), $keep, TRUE)) {
+        $out .= mb_strtoupper($w);
+      }
+      elseif (!$first && in_array($w, $small, TRUE)) {
+        $out .= $w;
+      }
+      else {
+        $out .= mb_strtoupper(mb_substr($w, 0, 1)) . mb_substr($w, 1);
+      }
+      $first = FALSE;
+    }
+    return $out;
+  }
+
+  /**
    * The default department list for a first budget year.
    */
   public static function defaultDepartments(): array {

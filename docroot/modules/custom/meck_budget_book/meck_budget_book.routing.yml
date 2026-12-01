@@ -30,6 +30,24 @@ meck_budget_book.agency:
   requirements:
     _permission: 'access content'
     slug: '[a-z0-9-]+'
+# 1.14.0: non-County agency pages (one per Non-departmental program) and
+# their jump bar without JavaScript.
+meck_budget_book.noncounty:
+  path: '/budget/non-county/{slug}'
+  defaults:
+    _controller: '\Drupal\meck_budget_book\Controller\PublicController::nonCounty'
+    _title_callback: '\Drupal\meck_budget_book\Controller\PublicController::nonCountyTitle'
+  requirements:
+    _permission: 'access content'
+    slug: '[a-z0-9-]+'
+
+meck_budget_book.noncounty_jump:
+  path: '/budget/non-county'
+  defaults:
+    _controller: '\Drupal\meck_budget_book\Controller\PublicController::nonCountyJump'
+  requirements:
+    _permission: 'access content'
+
 # 1.13.0: "Jump to a section" without JavaScript (GET ?section= or ?q=).
 meck_budget_book.intro_jump:
   path: '/budget/introduction'

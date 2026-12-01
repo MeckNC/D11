@@ -7,6 +7,7 @@ namespace Drupal\meck_budget_book\Controller;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\meck_budget_book\Builder;
 use Drupal\meck_budget_book\Intro;
+use Drupal\meck_budget_book\Spec;
 use Drupal\meck_budget_book\Store;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Drupal\Core\Cache\CacheableMetadata;
@@ -129,6 +130,84 @@ final class PublicController extends ControllerBase {
    */
   public function agencies(Request $request): array {
     return Builder::titleBand($this->builder->page('agencies', $this->opts($request)));
+  }
+
+  /**
+   * 1.14.0: a non-County agency page.
+   */
+  public function nonCounty(string $slug, Request $request): array {
+    $build = $this->builder->nonCounty($slug, $this->opts($request));
+    if ($build === NULL) {
+      throw new NotFoundHttpException();
+    }
+    return Builder::titleBand($build);
+  }
+
+  /**
+   * 1.14.0: a non-County agency page title: the program name, tidied.
+   */
+  public function nonCountyTitle(string $slug): string {
+    foreach ($this->nonCountyNames() as $s => $name) {
+      if ($s === $slug) {
+        return $name;
+      }
+    }
+    return 'Non-County agency budget';
+  }
+
+  /**
+   * 1.14.0: "Jump to a non-County agency" without JavaScript. A known slug
+   * (or a typed name matching one) opens its page; otherwise the cards on
+   * /budget.
+   */
+  public function nonCountyJump(Request $request): LocalRedirectResponse {
+    $keep = self::keep($request);
+    $slug = (string) $request->query->get('agency', '');
+    $q = mb_strtolower(trim((string) $request->query->get('q', '')));
+    $names = $this->nonCountyNames();
+    $found = NULL;
+    if (isset($names[$slug])) {
+      $found = $slug;
+    }
+    elseif ($q !== '') {
+      $hits = [];
+      foreach ($names as $s => $name) {
+        $t = mb_strtolower($name);
+        if ($t === $q) {
+          $hits = [$s];
+          break;
+        }
+        if (str_contains($t, $q)) {
+          $hits[] = $s;
+        }
+      }
+      $found = count($hits) === 1 ? $hits[0] : NULL;
+    }
+    if ($found !== NULL) {
+      return self::goTo(Url::fromRoute('meck_budget_book.noncounty', ['slug' => $found], ['query' => $keep]), 302);
+    }
+    return self::goTo(Builder::bookUrl(['query' => $keep, 'fragment' => 'agencies-noncounty']), 302);
+  }
+
+  /**
+   * 1.14.0: slug => name of the newest published year's non-County
+   * agencies.
+   */
+  private function nonCountyNames(): array {
+    $fy = $this->store->newestPublished();
+    $out = [];
+    foreach (($fy ? $this->store->year($fy)['departments'] ?? [] : []) as $d) {
+      if (($d['kind'] ?? '') !== 'nondept') {
+        continue;
+      }
+      foreach (array_keys($this->store->get($fy, 'agency:' . $d['slug'])['data']['tables']['blocks'] ?? []) as $p) {
+        if ($p !== 'Agency total') {
+          $name = Spec::programName((string) $p);
+          $out[Spec::slug($name)] = $name;
+        }
+      }
+    }
+    return $out;
   }
 
   /**

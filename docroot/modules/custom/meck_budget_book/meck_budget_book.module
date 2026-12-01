@@ -28,7 +28,7 @@ function meck_budget_book_theme(): array {
       'variables' => ['action' => '', 'items' => [], 'departments' => 0, 'has_nondept' => FALSE, 'current' => NULL, 'prev' => NULL, 'next' => NULL, 'hidden' => [], 'book_url' => NULL, 'kind' => 'agency'],
     ],
     'mbb_agency_grid' => [
-      'variables' => ['shift' => 0, 'id' => 'agencies', 'level' => 2, 'title' => '', 'intro' => '', 'groups' => [], 'grouped' => TRUE, 'count' => 0, 'nondept' => NULL, 'top_title' => ''],
+      'variables' => ['shift' => 0, 'id' => 'agencies', 'level' => 2, 'title' => '', 'intro' => '', 'groups' => [], 'grouped' => TRUE, 'count' => 0, 'nondept' => NULL, 'top_title' => '', 'noncounty' => [], 'noncounty_intro' => ''],
     ],
     'mbb_chapter' => [
       'variables' => ['shift' => 0, 'id' => '', 'title' => '', 'intro_title' => NULL, 'intro' => [], 'content' => [], 'empty' => '', 'top_title' => '', 'component_heading' => NULL, 'modifier' => []],
