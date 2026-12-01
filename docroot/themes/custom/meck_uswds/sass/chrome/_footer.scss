@@ -373,7 +373,9 @@
     }
   }
 
-  a.meck-subscribe__link,
+  // 1.0.77: the Sign up link is a Meck button (orange), so it has the
+  // buttons' own hover, pressed and focus states; only its width is set
+  // here (.meck-subscribe--link below).
   input[type="submit"],
   button[type="submit"],
   .button,
@@ -420,13 +422,10 @@
   }
 
   a.meck-subscribe__link {
-    box-sizing: border-box;
-    text-align: center;
+    width: 100%;
 
-    &:hover,
-    &:focus-visible {
-      filter: none;
-      text-decoration: underline;
+    @include footer-desktop {
+      width: auto;
     }
   }
 }

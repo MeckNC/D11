@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.77
+
+- Footer "Sign up" (Stay connected) is a Meck button: Meck Buttons' solid
+  orange, the tone closest to its old color (#bf472d). It now has the
+  buttons' own hover, pressed and focus states instead of an underline.
+  Full width on phones, its own width on desktop (footer library 1.0.11).
+
 ## 1.0.76
 
 - Media pickers fill their window. USWDS caps `.usa-form` at 20rem, which
