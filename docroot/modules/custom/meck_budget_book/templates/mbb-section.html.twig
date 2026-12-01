@@ -37,7 +37,7 @@
          behavior (once('article', 'table') wrapping every table in
          div.text-editor-table-responsive, white-space:nowrap) that this table
          is already handled; the book makes its own tables fit (mbb-fit.js). #}
-      <table class="mbb-table{{ sortable ? ' mbb-sortable' }}{{ table.class ? ' mbb-table--' ~ table.class }}{{ table.collapse|default(false) ? ' mbb-table--acc' }}" role="table" data-once="article"{% if table.collapse|default(false) %} data-acc-find="{{ 'Find a @noun or @row'|t({'@noun': table.noun, '@row': table.rows_noun}) }}" data-acc-items="{{ table.noun ~ 's' }}" data-key-col="{{ table.key }}"{% elseif table.fold|default(false) %} data-mbb-fold data-key-col="{{ table.key }}" data-acc-items="{{ 'rows'|t }}"{% endif %}>
+      <table class="mbb-table{{ sortable ? ' mbb-sortable' }}{{ table.class ? ' mbb-table--' ~ table.class }}{{ table.collapse|default(false) ? ' mbb-table--acc' }}" role="table" data-once="article"{% if table.collapse|default(false) %} data-acc-find="{{ table.find }}" data-acc-items="{{ table.noun_plural }}" data-key-col="{{ table.key }}"{% elseif table.fold|default(false) %} data-mbb-fold data-key-col="{{ table.key }}" data-acc-items="{{ 'rows'|t }}"{% endif %}>
         <caption id="{{ id }}-cap" class="mbb-vh">{{ caption }}</caption>
         {% if table.bands|default([]) %}
           {# 1.5.4: two-row header, "FY2025" (scope=colgroup) over "FT PT LPT"
@@ -89,7 +89,7 @@
               </tbody><tbody role="rowgroup"><tr role="row" class="mbb-row--subgroup"><th scope="rowgroup" role="rowheader" colspan="{{ r.span }}">{{ r.group }}</th></tr>
             {%- elseif r.group is defined -%}
               {%- if r.split|default(false) and not loop.first -%}</tbody><tbody role="rowgroup"{% if acc %} class="mbb-acc{{ r.single|default(false) ? ' mbb-acc--single' }}" id="{{ id }}-g{{ r.acc }}"{% endif %}>{%- endif -%}
-              <tr role="row" class="mbb-row--group"><th scope="colgroup" role="rowheader" colspan="{{ r.span }}">{% if acc %}<span class="mbb-acc__txt"><span class="mbb-acc__name">{{ r.group }}</span> <span class="mbb-acc__n">{{ r.n == 1 ? '1 @row'|t({'@row': table.rows_noun}) : '@n @rows'|t({'@n': r.n, '@rows': table.rows_noun ~ 's'}) }}</span></span>{% if r.amt|default('') %} <span class="mbb-acc__amt"><span class="mbb-vh">{{ r.amt_label }}: </span>{{ r.amt }}</span>{% endif %}{% else %}{{ r.group }}{% endif %}</th></tr>
+              <tr role="row" class="mbb-row--group"><th scope="colgroup" role="rowheader" colspan="{{ r.span }}">{% if acc %}<span class="mbb-acc__txt"><span class="mbb-acc__name">{{ r.group }}</span> <span class="mbb-acc__n">{{ r.n == 0 ? 'No @rows'|t({'@rows': table.rows_plural}) : (r.n == 1 ? '1 @row'|t({'@row': table.rows_noun}) : '@n @rows'|t({'@n': r.n, '@rows': table.rows_plural})) }}</span></span>{% if r.amt|default('') %} <span class="mbb-acc__amt"><span class="mbb-vh">{{ r.amt_label }}: </span>{{ r.amt }}</span>{% endif %}{% else %}{{ r.group }}{% endif %}</th></tr>
             {%- else -%}
               <tr role="row"{% if r.class %} class="{{ r.class }}"{% endif %}>
                 {%- set rid = id ~ '-r' ~ loop.index -%}
