@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.7
+
+- A story with no News Category is tagged "News Release" (the Figma tag
+  line is never empty).
+
 ## 1.0.6
 
 - Grid rows are all the height of the tallest card, so a second row matches the first. One-column (phone) lists keep natural heights.
