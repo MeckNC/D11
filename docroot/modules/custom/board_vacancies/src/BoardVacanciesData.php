@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\board_vacancies;
 
+use Drupal\meck_component_base\ComponentColors;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\media\MediaInterface;
 
@@ -145,6 +146,10 @@ final class BoardVacanciesData {
         return (bool) $value;
 
       case 'select':
+        // Palette colors: theme names, palette refs and older short names.
+        if (!empty($def['color_role'])) {
+          return ComponentColors::clean($def, $value);
+        }
         $value = (string) $value;
         return array_key_exists($value, $def['options']) ? $value : (string) ($def['default'] ?? array_key_first($def['options']));
 

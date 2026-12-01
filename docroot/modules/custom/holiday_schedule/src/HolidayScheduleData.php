@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\holiday_schedule;
 
+use Drupal\meck_component_base\ComponentColors;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\media\MediaInterface;
 
@@ -145,6 +146,10 @@ final class HolidayScheduleData {
         return (bool) $value;
 
       case 'select':
+        // Palette colors: theme names, palette refs and older short names.
+        if (!empty($def['color_role'])) {
+          return ComponentColors::clean($def, $value);
+        }
         $value = (string) $value;
         // Settings saved before the shared title settings used 'h2' style
         // heading levels; map them to '2'.

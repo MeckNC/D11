@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\pdf_alternative;
 
+use Drupal\meck_component_base\ComponentColors;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 
 /**
@@ -78,27 +79,18 @@ final class PdfAlternativeSpec {
           'description' => 'Select a heading type if you want to display this heading with a different style from the current heading type',
           'group' => 'doc',
         ],
-        'heading_highlight' => [
-          'type' => 'select',
+        // Meck color picker (meck_component_base ComponentColors), not a plain
+        // select of colors (CLAUDE.md).
+        'heading_highlight' => ComponentColors::specField('highlight', [
           'title' => 'Highlight',
-          'options' => [
-            '' => 'None',
-            'primary-color-teal' => 'Teal',
-            'primary-color-poppy-red' => 'Poppy red',
-            'primary-color-poppy-red-adjusted' => 'Poppy red adjusted',
-            'primary-color-purple' => 'Purple',
-            'text-color-black' => 'Black',
-            'text-color-adjusted-cool-gray' => 'Adjusted cool gray',
-            'text-color-white' => 'White',
-            'secondary-color-cool-gray' => 'Cool gray',
-            'secondary-color-gold' => 'Gold',
-            'secondary-color-blue' => 'Blue',
-            'secondary-color-green' => 'Green',
-            'secondary-color-logo-blue' => 'Logo blue',
-          ],
           'default' => '',
           'group' => 'doc',
-        ],
+          // Older saved names (for example "faded-purple") map on read.
+          'color_aliases' => TRUE,
+          // Only these colors, so saved blocks render as before.
+          'color_open' => FALSE,
+          'color_empty_label' => 'None',
+        ], TRUE, ['primary-color-teal', 'primary-color-poppy-red', 'primary-color-poppy-red-adjusted', 'primary-color-purple', 'text-color-black', 'text-color-adjusted-cool-gray', 'text-color-white', 'secondary-color-cool-gray', 'secondary-color-gold', 'secondary-color-blue', 'secondary-color-green', 'secondary-color-logo-blue']),
         'heading_center' => [
           'type' => 'checkbox',
           'title' => 'Text align center',
@@ -228,17 +220,18 @@ final class PdfAlternativeSpec {
           'maxlength' => 255,
           'group' => 'display',
         ],
-        'background' => [
-          'type' => 'select',
+        // Meck color picker (meck_component_base ComponentColors), not a plain
+        // select of colors (CLAUDE.md).
+        'background' => ComponentColors::specField('background', [
           'title' => 'Background',
-          'options' => [
-            'faded-purple' => 'Faded purple (bg-meckco-color-faded-purple)',
-            'white' => 'White',
-            'none' => 'None (use the section background)',
-          ],
-          'default' => 'faded-purple',
+          'default' => 'color-faded-purple',
           'group' => 'display',
-        ],
+          // Older saved names (for example "faded-purple") map on read.
+          'color_aliases' => TRUE,
+          // Only these colors, so saved blocks render as before.
+          'color_open' => FALSE,
+          'color_empty_label' => 'None (use the section background)',
+        ], TRUE, ['color-faded-purple', 'color-white']),
       ],
       'lists' => [],
     ];

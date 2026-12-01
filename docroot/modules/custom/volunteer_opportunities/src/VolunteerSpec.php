@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\volunteer_opportunities;
 
+use Drupal\meck_component_base\ComponentColors;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 
 /**
@@ -74,27 +75,18 @@ final class VolunteerSpec {
           'description' => 'Select a heading type if you want to display this heading with a different style from the current heading type',
           'group' => 'intro',
         ],
-        'heading_highlight' => [
-          'type' => 'select',
+        // Meck color picker (meck_component_base ComponentColors), not a plain
+        // select of colors (CLAUDE.md).
+        'heading_highlight' => ComponentColors::specField('highlight', [
           'title' => 'Highlight',
-          'options' => [
-            '' => 'None',
-            'primary-color-teal' => 'Teal',
-            'primary-color-poppy-red' => 'Poppy red',
-            'primary-color-poppy-red-adjusted' => 'Poppy red adjusted',
-            'primary-color-purple' => 'Purple',
-            'text-color-black' => 'Black',
-            'text-color-adjusted-cool-gray' => 'Adjusted cool gray',
-            'text-color-white' => 'White',
-            'secondary-color-cool-gray' => 'Cool gray',
-            'secondary-color-gold' => 'Gold',
-            'secondary-color-blue' => 'Blue',
-            'secondary-color-green' => 'Green',
-            'secondary-color-logo-blue' => 'Logo blue',
-          ],
           'default' => '',
           'group' => 'intro',
-        ],
+          // Older saved names (for example "faded-purple") map on read.
+          'color_aliases' => TRUE,
+          // Only these colors, so saved blocks render as before.
+          'color_open' => FALSE,
+          'color_empty_label' => 'None',
+        ], TRUE, ['primary-color-teal', 'primary-color-poppy-red', 'primary-color-poppy-red-adjusted', 'primary-color-purple', 'text-color-black', 'text-color-adjusted-cool-gray', 'text-color-white', 'secondary-color-cool-gray', 'secondary-color-gold', 'secondary-color-blue', 'secondary-color-green', 'secondary-color-logo-blue']),
         'heading_center' => [
           'type' => 'checkbox',
           'title' => 'Text align center',
@@ -187,53 +179,43 @@ final class VolunteerSpec {
           'description' => 'Leave empty to hide the block.',
           'group' => 'display',
         ],
-        'accent' => [
-          'type' => 'select',
+        // Meck color picker (meck_component_base ComponentColors), not a plain
+        // select of colors (CLAUDE.md).
+        'accent' => ComponentColors::specField('accent', [
           'title' => 'Card accent color',
-          'options' => [
-            'primary-color-purple' => 'Purple',
-            'primary-color-teal' => 'Teal',
-            'secondary-color-logo-blue' => 'Logo blue',
-            'secondary-color-green' => 'Green',
-            'secondary-color-gold' => 'Gold',
-            'primary-color-poppy-red-adjusted' => 'Poppy red (adjusted)',
-          ],
           'default' => 'primary-color-purple',
           'description' => 'The top border of each card and the spots bar. Decoration only; every fact is also in text.',
           'group' => 'display',
-        ],
-        'button_color' => [
-          'type' => 'select',
+          // Older saved names (for example "faded-purple") map on read.
+          'color_aliases' => TRUE,
+          // Only these colors, so saved blocks render as before.
+          'color_open' => FALSE,
+        ], FALSE, ['primary-color-purple', 'primary-color-teal', 'secondary-color-logo-blue', 'secondary-color-green', 'secondary-color-gold', 'primary-color-poppy-red-adjusted']),
+        // Meck color picker (meck_component_base ComponentColors), not a plain
+        // select of colors (CLAUDE.md).
+        'button_color' => ComponentColors::specField('button', [
           'title' => 'Button color',
-          'options' => [
-            '' => 'Theme color (no override)',
-            'primary-color-purple' => 'Purple',
-            'primary-color-teal' => 'Teal',
-            'primary-color-poppy-red-adjusted' => 'Poppy red (adjusted)',
-            'secondary-color-logo-blue' => 'Logo blue',
-            'secondary-color-blue' => 'Blue',
-            'secondary-color-gold' => 'Gold',
-            'secondary-color-green' => 'Green',
-            'secondary-color-cool-gray' => 'Cool gray',
-            'text-color-black' => 'Black',
-            'text-color-adjusted-cool-gray' => 'Adjusted cool gray',
-          ],
           'default' => '',
           'description' => 'Sign up uses the Primary button; Join waitlist uses the Secondary (outline) button. Plain poppy red is not offered: no text on it reaches 4.5:1.',
           'group' => 'display',
-        ],
-        'background' => [
-          'type' => 'select',
+          // Older saved names (for example "faded-purple") map on read.
+          'color_aliases' => TRUE,
+          // Only these colors, so saved blocks render as before.
+          'color_open' => FALSE,
+          'color_empty_label' => 'Theme color (no override)',
+        ], TRUE, ['primary-color-purple', 'primary-color-teal', 'primary-color-poppy-red-adjusted', 'secondary-color-logo-blue', 'secondary-color-blue', 'secondary-color-gold', 'secondary-color-green', 'secondary-color-cool-gray', 'text-color-black', 'text-color-adjusted-cool-gray']),
+        // Meck color picker (meck_component_base ComponentColors), not a plain
+        // select of colors (CLAUDE.md).
+        'background' => ComponentColors::specField('background', [
           'title' => 'Background',
-          'options' => [
-            '' => 'None (use the section background)',
-            'color-white' => 'White',
-            'color-faded-purple' => 'Faded purple',
-            'color-overlay-gray' => 'Overlay gray',
-          ],
           'default' => '',
           'group' => 'display',
-        ],
+          // Older saved names (for example "faded-purple") map on read.
+          'color_aliases' => TRUE,
+          // Only these colors, so saved blocks render as before.
+          'color_open' => FALSE,
+          'color_empty_label' => 'None (use the section background)',
+        ], TRUE, ['color-white', 'color-faded-purple', 'color-overlay-gray']),
       ],
       'lists' => [
         'items' => [
