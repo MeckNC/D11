@@ -100,7 +100,13 @@ final class TablesCollapseTest extends UnitTestCase {
       'Fund balance' => 0,
       'County' => 10,
     ];
-    $view = Tables::view($t, [$row('Mandated', 'A'), $row('Mandated', 'B'), $row('Discretionary', 'C'), $row('Discretionary', 'D')], 2027, 'Adopted');
+    $rows = [
+      $row('Mandated', 'A'),
+      $row('Mandated', 'B'),
+      $row('Discretionary', 'C'),
+      $row('Discretionary', 'D'),
+    ];
+    $view = Tables::view($t, $rows, 2027, 'Adopted');
     $this->assertTrue($view['collapse']);
     $this->assertSame('quadrant', $view['noun']);
     $labels = array_map(fn($r) => $r['cells'][0]['text'] ?? '', array_filter($view['body'], fn($r) => ($r['class'] ?? '') === 'mbb-row--subtotal'));
@@ -140,7 +146,8 @@ final class TablesCollapseTest extends UnitTestCase {
    * @covers ::view
    */
   public function testFoldTablesKeyColumn(): void {
-    foreach (['tbl_StaffSummary', 'tbl_StaffChanges', 'tbl_CmsFunding', 'tbl_CpccFunding', 'tbl_KeyFigures'] as $table) {
+    $tables = ['tbl_StaffSummary', 'tbl_StaffChanges', 'tbl_CmsFunding', 'tbl_CpccFunding', 'tbl_KeyFigures'];
+    foreach ($tables as $table) {
       $t = Spec::table($table === 'tbl_KeyFigures' ? 'glance' : 'summaries', $table);
       $this->assertNotNull($t, $table);
       $this->assertTrue($t['display']['fold'] ?? FALSE, $table);
