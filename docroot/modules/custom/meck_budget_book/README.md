@@ -8,8 +8,10 @@ every page has a **year picker** and a **compare** option.
 Covered: Budget at a glance, Budget Summaries, Revenue Detail, Expenditure
 Detail, agency pages (budget overview, positions, programs, funding
 adjustments), Non-departmental, Capital Improvement Program and Financial
-Appendices. Not covered by design: narrative sections (transmittal letter,
-history, county seal, leadership) and performance measures.
+Appendices, and (1.9.0) an Introduction written for the web: Transmittal
+Letter, Executive Summary, Budget Roadmap, Budget Process Overview, Balanced
+Scorecard Development, Program Review & Deep Dive. Not covered by design:
+history, county seal, leadership and performance measures.
 
 ## Requirements
 
@@ -102,6 +104,39 @@ show “No annual budget has been published yet.”
 The module reserves `/budget` and paths below it during inbound alias
 processing. Existing content and aliases are preserved. An existing budget
 node can still be reached by its direct node path.
+
+## Introduction (1.9.0)
+
+An Introduction chapter on /budget, right after Budget at a glance, and a
+page for each text section at `/budget/introduction/{section}`:
+`transmittal-letter`, `executive-summary`, `budget-process-overview`,
+`balanced-scorecard`, `program-review`. OMB writes each section for the web
+each year (Content > Budget book > Text and workbooks > Introduction > Edit
+section): an optional title (the Scorecard's default carries the years,
+"FY2027–FY2030 Balanced Scorecard Development"), a kicker, a one or two
+sentence summary, up to four key facts, the body (Filtered HTML; each
+Heading 3 becomes an "On this page" link) and an "In plain words" line. No
+PDF content: the point is that residents read the budget here.
+
+- **On /budget:** a list of the sections beside a preview of the chosen one
+  (ARIA tabs; every preview shows without JavaScript), then the **Budget
+  Roadmap**: the Interactive timeline component (the "process" chapter from
+  components, renamed), horizontal, edited under Introduction > Edit
+  roadmap. The Roadmap has no Contents entry of its own.
+- **A section page:** the Contents nav with Introduction open, a progress bar
+  over the text sections, the kicker, read time, the summary and fact chips,
+  "On this page", the key figure cards (Executive Summary only), the body,
+  "In plain words", and Previous / Next (the Roadmap links to
+  /budget#budget-process).
+- **Storage:** the year's texts JSON (`intro_<section>`, like the chapter
+  intros); no table, field or config change. A section with no summary and
+  no body is not shown, has no Contents link and its page is a 404.
+- **New year:** the text is copied from the newest published year, unchecked;
+  the Roadmap starts empty. Review and publish lists sections that show but
+  are not checked.
+- **Example text:** `drush php:script ../scripts/meck-budget-intro-examples.php`
+  (`--fy=`, `--published`, `--replace`, `--clear`) fills the empty sections and
+  the Roadmap with text marked "Example text", to try the pages.
 
 ## Pages
 
