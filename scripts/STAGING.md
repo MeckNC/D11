@@ -65,6 +65,27 @@ new once Acquia is back (a new Acquia API key and secret, and a new SSH key
 pair added to Acquia), and confirm `MEO_KNOWN_HOSTS` against Acquia's
 published host keys. Do not reuse keys made before the incident.
 
+## Backups and rolling back Stage
+
+Every deploy backs up each D11 site's database first ("backup", on by
+default): `drush sql:dump` on Stage to
+`/mnt/files/<group>.<env>/backups/pre-<date>/<domain>.sql.gz`, with the code
+Stage ran in `code.txt`. The 5 newest are kept. If a backup fails, nothing is
+deployed. The run summary shows the backup name and the code Stage ran.
+
+To undo a deploy: Actions > **Roll back MEO Stage** > Run workflow:
+
+- **backup**: the name from the deploy summary (`pre-20261201-2130`).
+- **code**: the branch, tag or commit from "Stage ran ..." in that summary.
+  Leave it empty to restore databases only.
+- **sites**: `all` (every site in the backup) or some domains.
+- Tick **confirm**.
+
+It puts the code back first, then for each site empties the database
+(`sql:drop`), loads the dump (`sql:query --file`) and clears caches. Files
+are not touched. MEO's own daily backups (last 3 days, site > Databases)
+are there too.
+
 ## Testing a pull request on Stage (Jarvis)
 
 The workflow is `.github/workflows/stage-pr-test.yml` ("Test a pull request

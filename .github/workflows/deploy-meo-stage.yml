@@ -13,6 +13,12 @@
 # databases. The repository holds the built code (vendor, core and contrib
 # are committed), so there is no build step.
 #
+# Before pushing code it backs up each D11 site's database on Stage
+# ("backup", on by default): drush sql:dump to
+# /mnt/files/<group>.<env>/backups/pre-<date>/, with the code Stage ran, and
+# keeps the 5 newest. The run summary names the backup; "Roll back MEO
+# Stage" (rollback-meo-stage.yml) puts that code and those databases back.
+#
 # Set up once in GitHub (Settings > Secrets and variables > Actions); the
 # values stay there, never in this repository:
 #   Secrets
@@ -53,6 +59,10 @@ on:
         description: 'Push and deploy the code (off: only run updb and cr)'
         type: boolean
         default: true
+      backup:
+        description: 'Back up each D11 site database first (drush sql:dump on Stage; restore with "Roll back MEO Stage")'
+        type: boolean
+        default: true
       sites:
         description: 'Sites (domains, comma separated; "all" for every Stage domain)'
         required: true
@@ -74,6 +84,9 @@ on:
       deploy_code:
         type: boolean
         default: true
+      backup:
+        type: boolean
+        default: true
       sites:
         type: string
         default: 'all'
@@ -92,6 +105,8 @@ on:
         value: ${{ jobs.deploy.outputs.sha }}
       domains:
         value: ${{ jobs.deploy.outputs.domains }}
+      backup:
+        value: ${{ jobs.deploy.outputs.backup }}
 
 permissions:
   contents: read
@@ -115,6 +130,7 @@ jobs:
     outputs:
       sha: ${{ steps.commit.outputs.sha }}
       domains: ${{ steps.sites.outputs.domains }}
+      backup: ${{ steps.backup.outputs.name }}
     env:
       # Site keys that already have a D11 database on Stage (repository
       # variable MEO_D11_SITES): "www", "www, parkandrec", ... or "all".
@@ -201,6 +217,69 @@ jobs:
           acli self:telemetry:disable --no-interaction
           acli auth:login --no-interaction --key="$ACLI_KEY" --secret="$ACLI_SECRET"
 
+      - name: Pick the D11 sites
+        id: pick
+        env:
+          SITES: ${{ inputs.sites }}
+        run: |
+          set -euo pipefail
+          if [ "$SITES" = "all" ]; then
+            acli api:environments:domain-list "$MEO_ENV" --no-interaction > "$RUNNER_TEMP/domains.json"
+            mapfile -t DOMAINS < <(jq -r '.[] | (.hostname // .name // empty)' "$RUNNER_TEMP/domains.json" | sort -u)
+          else
+            IFS=',' read -r -a DOMAINS <<< "$SITES"
+          fi
+          # Only D11 sites, one domain per site (Acquia's own address first).
+          printf '%s\n' "${DOMAINS[@]}" \
+            | python3 scripts/meck_modules.py --pick "$D11_SITES" 2> "$RUNNER_TEMP/skipped.txt" \
+            | sed 's/^ *//; s/ *$//' | grep -v '^$' > "$RUNNER_TEMP/d11-domains.txt" || true
+          echo "$(wc -l < "$RUNNER_TEMP/d11-domains.txt") D11 site(s):"; cat "$RUNNER_TEMP/d11-domains.txt"
+
+      # 1.0 (Dec. 2026): a rollback point. Each D11 site's database is dumped
+      # on Stage, gzipped, to /mnt/files/<group>.<env>/backups/<name>/ (outside
+      # the web root, next to secrets.settings.php), with the code Stage ran,
+      # before any code is pushed. "Roll back MEO Stage" restores them.
+      - name: Back up D11 site databases
+        id: backup
+        if: ${{ inputs.deploy_code && inputs.backup }}
+        run: |
+          set -euo pipefail
+          mapfile -t DOMAINS < "$RUNNER_TEMP/d11-domains.txt"
+          if [ "${#DOMAINS[@]}" -eq 0 ]; then
+            echo "No D11 sites to back up."; exit 0
+          fi
+          NAME="pre-$(date -u +%Y%m%d-%H%M)"
+          FIRST="https://${DOMAINS[0]}"
+          # The backup folder, made by PHP on Stage (no shell there, only drush).
+          DIR=$(acli remote:drush "$MEO_ENV" -- --uri="$FIRST" php:eval \
+            '$d = sprintf("/mnt/files/%s.%s/backups/'"$NAME"'", getenv("AH_SITE_GROUP"), getenv("AH_SITE_ENVIRONMENT")); if (!is_dir($d)) { mkdir($d, 0770, TRUE); } echo "DIR=" . $d . PHP_EOL;' \
+            | sed -n 's/^DIR=//p' | tail -1)
+          case "$DIR" in /mnt/files/*.*/backups/pre-*) ;; *) echo "Could not make the backup folder on Stage (got: $DIR). Nothing deployed."; exit 1 ;; esac
+          # What Stage runs now, kept with the dumps.
+          PREV=$(acli api:environments:find "$MEO_ENV" --no-interaction | jq -r '.vcs.path // empty')
+          acli remote:drush "$MEO_ENV" -- --uri="$FIRST" php:eval \
+            'file_put_contents("'"$DIR"'/code.txt", "'"${PREV:-unknown}"'" . PHP_EOL);' > /dev/null
+          FAILED=0
+          for d in "${DOMAINS[@]}"; do
+            if acli remote:drush "$MEO_ENV" -- --uri="https://$d" sql:dump --gzip --result-file="$DIR/$d.sql" > /dev/null; then
+              echo "backed up: $d"
+            else
+              echo "FAILED: $d"; FAILED=1
+            fi
+          done
+          if [ "$FAILED" -ne 0 ]; then
+            echo "A backup failed, so nothing was deployed. Rerun, or turn off 'backup' to deploy without one."; exit 1
+          fi
+          # Keep the 5 newest backups (pull request test runs deploy too).
+          acli remote:drush "$MEO_ENV" -- --uri="$FIRST" php:eval \
+            '$all = glob(dirname("'"$DIR"'") . "/pre-*", GLOB_ONLYDIR); rsort($all); foreach (array_slice($all, 5) as $old) { array_map("unlink", glob("$old/*")); rmdir($old); echo "removed old backup: " . basename($old) . PHP_EOL; }' || true
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Backup: \`$NAME\`"
+            echo "Stage ran \`${PREV:-unknown}\` before this deploy. ${#DOMAINS[@]} D11 site database(s) in \`$DIR\`."
+            echo "To undo this deploy: Actions > Roll back MEO Stage, backup \`$NAME\`, code \`${PREV:-the earlier branch or tag}\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Push to MEO as ${{ env.MEO_BRANCH }}
         if: ${{ inputs.deploy_code }}
         run: |
@@ -227,15 +306,8 @@ jobs:
           ENABLE_MODULES: ${{ inputs.enable_modules }}
         run: |
           set -euo pipefail
-          if [ "$SITES" = "all" ]; then
-            acli api:environments:domain-list "$MEO_ENV" --no-interaction > "$RUNNER_TEMP/domains.json"
-            mapfile -t DOMAINS < <(jq -r '.[] | (.hostname // .name // empty)' "$RUNNER_TEMP/domains.json" | sort -u)
-          else
-            IFS=',' read -r -a DOMAINS <<< "$SITES"
-          fi
-          # Only D11 sites, one domain per site (Acquia's own address first).
-          mapfile -t DOMAINS < <(printf '%s\n' "${DOMAINS[@]}" \
-            | python3 scripts/meck_modules.py --pick "$D11_SITES" 2> "$RUNNER_TEMP/skipped.txt")
+          # The D11 sites picked before the backup (step "Pick the D11 sites").
+          mapfile -t DOMAINS < "$RUNNER_TEMP/d11-domains.txt"
           if [ -s "$RUNNER_TEMP/skipped.txt" ]; then
             {
               echo "## Not D11 yet, left alone ($(wc -l < "$RUNNER_TEMP/skipped.txt"))"
