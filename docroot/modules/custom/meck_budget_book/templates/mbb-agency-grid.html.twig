@@ -16,8 +16,9 @@
  * card plus intro, or NULL), top_title (1.2.0: on /budget, the page title
  * for the Back to top button at the end of the Agencies chapter).
  *
- * 1.14.0: "Department Budgets" and "Non-County Agency Budgets" (ids
- * {id}-departments and {id}-noncounty, the Contents nav links). noncounty:
+ * 1.14.0: "Department Budgets" and (1.15.0) "Non-departmental Budgets"
+ * (ids {id}-departments and {id}-nondept, the Contents nav links), its
+ * cards under noncounty_groups. noncounty:
  * one card per non-County agency (name, url, amt, total, meta, pct), with
  * noncounty_intro; it replaces the single Non-departmental card.
  */
@@ -84,24 +85,33 @@
   </section>
   {% endif %}
   {% if noncounty %}
-  <section class="mbb-agencies__part mbb-noncounty" id="{{ id }}-noncounty" aria-labelledby="{{ id }}-noncounty-h">
-    <h{{ sl }} id="{{ id }}-noncounty-h" class="mbb-h mbb-agencies__ph meckco-heading-{{ sv }}">{{ 'Non-County Agency Budgets'|t }} <span class="mbb-agencies__n">{{ '(@n)'|t({'@n': noncounty|length}) }}</span></h{{ sl }}>
+  {# 1.15.0: "Non-departmental Budgets", one card per program under its
+     group (noncounty_groups: key, title, intro, id, items). #}
+  <section class="mbb-agencies__part mbb-noncounty" id="{{ id }}-nondept" aria-labelledby="{{ id }}-nondept-h">
+    <h{{ sl }} id="{{ id }}-nondept-h" class="mbb-h mbb-agencies__ph meckco-heading-{{ sv }}">{{ 'Non-departmental Budgets'|t }} <span class="mbb-agencies__n">{{ '(@n)'|t({'@n': noncounty|length}) }}</span></h{{ sl }}>
     {% if noncounty_intro %}<p>{{ noncounty_intro }}</p>{% endif %}
-    <ul class="mbb-agrid mbb-agrid--nc" aria-labelledby="{{ id }}-noncounty-h">
-      {% for a in noncounty %}
-      <li data-name="{{ a.name|lower }}" data-total="{{ a.total }}">
-        <article class="mbb-acard">
-          <h{{ hl }} class="mbb-acard__h"><a href="{{ a.url }}">{{ a.name }}</a></h{{ hl }}>
-          <span class="amt">{{ a.amt }}</span>
-          <p class="meta">{{ a.meta }}</p>
-          <span class="bar" aria-hidden="true"><span style="width: {{ a.pct }}%"></span></span>
-        </article>
-      </li>
-      {% endfor %}
-    </ul>
+    {% for g in noncounty_groups|default([{'title': '', 'intro': '', 'id': id ~ '-ndp', 'items': noncounty}]) %}
+    <div class="mbb-agroup-wrap">
+      {% if g.title %}<h{{ hl }} class="mbb-agroup" id="{{ g.id }}">{{ g.title }} <span class="mbb-agencies__n">{{ '(@n)'|t({'@n': g.items|length}) }}</span></h{{ hl }}>{% endif %}
+      {% if g.intro %}<p class="mbb-agroup__intro">{{ g.intro }}</p>{% endif %}
+      <ul class="mbb-agrid mbb-agrid--nc"{% if g.title %} aria-labelledby="{{ g.id }}"{% else %} aria-labelledby="{{ id }}-nondept-h"{% endif %}>
+        {% for a in g.items %}
+        <li data-name="{{ a.name|lower }}" data-total="{{ a.total }}">
+          <article class="mbb-acard">
+            {% set ch = g.title ? cl : hl %}
+            <h{{ ch }} class="mbb-acard__h"><a href="{{ a.url }}">{{ a.name }}</a></h{{ ch }}>
+            <span class="amt">{{ a.amt }}</span>
+            <p class="meta">{{ a.meta }}</p>
+            <span class="bar" aria-hidden="true"><span style="width: {{ a.pct }}%"></span></span>
+          </article>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
   </section>
   {% endif %}
-  {% if nondept %}
+  {% if nondept and not noncounty %}
   <section class="mbb-agencies__part mbb-nondept" id="{{ id }}-nondept" aria-labelledby="{{ id }}-nondept-h">
     <h{{ sl }} id="{{ id }}-nondept-h" class="mbb-h mbb-agencies__ph meckco-heading-{{ sv }}">{{ 'Non-departmental'|t }}</h{{ sl }}>
     <p>{{ nondept.intro }}</p>

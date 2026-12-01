@@ -30,10 +30,10 @@ meck_budget_book.agency:
   requirements:
     _permission: 'access content'
     slug: '[a-z0-9-]+'
-# 1.14.0: non-County agency pages (one per Non-departmental program) and
-# their jump bar without JavaScript.
+# 1.14.0: a page per Non-departmental program (1.15.0: under
+# /budget/non-departmental/) and its jump bar without JavaScript.
 meck_budget_book.noncounty:
-  path: '/budget/non-county/{slug}'
+  path: '/budget/non-departmental/{slug}'
   defaults:
     _controller: '\Drupal\meck_budget_book\Controller\PublicController::nonCounty'
     _title_callback: '\Drupal\meck_budget_book\Controller\PublicController::nonCountyTitle'
@@ -42,7 +42,7 @@ meck_budget_book.noncounty:
     slug: '[a-z0-9-]+'
 
 meck_budget_book.noncounty_jump:
-  path: '/budget/non-county'
+  path: '/budget/non-departmental-budgets'
   defaults:
     _controller: '\Drupal\meck_budget_book\Controller\PublicController::nonCountyJump'
   requirements:
@@ -266,6 +266,18 @@ meck_budget_book.chapter:
     _permission: 'administer budget book'
     fy: '[0-9]{4}'
     chapter: 'documents|process'
+  options:
+    _admin_route: TRUE
+
+# 1.15.0: the group each Non-departmental program is listed under.
+meck_budget_book.ndp_groups:
+  path: '/admin/content/budget-book/{fy}/non-departmental-groups'
+  defaults:
+    _form: '\Drupal\meck_budget_book\Form\NdpGroupsForm'
+    _title: 'Non-departmental groups'
+  requirements:
+    _permission: 'administer budget book'
+    fy: '[0-9]{4}'
   options:
     _admin_route: TRUE
 

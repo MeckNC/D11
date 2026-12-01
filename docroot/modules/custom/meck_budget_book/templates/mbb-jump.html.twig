@@ -22,11 +22,11 @@
  */
 #}
 {% set sec = kind|default('agency') == 'section' %}
-{# 1.14.0: kind 'noncounty' on non-County agency pages (GET /budget/non-county). #}
+{# 1.14.0: kind 'noncounty' on non-County agency pages (GET /budget/non-departmental-budgets). #}
 {% set nc = kind|default('agency') == 'noncounty' %}
-<form class="mbb-jump{{ sec ? ' mbb-jump--section' }}" method="get" action="{{ action }}" role="search" aria-label="{{ sec ? 'Introduction sections'|t : (nc ? 'Non-County agency budgets'|t : 'Agency budgets'|t) }}" data-hint="{{ sec ? 'Type a name, like “letter” or “summary”'|t : (nc ? 'Type a name, like “marine” or “Centralina”'|t : 'Type a name, like “library” or “health”'|t) }}" data-list-label="{{ sec ? 'Sections'|t : 'Agencies'|t }}">
+<form class="mbb-jump{{ sec ? ' mbb-jump--section' }}" method="get" action="{{ action }}" role="search" aria-label="{{ sec ? 'Introduction sections'|t : (nc ? 'Non-departmental budgets'|t : 'Agency budgets'|t) }}" data-hint="{{ sec ? 'Type a name, like “letter” or “summary”'|t : (nc ? 'Type a name, like “marine” or “retiree”'|t : 'Type a name, like “library” or “health”'|t) }}" data-list-label="{{ sec ? 'Sections'|t : 'Agencies'|t }}">
   <div class="mbb-jump__field">
-    <label for="mbb-jump-sel" class="mbb-jump__label">{{ sec ? 'Jump to a section'|t : (nc ? 'Jump to a non-County agency'|t : 'Jump to an agency'|t) }} <span class="mbb-jump__hint">{% if sec %}{{ '@n Introduction sections, in reading order'|t({'@n': items|length}) }}{% elseif nc %}{{ '@n non-County agencies'|t({'@n': items|length}) }}{% elseif has_nondept %}{{ '@n departments A to Z, then Non-departmental'|t({'@n': departments}) }}{% else %}{{ '@n agencies, A to Z'|t({'@n': items|length}) }}{% endif %}</span></label>
+    <label for="mbb-jump-sel" class="mbb-jump__label">{{ sec ? 'Jump to a section'|t : (nc ? 'Jump to a Non-departmental budget'|t : 'Jump to an agency'|t) }} <span class="mbb-jump__hint">{% if sec %}{{ '@n Introduction sections, in reading order'|t({'@n': items|length}) }}{% elseif nc %}{{ '@n Non-departmental budgets'|t({'@n': items|length}) }}{% elseif has_nondept %}{{ '@n departments A to Z, then Non-departmental'|t({'@n': departments}) }}{% else %}{{ '@n agencies, A to Z'|t({'@n': items|length}) }}{% endif %}</span></label>
     <select id="mbb-jump-sel" name="{{ sec ? 'section' : 'agency' }}">
       {% for i in items %}<option value="{{ i.slug }}" data-url="{{ i.url }}" data-amt="{{ i.amt }}"{{ i.slug == current ? ' selected' }}>{{ i.name }}{% if i.nondept %} {{ '(countywide costs)'|t }}{% endif %}</option>{% endfor %}
     </select>

@@ -6,6 +6,7 @@ namespace Drupal\meck_budget_book\Form;
 
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\meck_budget_book\Intro;
+use Drupal\meck_budget_book\NdpGroups;
 use Drupal\meck_budget_book\Spec;
 
 /**
@@ -79,6 +80,10 @@ final class StartForm extends FormBase {
         $texts[$k] = ['checked' => FALSE] + $from['texts'][$k];
         $texts[$k]['checked'] = FALSE;
       }
+    }
+    // 1.15.0: the Non-departmental groups carry forward as they are.
+    if ($from && !empty($from['texts'][NdpGroups::TEXT_KEY]) && is_array($from['texts'][NdpGroups::TEXT_KEY])) {
+      $texts[NdpGroups::TEXT_KEY] = $from['texts'][NdpGroups::TEXT_KEY];
     }
     $this->store->saveYear([
       'fy' => $fy,

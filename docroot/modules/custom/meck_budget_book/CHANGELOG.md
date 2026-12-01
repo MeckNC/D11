@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.15.0 – Dec. 1, 2026
+
+Non-departmental budgets, grouped by what the money is for.
+
+- "Non-County Agency Budgets" is now **Non-departmental Budgets** (nav link
+  and section, #agencies-nondept): only some programs are outside agencies.
+  The cards sit under five groups, each with a one-line description:
+  Outside agencies and partners; Pass-through funds; Countywide employee
+  costs; Reserves and accounting; Other Non-departmental budgets
+  (`NdpGroups`).
+- OMB sets each program's group per year on **Manage agencies →
+  Non-departmental groups** (/admin/content/budget-book/{fy}/non-departmental-groups,
+  `Form\NdpGroupsForm`). "Suggested" keeps the built-in grouping of the
+  FY2027 programs; new programs default to Other. Choices are saved in the
+  year's texts and copied forward when a new year starts.
+- Program pages move to /budget/non-departmental/{slug} (jump bar fallback
+  /budget/non-departmental-budgets). The eyebrow and the note at the top
+  name the program's group. The jump bar reads "Jump to a Non-departmental
+  budget".
+
 ## 1.14.0 – Dec. 1, 2026
 
 Non-County agency budgets.

@@ -65,6 +65,8 @@ final class AgenciesForm extends FormBase {
       '#type' => 'container', '#attributes' => ['class' => ['mbb-actions', 'mbb-actions--top']],
       'dept' => AdminController::button('Add or remove departments', Url::fromRoute('meck_budget_book.departments', ['fy' => $fy]), TRUE),
       'tpl' => AdminController::button('Agency template', Url::fromRoute('meck_budget_book.template', ['key' => 'agency'])),
+      // 1.15.0: the groups on "Non-departmental Budgets".
+      'ndp' => AdminController::button('Non-departmental groups', Url::fromRoute('meck_budget_book.ndp_groups', ['fy' => $fy]), TRUE),
     ];
     $top['acts']['dept']['#title'] = ['#allowed_tags' => \Drupal\meck_budget_book\Icon::tags(), '#markup' => \Drupal\meck_budget_book\Icon::svg('fa-pen-to-square') . ' ' . $this->t('Add or remove departments')];
     $top['acts']['tpl']['#title'] = ['#allowed_tags' => \Drupal\meck_budget_book\Icon::tags(), '#markup' => \Drupal\meck_budget_book\Icon::svg('fa-file-excel') . ' ' . $this->t('Agency template')];

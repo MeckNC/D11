@@ -8,7 +8,8 @@ use Drupal\KernelTests\KernelTestBase;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
- * Non-County agency cards, pages and the Contents nav (1.14.0).
+ * Non-departmental budget cards, groups, pages and the Contents nav
+ * (1.14.0, 1.15.0).
  *
  * @group meck_budget_book
  */
@@ -67,12 +68,17 @@ class MeckBudgetBookNonCountyTest extends KernelTestBase {
    */
   public function testCardsAndNav(): void {
     $html = $this->html(\Drupal::service('meck_budget_book.builder')->page('landing', ['mode' => 'page', 'h1' => TRUE]));
-    // One card per program, tidied names, linked to its page.
-    $this->assertStringContainsString('id="agencies-noncounty"', $html);
-    $this->assertStringContainsString('Non-County Agency Budgets', $html);
+    // One card per program, tidied names, linked to its page, under its
+    // group (1.15.0): outside agencies first, reserves after.
+    $this->assertStringContainsString('id="agencies-nondept"', $html);
+    $this->assertStringContainsString('Non-departmental Budgets', $html);
+    $this->assertStringContainsString('id="agencies-ndp-outside"', $html);
+    $this->assertStringContainsString('Outside agencies and partners', $html);
+    $this->assertLessThan(strpos($html, 'id="agencies-ndp-reserves"'), strpos($html, 'Lake Norman Marine Commission'));
+    $this->assertGreaterThan(strpos($html, 'id="agencies-ndp-reserves"'), strpos($html, '>Contingency</a>'));
     $this->assertStringContainsString('>Centralina Regional Council of Governments</a>', $html);
-    $this->assertStringContainsString('/budget/non-county/lake-norman-marine-commission', $html);
-    $this->assertStringContainsString('/budget/non-county/contingency', $html);
+    $this->assertStringContainsString('/budget/non-departmental/lake-norman-marine-commission', $html);
+    $this->assertStringContainsString('/budget/non-departmental/contingency', $html);
     $this->assertStringNotContainsString('(NDP)', $html);
     // Contents: two plain in-page links, no agency names, no Agencies
     // toggle, no "All agency budgets".
@@ -80,8 +86,9 @@ class MeckBudgetBookNonCountyTest extends KernelTestBase {
     $nav = substr($nav, 0, strpos($nav, '</nav>'));
     $this->assertStringContainsString('href="#agencies-departments"', $nav);
     $this->assertStringContainsString('Department Budgets', $nav);
-    $this->assertStringContainsString('href="#agencies-noncounty"', $nav);
-    $this->assertStringContainsString('Non-County Agency Budgets', $nav);
+    $this->assertStringContainsString('href="#agencies-nondept"', $nav);
+    $this->assertStringContainsString('Non-departmental Budgets', $nav);
+    $this->assertStringNotContainsString('Non-County', $nav);
     $this->assertStringNotContainsString('All agency budgets', $nav);
     $this->assertStringNotContainsString('Public Library', $nav);
     $this->assertStringNotContainsString('Centralina', $nav);
@@ -95,7 +102,7 @@ class MeckBudgetBookNonCountyTest extends KernelTestBase {
     $builder = \Drupal::service('meck_budget_book.builder');
     $page = $this->html($builder->nonCounty('lake-norman-marine-commission', ['mode' => 'page', 'h1' => TRUE]));
     $this->assertStringContainsString('Lake Norman Marine Commission', $page);
-    $this->assertStringContainsString('Non-County agency', $page);
+    $this->assertStringContainsString('Outside agencies and partners', $page);
     // Its own figures, not the Non-departmental total.
     $this->assertStringContainsString('$50', $page);
     $this->assertStringNotContainsString('$300', $page);
@@ -103,11 +110,34 @@ class MeckBudgetBookNonCountyTest extends KernelTestBase {
     $this->assertStringNotContainsString('id="mbb-programs"', $page);
     $this->assertStringContainsString('/budget/agency/non-departmental#mbb-program-2', $page);
     // The jump bar over the non-County agencies, previous and next.
-    $this->assertStringContainsString('Jump to a non-County agency', $page);
+    $this->assertStringContainsString('Jump to a Non-departmental budget', $page);
     $this->assertStringContainsString('Centralina Regional Council of Governments', $page);
     $this->assertStringContainsString('rel="next"', $page);
     // Unknown slugs are not pages.
     $this->assertNull($builder->nonCounty('no-such-agency', ['mode' => 'page']));
+  }
+
+
+  /**
+   * OMB's group choice wins over the suggested one and carries to the page.
+   */
+  public function testGroupOverride(): void {
+    $store = \Drupal::service('meck_budget_book.store');
+    $y = $store->year(2027);
+    $y['texts'][\Drupal\meck_budget_book\NdpGroups::TEXT_KEY] = ['contingency' => 'outside', 'lake-norman-marine-commission' => 'nope'];
+    $store->saveYear($y);
+    $builder = \Drupal::service('meck_budget_book.builder');
+    $html = $this->html($builder->page('landing', ['mode' => 'page', 'h1' => TRUE]));
+    $this->assertLessThan(strpos($html, 'id="agencies-ndp-reserves"') ?: PHP_INT_MAX, strpos($html, '>Contingency</a>'));
+    // An unknown value falls back to the suggestion.
+    $this->assertSame('outside', \Drupal\meck_budget_book\NdpGroups::of($store->year(2027), 'lake-norman-marine-commission'));
+    $page = $this->html($builder->nonCounty('contingency', ['mode' => 'page', 'h1' => TRUE]));
+    $this->assertStringContainsString('Outside agencies and partners', $page);
+    // The admin screen lists each program with its group select.
+    $form = \Drupal::formBuilder()->getForm(\Drupal\meck_budget_book\Form\NdpGroupsForm::class, 2027);
+    $this->assertSame('outside', $form['table']['contingency']['group']['#default_value']);
+    $this->assertSame('', $form['table']['lake-norman-marine-commission']['group']['#default_value']);
+    $this->assertArrayHasKey('centralina-regional-council-of-governments', $form['table']);
   }
 
 }
