@@ -181,4 +181,89 @@
     },
   };
 
+  /**
+   * 1.8.6: accordion tables (Budget by agency and program). Each group's
+   * tbody (.mbb-acc) starts closed: its name row and subtotal row show, the
+   * rows in between (.mbb-acc__row) are hidden. The name becomes a button
+   * (aria-expanded, aria-controls = its tbody). One "Expand all" button above
+   * the table opens or closes every group. A link to a row inside a closed
+   * group, or printing, opens it. Without this file every row shows.
+   */
+  Drupal.behaviors.mbbAccordion = {
+    attach(context) {
+      once('mbb-acc', 'table.mbb-table--acc', context).forEach((table) => {
+        const groups = Array.from(table.tBodies).filter((b) => b.classList.contains('mbb-acc'));
+        if (!groups.length) {
+          return;
+        }
+        const wrap = table.closest('.mbb-table-wrap');
+        const refit = () => { if (wrap && Drupal.mbbFit) { Drupal.mbbFit(wrap); } };
+        const all = document.createElement('button');
+        all.type = 'button';
+        all.className = 'meck-button meck-button--white meck-button--purple mbb-acc__all';
+        const sync = () => {
+          const open = groups.some((g) => !g.classList.contains('is-closed'));
+          all.textContent = open ? Drupal.t('Collapse all') : Drupal.t('Expand all');
+        };
+        const set = (g, open) => {
+          g.classList.toggle('is-closed', !open);
+          const btn = g.querySelector('.mbb-acc__btn');
+          if (btn) {
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          }
+        };
+        groups.forEach((g) => {
+          const th = g.querySelector('tr.mbb-row--group > th');
+          if (!th) {
+            return;
+          }
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mbb-acc__btn';
+          btn.setAttribute('aria-controls', g.id);
+          const icon = document.createElement('span');
+          icon.className = 'fa-solid fa-angle-right mbb-acc__ico';
+          icon.setAttribute('aria-hidden', 'true');
+          btn.append(icon);
+          while (th.firstChild) {
+            btn.append(th.firstChild);
+          }
+          th.append(btn);
+          btn.addEventListener('click', () => {
+            set(g, g.classList.contains('is-closed'));
+            sync();
+            refit();
+          });
+          set(g, false);
+        });
+        all.addEventListener('click', () => {
+          const open = !groups.some((g) => !g.classList.contains('is-closed'));
+          groups.forEach((g) => set(g, open));
+          sync();
+          refit();
+        });
+        sync();
+        const bar = document.createElement('p');
+        bar.className = 'mbb-acc__bar';
+        bar.append(all);
+        (wrap || table).before(bar);
+        const reveal = () => {
+          const id = decodeURIComponent(location.hash.slice(1));
+          const el = id && document.getElementById(id);
+          const g = el && el.closest && el.closest('tbody.mbb-acc.is-closed');
+          if (g && table.contains(g)) {
+            set(g, true);
+            sync();
+            refit();
+            el.scrollIntoView();
+          }
+        };
+        reveal();
+        window.addEventListener('hashchange', reveal);
+        window.addEventListener('beforeprint', () => groups.forEach((g) => g.classList.add('is-print')));
+        window.addEventListener('afterprint', () => groups.forEach((g) => g.classList.remove('is-print')));
+      });
+    },
+  };
+
 })(Drupal, once);

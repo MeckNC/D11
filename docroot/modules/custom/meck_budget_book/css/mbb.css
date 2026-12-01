@@ -598,3 +598,23 @@ body.mbb-book-h1 .page-title:not(.mbb *, .mbb-wrap *), body.mbb-book-h1 .block-p
 .mbb-chap--component .docl__wrap{padding-block:0;padding-inline:0;max-width:none}
 .mbb-chap--component .itl{margin:0}
 .mbb-chap--component .docl__head > :first-child,.mbb-chap--component .itl__heading{margin-top:0}
+/* 1.8.6: accordion tables (Budget by agency and program). A closed group
+   (tbody.mbb-acc.is-closed) shows its name row and its subtotal row; the
+   rows in between are hidden. The name is a full-width button. Printing
+   opens every group. Without JavaScript nothing is closed. */
+.mbb-acc__bar { margin: 0 0 .75rem; display: flex; justify-content: flex-end; }
+.mbb .mbb-table tbody.mbb-acc.is-closed:not(.is-print) .mbb-acc__row { display: none; }
+.mbb .mbb-table tbody.mbb-acc + tbody.mbb-acc { border-top: 2px solid var(--mbb-line); }
+.mbb .mbb-table .mbb-row--group th:has(> .mbb-acc__btn) { padding: 0; }
+.mbb-acc__btn { display: flex; align-items: center; gap: .5rem; width: 100%; min-height: 44px; margin: 0; padding: .5rem .75rem; text-align: left; background: none; border: 0; border-radius: 0; font: inherit; font-weight: 700; color: var(--mbb-purple); cursor: pointer; text-transform: none; letter-spacing: normal; }
+.mbb-acc__btn:hover .mbb-acc__name { text-decoration: underline; text-underline-offset: 2px; }
+.mbb .mbb-acc__btn:focus-visible { outline: 3px solid var(--mbb-link); outline-offset: -3px; }
+.mbb-acc__ico { flex: none; width: .75em; text-align: center; transition: transform .15s; }
+.mbb-acc__btn[aria-expanded=true] .mbb-acc__ico { transform: rotate(90deg); }
+.mbb-acc__n { margin-left: auto; font-weight: 400; font-size: .875rem; color: var(--mbb-meta); white-space: nowrap; }
+.mbb .mbb-table-wrap.is-stacked .mbb-table .mbb-row--group th:has(> .mbb-acc__btn) { padding: 0; background: var(--mbb-head-bg); border-radius: 12px; }
+/* Stacked (phones, narrow columns): a closed group's subtotal card shows
+   only its last column, Total cost, so a closed group stays two lines. */
+.mbb .mbb-table-wrap.is-stacked .mbb-table tbody.mbb-acc.is-closed:not(.is-print) .mbb-row--subtotal td:not(:last-child) { display: none; }
+@media (prefers-reduced-motion: reduce) { .mbb-acc__ico { transition: none; } }
+@media print { .mbb-acc__bar { display: none; } .mbb-acc__ico { display: none; } }
