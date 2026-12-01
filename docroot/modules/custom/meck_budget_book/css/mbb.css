@@ -619,7 +619,9 @@ body.mbb-book-h1 .page-title:not(.mbb *, .mbb-wrap *), body.mbb-book-h1 .block-p
 .mbb-acc__all[hidden] { display: none; }
 .mbb .mbb-table tbody.mbb-acc[hidden] { display: none !important; }
 .mbb .mbb-table tbody.mbb-acc.is-closed:not(.is-print) .mbb-acc__row { display: none; }
-.mbb .mbb-table tbody.mbb-acc + tbody.mbb-acc { border-top: 2px solid var(--mbb-line); }
+/* 1.10.1: a white gap between departments (wide screens), so each reads
+   as its own block; border-collapse keeps the wider white border. */
+.mbb .mbb-table tbody.mbb-acc + tbody.mbb-acc > tr:first-child > :is(th, td) { border-top: .875rem solid #fff; }
 .mbb .mbb-table .mbb-row--group th:has(> .mbb-acc__btn) { padding: 0; }
 .mbb .mbb-table--acc .mbb-row--subtotal :is(th, td) { font-style: normal; }
 .mbb-acc__btn { display: flex; align-items: center; gap: .5rem; width: 100%; min-height: 44px; margin: 0; padding: .5rem .75rem; text-align: left; background: none; border: 0; border-radius: 0; font: inherit; font-weight: 700; color: var(--mbb-purple); cursor: pointer; text-transform: none; letter-spacing: normal; scroll-margin-top: calc(max(var(--mbb-sticky-top), var(--mbb-top, 0px), var(--mbb-hdr, 0px)) + 5rem); }
@@ -630,8 +632,8 @@ body.mbb-book-h1 .page-title:not(.mbb *, .mbb-wrap *), body.mbb-book-h1 .block-p
 .mbb .mbb-acc__btn:focus-visible { outline: 3px solid var(--mbb-link); outline-offset: -3px; }
 .mbb-acc__ico { flex: none; width: 1rem; height: 1rem; transition: transform .15s; }
 .mbb-acc__btn[aria-expanded=true] .mbb-acc__ico { transform: rotate(90deg); }
-/* One-program department: open, the program row replaces the total. */
-.mbb .mbb-table tbody.mbb-acc--single:not(.is-closed):not(.is-print) .mbb-row--subtotal { display: none; }
+/* 1.10.1: every department shows its Department total, one-program
+   departments included (open, under its program). */
 /* Phone-only toggles (.mbb-acc__btn--phone: the grand Total, and each row
    of a fold table): on wide screens the plain label shows and nothing
    folds; the "Expand all" bar of a fold table is hidden too. */

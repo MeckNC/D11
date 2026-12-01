@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.10.1 – Dec. 1, 2026
+
+- Accordion tables: every department shows its "Department total" (and every
+  quadrant or focus area its total), one-program ones included; open, it
+  sits under the program, as for the others.
+- A white gap between departments on wide screens, so each reads as its own
+  block (phones already show one card per department).
+- No update hook. Install: `git pull`, then `drush cr`.
+
 ## 1.10.0 – Dec. 1, 2026
 
 - **Page title band.** /budget, the agency list, agency pages and the
