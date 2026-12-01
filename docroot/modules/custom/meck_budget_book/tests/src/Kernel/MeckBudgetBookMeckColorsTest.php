@@ -47,7 +47,8 @@ class MeckBudgetBookMeckColorsTest extends KernelTestBase {
     $this->assertSame('#211746', strtolower((string) ComponentColors::palette()->hex('county_2020/purple')));
     $path = \Drupal::service('extension.list.module')->getPath('meck_budget_book');
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('meck_budget_book');
-    $this->assertSame('1.8.5', $info['version']);
+    // At least the release that added these dependencies (1.8.5).
+    $this->assertTrue(version_compare($info['version'], '1.8.5', '>='), $info['version']);
     $this->assertContains('meck_colors:meck_colors (>=1.0.2)', $info['dependencies']);
     $this->assertContains('meck_component_base:meck_component_base (>=1.5.1)', $info['dependencies']);
     foreach (glob($path . '/config/install/*.yml') ?: [] as $file) {
