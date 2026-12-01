@@ -1,0 +1,37 @@
+{#
+/**
+ * @file
+ * 1.9.0: the content of an Introduction section page (inside mbb_page,
+ * which prints the H1, the eyebrow and the Contents nav).
+ *
+ * Variables: step, steps (place among the year's text sections), kicker,
+ * read (minutes), summary, facts, toc (id, title: the body's H3s), cards
+ * (key figure cards, Executive Summary only), body (processed_text), plain
+ * ("In plain words"), prev and next (title, url), book_url.
+ */
+#}
+<div class="mbb-intro-page">
+  <div class="mbb-intro-page__progress">
+    <span class="mbb-intro-page__bar" aria-hidden="true">{% for n in 1..steps %}<span class="{{ n < step ? 'is-done' : (n == step ? 'is-now' : '') }}"></span>{% endfor %}</span>
+    <p><a href="{{ book_url }}">{{ 'Introduction'|t }}</a> · {{ '@n of @t'|t({'@n': step, '@t': steps}) }}</p>
+  </div>
+  {% if kicker %}<p class="mbb-intro-page__kicker">{{ kicker }}</p>{% endif %}
+  <p class="mbb-intro-page__meta">{{ read == 1 ? '1 min read'|t : '@n min read'|t({'@n': read}) }}</p>
+  {% if summary %}<p class="mbb-intro-page__summary">{{ summary }}</p>{% endif %}
+  {% if facts %}<ul class="mbb-intro-facts">{% for f in facts %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}
+  {% if toc %}
+    <nav class="mbb-intro-page__toc" aria-label="{{ 'On this page'|t }}">
+      <p class="mbb-intro-page__toc-h">{{ 'On this page'|t }}</p>
+      <ul>{% for t in toc %}<li><a href="#{{ t.id }}">{{ t.title }}</a></li>{% endfor %}</ul>
+    </nav>
+  {% endif %}
+  {{ cards }}
+  {% if body %}<div class="mbb-intro-page__body">{{ body }}</div>{% endif %}
+  {% if plain %}<aside class="mbb-intro-page__plain" aria-label="{{ 'In plain words'|t }}"><p><strong>{{ 'In plain words:'|t }}</strong> {{ plain }}</p></aside>{% endif %}
+  {% if prev or next %}
+    <nav class="mbb-intro-page__pn" aria-label="{{ 'Introduction sections'|t }}">
+      {% if prev %}<a class="mbb-intro-page__prev" href="{{ prev.url }}" rel="prev"><span>{{ 'Previous'|t }}</span> {{ prev.title }}</a>{% else %}<span></span>{% endif %}
+      {% if next %}<a class="mbb-intro-page__next" href="{{ next.url }}" rel="next"><span>{{ 'Next'|t }}</span> {{ next.title }}</a>{% endif %}
+    </nav>
+  {% endif %}
+</div>

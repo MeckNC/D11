@@ -1,5 +1,5 @@
 public:
-  version: 1.8.6
+  version: 1.9.0
   css:
     component:
       css/mbb.css: {}
@@ -10,6 +10,7 @@ public:
     js/mbb-jump.js: {}
     js/mbb-nav.js: {}
     js/mbb-anchor.js: {}
+    js/mbb-intro.js: {}
   dependencies:
     - core/drupal
     - core/once

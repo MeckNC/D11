@@ -6,6 +6,7 @@ namespace Drupal\meck_budget_book\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\meck_budget_book\Builder;
+use Drupal\meck_budget_book\Intro;
 use Drupal\meck_budget_book\Store;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Drupal\Core\Cache\CacheableMetadata;
@@ -57,6 +58,26 @@ final class PublicController extends ControllerBase {
       throw new NotFoundHttpException();
     }
     return $build;
+  }
+
+  /**
+   * 1.9.0: an Introduction section page.
+   */
+  public function intro(string $section, Request $request): array {
+    $build = $this->builder->intro($section, $this->opts($request));
+    if ($build === NULL) {
+      throw new NotFoundHttpException();
+    }
+    return $build;
+  }
+
+  /**
+   * 1.9.0: Introduction section page title.
+   */
+  public function introTitle(string $section): string {
+    $fy = \Drupal::request()->query->get('fy');
+    $year = (is_numeric($fy) ? $this->store->year((int) $fy) : NULL) ?? (($n = $this->store->newestPublished()) ? $this->store->year($n) : NULL);
+    return $year ? Intro::title($year, $section) : (Intro::SECTIONS[$section][0] ?? 'Introduction');
   }
 
   /**

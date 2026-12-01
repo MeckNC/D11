@@ -7,6 +7,7 @@ namespace Drupal\meck_budget_book\Form;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
 use Drupal\meck_budget_book\Builder;
+use Drupal\meck_budget_book\Intro;
 use Drupal\meck_budget_book\Spec;
 
 /**
@@ -36,6 +37,12 @@ final class ReviewForm extends FormBase {
     foreach (Spec::TEXT_PAGES as $p => $label) {
       if (empty($y['texts'][$p]['checked'])) {
         $texts[] = $label;
+      }
+    }
+    // 1.9.0: Introduction sections that show but are not checked.
+    foreach (array_keys(Intro::SECTIONS) as $s) {
+      if (Intro::filled($y, $s) && !Intro::get($y, $s)['checked']) {
+        $texts[] = 'Introduction: ' . Intro::title($y, $s);
       }
     }
     return [$missing, $texts];
