@@ -150,7 +150,9 @@ class TabsKernelTest extends KernelTestBase {
    */
   public function testInstall(): void {
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('meck_tabs');
-    $this->assertSame('1.3.4', $info['version']);
+    // At least the release this test was written for (not exactly: it would
+    // fail on every later release).
+    $this->assertTrue(version_compare($info['version'], '1.3.4', '>='), $info['version']);
     $this->assertContains('meck_fontawesome:meck_fontawesome (>=1.0.2)', $info['dependencies']);
     $this->assertContains('meck_colors:meck_colors (>=1.0.2)', $info['dependencies']);
     $this->assertContains('meck_component_base:meck_component_base (>=1.4.2)', $info['dependencies']);

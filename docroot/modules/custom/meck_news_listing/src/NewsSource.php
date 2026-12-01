@@ -53,11 +53,23 @@ class NewsSource {
 
   /**
    * Display => [items, full pager] (from views.view.news_listing).
+   *
+   * 1.0.8: grid_3x3 is 9 cards without a pager. It runs the block_1 display
+   * (the same query) with the page size set to 9, so the view config does
+   * not change.
    */
   public const DISPLAYS = [
     'block_2' => [4, FALSE],
     'block_3' => [6, FALSE],
+    'grid_3x3' => [9, FALSE],
     'block_1' => [10, TRUE],
+  ];
+
+  /**
+   * Layouts that run another view display: layout => view display.
+   */
+  public const VIEW_DISPLAY = [
+    'grid_3x3' => 'block_1',
   ];
 
   public function __construct(
@@ -72,7 +84,7 @@ class NewsSource {
    * News for one display.
    *
    * @param string $display
-   *   The display: block_2, block_3 or block_1.
+   *   The display: block_2, block_3, grid_3x3 or block_1.
    * @param string[] $args
    *   News Category and Facility ("uuid+uuid" or "all").
    * @param bool $preview
@@ -85,9 +97,14 @@ class NewsSource {
    */
   public function page(string $display, array $args, bool $preview = FALSE, bool $images = FALSE): array {
     $display = isset(self::DISPLAYS[$display]) ? $display : 'block_2';
+    $view_display = self::VIEW_DISPLAY[$display] ?? $display;
     $view = Views::getView(self::VIEW);
-    if (!$view || !$view->setDisplay($display) || !$view->access($display)) {
+    if (!$view || !$view->setDisplay($view_display) || !$view->access($view_display)) {
       return ['items' => [], 'total' => 0, 'pager' => FALSE];
+    }
+    if ($view_display !== $display) {
+      // A fixed number of items, no pager (grid_3x3).
+      $view->display_handler->setOption('pager', ['type' => 'some', 'options' => ['items_per_page' => self::DISPLAYS[$display][0], 'offset' => 0]]);
     }
     $view->setArguments(array_values($args));
     $view->block_preview = $preview;

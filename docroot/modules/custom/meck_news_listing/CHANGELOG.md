@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.8
+
+- New layout **3x3**: the 9 newest items, no pager (the block_1 view
+  display with 9 per page; no view config change). Set "Card-grid columns"
+  to 3 for three cards across.
+
+- Inside Meck Tabbed, headings start where the tabs say (`meck_heading_base`):
+  the title there and the cards one level below it (the cards there when the
+  title is hidden). Under an H2 tabs heading the cards are H3 instead of
+  jumping to H4. Outside tabs the H-tag settings apply as before; the visual
+  heading styles never change.
+
 ## 1.0.7
 
 - A story with no News Category is tagged "News Release" (the Figma tag

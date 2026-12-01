@@ -352,4 +352,32 @@ class MeckEventsListingKernelTest extends KernelTestBase {
     $this->assertArrayNotHasKey('schema_event_event_attendance_mode', $tags);
   }
 
+  /**
+   * One heading sequence with no skips, also inside Meck Tabbed (1.0.10).
+   */
+  public function testHeadingLevels(): void {
+    $this->assertSame(['title' => 2, 'label' => 3, 'card' => 3], MeckEventsListingBlock::levels(TRUE));
+    $this->assertSame(['title' => 2, 'label' => 2, 'card' => 2], MeckEventsListingBlock::levels(FALSE));
+    $this->assertSame(['title' => 3, 'label' => 4, 'card' => 4], MeckEventsListingBlock::levels(TRUE, 3));
+    $this->assertSame(['title' => 3, 'label' => 3, 'card' => 3], MeckEventsListingBlock::levels(FALSE, 3));
+    $this->assertSame(['title' => 6, 'label' => 6, 'card' => 6], MeckEventsListingBlock::levels(TRUE, 6));
+    // Under an H2 tabs heading with the title hidden: labels and list cards
+    // are H3, grid cards H4 (before 1.0.10: H2 labels, H2 cards, H4 grid).
+    $card = \Drupal::service('meck_events_listing.source')->card(['title' => 'Board meeting', 'url' => '/e', 'start' => '2026-12-10T16:00:00Z']);
+    $source = $this->createMock(EventSource::class);
+    $source->method('page')->willReturn(['items' => [$card], 'total' => 1, 'pager' => FALSE]);
+    $source->method('upcoming')->willReturn([]);
+    $this->container->set('meck_events_listing.source', $source);
+    $build = $this->block(['display_title' => FALSE, 'meck_heading_base' => 3])->build();
+    $this->assertSame(3, $build['#label_level']);
+    $this->assertSame(3, $build['#card_level']);
+    $settings = reset($build['#attached']['drupalSettings']['meckEventsListing']);
+    $this->assertSame(4, $settings['cardLevel']);
+    $html = (string) $this->container->get('renderer')->renderInIsolation($build);
+    $this->assertStringContainsString('<h3 class="month-label"', $html);
+    $this->assertStringContainsString('<h3 class="week-label"', $html);
+    $this->assertStringContainsString('<h3 class="event-card__title"', $html);
+    $this->assertStringNotContainsString('<h2', $html);
+  }
+
 }

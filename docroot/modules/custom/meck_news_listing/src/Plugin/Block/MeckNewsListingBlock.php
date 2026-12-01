@@ -193,10 +193,11 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
       '#options' => [
         'block_2' => $this->t('2x2'),
         'block_3' => $this->t('3x2'),
+        'grid_3x3' => $this->t('3x3'),
         'block_1' => $this->t('Paged: 10 per page (Datum "News listing")'),
       ],
       '#default_value' => $c['layout'],
-      '#description' => $this->t('2x2 shows the 4 newest items, 3x2 the 6 newest, Paged 10 per page with a pager.'),
+      '#description' => $this->t('2x2 shows the 4 newest items, 3x2 the 6 newest, 3x3 the 9 newest, Paged 10 per page with a pager.'),
     ];
     $form['columns'] = [
       '#type' => 'select',
@@ -417,13 +418,23 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
       ];
     }
     $show_title = $c['display_title'] && $c['title'] !== '';
+    $title_level = (int) $c['title_tag'];
+    $card_level = (int) $c['teaser_title_tag'];
+    // 1.0.8: inside Meck Tabbed, the tabs set where headings start
+    // (meck_heading_base): the title there and the cards one below it (the
+    // cards there when the title is hidden). The visual styles stay as set.
+    $base = (int) ($this->configuration['meck_heading_base'] ?? 0);
+    if ($base >= 2 && $base <= 6) {
+      $title_level = $base;
+      $card_level = min(6, $show_title ? $base + 1 : $base);
+    }
     return [
       '#theme' => 'meck_news_listing',
       '#id' => $this->htmlId(),
       '#title' => $show_title ? $c['title'] : '',
-      '#title_level' => (int) $c['title_tag'],
+      '#title_level' => $title_level,
       '#title_style' => 'meckco-heading-' . $c['title_tag_style'],
-      '#card_level' => (int) $c['teaser_title_tag'],
+      '#card_level' => $card_level,
       '#card_style' => 'meckco-heading-' . $c['teaser_title_tag_style'],
       '#dark_cards' => $c['card_style'] === 'county_2027/county_blue',
       '#cards' => $cards,

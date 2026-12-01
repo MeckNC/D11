@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.10
+
+- One heading sequence with no skips (`MeckEventsListingBlock::levels()`): the
+  title (H2, or inside Meck Tabbed where the tabs say), then the week and
+  month labels and the list cards one level below it (at the start when the
+  title is hidden), then the grid cards one level below the labels. Before,
+  the labels were always H2 and the grid cards H4.
+
 ## 1.0.9
 
 - Grid view opens on the first week that has events when the current week

@@ -30,6 +30,8 @@ function meck_events_listing_theme(): array {
         'title' => '',
         'title_level' => 2,
         'card_level' => 3,
+        // 1.0.10: the week and month labels (MeckEventsListingBlock::levels()).
+        'label_level' => 2,
         'cards' => [],
         'pager' => [],
         'link' => NULL,

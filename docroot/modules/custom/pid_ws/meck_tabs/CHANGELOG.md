@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.5
+
+- News in a tab keeps its own card grid (the block's layout and columns);
+  1.3.3 forced it to one card per row. Library `tabs` 1.3.5.
+
+- Headings inside tabs follow the tabs heading: each block in a tab is told
+  where its headings start (configuration key `meck_heading_base`, one level
+  below the section heading, or at its level when the heading is empty).
+  Blocks that know the key number their headings from it (Meck News Listing
+  1.0.8, Meck Events Listing 1.0.10); others ignore it. The block is cloned,
+  so a Block layout block keeps its own settings elsewhere on the page.
+
 ## 1.3.4 (Nov. 27, 2026)
 
 - One tab is allowed: it shows as a plain section (heading, intro, the tab's content and its View all link) without the tab bar or tab roles, for example a subscriptions page with only County Subscriptions. Add a second tab and the tab bar comes back.
