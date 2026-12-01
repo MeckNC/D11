@@ -184,11 +184,12 @@ final class Tables {
     // last column, shown in the closed button on phones); its subtotal is
     // labelled "<Noun> total" (Spec::DISPLAY collapse). A group of one row
     // folds too (single): closed it shows its total, open its one row.
-    $collapse = $group && !$subgroup && !empty($d['collapse']) && !empty($d['total']) && count($groups) > 1;
+    $collapse = $group && !$subgroup && !empty($d['collapse']) && count($groups) > 1;
     $noun = $collapse ? (is_string($d['collapse']) ? $d['collapse'] : 'group') : '';
     // 1.8.6: the key column (Spec collapse and fold): the compare column, else
-    // the last. Closed groups and folded rows show it.
-    $kidx = array_search($d['compare'] ?? NULL, array_column($cols, 0), TRUE);
+    // the share, chart or change column, else the last. Closed groups and
+    // folded rows show it.
+    $kidx = array_search($d['compare'] ?? $d['share'] ?? $d['chart'][1] ?? $d['change'][1] ?? NULL, array_column($cols, 0), TRUE);
     $key = $kidx !== FALSE ? $kidx : count($head) - 1;
     $gi = 0;
     foreach ($groups as $g => $grows) {
@@ -237,6 +238,7 @@ final class Tables {
     $bands = !empty($d['band']) ? self::bands($head) : [];
     return ['head' => $head, 'body' => $body, 'foot' => $foot, 'grouped' => (bool) $group, 'count' => count($p['rows']), 'class' => $d['class'] ?? '', 'bands' => $bands, 'collapse' => $collapse, 'noun' => $noun,
       'rows_noun' => $collapse ? ($d['rows'] ?? 'program') : '',
+      'rows_plural' => $collapse ? preg_replace('/y$/', 'ies', $d['rows'] ?? 'program', 1, $c) . ($c ? '' : 's') : '',
       'key' => $key,
     ];
   }

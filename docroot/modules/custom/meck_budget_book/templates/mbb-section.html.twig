@@ -89,7 +89,7 @@
               </tbody><tbody role="rowgroup"><tr role="row" class="mbb-row--subgroup"><th scope="rowgroup" role="rowheader" colspan="{{ r.span }}">{{ r.group }}</th></tr>
             {%- elseif r.group is defined -%}
               {%- if r.split|default(false) and not loop.first -%}</tbody><tbody role="rowgroup"{% if acc %} class="mbb-acc{{ r.single|default(false) ? ' mbb-acc--single' }}" id="{{ id }}-g{{ r.acc }}"{% endif %}>{%- endif -%}
-              <tr role="row" class="mbb-row--group"><th scope="colgroup" role="rowheader" colspan="{{ r.span }}">{% if acc %}<span class="mbb-acc__txt"><span class="mbb-acc__name">{{ r.group }}</span> <span class="mbb-acc__n">{{ r.n == 1 ? '1 @row'|t({'@row': table.rows_noun}) : '@n @rows'|t({'@n': r.n, '@rows': table.rows_noun ~ 's'}) }}</span></span>{% if r.amt|default('') %} <span class="mbb-acc__amt"><span class="mbb-vh">{{ r.amt_label }}: </span>{{ r.amt }}</span>{% endif %}{% else %}{{ r.group }}{% endif %}</th></tr>
+              <tr role="row" class="mbb-row--group"><th scope="colgroup" role="rowheader" colspan="{{ r.span }}">{% if acc %}<span class="mbb-acc__txt"><span class="mbb-acc__name">{{ r.group }}</span> <span class="mbb-acc__n">{{ r.n == 1 ? '1 @row'|t({'@row': table.rows_noun}) : '@n @rows'|t({'@n': r.n, '@rows': table.rows_plural}) }}</span></span>{% if r.amt|default('') %} <span class="mbb-acc__amt"><span class="mbb-vh">{{ r.amt_label }}: </span>{{ r.amt }}</span>{% endif %}{% else %}{{ r.group }}{% endif %}</th></tr>
             {%- else -%}
               <tr role="row"{% if r.class %} class="{{ r.class }}"{% endif %}>
                 {%- set rid = id ~ '-r' ~ loop.index -%}

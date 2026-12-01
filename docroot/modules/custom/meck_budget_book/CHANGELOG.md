@@ -2,8 +2,18 @@
 
 ## 1.8.6 – Dec. 1, 2026
 
-Every table before Revenue Detail folds on phones, so Budget at a glance
-and Budget Summaries are much shorter.
+Every table in Budget at a glance, Budget Summaries and Revenue Detail folds
+on phones, so those chapters are much shorter.
+
+- Revenue Detail: the flat tables fold row by row on phones; Fire protection
+  and law enforcement service districts and Service district revenue summary
+  (by district type) and Budget summary by agency and funding source (by
+  section) are accordions. A grouped table without totals folds without a
+  total line.
+- The key figure is the compare column, else the share, chart or change
+  column, else the last.
+- `js/mbb-fit.js` also marks tables in a column under 36rem as stacked (the
+  CSS already shows them as cards), so they fold too.
 
 - Grouped tables are accordions (phones and wide screens): Budget by agency
   and program (departments), Program funding choice matrix (quadrants) and

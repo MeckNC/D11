@@ -79,7 +79,7 @@ final class Spec {
    */
   public const DISPLAY = [
     'tbl_KeyFigures' => ['title' => 'Key figures', 'fold' => TRUE, 'compare' => 'Budget year', 'change' => ['Prior year', 'Budget year']],
-    'tbl_RevenueBySource' => ['title' => 'Where the money comes from', 'chart' => ['Source', 'Budget year'], 'share' => 'Budget year', 'total' => TRUE],
+    'tbl_RevenueBySource' => ['title' => 'Where the money comes from', 'fold' => TRUE, 'chart' => ['Source', 'Budget year'], 'share' => 'Budget year', 'total' => TRUE],
     'tbl_ExpenseByCategory' => ['title' => 'Where the money goes', 'chart' => ['Category', 'Budget year'], 'share' => 'Budget year', 'total' => TRUE],
     'tbl_ChoiceMatrix' => ['title' => 'Program funding choice matrix', 'group' => 'Quadrant', 'total' => TRUE, 'collapse' => 'quadrant',
       'calc' => [['Total cost', 'sum', ['Federal', 'State', 'Other', 'Fund balance', 'County'], 'money']], 'compare' => 'Total cost', 'class' => 'programs'],
@@ -102,22 +102,22 @@ final class Spec {
         ['Budget year PT', 'sum', ['Prior year PT', 'Transfers PT', 'Changes after prior-year budget PT', 'Changes in budget year PT'], 'count'],
         ['Budget year LPT', 'sum', ['Prior year LPT', 'Transfers LPT', 'Changes after prior-year budget LPT', 'Changes in budget year LPT'], 'count'],
       ], 'compare' => 'Budget year FT'],
-    'tbl_CountyDollarRevenue' => ['title' => 'County dollar revenue', 'chart' => ['Source', 'Budget year'], 'share' => 'Budget year', 'total' => TRUE],
-    'tbl_AssessedValuation' => ['title' => 'Assessed valuation', 'derived' => [
+    'tbl_CountyDollarRevenue' => ['title' => 'County dollar revenue', 'fold' => TRUE, 'chart' => ['Source', 'Budget year'], 'share' => 'Budget year', 'total' => TRUE],
+    'tbl_AssessedValuation' => ['title' => 'Assessed valuation', 'fold' => TRUE, 'derived' => [
       ['Total assessed value', 'sum', ['Real Property', 'Personal Property', 'Vehicles', 'State Certifications'], 'millions'],
       ['Percent change in total', 'yoy', ['Total assessed value'], 'pct'],
     ]],
-    'tbl_PropertyTaxRevenue' => ['title' => 'Property tax revenue', 'change' => ['Prior year', 'Budget year'],
+    'tbl_PropertyTaxRevenue' => ['title' => 'Property tax revenue', 'fold' => TRUE, 'change' => ['Prior year', 'Budget year'],
       'derived' => [['Total property taxes', 'sum', ['Net Property Taxes - Current', 'Net Property Taxes - Prior'], 'money']]],
-    'tbl_SalesTaxAllocation' => ['title' => 'Sales tax allocation', 'derived' => [['Total', 'sum', ['CMS Debt Service', 'Unclassified'], 'money']]],
-    'tbl_ServiceDistricts' => ['title' => 'Fire protection and law enforcement service districts', 'group' => 'District type', 'total' => FALSE, 'compare' => 'Budget year revenue'],
-    'tbl_DistrictOtherFunding' => ['title' => 'Service district revenue summary', 'group' => 'District type', 'total' => TRUE, 'compare' => 'Amount'],
-    'tbl_InterestEarned' => ['title' => 'Total interest earned', 'derived' => [['Total', 'sum', ['General Fund', 'Enterprise Fund', 'Debt Service Fund'], 'money']]],
-    'tbl_LotteryDistribution' => ['title' => 'Distribution of lottery proceeds', 'total' => TRUE, 'sum_pct' => TRUE, 'compare' => 'Percent'],
-    'tbl_CountyRevenueComparison' => ['title' => 'Comparison of county revenue', 'derived' => [
+    'tbl_SalesTaxAllocation' => ['title' => 'Sales tax allocation', 'fold' => TRUE, 'derived' => [['Total', 'sum', ['CMS Debt Service', 'Unclassified'], 'money']]],
+    'tbl_ServiceDistricts' => ['title' => 'Fire protection and law enforcement service districts', 'group' => 'District type', 'collapse' => 'district type', 'rows' => 'district', 'total' => FALSE, 'compare' => 'Budget year revenue'],
+    'tbl_DistrictOtherFunding' => ['title' => 'Service district revenue summary', 'group' => 'District type', 'collapse' => 'district type', 'rows' => 'source', 'total' => TRUE, 'compare' => 'Amount'],
+    'tbl_InterestEarned' => ['title' => 'Total interest earned', 'fold' => TRUE, 'derived' => [['Total', 'sum', ['General Fund', 'Enterprise Fund', 'Debt Service Fund'], 'money']]],
+    'tbl_LotteryDistribution' => ['title' => 'Distribution of lottery proceeds', 'fold' => TRUE, 'total' => TRUE, 'sum_pct' => TRUE, 'compare' => 'Percent'],
+    'tbl_CountyRevenueComparison' => ['title' => 'Comparison of county revenue', 'fold' => TRUE, 'derived' => [
       ['Total revenues', 'sum', ['Net Property Tax - Current', 'Net Property Tax - Prior', 'Sales Tax - One cent', 'Sales Tax - Half cent', 'Sales Tax - Additional half cent', 'Other Revenues', 'Interest On Investments'], 'money'],
     ]],
-    'tbl_AgencyFundingSources' => ['title' => 'Budget summary by agency and funding source', 'group' => 'Section', 'total' => TRUE,
+    'tbl_AgencyFundingSources' => ['title' => 'Budget summary by agency and funding source', 'group' => 'Section', 'collapse' => 'section', 'rows' => 'agency', 'total' => TRUE,
       'calc' => [['Total budget', 'sum', ['Federal', 'State', 'Other', 'Fund balance', 'County'], 'money']], 'compare' => 'Total budget'],
     'tbl_ServiceAreas' => ['title' => 'Appropriations by service area', 'chart' => ['Service area', 'Budget year'], 'share' => 'Budget year',
       'derived' => [['Total appropriation', 'sum', ['County Services', 'Funding for CMS & CPCC', 'Debt Service'], 'money']]],

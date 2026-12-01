@@ -75,6 +75,18 @@
       wrap.mbbMin = minWidth(wrap);
     }
     let stack = wrap.mbbMin > 0 && wrap.clientWidth < wrap.mbbMin;
+    // 1.8.6: css/mbb.css makes every table cards in a column under 36rem
+    // (@container mbb), whatever its width; mark those too, so the phone
+    // folding (js/mbb.js) applies to every card table.
+    const box = wrap.closest('.mbb__main, .mbb');
+    if (box) {
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const cs = getComputedStyle(box);
+      const inner = box.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+      if (inner > 0 && inner <= 36 * rem) {
+        stack = true;
+      }
+    }
     wrap.classList.toggle('is-stacked', stack);
     // The real table, in the budget column: if it is still wider (rounding,
     // or a theme rule the copy does not see), stack it.
