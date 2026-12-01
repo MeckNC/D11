@@ -51,7 +51,10 @@
 {% else %}
   <ul>
     <li class="mbb__tart"><a class="mbb__tlink" href="{{ glance_url }}"{% if glance_current %} aria-current="page"{% endif %}><span class="mbb__tico" aria-hidden="true"></span><span>{{ 'Budget at a glance'|t }}</span></a></li>
-    {% for s in after_glance %}<li class="mbb__tart"><a class="mbb__tlink" href="{{ s.url }}"><span class="mbb__tico" aria-hidden="true"></span><span>{{ s.title }}</span></a></li>{% endfor %}
+    {# 1.9.0: the Introduction (key introduction) comes right after Budget
+       at a glance, before the flat links that follow it. #}
+    {% set after %}{% for s in after_glance %}<li class="mbb__tart"><a class="mbb__tlink" href="{{ s.url }}"><span class="mbb__tico" aria-hidden="true"></span><span>{{ s.title }}</span></a></li>{% endfor %}{% endset %}
+    {% if not chapters or chapters|first.key|default('') != 'introduction' %}{{ after }}{% endif %}
     {% for c in chapters %}
       <li class="mbb__tart">
         <button class="mbb__tog{{ c.current ? ' is-cur is-page' }}" type="button" aria-expanded="true" aria-controls="mbb-nav-{{ c.key }}" data-current="{{ c.current ? 'true' : 'false' }}"><i class="fa-solid fa-angle-right" aria-hidden="true"></i><span>{{ c.title }}{% if c.current %}<span class="mbb-vh"> {{ c.groups ? '(includes this page)'|t : '(this page)'|t }}</span>{% endif %}</span></button>
@@ -68,6 +71,7 @@
           {% endfor %}
         </ul>
       </li>
+      {% if c.key == 'introduction' %}{{ after }}{% endif %}
     {% endfor %}
   </ul>
 {% endif %}

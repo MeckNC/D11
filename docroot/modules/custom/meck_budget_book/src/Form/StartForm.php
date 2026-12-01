@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\meck_budget_book\Form;
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\meck_budget_book\Intro;
 use Drupal\meck_budget_book\Spec;
 
 /**
@@ -64,6 +65,16 @@ final class StartForm extends FormBase {
     $texts = [];
     foreach (Spec::TEXT_PAGES as $p => $label) {
       $texts[$p] = ['text' => $from['texts'][$p]['text'] ?? '', 'checked' => FALSE];
+    }
+    // 1.9.0: the Introduction text sections, copied to check (not the
+    // Roadmap: each year's timeline starts empty, like other component
+    // chapters).
+    foreach (array_keys(Intro::SECTIONS) as $s) {
+      $k = Intro::textKey($s);
+      if ($from && !empty($from['texts'][$k]) && is_array($from['texts'][$k])) {
+        $texts[$k] = ['checked' => FALSE] + $from['texts'][$k];
+        $texts[$k]['checked'] = FALSE;
+      }
     }
     $this->store->saveYear([
       'fy' => $fy,

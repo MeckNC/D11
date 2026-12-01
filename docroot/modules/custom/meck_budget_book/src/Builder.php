@@ -109,6 +109,176 @@ final class Builder {
   }
 
   /**
+   * 1.9.0: an Introduction section page (/budget/introduction/{section});
+   * NULL when the section is unknown or empty in the year shown.
+   */
+  public function intro(string $section, array $o = []): ?array {
+    $this->links = NULL;
+    $build = $this->buildIntro($section, $o);
+    return $build === NULL ? NULL : $this->applyLinks($build);
+  }
+
+  /**
+   * 1.9.0: an Introduction section's URL.
+   */
+  public static function introUrl(string $section, array $query = []): Url {
+    return Url::fromRoute('meck_budget_book.intro', ['section' => $section], ['query' => $query]);
+  }
+
+  /**
+   * 1.9.0: the Introduction chapter on /budget: the section picker
+   * (mbb_intro) and the Budget Roadmap. NULL when the year has neither.
+   */
+  private function introChapter(array $year, int $fy, string $h1, int $shift, array $o, BubbleableMetadata $meta): ?array {
+    $pages = Intro::pages($year);
+    $content = [];
+    if ($pages) {
+      $items = [];
+      foreach ($pages as $i => $s) {
+        $v = Intro::get($year, $s);
+        $items[] = [
+          'key' => $s,
+          'n' => $i + 1,
+          'title' => Intro::title($year, $s),
+          'kicker' => Intro::kicker($year, $s),
+          'summary' => $v['summary'],
+          'facts' => array_slice($v['facts'], 0, Intro::FACTS),
+          'read' => Intro::readMinutes($v),
+          'url' => $this->link('meck_budget_book.intro', ['section' => $s], $fy, $o),
+        ];
+      }
+      $content['picker'] = ['#theme' => 'mbb_intro', '#id' => 'mbb-intro', '#items' => $items, '#shift' => $shift];
+    }
+    $road = ComponentChapters::roadmap($year, 3 + $shift, $meta);
+    if ($road) {
+      $content['roadmap'] = [
+        '#type' => 'container',
+        '#attributes' => ['id' => Intro::ROADMAP_ID, 'class' => ['mbb-roadmap']],
+        'timeline' => $road,
+      ];
+    }
+    if (!$content) {
+      return NULL;
+    }
+    return [
+      '#theme' => 'mbb_chapter',
+      '#id' => 'introduction',
+      '#title' => 'Introduction',
+      '#modifier' => ['intro'],
+      '#content' => $content,
+      '#top_title' => $h1,
+    ];
+  }
+
+  /**
+   * 1.9.0: the Introduction entry of the Contents nav, or NULL when the year
+   * shows no Introduction. On /budget its links are in-page for the Roadmap
+   * and go to the section pages for the text; on a section page that page
+   * is marked current.
+   */
+  private function introNav(array $year, int $fy, array $o, bool $book, ?string $current): ?array {
+    $shown = Intro::shown($year);
+    if (!$shown) {
+      return NULL;
+    }
+    $bookUrl = $book ? '' : $this->link(self::BOOK, [], $fy, $o);
+    $secs = [];
+    foreach ($shown as $s) {
+      $secs[] = $s === 'roadmap'
+        ? ['title' => Intro::title($year, 'roadmap'), 'url' => $bookUrl . '#' . Intro::ROADMAP_ID, 'page' => FALSE]
+        : ['title' => Intro::title($year, $s), 'url' => $this->link('meck_budget_book.intro', ['section' => $s], $fy, $o), 'page' => $s === $current];
+    }
+    return [
+      'key' => 'introduction',
+      'title' => 'Introduction',
+      'url' => $bookUrl . '#introduction',
+      'overview' => t('Introduction overview'),
+      'current' => $current !== NULL,
+      'sections' => $secs,
+    ];
+  }
+
+  /**
+   * 1.9.0: an Introduction section page. The Contents nav (Introduction
+   * open, this page marked), a progress bar over the text sections, the
+   * kicker, read time, "On this page" chips from the body's H3s, the key
+   * figure cards (Executive Summary only), the body, "In plain words", and
+   * Previous / Next (the Roadmap links to /budget#budget-process).
+   */
+  private function buildIntro(string $section, array $o = []): ?array {
+    if (!isset(Intro::SECTIONS[$section])) {
+      return NULL;
+    }
+    $o += ['fy' => NULL, 'compare' => NULL, 'preview' => FALSE, 'level' => 2, 'h1' => TRUE, 'picker' => TRUE, 'fixed_fy' => NULL, 'mode' => 'page'];
+    [$fy, , $avail, $preview] = $this->years(NULL, $o['fy'], NULL, (bool) $o['preview'], $o['fixed_fy']);
+    if (!$fy) {
+      return NULL;
+    }
+    $year = $this->store->year($fy);
+    if (!$year || !Intro::filled($year, $section)) {
+      return NULL;
+    }
+    $stage = $year['stage'] ?? '';
+    $v = Intro::get($year, $section);
+    $title = Intro::title($year, $section);
+    $pages = Intro::pages($year);
+    $order = Intro::shown($year);
+    $pos = array_search($section, $order, TRUE);
+    $near = function (int $i) use ($order, $year, $fy, $o): ?array {
+      $s = $order[$i] ?? NULL;
+      if ($s === NULL) {
+        return NULL;
+      }
+      $url = $s === 'roadmap'
+        ? $this->link(self::BOOK, [], $fy, $o) . '#' . Intro::ROADMAP_ID
+        : $this->link('meck_budget_book.intro', ['section' => $s], $fy, $o);
+      return ['title' => Intro::title($year, $s), 'url' => $url];
+    };
+    $body = NULL;
+    if (trim(strip_tags($v['body']['value'])) !== '') {
+      $body = [
+        '#type' => 'processed_text',
+        '#text' => $v['body']['value'],
+        '#format' => $v['body']['format'] ?: Intro::FORMAT,
+        '#post_render' => [[Intro::class, 'postRender']],
+      ];
+    }
+    $content = [
+      'page' => [
+        '#theme' => 'mbb_intro_page',
+        '#step' => array_search($section, $pages, TRUE) + 1,
+        '#steps' => count($pages),
+        '#kicker' => Intro::kicker($year, $section),
+        '#read' => Intro::readMinutes($v),
+        '#summary' => $v['summary'],
+        '#facts' => array_slice($v['facts'], 0, Intro::FACTS),
+        '#toc' => array_map(fn($h) => ['id' => $h[0], 'title' => $h[1]], Intro::headings($v['body']['value'])),
+        '#cards' => $section === 'executive-summary' ? $this->keyCards($fy, $stage, 2, 'Key figures') : NULL,
+        '#body' => $body,
+        '#plain' => $v['plain'],
+        '#prev' => $pos > 0 ? $near($pos - 1) : NULL,
+        '#next' => $near($pos + 1),
+        '#book_url' => $this->link(self::BOOK, [], $fy, $o) . '#introduction',
+      ],
+    ];
+    $nav = $this->chapterNav('intro', [], $fy, $o, NULL, $this->introNav($year, $fy, $o, FALSE, $section));
+    $nav['#where'] = $title;
+    return $nav + [
+      '#theme' => 'mbb_page',
+      '#mode' => $o['mode'],
+      '#jump' => $o['mode'] === 'page' ? $this->jump($fy, NULL, $o) : NULL,
+      '#title' => $o['h1'] ? $title : NULL,
+      '#eyebrow' => 'FY' . $fy . ' ' . $stage . ' Budget · Introduction',
+      '#level' => 2,
+      '#picker' => $o['picker'] ? $this->picker($avail, $fy, NULL, $preview, 'mbb-picker-intro') : NULL,
+      '#banners' => $this->banners(FALSE, $year, $preview, $o['fy'] ?? NULL, $title),
+      '#content' => $content,
+      '#attached' => ['library' => ['meck_budget_book/public']],
+      '#cache' => self::cache(),
+    ];
+  }
+
+  /**
    * Cache metadata shared by every budget book render array.
    */
   public static function cache(): array {
@@ -459,12 +629,18 @@ final class Builder {
       '#intro_title' => 'In plain words', '#intro' => self::paragraphs($year['texts']['landing']['text'] ?? ''),
       '#content' => $glance, '#empty' => $glance ? '' : 'No key figures have been published for this year yet.', '#top_title' => $h1,
     ];
-    // 1.7.0: Budget documents and How this budget was made, right after
-    // Budget at a glance (only those that have something to show).
     $shift = max(0, (int) ($o['chapter_level'] ?? 2) - 2);
     $cmeta = new BubbleableMetadata();
+    // 1.9.0: the Introduction (text sections and the Budget Roadmap), right
+    // after Budget at a glance; only when the year has something in it.
+    $intro = $this->introChapter($year, $fy, $h1, $shift, $o, $cmeta);
+    if ($intro) {
+      $content['introduction'] = $intro;
+    }
+    // 1.7.0: Budget documents, right after (only when it has something to
+    // show). 1.9.0: the timeline chapter is the Roadmap, in the Introduction.
     $extra = [];
-    foreach (ComponentChapters::build($year, $h1, $shift, $cmeta) as $k => $chap) {
+    foreach (ComponentChapters::build($year, $h1, $shift, $cmeta, ['process']) as $k => $chap) {
       $content[$k] = $chap;
       $extra[] = ['title' => $chap['#title'], 'url' => '#' . $chap['#id']];
     }
@@ -498,7 +674,7 @@ final class Builder {
     if ($grid) {
       $content['agencies'] = ['#title' => 'Agencies', '#top_title' => $h1] + $grid;
     }
-    $nav = $this->chapterNav('book', $tocs, $fy, $o);
+    $nav = $this->chapterNav('book', $tocs, $fy, $o, NULL, $this->introNav($year, $fy, $o, TRUE, NULL));
     $nav['#side']['#after_glance'] = $extra;
     $build = $nav + [
       '#theme' => 'mbb_page',
@@ -896,11 +1072,16 @@ final class Builder {
    * /budget#chapter and /budget#section, Agencies holds the page and the
    * agency has aria-current="page".
    */
-  private function chapterNav(?string $page, array $tocs, int $fy, array $o, ?string $agency = NULL): array {
+  private function chapterNav(?string $page, array $tocs, int $fy, array $o, ?string $agency = NULL, ?array $intro = NULL): array {
     $book = $page === 'book';
     $glance = $this->link(self::BOOK, [], $fy, $o);
     $base = $book ? '' : $glance;
     $chapters = [];
+    // 1.9.0: the Introduction comes first (mbb-side prints it before the
+    // flat links that follow Budget at a glance).
+    if ($intro) {
+      $chapters[] = $intro;
+    }
     foreach (self::CHAPTERS as $p) {
       $secs = [];
       if ($book) {
@@ -909,8 +1090,14 @@ final class Builder {
       else {
         foreach (Spec::PAGES[$p][2] as $sp) {
           [$swb, $table] = explode(':', $sp);
+          // 1.8.6: /budget shows Staff by agency (one table) at Staff
+          // summary's anchor; Staff changes has no section of its own.
+          if ($table === 'tbl_StaffChanges') {
+            continue;
+          }
           $t = Spec::table($swb, $table);
-          $secs[] = ['title' => $t['display']['title'] ?? $table, 'url' => $base . '#mbb-' . strtolower(str_replace('tbl_', '', $table))];
+          $title = $table === 'tbl_StaffSummary' ? 'Staff by agency' : ($t['display']['title'] ?? $table);
+          $secs[] = ['title' => $title, 'url' => $base . '#mbb-' . strtolower(str_replace('tbl_', '', $table))];
         }
       }
       $chapters[] = ['key' => $p, 'title' => Spec::PAGES[$p][0], 'url' => $base . '#' . $p, 'current' => FALSE, 'sections' => $secs];
@@ -940,11 +1127,11 @@ final class Builder {
       if ($ndp) {
         $groups[] = ['key' => 'nondept', 'title' => t('Non-departmental'), 'current' => $onNd, 'items' => $ndp];
       }
-      $chapters[] = ['key' => 'agencies', 'title' => 'Agencies', 'url' => $base . '#agencies', 'overview' => t('All agency budgets'), 'current' => !$book, 'sections' => [], 'groups' => $groups];
+      $chapters[] = ['key' => 'agencies', 'title' => 'Agencies', 'url' => $base . '#agencies', 'overview' => t('All agency budgets'), 'current' => !$book && $page !== 'intro', 'sections' => [], 'groups' => $groups];
     }
     $where = 'Budget at a glance';
     if (!$book) {
-      $where = $agency !== NULL && isset($agencies[$agency]) ? $agencies[$agency]['name'] : 'Agencies';
+      $where = $agency !== NULL && isset($agencies[$agency]) ? $agencies[$agency]['name'] : ($page === 'intro' ? 'Introduction' : 'Agencies');
     }
     return [
       '#side' => ['#theme' => 'mbb_side', '#chapters' => $chapters, '#glance_url' => $book ? '#glance' : $glance],

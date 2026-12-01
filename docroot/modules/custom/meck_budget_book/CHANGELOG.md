@@ -1,5 +1,40 @@
 # Changelog
 
+## 1.9.0 – Dec. 1, 2026
+
+The Introduction: the budget book's narrative sections, written for the web.
+
+- **Introduction chapter** on /budget, right after Budget at a glance: the
+  year's text sections (Transmittal Letter, Executive Summary, Budget Process
+  Overview, Balanced Scorecard Development, Program Review & Deep Dive) as a
+  list beside a preview (kicker, summary, fact chips, "Read the …" Meck
+  Button, Orange), then the **Budget Roadmap**.
+- **Budget Roadmap** is the Interactive timeline chapter ("How this budget
+  was made", renamed), now inside the Introduction only (no chapter or
+  Contents link of its own). Its heading is an H3.
+- **Section pages** at `/budget/introduction/{section}`: Contents nav,
+  progress bar, kicker, read time, summary, facts, "On this page" from the
+  body's Heading 3s (ids added on render), key figure cards on the Executive
+  Summary, body, "In plain words", Previous / Next.
+- **Admin:** Text and workbooks has an Introduction table (status, Edit
+  section, Edit roadmap). `IntroForm` at
+  `/admin/content/budget-book/{fy}/intro/{section}`, with limits (kicker 60,
+  summary 320, 4 facts of 40). Saving marks the section checked. New years
+  copy the text unchecked; Review and publish lists unchecked sections.
+- **Contents nav:** Introduction is the first chapter, before the flat links
+  after Budget at a glance; on a section page it is open with the page
+  marked.
+- **Links:** Meck Buttons inside the book keep their own colors (the book's
+  link rule skips `.meck-button`).
+- `scripts/meck-budget-intro-examples.php`: example text for trying the
+  pages (marked "Example text"; `--clear` removes it).
+- New: `Intro` class, theme hooks `mbb_intro` and `mbb_intro_page`,
+  `js/mbb-intro.js` (ARIA tabs), routes `meck_budget_book.intro` and
+  `meck_budget_book.intro_edit`. Library `public` 1.9.0. Kernel test
+  `MeckBudgetBookIntroTest`.
+- No update hook, no schema or config change. Install: `git pull`, then
+  `drush cr` (new routes and theme hooks).
+
 ## 1.8.6 – Dec. 1, 2026
 
 Every table in Budget at a glance, Budget Summaries and Revenue Detail folds
@@ -64,6 +99,11 @@ on phones, so those chapters are much shorter.
 - `js/mbb-fit.js` measures accordion tables open, so opening a group never
   switches the table to cards; `Drupal.mbbFit(wrap)` re-checks after a toggle.
 - Library `public` version 1.8.6. Unit test `TablesCollapseTest`.
+- Agency code CSG (Community Service Grants) added to the AgencyCodes list
+  (schema and the Budget summaries and Agency templates' Lists sheet and
+  named range), so the choice matrix's 21 Community Service Grants programs
+  import without warnings. Earlier templates still import; download the new
+  template to pick CSG from the dropdown. Unit test `AgencyCodesTest`.
 - No update hook, no config change. Install: `git pull`, then `drush cr`.
 
 ## 1.8.5 – Nov. 26, 2026

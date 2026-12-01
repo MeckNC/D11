@@ -30,6 +30,16 @@ meck_budget_book.agency:
   requirements:
     _permission: 'access content'
     slug: '[a-z0-9-]+'
+# 1.9.0: Introduction section pages.
+meck_budget_book.intro:
+  path: '/budget/introduction/{section}'
+  defaults:
+    _controller: '\Drupal\meck_budget_book\Controller\PublicController::intro'
+    _title_callback: '\Drupal\meck_budget_book\Controller\PublicController::introTitle'
+  requirements:
+    _permission: 'access content'
+    section: 'transmittal-letter|executive-summary|budget-process-overview|balanced-scorecard|program-review'
+
 meck_budget_book.nondept:
   path: '/budget/non-departmental'
   defaults:
@@ -230,6 +240,18 @@ meck_budget_book.chapter:
     _permission: 'administer budget book'
     fy: '[0-9]{4}'
     chapter: 'documents|process'
+  options:
+    _admin_route: TRUE
+
+meck_budget_book.intro_edit:
+  path: '/admin/content/budget-book/{fy}/intro/{section}'
+  defaults:
+    _form: '\Drupal\meck_budget_book\Form\IntroForm'
+    _title: 'Edit Introduction section'
+  requirements:
+    _permission: 'administer budget book'
+    fy: '[0-9]{4}'
+    section: 'transmittal-letter|executive-summary|budget-process-overview|balanced-scorecard|program-review'
   options:
     _admin_route: TRUE
 

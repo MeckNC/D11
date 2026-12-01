@@ -32,7 +32,8 @@ final class ComponentChapters {
    */
   public const CHAPTERS = [
     'documents' => ['budget-documents', 'Budget documents', 'document_list'],
-    'process' => ['budget-process', 'How this budget was made', 'interactive_timeline'],
+    // 1.9.0: the Budget Roadmap, shown inside the Introduction chapter.
+    'process' => ['budget-process', 'Budget Roadmap', 'interactive_timeline'],
   ];
 
   /**
@@ -110,10 +111,13 @@ final class ComponentChapters {
    * @return array
    *   mbb_chapter render arrays (with #component_heading).
    */
-  public static function build(array $year, string $top_title, int $shift, BubbleableMetadata $meta): array {
+  public static function build(array $year, string $top_title, int $shift, BubbleableMetadata $meta, array $skip = []): array {
     $out = [];
     $fy = (int) $year['fy'];
     foreach (self::CHAPTERS as $chapter => [$id, $title]) {
+      if (in_array($chapter, $skip, TRUE)) {
+        continue;
+      }
       $saved = self::saved($year, $chapter);
       if (!$saved || !self::available($chapter)) {
         continue;
@@ -146,6 +150,27 @@ final class ComponentChapters {
       ];
     }
     return $out;
+  }
+
+  /**
+   * 1.9.0: the Budget Roadmap timeline at a heading level, for the
+   * Introduction chapter. NULL when the year has none (its cache metadata
+   * goes to $meta).
+   */
+  public static function roadmap(array $year, int $level, BubbleableMetadata $meta): ?array {
+    $saved = self::saved($year, 'process');
+    if (!$saved || !self::available('process')) {
+      return NULL;
+    }
+    $d = self::fixed('process', TimelineData::normalize($saved), $level);
+    // A sub-section of the Introduction: its heading looks like an H3.
+    $d['heading_display'] = (string) max(3, min(6, $level));
+    $el = TimelineRenderer::build($d, 'meck_budget_book:process:' . (int) $year['fy']);
+    if (empty($el['#type'])) {
+      $meta->merge(BubbleableMetadata::createFromRenderArray($el));
+      return NULL;
+    }
+    return $el;
   }
 
 }

@@ -32,6 +32,13 @@ function meck_budget_book_theme(): array {
     'mbb_chapter' => [
       'variables' => ['shift' => 0, 'id' => '', 'title' => '', 'intro_title' => NULL, 'intro' => [], 'content' => [], 'empty' => '', 'top_title' => '', 'component_heading' => NULL, 'modifier' => []],
     ],
+    // 1.9.0: the Introduction section picker on /budget and a section page.
+    'mbb_intro' => [
+      'variables' => ['shift' => 0, 'id' => 'mbb-intro', 'items' => []],
+    ],
+    'mbb_intro_page' => [
+      'variables' => ['step' => 1, 'steps' => 1, 'kicker' => '', 'read' => 1, 'summary' => '', 'facts' => [], 'toc' => [], 'cards' => NULL, 'body' => NULL, 'plain' => '', 'prev' => NULL, 'next' => NULL, 'book_url' => ''],
+    ],
     'mbb_side' => [
       'variables' => ['shift' => 0, 'chapters' => [], 'glance_url' => '', 'glance_current' => FALSE, 'items' => [], 'label' => NULL, 'after_glance' => []],
     ],

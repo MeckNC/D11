@@ -9,6 +9,7 @@ use Drupal\Core\Link;
 use Drupal\Core\Url;
 use Drupal\meck_budget_book\Format;
 use Drupal\meck_budget_book\Builder;
+use Drupal\meck_budget_book\Intro;
 use Drupal\meck_budget_book\ComponentChapters;
 use Drupal\meck_budget_book\Spec;
 use Drupal\meck_budget_book\Store;
@@ -307,9 +308,38 @@ final class AdminController extends ControllerBase {
     }
     $build['text_h'] = ['#markup' => '<h2>' . $this->t('Text to check') . '</h2><p>' . $this->t('Page text is copied from the year before. Read it, update numbers and dates, and save it to mark it checked.') . '</p>'];
     $build['text'] = ['#type' => 'table', '#header' => [$this->t('Status'), $this->t('Page'), ['data' => $this->t('Action'), 'class' => ['mbb-col-actions']]], '#rows' => $trows, '#attributes' => ['class' => ['mbb-admin-table']]];
+    // 1.9.0: the Introduction (optional; OMB writes it; empty = not shown).
+    $irows = [];
+    foreach (Intro::ORDER as $s) {
+      if ($s === 'roadmap') {
+        $set = Intro::hasRoadmap($y);
+        $irows[] = [
+          ['data' => self::chip($set, 'Shown', 'Empty, not shown')],
+          Intro::title($y, 'roadmap'),
+          ['data' => ComponentChapters::available('process')
+            ? self::button('Edit roadmap', Url::fromRoute('meck_budget_book.chapter', ['fy' => $fy, 'chapter' => 'process']), TRUE, 'Edit the Budget Roadmap')
+            : ['#markup' => $this->t('Needs the @m module', ['@m' => 'interactive_timeline'])], 'class' => ['mbb-col-actions']],
+        ];
+        continue;
+      }
+      $v = Intro::get($y, $s);
+      $filled = Intro::filled($y, $s);
+      $state = !$filled ? 'Empty, not shown' : ($v['checked'] ? 'Checked' : 'Copied, check it');
+      $irows[] = [
+        ['data' => self::chip($filled && $v['checked'], 'Checked', $state)],
+        Intro::title($y, $s),
+        ['data' => self::button('Edit section', Url::fromRoute('meck_budget_book.intro_edit', ['fy' => $fy, 'section' => $s]), TRUE, 'Edit section: ' . Intro::title($y, $s)), 'class' => ['mbb-col-actions']],
+      ];
+    }
+    $build['intro_h'] = ['#markup' => '<h2>' . $this->t('Introduction') . '</h2><p>' . $this->t('Optional, written by OMB for the web. It shows right after Budget at a glance on /budget, with a page for each text section and the Budget Roadmap (an Interactive timeline). Text is copied from the year before; empty sections are not shown.') . '</p>'];
+    $build['intro'] = ['#type' => 'table', '#header' => [$this->t('Status'), $this->t('Section'), ['data' => $this->t('Action'), 'class' => ['mbb-col-actions']]], '#rows' => $irows, '#attributes' => ['class' => ['mbb-admin-table']]];
     // 1.7.0: chapters built from components (optional; empty = not shown).
+    // 1.9.0: the timeline chapter is the Budget Roadmap, listed above.
     $crows = [];
     foreach (ComponentChapters::CHAPTERS as $c => [, $ctitle, $cmod]) {
+      if ($c === 'process') {
+        continue;
+      }
       $set = (bool) ComponentChapters::saved($y, $c);
       $crows[] = [
         ['data' => self::chip($set, 'Shown', 'Empty, not shown')],
@@ -319,7 +349,7 @@ final class AdminController extends ControllerBase {
           : ['#markup' => $this->t('Needs the @m module', ['@m' => $cmod])], 'class' => ['mbb-col-actions']],
       ];
     }
-    $build['cchap_h'] = ['#markup' => '<h2>' . $this->t('Chapters from components') . '</h2><p>' . $this->t('Optional. They show right after Budget at a glance on /budget, each with its own Contents link: the year\'s budget documents and the steps that made the budget. Each year starts empty.') . '</p>'];
+    $build['cchap_h'] = ['#markup' => '<h2>' . $this->t('Chapters from components') . '</h2><p>' . $this->t('Optional. It shows after the Introduction on /budget, with its own Contents link: the year\'s budget documents. Each year starts empty.') . '</p>'];
     $build['cchap'] = ['#type' => 'table', '#header' => [$this->t('Status'), $this->t('Chapter'), ['data' => $this->t('Action'), 'class' => ['mbb-col-actions']]], '#rows' => $crows, '#attributes' => ['class' => ['mbb-admin-table']]];
     foreach (['chapters' => 'Chapter workbooks'] as $sec => $title) {
       $rows = [];
