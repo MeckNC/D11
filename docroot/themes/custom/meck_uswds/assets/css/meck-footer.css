@@ -383,7 +383,6 @@
     margin-top: -32px;
   }
 }
-.meck-subscribe a.meck-subscribe__link,
 .meck-subscribe input[type=submit],
 .meck-subscribe button[type=submit],
 .meck-subscribe .button,
@@ -406,7 +405,6 @@
   text-decoration: none;
   cursor: pointer;
 }
-.meck-subscribe a.meck-subscribe__link:hover,
 .meck-subscribe input[type=submit]:hover,
 .meck-subscribe button[type=submit]:hover,
 .meck-subscribe .button:hover,
@@ -416,7 +414,6 @@
   color: #fff;
 }
 @media (min-width: 1024px) {
-  .meck-subscribe a.meck-subscribe__link,
   .meck-subscribe input[type=submit],
   .meck-subscribe button[type=submit],
   .meck-subscribe .button,
@@ -438,12 +435,12 @@
   }
 }
 .meck-subscribe--link a.meck-subscribe__link {
-  box-sizing: border-box;
-  text-align: center;
+  width: 100%;
 }
-.meck-subscribe--link a.meck-subscribe__link:hover, .meck-subscribe--link a.meck-subscribe__link:focus-visible {
-  filter: none;
-  text-decoration: underline;
+@media (min-width: 1024px) {
+  .meck-subscribe--link a.meck-subscribe__link {
+    width: auto;
+  }
 }
 
 .meck-footer-secondary {
