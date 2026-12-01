@@ -24,6 +24,7 @@ use Drupal\Tests\UnitTestCase;
  *   editor) that never sits on a tint
  * - meck_colors and meck_typography (a separate job)
  * - meck_air_quality and meck_aq_data_widgets (EPA colors stay)
+ * - oauth_server_sso (miniOrange's module, third-party)
  * - the YouTube placeholder foreground on its dark #1b1b1b background
  * - third-party libraries (Pannellum)
  *
@@ -39,6 +40,8 @@ class NoHardcodedGrayTextTest extends UnitTestCase {
     'meck_typography',
     'meck_air_quality',
     'meck_aq_data_widgets',
+    // miniOrange's OAuth server module, kept in custom/ but not ours to edit.
+    'oauth_server_sso',
   ];
 
   /**

@@ -166,7 +166,8 @@ class DamImageAssetDescriptionKernelTest extends KernelTestBase {
     $this->assertStringContainsString('field map', meck_component_base_post_update_dam_image_asset_description());
     $this->assertSame('field+map', DamDescriptionField::status());
     $info = $this->container->get('extension.list.module')->getExtensionInfo('meck_component_base');
-    $this->assertSame('1.5.9', $info['version']);
+    // At least the version that added this (exact pins broke on every bump).
+    $this->assertTrue(version_compare($info['version'], '1.5.9', '>='), 'Version ' . $info['version'] . ' is at least 1.5.9.');
   }
 
 }

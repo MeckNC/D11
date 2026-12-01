@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.1 – Dec. 1, 2026
+
+- Gutter: Meck Gradient Hero is self-contained (full width by design).
+- Tests brought up to date: version checks are minimums; the color-field
+  check installs core date formats and allows approved Meck Button styles,
+  gradient presets and alert kinds; the gutter check leaves out theme
+  header and footer region modules (meck_regions, meck_footer_blocks); the
+  gray-text check leaves out miniOrange's oauth_server_sso.
+
 ## 1.6.0
 
 - Component buttons are Meck Buttons. With meck_buttons installed, `ButtonStyles::build()` returns `meck-button`, a style (`meck-button--solid` for Primary, `meck-button--white` for Secondary and Primary on dark background) and a tone. The theme color is Orange; a County color becomes the nearest Meck tone (`ButtonStyles::tone()`). Saved block settings are unchanged. Without meck_buttons the USWDS classes are still used.

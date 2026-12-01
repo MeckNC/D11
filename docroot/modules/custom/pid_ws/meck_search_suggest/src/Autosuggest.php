@@ -124,7 +124,9 @@ class Autosuggest {
     if (isset($data['suggest']) && is_array($data['suggest'])) {
       $data = $data['suggest'];
     }
-    while (count($data) === 1) {
+    // 1.2.2: stop at the level that holds the suggestions, even when that is
+    // its only key (unwrapping it too lost every term).
+    while (count($data) === 1 && !isset($data['suggestions'])) {
       $next = reset($data);
       if (!is_array($next)) {
         break;

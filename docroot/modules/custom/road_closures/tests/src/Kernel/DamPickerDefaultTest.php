@@ -86,7 +86,8 @@ class DamPickerDefaultTest extends KernelTestBase {
    */
   public function testVersion(): void {
     $info = \Drupal::service('info_parser')->parse(dirname(__DIR__, 3) . '/road_closures.info.yml');
-    $this->assertSame('1.2.4', $info['version']);
+    // At least the version that added this (exact pins broke on every bump).
+    $this->assertTrue(version_compare($info['version'], '1.2.4', '>='), 'Version ' . $info['version'] . ' is at least 1.2.4.');
     $this->assertContains('meck_component_base:meck_component_base (>=1.5.7)', $info['dependencies']);
   }
 

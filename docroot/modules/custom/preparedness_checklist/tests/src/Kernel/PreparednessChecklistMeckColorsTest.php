@@ -48,7 +48,8 @@ class PreparednessChecklistMeckColorsTest extends KernelTestBase {
     $this->assertSame('#211746', strtolower((string) ComponentColors::palette()->hex('county_2020/purple')));
     $path = \Drupal::service('extension.list.module')->getPath('preparedness_checklist');
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('preparedness_checklist');
-    $this->assertSame('1.1.3', $info['version']);
+    // At least the version that added this (exact pins broke on every bump).
+    $this->assertTrue(version_compare($info['version'], '1.1.3', '>='), 'Version ' . $info['version'] . ' is at least 1.1.3.');
     $this->assertContains('meck_colors:meck_colors (>=1.0.2)', $info['dependencies']);
     $this->assertContains('meck_component_base:meck_component_base (>=1.5.3)', $info['dependencies']);
     foreach (glob($path . '/config/install/*.yml') ?: [] as $file) {

@@ -4,7 +4,7 @@
   --hol-teal: #00768a;
   --hol-red: #d93838;
   --hol-link: #1a4480;
-  --hol-muted: #565c65;
+  --hol-muted: var(--meck-block-muted, #5d594d);
   --hol-ink: #1b1b1b;
   --hol-bg: #f5f5fa;
   container-type: inline-size;

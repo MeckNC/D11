@@ -47,7 +47,8 @@ class PropertyMapMeckColorsTest extends KernelTestBase {
     $this->assertSame('#211746', strtolower((string) ComponentColors::palette()->hex('county_2020/purple')));
     $path = \Drupal::service('extension.list.module')->getPath('property_map');
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('property_map');
-    $this->assertSame('1.2.0', $info['version']);
+    // At least the version that added this (exact pins broke on every bump).
+    $this->assertTrue(version_compare($info['version'], '1.2.0', '>='), 'Version ' . $info['version'] . ' is at least 1.2.0.');
     $this->assertContains('meck_colors:meck_colors (>=1.0.2)', $info['dependencies']);
     $this->assertContains('meck_component_base:meck_component_base (>=1.5.7)', $info['dependencies']);
     foreach (glob($path . '/config/install/*.yml') ?: [] as $file) {

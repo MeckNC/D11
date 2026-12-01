@@ -40,12 +40,15 @@ final class Gutter {
    * - property_map, meck_ordinance_listing: div.grid-container.
    * - meck_budget_book_department: div.mbb-container.grid-container.
    * - meck_not_found_feedback: max-width calc(100% - 2rem), centered.
+   * - meck_gradient_hero (1.6.1): runs to the screen edge by design
+   *   (width 100vw, margin-inline calc(50% - 50vw)), its text inset.
    */
   public const SELF_CONTAINED = [
     'property_map',
     'meck_ordinance_listing',
     'meck_budget_book_department',
     'meck_not_found_feedback',
+    'meck_gradient_hero',
   ];
 
   /**

@@ -164,8 +164,11 @@ class DamDocumentPickerTest extends KernelTestBase {
    */
   public function testVersion(): void {
     $info = \Drupal::service('info_parser')->parse(dirname(__DIR__, 3) . '/document_list.info.yml');
-    $this->assertSame('1.5.4', $info['version']);
-    $this->assertContains('meck_component_base:meck_component_base (>=1.5.7)', $info['dependencies']);
+    // At least the version that added this (exact pins broke on every bump).
+    $this->assertTrue(version_compare($info['version'], '1.5.4', '>='), 'Version ' . $info['version'] . ' is at least 1.5.4.');
+    $base = array_values(preg_grep('/^meck_component_base:meck_component_base \\(>=[0-9.]+\\)$/', $info['dependencies']));
+    $this->assertCount(1, $base, 'Depends on meck_component_base with a minimum version.');
+    $this->assertTrue(version_compare(preg_replace('/^.*>=([0-9.]+)\\)$/', '$1', $base[0]), '1.5.7', '>='), 'meck_component_base minimum is at least 1.5.7.');
   }
 
 }

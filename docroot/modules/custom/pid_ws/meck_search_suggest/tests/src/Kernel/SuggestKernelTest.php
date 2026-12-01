@@ -48,6 +48,10 @@ class SuggestKernelTest extends KernelTestBase {
     parent::register($container);
     $this->mock = new MockHandler();
     $container->set('http_client', new Client(['handler' => HandlerStack::create($this->mock)]));
+    // Answer as for an anonymous web visitor (see AnonymousCachePolicy).
+    if ($container->hasDefinition('page_cache_request_policy')) {
+      $container->getDefinition('page_cache_request_policy')->setClass(AnonymousCachePolicy::class)->setArguments([])->clearTags();
+    }
   }
 
   /**
@@ -60,6 +64,12 @@ class SuggestKernelTest extends KernelTestBase {
     \Drupal::service('module_installer')->install(['meck_search_suggest']);
     $this->container = \Drupal::getContainer();
     $this->container->set('http_client', new Client(['handler' => HandlerStack::create($this->mock)]));
+    // The sites use a page max-age of 1800; at 0 core sends no-cache.
+    $this->config('system.performance')->set('cache.page.max_age', 1800)->save();
+    // Installing modules above added messages, which trip core's page cache
+    // kill switch for the rest of this (long-lived) test request; a
+    // visitor's request starts without it.
+    (new \ReflectionProperty(\Drupal\Core\PageCache\ResponsePolicy\KillSwitch::class, 'kill'))->setValue(\Drupal::service('page_cache_kill_switch'), FALSE);
   }
 
   /**

@@ -48,7 +48,8 @@ class RavnurLiveStreamMeckColorsTest extends KernelTestBase {
     $this->assertSame('#211746', strtolower((string) ComponentColors::palette()->hex('county_2020/purple')));
     $path = \Drupal::service('extension.list.module')->getPath('ravnur_live_stream');
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('ravnur_live_stream');
-    $this->assertSame('1.4.10', $info['version']);
+    // At least the version that added this (exact pins broke on every bump).
+    $this->assertTrue(version_compare($info['version'], '1.4.10', '>='), 'Version ' . $info['version'] . ' is at least 1.4.10.');
     $this->assertContains('meck_colors:meck_colors (>=1.0.2)', $info['dependencies']);
     $this->assertContains('meck_component_base:meck_component_base (>=1.5.0)', $info['dependencies']);
     foreach (glob($path . '/config/install/*.yml') ?: [] as $file) {

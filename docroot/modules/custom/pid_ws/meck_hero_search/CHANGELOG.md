@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.2 – Dec. 1, 2026
+
+- The SearchStax list of suggested pills is most viewed first, as the form
+  says (it kept SearchStax's order before). Ties go A to Z.
+
 ## 1.7.1 – Nov. 30, 2026
 
 Meck Search page (Appearance > Meck Search):

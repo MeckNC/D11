@@ -17,7 +17,7 @@
 .rht__play { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 64px; padding: 0.75rem 1.5rem; font-size: 1.25rem; font-weight: 700; color: #001e62; background: #fff; border: 3px solid #fff; border-radius: 999px; cursor: pointer; }
 .rht__play:hover { background: #e7f6f8; text-decoration: underline; }
 .rht__play:focus-visible { outline-color: #fff; box-shadow: 0 0 0 6px #2491ff; }
-.rht__play[disabled] { color: #565c65; cursor: not-allowed; text-decoration: none; }
+.rht__play[disabled] { color: var(--meck-block-muted, #5d594d); cursor: not-allowed; text-decoration: none; }
 .rht__message:empty, .rht__status:empty { display: none; }
 .rht__message, .rht__status { margin: 0.5rem 0; padding: 0.5rem 0.75rem; background: #fff6e5; border-left: 6px solid #8a5300; }
 .rht__diag { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9rem; margin: 0.5rem 0 0; color: #1b1b1b; overflow-wrap: anywhere; }

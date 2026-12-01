@@ -55,3 +55,15 @@ function meck_services_cards_theme(): array {
 function meck_services_cards_form_taxonomy_term_department_form_alter(array &$form, FormStateInterface $form_state): void {
   DepartmentColorField::alterForm($form, $form_state);
 }
+
+/**
+ * Implements hook_ENTITY_TYPE_insert() for taxonomy_vocabulary.
+ *
+ * 1.3.2: a site that gets the Department vocabulary after this module gets
+ * the Department color field then.
+ */
+function meck_services_cards_taxonomy_vocabulary_insert(\Drupal\taxonomy\VocabularyInterface $vocabulary): void {
+  if ($vocabulary->id() === DepartmentColorField::VOCABULARY) {
+    DepartmentColorField::install();
+  }
+}

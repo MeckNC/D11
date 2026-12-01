@@ -71,7 +71,8 @@ class IconCardKernelTest extends KernelTestBase {
     $this->assertTrue(\Drupal::moduleHandler()->moduleExists('meck_colors'));
     $this->assertTrue(\Drupal::moduleHandler()->moduleExists('meck_component_base'));
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('meck_icon_card');
-    $this->assertSame('1.1.0', $info['version']);
+    // At least the version that added this (exact pins broke on every bump).
+    $this->assertTrue(version_compare($info['version'], '1.1.0', '>='), 'Version ' . $info['version'] . ' is at least 1.1.0.');
     $this->assertContains('meck_colors:meck_colors (>=1.0.2)', $info['dependencies']);
     $this->assertContains('meck_component_base:meck_component_base (>=1.4.2)', $info['dependencies']);
     $palette = \Drupal::service('meck_colors.palette');

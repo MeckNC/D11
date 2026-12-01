@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 – Dec. 1, 2026
+
+- Depends on meck_component_base, so its blocks get the 1rem side gutter
+  on phones in a full-width section, like the other Meck components.
+
 ## 1.1.0
 
 - Historic properties: a **Neighborhood** filter (this site's Meck Historic

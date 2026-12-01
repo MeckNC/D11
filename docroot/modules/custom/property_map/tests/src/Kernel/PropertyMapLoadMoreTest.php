@@ -47,7 +47,8 @@ class PropertyMapLoadMoreTest extends KernelTestBase {
    */
   public function testVersion(): void {
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('property_map');
-    $this->assertSame('1.2.0', $info['version']);
+    // At least the version that added this (exact pins broke on every bump).
+    $this->assertTrue(version_compare($info['version'], '1.2.0', '>='), 'Version ' . $info['version'] . ' is at least 1.2.0.');
   }
 
   /**

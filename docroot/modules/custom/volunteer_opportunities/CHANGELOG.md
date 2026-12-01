@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2 – Dec. 1, 2026
+
+- Muted text uses the theme's muted color (var(--meck-block-muted, #5d594d))
+  instead of a hard-coded gray, so it follows palette changes.
+
 ## 1.1.1 – Nov. 26, 2026
 
 - Buttons are Meck Buttons when meck_buttons is installed (shared mapping in meck_component_base 1.6.0).

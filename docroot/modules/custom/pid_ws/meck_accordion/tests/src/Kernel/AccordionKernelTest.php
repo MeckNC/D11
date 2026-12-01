@@ -130,7 +130,8 @@ class AccordionKernelTest extends KernelTestBase {
    */
   public function testInstall(): void {
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('meck_accordion');
-    $this->assertSame('1.0.3', $info['version']);
+    // At least the version that added this (exact pins broke on every bump).
+    $this->assertTrue(version_compare($info['version'], '1.0.3', '>='), 'Version ' . $info['version'] . ' is at least 1.0.3.');
     $this->assertContains('meck_component_base:meck_component_base (>=1.5.10)', $info['dependencies']);
     $this->assertTrue(\Drupal::service('plugin.manager.block')->hasDefinition('meck_accordion'));
     $libs = \Drupal::service('library.discovery')->getLibrariesByExtension('meck_accordion');

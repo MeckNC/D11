@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.6 – Dec. 1, 2026
+
+- Muted text uses the theme's muted color (var(--meck-block-muted, #5d594d))
+  instead of a hard-coded gray, so it follows palette changes.
+
 ## 1.0.5 (Oct. 29, 2026)
 
 - Dates now follow AP Style, the county standard for all public dates:

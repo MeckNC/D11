@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 – Dec. 1, 2026
+
+- Muted text uses the theme's muted color (var(--meck-block-muted, #5d594d))
+  instead of a hard-coded gray, so it follows palette changes.
+
 ## 1.1.0 – Nov. 11, 2026
 
 Admin usability fixes (Layout Builder block forms).
