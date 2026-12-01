@@ -128,6 +128,20 @@ final class Tables {
     if ($cur !== NULL) {
       $parts[] = $cur;
     }
+    // A one-row group names its row ("only"): phones show it in the caption
+    // and drop the row, whose figures are the same as the group total.
+    foreach ($parts as &$part) {
+      $part['only'] = '';
+      if ($part['single']) {
+        foreach ($part['rows'] as $row) {
+          if (!str_contains((string) ($row['class'] ?? ''), 'mbb-row--subtotal')) {
+            $part['only'] = (string) ($row['cells'][0]['text'] ?? '');
+            break;
+          }
+        }
+      }
+    }
+    unset($part);
     $foot = $view['foot'][0] ?? NULL;
     if ($foot) {
       $k = (int) ($view['key'] ?? count($view['head']) - 1);
@@ -137,6 +151,7 @@ final class Tables {
         'amt' => (string) ($foot['cells'][$k]['text'] ?? ''),
         'amt_label' => (string) ($view['head'][$k]['text'] ?? ''),
         'single' => FALSE,
+        'only' => '',
         'rows' => [['class' => 'mbb-row--total mbb-row--all'] + $foot],
         'all' => TRUE,
       ];

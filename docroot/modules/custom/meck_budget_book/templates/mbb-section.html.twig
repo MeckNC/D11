@@ -50,7 +50,7 @@
       {%- for p in table.parts -%}
         {%- set pid = id ~ '-g' ~ loop.index -%}
         <table class="mbb-table mbb-table--part mbb-acc{{ table.class ? ' mbb-table--' ~ table.class }}{{ p.single ? ' mbb-acc--single' }}{{ p.all ? ' mbb-acc--all' }}{{ loop.first ? ' is-first' }}" id="{{ pid }}" role="table" data-once="article">
-          <caption class="mbb-acc__cap"><span class="mbb-acc__txt"><span class="mbb-acc__name">{{ p.name }}</span>{% if not p.all %} <span class="mbb-acc__n">{{ p.n == 0 ? 'No @rows'|t({'@rows': table.rows_plural}) : (p.n == 1 ? '1 @row'|t({'@row': table.rows_noun}) : '@n @rows'|t({'@n': p.n, '@rows': table.rows_plural})) }}</span>{% endif %}</span>{% if p.amt %} <span class="mbb-acc__amt"><span class="mbb-vh">{{ p.amt_label }}: </span>{{ p.amt }}</span>{% endif %}</caption>
+          <caption class="mbb-acc__cap"><span class="mbb-acc__txt"><span class="mbb-acc__name">{{ p.name }}</span>{% if not p.all %} <span class="mbb-acc__n">{{ p.n == 0 ? 'No @rows'|t({'@rows': table.rows_plural}) : (p.n == 1 ? '1 @row'|t({'@row': table.rows_noun}) : '@n @rows'|t({'@n': p.n, '@rows': table.rows_plural})) }}{% if p.only %}<span class="mbb-acc__only">: {{ p.only }}</span>{% endif %}</span>{% endif %}</span>{% if p.amt %} <span class="mbb-acc__amt"><span class="mbb-vh">{{ p.amt_label }}: </span>{{ p.amt }}</span>{% endif %}</caption>
           <colgroup>{% for w in table.widths %}<col style="width: {{ w }}%">{% endfor %}</colgroup>
           <thead role="rowgroup"><tr role="row">{% for h in table.head %}<th scope="col" role="columnheader"{% if h.num or h.cls %} class="{{ h.num ? 'mbb-num' }}{{ h.num and h.cls ? ' ' }}{{ h.cls }}"{% endif %}>{{ h.text }}</th>{% endfor %}</tr></thead>
           <tbody role="rowgroup">
