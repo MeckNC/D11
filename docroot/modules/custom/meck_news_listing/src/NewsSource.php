@@ -7,6 +7,7 @@ namespace Drupal\meck_news_listing;
 use Drupal\Core\Entity\EntityRepositoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Entity\FieldableEntityInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\TypedData\ComplexDataInterface;
 use Drupal\meck_listings_date\ListingDateFormatter;
 use Drupal\views\ResultRow;
@@ -48,6 +49,7 @@ class NewsSource {
    * category.
    */
   public const CATEGORY_NAME_FIELD = 'news_category_name';
+
 
   /**
    * Display => [items, full pager] (from views.view.news_listing).
@@ -217,7 +219,8 @@ class NewsSource {
       'url' => $url,
       'iso' => $published?->format('Y-m-d') ?? '',
       'date_text' => $published ? $this->dateFormatter->date($published) : '',
-      'category' => implode(', ', (array) ($raw['categories'] ?? [])),
+      // 1.0.7: a story with no News Category is tagged "News Release".
+      'category' => implode(', ', (array) ($raw['categories'] ?? [])) ?: (string) new TranslatableMarkup('News Release'),
       'image' => is_array($image) && !empty($image['src']) ? [
         'src' => (string) $image['src'],
         'alt' => (string) ($image['alt'] ?? ''),

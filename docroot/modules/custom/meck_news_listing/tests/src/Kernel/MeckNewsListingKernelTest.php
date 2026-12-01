@@ -217,9 +217,9 @@ class MeckNewsListingKernelTest extends KernelTestBase {
     $card = $source->rowToCard($row);
     $this->assertSame('Health, Parks', $card['category']);
     $this->assertSame('Flu shots at the park', $card['title']);
-    // No index field and no term here: no tag, and no error.
+    // No index field and no term here: tagged "News Release" (1.0.7).
     $plain = new ResultRow(['entity:node/title' => ['X'], 'search_api_url|url' => ['/x']]);
-    $this->assertSame('', $source->rowToCard($plain)['category']);
+    $this->assertSame('News Release', $source->rowToCard($plain)['category']);
   }
 
   /**
