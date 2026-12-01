@@ -432,6 +432,9 @@ final class HeroSearchBlock extends BlockBase implements ContainerFactoryPluginI
         $out[SuggestionStore::key($term)] ??= ['term' => $term, 'count' => max(0, (int) ($row['count'] ?? 0))];
       }
     }
+    // 1.7.2: most viewed first (then A to Z), as the form promises; the
+    // source's own order is not.
+    uasort($out, static fn(array $a, array $b): int => [$b['count'], mb_strtolower($a['term'])] <=> [$a['count'], mb_strtolower($b['term'])]);
     return $out;
   }
 

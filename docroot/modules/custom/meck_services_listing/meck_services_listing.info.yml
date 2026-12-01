@@ -3,3 +3,6 @@ type: module
 description: 'Mecklenburg services listing view customizations'
 core_version_requirement: '^10.3 || ^11'
 package: 'Mecklenburg Components'
+dependencies:
+  # Phone side gutter for component blocks (meck_component_base Gutter).
+  - meck_component_base:meck_component_base

@@ -277,7 +277,8 @@ final class FontAwesomeKernelTest extends KernelTestBase {
     $this->installEntitySchema('user');
     $this->setUpCurrentUser([], ['administer meck fontawesome']);
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('meck_fontawesome');
-    $this->assertSame('1.1.0', $info['version']);
+    // At least the version that added this (exact pins broke on every bump).
+    $this->assertTrue(version_compare($info['version'], '1.1.0', '>='), 'Version ' . $info['version'] . ' is at least 1.1.0.');
     $lib = \Drupal::service('library.discovery')->getLibraryByName('meck_fontawesome', 'admin');
     $this->assertSame('1.0.4', $lib['version']);
     $js = file_get_contents(\Drupal::service('extension.list.module')->getPath('meck_fontawesome') . '/js/meck-fa-admin.js');

@@ -48,7 +48,8 @@ class HeroSearchKernelTest extends KernelTestBase {
     $this->assertTrue(\Drupal::moduleHandler()->moduleExists('meck_component_base'));
     $this->assertTrue(\Drupal::moduleHandler()->moduleExists('meck_keys'));
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('meck_hero_search');
-    $this->assertSame('1.7.1', $info['version']);
+    // At least the version that added this (exact pins broke on every bump).
+    $this->assertTrue(version_compare($info['version'], '1.7.1', '>='), 'Version ' . $info['version'] . ' is at least 1.7.1.');
     $this->assertContains('meck_keys:meck_keys (>=1.0.0)', $info['dependencies']);
     $this->assertContains('meck_colors:meck_colors (>=1.0.2)', $info['dependencies']);
     $this->assertContains('meck_component_base:meck_component_base (>=1.5.7)', $info['dependencies']);

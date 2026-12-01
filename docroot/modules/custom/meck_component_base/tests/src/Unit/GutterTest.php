@@ -17,6 +17,15 @@ use PHPUnit\Framework\Attributes\Group;
 class GutterTest extends UnitTestCase {
 
   /**
+   * Modules whose blocks go in theme regions (header, footer), which have
+   * their own container, never in a Layout Builder section. Module => why.
+   */
+  public const THEME_REGION_MODULES = [
+    'meck_regions' => 'County header, footer and utility navigation blocks.',
+    'meck_footer_blocks' => 'Footer region blocks (office location).',
+  ];
+
+  /**
    * The folder that holds the component modules.
    */
   protected function custom(): string {
@@ -76,6 +85,10 @@ class GutterTest extends UnitTestCase {
         'meck_not_found_feedback/components/not-found/not-found.css',
         'max-width: min(53.75rem, calc(100% - 2rem))',
       ],
+      'meck_gradient_hero' => [
+        'meck_gradient_hero/css/meck-gradient-hero.css',
+        'margin-inline: calc(50% - 50vw)',
+      ],
     ];
     $this->assertSame(array_keys($checks), Gutter::SELF_CONTAINED);
     foreach ($checks as $plugin_id => [$file, $needle]) {
@@ -108,7 +121,7 @@ class GutterTest extends UnitTestCase {
       // Only Mecklenburg component modules (package "Mecklenburg Components"
       // or a meck_component_base dependency); harness modules are skipped.
       $info = @file_get_contents("$module_dir/$module.info.yml") ?: '';
-      if (!preg_match('/(Mecklenburg|meck_component_base)/', $info) || str_contains($module, 'harness')) {
+      if (!preg_match('/(Mecklenburg|meck_component_base)/', $info) || str_contains($module, 'harness') || isset(static::THEME_REGION_MODULES[$module])) {
         continue;
       }
       $code = file_get_contents($path);

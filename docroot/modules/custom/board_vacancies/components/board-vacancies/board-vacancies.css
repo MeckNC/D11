@@ -2,7 +2,7 @@
 .brd {
   --brd-purple: #211746;
   --brd-link: #1a4480;
-  --brd-muted: #565c65;
+  --brd-muted: var(--meck-block-muted, #5d594d);
   --brd-ink: #1b1b1b;
   --brd-bg: #f5f5fa;
   container-type: inline-size;

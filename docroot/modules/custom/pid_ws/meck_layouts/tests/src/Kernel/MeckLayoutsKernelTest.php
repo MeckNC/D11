@@ -54,7 +54,15 @@ class MeckLayoutsKernelTest extends KernelTestBase {
    * Six layouts, category, regions, icon maps; no card layouts.
    */
   public function testDiscovery(): void {
-    $defs = array_filter(\Drupal::service('plugin.manager.core.layout')->getDefinitions(), fn($d) => $d->getProvider() === 'meck_layouts');
+    $all = array_filter(\Drupal::service('plugin.manager.core.layout')->getDefinitions(), fn($d) => $d->getProvider() === 'meck_layouts');
+    // Aliases for layout IDs stored by Datum sections (meck_layouts_layout_alter()):
+    // each is a copy of the Meck layout it stands for.
+    $aliases = array_intersect_key($all, \Drupal\meck_layouts\DatumSectionSettings::ALIASES);
+    $this->assertSame(array_keys(\Drupal\meck_layouts\DatumSectionSettings::ALIASES), array_keys($aliases));
+    foreach ($aliases as $id => $def) {
+      $this->assertSame(self::LAYOUTS['meck_' . \Drupal\meck_layouts\DatumSectionSettings::ALIASES[$id]], $def->getRegionNames(), $id);
+    }
+    $defs = array_diff_key($all, $aliases);
     $this->assertSame(array_keys(self::LAYOUTS), array_keys($defs));
     foreach ($defs as $id => $def) {
       $this->assertSame('Meck sections', (string) $def->getCategory());

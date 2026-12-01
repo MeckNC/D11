@@ -80,7 +80,9 @@ class MeckColorsFreshInstallTest extends KernelTestBase {
     // Every config/install file is in active config, value for value.
     $source = new FileStorage($this->container->get('extension.list.module')->getPath('meck_colors') . '/config/install');
     $names = $source->listAll();
-    $this->assertCount(50, $names);
+    // 46 colors, 3 groups, 6 gradient presets and the settings.
+    $this->assertCount(56, $names);
+    $this->assertCount(6, preg_grep('/^meck_colors\.gradient\./', $names));
     foreach ($names as $name) {
       $active = $this->config($name)->getRawData();
       unset($active['uuid'], $active['_core']);

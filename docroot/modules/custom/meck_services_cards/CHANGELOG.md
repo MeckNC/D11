@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.2
+
+- Installs on a site without the Department vocabulary. The Department
+  color field's files moved from config/install to config/department, so
+  Drupal no longer forces them in (and fails) on install; the module adds
+  the field itself when the vocabulary exists, now also when the vocabulary
+  is created later. Sites that already have the field keep it.
+
 ## 1.3.1
 
 - Cards read the shared category and audience keys and Meck Service Locations from the index (fields added by scripts/meck-service-index-fields.php): facility links come from the locations when indexed (else the old Facility field), plus an Online flag and the keys. Nothing changes until those index fields exist.

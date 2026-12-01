@@ -35,7 +35,10 @@ final class DepartmentColorField {
     if (!\Drupal::entityTypeManager()->getStorage('taxonomy_vocabulary')->load(self::VOCABULARY)) {
       return;
     }
-    $install = new FileStorage(\Drupal::service('extension.list.module')->getPath('meck_services_cards') . '/config/install');
+    // 1.3.2: the field's files live in config/department, not config/install,
+    // so installing the module on a site without the Department vocabulary
+    // does not fail; the field is added here once the vocabulary exists.
+    $install = new FileStorage(\Drupal::service('extension.list.module')->getPath('meck_services_cards') . '/config/department');
     if (!FieldStorageConfig::loadByName('taxonomy_term', self::FIELD)) {
       FieldStorageConfig::create($install->read('field.storage.taxonomy_term.' . self::FIELD))->save();
     }

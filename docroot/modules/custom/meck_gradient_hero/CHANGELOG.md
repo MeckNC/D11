@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 – Dec. 1, 2026
+
+- Depends on meck_component_base and is listed as self-contained there: it
+  runs to the screen edge by design, so it gets no extra phone gutter.
+
 ## 1.2.0
 
 - The page title always shows. A Gradient Hero no longer hides the page

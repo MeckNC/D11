@@ -27,6 +27,8 @@ final class SectionImportReportKernelTest extends KernelTestBase {
   protected function setUp(): void {
     parent::setUp();
     $this->installConfig(['meck_colors', 'meck_layouts']);
+    // Inline blocks are block_content entities: their table must exist.
+    $this->installEntitySchema('block_content');
   }
 
   public function testRowsListEverything(): void {

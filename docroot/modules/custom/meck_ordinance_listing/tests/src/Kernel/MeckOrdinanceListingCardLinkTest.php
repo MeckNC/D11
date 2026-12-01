@@ -42,7 +42,8 @@ class MeckOrdinanceListingCardLinkTest extends KernelTestBase {
    */
   public function testVersion(): void {
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('meck_ordinance_listing');
-    $this->assertSame('1.1.6', $info['version']);
+    // At least the version that added this (exact pins broke on every bump).
+    $this->assertTrue(version_compare($info['version'], '1.1.6', '>='), 'Version ' . $info['version'] . ' is at least 1.1.6.');
   }
 
   /**

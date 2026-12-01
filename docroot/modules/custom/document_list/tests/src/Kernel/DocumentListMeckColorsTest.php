@@ -48,9 +48,12 @@ class DocumentListMeckColorsTest extends KernelTestBase {
     $this->assertSame('#211746', strtolower((string) ComponentColors::palette()->hex('county_2020/purple')));
     $path = \Drupal::service('extension.list.module')->getPath('document_list');
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('document_list');
-    $this->assertSame('1.5.4', $info['version']);
+    // At least the version that added this (exact pins broke on every bump).
+    $this->assertTrue(version_compare($info['version'], '1.5.4', '>='), 'Version ' . $info['version'] . ' is at least 1.5.4.');
     $this->assertContains('meck_colors:meck_colors (>=1.0.2)', $info['dependencies']);
-    $this->assertContains('meck_component_base:meck_component_base (>=1.5.7)', $info['dependencies']);
+    $base = array_values(preg_grep('/^meck_component_base:meck_component_base \\(>=[0-9.]+\\)$/', $info['dependencies']));
+    $this->assertCount(1, $base, 'Depends on meck_component_base with a minimum version.');
+    $this->assertTrue(version_compare(preg_replace('/^.*>=([0-9.]+)\\)$/', '$1', $base[0]), '1.5.7', '>='), 'meck_component_base minimum is at least 1.5.7.');
     foreach (glob($path . '/config/install/*.yml') ?: [] as $file) {
       $name = basename($file, '.yml');
       $config = $this->config($name);

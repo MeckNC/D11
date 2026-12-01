@@ -5,7 +5,7 @@
   --pda-teal: #00768a;
   --pda-red: #d93838;
   --pda-link: #1a4480;
-  --pda-muted: #565c65;
+  --pda-muted: var(--meck-block-muted, #5d594d);
   --pda-ink: #1b1b1b;
   --pda-bg: #f5f5fa;
   container-type: inline-size;

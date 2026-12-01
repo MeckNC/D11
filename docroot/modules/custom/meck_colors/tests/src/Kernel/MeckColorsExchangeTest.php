@@ -102,7 +102,8 @@ class MeckColorsExchangeTest extends KernelTestBase {
     $this->assertSame('meck_colors.export', $data['schema']);
     $this->assertSame(1, $data['schema_version']);
     $this->assertSame('meck_colors', $data['module']);
-    $this->assertSame('1.1.3', $data['module_version']);
+    // The export names the module's own version, whatever it is now.
+    $this->assertSame(\Drupal::service('extension.list.module')->getExtensionInfo('meck_colors')['version'], $data['module_version']);
     $this->assertMatchesRegularExpression('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$/', $data['exported']);
     $this->assertCount(3, $data['groups']);
     $this->assertCount(46, $data['colors']);

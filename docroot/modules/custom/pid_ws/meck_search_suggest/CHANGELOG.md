@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.2 – Dec. 1, 2026
+
+- Auto-suggest reads a SearchStax answer whose suggestions are the only
+  key at their level (it unwrapped the list itself and found no terms).
+  Live answers carry other keys too, so the site was not affected yet.
+- Tests: run as an anonymous web request would (page max-age 1800, no
+  command-line cache policy, no kill switch left over from setup).
+
 ## 1.2.1 – Nov. 30, 2026
 
 - The Acquia Cloud IDE searches the live production collection

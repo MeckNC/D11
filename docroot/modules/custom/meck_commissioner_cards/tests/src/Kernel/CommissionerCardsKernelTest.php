@@ -91,7 +91,8 @@ class CommissionerCardsKernelTest extends KernelTestBase {
       $this->assertTrue(\Drupal::moduleHandler()->moduleExists($module), $module);
     }
     $info = \Drupal::service('extension.list.module')->getExtensionInfo('meck_commissioner_cards');
-    $this->assertSame('1.0.4', $info['version']);
+    // At least the version that added this (exact pins broke on every bump).
+    $this->assertTrue(version_compare($info['version'], '1.0.4', '>='), 'Version ' . $info['version'] . ' is at least 1.0.4.');
   }
 
   /**

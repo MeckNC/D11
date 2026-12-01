@@ -31,6 +31,18 @@ class ColorFieldsUsePickerTest extends KernelTestBase {
     'route:meck_colors.overview default/default_group' => 'Chooses a color group (County 2020, County 2027, Park and Rec), not a color.',
     'trend_group/trend_mood' => 'Data stat cards: whether a rising number is good or bad.',
     'gallery/credit_display' => 'Photo gallery: where photo credits show.',
+    // Approved Meck Button styles (Solid or White in a tone), the house rule
+    // for buttons, chosen as a style, not as a free color.
+    'buttons/0/choice' => 'Meck Button block: an approved Meck Button style.',
+    'buttons/1/choice' => 'Meck Button block: an approved Meck Button style.',
+    'buttons/action_style' => 'Image text: an approved Meck Button style.',
+    'buttons/action_style2' => 'Image text: an approved Meck Button style.',
+    '0/action_style' => 'Image text card: an approved Meck Button style.',
+    'button2/action_style2' => 'Image text card: an approved Meck Button style.',
+    'block:meck_listing_filter tone' => 'Listing filter: an approved Meck Button tone.',
+    'block:meck_listing_explorer tone' => 'Listing explorer: an approved Meck Button tone.',
+    'block:meck_gradient_hero gradient' => 'Gradient hero: one of the approved Meck Colors gradient presets.',
+    'block:meck_page_alert type' => 'Page alert: the kind of alert (success, warning, info), not a color.',
   ];
 
   /**
@@ -103,6 +115,8 @@ class ColorFieldsUsePickerTest extends KernelTestBase {
    * Every color field in every Meck component form is the picker.
    */
   public function testColorFieldsUsePicker(): void {
+    // Core's date formats: some settings forms print dates (meck_fontawesome).
+    $this->installConfig(['system']);
     $modules = $this->meckModules();
     $this->assertGreaterThan(20, count($modules), 'Meck component modules found: ' . implode(', ', $modules));
     \Drupal::service('module_installer')->install($modules, TRUE);

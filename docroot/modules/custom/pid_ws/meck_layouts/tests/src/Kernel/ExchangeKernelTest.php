@@ -35,6 +35,10 @@ final class ExchangeKernelTest extends KernelTestBase {
   protected function setUp(): void {
     parent::setUp();
     $this->installConfig(['meck_colors', 'meck_layouts']);
+    // Inline blocks are block_content entities: their table must exist.
+    $this->installEntitySchema('block_content');
+    // The pull form stores its preview in the session.
+    \Drupal::request()->setSession(new \Symfony\Component\HttpFoundation\Session\Session(new \Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage()));
   }
 
   public function testSettingsPreviewApplyAndUpgrade(): void {
@@ -92,7 +96,9 @@ final class ExchangeKernelTest extends KernelTestBase {
     $requests = $this->container->get('request_stack');
     while ($requests->pop()) {
     }
-    $requests->push(Request::create('https://www.example.test/meck-layouts/spacing.json'));
+    $request = Request::create('https://www.example.test/meck-layouts/spacing.json');
+    $request->setSession(new \Symfony\Component\HttpFoundation\Session\Session(new \Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage()));
+    $requests->push($request);
     $feed = $this->container->get('meck_layouts.spacing_feed');
     $controller = SpacingFeedController::create($this->container);
     self::assertTrue($feed->isSource());
@@ -100,7 +106,9 @@ final class ExchangeKernelTest extends KernelTestBase {
     self::assertFalse($feed->refreshIfStale());
 
     $requests->pop();
-    $requests->push(Request::create('https://other.example.test/'));
+    $other = Request::create('https://other.example.test/');
+    $other->setSession($request->getSession());
+    $requests->push($other);
     $this->config('meck_regions.settings')->set('site_role', 'department')->save();
     self::assertFalse($feed->isSource());
     try {
@@ -154,7 +162,6 @@ final class ExchangeKernelTest extends KernelTestBase {
   }
 
   public function testInlineBlockRoundTrip(): void {
-    $this->installEntitySchema('block_content');
     BlockContentType::create(['id' => 'sample', 'label' => 'Sample'])->save();
     $block = BlockContent::create(['type' => 'sample', 'info' => 'Inline sample', 'reusable' => FALSE]);
     $section = new Section('meck_one_column');

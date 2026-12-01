@@ -102,7 +102,8 @@ class MeckTypographyExchangeTest extends KernelTestBase {
     $data = json_decode($json, TRUE);
     $this->assertSame('meck_typography.export', $data['schema']);
     $this->assertSame(1, $data['schema_version']);
-    $this->assertSame('1.0.12', $data['module_version']);
+    // The export names the module's own version, whatever it is now.
+    $this->assertSame(\Drupal::service('extension.list.module')->getExtensionInfo('meck_typography')['version'], $data['module_version']);
     $this->assertCount(4, $data['fonts']);
     $this->assertCount(33, $data['styles']);
     $this->assertSame(['attach_tokens' => TRUE, 'load_fonts' => TRUE, 'semantic_overrides' => []], $data['settings']);

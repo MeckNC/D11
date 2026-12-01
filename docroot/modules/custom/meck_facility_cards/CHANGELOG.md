@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.4 – Dec. 1, 2026
+
+- Depends on meck_component_base, so its blocks get the 1rem side gutter
+  on phones in a full-width section, like the other Meck components.
+
 ## 1.0.3
 
 - Each card lists every copy's address (`copies`), so scripts/meck-facility-archive.php can find the department-site copies of a building that has a www page.
