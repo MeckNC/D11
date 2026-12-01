@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.9.2 – Dec. 1, 2026
+
+- The pages really are full width now: the meck theme (meck_uswds
+  meck-content.css) caps elements in the main area at 1200px unless their
+  class contains "full-width", and that rule outranked the book's own
+  (1.9.1). The page wrapper gets `mbb-wrap--full-width`, which the theme
+  leaves alone; the book keeps its own side gutters.
+- No CSS or update hook. Install: `git pull`, then `drush cr`.
+
 ## 1.9.1 – Dec. 1, 2026
 
 - /budget, the Introduction pages and agency pages use the full page width,

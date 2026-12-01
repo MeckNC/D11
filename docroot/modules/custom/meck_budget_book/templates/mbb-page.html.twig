@@ -59,7 +59,10 @@
   {{ content }}
   {% if back %}<p class="mbb-back"><a href="{{ back.url }}"><span class="fa-solid fa-arrow-left" aria-hidden="true"></span> {{ back.title }}</a></p>{% endif %}
 {% endset %}
-{% set wcls = in_block ? ' mbb-wrap--block' : '' %}
+{# 1.9.2: mbb-wrap--full-width: the meck theme caps content in the main
+   area at 1200px except elements whose class contains "full-width"; the
+   book's pages use the full width (the wrap keeps its own gutters). #}
+{% set wcls = (in_block ? ' mbb-wrap--block' : '') ~ ' mbb-wrap--full-width' %}
 {% if mode == 'page' and side %}
   {# 1.1.6: same structure as meck_ordinance 1.1.6. The heading block spans
      the page; the phone Contents bar sits between it and the two-column
