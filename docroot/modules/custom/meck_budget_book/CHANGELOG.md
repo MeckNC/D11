@@ -99,6 +99,11 @@ on phones, so those chapters are much shorter.
 - `js/mbb-fit.js` measures accordion tables open, so opening a group never
   switches the table to cards; `Drupal.mbbFit(wrap)` re-checks after a toggle.
 - Library `public` version 1.8.6. Unit test `TablesCollapseTest`.
+- Agency code CSG (Community Service Grants) added to the AgencyCodes list
+  (schema and the Budget summaries and Agency templates' Lists sheet and
+  named range), so the choice matrix's 21 Community Service Grants programs
+  import without warnings. Earlier templates still import; download the new
+  template to pick CSG from the dropdown. Unit test `AgencyCodesTest`.
 - No update hook, no config change. Install: `git pull`, then `drush cr`.
 
 ## 1.8.5 – Nov. 26, 2026
