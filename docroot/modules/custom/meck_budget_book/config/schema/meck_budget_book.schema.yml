@@ -48,3 +48,6 @@ meck_budget_book.settings:
     stat_card_bar:
       type: string
       label: 'Stat card top bar color (theme color name; empty = rotating colors, 1.7.4)'
+    title_band_color:
+      type: string
+      label: 'Page title band color (Meck palette ref; empty = the standard pages default, 1.10.0)'

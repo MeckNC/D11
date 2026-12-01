@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.10.0 – Dec. 1, 2026
+
+- **Page title band.** /budget, the agency list, agency pages and the
+  Introduction pages print their H1 in the same solid color title band as
+  standard pages (`header.meck-node-title.meck-title-band`), edge to edge
+  above the book. Without meck_page_title_color the plain H1 stays. The
+  Budget book block is unchanged.
+- **Page title color** on the Budget book settings page
+  (/admin/config/content/budget-book): the Meck color picker with the same
+  choices as the standard pages' Page title color. "Default" (empty, the
+  default) uses the standard pages' default color. Stored as a palette ref
+  (`title_band_color`) and rendered as its `var(--meck-…)` token.
+- **Subtitle.** Each year has an optional subtitle, shown under the title on
+  /budget (the band's summary line). It is edited in the setup steps: Text
+  to check > "Landing page: subtitle and "In plain words"" > Subtitle. A new
+  year copies it from the year before, to check like the other text.
+- Back to top still focuses the H1 now that it sits in the band.
+- Library `public` 1.10.0. No update hook (an unset `title_band_color` reads
+  as Default). Install: `git pull`, then `drush cr`, then add the FY2027
+  subtitle in the year's setup steps.
+
 ## 1.9.2 – Dec. 1, 2026
 
 - The pages really are full width now: the meck theme (meck_uswds

@@ -13,11 +13,14 @@ use Drupal\meck_budget_book\Format;
 use Drupal\meck_budget_book\RemoteClient;
 use Drupal\meck_budget_book\Store;
 use Drupal\meck_component_base\ButtonStyles;
+use Drupal\meck_colors\Element\ColorPicker;
 use Drupal\meck_component_base\ComponentColors;
+use Drupal\meck_page_title_color\Plugin\Field\FieldWidget\PageTitleColorWidget;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Budget data source (1.6.0): this site, or the budget site's JSON feed.
+ * Also the stat card bar color (1.7.4) and the page title color (1.10.0).
  *
  * /admin/config/content/budget-book. Only the Department budget block uses
  * the remote source. This site's own budget book pages, blocks and feed are
@@ -156,6 +159,28 @@ final class SettingsForm extends ConfigFormBase {
         }
       }
     }
+    // 1.10.0: the page title band color on the public budget pages, from
+    // the same choices as the standard pages' Page title color.
+    if (\Drupal::hasService('meck_page_title_color.colors') && class_exists(PageTitleColorWidget::class)) {
+      $refs = \Drupal::service('meck_page_title_color.colors')->allowedRefs();
+      $saved = (string) $c->get(Builder::TITLE_BAND_KEY);
+      $form[Builder::TITLE_BAND_KEY] = [
+        '#type' => 'meck_color_picker',
+        '#title' => $this->t('Page title color'),
+        '#description' => ($saved !== '' && !in_array($saved, $refs, TRUE)
+          ? $this->t('The previous color is unavailable. Choose a color shown here.') . ' '
+          : '') . $this->t('The solid band behind the page title and subtitle on /budget, the agency pages and the Introduction pages. "Default" uses the same color as standard pages. Only colors with readable title text are offered.'),
+        '#default_value' => in_array($saved, $refs, TRUE) ? $saved : '',
+        '#empty_option' => $this->t('Default (same as standard pages)'),
+        '#refs' => $refs,
+        '#process' => [[ColorPicker::class, 'processPicker'], [PageTitleColorWidget::class, 'showStandaloneShades']],
+        '#element_validate' => [[PageTitleColorWidget::class, 'validateSelection']],
+      ];
+    }
+    elseif (($saved = (string) $c->get(Builder::TITLE_BAND_KEY)) !== '') {
+      // Keep the saved color when the picker is unavailable.
+      $form[Builder::TITLE_BAND_KEY] = ['#type' => 'value', '#value' => $saved];
+    }
     $feed = Url::fromRoute('meck_budget_book.api.years', [], ['absolute' => TRUE])->toString();
     $form['feed'] = [
       '#type' => 'details',
@@ -230,6 +255,7 @@ final class SettingsForm extends ConfigFormBase {
       ->set('source', (string) $form_state->getValue('source'))
       ->set('remote_url', (string) $form_state->getValue('remote_url'))
       ->set(Builder::CARD_BAR_KEY, (string) $form_state->getValue(Builder::CARD_BAR_KEY))
+      ->set(Builder::TITLE_BAND_KEY, (string) $form_state->getValue(Builder::TITLE_BAND_KEY))
       ->save();
     // Blocks rebuild with the new source.
     Cache::invalidateTags([Store::TAG, RemoteClient::TAG]);

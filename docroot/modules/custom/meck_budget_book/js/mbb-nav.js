@@ -265,7 +265,9 @@
           if (location.hash !== '#' + id) { history.pushState(null, '', '#' + id); }
           // Back to top (1.2.0, as on meck_ordinance pages) focuses the H1,
           // without scrolling (1.2.1: the page stays at the top).
-          const h = (id === 'mbb-top' && page.querySelector('.mbb-title'))
+          // 1.10.0: on the public routes the H1 is in the title band, just
+          // above the wrap.
+          const h = (id === 'mbb-top' && (page.querySelector('.mbb-title') || document.querySelector('.mbb-band .mbb-title')))
             || (el.matches('h1, h2, h3, h4, h5, h6') ? el : el.querySelector('h1, h2, h3, h4, h5, h6')) || el;
           if (!h.hasAttribute('tabindex')) { h.setAttribute('tabindex', '-1'); }
           h.focus({ preventScroll: true });

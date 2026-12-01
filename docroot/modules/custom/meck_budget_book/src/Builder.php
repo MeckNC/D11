@@ -109,6 +109,59 @@ final class Builder {
   }
 
   /**
+   * Settings key for the title band color (1.10.0): a Meck palette ref, or
+   * empty for the standard pages' default Page title color.
+   */
+  public const TITLE_BAND_KEY = 'title_band_color';
+
+  /**
+   * The title band's palette ref: the setting when it is still an allowed
+   * page title color, otherwise the standard pages' default (1.10.0).
+   */
+  public static function titleBandRef(): string {
+    $ref = (string) \Drupal::config('meck_budget_book.settings')->get(self::TITLE_BAND_KEY);
+    if ($ref !== '' && \Drupal::hasService('meck_page_title_color.colors')
+      && in_array($ref, \Drupal::service('meck_page_title_color.colors')->allowedRefs(), TRUE)) {
+      return $ref;
+    }
+    return \Drupal\meck_page_title_color\FieldSetup::PAGE_DEFAULT;
+  }
+
+  /**
+   * 1.10.0: the solid color page title band of standard pages.
+   *
+   * The public budget routes are not nodes, so meck_page_title_color does
+   * not band their title. This gives a page-mode build the same band
+   * (header.meck-node-title.meck-title-band, H1 and summary) in the Title
+   * band color setting (Budget book settings), by default the standard
+   * pages' default Page title color. The background is the palette token
+   * (var(--meck-…)); the text color is the palette's AA foreground for it.
+   * Without meck_page_title_color, or when the color does not resolve, the
+   * build is unchanged (plain H1).
+   */
+  public static function titleBand(array $build): array {
+    if (empty($build['#title']) || ($build['#mode'] ?? '') !== 'page' || !empty($build['#in_block'])
+      || (int) ($build['#title_level'] ?? 1) !== 1
+      || !\Drupal::hasService('meck_page_title_color.colors')
+      || !class_exists('Drupal\\meck_page_title_color\\FieldSetup')) {
+      return $build;
+    }
+    $build['#cache']['tags'] = array_merge($build['#cache']['tags'] ?? [], \Drupal\meck_colors\Palette::TAGS, ['config:meck_budget_book.settings']);
+    $ref = self::titleBandRef();
+    $color = \Drupal::service('meck_page_title_color.colors')->resolve($ref);
+    $var = \Drupal::service('meck_colors.palette')->cssVar($ref);
+    if (!$color || !$var) {
+      return $build;
+    }
+    $build['#band'] = [
+      'background' => $var,
+      'foreground' => $color['foreground']['text'],
+    ];
+    $build['#attached']['library'][] = 'meck_page_title_color/title';
+    return $build;
+  }
+
+  /**
    * 1.9.0: an Introduction section page (/budget/introduction/{section});
    * NULL when the section is unknown or empty in the year shown.
    */
@@ -681,6 +734,9 @@ final class Builder {
       '#mode' => 'page',
       '#jump' => $this->jump($fy, NULL, $o),
       '#title' => $o['h1'] ? $h1 : NULL,
+      // 1.10.0: the year's subtitle (Text to check > Landing page), under
+      // the title on /budget.
+      '#subtitle' => $o['h1'] && $publicBook ? trim((string) ($year['texts']['landing']['subtitle'] ?? '')) : '',
       '#title_level' => (int) ($o['title_level'] ?? 1),
       '#in_block' => !empty($o['in_block']),
       '#level' => 2,
