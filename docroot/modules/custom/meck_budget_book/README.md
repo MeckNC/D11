@@ -538,6 +538,13 @@ built from them show an "Example data for testing" notice and the review
 step flags them. `examples/broken/` holds one file with three deliberate
 errors to see the error messages.
 
+To load a whole example set at once instead of 33 uploads (Nov. 30, 2026),
+from `docroot/`: `drush php:script ../scripts/meck-budget-examples.php`
+(FY2027; `-- --fy=2026` for the other set, `-- --dry-run` to check only,
+`-- --replace` to import again). It starts the year as a draft if needed and
+runs every file through the same Importer checks as the Import screen;
+nothing is published.
+
 ## Charts and tables
 
 - Brand guide 2.4 colors in order: Teal #00768A, Purple #211746, Poppy Red
