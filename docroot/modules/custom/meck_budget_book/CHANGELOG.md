@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.13.0 – Dec. 1, 2026
+
+Introduction: carousel, in-page Contents link, section jump bar.
+
+- **Contents nav:** the Introduction is one plain link to #introduction on
+  /budget. Its section sublinks (which left the page) and "Introduction
+  overview" are gone; the nav keeps to links on the page.
+- **Carousel:** the Introduction box on /budget shows one section at a time
+  (WAI-ARIA APG carousel, no auto-rotation): Previous and Next (small Meck
+  Buttons, wrapping round, naming the section they go to for screen
+  readers), numbered dots between them, "2 of 6" above. Left and Right
+  arrows, Home and End work anywhere in the carousel; swipe on touch
+  screens; the shown slide is announced. Each slide shows its read time.
+  Phones: icon-only Previous and Next. Print and no-JavaScript show every
+  section.
+- **Section pages:** "Jump to a section" at the top, laid out and working
+  like "Jump to an agency": type-ahead box (a select and Go without
+  JavaScript, GET /budget/introduction, route
+  `meck_budget_book.intro_jump`), Full approved budget, and the previous and
+  next sections (wrapping round; the Roadmap links to /budget). It replaces
+  the agency bar on those pages. `mbb_jump` takes `kind` ('agency' or
+  'section').
+
 ## 1.12.1 – Dec. 1, 2026
 
 - Phones (under 40em): buttons that stack are full width, one per line

@@ -102,12 +102,15 @@ class MeckBudgetBookIntroTest extends KernelTestBase {
     $this->assertStringContainsString('$2.59B total', $html);
     $this->assertStringContainsString('meck-button meck-button--solid meck-button--orange', $html);
     $this->assertStringContainsString('/budget/introduction/executive-summary', $html);
-    // Contents: Introduction first, then its sections in reading order,
-    // the Roadmap as an in-page link.
+    // Contents (1.13.0): Introduction first, one in-page link, no section
+    // sublinks and no links off the page.
     $nav = substr($html, strpos($html, 'id="mbb-contents"'));
+    $nav = substr($nav, 0, strpos($nav, '</nav>'));
     $this->assertLessThan(strpos($nav, 'Budget Summaries'), strpos($nav, 'Introduction'));
-    $this->assertLessThan(strpos($nav, 'Budget Roadmap'), strpos($nav, 'Executive Summary'));
-    $this->assertStringContainsString('href="#' . Intro::ROADMAP_ID . '"', $nav);
+    $this->assertStringContainsString('href="#introduction"', $nav);
+    $this->assertStringNotContainsString('Executive Summary', $nav);
+    $this->assertStringNotContainsString('/budget/introduction/', $nav);
+    $this->assertStringNotContainsString('Introduction overview', $nav);
     // No empty section anywhere.
     $this->assertStringNotContainsString('Program Review', $html);
 
@@ -115,6 +118,14 @@ class MeckBudgetBookIntroTest extends KernelTestBase {
     $page = $this->html($builder->intro('executive-summary', ['mode' => 'page', 'h1' => TRUE, 'picker' => FALSE]));
     $this->assertStringContainsString('Executive Summary', $page);
     $this->assertStringContainsString('2 of 2', $page);
+    // 1.13.0: "Jump to a section" bar, like the agency one: the sections,
+    // Full approved budget, previous and next.
+    $this->assertStringContainsString('Jump to a section', $page);
+    $this->assertStringContainsString('name="section"', $page);
+    $this->assertStringContainsString('mbb-jump--section', $page);
+    $this->assertStringContainsString('Full approved budget', $page);
+    $this->assertStringContainsString('Previous section:', $page);
+    $this->assertStringNotContainsString('Jump to an agency', $page);
     $this->assertStringContainsString('id="mbb-intro-where-the-money-goes"', $page);
     $this->assertStringContainsString('href="#mbb-intro-where-the-money-goes"', $page);
     // Previous is the letter, next is the Roadmap on /budget.

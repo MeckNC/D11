@@ -56,6 +56,11 @@
     {% set after %}{% for s in after_glance %}<li class="mbb__tart"><a class="mbb__tlink" href="{{ s.url }}"><span class="mbb__tico" aria-hidden="true"></span><span>{{ s.title }}</span></a></li>{% endfor %}{% endset %}
     {% if not chapters or chapters|first.key|default('') != 'introduction' %}{{ after }}{% endif %}
     {% for c in chapters %}
+      {% if c.plain|default(false) %}
+      {# 1.13.0: a chapter shown as one plain link (the Introduction). #}
+      <li class="mbb__tart"><a class="mbb__tlink{{ c.current ? ' is-cur' }}" href="{{ c.url }}"><span class="mbb__tico" aria-hidden="true"></span><span>{{ c.title }}</span></a></li>
+      {% if c.key == 'introduction' %}{{ after }}{% endif %}
+      {% else %}
       <li class="mbb__tart">
         <button class="mbb__tog{{ c.current ? ' is-cur is-page' }}" type="button" aria-expanded="true" aria-controls="mbb-nav-{{ c.key }}" data-current="{{ c.current ? 'true' : 'false' }}"><i class="fa-solid fa-angle-right" aria-hidden="true"></i><span>{{ c.title }}{% if c.current %}<span class="mbb-vh"> {{ c.groups ? '(includes this page)'|t : '(this page)'|t }}</span>{% endif %}</span></button>
         <ul id="mbb-nav-{{ c.key }}">
@@ -72,6 +77,7 @@
         </ul>
       </li>
       {% if c.key == 'introduction' %}{{ after }}{% endif %}
+      {% endif %}
     {% endfor %}
   </ul>
 {% endif %}

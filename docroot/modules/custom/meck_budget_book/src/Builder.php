@@ -224,30 +224,24 @@ final class Builder {
   }
 
   /**
-   * 1.9.0: the Introduction entry of the Contents nav, or NULL when the year
-   * shows no Introduction. On /budget its links are in-page for the Roadmap
-   * and go to the section pages for the text; on a section page that page
-   * is marked current.
+   * The Introduction entry of the Contents nav, or NULL when the year shows
+   * no Introduction. 1.13.0: one plain link to #introduction on /budget
+   * (no section sublinks: the nav keeps to links on the page, and the
+   * carousel there leads to each section). Marked current on a section
+   * page.
    */
   private function introNav(array $year, int $fy, array $o, bool $book, ?string $current): ?array {
-    $shown = Intro::shown($year);
-    if (!$shown) {
+    if (!Intro::shown($year)) {
       return NULL;
     }
     $bookUrl = $book ? '' : $this->link(self::BOOK, [], $fy, $o);
-    $secs = [];
-    foreach ($shown as $s) {
-      $secs[] = $s === 'roadmap'
-        ? ['title' => Intro::title($year, 'roadmap'), 'url' => $bookUrl . '#' . Intro::ROADMAP_ID, 'page' => FALSE]
-        : ['title' => Intro::title($year, $s), 'url' => $this->link('meck_budget_book.intro', ['section' => $s], $fy, $o), 'page' => $s === $current];
-    }
     return [
       'key' => 'introduction',
       'title' => 'Introduction',
       'url' => $bookUrl . '#introduction',
-      'overview' => t('Introduction overview'),
+      'plain' => TRUE,
       'current' => $current !== NULL,
-      'sections' => $secs,
+      'sections' => [],
     ];
   }
 
@@ -319,7 +313,7 @@ final class Builder {
     return $nav + [
       '#theme' => 'mbb_page',
       '#mode' => $o['mode'],
-      '#jump' => $o['mode'] === 'page' ? $this->jump($fy, NULL, $o) : NULL,
+      '#jump' => $o['mode'] === 'page' ? $this->introJump($year, $fy, $section, $o) : NULL,
       '#title' => $o['h1'] ? $title : NULL,
       '#eyebrow' => 'FY' . $fy . ' ' . $stage . ' Budget · Introduction',
       '#level' => 2,
@@ -328,6 +322,61 @@ final class Builder {
       '#content' => $content,
       '#attached' => ['library' => ['meck_budget_book/public']],
       '#cache' => self::cache(),
+    ];
+  }
+
+  /**
+   * 1.13.0: "Jump to a section" on an Introduction section page, laid out
+   * and working like "Jump to an agency": a type-ahead box (a select and Go
+   * without JavaScript, GET /budget/introduction), "Full approved budget",
+   * and the previous and next sections (wrapping round, the Roadmap
+   * included, which is on /budget).
+   */
+  private function introJump(array $year, int $fy, string $current, array $o): ?array {
+    $order = Intro::shown($year);
+    if (!$order) {
+      return NULL;
+    }
+    $book = $this->link(self::BOOK, [], $fy, $o);
+    $items = [];
+    foreach ($order as $s) {
+      $items[] = [
+        'slug' => $s,
+        'name' => Intro::title($year, $s),
+        'url' => $s === 'roadmap' ? $book . '#' . Intro::ROADMAP_ID : $this->link('meck_budget_book.intro', ['section' => $s], $fy, $o),
+        'amt' => '',
+        'nondept' => FALSE,
+      ];
+    }
+    $prev = $next = NULL;
+    $i = array_search($current, $order, TRUE);
+    if ($i !== FALSE && count($items) > 1) {
+      $p = $items[($i - 1 + count($items)) % count($items)];
+      $n = $items[($i + 1) % count($items)];
+      $prev = ['name' => $p['name'], 'url' => $p['url']];
+      $next = ['name' => $n['name'], 'url' => $n['url']];
+    }
+    $hidden = [];
+    if (!empty($o['preview'])) {
+      $hidden = ['fy' => $fy, 'preview' => 1];
+    }
+    elseif ($o['fy'] && (int) $o['fy'] === $fy) {
+      $hidden = ['fy' => $fy];
+    }
+    $action = Url::fromRoute('meck_budget_book.intro_jump')->toString(TRUE);
+    $this->links = ($this->links ?? new BubbleableMetadata())->merge(BubbleableMetadata::createFromObject($action));
+    return [
+      '#theme' => 'mbb_jump',
+      '#action' => $action->getGeneratedUrl(),
+      '#items' => $items,
+      '#departments' => count($items),
+      '#has_nondept' => FALSE,
+      '#current' => $current,
+      '#prev' => $prev,
+      '#next' => $next,
+      '#hidden' => $hidden,
+      '#book_url' => $book,
+      '#kind' => 'section',
     ];
   }
 
