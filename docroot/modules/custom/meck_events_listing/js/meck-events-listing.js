@@ -97,10 +97,41 @@
       return root.querySelector(sel);
     };
     this.load();
+    this.startOnEvents();
     this.bind();
     this.$('[data-mel-toolbar]').hidden = false;
     this.render(false);
   }
+
+  /**
+   * The first event date on or after a day, or null (1.0.9).
+   */
+  Listing.prototype.nextEventDate = function (from) {
+    var dates = Object.keys(this.byDate).filter(function (d) { return d >= from; }).sort();
+    return dates.length ? dates[0] : null;
+  };
+
+  Listing.prototype.weekHasEvents = function (week) {
+    for (var i = 0; i < 7; i++) {
+      if (this.eventsOn(addDays(week, i)).length) { return true; }
+    }
+    return false;
+  };
+
+  /**
+   * 1.0.9: with no saved week, open on the first week that has events, so
+   * an empty week (a holiday week) does not hide everything.
+   */
+  Listing.prototype.startOnEvents = function () {
+    var st = this.state;
+    if (this.savedWeek || this.weekHasEvents(st.week)) { return; }
+    var next = this.nextEventDate(this.today);
+    if (!next) { return; }
+    st.week = startOfWeek(next);
+    st.day = next;
+    st.month = next.slice(0, 7);
+    this.focusDate = next;
+  };
 
   Listing.prototype.monthLabel = function (month) {
     var labels = this.calendarLabels;
@@ -144,6 +175,7 @@
     var month = get('month');
     if (isMonth(month)) { st.month = month; }
     var week = get('week');
+    this.savedWeek = isDay(week);
     if (isDay(week)) { st.week = startOfWeek(week); }
     else if (st.month !== this.today.slice(0, 7)) { st.week = startOfWeek(st.month + '-01'); }
     var day = get('day');
@@ -435,6 +467,19 @@
     });
     table.appendChild(tbody);
     root.appendChild(table);
+    // 1.0.9: an empty week says so and offers the next event.
+    if (!this.weekHasEvents(st.week)) {
+      var note = el('p', 'week-empty', Drupal.t('No events this week.'));
+      var next = this.nextEventDate(addDays(st.week, 7));
+      if (next) {
+        note.appendChild(document.createTextNode(' '));
+        var go = el('button', 'chrome-btn week-empty__next', Drupal.t('Next event: @date', {'@date': this.longDate(next)}));
+        go.type = 'button';
+        go.setAttribute('data-mel-next-event', next);
+        note.appendChild(go);
+      }
+      root.appendChild(note);
+    }
   };
 
   Listing.prototype.renderDayPanel = function (focusHeading) {
@@ -624,6 +669,12 @@
     });
     var grid = this.$('[data-mel-grid]');
     grid.addEventListener('click', function (e) {
+      var jump = e.target.closest('[data-mel-next-event]');
+      if (jump) {
+        self.selectDay(jump.getAttribute('data-mel-next-event'), false, false);
+        self.focusCell(self.focusDate, true);
+        return;
+      }
       var more = e.target.closest('[data-more]');
       if (more) {
         var iso = more.getAttribute('data-more');
