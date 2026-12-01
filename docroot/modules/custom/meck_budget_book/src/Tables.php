@@ -90,6 +90,76 @@ final class Tables {
   }
 
   /**
+   * 1.11.0: an accordion table as one table per group (department, quadrant,
+   * focus area, agency), for the section template.
+   *
+   * Each part: name, n (rows), amt and amt_label (the key figure, shown in
+   * the caption button on phones), single, rows (its rows and its total
+   * row; the group row itself becomes the caption). The table's grand total
+   * (tfoot) is a last part, "All <nouns>", whose only row is that total.
+   * Empty when the view is not an accordion.
+   */
+  public static function parts(array $view): array {
+    if (empty($view['collapse'])) {
+      return [];
+    }
+    $parts = [];
+    $cur = NULL;
+    foreach ($view['body'] as $r) {
+      if (isset($r['group']) && empty($r['sub'])) {
+        if ($cur !== NULL) {
+          $parts[] = $cur;
+        }
+        $cur = [
+          'name' => (string) $r['group'],
+          'n' => (int) ($r['n'] ?? 0),
+          'amt' => (string) ($r['amt'] ?? ''),
+          'amt_label' => (string) ($r['amt_label'] ?? ''),
+          'single' => !empty($r['single']),
+          'rows' => [],
+          'all' => FALSE,
+        ];
+        continue;
+      }
+      if ($cur !== NULL) {
+        $cur['rows'][] = $r;
+      }
+    }
+    if ($cur !== NULL) {
+      $parts[] = $cur;
+    }
+    $foot = $view['foot'][0] ?? NULL;
+    if ($foot) {
+      $k = (int) ($view['key'] ?? count($view['head']) - 1);
+      $parts[] = [
+        'name' => 'All ' . ($view['noun_plural'] ?? 'groups'),
+        'n' => count($parts),
+        'amt' => (string) ($foot['cells'][$k]['text'] ?? ''),
+        'amt_label' => (string) ($view['head'][$k]['text'] ?? ''),
+        'single' => FALSE,
+        'rows' => [['class' => 'mbb-row--total mbb-row--all'] + $foot],
+        'all' => TRUE,
+      ];
+    }
+    return $parts;
+  }
+
+  /**
+   * 1.11.0: column widths (percent) for one-table-per-group accordions, the
+   * same for every part so the columns line up and never move: the label
+   * column takes a share that depends on the column count, the number
+   * columns split the rest evenly.
+   */
+  public static function colWidths(int $ncols): array {
+    if ($ncols < 2) {
+      return [100.0];
+    }
+    $label = $ncols >= 9 ? 20.0 : ($ncols >= 7 ? 24.0 : ($ncols >= 5 ? 30.0 : 46.0));
+    $each = round((100 - $label) / ($ncols - 1), 3);
+    return array_merge([$label], array_fill(0, $ncols - 1, $each));
+  }
+
+  /**
    * English plural of a table noun (agency: agencies, program: programs).
    */
   public static function plural(string $noun): string {

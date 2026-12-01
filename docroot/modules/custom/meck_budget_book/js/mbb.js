@@ -355,134 +355,135 @@
 
   Drupal.behaviors.mbbAccordion = {
     attach(context) {
-      once('mbb-acc', 'table.mbb-table--acc', context).forEach((table) => {
-        const all = Array.from(table.tBodies).filter((b) => b.classList.contains('mbb-acc'));
-        const groups = all.slice();
+      // 1.11.0: one table per group (.mbb-acc-tables > table.mbb-table--part).
+      // Each table's caption becomes the toggle; each table opens and closes
+      // on its own. Closed: the caption and (wide screens) the group's total
+      // row; the first table keeps its column headers visible, the others
+      // only while open (still there for screen readers).
+      once('mbb-acc', '.mbb-acc-tables', context).forEach((box) => {
+        const all = Array.from(box.querySelectorAll('table.mbb-table--part'));
         if (!all.length) {
           return;
         }
-        const wrap = table.closest('.mbb-table-wrap');
+        const wrap = box.closest('.mbb-table-wrap');
         const refit = () => { if (wrap && Drupal.mbbFit) { Drupal.mbbFit(wrap); } };
-        const set = (g, open) => {
-          g.classList.toggle('is-closed', !open);
-          const btn = g.querySelector('.mbb-acc__btn');
+        const set = (t, open) => {
+          t.classList.toggle('is-closed', !open);
+          const btn = t.querySelector('.mbb-acc__btn');
           if (btn) {
             btn.setAttribute('aria-expanded', open ? 'true' : 'false');
           }
         };
-        const isOpen = (g) => !g.classList.contains('is-closed');
+        const isOpen = (t) => !t.classList.contains('is-closed');
+        const items = box.dataset.accItems || Drupal.t('groups');
 
-        // The bar: Find a department, Expand all.
         const bar = document.createElement('div');
         bar.className = 'mbb-acc__bar';
-        const uid = (table.closest('.mbb-section') || {}).id || 'mbb-acc';
-        bar.innerHTML = '<div class="mbb-acc__find"><label for="' + uid + '-find">' + (table.dataset.accFind || Drupal.t('Find a group or row')) + '</label>'
+        const uid = (box.closest('.mbb-section') || {}).id || 'mbb-acc';
+        bar.innerHTML = '<div class="mbb-acc__find"><label for="' + uid + '-find"></label>'
           + '<input type="search" id="' + uid + '-find" autocomplete="off" spellcheck="false"></div>'
-          + '<button type="button" class="meck-button meck-button--white meck-button--purple mbb-acc__all"><span class="mbb-acc__all-t"></span><span class="mbb-vh"> ' + (table.dataset.accItems || Drupal.t('groups')) + '</span></button>'
+          + '<button type="button" class="meck-button meck-button--white meck-button--purple mbb-acc__all"><span class="mbb-acc__all-t"></span><span class="mbb-vh"></span></button>'
           + '<p class="mbb-acc__status mbb-vh" role="status" aria-live="polite"></p>';
-        (wrap || table).before(bar);
+        bar.querySelector('label').textContent = box.dataset.accFind || Drupal.t('Find a group or row');
+        bar.querySelector('.mbb-acc__all .mbb-vh').textContent = ' ' + items;
+        (wrap || box).before(bar);
         const input = bar.querySelector('input');
         const allBtn = bar.querySelector('.mbb-acc__all');
         const status = bar.querySelector('.mbb-acc__status');
         const sync = () => {
-          const shown = groups.filter((g) => !g.hidden);
+          const shown = all.filter((t) => !t.hidden);
           allBtn.querySelector('.mbb-acc__all-t').textContent = shown.some(isOpen) ? Drupal.t('Collapse all') : Drupal.t('Expand all');
           allBtn.hidden = !shown.length;
         };
 
-        groups.forEach((g) => {
-          const th = g.querySelector('tr.mbb-row--group > th');
-          if (!th) {
+        all.forEach((t) => {
+          const cap = t.caption;
+          if (!cap) {
+            return;
+          }
+          // The "All ..." table: its total always shows on wide screens, so
+          // its toggle is for phones only (a plain caption elsewhere).
+          if (t.classList.contains('mbb-acc--all')) {
+            const name = (cap.querySelector('.mbb-acc__name') || cap).textContent.trim();
+            const amt = cap.querySelector('.mbb-acc__amt');
+            const label = amt && amt.querySelector('.mbb-vh') ? amt.querySelector('.mbb-vh').textContent.replace(/:\s*$/, '') : '';
+            const value = amt ? amt.textContent.replace(amt.querySelector('.mbb-vh') ? amt.querySelector('.mbb-vh').textContent : '', '').trim() : '';
+            const pbtn = phoneToggle(cap, t, name, '', value, label);
+            pbtn.addEventListener('click', () => {
+              set(t, !isOpen(t));
+              sync();
+              keepClear(pbtn);
+            });
+            t.classList.add('is-closed');
+            pbtn.setAttribute('aria-expanded', 'false');
             return;
           }
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'mbb-acc__btn';
-          btn.setAttribute('aria-controls', g.id);
+          btn.setAttribute('aria-controls', t.id);
           btn.innerHTML = CHEVRON;
-          while (th.firstChild) {
-            btn.append(th.firstChild);
+          while (cap.firstChild) {
+            btn.append(cap.firstChild);
           }
-          th.append(btn);
+          cap.append(btn);
           btn.addEventListener('click', () => {
-            set(g, !isOpen(g));
+            set(t, !isOpen(t));
             sync();
             refit();
             keepClear(btn);
           });
-          set(g, false);
+          set(t, false);
         });
 
-        // The grand Total (tfoot): a toggle on phones only (stacked cards).
-        // On wide screens it is one row, so the plain label shows instead
-        // and there is nothing to fold.
-        const foot = table.tFoot;
-        const fth = foot && foot.querySelector('tr.mbb-row--total > th');
-        if (fth) {
-          foot.id = uid + '-total';
-          foot.classList.add('mbb-acc', 'mbb-acc--foot');
-          const cells = foot.rows[0].cells;
-          const k = table.dataset.keyCol !== undefined ? Number(table.dataset.keyCol) : cells.length - 1;
-          const kc = k > 0 ? cells[k] : null;
-          const head = table.tHead ? table.tHead.rows[table.tHead.rows.length - 1].cells : [];
-          const fbtn = phoneToggle(fth, foot, headText(fth), '', kc ? kc.textContent.trim() : '', headText(head[k]));
-          fbtn.addEventListener('click', () => {
-            set(foot, foot.classList.contains('is-closed'));
-            sync();
-            refit();
-            keepClear(fbtn);
-          });
-          set(foot, false);
-          groups.push(foot);
-        }
-
         allBtn.addEventListener('click', () => {
-          const shown = groups.filter((g) => !g.hidden);
+          const shown = all.filter((t) => !t.hidden);
           const open = !shown.some(isOpen);
-          shown.forEach((g) => set(g, open));
+          shown.forEach((t) => set(t, open));
           sync();
           refit();
         });
 
-        // Find: a department name, or a program name (opens its department).
-        const norm = (t) => t.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').trim();
+        // Find: a group name or a row name (a row match opens its group).
+        // The "All ..." table stays.
+        const norm = (x) => x.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').trim();
         let opened = [];
         input.addEventListener('input', () => {
           const q = norm(input.value);
-          opened.forEach((g) => set(g, false));
+          opened.forEach((t) => set(t, false));
           opened = [];
           let n = 0;
-          all.forEach((g) => {
+          const groups = all.filter((t) => !t.classList.contains('mbb-acc--all'));
+          groups.forEach((t) => {
             if (!q) {
-              g.hidden = false;
+              t.hidden = false;
               return;
             }
-            const name = norm((g.querySelector('.mbb-acc__name') || g.rows[0] || {}).textContent || '');
-            const prog = Array.from(g.querySelectorAll('tr.mbb-acc__row > th, tr:not(.mbb-row--group):not(.mbb-row--subtotal) > th'))
-              .some((th) => norm(th.textContent).includes(q));
-            const hit = name.includes(q) || prog;
-            g.hidden = !hit;
+            const name = norm((t.querySelector('.mbb-acc__name') || {}).textContent || '');
+            const row = Array.from(t.querySelectorAll('tbody tr.mbb-acc__row > th')).some((th) => norm(th.textContent).includes(q));
+            const hit = name.includes(q) || row;
+            t.hidden = !hit;
             if (hit) {
               n++;
-              if (!name.includes(q) && prog && g.classList.contains('is-closed')) {
-                set(g, true);
-                opened.push(g);
+              if (!name.includes(q) && row && !isOpen(t)) {
+                set(t, true);
+                opened.push(t);
               }
             }
           });
-          status.textContent = q ? Drupal.t('@n of @t @items shown', { '@n': n, '@t': all.length, '@items': table.dataset.accItems || Drupal.t('groups') }) : '';
+          status.textContent = q ? Drupal.t('@n of @t @items shown', { '@n': n, '@t': groups.length, '@items': items }) : '';
           sync();
           refit();
         });
 
         sync();
-        table.addEventListener('focusin', (e) => keepClear(e.target));
+        box.addEventListener('focusin', (e) => keepClear(e.target));
         const reveal = () => {
           const id = decodeURIComponent(location.hash.slice(1));
           const el = id && document.getElementById(id);
-          const g = el && el.closest && el.closest('tbody.mbb-acc.is-closed');
-          if (g && table.contains(g)) {
-            set(g, true);
+          const t = el && el.closest && el.closest('table.mbb-table--part.is-closed');
+          if (t && box.contains(t)) {
+            set(t, true);
             sync();
             refit();
             el.scrollIntoView();
@@ -490,12 +491,8 @@
         };
         reveal();
         window.addEventListener('hashchange', reveal);
-        if (foot) {
-          window.addEventListener('beforeprint', () => foot.classList.add('is-print'));
-          window.addEventListener('afterprint', () => foot.classList.remove('is-print'));
-        }
-        window.addEventListener('beforeprint', () => all.forEach((g) => { g.classList.add('is-print'); g.dataset.mbbHidden = g.hidden ? '1' : ''; g.hidden = false; }));
-        window.addEventListener('afterprint', () => all.forEach((g) => { g.classList.remove('is-print'); g.hidden = g.dataset.mbbHidden === '1'; }));
+        window.addEventListener('beforeprint', () => all.forEach((t) => { t.classList.add('is-print'); t.dataset.mbbHidden = t.hidden ? '1' : ''; t.hidden = false; }));
+        window.addEventListener('afterprint', () => all.forEach((t) => { t.classList.remove('is-print'); t.hidden = t.dataset.mbbHidden === '1'; }));
       });
     },
   };

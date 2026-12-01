@@ -37,10 +37,15 @@
   }
 
   function minWidth(wrap) {
-    const table = wrap.querySelector('table.mbb-table');
-    if (!table) {
-      return 0;
+    // 1.11.0: a wrap can hold one table per group (accordion parts); the
+    // widest decides, so every part stacks or none does.
+    const tables = Array.from(wrap.querySelectorAll('table.mbb-table'));
+    if (tables.length > 1) {
+      return Math.max(...tables.map((t) => minWidthOf(wrap, t)));
     }
+    return tables.length ? minWidthOf(wrap, tables[0]) : 0;
+  }
+  function minWidthOf(wrap, table) {
     const cs = getComputedStyle(wrap);
     const box = document.createElement('div');
     // Not a query container, no size: the copy lays out at min-content.
@@ -59,12 +64,58 @@
     // 1.8.6: measure accordion tables open, so opening a group never
     // pushes the table past its width.
     copy.querySelectorAll('.is-closed').forEach((el) => el.classList.remove('is-closed'));
+    copy.classList.remove('is-closed');
+    // 1.11.0: parts use fixed column widths on wide screens; measure the
+    // content's own width.
+    copy.style.tableLayout = 'auto';
     inner.append(copy);
     box.append(inner);
     document.body.append(box);
     const w = Math.ceil(copy.getBoundingClientRect().width);
     box.remove();
     return w;
+  }
+
+  // 1.11.0: one table per group (accordion parts) share column widths. Lay
+  // every part out once, open, as one table at the wrap's width (natural
+  // column widths for all the content), then give each part's <col> those
+  // widths as percentages: the parts line up and opening one moves nothing.
+  function alignCols(wrap) {
+    const parts = Array.from(wrap.querySelectorAll('table.mbb-table--part'));
+    if (parts.length < 2) {
+      return;
+    }
+    const box = document.createElement('div');
+    box.className = 'mbb';
+    box.setAttribute('aria-hidden', 'true');
+    box.style.cssText = 'position:absolute;left:-10000px;top:0;visibility:hidden;contain:none;container-type:normal;width:' + wrap.clientWidth + 'px;';
+    const inner = document.createElement('div');
+    inner.className = wrap.className.replace(/\bis-stacked\b/g, '').trim();
+    inner.style.cssText = 'overflow:visible;border:0;width:100%;';
+    const copy = parts[0].cloneNode(true);
+    copy.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+    copy.querySelector('caption')?.remove();
+    copy.querySelector('colgroup')?.remove();
+    copy.classList.remove('is-closed');
+    copy.style.cssText = 'table-layout:auto;width:100%;';
+    const body = copy.tBodies[0];
+    parts.slice(1).forEach((t) => Array.from(t.tBodies[0].rows).forEach((r) => body.append(r.cloneNode(true))));
+    copy.querySelectorAll('.is-closed').forEach((el) => el.classList.remove('is-closed'));
+    copy.querySelectorAll('tr').forEach((r) => { r.style.display = 'table-row'; });
+    inner.append(copy);
+    box.append(inner);
+    document.body.append(box);
+    const head = copy.tHead ? Array.from(copy.tHead.rows[0].cells) : [];
+    const total = copy.getBoundingClientRect().width || 1;
+    const widths = head.map((th) => th.getBoundingClientRect().width / total * 100);
+    box.remove();
+    if (!widths.length) {
+      return;
+    }
+    parts.forEach((t) => {
+      const cols = t.querySelectorAll(':scope > colgroup > col');
+      widths.forEach((w, i) => { if (cols[i]) { cols[i].style.width = w.toFixed(3) + '%'; } });
+    });
   }
 
   function check(wrap) {
@@ -91,6 +142,7 @@
     // The real table, in the budget column: if it is still wider (rounding,
     // or a theme rule the copy does not see), stack it.
     if (!stack) {
+      alignCols(wrap);
       const table = wrap.querySelector('table.mbb-table');
       const tw = table ? Math.ceil(table.getBoundingClientRect().width) : 0;
       if (wrap.scrollWidth > wrap.clientWidth + 1 || tw > wrap.clientWidth + 1) {

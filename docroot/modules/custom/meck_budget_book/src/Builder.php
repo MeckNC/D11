@@ -424,6 +424,11 @@ final class Builder {
       $chart = Tables::chart($t, $rows, $fy);
       $caption = $title . ', FY' . $fy;
     }
+    // 1.11.0: an accordion is one table per group.
+    if (!empty($view['collapse'])) {
+      $view['parts'] = Tables::parts($view);
+      $view['widths'] = Tables::colWidths(count($view['head']));
+    }
     // 1.8.6: phones fold each row of a flat table to one line (Spec fold).
     if (empty($view['collapse']) && !empty($t['display']['fold']) && !empty($view['head'])) {
       $view['fold'] = TRUE;
@@ -457,6 +462,10 @@ final class Builder {
       return NULL;
     }
     $view = Tables::staff($summary, $set['data']['tables']['tbl_StaffChanges'] ?? [], $fy, $stage);
+    if (!empty($view['collapse'])) {
+      $view['parts'] = Tables::parts($view);
+      $view['widths'] = Tables::colWidths(count($view['head']));
+    }
     return [
       '#theme' => 'mbb_section',
       '#id' => 'mbb-staffsummary',
