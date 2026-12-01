@@ -222,6 +222,137 @@
     }
   }
 
+  /**
+   * A phone-only toggle in a row header (th): the th keeps its text in a
+   * plain span (shown on wide screens) and gains a button (shown only when
+   * the table is stacked cards) with the chevron, the name, an optional
+   * second line and the row's key figure. Returns the button.
+   */
+  function phoneToggle(th, target, name, sub, amt, amtLabel) {
+    const plain = document.createElement('span');
+    plain.className = 'mbb-acc__plain';
+    while (th.firstChild) {
+      plain.append(th.firstChild);
+    }
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mbb-acc__btn mbb-acc__btn--phone';
+    btn.setAttribute('aria-controls', target.id);
+    btn.innerHTML = CHEVRON;
+    const txt = document.createElement('span');
+    txt.className = 'mbb-acc__txt';
+    const nm = document.createElement('span');
+    nm.className = 'mbb-acc__name';
+    nm.textContent = name;
+    txt.append(nm);
+    if (sub) {
+      const n = document.createElement('span');
+      n.className = 'mbb-acc__n';
+      n.textContent = sub;
+      txt.append(n);
+    }
+    btn.append(txt);
+    if (amt) {
+      const a = document.createElement('span');
+      a.className = 'mbb-acc__amt';
+      const vh = document.createElement('span');
+      vh.className = 'mbb-vh';
+      vh.textContent = amtLabel + ': ';
+      a.append(vh, document.createTextNode(amt));
+      btn.append(a);
+    }
+    th.append(plain, btn);
+    return btn;
+  }
+
+  // The visible text of a header cell, without hidden helper text.
+  function headText(th) {
+    return th ? th.textContent.replace(/\s+/g, ' ').trim() : '';
+  }
+
+  /**
+   * 1.8.6: phone row folding for flat tables (Spec fold: Key figures
+   * compared, CMS and Central Piedmont funding, Staff summary, Staff
+   * changes). Only when the table is stacked cards: each row is one line
+   * (name, a second line such as the position title, and its key figure)
+   * that opens to every column; the Total folds the same way; "Expand all"
+   * above. Wide screens and printing show the table as before.
+   */
+  Drupal.behaviors.mbbRowFold = {
+    attach(context) {
+      once('mbb-fold', 'table[data-mbb-fold]', context).forEach((table) => {
+        const wrap = table.closest('.mbb-table-wrap');
+        const uid = ((table.closest('.mbb-section') || {}).id || 'mbb-fold');
+        const key = Number(table.dataset.keyCol);
+        const heads = table.tHead ? Array.from(table.tHead.querySelectorAll('th')) : [];
+        const marked = heads.filter((h) => h.hasAttribute('data-col'));
+        const keyHead = marked.length ? marked.find((h) => Number(h.dataset.col) === key) : (table.tHead ? table.tHead.rows[table.tHead.rows.length - 1].cells[key] : null);
+        const keyLabel = headText(keyHead);
+        const items = [];
+        const set = (tr, open) => {
+          tr.classList.toggle('is-closed', !open);
+          const b = tr.querySelector('.mbb-acc__btn--phone');
+          if (b) {
+            b.setAttribute('aria-expanded', open ? 'true' : 'false');
+          }
+        };
+        const rows = Array.from(table.querySelectorAll('tbody tr, tfoot tr')).filter((tr) => {
+          const th = tr.cells[0];
+          return th && th.tagName === 'TH' && th.getAttribute('scope') === 'row' && tr.cells.length > 1;
+        });
+        rows.forEach((tr, i) => {
+          if (!tr.id) {
+            tr.id = uid + '-row' + (i + 1);
+          }
+          tr.classList.add('mbb-fold');
+          const th = tr.cells[0];
+          const second = Array.from(tr.cells).slice(1).find((c) => !c.classList.contains('mbb-num') && c.textContent.trim() !== '');
+          const cell = tr.cells[key];
+          const btn = phoneToggle(th, tr, headText(th), second ? second.textContent.trim() : '', cell ? cell.textContent.trim() : '', keyLabel);
+          btn.addEventListener('click', () => {
+            set(tr, tr.classList.contains('is-closed'));
+            sync();
+            keepClear(btn);
+          });
+          set(tr, false);
+          items.push(tr);
+        });
+        if (!items.length) {
+          return;
+        }
+        const bar = document.createElement('div');
+        bar.className = 'mbb-acc__bar mbb-acc__bar--phone';
+        const all = document.createElement('button');
+        all.type = 'button';
+        all.className = 'meck-button meck-button--white meck-button--purple mbb-acc__all';
+        if (keyLabel) {
+          const note = document.createElement('p');
+          note.className = 'mbb-acc__note';
+          note.textContent = Drupal.t('Closed rows show @col.', { '@col': keyLabel });
+          bar.append(note);
+        }
+        bar.append(all);
+        (wrap || table).before(bar);
+        function sync() {
+          all.textContent = items.some((tr) => !tr.classList.contains('is-closed')) ? Drupal.t('Collapse all') : Drupal.t('Expand all');
+          const vh = document.createElement('span');
+          vh.className = 'mbb-vh';
+          vh.textContent = ' ' + Drupal.t('rows');
+          all.append(vh);
+        }
+        all.addEventListener('click', () => {
+          const open = !items.some((tr) => !tr.classList.contains('is-closed'));
+          items.forEach((tr) => set(tr, open));
+          sync();
+        });
+        sync();
+        table.addEventListener('focusin', (e) => { if (wrap && wrap.classList.contains('is-stacked')) { keepClear(e.target); } });
+        window.addEventListener('beforeprint', () => items.forEach((tr) => tr.classList.add('is-print')));
+        window.addEventListener('afterprint', () => items.forEach((tr) => tr.classList.remove('is-print')));
+      });
+    },
+  };
+
   Drupal.behaviors.mbbAccordion = {
     attach(context) {
       once('mbb-acc', 'table.mbb-table--acc', context).forEach((table) => {
@@ -291,36 +422,10 @@
           foot.id = uid + '-total';
           foot.classList.add('mbb-acc', 'mbb-acc--foot');
           const cells = foot.rows[0].cells;
-          const last = cells[cells.length - 1];
+          const k = table.dataset.keyCol !== undefined ? Number(table.dataset.keyCol) : cells.length - 1;
+          const kc = k > 0 ? cells[k] : null;
           const head = table.tHead ? table.tHead.rows[table.tHead.rows.length - 1].cells : [];
-          const lastHead = head.length ? head[head.length - 1].textContent.trim() : '';
-          const plain = document.createElement('span');
-          plain.className = 'mbb-acc__plain';
-          while (fth.firstChild) {
-            plain.append(fth.firstChild);
-          }
-          const fbtn = document.createElement('button');
-          fbtn.type = 'button';
-          fbtn.className = 'mbb-acc__btn mbb-acc__btn--foot';
-          fbtn.setAttribute('aria-controls', foot.id);
-          fbtn.innerHTML = CHEVRON;
-          const txt = document.createElement('span');
-          txt.className = 'mbb-acc__txt';
-          const nm = document.createElement('span');
-          nm.className = 'mbb-acc__name';
-          nm.textContent = plain.textContent.trim();
-          txt.append(nm);
-          fbtn.append(txt);
-          if (last && cells.length > 1) {
-            const amt = document.createElement('span');
-            amt.className = 'mbb-acc__amt';
-            const vh = document.createElement('span');
-            vh.className = 'mbb-vh';
-            vh.textContent = lastHead + ': ';
-            amt.append(vh, document.createTextNode(last.textContent.trim()));
-            fbtn.append(amt);
-          }
-          fth.append(plain, fbtn);
+          const fbtn = phoneToggle(fth, foot, headText(fth), '', kc ? kc.textContent.trim() : '', headText(head[k]));
           fbtn.addEventListener('click', () => {
             set(foot, foot.classList.contains('is-closed'));
             sync();

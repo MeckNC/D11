@@ -186,6 +186,10 @@ final class Tables {
     // folds too (single): closed it shows its total, open its one row.
     $collapse = $group && !$subgroup && !empty($d['collapse']) && !empty($d['total']) && count($groups) > 1;
     $noun = $collapse ? (is_string($d['collapse']) ? $d['collapse'] : 'group') : '';
+    // 1.8.6: the key column (Spec collapse and fold): the compare column, else
+    // the last. Closed groups and folded rows show it.
+    $kidx = array_search($d['compare'] ?? NULL, array_column($cols, 0), TRUE);
+    $key = $kidx !== FALSE ? $kidx : count($head) - 1;
     $gi = 0;
     foreach ($groups as $g => $grows) {
       $fold = $collapse;
@@ -216,9 +220,8 @@ final class Tables {
         $srow = $make($sub, NULL, 'mbb-row--subtotal', TRUE);
         $body[] = $srow;
         if ($fold) {
-          $last = end($srow['cells']);
-          $body[$gidx]['amt'] = $last['text'] ?? '';
-          $body[$gidx]['amt_label'] = end($head)['text'] ?? '';
+          $body[$gidx]['amt'] = $srow['cells'][$key]['text'] ?? '';
+          $body[$gidx]['amt_label'] = $head[$key]['text'] ?? '';
         }
       }
     }
@@ -232,7 +235,10 @@ final class Tables {
       $foot[] = $row;
     }
     $bands = !empty($d['band']) ? self::bands($head) : [];
-    return ['head' => $head, 'body' => $body, 'foot' => $foot, 'grouped' => (bool) $group, 'count' => count($p['rows']), 'class' => $d['class'] ?? '', 'bands' => $bands, 'collapse' => $collapse, 'noun' => $noun];
+    return ['head' => $head, 'body' => $body, 'foot' => $foot, 'grouped' => (bool) $group, 'count' => count($p['rows']), 'class' => $d['class'] ?? '', 'bands' => $bands, 'collapse' => $collapse, 'noun' => $noun,
+      'rows_noun' => $collapse ? ($d['rows'] ?? 'program') : '',
+      'key' => $key,
+    ];
   }
 
   /**

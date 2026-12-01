@@ -626,10 +626,12 @@ body.mbb-book-h1 .page-title:not(.mbb *, .mbb-wrap *), body.mbb-book-h1 .block-p
 .mbb-acc__btn[aria-expanded=true] .mbb-acc__ico { transform: rotate(90deg); }
 /* One-program department: open, the program row replaces the total. */
 .mbb .mbb-table tbody.mbb-acc--single:not(.is-closed):not(.is-print) .mbb-row--subtotal { display: none; }
-/* The grand Total's toggle exists for phones only: on wide screens the
-   plain label shows and the row never folds. */
-.mbb .mbb-acc__btn--foot { display: none; }
-.mbb .mbb-table tfoot.mbb-acc--foot .mbb-row--total th:has(> .mbb-acc__btn--foot) { padding: .5rem .75rem; }
+/* Phone-only toggles (.mbb-acc__btn--phone: the grand Total, and each row
+   of a fold table): on wide screens the plain label shows and nothing
+   folds; the "Expand all" bar of a fold table is hidden too. */
+.mbb .mbb-acc__btn--phone { display: none; }
+.mbb-acc__bar--phone { display: none; }
+.mbb .mbb-table-wrap.is-stacked ~ .mbb-acc__bar--phone, .mbb .mbb-acc__bar--phone:has(+ .mbb-table-wrap.is-stacked) { display: flex; }
 /* Stacked (phones, narrow columns): each department is ONE card. Closed:
    the button row with its total. Open: its program rows as flat sections
    inside that card (no card inside a card), then its total. */
@@ -644,14 +646,19 @@ body.mbb-book-h1 .page-title:not(.mbb *, .mbb-wrap *), body.mbb-book-h1 .block-p
 .mbb .mbb-table-wrap.is-stacked .mbb-acc__btn { align-items: flex-start; padding: .75rem; }
 .mbb .mbb-table-wrap.is-stacked .mbb-acc__txt { flex-direction: column; row-gap: .125rem; }
 .mbb .mbb-table-wrap.is-stacked .mbb-acc__ico { margin-top: .2rem; }
-/* Phones: the grand Total folds to one dark line with Total cost. */
-.mbb .mbb-table-wrap.is-stacked .mbb-acc__btn--foot { display: flex; color: #fff; }
-.mbb .mbb-table-wrap.is-stacked .mbb-acc__btn--foot .mbb-acc__amt { color: #fff; }
-.mbb .mbb-table-wrap.is-stacked .mbb-acc__btn--foot ~ .mbb-acc__plain,
-.mbb .mbb-table-wrap.is-stacked .mbb-row--total th > .mbb-acc__plain { display: none; }
-.mbb .mbb-table-wrap.is-stacked .mbb-table tfoot.mbb-acc--foot .mbb-row--total th:has(> .mbb-acc__btn--foot) { padding: 0; }
-.mbb .mbb-table-wrap.is-stacked .mbb-table tfoot.mbb-acc--foot.is-closed:not(.is-print) td { display: none; }
-.mbb .mbb-table-wrap.is-stacked .mbb-acc__btn--foot:focus-visible { outline-color: #fff; }
+/* Phones: the grand Total folds to one dark line with Total cost, and each
+   row of a fold table folds to one line with its key figure. */
+.mbb .mbb-table-wrap.is-stacked .mbb-acc__btn--phone { display: flex; }
+.mbb .mbb-table-wrap.is-stacked .mbb-acc__btn--phone ~ .mbb-acc__plain,
+.mbb .mbb-table-wrap.is-stacked th > .mbb-acc__plain:has(+ .mbb-acc__btn--phone) { display: none; }
+.mbb .mbb-table-wrap.is-stacked .mbb-table th:has(> .mbb-acc__btn--phone) { padding: 0; }
+.mbb .mbb-table-wrap.is-stacked .mbb-table tfoot.mbb-acc--foot.is-closed:not(.is-print) td,
+.mbb .mbb-table-wrap.is-stacked .mbb-table tr.mbb-fold.is-closed:not(.is-print) td { display: none; }
+.mbb .mbb-table-wrap.is-stacked .mbb-row--total .mbb-acc__btn--phone,
+.mbb .mbb-table-wrap.is-stacked .mbb-row--total .mbb-acc__btn--phone .mbb-acc__amt,
+.mbb .mbb-table-wrap.is-stacked .mbb-row--total .mbb-acc__btn--phone .mbb-acc__n { color: #fff; }
+.mbb .mbb-table-wrap.is-stacked .mbb-row--total .mbb-acc__btn--phone:focus-visible { outline-color: #fff; }
+.mbb-acc__note { margin: 0; font-size: .9rem; color: var(--mbb-meta); align-self: center; }
 /* Keyboard focus is never hidden under the sticky bars (WCAG 2.4.11). */
 html:has(.mbb-table--acc) { scroll-padding-top: calc(max(var(--mbb-sticky-top), var(--mbb-top, 0px), var(--mbb-hdr, 0px)) + 5rem); }
 @media (prefers-reduced-motion: reduce) { .mbb-acc__ico { transition: none; } }

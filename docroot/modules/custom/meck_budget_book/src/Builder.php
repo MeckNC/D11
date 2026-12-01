@@ -201,6 +201,11 @@ final class Builder {
       $chart = Tables::chart($t, $rows, $fy);
       $caption = $title . ', FY' . $fy;
     }
+    // 1.8.6: phones fold each row of a flat table to one line (Spec fold).
+    if (empty($view['collapse']) && !empty($t['display']['fold']) && !empty($view['head'])) {
+      $view['fold'] = TRUE;
+      $view['key'] = min((int) ($view['key'] ?? PHP_INT_MAX), count($view['head']) - 1);
+    }
     return [
       '#theme' => 'mbb_section',
       '#id' => $id,
