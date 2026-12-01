@@ -55,16 +55,16 @@ final class TablesCollapseTest extends UnitTestCase {
     $this->assertSame([1, 2], array_column($groups, 'acc'));
     $this->assertSame([1, 2], array_column($groups, 'n'));
     $this->assertTrue($groups[1]['split']);
-    // One program: does not fold, no subtotal. Two programs: folds, with a
-    // "Department total" and its Total cost in the group row.
-    $this->assertFalse($groups[0]['fold']);
-    $this->assertTrue($groups[1]['fold']);
+    // Every department folds. One program: marked single (its total shows
+    // closed, its program open). Two programs: total cost in the group row.
+    $this->assertSame([TRUE, TRUE], array_column($groups, 'fold'));
+    $this->assertSame([TRUE, FALSE], array_column($groups, 'single'));
     $this->assertSame('$250', $groups[1]['amt']);
     $this->assertSame('Total cost', $groups[1]['amt_label']);
     $rows = array_values(array_filter($view['body'], fn($r) => isset($r['class']) && str_contains($r['class'], 'mbb-acc__row')));
-    $this->assertCount(2, $rows);
+    $this->assertCount(3, $rows);
     $subtotals = array_values(array_filter($view['body'], fn($r) => ($r['class'] ?? '') === 'mbb-row--subtotal'));
-    $this->assertCount(1, $subtotals);
+    $this->assertCount(2, $subtotals);
     $this->assertSame('Department total', $subtotals[0]['cells'][0]['text']);
   }
 

@@ -189,7 +189,9 @@
    * one never closes another. Closed, it shows one button row (chevron,
    * name, program count and, on phones, Total cost) and, on wide screens,
    * its "Department total" row. A department with one program
-   * (.mbb-acc--one) does not fold. Above the table: "Find a department" (a
+   * (.mbb-acc--single) shows its total closed and its one program open. On
+   * phones the table's grand Total (tfoot) folds too: closed, one line with
+   * Total cost. Above the table: "Find a department" (a
    * name or a program name; a program match opens its department) and
    * "Expand all departments". A link to a row in a closed department, or
    * printing, opens it. Focus and toggled rows are kept clear of the sticky
@@ -224,7 +226,7 @@
     attach(context) {
       once('mbb-acc', 'table.mbb-table--acc', context).forEach((table) => {
         const all = Array.from(table.tBodies).filter((b) => b.classList.contains('mbb-acc'));
-        const groups = all.filter((b) => !b.classList.contains('mbb-acc--one'));
+        const groups = all.slice();
         if (!all.length) {
           return;
         }
@@ -280,6 +282,55 @@
           set(g, false);
         });
 
+        // The grand Total (tfoot): a toggle on phones only (stacked cards).
+        // On wide screens it is one row, so the plain label shows instead
+        // and there is nothing to fold.
+        const foot = table.tFoot;
+        const fth = foot && foot.querySelector('tr.mbb-row--total > th');
+        if (fth) {
+          foot.id = uid + '-total';
+          foot.classList.add('mbb-acc', 'mbb-acc--foot');
+          const cells = foot.rows[0].cells;
+          const last = cells[cells.length - 1];
+          const head = table.tHead ? table.tHead.rows[table.tHead.rows.length - 1].cells : [];
+          const lastHead = head.length ? head[head.length - 1].textContent.trim() : '';
+          const plain = document.createElement('span');
+          plain.className = 'mbb-acc__plain';
+          while (fth.firstChild) {
+            plain.append(fth.firstChild);
+          }
+          const fbtn = document.createElement('button');
+          fbtn.type = 'button';
+          fbtn.className = 'mbb-acc__btn mbb-acc__btn--foot';
+          fbtn.setAttribute('aria-controls', foot.id);
+          fbtn.innerHTML = CHEVRON;
+          const txt = document.createElement('span');
+          txt.className = 'mbb-acc__txt';
+          const nm = document.createElement('span');
+          nm.className = 'mbb-acc__name';
+          nm.textContent = plain.textContent.trim();
+          txt.append(nm);
+          fbtn.append(txt);
+          if (last && cells.length > 1) {
+            const amt = document.createElement('span');
+            amt.className = 'mbb-acc__amt';
+            const vh = document.createElement('span');
+            vh.className = 'mbb-vh';
+            vh.textContent = lastHead + ': ';
+            amt.append(vh, document.createTextNode(last.textContent.trim()));
+            fbtn.append(amt);
+          }
+          fth.append(plain, fbtn);
+          fbtn.addEventListener('click', () => {
+            set(foot, foot.classList.contains('is-closed'));
+            sync();
+            refit();
+            keepClear(fbtn);
+          });
+          set(foot, false);
+          groups.push(foot);
+        }
+
         allBtn.addEventListener('click', () => {
           const shown = groups.filter((g) => !g.hidden);
           const open = !shown.some(isOpen);
@@ -334,6 +385,10 @@
         };
         reveal();
         window.addEventListener('hashchange', reveal);
+        if (foot) {
+          window.addEventListener('beforeprint', () => foot.classList.add('is-print'));
+          window.addEventListener('afterprint', () => foot.classList.remove('is-print'));
+        }
         window.addEventListener('beforeprint', () => all.forEach((g) => { g.classList.add('is-print'); g.dataset.mbbHidden = g.hidden ? '1' : ''; g.hidden = false; }));
         window.addEventListener('afterprint', () => all.forEach((g) => { g.classList.remove('is-print'); g.hidden = g.dataset.mbbHidden === '1'; }));
       });

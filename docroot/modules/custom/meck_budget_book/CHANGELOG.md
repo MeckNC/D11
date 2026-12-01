@@ -10,8 +10,11 @@ accordions, so Budget Summaries is much shorter.
   chevron, name, row count and, on phones, Total cost. On wide screens its
   "Department total" / "Quadrant total" row also shows. Opening it shows its
   program rows.
-- A department with one program does not fold and has no total row (it would
-  repeat the program).
+- Every department folds, including one-program departments: closed they
+  show their total, open their one program (no repeated total).
+- Phones: each department is one card; open, its programs are flat sections
+  inside that card, not cards inside a card. The grand Total folds too:
+  closed, one dark line with Total cost (wide screens keep the one Total row).
 - Above each table: "Find a department or program" / "Find a quadrant or
   program" (a program match opens its group; the count is announced) and
   "Expand all" / "Collapse all" (accessible name ends "departments" or
