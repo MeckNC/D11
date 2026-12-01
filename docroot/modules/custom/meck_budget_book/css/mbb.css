@@ -659,6 +659,19 @@ body.mbb-book-h1 .page-title:not(.mbb *, .mbb-wrap *), body.mbb-book-h1 .block-p
 .mbb .mbb-table-wrap.is-stacked .mbb-row--total .mbb-acc__btn--phone .mbb-acc__n { color: #fff; }
 .mbb .mbb-table-wrap.is-stacked .mbb-row--total .mbb-acc__btn--phone:focus-visible { outline-color: #fff; }
 .mbb-acc__note { margin: 0; font-size: .9rem; color: var(--mbb-meta); align-self: center; }
+/* Staff by agency: "What changed" label row and the signed change lines. */
+.mbb .mbb-table .mbb-row--label th { font-weight: 700; color: var(--mbb-meta); font-size: .875rem; text-transform: uppercase; letter-spacing: .04em; }
+.mbb .mbb-table .mbb-row--change th { font-weight: 400; padding-left: 1.5rem; }
+.mbb .mbb-table-wrap.is-stacked .mbb-table .mbb-row--label th { background: #fff; padding-bottom: .25rem; }
+.mbb .mbb-table-wrap.is-stacked .mbb-table .mbb-row--change th { padding-left: .75rem; background: #fff; color: var(--mbb-ink); }
+/* Staff by agency on phones: each year and each change is one line, its
+   FT / PT / LPT side by side (empty values hidden). */
+.mbb .mbb-table-wrap.is-stacked .mbb-table--staff tbody tr:not(.mbb-row--group) { display: flex; flex-wrap: nowrap; align-items: baseline; column-gap: .625rem; padding: .5rem .75rem; }
+.mbb .mbb-table-wrap.is-stacked .mbb-table--staff tbody tr:not(.mbb-row--group) > th { flex: 1 1 0; min-width: 0; width: auto; padding: 0; background: none; border: 0; }
+.mbb .mbb-table-wrap.is-stacked .mbb-table--staff tbody tr:not(.mbb-row--group) > td { display: inline-flex; flex: none; width: auto; gap: .25rem; padding: 0; border: 0; white-space: nowrap; }
+.mbb .mbb-table-wrap.is-stacked .mbb-table--staff tbody tr:not(.mbb-row--group) > td:empty { display: none; }
+.mbb .mbb-table-wrap.is-stacked .mbb-table--staff tbody tr:not(.mbb-row--group) > td::before { font-weight: 400; color: var(--mbb-meta); }
+.mbb .mbb-table-wrap.is-stacked .mbb-table--staff tbody tr.mbb-row--subtotal > th { color: var(--mbb-purple); }
 /* Keyboard focus is never hidden under the sticky bars (WCAG 2.4.11). */
 html:has(.mbb-table--acc) { scroll-padding-top: calc(max(var(--mbb-sticky-top), var(--mbb-top, 0px), var(--mbb-hdr, 0px)) + 5rem); }
 @media (prefers-reduced-motion: reduce) { .mbb-acc__ico { transition: none; } }

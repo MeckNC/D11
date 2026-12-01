@@ -222,6 +222,33 @@ final class Builder {
   }
 
   /**
+   * 1.8.6: Staff by agency (Tables::staff), the merged Staff summary and
+   * Staff changes. Keeps Staff summary's anchor (#mbb-staffsummary). NULL
+   * when the year has no Staff summary rows (the normal section shows its
+   * empty note).
+   */
+  public function staffSection(int $fy, string $stage, int $level): ?array {
+    $set = $this->store->get($fy, 'summaries');
+    $summary = $set['data']['tables']['tbl_StaffSummary'] ?? [];
+    if (!$summary) {
+      return NULL;
+    }
+    $view = Tables::staff($summary, $set['data']['tables']['tbl_StaffChanges'] ?? [], $fy, $stage);
+    return [
+      '#theme' => 'mbb_section',
+      '#id' => 'mbb-staffsummary',
+      '#level' => $level,
+      '#title' => 'Staff by agency',
+      '#note' => 'Full-time (FT), part-time (PT) and limited part-time (LPT) positions. Open an agency for its last four years and what changed.',
+      '#table' => $view,
+      '#caption' => 'Staff by agency, FY' . ($fy - 3) . ' to FY' . $fy,
+      '#sortable' => FALSE,
+      '#staff' => TRUE,
+      '#cache' => self::cache(),
+    ];
+  }
+
+  /**
    * Stat cards from the at-a-glance key figures.
    */
   public function keyCards(int $fy, string $stage, int $level, string $title = 'Budget at a glance'): ?array {
@@ -448,7 +475,13 @@ final class Builder {
       $tocs[$p] = [];
       foreach ($sections as $sp) {
         [$swb, $table] = explode(':', $sp);
-        $sec = $this->section($swb, $table, $fy, $cmp, 3, $stage);
+        // 1.8.6: Staff summary and Staff changes are one table, Staff by
+        // agency (not in compare view, which keeps both tables).
+        if (!$cmp && $table === 'tbl_StaffChanges' && isset($secs['tbl_StaffSummary']['#staff'])) {
+          continue;
+        }
+        $sec = !$cmp && $table === 'tbl_StaffSummary' ? $this->staffSection($fy, $stage, 3) : NULL;
+        $sec = $sec ?? $this->section($swb, $table, $fy, $cmp, 3, $stage);
         if ($sec) {
           $secs[$table] = $sec;
           $tocs[$p][] = ['title' => $sec['#title'], 'url' => '#' . $sec['#id']];

@@ -5,6 +5,17 @@
 Every table in Budget at a glance, Budget Summaries and Revenue Detail folds
 on phones, so those chapters are much shorter.
 
+- Staff summary by agency and Staff changes by agency are one table, Staff by
+  agency (`Tables::staff()`, `Builder::staffSection()`; anchor
+  `#mbb-staffsummary` kept). Each agency is one accordion: closed, its
+  budget-year FT and net FT change ("339 FT · +6"); open, its three earlier
+  years, "What changed" (one line per position and kind of change that is not
+  zero, signed, e.g. "Nurse (change in FY2027) +2"), then its budget year.
+  Agencies with no position lines use their total row ("All positions").
+  The duplicate Prior year / Budget year columns and agency total rows of
+  Staff changes are gone. On phones each year and change is one line. Find
+  an agency or position. Both workbook sheets are unchanged; compare view
+  keeps the two tables. Unit test `TablesStaffTest`.
 - Revenue Detail: the flat tables fold row by row on phones; Fire protection
   and law enforcement service districts and Service district revenue summary
   (by district type) and Budget summary by agency and funding source (by

@@ -90,6 +90,134 @@ final class Tables {
   }
 
   /**
+   * English plural of a table noun (agency: agencies, program: programs).
+   */
+  public static function plural(string $noun): string {
+    return preg_match('/[^aeiou]y$/', $noun) ? substr($noun, 0, -1) . 'ies' : $noun . 's';
+  }
+
+  /**
+   * "Find a department or program", "Find an agency or position".
+   */
+  public static function findLabel(string $noun, string $rows): string {
+    return 'Find ' . (preg_match('/^[aeiou]/i', $noun) ? 'an ' : 'a ') . $noun . ' or ' . $rows;
+  }
+
+  /**
+   * 1.8.6: Staff by agency, one accordion table from Staff summary by agency
+   * and Staff changes by agency (both sheets stay as they are).
+   *
+   * Columns: the line, FT, PT, LPT. Each agency is one group (tbody): its
+   * three earlier years, "What changed" with one line per position and kind
+   * of change that is not zero (signed, e.g. +2), then its budget year as the
+   * group's total row. Closed, the group shows the agency, its budget-year FT
+   * and the net FT change; open, the history and the changes in between.
+   * The agency total rows of Staff changes (no position title) are used only
+   * for agencies with no position lines, as "All positions". A grand total of
+   * the budget year closes the table.
+   *
+   * @param array $summary
+   *   Staff summary rows (Agency, <year> FT/PT/LPT).
+   * @param array $changes
+   *   Staff changes rows (Agency, Position title, <stage> FT/PT/LPT).
+   */
+  public static function staff(array $summary, array $changes, int $fy, string $stage): array {
+    $years = ['Three years prior', 'Two years prior', 'Prior year', 'Budget year'];
+    $kinds = ['FT', 'PT', 'LPT'];
+    $stages = [
+      'Transfers' => 'transfer',
+      'Changes after prior-year budget' => 'changed after the FY' . ($fy - 1) . ' budget',
+      'Changes in budget year' => 'change in FY' . $fy,
+    ];
+    $head = [['text' => 'Agency and year', 'num' => FALSE, 'cls' => '']];
+    foreach ($kinds as $k) {
+      $head[] = ['text' => $k, 'num' => TRUE, 'cls' => ''];
+    }
+    $cell = fn(string $text, int $i) => ['text' => $text, 'th' => $i === 0, 'label' => $head[$i]['text'], 'num' => $i > 0, 'cls' => ''];
+    $num = fn($v) => is_numeric($v) ? (float) $v : 0.0;
+    $fmt = fn($v) => Format::value($v, 'count');
+    $signed = fn(float $v) => $v == 0 ? '' : ($v > 0 ? '+' : '−') . Format::value(abs($v), 'count');
+    $lines = [];
+    $totals = [];
+    foreach ($changes as $r) {
+      $agency = trim((string) ($r['Agency'] ?? ''));
+      if ($agency === '') {
+        continue;
+      }
+      $title = trim((string) ($r['Position title'] ?? ''));
+      foreach ($stages as $st => $what) {
+        $vals = array_map(fn($k) => $num($r["$st $k"] ?? NULL), $kinds);
+        if (!array_filter($vals)) {
+          continue;
+        }
+        $line = ['title' => $title, 'what' => $what, 'vals' => $vals];
+        if ($title === '') {
+          $totals[$agency][] = $line;
+        }
+        else {
+          $lines[$agency][] = $line;
+        }
+      }
+    }
+    $body = [];
+    $grand = [0.0, 0.0, 0.0];
+    $gi = 0;
+    foreach ($summary as $r) {
+      $agency = trim((string) ($r['Agency'] ?? ''));
+      if ($agency === '') {
+        continue;
+      }
+      $changeLines = $lines[$agency] ?? array_map(fn($l) => ['title' => 'All positions'] + $l, $totals[$agency] ?? []);
+      $ft = $num($r['Budget year FT'] ?? NULL);
+      $net = $ft - $num($r['Prior year FT'] ?? NULL);
+      $amt = $fmt($ft) . ' FT' . ($net != 0 ? ' · ' . $signed($net) : '');
+      $body[] = [
+        'group' => $agency, 'span' => count($head), 'split' => TRUE, 'acc' => ++$gi,
+        'n' => count($changeLines), 'fold' => TRUE, 'single' => FALSE,
+        'amt' => $amt, 'amt_label' => Spec::headerLabel('Budget year', $fy, $stage),
+      ];
+      foreach (array_slice($years, 0, 3) as $y) {
+        $cells = [$cell(Spec::headerLabel($y, $fy), 0)];
+        foreach ($kinds as $i => $k) {
+          $cells[] = $cell($fmt($r["$y $k"] ?? NULL), $i + 1);
+        }
+        $body[] = ['cells' => $cells, 'class' => 'mbb-acc__row'];
+      }
+      if ($changeLines) {
+        $body[] = ['cells' => [$cell('What changed', 0), $cell('', 1), $cell('', 2), $cell('', 3)], 'class' => 'mbb-acc__row mbb-row--label'];
+        foreach ($changeLines as $l) {
+          $cells = [$cell($l['title'] . ' (' . $l['what'] . ')', 0)];
+          foreach ($l['vals'] as $i => $v) {
+            $cells[] = $cell($signed($v), $i + 1);
+          }
+          $body[] = ['cells' => $cells, 'class' => 'mbb-acc__row mbb-row--change'];
+        }
+      }
+      $cells = [$cell(Spec::headerLabel('Budget year', $fy, $stage), 0)];
+      foreach ($kinds as $i => $k) {
+        $v = $num($r["Budget year $k"] ?? NULL);
+        $grand[$i] += $v;
+        $cells[] = $cell($fmt($v), $i + 1);
+      }
+      $body[] = ['cells' => $cells, 'class' => 'mbb-row--subtotal'];
+    }
+    $foot = [];
+    if ($gi) {
+      $cells = [$cell('Total, ' . Spec::headerLabel('Budget year', $fy, $stage), 0)];
+      foreach ($grand as $i => $v) {
+        $cells[] = $cell($fmt($v), $i + 1);
+      }
+      $foot[] = ['cells' => $cells, 'class' => 'mbb-row--total'];
+    }
+    return [
+      'head' => $head, 'body' => $body, 'foot' => $foot, 'grouped' => TRUE, 'count' => $gi,
+      'class' => 'staff', 'bands' => [], 'collapse' => $gi > 1, 'noun' => 'agency',
+      'rows_noun' => 'change', 'rows_plural' => 'changes', 'noun_plural' => 'agencies',
+      'find' => self::findLabel('agency', 'position'), 'key' => 1,
+    ];
+  }
+
+  /**
    * The table for one year.
    */
   public static function view(array $t, array $rows, int $fy, string $stage): array {
@@ -238,7 +366,9 @@ final class Tables {
     $bands = !empty($d['band']) ? self::bands($head) : [];
     return ['head' => $head, 'body' => $body, 'foot' => $foot, 'grouped' => (bool) $group, 'count' => count($p['rows']), 'class' => $d['class'] ?? '', 'bands' => $bands, 'collapse' => $collapse, 'noun' => $noun,
       'rows_noun' => $collapse ? ($d['rows'] ?? 'program') : '',
-      'rows_plural' => $collapse ? preg_replace('/y$/', 'ies', $d['rows'] ?? 'program', 1, $c) . ($c ? '' : 's') : '',
+      'rows_plural' => $collapse ? self::plural($d['rows'] ?? 'program') : '',
+      'noun_plural' => $collapse ? self::plural($noun) : '',
+      'find' => $collapse ? self::findLabel($noun, $d['rows'] ?? 'program') : '',
       'key' => $key,
     ];
   }
