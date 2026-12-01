@@ -1,0 +1,172 @@
+# Roll back MEO Stage to a backup taken by "Deploy to MEO Stage".
+#
+# Run it from GitHub: Actions > "Roll back MEO Stage" > Run workflow, with
+# the backup name and the code from that deploy's run summary ("Backup:
+# pre-YYYYMMDD-HHMM", "Stage ran ..."). It puts the code back first (pushes
+# that branch, tag or commit as "stage-release" and switches Stage to it),
+# then, for each site in the backup, empties its database (drush sql:drop)
+# and loads the dump (drush sql:query --file), then clears caches. Only the
+# sites in the backup are touched; files are not.
+#
+# Leave "code" empty to restore the databases only. Tick "confirm": this
+# replaces the databases of every site in the backup.
+
+name: Roll back MEO Stage
+
+on:
+  workflow_dispatch:
+    inputs:
+      backup:
+        description: 'Backup name from the deploy run summary (pre-YYYYMMDD-HHMM)'
+        required: true
+      code:
+        description: 'Code to put back: the branch, tag or commit Stage ran before ("Stage ran ..." in the run summary). Empty: databases only.'
+        required: false
+        default: ''
+      sites:
+        description: 'Sites to restore (domains, comma separated), or "all" for every site in the backup'
+        required: true
+        default: 'all'
+      confirm:
+        description: 'I understand this replaces those sites'' databases on Stage'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  MEO_GIT_URL: 'ssh://us-east-1.vcs.acquia.io/06a382e5-0607-4d86-b6d9-13154797b2e6'
+  MEO_ENV: 'mecklenburgmeo.stage'
+  MEO_BRANCH: 'stage-release'
+
+jobs:
+  rollback:
+    runs-on: ubuntu-24.04
+    environment: meo-stage
+    timeout-minutes: 90
+    # Same queue as deploys: never at the same time as one.
+    concurrency:
+      group: meo-stage
+      cancel-in-progress: false
+    steps:
+      - name: Check the inputs
+        env:
+          BACKUP: ${{ inputs.backup }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          set -euo pipefail
+          if [ "$CONFIRM" != "true" ]; then
+            echo "::error::Tick 'confirm' to restore. Nothing was changed."; exit 1
+          fi
+          if ! [[ "$BACKUP" =~ ^pre-[0-9]{8}-[0-9]{4}$ ]]; then
+            echo "::error::Backup must look like pre-20261201-2130 (from the deploy run summary)."; exit 1
+          fi
+
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: SSH key and pinned host keys
+        env:
+          SSH_KEY: ${{ secrets.MEO_SSH_PRIVATE_KEY }}
+          KNOWN_HOSTS: ${{ vars.MEO_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SSH_KEY" ] || [ -z "$KNOWN_HOSTS" ]; then
+            echo "Set the MEO_SSH_PRIVATE_KEY secret and the MEO_KNOWN_HOSTS variable first."; exit 1
+          fi
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+          printf 'Host *\n  StrictHostKeyChecking yes\n  IdentitiesOnly yes\n  IdentityFile ~/.ssh/id_rsa\n' > ~/.ssh/config
+
+      - name: Install and sign in to Acquia CLI
+        env:
+          ACLI_KEY: ${{ secrets.MEO_ACQUIA_API_KEY }}
+          ACLI_SECRET: ${{ secrets.MEO_ACQUIA_API_SECRET }}
+        run: |
+          set -euo pipefail
+          curl -fsSL https://github.com/acquia/cli/releases/latest/download/acli.phar -o "$RUNNER_TEMP/acli"
+          chmod +x "$RUNNER_TEMP/acli"
+          sudo mv "$RUNNER_TEMP/acli" /usr/local/bin/acli
+          acli self:telemetry:disable --no-interaction
+          acli auth:login --no-interaction --key="$ACLI_KEY" --secret="$ACLI_SECRET"
+
+      - name: Find the backup on Stage
+        env:
+          BACKUP: ${{ inputs.backup }}
+          SITES: ${{ inputs.sites }}
+        run: |
+          set -euo pipefail
+          # Any Stage domain will do to reach the environment's files.
+          acli api:environments:domain-list "$MEO_ENV" --no-interaction > "$RUNNER_TEMP/domains.json"
+          ANY=$(jq -r '[.[] | (.hostname // .name // empty)] | sort | .[0]' "$RUNNER_TEMP/domains.json")
+          acli remote:drush "$MEO_ENV" -- --uri="https://$ANY" php:eval \
+            '$d = sprintf("/mnt/files/%s.%s/backups/'"$BACKUP"'", getenv("AH_SITE_GROUP"), getenv("AH_SITE_ENVIRONMENT")); echo "DIR=" . $d . PHP_EOL; foreach (glob("$d/*.sql.gz") ?: [] as $f) { echo "SITE=" . basename($f, ".sql.gz") . PHP_EOL; } if (is_file("$d/code.txt")) { echo "CODE=" . trim(file_get_contents("$d/code.txt")) . PHP_EOL; }' \
+            > "$RUNNER_TEMP/backup.txt"
+          DIR=$(sed -n 's/^DIR=//p' "$RUNNER_TEMP/backup.txt" | tail -1)
+          sed -n 's/^SITE=//p' "$RUNNER_TEMP/backup.txt" > "$RUNNER_TEMP/in-backup.txt"
+          if [ ! -s "$RUNNER_TEMP/in-backup.txt" ]; then
+            echo "::error::No site dumps in $DIR. Check the backup name. Nothing was changed."; exit 1
+          fi
+          if [ "$SITES" = "all" ]; then
+            cp "$RUNNER_TEMP/in-backup.txt" "$RUNNER_TEMP/restore.txt"
+          else
+            : > "$RUNNER_TEMP/restore.txt"
+            IFS=',' read -r -a WANT <<< "$SITES"
+            for w in "${WANT[@]}"; do
+              w=$(echo "$w" | xargs | sed 's#^https\?://##; s#/.*##')
+              if grep -qxF "$w" "$RUNNER_TEMP/in-backup.txt"; then echo "$w" >> "$RUNNER_TEMP/restore.txt"
+              else echo "::error::$w is not in backup $BACKUP. Nothing was changed."; exit 1; fi
+            done
+          fi
+          echo "DIR=$DIR" >> "$GITHUB_ENV"
+          echo "Backup $BACKUP ($DIR). Code Stage ran then: $(sed -n 's/^CODE=//p' "$RUNNER_TEMP/backup.txt" | tail -1)"
+          echo "Sites to restore:"; cat "$RUNNER_TEMP/restore.txt"
+
+      - name: Put the code back (${{ inputs.code }})
+        if: ${{ inputs.code != '' }}
+        env:
+          CODE: ${{ inputs.code }}
+        run: |
+          set -euo pipefail
+          git remote add meo "$MEO_GIT_URL"
+          # The code can be a ref in this repository or one in MEO's Git (the
+          # branch Stage ran before D11, which may only exist there).
+          if SHA=$(git rev-parse --verify --quiet "$CODE^{commit}" || git rev-parse --verify --quiet "origin/$CODE^{commit}"); then
+            echo "Putting back $CODE ($SHA) from this repository"
+          else
+            git fetch meo "$CODE"
+            SHA=$(git rev-parse FETCH_HEAD)
+            echo "Putting back $CODE ($SHA) from MEO's Git"
+          fi
+          git push --force meo "$SHA:refs/heads/$MEO_BRANCH"
+          git push meo "$SHA:refs/tags/stage-rollback-$(date -u +%Y%m%d-%H%M)-${SHA:0:9}"
+          acli api:environments:code-switch "$MEO_ENV" "$MEO_BRANCH" --task-wait --no-interaction
+
+      - name: Restore the databases
+        run: |
+          set -euo pipefail
+          FAILED=0
+          while read -r d; do
+            [ -n "$d" ] || continue
+            uri="https://$d"
+            echo "== $d"
+            if acli remote:drush "$MEO_ENV" -- --uri="$uri" sql:drop -y \
+              && acli remote:drush "$MEO_ENV" -- --uri="$uri" sql:query --file="$DIR/$d.sql.gz" \
+              && acli remote:drush "$MEO_ENV" -- --uri="$uri" cr; then
+              echo "restored: $d"
+            else
+              echo "FAILED: $d"; FAILED=1
+            fi
+          done < "$RUNNER_TEMP/restore.txt"
+          {
+            echo "## Rolled back to \`${{ inputs.backup }}\`"
+            echo "Code: \`${{ inputs.code || 'unchanged' }}\`"
+            echo '```'; cat "$RUNNER_TEMP/restore.txt"; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$FAILED" -eq 0 ] || { echo "Some sites failed; see above."; exit 1; }
