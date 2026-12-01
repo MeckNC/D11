@@ -589,3 +589,8 @@
 .meck-events-listing .event-card--hybrid {
   --card-accent: var(--meck-county-2027-county-dark-blue, #213F7D);
 }
+
+/* News and Events tabs: show 6 events (3 columns x 2 rows). */
+.meck-tabs .meck-events-listing .event-list--cols-3 > li:nth-child(n+7) {
+  display: none;
+}
