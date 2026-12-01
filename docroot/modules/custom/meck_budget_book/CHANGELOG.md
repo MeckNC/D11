@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.11.0 – Dec. 1, 2026
+
+Each department is its own table, and opening one moves nothing.
+
+- The accordion tables (Budget by agency and program, Program funding choice
+  matrix, Budget by Balanced Scorecard focus area, Staff by agency, Budget
+  summary by agency and funding source, and the service district tables)
+  are one table per group (`Tables::parts()`): its caption is the toggle
+  (name, row count, key figure), then its own column headers, rows and
+  total. The grand total is a last table, "All departments" (or quadrants,
+  focus areas, agencies).
+- **No shifting:** every part shares the same column widths. `js/mbb-fit.js`
+  lays all parts out once, open, as one table at the page width and gives
+  each part's `<col>` those widths (`alignCols()`); the template's
+  `Tables::colWidths()` is the fallback without JavaScript. The first table
+  keeps its header row visible; closed tables after it keep theirs for
+  screen readers only, and show it when opened.
+- Phones: unchanged, one card per group, its total in the button; the "All"
+  table folds to one line there and is a plain caption on wide screens.
+- The fit check measures every part, so all stack or none do.
+- Library `public` 1.11.0. Unit test `TablesCollapseTest::testParts`.
+- No update hook. Install: `git pull`, then `drush cr`.
+
 ## 1.10.1 – Dec. 1, 2026
 
 - Accordion tables: every department shows its "Department total" (and every

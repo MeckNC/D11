@@ -166,4 +166,33 @@ final class TablesCollapseTest extends UnitTestCase {
     $this->assertSame(10, $view['key']);
   }
 
+  /**
+   * One table per department, plus an "All departments" table (1.11.0).
+   *
+   * @covers ::parts
+   * @covers ::colWidths
+   */
+  public function testParts(): void {
+    $t = Spec::table('summaries', 'tbl_AgencyProgram');
+    $view = Tables::view($t, $this->rows(), 2027, 'Adopted');
+    $parts = Tables::parts($view);
+    $this->assertSame(['Board of Elections', 'Public Library', 'All departments'], array_column($parts, 'name'));
+    // Each department: its programs and its Department total; no group row.
+    $this->assertCount(2, $parts[0]['rows']);
+    $this->assertCount(3, $parts[1]['rows']);
+    $this->assertSame('Department total', end($parts[1]['rows'])['cells'][0]['text']);
+    $this->assertSame('$250', $parts[1]['amt']);
+    // The grand total is the last part's only row.
+    $this->assertTrue($parts[2]['all']);
+    $this->assertCount(1, $parts[2]['rows']);
+    $this->assertSame('$350', $parts[2]['amt']);
+    // Not an accordion: no parts.
+    $this->assertSame([], Tables::parts(['collapse' => FALSE, 'body' => [], 'foot' => []]));
+    // Shared widths add up to 100%.
+    foreach ([3, 4, 6, 11] as $n) {
+      $this->assertEqualsWithDelta(100, array_sum(Tables::colWidths($n)), 0.01);
+      $this->assertCount($n, Tables::colWidths($n));
+    }
+  }
+
 }

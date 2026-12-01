@@ -744,3 +744,36 @@ html:has(.mbb-table--acc) { scroll-padding-top: calc(max(var(--mbb-sticky-top), 
 .mbb .mbb-intro-page__pn a span { font-weight: 400; font-size: .875rem; color: var(--mbb-meta); }
 .mbb .mbb-intro-page__pn a:hover { border-color: var(--mbb-purple); }
 @container mbb (max-width: 36rem) { .mbb-intro-page__pn { grid-template-columns: 1fr; } }
+/* 1.11.0: accordions as one table per group (.mbb-acc-tables >
+   table.mbb-table--part). Each table: caption (the toggle), column headers,
+   rows, total. Same fixed column widths in every part (colgroup), so the
+   columns line up and opening a group moves nothing. */
+.mbb .mbb-acc-tables > table.mbb-table--part { width: 100%; margin: 0; }
+.mbb .mbb-acc-tables > table.mbb-table--part + table.mbb-table--part { margin-top: .875rem; }
+.mbb .mbb-table-wrap:not(.is-stacked) table.mbb-table--part { table-layout: fixed; }
+.mbb .mbb-table-wrap:not(.is-stacked) table.mbb-table--part :is(th, td) { overflow-wrap: anywhere; }
+.mbb table.mbb-table--part > caption.mbb-acc__cap { caption-side: top; text-align: left; padding: 0; margin: 0; background: var(--mbb-head-bg); border: 1px solid var(--mbb-line); border-bottom: 0; border-radius: 12px 12px 0 0; font-size: 1rem; font-weight: 700; color: var(--mbb-purple); }
+.mbb table.mbb-table--part.is-closed:not(.is-print) .mbb-acc__row { display: none; }
+/* Closed groups after the first: headers kept for screen readers only. */
+.mbb .mbb-table-wrap:not(.is-stacked) table.mbb-table--part.is-closed:not(.is-first):not(.is-print) > thead th { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.mbb table.mbb-table--part .mbb-acc__amt { display: none; }
+.mbb table.mbb-acc--all > caption.mbb-acc__cap { background: var(--mbb-purple); }
+.mbb table.mbb-acc--all > caption .mbb-acc__btn, .mbb table.mbb-acc--all > caption .mbb-acc__amt { color: #fff; }
+.mbb table.mbb-acc--all > caption .mbb-acc__btn:focus-visible { outline-color: #fff; }
+/* Phones (stacked cards): each group is one card; closed, the caption
+   button with its key figure; open, its rows as flat sections, then its
+   total. */
+.mbb .mbb-table-wrap.is-stacked table.mbb-table--part { display: block; border: 1px solid #737373; border-radius: 12px; overflow: hidden; }
+.mbb .mbb-table-wrap.is-stacked table.mbb-table--part + table.mbb-table--part { margin-top: .5rem; }
+.mbb .mbb-table-wrap.is-stacked table.mbb-table--part > caption.mbb-acc__cap { display: block; border: 0; border-radius: 0; }
+.mbb .mbb-table-wrap.is-stacked table.mbb-table--part > colgroup, .mbb .mbb-table-wrap.is-stacked table.mbb-table--part > thead { display: none; }
+.mbb .mbb-table-wrap.is-stacked table.mbb-table--part .mbb-acc__amt { display: block; }
+.mbb .mbb-table-wrap.is-stacked table.mbb-table--part.is-closed:not(.is-print) > tbody > tr { display: none; }
+.mbb .mbb-table-wrap.is-stacked table.mbb-table--part tr,
+.mbb .mbb-table-wrap.is-stacked table.mbb-table--part tr:nth-child(even) { margin: 0; border: 0; border-radius: 0; }
+.mbb .mbb-table-wrap.is-stacked table.mbb-table--part tbody tr + tr { border-top: 2px solid var(--mbb-line); }
+.mbb table.mbb-table--part .mbb-row--subtotal :is(th, td) { font-style: normal; }
+.mbb .mbb-table-wrap.is-stacked table.mbb-table--part > caption > .mbb-acc__plain:has(+ .mbb-acc__btn--phone) { display: none; }
+.mbb table.mbb-acc--all > caption > .mbb-acc__plain { display: block; padding: .625rem .75rem; color: #fff; }
+.mbb table.mbb-acc--all > caption > .mbb-acc__plain .mbb-acc__amt { display: none; }
+.mbb .mbb-table-wrap.is-stacked table.mbb-acc--all > caption .mbb-acc__btn--phone { color: #fff; }
