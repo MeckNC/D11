@@ -25,14 +25,14 @@
     </select>
   </div>
   {% for k, v in hidden %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
-  <button class="meck-button meck-button--solid meck-button--purple mbb-jump__go" type="submit"><span class="fa-solid fa-arrow-right" aria-hidden="true"></span> {{ 'Go'|t }}</button>
+  <button class="meck-button meck-button--solid meck-button--purple meck-button--small mbb-jump__go meck-button--phone-full" type="submit"><span class="fa-solid fa-arrow-right" aria-hidden="true"></span> {{ 'Go'|t }}</button>
 {% if book_url %}
-  <a class="meck-button meck-button--white meck-button--purple mbb-jump__book" href="{{ book_url }}"><span class="fa-solid fa-book-open" aria-hidden="true"></span> {{ 'Full approved budget'|t }}</a>
+  <a class="meck-button meck-button--white meck-button--purple meck-button--small mbb-jump__book meck-button--phone-full" href="{{ book_url }}"><span class="fa-solid fa-book-open" aria-hidden="true"></span> {{ 'Full approved budget'|t }}</a>
 {% endif %}
   {% if prev and next %}
     <nav class="mbb-jump__nav" aria-label="{{ 'Previous and next agency'|t }}">
-      <a class="meck-button meck-button--white meck-button--purple mbb-pn" href="{{ prev.url }}" rel="prev"><span class="fa-solid fa-chevron-left" aria-hidden="true"></span><span class="mbb-vh">{{ 'Previous agency:'|t }} </span>{{ prev.name }}</a>
-      <a class="meck-button meck-button--white meck-button--purple mbb-pn" href="{{ next.url }}" rel="next"><span class="mbb-vh">{{ 'Next agency:'|t }} </span>{{ next.name }}<span class="fa-solid fa-chevron-right" aria-hidden="true"></span></a>
+      <a class="meck-button meck-button--white meck-button--purple meck-button--small mbb-pn meck-button--phone-full" href="{{ prev.url }}" rel="prev"><span class="fa-solid fa-chevron-left" aria-hidden="true"></span><span class="mbb-vh">{{ 'Previous agency:'|t }} </span>{{ prev.name }}</a>
+      <a class="meck-button meck-button--white meck-button--purple meck-button--small mbb-pn meck-button--phone-full" href="{{ next.url }}" rel="next"><span class="mbb-vh">{{ 'Next agency:'|t }} </span>{{ next.name }}<span class="fa-solid fa-chevron-right" aria-hidden="true"></span></a>
     </nav>
   {% endif %}
 </form>

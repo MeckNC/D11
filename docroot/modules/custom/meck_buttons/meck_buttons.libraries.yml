@@ -2,7 +2,7 @@
 # built in meck_buttons_library_info_build() from public://meck-buttons/.
 buttons:
   # .meck-button classes and the fixed size tokens.
-  version: 1.0.4
+  version: 1.0.5
   css:
     component:
       css/meck-buttons.css: {}

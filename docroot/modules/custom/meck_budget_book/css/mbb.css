@@ -790,3 +790,10 @@ html:has(.mbb-table--acc) { scroll-padding-top: calc(max(var(--mbb-sticky-top), 
 .mbb .mbb-seg__btn.meck-button--white[aria-pressed=true] { color: var(--meck-county-2027-white, #fff); background-color: var(--_meck-button-bg); border-color: var(--_meck-button-bg); }
 .mbb .meck-button .fa-solid, .mbb .meck-button .fa-regular { font-size: .85em; }
 .mbb .mbb__mbar .mbb__mtoggle { flex-shrink: 0; }
+/* 1.12.1: on phones (under 40em) the stacked Meck Buttons are full width
+   (.meck-button--phone-full); their rows give each one the whole line. */
+@media (max-width: 40em) {
+  .mbb .mbb-jump__nav, .mbb .mbb-seg { flex-basis: 100%; width: 100%; }
+  .mbb .mbb-jump__nav, .mbb .mbb-seg { flex-direction: column; align-items: stretch; }
+  .mbb .meck-button--phone-full { flex: none; }
+}

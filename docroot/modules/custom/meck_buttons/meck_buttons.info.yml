@@ -3,7 +3,7 @@ type: module
 description: 'MeckNC action buttons from Figma (DS / Components / Button): Solid and White styles in 6 tones, as .meck-button classes, --meck-button-* tokens, a meck_button render element and a Twig include. www picks the palette colors on Appearance > Meck Buttons; every other county site reads them from www (read-only).'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.4.0'
+version: '1.5.0'
 configure: meck_buttons.settings
 dependencies:
   - meck_component_base:meck_component_base

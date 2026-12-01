@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.12.1 – Dec. 1, 2026
+
+- Phones (under 40em): buttons that stack are full width, one per line
+  (`meck-button--phone-full`): Go, Full approved budget, the previous and
+  next agency links, the sort toggle, Show, Back to top and Expand all.
+  The Contents button in the sticky bar keeps its size.
+- All budget book buttons use the new Small Meck Button size
+  (`meck-button--small`, meck_buttons 1.5.0): same colors, 44px high.
+  The orange "Read the …" button in the Introduction stays full size.
+
 ## 1.12.0 – Dec. 1, 2026
 
 Public buttons are Meck Buttons.
