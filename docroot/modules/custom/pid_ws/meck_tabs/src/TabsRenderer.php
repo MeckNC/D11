@@ -66,10 +66,14 @@ final class TabsRenderer {
     $id = static::id($data);
     $open = TabsData::openSlug($data, $requested);
     $tabs = [];
+    // 1.3.5: a tab's content sits under the tabs heading, so its headings
+    // start one level below it (at the set level when the heading is empty).
+    $level = (int) $data['heading_level'];
+    $base = min(6, trim((string) $data['heading']) !== '' ? $level + 1 : $level);
     foreach ($data['tabs'] as $tab) {
       $items = [];
       foreach ($tab['items'] as $ref) {
-        $item = $content->build($ref, $cache);
+        $item = $content->build($ref, $cache, $base);
         if ($item) {
           $items[] = $item;
         }

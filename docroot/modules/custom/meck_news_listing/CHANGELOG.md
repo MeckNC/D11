@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.8
+
+- Inside Meck Tabbed, headings start where the tabs say (`meck_heading_base`):
+  the title there and the cards one level below it (the cards there when the
+  title is hidden). Under an H2 tabs heading the cards are H3 instead of
+  jumping to H4. Outside tabs the H-tag settings apply as before; the visual
+  heading styles never change.
+
 ## 1.0.7
 
 - A story with no News Category is tagged "News Release" (the Figma tag

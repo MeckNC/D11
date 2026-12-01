@@ -360,6 +360,7 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
    */
   public function build(): array {
     $c = static::normalize($this->configuration);
+    $levels = static::levels($c['display_title'] && $c['title'] !== '', (int) ($this->configuration['meck_heading_base'] ?? 0));
     $args = static::viewArguments($c);
     $preview = (bool) $this->inPreview;
     $images = $c['display_images'];
@@ -450,7 +451,8 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
       'today' => (new \DateTimeImmutable('now', $tz))->format('Y-m-d'),
       'events' => $grid_events,
       'calendarLabels' => $this->dateFormatter->calendarLabels(),
-      'cardLevel' => 4,
+      // 1.0.10: grid cards one level below the week and month labels.
+      'cardLevel' => min(6, $levels['label'] + 1),
       'icons' => array_map('strval', $icons),
       'displayAddress' => $c['display_address'],
       'displayImages' => $images,
@@ -459,8 +461,9 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
       '#theme' => 'meck_events_listing',
       '#id' => $id,
       '#title' => $c['display_title'] ? $c['title'] : '',
-      '#title_level' => 2,
-      '#card_level' => $c['display_title'] && $c['title'] !== '' ? 3 : 2,
+      '#title_level' => $levels['title'],
+      '#card_level' => $levels['card'],
+      '#label_level' => $levels['label'],
       '#cards' => $cards,
       '#pager' => $pager,
       '#link' => $link,
@@ -473,6 +476,22 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
       ],
       '#cache' => $cache,
     ];
+  }
+
+  /**
+   * Heading levels, one sequence with no skips (1.0.10).
+   *
+   * The title starts at H2, or inside Meck Tabbed where the tabs say
+   * (meck_heading_base). The week and month labels and the list cards are
+   * one level below the title (at the start when the title is hidden); the
+   * grid's cards are one level below the labels.
+   *
+   * @return array{title: int, label: int, card: int}
+   */
+  public static function levels(bool $show_title, int $base = 0): array {
+    $top = $base >= 2 && $base <= 6 ? $base : 2;
+    $inner = min(6, $show_title ? $top + 1 : $top);
+    return ['title' => $top, 'label' => $inner, 'card' => $inner];
   }
 
   /**

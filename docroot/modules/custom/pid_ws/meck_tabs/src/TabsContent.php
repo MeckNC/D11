@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\meck_tabs;
 
 use Drupal\Component\Plugin\Exception\ContextException;
+use Drupal\Component\Plugin\ConfigurableInterface;
 use Drupal\Component\Plugin\Exception\PluginException;
 use Drupal\Core\Block\BlockManagerInterface;
 use Drupal\Core\Block\BlockPluginInterface;
@@ -37,6 +38,11 @@ use Psr\Log\LoggerInterface;
  * cache metadata.
  */
 class TabsContent {
+
+  /**
+   * 1.3.5: configuration key for the heading level an item starts at.
+   */
+  public const HEADING_BASE = 'meck_heading_base';
 
   /**
    * Block plugins that are page furniture, not content.
@@ -323,7 +329,7 @@ class TabsContent {
    * @return array
    *   A render array, or [] when missing, empty or not allowed.
    */
-  public function build(string $ref, CacheableMetadata $cache): array {
+  public function build(string $ref, CacheableMetadata $cache, int $heading_base = 0): array {
     $plugin = $this->plugin($ref);
     if (!$plugin || static::isTabsPlugin($plugin->getPluginId())) {
       // A new block or view with this ref may appear later.
@@ -332,6 +338,15 @@ class TabsContent {
     }
     if (str_starts_with($ref, 'block:')) {
       $cache->addCacheTags(['config:block.block.' . substr($ref, 6)]);
+    }
+    // 1.3.5: the heading level the item's own headings start at (one below
+    // the tabs heading), as configuration key meck_heading_base. Blocks that
+    // know the key (Meck News and Events listings) number their headings
+    // from it, so the page outline has no skips; others ignore it. A copy of
+    // the plugin, so a Block layout block keeps its own settings elsewhere.
+    if ($heading_base >= 2 && $heading_base <= 6 && $plugin instanceof ConfigurableInterface) {
+      $plugin = clone $plugin;
+      $plugin->setConfiguration([self::HEADING_BASE => $heading_base] + $plugin->getConfiguration());
     }
     try {
       if ($plugin instanceof ContextAwarePluginInterface) {

@@ -372,4 +372,39 @@ class MeckNewsListingKernelTest extends KernelTestBase {
     $this->assertMatchesRegularExpression('/^meck-nl-[0-9a-f]{10}$/', $a->htmlId());
   }
 
+  /**
+   * Inside Meck Tabbed, headings start where the tabs say (1.0.8).
+   */
+  public function testHeadingBase(): void {
+    $source = $this->createMock(NewsSource::class);
+    $source->method('page')->willReturn([
+      'items' => [[
+        'title' => 'Sample news title',
+        'url' => '/news/sample',
+        'date_text' => 'Monday, April 13, 2026',
+        'iso' => '2026-04-13',
+        'category' => 'News Release',
+        'summary' => '',
+        'image' => NULL,
+      ],
+      ],
+      'total' => 1,
+      'pager' => FALSE,
+    ]);
+    $this->container->set('meck_news_listing.source', $source);
+    // Outside tabs: the H-tag settings, as before.
+    $build = $this->block(['display_title' => TRUE, 'title' => 'News'])->build();
+    $this->assertSame(2, $build['#title_level']);
+    $this->assertSame(4, $build['#card_level']);
+    // Under an H2 tabs heading: the title is an H3 and the cards H4.
+    $build = $this->block(['display_title' => TRUE, 'title' => 'News', 'meck_heading_base' => 3])->build();
+    $this->assertSame(3, $build['#title_level']);
+    $this->assertSame(4, $build['#card_level']);
+    // Title hidden: the cards are the H3s, not H4s after an H2.
+    $build = $this->block(['display_title' => FALSE, 'meck_heading_base' => 3])->build();
+    $this->assertSame(3, $build['#card_level']);
+    // The look stays as set.
+    $this->assertSame('meckco-heading-4', $build['#card_style']);
+  }
+
 }
