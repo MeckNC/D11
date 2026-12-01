@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0 – Dec. 1, 2026
+
+- Color settings use the Meck color picker (CLAUDE.md), not plain lists of
+  colors: Highlight, Background. The picker offers the same colors as
+  before, so saved blocks look the same.
+- Background is saved as a theme name (color-faded-purple, color-white,
+  or none); holiday_schedule_post_update_meck_color_picker() rewrites saved
+  settings; older values still render through the read-time mapping.
+
 ## 1.0.6 – Dec. 1, 2026
 
 - Muted text uses the theme's muted color (var(--meck-block-muted, #5d594d))

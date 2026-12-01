@@ -142,7 +142,9 @@ final class HolidayScheduleRenderer {
         'calendar_url' => $calendar_url ?? '',
         'calendar_info' => $section['calendar_info'],
         'note' => $section['note'],
-        'background' => $section['background'],
+        // The template's modifier names (faded-purple, white, none) for the
+        // saved theme name, so the markup is unchanged.
+        'background' => static::backgroundModifier((string) $section['background']),
       ],
     ];
     $cacheability->applyTo($build);
@@ -177,6 +179,21 @@ final class HolidayScheduleRenderer {
     // Filtered with the format saved with the text; a missing or disabled
     // format falls back to plain text instead of rendering nothing.
     return FormattedText::render((string) $text['value'], $text['format'] ?? NULL, $cacheability, 'text in the "Holiday and closure schedule" block');
+  }
+
+
+  /**
+   * Saved background (a theme name since the Meck color picker) to the
+   * template modifier: color-faded-purple => faded-purple, color-white =>
+   * white, none => none. Older short names still work.
+   */
+  public static function backgroundModifier(string $value): string {
+    $value = (string) preg_replace('/^(bg-meckco-)?color-/', '', trim($value));
+    return match ($value) {
+      'faded-purple', 'white' => $value,
+      '', 'none' => 'none',
+      default => 'faded-purple',
+    };
   }
 
 }

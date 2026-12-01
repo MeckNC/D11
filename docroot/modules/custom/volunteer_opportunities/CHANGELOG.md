@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 – Dec. 1, 2026
+
+- Color settings use the Meck color picker (CLAUDE.md), not plain lists of
+  colors: Highlight, Accent, Button color and Background. The picker offers the same colors as
+  before, so saved blocks look the same.
+- volunteer_opportunities_post_update_meck_color_picker() rewrites saved
+  settings; older values still render through the read-time mapping.
+
 ## 1.1.2 – Dec. 1, 2026
 
 - Muted text uses the theme's muted color (var(--meck-block-muted, #5d594d))

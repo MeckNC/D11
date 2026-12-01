@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\holiday_schedule\Element;
 
+use Drupal\meck_component_base\ComponentColors;
 use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\Ajax\AjaxResponse;
 use Drupal\Core\Ajax\AnnounceCommand;
@@ -296,6 +297,15 @@ class HolidayScheduleBuilder extends FormElementBase {
         break;
 
       case 'select':
+        // Color fields use the Meck color picker (it falls back to this
+        // select when meck_colors is not enabled), as in due_date_reminder.
+        if (!empty($def['color_role']) && ($picker = ComponentColors::specElement($def, $value))) {
+          $attributes = $el['#attributes'] ?? [];
+          unset($el['#label_attributes'], $el['#attributes']);
+          $el = $picker + $el;
+          $el['#attributes'] = array_merge_recursive($picker['#attributes'] ?? [], $attributes);
+          break;
+        }
         $options = [];
         foreach ($def['options'] as $k => $v) {
           $options[$k] = new TranslatableMarkup($v);
