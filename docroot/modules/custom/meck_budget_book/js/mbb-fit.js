@@ -56,6 +56,9 @@
     const copy = table.cloneNode(true);
     copy.removeAttribute('id');
     copy.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+    // 1.8.6: measure accordion tables open, so opening a group never
+    // pushes the table past its width.
+    copy.querySelectorAll('.is-closed').forEach((el) => el.classList.remove('is-closed'));
     inner.append(copy);
     box.append(inner);
     document.body.append(box);
@@ -91,6 +94,9 @@
       e.target.querySelectorAll(':scope > .mbb-table-wrap').forEach(check);
     });
   }) : null;
+
+  // 1.8.6: js/mbb.js calls this after an accordion group opens or closes.
+  Drupal.mbbFit = check;
 
   Drupal.behaviors.mbbFit = {
     attach(context) {

@@ -178,9 +178,14 @@ final class Tables {
       $groups[''] = $p['rows'];
     }
     $label_col = $cols[$label_idx][0];
+    // 1.8.6: collapse (accordion) needs a group, a subtotal row per group and
+    // no sub-groups (each group is one tbody).
+    $collapse = $group && !$subgroup && !empty($d['collapse']) && !empty($d['total']) && count($groups) > 1;
+    $gi = 0;
     foreach ($groups as $g => $grows) {
       if ($group) {
-        $body[] = ['group' => $g, 'span' => count($head), 'split' => (bool) $subgroup];
+        $body[] = ['group' => $g, 'span' => count($head), 'split' => (bool) $subgroup || $collapse]
+          + ($collapse ? ['acc' => ++$gi, 'n' => count($grows)] : []);
       }
       $sub = [];
       $sg = NULL;
@@ -190,7 +195,7 @@ final class Tables {
           $sg = $cur;
           $body[] = ['group' => $cur, 'span' => count($head), 'sub' => TRUE];
         }
-        $body[] = $make($r['v'], $r['kind'], $r['derived'] ? 'mbb-row--total' : '', $r['derived']);
+        $body[] = $make($r['v'], $r['kind'], trim(($r['derived'] ? 'mbb-row--total' : '') . ($collapse ? ' mbb-acc__row' : '')), $r['derived']);
         if (self::counts($d, $r['v'])) {
           foreach ($cols as [$h, $kind]) {
             if (in_array($kind, $sum_kinds, TRUE) && is_numeric($r['v'][$h] ?? NULL)) {
@@ -214,7 +219,7 @@ final class Tables {
       $foot[] = $row;
     }
     $bands = !empty($d['band']) ? self::bands($head) : [];
-    return ['head' => $head, 'body' => $body, 'foot' => $foot, 'grouped' => (bool) $group, 'count' => count($p['rows']), 'class' => $d['class'] ?? '', 'bands' => $bands];
+    return ['head' => $head, 'body' => $body, 'foot' => $foot, 'grouped' => (bool) $group, 'count' => count($p['rows']), 'class' => $d['class'] ?? '', 'bands' => $bands, 'collapse' => $collapse];
   }
 
   /**

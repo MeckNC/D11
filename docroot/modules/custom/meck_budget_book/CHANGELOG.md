@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.8.6 – Dec. 1, 2026
+
+Budget by agency and program is an accordion, so Budget Summaries is shorter.
+
+- Each department is one closed box: its name (with the program count) and its
+  subtotal. Opening it shows its program rows. The name is a button
+  (`aria-expanded`, `aria-controls` = the department's tbody).
+- "Expand all" / "Collapse all" button above the table.
+- Phones (stacked cards): a closed department's subtotal card shows only Total
+  cost.
+- Without JavaScript, and when printing, every row shows. A link to a row in a
+  closed department opens it.
+- New display rule `collapse` (`Spec::DISPLAY`), on `tbl_AgencyProgram` only.
+  Compare view is unchanged (it has no groups).
+- `js/mbb-fit.js` measures accordion tables open, so opening a department never
+  switches the table to cards; `Drupal.mbbFit(wrap)` re-checks after a toggle.
+- Library `public` version 1.8.6. Unit test `TablesCollapseTest`.
+- No update hook, no config change. Install: `git pull`, then `drush cr`.
+
 ## 1.8.5 – Nov. 26, 2026
 
 - The JSON and CSV download buttons are Meck Buttons (White Orange) in a .meck-buttons group.
