@@ -146,7 +146,7 @@ class MeckNewsListingKernelTest extends KernelTestBase {
     foreach ($keys as $key) {
       $this->assertArrayHasKey($key, $form);
     }
-    $this->assertSame(['block_2', 'block_3', 'block_1'], array_keys($form['layout']['#options']));
+    $this->assertSame(['block_2', 'block_3', 'grid_3x3', 'block_1'], array_keys($form['layout']['#options']));
   }
 
   /**
@@ -405,6 +405,23 @@ class MeckNewsListingKernelTest extends KernelTestBase {
     $this->assertSame(3, $build['#card_level']);
     // The look stays as set.
     $this->assertSame('meckco-heading-4', $build['#card_style']);
+  }
+
+  /**
+   * The 3x3 layout: 9 cards, no pager, the block_1 view display (1.0.8).
+   */
+  public function testThreeByThree(): void {
+    $this->assertSame([9, FALSE], NewsSource::DISPLAYS['grid_3x3']);
+    $this->assertSame('block_1', NewsSource::VIEW_DISPLAY['grid_3x3']);
+    $this->assertSame('grid_3x3', MeckNewsListingBlock::normalize(['layout' => 'grid_3x3'])['layout']);
+    $form = $this->block()->blockForm([], new FormState());
+    $this->assertArrayHasKey('grid_3x3', $form['layout']['#options']);
+    // The view (block_1) is read with 9 per page and no pager.
+    $view = \Drupal\views\Views::getView(NewsSource::VIEW);
+    if ($view && $view->setDisplay('block_1')) {
+      $result = \Drupal::service('meck_news_listing.source')->page('grid_3x3', ['all', 'all']);
+      $this->assertFalse($result['pager']);
+    }
   }
 
 }

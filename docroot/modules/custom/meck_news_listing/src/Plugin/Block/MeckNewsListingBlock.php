@@ -193,10 +193,11 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
       '#options' => [
         'block_2' => $this->t('2x2'),
         'block_3' => $this->t('3x2'),
+        'grid_3x3' => $this->t('3x3'),
         'block_1' => $this->t('Paged: 10 per page (Datum "News listing")'),
       ],
       '#default_value' => $c['layout'],
-      '#description' => $this->t('2x2 shows the 4 newest items, 3x2 the 6 newest, Paged 10 per page with a pager.'),
+      '#description' => $this->t('2x2 shows the 4 newest items, 3x2 the 6 newest, 3x3 the 9 newest, Paged 10 per page with a pager.'),
     ];
     $form['columns'] = [
       '#type' => 'select',

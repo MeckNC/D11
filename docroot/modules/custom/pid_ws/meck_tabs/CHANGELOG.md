@@ -2,6 +2,9 @@
 
 ## 1.3.5
 
+- News in a tab keeps its own card grid (the block's layout and columns);
+  1.3.3 forced it to one card per row. Library `tabs` 1.3.5.
+
 - Headings inside tabs follow the tabs heading: each block in a tab is told
   where its headings start (configuration key `meck_heading_base`, one level
   below the section heading, or at its level when the heading is empty).

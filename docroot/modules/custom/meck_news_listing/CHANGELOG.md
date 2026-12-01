@@ -2,6 +2,10 @@
 
 ## 1.0.8
 
+- New layout **3x3**: the 9 newest items, no pager (the block_1 view
+  display with 9 per page; no view config change). Set "Card-grid columns"
+  to 3 for three cards across.
+
 - Inside Meck Tabbed, headings start where the tabs say (`meck_heading_base`):
   the title there and the cards one level below it (the cards there when the
   title is hidden). Under an H2 tabs heading the cards are H3 instead of
