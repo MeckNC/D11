@@ -470,8 +470,14 @@ class ButtonStyles {
     $ok = FALSE;
     $message = '';
     try {
-      $styles = static::validateFeed(\Drupal::service('meck_regions.county_source')
-        ->fetch(self::FEED_PATH, 600, TRUE, self::MAX_BYTES));
+      $raw = \Drupal::service('meck_regions.county_source')
+        ->fetch(self::FEED_PATH, 600, TRUE, self::MAX_BYTES);
+      // 1.5.1: say when www sent nothing usable (down, an error, or not
+      // JSON), rather than calling an outage a format problem.
+      if ($raw === NULL) {
+        throw new \RuntimeException('www did not send the styles (no answer, an error, or not JSON)');
+      }
+      $styles = static::validateFeed($raw);
       if ($styles === NULL) {
         throw new \RuntimeException('the styles were not in the expected format');
       }

@@ -71,6 +71,8 @@ class MeckButtonsKernelTest extends KernelTestBase {
     $settings = Settings::getAll();
     $this->config('meck_regions.settings')->set('site_role', $role === 'source' ? 'county' : 'department')->save();
     $settings['meck_regions_county_base_url'] = 'https://www.example.test';
+    // meck_regions 1.0.12 only accepts listed County hosts.
+    $settings['meck_regions_county_allowed_hosts'] = ['example.test'];
     new Settings($more + $settings);
   }
 
@@ -79,7 +81,12 @@ class MeckButtonsKernelTest extends KernelTestBase {
    */
   protected function stylesWith(array $responses): ButtonStyles {
     $mock = new MockHandler($responses);
+    // Only the test's County host answers: meck_regions 1.0.12 falls back to
+    // the environment's real County site when the chosen one fails, and that
+    // second request must not use up the next queued response.
     $handler = static fn($request, $options) => $request->getUri()->getPath() === ButtonStyles::FEED_PATH
+      && !str_ends_with($request->getUri()->getHost(), 'mecknc.gov')
+      && !str_ends_with($request->getUri()->getHost(), 'acquia-sites.com')
       ? $mock($request, $options)
       : \GuzzleHttp\Promise\Create::promiseFor(new Response(404));
     $this->container->set('http_client', new Client(['handler' => HandlerStack::create($handler)]));
@@ -314,7 +321,7 @@ class MeckButtonsKernelTest extends KernelTestBase {
     $this->assertSame(18, substr_count($html, ' disabled type="button"'));
     $this->assertStringContainsString('These button styles are managed on www.example.test. Changes made there reach this site within 10 minutes.', $about);
     $this->assertStringContainsString('Not read from www yet. Until it is, this site uses the standard button styles.', $about);
-    $this->assertStringContainsString('could not read them: www answered HTTP 503. The last good copy is kept.', $about);
+    $this->assertStringContainsString('could not read them: www did not send the styles (no answer, an error, or not JSON). The last good copy is kept.', $about);
     $this->assertFalse(\Drupal::service('meck_buttons.styles')->save(ButtonStyles::DEFAULTS));
     $this->assertSame(404, StylesFeedController::create($this->container)->feed()->getStatusCode());
   }
@@ -341,12 +348,15 @@ class MeckButtonsKernelTest extends KernelTestBase {
     ]);
     $this->assertFalse($styles->refresh());
     $this->assertSame('default', $styles->current()['origin']);
-    $this->assertSame('the styles were not in the expected format', $styles->status()['message']);
+    $this->assertSame('www did not send the styles (no answer, an error, or not JSON)', $styles->status()['message']);
     $this->assertTrue($styles->refresh());
     $this->assertSame('feed', $styles->current()['origin']);
     $this->assertSame('county_2027/teal:dark-1', $styles->tones()['teal']['bg']);
     $this->assertSame(1700000000, $styles->current()['updated']);
-    foreach (['the styles were not in the expected format', 'the styles were not in the expected format', 'a color is not in this site\'s palette or fails contrast here', 'a color is not in this site\'s palette or fails contrast here', 'the styles were not in the expected format'] as $message) {
+    // An HTML page and a cut-off reply are "did not send"; a JSON reply of
+    // the wrong kind is a format problem.
+    $none = 'www did not send the styles (no answer, an error, or not JSON)';
+    foreach ([$none, 'the styles were not in the expected format', 'a color is not in this site\'s palette or fails contrast here', 'a color is not in this site\'s palette or fails contrast here', $none] as $message) {
       $this->assertFalse($styles->refresh());
       $this->assertSame($message, $styles->status()['message']);
       $this->assertSame('county_2027/teal:dark-1', $styles->tones()['teal']['bg'], 'The last good copy is kept.');
@@ -358,11 +368,12 @@ class MeckButtonsKernelTest extends KernelTestBase {
     \Drupal::state()->delete(ButtonStyles::STATE_STATUS);
     $styles->refreshIfStale();
     $this->assertSame(ButtonStyles::DEFAULTS, $styles->tones());
-    // A local address can be explicitly selected by environment settings.
-    $this->role('subscriber', ['meck_regions_county_base_url' => 'http://www.example.test']);
+    // A local address can be explicitly selected by environment settings
+    // (meck_regions allows plain http only for loopback hosts).
+    $this->role('subscriber', ['meck_regions_county_base_url' => 'http://localhost:8080']);
     $styles = $this->stylesWith([$this->feedResponse($teal)]);
     $this->assertTrue($styles->refresh());
-    $this->assertSame('http://www.example.test/meck-buttons/styles.json', $styles->status()['url']);
+    $this->assertSame('http://localhost:8080/meck-buttons/styles.json', $styles->status()['url']);
   }
 
   /**

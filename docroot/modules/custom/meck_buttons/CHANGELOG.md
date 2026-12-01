@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.5.1 (Dec. 1, 2026)
+
+- When www is down, answers with an error or sends something other than
+  JSON, the Meck Buttons page on other sites now says "www did not send the
+  styles" instead of calling it a format problem.
+- Tests brought up to date with meck_regions 1.0.12: the test County host
+  is listed in `meck_regions_county_allowed_hosts`, the local-address case
+  uses a loopback host, and the fake www answers only the test host (the
+  fallback to the real County site no longer uses up queued replies). All
+  19 tests pass.
+
 ## 1.5.0 (Dec. 1, 2026)
 
 - New **Small** size, `.meck-button--small`: the same styles and tones,
