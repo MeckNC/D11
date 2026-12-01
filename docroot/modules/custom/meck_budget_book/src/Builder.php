@@ -109,6 +109,28 @@ final class Builder {
   }
 
   /**
+   * 1.14.0: a non-County agency page (one Non-departmental program), at
+   * /budget/non-county/{slug}. NULL when no program has that slug.
+   */
+  public function nonCounty(string $slug, array $o = []): ?array {
+    $this->links = NULL;
+    $fy = is_numeric($o['fy'] ?? NULL) ? (int) $o['fy'] : $this->store->newestPublished();
+    foreach (array_unique(array_filter([$fy, $this->store->newestPublished()])) as $y) {
+      foreach ($this->store->year((int) $y)['departments'] ?? [] as $d) {
+        if (($d['kind'] ?? '') !== 'nondept') {
+          continue;
+        }
+        foreach (array_keys($this->store->get((int) $y, 'agency:' . $d['slug'])['data']['tables']['blocks'] ?? []) as $pname) {
+          if ($pname !== 'Agency total' && Spec::slug(Spec::programName((string) $pname)) === $slug) {
+            return $this->applyLinks($this->buildAgency((string) $d['slug'], ['program' => (string) $pname, 'program_slug' => $slug] + $o));
+          }
+        }
+      }
+    }
+    return NULL;
+  }
+
+  /**
    * Settings key for the title band color (1.10.0): a Meck palette ref, or
    * empty for the standard pages' default Page title color.
    */
@@ -1065,6 +1087,96 @@ final class Builder {
   }
 
   /**
+   * 1.14.0: the non-County agencies of a year: one per Non-departmental
+   * program, in workbook order. Each: slug, name, raw (the program name in
+   * the workbook), total (its expense), ft, url, n (its number on the
+   * Non-departmental page). Empty when the year has no Non-departmental
+   * workbook.
+   */
+  private function nonCountyList(int $fy, array $o): array {
+    $nd = NULL;
+    foreach ($this->agencyList($fy, $o) as $a) {
+      if ($a['nondept']) {
+        $nd = $a;
+      }
+    }
+    if (!$nd) {
+      return [];
+    }
+    $blocks = $this->store->get($fy, 'agency:' . $nd['slug'])['data']['tables']['blocks'] ?? [];
+    $out = [];
+    $n = 0;
+    foreach ($blocks as $pname => $b) {
+      if ($pname === 'Agency total') {
+        continue;
+      }
+      $n++;
+      $name = Spec::programName((string) $pname);
+      $slug = Spec::slug($name);
+      if ($slug === '' || isset($out[$slug])) {
+        continue;
+      }
+      $out[$slug] = [
+        'slug' => $slug,
+        'name' => $name,
+        'raw' => (string) $pname,
+        'total' => self::expense($b, 'Budget year'),
+        'ft' => is_numeric($b['FT positions']['Budget year'] ?? NULL) ? (float) $b['FT positions']['Budget year'] : NULL,
+        'url' => $this->link('meck_budget_book.noncounty', ['slug' => $slug], $fy, $o),
+        'n' => $n,
+      ];
+    }
+    return $out;
+  }
+
+  /**
+   * 1.14.0: "Jump to a non-County agency" on a non-County agency page: the
+   * same bar as the agency one, over the non-County agencies (previous and
+   * next wrap round), with Full approved budget.
+   */
+  private function nonCountyJump(int $fy, string $current, array $o): ?array {
+    $list = $this->nonCountyList($fy, $o);
+    if (!$list) {
+      return NULL;
+    }
+    $items = [];
+    foreach ($list as $a) {
+      $items[] = ['slug' => $a['slug'], 'name' => $a['name'], 'url' => $a['url'], 'amt' => $a['total'] === NULL ? '' : Format::short($a['total'], 'money'), 'nondept' => FALSE];
+    }
+    $prev = $next = NULL;
+    $keys = array_keys($list);
+    $i = array_search($current, $keys, TRUE);
+    if ($i !== FALSE && count($items) > 1) {
+      $p = $items[($i - 1 + count($items)) % count($items)];
+      $nx = $items[($i + 1) % count($items)];
+      $prev = ['name' => $p['name'], 'url' => $p['url']];
+      $next = ['name' => $nx['name'], 'url' => $nx['url']];
+    }
+    $hidden = [];
+    if (!empty($o['preview'])) {
+      $hidden = ['fy' => $fy, 'preview' => 1];
+    }
+    elseif ($o['fy'] && (int) $o['fy'] === $fy) {
+      $hidden = ['fy' => $fy];
+    }
+    $action = Url::fromRoute('meck_budget_book.noncounty_jump')->toString(TRUE);
+    $this->links = ($this->links ?? new BubbleableMetadata())->merge(BubbleableMetadata::createFromObject($action));
+    return [
+      '#theme' => 'mbb_jump',
+      '#action' => $action->getGeneratedUrl(),
+      '#items' => $items,
+      '#departments' => count($items),
+      '#has_nondept' => FALSE,
+      '#current' => $current,
+      '#prev' => $prev,
+      '#next' => $next,
+      '#hidden' => $hidden,
+      '#book_url' => $this->link(self::BOOK, [], $fy, $o),
+      '#kind' => 'noncounty',
+    ];
+  }
+
+  /**
    * "Jump to an agency": a GET form with a select and a Go button that
    * js/mbb-jump.js turns into a combobox; previous and next agency links
    * when $current is set. Order: departments A to Z, then Non-departmental
@@ -1136,6 +1248,22 @@ final class Builder {
     $list = array_filter($all, fn($a) => !$a['nondept']);
     $nd = array_values(array_filter($all, fn($a) => $a['nondept']));
     $max = max(1.0, ...array_map(fn($a) => (float) $a['total'], array_values($all)));
+    // 1.14.0: one card per non-County agency (Non-departmental program),
+    // its bar scaled among them.
+    $nc = [];
+    $ncl = $this->nonCountyList($fy, $o);
+    $ncmax = max(1.0, ...array_map(fn($a) => abs((float) $a['total']), array_values($ncl) ?: [['total' => 1]]));
+    foreach ($ncl as $a) {
+      $ft = $a['ft'];
+      $nc[] = [
+        'name' => $a['name'],
+        'url' => $a['url'],
+        'amt' => $a['total'] === NULL ? 'No total' : Format::short($a['total'], 'money'),
+        'total' => (float) $a['total'],
+        'meta' => $ft ? Format::value($ft, 'count') . ' full-time ' . ($ft == 1 ? 'position' : 'positions') : 'No County full-time positions',
+        'pct' => number_format(max(1.5, 100 * abs((float) $a['total']) / $ncmax), 1, '.', ''),
+      ];
+    }
     $card = function (array $a) use ($max): array {
       $ft = $a['ft'];
       return [
@@ -1166,20 +1294,23 @@ final class Builder {
       '#id' => 'agencies',
       '#level' => $level,
       '#title' => 'Agency budgets',
-      '#intro' => 'Each card shows the agency’s FY' . $fy . ' ' . strtolower($stage) . ' budget. Choose a card for its programs, positions and funding changes. County departments come first, then Non-departmental.',
+      '#intro' => 'Each card shows the agency’s FY' . $fy . ' ' . strtolower($stage) . ' budget. Choose a card for its programs, positions and funding changes. County departments come first, then non-County agencies.',
       '#groups' => $groups,
       '#grouped' => $grouped,
       '#count' => count($list),
-      '#nondept' => $nd ? $card($nd[0]) + ['intro' => 'Countywide costs budgeted outside the county departments, in ' . $nd[0]['programs'] . ' programs.'] : NULL,
+      '#nondept' => $nd && !$nc ? $card($nd[0]) + ['intro' => 'Countywide costs budgeted outside the county departments, in ' . $nd[0]['programs'] . ' programs.'] : NULL,
+      '#noncounty' => $nc,
+      '#noncounty_intro' => $nc && $nd ? 'Budgeted in the County’s Non-departmental budget (' . Format::short($nd[0]['total'], 'money') . ' in all). Choose a card for its budget.' : '',
     ];
   }
 
   /**
    * Left nav (Contents) and phone bar text on /budget and agency pages.
    *
-   * Every chapter in book order, then Agencies as the final chapter with
-   * two sub-sections: Departments (A to Z) and then Non-departmental (its
-   * page and programs). Since 1.2.0 the chapters are sections of /budget:
+   * Every chapter in book order, then (1.14.0) two plain links: Department
+   * Budgets and Non-County Agency Budgets, the card groups on /budget. No
+   * agency or program names (the Agencies chapter and its sub-sections are
+   * gone). Since 1.2.0 the chapters are sections of /budget:
    * on /budget ($page 'book', $tocs = the sections shown, by chapter) every
    * link is an in-page anchor, so the lists open and close as the reader
    * scrolls; on an agency page ($page NULL) chapter links go to
@@ -1216,32 +1347,17 @@ final class Builder {
       }
       $chapters[] = ['key' => $p, 'title' => Spec::PAGES[$p][0], 'url' => $base . '#' . $p, 'current' => FALSE, 'sections' => $secs];
     }
+    // 1.14.0: two plain in-page links in place of the Agencies chapter:
+    // Department Budgets and Non-County Agency Budgets (the card groups on
+    // /budget). No department or program names in the nav.
     $agencies = $this->agencyList($fy, $o);
     if ($agencies) {
-      // Two sub-sections (1.1.4): Departments first, then Non-departmental
-      // with its programs (anchors #mbb-program-N on its page).
-      $dept = $ndp = [];
-      $onNd = FALSE;
-      foreach ($agencies as $a) {
-        if ($a['nondept']) {
-          $onNd = $a['slug'] === $agency;
-          $ndp[] = ['title' => t('Non-departmental overview'), 'url' => $a['url'], 'page' => $onNd];
-          foreach ($a['names'] as $n => $pname) {
-            $ndp[] = ['title' => $pname, 'url' => ($onNd ? '' : $a['url']) . '#mbb-program-' . ($n + 1)];
-          }
-        }
-        else {
-          $dept[] = ['title' => $a['name'], 'url' => $a['url'], 'page' => $a['slug'] === $agency];
-        }
+      if (array_filter($agencies, fn($a) => !$a['nondept'])) {
+        $chapters[] = ['key' => 'departments', 'title' => 'Department Budgets', 'url' => $base . '#agencies-departments', 'plain' => TRUE, 'current' => FALSE, 'sections' => []];
       }
-      $groups = [];
-      if ($dept) {
-        $groups[] = ['key' => 'departments', 'title' => t('Departments'), 'current' => $agency !== NULL && !$onNd, 'items' => $dept];
+      if ($this->nonCountyList($fy, $o)) {
+        $chapters[] = ['key' => 'noncounty', 'title' => 'Non-County Agency Budgets', 'url' => $base . '#agencies-noncounty', 'plain' => TRUE, 'current' => FALSE, 'sections' => []];
       }
-      if ($ndp) {
-        $groups[] = ['key' => 'nondept', 'title' => t('Non-departmental'), 'current' => $onNd, 'items' => $ndp];
-      }
-      $chapters[] = ['key' => 'agencies', 'title' => 'Agencies', 'url' => $base . '#agencies', 'overview' => t('All agency budgets'), 'current' => !$book && $page !== 'intro', 'sections' => [], 'groups' => $groups];
     }
     $where = 'Budget at a glance';
     if (!$book) {
@@ -1292,9 +1408,16 @@ final class Builder {
 
   /**
    * An agency (or Non-departmental) page.
+   *
+   * 1.14.0: with $o['program'] (a Non-departmental program name) and
+   * $o['program_slug'], a non-County agency page: that program's block in
+   * place of the Agency total, no Programs list, its own name, the
+   * non-County jump bar, and a note that it is part of the Non-departmental
+   * budget.
    */
   private function buildAgency(string $slug, array $o = []): ?array {
-    $o += ['fy' => NULL, 'compare' => NULL, 'preview' => FALSE, 'level' => 2, 'h1' => TRUE, 'picker' => TRUE, 'only' => 'all', 'fixed_fy' => NULL, 'mode' => 'block'];
+    $o += ['fy' => NULL, 'compare' => NULL, 'preview' => FALSE, 'level' => 2, 'h1' => TRUE, 'picker' => TRUE, 'only' => 'all', 'fixed_fy' => NULL, 'mode' => 'block', 'program' => NULL, 'program_slug' => NULL];
+    $prog = $o['program'] !== NULL ? (string) $o['program'] : NULL;
     $dept = $this->store->department($slug);
     if (!$dept) {
       return NULL;
@@ -1308,6 +1431,9 @@ final class Builder {
     // 1.4.0: the name printed in the selected year's book.
     $dept = $this->store->department($slug, (int) $fy) ?? $dept;
     $name = ($dept['kind'] ?? '') === 'nondept' ? 'Non-departmental' : $dept['name'];
+    if ($prog !== NULL) {
+      $name = Spec::programName($prog);
+    }
     $year = $this->store->year($fy);
     $stage = $year['stage'] ?? '';
     $set = $this->store->get($fy, $item);
@@ -1316,6 +1442,12 @@ final class Builder {
     $lines = Spec::schema()['lists']['LineItems'];
     $yrs = ['Two years prior', 'Prior year', 'Budget year'];
     $total = $data['blocks']['Agency total'] ?? [];
+    if ($prog !== NULL) {
+      if (!isset($data['blocks'][$prog])) {
+        return NULL;
+      }
+      $total = $data['blocks'][$prog];
+    }
     $sum = function (array $block, array $which, string $y): ?float {
       $v = NULL;
       foreach ($which as $l) {
@@ -1379,7 +1511,7 @@ final class Builder {
     ];
     $want = fn(string $k) => $o['only'] === 'all' || $o['only'] === $k;
     if ($cmp && ($oset = $this->store->get($cmp, $item))) {
-      $ob = $oset['data']['tables']['blocks']['Agency total'] ?? [];
+      $ob = $oset['data']['tables']['blocks'][$prog ?? 'Agency total'] ?? [];
       $a = min($fy, $cmp);
       $bfy = max($fy, $cmp);
       $A = $a === $fy ? $total : $ob;
@@ -1443,7 +1575,7 @@ final class Builder {
       }
     }
     // Programs.
-    $progs = array_diff_key($data['blocks'] ?? [], ['Agency total' => 1]);
+    $progs = $prog !== NULL ? [] : array_diff_key($data['blocks'] ?? [], ['Agency total' => 1]);
     if ($progs && $want('programs')) {
       $content['programs'] = ['#theme' => 'mbb_section', '#id' => 'mbb-programs', '#level' => $level, '#title' => 'Programs', '#note' => ''];
       $i = 0;
@@ -1469,7 +1601,7 @@ final class Builder {
       }
     }
     // Funding adjustments.
-    $adj = $data['tbl_FundingAdjustments'] ?? [];
+    $adj = $prog !== NULL ? [] : ($data['tbl_FundingAdjustments'] ?? []);
     if ($adj && $want('adjustments')) {
       $ah = [['text' => 'Adjustment'], ['text' => 'FT', 'num' => TRUE], ['text' => 'PT', 'num' => TRUE], ['text' => 'LPT', 'num' => TRUE], ['text' => 'County', 'num' => TRUE], ['text' => 'Total', 'num' => TRUE], ['text' => 'Description']];
       $ab = [];
@@ -1500,14 +1632,29 @@ final class Builder {
       $note = $cmp ? 'Funding adjustments are shown for FY' . $fy . ' only.' : '';
       $content['adjustments'] = $sec('mbb-adjustments', 'Major funding adjustments', ['head' => $ah, 'body' => $ab, 'foot' => [], 'grouped' => TRUE, 'count' => 0], 'Major funding adjustments, FY' . $fy, NULL, $note) + ['#footnotes' => $notes];
     }
+    if ($prog !== NULL && $want('overview')) {
+      // 1.14.0: where this budget sits in the book.
+      $ndUrl = $this->link('meck_budget_book.agency', ['slug' => $slug], $fy, $o);
+      $n = array_search($prog, array_keys(array_diff_key($data['blocks'] ?? [], ['Agency total' => 1])), TRUE);
+      $content = ['part' => [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#attributes' => ['class' => ['mbb-part-of']],
+        '#value' => t('This budget is part of the County’s <a href=":nd">Non-departmental budget</a>, which holds countywide costs and funding for agencies outside the County departments.', [':nd' => $ndUrl . ($n === FALSE ? '' : '#mbb-program-' . ($n + 1))]),
+      ]] + $content;
+    }
     $content = array_filter($content);
     $nav = $o['mode'] === 'page' ? $this->agencyNav($content, $name) : [];
+    $jump = NULL;
+    if ($o['mode'] === 'page') {
+      $jump = $prog !== NULL ? $this->nonCountyJump($fy, (string) $o['program_slug'], $o) : $this->jump($fy, $slug, $o);
+    }
     return $nav + [
       '#theme' => 'mbb_page',
       '#mode' => $o['mode'],
-      '#jump' => $o['mode'] === 'page' ? $this->jump($fy, $slug, $o) : NULL,
+      '#jump' => $jump,
       '#title' => $o['h1'] ? $name : NULL,
-      '#eyebrow' => ($o['h1'] || !empty($o['eyebrow'])) ? 'FY' . $fy . ' ' . $stage . ' Budget' : NULL,
+      '#eyebrow' => ($o['h1'] || !empty($o['eyebrow'])) ? 'FY' . $fy . ' ' . $stage . ' Budget' . ($prog !== NULL ? ' · Non-County agency' : '') : NULL,
       '#level' => $level,
       '#picker' => $o['picker'] ? $this->picker($avail, $fy, $cmp, $preview, $o['picker_id'] ?? 'mbb-picker-agency') : NULL,
       '#block_title_level' => $o['block_title_level'] ?? NULL,

@@ -829,3 +829,5 @@ html:has(.mbb-table--acc) { scroll-padding-top: calc(max(var(--mbb-sticky-top), 
 }
 @keyframes mbb-intro-in { from { opacity: 0; } to { opacity: 1; } }
 @media print { .mbb-intro-pick__ctl { display: none; } .mbb-intro-pick.is-carousel .mbb-intro-pick__panel[hidden] { display: block; } }
+/* 1.14.0: the note at the top of a non-County agency page. */
+.mbb .mbb-part-of { margin: 0 0 1.5rem; padding: .75rem 1rem; border-left: 4px solid var(--mbb-purple); background: var(--mbb-head-bg); border-radius: 0 8px 8px 0; max-width: 52rem; }

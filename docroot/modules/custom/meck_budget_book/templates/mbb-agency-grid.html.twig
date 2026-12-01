@@ -15,6 +15,11 @@
  * url, amt, total, meta, pct), grouped, count (departments), nondept (one
  * card plus intro, or NULL), top_title (1.2.0: on /budget, the page title
  * for the Back to top button at the end of the Agencies chapter).
+ *
+ * 1.14.0: "Department Budgets" and "Non-County Agency Budgets" (ids
+ * {id}-departments and {id}-noncounty, the Contents nav links). noncounty:
+ * one card per non-County agency (name, url, amt, total, meta, pct), with
+ * noncounty_intro; it replaces the single Non-departmental card.
  */
 #}
 {# 1.4.1: shift moves the tags down in the Budget book block; the classes
@@ -29,7 +34,7 @@
   <p>{{ intro }}</p>
   {% if count %}
   <section class="mbb-agencies__part" id="{{ id }}-departments" aria-labelledby="{{ id }}-departments-h" data-mbb-agrid>
-  <h{{ sl }} id="{{ id }}-departments-h" class="mbb-h mbb-agencies__ph meckco-heading-{{ sv }}">{{ 'Departments'|t }} <span class="mbb-agencies__n">{{ '(@n)'|t({'@n': count}) }}</span></h{{ sl }}>
+  <h{{ sl }} id="{{ id }}-departments-h" class="mbb-h mbb-agencies__ph meckco-heading-{{ sv }}">{{ 'Department Budgets'|t }} <span class="mbb-agencies__n">{{ '(@n)'|t({'@n': count}) }}</span></h{{ sl }}>
   <div class="mbb-agrid__tools" hidden>
     <div class="mbb-filter">
       <label for="{{ id }}-q">{{ 'Filter departments'|t }}</label>
@@ -76,6 +81,24 @@
     </div>
   {% endif %}
   <p class="mbb-agrid__none" hidden>{{ 'No department names match. Try a shorter word.'|t }}</p>
+  </section>
+  {% endif %}
+  {% if noncounty %}
+  <section class="mbb-agencies__part mbb-noncounty" id="{{ id }}-noncounty" aria-labelledby="{{ id }}-noncounty-h">
+    <h{{ sl }} id="{{ id }}-noncounty-h" class="mbb-h mbb-agencies__ph meckco-heading-{{ sv }}">{{ 'Non-County Agency Budgets'|t }} <span class="mbb-agencies__n">{{ '(@n)'|t({'@n': noncounty|length}) }}</span></h{{ sl }}>
+    {% if noncounty_intro %}<p>{{ noncounty_intro }}</p>{% endif %}
+    <ul class="mbb-agrid mbb-agrid--nc" aria-labelledby="{{ id }}-noncounty-h">
+      {% for a in noncounty %}
+      <li data-name="{{ a.name|lower }}" data-total="{{ a.total }}">
+        <article class="mbb-acard">
+          <h{{ hl }} class="mbb-acard__h"><a href="{{ a.url }}">{{ a.name }}</a></h{{ hl }}>
+          <span class="amt">{{ a.amt }}</span>
+          <p class="meta">{{ a.meta }}</p>
+          <span class="bar" aria-hidden="true"><span style="width: {{ a.pct }}%"></span></span>
+        </article>
+      </li>
+      {% endfor %}
+    </ul>
   </section>
   {% endif %}
   {% if nondept %}
