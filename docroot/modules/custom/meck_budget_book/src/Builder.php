@@ -1090,8 +1090,14 @@ final class Builder {
       else {
         foreach (Spec::PAGES[$p][2] as $sp) {
           [$swb, $table] = explode(':', $sp);
+          // 1.8.6: /budget shows Staff by agency (one table) at Staff
+          // summary's anchor; Staff changes has no section of its own.
+          if ($table === 'tbl_StaffChanges') {
+            continue;
+          }
           $t = Spec::table($swb, $table);
-          $secs[] = ['title' => $t['display']['title'] ?? $table, 'url' => $base . '#mbb-' . strtolower(str_replace('tbl_', '', $table))];
+          $title = $table === 'tbl_StaffSummary' ? 'Staff by agency' : ($t['display']['title'] ?? $table);
+          $secs[] = ['title' => $title, 'url' => $base . '#mbb-' . strtolower(str_replace('tbl_', '', $table))];
         }
       }
       $chapters[] = ['key' => $p, 'title' => Spec::PAGES[$p][0], 'url' => $base . '#' . $p, 'current' => FALSE, 'sections' => $secs];
