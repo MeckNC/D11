@@ -2,16 +2,30 @@
 
 ## 1.8.6 – Dec. 1, 2026
 
-Budget by agency and program and the Program funding choice matrix are
-accordions, so Budget Summaries is much shorter.
+Every table before Revenue Detail folds on phones, so Budget at a glance
+and Budget Summaries are much shorter.
+
+- Grouped tables are accordions (phones and wide screens): Budget by agency
+  and program (departments), Program funding choice matrix (quadrants) and
+  Budget by Balanced Scorecard focus area (focus areas, with objectives).
+- Flat tables fold row by row on phones only (Spec `fold`): Key figures
+  compared, Charlotte-Mecklenburg Schools funding, Central Piedmont funding,
+  Staff summary by agency and Staff changes by agency. Each row is one line
+  with its name (and position title, in Staff changes) and its key figure
+  (the compare column, else the last), named above the table ("Closed rows
+  show FY2027 FT."); tap to see every column. Expand all above. Wide screens
+  show these tables as before.
 
 - Each department (or quadrant, in the choice matrix) opens and closes on its
   own; opening one never closes another. Closed, it is one button row:
   chevron, name, row count and, on phones, Total cost. On wide screens its
   "Department total" / "Quadrant total" row also shows. Opening it shows its
   program rows.
-- A department with one program does not fold and has no total row (it would
-  repeat the program).
+- Every department folds, including one-program departments: closed they
+  show their total, open their one program (no repeated total).
+- Phones: each department is one card; open, its programs are flat sections
+  inside that card, not cards inside a card. The grand Total folds too:
+  closed, one dark line with Total cost (wide screens keep the one Total row).
 - Above each table: "Find a department or program" / "Find a quadrant or
   program" (a program match opens its group; the count is announced) and
   "Expand all" / "Collapse all" (accessible name ends "departments" or
@@ -22,8 +36,10 @@ accordions, so Budget Summaries is much shorter.
   (WCAG 2.2 2.4.11); the hover underline only applies on devices that hover.
 - Without JavaScript, and when printing, every row shows. A link to a row in
   a closed group opens it.
-- New display rule `collapse` (the group noun) in `Spec::DISPLAY`. Compare
-  view is unchanged (it has no groups).
+- New display rules in `Spec::DISPLAY`: `collapse` (the group noun), `rows`
+  (the row noun, default program) and `fold`. Closed groups and folded rows
+  show the key column (Total cost, Total budget, Budget year FT, ...). Compare
+  view has no groups; with `fold` its rows fold on phones too.
 - `js/mbb-fit.js` measures accordion tables open, so opening a group never
   switches the table to cards; `Drupal.mbbFit(wrap)` re-checks after a toggle.
 - Library `public` version 1.8.6. Unit test `TablesCollapseTest`.

@@ -189,7 +189,9 @@
    * one never closes another. Closed, it shows one button row (chevron,
    * name, program count and, on phones, Total cost) and, on wide screens,
    * its "Department total" row. A department with one program
-   * (.mbb-acc--one) does not fold. Above the table: "Find a department" (a
+   * (.mbb-acc--single) shows its total closed and its one program open. On
+   * phones the table's grand Total (tfoot) folds too: closed, one line with
+   * Total cost. Above the table: "Find a department" (a
    * name or a program name; a program match opens its department) and
    * "Expand all departments". A link to a row in a closed department, or
    * printing, opens it. Focus and toggled rows are kept clear of the sticky
@@ -220,11 +222,142 @@
     }
   }
 
+  /**
+   * A phone-only toggle in a row header (th): the th keeps its text in a
+   * plain span (shown on wide screens) and gains a button (shown only when
+   * the table is stacked cards) with the chevron, the name, an optional
+   * second line and the row's key figure. Returns the button.
+   */
+  function phoneToggle(th, target, name, sub, amt, amtLabel) {
+    const plain = document.createElement('span');
+    plain.className = 'mbb-acc__plain';
+    while (th.firstChild) {
+      plain.append(th.firstChild);
+    }
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mbb-acc__btn mbb-acc__btn--phone';
+    btn.setAttribute('aria-controls', target.id);
+    btn.innerHTML = CHEVRON;
+    const txt = document.createElement('span');
+    txt.className = 'mbb-acc__txt';
+    const nm = document.createElement('span');
+    nm.className = 'mbb-acc__name';
+    nm.textContent = name;
+    txt.append(nm);
+    if (sub) {
+      const n = document.createElement('span');
+      n.className = 'mbb-acc__n';
+      n.textContent = sub;
+      txt.append(n);
+    }
+    btn.append(txt);
+    if (amt) {
+      const a = document.createElement('span');
+      a.className = 'mbb-acc__amt';
+      const vh = document.createElement('span');
+      vh.className = 'mbb-vh';
+      vh.textContent = amtLabel + ': ';
+      a.append(vh, document.createTextNode(amt));
+      btn.append(a);
+    }
+    th.append(plain, btn);
+    return btn;
+  }
+
+  // The visible text of a header cell, without hidden helper text.
+  function headText(th) {
+    return th ? th.textContent.replace(/\s+/g, ' ').trim() : '';
+  }
+
+  /**
+   * 1.8.6: phone row folding for flat tables (Spec fold: Key figures
+   * compared, CMS and Central Piedmont funding, Staff summary, Staff
+   * changes). Only when the table is stacked cards: each row is one line
+   * (name, a second line such as the position title, and its key figure)
+   * that opens to every column; the Total folds the same way; "Expand all"
+   * above. Wide screens and printing show the table as before.
+   */
+  Drupal.behaviors.mbbRowFold = {
+    attach(context) {
+      once('mbb-fold', 'table[data-mbb-fold]', context).forEach((table) => {
+        const wrap = table.closest('.mbb-table-wrap');
+        const uid = ((table.closest('.mbb-section') || {}).id || 'mbb-fold');
+        const key = Number(table.dataset.keyCol);
+        const heads = table.tHead ? Array.from(table.tHead.querySelectorAll('th')) : [];
+        const marked = heads.filter((h) => h.hasAttribute('data-col'));
+        const keyHead = marked.length ? marked.find((h) => Number(h.dataset.col) === key) : (table.tHead ? table.tHead.rows[table.tHead.rows.length - 1].cells[key] : null);
+        const keyLabel = headText(keyHead);
+        const items = [];
+        const set = (tr, open) => {
+          tr.classList.toggle('is-closed', !open);
+          const b = tr.querySelector('.mbb-acc__btn--phone');
+          if (b) {
+            b.setAttribute('aria-expanded', open ? 'true' : 'false');
+          }
+        };
+        const rows = Array.from(table.querySelectorAll('tbody tr, tfoot tr')).filter((tr) => {
+          const th = tr.cells[0];
+          return th && th.tagName === 'TH' && th.getAttribute('scope') === 'row' && tr.cells.length > 1;
+        });
+        rows.forEach((tr, i) => {
+          if (!tr.id) {
+            tr.id = uid + '-row' + (i + 1);
+          }
+          tr.classList.add('mbb-fold');
+          const th = tr.cells[0];
+          const second = Array.from(tr.cells).slice(1).find((c) => !c.classList.contains('mbb-num') && c.textContent.trim() !== '');
+          const cell = tr.cells[key];
+          const btn = phoneToggle(th, tr, headText(th), second ? second.textContent.trim() : '', cell ? cell.textContent.trim() : '', keyLabel);
+          btn.addEventListener('click', () => {
+            set(tr, tr.classList.contains('is-closed'));
+            sync();
+            keepClear(btn);
+          });
+          set(tr, false);
+          items.push(tr);
+        });
+        if (!items.length) {
+          return;
+        }
+        const bar = document.createElement('div');
+        bar.className = 'mbb-acc__bar mbb-acc__bar--phone';
+        const all = document.createElement('button');
+        all.type = 'button';
+        all.className = 'meck-button meck-button--white meck-button--purple mbb-acc__all';
+        if (keyLabel) {
+          const note = document.createElement('p');
+          note.className = 'mbb-acc__note';
+          note.textContent = Drupal.t('Closed rows show @col.', { '@col': keyLabel });
+          bar.append(note);
+        }
+        bar.append(all);
+        (wrap || table).before(bar);
+        function sync() {
+          all.textContent = items.some((tr) => !tr.classList.contains('is-closed')) ? Drupal.t('Collapse all') : Drupal.t('Expand all');
+          const vh = document.createElement('span');
+          vh.className = 'mbb-vh';
+          vh.textContent = ' ' + Drupal.t('rows');
+          all.append(vh);
+        }
+        all.addEventListener('click', () => {
+          const open = !items.some((tr) => !tr.classList.contains('is-closed'));
+          items.forEach((tr) => set(tr, open));
+          sync();
+        });
+        sync();
+        table.addEventListener('focusin', (e) => { if (wrap && wrap.classList.contains('is-stacked')) { keepClear(e.target); } });
+        window.addEventListener('beforeprint', () => items.forEach((tr) => tr.classList.add('is-print')));
+        window.addEventListener('afterprint', () => items.forEach((tr) => tr.classList.remove('is-print')));
+      });
+    },
+  };
+
   Drupal.behaviors.mbbAccordion = {
     attach(context) {
       once('mbb-acc', 'table.mbb-table--acc', context).forEach((table) => {
         const all = Array.from(table.tBodies).filter((b) => b.classList.contains('mbb-acc'));
-        const groups = all.filter((b) => !b.classList.contains('mbb-acc--one'));
+        const groups = all.slice();
         if (!all.length) {
           return;
         }
@@ -280,6 +413,29 @@
           set(g, false);
         });
 
+        // The grand Total (tfoot): a toggle on phones only (stacked cards).
+        // On wide screens it is one row, so the plain label shows instead
+        // and there is nothing to fold.
+        const foot = table.tFoot;
+        const fth = foot && foot.querySelector('tr.mbb-row--total > th');
+        if (fth) {
+          foot.id = uid + '-total';
+          foot.classList.add('mbb-acc', 'mbb-acc--foot');
+          const cells = foot.rows[0].cells;
+          const k = table.dataset.keyCol !== undefined ? Number(table.dataset.keyCol) : cells.length - 1;
+          const kc = k > 0 ? cells[k] : null;
+          const head = table.tHead ? table.tHead.rows[table.tHead.rows.length - 1].cells : [];
+          const fbtn = phoneToggle(fth, foot, headText(fth), '', kc ? kc.textContent.trim() : '', headText(head[k]));
+          fbtn.addEventListener('click', () => {
+            set(foot, foot.classList.contains('is-closed'));
+            sync();
+            refit();
+            keepClear(fbtn);
+          });
+          set(foot, false);
+          groups.push(foot);
+        }
+
         allBtn.addEventListener('click', () => {
           const shown = groups.filter((g) => !g.hidden);
           const open = !shown.some(isOpen);
@@ -334,6 +490,10 @@
         };
         reveal();
         window.addEventListener('hashchange', reveal);
+        if (foot) {
+          window.addEventListener('beforeprint', () => foot.classList.add('is-print'));
+          window.addEventListener('afterprint', () => foot.classList.remove('is-print'));
+        }
         window.addEventListener('beforeprint', () => all.forEach((g) => { g.classList.add('is-print'); g.dataset.mbbHidden = g.hidden ? '1' : ''; g.hidden = false; }));
         window.addEventListener('afterprint', () => all.forEach((g) => { g.classList.remove('is-print'); g.hidden = g.dataset.mbbHidden === '1'; }));
       });

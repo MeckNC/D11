@@ -71,27 +71,32 @@ final class Spec {
    * 'quadrant'): each group is an accordion that opens on its own. Closed,
    * it shows the group name, its row count and its "<Noun> total"; open,
    * the rows in between. The noun names the find box and Expand all.
+   * rows: (1.8.6, with collapse) what a row is, for the count ('program' if
+   * not set; 'objective' for focus areas).
+   * fold: (1.8.6, flat tables) on phones (stacked cards) each row folds to
+   * one line with its name and its key figure (the compare column, else the
+   * last column); its Total folds too. Wide screens are unchanged.
    */
   public const DISPLAY = [
-    'tbl_KeyFigures' => ['title' => 'Key figures', 'compare' => 'Budget year', 'change' => ['Prior year', 'Budget year']],
+    'tbl_KeyFigures' => ['title' => 'Key figures', 'fold' => TRUE, 'compare' => 'Budget year', 'change' => ['Prior year', 'Budget year']],
     'tbl_RevenueBySource' => ['title' => 'Where the money comes from', 'chart' => ['Source', 'Budget year'], 'share' => 'Budget year', 'total' => TRUE],
     'tbl_ExpenseByCategory' => ['title' => 'Where the money goes', 'chart' => ['Category', 'Budget year'], 'share' => 'Budget year', 'total' => TRUE],
     'tbl_ChoiceMatrix' => ['title' => 'Program funding choice matrix', 'group' => 'Quadrant', 'total' => TRUE, 'collapse' => 'quadrant',
       'calc' => [['Total cost', 'sum', ['Federal', 'State', 'Other', 'Fund balance', 'County'], 'money']], 'compare' => 'Total cost', 'class' => 'programs'],
     'tbl_AgencyProgram' => ['title' => 'Budget by agency and program', 'group' => 'Agency', 'total' => TRUE, 'collapse' => 'department',
       'calc' => [['Total cost', 'sum', ['Federal', 'State', 'Other', 'Fund balance', 'County'], 'money']], 'compare' => 'Total cost', 'class' => 'programs'],
-    'tbl_ScorecardFocusAreas' => ['title' => 'Budget by Balanced Scorecard focus area', 'group' => 'Focus area', 'total' => TRUE, 'share' => 'Total budget', 'compare' => 'Total budget'],
-    'tbl_CmsFunding' => ['title' => 'Charlotte-Mecklenburg Schools funding', 'derived' => [
+    'tbl_ScorecardFocusAreas' => ['title' => 'Budget by Balanced Scorecard focus area', 'group' => 'Focus area', 'total' => TRUE, 'collapse' => 'focus area', 'rows' => 'objective', 'share' => 'Total budget', 'compare' => 'Total budget'],
+    'tbl_CmsFunding' => ['title' => 'Charlotte-Mecklenburg Schools funding', 'fold' => TRUE, 'derived' => [
       ['Operating total', 'sum', ['Ongoing operating', 'One-time operating'], 'money'],
       ['Combined enrollment', 'sum', ['CMS enrollment', 'Charter enrollment'], 'count'],
       ['Operating cost per pupil', 'div', ['Operating total', 'Combined enrollment'], 'money'],
       ['Capital total', 'sum', ['Capital maintenance', 'One-time capital maintenance', 'Debt service'], 'money'],
     ]],
-    'tbl_CpccFunding' => ['title' => 'Central Piedmont Community College funding', 'derived' => [
+    'tbl_CpccFunding' => ['title' => 'Central Piedmont Community College funding', 'fold' => TRUE, 'derived' => [
       ['Capital total', 'sum', ['Capital maintenance', 'One-time capital maintenance', 'Debt service'], 'money'],
     ]],
-    'tbl_StaffSummary' => ['title' => 'Staff summary by agency', 'total' => TRUE, 'band' => TRUE, 'compare' => 'Budget year FT'],
-    'tbl_StaffChanges' => ['title' => 'Staff changes by agency', 'total' => TRUE, 'band' => TRUE, 'total_where' => ['Position title' => ''],
+    'tbl_StaffSummary' => ['title' => 'Staff summary by agency', 'fold' => TRUE, 'total' => TRUE, 'band' => TRUE, 'compare' => 'Budget year FT'],
+    'tbl_StaffChanges' => ['title' => 'Staff changes by agency', 'fold' => TRUE, 'total' => TRUE, 'band' => TRUE, 'total_where' => ['Position title' => ''],
       'calc' => [
         ['Budget year FT', 'sum', ['Prior year FT', 'Transfers FT', 'Changes after prior-year budget FT', 'Changes in budget year FT'], 'count'],
         ['Budget year PT', 'sum', ['Prior year PT', 'Transfers PT', 'Changes after prior-year budget PT', 'Changes in budget year PT'], 'count'],
