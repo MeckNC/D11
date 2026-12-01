@@ -794,3 +794,10 @@ html:has(.mbb-table--acc) { scroll-padding-top: calc(max(var(--mbb-sticky-top), 
 .mbb .mbb-table-wrap.is-stacked table.mbb-table--part tr.mbb-row--subtotal > :is(th, td) { border-bottom: 0; }
 .mbb table.mbb-table--part tr.mbb-row--all > :is(th, td) { background: #e9e6f2; font-weight: 700; border-bottom: 3px solid var(--mbb-purple); }
 .mbb .mbb-table-wrap.is-stacked table.mbb-table--part tr.mbb-row--all > :is(th, td) { border-bottom: 0; }
+/* 1.11.2: a one-program group on phones names its program in the caption
+   and shows only its total, not the same figures twice. Wide screens keep
+   both rows. */
+.mbb .mbb-acc__only { display: none; }
+.mbb .mbb-table-wrap.is-stacked table.mbb-acc--single .mbb-acc__only { display: inline; }
+.mbb .mbb-table-wrap.is-stacked table.mbb-table--part.mbb-acc--single:not(.is-print) > tbody > tr.mbb-acc__row { display: none; }
+.mbb .mbb-table-wrap.is-stacked table.mbb-acc--single .mbb-acc__n { white-space: normal; }

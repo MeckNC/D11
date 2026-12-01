@@ -180,6 +180,12 @@ final class TablesCollapseTest extends UnitTestCase {
     // Each department: its programs and its Department total; no group row.
     $this->assertCount(2, $parts[0]['rows']);
     $this->assertCount(3, $parts[1]['rows']);
+    // A one-program department names its program (1.11.2); others do not.
+    $this->assertTrue($parts[0]['single']);
+    $this->assertSame($parts[0]['rows'][0]['cells'][0]['text'], $parts[0]['only']);
+    $this->assertNotSame('', $parts[0]['only']);
+    $this->assertSame('', $parts[1]['only']);
+    $this->assertSame('', $parts[2]['only']);
     $this->assertSame('Department total', end($parts[1]['rows'])['cells'][0]['text']);
     $this->assertSame('$250', $parts[1]['amt']);
     // The grand total is the last part's only row.
