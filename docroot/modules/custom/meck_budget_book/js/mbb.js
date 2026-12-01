@@ -182,29 +182,54 @@
   };
 
   /**
-   * 1.8.6: accordion tables (Budget by agency and program). Each group's
-   * tbody (.mbb-acc) starts closed: its name row and subtotal row show, the
-   * rows in between (.mbb-acc__row) are hidden. The name becomes a button
-   * (aria-expanded, aria-controls = its tbody). One "Expand all" button above
-   * the table opens or closes every group. A link to a row inside a closed
-   * group, or printing, opens it. Without this file every row shows.
+   * 1.8.6: accordion tables (Budget by agency and program, Program funding
+   * choice matrix). Groups are departments or quadrants (Spec collapse).
+   *
+   * Each department's tbody (.mbb-acc) opens and closes on its own; opening
+   * one never closes another. Closed, it shows one button row (chevron,
+   * name, program count and, on phones, Total cost) and, on wide screens,
+   * its "Department total" row. A department with one program
+   * (.mbb-acc--one) does not fold. Above the table: "Find a department" (a
+   * name or a program name; a program match opens its department) and
+   * "Expand all departments". A link to a row in a closed department, or
+   * printing, opens it. Focus and toggled rows are kept clear of the sticky
+   * Contents bar (WCAG 2.4.11). Without this file every row shows.
    */
+  const CHEVRON = '<svg class="mbb-acc__ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">'
+    + '<path d="M5.5 2.5 11 8l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  // Bottom edge of whatever is stuck to the top of the window (the site
+  // header and the phone Contents bar).
+  function stuckBottom() {
+    let b = 0;
+    document.querySelectorAll('.mbb__mbar, [data-mbb-sticky]').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.height && r.top <= 1 + b && getComputedStyle(el).position === 'sticky') {
+        b = Math.max(b, r.bottom);
+      }
+    });
+    const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mbb-top')) || 0;
+    return Math.max(b, v);
+  }
+
+  function keepClear(el) {
+    const limit = stuckBottom() + 8;
+    const top = el.getBoundingClientRect().top;
+    if (top < limit) {
+      window.scrollBy(0, top - limit);
+    }
+  }
+
   Drupal.behaviors.mbbAccordion = {
     attach(context) {
       once('mbb-acc', 'table.mbb-table--acc', context).forEach((table) => {
-        const groups = Array.from(table.tBodies).filter((b) => b.classList.contains('mbb-acc'));
-        if (!groups.length) {
+        const all = Array.from(table.tBodies).filter((b) => b.classList.contains('mbb-acc'));
+        const groups = all.filter((b) => !b.classList.contains('mbb-acc--one'));
+        if (!all.length) {
           return;
         }
         const wrap = table.closest('.mbb-table-wrap');
         const refit = () => { if (wrap && Drupal.mbbFit) { Drupal.mbbFit(wrap); } };
-        const all = document.createElement('button');
-        all.type = 'button';
-        all.className = 'meck-button meck-button--white meck-button--purple mbb-acc__all';
-        const sync = () => {
-          const open = groups.some((g) => !g.classList.contains('is-closed'));
-          all.textContent = open ? Drupal.t('Collapse all') : Drupal.t('Expand all');
-        };
         const set = (g, open) => {
           g.classList.toggle('is-closed', !open);
           const btn = g.querySelector('.mbb-acc__btn');
@@ -212,6 +237,26 @@
             btn.setAttribute('aria-expanded', open ? 'true' : 'false');
           }
         };
+        const isOpen = (g) => !g.classList.contains('is-closed');
+
+        // The bar: Find a department, Expand all.
+        const bar = document.createElement('div');
+        bar.className = 'mbb-acc__bar';
+        const uid = (table.closest('.mbb-section') || {}).id || 'mbb-acc';
+        bar.innerHTML = '<div class="mbb-acc__find"><label for="' + uid + '-find">' + (table.dataset.accFind || Drupal.t('Find a group or row')) + '</label>'
+          + '<input type="search" id="' + uid + '-find" autocomplete="off" spellcheck="false"></div>'
+          + '<button type="button" class="meck-button meck-button--white meck-button--purple mbb-acc__all"><span class="mbb-acc__all-t"></span><span class="mbb-vh"> ' + (table.dataset.accItems || Drupal.t('groups')) + '</span></button>'
+          + '<p class="mbb-acc__status mbb-vh" role="status" aria-live="polite"></p>';
+        (wrap || table).before(bar);
+        const input = bar.querySelector('input');
+        const allBtn = bar.querySelector('.mbb-acc__all');
+        const status = bar.querySelector('.mbb-acc__status');
+        const sync = () => {
+          const shown = groups.filter((g) => !g.hidden);
+          allBtn.querySelector('.mbb-acc__all-t').textContent = shown.some(isOpen) ? Drupal.t('Collapse all') : Drupal.t('Expand all');
+          allBtn.hidden = !shown.length;
+        };
+
         groups.forEach((g) => {
           const th = g.querySelector('tr.mbb-row--group > th');
           if (!th) {
@@ -221,32 +266,61 @@
           btn.type = 'button';
           btn.className = 'mbb-acc__btn';
           btn.setAttribute('aria-controls', g.id);
-          const icon = document.createElement('span');
-          icon.className = 'fa-solid fa-angle-right mbb-acc__ico';
-          icon.setAttribute('aria-hidden', 'true');
-          btn.append(icon);
+          btn.innerHTML = CHEVRON;
           while (th.firstChild) {
             btn.append(th.firstChild);
           }
           th.append(btn);
           btn.addEventListener('click', () => {
-            set(g, g.classList.contains('is-closed'));
+            set(g, !isOpen(g));
             sync();
             refit();
+            keepClear(btn);
           });
           set(g, false);
         });
-        all.addEventListener('click', () => {
-          const open = !groups.some((g) => !g.classList.contains('is-closed'));
-          groups.forEach((g) => set(g, open));
+
+        allBtn.addEventListener('click', () => {
+          const shown = groups.filter((g) => !g.hidden);
+          const open = !shown.some(isOpen);
+          shown.forEach((g) => set(g, open));
           sync();
           refit();
         });
+
+        // Find: a department name, or a program name (opens its department).
+        const norm = (t) => t.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').trim();
+        let opened = [];
+        input.addEventListener('input', () => {
+          const q = norm(input.value);
+          opened.forEach((g) => set(g, false));
+          opened = [];
+          let n = 0;
+          all.forEach((g) => {
+            if (!q) {
+              g.hidden = false;
+              return;
+            }
+            const name = norm((g.querySelector('.mbb-acc__name') || g.rows[0] || {}).textContent || '');
+            const prog = Array.from(g.querySelectorAll('tr.mbb-acc__row > th, tr:not(.mbb-row--group):not(.mbb-row--subtotal) > th'))
+              .some((th) => norm(th.textContent).includes(q));
+            const hit = name.includes(q) || prog;
+            g.hidden = !hit;
+            if (hit) {
+              n++;
+              if (!name.includes(q) && prog && g.classList.contains('is-closed')) {
+                set(g, true);
+                opened.push(g);
+              }
+            }
+          });
+          status.textContent = q ? Drupal.t('@n of @t @items shown', { '@n': n, '@t': all.length, '@items': table.dataset.accItems || Drupal.t('groups') }) : '';
+          sync();
+          refit();
+        });
+
         sync();
-        const bar = document.createElement('p');
-        bar.className = 'mbb-acc__bar';
-        bar.append(all);
-        (wrap || table).before(bar);
+        table.addEventListener('focusin', (e) => keepClear(e.target));
         const reveal = () => {
           const id = decodeURIComponent(location.hash.slice(1));
           const el = id && document.getElementById(id);
@@ -260,8 +334,8 @@
         };
         reveal();
         window.addEventListener('hashchange', reveal);
-        window.addEventListener('beforeprint', () => groups.forEach((g) => g.classList.add('is-print')));
-        window.addEventListener('afterprint', () => groups.forEach((g) => g.classList.remove('is-print')));
+        window.addEventListener('beforeprint', () => all.forEach((g) => { g.classList.add('is-print'); g.dataset.mbbHidden = g.hidden ? '1' : ''; g.hidden = false; }));
+        window.addEventListener('afterprint', () => all.forEach((g) => { g.classList.remove('is-print'); g.hidden = g.dataset.mbbHidden === '1'; }));
       });
     },
   };
