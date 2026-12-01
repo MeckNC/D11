@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.12.1 – Dec. 1, 2026
+
+- Phones (under 40em): buttons that stack are full width, one per line
+  (`meck-button--phone-full`): Go, Full approved budget, the previous and
+  next agency links, the sort toggle, Show, Back to top and Expand all.
+  The Contents button in the sticky bar keeps its size.
+- All budget book buttons use the new Small Meck Button size
+  (`meck-button--small`, meck_buttons 1.5.0): same colors, 44px high.
+  The orange "Read the …" button in the Introduction stays full size.
+
+## 1.12.0 – Dec. 1, 2026
+
+Public buttons are Meck Buttons.
+
+- Go (agency finder) and Show (year picker) are Solid Purple; Full approved
+  budget, the previous and next agency links, the sort toggle (By service
+  area, A–Z, Largest), Contents and Back to top are White Purple. The sort
+  toggle's pressed button takes the Solid look. The old usa-button
+  overrides are gone. Admin screens are unchanged.
+
+## 1.11.3 – Dec. 1, 2026
+
+- Wide screens: the row count in each group's caption bar ("3 programs")
+  is right-aligned. Phones keep it under the name, with the key figure on
+  the right.
+
 ## 1.11.2 – Dec. 1, 2026
 
 - Phones: a department (or other group) with one program no longer lists

@@ -22,7 +22,7 @@
       </div>
     {% endif %}
     {% if preview %}<input type="hidden" name="preview" value="1">{% endif %}
-    <button type="submit" class="usa-button usa-button--outline mbb-btn">{{ 'Show'|t }}</button>
+    <button type="submit" class="meck-button meck-button--solid meck-button--purple meck-button--small mbb-btn meck-button--phone-full">{{ 'Show'|t }}</button>
   {% else %}
     <p class="mbb-picker__one">{{ 'Showing @y. Other years appear here once they are published.'|t({'@y': years|first}) }}</p>
   {% endif %}

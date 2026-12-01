@@ -212,3 +212,17 @@
 .meck-button-block--center {
   justify-content: center;
 }
+
+/* 1.5.0: Small size (.meck-button--small), for buttons inside components
+   (toolbars, pagers, sort toggles). The same styles, tones, hover and focus
+   ring; only the size changes: 44px high (the touch target minimum),
+   no minimum width, 8px radius, 16px label. On phones a small button
+   marked .meck-button--phone-full is still full width. */
+.meck-button.meck-button--small {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 1rem;
+  line-height: 1.2;
+}

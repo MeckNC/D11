@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0 (Dec. 1, 2026)
+
+- New **Small** size, `.meck-button--small`: the same styles and tones,
+  44px high with no minimum width, 8px corners and a 16px label, for
+  buttons inside components (toolbars, pagers, sort toggles). It combines
+  with `.meck-button--phone-full`.
+
 ## 1.4.0 (Nov. 26, 2026)
 
 - New **Meck Button** block (Mecklenburg Components): one or two buttons, each with its own text, link and an approved style (Solid or White in the Meck Buttons tones), aligned left or center. Links use the shared page autocomplete; outside links open in a new tab and say so to screen readers.

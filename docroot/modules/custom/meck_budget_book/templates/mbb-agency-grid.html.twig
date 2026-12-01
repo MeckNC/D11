@@ -39,10 +39,10 @@
       <span class="mbb-agrid__sortlabel" id="{{ id }}-sl">{{ 'Sort departments'|t }}</span>
       <div class="mbb-seg">
         {% if grouped %}
-          <button type="button" class="usa-button usa-button--outline mbb-seg__btn" aria-pressed="true" data-sort="group" data-say="{{ 'grouped by service area'|t }}"><span class="mbb-seg__on fa-solid fa-check" aria-hidden="true"></span>{{ 'By service area'|t }}</button>
+          <button type="button" class="meck-button meck-button--white meck-button--purple meck-button--small mbb-seg__btn meck-button--phone-full" aria-pressed="true" data-sort="group" data-say="{{ 'grouped by service area'|t }}"><span class="mbb-seg__on fa-solid fa-check" aria-hidden="true"></span>{{ 'By service area'|t }}</button>
         {% endif %}
-        <button type="button" class="usa-button usa-button--outline mbb-seg__btn" aria-pressed="{{ grouped ? 'false' : 'true' }}" data-sort="az" data-say="{{ 'sorted A to Z'|t }}"><span class="mbb-seg__on fa-solid fa-check" aria-hidden="true"></span>{{ 'A–Z'|t }}</button>
-        <button type="button" class="usa-button usa-button--outline mbb-seg__btn" aria-pressed="false" data-sort="size" data-say="{{ 'largest budget first'|t }}"><span class="mbb-seg__on fa-solid fa-check" aria-hidden="true"></span>{{ 'Largest'|t }}</button>
+        <button type="button" class="meck-button meck-button--white meck-button--purple meck-button--small mbb-seg__btn meck-button--phone-full" aria-pressed="{{ grouped ? 'false' : 'true' }}" data-sort="az" data-say="{{ 'sorted A to Z'|t }}"><span class="mbb-seg__on fa-solid fa-check" aria-hidden="true"></span>{{ 'A–Z'|t }}</button>
+        <button type="button" class="meck-button meck-button--white meck-button--purple meck-button--small mbb-seg__btn meck-button--phone-full" aria-pressed="false" data-sort="size" data-say="{{ 'largest budget first'|t }}"><span class="mbb-seg__on fa-solid fa-check" aria-hidden="true"></span>{{ 'Largest'|t }}</button>
       </div>
     </div>
     <p id="{{ id }}-st" class="mbb-agrid__count" role="status">{{ 'Showing @n of @n departments'|t({'@n': count}) }}</p>

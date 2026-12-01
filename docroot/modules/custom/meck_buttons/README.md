@@ -55,7 +55,9 @@ Twig include (add the cache tag `meck_buttons:styles` to the component):
 ```
 
 Classes (attach the library `meck_buttons/buttons`): `.meck-button` plus `.meck-button--solid` or
-`.meck-button--white` and `.meck-button--{tone}`.
+`.meck-button--white` and `.meck-button--{tone}`. Optional: `.meck-button--small` (1.5.0: 44px high,
+no minimum width, 16px label, for buttons inside components) and `.meck-button--phone-full` (full
+width on phones).
 
 Tokens: `--meck-button-{tone}-bg`, `-bg-hover`, `-label`, `-outline` (library `meck_buttons/tokens`) and
 `--meck-button-width`, `-height`, `-padding-x`, `-padding-y`, `-radius`.

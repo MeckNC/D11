@@ -324,7 +324,7 @@
         bar.className = 'mbb-acc__bar mbb-acc__bar--phone';
         const all = document.createElement('button');
         all.type = 'button';
-        all.className = 'meck-button meck-button--white meck-button--purple mbb-acc__all';
+        all.className = 'meck-button meck-button--white meck-button--purple meck-button--small meck-button--phone-full mbb-acc__all';
         if (keyLabel) {
           const note = document.createElement('p');
           note.className = 'mbb-acc__note';
@@ -382,7 +382,7 @@
         const uid = (box.closest('.mbb-section') || {}).id || 'mbb-acc';
         bar.innerHTML = '<div class="mbb-acc__find"><label for="' + uid + '-find"></label>'
           + '<input type="search" id="' + uid + '-find" autocomplete="off" spellcheck="false"></div>'
-          + '<button type="button" class="meck-button meck-button--white meck-button--purple mbb-acc__all"><span class="mbb-acc__all-t"></span><span class="mbb-vh"></span></button>'
+          + '<button type="button" class="meck-button meck-button--white meck-button--purple meck-button--small meck-button--phone-full mbb-acc__all"><span class="mbb-acc__all-t"></span><span class="mbb-vh"></span></button>'
           + '<p class="mbb-acc__status mbb-vh" role="status" aria-live="polite"></p>';
         bar.querySelector('label').textContent = box.dataset.accFind || Drupal.t('Find a group or row');
         bar.querySelector('.mbb-acc__all .mbb-vh').textContent = ' ' + items;
