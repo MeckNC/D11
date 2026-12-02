@@ -24,6 +24,7 @@ groups:
       - meck_page_alert
       - meck_facility_cards
       - meck_historic_property_cards
+      - meck_heading
 
   - label: Sites with services (not parks or historic landmarks)
     sites: all
