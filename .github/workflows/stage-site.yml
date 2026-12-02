@@ -25,6 +25,10 @@
 #                    connection (the site token in Drupal state) from
 #                    "from_site" (default parks). The token is copied on
 #                    Stage and never printed.
+#   dam-token        Connect the site to Acquia DAM with the DAM API token
+#                    in the repository secret MEO_DAM_TOKEN (sent to Stage
+#                    over SSH stdin, never printed or put in a command).
+#                    fresh-install does this too when the secret is set.
 #   drush            "drush <command>" on the site (command input).
 # Every run prints its full output in the log and keeps it on Stage in
 # /mnt/files/mecklenburgmeo.stage/backups/runs/.
@@ -50,6 +54,7 @@ on:
           - landmarks
           - card-report
           - card-convert
+          - dam-token
           - dam-copy
           - drush
           - fresh-install
@@ -154,6 +159,7 @@ jobs:
             card-report)     CMD="drush php:script scripts/meck-card-container-report.php" ;;
             card-convert)    CMD="drush php:script scripts/meck-card-container-convert.php -- $OPTIONS && drush cr" ;;
             drush)           CMD="drush $COMMAND" ;;
+            dam-token)       CMD="echo 'DAM token: see the next step.'" ;;
             dam-copy)
               FROM="https://$FROM_SITE-mecklenburgmeostage.prod.acquia-sites.com"
               CMD="N=0; for k in acquia_dam_token acquia_dam_refresh_token acquia_dam_username; do V=\$(drush --uri=$FROM state:get \$k --format=string 2>/dev/null); if [ -n \"\$V\" ]; then drush state:set \$k \"\$V\" >/dev/null 2>&1 && N=\$((N+1)); fi; done; unset V; [ \$N -gt 0 ] || { echo 'No DAM connection on $FROM_SITE to copy.'; exit 1; }; drush cr >/dev/null; echo \"Copied the DAM connection from $FROM_SITE (\$N values).\"; drush php:eval 'echo \\Drupal::service(\"acquia_dam.authentication_service\")->isSiteAuthenticated() ? \"DAM: connected\" : \"DAM: NOT connected\", PHP_EOL;'" ;;
@@ -172,3 +178,19 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           exit "$STATUS"
+
+      - name: Connect DAM with the API token
+        if: ${{ inputs.task == 'dam-token' || inputs.task == 'fresh-install' }}
+        env:
+          DAM_TOKEN: ${{ secrets.MEO_DAM_TOKEN }}
+        run: |
+          set -euo pipefail
+          . scripts/meo-stage-lib.sh
+          if [ -z "$DAM_TOKEN" ]; then
+            if [ "$TASK" = "dam-token" ]; then
+              echo "::error::Add the repository secret MEO_DAM_TOKEN (the Acquia DAM API token) first."; exit 1
+            fi
+            echo "No MEO_DAM_TOKEN secret: DAM not connected (connect it with the dam-copy task or in the site)."; exit 0
+          fi
+          # The token goes over SSH stdin, so it is never in a command line or the log.
+          printf '%s' "$DAM_TOKEN" | ssh -o BatchMode=yes "$MEO_SSH" "cd $MEO_ROOT && export DRUSH_OPTIONS_URI=$(printf '%q' "$URI") && T=\$(cat) && drush state:set acquia_dam_token \"\$T\" >/dev/null && unset T && drush state:delete acquia_dam_refresh_token >/dev/null 2>&1; drush cr >/dev/null && drush php:eval 'echo \\Drupal::service(\"acquia_dam.authentication_service\")->isSiteAuthenticated() ? \"DAM: connected\" : \"DAM: NOT connected\", PHP_EOL;'" | tee -a "$GITHUB_STEP_SUMMARY"
