@@ -41,7 +41,8 @@ final class EligibleComponentsTest extends TestCase {
 
   public static function sectionRegions(): iterable {
     $cards = ['meck_icon_card', 'inline_block:icon_card', 'office_hours_card', 'weather', 'reusable_tile', 'custom_tile'];
-    $content = ['meck_hero', 'inline_block:discard_notice', 'tabs', 'feature'];
+    // Card components that are Meck content blocks go in any content region.
+    $content = ['meck_icon_card', 'inline_block:icon_card', 'meck_hero', 'inline_block:discard_notice', 'tabs', 'feature'];
     yield 'full width' => ['meck_full_width', 'column_one', $content];
     yield 'columns' => ['meck_two_column', 'column_two', $content];
     yield 'Datum grid' => ['datum_section:grid', 'column_one', $content];
@@ -50,7 +51,7 @@ final class EligibleComponentsTest extends TestCase {
       yield $layout_id . ' cards' => [$layout_id, 'row_two', $cards];
       yield $layout_id . ' footer' => [$layout_id, 'row_three', $content];
     }
-    yield 'non-Meck layout' => ['layout_onecol', 'content', [...$cards, ...$content, 'system_menu_block:main', 'county_header']];
+    yield 'non-Meck layout' => ['layout_onecol', 'content', array_keys(array_flip([...$cards, ...$content, 'system_menu_block:main', 'county_header']))];
   }
 
   public function testDefinitionDeclaresMeckKind(): void {

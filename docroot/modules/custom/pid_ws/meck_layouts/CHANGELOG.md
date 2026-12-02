@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.31
+
+- **Card components can go in any content section,** not only a Card container's card row (Mike: "let the components manage the number of cards that fit"). Icon card (Popular Services), CTA cards and other Meck card blocks set their own columns. A Card container's card row still takes only cards.
+
 ## 2.0.30
 
 - Fixed: **typing in the "Choose a block" filter did nothing.** Layout Builder+ does not load core's layout-builder.js, which holds the filter. `js/meck-layouts-block-filter.js` does the same: from two characters it shows only matching blocks and hides empty categories; clearing the box restores the list.

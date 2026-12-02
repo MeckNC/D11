@@ -40,7 +40,10 @@ final class EligibleComponents {
         || in_array($package, $content_categories, TRUE)
         || in_array($category, $content_categories, TRUE)
         || preg_match('/^(?:inline_block:|views_block:|views_exposed_filter_block:|(?:extra_)?field_block:|webform_block(?:$|:)|meck_page_title$)/', $id);
-      if ($chrome || ($cards_only ? !$card : ($card || !$content))) {
+      // 2.0.31: card components (Icon card, CTA cards, ...) lay out their own
+      // grid, so they may go in any content region, not only a Card
+      // container's card row. That row still takes only cards.
+      if ($chrome || ($cards_only ? !$card : !$content)) {
         unset($definitions[$id]);
       }
     }
