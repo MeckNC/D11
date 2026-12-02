@@ -1,9 +1,10 @@
 # Deploy D11 to MEO Stage (Acquia Cloud Next application "mecklenburgmeo").
 #
 # Run it from GitHub: Actions > "Deploy to MEO Stage" > Run workflow.
-# It pushes a branch or tag of this repository (default main) to the MEO
-# application's Git as "stage-release" (plus a dated tag), switches the Stage
-# environment to it, then runs only "drush updb", "drush cr" and "drush
+# It pushes a branch or tag of this repository (default main) to the branch
+# Stage runs in MEO's Git (MEO_STAGE_BRANCH, default stage-deploy; plus a
+# dated tag), which Acquia deploys by itself, waits until Stage runs it, then
+# runs only "drush updb", "drush cr" and "drush
 # meck-global:sync" (shared blocks and redirects from www) on every Stage
 # site (every domain on the environment), five at a time. With "Turn on
 # modules" ticked it also runs "drush en" on each site with that site's list
@@ -22,8 +23,6 @@
 # Set up once in GitHub (Settings > Secrets and variables > Actions); the
 # values stay there, never in this repository:
 #   Secrets
-#     MEO_ACQUIA_API_KEY, MEO_ACQUIA_API_SECRET: a Cloud Platform API token
-#       for an account that can deploy to MEO Stage.
 #     MEO_SSH_PRIVATE_KEY: the private half of an RSA key (no passphrase)
 #       whose public half is added in Acquia Cloud to an account that can push
 #       to MEO's Git and SSH into Stage. Use a key made only for this.
@@ -31,6 +30,8 @@
 #     MEO_KNOWN_HOSTS: known_hosts lines for us-east-1.vcs.acquia.io (Git) and
 #       the Stage environment's SSH host, with fingerprints confirmed by
 #       Acquia (keys were rotated on Nov. 26, 2026). Host-key checking stays on.
+# Everything on Stage runs over SSH (scripts/meo-stage-lib.sh): Acquia's
+# Cloud API tokens do not see MEO's codebase environments (Dec. 1, 2026).
 # Optional: Settings > Environments > "meo-stage" with required reviewers, so
 # each run waits for approval.
 #
@@ -114,9 +115,9 @@ permissions:
 
 env:
   MEO_GIT_URL: 'ssh://us-east-1.vcs.acquia.io/06a382e5-0607-4d86-b6d9-13154797b2e6'
-  # Alias, or the environment ID from the MEO_ENV_ID repository variable.
-  MEO_ENV: ${{ vars.MEO_ENV_ID || 'mecklenburgmeo.stage' }}
-  MEO_BRANCH: 'stage-release'
+  MEO_SSH: 'mecklenburgmeo.stage@mecklenburgmeostage.ssh.prod.acquia-sites.com'
+  # The branch Stage runs (Acquia: Environments > Stage > Current code version).
+  MEO_BRANCH: ${{ vars.MEO_STAGE_BRANCH || 'stage-deploy' }}
   PARALLEL: '5'
 
 jobs:
@@ -206,31 +207,22 @@ jobs:
           chmod 644 ~/.ssh/known_hosts
           printf 'Host *\n  StrictHostKeyChecking yes\n  IdentitiesOnly yes\n  IdentityFile ~/.ssh/id_rsa\n' > ~/.ssh/config
 
-      - name: Install and sign in to Acquia CLI
-        env:
-          ACLI_KEY: ${{ secrets.MEO_ACQUIA_API_KEY }}
-          ACLI_SECRET: ${{ secrets.MEO_ACQUIA_API_SECRET }}
+      - name: Reach Stage and MEO's Git
         run: |
           set -euo pipefail
-          curl -fsSL https://github.com/acquia/cli/releases/latest/download/acli.phar -o "$RUNNER_TEMP/acli"
-          chmod +x "$RUNNER_TEMP/acli"
-          sudo mv "$RUNNER_TEMP/acli" /usr/local/bin/acli
-          acli self:telemetry:disable --no-interaction
-          acli auth:login --no-interaction --key="$ACLI_KEY" --secret="$ACLI_SECRET"
-
-          # 1.1: the key must see the Stage environment before anything runs.
-          # MEO_ENV is the alias mecklenburgmeo.stage, or the environment ID
-          # from the repository variable MEO_ENV_ID when that is set.
-          if ! acli api:environments:find "$MEO_ENV" --no-interaction > "$RUNNER_TEMP/env.json" 2> "$RUNNER_TEMP/env.err"; then
-            echo "::error::This Acquia API key cannot see the Stage environment $MEO_ENV. Nothing was changed on Stage."
-            grep -v '^[[:space:]]*$' "$RUNNER_TEMP/env.err" | head -5 || true
-            echo "Applications this key can see (name / hosting ID / UUID):"
-            acli api:applications:list --no-interaction 2> /dev/null \
-              | jq -r '.[] | "  \(.name) / \(.hosting.id // "-") / \(.uuid)"' \
-              || echo "  (none, or the list failed)"
+          . scripts/meo-stage-lib.sh
+          if ! stage_sh "cd $MEO_ROOT && test -d docroot && echo ok" | grep -qx ok; then
+            echo "::error::Could not SSH into Stage as $MEO_SSH. Nothing was changed. MEO_KNOWN_HOSTS needs the host key line for ${MEO_SSH#*@}, and the deploy key must be on an Acquia account that can SSH into MEO Stage."
             exit 1
           fi
-          jq -r '"Stage environment: \(.label // .name) \(.id) (code: \(.vcs.path // "?"))"' "$RUNNER_TEMP/env.json"
+          git remote add meo "$MEO_GIT_URL"
+          PREV=$(meo_branch_sha "$MEO_BRANCH")
+          if [ -z "$PREV" ]; then
+            echo "::error::$MEO_BRANCH is not a branch in MEO's Git. Set the MEO_STAGE_BRANCH variable to the branch Stage runs. Nothing was changed."
+            exit 1
+          fi
+          echo "PREV=$PREV" >> "$GITHUB_ENV"
+          echo "SSH works; Stage runs $MEO_BRANCH ($PREV)."
 
       - name: Pick the D11 sites
         id: pick
@@ -238,9 +230,12 @@ jobs:
           SITES: ${{ inputs.sites }}
         run: |
           set -euo pipefail
+          . scripts/meo-stage-lib.sh
           if [ "$SITES" = "all" ]; then
-            acli api:environments:domain-list "$MEO_ENV" --no-interaction > "$RUNNER_TEMP/domains.json"
-            mapfile -t DOMAINS < <(jq -r '.[] | (.hostname // .name // empty)' "$RUNNER_TEMP/domains.json" | sort -u)
+            mapfile -t DOMAINS < <(stage_domains)
+            if [ "${#DOMAINS[@]}" -eq 0 ]; then
+              echo "::error::Could not list Stage's domains. Put the domains in Sites instead of all. Nothing was changed."; exit 1
+            fi
           else
             IFS=',' read -r -a DOMAINS <<< "$SITES"
           fi
@@ -263,20 +258,18 @@ jobs:
           if [ "${#DOMAINS[@]}" -eq 0 ]; then
             echo "No D11 sites to back up."; exit 0
           fi
+          . scripts/meo-stage-lib.sh
           NAME="pre-$(date -u +%Y%m%d-%H%M)"
-          FIRST="https://${DOMAINS[0]}"
-          # The backup folder, made by PHP on Stage (no shell there, only drush).
-          DIR=$(acli remote:drush "$MEO_ENV" -- --uri="$FIRST" php:eval \
-            '$d = sprintf("/mnt/files/%s.%s/backups/'"$NAME"'", getenv("AH_SITE_GROUP"), getenv("AH_SITE_ENVIRONMENT")); if (!is_dir($d)) { mkdir($d, 0770, TRUE); } echo "DIR=" . $d . PHP_EOL;' \
+          # The backup folder, next to secrets.settings.php, outside the web root.
+          # (/mnt/files/<group>.<env>: the SSH user, mecklenburgmeo.stage.)
+          DIR=$(stage_sh "d=$(stage_files)/backups/$NAME; mkdir -p \$d && chmod 770 \$d && echo DIR=\$d" \
             | sed -n 's/^DIR=//p' | tail -1)
           case "$DIR" in /mnt/files/*.*/backups/pre-*) ;; *) echo "Could not make the backup folder on Stage (got: $DIR). Nothing deployed."; exit 1 ;; esac
-          # What Stage runs now, kept with the dumps.
-          PREV=$(acli api:environments:find "$MEO_ENV" --no-interaction | jq -r '.vcs.path // empty')
-          acli remote:drush "$MEO_ENV" -- --uri="$FIRST" php:eval \
-            'file_put_contents("'"$DIR"'/code.txt", "'"${PREV:-unknown}"'" . PHP_EOL);' > /dev/null
+          # What Stage runs now (the commit of the branch), kept with the dumps.
+          stage_sh "echo '$MEO_BRANCH $PREV' > '$DIR/code.txt'"
           FAILED=0
           for d in "${DOMAINS[@]}"; do
-            if acli remote:drush "$MEO_ENV" -- --uri="https://$d" sql:dump --gzip --result-file="$DIR/$d.sql" > /dev/null; then
+            if stage_drush --uri="https://$d" sql:dump --gzip --result-file="$DIR/$d.sql" > /dev/null; then
               echo "backed up: $d"
             else
               echo "FAILED: $d"; FAILED=1
@@ -286,33 +279,24 @@ jobs:
             echo "A backup failed, so nothing was deployed. Rerun, or turn off 'backup' to deploy without one."; exit 1
           fi
           # Keep the 5 newest backups (pull request test runs deploy too).
-          acli remote:drush "$MEO_ENV" -- --uri="$FIRST" php:eval \
-            '$all = glob(dirname("'"$DIR"'") . "/pre-*", GLOB_ONLYDIR); rsort($all); foreach (array_slice($all, 5) as $old) { array_map("unlink", glob("$old/*")); rmdir($old); echo "removed old backup: " . basename($old) . PHP_EOL; }' || true
+          stage_sh "cd '$(dirname "$DIR")' && ls -1d pre-* | sort -r | tail -n +6 | while read -r old; do rm -rf -- \"\$old\" && echo \"removed old backup: \$old\"; done" || true
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           {
             echo "## Backup: \`$NAME\`"
-            echo "Stage ran \`${PREV:-unknown}\` before this deploy. ${#DOMAINS[@]} D11 site database(s) in \`$DIR\`."
-            echo "To undo this deploy: Actions > Roll back MEO Stage, backup \`$NAME\`, code \`${PREV:-the earlier branch or tag}\`."
+            echo "Stage ran \`$MEO_BRANCH\` at \`$PREV\` before this deploy. ${#DOMAINS[@]} D11 site database(s) in \`$DIR\`."
+            echo "To undo this deploy: Actions > Roll back MEO Stage, backup \`$NAME\`, code \`$PREV\`."
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Push to MEO as ${{ env.MEO_BRANCH }}
+      - name: Push to ${{ env.MEO_BRANCH }} and wait for Stage
         if: ${{ inputs.deploy_code }}
         run: |
           set -euo pipefail
+          . scripts/meo-stage-lib.sh
           SHA=$(git rev-parse HEAD)
-          echo "Deploying ${{ inputs.ref }} ($SHA)"
-          git remote add meo "$MEO_GIT_URL"
-          # The branch is a pointer to what Stage runs, so it is replaced.
-          git push --force meo "$SHA:refs/heads/$MEO_BRANCH"
-          git push meo "$SHA:refs/tags/stage-$(date -u +%Y%m%d-%H%M)-${SHA:0:9}"
-
-      - name: Switch Stage to ${{ env.MEO_BRANCH }}
-        if: ${{ inputs.deploy_code }}
-        run: |
-          set -euo pipefail
-          # Acquia deploys a push to the branch Stage already runs; switching
-          # again is harmless and covers the first run.
-          acli api:environments:code-switch "$MEO_ENV" "$MEO_BRANCH" --task-wait --no-interaction
+          echo "Deploying ${{ inputs.ref }} ($SHA); Stage ran $PREV."
+          # Keep what Stage ran as a tag: the push replaces the branch.
+          git push meo "$PREV:refs/tags/stage-before-$(date -u +%Y%m%d-%H%M)-${PREV:0:9}" || true
+          meo_push_and_wait "$SHA" "$MEO_BRANCH" stage
 
       - name: updb, modules and cr on Stage sites
         id: sites
@@ -321,6 +305,7 @@ jobs:
           ENABLE_MODULES: ${{ inputs.enable_modules }}
         run: |
           set -euo pipefail
+          . scripts/meo-stage-lib.sh
           # The D11 sites picked before the backup (step "Pick the D11 sites").
           mapfile -t DOMAINS < "$RUNNER_TEMP/d11-domains.txt"
           if [ -s "$RUNNER_TEMP/skipped.txt" ]; then
@@ -347,14 +332,14 @@ jobs:
                 echo "FAILED (module list): $uri"; echo "$uri" >> "$FAILED"; return
               fi
             fi
-            if acli remote:drush "$MEO_ENV" -- --uri="$uri" updb -y \
+            if stage_drush --uri="$uri" updb -y \
               && { [ -z "$mods" ] || { echo "modules for $uri: $mods"; \
-                   acli remote:drush "$MEO_ENV" -- --uri="$uri" en -y $mods; }; } \
-              && acli remote:drush "$MEO_ENV" -- --uri="$uri" cr; then
+                   stage_drush --uri="$uri" en -y $mods; }; } \
+              && stage_drush --uri="$uri" cr; then
               # Global content from www (shared blocks, redirects). Never
               # fails the deploy: a site without the module, or www not
               # answering, keeps what it had.
-              acli remote:drush "$MEO_ENV" -- --uri="$uri" meck-global:sync \
+              stage_drush --uri="$uri" meck-global:sync \
                 || echo "global content sync skipped: $uri"
               echo "ok: $uri"
             else
@@ -388,9 +373,9 @@ jobs:
         run: |
           set -euo pipefail
           python3 -c 'import yaml' 2>/dev/null || pip install --user pyyaml
+          . scripts/meo-stage-lib.sh
           if [ "$SITES" = "all" ]; then
-            acli api:environments:domain-list "$MEO_ENV" --no-interaction > "$RUNNER_TEMP/domains.json"
-            mapfile -t DOMAINS < <(jq -r '.[] | (.hostname // .name // empty)' "$RUNNER_TEMP/domains.json" | sort -u)
+            mapfile -t DOMAINS < <(stage_domains)
           else
             IFS=',' read -r -a DOMAINS <<< "$SITES"
           fi
@@ -404,7 +389,7 @@ jobs:
           ARGS=()
           if [ "$MODE" = "apply" ]; then ARGS+=(--apply); fi
           echo "== https://$PARKS ($MODE)"
-          acli remote:drush "$MEO_ENV" -- --uri="https://$PARKS" php:script --script-path=../scripts:scripts meck-park-import -- "${ARGS[@]}" | tee "$RUNNER_TEMP/parks.txt"
+          stage_drush --uri="https://$PARKS" php:script --script-path=../scripts:scripts meck-park-import -- "${ARGS[@]}" | tee "$RUNNER_TEMP/parks.txt"
           {
             echo "## Park import on $PARKS ($MODE)"
             echo '```'
@@ -412,8 +397,6 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Sign out and remove the key
+      - name: Remove the key
         if: always()
-        run: |
-          acli auth:logout --no-interaction || true
-          rm -f ~/.ssh/id_rsa
+        run: rm -f ~/.ssh/id_rsa
