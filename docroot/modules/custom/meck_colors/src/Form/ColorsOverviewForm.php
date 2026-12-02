@@ -215,6 +215,7 @@ class ColorsOverviewForm extends FormBase {
       '#header' => [
         $this->t('Left'),
         $this->t('Right'),
+        $this->t('Mobile'),
         $this->t('Name'),
         $this->t('Solid color'),
         $this->t('White text contrast'),
@@ -231,10 +232,11 @@ class ColorsOverviewForm extends FormBase {
       $section['table'][$id] = [
         'left' => ['#markup' => $chip($left, 'left')],
         'right' => ['#markup' => $chip(Gradients::mirror($left), 'right')],
+        'mobile' => ['#markup' => $g->getCssMobile() !== '' ? $chip($g->getCssMobile(), 'mobile') : $this->t('None')],
         'name' => ['#markup' => Markup::create('<strong>' . Html::escape((string) $g->label()) . '</strong><br><code>' . Html::escape($id) . '</code>' . ($g->getNote() ? '<br><small>' . Html::escape($g->getNote()) . '</small>' : ''))],
         'solid' => ['#markup' => Markup::create('<span class="mcp__chip mcp__chip--mini" style="background-color:' . $solid . '" aria-hidden="true"></span> <code>' . $solid . '</code>')],
         'contrast' => ['#markup' => Markup::create(ColorMath::formatRatio($ratio) . ' <span class="meck-colors-admin__level">' . ColorMath::level($ratio) . '</span>')],
-        'tokens' => ['#markup' => Markup::create('<code>' . Gradients::token($id, 'left') . '</code><br><code>' . Gradients::token($id, 'right') . '</code><br><code>' . Gradients::token($id, 'solid') . '</code>')],
+        'tokens' => ['#markup' => Markup::create('<code>' . Gradients::token($id, 'left') . '</code><br><code>' . Gradients::token($id, 'right') . '</code><br><code>' . Gradients::token($id, 'solid') . '</code>' . ($g->getCssMobile() !== '' ? '<br><code>' . Gradients::token($id, 'mobile') . '</code>' : ''))],
         'status' => ['#markup' => $g->isHidden() ? $this->t('Hidden') : $this->t('Visible')],
       ];
     }

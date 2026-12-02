@@ -3,7 +3,8 @@ status: true
 dependencies: {  }
 id: dark_teal
 label: 'Dark Teal'
-css: 'linear-gradient(83.88deg,#1F4751 17.22%,rgba(31,71,81,.75) 41.93%,rgba(31,71,81,0) 71.49%), linear-gradient(129deg,#143036 39.75%,rgba(20,48,54,0) 55.15%)'
+css: 'linear-gradient(84deg,#1F4751 17.22%,rgba(31,71,81,.75) 41.93%,rgba(31,71,81,0) 71.49%), linear-gradient(129deg,#143036 39.75%,rgba(20,48,54,0) 55.15%)'
+css_mobile: 'linear-gradient(252deg,rgba(31,71,81,0) 43.83%,#1F4751 91.41%)'
 weight: 3
 hidden: false
-note: 'Figma "Final Meck Design Files", Hero and Page Titles (node 15:1265), left side. The right side is mirrored in code.'
+note: 'Approved Hero gradients (Dec. 2, 2026): desktop (left side; the right side is mirrored in code) and mobile.'

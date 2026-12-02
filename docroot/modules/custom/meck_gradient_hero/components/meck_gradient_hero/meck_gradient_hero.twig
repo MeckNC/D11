@@ -3,7 +3,7 @@
 {% set side = side == 'right' ? 'right' : 'left' %}
 {% if gradient_style is not defined %}
   {% set token = 'var(--meck-gradient-' ~ gradient|clean_class %}
-  {% set gradient_style = '--meck-gradient-hero-bg: ' ~ token ~ '-' ~ side ~ '); --meck-gradient-hero-solid: ' ~ token ~ '-solid);' %}
+  {% set gradient_style = '--meck-gradient-hero-bg: ' ~ token ~ '-' ~ side ~ '); --meck-gradient-hero-solid: ' ~ token ~ '-solid); --meck-gradient-hero-mobile: ' ~ token ~ (side == 'right' ? '-mobile-right' : '-mobile') ~ ');' %}
 {% endif %}
 {% set classes = [
   'meck-gradient-hero',
@@ -12,7 +12,7 @@
   'meck-gradient-hero--' ~ gradient|clean_class,
 ] %}
 {# Use the hero’s own section attributes to omit core’s data-component-id. #}
-<section class="{{ classes|join(' ') }}"{% if gradient_style matches '/^--meck-gradient-hero-bg: var\\(--meck-gradient-[a-z0-9_-]+-(left|right)\\); --meck-gradient-hero-solid: var\\(--meck-gradient-[a-z0-9_-]+-solid\\);$/D' %} style="{{ gradient_style }}"{% endif %} aria-labelledby="{{ heading_id }}">
+<section class="{{ classes|join(' ') }}"{% if gradient_style matches '/^--meck-gradient-hero-bg: var\\(--meck-gradient-[a-z0-9_-]+-(left|right)\\); --meck-gradient-hero-solid: var\\(--meck-gradient-[a-z0-9_-]+-solid\\);( --meck-gradient-hero-mobile: var\\(--meck-gradient-[a-z0-9_-]+-mobile(-right)?\\);)?$/D' %} style="{{ gradient_style }}"{% endif %} aria-labelledby="{{ heading_id }}">
   {% if image_src %}
     <div class="meck-gradient-hero__media meck-gradient-fade">
       <img class="meck-gradient-hero__image" src="{{ image_src }}"{% if image_srcset %} srcset="{{ image_srcset }}" sizes="100vw"{% endif %}{% if image_width %} width="{{ image_width }}"{% endif %}{% if image_height %} height="{{ image_height }}"{% endif %} alt="{{ image_alt }}" decoding="async">

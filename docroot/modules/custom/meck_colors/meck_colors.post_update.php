@@ -62,3 +62,28 @@ function meck_colors_post_update_gradients_1_1_4(): string {
   \Drupal::service('meck_colors.palette')->invalidate();
   return $added ? (string) t('Added gradients: @list.', ['@list' => implode(', ', $added)]) : (string) t('The gradients were already there.');
 }
+
+/**
+ * The approved Hero gradients (1.1.5): desktop values and phone gradients.
+ *
+ * Sets css and css_mobile of the six gradients to the approved values in
+ * config/install (Dec. 2, 2026). A gradient that does not exist is added.
+ */
+function meck_colors_post_update_gradients_1_1_5(): string {
+  $storage = new FileStorage(\Drupal::service('extension.list.module')->getPath('meck_colors') . '/config/install');
+  $done = [];
+  foreach ($storage->listAll('meck_colors.gradient.') as $name) {
+    $data = $storage->read($name);
+    if (!is_array($data)) {
+      continue;
+    }
+    $gradient = MeckGradient::load($data['id']) ?? MeckGradient::create($data);
+    $gradient->set('css', $data['css']);
+    $gradient->set('css_mobile', $data['css_mobile'] ?? '');
+    $gradient->set('note', $data['note'] ?? '');
+    $gradient->save();
+    $done[] = $data['label'];
+  }
+  \Drupal::service('meck_colors.palette')->invalidate();
+  return (string) t('Approved desktop and mobile gradients set: @list.', ['@list' => implode(', ', $done)]);
+}

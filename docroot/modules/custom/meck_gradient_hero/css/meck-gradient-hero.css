@@ -21,7 +21,7 @@
   --meck-gradient-fade-to: 45%;
   position: absolute;
   inset: 0;
-  background: var(--meck-gradient-fade-up);
+  background: var(--meck-gradient-hero-mobile, var(--meck-gradient-fade-up));
   content: "";
   pointer-events: none;
 }

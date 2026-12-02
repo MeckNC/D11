@@ -61,7 +61,7 @@ final class GradientHeroGradients {
    * "var(--meck-gradient-dark-blue-left)".
    *
    * @param string $part
-   *   "left", "right" or "solid".
+   *   "left", "right", "solid", "mobile" or "mobile-right".
    */
   public static function token(string $id, string $part): string {
     return 'var(--meck-gradient-' . str_replace('_', '-', $id) . '-' . $part . ')';
@@ -73,7 +73,9 @@ final class GradientHeroGradients {
    * @return array
    *   ['id' => string, 'style' => string]: the inline style points
    *   --meck-gradient-hero-bg at the side's meck_colors gradient token and
-   *   --meck-gradient-hero-solid at its -solid token.
+   *   --meck-gradient-hero-solid at its -solid token and (1.4.0)
+   *   --meck-gradient-hero-mobile at its phone gradient (-mobile, or
+   *   -mobile-right on the right side).
    */
   public static function resolve(string $id, string $side, BubbleableMetadata $metadata): array {
     $metadata->addCacheTags(['config:meck_gradient_list']);
@@ -81,7 +83,7 @@ final class GradientHeroGradients {
     $side = static::side($side);
     return [
       'id' => $id,
-      'style' => '--meck-gradient-hero-bg: ' . static::token($id, $side) . '; --meck-gradient-hero-solid: ' . static::token($id, 'solid') . ';',
+      'style' => '--meck-gradient-hero-bg: ' . static::token($id, $side) . '; --meck-gradient-hero-solid: ' . static::token($id, 'solid') . '; --meck-gradient-hero-mobile: ' . static::token($id, $side === 'right' ? 'mobile-right' : 'mobile') . ';',
     ];
   }
 

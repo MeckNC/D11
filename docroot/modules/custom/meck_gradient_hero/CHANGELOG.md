@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0 – Dec. 2, 2026
+
+- The approved Hero gradients (meck_colors 1.1.5). On phones the photo gets
+  the chosen color's approved mobile gradient
+  (`--meck-gradient-{id}-mobile`, mirrored on the right side) instead of
+  the light shade; desktop uses the approved desktop values. Needs
+  meck_colors 1.1.5 and its database update.
+
 ## 1.3.0 – Dec. 2, 2026
 
 - An optional second button (Second button URL and label), beside the

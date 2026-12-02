@@ -35,6 +35,7 @@ use Drupal\Core\Config\Entity\ConfigEntityBase;
  *     "id",
  *     "label",
  *     "css",
+ *     "css_mobile",
  *     "weight",
  *     "hidden",
  *     "note",
@@ -65,6 +66,13 @@ class MeckGradient extends ConfigEntityBase implements MeckGradientInterface {
   protected $css = '';
 
   /**
+   * The phone CSS background value (1.1.5), laid over the photo.
+   *
+   * @var string
+   */
+  protected $css_mobile = '';
+
+  /**
    * Sort weight.
    *
    * @var int
@@ -90,6 +98,13 @@ class MeckGradient extends ConfigEntityBase implements MeckGradientInterface {
    */
   public function getCss(): string {
     return trim((string) $this->css);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getCssMobile(): string {
+    return trim((string) $this->css_mobile);
   }
 
   /**
