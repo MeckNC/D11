@@ -51,6 +51,17 @@ final class EditorHooks {
     }
   }
 
+  /**
+   * Leaves Card container out of "Add section" (2.0.31).
+   *
+   * Card components set their own columns and go in any section, so new
+   * pages do not need it. Sections that already use it keep working.
+   */
+  #[Hook('plugin_filter_layout__layout_builder_alter')]
+  public function filterLayouts(array &$definitions, array $extra): void {
+    unset($definitions['meck_card_container']);
+  }
+
   #[Hook('plugin_filter_block__layout_builder_alter')]
   public function filterBlocks(array &$definitions, array $extra): void {
     $storage = $extra['section_storage'] ?? NULL;
