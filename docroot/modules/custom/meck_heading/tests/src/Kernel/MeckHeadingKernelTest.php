@@ -7,7 +7,7 @@ namespace Drupal\Tests\meck_heading\Kernel;
 use Drupal\KernelTests\KernelTestBase;
 
 /**
- * The Meck Heading block prints the county heading markup.
+ * The Meck Heading block prints the county heading design.
  *
  * @group meck_heading
  */
@@ -19,6 +19,14 @@ class MeckHeadingKernelTest extends KernelTestBase {
   protected static $modules = ['system', 'user', 'block', 'meck_colors', 'meck_component_base', 'meck_heading'];
 
   /**
+   * {@inheritdoc}
+   */
+  protected function setUp(): void {
+    parent::setUp();
+    $this->installConfig(['meck_colors']);
+  }
+
+  /**
    * Renders the block with these settings.
    */
   protected function heading(array $config): string {
@@ -28,25 +36,33 @@ class MeckHeadingKernelTest extends KernelTestBase {
   }
 
   /**
-   * Level, classes, accent, look-like, centering and anchor.
+   * Level, look, accent bar from the palette, centering and anchor.
    */
   public function testMarkup(): void {
-    $html = $this->heading(['heading' => 'Preservation Resources', 'heading_level' => '2']);
-    $this->assertMatchesRegularExpression('~^<h2 class="[^"]*meck-heading[^"]*meckco-heading-2[^"]*">Preservation Resources</h2>~', trim($html));
+    // Defaults: H2 with the county's orange bar, as a palette token.
+    $html = $this->heading(['heading' => 'Preservation Resources']);
+    $this->assertStringContainsString('<h2', $html);
+    $this->assertStringContainsString('meck-heading meck-heading--h2 meck-heading--bar', $html);
+    $this->assertStringContainsString('--meck-heading-bar: var(--meck-', $html);
+    $this->assertStringContainsString('>Preservation Resources</h2>', $html);
 
-    $html = $this->heading(['heading' => 'Tours', 'heading_level' => '3', 'heading_highlight' => 'county_2020/teal', 'heading_center' => TRUE, 'anchor' => 'tours']);
+    // Another picker color, centered, with an anchor.
+    $html = $this->heading(['heading' => 'Tours', 'heading_level' => '3', 'accent' => 'county_2027/teal', 'heading_center' => TRUE, 'anchor' => 'tours']);
     $this->assertStringContainsString('<h3', $html);
-    $this->assertStringContainsString('meckco-highlight', $html);
-    // A theme color gets the theme's own accent class, as on the county site.
-    $this->assertStringContainsString('primary-color-teal', $html);
-    $this->assertStringContainsString('meckco-heading-text-align--center', $html);
+    $this->assertStringContainsString('meck-heading--center', $html);
+    $this->assertStringContainsString('--meck-heading-bar: var(--meck-county-2027-teal)', $html);
     $this->assertStringContainsString('id="tours"', $html);
 
-    // Looks like an H2, stays an H4 in the outline.
-    $html = $this->heading(['heading' => 'Small', 'heading_level' => '4', 'heading_display' => '2']);
+    // No accent bar; looks like an H2, stays an H4.
+    $html = $this->heading(['heading' => 'Small', 'heading_level' => '4', 'heading_display' => '2', 'accent' => '']);
     $this->assertStringContainsString('<h4', $html);
-    $this->assertStringContainsString('meckco-heading-2', $html);
-    $this->assertStringNotContainsString('meckco-heading-4', $html);
+    $this->assertStringContainsString('meck-heading--h2', $html);
+    $this->assertStringNotContainsString('meck-heading--bar', $html);
+    $this->assertStringNotContainsString('style=', $html);
+
+    // A value that is not a palette ref is never printed.
+    $html = $this->heading(['heading' => 'X', 'accent' => 'red; background:url(x)']);
+    $this->assertStringNotContainsString('url(x)', $html);
 
     // No text, no heading.
     $this->assertSame('', $this->heading(['heading' => '']));
