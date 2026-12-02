@@ -26,16 +26,25 @@
       {% if summary %}
         <p class="meck-gradient-hero__summary">{{ summary|nl2br }}</p>
       {% endif %}
+      {% set buttons = [] %}
       {% if button_label is defined and button_label is not same as('') and button_url %}
-        {% set action_label %}{{ button_label }}{% if button_external %}<span class="visually-hidden meck-ext-label"> {{ '(opens external site)'|t }}</span>{% endif %}{% endset %}
+        {% set buttons = buttons|merge([{label: button_label, url: button_url, external: button_external|default(false)}]) %}
+      {% endif %}
+      {% if button2_label is defined and button2_label is not same as('') and button2_url %}
+        {% set buttons = buttons|merge([{label: button2_label, url: button2_url, external: button2_external|default(false)}]) %}
+      {% endif %}
+      {% if buttons %}
         <div class="meck-gradient-hero__actions">
-          {% include 'meck_buttons:meck_button' with {
-            label: action_label,
-            url: button_url,
-            style: 'white',
-            tone: 'blue',
-            attributes: create_attribute({'class': ['meck-gradient-hero__button']}),
-          } only %}
+          {% for b in buttons %}
+            {% set action_label %}{{ b.label }}{% if b.external %}<span class="visually-hidden meck-ext-label"> {{ '(opens external site)'|t }}</span>{% endif %}{% endset %}
+            {% include 'meck_buttons:meck_button' with {
+              label: action_label,
+              url: b.url,
+              style: 'white',
+              tone: 'blue',
+              attributes: create_attribute({'class': ['meck-gradient-hero__button']}),
+            } only %}
+          {% endfor %}
         </div>
       {% endif %}
     </div>

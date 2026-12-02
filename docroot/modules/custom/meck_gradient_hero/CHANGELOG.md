@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 – Dec. 2, 2026
+
+- An optional second button (Second button URL and label), beside the
+  first in the same white Meck Button style. On phones the buttons stack
+  full width. Blocks saved before 1.3.0 keep one button.
+
 ## 1.2.1 – Dec. 1, 2026
 
 - Depends on meck_component_base and is listed as self-contained there: it

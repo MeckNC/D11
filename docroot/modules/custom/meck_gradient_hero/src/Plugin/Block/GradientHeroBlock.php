@@ -20,7 +20,7 @@ use Drupal\media\MediaInterface;
 use Drupal\node\NodeInterface;
 
 /**
- * Gradient Hero: photo, gradient text block with the page h1, a button.
+ * Gradient Hero: photo, gradient text block with a heading and up to two buttons.
  *
  * Block settings only (no entity fields). The image is a media item picked
  * with the shared Meck picker (meck_component_base "meck_media_picker":
@@ -48,6 +48,9 @@ class GradientHeroBlock extends BlockBase {
       'summary' => '',
       'button_uri' => '',
       'button_label' => '',
+      // 1.3.0: an optional second button, beside the first.
+      'button2_uri' => '',
+      'button2_label' => '',
       // 1.1.0: a meck_colors gradient id and the side the text sits on.
       // Blocks saved by 1.0.0 have neither and render as Dark Blue, left.
       'gradient' => GradientHeroGradients::DEFAULT,
@@ -153,6 +156,16 @@ class GradientHeroBlock extends BlockBase {
       '#default_value' => $this->configuration['button_label'],
       '#maxlength' => 128,
     ];
+    $form['button2_url'] = [
+      '#title' => $this->t('Second button URL'),
+      '#description' => $this->t('Optional. A second button beside the first, the same way. Leave empty for one button.'),
+      '#default_value' => static::displayableUri((string) ($this->configuration['button2_uri'] ?? '')),
+    ] + array_diff_key($form['button_url'], array_flip(['#title', '#description', '#default_value']));
+    $form['button2_label'] = [
+      '#title' => $this->t('Second button label'),
+      '#description' => $this->t('Required when there is a second button URL.'),
+      '#default_value' => $this->configuration['button2_label'] ?? '',
+    ] + array_diff_key($form['button_label'], array_flip(['#title', '#description', '#default_value']));
     return $form;
   }
 
@@ -222,6 +235,9 @@ class GradientHeroBlock extends BlockBase {
     if (trim((string) $form_state->getValue('button_url')) !== '' && trim((string) $form_state->getValue('button_label')) === '') {
       $form_state->setErrorByName('button_label', $this->t('Enter a button label, or clear the button URL.'));
     }
+    if (trim((string) $form_state->getValue('button2_url')) !== '' && trim((string) $form_state->getValue('button2_label')) === '') {
+      $form_state->setErrorByName('button2_label', $this->t('Enter a second button label, or clear the second button URL.'));
+    }
     $media_id = static::submittedMediaId($form_state->getValue('image'));
     if ($media_id !== '') {
       $media = GradientHeroMedia::loadMedia($media_id);
@@ -244,6 +260,9 @@ class GradientHeroBlock extends BlockBase {
     $uri = trim((string) $form_state->getValue('button_url'));
     $this->configuration['button_uri'] = $uri;
     $this->configuration['button_label'] = $uri === '' ? '' : trim((string) $form_state->getValue('button_label'));
+    $uri2 = trim((string) $form_state->getValue('button2_url'));
+    $this->configuration['button2_uri'] = $uri2;
+    $this->configuration['button2_label'] = $uri2 === '' ? '' : trim((string) $form_state->getValue('button2_label'));
     $this->configuration['gradient'] = GradientHeroGradients::id((string) $form_state->getValue('gradient'));
     $this->configuration['gradient_side'] = GradientHeroGradients::side((string) $form_state->getValue('gradient_side'));
   }
@@ -269,6 +288,7 @@ class GradientHeroBlock extends BlockBase {
       '#summary' => (string) $this->configuration['summary'],
       '#image' => $image,
       '#button' => $this->buildButton($metadata),
+      '#button2' => $this->buildButton($metadata, '2'),
       '#gradient' => $gradient['id'],
       '#side' => $side,
       '#gradient_style' => $gradient['style'],
@@ -290,10 +310,12 @@ class GradientHeroBlock extends BlockBase {
 
   /**
    * The button data, or NULL for no button.
+   *
+   * $which is '' for the first button and '2' for the second.
    */
-  protected function buildButton(BubbleableMetadata $metadata): ?array {
-    $uri = trim((string) $this->configuration['button_uri']);
-    $label = trim((string) $this->configuration['button_label']);
+  protected function buildButton(BubbleableMetadata $metadata, string $which = ''): ?array {
+    $uri = trim((string) ($this->configuration['button' . $which . '_uri'] ?? ''));
+    $label = trim((string) ($this->configuration['button' . $which . '_label'] ?? ''));
     if ($uri === '' || $label === '') {
       return NULL;
     }

@@ -71,6 +71,20 @@ props:
       type: boolean
       title: Button opens an external site
       examples: [false]
+    button2_url:
+      type: string
+      format: uri-reference
+      x-allowed-schemes: [http, https, mailto, tel]
+      title: Second button URL
+      examples: ['/contact']
+    button2_label:
+      type: string
+      title: Second button label
+      examples: ['Contact us']
+    button2_external:
+      type: boolean
+      title: Second button opens an external site
+      examples: [false]
     gradient:
       type: string
       title: Meck gradient ID
