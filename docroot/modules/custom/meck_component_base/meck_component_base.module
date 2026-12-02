@@ -261,6 +261,56 @@ function meck_component_base_plugin_filter_block__layout_builder_alter(array &$d
       unset($definitions[$id]);
     }
   }
+  meck_component_base_hide_aq_blocks($definitions);
+}
+
+/**
+ * Implements hook_plugin_filter_TYPE__CONSUMER_alter() for Block layout.
+ */
+function meck_component_base_plugin_filter_block__block_ui_alter(array &$definitions, array $extra): void {
+  meck_component_base_hide_aq_blocks($definitions);
+}
+
+/**
+ * Whether this is the Air Quality site (site key airquality or aq).
+ *
+ * $settings['meck_aq_widgets_everywhere'] = TRUE counts every site (testing).
+ */
+function meck_component_base_is_aq_site(): bool {
+  if (\Drupal\Core\Site\Settings::get('meck_aq_widgets_everywhere', FALSE)) {
+    return TRUE;
+  }
+  $host = strtolower(\Drupal::request()->getHost());
+  if (function_exists('meck_meo_site_key')) {
+    $key = meck_meo_site_key($host);
+  }
+  else {
+    $key = explode('.', $host)[0];
+    if (str_ends_with($host, '.acquia-sites.com') && str_contains($key, '-')) {
+      $key = substr($key, 0, strrpos($key, '-'));
+    }
+  }
+  return in_array($key, ['airquality', 'aq'], TRUE);
+}
+
+/**
+ * Leaves every "AQ Widgets" block out of a chooser unless on the AQ site.
+ *
+ * By category and provider, so blocks from meck_air_quality are hidden as
+ * well as meck_aq_data_widgets'. Placed blocks keep rendering.
+ */
+function meck_component_base_hide_aq_blocks(array &$definitions): void {
+  if (meck_component_base_is_aq_site()) {
+    return;
+  }
+  foreach ($definitions as $id => $definition) {
+    $category = $definition['category'] ?? '';
+    $category = $category instanceof TranslatableMarkup ? $category->getUntranslatedString() : (string) $category;
+    if (strcasecmp(trim($category), 'AQ Widgets') === 0
+      || in_array($definition['provider'] ?? '', ['meck_aq_data_widgets', 'meck_air_quality'], TRUE)) {
+      unset($definitions[$id]);
+    }
+  }
 }
 
 /**
