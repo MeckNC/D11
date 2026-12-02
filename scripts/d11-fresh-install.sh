@@ -54,10 +54,14 @@ drush theme:enable -y "$THEMES" && drush config:set system.theme admin gin -y ||
 # so Drush fails while printing it. Drupal installs a list of modules as one
 # batch, so that error used to leave every module after it on without its
 # tables (Stage, Dec. 2026: dblog's watchdog, menu_link_content_data).
+# path_redirect_import needs migrate_tools, so it waits too (otherwise Drupal
+# pulls migrate_tools back into the first batch).
 CONTRIB_LAST=""
-case " $CONTRIB " in *" migrate_tools "*) CONTRIB=$(echo " $CONTRIB " | sed 's/ migrate_tools / /'); CONTRIB_LAST=migrate_tools ;; esac
+for m in migrate_tools path_redirect_import; do
+  case " $CONTRIB " in *" $m "*) CONTRIB=$(echo " $CONTRIB " | sed "s/ $m / /"); CONTRIB_LAST="$CONTRIB_LAST $m" ;; esac
+done
 drush pm:enable -y $CONTRIB || exit 8
-[ -z "$CONTRIB_LAST" ] || drush pm:enable -y $CONTRIB_LAST || echo "pm:enable $CONTRIB_LAST printed an error (its configure link); it is installed"
+[ -z "$CONTRIB_LAST" ] || drush pm:enable -y $CONTRIB_LAST || echo "pm:enable$CONTRIB_LAST printed an error (migrate_tools' configure link); the repair below fills any missing tables"
 # A pm:enable error can stop partway and leave a module on without its tables
 # (Stage, Dec. 2026: dblog on, no watchdog table, so the config import failed
 # when it logged). Create the missing tables of every module that is on.
