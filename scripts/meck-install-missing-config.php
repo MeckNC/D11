@@ -70,12 +70,15 @@ if (!$wanted) {
 }
 
 // Dependency order within what is missing.
+// An item is added only after everything it depends on (a PHP array keeps
+// the order keys are first set in, so nothing is set before its turn).
 $ordered = [];
-$visit = static function (string $name) use (&$visit, &$ordered, $wanted): void {
-  if (isset($ordered[$name]) || !isset($wanted[$name])) {
+$seen = [];
+$visit = static function (string $name) use (&$visit, &$ordered, &$seen, $wanted): void {
+  if (isset($seen[$name]) || !isset($wanted[$name])) {
     return;
   }
-  $ordered[$name] = NULL;
+  $seen[$name] = TRUE;
   foreach ($wanted[$name]['dependencies']['config'] ?? [] as $dep) {
     $visit($dep);
   }
