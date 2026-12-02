@@ -37,7 +37,8 @@ permissions:
 
 env:
   MEO_GIT_URL: 'ssh://us-east-1.vcs.acquia.io/06a382e5-0607-4d86-b6d9-13154797b2e6'
-  MEO_ENV: 'mecklenburgmeo.stage'
+  # Alias, or the environment ID from the MEO_ENV_ID repository variable.
+  MEO_ENV: ${{ vars.MEO_ENV_ID || 'mecklenburgmeo.stage' }}
   MEO_BRANCH: 'stage-release'
 
 jobs:
@@ -95,6 +96,20 @@ jobs:
           sudo mv "$RUNNER_TEMP/acli" /usr/local/bin/acli
           acli self:telemetry:disable --no-interaction
           acli auth:login --no-interaction --key="$ACLI_KEY" --secret="$ACLI_SECRET"
+
+          # 1.1: the key must see the Stage environment before anything runs.
+          # MEO_ENV is the alias mecklenburgmeo.stage, or the environment ID
+          # from the repository variable MEO_ENV_ID when that is set.
+          if ! acli api:environments:find "$MEO_ENV" --no-interaction > "$RUNNER_TEMP/env.json" 2> "$RUNNER_TEMP/env.err"; then
+            echo "::error::This Acquia API key cannot see the Stage environment $MEO_ENV. Nothing was changed on Stage."
+            grep -v '^[[:space:]]*$' "$RUNNER_TEMP/env.err" | head -5 || true
+            echo "Applications this key can see (name / hosting ID / UUID):"
+            acli api:applications:list --no-interaction 2> /dev/null \
+              | jq -r '.[] | "  \(.name) / \(.hosting.id // "-") / \(.uuid)"' \
+              || echo "  (none, or the list failed)"
+            exit 1
+          fi
+          jq -r '"Stage environment: \(.label // .name) \(.id) (code: \(.vcs.path // "?"))"' "$RUNNER_TEMP/env.json"
 
       - name: Find the backup on Stage
         env:
