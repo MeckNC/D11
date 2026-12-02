@@ -16,7 +16,8 @@
  *               https://hl.mecknc.gov (same Datum JSON:API and markup).
  *   --types=    Which live types become which local types, as live:local
  *               pairs (default page, service, global, facility and news to
- *               their Meck types), for example facility:meck_historic_property.
+ *               their Meck types; facility only when the source is www), for
+ *               example facility:meck_historic_property.
  *   --path-prefix=  Give the built nodes new addresses: the prefix plus the
  *               last part of the live address (for example /historic-properties
  *               turns /facility/potts-barber-shop into
@@ -130,6 +131,13 @@ $types = $type_map ?: [
   'facility' => 'meck_facility',
   'news' => 'meck_news',
 ];
+// Facilities are created only on www (docs/search-and-content-plan.md). A
+// department site's "facility" pages are something else (hl's landmarks are
+// Meck Historic Property pages, made with --types), so the default leaves
+// them out off www (Dec. 2026: they had become 147 Meck Facility pages).
+if (!$type_map && !preg_match('~^https://(www\.)?mecknc\.gov/?$~i', $source)) {
+  unset($types['facility']);
+}
 // The local address of a built page (the live one unless --path-prefix).
 // Filled once the live items are known (see "Local addresses" below).
 $path_map = [];
