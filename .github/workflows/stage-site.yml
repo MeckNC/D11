@@ -1,0 +1,159 @@
+# Work on one MEO Stage site: build it as a D11 site, copy its content from
+# the live site, or run one Drush command, over SSH (scripts/meo-stage-lib.sh),
+# with the same deploy key, pinned host keys and queue ("meo-stage") as
+# "Deploy to MEO Stage". Only Stage: the SSH address is Stage's, and the site
+# must be one of Stage's own addresses.
+#
+# Run it from GitHub: Actions > "Stage site" > Run workflow, or
+#   gh workflow run stage-site.yml -f site=hlc -f task=sync-dry -f source=https://hl.mecknc.gov
+#
+# Tasks (one per run):
+#   fresh-install    scripts/d11-fresh-install.sh. REPLACES the site's
+#                    database: type the site name again in "confirm".
+#   terms            County's shared terms (scripts/meck-www-terms.php).
+#   historic-config  Meck Historic Property type and fields (hl only).
+#   sync-dry         Page copy from "source", dry run (nothing saved).
+#   sync             Page copy from "source" (saves; published unless
+#                    options has --draft). "options" adds flags such as
+#                    --with-home or --only=/Home.
+#   landmarks-dry    hl's landmarks as Meck Historic Property pages, dry run.
+#   landmarks        The same, saved.
+#   card-report      Card container sections and their blocks (read only).
+#   card-convert     Card containers to one-column sections (options:
+#                    --apply to save; without it a dry run).
+#   drush            "drush <command>" on the site (command input).
+# Every run prints its full output in the log and keeps it on Stage in
+# /mnt/files/mecklenburgmeo.stage/backups/runs/.
+
+name: Stage site
+
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: 'Site name on Stage, as in its address <name>-mecklenburgmeostage.prod.acquia-sites.com (for example hlc, parks, health)'
+        required: true
+      task:
+        description: 'What to do'
+        required: true
+        type: choice
+        options:
+          - sync-dry
+          - sync
+          - terms
+          - historic-config
+          - landmarks-dry
+          - landmarks
+          - card-report
+          - card-convert
+          - drush
+          - fresh-install
+      source:
+        description: 'Live site for sync tasks, such as https://hl.mecknc.gov'
+        required: false
+        default: ''
+      options:
+        description: 'Extra flags for the task (sync: --with-home, --only=/Home, --draft; card-convert: --apply)'
+        required: false
+        default: ''
+      command:
+        description: 'drush task only: the Drush command and arguments, such as cr or "cget system.site name"'
+        required: false
+        default: ''
+      confirm:
+        description: 'fresh-install only: type the site name again'
+        required: false
+        default: ''
+
+concurrency:
+  group: meo-stage
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      SITE: ${{ inputs.site }}
+      TASK: ${{ inputs.task }}
+      SOURCE: ${{ inputs.source }}
+      OPTIONS: ${{ inputs.options }}
+      COMMAND: ${{ inputs.command }}
+      CONFIRM: ${{ inputs.confirm }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the inputs
+        run: |
+          set -euo pipefail
+          [[ "$SITE" =~ ^[a-z0-9]+$ ]] || { echo "::error::Site must be a Stage site name such as hlc."; exit 1; }
+          if [ "$TASK" = "fresh-install" ] && [ "$CONFIRM" != "$SITE" ]; then
+            echo "::error::fresh-install replaces $SITE's database: type the site name in confirm."; exit 1
+          fi
+          case "$TASK" in
+            sync|sync-dry|landmarks|landmarks-dry)
+              [[ "$SOURCE" =~ ^https://[a-z0-9.-]+\.mecknc\.gov/?$ ]] || { echo "::error::Source must be a live site such as https://hl.mecknc.gov."; exit 1; } ;;
+            drush)
+              [ -n "$COMMAND" ] || { echo "::error::Give the Drush command."; exit 1; } ;;
+          esac
+          # Flags only: letters, digits and - _ = / , . : and spaces.
+          [[ "$OPTIONS" =~ ^[A-Za-z0-9\ =/,._:-]*$ ]] || { echo "::error::Options may only hold flags."; exit 1; }
+
+      - name: SSH key and pinned host keys
+        env:
+          SSH_KEY: ${{ secrets.MEO_SSH_PRIVATE_KEY }}
+          KNOWN_HOSTS: ${{ vars.MEO_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host *\n  StrictHostKeyChecking yes\n  IdentitiesOnly yes\n  IdentityFile ~/.ssh/id_rsa\n' > ~/.ssh/config
+
+      - name: Find the site on Stage
+        run: |
+          set -euo pipefail
+          . scripts/meo-stage-lib.sh
+          HOST="$SITE-mecklenburgmeostage.prod.acquia-sites.com"
+          if ! stage_domains | grep -qx "$HOST"; then
+            echo "::error::$HOST is not a site on Stage. Nothing was changed."; exit 1
+          fi
+          echo "URI=https://$HOST" >> "$GITHUB_ENV"
+          echo "Site: https://$HOST"
+
+      - name: ${{ inputs.task }} on ${{ inputs.site }}
+        run: |
+          set -euo pipefail
+          . scripts/meo-stage-lib.sh
+          q() { printf '%q' "$1"; }
+          SYNC="drush php:script scripts/meck-www-sync.php -- --source=$(q "$SOURCE")"
+          case "$TASK" in
+            fresh-install)   CMD="bash scripts/d11-fresh-install.sh" ;;
+            terms)           CMD="drush php:script scripts/meck-www-terms.php" ;;
+            historic-config) CMD="drush php:script scripts/meck-historic-property-config.php && drush cr" ;;
+            sync-dry)        CMD="$SYNC $OPTIONS --dry-run" ;;
+            sync)            CMD="$SYNC $OPTIONS && drush cr" ;;
+            landmarks-dry)   CMD="$SYNC --types=facility:meck_historic_property --path-prefix=/historic-properties --skip-parents --skip-category=$(q 'Designated Historic Landmarks,Historic Landmark,Charlotte') $OPTIONS --dry-run" ;;
+            landmarks)       CMD="$SYNC --types=facility:meck_historic_property --path-prefix=/historic-properties --skip-parents --skip-category=$(q 'Designated Historic Landmarks,Historic Landmark,Charlotte') $OPTIONS && drush cr" ;;
+            card-report)     CMD="drush php:script scripts/meck-card-container-report.php" ;;
+            card-convert)    CMD="drush php:script scripts/meck-card-container-convert.php -- $OPTIONS && drush cr" ;;
+            drush)           CMD="drush $COMMAND" ;;
+          esac
+          LOG="/mnt/files/mecklenburgmeo.stage/backups/runs/$SITE-$TASK-$(date -u +%Y%m%d-%H%M%S).log"
+          echo "On Stage: $CMD"
+          set +e
+          stage_sh "mkdir -p /mnt/files/mecklenburgmeo.stage/backups/runs && cd $MEO_ROOT && export DRUSH_OPTIONS_URI=$(q "$URI") && { $CMD ; } 2>&1 | tee $LOG; exit \${PIPESTATUS[0]}" | tee "$RUNNER_TEMP/out.txt"
+          STATUS=${PIPESTATUS[0]}
+          set -e
+          {
+            echo "## $TASK on $SITE: $([ "$STATUS" -eq 0 ] && echo done || echo "failed (exit $STATUS)")"
+            echo "Full log on Stage: \`$LOG\`"
+            echo '```'
+            tail -n 60 "$RUNNER_TEMP/out.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$STATUS"
