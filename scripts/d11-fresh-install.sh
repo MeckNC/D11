@@ -44,6 +44,20 @@ drush theme:enable -y "$THEMES" && drush config:set system.theme admin gin -y ||
 # Contrib/core first: many custom modules use them without declaring the dependency.
 # Drush may error afterwards printing a module "configure" link; the modules are installed.
 drush pm:enable -y $CONTRIB || echo 'pm:enable reported an error; continuing'
+# A pm:enable error can stop partway and leave a module on without its tables
+# (Stage, Dec. 2026: dblog on, no watchdog table, so the config import failed
+# when it logged). Create the missing tables of every module that is on.
+drush php:eval '
+$mh = \Drupal::moduleHandler();
+$schema = \Drupal::database()->schema();
+foreach (array_keys($mh->getModuleList()) as $m) {
+  $mh->loadInclude($m, "install");
+  $f = $m . "_schema";
+  if (!function_exists($f)) { continue; }
+  foreach ($f() as $t => $spec) {
+    if (!$schema->tableExists($t)) { $schema->createTable($t, $spec); echo "created missing table $t ($m)\n"; }
+  }
+}' || exit 4
 drush entity:delete crop -y; drush entity:delete media -y
 drush config:set jsonapi_extras.settings validate_configuration_integrity 0 -y
 CFG_SOURCE=$SRC drush php:script ../scripts/uuid-sync.php
