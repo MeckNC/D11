@@ -12,7 +12,7 @@
 $schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
 name: Official banner
 status: stable
-group: Meck components
+group: MeckNC Components
 description: 'Official website banner with the "Here''s how you know" disclosure and the official and HTTPS panels.'
 libraryDependencies:
   - meck_uswds/banner

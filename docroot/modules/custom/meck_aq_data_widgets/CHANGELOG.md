@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.20 – Dec. 2, 2026
+
+- The AQ widgets are offered in Layout Builder and Block layout only on the
+  Air Quality site (site key airquality or aq). Blocks already placed
+  elsewhere keep rendering. `$settings['meck_aq_widgets_everywhere'] = TRUE`
+  offers them on any site.
+
 ## 1.0.19 – Nov. 26, 2026
 
 - The AirNow exchange link is a Meck Button (White Orange).

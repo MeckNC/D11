@@ -8,6 +8,7 @@
 declare(strict_types=1);
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\media\MediaInterface;
 use Drupal\meck_component_base\AltText;
 use Drupal\meck_component_base\DamDescriptionField;
@@ -184,5 +185,80 @@ function meck_component_base_field_widget_single_element_form_alter(array &$elem
   if (isset($element['#alt_field']) && $media instanceof MediaInterface && $media->bundle() === DamDescriptionField::BUNDLE) {
     $element['#alt_field'] = FALSE;
     $element['#alt_field_required'] = FALSE;
+  }
+}
+
+/**
+ * Block and component categories shown together as "MeckNC Components".
+ *
+ * Lower case; matched without regard to case.
+ */
+const MECK_COMPONENT_BASE_CATEGORIES = ['meck', 'meck components', 'mecklenburg components'];
+
+/**
+ * The "MeckNC Components" label for a Meck category, else NULL.
+ */
+function meck_component_base_category(mixed $category): ?TranslatableMarkup {
+  $label = $category instanceof TranslatableMarkup ? $category->getUntranslatedString() : (string) ($category ?? '');
+  return in_array(strtolower(trim($label)), MECK_COMPONENT_BASE_CATEGORIES, TRUE)
+    ? new TranslatableMarkup('MeckNC Components')
+    : NULL;
+}
+
+/**
+ * Implements hook_block_alter().
+ *
+ * One Layout Builder category for every Meck block ("Meck", "Meck
+ * Components" and "Mecklenburg Components" before Dec. 2026).
+ */
+function meck_component_base_block_alter(array &$definitions): void {
+  foreach ($definitions as &$definition) {
+    if ($category = meck_component_base_category($definition['category'] ?? NULL)) {
+      $definition['category'] = $category;
+    }
+  }
+}
+
+
+/**
+ * Views whose blocks stay out of Layout Builder's "Lists (Views)".
+ *
+ * The county's older search listings (replaced by Meck News Listing, Meck
+ * Events Listing, Meck Services Cards and the Meck Listing Explorer), and
+ * core and contrib lists that are not page content. Blocks already placed
+ * keep rendering.
+ */
+const MECK_COMPONENT_BASE_HIDDEN_VIEWS = [
+  // County listings, replaced by Meck components.
+  'department_listing',
+  'event_listing',
+  'facilities_listing',
+  'news_event_listing',
+  'news_listing',
+  'services_listing',
+  // Core.
+  'archive',
+  'content_recent',
+  'who_s_new',
+  'who_s_online',
+  // Contrib.
+  'content_moderation_dashboard_in_review',
+  'editoria11y_dismissals',
+  'editoria11y_results',
+  'moderation_dashboard',
+  'moderation_dashboard_recent_changes',
+  'moderation_dashboard_recently_created',
+];
+
+/**
+ * Implements hook_plugin_filter_TYPE__CONSUMER_alter() for Layout Builder.
+ *
+ * Leaves the views above out of Layout Builder's block chooser.
+ */
+function meck_component_base_plugin_filter_block__layout_builder_alter(array &$definitions, array $extra): void {
+  foreach (array_keys($definitions) as $id) {
+    if (preg_match('/^views_block:([a-z0-9_]+)-/', (string) $id, $m) && in_array($m[1], MECK_COMPONENT_BASE_HIDDEN_VIEWS, TRUE)) {
+      unset($definitions[$id]);
+    }
   }
 }

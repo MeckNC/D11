@@ -1,7 +1,7 @@
 $schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
 name: Mega grid
 status: stable
-group: Meck components
+group: MeckNC Components
 description: 'Navigation grid with slots for links and a promo.'
 libraryDependencies:
   - meck_uswds/header

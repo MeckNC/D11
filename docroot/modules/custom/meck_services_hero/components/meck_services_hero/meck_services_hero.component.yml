@@ -1,7 +1,7 @@
 $schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
 name: Meck services hero
 status: stable
-group: Meck components
+group: MeckNC Components
 description: A services heading with optional supporting text, action link and image.
 libraryDependencies:
   - meck_services_hero/hero

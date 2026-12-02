@@ -6,3 +6,61 @@
 function meck_aq_data_widgets_theme():array {
  return ['meck_aq_data_widgets'=>['variables'=>['type'=>'','title'=>'','tag'=>'h2','child'=>'h3','classes'=>'','id'=>'','data'=>[]]],'meck_aq_recent'=>['variables'=>['title'=>'','tag'=>'h2','child'=>'h3','classes'=>'','id'=>'','data'=>[]]]];
 }
+
+/**
+ * Site keys of the Air Quality site (airquality.mecknc.gov, aq.mecknc.gov).
+ */
+const MECK_AQ_DATA_WIDGETS_SITE_KEYS = ['airquality', 'aq'];
+
+/**
+ * Whether this is the Air Quality site, where the AQ widgets are offered.
+ *
+ * Elsewhere they stay out of the Layout Builder and Block layout choosers;
+ * blocks already placed keep rendering. $settings['meck_aq_widgets_everywhere']
+ * = TRUE offers them on any site (testing).
+ */
+function meck_aq_data_widgets_is_aq_site(): bool {
+  if (\Drupal\Core\Site\Settings::get('meck_aq_widgets_everywhere', FALSE)) {
+    return TRUE;
+  }
+  $host = strtolower(\Drupal::request()->getHost());
+  if (function_exists('meck_meo_site_key')) {
+    $key = meck_meo_site_key($host);
+  }
+  else {
+    // airquality.mecknc.gov, or Acquia's airquality-<group><env>.prod.acquia-sites.com.
+    $key = explode('.', $host)[0];
+    if (str_ends_with($host, '.acquia-sites.com') && str_contains($key, '-')) {
+      $key = substr($key, 0, strrpos($key, '-'));
+    }
+  }
+  return in_array($key, MECK_AQ_DATA_WIDGETS_SITE_KEYS, TRUE);
+}
+
+/**
+ * Leaves this module's blocks out of a chooser unless on the AQ site.
+ */
+function meck_aq_data_widgets_hide_blocks(array &$definitions): void {
+  if (meck_aq_data_widgets_is_aq_site()) {
+    return;
+  }
+  foreach ($definitions as $id => $definition) {
+    if (($definition['provider'] ?? '') === 'meck_aq_data_widgets') {
+      unset($definitions[$id]);
+    }
+  }
+}
+
+/**
+ * Implements hook_plugin_filter_TYPE__CONSUMER_alter() for Layout Builder.
+ */
+function meck_aq_data_widgets_plugin_filter_block__layout_builder_alter(array &$definitions, array $extra): void {
+  meck_aq_data_widgets_hide_blocks($definitions);
+}
+
+/**
+ * Implements hook_plugin_filter_TYPE__CONSUMER_alter() for Block layout.
+ */
+function meck_aq_data_widgets_plugin_filter_block__block_ui_alter(array &$definitions, array $extra): void {
+  meck_aq_data_widgets_hide_blocks($definitions);
+}

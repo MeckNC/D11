@@ -4,7 +4,7 @@
 $schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
 name: Meck button
 status: stable
-group: Meck components
+group: MeckNC Components
 description: 'A MeckNC action button: a link when it has a URL, otherwise a button. Solid or White, in six Meck palette tones.'
 libraryDependencies:
   - meck_buttons/buttons
