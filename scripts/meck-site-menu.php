@@ -7,6 +7,7 @@
  * Usage:
  *   drush php:script scripts/meck-site-menu.php -- --source=https://health.mecknc.gov
  *   drush php:script scripts/meck-site-menu.php -- --source=https://health.mecknc.gov --dry-run
+ *   ... --login-link=<drush uli link on the source>  (hub: behind its login)
  *
  * Reads the live homepage's "Site navigation" block (#block-sitenavigation,
  * the usa-sidenav list, nested lists kept) and rebuilds this site's
@@ -40,8 +41,17 @@ if (!\Drupal::entityTypeManager()->getStorage('menu')->load($menu)) {
   exit(1);
 }
 
+// --login-link=: a one-time login link (drush uli) for a source site whose
+// homepage is behind its login (hub). It starts a session for the read.
+$http = \Drupal::httpClient();
+foreach ($args as $a) {
+  if (str_starts_with($a, '--login-link=') && parse_url(substr($a, 13), PHP_URL_HOST) === parse_url($source, PHP_URL_HOST)) {
+    $http = \Drupal::service('http_client_factory')->fromOptions(['cookies' => new \GuzzleHttp\Cookie\CookieJar()]);
+    $http->get(substr($a, 13), ['timeout' => 60, 'http_errors' => FALSE]);
+  }
+}
 try {
-  $html = (string) \Drupal::httpClient()->get($source . '/', ['timeout' => 60, 'verify' => !str_starts_with($source, 'https://template.')])->getBody();
+  $html = (string) $http->get($source . '/', ['timeout' => 60, 'verify' => !str_starts_with($source, 'https://template.')])->getBody();
 }
 catch (\Throwable $e) {
   echo "Could not read $source: " . $e->getMessage() . "\n";

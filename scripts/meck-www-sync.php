@@ -35,6 +35,9 @@
  *               unless --dry-run, make it this site's front page. For a
  *               department site copied as is (Parks, Dec. 2026); www's own
  *               homepage is designed separately, so it is skipped by default.
+ *   --login-link=  A one-time login link (drush uli) for the source site,
+ *               for a site whose pages are behind its login (hub). Used
+ *               once; its session reads the rest. Published pages only.
  *   --skip-category=  Leave out live pages whose terms are all in this
  *               comma list (for example hl.mecknc.gov's area hubs and list
  *               pages, tagged only "Designated Historic Landmarks",
@@ -179,6 +182,29 @@ $colors = [
 $uuid = new Uuid();
 $etm = \Drupal::entityTypeManager();
 $http = \Drupal::httpClient();
+// --login-link= a one-time login link (drush uli) for the source site, for a
+// site whose pages are behind its login (hub.mecknc.gov, Dec. 2026). The
+// link is used once to start a session, and every read after it sends that
+// session's cookie. Only published pages are copied, as without it.
+foreach ($args as $a) {
+  if (str_starts_with($a, '--login-link=')) {
+    $link = substr($a, 13);
+    if (parse_url($link, PHP_URL_HOST) !== parse_url($source, PHP_URL_HOST) || !str_contains($link, '/user/reset/')) {
+      echo "The login link must be a one-time login link on $source.\n";
+      exit(1);
+    }
+    $jar = new \GuzzleHttp\Cookie\CookieJar();
+    $http = \Drupal::service('http_client_factory')->fromOptions(['cookies' => $jar]);
+    $http->get($link, ['timeout' => 60, 'http_errors' => FALSE]);
+    $me = $http->get($source . '/user', ['timeout' => 60, 'http_errors' => FALSE, 'allow_redirects' => ['track_redirects' => TRUE]]);
+    $where = $me->getHeader('X-Guzzle-Redirect-History');
+    if (!$jar->count() || !preg_match('~/user/\d+~', (string) end($where))) {
+      echo "The login link did not log in (used already, or expired). Make a new one with drush uli.\n";
+      exit(1);
+    }
+    echo "Logged in to $source with the one-time link.\n";
+  }
+}
 $report = [];
 
 // ---------------------------------------------------------------- Helpers.
