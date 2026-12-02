@@ -3,6 +3,7 @@
 ## 2.0.31
 
 - **Card components can go in any content section,** not only a Card container's card row (Mike: "let the components manage the number of cards that fit"). Icon card (Popular Services), CTA cards and other Meck card blocks set their own columns. A Card container's card row still takes only cards.
+- **Card container is no longer offered in "Add section".** Sections that already use it keep working and can still be edited.
 
 ## 2.0.30
 
