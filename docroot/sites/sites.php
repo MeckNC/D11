@@ -27,6 +27,19 @@
  * with Acquia Cloud Site Factory. Drush9 commands simply don't work with them.
  */
 
+// Acquia MEO (Dec. 2026): the platform's domain-to-site list
+// (county-mecklenburgmeostage.prod.acquia-sites.com => county, ...). Acquia
+// makes docroot/sites/<site>/settings.php on each deploy, which sets
+// $AH_DRUPAL_SITE_NAME and loads sites/default/settings.php. Without this
+// list every site falls back to sites/default and has no database. The Site
+// Factory code below is skipped on MEO.
+// @see https://docs.acquia.com/acquia-cloud-platform/add-ons/multi-experience-operations/managing-sitesphp-and-settingsphp
+$meck_meo_group = $_ENV['AH_SITE_GROUP'] ?? getenv('AH_SITE_GROUP');
+if ($meck_meo_group && file_exists("/var/www/site-php/$meck_meo_group/$meck_meo_group-sites.inc")) {
+  require "/var/www/site-php/$meck_meo_group/$meck_meo_group-sites.inc";
+  return;
+}
+
 // Protect against sites.php being included from the wrong docroot, on Acquia
 // servers containing multiple (staging) environments for a customer. This is
 // a known issue only in previous versions of the module which worked with
