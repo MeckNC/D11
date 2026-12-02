@@ -25,6 +25,10 @@
 #                    connection (the site token in Drupal state) from
 #                    "from_site" (default parks). The token is copied on
 #                    Stage and never printed.
+#   filter-page      A filter page with the Meck Listing Filter block
+#                    (scripts/meck-filter-page.php); options holds its flags,
+#                    such as --source=parks --title="Park Search"
+#                    --path=/park-search --tone=green --explorer.
 #   dam-token        Connect the site to Acquia DAM with the DAM API token
 #                    in the repository secret MEO_DAM_TOKEN (sent to Stage
 #                    over SSH stdin, never printed or put in a command).
@@ -54,6 +58,7 @@ on:
           - landmarks
           - card-report
           - card-convert
+          - filter-page
           - dam-token
           - dam-copy
           - drush
@@ -117,7 +122,7 @@ jobs:
               [[ "$FROM_SITE" =~ ^[a-z0-9]+$ ]] && [ "$FROM_SITE" != "$SITE" ] || { echo "::error::from_site must be another Stage site name."; exit 1; } ;;
           esac
           # Flags only: letters, digits and - _ = / , . : and spaces.
-          [[ "$OPTIONS" =~ ^[A-Za-z0-9\ =/,._:-]*$ ]] || { echo "::error::Options may only hold flags."; exit 1; }
+          [[ "$OPTIONS" =~ ^[A-Za-z0-9\ =/,._:\"-]*$ ]] || { echo "::error::Options may only hold flags."; exit 1; }
 
       - name: SSH key and pinned host keys
         env:
@@ -159,6 +164,7 @@ jobs:
             card-report)     CMD="drush php:script scripts/meck-card-container-report.php" ;;
             card-convert)    CMD="drush php:script scripts/meck-card-container-convert.php -- $OPTIONS && drush cr" ;;
             drush)           CMD="drush $COMMAND" ;;
+            filter-page)     CMD="drush php:script scripts/meck-filter-page.php -- $OPTIONS && drush cr" ;;
             dam-token)       CMD="echo 'DAM token: see the next step.'" ;;
             dam-copy)
               FROM="https://$FROM_SITE-mecklenburgmeostage.prod.acquia-sites.com"
