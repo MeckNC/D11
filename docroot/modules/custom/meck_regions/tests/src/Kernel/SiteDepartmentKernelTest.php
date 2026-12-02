@@ -5,6 +5,10 @@ namespace Drupal\Tests\meck_regions\Kernel;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\taxonomy\Entity\Term;
 use Drupal\taxonomy\Entity\Vocabulary;
+use GuzzleHttp\Client;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Psr7\Response;
 
 /**
  * Tests "This site is" on the Meck regions settings.
@@ -21,6 +25,12 @@ final class SiteDepartmentKernelTest extends KernelTestBase {
     $this->installEntitySchema('taxonomy_term');
     $this->installConfig(['meck_regions']);
     Vocabulary::create(['vid' => 'department', 'name' => 'Department'])->save();
+    // 1.0.13: department sites ask the parent for its Department list first.
+    // The parent is "down" here, so these tests use the local terms and
+    // never reach the network.
+    $this->container->set('http_client', new Client(['handler' => HandlerStack::create(new MockHandler(array_fill(0, 50, new Response(503))))]));
+    $this->container->set('meck_regions.county_source', NULL);
+    $this->container->set('meck_regions.site_department', NULL);
   }
 
   public function testRoleAndHeaderName(): void {

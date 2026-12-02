@@ -6,6 +6,7 @@ use Drupal\Core\Cache\CacheableJsonResponse;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\meck_regions\CountySource;
 use Drupal\meck_regions\CountySite;
+use Drupal\meck_regions\SiteDepartment;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -20,6 +21,19 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final class SettingsFeedController {
 
   public function get(string $component): CacheableJsonResponse {
+    // 1.0.13: the Department list, so department sites use the parent's
+    // terms instead of keeping their own copy.
+    if ($component === 'departments') {
+      if (!CountySite::isCounty()) {
+        throw new NotFoundHttpException();
+      }
+      $response = new CacheableJsonResponse(['departments' => \Drupal::service('meck_regions.site_department')->export()]);
+      $response->addCacheableDependency((new CacheableMetadata())
+        ->setCacheTags([SiteDepartment::LIST_TAG])
+        ->addCacheTags(CountySource::ROLE_TAGS)
+        ->setCacheMaxAge(600));
+      return $response;
+    }
     // Section spacing belongs to meck_layouts; the others to meck_<name>.
     $module = $component === 'spacing' ? 'meck_layouts' : 'meck_' . $component;
     if (!CountySite::isCounty() || !\Drupal::moduleHandler()->moduleExists($module)) {

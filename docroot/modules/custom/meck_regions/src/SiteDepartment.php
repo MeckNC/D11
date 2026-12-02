@@ -11,6 +11,11 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
  *
  * Stored by term UUID, because Content Hub keeps UUIDs the same on every
  * site while term IDs differ.
+ *
+ * 1.0.13: department sites take the Department list from the parent site
+ * (/meck-regions/settings/departments on www, County Stage for Stage), so a
+ * new site needs no terms of its own. Local terms are the fallback when the
+ * parent cannot be reached, and www itself always uses its own.
  */
 final class SiteDepartment {
 
@@ -19,9 +24,13 @@ final class SiteDepartment {
   public const VOCABULARY = 'department';
   public const LIST_TAG = 'taxonomy_term_list:' . self::VOCABULARY;
 
+  /** The parent site's feed. */
+  public const FEED = '/meck-regions/settings/departments';
+
   public function __construct(
     private ConfigFactoryInterface $config,
     private EntityTypeManagerInterface $entities,
+    private ?CountySource $county = NULL,
   ) {}
 
   /**
@@ -43,6 +52,19 @@ final class SiteDepartment {
    * Department options for the select, sorted by name, keyed by UUID.
    */
   public function options(): array {
+    $parent = $this->parentList();
+    if ($parent) {
+      $options = array_map(static fn(array $d): string => $d['name'], $parent);
+      asort($options, SORT_NATURAL | SORT_FLAG_CASE);
+      return $options;
+    }
+    return $this->localOptions();
+  }
+
+  /**
+   * This site's own Department terms, sorted by name, keyed by UUID.
+   */
+  public function localOptions(): array {
     if (!$this->entities->hasDefinition('taxonomy_term')) {
       return [];
     }
@@ -74,7 +96,10 @@ final class SiteDepartment {
     ]);
     $term = reset($terms);
     if (!$term) {
-      return NULL;
+      // 1.0.13: the department comes from the parent site's list.
+      $cache?->addCacheTags(CountySource::ROLE_TAGS)->mergeCacheMaxAge(600);
+      $parent = $this->parentList()[$uuid] ?? NULL;
+      return $parent ? ['name' => $parent['name'], 'url' => $parent['url'], 'uuid' => $uuid] : NULL;
     }
     $cache?->addCacheableDependency($term);
     $url = '';
@@ -87,6 +112,58 @@ final class SiteDepartment {
       }
     }
     return ['name' => (string) $term->label(), 'url' => $url, 'uuid' => $uuid];
+  }
+
+
+  /**
+   * Every Department term as uuid => [name, url] (the parent's feed).
+   */
+  public function export(): array {
+    if (!$this->entities->hasDefinition('taxonomy_term')) {
+      return [];
+    }
+    $storage = $this->entities->getStorage('taxonomy_term');
+    $ids = $storage->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('vid', self::VOCABULARY)
+      ->condition('status', 1)
+      ->sort('name')
+      ->execute();
+    $out = [];
+    foreach ($storage->loadMultiple($ids) as $term) {
+      $url = '';
+      if ($term->hasField('field_department_url') && !$term->get('field_department_url')->isEmpty()) {
+        try {
+          $url = $term->get('field_department_url')->first()->getUrl()->setAbsolute()->toString();
+        }
+        catch (\Throwable) {
+          $url = '';
+        }
+      }
+      $out[$term->uuid()] = ['name' => (string) $term->label(), 'url' => $url];
+    }
+    return $out;
+  }
+
+  /**
+   * The parent site's Department list, or [] on www or when unavailable.
+   */
+  private function parentList(): array {
+    if (!$this->county || $this->county->role() === 'county') {
+      return [];
+    }
+    $data = $this->county->fetch(self::FEED);
+    $list = [];
+    foreach ((array) ($data['departments'] ?? []) as $uuid => $row) {
+      if (is_string($uuid) && preg_match('/^[0-9a-f-]{36}$/i', $uuid) && is_array($row) && is_string($row['name'] ?? NULL) && $row['name'] !== '') {
+        $url = (string) ($row['url'] ?? '');
+        $list[$uuid] = [
+          'name' => $row['name'],
+          'url' => preg_match('~^https?://~i', $url) ? $url : '',
+        ];
+      }
+    }
+    return $list;
   }
 
 }

@@ -60,6 +60,14 @@ site. So:
   site with `scripts/meck-www-sync.php` (dry run first, then `--draft`), then
   add its key to `MEO_D11_SITES`. County (`www`) first.
 
+**Department name in the header.** A department site (Parks, Historic
+Landmarks, ...) picks its department from the parent site's Department list
+(Meck Regions 1.0.13: `/meck-regions/settings/departments` on County, read
+through the same parent as colours and menus), so a new site needs no
+Department terms of its own: after the install, choose it under Appearance >
+Meck Regions > "This site is". Set the site name in Basic site settings too
+(`system.site` is not imported).
+
 **How MEO finds each site (sites.php).** On each deploy Acquia makes
 `docroot/sites/<site>/settings.php` for every site (owned by root; it sets
 `$AH_DRUPAL_SITE_NAME`, e.g. `county`, and loads `sites/default/settings.php`)
