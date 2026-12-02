@@ -128,4 +128,9 @@ foreach (glob("../config/default/config_split.config_split.*.yml") as $f) {
 }
 echo implode(" ", array_unique($m));')
 [ -z "$SPLIT_MODULES" ] || drush php:script ../scripts/meck-install-missing-config.php -- $SPLIT_MODULES || exit 7
+# An administrator account for the person running the install (optional):
+# MECK_ADMIN_EMAIL=name@mecklenburgcountync.gov bash scripts/d11-fresh-install.sh
+if [ -n "${MECK_ADMIN_EMAIL:-}" ]; then
+  bash ../scripts/meck-admin-user.sh "$MECK_ADMIN_EMAIL" "${DRUSH_OPTIONS_URI:-default}" || echo "Admin account not created; run scripts/meck-admin-user.sh."
+fi
 drush cache:rebuild && echo INSTALL_OK
