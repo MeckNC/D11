@@ -4,7 +4,12 @@
 # WARNING: replaces the current database. Usage: bash scripts/d11-fresh-install.sh
 set -o pipefail
 cd "$(dirname "$0")/../docroot" || exit 1
-SRC=/tmp/cfg-merged; rm -rf $SRC; mkdir $SRC; cp ../config/default/*.yml ../config/fresh-install/*.yml $SRC/
+# Folders of its own, so several sites can install at once (batch builds,
+# Dec. 2026).
+SRC=$(mktemp -d /tmp/cfg-merged.XXXXXX) || exit 1
+CI=$(mktemp -d /tmp/ci.XXXXXX) || exit 1
+trap 'rm -rf "$SRC" "$CI"' EXIT
+cp ../config/default/*.yml ../config/fresh-install/*.yml $SRC/
 # On Acquia environments the code is read-only and cp keeps that: make the
 # copies writable, or the edits below fail silently (Dec. 1, 2026, Stage).
 chmod -R u+w $SRC || exit 1
@@ -111,7 +116,7 @@ for c in $(drush sqlq "SELECT name FROM config WHERE name LIKE 'core.entity_view
 drush php:eval "\Drupal::configFactory()->getEditable('config_ignore.settings')->set('ignored_config_entities', [])->save();"
 CFG_SOURCE=../config/fresh-install drush php:script ../scripts/uuid-sync.php
 drush config:import --partial --source=../config/fresh-install -y; R=$?
-mkdir -p /tmp/ci && cp -f ../config/default/config_ignore.settings.yml /tmp/ci/ && chmod u+w /tmp/ci/*.yml && drush config:import --partial --source=/tmp/ci -y
+cp -f ../config/default/config_ignore.settings.yml "$CI"/ && chmod u+w "$CI"/*.yml && drush config:import --partial --source="$CI" -y
 [ $R -eq 0 ] || exit 6
 # Final full import with Config Ignore on, from the filtered folder (so config
 # for split-only modules stays out) with the real Config Ignore list back.

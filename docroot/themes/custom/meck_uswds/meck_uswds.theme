@@ -280,6 +280,9 @@ function meck_uswds_preprocess_menu(array &$variables) {
       $dept_cache = CacheableMetadata::createFromRenderArray($variables);
       $department = \Drupal::service('meck_regions.site_department')->current($dept_cache);
       $dept_cache->applyTo($variables);
+      // A program site (no Department chosen) shows its name without the
+      // "Department" label (1.0.79).
+      $variables['is_department'] = (bool) $department;
       if ($department) {
         $variables['site_name'] = $department['name'];
       }
@@ -1785,6 +1788,9 @@ function _meck_uswds_preprocess_page_chrome(array &$variables): void {
     ? \Drupal::service('meck_regions.site_department')->current($dept_cache)
     : NULL;
   $variables['dept_name'] = $department['name'] ?? $variables['site_name'];
+  // A program site (no Department chosen) shows its name without the
+  // "Department" label (1.0.79).
+  $variables['is_department'] = (bool) $department;
   $variables['dept_url'] = $department['url'] ?? '';
   $variables['county_title'] = \Drupal::hasService('meck_regions.site_department')
     ? \Drupal::service('meck_regions.site_department')->countyTitle()

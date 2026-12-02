@@ -15,6 +15,8 @@
  *
  * Extra variables (meck_uswds_preprocess_page()):
  * - deptMenuExists, site_name, dept_name, dept_url, front_url, logo_url (footer lockup).
+ * - is_department: FALSE on a program site (no Department chosen under Meck
+ *   Regions), which shows its name without the "Department" label (1.0.79).
  * - meck_brand: header seal (see chrome/brand.html.twig).
  * - meck_search: header search settings (action, param, popular terms;
  *   1.0.46: pills and pills_heading from Appearance > Meck Search).
@@ -65,7 +67,7 @@
                 {{ dept_nav }}
               {% else %}
                 <p class="meck-dept__id meck-dept__id--static">
-                  <span class="meck-dept__eyebrow">{{ 'Department'|t }}</span>
+                  {% if is_department ?? true %}<span class="meck-dept__eyebrow">{{ 'Department'|t }}</span>{% endif %}
                   <span class="meck-dept__name">{{ dept_name|default(site_name) }}</span>
                 </p>
               {% endif %}

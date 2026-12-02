@@ -44,6 +44,8 @@ class MeckTypographyColorPickerTest extends KernelTestBase {
     '#000000' => 'county_2027/black',
     '#FFFFFF' => 'county_2027/white',
     '#5D594D' => 'county_2020/dark_grey',
+    // 1.0.14: Component heading.
+    '#00768A' => 'county_2020/teal',
     // 1.0.11: visited link, Mike's override, not a palette color.
     '#54278F' => NULL,
   ];
@@ -150,7 +152,7 @@ class MeckTypographyColorPickerTest extends KernelTestBase {
         }
       }
     }
-    $this->assertCount(33, $paths);
+    $this->assertCount(35, $paths);
     $this->assertSame('county_2027/county_dark_blue', $form['styles'][$paths['h1']]['cards']['h1']['fields']['color']['#value']);
     // Form help is #5D594D, so it shows as County 2020 Dark Grey.
     $this->assertSame('county_2020/dark_grey', $form['styles'][$paths['form_help']]['cards']['form_help']['fields']['color']['#value']);

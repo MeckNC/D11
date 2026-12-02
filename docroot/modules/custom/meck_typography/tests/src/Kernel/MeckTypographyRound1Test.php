@@ -28,6 +28,7 @@ class MeckTypographyRound1Test extends KernelTestBase {
     'county_2020/black' => '#333333',
     'county_2020/dark_grey' => '#5D594D',
     'county_2020/purple' => '#211746',
+    'county_2020/teal' => '#00768A',
     'county_2027/black' => '#000000',
     'county_2027/county_dark_blue' => '#213F7D',
     'county_2027/dark_teal' => '#1B3B3B',
@@ -64,7 +65,7 @@ class MeckTypographyRound1Test extends KernelTestBase {
    */
   public function testSeeds(): void {
     $s = $this->styles();
-    $this->assertCount(33, $s);
+    $this->assertCount(35, $s);
     $this->assertSame(['3rem', '1.208'], [$s['h1']['size_desktop'], $s['h1']['line_height_desktop']]);
     $this->assertSame(['1.5rem', '1.167'], [$s['h6']['size_desktop'], $s['h6']['line_height_desktop']]);
     foreach (['size_desktop', 'size_mobile'] as $key) {
@@ -127,8 +128,11 @@ class MeckTypographyRound1Test extends KernelTestBase {
         continue;
       }
       $bg = $style['background'] !== '' ? [strtoupper($style['background'])] : self::SURFACES;
+      // 1.0.14: the component heading is large bold text (32px and up), so
+      // WCAG 1.4.3 asks 3:1 (County 2020 Teal is 4.47:1 on Parks' surface).
+      $min = $id === 'component_heading' ? 3.0 : 4.5;
       foreach ($bg as $b) {
-        $this->assertGreaterThanOrEqual(4.5, Accessibility::contrast($color, $b), "$id $color on $b");
+        $this->assertGreaterThanOrEqual($min, Accessibility::contrast($color, $b), "$id $color on $b");
       }
     }
     $this->assertGreaterThanOrEqual(4.5, Accessibility::contrast('#FFFFFF', '#337687'));

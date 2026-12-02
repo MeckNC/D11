@@ -3,7 +3,7 @@ type: module
 description: 'A heading on its own (H1-H6) for Layout Builder, styled like the county site''s headings, with an accent bar from the MeckNC Colors picker.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.1.0'
+version: '1.1.1'
 dependencies:
   - drupal:block
   - meck_component_base:meck_component_base (>=1.6.4)

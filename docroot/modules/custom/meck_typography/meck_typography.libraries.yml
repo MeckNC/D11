@@ -9,7 +9,7 @@ fonts:
       'https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,600;0,700;1,400;1,700&family=Lato:ital,wght@0,300;0,400;0,700;1,300;1,400&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&family=Roboto+Mono:ital,wght@0,300;0,400;0,700;1,400&display=swap':
         { type: external, minified: true }
 admin:
-  version: 1.0.10
+  version: 1.0.11
   css:
     theme:
       css/meck-typography-admin.css: {}

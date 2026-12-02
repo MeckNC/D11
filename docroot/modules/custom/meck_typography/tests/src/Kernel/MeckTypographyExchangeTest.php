@@ -105,7 +105,7 @@ class MeckTypographyExchangeTest extends KernelTestBase {
     // The export names the module's own version, whatever it is now.
     $this->assertSame(\Drupal::service('extension.list.module')->getExtensionInfo('meck_typography')['version'], $data['module_version']);
     $this->assertCount(4, $data['fonts']);
-    $this->assertCount(33, $data['styles']);
+    $this->assertCount(35, $data['styles']);
     $this->assertSame(['attach_tokens' => TRUE, 'load_fonts' => TRUE, 'semantic_overrides' => []], $data['settings']);
     $this->assertStringContainsString('"semantic_overrides": {}', $json);
     $h1 = array_values(array_filter($data['styles'], static fn($s) => $s['id'] === 'h1'))[0];
@@ -138,7 +138,7 @@ class MeckTypographyExchangeTest extends KernelTestBase {
     $fonts = array_column($diff['sections']['fonts'], 'fields', 'id');
     $this->assertSame(['font_weights'], $fonts['lato']);
     $this->assertSame(['semantic_overrides'], $diff['settings']['fields']);
-    $this->assertSame(['add' => 0, 'change' => 3, 'same' => 35, 'keep' => 1, 'remove' => 0], $diff['counts']);
+    $this->assertSame(['add' => 0, 'change' => 3, 'same' => 37, 'keep' => 1, 'remove' => 0], $diff['counts']);
 
     $this->exchange->apply($file);
     $this->assertNotNull(MeckTypeStyle::load('kicker'));

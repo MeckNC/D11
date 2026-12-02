@@ -43,7 +43,7 @@ class MeckTypographyKernelTest extends KernelTestBase {
    */
   public function testSeedInstalled(): void {
     $this->assertCount(4, MeckFont::loadMultiple());
-    $this->assertCount(33, MeckTypeStyle::loadMultiple());
+    $this->assertCount(35, MeckTypeStyle::loadMultiple());
     $this->assertSame(['roboto', 'lato', 'merriweather', 'roboto_mono'], array_keys($this->typography->fonts()));
     // 1.0.4: the seeds are loaded from Google Fonts.
     $this->assertSame('google', MeckFont::load('roboto')->getSource());

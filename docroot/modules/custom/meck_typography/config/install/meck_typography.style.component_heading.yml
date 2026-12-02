@@ -1,0 +1,33 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_typography.font.roboto
+id: component_heading
+label: 'Component heading (with accent bar)'
+element: component_heading
+font: roboto
+font_weight: 700
+font_style: normal
+text_transform: none
+text_decoration: none
+letter_spacing: '0'
+size_desktop: 2.5rem
+size_mobile: 2rem
+line_height_desktop: '1.25'
+line_height_mobile: '1.25'
+color: '#00768A'
+color_token: county_2020/teal
+spacing_before: '0'
+spacing_after: 1rem
+max_width: none
+list_indent: ''
+list_marker: ''
+border: ''
+padding: ''
+focus_outline: ''
+background: ''
+text_align: start
+weight: 200
+hidden: false
+note: 'County homepage section headings (Meck Heading, Icon Cards, Tabs, Quick Links, video gallery): Roboto Bold 40px, County 2020 Teal #00768A, with a 72px by 6px rounded accent bar 10px below, in the color picked in the component (default Light Orange Darker). Tokens --meck-type-component-heading-*.'
