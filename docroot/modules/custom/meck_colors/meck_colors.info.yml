@@ -3,7 +3,7 @@ type: module
 description: 'County color groups and colors with generated shades, 3-layer CSS color tokens (core palette, semantic, per-site map), the meck_colors.palette service, the meck_colors.gradients service (gradient tokens) and the meck_color_picker swatch form element.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.1.5'
+version: '1.1.6'
 configure: meck_colors.overview
 dependencies:
   - meck_component_base:meck_component_base (>=1.4.1)

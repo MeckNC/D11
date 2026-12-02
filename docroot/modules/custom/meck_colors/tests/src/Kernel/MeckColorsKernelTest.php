@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\meck_colors\Kernel;
 
 use Drupal\Core\Form\FormState;
+use Drupal\Core\Form\FormStateInterface;
 use Drupal\KernelTests\KernelTestBase;
 use PHPUnit\Framework\Attributes\Group;
 use Drupal\meck_colors\Element\ColorPicker;
@@ -308,6 +309,47 @@ class MeckColorsKernelTest extends KernelTestBase {
     $this->assertArrayHasKey('group_county_2020', $element);
     $this->assertArrayNotHasKey('group_county_2027', $element);
     $this->assertArrayNotHasKey('group_park_and_rec', $element);
+  }
+
+  /**
+   * Gradient choices (1.1.6): the swatch and input carry the gradient.
+   */
+  public function testPickerGradientExtra(): void {
+    $gradient = 'linear-gradient(84deg,#213F7D 17.22%,rgba(33,63,125,0) 71.49%)';
+    $form = new class($gradient) implements \Drupal\Core\Form\FormInterface {
+
+      public function __construct(private string $gradient) {}
+
+      public function getFormId() {
+        return 'meck_colors_gradient_extra_test';
+      }
+
+      public function buildForm(array $form, FormStateInterface $form_state) {
+        $form['g'] = [
+          '#type' => 'meck_color_picker',
+          '#title' => 'Gradient color',
+          '#groups' => [],
+          '#extra' => [
+            'dark_blue' => ['label' => 'Dark Blue', 'hex' => '#213F7D', 'gradient' => $this->gradient, 'text' => '#FFFFFF'],
+            'bad' => ['label' => 'Bad', 'hex' => '#000000', 'gradient' => 'url(x)'],
+          ],
+          '#shades' => FALSE,
+          '#default_value' => 'dark_blue',
+        ];
+        return $form;
+      }
+
+      public function validateForm(array &$form, FormStateInterface $form_state) {}
+
+      public function submitForm(array &$form, FormStateInterface $form_state) {}
+
+    };
+    $built = $this->container->get('form_builder')->getForm($form);
+    $html = (string) $this->container->get('renderer')->renderInIsolation($built);
+    $this->assertStringContainsString('data-gradient="' . $gradient . '"', $html);
+    $this->assertStringContainsString('background-image:' . $gradient, html_entity_decode($html));
+    // An unsafe value is never printed.
+    $this->assertStringNotContainsString('url(x)', $html);
   }
 
 }

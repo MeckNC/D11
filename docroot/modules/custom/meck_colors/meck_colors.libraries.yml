@@ -20,7 +20,7 @@ picker_dialog:
   dependencies:
     - core/drupal
 picker:
-  version: 1.1.2
+  version: 1.1.6
   js:
     js/meck-color-picker.js: {}
   dependencies:
