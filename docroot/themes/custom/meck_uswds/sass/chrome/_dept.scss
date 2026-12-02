@@ -71,7 +71,9 @@
     .meck-navbar__row {
       gap: clamp(0.5rem, 1vw, 1rem);
       align-items: stretch;
-      min-height: 96px; // The 24px official banner completes the 120px header.
+      // Same height as the County header (Dec. 2026; was 96px for a 120px
+      // department header, about 20% taller than County's).
+      min-height: 4.9375rem;
     }
 
     .meck-navbar__brand {
