@@ -262,3 +262,16 @@ function meck_component_base_plugin_filter_block__layout_builder_alter(array &$d
     }
   }
 }
+
+/**
+ * Implements hook_form_FORM_ID_alter() for views_exposed_form.
+ *
+ * The Acquia DAM asset library's filters: its Category dropdown opens over
+ * the results instead of being cut off (css/dam-library.css).
+ */
+function meck_component_base_form_views_exposed_form_alter(array &$form, FormStateInterface $form_state): void {
+  $view = $form_state->get('view');
+  if ($view && str_starts_with((string) $view->id(), 'acquia_dam_asset_library')) {
+    $form['#attached']['library'][] = 'meck_component_base/dam_library';
+  }
+}

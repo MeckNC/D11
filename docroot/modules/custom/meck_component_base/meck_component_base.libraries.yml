@@ -71,3 +71,9 @@ dam_document_dialog:
     - core/jquery
     - core/drupal.dialog.ajax
     - core/once
+dam_library:
+  # Acquia DAM asset library dialog fixes (Category dropdown not clipped).
+  version: 1.6.3
+  css:
+    component:
+      css/dam-library.css: {}

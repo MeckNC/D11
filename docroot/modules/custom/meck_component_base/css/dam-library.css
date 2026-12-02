@@ -1,0 +1,9 @@
+/**
+ * Acquia DAM asset library in the media dialog: Gin Layout Builder hides
+ * overflow on exposed filter forms, which cut the Category dropdown off at
+ * the bottom of the filter panel. Let it open over the results.
+ */
+#views-exposed-form-acquia-dam-asset-library-widget.glb-views-exposed-form,
+.views-exposed-form[id^="views-exposed-form-acquia-dam-asset-library"] {
+  overflow: visible !important;
+}
