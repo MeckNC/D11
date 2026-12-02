@@ -294,8 +294,14 @@ jobs:
           . scripts/meo-stage-lib.sh
           SHA=$(git rev-parse HEAD)
           echo "Deploying ${{ inputs.ref }} ($SHA); Stage ran $PREV."
-          # Keep what Stage ran as a tag: the push replaces the branch.
-          git push meo "$PREV:refs/tags/stage-before-$(date -u +%Y%m%d-%H%M)-${PREV:0:9}" || true
+          # Keep what Stage ran as a tag before the push replaces the branch.
+          # The tag is made in MEO's Git itself (the commit may only exist
+          # there), and the deploy stops if it cannot be kept.
+          git fetch -q meo "refs/heads/$MEO_BRANCH"
+          if [ "$(git rev-parse FETCH_HEAD)" != "$PREV" ]; then
+            echo "::error::$MEO_BRANCH moved during the run. Nothing pushed; run again."; exit 1
+          fi
+          git push meo "$PREV:refs/tags/stage-before-$(date -u +%Y%m%d-%H%M)-${PREV:0:9}"
           meo_push_and_wait "$SHA" "$MEO_BRANCH" stage
 
       - name: updb, modules and cr on Stage sites
