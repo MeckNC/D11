@@ -67,7 +67,8 @@ $nav = $xp->query('//*[@id="block-sitenavigation"]')->item(0);
 $list = $nav ? $xp->query('.//ul', $nav)->item(0) : NULL;
 if (!$list) {
   echo "MENU none: $source has no Site navigation block. Nothing changed.\n";
-  exit(0);
+  // return, not exit(): Drush reports exit() in a script as a failure.
+  return;
 }
 
 $source_host = strtolower((string) parse_url($source, PHP_URL_HOST));
@@ -113,7 +114,7 @@ $read = static function (\DOMElement $ul) use (&$read, $xp, $to_uri): array {
 $items = $read($list);
 if (!$items) {
   echo "MENU none: the Site navigation block on $source is empty. Nothing changed.\n";
-  exit(0);
+  return;
 }
 
 // One top item (the department home) holding the rest.
@@ -134,7 +135,7 @@ $print($tree);
 
 if ($dry) {
   echo "MENU dry run: $count items; nothing saved.\n";
-  exit(0);
+  return;
 }
 
 $storage = \Drupal::entityTypeManager()->getStorage('menu_link_content');

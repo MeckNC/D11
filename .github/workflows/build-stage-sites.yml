@@ -111,7 +111,8 @@ jobs:
 
       - name: Build ${{ matrix.key }} from ${{ matrix.source }}
         run: |
-          set -uo pipefail
+          # One failed step does not stop the others (Actions runs bash -e).
+          set +e -uo pipefail
           . scripts/meo-stage-lib.sh
           q() { printf '%q' "$1"; }
           HOST="$KEY-mecklenburgmeostage.prod.acquia-sites.com"
@@ -147,6 +148,8 @@ jobs:
             grep -h -E "^(Created|Updated|Skipped|Left out|  ! )" "$RUNNER_TEMP/sync.txt" | tail -n 15 | sed 's/^/    /'
           } >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' "${RESULT[@]}"
+          # The job shows red when any step failed (all steps still ran).
+          ! printf '%s\n' "${RESULT[@]}" | grep -q FAILED
 
   finish:
     needs: build
