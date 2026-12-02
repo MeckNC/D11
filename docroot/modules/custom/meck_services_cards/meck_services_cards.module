@@ -63,6 +63,12 @@ function meck_services_cards_form_taxonomy_term_department_form_alter(array &$fo
  * the Department color field then.
  */
 function meck_services_cards_taxonomy_vocabulary_insert(\Drupal\taxonomy\VocabularyInterface $vocabulary): void {
+  // 1.3.3: not during a config import, which brings the field itself (on a
+  // fresh install the field was made here first, and the import's own copy
+  // then failed: "field storage does not exist", Stage, Dec. 2026).
+  if ($vocabulary->isSyncing()) {
+    return;
+  }
   if ($vocabulary->id() === DepartmentColorField::VOCABULARY) {
     DepartmentColorField::install();
   }
