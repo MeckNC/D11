@@ -60,6 +60,17 @@ site. So:
   site with `scripts/meck-www-sync.php` (dry run first, then `--draft`), then
   add its key to `MEO_D11_SITES`. County (`www`) first.
 
+**How MEO finds each site (sites.php).** On each deploy Acquia makes
+`docroot/sites/<site>/settings.php` for every site (owned by root; it sets
+`$AH_DRUPAL_SITE_NAME`, e.g. `county`, and loads `sites/default/settings.php`)
+and keeps the domain-to-site list in
+`/var/www/site-php/mecklenburgmeo/mecklenburgmeo-sites.inc`. `sites.php` must
+load that list first (the Site Factory code after it is skipped on MEO), and
+`sites/default/settings.php` loads `mecklenburgmeo-settings.common.inc` when
+the site name is set. Without the list every site falls back to
+`sites/default`, has no database and fails in `settings.php` (first D11
+deploy to Stage, Dec. 1, 2026).
+
 **How the workflows reach Stage (SSH, not Acquia's API).** MEO is an Acquia
 codebase, and Cloud API tokens do not list its environments, even tokens
 made by an account that can see MEO (first deploys, Dec. 1, 2026: "No
