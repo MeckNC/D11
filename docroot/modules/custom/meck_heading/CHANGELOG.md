@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0 – Dec. 2, 2026
+
+- The county homepage's section heading design: bold County 2020 Teal text
+  at the Typography size of its level, with a 72px by 6px rounded accent
+  bar under it (not the theme's older left bar). The bar color is any
+  MeckNC Colors picker color (palette ref, printed as its token), default
+  Park and Rec Light Orange Darker as on County; "No accent bar" leaves it
+  off. Setting heading_highlight is replaced by accent.
+
 ## 1.0.0 – Dec. 2, 2026
 
 - Meck Heading block (MeckNC Components): one heading, H1-H6, with the county
