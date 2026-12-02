@@ -12,7 +12,7 @@
  * Options:
  *   --dry-run  Print what would change; save nothing.
  *   --vocab=   Only these vocabularies (comma list). Default: age_group,
- *              program_type, service_type.
+ *              program_type, service_type, department.
  *
  * The services listing search (and the Meck Services Cards and old Services
  * listing filters) matches terms by UUID. Services on every county site are
@@ -22,13 +22,18 @@
  * with that UUID exists. Re-running updates the same terms; nothing is
  * duplicated. A local term with the same name but another UUID is reported,
  * not changed.
+ *
+ * Department (Dec. 2026): www is the parent site that department sites take
+ * their Department list from (Meck Regions 1.0.13), so County needs www's
+ * departments with their UUIDs, and the department link
+ * (field_department_url) where the site has that field.
  */
 
 use Drupal\taxonomy\Entity\Term;
 
 $args = (array) ($extra ?? []);
 $dry = in_array('--dry-run', $args, TRUE);
-$vocabs = ['age_group', 'program_type', 'service_type'];
+$vocabs = ['age_group', 'program_type', 'service_type', 'department'];
 foreach ($args as $a) {
   if (str_starts_with($a, '--vocab=')) {
     $vocabs = array_values(array_intersect($vocabs, array_map('trim', explode(',', substr($a, 8)))));
@@ -121,6 +126,11 @@ foreach ($vocabs as $vid) {
         'format' => in_array($desc['format'] ?? '', $formats, TRUE) ? $desc['format'] : 'full_html',
       ];
     }
+    // Department link (a link field on www and here).
+    $link = $a['field_department_url'] ?? NULL;
+    if ($term->hasField('field_department_url') && is_array($link) && preg_match('~^https?://~i', (string) ($link['uri'] ?? ''))) {
+      $values['field_department_url'] = ['uri' => (string) $link['uri'], 'title' => (string) ($link['title'] ?? '')];
+    }
     $parent_tids = [];
     foreach ($parents_of($item) as $pid) {
       if (isset($local_tids[$pid])) {
@@ -133,9 +143,9 @@ foreach ($vocabs as $vid) {
     foreach ($values as $field => $value) {
       $current = $field === 'parent'
         ? array_map('intval', array_column($term->get('parent')->getValue(), 'target_id')) ?: [0]
-        : ($field === 'description' ? ($term->get('description')->getValue()[0] ?? NULL) : $term->get($field)->value);
+        : (in_array($field, ['description', 'field_department_url'], TRUE) ? ($term->get($field)->getValue()[0] ?? NULL) : $term->get($field)->value);
       $wanted = $field === 'parent' ? array_map('intval', $value) : $value;
-      if ($field === 'description' && is_array($current)) {
+      if (in_array($field, ['description', 'field_department_url'], TRUE) && is_array($current)) {
         $current = array_intersect_key($current, $wanted);
       }
       if ($current != $wanted) {
