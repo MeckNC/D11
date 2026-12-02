@@ -691,24 +691,25 @@ $cardBlocks = static function (array $items, array $local, string $region = 'col
   return $out;
 };
 $hasImageTextCard = \Drupal::service('plugin.manager.block')->hasDefinition('meck_image_text_card');
-// Cards as a Card container section, one Meck Text per card.
+// Cards (when Meck Image text card is missing) as a two- or three-column
+// section, one Meck Text per card, taking the columns in turn. Card
+// containers are no longer made (Dec. 2026): card blocks set their own grid.
 $cardSection = static function (array $items, array $local, string $bg = '') use ($cardHtml, $meckText, $text, $uuid): Section {
-  $s = new Section('meck_card_container', [
+  $n = count($items) >= 3 ? 3 : 2;
+  $s = new Section($n === 3 ? 'meck_three_column' : 'meck_two_column', [
     'label' => '',
     'bg_color' => $bg,
     'spacing_outer' => 'sm',
     'spacing_inner' => 'remove',
-    'header_align' => 'left',
-    'width' => '12',
-    'cards_per_row' => count($items) >= 3 ? '3' : '2',
   ]);
   $s->setThirdPartySetting('lb_plus', 'uuid', $uuid->generate());
+  $regions = ['column_one', 'column_two', 'column_three'];
   $xp = NULL;
   foreach (array_values($items) as $w => $li) {
     $xp ??= new \DOMXPath($li->ownerDocument);
     $h = $xp->query('.//h1|.//h2|.//h3|.//h4|.//h5|.//h6', $li)->item(0);
-    $c = $meckText($cardHtml($li, $local), $text($h) ?: 'Card', 'row_two');
-    $c->setWeight($w);
+    $c = $meckText($cardHtml($li, $local), $text($h) ?: 'Card', $regions[$w % $n]);
+    $c->setWeight(intdiv($w, $n));
     $s->appendComponent($c);
   }
   return $s;
@@ -807,17 +808,15 @@ $servicesSection = static function (\DOMElement $block, \DOMXPath $xp, string $b
     'link_url' => '',
   ];
   $config = $filter + $config;
-  $s = new Section('meck_card_container', [
+  // A one-column section: Meck Services Cards sets its own columns.
+  $s = new Section('meck_one_column', [
     'label' => '',
     'bg_color' => $bg,
     'spacing_outer' => 'sm',
     'spacing_inner' => 'remove',
-    'header_align' => 'left',
-    'width' => '12',
-    'cards_per_row' => (string) $columns,
   ]);
   $s->setThirdPartySetting('lb_plus', 'uuid', $uuid->generate());
-  $s->appendComponent($component('meck_services_cards', 'Services', $config, 'row_two'));
+  $s->appendComponent($component('meck_services_cards', 'Services', $config, 'column_one'));
   return $s;
 };
 
@@ -1418,14 +1417,12 @@ $parse = static function (string $html, array $local, string $page_title = '') u
         ];
       }
       $columns = count($cards) >= 3 ? '3' : '2';
-      $cs = new Section('meck_card_container', [
+      // A one-column section: Meck Image text card sets its own columns.
+      $cs = new Section('meck_one_column', [
         'label' => '',
         'bg_color' => '',
         'spacing_outer' => 'sm',
         'spacing_inner' => 'remove',
-        'header_align' => 'left',
-        'width' => '12',
-        'cards_per_row' => $columns,
       ]);
       $cs->setThirdPartySetting('lb_plus', 'uuid', $uuid->generate());
       $cs->appendComponent($component('meck_image_text_card', 'Image text cards', ['data' => [
@@ -1437,7 +1434,7 @@ $parse = static function (string $html, array $local, string $page_title = '') u
         'cards' => $cards,
         'more_text' => 'See More',
         'more_link' => '',
-      ]], 'row_two'));
+      ]], 'column_one'));
       $grouped[] = $cs;
     }
     else {
