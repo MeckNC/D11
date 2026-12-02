@@ -174,8 +174,23 @@ $http = \Drupal::httpClient();
 $report = [];
 
 // ---------------------------------------------------------------- Helpers.
+// Live sites sometimes answer 503 or time out under load (hl.mecknc.gov,
+// Dec. 2026): try up to four times, waiting 5, 15 and 45 seconds.
 $get = static function (string $url) use ($http): string {
-  return (string) $http->get($url, ['timeout' => 60, 'headers' => ['Accept' => '*/*']])->getBody();
+  for ($try = 1; ; $try++) {
+    try {
+      return (string) $http->get($url, ['timeout' => 60, 'headers' => ['Accept' => '*/*']])->getBody();
+    }
+    catch (\GuzzleHttp\Exception\TransferException $e) {
+      $status = $e instanceof \GuzzleHttp\Exception\RequestException && $e->getResponse() ? $e->getResponse()->getStatusCode() : 0;
+      if ($try >= 4 || ($status && $status < 500 && $status !== 429)) {
+        throw $e;
+      }
+      $wait = 5 * 3 ** ($try - 1);
+      fwrite(STDERR, "  ($url: " . ($status ?: 'no answer') . ", retrying in {$wait}s)\n");
+      sleep($wait);
+    }
+  }
 };
 $jsonapi = static function (string $path) use ($get): array {
   $out = ['data' => [], 'included' => []];
