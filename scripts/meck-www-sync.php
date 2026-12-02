@@ -1561,7 +1561,14 @@ if ($skip_terms) {
         }
         $vocab = substr($ref['type'], 15);
         if (!array_key_exists($ref['id'], $names)) {
-          $r = json_decode($get(WWW . "/jsonapi/taxonomy_term/$vocab/{$ref['id']}?fields%5Btaxonomy_term--$vocab%5D=name"), TRUE);
+          // A deleted term shows as id "missing" and answers 404
+          // (news.mecknc.gov, Dec. 2026): no name, and the item stays.
+          try {
+            $r = $ref['id'] === 'missing' ? [] : json_decode($get(WWW . "/jsonapi/taxonomy_term/$vocab/{$ref['id']}?fields%5Btaxonomy_term--$vocab%5D=name"), TRUE);
+          }
+          catch (\GuzzleHttp\Exception\TransferException $e) {
+            $r = [];
+          }
           $names[$ref['id']] = $r['data']['attributes']['name'] ?? '';
         }
         $terms[] = mb_strtolower($names[$ref['id']]);
@@ -1621,7 +1628,13 @@ $rel_names = static function (array $rel) use ($get): array {
     static $cache = [];
     $key = $ref['id'];
     if (!isset($cache[$key])) {
-      $r = json_decode($get(WWW . "/jsonapi/taxonomy_term/$vocab/{$ref['id']}?fields%5Btaxonomy_term--$vocab%5D=name"), TRUE);
+      // A deleted term ("missing", or a 404) has no name.
+      try {
+        $r = $ref['id'] === 'missing' ? [] : json_decode($get(WWW . "/jsonapi/taxonomy_term/$vocab/{$ref['id']}?fields%5Btaxonomy_term--$vocab%5D=name"), TRUE);
+      }
+      catch (\GuzzleHttp\Exception\TransferException $e) {
+        $r = [];
+      }
       $cache[$key] = $r['data']['attributes']['name'] ?? NULL;
     }
     if ($cache[$key]) {
