@@ -5,6 +5,9 @@
 set -o pipefail
 cd "$(dirname "$0")/../docroot" || exit 1
 SRC=/tmp/cfg-merged; rm -rf $SRC; mkdir $SRC; cp ../config/default/*.yml ../config/fresh-install/*.yml $SRC/
+# On Acquia environments the code is read-only and cp keeps that: make the
+# copies writable, or the edits below fail silently (Dec. 1, 2026, Stage).
+chmod -R u+w $SRC || exit 1
 # Leave out config that needs a module only a site split turns on (the hl and
 # parkandrec splits add meck_property_page and meck_park, so for example the
 # Meck Historic Property display), and config that depends on what is left out.
@@ -56,8 +59,8 @@ require "../vendor/autoload.php";
 $f = getenv("SRC") . "/config_ignore.settings.yml";
 $d = Symfony\Component\Yaml\Yaml::parseFile($f);
 $d["ignored_config_entities"] = [];
-file_put_contents($f, Symfony\Component\Yaml\Yaml::dump($d, 4, 2));
-' || exit 1
+file_put_contents($f, Symfony\Component\Yaml\Yaml::dump($d, 4, 2)) !== FALSE || exit(1);
+' || { echo "Could not empty the Config Ignore list in $SRC"; exit 1; }
 drush php:eval "\Drupal::configFactory()->getEditable('config_ignore.settings')->set('ignored_config_entities', [])->save();"
 drush config:import -y --source=$SRC || exit 5
 # Some referenced_image displays block the partial import; the final full import recreates them.
@@ -66,10 +69,10 @@ for c in $(drush sqlq "SELECT name FROM config WHERE name LIKE 'core.entity_view
 drush php:eval "\Drupal::configFactory()->getEditable('config_ignore.settings')->set('ignored_config_entities', [])->save();"
 CFG_SOURCE=../config/fresh-install drush php:script ../scripts/uuid-sync.php
 drush config:import --partial --source=../config/fresh-install -y; R=$?
-mkdir -p /tmp/ci && cp ../config/default/config_ignore.settings.yml /tmp/ci/ && drush config:import --partial --source=/tmp/ci -y
+mkdir -p /tmp/ci && cp -f ../config/default/config_ignore.settings.yml /tmp/ci/ && chmod u+w /tmp/ci/*.yml && drush config:import --partial --source=/tmp/ci -y
 [ $R -eq 0 ] || exit 6
 # Final full import with Config Ignore on, from the filtered folder (so config
 # for split-only modules stays out) with the real Config Ignore list back.
-cp ../config/default/config_ignore.settings.yml $SRC/
+cp -f ../config/default/config_ignore.settings.yml $SRC/ && chmod u+w $SRC/config_ignore.settings.yml
 drush config:import -y --source=$SRC || exit 7
 drush cache:rebuild && echo INSTALL_OK
