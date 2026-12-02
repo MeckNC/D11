@@ -187,7 +187,9 @@ $report = [];
 $get = static function (string $url, int $tries = 4) use ($http): string {
   for ($try = 1; ; $try++) {
     try {
-      return (string) $http->get($url, ['timeout' => 60, 'headers' => ['Accept' => '*/*']])->getBody();
+      // template.mecknc.gov (the site copied for new sites) has no certificate
+      // of its own name (Dec. 2026).
+      return (string) $http->get($url, ['timeout' => 60, 'headers' => ['Accept' => '*/*'], 'verify' => !preg_match('#^https://template\.mecknc\.gov/#i', $url)])->getBody();
     }
     catch (\GuzzleHttp\Exception\TransferException $e) {
       $status = $e instanceof \GuzzleHttp\Exception\RequestException && $e->getResponse() ? $e->getResponse()->getStatusCode() : 0;

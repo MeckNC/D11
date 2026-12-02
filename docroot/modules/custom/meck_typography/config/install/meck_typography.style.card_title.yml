@@ -1,0 +1,33 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_typography.font.roboto
+id: card_title
+label: 'Card title'
+element: card_title
+font: roboto
+font_weight: 700
+font_style: normal
+text_transform: none
+text_decoration: none
+letter_spacing: '0'
+size_desktop: 1.25rem
+size_mobile: 1.125rem
+line_height_desktop: '1.25'
+line_height_mobile: '1.3'
+color: '#213F7D'
+color_token: county_2027/county_dark_blue
+spacing_before: '0'
+spacing_after: 0.5rem
+max_width: none
+list_indent: ''
+list_marker: ''
+border: ''
+padding: ''
+focus_outline: ''
+background: ''
+text_align: start
+weight: 210
+hidden: false
+note: 'Titles inside Meck cards (Icon card, Image text card, Services cards): Roboto Bold 20px / 1.25 on desktop, County Dark Blue #213F7D (as headings and event card titles). Tokens --meck-type-card-title-*.'

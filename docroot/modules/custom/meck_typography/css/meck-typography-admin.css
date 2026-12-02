@@ -195,3 +195,14 @@
 .meck-type-admin.is-text-spacing .meck-type-specimen p {
   margin-bottom: 2em !important;
 }
+
+/* 1.0.14: the component heading sample's accent bar (as Meck Heading). */
+.meck-type-specimen__bar::after {
+  content: "";
+  display: block;
+  width: 4.5rem;
+  height: 6px;
+  margin-top: 0.625rem;
+  border-radius: 3px;
+  background: var(--meck-heading-bar, #bf472d);
+}

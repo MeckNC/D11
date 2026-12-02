@@ -589,3 +589,36 @@ function meck_typography_update_10007() {
   }
   return t('Typography Round 1 (1.0.11). @parts', ['@parts' => implode(' ', $parts)]);
 }
+
+/**
+ * Adds the Component heading and Card title styles (1.0.14).
+ *
+ * They show on the Typography page under Components and publish the tokens
+ * --meck-type-component-heading-* and --meck-type-card-title-*. Styles that
+ * already exist are left as they are.
+ */
+function meck_typography_update_10008() {
+  $seed = new FileStorage(\Drupal::service('extension.list.module')->getPath('meck_typography') . '/config/install');
+  $factory = \Drupal::configFactory();
+  $added = [];
+  foreach (['component_heading', 'card_title'] as $id) {
+    $name = 'meck_typography.style.' . $id;
+    if (!$factory->get($name)->isNew()) {
+      continue;
+    }
+    $data = $seed->read($name);
+    if (!$data) {
+      continue;
+    }
+    if (($data['color_token'] ?? '') === '' && PaletteColor::available()) {
+      $data['color_token'] = (string) (PaletteColor::refForHex((string) $data['color']) ?? '');
+    }
+    \Drupal::entityTypeManager()->getStorage('meck_type_style')->create($data)->save();
+    $added[] = $data['label'];
+  }
+  \Drupal::service('cache_tags.invalidator')->invalidateTags(array_merge(Typography::TAGS, ['library_info']));
+  $typography = \Drupal::service('meck_typography.typography');
+  $typography->invalidate();
+  $typography->cssUri();
+  return $added ? t('Added the styles: @list.', ['@list' => implode(', ', $added)]) : t('The component styles were already there.');
+}

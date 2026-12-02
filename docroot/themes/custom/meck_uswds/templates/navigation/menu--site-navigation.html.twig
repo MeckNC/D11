@@ -29,14 +29,14 @@
 {% if links %}
   <div class="meck-dept" data-meck-dept>
     <button type="button" class="meck-dept__switcher" aria-expanded="false" aria-controls="meck-dept-mega" data-meck-dept-toggle>
-      <span class="meck-dept__eyebrow">{{ 'Department'|t }}</span>
+      {% if is_department ?? true %}<span class="meck-dept__eyebrow">{{ 'Department'|t }}</span>{% endif %}
       <span class="meck-dept__name-row">
         <span class="meck-dept__name">{{ site_name }}</span>
         {{ icons.chevron_down('meck-dept__chevron') }}
       </span>
     </button>
     <p class="meck-dept__id">
-      <span class="meck-dept__eyebrow">{{ 'Department'|t }}</span>
+      {% if is_department ?? true %}<span class="meck-dept__eyebrow">{{ 'Department'|t }}</span>{% endif %}
       <span class="meck-dept__name">{{ site_name }}</span>
     </p>
 

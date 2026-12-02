@@ -481,6 +481,12 @@ class OverviewForm extends FormBase {
         $inner = '<p class="meck-type-specimen__el"><mark style="' . $style_attr . '" data-meck-fox>' . $fox . '</mark></p>';
         break;
 
+      case 'component-heading':
+        // The accent bar is drawn by the component (Meck Heading's picker
+        // color); the sample uses the County homepage's default bar.
+        $inner = '<h2 class="meck-type-specimen__el meck-type-specimen__fox meck-type-specimen__bar" style="' . $style_attr . '" data-meck-fox>' . $fox . '</h2>';
+        break;
+
       case 'button':
         $inner = '<p class="meck-type-specimen__el"><button type="button" style="' . $style_attr . '" tabindex="-1" data-meck-fox>' . $fox . '</button></p>';
         break;

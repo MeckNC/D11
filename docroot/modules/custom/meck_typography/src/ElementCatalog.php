@@ -20,12 +20,13 @@ final class ElementCatalog {
    * Element definitions, in display order.
    *
    * Each item: label, group, tag, heading_level?, is_body?, specimen
-   * (fox|list-ul|list-ol|list-dl|blockquote|table|form|links|code|mark|button).
+   * (fox|list-ul|list-ol|list-dl|blockquote|table|form|links|code|mark|button|
+   * component-heading).
    */
   public const ELEMENTS = [
     'h1' => ['label' => 'H1', 'group' => 'headings', 'tag' => 'h1', 'heading_level' => 1, 'is_body' => FALSE, 'specimen' => 'fox'],
     'h2' => ['label' => 'H2', 'group' => 'headings', 'tag' => 'h2', 'heading_level' => 2, 'is_body' => FALSE, 'specimen' => 'fox'],
-    'h3' => ['label' => 'H3', 'group' => 'headings', 'tag' => 'h3', 'heading_level' => 3, 'is_body' => FALSE, 'specimen' => 'fox'],
+    'h3' => ['label' => 'H3', 'group' => 'headings', 'tag' => 'h3', 'is_body' => FALSE, 'specimen' => 'fox'],
     'h4' => ['label' => 'H4', 'group' => 'headings', 'tag' => 'h4', 'heading_level' => 4, 'is_body' => FALSE, 'specimen' => 'fox'],
     'h5' => ['label' => 'H5', 'group' => 'headings', 'tag' => 'h5', 'heading_level' => 5, 'is_body' => FALSE, 'specimen' => 'fox'],
     'h6' => ['label' => 'H6', 'group' => 'headings', 'tag' => 'h6', 'heading_level' => 6, 'is_body' => FALSE, 'specimen' => 'fox'],
@@ -56,6 +57,10 @@ final class ElementCatalog {
     'form_label' => ['label' => 'Form label', 'group' => 'form', 'tag' => 'label', 'is_body' => TRUE, 'specimen' => 'form'],
     'form_input' => ['label' => 'Form input', 'group' => 'form', 'tag' => 'input', 'is_body' => TRUE, 'specimen' => 'form'],
     'form_help' => ['label' => 'Form help text', 'group' => 'form', 'tag' => 'p', 'is_body' => TRUE, 'specimen' => 'form'],
+    // 1.0.14: the shared component styles (Meck Heading, section headings of
+    // the Meck components, card titles), as on the County homepage.
+    'component_heading' => ['label' => 'Component heading (with accent bar)', 'group' => 'components', 'tag' => 'h2', 'is_body' => FALSE, 'specimen' => 'component-heading'],
+    'card_title' => ['label' => 'Card title', 'group' => 'components', 'tag' => 'h3', 'is_body' => FALSE, 'specimen' => 'fox'],
   ];
 
   /**
@@ -71,6 +76,7 @@ final class ElementCatalog {
     'code' => 'Code',
     'table' => 'Tables and captions',
     'form' => 'Buttons and forms',
+    'components' => 'Components',
     'custom' => 'Custom',
   ];
 

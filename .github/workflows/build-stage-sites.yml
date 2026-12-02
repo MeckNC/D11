@@ -1,0 +1,206 @@
+# Build MEO Stage sites as D11 department and program sites, the way the afm
+# pilot was built (Dec. 2, 2026), several at a time, from the list in
+# scripts/data/meo-sites.json.
+#
+# Each site, in its own job:
+#   1. scripts/d11-fresh-install.sh   REPLACES the site's database.
+#   2. Acquia DAM: the connection copied from parks (never printed).
+#   3. County's shared terms           scripts/meck-www-terms.php
+#   4. Pages from its live site        scripts/meck-www-sync.php --with-home
+#   5. Its menu from its live site     scripts/meck-site-menu.php
+#   6. Site name and department        scripts/meck-site-settings.php
+#
+# Then, once every site is done ("finish"), on every D11 site on Stage
+# (county, parks, hlc, afm and the built ones):
+#   - Shield off (shield.settings shield_enable 0).
+#   - Search: the content index made writable and indexed, but only when it
+#     points at the Stage SearchStax server (searchstax_studio_stage_server);
+#     otherwise it is left alone and reported.
+#   - A one-time login link per built site, printed as "ULI <key> <link>".
+#
+# Run: gh workflow run build-stage-sites.yml -f confirm=BUILD
+#   only=   comma list of keys to build (default: every site in the list)
+#   finish= yes (default) or no
+
+name: Build Stage sites
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type BUILD: every listed site''s Stage database is replaced'
+        required: true
+      only:
+        description: 'Comma list of site keys to build (empty: every site in scripts/data/meo-sites.json)'
+        required: false
+        default: ''
+      parallel:
+        description: 'Sites built at once'
+        required: false
+        default: '3'
+      finish:
+        description: 'After the builds: Shield off, indexing and login links (yes/no)'
+        required: false
+        default: 'yes'
+
+concurrency:
+  group: meo-stage-build
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          set -euo pipefail
+          [ "$CONFIRM" = "BUILD" ] || { echo "::error::Type BUILD in confirm."; exit 1; }
+          M=$(python3 - <<'EOF'
+          import json, os, re
+          sites = json.load(open('scripts/data/meo-sites.json'))['sites']
+          only = [s.strip() for s in os.environ.get('ONLY', '').split(',') if s.strip()]
+          if only:
+              sites = [s for s in sites if s['key'] in only]
+          for s in sites:
+              assert re.fullmatch(r'[a-z0-9]+', s['key']), s
+              assert re.fullmatch(r'https://[a-z0-9.-]+\.mecknc\.gov', s['source']), s
+              for f in ('name', 'department'):
+                  assert re.fullmatch(r"[A-Za-z0-9 ,.&'()-]*", s[f]), s
+          print(json.dumps({'include': sites}))
+          EOF
+          )
+          echo "matrix=$M" >> "$GITHUB_OUTPUT"
+          echo "$M" | python3 -c 'import json,sys; print("Sites:", ", ".join(s["key"] for s in json.load(sys.stdin)["include"]))'
+
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.parallel) }}
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      KEY: ${{ matrix.key }}
+      SOURCE: ${{ matrix.source }}
+      NAME: ${{ matrix.name }}
+      DEPT: ${{ matrix.department }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: SSH key and pinned host keys
+        env:
+          SSH_KEY: ${{ secrets.MEO_SSH_PRIVATE_KEY }}
+          KNOWN_HOSTS: ${{ vars.MEO_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host *\n  StrictHostKeyChecking yes\n  IdentitiesOnly yes\n  IdentityFile ~/.ssh/id_rsa\n' > ~/.ssh/config
+
+      - name: Build ${{ matrix.key }} from ${{ matrix.source }}
+        run: |
+          set -uo pipefail
+          . scripts/meo-stage-lib.sh
+          q() { printf '%q' "$1"; }
+          HOST="$KEY-mecklenburgmeostage.prod.acquia-sites.com"
+          URI="https://$HOST"
+          PARKS="https://parks-mecklenburgmeostage.prod.acquia-sites.com"
+          stage_domains | grep -qx "$HOST" || { echo "::error::$HOST is not a site on Stage."; exit 1; }
+          RUNS=/mnt/files/mecklenburgmeo.stage/backups/runs
+          STAMP=$(date -u +%Y%m%d-%H%M%S)
+          RESULT=()
+          step() { # step <label> <command on Stage>
+            local label="$1" cmd="$2" log="$RUNS/$KEY-build-$1-$STAMP.log"
+            echo "::group::$label"
+            stage_sh "mkdir -p $RUNS && cd $MEO_ROOT && export DRUSH_OPTIONS_URI=$(q "$URI") && { $cmd ; } 2>&1 | tee $log; exit \${PIPESTATUS[0]}" | tee "$RUNNER_TEMP/$label.txt"
+            local status=${PIPESTATUS[0]}
+            echo "::endgroup::"
+            RESULT+=("$label: $([ "$status" -eq 0 ] && echo ok || echo "FAILED ($status)")")
+            return "$status"
+          }
+          if ! step install "bash scripts/d11-fresh-install.sh" || ! grep -q INSTALL_OK "$RUNNER_TEMP/install.txt"; then
+            echo "## $KEY: install FAILED" >> "$GITHUB_STEP_SUMMARY"; exit 1
+          fi
+          step dam "N=0; for k in acquia_dam_token acquia_dam_refresh_token acquia_dam_username; do V=\$(drush --uri=$PARKS state:get \$k --format=string 2>/dev/null); if [ -n \"\$V\" ]; then drush state:set \$k \"\$V\" >/dev/null 2>&1 && N=\$((N+1)); fi; done; unset V; drush cr >/dev/null; echo \"DAM values copied: \$N\"; drush php:eval 'echo \\Drupal::service(\"acquia_dam.authentication_service\")->isSiteAuthenticated() ? \"DAM: connected\" : \"DAM: NOT connected\", PHP_EOL;'"
+          step terms "drush php:script scripts/meck-www-terms.php"
+          step sync "drush php:script scripts/meck-www-sync.php -- --source=$(q "$SOURCE") --with-home && drush cr"
+          step menu "drush php:script scripts/meck-site-menu.php -- --source=$(q "$SOURCE")"
+          SETTINGS="drush php:script scripts/meck-site-settings.php -- --name=$(q "$NAME")"
+          [ -n "$DEPT" ] && SETTINGS="$SETTINGS --department=$(q "$DEPT")"
+          step settings "$SETTINGS"
+          {
+            echo "## $KEY ($SOURCE)"
+            printf -- '- %s\n' "${RESULT[@]}"
+            grep -h -E "^(DAM: |MENU |SETTINGS )" "$RUNNER_TEMP"/*.txt | sed 's/^/- /'
+            grep -h -E "^(Created|Updated|Skipped|Left out|  ! )" "$RUNNER_TEMP/sync.txt" | tail -n 15 | sed 's/^/    /'
+          } >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "${RESULT[@]}"
+
+  finish:
+    needs: build
+    if: ${{ always() && inputs.finish == 'yes' && needs.build.result != 'cancelled' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: SSH key and pinned host keys
+        env:
+          SSH_KEY: ${{ secrets.MEO_SSH_PRIVATE_KEY }}
+          KNOWN_HOSTS: ${{ vars.MEO_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host *\n  StrictHostKeyChecking yes\n  IdentitiesOnly yes\n  IdentityFile ~/.ssh/id_rsa\n' > ~/.ssh/config
+
+      - name: Shield off, indexing and login links
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          set -uo pipefail
+          . scripts/meo-stage-lib.sh
+          BUILT=$(ONLY="$ONLY" python3 -c 'import json,os; o=[s.strip() for s in os.environ["ONLY"].split(",") if s.strip()]; print(" ".join(s["key"] for s in json.load(open("scripts/data/meo-sites.json"))["sites"] if not o or s["key"] in o))')
+          DOMAINS=$(stage_domains)
+          echo "## Finish" >> "$GITHUB_STEP_SUMMARY"
+          for KEY in county parks hlc afm $BUILT; do
+            URI="https://$KEY-mecklenburgmeostage.prod.acquia-sites.com"
+            echo "$DOMAINS" | grep -qx "${URI#https://}" || continue
+            # Only sites that are D11 (the meck_heading module is on).
+            if ! stage_sh "cd $MEO_ROOT && drush --uri=$URI pm:list --status=enabled --field=name 2>/dev/null | grep -qx meck_heading"; then
+              echo "- $KEY: not D11, left alone" >> "$GITHUB_STEP_SUMMARY"; continue
+            fi
+            stage_sh "cd $MEO_ROOT && drush --uri=$URI config:set shield.settings shield_enable 0 -y >/dev/null 2>&1 && drush --uri=$URI cr >/dev/null 2>&1 && echo SHIELD off" | sed "s/^/$KEY /"
+            echo "- $KEY: Shield off" >> "$GITHUB_STEP_SUMMARY"
+          done
+          # Login links before the long indexing, so they are ready first.
+          for KEY in $BUILT; do
+            URI="https://$KEY-mecklenburgmeostage.prod.acquia-sites.com"
+            L=$(stage_sh "cd $MEO_ROOT && drush --uri=$URI user:login --no-browser 2>/dev/null" | grep -m1 '/user/reset/')
+            [ -n "$L" ] && echo "ULI $KEY $L"
+          done
+          for KEY in county parks hlc afm $BUILT; do
+            URI="https://$KEY-mecklenburgmeostage.prod.acquia-sites.com"
+            echo "$DOMAINS" | grep -qx "${URI#https://}" || continue
+            SERVER=$(stage_sh "cd $MEO_ROOT && drush --uri=$URI config:get search_api.index.content server --format=string 2>/dev/null" | tail -n 1)
+            if [ "$SERVER" != "searchstax_studio_stage_server" ]; then
+              echo "- $KEY: search not indexed (index server is '${SERVER:-none}', not the Stage server)" >> "$GITHUB_STEP_SUMMARY"; continue
+            fi
+            OUT=$(stage_sh "cd $MEO_ROOT && drush --uri=$URI config:set search_api.index.content read_only 0 -y >/dev/null 2>&1; drush --uri=$URI search-api:index content --batch-size=50 2>&1 | tail -n 3; drush --uri=$URI search-api:status content 2>&1 | tail -n 2")
+            echo "$OUT" | sed "s/^/$KEY /"
+            echo "- $KEY: indexed: $(echo "$OUT" | tail -n 1 | tr -s ' ')" >> "$GITHUB_STEP_SUMMARY"
+          done
