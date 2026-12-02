@@ -291,7 +291,11 @@ $classMatch = static function (\DOMElement $e, string $regex): ?string {
   }
   return NULL;
 };
-$text = static fn(?\DOMNode $n): string => $n ? trim(preg_replace('/\s+/u', ' ', $n->textContent)) : '';
+// Screen-reader notices the live site's scripts add to links ("(opens in a
+// new tab)", "(link is external)", ...): the D11 components print their own,
+// so copying them doubled the notice (Parks Icon card titles, Dec. 2026).
+const MECK_SYNC_NOTICE = '/\s*\((?:opens in a new (?:tab|window)(?: or window)?|link is external|link sends email|link is a phone number)\)/iu';
+$text = static fn(?\DOMNode $n): string => $n ? trim(preg_replace(['/\s+/u', MECK_SYNC_NOTICE], [' ', ''], $n->textContent)) : '';
 
 // ------------------------------------------------------ Services listings.
 // A service URL as the index keeps it, for comparing.
@@ -823,6 +827,12 @@ $parse = static function (string $html, array $local, string $page_title = '') u
   $dom = new \DOMDocument();
   libxml_use_internal_errors(TRUE);
   $dom->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_NOERROR | LIBXML_NOWARNING);
+  // Drop screen-reader-only notices and extlink icons from the live page.
+  foreach (iterator_to_array((new \DOMXPath($dom))->query("//*[contains(concat(' ', normalize-space(@class), ' '), ' usa-sr-only ') or contains(concat(' ', normalize-space(@class), ' '), ' visually-hidden ') or contains(concat(' ', normalize-space(@class), ' '), ' element-invisible ') or contains(concat(' ', normalize-space(@class), ' '), ' extlink ') or (self::svg and contains(concat(' ', normalize-space(@class), ' '), ' ext '))]")) as $sr) {
+    if (preg_match(MECK_SYNC_NOTICE, ' ' . $sr->textContent . ' ') || trim($sr->textContent) === '' || $sr->nodeName === 'svg') {
+      $sr->parentNode?->removeChild($sr);
+    }
+  }
   libxml_clear_errors();
   $xp = new \DOMXPath($dom);
   $cls = fn(string $c) => "contains(concat(' ', normalize-space(@class), ' '), ' $c ')";
