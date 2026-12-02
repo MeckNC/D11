@@ -223,7 +223,7 @@ $text = static fn(?\DOMNode $n): string => $n ? trim(preg_replace('/\s+/u', ' ',
 $norm_url = static fn(string $u): string => strtolower(rtrim(preg_replace('~^http://~i', 'https://', trim($u)), '/'));
 // Every indexed service: URL => [age_groups|program_types|service_types => [term UUID => TRUE]].
 $services_index = NULL;
-$services_of = static function () use (&$services_index, $norm_url): array {
+$services_of = static function () use (&$services_index, $norm_url, &$report): array {
   if ($services_index !== NULL) {
     return $services_index;
   }
@@ -238,7 +238,15 @@ $services_of = static function () use (&$services_index, $norm_url): array {
     $q->addCondition('type', 'service');
     $q->range($offset, 200);
     $q->setOption('search_api_bypass_access', TRUE);
-    $found = $q->execute()->getResultItems();
+    try {
+      $found = $q->execute()->getResultItems();
+    }
+    catch (\Throwable $e) {
+      // No working search server here (Stage, for example): no services
+      // filters, so the listing is left to place by hand.
+      $report[] = '  ! Search index unavailable, services listings need placing by hand: ' . $e->getMessage();
+      break;
+    }
     foreach ($found as $item) {
       $u = $item->getField('url', FALSE);
       $url = $u ? $norm_url((string) ($u->getValues()[0] ?? '')) : '';
