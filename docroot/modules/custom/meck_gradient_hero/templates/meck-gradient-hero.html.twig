@@ -24,4 +24,11 @@
     button_external: button.external ? true : false,
   }) -%}
 {%- endif -%}
+{%- if button2 -%}
+  {%- set props = props|merge({
+    button2_url: button2.url,
+    button2_label: button2.label,
+    button2_external: button2.external ? true : false,
+  }) -%}
+{%- endif -%}
 {{- include('meck_gradient_hero:meck_gradient_hero', props, with_context = false) -}}

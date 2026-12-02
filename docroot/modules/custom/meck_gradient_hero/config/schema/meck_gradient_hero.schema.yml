@@ -20,6 +20,12 @@ block.settings.meck_gradient_hero:
     button_label:
       type: label
       label: 'Button label'
+    button2_uri:
+      type: string
+      label: 'Second button URL (entity:, internal: or https URI)'
+    button2_label:
+      type: label
+      label: 'Second button label'
     gradient:
       type: string
       label: 'Gradient color (meck_colors gradient id)'

@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Gradient Hero: a Layout Builder block (photo, gradient, heading, button).
+ * Gradient Hero: a Layout Builder block (photo, gradient, heading, up to two buttons).
  */
 
 use Drupal\Core\Cache\CacheableMetadata;
@@ -17,7 +17,7 @@ use Drupal\layout_builder\Entity\LayoutEntityDisplayInterface;
  */
 function meck_gradient_hero_help($route_name, RouteMatchInterface $route_match) {
   if ($route_name === 'help.page.meck_gradient_hero') {
-    return '<p>' . t('Provides the <em>Gradient Hero</em> block (Layout Builder, category Meck): a photo from the Media Library or Acquia DAM under a MeckNC Colors gradient (Dark Blue, Dark Gold, Dark Green, Dark Teal, Dark Purple or Dark Orange, on the left or right), with a heading (H2 by default; the level is selectable), an optional summary and an optional white button on the solid part of the gradient. The page title always shows, unless Hide page title is ticked on the page.') . '</p>';
+    return '<p>' . t('Provides the <em>Gradient Hero</em> block (Layout Builder, category MeckNC Components): a photo from the Media Library or Acquia DAM under a MeckNC Colors gradient (Dark Blue, Dark Gold, Dark Green, Dark Teal, Dark Purple or Dark Orange, on the left or right), with a heading (H2 by default; the level is selectable), an optional summary and up to two optional white buttons on the solid part of the gradient. The page title always shows, unless Hide page title is ticked on the page.') . '</p>';
   }
   return NULL;
 }
@@ -33,6 +33,7 @@ function meck_gradient_hero_theme($existing, $type, $theme, $path) {
         'summary' => '',
         'image' => NULL,
         'button' => NULL,
+        'button2' => NULL,
         'heading_id' => 'meck-gradient-hero-title',
         'heading_level' => '2',
         'gradient' => 'dark_blue',
