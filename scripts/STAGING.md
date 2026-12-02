@@ -60,16 +60,31 @@ site. So:
   site with `scripts/meck-www-sync.php` (dry run first, then `--draft`), then
   add its key to `MEO_D11_SITES`. County (`www`) first.
 
-**Which environment the workflows use (`MEO_ENV_ID`).** Deploy and Roll back
-find Stage by the alias `mecklenburgmeo.stage`, or by the environment ID in
-the optional GitHub variable `MEO_ENV_ID`. Right after signing in they check
-that the Acquia API key can see that environment; if not, they stop before
-touching Stage and list the applications the key can see. The first deploy
-(Dec. 1, 2026) stopped there: "No applications match the alias
-*:mecklenburgmeo". Either the key belongs to an Acquia user without access to
-the MEO application (give that user access or make a key as a user who has
-it), or the alias differs (set `MEO_ENV_ID`; in the IDE,
-`acli api:environments:find mecklenburgmeo.stage | jq -r .id` shows the ID).
+**How the workflows reach Stage (SSH, not Acquia's API).** MEO is an Acquia
+codebase, and Cloud API tokens do not list its environments, even tokens
+made by an account that can see MEO (first deploys, Dec. 1, 2026: "No
+applications match the alias", then "cannot see the Stage environment" with
+a fresh token). So Deploy and Roll back use only the deploy key
+(`MEO_SSH_PRIVATE_KEY`) and the pinned host keys (`MEO_KNOWN_HOSTS`, which
+must hold the lines for `us-east-1.vcs.acquia.io` and
+`mecklenburgmeostage.ssh.prod.acquia-sites.com`), through
+`scripts/meo-stage-lib.sh`:
+
+- Drush runs on Stage over SSH (`mecklenburgmeo.stage@...`, from
+  `/var/www/html`).
+- Code goes to Stage by a push to the branch Stage already runs
+  (`MEO_STAGE_BRANCH`, default `stage-deploy`; Acquia: Environments > Stage
+  > Current code version), which Acquia deploys by itself. Each push adds
+  one commit with `.meo-deploy` (the deployed commit), and the run waits
+  until Stage serves it (up to 20 minutes). What the branch pointed to
+  before is kept as a `stage-before-...` tag and in the backup's `code.txt`.
+- Backups go to `/mnt/files/mecklenburgmeo.stage/backups/`.
+- "all" sites reads the host names from Stage's `sites.php`; if that fails,
+  name the domains instead.
+
+The `MEO_ACQUIA_API_KEY` and `MEO_ACQUIA_API_SECRET` secrets and the
+`MEO_ENV_ID` variable are no longer used; delete them, and the matching
+tokens in Acquia (profile > API Tokens), once a deploy has worked.
 
 **After the Acquia security incident (Nov. 2026):** make the deploy keys
 new once Acquia is back (a new Acquia API key and secret, and a new SSH key
