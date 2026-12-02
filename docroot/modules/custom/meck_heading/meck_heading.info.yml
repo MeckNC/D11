@@ -1,0 +1,10 @@
+name: 'Meck Heading'
+type: module
+description: 'A heading on its own (H1-H6) for Layout Builder, styled like the county site''s headings, with a MeckNC Colors accent bar.'
+package: 'Mecklenburg Components'
+core_version_requirement: ^10.3 || ^11
+version: '1.0.0'
+dependencies:
+  - drupal:block
+  - meck_component_base:meck_component_base (>=1.6.4)
+  - meck_colors:meck_colors (>=1.1.4)

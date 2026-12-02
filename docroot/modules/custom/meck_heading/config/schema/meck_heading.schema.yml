@@ -1,0 +1,22 @@
+block.settings.meck_heading:
+  type: block_settings
+  label: 'Meck Heading block'
+  mapping:
+    heading:
+      type: label
+      label: 'Heading text'
+    heading_level:
+      type: string
+      label: 'Heading level (1-6)'
+    heading_display:
+      type: string
+      label: 'Look like level (empty: same as the level)'
+    heading_highlight:
+      type: string
+      label: 'Accent color (MeckNC Colors palette ref)'
+    heading_center:
+      type: boolean
+      label: 'Centered'
+    anchor:
+      type: string
+      label: 'Anchor id'
