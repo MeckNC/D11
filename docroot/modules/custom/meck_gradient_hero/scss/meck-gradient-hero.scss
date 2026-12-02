@@ -64,7 +64,9 @@ $block-edge: max(39rem, calc(50% - #{$max} / 2 + 39rem));
     --meck-gradient-fade-to: 45%;
     position: absolute;
     inset: 0;
-    background: var(--meck-gradient-fade-up);
+    // 1.4.0: the approved phone gradient (meck_colors -mobile token), else
+    // the old shade.
+    background: var(--meck-gradient-hero-mobile, var(--meck-gradient-fade-up));
     content: "";
     pointer-events: none;
   }

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.5 – Dec. 2, 2026
+
+- The approved Hero gradients. Each gradient has a **mobile** value too
+  (`css_mobile`): one gradient over the photo on phones, solid at the lower
+  left. Tokens `--meck-gradient-{id}-mobile` and the mirrored
+  `--meck-gradient-{id}-mobile-right`; the Gradients table shows a Mobile
+  chip. The desktop values are the approved ones (84deg and 114deg angles).
+  Dark Orange's phone gradient uses #B25231. Post-update
+  `gradients_1_1_5` sets them on existing sites.
+
 ## 1.1.4 – Nov. 22, 2026
 
 - New gradient tokens for the Gradient Hero (meck_gradient_hero 1.1.0):

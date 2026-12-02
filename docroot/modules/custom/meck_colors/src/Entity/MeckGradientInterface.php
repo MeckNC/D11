@@ -17,6 +17,13 @@ interface MeckGradientInterface extends ConfigEntityInterface {
   public function getCss(): string;
 
   /**
+   * The phone CSS background value (1.1.5), or '' (none).
+   *
+   * One linear-gradient() over the photo, solid at the lower left.
+   */
+  public function getCssMobile(): string;
+
+  /**
    * Hidden gradients are not offered in selects; their tokens still work.
    */
   public function isHidden(): bool;

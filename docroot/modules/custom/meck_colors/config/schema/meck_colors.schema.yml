@@ -108,6 +108,9 @@ meck_colors.gradient.*:
     css:
       type: string
       label: 'Left-side CSS background value'
+    css_mobile:
+      type: string
+      label: 'Phone CSS background value (over the photo)'
     weight:
       type: weight
       label: 'Weight'

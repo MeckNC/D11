@@ -19,6 +19,7 @@ use Drupal\meck_colors\Entity\MeckGradientInterface;
  * $gradients->cssVar('dark_teal', 'right'); // "var(--meck-gradient-dark-teal-right)"
  * $gradients->cssVar('dark_teal', 'solid'); // "var(--meck-gradient-dark-teal-solid)"
  * $gradients->solid('dark_teal');           // "#1F4751", the color under text.
+ * $gradients->cssVar('dark_teal', 'mobile'); // The phone gradient (1.1.5).
  * @endcode
  *
  * The generated token stylesheet (meck_colors/tokens) also has, for each
@@ -108,11 +109,12 @@ class Gradients {
    * The CSS custom property name for an id and side.
    *
    * @param string $side
-   *   "left", "right" (mirrored) or "solid"; "" gives the unsuffixed name,
+   *   "left", "right" (mirrored), "solid", "mobile" (the phone gradient,
+   *   1.1.5) or "mobile-right" (mirrored); "" gives the unsuffixed name,
    *   which holds the same value as "left".
    */
   public static function token(string $id, string $side = 'left'): string {
-    $side = in_array($side, ['left', 'right', 'solid', ''], TRUE) ? $side : 'left';
+    $side = in_array($side, ['left', 'right', 'solid', 'mobile', 'mobile-right', ''], TRUE) ? $side : 'left';
     return '--meck-gradient-' . str_replace('_', '-', $id) . ($side === '' ? '' : '-' . $side);
   }
 
@@ -158,14 +160,14 @@ class Gradients {
    * The CSS block appended to the token stylesheet.
    *
    * @param array $rows
-   *   Each: id, label, css (left side).
+   *   Each: id, label, css (left side), css_mobile (optional, phone).
    */
   public static function buildCss(array $rows): string {
     $rows = array_values(array_filter($rows, static fn(array $r) => preg_match('/^[a-z0-9_]+$/', (string) $r['id']) && self::isSafe((string) $r['css'])));
     if (!$rows) {
       return '';
     }
-    $lines = [':root {', '  /* Gradients (meck_colors 1.1.4): -left side, mirrored -right side, -solid color under text; the unsuffixed name is -left. */'];
+    $lines = [':root {', '  /* Gradients (meck_colors 1.1.5): -left side, mirrored -right side, -solid color under text, -mobile (phone, over the photo) and mirrored -mobile-right; the unsuffixed name is -left. */'];
     foreach ($rows as $r) {
       $lines[] = '  ' . self::token($r['id'], 'left') . ': ' . $r['css'] . ';';
       $lines[] = '  ' . self::token($r['id'], 'right') . ': ' . self::mirror($r['css']) . ';';
@@ -173,6 +175,11 @@ class Gradients {
         $lines[] = '  ' . self::token($r['id'], 'solid') . ': ' . $solid . ';';
       }
       $lines[] = '  ' . self::token($r['id'], '') . ': var(' . self::token($r['id'], 'left') . ');';
+      $mobile = (string) ($r['css_mobile'] ?? '');
+      if ($mobile !== '' && self::isSafe($mobile)) {
+        $lines[] = '  ' . self::token($r['id'], 'mobile') . ': ' . $mobile . ';';
+        $lines[] = '  ' . self::token($r['id'], 'mobile-right') . ': ' . self::mirror($mobile) . ';';
+      }
     }
     $lines[] = '}';
     foreach ($rows as $r) {
@@ -220,7 +227,7 @@ class Gradients {
   public function rows(): array {
     $rows = [];
     foreach ($this->all(TRUE) as $id => $g) {
-      $rows[] = ['id' => $id, 'label' => (string) $g->label(), 'css' => $g->getCss()];
+      $rows[] = ['id' => $id, 'label' => (string) $g->label(), 'css' => $g->getCss(), 'css_mobile' => $g->getCssMobile()];
     }
     return $rows;
   }
