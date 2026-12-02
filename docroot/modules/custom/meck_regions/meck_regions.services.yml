@@ -6,6 +6,7 @@ services:
   meck_regions.design_sync:
     class: Drupal\meck_regions\DesignSync
     arguments: ['@meck_regions.county_source', '@module_handler', '@entity_type.manager', '@state', '@logger.factory']
+  # 1.0.13: department sites read the Department list from the parent site.
   meck_regions.site_department:
     class: Drupal\meck_regions\SiteDepartment
-    arguments: ['@config.factory', '@entity_type.manager']
+    arguments: ['@config.factory', '@entity_type.manager', '@meck_regions.county_source']

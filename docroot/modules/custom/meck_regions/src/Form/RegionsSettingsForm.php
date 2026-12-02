@@ -42,8 +42,8 @@ final class RegionsSettingsForm extends ConfigFormBase {
       '#empty_value' => '',
       '#default_value' => ($saved === SiteDepartment::COUNTY || isset($terms[$saved])) ? $saved : '',
       '#description' => $terms
-        ? $this->t('Mecklenburg County makes this the www site that other sites inherit from. Choosing a department makes this a department site and puts that department’s name in the header. Departments come from the Department vocabulary, synced from Content Hub.')
-        : $this->t('No Department terms are on this site yet. They arrive from Content Hub.'),
+        ? $this->t('Mecklenburg County makes this the www site that other sites inherit from. Choosing a department makes this a department site and puts that department’s name in the header. Departments come from the parent site’s Department list (this site’s own terms only when the parent cannot be reached).')
+        : $this->t('No departments are available: the parent site’s Department list could not be read and this site has no Department terms.'),
     ];
     if ($saved !== '' && $saved !== SiteDepartment::COUNTY && !isset($terms[$saved])) {
       $form['site_department']['#description'] .= ' ' . $this->t('The saved department is no longer in the Department vocabulary. Choose it again.');

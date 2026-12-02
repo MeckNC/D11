@@ -61,4 +61,4 @@ meck_regions.settings_feed:
   methods: [GET]
   requirements:
     _access: 'TRUE'
-    component: 'colors|typography|spacing'
+    component: 'colors|typography|spacing|departments'
