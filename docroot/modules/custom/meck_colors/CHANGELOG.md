@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.6 – Dec. 2, 2026
+
+- The color picker can offer gradients: an `#extra` choice may have a
+  `gradient` (a linear-gradient() list), and its swatch and the field's
+  current-color chip show it. Used by the Gradient Hero's Gradient color.
+
 ## 1.1.5 – Dec. 2, 2026
 
 - The approved Hero gradients. Each gradient has a **mobile** value too

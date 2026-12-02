@@ -184,7 +184,7 @@ class ColorPicker extends FormElementBase {
     $element['#attached']['library'][] = 'meck_colors/picker';
     $element['#cache']['tags'] = array_merge($element['#cache']['tags'] ?? [], Palette::TAGS);
 
-    $radio = static function (string $ref, string $hex, string $name, string $label_html, array $classes) use ($element, $value, $id): array {
+    $radio = static function (string $ref, string $hex, string $name, string $label_html, array $classes, string $gradient = '') use ($element, $value, $id): array {
       return [
         '#type' => 'radio',
         // 1.1.2: one inline-flex tile inside the label, so admin themes that
@@ -198,7 +198,7 @@ class ColorPicker extends FormElementBase {
         '#id' => Html::getUniqueId($id . '-' . str_replace(['/', ':', '_'], '-', $ref)),
         '#error_no_message' => TRUE,
         '#required' => FALSE,
-        '#attributes' => ['class' => ['meck-color-picker__input'], 'data-ref' => $ref, 'data-hex' => $hex, 'data-name' => $name],
+        '#attributes' => ['class' => ['meck-color-picker__input'], 'data-ref' => $ref, 'data-hex' => $hex, 'data-name' => $name] + ($gradient !== '' ? ['data-gradient' => $gradient] : []),
         '#wrapper_attributes' => ['class' => $classes],
       ];
     };
@@ -273,11 +273,20 @@ class ColorPicker extends FormElementBase {
         if (!empty($info['pattern'])) {
           $chip_style .= ';background-image:repeating-linear-gradient(45deg,' . $info['pattern'] . ' 0 2px,transparent 2px 6px)';
         }
+        // 1.1.6: a gradient choice (the Gradient Hero): its swatch shows the
+        // gradient over its solid color.
+        $gradient = (string) ($info['gradient'] ?? '');
+        if ($gradient !== '' && !\Drupal\meck_colors\Gradients::isSafe($gradient)) {
+          $gradient = '';
+        }
+        if ($gradient !== '') {
+          $chip_style .= ';background-image:' . $gradient;
+        }
         $html = '<span class="mcp__chip" aria-hidden="true" style="' . Html::escape($chip_style) . '">Aa</span>'
           . '<span class="mcp__name">' . Html::escape($name) . '</span>'
           . '<span class="visually-hidden">, </span><span class="mcp__hex">' . $hex . '</span>'
           . ($edge !== '' ? '<span class="visually-hidden">, ' . t('edge @hex', ['@hex' => strtoupper($edge)]) . '</span>' : '');
-        $fs['swatches'][preg_replace('/[^a-z0-9_]+/', '_', strtolower((string) $key))] = $radio((string) $key, $hex, $name, $html, ['mcp__item']);
+        $fs['swatches'][preg_replace('/[^a-z0-9_]+/', '_', strtolower((string) $key))] = $radio((string) $key, $hex, $name, $html, ['mcp__item'] + ($gradient !== '' ? ['mcp__item--gradient'] : []), $gradient);
       }
       $element['group__extra'] = $fs;
     }

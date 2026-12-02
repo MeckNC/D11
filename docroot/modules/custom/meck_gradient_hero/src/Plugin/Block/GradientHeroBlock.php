@@ -104,6 +104,32 @@ class GradientHeroBlock extends BlockBase {
       '#default_value' => $gradient,
       '#required' => TRUE,
     ];
+    // 1.5.0: the Meck color picker, showing each approved gradient as its
+    // swatch (meck_colors 1.1.6 gradient choices). The select stays when the
+    // picker is not there.
+    if (\Drupal::service('element_info')->hasDefinition('meck_color_picker') && \Drupal::hasService('meck_colors.gradients')) {
+      $gradients = \Drupal::service('meck_colors.gradients');
+      $extra = [];
+      foreach (GradientHeroGradients::options($gradient) as $gid => $label) {
+        $extra[$gid] = [
+          'label' => (string) $label,
+          'hex' => (string) ($gradients->solid($gid) ?? '#213F7D'),
+          'gradient' => (string) ($gradients->css($gid, 'left') ?? ''),
+          'text' => '#FFFFFF',
+        ];
+      }
+      $form['gradient'] = [
+        '#type' => 'meck_color_picker',
+        '#title' => $this->t('Gradient color'),
+        '#description' => $form['gradient']['#description'],
+        '#groups' => [],
+        '#extra' => $extra,
+        '#extra_title' => $this->t('Gradients'),
+        '#shades' => FALSE,
+        '#default_value' => $gradient,
+        '#required' => TRUE,
+      ];
+    }
     $form['gradient_side'] = [
       '#type' => 'select',
       '#title' => $this->t('Gradient side'),

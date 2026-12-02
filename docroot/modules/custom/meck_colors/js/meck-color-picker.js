@@ -78,6 +78,8 @@
     current.querySelector('.mcp__trigger-hex').textContent = hex;
     chip.classList.toggle('mcp__chip--none', hex === '');
     chip.style.backgroundColor = hex;
+    // 1.1.6: gradient choices show the gradient.
+    chip.style.backgroundImage = checked && checked.dataset.gradient ? checked.dataset.gradient : '';
   }
 
   /**

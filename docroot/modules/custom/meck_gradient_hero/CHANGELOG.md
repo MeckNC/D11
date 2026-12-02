@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.0 – Dec. 2, 2026
+
+- Gradient color is the Meck color picker: each approved gradient shows as
+  its swatch (meck_colors 1.1.6). The saved value is still the gradient id.
+
 ## 1.4.0 – Dec. 2, 2026
 
 - The approved Hero gradients (meck_colors 1.1.5). On phones the photo gets
