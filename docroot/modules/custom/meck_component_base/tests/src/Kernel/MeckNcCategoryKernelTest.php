@@ -51,7 +51,7 @@ class MeckNcCategoryKernelTest extends KernelTestBase {
   }
 
   /**
-   * Moderation Dashboard views stay out of Layout Builder's chooser.
+   * Old listings, core and contrib views stay out of Layout Builder's chooser.
    */
   public function testModerationDashboardHidden(): void {
     $definitions = [
@@ -59,9 +59,13 @@ class MeckNcCategoryKernelTest extends KernelTestBase {
       'views_block:moderation_dashboard_recent_changes-block_1' => [],
       'views_block:content_moderation_dashboard_in_review-block_1' => [],
       'views_block:news_listing-block_1' => [],
+      'views_block:who_s_online-who_s_online_block' => [],
+      'views_block:editoria11y_results-block_1' => [],
+      'views_block:my_new_view-block_1' => [],
+      'meck_news_listing' => [],
     ];
     meck_component_base_plugin_filter_block__layout_builder_alter($definitions, []);
-    $this->assertSame(['views_block:news_listing-block_1'], array_keys($definitions));
+    $this->assertSame(['views_block:my_new_view-block_1', 'meck_news_listing'], array_keys($definitions));
   }
 
 }

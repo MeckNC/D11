@@ -6,8 +6,12 @@
   (it replaces "Meck", "Meck Components" and "Mecklenburg Components";
   hook_block_alter()). Meck single-directory components use the same
   group.
-- The Moderation Dashboard views are left out of Layout Builder's "Lists
-  (Views)"; the dashboard keeps them.
+- Layout Builder's "Lists (Views)" no longer offers the county's older
+  search listings (News, Event, News event, Services, Facilities and
+  Department listing; replaced by the Meck components) or the core and
+  contrib views (Archive, Recent content, Who's new, Who's online,
+  Editoria11y, Moderation Dashboard). Blocks already placed keep
+  rendering; new views still show.
 
 ## 1.6.1 – Dec. 1, 2026
 
