@@ -38,7 +38,13 @@ U=$(grep '^uuid:' $SRC/system.site.yml | awk '{print $2}')
 YAML='require "../vendor/autoload.php"; $e = Symfony\Component\Yaml\Yaml::parseFile("../config/default/core.extension.yml");'
 THEMES=$(php -r "$YAML echo implode(',', array_keys(\$e['theme']));")
 CONTRIB=$(php -r "$YAML foreach (array_keys(\$e['module']) as \$n) { if (\$n !== 'mecklenburg' && !glob(\"modules/custom/{,*/,*/*/}\$n/\$n.info.yml\", GLOB_BRACE)) echo \"\$n \"; }")
+# Stage keeps caches in memcache, outside the database: dropping the tables
+# leaves the last attempt's container and config there, so modules looked
+# installed without their tables and config "already existed" (Dec. 2026).
+# Clear caches before and after the install, and before the first import.
+drush cache:rebuild 2>/dev/null || echo "cache clear before the install skipped (no site yet)"
 drush site:install mecklenburg -y --account-name=admin || exit 2
+drush cache:rebuild || exit 2
 drush config:set system.site uuid "$U" -y || exit 3
 drush theme:enable -y "$THEMES" && drush config:set system.theme admin gin -y || exit 4
 # Contrib/core first: many custom modules use them without declaring the dependency.
@@ -93,6 +99,7 @@ $d["ignored_config_entities"] = [];
 file_put_contents($f, Symfony\Component\Yaml\Yaml::dump($d, 4, 2)) !== FALSE || exit(1);
 ' || { echo "Could not empty the Config Ignore list in $SRC"; exit 1; }
 drush php:eval "\Drupal::configFactory()->getEditable('config_ignore.settings')->set('ignored_config_entities', [])->save();"
+drush cache:rebuild || exit 5
 drush config:import -y --source=$SRC || exit 5
 # Some referenced_image displays block the partial import; the final full import recreates them.
 for c in $(drush sqlq "SELECT name FROM config WHERE name LIKE 'core.entity_view_display.%.referenced_image'"); do drush config:delete $c -y; done
