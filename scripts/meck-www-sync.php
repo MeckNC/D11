@@ -30,6 +30,10 @@
  *   --path-from-title  With --path-prefix: the prefix plus the page title
  *               (for example /facility/valerie-c-woodard-community-resource-
  *               center) instead of the last part of the live address.
+ *   --with-home  Also build the live homepage (/home or /Home) as a page and,
+ *               unless --dry-run, make it this site's front page. For a
+ *               department site copied as is (Parks, Dec. 2026); www's own
+ *               homepage is designed separately, so it is skipped by default.
  *   --skip-category=  Leave out live pages whose terms are all in this
  *               comma list (for example hl.mecknc.gov's area hubs and list
  *               pages, tagged only "Designated Historic Landmarks",
@@ -72,7 +76,8 @@
  * Re-running updates the same nodes (matched by URL alias); nothing is
  * duplicated. Pages that hold Meck Facility Cards or Meck Historic Property
  * Cards (placed by hand or by scripts/meck-facility-listing.php) are kept as
- * they are. The homepage, test pages and the 404 page are skipped.
+ * they are. The homepage (unless --with-home), test pages and the 404 page
+ * are skipped.
  */
 
 use Drupal\Component\Uuid\Php as Uuid;
@@ -92,6 +97,7 @@ $type_map = [];
 $prefix = '';
 $skip_parents = in_array('--skip-parents', $args, TRUE);
 $from_title = in_array('--path-from-title', $args, TRUE);
+$with_home = in_array('--with-home', $args, TRUE);
 $skip_terms = [];
 foreach ($args as $a) {
   if (str_starts_with($a, '--source=')) {
@@ -133,7 +139,8 @@ $map_path = static function (string $path) use ($prefix, &$path_map): string {
   }
   return $path_map[strtolower($path)] ?? ($prefix . '/' . strtolower(basename(rtrim($path, '/'))));
 };
-$skip_paths = ['/Home', '/home', '/404', '/personalization-test-page'];
+$home_paths = ['/Home', '/home'];
+$skip_paths = array_merge($with_home ? [] : $home_paths, ['/404', '/personalization-test-page']);
 // www pages built around embedded widgets or with no layout: not wanted
 // here (www only: other sites use some of the same addresses).
 if (WWW === 'https://www.mecknc.gov') {
@@ -1713,3 +1720,23 @@ foreach ($items as $item) {
 
 echo implode("\n", $report) . "\n";
 echo $dry ? "Dry run: nothing saved.\n" : "Saved $built nodes (" . ($draft ? 'drafts' : 'published') . ").\n";
+
+// --with-home: the built homepage becomes the front page.
+if ($with_home && !$dry) {
+  $front = NULL;
+  foreach ($home_paths as $home) {
+    $alias = \Drupal::service('path_alias.repository')->lookupByAlias($map_path($home), 'en')
+      ?? \Drupal::service('path_alias.repository')->lookupByAlias(strtolower($map_path($home)), 'en');
+    if ($alias && preg_match('~^/node/\d+$~', $alias['path'])) {
+      $front = $alias['path'];
+      break;
+    }
+  }
+  if ($front) {
+    \Drupal::configFactory()->getEditable('system.site')->set('page.front', $front)->save();
+    echo "Front page is now $front (the built homepage).\n";
+  }
+  else {
+    echo "No built homepage found (looked for /home and /Home); the front page is unchanged.\n";
+  }
+}
