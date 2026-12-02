@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.3 – Dec. 2, 2026
+
+- Acquia DAM media dialog: the Category dropdown opens over the results
+  instead of being cut off behind the images (Gin Layout Builder hid the
+  filter form's overflow).
+
 ## 1.6.2 – Dec. 2, 2026
 
 - One Layout Builder category, "MeckNC Components", for every Meck block
