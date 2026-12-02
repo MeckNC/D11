@@ -176,14 +176,14 @@ $report = [];
 // ---------------------------------------------------------------- Helpers.
 // Live sites sometimes answer 503 or time out under load (hl.mecknc.gov,
 // Dec. 2026): try up to four times, waiting 5, 15 and 45 seconds.
-$get = static function (string $url) use ($http): string {
+$get = static function (string $url, int $tries = 4) use ($http): string {
   for ($try = 1; ; $try++) {
     try {
       return (string) $http->get($url, ['timeout' => 60, 'headers' => ['Accept' => '*/*']])->getBody();
     }
     catch (\GuzzleHttp\Exception\TransferException $e) {
       $status = $e instanceof \GuzzleHttp\Exception\RequestException && $e->getResponse() ? $e->getResponse()->getStatusCode() : 0;
-      if ($try >= 4 || ($status && $status < 500 && $status !== 429)) {
+      if ($try >= $tries || ($status && $status < 500 && $status !== 429)) {
         throw $e;
       }
       $wait = 5 * 3 ** ($try - 1);
@@ -192,14 +192,74 @@ $get = static function (string $url) use ($http): string {
     }
   }
 };
-$jsonapi = static function (string $path) use ($get): array {
+// A JSON:API list URL with page[offset] and page[limit] set.
+$page_url = static function (string $url, int $offset, int $limit): string {
+  $parts = parse_url($url);
+  parse_str($parts['query'] ?? '', $query);
+  $query['page'] = ['offset' => $offset, 'limit' => $limit];
+  $base = preg_replace('/\?.*$/s', '', $url);
+  return $base . '?' . http_build_query($query);
+};
+// A JSON:API list, page by page. A page the live site cannot serve (one
+// broken item makes hl.mecknc.gov answer 503 for its whole page of 50,
+// Dec. 2026) is fetched again in pages of 10, then one item at a time, and
+// only the items that still fail are left out (listed in the report).
+$jsonapi = static function (string $path) use ($get, $page_url, &$report): array {
   $out = ['data' => [], 'included' => []];
-  $url = WWW . $path;
-  while ($url) {
-    $r = json_decode($get($url), TRUE) ?: [];
+  $add = static function (array $r) use (&$out): void {
     $out['data'] = array_merge($out['data'], $r['data'] ?? []);
     $out['included'] = array_merge($out['included'], $r['included'] ?? []);
+  };
+  // The items in [$offset, $offset + $limit), in smaller pages; FALSE at
+  // the end of the list.
+  $fetch_range = static function (string $url, int $offset, int $limit) use (&$fetch_range, $get, $page_url, $add, &$report): bool {
+    $step = $limit > 10 ? 10 : 1;
+    for ($o = $offset; $o < $offset + $limit; $o += $step) {
+      $sub = $page_url($url, $o, $step);
+      try {
+        $r = json_decode($get($sub, $step === 1 ? 2 : 1), TRUE) ?: [];
+      }
+      catch (\GuzzleHttp\Exception\TransferException $e) {
+        if ($step > 1) {
+          if (!$fetch_range($url, $o, $step)) {
+            return FALSE;
+          }
+          continue;
+        }
+        $report[] = "  ! Left out item $o of " . preg_replace('/\?.*$/s', '', $url) . ': the live site could not serve it (' . $e->getCode() . ').';
+        continue;
+      }
+      $add($r);
+      if (count($r['data'] ?? []) < $step) {
+        return FALSE;
+      }
+    }
+    return TRUE;
+  };
+  $url = WWW . $path;
+  $offset = 0;
+  while ($url) {
+    try {
+      $r = json_decode($get($url), TRUE) ?: [];
+    }
+    catch (\GuzzleHttp\Exception\TransferException $e) {
+      $status = $e instanceof \GuzzleHttp\Exception\RequestException && $e->getResponse() ? $e->getResponse()->getStatusCode() : 0;
+      if ($status && $status < 500) {
+        throw $e;
+      }
+      parse_str((string) parse_url($url, PHP_URL_QUERY), $q);
+      $offset = (int) ($q['page']['offset'] ?? $offset);
+      $limit = (int) ($q['page']['limit'] ?? 50);
+      if (!$fetch_range($url, $offset, $limit)) {
+        break;
+      }
+      $url = $page_url($url, $offset + $limit, $limit);
+      continue;
+    }
+    $add($r);
     $url = $r['links']['next']['href'] ?? '';
+    parse_str((string) parse_url($url, PHP_URL_QUERY), $q);
+    $offset = (int) ($q['page']['offset'] ?? 0);
   }
   return $out;
 };
