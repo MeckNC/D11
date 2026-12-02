@@ -43,7 +43,15 @@ drush config:set system.site uuid "$U" -y || exit 3
 drush theme:enable -y "$THEMES" && drush config:set system.theme admin gin -y || exit 4
 # Contrib/core first: many custom modules use them without declaring the dependency.
 # Drush may error afterwards printing a module "configure" link; the modules are installed.
-drush pm:enable -y $CONTRIB || echo 'pm:enable reported an error; continuing'
+# migrate_tools goes last, on its own: its "configure" link needs
+# migrate_plus's migration_group routes, which this codebase does not have,
+# so Drush fails while printing it. Drupal installs a list of modules as one
+# batch, so that error used to leave every module after it on without its
+# tables (Stage, Dec. 2026: dblog's watchdog, menu_link_content_data).
+CONTRIB_LAST=""
+case " $CONTRIB " in *" migrate_tools "*) CONTRIB=$(echo " $CONTRIB " | sed 's/ migrate_tools / /'); CONTRIB_LAST=migrate_tools ;; esac
+drush pm:enable -y $CONTRIB || exit 8
+[ -z "$CONTRIB_LAST" ] || drush pm:enable -y $CONTRIB_LAST || echo "pm:enable $CONTRIB_LAST printed an error (its configure link); it is installed"
 # A pm:enable error can stop partway and leave a module on without its tables
 # (Stage, Dec. 2026: dblog on, no watchdog table, so the config import failed
 # when it logged). Create the missing tables of every module that is on.
@@ -56,6 +64,15 @@ foreach (array_keys($mh->getModuleList()) as $m) {
   if (!function_exists($f)) { continue; }
   foreach ($f() as $t => $spec) {
     if (!$schema->tableExists($t)) { $schema->createTable($t, $spec); echo "created missing table $t ($m)\n"; }
+  }
+}
+$etm = \Drupal::entityTypeManager();
+$up = \Drupal::entityDefinitionUpdateManager();
+foreach ($etm->getDefinitions() as $id => $type) {
+  $table = $type->getBaseTable();
+  if ($table && !$schema->tableExists($table) && $etm->getStorage($id) instanceof \Drupal\Core\Entity\Sql\SqlContentEntityStorage) {
+    $up->installEntityType($type);
+    echo "created missing entity tables for $id\n";
   }
 }' || exit 4
 drush entity:delete crop -y; drush entity:delete media -y
