@@ -1095,7 +1095,7 @@ div.reciteme-button:not([data-meck-recite]) {
   .meck-header--dept .meck-navbar__row {
     gap: clamp(0.5rem, 1vw, 1rem);
     align-items: stretch;
-    min-height: 96px;
+    min-height: 4.9375rem; /* Same as the County header (Dec. 2026). */
   }
   .meck-header--dept .meck-navbar__brand {
     align-self: center;

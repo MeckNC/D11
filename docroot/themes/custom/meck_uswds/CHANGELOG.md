@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.78 – Dec. 2, 2026
+
+- Department sites' header bar is the County height (4.9375rem) on desktop,
+  not 96px, so the main menu is no longer about 20% taller than County's.
+- The county seal links to the parent (County) site on department sites
+  (Meck Regions' parent address); on County it links to its own front page.
+
 ## 1.0.77
 
 - Footer "Sign up" (Stay connected) is a Meck button: Meck Buttons' solid

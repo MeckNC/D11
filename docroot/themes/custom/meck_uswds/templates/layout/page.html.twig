@@ -51,7 +51,7 @@
             {{ page.header_logo }}
           {% else %}
             {% include '@meck_uswds/chrome/brand.html.twig' with {
-              href: front_url,
+              href: seal_url|default(front_url),
               brand: meck_brand,
               show_county_title: not deptMenuExists,
               county_title: county_title,

@@ -1791,6 +1791,11 @@ function _meck_uswds_preprocess_page_chrome(array &$variables): void {
     : 'Mecklenburg County Government';
   $dept_cache->applyTo($variables);
   $variables['front_url'] = \Drupal\Core\Url::fromRoute('<front>')->toString();
+  // The county seal always links to the parent (County) site (Dec. 2026):
+  // on a department site that is Meck Regions' parent address; on County it
+  // is its own front page.
+  [$variables['seal_url'], $seal_cache] = _meck_uswds_seal_url();
+  $seal_cache->applyTo($variables);
   $variables['logo_url'] = _meck_uswds_logo_url();
   [$variables['meck_brand'], $brand_cache] = _meck_uswds_brand();
   CacheableMetadata::createFromRenderArray($variables)->merge($brand_cache)->applyTo($variables);
@@ -2265,5 +2270,35 @@ function meck_uswds_page_attachments_alter(array &$attachments): void {
         $attachments['#attached']['html_head'][$i][0]['#attributes']['content'] = $content . ', viewport-fit=cover';
       }
     }
+  }
+}
+
+
+/**
+ * The county seal's link: the parent (County) site, and its cache metadata.
+ *
+ * On a department site, Meck Regions' parent address (CountySource::baseUrl,
+ * the same parent the shared header, colors and menus come from). On County,
+ * or without Meck Regions, this site's front page.
+ *
+ * @return array
+ *   [url, CacheableMetadata].
+ */
+function _meck_uswds_seal_url(): array {
+  $cache = (new CacheableMetadata())->addCacheTags(['config:meck_regions.settings']);
+  $front = \Drupal\Core\Url::fromRoute('<front>')->toString();
+  if (!\Drupal::hasService('meck_regions.county_source')) {
+    return [$front, $cache];
+  }
+  try {
+    $source = \Drupal::service('meck_regions.county_source');
+    if ($source->role() !== 'department') {
+      return [$front, $cache];
+    }
+    $base = rtrim((string) $source->baseUrl(), '/');
+    return [$base !== '' ? $base . '/' : $front, $cache];
+  }
+  catch (\Throwable) {
+    return [$front, $cache];
   }
 }
