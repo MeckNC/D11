@@ -14,7 +14,7 @@
 $schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
 name: Meck card
 status: stable
-group: Meck components
+group: MeckNC Components
 description: 'Listing card for events, news, services, parks, facilities and departments. The title link is the only link and makes the whole card clickable.'
 libraryDependencies:
   - meck_uswds/global

@@ -14,7 +14,7 @@
 $schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
 name: Header brand
 status: stable
-group: Meck components
+group: MeckNC Components
 description: 'The Mecklenburg County seal, linked to the home page. Its accessible name is "Mecklenburg County" unless the visible county title is shown.'
 libraryDependencies:
   - meck_uswds/header

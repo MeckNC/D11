@@ -1,7 +1,7 @@
 $schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
 name: Meck icon
 status: stable
-group: Meck components
+group: MeckNC Components
 description: A decorative site chrome or social network icon.
 props:
   type: object

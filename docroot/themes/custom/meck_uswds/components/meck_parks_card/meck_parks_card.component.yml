@@ -10,7 +10,7 @@
 $schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
 name: Meck Parks card
 status: stable
-group: Meck components
+group: MeckNC Components
 description: 'Park listing card: name, location, summary, amenity icons and an optional image. The title link is the only link and makes the whole card clickable.'
 libraryDependencies:
   - meck_uswds/global

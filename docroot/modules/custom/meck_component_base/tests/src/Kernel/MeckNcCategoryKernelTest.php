@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\Tests\meck_component_base\Kernel;
+
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\KernelTests\KernelTestBase;
+
+/**
+ * Meck block categories show as one "MeckNC Components" category.
+ *
+ * @group meck_component_base
+ */
+class MeckNcCategoryKernelTest extends KernelTestBase {
+
+  /**
+   * {@inheritdoc}
+   */
+  protected static $modules = ['system', 'user', 'meck_component_base'];
+
+  /**
+   * The three old Meck categories become MeckNC Components; others stay.
+   */
+  public function testCategories(): void {
+    $definitions = [
+      'a' => ['category' => new TranslatableMarkup('Mecklenburg Components')],
+      'b' => ['category' => new TranslatableMarkup('Meck Components')],
+      'c' => ['category' => new TranslatableMarkup('Meck')],
+      'd' => ['category' => 'meck components'],
+      'e' => ['category' => new TranslatableMarkup('Meck sections')],
+      'f' => ['category' => new TranslatableMarkup('AQ Widgets')],
+      'g' => [],
+    ];
+    meck_component_base_block_alter($definitions);
+    foreach (['a', 'b', 'c', 'd'] as $id) {
+      $this->assertSame('MeckNC Components', (string) $definitions[$id]['category'], $id);
+    }
+    $this->assertSame('Meck sections', (string) $definitions['e']['category']);
+    $this->assertSame('AQ Widgets', (string) $definitions['f']['category']);
+    $this->assertArrayNotHasKey('category', $definitions['g']);
+  }
+
+  /**
+   * Real block definitions carry the new category.
+   */
+  public function testBlockManager(): void {
+    $categories = array_map(fn($d) => (string) ($d['category'] ?? ''), \Drupal::service('plugin.manager.block')->getDefinitions());
+    $this->assertNotContains('Mecklenburg Components', $categories);
+    $this->assertNotContains('Meck Components', $categories);
+  }
+
+  /**
+   * Moderation Dashboard views stay out of Layout Builder's chooser.
+   */
+  public function testModerationDashboardHidden(): void {
+    $definitions = [
+      'views_block:moderation_dashboard-block_1' => [],
+      'views_block:moderation_dashboard_recent_changes-block_1' => [],
+      'views_block:content_moderation_dashboard_in_review-block_1' => [],
+      'views_block:news_listing-block_1' => [],
+    ];
+    meck_component_base_plugin_filter_block__layout_builder_alter($definitions, []);
+    $this->assertSame(['views_block:news_listing-block_1'], array_keys($definitions));
+  }
+
+}

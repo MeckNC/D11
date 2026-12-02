@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.2 – Dec. 2, 2026
+
+- One Layout Builder category, "MeckNC Components", for every Meck block
+  (it replaces "Meck", "Meck Components" and "Mecklenburg Components";
+  hook_block_alter()). Meck single-directory components use the same
+  group.
+- The Moderation Dashboard views are left out of Layout Builder's "Lists
+  (Views)"; the dashboard keeps them.
+
 ## 1.6.1 – Dec. 1, 2026
 
 - Gutter: Meck Gradient Hero is self-contained (full width by design).

@@ -8,6 +8,7 @@
 declare(strict_types=1);
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\media\MediaInterface;
 use Drupal\meck_component_base\AltText;
 use Drupal\meck_component_base\DamDescriptionField;
@@ -184,5 +185,51 @@ function meck_component_base_field_widget_single_element_form_alter(array &$elem
   if (isset($element['#alt_field']) && $media instanceof MediaInterface && $media->bundle() === DamDescriptionField::BUNDLE) {
     $element['#alt_field'] = FALSE;
     $element['#alt_field_required'] = FALSE;
+  }
+}
+
+/**
+ * Block and component categories shown together as "MeckNC Components".
+ *
+ * Lower case; matched without regard to case.
+ */
+const MECK_COMPONENT_BASE_CATEGORIES = ['meck', 'meck components', 'mecklenburg components'];
+
+/**
+ * The "MeckNC Components" label for a Meck category, else NULL.
+ */
+function meck_component_base_category(mixed $category): ?TranslatableMarkup {
+  $label = $category instanceof TranslatableMarkup ? $category->getUntranslatedString() : (string) ($category ?? '');
+  return in_array(strtolower(trim($label)), MECK_COMPONENT_BASE_CATEGORIES, TRUE)
+    ? new TranslatableMarkup('MeckNC Components')
+    : NULL;
+}
+
+/**
+ * Implements hook_block_alter().
+ *
+ * One Layout Builder category for every Meck block ("Meck", "Meck
+ * Components" and "Mecklenburg Components" before Dec. 2026).
+ */
+function meck_component_base_block_alter(array &$definitions): void {
+  foreach ($definitions as &$definition) {
+    if ($category = meck_component_base_category($definition['category'] ?? NULL)) {
+      $definition['category'] = $category;
+    }
+  }
+}
+
+
+/**
+ * Implements hook_plugin_filter_TYPE__CONSUMER_alter() for Layout Builder.
+ *
+ * Leaves the Moderation Dashboard views out of Layout Builder's "Lists
+ * (Views)": they belong on the dashboard, which keeps its own blocks.
+ */
+function meck_component_base_plugin_filter_block__layout_builder_alter(array &$definitions, array $extra): void {
+  foreach (array_keys($definitions) as $id) {
+    if (preg_match('/^views_block:(content_)?moderation_dashboard/', (string) $id)) {
+      unset($definitions[$id]);
+    }
   }
 }
