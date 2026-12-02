@@ -117,4 +117,15 @@ mkdir -p /tmp/ci && cp -f ../config/default/config_ignore.settings.yml /tmp/ci/ 
 # for split-only modules stays out) with the real Config Ignore list back.
 cp -f ../config/default/config_ignore.settings.yml $SRC/ && chmod u+w $SRC/config_ignore.settings.yml
 drush config:import -y --source=$SRC || exit 7
+# Modules a site split switches on during the import (Parks: meck_park and
+# meck_property_page) are installed without their own default config, and
+# the split folders are empty, so create what they are missing (Dec. 2026).
+SPLIT_MODULES=$(php -r '
+require "../vendor/autoload.php";
+$m = [];
+foreach (glob("../config/default/config_split.config_split.*.yml") as $f) {
+  $m = array_merge($m, array_keys(Symfony\Component\Yaml\Yaml::parseFile($f)["module"] ?? []));
+}
+echo implode(" ", array_unique($m));')
+[ -z "$SPLIT_MODULES" ] || drush php:script ../scripts/meck-install-missing-config.php -- $SPLIT_MODULES || exit 7
 drush cache:rebuild && echo INSTALL_OK
