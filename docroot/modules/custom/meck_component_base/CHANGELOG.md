@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.4 – Dec. 2, 2026
+
+- AQ Widgets: every block in that category (including Air quality, from
+  meck_air_quality) is left out of Layout Builder and Block layout except
+  on the Air Quality site. Placed blocks keep rendering.
+
 ## 1.6.3 – Dec. 2, 2026
 
 - Acquia DAM media dialog: the Category dropdown opens over the results

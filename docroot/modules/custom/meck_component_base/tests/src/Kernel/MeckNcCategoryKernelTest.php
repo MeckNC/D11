@@ -68,4 +68,24 @@ class MeckNcCategoryKernelTest extends KernelTestBase {
     $this->assertSame(['views_block:my_new_view-block_1', 'meck_news_listing'], array_keys($definitions));
   }
 
+  /**
+   * AQ Widgets blocks are hidden off the Air Quality site, by category and
+   * provider.
+   */
+  public function testAqHidden(): void {
+    $make = fn() => [
+      'meck_air_quality' => ['provider' => 'meck_air_quality', 'category' => new TranslatableMarkup('AQ Widgets')],
+      'meck_aq_current' => ['provider' => 'meck_aq_data_widgets'],
+      'other_aq' => ['provider' => 'x', 'category' => 'AQ Widgets'],
+      'keep' => ['provider' => 'system', 'category' => 'MeckNC Components'],
+    ];
+    foreach (['parks-mecklenburgmeostage.prod.acquia-sites.com' => ['keep'], 'airquality.mecknc.gov' => ['meck_air_quality', 'meck_aq_current', 'other_aq', 'keep']] as $host => $expected) {
+      \Drupal::requestStack()->push(\Symfony\Component\HttpFoundation\Request::create("https://$host/"));
+      $definitions = $make();
+      meck_component_base_hide_aq_blocks($definitions);
+      \Drupal::requestStack()->pop();
+      $this->assertSame($expected, array_keys($definitions), $host);
+    }
+  }
+
 }

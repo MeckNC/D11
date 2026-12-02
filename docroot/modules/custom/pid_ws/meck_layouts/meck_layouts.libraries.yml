@@ -19,7 +19,7 @@ sections:
 
 editor:
   # Canvas controls, settings forms, and export and import screens.
-  version: 2.0.18
+  version: 2.0.30
   css:
     theme:
       css/meck-layouts-editor.css: {}
@@ -31,10 +31,11 @@ editor:
     - core/drupal
     - core/drupal.ajax
     - core/once
+    - meck_layouts/block_filter
 
 lb_section_bar:
   # The Meck section bar in the Layout Builder Plus editor.
-  version: 2.0.14
+  version: 2.0.30
   css:
     theme:
       css/meck-layouts-editor.css: {}
@@ -45,6 +46,7 @@ lb_section_bar:
     - core/drupalSettings
     - core/drupal.ajax
     - core/once
+    - meck_layouts/block_filter
 
 lb_tools:
   # Meck tools in Layout Builder Plus's toolbar. A module script, like Layout
@@ -57,3 +59,15 @@ lb_tools:
     - core/drupal
     - core/drupalSettings
     - meck_layouts/lb_section_bar
+
+block_filter:
+  # The "Choose a block" filter box (core's is in layout-builder.js, which
+  # Layout Builder+ does not load). Loaded with the editor and section bar.
+  version: 2.0.30
+  js:
+    js/meck-layouts-block-filter.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupal.announce
+    - core/drupal.debounce
+    - core/once

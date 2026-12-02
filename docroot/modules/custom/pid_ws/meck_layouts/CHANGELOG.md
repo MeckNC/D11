@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.30
+
+- Fixed: **typing in the "Choose a block" filter did nothing.** Layout Builder+ does not load core's layout-builder.js, which holds the filter. `js/meck-layouts-block-filter.js` does the same: from two characters it shows only matching blocks and hides empty categories; clearing the box restores the list.
+
 ## 2.0.29
 
 - Fixed: **contained sections were wider than the menu on wide screens** (and narrower on smaller ones). From 64em their content used a 12% side margin with no limit. Now it lines up with the navigation bar at every width, like a Full width section with inner spacing: the navbar's 2rem gutter, centered within its 90rem on wide screens.
