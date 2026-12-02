@@ -21,6 +21,10 @@
 #   card-report      Card container sections and their blocks (read only).
 #   card-convert     Card containers to one-column sections (options:
 #                    --apply to save; without it a dry run).
+#   dam-copy         Connect the site to Acquia DAM by copying the DAM
+#                    connection (the site token in Drupal state) from
+#                    "from_site" (default parks). The token is copied on
+#                    Stage and never printed.
 #   drush            "drush <command>" on the site (command input).
 # Every run prints its full output in the log and keeps it on Stage in
 # /mnt/files/mecklenburgmeo.stage/backups/runs/.
@@ -46,6 +50,7 @@ on:
           - landmarks
           - card-report
           - card-convert
+          - dam-copy
           - drush
           - fresh-install
       source:
@@ -60,6 +65,10 @@ on:
         description: 'drush task only: the Drush command and arguments, such as cr or "cget system.site name"'
         required: false
         default: ''
+      from_site:
+        description: 'dam-copy only: the Stage site already connected to DAM'
+        required: false
+        default: 'parks'
       confirm:
         description: 'fresh-install only: type the site name again'
         required: false
@@ -83,6 +92,7 @@ jobs:
       OPTIONS: ${{ inputs.options }}
       COMMAND: ${{ inputs.command }}
       CONFIRM: ${{ inputs.confirm }}
+      FROM_SITE: ${{ inputs.from_site }}
     steps:
       - uses: actions/checkout@v4
 
@@ -98,6 +108,8 @@ jobs:
               [[ "$SOURCE" =~ ^https://[a-z0-9.-]+\.mecknc\.gov/?$ ]] || { echo "::error::Source must be a live site such as https://hl.mecknc.gov."; exit 1; } ;;
             drush)
               [ -n "$COMMAND" ] || { echo "::error::Give the Drush command."; exit 1; } ;;
+            dam-copy)
+              [[ "$FROM_SITE" =~ ^[a-z0-9]+$ ]] && [ "$FROM_SITE" != "$SITE" ] || { echo "::error::from_site must be another Stage site name."; exit 1; } ;;
           esac
           # Flags only: letters, digits and - _ = / , . : and spaces.
           [[ "$OPTIONS" =~ ^[A-Za-z0-9\ =/,._:-]*$ ]] || { echo "::error::Options may only hold flags."; exit 1; }
@@ -142,6 +154,9 @@ jobs:
             card-report)     CMD="drush php:script scripts/meck-card-container-report.php" ;;
             card-convert)    CMD="drush php:script scripts/meck-card-container-convert.php -- $OPTIONS && drush cr" ;;
             drush)           CMD="drush $COMMAND" ;;
+            dam-copy)
+              FROM="https://$FROM_SITE-mecklenburgmeostage.prod.acquia-sites.com"
+              CMD="N=0; for k in acquia_dam_token acquia_dam_refresh_token acquia_dam_username; do V=\$(drush --uri=$FROM state:get \$k --format=string 2>/dev/null); if [ -n \"\$V\" ]; then drush state:set \$k \"\$V\" >/dev/null 2>&1 && N=\$((N+1)); fi; done; unset V; [ \$N -gt 0 ] || { echo 'No DAM connection on $FROM_SITE to copy.'; exit 1; }; drush cr >/dev/null; echo \"Copied the DAM connection from $FROM_SITE (\$N values).\"; drush php:eval 'echo \\Drupal::service(\"acquia_dam.authentication_service\")->isSiteAuthenticated() ? \"DAM: connected\" : \"DAM: NOT connected\", PHP_EOL;'" ;;
           esac
           LOG="/mnt/files/mecklenburgmeo.stage/backups/runs/$SITE-$TASK-$(date -u +%Y%m%d-%H%M%S).log"
           echo "On Stage: $CMD"
