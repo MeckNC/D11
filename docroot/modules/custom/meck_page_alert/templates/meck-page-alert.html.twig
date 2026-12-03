@@ -1,12 +1,7 @@
-{#
-/**
- * @file
- * In-content alert (USWDS alert; the theme styles usa-alert).
- */
-#}
-<div class="usa-alert usa-alert--{{ type }}{{ heading ? '' : ' usa-alert--slim' }} meck-page-alert" role="region" aria-label="{{ heading ?: 'Notice'|t }}">
-  <div class="usa-alert__body">
-    {% if heading %}<{{ heading_level }} class="usa-alert__heading">{{ heading }}</{{ heading_level }}>{% endif %}
-    <div class="usa-alert__text">{{ text }}</div>
-  </div>
-</div>
+{# The meck_page_alert theme hook renders the meck_page_alert:meck_page_alert SDC (MeckNC Components). #}
+{{- include('meck_page_alert:meck_page_alert', {
+  type: type,
+  heading: heading,
+  heading_level: heading_level,
+  text: text,
+}, with_context = false) -}}

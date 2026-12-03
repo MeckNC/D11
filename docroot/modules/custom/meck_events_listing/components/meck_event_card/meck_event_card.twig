@@ -1,0 +1,48 @@
+{#
+/**
+ * @file
+ * One Figma event card (node 15:750). The JS Grid view builds the same markup.
+ *
+ * Every element comes from an existing Event field (see EventSource):
+ * image = field_image (only with "Display images"; no image, no area),
+ * title, date and time (field_event_datetime), and linked facilities
+ * (field_facility) followed by the address (field_event_address).
+ *
+ * Variables:
+ * - card: title, url, iso, date_text, time_text, facilities, address,
+ *   map_url (Google Maps search for the address, else the first facility),
+ *   image (src, alt, width, height) or NULL.
+ * - level: heading level for the title (2-6).
+ * - icons: decorative Font Awesome webfont markup (aria-hidden).
+ */
+#}
+<article class="event-card{{ card.image ? ' event-card--has-image' }}{{ card.attendance ? ' event-card--' ~ card.attendance|clean_class }}">
+  <div class="event-card__band">{% if card.attendance_text %}<span class="visually-hidden">{{ 'Attendance:'|t }} </span>{{ card.attendance_text }}{% endif %}</div>
+  {% if card.image %}
+    <div class="event-card__image"><img src="{{ card.image.src }}" alt="{{ card.image.alt }}" loading="lazy" decoding="async"{% if card.image.width %} width="{{ card.image.width }}"{% endif %}{% if card.image.height %} height="{{ card.image.height }}"{% endif %}></div>
+  {% endif %}
+  <h{{ level }} class="event-card__title"><a href="{{ card.url }}">{{ card.title }}</a></h{{ level }}>
+  {% if card.date_text %}
+    <p class="event-card__meta event-card__date">{{ icons.calendar }}<span><time datetime="{{ card.iso }}">{{ card.date_text }}</time></span></p>
+  {% endif %}
+  {% if card.time_text %}
+    <p class="event-card__meta event-card__time">{{ icons.clock }}<span>{{ card.time_text }}</span></p>
+  {% endif %}
+  {% if card.facilities or card.address %}
+    <p class="event-card__meta event-card__location">{{ icons.location }}<span>
+      {%- for facility in card.facilities -%}
+        {%- if facility.url -%}
+          <a href="{{ facility.url }}">{{ facility.title }}</a>
+        {%- elseif not card.address and card.map_url -%}
+          <a class="event-card__map" href="{{ card.map_url }}">{{ facility.title }}<span class="visually-hidden"> {{ '(map)'|t }}</span></a>
+        {%- else -%}
+          {{ facility.title }}
+        {%- endif -%}
+        {{ not loop.last or card.address ? ', ' }}
+      {%- endfor -%}
+      {%- if card.address -%}
+        <a class="event-card__map" href="{{ card.map_url }}">{{ card.address }}<span class="visually-hidden"> {{ '(map)'|t }}</span></a>
+      {%- endif -%}
+    </span></p>
+  {% endif %}
+</article>

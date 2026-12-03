@@ -1,0 +1,17 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Property map
+status: stable
+group: MeckNC Components
+description: 'Property map: the property_map markup (converted from its theme template, Dec. 2026). Rendered by the property_map theme hook; usable directly with include(''property_map:property_map'', {...}).'
+props:
+  type: object
+  properties:
+    directory:
+      type:
+      - string
+      - number
+      - boolean
+      - array
+      - object
+      - 'null'
+      title: Directory

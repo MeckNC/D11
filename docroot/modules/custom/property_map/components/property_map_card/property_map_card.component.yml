@@ -1,0 +1,27 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Property map card
+status: stable
+group: MeckNC Components
+description: 'Property map: the property_map_card markup (converted from its theme template, Dec. 2026). Rendered by the property_map_card theme hook; usable directly with include(''property_map:property_map_card'', {...}).'
+props:
+  type: object
+  properties:
+    item:
+      type:
+      - string
+      - number
+      - boolean
+      - array
+      - object
+      - 'null'
+      title: Item
+    instance:
+      type:
+      - string
+      - 'null'
+      title: Instance
+    level:
+      type:
+      - string
+      - 'null'
+      title: Level

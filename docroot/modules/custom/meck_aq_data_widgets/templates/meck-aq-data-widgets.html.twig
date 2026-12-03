@@ -1,71 +1,10 @@
-<section class="aqw{% if type == 'maq_current' and data.intro %} aqw--with-intro{% endif %}" aria-labelledby="{{ id }}-title" data-aqw="{{ type }}"{% if type != 'maq_camera' %} data-aqw-key="{{ data.refresh_key }}" data-aqw-source="{{ type == 'maq_weather' ? 'weather' : 'aqi' }}"{% endif %}>
-{% if type != 'maq_camera' %}<div data-aqw-content>{% endif %}
-<{{ tag }} id="{{ id }}-title" class="aqw__heading{{ classes ? ' ' ~ classes }}">{{ title }}</{{ tag }}>
-{% if type != 'maq_camera' %}{% include '@meck_aq_data_widgets/readings-stale.html.twig' with {timing:data.timing} %}{% endif %}
-
-{% if type == 'maq_current' %}
- {% if data.intro %}<div class="aqw__current-layout"><p class="aqw__intro">{{ data.intro }}</p><div class="aqw__visuals">{% endif %}
- {% if data.current %}
-  <div class="aqw__reading"><strong class="aqw__number">{{ data.current.aqi }}</strong><span class="aqw__badge aqw-cat-{{ data.current.category }}">{{ data.current.label }}</span></div>
-  <p>{{ 'Main pollutant:'|t }} {{ data.current.pollutant }}</p>
-  {% if data.style == 'dial' %}
-   <svg class="aqw__dial" viewBox="0 0 200 120" aria-hidden="true" focusable="false">
-    {% for band in data.bands %}<path d="{{ band.path }}" class="aqw__arc aqw-stroke-{{ band.category }}"/>{% endfor %}
-    <line x1="100" y1="95" x2="{{ data.needle.x }}" y2="{{ data.needle.y }}" stroke="currentColor" stroke-width="2"/><circle cx="100" cy="95" r="3" fill="currentColor"/>
-    <text x="15" y="113">0</text><text x="174" y="113">500</text>
-   </svg>
-  {% else %}
-   <div class="aqw__bar" aria-hidden="true">{% for band in data.bands %}<span class="aqw-fill-{{ band.category }}" style="width:{{ band.width }}%"></span>{% endfor %}<span class="aqw__pointer" style="left:{{ data.position }}%">▲</span></div><div class="aqw__scale" aria-hidden="true"><span>0</span><span>500</span></div>
-  {% endif %}
-  {% if data.current.aqi > 500 %}<p>{{ 'Indicator capped at 500; the actual AQI is shown above.'|t }}</p>{% endif %}
-  <p class="aqw__meta">{{ 'Highest available ozone / PM2.5 AQI.'|t }} {% if data.current.observed %}{{ 'Observed at'|t }} {{ data.current.observed }}{% else %}{{ 'Observation time not provided or unverified.'|t }}{% endif %}</p>
- {% else %}<p>{{ 'Current AQI unavailable.'|t }}</p>{% endif %}
- <a href="https://airquality.mecknc.gov/education-engagement/criteria-air-pollutants">{{ 'About air pollutants and AQI'|t }}</a>
- {% if data.intro %}</div></div>{% endif %}
-{% elseif type == 'maq_stations' or type == 'maq_map' %}
- {% if type == 'maq_map' %}
-  {% if data.points %}
-   <p>{{ 'Mecklenburg County monitoring stations. Markers summarize the highest available AQI across reported pollutants; use the station list for every reading.'|t }}</p>
-   <a href="#{{ id }}-list">{{ 'Skip to station list'|t }}</a>
-   <div class="aqw__map" data-aqw-map>
-    <svg viewBox="0 0 600 360" role="img" aria-label="{{ 'Verified station locations'|t }}" focusable="false" data-aqw-svg>
-     <rect width="600" height="360" fill="#edf4f3"/><path d="{{ data.boundary }}" fill="#dbe9e3" stroke="#61756c" stroke-width="1"/><text x="20" y="22">N ↑</text><text x="20" y="344">Mecklenburg County</text>
-     {% for p in data.points %}<circle cx="{{ p.x }}" cy="{{ p.y }}" r="10" fill="#1b2a4a" data-map-marker="{{ p.marker }}"/><title>{{ p.summary }}</title><text class="aqw__marker-label" x="{{ p.x }}" y="{{ p.y + 4 }}" text-anchor="middle">{{ p.marker }}</text>{% endfor %}
-    </svg>
-    <div class="aqw__controls" role="group" aria-label="{{ 'Map controls'|t }}">{% for cmd,label in {'in':'Zoom in','out':'Zoom out','left':'Pan left','right':'Pan right','up':'Pan up','down':'Pan down','reset':'Reset map'} %}<button type="button" data-map-command="{{ cmd }}">{{ label|t }}</button>{% endfor %}</div>
-    <p class="aqw__status" role="status" data-map-status></p>
-   </div>
-   <p class="aqw__meta">{{ 'Station coordinates: EPA AQS; county boundary: U.S. Census Bureau, 2024 (generalized). No street tiles. NAD83 coordinates transformed to WGS84; regional reference, not surveying.'|t }}</p>
-  {% else %}<p class="aqw__notice">{{ 'Map not configured: verified station coordinates are required. Available readings remain in the station list.'|t }}</p>{% endif %}
- {% endif %}
- <div id="{{ id }}-list" tabindex="-1" class="aqw__list">
- {% if data.rows %}
-  <table class="aqw__table aqw__desktop-table"><caption>{{ type == 'maq_map' ? 'Equivalent station list'|t : 'Preliminary NowCast air quality readings'|t }}</caption>
-   <thead><tr><th scope="col">{{ 'Monitoring site'|t }}</th><th scope="col">{{ 'Pollutant'|t }}</th><th scope="col">{{ 'AQI'|t }}</th><th scope="col">{{ 'Air quality'|t }}</th></tr></thead>
-   <tbody>{% for row in data.rows %}<tr><th scope="row"><a href="https://airquality.mecknc.gov/data/sites">{{ row.site }}</a>{% if type == 'maq_map' and data.registry[row.id] %}<span class="aqw__meta">{{ 'Map marker'|t }} {{ data.registry[row.id].marker }}</span><button type="button" data-map-select="{{ data.registry[row.id].marker }}" data-map-x="{{ data.registry[row.id].x }}" data-map-y="{{ data.registry[row.id].y }}" data-map-summary="{{ data.registry[row.id].summary }}">{{ 'Locate'|t }} {{ row.site }}</button>{% endif %}{% if type == 'maq_map' and data.registry[row.id] %}<span class="aqw__meta">{{ data.registry[row.id].lat }}, {{ data.registry[row.id].lon }}</span>{% endif %}</th><td><span class="aqw__mobile-label" aria-hidden="true">{{ 'Pollutant:'|t }} </span>{{ row.pollutant }}</td><td><span class="aqw__mobile-label" aria-hidden="true">{{ 'AQI:'|t }} </span>{{ row.aqi is not null ? row.aqi : 'Unavailable'|t }}</td><td><span class="aqw__dot aqw-fill-{{ row.category }}" aria-hidden="true"></span>{{ row.label }}{% if row.observed %}<span class="aqw__meta">{{ 'Observed at'|t }} {{ row.observed }}</span>{% endif %}</td></tr>{% endfor %}</tbody>
-  </table>
-  <div class="aqw__mobile-stations">
-   {% for row in data.rows %}<div class="aqw__station-card"><{{ child }}><a href="https://airquality.mecknc.gov/data/sites">{{ row.site }}</a></{{ child }}><dl><div><dt>{{ 'Pollutant'|t }}</dt><dd>{{ row.pollutant }}</dd></div><div><dt>{{ 'AQI'|t }}</dt><dd>{{ row.aqi is not null ? row.aqi : 'Unavailable'|t }}</dd></div><div><dt>{{ 'Air quality'|t }}</dt><dd>{{ row.label }}</dd></div></dl>{% if row.observed %}<p class="aqw__meta">{{ 'Observed at'|t }} {{ row.observed }}</p>{% endif %}{% if type == 'maq_map' and data.registry[row.id] %}<p class="aqw__meta">{{ 'Map marker'|t }} {{ data.registry[row.id].marker }} · {{ data.registry[row.id].lat }}, {{ data.registry[row.id].lon }}</p><button type="button" data-map-select="{{ data.registry[row.id].marker }}" data-map-x="{{ data.registry[row.id].x }}" data-map-y="{{ data.registry[row.id].y }}" data-map-summary="{{ data.registry[row.id].summary }}">{{ 'Locate'|t }} {{ row.site }}</button>{% endif %}</div>{% endfor %}
-  </div>
- {% else %}<p>{{ 'Station readings unavailable.'|t }}</p>{% endif %}
- </div>
- <p class="aqw__meta">{{ 'Preliminary readings have not undergone quality assurance review and may change. Missing data can result from instrument maintenance, calibration or malfunction.'|t }}</p>
-{% elseif type == 'maq_weather' %}
- {% if data.state == 'unconfigured' %}<p class="aqw__notice">{{ 'Weather source not configured: hourly period and timezone semantics require verification.'|t }}</p>{% elseif data.state == 'unavailable' %}<p class="aqw__notice">{{ 'Weather readings unavailable.'|t }}</p>{% endif %}
- <dl class="aqw__metrics">{% for label in ['Temperature','Pressure','Precipitation','Humidity'] %}<div><dt>{{ label|t }}</dt><dd>{{ data.metrics[label].value }}</dd></div>{% endfor %}<div><dt>{{ 'Wind speed & direction'|t }}</dt><dd>{{ data.metrics['Wind speed'].value }} · {{ data.metrics['Wind direction'].value }}</dd></div><div><dt>{{ 'Solar radiation'|t }}</dt><dd>{{ data.metrics['Solar radiation'].value }}</dd></div></dl>
- <p class="aqw__meta">{{ 'Garinger station.'|t }} {% if data.source_time %}{{ 'Source timestamp:'|t }} {{ data.source_time }} {{ '(timezone not supplied).'|t }}{% else %}{{ 'Measurement timestamp unavailable.'|t }}{% endif %}</p>
-{% elseif type == 'maq_camera' %}
- {% if data.ready %}
- <div class="aqw__camera-layout"><figure><img class="aqw__camera" src="{{ data.image }}" alt="{{ data.viewpoint }}" data-camera-image hidden><p class="aqw__notice" data-camera-fallback>{{ 'Current visibility image unavailable'|t }}</p><noscript><p>{{ 'JavaScript is required to check image availability here.'|t }} <a href="{{ data.image }}">{{ 'Open the camera source image'|t }}</a></p></noscript><figcaption>{{ data.viewpoint }} {{ 'The timestamp is supplied by the camera; its timezone and image freshness haven’t been verified.'|t }}</figcaption></figure>
- <div><{{ child }}>{{ 'Reference images and landmark descriptions'|t }}</{{ child }}><p>{{ data.equivalent }}</p><button type="button" class="usa-button usa-button--outline" data-camera-refresh hidden>{{ 'Refresh image'|t }}</button><p role="status" data-camera-status></p>{% if data.equivalent_source %}<p class="aqw__meta">{{ data.equivalent_source }}</p>{% endif %}
- </div></div><div class="aqw__references">
- <figure><img src="{{ data.good_image }}" alt="{{ data.good_alt }}" aria-describedby="{{ id }}-good-description"><figcaption>{{ 'Example of good conditions (reference image, not current conditions)'|t }}</figcaption>
- <div id="{{ id }}-good-description"><p><strong>{{ 'Reference photograph — long description'|t }}</strong></p><p id="{{ id }}-reference-scene">{{ data.reference_scene }}</p><p>{{ data.good_description }}</p><p>{{ data.reference_purpose }}</p><p>{{ data.reference_overlay }}</p></div></figure>
- <figure><img src="{{ data.landmark_image }}" alt="{{ data.landmark_alt }}" aria-describedby="{{ id }}-reference-scene {{ id }}-landmark-description"><figcaption>{{ 'Landmark diagram (reference image, not current conditions)'|t }}</figcaption>
- <div id="{{ id }}-landmark-description"><p><strong>{{ 'Landmark diagram — long description'|t }}</strong></p><p>{{ data.landmark_intro }}</p><ol data-landmark-description>{% for detail in data.landmark_details %}<li>{{ detail }}</li>{% endfor %}</ol><p>{{ data.reference_purpose }}</p><p>{{ data.reference_overlay }}</p></div></figure>
- </div>
- 
- {% else %}<p class="aqw__notice">{{ 'Camera not configured: a verified viewpoint, reference descriptions and meaningful current-information equivalent require editorial approval.'|t }}</p><p>{{ 'No visibility assessment or observation time has been inferred.'|t }}</p>{% endif %}
-{% endif %}
-{% if type != 'maq_camera' %}{% include '@meck_aq_data_widgets/readings-timing.html.twig' with {timing:data.timing,show_stale:false,compact:type == 'maq_current'} %}</div>{% include '@meck_aq_data_widgets/readings-controls.html.twig' %}{% endif %}
-</section>
+{# The meck_aq_data_widgets theme hook renders the meck_aq_data_widgets:meck_aq_data_widgets SDC (MeckNC Components). #}
+{{- include('meck_aq_data_widgets:meck_aq_data_widgets', {
+  type: type,
+  title: title,
+  tag: tag,
+  child: child,
+  classes: classes,
+  id: id,
+  data: data,
+}, with_context = false) -}}

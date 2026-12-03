@@ -1,0 +1,69 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck ordinance page
+status: stable
+group: MeckNC Components
+description: 'Mecklenburg Ordinance: the meck_ordinance_page markup (converted from its theme template, Dec. 2026). Rendered by the meck_ordinance_page theme hook; usable directly with include(''meck_ordinance:meck_ordinance_page'', {...}).'
+props:
+  type: object
+  properties:
+    title:
+      type:
+      - string
+      - 'null'
+      title: Title
+    show_title:
+      type:
+      - boolean
+      - 'null'
+      title: Show title
+    summary:
+      type:
+      - string
+      - 'null'
+      title: Summary
+    reference:
+      type:
+      - string
+      - 'null'
+      title: Reference
+    official_note:
+      type:
+      - string
+      - 'null'
+      title: Official note
+    plain:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Plain
+    plain_grade:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Plain grade
+    xref_count:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Xref count
+    articles:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Articles
+    unit_count:
+      type:
+      - number
+      - string
+      - 'null'
+      title: Unit count
+    article_count:
+      type:
+      - number
+      - string
+      - 'null'
+      title: Article count

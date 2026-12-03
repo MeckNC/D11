@@ -1,27 +1,5 @@
-{#
-/**
- * @file
- * Park contact (Figma Park Details "Contact Us"), shared by every park.
- */
-#}
-{% if entries %}
-  <section class="mpc" aria-labelledby="mpc-heading">
-    <h2 class="mpc__heading" id="mpc-heading">{{ heading }}</h2>
-    <div class="mpc__grid">
-      {% for entry in entries %}
-        <div class="mpc__entry">
-          {% if entry.title %}<h3 class="mpc__title">{{ entry.title }}</h3>{% endif %}
-          {% if entry.text %}<p class="mpc__text">{{ entry.text }}</p>{% endif %}
-          {% if entry.tel %}
-            <a class="meck-button meck-button--solid meck-button--navy meck-button--white mpc__phone" href="{{ entry.tel }}">{{ entry.phone }}</a>
-          {% elseif entry.phone %}
-            <p class="mpc__text">{{ entry.phone }}</p>
-          {% endif %}
-          {% if entry.link_label and entry.link_url %}
-            <a class="meck-button meck-button--solid meck-button--navy mpc__link" href="{{ entry.link_url }}">{{ entry.link_label }}</a>
-          {% endif %}
-        </div>
-      {% endfor %}
-    </div>
-  </section>
-{% endif %}
+{# The meck_park_contact theme hook renders the meck_park:meck_park_contact SDC (MeckNC Components). #}
+{{- include('meck_park:meck_park_contact', {
+  heading: heading,
+  entries: entries,
+}, with_context = false) -}}

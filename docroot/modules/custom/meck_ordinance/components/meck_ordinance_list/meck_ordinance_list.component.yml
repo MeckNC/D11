@@ -1,0 +1,84 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck ordinance list
+status: stable
+group: MeckNC Components
+description: 'Mecklenburg Ordinance: the meck_ordinance_list markup (converted from its theme template, Dec. 2026). Rendered by the meck_ordinance_list theme hook; usable directly with include(''meck_ordinance:meck_ordinance_list'', {...}).'
+props:
+  type: object
+  properties:
+    bar_style:
+      type:
+      - string
+      - 'null'
+      title: Bar style
+    heading:
+      type:
+      - string
+      - 'null'
+      title: Heading
+    heading_level:
+      type:
+      - string
+      - 'null'
+      title: Heading level
+    heading_style:
+      type:
+      - string
+      - 'null'
+      title: Heading style
+    heading_classes:
+      type:
+      - string
+      - 'null'
+      title: Heading classes
+    card_level:
+      type:
+      - string
+      - 'null'
+      title: Card level
+    box_level:
+      type:
+      - string
+      - 'null'
+      title: Box level
+    intro:
+      type:
+      - string
+      - 'null'
+      title: Intro
+    cards:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Cards
+    show_how:
+      type:
+      - boolean
+      - 'null'
+      title: Show how
+    how_text:
+      type:
+      - string
+      - 'null'
+      title: How text
+    show_official:
+      type:
+      - boolean
+      - 'null'
+      title: Show official
+    official_note:
+      type:
+      - string
+      - 'null'
+      title: Official note
+    list_id:
+      type:
+      - string
+      - 'null'
+      title: List id
+    search_url:
+      type:
+      - string
+      - 'null'
+      title: Search url

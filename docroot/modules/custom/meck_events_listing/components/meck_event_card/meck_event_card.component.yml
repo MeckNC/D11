@@ -1,0 +1,26 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck event card
+status: stable
+group: MeckNC Components
+description: 'Meck Events Listing: the meck_event_card markup (converted from its theme template, Dec. 2026). Rendered by the meck_event_card theme hook; usable directly with include(''meck_events_listing:meck_event_card'', {...}).'
+props:
+  type: object
+  properties:
+    card:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Card
+    level:
+      type:
+      - number
+      - string
+      - 'null'
+      title: Level
+    icons:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Icons

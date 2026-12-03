@@ -1,0 +1,19 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck park contact
+status: stable
+group: MeckNC Components
+description: 'Meck Park: the meck_park_contact markup (converted from its theme template, Dec. 2026). Rendered by the meck_park_contact theme hook; usable directly with include(''meck_park:meck_park_contact'', {...}).'
+props:
+  type: object
+  properties:
+    heading:
+      type:
+      - string
+      - 'null'
+      title: Heading
+    entries:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Entries

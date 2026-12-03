@@ -1,0 +1,65 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck air quality
+status: stable
+group: MeckNC Components
+description: 'Meck Air Quality: the meck_air_quality markup (converted from its theme template, Dec. 2026). Rendered by the meck_air_quality theme hook; usable directly with include(''meck_air_quality:meck_air_quality'', {...}).'
+props:
+  type: object
+  properties:
+    heading:
+      type:
+      - string
+      - 'null'
+      title: Heading
+    heading_tag:
+      type:
+      - string
+      - 'null'
+      title: Heading tag
+    card_tag:
+      type:
+      - string
+      - 'null'
+      title: Card tag
+    heading_id:
+      type:
+      - string
+      - 'null'
+      title: Heading id
+    heading_classes:
+      type:
+      - string
+      - 'null'
+      title: Heading classes
+    current:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Current
+    forecast:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Forecast
+    link_url:
+      type:
+      - string
+      - 'null'
+      title: Link url
+    auto_refresh:
+      type:
+      - boolean
+      - 'null'
+      title: Auto refresh
+    refresh_url:
+      type:
+      - string
+      - 'null'
+      title: Refresh url
+    body_only:
+      type:
+      - boolean
+      - 'null'
+      title: Body only

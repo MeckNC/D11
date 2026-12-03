@@ -1,36 +1,8 @@
-{#
-/**
- * @file
- * Property sidebar: All Amenities (icons, first few then "See all") or
- * Property details.
- */
-#}
-<aside class="mpp-details mpp-details--{{ kind }}" aria-label="{{ heading }}">
-  <h2 class="mpp-details__heading">{{ heading }}</h2>
-  {% if kind == 'amenities' %}
-    <ul class="mpp-details__amenities">
-      {% for amenity in amenities|slice(0, shown) %}
-        <li class="mpp-details__amenity">{% if amenity.markup %}<span class="mpp-details__icon">{{ amenity.markup }}</span>{% endif %}{{ amenity.label }}</li>
-      {% endfor %}
-    </ul>
-    {% if amenities|length > shown %}
-      <details class="mpp-details__more">
-        <summary>{{ 'See all @count amenities'|t({'@count': amenities|length}) }}</summary>
-        <ul class="mpp-details__amenities">
-          {% for amenity in amenities|slice(shown) %}
-            <li class="mpp-details__amenity">{% if amenity.markup %}<span class="mpp-details__icon">{{ amenity.markup }}</span>{% endif %}{{ amenity.label }}</li>
-          {% endfor %}
-        </ul>
-      </details>
-    {% endif %}
-  {% else %}
-    <dl class="mpp-details__rows">
-      {% for row in rows %}
-        <div class="mpp-details__row">
-          <dt>{{ row.label|t }}</dt>
-          <dd>{{ row.value }}</dd>
-        </div>
-      {% endfor %}
-    </dl>
-  {% endif %}
-</aside>
+{# The meck_property_details theme hook renders the meck_property_page:meck_property_details SDC (MeckNC Components). #}
+{{- include('meck_property_page:meck_property_details', {
+  kind: kind,
+  heading: heading,
+  amenities: amenities,
+  rows: rows,
+  shown: shown,
+}, with_context = false) -}}

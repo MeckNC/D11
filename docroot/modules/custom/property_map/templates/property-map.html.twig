@@ -1,38 +1,4 @@
-{% set d = directory %}
-<div class="property-map-container grid-container"><div class="grid-row grid-gap"><div class="grid-col">
-<section class="property-map" id="{{ d.id }}" data-instance="{{ d.id }}" data-prefix="{{ d.prefix }}" data-page="{{ d.result.page }}" data-start="{{ d.result.start }}" data-end="{{ d.result.end }}" data-total="{{ d.result.total }}" {% if d.heading %}aria-labelledby="{{ d.id }}-heading"{% else %}aria-label="{{ d.directory_label }}"{% endif %}>
-  {% if d.heading %}<{{ d.heading_tag }} id="{{ d.id }}-heading" class="property-map__heading {{ d.heading_class }}">{{ d.heading }}</{{ d.heading_tag }}>{% endif %}
-  <div class="property-map__grid"><div class="property-map__list-column">
-    <form class="property-map__filters" method="get" action="{{ d.action }}" role="search" aria-labelledby="{% if d.heading %}{{ d.id }}-heading {% endif %}{{ d.id }}-filter-title">
-      <span id="{{ d.id }}-filter-title" class="visually-hidden">{{ 'Filter locations'|t }}</span>
-      {% for h in d.hidden %}<input type="hidden" name="{{ h.name }}" value="{{ h.value }}">{% endfor %}
-      <div><label for="{{ d.id }}-q">{{ 'Keyword search'|t }}</label><input id="{{ d.id }}-q" name="{{ d.prefix }}q" value="{{ d.keyword }}" type="search" maxlength="200"></div>
-      {% if d.show_category_filter is not defined or d.show_category_filter %}
-      <div><label for="{{ d.id }}-category">{{ 'Category'|t }}</label><select id="{{ d.id }}-category" name="{{ d.prefix }}category"><option value="">{{ 'All categories'|t }}</option>{% for key,label in d.categories %}<option value="{{ key }}"{% if key == d.category %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
-      {% endif %}
-      <button type="submit">{{ 'Search'|t }}</button><a class="property-map__clear" href="{{ d.clear }}">{{ 'Clear all filters'|t }}</a>
-    </form>
-    <div class="property-map__active">{% if d.keyword %}<a class="property-map__filter-link" data-filter="keyword" href="{{ d.clear_keyword }}">{{ 'Remove keyword: @keyword'|t({'@keyword': d.keyword}) }}</a>{% endif %}{% if d.category %}<a class="property-map__filter-link" data-filter="category" href="{{ d.clear_category }}">{{ 'Remove category filter'|t }}</a>{% endif %}</div>
-    <p class="property-map__summary">{{ d.summary }}</p>
-    <p class="property-map__status visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
-    <p class="property-map__error" role="alert" hidden></p>
-    <p class="property-map__card-help" hidden>{{ 'Select a card to show its location on the map; use the title link for details.'|t }}</p>
-    <ul class="property-map__list">{{ d.cards }}</ul>
-    <nav class="property-map__pager" aria-labelledby="{% if d.heading %}{{ d.id }}-heading {% endif %}{{ d.id }}-pager-title"><span id="{{ d.id }}-pager-title" class="visually-hidden">{{ 'Location pages'|t }}</span>
-      {% if d.previous %}<a class="property-map__previous" href="{{ d.previous }}">{{ 'Previous page'|t }}</a>{% endif %}
-      {% if d.next %}<div class="property-map__more"><a class="property-map__next" href="{{ d.next }}">{{ 'Next page'|t }}</a></div>{% elseif d.result.total %}<p class="property-map__complete">{{ 'All matching locations shown on this page or preceding pages.'|t }}</p>{% endif %}
-    </nav>
-  </div><div class="property-map__map-column" role="region" aria-labelledby="{% if d.heading %}{{ d.id }}-heading {% endif %}{{ d.id }}-map-title" aria-describedby="{{ d.id }}-map-help">
-    <span id="{{ d.id }}-map-title" class="visually-hidden">{{ d.map_title }}</span>
-    <a class="property-map__skip" href="#{{ d.id }}-after-map">{{ 'Skip map'|t }}</a>
-    <p class="property-map__map-status" tabindex="-1">{{ 'Interactive map unavailable. All location information is available in the list.'|t }}</p>
-    <div class="property-map__map" hidden></div>
-    <p id="{{ d.id }}-map-help" class="property-map__map-help">{{ 'Markers show currently loaded locations only. Use Load more or Next page in the list for the remaining locations. When the map is available, its pan and zoom buttons work without dragging; Tab and arrow keys navigate the map, Enter selects a marker, and Escape closes its details. Tab continues out of the map.'|t }}</p>
-    <button class="property-map__fit" type="button" hidden>{{ 'Show all loaded locations'|t }}</button>
-    {% if d.show_legend is not defined or d.show_legend %}
-    <div class="property-map__legend" role="group" aria-label="{{ 'Map legend'|t }}"><strong>{{ 'Map legend'|t }}</strong><ul>{% for type in d.legend %}<li><span class="property-map__badge property-map__color-{{ type.color }}"{% if type.css %} style="--pm-category: {{ type.css }}"{% endif %}>{{ type.symbol }}</span> {{ type.label }}</li>{% endfor %}</ul></div>
-    {% endif %}
-    <div id="{{ d.id }}-after-map" class="property-map__after-map" tabindex="-1">{{ 'End of map. All locations are available through the list and its page controls.'|t }}</div>
-  </div></div>
-</section>
-</div></div></div>
+{# The property_map theme hook renders the property_map:property_map SDC (MeckNC Components). #}
+{{- include('property_map:property_map', {
+  directory: directory,
+}, with_context = false) -}}

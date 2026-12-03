@@ -1,0 +1,79 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck events listing
+status: stable
+group: MeckNC Components
+description: 'Meck Events Listing: the meck_events_listing markup (converted from its theme template, Dec. 2026). Rendered by the meck_events_listing theme hook; usable directly with include(''meck_events_listing:meck_events_listing'', {...}).'
+props:
+  type: object
+  properties:
+    id:
+      type:
+      - string
+      - 'null'
+      title: Id
+    title:
+      type:
+      - string
+      - 'null'
+      title: Title
+    title_level:
+      type:
+      - number
+      - string
+      - 'null'
+      title: Title level
+    card_level:
+      type:
+      - number
+      - string
+      - 'null'
+      title: Card level
+    label_level:
+      type:
+      - number
+      - string
+      - 'null'
+      title: Label level
+    cards:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Cards
+    pager:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Pager
+    link:
+      type:
+      - string
+      - number
+      - boolean
+      - array
+      - object
+      - 'null'
+      title: Link
+    empty:
+      type:
+      - string
+      - 'null'
+      title: Empty
+    grid:
+      type:
+      - boolean
+      - 'null'
+      title: Grid
+    columns:
+      type:
+      - number
+      - string
+      - 'null'
+      title: Columns
+    icons:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Icons

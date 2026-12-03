@@ -1,0 +1,44 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck aq data widgets
+status: stable
+group: MeckNC Components
+description: 'AQ Data Widgets: the meck_aq_data_widgets markup (converted from its theme template, Dec. 2026). Rendered by the meck_aq_data_widgets theme hook; usable directly with include(''meck_aq_data_widgets:meck_aq_data_widgets'', {...}).'
+props:
+  type: object
+  properties:
+    type:
+      type:
+      - string
+      - 'null'
+      title: Type
+    title:
+      type:
+      - string
+      - 'null'
+      title: Title
+    tag:
+      type:
+      - string
+      - 'null'
+      title: Tag
+    child:
+      type:
+      - string
+      - 'null'
+      title: Child
+    classes:
+      type:
+      - string
+      - 'null'
+      title: Classes
+    id:
+      type:
+      - string
+      - 'null'
+      title: Id
+    data:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Data

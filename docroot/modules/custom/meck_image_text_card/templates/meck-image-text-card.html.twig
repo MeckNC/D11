@@ -1,57 +1,15 @@
-{#
-/**
- * @file
- * Meck Image Text Card (Figma "Image Text Card").
- *
- * Variables:
- * - heading, heading_level, intro: the optional section heading and intro.
- * - heading_id: the heading's unique id (the section's accessible name).
- * - card_level: the card title level (one below the section heading).
- * - columns: cards per row on wide screens ('2', '3' or '4').
- * - color: the card color, a var(--meck-…) value from the Meck palette.
- * - cards: each with tag, image (src, srcset, width, height, alt), title,
- *   text, link (text, url, attributes, suffix: the whole card is clickable)
- *   or button (a meck_button render array).
- * - more: the optional "See More" link (text, url, attributes, suffix).
- * - phone: 'stack' (one card per row) or 'carousel' (swipe-through on
- *   phones, with Previous, Next and "1 of N" added by carousel.js).
- * - list_id: the card list's unique id (the carousel buttons control it).
- */
-#}
-{%- set heading_tag = 'h' ~ heading_level -%}
-{%- set card_tag = 'h' ~ card_level -%}
-<section class="mitc mitc--cols-{{ columns }} mitc--phone-{{ phone|default('stack') }}" style="--mitc-color: {{ color }};"{% if heading %} aria-labelledby="{{ heading_id }}"{% endif %}>
-  {% if heading %}
-    <{{ heading_tag }} class="mitc__heading" id="{{ heading_id }}">{{ heading }}</{{ heading_tag }}>
-  {% endif %}
-  {% if intro %}
-    <p class="mitc__intro">{{ intro }}</p>
-  {% endif %}
-  <ul class="mitc__grid" role="list" id="{{ list_id }}">
-    {% for card in cards %}
-      <li class="mitc__card{{ card.clickable ? ' mitc__card--clickable' }}{{ card.image ? '' : ' mitc__card--no-image' }}">
-        {% if card.tag %}
-          <p class="mitc__tag">{{ card.tag }}</p>
-        {% endif %}
-        {% if card.image %}
-          <img class="mitc__image" src="{{ card.image.src }}"{% if card.image.srcset %} srcset="{{ card.image.srcset }}" sizes="(min-width: 64em) 25vw, (min-width: 40em) 50vw, 100vw"{% endif %}{% if card.image.width %} width="{{ card.image.width }}" height="{{ card.image.height }}"{% endif %} alt="{{ card.image.alt }}" loading="lazy">
-        {% endif %}
-        <div class="mitc__body">
-          <{{ card_tag }} class="mitc__title">{{ card.title }}</{{ card_tag }}>
-          {% if card.text %}
-            <p class="mitc__text">{{ card.text }}</p>
-          {% endif %}
-          {% if card.link %}
-            <a class="mitc__more" href="{{ card.link.url }}"{% for name, value in card.link.attributes %} {{ name }}="{{ value }}"{% endfor %}>{{ card.link.text }}<span class="visually-hidden">: {{ card.title }}{{ card.link.suffix ? ' ' ~ card.link.suffix }}</span><span class="mitc__arrow" aria-hidden="true"> &gt;</span></a>
-          {% endif %}
-          {% if card.button or card.button2 %}
-            <div class="mitc__action">{{ card.button }}{{ card.button2 }}</div>
-          {% endif %}
-        </div>
-      </li>
-    {% endfor %}
-  </ul>
-  {% if more %}
-    <p class="mitc__see-more"><a href="{{ more.url }}"{% for name, value in more.attributes %} {{ name }}="{{ value }}"{% endfor %}>{{ more.text }}{% if more.suffix %}<span class="visually-hidden"> {{ more.suffix }}</span>{% endif %}<span aria-hidden="true"> &gt;</span></a></p>
-  {% endif %}
-</section>
+{# The meck_image_text_card theme hook renders the meck_image_text_card:meck_image_text_card SDC (MeckNC Components). #}
+{{- include('meck_image_text_card:meck_image_text_card', {
+  heading: heading,
+  heading_level: heading_level,
+  heading_id: heading_id,
+  card_level: card_level,
+  intro: intro,
+  columns: columns,
+  color: color,
+  cards: cards,
+  more: more,
+  phone: phone,
+  list_id: list_id,
+  attributes: attributes,
+}, with_context = false) -}}

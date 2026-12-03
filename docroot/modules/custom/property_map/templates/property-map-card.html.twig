@@ -1,15 +1,6 @@
-<li class="property-map__card property-map__color-{{ item.type.color }}"{% if item.type.css %} style="--pm-category: {{ item.type.css }}"{% endif %} id="{{ instance }}-{{ item.id }}" data-location="{{ item.id }}" data-name="{{ item.name }}" data-address="{{ item.address }}"{% if item.map_summary|default('') %} data-summary="{{ item.map_summary }}"{% endif %} data-href="{{ item.href }}" data-category="{{ item.category }}" data-symbol="{{ item.type.symbol }}" data-color="{{ item.type.color }}"{% if item.type.css %} data-color-css="{{ item.type.css }}"{% endif %} data-category-label="{{ item.type.label }}"{% if item.point %} data-lat="{{ item.point.lat }}" data-lng="{{ item.point.lng }}"{% endif %}>
-  {# Native sibling action: never wrap the readable content or independent title link. #}
-  {% if item.point %}<button type="button" class="property-map__show" hidden><span class="visually-hidden">{{ 'Show @location on map'|t({'@location': item.name}) }}</span></button>{% endif %}
-  {% if item.image %}<img class="property-map__image" src="{{ item.image.src }}" alt="{{ item.image.alt }}" loading="lazy"{% if item.image.width %} width="{{ item.image.width }}"{% endif %}{% if item.image.height %} height="{{ item.image.height }}"{% endif %}>{% endif %}
-  <div class="property-map__details">
-    <div class="property-map__card-meta">
-      <span class="property-map__category"><span class="property-map__badge property-map__color-{{ item.type.color }}" aria-hidden="true">{{ item.type.symbol }}</span> {% if item.number_only %}<span class="visually-hidden">{{ 'Map number'|t }} {{ item.type.symbol }}</span>{% else %}<span>{{ item.type.label }}<span class="visually-hidden"> {{ 'Map symbol'|t }} {{ item.type.symbol }}</span></span>{% endif %}</span>
-      <span class="property-map__selected" id="{{ instance }}-{{ item.id }}-selected" hidden><span aria-hidden="true">✓</span> {{ 'Selected on map'|t }}</span>
-    </div>
-    <{{ level }} class="property-map__name">{% if item.href %}<a href="{{ item.href }}">{{ item.name }}</a>{% else %}{{ item.name }}{% endif %}</{{ level }}>
-    {% if item.description %}<p class="property-map__description">{{ item.description }}</p>{% endif %}
-    <p class="property-map__address">{{ item.address }}</p>
-    {% if not item.point %}<p class="property-map__unavailable">{{ 'Map location unavailable'|t }}</p>{% endif %}
-  </div>
-</li>
+{# The property_map_card theme hook renders the property_map:property_map_card SDC (MeckNC Components). #}
+{{- include('property_map:property_map_card', {
+  item: item,
+  instance: instance,
+  level: level,
+}, with_context = false) -}}

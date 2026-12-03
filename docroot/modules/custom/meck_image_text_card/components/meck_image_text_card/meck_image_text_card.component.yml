@@ -1,0 +1,68 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck image text card
+status: stable
+group: MeckNC Components
+description: 'Image text cards: the meck_image_text_card markup (converted from its theme template, Dec. 2026). Rendered by the meck_image_text_card theme hook; usable directly with include(''meck_image_text_card:meck_image_text_card'', {...}).'
+props:
+  type: object
+  properties:
+    heading:
+      type:
+      - string
+      - 'null'
+      title: Heading
+    heading_level:
+      type:
+      - string
+      - 'null'
+      title: Heading level
+    heading_id:
+      type:
+      - string
+      - 'null'
+      title: Heading id
+    card_level:
+      type:
+      - string
+      - 'null'
+      title: Card level
+    intro:
+      type:
+      - string
+      - 'null'
+      title: Intro
+    columns:
+      type:
+      - string
+      - 'null'
+      title: Columns
+    color:
+      type:
+      - string
+      - 'null'
+      title: Color
+    cards:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Cards
+    more:
+      type:
+      - string
+      - number
+      - boolean
+      - array
+      - object
+      - 'null'
+      title: More
+    phone:
+      type:
+      - string
+      - 'null'
+      title: Phone
+    list_id:
+      type:
+      - string
+      - 'null'
+      title: List id
