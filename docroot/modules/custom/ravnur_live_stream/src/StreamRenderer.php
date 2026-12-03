@@ -112,7 +112,7 @@ class StreamRenderer {
         'live_only' => $status_url !== '',
       ] + $this->buttonStyle($s, 'agenda', $style);
     }
-    if ($s['past_label'] !== '' && $past_url !== '') {
+    if ($s['past_show'] && $s['past_label'] !== '' && $past_url !== '') {
       $buttons[] = [
         'label' => $s['past_label'],
         'url' => $this->href($past_url),

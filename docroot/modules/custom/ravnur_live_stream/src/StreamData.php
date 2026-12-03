@@ -61,6 +61,9 @@ final class StreamData {
       // Poster: a media item, by UUID (empty: styled placeholder).
       'poster_uuid' => '',
       // Buttons.
+      // 1.5.0: the main ("Watch past meetings") button can be turned off,
+      // for players that are not about Board meetings (Parks' MeckTV).
+      'past_show' => TRUE,
       'past_label' => 'Watch Past BOCC Meetings',
       'past_url' => '',
       // Unused since 1.3.1 (the new-window button was removed). Kept so
@@ -263,6 +266,7 @@ final class StreamData {
     $out['accent_color'] = StreamStyles::accentColor($v['accent_color'], $out['style']);
     $out['corners'] = isset(self::cornerOptions()[(string) $v['corners']]) ? (string) $v['corners'] : 'rounded';
     $out['poster_uuid'] = preg_match('/^[0-9a-f-]{36}$/', (string) $v['poster_uuid']) ? (string) $v['poster_uuid'] : '';
+    $out['past_show'] = (bool) $v['past_show'];
     $out['past_label'] = self::text($v['past_label'], self::SHORT_MAX);
     $out['past_url'] = self::safeLink((string) $v['past_url']);
     $out['new_window'] = FALSE;

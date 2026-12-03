@@ -73,6 +73,9 @@ ravnur_live_stream.options:
     poster_uuid:
       type: string
       label: 'Poster media UUID'
+    past_show:
+      type: boolean
+      label: 'Show the main button'
     past_label:
       type: label
       label: 'Main button text'
