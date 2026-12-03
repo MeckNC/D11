@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.80 – Dec. 3, 2026
+
+- Headings follow MeckNC Typography everywhere (assets/css/meck-headings.css): headings in text (WYSIWYG fields, Meck Text) and component section headings (Meck Heading, Icon cards, Quick links, Tabs, Ravnur live stream, Park Explorer, Image and text cards, YouTube gallery) take font, size, weight, line height and color from the Typography style of their level. A meckco-heading-N class picks the level.
+- H2s carry the County accent bar. Components with their own bar keep their picked color; text H2s, Park Explorer, Image and text cards and highlighted H2s use --meck-heading-bar (Light Orange Darker, or the highlight color).
+- Colored sections, colored Meck Text blocks and dark Ravnur cards keep their readable heading color (--meck-heading-color).
+
 ## 1.0.78 – Dec. 2, 2026
 
 - Department sites' header bar is the County height (4.9375rem) on desktop,

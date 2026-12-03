@@ -228,8 +228,10 @@ class Typography {
       return $cached->data;
     }
     $css = $this->builder()->css($this->siteOverrides());
+    // 1.1.0: heading accent bar color classes (they only set a variable).
+    $css .= PaletteColor::barCss();
     $data = ['css' => $css, 'hash' => substr(hash('sha256', $css), 0, 12)];
-    $this->cache->set('meck_typography:css', $data, CacheBackendInterface::CACHE_PERMANENT, self::TAGS);
+    $this->cache->set('meck_typography:css', $data, CacheBackendInterface::CACHE_PERMANENT, array_merge(self::TAGS, ['meck_colors_tokens']));
     return $data;
   }
 

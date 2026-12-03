@@ -43,13 +43,13 @@ class MeckTypographyFreshInstallTest extends KernelTestBase {
   public function testFreshInstallPreloadsEverything(): void {
     $this->assertTrue(\Drupal::moduleHandler()->moduleExists('meck_component_base'));
     $this->assertCount(4, MeckFont::loadMultiple());
-    $this->assertCount(35, MeckTypeStyle::loadMultiple());
+    $this->assertCount(34, MeckTypeStyle::loadMultiple());
     $this->assertSame(['lato', 'merriweather', 'roboto', 'roboto_mono'], array_keys(MeckFont::loadMultiple()));
 
     $path = \Drupal::service('extension.list.module')->getPath('meck_typography') . '/config/install';
     $seed = new FileStorage($path);
     $names = $seed->listAll();
-    $this->assertCount(40, $names, '4 fonts + 35 styles + settings');
+    $this->assertCount(39, $names, '4 fonts + 34 styles + settings');
     $active = \Drupal::configFactory();
     foreach ($names as $name) {
       $expected = $seed->read($name);

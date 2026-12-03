@@ -12,12 +12,12 @@ font_style: normal
 text_transform: none
 text_decoration: none
 letter_spacing: '0'
-size_desktop: 2.49rem
-size_mobile: 2.24rem
-line_height_desktop: '1.257'
-line_height_mobile: '1.228'
-color: '#213F7D'
-color_token: county_2027/county_dark_blue
+size_desktop: 2.5rem
+size_mobile: 2rem
+line_height_desktop: '1.25'
+line_height_mobile: '1.25'
+color: '#00768A'
+color_token: county_2020/teal
 spacing_before: '0'
 spacing_after: '0'
 max_width: none
@@ -30,4 +30,4 @@ background: ''
 text_align: start
 weight: 10
 hidden: false
-note: 'Figma has no H2. Values from the current meck theme build (h2, .meckco-heading-2): Roboto Bold, desktop 2.49rem / 1.257 (50px), mobile 2.24rem / 1.228 (44px), County Dark Blue #213F7D. Round 1: larger than H3, smaller than H1.'
+note: 'County section heading (1.1.0): Roboto Bold 40px (32px on phones), County 2020 Teal #00768A, line height 1.25, with the 72px by 6px accent bar under it (the theme draws it; components pick its color). Used by every H2 in text and every component section heading.'

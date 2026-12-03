@@ -622,3 +622,40 @@ function meck_typography_update_10008() {
   $typography->cssUri();
   return $added ? t('Added the styles: @list.', ['@list' => implode(', ', $added)]) : t('The component styles were already there.');
 }
+
+/**
+ * H2 becomes the County section heading; retire the Component heading style.
+ *
+ * 1.1.0: every H2 (in text and in component section headings) follows the
+ * H2 style, so the County look (teal, 2.5rem, accent bar) moves into H2 and
+ * the separate Component heading style is removed. A site whose H2 was
+ * already changed from the shipped values keeps its H2.
+ */
+function meck_typography_update_10009() {
+  $storage = \Drupal::entityTypeManager()->getStorage('meck_type_style');
+  $done = [];
+  $h2 = $storage->load('h2');
+  if ($h2 && (string) $h2->get('size_desktop') === '2.49rem' && strtoupper((string) $h2->get('color')) === '#213F7D') {
+    $seed = new FileStorage(\Drupal::service('extension.list.module')->getPath('meck_typography') . '/config/install');
+    $data = $seed->read('meck_typography.style.h2') ?: [];
+    foreach (['size_desktop', 'size_mobile', 'line_height_desktop', 'line_height_mobile', 'color', 'color_token', 'note'] as $key) {
+      if (isset($data[$key])) {
+        $h2->set($key, $data[$key]);
+      }
+    }
+    if (!PaletteColor::available()) {
+      $h2->set('color_token', '');
+    }
+    $h2->save();
+    $done[] = 'H2 now uses the County section heading (teal, 2.5rem)';
+  }
+  if ($old = $storage->load('component_heading')) {
+    $old->delete();
+    $done[] = 'the Component heading style was removed (H2 replaces it)';
+  }
+  \Drupal::service('cache_tags.invalidator')->invalidateTags(array_merge(Typography::TAGS, ['library_info']));
+  $typography = \Drupal::service('meck_typography.typography');
+  $typography->invalidate();
+  $typography->cssUri();
+  return $done ? ucfirst(implode('; ', $done)) . '.' : t('Nothing to change.');
+}

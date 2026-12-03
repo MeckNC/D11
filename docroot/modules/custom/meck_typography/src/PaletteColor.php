@@ -208,4 +208,54 @@ final class PaletteColor {
     return $hex;
   }
 
+
+  /**
+   * Accent bar color classes for headings in text (1.1.0).
+   *
+   * One class per visible base palette color, such as
+   * "meck-bar-county-2020-teal" for county_2020/teal. Editors add the class
+   * to an H2 in a text editor (Source) to recreate a component's bar color.
+   *
+   * @return array<string, array{ref: string, label: string, group: string, hex: string, css: string}>
+   *   Keyed by class name; empty when the palette is not available.
+   */
+  public static function barClasses(): array {
+    if (!static::available()) {
+      return [];
+    }
+    $palette = static::palette();
+    $out = [];
+    foreach ($palette->groups() as $gid => $group) {
+      foreach (array_keys($palette->colors((string) $gid)) as $key) {
+        $ref = $gid . '/' . $key;
+        $r = $palette->resolve($ref);
+        if (!$r || empty($r['css'])) {
+          continue;
+        }
+        $class = 'meck-bar-' . trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($ref)), '-');
+        $out[$class] = [
+          'ref' => $ref,
+          'label' => (string) $r['label'],
+          'group' => (string) $group->label(),
+          'hex' => (string) ($r['hex'] ?? ''),
+          'css' => (string) $r['css'],
+        ];
+      }
+    }
+    return $out;
+  }
+
+  /**
+   * CSS for the accent bar classes, plus meck-bar-none.
+   */
+  public static function barCss(): string {
+    $classes = static::barClasses();
+    $lines = ['/* Heading accent bar colors (1.1.0): add a class to an H2 in text. */'];
+    foreach ($classes as $class => $c) {
+      $lines[] = '.' . $class . ' { --meck-heading-bar: ' . $c['css'] . '; }';
+    }
+    $lines[] = 'h2.meck-bar-none::after { content: none !important; }';
+    return implode("\n", $lines) . "\n";
+  }
+
 }
