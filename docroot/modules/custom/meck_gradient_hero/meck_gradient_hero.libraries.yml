@@ -1,6 +1,6 @@
 gradient_hero:
   # Compiled from scss/meck-gradient-hero.scss (Sass 1.69.5, see README.md).
-  version: 1.1.0
+  version: 1.2.0
   css:
     component:
       css/meck-gradient-hero.css: {}

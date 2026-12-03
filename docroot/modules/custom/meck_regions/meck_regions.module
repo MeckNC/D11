@@ -93,3 +93,59 @@ function meck_regions_form_alter(array &$form, \Drupal\Core\Form\FormStateInterf
     'text' => ['#markup' => t('These settings come from the parent site (@url) and are copied here on cron. Change them on the parent site; a change made here is replaced at the next copy.', ['@url' => $source->baseUrl()])],
   ];
 }
+
+/**
+ * Places the department menu (Site navigation) in the meck_uswds header.
+ *
+ * The theme prints its "Header dept nav" region on department and program
+ * sites (page.html.twig, deptMenuExists); without a block there the copied
+ * site menus never showed (Dec. 2026). Block config is not imported (Config
+ * Ignore covers block.*), so each site gets it here. A site that already has
+ * a Site navigation block in that region keeps it.
+ *
+ * @return bool
+ *   TRUE when the block was added.
+ */
+function meck_regions_place_dept_nav_block(): bool {
+  if (!\Drupal::service('theme_handler')->themeExists('meck_uswds')
+    || !\Drupal::entityTypeManager()->getStorage('menu')->load('site-navigation')) {
+    return FALSE;
+  }
+  $storage = \Drupal::entityTypeManager()->getStorage('block');
+  $existing = $storage->loadByProperties([
+    'theme' => 'meck_uswds',
+    'region' => 'header_dept_nav',
+    'plugin' => 'system_menu_block:site-navigation',
+  ]);
+  if ($existing || $storage->load('meck_uswds_site_navigation')) {
+    return FALSE;
+  }
+  $storage->create([
+    'id' => 'meck_uswds_site_navigation',
+    'theme' => 'meck_uswds',
+    'region' => 'header_dept_nav',
+    'plugin' => 'system_menu_block:site-navigation',
+    'weight' => 0,
+    'status' => TRUE,
+    'settings' => [
+      'id' => 'system_menu_block:site-navigation',
+      'label' => 'Site navigation',
+      'label_display' => '0',
+      'provider' => 'system',
+      'level' => 1,
+      'depth' => 0,
+      'expand_all_items' => TRUE,
+    ],
+    'visibility' => [],
+  ])->save();
+  return TRUE;
+}
+
+/**
+ * Implements hook_themes_installed().
+ */
+function meck_regions_themes_installed(array $theme_list): void {
+  if (in_array('meck_uswds', $theme_list, TRUE)) {
+    meck_regions_place_dept_nav_block();
+  }
+}
