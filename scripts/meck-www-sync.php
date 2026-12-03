@@ -195,10 +195,11 @@ foreach ($args as $a) {
     }
     $jar = new \GuzzleHttp\Cookie\CookieJar();
     $http = \Drupal::service('http_client_factory')->fromOptions(['cookies' => $jar]);
-    $http->get($link, ['timeout' => 60, 'http_errors' => FALSE]);
-    $me = $http->get($source . '/user', ['timeout' => 60, 'http_errors' => FALSE, 'allow_redirects' => ['track_redirects' => TRUE]]);
-    $where = $me->getHeader('X-Guzzle-Redirect-History');
-    if (!$jar->count() || !preg_match('~/user/\d+~', (string) end($where))) {
+    // The link logs in and lands on /user/N/edit. (On hub a logged-in /user
+    // answers 403, so the landing page is the check, Dec. 2026.)
+    $in = $http->get($link, ['timeout' => 60, 'http_errors' => FALSE, 'allow_redirects' => ['track_redirects' => TRUE]]);
+    $where = $in->getHeader('X-Guzzle-Redirect-History');
+    if (!$jar->count() || $in->getStatusCode() !== 200 || !preg_match('~/user/\d+(/edit)?(\?|$)~', (string) end($where))) {
       echo "The login link did not log in (used already, or expired). Make a new one with drush uli.\n";
       exit(1);
     }
