@@ -104,9 +104,15 @@ third_party_settings:
                 entity: layout_builder.entity
             weight: 0
             additional: {  }
+        third_party_settings: {  }
+      -
+        layout_id: meck_one_column
+        layout_settings:
+          label: Map
+        components:
           5b2f6a8e-1c1d-4f0e-9a51-6d1b0c7d2a05:
             uuid: 5b2f6a8e-1c1d-4f0e-9a51-6d1b0c7d2a05
-            region: column_two
+            region: column_one
             configuration:
               id: meck_property_map
               label: 'Meck property map'
@@ -114,7 +120,7 @@ third_party_settings:
               provider: meck_property_page
               context_mapping:
                 entity: layout_builder.entity
-            weight: 1
+            weight: 0
             additional: {  }
         third_party_settings: {  }
 id: node.meck_park.default

@@ -48,7 +48,7 @@ class PropertyMapBlock extends PropertyBlockBase {
       'source' => $source,
       'title' => (string) $this->t('Map of @name', ['@name' => $node->label()]),
       'location' => $address ? implode("\n", $address) : '',
-      'aspect' => '4x3',
+      'aspect' => '16x9',
       // Get directions, like every other county map.
       'directions' => TRUE,
       'click_to_load' => FALSE,

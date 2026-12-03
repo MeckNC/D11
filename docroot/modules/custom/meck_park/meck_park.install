@@ -82,3 +82,37 @@ function meck_park_update_10002(): string {
   }
   return $changed ? 'County icons for: ' . implode(', ', $changed) . '.' : 'No amenity was on an old icon.';
 }
+
+/**
+ * Park pages: the map gets its own full-width section (1.2.0).
+ *
+ * It sat small in the sidebar under the details; it now spans the page
+ * below "About and amenities", as the Responsive Google Map component does
+ * elsewhere (16:9, skip link, address, directions).
+ */
+function meck_park_update_10003(): string {
+  $display = \Drupal\Core\Entity\Entity\EntityViewDisplay::load('node.meck_park.default');
+  if (!$display || !$display->getThirdPartySetting('layout_builder', 'enabled')) {
+    return 'No park layout here.';
+  }
+  $sections = $display->getThirdPartySetting('layout_builder', 'sections') ?: [];
+  $moved = NULL;
+  $after = NULL;
+  foreach ($sections as $delta => $section) {
+    foreach ($section->getComponents() as $uuid => $component) {
+      if ($component->getPluginId() === 'meck_property_map' && $section->getLayoutId() !== 'meck_one_column') {
+        $moved = $component;
+        $after = $delta;
+        $section->removeComponent($uuid);
+      }
+    }
+  }
+  if (!$moved) {
+    return 'The park map already has its own section (or is not on the layout).';
+  }
+  $map = new \Drupal\layout_builder\Section('meck_one_column', ['label' => 'Map']);
+  $map->appendComponent(new \Drupal\layout_builder\SectionComponent($moved->getUuid(), 'column_one', $moved->get('configuration')));
+  array_splice($sections, $after + 1, 0, [$map]);
+  $display->setThirdPartySetting('layout_builder', 'sections', array_values($sections))->save();
+  return 'The park map now has its own full-width section.';
+}
