@@ -1,0 +1,4 @@
+services:
+  meck_header_scripts.store:
+    class: Drupal\meck_header_scripts\SharedStore
+    arguments: ['@config.factory', '@request_stack', '@file_system', '@datetime.time']

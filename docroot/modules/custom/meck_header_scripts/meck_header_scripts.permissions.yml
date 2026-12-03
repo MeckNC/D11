@@ -1,0 +1,8 @@
+administer meck header scripts:
+  title: 'Manage this site''s header scripts'
+  description: 'Add, change and remove JavaScript that runs on every page of this site.'
+  restrict access: true
+administer meck header scripts on all sites:
+  title: 'Manage header scripts on all sites'
+  description: 'Edit any site''s header scripts and the Global scripts that run on every site (www).'
+  restrict access: true

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.81 – Dec. 3, 2026
+
+- Historic property pages print the page title band (title and summary, colored by Page title color), like pages.
+
 ## 1.0.80 – Dec. 3, 2026
 
 - Headings follow MeckNC Typography everywhere (assets/css/meck-headings.css): headings in text (WYSIWYG fields, Meck Text) and component section headings (Meck Heading, Icon cards, Quick links, Tabs, Ravnur live stream, Park Explorer, Image and text cards, YouTube gallery) take font, size, weight, line height and color from the Typography style of their level. A meckco-heading-N class picks the level.

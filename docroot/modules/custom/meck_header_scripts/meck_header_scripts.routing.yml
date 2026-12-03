@@ -1,0 +1,39 @@
+meck_header_scripts.site:
+  path: '/admin/config/meck-components/header-scripts'
+  defaults:
+    _form: '\Drupal\meck_header_scripts\Form\ScriptsForm'
+    _title: 'Header scripts'
+    scope: 'site'
+  requirements:
+    _permission: 'administer meck header scripts'
+
+meck_header_scripts.all:
+  path: '/admin/config/meck-components/header-scripts/all-sites'
+  defaults:
+    _form: '\Drupal\meck_header_scripts\Form\ScriptsForm'
+    _title: 'Header scripts: all sites'
+    scope: 'all'
+  requirements:
+    _permission: 'administer meck header scripts on all sites'
+
+# The loader every page includes. Its output changes without touching page
+# caches, so a change made on www reaches every site within five minutes.
+meck_header_scripts.loader:
+  path: '/meck-header-scripts/head.js'
+  defaults:
+    _controller: '\Drupal\meck_header_scripts\Controller\LoaderController::js'
+    placement: 'head'
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+meck_header_scripts.loader_body:
+  path: '/meck-header-scripts/body.js'
+  defaults:
+    _controller: '\Drupal\meck_header_scripts\Controller\LoaderController::js'
+    placement: 'body'
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE

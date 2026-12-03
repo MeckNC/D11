@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0 – Dec. 3, 2026
+
+- Historic property pages get the Page title color field (update 10002), like pages: Light Orange Darker unless the editor picks another color, plus Hide page title.
+
 ## 1.3.0 – Dec. 3, 2026
 
 - A page title hidden with "Hide page title" now shows to people who can edit the page, in place, with the red diagonal stripes, dashed outline and "Hidden" label that hidden Layout Builder blocks get, so editors know visitors do not see it. Visitors' markup is unchanged (the title stays visually hidden). When a hero already provides the H1, the preview title is hidden from screen readers.

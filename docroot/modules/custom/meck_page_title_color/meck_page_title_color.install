@@ -60,3 +60,16 @@ function meck_page_title_color_update_10001(): void {
     \Drupal\field\Entity\FieldStorageConfig::loadByName('node', $name),
   );
 }
+
+/**
+ * Historic property pages get the Page title color field (1.4.0).
+ *
+ * Same as pages: Light Orange Darker unless the editor picks another color,
+ * and the Hide page title option.
+ */
+function meck_page_title_color_update_10002(): string {
+  FieldSetup::install();
+  return \Drupal\field\Entity\FieldConfig::loadByName('node', 'meck_historic_property', FieldSetup::FIELD)
+    ? (string) t('Historic property pages have the Page title color field.')
+    : (string) t('No Historic property content type here: nothing to add.');
+}

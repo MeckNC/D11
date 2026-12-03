@@ -1,0 +1,25 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_page_title_color
+    - node.type.meck_historic_property
+  module:
+    - meck_page_title_color
+  enforced:
+    module:
+      - meck_page_title_color
+id: node.meck_historic_property.field_page_title_color
+field_name: field_page_title_color
+entity_type: node
+bundle: meck_historic_property
+label: 'Page title color'
+description: 'Choose a background for the page title. Page titles start with Light Orange Darker.'
+required: false
+translatable: true
+default_value:
+  -
+    value: park_and_rec/light_orange_darker
+default_value_callback: ''
+settings: {  }
+field_type: meck_page_title_color
