@@ -593,15 +593,22 @@ a.mlf__pager-link:hover {
 }
 
 .mlx__form {
-  display: grid;
-  grid-template-columns: minmax(12rem, 2fr) repeat(auto-fit, minmax(10rem, 1fr));
+  /* 1.2.1: every field the same width (Keyword no longer takes double),
+     Apply as wide as its text, so Keyword and three filters fit one row. */
+  display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
-  align-items: end;
+  align-items: flex-end;
 }
 
 .mlx__field {
   position: relative;
+  flex: 1 1 10rem;
   min-width: 0;
+}
+
+.mlx__field--submit {
+  flex: 0 0 auto;
 }
 
 .mlx__select {
@@ -708,9 +715,12 @@ a.mlf__pager-link:hover {
 }
 
 @container (max-width: 47.99rem) {
-  .mlx__form,
   .mlx__popular-list {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .mlx__field,
+  .mlx__field--submit {
+    flex-basis: 100%;
   }
 }
 

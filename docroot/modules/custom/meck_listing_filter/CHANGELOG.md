@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 – Dec. 3, 2026
+
+- Park and Historic Property Explorer: Keyword is the same width as the other filters (it took double), and Apply is only as wide as its text, so Keyword and three filters fit one row.
+- Shorter placeholders: "Search parks" and "Any park type" / "Any amenities" (were "Type to search parks", "Type to search for park type").
+
 ## 1.1.1 – Dec. 1, 2026
 
 - Depends on meck_component_base, so its blocks get the 1rem side gutter
