@@ -184,21 +184,27 @@
   }
 }
 
-/* Map (Meck property map), under the sidebar: the same box and heading. */
+/* Map (Meck property map), 1.4.0: its own full-width section, like the
+   Responsive Google Map block, with a Typography H2 section heading. */
 .mpp-map {
-  --mpp-title: var(--meck-county-2027-county-dark-blue, #213F7D);
-  --mpp-rule: var(--meck-county-2027-county-blue-light-6, #A9B2C9);
-  margin-top: 1.5rem;
-  padding: 1rem;
-  border: 1px solid var(--mpp-rule);
-  border-radius: 0.5rem;
+  margin-top: 0;
 }
 
 .mpp-map__heading {
-  margin: -1rem -1rem 1rem;
-  padding: 0.5rem 1rem;
-  border-radius: 0.5rem 0.5rem 0 0;
-  background: var(--mpp-title);
-  color: #FFFFFF;
-  font-size: 1rem;
+  margin: 0 0 1.25rem;
+  font-family: var(--meck-type-h2-family, inherit);
+  font-size: var(--meck-type-h2-size, 2.5rem);
+  font-weight: var(--meck-type-h2-weight, 700);
+  line-height: var(--meck-type-h2-line-height, 1.25);
+  color: var(--meck-heading-color, var(--meck-type-h2-color, #00768a));
+}
+
+.mpp-map__heading::after {
+  content: "";
+  display: block;
+  width: 4.5rem;
+  height: 6px;
+  margin-top: 0.625rem;
+  border-radius: 3px;
+  background: var(--meck-heading-bar, var(--meck-park-and-rec-light-orange-darker, #bf472d));
 }
