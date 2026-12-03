@@ -42,6 +42,10 @@ on:
         description: 'After the builds: Shield off, indexing and login links (yes/no)'
         required: false
         default: 'yes'
+      build:
+        description: 'yes: build the sites; no: only the finish steps (Shield, indexing, login links) for them'
+        required: false
+        default: 'yes'
 
 concurrency:
   group: meo-stage-build
@@ -61,9 +65,10 @@ jobs:
         env:
           CONFIRM: ${{ inputs.confirm }}
           ONLY: ${{ inputs.only }}
+          BUILD: ${{ inputs.build }}
         run: |
           set -euo pipefail
-          [ "$CONFIRM" = "BUILD" ] || { echo "::error::Type BUILD in confirm."; exit 1; }
+          [ "$CONFIRM" = "BUILD" ] || [ "$BUILD" = "no" ] || { echo "::error::Type BUILD in confirm."; exit 1; }
           M=$(python3 - <<'EOF'
           import json, os, re
           sites = json.load(open('scripts/data/meo-sites.json'))['sites']
@@ -83,6 +88,7 @@ jobs:
 
   build:
     needs: plan
+    if: ${{ inputs.build != 'no' }}
     runs-on: ubuntu-latest
     timeout-minutes: 150
     strategy:
@@ -152,8 +158,8 @@ jobs:
           ! printf '%s\n' "${RESULT[@]}" | grep -q FAILED
 
   finish:
-    needs: build
-    if: ${{ always() && inputs.finish == 'yes' && needs.build.result != 'cancelled' }}
+    needs: [plan, build]
+    if: ${{ always() && inputs.finish == 'yes' && needs.plan.result == 'success' && needs.build.result != 'cancelled' }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
     steps:
@@ -183,8 +189,10 @@ jobs:
           for KEY in county parks hlc afm $BUILT; do
             URI="https://$KEY-mecklenburgmeostage.prod.acquia-sites.com"
             echo "$DOMAINS" | grep -qx "${URI#https://}" || continue
-            # Only sites that are D11 (the meck_heading module is on).
-            if ! stage_sh "cd $MEO_ROOT && drush --uri=$URI pm:list --status=enabled --field=name 2>/dev/null | grep -qx meck_heading"; then
+            # Only sites that are D11: the meck_uswds theme is installed (Drupal
+            # 10 copies do not have it; Meck Heading was not on after fresh
+            # installs, Dec. 2026).
+            if ! stage_sh "cd $MEO_ROOT && drush --uri=$URI php:eval 'echo \\Drupal::service(\"theme_handler\")->themeExists(\"meck_uswds\") ? \"D11\" : \"no\";' 2>/dev/null" | grep -qx D11; then
               echo "- $KEY: not D11, left alone" >> "$GITHUB_STEP_SUMMARY"; continue
             fi
             stage_sh "cd $MEO_ROOT && drush --uri=$URI config:set shield.settings shield_enable 0 -y >/dev/null 2>&1 && drush --uri=$URI cr >/dev/null 2>&1 && echo SHIELD off" | sed "s/^/$KEY /"
@@ -199,7 +207,7 @@ jobs:
           for KEY in county parks hlc afm $BUILT; do
             URI="https://$KEY-mecklenburgmeostage.prod.acquia-sites.com"
             echo "$DOMAINS" | grep -qx "${URI#https://}" || continue
-            SERVER=$(stage_sh "cd $MEO_ROOT && drush --uri=$URI config:get search_api.index.content server --format=string 2>/dev/null" | tail -n 1)
+            SERVER=$(stage_sh "cd $MEO_ROOT && drush --uri=$URI php:eval 'echo \\Drupal::config(\"search_api.index.content\")->get(\"server\"), PHP_EOL;' 2>/dev/null" | tail -n 1)
             if [ "$SERVER" != "searchstax_studio_stage_server" ]; then
               echo "- $KEY: search not indexed (index server is '${SERVER:-none}', not the Stage server)" >> "$GITHUB_STEP_SUMMARY"; continue
             fi
