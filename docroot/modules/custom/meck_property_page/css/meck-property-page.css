@@ -114,6 +114,14 @@
   gap: 0.5rem;
 }
 
+/* 1.4.1: the buttons share a row when they fit; when they stack (phones,
+   narrow sidebars) each is full width. */
+.mpp-header__buttons > .meck-button {
+  flex: 1 1 14rem;
+  justify-content: center;
+  text-align: center;
+}
+
 .mpp-details {
   padding: 1rem;
   border: 1px solid var(--mpp-rule);
