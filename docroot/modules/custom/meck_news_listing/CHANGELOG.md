@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 – Dec. 3, 2026
+
+- News Category lists the county news site's categories as well as this site's own, so department sites (which have few or no News Category terms) can filter by category. Same UUIDs the stories carry in the shared index; names come from RemoteCategories (cached 6 hours).
+- A saved category that neither list knows stays checked (shown by its UUID) instead of being dropped on save.
+
 ## 1.0.8
 
 - New layout **3x3**: the 9 newest items, no pager (the block_1 view
