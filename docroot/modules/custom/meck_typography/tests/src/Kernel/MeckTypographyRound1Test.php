@@ -65,7 +65,7 @@ class MeckTypographyRound1Test extends KernelTestBase {
    */
   public function testSeeds(): void {
     $s = $this->styles();
-    $this->assertCount(35, $s);
+    $this->assertCount(34, $s);
     $this->assertSame(['3rem', '1.208'], [$s['h1']['size_desktop'], $s['h1']['line_height_desktop']]);
     $this->assertSame(['1.5rem', '1.167'], [$s['h6']['size_desktop'], $s['h6']['line_height_desktop']]);
     foreach (['size_desktop', 'size_mobile'] as $key) {
@@ -130,7 +130,7 @@ class MeckTypographyRound1Test extends KernelTestBase {
       $bg = $style['background'] !== '' ? [strtoupper($style['background'])] : self::SURFACES;
       // 1.0.14: the component heading is large bold text (32px and up), so
       // WCAG 1.4.3 asks 3:1 (County 2020 Teal is 4.47:1 on Parks' surface).
-      $min = $id === 'component_heading' ? 3.0 : 4.5;
+      $min = in_array($id, ['component_heading', 'h2'], TRUE) ? 3.0 : 4.5;
       foreach ($bg as $b) {
         $this->assertGreaterThanOrEqual($min, Accessibility::contrast($color, $b), "$id $color on $b");
       }
@@ -176,8 +176,11 @@ class MeckTypographyRound1Test extends KernelTestBase {
     $this->assertStringContainsString('link_visited.color (#333333)', $message);
     $this->assertStringContainsString('h3.size_desktop (2rem)', $message);
     $h2 = $this->config('meck_typography.style.h2');
-    $this->assertSame(['roboto', '2.49rem', '#213F7D', 'county_2027/county_dark_blue'], [
-      $h2->get('font'), $h2->get('size_desktop'), $h2->get('color'), $h2->get('color_token'),
+    // 1.1.0: the H2 seed is now the County section heading (update 10009
+    // moves it on), so its palette token is no longer taken from the seed
+    // here.
+    $this->assertSame(['roboto', '2.49rem', '#213F7D'], [
+      $h2->get('font'), $h2->get('size_desktop'), $h2->get('color'),
     ]);
     $this->assertSame(['meck_typography.font.roboto'], $h2->get('dependencies')['config']);
     $this->assertSame('county_2020/black', $this->config('meck_typography.style.paragraph')->get('color_token'));

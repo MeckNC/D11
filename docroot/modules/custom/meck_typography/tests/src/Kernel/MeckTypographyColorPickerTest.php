@@ -152,7 +152,7 @@ class MeckTypographyColorPickerTest extends KernelTestBase {
         }
       }
     }
-    $this->assertCount(35, $paths);
+    $this->assertCount(34, $paths);
     $this->assertSame('county_2027/county_dark_blue', $form['styles'][$paths['h1']]['cards']['h1']['fields']['color']['#value']);
     // Form help is #5D594D, so it shows as County 2020 Dark Grey.
     $this->assertSame('county_2020/dark_grey', $form['styles'][$paths['form_help']]['cards']['form_help']['fields']['color']['#value']);

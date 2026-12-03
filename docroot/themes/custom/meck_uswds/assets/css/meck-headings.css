@@ -1,0 +1,158 @@
+/**
+ * Headings from MeckNC Typography (meck_uswds 1.0.80).
+ *
+ * Every heading in text (WYSIWYG fields, Meck Text blocks) and every
+ * component section heading (Meck Heading, Icon cards, Quick links, Tabs,
+ * Ravnur live stream, Park Explorer, Image and text cards, YouTube gallery)
+ * takes the font, size, weight, line height and color of its level from
+ * Appearance > MeckNC Typography (--meck-type-h{N}-*). A meckco-heading-N
+ * class picks the visual level; otherwise the tag does.
+ *
+ * Color: --meck-heading-color wins when set (a colored section or card, or
+ * a heading color picked in the component); otherwise the level's
+ * Typography color.
+ *
+ * H2s get the County section heading accent bar (72px by 6px, 10px under
+ * the text). Components that draw their own bar keep it, with the color
+ * picked in the component; text H2s and highlighted H2s use
+ * --meck-heading-bar (default Light Orange Darker).
+ *
+ * Hero, banner, card and footer headings are not touched.
+ */
+:root {
+  --meck-heading-bar: var(--meck-park-and-rec-light-orange-darker, #bf472d);
+}
+
+body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) h1:not([class*="meckco-heading-"]),
+body h1:is(.meck-heading, .mic__heading, .meck-quick-links__heading, .meck-tabs__heading, .rls__heading, .mlx__heading, .mitc__heading, .responsive-youtube-gallery-title):not([class*="meckco-heading-"]),
+body .meckco-heading-1:not(.meck-never) {
+  font-family: var(--meck-type-h1-family, inherit);
+  font-size: var(--meck-type-h1-size);
+  font-style: var(--meck-type-h1-style, normal);
+  font-weight: var(--meck-type-h1-weight, 700);
+  letter-spacing: var(--meck-type-h1-letter-spacing, normal);
+  line-height: var(--meck-type-h1-line-height);
+  text-transform: var(--meck-type-h1-transform, none);
+  color: var(--meck-heading-color, var(--meck-type-h1-color));
+}
+
+body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) h2:not([class*="meckco-heading-"]),
+body h2:is(.meck-heading, .mic__heading, .meck-quick-links__heading, .meck-tabs__heading, .rls__heading, .mlx__heading, .mitc__heading, .responsive-youtube-gallery-title):not([class*="meckco-heading-"]),
+body .meckco-heading-2:not(.meck-never) {
+  font-family: var(--meck-type-h2-family, inherit);
+  font-size: var(--meck-type-h2-size);
+  font-style: var(--meck-type-h2-style, normal);
+  font-weight: var(--meck-type-h2-weight, 700);
+  letter-spacing: var(--meck-type-h2-letter-spacing, normal);
+  line-height: var(--meck-type-h2-line-height);
+  text-transform: var(--meck-type-h2-transform, none);
+  color: var(--meck-heading-color, var(--meck-type-h2-color));
+}
+
+body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) h3:not([class*="meckco-heading-"]),
+body h3:is(.meck-heading, .mic__heading, .meck-quick-links__heading, .meck-tabs__heading, .rls__heading, .mlx__heading, .mitc__heading, .responsive-youtube-gallery-title):not([class*="meckco-heading-"]),
+body .meckco-heading-3:not(.meck-never) {
+  font-family: var(--meck-type-h3-family, inherit);
+  font-size: var(--meck-type-h3-size);
+  font-style: var(--meck-type-h3-style, normal);
+  font-weight: var(--meck-type-h3-weight, 700);
+  letter-spacing: var(--meck-type-h3-letter-spacing, normal);
+  line-height: var(--meck-type-h3-line-height);
+  text-transform: var(--meck-type-h3-transform, none);
+  color: var(--meck-heading-color, var(--meck-type-h3-color));
+}
+
+body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) h4:not([class*="meckco-heading-"]),
+body h4:is(.meck-heading, .mic__heading, .meck-quick-links__heading, .meck-tabs__heading, .rls__heading, .mlx__heading, .mitc__heading, .responsive-youtube-gallery-title):not([class*="meckco-heading-"]),
+body .meckco-heading-4:not(.meck-never) {
+  font-family: var(--meck-type-h4-family, inherit);
+  font-size: var(--meck-type-h4-size);
+  font-style: var(--meck-type-h4-style, normal);
+  font-weight: var(--meck-type-h4-weight, 700);
+  letter-spacing: var(--meck-type-h4-letter-spacing, normal);
+  line-height: var(--meck-type-h4-line-height);
+  text-transform: var(--meck-type-h4-transform, none);
+  color: var(--meck-heading-color, var(--meck-type-h4-color));
+}
+
+body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) h5:not([class*="meckco-heading-"]),
+body h5:is(.meck-heading, .mic__heading, .meck-quick-links__heading, .meck-tabs__heading, .rls__heading, .mlx__heading, .mitc__heading, .responsive-youtube-gallery-title):not([class*="meckco-heading-"]),
+body .meckco-heading-5:not(.meck-never) {
+  font-family: var(--meck-type-h5-family, inherit);
+  font-size: var(--meck-type-h5-size);
+  font-style: var(--meck-type-h5-style, normal);
+  font-weight: var(--meck-type-h5-weight, 700);
+  letter-spacing: var(--meck-type-h5-letter-spacing, normal);
+  line-height: var(--meck-type-h5-line-height);
+  text-transform: var(--meck-type-h5-transform, none);
+  color: var(--meck-heading-color, var(--meck-type-h5-color));
+}
+
+body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) h6:not([class*="meckco-heading-"]),
+body h6:is(.meck-heading, .mic__heading, .meck-quick-links__heading, .meck-tabs__heading, .rls__heading, .mlx__heading, .mitc__heading, .responsive-youtube-gallery-title):not([class*="meckco-heading-"]),
+body .meckco-heading-6:not(.meck-never) {
+  font-family: var(--meck-type-h6-family, inherit);
+  font-size: var(--meck-type-h6-size);
+  font-style: var(--meck-type-h6-style, normal);
+  font-weight: var(--meck-type-h6-weight, 700);
+  letter-spacing: var(--meck-type-h6-letter-spacing, normal);
+  line-height: var(--meck-type-h6-line-height);
+  text-transform: var(--meck-type-h6-transform, none);
+  color: var(--meck-heading-color, var(--meck-type-h6-color));
+}
+
+/* The accent bar on H2s that have none of their own. */
+body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) h2:not([class*="meckco-heading-"])::after,
+body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) .meckco-heading-2::after,
+body h2:is(.mlx__heading, .mitc__heading):not([class*="meckco-heading-"])::after,
+body .meckco-heading-2.meckco-highlight::after {
+  content: "";
+  display: block;
+  width: 4.5rem;
+  height: 6px;
+  margin-top: 0.625rem;
+  border-radius: 3px;
+  background: var(--meck-heading-bar);
+}
+/* A highlighted H2 (old meck left bar) gets the same bar under it, in its
+   highlight color. */
+body .meckco-heading-2.meckco-highlight {
+  margin-left: 0;
+}
+body .meckco-heading-2.meckco-highlight::before {
+  content: none;
+}
+.meckco-highlight.primary-color-teal { --meck-heading-bar: var(--meck-county-2020-teal, #00768a); }
+.meckco-highlight.primary-color-purple { --meck-heading-bar: var(--meck-county-2020-purple, #211746); }
+.meckco-highlight.primary-color-poppy-red { --meck-heading-bar: var(--meck-county-2020-poppy-red, #ef3e3d); }
+.meckco-highlight.primary-color-poppy-red-adjusted { --meck-heading-bar: var(--meck-county-2020-poppy-red-adjusted, #d93838); }
+.meckco-highlight.secondary-color-cool-gray { --meck-heading-bar: var(--meck-county-2020-cool-grey, #a1a1a4); }
+.meckco-highlight.secondary-color-gold { --meck-heading-bar: var(--meck-county-2020-gold, #c1962e); }
+.meckco-highlight.secondary-color-blue { --meck-heading-bar: var(--meck-county-2020-blue, #5aa3d2); }
+.meckco-highlight.secondary-color-green { --meck-heading-bar: var(--meck-county-2020-green, #b0d239); }
+.meckco-highlight.secondary-color-logo-blue { --meck-heading-bar: var(--meck-county-2020-logo-blue, #001e62); }
+.meckco-highlight.text-color-black,
+.meckco-highlight.text-color-cool-black { --meck-heading-bar: var(--meck-county-2020-black, #333); }
+.meckco-highlight.text-color-adjusted-cool-gray { --meck-heading-bar: var(--meck-county-2020-dark-grey, #5d594d); }
+.meckco-highlight.meckco-highlight--block { --meck-heading-bar: var(--meck-block-highlight, var(--meck-park-and-rec-light-orange-darker, #bf472d)); }
+
+/* Colored surfaces keep readable headings. */
+.meck-section--has-bg {
+  --meck-heading-color: var(--meck-section-text, currentColor);
+}
+.meck-text--has-bg,
+.meck-text--has-color,
+.meck-section--has-bg .meck-text {
+  --meck-heading-color: var(--meck-text-c-heading);
+}
+.rls.rls--dark {
+  --meck-heading-color: var(--rls-heading);
+}
+@media (forced-colors: active) {
+  body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) h2::after,
+  body h2:is(.mlx__heading, .mitc__heading)::after,
+  body .meckco-heading-2.meckco-highlight::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

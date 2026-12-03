@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2 – Dec. 3, 2026
+
+- Size, weight, line height and color come from the Typography H2 style (the Component heading style is gone in MeckNC Typography 1.1.0). A colored section's --meck-heading-color wins.
+
 ## 1.1.0 – Dec. 2, 2026
 
 - The county homepage's section heading design: bold County 2020 Teal text

@@ -28,7 +28,7 @@ class MeckTypographyHeadingBodyTest extends KernelTestBase {
    */
   protected const SEEDS = [
     'h1' => ['3rem', '1.208', '2.49rem', '1.2'],
-    'h2' => ['2.49rem', '1.257', '2.24rem', '1.228'],
+    'h2' => ['2.5rem', '1.25', '2rem', '1.25'],
     'h3' => ['2.24rem', '1.228', '1.99rem', '1.256'],
     'h4' => ['1.99rem', '1.256', '1.74rem', '1.224'],
     'h5' => ['1.74rem', '1.224', '1.49rem', '1.2'],

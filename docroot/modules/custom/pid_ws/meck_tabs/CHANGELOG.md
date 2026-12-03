@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.6
+
+- A picked heading color is also written as --meck-heading-color, which the theme's Typography heading rule (meck_uswds 1.0.80) reads.
+
 ## 1.3.5
 
 - News in a tab keeps its own card grid (the block's layout and columns);

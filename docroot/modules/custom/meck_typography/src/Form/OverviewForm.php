@@ -57,6 +57,58 @@ class OverviewForm extends FormBase {
       Accessibility::headingOrderWarnings($all, 'mobile'),
     );
 
+    // 1.1.0: the saved styles as the site renders them, in the front-end
+    // theme (meck_uswds), above the specimen cards.
+    $form['live'] = [
+      '#type' => 'details',
+      '#title' => $this->t('Live sample in the site theme'),
+      '#open' => TRUE,
+      '#weight' => -50,
+      'intro' => [
+        '#markup' => '<p>' . $this->t('Headings exactly as they appear on this site: in text (WYSIWYG fields) and as component section headings. It shows the saved styles; save your changes to update it.') . '</p>',
+      ],
+      'frame' => [
+        '#type' => 'inline_template',
+        '#template' => '<iframe class="meck-type-live__frame" title="{{ title }}" src="{{ src }}" loading="lazy" style="width:100%;height:68rem;border:1px solid #c6cace;border-radius:4px;background:#fff"></iframe>',
+        '#context' => [
+          'title' => $this->t('Live typography sample in the site theme'),
+          'src' => Url::fromRoute('meck_typography.sample')->toString(),
+        ],
+      ],
+    ];
+
+    // 1.1.0: accent bar color classes, to recreate a component's bar color
+    // on an H2 in a text editor.
+    $bars = PaletteColor::barClasses();
+    if ($bars) {
+      $rows = [];
+      foreach ($bars as $class => $c) {
+        $rows[] = [
+          ['data' => ['#markup' => '<span aria-hidden="true" style="display:inline-block;width:4.5rem;height:6px;border-radius:3px;vertical-align:middle;background:' . Html::escape($c['hex']) . '"></span>']],
+          $c['label'],
+          $c['group'],
+          ['data' => ['#markup' => '<code>' . Html::escape($class) . '</code>']],
+          ['data' => ['#markup' => '<code>' . Html::escape($c['hex']) . '</code>']],
+        ];
+      }
+      $rows[] = ['', $this->t('No bar'), '', ['data' => ['#markup' => '<code>meck-bar-none</code>']], ''];
+      $form['bars'] = [
+        '#type' => 'details',
+        '#title' => $this->t('H2 accent bar colors for text editors'),
+        '#open' => FALSE,
+        '#weight' => -49,
+        'intro' => [
+          '#markup' => '<p>' . $this->t('Every H2 in text gets the accent bar under it (Light Orange Darker by default). To match a component, add a class to the H2 in the editor’s Source view, for example <code>&lt;h2 class="meck-bar-county-2020-teal"&gt;News and Events&lt;/h2&gt;</code>. Classes are kept in Full HTML; Filtered HTML removes them.') . '</p>',
+        ],
+        'table' => [
+          '#type' => 'table',
+          '#header' => [$this->t('Bar'), $this->t('Color'), $this->t('Palette'), $this->t('Class'), $this->t('Hex')],
+          '#rows' => $rows,
+          '#attributes' => ['class' => ['meck-type-bars']],
+        ],
+      ];
+    }
+
     $form['toolbar'] = [
       '#type' => 'container',
       '#attributes' => [

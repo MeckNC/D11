@@ -25,7 +25,8 @@ final class ElementCatalog {
    */
   public const ELEMENTS = [
     'h1' => ['label' => 'H1', 'group' => 'headings', 'tag' => 'h1', 'heading_level' => 1, 'is_body' => FALSE, 'specimen' => 'fox'],
-    'h2' => ['label' => 'H2', 'group' => 'headings', 'tag' => 'h2', 'heading_level' => 2, 'is_body' => FALSE, 'specimen' => 'fox'],
+    // 1.1.0: H2 is the County section heading, shown with its accent bar.
+    'h2' => ['label' => 'H2', 'group' => 'headings', 'tag' => 'h2', 'heading_level' => 2, 'is_body' => FALSE, 'specimen' => 'component-heading'],
     'h3' => ['label' => 'H3', 'group' => 'headings', 'tag' => 'h3', 'is_body' => FALSE, 'specimen' => 'fox'],
     'h4' => ['label' => 'H4', 'group' => 'headings', 'tag' => 'h4', 'heading_level' => 4, 'is_body' => FALSE, 'specimen' => 'fox'],
     'h5' => ['label' => 'H5', 'group' => 'headings', 'tag' => 'h5', 'heading_level' => 5, 'is_body' => FALSE, 'specimen' => 'fox'],
@@ -59,7 +60,6 @@ final class ElementCatalog {
     'form_help' => ['label' => 'Form help text', 'group' => 'form', 'tag' => 'p', 'is_body' => TRUE, 'specimen' => 'form'],
     // 1.0.14: the shared component styles (Meck Heading, section headings of
     // the Meck components, card titles), as on the County homepage.
-    'component_heading' => ['label' => 'Component heading (with accent bar)', 'group' => 'components', 'tag' => 'h2', 'is_body' => FALSE, 'specimen' => 'component-heading'],
     'card_title' => ['label' => 'Card title', 'group' => 'components', 'tag' => 'h3', 'is_body' => FALSE, 'specimen' => 'fox'],
   ];
 

@@ -87,3 +87,16 @@ meck_typography.import:
     _permission: 'administer meck typography'
   options:
     _admin_route: TRUE
+
+# 1.1.0: the live sample in the site theme (iframe on the overview page).
+# Not an admin route, so it renders in the default front-end theme.
+meck_typography.sample:
+  path: '/admin/config/mecknc/typography/sample'
+  defaults:
+    _controller: '\Drupal\meck_typography\Controller\SampleController::page'
+    _title: 'Typography sample'
+  requirements:
+    _permission: 'administer meck typography'
+  options:
+    _admin_route: FALSE
+    no_cache: TRUE

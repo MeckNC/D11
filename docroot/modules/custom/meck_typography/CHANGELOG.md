@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 (2026-12-03)
+
+- H2 is the County section heading: Roboto Bold 2.5rem (2rem on phones), line height 1.25, County 2020 Teal, with the accent bar (drawn by the theme). Update 10009 moves sites still on the shipped H2 to it; a changed H2 is kept.
+- The Component heading style is removed (update 10009): every H2, in text or a component section heading, follows H2.
+- "Live sample in the site theme" on the Typography page: an iframe of /admin/config/mecknc/typography/sample, rendered in the front-end theme, shows text headings and component section headings exactly as on the site.
+- H2 accent bar color classes: one class per palette color (meck-bar-{group}-{color}, such as meck-bar-county-2020-teal, plus meck-bar-none), written into the generated Typography stylesheet and listed on the Typography page under "H2 accent bar colors for text editors", so a text H2 can match a component's bar.
+
 ## 1.0.13 (2026-11-25)
 
 - Mobile line height for H1 (was 1.104) and H5 (was 1.174) is now 1.2, the bottom of the WCAG 1.2–1.3 heading range. Clears the status report warning.

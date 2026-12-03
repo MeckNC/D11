@@ -145,6 +145,9 @@ final class TabsRenderer {
     $vars = [];
     if ($c['head']['css'] !== $d['head']['css']) {
       $vars['--mt-head'] = $c['head']['css'];
+      // 1.3.6: the theme's Typography heading rule (meck_uswds 1.0.80)
+      // reads a picked heading color from --meck-heading-color.
+      $vars['--meck-heading-color'] = $c['head']['css'];
     }
     if ($c['accent']['ref'] !== $d['accent']['ref']) {
       $vars['--mt-accent'] = $c['accent']['css'];

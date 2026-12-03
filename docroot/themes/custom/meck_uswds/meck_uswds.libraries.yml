@@ -1,5 +1,5 @@
 global:
-  version: '1.0.47'
+  version: '1.0.48'
   css:
     theme:
       assets/css/meck.css: {}
@@ -10,6 +10,9 @@ global:
       assets/css/meck-content.css: {}
       # 1.0.74: status messages as full-width bands.
       assets/css/meck-messages.css: {}
+      # 1.0.80: headings in text and component section headings follow
+      # MeckNC Typography by level, with the County H2 accent bar.
+      assets/css/meck-headings.css: {}
   js:
     js/accessibility.js: {}
     js/meck-empty-sections.js: {}
