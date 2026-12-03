@@ -75,6 +75,14 @@ $save = static function (Node $node) use ($dry): void {
   $node->setNewRevision(TRUE);
   $node->setRevisionLogMessage('Filter page (scripts/meck-filter-page.php).');
   $node->save();
+  // An unsaved Layout Builder draft from before this save would hide the new
+  // section in the editor (Parks homepage Explorer, Dec. 2026).
+  $drafts = \Drupal::service('tempstore.shared')->get('layout_builder.section_storage.overrides');
+  foreach (['default', 'full'] as $mode) {
+    foreach (['', '.' . $node->language()->getId()] as $lang) {
+      $drafts->delete('node.' . $node->id() . '.' . $mode . $lang);
+    }
+  }
 };
 
 // The filter page.
