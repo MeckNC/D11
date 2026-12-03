@@ -26,6 +26,14 @@
   pointer-events: none;
 }
 
+/* 1.6.0: the photo shows on desktop only (1024px and up). On phones and
+   tablets the hero is the solid color panel with the text and buttons. */
+@media (max-width: 1023.98px) {
+  .meck-gradient-hero__media {
+    display: none;
+  }
+}
+
 .meck-gradient-hero__image {
   display: block;
   width: 100%;
