@@ -483,20 +483,20 @@ class ResponsivePhotoGalleryBlock extends BlockBase implements ContainerFactoryP
     $fields['alt'] = [
       '#type' => 'textfield',
       '#title' => $has_own
-        ? new TranslatableMarkup('Alt text override for @label', ['@label' => $label])
+        ? new TranslatableMarkup('Alt text for @label', ['@label' => $label])
         : new TranslatableMarkup('Alt text for @label (required)', ['@label' => $label]),
+      // 1.4.7: the field shows the alt text the photo will get, filled in
+      // from the Widen description (or the media item) until changed. Kept
+      // unchanged, it is saved empty, so the photo keeps following its source.
       '#description' => $has_own
         ? (!empty($info['dam'])
-          ? new TranslatableMarkup('Leave empty to use the Widen description: %alt', ['%alt' => $own_alt])
-          : new TranslatableMarkup('Leave empty to use the @source alt text: %alt', [
-            '@source' => new TranslatableMarkup('media'),
-            '%alt' => $own_alt,
-          ]))
+          ? new TranslatableMarkup('From the Widen description. Change it to use different alt text in this gallery only.')
+          : new TranslatableMarkup('From the media item. Change it to use different alt text in this gallery only.'))
         : new TranslatableMarkup('Alt text is required, because this photo has none at the source. Describe what the photo shows.'),
-      '#default_value' => $alt,
+      '#default_value' => trim($alt) !== '' ? $alt : ($has_own ? $own_alt : ''),
+      '#attributes' => ['class' => ['rpg-override__alt'], 'data-rpg-source-alt' => $has_own ? $own_alt : ''],
       '#maxlength' => 512,
       '#id' => $alt_id,
-      '#attributes' => ['class' => ['rpg-override__alt']],
     ];
     $fields['caption'] = [
       '#type' => 'textfield',
@@ -664,9 +664,16 @@ class ResponsivePhotoGalleryBlock extends BlockBase implements ContainerFactoryP
       }
     }
     $items = [];
+    $storage = \Drupal::entityTypeManager()->getStorage('media');
     foreach ($ids as $id) {
       $id = (string) $id;
-      $items[] = $picked[$id] ?? ['id' => $id, 'alt' => '', 'caption' => '', 'credit' => ''];
+      $item = $picked[$id] ?? ['id' => $id, 'alt' => '', 'caption' => '', 'credit' => ''];
+      // 1.4.7: the alt field starts with the source alt text; unchanged, it
+      // is not an override.
+      if (($item['alt'] ?? '') !== '' && ($media = $storage->load($id)) instanceof MediaInterface && trim((string) static::pickerAlt($media)) === $item['alt']) {
+        $item['alt'] = '';
+      }
+      $items[] = $item;
     }
     return $items;
   }

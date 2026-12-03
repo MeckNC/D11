@@ -269,7 +269,7 @@ class SharedPickerSavedGalleryTest extends KernelTestBase {
    */
   public function testRowFieldsKeepAltContract(): void {
     $fields = ResponsivePhotoGalleryBlock::overrideFields($this->media[0], [], ['settings', 'media']);
-    $this->assertStringContainsString('Official Mecklenburg County Seal on a blue background', (string) $fields['alt']['#description']);
+    $this->assertSame('Official Mecklenburg County Seal on a blue background', $fields['alt']['#default_value']);
     $this->assertSame('Official Mecklenburg County Seal on a blue background', $this->container->get(GalleryBuilder::class)->mediaAltOrNull($this->media[0]));
   }
 

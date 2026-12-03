@@ -267,7 +267,11 @@ $jsonapi = static function (string $path) use ($get, $page_url, &$report): array
         continue;
       }
       $add($r);
-      if (count($r['data'] ?? []) < $step) {
+      // The end of the list: no next page. Not a short page: JSON:API leaves
+      // out items the reader may not see (unpublished), so a page can hold
+      // fewer than asked for in the middle of the list (hl.mecknc.gov stopped
+      // at item 119 of its facilities, Dec. 2026: 279 properties left out).
+      if (empty($r['links']['next']['href'])) {
         return FALSE;
       }
     }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.7 – Dec. 3, 2026
+
+- A picked photo's alt text field shows its Widen description (or the media item's alt text) instead of being empty. Left unchanged it is saved empty, so the photo keeps following its source; changed, it is this gallery's own alt text.
+
 ## 1.4.6 – Nov. 21, 2026
 
 - Use the shared Meck DAM image picker whenever core Media Library and

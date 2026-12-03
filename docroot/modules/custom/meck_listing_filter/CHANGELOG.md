@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2 – Dec. 3, 2026
+
+- Historic properties: the Region filter is labeled Location (Explorer and filter page).
+
 ## 1.3.1 – Dec. 3, 2026
 
 - Explorer default headings capitalize every word ("Historic Property Explorer", "Popular Historic Properties").

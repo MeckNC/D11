@@ -87,7 +87,7 @@ class HistoricPropertyListingSource implements ListingSourceInterface {
    */
   public function facets(): array {
     return [
-      'region' => ['label' => 'Region'],
+      'region' => ['label' => 'Location'],
       'type' => ['label' => 'Property type'],
       'neighborhood' => ['label' => 'Neighborhood', 'closed' => TRUE],
     ];
