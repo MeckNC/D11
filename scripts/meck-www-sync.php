@@ -25,6 +25,8 @@
  *               pages follow. Two live pages with the same last part get the
  *               part before it too (for example /historic-properties/
  *               matthews-school).
+ *   --new-only  Build only pages this site does not have yet; leave the
+ *               ones built before (and edited since) as they are.
  *   --skip-parents  Leave out live pages that have other built pages under
  *               their address (hub pages such as hl.mecknc.gov's town and
  *               neighborhood pages); links to them point at the live site.
@@ -100,6 +102,7 @@ $source = 'https://www.mecknc.gov';
 $type_map = [];
 $prefix = '';
 $skip_parents = in_array('--skip-parents', $args, TRUE);
+$new_only = in_array('--new-only', $args, TRUE);
 $from_title = in_array('--path-from-title', $args, TRUE);
 $with_home = in_array('--with-home', $args, TRUE);
 $skip_terms = [];
@@ -1697,6 +1700,12 @@ foreach ($items as $item) {
     continue;
   }
   $new = !$node;
+  // --new-only: build only pages this site does not have yet; pages built
+  // before (and edited since) are left exactly as they are.
+  if ($new_only && !$new) {
+    $report[] = '= ' . $path . ': already here, left as it is (--new-only).';
+    continue;
+  }
   if ($new) {
     $node = Node::create(['type' => $item['bundle'], 'uid' => 1]);
     $node->set('path', ['alias' => $path, 'pathauto' => 0]);
