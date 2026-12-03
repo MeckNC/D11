@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.82 – Dec. 3, 2026
+
+- Photo gallery headings follow Typography H2, and every highlighted H2 (old left bar) gets the Typography accent bar under it in its highlight color.
+
 ## 1.0.81 – Dec. 3, 2026
 
 - Historic property pages print the page title band (title and summary, colored by Page title color), like pages.

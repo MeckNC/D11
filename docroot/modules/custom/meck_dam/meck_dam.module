@@ -232,3 +232,40 @@ function meck_dam_element_info_alter(array &$info):void {
     ];
   }
 }
+
+/**
+ * Widen's search API serves at most this many results (offset + limit).
+ */
+const MECK_DAM_SEARCH_WINDOW = 10000;
+
+/**
+ * Implements hook_views_pre_build().
+ *
+ * Acquia DAM views list Widen search results, which stop at 10,000. The
+ * pager counted on to the real total, so "Last" (page 834 of 12 per page)
+ * asked Widen for results past the limit and the picker showed "Something
+ * went wrong with the request" and no images (Dec. 3, 2026). The pager now
+ * ends at the last page Widen can serve; a search or category narrows the
+ * list for anything further back.
+ */
+function meck_dam_views_pre_build(ViewExecutable $view): void {
+  if ($view->storage->get('base_table') !== 'acquia_dam_assets' || !$view->display_handler) {
+    return;
+  }
+  $pager = $view->getPager();
+  if (!$pager || !$pager->usePager()) {
+    return;
+  }
+  $per_page = (int) $pager->getItemsPerPage();
+  if ($per_page <= 0) {
+    return;
+  }
+  $max_pages = max(1, intdiv(MECK_DAM_SEARCH_WINDOW - (int) $pager->getOffset(), $per_page));
+  $current = (int) ($pager->options['total_pages'] ?? 0);
+  if ($current === 0 || $current > $max_pages) {
+    $pager->options['total_pages'] = $max_pages;
+  }
+  if ((int) $pager->getCurrentPage() >= $max_pages) {
+    $pager->setCurrentPage($max_pages - 1);
+  }
+}

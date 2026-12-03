@@ -24,7 +24,7 @@
 }
 
 body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) h1:not([class*="meckco-heading-"]),
-body h1:is(.meck-heading, .mic__heading, .meck-quick-links__heading, .meck-tabs__heading, .rls__heading, .mlx__heading, .mitc__heading, .responsive-youtube-gallery-title):not([class*="meckco-heading-"]),
+body h1:is(.meck-heading, .mic__heading, .meck-quick-links__heading, .meck-tabs__heading, .rls__heading, .mlx__heading, .mitc__heading, .responsive-youtube-gallery-title, .responsive-photo-gallery-title):not([class*="meckco-heading-"]),
 body .meckco-heading-1:not(.meck-never) {
   font-family: var(--meck-type-h1-family, inherit);
   font-size: var(--meck-type-h1-size);
@@ -37,7 +37,7 @@ body .meckco-heading-1:not(.meck-never) {
 }
 
 body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) h2:not([class*="meckco-heading-"]),
-body h2:is(.meck-heading, .mic__heading, .meck-quick-links__heading, .meck-tabs__heading, .rls__heading, .mlx__heading, .mitc__heading, .responsive-youtube-gallery-title):not([class*="meckco-heading-"]),
+body h2:is(.meck-heading, .mic__heading, .meck-quick-links__heading, .meck-tabs__heading, .rls__heading, .mlx__heading, .mitc__heading, .responsive-youtube-gallery-title, .responsive-photo-gallery-title):not([class*="meckco-heading-"]),
 body .meckco-heading-2:not(.meck-never) {
   font-family: var(--meck-type-h2-family, inherit);
   font-size: var(--meck-type-h2-size);
@@ -50,7 +50,7 @@ body .meckco-heading-2:not(.meck-never) {
 }
 
 body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) h3:not([class*="meckco-heading-"]),
-body h3:is(.meck-heading, .mic__heading, .meck-quick-links__heading, .meck-tabs__heading, .rls__heading, .mlx__heading, .mitc__heading, .responsive-youtube-gallery-title):not([class*="meckco-heading-"]),
+body h3:is(.meck-heading, .mic__heading, .meck-quick-links__heading, .meck-tabs__heading, .rls__heading, .mlx__heading, .mitc__heading, .responsive-youtube-gallery-title, .responsive-photo-gallery-title):not([class*="meckco-heading-"]),
 body .meckco-heading-3:not(.meck-never) {
   font-family: var(--meck-type-h3-family, inherit);
   font-size: var(--meck-type-h3-size);
@@ -63,7 +63,7 @@ body .meckco-heading-3:not(.meck-never) {
 }
 
 body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) h4:not([class*="meckco-heading-"]),
-body h4:is(.meck-heading, .mic__heading, .meck-quick-links__heading, .meck-tabs__heading, .rls__heading, .mlx__heading, .mitc__heading, .responsive-youtube-gallery-title):not([class*="meckco-heading-"]),
+body h4:is(.meck-heading, .mic__heading, .meck-quick-links__heading, .meck-tabs__heading, .rls__heading, .mlx__heading, .mitc__heading, .responsive-youtube-gallery-title, .responsive-photo-gallery-title):not([class*="meckco-heading-"]),
 body .meckco-heading-4:not(.meck-never) {
   font-family: var(--meck-type-h4-family, inherit);
   font-size: var(--meck-type-h4-size);
@@ -76,7 +76,7 @@ body .meckco-heading-4:not(.meck-never) {
 }
 
 body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) h5:not([class*="meckco-heading-"]),
-body h5:is(.meck-heading, .mic__heading, .meck-quick-links__heading, .meck-tabs__heading, .rls__heading, .mlx__heading, .mitc__heading, .responsive-youtube-gallery-title):not([class*="meckco-heading-"]),
+body h5:is(.meck-heading, .mic__heading, .meck-quick-links__heading, .meck-tabs__heading, .rls__heading, .mlx__heading, .mitc__heading, .responsive-youtube-gallery-title, .responsive-photo-gallery-title):not([class*="meckco-heading-"]),
 body .meckco-heading-5:not(.meck-never) {
   font-family: var(--meck-type-h5-family, inherit);
   font-size: var(--meck-type-h5-size);
@@ -89,7 +89,7 @@ body .meckco-heading-5:not(.meck-never) {
 }
 
 body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) h6:not([class*="meckco-heading-"]),
-body h6:is(.meck-heading, .mic__heading, .meck-quick-links__heading, .meck-tabs__heading, .rls__heading, .mlx__heading, .mitc__heading, .responsive-youtube-gallery-title):not([class*="meckco-heading-"]),
+body h6:is(.meck-heading, .mic__heading, .meck-quick-links__heading, .meck-tabs__heading, .rls__heading, .mlx__heading, .mitc__heading, .responsive-youtube-gallery-title, .responsive-photo-gallery-title):not([class*="meckco-heading-"]),
 body .meckco-heading-6:not(.meck-never) {
   font-family: var(--meck-type-h6-family, inherit);
   font-size: var(--meck-type-h6-size);
@@ -105,7 +105,7 @@ body .meckco-heading-6:not(.meck-never) {
 body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) h2:not([class*="meckco-heading-"])::after,
 body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) .meckco-heading-2::after,
 body h2:is(.mlx__heading, .mitc__heading):not([class*="meckco-heading-"])::after,
-body .meckco-heading-2.meckco-highlight::after {
+body :is(.meckco-heading-2, h2:not([class*="meckco-heading-"])).meckco-highlight::after {
   content: "";
   display: block;
   width: 4.5rem;
@@ -116,10 +116,11 @@ body .meckco-heading-2.meckco-highlight::after {
 }
 /* A highlighted H2 (old meck left bar) gets the same bar under it, in its
    highlight color. */
-body .meckco-heading-2.meckco-highlight {
+body :is(.meckco-heading-2, h2:not([class*="meckco-heading-"])).meckco-highlight {
   margin-left: 0;
+  display: block;
 }
-body .meckco-heading-2.meckco-highlight::before {
+body :is(.meckco-heading-2, h2:not([class*="meckco-heading-"])).meckco-highlight::before {
   content: none;
 }
 .meckco-highlight.primary-color-teal { --meck-heading-bar: var(--meck-county-2020-teal, #00768a); }
@@ -151,7 +152,7 @@ body .meckco-heading-2.meckco-highlight::before {
 @media (forced-colors: active) {
   body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) h2::after,
   body h2:is(.mlx__heading, .mitc__heading)::after,
-  body .meckco-heading-2.meckco-highlight::after {
+  body :is(.meckco-heading-2, h2:not([class*="meckco-heading-"])).meckco-highlight::after {
     forced-color-adjust: none;
     background: CanvasText;
   }
