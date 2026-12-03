@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0 (Dec. 3, 2026)
+
+- Columns: 5 and 6 (as well as Auto and 1-4), with a smaller minimum card width so they fit; a narrow region gets fewer, phones one.
+
 ## 1.1.0 (Nov 16, 2026)
 - Icons now use meck_fontawesome (self-hosted webfont, no kit/CDN/key) and its visual icon
   picker, limited to the icons allowed on www. The `meck/icon-fa` library is no longer attached.

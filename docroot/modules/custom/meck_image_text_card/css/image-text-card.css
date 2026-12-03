@@ -24,6 +24,9 @@
 .mitc--cols-2 { --mitc-cols: 2; }
 .mitc--cols-3 { --mitc-cols: 3; }
 .mitc--cols-4 { --mitc-cols: 4; --mitc-min: 15rem; }
+/* 1.5.0: 5 and 6 per row, with smaller cards and gaps so they fit. */
+.mitc--cols-5 { --mitc-cols: 5; --mitc-min: 11rem; --mitc-gap: 1.5rem; }
+.mitc--cols-6 { --mitc-cols: 6; --mitc-min: 9.5rem; --mitc-gap: 1.25rem; }
 
 .mitc__heading {
   margin: 0 0 0.75rem;

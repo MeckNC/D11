@@ -181,7 +181,7 @@ class IconCardKernelTest extends KernelTestBase {
     foreach (['text', 'layout', 'cards', 'also'] as $group) {
       $this->assertArrayHasKey($group, $form);
     }
-    $this->assertSame(['auto', '1', '2', '3', '4'], array_map('strval', array_keys($form['layout']['columns']['#options'])));
+    $this->assertSame(['auto', '1', '2', '3', '4', '5', '6'], array_map('strval', array_keys($form['layout']['columns']['#options'])));
     $this->assertSame(['1', '2', '3', '4', '5', '6'], array_map('strval', array_keys($form['text']['heading_level']['#options'])));
     $this->assertSame('2', $form['text']['heading_level']['#default_value']);
     // Saved cards + empty rows (at least 8).

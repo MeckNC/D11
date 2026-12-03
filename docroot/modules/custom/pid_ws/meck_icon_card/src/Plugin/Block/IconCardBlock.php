@@ -136,6 +136,8 @@ final class IconCardBlock extends BlockBase implements ContainerFactoryPluginInt
         '2' => $this->t('2 columns'),
         '3' => $this->t('3 columns'),
         '4' => $this->t('4 columns'),
+        '5' => $this->t('5 columns'),
+        '6' => $this->t('6 columns'),
       ],
       '#default_value' => $d['columns'],
       '#description' => $this->t('The cards fill the section or region they are placed in. A fixed number is the most per row: a narrow region gets fewer so cards are never squeezed. Phones always show 1 column.'),

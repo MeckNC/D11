@@ -124,6 +124,16 @@
 .mic--cols-4 .mic__grid {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--mic-min), (100% - 3 * var(--mic-gap)) / 4)), 1fr));
 }
+/* 1.2.0: 5 and 6 columns, with smaller minimum cards so they fit. */
+.mic--cols-5 .mic__grid {
+  --mic-min: 10rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--mic-min), (100% - 4 * var(--mic-gap)) / 5)), 1fr));
+}
+.mic--cols-6 .mic__grid {
+  --mic-min: 9rem;
+  --mic-gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--mic-min), (100% - 5 * var(--mic-gap)) / 6)), 1fr));
+}
 /* Phones: one column whatever the setting. */
 @media (max-width: 39.99em) {
   .meck-icon-card .mic__grid {

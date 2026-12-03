@@ -30,7 +30,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * Meck Image Text Card: tag, DAM image, title, text and an action.
  *
  * The action is a "Learn More >" link that makes the whole card clickable,
- * or an approved Meck Button. 2-4 columns, one Meck palette color.
+ * or an approved Meck Button. 2-6 columns, one Meck palette color.
  */
 #[Block(
   id: 'meck_image_text_card',
@@ -132,7 +132,7 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
     $form['section']['columns'] = [
       '#type' => 'select',
       '#title' => $this->t('Cards per row'),
-      '#options' => ['2' => $this->t('2'), '3' => $this->t('3'), '4' => $this->t('4')],
+      '#options' => ['2' => $this->t('2'), '3' => $this->t('3'), '4' => $this->t('4'), '5' => $this->t('5'), '6' => $this->t('6')],
       '#default_value' => $d['columns'],
       '#description' => $this->t('On wide screens. A narrow section gets fewer so cards are never squeezed; phones show one card per row.'),
     ];
