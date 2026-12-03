@@ -1,0 +1,31 @@
+<?php
+
+/**
+ * @file
+ * Hooks for Meck Services Listing.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_plugin_filter_block__layout_builder_alter().
+ *
+ * The old Datum news and event blocks are left out of "Choose a block" when
+ * their Meck replacement is enabled (Meck News Listing, Meck Events
+ * Listing), so new placements use the Figma components. Blocks already on
+ * pages keep working; scripts/meck-listing-convert.php replaces them.
+ */
+function meck_services_listing_plugin_filter_block__layout_builder_alter(array &$definitions, array $extra): void {
+  $replaced = [
+    'latest_news_views_block' => 'meck_news_listing',
+    'news_views_block' => 'meck_news_listing',
+    'event_components_views_block' => 'meck_events_listing',
+    'events_views_block' => 'meck_events_listing',
+  ];
+  $modules = \Drupal::moduleHandler();
+  foreach ($replaced as $old => $module) {
+    if ($modules->moduleExists($module)) {
+      unset($definitions[$old]);
+    }
+  }
+}
