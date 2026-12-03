@@ -79,3 +79,21 @@ function meck_regions_update_10006(): void {
     $config->set('county_title', 'Mecklenburg County Government')->save();
   }
 }
+
+/**
+ * Places the department menu in the meck_uswds header (1.0.14).
+ */
+function meck_regions_update_10007(): string {
+  return meck_regions_place_dept_nav_block()
+    ? 'Placed the Site navigation menu in the header (Header dept nav).'
+    : 'The Site navigation menu was already in the header, or the theme or menu is not here.';
+}
+
+/**
+ * Implements hook_install().
+ */
+function meck_regions_install($is_syncing): void {
+  if (!$is_syncing) {
+    meck_regions_place_dept_nav_block();
+  }
+}
