@@ -52,7 +52,7 @@ final class IndexTokenOverride implements ConfigFactoryOverrideInterface {
   public function name(): ?string {
     // 1.2.1: the Cloud IDE reads production through the stage server's
     // config, read-only (global.settings.php).
-    if ($this->env->isIde()) {
+    if ($this->readsProd()) {
       return 'search_api.server.' . self::IDE_SERVER;
     }
     $server = $this->env->serverId();
@@ -65,7 +65,7 @@ final class IndexTokenOverride implements ConfigFactoryOverrideInterface {
   protected function token(): ?string {
     if ($this->token === FALSE) {
       try {
-        $id = SuggestSettings::id('index_token', $this->env->isIde() ? 'prod' : $this->env->suffix());
+        $id = SuggestSettings::id('index_token', $this->readsProd() ? 'prod' : $this->env->suffix());
         $environment = Settings::get(KeyStore::SETTINGS_KEY, []);
         $value = is_array($environment) && is_string($environment[$id] ?? NULL) && trim($environment[$id]) !== ''
           ? $environment[$id]
@@ -114,6 +114,17 @@ final class IndexTokenOverride implements ConfigFactoryOverrideInterface {
    */
   public function getCacheableMetadata($name) {
     return new CacheableMetadata();
+  }
+
+
+  /**
+   * TRUE when this request searches production read-only (1.3.0).
+   *
+   * The Cloud IDE always does; the D11 stage sites do until cutover
+   * ($settings['meck_search_reads_prod'], global.settings.php).
+   */
+  protected function readsProd(): bool {
+    return $this->env->isIde() || (bool) Settings::get('meck_search_reads_prod', FALSE);
   }
 
 }

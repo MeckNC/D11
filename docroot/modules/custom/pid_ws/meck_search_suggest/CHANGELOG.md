@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0 – Dec. 3, 2026
+
+- When $settings['meck_search_reads_prod'] is TRUE (the D11 stage sites until cutover, set in global.settings.php), searches use the production token, as the Cloud IDE does. Indexes there are read-only.
+
 ## 1.2.2 – Dec. 1, 2026
 
 - Auto-suggest reads a SearchStax answer whose suggestions are the only
