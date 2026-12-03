@@ -1,0 +1,77 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck listing explorer
+status: stable
+group: MeckNC Components
+description: A compact search form (keyword, dropdowns and type-to-search lists) that sends visitors to a filter page, such as the Parks homepage Park Explorer.
+libraryDependencies:
+- meck_listing_filter/search
+libraryOverrides:
+  dependencies:
+  - meck_listing_filter/search
+props:
+  type: object
+  properties:
+    id:
+      type:
+      - string
+      - 'null'
+      title: Element ID
+      description: Unique on the page; prefixes the field IDs.
+    heading:
+      type:
+      - string
+      - 'null'
+      title: Heading
+      description: For example "Park Explorer".
+    action:
+      type:
+      - string
+      - 'null'
+      title: Filter page
+      description: Where the form goes, for example /park-search.
+    keys_label:
+      type:
+      - string
+      - 'null'
+      title: Keyword label
+    groups:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Filters shown
+      description: 'From the listing source: key, label, display (select or multi), options.'
+    button:
+      type:
+      - string
+      - 'null'
+      title: Button label
+    tone:
+      type:
+      - string
+      - 'null'
+      title: Button tone
+      description: A Meck Buttons tone, for example green or navy.
+    suggest_url:
+      type:
+      - string
+      - 'null'
+      title: Suggestions URL
+    popular_heading:
+      type:
+      - string
+      - 'null'
+      title: Popular heading
+    popular:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Popular links
+    nouns:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Item nouns
+      description: Singular and plural, for example [park, parks].

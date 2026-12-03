@@ -1,62 +1,14 @@
-{#
-/**
- * @file
- * Property header (Figma Park Details): photo, then name, icons, tag,
- * summary on the left and address, hours and buttons on the right.
- */
-#}
-<div class="mpp-header">
-  {% if alert %}
-    <div class="mpp-header__alert" role="note">
-      <span class="mpp-header__alert-icon" aria-hidden="true">!</span>
-      <div class="mpp-header__alert-text">{{ alert }}</div>
-    </div>
-  {% endif %}
-  {% if image %}
-    <div class="mpp-header__image">
-      <img src="{{ image.src }}" alt="{{ image.alt }}" decoding="async">
-    </div>
-  {% endif %}
-  <div class="mpp-header__body">
-    <div class="mpp-header__main">
-      <{{ heading_level }} class="mpp-header__title">{{ title }}</{{ heading_level }}>
-      {% if icons %}
-        <ul class="mpp-header__icons" aria-label="{{ 'Amenities'|t }}">
-          {% for icon in icons %}
-            <li class="mpp-header__icon" title="{{ icon.label }}">
-              {% if icon.markup %}{{ icon.markup }}<span class="visually-hidden">{{ icon.label }}</span>{% else %}<span class="mpp-header__icon-text">{{ icon.label }}</span>{% endif %}
-            </li>
-          {% endfor %}
-        </ul>
-      {% endif %}
-      {% if tag %}<p class="mpp-header__tag">{{ tag }}</p>{% endif %}
-      {% if summary %}<p class="mpp-header__summary">{{ summary }}</p>{% endif %}
-    </div>
-    {% if address or hours or buttons or directions %}
-      <div class="mpp-header__side">
-        {% if address %}
-          <div class="mpp-header__fact">
-            <h2 class="mpp-header__label">{{ 'Address'|t }}</h2>
-            <p class="mpp-header__value">{% for line in address %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</p>
-          </div>
-        {% endif %}
-        {% if hours %}
-          <div class="mpp-header__fact">
-            <h2 class="mpp-header__label">{{ 'Hours'|t }}</h2>
-            <p class="mpp-header__value">{{ hours }}</p>
-          </div>
-        {% endif %}
-        {% if buttons or directions %}
-          <div class="mpp-header__buttons">
-            {% for button in buttons %}
-              <a class="meck-button meck-button--solid meck-button--navy meck-button--white" href="{{ button.url }}">{{ button.title }}</a>
-            {% endfor %}
-            {% if directions %}
-              <a class="meck-button meck-button--solid meck-button--navy" href="{{ directions }}" rel="noopener" target="_blank">{{ 'Directions'|t }}<span class="visually-hidden"> {{ '(opens Google Maps in a new tab)'|t }}</span></a>
-            {% endif %}
-          </div>
-        {% endif %}
-      </div>
-    {% endif %}
-  </div>
-</div>
+{# The meck_property_header theme hook renders the meck_property_page:meck_property_header SDC (MeckNC Components). #}
+{{- include('meck_property_page:meck_property_header', {
+  title: title,
+  image: image,
+  icons: icons,
+  tag: tag,
+  summary: summary,
+  address: address,
+  directions: directions,
+  hours: hours,
+  buttons: buttons,
+  alert: alert,
+  heading_level: heading_level,
+}, with_context = false) -}}

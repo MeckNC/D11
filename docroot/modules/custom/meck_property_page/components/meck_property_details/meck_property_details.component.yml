@@ -1,0 +1,36 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck property details
+status: stable
+group: MeckNC Components
+description: 'Meck Property Page: the meck_property_details markup (converted from its theme template, Dec. 2026). Rendered by the meck_property_details theme hook; usable directly with include(''meck_property_page:meck_property_details'', {...}).'
+props:
+  type: object
+  properties:
+    kind:
+      type:
+      - string
+      - 'null'
+      title: Kind
+    heading:
+      type:
+      - string
+      - 'null'
+      title: Heading
+    amenities:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Amenities
+    rows:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Rows
+    shown:
+      type:
+      - number
+      - string
+      - 'null'
+      title: Shown

@@ -1,0 +1,89 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck services cards
+status: stable
+group: MeckNC Components
+description: 'Meck Services Cards: the meck_services_cards markup (converted from its theme template, Dec. 2026). Rendered by the meck_services_cards theme hook; usable directly with include(''meck_services_cards:meck_services_cards'', {...}).'
+props:
+  type: object
+  properties:
+    id:
+      type:
+      - string
+      - 'null'
+      title: Id
+    title:
+      type:
+      - string
+      - 'null'
+      title: Title
+    title_level:
+      type:
+      - number
+      - string
+      - 'null'
+      title: Title level
+    card_level:
+      type:
+      - number
+      - string
+      - 'null'
+      title: Card level
+    layout:
+      type:
+      - string
+      - 'null'
+      title: Layout
+    columns:
+      type:
+      - number
+      - string
+      - 'null'
+      title: Columns
+    cards:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Cards
+    groups:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Groups
+    group_level:
+      type:
+      - number
+      - string
+      - 'null'
+      title: Group level
+    accent:
+      type:
+      - string
+      - 'null'
+      title: Accent
+    link:
+      type:
+      - string
+      - number
+      - boolean
+      - array
+      - object
+      - 'null'
+      title: Link
+    icons:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Icons
+    label:
+      type:
+      - string
+      - 'null'
+      title: Label
+    facilities_label:
+      type:
+      - string
+      - 'null'
+      title: Facilities label

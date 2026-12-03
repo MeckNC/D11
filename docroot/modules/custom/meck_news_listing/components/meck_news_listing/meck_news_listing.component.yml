@@ -1,0 +1,78 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck news listing
+status: stable
+group: MeckNC Components
+description: 'Meck News Listing: the meck_news_listing markup (converted from its theme template, Dec. 2026). Rendered by the meck_news_listing theme hook; usable directly with include(''meck_news_listing:meck_news_listing'', {...}).'
+props:
+  type: object
+  properties:
+    id:
+      type:
+      - string
+      - 'null'
+      title: Id
+    title:
+      type:
+      - string
+      - 'null'
+      title: Title
+    title_level:
+      type:
+      - number
+      - string
+      - 'null'
+      title: Title level
+    title_style:
+      type:
+      - string
+      - 'null'
+      title: Title style
+    card_level:
+      type:
+      - number
+      - string
+      - 'null'
+      title: Card level
+    card_style:
+      type:
+      - string
+      - 'null'
+      title: Card style
+    dark_cards:
+      type:
+      - boolean
+      - 'null'
+      title: Dark cards
+    cards:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Cards
+    columns:
+      type:
+      - number
+      - string
+      - 'null'
+      title: Columns
+    pager:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Pager
+    link:
+      type:
+      - string
+      - number
+      - boolean
+      - array
+      - object
+      - 'null'
+      title: Link
+    icons:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Icons

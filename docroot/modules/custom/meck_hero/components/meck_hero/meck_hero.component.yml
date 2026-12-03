@@ -1,0 +1,49 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck hero
+status: stable
+group: MeckNC Components
+description: 'Meck hero: the meck_hero markup (converted from its theme template, Dec. 2026). Rendered by the meck_hero theme hook; usable directly with include(''meck_hero:meck_hero'', {...}).'
+props:
+  type: object
+  properties:
+    level:
+      type:
+      - string
+      - 'null'
+      title: Level
+    display:
+      type:
+      - string
+      - 'null'
+      title: Display
+    title:
+      type:
+      - string
+      - 'null'
+      title: Title
+    paragraphs:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Paragraphs
+    image:
+      type:
+      - string
+      - number
+      - boolean
+      - array
+      - object
+      - 'null'
+      title: Image
+    focus:
+      type:
+      - string
+      - 'null'
+      title: Focus
+    buttons:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Buttons

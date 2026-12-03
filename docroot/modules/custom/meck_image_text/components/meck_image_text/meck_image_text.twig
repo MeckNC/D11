@@ -1,0 +1,47 @@
+{#
+/**
+ * @file
+ * Meck Image Text: items of image | heading, text and up to two buttons.
+ *
+ * Each item is a two-column band (www "image and text"): the image on the
+ * left or right, the heading (with an accent bar), paragraphs and buttons on
+ * the other side, vertically centered. Phones stack the image above.
+ *
+ * Variables:
+ * - heading, heading_level, heading_id: optional heading above the items.
+ * - item_level: each item heading's level.
+ * - split: image column share, '40', '50' or '60'.
+ * - card: 'rounded', 'square' (a bordered card, image filling its side) or
+ *   'none'.
+ * - items: side ('left'|'right'), tag, image (src, srcset, width, height, alt) or
+ *   NULL, title, accent (CSS color or ''), paragraphs, buttons (render arrays).
+ */
+#}
+{%- set heading_tag = 'h' ~ heading_level -%}
+{%- set item_tag = 'h' ~ item_level -%}
+<section class="mit mit--split-{{ split }} mit--card-{{ card|default('rounded') }}"{% if heading %} aria-labelledby="{{ heading_id }}"{% endif %}>
+  {% if heading %}
+    <{{ heading_tag }} class="mit__heading" id="{{ heading_id }}">{{ heading }}</{{ heading_tag }}>
+  {% endif %}
+  {% for item in items %}
+    <div class="mit__item mit__item--image-{{ item.side }}{{ item.image ? '' : ' mit__item--no-image' }}"{% if item.accent %} style="--mit-accent: {{ item.accent }};"{% endif %}>
+      {% if item.image %}
+        <div class="mit__media">
+          <img class="mit__image" src="{{ item.image.src }}"{% if item.image.srcset %} srcset="{{ item.image.srcset }}" sizes="(min-width: 64em) 50vw, 100vw"{% endif %}{% if item.image.width %} width="{{ item.image.width }}" height="{{ item.image.height }}"{% endif %} alt="{{ item.image.alt }}" loading="lazy">
+        </div>
+      {% endif %}
+      <div class="mit__content">
+        {% if item.tag %}
+          <p class="mit__tag">{{ item.tag }}</p>
+        {% endif %}
+        <{{ item_tag }} class="mit__title{{ item.accent ? ' mit__title--accent' }}">{{ item.title }}</{{ item_tag }}>
+        {% for p in item.paragraphs %}
+          <p class="mit__text">{{ p }}</p>
+        {% endfor %}
+        {% if item.buttons %}
+          <div class="mit__buttons">{{ item.buttons }}</div>
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+</section>

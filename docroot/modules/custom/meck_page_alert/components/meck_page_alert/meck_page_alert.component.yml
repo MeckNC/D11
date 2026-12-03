@@ -1,0 +1,32 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck page alert
+status: stable
+group: MeckNC Components
+description: 'Meck Page Alert: the meck_page_alert markup (converted from its theme template, Dec. 2026). Rendered by the meck_page_alert theme hook; usable directly with include(''meck_page_alert:meck_page_alert'', {...}).'
+props:
+  type: object
+  properties:
+    type:
+      type:
+      - string
+      - 'null'
+      title: Type
+    heading:
+      type:
+      - string
+      - 'null'
+      title: Heading
+    heading_level:
+      type:
+      - string
+      - 'null'
+      title: Heading level
+    text:
+      type:
+      - string
+      - number
+      - boolean
+      - array
+      - object
+      - 'null'
+      title: Text

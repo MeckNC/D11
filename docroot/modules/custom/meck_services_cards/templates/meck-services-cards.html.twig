@@ -1,117 +1,17 @@
-{#
-/**
- * @file
- * Meck Services Cards (Figma "Services Search").
- *
- * Two card types:
- * - list: wide cards, one per row: title and summary (optional image on the
- *   left). Navy border; light grey on hover and focus.
- * - cards: regular cards in a grid: optional image, title, summary and an
- *   accent line. No date (services have none).
- * The title link stretches over the card. Facility links ("This service is
- * available at:") sit above that link layer so each one can be clicked.
- *
- * Grouped by department (as the old Services listing's "Group results by:
- * Department"): for each department, A to Z, a heading linked to the
- * department, with an accent bar in its color; optionally its description
- * beside the cards and its image above them.
- *
- * Variables:
- * - accent: CSS color for borders, titles, headings and the link ('' for
- *   default).
- * - id, title, title_level, card_level, layout ('list' or 'cards'),
- *   columns (2-4), cards (title, url, summary, image or NULL, facilities:
- *   list of title and url), link (url, text, target, rel, suffix) or NULL,
- *   icons.
- * - groups: list of name, url, description (markup or ''), image (URL or
- *   ''), accent (CSS color or '') and cards; empty when not grouped.
- * - group_level: department heading level.
- * - label: accessible name of the section when it has no title.
- * - facilities_label: text above each card's facility links ('' for "This
- *   service is available at:"); blocks built on this one list other links
- *   there (Meck Facility Cards: the services offered at a facility).
- * Optional card keys (blocks built on this one): tags (list of short
- *   strings, shown as pills above the title) and details (list of text,
- *   optional url and link_text, optional icon markup: one line each under
- *   the title, for example an address and a Directions link).
- */
-#}
-{% set title_id = id ~ '-title' %}
-{% set sets = groups ?: [{name: '', cards: cards}] %}
-<section class="meck-services-cards meck-services-cards--{{ layout }}{{ groups ? ' meck-services-cards--grouped' }}" id="{{ id }}"{% if accent %} style="--msc-navy: {{ accent }}; --msc-title: {{ accent }}; --msc-accent: {{ accent }};"{% endif %}{% if title %} aria-labelledby="{{ title_id }}"{% else %} aria-label="{{ label ?: 'Services'|t }}"{% endif %}>
-  {% if title %}
-    <h{{ title_level }} class="meck-services-cards__title" id="{{ title_id }}">{{ title }}</h{{ title_level }}>
-  {% endif %}
-  {% for set in sets %}
-    {% if set.name %}
-      <div class="meck-services-cards__group{{ set.description ? ' meck-services-cards__group--with-description' }}"{% if set.accent %} style="--msc-accent: {{ set.accent }};"{% endif %}>
-        <h{{ group_level }} class="meck-services-cards__group-title">
-          {%- if set.url -%}
-            <a href="{{ set.url }}">{{ set.name }}</a>
-          {%- else -%}
-            {{ set.name }}
-          {%- endif -%}
-        </h{{ group_level }}>
-        {% if set.description %}
-          <div class="meck-services-cards__group-description">{{ set.description }}</div>
-        {% endif %}
-        <div class="meck-services-cards__group-body">
-          {% if set.image %}
-            <div class="meck-services-cards__group-image"><img src="{{ set.image }}" alt="" loading="lazy" decoding="async"></div>
-          {% endif %}
-    {% endif %}
-    <ul class="msc-list msc-list--{{ layout }}{{ layout == 'cards' ? ' msc-list--cols-' ~ columns }}">
-      {% for card in set.cards %}
-        <li>
-          <article class="msc-card msc-card--{{ layout == 'list' ? 'wide' : 'regular' }}{{ card.image ? ' msc-card--has-image' }}{{ card.facilities ? ' msc-card--has-facilities' }}">
-            {% if card.image %}
-              <div class="msc-card__image"><img src="{{ card.image.src }}" alt="{{ card.image.alt }}" loading="lazy" decoding="async"{% if card.image.width %} width="{{ card.image.width }}"{% endif %}{% if card.image.height %} height="{{ card.image.height }}"{% endif %}></div>
-            {% endif %}
-            <div class="msc-card__body">
-              {% if card.tags %}
-                <p class="msc-card__tags">
-                  {%- for tag in card.tags %}<span class="msc-card__tag">{{ tag }}</span>{% endfor -%}
-                </p>
-              {% endif %}
-              <h{{ card_level }} class="msc-card__title"><a href="{{ card.url }}">{{ card.title }}</a></h{{ card_level }}>
-              {% if card.details %}
-                <ul class="msc-card__details">
-                  {% for detail in card.details %}
-                    <li class="msc-card__detail">
-                      {%- if detail.icon %}<span class="msc-card__detail-icon" aria-hidden="true">{{ detail.icon }}</span>{% endif -%}
-                      <span class="msc-card__detail-text">{{ detail.text }}
-                        {%- if detail.url %} <a class="msc-card__detail-link" href="{{ detail.url }}">{{ detail.link_text }}{% if detail.link_suffix %}<span class="visually-hidden"> {{ detail.link_suffix }}</span>{% endif %}</a>{% endif -%}
-                      </span>
-                    </li>
-                  {% endfor %}
-                </ul>
-              {% endif %}
-              {% if card.summary %}
-                <p class="msc-card__summary">{{ card.summary }}</p>
-              {% endif %}
-              {% if card.facilities %}
-                <div class="msc-card__facilities">
-                  <p class="msc-card__facilities-label">{{ facilities_label ?: 'This service is available at:'|t }}</p>
-                  <ul class="msc-card__facility-list">
-                    {% for facility in card.facilities %}
-                      <li><a href="{{ facility.url }}">{{ facility.title }}</a></li>
-                    {% endfor %}
-                  </ul>
-                </div>
-              {% endif %}
-            </div>
-          </article>
-        </li>
-      {% endfor %}
-    </ul>
-    {% if set.name %}
-        </div>
-      </div>
-    {% endif %}
-  {% endfor %}
-  {% if link %}
-    <p class="meck-services-cards__link">
-      <a href="{{ link.url }}"{% if link.target %} target="{{ link.target }}"{% endif %}{% if link.rel %} rel="{{ link.rel }}"{% endif %}>{{ link.text }}{% if link.suffix %}<span class="visually-hidden"> {{ link.suffix }}</span>{% endif %}{{ icons.arrow }}</a>
-    </p>
-  {% endif %}
-</section>
+{# The meck_services_cards theme hook renders the meck_services_cards:meck_services_cards SDC (MeckNC Components). #}
+{{- include('meck_services_cards:meck_services_cards', {
+  id: id,
+  title: title,
+  title_level: title_level,
+  card_level: card_level,
+  layout: layout,
+  columns: columns,
+  cards: cards,
+  groups: groups,
+  group_level: group_level,
+  accent: accent,
+  link: link,
+  icons: icons,
+  label: label,
+  facilities_label: facilities_label,
+}, with_context = false) -}}

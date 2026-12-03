@@ -1,0 +1,12 @@
+{#
+/**
+ * @file
+ * In-content alert (USWDS alert; the theme styles usa-alert).
+ */
+#}
+<div class="usa-alert usa-alert--{{ type }}{{ heading ? '' : ' usa-alert--slim' }} meck-page-alert" role="region" aria-label="{{ heading ?: 'Notice'|t }}">
+  <div class="usa-alert__body">
+    {% if heading %}<{{ heading_level }} class="usa-alert__heading">{{ heading }}</{{ heading_level }}>{% endif %}
+    <div class="usa-alert__text">{{ text }}</div>
+  </div>
+</div>

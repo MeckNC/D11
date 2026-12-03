@@ -1,0 +1,50 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck commissioner cards
+status: stable
+group: MeckNC Components
+description: 'Commissioner cards: the meck_commissioner_cards markup (converted from its theme template, Dec. 2026). Rendered by the meck_commissioner_cards theme hook; usable directly with include(''meck_commissioner_cards:meck_commissioner_cards'', {...}).'
+props:
+  type: object
+  properties:
+    id:
+      type:
+      - string
+      - 'null'
+      title: Id
+    columns:
+      type:
+      - number
+      - string
+      - 'null'
+      title: Columns
+    heading_tag:
+      type:
+      - string
+      - 'null'
+      title: Heading tag
+    button_text:
+      type:
+      - string
+      - 'null'
+      title: Button text
+    icons:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Icons
+    chair:
+      type:
+      - string
+      - number
+      - boolean
+      - array
+      - object
+      - 'null'
+      title: Chair
+    cards:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Cards

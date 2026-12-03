@@ -1,0 +1,140 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck listing filter
+status: stable
+group: MeckNC Components
+description: 'A filter page: keyword, filter groups, sorting and the results list with pager, for parks, historic properties or another listing source.'
+libraryDependencies:
+- meck_listing_filter/search
+libraryOverrides:
+  dependencies:
+  - meck_listing_filter/search
+props:
+  type: object
+  properties:
+    id:
+      type:
+      - string
+      - 'null'
+      title: Element ID
+    source:
+      type:
+      - string
+      - 'null'
+      title: Listing source
+      description: For example parks or historic_properties.
+    layout:
+      type:
+      - string
+      - 'null'
+      title: Layout
+      description: wide or narrow.
+    heading:
+      type:
+      - string
+      - 'null'
+      title: Filters heading
+    action:
+      type:
+      - string
+      - 'null'
+      title: Form action
+    keys:
+      type:
+      - string
+      - 'null'
+      title: Current keywords
+    groups:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Filter groups
+    show_more:
+      type:
+      - integer
+      - string
+      - 'null'
+      title: Options before Show more
+    hidden:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Hidden fields
+    results:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Results
+    total:
+      type:
+      - integer
+      - string
+      - 'null'
+      title: Total results
+    from:
+      type:
+      - integer
+      - string
+      - 'null'
+      title: First result number
+    to:
+      type:
+      - integer
+      - string
+      - 'null'
+      title: Last result number
+    sort:
+      type:
+      - string
+      - 'null'
+      title: Current sort
+    sorts:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Sort options
+    pager:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Pager
+    clear_url:
+      type:
+      - string
+      - 'null'
+      title: Clear filters URL
+    searched:
+      type:
+      - boolean
+      - 'null'
+      title: Searched
+    tone:
+      type:
+      - string
+      - 'null'
+      title: Button tone
+    icons:
+      type:
+      - boolean
+      - 'null'
+      title: Show option icons
+    suggest_url:
+      type:
+      - string
+      - 'null'
+      title: Suggestions URL
+    nouns:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Item nouns
+    site_search_url:
+      type:
+      - string
+      - 'null'
+      title: Site search URL

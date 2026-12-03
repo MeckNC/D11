@@ -1,0 +1,114 @@
+{#
+/**
+ * @file
+ * One-page ordinance (approved Option 1).
+ *
+ * Variables: title, show_title, summary, reference, official_note,
+ * plain (In plain words points), plain_grade (editor-only note),
+ * xref_count (cross-reference link counts; not printed), articles (tree:
+ * id, level, number, label, heading, body, history, children), unit_count,
+ * article_count.
+ */
+#}
+{% macro hist(notes) %}
+  {% for note in notes %}
+    <p class="meck-ord__hist"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> {{ note }}</p>
+  {% endfor %}
+{% endmacro %}
+{% macro copy(item) %}
+  <button class="meck-ord__copy" type="button" data-id="{{ item.id }}" aria-label="{{ 'Copy link to'|t }} {{ item.label }} {{ item.heading }}"><i class="fa-solid fa-link" aria-hidden="true"></i> <span>{{ 'Copy link'|t }}</span></button>
+{% endmacro %}
+{% import _self as m %}
+<div class="meck-ord meck-ord--page meck-ord-wrap" id="meck-ord-top">
+  <div class="meck-ord__head">
+    {% if show_title %}<h1 class="meck-ord__title">{{ title }}</h1>{% endif %}
+    {% if summary %}<p class="meck-ord__sum">{{ summary }}</p>{% endif %}
+    {% if reference %}<p class="meck-ord__ref">{{ reference }}</p>{% endif %}
+  </div>
+  {% if plain %}
+  <section class="meck-ord__plain" aria-labelledby="meck-ord-plain-h">
+    <h2 id="meck-ord-plain-h" class="meck-ord__plain-h"><svg aria-hidden="true" focusable="false" width="26" height="26" viewBox="0 0 24 24"><path d="M3 4h18v12H8l-5 4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 8h10M7 12h7" stroke="currentColor" stroke-width="2"/></svg><span>{{ 'In plain words'|t }}</span></h2>
+    <ul class="meck-ord__plain-list">
+      {% for point in plain %}<li>{{ point }}</li>{% endfor %}
+    </ul>
+    <p class="meck-ord__plain-foot">
+      {%- if articles %}<a href="#{{ (articles|first).id }}">{{ 'Read the full ordinance'|t }}</a>{% endif -%}
+      <span>{{ 'This summary is for help only. The full text below is the official version.'|t }}</span>
+    </p>
+    {{ plain_grade }}
+  </section>
+  {% endif %}
+  {% if official_note %}
+  <div class="usa-alert meck-ord__official" role="region" aria-label="{{ 'Official version'|t }}">
+    <i class="fa-solid fa-landmark" aria-hidden="true"></i>
+    <div><h2>{{ 'Official version'|t }}</h2><p>{{ official_note }}</p></div>
+  </div>
+  {% endif %}
+
+  {% if articles %}
+  <div class="meck-ord__mbar">
+    <button class="usa-button usa-button--outline meck-ord__mtoggle" type="button" aria-expanded="false" aria-controls="meck-ord-contents"><i class="fa-solid fa-list" aria-hidden="true"></i> {{ 'Contents'|t }}</button>
+    <span class="meck-ord__where" aria-hidden="true"></span>
+  </div>
+  <div class="meck-ord__layout">
+    <nav class="meck-ord__side" id="meck-ord-contents" aria-label="{{ title }} {{ 'contents'|t }}">
+      <div class="meck-ord__side-hd">
+        <h2><i class="fa-solid fa-list" aria-hidden="true"></i> {{ 'Contents'|t }}</h2>
+        <button class="meck-ord__close" type="button"><i class="fa-solid fa-xmark" aria-hidden="true"></i> {{ 'Close'|t }}<span class="visually-hidden"> {{ 'contents'|t }}</span></button>
+      </div>
+      <ul>
+      {% for art in articles %}
+        {% set n = art.label ? art.label|replace({'Article ': '', 'Chapter ': ''}) ~ '. ' : '' %}
+        <li class="meck-ord__tart">
+        {% if art.children %}
+          <button class="meck-ord__tog" type="button" aria-expanded="{{ loop.first ? 'true' : 'false' }}" aria-controls="meck-ord-t-{{ art.id }}"><i class="fa-solid fa-angle-right" aria-hidden="true"></i><span>{{ n }}{{ art.heading }}</span></button>
+          <ul id="meck-ord-t-{{ art.id }}"{{ loop.first ? '' : ' hidden' }}>
+            <li><a href="#{{ art.id }}">{{ art.label ? art.label ~ ' ' : '' }}{{ 'overview'|t }}</a></li>
+            {% for sec in art.children %}<li><a href="#{{ sec.id }}">{{ sec.number }} {{ sec.heading }}</a></li>{% endfor %}
+          </ul>
+        {% else %}
+          {# Same layout as the toggle above: an empty icon-width spacer, then the
+             text, so every top-level entry lines up (1.1.6). #}
+          <a class="meck-ord__tlink" href="#{{ art.id }}"><span class="meck-ord__tico" aria-hidden="true"></span><span>{{ n }}{{ art.heading }}</span></a>
+        {% endif %}
+        </li>
+      {% endfor %}
+      </ul>
+    </nav>
+    <div class="meck-ord__main">
+      <div class="meck-ord__tools">
+        <div class="meck-ord__ctl">
+          <label for="meck-ord-filter">{{ 'Filter within this ordinance'|t }}</label>
+          <div class="meck-ord__fbox"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="meck-ord-filter" type="text" autocomplete="off" aria-describedby="meck-ord-count"><button class="meck-ord__clear" type="button" hidden>{{ 'Clear filter'|t }}</button></div>
+        </div>
+        <button class="usa-button usa-button--outline meck-ord__print" type="button"><i class="fa-solid fa-print" aria-hidden="true"></i> {{ 'Print'|t }}</button>
+      </div>
+      <p id="meck-ord-count" class="meck-ord__count" role="status" aria-live="polite"></p>
+      <div class="meck-ord__code">
+      {% for art in articles %}
+        <section class="meck-ord__art" id="{{ art.id }}" aria-labelledby="h-{{ art.id }}">
+          <div class="meck-ord__hd"><h2 id="h-{{ art.id }}">{% if art.label %}<span class="meck-ord__num">{{ art.label }}</span>{% endif %}{{ art.heading }}</h2>{{ m.copy(art) }}</div>
+          {{ art.body }}
+          {{ m.hist(art.history) }}
+          {% for sec in art.children %}
+          <section class="meck-ord__sec" id="{{ sec.id }}" aria-labelledby="h-{{ sec.id }}{{ sec.dup ? ' h-' ~ art.id : '' }}">
+            <div class="meck-ord__hd"><h3 id="h-{{ sec.id }}"><span class="meck-ord__num">{{ sec.label }}</span> {{ sec.heading }}</h3>{{ m.copy(sec) }}</div>
+            {{ sec.body }}
+            {{ m.hist(sec.history) }}
+            {% for sub in sec.children %}
+            <section class="meck-ord__sub" id="{{ sub.id }}" aria-labelledby="h-{{ sub.id }}">
+              <div class="meck-ord__hd"><h4 id="h-{{ sub.id }}"><span class="meck-ord__num">{{ sub.label }}</span> {{ sub.heading }}</h4>{{ m.copy(sub) }}</div>
+              {{ sub.body }}
+              {{ m.hist(sub.history) }}
+            </section>
+            {% endfor %}
+          </section>
+          {% endfor %}
+          <p class="meck-ord__totop-wrap"><a class="usa-button usa-button--outline meck-ord__totop" href="#meck-ord-top" aria-label="{{ 'Back to top of @title'|t({'@title': title}) }}"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> {{ 'Back to top'|t }}</a></p>
+        </section>
+      {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>

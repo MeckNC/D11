@@ -1,0 +1,44 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck image text
+status: stable
+group: MeckNC Components
+description: 'Image text (2 col): the meck_image_text markup (converted from its theme template, Dec. 2026). Rendered by the meck_image_text theme hook; usable directly with include(''meck_image_text:meck_image_text'', {...}).'
+props:
+  type: object
+  properties:
+    heading:
+      type:
+      - string
+      - 'null'
+      title: Heading
+    heading_level:
+      type:
+      - string
+      - 'null'
+      title: Heading level
+    heading_id:
+      type:
+      - string
+      - 'null'
+      title: Heading id
+    item_level:
+      type:
+      - string
+      - 'null'
+      title: Item level
+    split:
+      type:
+      - string
+      - 'null'
+      title: Split
+    card:
+      type:
+      - string
+      - 'null'
+      title: Card
+    items:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Items

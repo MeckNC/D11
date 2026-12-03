@@ -1,0 +1,74 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck property header
+status: stable
+group: MeckNC Components
+description: 'Meck Property Page: the meck_property_header markup (converted from its theme template, Dec. 2026). Rendered by the meck_property_header theme hook; usable directly with include(''meck_property_page:meck_property_header'', {...}).'
+props:
+  type: object
+  properties:
+    title:
+      type:
+      - string
+      - 'null'
+      title: Title
+    image:
+      type:
+      - string
+      - number
+      - boolean
+      - array
+      - object
+      - 'null'
+      title: Image
+    icons:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Icons
+    tag:
+      type:
+      - string
+      - 'null'
+      title: Tag
+    summary:
+      type:
+      - string
+      - 'null'
+      title: Summary
+    address:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Address
+    directions:
+      type:
+      - string
+      - 'null'
+      title: Directions
+    hours:
+      type:
+      - string
+      - 'null'
+      title: Hours
+    buttons:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Buttons
+    alert:
+      type:
+      - string
+      - number
+      - boolean
+      - array
+      - object
+      - 'null'
+      title: Alert
+    heading_level:
+      type:
+      - string
+      - 'null'
+      title: Heading level

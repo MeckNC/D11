@@ -1,0 +1,61 @@
+{#
+/**
+ * @file
+ * Air quality widget. All values are auto-escaped text from validated feeds.
+ * body_only: inner markup only (used by the refresh route).
+ */
+#}
+{% set body %}
+<div class="maq__grid">
+  <div class="maq__card maq__card--current">
+    <{{ card_tag }} class="maq__card-title">{{ current.state == 'stale' ? 'Previously retrieved AQI'|t : 'Current AQI'|t }}</{{ card_tag }}>
+    {% if current.data %}
+      <p class="maq__aqi"><span class="visually-hidden">{{ 'Air Quality Index'|t }} </span>{{ current.data.aqi }}</p>
+      <p class="maq__badge-wrap"><span class="maq__badge maq-cat-{{ current.data.category }}">{{ current.data.category_label }}</span></p>
+      <p class="maq__line">{{ 'Main pollutant:'|t }} {{ current.data.pollutant }}</p>
+      {% if current.data.observed %}
+        <p class="maq__meta">{{ 'Observed at'|t }} {{ current.data.observed }}</p>
+      {% else %}<p class="maq__meta">{{ 'Observation time not provided or unverified.'|t }}</p>{% endif %}
+    {% else %}
+      <p class="maq__note">{{ 'Current reading unavailable. Please check back soon.'|t }}</p>
+    {% endif %}
+    {% include '@meck_air_quality/readings-timing.html.twig' with {timing:current.timing} %}
+  </div>
+  {% if forecast.data %}
+    {% for day in forecast.data %}
+      <div class="maq__card">
+        <{{ card_tag }} class="maq__card-title">{{ day.heading }}</{{ card_tag }}>
+        <p class="maq__meta">{{ 'Forecast valid for'|t }} {{ day.date }}. {{ 'Not an observed reading.'|t }}</p>
+        <ul class="maq__list">
+          {% for item in day.items %}
+            <li class="maq__row">
+              <span class="maq__pollutant">{{ item.pollutant }}</span>
+              {% if item.missing %}
+              <span class="maq__missing">{{ 'Forecast not provided'|t }}</span>
+              {% else %}
+              <span class="maq__value">{% if item.aqi is not null %}{{ item.aqi }}{% else %}<span class="maq__na">{{ 'AQI not given'|t }}</span>{% endif %}</span>
+              <span class="maq__cat"><span class="maq__dot maq-cat-{{ item.category }}" aria-hidden="true"></span>{{ item.category_label }}</span>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+        {% include '@meck_air_quality/readings-timing.html.twig' with {timing:forecast.timing,is_forecast:true} %}
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="maq__card">
+      <{{ card_tag }} class="maq__card-title">{{ 'Forecast'|t }}</{{ card_tag }}>
+      <p class="maq__note">{{ 'Forecast unavailable. Please check back soon.'|t }}</p>
+      {% include '@meck_air_quality/readings-timing.html.twig' with {timing:forecast.timing,is_forecast:true} %}
+    </div>
+  {% endif %}
+</div>
+{% endset %}
+{% if body_only %}{{ body }}{% else %}
+<section class="maq" aria-labelledby="{{ heading_id }}"{% if refresh_url %} data-maq-refresh="{{ refresh_url }}" data-maq-auto="{{ auto_refresh ? '1' : '0' }}"{% endif %}>
+  <{{ heading_tag }} id="{{ heading_id }}" class="maq__title{{ heading_classes ? ' ' ~ heading_classes }}">{{ heading }}</{{ heading_tag }}>
+  <div class="maq__body" data-maq-body>{{ body }}</div>
+  <button type="button" data-maq-button hidden>{{ 'Refresh readings'|t }}</button><p role="status" aria-atomic="true" data-maq-status></p>
+  <p class="maq__more"><a class="maq__link" href="{{ link_url }}">{{ 'View all air quality data'|t }}<span aria-hidden="true"> →</span></a></p>
+</section>
+{% endif %}

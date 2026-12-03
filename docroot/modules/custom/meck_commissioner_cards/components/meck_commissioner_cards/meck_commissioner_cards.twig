@@ -1,0 +1,83 @@
+{#
+/**
+ * @file
+ * Commissioner cards.
+ *
+ * Variables:
+ * - id: element id.
+ * - columns: 2, 3 or 4 cards per row.
+ * - heading_tag: the tag of every name (h2 to h6).
+ * - button_text: the visible button text ("View Biography").
+ * - icons: arrow and pin icon markup (decorative).
+ * - chair: the featured card (own row, larger photo) when the block's
+ *   "Chair gets its own row" option is on, otherwise NULL.
+ * - cards: the other cards. Each: name, role, seat, district, text, party
+ *   (key, label, icon, color) or NULL, tone (the Meck button tone), photo (src, srcset, width, height) or
+ *   NULL, link (href, target, rel, suffix) or NULL.
+ *
+ * Layout: the photo down the left side, everything else in a column beside
+ * it. Reading order: name, role, title, party, district, text, then the one
+ * link ("View Biography, NAME"), a Meck button (meck_buttons) in the party's
+ * tone. The whole card is the link's click area.
+ * Photos are decorative (alt="") because the name is right next to them.
+ */
+#}
+{% macro card(card, heading_tag, button_text, icons, chair) %}
+  <article class="meck-cc__card{{ chair ? ' meck-cc__card--chair' }}{{ card.photo ? ' meck-cc__card--photo' }}{{ card.link ? ' meck-cc__card--linked' }} meck-cc__card--{{ card.party ? card.party.key : 'none' }}" style="--mcc-party: {{ card.party ? card.party.color : 'var(--meck-button-navy-bg, #001e62)' }}">
+    {% if card.photo %}
+      <div class="meck-cc__photo">
+        <img src="{{ card.photo.src }}"{% if card.photo.srcset %} srcset="{{ card.photo.srcset }}" sizes="{{ chair ? '(min-width: 48rem) 20rem, 40vw' : '(min-width: 48rem) 11rem, 40vw' }}"{% endif %} alt=""{% if card.photo.width %} width="{{ card.photo.width }}"{% endif %}{% if card.photo.height %} height="{{ card.photo.height }}"{% endif %} loading="lazy" decoding="async">
+      </div>
+    {% endif %}
+    <div class="meck-cc__main">
+      <{{ heading_tag }} class="meck-cc__name">{{ card.name }}</{{ heading_tag }}>
+      {% if card.role %}
+        <p class="meck-cc__role">{{ card.role }}</p>
+      {% endif %}
+      {% if card.seat %}
+        <p class="meck-cc__seat">{{ card.seat }}</p>
+      {% endif %}
+      <span class="meck-cc__rule" aria-hidden="true"></span>
+      {% if card.party or card.district %}
+        <ul class="meck-cc__meta" role="list">
+          {% if card.party %}
+            <li class="meck-cc__party">
+              {% if card.party.icon %}<span class="meck-cc__badge" aria-hidden="true">{{ card.party.icon }}</span>{% endif %}
+              <span class="meck-cc__party-label">{{ card.party.label }}</span>
+            </li>
+          {% endif %}
+          {% if card.district %}
+            <li class="meck-cc__district">
+              <span class="meck-cc__pin" aria-hidden="true">{{ icons.pin }}</span>
+              <span>{{ card.district }}</span>
+            </li>
+          {% endif %}
+        </ul>
+      {% endif %}
+      {% if card.text %}
+        <p class="meck-cc__text">{{ card.text }}</p>
+      {% endif %}
+      {% if card.link %}
+        <a class="meck-cc__button meck-button meck-button--solid meck-button--{{ card.tone }}" href="{{ card.link.href }}"{% if card.link.target %} target="{{ card.link.target }}"{% endif %}{% if card.link.rel %} rel="{{ card.link.rel }}"{% endif %}>
+          <span>{{ button_text }}<span class="visually-hidden">, {{ card.name }}{% if card.link.suffix %} {{ card.link.suffix }}{% endif %}</span></span>
+          <span class="meck-cc__arrow" aria-hidden="true">{{ icons.arrow }}</span>
+        </a>
+      {% endif %}
+    </div>
+  </article>
+{% endmacro %}
+{% import _self as cc %}
+<div id="{{ id }}" class="meck-cc meck-cc--cols-{{ columns }}">
+  {% if chair %}
+    <div class="meck-cc__chair">
+      {{ cc.card(chair, heading_tag, button_text, icons, true) }}
+    </div>
+  {% endif %}
+  {% if cards %}
+    <ul class="meck-cc__grid" role="list">
+      {% for card in cards %}
+        <li class="meck-cc__item">{{ cc.card(card, heading_tag, button_text, icons, false) }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</div>
