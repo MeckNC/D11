@@ -603,3 +603,25 @@ body.glb-preview-regions--enable :is(#layout-builder, .layout-builder) .meck-sec
   outline-color: #8fb4ff !important;
   box-shadow: 0 0 0 2px var(--gin-bg-layer, #2a2a2d);
 }
+
+/* 2.0.32: "Choose a block" and "Choose a layout" link lists. Core's
+   off-canvas reset (#drupal-off-canvas-wrapper :where(...) { display:
+   revert }) outranks Gin LB's .glb-list a { display: flex }, so each link
+   fell back to display: inline while keeping Gin's 15px !important padding
+   and a 20px margin: every link's hit area spilled 15px over its
+   neighbours, and a click near the edge of one name opened the next block.
+   Restore Gin's block-level rows: one full-width, non-overlapping row per
+   link (at least 44px tall). */
+#drupal-off-canvas-wrapper .glb-list > li {
+  margin: 0;
+  padding: 0;
+}
+#drupal-off-canvas-wrapper .glb-list a,
+#drupal-off-canvas-wrapper .glb-list-item {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  margin: 0 !important;
+  line-height: 1.3;
+}

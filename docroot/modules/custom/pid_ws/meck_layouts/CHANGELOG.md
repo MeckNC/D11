@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.32
+
+- Layout Builder "Choose a block" list: each block link is a full-width row again, with no overlap. Core's off-canvas reset had turned Gin LB's links back into inline text, so their padding overlapped the next link and a click could open the wrong block.
+
 ## 2.0.31
 
 - **Card components can go in any content section,** not only a Card container's card row (Mike: "let the components manage the number of cards that fit"). Icon card (Popular Services), CTA cards and other Meck card blocks set their own columns. A Card container's card row still takes only cards.
