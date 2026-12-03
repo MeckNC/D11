@@ -72,12 +72,25 @@ final class TitleBand implements TrustedCallbackInterface {
       $ref = FieldSetup::PAGE_DEFAULT;
     }
     $color = $hidden ? NULL : \Drupal::service('meck_page_title_color.colors')->resolve($ref);
+    // 1.3.0: people who can edit the page see a hidden title in place,
+    // with the red stripes and "Hidden" label hidden Layout Builder blocks
+    // get, so they know visitors do not see it.
+    $editor = FALSE;
+    if ($hidden) {
+      $update = $node->access('update', NULL, TRUE);
+      CacheableMetadata::createFromRenderArray($page)->addCacheableDependency($update)->applyTo($page);
+      $editor = $update->isAllowed();
+    }
     if ($hidden || $color) {
       $page['#meck_title_band'] = [
         'title' => (string) $node->label(),
         'hidden' => $hidden,
+        'editor' => $editor,
         'color' => $color,
       ];
+      if ($editor) {
+        $page['#attached']['library'][] = \Drupal::moduleHandler()->moduleExists('meck_lb_hide') ? 'meck_lb_hide/preview' : 'meck_page_title_color/hidden_preview';
+      }
       $page['#post_render'][] = [self::class, 'apply'];
       $page['#attached']['library'][] = 'meck_page_title_color/title';
     }
@@ -154,6 +167,10 @@ final class TitleBand implements TrustedCallbackInterface {
       return Markup::create(Html::serialize($document));
     }
 
+    if (!empty($settings['editor'])) {
+      return self::applyEditorPreview($document, $main, $titles, $heroes, $settings);
+    }
+
     // A rendered hero already provides the primary heading. News, Event and
     // Park headers above are their bundles' existing page title surfaces.
     $primary = $heroes[0] ?? $titles[0] ?? NULL;
@@ -181,6 +198,47 @@ final class TitleBand implements TrustedCallbackInterface {
       self::addClass($primary, 'visually-hidden');
     }
 
+    return Markup::create(Html::serialize($document));
+  }
+
+  /**
+   * A hidden title as page editors see it (1.3.0).
+   *
+   * The title (its header band when there is one) stays where it is, under
+   * the hidden-block treatment: red diagonal stripes, a dashed outline and
+   * a "Hidden" label (meck_lb_hide's preview styles). Visitors never get
+   * this markup. When a hero already gives the page its H1, the preview
+   * title is hidden from screen readers so the page keeps one H1.
+   */
+  private static function applyEditorPreview(\DOMDocument $document, \DOMElement $main, array $titles, array $heroes, array $settings): Markup {
+    $title = $titles[0] ?? NULL;
+    if (!$title) {
+      $title = $document->createElement('h1');
+      $title->setAttribute('class', 'meck-page-title');
+      $title->appendChild($document->createTextNode($settings['title']));
+      $main->insertBefore($title, $main->firstChild);
+    }
+    $box = self::nodeTitleHeader($title) ?? $title;
+    if ($box === $title) {
+      // Wrap a bare heading so the label sits above it.
+      $wrap = $document->createElement('div');
+      $title->parentNode->insertBefore($wrap, $title);
+      $wrap->appendChild($title);
+      $box = $wrap;
+    }
+    self::addClass($box, 'meck-lb-hide-preview');
+    self::addClass($box, 'meck-title-hidden-preview');
+    $badge = $document->createElement('span');
+    $badge->setAttribute('class', 'meck-lb-hide-preview__badge');
+    $badge->appendChild($document->createTextNode((string) t('Hidden')));
+    $hint = $document->createElement('span');
+    $hint->setAttribute('class', 'visually-hidden');
+    $hint->appendChild($document->createTextNode(' ' . (string) t('page title: visitors do not see it. Change it under "Hide page title" when editing the page.')));
+    $badge->appendChild($hint);
+    $box->insertBefore($badge, $box->firstChild);
+    if ($heroes) {
+      $box->setAttribute('aria-hidden', 'true');
+    }
     return Markup::create(Html::serialize($document));
   }
 
