@@ -164,7 +164,10 @@ if (is_string($env)) {
   // read-only here too (above and below), so it never writes to production.
   // At cutover set $meck_search_writable = TRUE: stage then goes back to its
   // own SearchStax app (mecklenburgmeostage-16665) and indexes there.
-  if (Environment::isAhIdeEnv() || ($env === 'stage' && !$meck_search_writable)) {
+  // Tells meck_search_suggest (IndexTokenOverride) to send the production
+  // token with these read-only queries.
+  $settings['meck_search_reads_prod'] = Environment::isAhIdeEnv() || ($env === 'stage' && !$meck_search_writable);
+  if ($settings['meck_search_reads_prod']) {
     $meck_ide_server = 'searchstax_studio_stage_server';
     $config["search_api.server.$meck_ide_server"]['status'] = TRUE;
     $config["search_api.server.$meck_ide_server"]['backend_config']['connector_config']['host'] = 'searchcloud-17-us-east-1.searchstax.com';
