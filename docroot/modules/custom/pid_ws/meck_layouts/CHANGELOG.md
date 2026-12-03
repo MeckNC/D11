@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.33
+
+- Move section up/down, drag (grabber) and other Layout Builder actions work again on pages with unsaved layout changes. Tempstore Plus's entity converter compared the draft with toArray(), whose Metatag [node:url] token went through Navigation Plus's URL processor back into the same converter, looping until the request timed out (502 after two minutes). A re-entrancy guard (GuardedEntityConverter) stops the loop.
+
 ## 2.0.32
 
 - Layout Builder "Choose a block" list: each block link is a full-width row again, with no overlap. Core's off-canvas reset had turned Gin LB's links back into inline text, so their padding overlapped the next link and a click could open the wrong block.
