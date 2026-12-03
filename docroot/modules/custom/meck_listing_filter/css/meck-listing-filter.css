@@ -93,6 +93,21 @@
   font: inherit;
 }
 
+/* 1.1.2: the theme's USWDS search-bar rule ([type=search]) floats every
+   search box left, drops its right border and corners and fixes its height.
+   In the Explorer's lists that float put the options beside the filter box
+   with no width, so they were pushed off the right edge (Parks, Dec. 2026). */
+.mlf__input[type=search] {
+  float: none;
+  height: auto;
+  min-height: 2.5rem;
+  margin: 0;
+  padding: 0.5rem 2.25rem 0.5rem 0.75rem;
+  border: 1px solid var(--mlf-rule);
+  border-radius: 0.25rem;
+  font-size: 1rem;
+}
+
 .mlf__input::-webkit-search-cancel-button {
   display: none;
 }
@@ -631,7 +646,8 @@ a.mlf__pager-link:hover {
   box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 0.15);
 }
 
-.mlx__multi-filter {
+.mlx__multi-filter,
+.mlf__input.mlx__multi-filter[type=search] {
   margin-bottom: 0.5rem;
   padding-right: 0.75rem;
 }

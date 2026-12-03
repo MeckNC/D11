@@ -322,7 +322,30 @@
         }
 
         // Explorer: type-to-search lists of boxes (Amenities).
-        root.querySelectorAll('[data-mlx-multi]').forEach((multi) => {
+        // 1.1.2: one list open at a time; opening one closes the others, and
+        // a tap or click outside closes the open one (Parks, Dec. 2026).
+        const multis = [...root.querySelectorAll('[data-mlx-multi]')];
+        multis.forEach((multi) => {
+          multi.addEventListener('toggle', () => {
+            if (multi.open) {
+              multis.forEach((other) => {
+                if (other !== multi && other.open) {
+                  other.open = false;
+                }
+              });
+            }
+          });
+        });
+        if (multis.length) {
+          document.addEventListener('click', (event) => {
+            multis.forEach((multi) => {
+              if (multi.open && !multi.contains(event.target)) {
+                multi.open = false;
+              }
+            });
+          });
+        }
+        multis.forEach((multi) => {
           const summary = multi.querySelector('summary');
           const filter = multi.querySelector('[data-mlx-filter]');
           const items = [...multi.querySelectorAll('.mlf__option')];
