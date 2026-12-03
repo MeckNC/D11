@@ -55,6 +55,7 @@ third_party_settings:
               label: 'Meck property header'
               label_display: '0'
               provider: meck_property_page
+              heading_level: h2
               context_mapping:
                 entity: layout_builder.entity
             weight: 0

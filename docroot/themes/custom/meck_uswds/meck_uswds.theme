@@ -365,7 +365,8 @@ function meck_uswds_preprocess_field(array &$variables) {
  */
 function meck_uswds_preprocess_node(&$variables) {
   $variables['content_attributes']['class'][] = 'content-attributes';
-  // Page, Meck page, Global, Service and Facility pages print the node title as
+  // Page, Meck page, Global, Service, Facility and (1.0.81) Historic property
+  // pages print the node title as
   // the page h1 (node--meck-title.html.twig), with the summary under it.
   // The 1.0.7 image hero (field_image) is gone. A Gradient Hero block does
   // not replace this h1 (1.0.72). On the IDE nothing else prints this h1: no
@@ -450,7 +451,7 @@ function _meck_uswds_title_buttons(NodeInterface $node, CacheableMetadata $cache
  * Facility node owns its h1.
  */
 function _meck_uswds_has_node_title(mixed $node): bool {
-  return $node instanceof NodeInterface && in_array($node->bundle(), ['page', 'meck_page', 'global', 'meck_global', 'service', 'meck_service', 'facility'], TRUE);
+  return $node instanceof NodeInterface && in_array($node->bundle(), ['page', 'meck_page', 'global', 'meck_global', 'service', 'meck_service', 'facility', 'meck_historic_property'], TRUE);
 }
 
 /**

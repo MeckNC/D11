@@ -1,0 +1,39 @@
+<?php
+
+/**
+ * @file
+ * Updates for Meck Property Page.
+ */
+
+use Drupal\Core\Entity\Entity\EntityViewDisplay;
+
+/**
+ * Historic property default layout: the property header name is an H2.
+ *
+ * 1.3.0: Historic property pages print the page title band (theme 1.0.81,
+ * Page title color), which is the page's H1.
+ */
+function meck_property_page_update_10001(): string {
+  $display = EntityViewDisplay::load('node.meck_historic_property.default');
+  if (!$display || !$display->getThirdPartySetting('layout_builder', 'enabled')) {
+    return (string) t('No Historic property layout here.');
+  }
+  $sections = $display->getThirdPartySetting('layout_builder', 'sections') ?: [];
+  $changed = 0;
+  foreach ($sections as $section) {
+    foreach ($section->getComponents() as $component) {
+      if ($component->getPluginId() === 'meck_property_header') {
+        $config = $component->get('configuration');
+        if (($config['heading_level'] ?? 'h1') !== 'h2') {
+          $config['heading_level'] = 'h2';
+          $component->setConfiguration($config);
+          $changed++;
+        }
+      }
+    }
+  }
+  if ($changed) {
+    $display->setThirdPartySetting('layout_builder', 'sections', $sections)->save();
+  }
+  return (string) t('Property headers set to H2: @n.', ['@n' => $changed]);
+}

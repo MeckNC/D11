@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 – Dec. 3, 2026
+
+- Explorer default headings capitalize every word ("Historic Property Explorer", "Popular Historic Properties").
+
 ## 1.3.0 – Dec. 3, 2026
 
 - Explorer "Popular" list is set up in the component (Layout Builder), on the site that shows it:

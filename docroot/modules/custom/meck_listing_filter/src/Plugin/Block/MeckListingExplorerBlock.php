@@ -325,7 +325,7 @@ class MeckListingExplorerBlock extends BlockBase implements ContainerFactoryPlug
     return [
       '#theme' => 'meck_listing_explorer',
       '#id' => Html::getUniqueId('meck-listing-explorer-' . $source->id()),
-      '#heading' => (string) ($config['heading'] ?: $this->t('@Things Explorer', ['@Things' => ucfirst($nouns[0])])),
+      '#heading' => (string) ($config['heading'] ?: $this->t('@Things Explorer', ['@Things' => ucwords($nouns[0])])),
       '#action' => $action,
       '#groups' => $groups,
       '#button' => (string) $config['button'],
