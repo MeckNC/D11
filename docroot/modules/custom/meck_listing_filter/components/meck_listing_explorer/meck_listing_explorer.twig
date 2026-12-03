@@ -59,7 +59,7 @@
   {% if popular %}
     <div class="mlx__popular">
       <h3 class="mlx__popular-heading">{{ popular_heading }}</h3>
-      <ul class="mlx__popular-list">
+      <ul class="mlx__popular-list" style="--mlx-cols: {{ popular_columns|default(3) }};">
         {% for item in popular %}
           <li><a class="mlx__popular-link" href="{{ item.url }}">{{ item.title }}<span class="mlx__arrow" aria-hidden="true"></span></a></li>
         {% endfor %}

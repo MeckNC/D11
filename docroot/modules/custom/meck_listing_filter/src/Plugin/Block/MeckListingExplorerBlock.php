@@ -46,6 +46,12 @@ class MeckListingExplorerBlock extends BlockBase implements ContainerFactoryPlug
     'button' => 'Apply',
     'popular' => TRUE,
     'popular_heading' => '',
+    // 1.3.0: the Popular list is set up here, in the component.
+    'popular_count' => 9,
+    'popular_columns' => 3,
+    'popular_days' => 30,
+    'popular_override' => FALSE,
+    'popular_items' => [],
     'tone' => 'navy',
   ];
 
@@ -145,14 +151,69 @@ class MeckListingExplorerBlock extends BlockBase implements ContainerFactoryPlug
       '#type' => 'checkbox',
       '#title' => $this->t('Show the Popular list'),
       '#default_value' => (bool) $config['popular'],
-      '#description' => $this->t('Most viewed in Google Analytics over the last 30 days, plus pinned items (Appearance > Meck Listing Filter).'),
+      '#description' => $this->t('The most viewed pages of this kind (for parks: Park pages) in this site\'s Google Analytics, read once a day. Uses the page type the site reports to Analytics (Meck dataLayer).'),
     ];
-    $form['popular_heading'] = [
+    $shown = ['visible' => [':input[name="settings[popular]"]' => ['checked' => TRUE]]];
+    $form['popular_settings'] = [
+      '#type' => 'container',
+      '#states' => $shown,
+    ];
+    $form['popular_settings']['popular_heading'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Popular heading'),
       '#default_value' => $config['popular_heading'],
       '#placeholder' => $this->t('Popular Parks'),
       '#maxlength' => 80,
+      '#parents' => ['settings', 'popular_heading'],
+    ];
+    $form['popular_settings']['popular_count'] = [
+      '#type' => 'number',
+      '#title' => $this->t('How many to show'),
+      '#default_value' => (int) $config['popular_count'],
+      '#min' => 1,
+      '#max' => 24,
+      '#parents' => ['settings', 'popular_count'],
+    ];
+    $form['popular_settings']['popular_columns'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Columns'),
+      '#options' => [1 => '1', 2 => '2', 3 => '3', 4 => '4'],
+      '#default_value' => (int) $config['popular_columns'],
+      '#description' => $this->t('The list is split evenly across the columns, top to bottom (9 in 3 columns: 3 each). Phones show one column.'),
+      '#parents' => ['settings', 'popular_columns'],
+    ];
+    $form['popular_settings']['popular_days'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Most viewed over'),
+      '#options' => [7 => $this->t('the last 7 days'), 30 => $this->t('the last 30 days'), 90 => $this->t('the last 90 days')],
+      '#default_value' => (int) $config['popular_days'],
+      '#parents' => ['settings', 'popular_days'],
+      '#states' => ['visible' => [':input[name="settings[popular_override]"]' => ['checked' => FALSE]]],
+    ];
+    $form['popular_settings']['popular_override'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Override analytics'),
+      '#default_value' => (bool) $config['popular_override'],
+      '#description' => $this->t('Choose the items yourself instead of the most viewed.'),
+      '#parents' => ['settings', 'popular_override'],
+    ];
+    $picked = $config['popular_items'] ? $this->entityTypeManager()->getStorage('node')->loadMultiple($config['popular_items']) : [];
+    $picked = array_values(array_filter(array_map(static fn($id) => $picked[$id] ?? NULL, $config['popular_items'])));
+    $form['popular_settings']['popular_items'] = [
+      '#type' => 'entity_autocomplete',
+      '#title' => $this->t('Items to show'),
+      '#target_type' => 'node',
+      '#tags' => TRUE,
+      '#selection_handler' => 'default',
+      '#selection_settings' => [
+        'target_bundles' => $this->localBundles(),
+        'sort' => ['field' => 'title', 'direction' => 'ASC'],
+      ],
+      '#default_value' => $picked ?: NULL,
+      '#maxlength' => 4096,
+      '#description' => $this->t('Start typing a name and pick it from the list; separate several with commas. They show in this order.'),
+      '#parents' => ['settings', 'popular_items'],
+      '#states' => ['visible' => [':input[name="settings[popular_override]"]' => ['checked' => TRUE]]],
     ];
     $form['tone'] = [
       '#type' => 'select',
@@ -188,6 +249,12 @@ class MeckListingExplorerBlock extends BlockBase implements ContainerFactoryPlug
     $this->configuration['button'] = trim((string) ($values['button'] ?? '')) ?: 'Apply';
     $this->configuration['popular'] = (bool) ($values['popular'] ?? FALSE);
     $this->configuration['popular_heading'] = trim((string) ($values['popular_heading'] ?? ''));
+    $this->configuration['popular_count'] = min(24, max(1, (int) ($values['popular_count'] ?? 9)));
+    $this->configuration['popular_columns'] = min(4, max(1, (int) ($values['popular_columns'] ?? 3)));
+    $days = (int) ($values['popular_days'] ?? 30);
+    $this->configuration['popular_days'] = in_array($days, PopularItems::DAY_CHOICES, TRUE) ? $days : 30;
+    $this->configuration['popular_override'] = (bool) ($values['popular_override'] ?? FALSE);
+    $this->configuration['popular_items'] = array_values(array_unique(array_map('intval', array_column((array) ($values['popular_items'] ?? []), 'target_id'))));
     $tone = (string) ($values['tone'] ?? 'navy');
     $this->configuration['tone'] = isset(MeckListingFilterBlock::TONES[$tone]) ? $tone : 'navy';
   }
@@ -232,8 +299,25 @@ class MeckListingExplorerBlock extends BlockBase implements ContainerFactoryPlug
       ];
     }
     $popular = [];
-    if ($config['popular']) {
-      foreach ($this->popular->items($source->id()) as $item) {
+    $tags = [];
+    if ($config['popular'] && $config['popular_override']) {
+      // Chosen in the component: published pages the visitor may see.
+      $nodes = $config['popular_items'] ? $this->entityTypeManager()->getStorage('node')->loadMultiple($config['popular_items']) : [];
+      foreach ($config['popular_items'] as $nid) {
+        $node = $nodes[$nid] ?? NULL;
+        if (!$node || !$node->isPublished() || !$node->access('view')) {
+          continue;
+        }
+        $popular[] = ['title' => $node->label(), 'url' => $node->toUrl()->toString()];
+        $tags = [...$tags, ...$node->getCacheTags()];
+        if (count($popular) >= (int) $config['popular_count']) {
+          break;
+        }
+      }
+      $tags[] = 'node_list';
+    }
+    elseif ($config['popular']) {
+      foreach ($this->popular->items($source->id(), (int) $config['popular_count'], (int) $config['popular_days']) as $item) {
         $popular[] = ['title' => $item['title'], 'url' => $item['url']];
       }
     }
@@ -249,12 +333,38 @@ class MeckListingExplorerBlock extends BlockBase implements ContainerFactoryPlug
       '#suggest_url' => Url::fromRoute('meck_listing_filter.suggestions', ['source' => $source->id()])->toString(),
       '#popular_heading' => (string) ($config['popular_heading'] ?: $this->t('Popular @things', ['@things' => ucwords($nouns[1])])),
       '#popular' => $popular,
+      '#popular_columns' => min(4, max(1, (int) $config['popular_columns'])),
       '#nouns' => $nouns,
       '#attached' => ['library' => ['meck_listing_filter/search', ...IconMarkup::libraries()]],
       '#cache' => [
-        'tags' => [Snapshot::cacheTag($source->id()), 'config:meck_listing_filter.settings'],
+        'tags' => [Snapshot::cacheTag($source->id()), 'config:meck_listing_filter.settings', ...$tags],
       ],
     ];
+  }
+
+
+  /**
+   * The entity type manager.
+   */
+  protected function entityTypeManager() {
+    return \Drupal::entityTypeManager();
+  }
+
+  /**
+   * Content types on this site the Popular list can pick from (1.3.0).
+   *
+   * @return string[]
+   *   Bundle => bundle, for the autocomplete.
+   */
+  protected function localBundles(): array {
+    $existing = \Drupal::service('entity_type.bundle.info')->getBundleInfo('node');
+    $out = [];
+    foreach (PopularItems::CONTENT_TYPES as $bundle) {
+      if (isset($existing[$bundle])) {
+        $out[$bundle] = $bundle;
+      }
+    }
+    return $out ?: ['meck_park' => 'meck_park'];
   }
 
 }

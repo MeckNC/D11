@@ -674,12 +674,18 @@ a.mlf__pager-link:hover {
 }
 
 .mlx__popular-list {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem 1.5rem;
+  /* 1.3.0: the component's column count; items fill each column top to
+     bottom, split evenly (9 in 3 columns: 3, 3, 3; 10: 4, 3, 3). */
+  columns: var(--mlx-cols, 3);
+  column-gap: 1.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.mlx__popular-list > li {
+  break-inside: avoid;
+  margin: 0 0 0.5rem;
 }
 
 .mlx__popular-link,
@@ -716,7 +722,7 @@ a.mlf__pager-link:hover {
 
 @container (max-width: 47.99rem) {
   .mlx__popular-list {
-    grid-template-columns: minmax(0, 1fr);
+    columns: 1;
   }
   .mlx__field,
   .mlx__field--submit {

@@ -122,6 +122,7 @@ function meck_listing_filter_theme(): array {
         'suggest_url' => '',
         'popular_heading' => '',
         'popular' => [],
+        'popular_columns' => 3,
         'nouns' => ['item', 'items'],
       ],
     ],

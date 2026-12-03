@@ -29,6 +29,25 @@ class PopularItems {
    */
   public const INTERVAL = 86400;
 
+  /**
+   * Look-back periods a component can pick (1.3.0), in days.
+   */
+  public const DAY_CHOICES = [7, 30, 90];
+
+  /**
+   * Listing => the content type the dataLayer reports for its pages (1.3.0).
+   *
+   * meck_datalayer pushes contentType (the node bundle) on every node page;
+   * GA4 has it as customEvent:contentType. Ranking asks only for pages of
+   * that type, then matches them to the listing.
+   */
+  public const CONTENT_TYPES = [
+    'parks' => 'meck_park',
+    'historic_properties' => 'meck_historic_property',
+    'facilities' => 'facility',
+    'services' => 'service',
+  ];
+
   public function __construct(
     protected SourceManager $sources,
     protected Snapshot $snapshot,
@@ -63,8 +82,11 @@ class PopularItems {
    * @return array[]
    *   Snapshot items.
    */
-  public function items(string $source): array {
+  public function items(string $source, ?int $count = NULL, ?int $days = NULL): array {
     $settings = $this->settings($source);
+    if ($count !== NULL) {
+      $settings['count'] = min(24, max(1, $count));
+    }
     $by_id = [];
     $by_path = [];
     foreach ($this->snapshot->peek($source) as $item) {
@@ -78,7 +100,9 @@ class PopularItems {
       return str_starts_with($key, '/') ? ($by_path[$key] ?? $key) : $key;
     };
     $hides = array_flip(array_map($resolve, $settings['hides']));
-    $ranked = (array) ($this->store()->get($source)['ranked'] ?? []);
+    // 1.3.0: a component's own look-back period, else the site setting;
+    // the 1.2 ranking (stored under the listing id) until the first re-rank.
+    $ranked = (array) ($this->store()->get(self::rankKey($source, $days ?? $settings['days']))['ranked'] ?? $this->store()->get($source)['ranked'] ?? []);
     $out = [];
     foreach ([...array_map($resolve, $settings['pins']), ...$ranked] as $id) {
       if (!isset($by_id[$id]) || isset($out[$id]) || isset($hides[$id])) {
@@ -95,8 +119,8 @@ class PopularItems {
   /**
    * When each source was last ranked: [checked, ok, message].
    */
-  public function status(string $source): array {
-    $saved = (array) $this->store()->get($source);
+  public function status(string $source, ?int $days = NULL): array {
+    $saved = (array) ($this->store()->get(self::rankKey($source, $days ?? $this->settings($source)['days'])) ?? $this->store()->get($source));
     return [
       'checked' => (int) ($saved['checked'] ?? 0),
       'ok' => (bool) ($saved['ok'] ?? FALSE),
@@ -109,8 +133,11 @@ class PopularItems {
    */
   public function refreshDue(): void {
     foreach (array_keys($this->sources->all()) as $id) {
-      if ($this->time->getCurrentTime() - $this->status($id)['checked'] >= self::INTERVAL) {
-        $this->refresh($id);
+      $periods = array_unique([$this->settings($id)['days'], ...self::DAY_CHOICES]);
+      foreach ($periods as $days) {
+        if ($this->time->getCurrentTime() - $this->status($id, $days)['checked'] >= self::INTERVAL) {
+          $this->refresh($id, $days);
+        }
       }
     }
   }
@@ -121,9 +148,11 @@ class PopularItems {
    * @return bool
    *   TRUE when a ranking was saved.
    */
-  public function refresh(string $source): bool {
+  public function refresh(string $source, ?int $days = NULL): bool {
     $now = $this->time->getCurrentTime();
-    $saved = (array) $this->store()->get($source);
+    $days ??= $this->settings($source)['days'];
+    $store_key = self::rankKey($source, $days);
+    $saved = (array) $this->store()->get($store_key);
     try {
       if (!$this->container->has('meck_hero_search.ga4_client')) {
         throw new \RuntimeException('Google Analytics is not set up (Meck Hero Search is off)');
@@ -149,8 +178,23 @@ class PopularItems {
         $wanted[static::key((string) $item['url'])] = TRUE;
       }
       $ranked = [];
-      $rows = $this->container->get('meck_hero_search.ga4_client')
-        ->topPages($key, $property, $this->settings($source)['days'], array_slice(array_values($hosts), 0, 20));
+      $client = $this->container->get('meck_hero_search.ga4_client');
+      $hosts = array_slice(array_values($hosts), 0, 20);
+      $typed = '';
+      // 1.3.0: only pages of the listing's content type (dataLayer
+      // contentType), when GA4 has that dimension; else every page, matched
+      // to the listing as before.
+      $type = self::CONTENT_TYPES[$source] ?? '';
+      if ($type !== '' && method_exists($client, 'topPagesOfType')) {
+        try {
+          $rows = $client->topPagesOfType($key, $property, $days, $hosts, $type);
+          $typed = ' (' . $type . ' pages)';
+        }
+        catch (\Throwable) {
+          $rows = NULL;
+        }
+      }
+      $rows ??= $client->topPages($key, $property, $days, $hosts);
       foreach ($rows as $row) {
         $id = static::key('https://' . $row['host'] . $row['path']);
         if (isset($wanted[$id]) && !in_array($id, $ranked, TRUE)) {
@@ -160,11 +204,11 @@ class PopularItems {
           break;
         }
       }
-      $this->store()->set($source, [
+      $this->store()->set($store_key, [
         'ranked' => $ranked,
         'checked' => $now,
         'ok' => TRUE,
-        'message' => count($ranked) . ' ranked',
+        'message' => count($ranked) . ' ranked' . $typed,
       ]);
       if (($saved['ranked'] ?? NULL) !== $ranked) {
         $this->invalidator->invalidateTags([Snapshot::cacheTag($source)]);
@@ -172,7 +216,7 @@ class PopularItems {
       return TRUE;
     }
     catch (\Throwable $e) {
-      $this->store()->set($source, [
+      $this->store()->set($store_key, [
         'ranked' => (array) ($saved['ranked'] ?? []),
         'checked' => $now,
         'ok' => FALSE,
@@ -184,6 +228,13 @@ class PopularItems {
       ]);
       return FALSE;
     }
+  }
+
+  /**
+   * Where a listing's ranking for a look-back period is kept.
+   */
+  public static function rankKey(string $source, int $days): string {
+    return $source . '@' . $days;
   }
 
   /**

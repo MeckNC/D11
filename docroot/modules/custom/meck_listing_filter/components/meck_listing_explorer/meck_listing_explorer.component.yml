@@ -68,6 +68,11 @@ props:
       - object
       - 'null'
       title: Popular links
+    popular_columns:
+      type:
+      - integer
+      - 'null'
+      title: Popular columns (1-4)
     nouns:
       type:
       - array

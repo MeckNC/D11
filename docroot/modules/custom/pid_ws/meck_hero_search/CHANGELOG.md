@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.0 – Dec. 3, 2026
+
+- Ga4Client::topPagesOfType(): most-viewed pages filtered on the dataLayer contentType (customEvent:contentType, pushed by meck_datalayer), for component Popular lists such as Popular Parks.
+
 ## 1.7.2 – Dec. 1, 2026
 
 - The SearchStax list of suggested pills is most viewed first, as the form
