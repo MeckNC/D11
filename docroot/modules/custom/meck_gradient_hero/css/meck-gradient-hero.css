@@ -10,6 +10,15 @@
   font-family: var(--meck-theme-roboto, var(--meck-font-roboto-stack, Roboto, "Helvetica Neue", Arial, sans-serif));
 }
 
+/* 1.6.0: in a full-width section the hero already spans the page, so it
+   does not break out with 100vw. The breakout assumes a centered column; when
+   Drupal's admin sidebar pushes the page aside, it shifted the hero left,
+   cut off the text and let the button spill past the panel (Dec. 2026). */
+.meck-section--full-width .meck-gradient-hero {
+  width: auto;
+  margin-inline: 0;
+}
+
 .meck-gradient-hero__media {
   position: relative;
   overflow: hidden;
