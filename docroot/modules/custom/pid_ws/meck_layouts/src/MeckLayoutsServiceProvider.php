@@ -7,6 +7,7 @@ namespace Drupal\meck_layouts;
 use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\Core\DependencyInjection\ServiceProviderBase;
 use Drupal\meck_layouts\LbPlus\SectionToolbar;
+use Drupal\meck_layouts\TempstorePlus\GuardedEntityConverter;
 use Symfony\Component\DependencyInjection\Reference;
 
 /**
@@ -24,6 +25,22 @@ final class MeckLayoutsServiceProvider extends ServiceProviderBase {
         ->addArgument(new Reference('meck_layouts.layout_operations'))
         ->addArgument(new Reference('current_user'))
         ->addTag('event_subscriber');
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * 2.0.33: Tempstore Plus's entity converter with a re-entrancy guard
+   * (GuardedEntityConverter): Layout Builder actions on pages with a draft
+   * no longer loop until they time out.
+   */
+  public function alter(ContainerBuilder $container): void {
+    if ($container->hasDefinition('tempstore_plus.param_converter.entity')) {
+      $definition = $container->getDefinition('tempstore_plus.param_converter.entity');
+      if (ltrim((string) $definition->getClass(), '\\') === 'Drupal\tempstore_plus\ParamConverter\EntityConverter') {
+        $definition->setClass(GuardedEntityConverter::class);
+      }
     }
   }
 
