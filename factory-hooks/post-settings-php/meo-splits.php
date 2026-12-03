@@ -91,5 +91,11 @@ $config['config_split.config_split.' . meck_meo_env_split($meck_env)]['status'] 
 $meck_host = (string) ($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? '');
 if ($meck_host !== '' && $meck_host !== 'default') {
   $config['config_split.config_split.' . meck_meo_site_split(meck_meo_site_key($meck_host))]['status'] = TRUE;
+  // HLC has every historic property as its own page (Dec. 2026: 386 of
+  // hl.mecknc.gov's 387), so its Historic Property Explorer and search page
+  // list and link those pages instead of the live site's.
+  if (meck_meo_site_key($meck_host) === 'hl') {
+    $settings['meck_listing_filter_historic_local'] = TRUE;
+  }
 }
 unset($meck_env, $meck_host);
