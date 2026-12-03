@@ -322,13 +322,25 @@ class LiveStream extends FormElementBase {
       '#title' => new TranslatableMarkup('Buttons'),
       '#open' => FALSE,
     ];
+    // 1.5.0: an explicit on/off for the main button.
+    $element['buttons']['past_show'] = [
+      '#type' => 'checkbox',
+      '#title' => new TranslatableMarkup('Show the main button (for example "Watch Past BOCC Meetings")'),
+      '#default_value' => $s['past_show'],
+      '#description' => new TranslatableMarkup('Turn off for players that are not about Board meetings, such as a park or MeckTV channel.'),
+      '#parents' => array_merge($parents, ['past_show']),
+    ];
+    $show_parents = array_merge($parents, ['past_show']);
+    $show_name = array_shift($show_parents) . ($show_parents ? '[' . implode('][', $show_parents) . ']' : '');
+    $visible = ['visible' => [':input[name="' . $show_name . '"]' => ['checked' => TRUE]]];
     $element['buttons']['past_label'] = [
       '#type' => 'textfield',
       '#title' => new TranslatableMarkup('Main button text'),
       '#default_value' => $s['past_label'],
       '#maxlength' => StreamData::SHORT_MAX,
-      '#description' => new TranslatableMarkup('Leave empty for no main button.'),
+      '#description' => new TranslatableMarkup('For example "Watch Past BOCC Meetings". Leave empty for no main button.'),
       '#parents' => array_merge($parents, ['past_label']),
+      '#states' => $visible,
     ];
     $element['buttons']['past_url'] = [
       '#type' => 'textfield',
@@ -338,6 +350,7 @@ class LiveStream extends FormElementBase {
       '#placeholder' => (string) $config->get('past_meetings_url'),
       '#description' => new TranslatableMarkup('Leave empty to use the site default (@url).', ['@url' => (string) $config->get('past_meetings_url')]),
       '#parents' => array_merge($parents, ['past_url']),
+      '#states' => $visible,
     ];
     self::buttonStyleElements($element, $s, $parents, 'past', new TranslatableMarkup('Main button'));
     $element['buttons']['player_page_url'] = [
