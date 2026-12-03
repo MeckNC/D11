@@ -23,8 +23,8 @@
       {% if icons %}
         <ul class="mpp-header__icons" aria-label="{{ 'Amenities'|t }}">
           {% for icon in icons %}
-            <li class="mpp-header__icon" title="{{ icon.label }}">
-              {% if icon.markup %}{{ icon.markup }}<span class="visually-hidden">{{ icon.label }}</span>{% else %}<span class="mpp-header__icon-text">{{ icon.label }}</span>{% endif %}
+            <li class="mpp-header__icon{{ icon.markup ? ' mpp-header__icon--tip' }}"{% if icon.markup %} tabindex="0"{% endif %}>
+              {% if icon.markup %}{{ icon.markup }}<span class="mpp-header__tip">{{ icon.label }}</span>{% else %}<span class="mpp-header__icon-text">{{ icon.label }}</span>{% endif %}
             </li>
           {% endfor %}
         </ul>
