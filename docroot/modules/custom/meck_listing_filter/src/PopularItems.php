@@ -184,17 +184,19 @@ class PopularItems {
       // 1.3.0: only pages of the listing's content type (dataLayer
       // contentType), when GA4 has that dimension; else every page, matched
       // to the listing as before.
+      // 1.3.3: a listing with a content type is ranked only from pages of
+      // that type (dataLayer contentType, for example meck_park); there is
+      // no fallback to other pages. Without the GA4 dimension the refresh
+      // fails with its error, and the component's own picks (Override
+      // analytics) are the way to show a list.
       $type = self::CONTENT_TYPES[$source] ?? '';
-      if ($type !== '' && method_exists($client, 'topPagesOfType')) {
-        try {
-          $rows = $client->topPagesOfType($key, $property, $days, $hosts, $type);
-          $typed = ' (' . $type . ' pages)';
-        }
-        catch (\Throwable) {
-          $rows = NULL;
-        }
+      if ($type !== '') {
+        $rows = $client->topPagesOfType($key, $property, $days, $hosts, $type);
+        $typed = ' (' . $type . ' pages)';
       }
-      $rows ??= $client->topPages($key, $property, $days, $hosts);
+      else {
+        $rows = $client->topPages($key, $property, $days, $hosts);
+      }
       foreach ($rows as $row) {
         $id = static::key('https://' . $row['host'] . $row['path']);
         if (isset($wanted[$id]) && !in_array($id, $ranked, TRUE)) {

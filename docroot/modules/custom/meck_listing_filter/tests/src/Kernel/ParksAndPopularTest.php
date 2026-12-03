@@ -119,6 +119,13 @@ class ParksAndPopularTest extends KernelTestBase {
         ];
       }
 
+      /**
+       * Park pages only (1.3.3: parks are ranked by content type alone).
+       */
+      public function topPagesOfType(array $key, string $property, int $days, array $hosts, string $type): array {
+        return $type === 'meck_park' ? $this->topPages($key, $property, $days, $hosts) : [];
+      }
+
     });
     $this->container->set('meck_hero_search.ga4_credentials', new class {
 
@@ -208,6 +215,26 @@ class ParksAndPopularTest extends KernelTestBase {
     $this->assertTrue($popular->refresh('parks', 7));
     $this->assertStringContainsString('meck_park pages', $popular->status('parks', 7)['message']);
     $this->assertSame(['Freedom Park'], array_column($popular->items('parks', 5, 7), 'title'));
+
+    // No contentType dimension in GA4: no ranking from other pages.
+    $this->container->set('meck_hero_search.ga4_client', new class {
+
+      /**
+       * Every page (must not be used for parks).
+       */
+      public function topPages(array $key, string $property, int $days, array $hosts): array {
+        return [['host' => $hosts[0], 'path' => '/node/3', 'views' => 99]];
+      }
+
+      /**
+       * GA4 rejects the unknown dimension.
+       */
+      public function topPagesOfType(array $key, string $property, int $days, array $hosts, string $type): array {
+        throw new \RuntimeException('Field customEvent:contentType is not a valid dimension.');
+      }
+
+    });
+    $this->assertFalse($this->container->get('meck_listing_filter.popular')->refresh('parks', 90));
   }
 
 }
