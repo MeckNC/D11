@@ -26,7 +26,7 @@ final class ImageTextCardData {
   /**
    * Cards per row on wide screens.
    */
-  public const COLUMNS = ['2', '3', '4'];
+  public const COLUMNS = ['2', '3', '4', '5', '6'];
 
   /**
    * The card color a new block starts with (Figma Backgrounds/Dark Teal).

@@ -1,0 +1,43 @@
+/**
+ * A hidden page title as page editors see it (1.3.0): the same treatment as
+ * a hidden Layout Builder block (meck_lb_hide preview.css), for sites
+ * without that module. Visitors never get this markup.
+ */
+.meck-lb-hide-preview {
+  position: relative;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border: 2px dashed #000000;
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px #ffffff, inset 0 0 0 2px #ffffff;
+}
+.meck-lb-hide-preview::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  z-index: 1;
+  border-radius: 4px;
+  background: repeating-linear-gradient(-45deg, #d93838 0, #d93838 10px, transparent 10px, transparent 20px);
+  pointer-events: none;
+}
+.meck-lb-hide-preview__badge {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  margin: 0 0 0.5rem;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid #ffffff;
+  border-radius: 999px;
+  background: #5d594d;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+@media (forced-colors: active) {
+  .meck-lb-hide-preview::after { content: none; }
+  .meck-lb-hide-preview { border-color: CanvasText; }
+  .meck-lb-hide-preview__badge { border-color: CanvasText; background: Canvas; color: CanvasText; }
+}

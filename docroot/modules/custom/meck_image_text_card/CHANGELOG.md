@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.0 (Dec. 3, 2026)
+
+- Cards per row: 5 and 6 (as well as 2, 3 and 4). Cards and gaps are smaller at 5 and 6 so they fit; a narrow section still gets fewer, and phones one.
+
 ## 1.3.0 (Nov. 28, 2026)
 
 - A card can have no button, one or two: an optional **Button 2** (link,

@@ -3,7 +3,7 @@ type: module
 description: 'Popular Services icon cards for Layout Builder: optional heading (H1-H6), intro and "All services" link, cards with a Font Awesome icon in a circle (self-hosted webfont, visual picker), a title with an arrow and a short description (the whole card is the link), a Meck Colors palette color per card for the icon circle, top trim and arrow (always passes contrast), Auto or 1-4 columns that fit the section, and an optional "Also popular" row of text links.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.1.0'
+version: '1.2.0'
 dependencies:
   - meck_component_base:meck_component_base (>=1.4.2)
   - meck_colors:meck_colors (>=1.0.2)

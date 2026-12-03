@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0 – Dec. 3, 2026
+
+- A page title hidden with "Hide page title" now shows to people who can edit the page, in place, with the red diagonal stripes, dashed outline and "Hidden" label that hidden Layout Builder blocks get, so editors know visitors do not see it. Visitors' markup is unchanged (the title stays visually hidden). When a hero already provides the H1, the preview title is hidden from screen readers.
+
 ## 1.2.11
 
 - Meck Service gets the Meck Page title default.

@@ -38,3 +38,9 @@ h1.meck-page-title.meck-title-band,
     padding-block: 1.875rem;
   }
 }
+
+/* 1.3.0: a hidden title previewed for editors keeps its band; the label
+   sits on its own line above the title. */
+.meck-title-hidden-preview > .meck-lb-hide-preview__badge {
+  display: table;
+}

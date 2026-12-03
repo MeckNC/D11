@@ -11,7 +11,7 @@
     <div class="mlx__field mlx__field--keys">
       <label class="mlf__label" for="{{ id }}-keys">{{ 'Keyword'|t }}</label>
       <div class="mlf__keyword">
-        <input class="mlf__input" type="search" id="{{ id }}-keys" name="keys" maxlength="100" autocomplete="off" placeholder="{{ 'Type to search @things'|t({'@things': nouns[1]}) }}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="{{ id }}-suggestions" aria-describedby="{{ id }}-suggest-help" data-mlf-suggest="{{ suggest_url }}">
+        <input class="mlf__input" type="search" id="{{ id }}-keys" name="keys" maxlength="100" autocomplete="off" placeholder="{{ 'Search @things'|t({'@things': nouns[1]}) }}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="{{ id }}-suggestions" aria-describedby="{{ id }}-suggest-help" data-mlf-suggest="{{ suggest_url }}">
         <button type="button" class="mlf__keyword-clear" aria-label="{{ 'Clear keyword'|t }}" hidden data-mlf-clear-keys><span aria-hidden="true">&times;</span></button>
         <ul class="mlf__suggestions" id="{{ id }}-suggestions" role="listbox" aria-label="{{ 'Suggestions'|t }}" hidden data-mlf-suggestions></ul>
         <span class="visually-hidden" id="{{ id }}-suggest-help">{{ 'Suggestions appear as you type. Use the up and down arrows to choose one.'|t }}</span>
@@ -30,8 +30,8 @@
           </select>
         {% else %}
           <span class="mlf__label" id="{{ id }}-{{ group.key }}-label">{{ group.label }}</span>
-          <details class="mlx__multi" data-mlx-multi data-empty="{{ 'Type to search for @label'|t({'@label': group.label|lower}) }}" data-some="{{ '@count selected'|t }}">
-            <summary class="mlx__multi-summary" aria-describedby="{{ id }}-{{ group.key }}-label">{{ 'Type to search for @label'|t({'@label': group.label|lower}) }}</summary>
+          <details class="mlx__multi" data-mlx-multi data-empty="{{ 'Any @label'|t({'@label': group.label|lower}) }}" data-some="{{ '@count selected'|t }}">
+            <summary class="mlx__multi-summary" aria-describedby="{{ id }}-{{ group.key }}-label">{{ 'Any @label'|t({'@label': group.label|lower}) }}</summary>
             <div class="mlx__multi-panel">
               <label class="visually-hidden" for="{{ id }}-{{ group.key }}-filter">{{ 'Filter @label'|t({'@label': group.label|lower}) }}</label>
               <input class="mlf__input mlx__multi-filter" type="search" id="{{ id }}-{{ group.key }}-filter" autocomplete="off" placeholder="{{ 'Type to narrow the list'|t }}" data-mlx-filter>
@@ -59,7 +59,7 @@
   {% if popular %}
     <div class="mlx__popular">
       <h3 class="mlx__popular-heading">{{ popular_heading }}</h3>
-      <ul class="mlx__popular-list">
+      <ul class="mlx__popular-list" style="--mlx-cols: {{ popular_columns|default(3) }};">
         {% for item in popular %}
           <li><a class="mlx__popular-link" href="{{ item.url }}">{{ item.title }}<span class="mlx__arrow" aria-hidden="true"></span></a></li>
         {% endfor %}

@@ -11,7 +11,7 @@ block.settings.meck_icon_card:
         intro: { type: text, label: 'Intro line' }
         all_text: { type: label, label: '"All services" link text' }
         all_link: { type: string, label: '"All services" link' }
-        columns: { type: string, label: 'Columns: auto or 1-4' }
+        columns: { type: string, label: 'Columns: auto or 1-6' }
         cards:
           type: sequence
           label: 'Cards'

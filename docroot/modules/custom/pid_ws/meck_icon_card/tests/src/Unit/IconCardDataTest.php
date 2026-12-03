@@ -63,7 +63,7 @@ class IconCardDataTest extends UnitTestCase {
     $this->assertSame([], $d['cards']);
     $this->assertSame('2', IconCardData::normalize(['heading_level' => '9'])['heading_level']);
     $this->assertSame('6', IconCardData::cardLevel(IconCardData::normalize(['heading_level' => '6'])));
-    foreach (['1', '2', '3', '4'] as $n) {
+    foreach (['1', '2', '3', '4', '5', '6'] as $n) {
       $this->assertSame($n, IconCardData::normalize(['columns' => $n])['columns']);
     }
   }

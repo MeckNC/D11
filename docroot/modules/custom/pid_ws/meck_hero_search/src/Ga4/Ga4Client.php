@@ -163,6 +163,51 @@ final class Ga4Client {
   }
 
   /**
+   * The pages body limited to one content type (1.8.0).
+   *
+   * Uses the event-scoped custom dimension "contentType", which the Meck
+   * dataLayer module (meck_datalayer) pushes on every node page and GTM
+   * forwards to GA4 (registered in GA4 as customEvent:contentType).
+   */
+  public static function typedPagesBody(int $days, int $limit, array $hosts, string $content_type): array {
+    $body = self::pagesBody($days, $limit, $hosts);
+    $body['dimensionFilter'] = [
+      'andGroup' => [
+        'expressions' => [
+          $body['dimensionFilter'],
+          ['filter' => ['fieldName' => 'customEvent:contentType', 'stringFilter' => ['matchType' => 'EXACT', 'value' => $content_type]]],
+        ],
+      ],
+    ];
+    return $body;
+  }
+
+  /**
+   * Most-viewed pages of one content type on the given sites (1.8.0).
+   *
+   * Same as topPages(), filtered on the dataLayer contentType (for example
+   * meck_park). Throws when the property has no contentType dimension yet;
+   * callers fall back to topPages().
+   *
+   * @return array<int, array{host: string, path: string, views: int}>
+   *   Most viewed first.
+   */
+  public function topPagesOfType(array $key, string $property, int $days, array $hosts, string $content_type, int $limit = 2000): array {
+    $this->typedBody = self::typedPagesBody(max(1, min(730, $days)), max(10, min(10000, $limit)), array_values(array_filter(array_map('strtolower', $hosts))), $content_type);
+    try {
+      return $this->topPages($key, $property, $days, $hosts, $limit);
+    }
+    finally {
+      $this->typedBody = NULL;
+    }
+  }
+
+  /**
+   * A typed body for the next topPages() request (topPagesOfType()).
+   */
+  protected ?array $typedBody = NULL;
+
+  /**
    * Most-viewed pages on the given sites (1.7.0).
    *
    * For "Popular parks" and the like: Meck Listing Filter matches these
@@ -198,7 +243,7 @@ final class Ga4Client {
     try {
       $response = $this->http->request('POST', $url, [
         'headers' => ['Authorization' => 'Bearer ' . $token, 'Accept' => 'application/json'],
-        'json' => self::pagesBody(max(1, min(730, $days)), max(10, min(10000, $limit)), $hosts),
+        'json' => $this->typedBody ?? self::pagesBody(max(1, min(730, $days)), max(10, min(10000, $limit)), $hosts),
         'timeout' => 20,
         'http_errors' => TRUE,
       ]);

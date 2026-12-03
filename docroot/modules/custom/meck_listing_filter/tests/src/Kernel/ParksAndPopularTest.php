@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\meck_listing_filter\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\Tests\user\Traits\UserCreationTrait;
 use Drupal\meck_listing_filter\Plugin\Block\MeckListingExplorerBlock;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -16,6 +17,9 @@ use Symfony\Component\HttpFoundation\Request;
 #[Group('meck_listing_filter')]
 #[RunTestsInSeparateProcesses]
 class ParksAndPopularTest extends KernelTestBase {
+
+  use UserCreationTrait;
+
 
   /**
    * {@inheritdoc}
@@ -160,6 +164,50 @@ class ParksAndPopularTest extends KernelTestBase {
     $this->assertStringContainsString('Popular Parks', $html);
     $this->assertStringContainsString('>Freedom Park<', $html);
     $this->assertStringContainsString('>Apply</button>', $html);
+    $this->assertStringContainsString('style="--mlx-cols: 3;"', $html);
+
+    // 1.3.0: Override analytics: the component's own picks, in order, at
+    // most the count; unpublished picks are skipped.
+    $this->setUpCurrentUser([], ['access content']);
+    $this->container->get('request_stack')->push(Request::create('/'));
+    $block = $this->container->get('plugin.manager.block')->createInstance('meck_listing_explorer', [
+      'source' => 'parks',
+      'target' => '/park-search',
+      'popular_override' => TRUE,
+      'popular_items' => [3, 2, 1],
+      'popular_count' => 2,
+      'popular_columns' => 2,
+    ] + MeckListingExplorerBlock::DEFAULTS);
+    $build = $block->build();
+    $html = (string) $this->container->get('renderer')->renderInIsolation($build);
+    $this->container->get('request_stack')->pop();
+    $this->assertMatchesRegularExpression('/>Marshall Park<.*>Freedom Park</s', $html);
+    $this->assertStringNotContainsString('>Latta Park<', $html);
+    $this->assertStringContainsString('style="--mlx-cols: 2;"', $html);
+
+    // 1.3.0: ranking by content type (dataLayer contentType) per period.
+    $this->config('meck_listing_filter.settings')->set('popular', [])->save();
+    $this->container->set('meck_hero_search.ga4_client', new class {
+
+      /**
+       * Every page (not used when typed works).
+       */
+      public function topPages(array $key, string $property, int $days, array $hosts): array {
+        return [];
+      }
+
+      /**
+       * Park pages only.
+       */
+      public function topPagesOfType(array $key, string $property, int $days, array $hosts, string $type): array {
+        return $type === 'meck_park' && $days === 7 ? [['host' => $hosts[0], 'path' => '/node/1', 'views' => 9]] : [];
+      }
+
+    });
+    $popular = $this->container->get('meck_listing_filter.popular');
+    $this->assertTrue($popular->refresh('parks', 7));
+    $this->assertStringContainsString('meck_park pages', $popular->status('parks', 7)['message']);
+    $this->assertSame(['Freedom Park'], array_column($popular->items('parks', 5, 7), 'title'));
   }
 
 }

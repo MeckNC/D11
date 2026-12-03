@@ -25,7 +25,7 @@ final class IconCardData {
   /**
    * Column choices: auto (fits the section) or a fixed 1-4.
    */
-  public const COLUMNS = ['auto', '1', '2', '3', '4'];
+  public const COLUMNS = ['auto', '1', '2', '3', '4', '5', '6'];
 
   /**
    * Defaults for a new block.

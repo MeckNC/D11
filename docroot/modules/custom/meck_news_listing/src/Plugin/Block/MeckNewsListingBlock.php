@@ -206,16 +206,28 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
       '#default_value' => $c['columns'],
       '#description' => $this->t('Cards per row on wide screens. Narrower screens use fewer, and phones always show one card per row.'),
     ];
+    // 1.1.1: news is published on the county news site, so most sites have
+    // no News Category terms of their own. Offer the news site's categories
+    // too (RemoteCategories, cached), by the same UUIDs the stories carry.
     $options = $this->terms->options('news_category');
+    if (\Drupal::hasService('meck_news_listing.remote_categories')) {
+      $remote = \Drupal::service('meck_news_listing.remote_categories')->map();
+      $remote = array_diff_key($remote, $options);
+      natcasesort($remote);
+      $options += $remote;
+    }
+    // Keep saved categories that neither list knows (shown by UUID).
+    foreach ($c['news_categories'] as $uuid) {
+      $options[$uuid] ??= (string) $this->t('Category @uuid', ['@uuid' => $uuid]);
+    }
     $form['news_categories'] = [
       '#type' => 'checkboxes',
       '#title' => $this->t('News Category'),
       '#description' => $options
         ? $this->t('Select the news categories to show news for') . ' ' . $this->t('Leave all unchecked for every term.')
-        : $this->t('This site has no terms in this vocabulary yet.'),
+        : $this->t('No news categories could be loaded from this site or the county news site.'),
       '#options' => $options,
       '#default_value' => array_values(array_intersect($c['news_categories'], array_keys($options))),
-      '#access' => $this->terms->hasVocabulary('news_category'),
     ];
     $facilities = $this->terms->nodesByUuid($c['facilities']);
     $form['facilities'] = [
