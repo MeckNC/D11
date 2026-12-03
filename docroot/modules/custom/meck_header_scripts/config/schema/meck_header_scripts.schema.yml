@@ -1,0 +1,7 @@
+meck_header_scripts.settings:
+  type: config_object
+  label: 'Meck Header Scripts'
+  mapping:
+    site_key:
+      type: string
+      label: 'This site''s name among all sites (blank: from its address)'

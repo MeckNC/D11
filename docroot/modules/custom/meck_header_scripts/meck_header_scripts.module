@@ -1,0 +1,58 @@
+<?php
+
+/**
+ * @file
+ * Meck Header Scripts: the loader on every page.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Url;
+
+/**
+ * The loader tag for one placement.
+ */
+function _meck_header_scripts_tag(string $placement): array {
+  $admin = \Drupal::service('router.admin_context')->isAdminRoute();
+  $url = Url::fromRoute($placement === 'body' ? 'meck_header_scripts.loader_body' : 'meck_header_scripts.loader', [], ['query' => $admin ? ['admin' => '1'] : []])->toString();
+  return [
+    '#type' => 'html_tag',
+    '#tag' => 'script',
+    '#attributes' => ['src' => $url],
+    '#cache' => ['contexts' => ['route']],
+  ];
+}
+
+/**
+ * Implements hook_page_attachments().
+ *
+ * The head loader goes first in <head>, so scripts there run as early as a
+ * snippet pasted at the top of the header would.
+ */
+function meck_header_scripts_page_attachments(array &$attachments): void {
+  $tag = _meck_header_scripts_tag('head');
+  $tag['#weight'] = -1000;
+  $attachments['#attached']['html_head'][] = [$tag, 'meck_header_scripts'];
+  $attachments['#cache']['contexts'][] = 'route';
+}
+
+/**
+ * Implements hook_page_bottom().
+ */
+function meck_header_scripts_page_bottom(array &$page_bottom): void {
+  $page_bottom['meck_header_scripts'] = _meck_header_scripts_tag('body');
+}
+
+/**
+ * Implements hook_cron().
+ *
+ * Keeps this site in the list on www's All sites page.
+ */
+function meck_header_scripts_cron(): void {
+  try {
+    \Drupal::service('meck_header_scripts.store')->register((string) \Drupal::config('system.site')->get('name'));
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('meck_header_scripts')->warning('Could not list this site for www: @m', ['@m' => $e->getMessage()]);
+  }
+}

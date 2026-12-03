@@ -1,0 +1,8 @@
+meck_header_scripts.site:
+  title: 'This site'
+  route_name: meck_header_scripts.site
+  base_route: meck_header_scripts.site
+meck_header_scripts.all:
+  title: 'All sites (www)'
+  route_name: meck_header_scripts.all
+  base_route: meck_header_scripts.site

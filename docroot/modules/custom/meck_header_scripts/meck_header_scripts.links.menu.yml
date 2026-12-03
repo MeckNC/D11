@@ -1,0 +1,6 @@
+meck_header_scripts.site:
+  title: 'Header scripts'
+  description: 'JavaScript added to the page header of this site (Global scripts from www too), without Google Tag Manager.'
+  parent: meck_keys.admin_meck_components
+  route_name: meck_header_scripts.site
+  weight: 20
