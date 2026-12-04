@@ -54,10 +54,13 @@ final class FieldSetup {
           "node.type.$bundle",
         ];
         $field ??= FieldConfig::create($definition);
-        if ($field->isNew() || $field->getDefaultValueLiteral() !== $definition['default_value']
-          || $field->getDefaultValueCallback() || $field->getDescription() !== $definition['description']) {
-          $field->setDefaultValue($definition['default_value'])
-            ->setDefaultValueCallback('')
+        // 1.5.0: new pages start with the site's default title color
+        // (Appearance > Meck page defaults), through a callback.
+        $callback = SiteDefaults::class . '::fieldDefault';
+        if ($field->isNew() || $field->getDefaultValueLiteral() !== []
+          || $field->getDefaultValueCallback() !== $callback || $field->getDescription() !== $definition['description']) {
+          $field->setDefaultValue([])
+            ->setDefaultValueCallback($callback)
             ->setDescription($definition['description'])
             ->save();
         }

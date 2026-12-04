@@ -69,7 +69,8 @@ final class TitleBand implements TrustedCallbackInterface {
     $hidden = (bool) ($item->hide_title ?? FALSE);
     $ref = (string) ($item->value ?? '');
     if ($ref === '' && in_array($node->bundle(), FieldSetup::PAGE_DEFAULT_BUNDLES, TRUE)) {
-      $ref = FieldSetup::PAGE_DEFAULT;
+      $ref = SiteDefaults::titleColor();
+      CacheableMetadata::createFromRenderArray($page)->addCacheTags(['config:' . SiteDefaults::CONFIG])->applyTo($page);
     }
     $color = $hidden ? NULL : \Drupal::service('meck_page_title_color.colors')->resolve($ref);
     // 1.3.0: people who can edit the page see a hidden title in place,

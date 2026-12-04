@@ -7,3 +7,14 @@ field.value.meck_page_title_color:
     hide_title:
       type: boolean
       label: 'Hide page title'
+
+meck_page_title_color.defaults:
+  type: config_object
+  label: 'Meck page defaults'
+  mapping:
+    title_color:
+      type: string
+      label: 'Default page title color (palette ref)'
+    hero_gradient:
+      type: string
+      label: 'Default hero gradient (meck_colors gradient id)'

@@ -1,0 +1,9 @@
+meck_page_title_color.defaults:
+  path: '/admin/appearance/meck-page-defaults'
+  defaults:
+    _form: '\Drupal\meck_page_title_color\Form\PageDefaultsForm'
+    _title: 'Meck page defaults'
+  requirements:
+    _permission: 'administer themes'
+  options:
+    _admin_route: TRUE

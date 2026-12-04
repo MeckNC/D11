@@ -73,3 +73,22 @@ function meck_page_title_color_update_10002(): string {
     ? (string) t('Historic property pages have the Page title color field.')
     : (string) t('No Historic property content type here: nothing to add.');
 }
+
+/**
+ * Site default page title color and hero gradient (Appearance > Meck page defaults).
+ *
+ * Starts at the colors used so far (Light Orange Darker titles, Dark Blue
+ * heroes), so nothing changes until the site picks others. New pages then
+ * start with the site's color through a default value callback.
+ */
+function meck_page_title_color_update_10003(): string {
+  $config = \Drupal::configFactory()->getEditable(\Drupal\meck_page_title_color\SiteDefaults::CONFIG);
+  if ($config->isNew()) {
+    $config->setData([
+      'title_color' => \Drupal\meck_page_title_color\FieldSetup::PAGE_DEFAULT,
+      'hero_gradient' => \Drupal\meck_page_title_color\SiteDefaults::HERO_FALLBACK,
+    ])->save();
+  }
+  \Drupal\meck_page_title_color\FieldSetup::install();
+  return 'Meck page defaults: title ' . $config->get('title_color') . ', hero ' . $config->get('hero_gradient') . '. New pages start with the site default.';
+}

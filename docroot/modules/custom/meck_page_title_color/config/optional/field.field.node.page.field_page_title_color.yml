@@ -15,8 +15,7 @@ label: 'Page title color'
 description: 'Choose a background for the page title. Page titles start with Light Orange Darker.'
 required: false
 translatable: true
-default_value:
-  - value: park_and_rec/light_orange_darker
-default_value_callback: ''
+default_value: {  }
+default_value_callback: 'Drupal\meck_page_title_color\SiteDefaults::fieldDefault'
 settings: { }
 field_type: meck_page_title_color
