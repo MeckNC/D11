@@ -163,7 +163,7 @@ class TokenBuilderTest extends TestCase {
     $this->assertSame('paragraph-semibold', ElementCatalog::slug('paragraph_semibold'));
     $this->assertSame('--meck-type-h1-size', ElementCatalog::token('h1', 'size'));
     $this->assertSame('--meck-type-body-line-height', ElementCatalog::bodyAlias('line-height'));
-    $this->assertCount(35, ElementCatalog::ELEMENTS);
+    $this->assertCount(34, ElementCatalog::ELEMENTS);
   }
 
 }

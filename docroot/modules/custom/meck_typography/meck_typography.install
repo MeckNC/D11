@@ -659,3 +659,14 @@ function meck_typography_update_10009() {
   $typography->cssUri();
   return $done ? ucfirst(implode('; ', $done)) . '.' : t('Nothing to change.');
 }
+
+/**
+ * H2 accent bar colors in the editors' Styles dropdown (1.1.1).
+ *
+ * Filtered HTML removed the meck-bar-* classes; they are now allowed on <h2>
+ * and listed as "H2 bar: …" styles in every CKEditor 5 format with Styles.
+ */
+function meck_typography_update_10010(): string {
+  $done = \Drupal\meck_typography\EditorBarStyles::apply();
+  return $done ? 'H2 bar styles in: ' . implode(', ', array_keys($done)) . '.' : 'No editor with the Styles plugin, or no palette.';
+}
