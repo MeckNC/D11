@@ -17,6 +17,9 @@ final class DepartmentCards {
   public const DEFAULTS = [
     'heading' => '',
     'heading_level' => '2',
+    // 1.1.0: the card titles' level: 'auto' (one below the heading, or H2
+    // when there is no heading) or '2'-'6'.
+    'card_level' => 'auto',
     'intro' => '',
     'columns' => '3',
     'sort' => 'name',
@@ -32,6 +35,7 @@ final class DepartmentCards {
     return [
       'heading' => trim((string) $c['heading']),
       'heading_level' => preg_match('/^[1-6]$/', (string) $c['heading_level']) ? (string) $c['heading_level'] : '2',
+      'card_level' => preg_match('/^[2-6]$/', (string) $c['card_level']) ? (string) $c['card_level'] : 'auto',
       'intro' => trim((string) $c['intro']),
       'columns' => in_array((string) $c['columns'], ['auto', '1', '2', '3', '4', '5', '6'], TRUE) ? (string) $c['columns'] : '3',
       'sort' => in_array($c['sort'], self::SORTS, TRUE) ? $c['sort'] : 'name',
@@ -78,6 +82,16 @@ final class DepartmentCards {
       ];
     }
     return $cards;
+  }
+
+  /**
+   * The card titles' heading level (2-6) for these settings.
+   */
+  public static function cardLevel(array $settings): int {
+    if ($settings['card_level'] !== 'auto') {
+      return (int) $settings['card_level'];
+    }
+    return $settings['heading'] !== '' ? min(6, (int) $settings['heading_level'] + 1) : 2;
   }
 
   /**

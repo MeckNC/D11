@@ -112,7 +112,7 @@ if ($place) {
   echo "Place on node $place (\"{$node->label()}\"): Meck Department Listing at the top, as an unsaved draft; leaving out: " . implode(', ', $not_on_directory) . "\n";
   if ($apply) {
     $draft = $repo->get($section_storage);
-    $component = new SectionComponent(\Drupal::service('uuid')->generate(), 'content', [
+    $component = new SectionComponent(\Drupal::service('uuid')->generate(), 'column_one', [
       'id' => 'meck_department_listing',
       'label' => 'Department Listing',
       'label_display' => '0',
@@ -125,7 +125,7 @@ if ($place) {
       'show_divisions' => TRUE,
       'exclude' => $exclude,
     ]);
-    $draft->insertSection(0, new Section('layout_onecol', ['label' => 'Department Listing (new)'], [$component]));
+    $draft->insertSection(0, new Section('meck_one_column', ['label' => 'Department Listing (new)'] + \Drupal::service('plugin.manager.core.layout')->createInstance('meck_one_column')->getConfiguration(), [$component]));
     $repo->set($draft);
     echo "Draft saved: open /node/$place/layout to review, then Save layout or Discard changes.\n";
   }

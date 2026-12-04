@@ -8,6 +8,9 @@ block.settings.meck_department_listing:
     heading_level:
       type: string
       label: 'Heading level'
+    card_level:
+      type: string
+      label: 'Card title level'
     intro:
       type: label
       label: 'Introduction'
