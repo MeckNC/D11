@@ -121,7 +121,10 @@ if (is_string($env)) {
   // stage indexes, deletes or clears documents there (the collection is
   // shared by every live site). At cutover, set this to TRUE, deploy, and
   // re-index each site (drush search-api:index content).
-  $meck_search_writable = FALSE;
+  // 2026-12-03: TRUE. Stage indexes its own content into its own SearchStax
+  // app (mecklenburgmeostage-16665), each site under its own name
+  // (meck_search SiteScope), so Stage listings show Stage content.
+  $meck_search_writable = TRUE;
   if ($env === 'stage' && !$meck_search_writable) {
     foreach ($search_index_list as $index_name) {
       $config["search_api.index.$index_name"]['read_only'] = TRUE;

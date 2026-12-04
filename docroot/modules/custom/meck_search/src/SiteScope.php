@@ -112,6 +112,29 @@ final class SiteScope {
   }
 
   /**
+   * Makes this site index under its own name (the index's "hash" field).
+   *
+   * Search API Solr marks each document with a site hash, random per site
+   * unless set; Site Factory set it to the site name (meck_acsf). On MEO it
+   * is set here to own(), so listings can choose sites by name.
+   *
+   * @return bool
+   *   TRUE when it changed.
+   */
+  public static function ensureSiteHash(): bool {
+    $own = self::own();
+    if ($own === '' || isset($GLOBALS['gardens_site_settings']['conf']['acsf_site_id'])) {
+      return FALSE;
+    }
+    $state = \Drupal::state();
+    if ($state->get('search_api_solr.site_hash') === $own) {
+      return FALSE;
+    }
+    $state->set('search_api_solr.site_hash', $own);
+    return TRUE;
+  }
+
+  /**
    * The sites for a view on this site.
    */
   public static function forView(string $view_id): ?array {

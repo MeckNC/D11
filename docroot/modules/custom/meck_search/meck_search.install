@@ -10,6 +10,44 @@ declare(strict_types=1);
 use Drupal\meck_search\SiteScope;
 
 /**
+ * Implements hook_install().
+ *
+ * A new site indexes under its own name and gets the county's listing
+ * rules (SiteScope::defaults()) without any manual step.
+ */
+function meck_search_install($is_syncing): void {
+  if ($is_syncing) {
+    return;
+  }
+  SiteScope::ensureSiteHash();
+  _meck_search_apply_rules(SiteScope::own());
+}
+
+/**
+ * Saves the county's listing rules for this site; returns what was set.
+ */
+function _meck_search_apply_rules(string $own): array {
+  $config = \Drupal::configFactory()->getEditable('meck_search.listing_settings');
+  $views = (array) $config->get('views');
+  $set = [];
+  foreach (\Drupal::entityTypeManager()->getStorage('view')->loadMultiple() as $view) {
+    if (!isset($view->getDisplay('default')['display_options']['arguments']['meck_site_hash'])) {
+      continue;
+    }
+    if ($rules = SiteScope::defaults($view->id(), $own)) {
+      $views[$view->id()] = $rules;
+      $set[] = $view->id() . '=' . ($rules['all_sites'] ? 'all' : (implode('+', $rules['include']) ?: 'this site'));
+    }
+  }
+  foreach (SiteScope::RETIRED as $id) {
+    unset($views[$id]);
+  }
+  unset($views['views__active_tab']);
+  $config->set('views', $views)->save();
+  return $set;
+}
+
+/**
  * Listing settings: the county's site rules, and retire News event listing.
  *
  * www: news only from countynews, events only from calendar. Other sites:
@@ -88,4 +126,14 @@ function meck_search_update_10102(): string {
   $old = (string) $config->get('site_name');
   $config->clear('site_name')->save();
   return "Removed the unused Site name ($old).";
+}
+
+/**
+ * Index under this site's name (county, parks, health, ...), not a random hash.
+ */
+function meck_search_update_10103(): string {
+  $old = (string) \Drupal::state()->get('search_api_solr.site_hash');
+  return SiteScope::ensureSiteHash()
+    ? "Search hash $old is now " . SiteScope::own() . '. Re-index to use it.'
+    : 'Search hash unchanged (' . ($old ?: 'none') . ').';
 }

@@ -77,3 +77,12 @@ function _delete_orphan_index_from_solr($entity_id, $entity_type_id, $language_c
     \Drupal::messenger()->addStatus("Index has been deleted for Entity of type - $entity_type_id with id - $entity_id for language - $language_code");
   }
 }
+
+/**
+ * Implements hook_cron().
+ *
+ * Keeps this site's search hash at its index name (SiteScope).
+ */
+function meck_search_cron() {
+  \Drupal\meck_search\SiteScope::ensureSiteHash();
+}
