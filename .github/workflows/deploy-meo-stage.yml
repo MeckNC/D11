@@ -329,6 +329,7 @@ jobs:
           echo "${#DOMAINS[@]} site(s): ${DOMAINS[*]}"
           echo "domains=$(printf '%s,' "${DOMAINS[@]}" | tr -d ' ' | sed 's/,$//')" >> "$GITHUB_OUTPUT"
           FAILED="$RUNNER_TEMP/failed.txt"; : > "$FAILED"
+          SEARCH_NOTES="$RUNNER_TEMP/search.txt"; : > "$SEARCH_NOTES"
           update_site() {
             local uri="https://$(echo "$1" | xargs)"
             echo "== $uri"
@@ -347,6 +348,10 @@ jobs:
               # answering, keeps what it had.
               stage_drush --uri="$uri" meck-global:sync \
                 || echo "global content sync skipped: $uri"
+              # Can the site index? Sets its search name; a missing write
+              # token or a wrong name is listed in the summary, never fails.
+              stage_drush --uri="$uri" php:script scripts/meck-search-check.php -- --fix \
+                | grep -E '^SEARCH_(PROBLEM|FIXED)' >> "$SEARCH_NOTES" || true
               echo "ok: $uri"
             else
               echo "FAILED: $uri"; echo "$uri" >> "$FAILED"
@@ -366,6 +371,13 @@ jobs:
                 echo '```'
               done
             } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -s "$SEARCH_NOTES" ]; then
+            {
+              echo "## Search: sites that cannot index (or were fixed)"
+              echo '```'; sort "$SEARCH_NOTES"; echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::$(grep -c SEARCH_PROBLEM "$SEARCH_NOTES" || true) site(s) cannot index into search; see the run summary."
           fi
           if [ -s "$FAILED" ]; then
             echo "Failed sites:"; cat "$FAILED"; exit 1
