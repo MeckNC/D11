@@ -1,0 +1,10 @@
+logo_tools:
+  version: VERSION
+  js:
+    js/logo-tools.js: {}
+  css:
+    component:
+      css/logo-tools.css: {}
+  dependencies:
+    - core/drupal
+    - core/once

@@ -1,0 +1,45 @@
+/* Meck Admin Navigation: the Tools panel beside the sidebar logo. */
+.meck-logo-tools {
+  position: fixed;
+  z-index: 1000;
+  min-width: 14rem;
+  padding: 0.5rem 0;
+  background: var(--admin-toolbar-color-white, #fff);
+  border: 1px solid var(--admin-toolbar-color-gray-200, #d3d4d9);
+  border-radius: 0.5rem;
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 15%);
+}
+.meck-logo-tools[hidden] {
+  display: none;
+}
+.meck-logo-tools ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.meck-logo-tools a {
+  display: block;
+  padding: 0.5rem 1rem;
+  color: var(--admin-toolbar-color-gray-950, #232429);
+  text-decoration: none;
+  font-size: 0.875rem;
+}
+.meck-logo-tools a:hover,
+.meck-logo-tools a:focus {
+  background: var(--admin-toolbar-color-gray-050, #f3f4f9);
+  text-decoration: underline;
+}
+
+.meck-logo-tools summary {
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: var(--admin-toolbar-color-gray-950, #232429);
+}
+.meck-logo-tools details ul a {
+  padding-left: 2rem;
+}
+.meck-logo-tools {
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+}

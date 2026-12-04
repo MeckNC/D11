@@ -1,0 +1,17 @@
+<?php
+
+/**
+ * @file
+ * Meck Admin Navigation: the Tools menu opens from the sidebar logo.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_page_attachments().
+ */
+function meck_admin_nav_page_attachments(array &$attachments): void {
+  if (\Drupal::moduleHandler()->moduleExists('navigation') && \Drupal::currentUser()->hasPermission('access navigation')) {
+    $attachments['#attached']['library'][] = 'meck_admin_nav/logo_tools';
+  }
+}
