@@ -1,0 +1,38 @@
+<?php
+
+/**
+ * @file
+ * Install and update functions for Meck Service Categories.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Deletes the empty "Meck Department" vocabulary (Mike, Dec. 4, 2026).
+ *
+ * The sites use the Department vocabulary (department); the shared
+ * Departments list was never filled, so meck_department has no terms. It is
+ * deleted only where it is empty and no field points at it. The term sync
+ * skips a missing vocabulary.
+ */
+function meck_service_categories_update_10001(): string {
+  $vocab = \Drupal\taxonomy\Entity\Vocabulary::load('meck_department');
+  if (!$vocab) {
+    return 'No Meck Department vocabulary.';
+  }
+  $terms = \Drupal::entityQuery('taxonomy_term')->accessCheck(FALSE)->condition('vid', 'meck_department')->count()->execute();
+  if ($terms) {
+    return "Meck Department kept: it has $terms terms.";
+  }
+  foreach (\Drupal\field\Entity\FieldConfig::loadMultiple() as $field) {
+    if ($field->getTargetEntityTypeId() === 'taxonomy_term' && $field->getTargetBundle() === 'meck_department') {
+      continue;
+    }
+    $targets = $field->getSetting('handler_settings')['target_bundles'] ?? [];
+    if ($field->getType() === 'entity_reference' && isset($targets['meck_department'])) {
+      return 'Meck Department kept: ' . $field->id() . ' points at it.';
+    }
+  }
+  $vocab->delete();
+  return 'Deleted the empty Meck Department vocabulary.';
+}
