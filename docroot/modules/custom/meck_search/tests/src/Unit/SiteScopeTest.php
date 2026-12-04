@@ -17,22 +17,33 @@ final class SiteScopeTest extends UnitTestCase {
 
   /**
    * @covers ::sites
+   * @covers ::includeList
    */
-  public function testRules(): void {
-    // www: news only from countynews, events only from calendar.
-    $this->assertSame(['countynews'], SiteScope::sites('news_listing', 'www', ['all_sites' => 1]));
-    $this->assertSame(['calendar'], SiteScope::sites('event_listing', 'www'));
-    // Departments: their own plus the shared site.
-    $this->assertSame(['health', 'countynews'], SiteScope::sites('news_listing', 'health'));
-    $this->assertSame(['health', 'calendar'], SiteScope::sites('event_listing', 'health'));
-    $this->assertSame(['health', 'countynews', 'calendar'], SiteScope::sites('news_event_listing', 'health'));
-    // Search, facilities and services: every site, whatever the settings.
+  public function testSettings(): void {
+    // All sites: no condition.
+    $this->assertNull(SiteScope::sites('health', ['all_sites' => 1, 'include' => ['pi']]));
+    // Ticked sites plus this site; Site Factory leftovers dropped.
+    $this->assertSame(['countynews', 'health'], SiteScope::sites('health', ['include' => ['0', 0, '1234', 'countynews']]));
+    // Checkboxes value (name => name or 0).
+    $this->assertSame(['calendar', 'health'], SiteScope::sites('health', ['include' => ['calendar' => 'calendar', 'pi' => 0]]));
+    $this->assertSame(['health'], SiteScope::sites('health', []));
+    $this->assertNull(SiteScope::sites('', []));
+  }
+
+  /**
+   * @covers ::defaults
+   */
+  public function testDefaults(): void {
+    $this->assertSame(['all_sites' => 0, 'include' => ['countynews']], SiteScope::defaults('news_listing', 'county'));
+    $this->assertSame(['all_sites' => 0, 'include' => ['calendar']], SiteScope::defaults('event_listing', 'health'));
     foreach (['search', 'facilities_listing', 'services_listing'] as $view) {
-      $this->assertNull(SiteScope::sites($view, 'health', ['all_sites' => 0, 'include' => ['0', 0]]));
+      $this->assertSame(1, SiteScope::defaults($view, 'health')['all_sites']);
     }
-    // Other views: the settings, plus this site; Site Factory leftovers ignored.
-    $this->assertSame(['pi', 'health'], SiteScope::sites('department_listing', 'health', ['include' => ['0', 0, 'pi']]));
-    $this->assertNull(SiteScope::sites('department_listing', 'health', ['all_sites' => 1]));
+    $this->assertSame(['county'], SiteScope::defaults('department_listing', 'health')['include']);
+    $this->assertSame([], SiteScope::defaults('department_listing', 'county')['include']);
+    $this->assertNull(SiteScope::defaults('news_event_listing', 'health'));
+    // www's own content is "county", which has no news: countynews only.
+    $this->assertSame(['countynews', 'county'], SiteScope::sites('county', SiteScope::defaults('news_listing', 'county')));
   }
 
 }

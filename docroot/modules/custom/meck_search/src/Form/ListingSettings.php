@@ -4,6 +4,7 @@ namespace Drupal\meck_search\Form;
 
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\meck_search\SiteScope;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -55,68 +56,74 @@ class ListingSettings extends ConfigFormBase {
 
     $views = [];
     foreach ($allViews as $view) {
-      if (isset($view->getDisplay('default')['display_options']['arguments']['meck_site_hash'])) {
+      if (isset($view->getDisplay('default')['display_options']['arguments']['meck_site_hash']) && !in_array($view->id(), SiteScope::RETIRED, TRUE)) {
         $views[$view->id()] = $view;
       }
     }
 
     $form['views'] = [
       '#type' => 'vertical_tabs',
-      '#title' => 'Listings that show content from the solr index',
-      '#description' => 'Only views that use the \'Meck site hash\' contextual filter will appear as a tab above',
+      '#title' => $this->t('Which county sites each listing shows'),
       '#tree' => TRUE,
     ];
 
+    // The sites in the search index (Site Factory's site list is gone on
+    // MEO), plus any name already saved here.
+    $own = SiteScope::own();
+    $counts = SiteScope::indexSites();
+    $saved = [];
+    foreach ((array) $config->get('views') as $id => $settings) {
+      $saved = array_merge($saved, SiteScope::includeList($settings['include'] ?? []));
+    }
     $sites = [];
-    if (function_exists('gardens_site_data_load_file')) {
-      $sitesData = gardens_site_data_load_file();
+    foreach (array_unique(array_merge(array_keys($counts), $saved)) as $name) {
+      $sites[$name] = isset($counts[$name])
+        ? $this->t('@name (@n items)', ['@name' => $name, '@n' => $counts[$name]])
+        : $this->t('@name (not in the index now)', ['@name' => $name]);
+    }
+    ksort($sites);
 
-      foreach ($sitesData['sites'] as $site => $data) {
-        $sites[$data['conf']['acsf_site_id']] = $site;
-      }
+    $form['own'] = [
+      '#type' => 'item',
+      '#title' => $this->t('This site in the search index'),
+      '#markup' => $own !== '' ? '<code>' . $own . '</code>' : $this->t('Unknown'),
+      '#description' => $this->t("This site's own content is always included."),
+      '#weight' => -10,
+    ];
+    if (!$counts) {
+      $form['no_index'] = [
+        '#type' => 'item',
+        '#markup' => '<p>' . $this->t('The search index could not be read, so only sites already saved are listed.') . '</p>',
+        '#weight' => -9,
+      ];
     }
 
-    asort($sites);
-
-    $checkboxes = [
-      '#type' => 'checkboxes',
-      '#multiple' => TRUE,
-      '#title' => $this->t('Include content from'),
-    ];
-
-    asort($views);
+    ksort($views);
     foreach ($views as $view) {
-      $form['views'][$view->id()] = [
+      $id = $view->id();
+      $settings = $config->get('views')[$id] ?? [];
+      $form['views'][$id] = [
         '#type' => 'details',
         '#title' => $view->label(),
         '#group' => 'views',
       ];
-
-      if (!$sites) {
-        $sites = isset($config->get('views')[$view->id()]['include']) ? array_keys($config->get('views')[$view->id()]['include']) : [];
-      }
-
-      $form['views'][$view->id()]['title'] = [
-        '#markup' => '<h3>' . $view->label() . '</h3>',
+      $form['views'][$id]['description'] = [
+        '#markup' => '<p>' . $this->t('This listing shows content from the sites ticked below, and always from this site. With none ticked, it shows only this site.') . '</p>',
       ];
-
-      $form['views'][$view->id()]['description'] = [
-        '#markup' => '<p>Content from the sites enabled below will display in the results for this view, content from the current site is always included. If no sites are enabled only content from this site will display</p>',
-      ];
-
-      $form['views'][$view->id()]['all_sites'] = [
+      $form['views'][$id]['all_sites'] = [
         '#type' => 'checkbox',
-        '#title' => t('Include content from all sites'),
-        '#default_value' => $config->get('views')[$view->id()]['all_sites'] ?? FALSE,
+        '#title' => $this->t('Include content from all sites'),
+        '#default_value' => !empty($settings['all_sites']),
       ];
-
-      $form['views'][$view->id()]['include'] = $checkboxes;
-      $form['views'][$view->id()]['include']['#group'] = $view->id();
-      $form['views'][$view->id()]['include']['#options'] = $sites;
-      $form['views'][$view->id()]['include']['#default_value'] = $config->get('views')[$view->id()]['include'] ?? [];
-      $form['views'][$view->id()]['include']['#states'] = [
-        'visible' => [
-          ':input[name="views[' . $view->id() .'][all_sites]"]' => ['checked' => FALSE],
+      $form['views'][$id]['include'] = [
+        '#type' => 'checkboxes',
+        '#title' => $this->t('Include content from'),
+        '#options' => $sites,
+        '#default_value' => SiteScope::includeList($settings['include'] ?? []),
+        '#states' => [
+          'visible' => [
+            ':input[name="views[' . $id . '][all_sites]"]' => ['checked' => FALSE],
+          ],
         ],
       ];
     }
@@ -130,9 +137,20 @@ class ListingSettings extends ConfigFormBase {
   public function submitForm(array &$form, FormStateInterface $form_state) {
     parent::submitForm($form, $form_state);
 
-    $this->config('meck_search.listing_settings')
-      ->set('views', $form_state->getValue('views'))
-      ->save();
+    $views = [];
+    foreach ((array) $form_state->getValue('views') as $id => $settings) {
+      if (!is_array($settings) || !isset($settings['all_sites'])) {
+        // The vertical tabs' active tab value.
+        continue;
+      }
+      $views[$id] = [
+        'all_sites' => (int) !empty($settings['all_sites']),
+        'include' => SiteScope::includeList(array_filter((array) ($settings['include'] ?? []))),
+      ];
+    }
+    $this->config('meck_search.listing_settings')->set('views', $views)->save();
+    // Listings cache their results; show the new sites straight away.
+    \Drupal\Core\Cache\Cache::invalidateTags(['config:meck_search.listing_settings', 'search_api_list:content']);
   }
 
 }

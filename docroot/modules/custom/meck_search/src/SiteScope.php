@@ -7,82 +7,90 @@ namespace Drupal\meck_search;
 /**
  * Which county sites a shared listing shows content from.
  *
- * The search index marks every item with its site's name in the "hash"
- * field (the Site Factory name: www, countynews, calendar, health, …).
- * The rules (Mike, Dec. 3, 2026):
- * - www shows news only from countynews and events only from calendar;
- * - every other site shows news from itself and countynews, and events
- *   from itself and calendar (news_event_listing: itself, countynews and
- *   calendar);
- * - search, facilities and services listings show every site.
+ * Every item in the search index carries its site's name in the "hash"
+ * field: county (www), countynews, calendar, parks, hlc, health and so on.
+ * Each listing's sites are set on Configuration > Search > Mecklenburg
+ * search > Listing settings ("all sites", or a list of site names); this
+ * site's own content is always included. The site's own name comes from
+ * its address (meck_meo_site_key()), since MEO has no Site Factory ID.
  *
- * Other views keep Configuration > Search > Listing settings. The site's
- * own name comes from its address (meck_meo_site_key()), since MEO has no
- * Site Factory site ID.
+ * defaults() holds the county's rules (Dec. 3, 2026), which update 10101
+ * saves on every site: www shows news only from countynews and events only
+ * from calendar; other sites add their own; search, facilities and
+ * services show every site; the department listing reads www's
+ * departments. The news_event_listing view is retired.
  */
 final class SiteScope {
 
   public const NEWS_SITE = 'countynews';
   public const EVENTS_SITE = 'calendar';
-  public const WWW = 'www';
+  public const WWW = 'county';
 
   /**
-   * Site key => the name the index uses, where they differ.
+   * Site key (meck_meo_site_key()) => the name the index uses.
    */
-  public const INDEX_NAMES = ['parkandrec' => 'parks', 'hl' => 'hlc'];
+  public const INDEX_NAMES = ['www' => 'county', 'parkandrec' => 'parks', 'hl' => 'hlc'];
 
   /**
-   * Views that always show every site.
+   * Views no longer offered on the settings page.
    */
-  public const ALL_SITES = ['search', 'facilities_listing', 'services_listing'];
-
-  /**
-   * View => the shared sites it adds to the site's own content.
-   */
-  public const SHARED = [
-    'news_listing' => [self::NEWS_SITE],
-    'event_listing' => [self::EVENTS_SITE],
-    'news_event_listing' => [self::NEWS_SITE, self::EVENTS_SITE],
-  ];
+  public const RETIRED = ['news_event_listing'];
 
   /**
    * The site names a view shows, or NULL for every site.
    *
-   * @param string $view_id
-   *   The view.
    * @param string $own
-   *   This site's name ('' when unknown).
+   *   This site's index name ('' when unknown).
    * @param array $config
    *   The view's listing settings (all_sites, include).
    *
    * @return string[]|null
    *   Site names, or NULL for no site condition.
    */
-  public static function sites(string $view_id, string $own, array $config = []): ?array {
-    if (in_array($view_id, self::ALL_SITES, TRUE)) {
-      return NULL;
-    }
-    if (isset(self::SHARED[$view_id])) {
-      $sites = self::SHARED[$view_id];
-      if ($own !== '' && $own !== self::WWW) {
-        array_unshift($sites, $own);
-      }
-      return array_values(array_unique($sites));
-    }
+  public static function sites(string $own, array $config): ?array {
     if (!empty($config['all_sites'])) {
       return NULL;
     }
-    $sites = [];
-    foreach ((array) ($config['include'] ?? []) as $site) {
-      if (is_string($site) && $site !== '' && $site !== '0') {
-        $sites[] = $site;
-      }
-    }
+    $sites = self::includeList($config['include'] ?? []);
     if ($own !== '') {
       $sites[] = $own;
     }
     $sites = array_values(array_unique($sites));
     return $sites ?: NULL;
+  }
+
+  /**
+   * The ticked site names from a checkboxes value or a list.
+   *
+   * Skips Site Factory leftovers (0, "0" and numeric IDs).
+   */
+  public static function includeList($include): array {
+    $out = [];
+    foreach ((array) $include as $key => $value) {
+      $name = is_string($value) ? $value : (is_string($key) && $value ? $key : '');
+      $name = strtolower(trim($name));
+      if ($name !== '' && !ctype_digit($name) && preg_match('/^[a-z0-9_-]{1,64}$/', $name)) {
+        $out[] = $name;
+      }
+    }
+    return array_values(array_unique($out));
+  }
+
+  /**
+   * The county's rules for a view on a site.
+   *
+   * @return array{all_sites: int, include: string[]}|null
+   *   The settings, or NULL to leave the view's settings alone.
+   */
+  public static function defaults(string $view_id, string $own): ?array {
+    $www = $own === self::WWW;
+    return match ($view_id) {
+      'news_listing' => ['all_sites' => 0, 'include' => [self::NEWS_SITE]],
+      'event_listing' => ['all_sites' => 0, 'include' => [self::EVENTS_SITE]],
+      'search', 'facilities_listing', 'services_listing' => ['all_sites' => 1, 'include' => []],
+      'department_listing' => ['all_sites' => 0, 'include' => $www ? [] : [self::WWW]],
+      default => NULL,
+    };
   }
 
   /**
@@ -108,7 +116,42 @@ final class SiteScope {
    */
   public static function forView(string $view_id): ?array {
     $config = \Drupal::config('meck_search.listing_settings')->get('views')[$view_id] ?? [];
-    return self::sites($view_id, self::own(), (array) $config);
+    return self::sites(self::own(), (array) $config);
+  }
+
+  /**
+   * Site names in the search index, with item counts (cached a day).
+   *
+   * @return array<string, int>
+   *   Name => items, by name.
+   */
+  public static function indexSites(): array {
+    $cache = \Drupal::cache();
+    if ($hit = $cache->get('meck_search:index_sites')) {
+      return $hit->data;
+    }
+    $sites = [];
+    try {
+      $index = \Drupal::entityTypeManager()->getStorage('search_api_index')->load('content');
+      if ($index && $index->status()) {
+        $q = $index->query();
+        $q->range(0, 0);
+        $q->setOption('search_api_facets', ['h' => ['field' => 'hash', 'limit' => 500, 'min_count' => 1, 'missing' => FALSE, 'operator' => 'and']]);
+        foreach ($q->execute()->getExtraData('search_api_facets', [])['h'] ?? [] as $v) {
+          $name = trim((string) $v['filter'], '"');
+          if (self::includeList([$name])) {
+            $sites[$name] = (int) $v['count'];
+          }
+        }
+      }
+    }
+    catch (\Throwable $e) {
+      \Drupal::logger('meck_search')->warning('Could not list the sites in the search index: @m', ['@m' => $e->getMessage()]);
+      return [];
+    }
+    ksort($sites);
+    $cache->set('meck_search:index_sites', $sites, \Drupal::time()->getRequestTime() + 86400);
+    return $sites;
   }
 
 }

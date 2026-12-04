@@ -4,6 +4,7 @@ namespace Drupal\meck_search\Form;
 
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\meck_search\SiteScope;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -48,13 +49,18 @@ class SiteSettings extends ConfigFormBase {
       '#default_value' => $config->get('enable_indexing'),
     ];
 
+    // The D10 "Site name" is not used in D11; listings tell sites apart by
+    // the name in the index. Show that; keep the old value as it was.
+    $own = SiteScope::own();
+    $form['index_name'] = [
+      '#type' => 'item',
+      '#title' => $this->t('Name in the search index'),
+      '#markup' => $own !== '' ? '<code>' . $own . '</code>' : $this->t('Unknown'),
+      '#description' => $this->t('Listings on other sites choose this site by this name (Listing settings). It comes from the site\'s address. The site\'s display name is in Basic site settings.'),
+    ];
     $form['site_name'] = [
-      '#type' => 'textfield',
-      '#title' => $this->t('Site name'),
-      '#description' => $this->t('All content from this site will be indexed with this value. The Site name does not need to be unique for every site.'),
-      '#maxlength' => 255,
-      '#size' => 64,
-      '#default_value' => $config->get('site_name'),
+      '#type' => 'value',
+      '#value' => $config->get('site_name'),
     ];
 
     return parent::buildForm($form, $form_state);

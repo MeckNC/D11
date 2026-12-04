@@ -28,7 +28,7 @@ class MeckSiteHash extends ArgumentDefaultPluginBase {
    * {@inheritdoc}
    */
   public function getArgument() {
-    // Which sites: \Drupal\meck_search\SiteScope.
+    // Which sites: Listing settings, through \Drupal\meck_search\SiteScope.
     $sites = SiteScope::forView($this->view->id());
     return $sites === NULL ? 'all' : implode('+', $sites);
   }

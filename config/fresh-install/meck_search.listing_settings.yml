@@ -1,58 +1,24 @@
+# Site names in the search index (SiteScope). A fresh install gets the
+# department-site rules; meck_search_update_10101 sets www's on www.
 views:
   department_listing:
     all_sites: 0
     include:
-      486: 0
-      126: 0
-      766: 0
-      521: 0
-      531: 0
+      - county
   event_listing:
     all_sites: 0
     include:
-      486: '486'
-      126: '126'
-      766: 0
-      521: 0
-      531: 0
+      - calendar
   facilities_listing:
-    all_sites: 0
-    include:
-      486: '486'
-      126: '126'
-      766: '766'
-      521: '521'
-      531: '531'
-  news_event_listing:
-    all_sites: 0
-    include:
-      126: '126'
-      486: 0
-      766: 0
-      521: 0
-      531: 0
+    all_sites: 1
+    include: {  }
   news_listing:
     all_sites: 0
     include:
-      126: '126'
-      766: '766'
-      486: 0
-      521: 0
-      531: 0
+      - countynews
   search:
-    all_sites: 0
-    include:
-      486: '486'
-      126: '126'
-      766: '766'
-      521: '521'
-      531: '531'
+    all_sites: 1
+    include: {  }
   services_listing:
     all_sites: 1
-    include:
-      126: '126'
-      486: 0
-      766: 0
-      521: 0
-      531: 0
-  views__active_tab: edit-views-facilities-listing
+    include: {  }

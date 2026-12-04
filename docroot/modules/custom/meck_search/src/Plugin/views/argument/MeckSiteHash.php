@@ -18,7 +18,7 @@ class MeckSiteHash extends SearchApiStandard {
    * {@inheritdoc}
    */
   public function query($group_by = FALSE) {
-    // Which sites: \Drupal\meck_search\SiteScope.
+    // Which sites: Listing settings, through \Drupal\meck_search\SiteScope.
     $sites = SiteScope::forView($this->view->id());
     if ($sites !== NULL) {
       $this->query->addCondition('hash', $sites, 'IN');

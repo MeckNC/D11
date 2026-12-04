@@ -1,0 +1,78 @@
+<?php
+
+/**
+ * @file
+ * Install and update functions for Mecklenburg search.
+ */
+
+declare(strict_types=1);
+
+use Drupal\meck_search\SiteScope;
+
+/**
+ * Listing settings: the county's site rules, and retire News event listing.
+ *
+ * www: news only from countynews, events only from calendar. Other sites:
+ * the same plus their own. Search, facilities and services: every site.
+ * Department listing: www's departments (county). Site Factory leftovers
+ * (site "0") are dropped. The news_event_listing view is deleted when no
+ * page, layout or block uses it.
+ */
+function meck_search_update_10101(): string {
+  $own = SiteScope::own();
+  $config = \Drupal::configFactory()->getEditable('meck_search.listing_settings');
+  $views = (array) $config->get('views');
+  $set = [];
+  foreach (\Drupal::entityTypeManager()->getStorage('view')->loadMultiple() as $view) {
+    if (!isset($view->getDisplay('default')['display_options']['arguments']['meck_site_hash'])) {
+      continue;
+    }
+    if ($rules = SiteScope::defaults($view->id(), $own)) {
+      $views[$view->id()] = $rules;
+      $set[] = $view->id() . '=' . ($rules['all_sites'] ? 'all' : (implode('+', $rules['include']) ?: 'this site'));
+    }
+  }
+  foreach (SiteScope::RETIRED as $id) {
+    unset($views[$id]);
+  }
+  unset($views['views__active_tab']);
+  $config->set('views', $views)->save();
+
+  // Retire the News event listing view when nothing uses it.
+  $note = '';
+  foreach (SiteScope::RETIRED as $id) {
+    $view = \Drupal::entityTypeManager()->getStorage('view')->load($id);
+    if (!$view) {
+      continue;
+    }
+    if (_meck_search_view_used($id)) {
+      $note .= " Kept the $id view: a page or block uses it.";
+      continue;
+    }
+    $view->delete();
+    $note .= " Deleted the unused $id view.";
+  }
+  return 'Listing settings (' . ($own ?: 'site unknown') . '): ' . implode(', ', $set) . '.' . $note;
+}
+
+/**
+ * Whether a layout, display or block places a view's block.
+ */
+function _meck_search_view_used(string $view_id): bool {
+  $needle = '%views_block:' . \Drupal::database()->escapeLike($view_id) . '-%';
+  $db = \Drupal::database();
+  foreach (['node__layout_builder__layout', 'node_revision__layout_builder__layout'] as $table) {
+    if ($db->schema()->tableExists($table) && $db->select($table, 't')->condition('layout_builder__layout_section', $needle, 'LIKE')->countQuery()->execute()->fetchField()) {
+      return TRUE;
+    }
+  }
+  // Blocks, Layout Builder defaults on displays, other config.
+  if ($db->select('config', 'c')->condition('data', $needle, 'LIKE')->condition('name', 'views.view.%', 'NOT LIKE')->countQuery()->execute()->fetchField()) {
+    return TRUE;
+  }
+  // Layout Builder drafts not yet saved.
+  if ($db->schema()->tableExists('key_value_expire') && $db->select('key_value_expire', 'k')->condition('collection', 'tempstore.shared.layout_builder.section_storage.%', 'LIKE')->condition('value', $needle, 'LIKE')->countQuery()->execute()->fetchField()) {
+    return TRUE;
+  }
+  return FALSE;
+}
