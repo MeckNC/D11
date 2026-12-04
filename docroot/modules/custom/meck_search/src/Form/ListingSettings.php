@@ -81,6 +81,10 @@ class ListingSettings extends ConfigFormBase {
         ? $this->t('@name (@n items)', ['@name' => $name, '@n' => $counts[$name]])
         : $this->t('@name (not in the index now)', ['@name' => $name]);
     }
+    // This site is always searched: listed, ticked and locked.
+    if ($own !== '') {
+      $sites[$own] = $this->t('@name (this site, always included)', ['@name' => $own]);
+    }
     ksort($sites);
 
     $form['own'] = [
@@ -108,7 +112,7 @@ class ListingSettings extends ConfigFormBase {
         '#group' => 'views',
       ];
       $form['views'][$id]['description'] = [
-        '#markup' => '<p>' . $this->t('This listing shows content from the sites ticked below, and always from this site. With none ticked, it shows only this site.') . '</p>',
+        '#markup' => '<p>' . $this->t('This listing shows content from the sites ticked below. This site is always included (ticked and greyed out).') . '</p>',
       ];
       $form['views'][$id]['all_sites'] = [
         '#type' => 'checkbox',
@@ -119,13 +123,17 @@ class ListingSettings extends ConfigFormBase {
         '#type' => 'checkboxes',
         '#title' => $this->t('Include content from'),
         '#options' => $sites,
-        '#default_value' => SiteScope::includeList($settings['include'] ?? []),
+        '#default_value' => array_values(array_unique(array_merge(SiteScope::includeList($settings['include'] ?? []), $own !== '' ? [$own] : []))),
         '#states' => [
           'visible' => [
             ':input[name="views[' . $id . '][all_sites]"]' => ['checked' => FALSE],
           ],
         ],
       ];
+      if ($own !== '') {
+        // Ticked and greyed out, so it can't be unticked.
+        $form['views'][$id]['include'][$own] = ['#disabled' => TRUE];
+      }
     }
 
     return parent::buildForm($form, $form_state);
@@ -145,7 +153,8 @@ class ListingSettings extends ConfigFormBase {
       }
       $views[$id] = [
         'all_sites' => (int) !empty($settings['all_sites']),
-        'include' => SiteScope::includeList(array_filter((array) ($settings['include'] ?? []))),
+        // This site is always included, so it is not saved in the list.
+        'include' => array_values(array_diff(SiteScope::includeList(array_filter((array) ($settings['include'] ?? []))), [SiteScope::own()])),
       ];
     }
     $this->config('meck_search.listing_settings')->set('views', $views)->save();
