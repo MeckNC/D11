@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.1 – Dec. 4, 2026
+
+- Update `meck_page_feedback_update_10106`: each older content type checked
+  for automatic placement (Page, Service, News, Facility, Global, Event,
+  Historic Property, Ordinance) now also checks its Meck type, so Meck Page,
+  Meck Service and the other Meck types show the widget again.
+
 ## 1.3.0 – Nov. 30, 2026
 
 Page feedback on the Content page.

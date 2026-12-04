@@ -162,9 +162,12 @@ class TabsContent {
       }
     }
     if ($this->entityTypeManager->hasDefinition('block')) {
+      // 1.3.7: only blocks of the site's own theme. Copies of the same
+      // block in other installed themes (Classy, USWDS…) are left out.
+      $default_theme = (string) \Drupal::config('system.theme')->get('default');
       foreach ($this->entityTypeManager->getStorage('block')->loadMultiple() as $block) {
         $plugin_id = $block->getPluginId();
-        if (static::isTabsPlugin($plugin_id) || in_array($plugin_id, self::SKIP_PLUGINS, TRUE) || !$this->blockManager->hasDefinition($plugin_id)) {
+        if (($default_theme !== '' && $block->getTheme() !== $default_theme) || static::isTabsPlugin($plugin_id) || in_array($plugin_id, self::SKIP_PLUGINS, TRUE) || !$this->blockManager->hasDefinition($plugin_id)) {
           continue;
         }
         $suffix = $block->status() ? $block->getTheme() : $block->getTheme() . ', ' . (string) new TranslatableMarkup('disabled');
