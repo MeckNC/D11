@@ -1506,7 +1506,9 @@ $GLOBALS['__meck_www_parse'] = $parse;
 // ------------------------------------------------------- JSON:API read.
 $items = [];
 foreach ($types as $live => $bundle) {
-  $res = $jsonapi("/jsonapi/node/$live?include=field_image&page%5Blimit%5D=50");
+  // Sorted by node ID: without a sort the live order can shift between
+  // pages and items fall through (2 of 868 news items, Dec. 2026).
+  $res = $jsonapi("/jsonapi/node/$live?include=field_image&sort=drupal_internal__nid&page%5Blimit%5D=50");
   $included = [];
   foreach ($res['included'] as $inc) {
     $included[$inc['id']] = $inc;

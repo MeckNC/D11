@@ -74,7 +74,7 @@ $addr_key = static function (string $street, string $city): string {
 };
 foreach ($sites as $site) {
   $source = "https://$site.mecknc.gov";
-  $url = "$source/jsonapi/node/facility?filter[status]=1&page[limit]=50";
+  $url = "$source/jsonapi/node/facility?filter[status]=1&sort=drupal_internal__nid&page[limit]=50";
   $n = 0;
   while ($url) {
     $r = $get($url);

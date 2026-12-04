@@ -92,7 +92,7 @@ $missing_all = [];
 $live_total = $found_total = 0;
 $lines = [];
 foreach ($types as $type) {
-  $url = "$source/jsonapi/node/$type?filter[status]=1&page[limit]=50&fields[node--$type]=title,path";
+  $url = "$source/jsonapi/node/$type?filter[status]=1&sort=drupal_internal__nid&page[limit]=50&fields[node--$type]=title,path";
   $live = $found = 0;
   $missing = [];
   while ($url) {

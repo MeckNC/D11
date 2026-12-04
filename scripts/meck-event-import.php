@@ -125,11 +125,11 @@ echo 'Event categories on the live site: ' . count($terms) . ", new here: $made.
 // ----------------------------------------------------------- Events.
 $filter = $all ? '' : '&filter[upcoming][condition][path]=field_event_datetime.end_value&filter[upcoming][condition][operator]=%3E%3D&filter[upcoming][condition][value]=' . $now;
 try {
-  $events = $list('/jsonapi/node/event?page[limit]=50&filter[status]=1' . $filter);
+  $events = $list('/jsonapi/node/event?sort=drupal_internal__nid&page[limit]=50&filter[status]=1' . $filter);
 }
 catch (\Throwable $e) {
   // Some sites refuse a filter on the Smart Date field: read all and filter here.
-  $events = $list('/jsonapi/node/event?page[limit]=50&filter[status]=1');
+  $events = $list('/jsonapi/node/event?sort=drupal_internal__nid&page[limit]=50&filter[status]=1');
 }
 $events = array_values(array_filter($events, static function (array $e) use ($all, $now): bool {
   if ($all) {
