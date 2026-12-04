@@ -49,6 +49,8 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
     'program_types' => [],
     'display_images' => TRUE,
     'display_address' => TRUE,
+    // 1.2.0: the "View all" link can be turned off (the home page tabs).
+    'show_link' => TRUE,
     'link_title' => '',
     'link_url' => '',
     'pagination' => 'none',
@@ -221,6 +223,11 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
       '#open' => $c['link_title'] !== '' || $c['link_url'] !== '',
       '#states' => ['visible' => [':input[name="settings[pagination]"]' => ['value' => 'none']]],
     ];
+    $form['link']['show_link'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Show the "View all" link'),
+      '#default_value' => $c['show_link'],
+    ];
     $form['link']['link_title'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Link text'),
@@ -286,6 +293,7 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
       'facilities' => $this->terms->uuidsForNodeValues($form_state->getValue('facilities')),
       'display_images' => $form_state->getValue('display_images'),
       'display_address' => $form_state->getValue('display_address'),
+      'show_link' => (bool) $form_state->getValue(['link', 'show_link']),
       'link_title' => $form_state->getValue(['link', 'link_title']),
       'link_url' => $form_state->getValue(['link', 'link_url']),
     ];
@@ -409,7 +417,8 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
     $icons = static::icons();
     $cards = array_map(fn(array $card): array => $this->forDisplay($card, $c), $page['items']);
     $link = NULL;
-    if ($c['pagination'] === 'none') {
+    // 1.2.0: show_link off hides the "View all" link.
+    if (!empty($c['show_link']) && $c['pagination'] === 'none') {
       $url = $c['link_url'] !== '' ? $c['link_url'] : self::DEFAULT_LINK_URL;
       $safe = LinkField::safe($url) ?? self::DEFAULT_LINK_URL;
       $href = $safe;
