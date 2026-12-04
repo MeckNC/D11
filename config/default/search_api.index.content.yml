@@ -296,6 +296,16 @@ field_settings:
     dependencies:
       config:
         - field.storage.node.field_event_category
+  field_event_category_name:
+    label: 'Event category name'
+    datasource_id: 'entity:node'
+    property_path: 'field_event_category:entity:name'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_event_category
+      module:
+        - taxonomy
   field_facility:
     label: Facility
     datasource_id: 'entity:node'
@@ -419,6 +429,16 @@ field_settings:
     dependencies:
       config:
         - field.storage.node.field_service_type
+  field_service_type_name:
+    label: 'Service type name'
+    datasource_id: 'entity:node'
+    property_path: 'field_service_type:entity:name'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_service_type
+      module:
+        - taxonomy
   field_summary:
     label: Summary
     datasource_id: 'entity:node'
