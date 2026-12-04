@@ -40,6 +40,9 @@ block.settings.meck_events_listing:
     display_address:
       type: boolean
       label: 'Display Address'
+    show_link:
+      type: boolean
+      label: 'Show the View all link'
     link_title:
       type: label
       label: 'Link text'

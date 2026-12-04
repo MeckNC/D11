@@ -30,6 +30,9 @@ block.settings.meck_news_listing:
     display_images:
       type: boolean
       label: 'Display images'
+    show_link:
+      type: boolean
+      label: 'Show the View all link'
     link_title:
       type: label
       label: 'Link text'

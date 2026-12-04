@@ -47,6 +47,8 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
     'news_categories' => [],
     'facilities' => [],
     'display_images' => FALSE,
+    // 1.2.0: the "View all" link can be turned off (the home page tabs).
+    'show_link' => TRUE,
     'link_title' => '',
     'link_url' => '',
     'teaser_title_tag' => '4',
@@ -264,6 +266,11 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
       '#title' => $this->t('Link'),
       '#open' => $c['link_title'] !== '' || $c['link_url'] !== '',
     ];
+    $form['link']['show_link'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Show the "View all" link'),
+      '#default_value' => $c['show_link'],
+    ];
     $form['link']['link_title'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Link text'),
@@ -395,7 +402,8 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
       $icons[$key] = Markup::create(Icon::markup($name, $style) ?: Icon::markup($name, 'solid'));
     }
     $link = NULL;
-    if ($c['layout'] !== 'block_1') {
+    // 1.2.0: show_link off hides the "View all" link.
+    if (!empty($c['show_link']) && $c['layout'] !== 'block_1') {
       $safe = LinkField::safe($c['link_url'] !== '' ? $c['link_url'] : self::DEFAULT_LINK_URL) ?? self::DEFAULT_LINK_URL;
       $href = $safe;
       if (str_starts_with($safe, '/')) {
