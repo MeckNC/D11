@@ -43,3 +43,9 @@
   max-height: calc(100vh - 2rem);
   overflow-y: auto;
 }
+
+/* 1.1.1: the Tools ("Front page", "Fr") item itself stays hidden; its links
+   open from the logo. The sidebar's own display rules beat [hidden]. */
+.admin-toolbar li[id^="navigation-link--admin-toolbar-toolshelp"] {
+  display: none !important;
+}
