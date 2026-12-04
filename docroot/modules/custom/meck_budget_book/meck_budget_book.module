@@ -299,3 +299,30 @@ function meck_budget_book_cron(): void {
     \Drupal::logger('meck_budget_book')->warning('Budget feed refresh: @ok read, @failed could not be read (the last good copies are still shown).', ['@ok' => $n['ok'], '@failed' => $n['failed']]);
   }
 }
+
+/**
+ * Implements hook_menu_links_discovered_alter().
+ *
+ * 1.16.0: the Annual budget admin menu shows only on the Office of
+ * Management and Budget site (omb, budget.mecknc.gov). The pages still work
+ * by address; other sites just do not list them.
+ */
+function meck_budget_book_menu_links_discovered_alter(array &$links): void {
+  if (!function_exists('meck_meo_site_key')) {
+    return;
+  }
+  try {
+    $key = (string) meck_meo_site_key(\Drupal::request()->getHost());
+  }
+  catch (\Throwable) {
+    return;
+  }
+  if ($key === '' || $key === 'omb') {
+    return;
+  }
+  foreach ($links as $id => $link) {
+    if (($link['provider'] ?? '') === 'meck_budget_book') {
+      unset($links[$id]);
+    }
+  }
+}

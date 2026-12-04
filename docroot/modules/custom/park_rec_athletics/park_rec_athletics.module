@@ -387,3 +387,30 @@ function park_rec_athletics_module_implements_alter(&$implementations, $hook) {
     $implementations['park_rec_athletics'] = $group;
   }
 }
+
+/**
+ * Implements hook_menu_links_discovered_alter().
+ *
+ * 1.3.5: the Athletics admin menu (and its League Schedule and Tournament
+ * links) shows only on the Park and Recreation site. The pages still work
+ * by address; other sites just do not list them.
+ */
+function park_rec_athletics_menu_links_discovered_alter(array &$links): void {
+  if (!function_exists('meck_meo_site_key')) {
+    return;
+  }
+  try {
+    $key = (string) meck_meo_site_key(\Drupal::request()->getHost());
+  }
+  catch (\Throwable) {
+    return;
+  }
+  if ($key === '' || $key === 'parkandrec') {
+    return;
+  }
+  foreach ($links as $id => $link) {
+    if (in_array($link['provider'] ?? '', ['park_rec_athletics', 'league_schedule', 'tournament_bracket'], TRUE)) {
+      unset($links[$id]);
+    }
+  }
+}
