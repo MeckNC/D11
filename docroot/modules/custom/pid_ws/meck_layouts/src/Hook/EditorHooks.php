@@ -60,6 +60,15 @@ final class EditorHooks {
   #[Hook('plugin_filter_layout__layout_builder_alter')]
   public function filterLayouts(array &$definitions, array $extra): void {
     unset($definitions['meck_card_container']);
+    // 2.0.34: only Meck layouts in "Add section". Core's basic layouts (One
+    // column, Two column, ... from Layout Discovery and Layout Builder) have
+    // no Meck padding or color settings. Sections that already use one keep
+    // working; Layout Builder's own blank layout is not offered anyway.
+    foreach ($definitions as $id => $definition) {
+      if (in_array($definition->getProvider(), ['layout_discovery', 'layout_builder'], TRUE)) {
+        unset($definitions[$id]);
+      }
+    }
   }
 
   #[Hook('plugin_filter_block__layout_builder_alter')]
