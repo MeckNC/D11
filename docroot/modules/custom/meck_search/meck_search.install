@@ -76,3 +76,16 @@ function _meck_search_view_used(string $view_id): bool {
   }
   return FALSE;
 }
+
+/**
+ * Removes the unused D10 "Site name" from Mecklenburg search settings.
+ */
+function meck_search_update_10102(): string {
+  $config = \Drupal::configFactory()->getEditable('meck_search.site_settings');
+  if ($config->get('site_name') === NULL) {
+    return 'No Site name to remove.';
+  }
+  $old = (string) $config->get('site_name');
+  $config->clear('site_name')->save();
+  return "Removed the unused Site name ($old).";
+}
