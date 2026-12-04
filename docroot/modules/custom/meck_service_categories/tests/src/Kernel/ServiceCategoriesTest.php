@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\meck_service_categories\Kernel;
 
+use Drupal\Core\Config\FileStorage;
 use Drupal\Core\Form\FormState;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\node\Entity\NodeType;
+use Drupal\taxonomy\Entity\Vocabulary;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\meck_service_categories\Form\ServiceCategoriesForm;
 use Drupal\meck_service_categories\CategoryLists;
@@ -48,6 +50,13 @@ class ServiceCategoriesTest extends KernelTestBase {
     $this->installEntitySchema('user');
     $this->installEntitySchema('taxonomy_term');
     $this->installConfig(['meck_service_categories']);
+    // 1.0.2: the module no longer creates Meck Department (the sites use the
+    // Department vocabulary). The shared Departments list still works when a
+    // site has it, so these tests add it from a fixture.
+    $this->assertNull(Vocabulary::load('meck_department'));
+    $fixture = new FileStorage(dirname(__DIR__, 2) . '/fixtures/meck_department');
+    Vocabulary::create($fixture->read('taxonomy.vocabulary.meck_department'))->save();
+    FieldConfig::create($fixture->read('field.field.taxonomy_term.meck_department.field_meck_key'))->save();
   }
 
   /**
