@@ -16,3 +16,10 @@ meck_search.listing_settings:
   description: 'Mecklenburg search listing settings'
   parent: meck_search.search
   weight: 99
+# Also under Configuration > Meck Components, with the other Meck pages.
+meck_search.meck_components:
+  title: 'Mecklenburg search'
+  parent: meck_keys.admin_meck_components
+  description: 'Search for this site: indexing, and which county sites each shared listing (news, events, facilities, services, search) shows.'
+  route_name: meck_search.search
+  weight: 30
