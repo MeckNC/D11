@@ -113,3 +113,15 @@ function meck_ordinance_update_10113(): string {
   }
   return (string) t('MeckNC Colors was already enabled.');
 }
+
+/**
+ * The Ordinance content type is named "Meck Ordinance" (machine name stays).
+ */
+function meck_ordinance_update_10114(): string {
+  $type = \Drupal\node\Entity\NodeType::load('ordinance');
+  if (!$type || $type->label() === 'Meck Ordinance') {
+    return 'Nothing to rename.';
+  }
+  $type->set('name', 'Meck Ordinance')->save();
+  return 'Ordinance content type renamed "Meck Ordinance".';
+}

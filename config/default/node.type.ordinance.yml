@@ -4,7 +4,7 @@ status: true
 dependencies: {  }
 _core:
   default_config_hash: 8SiJC011mGvwOz0NRacsRH9RZg_8l5g7gyHe7F71eI4
-name: Ordinance
+name: 'Meck Ordinance'
 type: ordinance
 description: 'One County ordinance as accessible HTML: articles, sections and subsections with deep links. Only HTML-converted ordinances are published; no PDFs.'
 help: null
