@@ -40,7 +40,6 @@
     {"key": "omb", "source": "https://budget.mecknc.gov", "name": "Office of Management and Budget", "department": "Office of Management and Budget"},
     {"key": "photos", "source": "https://media.mecknc.gov", "name": "Mecklenburg County Digital Media", "department": ""},
     {"key": "pi", "source": "https://pi.mecknc.gov", "name": "Public Information Department", "department": "Public Information Department"},
-    {"key": "qol", "source": "https://qol.mecknc.gov", "name": "Prenatal to 5", "department": ""},
     {"key": "recycle", "source": "https://wipeoutwaste.mecknc.gov", "name": "Solid Waste and Recycling", "department": "Solid Waste and Recycling"},
     {"key": "spe", "source": "https://strategy.mecknc.gov", "name": "Office of Strategy & Innovation", "department": "Office of Strategy & Innovation"},
     {"key": "stormwater", "source": "https://stormwater.mecknc.gov", "name": "Storm Water Services", "department": "Storm Water Services"},
