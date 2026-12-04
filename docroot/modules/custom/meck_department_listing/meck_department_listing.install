@@ -15,3 +15,15 @@ function meck_department_listing_install($is_syncing): void {
     \Drupal\meck_department_listing\DepartmentIcon::ensureField();
   }
 }
+
+/**
+ * The Department term Image is optional (Mike, Dec. 4, 2026).
+ */
+function meck_department_listing_update_10001(): string {
+  $field = \Drupal\field\Entity\FieldConfig::loadByName('taxonomy_term', 'department', 'field_image');
+  if (!$field || !$field->isRequired()) {
+    return 'Department Image already optional (or not on this site).';
+  }
+  $field->setRequired(FALSE)->save();
+  return 'Department Image is now optional.';
+}
