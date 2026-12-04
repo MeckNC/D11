@@ -11,6 +11,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\meck_colors\Element\ColorPicker;
 use Drupal\meck_page_title_color\FieldSetup;
+use Drupal\meck_page_title_color\SiteDefaults;
 use Drupal\meck_page_title_color\Plugin\Validation\Constraint\PageTitleColor;
 
 /**
@@ -31,7 +32,7 @@ final class PageTitleColorWidget extends WidgetBase {
     $current = (string) ($items[$delta]->value ?? '');
     $uses_page_default = in_array($items->getEntity()->bundle(), FieldSetup::PAGE_DEFAULT_BUNDLES, TRUE);
     if ($uses_page_default && $current === '') {
-      $current = FieldSetup::PAGE_DEFAULT;
+      $current = SiteDefaults::titleColor();
     }
     $description = $element['#description'];
     if ($current !== '' && !in_array($current, $refs, TRUE)) {

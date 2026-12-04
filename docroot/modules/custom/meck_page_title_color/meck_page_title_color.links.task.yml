@@ -1,0 +1,5 @@
+meck_page_title_color.defaults:
+  title: 'Meck page defaults'
+  route_name: meck_page_title_color.defaults
+  base_route: system.themes_page
+  weight: 20

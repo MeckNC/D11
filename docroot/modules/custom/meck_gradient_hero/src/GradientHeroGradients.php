@@ -24,7 +24,18 @@ final class GradientHeroGradients {
   public const DEFAULT = 'dark_blue';
 
   /**
-   * The meck_colors gradients service, or NULL.
+   * The gradient new blocks start with: the site's default (Appearance >
+   * Meck page defaults) when it is an approved gradient, else Dark Blue.
+   */
+  public static function siteDefault(): string {
+    $id = class_exists('Drupal\\meck_page_title_color\\SiteDefaults') && \Drupal::moduleHandler()->moduleExists('meck_page_title_color')
+      ? \Drupal\meck_page_title_color\SiteDefaults::heroGradient()
+      : static::DEFAULT;
+    return array_key_exists($id, static::options($id)) ? $id : static::DEFAULT;
+  }
+
+  /**
+   * The meck_colors gradients service, when there.
    */
   protected static function service(): ?object {
     return \Drupal::hasService('meck_colors.gradients') ? \Drupal::service('meck_colors.gradients') : NULL;

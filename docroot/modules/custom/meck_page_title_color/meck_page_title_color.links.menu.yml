@@ -1,0 +1,6 @@
+meck_page_title_color.defaults:
+  title: 'Meck page defaults'
+  description: 'The page title color and hero gradient new pages start with.'
+  parent: system.themes_page
+  route_name: meck_page_title_color.defaults
+  weight: 20

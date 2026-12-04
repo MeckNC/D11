@@ -53,7 +53,9 @@ class GradientHeroBlock extends BlockBase {
       'button2_label' => '',
       // 1.1.0: a meck_colors gradient id and the side the text sits on.
       // Blocks saved by 1.0.0 have neither and render as Dark Blue, left.
-      'gradient' => GradientHeroGradients::DEFAULT,
+      // 1.7.0: new blocks start with the site's default gradient
+      // (Appearance > Meck page defaults, meck_page_title_color).
+      'gradient' => GradientHeroGradients::siteDefault(),
       'gradient_side' => 'left',
     ] + parent::defaultConfiguration();
   }
