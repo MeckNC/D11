@@ -1,0 +1,13 @@
+name: 'Meck Department Listing'
+type: module
+description: 'A Layout Builder block that lists the Department taxonomy as Icon Cards (icon, name, "A division of …", link), and a Font Awesome icon field on Department terms.'
+package: 'Mecklenburg Components'
+core_version_requirement: ^10.3 || ^11
+version: '1.0.0'
+dependencies:
+  - drupal:taxonomy
+  - drupal:link
+  - meck_icon_card:meck_icon_card
+  - meck_fontawesome:meck_fontawesome
+  - meck_colors:meck_colors
+  - meck_component_base:meck_component_base
