@@ -138,4 +138,8 @@ echo implode(" ", array_unique($m));')
 if [ -n "${MECK_ADMIN_EMAIL:-}" ]; then
   bash ../scripts/meck-admin-user.sh "$MECK_ADMIN_EMAIL" "${DRUSH_OPTIONS_URI:-default}" || echo "Admin account not created; run scripts/meck-admin-user.sh."
 fi
+# Can this site index? Sets its search name; warns (never fails the
+# install) when this environment's SearchStax write token is missing.
+drush php:script ../scripts/meck-search-check.php -- --fix \
+  || echo "SEARCH WARNING: this site cannot index yet; see the SEARCH_PROBLEM line above."
 drush cache:rebuild && echo INSTALL_OK

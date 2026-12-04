@@ -137,3 +137,53 @@ function meck_search_update_10103(): string {
     ? "Search hash $old is now " . SiteScope::own() . '. Re-index to use it.'
     : 'Search hash unchanged (' . ($old ?: 'none') . ').';
 }
+
+/**
+ * Search page filters by category name, so they work across sites.
+ *
+ * Service type, Event category and Program type filtered by term ID, which
+ * every site numbers differently: on the all-sites search their labels were
+ * blank and choosing one found nothing. The index gets the term names
+ * (field_service_type_name, field_event_category_name; Program type had
+ * one), and the three filters use them, as Department does. Re-index after.
+ */
+function meck_search_update_10104(): string {
+  $out = [];
+  $index = \Drupal::entityTypeManager()->getStorage('search_api_index')->load('content');
+  $storages = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('node');
+  if ($index) {
+    $fields = \Drupal::service('search_api.fields_helper');
+    $changed = FALSE;
+    foreach ([
+      'field_service_type_name' => ['field_service_type', 'Service type name'],
+      'field_event_category_name' => ['field_event_category', 'Event category name'],
+      'field_program_type_name' => ['field_program_type', 'Program type name'],
+    ] as $id => [$ref, $label]) {
+      if ($index->getField($id) || !isset($storages[$ref]) || !$index->isValidDatasource('entity:node')) {
+        continue;
+      }
+      $field = $fields->createField($index, $id, [
+        'label' => $label,
+        'datasource_id' => 'entity:node',
+        'property_path' => "$ref:entity:name",
+        'type' => 'string',
+        'dependencies' => ['config' => ["field.storage.node.$ref"], 'module' => ['taxonomy']],
+      ]);
+      $index->addField($field);
+      $changed = TRUE;
+      $out[] = "index field $id";
+    }
+    if ($changed) {
+      $index->save();
+    }
+  }
+  $config_factory = \Drupal::configFactory();
+  foreach (['service_type' => 'field_service_type_name', 'event_category' => 'field_event_category_name', 'program_type' => 'field_program_type_name'] as $facet => $field_id) {
+    $config = $config_factory->getEditable("facets.facet.$facet");
+    if (!$config->isNew() && $config->get('field_identifier') !== $field_id && (!$index || $index->getField($field_id))) {
+      $config->set('field_identifier', $field_id)->save();
+      $out[] = "filter $facet uses $field_id";
+    }
+  }
+  return $out ? implode('; ', $out) . '. Re-index this site.' : 'Nothing to change.';
+}
