@@ -822,6 +822,7 @@ display:
           operator: or
           value:
             facility: facility
+            meck_facility: meck_facility
           group: 1
           exposed: false
           expose:

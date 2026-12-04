@@ -187,3 +187,31 @@ function meck_search_update_10104(): string {
   }
   return $out ? implode('; ', $out) . '. Re-index this site.' : 'Nothing to change.';
 }
+
+/**
+ * The Facilities listing shows Meck Facility pages too (AFM, Dec. 2026).
+ *
+ * Its content type filter only had the D10 "facility" type, so the Meck
+ * Facility pages on AFM did not show. Adds meck_facility wherever the
+ * listing filters by type.
+ */
+function meck_search_update_10105(): string {
+  $view = \Drupal::entityTypeManager()->getStorage('view')->load('facilities_listing');
+  if (!$view) {
+    return 'No Facilities listing on this site.';
+  }
+  $changed = 0;
+  $displays = $view->get('display');
+  foreach ($displays as $id => $display) {
+    $filter = $display['display_options']['filters']['type'] ?? NULL;
+    if (is_array($filter) && isset($filter['value']['facility']) && !isset($filter['value']['meck_facility'])) {
+      $displays[$id]['display_options']['filters']['type']['value']['meck_facility'] = 'meck_facility';
+      $changed++;
+    }
+  }
+  if ($changed) {
+    $view->set('display', $displays);
+    $view->save();
+  }
+  return $changed ? "Facilities listing: Meck Facility added ($changed display)." : 'Facilities listing already shows Meck Facility.';
+}
