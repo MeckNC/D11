@@ -1,0 +1,17 @@
+<?php
+
+/**
+ * @file
+ * Install functions for Meck Department Listing.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_install().
+ */
+function meck_department_listing_install($is_syncing): void {
+  if (!$is_syncing) {
+    \Drupal\meck_department_listing\DepartmentIcon::ensureField();
+  }
+}
