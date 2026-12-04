@@ -3,7 +3,7 @@ type: module
 description: 'Appearance > Meck Service Categories: the shared Departments, Categories and Audiences that services are tagged with and searched by. Edited on www; every other county site reads them from www and keeps matching terms (fixed keys, the same on every site).'
 core_version_requirement: ^10.3 || ^11
 package: 'Mecklenburg Components'
-version: '1.0.1'
+version: '1.0.2'
 configure: meck_service_categories.settings
 dependencies:
   - drupal:taxonomy
