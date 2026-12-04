@@ -13,8 +13,10 @@
  *              historic landmarks (Historic Property pages on HLC).
  *   --apply    Save. Without it, nothing is saved.
  *
- * One page per place: facilities with the same title on several sites become
- * one Meck Facility (the copy with the most details wins). Places this site
+ * One page per place: facilities at the same street address on any of the
+ * sites become one Meck Facility (the copy with the most details wins; the
+ * longest title is used). Ryan White program provider pages and pages with
+ * no address (index pages) are left out. Places this site
  * already has (same title) are skipped. Address, location, details, summary,
  * facility category (by name, when this site has it) and DAM image come
  * along. Each page gets the address /facility/<title>. Prints, for every
@@ -57,8 +59,15 @@ $clean_title = static fn(string $t): string => trim(preg_replace('/\s*-\s*new ti
 
 echo ($apply ? 'APPLY' : 'DRY RUN') . ': facilities from ' . implode(', ', $sites) . " into Meck Facility here\n";
 
-// Live facility pages, grouped by place (title).
+// Live facility pages, grouped by place (street address).
 $places = [];
+$skipped = [];
+$addr_key = static function (string $street, string $city): string {
+  $a = strtolower("$street $city");
+  $a = preg_replace('/[^a-z0-9 ]+/', ' ', $a);
+  $a = preg_replace(['/\broad\b/', '/\bdrive\b/', '/\bstreet\b/', '/\bavenue\b/', '/\bboulevard\b/', '/\bsuite\b.*$/'], ['rd', 'dr', 'st', 'ave', 'blvd', ''], $a);
+  return trim(preg_replace('/\s+/', ' ', $a));
+};
 foreach ($sites as $site) {
   $source = "https://$site.mecknc.gov";
   $url = "$source/jsonapi/node/facility?filter[status]=1&page[limit]=50";
@@ -71,10 +80,19 @@ foreach ($sites as $site) {
     }
     foreach ($r['data'] ?? [] as $item) {
       $n++;
+      $path = (string) ($item['attributes']['path']['alias'] ?? '');
+      $street = trim((string) ($item['attributes']['field_address']['address_line1'] ?? ''));
+      // Program provider profiles stay on their site (Health's Ryan White
+      // pages became draft Meck Pages there, Dec. 4, 2026); index pages
+      // with no address are replaced by the Facilities listing.
+      if (preg_match('~/ryan-white-program/~', $path) || $street === '') {
+        $skipped[] = "$site$path (" . ($street === '' ? 'no address' : 'program provider') . ')';
+        continue;
+      }
       $title = $clean_title((string) $item['attributes']['title']);
-      $key = $norm($title);
-      $places[$key]['title'] ??= $title;
-      $places[$key]['copies'][] = ['site' => $site, 'source' => $source, 'item' => $item];
+      // One page per place: the same street address is the same place.
+      $key = $addr_key($street, (string) ($item['attributes']['field_address']['locality'] ?? ''));
+      $places[$key]['copies'][] = ['site' => $site, 'source' => $source, 'item' => $item, 'title' => $title];
     }
     $url = $r['links']['next']['href'] ?? NULL;
   }
@@ -127,12 +145,28 @@ $formats = array_keys(filter_formats());
 $fmt = static fn(string $want) => in_array($want, $formats, TRUE) ? $want : 'full_html';
 $alias_of = static fn(string $title): string => '/facility/' . trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(\Drupal::service('transliteration')->transliterate($title))), '-');
 
+// Typos on the live sites (Dec. 2026).
+$fix_address = static function (?array $addr): ?array {
+  if ($addr) {
+    foreach (['address_line1', 'address_line2'] as $k) {
+      if (isset($addr[$k])) {
+        $addr[$k] = trim(str_replace(['E\\Road', ' Steet'], ['Road', ' Street'], (string) $addr[$k]));
+      }
+    }
+  }
+  return $addr;
+};
 $new = $skip = 0;
 $redirects = [];
 ksort($places);
 foreach ($places as $key => $place) {
   usort($place['copies'], static fn($x, $y) => $score($y['item']) <=> $score($x['item']));
   $best = $place['copies'][0];
+  // The longest title among the copies (the fullest name of the place).
+  $titles = array_column($place['copies'], 'title');
+  usort($titles, static fn($x, $y) => strlen($y) <=> strlen($x));
+  $place['title'] = $titles[0];
+  $key = $norm($place['title']);
   $a = $best['item']['attributes'];
   $from = implode(', ', array_unique(array_column($place['copies'], 'site')));
   $alias = $alias_of($place['title']);
@@ -158,7 +192,7 @@ foreach ($places as $key => $place) {
     'title' => $place['title'],
     'uid' => 1,
     'status' => 1,
-    'field_address' => $a['field_address'] ?? NULL,
+    'field_address' => $fix_address($a['field_address'] ?? NULL),
     'field_location' => $a['field_location'] ?? NULL,
     'field_details' => isset($a['field_details']['value']) ? ['value' => $a['field_details']['value'], 'summary' => $a['field_details']['summary'] ?? '', 'format' => $fmt((string) ($a['field_details']['format'] ?? 'full_html'))] : NULL,
     'field_summary' => isset($a['field_summary']) ? ['value' => (string) $a['field_summary'], 'format' => $fmt('filtered_html')] : NULL,
@@ -177,6 +211,10 @@ foreach ($places as $key => $place) {
 }
 
 echo ($apply ? '' : 'Would make ') . "$new new Meck Facility pages; $skip already here.\n";
+echo 'Left out: ' . count($skipped) . "\n";
+foreach ($skipped as $x) {
+  echo "  - $x\n";
+}
 echo "Old addresses and their new page (for redirects):\n";
 foreach ($redirects as $r) {
   echo "  $r\n";
