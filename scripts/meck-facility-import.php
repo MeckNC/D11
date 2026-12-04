@@ -12,6 +12,7 @@
  *              css, www, luesa). HLC is left out: its "facilities" are
  *              historic landmarks (Historic Property pages on HLC).
  *   --apply    Save. Without it, nothing is saved.
+ *   --keep-path  Keep each live page's address (importing onto the same site).
  *
  * One page per place: facilities at the same street address on any of the
  * sites become one Meck Facility (the copy with the most details wins; the
@@ -28,6 +29,9 @@ use Drupal\node\Entity\Node;
 
 $args = $extra ?? [];
 $apply = in_array('--apply', $args, TRUE);
+// --keep-path: keep the live page's address (for an import onto the same
+// site, such as recycle's own facilities).
+$keep_path = in_array('--keep-path', $args, TRUE);
 $sites = ['health', 'hub', 'dcr', 'ada', 'css', 'www', 'luesa'];
 foreach ($args as $a) {
   if (str_starts_with($a, '--sites=')) {
@@ -169,7 +173,7 @@ foreach ($places as $key => $place) {
   $key = $norm($place['title']);
   $a = $best['item']['attributes'];
   $from = implode(', ', array_unique(array_column($place['copies'], 'site')));
-  $alias = $alias_of($place['title']);
+  $alias = $keep_path && !empty($a['path']['alias']) ? (string) $a['path']['alias'] : $alias_of($place['title']);
   $has = isset($existing[$key]);
   $fixed = $fix_address($a['field_address'] ?? NULL) ?? [];
   $addr = trim(implode(' ', array_filter([$fixed['address_line1'] ?? '', $fixed['locality'] ?? ''])));
