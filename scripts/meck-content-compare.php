@@ -14,7 +14,8 @@
  * addresses to /shared/logs/content-compare/<site>.csv when it can.
  *
  * The live site is https://<site key>.mecknc.gov (www for County), from
- * meck_meo_site_key(); --source= overrides.
+ * meck_meo_site_key(), except the sites in $live_hosts below (for example
+ * countynews is news.mecknc.gov); --source= overrides.
  */
 
 $args = $extra ?? [];
@@ -26,7 +27,20 @@ foreach ($args as $a) {
 }
 $host = \Drupal::request()->getHost();
 $key = function_exists('meck_meo_site_key') ? (string) meck_meo_site_key($host) : '';
-$source = $source ?: ($key !== '' ? "https://$key.mecknc.gov" : '');
+// Sites whose live address is not <site key>.mecknc.gov (Mike, Dec. 4, 2026).
+// NULL: no live site to compare.
+$live_hosts = [
+  'countynews' => 'news', 'aq' => 'airquality', 'aud' => 'audit', 'covid19' => 'covid-19',
+  'dssmain' => 'dss', 'ele' => 'vote', 'esp2' => 'esp', 'meckeffect' => 'themeckeffect',
+  'mswcd' => 'conserve', 'omb' => 'budget', 'photos' => 'media', 'recycle' => 'wipeoutwaste',
+  'tao' => 'tax', 'template' => NULL,
+];
+if (!$source && array_key_exists($key, $live_hosts) && $live_hosts[$key] === NULL) {
+  echo "COMPARE $key: no live site (skipped).\n";
+  return;
+}
+$live = $live_hosts[$key] ?? $key;
+$source = $source ?: ($live !== '' ? "https://$live.mecknc.gov" : '');
 if ($source === '') {
   echo "COMPARE $host: no live site known; pass --source=.\n";
   exit(1);
