@@ -151,7 +151,7 @@ class MeckListingExplorerBlock extends BlockBase implements ContainerFactoryPlug
       '#type' => 'checkbox',
       '#title' => $this->t('Show the Popular list'),
       '#default_value' => (bool) $config['popular'],
-      '#description' => $this->t('The most viewed pages of this kind (for parks: Park pages) in this site\'s Google Analytics, read once a day. Uses the page type the site reports to Analytics (Meck dataLayer).'),
+      '#description' => $this->t('The most viewed pages of this content type only (for parks: Park pages, contentType meck_park from the Meck dataLayer) in this site\'s Google Analytics, read once a day. Other pages are never counted.'),
     ];
     $shown = ['visible' => [':input[name="settings[popular]"]' => ['checked' => TRUE]]];
     $form['popular_settings'] = [

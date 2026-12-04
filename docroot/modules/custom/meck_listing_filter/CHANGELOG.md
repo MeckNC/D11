@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.3 – Dec. 3, 2026
+
+- Popular list: ranked only from pages of the listing's content type (parks: contentType meck_park from the Meck dataLayer). No fallback to other pages when GA4 has no contentType dimension; the refresh reports the error and Override analytics is the way to show a list.
+
 ## 1.3.2 – Dec. 3, 2026
 
 - Historic properties: the Region filter is labeled Location (Explorer and filter page).
