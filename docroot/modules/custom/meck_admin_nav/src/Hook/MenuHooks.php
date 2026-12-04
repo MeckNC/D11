@@ -36,6 +36,11 @@ final class MenuHooks {
       'weight' => -50,
       'provider' => 'meck_admin_nav',
     ]);
+    // 1.1.0: Create lists only the Meck content types: the D10 types
+    // (Facility, Global, News, Page, Service) are left out of the menu.
+    foreach (['facility', 'global', 'news', 'page', 'service'] as $bundle) {
+      unset($links["navigation.content.node_type.$bundle"]);
+    }
     foreach (['navigation.blocks' => 10, 'navigation.files' => 20, 'navigation.media' => 30] as $id => $weight) {
       if (isset($links[$id])) {
         $links[$id]['parent'] = 'navigation.content';
