@@ -31,7 +31,7 @@ $key = function_exists('meck_meo_site_key') ? (string) meck_meo_site_key($host) 
 // NULL: no live site to compare.
 $live_hosts = [
   'countynews' => 'news', 'aq' => 'airquality', 'aud' => 'audit', 'covid19' => 'covid-19',
-  'dssmain' => 'dss', 'ele' => 'vote', 'esp2' => 'esp', 'meckeffect' => 'themeckeffect',
+  'dssmain' => 'dss', 'dss' => 'cfas', 'ele' => 'vote', 'esp2' => 'esp', 'meckeffect' => 'themeckeffect',
   'mswcd' => 'conserve', 'omb' => 'budget', 'photos' => 'media', 'recycle' => 'wipeoutwaste',
   'tao' => 'tax', 'template' => NULL,
 ];
