@@ -55,6 +55,13 @@ final class DepartmentListingBlock extends BlockBase {
       '#options' => array_combine(range(2, 6), array_map(static fn($n) => "H$n", range(2, 6))),
       '#default_value' => $c['heading_level'],
     ];
+    $form['card_level'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Card title level'),
+      '#options' => ['auto' => $this->t('Automatic: one below the heading, or H2 with no heading')] + array_combine(range(2, 6), array_map(static fn($n) => "H$n", range(2, 6))),
+      '#default_value' => $c['card_level'],
+      '#description' => $this->t('The heading level of each department name. Pick the level that fits the page outline.'),
+    ];
     $form['intro'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Introduction'),
@@ -104,6 +111,7 @@ final class DepartmentListingBlock extends BlockBase {
     $values = DepartmentCards::settings([
       'heading' => $form_state->getValue('heading'),
       'heading_level' => $form_state->getValue('heading_level'),
+      'card_level' => $form_state->getValue('card_level'),
       'intro' => $form_state->getValue('intro'),
       'columns' => $form_state->getValue('columns'),
       'sort' => $form_state->getValue('sort'),
@@ -177,6 +185,7 @@ final class DepartmentListingBlock extends BlockBase {
     unset($card);
     $data['cards'] = $cards;
     $build = IconCardRenderer::build($data, 'department-listing:' . hash('sha256', serialize($c)));
+    $build['#props']['card_level'] = 'h' . DepartmentCards::cardLevel($c);
     $build['#cache']['tags'] = Cache::mergeTags($build['#cache']['tags'] ?? [], ['taxonomy_term_list:' . DepartmentIcon::VOCABULARY]);
     return $build;
   }

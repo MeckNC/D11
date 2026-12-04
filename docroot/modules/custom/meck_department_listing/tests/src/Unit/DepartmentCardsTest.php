@@ -41,6 +41,13 @@ final class DepartmentCardsTest extends UnitTestCase {
     $this->assertSame([], DepartmentCards::cards($rows, $s));
   }
 
+  public function testCardLevel(): void {
+    $this->assertSame(2, DepartmentCards::cardLevel(DepartmentCards::settings([])));
+    $this->assertSame(3, DepartmentCards::cardLevel(DepartmentCards::settings(['heading' => 'Departments'])));
+    $this->assertSame(4, DepartmentCards::cardLevel(DepartmentCards::settings(['heading' => 'X', 'card_level' => '4'])));
+    $this->assertSame(2, DepartmentCards::cardLevel(DepartmentCards::settings(['card_level' => '9'])));
+  }
+
   public function testIconValue(): void {
     $this->assertSame(['briefcase', 'regular'], DepartmentIcon::parse('regular:briefcase'));
     $this->assertSame(['briefcase', 'solid'], DepartmentIcon::parse('briefcase'));
