@@ -55,7 +55,7 @@ $get = static function (string $url) use ($http): ?array {
   return NULL;
 };
 $norm = static fn(string $t): string => preg_replace('/\s+/', ' ', strtolower(trim(preg_replace('/\s*-\s*new title\s*$/i', '', $t))));
-$clean_title = static fn(string $t): string => trim(preg_replace('/\s*-\s*new title\s*$/i', '', preg_replace('/\s+/', ' ', $t)));
+$clean_title = static fn(string $t): string => trim(preg_replace(['/\s*-\s*new title\s*$/i', '/\bNorth west\b/'], ['', 'Northwest'], preg_replace('/\s+/', ' ', $t)));
 
 echo ($apply ? 'APPLY' : 'DRY RUN') . ': facilities from ' . implode(', ', $sites) . " into Meck Facility here\n";
 
@@ -171,7 +171,8 @@ foreach ($places as $key => $place) {
   $from = implode(', ', array_unique(array_column($place['copies'], 'site')));
   $alias = $alias_of($place['title']);
   $has = isset($existing[$key]);
-  $addr = trim(implode(' ', array_filter([$a['field_address']['address_line1'] ?? '', $a['field_address']['locality'] ?? ''])));
+  $fixed = $fix_address($a['field_address'] ?? NULL) ?? [];
+  $addr = trim(implode(' ', array_filter([$fixed['address_line1'] ?? '', $fixed['locality'] ?? ''])));
   echo sprintf("  %s %s | from %s | %s | %s\n", $has ? 'have' : 'new ', $place['title'], $from, $addr ?: 'no address', $alias);
   foreach ($place['copies'] as $c) {
     $old = (string) ($c['item']['attributes']['path']['alias'] ?? '');
