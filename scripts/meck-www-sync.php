@@ -44,6 +44,16 @@
  *               comma list (for example hl.mecknc.gov's area hubs and list
  *               pages, tagged only "Designated Historic Landmarks",
  *               "Historic Landmark" or "Charlotte").
+ *   --wayback   When a live page cannot be read (a 5xx error, such as a page
+ *               that crashes on the live site), read its layout from the
+ *               newest Wayback Machine (web.archive.org) snapshot instead.
+ *               Titles, terms and images still come from the live JSON:API.
+ *               --wayback=only reads every page from the Wayback Machine.
+ *               The report says which pages came from a snapshot, and when
+ *               it was taken.
+ *
+ * Paths named in --only are built even when they are on the built-in skip
+ * list (www's widget pages such as /weather), Dec. 2026.
  *
  * Historic properties from hl.mecknc.gov:
  *   drush php:script scripts/meck-www-sync.php -- --source=https://hl.mecknc.gov --types=facility:meck_historic_property --path-prefix=/historic-properties --skip-parents --skip-category="Designated Historic Landmarks,Historic Landmark,Charlotte"
@@ -103,6 +113,8 @@ $type_map = [];
 $prefix = '';
 $skip_parents = in_array('--skip-parents', $args, TRUE);
 $new_only = in_array('--new-only', $args, TRUE);
+// --wayback (fallback) or --wayback=only (Dec. 2026).
+$wayback = in_array('--wayback', $args, TRUE) ? 'fallback' : (in_array('--wayback=only', $args, TRUE) ? 'only' : '');
 $from_title = in_array('--path-from-title', $args, TRUE);
 $with_home = in_array('--with-home', $args, TRUE);
 $skip_terms = [];
@@ -230,6 +242,33 @@ $get = static function (string $url, int $tries = 4) use ($http): string {
       fwrite(STDERR, "  ($url: " . ($status ?: 'no answer') . ", retrying in {$wait}s)\n");
       sleep($wait);
     }
+  }
+};
+// The rendered live page, or with --wayback its newest Wayback Machine
+// snapshot (the original HTML, "id_"), when the live page fails or always.
+$read_page = static function (string $live_path) use ($get, $wayback): string {
+  $snapshot = static function () use ($get, $live_path): string {
+    $url = WWW . $live_path;
+    $found = json_decode($get('https://archive.org/wayback/available?url=' . rawurlencode(preg_replace('#^https?://#', '', $url))), TRUE);
+    $ts = (string) ($found['archived_snapshots']['closest']['timestamp'] ?? '');
+    if (!preg_match('/^\d{14}$/', $ts) || ($found['archived_snapshots']['closest']['status'] ?? '') !== '200') {
+      throw new \RuntimeException("no Wayback Machine snapshot of $url");
+    }
+    echo "  ($live_path read from the Wayback Machine, snapshot of " . substr($ts, 0, 4) . '-' . substr($ts, 4, 2) . '-' . substr($ts, 6, 2) . ")\n";
+    return $get("https://web.archive.org/web/{$ts}id_/$url");
+  };
+  if ($wayback === 'only') {
+    return $snapshot();
+  }
+  try {
+    return $get(WWW . $live_path);
+  }
+  catch (\GuzzleHttp\Exception\TransferException $e) {
+    $status = $e instanceof \GuzzleHttp\Exception\RequestException && $e->getResponse() ? $e->getResponse()->getStatusCode() : 0;
+    if ($wayback === '' || ($status && $status < 500)) {
+      throw $e;
+    }
+    return $snapshot();
   }
 };
 // A JSON:API list URL with page[offset] and page[limit] set.
@@ -1516,7 +1555,8 @@ foreach ($types as $live => $bundle) {
   foreach ($res['data'] as $d) {
     $a = $d['attributes'];
     $path = $a['path']['alias'] ?? NULL;
-    if (!$path || in_array(strtolower($path), array_map('strtolower', $skip_paths), TRUE) || in_array($a['title'], $skip_titles, TRUE) || empty($a['status'])) {
+    $named = $only && in_array(strtolower($path), array_map('strtolower', $only), TRUE);
+    if (!$path || (!$named && in_array(strtolower($path), array_map('strtolower', $skip_paths), TRUE)) || in_array($a['title'], $skip_titles, TRUE) || empty($a['status'])) {
       continue;
     }
     if ($only && !in_array(strtolower($path), array_map('strtolower', $only), TRUE)) {
@@ -1670,7 +1710,7 @@ foreach ($items as $item) {
   $live_path = $item['path'];
   $path = $map_path($live_path);
   try {
-    $html = $get(WWW . $live_path);
+    $html = $read_page($live_path);
     [$sections, $title_color, $notes] = $parse($html, $local, $item['title']);
   }
   catch (\Throwable $e) {
