@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0 – Dec. 5, 2026
+
+- Meck News gets the Page title color field like pages (update 10004): the
+  news banner starts with the site's default title color (Appearance › Meck
+  page defaults) and editors can pick another per story.
+
 ## 1.4.0 – Dec. 3, 2026
 
 - Historic property pages get the Page title color field (update 10002), like pages: Light Orange Darker unless the editor picks another color, plus Hide page title.

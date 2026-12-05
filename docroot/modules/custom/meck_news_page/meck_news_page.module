@@ -1,0 +1,23 @@
+<?php
+
+/**
+ * @file
+ * Meck News page: new news and events start with the site's department.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\meck_news_page\FieldSetup;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_ENTITY_TYPE_create() for node.
+ */
+function meck_news_page_node_create(EntityInterface $node): void {
+  if ($node instanceof NodeInterface && in_array($node->bundle(), FieldSetup::DEPARTMENT_BUNDLES, TRUE)
+    && $node->hasField(FieldSetup::DEPARTMENT) && $node->get(FieldSetup::DEPARTMENT)->isEmpty()
+    && ($tid = FieldSetup::siteDepartment())) {
+    $node->set(FieldSetup::DEPARTMENT, $tid);
+  }
+}
