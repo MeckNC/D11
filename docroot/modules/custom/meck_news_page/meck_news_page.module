@@ -21,3 +21,20 @@ function meck_news_page_node_create(EntityInterface $node): void {
     $node->set(FieldSetup::DEPARTMENT, $tid);
   }
 }
+
+/**
+ * Implements hook_ENTITY_TYPE_presave() for node.
+ *
+ * 1.2.0 (Mike, Dec. 5): a program always brings its department: tagging a
+ * story or event with Storm Water Services also tags it LUESA.
+ */
+function meck_news_page_node_presave(EntityInterface $node): void {
+  if (!$node instanceof NodeInterface || !in_array($node->bundle(), FieldSetup::DEPARTMENT_BUNDLES, TRUE) || !$node->hasField(FieldSetup::DEPARTMENT)) {
+    return;
+  }
+  $ids = array_map('intval', array_column($node->get(FieldSetup::DEPARTMENT)->getValue(), 'target_id'));
+  $all = FieldSetup::withParents($ids);
+  if ($all !== $ids) {
+    $node->set(FieldSetup::DEPARTMENT, array_map(static fn(int $id): array => ['target_id' => $id], $all));
+  }
+}

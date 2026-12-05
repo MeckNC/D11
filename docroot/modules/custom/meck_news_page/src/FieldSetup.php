@@ -108,6 +108,30 @@ final class FieldSetup {
   }
 
   /**
+   * Term IDs plus every parent of each, in order, without repeats.
+   *
+   * @param int[] $ids
+   *
+   * @return int[]
+   */
+  public static function withParents(array $ids): array {
+    $out = [];
+    $storage = \Drupal::entityTypeManager()->getStorage('taxonomy_term');
+    foreach ($ids as $id) {
+      if (!$id || in_array($id, $out, TRUE)) {
+        continue;
+      }
+      $out[] = $id;
+      foreach ($storage->loadAllParents($id) as $pid => $parent) {
+        if ((int) $pid !== $id && !in_array((int) $pid, $out, TRUE)) {
+          $out[] = (int) $pid;
+        }
+      }
+    }
+    return $out;
+  }
+
+  /**
    * Puts a field on the default form display.
    */
   protected static function form(string $bundle, string $name, string $widget, array $settings, int $weight): void {
