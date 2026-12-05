@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 – Dec. 5, 2026
+
+- **Departments** (`field_departments`, several per item) replaces the single
+  Department on Meck News and Meck Event: a story or event can belong to
+  more than one department or program. Update 10101 moves the values over
+  and removes `field_department` from news and events (Meck Service keeps
+  its own).
+- Meck Event: **Event category** allows several categories per event, like
+  News category on news (already several).
+
 ## 1.0.0 – Dec. 5, 2026
 
 - **Department** on Meck News and Meck Event (`field_department`, the main

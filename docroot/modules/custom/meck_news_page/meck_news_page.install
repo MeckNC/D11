@@ -16,3 +16,13 @@ function meck_news_page_install(): void {
   FieldSetup::ensure();
   FieldSetup::backfill();
 }
+
+/**
+ * Departments (several per item) replaces the single Department on news and
+ * events; values move over.
+ */
+function meck_news_page_update_10101(): string {
+  $report = FieldSetup::ensure();
+  $moved = FieldSetup::moveSingle();
+  return $report . ' ' . $moved . ' items moved to Departments.';
+}
