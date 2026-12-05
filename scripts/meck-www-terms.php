@@ -11,6 +11,11 @@
  *
  * Options:
  *   --dry-run  Print what would change; save nothing.
+ *   --source=  Read the terms from this site instead of www.mecknc.gov, for
+ *              example County Stage
+ *              (https://county-mecklenburgmeostage.prod.acquia-sites.com),
+ *              whose Department list has the programs as sub-items
+ *              (Dec. 2026).
  *   --vocab=   Only these vocabularies (comma list). Default: age_group,
  *              program_type, service_type, department.
  *
@@ -40,7 +45,13 @@ foreach ($args as $a) {
   }
 }
 
-const WWW_TERMS = 'https://www.mecknc.gov';
+$source = 'https://www.mecknc.gov';
+foreach ($args as $arg) {
+  if (str_starts_with((string) $arg, '--source=') && preg_match('#^https://[a-z0-9.-]+$#i', rtrim(substr((string) $arg, 9), '/'))) {
+    $source = rtrim(substr((string) $arg, 9), '/');
+  }
+}
+define('WWW_TERMS', $source);
 
 $etm = \Drupal::entityTypeManager();
 $storage = $etm->getStorage('taxonomy_term');
