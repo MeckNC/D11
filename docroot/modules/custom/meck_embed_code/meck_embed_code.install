@@ -1,0 +1,36 @@
+<?php
+
+/**
+ * @file
+ * Install hooks for Meck Embed code.
+ */
+
+declare(strict_types=1);
+
+use Drupal\meck_embed_code\Plugin\Block\EmbedCodeBlock;
+use Drupal\meck_embed_code\ScriptMover;
+use Drupal\user\Entity\Role;
+
+/**
+ * Implements hook_install().
+ *
+ * Developers and Webmasters get the permission (Administrators have every
+ * permission); scripts saved in Meck Text blocks move into Embed code.
+ */
+function meck_embed_code_install(): void {
+  foreach (['developer', 'webmaster'] as $rid) {
+    if ($role = Role::load($rid)) {
+      $role->grantPermission(EmbedCodeBlock::PERMISSION)->save();
+    }
+  }
+  $r = ScriptMover::all();
+  \Drupal::logger('meck_embed_code')->notice('Moved @b script blocks into Embed code on @n pages and @d in content type layouts.', ['@b' => $r['blocks'], '@n' => $r['nodes'], '@d' => $r['defaults']]);
+}
+
+/**
+ * Moves any scripts saved in Meck Text blocks since install into Embed code.
+ */
+function meck_embed_code_update_10001(): string {
+  $r = ScriptMover::all();
+  return sprintf('Moved %d script blocks into Embed code on %d pages (%d in content type layouts).', $r['blocks'], $r['nodes'], $r['defaults']);
+}

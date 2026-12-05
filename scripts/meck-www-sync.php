@@ -1025,7 +1025,11 @@ $parse = static function (string $html, array $local, string $page_title = '') u
       }
       if ($embeds) {
         $flush();
-        $out[] = $meckText('<div class="meck-embed">' . implode('', $embeds) . '</div>', 'County form', $region);
+        // Dec. 2026: in an Embed code block when there is one (CKEditor would
+        // drop the script from a Meck Text block on its next save).
+        $out[] = \Drupal::service('plugin.manager.block')->hasDefinition('meck_embed_code')
+          ? $component('meck_embed_code', 'County form', ['code' => '<div class="meck-embed">' . implode('', $embeds) . '</div>', 'note' => 'County form embed copied from the live page.'], $region)
+          : $meckText('<div class="meck-embed">' . implode('', $embeds) . '</div>', 'County form', $region);
         continue;
       }
       // A block with a script but real content keeps its content (the script
