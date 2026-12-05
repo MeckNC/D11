@@ -1,0 +1,9 @@
+name: 'Meck Embed code'
+type: module
+description: 'A Layout Builder component for embed code (scripts, widgets, forms) kept exactly as pasted. Only roles with "Add and edit embed code" can place or change it. Moves scripts saved in Meck Text blocks into it.'
+package: 'Mecklenburg Components'
+core_version_requirement: ^10.3 || ^11
+version: '1.0.0'
+dependencies:
+  - drupal:block
+  - drupal:layout_builder

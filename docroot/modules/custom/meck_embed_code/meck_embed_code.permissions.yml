@@ -1,0 +1,4 @@
+administer meck embed code:
+  title: 'Add and edit embed code'
+  description: 'Place and change Embed code components. The code runs on the page for every visitor: give this only to trusted roles.'
+  restrict access: true

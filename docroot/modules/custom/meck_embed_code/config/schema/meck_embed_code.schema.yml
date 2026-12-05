@@ -1,0 +1,10 @@
+block.settings.meck_embed_code:
+  type: block_settings
+  label: 'Embed code block'
+  mapping:
+    code:
+      type: string
+      label: 'Embed code'
+    note:
+      type: string
+      label: 'Where the code came from'
