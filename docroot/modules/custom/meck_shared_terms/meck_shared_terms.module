@@ -1,0 +1,79 @@
+<?php
+
+/**
+ * @file
+ * Meck Shared Terms: County's vocabularies, followed by every site.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\Url;
+use Drupal\meck_shared_terms\SharedTerms;
+
+/**
+ * Implements hook_cron().
+ */
+function meck_shared_terms_cron(): void {
+  \Drupal::service('meck_shared_terms.sync')->refreshIfStale();
+}
+
+/**
+ * TRUE on a site that follows County (its shared lists are read-only).
+ */
+function meck_shared_terms_follows(): bool {
+  return !\Drupal::service('meck_shared_terms.sync')->isSource();
+}
+
+/**
+ * Implements hook_entity_create_access().
+ *
+ * New shared terms are made on County only.
+ */
+function meck_shared_terms_entity_create_access(AccountInterface $account, array $context, ?string $entity_bundle): AccessResult {
+  if (($context['entity_type_id'] ?? '') === 'taxonomy_term' && in_array($entity_bundle, SharedTerms::VOCABULARIES, TRUE) && meck_shared_terms_follows()) {
+    return AccessResult::forbidden('Shared terms are made on County.')->addCacheTags(['config:meck_fontawesome.settings']);
+  }
+  return AccessResult::neutral();
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_access() for taxonomy_term.
+ *
+ * Shared terms are changed on County only (County's copy comes back here).
+ */
+function meck_shared_terms_taxonomy_term_access(EntityInterface $term, string $operation, AccountInterface $account): AccessResult {
+  if (in_array($operation, ['update', 'delete'], TRUE) && in_array($term->bundle(), SharedTerms::VOCABULARIES, TRUE) && meck_shared_terms_follows()) {
+    return AccessResult::forbidden('Shared terms are changed on County.')->addCacheTags(['config:meck_fontawesome.settings']);
+  }
+  return AccessResult::neutral();
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for taxonomy_overview_terms.
+ */
+function meck_shared_terms_form_taxonomy_overview_terms_alter(array &$form): void {
+  $vocabulary = $form['#taxonomy_vocabulary'] ?? NULL;
+  if (!$vocabulary || !in_array($vocabulary->id(), SharedTerms::VOCABULARIES, TRUE) || !meck_shared_terms_follows()) {
+    return;
+  }
+  $sync = \Drupal::service('meck_shared_terms.sync');
+  $form['meck_shared_terms'] = [
+    '#type' => 'container',
+    '#weight' => -100,
+    '#attributes' => ['class' => ['messages', 'messages--status']],
+    'text' => [
+      '#markup' => t('This list is managed on County (@host) and follows it automatically. Add or change terms there. <a href=":status">Shared terms status</a>', [
+        '@host' => $sync->sourceHost(),
+        ':status' => Url::fromRoute('meck_shared_terms.status')->toString(),
+      ]),
+    ],
+  ];
+  // No reordering or saving here: County's order comes back.
+  $form['actions']['#access'] = FALSE;
+  if (isset($form['terms']) && is_array($form['terms'])) {
+    $form['terms']['#tabledrag'] = [];
+  }
+}

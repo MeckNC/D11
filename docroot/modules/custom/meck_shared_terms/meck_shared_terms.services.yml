@@ -1,0 +1,11 @@
+services:
+  meck_shared_terms.sync:
+    class: Drupal\meck_shared_terms\SharedTerms
+    arguments:
+      - '@meck_fontawesome.allowed'
+      - '@entity_type.manager'
+      - '@state'
+      - '@http_client'
+      - '@datetime.time'
+      - '@config.factory'
+      - '@logger.factory'

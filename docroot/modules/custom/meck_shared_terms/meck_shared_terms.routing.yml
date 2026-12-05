@@ -1,0 +1,19 @@
+# Public, anonymous, read-only feed of County's shared terms (names, IDs,
+# order: what the site already shows). Other county sites read it.
+meck_shared_terms.feed:
+  path: '/meck-shared-terms.json'
+  defaults:
+    _controller: '\Drupal\meck_shared_terms\Controller\FeedController::feed'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+# Configuration > Meck Components > Shared terms: status and "Load now".
+meck_shared_terms.status:
+  path: '/admin/config/meck-components/shared-terms'
+  defaults:
+    _form: '\Drupal\meck_shared_terms\Form\StatusForm'
+    _title: 'Shared terms'
+  requirements:
+    _permission: 'administer taxonomy'
+  options:
+    _admin_route: TRUE

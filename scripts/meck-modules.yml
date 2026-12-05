@@ -30,6 +30,7 @@ groups:
       - meck_admin_nav
       - acquia_optimize
       - meck_optimize
+      - meck_shared_terms
       - meck_embed_code
       - meck_news_page
       - meck_event_page

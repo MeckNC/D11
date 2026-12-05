@@ -4,8 +4,9 @@
 # It pushes a branch or tag of this repository (default main) to the branch
 # Stage runs in MEO's Git (MEO_STAGE_BRANCH, default stage-deploy; plus a
 # dated tag), which Acquia deploys by itself, waits until Stage runs it, then
-# runs only "drush updb", "drush cr" and "drush
-# meck-global:sync" (shared blocks and redirects from www) on every Stage
+# runs only "drush updb", "drush cr", "drush meck-global:sync" (shared
+# blocks and redirects from www) and "drush meck-shared-terms:sync" (shared
+# terms from County) on every Stage
 # site (every domain on the environment), five at a time. With "Turn on
 # modules" ticked it also runs "drush en" on each site with that site's list
 # from scripts/meck-modules.yml (before the cache clear and the sync); it
@@ -348,6 +349,10 @@ jobs:
               # answering, keeps what it had.
               stage_drush --uri="$uri" meck-global:sync \
                 || echo "global content sync skipped: $uri"
+              # Shared terms (Department, Service type, Program type, Age
+              # group) from County. Never fails the deploy; cron catches up.
+              stage_drush --uri="$uri" meck-shared-terms:sync \
+                || echo "shared terms sync skipped: $uri"
               # Can the site index? Sets its search name; a missing write
               # token or a wrong name is listed in the summary, never fails.
               stage_drush --uri="$uri" php:script scripts/meck-search-check.php -- --fix \
