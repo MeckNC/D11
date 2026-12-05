@@ -65,7 +65,14 @@ final class ScriptMover {
     $out = ['nodes' => 0, 'blocks' => 0, 'defaults' => 0];
     $db = \Drupal::database();
     if ($db->schema()->tableExists('node__layout_builder__layout')) {
-      $ids = $db->query("SELECT DISTINCT entity_id FROM {node__layout_builder__layout} WHERE layout_builder__layout_section LIKE '%<script%' OR layout_builder__layout_section LIKE '%&lt;script%'")->fetchCol();
+      $ids = $db->select('node__layout_builder__layout', 'l')
+        ->fields('l', ['entity_id'])
+        ->condition($db->condition('OR')
+          ->condition('layout_builder__layout_section', '%<script%', 'LIKE')
+          ->condition('layout_builder__layout_section', '%&lt;script%', 'LIKE'))
+        ->distinct()
+        ->execute()
+        ->fetchCol();
       $storage = \Drupal::entityTypeManager()->getStorage('node');
       foreach (array_chunk($ids, 25) as $chunk) {
         foreach ($storage->loadMultiple($chunk) as $node) {
