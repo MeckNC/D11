@@ -28,6 +28,13 @@ use Drupal\Core\Site\Settings;
  * A value set there wins over the site database, so every site, including
  * a new install, has it without anyone entering it on the page.
  *
+ * 1.3.0 (Dec. 2026): the parent site (the Meck regions parent, County)
+ * edits the environment's values for every site. Its saves go to a shared
+ * file beside secrets.settings.php ($settings['meck_keys_platform_file'],
+ * /mnt/files/<group>.<env>/meck-keys.platform.json), which every site in the
+ * environment reads and which wins over secrets.settings.php. Every other
+ * site's page is read-only.
+ *
  * This class never logs, prints or puts a value in an exception message.
  */
 class KeyStore {
@@ -58,6 +65,18 @@ class KeyStore {
    * @var array<string, array<string, mixed>>|null
    */
   protected ?array $definitions = NULL;
+
+  /**
+   * The shared file's values (static cache for one request).
+   *
+   * @var array<string, string>|null
+   */
+  protected ?array $platform = NULL;
+
+  /**
+   * The file $platform was read from.
+   */
+  protected string $platformRead = '';
 
   public function __construct(
     protected KeyValueFactoryInterface $keyValueFactory,
@@ -102,10 +121,115 @@ class KeyStore {
    */
   public function environmentValue(string $id): ?string {
     self::checkId($id);
+    $platform = $this->platformValues()[$id] ?? NULL;
+    if (is_string($platform) && trim($platform) !== '') {
+      return trim($platform);
+    }
     $values = Settings::get(self::SETTINGS_KEY, []);
     $value = is_array($values) ? ($values[$id] ?? NULL) : NULL;
     $value = is_string($value) ? trim($value) : '';
     return $value !== '' ? $value : NULL;
+  }
+
+  /**
+   * The shared platform file's path, or '' when the environment has none.
+   */
+  public static function platformFile(): string {
+    return (string) Settings::get('meck_keys_platform_file', '');
+  }
+
+  /**
+   * Values saved by the parent site for every site (the shared file).
+   *
+   * @return array<string, string>
+   */
+  public function platformValues(): array {
+    $file = static::platformFile();
+    if ($this->platform !== NULL && $this->platformRead === $file) {
+      return $this->platform;
+    }
+    $this->platformRead = $file;
+    $data = $file !== '' && is_readable($file) ? json_decode((string) file_get_contents($file), TRUE) : NULL;
+    $out = [];
+    foreach (is_array($data) ? $data : [] as $id => $value) {
+      if (is_string($id) && preg_match(self::ID_PATTERN, $id) === 1 && is_string($value) && trim($value) !== '') {
+        $out[$id] = trim($value);
+      }
+    }
+    return $this->platform = $out;
+  }
+
+  /**
+   * TRUE on the parent site, which edits values for every site.
+   *
+   * $settings['meck_keys_parent'] (TRUE or FALSE) decides when set; else
+   * the Meck regions parent site (County) is the parent.
+   */
+  public function isParent(): bool {
+    $forced = Settings::get('meck_keys_parent');
+    if (is_bool($forced)) {
+      return $forced;
+    }
+    return \Drupal::hasService('meck_regions.county_source')
+      && \Drupal::service('meck_regions.county_source')->role() === 'county';
+  }
+
+  /**
+   * TRUE when saves go to the shared file (parent site, file configured).
+   */
+  public function savesToPlatform(): bool {
+    return static::platformFile() !== '' && $this->isParent();
+  }
+
+  /**
+   * Saves (or with '' removes) one value in the shared file. Parent only.
+   *
+   * @return bool
+   *   TRUE when the file was written.
+   */
+  protected function writePlatform(string $id, string $value): bool {
+    if (!$this->savesToPlatform()) {
+      return FALSE;
+    }
+    $file = static::platformFile();
+    $handle = @fopen($file . '.lock', 'c');
+    if ($handle === FALSE || !flock($handle, LOCK_EX)) {
+      return FALSE;
+    }
+    try {
+      $this->platform = NULL;
+      $values = $this->platformValues();
+      if (trim($value) === '') {
+        unset($values[$id]);
+      }
+      else {
+        $values[$id] = trim($value);
+      }
+      ksort($values);
+      $tmp = $file . '.' . bin2hex(random_bytes(6)) . '.tmp';
+      if (@file_put_contents($tmp, json_encode($values, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n") === FALSE) {
+        return FALSE;
+      }
+      @chmod($tmp, 0640);
+      if (!@rename($tmp, $file)) {
+        @unlink($tmp);
+        return FALSE;
+      }
+      $this->platform = $values;
+      return TRUE;
+    }
+    finally {
+      flock($handle, LOCK_UN);
+      fclose($handle);
+    }
+  }
+
+  /**
+   * TRUE when the parent site saved this value for every site.
+   */
+  public function fromPlatform(string $id): bool {
+    self::checkId($id);
+    return isset($this->platformValues()[$id]);
   }
 
   /**
@@ -144,6 +268,13 @@ class KeyStore {
     if ($value === '') {
       return FALSE;
     }
+    if ($this->savesToPlatform()) {
+      if (!$this->writePlatform($id, $value)) {
+        throw new \RuntimeException(sprintf('The shared keys file could not be written for "%s".', $id));
+      }
+      $this->meta()->set($id, $this->time->getCurrentTime());
+      return TRUE;
+    }
     $this->values()->set($id, $value);
     $this->meta()->set($id, $this->time->getCurrentTime());
     return TRUE;
@@ -154,6 +285,9 @@ class KeyStore {
    */
   public function clear(string $id): void {
     self::checkId($id);
+    if ($this->savesToPlatform() && $this->fromPlatform($id)) {
+      $this->writePlatform($id, '');
+    }
     $this->values()->delete($id);
     $this->meta()->delete($id);
   }
@@ -179,6 +313,7 @@ class KeyStore {
       'set' => $this->has($id),
       'updated' => $this->updated($id),
       'environment' => $this->fromEnvironment($id),
+      'platform' => $this->fromPlatform($id),
     ];
   }
 

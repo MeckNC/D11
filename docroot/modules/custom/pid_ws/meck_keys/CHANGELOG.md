@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.3.0 – Dec. 4, 2026
+
+- **The parent site edits keys for every site.** On the Meck regions parent
+  site (County), Keys and settings is open: what is saved there goes to a
+  shared file beside secrets.settings.php
+  (`/mnt/files/<group>.<env>/meck-keys.platform.json`, set as
+  `$settings['meck_keys_platform_file']` in global.settings.php), which every
+  site in the environment reads and which wins over secrets.settings.php.
+  "Clear" there sends every site back to the secrets.settings.php value.
+- Every other site's page is read-only ("Managed on the parent site").
+- `$settings['meck_keys_parent'] = TRUE|FALSE` overrides which site is the
+  parent. Without the shared file (local, CI) the page works as before.
+- Values are never shown, logged or put in messages, as before.
+
 ## 1.2.1 – Nov. 30, 2026
 
 - Keys and settings: each key sits in its own rounded box, and "Not set."
