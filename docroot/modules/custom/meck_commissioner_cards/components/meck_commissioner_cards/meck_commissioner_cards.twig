@@ -6,6 +6,9 @@
  * Variables:
  * - id: element id.
  * - columns: 2, 3 or 4 cards per row.
+ * - style: full (default) or compact (1.2.0): a small photo, the name and
+ *   two lines of text; no party, district or button; the whole card is
+ *   the link to the bio.
  * - heading_tag: the tag of every name (h2 to h6).
  * - button_text: the visible button text ("View Biography").
  * - icons: arrow and pin icon markup (decorative).
@@ -22,6 +25,27 @@
  * Photos are decorative (alt="") because the name is right next to them.
  */
 #}
+{% macro compact(card, heading_tag) %}
+  <article class="meck-cc__card meck-cc__card--compact{{ card.photo ? ' meck-cc__card--photo' }}{{ card.link ? ' meck-cc__card--linked' }}">
+    {% if card.photo %}
+      <div class="meck-cc__photo">
+        <img src="{{ card.photo.src }}"{% if card.photo.srcset %} srcset="{{ card.photo.srcset }}" sizes="6rem"{% endif %} alt=""{% if card.photo.width %} width="{{ card.photo.width }}"{% endif %}{% if card.photo.height %} height="{{ card.photo.height }}"{% endif %} loading="lazy" decoding="async">
+      </div>
+    {% endif %}
+    <div class="meck-cc__main">
+      <{{ heading_tag }} class="meck-cc__name">
+        {%- if card.link -%}
+          <a class="meck-cc__link" href="{{ card.link.href }}"{% if card.link.target %} target="{{ card.link.target }}"{% endif %}{% if card.link.rel %} rel="{{ card.link.rel }}"{% endif %}>{{ card.name }}{% if card.link.suffix %}<span class="visually-hidden"> {{ card.link.suffix }}</span>{% endif %}</a>
+        {%- else -%}
+          {{ card.name }}
+        {%- endif -%}
+      </{{ heading_tag }}>
+      {% if card.text %}
+        <p class="meck-cc__text">{{ card.text }}</p>
+      {% endif %}
+    </div>
+  </article>
+{% endmacro %}
 {% macro card(card, heading_tag, button_text, icons, chair) %}
   <article class="meck-cc__card{{ chair ? ' meck-cc__card--chair' }}{{ card.photo ? ' meck-cc__card--photo' }}{{ card.link ? ' meck-cc__card--linked' }} meck-cc__card--{{ card.party ? card.party.key : 'none' }}" style="--mcc-party: {{ card.party ? card.party.color : 'var(--meck-button-navy-bg, #001e62)' }}">
     {% if card.photo %}
@@ -67,16 +91,16 @@
   </article>
 {% endmacro %}
 {% import _self as cc %}
-<div id="{{ id }}" class="meck-cc meck-cc--cols-{{ columns }}">
+<div id="{{ id }}" class="meck-cc meck-cc--cols-{{ columns }}{{ style == 'compact' ? ' meck-cc--compact' }}">
   {% if chair %}
     <div class="meck-cc__chair">
-      {{ cc.card(chair, heading_tag, button_text, icons, true) }}
+      {{ style == 'compact' ? cc.compact(chair, heading_tag) : cc.card(chair, heading_tag, button_text, icons, true) }}
     </div>
   {% endif %}
   {% if cards %}
     <ul class="meck-cc__grid" role="list">
       {% for card in cards %}
-        <li class="meck-cc__item">{{ cc.card(card, heading_tag, button_text, icons, false) }}</li>
+        <li class="meck-cc__item">{{ style == 'compact' ? cc.compact(card, heading_tag) : cc.card(card, heading_tag, button_text, icons, false) }}</li>
       {% endfor %}
     </ul>
   {% endif %}
