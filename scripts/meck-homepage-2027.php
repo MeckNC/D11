@@ -161,6 +161,8 @@ $news_ref = $listing('meck_home_news', 'meck_news_listing', 'Homepage news (show
   'columns' => 2,
   'link_title' => 'View All News',
   'link_url' => 'https://news.mecknc.gov',
+  // The tab row's own "Read more news" link is the one shown (Dec. 4).
+  'show_link' => FALSE,
 ]);
 $events_ref = $listing('meck_home_events', 'meck_events_listing', 'Homepage events (shown in News and Events tabs)', [
   'display_title' => FALSE,
@@ -172,6 +174,7 @@ $events_ref = $listing('meck_home_events', 'meck_events_listing', 'Homepage even
   'display_address' => TRUE,
   'link_title' => 'View All Events',
   'link_url' => 'https://calendar.mecknc.gov/',
+  'show_link' => FALSE,
 ]);
 $tab = static fn(string $label, string $icon, string $intro, string $all, string $link, string $ref): array => [
   'label' => $label,

@@ -163,3 +163,39 @@ function meck_page_feedback_update_10104(): string {
 function meck_page_feedback_update_10105(): string {
   return ContentViewColumn::add();
 }
+
+/**
+ * Show the widget on the Meck content types (Dec. 2026).
+ *
+ * Sites kept the older types checked (Page, Service, News…), so pages built
+ * as Meck Page, Meck Service and so on had no feedback widget. Each checked
+ * older type now also checks its Meck type, when the site has it. Runs again
+ * without changes.
+ */
+function meck_page_feedback_update_10106(): string {
+  $config = \Drupal::configFactory()->getEditable('meck_page_feedback.settings');
+  $types = (array) $config->get('node_types');
+  $existing = \Drupal::entityTypeManager()->getStorage('node_type')->loadMultiple();
+  $map = [
+    'page' => 'meck_page',
+    'service' => 'meck_service',
+    'news' => 'meck_news',
+    'facility' => 'meck_facility',
+    'global' => 'meck_global',
+    'event' => 'meck_event',
+    'historic_property' => 'meck_historic_property',
+    'ordinance' => 'meck_ordinance',
+  ];
+  $added = [];
+  foreach ($map as $old => $new) {
+    if (in_array($old, $types, TRUE) && isset($existing[$new]) && !in_array($new, $types, TRUE)) {
+      $types[] = $new;
+      $added[] = $existing[$new]->label();
+    }
+  }
+  if (!$added) {
+    return (string) t('Page feedback: no Meck content types to add.');
+  }
+  $config->set('node_types', array_values($types))->save();
+  return (string) t('Page feedback now also shows on: @types.', ['@types' => implode(', ', $added)]);
+}

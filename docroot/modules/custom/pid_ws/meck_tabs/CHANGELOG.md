@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.7 – Dec. 4, 2026
+
+- The tab picker's "Blocks from Block layout" lists only blocks of the
+  site's own theme; copies of the same block in other installed themes
+  (Classy, USWDS) are no longer offered. Saved tabs are unchanged.
+- Which component types are offered is still set on www at Appearance ›
+  Meck Tabs (County limited it to listings and Meck components, Dec. 4).
+
 ## 1.3.6
 
 - A picked heading color is also written as --meck-heading-color, which the theme's Typography heading rule (meck_uswds 1.0.80) reads.
