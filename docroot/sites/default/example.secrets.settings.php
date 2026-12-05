@@ -48,3 +48,9 @@ $settings['meck_keys']['meck_search_suggest.popular_api_key'] = '';
 // $config['search_api.server.searchstax_studio_stage_server']['backend_config']['connector_config']['update_token'] = '';
 // Prod (app mecklenburgmeoprod-8118):
 // $config['search_api.server.searchstax_studio_prod_server']['backend_config']['connector_config']['update_token'] = '';
+
+// Acquia Optimize service account (meck_optimize). Normally entered once in Keys and
+// settings on County, which writes the shared platform file instead.
+$settings['meck_keys']['meck_optimize.api_key'] = '';
+$settings['meck_keys']['meck_optimize.api_url'] = '';
+$settings['meck_keys']['meck_optimize.accessibility'] = '';

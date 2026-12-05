@@ -1,0 +1,99 @@
+<?php
+
+/**
+ * @file
+ * Meck Acquia Optimize connection: shared settings from Keys and settings.
+ */
+
+declare(strict_types=1);
+
+use Drupal\acquia_optimize\Utilities;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
+use Drupal\meck_optimize\OptimizeConfigOverrides;
+
+/**
+ * Implements hook_meck_keys_info().
+ */
+function meck_optimize_meck_keys_info(): array {
+  $group = t('Acquia Optimize');
+  return [
+    'meck_optimize.api_key' => [
+      'title' => t('Acquia Optimize API key'),
+      'description' => t('The API token of the Acquia Optimize (Monsido) service account (Admin settings > API Users > See API token). Every site uses it for the editors\' Quick Scan.'),
+      'secret' => TRUE,
+      'group' => $group,
+      'weight' => 0,
+    ],
+    'meck_optimize.api_url' => [
+      'title' => t('Acquia Optimize API URL'),
+      'description' => t('The API address for your region, shown with the token, for example https://app1.monsido.com/api.'),
+      'secret' => FALSE,
+      'group' => $group,
+      'weight' => 1,
+      'validate' => 'meck_optimize_validate_url',
+    ],
+    'meck_optimize.accessibility' => [
+      'title' => t('Accessibility standard'),
+      'description' => t('What the Quick Scan checks against, for example WCAG21-AA (the default) or WCAG22-AA.'),
+      'secret' => FALSE,
+      'group' => $group,
+      'weight' => 2,
+      'validate' => 'meck_optimize_validate_accessibility',
+    ],
+  ];
+}
+
+/**
+ * Keys and settings validation: an https address.
+ */
+function meck_optimize_validate_url(string $value): ?string {
+  $value = trim($value);
+  if ($value === '') {
+    return NULL;
+  }
+  return preg_match('#^https://[a-z0-9.-]+(/\S*)?$#i', $value) ? NULL : (string) t('Enter the API address starting with https://.');
+}
+
+/**
+ * Keys and settings validation: a WCAG level Acquia Optimize knows.
+ */
+function meck_optimize_validate_accessibility(string $value): ?string {
+  $value = trim($value);
+  if ($value === '' || in_array($value, Utilities::ACCESSIBILITY_GUIDELINES, TRUE)) {
+    return NULL;
+  }
+  return (string) t('Use one of: @list.', ['@list' => implode(', ', Utilities::ACCESSIBILITY_GUIDELINES)]);
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for acquia_optimize_settings.
+ *
+ * When Keys and settings has the service account, the Acquia Optimize page
+ * only says so: what it saved would be replaced by the shared values anyway.
+ */
+function meck_optimize_form_acquia_optimize_settings_alter(array &$form, FormStateInterface $form_state): void {
+  $values = OptimizeConfigOverrides::values();
+  if (!isset($values['api_key'])) {
+    return;
+  }
+  $link = Url::fromRoute('meck_keys.settings')->toString();
+  $form['meck_optimize'] = [
+    '#type' => 'container',
+    '#weight' => -100,
+    '#attributes' => ['class' => ['messages', 'messages--status']],
+    'text' => [
+      '#markup' => t('Every site uses the Acquia Optimize service account set in <a href=":link">Keys and settings</a> (on the parent site). Change it there.', [':link' => $link]),
+    ],
+  ];
+  foreach (['api_key', 'api_url', 'accessibility'] as $name) {
+    if (isset($form[$name])) {
+      $form[$name]['#disabled'] = TRUE;
+      $form[$name]['#required'] = FALSE;
+    }
+  }
+  if (isset($form['api_key'])) {
+    $form['api_key']['#default_value'] = t('Set in Keys and settings');
+  }
+  $form['actions']['#access'] = FALSE;
+}
