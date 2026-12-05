@@ -1,0 +1,5 @@
+acquia_optimize.admin_settings:
+  title: 'Acquia Web Governance settings'
+  parent: system.admin_config_content
+  description: 'Manage Acquia Web Governance settings.'
+  route_name: acquia_optimize.admin_settings

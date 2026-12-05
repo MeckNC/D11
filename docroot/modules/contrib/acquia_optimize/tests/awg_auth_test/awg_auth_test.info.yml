@@ -1,0 +1,10 @@
+name: Acquia Web Governance Authentication test
+type: module
+package: Testing
+description: Helper for Acquia Middleware Authentication tests
+hidden: true
+
+# Information added by Drupal.org packaging script on 2025-10-01
+version: '2.0.0'
+project: 'acquia_optimize'
+datestamp: 1759319824

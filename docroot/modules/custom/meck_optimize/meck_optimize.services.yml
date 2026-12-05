@@ -1,0 +1,5 @@
+services:
+  meck_optimize.config_overrides:
+    class: Drupal\meck_optimize\OptimizeConfigOverrides
+    tags:
+      - { name: config.factory.override, priority: 5 }

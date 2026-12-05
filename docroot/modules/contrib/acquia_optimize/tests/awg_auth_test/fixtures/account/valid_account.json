@@ -1,0 +1,32 @@
+{
+    "id": 1,
+    "name": "TestApi",
+    "address": null,
+    "zipcode": null,
+    "city": null,
+    "state": null,
+    "country": "UK",
+    "vat_number": null,
+    "phone_number": null,
+    "timezone": "Europe/London",
+    "settings": {
+        "statistics": true,
+        "respect_do_not_track": false
+    },
+    "plan_type": "paying",
+    "reseller": {
+        "id": 1,
+        "name": "TestReseller"
+    },
+    "html_pages_count": 100,
+    "documents_count": 0,
+    "vertical": "technology",
+    "eula": {
+        "accepted": false,
+        "accept_version": null,
+        "category": null,
+        "required": false,
+        "user_email": null,
+        "decision_time": null
+    }
+}

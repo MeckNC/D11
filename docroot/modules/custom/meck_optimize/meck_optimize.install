@@ -1,0 +1,43 @@
+<?php
+
+/**
+ * @file
+ * Install hooks for Meck Acquia Optimize connection.
+ */
+
+declare(strict_types=1);
+
+use Drupal\user\Entity\Role;
+
+/**
+ * Roles that get the Quick Scan (Administrators have every permission).
+ */
+const MECK_OPTIMIZE_SCAN_ROLES = [
+  'developer',
+  'webmaster',
+  'content_admin',
+  'content_contributor',
+  'pages_contributor',
+  'department_services_contributor',
+  'facilities_contributor',
+  'public_information_officer',
+  'budget_editor',
+];
+
+/**
+ * Implements hook_install().
+ *
+ * Editors can run the Quick Scan; Developers can also open the module's
+ * settings page (which shows the shared settings when they are set).
+ */
+function meck_optimize_install(): void {
+  foreach (MECK_OPTIMIZE_SCAN_ROLES as $rid) {
+    if ($role = Role::load($rid)) {
+      $role->grantPermission('scan acquia optimize');
+      if ($rid === 'developer') {
+        $role->grantPermission('administer acquia optimize');
+      }
+      $role->save();
+    }
+  }
+}

@@ -1,0 +1,18 @@
+services:
+  _defaults:
+    autowire: true
+  acquia_optimize.utilities:
+    class: Drupal\acquia_optimize\Utilities
+    arguments:
+      - '@config.factory'
+      - '@module_handler'
+      - '@current_user'
+  logger.channel.acquia_optimize:
+    parent: logger.channel_base
+    arguments: [ 'acquia_optimize' ]
+  acquia_optimize.api_client_factory:
+    class: Drupal\acquia_optimize\ApiClientFactory
+    arguments: [ '@http_client', '@library.discovery', '@config.factory', '@logger.channel.acquia_optimize']
+  acquia_optimize.api_client:
+    class: Drupal\acquia_optimize\ApiClient
+    factory: [ '@acquia_optimize.api_client_factory', 'create' ]

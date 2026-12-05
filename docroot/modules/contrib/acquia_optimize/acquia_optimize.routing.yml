@@ -1,0 +1,73 @@
+acquia_optimize.admin_settings:
+  path: '/admin/config/content/acquia-optimize'
+  defaults:
+    _title: 'Acquia Web Governance'
+    _form: '\Drupal\acquia_optimize\Form\SettingsForm'
+  requirements:
+    _permission: 'administer acquia optimize'
+acquia_optimize.api_admin_settings_get:
+  path: '/acquia-optimize/api/settings'
+  defaults:
+    _controller: 'Drupal\acquia_optimize\Controller\AcquiaOptimizeController::getSettings'
+  requirements:
+    _permission: 'scan acquia optimize'
+  methods: [GET]
+  options:
+    _auth: ['cookie']
+
+acquia_optimize.api_admin_settings_update:
+  path: '/acquia-optimize/api/settings'
+  defaults:
+    _controller: 'Drupal\acquia_optimize\Controller\AcquiaOptimizeController::updateSettings'
+  requirements:
+    _permission: 'administer acquia optimize'
+  methods: [POST]
+  options:
+    _auth: ['cookie']
+
+acquia_optimize.api.create_quick_scan:
+  path: '/acquia-optimize/api/quick-scan'
+  defaults:
+    _controller: 'Drupal\acquia_optimize\Controller\AcquiaOptimizeController::createQuickScan'
+  requirements:
+    _permission: 'scan acquia optimize'
+  methods: [POST]
+  options:
+    _auth: ['cookie']
+acquia_optimize.api.get_quick_scan:
+  path: '/acquia-optimize/api/quick-scan/{scan_id}'
+  defaults:
+    _controller: 'Drupal\acquia_optimize\Controller\AcquiaOptimizeController::getQuickScan'
+  requirements:
+    _permission: 'scan acquia optimize'
+  methods: [GET]
+  options:
+    _auth: ['cookie']
+acquia_optimize.api.content_quick_scan:
+  path: '/acquia-optimize/api/content-quick-scan/{scan_id}'
+  defaults:
+    _controller: 'Drupal\acquia_optimize\Controller\ContentQuickScanController::getContentQuickScan'
+  requirements:
+    _permission: 'scan acquia optimize'
+  methods: [GET]
+acquia_optimize.api_validate_connection:
+  path: '/acquia-optimize/api/validate-connection'
+  defaults:
+    _controller: 'Drupal\acquia_optimize\Controller\AcquiaOptimizeController::validateConnection'
+  requirements:
+    _permission: 'administer acquia optimize'
+  methods: [POST]
+  options:
+    _auth: ['cookie']
+
+acquia_optimize.node_preview:
+  path: '/acquia-optimize/{node_preview}/preview'
+  defaults:
+    _controller: '\Drupal\acquia_optimize\Controller\AcquiaOptimizePreviewController::view'
+  requirements:
+    _permission: 'scan acquia optimize'
+  options:
+    parameters:
+      node_preview:
+        type: 'node_preview'
+    no_cache: TRUE

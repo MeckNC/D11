@@ -1,0 +1,10 @@
+{
+    "name": "drupal/acquia_optimize",
+    "description": "Acquia Web Governance",
+    "type": "drupal-module",
+    "license": "GPL-2.0-or-later",
+    "require": {},
+     "conflict": {
+        "drupal/experience_builder": "*"
+    }
+}

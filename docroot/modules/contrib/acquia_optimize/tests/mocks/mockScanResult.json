@@ -1,0 +1,940 @@
+{
+    "title": "test | Capital Economics",
+    "contents": {
+        "original":"itdoesntmatterwhatisherebecauseitsnotused",
+        "article": ""
+    },
+    "data": {
+        "headers": [
+            {
+                "text": "test",
+                "type": "h2"
+            },
+            {
+                "text": "",
+                "type": "h1"
+            },
+            {
+                "text": "",
+                "type": "h1"
+            }
+        ],
+        "metas": [
+            {
+                "content": "utf-8",
+                "name": "charset"
+            },
+            {
+                "content": "Drupal 10 (https://www.drupal.org)",
+                "name": "Generator"
+            },
+            {
+                "content": "width",
+                "name": "MobileOptimized"
+            },
+            {
+                "content": "true",
+                "name": "HandheldFriendly"
+            },
+            {
+                "content": "width=device-width, initial-scale=1.0",
+                "name": "viewport"
+            }
+        ],
+        "alternate": []
+    },
+    "texts": {
+        "original": [
+            {
+                "locale": "en",
+                "text": "test | Capital Economics\nSkip to main content\ntest\nModeration state\nDraft\nChange to\nPublished\nLog message",
+                "default_locale": true
+            }
+        ]
+    },
+    "readability": null,
+    "readability_level": "na",
+    "readability_reason": "other",
+    "links": [
+        {
+            "orig_url": "/core/misc/touchevents-test.js?v=10.3.10",
+            "text": "",
+            "title_alt": "",
+            "rel": "",
+            "type": "SCRIPT"
+        },
+        {
+            "orig_url": "/core/assets/vendor/jquery/jquery.min.js?v=3.7.1",
+            "text": "",
+            "title_alt": "",
+            "rel": "",
+            "type": "SCRIPT"
+        },
+        {
+            "orig_url": "/core/assets/vendor/once/once.min.js?v=1.0.1",
+            "text": "",
+            "title_alt": "",
+            "rel": "",
+            "type": "SCRIPT"
+        },
+        {
+            "orig_url": "/core/misc/drupalSettingsLoader.js?v=10.3.10",
+            "text": "",
+            "title_alt": "",
+            "rel": "",
+            "type": "SCRIPT"
+        },
+        {
+            "orig_url": "/core/misc/drupal.js?v=10.3.10",
+            "text": "",
+            "title_alt": "",
+            "rel": "",
+            "type": "SCRIPT"
+        },
+        {
+            "orig_url": "/core/misc/drupal.init.js?v=10.3.10",
+            "text": "",
+            "title_alt": "",
+            "rel": "",
+            "type": "SCRIPT"
+        },
+        {
+            "orig_url": "/core/assets/vendor/tabbable/index.umd.min.js?v=6.2.0",
+            "text": "",
+            "title_alt": "",
+            "rel": "",
+            "type": "SCRIPT"
+        },
+        {
+            "orig_url": "/core/misc/active-link.js?v=10.3.10",
+            "text": "",
+            "title_alt": "",
+            "rel": "",
+            "type": "SCRIPT"
+        },
+        {
+            "orig_url": "/core/misc/progress.js?v=10.3.10",
+            "text": "",
+            "title_alt": "",
+            "rel": "",
+            "type": "SCRIPT"
+        },
+        {
+            "orig_url": "/core/assets/vendor/loadjs/loadjs.min.js?v=4.3.0",
+            "text": "",
+            "title_alt": "",
+            "rel": "",
+            "type": "SCRIPT"
+        },
+        {
+            "orig_url": "/core/misc/debounce.js?v=10.3.10",
+            "text": "",
+            "title_alt": "",
+            "rel": "",
+            "type": "SCRIPT"
+        },
+        {
+            "orig_url": "/core/misc/announce.js?v=10.3.10",
+            "text": "",
+            "title_alt": "",
+            "rel": "",
+            "type": "SCRIPT"
+        },
+        {
+            "orig_url": "/core/misc/message.js?v=10.3.10",
+            "text": "",
+            "title_alt": "",
+            "rel": "",
+            "type": "SCRIPT"
+        },
+        {
+            "orig_url": "/core/themes/claro/js/messages.js?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "",
+            "type": "SCRIPT"
+        },
+        {
+            "orig_url": "/core/misc/ajax.js?v=10.3.10",
+            "text": "",
+            "title_alt": "",
+            "rel": "",
+            "type": "SCRIPT"
+        },
+        {
+            "orig_url": "/modules/contrib/datalayer/js/datalayer.ajax.js?v=10.3.10",
+            "text": "",
+            "title_alt": "",
+            "rel": "",
+            "type": "SCRIPT"
+        },
+        {
+            "orig_url": "/core/themes/claro/js/ajax.js?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "",
+            "type": "SCRIPT"
+        },
+        {
+            "orig_url": "/core/modules/history/js/history.js?v=10.3.10",
+            "text": "",
+            "title_alt": "",
+            "rel": "",
+            "type": "SCRIPT"
+        },
+        {
+            "orig_url": "/core/modules/history/js/mark-as-read.js?v=10.3.10",
+            "text": "",
+            "title_alt": "",
+            "rel": "",
+            "type": "SCRIPT"
+        },
+        {
+            "orig_url": "/modules/custom/ce_notifications/js/notification-ping.js?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "",
+            "type": "SCRIPT"
+        },
+        {
+            "orig_url": "#main-content",
+            "text": "Skip to main content",
+            "title_alt": "",
+            "rel": "",
+            "type": "ANCHOR"
+        },
+        {
+            "orig_url": "/test-0",
+            "text": "test",
+            "title_alt": "",
+            "rel": "bookmark",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/node/82670/edit",
+            "text": "",
+            "title_alt": "",
+            "rel": "",
+            "type": "FORM"
+        },
+        {
+            "orig_url": "/core/assets/vendor/normalize-css/normalize.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/modules/system/css/components/align.module.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/modules/system/css/components/fieldgroup.module.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/modules/system/css/components/container-inline.module.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/modules/system/css/components/clearfix.module.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/modules/system/css/components/details.module.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/modules/system/css/components/hidden.module.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/modules/system/css/components/item-list.module.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/modules/system/css/components/js.module.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/modules/system/css/components/nowrap.module.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/modules/system/css/components/position-container.module.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/modules/system/css/components/reset-appearance.module.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/modules/system/css/components/resize.module.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/modules/system/css/components/tablesort.module.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/misc/components/progress.module.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/ajax-progress.module.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/modules/content_moderation/css/content_moderation.module.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/modules/layout_discovery/layouts/onecol/onecol.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/modules/content_moderation/css/content_moderation.theme.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/base/variables.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/base/elements.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/base/typography.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/base/print.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/layout/system-admin--layout.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/layout/breadcrumb.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/layout/local-actions.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/layout/layout.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/system-admin--admin-list.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/system-admin--links.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/system-admin--modules.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/system-admin--panel.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/classy/components/node.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/layout/card-list.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/card.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/classy/components/container-inline.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/classy/components/exposed-filters.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/classy/components/field.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/classy/components/icons.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/classy/components/inline-form.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/classy/components/item-list.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/classy/components/link.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/classy/components/links.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/classy/components/menu.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/classy/components/more-link.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/classy/components/tablesort.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/classy/components/textarea.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/classy/components/ui-dialog.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/accordion.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/action-link.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/content-header.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/ckeditor5.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/container-inline.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/container-inline.module.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/breadcrumb.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/button.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/details.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/divider.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/messages.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/entity-meta.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/fieldset.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/form.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/form--checkbox-radio.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/form--field-multiple.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/form--managed-file.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/form--text.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/form--select.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/help.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/image-preview.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/menus-and-lists.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/modules-page.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/node.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/page-title.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/pager.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/skip-link.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/tables.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/table--file-multiple-widget.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/search-admin-settings.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/tablesort-indicator.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/system-status-report-general-info.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/system-status-report.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/system-status-counter.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/system-status-report-counters.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/tableselect.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/tabs.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/components/progress.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        },
+        {
+            "orig_url": "/core/themes/claro/css/theme/colors.css?sq4w4y",
+            "text": "",
+            "title_alt": "",
+            "rel": "stylesheet",
+            "type": "LINK"
+        }
+    ],
+    "accessibility_errors": [
+        {
+            "error_source_code": "<img>",
+            "visible": true,
+            "name": "Image has non-empty accessible name",
+            "description": "This rule checks that each image either has a non-empty accessible name or is marked up as decorative.",
+            "number": null,
+            "result_type": "error",
+            "tags": [
+                "screen_reader",
+                "blind",
+                "visually_impaired"
+            ],
+            "difficulty": 1,
+            "impact": "minor",
+            "friendly_name": "Image has non-empty accessible name",
+            "responsibilities": [
+                "Content Authoring",
+                "Front-end Development"
+            ],
+            "mobile": false,
+            "level": "A"
+        },
+        {
+            "error_source_code": "<img>",
+            "visible": true,
+            "name": "Image has non-empty accessible name",
+            "description": "This rule checks that each image either has a non-empty accessible name or is marked up as decorative.",
+            "number": null,
+            "result_type": "error",
+            "tags": [
+                "screen_reader",
+                "blind",
+                "visually_impaired"
+            ],
+            "difficulty": 1,
+            "impact": "minor",
+            "friendly_name": "Image has non-empty accessible name",
+            "responsibilities": [
+                "Content Authoring",
+                "Front-end Development"
+            ],
+            "mobile": false,
+            "level": "A"
+        },
+        {
+            "error_source_code": "<h1></h1>",
+            "visible": true,
+            "name": "Heading has non-empty accessible name",
+            "description": "This rule checks that each heading element in the document has an accessible name which is not empty.",
+            "number": null,
+            "result_type": "error",
+            "tags": [
+                "visually_impaired",
+                "blind",
+                "keyboard"
+            ],
+            "difficulty": 1,
+            "impact": "minor",
+            "friendly_name": "Heading has non-empty accessible name",
+            "responsibilities": [
+                "Content Authoring",
+                "Front-end Development"
+            ],
+            "mobile": false,
+            "level": "A"
+        },
+        {
+            "error_source_code": "<h1></h1>",
+            "visible": true,
+            "name": "Heading has non-empty accessible name",
+            "description": "This rule checks that each heading element in the document has an accessible name which is not empty.",
+            "number": null,
+            "result_type": "error",
+            "tags": [
+                "visually_impaired",
+                "blind",
+                "keyboard"
+            ],
+            "difficulty": 1,
+            "impact": "minor",
+            "friendly_name": "Heading has non-empty accessible name",
+            "responsibilities": [
+                "Content Authoring",
+                "Front-end Development"
+            ],
+            "mobile": false,
+            "level": "A"
+        }
+    ],
+    "seo_issues": [
+        {
+            "name": "seo_missing_h1",
+            "classification_name": "alert"
+        },
+        {
+            "name": "seo_missing_meta_description",
+            "classification_name": "info"
+        }
+    ],
+    "data_protection_violations": [
+        {
+            "name": "CookieConsentMissing",
+            "content": "Website does not have required cookie consent mechanism",
+            "priority": "high"
+        },
+        {
+            "name": "DataRetentionPolicy",
+            "content": "No data retention policy is clearly specified",
+            "priority": "medium"
+        },
+        {
+            "name": "PrivacyPolicyLink",
+            "content": "Privacy policy link is not easily accessible",
+            "priority": "low"
+        }
+    ]
+  }

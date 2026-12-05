@@ -1,0 +1,190 @@
+{
+  "id": 3463,
+  "options": {
+    "accessibility": "WCAG2-A",
+    "readability_test_min_words": 0
+  },
+  "status": "completed",
+  "created_at": "2025-08-29T09:04:00-05:00",
+  "scan_result": {
+    "title": "Test new article | Drush Site-Install",
+    "contents": {
+      "article": ""
+    },
+    "data": {
+      "headers": [
+        {
+          "text": "Main navigation",
+          "type": "h2"
+        },
+        {
+          "text": "Breadcrumb",
+          "type": "h2"
+        },
+        {
+          "text": "Test new article",
+          "type": "h1"
+        }
+      ],
+      "metas": [
+        {
+          "content": "utf-8",
+          "name": "charset"
+        },
+        {
+          "content": "Drupal 11 (https://www.drupal.org)",
+          "name": "Generator"
+        },
+        {
+          "content": "width",
+          "name": "MobileOptimized"
+        },
+        {
+          "content": "true",
+          "name": "HandheldFriendly"
+        },
+        {
+          "content": "width=device-width, initial-scale=1.0",
+          "name": "viewport"
+        }
+      ],
+      "alternate": []
+    },
+    "texts": {
+      "original": [
+        {
+          "locale": "en",
+          "text": "Test new article | Drush Site-Install\nSkip to main content\nDrush Site-Install\nMenu\nSearch\nSearch\nMain navigation\nHome\nSearch\nSearch\nSearch\nUser account menu\nLog in\nBreadcrumb\nHome\nTest new article\nBy admin , 29 August 2025\nRSS feed\nPowered by Drupal",
+          "default_locale": true
+        }
+      ]
+    },
+    "readability": null,
+    "readability_level": "na",
+    "readability_reason": "other",
+    "links": [
+      {
+        "orig_url": "/sites/default/files/js/js_XAmCQN9t7f-COwTZAZ5BX9s9vdLcRREkUa4JAU1v5ow.js?scope=footer\u0026delta=0\u0026language=en\u0026theme=olivero\u0026include=eJxLykyPL8gsSNVPgjJ08vJTUvVTikoLEnP0QGy9gqLUsszUcp38nMyy1KJ8_eLUxKLkDN3yzJRUAO9wF-I",
+        "text": "",
+        "title_alt": "",
+        "rel": "",
+        "type": "SCRIPT"
+      },
+      {
+        "orig_url": "#main-content",
+        "text": "Skip to main content",
+        "title_alt": "",
+        "rel": "",
+        "type": "ANCHOR"
+      },
+      {
+        "orig_url": "/",
+        "text": "Drush Site-Install",
+        "title_alt": "Home",
+        "rel": "home",
+        "type": "LINK"
+      },
+      {
+        "orig_url": "/",
+        "text": "Home",
+        "title_alt": "",
+        "rel": "",
+        "type": "LINK"
+      },
+      {
+        "orig_url": "/search",
+        "text": "Search",
+        "title_alt": "",
+        "rel": "",
+        "type": "LINK"
+      },
+      {
+        "orig_url": "/user/login",
+        "text": "Log in",
+        "title_alt": "",
+        "rel": "",
+        "type": "LINK"
+      },
+      {
+        "orig_url": "/",
+        "text": "Home",
+        "title_alt": "",
+        "rel": "",
+        "type": "LINK"
+      },
+      {
+        "orig_url": "/rss.xml",
+        "text": "RSS feed",
+        "title_alt": "",
+        "rel": "",
+        "type": "LINK"
+      },
+      {
+        "orig_url": "https://www.drupal.org",
+        "text": "Drupal",
+        "title_alt": "",
+        "rel": "",
+        "type": "LINK"
+      },
+      {
+        "orig_url": "/search/node",
+        "text": "",
+        "title_alt": "",
+        "rel": "",
+        "type": "FORM"
+      },
+      {
+        "orig_url": "/search/node",
+        "text": "",
+        "title_alt": "",
+        "rel": "",
+        "type": "FORM"
+      },
+      {
+        "orig_url": "/sites/default/files/css/css_vK4MrGT3CmfcVptUtEMikjkaDYNLzDTVPAPWXUWj18I.css?delta=0\u0026language=en\u0026theme=olivero\u0026include=eJxdiUkSAiEMRS8EzZkC-SqKCZW0ILe33LDo3RuKGhLbp1M76EnfIMo7_PnohlExg7Y6YJpuAG8RGvVOZ1WJjqLCZGvPrhMGjnnF3LS89nCQlUcUMtN5rbMygi8_8U6ZHD_kdD6Z",
+        "text": "",
+        "title_alt": "",
+        "rel": "stylesheet",
+        "type": "LINK"
+      },
+      {
+        "orig_url": "/sites/default/files/css/css_xDpft9PkZMNGc7seDn7prWCaiCrU1l36DtFyv2O2vK0.css?delta=1\u0026language=en\u0026theme=olivero\u0026include=eJxdiUkSAiEMRS8EzZkC-SqKCZW0ILe33LDo3RuKGhLbp1M76EnfIMo7_PnohlExg7Y6YJpuAG8RGvVOZ1WJjqLCZGvPrhMGjnnF3LS89nCQlUcUMtN5rbMygi8_8U6ZHD_kdD6Z",
+        "text": "",
+        "title_alt": "",
+        "rel": "stylesheet",
+        "type": "LINK"
+      }
+    ],
+    "data_protection_violations": [],
+    "data_protection_violations_truncated": false,
+    "accessibility_errors": [
+      {
+        "error_source_code": "\u003ca href=\"https://www.drupal.org\"\u003eDrupal\u003c/a\u003e",
+        "visible": true,
+        "name": "Links inside text are sufficiently distinguishable",
+        "description": "This rule looks for links that have adjacent text and compares it to various criteria to determine if is sufficiently distinguishable from the text. ",
+        "number": null,
+        "result_type": "error",
+        "tags": [
+          "visually_impaired"
+        ],
+        "difficulty": 3,
+        "impact": "serious",
+        "friendly_name": "Links inside text are distinguishable.",
+        "responsibilities": [
+          "UX Design",
+          "Visual Design",
+          "Front-end Development"
+        ],
+        "mobile": false,
+        "level": "A"
+      }
+    ],
+    "seo_issues": [
+      {
+        "name": "seo_missing_meta_description",
+        "classification_name": "info"
+      }
+    ]
+  }
+}

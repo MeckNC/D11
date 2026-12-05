@@ -1,0 +1,72 @@
+{#
+/**
+ * @file
+ * Template for Acquia Web Governance data privacy results section.
+ *
+ * Available variables:
+ * - data_protection_violations: Array of data protection issues
+ */
+#}
+
+{% set data_privacy_count = data_protection_violations|length %}
+
+<div class="ao-category-section" data-section="dataprivacy">
+  <div class="ao-category-header" data-toggle="dataprivacy" tabindex="0" role="button" aria-expanded="false" aria-controls="dataprivacy-content">
+    <div class="ao-category-title">
+      <img src="{{ image_path }}/data-privacy.svg" alt="{{ 'Data Privacy'|t }}" class="ao-category-icon" width="24" height="24" />
+      <h3 class="ao-category-name">{{ 'Data Privacy'|t }}</h3>
+    </div>
+
+    <div class="ao-category-count">
+      {% if data_privacy_count > 0 %}
+        {{ source(image_path ~ "/warning-circle.svg") }}
+        <span class="ao-count-number ao-count-number--error">{{ data_privacy_count }}</span>
+      {% else %}
+        {{ source(image_path ~ "/check.svg") }}
+        <span class="ao-count-number ao-count-number--success">0</span>
+      {% endif %}
+      <img src="{{ image_path }}/chevron-down.svg" alt="{{ 'chevron-down'|t }}" class="ao-category-arrow" />
+    </div>
+  </div>
+
+  <div class="ao-category-content" style="display: none;" id="dataprivacy-content">
+    {% if data_privacy_count > 0 %}
+      <div class="ao-data-privacy-content">
+        <div class="ao-issues-container">
+          {% for issue in data_protection_violations %}
+            <div class="ao-issue">
+              <div class="ao-issue-header">
+                {{ source(image_path ~ "/warning-head.svg") }}
+                <div class="ao-issue-title">
+                  {{ issue.name|default('Data Privacy Issue @index'|t({'@index': loop.index})) }}
+                </div>
+                {% if issue.priority %}
+                  <div class="ao-seo-issue-badge ao-seo-issue-badge--{{ issue.priority|lower }}">
+                    {{ issue.priority }}
+                  </div>
+                {% endif %}
+              </div>
+              {% if issue.content %}
+                <div class="ao-issue-content">
+                  {{ issue.content|raw }}
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% else %}
+      <div class="ao-data-privacy-content">
+        <p class="ao-no-issues-text">
+          {{ 'No data privacy issues were detected on this page. The scan checks for:'|t }}
+        </p>
+        <ul class="ao-data-privacy-list">
+          <li>{{ 'Insecure form submissions'|t }}</li>
+          <li>{{ 'Missing privacy policies'|t }}</li>
+          <li>{{ 'Potentially unsafe third-party scripts'|t }}</li>
+          <li>{{ 'Data collection without consent'|t }}</li>
+        </ul>
+      </div>
+    {% endif %}
+  </div>
+</div>

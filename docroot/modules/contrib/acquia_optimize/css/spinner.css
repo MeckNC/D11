@@ -1,0 +1,17 @@
+.acquia-optimize-spinner {
+  width: 36px;
+  height: 36px;
+  animation: acquia-optimize-spin 1s linear infinite;
+  border: 4px solid rgb(0, 0, 0, 0.1);
+  border-left-color: #09f;
+  border-radius: 50%;
+}
+
+@keyframes acquia-optimize-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}

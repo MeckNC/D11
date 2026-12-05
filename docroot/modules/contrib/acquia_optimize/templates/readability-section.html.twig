@@ -1,0 +1,42 @@
+{#
+/**
+ * @file
+ * Template for Acquia Web Governance readability results section.
+ *
+ * Available variables:
+ * - readability_data: Processed readability data with score, grade level, and description
+ */
+#}
+
+<div class="ao-category-section" data-section="readability">
+  <div class="ao-category-header" data-toggle="readability">
+    <div class="ao-category-title">
+        <img src="{{ image_path }}/readability-icon.svg" alt="{{ 'Readability'|t }}" class="ao-category-icon" width="24" height="24" />
+      <h3 class="ao-category-name">{{ 'Readability'|t }}</h3>
+    </div>
+
+    <div class="ao-category-count">
+      <span class="ao-readability-score" style="font-size: 24px; font-weight: 500; color: {{ readability_data.score_color }};">
+        {{ readability_data.score_display }}
+      </span>
+      <img src="{{ image_path }}/chevron-down.svg" alt="{{ 'chevron-down'|t }}" class="ao-category-arrow" />
+    </div>
+  </div>
+
+  <div class="ao-category-content" style="display: none;">
+    <div class="ao-readability-info" style="margin-top: 10px;">
+      <div class="ao-readability-grade-box">
+        <strong class="ao-readability-grade">{{ readability_data.grade_level }}:</strong>
+        <span class="ao-readability-description">{{ readability_data.description }}</span>
+      </div>
+    </div>
+
+    <p class="ao-readability-explanation">
+      {{ 'Readability refers to how easily a reader can understand written text. LIX is a readability index that measures how easy or difficult a text is to read.'|t }}
+    </p>
+    <p class="ao-readability-explanation">
+       {{ 'It analyzes sentence length and word length to assign a score, helping you gauge the reading level required to understand a web page.
+      LIX is widely used to assess and compare the readability of texts in different languages.'|t }}
+    </p>
+  </div>
+</div>

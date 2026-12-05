@@ -1,0 +1,33 @@
+<?php
+
+/**
+ * @file
+ * Checking whether Acquia Web Governance library has been initiated correctly.
+ */
+
+/**
+ * Implements hook_requirements().
+ */
+function acquia_optimize_requirements(string $phase): array {
+  $requirements = [];
+
+  if ($phase === 'runtime') {
+    $response = \Drupal::service('acquia_optimize.api_client')->validateLibrary();
+    if (!isset($response['error'])) {
+      $requirements['acquia_optimize'] = [
+        'title' => t('Acquia Web Governance'),
+        'description' => t('The Acquia Web Governance library is installed and the API is reachable.'),
+        'severity' => REQUIREMENT_OK,
+      ];
+    }
+    else {
+      $requirements['acquia_optimize'] = [
+        'title' => t('Acquia Web Governance'),
+        'description' => $response['error'],
+        'severity' => REQUIREMENT_ERROR,
+      ];
+    }
+  }
+
+  return $requirements;
+}
