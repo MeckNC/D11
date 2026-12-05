@@ -1,0 +1,25 @@
+{#
+/**
+ * @file
+ * Meck Event Future Dates panel.
+ *
+ * dates: [{day, times, place, note, signup, ics, other {title, url}|null}].
+ */
+#}
+<aside class="meck-event-future" aria-labelledby="meck-event-future-title">
+  <h2 id="meck-event-future-title" class="meck-event-h2">{{ 'Future Dates'|t }}</h2>
+  <ul class="meck-event-future__list">
+    {% for d in dates %}
+      <li class="meck-event-future__card">
+        {% if d.other %}<a class="meck-event-future__other" href="{{ d.other.url }}">{{ d.other.title }}</a>{% endif %}
+        <p class="meck-event-future__line">{{ icons.calendar }}<span>{{ d.day }}<br>{{ d.times }}</span></p>
+        {% if d.place %}<p class="meck-event-future__line meck-event-future__place">{{ icons.pin }}<span>{{ d.place }}</span></p>{% endif %}
+        {% if d.note %}<p class="meck-event-future__note">{{ d.note }}</p>{% endif %}
+        <div class="meck-event-future__actions">
+          {% if d.signup %}<a class="meck-button meck-button--solid meck-button--navy meck-button--small" href="{{ d.signup }}">{{ 'Sign up'|t }}<span class="visually-hidden">, {{ d.day }}</span></a>{% endif %}
+          <a class="meck-button meck-button--white meck-button--navy meck-button--small" href="{{ d.ics }}" download>{{ 'Add to Calendar'|t }}<span class="visually-hidden">, {{ d.day }}</span></a>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+</aside>

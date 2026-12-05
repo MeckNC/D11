@@ -40,3 +40,47 @@ function meck_event_page_node_presave(EntityInterface $node): void {
     $node->set(EventDates::ATTENDANCE, $type !== '' ? $type : NULL);
   }
 }
+
+/**
+ * Implements hook_theme().
+ */
+function meck_event_page_theme(): array {
+  return [
+    'meck_event_banner' => ['variables' => ['title' => '', 'day' => '', 'times' => '', 'past' => FALSE, 'signup' => '', 'ics' => '', 'online' => '', 'share' => []]],
+    'meck_event_info' => ['variables' => ['info' => NULL, 'places' => [], 'online' => FALSE]],
+    'meck_event_contacts' => ['variables' => ['contacts' => []]],
+    'meck_event_future_dates' => ['variables' => ['dates' => []]],
+    'meck_event_related' => ['variables' => ['cards' => []]],
+  ];
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for the event templates: icons.
+ */
+function meck_event_page_preprocess(array &$variables, string $hook): void {
+  if (!str_starts_with($hook, 'meck_event_')) {
+    return;
+  }
+  $icons = [
+    'calendar' => ['calendar', 'solid'],
+    'pin' => ['location-dot', 'solid'],
+    'pins' => ['map-location-dot', 'solid'],
+    'share' => ['share-from-square', 'solid'],
+    'email' => ['envelope', 'solid'],
+    'phone' => ['phone', 'solid'],
+    'close' => ['xmark', 'solid'],
+    'copy' => ['copy', 'regular'],
+    'info' => ['circle-info', 'solid'],
+    'linkedin' => ['linkedin-in', 'brands'],
+    'whatsapp' => ['whatsapp', 'brands'],
+    'x' => ['x-twitter', 'brands'],
+    'facebook' => ['facebook-f', 'brands'],
+    'threads' => ['threads', 'brands'],
+  ];
+  $variables['icons'] = [];
+  if (\Drupal::moduleHandler()->moduleExists('meck_fontawesome')) {
+    foreach ($icons as $key => [$name, $style]) {
+      $variables['icons'][$key] = \Drupal\meck_fontawesome\Icon::build($name, $style);
+    }
+  }
+}

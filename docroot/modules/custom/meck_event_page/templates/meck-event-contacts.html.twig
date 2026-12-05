@@ -1,0 +1,20 @@
+{#
+/**
+ * @file
+ * Meck Event contacts: a name over email and phone chips.
+ */
+#}
+<div class="meck-event-contacts">
+  <h2 class="meck-event-h2">{{ 'Event Contact'|t }}</h2>
+  <ul class="meck-event-contacts__list">
+    {% for c in contacts %}
+      <li class="meck-event-contacts__person">
+        <span class="meck-event-contacts__name">{{ c.name }}</span>
+        <span class="meck-event-contacts__chips">
+          {% if c.email %}<a class="meck-event-chip" href="mailto:{{ c.email }}">{{ icons.email }}<span>{{ c.email }}</span></a>{% endif %}
+          {% if c.phone %}<a class="meck-event-chip" href="tel:{{ c.tel }}">{{ icons.phone }}<span>{{ c.phone }}</span></a>{% endif %}
+        </span>
+      </li>
+    {% endfor %}
+  </ul>
+</div>

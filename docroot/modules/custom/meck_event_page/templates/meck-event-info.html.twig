@@ -1,0 +1,33 @@
+{#
+/**
+ * @file
+ * Meck Event info message and Locations.
+ *
+ * Variables: info (processed text), places [{name, lines, url}], online, icons.
+ */
+#}
+<div class="meck-event-info">
+  {% if info %}
+    <div class="meck-event-info__message">
+      <h2 class="meck-event-info__message-title">{{ 'Info Message'|t }}</h2>
+      <div class="meck-event-info__message-text">{{ info }}</div>
+    </div>
+  {% endif %}
+  {% if places or online %}
+    <h2 class="meck-event-h2 meck-event-info__heading">{{ places|length > 1 ? 'Locations'|t : 'Location'|t }}</h2>
+    <ul class="meck-event-info__places">
+      {% for place in places %}
+        <li class="meck-event-info__place">
+          {{ icons.pin }}
+          <span class="meck-event-info__place-text">
+            {% if place.url %}<a href="{{ place.url }}">{{ place.name }}</a>{% else %}<strong>{{ place.name }}</strong>{% endif %}
+            {% for line in place.lines %}<span class="meck-event-info__line">{{ line }}</span>{% endfor %}
+          </span>
+        </li>
+      {% endfor %}
+      {% if online and not places %}
+        <li class="meck-event-info__place">{{ icons.pin }}<span class="meck-event-info__place-text"><strong>{{ 'Online'|t }}</strong></span></li>
+      {% endif %}
+    </ul>
+  {% endif %}
+</div>

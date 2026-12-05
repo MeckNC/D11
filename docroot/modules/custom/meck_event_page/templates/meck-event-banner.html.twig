@@ -1,0 +1,57 @@
+{#
+/**
+ * @file
+ * Meck Event banner (Figma "Events"): title, next date and time, buttons.
+ *
+ * Variables: title, day, times, past, signup, ics, online, share {url, title,
+ * id}, icons.
+ */
+#}
+{% set enc_url = share.url|url_encode %}
+{% set enc_title = share.title|url_encode %}
+<section class="meck-event-banner" aria-labelledby="{{ share.id }}-title">
+  <div class="meck-event-banner__inner">
+    <div class="meck-event-banner__head">
+      <h1 id="{{ share.id }}-title" class="meck-event-banner__title">{{ title }}</h1>
+      {% if day %}
+        <p class="meck-event-banner__when">
+          {% if past %}<span class="meck-event-banner__past">{{ 'This event has ended.'|t }}</span>{% endif %}
+          <span class="meck-event-banner__day">{{ day }}</span>
+          {% if times %}<span class="meck-event-banner__time">{{ times }}</span>{% endif %}
+        </p>
+      {% endif %}
+    </div>
+    <div class="meck-event-banner__actions">
+      {% if signup %}
+        <a class="meck-button meck-button--white meck-button--navy meck-button--small" href="{{ signup }}">{{ 'Sign Up'|t }}<span class="visually-hidden"> {{ 'for'|t }} {{ title }}</span></a>
+      {% endif %}
+      {% if ics %}
+        <a class="meck-button meck-button--white meck-button--navy meck-button--small" href="{{ ics }}" download>{{ 'Add to Calendar'|t }}<span class="visually-hidden"> ({{ day }})</span></a>
+      {% endif %}
+      {% if online %}
+        <a class="meck-button meck-button--white meck-button--navy meck-button--small" href="{{ online }}">{{ 'Join Online'|t }}</a>
+      {% endif %}
+      <button type="button" class="meck-button meck-button--white meck-button--navy meck-button--small meck-event-share__open" aria-haspopup="dialog" aria-controls="{{ share.id }}">{{ icons.share }} {{ 'Share'|t }}</button>
+    </div>
+  </div>
+  <dialog id="{{ share.id }}" class="meck-event-share" aria-labelledby="{{ share.id }}-heading">
+    <div class="meck-event-share__head">
+      <h2 id="{{ share.id }}-heading" class="meck-event-share__title">{{ 'Share this event'|t }}</h2>
+      <button type="button" class="meck-event-share__close" aria-label="{{ 'Close'|t }}">{{ icons.close }}</button>
+    </div>
+    <ul class="meck-event-share__list">
+      <li><a href="https://www.linkedin.com/sharing/share-offsite/?url={{ enc_url }}" target="_blank" rel="noopener">{{ icons.linkedin }}<span>LinkedIn</span></a></li>
+      <li><a href="https://wa.me/?text={{ enc_title }}%20{{ enc_url }}" target="_blank" rel="noopener">{{ icons.whatsapp }}<span>WhatsApp</span></a></li>
+      <li><a href="https://x.com/intent/post?url={{ enc_url }}&amp;text={{ enc_title }}" target="_blank" rel="noopener">{{ icons.x }}<span>X</span></a></li>
+      <li><a href="https://www.facebook.com/sharer/sharer.php?u={{ enc_url }}" target="_blank" rel="noopener">{{ icons.facebook }}<span>Facebook</span></a></li>
+      <li><a href="https://www.threads.net/intent/post?text={{ enc_title }}%20{{ enc_url }}" target="_blank" rel="noopener">{{ icons.threads }}<span>Threads</span></a></li>
+      <li><a href="mailto:?subject={{ enc_title }}&amp;body={{ enc_url }}">{{ icons.email }}<span>{{ 'Email'|t }}</span></a></li>
+    </ul>
+    <label class="meck-event-share__label" for="{{ share.id }}-url">{{ 'Get URL'|t }}</label>
+    <div class="meck-event-share__copy">
+      <input id="{{ share.id }}-url" class="meck-event-share__url" type="text" value="{{ share.url }}" readonly>
+      <button type="button" class="meck-event-share__copy-button" aria-label="{{ 'Copy the address'|t }}">{{ icons.copy }}</button>
+    </div>
+    <p class="meck-event-share__status" role="status" aria-live="polite"></p>
+  </dialog>
+</section>

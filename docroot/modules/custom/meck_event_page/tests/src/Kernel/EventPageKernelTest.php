@@ -19,7 +19,7 @@ use PHPUnit\Framework\Attributes\Group;
 #[Group('meck_event_page')]
 class EventPageKernelTest extends KernelTestBase {
 
-  protected static $modules = ['system', 'user', 'node', 'field', 'text', 'link', 'options', 'taxonomy', 'datetime', 'smart_date', 'filter'];
+  protected static $modules = ['system', 'user', 'node', 'field', 'text', 'link', 'options', 'taxonomy', 'datetime', 'smart_date', 'filter', 'block', 'layout_discovery', 'layout_builder'];
 
   protected function setUp(): void {
     parent::setUp();
@@ -80,6 +80,58 @@ class EventPageKernelTest extends KernelTestBase {
     // Past dates are not upcoming; next() falls back to the last date.
     $this->assertSame([], EventDates::upcoming($node, 2200000000));
     $this->assertSame(2100000000, EventDates::next($node, 2200000000)['start']);
+  }
+
+
+  /**
+   * 1.1.0: AP times, the banner, related cards and the .ics file.
+   */
+  public function testPageParts(): void {
+    \Drupal::service('module_installer')->install(['meck_event_page']);
+    $this->config('system.date')->set('timezone.default', 'America/New_York')->save();
+    date_default_timezone_set('America/New_York');
+    $t = static fn(string $s): int => (new \DateTime($s, new \DateTimeZone('America/New_York')))->getTimestamp();
+    $this->assertSame('2 p.m.', \Drupal\meck_event_page\EventView::time($t('2030-04-04 14:00')));
+    $this->assertSame('3:30 p.m.', \Drupal\meck_event_page\EventView::time($t('2030-04-04 15:30')));
+    $this->assertSame('noon', \Drupal\meck_event_page\EventView::time($t('2030-04-04 12:00')));
+    $this->assertSame('9 a.m. - noon', \Drupal\meck_event_page\EventView::times(['start' => $t('2030-04-04 09:00'), 'end' => $t('2030-04-04 12:00')]));
+
+    $node = Node::create([
+      'type' => 'meck_event',
+      'title' => 'Air Quality Commission Meeting',
+      'status' => 1,
+      EventDates::DATES => [
+        ['start' => $t('2030-04-04 14:00'), 'end' => $t('2030-04-04 15:30'), 'place' => 'Library Room', 'address' => "9154 Sherrills Ford Rd.\nTerrell, NC 28682", 'signup' => 'https://example.org/signup'],
+        ['start' => $t('2030-05-02 14:00'), 'end' => $t('2030-05-02 15:30'), 'place' => 'Other Room'],
+      ],
+      EventDates::ONLINE => ['uri' => 'https://example.org/join'],
+    ]);
+    $node->save();
+    $card = \Drupal\meck_event_page\EventView::card($node);
+    $this->assertSame('hybrid', $card['type']);
+    $this->assertSame('Multiple Locations', $card['place']);
+
+    $banner = \Drupal::service('plugin.manager.block')->createInstance('meck_event_banner');
+    $banner->setContextValue('entity', $node);
+    $html = (string) \Drupal::service('renderer')->renderInIsolation($banner->build());
+    $this->assertStringContainsString('Air Quality Commission Meeting</h1>', $html);
+    $this->assertStringContainsString('Thursday, April 4, 2030', $html);
+    $this->assertStringContainsString('2 p.m. - 3:30 p.m.', $html);
+    $this->assertStringContainsString('href="https://example.org/signup"', $html);
+    $this->assertStringContainsString('href="https://example.org/join"', $html);
+    $this->assertStringContainsString('/meck-event/' . $node->id() . '/calendar/' . $t('2030-04-04 14:00'), $html);
+
+    $future = \Drupal::service('plugin.manager.block')->createInstance('meck_event_future_dates');
+    $future->setContextValue('entity', $node);
+    $html = (string) \Drupal::service('renderer')->renderInIsolation($future->build());
+    $this->assertStringContainsString('Thursday, May 2, 2030', $html);
+    $this->assertStringNotContainsString('April 4', $html);
+
+    $ics = (new \Drupal\meck_event_page\Controller\IcsController())->download($node, (string) $t('2030-04-04 14:00'));
+    $body = (string) $ics->getContent();
+    $this->assertStringContainsString('DTSTART:' . gmdate('Ymd\\THis\\Z', $t('2030-04-04 14:00')), $body);
+    $this->assertStringContainsString('SUMMARY:Air Quality Commission Meeting', $body);
+    $this->assertStringContainsString('LOCATION:Library Room\\, 9154 Sherrills Ford Rd.\\, Terrell\\, NC 28682', $body);
   }
 
 }
