@@ -248,6 +248,10 @@ final class SharedTerms {
           continue;
         }
         $term = $local[$uuid] ?? NULL;
+        if (!$term && empty($item['status'])) {
+          // Unpublished on County and never here: nothing to follow.
+          continue;
+        }
         if (!$term) {
           $same = array_diff($by_name[mb_strtolower(trim((string) $item['name']))] ?? [], [$uuid]);
           if ($same) {
