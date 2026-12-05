@@ -186,4 +186,53 @@ final class FieldSetup {
     return $count;
   }
 
+
+  /**
+   * Adds the items' department IDs to the "content" search index.
+   *
+   * Field departments_uuid (field_departments' term UUIDs), which news and
+   * events listings use to keep County News and Calendar items to a
+   * department site's department (meck_search SiteScope, Dec. 2026). News
+   * and events are sent back to the index so they carry it.
+   *
+   * @return string
+   *   What was done, in plain words.
+   */
+  public static function indexDepartments(): string {
+    if (!\Drupal::moduleHandler()->moduleExists('search_api')) {
+      return 'No search index here.';
+    }
+    $index = \Drupal::entityTypeManager()->getStorage('search_api_index')->load('content');
+    if (!$index || !$index->isValidDatasource('entity:node')) {
+      return 'No content index here.';
+    }
+    if (empty(\Drupal::service('entity_field.manager')->getFieldStorageDefinitions('node')[self::DEPARTMENT])) {
+      return 'No Departments field yet.';
+    }
+    $added = FALSE;
+    if (!$index->getField('departments_uuid')) {
+      $field = \Drupal::service('search_api.fields_helper')->createField($index, 'departments_uuid', [
+        'label' => 'Departments » Taxonomy term » UUID',
+        'datasource_id' => 'entity:node',
+        'property_path' => self::DEPARTMENT . ':entity:uuid',
+        'type' => 'string',
+      ]);
+      $index->addField($field);
+      $index->save();
+      $added = TRUE;
+    }
+    $nids = \Drupal::entityQuery('node')->accessCheck(FALSE)->condition('type', self::DEPARTMENT_BUNDLES, 'IN')->execute();
+    if ($nids && $index->status() && !$index->isReadOnly()) {
+      $languages = array_keys(\Drupal::languageManager()->getLanguages());
+      $ids = [];
+      foreach ($nids as $nid) {
+        foreach ($languages as $langcode) {
+          $ids[] = $nid . ':' . $langcode;
+        }
+      }
+      $index->trackItemsUpdated('entity:node', $ids);
+    }
+    return ($added ? 'Added departments_uuid to the content index' : 'The content index already has departments_uuid') . '; ' . count($nids) . ' news and events queued for indexing.';
+  }
+
 }

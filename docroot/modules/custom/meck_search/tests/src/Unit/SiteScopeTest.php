@@ -46,4 +46,28 @@ final class SiteScopeTest extends UnitTestCase {
     $this->assertSame(['countynews', 'county'], SiteScope::sites('county', SiteScope::defaults('news_listing', 'county')));
   }
 
+
+  /**
+   * County News and Calendar are kept to departments; other sites are not.
+   */
+  public function testSplitForDepartments(): void {
+    $this->assertSame([['health'], ['countynews']], SiteScope::splitForDepartments(['countynews', 'health']));
+    $this->assertSame([['parks'], ['calendar']], SiteScope::splitForDepartments(['calendar', 'parks']));
+    // On County News itself, everything is kept to the departments.
+    $this->assertSame([[], ['countynews']], SiteScope::splitForDepartments(['countynews']));
+    $this->assertSame([['county', 'health'], []], SiteScope::splitForDepartments(['county', 'health']));
+  }
+
+  /**
+   * A block's Departments setting wins, IDs only.
+   */
+  public function testExplicitDepartments(): void {
+    $view = new \stdClass();
+    $view->meck_departments = ['4f1e8b38-6b0e-4f6a-9a33-1b0f2c3d4e5f', 'not-an-id', '4f1e8b38-6b0e-4f6a-9a33-1b0f2c3d4e5f'];
+    $this->assertSame(['4f1e8b38-6b0e-4f6a-9a33-1b0f2c3d4e5f'], SiteScope::departmentsFor($view));
+    $view->meck_departments = ['not-an-id'];
+    $view->storage = NULL;
+    $this->assertNull(SiteScope::departmentsFor($view));
+  }
+
 }

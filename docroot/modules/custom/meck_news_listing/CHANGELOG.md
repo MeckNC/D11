@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 – Dec. 5, 2026
+
+- **Departments** setting: County News stories from other sites show only when tagged with one
+  of these departments (programs listed under their department). Empty: this site's department.
+  The site's own news always shows. Needs meck_search 1.6.0.
+
 ## 1.1.1 – Dec. 3, 2026
 
 - News Category lists the county news site's categories as well as this site's own, so department sites (which have few or no News Category terms) can filter by category. Same UUIDs the stories carry in the shared index; names come from RemoteCategories (cached 6 hours).

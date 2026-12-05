@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 – Dec. 5, 2026
+
+- Update 10102 (and install): the "content" search index gets `departments_uuid` (the
+  Departments field's term UUIDs), and every news story and event is queued for indexing, so
+  listings can keep County News and Calendar items to a department.
+
 ## 1.2.0 – Dec. 5, 2026
 
 - A program brings its department: saving a story or event tagged with a

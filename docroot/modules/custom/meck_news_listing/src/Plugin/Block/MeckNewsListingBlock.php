@@ -19,6 +19,7 @@ use Drupal\meck_fontawesome\Icon;
 use Drupal\meck_listings_date\ListingDateFormatter;
 use Drupal\meck_news_listing\NewsSource;
 use Drupal\meck_news_listing\TermOptions;
+use Drupal\meck_search\SiteScope;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -46,6 +47,8 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
     'layout' => 'block_2',
     'news_categories' => [],
     'facilities' => [],
+    // 1.3.0: County News stories for these departments (empty: this site's).
+    'departments' => [],
     'display_images' => FALSE,
     // 1.2.0: the "View all" link can be turned off (the home page tabs).
     'show_link' => TRUE,
@@ -231,6 +234,20 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
       '#options' => $options,
       '#default_value' => array_values(array_intersect($c['news_categories'], array_keys($options))),
     ];
+    // Dec. 5, 2026: County News / Calendar items for these departments.
+    $department_options = class_exists(SiteScope::class) ? SiteScope::departmentOptions() : [];
+    foreach ($c['departments'] as $uuid) {
+      $department_options[$uuid] ??= (string) $this->t('Department @uuid', ['@uuid' => $uuid]);
+    }
+    if ($department_options) {
+      $form['departments'] = [
+        '#type' => 'checkboxes',
+        '#title' => $this->t('Departments'),
+        '#description' => $this->t('County News stories from other sites show only when tagged with one of these departments (programs are listed under their department). Leave all unchecked for this site\'s own department. This site\'s own items always show.'),
+        '#options' => $department_options,
+        '#default_value' => array_values(array_intersect($c['departments'], array_keys($department_options))),
+      ];
+    }
     $facilities = $this->terms->nodesByUuid($c['facilities']);
     $form['facilities'] = [
       '#type' => 'entity_autocomplete',
@@ -323,6 +340,7 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
     }
     $values['news_categories'] = array_keys(array_filter((array) $form_state->getValue('news_categories')));
     $values['facilities'] = $this->terms->uuidsForNodeValues($form_state->getValue('facilities'));
+    $values['departments'] = array_keys(array_filter((array) $form_state->getValue('departments')));
     $values['link_title'] = $form_state->getValue(['link', 'link_title']);
     $values['link_url'] = $form_state->getValue(['link', 'link_url']);
     foreach (static::normalize($values) as $key => $value) {
@@ -364,7 +382,7 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
   public function build(): array {
     $c = static::normalize($this->configuration);
     $preview = (bool) $this->inPreview;
-    $page = $this->source->page($c['layout'], static::viewArguments($c), $preview, $c['display_images']);
+    $page = $this->source->page($c['layout'], static::viewArguments($c), $preview, $c['display_images'], $c['departments']);
     $tags = [
       ListingDateFormatter::CACHE_TAG,
       'node_list',
