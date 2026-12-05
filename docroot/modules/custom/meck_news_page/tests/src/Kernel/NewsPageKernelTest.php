@@ -43,9 +43,9 @@ class NewsPageKernelTest extends KernelTestBase {
     $parent->save();
     $program = Term::create(['vid' => 'department', 'name' => 'HIV/STI', 'parent' => $parent->id()]);
     $program->save();
-    $node = Node::create(['type' => 'meck_news', 'title' => 'Story', FieldSetup::DEPARTMENT => $program->id(), FieldSetup::BUTTONS => [['uri' => 'https://example.org/a', 'title' => 'Sign Up'], ['uri' => 'https://example.org/b', 'title' => 'View Flyer']]]);
+    $node = Node::create(['type' => 'meck_news', 'title' => 'Story', FieldSetup::DEPARTMENT => [$program->id(), $parent->id()], FieldSetup::BUTTONS => [['uri' => 'https://example.org/a', 'title' => 'Sign Up'], ['uri' => 'https://example.org/b', 'title' => 'View Flyer']]]);
     $node->save();
-    $this->assertSame((int) $program->id(), (int) $node->get(FieldSetup::DEPARTMENT)->target_id);
+    $this->assertSame([(int) $program->id(), (int) $parent->id()], array_map('intval', array_column($node->get(FieldSetup::DEPARTMENT)->getValue(), 'target_id')));
     $this->assertSame(2, $node->get(FieldSetup::BUTTONS)->count());
     // No Meck Regions here: no site department to fill in.
     $this->assertNull(FieldSetup::siteDepartment());

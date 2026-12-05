@@ -16,7 +16,10 @@ use Drupal\taxonomy\Entity\Vocabulary;
  */
 final class FieldSetup {
 
-  public const DEPARTMENT = 'field_department';
+  // 1.1.0: several departments per item (its own field; Meck Service keeps
+  // its single field_department).
+  public const DEPARTMENT = 'field_departments';
+  public const OLD_DEPARTMENT = 'field_department';
   public const BUTTONS = 'field_news_buttons';
   public const IMAGE_TITLE = 'field_image_title';
   public const IMAGE_CAPTION = 'field_image_caption';
@@ -29,7 +32,7 @@ final class FieldSetup {
     $added = [];
     if (Vocabulary::load('department')) {
       if (!FieldStorageConfig::loadByName('node', self::DEPARTMENT)) {
-        FieldStorageConfig::create(['field_name' => self::DEPARTMENT, 'entity_type' => 'node', 'type' => 'entity_reference', 'cardinality' => 1, 'settings' => ['target_type' => 'taxonomy_term']])->save();
+        FieldStorageConfig::create(['field_name' => self::DEPARTMENT, 'entity_type' => 'node', 'type' => 'entity_reference', 'cardinality' => -1, 'settings' => ['target_type' => 'taxonomy_term']])->save();
       }
       foreach (self::DEPARTMENT_BUNDLES as $bundle) {
         if (NodeType::load($bundle) && !FieldConfig::loadByName('node', $bundle, self::DEPARTMENT)) {
@@ -37,12 +40,12 @@ final class FieldSetup {
             'field_name' => self::DEPARTMENT,
             'entity_type' => 'node',
             'bundle' => $bundle,
-            'label' => 'Department',
-            'description' => 'The department, or one of its programs, this belongs to. News and event listings can show one department, with or without its programs. New items start with this site\'s department.',
+            'label' => 'Departments',
+            'description' => 'The departments, or their programs, this belongs to (one or more). A department\'s news and event listings show everything tagged with it, with or without its programs. New items start with this site\'s department.',
             'settings' => ['handler' => 'default:taxonomy_term', 'handler_settings' => ['target_bundles' => ['department' => 'department'], 'sort' => ['field' => 'name', 'direction' => 'asc'], 'auto_create' => FALSE]],
           ])->save();
           static::form($bundle, self::DEPARTMENT, 'options_select', [], 2);
-          $added[] = "$bundle Department";
+          $added[] = "$bundle Departments";
         }
       }
     }
@@ -65,7 +68,43 @@ final class FieldSetup {
         $weight++;
       }
     }
+    // 1.1.0: an event can have several Event categories, like news.
+    $categories = FieldStorageConfig::loadByName('node', 'field_event_category');
+    if ($categories && $categories->getCardinality() !== -1) {
+      $categories->setCardinality(-1)->save();
+      $added[] = 'several Event categories per event';
+    }
     return $added ? 'Added: ' . implode(', ', $added) . '.' : 'Nothing to add.';
+  }
+
+  /**
+   * 1.1.0: moves 1.0.0's single Department (news, events) into Departments
+   * and removes field_department from those two types (Meck Service keeps
+   * it). Returns how many items were moved.
+   */
+  public static function moveSingle(): int {
+    $storage = \Drupal::entityTypeManager()->getStorage('node');
+    $count = 0;
+    foreach (self::DEPARTMENT_BUNDLES as $bundle) {
+      $old = FieldConfig::loadByName('node', $bundle, self::OLD_DEPARTMENT);
+      if (!$old || !FieldConfig::loadByName('node', $bundle, self::DEPARTMENT)) {
+        continue;
+      }
+      $ids = $storage->getQuery()->accessCheck(FALSE)->condition('type', $bundle)->exists(self::OLD_DEPARTMENT)->execute();
+      foreach (array_chunk($ids, 50) as $chunk) {
+        foreach ($storage->loadMultiple($chunk) as $node) {
+          if ($node->get(self::DEPARTMENT)->isEmpty()) {
+            $node->set(self::DEPARTMENT, $node->get(self::OLD_DEPARTMENT)->getValue());
+            $node->setSyncing(TRUE);
+            $node->save();
+            $count++;
+          }
+        }
+        $storage->resetCache($chunk);
+      }
+      $old->delete();
+    }
+    return $count;
   }
 
   /**
