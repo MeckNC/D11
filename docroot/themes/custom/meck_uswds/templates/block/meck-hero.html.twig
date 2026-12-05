@@ -22,6 +22,8 @@
  * - image: src, srcset, sizes, width, height, alt, or NULL.
  * - focus: CSS object-position from the block's Photo focus.
  * - buttons: [{text, url, style}].
+ * - gradient: a CSS linear-gradient for the color over the photo (meck_hero
+ *   1.2.0); empty keeps the theme's blue.
  */
 #}
 {% set hero_text %}
@@ -45,4 +47,5 @@
   rendered_image: (image and image.src) ? hero_image : null,
   legacy_links: buttons|default([])|map(b => {url: b.url, title: b.text}),
   modifier: 'block',
+  gradient: gradient|default(''),
 } only %}

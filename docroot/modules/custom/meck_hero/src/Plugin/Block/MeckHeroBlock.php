@@ -56,7 +56,64 @@ final class MeckHeroBlock extends BlockBase {
       'focus_x' => NULL,
       'focus_y' => NULL,
       'focus_mode' => '',
+      // 1.2.0: a meck_colors gradient id for the color over the photo; ''
+      // follows the site's default hero gradient (Appearance > Meck page
+      // defaults). The block's own choice always wins.
+      'gradient' => '',
     ] + parent::defaultConfiguration();
+  }
+
+  /**
+   * The meck_colors gradients service, when there.
+   */
+  protected static function gradients(): ?object {
+    return \Drupal::hasService('meck_colors.gradients') ? \Drupal::service('meck_colors.gradients') : NULL;
+  }
+
+  /**
+   * The site's default hero gradient (Meck page defaults), when known.
+   */
+  public static function siteGradient(): string {
+    $id = class_exists('Drupal\\meck_page_title_color\\SiteDefaults') && \Drupal::moduleHandler()->moduleExists('meck_page_title_color')
+      ? \Drupal\meck_page_title_color\SiteDefaults::heroGradient()
+      : '';
+    return $id !== '' && static::gradients()?->get($id) ? $id : '';
+  }
+
+  /**
+   * The gradient form element, or [] when meck_colors is not there.
+   */
+  protected static function gradientElement(string $saved): array {
+    $service = static::gradients();
+    if (!$service || !\Drupal::service('element_info')->hasDefinition('meck_color_picker')) {
+      return ['gradient' => ['#type' => 'value', '#value' => $saved]];
+    }
+    $current = $saved !== '' && $service->get($saved) ? $saved : static::siteGradient();
+    $extra = [];
+    foreach ($service->options($current) as $gid => $label) {
+      $extra[$gid] = [
+        'label' => (string) $label,
+        'hex' => (string) ($service->solid($gid) ?? '#213F7D'),
+        'gradient' => (string) ($service->css($gid, 'left') ?? ''),
+        'text' => '#FFFFFF',
+      ];
+    }
+    if (!$extra) {
+      return ['gradient' => ['#type' => 'value', '#value' => $saved]];
+    }
+    return [
+      'gradient' => [
+        '#type' => 'meck_color_picker',
+        '#title' => new TranslatableMarkup('Gradient color'),
+        '#description' => new TranslatableMarkup('The color over the photo on wide screens. It starts with the site\'s default hero gradient (Appearance › Meck page defaults); a color picked here is kept for this hero.'),
+        '#groups' => [],
+        '#extra' => $extra,
+        '#extra_title' => new TranslatableMarkup('Gradients'),
+        '#shades' => FALSE,
+        '#default_value' => $current !== '' ? $current : array_key_first($extra),
+        '#weight' => 5,
+      ],
+    ];
   }
 
   /**
@@ -202,6 +259,9 @@ final class MeckHeroBlock extends BlockBase {
         '#description' => new TranslatableMarkup('A page on this site starting with / (for example /vote), or a full address starting with https://. Also allowed: mailto: and tel: links.'),
       ];
     }
+    // 1.2.0: the gradient over the photo, with the Meck color picker
+    // (each approved gradient as its swatch).
+    $form += static::gradientElement((string) ($this->configuration['gradient'] ?? ''));
     return $form;
   }
 
@@ -301,6 +361,8 @@ final class MeckHeroBlock extends BlockBase {
     $this->configuration['text'] = trim(str_replace("\r\n", "\n", (string) $form_state->getValue('text')));
     $this->configuration['media_uuid'] = $media ? (string) $media->uuid() : '';
     $this->configuration['decorative'] = (bool) $form_state->getValue('decorative');
+    $gradient = (string) $form_state->getValue('gradient');
+    $this->configuration['gradient'] = $gradient !== '' && preg_match('/^[a-z0-9_]+$/', $gradient) && static::gradients()?->get($gradient) ? $gradient : (string) ($this->configuration['gradient'] ?? '');
     foreach (['primary', 'secondary'] as $which) {
       $this->configuration[$which . '_text'] = $this->buttonValue($form_state, $which . '_text');
       $this->configuration[$which . '_url'] = $this->buttonValue($form_state, $which . '_url');
@@ -378,8 +440,19 @@ final class MeckHeroBlock extends BlockBase {
     }
     $level = in_array((string) $c['heading_level'], ['1', '2', '3', '4', '5', '6'], TRUE) ? (string) $c['heading_level'] : '1';
     $display = in_array((string) $c['heading_display'], ['1', '2', '3', '4', '5', '6'], TRUE) ? (string) $c['heading_display'] : '2';
+    // 1.2.0: the block's gradient, else the site's default hero gradient.
+    $metadata->addCacheTags(['config:meck_gradient_list', 'config:meck_page_title_color.defaults']);
+    $gid = (string) ($c['gradient'] ?? '');
+    if ($gid === '' || !static::gradients()?->get($gid)) {
+      $gid = static::siteGradient();
+    }
+    $gradient = $gid !== '' ? (string) static::gradients()?->css($gid, 'left') : '';
+    if ($gradient !== '' && !(class_exists('Drupal\\meck_colors\\Gradients') && \Drupal\meck_colors\Gradients::isSafe($gradient))) {
+      $gradient = '';
+    }
     $build = [
       '#theme' => 'meck_hero',
+      '#gradient' => $gradient,
       '#level' => 'h' . $level,
       '#display' => $display,
       '#title' => $title,

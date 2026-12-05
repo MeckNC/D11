@@ -2,7 +2,7 @@
 {% set heading_id = heading_id|default('page-title') %}
 {% set heading_tag = heading_level in ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] ? heading_level : 'h1' %}
 {% set hero_image = modifier == 'node' ? rendered_image|default(null)|render : rendered_image %}
-<section class="meck-hero{{ (hero_image or image.src) ? ' meck-hero--has-image' }}{{ modifier ? ' meck-hero--' ~ modifier }}" aria-labelledby="{{ heading_id }}">
+<section class="meck-hero{{ (hero_image or image.src) ? ' meck-hero--has-image' }}{{ modifier ? ' meck-hero--' ~ modifier }}"{% if gradient %} style="--meck-hero-gradient: {{ gradient }};"{% endif %} aria-labelledby="{{ heading_id }}">
   {% if hero_image or image.src %}
     <div class="meck-hero__media">
       {%- if hero_image -%}

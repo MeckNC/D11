@@ -23,6 +23,8 @@ function meck_hero_theme(): array {
         'focus' => '50% 50%',
         'buttons' => [],
         'attributes' => [],
+        // 1.2.0: a CSS linear-gradient for the color over the photo.
+        'gradient' => '',
       ],
     ],
   ];
