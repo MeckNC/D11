@@ -1,0 +1,32 @@
+# Changelog
+
+## 1.1.0 – Dec. 5, 2026
+
+- **The event page (Figma "Events").** New Layout Builder blocks (category
+  Meck Event):
+  - **Banner:** the title (H1), the next date and time ("Thursday, April 2,
+    2026 / 2 p.m. - 3:30 p.m."), and the Sign Up, Add to Calendar, Join
+    Online and Share buttons. Share opens a dialog with LinkedIn, WhatsApp, X,
+    Facebook, Threads, Email and a copy-the-address box.
+  - **Info message and locations:** the event's places (with links to the
+    facility page or a map).
+  - **Event contacts:** name with email and phone chips.
+  - **Future dates:** the event's other upcoming dates and the upcoming
+    dates of events in the same Series (linked), each with Sign up and Add to
+    Calendar.
+  - **Related events:** three upcoming events in the same category (others
+    when too few), on cards with an In person (teal), Online (purple) or
+    Hybrid (orange) bar.
+- **Add to Calendar:** `/meck-event/{node}/calendar/{start}` downloads one
+  date as an .ics file, with its own time and place.
+- **Update 10002** (and install) sets the Meck Event default layout: banner;
+  main column (info and locations, details, contacts) beside Future dates;
+  related events. Members: add Commissioner cards (Compact) to the main
+  column of an event.
+- Times are AP style (2 p.m., 3:30 p.m., noon).
+
+## 1.0.0 – Dec. 4, 2026
+
+- Dates (own time, place, Sign up and Join online links, note), Series, Join
+  Online link, Info message and Event contacts; In person / Online / Hybrid
+  and the Event datetime filled in from Dates; old dates copied in.

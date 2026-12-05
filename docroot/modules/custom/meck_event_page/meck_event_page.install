@@ -7,6 +7,7 @@
 
 declare(strict_types=1);
 
+use Drupal\meck_event_page\DefaultLayout;
 use Drupal\meck_event_page\FieldSetup;
 
 /**
@@ -15,6 +16,7 @@ use Drupal\meck_event_page\FieldSetup;
 function meck_event_page_install(): void {
   FieldSetup::ensure();
   FieldSetup::migrate();
+  DefaultLayout::apply();
 }
 
 /**
@@ -24,4 +26,11 @@ function meck_event_page_update_10001(): string {
   $report = FieldSetup::ensure();
   $count = FieldSetup::migrate();
   return $report . ' ' . $count . ' events got their dates copied.';
+}
+
+/**
+ * Sets the Meck Event page layout (banner, details, future dates, related).
+ */
+function meck_event_page_update_10002(): string {
+  return DefaultLayout::apply();
 }

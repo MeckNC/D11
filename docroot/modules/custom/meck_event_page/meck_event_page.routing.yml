@@ -1,0 +1,12 @@
+meck_event_page.ics:
+  path: '/meck-event/{node}/calendar/{start}'
+  defaults:
+    _controller: '\Drupal\meck_event_page\Controller\IcsController::download'
+  requirements:
+    _entity_access: 'node.view'
+    node: \d+
+    start: \d+
+  options:
+    parameters:
+      node:
+        type: entity:node
