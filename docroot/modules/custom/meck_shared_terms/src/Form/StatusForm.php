@@ -26,7 +26,7 @@ final class StatusForm extends FormBase {
   }
 
   public function buildForm(array $form, FormStateInterface $form_state): array {
-    $lists = $this->t('Department, Service type, Program type and Age group');
+    $lists = $this->t('Department, Service type, Program type, Age group, News category and Events category');
     if ($this->terms->isSource()) {
       $form['note'] = [
         '#markup' => '<p>' . $this->t('This is County: @lists are edited here (Structure > Taxonomy), and every other site follows within about 10 minutes, keeping the same IDs. Feed: <a href=":feed">@feed</a>.', [

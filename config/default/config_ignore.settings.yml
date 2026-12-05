@@ -1,7 +1,6 @@
 mode: simple
 ignored_config_entities:
   - 'acquia_connector.*'
-  - acquia_contenthub.admin_settings
   - 'block.*'
   - 'cohesion_*'
   - 'config_split.config_split.site_type_publisher:status'

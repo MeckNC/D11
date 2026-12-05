@@ -1,5 +1,5 @@
 meck_shared_terms.status:
   title: 'Shared terms'
-  description: 'Department, Service type, Program type and Age group: kept on County, followed by every site.'
+  description: 'Department, Service type, Program type, Age group, News and Events categories: kept on County, followed by every site.'
   route_name: meck_shared_terms.status
   parent: meck_keys.admin_meck_components

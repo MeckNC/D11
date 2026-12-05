@@ -26,7 +26,6 @@ dependencies:
     - taxonomy.vocabulary.user_type
     - workflows.workflow.editorial
   module:
-    - acquia_contenthub
     - acquia_dam
     - block
     - config
@@ -69,7 +68,6 @@ permissions:
   - 'access taxonomy overview'
   - 'access toolbar'
   - 'add section library templates'
-  - 'administer acquia content hub'
   - 'administer acquia_dam'
   - 'administer blocks'
   - 'administer configuration split'

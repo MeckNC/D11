@@ -5,8 +5,6 @@ module:
   acquia_cms_document: 0
   acquia_cms_image: 0
   acquia_connector: 0
-  acquia_contenthub: 0
-  acquia_contenthub_dashboard: 0
   acquia_dam: 0
   acquia_purge: 0
   acsf: 0
@@ -50,7 +48,6 @@ module:
   datetime_range: 0
   dblog: 0
   default_content: 0
-  depcalc: 0
   diff: 0
   document_list: 0
   due_date_reminder: 0
