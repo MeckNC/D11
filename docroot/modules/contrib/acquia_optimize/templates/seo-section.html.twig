@@ -1,0 +1,108 @@
+{#
+/**
+ * @file
+ * Template for Acquia Web Governance SEO results section.
+ * - seo_issues: Array of SEO issues
+ */
+#}
+
+{% set seo_count = seo_issues|length %}
+{% set categorized_issues = {
+  'high': [],
+  'medium': [],
+  'low': [],
+  'technical': []
+} %}
+
+{# Categorize SEO issues by the pre-processed category #}
+{% for issue in seo_issues %}
+  {% set category = issue.category %}
+  {# Add issue to the appropriate category #}
+  {% set categorized_issues = categorized_issues|merge({(category): categorized_issues[category]|merge([issue])}) %}
+{% endfor %}
+
+<div class="ao-category-section" data-section="seo">
+  <div class="ao-category-header" data-toggle="seo" tabindex="0" role="button" aria-expanded="false" aria-controls="seo-content">
+    <div class="ao-category-title">
+      {{ source(image_path ~ "/seo-icon.svg") }}
+      <h3 class="ao-category-name">{{ 'SEO'|t }}</h3>
+    </div>
+
+    <div class="ao-category-count">
+      {% if seo_count > 0 %}
+        {{ source(image_path ~ "/warning-circle.svg") }}
+        <span class="ao-count-number ao-count-number--error">{{ seo_count }}</span>
+      {% else %}
+        {{ source(image_path ~ "/check.svg") }}
+        <span class="ao-count-number ao-count-number--success">0</span>
+      {% endif %}
+      <img src="{{ image_path }}/chevron-down.svg" alt="{{ 'chevron-down'|t }}" class="ao-category-arrow" />
+    </div>
+  </div>
+
+  <div class="ao-category-content" style="display: none;" id="seo-content">
+    {% if seo_count > 0 %}
+      <div class="ao-seo-opportunities">
+        <div class="ao-seo-opportunities-title">{{ 'SEO Opportunities'|t }}</div>
+
+        {% set category_labels = {
+          'high': 'High impact SEO Opportunities'|t,
+          'medium': 'Medium impact SEO Opportunities'|t,
+          'low': 'Low impact SEO Opportunities'|t,
+          'technical': 'Technical SEO Opportunities'|t
+        } %}
+
+        {% for category, issues in categorized_issues %}
+          {% if issues|length > 0 or category in ['high', 'medium', 'low', 'technical'] %}
+            <div class="ao-seo-category" data-category="{{ category }}" data-count="{{ issues|length }}">
+              <div class="ao-seo-category-header">
+                <div class="ao-seo-category-left">
+                  <svg class="ao-seo-category-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    {% if category == 'high' %}
+                      <path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6h-6z" />
+                    {% elseif category == 'medium' %}
+                      <path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z" />
+                    {% elseif category == 'low' %}
+                      <path d="M16 18l2.29-2.29-4.88-4.88-4 4L2 7.41 3.41 6l6 6 4-4 6.3 6.29L22 12v6h-6z" />
+                    {% else %}
+                      <path d="M15.5 1h-8C6.12 1 5 2.12 5 3.5v17C5 21.88 6.12 23 7.5 23h8c1.38 0 2.5-1.12 2.5-2.5v-17C18 2.12 16.88 1 15.5 1zm-4 21c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4.5-4H7V4h9v14z"/>
+                    {% endif %}
+                  </svg>
+                  <span class="ao-seo-category-label">{{ category_labels[category] }}</span>
+                </div>
+                <div class="ao-seo-category-right">
+                  <span class="ao-seo-category-count">{{ issues|length }}</span>
+                  {% if issues|length > 0 %}
+                    {{ source(image_path ~ "/chevron-right.svg") }}
+                  {% endif %}
+                </div>
+              </div>
+
+              {% if issues|length > 0 %}
+                <div class="ao-seo-issues-container" data-category-details="{{ category }}" style="display: none;">
+                  {% for issue in issues %}
+                    <div class="ao-seo-issue">
+                      <div class="ao-seo-issue-badge ao-seo-issue-badge--{{ category }}">{{ category|title }}</div>
+                      <div class="ao-seo-issue-content">
+                        <div class="ao-seo-issue-title">
+                          {{ issue.friendly_name|default(issue.name|default('SEO Issue'|t)) }}
+                        </div>
+                        <div class="ao-seo-issue-description">
+                          {{ issue.description|default('Addressing this issue will improve your search engine ranking.'|t) }}
+                        </div>
+                      </div>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="ao-no-issues">
+        <p>{{ 'No SEO issues were detected on this page.'|t }}</p>
+      </div>
+    {% endif %}
+  </div>
+</div>

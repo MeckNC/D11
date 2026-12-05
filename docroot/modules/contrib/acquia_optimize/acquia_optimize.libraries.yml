@@ -1,0 +1,35 @@
+optimize:
+  js:
+    js/acquiaProcessing.js: {}
+    js/quickScan.js: {}
+  css:
+    theme:
+      css/spinner.css: {}
+      css/quick-scan-modal.css: {}
+  drupalSettings:
+    acquiaOptimize:
+      configUrl: '/admin/config/content/acquia-optimize'
+      accountText: 'Go to your Web Governance account'
+      accountUrl: 'https://new.monsido.com'
+  dependencies:
+    - core/jquery
+    - core/drupal
+    - core/drupalSettings
+    - core/drupal.ajax
+    - core/drupal.dialog
+    - core/drupal.dialog.ajax
+acquia_optimize.app:
+  version: 1.0
+  header: true
+  js:
+    ui/dist/bundle.js:
+      attributes: { type: module }
+  css:
+    theme:
+      css/extension/main.css: {}
+      css/extension/results.css: {}
+  drupalSettings:
+    canvasExtension:
+      acquiaOptimize: { id: 'acquia-optimize', name: 'Acquia Web Governance', description: 'Scan pages to identify accessibility, quality and SEO issues', imgSrc: 'images/logo.svg', accountUrl: 'https://new.monsido.com', accountText: 'Go to your Web Governance account' }
+  dependencies:
+    - canvas/canvas-ui

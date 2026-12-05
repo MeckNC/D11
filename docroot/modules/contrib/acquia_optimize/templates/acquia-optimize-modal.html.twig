@@ -1,0 +1,174 @@
+{#
+/**
+ * @file
+ * Unified template for Acquia Web Governance modal with conditional rendering based on stage.
+ *
+ * Available variables:
+ * - image_path: Base path to the images directory
+ * - config_url: URL to the configuration page
+ *
+ * Variables for results stage:
+ * - has_error: Boolean indicating if there's an error
+ * - error_message: Error message if has_error is true
+ * - total_issues: Total number of issues found
+ * - scan_date: Formatted scan date
+ * - accessibility_issues: Array of accessibility issues
+ * - seo_issues: Array of SEO issues
+ * - readability_data: Readability score and information
+ * - data_protection_violations: Array of data protection issues
+ * - image_path: Base path to the images directory
+ */
+#}
+
+<div class="acquia-optimize-modal-content" data-stage="{{ stage|default('initial') }}">
+  {# Initial Modal Stage #}
+  <div class="stage-initial">
+    <div class="acquia-optimize-modal-header">
+      <div class="acquia-optimize-modal-logo">
+        <img src="{{ image_path }}/logo.svg" alt="{{ 'Acquia Web Governance'|t }}" style="height: 120px; margin-bottom: 20px;">
+      </div>
+      <h2 class="acquia-optimize-modal-title">{{ 'Quick Scan'|t }}</h2>
+      <p class="acquia-optimize-modal-subtitle">{{ 'Receive quick feedback on issues found within this page.'|t }}</p>
+    </div>
+
+    <div class="acquia-optimize-modal-body">
+      <div class="acquia-optimize-scan-section">
+        <button type="button" class="ao-scan-button ao-button--primary" id="ao-start-scan-btn">
+          <span style="margin-right: 8px; font-size: 18px;">⚡</span>
+          {{ 'Start Quick Scan'|t }}
+        </button>
+
+        <div class="acquia-optimize-links">
+          <a href="{{ config_url }}" class="ao-config-link">
+            {{ source(image_path ~ "/settings.svg") }}
+            {{ 'Configure API Settings'|t }}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# Scanning Stage #}
+
+  <div class="stage-scanning">
+    <div class="acquia-optimize-modal-header">
+       <div class="acquia-optimize-scanning-indicator">
+          <img src="{{ image_path }}/start-scan.svg" alt="{{ 'Scanning'|t }}" class="acquia-optimize-scan-icon" style="width: 100px; height: 100px; margin: 20px auto; display: block;" />
+        </div>
+      <h2 class="acquia-optimize-modal-title">{{ 'Quick Scan in progress...'|t }}</h2>
+      <p class="acquia-optimize-modal-subtitle">{{ 'Please wait while we analyze your page'|t }}</p>
+    </div>
+
+    <div class="acquia-optimize-modal-body">
+      <div class="acquia-optimize-scanning-content">
+        <div class="acquia-optimize-scanning-progress">
+          <div class="acquia-optimize-progress-bar">
+            <div class="acquia-optimize-progress-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# Results Stage #}
+  <div class="stage-results">
+    {# Results Stage #}
+    {% if has_error %}
+      {# Error Display #}
+      <div class="acquia-optimize-error-container">
+        <div class="acquia-optimize-error-content">
+          <div class="acquia-optimize-error-icon">
+            <img src="{{ image_path }}/error.svg" alt="{{ 'Error'|t }}" class="acquia-optimize-error-svg" />
+          </div>
+          <h3 class="acquia-optimize-error-title">{{ 'Scan Failed'|t }}</h3>
+          <div class="acquia-optimize-error-message">
+            <strong>{{ 'Error:'|t }}</strong> {{ error_message|e }}
+          </div>
+          <button class="acquia-optimize-retry-btn" data-action="retry-scan">
+            {{ source(image_path ~ "/retry.svg") }}
+            {{ 'Retry Scan'|t }}
+          </button>
+        </div>
+      </div>
+    {% else %}
+      {# Success Results Display #}
+      <div class="acquia-optimize-results-container">
+        <!-- Results Header -->
+                <!-- Results Header -->
+        <div class="acquia-optimize-results-header">
+          {% if total_issues > 0 %}
+            <div class="acquia-optimize-issues-summary">
+              <div class="acquia-optimize-warning-icon">
+                {{ source(image_path ~ "/warning-circle.svg") }}
+              </div>
+              <h2 class="acquia-optimize-results-title">
+                {% trans %}
+                  1 issue total detected
+                {% plural total_issues %}
+                  {{ total_issues }} issues total detected
+                {% endtrans %}
+              </h2>
+            </div>
+          {% else %}
+            <div class="acquia-optimize-issues-summary acquia-optimize-issues-summary--success">
+              <div class="acquia-optimize-success-icon">
+                {{ source(image_path ~ "/check-circle-success.svg") }}
+              </div>
+              <h2 class="acquia-optimize-results-title">
+                {{ 'No issues found'|t }}
+              </h2>
+            </div>
+          {% endif %}
+
+          <p class="acquia-optimize-scan-status-text">{{ 'Quick scan completed successfully'|t }}</p>
+          <p class="acquia-optimize-scan-date">{{ scan_date }}</p>
+
+          <button class="acquia-optimize-rescan-btn" type="button">
+            {{ source(image_path ~ "/reload.svg") }}
+            {{ 'Rescan'|t }}
+          </button>
+        </div>
+
+        <!-- Results Categories -->
+        <div class="acquia-optimize-results-categories">
+          {% include '@acquia_optimize/accessibility-section.html.twig' with {
+            'accessibility_issues': accessibility_issues,
+            'image_path': image_path
+          } %}
+
+          {% include '@acquia_optimize/readability-section.html.twig' with {
+            'readability_data': readability_data,
+            'image_path': image_path
+          } %}
+
+          {% include '@acquia_optimize/seo-section.html.twig' with {
+            'seo_issues': seo_issues,
+            'image_path': image_path
+          } %}
+
+          {% include '@acquia_optimize/data-privacy-section.html.twig' with {
+            'data_protection_violations': data_protection_violations,
+            'image_path': image_path
+          } %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  {# Common Footer - appears on all stages except error states #}
+ <div class="acquia-optimize-common-footer">
+    <div class="acquia-optimize-footer-disclaimer">
+      <p>{{ 'Results are not synchronized to your Acquia Web Governance account.'|t }}<br>
+      {{ 'To learn more visit'|t }}
+      <a href="https://docs.acquia.com/acquia-optimize" target="_blank" rel="noopener noreferrer">
+        {{ 'Acquia Docs'|t }}
+        {{ source(image_path ~ "/external-link.svg") }}
+      </a></p>
+    </div>
+
+    <a href="{{ account_url|default('https://new.monsido.com') }}" class="ao-account-link" target="_blank" rel="noopener noreferrer">
+      {{ account_text|default('Go to your Web Governance account') }}
+      {{ source(image_path ~ "/navigate-external-link.svg") }}
+    </a>
+  </div>
+</div>

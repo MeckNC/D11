@@ -1,0 +1,1819 @@
+/**
+ * @file
+ * CSS for Acquia Web Governance Quick Scan Modal
+ */
+
+/* Stage visibility controls - ensure only one stage shows at a time */
+.acquia-optimize-modal-content > div[class^="stage-"] {
+  display: none !important;
+}
+
+.acquia-optimize-modal-content[data-stage="initial"] .stage-initial {
+  display: block !important;
+}
+
+/* Initial stage specific styling */
+.stage-initial {
+  display: flex;
+  flex-direction: column;
+}
+
+.stage-initial .acquia-optimize-modal-header {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  justify-content: center;
+  margin-bottom: 2px;
+  text-align: center;
+}
+
+.stage-initial .acquia-optimize-modal-logo img {
+  display: block;
+  width: auto;
+  height: 80px;
+  margin: 0 auto;
+  margin-top: 18px;
+}
+
+.stage-initial .acquia-optimize-modal-title {
+  margin: 0 0 8px;
+  letter-spacing: -0.01em;
+  color: #1f2937;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.stage-initial .acquia-optimize-modal-subtitle {
+  margin: 0 0 30px;
+  color: #6b7280;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.stage-initial .acquia-optimize-modal-body {
+  flex-shrink: 0;
+}
+
+.stage-initial .acquia-optimize-scan-section {
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.stage-initial .ao-scan-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 200px;
+  padding: 14px 28px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #0078ff 0%, #0066e6 100%);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.stage-initial .ao-scan-button:hover {
+  transform: translateY(-1px);
+  text-decoration: none;
+  color: white;
+  background: linear-gradient(135deg, #0066e6 0%, #05c 100%);
+}
+
+.stage-initial .ao-scan-button:active {
+  transform: translateY(0);
+}
+
+.stage-initial .acquia-optimize-links {
+  margin-top: 15px;
+}
+
+.stage-initial .ao-config-link {
+  display: inline-flex;
+  align-items: center;
+  transition: color 0.2s ease;
+  text-decoration: none;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.stage-initial .ao-config-link:hover {
+  text-decoration: none;
+  color: #3b82f6;
+}
+
+.stage-initial .acquia-optimize-footer-disclaimer p {
+  margin: 0 0 20px;
+  color: #6b7280;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.stage-initial .ao-account-link {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 auto;
+  padding: 10px 20px;
+  font-size: 13px;
+}
+/* Responsive account link */
+@media (max-width: 768px) {
+  .stage-initial .ao-account-link {
+    justify-content: center;
+    gap: 4px;
+    box-sizing: border-box;
+    padding: 10px 20px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .stage-initial .ao-account-link {
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px 16px;
+    font-size: 12px;
+    gap: 3px;
+  }
+}
+
+.acquia-optimize-modal-content[data-stage="scanning"] .stage-scanning {
+  display: block !important;
+}
+
+.acquia-optimize-modal-content[data-stage="results"] .stage-results {
+  display: block !important;
+}
+
+.acquia-optimize-modal-content[data-stage="error"] .stage-results {
+  display: block !important;
+}
+
+.acquia-optimize-modal-content {
+  position: relative;
+  box-sizing: border-box;
+  min-height: auto;
+  max-height: none;
+  padding: 20px;
+  text-align: center;
+  border: none;
+  background: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Responsive modal content */
+@media (max-width: 768px) {
+  .acquia-optimize-modal-content {
+    padding: 15px;
+  }
+
+  .stage-initial .acquia-optimize-modal-title {
+    font-size: 24px !important;
+  }
+
+  .stage-initial .acquia-optimize-modal-subtitle {
+    margin: 0 0 20px !important;
+    font-size: 14px !important;
+  }
+
+  .stage-initial .acquia-optimize-modal-logo img {
+    height: 60px !important;
+    margin-top: 10px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .acquia-optimize-modal-content {
+    padding: 10px;
+  }
+
+  .stage-initial .acquia-optimize-modal-title {
+    margin: 0 0 6px !important;
+    font-size: 20px !important;
+  }
+
+  .stage-initial .acquia-optimize-modal-subtitle {
+    margin: 0 0 15px !important;
+    font-size: 13px !important;
+    line-height: 1.4 !important;
+  }
+
+  .stage-initial .acquia-optimize-modal-logo img {
+    height: 50px !important;
+    margin-top: 5px !important;
+  }
+}
+
+/* Modal Header */
+.ao-modal-header {
+  margin-bottom: 20px;
+}
+
+.ao-logo {
+  display: block;
+  width: 80px;
+  height: auto;
+  margin: 0 auto;
+}
+
+/* Main Content */
+.ao-content .ao-heading {
+  margin: 20px 0 8px;
+  color: #1f2937;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.ao-content .ao-subheading {
+  margin: 0 0 30px;
+  color: #6b7280;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* Main Actions - only scan button */
+.ao-modal-actions {
+  margin: 30px 0 20px;
+  padding: 0 30px;
+  text-align: center;
+}
+
+/* Main Action Button */
+.ao-scan-button,
+.ao-rescan-button,
+.ao-retry-button,
+.acquia-optimize-retry-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 200px;
+  padding: var(--ao-spacing-base) var(--ao-spacing-xl);
+  cursor: pointer;
+  transition: all var(--ao-transition-fast);
+  text-decoration: none;
+  color: var(--ao-color-white);
+  border: none;
+  border-radius: var(--ao-border-radius);
+  background: var(--ao-color-primary);
+  font-size: var(--ao-font-size-lg);
+  font-weight: var(--ao-font-weight-semibold);
+}
+
+.ao-scan-button:hover,
+.ao-rescan-button:hover,
+.ao-retry-button:hover,
+.acquia-optimize-retry-btn:hover {
+  text-decoration: none;
+  color: var(--ao-color-white);
+  background: var(--ao-color-primary-dark);
+}
+
+/* Enhanced Acquia Web Governance Scan Button */
+.acquia-optimize-scan-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  min-width: 200px;
+  max-width: 300px;
+  min-height: 56px;
+  padding: 16px 24px 16px 72px;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  text-decoration: none !important;
+  text-indent: 10px !important;
+  letter-spacing: 0.02em;
+  color: white !important;
+  border: none !important;
+  border-radius: 12px !important;
+  background:
+    url('data:image/svg+xml;utf8,<svg width="19" height="28" viewBox="0 0 128 163" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M94.0336 40.7068C80.655 30.1834 72.171 15.4996 67.7659 6.85244L65.5633 2.20257L65.3969 1.85705C65.0347 1.10464 63.9643 1.10143 63.5975 1.85165L62.7081 3.67095L61.0766 7.17875C56.6714 15.9075 48.1059 30.3465 34.8089 40.7068C14.5778 56.6958 2.25977 75.6216 2.25977 99.2789C2.25977 129.462 25.8354 162.338 64.5028 162.338C103.17 162.338 126.583 129.462 126.583 99.2789C126.583 75.6216 114.346 56.6958 94.0336 40.7068Z" fill="white"/><path fill-rule="evenodd" clip-rule="evenodd" d="M53.9225 69.3629C53.9225 66.1464 57.0773 63.9822 60.0208 64.8672L89.9926 73.9876C91.9365 74.576 93.3392 76.3678 93.3392 78.481V124.471C93.3392 127.748 90.1137 129.842 87.2294 128.963L75.4225 125.37V131.638C75.4225 134.915 72.1971 137.009 69.3127 136.13L39.3518 127.013C37.4082 126.424 36.0059 124.632 36.0059 122.52V76.5295C36.0059 73.41 39.1481 71.1451 42.1157 72.0373L53.9225 75.6302V69.3629ZM53.9225 83.1213L43.1725 79.8501V120.684L68.2559 128.317V123.19L57.2758 119.848C55.3129 119.256 53.9225 117.407 53.9225 115.353V83.1213ZM75.4225 117.879L86.1725 121.151V80.3163L61.0892 72.6834V77.811L72.0765 81.1544C74.0201 81.743 75.4225 83.5347 75.4225 85.6476V117.879ZM68.2559 115.698L61.0892 113.518V85.3021L68.2559 87.4829V115.698Z" fill="%233b82f6"/></svg>') no-repeat 25px center,
+    linear-gradient(135deg, #0078ff 0%, #0066e6 100%);
+  box-shadow:
+    0 2px 8px rgb(0, 0, 0, 0.1),
+    0 1px 3px rgb(0, 0, 0, 0.06);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 17px !important;
+  font-weight: 600;
+  line-height: 1.2;
+  gap: 8px;
+}
+
+/* Responsive design for Acquia scan button */
+@media (max-width: 768px) {
+  .acquia-optimize-scan-button {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 60px;
+    padding: 18px 24px 18px 60px;
+    border-radius: 14px !important;
+    font-size: 18px;
+  }
+
+  .acquia-optimize-simple-container {
+    margin: 16px 0;
+    border-radius: 12px !important;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: more) {
+  .acquia-optimize-scan-button {
+    border: 2px solid #fff;
+    background: #0550e6;
+  }
+
+  .acquia-optimize-scan-button:hover {
+    border-color: #fff;
+    background: #0240b8;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .acquia-optimize-scan-button {
+    transition: none;
+  }
+
+  .acquia-optimize-scan-button:hover {
+    transform: none;
+  }
+
+  .acquia-optimize-scan-button:active {
+    transform: none;
+  }
+}
+
+/* Style the button container */
+.acquia-optimize-simple-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 20px 0;
+  text-align: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  box-shadow:
+    0 1px 3px rgb(0, 0, 0, 0.05),
+    0 1px 2px rgb(0, 0, 0, 0.1);
+}
+
+/* Configure API Settings Link */
+.ao-config-link {
+  display: inline-flex;
+  align-items: center;
+  margin: 20px 0;
+  text-decoration: none;
+  opacity: 0.8;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.ao-config-link svg {
+  margin-right: 6px;
+}
+.ao-config-link:hover {
+  text-decoration: underline;
+  color: #374151;
+}
+
+/* Footer */
+.ao-modal-footer {
+  padding-top: 20px;
+  text-align: center;
+  border-top: 1px solid #e5e7eb;
+}
+
+.ao-disclaimer {
+  margin: 0 0 15px;
+  color: #6b7280;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ao-disclaimer a {
+  text-decoration: none;
+  color: #3b82f6;
+}
+
+.ao-disclaimer a:hover {
+  text-decoration: underline;
+}
+
+.ao-modal-footer .ao-account-link {
+  display: inline-block;
+  margin-top: 10px;
+  text-decoration: none;
+  color: #3b82f6;
+  font-size: 14px;
+}
+
+/* Scanning state */
+.ao-modal-scanning {
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.ao-scanning-container {
+  padding: 0;
+}
+
+.ao-spinner {
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 20px;
+  animation: ao-spin 1s linear infinite;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #3b82f6;
+  border-radius: 50%;
+}
+
+@keyframes ao-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.ao-scanning-message {
+  margin: 0;
+  color: #6b7280;
+  font-size: 16px;
+}
+
+/* Modal dialog customizations - Enhanced responsive design */
+.acquia-optimize-dialog {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  width: 95% !important;
+  max-width: 600px !important;
+  max-height: 95vh !important;
+  margin: 10px auto !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+/* Responsive modal adjustments */
+@media (max-width: 768px) {
+  .acquia-optimize-dialog {
+    position: fixed !important;
+    top: 5% !important;
+    left: 2.5% !important;
+    width: 95% !important;
+    max-width: 95% !important;
+    max-height: 90vh !important;
+    margin: 5px !important;
+    transform: none !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .acquia-optimize-dialog {
+    position: fixed !important;
+    top: 2.5% !important;
+    left: 1% !important;
+    width: 98% !important;
+    max-width: 98% !important;
+    max-height: 95vh !important;
+    margin: 1% !important;
+    transform: none !important;
+  }
+}
+
+.acquia-optimize-dialog .ui-dialog-titlebar {
+  position: relative !important;
+  min-height: 20px !important;
+  padding: 16px 50px 16px 20px !important;
+  cursor: move !important; /* Enable drag cursor */ /* Prevent text selection during drag */
+  user-select: none !important;
+  border-bottom: 1px solid #e5e7eb !important;
+  border-radius: 8px 8px 0 0 !important;
+  background: #f8f9fa !important;
+}
+
+.acquia-optimize-dialog .ui-dialog-title {
+  margin: 0 !important;
+  color: #1f2937 !important;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+}
+
+.acquia-optimize-dialog .ui-dialog-titlebar-close {
+  position: absolute !important;
+  z-index: 999 !important;
+  top: 50% !important;
+  right: 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 32px !important;
+  height: 32px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  transform: translateY(-50%) !important;
+  opacity: 1 !important;
+  border: 2px solid #6b7280 !important;
+  border-radius: 50% !important;
+  background: #fff !important;
+  box-shadow: 0 1px 3px rgb(0, 0, 0, 0.1) !important;
+}
+
+.acquia-optimize-dialog .ui-dialog-titlebar-close::before {
+  display: block !important;
+  width: 12px !important;
+  height: 12px !important;
+  content: "" !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23374151' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='18' y1='6' x2='6' y2='18'%3E%3C/line%3E%3Cline x1='6' y1='6' x2='18' y2='18'%3E%3C/line%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: contain !important;
+}
+
+.acquia-optimize-dialog .ui-dialog-titlebar-close:hover::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23111827' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='18' y1='6' x2='6' y2='18'%3E%3C/line%3E%3Cline x1='6' y1='6' x2='18' y2='18'%3E%3C/line%3E%3C/svg%3E") !important;
+}
+
+.acquia-optimize-dialog .ui-dialog-titlebar-close .ui-icon {
+  display: none !important;
+}
+
+.acquia-optimize-dialog .ui-dialog-titlebar-close span {
+  display: none !important;
+}
+
+.acquia-optimize-dialog .ui-dialog-content {
+  overflow-y: auto !important;
+  max-height: calc(90vh - 80px) !important;
+  padding: 0 !important;
+}
+
+/* Hide any unwanted layout regions and empty divs */
+.acquia-optimize-dialog .layout-region__content:empty,
+.acquia-optimize-dialog .layout-region__content:not(:has(*)),
+.acquia-optimize-dialog .layout-region:empty,
+.acquia-optimize-dialog .layout-container:empty,
+.acquia-optimize-dialog .layout-region__content {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+/* Ensure our modal content is visible */
+.acquia-optimize-dialog .acquia-optimize-modal-content {
+  display: block !important;
+  visibility: visible !important;
+}
+
+/* Hide the poll button completely */
+.ao-poll-button,
+.ao-auto-refresh-btn {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+/* Results Section Styling - Better UI/UX */
+.acquia-optimize-results-container {
+  padding: 20px;
+  text-align: left;
+}
+
+.acquia-optimize-results-header {
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  text-align: center;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.acquia-optimize-issues-summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.acquia-optimize-warning-icon,
+.acquia-optimize-success-icon {
+  flex-shrink: 0;
+}
+
+.acquia-optimize-warning-icon svg,
+.acquia-optimize-success-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.acquia-optimize-results-title {
+  margin: 0;
+  color: #dc2626; /* Red color to match the warning icon */
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.acquia-optimize-issues-summary--success .acquia-optimize-results-title {
+  color: #16a34a; /* Green color for success state */
+}
+
+.acquia-optimize-results-icon {
+  margin-bottom: 15px;
+}
+
+.issue-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  color: white;
+  border-radius: 50%;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.issue-count-badge.success {
+  background: #16a34a;
+}
+
+.issue-count-badge.error {
+  background: #dc2626;
+}
+
+.acquia-optimize-scan-status-text {
+  margin: 0 0 10px;
+  color: #6b7280;
+  font-size: 16px;
+}
+
+.acquia-optimize-scan-date {
+  margin: 0 0 20px;
+  color: #9ca3af;
+  font-size: 14px;
+}
+
+.acquia-optimize-rescan-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  background: #3b82f6;
+  font-size: 14px;
+  font-weight: 600;
+  gap: 8px;
+}
+
+.acquia-optimize-rescan-btn:hover {
+  background: #2563eb;
+}
+
+/* Category Section Styling */
+.ao-category-section {
+  overflow: hidden;
+  margin-bottom: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.ao-category-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  border-bottom: 1px solid transparent;
+}
+
+.ao-category-header:hover {
+  background: #f9fafb;
+}
+
+.ao-category-header[aria-expanded="true"] {
+  border-bottom: 1px solid #e5e7eb;
+  background: #f9fafb;
+}
+
+.ao-category-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ao-category-icon {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  opacity: 1;
+  fill: #3b82f6;
+}
+
+.ao-category-name {
+  margin: 0;
+  color: #1f2937;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.ao-category-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ao-warning-icon,
+.ao-check-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  fill: #374151;
+}
+
+.ao-issue-header .ao-warning-icon {
+  fill: #dc2626;
+  width: 16px;
+  height: 16px;
+}
+.ao-warning-icon {
+  fill: #d97706;
+}
+
+.ao-check-icon {
+  fill: #16a34a;
+}
+
+.ao-count-number {
+  min-width: 24px;
+  text-align: center;
+  color: #374151;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.ao-count-number--error {
+  color: #dc2626;
+}
+
+.ao-count-number--success {
+  color: #16a34a;
+}
+
+.ao-count-number--warning {
+  color: #f59e0b;
+}
+
+.ao-category-arrow {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.2s;
+  fill: #6b7280;
+}
+
+.ao-category-header[aria-expanded="true"] .ao-category-arrow {
+  transform: rotate(180deg);
+}
+
+/* Category Content */
+.ao-category-content {
+  padding: 0 20px 16px;
+}
+
+.ao-subcategory {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  cursor: pointer;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.ao-subcategory:last-child {
+  border-bottom: none;
+}
+
+.ao-subcategory-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ao-subcategory-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 20px;
+  text-transform: uppercase;
+  color: white;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ao-subcategory-badge--a {
+  background: #dc2626;
+}
+
+.ao-subcategory-badge--aa {
+  background: #ea580c;
+}
+
+.ao-subcategory-badge--aaa {
+  background: #7c3aed;
+}
+
+.ao-subcategory-text {
+  color: #374151;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ao-subcategory-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ao-subcategory-count-text {
+  color: #3b82f6;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ao-subcategory-arrow {
+  width: 16px;
+  height: 16px;
+  fill: #374151;
+}
+
+/* No Issues State */
+.ao-no-issues {
+  padding: 20px;
+  text-align: center;
+  color: #6b7280;
+  font-style: italic;
+}
+
+/* Readability Grade Box Styling */
+.ao-readability-grade-box {
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid #93c5fd;
+  border-left: 4px solid #2563eb;
+  border-radius: 6px;
+  background: #dbeafe;
+}
+
+.ao-readability-grade {
+  color: #1f2937;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.ao-readability-description {
+  color: #374151;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.ao-readability-explanation {
+  margin: 0 0 12px;
+  color: #6b7280;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.ao-readability-explanation:last-child {
+  margin-bottom: 0;
+}
+
+/* SEO Section Specific Styles */
+.ao-seo-opportunities {
+  margin-top: 10px;
+  padding: 0;
+}
+
+.ao-seo-opportunities-title {
+  margin: 0 0 16px;
+  padding-bottom: 8px;
+  color: #1f2937;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.ao-seo-category {
+  margin-bottom: 12px;
+  padding: 12px 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #f9fafb;
+}
+
+.ao-seo-category:last-child {
+  margin-bottom: 0;
+}
+
+.ao-seo-category-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ao-seo-category-header:hover {
+  margin: -4px;
+  padding: 4px;
+  border-radius: 4px;
+  background: rgb(59, 130, 246, 0.05);
+}
+
+.ao-seo-category-header .ao-seo-category-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ao-seo-category-icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  fill: #6b7280;
+}
+
+/* Color coding for different SEO category icons */
+.ao-seo-category[data-category="high"] .ao-seo-category-icon {
+  fill: #dc2626; /* Red for high impact */
+}
+
+.ao-seo-category[data-category="medium"] .ao-seo-category-icon {
+  fill: #f59e0b; /* Orange for medium impact */
+}
+
+.ao-seo-category[data-category="low"] .ao-seo-category-icon {
+  fill: #3b82f6; /* Blue for low impact */
+}
+
+.ao-seo-category[data-category="technical"] .ao-seo-category-icon {
+  fill: #7c3aed; /* Purple for technical */
+}
+
+.ao-seo-category-label {
+  color: #374151;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.ao-seo-category-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ao-seo-category-count {
+  min-width: 20px;
+  text-align: center;
+  color: #6b7280;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ao-seo-category-right .ao-subcategory-arrow {
+  width: 12px;
+  height: 12px;
+  fill: #374151;
+  transition: transform 0.2s ease;
+}
+
+/* Hide arrow when count is 0 */
+.ao-seo-category[data-count="0"] .ao-subcategory-arrow {
+  display: none;
+}
+
+.ao-seo-issues-container {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  background: white;
+}
+
+.ao-seo-issue {
+  margin-bottom: 8px;
+  padding: 12px;
+  border-left: 3px solid #3b82f6;
+  border-radius: 4px;
+  background: #f8fafc;
+}
+
+.ao-seo-issue:last-child {
+  margin-bottom: 0;
+}
+
+.ao-seo-issue-badge {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 2px 8px;
+  text-transform: uppercase;
+  color: #2563eb;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ao-seo-issue-badge--high {
+  color: #dc2626;
+  background: #fee2e2;
+}
+
+.ao-seo-issue-badge--medium {
+  color: #d97706;
+  background: #fef3c7;
+}
+
+.ao-seo-issue-badge--low {
+  color: #2563eb;
+  background: #dbeafe;
+}
+
+.ao-seo-issue-badge--technical {
+  color: #7c3aed;
+  background: #f3e8ff;
+}
+
+.ao-seo-issue-content {
+  margin: 0;
+}
+
+.ao-seo-issue-title {
+  margin: 0 0 8px;
+  color: #1f2937;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ao-seo-issue-description {
+  margin: 0;
+  color: #6b7280;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Data Privacy Section Simple Styles */
+.ao-data-privacy-content {
+  padding: 20px 0;
+}
+
+.ao-no-issues-text {
+  margin: 0 0 16px;
+  color: #374151;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.ao-data-privacy-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ao-data-privacy-list li {
+  position: relative;
+  padding: 8px 0 8px 24px;
+  color: #374151;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.ao-data-privacy-list li::before {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  content: "•";
+  color: #6b7280;
+  font-weight: bold;
+}
+
+/* Data privacy issues styling */
+.ao-data-privacy-content .ao-issue-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #fecaca;
+  background: #fef2f2;
+}
+
+.ao-data-privacy-content .ao-issue-warning-icon {
+  flex-shrink: 0;
+}
+
+.ao-data-privacy-content .ao-issue-title {
+  flex: 1;
+  color: #991b1b;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ao-data-privacy-content .ao-issue-content {
+  padding: 16px;
+  color: #374151;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Issue Details */
+.ao-issues-container {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #f9fafb;
+}
+
+.ao-issues-heading {
+  margin: 0 0 16px;
+  color: #1f2937;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.ao-issue {
+  overflow: hidden;
+  margin-bottom: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: white;
+}
+
+.ao-issue:last-child {
+  margin-bottom: 0;
+}
+
+.ao-issue-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #fecaca;
+  background: #fef2f2;
+}
+
+.ao-issue-warning-icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.ao-issue-title {
+  color: #991b1b;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ao-issue-content {
+  padding: 16px;
+}
+
+.ao-issue-description {
+  margin: 0 0 12px;
+  color: #374151;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.ao-issue-code {
+  overflow-x: auto;
+  margin: 12px 0;
+  padding: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: #e5e7eb;
+  border-radius: 4px;
+  background: #1f2937;
+  font-family: Monaco, Menlo, "Ubuntu Mono", monospace;
+  font-size: 12px;
+}
+
+.ao-issue-meta {
+  margin-top: 12px;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.ao-issue-meta-label {
+  color: #374151;
+  font-weight: 600;
+}
+
+/* Collapsible behavior */
+.ao-category-section:not([data-expanded="true"]) .ao-category-content {
+  display: none;
+}
+
+.ao-category-section[data-expanded="true"] .ao-category-content {
+  display: block;
+}
+
+/* Common Footer Styling */
+.acquia-optimize-common-footer {
+  margin-top: 20px;
+  margin-bottom: 10px;
+  padding-top: 20px;
+  text-align: center;
+  border-top: 1px solid #e5e7eb;
+}
+
+.acquia-optimize-footer-disclaimer {
+  margin-bottom: 15px;
+}
+
+.acquia-optimize-footer-disclaimer p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.acquia-optimize-footer-disclaimer a {
+  text-decoration: none;
+  color: #3b82f6;
+}
+.acquia-optimize-footer-disclaimer a span {
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.acquia-optimize-footer-disclaimer a:hover {
+  text-decoration: underline;
+}
+
+.ao-account-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  transition: all 0.2s;
+  text-decoration: none;
+  color: #3b82f6;
+  border: 1px solid #3b82f6;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  gap: 6px;
+}
+
+/* Button primary variant */
+.ao-button--primary {
+  color: white;
+  background: #3b82f6;
+}
+
+.ao-button--primary:hover {
+  color: white;
+  background: #2563eb;
+}
+
+/* JavaScript-generated content styles */
+.ao-scanning-content {
+  max-width: 450px;
+  margin: 0 auto;
+}
+
+.ao-scanning-spinner {
+  margin-bottom: 40px;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.ao-scanning-title {
+  margin: 0 0 16px;
+  letter-spacing: -0.025em;
+  color: #111827;
+  font-size: 32px;
+  font-weight: 600;
+}
+
+.ao-scanning-description {
+  margin: 0 0 40px;
+  color: #4b5563;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.ao-scanning-progress {
+  margin-top: 20px;
+}
+
+.ao-progress-bar {
+  overflow: hidden;
+  width: 100%;
+  height: 8px;
+  margin-bottom: 16px;
+  border-radius: 6px;
+  background: #f3f4f6;
+  box-shadow: inset 0 1px 2px rgb(0, 0, 0, 0.1);
+}
+
+.ao-progress-fill {
+  width: 0%;
+  height: 100%;
+  transition: width 0.5s ease;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+  box-shadow: 0 1px 3px rgb(59, 130, 246, 0.4);
+}
+
+.ao-scanning-status {
+  margin: 0;
+  margin-top: 8px;
+  color: #6b7280;
+  font-size: 15px;
+  font-style: italic;
+}
+
+/* Error state styles */
+.ao-modal-error {
+  padding: 40px 20px;
+  text-align: center;
+}
+
+/* Error Container Styles for Template */
+.acquia-optimize-error-container {
+  padding: 40px 20px;
+  text-align: center;
+  background: #fff;
+}
+
+.acquia-optimize-error-content {
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.acquia-optimize-error-icon {
+  margin-bottom: 30px;
+}
+
+.acquia-optimize-error-svg {
+  display: block !important;
+  width: 120px !important;
+  height: auto !important;
+  margin: 0 auto !important;
+  filter: drop-shadow(0 2px 4px rgb(0, 0, 0, 0.1));
+}
+
+.acquia-optimize-error-title {
+  margin: 0 0 15px;
+  color: #1f2937;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.acquia-optimize-error-message {
+  margin: 0 0 30px;
+  color: #6b7280;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.acquia-optimize-error-message strong {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.acquia-optimize-retry-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 200px;
+  padding: 14px 32px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  box-shadow: 0 2px 4px rgb(59, 130, 246, 0.2);
+  text-shadow: 0 1px 2px rgb(0, 0, 0, 0.1);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.acquia-optimize-retry-btn svg {
+  margin-right: 8px;
+}
+
+.acquia-optimize-retry-btn:hover {
+  transform: translateY(-1px);
+  text-decoration: none;
+  color: white;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  box-shadow: 0 4px 8px rgb(59, 130, 246, 0.3);
+}
+
+.acquia-optimize-retry-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgb(59, 130, 246, 0.2);
+}
+
+.acquia-optimize-retry-btn:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(59, 130, 246, 0.3);
+}
+
+.ao-error-icon {
+  margin-bottom: 20px;
+  color: #ef4444;
+}
+
+.ao-error-title {
+  margin: 0 0 10px;
+  color: #1f2937;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.ao-error-message {
+  margin: 0 0 30px;
+  color: #6b7280;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.ao-retry-button {
+  padding: 12px 24px;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #1a7ba8 0%, #2563eb 100%);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.ao-retry-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgb(26, 123, 168, 0.3);
+}
+
+/* Results state styles */
+.ao-modal-results {
+  padding: 30px;
+  text-align: center;
+}
+
+.ao-results-header h3 {
+  margin: 0 0 10px;
+  color: #1f2937;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.ao-scan-date {
+  margin: 0 0 30px;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.ao-results-summary {
+  margin-bottom: 40px;
+  padding: 24px;
+  border: 1px solid #fecaca;
+  border-left: 4px solid #ef4444;
+  border-radius: 8px;
+  background: #fef2f2;
+}
+
+.ao-total-issues {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.ao-issue-count {
+  color: #dc2626;
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.ao-issue-label {
+  letter-spacing: -0.025em;
+  text-transform: lowercase;
+  color: #991b1b;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.ao-results-categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.ao-category {
+  padding: 20px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.ao-category h4 {
+  margin: 0 0 10px;
+  color: #6b7280;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ao-category .ao-count {
+  color: #1f2937;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.ao-results-actions {
+  margin-top: 30px;
+}
+
+.ao-rescan-button {
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: #1a7ba8;
+  border: 2px solid #1a7ba8;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ao-rescan-button:hover {
+  color: white;
+  background: #1a7ba8;
+}
+
+/* Stage-based visibility controls using CSS */
+.acquia-optimize-modal-content[data-stage="initial"] .stage-scanning,
+.acquia-optimize-modal-content[data-stage="initial"] .stage-results {
+  display: none !important;
+}
+
+.acquia-optimize-modal-content[data-stage="scanning"] .stage-initial,
+.acquia-optimize-modal-content[data-stage="scanning"] .stage-results {
+  display: none !important;
+}
+
+.acquia-optimize-modal-content[data-stage="results"] .stage-initial,
+.acquia-optimize-modal-content[data-stage="results"] .stage-scanning {
+  display: none !important;
+}
+
+/* Scanning Stage Specific Styles */
+.stage-scanning .acquia-optimize-modal-header {
+  margin-bottom: 30px;
+}
+
+.stage-scanning .acquia-optimize-modal-logo img {
+  display: block;
+  height: 20px;
+  margin: 0 auto 20px;
+}
+
+.stage-scanning .acquia-optimize-modal-title {
+  margin: 0 0 8px;
+  color: #1f2937;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.stage-scanning .acquia-optimize-modal-subtitle {
+  margin: 0 0 30px;
+  color: #6b7280;
+  font-size: 16px;
+}
+
+.acquia-optimize-scanning-content {
+  max-width: 400px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.acquia-optimize-scanning-indicator {
+  margin-top: 18px;
+}
+
+.acquia-optimize-scan-icon {
+  display: block !important;
+  width: 100px !important;
+  height: 120px !important;
+  margin: 0 auto 20px !important;
+  animation: pulse 2s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  from {
+    transform: scale(0.95);
+    opacity: 0.6;
+  }
+
+  to {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+}
+
+.acquia-optimize-scanning-progress {
+  margin: 30px 0;
+}
+
+.acquia-optimize-progress-bar {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 6px;
+  margin-bottom: 20px;
+  border-radius: 3px;
+  background: #f3f4f6;
+}
+
+.acquia-optimize-progress-fill {
+  width: 25%;
+  height: 100%;
+  transition: width 0.5s ease;
+  animation: progress-glow 2s ease-in-out infinite;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #1a7ba8, #3b82f6);
+}
+
+@keyframes progress-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 5px rgb(26, 123, 168, 0.3);
+  }
+
+  50% {
+    box-shadow: 0 0 15px rgb(26, 123, 168, 0.6);
+  }
+}
+
+.acquia-optimize-progress-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.acquia-optimize-progress-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  transition: opacity 0.3s ease;
+  opacity: 0.5;
+}
+
+.acquia-optimize-progress-step.active {
+  opacity: 1;
+  color: #1a7ba8;
+}
+
+.acquia-optimize-step-number {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: #6b7280;
+  border-radius: 50%;
+  background: #f3f4f6;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.acquia-optimize-progress-step.active .acquia-optimize-step-number {
+  animation: step-pulse 1s ease-in-out infinite;
+  color: white;
+  background: #1a7ba8;
+}
+
+@keyframes step-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+.acquia-optimize-step-label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.acquia-optimize-progress-step.active .acquia-optimize-step-label {
+  color: #1a7ba8;
+  font-weight: 600;
+}
+
+.acquia-optimize-scanning-status {
+  margin-top: 30px;
+}
+
+.acquia-optimize-scanning-status p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 14px;
+  font-style: italic;
+}
+
+/* Comprehensive Responsive Design for Modal */
+@media (max-width: 768px) {
+  /* Modal adjustments */
+  .acquia-optimize-dialog .ui-dialog-titlebar {
+    padding: 12px 40px 12px 16px !important;
+  }
+
+  .acquia-optimize-dialog .ui-dialog-title {
+    font-size: 16px !important;
+  }
+
+  /* Footer disclaimer responsive */
+  .stage-initial .acquia-optimize-footer-disclaimer p,
+  .acquia-optimize-footer-disclaimer p {
+    margin: 0 0 15px !important;
+    color: #6b7280;
+    font-size: 13px !important;
+    line-height: 1.4 !important;
+  }
+
+  /* Configure link responsive */
+  .ao-config-link {
+    font-size: 13px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Very small screens */
+  .acquia-optimize-dialog .ui-dialog-titlebar {
+    padding: 10px 35px 10px 12px !important;
+  }
+
+  .acquia-optimize-dialog .ui-dialog-title {
+    font-size: 14px !important;
+  }
+
+  /* Footer text very small screens */
+  .stage-initial .acquia-optimize-footer-disclaimer p,
+  .acquia-optimize-footer-disclaimer p {
+    margin: 0 0 12px !important;
+    color: #6b7280;
+    font-size: 12px !important;
+    line-height: 1.3 !important;
+  }
+
+  /* Configure link very small */
+  .ao-config-link {
+    margin: 15px 0 !important;
+    font-size: 12px !important;
+  }
+
+  /* Close button adjustment */
+  .acquia-optimize-dialog .ui-dialog-titlebar-close {
+    right: 8px !important;
+    width: 28px !important;
+    height: 28px !important;
+  }
+}

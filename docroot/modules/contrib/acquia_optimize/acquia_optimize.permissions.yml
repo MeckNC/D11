@@ -1,0 +1,8 @@
+scan acquia optimize:
+  title: 'Acquia Web Governance Scanning'
+  description: 'Allows users to perform Acquia Web Governance scan'
+  restrict access: true
+administer acquia optimize:
+  title: 'Acquia Web Governance Administration'
+  description: 'Allows users to access and modify Acquia Web Governance settings'
+  restrict access: true

@@ -1,0 +1,91 @@
+{#
+/**
+ * @file
+ * Template for Acquia Web Governance accessibility results section.
+ *
+ * Available variables:
+ * - accessibility_errors: Array of accessibility issues grouped by level
+ */
+#}
+
+{% set issue_count = accessibility_issues|length %}
+{% set level_issues = {
+  'A': accessibility_issues|filter(issue => issue.level == 'A'),
+  'AA': accessibility_issues|filter(issue => issue.level == 'AA'),
+  'AAA': accessibility_issues|filter(issue => issue.level == 'AAA')
+} %}
+
+<div class="ao-category-section" data-section="accessibility">
+  <div class="ao-category-header" data-toggle="accessibility" tabindex="0" role="button" aria-expanded="false" aria-controls="accessibility-content">
+    <div class="ao-category-title">
+        <img src="{{ image_path }}/accessibility.svg" alt="{{ 'Accessibility'|t }}" class="ao-category-icon" width="24" height="24" />
+      <h3 class="ao-category-name">{{ 'Accessibility'|t }}</h3>
+    </div>
+
+    <div class="ao-category-count">
+      {% if issue_count > 0 %}
+        {{ source(image_path ~ "/warning-circle.svg") }}
+        <span class="ao-count-number ao-count-number--error">{{ issue_count }}</span>
+      {% else %}
+        {{ source(image_path ~ "/check.svg") }}
+        <span class="ao-count-number ao-count-number--success">0</span>
+      {% endif %}
+      <img src="{{ image_path }}/chevron-down.svg" alt="{{ 'chevron-down'|t }}" class="ao-category-arrow" />
+    </div>
+  </div>
+
+  <div class="ao-category-content" style="display: none;" id="accessibility-content">
+    {% if issue_count > 0 %}
+      {% for level, issues in level_issues %}
+        {% if issues|length > 0 %}
+          <div class="ao-subcategory" data-level="{{ level }}">
+            <div class="ao-subcategory-label">
+              <div class="ao-subcategory-badge ao-subcategory-badge--{{ level|lower }}">{{ level }}</div>
+              <span class="ao-subcategory-text">{{ 'Failing @level checks'|t({'@level': level}) }}</span>
+            </div>
+            <div class="ao-subcategory-count">
+              <span class="ao-subcategory-count-text">{{ 'View @count issues'|t({'@count': issues|length}) }}</span>
+              <img src="{{ image_path }}/chevron-right.svg" alt="{{ 'chevron-down'|t }}" class="ao-subcategory-arrow" />
+            </div>
+          </div>
+
+          <div class="ao-issues-container" data-level-details="{{ level }}" style="display: none;">
+            <h4 class="ao-issues-heading">{{ 'Level @level Issues'|t({'@level': level}) }}</h4>
+            {% for issue in issues %}
+              <div class="ao-issue">
+                <div class="ao-issue-header">
+                  <img src="{{ image_path }}/warning-head.svg" alt="{{ 'warning'|t }}" class="ao-issue-warning-icon" />
+                  <div class="ao-issue-title">
+                    {{ issue.friendly_name|default(issue.name|default(issue.title|default('Accessibility Issue'|t))) }}
+                  </div>
+                </div>
+                <div class="ao-issue-content">
+                  {% if issue.description and issue.description != 'N/A' %}
+                    <p class="ao-issue-description">{{ issue.description }}</p>
+                  {% endif %}
+                  {% if issue.error_source_code %}
+                    <div class="ao-issue-code" tabindex="0" role="region" aria-label="{{ 'Source code for accessibility issue'|t }}">
+                      {{ issue.error_source_code|e }}
+                    </div>
+                  {% endif %}
+                  <div class="ao-issue-meta">
+                    <span class="ao-issue-meta-label">{{ 'Impact:'|t }}</span> {{ issue.impact|default('Unknown'|t) }}
+                    {% if issue.tags and issue.tags|length > 0 %}
+                      <span style="margin-left: 15px;">
+                        <span class="ao-issue-meta-label">{{ 'Affects:'|t }}</span> {{ issue.tags|join(', ') }}
+                      </span>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    {% else %}
+      <div class="ao-no-issues">
+        <p>{{ 'No accessibility issues were detected on this page.'|t }}</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
