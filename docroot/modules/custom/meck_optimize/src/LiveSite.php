@@ -10,7 +10,8 @@ namespace Drupal\meck_optimize;
  * On Prod the request host is the live address. Elsewhere (Stage, local) it
  * is https://<site key>.mecknc.gov, from meck_meo_site_key(), except the
  * sites below, whose live address has another name (the same list as
- * scripts/meck-content-compare.php, Mike, Dec. 4, 2026). NULL: no live site.
+ * scripts/meck-content-compare.php, Mike, Dec. 4 and 5, 2026). NULL: no live
+ * public site.
  */
 final class LiveSite {
 
@@ -31,6 +32,11 @@ final class LiveSite {
     'recycle' => 'wipeoutwaste',
     'tao' => 'tax',
     'template' => NULL,
+    // Mike, Dec. 5, 2026.
+    'spe' => 'strategy',
+    'stormwater' => 'stormwaterservices',
+    'hub' => NULL,
+    'qol' => NULL,
   ];
 
   /**
@@ -38,14 +44,14 @@ final class LiveSite {
    */
   public static function host(string $request_host): ?string {
     $request_host = strtolower($request_host);
+    $key = function_exists('meck_meo_site_key') ? (string) meck_meo_site_key($request_host) : '';
+    if ($key !== '' && array_key_exists($key, self::HOSTS) && self::HOSTS[$key] === NULL) {
+      return NULL;
+    }
     if (preg_match('/^[a-z0-9-]+\.mecknc\.gov$/', $request_host) && !preg_match('/^(stage|dev|test|qa)[.-]/', $request_host)) {
       return $request_host;
     }
-    $key = function_exists('meck_meo_site_key') ? (string) meck_meo_site_key($request_host) : '';
     if ($key === '') {
-      return NULL;
-    }
-    if (array_key_exists($key, self::HOSTS) && self::HOSTS[$key] === NULL) {
       return NULL;
     }
     return (self::HOSTS[$key] ?? $key) . '.mecknc.gov';

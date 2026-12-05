@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 – Dec. 5, 2026
+
+- Live addresses: spe is strategy.mecknc.gov, stormwater is stormwaterservices.mecknc.gov;
+  hub (not public) and qol (gone) have no live site, so they are never added to Acquia Optimize.
+
 ## 1.1.0 – Dec. 5, 2026
 
 - **Site health on the editor's account page.** Editors (Quick Scan permission) see this site's
