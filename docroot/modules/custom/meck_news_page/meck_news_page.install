@@ -1,0 +1,18 @@
+<?php
+
+/**
+ * @file
+ * Install and update hooks for Meck News page.
+ */
+
+declare(strict_types=1);
+
+use Drupal\meck_news_page\FieldSetup;
+
+/**
+ * Implements hook_install().
+ */
+function meck_news_page_install(): void {
+  FieldSetup::ensure();
+  FieldSetup::backfill();
+}

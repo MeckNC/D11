@@ -92,3 +92,11 @@ function meck_page_title_color_update_10003(): string {
   \Drupal\meck_page_title_color\FieldSetup::install();
   return 'Meck page defaults: title ' . $config->get('title_color') . ', hero ' . $config->get('hero_gradient') . '. New pages start with the site default.';
 }
+
+/**
+ * Meck News gets the Page title color field, starting with the site default.
+ */
+function meck_page_title_color_update_10004(): string {
+  \Drupal\meck_page_title_color\FieldSetup::install();
+  return 'Meck News has the Page title color field.';
+}
