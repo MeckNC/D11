@@ -20,6 +20,7 @@ use Drupal\meck_component_base\LinkField;
 use Drupal\meck_events_listing\EventSource;
 use Drupal\meck_events_listing\TermOptions;
 use Drupal\meck_fontawesome\Icon;
+use Drupal\meck_search\SiteScope;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -45,6 +46,8 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
     'num_display' => 4,
     'event_categories' => [],
     'facilities' => [],
+    // 1.3.0: Calendar events for these departments (empty: this site's).
+    'departments' => [],
     'age_groups' => [],
     'program_types' => [],
     'display_images' => TRUE,
@@ -189,6 +192,20 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
       '#description' => $this->t('Cards per row in the List view on wide screens. Narrower screens use fewer, and phones always show one card per row.'),
     ];
     $this->vocabularyElement($form, 'event_categories', $c);
+    // Dec. 5, 2026: County News / Calendar items for these departments.
+    $department_options = class_exists(SiteScope::class) ? SiteScope::departmentOptions() : [];
+    foreach ($c['departments'] as $uuid) {
+      $department_options[$uuid] ??= (string) $this->t('Department @uuid', ['@uuid' => $uuid]);
+    }
+    if ($department_options) {
+      $form['departments'] = [
+        '#type' => 'checkboxes',
+        '#title' => $this->t('Departments'),
+        '#description' => $this->t('Calendar events from other sites show only when tagged with one of these departments (programs are listed under their department). Leave all unchecked for this site\'s own department. This site\'s own items always show.'),
+        '#options' => $department_options,
+        '#default_value' => array_values(array_intersect($c['departments'], array_keys($department_options))),
+      ];
+    }
     $facilities = $this->terms->nodesByUuid($c['facilities']);
     $form['facilities'] = [
       '#type' => 'entity_autocomplete',
@@ -291,6 +308,7 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
       'pagination' => $form_state->getValue('pagination'),
       'columns' => $form_state->getValue('columns'),
       'facilities' => $this->terms->uuidsForNodeValues($form_state->getValue('facilities')),
+      'departments' => array_keys(array_filter((array) $form_state->getValue('departments'))),
       'display_images' => $form_state->getValue('display_images'),
       'display_address' => $form_state->getValue('display_address'),
       'show_link' => (bool) $form_state->getValue(['link', 'show_link']),
@@ -372,8 +390,8 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
     $args = static::viewArguments($c);
     $preview = (bool) $this->inPreview;
     $images = $c['display_images'];
-    $page = $this->source->page($args, $c['num_display'], $c['pagination'] === 'pager', $preview, $images);
-    $grid = $this->source->upcoming($args, self::GRID_MAX, $preview, $images);
+    $page = $this->source->page($args, $c['num_display'], $c['pagination'] === 'pager', $preview, $images, $c['departments']);
+    $grid = $this->source->upcoming($args, self::GRID_MAX, $preview, $images, $c['departments']);
     $tags = [
       ListingDateFormatter::CACHE_TAG,
       'node_list',

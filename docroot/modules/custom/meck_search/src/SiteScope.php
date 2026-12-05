@@ -27,6 +27,16 @@ final class SiteScope {
   public const WWW = 'county';
 
   /**
+   * The index field with an item's department IDs (field_departments UUIDs).
+   */
+  public const DEPARTMENTS_FIELD = 'departments_uuid';
+
+  /**
+   * Views whose County News / Calendar items can be kept to departments.
+   */
+  public const DEPARTMENT_VIEWS = ['news_listing', 'event_listing'];
+
+  /**
    * Site key (meck_meo_site_key()) => the name the index uses.
    */
   public const INDEX_NAMES = ['www' => 'county', 'parkandrec' => 'parks', 'hl' => 'hlc'];
@@ -57,6 +67,74 @@ final class SiteScope {
     }
     $sites = array_values(array_unique($sites));
     return $sites ?: NULL;
+  }
+
+  /**
+   * Splits a listing's sites for a department rule (Dec. 5, 2026).
+   *
+   * County News and Calendar publish for every department; a department
+   * site shows only their items tagged with its department(s), plus all of
+   * its own (and any other site it includes).
+   *
+   * @param string[] $sites
+   *   The listing's site names.
+   *
+   * @return array{0: string[], 1: string[]}
+   *   [sites shown in full, shared sites kept to the departments].
+   */
+  public static function splitForDepartments(array $sites): array {
+    $shared = array_values(array_intersect($sites, [self::NEWS_SITE, self::EVENTS_SITE]));
+    return [array_values(array_diff($sites, $shared)), $shared];
+  }
+
+  /**
+   * Department IDs a news or events listing keeps County News to, or NULL.
+   *
+   * The block's Departments setting when set; otherwise, on a department
+   * site (not County, County News or Calendar), this site's department
+   * (Meck Regions). NULL: no department rule.
+   *
+   * @param object $view
+   *   The view (\Drupal\views\ViewExecutable); the blocks set
+   *   $view->meck_departments.
+   */
+  public static function departmentsFor(object $view): ?array {
+    $explicit = $view->meck_departments ?? NULL;
+    if (is_array($explicit) && $explicit) {
+      $ids = array_values(array_unique(array_filter($explicit, static fn($v) => is_string($v) && preg_match('/^[0-9a-f-]{36}$/i', $v))));
+      return $ids ?: NULL;
+    }
+    $id = method_exists($view, 'id') ? $view->id() : ($view->storage?->id() ?? '');
+    if (!in_array($id, self::DEPARTMENT_VIEWS, TRUE)) {
+      return NULL;
+    }
+    $own = self::own();
+    if (in_array($own, ['', self::WWW, self::NEWS_SITE, self::EVENTS_SITE], TRUE) || !\Drupal::hasService('meck_regions.site_department')) {
+      return NULL;
+    }
+    $department = (string) \Drupal::service('meck_regions.site_department')->value();
+    return preg_match('/^[0-9a-f-]{36}$/i', $department) ? [$department] : NULL;
+  }
+
+  /**
+   * Department options for the listing blocks: UUID => name, programs
+   * indented under their department (the shared Department list).
+   *
+   * @return array<string, string>
+   *   In the list's order.
+   */
+  public static function departmentOptions(): array {
+    $out = [];
+    try {
+      foreach (\Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadTree('department', 0, NULL, TRUE) as $term) {
+        if ($term->isPublished()) {
+          $out[$term->uuid()] = str_repeat('— ', (int) ($term->depth ?? 0)) . $term->label();
+        }
+      }
+    }
+    catch (\Throwable) {
+    }
+    return $out;
   }
 
   /**

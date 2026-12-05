@@ -27,6 +27,11 @@ block.settings.meck_news_listing:
       label: 'Facility node UUIDs'
       sequence:
         type: string
+    departments:
+      type: sequence
+      label: 'Department term UUIDs (County News / Calendar items for these departments; empty: this site''s)'
+      sequence:
+        type: string
     display_images:
       type: boolean
       label: 'Display images'

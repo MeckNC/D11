@@ -95,7 +95,7 @@ class NewsSource {
    * @return array{items: array<int, array>, total: int, pager: bool}
    *   Card data, the total and whether a pager was set up.
    */
-  public function page(string $display, array $args, bool $preview = FALSE, bool $images = FALSE): array {
+  public function page(string $display, array $args, bool $preview = FALSE, bool $images = FALSE, array $departments = []): array {
     $display = isset(self::DISPLAYS[$display]) ? $display : 'block_2';
     $view_display = self::VIEW_DISPLAY[$display] ?? $display;
     $view = Views::getView(self::VIEW);
@@ -108,6 +108,8 @@ class NewsSource {
     }
     $view->setArguments(array_values($args));
     $view->block_preview = $preview;
+    // meck_search SiteScope: County News stories only for these departments.
+    $view->meck_departments = $departments;
     try {
       $view->execute();
     }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 – Dec. 5, 2026
+
+- **Departments** setting: Calendar events show only when tagged with one of these departments
+  (programs listed under their department). Empty: this site's department. The site's own
+  events always show. Needs meck_search 1.6.0.
+
 ## 1.0.10
 
 - One heading sequence with no skips (`MeckEventsListingBlock::levels()`): the

@@ -88,9 +88,9 @@ class EventSource {
    * @return array{items: array<int, array>, total: int, pager: bool}
    *   Card data, the total and whether a pager was set up.
    */
-  public function page(array $args, int $items, bool $pager, bool $preview = FALSE, bool $images = FALSE): array {
+  public function page(array $args, int $items, bool $pager, bool $preview = FALSE, bool $images = FALSE, array $departments = []): array {
     $display = $pager ? self::DISPLAY_PAGER : self::DISPLAY_NO_PAGER;
-    $view = $this->view($display, $args, $preview);
+    $view = $this->view($display, $args, $preview, $departments);
     if (!$view) {
       return ['items' => [], 'total' => 0, 'pager' => FALSE];
     }
@@ -121,8 +121,8 @@ class EventSource {
    * @return array<int, array>
    *   Card data.
    */
-  public function upcoming(array $args, int $max, bool $preview = FALSE, bool $images = FALSE): array {
-    $view = $this->view(self::DISPLAY_NO_PAGER, $args, $preview);
+  public function upcoming(array $args, int $max, bool $preview = FALSE, bool $images = FALSE, array $departments = []): array {
+    $view = $this->view(self::DISPLAY_NO_PAGER, $args, $preview, $departments);
     if (!$view) {
       return [];
     }
@@ -147,13 +147,15 @@ class EventSource {
   /**
    * The Datum view on a display, with arguments, or NULL.
    */
-  protected function view(string $display, array $args, bool $preview) {
+  protected function view(string $display, array $args, bool $preview, array $departments = []) {
     $view = Views::getView(self::VIEW);
     if (!$view || !$view->setDisplay($display) || !$view->access($display)) {
       return NULL;
     }
     $view->setArguments(array_values($args));
     $view->block_preview = $preview;
+    // meck_search SiteScope: Calendar events only for these departments.
+    $view->meck_departments = $departments;
     return $view;
   }
 

@@ -15,6 +15,7 @@ use Drupal\meck_news_page\FieldSetup;
 function meck_news_page_install(): void {
   FieldSetup::ensure();
   FieldSetup::backfill();
+  FieldSetup::indexDepartments();
 }
 
 /**
@@ -25,4 +26,12 @@ function meck_news_page_update_10101(): string {
   $report = FieldSetup::ensure();
   $moved = FieldSetup::moveSingle();
   return $report . ' ' . $moved . ' items moved to Departments.';
+}
+
+/**
+ * Indexes the departments of news and events (departments_uuid), so
+ * department sites show only their County News stories and Calendar events.
+ */
+function meck_news_page_update_10102(): string {
+  return FieldSetup::indexDepartments();
 }
