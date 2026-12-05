@@ -253,4 +253,20 @@ class CommissionerCardsKernelTest extends KernelTestBase {
     $this->assertSame('', trim((string) \Drupal::service('renderer')->renderInIsolation($build)));
   }
 
+
+  /**
+   * 1.2.0: the Compact style: name is the link, no party, district or button.
+   */
+  public function testCompactStyle(): void {
+    $x = $this->renderCards(['style' => 'compact'] + $this->sample());
+    $root = $x->query('//div[contains(@class,"meck-cc ")]')->item(0);
+    $this->assertStringContainsString('meck-cc--compact', $root->getAttribute('class'));
+    $this->assertSame(4, $x->query('//article[contains(@class,"meck-cc__card--compact")]')->length);
+    $this->assertSame(0, $x->query('//*[contains(@class,"meck-cc__party")]')->length);
+    $this->assertSame(0, $x->query('//*[contains(@class,"meck-cc__district")]')->length);
+    $this->assertSame(0, $x->query('//a[contains(@class,"meck-cc__button")]')->length);
+    $this->assertSame(1, $x->query('//h3[@class="meck-cc__name"]/a[@href="https://example.org/chair"]')->length);
+    $this->assertSame('full', CommissionerData::normalize(['style' => 'bogus'])['style']);
+  }
+
 }

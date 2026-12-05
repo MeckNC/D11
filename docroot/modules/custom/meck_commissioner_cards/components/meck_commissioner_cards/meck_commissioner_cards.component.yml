@@ -17,6 +17,12 @@ props:
       - string
       - 'null'
       title: Columns
+    style:
+      type:
+      - string
+      - 'null'
+      title: Card style
+      description: 'full (default) or compact.'
     heading_tag:
       type:
       - string

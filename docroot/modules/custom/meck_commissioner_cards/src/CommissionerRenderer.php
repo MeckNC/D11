@@ -39,6 +39,7 @@ final class CommissionerRenderer {
         '#theme' => 'meck_commissioner_cards',
         '#id' => Html::getId('meck-cc-' . substr(hash('sha256', $seed), 0, 8)),
         '#columns' => (int) $data['columns'],
+        '#style' => $data['style'] ?? 'full',
         '#heading_tag' => 'h' . $data['heading_level'],
         '#button_text' => $data['button_text'],
         '#icons' => [

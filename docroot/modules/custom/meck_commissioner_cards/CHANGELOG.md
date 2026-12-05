@@ -1,5 +1,14 @@
 # Changelog
 
+
+## 1.2.0 – Dec. 4, 2026
+
+- **Card style: Compact** (Layout › Card style). A small square photo at the
+  left, the name as the link, and two lines of text; no party bar, party,
+  district or button; the whole card is the link's click area. Made for the
+  Members list on Meck Event pages (Figma "Members"). Full stays the default,
+  so saved blocks look the same.
+- Saved as `style` (`full` or `compact`) in the block data.
 ## 1.0.4
 
 - Phones: one column. Where the grid is one card per row (under 34rem), each card stacks too, with the photo across the top (4:3, cropped toward the face) and the text below, instead of the photo beside the text. The featured Chair card stacks the same way.

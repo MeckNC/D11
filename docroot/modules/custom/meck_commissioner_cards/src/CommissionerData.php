@@ -50,11 +50,19 @@ final class CommissionerData {
   public const COLUMNS = ['2', '3', '4'];
 
   /**
+   * Card styles (1.2.0).
+   */
+  public const STYLES = ['full', 'compact'];
+
+  /**
    * Block defaults.
    */
   public static function defaults(): array {
     return [
       'columns' => '3',
+      // 1.2.0: 'full' (the commissioner card) or 'compact' (a small photo,
+      // name and two lines of text, like the event page's Members).
+      'style' => 'full',
       'heading_level' => '3',
       'button_text' => self::BUTTON_TEXT,
       'chair_featured' => FALSE,
@@ -104,8 +112,10 @@ final class CommissionerData {
       $cards[] = $card;
     }
     $button = trim((string) preg_replace('/\s+/u', ' ', (string) ($data['button_text'] ?? '')));
+    $style = (string) ($data['style'] ?? $d['style']);
     return [
       'columns' => in_array($columns, self::COLUMNS, TRUE) ? $columns : $d['columns'],
+      'style' => in_array($style, self::STYLES, TRUE) ? $style : $d['style'],
       'heading_level' => preg_match('/^[2-6]$/', $level) ? $level : $d['heading_level'],
       'button_text' => $button !== '' ? mb_substr($button, 0, self::MAX_LENGTH['button_text']) : $d['button_text'],
       'chair_featured' => !empty($data['chair_featured']),

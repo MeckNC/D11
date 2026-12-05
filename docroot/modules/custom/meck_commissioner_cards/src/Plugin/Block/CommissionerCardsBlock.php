@@ -67,6 +67,16 @@ final class CommissionerCardsBlock extends BlockBase {
       '#title' => $this->t('Layout'),
       '#open' => TRUE,
     ];
+    $form['layout']['style'] = [
+      '#type' => 'radios',
+      '#title' => $this->t('Card style'),
+      '#options' => [
+        'full' => $this->t('Full: party bar, party and district, View Biography button'),
+        'compact' => $this->t('Compact: small photo, name and two lines of text; the whole card links to the bio'),
+      ],
+      '#default_value' => $d['style'] ?? 'full',
+      '#description' => $this->t('Compact suits a list of members on an event or committee page. It does not show the party, district or button.'),
+    ];
     $form['layout']['columns'] = [
       '#type' => 'radios',
       '#title' => $this->t('Cards per row'),
@@ -288,6 +298,7 @@ final class CommissionerCardsBlock extends BlockBase {
     $this->configuration['label_display'] = '0';
     $this->configuration['data'] = CommissionerData::normalize([
       'columns' => $form_state->getValue(['layout', 'columns']),
+      'style' => $form_state->getValue(['layout', 'style']),
       'heading_level' => $form_state->getValue(['layout', 'heading_level']),
       'button_text' => $form_state->getValue(['layout', 'button_text']),
       'chair_featured' => (bool) $form_state->getValue(['layout', 'chair_featured']),
