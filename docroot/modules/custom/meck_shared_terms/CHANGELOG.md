@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 – Dec. 5, 2026
+
+- A term unpublished on County that a site never had is skipped, not reported as a clash
+  (County's five old service-type copies, unpublished after its pages moved to the shared terms).
+
 ## 1.0.0 – Dec. 5, 2026
 
 - New. Replaces Content Hub for the shared vocabularies: **Department, Service type, Program

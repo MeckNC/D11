@@ -74,6 +74,9 @@ class SharedTermsKernelTest extends KernelTestBase {
     // A County term whose name is already used here by another ID: left alone.
     $items['department']['11111111-2222-3333-4444-555555555555'] = ['name' => 'Local only', 'parents' => [], 'weight' => 0, 'status' => TRUE];
     $this->assertSame(1, $sync->apply($items)['conflicts']);
+    // Unpublished on County and never here: skipped, not a clash.
+    $items['department']['11111111-2222-3333-4444-555555555555']['status'] = FALSE;
+    $this->assertSame(['created' => 0, 'updated' => 0, 'unpublished' => 0, 'conflicts' => 0], $sync->apply($items));
 
     // On a following site the shared lists are read-only for everyone.
     $this->setUpCurrentUser([], ['administer taxonomy']);
