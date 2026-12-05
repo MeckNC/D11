@@ -43,6 +43,10 @@ class NewsPageKernelTest extends KernelTestBase {
     $parent->save();
     $program = Term::create(['vid' => 'department', 'name' => 'HIV/STI', 'parent' => $parent->id()]);
     $program->save();
+    // A program brings its department.
+    $solo = Node::create(['type' => 'meck_event', 'title' => 'Event', FieldSetup::DEPARTMENT => [$program->id()]]);
+    $solo->save();
+    $this->assertSame([(int) $program->id(), (int) $parent->id()], array_map('intval', array_column($solo->get(FieldSetup::DEPARTMENT)->getValue(), 'target_id')));
     $node = Node::create(['type' => 'meck_news', 'title' => 'Story', FieldSetup::DEPARTMENT => [$program->id(), $parent->id()], FieldSetup::BUTTONS => [['uri' => 'https://example.org/a', 'title' => 'Sign Up'], ['uri' => 'https://example.org/b', 'title' => 'View Flyer']]]);
     $node->save();
     $this->assertSame([(int) $program->id(), (int) $parent->id()], array_map('intval', array_column($node->get(FieldSetup::DEPARTMENT)->getValue(), 'target_id')));

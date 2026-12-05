@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 – Dec. 5, 2026
+
+- A program brings its department: saving a story or event tagged with a
+  program (for example Storm Water Services) also tags its department
+  (LUESA), and any department above that.
+
 ## 1.1.0 – Dec. 5, 2026
 
 - **Departments** (`field_departments`, several per item) replaces the single
