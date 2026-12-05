@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 – Dec. 5, 2026
+
+- Fix: the install's search for scripts used a literal `&lt;` in SQL, which
+  Drupal refuses (";"); it now uses placeholders. Update 10002 runs the move
+  again.
+
 ## 1.0.0 – Dec. 5, 2026
 
 - New **Embed code** component (Meck Components): code pasted in a plain text

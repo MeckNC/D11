@@ -34,3 +34,12 @@ function meck_embed_code_update_10001(): string {
   $r = ScriptMover::all();
   return sprintf('Moved %d script blocks into Embed code on %d pages (%d in content type layouts).', $r['blocks'], $r['nodes'], $r['defaults']);
 }
+
+/**
+ * Moves scripts from Meck Text into Embed code (again: 1.0.0's install
+ * stopped on a query error, Dec. 5).
+ */
+function meck_embed_code_update_10002(): string {
+  $r = ScriptMover::all();
+  return sprintf('Moved %d script blocks into Embed code on %d pages (%d in content type layouts).', $r['blocks'], $r['nodes'], $r['defaults']);
+}
