@@ -53,6 +53,12 @@ if (!defined('MECK_SECRETS_LOADED') && $meck_secrets_group !== '' && $meck_secre
     require $meck_secrets_file;
   }
 }
+// Keys the parent site (County) saves for every site, beside the secrets
+// file; they win over it (meck_keys 1.3.0). Other sites' Keys and settings
+// pages are read-only.
+if ($meck_secrets_group !== '' && $meck_secrets_env !== '') {
+  $settings['meck_keys_platform_file'] = sprintf('/mnt/files/%s.%s/meck-keys.platform.json', $meck_secrets_group, $meck_secrets_env);
+}
 
 if (Environment::isProdEnv()) {
   $config['google_tag.container.mecklenburg_county_d9']['include_environment'] = TRUE;

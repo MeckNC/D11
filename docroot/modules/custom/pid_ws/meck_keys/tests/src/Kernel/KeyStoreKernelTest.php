@@ -125,7 +125,7 @@ class KeyStoreKernelTest extends KernelTestBase {
     $this->assertSame(self::SECRET, $store->get('meck_keys_test.api_key'));
     $this->assertFalse($store->set('meck_keys_test.api_key', '   '));
     $this->assertSame(self::SECRET, $store->get('meck_keys_test.api_key'), 'blank keeps the saved value');
-    $this->assertSame(['set' => TRUE, 'updated' => $store->updated('meck_keys_test.api_key'), 'environment' => FALSE], $store->status('meck_keys_test.api_key'));
+    $this->assertSame(['set' => TRUE, 'updated' => $store->updated('meck_keys_test.api_key'), 'environment' => FALSE, 'platform' => FALSE], $store->status('meck_keys_test.api_key'));
     $this->assertIsInt($store->updated('meck_keys_test.api_key'));
     $store->clear('meck_keys_test.api_key');
     $this->assertFalse($store->has('meck_keys_test.api_key'));
@@ -287,6 +287,52 @@ class KeyStoreKernelTest extends KernelTestBase {
     $this->assertFalse($this->store()->fromEnvironment('meck_keys_test.api_key'));
     $this->assertSame('site-' . self::SECRET, $this->store()->get('meck_keys_test.api_key'));
     $this->assertStringNotContainsString(self::SECRET, $this->logsAndMessages());
+  }
+
+
+  /**
+   * 1.3.0: the parent site saves for every site; other sites are read-only.
+   */
+  public function testParentSavesForEverySite(): void {
+    $file = sys_get_temp_dir() . '/meck-keys-test-' . getmypid() . '.json';
+    @unlink($file);
+    new Settings([
+      KeyStore::SETTINGS_KEY => ['meck_keys_test.api_key' => 'env-' . self::SECRET],
+      'meck_keys_platform_file' => $file,
+      'meck_keys_parent' => TRUE,
+    ] + Settings::getAll());
+    $this->assertTrue($this->store()->savesToPlatform());
+    $html = $this->page();
+    $this->assertStringContainsString('This is the parent site.', $html);
+    $this->assertStringContainsString('Save for every site', $html);
+    $this->assertStringNotContainsString(self::SECRET, $html);
+
+    // A value saved on the parent goes to the shared file and wins over
+    // secrets.settings.php; the site database is not used.
+    $this->submit('platform-' . self::SECRET);
+    $this->assertSame(['meck_keys_test.api_key' => 'platform-' . self::SECRET], json_decode((string) file_get_contents($file), TRUE));
+    $this->assertSame('platform-' . self::SECRET, $this->store()->get('meck_keys_test.api_key'));
+    $this->assertNull(\Drupal::keyValue(KeyStore::COLLECTION)->get('meck_keys_test.api_key'));
+    $this->assertTrue($this->store()->status('meck_keys_test.api_key')['platform']);
+    $this->assertStringContainsString('<strong>Set for every site</strong>', $this->page());
+
+    // Another site: read-only, and a forged submit changes nothing.
+    new Settings(['meck_keys_parent' => FALSE] + Settings::getAll());
+    $html = $this->page();
+    $this->assertStringContainsString('This page is read-only.', $html);
+    $this->assertStringNotContainsString('Save keys and settings', $html);
+    $this->submit('other-' . self::SECRET, '222');
+    $this->assertSame('platform-' . self::SECRET, $this->store()->get('meck_keys_test.api_key'));
+    $this->assertNull($this->store()->get('meck_keys_test.site_id'));
+
+    // Clearing on the parent goes back to secrets.settings.php.
+    new Settings(['meck_keys_parent' => TRUE] + Settings::getAll());
+    $this->submit('', NULL, TRUE);
+    $this->assertSame([], json_decode((string) file_get_contents($file), TRUE));
+    $this->assertSame('env-' . self::SECRET, $this->store()->get('meck_keys_test.api_key'));
+    $this->assertStringNotContainsString(self::SECRET, $this->logsAndMessages());
+    @unlink($file);
+    @unlink($file . '.lock');
   }
 
 }

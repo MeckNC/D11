@@ -61,6 +61,26 @@ final class KeysSettingsForm extends FormBase {
       '#tag' => 'p',
       '#value' => $this->t('Keys and settings used by Meck components. They are kept in the site database, never in exported configuration, code or the repository. A saved key is never shown again; this page only says whether it is set. Leave a field empty to keep what is saved. A value marked <strong>Set for this environment</strong> comes from the environment\'s secrets.settings.php file, which every site in the environment reads, so it cannot be changed here.'),
     ];
+    // 1.3.0: the parent site edits values for every site; other sites'
+    // pages are read-only (only where the environment has the shared file).
+    $platform = $this->store->savesToPlatform();
+    $locked = KeyStore::platformFile() !== '' && !$this->store->isParent();
+    if ($platform) {
+      $form['scope'] = [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#attributes' => ['class' => ['messages', 'messages--warning']],
+        '#value' => $this->t('<strong>This is the parent site.</strong> What you save here changes the value for every site in this environment.'),
+      ];
+    }
+    elseif ($locked) {
+      $form['scope'] = [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#attributes' => ['class' => ['messages', 'messages--status']],
+        '#value' => $this->t('These keys and settings are managed on the parent site (County) for every site. This page is read-only.'),
+      ];
+    }
     $definitions = $this->store->definitions();
     if ($definitions === []) {
       $form['none'] = [
@@ -92,13 +112,15 @@ final class KeysSettingsForm extends FormBase {
         '#type' => 'container',
         '#attributes' => ['class' => ['meck-keys-item']],
       ];
-      $status_text = $status['environment']
+      $status_text = $status['platform']
+        ? $this->t('<strong>Set for every site</strong> (saved on the parent site).')
+        : ($status['environment']
         ? $this->t('<strong>Set for this environment</strong> (secrets.settings.php).')
         : ($status['set']
         ? ($status['updated'] !== NULL
           ? $this->t('<strong>Set</strong> (saved @date).', ['@date' => $this->dateFormatter->format($status['updated'], 'medium')])
           : $this->t('<strong>Set</strong>.'))
-        : $this->t('<strong class="meck-keys-not-set">Not set.</strong>'));
+        : $this->t('<strong class="meck-keys-not-set">Not set.</strong>')));
       $element['status'] = [
         '#type' => 'html_tag',
         '#tag' => 'p',
@@ -141,9 +163,19 @@ final class KeysSettingsForm extends FormBase {
       $element['clear'] = [
         '#type' => 'checkbox',
         '#title' => $this->t('Clear the saved value'),
-        '#access' => $status['set'] && !$status['environment'],
+        '#access' => !$locked && $status['set'] && ($platform ? $status['platform'] : !$status['environment']),
       ];
-      if ($status['environment']) {
+      if ($platform) {
+        $element['value']['#description'] = trim($description . ' ' . $this->t('Saving changes it for every site in this environment.'));
+        if ($status['platform'] && $status['environment']) {
+          $element['clear']['#title'] = $this->t('Clear for every site (sites go back to secrets.settings.php, or to not set)');
+        }
+      }
+      elseif ($locked) {
+        $element['value']['#disabled'] = TRUE;
+        $element['value']['#description'] = $this->t('Managed on the parent site (County) for every site. Change it there.');
+      }
+      elseif ($status['environment']) {
         $element['value']['#disabled'] = TRUE;
         $element['value']['#description'] = $this->t('Set in this environment\'s secrets.settings.php, which every site in the environment reads. Change it there.');
       }
@@ -152,8 +184,9 @@ final class KeysSettingsForm extends FormBase {
     $form['actions'] = ['#type' => 'actions'];
     $form['actions']['submit'] = [
       '#type' => 'submit',
-      '#value' => $this->t('Save keys and settings'),
+      '#value' => $platform ? $this->t('Save for every site') : $this->t('Save keys and settings'),
       '#button_type' => 'primary',
+      '#access' => !$locked,
     ];
     return $form;
   }
@@ -205,27 +238,39 @@ final class KeysSettingsForm extends FormBase {
    * {@inheritdoc}
    */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
+    $platform = $this->store->savesToPlatform();
+    if (KeyStore::platformFile() !== '' && !$this->store->isParent()) {
+      $this->messenger()->addError($this->t('These keys and settings are managed on the parent site. Nothing was saved.'));
+      return;
+    }
     $saved = [];
     $cleared = [];
     foreach ($this->store->definitions() as $id => $definition) {
-      if ($this->store->fromEnvironment($id)) {
+      if (!$platform && $this->store->fromEnvironment($id)) {
         continue;
       }
       [$value, $clear] = $this->entered($form_state, $id, $definition);
       if ($clear) {
-        if ($this->store->has($id)) {
+        if ($platform ? $this->store->fromPlatform($id) : $this->store->has($id)) {
           $this->store->clear($id);
           $cleared[] = (string) $definition['title'];
         }
         continue;
       }
       if ($value !== '' && $value !== $this->store->get($id)) {
-        $this->store->set($id, $value);
-        $saved[] = (string) $definition['title'];
+        try {
+          $this->store->set($id, $value);
+          $saved[] = (string) $definition['title'];
+        }
+        catch (\RuntimeException) {
+          $this->messenger()->addError($this->t('@title was not saved: the shared keys file could not be written.', ['@title' => (string) $definition['title']]));
+        }
       }
     }
     if ($saved !== []) {
-      $this->messenger()->addStatus($this->t('Saved: @list.', ['@list' => implode(', ', $saved)]));
+      $this->messenger()->addStatus($platform
+        ? $this->t('Saved for every site: @list.', ['@list' => implode(', ', $saved)])
+        : $this->t('Saved: @list.', ['@list' => implode(', ', $saved)]));
     }
     if ($cleared !== []) {
       $this->messenger()->addStatus($this->t('Cleared: @list.', ['@list' => implode(', ', $cleared)]));
