@@ -1,0 +1,19 @@
+<?php
+
+/**
+ * @file
+ * Provides hook implementations for the PokeAPI.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\views_remote_data_pokeapi\Hook\ViewsRemoteDataPokeapiViewsHooks;
+
+/**
+ * Implements hook_views_data().
+ */
+#[LegacyHook]
+function views_remote_data_pokeapi_views_data(): array {
+  return \Drupal::service(ViewsRemoteDataPokeapiViewsHooks::class)->viewsData();
+}

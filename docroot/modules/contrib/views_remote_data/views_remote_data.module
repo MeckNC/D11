@@ -1,0 +1,29 @@
+<?php
+
+/**
+ * @file
+ * Provides hook implementations for views_remote_data.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\views_remote_data\Hook\ViewsRemoteDataViewsHooks;
+
+/**
+ * Implements hook_views_data_alter().
+ *
+ * Adds the `property` field to views data which uses the remote data query.
+ */
+#[LegacyHook]
+function views_remote_data_views_data_alter(array &$data): void {
+  \Drupal::service(ViewsRemoteDataViewsHooks::class)->viewsDataAlter($data);
+}
+
+/**
+ * Implements hook_views_plugins_cache_alter().
+ */
+#[LegacyHook]
+function views_remote_data_views_plugins_cache_alter(array &$plugins): void {
+  \Drupal::service(ViewsRemoteDataViewsHooks::class)->viewsPluginsCacheAlter($plugins);
+}

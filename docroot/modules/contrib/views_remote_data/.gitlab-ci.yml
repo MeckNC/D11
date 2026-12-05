@@ -51,6 +51,16 @@ variables:
   OPT_IN_TEST_PREVIOUS_MINOR: 1
   OPT_IN_TEST_NEXT_MINOR: 1
   OPT_IN_TEST_NEXT_MAJOR: 1
+  _CSPELL_WORDS: 'Eymoknc, matazz, Pokedex'
+  # Core 11.5+ only reads the project's .deprecation-ignore.txt when told to.
+  # The templates append core's patterns to it.
+  DRUPAL_DEPRECATION_FILTER_CONFIG: '{"projectIgnoreFile":"$CI_PROJECT_DIR/.deprecation-ignore.txt"}'
+
+# The PHP 8.1 images are Debian bullseye, whose apt repositories are gone.
+# The phpstan and phpunit previous-major jobs inherit this.
+composer (previous major):
+  variables:
+    PHP_VERSION: '8.3'
 
 ###################################################################################
 #

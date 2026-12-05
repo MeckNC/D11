@@ -6,6 +6,8 @@ namespace Drupal\views_remote_data\Plugin\views\query;
 
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\views\Attribute\ViewsQuery;
 use Drupal\views\Plugin\views\pager\PagerPluginBase;
 use Drupal\views\Plugin\views\query\QueryPluginBase;
 use Drupal\views\ResultRow;
@@ -21,12 +23,11 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
  * We cannot use \Drupal\Core\Cache\RefinableCacheableDependencyTrait as the
  * parent class in Views does not, and we would conflict over the implemented
  * methods.
- *
- * @ViewsQuery(
- *   id = "views_remote_data_query",
- *   title = @Translation("Remote data query"),
- * )
  */
+#[ViewsQuery(
+  id: "views_remote_data_query",
+  title: new TranslatableMarkup("Remote data query"),
+)]
 final class RemoteDataQuery extends QueryPluginBase {
 
   /**
@@ -34,28 +35,28 @@ final class RemoteDataQuery extends QueryPluginBase {
    *
    * @var string[]
    */
-  private $cacheContexts = [];
+  protected $cacheContexts = [];
 
   /**
    * Cache tags.
    *
    * @var string[]
    */
-  private $cacheTags = ['views_remote_data'];
+  protected $cacheTags = ['views_remote_data'];
 
   /**
    * Cache max-age.
    *
    * @var int
    */
-  private $cacheMaxAge = Cache::PERMANENT;
+  protected $cacheMaxAge = Cache::PERMANENT;
 
   /**
    * The event dispatcher.
    *
    * @var \Symfony\Component\EventDispatcher\EventDispatcherInterface
    */
-  private EventDispatcherInterface $eventDispatcher;
+  protected EventDispatcherInterface $eventDispatcher;
 
   /**
    * {@inheritdoc}
@@ -111,6 +112,8 @@ final class RemoteDataQuery extends QueryPluginBase {
 
     // Let the pager modify the query to add limits.
     $view->pager->query();
+
+    $view->build_info['query'] = serialize($this->where) . ':' . serialize($this->orderby);
   }
 
   /**

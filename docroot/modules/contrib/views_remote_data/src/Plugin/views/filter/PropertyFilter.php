@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Drupal\views_remote_data\Plugin\views\filter;
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\views\Attribute\ViewsFilter;
 use Drupal\views\Plugin\views\filter\FilterPluginBase;
 use Drupal\views_remote_data\Plugin\views\PropertyPluginTrait;
 use Drupal\views_remote_data\Plugin\views\query\RemoteDataQuery;
 
 /**
  * Filter plugin to filter values from the result at a property path.
- *
- * @ViewsFilter("views_remote_data_property")
  */
+#[ViewsFilter("views_remote_data_property")]
 final class PropertyFilter extends FilterPluginBase {
 
   use PropertyPluginTrait;
@@ -45,6 +45,26 @@ final class PropertyFilter extends FilterPluginBase {
     return [
       '=' => $this->t('Is equal to'),
       '!=' => $this->t('Is not equal to'),
+    ];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function operators(): array {
+    return [
+      '=' => [
+        'title' => $this->t('Is equal to'),
+        'short' => $this->t('='),
+        'method' => 'opEqual',
+        'values' => 1,
+      ],
+      '!=' => [
+        'title' => $this->t('Is not equal to'),
+        'short' => $this->t('!='),
+        'method' => 'opEqual',
+        'values' => 1,
+      ],
     ];
   }
 

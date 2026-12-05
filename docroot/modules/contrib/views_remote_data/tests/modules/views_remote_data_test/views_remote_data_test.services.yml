@@ -3,3 +3,11 @@ services:
     class: Drupal\views_remote_data_test\EventSubscriber\ViewsRemoteDataSubscriber
     tags:
       - { name: event_subscriber }
+
+  Drupal\views_remote_data_test\Hook\ViewsRemoteDataTestViewsHooks:
+    class: Drupal\views_remote_data_test\Hook\ViewsRemoteDataTestViewsHooks
+    autowire: true
+
+  Drupal\views_remote_data_test\Hook\ViewsRemoteDataTestConfigHooks:
+    class: Drupal\views_remote_data_test\Hook\ViewsRemoteDataTestConfigHooks
+    autowire: true

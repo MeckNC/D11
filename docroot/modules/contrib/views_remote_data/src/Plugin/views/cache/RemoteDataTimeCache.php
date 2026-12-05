@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\views_remote_data\Plugin\views\cache;
 
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\views\Attribute\ViewsCache;
 use Drupal\views\Plugin\views\cache\Time;
 
 /**
@@ -13,13 +15,12 @@ use Drupal\views\Plugin\views\cache\Time;
  * database query.
  *
  * @ingroup views_cache_plugins
- *
- * @ViewsCache(
- *   id = "views_remote_data_time",
- *   title = @Translation("Time-based caching (Remote data)"),
- *   help = @Translation("Cache results for a predefined time period.")
- * )
  */
+#[ViewsCache(
+  id: "views_remote_data_time",
+  title: new TranslatableMarkup("Time-based caching (Remote data)"),
+  help: new TranslatableMarkup("Cache results for a predefined time period.")
+)]
 final class RemoteDataTimeCache extends Time {
 
   use RemoteDataCachePluginTrait;

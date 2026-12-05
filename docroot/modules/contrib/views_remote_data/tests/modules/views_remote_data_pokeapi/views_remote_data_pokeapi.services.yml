@@ -7,3 +7,7 @@ services:
     arguments: ['@views_remote_data_pokeapi.pokeapi']
     tags:
       - { name: event_subscriber }
+
+  Drupal\views_remote_data_pokeapi\Hook\ViewsRemoteDataPokeapiViewsHooks:
+    class: Drupal\views_remote_data_pokeapi\Hook\ViewsRemoteDataPokeapiViewsHooks
+    autowire: true

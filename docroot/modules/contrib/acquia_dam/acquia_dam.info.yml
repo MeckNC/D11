@@ -13,7 +13,7 @@ dependencies:
   - views_remote_data:views_remote_data
 configure: acquia_dam.config
 
-# Information added by Drupal.org packaging script on 2026-11-12
-version: '1.1.20'
+# Information added by Drupal.org packaging script on 2026-12-01
+version: '1.1.21'
 project: 'acquia_dam'
-datestamp: 1794496365
+datestamp: 1796148622

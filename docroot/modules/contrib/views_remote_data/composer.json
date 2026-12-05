@@ -1,8 +1,6 @@
 {
     "name": "drupal/views_remote_data",
+    "type": "drupal-module",
     "description": "Provide an API to integrate remote data with Views",
-    "license": "GPL-2.0-or-later",
-    "require": {
-        "php": "^7.4 || ^8"
-    }
+    "license": "GPL-2.0-or-later"
 }

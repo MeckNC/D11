@@ -8,12 +8,16 @@ use Drupal\Core\Form\FormState;
 use Drupal\Tests\views_remote_data\Kernel\Plugin\views\ViewsPluginTestBase;
 use Drupal\views\Views;
 use Drupal\views_remote_data\Plugin\views\wizard\ViewsRemoteData;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the wizard plugin.
  *
- * @group remote_views_data
+ * @group views_remote_data
  */
+#[Group('views_remote_data')]
+#[RunTestsInSeparateProcesses]
 final class ViewsRemoteDataTest extends ViewsPluginTestBase {
 
   /**
