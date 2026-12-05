@@ -34,6 +34,7 @@ $live_hosts = [
   'dssmain' => 'dss', 'dss' => 'cfas', 'ele' => 'vote', 'esp2' => 'esp', 'meckeffect' => 'themeckeffect',
   'mswcd' => 'conserve', 'omb' => 'budget', 'photos' => 'media', 'recycle' => 'wipeoutwaste',
   'tao' => 'tax', 'template' => NULL,
+  'spe' => 'strategy', 'stormwater' => 'stormwaterservices', 'hub' => NULL, 'qol' => NULL,
 ];
 if (!$source && array_key_exists($key, $live_hosts) && $live_hosts[$key] === NULL) {
   echo "COMPARE $key: no live site (skipped).\n";
