@@ -318,7 +318,7 @@
     position: absolute;
     inset: 0;
     z-index: 1;
-    background: linear-gradient(90deg, rgba(23, 44, 88, 0.88) 0%, rgba(32, 88, 202, 0.78) 22%, rgba(32, 88, 202, 0.42) 48%, rgba(32, 88, 202, 0.12) 68%, rgba(32, 88, 202, 0) 82%);
+    background: var(--meck-hero-gradient, linear-gradient(90deg, rgba(23, 44, 88, 0.88) 0%, rgba(32, 88, 202, 0.78) 22%, rgba(32, 88, 202, 0.42) 48%, rgba(32, 88, 202, 0.12) 68%, rgba(32, 88, 202, 0) 82%));
   }
   .meck-hero--has-image .meck-hero__content {
     z-index: 1;

@@ -47,6 +47,10 @@ props:
       examples:
         - src: /themes/custom/meck_uswds/assets/img/hero.webp
           alt: ''
+    gradient:
+      type: string
+      title: Gradient
+      description: 'A CSS linear-gradient for the color over the photo on wide screens. Empty keeps the theme blue.'
     links:
       type: array
       title: Action links

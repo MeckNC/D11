@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0 – Dec. 4, 2026
+
+- **Gradient color picker.** The Hero block form has a Gradient color (the
+  Meck color picker with the approved meck_colors gradients), for the color
+  over the photo on wide screens. A hero with no color saved follows the
+  site's default hero gradient (Appearance › Meck page defaults); a color
+  picked on the block always wins. Saved as `gradient` (a gradient id).
+- The block passes the gradient to the theme as `gradient` (a CSS
+  linear-gradient); meck_uswds 1.0.83 puts it on the hero as
+  `--meck-hero-gradient`, falling back to its old blue.
+
 ## 1.0.4 – Nov. 26, 2026
 
 - Hero buttons are Meck Buttons (Primary: Solid Orange, Secondary: White Orange) in a .meck-buttons group.

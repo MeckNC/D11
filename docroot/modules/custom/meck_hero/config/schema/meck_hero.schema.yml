@@ -43,3 +43,6 @@ block.settings.meck_hero:
     focus_mode:
       type: string
       label: 'Photo focus mode: auto, manual, none or empty'
+    gradient:
+      type: string
+      label: 'Gradient color: a meck_colors gradient id, or empty for the site default'
