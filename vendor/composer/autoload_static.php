@@ -37,7 +37,6 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
         '2cffec82183ee1cea088009cef9a6fc3' => __DIR__ . '/..' . '/ezyang/htmlpurifier/library/HTMLPurifier.composer.php',
         'ace6d88241f812b4accb2d847454aef6' => __DIR__ . '/..' . '/halaxa/json-machine/src/functions.php',
         'c7b4a5d8b94d270f0f9a84f81e1dd63d' => __DIR__ . '/..' . '/open-telemetry/api/Trace/functions.php',
-        'a1105708a18b76903365ca1c4aa61b02' => __DIR__ . '/..' . '/symfony/translation/Resources/functions.php',
         'fbeead2280a8f3911a1fe6dd034f7d5e' => __DIR__ . '/..' . '/mkalkbrenner/php-htmldiff-advanced/src/HtmlDiffAdvancedInterface.php',
         '96f8d8288528d52059397cad6ec61f17' => __DIR__ . '/..' . '/mkalkbrenner/php-htmldiff-advanced/src/HtmlDiffAdvanced.php',
         '6124b4c8570aa390c21fafd04a26c69f' => __DIR__ . '/..' . '/myclabs/deep-copy/src/DeepCopy/deep_copy.php',
@@ -48,15 +47,14 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
         '88e3b63cfb48eb8ea316a8a85a5f5c5f' => __DIR__ . '/..' . '/open-telemetry/sdk/_autoload.php',
         'ec07570ca5a812141189b1fa81503674' => __DIR__ . '/..' . '/phpunit/phpunit/src/Framework/Assert/Functions.php',
         '801c31d8ed748cfa537fa45402288c95' => __DIR__ . '/..' . '/psy/psysh/src/functions.php',
-        '2203a247e6fda86070a5e4e07aed533a' => __DIR__ . '/..' . '/symfony/clock/Resources/now.php',
         '9c67151ae59aff4788964ce8eb2a0f43' => __DIR__ . '/..' . '/clue/stream-filter/src/functions_include.php',
         '9e4824c5afbdc1482b6025ce3d4dfde8' => __DIR__ . '/..' . '/league/csv/src/functions_include.php',
         'ad155f8f1cf0d418fe49e248db8c661b' => __DIR__ . '/..' . '/react/promise/src/functions_include.php',
         '6a47392539ca2329373e0d33e1dba053' => __DIR__ . '/..' . '/symfony/polyfill-intl-icu/bootstrap.php',
         '0d59ee240a4cd96ddbb4ff164fccea4d' => __DIR__ . '/..' . '/symfony/polyfill-php73/bootstrap.php',
+        'a1105708a18b76903365ca1c4aa61b02' => __DIR__ . '/..' . '/symfony/translation/Resources/functions.php',
         '8cff32064859f4559445b89279f3199c' => __DIR__ . '/..' . '/php-http/message/src/filters.php',
         '334983c1b64a31de3c73827b7a6a1e88' => __DIR__ . '/..' . '/simplesamlphp/simplesamlphp/src/_autoload_modules.php',
-        '6576cecdc0cf89139d7b600c9ffaa124' => __DIR__ . '/..' . '/spatie/ssl-certificate/src/helpers.php',
     );
 
     public static $prefixLengthsPsr4 = array (
@@ -110,7 +108,6 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
         'S' =>
         array (
             'Symfony\\Runtime\\Symfony\\Component\\' => 34,
-            'Symfony\\Polyfill\\Time\\' => 22,
             'Symfony\\Polyfill\\Php86\\' => 23,
             'Symfony\\Polyfill\\Php85\\' => 23,
             'Symfony\\Polyfill\\Php84\\' => 23,
@@ -158,14 +155,11 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
             'Symfony\\Component\\CssSelector\\' => 30,
             'Symfony\\Component\\Console\\' => 26,
             'Symfony\\Component\\Config\\' => 25,
-            'Symfony\\Component\\Clock\\' => 24,
             'Symfony\\Component\\Cache\\' => 24,
             'Symfony\\Component\\BrowserKit\\' => 29,
             'Symfony\\Bundle\\FrameworkBundle\\' => 31,
             'Symfony\\Bridge\\Twig\\' => 20,
             'Symfony\\Bridge\\PsrHttpMessage\\' => 30,
-            'Spatie\\SslCertificate\\' => 22,
-            'Spatie\\Macroable\\' => 17,
             'Solarium\\' => 9,
             'SlevomatCodingStandard\\' => 23,
             'SimpleSAML\\XPath\\' => 17,
@@ -364,8 +358,6 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
             'CommerceGuys\\Addressing\\' => 24,
             'ColinODell\\PsrTestLogger\\' => 25,
             'Clue\\StreamFilter\\' => 18,
-            'Carbon\\Doctrine\\' => 16,
-            'Carbon\\' => 7,
         ),
         'B' =>
         array (
@@ -381,7 +373,6 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
             'Acquia\\DrupalEnvironmentDetector\\Tests\\' => 39,
             'Acquia\\DrupalEnvironmentDetector\\' => 33,
             'Acquia\\DrsAcsf\\' => 15,
-            'Acquia\\ContentHubClient\\' => 24,
         ),
     );
 
@@ -459,10 +450,6 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
         'Symfony\\Runtime\\Symfony\\Component\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/runtime/Internal',
-        ),
-        'Symfony\\Polyfill\\Time\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/symfony/polyfill-time',
         ),
         'Symfony\\Polyfill\\Php86\\' =>
         array (
@@ -652,10 +639,6 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
         array (
             0 => __DIR__ . '/..' . '/symfony/config',
         ),
-        'Symfony\\Component\\Clock\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/symfony/clock',
-        ),
         'Symfony\\Component\\Cache\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/cache',
@@ -675,14 +658,6 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
         'Symfony\\Bridge\\PsrHttpMessage\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/psr-http-message-bridge',
-        ),
-        'Spatie\\SslCertificate\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/spatie/ssl-certificate/src',
-        ),
-        'Spatie\\Macroable\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/spatie/macroable/src',
         ),
         'Solarium\\' =>
         array (
@@ -1314,14 +1289,6 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
         array (
             0 => __DIR__ . '/..' . '/clue/stream-filter/src',
         ),
-        'Carbon\\Doctrine\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/carbonphp/carbon-doctrine-types/src/Carbon/Doctrine',
-        ),
-        'Carbon\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/nesbot/carbon/src/Carbon',
-        ),
         'Brick\\Math\\' =>
         array (
             0 => __DIR__ . '/..' . '/brick/math/src',
@@ -1358,10 +1325,6 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
         'Acquia\\DrsAcsf\\' =>
         array (
             0 => __DIR__ . '/..' . '/acquia/drs-acsf/src',
-        ),
-        'Acquia\\ContentHubClient\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/acquia/content-hub-php/src',
         ),
     );
 
@@ -2832,8 +2795,6 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
         'TheSeer\\Tokenizer\\TokenCollectionException' => __DIR__ . '/..' . '/theseer/tokenizer/src/TokenCollectionException.php',
         'TheSeer\\Tokenizer\\Tokenizer' => __DIR__ . '/..' . '/theseer/tokenizer/src/Tokenizer.php',
         'TheSeer\\Tokenizer\\XMLSerializer' => __DIR__ . '/..' . '/theseer/tokenizer/src/XMLSerializer.php',
-        'Time\\Duration' => __DIR__ . '/..' . '/symfony/polyfill-time/Resources/stubs/Time/Duration.php',
-        'Time\\TimeException' => __DIR__ . '/..' . '/symfony/polyfill-time/Resources/stubs/Time/TimeException.php',
         'UnhandledMatchError' => __DIR__ . '/..' . '/symfony/polyfill-php80/Resources/stubs/UnhandledMatchError.php',
         'ValueError' => __DIR__ . '/..' . '/symfony/polyfill-php80/Resources/stubs/ValueError.php',
         'geoPHP' => __DIR__ . '/..' . '/itamair/geophp/geoPHP.inc',

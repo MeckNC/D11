@@ -1,7 +1,0 @@
-views.field.ch_entity_label:
-  type: views_field
-  label: 'Entity Label'
-  mapping:
-    link_to_entity:
-      type: boolean
-      label: 'Link this field to entity'

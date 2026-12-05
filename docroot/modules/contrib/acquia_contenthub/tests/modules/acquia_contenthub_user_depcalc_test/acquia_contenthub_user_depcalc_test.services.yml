@@ -1,6 +1,0 @@
-services:
-  acquia_contenthub_user_depcalc_test.skip_tag_invalidation_for_users:
-    class: Drupal\acquia_contenthub_user_depcalc_test\EventSubscriber\InvalidateDepcalcCache\SkipTagsInvalidationForUserEntities
-    arguments: [ '@cache_tags.invalidator']
-    tags:
-      - { name: event_subscriber }

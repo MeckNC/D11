@@ -14,7 +14,6 @@
         "drupal/acquia_cms_document": "^1.4",
         "drupal/acquia_cms_image": "^1.6",
         "drupal/acquia_connector": "^4.1",
-        "drupal/acquia_contenthub": "^3.8",
         "drupal/acquia_dam": "^1.1",
         "drupal/acquia_optimize": "^2.0",
         "drupal/acquia_purge": "^1",

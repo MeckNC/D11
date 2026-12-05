@@ -1,6 +1,0 @@
-services:
-
-  depcalc_test.skip_hash_calculation:
-    class: Drupal\depcalc_test\EventSubscriber\CalculateHash\SkipHashCalculation
-    tags:
-      - { name: event_subscriber }

@@ -793,12 +793,7 @@ if (AcquiaDrupalEnvironmentDetector::isAhEnv()) {
   if (!AcquiaDrupalEnvironmentDetector::isAcsfEnv()) {
     global $conf, $databases;
     $conf['acquia_hosting_settings_autoconnect'] = FALSE;
-    if (!empty($AH_DRUPAL_SITE_NAME) && file_exists("/var/www/site-php/$ah_group/$ah_group-settings.common.inc")) {
-      // Acquia MEO: Acquia's sites/<site>/settings.php sets the site name
-      // and loads this file; the common file picks that site's database.
-      require "/var/www/site-php/$ah_group/$ah_group-settings.common.inc";
-    }
-    elseif ($site_name == 'default') {
+    if ($site_name == 'default') {
       // Acquia MEO and Cloud IDE provide "-settings.common.inc" instead of "-settings.inc".
       $ah_settings_file = "/var/www/site-php/$ah_group/$ah_group-settings.inc";
       require file_exists($ah_settings_file) ? $ah_settings_file : "/var/www/site-php/$ah_group/$ah_group-settings.common.inc";
@@ -813,7 +808,7 @@ if (AcquiaDrupalEnvironmentDetector::isAhEnv()) {
         'wait_timeout' => "SET SESSION wait_timeout=3600",
       ],
     ];
-    $databases = array_merge_recursive($databases ?? [], $default_settings);
+    $databases = array_merge_recursive($databases, $default_settings);
     // Only call this function on the cloud, not on a local environment.
     if (function_exists('acquia_hosting_db_choose_active')) {
       acquia_hosting_db_choose_active();

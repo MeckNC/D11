@@ -1,8 +1,0 @@
-uuid: 86fe9e43-0cc5-4be1-babc-0519d00ae066
-langcode: en
-status: true
-dependencies: {  }
-id: comment
-label: 'Default comments'
-target_entity_type_id: node
-description: 'Allows commenting on content'
