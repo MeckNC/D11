@@ -1,1 +1,0 @@
-echo $DO_ACCESS_TOKEN

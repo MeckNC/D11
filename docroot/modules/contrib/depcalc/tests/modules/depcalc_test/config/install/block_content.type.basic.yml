@@ -1,8 +1,0 @@
-uuid: 7e8a6cfa-e7d6-42e1-a0b0-d7d996005a25
-langcode: en
-status: true
-dependencies: {  }
-id: basic
-label: 'Basic block'
-revision: false
-description: 'A basic block contains a title and a body.'

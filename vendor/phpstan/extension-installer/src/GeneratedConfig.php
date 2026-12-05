@@ -67,20 +67,6 @@ final class GeneratedConfig
     'version' => '1.3.9',
     'phpstanVersionConstraint' => '>=1.12.0.0-dev, <2.0.0.0-dev',
   ),
-  'nesbot/carbon' => 
-  array (
-    'install_path' => '/home/ide/project/vendor/nesbot/carbon',
-    'relative_install_path' => '../../../nesbot/carbon',
-    'extra' => 
-    array (
-      'includes' => 
-      array (
-        0 => 'extension.neon',
-      ),
-    ),
-    'version' => '3.15.1',
-    'phpstanVersionConstraint' => NULL,
-  ),
   'phpstan/phpstan-deprecation-rules' => 
   array (
     'install_path' => '/home/ide/project/vendor/phpstan/phpstan-deprecation-rules',
