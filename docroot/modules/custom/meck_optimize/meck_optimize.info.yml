@@ -3,7 +3,7 @@ type: module
 description: 'Gives Acquia Optimize (Web Governance) the same API key, API URL and WCAG level on every site, from Keys and settings on the parent site. Editors get the Quick Scan.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.0.0'
+version: '1.1.0'
 dependencies:
   - acquia_optimize:acquia_optimize
   - meck_keys:meck_keys

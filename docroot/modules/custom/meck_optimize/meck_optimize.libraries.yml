@@ -1,0 +1,4 @@
+health:
+  css:
+    component:
+      css/health.css: {}

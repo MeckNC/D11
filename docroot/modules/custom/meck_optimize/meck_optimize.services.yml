@@ -3,3 +3,9 @@ services:
     class: Drupal\meck_optimize\OptimizeConfigOverrides
     tags:
       - { name: config.factory.override, priority: 5 }
+  meck_optimize.monsido:
+    class: Drupal\meck_optimize\Monsido
+    arguments: ['@http_client', '@config.factory', '@meck_keys.store', '@cache.default', '@logger.channel.meck_optimize']
+  logger.channel.meck_optimize:
+    parent: logger.channel_base
+    arguments: ['meck_optimize']
