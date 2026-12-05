@@ -1,0 +1,86 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\Tests\meck_shared_terms\Kernel;
+
+use Drupal\KernelTests\KernelTestBase;
+use Drupal\taxonomy\Entity\Term;
+use Drupal\taxonomy\Entity\Vocabulary;
+use Drupal\Tests\user\Traits\UserCreationTrait;
+use PHPUnit\Framework\Attributes\Group;
+
+/**
+ * County's feed, applied on a site that follows it; the lock.
+ */
+#[Group('meck_shared_terms')]
+class SharedTermsKernelTest extends KernelTestBase {
+
+  use UserCreationTrait;
+
+  protected static $modules = ['system', 'user', 'field', 'text', 'filter', 'taxonomy', 'meck_fontawesome', 'meck_keys', 'meck_shared_terms'];
+
+  protected function setUp(): void {
+    parent::setUp();
+    $this->installEntitySchema('user');
+    $this->installEntitySchema('taxonomy_term');
+    $this->installConfig(['filter']);
+    foreach (['department', 'service_type', 'program_type', 'age_group'] as $vid) {
+      Vocabulary::create(['vid' => $vid, 'name' => $vid])->save();
+    }
+  }
+
+  public function testFeedAndApply(): void {
+    $sync = $this->container->get('meck_shared_terms.sync');
+    // County's terms, as its feed builds them.
+    $luesa = Term::create(['vid' => 'department', 'name' => 'LUESA', 'weight' => 3]);
+    $luesa->save();
+    $storm = Term::create(['vid' => 'department', 'name' => 'Storm Water Services', 'parent' => [$luesa->id()]]);
+    $storm->save();
+    $feed = $sync->feed();
+    $this->assertSame([$luesa->uuid()], $feed['vocabularies']['department'][$storm->uuid()]['parents']);
+    $this->assertSame(64, strlen($feed['hash']));
+    $items = $feed['vocabularies'];
+
+    // A following site starts with an old copy of LUESA (same ID, old name)
+    // and a local term that does not come from County.
+    $luesa->delete();
+    $storm->delete();
+    Term::create(['vid' => 'department', 'name' => 'Land Use', 'uuid' => array_key_first(array_filter($items['department'], fn($i) => $i['name'] === 'LUESA'))])->save();
+    Term::create(['vid' => 'department', 'name' => 'Local only'])->save();
+
+    $counts = $sync->apply($items);
+    $this->assertSame(['created' => 1, 'updated' => 1, 'unpublished' => 0, 'conflicts' => 0], $counts);
+    $terms = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadByProperties(['vid' => 'department']);
+    $by_name = [];
+    foreach ($terms as $t) {
+      $by_name[$t->label()] = $t;
+    }
+    $this->assertArrayHasKey('LUESA', $by_name);
+    $this->assertSame((int) $by_name['LUESA']->id(), (int) $by_name['Storm Water Services']->get('parent')->target_id);
+    $this->assertSame(3, (int) $by_name['LUESA']->getWeight());
+    $this->assertArrayHasKey('Local only', $by_name);
+
+    // Nothing changed: nothing saved.
+    $this->assertSame(['created' => 0, 'updated' => 0, 'unpublished' => 0, 'conflicts' => 0], $sync->apply($items));
+
+    // Gone on County: unpublished here, not deleted; local terms untouched.
+    $storm_uuid = $by_name['Storm Water Services']->uuid();
+    unset($items['department'][$storm_uuid]);
+    $this->assertSame(1, $sync->apply($items)['unpublished']);
+    $this->assertFalse(\Drupal::service('entity.repository')->loadEntityByUuid('taxonomy_term', $storm_uuid)->isPublished());
+    $this->assertTrue($by_name['Local only']->isPublished());
+
+    // A County term whose name is already used here by another ID: left alone.
+    $items['department']['11111111-2222-3333-4444-555555555555'] = ['name' => 'Local only', 'parents' => [], 'weight' => 0, 'status' => TRUE];
+    $this->assertSame(1, $sync->apply($items)['conflicts']);
+
+    // On a following site the shared lists are read-only for everyone.
+    $this->setUpCurrentUser([], ['administer taxonomy']);
+    $this->assertFalse(\Drupal::entityTypeManager()->getAccessControlHandler('taxonomy_term')->createAccess('department'));
+    $this->assertFalse($by_name['LUESA']->access('update'));
+    Vocabulary::create(['vid' => 'tags', 'name' => 'Tags'])->save();
+    $this->assertTrue(\Drupal::entityTypeManager()->getAccessControlHandler('taxonomy_term')->createAccess('tags'));
+  }
+
+}
