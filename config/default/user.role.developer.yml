@@ -27,7 +27,6 @@ dependencies:
     - workflows.workflow.editorial
   module:
     - acquia_connector
-    - acquia_contenthub
     - acquia_dam
     - block
     - config
@@ -84,7 +83,6 @@ permissions:
   - 'access toolbar'
   - 'add section library templates'
   - 'administer account settings'
-  - 'administer acquia content hub'
   - 'administer acquia_dam'
   - 'administer blocks'
   - 'administer config_patch'

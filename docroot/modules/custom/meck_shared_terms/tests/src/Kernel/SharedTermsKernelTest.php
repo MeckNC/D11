@@ -25,7 +25,7 @@ class SharedTermsKernelTest extends KernelTestBase {
     $this->installEntitySchema('user');
     $this->installEntitySchema('taxonomy_term');
     $this->installConfig(['filter']);
-    foreach (['department', 'service_type', 'program_type', 'age_group'] as $vid) {
+    foreach (['department', 'service_type', 'program_type', 'age_group', 'news_category', 'events_category'] as $vid) {
       Vocabulary::create(['vid' => $vid, 'name' => $vid])->save();
     }
   }
@@ -50,7 +50,7 @@ class SharedTermsKernelTest extends KernelTestBase {
     Term::create(['vid' => 'department', 'name' => 'Local only'])->save();
 
     $counts = $sync->apply($items);
-    $this->assertSame(['created' => 1, 'updated' => 1, 'unpublished' => 0, 'conflicts' => 0], $counts);
+    $this->assertSame(['created' => 1, 'updated' => 1, 'unpublished' => 0, 'conflicts' => 0, 'adopted' => 0], $counts);
     $terms = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadByProperties(['vid' => 'department']);
     $by_name = [];
     foreach ($terms as $t) {
@@ -62,7 +62,7 @@ class SharedTermsKernelTest extends KernelTestBase {
     $this->assertArrayHasKey('Local only', $by_name);
 
     // Nothing changed: nothing saved.
-    $this->assertSame(['created' => 0, 'updated' => 0, 'unpublished' => 0, 'conflicts' => 0], $sync->apply($items));
+    $this->assertSame(['created' => 0, 'updated' => 0, 'unpublished' => 0, 'conflicts' => 0, 'adopted' => 0], $sync->apply($items));
 
     // Gone on County: unpublished here, not deleted; local terms untouched.
     $storm_uuid = $by_name['Storm Water Services']->uuid();
@@ -76,7 +76,20 @@ class SharedTermsKernelTest extends KernelTestBase {
     $this->assertSame(1, $sync->apply($items)['conflicts']);
     // Unpublished on County and never here: skipped, not a clash.
     $items['department']['11111111-2222-3333-4444-555555555555']['status'] = FALSE;
-    $this->assertSame(['created' => 0, 'updated' => 0, 'unpublished' => 0, 'conflicts' => 0], $sync->apply($items));
+    $this->assertSame(['created' => 0, 'updated' => 0, 'unpublished' => 0, 'conflicts' => 0, 'adopted' => 0], $sync->apply($items));
+
+    // News categories made here before: the same name takes County's ID and
+    // keeps its term number (so tagged news keep their category).
+    $local_cat = Term::create(['vid' => 'news_category', 'name' => 'Top stories']);
+    $local_cat->save();
+    $items['news_category'] = ['99999999-2222-3333-4444-555555555555' => ['name' => 'Top Stories', 'parents' => [], 'weight' => 2, 'status' => TRUE]];
+    $result = $sync->apply($items);
+    $this->assertSame(1, $result['adopted']);
+    $this->assertSame(0, $result['created']);
+    $adopted = Term::load($local_cat->id());
+    $this->assertSame('99999999-2222-3333-4444-555555555555', $adopted->uuid());
+    $this->assertSame('Top Stories', $adopted->label());
+    $this->assertSame(2, (int) $adopted->getWeight());
 
     // On a following site the shared lists are read-only for everyone.
     $this->setUpCurrentUser([], ['administer taxonomy']);

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 – Dec. 5, 2026
+
+- **News category and Events category are shared too** (Mike, Dec. 5: made on County for
+  consistency). County holds every site's categories; the other sites follow and their lists are
+  read-only.
+- For these two lists, a site's own term with the same name as County's **takes County's ID**
+  (same term number, so tagged news and events keep their category; they are sent back to the
+  search index) instead of being reported as a clash. Matching is by name, ignoring case; the
+  term then gets County's spelling, order and description.
+
 ## 1.0.1 – Dec. 5, 2026
 
 - A term unpublished on County that a site never had is skipped, not reported as a clash

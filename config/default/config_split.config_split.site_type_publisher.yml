@@ -10,8 +10,7 @@ stackable: false
 no_patching: false
 storage: folder
 folder: ../config/site_type/publisher
-module:
-  acquia_contenthub_publisher: 0
+module: {  }
 theme: {  }
 complete_list: {  }
 partial_list: {  }

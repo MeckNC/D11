@@ -30,7 +30,14 @@ final class SharedTerms {
   /**
    * The shared vocabularies.
    */
-  public const VOCABULARIES = ['department', 'service_type', 'program_type', 'age_group'];
+  public const VOCABULARIES = ['department', 'service_type', 'program_type', 'age_group', 'news_category', 'events_category'];
+
+  /**
+   * Lists each site kept on its own before (Dec. 2026): a local term with
+   * the same name as County's takes County's ID instead of being reported,
+   * so its news and events keep their category.
+   */
+  public const ADOPT_BY_NAME = ['news_category', 'events_category'];
 
   public const FORMAT = 'meck-shared-terms/1';
 
@@ -46,6 +53,13 @@ final class SharedTerms {
    * Extra fields copied when both sites have them.
    */
   public const FIELDS = ['field_department_url'];
+
+  /**
+   * Term ids that took County's ID in the current apply().
+   *
+   * @var int[]
+   */
+  private array $adopted = [];
 
   public function __construct(
     private readonly AllowedList $fontawesome,
@@ -188,9 +202,9 @@ final class SharedTerms {
       }
       $result = $this->apply($feed['vocabularies']);
       $etag = $response->getHeaderLine('ETag') ?: '"' . ($feed['hash'] ?? '') . '"';
-      $message = vsprintf('%d created, %d updated, %d unpublished, %d left alone (same name, other ID)', [$result['created'], $result['updated'], $result['unpublished'], $result['conflicts']]);
+      $message = vsprintf('%d created, %d updated, %d unpublished, %d matched by name, %d left alone (same name, other ID)', [$result['created'], $result['updated'], $result['unpublished'], $result['adopted'], $result['conflicts']]);
       $this->state->set(self::STATE_STATUS, ['checked' => $this->time->getCurrentTime(), 'ok' => TRUE, 'message' => $message, 'etag' => $etag, 'url' => $url]);
-      if ($result['created'] || $result['updated'] || $result['unpublished']) {
+      if ($result['created'] || $result['updated'] || $result['unpublished'] || $result['adopted']) {
         $this->loggerFactory->get('meck_shared_terms')->notice('Shared terms from @host: @message.', ['@host' => $this->sourceHost(), '@message' => $message]);
       }
     }
@@ -212,7 +226,8 @@ final class SharedTerms {
    */
   public function apply(array $vocabularies): array {
     $storage = $this->entityTypeManager->getStorage('taxonomy_term');
-    $counts = ['created' => 0, 'updated' => 0, 'unpublished' => 0, 'conflicts' => 0];
+    $counts = ['created' => 0, 'updated' => 0, 'unpublished' => 0, 'conflicts' => 0, 'adopted' => 0];
+    $this->adopted = [];
     $synced = (array) $this->state->get(self::STATE_SYNCED, []);
     foreach (self::VOCABULARIES as $vid) {
       if (!isset($vocabularies[$vid]) || !is_array($vocabularies[$vid]) || !$this->entityTypeManager->getStorage('taxonomy_vocabulary')->load($vid)) {
@@ -254,13 +269,36 @@ final class SharedTerms {
         }
         if (!$term) {
           $same = array_diff($by_name[mb_strtolower(trim((string) $item['name']))] ?? [], [$uuid]);
+          $adopt = NULL;
+          if ($same && in_array($vid, self::ADOPT_BY_NAME, TRUE)) {
+            foreach ($same as $candidate) {
+              if (!in_array($candidate, $synced[$vid] ?? [], TRUE) && !isset($items[$candidate])) {
+                $adopt = $candidate;
+                break;
+              }
+            }
+          }
+          if ($adopt) {
+            // Same name, made here before County had it: it becomes County's
+            // term (same term number, so everything tagged with it keeps it).
+            $term = $local[$adopt];
+            $term->set('uuid', $uuid);
+            unset($local[$adopt]);
+            $local[$uuid] = $term;
+            $by_name[mb_strtolower(trim((string) $item['name']))] = array_values(array_diff($by_name[mb_strtolower(trim((string) $item['name']))], [$adopt]));
+            $counts['adopted']++;
+            $this->adopted[] = (int) $term->id();
+            $same = [];
+          }
           if ($same) {
             // A local term with this name but another ID: report, do not
             // duplicate (as scripts/meck-www-terms.php).
             $counts['conflicts']++;
             continue;
           }
-          $term = $storage->create(['vid' => $vid, 'uuid' => $uuid]);
+          if (!$adopt) {
+            $term = $storage->create(['vid' => $vid, 'uuid' => $uuid]);
+          }
         }
         $parents = [];
         foreach ((array) ($item['parents'] ?? []) as $p) {
@@ -274,9 +312,11 @@ final class SharedTerms {
           $local[$uuid] = $term;
           $counts['created']++;
         }
-        elseif ($changed) {
+        elseif ($changed || in_array((int) $term->id(), $this->adopted, TRUE)) {
           $term->save();
-          $counts['updated']++;
+          if (!in_array((int) $term->id(), $this->adopted, TRUE)) {
+            $counts['updated']++;
+          }
         }
       }
       // From County before, gone there now: unpublish (never delete).
@@ -289,7 +329,28 @@ final class SharedTerms {
       $synced[$vid] = array_values(array_filter(array_keys($items), static fn($u) => isset($local[$u])));
     }
     $this->state->set(self::STATE_SYNCED, $synced);
+    if ($this->adopted) {
+      $this->reindexTaggedWith($this->adopted);
+    }
     return $counts;
+  }
+
+  /**
+   * Sends content tagged with these terms back to the search index.
+   */
+  private function reindexTaggedWith(array $tids): void {
+    if (!\Drupal::moduleHandler()->moduleExists('search_api')) {
+      return;
+    }
+    $nids = \Drupal::database()->select('taxonomy_index', 't')->fields('t', ['nid'])->condition('tid', $tids, 'IN')->execute()->fetchCol();
+    if (!$nids) {
+      return;
+    }
+    foreach ($this->entityTypeManager->getStorage('search_api_index')->loadMultiple() as $index) {
+      if ($index->status() && $index->isValidDatasource('entity:node')) {
+        $index->trackItemsUpdated('entity:node', array_map(static fn($n) => $n . ':en', array_unique($nids)));
+      }
+    }
   }
 
   /**

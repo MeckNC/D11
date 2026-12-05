@@ -12,7 +12,7 @@ log_authentication: false
 basic_auth_bypass: false
 print: 'This is a development site.'
 method: 0
-paths: "/acquia-contenthub/*\r\n/meck_regions/*\r\n/themes/custom/meck/images/mecknc_logo_seal.svg\r\n/mo*"
+paths: "/meck-shared-terms.json\r\n/meck-service-categories.json\r\n/meck_regions/*\r\n/themes/custom/meck/images/mecknc_logo_seal.svg\r\n/mo*"
 allowlist: ''
 http_method_allowlist: {  }
 domains: ''
