@@ -1,0 +1,42 @@
+<?php
+
+/**
+ * @file
+ * Meck Event page: keeps the older fields in step with Dates.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\meck_event_page\EventDates;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_ENTITY_TYPE_presave() for node.
+ *
+ * Dates is the source. The Event datetime field (read by the events listing
+ * and search) and In person / Online (attendance, the listing filter) are
+ * filled in from it, so nothing that reads them has to change.
+ */
+function meck_event_page_node_presave(EntityInterface $node): void {
+  if (!$node instanceof NodeInterface || $node->bundle() !== EventDates::BUNDLE || !$node->hasField(EventDates::DATES)) {
+    return;
+  }
+  $rows = EventDates::rows($node);
+  if (!$rows) {
+    return;
+  }
+  if ($node->hasField(EventDates::SMARTDATE)) {
+    $tz = date_default_timezone_get();
+    $node->set(EventDates::SMARTDATE, array_map(static fn(array $r): array => [
+      'value' => $r['start'],
+      'end_value' => $r['end'],
+      'duration' => (int) round(($r['end'] - $r['start']) / 60),
+      'timezone' => $tz,
+    ], $rows));
+  }
+  if ($node->hasField(EventDates::ATTENDANCE)) {
+    $type = EventDates::eventType($node);
+    $node->set(EventDates::ATTENDANCE, $type !== '' ? $type : NULL);
+  }
+}
