@@ -1,0 +1,27 @@
+<?php
+
+/**
+ * @file
+ * Install and update hooks for Meck Event page.
+ */
+
+declare(strict_types=1);
+
+use Drupal\meck_event_page\FieldSetup;
+
+/**
+ * Implements hook_install().
+ */
+function meck_event_page_install(): void {
+  FieldSetup::ensure();
+  FieldSetup::migrate();
+}
+
+/**
+ * Adds the new Meck Event fields; copies old dates into Dates.
+ */
+function meck_event_page_update_10001(): string {
+  $report = FieldSetup::ensure();
+  $count = FieldSetup::migrate();
+  return $report . ' ' . $count . ' events got their dates copied.';
+}
