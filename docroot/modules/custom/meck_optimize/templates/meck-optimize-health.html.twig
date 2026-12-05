@@ -1,0 +1,46 @@
+{#
+/**
+ * @file
+ * Site health from Acquia Optimize, on the editor's own account page.
+ *
+ * Variables: summary (domain, accessibility, seo, broken_links, spelling,
+ * top_pages), live_host, note.
+ */
+#}
+<section class="meck-optimize-health" aria-labelledby="meck-optimize-health-title">
+  <h2 id="meck-optimize-health-title">{{ 'Site health'|t }}</h2>
+  {% if note %}
+    <p>{{ note }}</p>
+  {% else %}
+    {% set d = summary.domain %}
+    <p class="meck-optimize-health__meta">
+      {{ 'Acquia Optimize scan of @host'|t({'@host': live_host}) }}{% if d.last_scan %} · {{ 'last scanned @date'|t({'@date': d.last_scan|slice(0, 10)}) }}{% endif %}{% if d.pages %} · {{ '@n pages'|t({'@n': d.pages}) }}{% endif %}{% if d.standard %} · {{ d.standard }}{% endif %}
+    </p>
+    <ul class="meck-optimize-health__stats">
+      {% if summary.accessibility.errors is not null %}
+        <li><span class="meck-optimize-health__value">{{ summary.accessibility.errors|round }}%</span><span class="meck-optimize-health__label">{{ 'Accessibility (errors)'|t }}</span></li>
+      {% endif %}
+      {% if summary.accessibility.errors_warnings is not null %}
+        <li><span class="meck-optimize-health__value">{{ summary.accessibility.errors_warnings|round }}%</span><span class="meck-optimize-health__label">{{ 'Accessibility (with warnings)'|t }}</span></li>
+      {% endif %}
+      {% if summary.seo.compliance is not null %}
+        <li><span class="meck-optimize-health__value">{{ summary.seo.compliance|round }}%</span><span class="meck-optimize-health__label">{{ 'SEO'|t }}</span></li>
+      {% endif %}
+      {% if summary.broken_links is not null %}
+        <li><span class="meck-optimize-health__value">{{ summary.broken_links }}</span><span class="meck-optimize-health__label">{{ 'Broken links'|t }}</span></li>
+      {% endif %}
+      {% if summary.spelling.confirmed is not null %}
+        <li><span class="meck-optimize-health__value">{{ summary.spelling.confirmed }}</span><span class="meck-optimize-health__label">{{ 'Misspellings (+@p to check)'|t({'@p': summary.spelling.potential}) }}</span></li>
+      {% endif %}
+    </ul>
+    {% if summary.top_pages %}
+      <h3>{{ 'Pages to fix first'|t }}</h3>
+      <ol>
+        {% for p in summary.top_pages %}
+          <li><a href="{{ p.local }}">{{ p.title ?: p.url }}</a>{% if p.broken_links %} ({{ '@n broken links'|t({'@n': p.broken_links}) }}){% endif %}</li>
+        {% endfor %}
+      </ol>
+    {% endif %}
+    <p class="meck-optimize-health__meta">{{ 'Numbers refresh every few hours; Acquia Optimize rescans the site weekly. Run the Quick Scan on a page while editing it.'|t }}</p>
+  {% endif %}
+</section>

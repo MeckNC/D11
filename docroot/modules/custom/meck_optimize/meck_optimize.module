@@ -10,7 +10,12 @@ declare(strict_types=1);
 use Drupal\acquia_optimize\Utilities;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\meck_optimize\LiveSite;
+use Drupal\meck_optimize\Monsido;
 use Drupal\meck_optimize\OptimizeConfigOverrides;
+use Drupal\user\UserInterface;
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 
 /**
  * Implements hook_meck_keys_info().
@@ -32,6 +37,13 @@ function meck_optimize_meck_keys_info(): array {
       'group' => $group,
       'weight' => 1,
       'validate' => 'meck_optimize_validate_url',
+    ],
+    'meck_optimize.admin_api_key' => [
+      'title' => t('Acquia Optimize Admin API key (adds new sites)'),
+      'description' => t('Optional. The token of a separate API user of type Admin, used only to add new live sites to Acquia Optimize (daily on Prod, and "drush meck-optimize:domains --add"). Leave empty to add sites by hand.'),
+      'secret' => TRUE,
+      'group' => $group,
+      'weight' => 3,
     ],
     'meck_optimize.accessibility' => [
       'title' => t('Accessibility standard'),
@@ -96,4 +108,93 @@ function meck_optimize_form_acquia_optimize_settings_alter(array &$form, FormSta
     $form['api_key']['#default_value'] = t('Set in Keys and settings');
   }
   $form['actions']['#access'] = FALSE;
+}
+
+/**
+ * Implements hook_cron().
+ *
+ * On Prod, the parent site (County) adds new live sites to Acquia Optimize
+ * once a day when the Admin API key is set. Elsewhere it does nothing.
+ */
+function meck_optimize_cron(): void {
+  $env = (string) getenv('AH_SITE_ENVIRONMENT');
+  if (!preg_match('/^(prod|\d*live)$/', $env) || !\Drupal::service('meck_keys.store')->isParent()
+    || trim((string) \Drupal::service('meck_keys.store')->get('meck_optimize.admin_api_key')) === '') {
+    return;
+  }
+  $state = \Drupal::state();
+  if (time() - (int) $state->get('meck_optimize.domains_checked', 0) < 86400) {
+    return;
+  }
+  $state->set('meck_optimize.domains_checked', time());
+  $monsido = \Drupal::service('meck_optimize.monsido');
+  if (!$monsido->ready()) {
+    return;
+  }
+  [$missing, $template] = $monsido->missing();
+  foreach (array_keys($missing) as $live) {
+    [$ok, $result] = $monsido->addDomain($live, Monsido::titleFor($live), $template);
+    \Drupal::logger('meck_optimize')->{$ok ? 'notice' : 'warning'}('Acquia Optimize: https://@host @result.', ['@host' => $live, '@result' => $result]);
+  }
+}
+
+/**
+ * Implements hook_theme().
+ */
+function meck_optimize_theme(): array {
+  return [
+    'meck_optimize_health' => [
+      'variables' => ['summary' => NULL, 'live_host' => '', 'note' => ''],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_view() for users.
+ *
+ * Editors see this site's Acquia Optimize numbers on their own account page
+ * (where they land after signing in).
+ */
+function meck_optimize_user_view(array &$build, UserInterface $account, EntityViewDisplayInterface $display, string $view_mode): void {
+  $current = \Drupal::currentUser();
+  if ($view_mode !== 'full' || (int) $current->id() !== (int) $account->id() || !$current->hasPermission('scan acquia optimize')) {
+    return;
+  }
+  $build['meck_optimize_health'] = meck_optimize_health_build();
+  $build['meck_optimize_health']['#weight'] = -50;
+}
+
+/**
+ * The Site health panel for this site.
+ */
+function meck_optimize_health_build(): array {
+  $monsido = \Drupal::service('meck_optimize.monsido');
+  $live = LiveSite::host(\Drupal::request()->getHost());
+  $build = [
+    '#theme' => 'meck_optimize_health',
+    '#live_host' => (string) $live,
+    '#attached' => ['library' => ['meck_optimize/health']],
+    '#cache' => ['contexts' => ['user', 'url.site'], 'max-age' => Monsido::SUMMARY_TTL, 'tags' => ['meck_optimize_health']],
+  ];
+  if (!$monsido->ready()) {
+    $build['#note'] = t('Acquia Optimize is not connected yet: the service account goes in Keys and settings on the parent site.');
+    return $build;
+  }
+  if (!$live) {
+    $build['#note'] = t('This site has no live address, so Acquia Optimize does not scan it.');
+    return $build;
+  }
+  $summary = $monsido->summary($live);
+  if (!$summary) {
+    $build['#note'] = t('https://@host is not in Acquia Optimize yet, so there are no scan results.', ['@host' => $live]);
+    return $build;
+  }
+  // Link the top pages to this site's copy of the page.
+  $base = \Drupal::request()->getSchemeAndHttpHost();
+  foreach ($summary['top_pages'] as &$page) {
+    $path = (string) parse_url($page['url'], PHP_URL_PATH);
+    $page['local'] = $base . ($path ?: '/');
+  }
+  $build['#summary'] = $summary;
+  return $build;
 }
