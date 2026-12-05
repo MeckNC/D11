@@ -137,6 +137,21 @@ if (is_string($env)) {
     }
   }
 
+  // Prod: read-only until cutover sign-off (Mike, Dec. 5, 2026). D10
+  // production still writes to the production SearchStax collection
+  // (mecklenburgmeoprod-8118) under the same site names, so D11 Prod must
+  // not index, delete or clear anything there until D10 indexing is stopped.
+  // While FALSE, D11 Prod searches the collection but never writes, even
+  // with a write token in secrets.settings.php. At cutover (checklist,
+  // section 1): stop D10 indexing, set this to TRUE, deploy, then run
+  // scripts/meo-reindex-all.sh on Prod.
+  $meck_search_prod_writable = FALSE;
+  if ($env === 'prod' && !$meck_search_prod_writable) {
+    foreach ($search_index_list as $index_name) {
+      $config["search_api.index.$index_name"]['read_only'] = TRUE;
+    }
+  }
+
   // Dev indexes into its own SearchStax app (mecklenburgmeo_dev, App ID
   // 16664; server searchstax_studio_dev_server), never the shared production
   // collection, so Search Studio and Auto-Suggest on dev have documents. The
