@@ -53,7 +53,7 @@ else {
     echo "SEARCH_OK $label: reads production's search (read-only); nothing to index here\n";
   }
   elseif ($index->isReadOnly()) {
-    $problems[] = 'the content index is read-only in this environment ($meck_search_writable in global.settings.php)';
+    $problems[] = 'the content index is read-only in this environment ($meck_search_writable for Stage, $meck_search_prod_writable for Prod, in global.settings.php)';
   }
   elseif (str_starts_with($server->id(), 'searchstax_')) {
     $token = $server->getBackendConfig()['connector_config']['update_token'] ?? '';
