@@ -8,7 +8,7 @@ dependencies:
   - drupal:image
   - views_remote_data:views_remote_data
 
-# Information added by Drupal.org packaging script on 2024-06-25
-version: '1.0.3'
+# Information added by Drupal.org packaging script on 2026-12-04
+version: '1.0.4'
 project: 'views_remote_data'
-datestamp: 1719349726
+datestamp: 1796414244

@@ -4,21 +4,26 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\views_remote_data\Kernel\Events;
 
-use Prophecy\PhpUnit\ProphecyTrait;
 use Drupal\Component\Serialization\Json;
 use Drupal\Tests\views_remote_data\Kernel\ViewsRemoteDataTestBase;
 use Drupal\views\ResultRow;
 use Drupal\views\ViewExecutable;
 use Drupal\views_remote_data\Events\RemoteDataQueryEvent;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use Prophecy\PhpUnit\ProphecyTrait;
 
 /**
  * Tests the RemoteDataQueryEvent event.
  *
  * @group views_remote_data
  */
+#[Group('views_remote_data')]
+#[RunTestsInSeparateProcesses]
 final class RemoteDataQueryEventTest extends ViewsRemoteDataTestBase {
 
   use ProphecyTrait;
+
   /**
    * {@inheritdoc}
    */

@@ -4,20 +4,22 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\views_remote_data\Kernel\Plugin\views\filter;
 
-use Prophecy\PhpUnit\ProphecyTrait;
 use Drupal\Tests\views_remote_data\Kernel\Plugin\views\ViewsPluginTestBase;
 use Drupal\views\Plugin\views\display\Embed;
 use Drupal\views_remote_data\Plugin\views\filter\PropertyFilter;
 use Drupal\views_remote_data\Plugin\views\query\RemoteDataQuery;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the property filter plugin.
  *
- * @group remote_views_data
+ * @group views_remote_data
  */
+#[Group('views_remote_data')]
+#[RunTestsInSeparateProcesses]
 final class PropertyFilterTest extends ViewsPluginTestBase {
 
-  use ProphecyTrait;
   /**
    * Tests the plugin.
    */

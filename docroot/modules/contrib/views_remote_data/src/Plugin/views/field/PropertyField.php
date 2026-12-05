@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace Drupal\views_remote_data\Plugin\views\field;
 
-use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\views\Attribute\ViewsField;
 use Drupal\views\Plugin\views\field\FieldPluginBase;
 use Drupal\views\ResultRow;
 use Drupal\views_remote_data\Plugin\views\PropertyPluginTrait;
 
 /**
  * Field plugin to extract a value from the result at a property path.
- *
- * @ViewsField("views_remote_data_property")
  */
+#[ViewsField("views_remote_data_property")]
 final class PropertyField extends FieldPluginBase {
 
   use PropertyPluginTrait;
@@ -32,7 +31,7 @@ final class PropertyField extends FieldPluginBase {
   /**
    * {@inheritdoc}
    */
-  public function getValue(ResultRow $values, $field = NULL) {
+  public function getValue(ResultRow $values, $field = NULL): mixed {
     $property_path = explode('.', $this->options['property_path']);
     $property_name = array_shift($property_path);
 
@@ -40,19 +39,19 @@ final class PropertyField extends FieldPluginBase {
       return NULL;
     }
     $value = $values->{$property_name};
-    // Direct field, no properties.
-    if (count($property_path) === 0) {
-      return $value;
+    foreach ($property_path as $key) {
+      // Convert a generic object into an array. Decoded JSON can have them at
+      // any level, not only the top one.
+      if ($value instanceof \stdClass) {
+        $value = (array) $value;
+      }
+      // This isn't an array value, bail out. Bad property path.
+      if (!is_array($value) || !array_key_exists($key, $value)) {
+        return NULL;
+      }
+      $value = $value[$key];
     }
-    // Convert a generic object into an array.
-    if ($value instanceof \stdClass) {
-      $value = (array) $value;
-    }
-    // This isn't an array value, bail out. Bad property path.
-    if (!is_array($value)) {
-      return NULL;
-    }
-    return NestedArray::getValue($value, $property_path);
+    return $value;
   }
 
   /**

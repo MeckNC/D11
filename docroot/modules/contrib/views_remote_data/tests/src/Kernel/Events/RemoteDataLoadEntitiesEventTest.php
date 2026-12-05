@@ -4,22 +4,27 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\views_remote_data\Kernel\Events;
 
-use Prophecy\PhpUnit\ProphecyTrait;
 use Drupal\Component\Serialization\Json;
 use Drupal\entity_test\Entity\EntityTest;
 use Drupal\Tests\views_remote_data\Kernel\ViewsRemoteDataTestBase;
 use Drupal\views\ResultRow;
 use Drupal\views\ViewExecutable;
 use Drupal\views_remote_data\Events\RemoteDataLoadEntitiesEvent;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use Prophecy\PhpUnit\ProphecyTrait;
 
 /**
  * Tests the RemoteDataLoadEntitiesEvent event.
  *
  * @group views_remote_data
  */
+#[Group('views_remote_data')]
+#[RunTestsInSeparateProcesses]
 final class RemoteDataLoadEntitiesEventTest extends ViewsRemoteDataTestBase {
 
   use ProphecyTrait;
+
   /**
    * {@inheritdoc}
    */

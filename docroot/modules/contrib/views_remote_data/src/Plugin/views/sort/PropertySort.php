@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Drupal\views_remote_data\Plugin\views\sort;
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\views\Attribute\ViewsSort;
 use Drupal\views\Plugin\views\sort\SortPluginBase;
 use Drupal\views_remote_data\Plugin\views\PropertyPluginTrait;
 use Drupal\views_remote_data\Plugin\views\query\RemoteDataQuery;
 
 /**
  * Sort plugin to sort values from the result at a property path.
- *
- * @ViewsSort("views_remote_data_property")
  */
+#[ViewsSort("views_remote_data_property")]
 final class PropertySort extends SortPluginBase {
 
   use PropertyPluginTrait;

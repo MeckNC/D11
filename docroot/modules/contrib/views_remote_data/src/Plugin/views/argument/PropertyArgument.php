@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Drupal\views_remote_data\Plugin\views\argument;
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\views\Attribute\ViewsArgument;
 use Drupal\views\Plugin\views\argument\ArgumentPluginBase;
 use Drupal\views_remote_data\Plugin\views\PropertyPluginTrait;
 use Drupal\views_remote_data\Plugin\views\query\RemoteDataQuery;
 
 /**
  * Views argument for remote data.
- *
- * @ViewsArgument("views_remote_data_property")
  */
+#[ViewsArgument("views_remote_data_property")]
 final class PropertyArgument extends ArgumentPluginBase {
 
   use PropertyPluginTrait;

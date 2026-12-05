@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace Drupal\views_remote_data\Plugin\views\wizard;
 
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\views\Attribute\ViewsWizard;
 use Drupal\views\Plugin\views\wizard\WizardPluginBase;
 
 /**
  * Defines a wizard for remote data integrations.
- *
- * @ViewsWizard(
- *   id = "views_remote_data_standard",
- *   title = @Translation("Remote data wizard"),
- *   deriver = "Drupal\views_remote_data\Plugin\Derivative\ViewsWizardDeriver",
- * )
  */
+#[ViewsWizard(
+  id: 'views_remote_data_standard',
+  title: new TranslatableMarkup('Remote data wizard'),
+  deriver: 'Drupal\views_remote_data\Plugin\Derivative\ViewsWizardDeriver',
+)]
 final class ViewsRemoteData extends WizardPluginBase {
 
   /**

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\views_remote_data\Plugin\views\cache;
 
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\views\Attribute\ViewsCache;
 use Drupal\views\Plugin\views\cache\Tag;
 
 /**
@@ -13,13 +15,12 @@ use Drupal\views\Plugin\views\cache\Tag;
  * database query.
  *
  * @ingroup views_cache_plugins
- *
- * @ViewsCache(
- *   id = "views_remote_data_tag",
- *   title = @Translation("Tag-based caching (Remote data)"),
- *   help = @Translation("Cache results until the associated cache tags are invalidated.")
- * )
  */
+#[ViewsCache(
+  id: "views_remote_data_tag",
+  title: new TranslatableMarkup("Tag-based caching (Remote data)"),
+  help: new TranslatableMarkup("Cache results until the associated cache tags are invalidated.")
+)]
 final class RemoteDataTagCache extends Tag {
 
   use RemoteDataCachePluginTrait;

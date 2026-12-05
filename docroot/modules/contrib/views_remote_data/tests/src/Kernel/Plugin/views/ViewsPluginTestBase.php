@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\views_remote_data\Kernel\Plugin\views;
 
-use Prophecy\PhpUnit\ProphecyTrait;
 use Drupal\Tests\views_remote_data\Kernel\ViewsRemoteDataTestBase;
 use Drupal\views\Plugin\views\display\DisplayPluginInterface;
 use Drupal\views\Plugin\views\display\Embed;
 use Drupal\views\Plugin\views\pager\Mini;
 use Drupal\views\Plugin\views\style\DefaultStyle;
 use Drupal\views\ViewExecutable;
+use Prophecy\PhpUnit\ProphecyTrait;
 
 /**
  * Base test class for views plugin testing.
@@ -18,6 +18,7 @@ use Drupal\views\ViewExecutable;
 abstract class ViewsPluginTestBase extends ViewsRemoteDataTestBase {
 
   use ProphecyTrait;
+
   /**
    * Creates a mocked view executable.
    *

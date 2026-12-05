@@ -91,7 +91,6 @@ trait DeepCloningTrait {
           // Now fetch the entity itself for recursive cloning. We have to use
           // reflection for this as it's a protected method.
           $reflectionMethod = new \ReflectionMethod($plugin_block, 'getEntity');
-          $reflectionMethod->setAccessible(TRUE);
           $entity = $reflectionMethod->invoke($plugin_block);
           $duplicate_entity = $entity->createDuplicate();
           $configuration['block_uuid'] = NULL;
@@ -224,6 +223,14 @@ trait DeepCloningTrait {
         // createDuplicates() creates a duplicate with the same parent_id.
         // Our duplicate needs to be independent of original inline block id.
         $paragraph = $paragraph_storage->load($item['target_id']);
+
+        // If source content has been deleted, the paragraph may not exist.
+        // If so, storage will return NULL and any further operations will fail.
+        // We should skip this item and continue with the next one.
+        if (!$paragraph) {
+          continue;
+        }
+
         $fields = $paragraph->getFields();
         $new_paragraph = $paragraph_storage->create([
           'type' => $paragraph->getType(),

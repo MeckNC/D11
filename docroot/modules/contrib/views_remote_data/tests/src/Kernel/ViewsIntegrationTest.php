@@ -11,12 +11,17 @@ use Drupal\views\ViewExecutable;
 use Drupal\views\Views;
 use Drupal\views_remote_data\Events\RemoteDataLoadEntitiesEvent;
 use Drupal\views_remote_data\Events\RemoteDataQueryEvent;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Views integration testing.
  *
  * @group views_remote_data
  */
+#[Group('views_remote_data')]
+#[RunTestsInSeparateProcesses]
 final class ViewsIntegrationTest extends ViewsRemoteDataTestBase {
 
   /**
@@ -48,6 +53,7 @@ final class ViewsIntegrationTest extends ViewsRemoteDataTestBase {
    *
    * @dataProvider simpleViews
    */
+  #[DataProvider('simpleViews')]
   public function testSimple(string $view_id, array $args, array $filters, int $expected_count): void {
     $view = Views::getView($view_id);
     self::assertNotNull($view);
@@ -117,7 +123,7 @@ final class ViewsIntegrationTest extends ViewsRemoteDataTestBase {
     // Setup a user to the entities get rendered.
     // @todo drupalSetUpCurrentUser has a bug when creating the first user.
     // it ends up calling createUser with null permissions.
-    $user = $this->createUser([], ['view test entity']);
+    $user = $this->createUser(['view test entity']);
     $this->drupalSetCurrentUser($user);
 
     $view = Views::getView('views_remote_data_test_entity_test');

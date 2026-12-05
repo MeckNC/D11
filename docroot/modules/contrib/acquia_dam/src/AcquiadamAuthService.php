@@ -36,14 +36,14 @@ final class AcquiadamAuthService {
    *
    * @var string
    */
-  const CLIENT_ID = '3b41085e6ff4d9f87307f4418bfce7ef6ed12860.app.widen.com';
+  const CLIENT_ID = 'fcfe2ba5be64ccd5b9fc7518bfc48b1a2864487b4e3cc4025d5d4821043190b2.app.widen.com';
 
   /**
    * The client_secret used to identify Drupal module.
    *
    * @var string
    */
-  const CLIENT_SECRET = 'ec216e0b87f9fa5b5828da524e360196ac74ed69';
+  const CLIENT_SECRET = '3bf91d327b0afc22b7cbf38cad106a05067920d6';
 
   /**
    * The logger service.

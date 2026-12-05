@@ -4,21 +4,23 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\views_remote_data\Kernel\Plugin\views\query;
 
-use Prophecy\PhpUnit\ProphecyTrait;
 use Drupal\Tests\views_remote_data\Kernel\Plugin\views\ViewsPluginTestBase;
 use Drupal\views\Plugin\views\display\Embed;
 use Drupal\views_remote_data\Events\RemoteDataLoadEntitiesEvent;
 use Drupal\views_remote_data\Events\RemoteDataQueryEvent;
 use Drupal\views_remote_data\Plugin\views\query\RemoteDataQuery;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the query plugin.
  *
- * @group remote_views_data
+ * @group views_remote_data
  */
+#[Group('views_remote_data')]
+#[RunTestsInSeparateProcesses]
 final class RemoteDataQueryTest extends ViewsPluginTestBase {
 
-  use ProphecyTrait;
   /**
    * Test the plugin.
    */
