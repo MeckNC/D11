@@ -1,6 +1,6 @@
 # D11 production cutover checklist (MEO Prod)
 
-Written Dec. 3, 2026, from the Stage work; updated Dec. 5 (night). Nothing here has
+Written Dec. 3, 2026, from the Stage work; updated Dec. 6. Nothing here has
 been done on Prod. Rules that still apply: no ACSF; no full `drush cim` without
 sign-off; never write to production SearchStax without sign-off; no secrets in
 the repo.
@@ -73,8 +73,32 @@ Kept in two places with the same text: the D11 Claude project
       Meck Regions parent site (`www.mecknc.gov` on Prod), so check County Prod is the
       parent (section 3) and that `/meck-shared-terms.json` answers on County Prod.
       Shield (Dev) lets the feed through.
-- [ ] Department pages showing County News stories for their department: not built yet
-      (News and Events listing redesign).
+- [x] Department pages showing County News stories and Calendar events for their department:
+      the Department filter on the Meck News and Events listings (PR #308, Dec. 5).
+
+## 2b. News, events and listings (Figma) — Dec. 6
+- [x] **Event page** (Meck Event page 1.1.x, Dec. 4–5): banner (H1, date and time, Sign Up,
+      Add to Calendar, Join Online, Share), info and locations, contacts, future dates and
+      series, related events. It's the Meck Event default; every Calendar event uses it.
+- [x] **News page** (Meck News page 1.4.x, PRs #320–#322, Dec. 6): title band (H1, date, up
+      to three buttons, Share as on events), "News" breadcrumb, story text with the featured
+      image, photo gallery. It's the Meck News default on every site.
+- [ ] **Move news stories onto it**: all 1,179 stories still carry the layout copied from the
+      old sites (no title block; two lost their text after an embedded video). Dry run with
+      Mike for approval (`news-layout-switch-dry-run.xlsx`, Dec. 6): 1,162 switch, 17 need a
+      person. Apply on Stage before the database copy.
+- [x] **Listing search row and cards** (PRs #314–#317): keywords, Search and Sort by in one
+      row, results count, list cards; on County /news and /calendar (Dec. 6) and the
+      Calendar home page.
+- [x] **Page H1 fallback** (meck_layouts 2.0.35, PR #318): a public page with no H1 gets
+      its title as the H1.
+- [x] **Site search through SearchStax Site Search** on every site (PR #418, Dec. 6).
+      Ranking, synonyms, promotions and spellcheck are set in the Site Search app. The
+      SearchStax analytics key was empty on the sites checked (County, Health, Tax).
+- [x] Front pages that were `/user/login`: countynews (News), tax (/home2), dcr (/home2),
+      mgr (/homepage) fixed on Stage Dec. 6 (copied with the databases). hub is internal.
+- [ ] Grok usability and accessibility issues: GitHub issues #322–#417, labelled
+      `fixed-on-stage`, `code`, `content`, `vendor-config`, `needs-decision`.
 
 ## 3. Keys
 - [x] Stage's `secrets.settings.php` holds County's 23 keys in a
