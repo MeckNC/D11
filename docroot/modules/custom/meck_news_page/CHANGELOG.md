@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.2 – Dec. 6, 2026
+
+- Videos in the story text get an iframe title ("Video: <story title>" when they have none)
+  and fill the column at 16:9 instead of 300 by 150 (#399).
+
 ## 1.4.1 – Dec. 6, 2026
 
 - Share on news opens the same dialog as events (LinkedIn, WhatsApp, X, Facebook, Threads,
