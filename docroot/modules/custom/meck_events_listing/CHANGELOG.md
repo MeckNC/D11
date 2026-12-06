@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1 – Dec. 5, 2026
+
+- Calendar events indexed by another site are no longer loaded for card images (Search API
+  logged an error for every such row).
+
 ## 1.4.0 – Dec. 5, 2026
 
 - **Search bar** setting (off by default): keywords, Search and **Sort by** (Relevance, Soonest

@@ -324,11 +324,26 @@ class EventSource {
   }
 
   /**
+   * Whether a result item comes from a datasource on this site.
+   *
+   * Items another site indexed (calendar--entity:node, countynews--…) can't
+   * be loaded here; trying makes Search API log an error for every row.
+   */
+  protected static function localItem(object $item): bool {
+    try {
+      return !method_exists($item, 'getIndex') || $item->getIndex()->isValidDatasource($item->getDatasourceId());
+    }
+    catch (\Throwable) {
+      return FALSE;
+    }
+  }
+
+  /**
    * The node behind a Search API row, when it can be loaded.
    */
   public static function rowEntity(ResultRow $row): ?FieldableEntityInterface {
     $object = $row->_object ?? NULL;
-    if (!$object && isset($row->_item) && is_object($row->_item) && method_exists($row->_item, 'getOriginalObject')) {
+    if (!$object && isset($row->_item) && is_object($row->_item) && method_exists($row->_item, 'getOriginalObject') && static::localItem($row->_item)) {
       try {
         $object = $row->_item->getOriginalObject();
       }
