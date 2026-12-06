@@ -74,4 +74,15 @@ final class PageTitleFallbackTest extends TestCase {
     $this->assertSame('<a href="https://x.gov">Form</a><a href="/a">Plain</a><p>Share</p><a href="/b" target="_self" title="Keep me">Same</a>', $out);
   }
 
+  /**
+   * Skipped heading levels in <main> move up; siblings stay siblings.
+   */
+  public function testFixOutline(): void {
+    $html = '<header><h3>Menu</h3></header><main><h1>Page</h1><h3 class="x">A</h3><p>t</p><h3>B</h3><h5>B1</h5><h2>C</h2><h4 class="meckco-heading-4">C1</h4></main>';
+    $out = PageTitleFallbackSubscriber::fixOutline($html);
+    $this->assertSame('<header><h3>Menu</h3></header><main><h1>Page</h1><h2 class="meckco-heading-3 x">A</h2><p>t</p><h2 class="meckco-heading-3">B</h2><h3 class="meckco-heading-5">B1</h3><h2>C</h2><h3 class="meckco-heading-4">C1</h3></main>', $out);
+    $ok = '<main><h1>P</h1><h2>A</h2><h3>B</h3></main>';
+    $this->assertSame($ok, PageTitleFallbackSubscriber::fixOutline($ok));
+  }
+
 }

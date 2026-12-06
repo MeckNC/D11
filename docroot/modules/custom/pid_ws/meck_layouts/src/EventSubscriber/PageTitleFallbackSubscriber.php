@@ -83,6 +83,14 @@ final class PageTitleFallbackSubscriber implements EventSubscriberInterface {
         $response->setContent($html);
       }
     }
+    // 2.0.39 (#402): headings in the main content don't skip levels.
+    if (stripos($html, '<main') !== FALSE) {
+      $outlined = static::fixOutline($html);
+      if ($outlined !== $html) {
+        $html = $outlined;
+        $response->setContent($html);
+      }
+    }
     // Cheap check first: most pages have their H1.
     if (preg_match('/<h1[\s>]/i', $html)) {
       return;
@@ -176,6 +184,50 @@ final class PageTitleFallbackSubscriber implements EventSubscriberInterface {
     $html = preg_replace('~<span\b[^>]*>\s*\(?\s*opens? in (?:a )?new (?:tab|window)(?: or (?:tab|window))?\s*\)?\.?\s*</span>~i', '', $html) ?? $html;
     $html = preg_replace('~\s*\((?:opens|open) in (?:a )?new (?:tab|window)(?: or (?:tab|window))?\)~i', '', $html) ?? $html;
     return $html;
+  }
+
+  /**
+   * Headings in <main> that skip a level move up, keeping their look.
+   *
+   * H1, H3, H3, H5 becomes H1, H2, H2, H3: each heading sits one level under
+   * the nearest earlier heading of a higher original level, and headings of
+   * the same original level stay siblings. A heading that changes level and
+   * has no meckco-heading-N class gets its original one, so it looks the
+   * same. Nothing outside <main> changes.
+   */
+  public static function fixOutline(string $html): string {
+    $start = stripos($html, '<main');
+    $end = $start === FALSE ? FALSE : strripos($html, '</main>');
+    if ($start === FALSE || $end === FALSE || $end < $start) {
+      return $html;
+    }
+    $main = substr($html, $start, $end - $start);
+    $stack = [[1, 1]];
+    $changed = FALSE;
+    $main = preg_replace_callback('~<h([1-6])\b([^>]*)>(.*?)</h\1\s*>~is', static function (array $m) use (&$stack, &$changed): string {
+      $orig = (int) $m[1];
+      if ($orig === 1) {
+        $stack = [[1, 1]];
+        return $m[0];
+      }
+      while (count($stack) > 1 && end($stack)[0] >= $orig) {
+        array_pop($stack);
+      }
+      $new = min($orig, end($stack)[1] + 1);
+      $stack[] = [$orig, $new];
+      if ($new === $orig) {
+        return $m[0];
+      }
+      $changed = TRUE;
+      $attrs = $m[2];
+      if (!preg_match('~\bmeckco-heading-[1-6]\b~', $attrs)) {
+        $attrs = preg_match('~\bclass\s*=\s*"~i', $attrs)
+          ? preg_replace('~\bclass\s*=\s*"~i', 'class="meckco-heading-' . $orig . ' ', $attrs, 1)
+          : $attrs . ' class="meckco-heading-' . $orig . '"';
+      }
+      return '<h' . $new . $attrs . '>' . $m[3] . '</h' . $new . '>';
+    }, $main) ?? $main;
+    return $changed ? substr($html, 0, $start) . $main . substr($html, $end) : $html;
   }
 
 }
