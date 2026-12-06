@@ -25,6 +25,8 @@ groups:
       - meck_facility_cards
       - meck_historic_property_cards
       - meck_heading
+      # Dec. 6, 2026: Hero, department home (meck_hero_dept) on every home page.
+      - meck_hero_search
       - meck_header_scripts
       - meck_department_listing
       - meck_admin_nav
