@@ -1637,3 +1637,23 @@ div.reciteme-button:not([data-meck-recite]) {
   width: 22px;
   height: 22px;
 }
+
+/* 1.0.86 (#387): on County below 1024px the menu button wrapped to its own
+   row under the logo at 375px. Keep the logo and the tools on one row; the
+   logo shrinks to fit instead. */
+@media (width < 1024px) {
+  .meck-header:not(.meck-header--dept) .meck-navbar__row {
+    flex-wrap: nowrap;
+  }
+  .meck-header:not(.meck-header--dept) .meck-navbar__brand {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .meck-header:not(.meck-header--dept) .meck-navbar__brand :is(img, svg) {
+    max-width: 100%;
+    height: auto;
+  }
+  .meck-header:not(.meck-header--dept) .meck-tools {
+    flex: 0 0 auto;
+  }
+}

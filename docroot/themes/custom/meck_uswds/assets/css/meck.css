@@ -41,9 +41,16 @@ a.usa-link {
   align-items: center;
   min-width: 24px;
   min-height: 24px;
+  /* #404: a solid button so it reads clearly over the official banner. */
+  padding: 0.625rem 1rem;
+  border-radius: 4px;
+  background: var(--meck-theme-white, #fff);
+  color: var(--meck-county-2027-county-dark-blue, #213F7D);
+  font-weight: 700;
+  text-decoration: underline;
   outline: 2px solid var(--meck-theme-focus);
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--meck-theme-white);
+  box-shadow: 0 0 0 2px var(--meck-theme-white), 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
 .usa-button.usa-button {

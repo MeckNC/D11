@@ -49,6 +49,51 @@ function meck_uswds_preprocess_page(&$variables) {
 
   // 1.0.84: the search box on the site search results page.
   _meck_uswds_preprocess_page_search_form($variables);
+
+  // 1.0.86: a breadcrumb on inner pages (#374).
+  _meck_uswds_preprocess_page_breadcrumb($variables);
+}
+
+/**
+ * The breadcrumb on inner pages when no breadcrumb block is placed (#374).
+ *
+ * Usability test, Dec. 5, 2026: no inner page showed where the resident is.
+ * Core's path-based breadcrumb (Home › section › …) plus the current page.
+ * Not on the front page, admin pages, Layout Builder, or Meck News stories
+ * (the news story block has its own "News" breadcrumb).
+ */
+function _meck_uswds_preprocess_page_breadcrumb(array &$variables): void {
+  $variables['#cache']['contexts'][] = 'url.path';
+  $variables['#cache']['contexts'][] = 'url.path.is_front';
+  if (!empty($variables['page']['breadcrumb']) || \Drupal::service('path.matcher')->isFrontPage()) {
+    return;
+  }
+  $route_match = \Drupal::routeMatch();
+  $route = $route_match->getRouteObject();
+  $name = (string) $route_match->getRouteName();
+  if (!$route || \Drupal::service('router.admin_context')->isAdminRoute($route) || str_starts_with($name, 'layout_builder.') || str_starts_with($name, 'user.') || $name === 'system.404' || $name === 'system.403') {
+    return;
+  }
+  $node = $route_match->getParameter('node');
+  if ($name === 'entity.node.canonical' && $node instanceof \Drupal\node\NodeInterface && $node->bundle() === 'meck_news') {
+    return;
+  }
+  $breadcrumb = \Drupal::service('breadcrumb')->build($route_match);
+  $build = $breadcrumb->toRenderable();
+  // The current page, last and not a link.
+  if ($node instanceof \Drupal\node\NodeInterface && $name === 'entity.node.canonical') {
+    $current = (string) $node->label();
+  }
+  else {
+    $title = \Drupal::service('title_resolver')->getTitle(\Drupal::request(), $route);
+    $current = is_array($title) ? (string) \Drupal::service('renderer')->renderInIsolation($title) : (string) $title;
+    $current = trim(strip_tags($current));
+  }
+  $build['#meck_current'] = $current;
+  if (empty($build['#links']) && $current === '') {
+    return;
+  }
+  $variables['page']['breadcrumb'] = $build;
 }
 
 /**
@@ -2341,5 +2386,16 @@ function _meck_uswds_seal_url(): array {
   }
   catch (\Throwable) {
     return [$front, $cache];
+  }
+}
+
+/**
+ * Implements hook_theme_registry_alter().
+ *
+ * 1.0.86: the breadcrumb takes the current page title (#374).
+ */
+function meck_uswds_theme_registry_alter(array &$theme_registry): void {
+  if (isset($theme_registry['breadcrumb'])) {
+    $theme_registry['breadcrumb']['variables']['meck_current'] = '';
   }
 }

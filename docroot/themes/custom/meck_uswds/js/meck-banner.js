@@ -13,11 +13,24 @@
         if (!panel) {
           return;
         }
-        toggle.addEventListener('click', () => {
-          const open = toggle.getAttribute('aria-expanded') === 'true';
-          toggle.setAttribute('aria-expanded', open ? 'false' : 'true');
-          panel.hidden = open;
+        const set = (open) => {
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+          panel.hidden = !open;
           document.dispatchEvent(new CustomEvent('meck:header-resize'));
+        };
+        toggle.addEventListener('click', () => {
+          set(toggle.getAttribute('aria-expanded') !== 'true');
+        });
+        // Escape closes the open panel and keeps focus on the button (#407).
+        document.addEventListener('keydown', (event) => {
+          if (event.key !== 'Escape' || toggle.getAttribute('aria-expanded') !== 'true') {
+            return;
+          }
+          const inside = panel.contains(document.activeElement) || toggle === document.activeElement;
+          set(false);
+          if (inside) {
+            toggle.focus();
+          }
         });
       });
     },

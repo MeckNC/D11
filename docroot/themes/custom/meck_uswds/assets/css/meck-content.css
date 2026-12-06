@@ -1593,3 +1593,20 @@ svg.ext.ext path {
     padding-inline: 1rem;
   }
 }
+
+/* 1.0.86: breadcrumb on inner pages (#374), in the page gutter. */
+.meck-breadcrumb.usa-breadcrumb {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: 0.75rem 1.5rem 0;
+  background: transparent;
+  font-size: 0.875rem;
+}
+
+@media (width < 1024px) {
+  .meck-breadcrumb.usa-breadcrumb {
+    padding-inline: 1rem;
+  }
+}
