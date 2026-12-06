@@ -1,7 +1,5 @@
-diff --git a/samlauth.module b/samlauth.module
-index c49832a..f7a5cab 100644
---- a/samlauth.module
-+++ b/samlauth.module
+--- samlauth.module
++++ samlauth.module
 @@ -175,19 +175,24 @@ function samlauth_user_presave(UserInterface $account) {
      // user saves don't happen often.
      /** @var \Drupal\samlauth\SamlService $saml_service */

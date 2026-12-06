@@ -1,18 +1,33 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Drupal\Tests\samlauth\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\samlauth\Event\SamlauthEvents;
 use Drupal\samlauth\Event\SamlauthLibraryConfigAlterEvent;
+use Drupal\Tests\samlauth\SamlTestTrait;
+use Drupal\Tests\user\Traits\UserCreationTrait;
 use OneLogin\Saml2\Auth;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests that LIBRARY_CONFIG_ALTER event is dispatched correctly.
  *
  * @group samlauth
+ *
+ * @todo remove '@dataProvider' when D11 is minimum Core version. (PHPUnit >=11)
+ * @todo remove '@group' above when D11 is minimum Core version.
  */
+#[Group('samlauth')]
+#[RunTestsInSeparateProcesses]
 class SamlServiceLibraryConfigAlterTest extends KernelTestBase {
+
+  use SamlTestTrait;
+  use UserCreationTrait;
 
   /**
    * {@inheritdoc}
@@ -39,25 +54,14 @@ class SamlServiceLibraryConfigAlterTest extends KernelTestBase {
 
     $this->installEntitySchema('user');
     $this->installConfig(['samlauth']);
-
-    // Set minimal required configuration for SamlService.
-    $this->config('samlauth.authentication')
-      ->set('sp_entity_id', 'test-sp-entity-id')
-      ->set('idp_entity_id', 'test-idp-entity-id')
-      ->set('idp_single_sign_on_service', 'https://test-idp.example.com/sso')
-      ->set('idp_single_log_out_service', 'https://test-idp.example.com/slo')
-      ->set('sp_x509_certificate', 'test-cert')
-      ->set('sp_private_key', 'test-key')
-      ->set('idp_certs', ['test-idp-cert'])
-      ->save();
-
+    $this->setUpSamlConfig();
     $this->samlService = $this->container->get('samlauth.saml');
   }
 
   /**
    * Tests that the event is dispatched with correct purpose.
    */
-  public function testEventDispatchedWithPurpose() {
+  public function testEventDispatchedWithPurpose(): void {
     $event_dispatched = FALSE;
     $received_purpose = NULL;
     $received_config = NULL;
@@ -78,7 +82,6 @@ class SamlServiceLibraryConfigAlterTest extends KernelTestBase {
     // We use reflection to call the protected method.
     $reflection = new \ReflectionClass($this->samlService);
     $method = $reflection->getMethod('getSamlAuth');
-    $method->setAccessible(TRUE);
     $method->invoke($this->samlService, 'login');
 
     $this->assertTrue($event_dispatched, 'LIBRARY_CONFIG_ALTER event should have been dispatched');
@@ -92,7 +95,7 @@ class SamlServiceLibraryConfigAlterTest extends KernelTestBase {
   /**
    * Tests that config alterations are applied.
    */
-  public function testConfigAlterationsAreApplied() {
+  public function testConfigAlterationsAreApplied(): void {
     $test_value = 'test-custom-value-' . time();
 
     // Subscribe to the event and modify config.
@@ -112,7 +115,6 @@ class SamlServiceLibraryConfigAlterTest extends KernelTestBase {
     // Trigger the event.
     $reflection = new \ReflectionClass($this->samlService);
     $method = $reflection->getMethod('getSamlAuth');
-    $method->setAccessible(TRUE);
     $auth = $method->invoke($this->samlService, 'metadata');
 
     // Verify the Auth object was created (meaning our config was applied).
@@ -125,7 +127,8 @@ class SamlServiceLibraryConfigAlterTest extends KernelTestBase {
    *
    * @dataProvider purposeProvider
    */
-  public function testEventDispatchedForDifferentPurposes($purpose) {
+  #[DataProvider('purposeProvider')]
+  public function testEventDispatchedForDifferentPurposes($purpose): void {
     $event_dispatched = FALSE;
     $received_purpose = NULL;
 
@@ -142,7 +145,6 @@ class SamlServiceLibraryConfigAlterTest extends KernelTestBase {
     // Trigger the event.
     $reflection = new \ReflectionClass($this->samlService);
     $method = $reflection->getMethod('getSamlAuth');
-    $method->setAccessible(TRUE);
     $method->invoke($this->samlService, $purpose);
 
     $this->assertTrue($event_dispatched);
@@ -152,7 +154,7 @@ class SamlServiceLibraryConfigAlterTest extends KernelTestBase {
   /**
    * Data provider for different purpose values.
    */
-  public static function purposeProvider() {
+  public static function purposeProvider(): array {
     return [
       ['metadata'],
       ['login'],

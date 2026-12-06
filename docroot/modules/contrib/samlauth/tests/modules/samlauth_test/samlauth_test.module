@@ -16,12 +16,14 @@
  * another location.
  */
 
+declare(strict_types=1);
+
 use Drupal\Core\Url;
 
 /**
  * Implements hook_user_login().
  */
-function samlauth_test_user_login($account) {
+function samlauth_test_user_login($account): void {
   if (\Drupal::state()->get('samlauth_test_urltostring_mask', 0) & 1) {
     Url::fromRoute('<front>')->toString();
   }
@@ -30,7 +32,7 @@ function samlauth_test_user_login($account) {
 /**
  * Implements hook_ENTITY_TYPE_insert().
  */
-function samlauth_test_user_insert($account) {
+function samlauth_test_user_insert($account): void {
   if (\Drupal::state()->get('samlauth_test_urltostring_mask', 0) & 2) {
     Url::fromRoute('<front>')->toString();
   }
@@ -39,7 +41,7 @@ function samlauth_test_user_insert($account) {
 /**
  * Implements hook_ENTITY_TYPE_update().
  */
-function samlauth_test_user_update($account) {
+function samlauth_test_user_update($account): void {
   if (\Drupal::state()->get('samlauth_test_urltostring_mask', 0) & 4) {
     Url::fromRoute('<front>')->toString();
   }

@@ -124,7 +124,7 @@ class SamlauthMappingEditForm extends FormBase {
       '#title' => $this->t('SAML Attribute'),
       '#description' => $this->t('The name of the SAML attribute you want to sync to the user profile.'),
       '#required' => TRUE,
-      '#default_value' => $mappings[$mapping_id]['attribute_name'] ?? NULL,
+      '#default_value' => $mappings[$mapping_id ?? '']['attribute_name'] ?? NULL,
     ];
 
     $options = ['' => $this->t('- Select -')];
@@ -170,7 +170,7 @@ class SamlauthMappingEditForm extends FormBase {
         '#title' => $this->t('Link user?'),
         '#description' => $this->t("Provide a value here if a first login should attempt to match an existing non-linked Drupal user on the basis of this field's value. The exact value only matters when multiple link attempts are defined (to determine order of attempts and/or combination with other fields). See the help text with the list for more info.")
         . '<br><em>' . $this->t('Warning: if this attribute can be changed by the IdP user, this has security implications; it enables a user to influence which Drupal user they take over.') . '</em>',
-        '#default_value' => $mappings[$mapping_id]['link_user_order'] ?? NULL,
+        '#default_value' => $mappings[$mapping_id ?? '']['link_user_order'] ?? NULL,
       ];
     }
 
@@ -190,6 +190,9 @@ class SamlauthMappingEditForm extends FormBase {
 
   /**
    * {@inheritdoc}
+   *
+   * @return void
+   *   Nothing. (Remove this and add return type in v4.)
    */
   public function validateForm(array &$form, FormStateInterface $form_state) {
     if (strpos($form_state->getValue('field_name'), ':') !== FALSE
@@ -210,7 +213,7 @@ class SamlauthMappingEditForm extends FormBase {
             $form_state->setErrorByName('field_name', $this->t("This user field is already used for the same 'Link' value."));
           }
           // Allow mappings from/to the same attribute/field if both are used in
-          // a different match/link expression. It's far fetched, but the
+          // a different match/link expression. It's far-fetched, but the
           // duplicate doesn't make a difference for the mapping in practice.
           if (($our_match_id === '' || !isset($mapping['link_user_order']) || $our_match_id == $mapping['link_user_order'])
               && $mapping['field_name'] === $form_state->getValue('field_name')
@@ -224,6 +227,9 @@ class SamlauthMappingEditForm extends FormBase {
 
   /**
    * {@inheritdoc}
+   *
+   * @return void
+   *   Nothing. (Remove this and add return type in v4.)
    */
   public function submitForm(array &$form, FormStateInterface $form_state) {
     $config = $this->configFactory()->getEditable(UserFieldsEventSubscriber::CONFIG_OBJECT_NAME);

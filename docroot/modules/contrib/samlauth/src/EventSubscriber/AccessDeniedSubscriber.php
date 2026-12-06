@@ -9,13 +9,18 @@ use Drupal\Core\Url;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Event\KernelEvent;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\HttpKernel\KernelEvents;
 
 /**
  * Exception subscriber intercepting various "access denied" situations.
+ *
+ * @todo Refactor to extend HttpExceptionSubscriberBase when supporting >= D11.
+ * @todo move more exception handling into here from SamlController, in 4.x.
+ *
+ * @see \Drupal\Core\EventSubscriber\HttpExceptionSubscriberBase
+ * @see \Drupal\samlauth\Controller\SamlController::handleExceptionInRenderContext()
  */
 class AccessDeniedSubscriber implements EventSubscriberInterface {
 
@@ -56,52 +61,47 @@ class AccessDeniedSubscriber implements EventSubscriberInterface {
     $exception = $event->getThrowable();
     // If our own routes threw a TooManyRequestsHttpException, don't spend time
     // redirecting to another page and rendering that. (Rendering would need to
-    // be done from scratch because the page needs to include includes the
-    // error message). Just a simple text string should do.
+    // be done from scratch because the page needs to include the error
+    // message). Just a simple text string should do.
     if ($exception instanceof TooManyRequestsHttpException) {
-      $route_name = $this->getCurrentRouteName($event);
+      $route_name = RouteMatch::createFromRequest($event->getRequest())->getRouteName();
       if (in_array($route_name, self::FLOOD_CONTROL_ROUTES)) {
         $event->setResponse(new Response($exception->getMessage(), $exception->getStatusCode()));
       }
     }
-    // Authenticated access to /saml/login redirects to the user profile. This
-    // is done in an event subscriber (rather than just opening up the route
-    // and returning a redirect response from the controller route) because
-    // this is what Core does for /user/login too. (Maybe it's a bit faster.
-    // Maybe it's easier to override.) All our other routes do their
-    // redirecting inside SamlController because there's more logic behind the
-    // decision where to route.
-    if ($exception instanceof AccessDeniedHttpException
-        && $this->account->isAuthenticated()
-        && $this->getCurrentRouteName($event) === 'samlauth.saml_controller_login') {
-      $redirect_url = Url::fromRoute('entity.user.canonical', ['user' => $this->account->id()], ['absolute' => TRUE]);
-      $event->setResponse(new RedirectResponse($redirect_url->toString()));
-    }
-  }
+    if ($exception instanceof AccessDeniedHttpException) {
+      $routeMatch = RouteMatch::createFromRequest($event->getRequest());
+      // @todo in v4: change 'is logged into Drupal' to 'has SAML session'.
+      //   (Except / needs some work for login route.)
+      switch (($this->account->isAuthenticated() ?: '0') . $routeMatch->getRouteName()) {
+        case '1samlauth.saml_controller_login':
+          // Authenticated SAML login request redirects to profile, like Core.
+          $redirect_url = Url::fromRoute('entity.user.canonical', ['user' => $this->account->id()], ['absolute' => TRUE]);
+          $event->setResponse(new RedirectResponse($redirect_url->toString()));
+          break;
 
-  /**
-   * Gets the current route name.
-   *
-   * @param \Symfony\Component\HttpKernel\Event\KernelEvent $event
-   *   The event we're subscribed to.
-   *
-   * @return string
-   *   The current route name.
-   */
-  private function getCurrentRouteName(KernelEvent $event) {
-    // This method is just a reminder: we can either get the current request
-    // from the event, or we can inject the current_route_match service if ever
-    // necessary. There seems to be no consensus on what is 'better'.
-    return RouteMatch::createFromRequest($event->getRequest())->getRouteName();
+        case '1samlauth.saml_controller_logout':
+          // Authenticated logout request (assuming 403 exception thrown in
+          // SamlController::logoutAccess()): redirect to CSRF protection form.
+          $event->setResponse(new RedirectResponse(Url::fromRoute('samlauth.saml_controller_logout.confirm')->toString()));
+          break;
+
+        case '0samlauth.saml_controller_logout.confirm':
+          // Unauthenticated request for logout confirm form redirects to front
+          // page, like Core.
+          $redirect_url = Url::fromRoute('<front>', [], ['absolute' => TRUE]);
+          $event->setResponse(new RedirectResponse($redirect_url->toString()));
+      }
+    }
   }
 
   /**
    * {@inheritdoc}
    */
   public static function getSubscribedEvents(): array {
-    // Use a higher priority than
-    // \Drupal\Core\EventSubscriber\ExceptionLoggingSubscriber, because there's
-    // no need to log the exception if we can redirect.
+    // Prio > ExceptionLoggingSubscriber, because no need to log the exception
+    // if we can redirect.
+    // Prio > CsrfExceptionSubscriber, to preempt it for SAML logout.
     $events[KernelEvents::EXCEPTION][] = ['onException', 75];
     return $events;
   }

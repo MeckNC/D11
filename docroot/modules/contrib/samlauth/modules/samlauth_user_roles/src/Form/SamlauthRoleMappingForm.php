@@ -132,6 +132,9 @@ class SamlauthRoleMappingForm extends ConfigFormBase {
 
   /**
    * {@inheritdoc}
+   *
+   * @return void
+   *   Nothing. (Remove this and add return type in v4.)
    */
   public function validateForm(array &$form, FormStateInterface $form_state) {
     $value_map = $form_state->getValue('value_map');
@@ -206,6 +209,9 @@ class SamlauthRoleMappingForm extends ConfigFormBase {
 
   /**
    * {@inheritdoc}
+   *
+   * @return void
+   *   Nothing. (Remove this and add return type in v4.)
    */
   public function submitForm(array &$form, FormStateInterface $form_state) {
     // Convert role names to machine names. This is a shortened version of the
@@ -228,7 +234,7 @@ class SamlauthRoleMappingForm extends ConfigFormBase {
             $attribute_parts[] = array_shift($parts);
           }
           if (!$parts || !$label) {
-            throw new \RuntimeException('Error interpreting %name form value should have been caught by validateForm(); something is wrong with the code.', ['%name' => $value_map]);
+            throw new \RuntimeException("Error interpreting $value_map form value should have been caught by validateForm(); something is wrong with the code.");
           }
           $storable_value_map[] = [
             'attribute_value' => trim(implode('|', $attribute_parts)),

@@ -22,6 +22,10 @@ use Drupal\Core\Url;
 trait ExecuteInRenderContextTrait {
 
   /**
+   * NOTE -- LOG DISABLED BY DEFAULT NOW (see $log). SEEMINGLY UNNECESSARY.
+   *
+   * CODE SHOULD LIKELY BE REMOVED.
+   *
    * Executes code within a render context; logs if leaked metadata is found.
    *
    * Generally, the reason for using this method is to guard against Drupal
@@ -117,9 +121,12 @@ trait ExecuteInRenderContextTrait {
    *   The return value of the callable.
    */
   protected function executeInRenderContext(callable $callable, $while = '') {
+    // An optional third argument enables logging. It is not part of the method
+    // signature, to stay compatible with classes that override this method.
+    $log = func_num_args() > 2 && func_get_arg(2);
     $context = new RenderContext();
     $result = $this->renderer->executeInRenderContext($context, $callable);
-    if (!$context->isEmpty() && isset($this->logger)) {
+    if ($log && !$context->isEmpty() && isset($this->logger)) {
       // Some code 'leaked' metadata. We cannot do anything about this / likely
       // do not suffer negative consequences from this, but it should still be
       // fixed. Log a warning, in the hope that someone sees it and traces the
@@ -222,7 +229,7 @@ trait ExecuteInRenderContextTrait {
     $url = $this->executeInRenderContext($function, $while);
 
     if (is_object($url)) {
-      if (!($url instanceof GeneratedUrl)) {
+      if (!$url instanceof GeneratedUrl) {
         // This can only happen if executeInRenderContext() is wrongly extended.
         throw new \RuntimeException('Object being returned/handled by executeInRenderContext() callable is not a GeneratedUrl.');
       }

@@ -3,12 +3,14 @@
 namespace Drupal\samlauth\Controller;
 
 use Drupal\Component\Utility\UrlHelper;
+use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Cache\CacheableResponse;
-use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Controller\ControllerBase;
-use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Path\PathValidatorInterface;
 use Drupal\Core\Render\RendererInterface;
+use Drupal\Core\Routing\Access\AccessInterface;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Site\Settings;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Url;
@@ -20,10 +22,12 @@ use Drupal\samlauth\UserVisibleException;
 use OneLogin\Saml2\Metadata;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
+use Symfony\Component\Routing\Route;
 
 /**
  * Returns responses for samlauth module routes.
@@ -74,13 +78,6 @@ class SamlController extends ControllerBase {
   protected $token;
 
   /**
-   * The messenger service.
-   *
-   * @var \Drupal\Core\Messenger\MessengerInterface
-   */
-  protected $messenger;
-
-  /**
    * A logger instance.
    *
    * @var \Psr\Log\LoggerInterface
@@ -88,38 +85,59 @@ class SamlController extends ControllerBase {
   protected $logger;
 
   /**
-   * SamlController constructor.
+   * The CSRF access check service.
    *
-   * @param \Drupal\samlauth\SamlService $saml
-   *   The samlauth SAML service.
-   * @param \Symfony\Component\HttpFoundation\RequestStack $request_stack
-   *   The request stack.
-   * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
-   *   The config factory.
-   * @param \Drupal\Core\Path\PathValidatorInterface $path_validator
-   *   The PathValidator service.
-   * @param \Drupal\Core\Render\RendererInterface $renderer
-   *   The Renderer service.
-   * @param \Drupal\Core\Utility\Token $token
-   *   The token service.
-   * @param \Drupal\Core\Messenger\MessengerInterface $messenger
-   *   The messenger service.
-   * @param \Psr\Log\LoggerInterface $logger
-   *   A logger instance.
+   * Other modules can replace the 'access_check.csrf' service by a class that
+   * does not extend the Core class, so this is not typed more specifically.
+   *
+   * @var \Drupal\Core\Routing\Access\AccessInterface
    */
-  public function __construct(SamlService $saml, RequestStack $request_stack, ConfigFactoryInterface $config_factory, PathValidatorInterface $path_validator, RendererInterface $renderer, Token $token, MessengerInterface $messenger, LoggerInterface $logger) {
+  protected $csrfAccessCheck;
+
+  /**
+   * Constructs a SamlController.
+   */
+  public function __construct(
+    SamlService $saml,
+    RequestStack $requestStack,
+    $configFactory,
+    PathValidatorInterface $pathValidator,
+    RendererInterface $renderer,
+    Token $token,
+    $messenger,
+    LoggerInterface $logger,
+    $currentUser = NULL,
+    ?AccessInterface $csrfAccessCheck = NULL,
+  ) {
     $this->saml = $saml;
-    $this->requestStack = $request_stack;
-    $this->configFactory = $config_factory;
-    $this->pathValidator = $path_validator;
+    $this->requestStack = $requestStack;
+    $this->pathValidator = $pathValidator;
     $this->renderer = $renderer;
     $this->token = $token;
-    $this->messenger = $messenger;
     $this->logger = $logger;
+    // Set dynamically because already defined (without type specifications).
+    $this->setMessenger($messenger);
+    $this->configFactory = $configFactory;
+    if ($currentUser) {
+      $this->currentUser = $currentUser;
+    }
+    else {
+      // ControllerBase::currentUser() gets the service when needed.
+      @trigger_error('Calling ' . __METHOD__ . '() without the $currentUser argument is deprecated in samlauth:8.x-3.17 and it will be required in samlauth:4.0.0. See https://www.drupal.org/project/samlauth/issues/3643387', E_USER_DEPRECATED);
+    }
+    if (!$csrfAccessCheck) {
+      @trigger_error('Calling ' . __METHOD__ . '() without the $csrfAccessCheck argument is deprecated in samlauth:8.x-3.17 and it will be required in samlauth:4.0.0. See https://www.drupal.org/project/samlauth/issues/3643387', E_USER_DEPRECATED);
+      // @phpstan-ignore globalDrupalDependencyInjection.useDependencyInjection
+      $csrfAccessCheck = \Drupal::service('access_check.csrf');
+    }
+    $this->csrfAccessCheck = $csrfAccessCheck;
   }
 
   /**
    * {@inheritdoc}
+   *
+   * @return static
+   *   A new instance. (Remove this and add return type in v4.)
    */
   public static function create(ContainerInterface $container) {
     return new static(
@@ -130,7 +148,9 @@ class SamlController extends ControllerBase {
       $container->get('renderer'),
       $container->get('token'),
       $container->get('messenger'),
-      $container->get('logger.channel.samlauth')
+      $container->get('logger.channel.samlauth'),
+      $container->get('current_user'),
+      $container->get('access_check.csrf'),
     );
   }
 
@@ -146,19 +166,33 @@ class SamlController extends ControllerBase {
    *   authentication mechanism to the user even if they are logged in already
    *   from the IdP's viewpoint. It's up to the IdP to actually implement this.
    *
-   * @return \Drupal\Core\Routing\TrustedRedirectResponse
+   * @return \Symfony\Component\HttpFoundation\Response
    *   The HTTP response to send back.
    */
   public function login($force_auth = FALSE) {
-    // $function returns a string and supposedly never calls 'external' Drupal
-    // code... so it wouldn't need to be executed inside a render context. The
-    // standard exception handling does, though.
-    $function = function () use ($force_auth) {
-      return $this->saml->login($this->getUrlFromDestination(), [], $force_auth);
-    };
-    // This response redirects to an external URL in all/common cases. We count
-    // on the routing.yml to specify that it's not cacheable.
-    return $this->getShortenedRedirectResponse($function, $force_auth ? $this->t('initiating SAML login with forced authentication') : $this->t('initiating SAML login'), '<front>');
+    $config = $this->configFactory->get('samlauth.authentication');
+
+    // Derive the path to eventually redirect to (from destination parameter or
+    // config) here, so that it can depend on the current path's language.
+    // That's impossible to do at the ACS route, which has no language prefix.
+    $relay_state_to_set = $this->saml->getRedirectUrl(FALSE, FALSE)->setAbsolute()->toString(TRUE)->getGeneratedUrl();
+    if ($config->get('idp_http_binding') === 'post') {
+      // Use HTTP-POST binding.
+      $render_array = $this->saml->postLogin($relay_state_to_set, [], $force_auth);
+      return new Response($this->renderer->render($render_array));
+    }
+    else {
+      // Use HTTP-Redirect binding (default behavior).
+      // $function returns a string and supposedly never calls 'external' Drupal
+      // code... so it wouldn't need to be executed inside a render context. The
+      // standard exception handling does, though.
+      $function = function () use ($relay_state_to_set, $force_auth) {
+        return $this->saml->login($relay_state_to_set, [], $force_auth);
+      };
+      // This response redirects to an external URL in all/common cases. We
+      // count on the routing.yml to specify that it's not cacheable.
+      return $this->getShortenedRedirectResponse($function, $force_auth ? $this->t('initiating SAML login with forced authentication') : $this->t('initiating SAML login'), '<front>');
+    }
   }
 
   /**
@@ -168,7 +202,7 @@ class SamlController extends ControllerBase {
    * session (at the IdP) in their browser do not usually want to
    * reauthenticate. This route is not mentioned anywhere else.
    *
-   * @return \Drupal\Core\Routing\TrustedRedirectResponse
+   * @return \Symfony\Component\HttpFoundation\Response
    *   The HTTP response to send back.
    */
   public function reauth() {
@@ -176,22 +210,75 @@ class SamlController extends ControllerBase {
   }
 
   /**
+   * Access controller for logout route: checks CSRF token for logged-in users.
+   *
+   * If applicable, AccessDeniedSubscriber will redirect to a confirm form.
+   *
+   * This is not implemented simply through a '_csrf_token' requirement on the
+   * route, because logged-out users are always granted access.
+   *
+   * @param \Symfony\Component\Routing\Route $route
+   *   The route.
+   * @param \Drupal\Core\Routing\RouteMatchInterface $route_match
+   *   The route match object to be checked.
+   * @param \Drupal\Core\Session\AccountInterface $account
+   *   The account being checked.
+   * @param \Symfony\Component\HttpFoundation\Request $request
+   *   Optional, a request. Only supply this parameter when checking the
+   *   incoming request.
+   *
+   * @return \Drupal\Core\Access\AccessResultInterface
+   *   The access result.
+   *
+   * @see \Drupal\samlauth\EventSubscriber\AccessDeniedSubscriber
+   *
+   * @todo in v4: change 'is logged into Drupal' to 'has SAML session'.
+   *   Maybe (add option to) only allow logout + redirection to SAML IdP if
+   *   we actually still have a SAML session.
+   * @todo or otherwise: change this to deny unauthenticated users? The logout
+   *   (unlike the SLO) endpoint does not need unauthenticated access, right?
+   * @todo before changing anything: check direction of #2730351 and related?
+   */
+  public function logoutAccess(Route $route, RouteMatchInterface $route_match, AccountInterface $account, ?Request $request = NULL) {
+    // Like the 'access_check.csrf' (service) check, this one must only be
+    // performed on the incoming request. If no request passed, grant access
+    // (so e.g. menu links can be rendered).
+    if (!isset($request)) {
+      $accessResult = AccessResult::allowed();
+    }
+    elseif ($account->isAuthenticated()) {
+      // Reuse csrfAccessCheck::access(). This means: rely on its exact method
+      // arguments, whose values are more-or-less hardcoded.
+      try {
+        $accessResult = $this->csrfAccessCheck->access($route, $request, $route_match);
+      }
+      catch (\Throwable) {
+        $accessResult = AccessResult::forbidden('Unexpected error while calling csrfAccessCheck::access().');
+      }
+    }
+    else {
+      $accessResult = AccessResult::allowed()->addCacheContexts(['session.exists']);
+    }
+
+    return $accessResult;
+  }
+
+  /**
    * Initiates a SAML2 logout flow.
    *
-   * According to the SAML spec, this route does not log us out (yet); it
-   * should redirect to the SLS service on the IdP, which should be redirecting
-   * back to our SLS endpoint (possibly first logging out from other systems
-   * first). We do usually log out before redirecting, though.
+   * According to the SAML spec, this route should not log the user out (yet);
+   * it should redirect to the SLO service on the IdP, which should redirect
+   * back to /saml/sls (possibly first logging out from other systems first).
+   * We consider this not predictable enough, so we do usually log out already.
    *
    * @return \Drupal\Core\Routing\TrustedRedirectResponse
    *   The HTTP response to send back.
    */
   public function logout() {
-    // $function returns a string and supposedly never calls 'external' Drupal
-    // code... so it wouldn't need to be executed inside a render context. The
-    // standard exception handling does, though.
+    // Protect against mainly hook_user_logout causing "leaked metadata".
     $function = function () {
-      return $this->saml->logout($this->getUrlFromDestination());
+      $relay_state_to_set = $this->saml->getRedirectUrl(TRUE, FALSE)->setAbsolute()->toString(TRUE)->getGeneratedUrl();
+      return $this->saml->logout($relay_state_to_set);
     };
     // This response redirects to an external URL in all/common cases. We count
     // on the routing.yml to specify that it's not cacheable.
@@ -207,8 +294,8 @@ class SamlController extends ControllerBase {
   public function metadata() {
     $config = $this->config(self::CONFIG_OBJECT_NAME);
     try {
-      // Undocumented except in warnings: ?with-errors=1 may output invalid XML.
-      $check = $this->requestStack->getCurrentRequest()->get('check');
+      // Undocumented except in our warnings: ?check=0 may output invalid XML.
+      $check = $this->requestStack->getCurrentRequest()->query->get('check');
       // Things we need to take into account:
       // - The validUntil and cacheDuration properties are optional in the
       //   SAML spec, but the SAML PHP Toolkit always assigns values. (At the
@@ -277,10 +364,10 @@ class SamlController extends ControllerBase {
   }
 
   /**
-   * Performs the Attribute Consumer Service.
+   * Implements the Attribute Consumer Service of the SAML SP.
    *
-   * This is usually the second step in the authentication flow; the Login
-   * service on the IdP should redirect (or: execute a POST request to) here.
+   * The IdP's login service should redirect (in practice: send a POST request
+   * to) here.
    *
    * @return \Symfony\Component\HttpFoundation\Response
    *   The HTTP response to send back.
@@ -301,13 +388,19 @@ class SamlController extends ControllerBase {
   }
 
   /**
-   * Performs the Single Logout Service.
+   * Implements the Single Logout endpoint of the SAML SP.
    *
-   * This is usually the second step in the logout flow; the SLS service on the
-   * IdP should redirect here.
+   * The IdP's single logout service should redirect (or send a POST request
+   * to) here. This endpoint performs an intermediate step in the logout flow
+   * (before redirecting back to the IdP), or the last step in a flow that was
+   * started by logout().
    *
    * @return \Symfony\Component\HttpFoundation\Response
    *   The HTTP response to send back.
+   *
+   * @todo in v4.0, rename everything (maybe except for config keys) from SLS
+   *   to SLO? "SLS" does not seem to be mentioned anywhere / the term
+   *   "Service" is somehow only a part of the ACS acronym, not of SLO.
    */
   public function sls() {
     $function = function () {
@@ -357,26 +450,23 @@ class SamlController extends ControllerBase {
    * @throws \Drupal\samlauth\UserVisibleException
    *   If the destination is disallowed.
    *
+   * @deprecated in samlauth:8.x-3.17 and is removed from samlauth:4.0.0. Use
+   *   \Drupal\samlauth\SamlService::getRedirectUrl() instead.
+   *
+   * @see https://www.drupal.org/project/samlauth/issues/3643387
    * @see \Drupal\Core\Security\RequestSanitizer::processParameterBag()
    */
   protected function getUrlFromDestination() {
+    @trigger_error(__METHOD__ . '() is deprecated in samlauth:8.x-3.17 and is removed from samlauth:4.0.0. Use \Drupal\samlauth\SamlService::getRedirectUrl() instead. See https://www.drupal.org/project/samlauth/issues/3643387', E_USER_DEPRECATED);
     $destination_url = NULL;
     $request_query_parameters = $this->requestStack->getCurrentRequest()->query;
     $destination = $request_query_parameters->get('destination');
     if ($destination) {
-      // After returning from this controller, Drupal immediately redirects to
-      // the path set in the 'destination' parameter (for the current URL being
-      // handled). Remove the paremater, because:
-      // - We want to always redirect to the IdP instead (and only use
-      //   $destination_url after the user gets redirected back here),
-      // - If an exception gets thrown while executing this code, the
-      //   'destination' may be invalid; we want to use the response as set by
-      //   our exception handler. See getShortenedRedirectResponse().
+      // Drupal immediately redirects to the path set in the 'destination'
+      // parameter (for the current URL being handled). Remove it, to properly
+      // redirect to the IdP.
       $request_query_parameters->remove('destination');
 
-      // No need to check for external URL because Core >= 8.6.2 filters those;
-      // see processParameterBag().
-      // @todo in 4.x, remove this if() for simplicity?
       if (UrlHelper::isExternal($destination)) {
         // Disallow redirecting to an external URL after we log in.
         throw new UserVisibleException('Destination URL query parameter must not be external: @destination', ['@destination' => $destination]);
@@ -401,9 +491,53 @@ class SamlController extends ControllerBase {
   }
 
   /**
+   * Gets the configured redirect URL, if its evaluation was postponed.
+   *
+   * A configured login / logout redirect URL that contains tokens is not sent
+   * to the IdP as RelayState, because tokens (e.g. [current-user:uid]) must be
+   * replaced after the login / logout has finished. In that case,
+   * SamlService::getRedirectUrl() sent the default destination instead. If
+   * that default destination is returned as RelayState, the configured URL
+   * is evaluated here.
+   *
+   * @param string $url_string
+   *   The (safe) RelayState value.
+   * @param bool $after_acs
+   *   TRUE if an ACS request was just processed.
+   *
+   * @return \Drupal\Core\Url|null
+   *   The URL to redirect to, or NULL if the RelayState should be used.
+   */
+  protected function getDeferredRedirectUrl(string $url_string, bool $after_acs): ?Url {
+    $configured_url = $this->config(self::CONFIG_OBJECT_NAME)->get($after_acs ? 'login_redirect_url' : 'logout_redirect_url');
+    if (!$configured_url || !$this->token->scan($configured_url)) {
+      return NULL;
+    }
+
+    // The default destination was generated in the language of the login /
+    // logout request, which is unknown here.
+    foreach ($this->languageManager()->getLanguages() as $language) {
+      $default_url = Url::fromRoute($after_acs ? 'user.page' : '<front>', [], ['language' => $language])
+        ->setAbsolute()->toString(TRUE)->getGeneratedUrl();
+      if ($url_string === $default_url) {
+        $url = $this->saml->getRedirectUrl(!$after_acs, TRUE);
+        return $url->isExternal() ? $url : $url->setOption('language', $language);
+      }
+    }
+
+    return NULL;
+  }
+
+  /**
    * Returns a URL to redirect to.
    *
-   * This should be called only after processing an ACS/logout response.
+   * This should be called only after processing a LoginResponse/LogoutResponse.
+   * (A LogoutRequest would usually contain a RelayState that leads back to the
+   * IdP, in which case this method will not be called.)
+   *
+   * Arriving here after a login attempt failed, is very rare. Usually, failed
+   * logins result in an exception, caught in Trait::getTrustedRedirectResponse
+   * -> static::handleExceptionInRenderContext().
    *
    * @param bool $after_acs
    *   (Optional) TRUE if an ACS request was just processed.
@@ -413,50 +547,77 @@ class SamlController extends ControllerBase {
    *
    * @return \Drupal\Core\Url
    *   The URL to redirect to.
+   *
+   * @todo in v4: finish refactoring: move this + ensureSafeRelayState() into
+   *    SamlService::getRedirectUrl().
    */
   protected function getRedirectUrlAfterProcessing($after_acs = FALSE, $ignore_relay_state = FALSE) {
+    $url_object = NULL;
     if (!$ignore_relay_state) {
-      $relay_state = $this->requestStack->getCurrentRequest()->get('RelayState');
+      // Get RelayState from POST or GET request. (In practice, the ACS always
+      // gets a POST request and the SLO endpoint depends on the type of single
+      // logout. But there's no harm in looking at either, allowing for strange
+      // IdP implementations.)
+      $request = $this->requestStack->getCurrentRequest();
+      $relay_state = $request->request->get('RelayState') ?? $request->query->get('RelayState');
       if ($relay_state) {
         // Check relay state URL; if it's unsafe (i.e. '' returned) then
-        // fall back to the default.
-        $url = $this->ensureSafeRelayState($relay_state, $after_acs);
-        if ($url) {
+        // fall back to the default (in config or hardcoded).
+        $url_string = $this->ensureSafeRelayState($relay_state, $after_acs);
+        if ($url_string) {
           // If a destination parameter was set by other code in e.g. a login /
-          // logout hook, cancel it.
+          // logout hook, suppress it.
+          // @todo when supporting >= D11, inject @redirect_response_subscriber
+          //   and call setIgnoreDestination() instead of the below. (#2950883)
           $request_query_parameters = $this->requestStack->getCurrentRequest()->query;
           $destination = $request_query_parameters->get('destination');
           if ($destination) {
             $request_query_parameters->remove('destination');
           }
+
+          if ($deferred_url = $this->getDeferredRedirectUrl($url_string, $after_acs)) {
+            $url_object = $deferred_url;
+          }
+          elseif (
+            $after_acs
+            && $this->currentUser()->isAuthenticated()
+            && $url_string == Url::fromRoute('user.page')->setAbsolute()->toString(TRUE)->getGeneratedUrl()
+          ) {
+            // Shortcut: redirect to /user/UID instead of /user (which would
+            // immediately redirect again). This was/is done in all v3.x, but
+            // does not work for non-default language URLs (for simplicity).
+            // Maybe this should just be removed, and we should just do the
+            // extra redirect always - like the Drupal login form does too.
+            $url_object = Url::fromRoute('entity.user.canonical', ['user' => $this->currentUser()->id()]);
+          }
+          else {
+            // For clarity: this call never blocked RelayStates in practice,
+            // because they've always been a full URL (which are blocked by
+            // ensureSafeRelayState() if invalid). It only blocked/blocks
+            // - invalid paths in a config value, which is now done in
+            //   getRedirectUrl();
+            // - in theory: RelayStates being invalid relative URLs, meaning the
+            //   IdP changed/ignored the value passed by the samlauth module.
+            // During a refactor, this behavior wasn't changed (yet?), but
+            // there's nothing fundamentally wrong with returning an invalid
+            // path in the RedirectResponse and letting Drupal respond with a
+            // 403, instead of silently redirecting somewhere else.
+            $url_object = UrlHelper::isExternal($url_string)
+              ? Url::fromUri($url_string)
+              : $this->pathValidator->getUrlIfValidWithoutAccessCheck($url_string);
+            if (!$url_object) {
+              $this->logger->warning('@urltype is not a valid path; falling back to default.', [
+                '@urltype' => 'RelayState',
+              ]);
+            }
+          }
         }
       }
     }
 
-    if (empty($url)) {
-      // If no url was specified, we check if it was configured.
-      $url = $this->config(self::CONFIG_OBJECT_NAME)->get($after_acs ? 'login_redirect_url' : 'logout_redirect_url');
-      $url = $this->token->replace($url);
-    }
-
-    if ($url) {
-      // We don't check access here. If a URL was explicitly specified, we
-      // prefer returning a 403 over silently redirecting somewhere else.
-      $url_object = $this->pathValidator->getUrlIfValidWithoutAccessCheck($url);
-      if (empty($url_object)) {
-        $type = $after_acs ? 'Login' : 'Logout';
-        $this->logger->warning("The $type Redirect URL is not a valid path; falling back to default.");
-      }
-    }
-
-    if (empty($url_object)) {
-      // If no url was configured, fall back to a hardcoded route.
-      if ($this->currentUser()->isAuthenticated()) {
-        $url_object = Url::fromRoute('entity.user.canonical', ['user' => $this->currentUser()->id()]);
-      }
-      else {
-        $url_object = Url::fromRoute('<front>');
-      }
+    if (!$url_object) {
+      // Get default (from config, or just hardcoded default) redirect path.
+      $url_object = $this->saml->getRedirectUrl(!$after_acs, TRUE);
     }
 
     return $url_object;
@@ -465,9 +626,13 @@ class SamlController extends ControllerBase {
   /**
    * Checks a relay state URL for safety.
    *
-   * A relay state can be unsafe if it was set explicitly by the IdP, or if
-   * a request from the /saml/login endpoint was intercepted and altered (e.g.
-   * by forwarding it in an email).
+   * A relay state can be unsafe if it was set explicitly (misconfigured?) by
+   * the IdP, or if a request from the /saml/login endpoint was intercepted and
+   * altered (e.g. by forwarding it in an email).
+   *
+   * This method should be called when a login/logout process is fully finished.
+   * When the IdP redirects back to itself during a multi-site process (i.e.
+   * while sending a LogoutRequest to us), the relay state is ignored.
    *
    * Note safety !== existence. Nonexistent URLs / paths are deemed 'safe'
    * if no other logic regards it unsafe.
@@ -475,11 +640,9 @@ class SamlController extends ControllerBase {
    * While not 100% guaranteed, this protected method is likely to keep
    * existing over major versions. Systems which need nonstandard checks, can
    * modify the acs / sls routes to a child class that overrides this method.
-   * The standard (only?) situation when this method is called, is when
-   * login/logout is already done, so after returning an empty string, the
-   * caller just redirects to a default URL instead. If you must, you can throw
-   * an exception; see handleExceptionInRenderContext() for how these are
-   * handled.
+   * When returning an empty string, the caller just redirects to a default URL
+   * instead. If you must, you can throw an exception; see
+   * handleExceptionInRenderContext() for how these are handled.
    *
    * @param string $relay_state
    *   The relay state to check.
@@ -521,17 +684,30 @@ class SamlController extends ControllerBase {
           $this->logger->warning('Untrusted external RelayState parameter found in request; ignoring: @relaystate', ['@relaystate' => $relay_state]);
         }
       }
-
-      // The SAML toolkit set a default RelayState to itself
-      // (saml/log(in|out)) when starting the process, which will just cause
-      // an unnecessary intermediary redirect before AccessDeniedSubscriber
-      // routes us to the same place. Or, if the Drupal site has multiple
-      // domains and the user still isn't logged in on the domain in the
-      // RelayState, we'll have a redirect loop between us and the IdP.
-      // @todo hopefully get rid of this, when dropping OneLogin\Auth which
-      //   forces a relaystate back onto ourselves (#3211529).
-      if ($safe && !preg_match('[/saml/(log|reauth)]', $relay_state)) {
+      if ($safe) {
         $safe_url = $relay_state;
+        // Prevent redirection back to a SAML endpoint -> the IdP right after
+        // processing. This used to happen, doesn't anymore, but is still kept,
+        // to catch possible custom code/IdP misconfiguration of RelayState.
+        // Include user/logout because it could have SAML logout behavior
+        // attached (depending on config), and also because it's always useless.
+        $path = '/' . parse_url($relay_state, PHP_URL_PATH);
+        foreach ([
+          // Allow redirect to login immediately after logout.
+          ['saml/login', TRUE],
+          ['saml/reauth', TRUE],
+          'saml/logout',
+          'user/logout',
+        ] as $sub_path) {
+          // Assume any first part of $path can be language prefix.
+          if (is_array($sub_path)
+            ? $after_acs == $sub_path[1] && str_ends_with($path, $sub_path[0])
+            : str_ends_with($path, $sub_path)
+          ) {
+            $safe_url = '';
+            break;
+          }
+        }
       }
     }
 
@@ -549,6 +725,9 @@ class SamlController extends ControllerBase {
    *   Description of when we're doing this, for error logging.
    * @param string $redirect_route_on_exception
    *   Drupal route name to redirect to on exception.
+   *
+   * @return \Drupal\Core\Routing\TrustedRedirectResponse
+   *   A response object.
    */
   protected function getShortenedRedirectResponse(callable $callable, $while, $redirect_route_on_exception) {
     $response = $this->getTrustedRedirectResponse($callable, $while, $redirect_route_on_exception);
@@ -580,6 +759,9 @@ class SamlController extends ControllerBase {
   /**
    * {@inheritdoc}
    *
+   * @return \Drupal\Core\Url|string
+   *   URL to redirect to.
+   *
    * @todo in 4.x, always throw; move our own error handling into
    *   AccessDeniedSubscriber. This means the situation of error_throw=TRUE
    *   will become standard.
@@ -587,7 +769,8 @@ class SamlController extends ControllerBase {
    *   error redirection (customerror / error_redirect?) are mature / have good
    *   code, before doing this. If so, we can safely get rid of the
    *   'error_redirect_url' setting and recommend installing a module if this
-   *   functionality is needed.
+   *   functionality is needed. (We should also think about multilanguage
+   *   issues, which are not covered yet by this method.)
    */
   protected function handleExceptionInRenderContext(\Exception $exception, $default_redirect_route, $while = '') {
     if ($exception instanceof TooManyRequestsHttpException) {

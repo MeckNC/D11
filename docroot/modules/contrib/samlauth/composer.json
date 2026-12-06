@@ -15,8 +15,7 @@
   },
   "require-dev": {
     "colinodell/psr-testlogger": "^1.2",
-    "drupal/key": "^1.19",
-    "drush/drush": "^10 || ^11 || ^12 || ^13"
+    "drupal/key": "^1.19"
   },
   "extra": {
     "branch-alias": {

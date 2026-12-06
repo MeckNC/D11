@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Drupal\Tests\samlauth\Functional;
 
 use Drupal\Core\StringTranslation\StringTranslationTrait;
@@ -9,6 +11,8 @@ use Drupal\Core\Test\AssertMailTrait;
 use Drupal\Core\Url;
 use Drupal\user\RoleInterface;
 use OneLogin\Saml2\Utils as SamlUtils;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Semi random tests for the samlauth module.
@@ -16,7 +20,11 @@ use OneLogin\Saml2\Utils as SamlUtils;
  * The most important part (login functionality) isn't tested yet.
  *
  * @group samlauth
+ *
+ * @todo remove '@group' above when D11 is minimum Core version.
  */
+#[Group('samlauth')]
+#[RunTestsInSeparateProcesses]
 class SamlTest extends BrowserTestBase {
 
   use AssertMailTrait {
@@ -29,7 +37,7 @@ class SamlTest extends BrowserTestBase {
    *
    * @var array<string>
    */
-  protected static $modules = ['samlauth'];
+  protected static $modules = ['samlauth', 'dynamic_page_cache'];
 
   /**
    * {@inheritdoc}
@@ -40,24 +48,48 @@ class SamlTest extends BrowserTestBase {
    * Tests the Admin Pages.
    */
   public function testAdminPages(): void {
-    // The form and config systems are already tested well, so only
+    // The form and config systems are already tested well by Core, so only
     // rudimentary testing is done here. This should probably have some tests
     // for the interactive parts (e.g. adding a second certificate) added.
     $web_user = $this->drupalCreateUser(['configure saml']);
     $this->drupalLogin($web_user);
     $this->drupalGet('admin/config/people/saml');
+    $webAssert = $this->assertSession();
+
     // These (sub)section titles are referenced in the README.
     // Apparently tab text is not in 'pageTextContains':
-    // $this->assertSession()->pageTextContains('Login / Users')
-    $this->assertSession()->pageTextContains('User Interface');
-    $this->assertSession()->pageTextContains('Drupal Login Using SAML Data');
-    $this->assertSession()->pageTextContains('Login / Logout');
-    $this->assertSession()->pageTextContains('Attempt to link SAML data to existing Drupal users');
+    // $webAssert->pageTextContains('Login / Users')
+    $webAssert->pageTextContains('User Interface');
+    $webAssert->pageTextContains('Drupal Login Using SAML Data');
+    $webAssert->pageTextContains('Login / Logout');
+    $webAssert->pageTextContains('Attempt to link SAML data to existing Drupal users');
     $this->drupalGet('admin/config/people/saml/saml');
-    $this->assertSession()->pageTextContains('Service Provider');
-    $this->assertSession()->pageTextContains('Identity Provider');
-    $this->assertSession()->pageTextContains('SAML Message Construction');
-    $this->assertSession()->pageTextContains('SAML Message Validation');
+    $webAssert->pageTextContains('Service Provider');
+    $webAssert->pageTextContains('Identity Provider');
+    $webAssert->pageTextContains('SAML Message Construction');
+    $webAssert->pageTextContains('SAML Message Validation');
+
+    // HTTP binding tests (contributed and moved here; more elaborate than
+    // the other settings - or, a start of more extensive coverage?)
+    //
+    // Visit the SAML configuration form.
+    $this->drupalGet('/admin/config/people/saml/saml');
+    $webAssert = $this->assertSession();
+
+    // Check that the HTTP binding field exists.
+    $webAssert->fieldExists('idp_http_binding');
+    $webAssert->optionExists('idp_http_binding', 'redirect');
+    $webAssert->optionExists('idp_http_binding', 'post');
+
+    // Verify default value is 'redirect'.
+    $webAssert->fieldValueEquals('idp_http_binding', 'redirect');
+
+    // Change to POST binding and save.
+    $this->submitForm(['idp_http_binding' => 'post'], 'Save configuration');
+    $webAssert->pageTextContains('The configuration options have been saved.');
+
+    // Verify the setting was saved.
+    $webAssert->fieldValueEquals('idp_http_binding', 'post');
   }
 
   /**
@@ -74,7 +106,7 @@ class SamlTest extends BrowserTestBase {
     ];
     /** @var \Drupal\Core\Config\Config $config */
     $config = $this->container->get('config.factory')
-      ->getEditable('samlauth.authentication');
+      ->getEditable(SamlController::CONFIG_OBJECT_NAME);
     $config->setData($minimal_sp_config)->save();
 
     // Metadata is not reachable by default.
@@ -109,17 +141,17 @@ class SamlTest extends BrowserTestBase {
     //   plaintext or XML body, instead. Adjust this test if we do.
     $config->setData(['sp_x509_certificate' => "#Let'st"] + $minimal_sp_config)->save();
     $this->drupalGet('saml/metadata');
-    $webassert = $this->assertSession();
-    $webassert->statusCodeEquals(200);
-    $webassert->responseHeaderExists('Content-Type');
-    $webassert->responseHeaderNotMatches('Content-Type', '~text/xml~');
+    $webAssert = $this->assertSession();
+    $webAssert->statusCodeEquals(200);
+    $webAssert->responseHeaderExists('Content-Type');
+    $webAssert->responseHeaderNotMatches('Content-Type', '~text/xml~');
 
     // When explicitly not validating XML, it does get returned.
     $this->drupalGet('saml/metadata', ['query' => ['check' => '0']]);
-    $webassert = $this->assertSession();
-    $webassert->statusCodeEquals(200);
-    $webassert->responseHeaderExists('Content-Type');
-    $webassert->responseHeaderMatches('Content-Type', '~text/xml~');
+    $webAssert = $this->assertSession();
+    $webAssert->statusCodeEquals(200);
+    $webAssert->responseHeaderExists('Content-Type');
+    $webAssert->responseHeaderMatches('Content-Type', '~text/xml~');
   }
 
   /**
@@ -129,10 +161,10 @@ class SamlTest extends BrowserTestBase {
    *   The validated XML document.
    */
   protected function validateXml(): \DOMDocument {
-    $webassert = $this->assertSession();
-    $webassert->statusCodeEquals(200);
-    $webassert->responseHeaderExists('Content-Type');
-    $webassert->responseHeaderMatches('Content-Type', '~text/xml~');
+    $webAssert = $this->assertSession();
+    $webAssert->statusCodeEquals(200);
+    $webAssert->responseHeaderExists('Content-Type');
+    $webAssert->responseHeaderMatches('Content-Type', '~text/xml~');
     // Looks like all the session objects can only interpret HTML (elements
     // have '//html' hardcoded in getXpath())? Load XML ourselves, using a
     // helper method that also validates against the SAML schema.
@@ -148,7 +180,9 @@ class SamlTest extends BrowserTestBase {
   }
 
   /**
-   * Tests UI changes to login screen, excluding login-failure behavior.
+   * Tests UI elements on login screen.
+   *
+   * @todo move to kernel test (and above too?)
    */
   public function testLoginUi(): void {
     // Assumption: our imported config has no values for title. Default
@@ -164,13 +198,15 @@ class SamlTest extends BrowserTestBase {
   }
 
   /**
-   * Tests behavior of password reset / login screen.
+   * Tests behavior of password reset / login screen vs. various settings.
+   *
+   * @todo can we test this (login permission) in kernel test?
    */
   public function testPasswordReset(): void {
     $core_msg_mail_sent = 'an email will be sent with instructions to reset your password.';
     $mails = $this->drupalGetMails();
     $initial_count_mails = count($mails);
-    $config = \Drupal::configFactory()->getEditable(SamlController::CONFIG_OBJECT_NAME);
+    $config = $this->container->get('config.factory')->getEditable(SamlController::CONFIG_OBJECT_NAME);
 
     $web_user = $this->drupalCreateUser();
     $this->drupalLogin($web_user);
@@ -187,7 +223,7 @@ class SamlTest extends BrowserTestBase {
 
     // Linked users only can if a role-based config value says they can. They
     // do not see a message about this by default, but the mail is not sent.
-    \Drupal::service('externalauth.authmap')->save($web_user, 'samlauth', $this->randomString());
+    $this->container->get('externalauth.authmap')->save($web_user, 'samlauth', $this->randomString());
     $this->drupalGet('user/password');
     $this->submitForm([], 'Submit');
     $this->assertSession()->responseContains($core_msg_mail_sent);
@@ -197,14 +233,14 @@ class SamlTest extends BrowserTestBase {
     $config->set('local_login_saml_error', TRUE)->save();
     $this->drupalGet('user/password');
     $this->submitForm([], 'Submit');
-    $this->assertSession()->responseContains('This user is only allowed to log in through an external authentication provider.');
-    $this->assertSession()->responseNotContains($core_msg_mail_sent);
+    $webAssert = $this->assertSession();
+    $webAssert->responseContains('This user is only allowed to log in through an external authentication provider.');
+    $webAssert->responseNotContains($core_msg_mail_sent);
     $mails = $this->drupalGetMails();
     $this->assertEquals($initial_count_mails + 1, count($mails));
 
     // Linked users can reset their password if they have the proper permission.
-    \Drupal::configFactory()->getEditable(SamlController::CONFIG_OBJECT_NAME)
-      ->set('drupal_login_roles', [RoleInterface::AUTHENTICATED_ID])->save();
+    $config->set('drupal_login_roles', [RoleInterface::AUTHENTICATED_ID])->save();
     $this->submitForm([], 'Submit');
     $this->assertSession()->responseContains($core_msg_mail_sent);
     $mails = $this->drupalGetMails();
@@ -219,13 +255,12 @@ class SamlTest extends BrowserTestBase {
     // entry). The fact that we see the specific message means that the
     // user/password was actually recognized.
     $this->drupalLogout();
-    \Drupal::configFactory()->getEditable(SamlController::CONFIG_OBJECT_NAME)
-      ->set('drupal_login_roles', [])->save();
+    $config->set('drupal_login_roles', [])->save();
     $this->drupalGet(Url::fromRoute('user.login'));
     $this->submitForm([
       'name' => $web_user->getAccountName(),
       'pass' => $web_user->passRaw,
-    ], $this->t('Log in'));
+    ], 'Log in');
     $this->assertSession()->responseContains('This user is only allowed to log in through an external authentication provider.');
     // The user sees the general (untrue) "Unrecognized" error if the
     // appropriate config value is not set.
@@ -234,9 +269,10 @@ class SamlTest extends BrowserTestBase {
     $this->submitForm([
       'name' => $web_user->getAccountName(),
       'pass' => $web_user->passRaw,
-    ], $this->t('Log in'));
-    $this->assertSession()->responseNotContains('This user is only allowed to log in through an external authentication provider.');
-    $this->assertSession()->responseContains('Unrecognized username or password.');
+    ], 'Log in');
+    $webAssert = $this->assertSession();
+    $webAssert->responseNotContains('This user is only allowed to log in through an external authentication provider.');
+    $webAssert->responseContains('Unrecognized username or password.');
   }
 
 }

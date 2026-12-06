@@ -37,7 +37,7 @@ class SamlauthSamlConfigureForm extends ConfigFormBase {
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container) {
+  public static function create(ContainerInterface $container): static {
     $instance = parent::create($container);
 
     $instance->keyRepository = $container->get('key.repository', ContainerInterface::NULL_ON_INVALID_REFERENCE);
@@ -48,21 +48,21 @@ class SamlauthSamlConfigureForm extends ConfigFormBase {
   /**
    * {@inheritdoc}
    */
-  protected function getEditableConfigNames() {
+  protected function getEditableConfigNames(): array {
     return [SamlController::CONFIG_OBJECT_NAME];
   }
 
   /**
    * {@inheritdoc}
    */
-  public function getFormId() {
+  public function getFormId(): string {
     return 'samlauth_configure_form';
   }
 
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state) {
+  public function buildForm(array $form, FormStateInterface $form_state): array {
     // The types and labels of all configuration values are defined in the
     // schema.yml; we want to get them from there instead of repeating them.
     // A simple definition array without replacements should suffice for this
@@ -550,6 +550,17 @@ class SamlauthSamlConfigureForm extends ConfigFormBase {
       'idp_single_log_out_service' => $this->t('URL where the SP will direct logout requests.'),
     ]);
 
+    $form['identity_provider']['idp_http_binding'] = [
+      '#type' => 'select',
+      '#title' => $this->t('IdP HTTP binding'),
+      '#description' => $this->t('Select HTTP-POST if your IdP requires it; it uses a self-submitting form to transmit SAML messages.'),
+      '#options' => [
+        'redirect' => $this->t('HTTP-Redirect'),
+        'post' => $this->t('HTTP-POST'),
+      ],
+      '#default_value' => $config->get('idp_http_binding') ?: 'redirect',
+    ];
+
     $certs = $config->get('idp_certs');
     $encryption_cert = $config->get('idp_cert_encryption');
     // @todo remove this block; idp_cert_type was removed in 3.3.
@@ -808,9 +819,9 @@ class SamlauthSamlConfigureForm extends ConfigFormBase {
       'security_request_authn_context' => $this->t('Specify that only a subset of authentication methods available at the IdP should be used. (When enabled, the "PasswordProtectedTransport" authentication method is specified, which is default behavior for the SAML Toolkit library. If needed, this module should be extended to be able to specify more methods.)'),
       'request_set_name_id_policy' => [
         '#description' => $this->t('A NameIDPolicy element is added in authentication requests, mentioning the below format (if "Require NameID to be encrypted" is off).'),
-        // This is one of the few checkboxes that must be TRUE on existing
-        // installations where the checkbox didn't exist before (in older module
-        // versions). Others get their default only from the config/install yml.
+        // TRUE on existing installations where the checkbox didn't exist
+        // before (in older module versions) -- as opposed to being set to TRUE
+        // from the start by the config/install yml.
         '#default_value' => $config->get('request_set_name_id_policy') ?? TRUE,
       ],
     ]);
@@ -831,10 +842,13 @@ class SamlauthSamlConfigureForm extends ConfigFormBase {
     $this->addElementsFromSchema($form['responses'], $schema_definition, $config, [
       'security_want_name_id' => [
         '#description' => $this->t('The authentication response from the IdP must contain a NameID attribute.'),
-        // See request_set_name_id_policy.
         '#default_value' => $config->get('security_want_name_id') ?? TRUE,
       ],
       'security_allow_repeat_attribute_name' => $this->t('Do not raise an error when the authentication response contains duplicate attribute elements with the same name.'),
+      'security_reject_replayed_assertions' => [
+        '#description' => $this->t('Reject an authentication/logout message whose (assertion)ID was used previously. This protects against replay of intercepted responses.'),
+        '#default_value' => $config->get('security_reject_replayed_assertions') ?? TRUE,
+      ],
       // This option's default value is FALSE but according to the SAML spec,
       // signing parameters should always be retrieved from the original request
       // instead of recalculated. (As argued in e.g.
@@ -919,19 +933,20 @@ class SamlauthSamlConfigureForm extends ConfigFormBase {
     ]);
 
     $form['debugging'] = [
-      '#title' => $this->t('Debugging'),
+      '#title' => $this->t('Advanced / Debugging'),
       '#type' => 'details',
       '#description' => $this->t('When turning off debugging options to go into production mode, re-enable above "Strict validation" and "Caching / validity" options.'),
       '#open' => TRUE,
     ];
 
     $this->addElementsFromSchema($form['debugging'], $schema_definition, $config, [
-      // A note - if we ever split this config screen in two: this option does
-      // not govern just SAML communication but all errors during login.
+      // A note: this option does not govern just SAML communication but all
+      // errors during login.
       'debug_display_error_details' => $this->t("This can help testing until login/logout works: when disabled, technical details are only logged to watchdog (to prevent exposing information about a misconfigured system / because it's unlikely they are useful)."),
       'debug_log_saml_out' => $this->t("Log messages which the SAML Toolkit 'sends' to the IdP (usually via the web browser through a HTTP redirect, as part of the URL)."),
       'debug_log_saml_in' => $this->t('Log SAML responses (and logout requests) received by the ACS/SLS endpoints.'),
       'debug_log_in' => $this->t('Log supposed SAML messages received by the ACS/SLS endpoints before validating them as XML. If the other option logs nothing, this still might, but the logged contents may make less sense.'),
+      'idp_message_max_size' => $this->t('Maximum size of base64-encoded incoming SAML messages that will be processed by the ACS/SLS endpoints, in bytes. Larger messages are dismissed and result in failed login/logout. This might mitigate unfixed CPU bound DoS vulnerabilities. Limiting this size in the webserver instead, is preferable.'),
       'debug_phpsaml' => $this->t('The exact benefit is unclear; as of library v3.4, this prints out certain validation errors to STDOUT / syslog, many of which would also be reported by other means. However, that might change...'),
     ]);
 
@@ -940,6 +955,9 @@ class SamlauthSamlConfigureForm extends ConfigFormBase {
 
   /**
    * {@inheritdoc}
+   *
+   * @return void
+   *   Nothing. (Remove this and add return type in v4.)
    */
   public function validateForm(array &$form, FormStateInterface $form_state) {
     parent::validateForm($form, $form_state);
@@ -1019,6 +1037,9 @@ class SamlauthSamlConfigureForm extends ConfigFormBase {
 
   /**
    * {@inheritdoc}
+   *
+   * @return void
+   *   Nothing. (Remove this and add return type in v4.)
    */
   public function submitForm(array &$form, FormStateInterface $form_state) {
     $config = $this->config(SamlController::CONFIG_OBJECT_NAME);
@@ -1149,6 +1170,7 @@ class SamlauthSamlConfigureForm extends ConfigFormBase {
       'idp_entity_id',
       'idp_single_sign_on_service',
       'idp_single_log_out_service',
+      'idp_http_binding',
       'security_authn_requests_sign',
       'security_logout_requests_sign',
       'security_logout_responses_sign',
@@ -1159,6 +1181,7 @@ class SamlauthSamlConfigureForm extends ConfigFormBase {
       'request_set_name_id_policy',
       'security_want_name_id',
       'security_allow_repeat_attribute_name',
+      'security_reject_replayed_assertions',
       'security_logout_reuse_sigs',
       'strict',
       'security_messages_sign',
@@ -1172,6 +1195,7 @@ class SamlauthSamlConfigureForm extends ConfigFormBase {
       'debug_log_saml_out',
       'debug_log_saml_in',
       'debug_log_in',
+      'idp_message_max_size',
       'debug_phpsaml',
     ] as $config_value) {
       $config->set($config_value, $form_state->getValue($config_value));

@@ -113,7 +113,7 @@ class SamlauthMappingDeleteForm extends ConfirmFormBase {
   /**
    * {@inheritdoc}
    */
-  public function submitForm(array &$form, FormStateInterface $form_state) {
+  public function submitForm(array &$form, FormStateInterface $form_state): void {
     $config = $this->configFactory()->getEditable(UserFieldsEventSubscriber::CONFIG_OBJECT_NAME);
     $mappings = $config->get('field_mappings');
     unset($mappings[$form_state->get('mapping_id')]);

@@ -11,6 +11,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Url;
 use Drupal\samlauth\Controller\SamlController;
+use Drupal\samlauth\SamlService;
 use Drupal\user\UserInterface;
 
 /**
@@ -31,7 +32,7 @@ function samlauth_help($route_name, RouteMatchInterface $route_match) {
 /**
  * Implements hook_form_FORM_ID_alter() for the user edit form.
  */
-function samlauth_form_user_form_alter(&$form, FormStateInterface $form_state) {
+function samlauth_form_user_form_alter(&$form, FormStateInterface $form_state): void {
   // Only affect SAML-linked users without a role that is allowed to log in
   // locally.
   $current_uid = \Drupal::currentUser()->id();
@@ -80,7 +81,7 @@ function samlauth_form_user_form_alter(&$form, FormStateInterface $form_state) {
 /**
  * Implements hook_form_FORM_ID_alter() for the login form.
  */
-function samlauth_form_user_login_form_alter(&$form, FormStateInterface $form_state) {
+function samlauth_form_user_login_form_alter(&$form, FormStateInterface $form_state): void {
   $config = \Drupal::config(SamlController::CONFIG_OBJECT_NAME);
 
   $link_title = $config->get('login_link_title');
@@ -105,14 +106,14 @@ function samlauth_form_user_login_form_alter(&$form, FormStateInterface $form_st
 /**
  * Implements hook_form_FORM_ID_alter() for the password reset form.
  */
-function samlauth_form_user_pass_alter(&$form, FormStateInterface $form_state) {
+function samlauth_form_user_pass_alter(&$form, FormStateInterface $form_state): void {
   $form['#validate'][] = 'samlauth_check_saml_user';
 }
 
 /**
  * Validation callback for SAML users logging in through the normal methods.
  */
-function samlauth_check_saml_user(&$form, FormStateInterface $form_state) {
+function samlauth_check_saml_user(&$form, FormStateInterface $form_state): void {
   // If previous validation has already failed (name/pw incorrect or blocked),
   // bail out so we don't disclose any details about a user that otherwise
   // wouldn't be authenticated. Also skip unworkable form state.
@@ -123,15 +124,18 @@ function samlauth_check_saml_user(&$form, FormStateInterface $form_state) {
     // the password reset form, and for the login form if certain contrib
     // modules are installed.
     $is_pass_reset_form = isset($form['#form_id']) && $form['#form_id'] == 'user_pass';
-    /** @var \Drupal\user\Entity\User $account */
-    $account = user_load_by_name($form_state->getValue('name'));
-    if (!$account) {
-      $account = user_load_by_mail($form_state->getValue('name'));
+    /** @var \Drupal\user\Entity\User[] $accounts */
+    $accounts = \Drupal::entityTypeManager()->getStorage('user')
+      ->loadByProperties(['name' => $form_state->getValue('name')]);
+    if (!$accounts) {
+      $accounts = \Drupal::entityTypeManager()->getStorage('user')
+        ->loadByProperties(['mail' => $form_state->getValue('name')]);
     }
+    $account = current($accounts);
     if (!$account) {
       // Reset form shows no errors for unknown user, to prevent username
       // enumeration. Login form should not get here for unknown users, so a
-      // non-loadable user is very unexpected.
+      // non-loadable user is very unexpected: show error.
       if (!$is_pass_reset_form) {
         $form_state->setErrorByName('name', t('Could not load user to do a validation check.'));
       }
@@ -163,7 +167,7 @@ function samlauth_check_saml_user(&$form, FormStateInterface $form_state) {
           // Prevent executing the submit callback that sends the mail and
           // prints the above message.
           $form['#submit'] = [];
-          \Drupal::logger('user')->notice('Prevented sending password reset instructions mailed to %name at %email.', [
+          \Drupal::logger('user')->notice("Prevented sending password reset instructions to 'external' user %name at %email.", [
             '%name' => $account->getAccountName(),
             '%email' => $account->getEmail(),
           ]);
@@ -176,7 +180,7 @@ function samlauth_check_saml_user(&$form, FormStateInterface $form_state) {
 /**
  * Implements hook_form_FORM_ID_alter() for the Core account settings form.
  */
-function samlauth_form_user_admin_settings_alter(&$form, FormStateInterface $form_state) {
+function samlauth_form_user_admin_settings_alter(&$form, FormStateInterface $form_state): void {
   if (\Drupal::config(SamlController::CONFIG_OBJECT_NAME)->get('create_users')
       && !isset($form['registration_cancellation']['#description'])) {
     $form['registration_cancellation']['#description'] = t('Registration settings do not apply to accounts created by logging in through an external authentication provider.');
@@ -186,39 +190,39 @@ function samlauth_form_user_admin_settings_alter(&$form, FormStateInterface $for
 /**
  * Implements hook_user_presave().
  */
-function samlauth_user_presave(UserInterface $account) {
+function samlauth_user_presave(UserInterface $account): void {
   static $recursion_detection = FALSE;
   // Synchronize user attributes for a new user before saving an account
   // (instead of subscribing to the externalauth.register event), so we don't
   // need to save the new user a second time to add our SAML attribute values.
   // This also means that if attribute synchronization throws an exception, we
-  // don't end up with a half baked user saved in the database.
+  // don't end up with a half-baked user saved in the database.
   if (!$recursion_detection && $account->isNew()) {
-    // Check that we're processing a valid ACS request, by checking the user
-    // name attribute in the OneLogin'Saml2\Auth object. Note we get the
-    // SamlService and construct a OneLogin\Saml2\Auth object on every first
-    // user save in a request, which is not ideal but not too wasteful since
-    // user saves don't happen often.
+    // Check that we're processing a valid ACS request, by checking the
+    // presence of a nameid. Note we get the SamlService and construct a
+    // OneLogin\Saml2\Auth object on every first user save in a request, which
+    // is not ideal, but not too wasteful since user saves don't happen often.
     /** @var \Drupal\samlauth\SamlService $saml_service */
     $saml_service = \Drupal::service('samlauth.saml');
-    try {
-      if ($saml_service->getAttributeByConfig('user_name_attribute')) {
-        // This code assumes that the first save operation of a new user is
-        // connected to SAML attributes found in a request. That's a safe bet;
-        // those attributes are really only set if a SAML response was just
-        // processed and validated by the ACS. No other code can come in between
-        // processing that request and saving a new user. (If a
-        // externalauth.authmap_alter or samlauth.user_link event feels the need
-        // to independently create and save a user... we have bigger issues.) A
-        // samlauth.user_sync event listener, which we will dispatch now, could
-        // accidentally call user_save() again on this account... which is why we
-        // implement $recursion_detection.
-        $recursion_detection = TRUE;
-        $saml_service->synchronizeUserAttributes($account, TRUE);
+    if (!empty($saml_service->getAttributes()[SamlService::NAMEID_MOCK_ATTRIBUTE_NAME])) {
+      // This code assumes that the first save operation of a new user is
+      // connected to SAML attributes found in a request. That's a safe bet;
+      // those attributes are really only set if a SAML response was just
+      // processed and validated by the ACS. No other code can come in between
+      // processing that request and saving a new user. (If a
+      // externalauth.authmap_alter or samlauth.user_link event feels the need
+      // to independently create and save a user... we have bigger issues.) A
+      // samlauth.user_sync event listener, which we will dispatch now, could
+      // accidentally call user_save() again on this account... which is why we
+      // implement $recursion_detection.
+      $recursion_detection = TRUE;
+      $saml_service->synchronizeUserAttributes($account, TRUE);
+
+      // It is possible that ExternalAuth::register() <= 2.0.12 has already
+      // thrown an exception for empty username.
+      if ($account->getAccountName() === '') {
+        throw new \RuntimeException('New user account has empty name. (Is the "User name attribute" configured correctly?)');
       }
-    }
-    catch (\Exception $exception) {
-      // Do nothing on failure
     }
   }
 }
@@ -231,7 +235,7 @@ function samlauth_user_presave(UserInterface $account) {
  *
  * @see https://www.drupal.org/project/samlauth/issues/342483
  */
-function samlauth_views_data_alter(array &$data) {
+function samlauth_views_data_alter(array &$data): void {
   if (!isset($data['authmap']['uid'])) {
     $data['authmap']['uid'] = [
       'title' => t('Drupal User ID'),
@@ -266,4 +270,18 @@ function samlauth_views_data_alter(array &$data) {
       ],
     ];
   }
+}
+
+/**
+ * Implements hook_theme().
+ */
+function samlauth_theme(): array {
+  return [
+    'samlauth_http_post_binding' => [
+      'variables' => [
+        'sso_url' => NULL,
+        'inputs' => [],
+      ],
+    ],
+  ];
 }

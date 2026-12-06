@@ -72,7 +72,7 @@ class SamlauthMappingListForm extends ConfigFormBase {
     $config = $this->config(UserFieldsEventSubscriber::CONFIG_OBJECT_NAME);
 
     // The bulk of this page is not a form at all, but a table. We're putting
-    // that on the same page as the form options, because we have only two
+    // that on the same page as the form options, because we have only a few
     // checkboxes - which govern behavior related to the total of those table
     // rows. If this configuration form somehow grows, we'll split the table +
     // form off into separate pages/routes.
@@ -100,8 +100,19 @@ class SamlauthMappingListForm extends ConfigFormBase {
       ];
     }
 
-    // @todo Do we also want a "Configuration for synchronization" section with
-    //   one checkbox "Only take action on first login", like we have for roles?
+    $form['sync_config'] = [
+      '#type' => 'fieldset',
+      '#title' => $this->t('Configuration for synchronization'),
+    ];
+    $form['sync_config']['multiple_values'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Synchronize all values of multi-value attributes'),
+      '#description' => $this->t("If a SAML attribute has multiple values, synchronize all of them into user fields that can hold multiple values, replacing the fields' current values. If unchecked, only the first value is used. (Fields that hold a single value, or 'sub fields', always receive only the first value.)"),
+      '#default_value' => $config->get('multiple_values'),
+    ];
+
+    // @todo Do we also want a checkbox "Only take action on first login" in the
+    //   synchronization section, like we have for roles?
     //   We also have separate checkboxes (but the inverse) for the name and
     //   email values. We could implement this option per field, but would that
     //   be overkill?
@@ -110,12 +121,21 @@ class SamlauthMappingListForm extends ConfigFormBase {
 
   /**
    * {@inheritdoc}
+   *
+   * @return void
+   *   Nothing. (Remove this and add return type in v4.)
    */
   public function submitForm(array &$form, FormStateInterface $form_state) {
-    $this->config(UserFieldsEventSubscriber::CONFIG_OBJECT_NAME)
-      ->set('link_first_user', $form_state->getValue('link_first_user'))
-      ->set('ignore_blocked', $form_state->getValue('ignore_blocked'))
-      ->save();
+    $config = $this->config(UserFieldsEventSubscriber::CONFIG_OBJECT_NAME)
+      ->set('multiple_values', (bool) $form_state->getValue('multiple_values'));
+    // The linking options are not on the form if linking is disabled; don't
+    // overwrite their values in that case.
+    if (isset($form['config'])) {
+      $config
+        ->set('link_first_user', $form_state->getValue('link_first_user'))
+        ->set('ignore_blocked', $form_state->getValue('ignore_blocked'));
+    }
+    $config->save();
 
     parent::submitForm($form, $form_state);
   }

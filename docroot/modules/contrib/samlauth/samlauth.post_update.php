@@ -12,7 +12,7 @@ use Drupal\views\Entity\View;
 /**
  * Imports new view for authmap entries.
  */
-function samlauth_post_update_add_view_samlauth_map() {
+function samlauth_post_update_add_view_samlauth_map(): void {
   if (\Drupal::moduleHandler()->moduleExists('views') && !View::load('samlauth_map')) {
     $module_path = \Drupal::moduleHandler()->getModule('samlauth')->getPath();
     $file_storage = new FileStorage($module_path . '/' . InstallStorage::CONFIG_OPTIONAL_DIRECTORY);
