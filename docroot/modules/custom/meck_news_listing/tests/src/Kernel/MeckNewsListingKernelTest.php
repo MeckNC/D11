@@ -392,9 +392,14 @@ class MeckNewsListingKernelTest extends KernelTestBase {
       'pager' => FALSE,
     ]);
     $this->container->set('meck_news_listing.source', $source);
-    // Outside tabs: the H-tag settings, as before.
+    // Outside tabs: the H-tag settings, but never a skipped level (1.4.2):
+    // an H2 title with the default H4 cards makes the cards H3, styled H4.
     $build = $this->block(['display_title' => TRUE, 'title' => 'News'])->build();
     $this->assertSame(2, $build['#title_level']);
+    $this->assertSame(3, $build['#card_level']);
+    $this->assertSame('meckco-heading-4', $build['#card_style']);
+    // Title hidden: the cards keep their setting.
+    $build = $this->block(['display_title' => FALSE])->build();
     $this->assertSame(4, $build['#card_level']);
     // Under an H2 tabs heading: the title is an H3 and the cards H4.
     $build = $this->block(['display_title' => TRUE, 'title' => 'News', 'meck_heading_base' => 3])->build();
@@ -437,7 +442,7 @@ class MeckNewsListingKernelTest extends KernelTestBase {
     $request = \Symfony\Component\HttpFoundation\Request::create('/news', 'GET', ['news_search' => ' <b>burn</b>  ban ', 'news_sort' => 'bogus']);
     $request->setSession(new \Symfony\Component\HttpFoundation\Session\Session(new \Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage()));
     \Drupal::requestStack()->push($request);
-    $this->assertSame('burn ban', \Drupal\meck_listings_date\ListingSearch::keys('news_search'), 'Tags stripped, spaces collapsed.');
+    $this->assertSame('<b>burn</b> ban', \Drupal\meck_listings_date\ListingSearch::keys('news_search'), '1.4.2: typed text kept as text, spaces collapsed.');
     $this->assertSame('relevance', \Drupal\meck_listings_date\ListingSearch::sort('news_sort', NewsSource::SORTS, 'relevance'), 'Unknown sort: the default.');
     $build = $this->block(['show_search' => TRUE, 'card_layout' => 'list', 'layout' => 'block_1'])->build();
     $this->assertSame('meck_news_listing', $build['#theme']);
@@ -446,11 +451,14 @@ class MeckNewsListingKernelTest extends KernelTestBase {
     $this->assertContains('meck_listings_date/search', $build['#attached']['library']);
     $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
     $this->assertStringContainsString('role="search"', $html);
-    $this->assertStringContainsString('name="news_search" value="burn ban"', $html);
+    $this->assertStringContainsString('name="news_search" value="&lt;b&gt;burn&lt;/b&gt; ban"', $html, 'Escaped, shown as typed.');
+    $this->assertStringNotContainsString('<b>burn</b>', $html);
+    $this->assertStringContainsString('<label class="meck-listing-search__field-label" for="', $html, 'Visible keyword label.');
+    $this->assertStringContainsString('>Search news</label>', $html);
     $this->assertStringContainsString('meck-button meck-button--solid meck-button--blue', $html);
     $this->assertStringContainsString('name="news_sort"', $html);
     $this->assertStringContainsString('>Sort by<', $html);
-    $this->assertStringContainsString('No results for “burn ban”', $html);
+    $this->assertStringContainsString('No results for “&lt;b&gt;burn&lt;/b&gt; ban”', $html);
     // One row: keywords, Search, Sort by all inside the same row element.
     $this->assertMatchesRegularExpression('/meck-listing-search__row">.*meck-listing-search__input.*meck-listing-search__submit.*meck-listing-search__sort.*<\/form>/s', $html);
 

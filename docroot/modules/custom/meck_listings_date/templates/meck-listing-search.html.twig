@@ -16,13 +16,13 @@
 <form class="meck-listing-search" role="search" method="get" action="{{ search.action }}" aria-label="{{ search.label }}" data-meck-listing-search>
   <div class="meck-listing-search__row">
     <div class="meck-listing-search__field">
-      <label class="visually-hidden" for="{{ id }}-keys">{{ search.label }}</label>
+      <label class="meck-listing-search__field-label" for="{{ id }}-keys">{{ search.label }}</label>
       <input class="meck-listing-search__input" type="search" id="{{ id }}-keys" name="{{ search.keys_name }}" value="{{ search.keys }}" placeholder="{{ search.placeholder }}" maxlength="128" autocomplete="off" data-meck-listing-keys>
       <button type="button" class="meck-listing-search__clear" data-meck-listing-clear{% if not search.keys %} hidden{% endif %}>{{ icons.clear }}<span class="visually-hidden">{{ 'Clear search'|t }}</span></button>
     </div>
     <button type="submit" class="meck-listing-search__submit meck-button meck-button--solid meck-button--blue"><span class="meck-listing-search__icon">{{ icons.search }}</span><span class="meck-listing-search__label">{{ 'Search'|t }}</span></button>
     <div class="meck-listing-search__sort">
-      <label for="{{ id }}-sort">{{ 'Sort by'|t }}</label>
+      <label class="meck-listing-search__sort-label" for="{{ id }}-sort">{{ 'Sort by'|t }}</label>
       <select id="{{ id }}-sort" name="{{ search.sort_name }}" data-meck-listing-sort>
         {% for option in search.options %}
           <option value="{{ option.value }}"{% if option.value == search.sort %} selected{% endif %}>{{ option.label }}</option>
@@ -35,7 +35,7 @@
 {% set last = search.range.end|default(0) %}
 {% set total = search.range.total|default(0) %}
 {% set keys = search.keys %}
-<p class="meck-listing-search__count" role="status">
+<p class="meck-listing-search__count" id="{{ id }}-count" tabindex="-1" data-meck-listing-count>
   {%- if total -%}
     {% trans %}{{ first }} - {{ last }} of {{ total }} Results{% endtrans %}
   {%- elseif keys -%}

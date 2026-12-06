@@ -510,6 +510,12 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
       $title_level = $base;
       $card_level = min(6, $show_title ? $base + 1 : $base);
     }
+    // 1.4.2: under a shown title the cards are at most one level below it
+    // (an H2 title with H4 cards skipped H3). The style class stays, so the
+    // cards look the same.
+    if ($show_title && $card_level > $title_level + 1) {
+      $card_level = min(6, $title_level + 1);
+    }
     return [
       '#theme' => 'meck_news_listing',
       '#id' => $this->htmlId(),
@@ -553,7 +559,7 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
       'sort' => $sort,
       'options' => $options,
       'label' => $this->t('Search news'),
-      'placeholder' => $this->t('Type to search for news releases'),
+      'placeholder' => $this->t('Title or keyword'),
       'range' => $range,
     ];
   }

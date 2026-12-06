@@ -405,6 +405,13 @@ class MeckEventsListingKernelTest extends KernelTestBase {
     $this->assertStringContainsString('name="event_search" value="board"', $html);
     $this->assertMatchesRegularExpression('/<option value="latest" selected>Latest first<\/option>/', $html);
     $this->assertStringContainsString('1 - 1 of 25 Results', $html);
+    $this->assertStringContainsString('event-card--hybrid', $html);
+    $this->assertMatchesRegularExpression('/event-card__band"><span class="visually-hidden">Attendance: <\/span>Hybrid</', $html);
+    // No Attendance: no empty band (1.4.2).
+    $plain = \Drupal::service('meck_events_listing.source')->card(['title' => 'Open house', 'url' => '/o', 'start' => '2026-12-11T16:00:00Z']);
+    $card_build = ['#theme' => 'meck_event_card', '#card' => $plain, '#level' => 3, '#icons' => []];
+    $card_html = (string) $this->container->get('renderer')->renderInIsolation($card_build);
+    $this->assertStringNotContainsString('event-card__band', $card_html);
     $this->assertMatchesRegularExpression('/meck-listing-search__row">.*meck-listing-search__input.*meck-listing-search__submit.*meck-listing-search__sort.*<\/form>/s', $html);
     \Drupal::requestStack()->pop();
   }

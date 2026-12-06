@@ -159,8 +159,8 @@
    of the card's own band colour (teal, orange or purple). */
 @supports (background: color-mix(in srgb, red 10%, white)) {
   .meck-events-listing .event-card {
-    /* 8%: the band colour text stays 4.5:1 or better on the tint. */
-    --card-tint: color-mix(in srgb, var(--card-accent) 8%, var(--mel-white));
+    /* 6%: band-colour text stays 4.69:1 or better on the tint. */
+    --card-tint: color-mix(in srgb, var(--card-accent) 6%, var(--mel-white));
   }
 }
 

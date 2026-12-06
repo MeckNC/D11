@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.2 – Dec. 5, 2026
+
+- Attendance bands now show for events another site indexed: the listing asks the search
+  server for Attendance (and Address), which the view did not request, so every such card
+  had an empty teal band. Events with no Attendance get no band.
+- Hover tint 6% (band-colour text 4.69:1 or better).
+- List view: the week and month headings are hidden (they belong to the Grid view), and the
+  address only carries view, week and day in the Grid view.
+
 ## 1.4.1 – Dec. 5, 2026
 
 - Calendar events indexed by another site are no longer loaded for card images (Search API

@@ -1,5 +1,5 @@
 {% if items %}
-<nav aria-label="Pagination" class="usa-pagination" aria-labelledby="Pagination">
+<nav aria-label="{{ 'Pagination'|t }}" class="usa-pagination">
   <ul class="usa-pagination__list pager__items js-pager__items">
     {% if items.previous %}
       <li class="usa-pagination__item usa-pagination__arrow">
@@ -17,7 +17,7 @@
     {% if ellipses.previous %}
       <li
         class="usa-pagination__item usa-pagination__overflow"
-        role="presentation"
+        aria-hidden="true"
       >
         <span> … </span>
       </li>
@@ -29,7 +29,7 @@
         <a
           href="{{ item.href }}"
           class="usa-pagination__button {{ current == label ? 'usa-current' }}"
-          aria-label="Page {{- label -}}"
+          aria-label="{{ 'Page @n'|t({'@n': label}) }}"{% if current == label %} aria-current="page"{% endif %}
         >
           {{- label -}}
         </a>
@@ -39,7 +39,7 @@
     {% if ellipses.next %}
       <li
         class="usa-pagination__item usa-pagination__overflow"
-        role="presentation"
+        aria-hidden="true"
       >
         <span> … </span>
       </li>

@@ -193,8 +193,10 @@
     catch (e) { /* Private mode: the URL still keeps the state. */ }
     var q = new URLSearchParams(window.location.search);
     var self = this;
+    // 1.4.2: the List view (the default) keeps the address clean; only the
+    // Grid view puts its week and day in the address.
     Object.keys(data).forEach(function (k) {
-      if (data[k]) { q.set(self.q + k, data[k]); }
+      if (data[k] && st.view === 'grid') { q.set(self.q + k, data[k]); }
       else { q.delete(self.q + k); }
     });
     var search = q.toString();
@@ -213,12 +215,13 @@
 
   Listing.prototype.card = function (ev, level) {
     var art = el('article', 'event-card' + (ev.image ? ' event-card--has-image' : '') + (ev.attendance ? ' event-card--' + ev.attendance.replace(/_/g, '-') : ''));
-    var band = el('div', 'event-card__band');
+    // 1.4.2: no Attendance, no band.
     if (ev.attendance_text) {
+      var band = el('div', 'event-card__band');
       band.appendChild(el('span', 'visually-hidden', Drupal.t('Attendance:') + ' '));
       band.appendChild(document.createTextNode(ev.attendance_text));
+      art.appendChild(band);
     }
-    art.appendChild(band);
     if (ev.image && ev.image.src) {
       // Existing Image field; alt is the media's alt text ('' = decorative).
       var fig = el('div', 'event-card__image');
@@ -367,6 +370,11 @@
     });
     this.$('[data-mel-list]').hidden = st.view !== 'list';
     this.$('[data-mel-grid]').hidden = st.view !== 'grid';
+    // 1.4.2: the week and month headings exist only in the Grid view.
+    this.root.querySelectorAll('.month-nav, .week-nav').forEach(function (nav) {
+      if (st.view === 'grid') { nav.removeAttribute('hidden'); }
+      else { nav.setAttribute('hidden', ''); }
+    });
   };
 
   Listing.prototype.monthCells = function (month) {

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.2 – Dec. 5, 2026
+
+Fixes from the listing-page usability and accessibility test:
+- The keyword box has a visible label ("Search news" / "Search events") matching its accessible
+  name; shorter placeholders that fit on phones.
+- ✕ only empties the box and keeps focus in it (no reload).
+- After Search or a Sort by change, focus moves to the results count, so screen readers announce it.
+- Back and Forward show the keywords the page was searched with.
+- Typed text is kept and shown as typed (escaped), not stripped of tags.
+- `ListingSearch::retrieve()`: ask the search server for index fields a view doesn't list.
+
 ## 1.1.1 – Dec. 5, 2026
 
 - ListingSearch: refresh the Views results-cache key after adding keywords and sorts, so a
