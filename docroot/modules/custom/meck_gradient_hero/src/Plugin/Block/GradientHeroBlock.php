@@ -348,7 +348,7 @@ class GradientHeroBlock extends BlockBase {
       return NULL;
     }
     try {
-      $url = Url::fromUri($uri);
+      $url = str_starts_with(strtolower($uri), 'tel:') ? \Drupal\meck_component_base\LinkField::toUrl($uri) : Url::fromUri($uri);
     }
     catch (\InvalidArgumentException) {
       return NULL;

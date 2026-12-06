@@ -48,7 +48,17 @@ props:
       description: Enter a Font Awesome icon name. Leave blank to use the circle arrow.
     image:
       type: object
-      $ref: json-schema-definitions://canvas.module/image
+      # Dec. 5, 2026: an inline image shape instead of the Canvas module's
+      # $ref, which fails to resolve (HTTP 500) on sites without Canvas.
+      properties:
+        src:
+          type: string
+        alt:
+          type: string
+        width:
+          type: [integer, string, 'null']
+        height:
+          type: [integer, string, 'null']
       title: Image
     palette_style:
       type: string

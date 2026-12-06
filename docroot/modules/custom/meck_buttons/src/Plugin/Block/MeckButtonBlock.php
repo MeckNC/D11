@@ -230,10 +230,8 @@ final class MeckButtonBlock extends BlockBase {
    * A Url for a safe link string.
    */
   protected static function url(string $link): Url {
-    if (preg_match('~^(https?:|mailto:|tel:)~i', $link)) {
-      return Url::fromUri($link);
-    }
-    return Url::fromUserInput($link);
+    // Short phone numbers (tel:311) are handled there (1.6.5).
+    return \Drupal\meck_component_base\LinkField::toUrl($link);
   }
 
 }
