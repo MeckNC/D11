@@ -1080,6 +1080,7 @@ display:
           operator: or
           value:
             service: service
+            meck_service: meck_service
           group: 1
           exposed: false
           expose:
