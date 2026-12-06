@@ -35,7 +35,7 @@
 {% set last = search.range.end|default(0) %}
 {% set total = search.range.total|default(0) %}
 {% set keys = search.keys %}
-<p class="meck-listing-search__count" id="{{ id }}-count" tabindex="-1" data-meck-listing-count>
+<p class="meck-listing-search__count" id="{{ id }}-count" role="status" tabindex="-1" data-meck-listing-count>
   {%- if total -%}
     {% trans %}{{ first }} - {{ last }} of {{ total }} Results{% endtrans %}
   {%- elseif keys -%}
