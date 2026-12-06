@@ -1620,3 +1620,42 @@ svg.ext.ext path {
   aspect-ratio: 16 / 9;
   border: 0;
 }
+
+/* 1.0.92 (#347): tables in page text stack on phones (js/meck-tables.js). */
+@media (max-width: 40em) {
+  .meck-table--stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .meck-table--stack,
+  .meck-table--stack tbody,
+  .meck-table--stack tr,
+  .meck-table--stack td,
+  .meck-table--stack th {
+    display: block;
+    width: 100%;
+  }
+  .meck-table--stack caption {
+    display: block;
+    text-align: left;
+  }
+  .meck-table--stack tr {
+    margin-bottom: 1rem;
+    border: 1px solid var(--meck-county-2027-white-dark-1, #dfe1e2);
+  }
+  .meck-table--stack td[data-label] {
+    display: grid;
+    grid-template-columns: minmax(6rem, 40%) 1fr;
+    gap: 0.75rem;
+    border: 0;
+    border-bottom: 1px solid var(--meck-county-2027-white-dark-1, #dfe1e2);
+  }
+  .meck-table--stack td[data-label]::before {
+    content: attr(data-label);
+    font-weight: 700;
+  }
+}

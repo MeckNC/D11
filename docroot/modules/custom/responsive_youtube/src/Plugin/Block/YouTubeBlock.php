@@ -174,6 +174,11 @@ final class YouTubeBlock extends BlockBase implements ContainerFactoryPluginInte
   protected function withLabelFallback(array $heading): array {
     // Shared empty-title fallback and "No heading" (meck_component_base).
     $resolved = Heading::resolve($heading + ['heading_none' => !empty($this->configuration['heading_none'])], (string) ($this->configuration['label'] ?? ''), !empty($this->configuration['label_display']));
+    // 1.2.2 (#408): a generic fallback heading ("YouTube video player", the
+    // migrated block title) names nothing; the video shows its real title.
+    if (\Drupal\responsive_youtube\ThumbnailCache::isGenericTitle((string) $resolved['text'])) {
+      $resolved['text'] = '';
+    }
     $resolved['heading'] = mb_substr($resolved['text'], 0, 255);
     return $resolved;
   }

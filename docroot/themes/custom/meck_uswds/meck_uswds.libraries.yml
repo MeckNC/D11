@@ -1,5 +1,5 @@
 global:
-  version: '1.0.52'
+  version: '1.0.53'
   css:
     theme:
       assets/css/meck.css: {}
@@ -17,6 +17,8 @@ global:
       assets/css/meck-text-accordion.css: {}
   js:
     js/accessibility.js: {}
+    js/meck-tables.js: {}
+    js/meck-mautic-forms.js: {}
     js/meck-empty-sections.js: {}
     # 1.0.9: extlink icons after the link text, theme-wide.
     js/meck-extlink.js: {}
