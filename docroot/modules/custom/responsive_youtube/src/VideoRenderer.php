@@ -43,6 +43,17 @@ class VideoRenderer {
       $cache->applyTo($build);
       return $build;
     }
+    // 1.2.2 (#408): a generic stored title ("YouTube video player") becomes
+    // the video's real title, for the heading, caption and Play button.
+    if ($parsed['id'] !== NULL && ThumbnailCache::isGenericTitle($video['title'])) {
+      $real = $this->thumbnails->title($parsed['id']);
+      if ($real !== NULL) {
+        $video['title'] = $real;
+      }
+      else {
+        $cache->setCacheMaxAge(ThumbnailCache::RETRY_AFTER);
+      }
+    }
     $start = $video['start'] > 0 ? $video['start'] : $parsed['start'];
     $options = [
       'privacy' => (bool) ($config->get('privacy_enhanced') ?? TRUE),

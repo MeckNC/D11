@@ -229,17 +229,14 @@
   line-height: 1.25;
 }
 
+/* 1.4.3 (#406): no line clamp, so wider text spacing never hides text.
+   The summary is already cut to whole words on the server (300 characters). */
 .meck-news-listing .news-card__summary {
-  display: -webkit-box;
   margin: 0;
-  overflow: hidden;
   color: var(--mnl-tag);
   font-size: 1rem;
   line-height: 1.5;
   text-align: left;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
 }
 
 .meck-news-listing .news-card:is(.news-card--dark, :hover, :focus-within, :active) .news-card__summary {
