@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1
+
+- The services_listing view filtered on the D10 content type "service", so
+  it returned nothing and every services listing was empty. A post-update
+  adds the D11 type meck_service (the old type stays in the filter).
+
 ## 1.3.2
 
 - Installs on a site without the Department vocabulary. The Department
