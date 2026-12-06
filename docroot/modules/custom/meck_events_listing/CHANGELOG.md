@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.3 – Dec. 6, 2026
+
+- The Grid's week and month headings start hidden in the page's HTML (they were empty H3s
+  until JavaScript hid them in the List view). The Grid view shows them.
+
 ## 1.4.2 – Dec. 5, 2026
 
 - Attendance bands now show for events another site indexed: the listing asks the search
