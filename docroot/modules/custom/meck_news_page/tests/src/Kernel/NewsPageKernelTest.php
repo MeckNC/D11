@@ -101,4 +101,30 @@ class NewsPageKernelTest extends KernelTestBase {
     $this->assertStringNotContainsString('meck-news-story--has-image', $html, 'No featured image: one column.');
   }
 
+  /**
+   * 1.4.0: the Figma news page becomes the Meck News default layout.
+   */
+  public function testDefaultLayout(): void {
+    $this->installEntitySchema('user');
+    $this->installEntitySchema('node');
+    $this->installEntitySchema('taxonomy_term');
+    $this->installConfig(['node', 'filter']);
+    NodeType::create(['type' => 'meck_news', 'name' => 'Meck News'])->save();
+    \Drupal::service('module_installer')->install(['layout_discovery', 'layout_builder', 'meck_news_page']);
+    $display = \Drupal::service('entity_display.repository')->getViewDisplay('node', 'meck_news', 'default');
+    $display->enableLayoutBuilder()->save();
+    $this->assertSame('Meck News default layout: title band and story (Figma).', FieldSetup::defaultLayout());
+    $display = \Drupal::entityTypeManager()->getStorage('entity_view_display')->loadUnchanged('node.meck_news.default');
+    $plugins = [];
+    foreach ($display->getSections() as $section) {
+      foreach ($section->getComponents() as $component) {
+        $plugins[] = $component->getPluginId();
+      }
+    }
+    $this->assertSame(['meck_news_header', 'meck_news_story'], $plugins);
+    // Safe to run again.
+    FieldSetup::defaultLayout();
+    $this->assertCount(2, \Drupal::entityTypeManager()->getStorage('entity_view_display')->loadUnchanged('node.meck_news.default')->getSections());
+  }
+
 }
