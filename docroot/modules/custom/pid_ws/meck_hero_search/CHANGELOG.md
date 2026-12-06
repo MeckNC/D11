@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.1 – Dec. 6, 2026
+
+- Shorter default search hint, "Try “pay taxes”" (#386); update 10007 changes saved blocks
+  still showing the old default.
+
 ## 1.8.0 – Dec. 3, 2026
 
 - Ga4Client::topPagesOfType(): most-viewed pages filtered on the dataLayer contentType (customEvent:contentType, pushed by meck_datalayer), for component Popular lists such as Popular Parks.

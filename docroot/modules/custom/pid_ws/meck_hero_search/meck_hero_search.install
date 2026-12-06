@@ -350,3 +350,44 @@ function meck_hero_search_update_10006(): string {
   $store->set($id, $saved);
   return "GA4 property ID $saved moved to Keys and settings.";
 }
+
+/**
+ * Shortens the old default search hint on saved hero search blocks (#386).
+ *
+ * "Try “pay property taxes” or “birth certificate”" was cut off at 1024 px
+ * and on phones. Blocks still showing that default get "Try “pay taxes”";
+ * a hint an editor wrote is left alone.
+ */
+function meck_hero_search_update_10007(): string {
+  $old = 'Try “pay property taxes” or “birth certificate”';
+  $new = 'Try “pay taxes”';
+  if (!\Drupal::entityTypeManager()->hasDefinition('node') || !\Drupal::database()->schema()->tableExists('node__layout_builder__layout')) {
+    return 'No layouts here.';
+  }
+  $ids = \Drupal::database()->query("SELECT DISTINCT entity_id FROM {node__layout_builder__layout} WHERE layout_builder__layout_section LIKE '%meck_hero_search%'")->fetchCol();
+  $changed = 0;
+  foreach (\Drupal\node\Entity\Node::loadMultiple($ids) as $node) {
+    $dirty = FALSE;
+    foreach ($node->get('layout_builder__layout')->getSections() as $section) {
+      foreach ($section->getComponents() as $component) {
+        if ($component->getPluginId() !== 'meck_hero_search') {
+          continue;
+        }
+        $config = $component->get('configuration');
+        if (($config['data']['search_placeholder'] ?? NULL) === $old) {
+          $config['data']['search_placeholder'] = $new;
+          $component->setConfiguration($config);
+          $dirty = TRUE;
+        }
+      }
+    }
+    if ($dirty) {
+      $node->setNewRevision(TRUE);
+      $node->setRevisionLogMessage('Shorter search hint (meck_hero_search 1.8.1).');
+      $node->setSyncing(TRUE);
+      $node->save();
+      $changed++;
+    }
+  }
+  return "Search hint shortened on $changed page(s).";
+}

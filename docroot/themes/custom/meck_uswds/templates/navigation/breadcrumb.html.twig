@@ -1,0 +1,32 @@
+{#
+/**
+ * @file
+ * Meck breadcrumb (1.0.86, #374): USWDS breadcrumb markup with the current
+ * page last (not a link). The nav is named by aria-label, so no heading sits
+ * above the page's H1.
+ *
+ * Variables:
+ * - breadcrumb: links (text, url).
+ * - meck_current: the current page title (from page preprocess), or empty.
+ */
+#}
+{% if breadcrumb or meck_current %}
+  <nav class="usa-breadcrumb meck-breadcrumb" aria-label="{{ 'Breadcrumb'|t }}">
+    <ol class="usa-breadcrumb__list">
+      {% for item in breadcrumb %}
+        {% if item.text|render|striptags|trim != meck_current %}
+          <li class="usa-breadcrumb__list-item">
+            {% if item.url %}
+              <a href="{{ item.url }}" class="usa-breadcrumb__link"><span>{{ item.text }}</span></a>
+            {% else %}
+              <span>{{ item.text }}</span>
+            {% endif %}
+          </li>
+        {% endif %}
+      {% endfor %}
+      {% if meck_current %}
+        <li class="usa-breadcrumb__list-item usa-current" aria-current="page"><span>{{ meck_current }}</span></li>
+      {% endif %}
+    </ol>
+  </nav>
+{% endif %}

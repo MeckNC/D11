@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 – Dec. 6, 2026
+
+- Share dialog: the social links that open a new tab say so to screen readers (#365).
+
 ## 1.1.0 – Dec. 5, 2026
 
 - **The event page (Figma "Events").** New Layout Builder blocks (category

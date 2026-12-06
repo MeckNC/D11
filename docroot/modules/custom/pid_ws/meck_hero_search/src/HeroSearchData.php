@@ -83,7 +83,8 @@ final class HeroSearchData {
       'heading_level' => '1',
       'intro' => 'Pay taxes, find records, get health and human services, enjoy parks and follow your County government, all in one place.',
       'search_label' => 'Search mecknc.gov',
-      'search_placeholder' => 'Try “pay property taxes” or “birth certificate”',
+      // 1.8.1: short enough to show whole on phones and tablets (#386).
+      'search_placeholder' => 'Try “pay taxes”',
       'search_button' => 'Search',
       'search_path' => self::SEARCH_PATH,
       'search_param' => self::SEARCH_PARAM,
