@@ -62,7 +62,9 @@ final class HeroSearchRenderer {
     if (class_exists('\\Drupal\\meck_colors\\Palette')) {
       $cacheability->addCacheTags(Palette::TAGS);
     }
-    static::attachSuggest($build, $cacheability);
+    if ($data['show_search']) {
+      static::attachSuggest($build, $cacheability);
+    }
     $cacheability->applyTo($build);
     return $build;
   }
@@ -113,6 +115,7 @@ final class HeroSearchRenderer {
       'backdrop' => $photo ? static::backdrop($data, $cacheability) : NULL,
       'wave' => $photo && $data['wave'],
       'heading' => $data['heading'],
+      'show_search' => (bool) $data['show_search'],
       'heading_level' => 'h' . $data['heading_level'],
       'intro' => $data['intro'],
       'style' => static::style($colors, $photo ? $data : NULL),

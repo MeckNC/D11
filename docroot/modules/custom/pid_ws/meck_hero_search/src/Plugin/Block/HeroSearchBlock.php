@@ -61,7 +61,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
   admin_label: new TranslatableMarkup('Hero search'),
   category: new TranslatableMarkup('Mecklenburg Components'),
 )]
-final class HeroSearchBlock extends BlockBase implements ContainerFactoryPluginInterface {
+class HeroSearchBlock extends BlockBase implements ContainerFactoryPluginInterface {
 
   public function __construct(
     array $configuration,

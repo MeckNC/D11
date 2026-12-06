@@ -13,6 +13,7 @@ props:
       description: 'Photo design background photo (decorative): src, width, height, srcset, focus (center, left, right, top, bottom).'
     wave: { type: boolean, description: 'Photo design: draw the curved wave at the bottom.' }
     heading: { type: string }
+    show_search: { type: boolean, description: '1.9.0: FALSE for the department home hero (no search box, no pills; accent bar above the heading).' }
     heading_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
     intro: { type: string }
     style: { type: string, description: 'Inline --mhs-* palette colors for this block.' }
