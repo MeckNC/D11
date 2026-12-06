@@ -14,5 +14,5 @@ flood_protection:
   update_limit: 50
   update_window: 60
 js_version: '3'
-searches_via_searchstudio: false
+searches_via_searchstudio: true
 untracked_roles: {  }
