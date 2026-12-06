@@ -35,6 +35,8 @@ function meck_news_listing_theme(): array {
         'dark_cards' => FALSE,
         'cards' => [],
         'columns' => 3,
+        'card_layout' => 'grid',
+        'search' => NULL,
         'pager' => [],
         'link' => NULL,
         'icons' => [],

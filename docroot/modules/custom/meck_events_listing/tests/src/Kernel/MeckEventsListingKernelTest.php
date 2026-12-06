@@ -380,4 +380,33 @@ class MeckEventsListingKernelTest extends KernelTestBase {
     $this->assertStringNotContainsString('<h2', $html);
   }
 
+  /**
+   * 1.4.0: the search row (Figma Events) and the Hybrid band.
+   */
+  public function testSearchRow(): void {
+    $this->assertFalse($this->block()->getConfiguration()['show_search'], 'Off by default.');
+    $this->assertSame('Hybrid', EventSource::ATTENDANCE['hybrid']);
+    $request = \Symfony\Component\HttpFoundation\Request::create('/events', 'GET', ['event_search' => 'board', 'event_sort' => 'latest']);
+    $request->setSession(new \Symfony\Component\HttpFoundation\Session\Session(new \Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage()));
+    \Drupal::requestStack()->push($request);
+    $card = \Drupal::service('meck_events_listing.source')->card(['title' => 'Board meeting', 'url' => '/e', 'start' => '2026-12-10T16:00:00Z', 'attendance' => 'hybrid']);
+    $source = $this->createMock(EventSource::class);
+    $source->expects($this->once())->method('page')
+      ->with($this->anything(), $this->anything(), $this->anything(), $this->anything(), $this->anything(), $this->anything(), 'board', 'latest')
+      ->willReturn(['items' => [$card], 'total' => 25, 'pager' => TRUE, 'range' => ['start' => 1, 'end' => 1, 'total' => 25]]);
+    $source->expects($this->once())->method('upcoming')
+      ->with($this->anything(), $this->anything(), $this->anything(), $this->anything(), $this->anything(), 'board')
+      ->willReturn([]);
+    $this->container->set('meck_events_listing.source', $source);
+    $build = $this->block(['show_search' => TRUE, 'pagination' => 'pager'])->build();
+    $this->assertContains('url.query_args:event_search', $build['#cache']['contexts']);
+    $html = (string) $this->container->get('renderer')->renderInIsolation($build);
+    $this->assertStringContainsString('role="search"', $html);
+    $this->assertStringContainsString('name="event_search" value="board"', $html);
+    $this->assertMatchesRegularExpression('/<option value="latest" selected>Latest first<\/option>/', $html);
+    $this->assertStringContainsString('1 - 1 of 25 Results', $html);
+    $this->assertMatchesRegularExpression('/meck-listing-search__row">.*meck-listing-search__input.*meck-listing-search__submit.*meck-listing-search__sort.*<\/form>/s', $html);
+    \Drupal::requestStack()->pop();
+  }
+
 }

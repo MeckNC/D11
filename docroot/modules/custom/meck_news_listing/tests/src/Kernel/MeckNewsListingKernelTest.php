@@ -48,7 +48,7 @@ class MeckNewsListingKernelTest extends KernelTestBase {
     $this->installEntitySchema('node');
     $this->installEntitySchema('taxonomy_term');
     $this->installConfig(['system', 'node', 'filter', 'taxonomy']);
-    \Drupal::service('module_installer')->install(['meck_component_base', 'meck_colors', 'meck_fontawesome']);
+    \Drupal::service('module_installer')->install(['meck_component_base', 'meck_colors', 'meck_fontawesome', 'meck_buttons']);
     $this->before = $this->snapshot();
     \Drupal::service('module_installer')->install(['meck_news_listing']);
     $this->container = \Drupal::getContainer();
@@ -164,7 +164,7 @@ class MeckNewsListingKernelTest extends KernelTestBase {
     $this->assertSame('2026-11-19', $card['iso']);
     $year = $this->container->get('meck_listings_date.formatter')->currentYear();
     $this->assertSame('Thursday, Nov. 19' . ($year === '2026' ? '' : ', 2026'), $card['date_text'], 'AP date format.');
-    $this->assertArrayNotHasKey('summary', $card);
+    $this->assertSame('Open burning is allowed again.', $card['summary'], '1.4.0: the summary as plain text (list cards).');
     $this->assertSame('Air Quality', $card['category']);
     $this->assertNull($card['image'], 'Empty Image field: no image area.');
     $this->assertNull($source->card(['title' => 'No link']));
@@ -422,6 +422,57 @@ class MeckNewsListingKernelTest extends KernelTestBase {
       $result = \Drupal::service('meck_news_listing.source')->page('grid_3x3', ['all', 'all']);
       $this->assertFalse($result['pager']);
     }
+  }
+
+  /**
+   * 1.4.0: the search row and the list cards (Figma News Listing).
+   */
+  public function testSearchRowAndListCards(): void {
+    $c = $this->block()->getConfiguration();
+    $this->assertFalse($c['show_search'], 'Off by default: existing placements are unchanged.');
+    $this->assertSame('grid', $c['card_layout']);
+    $this->assertSame('grid', MeckNewsListingBlock::normalize(['card_layout' => 'carousel'])['card_layout']);
+
+    // No results: the row still shows, and says so.
+    $request = \Symfony\Component\HttpFoundation\Request::create('/news', 'GET', ['news_search' => ' <b>burn</b>  ban ', 'news_sort' => 'bogus']);
+    $request->setSession(new \Symfony\Component\HttpFoundation\Session\Session(new \Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage()));
+    \Drupal::requestStack()->push($request);
+    $this->assertSame('burn ban', \Drupal\meck_listings_date\ListingSearch::keys('news_search'), 'Tags stripped, spaces collapsed.');
+    $this->assertSame('relevance', \Drupal\meck_listings_date\ListingSearch::sort('news_sort', NewsSource::SORTS, 'relevance'), 'Unknown sort: the default.');
+    $build = $this->block(['show_search' => TRUE, 'card_layout' => 'list', 'layout' => 'block_1'])->build();
+    $this->assertSame('meck_news_listing', $build['#theme']);
+    $this->assertContains('url.query_args:news_search', $build['#cache']['contexts']);
+    $this->assertContains('url.query_args:news_sort', $build['#cache']['contexts']);
+    $this->assertContains('meck_listings_date/search', $build['#attached']['library']);
+    $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
+    $this->assertStringContainsString('role="search"', $html);
+    $this->assertStringContainsString('name="news_search" value="burn ban"', $html);
+    $this->assertStringContainsString('meck-button meck-button--solid meck-button--blue', $html);
+    $this->assertStringContainsString('name="news_sort"', $html);
+    $this->assertStringContainsString('>Sort by<', $html);
+    $this->assertStringContainsString('No results for “burn ban”', $html);
+    // One row: keywords, Search, Sort by all inside the same row element.
+    $this->assertMatchesRegularExpression('/meck-listing-search__row">.*meck-listing-search__input.*meck-listing-search__submit.*meck-listing-search__sort.*<\/form>/s', $html);
+
+    // List cards: summary, full-width list class, no grid column class.
+    $source = $this->createMock(NewsSource::class);
+    $source->method('page')->willReturn([
+      'items' => [[
+        'title' => 'Burn ban lifted', 'url' => '/news/burn', 'iso' => '2026-11-19',
+        'date_text' => 'Thursday, Nov. 19', 'category' => 'Air Quality',
+        'summary' => 'Open burning is allowed again.', 'image' => NULL, 'cache_tags' => [],
+      ]],
+      'total' => 36,
+      'pager' => TRUE,
+      'range' => ['start' => 11, 'end' => 20, 'total' => 36],
+    ]);
+    $block = new MeckNewsListingBlock(['show_search' => TRUE, 'card_layout' => 'list', 'layout' => 'block_1'], 'meck_news_listing', ['provider' => 'meck_news_listing'], $source, $this->container->get('meck_news_listing.term_options'));
+    $html = (string) \Drupal::service('renderer')->renderInIsolation($block->build());
+    $this->assertStringContainsString('news-list--list', $html);
+    $this->assertStringContainsString('news-card--list', $html);
+    $this->assertStringContainsString('<p class="news-card__summary">Open burning is allowed again.</p>', $html);
+    $this->assertStringContainsString('11 - 20 of 36 Results', $html);
+    \Drupal::requestStack()->pop();
   }
 
 }

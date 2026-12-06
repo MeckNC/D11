@@ -1,0 +1,46 @@
+{#
+/**
+ * @file
+ * Meck listing search row (Figma News Listing 472:9537, Events 32:7193):
+ * keywords with a clear button, Search and Sort by in one row, then the
+ * "1 - 10 of 36 Results" count. A plain GET form (ListingSearch).
+ *
+ * Variables:
+ * - id: the listing's HTML id (element ids are built from it).
+ * - search: action, keys_name, keys, sort_name, sort, options (value,
+ *   label), label (accessible name of the keywords), placeholder,
+ *   range (start, end, total) or NULL.
+ * - icons: search, clear (decorative icon markup).
+ */
+#}
+<form class="meck-listing-search" role="search" method="get" action="{{ search.action }}" aria-label="{{ search.label }}" data-meck-listing-search>
+  <div class="meck-listing-search__row">
+    <div class="meck-listing-search__field">
+      <label class="visually-hidden" for="{{ id }}-keys">{{ search.label }}</label>
+      <input class="meck-listing-search__input" type="search" id="{{ id }}-keys" name="{{ search.keys_name }}" value="{{ search.keys }}" placeholder="{{ search.placeholder }}" maxlength="128" autocomplete="off" data-meck-listing-keys>
+      <button type="button" class="meck-listing-search__clear" data-meck-listing-clear{% if not search.keys %} hidden{% endif %}>{{ icons.clear }}<span class="visually-hidden">{{ 'Clear search'|t }}</span></button>
+    </div>
+    <button type="submit" class="meck-listing-search__submit meck-button meck-button--solid meck-button--blue"><span class="meck-listing-search__icon">{{ icons.search }}</span><span class="meck-listing-search__label">{{ 'Search'|t }}</span></button>
+    <div class="meck-listing-search__sort">
+      <label for="{{ id }}-sort">{{ 'Sort by'|t }}</label>
+      <select id="{{ id }}-sort" name="{{ search.sort_name }}" data-meck-listing-sort>
+        {% for option in search.options %}
+          <option value="{{ option.value }}"{% if option.value == search.sort %} selected{% endif %}>{{ option.label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+</form>
+{% set first = search.range.start|default(0) %}
+{% set last = search.range.end|default(0) %}
+{% set total = search.range.total|default(0) %}
+{% set keys = search.keys %}
+<p class="meck-listing-search__count" role="status">
+  {%- if total -%}
+    {% trans %}{{ first }} - {{ last }} of {{ total }} Results{% endtrans %}
+  {%- elseif keys -%}
+    {% trans %}No results for “{{ keys }}”. Try other words.{% endtrans %}
+  {%- else -%}
+    {{ 'No results.'|t }}
+  {%- endif -%}
+</p>

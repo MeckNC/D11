@@ -8,6 +8,7 @@ use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\Core\TypedData\ComplexDataInterface;
 use Drupal\meck_listings_date\ListingDateFormatter;
+use Drupal\meck_listings_date\ListingSearch;
 use Drupal\views\ResultRow;
 use Drupal\views\Views;
 
@@ -38,7 +39,8 @@ class EventSource {
   public const ATTENDANCE = [
     'in_person' => 'In person',
     'online' => 'Online',
-    'hybrid' => 'In person & online',
+    // 1.4.0: "Hybrid", as in Figma Events (32:7193).
+    'hybrid' => 'Hybrid',
   ];
 
   /**
@@ -54,6 +56,17 @@ class EventSource {
    * The Datum view and its displays.
    */
   public const VIEW = 'event_listing';
+
+  /**
+   * Sort by choices (search row): key => [label, index field => order].
+   *
+   * Relevance applies only with keywords; without them it is Soonest first.
+   */
+  public const SORTS = [
+    'relevance' => ['Relevance', [ListingSearch::RELEVANCE => 'DESC', 'event_date' => 'ASC']],
+    'soonest' => ['Soonest first', ['event_date' => 'ASC']],
+    'latest' => ['Latest first', ['event_date' => 'DESC']],
+  ];
 
   /**
    * The "Event listing" display (EventsViewsBlock): full pager.
@@ -88,7 +101,7 @@ class EventSource {
    * @return array{items: array<int, array>, total: int, pager: bool}
    *   Card data, the total and whether a pager was set up.
    */
-  public function page(array $args, int $items, bool $pager, bool $preview = FALSE, bool $images = FALSE, array $departments = []): array {
+  public function page(array $args, int $items, bool $pager, bool $preview = FALSE, bool $images = FALSE, array $departments = [], string $keys = '', string $sort = ''): array {
     $display = $pager ? self::DISPLAY_PAGER : self::DISPLAY_NO_PAGER;
     $view = $this->view($display, $args, $preview, $departments);
     if (!$view) {
@@ -96,6 +109,10 @@ class EventSource {
     }
     $view->setItemsPerPage(max(1, $items));
     try {
+      // 1.4.0: the search row's keywords and Sort by.
+      if ($keys !== '' || isset(self::SORTS[$sort])) {
+        ListingSearch::apply($view, $keys, self::SORTS[$sort][1] ?? self::SORTS['relevance'][1]);
+      }
       $view->execute();
     }
     catch (\Throwable $e) {
@@ -112,6 +129,7 @@ class EventSource {
       'items' => $out,
       'total' => (int) ($view->total_rows ?? count($out)),
       'pager' => $pager,
+      'range' => ListingSearch::range($view, count($out)),
     ];
   }
 
@@ -121,7 +139,7 @@ class EventSource {
    * @return array<int, array>
    *   Card data.
    */
-  public function upcoming(array $args, int $max, bool $preview = FALSE, bool $images = FALSE, array $departments = []): array {
+  public function upcoming(array $args, int $max, bool $preview = FALSE, bool $images = FALSE, array $departments = [], string $keys = ''): array {
     $view = $this->view(self::DISPLAY_NO_PAGER, $args, $preview, $departments);
     if (!$view) {
       return [];
@@ -129,6 +147,10 @@ class EventSource {
     $view->setItemsPerPage(max(1, $max));
     $view->setOffset(0);
     try {
+      // 1.4.0: the Grid view shows the same keyword matches as the list.
+      if ($keys !== '') {
+        ListingSearch::apply($view, $keys, []);
+      }
       $view->execute();
     }
     catch (\Throwable $e) {

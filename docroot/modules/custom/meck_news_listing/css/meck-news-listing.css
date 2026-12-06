@@ -196,6 +196,76 @@
   border: 0 !important;
 }
 
+/* 1.4.0 List cards (Figma News Listing 472:9537): one full-width card per
+   row, the image on the left at full card height, then the date pill, tag,
+   title and a two-line summary. Phones: stacked, without the image. */
+.meck-news-listing .news-list--list {
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: auto;
+  gap: 1.5rem;
+}
+
+.meck-news-listing .news-card--list {
+  flex-direction: row;
+  min-height: 14.1875rem; /* 227px, "Card without tag" */
+  border-radius: 12px;
+}
+
+.meck-news-listing .news-card--list .news-card__image {
+  flex: 0 0 14.625rem; /* 234px */
+  height: auto;
+  align-self: stretch;
+}
+
+.meck-news-listing .news-card--list .news-card__body,
+.meck-news-listing .news-card--list.news-card--has-image .news-card__body {
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.5rem 2rem;
+}
+
+.meck-news-listing .news-card--list .news-card__title {
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+.meck-news-listing .news-card__summary {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--mnl-tag);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: left;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.meck-news-listing .news-card:is(.news-card--dark, :hover, :focus-within, :active) .news-card__summary {
+  color: var(--mnl-white);
+}
+
+@media (max-width: 48rem) {
+  .meck-news-listing .news-card--list {
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .meck-news-listing .news-card--list .news-card__image {
+    display: none;
+  }
+
+  .meck-news-listing .news-card--list .news-card__body,
+  .meck-news-listing .news-card--list.news-card--has-image .news-card__body {
+    padding: 1.25rem;
+  }
+
+  .meck-news-listing .news-card--list .news-card__title {
+    font-size: 1.25rem;
+  }
+}
+
 @media (max-width: 64rem) {
   .meck-news-listing .news-list--cols-3,
   .meck-news-listing .news-list--cols-4 {

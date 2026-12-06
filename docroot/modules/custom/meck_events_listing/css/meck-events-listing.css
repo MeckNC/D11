@@ -155,6 +155,15 @@
   background: var(--card-tint);
 }
 
+/* 1.4.0 (Figma Events 32:7193): the hover and focus tint is a light shade
+   of the card's own band colour (teal, orange or purple). */
+@supports (background: color-mix(in srgb, red 10%, white)) {
+  .meck-events-listing .event-card {
+    /* 8%: the band colour text stays 4.5:1 or better on the tint. */
+    --card-tint: color-mix(in srgb, var(--card-accent) 8%, var(--mel-white));
+  }
+}
+
 .meck-events-listing .event-card__image {
   flex: 0 0 auto;
   height: 9.9375rem; /* 159px, the Datum card image height */
@@ -203,7 +212,8 @@
   width: 100%;
   height: 1px;
   margin: 0.85rem 0 1rem;
-  background: var(--meck-county-2027-county-blue-light-6, #A9B2C9);
+  /* 1.4.0: the band colour, as in Figma Events (32:7193). */
+  background: var(--card-accent);
 }
 
 .meck-events-listing .event-card__meta {
@@ -587,7 +597,8 @@
 }
 
 .meck-events-listing .event-card--hybrid {
-  --card-accent: var(--meck-county-2027-county-dark-blue, #213F7D);
+  /* 1.4.0: Light Orange darker 2 (#B25231): white band text 5.1:1. */
+  --card-accent: var(--meck-county-2027-light-orange-dark-2, #B25231);
 }
 
 /* News and Events tabs: show 6 events (3 columns x 2 rows). */

@@ -71,6 +71,12 @@ props:
       - string
       - 'null'
       title: Columns
+    search:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Search row
     icons:
       type:
       - array

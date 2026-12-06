@@ -14,6 +14,8 @@
  * - cards: card data. pager: pager render array. link: url, text, target,
  *   rel, suffix (or NULL). grid: whether the Grid view is offered.
  * - columns: card-grid columns on wide screens (2, 3 or 4).
+ * - search: the search row data (meck_listings_date ListingSearch) or NULL
+ *   (1.4.0, Figma Events 32:7193: keywords, Search and Sort by in one row).
  * - icons: decorative icon markup.
  */
 #}
@@ -21,6 +23,10 @@
 <section class="meck-events-listing" id="{{ id }}" data-meck-events-listing="{{ id }}" data-view="list"{% if title %} aria-labelledby="{{ title_id }}"{% else %} aria-label="{{ 'Events'|t }}"{% endif %}>
   {% if title %}
     <h{{ title_level }} class="meck-events-listing__title" id="{{ title_id }}">{{ title }}</h{{ title_level }}>
+  {% endif %}
+
+  {% if search %}
+    {{ include('@meck_listings_date/meck-listing-search.html.twig', {id: id, search: search, icons: icons}, with_context = false) }}
   {% endif %}
 
   {% if grid %}
@@ -46,11 +52,13 @@
   {% endif %}
 
   <div class="meck-events-listing__list" data-mel-list>
+    {% if cards %}
     <ul class="event-list event-list--cols-{{ columns }}">
       {% for card in cards %}
         <li>{{ include('meck_events_listing:meck_event_card', {card: card, level: card_level, icons: icons}, with_context = false) }}</li>
       {% endfor %}
     </ul>
+    {% endif %}
     {% if pager %}
       {{ pager }}
     {% endif %}
