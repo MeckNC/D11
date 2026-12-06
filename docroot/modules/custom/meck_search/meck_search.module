@@ -86,3 +86,58 @@ function _delete_orphan_index_from_solr($entity_id, $entity_type_id, $language_c
 function meck_search_cron() {
   \Drupal\meck_search\SiteScope::ensureSiteHash();
 }
+
+/**
+ * Implements hook_views_post_execute().
+ *
+ * Site search (1.7.0): the same page indexed by more than one site (shared
+ * pages such as Tax Payments and Resources) showed up to three times in a
+ * row. Keeps the first of rows with the same title and path.
+ */
+function meck_search_views_post_execute(\Drupal\views\ViewExecutable $view): void {
+  if ($view->id() !== 'search' || count($view->result) < 2) {
+    return;
+  }
+  $seen = [];
+  $removed = 0;
+  foreach ($view->result as $i => $row) {
+    $item = $row->_item ?? NULL;
+    $title = $path = '';
+    if (is_object($item) && method_exists($item, 'getField')) {
+      foreach (['title' => 'title', 'url' => 'url'] as $var => $field_id) {
+        $field = $item->getField($field_id, FALSE);
+        $value = $field ? $field->getValues() : [];
+        $value = $value ? reset($value) : '';
+        if (is_object($value) && method_exists($value, 'getText')) {
+          $value = $value->getText();
+        }
+        $$var = is_scalar($value) || (is_object($value) && method_exists($value, '__toString')) ? (string) $value : '';
+      }
+    }
+    $title = mb_strtolower(trim(preg_replace('/\s+/u', ' ', strip_tags($title)) ?? ''));
+    $path = rtrim((string) parse_url($path, PHP_URL_PATH), '/');
+    if ($title === '') {
+      continue;
+    }
+    $key = $title . '|' . $path;
+    if (isset($seen[$key])) {
+      unset($view->result[$i]);
+      $removed++;
+      continue;
+    }
+    $seen[$key] = TRUE;
+  }
+  if ($removed) {
+    $view->result = array_values($view->result);
+    foreach ($view->result as $i => $row) {
+      $row->index = $i;
+    }
+    if (isset($view->total_rows)) {
+      $view->total_rows = max(count($view->result), (int) $view->total_rows - $removed);
+    }
+    if (isset($view->pager) && method_exists($view->pager, 'getTotalItems') && method_exists($view->pager, 'updatePageInfo')) {
+      $view->pager->total_items = max(0, (int) $view->pager->getTotalItems() - $removed);
+      $view->pager->updatePageInfo();
+    }
+  }
+}

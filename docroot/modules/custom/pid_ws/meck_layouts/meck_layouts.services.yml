@@ -48,6 +48,11 @@ services:
     arguments: ['@meck_layouts.spacing', '@plugin.manager.core.layout', '@plugin.manager.block', '@meck_colors.palette', '@entity_type.manager']
   Drupal\meck_layouts\Hook\LayoutBuilderHooks:
     arguments: ['@meck_layouts.spacing', '@meck_layouts.spacing_note', '@plugin.manager.core.layout']
+  meck_layouts.page_title_fallback:
+    class: Drupal\meck_layouts\EventSubscriber\PageTitleFallbackSubscriber
+    arguments: ['@current_route_match', '@title_resolver', '@router.admin_context']
+    tags:
+      - { name: event_subscriber }
   meck_layouts.block_style_subscriber:
     class: Drupal\meck_layouts\EventSubscriber\BlockStyleSubscriber
     tags:

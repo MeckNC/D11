@@ -7,6 +7,10 @@
   <div class="layout-content">
     {{ page.content.pagetitle }}
     {{ page.content.exposedformsearchpage_2 }}
+    {# 1.0.84: the search box when no exposed-form block is placed. #}
+    {% if meck_search_form %}
+      <div class="meckco-search-form">{{ meck_search_form }}</div>
+    {% endif %}
 
     {% set facets %}
       {{ page.content.contenttype }}

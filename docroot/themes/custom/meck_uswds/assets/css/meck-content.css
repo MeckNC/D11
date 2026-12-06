@@ -1570,3 +1570,26 @@ svg.ext.ext path {
 [data-meck-dam-documents] .usa-form {
   max-width: none;
 }
+
+/* 1.0.84: site search results. The page title (meck_layouts fallback H1)
+   and the search box sit in the same gutter as other pages, and a short or
+   empty results page keeps the footer at the bottom of the window. */
+.meckco-search-main {
+  min-height: 60vh;
+}
+
+.meckco-search-main > .meck-page-title,
+.meckco-search-main .meckco-search-form {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+@media (width < 1024px) {
+  .meckco-search-main > .meck-page-title,
+  .meckco-search-main .meckco-search-form {
+    padding-inline: 1rem;
+  }
+}

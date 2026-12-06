@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.0 – Dec. 5, 2026
+
+- Site search ranks Title matches 8 times and Summary matches 3 times as high as body text
+  (update 10106; query-time boosts, nothing reindexed). "property tax" put niche pages first.
+- Duplicate results (the same page indexed by more than one site) show once.
+- Clearer no-results text.
+
 ## 1.6.0 – Dec. 5, 2026
 
 - **Department sites get only their County News stories and Calendar events.** On a site
