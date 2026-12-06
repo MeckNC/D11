@@ -43,7 +43,10 @@ final class OfficeLocationConfigTest extends KernelTestBase {
    */
   public function testDefaultsWithoutSavedOffices(): void {
     $block = $this->container->get('plugin.manager.block')->createInstance('meck_office_location', []);
-    $this->assertSame('Business Office 1', $block->getConfiguration()['locations'][0]['label']);
+    $locations = $block->getConfiguration()['locations'];
+    $this->assertSame('Charlotte-Mecklenburg Government Center', $locations[0]['label']);
+    $this->assertSame('Human Resources', $locations[1]['label']);
+    $this->assertSame('700 E. Fourth St., Suite 220', $locations[1]['address2'], '#361: two different offices.');
   }
 
 }

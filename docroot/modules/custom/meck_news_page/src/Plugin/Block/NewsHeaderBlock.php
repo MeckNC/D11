@@ -73,8 +73,13 @@ final class NewsHeaderBlock extends BlockBase {
    *   The date, or NULL when the story has none.
    */
   public static function date(NodeInterface $node): ?array {
+    // 1.4.4: no Published date, no date shown (an evergreen page such as
+    // Inclement Weather should not show when it was first written).
     $value = $node->hasField('field_published_date') ? (string) ($node->get('field_published_date')->value ?? '') : '';
-    $timestamp = $value !== '' ? strtotime($value . (str_contains($value, 'T') ? '' : 'T12:00:00')) : $node->getCreatedTime();
+    if ($value === '') {
+      return NULL;
+    }
+    $timestamp = strtotime($value . (str_contains($value, 'T') ? '' : 'T12:00:00'));
     if (!$timestamp) {
       return NULL;
     }
