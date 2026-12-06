@@ -8,7 +8,8 @@
  * own node. The page's Hide page title option hides it (title band).
  *
  * Variables:
- * - meck_node_title: {title, summary, actions} or empty. actions: up to two
+ * - meck_node_title: {title, summary, actions, breadcrumb} or empty.
+ *   breadcrumb (1.0.93): shown above the H1, inside the title band. actions: up to two
  *   Meck Buttons (primary, secondary) shown on the right of the title.
  */
 #}
@@ -16,6 +17,9 @@
   {{ title_prefix }}
   {% if meck_node_title %}
     <header class="meck-node-title{{ meck_node_title.actions ? ' meck-node-title--actions' }}">
+      {% if meck_node_title.breadcrumb %}
+        <div class="meck-node-title__breadcrumb">{{ meck_node_title.breadcrumb }}</div>
+      {% endif %}
       <h1{{ title_attributes.addClass('meck-page-title') }}>{{ meck_node_title.title }}</h1>
       {% if meck_node_title.summary %}
         <p class="meck-node-title__summary">{{ meck_node_title.summary }}</p>
