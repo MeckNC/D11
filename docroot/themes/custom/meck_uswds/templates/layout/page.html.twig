@@ -62,15 +62,14 @@
 
           {% if deptMenuExists %}
             <div class="meck-navbar__dept meck-header__title" data-meck-dept-slot="desktop">
-              {% set dept_nav = page.header_dept_nav|render %}
-              {% if dept_nav|trim is not empty %}
-                {{ dept_nav }}
-              {% else %}
-                <p class="meck-dept__id meck-dept__id--static">
-                  {% if is_department ?? true %}<span class="meck-dept__eyebrow">{{ 'Department'|t }}</span>{% endif %}
-                  <span class="meck-dept__name">{{ dept_name|default(site_name) }}</span>
-                </p>
-              {% endif %}
+              {# 1.0.87 (#373): the department menu block can render late and
+                 empty (Calendar), so the site name is always printed and CSS
+                 hides it when the slot holds the menu's links. #}
+              {{ page.header_dept_nav }}
+              <p class="meck-dept__id meck-dept__id--static">
+                {% if is_department ?? true %}<span class="meck-dept__eyebrow">{{ 'Department'|t }}</span>{% endif %}
+                <span class="meck-dept__name">{{ dept_name|default(site_name) }}</span>
+              </p>
             </div>
           {% endif %}
         </div>

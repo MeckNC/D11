@@ -1657,3 +1657,9 @@ div.reciteme-button:not([data-meck-recite]) {
     flex: 0 0 auto;
   }
 }
+
+/* 1.0.87 (#373): the static site name shows only when the department menu
+   rendered no links. */
+.meck-navbar__dept:has(a) .meck-dept__id--static {
+  display: none;
+}
