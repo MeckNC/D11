@@ -124,7 +124,8 @@ Kept in two places with the same text: the D11 Claude project
       patch was dropped. `composer audit` is clean. Run it again just before cutover.
 - [x] **Layout Builder Plus stays as it is** (Mike, Dec. 5): `lb_plus`, `navigation_plus` and
       `tempstore_plus` are marked abandoned (the author points to `drupal/daedalus`), but they
-      are not vulnerable. Don't update, replace or remove them unless Mike decides to.
+      are not vulnerable. Don't update, replace or remove them unless Mike decides to. **No
+      Daedalus until it has a full stable release** (not alpha, beta or RC); then Mike decides.
       (`doctrine/common`, a library, is also marked abandoned; nothing to do.)
 - [x] Contrib updates (PR #302, Dec. 5): Allowed Formats 3.0.2 and Section Library 2.0.3
       (security), plus Acquia DAM, Devel, Layout Builder Restrictions, Memcache, Metatag,
