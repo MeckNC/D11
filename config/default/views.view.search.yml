@@ -311,7 +311,7 @@ display:
           empty: true
           tokenize: 0
           content:
-            value: 'Sorry, no content found. Please try to search with different keywords.'
+            value: 'No pages matched your search. Check the spelling, or try fewer or more general words.'
             format: filtered_html
       sorts:
         search_api_relevance:

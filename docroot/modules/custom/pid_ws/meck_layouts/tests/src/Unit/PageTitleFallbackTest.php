@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\Tests\meck_layouts\Unit;
+
+use Drupal\meck_layouts\EventSubscriber\PageTitleFallbackSubscriber;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * A node page with no H1 gets one; a page with an H1 never gets a second.
+ */
+#[Group('meck_layouts')]
+final class PageTitleFallbackTest extends TestCase {
+
+  private const PAGE = '<main role="main" class="meck-main"><a id="main-content" tabindex="-1"></a><div class="layout-content">%s</div></main>';
+
+  public function testAddsTitleWhenNone(): void {
+    $html = sprintf(self::PAGE, '<h2>Severe Weather Safety</h2>');
+    $out = PageTitleFallbackSubscriber::addTitle($html, 'Weather & Emergencies');
+    $this->assertSame(1, preg_match_all('/<h1[\s>]/', $out));
+    $this->assertStringContainsString('<a id="main-content" tabindex="-1"></a>' . "\n    " . '<h1 class="meck-page-title">Weather &amp; Emergencies</h1>', $out, 'Escaped, first in main.');
+  }
+
+  public function testLeavesPagesThatHaveAnH1(): void {
+    foreach (['<h1 class="hero">Home</h1>', '<H1>Upper</H1>', '<h1>X</h1><h1>Y</h1>'] as $inner) {
+      $html = sprintf(self::PAGE, $inner);
+      $this->assertSame($html, PageTitleFallbackSubscriber::addTitle($html, 'Title'), $inner);
+    }
+    // h1-like tags that aren't headings don't count.
+    $html = sprintf(self::PAGE, '<h10>x</h10><header>y</header>');
+    $this->assertStringContainsString('<h1 class="meck-page-title">Title</h1>', PageTitleFallbackSubscriber::addTitle($html, 'Title'));
+  }
+
+  public function testLeavesOtherPages(): void {
+    $this->assertSame('<p>No main</p>', PageTitleFallbackSubscriber::addTitle('<p>No main</p>', 'Title'), 'No skip-link target.');
+    $html = sprintf(self::PAGE, '<span data-big-pipe-placeholder-id="x"></span>');
+    $this->assertSame($html, PageTitleFallbackSubscriber::addTitle($html, 'Title'), 'BigPipe still sending parts.');
+    $html = sprintf(self::PAGE, '');
+    $this->assertSame($html, PageTitleFallbackSubscriber::addTitle($html, '  '), 'No title.');
+  }
+
+}

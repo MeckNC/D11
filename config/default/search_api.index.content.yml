@@ -444,6 +444,7 @@ field_settings:
     datasource_id: 'entity:node'
     property_path: field_summary
     type: text
+    boost: 3.0
     dependencies:
       config:
         - field.storage.node.field_summary
@@ -632,6 +633,7 @@ field_settings:
     datasource_id: 'entity:node'
     property_path: title
     type: text
+    boost: 8.0
     dependencies:
       module:
         - node

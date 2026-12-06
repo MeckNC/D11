@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.35 – Dec. 5, 2026
+
+- A public page with no H1 gets its title as the H1 at the top of main (PageTitleFallbackSubscriber).
+  The H1 audit found 1,179 news stories and 145 facility pages whose own layouts had no
+  page-title block, plus the site search page. The finished page is checked, so a page that
+  already has an H1 (from any component) is never given a second one. Admin and Layout Builder
+  screens are skipped.
+
 ## 2.0.33
 
 - Move section up/down, drag (grabber) and other Layout Builder actions work again on pages with unsaved layout changes. Tempstore Plus's entity converter compared the draft with toArray(), whose Metatag [node:url] token went through Navigation Plus's URL processor back into the same converter, looping until the request timed out (502 after two minutes). A re-entrancy guard (GuardedEntityConverter) stops the loop.

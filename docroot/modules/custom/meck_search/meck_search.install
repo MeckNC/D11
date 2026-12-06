@@ -215,3 +215,52 @@ function meck_search_update_10105(): string {
   }
   return $changed ? "Facilities listing: Meck Facility added ($changed display)." : 'Facilities listing already shows Meck Facility.';
 }
+
+/**
+ * Site search: rank title and summary matches higher; clearer no-results text.
+ *
+ * Usability test, Dec. 5, 2026: "property tax" put niche pages ahead of Pay
+ * Taxes, and a typo ranked better than the right spelling, because every
+ * fulltext field counted the same. Title matches now count 8 times as much
+ * and Summary matches 3 times. Boosts are applied when searching, so
+ * nothing is reindexed.
+ */
+function meck_search_update_10106(): string {
+  $out = [];
+  $index = \Drupal::entityTypeManager()->getStorage('search_api_index')->load('content');
+  if ($index) {
+    $boosts = ['title' => 8.0, 'field_summary' => 3.0];
+    $changed = [];
+    foreach ($boosts as $field_id => $boost) {
+      $field = $index->getField($field_id);
+      if ($field && (float) $field->getBoost() !== $boost) {
+        $field->setBoost($boost);
+        $changed[] = "$field_id ^$boost";
+      }
+    }
+    if ($changed) {
+      $index->save();
+    }
+    $out[] = $changed ? 'Search boosts: ' . implode(', ', $changed) . '.' : 'Search boosts already set.';
+  }
+  $view = \Drupal::entityTypeManager()->getStorage('view')->load('search');
+  if ($view) {
+    $displays = $view->get('display');
+    $text = 'No pages matched your search. Check the spelling, or try fewer or more general words.';
+    $n = 0;
+    foreach ($displays as $id => $display) {
+      foreach ($display['display_options']['empty'] ?? [] as $key => $area) {
+        if (isset($area['content']['value']) && str_starts_with((string) $area['content']['value'], 'Sorry, no content found')) {
+          $displays[$id]['display_options']['empty'][$key]['content']['value'] = $text;
+          $n++;
+        }
+      }
+    }
+    if ($n) {
+      $view->set('display', $displays);
+      $view->save();
+    }
+    $out[] = $n ? 'No-results text updated.' : 'No-results text already updated.';
+  }
+  return implode(' ', $out) ?: 'No search index or view on this site.';
+}

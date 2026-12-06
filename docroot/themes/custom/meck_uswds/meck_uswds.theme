@@ -46,6 +46,40 @@ function meck_uswds_preprocess_page(&$variables) {
 
   // 1.0.10: webform pages print the form or page title as the h1.
   _meck_uswds_preprocess_page_webform_title($variables);
+
+  // 1.0.84: the search box on the site search results page.
+  _meck_uswds_preprocess_page_search_form($variables);
+}
+
+/**
+ * The search box on the results page when no exposed-form block is placed.
+ *
+ * Usability test, Dec. 5, 2026: /search showed results with no search box,
+ * because the exposed-form block only exists in the fresh-install config.
+ * page--search.html.twig prints meck_search_form when that block is absent.
+ */
+function _meck_uswds_preprocess_page_search_form(array &$variables): void {
+  $variables['#cache']['contexts'][] = 'route';
+  $route_name = (string) \Drupal::routeMatch()->getRouteName();
+  if (!str_starts_with($route_name, 'view.search.')) {
+    return;
+  }
+  foreach ($variables['page']['content'] ?? [] as $key => $element) {
+    if (is_string($key) && str_starts_with($key, 'exposedformsearch')) {
+      return;
+    }
+  }
+  $display_id = (string) \Drupal::routeMatch()->getParameter('display_id');
+  $view = \Drupal\views\Views::getView('search');
+  if (!$view || !$display_id || !$view->setDisplay($display_id)) {
+    return;
+  }
+  $view->initHandlers();
+  $form = $view->display_handler->viewExposedFormBlocks();
+  if (is_array($form) && $form) {
+    $variables['meck_search_form'] = $form;
+    $variables['#cache']['contexts'][] = 'url.query_args';
+  }
 }
 
 /**
