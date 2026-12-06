@@ -65,22 +65,43 @@ function meck_uswds_preprocess_page(&$variables) {
 function _meck_uswds_preprocess_page_breadcrumb(array &$variables): void {
   $variables['#cache']['contexts'][] = 'url.path';
   $variables['#cache']['contexts'][] = 'url.path.is_front';
-  if (!empty($variables['page']['breadcrumb']) || \Drupal::service('path.matcher')->isFrontPage()) {
+  // 1.0.93 (Mike, Dec. 6, 2026): on pages with the title band the breadcrumb
+  // sits inside the band, above the H1 (node--meck-title.html.twig).
+  $node = \Drupal::routeMatch()->getParameter('node');
+  if (\Drupal::routeMatch()->getRouteName() === 'entity.node.canonical' && $node instanceof \Drupal\node\NodeInterface && _meck_uswds_has_node_title($node)) {
+    unset($variables['page']['breadcrumb']);
     return;
+  }
+  if (!empty($variables['page']['breadcrumb'])) {
+    return;
+  }
+  if ($build = _meck_uswds_breadcrumb_build()) {
+    $variables['page']['breadcrumb'] = $build;
+  }
+}
+
+/**
+ * The breadcrumb for the current page, current page last, or NULL.
+ *
+ * None on the front page, admin and Layout Builder routes, user pages,
+ * 403/404 and County News stories (meck_news_page prints its own).
+ */
+function _meck_uswds_breadcrumb_build(): ?array {
+  if (\Drupal::service('path.matcher')->isFrontPage()) {
+    return NULL;
   }
   $route_match = \Drupal::routeMatch();
   $route = $route_match->getRouteObject();
   $name = (string) $route_match->getRouteName();
   if (!$route || \Drupal::service('router.admin_context')->isAdminRoute($route) || str_starts_with($name, 'layout_builder.') || str_starts_with($name, 'user.') || $name === 'system.404' || $name === 'system.403') {
-    return;
+    return NULL;
   }
   $node = $route_match->getParameter('node');
   if ($name === 'entity.node.canonical' && $node instanceof \Drupal\node\NodeInterface && $node->bundle() === 'meck_news') {
-    return;
+    return NULL;
   }
   $breadcrumb = \Drupal::service('breadcrumb')->build($route_match);
   $build = $breadcrumb->toRenderable();
-  // The current page, last and not a link.
   if ($node instanceof \Drupal\node\NodeInterface && $name === 'entity.node.canonical') {
     $current = (string) $node->label();
   }
@@ -90,10 +111,12 @@ function _meck_uswds_preprocess_page_breadcrumb(array &$variables): void {
     $current = trim(strip_tags($current));
   }
   $build['#meck_current'] = $current;
+  $build['#cache']['contexts'][] = 'url.path';
+  $build['#cache']['contexts'][] = 'url.path.is_front';
   if (empty($build['#links']) && $current === '') {
-    return;
+    return NULL;
   }
-  $variables['page']['breadcrumb'] = $build;
+  return $build;
 }
 
 /**
@@ -475,6 +498,13 @@ function meck_uswds_preprocess_node(&$variables) {
         unset($variables['content']['field_summary']);
       }
     }
+  }
+  // 1.0.93: the breadcrumb goes in the title band, above the H1, when this
+  // node is the page's own node.
+  $route_node = \Drupal::routeMatch()->getParameter('node');
+  if ($route_node instanceof \Drupal\node\NodeInterface && (int) $route_node->id() === (int) $node->id() && ($crumbs = _meck_uswds_breadcrumb_build())) {
+    $title['breadcrumb'] = $crumbs;
+    $cacheability->addCacheContexts(['url.path', 'route']);
   }
   $actions = _meck_uswds_title_buttons($node, $cacheability);
   if ($actions) {
