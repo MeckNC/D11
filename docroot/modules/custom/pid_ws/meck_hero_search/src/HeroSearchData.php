@@ -112,6 +112,8 @@ final class HeroSearchData {
       'card_body' => '',
       'card_button_text' => '',
       'card_button_link' => '',
+      // 1.9.0: FALSE for the department home hero (no search box or pills).
+      'show_search' => TRUE,
     ] + HeroColors::DEFAULTS + HeroColors::PHOTO_DEFAULTS;
   }
 
