@@ -85,6 +85,10 @@ final class ListingSearch {
         $search->sort($field, strtoupper($order) === 'ASC' ? 'ASC' : 'DESC');
       }
     }
+    // The Search API Views results cache keys on this string, taken when the
+    // view was built: refresh it, or a cached unfiltered (or differently
+    // sorted) result would be served for these keywords.
+    $view->build_info['query'] = (string) $search;
   }
 
   /**
