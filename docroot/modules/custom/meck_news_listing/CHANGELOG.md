@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.2 – Dec. 5, 2026
+
+- Card titles are never more than one heading level below a shown title (an H2 title with the
+  default H4 cards now gives H3 cards, still styled as H4).
+
 ## 1.4.1 – Dec. 5, 2026
 
 - Stories indexed by another site are no longer loaded for card images (Search API logged an

@@ -583,7 +583,7 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
       'sort' => $sort,
       'options' => $options,
       'label' => $this->t('Search events'),
-      'placeholder' => $this->t('Search by title, location name or keyword'),
+      'placeholder' => $this->t('Title, place or keyword'),
       'range' => $range,
     ];
   }

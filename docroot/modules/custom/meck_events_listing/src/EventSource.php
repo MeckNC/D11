@@ -58,6 +58,13 @@ class EventSource {
   public const VIEW = 'event_listing';
 
   /**
+   * Index fields read for events another site indexed (1.4.2). The view's
+   * display does not list Attendance, so the server did not return it and
+   * every such card had an empty band.
+   */
+  public const RETRIEVED = ['field_event_attendance', 'field_event_address'];
+
+  /**
    * Sort by choices (search row): key => [label, index field => order].
    *
    * Relevance applies only with keywords; without them it is Soonest first.
@@ -109,6 +116,8 @@ class EventSource {
     }
     $view->setItemsPerPage(max(1, $items));
     try {
+      // 1.4.2: the Attendance band for events another site indexed.
+      ListingSearch::retrieve($view, self::RETRIEVED);
       // 1.4.0: the search row's keywords and Sort by.
       if ($keys !== '' || isset(self::SORTS[$sort])) {
         ListingSearch::apply($view, $keys, self::SORTS[$sort][1] ?? self::SORTS['relevance'][1]);
@@ -147,6 +156,7 @@ class EventSource {
     $view->setItemsPerPage(max(1, $max));
     $view->setOffset(0);
     try {
+      ListingSearch::retrieve($view, self::RETRIEVED);
       // 1.4.0: the Grid view shows the same keyword matches as the list.
       if ($keys !== '') {
         ListingSearch::apply($view, $keys, []);
