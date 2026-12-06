@@ -88,9 +88,8 @@ class NewsPageKernelTest extends KernelTestBase {
     $this->assertStringContainsString('>Sign Up</a>', $html);
     $this->assertStringContainsString('href="tel:3-1-1"', $html, 'Short numbers work (tel:311).');
     $this->assertSame(2, substr_count($html, 'meck-news-header__button'), 'A button without a label is skipped.');
-    $this->assertStringContainsString('aria-expanded="false"', $html);
-    $this->assertStringContainsString('>Share', $html);
-    $this->assertStringContainsString('(opens in a new tab)', $html);
+    // Share uses the Meck Event page dialog when that module is here.
+    $this->assertStringNotContainsString('meck-event-share__open', $html, 'No Meck Event page: no Share dialog.');
 
     $story = $manager->createInstance('meck_news_story');
     $story->setContextValue('entity', $node);
@@ -125,6 +124,30 @@ class NewsPageKernelTest extends KernelTestBase {
     // Safe to run again.
     FieldSetup::defaultLayout();
     $this->assertCount(2, \Drupal::entityTypeManager()->getStorage('entity_view_display')->loadUnchanged('node.meck_news.default')->getSections());
+  }
+
+  /**
+   * 1.4.1: Share opens the same dialog as events (Meck Event page).
+   */
+  public function testShareDialog(): void {
+    $this->installEntitySchema('user');
+    $this->installEntitySchema('node');
+    $this->installEntitySchema('taxonomy_term');
+    $this->installConfig(['node', 'filter']);
+    NodeType::create(['type' => 'meck_news', 'name' => 'Meck News'])->save();
+    \Drupal::service('module_installer')->install(['meck_news_page', 'meck_event_page']);
+    $node = Node::create(['type' => 'meck_news', 'title' => 'Story']);
+    $node->save();
+    $header = \Drupal::service('plugin.manager.block')->createInstance('meck_news_header');
+    $header->setContextValue('entity', $node);
+    $html = (string) \Drupal::service('renderer')->renderInIsolation($header->build());
+    $id = 'meck-news-share-' . $node->id();
+    $this->assertStringContainsString('meck-event-share__open', $html);
+    $this->assertStringContainsString('aria-controls="' . $id . '"', $html);
+    $this->assertStringContainsString('<dialog id="' . $id . '"', $html);
+    $this->assertStringContainsString('>Share this story</h2>', $html);
+    $this->assertStringContainsString('(opens in a new tab)', $html);
+    $this->assertSame(1, preg_match_all('/<h1[\s>]/', $html));
   }
 
 }

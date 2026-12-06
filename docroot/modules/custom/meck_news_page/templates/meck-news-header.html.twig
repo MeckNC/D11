@@ -8,7 +8,8 @@
  * - title: the story title.
  * - date: iso, text (or NULL).
  * - buttons: label, url (Drupal Url).
- * - share_url: the story's absolute address.
+ * - share_id: the Share dialog's id.
+ * - share_dialog: the Meck Share dialog (meck_event_share), or NULL.
  */
 #}
 <div class="meck-news-header">
@@ -23,19 +24,12 @@
       {% for button in buttons %}
         <a class="meck-button meck-button--blue meck-button--small meck-news-header__button" href="{{ button.url }}">{{ button.label }}</a>
       {% endfor %}
-      <div class="meck-share" data-meck-share data-url="{{ share_url }}" data-title="{{ title }}">
-        <button type="button" class="meck-button meck-button--solid meck-button--blue meck-button--small meck-share__toggle" aria-expanded="false" aria-controls="meck-share-menu" data-meck-share-toggle>
+      {% if share_dialog %}
+        <button type="button" class="meck-button meck-button--solid meck-button--blue meck-button--small meck-event-share__open meck-news-header__share" aria-haspopup="dialog" aria-controls="{{ share_id }}" aria-expanded="false">
           <svg class="meck-share__icon" aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>{{ 'Share'|t }}
         </button>
-        <ul class="meck-share__menu" id="meck-share-menu" hidden>
-          <li><a href="https://www.facebook.com/sharer/sharer.php?u={{ share_url|url_encode }}" target="_blank" rel="noopener">{{ 'Facebook'|t }}<span class="visually-hidden"> {{ '(opens in a new tab)'|t }}</span></a></li>
-          <li><a href="https://x.com/intent/post?url={{ share_url|url_encode }}&amp;text={{ title|url_encode }}" target="_blank" rel="noopener">{{ 'X'|t }}<span class="visually-hidden"> {{ '(opens in a new tab)'|t }}</span></a></li>
-          <li><a href="https://www.linkedin.com/sharing/share-offsite/?url={{ share_url|url_encode }}" target="_blank" rel="noopener">{{ 'LinkedIn'|t }}<span class="visually-hidden"> {{ '(opens in a new tab)'|t }}</span></a></li>
-          <li><a href="mailto:?subject={{ title|url_encode }}&amp;body={{ share_url|url_encode }}">{{ 'Email'|t }}</a></li>
-          <li><button type="button" data-meck-share-copy>{{ 'Copy link'|t }}</button></li>
-        </ul>
-        <span class="visually-hidden" role="status" data-meck-share-status></span>
-      </div>
+      {% endif %}
     </div>
   </div>
+  {{ share_dialog }}
 </div>

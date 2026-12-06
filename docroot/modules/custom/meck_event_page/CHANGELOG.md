@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2 – Dec. 6, 2026
+
+- The Share dialog is its own template and theme hook (`meck_event_share`), so the news title
+  band uses the same dialog.
+
 ## 1.1.1 – Dec. 6, 2026
 
 - Share dialog: the social links that open a new tab say so to screen readers (#365).

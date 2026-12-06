@@ -42,52 +42,10 @@
   margin: 0;
 }
 
-.meck-share {
-  position: relative;
-}
-
-.meck-share__toggle {
+.meck-news-header__share {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-}
-
-.meck-share__menu {
-  position: absolute;
-  z-index: 20;
-  top: calc(100% + 0.375rem);
-  right: 0;
-  min-width: 11rem;
-  margin: 0;
-  padding: 0.375rem 0;
-  border: 1px solid var(--meck-county-2027-county-blue-light-4, #A9B2C9);
-  border-radius: 6px;
-  background: #fff;
-  list-style: none;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
-}
-
-.meck-share__menu a,
-.meck-share__menu button {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  padding: 0.5rem 1rem;
-  border: 0;
-  background: none;
-  color: var(--meck-county-2027-county-dark-blue, #213F7D);
-  font: inherit;
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.meck-share__menu a:hover,
-.meck-share__menu a:focus-visible,
-.meck-share__menu button:hover,
-.meck-share__menu button:focus-visible {
-  background: var(--meck-county-2027-periwinkle-light-6, #EAEEF7);
-  text-decoration: underline;
 }
 
 .meck-news-story {
@@ -175,10 +133,5 @@
 
   .meck-news-story--has-image .meck-news-story__columns {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .meck-share__menu {
-    right: auto;
-    left: 0;
   }
 }
