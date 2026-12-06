@@ -116,6 +116,7 @@ final class HeroSearchRenderer {
       'wave' => $photo && $data['wave'],
       'heading' => $data['heading'],
       'show_search' => (bool) $data['show_search'],
+      'buttons' => static::buttons($data),
       'heading_level' => 'h' . $data['heading_level'],
       'intro' => $data['intro'],
       'style' => static::style($colors, $photo ? $data : NULL),
@@ -131,6 +132,25 @@ final class HeroSearchRenderer {
       'pills' => $pills,
       'card' => static::card($data, $cacheability),
     ];
+  }
+
+  /**
+   * The department hero's buttons (1.10.0): first solid orange, second white.
+   *
+   * @return array<int, array{text: string, href: string, attributes: array, suffix: string, class: string}>
+   */
+  public static function buttons(array $data): array {
+    $out = [];
+    foreach ([1 => 'meck-button--solid meck-button--orange', 2 => 'meck-button--white meck-button--orange'] as $i => $class) {
+      $text = trim((string) ($data["button{$i}_text"] ?? ''));
+      $href = LinkField::safe((string) ($data["button{$i}_link"] ?? ''));
+      if ($text === '' || $href === NULL) {
+        continue;
+      }
+      $link = LinkField::attributes($href);
+      $out[] = ['text' => $text, 'href' => static::href($href), 'attributes' => $link['attributes'], 'suffix' => $link['suffix'], 'class' => $class];
+    }
+    return $out;
   }
 
   /**

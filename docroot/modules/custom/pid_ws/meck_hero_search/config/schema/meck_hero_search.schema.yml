@@ -55,6 +55,10 @@ block.settings.meck_hero_search:
         card_body: { type: text, label: 'Card text' }
         card_button_text: { type: label, label: 'Card button text' }
         card_button_link: { type: string, label: 'Card button link' }
+        button1_text: { type: label, label: 'Button 1 text' }
+        button1_link: { type: string, label: 'Button 1 link' }
+        button2_text: { type: label, label: 'Button 2 text' }
+        button2_link: { type: string, label: 'Button 2 link' }
         show_search: { type: boolean, label: 'Show the search box (FALSE for the department home hero)' }
         card_button_color: { type: string, label: 'Card button color (palette ref)' }
 

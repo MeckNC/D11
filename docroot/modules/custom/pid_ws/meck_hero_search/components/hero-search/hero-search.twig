@@ -44,6 +44,13 @@
       {% if intro %}
         <p class="meck-hero-search__intro">{{ intro }}</p>
       {% endif %}
+      {% if buttons %}
+        <div class="meck-hero-search__buttons">
+          {% for button in buttons %}
+            <a class="meck-button {{ button.class }} meck-hero-search__cta" href="{{ button.href }}"{% for k, v in button.attributes %} {{ k }}="{{ v }}"{% endfor %}>{{ button.text }}{% if button.suffix %}<span class="visually-hidden"> {{ button.suffix }}</span>{% endif %}</a>
+          {% endfor %}
+        </div>
+      {% endif %}
       {% if searching %}
       <form class="meck-hero-search__form" role="search" action="{{ search.action }}" method="get" accept-charset="UTF-8">
         <label class="meck-hero-search__label" for="{{ id }}-q">{{ search.label }}</label>
