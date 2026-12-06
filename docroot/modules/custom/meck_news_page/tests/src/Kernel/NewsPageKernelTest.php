@@ -150,4 +150,16 @@ class NewsPageKernelTest extends KernelTestBase {
     $this->assertSame(1, preg_match_all('/<h1[\s>]/', $html));
   }
 
+  /**
+   * Embedded players get a title and lose the fixed size (#399).
+   */
+  public function testTitleFrames(): void {
+    $out = \Drupal\meck_news_page\Plugin\Block\NewsStoryBlock::titleFrames('<p>Hi</p><iframe src="https://www.youtube.com/embed/abcdefghijk" width="300" height="150"></iframe><iframe title="Board meeting" src="x"></iframe>', 'Budget & you');
+    $this->assertStringContainsString('title="Video: Budget &amp; you"', $out);
+    $this->assertStringContainsString('title="Board meeting"', $out, 'A title already there is kept.');
+    $this->assertStringNotContainsString('width="300"', $out);
+    $this->assertSame(2, substr_count($out, 'meck-news-story__frame'));
+    $this->assertSame('<p>No video</p>', \Drupal\meck_news_page\Plugin\Block\NewsStoryBlock::titleFrames('<p>No video</p>', 'x'));
+  }
+
 }

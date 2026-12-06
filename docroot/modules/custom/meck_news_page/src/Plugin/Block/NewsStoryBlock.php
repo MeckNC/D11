@@ -54,7 +54,13 @@ final class NewsStoryBlock extends BlockBase {
 
     $body = [];
     if ($node->hasField('field_details') && !$node->get('field_details')->isEmpty()) {
-      $body = $node->get('field_details')->view(['label' => 'hidden']);
+      $item = $node->get('field_details')->first();
+      $body = [
+        '#type' => 'processed_text',
+        '#text' => static::titleFrames((string) $item->value, (string) $node->label()),
+        '#format' => $item->format,
+        '#langcode' => $node->language()->getId(),
+      ];
     }
 
     $image = [];
@@ -101,6 +107,37 @@ final class NewsStoryBlock extends BlockBase {
       }
     }
     return Url::fromRoute('<front>')->toString();
+  }
+
+  /**
+   * Gives each embedded player a title and a full-width 16:9 size (#399).
+   *
+   * Videos pasted into story text had no iframe title and showed at the
+   * browser's 300 by 150 default. A player without a title gets
+   * "Video: <story title>"; width and height attributes are dropped so CSS
+   * sizes it.
+   */
+  public static function titleFrames(string $html, string $story): string {
+    if (stripos($html, '<iframe') === FALSE) {
+      return $html;
+    }
+    $dom = \Drupal\Component\Utility\Html::load($html);
+    $n = 0;
+    foreach ($dom->getElementsByTagName('iframe') as $frame) {
+      $n++;
+      if (trim($frame->getAttribute('title')) === '') {
+        // Plain text: the DOM escapes it once on output.
+        $frame->setAttribute('title', (string) new TranslatableMarkup('Video:') . ' ' . $story . ($n > 1 ? " ($n)" : ''));
+      }
+      $frame->removeAttribute('width');
+      $frame->removeAttribute('height');
+      if (!$frame->hasAttribute('loading')) {
+        $frame->setAttribute('loading', 'lazy');
+      }
+      $class = trim($frame->getAttribute('class') . ' meck-news-story__frame');
+      $frame->setAttribute('class', $class);
+    }
+    return \Drupal\Component\Utility\Html::serialize($dom);
   }
 
 }

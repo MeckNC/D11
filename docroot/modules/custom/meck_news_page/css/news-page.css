@@ -91,6 +91,15 @@
   text-align: left;
 }
 
+.meck-news-story__body .meck-news-story__frame {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin: 1.5rem 0;
+  border: 0;
+}
+
 .meck-news-story__figure {
   margin: 0;
 }
