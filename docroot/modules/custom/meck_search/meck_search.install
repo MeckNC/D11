@@ -264,3 +264,23 @@ function meck_search_update_10106(): string {
   }
   return implode(' ', $out) ?: 'No search index or view on this site.';
 }
+
+/**
+ * Sends every site's searches through SearchStax Site Search.
+ *
+ * Mike, Dec. 6, 2026: "We are paying for it, please use it." County already
+ * had it on; the other sites searched Solr directly, so Site Search's
+ * relevance model, synonyms, promotions and spellcheck never applied there.
+ * Keywords, filters, sorts and paging still come from Drupal.
+ */
+function meck_search_update_10107(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('searchstax')) {
+    return 'SearchStax module not enabled here.';
+  }
+  $config = \Drupal::configFactory()->getEditable('searchstax.settings');
+  if ($config->get('searches_via_searchstudio')) {
+    return 'Searches already go through SearchStax Site Search.';
+  }
+  $config->set('searches_via_searchstudio', TRUE)->save();
+  return 'Searches now go through SearchStax Site Search.';
+}

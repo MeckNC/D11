@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.1 – Dec. 6, 2026
+
+- Every site sends its searches through SearchStax Site Search (update 10107; County already
+  did). Ranking, synonyms, promotions and spellcheck now come from the Site Search app.
+  Keywords, filters, sorts and paging still come from Drupal.
+
 ## 1.7.0 – Dec. 5, 2026
 
 - Site search ranks Title matches 8 times and Summary matches 3 times as high as body text
