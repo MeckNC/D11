@@ -444,7 +444,7 @@ final class ImageTextBlock extends BlockBase implements ContainerFactoryPluginIn
         $buttons[] = [
           '#type' => 'meck_button',
           '#label' => $b['text'],
-          '#url' => preg_match('~^(https?:|mailto:|tel:)~i', $safe) ? Url::fromUri($safe) : Url::fromUserInput($safe),
+          '#url' => \Drupal\meck_component_base\LinkField::toUrl($safe),
           '#style' => $style,
           '#tone' => $tone,
           '#attributes' => $attributes,

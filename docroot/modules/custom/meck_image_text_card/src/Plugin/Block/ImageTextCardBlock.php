@@ -581,7 +581,8 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
    * A Url for a safe link string.
    */
   protected static function url(string $link): Url {
-    return preg_match('~^(https?:|mailto:|tel:)~i', $link) ? Url::fromUri($link) : Url::fromUserInput($link);
+    // Short phone numbers (tel:911) are handled there (1.6.5).
+    return \Drupal\meck_component_base\LinkField::toUrl($link);
   }
 
 }

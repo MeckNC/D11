@@ -42,7 +42,17 @@ props:
         - 'Explore parks and recreation in Mecklenburg County.'
     image:
       type: object
-      $ref: json-schema-definitions://canvas.module/image
+      # Dec. 5, 2026: an inline image shape instead of the Canvas module's
+      # $ref, which fails to resolve (HTTP 500) on sites without Canvas.
+      properties:
+        src:
+          type: string
+        alt:
+          type: string
+        width:
+          type: [integer, string, 'null']
+        height:
+          type: [integer, string, 'null']
       title: Image
       examples:
         - src: /themes/custom/meck_uswds/assets/img/hero.webp

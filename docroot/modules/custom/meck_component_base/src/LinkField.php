@@ -8,6 +8,7 @@ use Drupal\Component\Utility\UrlHelper;
 use Drupal\Core\Entity\Element\EntityAutocomplete;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\Core\Url;
 
 /**
  * The one shared link field: "Link text" then "Link".
@@ -147,6 +148,30 @@ class LinkField {
       return 'link';
     }
     return NULL;
+  }
+
+  /**
+   * A Url for a safe link string (from safe()): /path, #anchor, https://,
+   * http://, mailto: or tel:.
+   *
+   * 1.6.5: short phone numbers. PHP reads "tel:911" as host "tel", port 911,
+   * so Url::fromUri() threw and the whole page returned HTTP 500 (Health,
+   * Parks, Tax and Recycling pages linking to 911 or 311). An all-digit
+   * number of up to 5 digits gets RFC 3966 visual separators (tel:9-1-1),
+   * which phones ignore when dialling.
+   */
+  public static function toUrl(string $link): Url {
+    if (preg_match('~^tel:(.*)$~is', $link, $m)) {
+      $number = trim($m[1]);
+      if (preg_match('/^\d{1,5}$/', $number)) {
+        $number = implode('-', str_split($number));
+      }
+      return Url::fromUri('tel:' . $number);
+    }
+    if (preg_match('~^(https?:|mailto:)~i', $link)) {
+      return Url::fromUri($link);
+    }
+    return Url::fromUserInput($link);
   }
 
 }
