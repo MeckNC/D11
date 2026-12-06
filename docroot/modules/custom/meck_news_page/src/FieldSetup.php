@@ -290,7 +290,15 @@ final class FieldSetup {
       ]));
       $sections[] = $section;
     }
-    $display->setThirdPartySetting('layout_builder', 'sections', array_map(fn($s) => $s->toArray(), $sections));
+    if (method_exists($display, 'removeAllSections')) {
+      $display->removeAllSections();
+      foreach ($sections as $section) {
+        $display->appendSection($section);
+      }
+    }
+    else {
+      $display->setThirdPartySetting('layout_builder', 'sections', $sections);
+    }
     $display->save();
     return 'Meck News default layout: title band and story (Figma).';
   }
