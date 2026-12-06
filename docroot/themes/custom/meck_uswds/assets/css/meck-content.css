@@ -1610,3 +1610,13 @@ svg.ext.ext path {
     padding-inline: 1rem;
   }
 }
+
+/* 1.0.88 (#399): embedded players pasted into page text without a size
+   fill their column at 16:9 instead of the browser's 300 by 150. */
+.meck-main :is(p, figure) > iframe:not([width]):not([height]):not([style*="height"]) {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
