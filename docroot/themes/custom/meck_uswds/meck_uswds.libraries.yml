@@ -1,5 +1,5 @@
 global:
-  version: '1.0.50'
+  version: '1.0.51'
   css:
     theme:
       assets/css/meck.css: {}
@@ -13,11 +13,14 @@ global:
       # 1.0.80: headings in text and component section headings follow
       # MeckNC Typography by level, with the County H2 accent bar.
       assets/css/meck-headings.css: {}
+      # 1.0.51: question-and-answer blocks in migrated text (#346).
+      assets/css/meck-text-accordion.css: {}
   js:
     js/accessibility.js: {}
     js/meck-empty-sections.js: {}
     # 1.0.9: extlink icons after the link text, theme-wide.
     js/meck-extlink.js: {}
+    js/meck-text-accordion.js: {}
   dependencies:
     - core/drupal
     - core/once
