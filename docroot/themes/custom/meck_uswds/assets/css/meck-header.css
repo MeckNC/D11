@@ -1659,7 +1659,9 @@ div.reciteme-button:not([data-meck-recite]) {
 }
 
 /* 1.0.87 (#373): the static site name shows only when the department menu
-   rendered no links. */
-.meck-navbar__dept:has(a) .meck-dept__id--static {
+   rendered nothing. 1.0.90: the menu is a switcher button with its links in
+   a separate panel, so test for the menu itself, not for links. */
+.meck-navbar__dept:has(a) .meck-dept__id--static,
+.meck-navbar__dept:has(.meck-dept) .meck-dept__id--static {
   display: none;
 }
