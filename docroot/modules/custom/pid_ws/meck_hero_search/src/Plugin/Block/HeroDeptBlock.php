@@ -9,6 +9,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\meck_hero_search\HeroSearchData;
 use Drupal\meck_hero_search\HeroSearchRenderer;
+use Drupal\meck_component_base\LinkField;
 
 /**
  * Department home hero: Hero search's photo design without the search box.
@@ -62,6 +63,26 @@ class HeroDeptBlock extends HeroSearchBlock {
         $form[$key]['#access'] = FALSE;
       }
     }
+    $d = $this->data();
+    $form['buttons'] = [
+      '#type' => 'details',
+      '#title' => $this->t('Buttons (optional)'),
+      '#open' => $d['button1_text'] !== '' || $d['button2_text'] !== '',
+      '#weight' => 1,
+      '#description' => $this->t('Up to two buttons under the intro. The first is solid orange, the second white. Leave both empty for no buttons.'),
+      '#attributes' => ['class' => ['mhs-builder__section']],
+    ];
+    foreach ([1, 2] as $i) {
+      $form['buttons']["button{$i}_text"] = [
+        '#type' => 'textfield',
+        '#title' => $this->t('Button @n text', ['@n' => $i]),
+        '#default_value' => $d["button{$i}_text"],
+        '#maxlength' => 40,
+      ];
+      $form['buttons']["button{$i}_link"] = LinkField::element([
+        '#title' => $this->t('Button @n link', ['@n' => $i]),
+      ], $d["button{$i}_link"]);
+    }
     if (isset($form['text']['heading_level'])) {
       $form['text']['heading_level']['#description'] = $this->t('H1 when this hero is the top of the department home page.');
     }
@@ -71,9 +92,31 @@ class HeroDeptBlock extends HeroSearchBlock {
   /**
    * {@inheritdoc}
    */
+  public function blockValidate($form, FormStateInterface $form_state) {
+    parent::blockValidate($form, $form_state);
+    foreach ([1, 2] as $i) {
+      $text = trim((string) $form_state->getValue(['buttons', "button{$i}_text"]));
+      $link = trim((string) $form_state->getValue(['buttons', "button{$i}_link"]));
+      if (($text === '') !== ($link === '')) {
+        $form_state->setError($form['buttons'][$text === '' ? "button{$i}_text" : "button{$i}_link"], $this->t('Button @n: @m', ['@n' => $i, '@m' => LinkField::PAIR_ERROR]));
+      }
+      elseif ($link !== '' && LinkField::safe($link) === NULL) {
+        $form_state->setError($form['buttons']["button{$i}_link"], $this->t('Button @n link: pick a page or paste a full web address starting with https://.', ['@n' => $i]));
+      }
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function blockSubmit($form, FormStateInterface $form_state) {
     parent::blockSubmit($form, $form_state);
-    $this->configuration['data'] = static::deptData(HeroSearchData::normalize((array) $this->configuration['data']));
+    $data = (array) $this->configuration['data'];
+    foreach ([1, 2] as $i) {
+      $data["button{$i}_text"] = trim((string) $form_state->getValue(['buttons', "button{$i}_text"]));
+      $data["button{$i}_link"] = trim((string) $form_state->getValue(['buttons', "button{$i}_link"]));
+    }
+    $this->configuration['data'] = static::deptData(HeroSearchData::normalize($data));
   }
 
   /**

@@ -114,6 +114,11 @@ final class HeroSearchData {
       'card_button_link' => '',
       // 1.9.0: FALSE for the department home hero (no search box or pills).
       'show_search' => TRUE,
+      // 1.10.0: up to two buttons under the intro (department home hero).
+      'button1_text' => '',
+      'button1_link' => '',
+      'button2_text' => '',
+      'button2_link' => '',
     ] + HeroColors::DEFAULTS + HeroColors::PHOTO_DEFAULTS;
   }
 
