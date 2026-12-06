@@ -14,6 +14,7 @@ use Drupal\meck_news_page\FieldSetup;
  */
 function meck_news_page_install(): void {
   FieldSetup::ensure();
+  FieldSetup::defaultLayout();
   FieldSetup::backfill();
   FieldSetup::indexDepartments();
 }
@@ -34,4 +35,12 @@ function meck_news_page_update_10101(): string {
  */
 function meck_news_page_update_10102(): string {
   return FieldSetup::indexDepartments();
+}
+
+/**
+ * The Figma news page: a photo gallery field, and the title band and story
+ * as the Meck News default layout.
+ */
+function meck_news_page_update_10103(): string {
+  return FieldSetup::ensure() . ' ' . FieldSetup::defaultLayout();
 }

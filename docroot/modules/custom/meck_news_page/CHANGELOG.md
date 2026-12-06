@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.0 – Dec. 6, 2026
+
+- **The Figma news page** ("News Pg"), as the Meck News default layout (update 10103):
+  - **Meck news title band** block: the story title as the page's H1, the published date, the
+    story's banner buttons (up to three) and **Share** (the phone's share sheet on phones; a
+    menu of Facebook, X, LinkedIn, Email and Copy link elsewhere).
+  - **Meck news story** block: a "News" breadcrumb, the story text with the featured image on
+    the right (its title and caption under it), and the photo gallery.
+- **Photo gallery** field on Meck News (image media, any number), shown with Responsive Photo
+  Gallery under the story.
+- Stories that keep their own layout (every story copied from the old sites) are not changed
+  by this; switching them to the default is a separate, approved step.
+
 ## 1.3.0 – Dec. 5, 2026
 
 - Update 10102 (and install): the "content" search index gets `departments_uuid` (the

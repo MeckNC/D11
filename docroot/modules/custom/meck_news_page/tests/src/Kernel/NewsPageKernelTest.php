@@ -55,4 +55,50 @@ class NewsPageKernelTest extends KernelTestBase {
     $this->assertNull(FieldSetup::siteDepartment());
   }
 
+  /**
+   * 1.4.0: the Figma news page blocks (title band, story).
+   */
+  public function testNewsPageBlocks(): void {
+    $this->installEntitySchema('user');
+    $this->installEntitySchema('node');
+    $this->installEntitySchema('taxonomy_term');
+    $this->installConfig(['node', 'filter']);
+    NodeType::create(['type' => 'meck_news', 'name' => 'Meck News'])->save();
+    \Drupal::service('module_installer')->install(['meck_news_page']);
+    $node = Node::create([
+      'type' => 'meck_news',
+      'title' => 'Capital Group To Establish <Hub>',
+      'created' => strtotime('2026-04-02T12:00:00'),
+      FieldSetup::BUTTONS => [
+        ['uri' => 'https://example.org/sign', 'title' => 'Sign Up'],
+        ['uri' => 'tel:311', 'title' => 'Call 311'],
+        ['uri' => 'https://example.org/x', 'title' => ''],
+      ],
+    ]);
+    $node->save();
+    $manager = \Drupal::service('plugin.manager.block');
+    $renderer = \Drupal::service('renderer');
+
+    $header = $manager->createInstance('meck_news_header');
+    $header->setContextValue('entity', $node);
+    $html = (string) $renderer->renderInIsolation($header->build());
+    $this->assertSame(1, preg_match_all('/<h1[\s>]/', $html), 'One H1: the story title.');
+    $this->assertStringContainsString('Capital Group To Establish &lt;Hub&gt;</h1>', $html);
+    $this->assertStringContainsString('<time datetime="2026-04-02">Thursday, Apr 2, 2026</time>', $html);
+    $this->assertStringContainsString('>Sign Up</a>', $html);
+    $this->assertStringContainsString('href="tel:3-1-1"', $html, 'Short numbers work (tel:311).');
+    $this->assertSame(2, substr_count($html, 'meck-news-header__button'), 'A button without a label is skipped.');
+    $this->assertStringContainsString('aria-expanded="false"', $html);
+    $this->assertStringContainsString('>Share', $html);
+    $this->assertStringContainsString('(opens in a new tab)', $html);
+
+    $story = $manager->createInstance('meck_news_story');
+    $story->setContextValue('entity', $node);
+    $html = (string) $renderer->renderInIsolation($story->build());
+    $this->assertStringContainsString('aria-label="Breadcrumb"', $html);
+    $this->assertStringContainsString('<li aria-current="page">Capital Group To Establish &lt;Hub&gt;</li>', $html);
+    $this->assertStringNotContainsString('<h1', $html);
+    $this->assertStringNotContainsString('meck-news-story--has-image', $html, 'No featured image: one column.');
+  }
+
 }
