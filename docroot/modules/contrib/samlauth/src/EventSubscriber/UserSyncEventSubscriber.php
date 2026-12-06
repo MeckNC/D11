@@ -28,6 +28,13 @@ class UserSyncEventSubscriber implements EventSubscriberInterface {
   use StringTranslationTrait;
 
   /**
+   * The config factory.
+   *
+   * @var \Drupal\Core\Config\ConfigFactoryInterface
+   */
+  protected $configFactory;
+
+  /**
    * The EntityTypeManager service.
    *
    * @var \Drupal\Core\Entity\EntityTypeManagerInterface
@@ -56,13 +63,6 @@ class UserSyncEventSubscriber implements EventSubscriberInterface {
   protected $logger;
 
   /**
-   * A configuration object containing samlauth settings.
-   *
-   * @var \Drupal\Core\Config\ImmutableConfig
-   */
-  protected $config;
-
-  /**
    * The messenger service.
    *
    * @var \Drupal\Core\Messenger\MessengerInterface
@@ -70,30 +70,35 @@ class UserSyncEventSubscriber implements EventSubscriberInterface {
   protected $messenger;
 
   /**
-   * Constructs a new SamlauthUserSyncSubscriber.
+   * A configuration object containing samlauth settings.
    *
-   * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
-   *   The config factory.
-   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
-   *   The EntityTypeManager service.
-   * @param \Drupal\Core\TypedData\TypedDataManagerInterface $typed_data_manager
-   *   The typed data manager.
-   * @param \Drupal\Component\Utility\EmailValidatorInterface $email_validator
-   *   The email validator.
-   * @param \Psr\Log\LoggerInterface $logger
-   *   A logger instance.
-   * @param \Drupal\Core\Messenger\MessengerInterface $messenger
-   *   The messenger service.
-   * @param \Drupal\Core\StringTranslation\TranslationInterface $translation
-   *   The string translation service.
+   * Not used by this class anymore. It is only kept for classes that extend
+   * this one, and will be removed in samlauth 4.0.0. Use
+   * $this->configFactory->get('samlauth.authentication') instead.
+   *
+   * @var \Drupal\Core\Config\ImmutableConfig
    */
-  public function __construct(ConfigFactoryInterface $config_factory, EntityTypeManagerInterface $entity_type_manager, TypedDataManagerInterface $typed_data_manager, EmailValidatorInterface $email_validator, LoggerInterface $logger, MessengerInterface $messenger, TranslationInterface $translation) {
-    $this->entityTypeManager = $entity_type_manager;
-    $this->emailValidator = $email_validator;
+  protected $config;
+
+  /**
+   * Constructs a new SamlauthUserSyncSubscriber.
+   */
+  public function __construct(
+    ConfigFactoryInterface $configFactory,
+    EntityTypeManagerInterface $entityTypeManager,
+    TypedDataManagerInterface $typedDataManager,
+    EmailValidatorInterface $emailValidator,
+    LoggerInterface $logger,
+    MessengerInterface $messenger,
+    TranslationInterface $translation,
+  ) {
+    $this->configFactory = $configFactory;
+    $this->entityTypeManager = $entityTypeManager;
+    $this->typedDataManager = $typedDataManager;
+    $this->emailValidator = $emailValidator;
     $this->logger = $logger;
     $this->messenger = $messenger;
-    $this->typedDataManager = $typed_data_manager;
-    $this->config = $config_factory->get('samlauth.authentication');
+    $this->config = $configFactory->get('samlauth.authentication');
     $this->setStringTranslation($translation);
   }
 
@@ -123,9 +128,12 @@ class UserSyncEventSubscriber implements EventSubscriberInterface {
     //   just call $account->validate() afterwards? (Because that supposedly
     //   also checks for duplicate e-mail addresses etc.) This should be in
     //   'base' code, likely moved into externalauth if possible. (It's
-    //   mentioned in #3132453. At the moment I think we should have an option
-    //   for entity level validation, and keep field level validation in here.)
-    if ($account->isNew() || $this->config->get('sync_name')) {
+    //   mentioned in #3132453, which is closed as "won't do", but ideally I
+    //   should make this a configurable option, if the rewrite goes like I
+    //   envision it. Then the entity level validation is there, and we might
+    //   keep field level validation in here.)
+    $config = $this->configFactory->get('samlauth.authentication');
+    if ($account->isNew() || $config->get('sync_name')) {
       // Get value from the SAML attribute whose name is configured in the
       // samlauth module.
       $name = $this->getAttributeByConfig('user_name_attribute', $event);
@@ -170,7 +178,7 @@ class UserSyncEventSubscriber implements EventSubscriberInterface {
     }
 
     // Synchronize e-mail.
-    if ($this->config->get('user_mail_attribute') && ($account->isNew() || $this->config->get('sync_mail'))) {
+    if ($config->get('user_mail_attribute') && ($account->isNew() || $config->get('sync_mail'))) {
       $mail = $this->getAttributeByConfig('user_mail_attribute', $event);
       if ($mail) {
         if ($mail != $account->getEmail()) {
@@ -219,7 +227,7 @@ class UserSyncEventSubscriber implements EventSubscriberInterface {
    */
   public function getAttributeByConfig($config_key, SamlauthUserSyncEvent $event) {
     $attributes = $event->getAttributes();
-    $attribute_name = $this->config->get($config_key);
+    $attribute_name = $this->configFactory->get('samlauth.authentication')->get($config_key);
     return $attribute_name && !empty($attributes[$attribute_name][0]) ? $attributes[$attribute_name][0] : NULL;
   }
 

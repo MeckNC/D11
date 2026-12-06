@@ -54,7 +54,7 @@ class SamlauthConfigureForm extends ConfigFormBase {
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container) {
+  public static function create(ContainerInterface $container): static {
     $instance = parent::create($container);
 
     $instance->token = $container->get('token');
@@ -68,21 +68,21 @@ class SamlauthConfigureForm extends ConfigFormBase {
   /**
    * {@inheritdoc}
    */
-  protected function getEditableConfigNames() {
+  protected function getEditableConfigNames(): array {
     return [SamlController::CONFIG_OBJECT_NAME];
   }
 
   /**
    * {@inheritdoc}
    */
-  public function getFormId() {
+  public function getFormId(): string {
     return 'samlauth_configure_form';
   }
 
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state) {
+  public function buildForm(array $form, FormStateInterface $form_state): array {
     // The types and labels of all configuration values are defined in the
     // schema.yml; we want to get them from there instead of repeating them.
     // A simple definition array without replacements should suffice for this
@@ -114,17 +114,16 @@ class SamlauthConfigureForm extends ConfigFormBase {
     // Show note for enabling "log in" or "log out" menu link item.
     if (Url::fromRoute('entity.menu.edit_form', ['menu' => 'account'])->access()) {
       $form['ui']['#description'] =
-        '<em>' . $this->t('Note: You <a href="@url">may want to enable</a> the "log in" / "log out" menu item and disable the original one.', [
+        '<em>' . $this->t('You <a href="@url">may want to enable</a> the "Log in" / "Log out" menu item and disable the original one.', [
           '@url' => Url::fromRoute('entity.menu.edit_form', ['menu' => 'account'])
             ->toString(),
         ]) . '</em>';
     }
 
     $this->addElementsFromSchema($form['ui'], $schema_definition, $config, [
-      'login_menu_item_title' => $this->t('The title of the SAML login link in the User account menu. Defaults to "Log in".'),
-      'logout_menu_item_title' => $this->t('The title of the SAML logout link in the User account menu. Defaults to "Log out".'),
-      'login_link_title' => $this->t('Displays a link to SAML login on the login form, with the provided title.'),
-      'login_auto_redirect' => $this->t("When enabled, the regular Drupal login screen at /user/login cannot be used. The login block still works, so that's the only place where the login link is still seen (if a title is provided). /user/logout is still regular Drupal logout (as supposed to /saml/logout which redirects to the IdP and potentially logs out from other sites)."),
+      'login_menu_item_title' => $this->t('The title of the SAML login link in the User account menu (when enabled). Defaults to "Log in".'),
+      'logout_menu_item_title' => $this->t('The title of the SAML logout link in the User account menu (when enabled). Defaults to "Log out".'),
+      'login_link_title' => $this->t('The title of a SAML login link displayed on the login form. No link is shown by default.'),
     ]);
 
     $form['user_info'] = [
@@ -146,7 +145,7 @@ class SamlauthConfigureForm extends ConfigFormBase {
 
     $this->addElementsFromSchema($form['user_info'], $schema_definition, $config, [
       'unique_id_attribute' => [
-        '#description' => $this->t('You need to know which attributes your IdP sends along in a SAML login response.'),
+        '#description' => $this->t('Which attribute (from the SAML login response) to get the unique ID from. (To know which attributes are sent, enable "Log incoming SAML messages".)'),
         '#states' => [
           'visible' => [
             ':input[name="unique_id_source"]' => ['value' => 1],
@@ -201,16 +200,15 @@ class SamlauthConfigureForm extends ConfigFormBase {
       'map_users_name' => $this->t('Allows matching an existing Drupal user name with value of the user name attribute.'),
       'map_users_mail' => $this->t('Allows matching an existing Drupal user email with value of the user email attribute.'),
     ]);
-    // map_users_role special value ['anonymous'] means "Allow all roles".
-    // Otherwise, 'anonymous' and 'authenticated' must not be / are assumed to
-    // not be part of the map_users_role value; they're "reserved" for possible
-    // future use.
+    // map_users_roles special value ['anonymous'] means "Allow all roles".
+    // Other than that, 'anonymous' and 'authenticated' must not occur in this
+    // value; they're "reserved" for possible future use.
     $roles = $config->get('map_users_roles') ?? [];
     $allow_all = $roles === [AccountInterface::ANONYMOUS_ROLE];
     $form['user_info']['linking']['allow_all_roles'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Allow all Drupal users to be linked (regardless of role)'),
-      '#description' => $this->t("This option may be enabled if you absolutely trust that the SAML attributes used in your linking configuration can never be manipulated to point to an unintended user."),
+      '#description' => $this->t("May be enabled if you absolutely trust that no SAML attributes used for linking can ever be manipulated to point to an unintended user (e.g. local-only administrator account)."),
       '#default_value' => $allow_all,
       '#states' => [
         'disabled' => [
@@ -261,11 +259,14 @@ class SamlauthConfigureForm extends ConfigFormBase {
     }
 
     $this->addElementsFromSchema($form['user_info'], $schema_definition, $config, [
-      'create_users' => $this->t('If data in the SAML assertion is not associated with a Drupal user, a new user is created using the name / email attributes from the response.'),
-      'sync_name' => $this->t('The name attribute in the SAML assertion is propagated to the associated Drupal user on every login. (When disabled, the Drupal user name is not changed after user creation.)'),
-      'sync_mail' => $this->t('The email attribute in the SAML assertion is propagated to the associated Drupal user on every login. (When disabled, the Drupal user email is not changed after user creation.)'),
+      'create_users' => $this->t('If data in the SAML assertion is not associated with a Drupal user, a new user is created using the user name / email attributes from the response.'),
+      'sync_name' => $this->t('The user name attribute in the SAML assertion is propagated to the associated Drupal user on every login. (When disabled, the Drupal user name is not changed after user creation.)'),
+      'sync_mail' => $this->t('The user email attribute in the SAML assertion is propagated to the associated Drupal user on every login. (When disabled, the Drupal user email is not changed after user creation.)'),
       'user_name_attribute' => [
-        '#description' => $this->t('When users are linked / created, this field specifies which SAML attribute should be used for the Drupal user name.<br />Example: <em>cn</em> or <em>eduPersonPrincipalName</em>'),
+        '#description' => $this->t(
+          'Which attribute (from the SAML login response) to get the user name from. Enter %nameid to use the NameID instead of an attribute. (To know which attributes are sent, enable "Log incoming SAML messages".)',
+          ['%nameid' => '!nameid'],
+        ),
         '#states' => [
           'disabled' => [
             ':input[name="map_users_name"]' => ['checked' => FALSE],
@@ -275,7 +276,10 @@ class SamlauthConfigureForm extends ConfigFormBase {
         ],
       ],
       'user_mail_attribute' => [
-        '#description' => $this->t('When users are linked / created, this field specifies which SAML attribute should be used for the Drupal email address.<br />Example: <em>mail</em>'),
+        '#description' => $this->t(
+          'Which attribute (from the SAML login response) to get the email from. Enter %nameid to use the NameID instead of an attribute.',
+          ['%nameid' => '!nameid'],
+        ),
         '#states' => [
           'disabled' => [
             ':input[name="map_users_mail"]' => ['checked' => FALSE],
@@ -305,7 +309,7 @@ class SamlauthConfigureForm extends ConfigFormBase {
         '#options' => $role_options,
       ],
       'local_login_saml_error' => [
-        '#description' => $this->t('When disabled, the generic "Unrecognized username or password" message is shown to users who cannot use the standard Drupal login method. This prevents disclosing information about whether the account name exists, but is untrue / potentially confusing.', [
+        '#description' => $this->t('When disabled, login / password-reset methods return default-secure Drupal error responses, like "Unrecognized username or password". This prevents disclosing information about whether Drupal users exist, but could be confusing.', [
           ':permission' => Url::fromUri('base:admin/people/permissions', ['fragment' => 'module-samlauth'])->toString(),
         ]),
         // TRUE on existing installations where the checkbox didn't exist
@@ -313,6 +317,9 @@ class SamlauthConfigureForm extends ConfigFormBase {
         '#default_value' => $config->get('local_login_saml_error') ?? TRUE,
       ],
       'idp_change_password_service' => $this->t('URL where disallowed users (who do not have a Drupal password) will be directed to change their password. This is shown on their account edit form.'),
+      // Path without trailing slash is treated the same as with trailing slash;
+      // the description just says "with" because this seems to be Drupal
+      // standard. (See e.g. the site settings, or 'destination' URL parameter.)
       'login_redirect_url' => $this->t("The default URL to redirect the user to after login. This should be an internal path starting with a slash, or an absolute URL. Defaults to the logged-in user's account page."),
       'logout_redirect_url' => $this->t('The default URL to redirect the user to after logout. This should be an internal path starting with a slash, or an absolute URL. Defaults to the front page.'),
       'error_redirect_url' => [
@@ -325,8 +332,9 @@ class SamlauthConfigureForm extends ConfigFormBase {
       ],
       'error_throw' => $this->t("No redirection or meaningful logging is done. This better enables custom code to handle errors."),
       'login_error_keep_session' => $this->t("When Drupal login fails after successful SAML authentication, the user's state at the IdP is still 'logged in'. This option keeps SAML session data in a Drupal session for the anonymous user, so that a logout request can be started from this site (/saml/logout) successfully afterwards."),
+      'login_auto_redirect' => $this->t('When enabled, the regular Drupal login screen at /user/login cannot be used. The login block still works, and is the only place where above "SAML link title" is still seen.'),
       'logout_drupal_idp' => $this->t("When enabled, the standard /user/logout route redirects to the IdP, preventing users from staying signed in to the SAML IdP after logging out of Drupal."),
-      'logout_different_user' => $this->t('If a login (coming from the IdP) happens while another user is still logged into the site, that user is logged out and the new user is logged in. (By default, the old user stays logged in and a warning is displayed. This situation does not apply if the IdP is on another domain and <a href="https://www.drupal.org/node/3275352">cookie_samesite is configured</a> as "Strict" or "Lax", as is standard for new D10.1+ installs, because then the old user is not seen while coming from the IdP, and login happens normally.)'),
+      'logout_different_user' => $this->t('If a login (coming from the IdP) happens while another user is still logged into the site, that user is logged out and the new user is logged in. (By default, the old user stays logged in and a warning is displayed. This situation does not apply if the IdP is on another domain and <a href="https://www.drupal.org/node/3275352">cookie_samesite is configured</a> as "Strict" or "Lax", as is standard for new D10.1+ installs, because then the old user is not seen as logged in.)'),
       'bypass_relay_state_check' => $this->t("When enabled, a response's RelayState parameter is redirected to, even if not a known safe hostname. (This will be removed in a newer version of the module.)"),
     ]);
     if ($collapse_rolesets) {
@@ -339,6 +347,9 @@ class SamlauthConfigureForm extends ConfigFormBase {
 
   /**
    * {@inheritdoc}
+   *
+   * @return void
+   *   Nothing. (Remove this and add return type in v4.)
    */
   public function validateForm(array &$form, FormStateInterface $form_state) {
     parent::validateForm($form, $form_state);
@@ -371,6 +382,9 @@ class SamlauthConfigureForm extends ConfigFormBase {
 
   /**
    * {@inheritdoc}
+   *
+   * @return void
+   *   Nothing. (Remove this and add return type in v4.)
    */
   public function submitForm(array &$form, FormStateInterface $form_state) {
     $config = $this->config(SamlController::CONFIG_OBJECT_NAME);

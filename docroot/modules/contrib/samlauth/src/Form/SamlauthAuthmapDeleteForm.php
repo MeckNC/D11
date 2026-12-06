@@ -6,13 +6,12 @@ use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\ConfirmFormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Confirm the user wants to delete an authmap entry.
- *
- * @package Drupal\certificatelogin\Form
  */
 class SamlauthAuthmapDeleteForm extends ConfirmFormBase {
 
@@ -40,7 +39,7 @@ class SamlauthAuthmapDeleteForm extends ConfirmFormBase {
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container) {
+  public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('database'),
       $container->get('entity_type.manager')
@@ -63,14 +62,14 @@ class SamlauthAuthmapDeleteForm extends ConfirmFormBase {
   /**
    * {@inheritdoc}
    */
-  public function getFormId() {
+  public function getFormId(): string {
     return 'samlauth_authmap_delete';
   }
 
   /**
    * {@inheritdoc}
    */
-  public function getQuestion() {
+  public function getQuestion(): TranslatableMarkup {
     if (!empty($this->authmapEntry['uid'])) {
       /** @var \Drupal\user\Entity\User $user */
       $user = $this->entityTypeManager->getStorage('user')->load($this->authmapEntry['uid']);
@@ -84,14 +83,14 @@ class SamlauthAuthmapDeleteForm extends ConfirmFormBase {
   /**
    * {@inheritdoc}
    */
-  public function getCancelUrl() {
+  public function getCancelUrl(): Url {
     return new Url('view.samlauth_map.page');
   }
 
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state) {
+  public function buildForm(array $form, FormStateInterface $form_state): array {
     $authname = FALSE;
     $uid = $this->getRouteMatch()->getParameter('uid');
     if ($uid && filter_var($uid, FILTER_VALIDATE_INT)) {
@@ -114,7 +113,7 @@ class SamlauthAuthmapDeleteForm extends ConfirmFormBase {
   /**
    * {@inheritdoc}
    */
-  public function submitForm(array &$form, FormStateInterface $form_state) {
+  public function submitForm(array &$form, FormStateInterface $form_state): void {
     $uid = $this->getRouteMatch()->getParameter('uid');
     if (!$uid || filter_var($uid, FILTER_VALIDATE_INT) === FALSE) {
       throw new \LogicException('It should be impossible to submit this form without valid uid parameter.');

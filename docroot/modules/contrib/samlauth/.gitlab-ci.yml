@@ -26,11 +26,16 @@ include:
 variables:
   SKIP_CSPELL: 1
   # The only JS we have is an unused file related to a bugfix 1091852-131.
-  # Remove the above after that bug is fixed and/or the JS is updated.
+  # TODO: Remove SKIP_ESLINT after that bug is fixed and/or the JS is updated.
   SKIP_ESLINT: 1
   OPT_IN_TEST_PREVIOUS_MAJOR: 1
   OPT_IN_TEST_PREVIOUS_MINOR: 1
   OPT_IN_TEST_NEXT_MINOR: 1
-  # TODO: back to 1
-  OPT_IN_TEST_NEXT_MAJOR: 0
+  OPT_IN_TEST_NEXT_MAJOR: 1
   OPT_IN_TEST_MAX_PHP: 1
+  _LENIENT_ALLOW_LIST: externalauth,key
+
+# Errors ignored for specific versions. Update/remove when Core version changes.
+phpstan (previous major):
+  variables:
+    _PHPSTAN_BASELINE_FILENAME: 'phpstan-baseline-d10.neon'

@@ -4,6 +4,7 @@ namespace Drupal\samlauth_user_fields\EventSubscriber;
 
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Field\FieldStorageDefinitionInterface;
 use Drupal\Core\StringTranslation\PluralTranslatableMarkup;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\TypedData\TypedDataManagerInterface;
@@ -30,10 +31,6 @@ class UserFieldsEventSubscriber implements EventSubscriberInterface {
   /**
    * The configuration factory service.
    *
-   * We're doing $configFactory->get() all over the place to access our
-   * configuration, which is actually a little more efficient than storing the
-   * config object in a variable in this class.
-   *
    * @var \Drupal\Core\Config\ConfigFactoryInterface
    */
   protected $configFactory;
@@ -46,7 +43,7 @@ class UserFieldsEventSubscriber implements EventSubscriberInterface {
   protected $logger;
 
   /**
-   * The typed data manager service.
+   * The typed data manager.
    *
    * @var \Drupal\Core\TypedData\TypedDataManagerInterface
    */
@@ -60,22 +57,18 @@ class UserFieldsEventSubscriber implements EventSubscriberInterface {
   protected $entityTypeManager;
 
   /**
-   * UserFieldsEventSubscriber constructor.
-   *
-   * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
-   *   The configuration factory service.
-   * @param \Psr\Log\LoggerInterface $logger
-   *   A logger instance.
-   * @param \Drupal\Core\TypedData\TypedDataManagerInterface $typed_data_manager
-   *   The typed data manager service.
-   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
-   *   The entity type manager service.
+   * Constructs a UserFieldsEventSubscriber.
    */
-  public function __construct(ConfigFactoryInterface $config_factory, LoggerInterface $logger, TypedDataManagerInterface $typed_data_manager, EntityTypeManagerInterface $entity_type_manager) {
-    $this->configFactory = $config_factory;
+  public function __construct(
+    ConfigFactoryInterface $configFactory,
+    LoggerInterface $logger,
+    TypedDataManagerInterface $typedDataManager,
+    EntityTypeManagerInterface $entityTypeManager,
+  ) {
+    $this->configFactory = $configFactory;
     $this->logger = $logger;
-    $this->typedDataManager = $typed_data_manager;
-    $this->entityTypeManager = $entity_type_manager;
+    $this->typedDataManager = $typedDataManager;
+    $this->entityTypeManager = $entityTypeManager;
   }
 
   /**
@@ -88,67 +81,89 @@ class UserFieldsEventSubscriber implements EventSubscriberInterface {
   }
 
   /**
-   * Tries to link an existing user based on SAML attribute values.
+   * Tries to match an existing account based on SAML attribute values.
+   *
+   * Linking of the matched account is supposedly done by the caller. Presence
+   * of existing links (authnames) is not checked; this method is not supposed
+   * to be called if an account with the user's authname already exists.
    *
    * @param \Drupal\samlauth\Event\SamlauthUserLinkEvent $event
    *   The event being dispatched.
+   *
+   * @return void
+   *   Nothing. (Remove this and add return type in v4.)
    */
   public function onUserLink(SamlauthUserLinkEvent $event) {
     $match_expressions = $this->getMatchExpressions($event->getAttributes());
     $config = $this->configFactory->get(static::CONFIG_OBJECT_NAME);
-    foreach ($match_expressions as $match_expression) {
+    $sync_multiple_values = (bool) $config->get('multiple_values');
+    foreach ($match_expressions as $conditions) {
+      // It's impossible to get a query result with only users whose field
+      // values exactly match the 'linking' attribute values:
+      // - because query results are based on the database collation, i.e.
+      //   likely matched case- and accent-insensitively;
+      // - when config multiple_values=TRUE: because SQL-based EntityQuery
+      //   can't do 'field = [val1, val2]'.
+      // So: first, query to get a manageable set of possibly-matching users.
+      // Then, check if all those users match exactly. For multi-value
+      // attributes, that first set is likely 'manageable' by querying just the
+      // first attribute value. (Doing multiple queries is likely not faster.)
       $query = $this->entityTypeManager->getStorage('user')->getQuery();
       if ($config->get('ignore_blocked')) {
         $query->condition('status', 1);
       }
-      foreach ($match_expression as $field_name => $value) {
-        $query->condition($field_name, $value);
+      foreach ($conditions as $field_name => $value) {
+        $query->condition($field_name, $sync_multiple_values ? current($value) : $value);
       }
       $results = $query->accessCheck()->execute();
-      // @todo we should figure out what we want to do with users that are
-      //   already 'linked' in the authmap table. Maybe we want to exclude
-      //   them from the query results; maybe we want to include them and
-      //   (optionally) give an error if we encounter them. At this point, we
-      //   include them without error. The main module will just "link" this
-      //   user, which will silently fail (because of the existing link) and
-      //   be repeated on the next login. This is consistent with existing
-      //   behavior for name/email. I may want to wait with refining this
-      //   behavior, until the behavior of ExternalAuth::linkExistingAccount()
-      //   is clear and stable. (IMHO it currently is not / I think there are
-      //   outstanding issues which will influence its behavior.)
-      // @todo when we change that, change "existing (local|Drupal)? user" to
-      //   "existing non-linked (local|Drupal)? user" in descriptions.
-      $count = count($results);
-      if ($count) {
-        if ($count > 1) {
+      $users = [];
+      if ($results) {
+        $users = $this->entityTypeManager->getStorage('user')->loadMultiple($results);
+        foreach ($users as $uid => $user) {
+          // Collect all 'main' field values; compare with attribute value.
+          foreach ($conditions as $field_name => $value) {
+            $storage_definition = $user->getFieldDefinition($field_name)->getFieldStorageDefinition();
+            $main_property = $storage_definition->getMainPropertyName() ?: 'value';
+            $field_values = array_map(fn($item) => $item[$main_property] ?? NULL, $user->get($field_name)->getValue());
+            if ($sync_multiple_values
+              // Unlike onUserSync(), don't pass cardinality parameter; only
+              // link if values are truly equal.
+              ? !$this->areInputValuesEqual($value, $field_values, $field_name)
+              // Old comparison: first attribute value <=> any field value.
+              : !array_filter($field_values, fn($fv) => $this->isInputValueEqual($value, $fv, $field_name))) {
+              unset($users[$uid]);
+            }
+          }
+        }
+      }
+      if ($users) {
+        if (count($users) > 1) {
           $query = [];
-          foreach ($match_expression as $field_name => $value) {
-            $query[] = "$field_name=$value";
+          foreach ($conditions as $field_name => $value) {
+            $query[] = "$field_name="
+              . (function_exists('json_encode') ? json_encode($value) : var_export($value, TRUE));
           }
           if ($config->get('ignore_blocked')) {
             $query[] = "status=1";
           }
+          $names = implode(', ', array_map(static fn(UserInterface $user): string => $user->getAccountName(), $users));
           if (!$config->get('link_first_user')) {
             $this->logger->error(
-              "Denying login because SAML data match is ambiguous: @count matching users (@uids) found for @query", [
-                '@count' => $count,
-                '@uids' => implode(',', $results),
+              "Denying login because SAML data match is ambiguous: @count matching users (@uids) found for @query.", [
+                '@count' => count($users),
+                '@uids' => $names,
                 '@query' => implode(',', $query),
               ]);
             throw new UserVisibleException('It is unclear which user should be logged in. Please contact an administrator.');
           }
-          $this->logger->notice("Selecting first of @count matching users to link (@uids) for @query", [
-            '@count' => $count,
-            '@uids' => implode(',', $results),
+          $this->logger->notice("Selecting first of @count matching users to link (@uids) for @query.", [
+            '@count' => count($users),
+            '@uids' => $names,
             '@query' => implode(',', $query),
           ]);
         }
-        $account = $this->entityTypeManager->getStorage('user')->load(reset($results));
-        if (!$account) {
-          throw new \RuntimeException('Found user %uid to link on login, but it cannot be loaded.');
-        }
 
-        $event->setLinkedAccount($account);
+        $event->setLinkedAccount(current($users));
         break;
       }
     }
@@ -164,29 +179,49 @@ class UserFieldsEventSubscriber implements EventSubscriberInterface {
    *   can currently be duplicated, keyed both by their name and friendly name.)
    *
    * @return array[]
-   *   Sets of field expressions to be used for matching; each set can contain
-   *   one or multiple expressions and is keyed and sorted by the order given
-   *   in the configuration. (The key values don't have a particular meaning;
-   *   only their order does.) Individual expressions are fieldname-value pairs.
+   *   Sets of arrays (values keyed by field name), representing expressions to
+   *   be used for matching. If the configuration has several mappings with the
+   *   same 'link order', an expression is a multi-value array, representing
+   *   'field1 = SAMLATTR1 AND field2 = SAMLATTR2'. If the 'multiple_values'
+   *   config option is enabled, the values are arrays (and the caller has to
+   *   decide what to do with these).
+   *
+   * @todo in v4: consider replacing warning logs by assert()s, which makes the
+   *   code more readable. Can we crash user login on 'corrupt' configuration
+   *   data, now config is validated? (Also check other code for this.)
    */
   protected function getMatchExpressions(array $attributes) {
     $config = $this->configFactory->get(static::CONFIG_OBJECT_NAME);
     $mappings = $config->get('field_mappings');
+    $sync_multiple_values = (bool) $config->get('multiple_values');
     $match_fields = [];
     if (is_array($mappings)) {
       foreach ($mappings as $mapping) {
         if (isset($mapping['link_user_order'])) {
-          // 'Sub fields' (":") are currently not allowed for linking. We
-          // disallow them in the UI, so we hope that no 'sub field' is ever
-          // configured here. But if it is... we give the generic warning below.
-          // (Why they are disallowed: because I simply haven't checked yet,
+          // Sub-fields (":") are currently not allowed for linking. It's
+          // disallowed in the UI, so no sub-field should ever be configured
+          // here. If it is... log generic warning.
+          // (Why they are disallowed: simply because we haven't checked yet,
           // whether the entity query logic works/can work for them.)
           if (isset($mapping['field_name'])
               && strpos($mapping['field_name'], ':') === FALSE
               && isset($mapping['attribute_name'])
           ) {
+            if ($sync_multiple_values) {
+              $value = $attributes[$mapping['attribute_name']] ?? NULL;
+              // @todo in v4: SamlService should assert that all values are
+              //   arrays so subscribers don't need to do this everywhere.
+              if (isset($value) && !is_array($value)) {
+                // Skip invalid value. Don't log here; onUserSync() will.
+                $value = NULL;
+              }
+            }
+            else {
+              // Get first value; debug-log for multi-value attributes.
+              $value = $this->getAttribute($mapping['attribute_name'], $attributes);
+            }
+
             $match_id = $mapping['link_user_order'];
-            $value = $this->getAttribute($mapping['attribute_name'], $attributes);
             if (!isset($value)) {
               // Skip this match; ignore other mappings that are part of it.
               $match_fields[$match_id] = FALSE;
@@ -232,33 +267,53 @@ class UserFieldsEventSubscriber implements EventSubscriberInterface {
     $account = $event->getAccount();
     $config = $this->configFactory->get(static::CONFIG_OBJECT_NAME);
     $mappings = $config->get('field_mappings');
+    $sync_multiple_values = (bool) $config->get('multiple_values');
     $validation_errors = [];
     if (is_array($mappings)) {
       $compound_field_values = [];
       $changed_compound_field_values = [];
+      $multiple_field_values = [];
+      $multiple_field_sources = [];
       foreach ($mappings as $mapping) {
         // If the attribute name is invalid, or the field does not exist, spam
         // the logs on every login until the mapping is fixed.
         if (empty($mapping['attribute_name']) || !is_string($mapping['attribute_name'])) {
           $this->logger->warning('Invalid SAML attribute %attribute detected in mapping; the mapping must be fixed.');
+          continue;
         }
         elseif (empty($mapping['field_name']) || !is_string($mapping['field_name'])) {
           $this->logger->warning('Invalid user field mapped from SAML attribute %attribute; the mapping must be fixed.', ['%attribute' => $mapping['attribute_name']]);
+          continue;
         }
+        $account_field_name = strstr($mapping['field_name'], ':', TRUE);
+        if ($account_field_name) {
+          $sub_field_name = substr($mapping['field_name'], strlen($account_field_name) + 1);
+        }
+        else {
+          $account_field_name = $mapping['field_name'];
+          $sub_field_name = '';
+        }
+        $field_definition = $account->getFieldDefinition($account_field_name);
+
+        if ($sync_multiple_values && $field_definition && !$sub_field_name
+            && $field_definition->getFieldStorageDefinition()->isMultiple()) {
+          // Multi-value field, with synchronizing all values enabled: collect
+          // all values, to set them (together with values from other
+          // attributes mapped to the same field) after processing all
+          // mappings. Skip silently if the attribute is not present or has no
+          // 'updatable' values.
+          $values = $this->getUpdatableAttributeValues($mapping['attribute_name'], $event->getAttributes());
+          if ($values) {
+            $multiple_field_values[$account_field_name] = array_merge($multiple_field_values[$account_field_name] ?? [], $values);
+            $multiple_field_sources[$account_field_name][] = $mapping['attribute_name'];
+          }
+          continue;
+        }
+
         // Skip silently if the configured attribute is not present in our
         // data or if its value is considered 'empty / not updatable'.
         $value = $this->getUpdatableAttributeValue($mapping['attribute_name'], $event->getAttributes());
         if (isset($value)) {
-          $account_field_name = strstr($mapping['field_name'], ':', TRUE);
-          if ($account_field_name) {
-            $sub_field_name = substr($mapping['field_name'], strlen($account_field_name) + 1);
-          }
-          else {
-            $account_field_name = $mapping['field_name'];
-            $sub_field_name = '';
-          }
-
-          $field_definition = $account->getFieldDefinition($account_field_name);
           if (!$field_definition) {
             $this->logger->warning('User field %field is mapped from SAML attribute %attribute, but does not exist; the mapping must be fixed.', [
               '%field' => $mapping['field_name'],
@@ -266,8 +321,9 @@ class UserFieldsEventSubscriber implements EventSubscriberInterface {
             ]);
           }
           elseif ($sub_field_name && !in_array($field_definition->getType(), SamlauthMappingEditForm::COMPLEX_FIELD_TYPES)) {
-            // 'address' is the only compound field type we tested so far.
-            $this->logger->warning('Unsuppoted user field type %type; skipping field mapping.', [
+            // Don't support writing into compound fields that noone's ever
+            // tested / vouched for.
+            $this->logger->warning('Unsupported user field type %type; skipping field mapping.', [
               '%type' => $field_definition->getType(),
             ]);
           }
@@ -296,7 +352,7 @@ class UserFieldsEventSubscriber implements EventSubscriberInterface {
               // validation needs to be done on the field as a whole, and other
               // attributes may be mapped to other sub values.
               if (!isset($compound_field_values[$account_field_name])) {
-                // TypedData: this only works with multivalue fields but I
+                // TypedData: this only works with multi-value fields, but I
                 // guess that's a given anyway. We can either get() the
                 // single value (specific object) or getValue() it, in which
                 // case we assume it's an array, for our purpose. In the former
@@ -339,6 +395,37 @@ class UserFieldsEventSubscriber implements EventSubscriberInterface {
           else {
             $validation_errors[] = implode(' + ', $changed_compound_field_values)
               . " > $field_name";
+          }
+        }
+      }
+      foreach ($multiple_field_values as $field_name => $values) {
+        $storage_definition = $account->getFieldDefinition($field_name)->getFieldStorageDefinition();
+        $cardinality = $storage_definition->getCardinality();
+        if ($cardinality > 0 && count($values) > $cardinality) {
+          $this->logger->debug('SAML attribute(s) %attributes contain @count values, but user field %field can hold only @cardinality; the remaining values are ignored.', [
+            '%attributes' => implode(', ', $multiple_field_sources[$field_name]),
+            '@count' => count($values),
+            '%field' => $field_name,
+            '@cardinality' => $cardinality,
+          ]);
+        }
+        $main_property = $storage_definition->getMainPropertyName() ?: 'value';
+        $current_values = array_map(fn($item) => $item[$main_property] ?? NULL, $account->get($field_name)->getValue());
+        // Compare before truncating the values, so that a field which already
+        // contains as many of the values as it can hold is not updated (with
+        // a different selection of values) when the IdP changes their order.
+        if (!$this->areInputValuesEqual($values, $current_values, $field_name, $cardinality)) {
+          if ($cardinality > 0) {
+            $values = array_slice($values, 0, $cardinality);
+          }
+          $valid = $this->validateAccountFieldValue($values, $account, $field_name);
+          if ($valid) {
+            $account->set($field_name, $values);
+            $event->markAccountChanged();
+          }
+          else {
+            $validation_errors[] = implode(' + ', $multiple_field_sources[$field_name])
+              . ' (' . var_export($values, TRUE) . ") > $field_name";
           }
         }
       }
@@ -388,6 +475,9 @@ class UserFieldsEventSubscriber implements EventSubscriberInterface {
    * field. This standard implementation treats empty strings as "no value"
    * rather than "an empty value".
    *
+   * This function should not be called when the 'multiple_values' config
+   * option is enabled, and it may be deprecated in the future.
+   *
    * @param string $name
    *   The name of a SAML attribute.
    * @param array $attributes
@@ -410,11 +500,94 @@ class UserFieldsEventSubscriber implements EventSubscriberInterface {
   }
 
   /**
+   * Returns 'updatable' values from a multi-value SAML attribute.
+   *
+   * This is the multi-value equivalent of getUpdatableAttributeValue(), used
+   * for synchronizing into user fields that can hold multiple values. Values
+   * considered 'empty' are left out.
+   *
+   * @param string $name
+   *   The name of a SAML attribute.
+   * @param array $attributes
+   *   The complete set of SAML attributes in the assertion. (The attributes
+   *   can currently be duplicated, keyed both by their name and friendly name.)
+   *
+   * @return array
+   *   The SAML attribute values, numerically indexed; empty array if the
+   *   attribute was not found or has no values that should be used for
+   *   updating.
+   */
+  protected function getUpdatableAttributeValues($name, array $attributes) {
+    $values = [];
+    if (isset($attributes[$name])) {
+      if (!is_array($attributes[$name])) {
+        $this->logger->debug('SAML attribute %name has a non-array value; this points to a coding error somewhere (since the SAML standard seems to mandate this).', ['%name' => $name]);
+        $values = [$attributes[$name]];
+      }
+      else {
+        $values = $attributes[$name];
+      }
+    }
+
+    return array_values(array_filter($values, fn($value) => isset($value) && !$this->isInputValueEqual($value, '')));
+  }
+
+  /**
+   * Checks if a user account field's values are equal to a list of inputs.
+   *
+   * The order of values does not matter, because the order of SAML attribute
+   * values is not significant (and IdPs may send them in a different order on
+   * each login), but the number of occurrences of each value does.
+   *
+   * If $cardinality is passed, and the field cannot hold all input values, its
+   * values are considered equal if it holds $cardinality values and these are
+   * a subset of the input values. (This prevents the field from being updated
+   * with a different subset of values, when the input values' order changes.)
+   *
+   * @param array $input_values
+   *   The input values, numerically indexed. These should not be truncated to
+   *   the field's cardinality.
+   * @param array $field_values
+   *   The (main property) values of all items in a user account field,
+   *   numerically indexed.
+   * @param string $account_field_name
+   *   The field name in the user account.
+   * @param int $cardinality
+   *   (Optional) cardinality of the field. If passed, this influences when
+   *   values are considered equal, per above. If not, input with a different
+   *   amount of values as the field is always considered unequal.
+   *
+   * @return bool
+   *   Indicates whether the field values are considered equal to the input.
+   */
+  protected function areInputValuesEqual(array $input_values, array $field_values, $account_field_name = '', $cardinality = FieldStorageDefinitionInterface::CARDINALITY_UNLIMITED) {
+    $expected_count = $cardinality > 0 ? min(count($input_values), $cardinality) : count($input_values);
+    if (count($field_values) !== $expected_count) {
+      return FALSE;
+    }
+    // Match each field value to a different, equal input value.
+    foreach ($field_values as $field_value) {
+      $matched = FALSE;
+      foreach ($input_values as $delta => $input_value) {
+        if ($this->isInputValueEqual($input_value, $field_value, $account_field_name)) {
+          unset($input_values[$delta]);
+          $matched = TRUE;
+          break;
+        }
+      }
+      if (!$matched) {
+        return FALSE;
+      }
+    }
+    return TRUE;
+  }
+
+  /**
    * Checks if an input value is equal to a user account field value.
    *
    * This is abstracted into a separate method because the definition of
    * "equals" is not fully clear / so it's easier to override if necessary. (It
-   * would be great if we could just do $input_value != $field_value but that
+   * would be great if we could just do $input_value != $field_value, but that
    * implies trust that the attribute data is properly 'typed' and does not
    * contain meaningless values.)
    *
@@ -431,19 +604,19 @@ class UserFieldsEventSubscriber implements EventSubscriberInterface {
   protected function isInputValueEqual($input_value, $field_value, $account_field_name = '') {
     // This represents what is most likely for values from an unknown source:
     // - string values are equal to their numeric equivalent.
-    // - NULL is equal to '', because our default assumption is that an empty
-    //   string means "no value" rather than "an empty value".
+    // - NULL equals '': assume an empty string means "no value" rather than
+    //   "an empty value".
     // - 0/"0"/0.00 are equal, but not equal to ''/NULL and not equal to "00"
     //   or "0x".
     return (is_scalar($input_value) || $input_value === NULL) && (is_scalar($field_value) || $field_value === NULL)
       ? (string) $input_value === (string) $field_value
-      // We don't care much about the '===' below; it's just there because we
+      // We don't care much about below condition; it's just there because we
       // can't cast non-scalars to string and don't want strange input values
       // to cause PHP notices when they're cast to another type. It could
       // likely be '==' too but
-      // - We don't know realistic situations where it makes a difference.
+      // - There are no known realistic situations where it makes a difference.
       // - Erring on the side of "inequal" seems valid - because in practice
-      //   this means erring on the side of too many update calls.
+      //   this means erring on the side of too many updates, vs. skipping them.
       // (Also: [] == null even though [] != false. Not that we care; just
       // noting this for completeness in case this code is reused elsewhere.)
       : $input_value === $field_value;
@@ -486,7 +659,7 @@ class UserFieldsEventSubscriber implements EventSubscriberInterface {
         // - Log a second message mentioning the account and attribute name.
         //   This spams logs and isn't very clear.
         // We'll do the first, and hope that a caller will log extra info if
-        // necessary, so it can choose whether or not to be 'spammy'.
+        // necessary, so it can choose whether to be 'spammy'.
         if ($violation instanceof ConstraintViolation) {
           [$message, $context] = $this->getLoggableParameters($violation);
           $this->logger->warning($message, $context);
@@ -539,10 +712,10 @@ class UserFieldsEventSubscriber implements EventSubscriberInterface {
   /**
    * Returns value from a SAML attribute; logs anything strange.
    *
-   * This is suitable for single-value attributes. For multi-value attributes,
-   * we log a debug message to make clear we're dropping data (because this
-   * indicates that the site owner may need to take care of getting more
-   * sophisticated path mapping code).
+   * This is suitable for single-value attributes; multi-value attributes cause
+   * a debug message to make clear that data is dropped. This function should
+   * not be called when the 'multiple_values' config option is enabled, and it
+   * may be deprecated in the future.
    *
    * @param string $name
    *   The name of a SAML attribute.
@@ -564,7 +737,7 @@ class UserFieldsEventSubscriber implements EventSubscriberInterface {
       }
       elseif ($attributes[$name]) {
         if (count($attributes[$name]) > 1) {
-          $this->logger->debug('SAML attribute %name has multiple values; we only support using the first one: @values.', [
+          $this->logger->debug('SAML attribute %name has multiple values; only the first one is used for linking users, or for synchronizing into a field that is not configured to receive all values: @values.', [
             '%name' => $name,
             '@values' => function_exists('json_encode') ? json_encode($attributes[$name]) : var_export($attributes[$name], TRUE),
           ]);

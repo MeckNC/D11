@@ -2,17 +2,22 @@
 
 namespace Drupal\samlauth;
 
+use Drupal\Component\Datetime\TimeInterface;
+use Drupal\Component\Utility\UrlHelper;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Config\ImmutableConfig;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Flood\FloodInterface;
+use Drupal\Core\KeyValueStore\KeyValueExpirableFactoryInterface;
 use Drupal\Core\Messenger\MessengerInterface;
+use Drupal\Core\Path\PathValidatorInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Session\AnonymousUserSession;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\StringTranslation\TranslationInterface;
 use Drupal\Core\Url;
-use Drupal\externalauth\Authmap;
+use Drupal\Core\Utility\Token;
+use Drupal\externalauth\AuthmapInterface;
 use Drupal\externalauth\ExternalAuth;
 use Drupal\key\KeyRepositoryInterface;
 use Drupal\samlauth\Event\SamlauthEvents;
@@ -20,8 +25,11 @@ use Drupal\samlauth\Event\SamlauthLibraryConfigAlterEvent;
 use Drupal\samlauth\Event\SamlauthUserLinkEvent;
 use Drupal\samlauth\Event\SamlauthUserSyncEvent;
 use Drupal\Core\TempStore\PrivateTempStoreFactory;
+use Drupal\user\LogoutFinalizer;
 use Drupal\user\UserInterface;
 use OneLogin\Saml2\Auth;
+use OneLogin\Saml2\AuthnRequest;
+use OneLogin\Saml2\Constants as SamlConstants;
 use OneLogin\Saml2\Error as SamlError;
 use OneLogin\Saml2\Utils as SamlUtils;
 use Psr\Log\LoggerInterface;
@@ -35,9 +43,12 @@ use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
  * There's no formal interface here, only a promise to not change things in
  * breaking ways in the 3.x releases. The division in responsibilities between
  * this class and SamlController (which calls most of its public methods) is
- * partly arbitrary. It's roughly "Controller contains code dealing with
- * redirects; SamlService contains the other logic". Code will likely be moved
- * around to new classes in 4.x.
+ * partly arbitrary. It's roughly:
+ * - Controller contains code dealing with redirects, done after processing;
+ * - SamlService contains the rest of the logic, plus a global method for
+ *   deriving the redirect URLs (because that needs to be called from a confirm
+ *   form too).
+ * Code will likely be moved around to new classes in 4.x.
  */
 class SamlService {
   use StringTranslationTrait;
@@ -45,11 +56,38 @@ class SamlService {
   const NAMEID_MOCK_ATTRIBUTE_NAME = '!nameid';
 
   /**
+   * The lifetime, in seconds, of a used assertion ID without expiry time.
+   *
+   * Assertion IDs are stored to detect replayed authentication responses. They
+   * are normally kept until the assertion's NotOnOrAfter time; this lifetime
+   * is used if the assertion does not specify one.
+   */
+  const ASSERTION_ID_FALLBACK_LIFETIME = 3600;
+
+  /**
    * Auth objects (usually 0 or 1) representing the current request state.
    *
    * @var \OneLogin\Saml2\Auth[]
    */
   protected $samlAuth;
+
+  /**
+   * Private store for SAML session data.
+   *
+   * @var \Drupal\Core\TempStore\PrivateTempStore
+   */
+  protected $privateTempStore;
+
+  /**
+   * The Key repository service.
+   *
+   * This is set when the key module is installed. (Not when the key_asymmetric
+   * module is installed. The latter is necessary for entering public/private
+   * keys but reading them will work fine without it, it seems.)
+   *
+   * @var \Drupal\key\KeyRepositoryInterface
+   */
+  protected $keyRepository;
 
   /**
    * The ExternalAuth service.
@@ -61,7 +99,7 @@ class SamlService {
   /**
    * The Authmap service.
    *
-   * @var \Drupal\externalauth\Authmap
+   * @var \Drupal\externalauth\AuthmapInterface
    */
   protected $authmap;
 
@@ -101,13 +139,6 @@ class SamlService {
   protected $requestStack;
 
   /**
-   * Private store for SAML session data.
-   *
-   * @var \Drupal\Core\TempStore\PrivateTempStore
-   */
-  protected $privateTempStore;
-
-  /**
    * The flood service.
    *
    * @var \Drupal\Core\Flood\FloodInterface
@@ -129,62 +160,92 @@ class SamlService {
   protected $messenger;
 
   /**
-   * The Key repository service.
+   * The path validator.
    *
-   * This is set when the key module is installed. (Not when the key_asymmetric
-   * module is installed. The latter is necessary for entering public/private
-   * keys but reading them will work fine without it, it seems.)
-   *
-   * @var \Drupal\key\KeyRepositoryInterface
+   * @var \Drupal\Core\Path\PathValidatorInterface
    */
-  protected $keyRepository;
+  protected $pathValidator;
+
+  /**
+   * The token service.
+   *
+   * @var \Drupal\Core\Utility\Token
+   */
+  protected $token;
+
+  /**
+   * The expirable key-value store factory.
+   *
+   * @var \Drupal\Core\KeyValueStore\KeyValueExpirableFactoryInterface
+   */
+  protected $keyValueExpirable;
+
+  /**
+   * The time service.
+   *
+   * @var \Drupal\Component\Datetime\TimeInterface
+   */
+  protected $time;
 
   /**
    * Constructs a new SamlService.
-   *
-   * Service responsible for managing SAML authentication flows and user account
-   * operations. Handles login, logout, attribute synchronization and account
-   * linking between SAML identity providers and Drupal user accounts.
-   *
-   * @param \Drupal\externalauth\ExternalAuth $external_auth
-   *   The ExternalAuth service for managing external authentication.
-   * @param \Drupal\externalauth\Authmap $authmap
-   *   The Authmap service for managing authentication mappings.
-   * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
-   *   The config factory for accessing module configuration.
-   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
-   *   The EntityTypeManager service for loading/saving entities.
-   * @param \Psr\Log\LoggerInterface $logger
-   *   A logger instance for SAML-related operations.
-   * @param \Symfony\Component\EventDispatcher\EventDispatcherInterface $event_dispatcher
-   *   The event dispatcher for SAML events.
-   * @param \Symfony\Component\HttpFoundation\RequestStack $request_stack
-   *   The request stack for accessing current request.
-   * @param \Drupal\Core\TempStore\PrivateTempStoreFactory $temp_store_factory
-   *   A temp data store factory for SAML session data.
-   * @param \Drupal\Core\Flood\FloodInterface $flood
-   *   The flood service for rate limiting.
-   * @param \Drupal\Core\Session\AccountInterface $current_user
-   *   The current user service.
-   * @param \Drupal\Core\Messenger\MessengerInterface $messenger
-   *   The messenger service for user notifications.
-   * @param \Drupal\Core\StringTranslation\TranslationInterface $translation
-   *   The string translation service.
    */
-  public function __construct(ExternalAuth $external_auth, Authmap $authmap, ConfigFactoryInterface $config_factory, EntityTypeManagerInterface $entity_type_manager, LoggerInterface $logger, EventDispatcherInterface $event_dispatcher, RequestStack $request_stack, PrivateTempStoreFactory $temp_store_factory, FloodInterface $flood, AccountInterface $current_user, MessengerInterface $messenger, TranslationInterface $translation) {
-    $this->externalAuth = $external_auth;
+  public function __construct(
+    ExternalAuth $externalAuth,
+    AuthmapInterface $authmap,
+    ConfigFactoryInterface $configFactory,
+    EntityTypeManagerInterface $entityTypeManager,
+    // @todo Fix this apparent antipattern (despite Core doing it too; inject
+    //   loggerFactory instead). Also fix privateTempStore vs factory?
+    LoggerInterface $logger,
+    EventDispatcherInterface $eventDispatcher,
+    RequestStack $requestStack,
+    PrivateTempStoreFactory $temp_store_factory,
+    FloodInterface $flood,
+    AccountInterface $currentUser,
+    MessengerInterface $messenger,
+    TranslationInterface $translation,
+    ?PathValidatorInterface $pathValidator = NULL,
+    ?Token $token = NULL,
+    ?KeyValueExpirableFactoryInterface $keyValueExpirable = NULL,
+    ?TimeInterface $time = NULL,
+  ) {
+    $this->externalAuth = $externalAuth;
     $this->authmap = $authmap;
-    $this->configFactory = $config_factory;
-    $this->entityTypeManager = $entity_type_manager;
+    $this->configFactory = $configFactory;
+    $this->entityTypeManager = $entityTypeManager;
     $this->logger = $logger;
-    $this->eventDispatcher = $event_dispatcher;
-    $this->requestStack = $request_stack;
-    $this->privateTempStore = $temp_store_factory->get('samlauth');
+    $this->eventDispatcher = $eventDispatcher;
+    $this->requestStack = $requestStack;
     $this->flood = $flood;
-    $this->currentUser = $current_user;
+    $this->currentUser = $currentUser;
     $this->messenger = $messenger;
+    $this->pathValidator = $pathValidator;
+    $this->token = $token;
+    $this->keyValueExpirable = $keyValueExpirable;
+    $this->time = $time;
+    if (!$this->pathValidator) {
+      @trigger_error('Calling ' . __METHOD__ . '() without the $pathValidator argument is deprecated in samlauth:8.x-3.15 and it will be required in samlauth:4.0.0. See https://www.drupal.org/project/samlauth/issues/3413634', E_USER_DEPRECATED);
+      // @phpstan-ignore globalDrupalDependencyInjection.useDependencyInjection
+      $this->pathValidator = \Drupal::service('path.validator');
+    }
+    if (!$this->token) {
+      @trigger_error('Calling ' . __METHOD__ . '() without the $token argument is deprecated in samlauth:8.x-3.15 and it will be required in samlauth:4.0.0. See https://www.drupal.org/project/samlauth/issues/3413634', E_USER_DEPRECATED);
+      // @phpstan-ignore globalDrupalDependencyInjection.useDependencyInjection
+      $this->token = \Drupal::service('token');
+    }
+    if (!$this->keyValueExpirable) {
+      @trigger_error('Calling ' . __METHOD__ . '() without the $keyValueExpirable argument is deprecated in samlauth:8.x-3.15 and it will be required in samlauth:4.0.0. See https://www.drupal.org/project/samlauth/issues/3413634', E_USER_DEPRECATED);
+      // @phpstan-ignore globalDrupalDependencyInjection.useDependencyInjection
+      $this->keyValueExpirable = \Drupal::service('keyvalue.expirable');
+    }
+    if (!$this->time) {
+      @trigger_error('Calling ' . __METHOD__ . '() without the $time argument is deprecated in samlauth:8.x-3.15 and it will be required in samlauth:4.0.0. See https://www.drupal.org/project/samlauth/issues/3413634', E_USER_DEPRECATED);
+      // @phpstan-ignore globalDrupalDependencyInjection.useDependencyInjection
+      $this->time = \Drupal::service('datetime.time');
+    }
+    $this->privateTempStore = $temp_store_factory->get('samlauth');
     $this->setStringTranslation($translation);
-
     $config = $this->configFactory->get('samlauth.authentication');
     // setProxyVars lets the SAML PHP Toolkit use 'X-Forwarded-*' HTTP headers
     // for identifying the SP URL, but we should pass the Drupal/Symfony base
@@ -200,14 +261,138 @@ class SamlService {
   /**
    * Set the Key repository service.
    *
-   * This has a separate setter (unlike all other dependent objects mentioned
-   * in the constructor) because it's an optional dependency.
+   * This has a separate setter (unlike all other constructor orguments)
+   * because it's an optional dependency / the interface may not exist.
    *
    * @param \Drupal\key\KeyRepositoryInterface $key_repository
    *   the Key repository service.
    */
   public function setKeyRepository(KeyRepositoryInterface $key_repository) {
     $this->keyRepository = $key_repository;
+  }
+
+  /**
+   * Gets a URL to add as RelayState / to redirect to after Drupal login-logout.
+   *
+   * This is used by both the login/logout endpoints (to get a RelayState value
+   * to add to the SAML message, before redirecting to the IdP), and the acs/
+   * sls endpoints (to construct a RedirectResponse, likely using the
+   * same RelayState value as received back from the IdP).
+   *
+   * Also unsets the 'destination' parameter in the query, so that the
+   * redirect (to the IdP or RelayState-specified URL) happens correctly. (This
+   * method is assumed to be by SAML login/logout routes.)
+   *
+   * Strange method name: the config/defaults were added later, to fix
+   * multilanguage issues.
+   *
+   * @param bool $flow_is_logout
+   *   Which flow: FALSE = login flow, TRUE = logout flow.
+   * @param bool $returned_from_idp
+   *   Which flow state: FALSE = before redirecting to IdP, FALSE = after.
+   *
+   * @todo in v4: finish refactoring: move the remaining (shortened)
+   *   getRedirectUrlAfterProcessing() code into here.
+   *
+   * @todo Reevaluate the decision to send RelayState always as absolute URL.
+   *   (Doesn't seem to have been made consciously - except maybe to follow the
+   *   SAML toolkit's default behavior.)
+   */
+  public function getRedirectUrl(bool $flow_is_logout, bool $returned_from_idp): Url {
+    $url = NULL;
+    // After return from IdP, IF no RelayState set, keep the 'destination' and
+    // let Core act on it. (It's most likely set by hook_user_login, highly
+    // unlikely to be set in a GET request to the SLS endpoint.)
+    if (!$returned_from_idp) {
+      // Assume 'destination' is already sanitized (and not external), enforced
+      // by RequestSanitizer::processParameterBag(), called by DrupalKernel.
+      $request_query_parameters = $this->requestStack->getCurrentRequest()->query;
+      $destination = $request_query_parameters->get('destination');
+      if ($destination) {
+        // Drupal immediately redirects to the path set in the 'destination'
+        // parameter (for the current URL being handled). Remove it, to
+        // properly redirect to the IdP.
+        // @todo when supporting >= D11, inject @redirect_response_subscriber
+        //   and suppress using setIgnoreDestination(). (#2950883)
+        $request_query_parameters->remove('destination');
+
+        // Assume destination can include the base path, which therefore must
+        // be stripped before processing, ONLY if it has a starting slash.
+        // This is unspecified / possibly-changing Core behavior; see also:
+        // https://drupal.org/i/2939159 / https://drupal.org/i/2418219.
+        if (str_starts_with($destination, '/')) {
+          $base_path = $this->requestStack->getCurrentRequest()->getBasePath();
+          if (str_starts_with($destination, $base_path)) {
+            $destination = substr($destination, strlen($base_path));
+          }
+        }
+        else {
+          $destination = '/' . $destination;
+        }
+        // A reminder: this works for unknown paths too; those don't get path
+        // processing applied.
+        $url = Url::fromUri('internal:' . $destination);
+      }
+    }
+
+    // Get URL from config, unless ACS failed to log in.
+    if (!$url && !($returned_from_idp && !$flow_is_logout && !$this->currentUser->isAuthenticated())) {
+      $destination = $this->configFactory->get('samlauth.authentication')
+        ->get($flow_is_logout ? 'logout_redirect_url' : 'login_redirect_url');
+      // Tokens (e.g. [current-user:uid]) must be replaced after the login /
+      // logout has finished, like was done until v3.14. So before redirecting
+      // to the IdP, skip a value containing tokens; the default destination
+      // is sent as RelayState, and the configured value is evaluated after
+      // returning from the IdP. See SamlController::getDeferredRedirectUrl().
+      if ($destination && !$returned_from_idp && $this->token->scan($destination)) {
+        $destination = NULL;
+      }
+      if ($destination) {
+        // @todo in v4: remove token replacement. I introduced it in #2670118
+        //   (2017), but its usefulness is disputable since I never even fed
+        //   'user' context into the call. Its removal has been announced in
+        //   README.md for years.
+        if (isset($this->token)) {
+          $destination = $this->token->replace($destination);
+        }
+        // Internal inconsistency in this module:
+        // - The destination can handle unknown paths. (Comments in controller
+        //   code have stated for years that they were disallowed, but the code
+        //   didn't work for absolute URLs with the 'destination' parameter.)
+        // - Unknown paths in the config value are disallowed. (Check is done
+        //   in the config form and in post-ACS processing.)
+        // When adding pre-ACS handling of the config value here, this
+        // behavior wasn't changed. (Yet? There's nothing against passing an
+        // invalid path to the IDP / RedirectResponse and letting Drupal
+        // respond with a 403, instead of silently redirecting somewhere else.)
+        $url = UrlHelper::isExternal($destination)
+          ? Url::fromUri($destination)
+          : $this->pathValidator?->getUrlIfValidWithoutAccessCheck($destination);
+        if (!$url) {
+          $this->logger->warning('@urltype is not a valid path; falling back to default.', [
+            // These terms are now not translatable. Oh, well.
+            '@urltype' => $flow_is_logout ? 'Logout Redirect URL' : 'Login Redirect URL',
+          ]);
+        }
+      }
+    }
+
+    if (!$url) {
+      // Default hardcoded route.
+      if ($this->currentUser->isAuthenticated() && $returned_from_idp) {
+        // This shouldn't happen in practice because the RelayState should
+        // always be set in this after-ACS-processing case.
+        $url = Url::fromRoute('entity.user.canonical', ['user' => $this->currentUser->id()]);
+      }
+      else {
+        // When redirecting to the IdP login endpoint, set RelayState to /user.
+        // We don't know yet if Drupal login will succeed, but it's the only
+        // chance to set a language-dependent path.
+        $url = Url::fromRoute($flow_is_logout || $returned_from_idp ? '<front>' : 'user.page');
+      }
+    }
+
+    return $url;
   }
 
   /**
@@ -306,6 +491,52 @@ class SamlService {
   }
 
   /**
+   * Initiates a SAML2 authentication flow via HTTP-POST binding.
+   *
+   * @param string $return_to
+   *   (optional) The path to return the user to after a successful login. If
+   *   not specified, the user will be redirected to the front page.
+   * @param array $parameters
+   *   (optional) Extra query parameters to add to the returned redirect URL.
+   * @param bool $force_auth
+   *   (optional) Tell the IdP to force authentication. This should present an
+   *   authentication mechanism to the user even if they are logged in already
+   *   from the IdP's viewpoint. It's up to the IdP to actually implement this.
+   *
+   * @return array
+   *   The render array for self-posting HTML Form.
+   */
+  public function postLogin($return_to = NULL, array $parameters = [], $force_auth = FALSE) {
+    $config = $this->configFactory->get('samlauth.authentication');
+    $auth = $this->getSamlAuth('login');
+    $settings = $auth->getSettings();
+    $security = $settings->getSecurityData();
+    $request = new AuthnRequest($settings, $force_auth, FALSE, $config->get('request_set_name_id_policy') ?? TRUE);
+
+    $requestXML = $request->getXML();
+    if (isset($security['authnRequestsSigned']) && $security['authnRequestsSigned']) {
+      $requestXML = SamlUtils::addSign($requestXML, $settings->getSPkey(), $settings->getSPcert(), $security['signatureAlgorithm']);
+    }
+
+    $samlRequest = base64_encode($requestXML);
+
+    $parameters['SAMLRequest'] = $samlRequest;
+    if (!empty($return_to)) {
+      $parameters['RelayState'] = $return_to;
+    }
+
+    if ($config->get('debug_log_saml_out')) {
+      $this->logger->debug('Sending SAML authentication request (HTTP-POST Binding): <pre>@message</pre>', ['@message' => $requestXML]);
+    }
+
+    return [
+      '#theme' => 'samlauth_http_post_binding',
+      '#sso_url' => $auth->getSSOurl(),
+      '#inputs' => $parameters,
+    ];
+  }
+
+  /**
    * Processes a SAML response (Assertion Consumer Service).
    *
    * First checks whether the SAML request is OK, then takes action on the
@@ -321,6 +552,14 @@ class SamlService {
    */
   public function acs() {
     $config = $this->configFactory->get('samlauth.authentication');
+    $max_bytes = $config->get('idp_message_max_size');
+    if ($max_bytes > 0) {
+      $request = $this->requestStack->getCurrentRequest();
+      $len = strlen($request->request->get('SAMLResponse') ?? '');
+      if ($len > $max_bytes) {
+        throw new \RuntimeException("Length of base64-encoded SAML Response ($len) is larger than allowed $max_bytes bytes.");
+      }
+    }
     if ($config->get('debug_log_in')) {
       if (isset($_POST['SAMLResponse'])) {
         $response = base64_decode($_POST['SAMLResponse']);
@@ -364,42 +603,53 @@ class SamlService {
       }
     }
 
-    $logout_different_user = $config->get('logout_different_user');
     if ($this->currentUser->isAuthenticated()) {
-      // Either redirect or log out so that we can log a different user in.
-      // 'Redirecting' is done by the caller - so we can just return from here.
+      // Either keep current user and let the caller continue (normally or
+      // 'error path', depending on $acs_exception), or log out so that we can
+      // log a different user in.
+      $continue_logged_in = FALSE;
       if (isset($account) && $account->id() === $this->currentUser->id()) {
-        // Noting that we were already logged in probably isn't useful. (Core's
-        // user/reset link isn't a good case to compare: it always logs the
+        // Telling the user that we were already logged in likely isn't useful.
+        // (Core's user/reset link isn't a good comparison: it always logs the
         // user out and presents the "Reset password" form with a login button.
         // 'drush uli' links, at least on D7, display an info message "please
         // reset your password" because they land on the user edit form.)
-        return !isset($acs_exception);
+        $continue_logged_in = TRUE;
       }
-      if (!$logout_different_user) {
+      elseif (!$config->get('logout_different_user')) {
         // Message similar to when a user/reset link is followed.
-        $this->messenger->addWarning($this->t('Another user (%other_user) is already logged into the site on this computer, but you tried to log in as user %login_user through an external authentication provider. Please <a href=":logout">log out</a> and try again.', [
+        $this->messenger->addWarning($this->t('Another user (%other_user) is already logged into the site in this browser, but you tried to log in as user %login_user through an external authentication provider. Please <a href=":logout">log out</a> and try again.', [
           '%other_user' => $this->currentUser->getAccountName(),
           '%login_user' => $account ? $account->getAccountName() : '?',
           // Point to /user/logout rather than /saml/logout because we don't
           // want to make people log out from all their logged-in sites.
           ':logout' => Url::fromRoute('user.logout')->toString(),
         ]));
+        $continue_logged_in = TRUE;
+      }
+      if ($continue_logged_in) {
+        // The currently authenticated user can stay logged in, even when ACS
+        // processing failed; redirect to the regular post-login page. Still,
+        // log the error when processing failed.
+        if (isset($acs_exception)) {
+          $this->logger->notice('ACS failed, while previous user @other_user continues being logged in: @message.', [
+            '@other_user' => $this->currentUser->getAccountName(),
+            '@message' => $acs_exception->getMessage(),
+          ]);
+        }
         return !isset($acs_exception);
       }
-      // If the SAML response indicates (/ if the processing generated) an
-      // error, we don't want to log the current user out but we want to
-      // clearly indicate that someone else is still logged in.
+
       if (isset($acs_exception)) {
-        $this->messenger->addWarning($this->t('Another user (%other_user) is already logged into the site on this computer. You tried to log in through an external authentication provider, which failed, so the user is still logged in.', [
+        // Don't log out of the current account, but clearly indicate that it's
+        // still logged in. And throw/redirect to the error page.
+        $this->messenger->addWarning($this->t('Another user (%other_user) is already logged into the site in this browser. You tried to log in through an external authentication provider, which failed, so the user is still logged in.', [
           '%other_user' => $this->currentUser->getAccountName(),
         ]));
       }
       else {
-        // It doesn't matter whether we delete the old user's data from
-        // the temp store, but why not.
         $this->drupalLogoutHelper(TRUE, FALSE, TRUE);
-        $this->messenger->addStatus($this->t('Another user (%other_user) was already logged into the site on this computer, and has now been logged out.', [
+        $this->messenger->addStatus($this->t('Another user (%other_user) was already logged into the site in this browser, and has now been logged out.', [
           '%other_user' => $this->currentUser->getAccountName(),
         ]));
       }
@@ -434,6 +684,9 @@ class SamlService {
    * The mechanics of checking whether there are any errors are not so
    * straightforward, so this helper function hopes to abstract that away.
    *
+   * @return void
+   *   Nothing. (Remove this and add return type in v4.)
+   *
    * @todo should we also check a Response against the ID of the request we
    *   sent earlier? Seems to be not absolutely required on top of the validity
    *   / signature checks which the library already does - but every extra
@@ -464,6 +717,41 @@ class SamlService {
       // case the library code changes - in which case we should reevaluate.
       throw new \RuntimeException('SAML authentication response was apparently not fully validated even when no error was provided.');
     }
+    if ($config->get('security_reject_replayed_assertions') ?? TRUE) {
+      $this->checkAssertionReplay($auth->getLastAssertionId() ?? '', $auth->getLastAssertionNotOnOrAfter());
+    }
+  }
+
+  /**
+   * Registers an assertion ID as used; throws an exception if it already was.
+   *
+   * Check the assertion ID rather than the response ID, because an assertion
+   * which is signed by itself can be wrapped in a new response with a
+   * different ID. The ID is remembered for as long as the assertion is valid,
+   * plus the clock drift allowed by the SAML Toolkit.
+   *
+   * @param string $assertion_id
+   *   The ID of the assertion in the authentication response.
+   * @param int|null $not_on_or_after
+   *   The timestamp after which the assertion is no longer valid, if known.
+   */
+  protected function checkAssertionReplay(string $assertion_id, ?int $not_on_or_after): void {
+    if (!$assertion_id) {
+      // Log spamming can only be prevented by disabling the non-working config,
+      // or (better) fixing the SAMLResponses / code that interprets them.
+      $this->logger->debug('Replayed assertions check skipped, because no assertion ID found.');
+      return;
+    }
+
+    $store = $this->keyValueExpirable->get('samlauth_assertion_ids');
+    // Expire value is relative to the request time.
+    $now = $this->time->getRequestTime();
+    $expire = ($not_on_or_after ?? $now + self::ASSERTION_ID_FALLBACK_LIFETIME) - $now;
+    // IfNotExists() can be atomic (in theory; default implementation isn't),
+    // which could prevent race conditions.
+    if (!$store->setWithExpireIfNotExists($assertion_id, TRUE, max($expire, 0) + SamlConstants::ALLOWED_CLOCK_DRIFT)) {
+      throw new \RuntimeException('SAML assertion with ID ' . $assertion_id . ' was already used; possible replay attack.');
+    }
   }
 
   /**
@@ -471,10 +759,21 @@ class SamlService {
    *
    * Split off from acs() to... have at least some kind of split.
    *
+   * Detailed errors can be shown to the user, based on login data in the
+   * request. This is not considered information disclosure, because a
+   * SamlResponse has already been validated.
+   *
    * @param string $unique_id
    *   The unique ID (attribute value) contained in the SAML response.
    * @param \Drupal\Core\Session\AccountInterface|null $account
    *   The existing user account derived from the unique ID, if any.
+   *
+   * @return void
+   *   Nothing. (Remove this and add return type in v4.)
+   *
+   * @todo in v4, replace AccountInterface with UserInterface. Not doing now
+   *   because we might break custom child classes - but passing
+   *   non-UserInterface AccountInterfaces into here likely never worked.
    */
   protected function doLogin($unique_id, ?AccountInterface $account = NULL) {
     $config = $this->configFactory->get('samlauth.authentication');
@@ -495,72 +794,82 @@ class SamlService {
           ]);
         }
       }
-      // Linking by name / email: we also select accounts if they are blocked
-      // (and throw an exception later on) because 1) we don't want the
-      // selection to be dependent on the current account's state; 2) name is
-      // unique and would otherwise lead to another error while trying to
-      // create a new account with duplicate values.
+      // Linking by name / email:
+      // - Also select accounts if they are blocked (and throw an exception
+      //   later on), because
+      //   - matching should not depend on the account's current state;
+      //   - name is unique and would otherwise lead to another error while
+      //     trying to create a new account with duplicate values.
+      // - If linking by both name and email is enabled, and both match: link
+      //   by name.
+      // - If the account-to-be-linked is already linked, or email is
+      //   ambiguous: refuse login.
+      // - If linking is disabled, refuse login if the name/mail already exists.
+      // - Note: when linking by name: whether the email in SAML data gets used
+      //   (or vice versa), and/or whether an error gets thrown for a duplicate
+      //   value, is decided by different code + config (sync_name/mail).
+      $accounts_by_name = $accounts_by_mail = [];
       if (!$account) {
         $name = $this->getAttributeByConfig('user_name_attribute');
-        if (isset($name) && $account_search = $this->entityTypeManager->getStorage('user')->loadByProperties(['name' => $name])) {
-          $account = current($account_search);
-          if ($config->get('map_users_name')) {
+        if (isset($name) && $accounts_by_name = $this->entityTypeManager->getStorage('user')->loadByProperties(['name' => $name])) {
+          // Accounts were matched based on the database collation, i.e.
+          // likely accent-insensitively. Only link an account when the name
+          // actually matches (case-insensitively).
+          $accounts_by_name = array_filter($accounts_by_name,
+            static fn(UserInterface $candidate): bool => strcasecmp($candidate->getAccountName(), $name) === 0);
+          if ($accounts_by_name && $config->get('map_users_name')) {
+            $account = current($accounts_by_name);
             $this->logger->info('SAML login for name @name (as provided in a SAML attribute) matches existing Drupal account @uid; linking account and logging in.', [
               '@name' => $name,
               '@uid' => $account->id(),
             ]);
           }
-          else {
-            // Check ability to link this user by email here, to prevent
-            // another lookup.
-            $account_allowed = FALSE;
-            if ($config->get('map_users_mail') && $mail = $this->getAttributeByConfig('user_mail_attribute')) {
-              if (strcasecmp($mail, $account->getEmail()) == 0) {
-                $this->logger->info('SAML login for email @mail (as provided in a SAML attribute) matches existing Drupal account @uid; linking account and logging in.', [
-                  '@mail' => $mail,
-                  '@uid' => $account->id(),
-                ]);
-                $account_allowed = TRUE;
-              }
-            }
-            if (!$account_allowed) {
-              // We're not configured to link the account by name, but we still
-              // looked it up by name so we can give a better error message
-              // than the one caused by trying to save a new account with a
-              // duplicate name, later.
-              $this->logger->warning('Denying login: SAML login for unique ID @saml_id matches existing Drupal account name @name and we are not configured to automatically link accounts.', [
-                '@saml_id' => $unique_id,
-                '@name' => $account->getAccountName(),
-              ]);
-              throw new UserVisibleException('A local user account with your login name already exists, and the current configuration disallows its use.');
-            }
-          }
         }
       }
       if (!$account) {
         $mail = $this->getAttributeByConfig('user_mail_attribute');
-        if (isset($mail) && $account_search = $this->entityTypeManager->getStorage('user')->loadByProperties(['mail' => $mail])) {
-          $account = current($account_search);
-          if ($config->get('map_users_mail')) {
-            $this->logger->info('SAML login for email @mail (as provided in a SAML attribute) matches existing Drupal account @uid; linking account and logging in.', [
-              '@mail' => $mail,
-              '@uid' => $account->id(),
-            ]);
-          }
-          else {
-            // Treat duplicate email same as duplicate name above.
-            $this->logger->warning('Denying login: SAML login for unique ID @saml_id matches existing Drupal account email @mail and we are not configured to automatically link the account.', [
-              '@saml_id' => $unique_id,
-              '@mail' => $account->getEmail(),
-            ]);
-            throw new UserVisibleException('A local user account with your login email address already exists, and the current configuration disallows its use.');
+        if (isset($mail) && $accounts_by_mail = $this->entityTypeManager->getStorage('user')->loadByProperties(['mail' => $mail])) {
+          // Only link an account when the email actually matches
+          // (case-insensitively) a single account.
+          $accounts_by_mail = array_filter($accounts_by_mail,
+            static fn(UserInterface $candidate): bool => strcasecmp($candidate->getEmail(), $mail) === 0);
+          if ($accounts_by_mail && $config->get('map_users_mail')) {
+            if (count($accounts_by_mail) === 1) {
+              $account = current($accounts_by_mail);
+              $this->logger->info('SAML login for email @mail (as provided in a SAML attribute) matches existing Drupal account @uid; linking account and logging in.', [
+                '@mail' => $mail,
+                '@uid' => $account->id(),
+              ]);
+            }
+            else {
+              $this->logger->warning('Denying login: SAML login for unique ID @saml_id matches multiple Drupal accounts with email @mail: @accounts. Linking by email only works for a unique matched account.', [
+                '@saml_id' => $unique_id,
+                '@mail' => $mail,
+                '@accounts' => implode(', ', array_map(static fn(UserInterface $user): string => $user->getAccountName(), $accounts_by_mail)),
+              ]);
+              throw new UserVisibleException('Multiple existing Drupal accounts match your email.');
+            }
           }
         }
       }
 
-      if ($account) {
+      if ($account && !($accounts_by_name && $accounts_by_mail && $accounts_by_mail != $accounts_by_name)) {
         $this->linkExistingAccount($unique_id, $account);
         $first_saml_login = TRUE;
+      }
+      elseif ($accounts_by_name) {
+        $this->logger->warning('Denying login: SAML login for unique ID @saml_id matches existing Drupal account name @name and we are not configured to automatically link accounts.', [
+          '@saml_id' => $unique_id,
+          '@name' => $name,
+        ]);
+        throw new UserVisibleException('A local user account with your login name already exists, and the current configuration disallows its use.');
+      }
+      elseif ($accounts_by_mail) {
+        $this->logger->warning('Denying login: SAML login for unique ID @saml_id matches existing Drupal account email @mail and we are not configured to automatically link the account.', [
+          '@saml_id' => $unique_id,
+          '@mail' => $mail,
+        ]);
+        throw new UserVisibleException('A local user account with your login email address already exists, and the current configuration disallows its use.');
       }
     }
 
@@ -593,6 +902,7 @@ class SamlService {
     }
     else {
       // Synchronize the user account with SAML attributes if needed.
+      // @phpstan-ignore-next-line - remove when function definition is changed.
       $this->synchronizeUserAttributes($account, FALSE, $first_saml_login);
 
       $this->externalAuth->userLoginFinalize($account, $unique_id, 'samlauth');
@@ -607,15 +917,17 @@ class SamlService {
    * @param \Drupal\user\UserInterface|null $account
    *   The existing user account derived from the unique ID, if any.
    *
+   * @return void
+   *   Nothing. (Remove this and add return type in v4.)
+   *
    * @throws \Drupal\samlauth\UserVisibleException
    *   If linking fails or is denied.
    */
   protected function linkExistingAccount(string $unique_id, ?UserInterface $account) {
     $allowed_roles = $this->configFactory->get('samlauth.authentication')->get('map_users_roles') ?: [];
-    // map_users_role special value ['anonymous'] means "Allow all roles".
-    // Otherwise, 'anonymous' and 'authenticated' must not be / are assumed to
-    // not be part of the map_users_role value; they're "reserved" for possible
-    // future use.
+    // map_users_roles special value ['anonymous'] means "Allow all roles".
+    // Other than that, 'anonymous' and 'authenticated' must not occur in this
+    // value. Explicitly ignore 'authenticated' for extra safety.
     if ($allowed_roles !== [AccountInterface::ANONYMOUS_ROLE]) {
       $disallowed_roles = array_diff($account->getRoles(), (array) $allowed_roles, [AccountInterface::AUTHENTICATED_ROLE]);
       if ($disallowed_roles) {
@@ -654,6 +966,9 @@ class SamlService {
 
   /**
    * Stores the SAML session for later use (on logout).
+   *
+   * @return void
+   *   Nothing. (Remove this and add return type in v4.)
    */
   protected function saveSamlSession() {
     // Remember SAML session values that may be necessary for logout.
@@ -760,13 +1075,21 @@ class SamlService {
   }
 
   /**
-   * Does processing for the Single Logout Service.
+   * Does processing for the Single Logout endpoint.
    *
    * @return null|string
    *   Usually returns nothing. May return a URL to redirect to.
    */
   public function sls() {
     $config = $this->configFactory->get('samlauth.authentication');
+    $max_bytes = $config->get('idp_message_max_size');
+    if ($max_bytes > 0) {
+      $request = $this->requestStack->getCurrentRequest();
+      $len = strlen($request->query->get('SAMLResponse') ?? $request->query->get('SAMLRequest') ?? '');
+      if ($len > $max_bytes) {
+        throw new \RuntimeException("Length of base64-encoded SAML Response/Request ($len) is larger than allowed $max_bytes bytes.");
+      }
+    }
     if ($config->get('debug_log_in')) {
       if (!isset($_GET['SAMLResponse']) && !isset($_GET['SAMLRequest'])) {
         // Continue and let Saml2\Auth throw the error after logging. Not sure
@@ -858,6 +1181,9 @@ class SamlService {
    *   (optional) If TRUE, skip saving the user account.
    * @param bool $first_saml_login
    *   (optional) Indicator of whether the account is newly registered/linked.
+   *
+   * @return void
+   *   Nothing. (Remove this and add return type in v4.)
    */
   public function synchronizeUserAttributes(UserInterface $account, $skip_save = FALSE, $first_saml_login = FALSE) {
     // Dispatch a user_sync event.
@@ -1037,7 +1363,7 @@ class SamlService {
         //     session gets started again, nullifying the fix. (We could hack
         //     the session to be lazy-started instead, but that nullifies the
         //     fix too.)
-        // - pick apart user_logout() and do things ourselves.
+        // - pick apart user_logout() and do things ourselves. <- Doing this.
         // Code copied from user_logout(), mostly unchanged. Let's take care of
         // dependency injection after user_logout() itself is deprecated.
         $user = $this->currentUser;
@@ -1054,16 +1380,23 @@ class SamlService {
         // https://www.drupal.org/project/drupal/issues/2228393#comment-9830813
         // @todo file Core issues (likely two separate) to
         // - make logout + login work
-        // - replace destroy() by invalidate() (has no side effects besides
-        //   point 1, as far as I've seen so far)
+        // - replace destroy() by invalidate() -> 2026: already being done in
+        //   #3570824, destroy() is being deprecated in D12.
         // and remove this code once committed.
         // @phpstan-ignore-next-line
         \Drupal::service('session')->invalidate();
 
         $user->setAccount(new AnonymousUserSession());
       }
+      // @phpstan-ignore-next-line
+      elseif (\Drupal::hasService(LogoutFinalizer::class)) {
+        // @todo properly inject this, and remove else{}. when supporting only
+        //   Core >= 11.5.
+        // @phpstan-ignore-next-line
+        \Drupal::service(LogoutFinalizer::class)->finalizeLogout();
+      }
       else {
-        // @todo properly inject this (and above) after #2012976 lands.
+        // @phpstan-ignore-next-line
         user_logout();
       }
     }
@@ -1134,10 +1467,7 @@ class SamlService {
         'nameIdEncrypted' => (bool) $config->get('security_nameid_encrypt'),
         // Used for acs:
         // TRUE by default AND must be TRUE on existing installations that
-        // didn't have the setting before, so it's the first one to get a
-        // default value. (If we didn't have the (bool) operator, we wouldn't
-        // necessarily need the default - but leaving it out would just invite
-        // a bug later on.)
+        // didn't have the setting before.
         'wantNameId' => (bool) ($config->get('security_want_name_id') ?? TRUE),
         // Used for login / acs(*); indirectly influences metadata(**):
         'wantNameIdEncrypted' => (bool) $config->get('security_nameid_encrypted'),

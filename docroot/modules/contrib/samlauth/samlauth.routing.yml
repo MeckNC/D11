@@ -8,8 +8,6 @@ samlauth.saml_controller_login:
   options:
     _maintenance_access: TRUE
     no_cache: TRUE
-    default_url_options:
-      path_processing: FALSE
 samlauth.saml_controller_reauth:
   path: '/saml/reauth'
   defaults:
@@ -20,20 +18,29 @@ samlauth.saml_controller_reauth:
   options:
     _maintenance_access: TRUE
     no_cache: TRUE
-    default_url_options:
-      path_processing: FALSE
 samlauth.saml_controller_logout:
   path: '/saml/logout'
   defaults:
     _controller: '\Drupal\samlauth\Controller\SamlController::logout'
     _title: 'SAML logout'
   requirements:
-    _access: 'TRUE'
+    # Needs to stay accessible after logging out from Drupal, to enable logging
+    # out from a possibly still existing IdP session.
+    # _csrf_token requirement is added dynamically, for logged-in users only.
+    _custom_access: '\Drupal\samlauth\Controller\SamlController::logoutAccess'
   options:
     _maintenance_access: TRUE
+    _csrf_confirm_form_route: 'samlauth.saml_controller_logout.confirm'
     no_cache: TRUE
-    default_url_options:
-      path_processing: FALSE
+samlauth.saml_controller_logout.confirm:
+  path: '/saml/logout/confirm'
+  defaults:
+    _form: '\Drupal\samlauth\Form\SamlLogoutConfirmForm'
+    _title: 'Log out'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+  options:
+    no_cache: TRUE
 samlauth.saml_controller_metadata:
   path: '/saml/metadata'
   defaults:

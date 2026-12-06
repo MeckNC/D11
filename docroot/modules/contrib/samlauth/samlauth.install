@@ -15,7 +15,7 @@ use Drupal\views\Entity\View;
 /**
  * Import view for authmap entries.
  */
-function samlauth_install($is_syncing = FALSE) {
+function samlauth_install($is_syncing = FALSE): void {
   // It's strange to me that this would be explicitly necessary, and all docs
   // I read suggest it should happen automatically, but I can't seem to
   // simulate a module install procedure where it does happen automatically.
@@ -29,15 +29,36 @@ function samlauth_install($is_syncing = FALSE) {
 }
 
 /**
+ * Implements hook_uninstall().
+ */
+function samlauth_uninstall(): void {
+  // Remove the login/logout link, with ID from samlauth.links.menu.yml.
+  // @todo remove this + code in LoginLogoutMenuLink when the minimum supported
+  //   Core version has https://drupal.org/i/3324291 fixed.
+  \Drupal::service('plugin.manager.menu.link')
+    ->removeDefinition('samlauth.saml_controller_logout.logout');
+
+  // Remove menu link override for the login/logout link (which was saved
+  // when enabling the link). Reason to treat this link as special: we asked
+  // the user to explicitly enable it. NOTE: any other links that were edited
+  // (e.g. in the administration menu) also leave overrides around after module
+  // uninstall. samlauth is not special in this regard. Maybe Core should clean
+  // these (i.e. all overrides of links with class/route_name properties, not
+  // url properties?) up.
+  \Drupal::service('menu_link.static.overrides')
+    ->deleteOverride('samlauth.saml_controller_logout.logout');
+}
+
+/**
  * Empty.
  */
-function samlauth_update_8301() {
+function samlauth_update_8301(): void {
 }
 
 /**
  * Populate "Roles allowed to use Drupal login" from config or permission.
  */
-function samlauth_update_8302() {
+function samlauth_update_8302(): void {
   $config_role_names = [];
   // Migrate from either a single checkbox config value (pre-3.0-RC1) or from
   // a permission.
@@ -59,39 +80,54 @@ function samlauth_update_8302() {
   }
   $config->clear('drupal_saml_login');
   $config->set('drupal_login_roles', $config_role_names);
-  $config->save(TRUE);
+  if (version_compare(\Drupal::VERSION, '11.4') == -1) {
+    $config->save(TRUE);
+  }
+  else {
+    $config->save();
+  }
 }
 
 /**
- * Copy setting 'Attempt to link SAML data' into more fine grained settings.
+ * Copy setting 'Attempt to link SAML data' into more fine-grained settings.
  */
-function samlauth_update_8303() {
+function samlauth_update_8303(): void {
   $config = \Drupal::configFactory()->getEditable(SamlController::CONFIG_OBJECT_NAME);
   if ($config->get('map_users')) {
     $config->set('map_users_name', TRUE);
     $config->set('map_users_mail', TRUE);
-    $config->save(TRUE);
+    if (version_compare(\Drupal::VERSION, '11.4') == -1) {
+      $config->save(TRUE);
+    }
+    else {
+      $config->save();
+    }
   }
 }
 
 /**
  * Change 'Folder name' config for SP cert/key into two separate file names.
  */
-function samlauth_update_8304() {
+function samlauth_update_8304(): void {
   $config = \Drupal::configFactory()->getEditable(SamlController::CONFIG_OBJECT_NAME);
   $cert_folder = $config->get('sp_cert_folder');
   if ($cert_folder && is_string($cert_folder)) {
     $config->set('sp_x509_certificate', "file:$cert_folder/certs/sp.crt");
     $config->set('sp_private_key', "file:$cert_folder/certs/sp.key");
     $config->clear('sp_cert_folder');
-    $config->save(TRUE);
+    if (version_compare(\Drupal::VERSION, '11.4') == -1) {
+      $config->save(TRUE);
+    }
+    else {
+      $config->save();
+    }
   }
 }
 
 /**
  * Expand multi-value support for IdP certificates.
  */
-function samlauth_update_8305() {
+function samlauth_update_8305(): void {
   $config = \Drupal::configFactory()->getEditable(SamlController::CONFIG_OBJECT_NAME);
 
   $old_cert = $config->get('idp_x509_certificate');
@@ -115,18 +151,24 @@ function samlauth_update_8305() {
     $config->clear('idp_x509_certificate');
     $config->clear('idp_x509_certificate_multi');
     $config->clear('idp_cert_type');
-    $config->save(TRUE);
+    if (version_compare(\Drupal::VERSION, '11.4') == -1) {
+      $config->save(TRUE);
+    }
+    else {
+      $config->save();
+    }
   }
 }
 
 // @todo uncomment this at the moment I remove 3.2 compatibility code.
+//   See "samlauth_update_8400" comment in SamlService.
 // phpcs:disable
 /**
  * Re-migrate old IdP cert configurations if necessary.
  */
 //function samlauth_update_8400() {
-//  // It's possible that provisioning script have kept writing the IdP cert to
-//  // 'idp_x509_certificate(_multi)' config, which has not given any errors
+//  // It's possible that provisioning scripts have kept writing the IdP cert
+//  // to 'idp_x509_certificate(_multi)' config, which has not given any errors
 //  // until now. Re-migrate old -> new config again if necessary, now 3.2
 //  // compatibility has been removed.
 //  samlauth_update_8305();

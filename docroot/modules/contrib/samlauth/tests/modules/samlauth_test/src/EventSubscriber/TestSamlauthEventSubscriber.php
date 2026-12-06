@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Drupal\samlauth_test\EventSubscriber;
 
 use Drupal\Core\Url;
@@ -28,9 +30,9 @@ class TestSamlauthEventSubscriber implements EventSubscriberInterface {
    * @param \Drupal\samlauth\Event\SamlauthUserSyncEvent $event
    *   The event.
    */
-  public function onUserSync(SamlauthUserSyncEvent $event) {
-  // phpcs:ignore
-  // @phpstan-ignore-next-line
+  public function onUserSync(SamlauthUserSyncEvent $event): void {
+    // phpcs:ignore
+    // @phpstan-ignore-next-line
     if (\Drupal::state()->get('samlauth_test_urltostring_mask', 0) & 8) {
       Url::fromRoute('<front>')->toString();
     }
@@ -42,9 +44,9 @@ class TestSamlauthEventSubscriber implements EventSubscriberInterface {
    * @param \Drupal\samlauth\Event\SamlauthUserLinkEvent $event
    *   The event.
    */
-  public function onUserLink(SamlauthUserLinkEvent $event) {
-  // phpcs:ignore
-  // @phpstan-ignore-next-line
+  public function onUserLink(SamlauthUserLinkEvent $event): void {
+    // phpcs:ignore
+    // @phpstan-ignore-next-line
     if (\Drupal::state()->get('samlauth_test_urltostring_mask', 0) & 16) {
       Url::fromRoute('<front>')->toString();
     }

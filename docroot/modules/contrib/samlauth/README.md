@@ -4,10 +4,10 @@ This module allows users to authenticate against a SAML Identity Provider (IdP)
 to log in to a Drupal application.
 
 Essential basics of SAML, tuned to our situation: The IdP is the remote system
-which users are directed to upon login, which authorizes the user to log into
-our site. The Service Provider (SP) is a standalone piece of code (implemented
-by the SAML PHP Toolkit) which takes care of the SAML communication /
-validating the assertions sent back by the IdP.
+which users are directed to upon login, and which authorizes the user to log
+into our site. The Service Provider (SP) is a standalone piece of code
+(implemented by the SAML PHP Toolkit) which takes care of the SAML
+communication / validating the assertions sent back by the IdP.
 
 In our case, the SP is integrated into the Drupal site, so "your SP" is "your
 Drupal application". The SAML Authentication module
@@ -50,8 +50,8 @@ aspects:
 ### Migration from simpleSAMLphp systems / simplesamlphp_auth module
 
 A separate (sandbox) module exists to assist with migration. See
-* [https://www.drupal.org/sandbox/jrb/3531935](samlauth_simplesamlphp_auth_migration module)
-* [https://www.drupal.org/project/samlauth/issues/3532188](samlauth issue for possible news/updates)
+* [samlauth_simplesamlphp_auth_migration module](https://www.drupal.org/sandbox/jrb/3531935)
+* [samlauth issue for possible news/updates](https://www.drupal.org/project/samlauth/issues/3532188)
 
 INSTALLATION
 ------------
@@ -75,18 +75,6 @@ Other optional installs:
   messages, though this is very unlikely to happen. To have an administrative
   UI rather than manipulating the 'flood' table directly in those cases,
   install the flood_control module.
-
-IdP requrements:
-
-The SAML PHP Toolkit only works with IdP endpoints that have a "Redirect
-binding" for the SSO/login endpoint. A "POST binding" is not supported. (See
-https://github.com/SAML-Toolkits/php-saml/issues/264.) Which binding your IdP
-uses, is visible either in their metadata XML or hopefully in some other
-information they provide (e.g. the URL itself).
-
-If you must use a POST binding: untested support, without guarantees of working,
-is available indirectly through the previous link or from
-https://www.drupal.org/project/samlauth/issues/2854751.
 
 For Service Provider configuration,
 
@@ -237,13 +225,18 @@ If you want to test SAML login against a different (test) IdP than the
 1. Use an online service. (Search e.g. "SAML test service" and look for an IdP.
    None of the currently available options are documented in detail, here.)
 
-2. Locally install a Docker instance containing a preconfigured IdP. Note that,
+2. When using DDEV for local development: the recommended way is using Pronovix`
+   [ddev-saml-idp add-on](https://addons.ddev.com/addons/Pronovix/ddev-saml-idp).
+   In short: see the documentation for install/startup instructions (after
+   which the IdP just works) and user credentials.
+
+3. Locally install a Docker instance containing a preconfigured IdP. Note that,
    since all communication happens through browser redirects, there is nothing
    preventing a remotely hosted Drupal application from configuring 'localhost'
    as Single Sign-On Service.
 
-One Docker based IDP can be found at https://github.com/kenchan0130/docker-simplesamlphp
-/ https://github.com/3breadt/docker-simplesamlphp. Instructions:
+One Docker based IDP can be found at https://github.com/kenchan0130/docker-simplesamlphp.
+Instructions:
 
 * Edit the 3 'SP' environment variables in docker-compose.yml to be equal to
   what is set/shown in Drupal's "Service Provider" section.
@@ -263,10 +256,16 @@ The only attribute sent in SAML messages is "email", so to test actual
 login to Drupal: configure "email" in 3 places for Unique ID, name and email
 attribute, per Stage 2.
 
+NOTE: this Docker-based project does not seem to be maintained, and (per 2026)
+uses quite an old PHP / SimpleSAMLphp version. It still works, however, and is
+the only known project that properly pre-configures SimpleSAMLphp as a SAML IdP
+without much manual work being needed. Any new ideas / followups are welcome at
+https://www.drupal.org/project/samlauth/issues/3595272.
+
 ## Stage 2: SAML attributes / Drupal Login
 
 After stage 1, exchange of SAML messages works. Now, the data inside SAML
-messages coming from the IdP needs to be used to log Drupal users in/out.
+messages coming from the IdP needs to be used to log in to Drupal user accounts.
 The basic configuration for this purpose is done in the "Login / Users" tab
 (admin/config/people/saml), section "Drupal Login Using SAML Data".
 
@@ -274,14 +273,14 @@ The basic configuration for this purpose is done in the "Login / Users" tab
 
 The most important configuration value to get right from the start, is the
 "Unique ID source". Each user logging in through SAML is identified by a unique
-value (sent by the IdP), that is used to identify the Drupal user on subsequent
-logins. In other words:
+value (sent by the IdP), that is used to identify the Drupal user account on
+subsequent logins. In other words:
 - A SAML login is considered 'new' if a certain value sent by the IdP has never
   been seen before.
-- At that moment, a new Drupal user account is created or an existing (yet
+- At that moment a new Drupal user account is created, or an existing (yet
   unlinked) Drupal account is linked to this unique ID value. (If the module is
-  allowed to create/link users, by its configuration; otherwise, login is
-  denied.)
+  allowed to create/link Drupal accounts, by its configuration; otherwise,
+  login is denied.)
 - On subsequent logins, the same value is used to identify the Drupal account
   that will be logged in.
 
@@ -291,8 +290,8 @@ recognize the login as belonging to the right Drupal account anymore. If the
 changed value was not seen in a previous SAML login before, then a new Drupal
 account is created - and duplicate Drupal accounts will likely create
 operational issues for your site. If the changed value was already seen in a
-previous SAML login, then a different/wrong existing Drupal user is logged in,
-which constitutes a security risk.
+previous SAML login, then the user is logged into a different/wrong existing
+account, which constitutes a security risk.
 
 This is why the value for the "Unique ID source" should be configured once and
 never be changed. If it ever changes, that likely means that all existing
@@ -300,8 +299,8 @@ links between earlier SAML logins and Drupal accounts are invalid, and should
 be deleted. (The links are stored in the authmap table, for which a UI screen
 exists at admin/people/authmap/samlauth, to delete 'wrong' links. There is
 explicitly no edit facility for these links, because they should only be added
-by SAML logins (or prepopulated by a system administrator to allow a specific
-set of users to use SAML login).
+by SAML logins, or prepopulated by a system administrator to allow a specific
+set of accounts to use SAML login.
 
 There are two possible sources for the ID value:
 
@@ -318,7 +317,7 @@ There are two possible sources for the ID value:
     expected.)
   - Turn on "Require NameID", because empty NameID will be useless.
 * The name of a SAML 'attribute'. It is possible that your IdP configures
-  unique user values as attributes to be sent as part of the SAML login
+  unique account values as attributes to be sent as part of the SAML login
   response which cannot be configured as a standard NameID. (e.g. an employee
   number.)
   - The "NameID" related settings in the "SAML" tab (that are also visible
@@ -344,13 +343,6 @@ the IdP side.
 
 Other settings / checkboxes are hopefully self-explanatory.
 
-If you enable the "Create users from SAML data" option, it is quite possible
-that you'll want to add more data to the users than just name and email.
-Synchronizing other fields and/or roles is done with optional modules, so that
-their behavior can be more easily replaced with custom code. See the modules/
-subdirectory and enable the shipped submodules as desired; their configuration
-is exposed in extra tabs next to the "Configuration" tab.
-
 ## Further steps
 
 Before taking SAML login into production, check the other sections in
@@ -363,39 +355,128 @@ admin/config/people/saml:
 And re-enable "Strict validation" and "Caching / validity" options in
 admin/config/people/saml/saml.
 
+## Shipped submodules
+
+If you enable the "Create users from SAML data" option, it is quite possible
+that you'll want to add more data to the users than just name and email.
+Synchronizing other fields and/or roles is done with optional modules, so that
+their behavior can be more easily replaced with custom code. See the modules/
+subdirectory and enable the shipped submodules as desired; their configuration
+is exposed in extra tabs next to the "Configuration" tab.
+
+### SAML Auth User Fields Mapping: some details on behavior
+
+#### Multi-value attributes
+
+If an attribute is passed as an array of multiple values, the
+samlauth_user_fields module can synchronize all values into the mapped user
+field, if that field can hold multiple values (i.e. its cardinality is larger
+than 1 or unlimited).
+
+Before version 8.x-3.15, this was not the case: only the first attribute value
+would be taken, regardless of the field cardinality. The new behavior is
+enabled by the new "Synchronize all values of multi-value attributes" option
+(on the User fields mapping screen). The new behavior is enabled by default on
+new installations, and the old behavior may be removed in the future. Current
+installations which only send single-value attributes from the IdP (and which
+_do not_ have custom code extending the `UserFieldsEventSubscriber` class) can
+safely enable the option without causing any behavior change.
+
+If multiple attributes are mapped to the same multi-value field, their values
+are combined.
+
+The order of the values is not considered significant: if the IdP sends the
+same values in a different order, the field is left unchanged. (Many IdPs take
+attribute values from LDAP / Active Directory, where the set of values for an
+attribute is unordered and the order is not guaranteed to be the same on every
+request.) Duplicate values are kept, though. Likewise, if the attribute has
+more values than the field can hold, and the field already holds as many values
+as it can which are all among the attribute's values, the field is left
+unchanged; it does not switch to a different selection of values when their
+order changes.
+
+Summarizing: only the first value is used when
+* synchronizing into a single-value field (including username / email);
+* synchronizing into a 'sub-field' of a compound field (like an address);
+* synchronizing into a multi-value field, with "Synchronize all values of
+  multi-value attributes" disabled (which may be deprecated later).
+
+#### Empty attributes
+
+The module has no concept of 'empty' attribute values. (In other words, it
+cannot distinguish 'nonexistent' from 'empty' attribute values.) This means
+it's impossible to empty out a Drupal field through synchronization from the
+IdP, once it's filled. (Setting an integer to 0 is possible.)
+For consistency, empty strings which are part of a multi-value attribute are
+skipped.
+
+
 CONSIDERATIONS REGARDING YOUR DRUPAL USERS
 ------------------------------------------
 
 ### User linking is a potential security risk
 
+Preamble:
+
 When users log in for the first time through the SAML IdP, they can, in order
 of decreasing preference:
-* be associated with a Drupal user already, if the login's Unique ID value was
-  prepopulated in the authmap table (which makes this indistinguishable from a
-  repeat login, as far as the samlauth module is concerned);
-* be linked to an existing Drupal user (based on certain attribute values sent
-  along with the login; the attribute names are configured per above);
-* have a new Drupal user created (based on those attribute values);
-* be denied - if the options for linking and/or creating a new user were not
+* be associated with a Drupal user account already, if the login's Unique ID
+  value was prepopulated in the authmap table (which makes this
+  indistinguishable from a repeat login, by the samlauth module);
+* be linked to an existing Drupal user account (based on certain attribute
+  values sent along with the login; the attribute names are configured per
+  above. This login's Unique ID is now associated with the Drupal account,
+  which cannot be linked to different SAML logins anymore.)
+* have a new Drupal user account created (based on those attribute values);
+* be denied - if the options for linking and/or creating a new account were not
   enabled in configuration. (Or: if the option for linking was not enabled, and
-  creating a new user would lead to a duplicate username / email.)
+  creating a new account would lead to a duplicate username / email.)
 
-Consider that linking existing Drupal users can constitute a security risk if
-users are able to change the values of any attributes used for matching at the
-IdP side; in this case, they can influence which user they are linked to.
-(This is a similar risk as discussed earlier for the "Unique ID" value.) Use
-the various 'linking' configuration settings only if you know this is not a
-concern.
+#### The risk of linking
+
+Consider that linking existing Drupal accounts can constitute a security risk,
+if:
+- Users are able to change the values of any attribute used for matching, at
+  the IdP side; in this case, they can influence which Drupal account is linked
+  to their login.
+- Users are able to change the values of any attribute used for matching, in
+  their Drupal account, which can lead to their Drupal account being linked to
+  an IDP login that grants them higher privileges (if e.g. roles are granted
+  through the samlauth_user_roles submodule).
+- The attribute used for matching allows for two different IdP logins to have
+  the same value.
+- The attribute used for matching can have values that differ only by case
+  (e.g. `admin` vs. `Admin`).
+
+Use the various 'linking' configuration settings only if you know this is not a
+concern. (This is a similar risk as discussed earlier for the "Unique ID"
+value, though "linking" an account can happen only once per account, so it is
+not possible for several SAML logins to use the same Drupal account.)
+
+#### Notes on matching
+
+Matching the SAML attributes with Drupal username/email is done using PHP's
+`strcasecmp()`, which is assumed to be the strictest way (for case-insensitive
+matching) that does not result in false positives. This means that names/email
+addresses containing non-ASCII characters might result in false negatives (i.e.
+not match as expected), depending on the character set used in SAML responses.
+Any issues with this can be reported in the module's issue queue.
+
+The samlauth_user_fields module matches all strings case-sensitively.
+
+#### Alternatives to user linking
 
 If an organization wants to restrict the users who can log in to a new Drupal
 site to a known set, they can keep the "create new users" option turned off and
-pre-create that set of users. They can then either turn on a "link existing
-users" option (by name and/or email) or also prepopulate the entries in the
-authmap table. The externalauth module contains a 'migrate destination' class
-that can assist here. (Any known links to documentation that gives an overview
-/ set of steps on how to import users and authmap entries will be added here.
-Using the migrate system to populate data is documented at e.g.
-https://www.drupal.org/node/2574707, but that is not a quick example/overview.)
+pre-create that set of Drupal accounts. They can then either turn on a "link
+existing users" option (by name and/or email) or also prepopulate the entries
+in the authmap table. The externalauth module contains a 'migrate destination'
+class that can assist here. (Any known links to documentation that gives an
+overview / set of steps on how to import accounts and authmap entries will be
+added here. Using the migrate system to populate data is documented at e.g.
+https://www.drupal.org/node/2574707, but that is not a quick example/overview.
+Possible extensions to the samlauth module to simplify prepopulating authmap
+entries, are discussed in https://www.drupal.org/project/samlauth/issues/3536202.)
 
 If authmap entries are prepopulated, the concept of "First login" does not
 apply; the actual first time a user logs into Drupal is not recognized as such.
@@ -405,18 +486,18 @@ when its "Only take action on first login" setting is enabled.
 ### Login through the IdP vs locally; local password / email change
 
 After users have logged in through the SAML IdP, the association between that
-particular login and the Drupal user gets remembered. From this point on,
-* the above considerations do not apply to this user anymore. (SAML login data
-  never gets 're-linked' to a different Drupal user unless the association is
-  manually removed - or changed outside of the Drupal UI.)
-* users are treated differently unless they have a role that is explicitly
+particular login and the Drupal account gets remembered. From this point on,
+* The above considerations do not apply to this user anymore. (SAML login data
+  never gets 're-linked' to a different Drupal account unless the association
+  is manually removed - or changed outside the Drupal UI.)
+* Users are treated differently, unless they have a role that is explicitly
   "allowed to use Drupal login also when associated with a SAML login" by
   configuration:
   * They cannot log into Drupal directly anymore. Remember that if your Drupal
-    site has existing locally (pre-)created users who know their password, this
+    site has existing locally (pre-)created accounts who know their password, this
     means there is an 'invisible' distinction with users who have not logged in
     through the IdP (yet): they can still log in locally.
-  * They cannot change their password or email in the user's edit form. The
+  * They cannot change their password or email in the account edit form. The
     password is hidden and the email field is locked.
 
 This last thing is slightly arbitrary but is the best thing we know to do for
@@ -426,15 +507,15 @@ they don't know their current password - and it is unlikely that they do. If
 your use case involves existing Drupal users who know their password, then log
 in through the IdP _and_ should be barred from logging in through Drupal after
 that, but should still be able to change their email... Please either file an
-issue for a clear use case, or re-override the user edit screen using custom
+issue for a clear use case, or re-override the account edit screen using custom
 code.
 
-Users who have been created by the IdP login process get no password, so they
-can only log in locally after using Drupal's 'password reset email'
+Accounts that have been created by the IdP login process get no password, so
+these users can only log in locally after using Drupal's 'password reset email'
 functionality. They only have acces to that if they have a role which is
 "allowed to use Drupal login also when associated with a SAML login"
 
-### Exposure of existing user names / email addresses
+### Exposure of existing usernames / email addresses
 
 If a user cannot log in because the username / email provided in the SAML data
 is already used by an existing account (which is linked to a different unique
@@ -457,13 +538,15 @@ OCCASIONALLY ASKED QUESTIONS
 Q: How do I redirect users to a specific path after they logged in?
 
 A: A specific login URL can do this: /saml/login?destination=drupal/path. To
-instead have all users redirect to a specific destination, regardless of
-which URL they used, there is a configuration setting "Login redirect URL".
-(This configured URL can at the moment also contain tokens even though this
+instead redirect all users to a specific destination, regardless of which URL
+they used, there is a configuration setting "Login redirect URL".
+(This configured URL can at the moment also contain tokens, even though this
 is not documented anywhere. Frankly I've never been sure whether it should;
 it was just added in a contributed patch when the module wasn't very stable
-yet. To make sure that the usage of this token does not disappear in a next
-version of this module: notify me about how you are using this.)
+yet. And likely the only usable token is [site:base-url], which is useless
+because it equals a host-less path. To make sure that the usage of this token
+does not disappear in a next version of this module: notify me about how you
+are using this.)
 
 Q: Does this module have an option to redirect all not-logged-in users to the
 IdP login screen?
@@ -537,16 +620,70 @@ to document this. See https://www.drupal.org/project/samlauth/issues/3509410
 for strategies/examples of having different configurations on different
 environments, and feel free to add your own.
 
-### Known-incomplete functionality
+Q: How are multilingual sites supported?
 
-#### Multi-value attributes are not synchronized correctly
+A: The service endpoints (/saml/acs and /saml/sls) are advertised in the XML /
+registered with the IdP, and cannot have dynamic paths. The /saml/login and
+/saml/logout paths are language aware: they add the intended post-login
+destination, with language prefix, into the SAML request which is sent to the
+IdP. This destination is assumed to be sent back unchanged (in the "RelayState"
+parameter) to the service endpoints, so the module can redirect to it after
+Drupal login/logout.
 
-If an attribute is passed as an array of multiple values, the
-samlauth_user_fields module takes only the first value and ignores others.
-There's an open issue to fix this, but there's no plan to work on this:
-https://www.drupal.org/i/3522489
+Any needs beyond this are not implemented. Feel free to submit modifications,
+requests or descriptions of how certain scenarios were implemented (e.g.
+per-language domains).
 
-#### The authentication context can only be specified as "password" (or nothing)
+## Operational issues
+
+### Defense against attacks
+
+Encrypting/verifying SAML messages/responses is computationally expensive, and
+inundating your web server with requests could lead to Denial of Service, if
+the upstream SAML/XML library has an unpatched vulnerability. To mitigate this
+possibility, you can lower the maximum accepted size of a request (that
+contains a SAML message), though one of
+* `client_max_body_size` in Nginx configuration (can be specified per
+  `location`: saml/acs and saml/sls in standard module configurations)
+* `LimitRequestBody` in Apache configuration (can be specified per `Directory`)
+* `post_max_size` in PHP configuration (not possible to vary by path, works
+  only for saml/acs endpoint, not for saml/sls)
+* `idp_message_max_size` value in the `samlauth.authentication` Drupal
+  configuration, i.e. the 'Maximum allowed size of incoming messages' option
+  in the SAML configuration screen.
+
+10Kb should normally be enough; lower is often possible. Modifying the
+webserver configuration is preferable to modifying the Drupal configuration.
+
+Another mitigation against DoS attacks which the samlauth module already
+applies, is Drupal Core's 'flood control' ability. To have insight into this or
+manipulate its settings through the Drupal admin UI / drush, install the
+[flood_control module](https://www.drupal.org/project/flood_control).
+
+### Interaction with other modules
+
+The [Security Kit](https://www.drupal.org/project/seckit) module can report /
+block perceived "Possible CSRF attacks", if your IdP is on a separate domain.
+To resolve this, add the safe IdP domain under "Cross-site Request Forgery" in
+your site's Security Kit settings.
+
+## Known bugs / incomplete functionality
+
+### Easy setup
+
+If the IdP publishes metadata, it is possible to ingest the metadata URL and
+prepopulate several configuration values, which would make setup less
+time-consuming. (Given priorities vs free time, this is not likely to be added
+as an un-sponsored/volunteer effort.)
+
+### Logging does not always work in USER_SYNC event subscribers
+
+When logging to a database-backed log storage (e.g. default watchdog) and then
+throwing an exception in the event subscriber (to deny login), the log get lost.
+See [dedicated issue](https://www.drupal.org/project/samlauth/issues/3400068#comment-16813558)
+for possible hacks/workarounds and path to fix.
+
+### The authentication context can only be specified as "password" (or nothing)
 
 The module has a setting _Specify authentication context (as "password")_. This
 is currently a checkbox in the configuration UI, which is enabled by default.
@@ -578,7 +715,7 @@ The reason this started off as a boolean, can be deduced from the
 'requestedAuthnContext' => false,
 ```
 
-#### Authentication is coupled strictly to user login
+### Authentication is coupled strictly to user login
 
 It would be possible to, instead of immediately logging the user in, just
 give them a (PHP) user session. This could be useful for custom code that
@@ -587,9 +724,9 @@ dedicated Drupal user. While this is likely possible without a large amount
 of work, it is completely untested. See https://www.drupal.org/i/3519597
 for hints.
 
-### Extension modules
+## Extension modules
 
-Work on multiple IDP support is ongoing in [https://www.drupal.org/project/samlauth/issues/3088092](issue #3088092).
+Work on multiple IDP support is ongoing in https://www.drupal.org/i/3088092.
 A separately maintained module exists implements a real-world use case: see
 https://drupal.org/project/samlauth_multi_idp. Feedback about this solution
 vs. any work needed in this module, are welcome in the issue queue.

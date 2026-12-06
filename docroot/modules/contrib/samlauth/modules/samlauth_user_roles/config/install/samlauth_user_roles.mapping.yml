@@ -1,0 +1,2 @@
+# False before 3.12.
+log_unknown: true

@@ -264,6 +264,9 @@ class UserRolesEventSubscriber implements EventSubscriberInterface {
    * @param string $config_log_name
    *   Name to use for warning log if applicable.
    *
+   * @return array
+   *   Role IDs, filtered.
+   *
    * @todo Remove in v4, and move the logs to the caller? I clearly did not
    *   know / check that a "Role name", as used here, is in fact a role ID so
    *   this whole foreach loop is unnecessary. (This code is still here, only

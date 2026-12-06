@@ -44,6 +44,9 @@ class LoginLogoutMenuLink extends DrupalLoginLogoutMenuLink {
 
   /**
    * {@inheritdoc}
+   *
+   * @return static
+   *   A new instance. (Remove this and add return type in v4.)
    */
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
     return new static(
@@ -58,6 +61,9 @@ class LoginLogoutMenuLink extends DrupalLoginLogoutMenuLink {
 
   /**
    * {@inheritdoc}
+   *
+   * @return string
+   *   The link title. (Remove this and add return type in v4.)
    */
   public function getTitle() {
     if ($this->currentUser->isAuthenticated()) {
@@ -73,6 +79,9 @@ class LoginLogoutMenuLink extends DrupalLoginLogoutMenuLink {
 
   /**
    * {@inheritdoc}
+   *
+   * @return string
+   *   The route name. (Remove this and add return type in v4.)
    */
   public function getRouteName() {
     if ($this->currentUser->isAuthenticated()) {
@@ -81,6 +90,25 @@ class LoginLogoutMenuLink extends DrupalLoginLogoutMenuLink {
     else {
       return 'samlauth.saml_controller_login';
     }
+  }
+
+  /**
+   * Needed by samlauth_uninstall().
+   */
+  public function isDeletable(): bool {
+    // This is needed for removing our row from the menu_tree table (by
+    // MenuLinkManager::removeDefinition()), because that isn't done
+    // automatically IF the link was ever re-saved by MenuTreeStorage::save(),
+    // e.g. after it was enabled in the menu UI.
+    // @todo remove this + code in LoginLogoutMenuLink when the minimum
+    //   supported Core version has https://drupal.org/i/3324291 fixed.
+    return TRUE;
+  }
+
+  /**
+   * Do nothing. Method override needed because isDeletable() returns TRUE.
+   */
+  public function deleteLink(): void {
   }
 
 }

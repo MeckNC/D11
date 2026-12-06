@@ -1,17 +1,33 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Drupal\Tests\samlauth\Kernel;
 
-use Drupal\Component\Render\FormattableMarkup;
 use Drupal\Core\Logger\RfcLogLevel;
-use Drupal\user\UserInterface;
+use Drupal\KernelTests\KernelTestBase;
+use Drupal\samlauth\Event\SamlauthUserSyncEvent;
+use Drupal\Tests\samlauth\SamlTestTrait;
+use Drupal\Tests\user\Traits\UserCreationTrait;
+use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests role synchronization during login.
  *
  * Fully covers Drupal\samlauth_user_roles\EventSubscriber.
+ *
+ * @group samlauth
+ *
+ * @todo remove '@group' above when D11 is minimum Core version.
  */
-class SyncUserRolesTest extends SamlLoginTest {
+#[Group('samlauth')]
+#[RunTestsInSeparateProcesses]
+class UserRolesSyncTest extends KernelTestBase {
+
+  use SamlTestTrait;
+  use UserCreationTrait;
 
   /**
    * {@inheritdoc}
@@ -25,19 +41,32 @@ class SyncUserRolesTest extends SamlLoginTest {
   ];
 
   /**
-   * Data provider for testUserLogin().
+   * Roles created by setupRoles() call.
+   */
+  protected array $setupRoleIds = [];
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function setUp(): void {
+    parent::setUp();
+    $this->installEntitySchema('user');
+  }
+
+  /**
+   * Data provider for testRoleSync().
    *
    * @return array
    *   - Array with samlauth_user_role config values;
    *   - Role attribute (as either array or string);
    *   - Expected roles for the user to have.
    *   - Optional: hints for user to precreate.
-   *     - TRUE/unspecified: precreate user '1',
+   *     - TRUE/unspecified: precreate user '1',  <<< CHANGE DESC
    *     - FALSE: do not precreate user
    *     - array: precreate user with specified roles.
    *   - Optional: expected warning log.
    */
-  public static function providerUserLogin(): array {
+  public static function providerRoleSync(): array {
     return [
       // Role adding works with and without mapping from attribute value.
       // Multiple roles can be mapped from one value.
@@ -201,103 +230,85 @@ class SyncUserRolesTest extends SamlLoginTest {
 
   /**
    * Tests role assignment.
-   *
-   * @covers \Drupal\samlauth_user_roles\EventSubscriber\UserRolesEventSubscriber
-   * @dataProvider providerUserLogin
    */
-  public function testUserLogin(array $config_values, mixed $saml_attributes, mixed $expected, mixed $precreate_user = TRUE, string $expected_warning = '') {
-    $create_roles = $expected;
-    if (isset($config_values['default_roles'])) {
-      $create_roles = array_merge($create_roles, $config_values['default_roles']);
-    }
-    if (is_array($precreate_user)) {
-      $create_roles = array_merge($create_roles, $precreate_user);
-    }
-    foreach (array_unique($create_roles) as $create_role) {
-      $this->createRole([], $create_role);
-    }
-
-    $main_config_values = [];
-    if ($precreate_user) {
-      // Test behavior during existing user login.
-      $this->setupUsers(['1*'], is_array($precreate_user) ? $precreate_user : []);
-    }
-    else {
-      // Test behavior during new user login - which should always be the same
-      // as for existing users. Map name field to unique ID to enable creation;
-      // details of the mapping are unimportant / tested in the parent class.
-      $main_config_values = [
-        'create_users' => TRUE,
-        'user_name_attribute' => 'U',
-        'user_mail_attribute' => '',
-      ];
-    }
-    $this->setupConfig(['saml_attribute' => 'r'] + $config_values, $main_config_values);
-
-    // $saml_attributes is only the value of the role attribute.
-    $saml_attributes = [
-      'U' => [1],
-      'r' => is_array($saml_attributes) ? $saml_attributes : [$saml_attributes],
-    ];
-    $logged_in_account_or_exception = $this->doTestLogin($saml_attributes, is_string($expected));
-
-    if (is_string($expected)) {
-      // Expect a specific exception to be thrown, i.e. fail if there is no
-      // exception or if the message differs. ($expected must not be empty.)
-      $this->assertSame($expected, $logged_in_account_or_exception);
-    }
-    else {
-      $this->assertTrue($logged_in_account_or_exception instanceof UserInterface);
-      sort($expected);
-      $actual = $logged_in_account_or_exception->getRoles(TRUE);
-      sort($actual);
-      $this->assertSame($expected, $actual, "Roles are not synchronized correctly.");
-    }
-
-    if ($expected_warning) {
-      // Check whether this warning was logged.
-      $this->assertTrue($this->testLogger->hasRecordThatPasses(
-          static function (array $rec) use ($expected_warning) {
-            // Only compare message + log level. Other context info is
-            // unimportant. (We could compare $rec['channel'] too.)
-            $stored_message = new FormattableMarkup($rec['message'], $rec['context']);
-            return ((string) $stored_message === $expected_warning);
-          },
-          RfcLogLevel::WARNING),
-        "Expected warning log: '$expected_warning'. Got: " . json_encode($this->testLogger->recordsByLevel[RfcLogLevel::WARNING]),
-      );
-      // The previous assert more or less assumes there's only one error
-      // message. Change this if ever needed.
-      $this->assertTrue(count($this->testLogger->recordsByLevel[RfcLogLevel::WARNING]) < 2, "There's supposed to be only one warning log. Found: " . json_encode($this->testLogger->recordsByLevel[RfcLogLevel::WARNING]));
-    }
-    else {
-      $this->assertArrayNotHasKey(RfcLogLevel::WARNING, $this->testLogger->recordsByLevel, "There are not supposed to be any warning logs. Found: " . json_encode($this->testLogger->recordsByLevel[RfcLogLevel::WARNING] ?? []));
+  public function testRoleSync(): void {
+    foreach ($this->providerRoleSync() as $test_values) {
+      $this->dotestRoleSync($test_values[0], $test_values[1], $test_values[2], $test_values[3] ?? TRUE, $test_values[4] ?? '');
     }
   }
 
   /**
-   * Set up users that exist before login.
+   * Tests role assignment.
    *
-   * See parent::setupUser() for specs; in addition, the second parameter adds
-   * the given roles to all created users (which should be fine because we are
-   * only creating a single user).
+   * The loop in testX() skips executing setUp() for every tested value. This
+   * test could use a DataProvider (after commenting testX() + renaming
+   * dotestX() to testX() and moving the Dataprovider attribute just above the
+   * function declaration), to better see which set of values fails a test.
+   * #[\PHPUnit\Framework\Attributes\DataProvider('providerRoleSync')]
    */
-  protected function setupUsers(array $user_ids, array $roles = []): void {
-    $properties = $roles ? ['roles' => $roles] : [];
-    foreach ($user_ids as $id) {
-      $this->setupUser($id, $properties);
+  public function dotestRoleSync(array $config_values, mixed $saml_attributes, mixed $expected, mixed $existing_user = TRUE, string $expected_warning = ''): void {
+    $this->setupTestLogger(TRUE);
+
+    $create_roles = $expected;
+    if (isset($config_values['default_roles'])) {
+      $create_roles = array_merge($create_roles, $config_values['default_roles']);
     }
+    if (is_array($existing_user)) {
+      $create_roles = array_merge($create_roles, $existing_user);
+    }
+    $this->setupRoles(array_unique($create_roles));
+
+    $this->setupConfig(['saml_attribute' => 'r'] + $config_values);
+
+    $properties = [
+      'name' => 'user1',
+      'status' => 1,
+    ];
+    if (is_array($existing_user)) {
+      $properties['roles'] = $existing_user;
+    }
+    $user = User::create($properties);
+    if ($existing_user) {
+      $user->enforceIsNew(FALSE);
+      $user->set('uid', 1);
+    }
+
+    // $saml_attributes is only the value of the role attribute.
+    $saml_attributes = [
+      'U' => ['1'],
+      'r' => is_array($saml_attributes) ? $saml_attributes : [$saml_attributes],
+    ];
+    $event = new SamlauthUserSyncEvent($user, $saml_attributes, !$existing_user);
+    $exception_message = '';
+    try {
+      $this->container->get('samlauth_user_roles.event_subscriber')->onUserSync($event);
+    }
+    catch (\Exception $e) {
+      $exception_message = $e->getMessage();
+    }
+
+    if (is_string($expected)) {
+      $this->assertSame($expected, $exception_message);
+    }
+    else {
+      $this->assertEmpty($exception_message, "Unexpected exception: $exception_message");
+      sort($expected);
+      $actual = $user->getRoles(TRUE);
+      sort($actual);
+      $this->assertSame($expected, $actual, 'Roles are not synchronized correctly.');
+    }
+
+    $this->checkLoggedMesssages($expected_warning, $expected_warning ? RfcLogLevel::WARNING : RfcLogLevel::DEBUG);
   }
 
   /**
    * {@inheritdoc}
    */
-  protected function setupConfig(array $config_values, $main_config_values = []): void {
-    parent::setupConfig($main_config_values);
-
+  protected function setupConfig(array $config_values): void {
     /** @var \Drupal\Core\Config\Config $config */
     $config = $this->container->get('config.factory')->getEditable('samlauth_user_roles.mapping');
     foreach ($config_values + [
+      'log_unknown' => FALSE,
       'only_first_login' => FALSE,
       'unassign_roles' => [],
       'default_roles' => [],
@@ -308,6 +319,23 @@ class SyncUserRolesTest extends SamlLoginTest {
       $config->set($key, $value);
     }
     $config->save();
+  }
+
+  /**
+   * Repeatable: set up users which should exist before testing starts.
+   */
+  protected function setupRoles(array $rids): void {
+    $deleteRoles = array_diff($this->setupRoleIds, $rids);
+    if ($deleteRoles) {
+      $storage = $this->container->get('entity_type.manager')->getStorage('user_role');
+      $storage->delete($storage->loadMultiple($deleteRoles));
+      $this->setupRoleIds = array_diff($this->setupRoleIds, $deleteRoles);
+    }
+
+    foreach (array_diff($rids, $this->setupRoleIds) as $rid) {
+      $this->createRole([], $rid);
+      $this->setupRoleIds[] = $rid;
+    }
   }
 
 }

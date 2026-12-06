@@ -19,3 +19,5 @@ samlauth_user_fields.mappings:
       type: boolean
     ignore_blocked:
       type: boolean
+    multiple_values:
+      type: boolean

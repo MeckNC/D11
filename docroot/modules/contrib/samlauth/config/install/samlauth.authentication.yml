@@ -1,11 +1,14 @@
-# Much of this module's configuration must be filled from scratch by the
-# administrator - or provided in an install routine that sets dynamic values
-# for e.g. the SP Entity ID, if new site installation is automated. In the
-# latter case, change the 'caching / validity' settings to be production
+# Incomplete configuration; just a subset of sensible values where they differ
+# from 'not set' (SAML Toolkit / module code defaults).
+#
+# Much of the configuration must be set by the administrator, before the module
+# can function. Or, must be provided by an installation script that sets
+# dynamic values for e.g. the SP Entity ID.
+# In the latter case, change the 'caching / validity' settings to be production
 # defaults. Below values accommodate testing.
 #
 # This is TRUE on older installs; FALSE on new installs; doesn't matter much
-# if metadata.xml is not reachable to the public.
+# if metadata.xml is not publicly reachable.
 metadata_cache_http: false
 # Not set on older installs; 1 minute on new installs. The default (not set)
 # is evaluated to 172800 == 2 days by the SAML Toolkit, so it's probably good
@@ -15,7 +18,7 @@ metadata_valid_secs: 60
 local_login_saml_error: false
 #
 # Enable some security settings by default, since it is possible but not
-# recommended for the module to operate without them. This deviates from the
+# recommended for the module to operate without them. These deviate from the
 # SAML Toolkit default values.
 security_authn_requests_sign: true
 security_logout_requests_sign: true

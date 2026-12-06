@@ -34,7 +34,7 @@ trait SamlauthConfigureTrait {
    * @param array $elements
    *   Array of elements to add.
    */
-  protected function addElementsFromSchema(array &$build, array $schema_definition, Config $config, array $elements) {
+  protected function addElementsFromSchema(array &$build, array $schema_definition, Config $config, array $elements): void {
     foreach ($elements as $key => $data) {
       assert(!empty($schema_definition[$key]['type']), "'$key.type' not found in schema definition for samlauth.authentication.");
 
@@ -107,7 +107,7 @@ trait SamlauthConfigureTrait {
    * @todo rename in v4.x.
    */
   // phpcs:ignore Drupal.NamingConventions.ValidFunctionName.ScopeNotCamelCaps
-  protected function addNameID(array &$build, array $schema_definition, Config $config) {
+  protected function addNameID(array &$build, array $schema_definition, Config $config): void {
     $this->addElementsFromSchema($build, $schema_definition, $config, [
       'sp_name_id_format' => $this->t('The format for the NameID attribute to request from the IdP / to send in logout requests.*'),
     ]);
@@ -164,7 +164,7 @@ trait SamlauthConfigureTrait {
    * @todo rename in v4.x.
    */
   // phpcs:ignore Drupal.NamingConventions.ValidFunctionName.ScopeNotCamelCaps
-  protected function setNameID(FormStateInterface $form_state, Config $config) {
+  protected function setNameID(FormStateInterface $form_state, Config $config): void {
     $value = $form_state->getValue('sp_name_id_format');
     if ($value === '*') {
       $value = $form_state->getValue('sp_name_id_format_');
