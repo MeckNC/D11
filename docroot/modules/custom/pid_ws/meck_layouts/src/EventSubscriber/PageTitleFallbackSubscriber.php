@@ -118,9 +118,9 @@ final class PageTitleFallbackSubscriber implements EventSubscriberInterface {
    */
   public static function titleFrames(string $html): string {
     return preg_replace_callback('~<iframe\b([^>]*)>~i', function (array $m): string {
-      $attrs = $m[1];
+      $attrs = static::stopAutostart($m[1]);
       if (preg_match('~\stitle\s*=\s*(?:"([^"]*)"|\'([^\']*)\')~i', $attrs, $t) && trim(($t[1] ?? '') . ($t[2] ?? '')) !== '') {
-        return $m[0];
+        return '<iframe' . $attrs . '>';
       }
       // An empty title="" is replaced.
       $attrs = preg_replace('~\stitle\s*=\s*(""|\'\')~i', '', $attrs);
@@ -136,6 +136,16 @@ final class PageTitleFallbackSubscriber implements EventSubscriberInterface {
       };
       return '<iframe' . $attrs . ' title="' . $title . '">';
     }, $html) ?? $html;
+  }
+
+  /**
+   * Ravnur players pasted with autostart=1 start on their own: turn it off.
+   *
+   * A muted video that plays by itself is moving content with no pause
+   * before it starts (WCAG 2.2.2, #399). The editor's other settings stay.
+   */
+  public static function stopAutostart(string $attrs): string {
+    return preg_replace_callback('~(\ssrc\s*=\s*["\'])([^"\']*ravnur[^"\']*)~i', static fn (array $s): string => $s[1] . preg_replace('~([?&](?:amp;)?autostart=)(?:1|true)\b~i', '${1}0', $s[2]), $attrs) ?? $attrs;
   }
 
 }

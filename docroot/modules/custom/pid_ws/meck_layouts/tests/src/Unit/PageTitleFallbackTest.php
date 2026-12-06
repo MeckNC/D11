@@ -50,4 +50,18 @@ final class PageTitleFallbackTest extends TestCase {
     $this->assertSame(4, substr_count($out, 'title="'));
   }
 
+  /**
+   * Ravnur players no longer start on their own; other players are left.
+   */
+  public function testStopsRavnurAutostart(): void {
+    $html = '<iframe src="https://mecklenburg-embed.ravnur.com/embed/media/3kwJdZ?autostart=1&amp;showann=0&amp;muted=1" title="Proclamation"></iframe>'
+      . '<iframe src="https://x.ravnur.com/embed/live/ny1WRe?countdown=1&amp;autostart=1&amp;mute=1"></iframe>'
+      . '<iframe src="https://www.youtube.com/embed/abc?autostart=1" title="Clip"></iframe>';
+    $out = PageTitleFallbackSubscriber::titleFrames($html);
+    $this->assertStringContainsString('3kwJdZ?autostart=0&amp;showann=0', $out);
+    $this->assertStringContainsString('title="Proclamation"', $out);
+    $this->assertStringContainsString('countdown=1&amp;autostart=0&amp;mute=1" title="Meeting video"', $out);
+    $this->assertStringContainsString('youtube.com/embed/abc?autostart=1', $out);
+  }
+
 }
