@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.3 – Dec. 6, 2026
+
+- YouTube iframes in the story text are shown as the Responsive YouTube component (facade,
+  captions, privacy-enhanced), in place; a generic "YouTube video player" title becomes
+  "Video: <story title>" (#408). Rendered on the fly; the stored text is unchanged.
+
 ## 1.4.2 – Dec. 6, 2026
 
 - Videos in the story text get an iframe title ("Video: <story title>" when they have none)
