@@ -1,6 +1,6 @@
 # D11 production cutover checklist (MEO Prod)
 
-Written Dec. 3, 2026, from the Stage work; updated Dec. 5 (evening). Nothing here has
+Written Dec. 3, 2026, from the Stage work; updated Dec. 5 (night). Nothing here has
 been done on Prod. Rules that still apply: no ACSF; no full `drush cim` without
 sign-off; never write to production SearchStax without sign-off; no secrets in
 the repo.
@@ -116,9 +116,14 @@ Kept in two places with the same text: the D11 Claude project
 - [x] **Content Hub removed** (Dec. 5): uninstalled on all 48 Stage sites; out of
       `core.extension.yml`, the two `site_type` splits (now inactive, no modules), role
       permissions and config_ignore (PR #305). Copied databases carry no Content Hub.
-- [ ] Remove the Content Hub code: from the IDE, `composer remove drupal/acquia_contenthub`
-      on a branch, commit `composer.json`, `composer.lock`, `vendor` and
-      `docroot/modules/contrib`; then Claude opens, merges and deploys it.
+- [x] Content Hub code removed (PR #309, Dec. 5): the module, `depcalc` and the libraries only
+      it used; deployed to all 48 Stage sites.
+- [x] **Security updates** (PR #310, Dec. 5): `composer audit` had 18 advisories in 5 packages;
+      samlauth 3.17.0 (critical access bypass; no site uses samlauth), PHPMailer 7.4.1, Symfony
+      http-client / expression-language 7.4.25, framework-bundle 7.4.24. The samlauth presave
+      patch was dropped. `composer audit` is clean. Run it again just before cutover.
+- [ ] After cutover: four abandoned packages (`lb_plus`, `navigation_plus`, `tempstore_plus`
+      → `drupal/daedalus`; `doctrine/common`). Not vulnerable; plan a replacement.
 - [x] Contrib updates (PR #302, Dec. 5): Allowed Formats 3.0.2 and Section Library 2.0.3
       (security), plus Acquia DAM, Devel, Layout Builder Restrictions, Memcache, Metatag,
       Username Enumeration Prevention, Views Remote Data; Guzzle 7.17.2, Symfony 7.4.25.
