@@ -122,8 +122,10 @@ Kept in two places with the same text: the D11 Claude project
       samlauth 3.17.0 (critical access bypass; no site uses samlauth), PHPMailer 7.4.1, Symfony
       http-client / expression-language 7.4.25, framework-bundle 7.4.24. The samlauth presave
       patch was dropped. `composer audit` is clean. Run it again just before cutover.
-- [ ] After cutover: four abandoned packages (`lb_plus`, `navigation_plus`, `tempstore_plus`
-      → `drupal/daedalus`; `doctrine/common`). Not vulnerable; plan a replacement.
+- [x] **Layout Builder Plus stays as it is** (Mike, Dec. 5): `lb_plus`, `navigation_plus` and
+      `tempstore_plus` are marked abandoned (the author points to `drupal/daedalus`), but they
+      are not vulnerable. Don't update, replace or remove them unless Mike decides to.
+      (`doctrine/common`, a library, is also marked abandoned; nothing to do.)
 - [x] Contrib updates (PR #302, Dec. 5): Allowed Formats 3.0.2 and Section Library 2.0.3
       (security), plus Acquia DAM, Devel, Layout Builder Restrictions, Memcache, Metatag,
       Username Enumeration Prevention, Views Remote Data; Guzzle 7.17.2, Symfony 7.4.25.
