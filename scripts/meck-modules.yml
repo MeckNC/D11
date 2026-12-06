@@ -45,6 +45,14 @@ groups:
       scripts/meck-service-locations-migrate.php (dry run), then with
       -- --apply.
 
+  - label: Solid Waste (recycle / wipeoutwaste)
+    sites: [recycle, wipeoutwaste]
+    modules:
+      - meck_waste_search
+    then: >-
+      The CheckMeck Waste Search page (/CheckMeckWaste) gets the block in
+      place of the old widget markup (Dec. 6, 2026).
+
   - label: Historic landmarks (hl)
     sites: [hl]
     modules:
