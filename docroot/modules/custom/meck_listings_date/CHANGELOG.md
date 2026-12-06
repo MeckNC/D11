@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.3 – Dec. 5, 2026
+
+- ✕ on a page showing a search clears it and shows every item again (focus goes to the new
+  count). With no search showing, ✕ only empties the box and keeps focus there.
+- The count line is a status region again, as well as taking focus after a search.
+
 ## 1.1.2 – Dec. 5, 2026
 
 Fixes from the listing-page usability and accessibility test:

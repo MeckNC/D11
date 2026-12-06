@@ -42,12 +42,19 @@
         if (input && clear) {
           sync();
           input.addEventListener('input', sync);
-          // ✕ only empties the box and keeps focus in it; Search shows
-          // every item again.
+          // ✕ empties the box. When the page is showing a search, it then
+          // shows every item again (focus goes to the new count); with no
+          // search showing it just keeps focus in the box.
           clear.addEventListener('click', () => {
+            const searched = input.defaultValue !== '';
             input.value = '';
             sync();
-            input.focus();
+            if (searched) {
+              submit();
+            }
+            else {
+              input.focus();
+            }
           });
         }
         if (sort) {
