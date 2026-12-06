@@ -35,12 +35,12 @@
         <button type="button" class="chrome-btn" data-mel-view="list" aria-pressed="true">{{ 'List'|t }}</button>
         <button type="button" class="chrome-btn" data-mel-view="grid" aria-pressed="false">{{ 'Grid'|t }}</button>
       </div>
-      <div class="month-nav">
+      <div class="month-nav" hidden>
         <button type="button" class="meck-button" data-mel-week="-1">{{ icons.prev }}<span>{{ 'Previous week'|t }}</span></button>
         <h{{ label_level }} class="month-label" id="{{ id }}-month" data-mel-month-label></h{{ label_level }}>
         <button type="button" class="meck-button" data-mel-week="1"><span>{{ 'Next week'|t }}</span>{{ icons.next }}</button>
       </div>
-      <div class="week-nav">
+      <div class="week-nav" hidden>
         <div class="week-nav-buttons">
           <button type="button" class="chrome-btn" data-mel-week="-1">{{ icons.prev }}<span>{{ 'Previous week'|t }}</span></button>
           <button type="button" class="chrome-btn" data-mel-week="1"><span>{{ 'Next week'|t }}</span>{{ icons.next }}</button>
