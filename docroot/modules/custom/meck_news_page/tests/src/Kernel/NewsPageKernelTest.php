@@ -162,4 +162,20 @@ class NewsPageKernelTest extends KernelTestBase {
     $this->assertSame('<p>No video</p>', \Drupal\meck_news_page\Plugin\Block\NewsStoryBlock::titleFrames('<p>No video</p>', 'x'));
   }
 
+  /**
+   * YouTube iframes in story text become the YouTube component (Dec. 6).
+   */
+  public function testYouTubeInText(): void {
+    $this->installConfig(['filter']);
+    \Drupal::service('module_installer')->install(['responsive_youtube', 'meck_news_page']);
+    $html = '<p>Intro</p><p><iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" title="YouTube video player" width="560" height="315"></iframe></p><p>After</p>';
+    $parts = \Drupal\meck_news_page\Plugin\Block\NewsStoryBlock::bodyParts($html, 'plain_text', 'en', 'Budget news', 'news:1');
+    $out = (string) \Drupal::service('renderer')->renderInIsolation($parts);
+    $this->assertStringNotContainsString('<iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ"', $out, 'The raw iframe is gone.');
+    $this->assertStringContainsString('meck-news-story__video', $out);
+    $this->assertStringContainsString('Video: Budget news', $out, 'A generic title gets the story title.');
+    $this->assertLessThan(strpos($out, 'meck-news-story__video'), strpos($out, 'Intro'));
+    $this->assertGreaterThan(strpos($out, 'meck-news-story__video'), strpos($out, 'After'), 'The player sits where the iframe was.');
+  }
+
 }

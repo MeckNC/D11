@@ -55,12 +55,7 @@ final class NewsStoryBlock extends BlockBase {
     $body = [];
     if ($node->hasField('field_details') && !$node->get('field_details')->isEmpty()) {
       $item = $node->get('field_details')->first();
-      $body = [
-        '#type' => 'processed_text',
-        '#text' => static::titleFrames((string) $item->value, (string) $node->label()),
-        '#format' => $item->format,
-        '#langcode' => $node->language()->getId(),
-      ];
+      $body = static::bodyParts((string) $item->value, (string) $item->format, $node->language()->getId(), (string) $node->label(), 'news:' . $node->id());
     }
 
     $image = [];
@@ -138,6 +133,75 @@ final class NewsStoryBlock extends BlockBase {
       $frame->setAttribute('class', $class);
     }
     return \Drupal\Component\Utility\Html::serialize($dom);
+  }
+
+  /**
+   * The story text, with YouTube players shown as the YouTube component.
+   *
+   * Mike, Dec. 6, 2026: iframes in story text are replaced with the
+   * Responsive YouTube component when they are YouTube. The text is split
+   * at each YouTube player (at the top-level element holding it); the text
+   * pieces keep their text format and the players use the component's
+   * renderer (facade, captions, privacy-enhanced). Other iframes keep a
+   * title and a 16:9 size (titleFrames()).
+   *
+   * @return array<int|string, mixed>
+   *   A render array.
+   */
+  public static function bodyParts(string $html, string $format, string $langcode, string $story, string $seed): array {
+    $text = fn(string $h) => ['#type' => 'processed_text', '#text' => static::titleFrames($h, $story), '#format' => $format, '#langcode' => $langcode];
+    if (!preg_match('~<iframe[^>]+youtu(?:\.be|be\.com|be-nocookie\.com)~i', $html) || !\Drupal::hasService('responsive_youtube.renderer')) {
+      return $text($html);
+    }
+    $renderer = \Drupal::service('responsive_youtube.renderer');
+    $dom = \Drupal\Component\Utility\Html::load($html);
+    $body = $dom->getElementsByTagName('body')->item(0);
+    $parts = [];
+    $buffer = '';
+    $count = 0;
+    foreach (iterator_to_array($body->childNodes) as $node) {
+      $frames = [];
+      if ($node instanceof \DOMElement) {
+        $list = $node->tagName === 'iframe' ? [$node] : iterator_to_array($node->getElementsByTagName('iframe'));
+        foreach ($list as $frame) {
+          if (preg_match('~youtu(?:\.be|be\.com|be-nocookie\.com)~i', $frame->getAttribute('src'))) {
+            $frames[] = $frame;
+          }
+        }
+      }
+      if (!$frames) {
+        $buffer .= $dom->saveHTML($node);
+        continue;
+      }
+      $videos = [];
+      foreach ($frames as $frame) {
+        $title = trim($frame->getAttribute('title'));
+        if ($title === '' || preg_match('/^youtube( video)?( player)?$/i', $title)) {
+          $title = (string) new TranslatableMarkup('Video:') . ' ' . $story;
+        }
+        $video = $renderer->build(['url' => $frame->getAttribute('src'), 'title' => $title], [], $seed . ':' . (++$count));
+        if ($video) {
+          $videos[] = $video;
+          $frame->parentNode->removeChild($frame);
+        }
+      }
+      // What is left of the element (text around the player), if anything.
+      $rest = $node instanceof \DOMElement && $node->tagName === 'iframe' ? '' : $dom->saveHTML($node);
+      if (trim(strip_tags($rest, '<img><a><video><audio>')) !== '') {
+        $buffer .= $rest;
+      }
+      if ($buffer !== '') {
+        $parts[] = $text($buffer);
+        $buffer = '';
+      }
+      foreach ($videos as $video) {
+        $parts[] = ['#type' => 'container', '#attributes' => ['class' => ['meck-news-story__video']], 'video' => $video];
+      }
+    }
+    if ($buffer !== '') {
+      $parts[] = $text($buffer);
+    }
+    return $parts;
   }
 
 }
