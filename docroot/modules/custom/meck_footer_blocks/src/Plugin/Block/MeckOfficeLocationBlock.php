@@ -33,6 +33,32 @@ class MeckOfficeLocationBlock extends BlockBase {
   /**
    * {@inheritdoc}
    */
+  /**
+   * Office 1: the Charlotte-Mecklenburg Government Center.
+   */
+  public const GOVERNMENT_CENTER = [
+    'label' => 'Charlotte-Mecklenburg Government Center',
+    'address1' => '600 E. Fourth St.',
+    'address2' => '',
+    'city' => 'Charlotte',
+    'state' => 'NC',
+    'zipcode' => '28202',
+    'url' => '',
+  ];
+
+  /**
+   * Office 2: Human Resources (as on hr.mecknc.gov).
+   */
+  public const HUMAN_RESOURCES = [
+    'label' => 'Human Resources',
+    'address1' => 'Judge Clifton E. Johnson Building',
+    'address2' => '700 E. Fourth St., Suite 220',
+    'city' => 'Charlotte',
+    'state' => 'NC',
+    'zipcode' => '28202',
+    'url' => 'https://hr.mecknc.gov',
+  ];
+
   public function defaultConfiguration(): array {
     $empty = [
       'label' => '',
@@ -43,18 +69,12 @@ class MeckOfficeLocationBlock extends BlockBase {
       'zipcode' => '',
       'url' => '',
     ];
-    // Both offices share the address shown in the approved footer.
+    // 1.0.3 (Mike, Dec. 6, 2026; #361): the Government Center and the
+    // Human Resources office, instead of two identical "Business Office"
+    // entries.
     $locations = array_fill(0, self::LOCATIONS, $empty);
-    $locations[0] = [
-      'label' => 'Business Office 1',
-      'address1' => 'Charlotte-Mecklenburg Government Center',
-      'address2' => '600 E. Fourth St.',
-      'city' => 'Charlotte',
-      'state' => 'NC',
-      'zipcode' => '28202',
-      'url' => '',
-    ];
-    $locations[1] = ['label' => 'Business Office 2'] + $locations[0];
+    $locations[0] = static::GOVERNMENT_CENTER;
+    $locations[1] = static::HUMAN_RESOURCES;
     return [
       'title' => 'Contact Us',
       'locations' => $locations,

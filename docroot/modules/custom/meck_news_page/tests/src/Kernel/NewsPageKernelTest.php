@@ -84,7 +84,7 @@ class NewsPageKernelTest extends KernelTestBase {
     $html = (string) $renderer->renderInIsolation($header->build());
     $this->assertSame(1, preg_match_all('/<h1[\s>]/', $html), 'One H1: the story title.');
     $this->assertStringContainsString('Capital Group To Establish &lt;Hub&gt;</h1>', $html);
-    $this->assertStringContainsString('<time datetime="2026-04-02">Thursday, Apr 2, 2026</time>', $html);
+    $this->assertStringNotContainsString('<time', $html, 'No Published date: no date shown.');
     $this->assertStringContainsString('>Sign Up</a>', $html);
     $this->assertStringContainsString('href="tel:3-1-1"', $html, 'Short numbers work (tel:311).');
     $this->assertSame(2, substr_count($html, 'meck-news-header__button'), 'A button without a label is skipped.');

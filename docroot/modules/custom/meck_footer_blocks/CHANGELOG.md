@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3 – Dec. 6, 2026
+
+- Footer offices: the Charlotte-Mecklenburg Government Center (600 E. Fourth St.) and Human
+  Resources (Judge Clifton E. Johnson Building, 700 E. Fourth St., Suite 220) instead of two
+  identical "Business Office" entries (#361). Update 10002 changes placed blocks still on the
+  old defaults.
+
 ## 1.0.2 (Nov. 26, 2026)
 
 - Meck office location: saved offices now replace the two default offices.

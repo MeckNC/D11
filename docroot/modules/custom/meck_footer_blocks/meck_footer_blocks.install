@@ -46,3 +46,30 @@ function meck_footer_blocks_update_10001(): void {
     }
   }
 }
+
+/**
+ * Footer offices: the Government Center and Human Resources (#361).
+ *
+ * Placed Office location blocks still showing the two identical default
+ * "Business Office" entries get the new pair; offices an editor changed are
+ * left alone.
+ */
+function meck_footer_blocks_update_10002(): string {
+  $class = \Drupal\meck_footer_blocks\Plugin\Block\MeckOfficeLocationBlock::class;
+  $changed = 0;
+  foreach (\Drupal::entityTypeManager()->getStorage('block')->loadByProperties(['plugin' => 'meck_office_location']) as $block) {
+    $settings = $block->get('settings');
+    $locations = $settings['locations'] ?? [];
+    $old = ['Business Office 1', 'Business Office 2'];
+    if (($locations[0]['label'] ?? '') === $old[0] && ($locations[1]['label'] ?? '') === $old[1]
+      && ($locations[0]['address2'] ?? '') === ($locations[1]['address2'] ?? '')) {
+      $locations[0] = $class::GOVERNMENT_CENTER;
+      $locations[1] = $class::HUMAN_RESOURCES;
+      $settings['locations'] = $locations;
+      $block->set('settings', $settings);
+      $block->save();
+      $changed++;
+    }
+  }
+  return "Footer offices updated in $changed block(s).";
+}

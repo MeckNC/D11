@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.4 – Dec. 6, 2026
+
+- The title band shows a date only when the story has a Published date (not the date it was
+  created), so evergreen pages such as Inclement Weather show none.
+
 ## 1.4.3 – Dec. 6, 2026
 
 - YouTube iframes in the story text are shown as the Responsive YouTube component (facade,
