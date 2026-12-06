@@ -64,4 +64,14 @@ final class PageTitleFallbackTest extends TestCase {
     $this->assertStringContainsString('youtube.com/embed/abc?autostart=1', $out);
   }
 
+  /**
+   * No link opens a new tab, and the new-tab notices go with it.
+   */
+  public function testSameTab(): void {
+    $html = '<a href="https://x.gov" target="_blank" rel="noopener noreferrer" title="(opens in a new window)">Form<span class="usa-sr-only"> (opens in a new tab or window)</span></a>'
+      . '<a href="/a" target=_blank>Plain</a><p>Share (opens in a new tab)</p><a href="/b" target="_self" title="Keep me">Same</a>';
+    $out = PageTitleFallbackSubscriber::sameTab($html);
+    $this->assertSame('<a href="https://x.gov">Form</a><a href="/a">Plain</a><p>Share</p><a href="/b" target="_self" title="Keep me">Same</a>', $out);
+  }
+
 }

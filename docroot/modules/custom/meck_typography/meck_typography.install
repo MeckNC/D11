@@ -670,3 +670,41 @@ function meck_typography_update_10010(): string {
   $done = \Drupal\meck_typography\EditorBarStyles::apply();
   return $done ? 'H2 bar styles in: ' . implode(', ', array_keys($done)) . '.' : 'No editor with the Styles plugin, or no palette.';
 }
+
+/**
+ * Space above and below headings in text (1.1.2, Mike, Dec. 6, 2026).
+ *
+ * H2–H6 had spacing before and after of 0, so a heading sat right on the
+ * text around it in every Meck Text block. Styles still at 0 get the
+ * defaults below; values an editor changed are kept. A heading that starts
+ * a block keeps no space above it (meck_text's first-child rule).
+ */
+function meck_typography_update_10011(): string {
+  $want = [
+    'h2' => ['1.25em', '0.6em'],
+    'h3' => ['1.25em', '0.5em'],
+    'h4' => ['1em', '0.5em'],
+    'h5' => ['1em', '0.5em'],
+    'h6' => ['1em', '0.5em'],
+  ];
+  $done = [];
+  foreach ($want as $id => [$before, $after]) {
+    $config = \Drupal::configFactory()->getEditable("meck_typography.style.$id");
+    if ($config->isNew()) {
+      continue;
+    }
+    $changed = FALSE;
+    foreach (['spacing_before' => $before, 'spacing_after' => $after] as $key => $value) {
+      if (in_array((string) $config->get($key), ['', '0', '0px', '0em', '0rem'], TRUE)) {
+        $config->set($key, $value);
+        $changed = TRUE;
+      }
+    }
+    if ($changed) {
+      $config->save();
+      $done[] = $id;
+    }
+  }
+  \Drupal::service('meck_typography.typography')->invalidate();
+  return $done ? 'Heading spacing set for ' . implode(', ', $done) . '.' : 'Heading spacing already set.';
+}

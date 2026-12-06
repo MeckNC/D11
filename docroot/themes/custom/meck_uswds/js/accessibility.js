@@ -1,59 +1,50 @@
+/**
+ * @file
+ * Links open in the same tab (Mike, Dec. 6, 2026).
+ *
+ * meck_layouts removes target="_blank" from finished pages; this covers
+ * what it can't see: pages streamed by BigPipe (signed-in editors) and links
+ * added by script. It removes the target and any "(opens in a new tab)"
+ * notice, in text, title or aria-label. Replaces the 1.0.x behavior that
+ * announced new windows.
+ */
 (function accessibilityBehavior(Drupal, once) {
   'use strict';
 
-  const announceNewWindow = (link) => {
-    const targetLink = link;
-    if (
-      targetLink.target !== '_blank' ||
-      targetLink.dataset.newWindowNoticeAdded
-    ) {
-      return;
-    }
+  const NOTICE = /\s*\(?\s*opens? in (?:a )?new (?:tab|window)(?: or (?:tab|window))?\s*\)?\.?/gi;
 
-    // Components (LinkField, Quick links, Tabs...) often print their own
-    // "(opens in a new tab)" already: adding a second notice made screen
-    // readers announce it twice.
-    const already = /opens in a new (tab|window)/i;
-    if (
-      already.test(targetLink.textContent) ||
-      already.test(targetLink.getAttribute('aria-label') || '') ||
-      already.test(targetLink.getAttribute('title') || '')
-    ) {
-      targetLink.dataset.newWindowNoticeAdded = 'true';
-      return;
-    }
-
-    const notice = ' (opens in a new tab or window)';
-    if (targetLink.hasAttribute('aria-label')) {
-      targetLink.setAttribute(
-        'aria-label',
-        `${targetLink.getAttribute('aria-label')}${notice}`,
-      );
-    } else {
-      const screenReaderNotice = document.createElement('span');
-      screenReaderNotice.className = 'usa-sr-only';
-      screenReaderNotice.textContent = notice;
-      targetLink.append(screenReaderNotice);
-    }
-
-    targetLink.dataset.newWindowNoticeAdded = 'true';
+  const sameTab = (link) => {
+    link.removeAttribute('target');
+    ['title', 'aria-label'].forEach((name) => {
+      const value = link.getAttribute(name);
+      if (value && NOTICE.test(value)) {
+        const left = value.replace(NOTICE, '').trim();
+        if (left) {
+          link.setAttribute(name, left);
+        } else {
+          link.removeAttribute(name);
+        }
+      }
+      NOTICE.lastIndex = 0;
+    });
+    link.querySelectorAll('span').forEach((span) => {
+      if (span.textContent.replace(NOTICE, '').trim() === '' && NOTICE.test(span.textContent)) {
+        span.remove();
+      }
+      NOTICE.lastIndex = 0;
+    });
   };
 
-  const { behaviors } = Drupal;
-  behaviors.newWindowLinkNotice = {
+  Drupal.behaviors.newWindowLinkNotice = {
     attach(context) {
-      once('new-window-link-notice', 'a[target="_blank"]', context).forEach(
-        announceNewWindow,
-      );
-
-      once('new-window-link-notice-focus', 'body', context).forEach((body) => {
-        body.addEventListener('focusin', (event) => {
-          const { target } = event;
-          const link = target.closest('a[target="_blank"]');
+      once('meck-same-tab', 'a[target="_blank"], area[target="_blank"], form[target="_blank"]', context).forEach(sameTab);
+      once('meck-same-tab-click', 'body', context).forEach((body) => {
+        body.addEventListener('click', (event) => {
+          const link = event.target.closest && event.target.closest('a[target="_blank"]');
           if (link) {
-            announceNewWindow(link);
+            sameTab(link);
           }
-        });
+        }, true);
       });
     },
   };
