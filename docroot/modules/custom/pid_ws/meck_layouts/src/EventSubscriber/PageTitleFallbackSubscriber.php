@@ -75,6 +75,14 @@ final class PageTitleFallbackSubscriber implements EventSubscriberInterface {
         $response->setContent($html);
       }
     }
+    // 2.0.38 (Mike, Dec. 6, 2026): no link opens a new tab.
+    if (stripos($html, '_blank') !== FALSE || stripos($html, 'opens in a new') !== FALSE) {
+      $same = static::sameTab($html);
+      if ($same !== $html) {
+        $html = $same;
+        $response->setContent($html);
+      }
+    }
     // Cheap check first: most pages have their H1.
     if (preg_match('/<h1[\s>]/i', $html)) {
       return;
@@ -146,6 +154,28 @@ final class PageTitleFallbackSubscriber implements EventSubscriberInterface {
    */
   public static function stopAutostart(string $attrs): string {
     return preg_replace_callback('~(\ssrc\s*=\s*["\'])([^"\']*ravnur[^"\']*)~i', static fn (array $s): string => $s[1] . preg_replace('~([?&](?:amp;)?autostart=)(?:1|true)\b~i', '${1}0', $s[2]), $attrs) ?? $attrs;
+  }
+
+  /**
+   * Links open in the same tab: no target="_blank", no "opens in a new tab".
+   *
+   * Removes the target attribute from links and forms, and the notices that
+   * went with it: "(opens in a new tab/window)" titles, visually hidden
+   * spans and plain text. Other attributes and the link text stay.
+   */
+  public static function sameTab(string $html): string {
+    $html = preg_replace_callback('~<(a|area|form)\b([^>]*)>~i', static function (array $m): string {
+      $attrs = preg_replace('~\s+target\s*=\s*(?:"_blank"|\'_blank\'|_blank)(?=[\s/>]|$)~i', '', $m[2]);
+      $attrs = preg_replace('~\s+title\s*=\s*"\s*\(?\s*opens? in (?:a )?new (?:tab|window)(?: or (?:tab|window))?\s*\)?\.?\s*"~i', '', $attrs);
+      if (!preg_match('~\btarget\s*=~i', $attrs)) {
+        $attrs = preg_replace('~\s+rel\s*=\s*"\s*(?:noopener|noreferrer|\s)+"~i', '', $attrs);
+      }
+      return '<' . $m[1] . $attrs . '>';
+    }, $html) ?? $html;
+    // Notices inside links: hidden spans first, then bare text.
+    $html = preg_replace('~<span\b[^>]*>\s*\(?\s*opens? in (?:a )?new (?:tab|window)(?: or (?:tab|window))?\s*\)?\.?\s*</span>~i', '', $html) ?? $html;
+    $html = preg_replace('~\s*\((?:opens|open) in (?:a )?new (?:tab|window)(?: or (?:tab|window))?\)~i', '', $html) ?? $html;
+    return $html;
   }
 
 }
