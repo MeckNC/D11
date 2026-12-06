@@ -67,6 +67,14 @@ final class PageTitleFallbackSubscriber implements EventSubscriberInterface {
       return;
     }
     $html = (string) $response->getContent();
+    // 2.0.36 (#399): embedded players without a title get one.
+    if (stripos($html, '<iframe') !== FALSE) {
+      $titled = static::titleFrames($html);
+      if ($titled !== $html) {
+        $html = $titled;
+        $response->setContent($html);
+      }
+    }
     // Cheap check first: most pages have their H1.
     if (preg_match('/<h1[\s>]/i', $html)) {
       return;
@@ -100,6 +108,34 @@ final class PageTitleFallbackSubscriber implements EventSubscriberInterface {
     $h1 = '<h1 class="meck-page-title">' . Html::escape($title) . '</h1>';
     $pos = strpos($html, self::MARKER) + strlen(self::MARKER);
     return substr($html, 0, $pos) . "\n    " . $h1 . substr($html, $pos);
+  }
+
+  /**
+   * Gives every iframe without a title one, from where it comes from (#399).
+   *
+   * Embeds pasted into pages (Ravnur meeting video, Widen galleries, live
+   * streams) had no title, so screen readers announced only "frame".
+   */
+  public static function titleFrames(string $html): string {
+    return preg_replace_callback('~<iframe\b([^>]*)>~i', function (array $m): string {
+      $attrs = $m[1];
+      if (preg_match('~\stitle\s*=\s*(?:"([^"]*)"|\'([^\']*)\')~i', $attrs, $t) && trim(($t[1] ?? '') . ($t[2] ?? '')) !== '') {
+        return $m[0];
+      }
+      // An empty title="" is replaced.
+      $attrs = preg_replace('~\stitle\s*=\s*(""|\'\')~i', '', $attrs);
+      $src = preg_match('~\ssrc\s*=\s*["\']([^"\']+)~i', $attrs, $s) ? strtolower(html_entity_decode($s[1])) : '';
+      $title = match (TRUE) {
+        str_contains($src, 'youtube') || str_contains($src, 'youtu.be') => 'YouTube video',
+        str_contains($src, 'ravnur') => 'Meeting video',
+        str_contains($src, 'widen') => 'Photo gallery',
+        str_contains($src, 'google.com/maps') || str_contains($src, 'arcgis') => 'Map',
+        str_contains($src, 'recaptcha') => 'reCAPTCHA',
+        str_contains($src, 'vimeo') => 'Vimeo video',
+        default => 'Embedded content',
+      };
+      return '<iframe' . $attrs . ' title="' . $title . '">';
+    }, $html) ?? $html;
   }
 
 }

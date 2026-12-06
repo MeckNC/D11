@@ -41,4 +41,13 @@ final class PageTitleFallbackTest extends TestCase {
     $this->assertSame($html, PageTitleFallbackSubscriber::addTitle($html, '  '), 'No title.');
   }
 
+  public function testTitleFrames(): void {
+    $out = PageTitleFallbackSubscriber::titleFrames('<iframe src="https://meck.ravnur.com/p/1"></iframe><iframe title="" src="https://mecknc.widen.net/view/x"></iframe><iframe title="Board meeting" src="x"></iframe><iframe src="https://example.org"></iframe>');
+    $this->assertStringContainsString('title="Meeting video"', $out);
+    $this->assertStringContainsString('title="Photo gallery"', $out, 'An empty title is replaced.');
+    $this->assertStringContainsString('title="Board meeting"', $out);
+    $this->assertStringContainsString('title="Embedded content"', $out);
+    $this->assertSame(4, substr_count($out, 'title="'));
+  }
+
 }
