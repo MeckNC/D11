@@ -45,7 +45,7 @@ function meck_news_page_node_presave(EntityInterface $node): void {
 function meck_news_page_theme(): array {
   return [
     'meck_news_header' => [
-      'variables' => ['title' => '', 'date' => NULL, 'buttons' => [], 'share_url' => ''],
+      'variables' => ['title' => '', 'date' => NULL, 'buttons' => [], 'share_id' => '', 'share_dialog' => NULL],
     ],
     'meck_news_story' => [
       'variables' => ['news_url' => '/', 'title' => '', 'body' => [], 'image' => NULL, 'image_title' => '', 'image_caption' => '', 'gallery' => NULL],

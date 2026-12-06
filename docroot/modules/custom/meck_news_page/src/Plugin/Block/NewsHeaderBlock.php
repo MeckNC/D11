@@ -49,9 +49,19 @@ final class NewsHeaderBlock extends BlockBase {
       '#title' => (string) $node->label(),
       '#date' => static::date($node),
       '#buttons' => static::buttons($node),
-      '#share_url' => $node->toUrl('canonical', ['absolute' => TRUE])->toString(),
       '#attached' => ['library' => ['meck_news_page/news_page']],
     ];
+    // Share: the same dialog as events (Meck Event page), when it is here.
+    if (\Drupal::moduleHandler()->moduleExists('meck_event_page')) {
+      $id = 'meck-news-share-' . $node->id();
+      $build['#share_id'] = $id;
+      $build['#share_dialog'] = [
+        '#theme' => 'meck_event_share',
+        '#share' => ['url' => $node->toUrl('canonical', ['absolute' => TRUE])->toString(), 'title' => (string) $node->label(), 'id' => $id],
+        '#heading' => $this->t('Share this story'),
+      ];
+      $build['#attached']['library'][] = 'meck_event_page/event_page';
+    }
     CacheableMetadata::createFromObject($node)->applyTo($build);
     return $build;
   }

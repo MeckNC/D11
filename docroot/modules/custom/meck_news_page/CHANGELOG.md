@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1 – Dec. 6, 2026
+
+- Share on news opens the same dialog as events (LinkedIn, WhatsApp, X, Facebook, Threads,
+  Email, copy the address), from Meck Event page 1.1.2.
+
 ## 1.4.0 – Dec. 6, 2026
 
 - **The Figma news page** ("News Pg"), as the Meck News default layout (update 10103):

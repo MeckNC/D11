@@ -1,0 +1,33 @@
+{#
+/**
+ * @file
+ * Meck Share dialog (Figma "Events" share): LinkedIn, WhatsApp, X, Facebook,
+ * Threads, Email and a copy-the-address box. Used by the event banner and the
+ * news title band; js/event-share.js opens it from a button with class
+ * meck-event-share__open and aria-controls set to share.id.
+ *
+ * Variables: share {url, title, id}, heading, icons.
+ */
+#}
+{% set enc_url = share.url|url_encode %}
+{% set enc_title = share.title|url_encode %}
+<dialog id="{{ share.id }}" class="meck-event-share" aria-labelledby="{{ share.id }}-heading">
+  <div class="meck-event-share__head">
+    <h2 id="{{ share.id }}-heading" class="meck-event-share__title">{{ heading|default('Share this page'|t) }}</h2>
+    <button type="button" class="meck-event-share__close" aria-label="{{ 'Close'|t }}">{{ icons.close }}</button>
+  </div>
+  <ul class="meck-event-share__list">
+    <li><a href="https://www.linkedin.com/sharing/share-offsite/?url={{ enc_url }}" target="_blank" rel="noopener">{{ icons.linkedin }}<span>LinkedIn</span><span class="visually-hidden"> {{ "(opens in a new tab)"|t }}</span></a></li>
+    <li><a href="https://wa.me/?text={{ enc_title }}%20{{ enc_url }}" target="_blank" rel="noopener">{{ icons.whatsapp }}<span>WhatsApp</span><span class="visually-hidden"> {{ "(opens in a new tab)"|t }}</span></a></li>
+    <li><a href="https://x.com/intent/post?url={{ enc_url }}&amp;text={{ enc_title }}" target="_blank" rel="noopener">{{ icons.x }}<span>X</span><span class="visually-hidden"> {{ "(opens in a new tab)"|t }}</span></a></li>
+    <li><a href="https://www.facebook.com/sharer/sharer.php?u={{ enc_url }}" target="_blank" rel="noopener">{{ icons.facebook }}<span>Facebook</span><span class="visually-hidden"> {{ "(opens in a new tab)"|t }}</span></a></li>
+    <li><a href="https://www.threads.net/intent/post?text={{ enc_title }}%20{{ enc_url }}" target="_blank" rel="noopener">{{ icons.threads }}<span>Threads</span><span class="visually-hidden"> {{ "(opens in a new tab)"|t }}</span></a></li>
+    <li><a href="mailto:?subject={{ enc_title }}&amp;body={{ enc_url }}">{{ icons.email }}<span>{{ 'Email'|t }}</span></a></li>
+  </ul>
+  <label class="meck-event-share__label" for="{{ share.id }}-url">{{ 'Get URL'|t }}</label>
+  <div class="meck-event-share__copy">
+    <input id="{{ share.id }}-url" class="meck-event-share__url" type="text" value="{{ share.url }}" readonly>
+    <button type="button" class="meck-event-share__copy-button" aria-label="{{ 'Copy the address'|t }}">{{ icons.copy }}</button>
+  </div>
+  <p class="meck-event-share__status" role="status" aria-live="polite"></p>
+</dialog>

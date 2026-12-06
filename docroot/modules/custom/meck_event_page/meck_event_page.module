@@ -51,6 +51,8 @@ function meck_event_page_theme(): array {
     'meck_event_contacts' => ['variables' => ['contacts' => []]],
     'meck_event_future_dates' => ['variables' => ['dates' => []]],
     'meck_event_related' => ['variables' => ['cards' => []]],
+    // 1.1.2: the Share dialog on its own, for the news title band.
+    'meck_event_share' => ['variables' => ['share' => [], 'heading' => '']],
   ];
 }
 
