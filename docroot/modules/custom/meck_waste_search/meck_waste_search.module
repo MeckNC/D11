@@ -1,0 +1,24 @@
+<?php
+
+/**
+ * @file
+ * Meck CheckMeck Waste Search.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_theme().
+ */
+function meck_waste_search_theme(): array {
+  return [
+    'meck_waste_search' => [
+      'variables' => [
+        'id' => '',
+        'heading' => '',
+        'heading_level' => '2',
+        'intro' => '',
+      ],
+    ],
+  ];
+}

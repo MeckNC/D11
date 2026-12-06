@@ -1,0 +1,23 @@
+{#
+/**
+ * @file
+ * CheckMeck Waste Search: a labeled field, a Search button, results.
+ */
+#}
+{% set h = 'h' ~ heading_level %}
+{% set sub = 'h' ~ (heading_level + 1) %}
+<div class="meck-waste-search" data-meck-waste-search data-heading-level="{{ heading_level + 1 }}">
+  {% if heading %}<{{ h }} class="meck-waste-search__title">{{ heading }}</{{ h }}>{% endif %}
+  {% if intro %}<p class="meck-waste-search__intro">{{ intro }}</p>{% endif %}
+  <form class="meck-waste-search__form" role="search" action="#" novalidate>
+    <label class="meck-waste-search__label" for="{{ id }}-input">{{ 'Item name'|t }}</label>
+    <p class="meck-waste-search__hint" id="{{ id }}-hint">{{ 'Type at least 3 letters, for example “battery” or “paint”.'|t }}</p>
+    <div class="meck-waste-search__row">
+      <input class="meck-waste-search__input" id="{{ id }}-input" name="item" type="search" autocomplete="off" spellcheck="false" aria-describedby="{{ id }}-hint" aria-controls="{{ id }}-results">
+      <button class="meck-button meck-button--solid meck-button--blue meck-waste-search__submit" type="submit">{{ 'Search'|t }}</button>
+    </div>
+  </form>
+  <p class="meck-waste-search__status" role="status" aria-live="polite" id="{{ id }}-status"></p>
+  <ul class="meck-waste-search__results" id="{{ id }}-results" hidden></ul>
+  <div class="meck-waste-search__detail" id="{{ id }}-detail" tabindex="-1" hidden></div>
+</div>

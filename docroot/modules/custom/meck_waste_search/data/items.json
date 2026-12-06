@@ -1,0 +1,1128 @@
+{
+ "source": "wipeoutwaste.mecknc.gov/CheckMeckWaste (Dec. 6, 2026)",
+ "excluded_words": [
+  "similar",
+  "items",
+  "includes",
+  "consider",
+  "donating",
+  "recycling",
+  "local",
+  "stores",
+  "with",
+  "designated",
+  "also",
+  "accepts",
+  "residential",
+  "customers",
+  "only",
+  "businesses",
+  "may",
+  "attend",
+  "small",
+  "business",
+  "hazardous",
+  "waste",
+  "events",
+  "available",
+  "wrap",
+  "securely",
+  "prevent",
+  "injury",
+  "limit",
+  "visit",
+  "labels",
+  "and",
+  "personal",
+  "information",
+  "before",
+  "disposal",
+  "Rinse",
+  "remove",
+  "residue",
+  "charlotte",
+  "mecklenburg",
+  "composting",
+  "each"
+ ],
+ "items": [
+  {
+   "name": "Acids",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Aerosol Cans (empty)",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>",
+    "Place item in Curbside Recycling"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Aluminum Cans",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>",
+    "Place item in Curbside Recycling"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Aluminum Foil",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>",
+    "Place item in Curbside Recycling"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Anti-freeze (Car or Truck)",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Appliances",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": "Includes ranges, stoves, ovens, air conditioning units, refrigerators, freezers, washing machines, dryers, and water heaters, furnaces"
+  },
+  {
+   "name": "Batteries (lithium)",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Batteries (non-rechargeable)",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Batteries (rechargeable)",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Books (hardback, soft cover, textbook)",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": "Charlotte Mecklenburg Library also accepts donations of books in good shape"
+  },
+  {
+   "name": "Cardboard (corrugated and non-corrugated)",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>",
+    "Place item in Curbside Recycling"
+   ],
+   "notes": "Includes cereal boxes, snack boxes, shoeboxes, CLEAN pizza boxes,and other similar items. Food boxes should not be greasy or wet, if they are, please put into the regular trash bin."
+  },
+  {
+   "name": "Carpet / rugs",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>",
+    "Call your Collector for Bulky Item Pickup"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Cell Phones",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Clothing / Shoes / Textiles",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>",
+    "Place item in your regular Trash Bin",
+    "Consider donating to <a href=\"https://www.goodwill.org/locator/?cat=1\">Goodwill</a>, <a href=\"https://satruck.org/\">Salvation Army</a>, or <a href=\"https://www.cltregionrestore.org/donate/\">Habitat for Humanity ReStore</a>. (Please verify donations with each organization, as items accepted may differ.)"
+   ],
+   "notes": "Includes sheets, towels, shirts, pants, hats, scarves, socks, fabric bags, shoes (tied together), other accessories."
+  },
+  {
+   "name": "Computer Equipment",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>",
+    "Call your Collector for Bulky Item Pickup"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Construction / Demolition Debris",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>",
+    "Call your Collector for Bulky Item Pickup"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Cooking Oil / Grease",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": "Limit 20 lbs."
+  },
+  {
+   "name": "Electronics",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Foam (non-rigid)",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Foam (white rigid)",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Furniture",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>",
+    "Call your Collector for Bulky Item Pickup",
+    "Consider donating to <a href=\"https://www.goodwill.org/locator/?cat=1\">Goodwill</a>, <a href=\"https://satruck.org/\">Salvation Army</a>, or <a href=\"https://www.cltregionrestore.org/donate/\">Habitat for Humanity ReStore</a>. (Please verify donations with each organization, as items accepted may differ.)"
+   ],
+   "notes": "Includes bed frames, shelves, chairs, dressers, filing cabinets, couches, futons, love seats, sofas, tables, TV stands/console tables"
+  },
+  {
+   "name": "Glass (jars or bottles, any color)",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>",
+    "Place item in Curbside Recycling"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Glass Cleaner",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Grills (Gas or Charcoal)",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>",
+    "Call your Collector for Bulky Item Pickup"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Helium Tanks",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Household Hazardous Waste",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": "Disposal available for residents only, not businesses"
+  },
+  {
+   "name": "Lawn Mowers",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>",
+    "Call your Collector for Bulky Item Pickup"
+   ],
+   "notes": "Remove all oil and gasoline first"
+  },
+  {
+   "name": "Lighting",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>",
+    "Call your Collector for Bulky Item Pickup",
+    "Consider donating to <a href=\"https://www.goodwill.org/locator/?cat=1\">Goodwill</a>, <a href=\"https://satruck.org/\">Salvation Army</a>, or <a href=\"https://www.cltregionrestore.org/donate/\">Habitat for Humanity ReStore</a>. (Please verify donations with each organization, as items accepted may differ.)"
+   ],
+   "notes": "Includes chandeliers, lamps (table or floor), hard-wired fixtures, ceiling fans"
+  },
+  {
+   "name": "Mattresses / Box Springs",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>",
+    "Call your Collector for Bulky Item Pickup"
+   ],
+   "notes": "Limit 1 each"
+  },
+  {
+   "name": "Motor Oil and Oil Filters",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Paper Cartons (juice box, milk cartons, soup cartons)",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>",
+    "Place item in Curbside Recycling"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Paint (Latex)",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": "Residential customers only; businesses must pay per gallon or attend Small Business Hazardous Waste events if available"
+  },
+  {
+   "name": "Paint (Oil-based)",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": "Residential customers only; businesses may attend Small Business Hazardous Waste events if available"
+  },
+  {
+   "name": "Paint (Spray Paint)",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": "Residential customers only; businesses may attend Small Business Hazardous Waste events if available"
+  },
+  {
+   "name": "Pesticides",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Plastic Bags",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": "Consider recycling at local grocery stores with designated bins"
+  },
+  {
+   "name": "Plastic Bottles",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>",
+    "Place item in Curbside Recycling"
+   ],
+   "notes": "Includes disposable water bottles, soda pop bottles. Bottle caps can be left on the bottle to be recycled."
+  },
+  {
+   "name": "Bottle Caps (loose)",
+   "options": [],
+   "notes": "Loose plastic tops and metal bottle caps are too small to be recycled. If the plastic cap can be put back on the bottle it can go in recycling."
+  },
+  {
+   "name": "Pool Chemicals",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Propane Tanks",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Rigid Plastics",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": "Includes 5-gallon plastic buckets, plastic milk or soda crates, plastic lawn furniture, plastic garbage cans, and plastic carts"
+  },
+  {
+   "name": "Rocks / Pea Gravel",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Satellite Dishes",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>",
+    "Call your Collector for Bulky Item Pickup"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Scrap Metal",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>",
+    "Call your Collector for Bulky Item Pickup"
+   ],
+   "notes": "Includes bicycle frames and metal pipes"
+  },
+  {
+   "name": "Shingles",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Shredded Paper",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Steel / Tin Cans",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>",
+    "Place item in Curbside Recycling"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Tires",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": "5 tire limit per visit"
+  },
+  {
+   "name": "Sinks / Toilets / Tubs",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>",
+    "Call your Collector for Bulky Item Pickup"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Wood",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>",
+    "Call your Collector for Bulky Item Pickup"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Christmas tree (real or artificial)",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>",
+    "Call your Collector for Bulky Item Pickup"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Yard Waste",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>",
+    "Call your Collector for Bulky Item Pickup"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Broken Dishes / Ceramics",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": "Wrap securely to prevent injury"
+  },
+  {
+   "name": "Light Bulbs (Incandescent / Halogen / LED)",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": "Wrap glass securely to prevent injury."
+  },
+  {
+   "name": "Light Bulbs or Tubes (Fluorescent / CFL )",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Mirrors",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": "Wrap securely to prevent injury"
+  },
+  {
+   "name": "Window Glass",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": "Wrap securely to prevent injury"
+  },
+  {
+   "name": "Plastic Utensils",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Coffee Pods",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Disposable Diapers",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Personal Care Products (empty containers)",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Paper Towels / Tissues",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Paper Plates / Cups",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Plastic Straws",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Styrofoam Plates / Cups",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Food Waste",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": "Consider composting if possible"
+  },
+  {
+   "name": "Pet Waste",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Broken Toys (non-electronic)",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Cigarette Butts",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Used Cleaning Supplies (sponges, wipes)",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Cosmetics Containers (empty)",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Disposable Razors",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Pens / Markers",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Broken Hangers (plastic, metal, or wood)",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Chipped / Broken Glassware",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": "Wrap securely to prevent injury"
+  },
+  {
+   "name": "VHS Tapes / Cassette Tapes",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "CDs / DVDs",
+   "options": [
+    "Place item in your regular Trash Bin",
+    "Consider donating to <a href=\"https://www.goodwill.org/locator/?cat=1\">Goodwill</a>, <a href=\"https://satruck.org/\">Salvation Army</a>, or <a href=\"https://www.cltregionrestore.org/donate/\">Habitat for Humanity ReStore</a>. (Please verify donations with each organization, as items accepted may differ.)"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Empty Prescription Bottles",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": "Remove labels and personal information before disposal"
+  },
+  {
+   "name": "Toothbrushes",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Dental Floss",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Small Appliances (non-working)",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": "Includes toasters, microwaves, blenders, coffee makers, and similar items"
+  },
+  {
+   "name": "Vacuum Bags / Filters",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Vacuum Cleaner",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>",
+    "Call your Collector for Bulky Item Pickup"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Pillows",
+   "options": [
+    "Place item in your regular Trash Bin",
+    "Consider donating to <a href=\"https://www.goodwill.org/locator/?cat=1\">Goodwill</a>, <a href=\"https://satruck.org/\">Salvation Army</a>, or <a href=\"https://www.cltregionrestore.org/donate/\">Habitat for Humanity ReStore</a>. (Please verify donations with each organization, as items accepted may differ.)"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Cooking Pans / Pots",
+   "options": [
+    "Place item in your regular Trash Bin",
+    "Consider donating to <a href=\"https://www.goodwill.org/locator/?cat=1\">Goodwill</a>, <a href=\"https://satruck.org/\">Salvation Army</a>, or <a href=\"https://www.cltregionrestore.org/donate/\">Habitat for Humanity ReStore</a>. (Please verify donations with each organization, as items accepted may differ.)"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Small Electronics (non-working)",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": "Includes broken headphones, chargers, and similar items"
+  },
+  {
+   "name": "Hairbrushes / Combs",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Takeout Containers",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": "Rinse and remove food residue before disposing"
+  },
+  {
+   "name": "Plastic Wrap / Cling Film",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Broken Ceramic Pots / Planters",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Sharps / Needles",
+   "options": [
+    "Place item in your regular Trash Bin"
+   ],
+   "notes": "There are specific rules for sharps and needle disposal. More information can be found <a href=\"https://wipeoutwaste.mecknc.gov/services/sharps-and-needle-disposal\"\"> here</a>."
+  },
+  {
+   "name": "Gasoline",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": "Unleaded, premium, diesel, gas-oil mixes, unwanted fuels, flammable liquids"
+  },
+  {
+   "name": "Petrol",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Kerosene",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Motor oil",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Fertilizer",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Thinner",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": "Paint thinner and paint solvent"
+  },
+  {
+   "name": "Aerosol cans",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": "Hair Spray, Deodorant, sunsreen, Mosquito repellent"
+  },
+  {
+   "name": "Antifreeze",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Arsenic",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Lithium",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Lithium-Ion",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Nickel Cadmuim",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Uninterrupted Power Supplies (UPS)",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Small rechargeable batteries",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Brake Fluid",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Car Wax",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Charcoal containing flammable liquids agents",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Disinfectants",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Drain Cleaner",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Driveway Sealant",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Drywall mud containing asbestos",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Fluorescent light ballasts",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "General Cleaning Agents",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": "Bleach, glass cleaner, Toilet bowl cleaner, shower/tile cleaner, carpet cleaner, rust remover and more"
+  },
+  {
+   "name": "Glue",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Adhesives",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Herbicides",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Hydrogen Peroxide",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Insect Repellent",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Insecticides",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Isopropyl Alcohol",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Mercury",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": "Thermometer, Thermostats"
+  },
+  {
+   "name": "Mildew Remover",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Nail Polish & remover",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Solvents",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Photographic Chemicals",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Road Flares",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Swimming Pool Chemicals",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Tar",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Transmission Fluid",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Varnish removal",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Armor All",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Brass and Copper Cleaner",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Air Freshner",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Dyes",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": "Hair dye, clothing dye"
+  },
+  {
+   "name": "Silver Polish",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Spot Remover",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Oven Cleaner",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Funicides",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Weed Killer",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Lawn Chemicals",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Automotive Wax",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Wood Stain",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Silly String",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Pepper Spray",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Butane Refills/Lighters",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Ammonia",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Brush Killer",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Drano",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "Nickel Metal Hydride",
+   "options": [
+    "Take item to <a href=\"/our-disposal-recycling-centers\">Full Service Drop Off Center</a>"
+   ],
+   "notes": ""
+  }
+ ]
+}
