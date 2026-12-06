@@ -38,3 +38,17 @@ function meck_news_page_node_presave(EntityInterface $node): void {
     $node->set(FieldSetup::DEPARTMENT, array_map(static fn(int $id): array => ['target_id' => $id], $all));
   }
 }
+
+/**
+ * Implements hook_theme().
+ */
+function meck_news_page_theme(): array {
+  return [
+    'meck_news_header' => [
+      'variables' => ['title' => '', 'date' => NULL, 'buttons' => [], 'share_url' => ''],
+    ],
+    'meck_news_story' => [
+      'variables' => ['news_url' => '/', 'title' => '', 'body' => [], 'image' => NULL, 'image_title' => '', 'image_caption' => '', 'gallery' => NULL],
+    ],
+  ];
+}

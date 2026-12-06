@@ -1,0 +1,41 @@
+{#
+/**
+ * @file
+ * News story body (Figma "News Pg", 472:10274): breadcrumb, the story text
+ * with the featured image on the right (title and caption under it), and an
+ * optional photo gallery.
+ *
+ * Variables:
+ * - news_url: the site's news listing (or home page).
+ * - title: the story title (breadcrumb's current page).
+ * - body: the story text (render array).
+ * - image: the featured image (render array) or NULL.
+ * - image_title, image_caption: plain text.
+ * - gallery: the photo gallery (render array) or NULL.
+ */
+#}
+<div class="meck-news-story{{ image ? ' meck-news-story--has-image' }}">
+  <nav class="meck-news-story__breadcrumb" aria-label="{{ 'Breadcrumb'|t }}">
+    <ol>
+      <li><a href="{{ news_url }}">{{ 'News'|t }}</a></li>
+      <li aria-current="page">{{ title }}</li>
+    </ol>
+  </nav>
+  <div class="meck-news-story__columns">
+    <div class="meck-news-story__body">{{ body }}</div>
+    {% if image %}
+      <figure class="meck-news-story__figure">
+        {{ image }}
+        {% if image_title or image_caption %}
+          <figcaption>
+            {% if image_title %}<strong class="meck-news-story__figure-title">{{ image_title }}</strong>{% endif %}
+            {% if image_caption %}<span class="meck-news-story__figure-caption">{{ image_caption }}</span>{% endif %}
+          </figcaption>
+        {% endif %}
+      </figure>
+    {% endif %}
+  </div>
+  {% if gallery %}
+    <div class="meck-news-story__gallery">{{ gallery }}</div>
+  {% endif %}
+</div>

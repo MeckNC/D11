@@ -23,6 +23,8 @@ final class FieldSetup {
   public const BUTTONS = 'field_news_buttons';
   public const IMAGE_TITLE = 'field_image_title';
   public const IMAGE_CAPTION = 'field_image_caption';
+  // 1.4.0: the optional photo gallery under the story (Figma "News Pg").
+  public const GALLERY = 'field_news_gallery';
   public const DEPARTMENT_BUNDLES = ['meck_news', 'meck_event'];
 
   /**
@@ -55,6 +57,11 @@ final class FieldSetup {
         self::IMAGE_TITLE => ['string', 'Featured image title', 1, ['max_length' => 120], [], 'string_textfield', [], 'Optional. Shown under the featured image.'],
         self::IMAGE_CAPTION => ['string_long', 'Featured image caption', 1, [], [], 'string_textarea', ['rows' => 2], 'Optional. Shown under the featured image title.'],
       ];
+      // 1.4.0: photo gallery (image media, as the featured image uses).
+      $bundles = static::imageMediaBundles();
+      if ($bundles) {
+        $news[self::GALLERY] = ['entity_reference', 'Photo gallery', -1, ['target_type' => 'media'], ['handler' => 'default:media', 'handler_settings' => ['target_bundles' => $bundles, 'sort' => ['field' => '_none', 'direction' => 'ASC'], 'auto_create' => FALSE]], 'media_library_widget', ['media_types' => $bundles], 'Optional. Photos shown as a gallery under the story.'];
+      }
       $weight = 3;
       foreach ($news as $name => [$type, $label, $cardinality, $storage, $settings, $widget, $widget_settings, $description]) {
         if (!FieldStorageConfig::loadByName('node', $name)) {
@@ -134,6 +141,25 @@ final class FieldSetup {
   /**
    * Puts a field on the default form display.
    */
+  /**
+   * Image media types on this site (Acquia DAM first), as id => id.
+   *
+   * @return array<string, string>
+   *   The media type ids.
+   */
+  public static function imageMediaBundles(): array {
+    $out = [];
+    if (!\Drupal::entityTypeManager()->hasDefinition('media_type')) {
+      return $out;
+    }
+    foreach (['acquia_dam_image', 'image'] as $id) {
+      if (\Drupal::entityTypeManager()->getStorage('media_type')->load($id)) {
+        $out[$id] = $id;
+      }
+    }
+    return $out;
+  }
+
   protected static function form(string $bundle, string $name, string $widget, array $settings, int $weight): void {
     $form = \Drupal::service('entity_display.repository')->getFormDisplay('node', $bundle, 'default');
     $form->setComponent($name, ['type' => $widget, 'weight' => $weight, 'settings' => $settings])->save();
@@ -233,6 +259,40 @@ final class FieldSetup {
       $index->trackItemsUpdated('entity:node', $ids);
     }
     return ($added ? 'Added departments_uuid to the content index' : 'The content index already has departments_uuid') . '; ' . count($nids) . ' news and events queued for indexing.';
+  }
+
+  /**
+   * The Figma news page as the Meck News default layout (1.4.0).
+   *
+   * Two full-width sections: the title band (title, date, buttons, Share)
+   * and the story (breadcrumb, text, featured image, gallery). Stories that
+   * keep their own layout are not changed.
+   */
+  public static function defaultLayout(): string {
+    $display = \Drupal::entityTypeManager()->getStorage('entity_view_display')->load('node.meck_news.default');
+    if (!$display || !$display->getThirdPartySetting('layout_builder', 'enabled')) {
+      return 'Meck News has no Layout Builder default here.';
+    }
+    $uuid = \Drupal::service('uuid');
+    $layouts = \Drupal::service('plugin.manager.core.layout');
+    $meck = $layouts->hasDefinition('meck_full_width');
+    $layout_id = $meck ? 'meck_full_width' : 'layout_onecol';
+    $region = $meck ? 'column_one' : 'content';
+    // The blocks set their own width, padding and background.
+    $settings = $meck ? ['label' => '', 'context_mapping' => [], 'bg_color' => '', 'spacing_outer' => 'remove', 'spacing_inner' => 'remove'] : [];
+    $sections = [];
+    foreach (['meck_news_header', 'meck_news_story'] as $plugin) {
+      $section = new \Drupal\layout_builder\Section($layout_id, $settings);
+      $section->appendComponent(new \Drupal\layout_builder\SectionComponent($uuid->generate(), $region, [
+        'id' => $plugin,
+        'label_display' => '0',
+        'context_mapping' => ['entity' => 'layout_builder.entity'],
+      ]));
+      $sections[] = $section;
+    }
+    $display->setThirdPartySetting('layout_builder', 'sections', array_map(fn($s) => $s->toArray(), $sections));
+    $display->save();
+    return 'Meck News default layout: title band and story (Figma).';
   }
 
 }
