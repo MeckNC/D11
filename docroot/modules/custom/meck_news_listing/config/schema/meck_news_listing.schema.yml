@@ -56,3 +56,9 @@ block.settings.meck_news_listing:
     card_style:
       type: string
       label: 'Card style'
+    show_search:
+      type: boolean
+      label: 'Show the search bar (keywords, Search, Sort by)'
+    card_layout:
+      type: string
+      label: 'Card layout (grid or list)'

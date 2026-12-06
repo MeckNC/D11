@@ -19,6 +19,10 @@
  * - cards: title, url, iso, date_text, category, image (src, alt, width,
  *   height) or NULL.
  * - columns: card-grid columns on wide screens (2, 3 or 4).
+ * - card_layout: 'grid' (cards in columns) or 'list' (1.4.0, Figma News
+ *   Listing 472:9537: full-width cards, image on the left, summary;
+ *   stacked without the image on phones).
+ * - search: the search row data (meck_listings_date ListingSearch) or NULL.
  * - pager: pager render array. link: url, text, target, rel, suffix.
  * - icons: decorative Font Awesome webfont markup.
  */
@@ -28,10 +32,15 @@
   {% if title %}
     <h{{ title_level }} class="meck-news-listing__title {{ title_style }}" id="{{ title_id }}">{{ title }}</h{{ title_level }}>
   {% endif %}
-  <ul class="news-list news-list--cols-{{ columns }}">
+  {% if search %}
+    {{ include('@meck_listings_date/meck-listing-search.html.twig', {id: id, search: search, icons: icons}, with_context = false) }}
+  {% endif %}
+  {% set list = card_layout == 'list' %}
+  {% if cards %}
+  <ul class="news-list {{ list ? 'news-list--list' : 'news-list--cols-' ~ columns }}">
     {% for card in cards %}
       <li>
-        <article class="news-card{{ dark_cards ? ' news-card--dark' }}{{ card.image ? ' news-card--has-image' }}">
+        <article class="news-card{{ dark_cards ? ' news-card--dark' }}{{ card.image ? ' news-card--has-image' }}{{ list ? ' news-card--list' }}">
           {% if card.image %}
             <div class="news-card__image"><img src="{{ card.image.src }}" alt="{{ card.image.alt }}" loading="lazy" decoding="async"{% if card.image.width %} width="{{ card.image.width }}"{% endif %}{% if card.image.height %} height="{{ card.image.height }}"{% endif %}></div>
           {% endif %}
@@ -43,11 +52,15 @@
               <p class="news-card__tag">{{ card.category }}</p>
             {% endif %}
             <h{{ card_level }} class="news-card__title {{ card_style }}"><a href="{{ card.url }}">{{ card.title }}</a></h{{ card_level }}>
+            {% if list and card.summary %}
+              <p class="news-card__summary">{{ card.summary }}</p>
+            {% endif %}
           </div>
         </article>
       </li>
     {% endfor %}
   </ul>
+  {% endif %}
   {% if pager %}
     {{ pager }}
   {% endif %}

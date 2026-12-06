@@ -15,6 +15,7 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Drupal\meck_component_base\Heading;
 use Drupal\meck_listings_date\ListingDateFormatter;
+use Drupal\meck_listings_date\ListingSearch;
 use Drupal\meck_component_base\HowtoVideo;
 use Drupal\meck_component_base\LinkField;
 use Drupal\meck_events_listing\EventSource;
@@ -58,7 +59,15 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
     'link_url' => '',
     'pagination' => 'none',
     'columns' => 3,
+    // 1.4.0: the Figma listing search row (keywords, Search, Sort by).
+    'show_search' => FALSE,
   ];
+
+  /**
+   * Search row query parameters (keywords, Sort by).
+   */
+  public const PARAM_KEYS = 'event_search';
+  public const PARAM_SORT = 'event_sort';
 
   /**
    * Card-grid column choices (wide screens; phones always get one).
@@ -184,6 +193,12 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
       ],
       '#default_value' => $c['pagination'],
     ];
+    $form['show_search'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Show the search bar'),
+      '#default_value' => $c['show_search'],
+      '#description' => $this->t('A keyword search box, a Search button and Sort by (Relevance, Soonest first, Latest first) in one row above the events, with the number of results. Best with a pager.'),
+    ];
     $form['columns'] = [
       '#type' => 'select',
       '#title' => $this->t('Card-grid columns'),
@@ -307,6 +322,7 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
       'num_display' => $form_state->getValue('num_display'),
       'pagination' => $form_state->getValue('pagination'),
       'columns' => $form_state->getValue('columns'),
+      'show_search' => (bool) $form_state->getValue('show_search'),
       'facilities' => $this->terms->uuidsForNodeValues($form_state->getValue('facilities')),
       'departments' => array_keys(array_filter((array) $form_state->getValue('departments'))),
       'display_images' => $form_state->getValue('display_images'),
@@ -369,6 +385,8 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
       'prev' => ['chevron-left', 'solid'],
       'next' => ['chevron-right', 'solid'],
       'arrow' => ['arrow-right', 'solid'],
+      'search' => ['magnifying-glass', 'solid'],
+      'clear' => ['xmark', 'solid'],
     ];
     $out = [];
     foreach ($map as $key => [$name, $style]) {
@@ -390,8 +408,13 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
     $args = static::viewArguments($c);
     $preview = (bool) $this->inPreview;
     $images = $c['display_images'];
-    $page = $this->source->page($args, $c['num_display'], $c['pagination'] === 'pager', $preview, $images, $c['departments']);
-    $grid = $this->source->upcoming($args, self::GRID_MAX, $preview, $images, $c['departments']);
+    $keys = $sort = '';
+    if ($c['show_search']) {
+      $keys = ListingSearch::keys(self::PARAM_KEYS);
+      $sort = ListingSearch::sort(self::PARAM_SORT, EventSource::SORTS, 'relevance');
+    }
+    $page = $this->source->page($args, $c['num_display'], $c['pagination'] === 'pager', $preview, $images, $c['departments'], $keys, $sort);
+    $grid = $this->source->upcoming($args, self::GRID_MAX, $preview, $images, $c['departments'], $keys);
     $tags = [
       ListingDateFormatter::CACHE_TAG,
       'node_list',
@@ -406,7 +429,7 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
       $tags = array_merge($tags, $card['cache_tags'] ?? []);
     }
     $cache = [
-      'contexts' => ['url.query_args:page', 'timezone', 'languages:language_interface', 'meck_listings_year'],
+      'contexts' => ['url.query_args:page', 'url.query_args:' . self::PARAM_KEYS, 'url.query_args:' . self::PARAM_SORT, 'url.path', 'timezone', 'languages:language_interface', 'meck_listings_year'],
       'tags' => array_values(array_unique($tags)),
       // "End date today or later" changes with the clock.
       'max-age' => 900,
@@ -420,7 +443,8 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
       $metadata->applyTo($location_build);
       $cache = $location_build['#cache'];
     }
-    if (!$page['items'] && !$grid) {
+    // With the search row, an empty result still shows the row (and says so).
+    if (!$page['items'] && !$grid && !$c['show_search']) {
       // Datum shows nothing on the published page and a note in preview.
       if ($preview) {
         return [
@@ -496,9 +520,10 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
       '#link' => $link,
       '#grid' => TRUE,
       '#columns' => $c['columns'],
+      '#search' => $c['show_search'] ? $this->searchRow($keys, $sort, $page['range'] ?? NULL) : NULL,
       '#icons' => $icons,
       '#attached' => [
-        'library' => ['meck_events_listing/listing', 'meck_fontawesome/webfont'],
+        'library' => array_merge(['meck_events_listing/listing', 'meck_fontawesome/webfont'], $c['show_search'] ? ['meck_listings_date/search'] : []),
         'drupalSettings' => ['meckEventsListing' => [$id => $settings]],
       ],
       '#cache' => $cache,
@@ -534,6 +559,33 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
     }
     unset($card['cache_tags'], $card['location_cache']);
     return $card;
+  }
+
+  /**
+   * Template data for the search row (meck-listing-search.html.twig).
+   */
+  protected function searchRow(string $keys, string $sort, ?array $range): array {
+    $options = [];
+    foreach (EventSource::SORTS as $value => [$label]) {
+      $options[] = ['value' => $value, 'label' => $this->t($label)];
+    }
+    try {
+      $action = Url::fromRoute('<current>')->toString();
+    }
+    catch (\Throwable) {
+      $action = '';
+    }
+    return [
+      'action' => $action,
+      'keys_name' => self::PARAM_KEYS,
+      'keys' => $keys,
+      'sort_name' => self::PARAM_SORT,
+      'sort' => $sort,
+      'options' => $options,
+      'label' => $this->t('Search events'),
+      'placeholder' => $this->t('Search by title, location name or keyword'),
+      'range' => $range,
+    ];
   }
 
 }

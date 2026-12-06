@@ -55,6 +55,17 @@ props:
       - string
       - 'null'
       title: Columns
+    card_layout:
+      type:
+      - string
+      - 'null'
+      title: Card layout
+    search:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Search row
     pager:
       type:
       - array

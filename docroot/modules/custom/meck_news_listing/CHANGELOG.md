@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.0 – Dec. 5, 2026
+
+- **Search bar** setting (off by default): a keyword box with a clear button, a Search button
+  (Meck Buttons, blue) and **Sort by** (Relevance, Newest first, Oldest first) in one row above the
+  cards, then "1 - 10 of 36 Results" (Figma News Listing 472:9537). A plain GET form
+  (`?news_search=…&news_sort=…`), so results can be bookmarked; works without JavaScript.
+  Phones: keywords and a square Search button on one row, Sort by under them.
+- **Card layout** setting: Grid (as before) or **List**, the Figma listing cards: full width, the
+  image on the left, date pill, tag, title and a two-line summary (the Summary field); stacked
+  without the image on phones. White cards turn County Blue on hover and focus, as before.
+- Needs meck_listings_date 1.1.0 and meck_buttons.
+
 ## 1.3.0 – Dec. 5, 2026
 
 - **Departments** setting: County News stories from other sites show only when tagged with one

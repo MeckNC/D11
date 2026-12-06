@@ -1,0 +1,170 @@
+/**
+ * Meck listing search row (Figma News Listing 472:9537, Events 32:7193).
+ *
+ * One row on wide screens: keywords (with a clear button), Search and
+ * Sort by. Phones: keywords and a square Search button on one row, Sort by
+ * on the next. The results count sits under the row. Nothing is centered.
+ */
+.meck-listing-search {
+  --mls-navy: var(--meck-county-2027-county-dark-blue, #213F7D);
+  --mls-border: var(--meck-county-2020-gray, #757575);
+  --mls-text: var(--meck-county-2020-black, #333333);
+  --mls-focus: var(--meck-county-2027-light-orange-dark-1, #B5532F);
+
+  margin: 0 0 1rem;
+}
+
+.meck-listing-search__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.meck-listing-search__field {
+  position: relative;
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.meck-listing-search__input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3.1875rem; /* 51px */
+  margin: 0;
+  padding: 0.625rem 3rem 0.625rem 1rem;
+  border: 1px solid var(--mls-border);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--mls-text);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.4;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.meck-listing-search__input::placeholder {
+  color: #5c5c5c;
+  opacity: 1;
+}
+
+/* The ✕ below replaces the browser's own clear control. */
+.meck-listing-search__input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.meck-listing-search__input:focus-visible,
+.meck-listing-search__sort select:focus-visible,
+.meck-listing-search__clear:focus-visible {
+  outline: 3px solid var(--mls-focus);
+  outline-offset: 2px;
+}
+
+.meck-listing-search__clear {
+  position: absolute;
+  top: 50%;
+  right: 0.375rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: 0;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--mls-navy);
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+
+.meck-listing-search__clear[hidden] {
+  display: none;
+}
+
+.meck-listing-search__submit.meck-button {
+  flex: 0 0 auto;
+  min-width: 11.4375rem; /* 183px */
+  min-height: 3.125rem; /* 50px */
+  margin: 0;
+  justify-content: center;
+}
+
+.meck-listing-search__submit .meck-listing-search__icon {
+  display: none;
+}
+
+.meck-listing-search__sort {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.meck-listing-search__sort label {
+  margin: 0;
+  color: var(--mls-text);
+  font-size: 0.875rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.meck-listing-search__sort select {
+  box-sizing: border-box;
+  min-width: 8.5625rem; /* 137px */
+  min-height: 2.5rem;
+  margin: 0;
+  padding: 0.375rem 2.25rem 0.375rem 0.75rem;
+  border: 1px solid var(--mls-border);
+  border-radius: 4px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23213F7D' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 0.75rem center;
+  color: var(--mls-text);
+  font: inherit;
+  font-size: 0.875rem;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.meck-listing-search__count {
+  margin: 1.25rem 0 1.5rem;
+  color: var(--mls-text);
+  font-size: 1rem;
+  text-align: left;
+}
+
+/* Phones: keywords + a square magnifier button, Sort by on its own row. */
+@media (max-width: 40em) {
+  .meck-listing-search__field {
+    flex-basis: 0;
+  }
+
+  .meck-listing-search__submit.meck-button {
+    min-width: 3.1875rem;
+    width: 3.1875rem;
+    min-height: 3.1875rem;
+    padding: 0;
+  }
+
+  .meck-listing-search__submit .meck-listing-search__icon {
+    display: inline-flex;
+  }
+
+  .meck-listing-search__submit .meck-listing-search__label {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(1px, 1px, 1px, 1px);
+    white-space: nowrap;
+  }
+
+  .meck-listing-search__sort {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+}

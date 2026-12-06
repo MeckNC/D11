@@ -57,3 +57,6 @@ block.settings.meck_events_listing:
     columns:
       type: integer
       label: 'Card-grid columns (2, 3 or 4)'
+    show_search:
+      type: boolean
+      label: 'Show the search bar (keywords, Search, Sort by)'

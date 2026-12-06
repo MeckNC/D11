@@ -10,6 +10,7 @@ use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\TypedData\ComplexDataInterface;
 use Drupal\meck_listings_date\ListingDateFormatter;
+use Drupal\meck_listings_date\ListingSearch;
 use Drupal\views\ResultRow;
 use Drupal\views\Views;
 
@@ -49,6 +50,17 @@ class NewsSource {
    * category.
    */
   public const CATEGORY_NAME_FIELD = 'news_category_name';
+
+  /**
+   * Sort by choices (search row): key => [label, index field => order].
+   *
+   * Relevance applies only with keywords; without them it is Newest first.
+   */
+  public const SORTS = [
+    'relevance' => ['Relevance', [ListingSearch::RELEVANCE => 'DESC', 'field_published_date' => 'DESC']],
+    'newest' => ['Newest first', ['field_published_date' => 'DESC']],
+    'oldest' => ['Oldest first', ['field_published_date' => 'ASC']],
+  ];
 
 
   /**
@@ -95,7 +107,7 @@ class NewsSource {
    * @return array{items: array<int, array>, total: int, pager: bool}
    *   Card data, the total and whether a pager was set up.
    */
-  public function page(string $display, array $args, bool $preview = FALSE, bool $images = FALSE, array $departments = []): array {
+  public function page(string $display, array $args, bool $preview = FALSE, bool $images = FALSE, array $departments = [], string $keys = '', string $sort = ''): array {
     $display = isset(self::DISPLAYS[$display]) ? $display : 'block_2';
     $view_display = self::VIEW_DISPLAY[$display] ?? $display;
     $view = Views::getView(self::VIEW);
@@ -111,6 +123,10 @@ class NewsSource {
     // meck_search SiteScope: County News stories only for these departments.
     $view->meck_departments = $departments;
     try {
+      // 1.4.0: the search row's keywords and Sort by.
+      if ($keys !== '' || isset(self::SORTS[$sort])) {
+        ListingSearch::apply($view, $keys, self::SORTS[$sort][1] ?? self::SORTS['relevance'][1]);
+      }
       $view->execute();
     }
     catch (\Throwable $e) {
@@ -127,6 +143,7 @@ class NewsSource {
       'items' => $out,
       'total' => (int) ($view->total_rows ?? count($out)),
       'pager' => self::DISPLAYS[$display][1],
+      'range' => ListingSearch::range($view, count($out)),
     ];
   }
 
@@ -170,6 +187,7 @@ class NewsSource {
       'url' => $this->rowValue($row, ['search_api_url|url', 'search_api_url'], 'url'),
       'date' => $this->rowValue($row, ['entity:node/field_published_date'], 'field_published_date'),
       'categories' => $categories,
+      'summary' => $this->rowValue($row, ['entity:node/field_summary'], 'field_summary'),
       'image' => $image,
     ]);
   }
@@ -240,6 +258,8 @@ class NewsSource {
       'date_text' => $published ? $this->dateFormatter->date($published) : '',
       // 1.0.7: a story with no News Category is tagged "News Release".
       'category' => implode(', ', (array) ($raw['categories'] ?? [])) ?: (string) new TranslatableMarkup('News Release'),
+      // 1.4.0: the Summary field, as plain text (list cards).
+      'summary' => ListingSearch::summary(isset($raw['summary']) ? (string) $raw['summary'] : NULL),
       'image' => is_array($image) && !empty($image['src']) ? [
         'src' => (string) $image['src'],
         'alt' => (string) ($image['alt'] ?? ''),

@@ -38,6 +38,7 @@ function meck_events_listing_theme(): array {
         'empty' => '',
         'grid' => FALSE,
         'columns' => 3,
+        'search' => NULL,
         'icons' => [],
       ],
     ],

@@ -17,6 +17,7 @@ use Drupal\meck_component_base\HowtoVideo;
 use Drupal\meck_component_base\LinkField;
 use Drupal\meck_fontawesome\Icon;
 use Drupal\meck_listings_date\ListingDateFormatter;
+use Drupal\meck_listings_date\ListingSearch;
 use Drupal\meck_news_listing\NewsSource;
 use Drupal\meck_news_listing\TermOptions;
 use Drupal\meck_search\SiteScope;
@@ -58,7 +59,23 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
     'teaser_title_tag_style' => '4',
     'columns' => 3,
     'card_style' => 'county_2027/white',
+    // 1.4.0: the Figma listing search row (keywords, Search, Sort by).
+    'show_search' => FALSE,
+    // 1.4.0: 'grid' (cards in columns) or 'list' (Figma News Listing:
+    // full-width cards, image on the left, summary).
+    'card_layout' => 'grid',
   ];
+
+  /**
+   * Card layouts.
+   */
+  public const CARD_LAYOUTS = ['grid', 'list'];
+
+  /**
+   * Search row query parameters (keywords, Sort by).
+   */
+  public const PARAM_KEYS = 'news_search';
+  public const PARAM_SORT = 'news_sort';
 
   /**
    * Card-grid column choices (wide screens; phones always get one).
@@ -76,6 +93,8 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
   public const ICONS = [
     'calendar' => ['calendar', 'regular'],
     'arrow' => ['arrow-right', 'solid'],
+    'search' => ['magnifying-glass', 'solid'],
+    'clear' => ['xmark', 'solid'],
   ];
 
   /**
@@ -139,6 +158,9 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
     }
     if (!in_array($out['card_style'], self::CARD_STYLES, TRUE)) {
       $out['card_style'] = self::DEFAULTS['card_style'];
+    }
+    if (!in_array($out['card_layout'], self::CARD_LAYOUTS, TRUE)) {
+      $out['card_layout'] = self::DEFAULTS['card_layout'];
     }
     return $out;
   }
@@ -204,12 +226,28 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
       '#default_value' => $c['layout'],
       '#description' => $this->t('2x2 shows the 4 newest items, 3x2 the 6 newest, 3x3 the 9 newest, Paged 10 per page with a pager.'),
     ];
+    $form['show_search'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Show the search bar'),
+      '#default_value' => $c['show_search'],
+      '#description' => $this->t('A keyword search box, a Search button and Sort by (Relevance, Newest first, Oldest first) in one row above the cards, with the number of results. Best with the Paged layout.'),
+    ];
+    $form['card_layout'] = [
+      '#type' => 'radios',
+      '#title' => $this->t('Card layout'),
+      '#options' => [
+        'grid' => $this->t('Grid: cards in columns'),
+        'list' => $this->t('List: full-width cards with the image on the left and the summary (Figma News Listing)'),
+      ],
+      '#default_value' => $c['card_layout'],
+    ];
     $form['columns'] = [
       '#type' => 'select',
       '#title' => $this->t('Card-grid columns'),
       '#options' => array_combine(self::COLUMNS, self::COLUMNS),
       '#default_value' => $c['columns'],
       '#description' => $this->t('Cards per row on wide screens. Narrower screens use fewer, and phones always show one card per row.'),
+      '#states' => ['visible' => [':input[name="settings[card_layout]"]' => ['value' => 'grid']]],
     ];
     // 1.1.1: news is published on the county news site, so most sites have
     // no News Category terms of their own. Offer the news site's categories
@@ -333,7 +371,7 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
     $keys = [
       'display_title', 'title', 'title_tag', 'title_tag_style', 'layout',
       'display_images', 'teaser_title_tag', 'teaser_title_tag_style', 'columns',
-      'card_style',
+      'card_style', 'show_search', 'card_layout',
     ];
     foreach ($keys as $key) {
       $values[$key] = $form_state->getValue($key);
@@ -382,7 +420,12 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
   public function build(): array {
     $c = static::normalize($this->configuration);
     $preview = (bool) $this->inPreview;
-    $page = $this->source->page($c['layout'], static::viewArguments($c), $preview, $c['display_images'], $c['departments']);
+    $keys = $sort = '';
+    if ($c['show_search']) {
+      $keys = ListingSearch::keys(self::PARAM_KEYS);
+      $sort = ListingSearch::sort(self::PARAM_SORT, NewsSource::SORTS, 'relevance');
+    }
+    $page = $this->source->page($c['layout'], static::viewArguments($c), $preview, $c['display_images'], $c['departments'], $keys, $sort);
     $tags = [
       ListingDateFormatter::CACHE_TAG,
       'node_list',
@@ -403,10 +446,11 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
       $cards[] = $card;
     }
     $cache = [
-      'contexts' => ['url.query_args:page', 'timezone', 'languages:language_interface', 'meck_listings_year'],
+      'contexts' => ['url.query_args:page', 'url.query_args:' . self::PARAM_KEYS, 'url.query_args:' . self::PARAM_SORT, 'url.path', 'timezone', 'languages:language_interface', 'meck_listings_year'],
       'tags' => array_values(array_unique($tags)),
     ];
-    if (!$cards) {
+    // With the search row, an empty result still shows the row (and says so).
+    if (!$cards && !$c['show_search']) {
       if ($preview) {
         return [
           '#markup' => '<div>' . $this->t('Meck News Listing placeholder. There are currently no results to show for this block. This message will not show on the published page.') . '</div>',
@@ -477,11 +521,40 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
       '#dark_cards' => $c['card_style'] === 'county_2027/county_blue',
       '#cards' => $cards,
       '#columns' => $c['columns'],
+      '#card_layout' => $c['card_layout'],
+      '#search' => $c['show_search'] ? $this->searchRow($keys, $sort, $page['range'] ?? NULL) : NULL,
       '#pager' => $pager,
       '#link' => $link,
       '#icons' => $icons,
-      '#attached' => ['library' => ['meck_news_listing/listing']],
+      '#attached' => ['library' => array_merge(['meck_news_listing/listing'], $c['show_search'] ? ['meck_listings_date/search'] : [])],
       '#cache' => $cache,
+    ];
+  }
+
+  /**
+   * Template data for the search row (meck-listing-search.html.twig).
+   */
+  protected function searchRow(string $keys, string $sort, ?array $range): array {
+    $options = [];
+    foreach (NewsSource::SORTS as $value => [$label]) {
+      $options[] = ['value' => $value, 'label' => $this->t($label)];
+    }
+    try {
+      $action = Url::fromRoute('<current>')->toString();
+    }
+    catch (\Throwable) {
+      $action = '';
+    }
+    return [
+      'action' => $action,
+      'keys_name' => self::PARAM_KEYS,
+      'keys' => $keys,
+      'sort_name' => self::PARAM_SORT,
+      'sort' => $sort,
+      'options' => $options,
+      'label' => $this->t('Search news'),
+      'placeholder' => $this->t('Type to search for news releases'),
+      'range' => $range,
     ];
   }
 

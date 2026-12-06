@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0 – Dec. 5, 2026
+
+- **Search bar** setting (off by default): keywords, Search and **Sort by** (Relevance, Soonest
+  first, Latest first) in one row, then the results count (Figma Events 32:7193). The Grid view
+  shows the same keyword matches. `?event_search=…&event_sort=…`.
+- Cards match Figma Events: Hybrid events get the orange band (Light Orange darker 2, white text
+  5.1:1) labelled "Hybrid"; the line under the title and the hover tint follow each card's band
+  colour (teal, orange or purple; the tint keeps band-colour text at 4.5:1 or better).
+
 ## 1.3.0 – Dec. 5, 2026
 
 - **Departments** setting: Calendar events show only when tagged with one of these departments
