@@ -10,6 +10,7 @@ ignored_config_entities:
   - 'meck_layouts.settings:spacing'
   - 'meck_search.*'
   - 'meck_typography.*'
+  - 'meck_regions.settings:site_abbreviation'
   - 'meck_regions.settings:site_department'
   - 'miniorange_*'
   - 'oauth_*'
