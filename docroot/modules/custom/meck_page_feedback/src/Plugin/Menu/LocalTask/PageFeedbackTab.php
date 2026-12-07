@@ -67,7 +67,7 @@ class PageFeedbackTab extends LocalTaskDefault implements ContainerFactoryPlugin
       $badge = '<span class="mpf-tbadge mpf-tbadge--none">' . Html::escape((string) $this->t('No feedback')) . '</span>';
     }
     else {
-      $badge = '<span class="mpf-tbadge"><svg class="mpf-tbadge__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 21h4V9H2v12zm20-11a2 2 0 0 0-2-2h-6.3l1-4.6v-.3c0-.4-.2-.8-.4-1.1L13.2 1 6.6 7.6C6.2 8 6 8.5 6 9v10c0 1.1.9 2 2 2h9c.8 0 1.5-.5 1.8-1.2l3-7.1c.1-.2.2-.5.2-.7v-2z"/></svg>'
+      $badge = '<span class="mpf-tbadge"><svg class="mpf-tbadge__ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="width:14px;height:14px;flex:none"><path d="M2 21h4V9H2v12zm20-11a2 2 0 0 0-2-2h-6.3l1-4.6v-.3c0-.4-.2-.8-.4-1.1L13.2 1 6.6 7.6C6.2 8 6 8.5 6 9v10c0 1.1.9 2 2 2h9c.8 0 1.5-.5 1.8-1.2l3-7.1c.1-.2.2-.5.2-.7v-2z"/></svg>'
         . Html::escape((string) $this->t('@percent% helpful', ['@percent' => $percent])) . '</span>';
     }
     return Markup::create($label . '<span class="visually-hidden"> – </span>' . $badge);

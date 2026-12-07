@@ -241,7 +241,7 @@ final class CommissionerCardsBlock extends BlockBase {
       return [
         '#type' => 'meck_media_picker',
         '#title' => $this->t('Photo (optional)'),
-        '#description' => $this->t('A head-and-shoulders photo. The photo is decorative because the name is next to it, so it needs no alt text here. @how', ['@how' => MediaPicker::chooseHelp($bundles, TRUE)]),
+        '#description' => $this->t('A head-and-shoulders photo. Its alt text comes from the DAM description, so add a short description there (for example "Mark Jerrell"). @how', ['@how' => MediaPicker::chooseHelp($bundles, TRUE)]),
         '#allowed_bundles' => $bundles,
         '#dam_default' => TRUE,
         '#default_value' => $id,

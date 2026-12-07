@@ -1,5 +1,11 @@
 # Changelog
 
+
+## 1.3.2 – Dec. 7, 2026
+
+- The thumbs-up icon in the "Page feedback" tab badge has its size in the markup (14px), so it no
+  longer draws huge on pages where the tab's stylesheet isn't attached (Layout Builder).
+
 ## 1.3.1 – Dec. 4, 2026
 
 - Update `meck_page_feedback_update_10106`: each older content type checked
