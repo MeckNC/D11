@@ -337,6 +337,12 @@ drush cr
   version. Create New Draft no longer starts from Ready to publish: that
   move is Send back to draft (Drupal uses only one transition between two
   states, and it was using Create New Draft, without the email).
+- **Submit for publishing email** (template "Transition to Review:
+  Editorial"): subject "[node:title]: ready to publish"; the text says the
+  page was submitted for publishing, when it was last edited, its edit
+  link, and to change it to Published or back to Draft. The script replaces
+  the old "Editorial Review" wording only; wording changed on a site is
+  kept and listed. Recipients are not changed.
 - **Moderation dashboard:** the "In review" list also shows pages in Ready
   to publish (it only listed the retired Editorial review state, which it
   still shows). The script changes that one filter.

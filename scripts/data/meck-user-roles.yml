@@ -812,3 +812,11 @@ workflow:
       to_published: to_published
     archive:
       to_archived: to_archived
+  # New wording for an email template. Only applied where the site's copy
+  # still holds the old wording (its body contains "replaces"), so text an
+  # editor changed on a site is kept.
+  email_text:
+    transition_to_review:
+      replaces: 'Once approved please submit for ADA and Web Governance Review.'
+      subject: '[node:title]: ready to publish'
+      body: "<p>[node:title] has been submitted for publishing and is waiting for your review.</p>\r\n\r\n<p>Last edited: [node:changed]</p>\r\n\r\n<p>Open the page:<br />\r\n[node:edit-url]</p>\r\n\r\n<p>If it is ready, change its state to Published. If it needs more work, change it back to Draft; the editor gets an email.</p>\r\n"

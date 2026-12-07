@@ -18,6 +18,8 @@
  *   Email 3 reads it). The content types the workflow covers are
  *   left as they are. Content already in a retired state stays there and can
  *   be published, archived or moved back to Draft.
+ * - The Submit for publishing email gets its new wording, unless a site
+ *   changed the old wording itself.
  * - Moderation dashboard: the "In review" list also shows Ready to publish.
  * - Roles: Webmaster becomes Department Webmaster and Content Admin becomes
  *   Communication Specialist (machine names unchanged); permissions are added
@@ -163,6 +165,31 @@ if ($config != $before || $legacy || $template_changes) {
 }
 else {
   echo "Editorial workflow: nothing to change.\n";
+}
+
+// 1a. Wording of workflow emails, only where a site still has the old text.
+if ($email_module) {
+  foreach ($data['workflow']['email_text'] ?? [] as $template_id => $text) {
+    $template = $templates[$template_id] ?? NULL;
+    if (!$template) {
+      continue;
+    }
+    $body = $template->getBody();
+    if (($body['value'] ?? '') === $text['body'] && $template->getSubject() === $text['subject']) {
+      continue;
+    }
+    if (!str_contains($body['value'] ?? '', $text['replaces'])) {
+      echo "  email \"{$template->label()}\" ($template_id): wording was changed on this site, left as it is\n";
+      continue;
+    }
+    $changed = TRUE;
+    echo "  email \"{$template->label()}\" ($template_id): new wording, subject \"{$text['subject']}\"\n";
+    if (!$dry) {
+      $template->setSubject($text['subject']);
+      $template->setBody(['value' => $text['body']] + $body);
+      $template->save();
+    }
+  }
 }
 
 // 1b. Moderation dashboard: the "In review" list also shows Ready to publish
