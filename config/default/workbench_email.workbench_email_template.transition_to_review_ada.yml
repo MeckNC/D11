@@ -2,6 +2,8 @@ uuid: e65a7966-3afa-4ac9-b7a7-0473805fed60
 langcode: en
 status: true
 dependencies:
+  config:
+    - user.role.webmaster
   module:
     - acquia_cms_common
 third_party_settings:
@@ -36,9 +38,9 @@ recipient_types:
   fixed_email:
     id: fixed_email
     provider: workbench_email
-    status: true
+    status: false
     settings:
-      recipients: 'leo.caplanides@mecklenburgcountync.gov, mike.taylor@mecklenburgcountync.gov'
+      recipients: ''
   last_revision_author:
     id: last_revision_author
     provider: workbench_email
@@ -47,9 +49,10 @@ recipient_types:
   role:
     id: role
     provider: workbench_email
-    status: false
+    status: true
     settings:
-      roles: {  }
+      roles:
+        webmaster: webmaster
   roles_with_access:
     id: roles_with_access
     provider: workbench_email

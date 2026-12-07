@@ -20,6 +20,8 @@
  *   be published, archived or moved back to Draft.
  * - The Submit for publishing email gets its new wording, unless a site
  *   changed the old wording itself.
+ * - Every workflow email goes to the site's Department Webmasters; fixed
+ *   email addresses are removed from the email templates.
  * - Moderation dashboard: the "In review" list also shows Ready to publish.
  * - Roles: Webmaster becomes Department Webmaster and Content Admin becomes
  *   Communication Specialist (machine names unchanged); permissions are added
@@ -188,6 +190,44 @@ if ($email_module) {
       $template->setSubject($text['subject']);
       $template->setBody(['value' => $text['body']] + $body);
       $template->save();
+    }
+  }
+}
+
+// 1a-2. Who gets the workflow emails: the role in the data file (Department
+// Webmaster) on every email template, and no fixed addresses.
+$recipient_role = $data['workflow']['email_recipients']['role'] ?? NULL;
+if ($email_module && $recipient_role) {
+  if (!Role::load($recipient_role)) {
+    echo "  email recipients: role $recipient_role is not on this site, emails left as they are\n";
+  }
+  else {
+    $template_storage = \Drupal::entityTypeManager()->getStorage('workbench_email_template');
+    foreach (array_keys($templates) as $template_id) {
+      // A fresh copy, so the recipients are set before anything reads them.
+      $template = $dry ? $templates[$template_id] : $template_storage->loadUnchanged($template_id);
+      $types = $template->get('recipient_types') ?: [];
+      $before_types = $types;
+      $roles = !empty($types['role']['status']) ? ($types['role']['settings']['roles'] ?? []) : [];
+      $types['role'] = [
+        'id' => 'role',
+        'provider' => 'workbench_email',
+        'status' => TRUE,
+        'settings' => ['roles' => $roles + [$recipient_role => $recipient_role]],
+      ];
+      $fixed = !empty($types['fixed_email']['status']) ? trim($types['fixed_email']['settings']['recipients'] ?? '') : '';
+      if (isset($types['fixed_email'])) {
+        $types['fixed_email']['status'] = FALSE;
+        $types['fixed_email']['settings']['recipients'] = '';
+      }
+      if ($types == $before_types) {
+        continue;
+      }
+      $changed = TRUE;
+      echo "  email \"{$template->label()}\" ($template_id): now sent to role $recipient_role" . ($fixed ? "; fixed addresses removed: $fixed" : '') . "\n";
+      if (!$dry) {
+        $template->set('recipient_types', $types)->save();
+      }
     }
   }
 }

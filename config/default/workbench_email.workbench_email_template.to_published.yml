@@ -3,6 +3,7 @@ langcode: en
 status: true
 dependencies:
   config:
+    - user.role.webmaster
     - workflows.workflow.editorial
   module:
     - acquia_cms_common
@@ -52,7 +53,8 @@ recipient_types:
     provider: workbench_email
     status: true
     settings:
-      roles: {  }
+      roles:
+        webmaster: webmaster
   roles_with_access:
     id: roles_with_access
     provider: workbench_email

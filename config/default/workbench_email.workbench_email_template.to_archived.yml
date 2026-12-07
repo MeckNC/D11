@@ -4,6 +4,7 @@ status: true
 dependencies:
   config:
     - user.role.administrator
+    - user.role.webmaster
     - workflows.workflow.editorial
   module:
     - acquia_cms_common
@@ -54,6 +55,7 @@ recipient_types:
     settings:
       roles:
         administrator: administrator
+        webmaster: webmaster
   roles_with_access:
     id: roles_with_access
     provider: workbench_email
