@@ -110,16 +110,31 @@ final class IconCardBlock extends BlockBase implements ContainerFactoryPluginInt
       '#rows' => 2,
       '#maxlength' => 300,
     ];
-    $form['text']['all_text'] = [
+    // 1.3.0 (Mike, Dec. 7, 2026): the "view all" link is its own option.
+    $form['all'] = [
+      '#type' => 'details',
+      '#title' => $this->t('"View all" link'),
+      '#open' => TRUE,
+    ];
+    $form['all']['show_all'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Show a "view all" link'),
+      '#default_value' => $d['show_all'],
+      '#description' => $this->t('Shown at the top right, next to the heading, styled like the "Read more news" link on the News and Events tabs.'),
+    ];
+    $visible = ['visible' => [':input[name="settings[all][show_all]"]' => ['checked' => TRUE]]];
+    $form['all']['all_text'] = [
       '#type' => 'textfield',
-      '#title' => $this->t('"All services" link text'),
+      '#title' => $this->t('Link text'),
       '#default_value' => $d['all_text'],
       '#maxlength' => 60,
-      '#description' => $this->t('Shown at the top right. Default: "All services and departments".'),
+      '#description' => $this->t('For example "All services and departments".'),
+      '#states' => $visible,
     ];
-    $form['text']['all_link'] = LinkField::element([
-      '#title' => $this->t('"All services" link (optional)'),
+    $form['all']['all_link'] = LinkField::element([
+      '#title' => $this->t('Link'),
       '#description' => $this->t('Leave empty for no link. @help', ['@help' => LinkField::HELP]),
+      '#states' => $visible,
     ], $d['all_link']);
 
     $form['layout'] = [
@@ -406,8 +421,9 @@ final class IconCardBlock extends BlockBase implements ContainerFactoryPluginInt
       'heading' => $v['text']['heading'] ?? '',
       'heading_level' => $v['text']['heading_level'] ?? '2',
       'intro' => $v['text']['intro'] ?? '',
-      'all_text' => $v['text']['all_text'] ?? '',
-      'all_link' => $v['text']['all_link'] ?? '',
+      'show_all' => (bool) ($v['all']['show_all'] ?? TRUE),
+      'all_text' => $v['all']['all_text'] ?? '',
+      'all_link' => $v['all']['all_link'] ?? '',
       'columns' => $v['layout']['columns'] ?? 'auto',
       'cards' => array_values($this->submittedCards($form_state)),
       'also_label' => $v['also']['also_label'] ?? '',
@@ -421,7 +437,7 @@ final class IconCardBlock extends BlockBase implements ContainerFactoryPluginInt
   public function blockValidate($form, FormStateInterface $form_state) {
     $data = $this->submitted($form_state);
     foreach (IconCardData::allErrors($data) as $field => $message) {
-      $form_state->setError($form['text'][$field], $message);
+      $form_state->setError($form['all'][$field], $message);
     }
     $rows = 0;
     foreach ($this->submittedCards($form_state) as $i => $raw) {

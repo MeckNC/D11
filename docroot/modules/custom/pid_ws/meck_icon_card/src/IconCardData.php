@@ -35,6 +35,7 @@ final class IconCardData {
       'heading' => 'Popular Services',
       'heading_level' => '2',
       'intro' => '',
+      'show_all' => TRUE,
       'all_text' => 'All services and departments',
       'all_link' => '',
       'columns' => 'auto',
@@ -78,6 +79,9 @@ final class IconCardData {
       'heading' => static::line($d['heading'], 120),
       'heading_level' => static::level($d['heading_level']),
       'intro' => static::line($d['intro'], 300),
+      // 1.3.0: the "view all" link can be turned off without losing its
+      // text and address.
+      'show_all' => !in_array($d['show_all'], [FALSE, 0, '0', ''], TRUE),
       'all_text' => static::line($d['all_text'], 60),
       'all_link' => trim(is_scalar($d['all_link']) ? (string) $d['all_link'] : ''),
       'columns' => in_array((string) $d['columns'], self::COLUMNS, TRUE) ? (string) $d['columns'] : 'auto',
@@ -211,7 +215,7 @@ final class IconCardData {
    * Problems with the "All services" link: field => message.
    */
   public static function allErrors(array $data): array {
-    if ($data['all_link'] === '') {
+    if (empty($data['show_all']) || $data['all_link'] === '') {
       return [];
     }
     if ($data['all_text'] === '') {
