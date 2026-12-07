@@ -277,6 +277,7 @@ if ($email_module && $recipient_role) {
       $types = $template->get('recipient_types') ?: [];
       $before_types = $types;
       $roles = !empty($types['role']['status']) ? ($types['role']['settings']['roles'] ?? []) : [];
+      $roles = array_diff_key($roles, array_flip($data['workflow']['email_recipients']['remove_roles'][$template_id] ?? []));
       $types['role'] = [
         'id' => 'role',
         'provider' => 'workbench_email',
@@ -292,10 +293,33 @@ if ($email_module && $recipient_role) {
         continue;
       }
       $changed = TRUE;
-      echo "  email \"{$template->label()}\" ($template_id): now sent to role $recipient_role" . ($fixed ? "; fixed addresses removed: $fixed" : '') . "\n";
+      echo "  email \"{$template->label()}\" ($template_id): recipient roles now " . implode(', ', array_keys($types['role']['settings']['roles'])) . ($fixed ? "; fixed addresses removed: $fixed" : '') . "\n";
       if (!$dry) {
         $template->set('recipient_types', $types)->save();
       }
+    }
+  }
+}
+
+// 1a-3. Email subjects, only where a site still has the old subject.
+if ($email_module) {
+  foreach ($data['workflow']['email_subjects'] ?? [] as $template_id => $subject) {
+    if (!isset($templates[$template_id])) {
+      continue;
+    }
+    $template = $dry ? $templates[$template_id] : \Drupal::entityTypeManager()->getStorage('workbench_email_template')->loadUnchanged($template_id);
+    if ($template->getSubject() === $subject['to']) {
+      continue;
+    }
+    if ($template->getSubject() !== $subject['from']) {
+      echo "  email \"{$template->label()}\" ($template_id): subject was changed on this site, left as it is\n";
+      continue;
+    }
+    $changed = TRUE;
+    echo "  email \"{$template->label()}\" ($template_id): subject now \"{$subject['to']}\"\n";
+    if (!$dry) {
+      $template->setSubject($subject['to']);
+      $template->save();
     }
   }
 }

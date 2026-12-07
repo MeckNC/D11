@@ -355,9 +355,15 @@ drush cr
   site's Department Webmasters (role `webmaster`, active accounts on that
   site), and fixed email addresses are removed (the script lists the
   addresses it removes). Other recipients stay: the page's last editor on
-  Back to Draft, Published and Archived, and administrators on Archived. A
-  site with no Department Webmaster account sends Draft Created and Submit
-  for Publishing to nobody, so give the role to someone on each site.
+  Back to Draft, Published and Archived. Administrators no longer get
+  Archived. A site with no Department Webmaster account sends Draft
+  Created and Submit for Publishing to nobody, so give the role to someone
+  on each site.
+- **Email subjects** (as set on Stage, Dec. 7, 2026): Back to Draft
+  "[node:title] State Changed - Draft", Archived "[node:title] State
+  Changed - Archived", Published "[node:title] State Changed Published".
+  The script sets them only where a site still has the old "[node:title]
+  State Changed"; a subject edited on a site is kept and listed.
 - **Moderation dashboard:** the "In review" list also shows pages in Ready
   to publish, and no longer lists the old Editorial review state once that
   state is removed. The script changes that one filter.
