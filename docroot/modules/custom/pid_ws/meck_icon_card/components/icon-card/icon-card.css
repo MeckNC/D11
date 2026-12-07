@@ -87,21 +87,23 @@
 }
 .meck-icon-card .mic__all {
   /* 1.3.0 (Mike, Dec. 7, 2026): looks like the "Read more news" link on the
-     News and Events tabs (meck_tabs): teal, 22px Lato, no underline until
-     hover, long arrow. */
+     News and Events tabs (meck_tabs): 22px Lato, no underline until hover,
+     long arrow. 1.3.1: in the accent color (the heading bar's, Light Orange
+     Darker #bf472d by default, 4.9:1 on white), as "Read more news" uses
+     its block's accent. */
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 48px;
   padding: 10px 0 14px;
-  color: var(--mic-link, #00768a);
+  color: var(--mic-bar, #bf472d);
   font-size: 1.375rem;
   line-height: 1.2;
   white-space: nowrap;
   text-decoration: none;
 }
 .meck-icon-card .mic__all:visited {
-  color: var(--mic-link, #00768a);
+  color: var(--mic-bar, #bf472d);
 }
 .meck-icon-card .mic__all:hover {
   text-decoration: underline;
@@ -109,7 +111,7 @@
 }
 .meck-icon-card .mic__all:focus,
 .meck-icon-card .mic__all:focus-visible {
-  outline: 3px solid var(--mic-link, #00768a);
+  outline: 3px solid var(--mic-bar, #bf472d);
   outline-offset: 3px;
 }
 .meck-icon-card .mic__all:focus:not(:focus-visible) {

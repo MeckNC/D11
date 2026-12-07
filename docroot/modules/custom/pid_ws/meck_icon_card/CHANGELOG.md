@@ -1,6 +1,13 @@
 # Changelog
 
 
+
+## 1.3.1 – Dec. 7, 2026
+
+- The "View all" link is in the component's accent color (the heading bar's; Light Orange
+  Darker #bf472d by default, 4.9:1 on white), like "Read more news" on the News and Events
+  tabs (Mike, Dec. 7).
+
 ## 1.3.0 – Dec. 7, 2026
 
 "View all" link (Mike, Dec. 7).
