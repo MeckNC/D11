@@ -1764,3 +1764,36 @@ svg.ext.ext path {
     padding-top: 0.9375rem;
   }
 }
+
+/* 1.0.95 (Mike, Dec. 7, 2026): on phones USWDS shows only the parent crumb
+   as a back link, so the full path and current page vanished. Show the
+   whole trail, wrapping, with chevrons, as on desktop. */
+@media (max-width: 29.99em) {
+  .meck-breadcrumb .usa-breadcrumb__list {
+    white-space: normal;
+  }
+  .meck-breadcrumb .usa-breadcrumb__list-item {
+    position: static;
+    white-space: normal;
+  }
+  .meck-breadcrumb .usa-breadcrumb__list-item:nth-last-child(2):not(:first-child) .usa-breadcrumb__link::before {
+    content: none;
+    display: none;
+  }
+  .meck-breadcrumb .usa-breadcrumb__list-item:nth-last-child(2) .usa-breadcrumb__link,
+  .meck-breadcrumb .usa-breadcrumb__list-item:nth-last-child(2) .usa-breadcrumb__link span {
+    text-decoration: underline;
+  }
+  .meck-breadcrumb .usa-breadcrumb__list-item:not(:last-child)::after {
+    content: "";
+    display: inline-block;
+    position: relative;
+    bottom: -0.2em;
+    width: 2ex;
+    height: 2ex;
+    margin-inline: 0.6em;
+    background: currentColor;
+    -webkit-mask: url("../img/usa-icons/navigate_next.svg") center / 2ex 2ex no-repeat;
+    mask: url("../img/usa-icons/navigate_next.svg") center / 2ex 2ex no-repeat;
+  }
+}
