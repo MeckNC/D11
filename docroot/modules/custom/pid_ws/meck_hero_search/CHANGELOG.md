@@ -1,6 +1,14 @@
 # Changelog
 
 
+
+## 1.12.0 – Dec. 7, 2026
+
+- Department home hero (Mike, Dec. 7): a breadcrumb above the heading, like the inner pages'
+  title band: home icon and "Mecklenburg County" (the County site, Meck Regions' parent, the same
+  link as the seal), then the department. Hero text color, links underlined, regular weight.
+  Only on department sites.
+
 ## 1.11.0 – Dec. 7, 2026
 
 - Department home hero (Mike, Dec. 7): on screens 56.25em and wider, the one or two buttons sit

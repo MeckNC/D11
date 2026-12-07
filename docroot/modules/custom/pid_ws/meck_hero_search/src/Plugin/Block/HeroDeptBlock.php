@@ -126,7 +126,36 @@ class HeroDeptBlock extends HeroSearchBlock {
     $data = static::deptData($this->data());
     $data['design'] = 'photo';
     $seed = 'dept:' . ($this->configuration['label'] ?? '') . ':' . hash('sha256', serialize($data));
-    return HeroSearchRenderer::build($data, $seed);
+    $build = HeroSearchRenderer::build($data, $seed);
+    // 1.12.0 (Mike, Dec. 7, 2026): a breadcrumb above the heading, as on the
+    // inner pages: the County site (Meck Regions' parent, the seal's link),
+    // then this department. Only on department sites.
+    $build['#props']['breadcrumb'] = static::breadcrumb((string) ($build['#props']['heading'] ?? ''));
+    $build['#cache']['tags'][] = 'config:meck_regions.settings';
+    return $build;
+  }
+
+  /**
+   * The County link and this department, or NULL off department sites.
+   */
+  public static function breadcrumb(string $current): ?array {
+    if ($current === '' || !\Drupal::hasService('meck_regions.county_source')) {
+      return NULL;
+    }
+    try {
+      $source = \Drupal::service('meck_regions.county_source');
+      if ($source->role() !== 'department') {
+        return NULL;
+      }
+      $base = rtrim((string) $source->baseUrl(), '/');
+    }
+    catch (\Throwable) {
+      return NULL;
+    }
+    if (!preg_match('#^https?://#', $base)) {
+      return NULL;
+    }
+    return ['home_url' => $base . '/', 'home_text' => 'Mecklenburg County', 'current' => $current];
   }
 
 }
