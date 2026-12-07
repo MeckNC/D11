@@ -2,6 +2,8 @@ uuid: 53d69bec-80e6-48ad-b1bb-de155ca97e52
 langcode: en
 status: true
 dependencies:
+  config:
+    - workflows.workflow.editorial
   module:
     - acquia_cms_common
 third_party_settings:
@@ -17,6 +19,29 @@ label: 'To Published'
 format: plain_text
 subject: '[node:title] State Changed'
 recipient_types:
+  author:
+    id: author
+    provider: workbench_email
+    status: false
+    settings: {  }
+  email:
+    id: email
+    provider: workbench_email
+    status: false
+    settings:
+      fields: {  }
+  entity_reference_user:
+    id: entity_reference_user
+    provider: workbench_email
+    status: false
+    settings:
+      fields: {  }
+  fixed_email:
+    id: fixed_email
+    provider: workbench_email
+    status: false
+    settings:
+      recipients: ''
   last_revision_author:
     id: last_revision_author
     provider: workbench_email
@@ -28,9 +53,18 @@ recipient_types:
     status: true
     settings:
       roles: {  }
+  roles_with_access:
+    id: roles_with_access
+    provider: workbench_email
+    status: false
+    settings:
+      roles: {  }
 bundles: {  }
 body:
   value: "<p>[node:title] has been published.</p>\r\n"
   format: plain_text
 replyTo: ''
-transitions: {  }
+transitions:
+  editorial:
+    archived_published: archived_published
+    publish: publish

@@ -14,7 +14,8 @@
  *   publishing and Send back to draft, relabels the two review states as
  *   Retired, removes the two "Send to Review" transitions, lets Publish start
  *   from Draft, Ready to publish and the retired review state, and sets which
- *   transitions send an email. The content types the workflow covers are
+ *   transitions send an email (on the email templates, where Workbench
+ *   Email 3 reads it). The content types the workflow covers are
  *   left as they are. Content already in a retired state stays there and can
  *   be published, archived or moved back to Draft.
  * - Roles: Webmaster becomes Department Webmaster and Content Admin becomes
@@ -63,20 +64,55 @@ foreach ($config['transitions'] as $id => $transition) {
 }
 ksort($config['states']);
 ksort($config['transitions']);
-$emails = $data['workflow']['emails'];
-$emails_before = $workflow->getThirdPartySetting('workbench_email', 'workbench_email_templates', NULL);
+// Workbench Email 3 keeps "which transitions send this email" on each email
+// template (its Transitions tick boxes), not on the workflow: the workflow's
+// old workbench_email_templates setting is not read any more, so it is
+// removed here, with the workflow's enforced dependencies on the templates
+// (the templates now depend on the workflow).
 $email_module = \Drupal::moduleHandler()->moduleExists('workbench_email');
+$template_changes = [];
+$templates = [];
+$legacy = FALSE;
 if ($email_module) {
   $templates = \Drupal::entityTypeManager()->getStorage('workbench_email_template')->loadMultiple();
-  foreach ($emails as $transition => $list) {
-    $emails[$transition] = array_intersect_key($list, $templates);
-    if ($missing = array_diff_key($list, $templates)) {
-      echo "  email template not on this site, skipped: " . implode(', ', array_keys($missing)) . " ($transition)\n";
+  $wanted = [];
+  foreach ($data['workflow']['emails'] as $transition => $list) {
+    foreach (array_keys($list) as $template_id) {
+      if (isset($templates[$template_id])) {
+        $wanted[$template_id][$transition] = $transition;
+      }
+      else {
+        echo "  email template not on this site, skipped: $template_id ($transition)\n";
+      }
     }
   }
-  $emails = array_filter($emails);
+  foreach ($templates as $template_id => $template) {
+    $now = $template->getTransitions();
+    $new = $now;
+    if (isset($wanted[$template_id])) {
+      // A template in the data file sends on exactly the transitions listed.
+      ksort($wanted[$template_id]);
+      $new['editorial'] = $wanted[$template_id];
+    }
+    else {
+      // Any other template only loses transitions that no longer exist.
+      $new['editorial'] = array_intersect_key($now['editorial'] ?? [], $config['transitions']);
+    }
+    if (!$new['editorial']) {
+      unset($new['editorial']);
+    }
+    if ($new != $now) {
+      $template_changes[$template_id] = $new;
+    }
+  }
+  $enforced = $workflow->get('dependencies')['enforced']['config'] ?? [];
+  $legacy = $workflow->getThirdPartySetting('workbench_email', 'workbench_email_templates') !== NULL
+    || array_filter($enforced, fn($name) => str_starts_with($name, 'workbench_email.workbench_email_template.'));
 }
-if ($config != $before || ($email_module && $emails != $emails_before)) {
+else {
+  echo "  Workbench Email is not turned on here: no workflow emails were set.\n";
+}
+if ($config != $before || $legacy || $template_changes) {
   $changed = TRUE;
   foreach (array_diff_key($config['states'], $before['states']) as $id => $state) {
     echo "  workflow state added: {$state['label']} ($id)\n";
@@ -97,15 +133,31 @@ if ($config != $before || ($email_module && $emails != $emails_before)) {
       echo "  workflow transition $id now starts from: " . implode(', ', $transition['from']) . "\n";
     }
   }
-  if ($email_module && $emails != $emails_before) {
-    echo "  workflow emails now sent on: " . implode(', ', array_keys($emails)) . "\n";
+  foreach ($template_changes as $template_id => $new) {
+    echo "  email \"{$templates[$template_id]->label()}\" ($template_id) now sent on: " . (implode(', ', $new['editorial'] ?? []) ?: 'no transition') . "\n";
+  }
+  if ($legacy) {
+    echo "  workflow: old email setting removed (the email templates hold it now)\n";
   }
   if (!$dry) {
     $plugin->setConfiguration($config);
-    if ($email_module) {
-      $workflow->setThirdPartySetting('workbench_email', 'workbench_email_templates', $emails);
+    if ($legacy) {
+      $workflow->unsetThirdPartySetting('workbench_email', 'workbench_email_templates');
+      $dependencies = $workflow->get('dependencies');
+      $dependencies['enforced']['config'] = array_values(array_filter($dependencies['enforced']['config'] ?? [], fn($name) => !str_starts_with($name, 'workbench_email.workbench_email_template.')));
+      if (!$dependencies['enforced']['config']) {
+        unset($dependencies['enforced']['config']);
+      }
+      if (empty($dependencies['enforced'])) {
+        unset($dependencies['enforced']);
+      }
+      $workflow->set('dependencies', $dependencies);
     }
     $workflow->save();
+    // After the workflow, so the transitions the templates name exist.
+    foreach ($template_changes as $template_id => $new) {
+      $templates[$template_id]->setTransitions($new)->save();
+    }
   }
 }
 else {

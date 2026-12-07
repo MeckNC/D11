@@ -2,6 +2,8 @@ uuid: 1be640e4-14aa-4b22-ae1b-36f724d438df
 langcode: en
 status: true
 dependencies:
+  config:
+    - workflows.workflow.editorial
   module:
     - acquia_cms_common
 third_party_settings:
@@ -16,15 +18,51 @@ label: 'Transition to Review: Editorial'
 format: plain_text
 subject: '[node:title]: Editorial Review Request'
 recipient_types:
+  author:
+    id: author
+    provider: workbench_email
+    status: false
+    settings: {  }
+  email:
+    id: email
+    provider: workbench_email
+    status: false
+    settings:
+      fields: {  }
+  entity_reference_user:
+    id: entity_reference_user
+    provider: workbench_email
+    status: false
+    settings:
+      fields: {  }
   fixed_email:
     id: fixed_email
     provider: workbench_email
     status: true
     settings:
       recipients: 'leo.caplanides@mecklenburgcountync.gov, mike.taylor@mecklenburgcountync.gov'
+  last_revision_author:
+    id: last_revision_author
+    provider: workbench_email
+    status: false
+    settings: {  }
+  role:
+    id: role
+    provider: workbench_email
+    status: false
+    settings:
+      roles: {  }
+  roles_with_access:
+    id: roles_with_access
+    provider: workbench_email
+    status: false
+    settings:
+      roles: {  }
 bundles: {  }
 body:
   value: "<p>Please provide Editorial Review for the following content:<br />\r\n<br />\r\n[node:title] - Edited on [node:changed].</p>\r\n\r\n<p>Once approved please submit for ADA and Web Governance Review.</p>\r\n\r\n<p>You can review this content at:&nbsp;<br />\r\n[node:title]</p>\r\n"
   format: plain_text
 replyTo: ''
-transitions: {  }
+transitions:
+  editorial:
+    submit_for_publishing: submit_for_publishing

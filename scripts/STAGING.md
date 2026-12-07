@@ -326,6 +326,20 @@ drush cr
   or moved to Draft. Publish can start from Draft. Submit for publishing and
   Send back to draft send an email; Create New Draft no longer does. The
   content types the workflow covers do not change.
+- **Workflow emails:** Workbench Email 3 reads "which transitions send this
+  email" from each email template (Configuration > Workflow > Email
+  templates > edit > Transitions), not from the workflow. The script ticks
+  them (Submit for publishing: Transition to Review: Editorial; Send back
+  to draft: Back to Draft; Publish and Restore from archive: To Published;
+  Archive: To Archived) and removes the workflow's old, unread setting.
+  Before Dec. 7, 2026 no template had a transition ticked, so no workflow
+  email was sent. Run the script again on a site that ran the earlier
+  version. Create New Draft no longer starts from Ready to publish: that
+  move is Send back to draft (Drupal uses only one transition between two
+  states, and it was using Create New Draft, without the email).
+- **Testing emails on Stage:** Reroute Email is on everywhere except
+  production, so every email goes to no-reply@mecknc.gov. Reports > Recent
+  log messages (type reroute_email) shows each email and who it was for.
 - **Roles:** Webmaster is now Department Webmaster and Content Admin is
   Communication Specialist (machine names `webmaster` and `content_admin`
   unchanged). Developer, Department Webmaster, Communication Specialist,

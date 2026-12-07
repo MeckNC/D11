@@ -17,27 +17,6 @@ dependencies:
     - node.type.service
   module:
     - content_moderation
-    - workbench_email
-  enforced:
-    config:
-      0: workbench_email.workbench_email_template.back_to_draft
-      1: workbench_email.workbench_email_template.to_archived
-      2: workbench_email.workbench_email_template.to_published
-      4: workbench_email.workbench_email_template.transition_to_review
-      10: workbench_email.workbench_email_template.transition_to_review_ada
-third_party_settings:
-  workbench_email:
-    workbench_email_templates:
-      submit_for_publishing:
-        transition_to_review: transition_to_review
-      send_back:
-        back_to_draft: back_to_draft
-      publish:
-        to_published: to_published
-      archived_published:
-        to_published: to_published
-      archive:
-        to_archived: to_archived
 id: editorial
 label: Editorial
 type: content_moderation
@@ -97,7 +76,6 @@ type_settings:
         - draft
         - in_review_ada
         - published
-        - ready_to_publish
         - review
       to: draft
       weight: -3
