@@ -27,6 +27,8 @@
  * - Every workflow email goes to the site's Department Webmasters; fixed
  *   email addresses are removed from the email templates.
  * - Moderation dashboard: the "In review" list also shows Ready to publish.
+ * - Scheduling (publish on / unpublish on) is turned on for every content
+ *   type under the workflow, with its fields on the edit form.
  * - Roles: Webmaster becomes Department Webmaster and Content Admin becomes
  *   Communication Specialist (machine names unchanged); permissions are added
  *   to and removed from Developer, Webmaster, Content Admin, Content
@@ -343,6 +345,48 @@ if (!$view_config->isNew() && is_array($filter)) {
     echo "  moderation dashboard: \"In review\" list shows " . implode(', ', array_map(fn($key) => substr($key, 10), array_keys($new_filter))) . "\n";
     if (!$dry) {
       $view_config->set($filter_key, $new_filter)->save();
+    }
+  }
+}
+
+// 1c. Scheduling: on for every content type under the workflow, and the
+// scheduling fields shown on its edit form.
+if (!empty($data['scheduler']) && \Drupal::moduleHandler()->moduleExists('scheduler')) {
+  $display_repository = \Drupal::service('entity_display.repository');
+  foreach ($config['entity_types']['node'] ?? [] as $type_id) {
+    $type = \Drupal\node\Entity\NodeType::load($type_id);
+    if (!$type) {
+      continue;
+    }
+    $now = $type->getThirdPartySettings('scheduler');
+    if (empty($now['publish_enable']) || empty($now['unpublish_enable'])) {
+      $changed = TRUE;
+      echo "  scheduling turned on: {$type->label()} ($type_id)\n";
+      if (!$dry) {
+        // Settings a site already has stay; only the two switches are forced.
+        foreach ($data['scheduler']['settings'] as $key => $value) {
+          if (!isset($now[$key]) || in_array($key, ['publish_enable', 'unpublish_enable'], TRUE)) {
+            $type->setThirdPartySetting('scheduler', $key, $value);
+          }
+        }
+        $type->save();
+      }
+    }
+    $form_display = $display_repository->getFormDisplay('node', $type_id);
+    $missing = array_diff_key($data['scheduler']['form'], $form_display->getComponents());
+    // The state pickers need Scheduler Content Moderation Integration.
+    if (!\Drupal::moduleHandler()->moduleExists('scheduler_content_moderation_integration')) {
+      unset($missing['publish_state'], $missing['unpublish_state']);
+    }
+    if ($missing) {
+      $changed = TRUE;
+      echo "  scheduling fields shown on the edit form: {$type->label()} ($type_id): " . implode(', ', array_keys($missing)) . "\n";
+      if (!$dry) {
+        foreach ($missing as $name => $component) {
+          $form_display->setComponent($name, $component);
+        }
+        $form_display->save();
+      }
     }
   }
 }

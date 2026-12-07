@@ -364,6 +364,14 @@ drush cr
   Changed - Archived", Published "[node:title] State Changed Published".
   The script sets them only where a site still has the old "[node:title]
   State Changed"; a subject edited on a site is kept and listed.
+- **Scheduling:** Scheduler's "publish on" and "unpublish on" are turned
+  on for every content type under the workflow (as the old site had on
+  Page, Service, News, Facility and Global), and the scheduling fields are
+  shown on an edit form that hides them (Meck Ordinance). An editor picks
+  the date and the state to move to (Published; Archived). Developer,
+  Department Webmaster and Communication Specialist can schedule; Content
+  Contributor cannot. Scheduled changes run on cron and send the
+  workflow's Published and Archived emails.
 - **Moderation dashboard:** the "In review" list also shows pages in Ready
   to publish, and no longer lists the old Editorial review state once that
   state is removed. The script changes that one filter.
