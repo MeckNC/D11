@@ -4,9 +4,17 @@ status: true
 dependencies:
   config:
     - core.entity_view_display.node.global.default
+    - core.entity_view_display.node.meck_event.default
+    - core.entity_view_display.node.meck_facility.default
+    - core.entity_view_display.node.meck_global.default
+    - core.entity_view_display.node.meck_news.default
+    - core.entity_view_display.node.meck_page.default
+    - core.entity_view_display.node.meck_service.full
     - core.entity_view_display.node.page.default
     - core.entity_view_display.node.service.full
+    - entity_browser.browser.meck_dam_image_modal_browser
     - filter.format.filtered_html
+    - filter.format.meck_safe_embed
     - filter.format.simple
     - media.type.acquia_dam_archive_asset
     - media.type.acquia_dam_audio_asset
@@ -20,16 +28,36 @@ dependencies:
     - media.type.image
     - node.type.facility
     - node.type.global
+    - node.type.meck_event
+    - node.type.meck_facility
+    - node.type.meck_global
+    - node.type.meck_historic_property
+    - node.type.meck_news
+    - node.type.meck_page
+    - node.type.meck_service
     - node.type.news
+    - node.type.ordinance
     - node.type.page
     - node.type.service
     - taxonomy.vocabulary.age_group
     - taxonomy.vocabulary.categories
     - taxonomy.vocabulary.department
+    - taxonomy.vocabulary.event_series
     - taxonomy.vocabulary.events_category
     - taxonomy.vocabulary.facility_category
+    - taxonomy.vocabulary.meck_audience
+    - taxonomy.vocabulary.meck_historic_area
+    - taxonomy.vocabulary.meck_historic_neighborhood
+    - taxonomy.vocabulary.meck_historic_property_type
+    - taxonomy.vocabulary.meck_service_category
     - taxonomy.vocabulary.news_category
+    - taxonomy.vocabulary.ordinance_topics
     - taxonomy.vocabulary.person_group
+    - taxonomy.vocabulary.pr_age_group
+    - taxonomy.vocabulary.pr_facility
+    - taxonomy.vocabulary.pr_region
+    - taxonomy.vocabulary.pr_season
+    - taxonomy.vocabulary.pr_sport
     - taxonomy.vocabulary.program_type
     - taxonomy.vocabulary.service_type
     - taxonomy.vocabulary.tags
@@ -38,11 +66,13 @@ dependencies:
   module:
     - acquia_connector
     - acquia_dam
+    - acquia_optimize
     - block
     - content_moderation
     - content_translation
     - contextual
     - editoria11y
+    - entity_browser
     - entity_clone
     - feeds
     - file
@@ -51,9 +81,12 @@ dependencies:
     - honeypot
     - jsonrpc
     - layout_builder
+    - meck_embed_code
     - media
     - moderation_dashboard
     - moderation_sidebar
+    - navigation
+    - navigation_plus
     - node
     - path
     - pathauto
@@ -82,7 +115,9 @@ permissions:
   - 'access feed overview'
   - 'access files overview'
   - 'access geocoder api endpoints'
+  - 'access meck_dam_image_modal_browser entity browser pages'
   - 'access media overview'
+  - 'access navigation'
   - 'access poll overview'
   - 'access polls'
   - 'access responsive preview'
@@ -94,6 +129,7 @@ permissions:
   - 'add section library templates'
   - 'administer acquia_dam'
   - 'administer blocks'
+  - 'administer meck embed code'
   - 'administer menu'
   - 'administer nodes'
   - 'administer redirect settings'
@@ -114,10 +150,22 @@ permissions:
   - 'clone media entity'
   - 'clone node entity'
   - 'configure all global node layout overrides'
+  - 'configure all meck_event node layout overrides'
+  - 'configure all meck_facility node layout overrides'
+  - 'configure all meck_global node layout overrides'
+  - 'configure all meck_news node layout overrides'
+  - 'configure all meck_page node layout overrides'
+  - 'configure all meck_service node layout overrides'
   - 'configure all page node layout overrides'
   - 'configure all service node layout overrides'
   - 'configure any layout'
   - 'configure editable global node layout overrides'
+  - 'configure editable meck_event node layout overrides'
+  - 'configure editable meck_facility node layout overrides'
+  - 'configure editable meck_global node layout overrides'
+  - 'configure editable meck_news node layout overrides'
+  - 'configure editable meck_page node layout overrides'
+  - 'configure editable meck_service node layout overrides'
   - 'configure editable page node layout overrides'
   - 'configure editable service node layout overrides'
   - 'create acquia_dam_archive_asset media'
@@ -134,18 +182,38 @@ permissions:
   - 'create facility content'
   - 'create global content'
   - 'create image media'
+  - 'create meck_event content'
+  - 'create meck_facility content'
+  - 'create meck_global content'
+  - 'create meck_historic_property content'
+  - 'create meck_news content'
+  - 'create meck_page content'
+  - 'create meck_service content'
   - 'create media'
   - 'create news content'
+  - 'create ordinance content'
   - 'create page content'
   - 'create polls'
   - 'create service content'
   - 'create terms in age_group'
   - 'create terms in categories'
   - 'create terms in department'
+  - 'create terms in event_series'
   - 'create terms in events_category'
   - 'create terms in facility_category'
+  - 'create terms in meck_audience'
+  - 'create terms in meck_historic_area'
+  - 'create terms in meck_historic_neighborhood'
+  - 'create terms in meck_historic_property_type'
+  - 'create terms in meck_service_category'
   - 'create terms in news_category'
+  - 'create terms in ordinance_topics'
   - 'create terms in person_group'
+  - 'create terms in pr_age_group'
+  - 'create terms in pr_facility'
+  - 'create terms in pr_region'
+  - 'create terms in pr_season'
+  - 'create terms in pr_sport'
   - 'create terms in program_type'
   - 'create terms in service_type'
   - 'create terms in tags'
@@ -176,15 +244,31 @@ permissions:
   - 'delete any global content'
   - 'delete any image media'
   - 'delete any image media revisions'
+  - 'delete any meck_event content'
+  - 'delete any meck_facility content'
+  - 'delete any meck_global content'
+  - 'delete any meck_historic_property content'
+  - 'delete any meck_news content'
+  - 'delete any meck_page content'
+  - 'delete any meck_service content'
   - 'delete any media'
   - 'delete any news content'
+  - 'delete any ordinance content'
   - 'delete any page content'
   - 'delete any service content'
   - 'delete content translations'
   - 'delete facility revisions'
   - 'delete global revisions'
+  - 'delete meck_event revisions'
+  - 'delete meck_facility revisions'
+  - 'delete meck_global revisions'
+  - 'delete meck_historic_property revisions'
+  - 'delete meck_news revisions'
+  - 'delete meck_page revisions'
+  - 'delete meck_service revisions'
   - 'delete media'
   - 'delete news revisions'
+  - 'delete ordinance revisions'
   - 'delete own acquia_dam_archive_asset media'
   - 'delete own acquia_dam_audio_asset media'
   - 'delete own acquia_dam_document media'
@@ -198,7 +282,15 @@ permissions:
   - 'delete own files'
   - 'delete own global content'
   - 'delete own image media'
+  - 'delete own meck_event content'
+  - 'delete own meck_facility content'
+  - 'delete own meck_global content'
+  - 'delete own meck_historic_property content'
+  - 'delete own meck_news content'
+  - 'delete own meck_page content'
+  - 'delete own meck_service content'
   - 'delete own news content'
+  - 'delete own ordinance content'
   - 'delete own page content'
   - 'delete own service content'
   - 'delete page revisions'
@@ -207,10 +299,22 @@ permissions:
   - 'delete term revisions in age_group'
   - 'delete term revisions in categories'
   - 'delete term revisions in department'
+  - 'delete term revisions in event_series'
   - 'delete term revisions in events_category'
   - 'delete term revisions in facility_category'
+  - 'delete term revisions in meck_audience'
+  - 'delete term revisions in meck_historic_area'
+  - 'delete term revisions in meck_historic_neighborhood'
+  - 'delete term revisions in meck_historic_property_type'
+  - 'delete term revisions in meck_service_category'
   - 'delete term revisions in news_category'
+  - 'delete term revisions in ordinance_topics'
   - 'delete term revisions in person_group'
+  - 'delete term revisions in pr_age_group'
+  - 'delete term revisions in pr_facility'
+  - 'delete term revisions in pr_region'
+  - 'delete term revisions in pr_season'
+  - 'delete term revisions in pr_sport'
   - 'delete term revisions in program_type'
   - 'delete term revisions in service_type'
   - 'delete term revisions in tags'
@@ -218,10 +322,22 @@ permissions:
   - 'delete terms in age_group'
   - 'delete terms in categories'
   - 'delete terms in department'
+  - 'delete terms in event_series'
   - 'delete terms in events_category'
   - 'delete terms in facility_category'
+  - 'delete terms in meck_audience'
+  - 'delete terms in meck_historic_area'
+  - 'delete terms in meck_historic_neighborhood'
+  - 'delete terms in meck_historic_property_type'
+  - 'delete terms in meck_service_category'
   - 'delete terms in news_category'
+  - 'delete terms in ordinance_topics'
   - 'delete terms in person_group'
+  - 'delete terms in pr_age_group'
+  - 'delete terms in pr_facility'
+  - 'delete terms in pr_region'
+  - 'delete terms in pr_season'
+  - 'delete terms in pr_sport'
   - 'delete terms in program_type'
   - 'delete terms in service_type'
   - 'delete terms in tags'
@@ -238,7 +354,15 @@ permissions:
   - 'edit any facility content'
   - 'edit any global content'
   - 'edit any image media'
+  - 'edit any meck_event content'
+  - 'edit any meck_facility content'
+  - 'edit any meck_global content'
+  - 'edit any meck_historic_property content'
+  - 'edit any meck_news content'
+  - 'edit any meck_page content'
+  - 'edit any meck_service content'
   - 'edit any news content'
+  - 'edit any ordinance content'
   - 'edit any page content'
   - 'edit any service content'
   - 'edit entity sitemap settings'
@@ -254,7 +378,15 @@ permissions:
   - 'edit own facility content'
   - 'edit own global content'
   - 'edit own image media'
+  - 'edit own meck_event content'
+  - 'edit own meck_facility content'
+  - 'edit own meck_global content'
+  - 'edit own meck_historic_property content'
+  - 'edit own meck_news content'
+  - 'edit own meck_page content'
+  - 'edit own meck_service content'
   - 'edit own news content'
+  - 'edit own ordinance content'
   - 'edit own page content'
   - 'edit own polls'
   - 'edit own service content'
@@ -263,10 +395,22 @@ permissions:
   - 'edit terms in age_group'
   - 'edit terms in categories'
   - 'edit terms in department'
+  - 'edit terms in event_series'
   - 'edit terms in events_category'
   - 'edit terms in facility_category'
+  - 'edit terms in meck_audience'
+  - 'edit terms in meck_historic_area'
+  - 'edit terms in meck_historic_neighborhood'
+  - 'edit terms in meck_historic_property_type'
+  - 'edit terms in meck_service_category'
   - 'edit terms in news_category'
+  - 'edit terms in ordinance_topics'
   - 'edit terms in person_group'
+  - 'edit terms in pr_age_group'
+  - 'edit terms in pr_facility'
+  - 'edit terms in pr_region'
+  - 'edit terms in pr_season'
+  - 'edit terms in pr_sport'
   - 'edit terms in program_type'
   - 'edit terms in service_type'
   - 'edit terms in tags'
@@ -292,20 +436,41 @@ permissions:
   - 'revert any image media revisions'
   - 'revert facility revisions'
   - 'revert global revisions'
+  - 'revert meck_event revisions'
+  - 'revert meck_facility revisions'
+  - 'revert meck_global revisions'
+  - 'revert meck_historic_property revisions'
+  - 'revert meck_news revisions'
+  - 'revert meck_page revisions'
+  - 'revert meck_service revisions'
   - 'revert news revisions'
+  - 'revert ordinance revisions'
   - 'revert page revisions'
   - 'revert service revisions'
   - 'revert term revisions in age_group'
   - 'revert term revisions in categories'
   - 'revert term revisions in department'
+  - 'revert term revisions in event_series'
   - 'revert term revisions in events_category'
   - 'revert term revisions in facility_category'
+  - 'revert term revisions in meck_audience'
+  - 'revert term revisions in meck_historic_area'
+  - 'revert term revisions in meck_historic_neighborhood'
+  - 'revert term revisions in meck_historic_property_type'
+  - 'revert term revisions in meck_service_category'
   - 'revert term revisions in news_category'
+  - 'revert term revisions in ordinance_topics'
   - 'revert term revisions in person_group'
+  - 'revert term revisions in pr_age_group'
+  - 'revert term revisions in pr_facility'
+  - 'revert term revisions in pr_region'
+  - 'revert term revisions in pr_season'
+  - 'revert term revisions in pr_sport'
   - 'revert term revisions in program_type'
   - 'revert term revisions in service_type'
   - 'revert term revisions in tags'
   - 'revert term revisions in user_type'
+  - 'scan acquia optimize'
   - 'schedule publishing of media'
   - 'schedule publishing of nodes'
   - 'schedule publishing of taxonomy_term'
@@ -335,7 +500,9 @@ permissions:
   - 'use moderation sidebar'
   - 'use text format filtered_html'
   - 'use text format full_html'
+  - 'use text format meck_safe_embed'
   - 'use text format simple'
+  - 'use toolbar plus edit mode'
   - 'view acquia connector toolbar'
   - 'view all media revisions'
   - 'view all revisions'
@@ -356,8 +523,16 @@ permissions:
   - 'view facility revisions'
   - 'view global revisions'
   - 'view latest version'
+  - 'view meck_event revisions'
+  - 'view meck_facility revisions'
+  - 'view meck_global revisions'
+  - 'view meck_historic_property revisions'
+  - 'view meck_news revisions'
+  - 'view meck_page revisions'
+  - 'view meck_service revisions'
   - 'view media'
   - 'view news revisions'
+  - 'view ordinance revisions'
   - 'view own unpublished content'
   - 'view own unpublished media'
   - 'view page revisions'
@@ -370,10 +545,22 @@ permissions:
   - 'view term revisions in age_group'
   - 'view term revisions in categories'
   - 'view term revisions in department'
+  - 'view term revisions in event_series'
   - 'view term revisions in events_category'
   - 'view term revisions in facility_category'
+  - 'view term revisions in meck_audience'
+  - 'view term revisions in meck_historic_area'
+  - 'view term revisions in meck_historic_neighborhood'
+  - 'view term revisions in meck_historic_property_type'
+  - 'view term revisions in meck_service_category'
   - 'view term revisions in news_category'
+  - 'view term revisions in ordinance_topics'
   - 'view term revisions in person_group'
+  - 'view term revisions in pr_age_group'
+  - 'view term revisions in pr_facility'
+  - 'view term revisions in pr_region'
+  - 'view term revisions in pr_season'
+  - 'view term revisions in pr_sport'
   - 'view term revisions in program_type'
   - 'view term revisions in service_type'
   - 'view term revisions in tags'

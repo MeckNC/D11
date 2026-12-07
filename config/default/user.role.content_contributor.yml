@@ -3,9 +3,17 @@ langcode: en
 status: true
 dependencies:
   config:
+    - core.entity_view_display.node.meck_event.default
+    - core.entity_view_display.node.meck_facility.default
+    - core.entity_view_display.node.meck_global.default
+    - core.entity_view_display.node.meck_news.default
+    - core.entity_view_display.node.meck_page.default
+    - core.entity_view_display.node.meck_service.full
     - core.entity_view_display.node.page.default
     - core.entity_view_display.node.service.full
+    - entity_browser.browser.meck_dam_image_modal_browser
     - filter.format.filtered_html
+    - filter.format.meck_safe_embed
     - filter.format.simple
     - media.type.acquia_dam_archive_asset
     - media.type.acquia_dam_audio_asset
@@ -17,15 +25,24 @@ dependencies:
     - media.type.acquia_dam_video_asset
     - media.type.image
     - node.type.facility
+    - node.type.meck_event
+    - node.type.meck_facility
+    - node.type.meck_historic_property
+    - node.type.meck_news
+    - node.type.meck_page
+    - node.type.meck_service
     - node.type.news
+    - node.type.ordinance
     - node.type.page
     - node.type.service
     - workflows.workflow.editorial
   module:
     - acquia_dam
+    - acquia_optimize
     - content_moderation
     - contextual
     - editoria11y
+    - entity_browser
     - entity_clone
     - feeds
     - file
@@ -33,6 +50,8 @@ dependencies:
     - jsonrpc
     - layout_builder
     - media
+    - navigation
+    - navigation_plus
     - node
     - responsive_preview
     - section_library
@@ -49,11 +68,19 @@ permissions:
   - 'access contextual links'
   - 'access feed overview'
   - 'access files overview'
+  - 'access meck_dam_image_modal_browser entity browser pages'
+  - 'access navigation'
   - 'access responsive preview'
   - 'access taxonomy overview'
   - 'access toolbar'
   - 'authorize with acquia dam'
   - 'clone node entity'
+  - 'configure editable meck_event node layout overrides'
+  - 'configure editable meck_facility node layout overrides'
+  - 'configure editable meck_global node layout overrides'
+  - 'configure editable meck_news node layout overrides'
+  - 'configure editable meck_page node layout overrides'
+  - 'configure editable meck_service node layout overrides'
   - 'configure editable page node layout overrides'
   - 'configure editable service node layout overrides'
   - 'create acquia_dam_archive_asset media'
@@ -66,15 +93,22 @@ permissions:
   - 'create acquia_dam_video_asset media'
   - 'create and edit custom blocks'
   - 'create document media'
-  - 'create event content'
   - 'create image media'
+  - 'create meck_event content'
+  - 'create meck_news content'
   - 'create media'
   - 'create news content'
   - 'delete media'
   - 'delete own files'
-  - 'edit any event content'
   - 'edit any facility content'
+  - 'edit any meck_event content'
+  - 'edit any meck_facility content'
+  - 'edit any meck_historic_property content'
+  - 'edit any meck_news content'
+  - 'edit any meck_page content'
+  - 'edit any meck_service content'
   - 'edit any news content'
+  - 'edit any ordinance content'
   - 'edit any page content'
   - 'edit any service content'
   - 'edit own acquia_dam_archive_asset media'
@@ -86,15 +120,22 @@ permissions:
   - 'edit own acquia_dam_spinset_asset media'
   - 'edit own acquia_dam_video_asset media'
   - 'edit own document media'
-  - 'edit own event content'
   - 'edit own facility content'
   - 'edit own image media'
+  - 'edit own meck_event content'
+  - 'edit own meck_facility content'
+  - 'edit own meck_historic_property content'
+  - 'edit own meck_news content'
+  - 'edit own meck_page content'
+  - 'edit own meck_service content'
   - 'edit own news content'
+  - 'edit own ordinance content'
   - 'edit own page content'
   - 'edit own service content'
   - 'import template from section library'
   - 'mark as hidden in editoria11y'
   - 'rebuild node access permissions'
+  - 'scan acquia optimize'
   - 'take_ownership_on_clone node entity'
   - 'update media'
   - 'use editorial transition create_new_draft'
@@ -103,12 +144,18 @@ permissions:
   - 'use jsonrpc services'
   - 'use text format filtered_html'
   - 'use text format full_html'
+  - 'use text format meck_safe_embed'
   - 'use text format simple'
+  - 'use toolbar plus edit mode'
   - 'view all revisions'
   - 'view any unpublished content'
   - 'view editoria11y checker'
   - 'view facility revisions'
   - 'view latest version'
+  - 'view meck_event revisions'
+  - 'view meck_facility revisions'
+  - 'view meck_news revisions'
+  - 'view meck_service revisions'
   - 'view media'
   - 'view news revisions'
   - 'view own unpublished content'

@@ -4,9 +4,17 @@ status: true
 dependencies:
   config:
     - core.entity_view_display.node.global.default
+    - core.entity_view_display.node.meck_event.default
+    - core.entity_view_display.node.meck_facility.default
+    - core.entity_view_display.node.meck_global.default
+    - core.entity_view_display.node.meck_news.default
+    - core.entity_view_display.node.meck_page.default
+    - core.entity_view_display.node.meck_service.full
     - core.entity_view_display.node.page.default
     - core.entity_view_display.node.service.full
+    - entity_browser.browser.meck_dam_image_modal_browser
     - filter.format.filtered_html
+    - filter.format.meck_safe_embed
     - filter.format.simple
     - media.type.acquia_dam_archive_asset
     - media.type.acquia_dam_audio_asset
@@ -19,16 +27,35 @@ dependencies:
     - media.type.document
     - media.type.image
     - node.type.facility
+    - node.type.meck_event
+    - node.type.meck_facility
+    - node.type.meck_historic_property
+    - node.type.meck_news
+    - node.type.meck_page
+    - node.type.meck_service
     - node.type.news
+    - node.type.ordinance
     - node.type.page
     - node.type.service
     - taxonomy.vocabulary.age_group
     - taxonomy.vocabulary.categories
     - taxonomy.vocabulary.department
+    - taxonomy.vocabulary.event_series
     - taxonomy.vocabulary.events_category
     - taxonomy.vocabulary.facility_category
+    - taxonomy.vocabulary.meck_audience
+    - taxonomy.vocabulary.meck_historic_area
+    - taxonomy.vocabulary.meck_historic_neighborhood
+    - taxonomy.vocabulary.meck_historic_property_type
+    - taxonomy.vocabulary.meck_service_category
     - taxonomy.vocabulary.news_category
+    - taxonomy.vocabulary.ordinance_topics
     - taxonomy.vocabulary.person_group
+    - taxonomy.vocabulary.pr_age_group
+    - taxonomy.vocabulary.pr_facility
+    - taxonomy.vocabulary.pr_region
+    - taxonomy.vocabulary.pr_season
+    - taxonomy.vocabulary.pr_sport
     - taxonomy.vocabulary.program_type
     - taxonomy.vocabulary.service_type
     - taxonomy.vocabulary.tags
@@ -36,10 +63,12 @@ dependencies:
     - workflows.workflow.editorial
   module:
     - acquia_dam
+    - acquia_optimize
     - content_moderation
     - content_translation
     - contextual
     - editoria11y
+    - entity_browser
     - entity_clone
     - feeds
     - file
@@ -48,6 +77,8 @@ dependencies:
     - jsonrpc
     - layout_builder
     - media
+    - navigation
+    - navigation_plus
     - node
     - responsive_preview
     - scheduler
@@ -66,7 +97,9 @@ permissions:
   - 'access contextual links'
   - 'access feed overview'
   - 'access files overview'
+  - 'access meck_dam_image_modal_browser entity browser pages'
   - 'access media overview'
+  - 'access navigation'
   - 'access responsive preview'
   - 'access taxonomy overview'
   - 'access toolbar'
@@ -75,6 +108,12 @@ permissions:
   - 'cancel smart date recur instances'
   - 'clone node entity'
   - 'configure editable global node layout overrides'
+  - 'configure editable meck_event node layout overrides'
+  - 'configure editable meck_facility node layout overrides'
+  - 'configure editable meck_global node layout overrides'
+  - 'configure editable meck_news node layout overrides'
+  - 'configure editable meck_page node layout overrides'
+  - 'configure editable meck_service node layout overrides'
   - 'configure editable page node layout overrides'
   - 'configure editable service node layout overrides'
   - 'create acquia_dam_archive_asset media'
@@ -88,8 +127,9 @@ permissions:
   - 'create and edit custom blocks'
   - 'create content translations'
   - 'create document media'
-  - 'create event content'
   - 'create image media'
+  - 'create meck_event content'
+  - 'create meck_news content'
   - 'create media'
   - 'create news content'
   - 'delete all revisions'
@@ -135,10 +175,16 @@ permissions:
   - 'edit any acquia_dam_spinset_asset media'
   - 'edit any acquia_dam_video_asset media'
   - 'edit any document media'
-  - 'edit any event content'
   - 'edit any facility content'
   - 'edit any image media'
+  - 'edit any meck_event content'
+  - 'edit any meck_facility content'
+  - 'edit any meck_historic_property content'
+  - 'edit any meck_news content'
+  - 'edit any meck_page content'
+  - 'edit any meck_service content'
   - 'edit any news content'
+  - 'edit any ordinance content'
   - 'edit any page content'
   - 'edit any service content'
   - 'edit own acquia_dam_archive_asset media'
@@ -150,12 +196,17 @@ permissions:
   - 'edit own acquia_dam_spinset_asset media'
   - 'edit own acquia_dam_video_asset media'
   - 'edit own document media'
-  - 'edit own event content'
   - 'edit own facility content'
   - 'edit own image media'
+  - 'edit own meck_event content'
+  - 'edit own meck_facility content'
+  - 'edit own meck_historic_property content'
+  - 'edit own meck_news content'
+  - 'edit own meck_page content'
+  - 'edit own meck_service content'
   - 'edit own news content'
+  - 'edit own ordinance content'
   - 'edit own page content'
-  - 'edit own person content'
   - 'edit own service content'
   - 'import template from section library'
   - 'make smart dates recur'
@@ -173,6 +224,7 @@ permissions:
   - 'revert any acquia_dam_video_asset media revisions'
   - 'revert any document media revisions'
   - 'revert any image media revisions'
+  - 'scan acquia optimize'
   - 'schedule publishing of media'
   - 'schedule publishing of nodes'
   - 'schedule publishing of taxonomy_term'
@@ -197,7 +249,9 @@ permissions:
   - 'use jsonrpc services'
   - 'use text format filtered_html'
   - 'use text format full_html'
+  - 'use text format meck_safe_embed'
   - 'use text format simple'
+  - 'use toolbar plus edit mode'
   - 'view all media revisions'
   - 'view all revisions'
   - 'view any acquia_dam_archive_asset media revisions'
@@ -214,8 +268,15 @@ permissions:
   - 'view editoria11y checker'
   - 'view facility revisions'
   - 'view latest version'
+  - 'view meck_event revisions'
+  - 'view meck_facility revisions'
+  - 'view meck_historic_property revisions'
+  - 'view meck_news revisions'
+  - 'view meck_page revisions'
+  - 'view meck_service revisions'
   - 'view media'
   - 'view news revisions'
+  - 'view ordinance revisions'
   - 'view own unpublished content'
   - 'view own unpublished media'
   - 'view page revisions'
@@ -227,10 +288,22 @@ permissions:
   - 'view term revisions in age_group'
   - 'view term revisions in categories'
   - 'view term revisions in department'
+  - 'view term revisions in event_series'
   - 'view term revisions in events_category'
   - 'view term revisions in facility_category'
+  - 'view term revisions in meck_audience'
+  - 'view term revisions in meck_historic_area'
+  - 'view term revisions in meck_historic_neighborhood'
+  - 'view term revisions in meck_historic_property_type'
+  - 'view term revisions in meck_service_category'
   - 'view term revisions in news_category'
+  - 'view term revisions in ordinance_topics'
   - 'view term revisions in person_group'
+  - 'view term revisions in pr_age_group'
+  - 'view term revisions in pr_facility'
+  - 'view term revisions in pr_region'
+  - 'view term revisions in pr_season'
+  - 'view term revisions in pr_sport'
   - 'view term revisions in program_type'
   - 'view term revisions in service_type'
   - 'view term revisions in tags'

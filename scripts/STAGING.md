@@ -373,8 +373,24 @@ drush cr
   Contributor, Pages Contributor and Public Information Officer. Users who
   had one keep their other roles; the dry run lists them.
 
-Running it again changes nothing. The roles hold no permissions for the
-`meck_*` content types yet.
+- **Drupal 11 permissions (Dec. 2026):** each role gets, for the Meck
+  content types, what it has for the type each one replaces: Meck Page,
+  Meck Park, Meck Historic Property and Meck Ordinance follow Page; Meck
+  Service, Meck News, Meck Facility and Meck Global follow Service, News,
+  Facility and Global; Meck Event follows the old Event. So Content
+  Contributor and Communication Specialist edit Meck Pages and Meck
+  Services but do not create them, and create Meck News and Meck Events.
+  Layout Builder on the Meck types follows Page, and the new vocabularies
+  follow the old ones (Developer and Department Webmaster manage terms;
+  Communication Specialist sees term revisions). All four roles get the
+  admin sidebar (Navigation), the DAM image browser, the Safe embed text
+  format and edit mode. Developer also gets the admin permissions only
+  Administrator had, except Post global alerts and the three its original
+  setup takes away (Administer users, Administer roles and permissions,
+  Administer account settings). A permission a site does not define (for
+  example Meck Park outside parkandrec) is skipped and listed.
+
+Running it again changes nothing.
 
 ## Blog turned off
 
