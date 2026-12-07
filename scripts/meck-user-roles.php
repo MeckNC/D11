@@ -18,6 +18,7 @@
  *   Email 3 reads it). The content types the workflow covers are
  *   left as they are. Content already in a retired state stays there and can
  *   be published, archived or moved back to Draft.
+ * - Moderation dashboard: the "In review" list also shows Ready to publish.
  * - Roles: Webmaster becomes Department Webmaster and Content Admin becomes
  *   Communication Specialist (machine names unchanged); permissions are added
  *   to and removed from Developer, Webmaster, Content Admin, Content
@@ -162,6 +163,20 @@ if ($config != $before || $legacy || $template_changes) {
 }
 else {
   echo "Editorial workflow: nothing to change.\n";
+}
+
+// 1b. Moderation dashboard: the "In review" list also shows Ready to publish
+// (it only listed the retired Editorial review state, so submitted pages
+// were on no list). States already in the filter stay.
+$view_config = \Drupal::configFactory()->getEditable('views.view.content_moderation_dashboard_in_review');
+$filter_key = 'display.block_1.display_options.filters.moderation_state.value';
+$filter = $view_config->get($filter_key);
+if (!$view_config->isNew() && is_array($filter) && !isset($filter['editorial-ready_to_publish'])) {
+  $changed = TRUE;
+  echo "  moderation dashboard: \"In review\" list now also shows Ready to publish\n";
+  if (!$dry) {
+    $view_config->set($filter_key, ['editorial-ready_to_publish' => 'editorial-ready_to_publish'] + $filter)->save();
+  }
 }
 
 // 2. Permissions of transitions that no longer exist, on every role. The

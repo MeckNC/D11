@@ -337,6 +337,9 @@ drush cr
   version. Create New Draft no longer starts from Ready to publish: that
   move is Send back to draft (Drupal uses only one transition between two
   states, and it was using Create New Draft, without the email).
+- **Moderation dashboard:** the "In review" list also shows pages in Ready
+  to publish (it only listed the retired Editorial review state, which it
+  still shows). The script changes that one filter.
 - **Testing emails on Stage:** Reroute Email is on everywhere except
   production, so every email goes to no-reply@mecknc.gov. Reports > Recent
   log messages (type reroute_email) shows each email and who it was for.
