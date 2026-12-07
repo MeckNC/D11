@@ -72,6 +72,12 @@ function _meck_uswds_preprocess_page_breadcrumb(array &$variables): void {
     unset($variables['page']['breadcrumb']);
     return;
   }
+  // 1.0.100 (Mike, Dec. 7, 2026): the budget book's public pages print the
+  // breadcrumb inside their title band (meck_uswds_preprocess_mbb_page).
+  if (in_array(\Drupal::routeMatch()->getRouteName(), _meck_uswds_budget_routes(), TRUE)) {
+    unset($variables['page']['breadcrumb']);
+    return;
+  }
   if (!empty($variables['page']['breadcrumb'])) {
     return;
   }
@@ -116,6 +122,35 @@ function _meck_uswds_breadcrumb_build(): ?array {
     return NULL;
   }
   return $build;
+}
+
+/**
+ * The budget book's public page routes (meck_budget_book).
+ */
+function _meck_uswds_budget_routes(): array {
+  return [
+    'meck_budget_book.book',
+    'meck_budget_book.agencies',
+    'meck_budget_book.agency',
+    'meck_budget_book.noncounty',
+    'meck_budget_book.intro',
+    'meck_budget_book.nondept',
+  ];
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for mbb_page (meck_budget_book).
+ *
+ * 1.0.100 (Mike, Dec. 7, 2026): the budget book's pages get the breadcrumb
+ * in the title band above the H1, as the standard pages do.
+ */
+function meck_uswds_preprocess_mbb_page(array &$variables): void {
+  if (($variables['mode'] ?? '') !== 'page' || !in_array(\Drupal::routeMatch()->getRouteName(), _meck_uswds_budget_routes(), TRUE)) {
+    return;
+  }
+  if ($build = _meck_uswds_breadcrumb_build()) {
+    $variables['band_breadcrumb'] = $build;
+  }
 }
 
 /**

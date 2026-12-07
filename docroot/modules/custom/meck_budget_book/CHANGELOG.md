@@ -1,5 +1,14 @@
 # Changelog
 
+
+## 1.17.0 – Dec. 7, 2026
+
+- Title band like the standard pages (Mike, Dec. 7): the breadcrumb sits in the band above the
+  H1 (the meck theme passes it in as `band_breadcrumb` and drops its separate breadcrumb row on
+  the book's pages), and there is always a line under the title: the year's subtitle on /budget
+  (or, when none is set, the fiscal year's dates), and "FY2027 Adopted Budget" on agency and
+  section pages, moved from above the page content into the band.
+
 ## 1.15.0 – Dec. 1, 2026
 
 Non-departmental budgets, grouped by what the money is for.

@@ -816,7 +816,10 @@ final class Builder {
       '#title' => $o['h1'] ? $h1 : NULL,
       // 1.10.0: the year's subtitle (Text to check > Landing page), under
       // the title on /budget.
-      '#subtitle' => $o['h1'] && $publicBook ? trim((string) ($year['texts']['landing']['subtitle'] ?? '')) : '',
+      // 1.17.0 (Mike, Dec. 7, 2026): like the standard pages, the title
+      // always has a line under it; with no subtitle set, the fiscal year's
+      // dates (County fiscal years run July 1 to June 30).
+      '#subtitle' => $o['h1'] && $publicBook ? (trim((string) ($year['texts']['landing']['subtitle'] ?? '')) ?: sprintf("Mecklenburg County's budget for fiscal year %d, July 1, %d, to June 30, %d.", $fy, $fy - 1, $fy)) : '',
       '#title_level' => (int) ($o['title_level'] ?? 1),
       '#in_block' => !empty($o['in_block']),
       '#level' => 2,
