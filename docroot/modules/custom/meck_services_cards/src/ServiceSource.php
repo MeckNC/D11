@@ -79,6 +79,12 @@ class ServiceSource {
     'category_keys' => [['entity:node/field_service_type:entity:field_meck_key'], 'meck_category_key'],
     'location_keys' => [['entity:node/field_meck_locations:key'], 'meck_location_key'],
     'location_titles' => [['entity:node/field_meck_locations:title'], 'meck_location_title'],
+    // 1.4.2: the current Departments field (UUIDs of the shared department
+    // terms). The old single Department field is empty on new content.
+    'departments_uuid' => [['entity:node/field_departments:entity:uuid'], 'departments_uuid'],
+    // 1.4.2: Service type names (already in the index), for the listing's
+    // Category filter until services carry the shared category keys.
+    'service_type_names' => [['entity:node/field_service_type:entity:name'], 'field_service_type_name'],
   ];
 
   /**
@@ -175,6 +181,15 @@ class ServiceSource {
     $names = [];
     foreach ($this->rows(['all', 'all', 'all', 'all']) as $row) {
       $name = static::plain((string) static::rowValue($row, ...self::FIELDS['department']));
+      if ($name === '') {
+        $by_uuid = static::departmentNamesByUuid();
+        foreach (static::rowValues($row, ...self::MULTI_FIELDS['departments_uuid']) as $uuid) {
+          if (isset($by_uuid[$uuid])) {
+            $name = $by_uuid[$uuid];
+            break;
+          }
+        }
+      }
       if ($name !== '') {
         $names[$name] = $name;
       }
@@ -241,6 +256,72 @@ class ServiceSource {
   }
 
   /**
+   * 1.4.2: the department of the county site a page is on, or ''.
+   *
+   * Matches the page's host with the Department URL of the shared
+   * department terms; a term whose URL is the site's home wins over one
+   * that points into the site (Board of County Commissioners over Clerk to
+   * the Board).
+   */
+  public static function departmentForUrl(string $url): string {
+    static $hosts = NULL;
+    if ($hosts === NULL) {
+      $hosts = [];
+      try {
+        $terms = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadByProperties(['vid' => DepartmentColorField::VOCABULARY, 'status' => 1]);
+      }
+      catch (\Throwable) {
+        $terms = [];
+      }
+      foreach ($terms as $term) {
+        if (!$term->hasField('field_department_url') || $term->get('field_department_url')->isEmpty()) {
+          continue;
+        }
+        $uri = (string) $term->get('field_department_url')->first()->uri;
+        $host = strtolower((string) parse_url($uri, PHP_URL_HOST));
+        $name = static::plain((string) $term->label());
+        if ($host === '' || $name === '') {
+          continue;
+        }
+        $home = trim((string) parse_url($uri, PHP_URL_PATH), '/') === '';
+        if (!isset($hosts[$host]) || ($home && !$hosts[$host]['home'])) {
+          $hosts[$host] = ['name' => $name, 'home' => $home];
+        }
+      }
+    }
+    $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+    return $hosts[$host]['name'] ?? '';
+  }
+
+  /**
+   * 1.4.2: published department term names by UUID (this site's copy of
+   * County's shared department list).
+   *
+   * @return array<string, string>
+   *   UUID => name.
+   */
+  public static function departmentNamesByUuid(): array {
+    static $names = NULL;
+    if ($names !== NULL) {
+      return $names;
+    }
+    $names = [];
+    try {
+      $terms = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadByProperties(['vid' => DepartmentColorField::VOCABULARY, 'status' => 1]);
+    }
+    catch (\Throwable) {
+      return $names;
+    }
+    foreach ($terms as $term) {
+      $name = static::plain((string) $term->label());
+      if ($name !== '') {
+        $names[$term->uuid()] = $name;
+      }
+    }
+    return $names;
+  }
+
+  /**
    * Rows fetched per page from the index.
    *
    * With no pager the search returns only its first 100 rows (A to Z), and
@@ -304,6 +385,28 @@ class ServiceSource {
     foreach (self::MULTI_FIELDS as $key => [$props, $field_id]) {
       $raw[$key] = static::rowValues($row, $props, $field_id);
     }
+    // 1.4.2: no name from the old Department field: the first of the
+    // service's Departments, named from this site's copy of the shared
+    // department terms (County's, matched by UUID on every site).
+    if (static::plain((string) ($raw['department'] ?? '')) === '') {
+      $names = static::departmentNamesByUuid();
+      foreach ((array) ($raw['departments_uuid'] ?? []) as $uuid) {
+        if (isset($names[$uuid])) {
+          $raw['department'] = $names[$uuid];
+          $local = $this->localDepartments()[mb_strtolower($names[$uuid])] ?? NULL;
+          if ($local) {
+            $raw['department_url'] ??= $local['url'];
+            $raw['department_description'] ??= $local['description'];
+          }
+          break;
+        }
+      }
+    }
+    // Still none: the department whose site the service is on (Department
+    // URL of the shared department terms; Mike, Dec. 7, 2026).
+    if (static::plain((string) ($raw['department'] ?? '')) === '') {
+      $raw['department'] = static::departmentForUrl((string) ($raw['url'] ?? ''));
+    }
     $raw['image'] = NULL;
     if ($images && ($node = static::rowEntity($row))) {
       $raw['image'] = $this->cardImage->forNode($node);
@@ -346,6 +449,7 @@ class ServiceSource {
       'online' => in_array(self::ONLINE, static::keys((array) ($raw['location_keys'] ?? [])), TRUE),
       'audience_keys' => static::keys((array) ($raw['audience_keys'] ?? [])),
       'category_keys' => static::keys((array) ($raw['category_keys'] ?? [])),
+      'service_types' => array_values(array_unique(array_filter(array_map(static fn($n): string => static::plain((string) $n), (array) ($raw['service_type_names'] ?? []))))),
       'department' => static::department($raw),
       'cache_tags' => is_array($raw['image'] ?? NULL) ? array_values($raw['image']['tags'] ?? []) : [],
     ];

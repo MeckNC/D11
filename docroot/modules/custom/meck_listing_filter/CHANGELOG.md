@@ -16,6 +16,8 @@ Grid listings (Park Search, Historic Landmark Search); wide listings are unchang
   square in list, with a srcset (400/800/1200) for Acquia DAM images; a neutral placeholder of the
   same size when there is no photo. Parks without a photo show a park illustration instead
   (`images/park-placeholder-*.webp`, 400/800/1200 wide; Mike, Dec. 7).
+- Services use grid cards too (grid and list views, Show 20/50/100). Until services carry the
+  shared category keys, Category lists their Service types (meck_services_cards 1.4.2).
 
 ## 1.3.3 – Dec. 3, 2026
 

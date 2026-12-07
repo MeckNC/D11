@@ -1,5 +1,14 @@
 # Changelog
 
+
+## 1.4.2 – Dec. 7, 2026
+
+- Department: when the old Department field is empty (all but one service on Stage), the
+  service's Departments (shared terms, by UUID), else the department whose site the service is on
+  (the shared department terms' Department URL; the site's home wins over a page in it).
+- Cards carry `service_types` (Service type names, already in the index) for the services
+  listing's Category filter.
+
 ## 1.4.1
 
 - The services_listing view filtered on the D10 content type "service", so

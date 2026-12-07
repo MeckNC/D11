@@ -64,7 +64,9 @@ class ServiceListingSource implements ListingSourceInterface {
    * {@inheritdoc}
    */
   public function cardLayout(): string {
-    return 'wide';
+    // 1.4.0 (Mike, Dec. 7, 2026): grid cards with the grid and list views,
+    // like Park and Historic Landmark Search.
+    return 'grid';
   }
 
   /**
@@ -111,6 +113,15 @@ class ServiceListingSource implements ListingSourceInterface {
       foreach ((array) ($card[$field] ?? []) as $key) {
         if (is_string($key) && isset($labels[$group][$key])) {
           $facets[$group][$key] = (string) $labels[$group][$key];
+        }
+      }
+    }
+    // 1.4.2: no shared category keys yet: the Service type names.
+    if (!$facets['category']) {
+      foreach ((array) ($card['service_types'] ?? []) as $name) {
+        $name = trim((string) $name);
+        if ($name !== '') {
+          $facets['category'][Query::optionKey($name)] = $name;
         }
       }
     }
