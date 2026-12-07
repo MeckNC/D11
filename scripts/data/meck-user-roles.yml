@@ -820,3 +820,8 @@ workflow:
       replaces: 'Once approved please submit for ADA and Web Governance Review.'
       subject: '[node:title]: ready to publish'
       body: "<p>[node:title] has been submitted for publishing and is waiting for your review.</p>\r\n\r\n<p>Last edited: [node:changed]</p>\r\n\r\n<p>Open the page:<br />\r\n[node:edit-url]</p>\r\n\r\n<p>If it is ready, change its state to Published. If it needs more work, change it back to Draft; the editor gets an email.</p>\r\n"
+  # Who gets the workflow emails, on every email template: everyone with
+  # this role on the site (active accounts), and no fixed addresses. Other
+  # recipients a template has (the page's last editor, other roles) stay.
+  email_recipients:
+    role: webmaster
