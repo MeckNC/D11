@@ -21,7 +21,7 @@ function meck_budget_book_theme(): array {
         'title' => NULL, 'eyebrow' => NULL, 'banners' => [], 'picker' => NULL, 'intro_title' => NULL,
         'intro' => [], 'level' => 2, 'toc' => [], 'content' => [], 'back' => NULL,
         'mode' => 'block', 'jump' => NULL, 'side' => NULL, 'where' => '', 'title_level' => 1, 'in_block' => FALSE, 'block_title_level' => NULL,
-        'subtitle' => '', 'band' => NULL,
+        'subtitle' => '', 'band' => NULL, 'band_breadcrumb' => NULL,
       ],
     ],
     'mbb_jump' => [

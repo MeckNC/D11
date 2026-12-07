@@ -29,22 +29,29 @@
  *   the book's wrap so it runs edge to edge.
  * - subtitle: plain text under the title (1.10.0, /budget only), in the band
  *   as the standard summary, or under a plain H1.
+ * - band_breadcrumb: the breadcrumb, printed in the band above the H1 as on
+ *   the standard pages (1.17.0; the meck theme fills it and drops its
+ *   breadcrumb row on the book's pages). In the band the eyebrow (for
+ *   example "FY2027 Adopted Budget") is the line under the title.
  */
 #}
 {% set band_html %}
   {% if band and title and mode == 'page' %}
     <header class="meck-node-title meck-title-band mbb-band" style="--meck-title-band-background: {{ band.background }}; --meck-title-band-foreground: {{ band.foreground }}">
+      {% if band_breadcrumb %}<div class="meck-node-title__breadcrumb">{{ band_breadcrumb }}</div>{% endif %}
       <h1 class="mbb-title meck-page-title">{{ title }}</h1>
-      {% if subtitle %}<p class="meck-node-title__summary">{{ subtitle }}</p>{% endif %}
+      {% set summary = subtitle ?: eyebrow %}
+      {% if summary %}<p class="meck-node-title__summary">{{ summary }}</p>{% endif %}
     </header>
   {% endif %}
 {% endset %}
 {% set head %}
+  {% if band_breadcrumb and mode == 'page' and not (band and title) %}<div class="meck-breadcrumb-row">{{ band_breadcrumb }}</div>{% endif %}
   {% if title and not (band and mode == 'page') %}
     {% if mode == 'page' %}{% set tl = title_level|default(1) %}<h{{ tl }} class="mbb-title{{ tl > 1 ? ' meckco-heading-' ~ tl }}">{{ title }}</h{{ tl }}>{% else %}{% set bl = block_title_level|default(level) %}<h{{ bl }} class="mbb-h meckco-heading-{{ bl }}">{{ title }}</h{{ bl }}>{% endif %}
     {% if subtitle %}<p class="mbb-subtitle">{{ subtitle }}</p>{% endif %}
   {% endif %}
-  {% if eyebrow %}<p class="mbb-eyebrow">{{ eyebrow }}</p>{% endif %}
+  {% if eyebrow and not (band and title and mode == 'page') %}<p class="mbb-eyebrow">{{ eyebrow }}</p>{% endif %}
   {% for b in banners %}
     <div class="mbb-banner mbb-banner--{{ b.type }}" role="note">
       <span class="fa-solid {{ b.type == 'draft' ? 'fa-pen-to-square' : (b.type == 'missing' ? 'fa-circle-info' : 'fa-flask') }}" aria-hidden="true"></span>
