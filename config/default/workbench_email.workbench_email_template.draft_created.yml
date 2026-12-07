@@ -1,22 +1,14 @@
-uuid: e65a7966-3afa-4ac9-b7a7-0473805fed60
+uuid: 35537fb7-5fe4-40d7-aab2-c9d1cc857c77
 langcode: en
 status: true
 dependencies:
   config:
     - user.role.webmaster
-  module:
-    - acquia_cms_common
-third_party_settings:
-  acquia_cms_common:
-    workflow_id: editorial
-    workflow_transitions:
-      - review
-_core:
-  default_config_hash: zvvO6CYe5XkstBc3TkRikr6aaJ_JOfJr1dlolxsGDnk
-id: transition_to_review_ada
-label: 'Transition to Review: ADA'
+    - workflows.workflow.editorial
+id: draft_created
+label: 'Draft Created'
 format: plain_text
-subject: '[node:title]: ADA and Web Governance Review Request'
+subject: '[node:title]: draft created'
 recipient_types:
   author:
     id: author
@@ -61,7 +53,9 @@ recipient_types:
       roles: {  }
 bundles: {  }
 body:
-  value: "<p>Please provide <strong>ADA and Web Governance Review</strong> for the following content:<br />\r\n<br />\r\n<strong>[node:title]</strong> - Edited on [node:changed].</p>\r\n\r\n<p>Once approved please publish or schedule content.</p>\r\n\r\n<p>You can review this content at:&nbsp;<br />\r\n<a href=\"[node:edit-url]\">[node:title]</a></p>\r\n"
-  format: filtered_html
-replyTo: ''
-transitions: {  }
+  value: "<p>A draft of [node:title] has been created.</p>\r\n\r\n<p>Last edited: [node:changed]</p>\r\n\r\n<p>Open the page:<br />\r\n[node:edit-url]</p>\r\n\r\n<p>Nothing is published yet. The editor submits the page for publishing when it is ready.</p>\r\n"
+  format: plain_text
+replyTo: null
+transitions:
+  editorial:
+    create_new_draft: create_new_draft

@@ -801,9 +801,31 @@ workflow:
         - draft
       to: ready_to_publish
       weight: -2
-  emails:
+  # The email templates: Back to Draft, Submit for Publishing, Published,
+  # Archived and Draft Created. email_templates are made when a site does
+  # not have them (one that exists keeps its wording). email_labels renames.
+  # delete_email_templates are removed.
+  email_templates:
     submit_for_publishing:
-      transition_to_review: transition_to_review
+      label: 'Submit for Publishing'
+      subject: '[node:title]: ready to publish'
+      body: "<p>[node:title] has been submitted for publishing and is waiting for your review.</p>\r\n\r\n<p>Last edited: [node:changed]</p>\r\n\r\n<p>Open the page:<br />\r\n[node:edit-url]</p>\r\n\r\n<p>If it is ready, change its state to Published. If it needs more work, change it back to Draft; the editor gets an email.</p>\r\n"
+    draft_created:
+      label: 'Draft Created'
+      subject: '[node:title]: draft created'
+      body: "<p>A draft of [node:title] has been created.</p>\r\n\r\n<p>Last edited: [node:changed]</p>\r\n\r\n<p>Open the page:<br />\r\n[node:edit-url]</p>\r\n\r\n<p>Nothing is published yet. The editor submits the page for publishing when it is ready.</p>\r\n"
+  email_labels:
+    to_published: Published
+    to_archived: Archived
+  delete_email_templates:
+    - transition_to_review
+    - transition_to_review_ada
+  # Transition: the email template sent on it.
+  emails:
+    create_new_draft:
+      draft_created: draft_created
+    submit_for_publishing:
+      submit_for_publishing: submit_for_publishing
     send_back:
       back_to_draft: back_to_draft
     publish:
@@ -812,14 +834,6 @@ workflow:
       to_published: to_published
     archive:
       to_archived: to_archived
-  # New wording for an email template. Only applied where the site's copy
-  # still holds the old wording (its body contains "replaces"), so text an
-  # editor changed on a site is kept.
-  email_text:
-    transition_to_review:
-      replaces: 'Once approved please submit for ADA and Web Governance Review.'
-      subject: '[node:title]: ready to publish'
-      body: "<p>[node:title] has been submitted for publishing and is waiting for your review.</p>\r\n\r\n<p>Last edited: [node:changed]</p>\r\n\r\n<p>Open the page:<br />\r\n[node:edit-url]</p>\r\n\r\n<p>If it is ready, change its state to Published. If it needs more work, change it back to Draft; the editor gets an email.</p>\r\n"
   # Who gets the workflow emails, on every email template: everyone with
   # this role on the site (active accounts), and no fixed addresses. Other
   # recipients a template has (the page's last editor, other roles) stay.

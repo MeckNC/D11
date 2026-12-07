@@ -1,21 +1,12 @@
-uuid: 1be640e4-14aa-4b22-ae1b-36f724d438df
+uuid: b35e87ae-b1b2-4e04-9218-ef78bf2ad505
 langcode: en
 status: true
 dependencies:
   config:
     - user.role.webmaster
     - workflows.workflow.editorial
-  module:
-    - acquia_cms_common
-third_party_settings:
-  acquia_cms_common:
-    workflow_id: editorial
-    workflow_transitions:
-      - review
-_core:
-  default_config_hash: zvvO6CYe5XkstBc3TkRikr6aaJ_JOfJr1dlolxsGDnk
-id: transition_to_review
-label: 'Transition to Review: Editorial'
+id: submit_for_publishing
+label: 'Submit for Publishing'
 format: plain_text
 subject: '[node:title]: ready to publish'
 recipient_types:
@@ -64,7 +55,7 @@ bundles: {  }
 body:
   value: "<p>[node:title] has been submitted for publishing and is waiting for your review.</p>\r\n\r\n<p>Last edited: [node:changed]</p>\r\n\r\n<p>Open the page:<br />\r\n[node:edit-url]</p>\r\n\r\n<p>If it is ready, change its state to Published. If it needs more work, change it back to Draft; the editor gets an email.</p>\r\n"
   format: plain_text
-replyTo: ''
+replyTo: null
 transitions:
   editorial:
     submit_for_publishing: submit_for_publishing

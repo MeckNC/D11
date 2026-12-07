@@ -16,7 +16,7 @@ third_party_settings:
 _core:
   default_config_hash: ApPzQz6TxHsEpIvQq-muapKfFetDX6-E09005aLVB_o
 id: to_archived
-label: 'To Archived'
+label: Archived
 format: plain_text
 subject: '[node:title] State Changed'
 recipient_types:

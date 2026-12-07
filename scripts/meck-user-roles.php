@@ -18,8 +18,10 @@
  *   Email 3 reads it). The content types the workflow covers are
  *   left as they are. Content already in a retired state stays there and can
  *   be published, archived or moved back to Draft.
- * - The Submit for publishing email gets its new wording, unless a site
- *   changed the old wording itself.
+ * - Email templates: Back to Draft, Submit for Publishing, Published,
+ *   Archived and Draft Created (made when missing; To Published and To
+ *   Archived are renamed). The two Transition to Review templates are
+ *   deleted.
  * - Every workflow email goes to the site's Department Webmasters; fixed
  *   email addresses are removed from the email templates.
  * - Moderation dashboard: the "In review" list also shows Ready to publish.
@@ -79,7 +81,40 @@ $template_changes = [];
 $templates = [];
 $legacy = FALSE;
 if ($email_module) {
-  $templates = \Drupal::entityTypeManager()->getStorage('workbench_email_template')->loadMultiple();
+  $template_storage = \Drupal::entityTypeManager()->getStorage('workbench_email_template');
+  $templates = $template_storage->loadMultiple();
+  // Email templates this site does not have yet. Their transitions and
+  // recipients are set below, with the others.
+  foreach ($data['workflow']['email_templates'] ?? [] as $template_id => $spec) {
+    if (isset($templates[$template_id])) {
+      continue;
+    }
+    $changed = TRUE;
+    echo "  email template added: {$spec['label']} ($template_id)\n";
+    $templates[$template_id] = $template_storage->create([
+      'id' => $template_id,
+      'label' => $spec['label'],
+      'format' => 'plain_text',
+      'subject' => $spec['subject'],
+      'body' => ['value' => $spec['body'], 'format' => 'plain_text'],
+    ]);
+    if (!$dry) {
+      $templates[$template_id]->save();
+    }
+  }
+  foreach ($data['workflow']['email_labels'] ?? [] as $template_id => $label) {
+    if (isset($templates[$template_id]) && $templates[$template_id]->label() !== $label) {
+      $changed = TRUE;
+      echo "  email template renamed: {$templates[$template_id]->label()} => $label ($template_id)\n";
+      $templates[$template_id]->set('label', $label);
+      if (!$dry) {
+        $templates[$template_id]->save();
+      }
+    }
+  }
+  // Templates to delete are deleted after the workflow is saved (below).
+  $delete_templates = array_intersect_key($templates, array_flip($data['workflow']['delete_email_templates'] ?? []));
+  $templates = array_diff_key($templates, $delete_templates);
   $wanted = [];
   foreach ($data['workflow']['emails'] as $transition => $list) {
     foreach (array_keys($list) as $template_id) {
@@ -169,28 +204,24 @@ else {
   echo "Editorial workflow: nothing to change.\n";
 }
 
-// 1a. Wording of workflow emails, only where a site still has the old text.
-if ($email_module) {
-  foreach ($data['workflow']['email_text'] ?? [] as $template_id => $text) {
-    $template = $templates[$template_id] ?? NULL;
-    if (!$template) {
-      continue;
-    }
-    $body = $template->getBody();
-    if (($body['value'] ?? '') === $text['body'] && $template->getSubject() === $text['subject']) {
-      continue;
-    }
-    if (!str_contains($body['value'] ?? '', $text['replaces'])) {
-      echo "  email \"{$template->label()}\" ($template_id): wording was changed on this site, left as it is\n";
-      continue;
-    }
-    $changed = TRUE;
-    echo "  email \"{$template->label()}\" ($template_id): new wording, subject \"{$text['subject']}\"\n";
-    if (!$dry) {
-      $template->setSubject($text['subject']);
-      $template->setBody(['value' => $text['body']] + $body);
-      $template->save();
-    }
+// 1a. Email templates that are no longer used. After the workflow save
+// above: a workflow that still had its old enforced dependency on a
+// template would be deleted with it, so nothing is deleted while any other
+// config depends on the template.
+foreach ($delete_templates ?? [] as $template_id => $template) {
+  $dependents = array_keys(\Drupal::service('config.manager')->findConfigEntityDependencies('config', [$template->getConfigDependencyName()]));
+  if ($dry && $legacy) {
+    // The real run removes the workflow's old dependency first.
+    $dependents = array_diff($dependents, [$workflow->getConfigDependencyName()]);
+  }
+  if ($dependents) {
+    echo "  email template {$template->label()} ($template_id) NOT deleted, still needed by: " . implode(', ', $dependents) . "\n";
+    continue;
+  }
+  $changed = TRUE;
+  echo "  email template deleted: {$template->label()} ($template_id)\n";
+  if (!$dry) {
+    $template->delete();
   }
 }
 
@@ -202,7 +233,6 @@ if ($email_module && $recipient_role) {
     echo "  email recipients: role $recipient_role is not on this site, emails left as they are\n";
   }
   else {
-    $template_storage = \Drupal::entityTypeManager()->getStorage('workbench_email_template');
     foreach (array_keys($templates) as $template_id) {
       // A fresh copy, so the recipients are set before anything reads them.
       $template = $dry ? $templates[$template_id] : $template_storage->loadUnchanged($template_id);
