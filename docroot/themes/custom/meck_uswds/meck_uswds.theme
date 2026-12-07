@@ -1352,6 +1352,10 @@ function meck_uswds_preprocess_input__textarea(&$variables) {
  * Implements hook_preprocess_HOOK().
  */
 function meck_uswds_preprocess_form_element(&$variables) {
+  // 1.0.96 (#511): pass the "no (optional) hint" flag on to the label.
+  if (!empty($variables['element']['#meck_no_optional']) && isset($variables['label']) && is_array($variables['label'])) {
+    $variables['label']['#meck_no_optional'] = TRUE;
+  }
   if (isset($variables['element']['#gin_lb_form'])) {
     // 1.0.64: the base USWDS theme still adds usa-radio / usa-checkbox to the
     // wrapper and label, but Gin's Layout Builder input template never gets
@@ -1517,6 +1521,20 @@ function meck_uswds_preprocess_button(array &$variables): void {
 }
 
 /**
+ * Implements hook_preprocess_HOOK() for form_element_label.
+ *
+ * 1.0.96 (#511): the search box on /search was labelled only "(optional)".
+ * A label with no title never gets the hint, nor does a field marked
+ * #meck_no_optional.
+ */
+function meck_uswds_preprocess_form_element_label(array &$variables): void {
+  $title = $variables['title'] ?? ($variables['element']['#title'] ?? '');
+  if (!empty($variables['element']['#meck_no_optional']) || (is_string($title) && trim($title) === '') || $title === NULL) {
+    $variables['form_optional_label'] = FALSE;
+  }
+}
+
+/**
  * Implements hook_form_views_exposed_form_alter().
  *
  */
@@ -1525,6 +1543,14 @@ function meck_uswds_form_views_exposed_form_alter(array &$form, FormStateInterfa
   $view = $form_state->get('view');
   if (!$view) {
     return;
+  }
+  // 1.0.96 (#511): the site search box has a visible "Search" label and no
+  // "(optional)" hint.
+  if ($view->id() === 'search' && isset($form['keyword'])) {
+    $form['keyword']['#title'] = t('Search');
+    $form['keyword']['#title_display'] = 'before';
+    $form['keyword']['#meck_no_optional'] = TRUE;
+    unset($form['edit-keywords-label']);
   }
   if ($view->id() == 'services_search') {
 
