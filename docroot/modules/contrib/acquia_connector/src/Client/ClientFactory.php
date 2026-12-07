@@ -30,13 +30,6 @@ class ClientFactory {
   protected $moduleList;
 
   /**
-   * Logger Factory.
-   *
-   * @var \Drupal\Core\Logger\LoggerChannelFactoryInterface
-   */
-  protected $loggerFactory;
-
-  /**
    * Acquia Connector Settings Config.
    *
    * @var \Drupal\Core\Config\Config
@@ -72,23 +65,44 @@ class ClientFactory {
   protected $stack;
 
   /**
+   * The logger factory.
+   *
+   * No longer used. It is only set when the deprecated logger factory argument
+   * is passed to the constructor, and is removed in acquia_connector:5.0.0.
+   *
+   * @var \Drupal\Core\Logger\LoggerChannelFactoryInterface|null
+   *
+   * @see https://www.drupal.org/node/3600834
+   */
+  protected $loggerFactory;
+
+  /**
    * ClientManagerFactory constructor.
    *
-   * @param \Drupal\Core\Logger\LoggerChannelFactoryInterface $logger_factory
-   *   The logger factory.
-   * @param \Drupal\Core\Extension\ModuleExtensionList $module_list
+   * @param \Drupal\Core\Extension\ModuleExtensionList|\Drupal\Core\Logger\LoggerChannelFactoryInterface $module_list
    *   The module extension list.
-   * @param \Drupal\Core\Http\ClientFactory $client_factory
+   * @param \Drupal\Core\Http\ClientFactory|\Drupal\Core\Extension\ModuleExtensionList $client_factory
+   *   The HTTP client factory.
+   * @param \Drupal\Component\Datetime\TimeInterface|\Drupal\Core\Http\ClientFactory $date_time
    *   The date time service.
-   * @param \Drupal\Component\Datetime\TimeInterface $date_time
-   *   The date time service.
-   * @param \Drupal\acquia_connector\AuthService $auth_service
+   * @param \Drupal\acquia_connector\AuthService|\Drupal\Component\Datetime\TimeInterface $auth_service
    *   The auth service.
-   * @param \GuzzleHttp\HandlerStack $stack
+   * @param \GuzzleHttp\HandlerStack|\Drupal\acquia_connector\AuthService $stack
    *   The handler stack.
+   * @param \GuzzleHttp\HandlerStack|null $deprecated_stack
+   *   (deprecated) The handler stack, when the logger factory is passed as the
+   *   first argument.
    */
-  public function __construct(LoggerChannelFactoryInterface $logger_factory, ModuleExtensionList $module_list, HttpClientFactory $client_factory, TimeInterface $date_time, AuthService $auth_service, HandlerStack $stack) {
-    $this->loggerFactory = $logger_factory;
+  public function __construct(ModuleExtensionList|LoggerChannelFactoryInterface $module_list, HttpClientFactory|ModuleExtensionList $client_factory, TimeInterface|HttpClientFactory $date_time, AuthService|TimeInterface $auth_service, HandlerStack|AuthService $stack, ?HandlerStack $deprecated_stack = NULL) {
+    if ($module_list instanceof LoggerChannelFactoryInterface) {
+      @trigger_error('Calling ' . __METHOD__ . '() with the $logger_factory argument is deprecated in acquia_connector:4.2.0 and is removed from acquia_connector:5.0.0. See https://www.drupal.org/node/3600834', E_USER_DEPRECATED);
+      $this->loggerFactory = $module_list;
+      $module_list = $client_factory;
+      $client_factory = $date_time;
+      $date_time = $auth_service;
+      $auth_service = $stack;
+      $stack = $deprecated_stack;
+    }
     $this->moduleList = $module_list;
     $this->time = $date_time;
     $this->httpClientFactory = $client_factory;

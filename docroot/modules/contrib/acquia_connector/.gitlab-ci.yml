@@ -19,20 +19,12 @@ include:
       - "/includes/include.drupalci.workflows.yml"
 
 ################
-# Create separate job for Drupal 9 testing
+# The previous major's minimum PHP version is 8.1, and those images can no
+# longer install packages. Run the previous major jobs on PHP 8.3 instead.
 ################
-composer-drupal-core-9:
-  extends: .composer-base
+composer (previous major):
   variables:
-    DRUPAL_CORE: ^9.5
-    PHP_VERSION: "8.1"
-    _TARGET_PHP_IMAGE_VARIANT: 'apache'
-phpunit-drupal-core-9:
-  needs:
-    - composer-drupal-core-9
-  extends: .phpunit-base
-  variables:
-    _TARGET_PHP_IMAGE_VARIANT: "apache"
+    PHP_VERSION: '8.3'
 
 ################
 # Pipeline configuration variables are defined with default values and descriptions in the file
@@ -44,4 +36,6 @@ variables:
   OPT_IN_TEST_PREVIOUS_MINOR: 1
   OPT_IN_TEST_NEXT_MINOR: 1
   OPT_IN_TEST_NEXT_MAJOR: 1
+  # Drupal 11.5 and later fail tests on deprecations that are not ignored.
+  DRUPAL_DEPRECATION_FILTER_CONFIG: '{"projectIgnoreFile":"$CI_PROJECT_DIR/.deprecation-ignore.txt"}'
   OPT_IN_TEST_MAX_PHP: 1

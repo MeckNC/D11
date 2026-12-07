@@ -16,7 +16,7 @@ final class SubscriptionData implements EventSubscriberInterface {
   /**
    * {@inheritdoc}
    */
-  public static function getSubscribedEvents() {
+  public static function getSubscribedEvents(): array {
     return [
       AcquiaConnectorEvents::GET_SUBSCRIPTION => ['onGetSubscriptionData', 100],
     ];

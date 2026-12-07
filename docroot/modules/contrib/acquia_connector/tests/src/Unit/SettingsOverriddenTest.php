@@ -13,6 +13,8 @@ use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\PrivateKey;
 use Drupal\Core\State\StateInterface;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
@@ -23,6 +25,7 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
  *
  * @group acquia_connector
  */
+#[Group('acquia_connector')]
 class SettingsOverriddenTest extends UnitTestCase {
 
   use ProphecyTrait;
@@ -45,6 +48,7 @@ class SettingsOverriddenTest extends UnitTestCase {
    *
    * @throws \ReflectionException
    */
+  #[DataProvider('settingsDataProvider')]
   public function testOverriddenSettings(string $network_id, string $secret_key, string $app_uuid, array $metadata, bool $is_overridden): void {
     $settings = new Settings(
       $this->prophesize(Config::class)->reveal(),
@@ -71,7 +75,6 @@ class SettingsOverriddenTest extends UnitTestCase {
       $this->prophesize(TypedConfigManagerInterface::class)->reveal()
     );
     $method_reflection = new \ReflectionMethod($settings_form, 'isCloudOverridden');
-    $method_reflection->setAccessible(TRUE);
     self::assertEquals($is_overridden, $method_reflection->invoke($settings_form));
 
   }

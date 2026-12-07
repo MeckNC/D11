@@ -4,19 +4,31 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\acquia_connector\Kernel;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+
 /**
  * Test integration of connector with the Drupal Toolbar.
  *
  * @group acquia_connector
  */
+#[Group('acquia_connector')]
+#[RunTestsInSeparateProcesses]
 final class ToolbarIntegrationTest extends AcquiaConnectorTestBase {
 
   /**
    * {@inheritdoc}
    */
-  protected static $modules = [
-    'toolbar',
-  ];
+  protected function setUp(): void {
+    parent::setUp();
+    // Drupal 12 moved the toolbar module to a contributed project, so the
+    // test only runs where the module is available.
+    if (!$this->container->get('extension.list.module')->exists('toolbar')) {
+      $this->markTestSkipped('The toolbar module is not available.');
+    }
+    $this->enableModules(['toolbar']);
+  }
 
   /**
    * Tests permission is required to view the toolbar.
@@ -44,6 +56,7 @@ final class ToolbarIntegrationTest extends AcquiaConnectorTestBase {
    *
    * @dataProvider credentialData
    */
+  #[DataProvider('credentialData')]
   public function testWithoutSubscription(string $identifier, string $key, string $application_uuid, string $expected_title, string $expected_url): void {
     $this->container->get('state')->setMultiple([
       'acquia_connector.identifier' => $identifier,

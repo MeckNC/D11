@@ -6,8 +6,6 @@ use Drupal\acquia_connector\AcquiaConnectorEvents;
 use Drupal\acquia_connector\Event\AcquiaSubscriptionSettingsEvent;
 use Drupal\acquia_connector\Settings;
 use Drupal\acquia_connector\Traits\UtilityTrait;
-use Drupal\Core\Logger\LoggerChannelInterface;
-use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Site\Settings as CoreSettings;
 use Drupal\Core\State\StateInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
@@ -32,20 +30,6 @@ class FromAcquiaCloud implements EventSubscriberInterface {
   ];
 
   /**
-   * Acquia Connector logger channel.
-   *
-   * @var \Drupal\Core\Logger\LoggerChannelInterface
-   */
-  protected $logger;
-
-  /**
-   * Drupal messenger.
-   *
-   * @var \Drupal\Core\Messenger\MessengerInterface
-   */
-  protected $messenger;
-
-  /**
    * State Service.
    *
    * @var \Drupal\Core\State\StateInterface
@@ -55,23 +39,17 @@ class FromAcquiaCloud implements EventSubscriberInterface {
   /**
    * Constructor for getting settings from Acquia Cloud.
    *
-   * @param \Drupal\Core\Logger\LoggerChannelInterface $logger
-   *   Acquia Connector logger channel.
-   * @param \Drupal\Core\Messenger\MessengerInterface $messenger
-   *   Drupal messenger interface.
    * @param \Drupal\Core\State\StateInterface $state
    *   Drupal State.
    */
-  public function __construct(LoggerChannelInterface $logger, MessengerInterface $messenger, StateInterface $state) {
-    $this->logger = $logger;
-    $this->messenger = $messenger;
+  public function __construct(StateInterface $state) {
     $this->state = $state;
   }
 
   /**
    * {@inheritdoc}
    */
-  public static function getSubscribedEvents() {
+  public static function getSubscribedEvents(): array {
     $events[AcquiaConnectorEvents::GET_SETTINGS][] = ['onGetSettings', 100];
     return $events;
   }

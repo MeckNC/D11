@@ -3,6 +3,7 @@ acquiadam
 acsf
 apikey
 authenicate
+codesniffer
 codestudio
 conector
 configmanager

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Drupal\Tests\acquia_connector\Kernel\EventSubscriber;
 
 use Drupal\Tests\acquia_connector\Kernel\AcquiaConnectorTestBase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 
@@ -12,6 +15,8 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
  * @coversDefaultClass \Drupal\acquia_connector\EventSubscriber\KernelView\CodeStudioMessage
  * @group acquia_connector
  */
+#[Group('acquia_connector')]
+#[RunTestsInSeparateProcesses]
 final class CodeStudioMessageTest extends AcquiaConnectorTestBase {
 
   /**
@@ -47,6 +52,7 @@ final class CodeStudioMessageTest extends AcquiaConnectorTestBase {
    *
    * @dataProvider environmentData
    */
+  #[DataProvider('environmentData')]
   public function testCdeEnvironment(string $ah_site_env, string $project_id, string $request_iid, string $project_path, string $server_url, string $expected_message): void {
     $this->putEnv('AH_SITE_ENVIRONMENT', $ah_site_env);
     $this->putEnv('CODE_STUDIO_CI_PROJECT_ID', $project_id);

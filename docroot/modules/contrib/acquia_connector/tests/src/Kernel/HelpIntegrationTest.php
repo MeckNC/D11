@@ -6,6 +6,8 @@ namespace Drupal\Tests\acquia_connector\Kernel;
 
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\help\Plugin\Block\HelpBlock;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -13,6 +15,8 @@ use Symfony\Component\HttpFoundation\Request;
  *
  * @group acquia_connector
  */
+#[Group('acquia_connector')]
+#[RunTestsInSeparateProcesses]
 final class HelpIntegrationTest extends AcquiaConnectorTestBase {
 
   /**
@@ -26,7 +30,7 @@ final class HelpIntegrationTest extends AcquiaConnectorTestBase {
    * Tests render output from Help integration.
    */
   public function testHook(): void {
-    $route_match = $this->createMock(RouteMatchInterface::class);
+    $route_match = $this->createStub(RouteMatchInterface::class);
     $route_match->method('getRouteName')->willReturn('help.page.acquia_connector');
     $block = new HelpBlock(
       [],
@@ -39,7 +43,7 @@ final class HelpIntegrationTest extends AcquiaConnectorTestBase {
       $route_match
     );
     $build = $block->build();
-    $output = $this->container->get('renderer')->renderPlain($build);
+    $output = $this->container->get('renderer')->renderRoot($build);
     $this->setRawContent($output);
     $this->assertRaw('<h2>Acquia Connector</h2>');
     $this->assertLinkByHref('https://docs.acquia.com/cloud-platform/onboarding/install/');

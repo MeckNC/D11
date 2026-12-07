@@ -7,6 +7,8 @@ namespace Drupal\Tests\acquia_connector\Kernel\Form;
 use Drupal\Core\Site\Settings as CoreSettings;
 use Drupal\Core\Url;
 use Drupal\Tests\acquia_connector\Kernel\AcquiaConnectorTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -15,6 +17,8 @@ use Symfony\Component\HttpFoundation\Request;
  * @coversDefaultClass \Drupal\acquia_connector\Form\ConfigureApplicationForm
  * @group acquia_connector
  */
+#[Group('acquia_connector')]
+#[RunTestsInSeparateProcesses]
 final class ConfigureApplicationFormTest extends AcquiaConnectorTestBase {
 
   /**

@@ -8,11 +8,16 @@ use Drupal\Component\Serialization\Json;
 use Drupal\Component\Utility\UrlHelper;
 use Drupal\Core\Url;
 use GuzzleHttp\Exception\ClientException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * @coversDefaultClass \Drupal\acquia_connector\AuthService
  * @group acquia_connector
  */
+#[Group('acquia_connector')]
+#[RunTestsInSeparateProcesses]
 final class AuthServiceTest extends AcquiaConnectorTestBase {
 
   /**
@@ -22,6 +27,7 @@ final class AuthServiceTest extends AcquiaConnectorTestBase {
    *
    * @dataProvider authenticateWithApiData
    */
+  #[DataProvider('authenticateWithApiData')]
   public function testAuthenticateWithApi($expected_result, $api_key, $secret_key): void {
     $sut = $this->container->get('acquia_connector.auth_service');
     $response = $sut->authenticateWithApi($api_key, $secret_key);
@@ -29,7 +35,12 @@ final class AuthServiceTest extends AcquiaConnectorTestBase {
 
     self::assertEquals($expected_result['response_code'], $response['response']->getStatusCode());
     self::assertEquals($expected_result['success'], $response['success']);
-    self::assertEquals($expected_result['message'], $response['message']);
+    // Guzzle formats the response body in its error messages differently
+    // between versions, so compare with whitespace collapsed.
+    self::assertEquals(
+      trim(preg_replace('/\s+/', ' ', $expected_result['message'])),
+      trim(preg_replace('/\s+/', ' ', $response['message']))
+    );
     if ($expected_result['success'] === TRUE) {
       self::assertEquals($expected_result['access_token'], $response_data['access_token']);
       self::assertEquals($expected_result['expires_in'], $response_data['expires_in']);

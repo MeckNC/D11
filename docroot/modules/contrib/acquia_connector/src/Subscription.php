@@ -185,6 +185,10 @@ class Subscription {
     }
     // If there is no local subscription data, retrieve it.
     $subscriptionData += $this->getDefaultSubscriptionData();
+    // Stored data can come from another application, for example after the
+    // site was cloned or moved, so the legacy location of the UUID always
+    // follows the current settings.
+    $subscriptionData['uuid'] = $this->getSettings()->getApplicationUuid();
     try {
       $client = $this->clientFactory->getCloudApiClient();
       $application_response = $client->get('/api/applications/' . $this->getSettings()->getApplicationUuid());
@@ -223,6 +227,38 @@ class Subscription {
     Cache::invalidateTags(['acquia_connector_subscription']);
 
     return $this->subscriptionData;
+  }
+
+  /**
+   * Gets the stored settings that override the Acquia Cloud environment.
+   *
+   * On Acquia Cloud the identifier, key and application UUID come from the
+   * environment, and values stored in state take priority over them. A
+   * database copied from another application carries that application's
+   * values, which keep the site connected to the wrong subscription.
+   *
+   * @return string[]
+   *   The state keys whose values differ from the ones the environment
+   *   provides. Empty when the settings do not come from Acquia Cloud.
+   */
+  public function getEnvironmentOverrides(): array {
+    if ($this->getProvider() !== 'acquia_cloud') {
+      return [];
+    }
+    $metadata = $this->getSettings()->getMetadata();
+    $environment = [
+      'acquia_connector.identifier' => $metadata['ah_network_identifier'] ?? NULL,
+      'acquia_connector.key' => $metadata['ah_network_key'] ?? NULL,
+      'acquia_connector.application_uuid' => $metadata['AH_APPLICATION_UUID'] ?? NULL,
+    ];
+    $stored = $this->state->getMultiple(array_keys($environment));
+    $overrides = [];
+    foreach ($environment as $key => $value) {
+      if (isset($stored[$key]) && $stored[$key] !== $value) {
+        $overrides[] = $key;
+      }
+    }
+    return $overrides;
   }
 
   /**

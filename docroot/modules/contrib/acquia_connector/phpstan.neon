@@ -1,0 +1,44 @@
+# Based on the GitLab Templates default (assets/phpstan.neon). GitLab CI uses
+# this file instead of the default when it exists.
+parameters:
+  level: 0
+  fileExtensions:
+    - php
+    - module
+    - inc
+    - install
+    - theme
+    - profile
+  reportUnmatchedIgnoredErrors: false
+  ignoreErrors:
+    # new static() is a best practice in Drupal, so we cannot fix that.
+    - "#^Unsafe usage of new static#"
+    # These classes are not final and are constructed by other modules, so a
+    # new constructor argument would break them. Settings is a value object
+    # that is created with "new" and has no container to inject from.
+    -
+      message: "#^\\\\Drupal calls should be avoided in classes#"
+      paths:
+        - src/Form/SettingsForm.php
+        - src/Settings.php
+        - src/Subscription.php
+    # The 4.x constructor keeps its original five arguments and falls back to
+    # the container for the three added in 4.2.0, so callers that construct
+    # the service themselves keep working until 5.0.0.
+    -
+      message: "#^\\\\Drupal calls should be avoided in classes#"
+      path: src/Services/AcquiaTelemetryService.php
+    # migrate_drupal is deprecated in Drupal 11.3 with no replacement. The
+    # Drupal 7 migration is kept for as long as core ships it.
+    -
+      message: "#^Call to method getModuleSchemaVersion\\(\\) of deprecated class Drupal\\\\migrate_drupal\\\\Plugin\\\\migrate\\\\source\\\\DrupalSqlBase#"
+      path: src/Plugin/migrate/source/*
+    # Guzzle has no other way to read a client's configuration before 8.0.
+    -
+      message: "#^Call to deprecated method getConfig\\(\\) of class GuzzleHttp\\\\Client#"
+      path: tests/src/Kernel/Client/ClientFactoryTest.php
+    # The attribute only exists in Drupal 12, where it stops the hook scan of
+    # the .module file. PHP ignores it on earlier versions.
+    -
+      message: "#^Attribute class Drupal\\\\Core\\\\Hook\\\\Attribute\\\\ExtensionFileIsConverted does not exist#"
+      path: acquia_connector.module

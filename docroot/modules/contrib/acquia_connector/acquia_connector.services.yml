@@ -17,10 +17,12 @@ services:
       - '@state'
       - '@logger.factory'
       - '@datetime.time'
+      - '@extension.list.theme'
+      - '@extension.list.profile'
+      - '@lock'
   acquia_connector.client.factory:
     class: Drupal\acquia_connector\Client\ClientFactory
     arguments:
-      - '@logger.factory'
       - '@extension.list.module'
       - '@http_client_factory'
       - '@datetime.time'
@@ -42,8 +44,6 @@ services:
   acquia_connector.settings.acquiacloud:
     class: Drupal\acquia_connector\EventSubscriber\GetSettings\FromAcquiaCloud
     arguments:
-      - '@acquia_connector.logger_channel'
-      - '@messenger'
       - '@state'
     tags:
       - { name: event_subscriber }
@@ -73,7 +73,24 @@ services:
     tags:
       - { name: event_subscriber }
 
-  acquia_connector.polyfill.requirements_alter:
-    class: Drupal\acquia_connector\Polyfill\RequirementsAlter
-    parent: system.manager
-    decorates: system.manager
+  Drupal\acquia_connector\AuthService: '@acquia_connector.auth_service'
+  Drupal\acquia_connector\Services\AcquiaTelemetryService: '@acquia_connector.telemetry_service'
+  Drupal\acquia_connector\Subscription: '@acquia_connector.subscription'
+
+  # Hook classes. Drupal 11.1 and later register these on their own; the
+  # definitions are for earlier versions, where the procedural hooks call them.
+  Drupal\acquia_connector\Hook\AcquiaConnectorCronHooks:
+    class: Drupal\acquia_connector\Hook\AcquiaConnectorCronHooks
+    autowire: true
+  Drupal\acquia_connector\Hook\AcquiaConnectorExtensionHooks:
+    class: Drupal\acquia_connector\Hook\AcquiaConnectorExtensionHooks
+    autowire: true
+  Drupal\acquia_connector\Hook\AcquiaConnectorHooks:
+    class: Drupal\acquia_connector\Hook\AcquiaConnectorHooks
+    autowire: true
+  Drupal\acquia_connector\Hook\AcquiaConnectorRequirementsHooks:
+    class: Drupal\acquia_connector\Hook\AcquiaConnectorRequirementsHooks
+    autowire: true
+  Drupal\acquia_connector\Hook\AcquiaConnectorToolbarHooks:
+    class: Drupal\acquia_connector\Hook\AcquiaConnectorToolbarHooks
+    autowire: true

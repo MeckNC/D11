@@ -1,0 +1,18 @@
+# Deprecations that are ignored when running the tests on Drupal 11.5 and
+# later. See https://www.drupal.org/node/3594014.
+
+# The form, controller and key provider classes are not final, so adding
+# native return types would break classes that extend them.
+# ConfigureApplicationForm::buildForm() can also return a redirect response.
+%might add "[^"]+" as a native return type declaration in the future\. Do the same in (implementation|child class) "Drupal\\acquia_connector\\(Form|Controller|Plugin\\KeyProvider)\\%
+
+# Deprecations in the key module itself, which the key provider tests install.
+%Code in key\.module is deprecated%
+%might add "[^"]+" as a native return type declaration in the future\. Do the same in (implementation|child class) "Drupal\\key\\%
+
+# Removed in Drupal 13. The plugin types have no attribute that works on the
+# minimum supported core and plugin versions.
+%Using @(MigrateSource|KeyProvider) annotation for plugin with ID (acquia_connector_settings_v\d|acquia_cloud_network) is deprecated%
+
+# The Drupal 7 migration is kept until Drupal 12 is the minimum core version.
+%DrupalSqlBase" as extended by "Drupal\\acquia_connector\\Plugin\\migrate\\source\\AcquiaConnectorSettingsVersion\d" is deprecated%

@@ -10,6 +10,14 @@ use Drush\Commands\DrushCommands;
 
 /**
  * Refresh Subscription Data for Acquia Connector.
+ *
+ * @deprecated in acquia_connector:4.2.0 and is removed from
+ *   acquia_connector:5.0.0. Drush 13.7 and later use
+ *   \Drupal\acquia_connector\Drush\Commands\RefreshSubscriptionCommand
+ *   instead. This class is only loaded by earlier Drush versions through
+ *   drush.services.yml.
+ *
+ * @see https://www.drupal.org/project/acquia_connector/issues/3594574
  */
 final class RefreshSubscription extends DrushCommands {
 
@@ -74,6 +82,12 @@ final class RefreshSubscription extends DrushCommands {
       $this->output()->writeln(print_r($this->subscription->getSettings()->getMetadata(), TRUE));
       $this->output()->writeln("Subscription Data:");
       $this->output()->writeln(print_r($subscription, TRUE));
+    }
+    $overrides = $this->subscription->getEnvironmentOverrides();
+    if ($overrides !== []) {
+      $this->logger()->warning(dt('The stored values for @keys differ from the ones this Acquia Cloud environment provides, and take priority over them. If the site was cloned or moved from another application, run this command with --reset to use the values of this environment.', [
+        '@keys' => implode(', ', $overrides),
+      ]));
     }
     if ($subscription) {
       $this->logger()->success(dt('Successfully refreshed Subscription.'));

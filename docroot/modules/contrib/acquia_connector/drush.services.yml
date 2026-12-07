@@ -1,3 +1,5 @@
+# Drush 11 and earlier. Drush 12 to 13.6 use drush.sanitize.services.yml and
+# Drush 13.7 and later use drush.listeners.services.yml, see composer.json.
 services:
   acquia_connector.sql_sanitize:
     class: Drupal\acquia_connector\Commands\SqlSanitizeCommands
@@ -7,5 +9,10 @@ services:
   acquia_connector.refresh:
     class: Drupal\acquia_connector\Commands\RefreshSubscription
     arguments: ['@acquia_connector.subscription', '@state']
+    tags:
+      - { name: drush.command }
+  acquia_connector.send_telemetry:
+    class: Drupal\acquia_connector\Commands\SendTelemetry
+    arguments: ['@acquia_connector.telemetry_service']
     tags:
       - { name: drush.command }

@@ -1,0 +1,5 @@
+# Drush 13.7 and later discover the commands in src/Drush/Commands and the
+# sanitize listener in src/Drush/Listeners on their own. Drush always loads one
+# of the files listed in composer.json, so this empty one keeps the hook-based
+# sanitize plugin in drush.sanitize.services.yml from loading twice.
+services: {}

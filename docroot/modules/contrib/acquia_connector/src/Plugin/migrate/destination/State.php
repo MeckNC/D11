@@ -6,6 +6,7 @@ use Drupal\Component\Plugin\ConfigurableInterface;
 use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\State\StateInterface;
+use Drupal\migrate\Attribute\MigrateDestination;
 use Drupal\migrate\Plugin\migrate\destination\DestinationBase;
 use Drupal\migrate\Plugin\MigrationInterface;
 use Drupal\migrate\Row;
@@ -56,6 +57,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *   id = "state",
  * )
  */
+#[MigrateDestination('state')]
 class State extends DestinationBase implements ContainerFactoryPluginInterface, ConfigurableInterface {
 
   /**
@@ -78,7 +80,7 @@ class State extends DestinationBase implements ContainerFactoryPluginInterface, 
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition, MigrationInterface $migration = NULL) {
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition, ?MigrationInterface $migration = NULL) {
     return new static($configuration,
       $plugin_id,
       $plugin_definition,
@@ -100,7 +102,7 @@ class State extends DestinationBase implements ContainerFactoryPluginInterface, 
   /**
    * {@inheritdoc}
    */
-  public function fields(MigrationInterface $migration = NULL) {
+  public function fields(?MigrationInterface $migration = NULL) {
     // State API doesn't use fields.
     return [];
   }
