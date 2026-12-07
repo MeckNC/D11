@@ -1,6 +1,14 @@
 # Changelog
 
 
+
+## 1.3.0 – Dec. 7, 2026
+
+- Component title area (Mike, Dec. 7): the shared "Title and intro" group (title, heading level,
+  display, highlight, center) plus an optional plain-text intro. With a title the block is a
+  section named by its heading, and commissioner names move one level below it when needed.
+  An empty title and intro render exactly as before, so existing blocks don't change.
+
 ## 1.2.0 – Dec. 4, 2026
 
 - **Card style: Compact** (Layout › Card style). A small square photo at the

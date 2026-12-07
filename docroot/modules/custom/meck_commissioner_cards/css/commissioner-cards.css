@@ -420,3 +420,17 @@
     border: 1px solid CanvasText;
   }
 }
+
+/* 1.3.0: the component title area (title and intro) above the cards. */
+.meck-cc__head {
+  margin-block-end: 1.5rem;
+}
+.meck-cc__head .meck-cc__heading {
+  margin-block: 0;
+}
+.meck-cc__intro {
+  max-width: 70ch;
+  margin: 0.75rem 0 0;
+  font-size: var(--meck-type-body-size, 1.125rem);
+  line-height: var(--meck-type-body-line-height, 1.5);
+}
