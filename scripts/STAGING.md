@@ -324,32 +324,36 @@ drush cr
   "Send to Review" transitions are removed and their states relabelled
   "Retired: ..."; content already in them can still be published, archived
   or moved to Draft. Publish can start from Draft. Submit for publishing and
-  Send back to draft send an email; Create New Draft no longer does. The
-  content types the workflow covers do not change.
-- **Workflow emails:** Workbench Email 3 reads "which transitions send this
-  email" from each email template (Configuration > Workflow > Email
-  templates > edit > Transitions), not from the workflow. The script ticks
-  them (Submit for publishing: Transition to Review: Editorial; Send back
-  to draft: Back to Draft; Publish and Restore from archive: To Published;
-  Archive: To Archived) and removes the workflow's old, unread setting.
-  Before Dec. 7, 2026 no template had a transition ticked, so no workflow
-  email was sent. Run the script again on a site that ran the earlier
-  version. Create New Draft no longer starts from Ready to publish: that
+  Send back to draft send an email, and so does Create New Draft (Draft
+  Created). The content types the workflow covers do not change.
+- **Workflow emails:** five email templates (Configuration > Workflow >
+  Email templates). Workbench Email 3 reads "which transitions send this
+  email" from each template (edit > Transitions), not from the workflow:
+
+  | Template | Sent when |
+  | --- | --- |
+  | Draft Created | a new page is first saved as Draft, or a new draft is made of a published, archived or retired-review page (Create New Draft). Saving a draft again sends nothing. |
+  | Submit for Publishing | Submit for publishing |
+  | Back to Draft | Send back to draft |
+  | Published | Publish, Restore from archive |
+  | Archived | Archive |
+
+  The script makes Draft Created and Submit for Publishing where a site
+  lacks them (one that exists keeps its wording), renames To Published and
+  To Archived, ticks the transitions, deletes the two "Transition to
+  Review" templates, and removes the workflow's old, unread setting. A
+  template is not deleted while other config still depends on it (the
+  script says so). Run the script again on a site that ran an earlier
+  version. Create New Draft does not start from Ready to publish: that
   move is Send back to draft (Drupal uses only one transition between two
-  states, and it was using Create New Draft, without the email).
-- **Submit for publishing email** (template "Transition to Review:
-  Editorial"): subject "[node:title]: ready to publish"; the text says the
-  page was submitted for publishing, when it was last edited, its edit
-  link, and to change it to Published or back to Draft. The script replaces
-  the old "Editorial Review" wording only; wording changed on a site is
-  kept and listed.
+  states).
 - **Who gets the workflow emails:** every email template sends to the
   site's Department Webmasters (role `webmaster`, active accounts on that
-  site), and the fixed email addresses are removed (the script lists the
+  site), and fixed email addresses are removed (the script lists the
   addresses it removes). Other recipients stay: the page's last editor on
-  Back to Draft, To Archived and To Published, and administrators on To
-  Archived. A site with no Department Webmaster account sends the review
-  email to nobody, so give the role to someone on each site.
+  Back to Draft, Published and Archived, and administrators on Archived. A
+  site with no Department Webmaster account sends Draft Created and Submit
+  for Publishing to nobody, so give the role to someone on each site.
 - **Moderation dashboard:** the "In review" list also shows pages in Ready
   to publish (it only listed the retired Editorial review state, which it
   still shows). The script changes that one filter.
