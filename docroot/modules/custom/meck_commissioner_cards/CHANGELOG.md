@@ -4,6 +4,12 @@
 
 
 
+
+## 1.4.2 – Dec. 7, 2026
+
+- The title uses the homepage section heading design (meck_heading: teal, the Typography size of
+  its level, Light Orange Darker accent bar), like the other section headings (Mike, Dec. 7).
+
 ## 1.4.1 – Dec. 7, 2026
 
 - Photos use their alt text from the DAM (the media's description, AltText::mediaAlt) instead of

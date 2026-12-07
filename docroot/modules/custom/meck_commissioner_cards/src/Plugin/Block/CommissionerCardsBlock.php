@@ -374,7 +374,29 @@ final class CommissionerCardsBlock extends BlockBase {
     ];
     $build['head'] = ['#type' => 'container', '#attributes' => ['class' => ['meck-cc__head']]];
     if ($has_heading) {
-      $build['head']['heading'] = Heading::build($resolved, ['id' => $id, 'classes' => ['meck-cc__heading']]);
+      // 1.4.2 (Mike, Dec. 7, 2026): the homepage section heading design
+      // (meck_heading): teal, the Typography size of its level and the
+      // Light Orange Darker accent bar, like the other section headings.
+      $level = (string) $resolved['heading_level'];
+      $look = preg_match('/^[1-6]$/', (string) $resolved['heading_display']) ? (string) $resolved['heading_display'] : $level;
+      $classes = ['meck-heading', 'meck-heading--h' . $look, 'meck-heading--bar', 'meck-cc__heading'];
+      if (!empty($resolved['heading_center'])) {
+        $classes[] = 'meck-heading--center';
+      }
+      if ($resolved['heading_display'] === Heading::HIDDEN) {
+        $classes = ['visually-hidden'];
+      }
+      $build['head']['heading'] = [
+        '#type' => 'html_tag',
+        '#tag' => 'h' . $level,
+        '#value' => \Drupal\Component\Utility\Html::escape((string) $resolved['text']),
+        '#attributes' => [
+          'id' => $id,
+          'class' => $classes,
+          'style' => '--meck-heading-bar: var(--meck-park-and-rec-light-orange-darker, #bf472d)',
+        ],
+        '#attached' => \Drupal::moduleHandler()->moduleExists('meck_heading') ? ['library' => ['meck_heading/heading']] : [],
+      ];
     }
     if ($intro !== '') {
       $build['head']['intro'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => \Drupal\Component\Utility\Html::escape($intro), '#attributes' => ['class' => ['meck-cc__intro']]];
