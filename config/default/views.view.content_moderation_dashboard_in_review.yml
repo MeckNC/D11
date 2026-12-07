@@ -293,6 +293,7 @@ display:
           plugin_id: moderation_state_filter
           operator: in
           value:
+            editorial-ready_to_publish: editorial-ready_to_publish
             editorial-review: editorial-review
           group: 1
           exposed: false
