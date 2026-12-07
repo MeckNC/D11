@@ -86,7 +86,14 @@ final class NewsHeaderBlock extends BlockBase {
     $formatter = \Drupal::service('date.formatter');
     return [
       'iso' => $formatter->format($timestamp, 'custom', 'Y-m-d'),
-      'text' => $formatter->format($timestamp, 'custom', 'l, M j, Y'),
+      // 1.4.5 (#587): AP style, like the news listing teasers: weekday,
+      // AP month ("Sept. 28", "July 24"), no ordinal, and the year only when
+      // it isn't this year ("Monday, Nov. 30"; "Monday, April 1, 2024").
+      'text' => \Drupal\meck_component_base\ApDate::date(
+        $timestamp,
+        TRUE,
+        $formatter->format($timestamp, 'custom', 'Y') !== $formatter->format(\Drupal::time()->getRequestTime(), 'custom', 'Y'),
+      ),
     ];
   }
 

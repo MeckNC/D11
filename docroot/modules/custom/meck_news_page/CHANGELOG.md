@@ -1,5 +1,12 @@
 # Changelog
 
+
+## 1.4.5 – Dec. 7, 2026
+
+- #587: the date line on news pages is AP style, like the news listing teasers: weekday, AP month
+  ("Sept. 28", "July 24"), no ordinal, and the year only when it isn't this year ("Monday,
+  Nov. 30"; "Monday, April 1, 2024"). Uses meck_component_base's ApDate.
+
 ## 1.4.4 – Dec. 6, 2026
 
 - The title band shows a date only when the story has a Published date (not the date it was
