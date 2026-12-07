@@ -25,7 +25,7 @@ class SharedTermsKernelTest extends KernelTestBase {
     $this->installEntitySchema('user');
     $this->installEntitySchema('taxonomy_term');
     $this->installConfig(['filter']);
-    foreach (['department', 'service_type', 'program_type', 'age_group', 'news_category', 'events_category'] as $vid) {
+    foreach (['department', 'service_type', 'program_type', 'age_group', 'news_category', 'events_category', 'facility_category'] as $vid) {
       Vocabulary::create(['vid' => $vid, 'name' => $vid])->save();
     }
   }
@@ -97,6 +97,44 @@ class SharedTermsKernelTest extends KernelTestBase {
     $this->assertFalse($by_name['LUESA']->access('update'));
     Vocabulary::create(['vid' => 'tags', 'name' => 'Tags'])->save();
     $this->assertTrue(\Drupal::entityTypeManager()->getAccessControlHandler('taxonomy_term')->createAccess('tags'));
+  }
+
+
+  /**
+   * 1.2.0: Facility Category follows County; local terms map by name or stay.
+   */
+  public function testFacilityCategory(): void {
+    $sync = $this->container->get('meck_shared_terms.sync');
+    $this->assertContains('facility_category', \Drupal\meck_shared_terms\SharedTerms::VOCABULARIES);
+    // A site with its own list: one name County has, one it doesn't.
+    $solid = Term::create(['vid' => 'facility_category', 'name' => 'solid waste']);
+    $solid->save();
+    $parks = Term::create(['vid' => 'facility_category', 'name' => 'Parks only']);
+    $parks->save();
+    $items = [
+      'facility_category' => [
+        'aaaaaaaa-2222-3333-4444-555555555555' => ['name' => 'Solid Waste', 'parents' => [], 'weight' => 0, 'status' => TRUE],
+        'bbbbbbbb-2222-3333-4444-555555555555' => ['name' => 'Recycling Centers', 'parents' => [], 'weight' => 1, 'status' => TRUE],
+      ],
+    ];
+    $result = $sync->apply($items);
+    $this->assertSame(['created' => 1, 'updated' => 0, 'unpublished' => 0, 'conflicts' => 0, 'adopted' => 1], $result);
+    // Same term number, County's ID and spelling: tagged facilities keep it.
+    $mapped = Term::load($solid->id());
+    $this->assertSame('aaaaaaaa-2222-3333-4444-555555555555', $mapped->uuid());
+    $this->assertSame('Solid Waste', $mapped->label());
+    // The one County doesn't have is kept and listed, not deleted.
+    $this->assertNotNull(Term::load($parks->id()));
+    $this->assertSame(['facility_category' => [(int) $parks->id() => 'Parks only']], $sync->localOnly());
+    // Other lists are not reported this way.
+    Term::create(['vid' => 'department', 'name' => 'Local department'])->save();
+    $sync->apply($items);
+    $this->assertArrayNotHasKey('department', $sync->localOnly());
+    // Read-only here, like the other shared lists.
+    $this->setUpCurrentUser([], ['administer taxonomy']);
+    $this->assertFalse(\Drupal::entityTypeManager()->getAccessControlHandler('taxonomy_term')->createAccess('facility_category'));
+    $this->assertFalse($mapped->access('update'));
+    $this->assertFalse($mapped->access('delete'));
   }
 
 }
