@@ -58,12 +58,68 @@ props:
       type: array
       title: Header rows (thead)
       items:
-        $ref: '#/$defs/row'
+        type: object
+        properties:
+          cells:
+            type: array
+            items:
+              type: object
+              properties:
+                tag:
+                  type: string
+                  enum: [td, th]
+                scope:
+                  type: string
+                  description: "'col', 'row' or '' (td)."
+                role:
+                  type: string
+                  enum: [cell, columnheader, rowheader]
+                id:
+                  type: string
+                headers:
+                  type: string
+                  description: Space-separated IDs of the header cells for this cell.
+                label:
+                  type: string
+                  description: Plain text column header shown above the value in stacked mode (aria-hidden; screen readers use the table headers).
+                content:
+                  type: [string, object]
+                  description: Cell content. A render array (processed_text for formatted cells) or a Markup object of sanitized HTML; plain strings are escaped.
+                class:
+                  type: string
     body_rows:
       type: array
       title: Body rows (tbody)
       items:
-        $ref: '#/$defs/row'
+        type: object
+        properties:
+          cells:
+            type: array
+            items:
+              type: object
+              properties:
+                tag:
+                  type: string
+                  enum: [td, th]
+                scope:
+                  type: string
+                  description: "'col', 'row' or '' (td)."
+                role:
+                  type: string
+                  enum: [cell, columnheader, rowheader]
+                id:
+                  type: string
+                headers:
+                  type: string
+                  description: Space-separated IDs of the header cells for this cell.
+                label:
+                  type: string
+                  description: Plain text column header shown above the value in stacked mode (aria-hidden; screen readers use the table headers).
+                content:
+                  type: [string, object]
+                  description: Cell content. A render array (processed_text for formatted cells) or a Markup object of sanitized HTML; plain strings are escaped.
+                class:
+                  type: string
     header_style:
       type: string
       title: Header style key
@@ -81,34 +137,3 @@ props:
       description: Hex text color of styled header cells; at least 4.5:1 against header_bg. Also used for links and focus outlines in those cells.
       pattern: '^(#[0-9a-f]{6})?$'
       default: ''
-$defs:
-  row:
-    type: object
-    properties:
-      cells:
-        type: array
-        items:
-          type: object
-          properties:
-            tag:
-              type: string
-              enum: [td, th]
-            scope:
-              type: string
-              description: "'col', 'row' or '' (td)."
-            role:
-              type: string
-              enum: [cell, columnheader, rowheader]
-            id:
-              type: string
-            headers:
-              type: string
-              description: Space-separated IDs of the header cells for this cell.
-            label:
-              type: string
-              description: Plain text column header shown above the value in stacked mode (aria-hidden; screen readers use the table headers).
-            content:
-              type: [string, object]
-              description: Cell content. A render array (processed_text for formatted cells) or a Markup object of sanitized HTML; plain strings are escaped.
-            class:
-              type: string
