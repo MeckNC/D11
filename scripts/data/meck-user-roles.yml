@@ -734,6 +734,16 @@ workflow:
       weight: -3
       published: false
       default_revision: false
+    draft:
+      label: Draft
+      weight: -4
+      published: false
+      default_revision: false
+  # The two old review states. Removed from a site where no page (in any
+  # revision) is or was in them. Where one is still used it stays, with
+  # this label, and Archive, Create New Draft and Publish can start from it
+  # so its pages can move on; nothing leads into it.
+  retired_states:
     review:
       label: 'Retired: In Review: Editorial'
       weight: 5
@@ -744,20 +754,17 @@ workflow:
       weight: 6
       published: false
       default_revision: false
-    draft:
-      label: Draft
-      weight: -4
-      published: false
-      default_revision: false
+  retired_states_from:
+    - archive
+    - create_new_draft
+    - publish
   transitions:
     archive:
       label: Archive
       from:
         - draft
-        - in_review_ada
         - published
         - ready_to_publish
-        - review
       to: archived
       weight: 1
     archived_published:
@@ -774,19 +781,15 @@ workflow:
       from:
         - archived
         - draft
-        - in_review_ada
         - published
-        - review
       to: draft
       weight: -3
     publish:
       label: Publish
       from:
         - draft
-        - in_review_ada
         - published
         - ready_to_publish
-        - review
       to: published
       weight: 0
     send_back:

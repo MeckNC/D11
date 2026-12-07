@@ -319,20 +319,23 @@ drush php:script scripts/meck-user-roles.php
 drush cr
 ```
 
-- **Editorial workflow:** a Ready to publish state, with Submit for
-  publishing (Draft to Ready to publish) and Send back to draft. The two
-  "Send to Review" transitions are removed and their states relabelled
-  "Retired: ..."; content already in them can still be published, archived
-  or moved to Draft. Publish can start from Draft. Submit for publishing and
-  Send back to draft send an email, and so does Create New Draft (Draft
-  Created). The content types the workflow covers do not change.
+- **Editorial workflow:** Draft, Ready to publish, Published and Archived,
+  with Submit for publishing (Draft to Ready to publish) and Send back to
+  draft. The two "Send to Review" transitions are removed. The two old
+  review states (In Review: Editorial, In Review: ADA) are removed from a
+  site where no page, in any revision, is or was in them; where one is
+  still used it stays, relabelled "Retired: ...", and its pages can still
+  be published, archived or moved to Draft. Publish can start from Draft.
+  Submit for publishing and Send back to draft send an email, and so does
+  Create New Draft (Draft Created). The content types the workflow covers
+  do not change.
 - **Workflow emails:** five email templates (Configuration > Workflow >
   Email templates). Workbench Email 3 reads "which transitions send this
   email" from each template (edit > Transitions), not from the workflow:
 
   | Template | Sent when |
   | --- | --- |
-  | Draft Created | a new page is first saved as Draft, or a new draft is made of a published, archived or retired-review page (Create New Draft). Saving a draft again sends nothing. |
+  | Draft Created | a new page is first saved as Draft, or a new draft is made of a published or archived page (Create New Draft). Saving a draft again sends nothing. |
   | Submit for Publishing | Submit for publishing |
   | Back to Draft | Send back to draft |
   | Published | Publish, Restore from archive |
@@ -355,8 +358,8 @@ drush cr
   site with no Department Webmaster account sends Draft Created and Submit
   for Publishing to nobody, so give the role to someone on each site.
 - **Moderation dashboard:** the "In review" list also shows pages in Ready
-  to publish (it only listed the retired Editorial review state, which it
-  still shows). The script changes that one filter.
+  to publish, and no longer lists the old Editorial review state once that
+  state is removed. The script changes that one filter.
 - **Testing emails on Stage:** Reroute Email is on everywhere except
   production, so every email goes to no-reply@mecknc.gov. Reports > Recent
   log messages (type reroute_email) shows each email and who it was for.

@@ -11,9 +11,10 @@
  *
  * What it does (the lists are in scripts/data/meck-user-roles.yml):
  * - Editorial workflow: adds the Ready to publish state with Submit for
- *   publishing and Send back to draft, relabels the two review states as
- *   Retired, removes the two "Send to Review" transitions, lets Publish start
- *   from Draft, Ready to publish and the retired review state, and sets which
+ *   publishing and Send back to draft, removes the two old review states
+ *   (kept, relabelled Retired, only where a page or old revision is in
+ *   one), removes the two "Send to Review" transitions, lets Publish start
+ *   from Draft and Ready to publish, and sets which
  *   transitions send an email (on the email templates, where Workbench
  *   Email 3 reads it). The content types the workflow covers are
  *   left as they are. Content already in a retired state stays there and can
@@ -63,6 +64,26 @@ foreach ($data['workflow']['states'] as $id => $state) {
 }
 $removed_transitions = array_keys(array_diff_key($config['transitions'], $data['workflow']['transitions']));
 $config['transitions'] = $data['workflow']['transitions'];
+// The old review states: gone where nothing uses them, kept (as Retired)
+// where a page is or was in one, so those pages and revisions still work.
+$removed_states = [];
+foreach ($data['workflow']['retired_states'] ?? [] as $id => $state) {
+  if (!isset($config['states'][$id])) {
+    continue;
+  }
+  if ($plugin->workflowStateHasData($workflow, $plugin->getState($id))) {
+    $config['states'][$id] = $state;
+    foreach ($data['workflow']['retired_states_from'] as $transition_id) {
+      $config['transitions'][$transition_id]['from'][] = $id;
+      sort($config['transitions'][$transition_id]['from']);
+    }
+    echo "  workflow state kept, pages or old revisions use it: {$state['label']} ($id)\n";
+  }
+  else {
+    $removed_states[$id] = $config['states'][$id]['label'];
+    unset($config['states'][$id]);
+  }
+}
 foreach ($config['transitions'] as $id => $transition) {
   if (!isset($config['states'][$transition['to']]) || array_diff($transition['from'], array_keys($config['states']))) {
     echo "Stopped: transition $id uses a state this site's workflow does not have.\n";
@@ -156,6 +177,9 @@ if ($config != $before || $legacy || $template_changes) {
   $changed = TRUE;
   foreach (array_diff_key($config['states'], $before['states']) as $id => $state) {
     echo "  workflow state added: {$state['label']} ($id)\n";
+  }
+  foreach ($removed_states as $id => $label) {
+    echo "  workflow state removed, no page uses it: $label ($id)\n";
   }
   foreach ($config['states'] as $id => $state) {
     if (isset($before['states'][$id]) && $before['states'][$id]['label'] !== $state['label']) {
@@ -268,11 +292,20 @@ if ($email_module && $recipient_role) {
 $view_config = \Drupal::configFactory()->getEditable('views.view.content_moderation_dashboard_in_review');
 $filter_key = 'display.block_1.display_options.filters.moderation_state.value';
 $filter = $view_config->get($filter_key);
-if (!$view_config->isNew() && is_array($filter) && !isset($filter['editorial-ready_to_publish'])) {
-  $changed = TRUE;
-  echo "  moderation dashboard: \"In review\" list now also shows Ready to publish\n";
-  if (!$dry) {
-    $view_config->set($filter_key, ['editorial-ready_to_publish' => 'editorial-ready_to_publish'] + $filter)->save();
+if (!$view_config->isNew() && is_array($filter)) {
+  $new_filter = ['editorial-ready_to_publish' => 'editorial-ready_to_publish'] + $filter;
+  // An old review state the workflow no longer has leaves the list too.
+  foreach (array_keys($data['workflow']['retired_states'] ?? []) as $id) {
+    if (!isset($config['states'][$id])) {
+      unset($new_filter["editorial-$id"]);
+    }
+  }
+  if ($new_filter != $filter) {
+    $changed = TRUE;
+    echo "  moderation dashboard: \"In review\" list shows " . implode(', ', array_map(fn($key) => substr($key, 10), array_keys($new_filter))) . "\n";
+    if (!$dry) {
+      $view_config->set($filter_key, $new_filter)->save();
+    }
   }
 }
 
