@@ -41,6 +41,16 @@
   {% endif %}
   <div class="meck-hero-search__inner">
     <div class="meck-hero-search__main">
+      {% if breadcrumb and breadcrumb.home_url %}
+        {# 1.12.0: department home hero breadcrumb, as on the inner pages'
+           title band: home icon + County, then this department. #}
+        <nav class="usa-breadcrumb meck-breadcrumb meck-hero-search__breadcrumb" aria-label="{{ 'Breadcrumb'|t }}">
+          <ol class="usa-breadcrumb__list">
+            <li class="usa-breadcrumb__list-item"><a href="{{ breadcrumb.home_url }}" class="usa-breadcrumb__link"><span>{{ breadcrumb.home_text }}</span></a></li>
+            <li class="usa-breadcrumb__list-item usa-current" aria-current="page"><span>{{ breadcrumb.current }}</span></li>
+          </ol>
+        </nav>
+      {% endif %}
       <{{ heading_level }} id="{{ id }}-h" class="meck-hero-search__heading">{{ heading }}</{{ heading_level }}>
       {% if intro %}
         <p class="meck-hero-search__intro">{{ intro }}</p>
