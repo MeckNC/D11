@@ -23,6 +23,10 @@ final class MapRenderer {
    *   Map values (normalized again here).
    * @param string $seed
    *   A string unique to where the map lives, for a stable HTML ID.
+   *
+   * 1.2.2: $data['keyless'] = TRUE builds the keyless embed even when an
+   * API key is set (Meck property maps; the key is limited to certain
+   * websites, so keyed maps fail on hosts it does not list).
    */
   public static function build(array $data, string $seed): array {
     $map = MapData::normalize($data);
@@ -44,7 +48,7 @@ final class MapRenderer {
       '#props' => [
         'id' => $id,
         'title' => $title,
-        'src' => self::embedUrl($map, $parsed, self::apiKey(), $langcode),
+        'src' => self::embedUrl($map, $parsed, empty($data['keyless']) ? self::apiKey() : '', $langcode),
         'location' => $location,
         'open_url' => self::searchUrl($link_query),
         'directions_url' => $map['directions'] && $link_query !== '' ? self::directionsUrl($link_query) : '',
