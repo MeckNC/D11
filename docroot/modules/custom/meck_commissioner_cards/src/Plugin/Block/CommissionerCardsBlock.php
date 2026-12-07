@@ -138,7 +138,14 @@ final class CommissionerCardsBlock extends BlockBase {
       '#tag' => 'p',
       '#value' => $this->t('Up to @max cards. Each card needs a name and a bio page; the whole card links to the bio. The party color is used on the top bar, underline, icon and button of each card, and the party name is written out; pick "No party shown" for nonpartisan seats. Clear every field of a card to remove it.', ['@max' => CommissionerData::MAX_CARDS]),
     ];
-    $form['cards'] = ['#type' => 'container', '#tree' => TRUE];
+    // 1.4.0 (Mike, Dec. 7, 2026): drag handles and Move up / Move down
+    // buttons (js/reorder.js) set the Position selects.
+    $form['cards'] = [
+      '#type' => 'container',
+      '#tree' => TRUE,
+      '#attributes' => ['data-meck-cc-order' => ''],
+      '#attached' => ['library' => ['meck_commissioner_cards/reorder']],
+    ];
     $rows = $d['cards'];
     // Room for two more than are saved, up to the limit.
     $show = min(CommissionerData::MAX_CARDS, max(count($rows) + 2, 9));
@@ -218,7 +225,7 @@ final class CommissionerCardsBlock extends BlockBase {
         '#title' => $this->t('Position'),
         '#options' => array_combine(range(1, $show), range(1, $show)),
         '#default_value' => $n,
-        '#description' => $this->t('Cards show in this order (left to right, then down).'),
+        '#description' => $this->t('Cards show in this order (left to right, then down). The Move up and Move down buttons and the drag handle set this for you.'),
       ];
       unset($c);
     }

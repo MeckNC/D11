@@ -2,6 +2,15 @@
 
 
 
+
+## 1.4.0 – Dec. 7, 2026
+
+- Reorder cards (Mike, Dec. 7): in the block form each card has a drag handle and Move up /
+  Move down buttons. Moving a card renumbers every card's Position select, so the order shown is
+  the order saved; the Position selects still work without JavaScript. Moves are announced to
+  screen readers and focus stays on the button used (or moves to the other one at the top or
+  bottom).
+
 ## 1.3.0 – Dec. 7, 2026
 
 - Component title area (Mike, Dec. 7): the shared "Title and intro" group (title, heading level,
