@@ -52,6 +52,10 @@ class PropertyMapBlock extends PropertyBlockBase {
       // Get directions, like every other county map.
       'directions' => TRUE,
       'click_to_load' => FALSE,
+      // 1.4.2 (Mike, Dec. 7, 2026): the keyless Google embed, like the
+      // landmark maps' pasted embed code. The API key is limited to certain
+      // websites and Google refused it on Stage.
+      'keyless' => TRUE,
     ], 'meck-property-map-' . $node->id());
     if (!isset($map['#component'])) {
       return ['#cache' => $cache];

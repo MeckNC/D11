@@ -1,5 +1,10 @@
 # Changelog
 
+
+## 1.2.2 – Dec. 7, 2026
+
+- `MapRenderer::build()` takes `keyless` to use the keyless embed even when an API key is set.
+
 ## 1.2.1 – Nov. 26, 2026
 
 - The "Load interactive map" button is a Meck Button (Solid Orange).
