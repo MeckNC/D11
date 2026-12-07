@@ -31,6 +31,14 @@ responsive_table_builder.table:
     header_style_target:
       type: string
       label: 'Header cells that get the style (both, col or row)'
+    cell_format:
+      type: string
+      label: 'Text format of cells that do not name their own (compact storage, 1.7.1)'
+      requiredKey: false
+    rows_z:
+      type: string
+      label: 'Rows of a large table, compressed (deflated JSON, base64; compact storage, 1.7.1)'
+      requiredKey: false
     rows:
       type: sequence
       label: 'Rows'

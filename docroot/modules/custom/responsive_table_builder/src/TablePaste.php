@@ -5,7 +5,15 @@ declare(strict_types=1);
 namespace Drupal\responsive_table_builder;
 
 /**
- * Parses cells pasted from a spreadsheet into plain text.
+ * Parses cells pasted from a spreadsheet, or a pasted HTML table.
+ *
+ * 1.7.1 (Mike, Dec. 7, 2026): one parser for "Or paste cells" and file
+ * import (the browser reads a chosen file into the same box). A pasted
+ * <table> (paste.js puts the clipboard's HTML table in the box when its cells
+ * hold links, bold, italics, line breaks or lists) is read cell by cell, and
+ * any cell holding HTML keeps it, filtered to a safe set of inline and list
+ * tags (Xss::filter: no script, no on* attributes, no javascript: links).
+ * Cells without HTML are cleaned to plain text exactly as before.
  *
  * Excel, Google Sheets and LibreOffice put tab-separated text on the
  * clipboard (a cell that contains a tab, a line break or starts with a quote
@@ -74,6 +82,12 @@ final class TablePaste {
    */
   public static function parse(string $raw): array {
     $raw = static::toUtf8($raw);
+    if (preg_match('#<table\b#i', $raw)) {
+      $html = static::parseHtmlTable($raw);
+      if ($html !== NULL) {
+        return ['rows' => static::trimGrid($html), 'delimiter' => 'html'];
+      }
+    }
     // CRLF and old Mac CR line endings.
     $raw = str_replace(["\r\n", "\r"], "\n", $raw);
     // A UTF-8 byte order mark at the start.
@@ -82,12 +96,113 @@ final class TablePaste {
     $rows = [];
     foreach (static::records($raw, $delimiter) as $record) {
       $cells = str_getcsv($record, $delimiter, '"', '');
-      $rows[] = array_map(static fn($cell): string => static::cleanCell((string) $cell), $cells);
+      $rows[] = array_map(static fn($cell): string => static::cell((string) $cell), $cells);
     }
     return [
       'rows' => static::trimGrid($rows),
       'delimiter' => $delimiter === "\t" ? 'tab' : 'comma',
     ];
+  }
+
+  /**
+   * Tags kept in pasted or imported cells (1.7.1).
+   */
+  public const HTML_TAGS = ['a', 'strong', 'b', 'em', 'i', 'u', 'br', 'p', 'ul', 'ol', 'li', 'sub', 'sup', 'code', 'abbr', 'span'];
+
+  /**
+   * One cell: filtered HTML when it holds tags, otherwise clean plain text.
+   */
+  public static function cell(string $raw): string {
+    if (preg_match('#</?[a-z][a-z0-9]*(\s[^<>]*)?/?>#i', $raw)) {
+      $html = static::cleanHtmlCell($raw);
+      if ($html !== '' && preg_match('#<(a|strong|b|em|i|u|br|ul|ol|li|sub|sup|code|abbr)\b#i', $html)) {
+        return $html;
+      }
+    }
+    return static::cleanCell($raw);
+  }
+
+  /**
+   * Filters a cell's HTML to HTML_TAGS (no scripts, handlers or styles).
+   */
+  public static function cleanHtmlCell(string $html): string {
+    $html = static::toUtf8($html);
+    $html = preg_replace('#<(style|script|xml|head|title|template|noscript)\b[^>]*>.*?</\1\s*>#is', '', $html) ?? $html;
+    $html = preg_replace('#<!--.*?-->|<!\[CDATA\[.*?\]\]>#s', '', $html) ?? $html;
+    // Spreadsheet styling never carries meaning here.
+    $html = preg_replace('#\s(style|class|id|width|height|align|valign|bgcolor|lang|dir)\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)#i', '', $html) ?? $html;
+    $html = \Drupal\Component\Utility\Xss::filter($html, static::HTML_TAGS);
+    $html = static::safeLinks($html);
+    // Empty spans left by spreadsheet styling.
+    $html = preg_replace('#<span>(.*?)</span>#s', '$1', $html) ?? $html;
+    $html = strtr($html, static::MOJIBAKE);
+    $html = preg_replace(static::INVISIBLE, '', $html) ?? $html;
+    $html = str_replace("\u{00A0}", ' ', $html);
+    // Line breaks in the source are not breaks on the page.
+    $html = preg_replace('/[\r\n\t]+/', ' ', $html) ?? $html;
+    $html = preg_replace('/ {2,}/', ' ', $html) ?? $html;
+    return trim($html);
+  }
+
+  /**
+   * Keeps links that go to web, mail or phone addresses or this site.
+   *
+   * A link to anything else (javascript:, data:, a stripped protocol) loses
+   * its tag and keeps its text; links keep only href and title.
+   */
+  public static function safeLinks(string $html): string {
+    if (!str_contains($html, '<a')) {
+      return $html;
+    }
+    return preg_replace_callback('#<a\b([^>]*)>(.*?)</a>#is', static function (array $m): string {
+      $attributes = $m[1];
+      $href = preg_match('#\shref\s*=\s*"([^"]*)"#i', $attributes, $h) ? html_entity_decode($h[1], ENT_QUOTES | ENT_HTML5, 'UTF-8') : '';
+      if (!preg_match('#^(https?://|mailto:|tel:|/(?!/)|\#|\?)#i', trim($href))) {
+        return $m[2];
+      }
+      $title = preg_match('#\stitle\s*=\s*"([^"]*)"#i', $attributes, $t) ? ' title="' . $t[1] . '"' : '';
+      return '<a href="' . htmlspecialchars(trim($href), ENT_QUOTES, 'UTF-8') . '"' . $title . '>' . $m[2] . '</a>';
+    }, $html) ?? $html;
+  }
+
+  /**
+   * Rows of cells from the first <table> in pasted HTML, or NULL.
+   *
+   * @return list<list<string>>|null
+   *   Cells (filtered HTML or plain text), or NULL when there is no table.
+   */
+  public static function parseHtmlTable(string $html): ?array {
+    if (!class_exists(\DOMDocument::class)) {
+      return NULL;
+    }
+    $dom = new \DOMDocument();
+    $previous = libxml_use_internal_errors(TRUE);
+    $dom->loadHTML('<?xml encoding="utf-8"?><html><body>' . $html . '</body></html>', LIBXML_NONET);
+    libxml_clear_errors();
+    libxml_use_internal_errors($previous);
+    $table = $dom->getElementsByTagName('table')->item(0);
+    if (!$table) {
+      return NULL;
+    }
+    $rows = [];
+    $xpath = new \DOMXPath($dom);
+    // Rows of this table only (not of a table nested in a cell).
+    foreach ($xpath->query('./thead/tr|./tbody/tr|./tfoot/tr|./tr', $table) as $tr) {
+      $row = [];
+      foreach ($xpath->query('./td|./th', $tr) as $cell) {
+        $inner = '';
+        foreach ($cell->childNodes as $child) {
+          $inner .= $dom->saveHTML($child);
+        }
+        $row[] = static::cell($inner);
+        $span = (int) $cell->getAttribute('colspan');
+        for ($i = 1; $i < min($span, 50); $i++) {
+          $row[] = '';
+        }
+      }
+      $rows[] = $row;
+    }
+    return $rows ?: NULL;
   }
 
   /**

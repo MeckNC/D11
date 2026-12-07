@@ -72,7 +72,7 @@ class ResponsiveTableBlock extends BlockBase {
     ]);
     $form['table'] = [
       '#type' => 'responsive_table_builder',
-      '#default_value' => !empty($this->configuration['table']['rows']) ? $this->configuration['table'] : TableData::defaults(),
+      '#default_value' => !empty($this->configuration['table']['rows']) || !empty($this->configuration['table']['rows_z']) ? TableData::normalize($this->configuration['table']) : TableData::defaults(),
       '#require_content' => TRUE,
     ];
     $form['width'] = BlockWidth::element($this->configuration['width'] ?? 'full');
@@ -93,7 +93,8 @@ class ResponsiveTableBlock extends BlockBase {
       }
       $this->configuration['label_display'] = '0';
     }
-    $this->configuration['table'] = TableData::normalize($form_state->getValue('table'));
+    // 1.7.1: stored compact (see TableData::compact()); readers normalize.
+    $this->configuration['table'] = TableData::compact(TableData::normalize($form_state->getValue('table')));
     $this->configuration['width'] = BlockWidth::normalize($form_state->getValue('width'));
   }
 
