@@ -154,6 +154,31 @@ function meck_uswds_preprocess_mbb_page(array &$variables): void {
 }
 
 /**
+ * A published page titled like a breadcrumb segment: [Url, title] or NULLs.
+ */
+function _meck_uswds_breadcrumb_page_by_title(string $text, CacheableMetadata $cache): array {
+  $cache->addCacheTags(['node_list']);
+  $text = trim($text);
+  if ($text === '' || !\Drupal::entityTypeManager()->hasDefinition('node')) {
+    return [NULL, NULL];
+  }
+  $ids = \Drupal::entityQuery('node')
+    ->accessCheck(TRUE)
+    ->condition('status', 1)
+    ->condition('title', $text)
+    ->sort('nid')
+    ->range(0, 5)
+    ->execute();
+  foreach (\Drupal::entityTypeManager()->getStorage('node')->loadMultiple($ids) as $node) {
+    if (mb_strtolower(trim((string) $node->label())) === mb_strtolower($text)) {
+      $cache->addCacheableDependency($node);
+      return [$node->toUrl(), (string) $node->label()];
+    }
+  }
+  return [NULL, NULL];
+}
+
+/**
  * The breadcrumb links from the URL path (1.0.94, Mike, Dec. 6, 2026).
  *
  * The first crumb is the site home, named by the department abbreviation
@@ -201,7 +226,18 @@ function _meck_uswds_breadcrumb_trail(): array {
     catch (\Throwable) {
       $url = NULL;
     }
-    $links[] = $url ? \Drupal\Core\Link::fromTextAndUrl($text, $url) : \Drupal\Core\Link::fromTextAndUrl($text, \Drupal\Core\Url::fromRoute('<none>'));
+    // 1.0.101 (Mike, Dec. 7, 2026): a parent address with no page of its own
+    // (/parks, /historic-properties) looked like a dead link. Link it to the
+    // site's published page with the same title ("Parks" is at
+    // /Places-to-Visit/Parks); with none, leave the crumb out.
+    if (!$url) {
+      [$url, $title] = _meck_uswds_breadcrumb_page_by_title($text, $cache);
+      if (!$url) {
+        continue;
+      }
+      $text = $title;
+    }
+    $links[] = \Drupal\Core\Link::fromTextAndUrl($text, $url);
   }
   $build = ['#theme' => 'breadcrumb', '#links' => $links];
   $cache->applyTo($build);
