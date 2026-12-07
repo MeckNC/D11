@@ -6,3 +6,15 @@ cards:
   dependencies:
     - meck_buttons/buttons
     - meck_fontawesome/webfont
+
+reorder:
+  version: 1.4.0
+  js:
+    js/reorder.js: {}
+  css:
+    component:
+      css/reorder.css: {}
+  dependencies:
+    - core/drupal
+    - core/drupal.announce
+    - core/once
