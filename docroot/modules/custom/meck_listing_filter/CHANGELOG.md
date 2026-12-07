@@ -18,6 +18,8 @@ Grid listings (Park Search, Historic Landmark Search); wide listings are unchang
   (`images/park-placeholder-*.webp`, 400/800/1200 wide; Mike, Dec. 7).
 - Services use grid cards too (grid and list views, Show 20/50/100). Until services carry the
   shared category keys, Category lists their Service types (meck_services_cards 1.4.2).
+- The services listing shows county services only: a service with no county department (outside
+  organizations in a resource directory) is left out.
 
 ## 1.3.3 – Dec. 3, 2026
 
