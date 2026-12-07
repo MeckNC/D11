@@ -48,4 +48,47 @@
       });
     },
   };
+
+  // 1.0.98 (#524): an icon (i or span with no role) carrying aria-label, such
+  // as the Recite Me icon, gives its name to the link or button around it and
+  // is hidden from assistive tech.
+  const iconName = (icon) => {
+    const label = (icon.getAttribute('aria-label') || '').trim();
+    const control = icon.closest('a, button, [role="button"], [role="link"]');
+    if (control && label && !control.getAttribute('aria-label') && control.textContent.trim() === '') {
+      control.setAttribute('aria-label', label);
+    }
+    else if (!control && label) {
+      const sr = document.createElement('span');
+      sr.className = 'usa-sr-only';
+      sr.textContent = label;
+      icon.after(sr);
+    }
+    icon.removeAttribute('aria-label');
+    icon.setAttribute('aria-hidden', 'true');
+  };
+
+  Drupal.behaviors.meckIconNames = {
+    attach(context) {
+      const selector = 'i[aria-label]:not([role]), span[aria-label]:not([role])';
+      once('meck-icon-name', selector, context).forEach(iconName);
+      // Header scripts (Recite Me) add their icon after the page loads.
+      once('meck-icon-name-watch', 'body', context).forEach((body) => {
+        if (!window.MutationObserver) {
+          return;
+        }
+        new MutationObserver((records) => {
+          records.forEach((record) => record.addedNodes.forEach((node) => {
+            if (node.nodeType !== 1) {
+              return;
+            }
+            if (node.matches(selector)) {
+              iconName(node);
+            }
+            node.querySelectorAll(selector).forEach(iconName);
+          }));
+        }).observe(body, { childList: true, subtree: true });
+      });
+    },
+  };
 })(Drupal, window.once);

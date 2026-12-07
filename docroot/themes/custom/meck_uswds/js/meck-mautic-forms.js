@@ -21,8 +21,11 @@
         label.removeAttribute('for');
         row.setAttribute('role', 'group');
         row.setAttribute('aria-labelledby', label.id);
+        // 1.0.98 (#523): aria-required isn't allowed on role=group; the
+        // label's star and the "* Required field" note say it instead.
+        row.removeAttribute('aria-required');
         if (required) {
-          row.setAttribute('aria-required', 'true');
+          row.setAttribute('data-meck-required', 'true');
         }
         return;
       }
@@ -33,7 +36,7 @@
         });
       }
     });
-    if (form.querySelector('[aria-required="true"]') && !form.querySelector('.meck-form-required-note')) {
+    if (form.querySelector('[aria-required="true"], [data-meck-required]') && !form.querySelector('.meck-form-required-note')) {
       const note = document.createElement('p');
       note.className = 'meck-form-required-note';
       note.textContent = Drupal.t('* Required field');
