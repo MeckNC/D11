@@ -3,134 +3,237 @@ langcode: en
 status: true
 dependencies:
   config:
+    - core.entity_view_display.node.global.default
     - core.entity_view_display.node.page.default
     - core.entity_view_display.node.service.full
     - filter.format.filtered_html
     - filter.format.simple
+    - media.type.acquia_dam_archive_asset
+    - media.type.acquia_dam_audio_asset
+    - media.type.acquia_dam_document
+    - media.type.acquia_dam_generic_asset
+    - media.type.acquia_dam_image
+    - media.type.acquia_dam_pdf_asset
+    - media.type.acquia_dam_spinset_asset
+    - media.type.acquia_dam_video_asset
+    - media.type.document
+    - media.type.image
     - node.type.facility
     - node.type.news
     - node.type.page
     - node.type.service
     - taxonomy.vocabulary.age_group
+    - taxonomy.vocabulary.categories
     - taxonomy.vocabulary.department
     - taxonomy.vocabulary.events_category
+    - taxonomy.vocabulary.facility_category
+    - taxonomy.vocabulary.news_category
     - taxonomy.vocabulary.person_group
     - taxonomy.vocabulary.program_type
+    - taxonomy.vocabulary.service_type
+    - taxonomy.vocabulary.tags
     - taxonomy.vocabulary.user_type
     - workflows.workflow.editorial
   module:
+    - acquia_dam
     - content_moderation
+    - content_translation
     - contextual
     - editoria11y
     - entity_clone
+    - feeds
     - file
     - filter
+    - honeypot
     - jsonrpc
     - layout_builder
     - media
-    - moderation_dashboard
-    - moderation_sidebar
     - node
-    - path
-    - redirect
     - responsive_preview
     - scheduler
-    - search_api_exclude_entity
     - section_library
-    - simple_sitemap
+    - smart_date_recur
     - system
     - taxonomy
     - toolbar
 id: content_admin
-label: 'Content Admin'
+label: 'Communication Specialist'
 weight: -7
 is_admin: null
 permissions:
-  - 'access administration pages'
+  - 'access content'
   - 'access content overview'
   - 'access contextual links'
+  - 'access feed overview'
   - 'access files overview'
+  - 'access media overview'
   - 'access responsive preview'
+  - 'access taxonomy overview'
   - 'access toolbar'
-  - 'add section library templates'
-  - 'administer nodes'
-  - 'administer redirects'
-  - 'administer sitemap settings'
-  - 'clone content_moderation_state entity'
+  - 'authorize with acquia dam'
+  - 'bypass honeypot protection'
+  - 'cancel smart date recur instances'
   - 'clone node entity'
-  - 'configure all page node layout overrides'
-  - 'configure all service node layout overrides'
+  - 'configure editable global node layout overrides'
   - 'configure editable page node layout overrides'
   - 'configure editable service node layout overrides'
+  - 'create acquia_dam_archive_asset media'
+  - 'create acquia_dam_audio_asset media'
+  - 'create acquia_dam_document media'
+  - 'create acquia_dam_generic_asset media'
+  - 'create acquia_dam_image media'
+  - 'create acquia_dam_pdf_asset media'
+  - 'create acquia_dam_spinset_asset media'
+  - 'create acquia_dam_video_asset media'
+  - 'create and edit custom blocks'
+  - 'create content translations'
+  - 'create document media'
   - 'create event content'
+  - 'create image media'
   - 'create media'
   - 'create news content'
-  - 'create page content'
-  - 'create service content'
-  - 'create terms in age_group'
-  - 'create terms in department'
-  - 'create terms in events_category'
-  - 'create terms in person_group'
-  - 'create terms in program_type'
-  - 'create terms in user_type'
-  - 'create url aliases'
-  - 'delete any event content'
-  - 'delete any news content'
+  - 'delete all revisions'
+  - 'delete any acquia_dam_archive_asset media'
+  - 'delete any acquia_dam_archive_asset media revisions'
+  - 'delete any acquia_dam_audio_asset media'
+  - 'delete any acquia_dam_audio_asset media revisions'
+  - 'delete any acquia_dam_document media'
+  - 'delete any acquia_dam_document media revisions'
+  - 'delete any acquia_dam_generic_asset media'
+  - 'delete any acquia_dam_generic_asset media revisions'
+  - 'delete any acquia_dam_image media'
+  - 'delete any acquia_dam_image media revisions'
+  - 'delete any acquia_dam_pdf_asset media'
+  - 'delete any acquia_dam_pdf_asset media revisions'
+  - 'delete any acquia_dam_spinset_asset media'
+  - 'delete any acquia_dam_spinset_asset media revisions'
+  - 'delete any acquia_dam_video_asset media'
+  - 'delete any acquia_dam_video_asset media revisions'
+  - 'delete any document media'
+  - 'delete any document media revisions'
+  - 'delete any image media'
+  - 'delete any image media revisions'
+  - 'delete content translations'
   - 'delete media'
-  - 'delete own event content'
+  - 'delete own acquia_dam_archive_asset media'
+  - 'delete own acquia_dam_audio_asset media'
+  - 'delete own acquia_dam_document media'
+  - 'delete own acquia_dam_generic_asset media'
+  - 'delete own acquia_dam_image media'
+  - 'delete own acquia_dam_pdf_asset media'
+  - 'delete own acquia_dam_spinset_asset media'
+  - 'delete own acquia_dam_video_asset media'
+  - 'delete own document media'
   - 'delete own files'
-  - 'delete own news content'
-  - 'delete own page content'
-  - 'delete own service content'
-  - 'delete section library templates'
+  - 'delete own image media'
+  - 'edit any acquia_dam_archive_asset media'
+  - 'edit any acquia_dam_audio_asset media'
+  - 'edit any acquia_dam_document media'
+  - 'edit any acquia_dam_generic_asset media'
+  - 'edit any acquia_dam_image media'
+  - 'edit any acquia_dam_pdf_asset media'
+  - 'edit any acquia_dam_spinset_asset media'
+  - 'edit any acquia_dam_video_asset media'
+  - 'edit any document media'
   - 'edit any event content'
+  - 'edit any facility content'
+  - 'edit any image media'
   - 'edit any news content'
   - 'edit any page content'
   - 'edit any service content'
+  - 'edit own acquia_dam_archive_asset media'
+  - 'edit own acquia_dam_audio_asset media'
+  - 'edit own acquia_dam_document media'
+  - 'edit own acquia_dam_generic_asset media'
+  - 'edit own acquia_dam_image media'
+  - 'edit own acquia_dam_pdf_asset media'
+  - 'edit own acquia_dam_spinset_asset media'
+  - 'edit own acquia_dam_video_asset media'
+  - 'edit own document media'
   - 'edit own event content'
   - 'edit own facility content'
+  - 'edit own image media'
   - 'edit own news content'
   - 'edit own page content'
   - 'edit own person content'
   - 'edit own service content'
-  - 'edit search api exclude entity'
-  - 'edit section library templates'
   - 'import template from section library'
+  - 'make smart dates recur'
   - 'mark as hidden in editoria11y'
   - 'rebuild node access permissions'
+  - 'reschedule smart date recur instances'
   - 'revert all revisions'
-  - 'revert facility revisions'
-  - 'revert news revisions'
-  - 'revert page revisions'
-  - 'revert service revisions'
+  - 'revert any acquia_dam_archive_asset media revisions'
+  - 'revert any acquia_dam_audio_asset media revisions'
+  - 'revert any acquia_dam_document media revisions'
+  - 'revert any acquia_dam_generic_asset media revisions'
+  - 'revert any acquia_dam_image media revisions'
+  - 'revert any acquia_dam_pdf_asset media revisions'
+  - 'revert any acquia_dam_spinset_asset media revisions'
+  - 'revert any acquia_dam_video_asset media revisions'
+  - 'revert any document media revisions'
+  - 'revert any image media revisions'
+  - 'schedule publishing of media'
   - 'schedule publishing of nodes'
-  - 'take_ownership_on_clone content_moderation_state entity'
-  - 'take_ownership_on_clone file entity'
-  - 'take_ownership_on_clone media entity'
+  - 'schedule publishing of taxonomy_term'
   - 'take_ownership_on_clone node entity'
+  - 'translate any entity'
+  - 'translate categories taxonomy_term'
+  - 'translate document media'
+  - 'translate editable entities'
+  - 'translate facility_category taxonomy_term'
+  - 'translate image media'
+  - 'translate news_category taxonomy_term'
+  - 'translate service_type taxonomy_term'
+  - 'translate tags taxonomy_term'
+  - 'update any media'
+  - 'update content translations'
   - 'update media'
   - 'use editorial transition archive'
-  - 'use editorial transition archived_published'
   - 'use editorial transition create_new_draft'
   - 'use editorial transition publish'
-  - 'use editorial transition review'
+  - 'use editorial transition send_back'
+  - 'use editorial transition submit_for_publishing'
   - 'use jsonrpc services'
-  - 'use moderation dashboard'
-  - 'use moderation sidebar'
   - 'use text format filtered_html'
   - 'use text format full_html'
   - 'use text format simple'
   - 'view all media revisions'
   - 'view all revisions'
-  - 'view any moderation dashboard'
+  - 'view any acquia_dam_archive_asset media revisions'
+  - 'view any acquia_dam_audio_asset media revisions'
+  - 'view any acquia_dam_document media revisions'
+  - 'view any acquia_dam_generic_asset media revisions'
+  - 'view any acquia_dam_image media revisions'
+  - 'view any acquia_dam_pdf_asset media revisions'
+  - 'view any acquia_dam_spinset_asset media revisions'
+  - 'view any acquia_dam_video_asset media revisions'
+  - 'view any document media revisions'
+  - 'view any image media revisions'
   - 'view any unpublished content'
   - 'view editoria11y checker'
+  - 'view facility revisions'
   - 'view latest version'
+  - 'view media'
   - 'view news revisions'
   - 'view own unpublished content'
   - 'view own unpublished media'
   - 'view page revisions'
   - 'view scheduled content'
+  - 'view scheduled media'
+  - 'view scheduled taxonomy_term'
   - 'view section library templates'
   - 'view service revisions'
+  - 'view term revisions in age_group'
+  - 'view term revisions in categories'
+  - 'view term revisions in department'
+  - 'view term revisions in events_category'
+  - 'view term revisions in facility_category'
+  - 'view term revisions in news_category'
+  - 'view term revisions in person_group'
+  - 'view term revisions in program_type'
+  - 'view term revisions in service_type'
+  - 'view term revisions in tags'
+  - 'view term revisions in user_type'
   - 'view the administration theme'
+  - 'view vocabulary labels'

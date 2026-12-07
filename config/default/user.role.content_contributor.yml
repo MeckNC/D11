@@ -3,10 +3,23 @@ langcode: en
 status: true
 dependencies:
   config:
+    - core.entity_view_display.node.page.default
+    - core.entity_view_display.node.service.full
     - filter.format.filtered_html
     - filter.format.simple
+    - media.type.acquia_dam_archive_asset
+    - media.type.acquia_dam_audio_asset
+    - media.type.acquia_dam_document
+    - media.type.acquia_dam_generic_asset
+    - media.type.acquia_dam_image
+    - media.type.acquia_dam_pdf_asset
+    - media.type.acquia_dam_spinset_asset
+    - media.type.acquia_dam_video_asset
+    - media.type.image
     - node.type.facility
     - node.type.news
+    - node.type.page
+    - node.type.service
     - workflows.workflow.editorial
   module:
     - acquia_dam
@@ -14,76 +27,93 @@ dependencies:
     - contextual
     - editoria11y
     - entity_clone
+    - feeds
     - file
     - filter
     - jsonrpc
+    - layout_builder
     - media
-    - moderation_dashboard
-    - moderation_sidebar
     - node
-    - path
     - responsive_preview
-    - scheduler
-    - search_api_exclude_entity
     - section_library
-    - simple_sitemap
     - system
+    - taxonomy
     - toolbar
 id: content_contributor
 label: 'Content Contributor'
 weight: -7
 is_admin: null
 permissions:
-  - 'access administration pages'
+  - 'access content'
   - 'access content overview'
   - 'access contextual links'
+  - 'access feed overview'
   - 'access files overview'
-  - 'access media overview'
   - 'access responsive preview'
+  - 'access taxonomy overview'
   - 'access toolbar'
-  - 'add section library templates'
-  - 'administer nodes'
-  - 'administer sitemap settings'
   - 'authorize with acquia dam'
-  - 'clone content_moderation_state entity'
   - 'clone node entity'
+  - 'configure editable page node layout overrides'
+  - 'configure editable service node layout overrides'
+  - 'create acquia_dam_archive_asset media'
+  - 'create acquia_dam_audio_asset media'
+  - 'create acquia_dam_document media'
+  - 'create acquia_dam_generic_asset media'
+  - 'create acquia_dam_image media'
+  - 'create acquia_dam_pdf_asset media'
+  - 'create acquia_dam_spinset_asset media'
+  - 'create acquia_dam_video_asset media'
+  - 'create and edit custom blocks'
+  - 'create document media'
   - 'create event content'
+  - 'create image media'
   - 'create media'
   - 'create news content'
-  - 'create url aliases'
   - 'delete media'
-  - 'delete own event content'
   - 'delete own files'
-  - 'delete own news content'
   - 'edit any event content'
+  - 'edit any facility content'
   - 'edit any news content'
+  - 'edit any page content'
+  - 'edit any service content'
+  - 'edit own acquia_dam_archive_asset media'
+  - 'edit own acquia_dam_audio_asset media'
+  - 'edit own acquia_dam_document media'
+  - 'edit own acquia_dam_generic_asset media'
+  - 'edit own acquia_dam_image media'
+  - 'edit own acquia_dam_pdf_asset media'
+  - 'edit own acquia_dam_spinset_asset media'
+  - 'edit own acquia_dam_video_asset media'
+  - 'edit own document media'
   - 'edit own event content'
   - 'edit own facility content'
+  - 'edit own image media'
   - 'edit own news content'
-  - 'edit search api exclude entity'
+  - 'edit own page content'
+  - 'edit own service content'
   - 'import template from section library'
   - 'mark as hidden in editoria11y'
   - 'rebuild node access permissions'
-  - 'revert news revisions'
-  - 'schedule publishing of nodes'
-  - 'take_ownership_on_clone content_moderation_state entity'
   - 'take_ownership_on_clone node entity'
   - 'update media'
   - 'use editorial transition create_new_draft'
-  - 'use editorial transition review'
+  - 'use editorial transition send_back'
+  - 'use editorial transition submit_for_publishing'
   - 'use jsonrpc services'
-  - 'use moderation dashboard'
-  - 'use moderation sidebar'
   - 'use text format filtered_html'
   - 'use text format full_html'
   - 'use text format simple'
-  - 'view all media revisions'
+  - 'view all revisions'
   - 'view any unpublished content'
   - 'view editoria11y checker'
+  - 'view facility revisions'
   - 'view latest version'
+  - 'view media'
   - 'view news revisions'
   - 'view own unpublished content'
   - 'view own unpublished media'
-  - 'view scheduled content'
   - 'view section library templates'
+  - 'view service revisions'
   - 'view the administration theme'
+  - 'view vocabulary labels'
