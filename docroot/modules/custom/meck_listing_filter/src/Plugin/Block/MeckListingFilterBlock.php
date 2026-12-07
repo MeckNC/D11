@@ -302,9 +302,13 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
     }
 
     if ($grid) {
+      $placeholder = static::placeholder($source->id());
       foreach ($results as &$item) {
         if (!empty($item['image']['src'])) {
           $item['image']['srcset'] = static::srcset((string) $item['image']['src']);
+        }
+        elseif ($placeholder) {
+          $item['image'] = $placeholder;
         }
       }
       unset($item);
@@ -380,6 +384,28 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
     catch (\Throwable) {
       return '';
     }
+  }
+
+  /**
+   * 1.4.0: the stand-in photo for a listing's cards without one, or NULL.
+   *
+   * Parks: a park illustration (Mike, Dec. 7, 2026). Other listings show
+   * a neutral block of the same size.
+   */
+  public static function placeholder(string $source): ?array {
+    if ($source !== 'parks') {
+      return NULL;
+    }
+    $base = \Drupal::service('extension.list.module')->getPath('meck_listing_filter') . '/images/park-placeholder-';
+    $url = static fn(int $w): string => \Drupal::service('file_url_generator')->generateString($base . $w . '.webp');
+    return [
+      'src' => $url(800),
+      'srcset' => $url(400) . ' 400w, ' . $url(800) . ' 800w, ' . $url(1200) . ' 1200w',
+      'alt' => '',
+      'width' => 1200,
+      'height' => 675,
+      'placeholder' => TRUE,
+    ];
   }
 
   /**

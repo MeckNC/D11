@@ -14,7 +14,8 @@ Grid listings (Park Search, Historic Landmark Search); wide listings are unchang
   listings only). After a change, focus returns to Show and the new count is announced once.
 - Card photos: decorative (`alt=""`, the title names the place), lazy loaded, 16:9 in grid and
   square in list, with a srcset (400/800/1200) for Acquia DAM images; a neutral placeholder of the
-  same size when there is no photo.
+  same size when there is no photo. Parks without a photo show a park illustration instead
+  (`images/park-placeholder-*.webp`, 400/800/1200 wide; Mike, Dec. 7).
 
 ## 1.3.3 – Dec. 3, 2026
 

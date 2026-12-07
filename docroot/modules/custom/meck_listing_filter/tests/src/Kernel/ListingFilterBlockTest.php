@@ -183,6 +183,14 @@ class ListingFilterBlockTest extends KernelTestBase {
     $this->assertStringContainsString('Showing 1 – 20 of 25 things', $html);
     $this->assertStringContainsString('mlf--view-grid', $html);
 
+    // Parks get the park illustration in place of the gray block.
+    $this->assertNull(MeckListingFilterBlock::placeholder('test'));
+    $park = MeckListingFilterBlock::placeholder('parks');
+    $this->assertStringContainsString('images/park-placeholder-800.webp', $park['src']);
+    $this->assertStringContainsString('park-placeholder-1200.webp 1200w', $park['srcset']);
+    $this->assertSame('', $park['alt']);
+    $this->assertFileExists(DRUPAL_ROOT . '/' . $this->container->get('extension.list.module')->getPath('meck_listing_filter') . '/images/park-placeholder-400.webp');
+
     $this->assertSame('', MeckListingFilterBlock::srcset('https://example.com/a.jpg?w=800'));
     $this->assertSame('', MeckListingFilterBlock::srcset('https://mecknc.widen.net/a.jpg?w=831&h=531'));
   }
