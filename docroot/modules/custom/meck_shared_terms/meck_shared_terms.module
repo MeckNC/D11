@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
 use Drupal\meck_shared_terms\SharedTerms;
@@ -54,8 +55,11 @@ function meck_shared_terms_taxonomy_term_access(EntityInterface $term, string $o
 /**
  * Implements hook_form_FORM_ID_alter() for taxonomy_overview_terms.
  */
-function meck_shared_terms_form_taxonomy_overview_terms_alter(array &$form): void {
-  $vocabulary = $form['#taxonomy_vocabulary'] ?? NULL;
+function meck_shared_terms_form_taxonomy_overview_terms_alter(array &$form, FormStateInterface $form_state): void {
+  // 1.2.1: the overview form keeps its vocabulary in the form state (there is
+  // no #taxonomy_vocabulary key), so the County note and the read-only list
+  // never showed.
+  $vocabulary = $form_state->get(['taxonomy', 'vocabulary']) ?? ($form['#taxonomy_vocabulary'] ?? NULL);
   if (!$vocabulary || !in_array($vocabulary->id(), SharedTerms::VOCABULARIES, TRUE) || !meck_shared_terms_follows()) {
     return;
   }
