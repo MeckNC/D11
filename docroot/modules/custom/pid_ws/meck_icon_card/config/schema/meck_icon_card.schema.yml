@@ -9,6 +9,7 @@ block.settings.meck_icon_card:
         heading: { type: label, label: 'Heading (optional)' }
         heading_level: { type: string, label: 'Heading level (1-6)' }
         intro: { type: text, label: 'Intro line' }
+        show_all: { type: boolean, label: 'Show the "view all" link' }
         all_text: { type: label, label: '"All services" link text' }
         all_link: { type: string, label: '"All services" link' }
         columns: { type: string, label: 'Columns: auto or 1-6' }

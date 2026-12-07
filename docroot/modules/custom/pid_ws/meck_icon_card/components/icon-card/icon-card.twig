@@ -23,7 +23,7 @@
         {% endif %}
       </div>
       {% if all %}
-        <a class="mic__all" href="{{ all.href }}"{% for k, v in all.attributes %} {{ k }}="{{ v }}"{% endfor %}>{{ all.text }}{% if all.suffix %}<span class="visually-hidden"> {{ all.suffix }}</span>{% endif %}<svg class="mic__all-arrow" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="mic__all" href="{{ all.href }}"{% for k, v in all.attributes %} {{ k }}="{{ v }}"{% endfor %}>{{ all.text }}{% if all.suffix %}<span class="visually-hidden"> {{ all.suffix }}</span>{% endif %}<span class="mic__all-arrow" aria-hidden="true"></span></a>
       {% endif %}
     </div>
   {% endif %}

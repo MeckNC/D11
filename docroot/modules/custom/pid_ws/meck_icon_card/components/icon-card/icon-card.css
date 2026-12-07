@@ -86,20 +86,53 @@
   line-height: 1.45;
 }
 .meck-icon-card .mic__all {
+  /* 1.3.0 (Mike, Dec. 7, 2026): looks like the "Read more news" link on the
+     News and Events tabs (meck_tabs): teal, 22px Lato, no underline until
+     hover, long arrow. */
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 0 14px;
   color: var(--mic-link, #00768a);
-  font-size: 1.25rem;
-  line-height: 1.5;
+  font-size: 1.375rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.meck-icon-card .mic__all:visited {
+  color: var(--mic-link, #00768a);
+}
+.meck-icon-card .mic__all:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.meck-icon-card .mic__all:hover {
-  text-decoration-thickness: 2px;
+.meck-icon-card .mic__all:focus,
+.meck-icon-card .mic__all:focus-visible {
+  outline: 3px solid var(--mic-link, #00768a);
+  outline-offset: 3px;
 }
-.mic__all-arrow {
-  flex: none;
+.meck-icon-card .mic__all:focus:not(:focus-visible) {
+  outline: none;
+}
+/* Arrow (decorative), drawn in the link color, same shape as meck_tabs. */
+.meck-icon-card .mic__all-arrow {
+  flex: 0 0 auto;
+  width: 1.1em;
+  height: 1em;
+  background-color: currentcolor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 16'%3E%3Cpath fill='black' d='M10.3 1.3 11.7 0 18 8l-6.3 8-1.4-1.3L14.9 9H0V7h14.9z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 16'%3E%3Cpath fill='black' d='M10.3 1.3 11.7 0 18 8l-6.3 8-1.4-1.3L14.9 9H0V7h14.9z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media (forced-colors: active) {
+  .meck-icon-card .mic__all-arrow {
+    background-color: LinkText;
+  }
+}
+@media (max-width: 30em) {
+  .meck-icon-card .mic__all {
+    white-space: normal;
+  }
 }
 
 /* Grid. */

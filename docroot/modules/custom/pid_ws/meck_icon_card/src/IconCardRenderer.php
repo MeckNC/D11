@@ -100,7 +100,7 @@ final class IconCardRenderer {
       }
     }
     $all = NULL;
-    if ($data['all_text'] !== '' && $data['all_link'] !== '') {
+    if (!empty($data['show_all']) && $data['all_text'] !== '' && $data['all_link'] !== '') {
       $link = static::link($data['all_link']);
       if ($link) {
         $all = ['text' => $data['all_text']] + $link;

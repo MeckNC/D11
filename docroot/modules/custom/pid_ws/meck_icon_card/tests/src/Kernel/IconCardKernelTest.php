@@ -7,6 +7,7 @@ namespace Drupal\Tests\meck_icon_card\Kernel;
 use Drupal\Core\Form\FormState;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\meck_icon_card\IconCardColors;
+use Drupal\meck_icon_card\IconCardData;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
@@ -113,7 +114,7 @@ class IconCardKernelTest extends KernelTestBase {
     $this->assertMatchesRegularExpression('#<section class="meck-icon-card mic--cols-auto" id="([^"]+)" aria-labelledby="\1-h"#', $html);
     $this->assertMatchesRegularExpression('#<h2 id="[^"]+-h" class="mic__heading">Popular Services</h2>#', $html);
     $this->assertStringContainsString('<p class="mic__intro">The tasks residents reach for most.</p>', $html);
-    $this->assertMatchesRegularExpression('#<a class="mic__all" href="https://www.mecknc.gov/Departments" target="_blank" rel="noopener">All services and departments<span class="visually-hidden"> \(opens in a new tab\)</span>#', $html);
+    $this->assertMatchesRegularExpression('#<a class="mic__all" href="https://www.mecknc.gov/Departments" target="_blank" rel="noopener">All services and departments<span class="visually-hidden"> \(opens in a new tab\)</span><span class="mic__all-arrow" aria-hidden="true"></span></a>#', $html);
     $this->assertSame(2, substr_count($html, '<li class="mic__card"'));
     $this->assertSame(2, substr_count($html, '<h3 class="mic__title">'));
     $this->assertMatchesRegularExpression('#<h3 class="mic__title"><a class="mic__link" href="https://tax.mecknc.gov/services/pay" target="_blank" rel="noopener">Pay Taxes and Fees<span class="visually-hidden"> \(opens in a new tab\)</span></a><svg class="mic__arrow"[^>]+aria-hidden="true"#', $html);
@@ -148,6 +149,12 @@ class IconCardKernelTest extends KernelTestBase {
     $this->assertStringContainsString('<h4 id=', $html);
     $this->assertSame(2, substr_count($html, '<h5 class="mic__title">'));
     $this->assertStringNotContainsString('mic__all', $html, 'No "All services" link without a URL.');
+    // 1.3.0: the "view all" link can be turned off and keeps its saved text.
+    $html = $this->renderCards(['show_all' => FALSE, 'all_link' => 'https://www.mecknc.gov/Departments', 'cards' => $this->cards()]);
+    $this->assertStringNotContainsString('mic__all', $html, 'No "view all" link when it is turned off.');
+    $this->assertFalse(IconCardData::normalize(['show_all' => '0'])['show_all']);
+    $this->assertTrue(IconCardData::normalize([])['show_all'], 'Blocks saved before 1.3.0 keep their link.');
+    $this->assertSame([], IconCardData::allErrors(IconCardData::normalize(['show_all' => FALSE, 'all_text' => '', 'all_link' => 'https://example.com'])));
     $this->assertStringNotContainsString('mic__also', $html, 'No "Also popular" row without links.');
     // No heading: a plain div, no aria-labelledby, cards still H3 by default.
     $html = $this->renderCards(['heading' => '', 'cards' => $this->cards()]);

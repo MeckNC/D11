@@ -1,5 +1,18 @@
 # Changelog
 
+
+## 1.3.0 – Dec. 7, 2026
+
+"View all" link (Mike, Dec. 7).
+
+- The "All services and departments" link is its own option: a "View all" link group in the
+  block form with a "Show a view all link" checkbox, the link text and the link. Turning it
+  off keeps the saved text and address. Blocks saved before 1.3.0 keep showing their link.
+- It looks like the "Read more news" link on the News and Events tabs (meck_tabs): 22px
+  Lato in the link color (teal by default), no underline until hover, the same long arrow,
+  48px tall target, 3px focus ring.
+- New setting `show_all` (boolean) in the block schema. No update hook needed.
+
 ## 1.2.0 (Dec. 3, 2026)
 
 - Columns: 5 and 6 (as well as Auto and 1-4), with a smaller minimum card width so they fit; a narrow region gets fewer, phones one.
