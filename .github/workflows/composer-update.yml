@@ -1,0 +1,84 @@
+# Update named Composer packages on a new branch.
+#
+# Run it from GitHub: Actions > "Composer update" > Run workflow, with the
+# packages (space separated, for example "drupal/geofield
+# drupal/acquia_connector"). It runs "composer update <packages> -W" within
+# the constraints already in composer.json (no constraint changes), then
+# commits composer.lock and the changed code (contrib modules, vendor) to
+# the branch you name and pushes it. It never touches main, settings files
+# or Stage; open a pull request from the branch to deploy it.
+#
+# Why: the repository holds the built code (vendor, core and contrib are
+# committed), and the Drupal package repository is not reachable from every
+# workspace, so the update runs here.
+
+name: Composer update
+
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: 'Packages to update, space separated (for example: drupal/geofield drupal/acquia_connector)'
+        required: true
+      branch:
+        description: 'New branch to push the update to'
+        required: true
+        default: 'composer-update'
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    env:
+      PACKAGES: ${{ inputs.packages }}
+      BRANCH: ${{ inputs.branch }}
+    steps:
+      - name: Check inputs
+        run: |
+          set -euo pipefail
+          for p in $PACKAGES; do
+            [[ "$p" =~ ^[a-z0-9_.-]+/[a-z0-9_.-]+$ ]] || { echo "Not a package name: $p"; exit 1; }
+          done
+          [[ "$BRANCH" =~ ^[A-Za-z0-9._/-]+$ ]] && [ "$BRANCH" != main ] || { echo "Bad branch name: $BRANCH"; exit 1; }
+
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+          coverage: none
+
+      - name: Composer update
+        run: |
+          set -euo pipefail
+          before=$(mktemp); after=$(mktemp)
+          composer show --locked --format=json | jq -r '.locked[] | "\(.name) \(.version)"' | sort > "$before"
+          composer update $PACKAGES --with-all-dependencies --no-interaction --no-progress
+          composer show --locked --format=json | jq -r '.locked[] | "\(.name) \(.version)"' | sort > "$after"
+          echo "## Changed packages" >> "$GITHUB_STEP_SUMMARY"
+          diff "$before" "$after" | grep '^[<>]' | sed 's/^/    /' | tee -a "$GITHUB_STEP_SUMMARY" || echo "    none" | tee -a "$GITHUB_STEP_SUMMARY"
+          composer validate --no-check-publish --no-check-all || true
+          composer audit --locked || true
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name 'Mike Taylor'
+          git config user.email 'Mike.Taylor@mecklenburgcountync.gov'
+          git checkout -b "$BRANCH"
+          for path in composer.lock docroot/core docroot/modules/contrib docroot/themes/contrib docroot/libraries vendor; do
+            [ -e "$path" ] && git add -A -- "$path"
+          done
+          if git diff --cached --quiet; then
+            echo "Nothing changed: the packages are already at the newest allowed versions." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git commit -q -m "Composer update: $PACKAGES"
+          git push origin "$BRANCH"
+          echo "Pushed branch $BRANCH" >> "$GITHUB_STEP_SUMMARY"
+          git status --short | head -20
