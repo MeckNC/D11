@@ -321,6 +321,103 @@
           sort.addEventListener('change', () => form.requestSubmit ? form.requestSubmit() : form.submit());
         }
 
+        // 1.4.0: Show 20 / 50 / 100 and the grid and list views.
+        const live = root.querySelector('[data-mlf-live]');
+        const count = root.querySelector('.mlf__count');
+        const KEY = 'meckListingFilter.view';
+        const per = root.querySelector('[data-mlf-per]');
+        if (per && form) {
+          per.addEventListener('change', () => {
+            // After the page reloads, focus comes back to Show and the new
+            // count is read once.
+            try {
+              window.sessionStorage.setItem('meckListingFilter.per', root.id);
+            } catch (e) {
+              // Storage can be off; the choice still works.
+            }
+            if (form.requestSubmit) {
+              form.requestSubmit();
+            } else {
+              form.submit();
+            }
+          });
+          let back = null;
+          try {
+            back = window.sessionStorage.getItem('meckListingFilter.per');
+            window.sessionStorage.removeItem('meckListingFilter.per');
+          } catch (e) {
+            back = null;
+          }
+          if (back === root.id) {
+            per.focus();
+            if (live && count) {
+              window.setTimeout(() => {
+                live.textContent = count.textContent.trim();
+              }, 400);
+            }
+          }
+        }
+
+        const viewButtons = [...root.querySelectorAll('[data-mlf-view]')];
+        const viewInput = root.querySelector('[data-mlf-view-input]');
+        const setView = (view, announce) => {
+          root.classList.toggle('mlf--view-list', view === 'list');
+          root.classList.toggle('mlf--view-grid', view !== 'list');
+          viewButtons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.mlfView === view ? 'true' : 'false'));
+          if (viewInput) {
+            viewInput.disabled = view !== 'list';
+          }
+          // Keep the view in the address and in the pager links.
+          const fix = (href) => {
+            const url = new URL(href, window.location.href);
+            if (view === 'list') {
+              url.searchParams.set('view', 'list');
+            } else {
+              url.searchParams.delete('view');
+            }
+            return url.pathname + url.search + url.hash;
+          };
+          window.history.replaceState(window.history.state, '', fix(window.location.href));
+          root.querySelectorAll('.mlf__pager a[href], a[data-mlf-clear]').forEach((a) => {
+            a.setAttribute('href', fix(a.getAttribute('href')));
+          });
+          try {
+            window.localStorage.setItem(KEY, view);
+          } catch (e) {
+            // Storage can be off; the address still keeps the view.
+          }
+          if (announce && live) {
+            const label = view === 'list' ? Drupal.t('List view') : Drupal.t('Grid view');
+            live.textContent = count ? `${label}. ${count.textContent.trim()}` : label;
+          }
+        };
+        if (viewButtons.length) {
+          viewButtons.forEach((button) => {
+            button.addEventListener('click', (event) => {
+              // Switch in place: no reload, focus stays on the button.
+              event.preventDefault();
+              if (button.getAttribute('aria-pressed') !== 'true') {
+                setView(button.dataset.mlfView, true);
+              }
+            });
+          });
+          // No view in the address: use the one remembered on this device.
+          const params = new URLSearchParams(window.location.search);
+          if (!params.has('view')) {
+            let saved = null;
+            try {
+              saved = window.localStorage.getItem(KEY);
+            } catch (e) {
+              saved = null;
+            }
+            if (saved === 'list') {
+              setView('list', false);
+            }
+          } else if (params.get('view') !== 'list') {
+            setView('grid', false);
+          }
+        }
+
         // Explorer: type-to-search lists of boxes (Amenities).
         // 1.1.2: one list open at a time; opening one closes the others, and
         // a tap or click outside closes the open one (Parks, Dec. 2026).

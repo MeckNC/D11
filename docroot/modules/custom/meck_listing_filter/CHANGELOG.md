@@ -1,5 +1,21 @@
 # Changelog
 
+
+## 1.4.0 – Dec. 7, 2026
+
+Grid listings (Park Search, Historic Landmark Search); wide listings are unchanged.
+
+- Columns follow the width of the results area: 1 under 640px, 2 from 640px, 3 from 1024px,
+  4 from 1440px (container query), equal-height cards.
+- Grid view and List view buttons (`aria-pressed`, 36px targets) beside Sort by. The choice is in
+  the address (`?view=list`), kept by Apply, Sort, Show and the pager, and remembered on the
+  device (localStorage). With JavaScript the view changes in place and is announced once.
+- Show 20 / 50 / 100 (`?per=`), default 20 (the block's "per page" setting now applies to wide
+  listings only). After a change, focus returns to Show and the new count is announced once.
+- Card photos: decorative (`alt=""`, the title names the place), lazy loaded, 16:9 in grid and
+  square in list, with a srcset (400/800/1200) for Acquia DAM images; a neutral placeholder of the
+  same size when there is no photo.
+
 ## 1.3.3 – Dec. 3, 2026
 
 - Popular list: ranked only from pages of the listing's content type (parks: contentType meck_park from the Meck dataLayer). No fallback to other pages when GA4 has no contentType dimension; the refresh reports the error and Override analytics is the way to show a list.
