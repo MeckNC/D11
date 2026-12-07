@@ -1816,3 +1816,12 @@ svg.ext.ext path {
 .meck-text table th {
   overflow-wrap: anywhere;
 }
+
+/* 1.0.99 (Mike, Dec. 7, 2026): the breadcrumb in the title band is regular
+   weight, not bold; links stay underlined. */
+.meck-node-title__breadcrumb .meck-breadcrumb.usa-breadcrumb,
+.meck-node-title__breadcrumb .meck-breadcrumb .usa-breadcrumb__list-item,
+.meck-node-title__breadcrumb .meck-breadcrumb .usa-breadcrumb__link,
+.meck-node-title__breadcrumb .meck-breadcrumb .usa-current {
+  font-weight: 400;
+}
