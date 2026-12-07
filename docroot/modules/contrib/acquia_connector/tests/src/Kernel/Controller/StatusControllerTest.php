@@ -11,6 +11,9 @@ use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Core\Url;
 use Drupal\Tests\acquia_connector\Kernel\AcquiaConnectorTestBase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -20,6 +23,8 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
  * @coversDefaultClass \Drupal\acquia_connector\Controller\StatusController
  * @group acquia_connector
  */
+#[Group('acquia_connector')]
+#[RunTestsInSeparateProcesses]
 final class StatusControllerTest extends AcquiaConnectorTestBase {
 
   /**
@@ -46,6 +51,7 @@ final class StatusControllerTest extends AcquiaConnectorTestBase {
    *
    * @dataProvider withPageCache
    */
+  #[DataProvider('withPageCache')]
   public function testJson(bool $with_page_cache): void {
     if ($with_page_cache) {
       $this->container->get('module_installer')->install(['page_cache']);
@@ -95,6 +101,7 @@ final class StatusControllerTest extends AcquiaConnectorTestBase {
    *
    * @dataProvider accessData
    */
+  #[DataProvider('accessData')]
   public function testAccess(string $uuid, string $nonce, string $key, AccessResultInterface $result): void {
     $state = $this->container->get('state');
     $state->set('acquia_connector.key', $this->randomMachineName());

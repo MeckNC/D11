@@ -78,10 +78,18 @@ abstract class AcquiaConnectorTestBase extends KernelTestBase {
    *   The user.
    */
   protected function createUserWithSession(): UserInterface {
-    $this->container->get('session_manager.metadata_bag')->stampNew();
     $user = $this->createUser(['administer site configuration']);
     self::assertNotFalse($user);
     $this->container->get('current_user')->setAccount($user);
+    // Drupal 12 uses real sessions for requests in kernel tests, so the CSRF
+    // token seed has to be saved to a session that doRequest() then sends the
+    // cookie for. Earlier versions never start a session on the command line
+    // and keep the seed in the metadata bag.
+    $session = $this->container->get('session');
+    $session->start();
+    $session->set('uid', $user->id());
+    $this->container->get('session_manager.metadata_bag')->stampNew();
+    $session->save();
     return $user;
   }
 
@@ -97,6 +105,9 @@ abstract class AcquiaConnectorTestBase extends KernelTestBase {
    * @throws \Exception
    */
   protected function doRequest(Request $request): Response {
+    if (session_id() !== '') {
+      $request->cookies->set(session_name(), session_id());
+    }
     $response = $this->container->get('http_kernel')->handle($request);
     $content = $response->getContent();
     self::assertNotFalse($content);
@@ -124,7 +135,7 @@ abstract class AcquiaConnectorTestBase extends KernelTestBase {
       '#plain_text' => $url,
     ];
     $bubbleable_metadata->applyTo($build);
-    return (string) $this->container->get('renderer')->renderPlain($build);
+    return (string) $this->container->get('renderer')->renderRoot($build);
   }
 
   /**

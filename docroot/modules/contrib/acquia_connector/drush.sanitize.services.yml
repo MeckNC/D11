@@ -1,0 +1,10 @@
+# Drush 12 to 13.6 discover the commands in src/Drush/Commands on their own,
+# but run sanitize plugins through hooks, so only the sanitize hooks are
+# registered here. Drush 11 uses drush.services.yml, Drush 13.7 and later use
+# drush.listeners.services.yml.
+services:
+  acquia_connector.sql_sanitize:
+    class: Drupal\acquia_connector\Commands\SqlSanitizeCommands
+    arguments: ['@state']
+    tags:
+      - { name: drush.command }

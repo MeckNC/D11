@@ -3637,32 +3637,32 @@
         },
         {
             "name": "drupal/acquia_connector",
-            "version": "4.1.2",
-            "version_normalized": "4.1.2.0",
+            "version": "4.2.0",
+            "version_normalized": "4.2.0.0",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/acquia_connector.git",
-                "reference": "4.1.2"
+                "reference": "4.2.0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/acquia_connector-4.1.2.zip",
-                "reference": "4.1.2",
-                "shasum": "f2abe028aee02593c622998eb97b24a9e8185ae2"
+                "url": "https://ftp.drupal.org/files/projects/acquia_connector-4.2.0.zip",
+                "reference": "4.2.0",
+                "shasum": "afefb92737cd278ce8cefed00ff6a4e7210deda9"
             },
             "require": {
-                "drupal/core": "^9.5 || ^10 || ^11",
+                "drupal/core": "^10.3 || ^11 || ^12",
                 "ext-json": "*"
             },
             "require-dev": {
-                "acquia/coding-standards": "^2",
                 "drupal/key": "^1 || ^2"
             },
+            "published-time": "2026-12-06T07:54:35+00:00",
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "4.1.2",
-                    "datestamp": "1773676945",
+                    "version": "4.2.0",
+                    "datestamp": "1796543696",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -3673,7 +3673,9 @@
                 },
                 "drush": {
                     "services": {
-                        "drush.services.yml": ">=9"
+                        "drush.services.yml": "<12",
+                        "drush.sanitize.services.yml": ">=12 <13.7",
+                        "drush.listeners.services.yml": ">=13.7"
                     }
                 }
             },
@@ -3718,6 +3720,10 @@
             ],
             "description": "Allows Drupal websites to connect with Acquia.",
             "homepage": "https://www.drupal.org/project/acquia_connector",
+            "keywords": [
+                "Actively maintained",
+                "Administration tools"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/acquia_connector"
             },
@@ -8349,18 +8355,18 @@
         },
         {
             "name": "drupal/geofield",
-            "version": "10.3.5",
-            "version_normalized": "10.3.5.0",
+            "version": "10.3.7",
+            "version_normalized": "10.3.7.0",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/geofield.git",
-                "reference": "10.3.5"
+                "reference": "10.3.7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/geofield-10.3.5.zip",
-                "reference": "10.3.5",
-                "shasum": "c485759b412f511527f746f3fda9a2f9e6368942"
+                "url": "https://ftp.drupal.org/files/projects/geofield-10.3.7.zip",
+                "reference": "10.3.7",
+                "shasum": "0a0aa0361116af4c594fe34143887767e53ac883"
             },
             "require": {
                 "drupal/core": "^10.3 || ^11 || ^12",
@@ -8371,12 +8377,12 @@
                 "drupal/feeds": "^3.2",
                 "drupal/jsonapi_extras": "^3.28"
             },
-            "published-time": "2026-10-29T14:51:24+00:00",
+            "published-time": "2026-12-06T18:36:28+00:00",
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "10.3.5",
-                    "datestamp": "1793285504",
+                    "version": "10.3.7",
+                    "datestamp": "1796582210",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -8407,6 +8413,10 @@
             ],
             "description": "Stores geographic and location data (points, lines, and polygons).",
             "homepage": "https://www.drupal.org/project/geofield",
+            "keywords": [
+                "Actively maintained",
+                "Content display"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/geofield",
                 "issues": "https://www.drupal.org/project/issues/geofield",
@@ -15815,23 +15825,23 @@
         },
         {
             "name": "guzzlehttp/guzzle",
-            "version": "7.17.2",
-            "version_normalized": "7.17.2.0",
+            "version": "7.17.4",
+            "version_normalized": "7.17.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/guzzle.git",
-                "reference": "fb9a458ae0be20eb36c5d16fefdf3ee4e303f080"
+                "reference": "12219cc5a3dbfa40f1795d1aefc8a610c2be2dc3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/fb9a458ae0be20eb36c5d16fefdf3ee4e303f080",
-                "reference": "fb9a458ae0be20eb36c5d16fefdf3ee4e303f080",
+                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/12219cc5a3dbfa40f1795d1aefc8a610c2be2dc3",
+                "reference": "12219cc5a3dbfa40f1795d1aefc8a610c2be2dc3",
                 "shasum": ""
             },
             "require": {
                 "ext-json": "*",
                 "guzzlehttp/promises": "^2.6.2",
-                "guzzlehttp/psr7": "^2.13.6",
+                "guzzlehttp/psr7": "^2.13.7",
                 "php": "^7.2.5 || ^8.0",
                 "psr/http-client": "^1.0",
                 "symfony/deprecation-contracts": "^2.5 || ^3.0",
@@ -15854,8 +15864,8 @@
                 "ext-intl": "Required for Internationalized Domain Name (IDN) support",
                 "psr/log": "Required for using the Log middleware"
             },
-            "time": "2026-12-01T23:28:22+00:00",
-            "published-time": "2026-12-01T23:29:35+00:00",
+            "time": "2026-12-07T03:06:33+00:00",
+            "published-time": "2026-12-07T03:08:09+00:00",
             "type": "library",
             "extra": {
                 "bamarni-bin": {
@@ -15927,7 +15937,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/guzzle/issues",
-                "source": "https://github.com/guzzle/guzzle/tree/7.17.2"
+                "source": "https://github.com/guzzle/guzzle/tree/7.17.4"
             },
             "funding": [
                 {

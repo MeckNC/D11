@@ -81,3 +81,20 @@ function acquia_connector_post_update_deprecated_variables() {
 function acquia_connector_post_update_telemetry_service_cache_clear() {
   // Service container + caches rebuilt automatically.
 }
+
+/**
+ * Remove telemetry State keys left behind by the hash-based gate.
+ */
+function acquia_connector_post_update_telemetry_state_cleanup() {
+  $state = \Drupal::state();
+  // The previous gate stored the timestamp under the raw event name and a
+  // payload hash under the machine name; neither is used any more.
+  $state->deleteMultiple([
+    'acquia_connector.telemetry.Drupal Module Statistics.timestamp',
+    'acquia_connector.telemetry.drupal_module_statistics.hash',
+    'acquia_connector.telemetry.Acquia extensions installed.timestamp',
+    'acquia_connector.telemetry.acquia_extensions_installed.hash',
+    'acquia_connector.telemetry.Acquia extensions uninstalled.timestamp',
+    'acquia_connector.telemetry.acquia_extensions_uninstalled.hash',
+  ]);
+}

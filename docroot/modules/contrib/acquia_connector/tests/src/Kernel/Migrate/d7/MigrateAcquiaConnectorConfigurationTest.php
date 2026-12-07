@@ -2,13 +2,26 @@
 
 namespace Drupal\Tests\acquia_connector\Kernel\Migrate\d7;
 
+use Drupal\KernelTests\KernelTestBase;
+use Drupal\migrate_drupal\Plugin\migrate\source\Variable;
 use Drupal\Tests\migrate_drupal\Kernel\d7\MigrateDrupal7TestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+
+// Drupal 12 core no longer ships the Drupal 7 migration code or its test base
+// class. Alias the base class so that this file still loads there; setUp()
+// then skips the test.
+if (!class_exists(MigrateDrupal7TestBase::class)) {
+  class_alias(KernelTestBase::class, MigrateDrupal7TestBase::class);
+}
 
 /**
  * Migrates various configuration objects owned by the acquia connector module.
  *
  * @group acquia_connector
  */
+#[Group('acquia_connector')]
+#[RunTestsInSeparateProcesses]
 class MigrateAcquiaConnectorConfigurationTest extends MigrateDrupal7TestBase {
 
   /**
@@ -125,6 +138,9 @@ class MigrateAcquiaConnectorConfigurationTest extends MigrateDrupal7TestBase {
    */
   protected function setUp(): void {
     parent::setUp();
+    if (!class_exists(Variable::class)) {
+      $this->markTestSkipped('The Drupal 7 migration code is not available.');
+    }
     $path = \Drupal::service('extension.list.module')->getPath('acquia_connector');
     $this->loadFixture(implode(DIRECTORY_SEPARATOR, [
       DRUPAL_ROOT,

@@ -9,6 +9,8 @@ use Drupal\acquia_connector\Event\AcquiaSubscriptionSettingsEvent;
 use Drupal\Component\Uuid\Php as PhpUuid;
 use Drupal\Core\Site\Settings as CoreSettings;
 use Drupal\Tests\acquia_connector\Kernel\AcquiaConnectorTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the event subscribers for AcquiaConnectorEvents::GET_SETTINGS.
@@ -19,6 +21,8 @@ use Drupal\Tests\acquia_connector\Kernel\AcquiaConnectorTestBase;
  *
  * @group acquia_connector
  */
+#[Group('acquia_connector')]
+#[RunTestsInSeparateProcesses]
 final class GetSettingsTest extends AcquiaConnectorTestBase {
 
   /**

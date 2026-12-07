@@ -168,7 +168,7 @@ input[type="password"] {
   margin-top: 20px;
 }
 
-@media (width <= 768px) {
+@media (max-width: 768px) {
   .connector-form-wrapper {
     flex-direction: column;
   }

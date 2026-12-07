@@ -10,6 +10,8 @@ use Drupal\acquia_connector\Event\AcquiaSubscriptionDataEvent;
 use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\Core\Url;
 use Drupal\Tests\acquia_connector\Kernel\AcquiaConnectorTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -17,6 +19,8 @@ use Symfony\Component\HttpFoundation\Request;
  * @coversDefaultClass \Drupal\acquia_connector\Form\SettingsForm
  * @group acquia_connector
  */
+#[Group('acquia_connector')]
+#[RunTestsInSeparateProcesses]
 final class SettingsFormTest extends AcquiaConnectorTestBase implements EventSubscriberInterface {
 
   /**
@@ -30,7 +34,7 @@ final class SettingsFormTest extends AcquiaConnectorTestBase implements EventSub
   /**
    * {@inheritdoc}
    */
-  public function register(ContainerBuilder $container) {
+  public function register(ContainerBuilder $container): void {
     parent::register($container);
     $container
       ->register('testing.acquia_connector_subscriber', self::class)
@@ -42,7 +46,7 @@ final class SettingsFormTest extends AcquiaConnectorTestBase implements EventSub
   /**
    * {@inheritdoc}
    */
-  public static function getSubscribedEvents() {
+  public static function getSubscribedEvents(): array {
     return [
       AcquiaConnectorEvents::ACQUIA_PRODUCT_SETTINGS => 'onProductSettings',
       AcquiaConnectorEvents::ALTER_PRODUCT_SETTINGS_SUBMIT => 'onAlterProductSettingsSubmit',

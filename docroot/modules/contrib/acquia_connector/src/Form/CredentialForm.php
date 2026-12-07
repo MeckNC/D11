@@ -123,15 +123,12 @@ class CredentialForm extends FormBase {
     }
 
     // Our status gets updated locally via the return data.
-    // Don't use dependency injection here because we just created the sub.
-    // phpcs:ignore
-    $subscription = \Drupal::service('acquia_connector.subscription');
-    $subscription->populateSettings();
+    $this->subscription->populateSettings();
 
     // Redirect to the path without the suffix.
     $form_state->setRedirect('acquia_connector.settings');
 
-    if ($subscription->isActive()) {
+    if ($this->subscription->isActive()) {
       $this->messenger()->addStatus($this->t('<h3>Connection successful!</h3>You are now connected to Acquia Cloud. Please enter a name for your site to begin sending profile data.'));
     }
   }

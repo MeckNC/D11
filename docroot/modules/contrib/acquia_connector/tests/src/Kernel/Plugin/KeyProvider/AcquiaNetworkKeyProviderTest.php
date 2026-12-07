@@ -9,6 +9,8 @@ use Drupal\Component\Uuid\Php as PhpUuid;
 use Drupal\Core\Site\Settings as CoreSettings;
 use Drupal\key\Entity\Key;
 use Drupal\Tests\acquia_connector\Kernel\AcquiaConnectorTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the AcquiaCloudKeyProvider.
@@ -16,6 +18,8 @@ use Drupal\Tests\acquia_connector\Kernel\AcquiaConnectorTestBase;
  * @coversClass \Drupal\acquia_connector\Plugin\KeyProvider\AcquiaNetworkKeyProvider
  * @group acquia_connector
  */
+#[Group('acquia_connector')]
+#[RunTestsInSeparateProcesses]
 final class AcquiaNetworkKeyProviderTest extends AcquiaConnectorTestBase {
 
   /**

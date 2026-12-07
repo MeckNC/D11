@@ -40,7 +40,7 @@ class CodeStudioMessage implements EventSubscriberInterface {
   /**
    * {@inheritdoc}
    */
-  public static function getSubscribedEvents() {
+  public static function getSubscribedEvents(): array {
     $events[KernelEvents::VIEW][] = ['onViewRenderArray', 100];
     return $events;
   }

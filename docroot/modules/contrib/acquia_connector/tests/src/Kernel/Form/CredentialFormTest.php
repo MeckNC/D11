@@ -6,12 +6,17 @@ namespace Drupal\Tests\acquia_connector\Kernel\Form;
 
 use Drupal\Core\Url;
 use Drupal\Tests\acquia_connector\Kernel\AcquiaConnectorTestBase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
  * @coversDefaultClass \Drupal\acquia_connector\Form\CredentialForm
  * @group acquia_connector
  */
+#[Group('acquia_connector')]
+#[RunTestsInSeparateProcesses]
 final class CredentialFormTest extends AcquiaConnectorTestBase {
 
   /**
@@ -29,6 +34,7 @@ final class CredentialFormTest extends AcquiaConnectorTestBase {
    *
    * @dataProvider credentialData
    */
+  #[DataProvider('credentialData')]
   public function testForm(string $identifier, string $key, string $application_uuid): void {
     $this->createUserWithSession();
     $request = Request::create(

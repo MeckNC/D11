@@ -100,7 +100,7 @@ class StatusController extends ControllerBase {
   public function access() {
     $request = $this->requestStack->getCurrentRequest();
     assert($request !== NULL);
-    $nonce = $request->get('nonce', FALSE);
+    $nonce = $request->query->get('nonce', FALSE);
     $connector_config = $this->config('acquia_connector.settings');
 
     // If we don't have all the query params, leave now.
@@ -116,7 +116,7 @@ class StatusController extends ControllerBase {
 
     $expected_hash = hash('sha1', "{$sub_uuid}:{$nonce}");
     // If the generated hash matches the hash from $_GET['key'], we're good.
-    if ($request->get('key', FALSE) === $expected_hash) {
+    if ($request->query->get('key', FALSE) === $expected_hash) {
       return AccessResult::allowed();
     }
 

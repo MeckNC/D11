@@ -4,19 +4,28 @@ declare(strict_types=1);
 
 namespace Drupal\acquia_connector\Commands;
 
-// The Drush 13 has removed the drush.services.yml for sanitize command.
-if (interface_exists('\Drush\Commands\sql\sanitize\SanitizePluginInterface')) {
-  class_alias('\Drush\Commands\sql\sanitize\SanitizePluginInterface', '\Drush\Drupal\Commands\sql\SanitizePluginInterface');
+// Drush 12 moved the interface to a new namespace and deprecated the old one.
+// Drush 11 only has the old one, so alias it to the new name there.
+if (!interface_exists('\Drush\Commands\sql\sanitize\SanitizePluginInterface')) {
+  class_alias('\Drush\Drupal\Commands\sql\SanitizePluginInterface', '\Drush\Commands\sql\sanitize\SanitizePluginInterface');
 }
 
 use Consolidation\AnnotatedCommand\CommandData;
 use Drupal\Core\State\StateInterface;
 use Drush\Commands\DrushCommands;
-use Drush\Drupal\Commands\sql\SanitizePluginInterface;
+use Drush\Commands\sql\sanitize\SanitizePluginInterface;
 use Symfony\Component\Console\Input\InputInterface;
 
 /**
  * Acquia Connector integration to SQL sanitize for Drush.
+ *
+ * @deprecated in acquia_connector:4.2.0 and is removed from
+ *   acquia_connector:5.0.0. Drush 13.7 and later use
+ *   \Drupal\acquia_connector\Drush\Listeners\SanitizeListener
+ *   instead. This class is only loaded by earlier Drush versions through
+ *   drush.services.yml.
+ *
+ * @see https://www.drupal.org/project/acquia_connector/issues/3594574
  */
 final class SqlSanitizeCommands extends DrushCommands implements SanitizePluginInterface {
 

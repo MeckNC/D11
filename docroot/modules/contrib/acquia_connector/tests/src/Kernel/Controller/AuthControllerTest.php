@@ -11,6 +11,8 @@ use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Url;
 use Drupal\Tests\acquia_connector\Kernel\AcquiaConnectorTestBase;
 use Drupal\Tests\user\Traits\UserCreationTrait;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -18,6 +20,8 @@ use Symfony\Component\HttpFoundation\Request;
  * @coversDefaultClass \Drupal\acquia_connector\Controller\AuthController
  * @group acquia_connector
  */
+#[Group('acquia_connector')]
+#[RunTestsInSeparateProcesses]
 final class AuthControllerTest extends AcquiaConnectorTestBase implements LoggerInterface {
 
   use UserCreationTrait;
@@ -34,7 +38,7 @@ final class AuthControllerTest extends AcquiaConnectorTestBase implements Logger
   /**
    * {@inheritdoc}
    */
-  public function register(ContainerBuilder $container) {
+  public function register(ContainerBuilder $container): void {
     parent::register($container);
     $container
       ->register('testing.acquia_conector_logger', self::class)
