@@ -73,6 +73,15 @@ Kept in two places with the same text: the D11 Claude project
       Meck Regions parent site (`www.mecknc.gov` on Prod), so check County Prod is the
       parent (section 3) and that `/meck-shared-terms.json` answers on County Prod.
       Shield (Dev) lets the feed through.
+- [ ] **Department term links point at Stage** (Mike, Dec. 7): the 34 Department terms'
+      Department URL (`field_department_url`) were changed from `https://<dept>.mecknc.gov…`
+      to `https://<site>-mecklenburgmeostage.prod.acquia-sites.com…` (path kept). On Prod set
+      them back to the production addresses (e.g. airquality, afm, code, eh, gis, hhs,
+      conserve, budget, strategy, tax, wipeoutwaste, stormwater, bocc, bocc/Clerk, vote,
+      css, mgr, cfas, cjs, dcr, dss, fin, hl, hr, it, audit, luesa, med, oed, aty,
+      parkandrec, health, pi, deeds `.mecknc.gov`), on County; the shared-terms sync carries
+      them to the other sites. Fire Marshal, County Assessor and Tax Collector were left
+      on their production links (no Stage site).
 - [x] Department pages showing County News stories and Calendar events for their department:
       the Department filter on the Meck News and Events listings (PR #308, Dec. 5).
 
