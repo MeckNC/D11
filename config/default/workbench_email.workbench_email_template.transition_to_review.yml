@@ -16,7 +16,7 @@ _core:
 id: transition_to_review
 label: 'Transition to Review: Editorial'
 format: plain_text
-subject: '[node:title]: Editorial Review Request'
+subject: '[node:title]: ready to publish'
 recipient_types:
   author:
     id: author
@@ -60,7 +60,7 @@ recipient_types:
       roles: {  }
 bundles: {  }
 body:
-  value: "<p>Please provide Editorial Review for the following content:<br />\r\n<br />\r\n[node:title] - Edited on [node:changed].</p>\r\n\r\n<p>Once approved please submit for ADA and Web Governance Review.</p>\r\n\r\n<p>You can review this content at:&nbsp;<br />\r\n[node:title]</p>\r\n"
+  value: "<p>[node:title] has been submitted for publishing and is waiting for your review.</p>\r\n\r\n<p>Last edited: [node:changed]</p>\r\n\r\n<p>Open the page:<br />\r\n[node:edit-url]</p>\r\n\r\n<p>If it is ready, change its state to Published. If it needs more work, change it back to Draft; the editor gets an email.</p>\r\n"
   format: plain_text
 replyTo: ''
 transitions:
