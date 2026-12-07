@@ -3,6 +3,18 @@
 Original test 22 Oct 2026; see the 1.3.0 retest at the end. Tested 22 Oct 2026 on Drupal 10.6.20 and 11.4.11 (Olivero front end, Claro and Layout Builder for editing), headless Chromium (Playwright) with axe-core (wcag2a/2aa/21a/21aa + best practice) and the Chromium accessibility tree. All data in tests and screenshots is EXAMPLE data.
 Scope: the module's section, cards, count-up script, block form/builder and Layout Builder preview notes.
 
+## 1.5.0 (Dec. 7, 2026): number-first reading order
+
+| Criterion | Result | Notes |
+|---|---|---|
+| 1.3.1 Info and relationships | Pass | `listitem > link > div` of value, label and trend. The `dl` is gone because a value-first `dt`/`dd` pair isn't valid; the list and the single card link stay. |
+| 1.3.2 Meaningful sequence | Pass | DOM order value, label, trend, meta, the same as the visual order (no CSS `order`). |
+| 2.4.4 / 2.5.3 Link purpose, label in name | Pass | Link name reads number then label, e.g. "8% Of all individuals living in Mecklenburg County have a disability.", matching the visible text order. |
+| 4.1.2 Name, role, value | Pass | The animated number stays `aria-hidden`; the final value is visually hidden text, so it is announced once. |
+| 2.3.3 Animation from interactions | Pass | Count-up never runs with prefers-reduced-motion: reduce, and stops at the final value if the setting turns on mid-count. |
+
+Earlier reports below describe the 1.4 and older `dl` structure.
+
 ## Summary
 
 - axe on the front end: 0 violations at 1280, 768, 390 and 320 px on both versions (4-card faded purple, 3-card white with h3 and count-up, 1-card no heading).

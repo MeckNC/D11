@@ -3,16 +3,19 @@
  * @file
  * Data stat cards. See stat-cards.component.yml for the props.
  *
- * DOM order is label, then value, then trend, so screen readers hear
- * "Total county budget, 2.4 billion dollars, Up 4% from FY2025". CSS shows
- * the value first. Icons, arrows and accent bars are decorative
+ * DOM order is value, then label, then trend, the same as the visual order,
+ * so screen readers and the card link's name read "8% Of all individuals
+ * living in Mecklenburg County have a disability." (1.5.0; labels are
+ * written to follow the number). The card is a div of blocks, not a dl,
+ * because a value-first dt/dd pair would not be valid. Icons, arrows and
+ * accent bars are decorative
  * (aria-hidden). When a spoken value is set (or count-up is on) the visible
  * value is aria-hidden and the spoken value, or the final value, is in
  * visually hidden text, so a screen reader never hears an abbreviation or a
  * number that is still counting. The final number is always in the markup.
  *
  * A card with a link (1.2.0) wraps its icon, label, value and trend in one
- * <a class="dsc__cardlink">, so the link is read as "label, value, trend"
+ * <a class="dsc__cardlink">, so the link is read as "value, label, trend"
  * (never "click here"). The link is stretched over the whole card with CSS
  * (::after); the separate "Source:" link stays outside the card link and
  * above it, so links are never nested.
@@ -62,19 +65,19 @@
         {% if card.icon %}
           <span class="dsc__badge{{ card.icon_style ? ' dsc__badge--palette' : ' dsc__badge--' ~ (card.icon_color ?: 'primary-color-purple') }}"{% if card.icon_style %} style="{{ card.icon_style }}"{% endif %} aria-hidden="true"><i class="{{ card.icon_classes }}" aria-hidden="true"></i></span>
         {% endif %}
-        <dl class="dsc__card">
-          {% if card.link %}
-            <dt class="dsc__label"><span class="dsc__label-text">{{ card.label }}</span><svg class="dsc__go" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></dt>
-          {% else %}
-            <dt class="dsc__label">{{ card.label }}</dt>
-          {% endif %}
-          <dd class="dsc__value">
+        <div class="dsc__card">
+          <div class="dsc__value">
             {%- if hide_visual -%}
               <span class="dsc__number" aria-hidden="true"{% if count_up %} data-dsc-value="{{ card.value }}"{% endif %}>{{ card.value }}</span><span class="dsc__vh">{{ card.value_sr ?: card.value }}</span>
             {%- else -%}
               <span class="dsc__number">{{ card.value }}</span>
             {%- endif -%}
-          </dd>
+          </div>
+          {% if card.link %}
+            <div class="dsc__label"><span class="dsc__label-text">{{ card.label }}</span><svg class="dsc__go" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></div>
+          {% else %}
+            <div class="dsc__label">{{ card.label }}</div>
+          {% endif %}
           {% set dir = card.trend in ['up', 'down', 'flat'] ? card.trend : 'none' %}
           {% if card.trend_text or dir != 'none' %}
             {% set arrow %}
@@ -83,20 +86,20 @@
               {%- endif -%}
             {% endset %}
             {% if card.trend_text %}
-              <dd class="dsc__trend dsc__trend--{{ dir }} dsc__trend--legacy">
+              <div class="dsc__trend dsc__trend--{{ dir }} dsc__trend--legacy">
                 {{- arrow -}}
                 <span class="dsc__trend-text">{{ card.trend_text }}</span>
-              </dd>
+              </div>
             {% else %}
               {% set mood = card.trend_mood in ['good', 'bad'] ? card.trend_mood : 'neutral' %}
-              <dd class="dsc__trend dsc__trend--{{ dir }} dsc__trend--{{ mood }}">
+              <div class="dsc__trend dsc__trend--{{ dir }} dsc__trend--{{ mood }}">
                 <span class="dsc__chip">{{ arrow }}<span class="dsc__chip-text">{{ card.trend_label }}</span></span>
                 {%- if card.trend_compare %} <span class="dsc__compare">{{ card.trend_compare }}</span>{% endif -%}
                 {%- if card.trend_sr -%}<span class="dsc__vh">{{ card.trend_sr }}</span>{%- endif -%}
-              </dd>
+              </div>
             {% endif %}
           {% endif %}
-        </dl>
+        </div>
         {% if card.link %}</a>{% endif %}
         {% if card.as_of_date or card.as_of or card.source_text %}
           <div class="dsc__meta">

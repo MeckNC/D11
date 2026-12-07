@@ -10,7 +10,9 @@
  * Count-up (on for new blocks since 1.3.0):
  *
  * Runs only when the editor turned it on (data-dsc-countup) and the visitor
- * has not asked for reduced motion. The animated number is aria-hidden; the
+ * has not asked for reduced motion. The server always prints the final
+ * number, so with reduced motion nothing moves; if the setting turns on while
+ * a number is counting (1.5.0), it jumps straight to the final value. The animated number is aria-hidden; the
  * final value is always in the DOM as visually hidden text, and the visible
  * number is reset to the exact original text when the animation ends (about
  * one second, so WCAG 2.2.2 does not require a pause control).
@@ -49,7 +51,7 @@
     return int.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (dec ? `.${dec}` : '');
   }
 
-  function run(el) {
+  function run(el, reduce) {
     const original = el.getAttribute('data-dsc-value') || el.textContent;
     const p = parse(original.trim());
     if (!p || p.target === 0) {
@@ -57,6 +59,10 @@
     }
     const start = performance.now();
     const step = (now) => {
+      if (reduce && reduce.matches) {
+        el.textContent = original;
+        return;
+      }
       const t = Math.min(1, (now - start) / DURATION);
       // Ease out.
       const eased = 1 - (1 - t) ** 3;
@@ -135,7 +141,7 @@
               if (entry.isIntersecting) {
                 observer.unobserve(entry.target);
                 if (!reduce.matches) {
-                  run(entry.target);
+                  run(entry.target, reduce);
                 }
               }
             });
