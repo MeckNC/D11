@@ -327,8 +327,9 @@ drush cr
   still used it stays, relabelled "Retired: ...", and its pages can still
   be published, archived or moved to Draft. Publish can start from Draft.
   Submit for publishing and Send back to draft send an email, and so does
-  Create New Draft (Draft Created). The content types the workflow covers
-  do not change.
+  Create New Draft (Draft Created). Meck Ordinance is put under the
+  workflow (its existing pages become Published or Draft, as they are
+  now); the other content types the workflow covers do not change.
 - **Workflow emails:** five email templates (Configuration > Workflow >
   Email templates). Workbench Email 3 reads "which transitions send this
   email" from each template (edit > Transitions), not from the workflow:

@@ -16,9 +16,10 @@
  *   one), removes the two "Send to Review" transitions, lets Publish start
  *   from Draft and Ready to publish, and sets which
  *   transitions send an email (on the email templates, where Workbench
- *   Email 3 reads it). The content types the workflow covers are
- *   left as they are. Content already in a retired state stays there and can
- *   be published, archived or moved back to Draft.
+ *   Email 3 reads it). Meck Ordinance is put under the workflow; the other
+ *   content types the workflow covers are left as they are. Content already
+ *   in a retired state stays there and can be published, archived or moved
+ *   back to Draft.
  * - Email templates: Back to Draft, Submit for Publishing, Published,
  *   Archived and Draft Created (made when missing; To Published and To
  *   Archived are renamed). The two Transition to Review templates are
@@ -88,6 +89,16 @@ foreach ($config['transitions'] as $id => $transition) {
   if (!isset($config['states'][$transition['to']]) || array_diff($transition['from'], array_keys($config['states']))) {
     echo "Stopped: transition $id uses a state this site's workflow does not have.\n";
     return;
+  }
+}
+// Content types to put under the workflow (their existing pages keep their
+// published or unpublished status: Published or Draft).
+$added_types = [];
+foreach ($data['workflow']['add_types'] ?? [] as $type) {
+  if (\Drupal\node\Entity\NodeType::load($type) && !in_array($type, $config['entity_types']['node'] ?? [], TRUE)) {
+    $config['entity_types']['node'][] = $type;
+    sort($config['entity_types']['node']);
+    $added_types[] = $type;
   }
 }
 ksort($config['states']);
@@ -177,6 +188,9 @@ if ($config != $before || $legacy || $template_changes) {
   $changed = TRUE;
   foreach (array_diff_key($config['states'], $before['states']) as $id => $state) {
     echo "  workflow state added: {$state['label']} ($id)\n";
+  }
+  foreach ($added_types as $type) {
+    echo "  workflow now covers content type: $type\n";
   }
   foreach ($removed_states as $id => $label) {
     echo "  workflow state removed, no page uses it: $label ($id)\n";
