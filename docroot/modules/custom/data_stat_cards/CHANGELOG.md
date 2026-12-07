@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.5.0 – Dec. 7, 2026
+
+Reading order: number first (Mike, Dec. 7).
+
+- Labels are written to follow the number ("8%" then "Of all individuals living in
+  Mecklenburg County have a disability."), but screen readers and the card link's name read
+  the label first. The DOM is now value, label, trend, the same as the visual order, so the
+  link name is "8% Of all individuals living in Mecklenburg County have a disability."
+  The CSS `order` that moved the value up is gone; the layout looks the same.
+- Because a value-first `dt`/`dd` pair isn't valid, the card is a `div` of blocks
+  (`dsc__value`, `dsc__label`, `dsc__trend`) instead of a `dl`. Still one link per card.
+- Unchanged: the visible count-up copy is `aria-hidden` and the final value is in
+  `dsc__vh` text, so each number is announced once.
+- Count-up: with reduced motion the final number shows with no animation (as before); if
+  the setting turns on while a number is counting, it jumps straight to the final value.
+- No new fields, no content or config changes. `drush cr` after deploy.
+
 ## 1.4.3 – Nov. 15, 2026
 
 Muted gray (Mike approved; brief drewb-muted-gray-29-modules, Jarvis 9:17 PM ET).

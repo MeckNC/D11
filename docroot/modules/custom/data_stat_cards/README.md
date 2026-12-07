@@ -163,7 +163,8 @@ title** box is switched off on save, so the title is never printed twice.
   Arrows, icons and accent bars are `aria-hidden`. As of dates use `<time
   datetime>`.
 - All text is at least 6.2:1; links are underlined with a 3 px focus ring.
-- Linked cards (1.2.0): one `<a>` wraps the label, value and trend (no
+- Linked cards (1.2.0): one `<a>` wraps the value, label and trend, read in that
+  order since 1.5.0 (no
   nested links or buttons); a CSS `::after` layer stretches the click area to
   the whole card and the Source link sits above it. Hover and `:focus-visible`
   share the same look (blue border, shadow, underlined label, arrow). The

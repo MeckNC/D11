@@ -235,18 +235,17 @@
   display: none;
 }
 
-/* DOM order: label, value, trend. Visual order: value, label, trend. */
+/* 1.5.0: DOM order and visual order are the same: value, label, trend, so
+   the reading order and the link name match what is seen. */
 .dsc__card {
   display: flex;
   flex-direction: column;
   margin: 0;
 }
-.dsc__card dt,
-.dsc__card dd {
+.dsc__card > * {
   margin: 0;
 }
 .dsc__value {
-  order: -1;
   color: var(--dsc-value);
   /* Scales with the card width: 1.75rem in narrow cards, up to 2.75rem. */
   font-size: 2.5rem;
