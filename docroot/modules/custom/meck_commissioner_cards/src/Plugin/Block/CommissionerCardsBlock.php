@@ -37,6 +37,8 @@ final class CommissionerCardsBlock extends BlockBase {
     return [
       'label_display' => '0',
       'data' => CommissionerData::defaults(),
+      // 1.3.0: the shared component title area (heading + intro).
+      'title_intro' => ['heading' => '', 'heading_level' => '2', 'intro' => ''],
     ] + parent::defaultConfiguration();
   }
 
@@ -61,6 +63,28 @@ final class CommissionerCardsBlock extends BlockBase {
    */
   public function blockForm($form, FormStateInterface $form_state) {
     $d = $this->data();
+
+    // 1.3.0 (Mike, Dec. 7, 2026): the shared "Title and intro" area, as on
+    // the other Meck components. An empty Title prints no heading (existing
+    // blocks look the same until a Title is added).
+    $title = (array) ($this->configuration['title_intro'] ?? []);
+    $form['title_intro'] = Heading::formElements($title, [
+      'group' => TRUE,
+      'min_level' => 2,
+      'maxlength' => 120,
+      'label_fallback' => FALSE,
+      'title_help' => (string) $this->t('For example "Meet your County Commissioners". Leave empty for no heading. Commissioner names go one level below it.'),
+    ]);
+    unset($form['title_intro']['heading_none']);
+    $form['title_intro']['intro'] = [
+      '#type' => 'textarea',
+      '#title' => $this->t('Intro (optional)'),
+      '#default_value' => (string) ($title['intro'] ?? ''),
+      '#rows' => 3,
+      '#maxlength' => 600,
+      '#description' => $this->t('A sentence or two under the title. Plain text.'),
+      '#weight' => 50,
+    ];
 
     $form['layout'] = [
       '#type' => 'details',
@@ -304,6 +328,12 @@ final class CommissionerCardsBlock extends BlockBase {
       'chair_featured' => (bool) $form_state->getValue(['layout', 'chair_featured']),
       'cards' => array_values($this->submittedCards($form_state)),
     ]);
+    $title = (array) $form_state->getValue('title_intro');
+    $heading = Heading::fromForm($title);
+    unset($heading['heading_none']);
+    $heading['heading_level'] = (string) max(2, min(5, (int) $heading['heading_level']));
+    $intro = trim(preg_replace('/[ \t]+/', ' ', (string) ($title['intro'] ?? '')));
+    $this->configuration['title_intro'] = $heading + ['intro' => mb_substr($intro, 0, 600)];
   }
 
   /**
@@ -311,7 +341,39 @@ final class CommissionerCardsBlock extends BlockBase {
    */
   public function build() {
     $data = $this->data();
-    return CommissionerRenderer::build($data, 'block:' . ($this->configuration['label'] ?? '') . ':' . hash('sha256', serialize($data)));
+    $title = (array) ($this->configuration['title_intro'] ?? []);
+    $resolved = Heading::resolve(['heading_none' => FALSE] + $title);
+    $has_heading = trim((string) $resolved['text']) !== '';
+    // Names sit one level below the title so the page outline holds.
+    if ($has_heading && (int) $data['heading_level'] <= (int) $resolved['heading_level']) {
+      $data['heading_level'] = (string) min(6, (int) $resolved['heading_level'] + 1);
+    }
+    $seed = 'block:' . ($this->configuration['label'] ?? '') . ':' . hash('sha256', serialize($data + $title));
+    $cards = CommissionerRenderer::build($data, $seed);
+    $intro = trim((string) ($title['intro'] ?? ''));
+    if (!$has_heading && $intro === '') {
+      return $cards;
+    }
+    if ($cards === []) {
+      return [];
+    }
+    $id = ($cards['#id'] ?? 'meck-cc') . '-title';
+    $build = [
+      '#type' => 'html_tag',
+      '#tag' => $has_heading ? 'section' : 'div',
+      '#attributes' => ['class' => ['meck-cc-block']] + ($has_heading ? ['aria-labelledby' => $id] : []),
+      '#attached' => $cards['#attached'] ?? [],
+      '#cache' => $cards['#cache'] ?? [],
+    ];
+    $build['head'] = ['#type' => 'container', '#attributes' => ['class' => ['meck-cc__head']]];
+    if ($has_heading) {
+      $build['head']['heading'] = Heading::build($resolved, ['id' => $id, 'classes' => ['meck-cc__heading']]);
+    }
+    if ($intro !== '') {
+      $build['head']['intro'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => \Drupal\Component\Utility\Html::escape($intro), '#attributes' => ['class' => ['meck-cc__intro']]];
+    }
+    $build['cards'] = $cards;
+    return $build;
   }
 
 }

@@ -269,4 +269,34 @@ class CommissionerCardsKernelTest extends KernelTestBase {
     $this->assertSame('full', CommissionerData::normalize(['style' => 'bogus'])['style']);
   }
 
+
+  /**
+   * 1.3.0: the title area: section named by its heading, intro, names one
+   * level lower; no title keeps the old markup.
+   */
+  public function testTitleArea(): void {
+    $data = $this->sample();
+    $data['heading_level'] = '2';
+    $block = \Drupal::service('plugin.manager.block')->createInstance('meck_commissioner_cards', [
+      'data' => CommissionerData::normalize($data),
+      'title_intro' => ['heading' => 'Meet your County Commissioners', 'heading_level' => '2', 'intro' => 'Nine commissioners <b>serve</b> the county.'],
+    ]);
+    $build = $block->build();
+    $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
+    $dom = new \DOMDocument();
+    @$dom->loadHTML('<?xml encoding="utf-8"?>' . $html);
+    $x = new \DOMXPath($dom);
+    $section = $x->query('//section[contains(@class,"meck-cc-block")]')->item(0);
+    $this->assertNotNull($section);
+    $h2 = $x->query('//section//h2')->item(0);
+    $this->assertSame('Meet your County Commissioners', trim($h2->textContent));
+    $this->assertSame($h2->getAttribute('id'), $section->getAttribute('aria-labelledby'));
+    $this->assertStringContainsString('Nine commissioners <b>serve</b>', $x->query('//p[@class="meck-cc__intro"]')->item(0)->textContent, 'The intro is plain text.');
+    $this->assertSame(0, $x->query('//section//h2[contains(@class,"meck-cc__name")]')->length);
+    $this->assertGreaterThan(0, $x->query('//h3[contains(@class,"meck-cc__name")]')->length, 'Names move one level below the title.');
+    // No title or intro: the block renders as before.
+    $plain = $this->renderCards($this->sample());
+    $this->assertSame(0, $plain->query('//section[contains(@class,"meck-cc-block")]')->length);
+  }
+
 }
