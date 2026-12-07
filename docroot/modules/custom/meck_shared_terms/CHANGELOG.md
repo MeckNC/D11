@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1 – Dec. 7, 2026
+
+- The term list page on a following site (Structure › Taxonomy › a shared list) now shows the
+  "managed on County" note and hides the Save and reorder controls. The form alter looked for
+  the vocabulary in a form key core doesn't set; it now reads the form state. Edit, delete and
+  add were already blocked by the access hooks.
+
 ## 1.2.0 – Dec. 7, 2026
 
 - **Facility Category is shared** (Mike, Dec. 7). County makes the terms; every other site
