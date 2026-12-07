@@ -1,0 +1,24 @@
+{#
+/**
+ * @file
+ * Meck form element label (1.0.97, #511).
+ *
+ * As the USWDS base template, except the "(optional)" hint shows only beside
+ * a real label title, never alone, and never on a field marked
+ * #meck_no_optional (the site search box). An untitled, not-required field
+ * gets no label element at all.
+ */
+#}
+{%
+  set classes = [
+    title_display == 'after' ? 'option',
+    title_display == 'invisible' ? 'visually-hidden',
+    required ? 'js-form-required',
+    required ? 'form-required',
+  ]
+%}
+{% set has_title = title is not empty and title|render|striptags|trim is not empty %}
+{% set show_optional = has_title and not required and form_optional_label and not element['#meck_no_optional'] %}
+{% if has_title or required -%}
+  <label{{ attributes.addClass(classes) }}>{{ title }}{% if show_optional %} <span class="usa-hint">{{ '(optional)'|t }}</span>{% endif %}</label>
+{%- endif %}
