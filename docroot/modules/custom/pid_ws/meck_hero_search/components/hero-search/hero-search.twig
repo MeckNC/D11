@@ -25,6 +25,7 @@
   photo and backdrop ? 'meck-hero-search--has-photo',
   photo and wave ? 'meck-hero-search--wave',
   not searching ? 'meck-hero-search--dept',
+  not searching and buttons ? 'meck-hero-search--side-buttons',
 ]|filter(c => c) %}
 <section class="{{ classes|join(' ') }}" id="{{ id }}" aria-labelledby="{{ id }}-h"{% if style %} style="{{ style }}"{% endif %} data-meck-hero-search>
   {% if photo %}
