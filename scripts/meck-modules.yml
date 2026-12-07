@@ -36,6 +36,15 @@ groups:
       - meck_embed_code
       - meck_news_page
       - meck_event_page
+      # Dec. 7, 2026 (Mike): every site has every Meck component, so roles
+      # set up on County import everywhere with their permissions intact.
+      # These four were site-only until now; the site groups below keep
+      # their follow-up steps. meck_saml (SAML sign-in) is the exception and
+      # stays off: turning it on changes how people sign in.
+      - meck_service_locations
+      - meck_waste_search
+      - meck_property_page
+      - meck_park
 
   - label: Sites with services (not parks or historic landmarks)
     sites: all
