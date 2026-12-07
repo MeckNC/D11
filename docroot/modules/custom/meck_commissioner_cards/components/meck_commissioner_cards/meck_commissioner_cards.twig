@@ -22,14 +22,14 @@
  * it. Reading order: name, role, title, party, district, text, then the one
  * link ("View Biography, NAME"), a Meck button (meck_buttons) in the party's
  * tone. The whole card is the link's click area.
- * Photos are decorative (alt="") because the name is right next to them.
+ * Photos use the DAM alt text (1.4.1); alt="" only when the DAM has none.
  */
 #}
 {% macro compact(card, heading_tag) %}
   <article class="meck-cc__card meck-cc__card--compact{{ card.photo ? ' meck-cc__card--photo' }}{{ card.link ? ' meck-cc__card--linked' }}">
     {% if card.photo %}
       <div class="meck-cc__photo">
-        <img src="{{ card.photo.src }}"{% if card.photo.srcset %} srcset="{{ card.photo.srcset }}" sizes="6rem"{% endif %} alt=""{% if card.photo.width %} width="{{ card.photo.width }}"{% endif %}{% if card.photo.height %} height="{{ card.photo.height }}"{% endif %} loading="lazy" decoding="async">
+        <img src="{{ card.photo.src }}"{% if card.photo.srcset %} srcset="{{ card.photo.srcset }}" sizes="6rem"{% endif %} alt="{{ card.photo.alt }}"{% if card.photo.width %} width="{{ card.photo.width }}"{% endif %}{% if card.photo.height %} height="{{ card.photo.height }}"{% endif %} loading="lazy" decoding="async">
       </div>
     {% endif %}
     <div class="meck-cc__main">
@@ -50,7 +50,7 @@
   <article class="meck-cc__card{{ chair ? ' meck-cc__card--chair' }}{{ card.photo ? ' meck-cc__card--photo' }}{{ card.link ? ' meck-cc__card--linked' }} meck-cc__card--{{ card.party ? card.party.key : 'none' }}" style="--mcc-party: {{ card.party ? card.party.color : 'var(--meck-button-navy-bg, #001e62)' }}">
     {% if card.photo %}
       <div class="meck-cc__photo">
-        <img src="{{ card.photo.src }}"{% if card.photo.srcset %} srcset="{{ card.photo.srcset }}" sizes="{{ chair ? '(min-width: 48rem) 20rem, 40vw' : '(min-width: 48rem) 11rem, 40vw' }}"{% endif %} alt=""{% if card.photo.width %} width="{{ card.photo.width }}"{% endif %}{% if card.photo.height %} height="{{ card.photo.height }}"{% endif %} loading="lazy" decoding="async">
+        <img src="{{ card.photo.src }}"{% if card.photo.srcset %} srcset="{{ card.photo.srcset }}" sizes="{{ chair ? '(min-width: 48rem) 20rem, 40vw' : '(min-width: 48rem) 11rem, 40vw' }}"{% endif %} alt="{{ card.photo.alt }}"{% if card.photo.width %} width="{{ card.photo.width }}"{% endif %}{% if card.photo.height %} height="{{ card.photo.height }}"{% endif %} loading="lazy" decoding="async">
       </div>
     {% endif %}
     <div class="meck-cc__main">

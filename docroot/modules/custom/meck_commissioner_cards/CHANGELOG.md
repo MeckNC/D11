@@ -3,6 +3,12 @@
 
 
 
+
+## 1.4.1 – Dec. 7, 2026
+
+- Photos use their alt text from the DAM (the media's description, AltText::mediaAlt) instead of
+  alt="" (Mike, Dec. 7); empty only when the DAM has none. The photo field's help says so.
+
 ## 1.4.0 – Dec. 7, 2026
 
 - Reorder cards (Mike, Dec. 7): in the block form each card has a drag handle and Move up /
