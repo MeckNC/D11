@@ -308,6 +308,37 @@ have a www /facility/ page. With `--apply` each moves to Archived
 made (old addresses show "page not found"), and the workflow's Archived
 emails for them are not sent.
 
+## Editing roles and the Editorial workflow
+
+Changes `config/default` and applies the same to a site without a full
+config import (the lists are in `scripts/data/meck-user-roles.yml`):
+
+```
+drush php:script scripts/meck-user-roles.php -- --dry-run
+drush php:script scripts/meck-user-roles.php
+drush cr
+```
+
+- **Editorial workflow:** a Ready to publish state, with Submit for
+  publishing (Draft to Ready to publish) and Send back to draft. The two
+  "Send to Review" transitions are removed and their states relabelled
+  "Retired: ..."; content already in them can still be published, archived
+  or moved to Draft. Publish can start from Draft. Submit for publishing and
+  Send back to draft send an email; Create New Draft no longer does. The
+  content types the workflow covers do not change.
+- **Roles:** Webmaster is now Department Webmaster and Content Admin is
+  Communication Specialist (machine names `webmaster` and `content_admin`
+  unchanged). Developer, Department Webmaster, Communication Specialist,
+  Content Contributor and Authenticated user gain and lose the permissions
+  listed in the data file; a permission a site does not define is skipped
+  and listed in the output.
+- **Deleted roles:** Department Services Contributor, Facilities
+  Contributor, Pages Contributor and Public Information Officer. Users who
+  had one keep their other roles; the dry run lists them.
+
+Running it again changes nothing. The roles hold no permissions for the
+`meck_*` content types yet.
+
 ## Blog turned off
 
 The Blog content type and the Blog Admin and Blog Contributor roles are

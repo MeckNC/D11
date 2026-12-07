@@ -28,18 +28,16 @@ dependencies:
 third_party_settings:
   workbench_email:
     workbench_email_templates:
-      create_new_draft:
+      submit_for_publishing:
+        transition_to_review: transition_to_review
+      send_back:
         back_to_draft: back_to_draft
-      archive:
-        to_archived: to_archived
       publish:
         to_published: to_published
       archived_published:
         to_published: to_published
-      review:
-        transition_to_review: transition_to_review
-      send_to_review_ada:
-        transition_to_review_ada: transition_to_review_ada
+      archive:
+        to_archived: to_archived
 id: editorial
 label: Editorial
 type: content_moderation
@@ -52,12 +50,12 @@ type_settings:
       default_revision: true
     draft:
       label: Draft
-      weight: -3
+      weight: -4
       published: false
       default_revision: false
     in_review_ada:
-      label: 'In Review: ADA'
-      weight: -1
+      label: 'Retired: In Review: ADA'
+      weight: 6
       published: false
       default_revision: false
     published:
@@ -65,9 +63,14 @@ type_settings:
       weight: 0
       published: true
       default_revision: true
+    ready_to_publish:
+      label: 'Ready to publish'
+      weight: -3
+      published: false
+      default_revision: false
     review:
-      label: 'In Review: Editorial'
-      weight: -2
+      label: 'Retired: In Review: Editorial'
+      weight: 5
       published: false
       default_revision: false
   transitions:
@@ -77,6 +80,7 @@ type_settings:
         - draft
         - in_review_ada
         - published
+        - ready_to_publish
         - review
       to: archived
       weight: 1
@@ -93,35 +97,32 @@ type_settings:
         - draft
         - in_review_ada
         - published
+        - ready_to_publish
         - review
       to: draft
       weight: -3
     publish:
       label: Publish
       from:
-        - in_review_ada
-        - published
-      to: published
-      weight: 0
-    review:
-      label: 'Send to Review: Editorial'
-      from:
-        - archived
         - draft
         - in_review_ada
         - published
+        - ready_to_publish
         - review
-      to: review
-      weight: -2
-    send_to_review_ada:
-      label: 'Send to Review: ADA'
+      to: published
+      weight: 0
+    send_back:
+      label: 'Send back to draft'
       from:
-        - archived
-        - in_review_ada
-        - published
-        - review
-      to: in_review_ada
+        - ready_to_publish
+      to: draft
       weight: -1
+    submit_for_publishing:
+      label: 'Submit for publishing'
+      from:
+        - draft
+      to: ready_to_publish
+      weight: -2
   entity_types:
     node:
       - facility
