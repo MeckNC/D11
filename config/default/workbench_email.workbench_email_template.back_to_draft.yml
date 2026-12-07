@@ -2,6 +2,8 @@ uuid: 2a7865bc-6bdd-492b-961f-34ae29044fa9
 langcode: en
 status: true
 dependencies:
+  config:
+    - workflows.workflow.editorial
   module:
     - acquia_cms_common
 third_party_settings:
@@ -16,6 +18,17 @@ label: 'Back to Draft'
 format: plain_text
 subject: '[node:title] State Changed'
 recipient_types:
+  author:
+    id: author
+    provider: workbench_email
+    status: false
+    settings: {  }
+  email:
+    id: email
+    provider: workbench_email
+    status: false
+    settings:
+      fields: {  }
   entity_reference_user:
     id: entity_reference_user
     provider: workbench_email
@@ -23,14 +36,34 @@ recipient_types:
     settings:
       fields:
         - 'node:revision_uid'
+  fixed_email:
+    id: fixed_email
+    provider: workbench_email
+    status: false
+    settings:
+      recipients: ''
   last_revision_author:
     id: last_revision_author
     provider: workbench_email
     status: true
     settings: {  }
+  role:
+    id: role
+    provider: workbench_email
+    status: false
+    settings:
+      roles: {  }
+  roles_with_access:
+    id: roles_with_access
+    provider: workbench_email
+    status: false
+    settings:
+      roles: {  }
 bundles: {  }
 body:
   value: "<p>[node:title] was moved back to draft, Please check.</p>\r\n"
   format: plain_text
 replyTo: ''
-transitions: {  }
+transitions:
+  editorial:
+    send_back: send_back

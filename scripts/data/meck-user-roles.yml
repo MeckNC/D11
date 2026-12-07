@@ -766,6 +766,9 @@ workflow:
         - archived
       to: published
       weight: 2
+    # Not from ready_to_publish: two transitions between the same pair of
+    # states cannot both work (Drupal uses the first), and Ready to publish
+    # to Draft must be Send back to draft, which sends the email.
     create_new_draft:
       label: 'Create New Draft'
       from:
@@ -773,7 +776,6 @@ workflow:
         - draft
         - in_review_ada
         - published
-        - ready_to_publish
         - review
       to: draft
       weight: -3
