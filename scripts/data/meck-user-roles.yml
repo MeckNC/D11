@@ -1436,3 +1436,19 @@ workflow:
   # recipients a template has (the page's last editor, other roles) stay.
   email_recipients:
     role: webmaster
+    # Roles taken off a template's recipients.
+    remove_roles:
+      to_archived:
+        - administrator
+  # Email subjects (set on Stage, Dec. 7, 2026). Only changed where a site
+  # still has the old subject, so a subject edited on a site is kept.
+  email_subjects:
+    back_to_draft:
+      from: '[node:title] State Changed'
+      to: '[node:title] State Changed - Draft'
+    to_archived:
+      from: '[node:title] State Changed'
+      to: '[node:title] State Changed - Archived'
+    to_published:
+      from: '[node:title] State Changed'
+      to: '[node:title] State Changed Published'

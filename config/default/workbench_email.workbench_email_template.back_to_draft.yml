@@ -17,7 +17,7 @@ _core:
 id: back_to_draft
 label: 'Back to Draft'
 format: plain_text
-subject: '[node:title] State Changed'
+subject: '[node:title] State Changed - Draft'
 recipient_types:
   author:
     id: author
