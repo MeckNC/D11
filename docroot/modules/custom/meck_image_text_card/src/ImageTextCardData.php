@@ -19,6 +19,13 @@ use Drupal\meck_component_base\LinkField;
 final class ImageTextCardData {
 
   /**
+   * Longest card title kept: a page title's own limit (Mike, Dec. 7, 2026).
+   *
+   * Titles were cut mid-word at a shorter limit; the whole title shows now.
+   */
+  public const TITLE_MAX = 255;
+
+  /**
    * Most cards in one block.
    */
   public const MAX_CARDS = 12;
@@ -148,7 +155,7 @@ final class ImageTextCardData {
     return [
       'tag' => static::line($card['tag'], 40),
       'media_uuid' => preg_match('/^[0-9a-f-]{36}$/i', $uuid) ? $uuid : '',
-      'title' => static::line($card['title'], 100),
+      'title' => static::line($card['title'], self::TITLE_MAX),
       'text' => mb_substr(trim(is_scalar($card['text']) ? (string) $card['text'] : ''), 0, 400),
       'link' => static::line($card['link'], 2048),
       'action_text' => static::line($card['action_text'], 40) ?: 'Learn More',

@@ -1,5 +1,11 @@
 # Changelog
 
+
+## 1.5.1 – Dec. 7, 2026
+
+- Card titles are kept whole (up to 255 characters, a page title's own limit). They were cut
+  mid-word at a shorter limit when saved and when shown.
+
 ## 1.5.0 (Dec. 3, 2026)
 
 - Cards per row: 5 and 6 (as well as 2, 3 and 4). Cards and gaps are smaller at 5 and 6 so they fit; a narrow section still gets fewer, and phones one.

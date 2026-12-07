@@ -51,4 +51,14 @@ final class ButtonsTest extends UnitTestCase {
     $this->assertFalse(ImageTextCardData::isEmpty($card));
   }
 
+
+  /**
+   * Long titles are kept whole, not cut at 100 characters (Dec. 7, 2026).
+   */
+  public function testLongTitleKept(): void {
+    $title = 'Stewart Creek Phase 2 Historic Stewart Creek Stream Enhancement Stream Restoration, Water Quality Improvements and Erosion Control Project';
+    $this->assertSame($title, ImageTextCardData::cleanCard(['title' => $title])['title']);
+    $this->assertSame(255, mb_strlen(ImageTextCardData::cleanCard(['title' => str_repeat('a', 300)])['title']));
+  }
+
 }

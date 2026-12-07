@@ -2,6 +2,12 @@
 
 
 
+
+## 1.3.2 – Dec. 7, 2026
+
+- Card titles are kept whole (up to 255 characters, a page title's own limit). They were cut
+  mid-word at a shorter limit when saved and when shown.
+
 ## 1.3.1 – Dec. 7, 2026
 
 - The "View all" link is in the component's accent color (the heading bar's; Light Orange

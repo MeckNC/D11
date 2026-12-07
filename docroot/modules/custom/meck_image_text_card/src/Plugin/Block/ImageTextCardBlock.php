@@ -243,7 +243,7 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       '#type' => 'textfield',
       '#title' => $this->t('Title'),
       '#default_value' => $card['title'],
-      '#maxlength' => 100,
+      '#maxlength' => 255,
     ];
     $el['text'] = [
       '#type' => 'textarea',

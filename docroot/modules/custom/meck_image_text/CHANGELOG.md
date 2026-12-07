@@ -1,5 +1,11 @@
 # Changelog
 
+
+## 1.2.1 – Dec. 7, 2026
+
+- Card titles are kept whole (up to 255 characters, a page title's own limit). They were cut
+  mid-word at a shorter limit when saved and when shown.
+
 ## 1.1.1 (Nov. 26, 2026)
 
 - Renamed "Image text (2 col)" in Layout Builder, so it is not confused with "Image text cards".

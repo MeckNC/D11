@@ -1,6 +1,11 @@
 # Changelog
 
 
+## 1.4.3 – Dec. 7, 2026
+
+- Card titles are kept whole (up to 255 characters, a page title's own limit). They were cut
+  mid-word at a shorter limit when saved and when shown.
+
 ## 1.4.2 – Dec. 7, 2026
 
 - Department: when the old Department field is empty (all but one service on Stage), the

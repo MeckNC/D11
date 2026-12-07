@@ -13,6 +13,13 @@ use Drupal\meck_component_base\LinkField;
 final class IconCardData {
 
   /**
+   * Longest card title kept: a page title's own limit (Mike, Dec. 7, 2026).
+   *
+   * Titles were cut mid-word at a shorter limit; the whole title shows now.
+   */
+  public const TITLE_MAX = 255;
+
+  /**
    * Most cards in one block.
    */
   public const MAX_CARDS = 12;
@@ -110,7 +117,7 @@ final class IconCardData {
       $card = [
         'icon' => FontAwesome::cleanName(static::line($row['icon'] ?? '', 60)),
         'icon_style' => FontAwesome::style((string) ($row['icon_style'] ?? 'solid')),
-        'title' => static::line($row['title'] ?? '', 80),
+        'title' => static::line($row['title'] ?? '', self::TITLE_MAX),
         'description' => static::line($row['description'] ?? '', 200),
         'link' => trim(is_scalar($row['link'] ?? '') ? (string) ($row['link'] ?? '') : ''),
         'color' => is_string($row['color'] ?? NULL) ? trim($row['color']) : '',
