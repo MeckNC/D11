@@ -32,11 +32,6 @@ type_settings:
       weight: -4
       published: false
       default_revision: false
-    in_review_ada:
-      label: 'Retired: In Review: ADA'
-      weight: 6
-      published: false
-      default_revision: false
     published:
       label: Published
       weight: 0
@@ -47,20 +42,13 @@ type_settings:
       weight: -3
       published: false
       default_revision: false
-    review:
-      label: 'Retired: In Review: Editorial'
-      weight: 5
-      published: false
-      default_revision: false
   transitions:
     archive:
       label: Archive
       from:
         - draft
-        - in_review_ada
         - published
         - ready_to_publish
-        - review
       to: archived
       weight: 1
     archived_published:
@@ -74,19 +62,15 @@ type_settings:
       from:
         - archived
         - draft
-        - in_review_ada
         - published
-        - review
       to: draft
       weight: -3
     publish:
       label: Publish
       from:
         - draft
-        - in_review_ada
         - published
         - ready_to_publish
-        - review
       to: published
       weight: 0
     send_back:
