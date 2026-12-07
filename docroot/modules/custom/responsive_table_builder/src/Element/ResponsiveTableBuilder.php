@@ -177,7 +177,7 @@ class ResponsiveTableBuilder extends FormElementBase {
     $element['help'] = [
       '#type' => 'html_tag',
       '#tag' => 'p',
-      '#value' => new TranslatableMarkup('Type in the cells as the table looks on a wide screen, or import it from Excel or CSV. Use "Edit cell" for links, bold, lists or a cell type. Keep headings short: they label every value in their column or row.'),
+      '#value' => new TranslatableMarkup('Type in the cells as the table looks on a wide screen, or import it from Excel or CSV. HTML typed or pasted into a cell (for example a link) is kept. Use a cell\'s "Edit" button for links, bold, lists or a cell type. Keep headings short: they label every value in their column or row.'),
       '#attributes' => ['class' => ['rtb-builder__help']],
       '#weight' => -99,
     ];
@@ -700,6 +700,13 @@ class ResponsiveTableBuilder extends FormElementBase {
   }
 
   /**
+   * TRUE when text holds HTML tags (an opening or closing tag, or <br>).
+   */
+  public static function looksLikeHtml(string $text): bool {
+    return (bool) preg_match('#</?[a-z][a-z0-9]*(\s[^<>]*)?/?>#i', $text);
+  }
+
+  /**
    * A cell from plain text typed in the grid or imported.
    *
    * @return array{text: string, format: string, type: string, scope: string, align: string, valign: string}
@@ -708,8 +715,17 @@ class ResponsiveTableBuilder extends FormElementBase {
   public static function plainCell(string $text, array $keep = []): array {
     $text = trim($text);
     [$format, $escapes] = static::pasteFormat();
-    // Quotes need no escaping in element text; keep them readable.
-    $stored = $escapes ? $text : htmlspecialchars($text, ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    // 1.7.0 (Mike, Dec. 7, 2026): HTML typed, pasted or imported into a cell
+    // (for example <a href="…">Form</a>) is kept as HTML in the cell's text
+    // format (Full HTML here) and filtered by it on output, instead of
+    // showing the tags as text. Other text is escaped as before.
+    if (!$escapes && static::looksLikeHtml($text)) {
+      $stored = $text;
+    }
+    else {
+      // Quotes need no escaping in element text; keep them readable.
+      $stored = $escapes ? $text : htmlspecialchars($text, ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
     return [
       'text' => $stored,
       'format' => $stored === '' ? '' : $format,
@@ -1014,6 +1030,12 @@ class ResponsiveTableBuilder extends FormElementBase {
             '#markup' => '<span class="rtb-grid__marks">(' . Html::escape(implode(', ', $marks)) . ')</span>',
           ];
         }
+        // 1.7.0 (Mike, Dec. 7, 2026): every cell has its own "Edit" button
+        // that opens the rich text editor (links, bold, lists) for it, so
+        // formatting is not hidden behind the "Cell to edit" picker.
+        if ($edit_cell !== [$r, $c]) {
+          $item['edit'] = $button('cell_edit_at', $r * 1000 + $c, new TranslatableMarkup('Edit'), 'cell-editor', ['rtb-grid__edit'], new TranslatableMarkup('Edit Row @r, Column @c (links, bold, lists)', ['@r' => $rn, '@c' => $cn]));
+        }
         $grid['scroll']['rows'][$r]["c$c"] = $item;
       }
       // Row alignment (1.5.2): applies to every cell in the row. The visible
@@ -1289,6 +1311,18 @@ class ResponsiveTableBuilder extends FormElementBase {
           array_merge($parents, ['grid', 'edit', 'cell']),
         ) ?? '0:0');
         [$r, $c] = array_map('intval', explode(':', $pick . ':0'));
+        if (isset($rows[$r][$c])) {
+          $edit = [$r, $c];
+          $message = new TranslatableMarkup('Editing Row @r, Column @c below the table.', [
+            '@r' => $r + 1,
+            '@c' => $c + 1,
+          ]);
+          $focus = 'cell-editor';
+        }
+        break;
+
+      case 'cell_edit_at':
+        [$r, $c] = [intdiv($i, 1000), $i % 1000];
         if (isset($rows[$r][$c])) {
           $edit = [$r, $c];
           $message = new TranslatableMarkup('Editing Row @r, Column @c below the table.', [

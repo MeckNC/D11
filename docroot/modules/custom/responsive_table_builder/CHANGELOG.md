@@ -1,5 +1,14 @@
 # Changelog
 
+
+## 1.7.0 – Dec. 7, 2026
+
+- Full HTML in cells (Mike, Dec. 7). HTML typed into a grid cell, pasted or imported (for
+  example `<a href="…">Form</a>`) is kept as HTML in the cell's text format (Full HTML on the
+  Meck sites) and filtered by it on output, instead of showing the tags as text.
+- Every cell has its own "Edit" button that opens the rich text editor (links, bold, lists) for
+  that cell; the "Cell to edit" picker stays.
+
 ## 1.6.4 – Nov. 15, 2026
 
 Muted gray from the palette; gray header focus outline.

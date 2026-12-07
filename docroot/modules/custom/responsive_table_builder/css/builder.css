@@ -244,3 +244,15 @@
   margin-top: 0.25em;
   font-size: 0.875em;
 }
+
+/* 1.7.0: each cell's own "Edit" button (rich text for that cell). */
+.rtb-grid__cell {
+  position: relative;
+}
+.rtb-grid__cell .rtb-grid__edit.button {
+  display: inline-block;
+  margin: 0.25rem 0 0;
+  min-height: 24px;
+  padding: 0.125rem 0.625rem;
+  font-size: 0.8125rem;
+}
