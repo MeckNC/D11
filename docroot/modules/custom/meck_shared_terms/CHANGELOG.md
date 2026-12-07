@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2.0 – Dec. 7, 2026
+
+- **Facility Category is shared** (Mike, Dec. 7). County makes the terms; every other site
+  follows with read-only copies (same IDs), like the six other lists. The County address comes
+  from the same resolver as before (meck_fontawesome's source site: County Dev, County Stage or
+  www by environment, settings.php override).
+- A site's own facility category with the same name as County's **takes County's ID** (same term
+  number, so tagged facilities keep it). One County doesn't have is **kept, not deleted**, and is
+  listed on Configuration › Meck Components › Shared terms and in the sync message.
+- `meck_shared_terms_post_update_facility_category_follows_county` runs the first sync during
+  `drush updb`, so the list is there right after the deploy.
+- "Load now", `drush meck-shared-terms:sync` and the update ask past Drupal's page cache and
+  Varnish (a query string the feed ignores), so they never read a feed cached before a deploy.
+  Cron still uses If-None-Match.
+- No field changes: field_facility_category stays required.
+
 ## 1.1.0 – Dec. 5, 2026
 
 - **News category and Events category are shared too** (Mike, Dec. 5: made on County for

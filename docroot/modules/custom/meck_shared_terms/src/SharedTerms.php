@@ -17,6 +17,8 @@ use GuzzleHttp\ClientInterface;
 /**
  * County's shared vocabularies, followed by every other site.
  *
+ * 1.2.0: Facility Category joins the six earlier lists.
+ *
  * County (www: meck_fontawesome's source site) publishes its terms at
  * /meck-shared-terms.json. Every other site reads that feed on cron (at most
  * every cache_ttl, 10 minutes, with If-None-Match so an unchanged feed is a
@@ -30,14 +32,24 @@ final class SharedTerms {
   /**
    * The shared vocabularies.
    */
-  public const VOCABULARIES = ['department', 'service_type', 'program_type', 'age_group', 'news_category', 'events_category'];
+  public const VOCABULARIES = ['department', 'service_type', 'program_type', 'age_group', 'news_category', 'events_category', 'facility_category'];
 
   /**
    * Lists each site kept on its own before (Dec. 2026): a local term with
    * the same name as County's takes County's ID instead of being reported,
    * so its news and events keep their category.
    */
-  public const ADOPT_BY_NAME = ['news_category', 'events_category'];
+  public const ADOPT_BY_NAME = ['news_category', 'events_category', 'facility_category'];
+
+  /**
+   * Lists whose local terms that County doesn't have are reported (1.2.0).
+   *
+   * Facility Category was a local list on every site until Dec. 2026. A
+   * local term County has (same name) takes County's ID above; one County
+   * doesn't have stays as it is, so facilities tagged with it keep it, and
+   * is listed on the status page and in drush instead of being deleted.
+   */
+  public const REPORT_LOCAL = ['facility_category'];
 
   public const FORMAT = 'meck-shared-terms/1';
 
@@ -48,6 +60,8 @@ final class SharedTerms {
   private const STATE_STATUS = 'meck_shared_terms.status';
 
   private const STATE_SYNCED = 'meck_shared_terms.synced';
+
+  private const STATE_LOCAL = 'meck_shared_terms.local_only';
 
   /**
    * Extra fields copied when both sites have them.
@@ -138,6 +152,16 @@ final class SharedTerms {
   }
 
   /**
+   * Local terms County doesn't have, from the last sync (REPORT_LOCAL lists).
+   *
+   * @return array<string, array<int, string>>
+   *   vid => [term id => name].
+   */
+  public function localOnly(): array {
+    return (array) $this->state->get(self::STATE_LOCAL, []);
+  }
+
+  /**
    * Reads County's feed when the last check is older than cache_ttl.
    */
   public function refreshIfStale(): ?array {
@@ -155,7 +179,10 @@ final class SharedTerms {
    * Reads County's feed now and applies it ("Load now", drush, deploy).
    *
    * @param bool $force
-   *   Skip If-None-Match (apply even when County says nothing changed).
+   *   Skip If-None-Match (apply even when County says nothing changed) and,
+   *   since 1.2.0, ask past Drupal's page cache and Varnish (a query string
+   *   the feed ignores), so a deploy or "Load now" never reads a copy cached
+   *   before County's code changed.
    *
    * @return array<string, int>|null
    *   Counts (created, updated, unpublished, conflicts), NULL on failure or
@@ -177,7 +204,8 @@ final class SharedTerms {
       if (!$force && $status['etag'] !== '' && $status['url'] === $url) {
         $headers['If-None-Match'] = $status['etag'];
       }
-      $response = $this->httpClient->request('GET', $url, [
+      $request_url = $force ? $url . '?fresh=' . $this->time->getCurrentTime() : $url;
+      $response = $this->httpClient->request('GET', $request_url, [
         'timeout' => 10,
         'connect_timeout' => 3,
         'allow_redirects' => FALSE,
@@ -203,6 +231,11 @@ final class SharedTerms {
       $result = $this->apply($feed['vocabularies']);
       $etag = $response->getHeaderLine('ETag') ?: '"' . ($feed['hash'] ?? '') . '"';
       $message = vsprintf('%d created, %d updated, %d unpublished, %d matched by name, %d left alone (same name, other ID)', [$result['created'], $result['updated'], $result['unpublished'], $result['adopted'], $result['conflicts']]);
+      foreach ($this->localOnly() as $vid => $names) {
+        if ($names) {
+          $message .= vsprintf('; %s: %d local term(s) County does not have, kept as they are (%s)', [$vid, count($names), implode(', ', $names)]);
+        }
+      }
       $this->state->set(self::STATE_STATUS, ['checked' => $this->time->getCurrentTime(), 'ok' => TRUE, 'message' => $message, 'etag' => $etag, 'url' => $url]);
       if ($result['created'] || $result['updated'] || $result['unpublished'] || $result['adopted']) {
         $this->loggerFactory->get('meck_shared_terms')->notice('Shared terms from @host: @message.', ['@host' => $this->sourceHost(), '@message' => $message]);
@@ -229,6 +262,7 @@ final class SharedTerms {
     $counts = ['created' => 0, 'updated' => 0, 'unpublished' => 0, 'conflicts' => 0, 'adopted' => 0];
     $this->adopted = [];
     $synced = (array) $this->state->get(self::STATE_SYNCED, []);
+    $local_only = [];
     foreach (self::VOCABULARIES as $vid) {
       if (!isset($vocabularies[$vid]) || !is_array($vocabularies[$vid]) || !$this->entityTypeManager->getStorage('taxonomy_vocabulary')->load($vid)) {
         continue;
@@ -327,8 +361,16 @@ final class SharedTerms {
         }
       }
       $synced[$vid] = array_values(array_filter(array_keys($items), static fn($u) => isset($local[$u])));
+      if (in_array($vid, self::REPORT_LOCAL, TRUE)) {
+        foreach ($local as $uuid => $term) {
+          if (!isset($items[$uuid]) && !$term->isNew()) {
+            $local_only[$vid][(int) $term->id()] = (string) $term->label();
+          }
+        }
+      }
     }
     $this->state->set(self::STATE_SYNCED, $synced);
+    $this->state->set(self::STATE_LOCAL, $local_only);
     if ($this->adopted) {
       $this->reindexTaggedWith($this->adopted);
     }

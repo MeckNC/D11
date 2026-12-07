@@ -26,7 +26,7 @@ final class StatusForm extends FormBase {
   }
 
   public function buildForm(array $form, FormStateInterface $form_state): array {
-    $lists = $this->t('Department, Service type, Program type, Age group, News category and Events category');
+    $lists = $this->t('Department, Service type, Program type, Age group, News category, Events category and Facility category');
     if ($this->terms->isSource()) {
       $form['note'] = [
         '#markup' => '<p>' . $this->t('This is County: @lists are edited here (Structure > Taxonomy), and every other site follows within about 10 minutes, keeping the same IDs. Feed: <a href=":feed">@feed</a>.', [
@@ -48,6 +48,21 @@ final class StatusForm extends FormBase {
         $this->t('Result: @ok @message', ['@ok' => $status['ok'] === FALSE ? $this->t('failed:') : '', '@message' => $status['message']]),
       ],
     ];
+    // 1.2.0: local terms County doesn't have (kept, never deleted).
+    foreach ($this->terms->localOnly() as $vid => $names) {
+      if ($names) {
+        $form['local_' . $vid] = [
+          '#type' => 'details',
+          '#title' => $this->t('@list: @count local term(s) County does not have', [
+            '@list' => \Drupal\taxonomy\Entity\Vocabulary::load($vid)?->label() ?? $vid,
+            '@count' => count($names),
+          ]),
+          '#open' => TRUE,
+          'text' => ['#markup' => '<p>' . $this->t('These were made on this site before the list came from County. They are kept, so content tagged with them keeps them. Add them on County if they are still needed, or retag the content.') . '</p>'],
+          'list' => ['#theme' => 'item_list', '#items' => array_values($names)],
+        ];
+      }
+    }
     $form['actions'] = ['#type' => 'actions'];
     $form['actions']['load'] = ['#type' => 'submit', '#value' => $this->t('Load now')];
     return $form;

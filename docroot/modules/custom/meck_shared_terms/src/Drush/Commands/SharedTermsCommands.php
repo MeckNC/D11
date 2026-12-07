@@ -23,7 +23,7 @@ final class SharedTermsCommands extends DrushCommands {
   }
 
   #[CLI\Command(name: 'meck-shared-terms:sync')]
-  #[CLI\Usage(name: 'drush meck-shared-terms:sync', description: 'Make this site\'s Department, Service type, Program type and Age group match County.')]
+  #[CLI\Usage(name: 'drush meck-shared-terms:sync', description: 'Make this site\'s shared lists (Department, Service type, Program type, Age group, News and Events category, Facility category) match County.')]
   public function sync(): int {
     if ($this->terms->isSource()) {
       $this->output()->writeln('This is County: the other sites follow it.');
