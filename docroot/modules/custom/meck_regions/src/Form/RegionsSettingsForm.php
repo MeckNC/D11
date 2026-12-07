@@ -66,6 +66,19 @@ final class RegionsSettingsForm extends ConfigFormBase {
         'visible' => [':input[name="site_department"]' => ['value' => SiteDepartment::COUNTY]],
       ],
     ];
+    // 1.0.15 (Mike, Dec. 6, 2026): the breadcrumb's first crumb is the home
+    // icon and this abbreviation, for example BOCC.
+    $form['site_abbreviation'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Department abbreviation'),
+      '#description' => $this->t('Shown after the home icon at the start of the breadcrumb, for example BOCC. Leave blank to use the initials of the department name.'),
+      '#default_value' => (string) ($config->get('site_abbreviation') ?? ''),
+      '#maxlength' => 16,
+      '#size' => 16,
+      '#states' => [
+        'invisible' => [':input[name="site_department"]' => ['value' => SiteDepartment::COUNTY]],
+      ],
+    ];
     $form['www_note'] = [
       '#type' => 'container',
       '#attributes' => ['class' => ['messages', 'messages--status']],
@@ -234,6 +247,7 @@ final class RegionsSettingsForm extends ConfigFormBase {
     $this->config(CountySource::CONFIG)
       ->set('site_department', (string) $form_state->getValue('site_department'))
       ->set('county_title', trim((string) $form_state->getValue('county_title')))
+      ->set('site_abbreviation', trim((string) $form_state->getValue('site_abbreviation')))
       ->set('county_base_url', $form_state->getValue('county_base_url'))
       ->set('menu_mode', $form_state->getValue('menu_mode'))
       ->set('footer_mode', $form_state->getValue('footer_mode'))

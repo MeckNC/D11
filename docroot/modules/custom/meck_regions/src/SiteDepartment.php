@@ -49,6 +49,33 @@ final class SiteDepartment {
   }
 
   /**
+   * The short name after the breadcrumb's home icon (1.0.15), for example
+   * BOCC: the saved abbreviation, else the department name's initials
+   * ("and", "of", "the", "for" skipped), else ''.
+   */
+  public function abbreviation(?CacheableMetadata $cache = NULL): string {
+    $cache?->addCacheTags([CountySource::TAG]);
+    $saved = trim((string) ($this->config->get(CountySource::CONFIG)->get('site_abbreviation') ?? ''));
+    if ($saved !== '') {
+      return $saved;
+    }
+    $department = $this->current($cache);
+    return $department ? self::initials($department['name']) : '';
+  }
+
+  /**
+   * Initials of a name: "Office of Tax Administration" gives OTA.
+   */
+  public static function initials(string $name): string {
+    $words = preg_split('/[\s\-\/,]+/u', trim($name), -1, PREG_SPLIT_NO_EMPTY);
+    $words = array_values(array_filter($words, static fn(string $w): bool => !in_array(mb_strtolower($w), ['and', '&', 'of', 'the', 'for'], TRUE)));
+    if (count($words) === 1) {
+      return $words[0];
+    }
+    return implode('', array_map(static fn(string $w): string => mb_strtoupper(mb_substr($w, 0, 1)), $words));
+  }
+
+  /**
    * Department options for the select, sorted by name, keyed by UUID.
    */
   public function options(): array {

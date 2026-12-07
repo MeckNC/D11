@@ -100,8 +100,7 @@ function _meck_uswds_breadcrumb_build(): ?array {
   if ($name === 'entity.node.canonical' && $node instanceof \Drupal\node\NodeInterface && $node->bundle() === 'meck_news') {
     return NULL;
   }
-  $breadcrumb = \Drupal::service('breadcrumb')->build($route_match);
-  $build = $breadcrumb->toRenderable();
+  $build = _meck_uswds_breadcrumb_trail();
   if ($node instanceof \Drupal\node\NodeInterface && $name === 'entity.node.canonical') {
     $current = (string) $node->label();
   }
@@ -116,6 +115,61 @@ function _meck_uswds_breadcrumb_build(): ?array {
   if (empty($build['#links']) && $current === '') {
     return NULL;
   }
+  return $build;
+}
+
+/**
+ * The breadcrumb links from the URL path (1.0.94, Mike, Dec. 6, 2026).
+ *
+ * The first crumb is the site home, named by the department abbreviation
+ * (BOCC) and shown with the home icon; then one crumb per parent path, so
+ * /ordinances/zoning-ordinance gives BOCC > Ordinances > Zoning Ordinance.
+ * A parent path that is a page links to it with its title; one that is not
+ * shows its words without a link. The current page is added by the caller.
+ */
+function _meck_uswds_breadcrumb_trail(): array {
+  $cache = new CacheableMetadata();
+  $cache->addCacheContexts(['url.path']);
+  $abbr = '';
+  if (\Drupal::hasService('meck_regions.site_department')) {
+    $departments = \Drupal::service('meck_regions.site_department');
+    $abbr = method_exists($departments, 'abbreviation') ? $departments->abbreviation($cache) : '';
+  }
+  $links = [\Drupal\Core\Link::fromTextAndUrl($abbr !== '' ? $abbr : t('Home'), \Drupal\Core\Url::fromRoute('<front>'))];
+  $path = \Drupal::service('path.current')->getPath();
+  $alias = \Drupal::service('path_alias.manager')->getAliasByPath($path);
+  $segments = array_values(array_filter(explode('/', trim($alias, '/')), 'strlen'));
+  array_pop($segments);
+  $prefix = '';
+  foreach ($segments as $segment) {
+    $prefix .= '/' . $segment;
+    $text = ucfirst(str_replace(['-', '_'], ' ', rawurldecode($segment)));
+    $url = NULL;
+    try {
+      $candidate = \Drupal\Core\Url::fromUserInput($prefix);
+      if ($candidate->isRouted() && $candidate->getRouteName() !== '<none>') {
+        $access = $candidate->access(NULL, TRUE);
+        $cache->addCacheableDependency($access);
+        if ($access->isAllowed()) {
+          $url = $candidate;
+          $params = $candidate->getRouteParameters();
+          if ($candidate->getRouteName() === 'entity.node.canonical' && !empty($params['node'])) {
+            $parent = \Drupal::entityTypeManager()->getStorage('node')->load($params['node']);
+            if ($parent) {
+              $cache->addCacheableDependency($parent);
+              $text = (string) \Drupal::service('entity.repository')->getTranslationFromContext($parent)->label();
+            }
+          }
+        }
+      }
+    }
+    catch (\Throwable) {
+      $url = NULL;
+    }
+    $links[] = $url ? \Drupal\Core\Link::fromTextAndUrl($text, $url) : \Drupal\Core\Link::fromTextAndUrl($text, \Drupal\Core\Url::fromRoute('<none>'));
+  }
+  $build = ['#theme' => 'breadcrumb', '#links' => $links];
+  $cache->applyTo($build);
   return $build;
 }
 

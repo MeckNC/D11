@@ -51,6 +51,10 @@ meck_regions.settings:
       type: string
       label: 'This site is: county, or a Department term UUID'
       requiredKey: false
+    site_abbreviation:
+      type: string
+      label: 'Department abbreviation shown in the breadcrumb'
+      requiredKey: false
     url:
       type: uri
       label: 'Legacy county URL'
