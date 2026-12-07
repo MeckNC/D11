@@ -1724,3 +1724,43 @@ svg.ext.ext path {
     grid-row: auto;
   }
 }
+
+/* 1.0.94 (Mike, Dec. 6, 2026): breadcrumb text and links take the band's
+   text color (the H1's color off the band), links underlined, and half the
+   space above and below it. */
+.meck-node-title .meck-node-title__breadcrumb,
+.meck-node-title .meck-node-title__breadcrumb .usa-breadcrumb,
+.meck-node-title .meck-node-title__breadcrumb .usa-breadcrumb__list-item,
+.meck-node-title .meck-node-title__breadcrumb .usa-current,
+.meck-node-title .meck-node-title__breadcrumb a.usa-breadcrumb__link,
+.meck-node-title .meck-node-title__breadcrumb a.usa-breadcrumb__link:visited,
+.meck-node-title .meck-node-title__breadcrumb a.usa-breadcrumb__link:hover,
+.meck-node-title .meck-node-title__breadcrumb a.usa-breadcrumb__link span {
+  color: var(--meck-title-band-foreground, #333) !important;
+}
+.meck-node-title:not(.meck-title-band) .meck-node-title__breadcrumb,
+.meck-node-title:not(.meck-title-band) .meck-node-title__breadcrumb * {
+  color: #333 !important;
+}
+.meck-node-title .meck-node-title__breadcrumb a.usa-breadcrumb__link,
+.meck-node-title .meck-node-title__breadcrumb a.usa-breadcrumb__link span {
+  text-decoration: underline !important;
+  text-underline-offset: 0.15em;
+}
+.meck-node-title__breadcrumb .meck-breadcrumb.usa-breadcrumb {
+  margin-bottom: 0.25rem;
+}
+.meck-node-title.meck-title-band:has(> .meck-node-title__breadcrumb) {
+  padding-top: 0.5625rem;
+}
+.meck-node-title:not(.meck-title-band) .meck-node-title__breadcrumb {
+  margin-top: 0.75rem;
+}
+.meck-node-title:not(.meck-title-band):has(> .meck-node-title__breadcrumb) > .meck-page-title {
+  margin-top: 0;
+}
+@media (min-width: 1024px) {
+  .meck-node-title.meck-title-band:has(> .meck-node-title__breadcrumb) {
+    padding-top: 0.9375rem;
+  }
+}
