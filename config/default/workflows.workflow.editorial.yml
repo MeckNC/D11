@@ -13,6 +13,7 @@ dependencies:
     - node.type.meck_page
     - node.type.meck_service
     - node.type.news
+    - node.type.ordinance
     - node.type.page
     - node.type.service
   module:
@@ -97,6 +98,7 @@ type_settings:
       - meck_page
       - meck_service
       - news
+      - ordinance
       - page
       - service
   default_moderation_state: draft

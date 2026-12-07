@@ -1329,6 +1329,10 @@ workflow:
       weight: -4
       published: false
       default_revision: false
+  # Content types put under the workflow where the site has them and they are
+  # not under it yet. The types a site's workflow already covers stay.
+  add_types:
+    - ordinance
   # The two old review states. Removed from a site where no page (in any
   # revision) is or was in them. Where one is still used it stays, with
   # this label, and Archive, Create New Draft and Publish can start from it
