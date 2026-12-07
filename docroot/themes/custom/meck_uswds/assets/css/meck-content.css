@@ -1797,3 +1797,22 @@ svg.ext.ext path {
     mask: url("../img/usa-icons/navigate_next.svg") center / 2ex 2ex no-repeat;
   }
 }
+
+/* 1.0.98 (#525): a page-text table that can't stack scrolls inside its own
+   box (js/meck-tables.js), so the page never scrolls sideways. */
+.meck-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  margin-block: 1rem;
+}
+.meck-table-scroll > table {
+  margin-block: 0;
+}
+.meck-table-scroll:focus-visible {
+  outline: 0.25rem solid #2491ff;
+  outline-offset: 0.125rem;
+}
+.meck-text table td,
+.meck-text table th {
+  overflow-wrap: anywhere;
+}
