@@ -1,5 +1,14 @@
 # Changelog
 
+
+## 1.11.0 – Dec. 7, 2026
+
+- Department home hero (Mike, Dec. 7): on screens 56.25em and wider, the one or two buttons sit
+  to the right of the heading and intro, stacked and the same size as before, instead of under
+  the intro. The intro gets more room (52rem). Phones and tablets keep the buttons under the
+  intro. Reading and tab order are unchanged (heading, intro, buttons); layout only, no
+  settings change.
+
 ## 1.8.1 – Dec. 6, 2026
 
 - Shorter default search hint, "Try “pay taxes”" (#386); update 10007 changes saved blocks

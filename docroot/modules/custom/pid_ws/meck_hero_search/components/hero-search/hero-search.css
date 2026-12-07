@@ -718,3 +718,37 @@
     text-align: center;
   }
 }
+
+/* 1.11.0 (Mike, Dec. 7, 2026): on wide screens the department hero's buttons
+   sit to the right of the heading and intro instead of under them, so the
+   intro gets more room and the buttons keep their size. The DOM order
+   (heading, intro, buttons) and the reading and tab order are unchanged;
+   below 56.25em the buttons stay under the intro. */
+@media (min-width: 56.25em) {
+  .meck-hero-search--side-buttons .meck-hero-search__main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    column-gap: clamp(2rem, 4vw, 5rem);
+    align-items: start;
+  }
+  .meck-hero-search--side-buttons .meck-hero-search__heading,
+  .meck-hero-search--side-buttons .meck-hero-search__intro {
+    grid-column: 1;
+  }
+  .meck-hero-search--side-buttons.meck-hero-search--photo .meck-hero-search__intro {
+    max-width: 52rem;
+  }
+  .meck-hero-search--side-buttons .meck-hero-search__buttons {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 0;
+  }
+  .meck-hero-search--side-buttons .meck-hero-search__buttons .meck-hero-search__cta {
+    justify-content: center;
+    text-align: center;
+  }
+}
