@@ -3,6 +3,11 @@
 
 
 
+
+## 1.12.2 – Dec. 7, 2026
+
+- Breadcrumb: less space around the › separator (0.2em each side, was 0.6em).
+
 ## 1.12.1 – Dec. 7, 2026
 
 - Department home hero breadcrumb: the current crumb shows the site abbreviation ("BOCC"; the
