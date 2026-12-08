@@ -516,3 +516,77 @@ this order. Nothing here changes search config.
 3. Every site shows the alerts strip at the top of each page; nothing to
    place. Department editors add in-page notices with the **Meck page
    alert** block.
+
+## Footer office details (each department's address, phone and email)
+
+Every Stage site was built with the same footer offices (the Government
+Center and Human Resources) and no phone or email. The details for each site
+are in `scripts/data/meck-office-locations.yml` (the live site's footer, read
+Dec. 8, 2026, in AP style). On each site:
+
+1. `drush php:script scripts/meck-office-locations.php -- --dry-run`, then
+   without `--dry-run`, then `drush cr`.
+2. The site is the first part of the address (`code-mecklenburgmeostage...`
+   is `code`). county, template and hub have no entry and are left as they are.
+3. A block an editor has already changed is listed and left alone (`--force`
+   replaces it). Later edits are made under Block layout > Footer about >
+   Meck office location.
+
+## Scrambled email addresses ("[email protected]")
+
+The live sites sit behind Cloudflare, which turns every email address in a
+page into a `/cdn-cgi/l/email-protection` link. Content copied from a live
+page brought that along, and nothing on Stage turns it back. On each site:
+
+1. `drush php:script scripts/meck-email-protection-fix.php -- --dry-run`,
+   then without `--dry-run`, then `drush cr`.
+2. Links that still carry Cloudflare's code are decoded into `mailto:` links.
+   Text with no code left gets the address listed for that site in
+   `scripts/data/meck-email-fixes.yml` (read from the live pages Dec. 8, 2026).
+3. Lines marked `LEFT` could not be worked out: copy the address from the
+   live page by hand, or add it to the data file and run again.
+4. Seen Dec. 8, 2026 on aq, code, dcr, health, hlc, oed, parks and recycle
+   (10 pages). Unpublished pages and drafts were not in that check; the
+   script reads the default revision of every page.
+
+## Old addresses that live redirects (missing redirects)
+
+The live sites redirect many old addresses; the copies on Stage did not
+bring those redirects, so the old addresses answered "page not found". The
+ones found Dec. 8, 2026 (69 on 19 sites) are in
+`scripts/data/meck-redirects.yml`. On each site:
+
+1. `drush php:script scripts/meck-redirects.php -- --dry-run`, then without
+   `--dry-run`.
+2. An old address that is a page here or already has a redirect is left
+   alone. A redirect to a page that is not here is skipped and listed.
+3. Not in the list: the Community Resource Center and health facility
+   addresses (`/crc`, `/ebs`, `/vcw`, `/facility/...`, `/facilities` on dcr,
+   css and health). Those buildings get one page each on www (Meck Facility
+   pages, above), which has not been run on Stage yet.
+
+## Links broken only on Stage
+
+`scripts/data/meck-link-fixes.yml` lists links that work on live and were
+broken on Stage (wrong site address, a page that moved), with the address to
+use. On aq, aud, cjs, county and countynews:
+
+1. `drush php:script scripts/meck-link-fixes.php -- --dry-run`, then without
+   `--dry-run`, then `drush cr`.
+
+`scripts/meck-homepage-2027.php` now links the Register of Deeds as
+deeds.mecknc.gov (rod.mecknc.gov has no valid certificate).
+
+## The form on health's Child Fatality Review page
+
+The live page has a forms.mecknc.gov form pasted in as its full source; the
+copy kept the fields and dropped the scripts, so the form sent nothing. The
+sync now puts the form's embed script in an Embed code block. On health:
+
+```
+drush php:script scripts/meck-www-sync.php -- --source=https://health.mecknc.gov --only=/service/child-fatality-review --dry-run
+drush php:script scripts/meck-www-sync.php -- --source=https://health.mecknc.gov --only=/service/child-fatality-review
+```
+
+This rebuilds that one page from live, so edits made to it on Stage since
+the copy are replaced.

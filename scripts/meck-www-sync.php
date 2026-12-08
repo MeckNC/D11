@@ -87,6 +87,8 @@
  *     department listings   -> Quick links (a snapshot of the live items)
  *     YouTube video         -> YouTube
  *     go.mecknc.gov forms   -> Meck Text (Full HTML) with the form script
+ *     forms.mecknc.gov forms pasted in as source -> the form's embed script
+ *                              (an Embed code block), Dec. 2026
  *     other embedded scripts -> reported, to place by hand
  *
  * Re-running updates the same nodes (matched by URL alias); nothing is
@@ -1021,6 +1023,14 @@ $parse = static function (string $html, array $local, string $page_title = '') u
         $src = $abs((string) $sc->getAttribute('src'), []);
         if (preg_match('~^https?://go\.mecknc\.gov/~i', $src)) {
           $embeds[] = '<script type="text/javascript" src="' . htmlspecialchars($src) . '"></script>';
+        }
+      }
+      // A form pasted in as its full source (forms.mecknc.gov, Dec. 2026): the
+      // cleanup drops its scripts and leaves fields that send nothing, so the
+      // form's own embed script goes in instead.
+      foreach ($xp->query("descendant-or-self::form[contains(concat(' ', normalize-space(@class), ' '), ' jotform-form ')]", $b) as $form) {
+        if (preg_match('~^https?://forms\.mecknc\.gov/submit/(\d+)~i', (string) $form->getAttribute('action'), $m)) {
+          $embeds[] = '<script type="text/javascript" src="https://forms.mecknc.gov/jsform/' . $m[1] . '"></script>';
         }
       }
       if ($embeds) {

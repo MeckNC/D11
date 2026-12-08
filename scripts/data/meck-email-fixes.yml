@@ -1,0 +1,41 @@
+# Email addresses that were saved on Stage as Cloudflare's "[email protected]"
+# text with nothing left to decode, read back from the live pages on
+# Dec. 8, 2026. Read by scripts/meck-email-protection-fix.php.
+# Key: the Stage site name. before / after: the text around the scrambled
+# address, lower case with the spaces taken out (how the script finds the
+# spot). page: where it was seen (for reference only).
+sites:
+  dcr:
+    - page: '/Housing/HOMES'
+      before: 'nformationcanbeemailedto'
+      after: 'ordroppedoffat:valeriec.'
+      email: '4Homes@MeckNC.gov'
+  health:
+    - page: '/service/child-fatality-review'
+      before: 'mefirstnamelastnameemail'
+      after: 'nameoforganization(ifapp'
+      email: 'example@example.com'
+  hlc:
+    - page: '/bookclub'
+      before: 'ery.questions?contactus:'
+      after: 'purchaseacopyoflikeafami'
+      email: 'HL@MeckNC.gov'
+    - page: '/centennial'
+      before: 'ndmore.questions?contact'
+      after: 'eventregistrationwasthis'
+      email: 'HL@MeckNC.gov'
+  oed:
+    - page: '/service/small-businesses'
+      before: ',call704-589-9404oremail'
+      after: '.learnaboutbusinessloans'
+      email: 'Mark.Stewart@MeckNC.gov'
+  parks:
+    - page: '/MeckRoots'
+      before: 'orian,brandonlunsford,at'
+      after: '.youcanwatchourcurrentme'
+      email: 'MeckRoots@MeckNC.gov'
+  recycle:
+    - page: '/service/enhanced-recycling'
+      before: 'than10panels,pleaseemail'
+      after: 'first.wearenowacceptings'
+      email: 'SolidWaste@MeckNC.gov'

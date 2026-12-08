@@ -1,0 +1,96 @@
+# Old addresses the live sites redirect that answered "page not found" on
+# Stage (checked Dec. 8, 2026). Read by scripts/meck-redirects.php.
+# Key: the Stage site name; then old address: where it goes (a path on the
+# same site, or a full address on another county site).
+# recycle: Stage's Recycling and Disposal Centers page is
+# /our-disposal-recycling-centers. aud: live sends Audit Reports to the
+# report library.
+sites:
+  ada:
+    '/service/ada-grievance-procedure': '/ada-services/ada-grievance-procedure'
+  aq:
+    '/data/aqi': '/aqi'
+    '/education-engagement/air-pollution-reduction-tips': '/education-engagement/sources-reduction-tips'
+    '/luesa/airquality/educationandoutreach/pages/aqi.aspx': '/aqi'
+    '/regulated-industry/compliance-assistance': '/compliance'
+    '/service/aqhelp': '/service/get-help-air-quality-concern'
+  aud:
+    '/audit-reports': 'https://mecknc.widencollective.com/portals/ripqfk3j/InternalAuditReports'
+  bocc:
+    '/advisory-boards': '/AdvisoryBoards'
+    '/news': 'https://news.mecknc.gov'
+    '/town-hall-policy': '/Community-Meeting-Policy'
+  calendar:
+    '/events': '/'
+  cjs:
+    '/services/bail-policy-and-practice-training': '/training/bail-policy-and-practice-training'
+    '/services/implicit-bias-training': '/BiasTraining'
+    '/training/implicit-bias-training': '/BiasTraining'
+  code:
+    '/service/code-info-resource-center-circ-residential': '/customer-tools/circ'
+    '/service/permitting': '/permitting'
+    '/service/residential-plan-review-services': '/plan-review/residential'
+    '/service/small-commercial-plan-review-services': '/plan-review/small-commercial'
+    '/service/townhouse-project-plan-review-services': '/plan-review/residential/townhouses'
+    '/site-menu/customer-tools/forms': '/customer-tools/forms'
+    '/site-menu/plan-review/commercial-plan-review/daycares': '/plan-review/commercial/daycares'
+    '/site-menu/plan-review/commercial-plan-review/racking-systems': '/plan-review/commercial/racking-systems'
+    '/site-menu/plan-review/residential-plan-review/residential-master-plan-submittal-process': '/site-menu/plan-review/residential/residential-master-plan-submittal-process'
+    '/tools-for-architects-engineers': '/customer-tools/architects-engineers'
+    '/tools-for-contractors': '/customer-tools/contractors'
+    '/tools-for-homeowners': '/customer-tools/homeowners'
+    '/tools-for-owners-developers': '/customer-tools/owners-developers'
+  county:
+    '/4homes': 'https://dcr.mecknc.gov/Housing/HOMES'
+    '/batteries': 'https://wipeoutwaste.mecknc.gov/service/lithium-ion-battery-disposal'
+    '/healthdepartment': 'https://health.mecknc.gov'
+    '/luesa': 'https://luesa.mecknc.gov'
+    '/luesa/gis': 'https://gis.mecknc.gov'
+    '/parkandrec': 'https://parkandrec.mecknc.gov'
+    '/paytax': 'https://tax.mecknc.gov/tax-bills-and-payments/pay'
+    '/snap': 'https://dcr.mecknc.gov/services/food-and-nutrition-services'
+  dcr:
+    '/employment/rise-2-work': '/employment/more-than-a-job'
+    '/employment/unified-workforce-development': '/employment/meckworks'
+  eh:
+    '/environmental-health/groundwater-and-wastewater-services/water-supply-well-fee-schedule': '/groundwater-and-wastewater-services/Water-Supply-Well-Fee-Schedule'
+  health:
+    '/clinical-services/free-low-cost-clinics': '/FreeLowCostClinics'
+    '/clinical-services/pediatric-dental-clinic': '/clinical-services/meckdental'
+    '/envhealth/food-and-facilities-sanitation': 'https://eh.mecknc.gov/food'
+    '/envhealth/lodging-child-care-institutions': 'https://eh.mecknc.gov/lodging'
+    '/internship-volunteer': '/Internship'
+    '/maternal-and-child-health/care-management-and-health-partnerships/wic': '/Maternal-and-Child-Health/wic'
+    '/service/measles': '/cdcontrol/Measles'
+    '/service/traffic-gardens': '/population-health/office-chronic-disease-policy-and-prevention/BEAL/traffic-gardens'
+    '/services/care-management-and-health-partnerships/recast': '/recast'
+    '/services/rabies-zoonosis-control': '/cdcontrol/Rabies-Zoonosis-Control'
+  mgr:
+    '/environmental-stewardship/justice': '/programs-and-services/Environmental-Stewardship/Justice'
+    '/initiatives/affordable-housing': '/programs/Affordable-Housing'
+  mswcd:
+    '/resources/financial-assistance': '/Resources/Agriculture-Financial-Assistance'
+    '/site-menu/soil-testing': '/resources/soil-testing'
+  oed:
+    '/bdi/programs/crowns': '/crowns'
+    '/service/grow-small-business': '/service/small-businesses'
+  omb:
+    '/site-menu/county-managers-office/budget-engagement': '/budget-engagement'
+  parks:
+    '/events': '/Events-and-closings'
+    '/facility/mecklenburg-county-parkland-reserves': '/current-projects/mecklenburg-county-parkland-reserves'
+    '/service/facility-projects': '/current-projects/facility-projects'
+    '/service/greenway-projects': '/current-projects/greenway-projects'
+  pi:
+    '/news': 'https://news.mecknc.gov'
+  recycle:
+    '/facilities': '/our-disposal-recycling-centers'
+    '/facility/materials-recovery-facility': '/facility/amble-drive-materials-recovery-facility'
+    '/service/plastic-bags-and-wrap': '/residential-recycling-and-waste-reduction/plastics'
+    '/where-can-i-recycle': '/our-disposal-recycling-centers'
+  stormwater:
+    '/active-projects': '/projects'
+    '/floodsafety': '/flood-safety'
+    '/retrofit-floodproofing-program': '/retrofit'
+    '/service/flood-safety': '/flood-safety'
+    '/stream-restoration-enhancement-toolkit': '/restore'
