@@ -117,6 +117,36 @@ final class SiteScope {
   }
 
   /**
+   * Index field with a news story's category names (1.8.8).
+   */
+  public const NEWS_CATEGORY_FIELD = 'news_category_name';
+
+  /**
+   * Names of Department terms by UUID (1.8.8), in the given order.
+   *
+   * @param string[] $uuids
+   *   Department term UUIDs.
+   *
+   * @return string[]
+   *   Their names; unknown UUIDs are skipped.
+   */
+  public static function departmentNames(array $uuids): array {
+    $names = [];
+    try {
+      $repository = \Drupal::service('entity.repository');
+      foreach ($uuids as $uuid) {
+        $term = $repository->loadEntityByUuid('taxonomy_term', (string) $uuid);
+        if ($term && $term->bundle() === 'department') {
+          $names[] = (string) $term->label();
+        }
+      }
+    }
+    catch (\Throwable) {
+    }
+    return array_values(array_unique(array_filter($names)));
+  }
+
+  /**
    * Department options for the listing blocks: UUID => name, programs
    * indented under their department (the shared Department list).
    *

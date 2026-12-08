@@ -64,7 +64,16 @@ class MeckSiteHash extends SearchApiStandard {
         }
         $kept = $this->query->createConditionGroup('AND');
         $kept->addCondition('hash', $shared, 'IN');
-        $kept->addCondition(SiteScope::DEPARTMENTS_FIELD, $departments, 'IN');
+        // 1.8.8 (Mike, Dec. 8, 2026): a County News story also counts when
+        // one of its news categories is the department's name ("Asset and
+        // Facility Management"), not only when its Departments field has it.
+        $match = $this->query->createConditionGroup('OR');
+        $match->addCondition(SiteScope::DEPARTMENTS_FIELD, $departments, 'IN');
+        $names = SiteScope::departmentNames($departments);
+        if ($names && $index->getField(SiteScope::NEWS_CATEGORY_FIELD)) {
+          $match->addCondition(SiteScope::NEWS_CATEGORY_FIELD, $names, 'IN');
+        }
+        $kept->addConditionGroup($match);
         $or->addConditionGroup($kept);
         $this->query->addConditionGroup($or);
         return;

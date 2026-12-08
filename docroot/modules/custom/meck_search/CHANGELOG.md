@@ -4,6 +4,13 @@
 
 
 
+## 1.8.8 – Dec. 8, 2026
+
+- Department sites' news lists include County News stories whose news category is the
+  department's name (Mike, Dec. 8: "Mecklenburg County and Discovery Place agree on path forward"
+  has the Asset and Facility Management category but only Board of County Commissioners as its
+  department, so AFM /news left it out). Stories tagged with the department are kept as before.
+
 ## 1.8.7 – Dec. 8, 2026
 
 - Listings sort again (Mike, Dec. 8: AFM news "Newest first" was out of order). SearchStax's
