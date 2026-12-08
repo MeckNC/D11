@@ -560,6 +560,15 @@ function meck_uswds_preprocess_menu(array &$variables) {
         $variables['site_name'] = $department['name'];
       }
     }
+    // 1.0.111 (Mike, Dec. 8, 2026): the first link in the department menu
+    // goes back to this site's homepage ("Board of County Commissioners
+    // home"), on desktop and in the phone menu.
+    $variables['site_home'] = [
+      'url' => \Drupal\Core\Url::fromRoute('<front>')->toString(),
+      'title' => (string) t('@site home', ['@site' => $variables['site_name']]),
+      'active' => \Drupal::service('path.matcher')->isFrontPage(),
+    ];
+    $variables['#cache']['contexts'][] = 'url.path.is_front';
   }
 }
 

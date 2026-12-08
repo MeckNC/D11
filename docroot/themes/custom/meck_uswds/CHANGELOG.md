@@ -4,6 +4,13 @@
 
 
 
+## 1.0.111 – Dec. 8, 2026
+
+- Department menu (Mike, Dec. 8): the first link goes back to the site's homepage, with a house
+  icon and a rule under it ("Board of County Commissioners home"), on desktop and in the phone
+  menu. It's added on every department site from the site's front page; marked as the current
+  page on the homepage.
+
 ## 1.0.110 – Dec. 8, 2026
 
 - /search (Mike, Dec. 8): the search panel and the no-results card run the full content width;
