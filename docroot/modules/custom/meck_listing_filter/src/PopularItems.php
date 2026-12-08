@@ -45,7 +45,8 @@ class PopularItems {
     'parks' => 'meck_park',
     'historic_properties' => 'meck_historic_property',
     'facilities' => 'facility',
-    'services' => 'service',
+    // 1.5.1 (Mike, Dec. 8): D11 service pages (data layer meck_service).
+    'services' => 'meck_service',
   ];
 
   public function __construct(
