@@ -77,7 +77,7 @@ class HeroDeptBlock extends HeroSearchBlock {
         '#type' => 'textfield',
         '#title' => $this->t('Button @n text', ['@n' => $i]),
         '#default_value' => $d["button{$i}_text"],
-        '#maxlength' => 40,
+        '#maxlength' => 80,
       ];
       $form['buttons']["button{$i}_link"] = LinkField::element([
         '#title' => $this->t('Button @n link', ['@n' => $i]),

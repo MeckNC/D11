@@ -5,6 +5,11 @@
 
 
 
+
+## 1.12.4 – Dec. 7, 2026
+
+- Button, pill and capsule text: up to 80 characters (was 40), for labels like "Plan de acción para enfermedades crónicas".
+
 ## 1.12.3 – Dec. 7, 2026
 
 - Department home hero breadcrumb starts at this site, not the County site: one crumb, the home

@@ -93,7 +93,7 @@ final class IconCardData {
       'all_link' => trim(is_scalar($d['all_link']) ? (string) $d['all_link'] : ''),
       'columns' => in_array((string) $d['columns'], self::COLUMNS, TRUE) ? (string) $d['columns'] : 'auto',
       'cards' => static::cleanCards(is_array($d['cards']) ? $d['cards'] : []),
-      'also_label' => static::line($d['also_label'], 40),
+      'also_label' => static::line($d['also_label'], 80),
       'also_links' => static::cleanAlso(is_array($d['also_links']) ? $d['also_links'] : []),
     ];
     return $out;

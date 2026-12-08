@@ -1,5 +1,10 @@
 # Changelog
 
+
+## 1.2.1 – Dec. 7, 2026
+
+- Sign-up and Waitlist button text: up to 80 characters (was 40).
+
 ## 1.2.0 – Dec. 1, 2026
 
 - Color settings use the Meck color picker (CLAUDE.md), not plain lists of

@@ -91,12 +91,14 @@
                     {%- if p.email %}<button type="button" class="sdir__copy" data-sdir-copy="{{ p.email }}" hidden><span class="sdir__copy-icon sdir__copy-icon--copy" aria-hidden="true"><span class="fa-solid fa-copy"></span></span><span class="sdir__copy-icon sdir__copy-icon--done" aria-hidden="true"><span class="fa-solid fa-check"></span></span><span class="sdir-vh">{{ 'Copy email for @name'|t({'@name': p.name}) }}</span></button>{% endif %}
                   </div>
                   {% if p.title %}<p class="sdir__job">{{ p.title }}</p>{% endif %}
-                  {% if p.division or p.department or p.location or p.phone %}
+                  {% if p.division or p.department or p.location or p.phone or p.email %}
                     <dl class="sdir__facts">
                       {% if p.division %}<div class="sdir__fact sdir__fact--division"><dt>{{ 'Division'|t }}</dt><dd>{{ p.division }}</dd></div>{% endif %}
                       {% if p.department %}<div class="sdir__fact"><dt>{{ 'Department'|t }}</dt><dd>{{ p.department }}</dd></div>{% endif %}
                       {% if p.location %}<div class="sdir__fact"><dt>{{ 'Location'|t }}</dt><dd>{{ p.location }}</dd></div>{% endif %}
-                      {% if p.phone %}<div class="sdir__fact sdir__fact--phone"><dt>{{ 'Phone'|t }}</dt><dd>{% if p.tel %}<a href="tel:{{ p.tel }}">{{ p.phone }}<span class="sdir-vh">, {{ p.name }}</span></a>{% else %}{{ p.phone }}{% endif %}</dd></div>{% endif %}
+                      {% if p.phone %}<div class="sdir__fact sdir__fact--phone"><dt>{{ 'Phone'|t }}</dt><dd>{% if p.tel %}<a class="sdir__contact-link" href="tel:{{ p.tel }}">{{ p.phone }}<span class="sdir-vh">, {{ 'phone for @name'|t({'@name': p.name}) }}</span></a>{% else %}{{ p.phone }}{% endif %}</dd></div>{% endif %}
+                      {#- 1.6.1 (Mike, Dec. 7, 2026): the email address shows as a mailto: link too (only a valid address reaches here). -#}
+                      {% if p.email %}<div class="sdir__fact sdir__fact--email"><dt>{{ 'Email'|t }}</dt><dd><a class="sdir__contact-link" href="mailto:{{ p.email }}">{{ p.email }}<span class="sdir-vh">, {{ 'email for @name'|t({'@name': p.name}) }}</span></a></dd></div>{% endif %}
                     </dl>
                   {% endif %}
                 </div>

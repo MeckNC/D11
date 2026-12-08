@@ -211,7 +211,7 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       '#type' => 'textfield',
       '#title' => $this->t('Link text'),
       '#default_value' => $d['more_text'],
-      '#maxlength' => 40,
+      '#maxlength' => 80,
     ];
     $form['more']['more_link'] = LinkField::element([
       '#title' => $this->t('Link'),
@@ -267,7 +267,7 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       '#type' => 'textfield',
       '#title' => $this->t('Button 1 text'),
       '#default_value' => $card['action_text'],
-      '#maxlength' => 40,
+      '#maxlength' => 80,
       '#description' => $this->t('Default: Learn More.'),
     ];
     $el['action_style'] = [
@@ -291,7 +291,7 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       '#type' => 'textfield',
       '#title' => $this->t('Button 2 text'),
       '#default_value' => $card['action_text2'],
-      '#maxlength' => 40,
+      '#maxlength' => 80,
     ];
     $el['button2']['action_style2'] = [
       '#type' => 'radios',

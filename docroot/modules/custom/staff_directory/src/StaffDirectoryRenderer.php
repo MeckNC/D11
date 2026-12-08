@@ -96,7 +96,9 @@ final class StaffDirectoryRenderer {
         'location' => trim((string) $d['location']),
         'phone' => $phone,
         // 1.1.0 phones are 10 digits; older values keep the 1.0.0 link.
-        'tel' => StaffDirectoryPhone::tel($phone) ?? static::tel($phone),
+        // 1.6.1 (Mike, Dec. 7, 2026): only a valid phone number is a tel:
+        // link (digits only); anything else stays plain text.
+        'tel' => StaffDirectoryPhone::tel($phone) ?? '',
         'email' => $email,
         // 1.1.2: "Save contact" vCard when there is a phone or email.
         // 1.1.6: a signed link to the vCard route (iOS can't save data: URLs).

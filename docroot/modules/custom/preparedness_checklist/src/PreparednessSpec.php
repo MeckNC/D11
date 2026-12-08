@@ -82,7 +82,7 @@ final class PreparednessSpec {
         'print_text' => [
           'type' => 'text',
           'title' => 'Print button link text',
-          'maxlength' => 40,
+          'maxlength' => 80,
           'size' => 30,
           'default' => 'Print checklist',
           'group' => 'display',
@@ -97,7 +97,7 @@ final class PreparednessSpec {
         'clear_text' => [
           'type' => 'text',
           'title' => 'Clear button link text',
-          'maxlength' => 40,
+          'maxlength' => 80,
           'size' => 30,
           'default' => 'Clear all',
           'group' => 'display',

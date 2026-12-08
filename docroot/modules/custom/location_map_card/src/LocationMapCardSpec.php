@@ -108,7 +108,7 @@ final class LocationMapCardSpec {
         'directions_text' => [
           'type' => 'text',
           'title' => 'Directions button link text',
-          'maxlength' => 40,
+          'maxlength' => 80,
           'default' => 'Get directions',
           'description' => 'The button opens Google Maps directions to the address (no API key needed). Screen readers also hear the location name.',
           'group' => 'location',

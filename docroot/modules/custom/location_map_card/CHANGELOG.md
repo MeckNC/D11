@@ -1,5 +1,10 @@
 # Changelog
 
+
+## 1.2.7 – Dec. 7, 2026
+
+- Directions button text: up to 80 characters (was 40).
+
 ## 1.2.6 – Nov. 19, 2026
 
 - The image picker is the DAM image picker (meck_component_base 1.5.7,

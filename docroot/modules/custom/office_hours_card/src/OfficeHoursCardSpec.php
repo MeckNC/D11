@@ -104,7 +104,7 @@ final class OfficeHoursCardSpec {
           'type' => 'text',
           'title' => 'Details button text (grid)',
           'default' => 'Details',
-          'maxlength' => 40,
+          'maxlength' => 80,
           'size' => 20,
           'description' => 'Shown on each card that has a Details page link. Screen readers also hear the location name.',
           'group' => 'layout',
@@ -242,7 +242,7 @@ final class OfficeHoursCardSpec {
         'directions_text' => [
           'type' => 'text',
           'title' => 'Directions button link text',
-          'maxlength' => 40,
+          'maxlength' => 80,
           'size' => 30,
           'default' => 'Get directions',
           'description' => 'The button under each address. It opens Google Maps directions to the address (or the Map address, or the location’s own Directions link) in a new tab. Screen readers also hear "to LOCATION NAME (opens in a new tab)".',

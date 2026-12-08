@@ -12,7 +12,7 @@ namespace Drupal\staff_directory;
  * 1-980-314-3366. Every non-digit is removed; 10 digits, or 11 digits that
  * start with 1, are kept. 1.4.0: an extension is accepted after "ext.",
  * "ext", "extension" or "x" (1 to 6 digits): it is shown as
- * 980-314-3366 ext. 12 and dialed after a pause (tel:+19803143366,12).
+ * 980-314-3366 ext. 12 and dialed after a pause (tel:9803143366,12).
  * Anything else (7 digits, other letters, international numbers) is not a
  * phone number here.
  *
@@ -43,7 +43,8 @@ final class StaffDirectoryPhone {
     if ($digits === NULL || $ext === FALSE) {
       return NULL;
     }
-    return '+1' . $digits . ($ext !== '' ? ',' . $ext : '');
+    // 1.6.1 (Mike, Dec. 7, 2026): digits only in the tel: link.
+    return $digits . ($ext !== '' ? ',' . $ext : '');
   }
 
   /**
