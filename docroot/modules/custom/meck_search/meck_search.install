@@ -401,3 +401,27 @@ function meck_search_update_10108(): string {
   }
   return implode(' ', $out);
 }
+
+/**
+ * SearchStax flood protection: room for pages and listings (1.8.1).
+ *
+ * Mike, Dec. 7, 2026. The limit was 5 searches in 10 seconds per visitor
+ * address. A page with a few listings (news, events, services) or the
+ * services list refresh (up to 15 pages of results) went over it, and the
+ * listing came back empty ("search limit reached"). The limit is now 60 in
+ * 10 seconds; indexing limits are unchanged. Safe to run again.
+ */
+function meck_search_update_10109(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('searchstax')) {
+    return 'SearchStax module not enabled here.';
+  }
+  $config = \Drupal::configFactory()->getEditable('searchstax.settings');
+  $flood = (array) $config->get('flood_protection');
+  if (empty($flood['enabled']) || (int) ($flood['search_limit'] ?? 0) >= 60) {
+    return 'Flood protection already allows enough searches (or is off).';
+  }
+  $flood['search_limit'] = 60;
+  $flood['search_window'] = 10;
+  $config->set('flood_protection', $flood)->save();
+  return 'SearchStax flood protection: 60 searches in 10 seconds per visitor (was lower).';
+}

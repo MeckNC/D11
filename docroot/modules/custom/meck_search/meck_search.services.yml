@@ -6,6 +6,11 @@ services:
       - '@renderer'
     tags:
       - { name: event_subscriber }
+  # 1.8.1: only /search goes through SearchStax Site Search.
+  meck_search.site_search_routing:
+    class: Drupal\meck_search\EventSubscriber\SiteSearchRouting
+    tags:
+      - { name: event_subscriber }
   meck_search.search_index_read_only_override:
     class: Drupal\meck_search\Config\SearchIndexReadOnlyOverride
     arguments:
