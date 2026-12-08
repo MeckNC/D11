@@ -27,3 +27,10 @@ function meck_component_base_post_update_dam_image_asset_description(): string {
 function meck_component_base_post_update_dam_image_asset_description_hide_widgets(): string {
   return DamDescriptionField::hideWidgets();
 }
+
+/**
+ * Puts the public content types in the XML sitemap (1.6.7).
+ */
+function meck_component_base_post_update_sitemap_content_types(): string {
+  return \Drupal\meck_component_base\Sitemap::apply();
+}

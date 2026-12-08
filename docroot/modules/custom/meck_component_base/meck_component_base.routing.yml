@@ -1,0 +1,8 @@
+# 1.6.7: robots.txt with this site's sitemap address (the static file was
+# shared by every site, so it could not name each one's /sitemap.xml).
+meck_component_base.robots_txt:
+  path: '/robots.txt'
+  defaults:
+    _controller: '\Drupal\meck_component_base\Controller\RobotsTxtController::content'
+  requirements:
+    _access: 'TRUE'
