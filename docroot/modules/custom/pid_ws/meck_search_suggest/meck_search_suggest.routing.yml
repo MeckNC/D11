@@ -5,3 +5,21 @@ meck_search_suggest.suggest:
   methods: [GET]
   requirements:
     _access: 'TRUE'
+
+# 1.4.0: the search page (SearchStax UI) asks these instead of SearchStax, so
+# no SearchStax token reaches the browser. Same answers as SearchStax.
+meck_search_suggest.searchstax_select:
+  path: '/meck-search/emselect'
+  defaults:
+    _controller: '\Drupal\meck_search_suggest\Controller\SearchStaxProxy::select'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+
+meck_search_suggest.searchstax_suggest:
+  path: '/meck-search/emsuggest'
+  defaults:
+    _controller: '\Drupal\meck_search_suggest\Controller\SearchStaxProxy::suggest'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'

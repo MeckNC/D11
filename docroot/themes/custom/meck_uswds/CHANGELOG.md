@@ -4,6 +4,15 @@
 
 
 
+## 1.0.125 – Dec. 8, 2026
+
+- SearchStax search page without keys in the browser (Mike, Dec. 8): the three UI copies
+  (mecknc-search, -dev, -stage) ask this site (/meck-search/emselect and /meck-search/emsuggest,
+  meck_search_suggest 1.4.0), which asks SearchStax with the keys in Meck keys. Their built
+  settings blocks were edited (searchURL, suggesterURL, searchAuth "", trackApiKey from
+  drupalSettings.meckSearchstax, relatedSearchesAPIKey ""); each folder's README says what to
+  carry into the search-ui source. The UI libraries depend on core/drupalSettings.
+
 ## 1.0.124 – Dec. 8, 2026
 
 - Predictive search in the phone menu (Mike, Dec. 8): the suggestion list sits under the search

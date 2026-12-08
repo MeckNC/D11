@@ -155,3 +155,26 @@ In the `mecknc-search/search-ui` project:
 3. Replace the folder in the theme with the new one, deploy, and clear caches.
 
 The markup on the Drupal page doesn't change between versions.
+
+## Changed in D11 (Mike, Dec. 8, 2026): no SearchStax keys in these files
+
+meck_uswds 1.0.125 and meck_search_suggest 1.4.0 changed the settings block in
+`mecknc-search.js` and `mecknc-search-suggest.js` (the built files) so the
+search page asks the Drupal site, and the site asks SearchStax with the keys
+kept in Meck keys (Configuration > Meck Components > Keys and settings):
+
+| Setting | Was | Now |
+|---|---|---|
+| `searchURL` | the app's `…/emselect` address | `/meck-search/emselect` |
+| `suggesterURL` | the app's `…_suggester/emsuggest` address | `/meck-search/emsuggest` |
+| `searchAuth` | the Read Only token | `""` (the site adds the token) |
+| `trackApiKey` | the tracking key | `drupalSettings.meckSearchstax.trackApiKey` (from Meck keys) |
+| `relatedSearchesAPIKey` | a key | `""` (related searches are off) |
+
+The site answers with SearchStax's own JSON, so nothing else changes. Which
+collection is searched is decided on the server: each environment's
+"Search API" address and Read Only token on its Keys and settings tab.
+
+**Before the next `npm run package`:** make the same change in the
+`search-ui` source (its app settings), or the build puts the keys back in the
+browser and the site's routes stop being used.

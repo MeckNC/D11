@@ -348,6 +348,15 @@ function _meck_uswds_preprocess_page_searchstax_ui(array &$variables): bool {
   if ($library === '' || !str_starts_with((string) \Drupal::routeMatch()->getRouteName(), 'view.search.')) {
     return FALSE;
   }
+  // 1.0.125 (Mike, Dec. 8, 2026): the UI asks this site for its results and
+  // suggestions (/meck-search/emselect, /meck-search/emsuggest), so it holds
+  // no SearchStax token; only the tracking key, which SearchStax's tracking
+  // needs in the browser, comes from Meck keys here.
+  $tracking = \Drupal::hasService('meck_search_suggest.settings') ? \Drupal::service('meck_search_suggest.settings')->trackingKey() : NULL;
+  $variables['#attached']['drupalSettings']['meckSearchstax'] = ['trackApiKey' => (string) $tracking];
+  if (class_exists('Drupal\\meck_search_suggest\\SuggestSettings')) {
+    $variables['#cache']['tags'][] = \Drupal\meck_search_suggest\SuggestSettings::TAG_AUTOSUGGEST;
+  }
   $variables['meck_searchstax_ui'] = [
     'library' => 'meck_uswds/' . $library,
     'site_name' => (string) \Drupal::config('system.site')->get('name'),

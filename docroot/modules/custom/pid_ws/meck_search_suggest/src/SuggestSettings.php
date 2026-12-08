@@ -49,6 +49,10 @@ class SuggestSettings {
     // Search API server by Config\IndexTokenOverride).
     'index_token' => ['Read & Write token', TRUE],
     'tracking_key' => ['Tracking Key', TRUE],
+    // 1.4.0: the search address the search page (SearchStax UI) uses through
+    // this site (/meck-search/emselect), with this environment's Read Only
+    // token.
+    'search_endpoint' => ['Search API', FALSE],
   ];
 
   /**
@@ -74,6 +78,7 @@ class SuggestSettings {
     'autosuggest_token' => 'Search & Indexing > Tokens',
     'index_token' => 'Search & Indexing > Tokens',
     'tracking_key' => 'Analytics',
+    'search_endpoint' => 'Search & Indexing',
   ];
 
   public function __construct(
@@ -90,7 +95,7 @@ class SuggestSettings {
   }
 
   /**
-   * The 12 entries for hook_meck_keys_info() (names only, never values).
+   * The 15 entries for hook_meck_keys_info() (names only, never values).
    *
    * @return array<string, array<string, mixed>>
    *   Definitions keyed by store id.
@@ -101,6 +106,7 @@ class SuggestSettings {
       'autosuggest_token' => new TranslatableMarkup('Optional. A token with the Read role, for the Auto-Suggest endpoint. Needed when this environment\'s SearchStax server is turned off (for example the Acquia IDE).'),
       'index_token' => new TranslatableMarkup('The token with the Read, Write role. Drupal uses it to index content into SearchStax. A token in the environment\'s secrets.settings.php wins over this one. The Acquia IDE uses the Prod token to search the live collection read-only, and never indexes with it.'),
       'tracking_key' => new TranslatableMarkup('Turns on SearchStax search tracking on search results pages for every visitor. Leave empty to keep tracking off on this environment.'),
+      'search_endpoint' => new TranslatableMarkup('The address that ends in /emselect. The search page asks this site, and this site asks this address with the Read Only token above, so no token reaches the browser. Leave empty to turn the search page\'s results off on this environment.'),
     ];
     $out = [];
     $weight = 0;
@@ -131,6 +137,9 @@ class SuggestSettings {
         ];
         if ($base === 'autosuggest_endpoint') {
           $definition['validate'] = [self::class, 'validateEndpoint'];
+        }
+        if ($base === 'search_endpoint') {
+          $definition['validate'] = [self::class, 'validateSearchEndpoint'];
         }
         $out[self::id($base, $suffix)] = $definition;
       }
@@ -173,6 +182,20 @@ class SuggestSettings {
     if (!is_array($parts) || strtolower((string) ($parts['scheme'] ?? '')) !== 'https' || !str_ends_with($host, '.searchstax.com')
       || !str_ends_with(rtrim($path, '/'), '/emsuggest') || isset($parts['user']) || isset($parts['pass']) || isset($parts['fragment'])) {
       return (string) new TranslatableMarkup('Use an https address on searchstax.com that ends in /emsuggest.');
+    }
+    return NULL;
+  }
+
+  /**
+   * Validate callback (1.4.0): https, host on searchstax.com, ends /emselect.
+   */
+  public static function validateSearchEndpoint(string $value): ?string {
+    $parts = parse_url(trim($value));
+    $host = strtolower((string) ($parts['host'] ?? ''));
+    $path = (string) ($parts['path'] ?? '');
+    if (!is_array($parts) || strtolower((string) ($parts['scheme'] ?? '')) !== 'https' || !str_ends_with($host, '.searchstax.com')
+      || !str_ends_with(rtrim($path, '/'), '/emselect') || isset($parts['user']) || isset($parts['pass']) || isset($parts['query']) || isset($parts['fragment'])) {
+      return (string) new TranslatableMarkup('Use an https address on searchstax.com that ends in /emselect.');
     }
     return NULL;
   }
@@ -234,6 +257,60 @@ class SuggestSettings {
    */
   protected function searched(string $base): ?string {
     return $this->store->get(self::id($base, $this->env->searchSuffix()));
+  }
+
+  /**
+   * 1.4.0: this environment's own search address and Read Only token, for
+   * the search page's results through /meck-search/emselect, or NULL.
+   *
+   * Unlike autosuggest (searched()), this uses the environment's own entries:
+   * the search page on Stage searches the Stage collection.
+   *
+   * @return array{url: string, token: string}|null
+   *   For the upstream call only.
+   */
+  public function search(): ?array {
+    $url = $this->current('search_endpoint');
+    // Not entered: built from this environment's SearchStax server in Search
+    // API (https://host/context/core/emselect), the collection it indexes.
+    if ($url === NULL || trim($url) === '') {
+      $url = $this->serverSearchUrl();
+    }
+    $token = $this->current('autosuggest_token');
+    if ($url === NULL || $token === NULL || trim($token) === '' || static::validateSearchEndpoint($url) !== NULL) {
+      return NULL;
+    }
+    return ['url' => rtrim(trim($url), '/'), 'token' => trim($token)];
+  }
+
+  /**
+   * The emselect address of this environment's SearchStax server, or NULL.
+   */
+  protected function serverSearchUrl(): ?string {
+    $server = $this->server();
+    if (!$server) {
+      return NULL;
+    }
+    $config = (array) ($server->getBackendConfig()['connector_config'] ?? []);
+    $host = trim((string) ($config['host'] ?? ''));
+    $core = trim((string) ($config['core'] ?? ''), '/');
+    $context = trim((string) ($config['context'] ?? ''), '/');
+    if ($host === '' || $core === '') {
+      return NULL;
+    }
+    return 'https://' . $host . '/' . ($context !== '' ? $context . '/' : '') . $core . '/emselect';
+  }
+
+  /**
+   * 1.4.0: this environment's tracking key, for the search page's tracking.
+   *
+   * SearchStax's tracking runs in the visitor's browser, so this key is put
+   * on the search page (Mike, Dec. 8, 2026). It can only record searches and
+   * clicks. Never log it.
+   */
+  public function trackingKey(): ?string {
+    $key = $this->current('tracking_key');
+    return $key !== NULL && trim($key) !== '' ? trim($key) : NULL;
   }
 
   /**

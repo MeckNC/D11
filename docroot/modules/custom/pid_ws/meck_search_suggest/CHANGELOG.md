@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0 – Dec. 8, 2026
+
+- The search page's SearchStax calls through this site (Mike, Dec. 8): GET /meck-search/emselect
+  (this environment's "Search API" address, new on each SearchStax tab of Keys and settings, with
+  its Read Only token) and GET /meck-search/emsuggest (the auto-suggest address autosuggest reads).
+  SearchStax's JSON is returned unchanged; answers are cached by query string (5 minutes), misses
+  flood limited per IP (40 per 10 s); only search parameters are passed on (no qt, shards,
+  stream.*, debug, wt) and rows is capped at 100. SuggestSettings::search() and trackingKey().
+
 ## 1.3.0 – Dec. 3, 2026
 
 - When $settings['meck_search_reads_prod'] is TRUE (the D11 stage sites until cutover, set in global.settings.php), searches use the production token, as the Cloud IDE does. Indexes there are read-only.
