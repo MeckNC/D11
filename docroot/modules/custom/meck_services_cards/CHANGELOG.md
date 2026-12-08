@@ -2,6 +2,11 @@
 
 
 
+## 1.4.5 – Dec. 8, 2026
+
+- ServiceSource::cardFieldIds(): the index fields a card reads, for index queries' retrieved
+  field values (used by Meck Facility Cards and Meck Historic Property Cards).
+
 ## 1.4.4 – Dec. 8, 2026
 
 - The services listing asks the index for every field cards read (audience, category, location and
