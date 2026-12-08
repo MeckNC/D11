@@ -708,3 +708,37 @@ function meck_typography_update_10011(): string {
   \Drupal::service('meck_typography.typography')->invalidate();
   return $done ? 'Heading spacing set for ' . implode(', ', $done) . '.' : 'Heading spacing already set.';
 }
+
+/**
+ * Bulleted and numbered lists are the paragraph size (1.1.3).
+ *
+ * Round 1 set the paragraph to 1rem, but the list styles stayed at the
+ * Figma paragraph size (1.125rem), so a list was larger than the text
+ * around it. Lists still at 1.125rem take the paragraph's size; a size an
+ * editor changed is kept.
+ */
+function meck_typography_update_10012(): string {
+  $factory = \Drupal::configFactory();
+  $paragraph = $factory->get('meck_typography.style.paragraph');
+  $done = [];
+  foreach (['ul', 'ol'] as $id) {
+    $config = $factory->getEditable("meck_typography.style.$id");
+    if ($config->isNew()) {
+      continue;
+    }
+    $changed = FALSE;
+    foreach (['size_desktop', 'size_mobile'] as $key) {
+      $size = (string) ($paragraph->get($key) ?: '1rem');
+      if ((string) $config->get($key) === '1.125rem' && $size !== '1.125rem') {
+        $config->set($key, $size);
+        $changed = TRUE;
+      }
+    }
+    if ($changed) {
+      $config->save();
+      $done[] = $id;
+    }
+  }
+  \Drupal::service('meck_typography.typography')->invalidate();
+  return $done ? 'List size now matches the paragraph for ' . implode(', ', $done) . '.' : 'List sizes already set.';
+}

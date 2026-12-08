@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3 (2026-12-08)
+
+- Bulleted and numbered lists are the paragraph size: 1rem (16px) on desktop and phones, was 1.125rem (18px), so a list is no longer larger than the text around it. Update 10012 moves lists still at 1.125rem to the paragraph's size; a size an editor changed is kept.
+
 ## 1.1.0 (2026-12-03)
 
 - H2 is the County section heading: Roboto Bold 2.5rem (2rem on phones), line height 1.25, County 2020 Teal, with the accent bar (drawn by the theme). Update 10009 moves sites still on the shipped H2 to it; a changed H2 is kept.
