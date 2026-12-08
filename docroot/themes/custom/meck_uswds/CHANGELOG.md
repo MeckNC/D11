@@ -4,6 +4,15 @@
 
 
 
+## 1.0.120 – Dec. 8, 2026
+
+- SearchStax search page pager (Mike, Dec. 8): looks and works like the Service Finder's: First,
+  Back, page numbers, Next, Last, and on a phone one line with arrows. js/meck-searchstax-pager.js
+  sits beside the SearchStax UI (it does not change mecknc-search*): it reads the UI's pager
+  ("11 - 20 of 340"), hides it and prints .meck-pager; a page link goes to the UI's own address
+  for that page (searchstax[page]=N) and tells the UI with popstate, which it already listens to.
+  If the script fails, the UI's own pager stays.
+
 ## 1.0.119 – Dec. 8, 2026
 
 - Search results pager (Mike, Dec. 8): mirrors the Service Finder pager (First, Back, page
