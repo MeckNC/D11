@@ -15,6 +15,18 @@ use Drupal\search_api\Plugin\views\argument\SearchApiStandard;
 class MeckSiteHash extends SearchApiStandard {
 
   /**
+   * 1.8.3 (Mike, Dec. 8, 2026): "all" is never Views' skip value here.
+   *
+   * The default value for "every site" is "all", Views' exception value,
+   * so Views skipped query() and none of its filters reached the search:
+   * not "This site only", not the current-sites filter, not the term-page
+   * filter. query() decides the sites itself (SiteScope), so it always runs.
+   */
+  public function isException($arg = NULL) {
+    return FALSE;
+  }
+
+  /**
    * {@inheritdoc}
    */
   public function query($group_by = FALSE) {

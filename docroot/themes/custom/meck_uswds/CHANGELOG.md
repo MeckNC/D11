@@ -3,6 +3,12 @@
 
 
 
+
+## 1.0.106 – Dec. 8, 2026
+
+- /search "Search in": the two Meck buttons on a full-width row above the search box; they wrap
+  on phones.
+
 ## 1.0.105 – Dec. 7, 2026
 
 - /search: the "Search in" select (all county sites or this site only) sits on its own row above the

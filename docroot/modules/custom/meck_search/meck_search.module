@@ -56,19 +56,23 @@ function meck_search_form_views_exposed_form_alter(&$form, FormStateInterface $f
     $form['actions']['submit']['#attributes']['class'][] = 'usa-button meckco-search-button';
     $form['sort_by']['#weight'] = 999;
     // 1.8.0 (Mike, Dec. 7, 2026): search every county site (default) or
-    // only this one (?scope=site), beside the search box.
+    // only this one (?scope=site). 1.8.3 (Dec. 8): two Meck buttons (radio
+    // buttons in a "Search in" group) on their own row, not a dropdown.
     $site = trim((string) \Drupal::config('system.site')->get('name'));
     $form['scope'] = [
-      '#type' => 'select',
+      '#type' => 'radios',
       '#title' => t('Search in'),
       '#options' => [
-        '' => t('All county sites'),
+        'all' => t('All county sites'),
         'site' => $site !== '' ? t('This site only (@site)', ['@site' => $site]) : t('This site only'),
       ],
-      '#default_value' => \Drupal\meck_search\SiteScope::searchThisSite() ? 'site' : '',
+      '#default_value' => \Drupal\meck_search\SiteScope::searchThisSite() ? 'site' : 'all',
       '#weight' => -10,
+      '#meck_no_optional' => TRUE,
       '#attributes' => ['class' => ['meck-search-scope']],
       '#wrapper_attributes' => ['class' => ['meck-search-scope-wrap']],
+      '#after_build' => ['_meck_search_scope_buttons'],
+      '#attached' => \Drupal::moduleHandler()->moduleExists('meck_buttons') ? ['library' => ['meck_buttons/buttons']] : [],
     ];
   }
 }
@@ -155,4 +159,18 @@ function meck_search_views_post_execute(\Drupal\views\ViewExecutable $view): voi
       $view->pager->updatePageInfo();
     }
   }
+}
+
+
+/**
+ * After build: each "Search in" choice is a Meck button (1.8.3).
+ */
+function _meck_search_scope_buttons(array $element): array {
+  foreach (\Drupal\Core\Render\Element::children($element) as $key) {
+    $element[$key]['#label_attributes']['class'][] = 'meck-button';
+    $element[$key]['#label_attributes']['class'][] = 'meck-button--white';
+    $element[$key]['#label_attributes']['class'][] = 'meck-button--blue';
+    $element[$key]['#label_attributes']['class'][] = 'meck-search-scope__choice';
+  }
+  return $element;
 }
