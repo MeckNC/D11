@@ -27,20 +27,17 @@
  * goes after the block that precedes it on the live page, or at the top of
  * the page when nothing before it is here.
  *
- * --block=text (the default) puts the code in Meck Text blocks in the Full
- * HTML format, the way the components are installed on the live sites. A
- * block that breaks the component rules for a Full HTML field is reported
- * and not placed, and a tag written out in a script (in a string or comment,
- * where the editor would put line breaks around it) has its "<" written as
- * \x3C:
+ * The code goes in Embed code blocks (meck_embed_code), a plain text box
+ * that CKEditor never opens; --block=text puts it in Meck Text blocks in the
+ * Full HTML format instead (a script there can be removed when the block is
+ * opened and saved in CKEditor). Either way a block is held to the component
+ * rules for a block of code. One that breaks them is reported and not placed:
  *
  *   - it loads an outside file (script src, stylesheet link, @import);
- *   - it is over the size a Full HTML field saves (56,000 characters);
+ *   - it is over 56,000 characters.
  *
- * --block=embed puts the code in Embed code blocks (meck_embed_code)
- * instead, which take any code and which CKEditor never opens. Note: when a
- * Meck Text block holding a script is opened and saved in CKEditor here, the
- * script can be removed; the Embed code block exists for that reason.
+ * And a tag written out in a script (in a string or comment) has its "<"
+ * written as \x3C.
  *
  * A dry run unless --apply is given. Run again safely: code already here in
  * a Meck Text or Embed code block is skipped. --only= is required (one or
@@ -55,7 +52,7 @@ $args = $extra ?? [];
 $source = '';
 $only = [];
 $apply = FALSE;
-$as = 'text';
+$as = 'embed';
 foreach ($args as $a) {
   if (str_starts_with($a, '--block=')) {
     $as = substr($a, 8);
@@ -295,7 +292,7 @@ foreach ($only as $path) {
       continue;
     }
     $squashed = preg_replace('/\s+/', '', $item['code']);
-    $squashed = $as === 'text' ? preg_replace('/\s+/', '', $hideTags($item['code'])) : $squashed;
+    $squashed = preg_replace('/\s+/', '', $hideTags($item['code']));
     $probe = substr($squashed, 0, 300);
     $present = FALSE;
     foreach ($have as $h) {
@@ -305,13 +302,13 @@ foreach ($only as $path) {
       echo "  = {$item['kind']}: already here.\n";
       continue;
     }
-    if ($as === 'text') {
+    if (TRUE) {
       $hidden = $hideTags($item['code']);
       $item['kind'] .= $hidden === $item['code'] ? '' : ', tags in the script written as \x3C';
       $item['code'] = $hidden;
     }
-    if ($as === 'text' && ($why = $broken($item['code']))) {
-      echo sprintf("  ! %s (%s characters): not placed, it %s. Fix the component, or use --block=embed.\n", $item['kind'], number_format(strlen($item['code'])), implode(' and ', $why));
+    if ($why = $broken($item['code'])) {
+      echo sprintf("  ! %s (%s characters): not placed, it %s. Fix the component, or place it by hand.\n", $item['kind'], number_format(strlen($item['code'])), implode(' and ', $why));
       $skipped++;
       continue;
     }
