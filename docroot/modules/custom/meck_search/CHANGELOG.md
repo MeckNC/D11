@@ -2,6 +2,13 @@
 
 
 
+
+## 1.8.2 – Dec. 8, 2026
+
+- "Every site" in /search and the listings means the 48 sites on this platform (read from MEO's
+  sites list): the Stage index also holds thousands of old items under earlier site ids
+  (duplicates of today's pages without today's fields), which no longer show.
+
 ## 1.8.1 – Dec. 7, 2026
 
 - Only /search goes through SearchStax Site Search (emselect). Component listings (services,
