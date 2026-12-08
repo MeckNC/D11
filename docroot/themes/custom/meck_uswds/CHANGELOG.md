@@ -1,6 +1,11 @@
 # Changelog
 
 
+
+## 1.0.104 – Dec. 7, 2026
+
+- Breadcrumb: less space around the › separator (0.2em each side, was 0.6em).
+
 ## 1.0.103 – Dec. 7, 2026
 
 - Breadcrumb on phones: the parent crumb no longer drops below the others (USWDS padding), and in
