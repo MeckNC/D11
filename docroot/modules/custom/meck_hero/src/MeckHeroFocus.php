@@ -214,9 +214,9 @@ final class MeckHeroFocus {
 </div>
 <div class="mh-ff__previews" aria-hidden="true">
   <figure class="mh-ff__pv mh-ff__pv--wide"><figcaption>{{ "Wide screen preview"|t }} <span>{{ "(desktop)"|t }}</span></figcaption><div class="mh-ff__frame" data-mh-ff-frame="wide"><img src="{{ src }}" alt="" data-mh-ff-pv style="object-position: {{ position }};"><div class="mh-ff__box" data-mh-ff-box="wide">{{ "Text box"|t }}</div></div></figure>
-  <figure class="mh-ff__pv mh-ff__pv--phone"><figcaption>{{ "Phone preview"|t }}</figcaption><div class="mh-ff__frame mh-ff__frame--band" data-mh-ff-frame="phone"><div class="mh-ff__band"><span class="mh-ff__band-title" data-mh-ff-band-title></span><span class="mh-ff__band-line"></span><span class="mh-ff__band-line"></span><span class="mh-ff__band-line mh-ff__band-line--short"></span><span class="mh-ff__band-btn" data-mh-ff-band-btn></span></div></div></figure>
+  <figure class="mh-ff__pv mh-ff__pv--phone"><figcaption>{{ "Phone preview"|t }}</figcaption><div class="mh-ff__frame mh-ff__frame--band" data-mh-ff-frame="phone"><img class="mh-ff__band-photo" src="{{ src }}" alt="" data-mh-ff-pv style="object-position: {{ position }};"><div class="mh-ff__band"><span class="mh-ff__band-title" data-mh-ff-band-title></span><span class="mh-ff__band-line"></span><span class="mh-ff__band-line"></span><span class="mh-ff__band-line mh-ff__band-line--short"></span><span class="mh-ff__band-btn" data-mh-ff-band-btn></span></div></div></figure>
 </div>
-<p class="mh-ff__note">{{ "Previews update as you move the dot. The shaded box shows about where the text box covers the photo on wide screens."|t }} {{ "Phones show the text band without the photo."|t }}</p>',
+<p class="mh-ff__note">{{ "Previews update as you move the dot. The shaded box shows about where the text box covers the photo on wide screens."|t }} {{ "Phones show the photo above the text."|t }}</p>',
       '#context' => [
         'src' => $url,
         'img_alt' => new TranslatableMarkup('Selected photo with focus point'),

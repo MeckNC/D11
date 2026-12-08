@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.3.0 – Dec. 8, 2026
+
+- **Photo placement.** The Hero block form has a Photo placement choice:
+  **Behind the text** (as before: the photo fills the hero under the
+  gradient color) or **Beside the text** (the photo sits in its own 4:3
+  frame with rounded corners to the right of the text, on a band in the
+  gradient's solid color). Wide screens only; phones and tablets show the
+  photo above the text either way. The photo focus still sets the crop.
+  Saved as `photo_layout` (`background` or `beside`); heroes saved before
+  1.3.0 stay behind the text.
+- **Phones show the photo above the text**, for both placements. With the
+  meck_uswds theme this was already so. The module's own markup (other
+  themes) hid the photo on phones from 1.0.1 to 1.2.0; it now shows it,
+  13.5rem tall and cropped around the photo focus, above the text band, and
+  the 1x1 GIF `<source>` that kept phones from loading it is removed.
+  There, **Beside the text** is side by side from 1024px; tablets stack the
+  photo above the text box.
+- **Block form:** the **Phone** preview shows the photo above the text band
+  and follows the focus dot; the note reads "Phones show the photo above the
+  text."
+- The block passes `layout` and `band` (a `var(--meck-gradient-…-solid)`
+  value) to the theme; meck_uswds 1.0.123 draws the layout.
+
 ## 1.2.0 – Dec. 4, 2026
 
 - **Gradient color picker.** The Hero block form has a Gradient color (the

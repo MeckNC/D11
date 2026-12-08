@@ -4,6 +4,7 @@
 // 1.0.9: used by the event and park headers only; the node hero modifier
 // (.meck-hero--node) was removed with the Page/Global/Service/Facility hero.
 @use "../chrome/tokens" as *;
+@use "sass:math";
 @use "base" as *;
 
 .meck-hero {
@@ -126,13 +127,16 @@
       position: absolute;
       inset: 0;
       z-index: 1;
-      background: linear-gradient(
+      background: var(
+        --meck-hero-gradient,
+        linear-gradient(
         90deg,
         rgba(23, 44, 88, 0.88) 0%,
         rgba(32, 88, 202, 0.78) 22%,
         rgba(32, 88, 202, 0.42) 48%,
         rgba(32, 88, 202, 0.12) 68%,
         rgba(32, 88, 202, 0) 82%
+        )
       );
     }
 
@@ -146,6 +150,54 @@
 
   .meck-hero__inner {
     padding: 3.5rem 1.5rem;
+  }
+
+  // 1.0.123: the photo beside the text (Meck Hero "Photo placement"), not
+  // behind it: text left, a 4:3 photo with rounded corners right, on a band
+  // in the gradient's solid color. The inline object-position (photo focus)
+  // still sets the crop.
+  .meck-hero--has-image.meck-hero--beside {
+    display: grid;
+    // Gutter, text, photo, gutter: the two middle columns fill the page
+    // width ($max less its 1.5rem gutters) whatever the band's own width.
+    grid-template-columns: minmax(1.5rem, 1fr) repeat(2, minmax(0, #{math.div($max, 2) - 24px})) minmax(1.5rem, 1fr);
+    align-items: center;
+    min-height: 0;
+    padding-block: 3rem;
+    background: var(--meck-hero-band, #{$navy});
+
+    &::before {
+      content: none;
+    }
+
+    .meck-hero__media {
+      position: static;
+      grid-area: 1 / 3;
+
+      :is(div, article, figure, a) {
+        height: auto;
+      }
+
+      img,
+      picture {
+        height: auto;
+        aspect-ratio: 4 / 3;
+        border-radius: 12px;
+      }
+    }
+
+    .meck-hero__content {
+      display: block;
+      grid-area: 1 / 2;
+      min-height: 0;
+      padding-inline-end: 3rem;
+    }
+
+    .meck-hero__inner {
+      max-width: none;
+      margin: 0;
+      padding: 0;
+    }
   }
 
   .meck-hero__title {

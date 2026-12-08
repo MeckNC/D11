@@ -1,7 +1,7 @@
 hero:
   # Front end: the focal point crop (object-fit / object-position) and the
   # hero height. Small; no JavaScript.
-  version: 1.0.1
+  version: 1.3.0
   css:
     component:
       css/meck-hero.css: {}
@@ -29,7 +29,7 @@ face_focus:
   # js/vendor/mediapipe (MediaPipe Tasks Vision 1.2.0, Apache-2.0) is loaded
   # with import() by this script, only on the block form; it is not a
   # library asset, so visitors never load it.
-  version: 1.0.1
+  version: 1.3.0
   css:
     component:
       css/face-focus.css: {}

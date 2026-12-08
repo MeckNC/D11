@@ -32,4 +32,27 @@ final class MeckHeroSdcKernelTest extends KernelTestBase {
     $this->assertMatchesRegularExpression('/<section[^>]*class="[^"]*extra-class[^"]*meck-hero--no-image|<section[^>]*class="[^"]*meck-hero[^"]*extra-class/', $html);
   }
 
+  /**
+   * 1.3.0: the "beside" photo placement adds its class, only with a photo.
+   */
+  public function testBesidePhotoPlacement(): void {
+    $build = [
+      '#theme' => 'meck_hero',
+      '#title' => 'Explore the parks',
+      '#layout' => 'beside',
+      '#image' => ['src' => '/photo.jpg', 'alt' => 'A trail', 'width' => 1200, 'height' => 900],
+      '#focus' => '40% 60%',
+    ];
+    $renderer = $this->container->get('renderer');
+    $html = (string) $renderer->renderInIsolation($build);
+    $this->assertMatchesRegularExpression('/<section[^>]*class="[^"]*meck-hero--beside/', $html);
+    $this->assertStringContainsString('object-position: 40% 60%', $html);
+
+    $behind = ['#layout' => 'background'] + $build;
+    $this->assertStringNotContainsString('meck-hero--beside', (string) $renderer->renderInIsolation($behind));
+
+    $no_photo = ['#image' => NULL] + $build;
+    $this->assertStringNotContainsString('meck-hero--beside', (string) $renderer->renderInIsolation($no_photo));
+  }
+
 }

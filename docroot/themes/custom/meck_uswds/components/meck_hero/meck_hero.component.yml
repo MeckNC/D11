@@ -61,6 +61,18 @@ props:
       type: string
       title: Gradient
       description: 'A CSS linear-gradient for the color over the photo on wide screens. Empty keeps the theme blue.'
+    layout:
+      type: string
+      title: Photo placement
+      description: 'On wide screens: background puts the photo behind the text under the gradient; beside puts it in a 4:3 frame to the right of the text on a solid band.'
+      enum:
+        - background
+        - beside
+      default: background
+    band:
+      type: string
+      title: Band color
+      description: 'The band color for the beside placement: a Meck palette value such as var(--meck-gradient-dark-blue-solid). Empty keeps the theme navy.'
     links:
       type: array
       title: Action links

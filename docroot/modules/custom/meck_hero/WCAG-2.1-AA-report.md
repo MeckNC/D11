@@ -2,6 +2,8 @@
 
 ## 1.0.1 retest, Oct. 30, 2026
 
+**1.3.0 (Dec. 8, 2026), not retested:** phones show the photo above the text band again (module markup for other themes, and the block form's Phone preview); the band itself, its colors and focus rings are unchanged. The results below that say phones get no photo, including "Photo requests, phone 390: 0", describe 1.0.1 to 1.2.0.
+
 1.0.1 hides the photo on phones (below 640px) and shows the text as a #211746 band. Retested on the local Drupal 10 and Drupal 11 test sites (Olivero front end with the fallback CSS) and on a static page with the meck theme CSS, using Playwright and axe-core (WCAG 2.0/2.1 A and AA tags). Phone: 390×844 in Chromium (mobile emulation) and in WebKit with iPhone 13 emulation. Also tablet 768 (Chromium) and desktop 1280 (Chromium and WebKit). Test hero: "Early Voting is Oct. 15-31 in Mecklenburg County" with the county's early voting photo and two buttons.
 
 | Check | Drupal 10 | Drupal 11 | meck theme CSS |

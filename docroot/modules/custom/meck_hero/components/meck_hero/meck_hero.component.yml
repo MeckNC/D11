@@ -47,3 +47,9 @@ props:
       - object
       - 'null'
       title: Buttons
+    layout:
+      type:
+      - string
+      - 'null'
+      title: Layout
+      description: 'Where the photo goes on wide screens: background (behind the text) or beside (next to the text).'
