@@ -506,7 +506,10 @@ img.meck-brand__seal {
     padding: 1.15rem 0 1.35rem;
   }
 }
-.meck-search-panel .meck-suggest {
+.meck-search-panel .meck-suggest,
+.meck-search-form--menu .meck-suggest {
+  /* 1.0.124: the phone menu's box too; without top the list sat over the
+     input, in the middle of the flex row. */
   top: 100%;
 }
 

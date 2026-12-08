@@ -4,6 +4,11 @@
 
 
 
+## 1.0.124 – Dec. 8, 2026
+
+- Predictive search in the phone menu (Mike, Dec. 8): the suggestion list sits under the search
+  box (top: 100%), as in the header search panel; it sat over the box itself.
+
 ## 1.0.123 – Dec. 8, 2026
 
 - Hero: a "beside" photo placement (Meck Hero 1.3.0, the block's Photo
