@@ -4,6 +4,14 @@
 
 
 
+## 1.8.4 – Dec. 8, 2026
+
+- /search follows Mike's mockup: a stacked panel with the Search box, "Search in" as plain radio
+  buttons ("All County sites" / "This department", this site's name under it), and a full-width
+  solid Search button. The choices no longer show "(optional)".
+- Nothing found in this department: a card offers "Search all County sites →" (the same words,
+  every site), or fewer or more general words.
+
 ## 1.8.3 – Dec. 8, 2026
 
 - "This site only" now limits the search: the default "every site" value was Views' skip value
