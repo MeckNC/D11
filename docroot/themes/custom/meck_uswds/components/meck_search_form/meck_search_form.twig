@@ -49,20 +49,15 @@
     <label class="visually-hidden" for="{{ id }}-q">{{ label }}</label>
     <div class="meck-search-row">
       <div class="meck-search-field">
-        {% if variant != 'menu' %}
-          {{ icons.search('meck-search-field__icon') }}
-        {% endif %}
+        {# 1.0.128: no leading icon; the box looks like the search page's. #}
         <input id="{{ id }}-q" name="{{ search.param }}" type="search" placeholder="{{ 'Search'|t }}" autocomplete="off" enterkeyhint="search" maxlength="128" data-meck-suggest>
       </div>
-      {% if variant == 'menu' %}
-        {# Phone menu: a round icon button inside the bar (1.0.54). #}
-        <button class="meck-search-submit meck-search-submit--icon meck-button meck-button--solid meck-button--orange" type="submit">
-          <span class="visually-hidden">{{ 'Search'|t }}</span>
-          {{ icons.search('meck-search-submit__icon') }}
-        </button>
-      {% else %}
-        <button class="meck-search-submit meck-button meck-button--solid meck-button--orange" type="submit">{{ 'Search'|t }}</button>
-      {% endif %}
+      {# 1.0.128 (Mike, Dec. 8, 2026): every variant has the search page's
+         square icon button (the phone menu's since 1.0.54). #}
+      <button class="meck-search-submit meck-search-submit--icon meck-button meck-button--solid meck-button--orange" type="submit">
+        <span class="visually-hidden">{{ 'Search'|t }}</span>
+        {{ icons.search('meck-search-submit__icon') }}
+      </button>
     </div>
   </form>
 {% endif %}

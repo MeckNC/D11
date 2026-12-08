@@ -4,6 +4,13 @@
 
 
 
+## 1.0.128 – Dec. 8, 2026
+
+- Header search panel (Mike, Dec. 8): the box looks like the search page's, as the mega menu's
+  does since 1.0.122: white, 2px light gray border, 0.5rem corners, no leading icon, Lato text,
+  and the square dark purple button with a white magnifier (teal on hover) in place of the
+  orange "Search" button. meck_search_form prints the icon button for every variant.
+
 ## 1.0.127 – Dec. 8, 2026
 
 - Search page pager: jumping more than one page stopped after one step (tested on Stage: page 3
