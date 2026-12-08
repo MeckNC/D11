@@ -1,5 +1,12 @@
 # Changelog
 
+
+## 1.1.1 – Dec. 7, 2026
+
+- #570: "Last checked" and "Last successful retrieval" read in AP style, "Dec. 7, 1:20 a.m." (no
+  seconds or time zone; the year only when not this year), in <time datetime>. The refresh button
+  reloads this server-rendered text, so there is no separate JavaScript formatting.
+
 ## 1.0.20 – Dec. 2, 2026
 
 - The AQ widgets are offered in Layout Builder and Block layout only on the

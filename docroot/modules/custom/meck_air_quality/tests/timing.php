@@ -1,6 +1,9 @@
 <?php
 require (getenv('DRUPAL_ROOT')?:'/workspace/location-exchange-100/drupal11').'/vendor/autoload.php';
 $base=dirname(__DIR__);$ns=basename($base);
+// #570: ApDate (meck_component_base) for the AP time stamps.
+spl_autoload_register(function($c){$p='Drupal\\meck_component_base\\';if(str_starts_with($c,$p)){$f=dirname(__DIR__,2).'/meck_component_base/src/'.str_replace('\\','/',substr($c,strlen($p))).'.php';if(is_file($f))require $f;}});
+
 spl_autoload_register(function($c)use($ns,$base){$p='Drupal\\'.$ns.'\\';if(str_starts_with($c,$p))require $base.'/src/'.str_replace('\\','/',substr($c,strlen($p))).'.php';});
 class TimingClock implements \Drupal\Component\Datetime\TimeInterface {public function __construct(public int $t=1800000000){}public function getCurrentTime():int{return $this->t;}public function getRequestTime():int{return $this->t;}public function getCurrentMicroTime():float{return $this->t;}public function getRequestMicroTime():float{return $this->t;}}
 class TimingLock extends \Drupal\Core\Lock\NullLockBackend {public bool $allow=true;public int $releases=0;public function acquire($name,$timeout=30.0){return $this->allow;}public function release($name){$this->releases++;}}

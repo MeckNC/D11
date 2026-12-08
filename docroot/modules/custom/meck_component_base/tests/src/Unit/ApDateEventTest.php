@@ -61,4 +61,15 @@ class ApDateEventTest extends UnitTestCase {
     $this->assertSame(60, ApDate::secondsToYearEnd('America/New_York', $jan1 - 10));
   }
 
+
+  /**
+   * #570: "Dec. 7, 1:20 a.m.", the year only when not this year.
+   */
+  public function testStamp(): void {
+    $t = (new \DateTimeImmutable('2026-12-07 01:20:03', new \DateTimeZone('America/New_York')))->getTimestamp();
+    $this->assertSame('Dec. 7, 1:20 a.m.', ApDate::stamp($t, 'America/New_York', self::NOW));
+    $old = (new \DateTimeImmutable('2025-09-30 12:00', new \DateTimeZone('America/New_York')))->getTimestamp();
+    $this->assertSame('Sept. 30, 2025, noon', ApDate::stamp($old, 'America/New_York', self::NOW));
+  }
+
 }

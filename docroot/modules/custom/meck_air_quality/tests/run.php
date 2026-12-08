@@ -2,6 +2,9 @@
 // Standalone test harness: php tests/run.php  (no Drupal bootstrap needed for pure classes).
 declare(strict_types=1);
 $root = dirname(__DIR__);
+// #570: ApDate (meck_component_base) for the AP time stamps.
+spl_autoload_register(function($c){$p='Drupal\\meck_component_base\\';if(str_starts_with($c,$p)){$f=dirname(__DIR__,2).'/meck_component_base/src/'.str_replace('\\','/',substr($c,strlen($p))).'.php';if(is_file($f))require $f;}});
+
 spl_autoload_register(function ($c) use ($root) {
   $p = 'Drupal\\meck_air_quality\\';
   if (str_starts_with($c, $p)) { $f = $root . '/src/' . str_replace('\\', '/', substr($c, strlen($p))) . '.php'; if (is_file($f)) require $f; }
