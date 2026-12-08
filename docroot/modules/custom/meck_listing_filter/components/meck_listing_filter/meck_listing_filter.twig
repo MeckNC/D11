@@ -191,21 +191,30 @@
 
         {% if pager %}
           <nav class="mlf__pager" aria-label="{{ 'Pages of @things'|t({'@things': nouns[1]}) }}">
-            <ul class="mlf__pager-list">
-              {% for link in pager %}
-                <li class="mlf__pager-item mlf__pager-item--{{ link.type }}">
-                  {% if link.type == 'gap' %}
-                    <span class="mlf__pager-gap" aria-hidden="true">…</span>
-                  {% elseif link.current %}
-                    <span class="mlf__pager-link mlf__pager-link--current" aria-current="page"><span class="visually-hidden">{{ 'Page'|t }} </span>{{ link.label }}</span>
-                  {% elseif link.disabled %}
-                    <span class="mlf__pager-link mlf__pager-link--disabled" aria-disabled="true">{{ link.label }}</span>
-                  {% else %}
-                    <a class="mlf__pager-link" href="{{ link.url }}">{% if link.type == 'page' %}<span class="visually-hidden">{{ 'Page'|t }} </span>{{ link.label }}{% else %}{{ link.label }}{% endif %}</a>
-                  {% endif %}
-                </li>
-              {% endfor %}
-            </ul>
+            {# 1.5.3: the full pager, and the phone pager (compact links) that
+               fits on one line; the stylesheet shows one of them. #}
+            {% for variant in ['full', 'compact'] %}
+              {% set links = pager|filter(l => (l.compact ?? false) == (variant == 'compact')) %}
+              {% if links %}
+              <ul class="mlf__pager-list mlf__pager-list--{{ variant }}">
+                {% for link in links %}
+                  <li class="mlf__pager-item mlf__pager-item--{{ link.type }}">
+                    {% set arrow = variant == 'compact' and link.type in ['back', 'next'] %}
+                    {% set label %}{% if arrow %}<span class="mlf__pager-arrow" aria-hidden="true">{{ link.type == 'back' ? '‹' : '›' }}</span><span class="visually-hidden">{{ link.label }}</span>{% elseif link.type == 'page' %}<span class="visually-hidden">{{ 'Page'|t }} </span>{{ link.label }}{% else %}{{ link.label }}{% endif %}{% endset %}
+                    {% if link.type == 'gap' %}
+                      <span class="mlf__pager-gap" aria-hidden="true">…</span>
+                    {% elseif link.current %}
+                      <span class="mlf__pager-link mlf__pager-link--current" aria-current="page"><span class="visually-hidden">{{ 'Page'|t }} </span>{{ link.label }}</span>
+                    {% elseif link.disabled %}
+                      <span class="mlf__pager-link mlf__pager-link--disabled" aria-disabled="true">{{ label }}</span>
+                    {% else %}
+                      <a class="mlf__pager-link" href="{{ link.url }}">{{ label }}</a>
+                    {% endif %}
+                  </li>
+                {% endfor %}
+              </ul>
+              {% endif %}
+            {% endfor %}
           </nav>
         {% endif %}
       </div>

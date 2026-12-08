@@ -284,7 +284,8 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
     }
 
     $pager = [];
-    foreach (Pager::links($result['page'], $result['pages']) as $link) {
+    // 1.5.3: the full pager, then the phone pager (one line); CSS shows one.
+    foreach (array_merge(Pager::links($result['page'], $result['pages']), Pager::compact($result['page'], $result['pages'])) as $link) {
       if ($link['page'] !== NULL && !$link['disabled'] && !$link['current']) {
         $link['url'] = $this->url($query->parameters(['page' => $link['page']]));
       }

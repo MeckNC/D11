@@ -35,7 +35,31 @@
  * @see template_preprocess_pager()
  */
 #}
-{% if items %}
+{# 1.0.119: the site search results pager, as on the Service Finder. #}
+{% if meck_pager %}
+  <nav class="meck-pager" aria-labelledby="{{ heading_id }}">
+    <div id="{{ heading_id }}" class="visually-hidden">{{ 'Pages of results'|t }}</div>
+    {% for variant in ['full', 'compact'] %}
+      <ul class="meck-pager__list meck-pager__list--{{ variant }}">
+        {% for link in meck_pager[variant] %}
+          <li class="meck-pager__item meck-pager__item--{{ link.type }}">
+            {% set arrow = variant == 'compact' and link.type in ['back', 'next'] %}
+            {% set label %}{% if arrow %}<span class="meck-pager__arrow" aria-hidden="true">{{ link.type == 'back' ? '‹' : '›' }}</span><span class="visually-hidden">{{ link.label|t }}</span>{% elseif link.type == 'page' %}<span class="visually-hidden">{{ 'Page'|t }} </span>{{ link.label }}{% else %}{{ link.label|t }}{% endif %}{% endset %}
+            {% if link.type == 'gap' %}
+              <span class="meck-pager__gap" aria-hidden="true">…</span>
+            {% elseif link.current %}
+              <span class="meck-pager__link meck-pager__link--current" aria-current="page"><span class="visually-hidden">{{ 'Page'|t }} </span>{{ link.label }}</span>
+            {% elseif link.disabled %}
+              <span class="meck-pager__link meck-pager__link--disabled" aria-disabled="true">{{ label }}</span>
+            {% else %}
+              <a class="meck-pager__link" href="{{ link.url }}"{% if link.type == 'back' %} rel="prev"{% elseif link.type == 'next' %} rel="next"{% endif %}>{{ label }}</a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endfor %}
+  </nav>
+{% elseif items %}
   <nav class="usa-pagination" role="navigation" aria-labelledby="{{ heading_id }}">
     <div id="{{ heading_id }}" class="visually-hidden">{{ 'Pagination'|t }}</div>
     <ul class="usa-pagination__list pager__items js-pager__items">

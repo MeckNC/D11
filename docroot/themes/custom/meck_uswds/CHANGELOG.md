@@ -4,6 +4,12 @@
 
 
 
+## 1.0.119 – Dec. 8, 2026
+
+- Search results pager (Mike, Dec. 8): mirrors the Service Finder pager (First, Back, page
+  numbers, Next, Last as bordered buttons; meck_listing_filter's Pager), and on a phone fits on
+  one line: arrows for Back and Next, no First and Last, one page each side of the current one.
+
 ## 1.0.118 – Dec. 8, 2026
 
 - SearchStax search UI, Stage copy 1.3.1: suggestions use the Stage app's own auto-suggest
