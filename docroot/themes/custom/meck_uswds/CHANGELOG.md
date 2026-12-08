@@ -4,6 +4,13 @@
 
 
 
+## 1.0.116 – Dec. 8, 2026
+
+- Search results page (Mike, Dec. 8): the title band, as on other pages, for brand consistency:
+  the breadcrumb, the H1 and a description, on the band color chosen in Mecklenburg search >
+  Site settings (the site's default page title color when none is chosen). The breadcrumb is
+  printed in the band instead of above it.
+
 ## 1.0.115 – Dec. 8, 2026
 
 - Mega menus, desktop (Mike, Dec. 8): links that wrap to two lines ("Business and Individual

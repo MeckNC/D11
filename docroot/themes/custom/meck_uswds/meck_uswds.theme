@@ -54,8 +54,67 @@ function meck_uswds_preprocess_page(&$variables) {
     _meck_uswds_preprocess_page_search_form($variables);
   }
 
+  // 1.0.116: the title band on the site search results page.
+  _meck_uswds_preprocess_page_search_band($variables);
+
   // 1.0.86: a breadcrumb on inner pages (#374).
   _meck_uswds_preprocess_page_breadcrumb($variables);
+}
+
+/**
+ * The title band on the site search results page (1.0.116).
+ *
+ * Mike, Dec. 8, 2026: the results page gets the same title band as other
+ * pages, for brand consistency: the breadcrumb, the H1 and a description,
+ * on the band color chosen in Mecklenburg search > Site settings (a Meck
+ * palette ref; the site's default page title color when none is chosen).
+ * With no usable color the title, breadcrumb and description still show,
+ * without the band.
+ */
+function _meck_uswds_preprocess_page_search_band(array &$variables): void {
+  $variables['#cache']['contexts'][] = 'route';
+  if (!str_starts_with((string) \Drupal::routeMatch()->getRouteName(), 'view.search.')) {
+    return;
+  }
+  $cache = CacheableMetadata::createFromRenderArray($variables);
+  $config = \Drupal::config('meck_search.site_settings');
+  $cache->addCacheableDependency($config);
+
+  $route = \Drupal::routeMatch()->getRouteObject();
+  $title = $route ? \Drupal::service('title_resolver')->getTitle(\Drupal::request(), $route) : '';
+  $title = is_array($title) ? (string) \Drupal::service('renderer')->renderInIsolation($title) : (string) $title;
+  $title = trim(strip_tags($title));
+
+  $description = $config->get('results_description');
+  $description = $description === NULL ? (string) t('Find pages, services, news and documents on this site.') : trim((string) $description);
+
+  $band = [
+    'title' => $title !== '' ? $title : (string) t('Search'),
+    'summary' => $description,
+    'style' => '',
+  ];
+  if ($crumbs = _meck_uswds_breadcrumb_build()) {
+    $band['breadcrumb'] = $crumbs;
+  }
+
+  if (\Drupal::hasService('meck_page_title_color.colors') && \Drupal::hasService('meck_colors.palette')) {
+    $ref = trim((string) $config->get('results_title_color'));
+    if ($ref === '' && class_exists('Drupal\\meck_page_title_color\\SiteDefaults')) {
+      $ref = \Drupal\meck_page_title_color\SiteDefaults::titleColor();
+      $cache->addCacheTags(['config:' . \Drupal\meck_page_title_color\SiteDefaults::CONFIG]);
+    }
+    if (class_exists('Drupal\\meck_colors\\Palette')) {
+      $cache->addCacheTags(\Drupal\meck_colors\Palette::TAGS);
+    }
+    $color = $ref !== '' ? \Drupal::service('meck_page_title_color.colors')->resolve($ref) : NULL;
+    $background = $color ? \Drupal::service('meck_colors.palette')->cssVar($ref) : NULL;
+    if ($color && $background && !empty($color['foreground']['text'])) {
+      $band['style'] = '--meck-title-band-background: ' . $background . '; --meck-title-band-foreground: ' . $color['foreground']['text'];
+      $variables['#attached']['library'][] = 'meck_page_title_color/title';
+    }
+  }
+  $cache->applyTo($variables);
+  $variables['meck_search_band'] = $band;
 }
 
 /**
@@ -73,6 +132,11 @@ function _meck_uswds_preprocess_page_breadcrumb(array &$variables): void {
   // sits inside the band, above the H1 (node--meck-title.html.twig).
   $node = \Drupal::routeMatch()->getParameter('node');
   if (\Drupal::routeMatch()->getRouteName() === 'entity.node.canonical' && $node instanceof \Drupal\node\NodeInterface && _meck_uswds_has_node_title($node)) {
+    unset($variables['page']['breadcrumb']);
+    return;
+  }
+  // 1.0.116: the search results page prints it inside its title band.
+  if (!empty($variables['meck_search_band'])) {
     unset($variables['page']['breadcrumb']);
     return;
   }

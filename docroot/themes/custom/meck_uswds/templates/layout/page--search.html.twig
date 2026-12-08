@@ -3,13 +3,26 @@
 {% block main_class %} meckco-search-main{% endblock %}
 
 {% block main_content %}
+  {# 1.0.116 (Mike, Dec. 8, 2026): the title band, with the breadcrumb and
+     description, as on other pages. Color: Mecklenburg search > Site settings. #}
+  {% if meck_search_band %}
+    <header class="meck-node-title meck-search-band{{ meck_search_band.style ? ' meck-title-band' }}"{% if meck_search_band.style %} style="{{ meck_search_band.style }}"{% endif %}>
+      {% if meck_search_band.breadcrumb %}
+        <div class="meck-node-title__breadcrumb">{{ meck_search_band.breadcrumb }}</div>
+      {% endif %}
+      <h1 class="meck-page-title">{{ meck_search_band.title }}</h1>
+      {% if meck_search_band.summary %}
+        <p class="meck-node-title__summary">{{ meck_search_band.summary }}</p>
+      {% endif %}
+    </header>
+  {% endif %}
   {% if meck_searchstax_ui %}
     {# 1.0.109: the SearchStax search UI, switched on with the theme setting
        meck_searchstax_ui. Its script fills these containers; the Drupal
        search form, filters and results are not printed. #}
     {{ attach_library(meck_searchstax_ui.library) }}
     <div class="layout-content">
-      {{ page.content.pagetitle }}
+      {% if not meck_search_band %}{{ page.content.pagetitle }}{% endif %}
       <div class="searchstax-page-layout-container">
         <div id="searchstax-input-container"></div>
         <div id="searchstax-scope-container" data-site-name="{{ meck_searchstax_ui.site_name }}"></div>
@@ -32,7 +45,7 @@
   {% else %}
   {{ attach_library('meck_uswds/search-results') }}
   <div class="layout-content">
-    {{ page.content.pagetitle }}
+    {% if not meck_search_band %}{{ page.content.pagetitle }}{% endif %}
     {{ page.content.exposedformsearchpage_2 }}
     {# 1.0.84: the search box when no exposed-form block is placed. #}
     {% if meck_search_form %}

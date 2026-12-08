@@ -1594,6 +1594,24 @@ svg.ext.ext path {
   }
 }
 
+/* 1.0.116: the search results title band. Without a band color it sits in
+   the same gutter as the search box. */
+.meckco-search-main > .meck-search-band.meck-title-band {
+  margin-bottom: 1.5rem;
+}
+.meckco-search-main > .meck-search-band:not(.meck-title-band) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+@media (width < 1024px) {
+  .meckco-search-main > .meck-search-band:not(.meck-title-band) {
+    padding-inline: 1rem;
+  }
+}
+
 /* 1.0.86: breadcrumb on inner pages (#374), in the page gutter. */
 .meck-breadcrumb.usa-breadcrumb {
   box-sizing: border-box;
