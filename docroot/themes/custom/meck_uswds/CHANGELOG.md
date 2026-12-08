@@ -4,6 +4,12 @@
 
 
 
+## 1.0.122 – Dec. 8, 2026
+
+- Mega menu search box (Mike, Dec. 8): looks like the search page's (the SearchStax UI): white
+  box, 2px light gray border, 0.5rem corners, no leading icon, Lato text, and a square dark
+  purple (#211746) search button with a white magnifier that turns teal (#00768a) on hover.
+
 ## 1.0.121 – Dec. 8, 2026
 
 - Search page pager (Mike, Dec. 8): the SearchStax UI's own "< Previous 1 - 10 of 13 Next >" still
