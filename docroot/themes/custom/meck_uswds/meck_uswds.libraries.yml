@@ -243,3 +243,17 @@ mecknc-search-dev-suggest:
       mecknc-search-dev/mecknc-search-suggest.css: {}
   js:
     mecknc-search-dev/mecknc-search-suggest.js: { preprocess: false, minified: true }
+
+mecknc-search-stage:
+  css:
+    theme:
+      mecknc-search-stage/mecknc-search.css: {}
+  js:
+    mecknc-search-stage/mecknc-search.js: { preprocess: false, minified: true }
+
+mecknc-search-stage-suggest:
+  css:
+    theme:
+      mecknc-search-stage/mecknc-search-suggest.css: {}
+  js:
+    mecknc-search-stage/mecknc-search-suggest.js: { preprocess: false, minified: true }

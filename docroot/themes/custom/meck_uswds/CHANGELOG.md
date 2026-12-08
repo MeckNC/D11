@@ -4,6 +4,12 @@
 
 
 
+## 1.0.117 – Dec. 8, 2026
+
+- SearchStax search UI: a third copy, mecknc-search-stage/ (1.3.0), that searches the Stage
+  app, the one the Stage sites index into. Switched on per site with
+  `drush cset meck_uswds.settings meck_searchstax_ui stage` and `drush cr`.
+
 ## 1.0.116 – Dec. 8, 2026
 
 - Search results page (Mike, Dec. 8): the title band, as on other pages, for brand consistency:

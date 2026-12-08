@@ -316,15 +316,17 @@ function _meck_uswds_breadcrumb_trail(): array {
  * Which SearchStax search UI copy is switched on for this site, if any.
  *
  * Theme setting meck_searchstax_ui (config only): 'dev' is the Dev app copy
- * in mecknc-search-dev/, 'prod' the production app copy in mecknc-search/.
- * Anything else, and every site by default, is off.
+ * in mecknc-search-dev/, 'stage' the Stage app copy in mecknc-search-stage/,
+ * 'prod' the production app copy in mecknc-search/. Anything else, and every
+ * site by default, is off.
  *
  * @return string
- *   The library name prefix ('mecknc-search-dev' or 'mecknc-search'), or ''.
+ *   The library name prefix (such as 'mecknc-search-stage'), or ''.
  */
 function _meck_uswds_searchstax_ui(): string {
   return match ((string) _meck_uswds_setting('meck_searchstax_ui')) {
     'dev' => 'mecknc-search-dev',
+    'stage' => 'mecknc-search-stage',
     'prod' => 'mecknc-search',
     default => '',
   };

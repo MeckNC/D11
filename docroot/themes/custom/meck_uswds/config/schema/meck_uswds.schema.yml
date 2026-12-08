@@ -31,10 +31,10 @@ meck_uswds.settings:
           label: 'Threads'
     meck_searchstax_ui:
       type: string
-      label: 'SearchStax search UI on /search and the search boxes (dev, prod or empty for off)'
+      label: 'SearchStax search UI on /search and the search boxes (dev, stage, prod or empty for off)'
       constraints:
         Regex:
-          pattern: '/^(dev|prod)?$/'
+          pattern: '/^(dev|stage|prod)?$/'
     meck_seal_palette:
       type: string
       label: 'Seal palette color (meck_colors ref or theme:token)'

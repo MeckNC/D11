@@ -1,0 +1,5 @@
+MeckNC search 1.3.0
+Built 2026-12-08T19:30:00.623Z
+SearchStax UX-JS 4.2.66
+SearchStax app: mecklenburgmeostage-16665 (test build, not for live sites)
+Source: mecknc-search/search-ui (npm run package)
