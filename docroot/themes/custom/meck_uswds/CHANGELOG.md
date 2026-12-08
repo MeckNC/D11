@@ -4,6 +4,13 @@
 
 
 
+## 1.0.114 – Dec. 8, 2026
+
+- Mega menus, desktop (Mike, Dec. 8): on hover and keyboard focus a bright blue fill wipes in
+  from the left behind the link (0.22s), with a County light orange bar on its left edge. On
+  the department menu and the County column menus. No motion with reduced motion turned on;
+  the current page keeps its underline.
+
 ## 1.0.113 – Dec. 8, 2026
 
 - Department menu home link (Mike, Dec. 8): named like the breadcrumb's first crumb, with the

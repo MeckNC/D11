@@ -1695,3 +1695,51 @@ div.reciteme-button:not([data-meck-recite]) {
     width: calc(100% - 2rem);
   }
 }
+
+/* 1.0.114 (Mike, Dec. 8, 2026): mega menu hover, desktop. A fill wipes in
+   from the left behind the link, with an accent bar on its left edge, on
+   hover and keyboard focus. The fill is the site's vivid primary (white text
+   on it is 4.5:1 or better); the bar is the County light orange. The current
+   page keeps its underline. No motion for people who ask for less. */
+@media (min-width: 1024px) {
+  .meck-header {
+    --meck-mm-pad: 0.65rem;
+    --meck-mm-fill: var(--meck-theme-primary-vivid, #2058ca);
+    --meck-mm-bar: var(--meck-county-2027-light-orange, #df663d);
+  }
+  .meck-dept-mega :is(.meck-dept-mega__col a, .meck-dept-mega__parent),
+  .meck-mega-cols__list a {
+    border-left: 3px solid transparent;
+    padding-left: calc(var(--meck-mm-pad) - 3px);
+    padding-right: var(--meck-mm-pad);
+    background-image: linear-gradient(var(--meck-mm-fill), var(--meck-mm-fill));
+    background-repeat: no-repeat;
+    background-position: 0 0;
+    background-size: 0% 100%;
+    transition: background-size 0.22s ease-out, border-color 0.15s ease-out;
+  }
+  .meck-mega-cols__list a {
+    display: block;
+  }
+  .meck-dept-mega :is(.meck-dept-mega__col a, .meck-dept-mega__parent):is(:hover, :focus-visible),
+  .meck-mega-cols__list a:is(:hover, :focus-visible) {
+    border-left-color: var(--meck-mm-bar);
+    background-size: 100% 100%;
+    text-decoration: none;
+  }
+  .meck-dept-mega__col a.is-active:is(:hover, :focus-visible),
+  .meck-mega-cols__list a.is-active:is(:hover, :focus-visible) {
+    text-decoration: underline;
+  }
+  /* The links under the site home link line up with its text (1.0.112),
+     now measured from the shared left padding. */
+  .meck-dept-mega__col:has(> .meck-dept-mega__item--home) > li:not(.meck-dept-mega__item--home) > :is(a, .meck-dept-mega__parent) {
+    padding-left: calc(var(--meck-mm-pad) - 3px + 1.5rem);
+  }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .meck-dept-mega :is(.meck-dept-mega__col a, .meck-dept-mega__parent),
+  .meck-mega-cols__list a {
+    transition: none;
+  }
+}
