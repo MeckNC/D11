@@ -1,0 +1,123 @@
+<?php
+
+/**
+ * @file
+ * Edits the code in Embed code blocks from a list of replacements.
+ *
+ *   drush php:script scripts/meck-embed-replace.php -- --map=scripts/data/health-embed-fixes.json
+ *   drush php:script scripts/meck-embed-replace.php -- --map=scripts/data/health-embed-fixes.json --only=/Home --apply
+ *
+ * The map is a JSON file: {"replace": [{"from": "...", "to": "..."}, ...]}.
+ * Each entry replaces every "from" with "to" in the code of each Embed code
+ * block (meck_embed_code) on the pages. An entry may also have:
+ *
+ *   - "ci": true    match without regard to case (hex colors);
+ *   - "in": "..."   only in a block whose code holds this text;
+ *   - "unless": "..." not in a block whose code already holds this text
+ *                   (so an addition is made once);
+ *   - "note": "..." what the entry is for (not used).
+ *
+ * Pages: --only=/page[,/page], or every page with an Embed code block. A dry
+ * run unless --apply is given; a changed page is saved as a new revision.
+ * Safe to run again.
+ */
+
+$map = '';
+$only = [];
+$apply = FALSE;
+foreach ($extra ?? [] as $a) {
+  if (str_starts_with($a, '--map=')) {
+    $map = substr($a, 6);
+  }
+  elseif (str_starts_with($a, '--only=')) {
+    $only = array_values(array_filter(array_map('trim', explode(',', substr($a, 7)))));
+  }
+  elseif ($a === '--apply') {
+    $apply = TRUE;
+  }
+}
+$file = $map === '' ? '' : (str_starts_with($map, '/') ? $map : dirname(DRUPAL_ROOT) . '/' . $map);
+$ops = $file !== '' && is_file($file) ? (json_decode((string) file_get_contents($file), TRUE)['replace'] ?? NULL) : NULL;
+if (!is_array($ops) || !$ops) {
+  echo "Give --map=<a JSON file with a \"replace\" list>.\n";
+  return;
+}
+
+$storage = \Drupal::entityTypeManager()->getStorage('node');
+$ids = [];
+if ($only) {
+  $aliases = \Drupal::service('path_alias.manager');
+  foreach ($only as $path) {
+    $path = '/' . ltrim($path, '/');
+    if (preg_match('~^/node/(\d+)$~', $aliases->getPathByAlias($path), $m)) {
+      $ids[] = (int) $m[1];
+    }
+    else {
+      echo "$path: no page at this address here.\n";
+    }
+  }
+}
+else {
+  $ids = \Drupal::database()->select('node__layout_builder__layout', 'l')
+    ->fields('l', ['entity_id'])
+    ->condition('layout_builder__layout_section', '%meck_embed_code%', 'LIKE')
+    ->distinct()
+    ->execute()
+    ->fetchCol();
+}
+
+$pages = 0;
+$total = 0;
+foreach (array_unique($ids) as $id) {
+  $node = $storage->load($id);
+  if (!$node || !$node->hasField('layout_builder__layout')) {
+    continue;
+  }
+  $sections = $node->get('layout_builder__layout')->getSections();
+  $lines = [];
+  foreach ($sections as $section) {
+    foreach ($section->getComponents() as $component) {
+      if ($component->getPluginId() !== 'meck_embed_code') {
+        continue;
+      }
+      $config = $component->get('configuration');
+      $code = $before = (string) ($config['code'] ?? '');
+      foreach ($ops as $op) {
+        $from = (string) ($op['from'] ?? '');
+        if ($from === '' || (isset($op['in']) && !str_contains($code, (string) $op['in'])) || (isset($op['unless']) && str_contains($code, (string) $op['unless']))) {
+          continue;
+        }
+        $n = 0;
+        $code = empty($op['ci']) ? str_replace($from, (string) $op['to'], $code, $n) : str_ireplace($from, (string) $op['to'], $code, $n);
+        if ($n) {
+          $lines[] = sprintf('  %s x%d: %s', mb_substr(trim(preg_replace('/\s+/', ' ', $from)), 0, 40), $n, mb_substr(trim(preg_replace('/\s+/', ' ', (string) ($op['note'] ?? $op['to']))), 0, 70));
+          $total += $n;
+        }
+      }
+      if ($code !== $before) {
+        // A section is saved in one blob field (64 KB in MySQL).
+        if (strlen(serialize($section)) + strlen($code) - strlen($before) > 62000) {
+          $lines[] = '  ! a block was left as it is: the change would take its section over the size a section saves at.';
+          continue;
+        }
+        $config['code'] = $code;
+        $component->setConfiguration($config);
+      }
+    }
+  }
+  if (!$lines) {
+    continue;
+  }
+  $pages++;
+  echo "\n" . $node->toUrl()->toString() . "\n" . implode("\n", $lines) . "\n";
+  if ($apply) {
+    $node->set('layout_builder__layout', array_values($sections));
+    $node->setNewRevision(TRUE);
+    $node->setRevisionUserId(1);
+    $node->setRevisionCreationTime(\Drupal::time()->getRequestTime());
+    $node->setRevisionLogMessage('Embed code edited by scripts/meck-embed-replace.php (' . basename($file) . ')');
+    $node->save();
+    echo "  Saved.\n";
+  }
+}
+echo "\n" . ($apply ? "$total replacements made on $pages pages." : "Dry run: $total replacements on $pages pages. Add --apply to save.") . "\n";

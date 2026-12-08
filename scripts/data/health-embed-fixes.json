@@ -1,0 +1,90 @@
+{
+  "replace": [
+    {
+      "from": ":root {",
+      "to": ".fn-host {",
+      "in": "fn8__panel",
+      "note": "Featured news: tokens scoped to the component, not the page"
+    },
+    {
+      "from": "* { box-sizing: border-box; }",
+      "to": ".fn-host, .fn-host * { box-sizing: border-box; }",
+      "in": "fn8__panel",
+      "unless": ".fn-host, .fn-host *",
+      "note": "Featured news: box sizing scoped to the component"
+    },
+    {
+      "from": "</style>",
+      "to": "\n/* Stage theme overrides: the site styles headings, paragraphs, images and\n   links in page content, so the component states its own again. */\n.fn-host .fn8 .fn8__title { font: 700 28px/1.18 var(--font-sans); letter-spacing: -0.01em; color: #FFFFFF; margin: 0; }\n.fn-host .fn8 .fn8__blurb { font: 400 15px/1.55 var(--font-sans); color: rgba(255,255,255,0.86); margin: 0; }\n.fn-host .fn8 img.fn8__photo { height: 100%; max-width: none; }\n.fn-host .fn8 a.fn-btn { font-weight: 600; text-decoration: none; color: #1A1A1A; }\n@container (max-width: 680px) {\n  .fn-host .fn8 .fn8__title { font-size: 24px; }\n  .fn-host .fn8 .fn8__blurb { font-size: 14px; }\n}\n</style>",
+      "in": "fn8__panel",
+      "unless": "Stage theme overrides",
+      "note": "Featured news: title, text, photo and button hold their own styles against the site theme"
+    },
+    {
+      "from": "#5aa3d2",
+      "to": "#2058CA",
+      "ci": true,
+      "note": "light blue to Bright Blue"
+    },
+    {
+      "from": "#2491ff",
+      "to": "#2058CA",
+      "ci": true,
+      "note": "light blue (focus ring) to Bright Blue"
+    },
+    {
+      "from": "#5089d2",
+      "to": "#2058CA",
+      "ci": true,
+      "note": "light blue to Bright Blue"
+    },
+    {
+      "from": "#1a4ed8",
+      "to": "#2058CA",
+      "ci": true,
+      "note": "Safer Meck blue to Bright Blue"
+    },
+    {
+      "from": "#2c6ecb",
+      "to": "#2058CA",
+      "ci": true,
+      "note": "blue to Bright Blue"
+    },
+    {
+      "from": "#1a559e",
+      "to": "#2058CA",
+      "ci": true,
+      "note": "blue to Bright Blue"
+    },
+    {
+      "from": "#1d4f99",
+      "to": "#2058CA",
+      "ci": true,
+      "note": "blue to Bright Blue"
+    },
+    {
+      "from": "#163e94",
+      "to": "#163E8D",
+      "ci": true,
+      "note": "blue to Bright Blue, dark shade 3"
+    },
+    {
+      "from": "#00768a",
+      "to": "#337687",
+      "ci": true,
+      "note": "old site teal to Teal"
+    },
+    {
+      "from": "#211746",
+      "to": "#001E62",
+      "ci": true,
+      "note": "old site navy to Navy"
+    },
+    {
+      "from": "#4c9fad",
+      "to": "#4DA7B4",
+      "ci": true,
+      "note": "turquoise to Light Turquoise"
+    }
+  ]
+}
