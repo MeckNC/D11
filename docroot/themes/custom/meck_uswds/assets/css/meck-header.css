@@ -1667,7 +1667,8 @@ div.reciteme-button:not([data-meck-recite]) {
 }
 
 /* 1.0.111 (Mike, Dec. 8, 2026): the site home link, first in the department
-   menu, with a house icon and a rule under it. */
+   menu, with a house icon. 1.0.112 (Mike, Dec. 8): no rule under it, slightly
+   larger text, and the links under it indented to line up with its text. */
 .meck-dept-mega__col a.meck-dept-mega__home {
   justify-content: flex-start;
   gap: 0.5rem;
@@ -1678,9 +1679,19 @@ div.reciteme-button:not([data-meck-recite]) {
   height: 1rem;
 }
 @media (min-width: 1024px) {
-  .meck-dept-mega__item--home {
-    margin-bottom: 0.35rem;
-    border-bottom: 1px solid rgba(148, 202, 210, 0.55);
+  .meck-dept-mega .meck-dept-mega__col a.meck-dept-mega__home {
+    font-size: 16px;
+  }
+  .meck-dept-mega__col:has(> .meck-dept-mega__item--home) > li:not(.meck-dept-mega__item--home) > :is(a, .meck-dept-mega__parent) {
+    padding-left: 1.5rem;
   }
 }
-
+@media (width < 1024px) {
+  .meck-dept-mega__col > li > a.meck-dept-mega__home {
+    font-size: 1.15rem;
+  }
+  .meck-dept-mega__col:has(> .meck-dept-mega__item--home) > li:not(.meck-dept-mega__item--home) > :is(a, .meck-dept-mega__parent) {
+    padding-left: 1.5rem;
+    width: calc(100% - 2rem);
+  }
+}
