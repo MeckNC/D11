@@ -4,6 +4,12 @@
 
 
 
+## 1.8.9 – Dec. 8, 2026
+
+- Site settings (Mike, Dec. 8): a "Search results page" section with the title band color
+  (Meck color picker, stored as a palette ref) and the description under the title. Used by
+  meck_uswds 1.0.116.
+
 ## 1.8.8 – Dec. 8, 2026
 
 - Department sites' news lists include County News stories whose news category is the
