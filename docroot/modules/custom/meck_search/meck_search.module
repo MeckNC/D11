@@ -56,24 +56,36 @@ function meck_search_form_views_exposed_form_alter(&$form, FormStateInterface $f
     $form['actions']['submit']['#attributes']['class'][] = 'usa-button meckco-search-button';
     $form['sort_by']['#weight'] = 999;
     // 1.8.0 (Mike, Dec. 7, 2026): search every county site (default) or
-    // only this one (?scope=site). 1.8.3 (Dec. 8): two Meck buttons (radio
-    // buttons in a "Search in" group) on their own row, not a dropdown.
+    // only this one (?scope=site). 1.8.4 (Dec. 8): Mike's mockup: a stacked
+    // panel, "Search in" as plain radios ("All County sites" / "This
+    // department", with this site's name under it), then a full-width
+    // Search button.
     $site = trim((string) \Drupal::config('system.site')->get('name'));
+    $department = (string) t('This department');
+    if ($site !== '') {
+      $department .= '<span class="meck-search-scope__hint">' . \Drupal\Component\Utility\Html::escape($site) . '</span>';
+    }
     $form['scope'] = [
       '#type' => 'radios',
       '#title' => t('Search in'),
       '#options' => [
-        'all' => t('All county sites'),
-        'site' => $site !== '' ? t('This site only (@site)', ['@site' => $site]) : t('This site only'),
+        'all' => t('All County sites'),
+        'site' => \Drupal\Core\Render\Markup::create($department),
       ],
       '#default_value' => \Drupal\meck_search\SiteScope::searchThisSite() ? 'site' : 'all',
-      '#weight' => -10,
+      '#weight' => 50,
       '#meck_no_optional' => TRUE,
       '#attributes' => ['class' => ['meck-search-scope']],
       '#wrapper_attributes' => ['class' => ['meck-search-scope-wrap']],
-      '#after_build' => ['_meck_search_scope_buttons'],
-      '#attached' => \Drupal::moduleHandler()->moduleExists('meck_buttons') ? ['library' => ['meck_buttons/buttons']] : [],
+      '#after_build' => ['_meck_search_scope_choices'],
     ];
+    if (isset($form['actions'])) {
+      $form['actions']['#weight'] = 100;
+    }
+    $form['actions']['submit']['#attributes']['class'] = ['meck-button', 'meck-button--solid', 'meck-button--blue', 'meckco-search-button'];
+    if (\Drupal::moduleHandler()->moduleExists('meck_buttons')) {
+      $form['#attached']['library'][] = 'meck_buttons/buttons';
+    }
   }
 }
 
@@ -163,14 +175,37 @@ function meck_search_views_post_execute(\Drupal\views\ViewExecutable $view): voi
 
 
 /**
- * After build: each "Search in" choice is a Meck button (1.8.3).
+ * After build: no "(optional)" hint on the "Search in" choices (1.8.4).
  */
-function _meck_search_scope_buttons(array $element): array {
+function _meck_search_scope_choices(array $element): array {
   foreach (\Drupal\Core\Render\Element::children($element) as $key) {
-    $element[$key]['#label_attributes']['class'][] = 'meck-button';
-    $element[$key]['#label_attributes']['class'][] = 'meck-button--white';
-    $element[$key]['#label_attributes']['class'][] = 'meck-button--blue';
+    $element[$key]['#meck_no_optional'] = TRUE;
     $element[$key]['#label_attributes']['class'][] = 'meck-search-scope__choice';
   }
   return $element;
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for views_view.
+ *
+ * 1.8.4 (Mike, Dec. 8, 2026): nothing found on "This department" offers the
+ * same search across all County sites.
+ */
+function meck_search_preprocess_views_view(array &$variables): void {
+  $view = $variables['view'] ?? NULL;
+  if (!$view || $view->id() !== 'search' || !empty($view->result) || !\Drupal\meck_search\SiteScope::searchThisSite()) {
+    return;
+  }
+  $keyword = trim((string) \Drupal::request()->query->get('keyword', ''));
+  if ($keyword === '') {
+    return;
+  }
+  $site = trim((string) \Drupal::config('system.site')->get('name'));
+  $url = \Drupal\Core\Url::fromRoute('<current>', [], ['query' => ['keyword' => $keyword, 'scope' => 'all']])->toString();
+  $variables['empty'] = [
+    '#type' => 'inline_template',
+    '#template' => '<div class="meck-search-empty" role="status"><h2 class="meck-search-empty__title">{{ "No results in this department"|t }}</h2><p>{% if site %}{{ "No matches for “@keyword” in @site."|t({"@keyword": keyword, "@site": site}) }}{% else %}{{ "No matches for “@keyword” on this site."|t({"@keyword": keyword}) }}{% endif %}</p><p>{{ "Try searching across all County websites."|t }}</p><p><a class="meck-button meck-button--white meck-button--blue" href="{{ url }}">{{ "Search all County sites"|t }} <span aria-hidden="true">→</span></a></p><p class="meck-search-empty__more">{{ "Or try fewer or more general words."|t }}</p></div>',
+    '#context' => ['keyword' => $keyword, 'site' => $site, 'url' => $url],
+    '#cache' => ['contexts' => ['url.query_args']],
+  ];
 }

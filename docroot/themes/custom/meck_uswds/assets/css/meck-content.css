@@ -1893,68 +1893,134 @@ form[data-drupal-selector^="views-exposed-form-search-page"].usa-search .meckco-
   color: #333 !important;
 }
 
-/* 1.0.106 (Mike, Dec. 8, 2026): /search "Search in": two Meck buttons
-   (radio buttons) on their own full-width row above the search box; the
-   chosen one is solid. They wrap on phones, never off the screen. */
-.meck-search-scope-wrap {
-  flex: 1 1 100%;
+/* 1.0.107 (Mike, Dec. 8, 2026): /search as Mike's mockup: one light panel,
+   stacked: the Search box (with a clear button), "Search in" radios, then a
+   full-width Search button with a magnifier. Overrides 1.0.102. */
+form[data-drupal-selector^="views-exposed-form-search-page"].usa-search {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 1.25rem;
+  max-width: 40rem;
+  padding: 1.5rem;
+  border: 1px solid #dfe1e2;
+  border-radius: 0.5rem;
+  background: #f5f6f7;
+}
+form[data-drupal-selector^="views-exposed-form-search-page"].usa-search > .form-item,
+form[data-drupal-selector^="views-exposed-form-search-page"].usa-search > .js-form-item,
+form[data-drupal-selector^="views-exposed-form-search-page"].usa-search > .form-actions {
+  flex: none;
   width: 100%;
+  margin: 0;
+}
+form[data-drupal-selector^="views-exposed-form-search-page"].usa-search .usa-label {
+  font-weight: 700;
+}
+form[data-drupal-selector^="views-exposed-form-search-page"].usa-search .meck-search-clear-wrap {
+  position: relative;
+}
+form[data-drupal-selector^="views-exposed-form-search-page"].usa-search .usa-input {
+  width: 100%;
+  max-width: none;
+  height: 3rem;
+  margin-top: 0.5rem;
+  padding-right: 3rem;
+  border-right: 1px solid #565c65;
+  border-radius: 0.25rem;
+  background: #fff;
+}
+form[data-drupal-selector^="views-exposed-form-search-page"].usa-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.meck-search-clear {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0.25rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #3d4551;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.meck-search-clear:hover {
+  background: #e6e6e6;
+}
+.meck-search-clear:focus-visible {
+  outline: 3px solid var(--meck-county-2027-navy, #0B1F4B);
+  outline-offset: 0;
+}
+.meck-search-clear[hidden] {
+  display: none;
+}
+.meck-search-scope-wrap {
   min-width: 0;
-  margin: 0 0 1rem;
+  margin: 0;
   padding: 0;
   border: 0;
 }
 .meck-search-scope-wrap legend {
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.25rem;
   padding: 0;
   font-weight: 700;
 }
-.meck-search-scope-wrap .fieldset-wrapper,
-.meck-search-scope-wrap .form-radios,
-.meck-search-scope {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-.meck-search-scope-wrap .form-item,
-.meck-search-scope-wrap .usa-radio {
-  position: relative;
+.meck-search-scope-wrap .usa-radio,
+.meck-search-scope-wrap .form-item {
   margin: 0;
   background: transparent;
 }
-.meck-search-scope-wrap input[type="radio"] {
-  position: absolute;
-  width: 1px;
-  height: 1px;
+.meck-search-scope__hint {
+  display: block;
+  margin-top: 0.125rem;
+  color: #565c65;
+  font-size: 0.9375rem;
+}
+form[data-drupal-selector^="views-exposed-form-search-page"].usa-search .meckco-search-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 3rem;
+  min-height: 0;
   margin: 0;
-  opacity: 0;
-}
-.meck-search-scope-wrap .meck-search-scope__choice {
-  margin: 0;
-  padding-left: 1.25rem;
-  max-width: 100%;
-  white-space: normal;
-  text-align: center;
-  cursor: pointer;
-}
-.meck-search-scope-wrap .meck-search-scope__choice::before,
-.meck-search-scope-wrap .meck-search-scope__choice::after {
-  content: none;
-  display: none;
-}
-.meck-search-scope-wrap input[type="radio"]:checked + .meck-search-scope__choice {
-  border-color: var(--_meck-button-bg);
-  background: var(--_meck-button-bg);
-  color: var(--_meck-button-label);
-}
-.meck-search-scope-wrap input[type="radio"]:focus-visible + .meck-search-scope__choice {
-  outline: 3px solid var(--meck-county-2027-navy, #0B1F4B);
-  outline-offset: 2px;
+  padding: 0 1rem 0 2.75rem;
+  border-radius: 0.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: calc(50% - 3rem) center;
+  background-size: 1.25rem;
 }
 @media (forced-colors: active) {
-  .meck-search-scope-wrap input[type="radio"]:checked + .meck-search-scope__choice {
-    forced-color-adjust: none;
-    background: Highlight;
-    color: HighlightText;
+  form[data-drupal-selector^="views-exposed-form-search-page"].usa-search .meckco-search-button {
+    padding-left: 1rem;
+    background-image: none;
   }
+}
+/* Nothing in this department: offer every County site. */
+.meck-search-empty {
+  max-width: 40rem;
+  margin: 1.5rem 0;
+  padding: 1.5rem;
+  border: 1px solid #dfe1e2;
+  border-radius: 0.5rem;
+  background: #fff;
+  text-align: left;
+}
+.meck-search-empty__title {
+  margin: 0 0 0.75rem;
+  font-size: 1.375rem;
+}
+.meck-search-empty p {
+  margin: 0 0 0.75rem;
+}
+.meck-search-empty__more {
+  margin-bottom: 0;
+  color: #565c65;
 }

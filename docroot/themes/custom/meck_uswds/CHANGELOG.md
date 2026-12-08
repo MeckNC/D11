@@ -4,6 +4,13 @@
 
 
 
+## 1.0.107 – Dec. 8, 2026
+
+- /search as Mike's mockup: one light panel with the Search box (a clear × button inside it),
+  "Search in" as plain radio buttons with the site's name under "This department", and a
+  full-width solid Search button with a magnifier. The "No results in this department" card
+  is styled.
+
 ## 1.0.106 – Dec. 8, 2026
 
 - /search "Search in": the two Meck buttons on a full-width row above the search box; they wrap
