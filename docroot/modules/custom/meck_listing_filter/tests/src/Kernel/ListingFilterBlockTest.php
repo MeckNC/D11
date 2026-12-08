@@ -79,15 +79,13 @@ class ListingFilterBlockTest extends KernelTestBase {
   public function testBlock(): void {
     $html = $this->renderBlock();
     $this->assertSame(1, $this->container->get('state')->get('meck_listing_filter_test.reads'));
-    $this->assertStringContainsString('Showing 1 – 2 of 4 things', $html);
+    // 1.4.0: grid listings show 20 a page, whatever per_page says.
+    $this->assertStringContainsString('Showing 1 – 4 of 4 things', $html);
     $this->assertStringContainsString('mlf--grid', $html);
     $this->assertStringContainsString('meck-button meck-button--solid meck-button--green mlf__submit', $html);
     $this->assertStringContainsString('Red <span class="mlf__option-count">(2)</span>', $html);
-    // A to Z, two per page.
     $this->assertStringContainsString('Blue House', $html);
-    $this->assertStringContainsString('Green Park', $html);
-    $this->assertStringNotContainsString('Red Mill', $html);
-    $this->assertStringContainsString('aria-current="page"', $html);
+    $this->assertStringContainsString('Red Mill', $html);
     // Apply, and a disabled Clear All until something is chosen.
     $this->assertStringContainsString('mlf__submit">Apply</button>', $html);
     $this->assertMatchesRegularExpression('#<button type="button" class="[^"]*mlf__clear" disabled data-mlf-clear>Clear All</button>#', $html);
@@ -127,6 +125,74 @@ class ListingFilterBlockTest extends KernelTestBase {
     $this->assertTrue($snapshot->refresh('test'));
     $this->assertCount(1, $snapshot->get('test')['items']);
     $this->assertSame('meck_listing_filter:test', Snapshot::cacheTag('test'));
+  }
+
+  /**
+   * 1.4.0: Show 20 / 50 / 100, grid and list views, photos and placeholders.
+   */
+  public function testViewsAndPerPage(): void {
+    $items = [];
+    for ($i = 1; $i <= 25; $i++) {
+      $items[] = [
+        'id' => 'p' . $i,
+        'title' => sprintf('Place %02d', $i),
+        'url' => 'https://example.com/p' . $i,
+        'summary' => '',
+        'image' => $i === 1 ? ['src' => 'https://mecknc.widen.net/content/abc/web/place.jpg?v=1&w=800', 'alt' => 'A place'] : NULL,
+        'address' => '',
+        'tag' => '',
+        'icons' => [],
+        'facets' => [],
+        'text' => '',
+      ];
+    }
+    $this->container->get('state')->set('meck_listing_filter_test.items', $items);
+
+    $html = $this->renderBlock();
+    $this->assertStringContainsString('Showing 1 – 20 of 25 things', $html);
+    $this->assertStringContainsString('mlf--view-grid', $html);
+    $this->assertMatchesRegularExpression('#<label class="mlf__sort-label" for="[^"]+-per">Show</label>#', $html);
+    $this->assertStringContainsString('<option value="20" selected>20</option>', $html);
+    $this->assertStringContainsString('aria-pressed="true" data-mlf-view="grid"', $html);
+    $this->assertStringContainsString('aria-pressed="false" data-mlf-view="list"', $html);
+    $this->assertStringContainsString('<span class="visually-hidden">Grid view</span>', $html);
+    $this->assertStringContainsString('aria-live="polite" data-mlf-live', $html);
+    // The photo is decorative (the title names the place), sized for 1-4
+    // columns; places without one get a same-size placeholder.
+    $this->assertStringContainsString('w=400 400w', $html);
+    $this->assertStringContainsString('w=1200 1200w', $html);
+    $this->assertMatchesRegularExpression('#<img src="https://mecknc\.widen\.net/[^"]+"[^>]* alt="" loading="lazy"#', $html);
+    $this->assertStringContainsString('mlf-card__image mlf-card__image--none" aria-hidden="true"', $html);
+    $this->assertStringNotContainsString('<img src=""', $html);
+    // Page 2 keeps the view and page size.
+    $this->assertStringContainsString('page=1', $html);
+
+    $html = $this->renderBlock(['view' => 'list', 'per' => '50']);
+    $this->assertStringContainsString('Showing 1 – 25 of 25 things', $html);
+    $this->assertStringContainsString('mlf--view-list', $html);
+    $this->assertStringContainsString('<option value="50" selected>50</option>', $html);
+    $this->assertStringContainsString('aria-pressed="true" data-mlf-view="list"', $html);
+    $this->assertStringContainsString('name="view" value="list" data-mlf-view-input', $html);
+
+    $html = $this->renderBlock(['view' => 'list', 'page' => '1']);
+    $this->assertStringContainsString('Showing 21 – 25 of 25 things', $html);
+    $this->assertMatchesRegularExpression('#class="mlf__pager-link" href="[^"]*view=list#', $html);
+
+    // Bad values fall back to the defaults.
+    $html = $this->renderBlock(['view' => 'tiles', 'per' => '7']);
+    $this->assertStringContainsString('Showing 1 – 20 of 25 things', $html);
+    $this->assertStringContainsString('mlf--view-grid', $html);
+
+    // Parks get the park illustration in place of the gray block.
+    $this->assertNull(MeckListingFilterBlock::placeholder('test'));
+    $park = MeckListingFilterBlock::placeholder('parks');
+    $this->assertStringContainsString('images/park-placeholder-800.webp', $park['src']);
+    $this->assertStringContainsString('park-placeholder-1200.webp 1200w', $park['srcset']);
+    $this->assertSame('', $park['alt']);
+    $this->assertFileExists(DRUPAL_ROOT . '/' . $this->container->get('extension.list.module')->getPath('meck_listing_filter') . '/images/park-placeholder-400.webp');
+
+    $this->assertSame('', MeckListingFilterBlock::srcset('https://example.com/a.jpg?w=800'));
+    $this->assertSame('', MeckListingFilterBlock::srcset('https://mecknc.widen.net/a.jpg?w=831&h=531'));
   }
 
   /**

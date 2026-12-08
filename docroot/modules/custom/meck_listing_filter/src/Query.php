@@ -28,13 +28,24 @@ final class Query {
    *   A Searcher::SORTS key, or '' for the default.
    * @param int $page
    *   The page, from 0.
+   * @param string $view
+   *   1.4.0: 'list', or '' for the default grid view.
+   * @param int $per
+   *   1.4.0: results per page from PER_PAGE, or 0 for the default.
    */
   public function __construct(
     public readonly string $keys = '',
     public readonly array $facets = [],
     public readonly string $sort = '',
     public readonly int $page = 0,
+    public readonly string $view = '',
+    public readonly int $per = 0,
   ) {}
+
+  /**
+   * 1.4.0: the "Show" choices for grid listings; the first is the default.
+   */
+  public const PER_PAGE = [20, 50, 100];
 
   /**
    * A query from address parameters ($request->query->all()).
@@ -61,20 +72,24 @@ final class Query {
     }
     $sort = is_string($params['sort'] ?? NULL) && isset(Searcher::SORTS[$params['sort']]) ? $params['sort'] : '';
     $page = is_scalar($params['page'] ?? NULL) && ctype_digit((string) $params['page']) ? min((int) $params['page'], 10000) : 0;
-    return new self($keys, $facets, $sort, $page);
+    $view = ($params['view'] ?? NULL) === 'list' ? 'list' : '';
+    $per = is_scalar($params['per'] ?? NULL) && in_array((int) $params['per'], self::PER_PAGE, TRUE) && (int) $params['per'] !== self::PER_PAGE[0] ? (int) $params['per'] : 0;
+    return new self($keys, $facets, $sort, $page, $view, $per);
   }
 
   /**
    * Address parameters for this query; empty parts are left out.
    *
    * @param array $changes
-   *   Parts to change first: keys, facets, sort or page.
+   *   Parts to change first: keys, facets, sort, page, view or per.
    */
   public function parameters(array $changes = []): array {
     $keys = $changes['keys'] ?? $this->keys;
     $facets = $changes['facets'] ?? $this->facets;
     $sort = $changes['sort'] ?? $this->sort;
     $page = $changes['page'] ?? $this->page;
+    $view = $changes['view'] ?? $this->view;
+    $per = $changes['per'] ?? $this->per;
     $out = [];
     if ($keys !== '') {
       $out['keys'] = $keys;
@@ -89,6 +104,12 @@ final class Query {
     }
     if ($page > 0) {
       $out['page'] = $page;
+    }
+    if ($view === 'list') {
+      $out['view'] = 'list';
+    }
+    if ($per > 0) {
+      $out['per'] = $per;
     }
     return $out;
   }

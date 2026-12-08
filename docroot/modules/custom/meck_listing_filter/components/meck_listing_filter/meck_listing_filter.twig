@@ -20,11 +20,16 @@
  * - site_search_url: whole-site search for the keywords ('' without).
  * - suggest_url: the Keyword box suggestions (loaded once, matched in the
  *   browser; never a SearchStax query).
+ * - view: grid or list (grid listings; '' for wide ones), per and
+ *   per_options: results per page and its choices (1.4.0).
  */
 #}
 {% set form_id = id ~ '-form' %}
-<div{{ create_attribute({'id': id, 'class': ['mlf', 'mlf--' ~ layout, 'mlf--tone-' ~ tone]}) }} data-mlf>
+<div{{ create_attribute({'id': id, 'class': ['mlf', 'mlf--' ~ layout, 'mlf--tone-' ~ tone, view ? 'mlf--view-' ~ view]}) }} data-mlf>
   <form class="mlf__form" id="{{ form_id }}" method="get" action="{{ action }}" role="search" aria-label="{{ 'Filter the list of @things'|t({'@things': nouns[1]}) }}">
+    {# The view rides along with Apply and Sort; the view buttons below come
+       later in the form, so the one pressed wins. #}
+    {% if view %}<input type="hidden" name="view" value="list"{{ view != 'list' ? ' disabled' }} data-mlf-view-input>{% endif %}
     <div class="mlf__layout">
       <aside class="mlf__filters" aria-labelledby="{{ id }}-heading">
         <div class="mlf__filters-head">
@@ -92,6 +97,7 @@
               {{ 'No @things to show'|t({'@things': nouns[1]}) }}
             {% endif %}
           </p>
+          <div class="mlf__tools">
           {% if total > 1 and sorts|length > 1 %}
             <div class="mlf__sort">
               <label class="mlf__sort-label" for="{{ id }}-sort">{{ 'Sort by'|t }}</label>
@@ -103,17 +109,47 @@
               <noscript><button type="submit" class="mlf__sort-apply">{{ 'Sort'|t }}</button></noscript>
             </div>
           {% endif %}
+          {% if per_options and total > per_options|first %}
+            <div class="mlf__sort mlf__per">
+              <label class="mlf__sort-label" for="{{ id }}-per">{{ 'Show'|t }}</label>
+              <select class="mlf__select" id="{{ id }}-per" name="per" data-mlf-per>
+                {% for n in per_options %}
+                  <option value="{{ n }}"{{ n == per ? ' selected' }}>{{ n }}</option>
+                {% endfor %}
+              </select>
+              <noscript><button type="submit" class="mlf__sort-apply">{{ 'Show'|t }}</button></noscript>
+            </div>
+          {% elseif per_options and per != per_options|first %}
+            <input type="hidden" name="per" value="{{ per }}">
+          {% endif %}
+          {% if view and results %}
+            <div class="mlf__views" role="group" aria-label="{{ 'Results view'|t }}">
+              <button type="submit" class="mlf__view" name="view" value="" aria-pressed="{{ view == 'grid' ? 'true' : 'false' }}" data-mlf-view="grid">
+                <svg class="mlf__view-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg>
+                <span class="visually-hidden">{{ 'Grid view'|t }}</span>
+              </button>
+              <button type="submit" class="mlf__view" name="view" value="list" aria-pressed="{{ view == 'list' ? 'true' : 'false' }}" data-mlf-view="list">
+                <svg class="mlf__view-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1 2h4v4H1zM7 3h8v2H7zM1 10h4v4H1zM7 11h8v2H7z"/></svg>
+                <span class="visually-hidden">{{ 'List view'|t }}</span>
+              </button>
+            </div>
+          {% endif %}
+          </div>
+          <span class="visually-hidden" aria-live="polite" data-mlf-live></span>
         </div>
 
         {% if results %}
           <ul class="mlf__results mlf__results--{{ layout }}">
             {% for item in results %}
               <li class="mlf__result">
-                <article class="mlf-card{{ item.image ? '' : ' mlf-card--no-image' }}">
+                <article class="mlf-card{{ item.image or view ? '' : ' mlf-card--no-image' }}">
                   {% if item.image %}
                     <div class="mlf-card__image">
-                      <img src="{{ item.image.src }}" alt="{{ item.image.alt }}" loading="lazy" decoding="async">
+                      {# Grid listings: the title names the place, so the photo is decorative (1.4.0). #}
+                      <img src="{{ item.image.src }}"{% if item.image.srcset %} srcset="{{ item.image.srcset }}" sizes="(min-width: 90em) 22vw, (min-width: 64em) 28vw, (min-width: 40em) 45vw, 100vw"{% endif %} alt="{{ view ? '' : item.image.alt }}"{% if item.image.width and item.image.height %} width="{{ item.image.width }}" height="{{ item.image.height }}"{% endif %} loading="lazy" decoding="async">
                     </div>
+                  {% elseif view %}
+                    <div class="mlf-card__image mlf-card__image--none" aria-hidden="true"></div>
                   {% endif %}
                   <div class="mlf-card__body">
                     {% if item.tag %}<p class="mlf-card__tag">{{ item.tag }}</p>{% endif %}

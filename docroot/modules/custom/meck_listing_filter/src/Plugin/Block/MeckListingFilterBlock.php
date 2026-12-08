@@ -255,7 +255,13 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
         $facets[$key]['label'] = (string) $config['labels'][$key];
       }
     }
-    $result = Searcher::run($snapshot['items'], $facets, $query, (int) $config['per_page'], $synonyms);
+    // 1.4.0 (Mike, Dec. 7, 2026): grid listings (parks, historic
+    // properties) show 20, 50 or 100 a page (default 20) and have a grid or
+    // list view; both stay in the address. Wide listings are unchanged.
+    $grid = $source->cardLayout() === 'grid';
+    $per_page = $grid ? ($query->per ?: Query::PER_PAGE[0]) : (int) $config['per_page'];
+    $view = $grid && $query->view === 'list' ? 'list' : 'grid';
+    $result = Searcher::run($snapshot['items'], $facets, $query, $per_page, $synonyms);
     $closed = static::closedGroups($config, [$source]);
 
     $groups = [];
@@ -278,7 +284,7 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
     $pager = [];
     foreach (Pager::links($result['page'], $result['pages']) as $link) {
       if ($link['page'] !== NULL && !$link['disabled'] && !$link['current']) {
-        $link['url'] = $this->url($query->parameters(['page' => $link['page'], 'sort' => $query->sort]));
+        $link['url'] = $this->url($query->parameters(['page' => $link['page']]));
       }
       $pager[] = $link;
     }
@@ -291,6 +297,19 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
           $icon['markup'] = IconMarkup::render((string) ($icon['icon'] ?? ''));
         }
         unset($icon);
+      }
+      unset($item);
+    }
+
+    if ($grid) {
+      $placeholder = static::placeholder($source->id());
+      foreach ($results as &$item) {
+        if (!empty($item['image']['src'])) {
+          $item['image']['srcset'] = static::srcset((string) $item['image']['src']);
+        }
+        elseif ($placeholder) {
+          $item['image'] = $placeholder;
+        }
       }
       unset($item);
     }
@@ -321,7 +340,10 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
       '#sort' => $result['sort'],
       '#sorts' => $sorts,
       '#pager' => $pager,
-      '#clear_url' => $this->url([]),
+      '#clear_url' => $this->url(array_intersect_key($query->parameters(), ['view' => 1, 'per' => 1])),
+      '#view' => $grid ? $view : '',
+      '#per' => $grid ? $per_page : 0,
+      '#per_options' => $grid ? Query::PER_PAGE : [],
       '#searched' => !$query->isEmpty(),
       '#tone' => (string) $config['tone'],
       '#icons' => $show_icons,
@@ -362,6 +384,51 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
     catch (\Throwable) {
       return '';
     }
+  }
+
+  /**
+   * 1.4.0: the stand-in photo for a listing's cards without one, or NULL.
+   *
+   * Parks: a park illustration (Mike, Dec. 7, 2026). Other listings show
+   * a neutral block of the same size.
+   */
+  public static function placeholder(string $source): ?array {
+    if ($source !== 'parks') {
+      return NULL;
+    }
+    $base = \Drupal::service('extension.list.module')->getPath('meck_listing_filter') . '/images/park-placeholder-';
+    $url = static fn(int $w): string => \Drupal::service('file_url_generator')->generateString($base . $w . '.webp');
+    return [
+      'src' => $url(800),
+      'srcset' => $url(400) . ' 400w, ' . $url(800) . ' 800w, ' . $url(1200) . ' 1200w',
+      'alt' => '',
+      'width' => 1200,
+      'height' => 675,
+      'placeholder' => TRUE,
+    ];
+  }
+
+  /**
+   * 1.4.0: widths for 1 to 4 columns, for an Acquia DAM (Widen) image.
+   *
+   * Only a widen.net address sized by width alone ("w=", no "h=") is
+   * resized; anything else gets no srcset and keeps its one src.
+   */
+  public static function srcset(string $src): string {
+    $parts = parse_url($src);
+    if (($parts['scheme'] ?? '') !== 'https' || !preg_match('/(^|\.)widen\.net$/', (string) ($parts['host'] ?? '')) || empty($parts['query'])) {
+      return '';
+    }
+    parse_str($parts['query'], $query);
+    if (!isset($query['w']) || isset($query['h'])) {
+      return '';
+    }
+    $out = [];
+    foreach ([400, 800, 1200] as $width) {
+      $query['w'] = $width;
+      $out[] = $parts['scheme'] . '://' . $parts['host'] . ($parts['path'] ?? '') . '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986) . ' ' . $width . 'w';
+    }
+    return implode(', ', $out);
   }
 
   /**

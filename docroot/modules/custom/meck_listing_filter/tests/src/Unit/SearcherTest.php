@@ -249,6 +249,18 @@ class SearcherTest extends UnitTestCase {
       'category' => ['food' => 'Food & nutrition'],
     ], $item['facets']);
 
+    // 1.4.2: no shared category keys: Service type names fill Category.
+    $item = ServiceListingSource::item([
+      'title' => 'Burn Permits',
+      'url' => 'https://aq.mecknc.gov/burn-permits',
+      'department' => ['name' => 'Air Quality'],
+      'service_types' => ['Permits', 'Licenses and Permits'],
+    ]);
+    $this->assertSame([
+      'department' => ['air-quality' => 'Air Quality'],
+      'category' => ['permits' => 'Permits', 'licenses-and-permits' => 'Licenses and Permits'],
+    ], $item['facets']);
+
     $items = HistoricPropertyListingSource::itemsFromCards([
       [
         'title' => 'Victoria',

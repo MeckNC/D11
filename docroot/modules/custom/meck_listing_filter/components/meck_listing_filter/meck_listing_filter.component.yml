@@ -107,6 +107,23 @@ props:
       - string
       - 'null'
       title: Clear filters URL
+    view:
+      type:
+      - string
+      - 'null'
+      title: 'View (grid or list; empty for wide listings)'
+    per:
+      type:
+      - integer
+      - 'null'
+      title: Results per page (0 for wide listings)
+    per_options:
+      type:
+      - array
+      - 'null'
+      title: Results per page choices
+      items:
+        type: integer
     searched:
       type:
       - boolean
