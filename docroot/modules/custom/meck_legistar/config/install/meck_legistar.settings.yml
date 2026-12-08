@@ -1,0 +1,8 @@
+enabled: false
+client: mecklenburg
+body_name: 'Board of Commissioners'
+days_back: 30
+interval_hours: 1
+publish: true
+category: null
+image: null

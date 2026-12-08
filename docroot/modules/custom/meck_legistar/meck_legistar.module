@@ -1,0 +1,33 @@
+<?php
+
+/**
+ * @file
+ * Imports Legistar meetings as Event content on cron.
+ */
+
+/**
+ * Implements hook_cron().
+ */
+function meck_legistar_cron() {
+  $config = \Drupal::config('meck_legistar.settings');
+  if (!$config->get('enabled')) {
+    return;
+  }
+
+  $interval = max(1, (int) ($config->get('interval_hours') ?? 1)) * 3600;
+  $state = \Drupal::state();
+  $now = \Drupal::time()->getRequestTime();
+  if ($now - (int) $state->get('meck_legistar.last_run', 0) < $interval) {
+    return;
+  }
+
+  // Recorded before the run so a failing API is retried on the next interval
+  // rather than on every cron run.
+  $state->set('meck_legistar.last_run', $now);
+  try {
+    \Drupal::service('meck_legistar.importer')->import();
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('meck_legistar')->error('Legistar import failed: @message', ['@message' => $e->getMessage()]);
+  }
+}

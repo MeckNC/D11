@@ -1,0 +1,9 @@
+meck_legistar.settings:
+  path: '/admin/config/services/legistar'
+  defaults:
+    _form: '\Drupal\meck_legistar\Form\SettingsForm'
+    _title: 'Legistar meeting import'
+  requirements:
+    _permission: 'administer site configuration'
+  options:
+    _admin_route: TRUE
