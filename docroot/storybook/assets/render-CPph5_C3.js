@@ -1,0 +1,1 @@
+function n(a){const e=document.createElement("div");return e.className="sb-meck-frame",e.innerHTML=`<main class="sb-meck-main">${a.html}</main>`,e}const s=a=>String(a??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[e]);export{s as e,n as s};
