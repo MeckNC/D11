@@ -1,0 +1,5 @@
+meck_legistar.settings:
+  title: 'Legistar meeting import'
+  description: 'Import public meetings from Legistar as Event content.'
+  parent: system.admin_config_services
+  route_name: meck_legistar.settings

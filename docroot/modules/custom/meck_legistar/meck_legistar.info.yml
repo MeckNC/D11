@@ -1,0 +1,13 @@
+name: 'Meck Legistar'
+type: module
+description: 'Imports public meetings from the Legistar Web API as Event content.'
+package: 'Mecklenburg Components'
+core_version_requirement: ^10.3 || ^11
+version: '1.0.0'
+configure: meck_legistar.settings
+dependencies:
+  - meck_component_base:meck_component_base
+  - drupal:node
+  - drupal:media
+  - address:address
+  - smart_date:smart_date
