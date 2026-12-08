@@ -1784,6 +1784,13 @@ svg.ext.ext path {
   .meck-breadcrumb .usa-breadcrumb__list-item:nth-last-child(2) .usa-breadcrumb__link span {
     text-decoration: underline;
   }
+  /* 1.0.103 (Mike, Dec. 7, 2026): USWDS pads the parent crumb 1rem above
+     and below on phones, so it sat lower than the crumbs beside it. */
+  .meck-breadcrumb .usa-breadcrumb__list-item:nth-last-child(2) .usa-breadcrumb__link {
+    display: inline;
+    padding: 0;
+    text-indent: 0;
+  }
   .meck-breadcrumb .usa-breadcrumb__list-item:not(:last-child)::after {
     content: "";
     display: inline-block;
@@ -1874,4 +1881,14 @@ form[data-drupal-selector^="views-exposed-form-search-page"].usa-search .meckco-
   margin: 0;
   padding-block: 0;
   border-radius: 0 0.25rem 0.25rem 0;
+}
+
+/* 1.0.103 (Mike, Dec. 7, 2026): a visited breadcrumb link keeps its color in
+   the title band on every screen size (USWDS turned the phone parent crumb
+   purple, too little contrast on dark bands). */
+.meck-node-title .meck-node-title__breadcrumb .usa-breadcrumb__list-item .usa-breadcrumb__link:is(:link, :visited, :hover, :active) {
+  color: var(--meck-title-band-foreground, #333) !important;
+}
+.meck-node-title:not(.meck-title-band) .meck-node-title__breadcrumb .usa-breadcrumb__list-item .usa-breadcrumb__link:is(:link, :visited, :hover, :active) {
+  color: #333 !important;
 }

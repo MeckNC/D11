@@ -47,7 +47,7 @@
         <nav class="usa-breadcrumb meck-breadcrumb meck-hero-search__breadcrumb" aria-label="{{ 'Breadcrumb'|t }}">
           <ol class="usa-breadcrumb__list">
             <li class="usa-breadcrumb__list-item"><a href="{{ breadcrumb.home_url }}" class="usa-breadcrumb__link"><span>{{ breadcrumb.home_text }}</span></a></li>
-            <li class="usa-breadcrumb__list-item usa-current" aria-current="page"><span>{{ breadcrumb.current }}</span></li>
+            <li class="usa-breadcrumb__list-item usa-current" aria-current="page">{% if breadcrumb.current_short %}<span aria-hidden="true">{{ breadcrumb.current_short }}</span><span class="visually-hidden">{{ breadcrumb.current }}</span>{% else %}<span>{{ breadcrumb.current }}</span>{% endif %}</li>
           </ol>
         </nav>
       {% endif %}

@@ -155,7 +155,17 @@ class HeroDeptBlock extends HeroSearchBlock {
     if (!preg_match('#^https?://#', $base)) {
       return NULL;
     }
-    return ['home_url' => $base . '/', 'home_text' => 'Mecklenburg County', 'current' => $current];
+    // 1.12.1 (Mike, Dec. 7, 2026): the department's short name (Meck
+    // Regions' site abbreviation, "BOCC") for this crumb; the heading keeps
+    // the full name, and screen readers hear the full name here too.
+    $short = '';
+    try {
+      $short = \Drupal::hasService('meck_regions.site_department') ? trim((string) \Drupal::service('meck_regions.site_department')->abbreviation()) : '';
+    }
+    catch (\Throwable) {
+      $short = '';
+    }
+    return ['home_url' => $base . '/', 'home_text' => 'Mecklenburg County', 'current' => $current, 'current_short' => $short !== $current ? $short : ''];
   }
 
 }

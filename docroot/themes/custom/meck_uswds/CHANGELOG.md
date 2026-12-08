@@ -1,5 +1,11 @@
 # Changelog
 
+
+## 1.0.103 – Dec. 7, 2026
+
+- Breadcrumb on phones: the parent crumb no longer drops below the others (USWDS padding), and in
+  the title band a visited link keeps the band's text color.
+
 ## 1.0.82 – Dec. 3, 2026
 
 - Photo gallery headings follow Typography H2, and every highlighted H2 (old left bar) gets the Typography accent bar under it in its highlight color.
