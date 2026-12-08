@@ -261,7 +261,9 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
     $grid = $source->cardLayout() === 'grid';
     $per_page = $grid ? ($query->per ?: Query::PER_PAGE[0]) : (int) $config['per_page'];
     $view = $grid && $query->view === 'list' ? 'list' : 'grid';
-    $result = Searcher::run($snapshot['items'], $facets, $query, $per_page, $synonyms);
+    // 1.5.0: "Most visited" (Google Analytics page views), when ranked.
+    $rank = \Drupal::hasService('meck_listing_filter.popular') ? \Drupal::service('meck_listing_filter.popular')->rank($source->id()) : [];
+    $result = Searcher::run($snapshot['items'], $facets, $query, $per_page, $synonyms, $rank);
     $closed = static::closedGroups($config, [$source]);
 
     $groups = [];
@@ -316,7 +318,7 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
 
     $sorts = [];
     foreach (Searcher::SORTS as $key => $label) {
-      if ($key === 'relevance' && $query->keys === '') {
+      if (($key === 'relevance' && $query->keys === '') || ($key === 'popular' && !$rank)) {
         continue;
       }
       $sorts[$key] = $label;
@@ -350,6 +352,7 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
       '#nouns' => array_values($source->nouns()) + ['item', 'items'],
       '#site_search_url' => $this->siteSearchUrl($query->keys),
       '#suggest_url' => Url::fromRoute('meck_listing_filter.suggestions', ['source' => $source->id()])->toString(),
+      '#counts_url' => Url::fromRoute('meck_listing_filter.counts', ['source' => $source->id()])->toString(),
       '#attached' => ['library' => ['meck_listing_filter/search', ...($show_icons ? IconMarkup::libraries() : [])]],
       '#cache' => [
         'contexts' => ['url.path', 'url.query_args'],

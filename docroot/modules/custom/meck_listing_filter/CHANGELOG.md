@@ -1,6 +1,17 @@
 # Changelog
 
 
+## 1.5.0 – Dec. 8, 2026
+
+- Filter counts follow the ticked boxes (Mike, Dec. 8): ticking a filter or typing a keyword
+  updates the counts beside the other options and shows "N services match. Select Apply to show
+  them." without reloading the page. Options nothing would match are grayed (still selectable).
+  The counts come from /meck-listing-filter/counts/{source}, which reads the listing's saved copy
+  on the site, like the suggestions: no SearchStax queries. Results still change on Apply.
+- Sort by "Most visited" (Mike, Dec. 8): Google Analytics page views, from the same daily ranking
+  as the Explorer's Popular list (PopularItems::rank()); items not ranked follow, A to Z. Offered
+  only on listings that have a ranking.
+
 ## 1.4.1 – Dec. 8, 2026
 
 - Clear All and Apply fit the filter column (Find a Service, Park Search, Historic Property

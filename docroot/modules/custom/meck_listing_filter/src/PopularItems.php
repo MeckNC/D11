@@ -117,6 +117,19 @@ class PopularItems {
   }
 
   /**
+   * Page-view rank of a listing's items, for the "Most visited" sort (1.5.0).
+   *
+   * @return array<string, int>
+   *   Item address (key()) => place, 0 for the most visited. Empty until
+   *   Google Analytics has ranked the listing.
+   */
+  public function rank(string $source, ?int $days = NULL): array {
+    $days ??= $this->settings($source)['days'];
+    $ranked = (array) ($this->store()->get(self::rankKey($source, $days))['ranked'] ?? $this->store()->get($source)['ranked'] ?? []);
+    return array_flip(array_values(array_map('strval', $ranked)));
+  }
+
+  /**
    * When each source was last ranked: [checked, ok, message].
    */
   public function status(string $source, ?int $days = NULL): array {

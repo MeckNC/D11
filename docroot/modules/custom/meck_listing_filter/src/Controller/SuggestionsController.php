@@ -9,11 +9,13 @@ use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\meck_listing_filter\IconMarkup;
+use Drupal\meck_listing_filter\Query;
 use Drupal\meck_listing_filter\Searcher;
 use Drupal\meck_listing_filter\Snapshot;
 use Drupal\meck_listing_filter\SourceManager;
 use Drupal\meck_listing_filter\Suggestions;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -68,6 +70,47 @@ final class SuggestionsController implements ContainerInjectionInterface {
       $response = new CacheableJsonResponse([
         'source' => $source,
         'suggestions' => $suggestions,
+      ]);
+      $response->setPublic();
+      $response->setMaxAge(3600);
+    }
+    $response->headers->set('X-Content-Type-Options', 'nosniff');
+    $response->headers->set('X-Robots-Tag', 'noindex');
+    $response->addCacheableDependency($meta);
+    return $response;
+  }
+
+  /**
+   * Option counts and the number of matches for the filters ticked so far.
+   *
+   * 1.5.0: the filter form asks for these as boxes are ticked, so the counts
+   * beside the options change before Apply. Same rules as the listing
+   * (Searcher::run on the saved copy), so they match what Apply shows.
+   */
+  public function counts(string $source, Request $request): Response {
+    $listing = $this->sources->get($source);
+    $meta = (new CacheableMetadata())
+      ->addCacheTags([Snapshot::cacheTag($source), 'config:meck_listing_filter.settings'])
+      ->addCacheContexts(['url.query_args'])
+      ->setCacheMaxAge(3600);
+    if (!$listing) {
+      $response = new CacheableJsonResponse(['error' => 'No such listing.'], 404);
+    }
+    else {
+      $synonyms = Searcher::parseSynonyms((string) $this->configFactory->get('meck_listing_filter.settings')->get('synonyms'));
+      $query = Query::fromParameters($request->query->all());
+      $result = Searcher::run($this->snapshot->peek($source), $listing->facets(), $query, 1, $synonyms);
+      $facets = [];
+      foreach ($result['facets'] as $key => $group) {
+        $facets[$key] = [];
+        foreach ($group['options'] as $option) {
+          $facets[$key][(string) $option['key']] = (int) $option['count'];
+        }
+      }
+      $response = new CacheableJsonResponse([
+        'source' => $source,
+        'total' => (int) $result['total'],
+        'facets' => $facets,
       ]);
       $response->setPublic();
       $response->setMaxAge(3600);

@@ -144,6 +144,11 @@ props:
       - string
       - 'null'
       title: Suggestions URL
+    counts_url:
+      type:
+      - string
+      - 'null'
+      title: Option counts URL (counts change as boxes are ticked)
     nouns:
       type:
       - array

@@ -4,7 +4,8 @@
  * works (every option is shown and Sort has its own button).
  *
  * Nothing here filters: results change only when the form is sent (Apply,
- * or a new Sort order, which only reorders the saved results).
+ * or a new Sort order, which only reorders the saved results). The option
+ * counts follow the ticked boxes before Apply (1.5.0).
  */
 ((Drupal, once) => {
   const MIN = 2;
@@ -250,10 +251,88 @@
     input.addEventListener('blur', () => window.setTimeout(close, 150));
   };
 
+  /**
+   * 1.5.0: as boxes are ticked or a keyword typed, the counts beside the
+   * options and a "N match" line change before Apply. The counts come from
+   * the listing's saved copy on this site (never SearchStax). The results
+   * themselves still change only on Apply.
+   */
+  const liveCounts = (form) => {
+    const url = form.dataset.mlfCounts;
+    const preview = form.querySelector('[data-mlf-preview]');
+    if (!url || !window.fetch || !window.URLSearchParams) {
+      return;
+    }
+    const [one, many] = (form.dataset.mlfNouns || 'item|items').split('|');
+    const initial = new URLSearchParams(new FormData(form)).toString();
+    let timer = 0;
+    let controller = null;
+    const params = () => {
+      const out = new URLSearchParams();
+      new FormData(form).forEach((value, name) => {
+        if ((name === 'keys' && String(value).trim() !== '') || /^f\[[a-z0-9_]+\]\[\]$/.test(name)) {
+          out.append(name, String(value));
+        }
+      });
+      return out;
+    };
+    const apply = (data) => {
+      form.querySelectorAll('input.mlf__checkbox').forEach((box) => {
+        const group = (box.name.match(/^f\[([a-z0-9_]+)\]/) || [])[1];
+        const count = data.facets && data.facets[group] ? Number(data.facets[group][box.value] || 0) : 0;
+        const label = form.querySelector(`label[for="${box.id}"] [data-mlf-count]`);
+        if (label) {
+          label.textContent = `(${count})`;
+        }
+        const item = box.closest('.mlf__option');
+        if (item) {
+          item.classList.toggle('mlf__option--none', count === 0 && !box.checked);
+        }
+      });
+      if (preview) {
+        const total = Number(data.total || 0);
+        const changed = new URLSearchParams(new FormData(form)).toString() !== initial;
+        preview.textContent = changed
+          ? Drupal.t('@count @things match. Select Apply to show them.', { '@count': total, '@things': total === 1 ? one : many })
+          : '';
+      }
+    };
+    const update = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (controller) {
+          controller.abort();
+        }
+        controller = window.AbortController ? new AbortController() : null;
+        const query = params().toString();
+        fetch(url + (query ? `?${query}` : ''), { headers: { Accept: 'application/json' }, signal: controller ? controller.signal : undefined })
+          .then((response) => (response.ok ? response.json() : null))
+          .then((data) => {
+            if (data && data.facets) {
+              apply(data);
+            }
+          })
+          .catch(() => {});
+      }, 250);
+    };
+    form.addEventListener('change', (event) => {
+      if (event.target.matches('input.mlf__checkbox')) {
+        update();
+      }
+    });
+    const keys = form.querySelector('input[name="keys"]');
+    if (keys) {
+      keys.addEventListener('input', update);
+    }
+  };
+
   Drupal.behaviors.meckListingFilter = {
     attach(context) {
       once('meck-listing-filter', '[data-mlf]', context).forEach((root) => {
         const form = root.querySelector('form');
+        if (form) {
+          liveCounts(form);
+        }
 
         // Keyword box: the × button empties it.
         const input = root.querySelector('input[name="keys"]');
