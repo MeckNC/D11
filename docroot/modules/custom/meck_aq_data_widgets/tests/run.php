@@ -1,5 +1,8 @@
 <?php
 require (getenv('DRUPAL_ROOT') ?: '/workspace/drupal-test/d11').'/vendor/autoload.php';
+// #570: ApDate (meck_component_base) for the AP time stamps.
+spl_autoload_register(function($c){$p='Drupal\\meck_component_base\\';if(str_starts_with($c,$p)){$f=dirname(__DIR__,2).'/meck_component_base/src/'.str_replace('\\','/',substr($c,strlen($p))).'.php';if(is_file($f))require $f;}});
+
 spl_autoload_register(function($c){$p='Drupal\\meck_aq_data_widgets\\';if(str_starts_with($c,$p)){ $f=dirname(__DIR__).'/src/'.str_replace('\\','/',substr($c,strlen($p))).'.php';if(is_file($f))require $f;}});
 $n=0;$fails=0;
 function eq($a,$b){if($a!==$b)throw new Exception('expected '.json_encode($b).' got '.json_encode($a));}

@@ -7,7 +7,7 @@
 
 - ApDate (#586): timeSpan() ("6 to 8 p.m.", "11:30 a.m. to 1 p.m.", "noon to 1:30 p.m."),
   dateThisYear() ("Tuesday, Dec. 8", the year only when not this year) and secondsToYearEnd()
-  for cache max-age.
+  for cache max-age; stamp() (#570): "Dec. 7, 1:20 a.m.".
 
 ## 1.6.7 – Dec. 7, 2026
 

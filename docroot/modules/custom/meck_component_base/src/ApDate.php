@@ -208,6 +208,15 @@ class ApDate {
   }
 
   /**
+   * 1.6.8 (#570): a short AP time stamp, date then time: "Dec. 7, 1:20 a.m."
+   * (", 2025" after the day when it is not this year).
+   */
+  public static function stamp(\DateTimeInterface|int $value, ?string $tz = NULL, ?int $now = NULL): string {
+    $d = static::toDate($value, $tz);
+    return $d ? static::dateThisYear($d, FALSE, $tz, $now) . ', ' . static::time($d) : '';
+  }
+
+  /**
    * 1.6.8: seconds until the next Jan. 1 (at least 60), for cache max-age.
    */
   public static function secondsToYearEnd(?string $tz = NULL, ?int $now = NULL): int {
