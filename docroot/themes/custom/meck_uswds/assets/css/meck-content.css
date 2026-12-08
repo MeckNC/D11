@@ -2324,7 +2324,21 @@ form[data-drupal-selector^="views-exposed-form-search-page"].usa-search fieldset
   font-size: 0.875rem;
   text-decoration: none;
 }
-a.meck-pager__link:hover {
+button.meck-pager__link {
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: normal;
+  cursor: pointer;
+}
+button.meck-pager__link:focus-visible {
+  outline: 3px solid var(--meck-theme-primary-vivid, #2058ca);
+  outline-offset: 2px;
+}
+.meck-pager[aria-busy="true"] button.meck-pager__link {
+  cursor: progress;
+}
+a.meck-pager__link:hover,
+button.meck-pager__link:hover {
   border-color: var(--meck-pager-accent);
 }
 a.meck-pager__link:focus-visible {
