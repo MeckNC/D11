@@ -4,6 +4,12 @@
 
 
 
+## 1.0.127 – Dec. 8, 2026
+
+- Search page pager: jumping more than one page stopped after one step (tested on Stage: page 3
+  and Last stayed on page 2). The UI ignores a press while it finishes the last page; each step
+  now presses again if nothing changed (up to 3 times) and waits 250 ms after a move.
+
 ## 1.0.126 – Dec. 8, 2026
 
 - Search page pager: page buttons now work. The SearchStax UI only searches from its own Previous

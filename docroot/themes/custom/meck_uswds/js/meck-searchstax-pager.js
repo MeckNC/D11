@@ -177,33 +177,46 @@
    * Presses the UI's hidden Previous or Next until it shows page target.
    */
   async function goTo(container, target) {
+    const details = () => container.querySelector('.searchstax-pagination-details')?.textContent;
+    const changed = (before, ms) => new Promise((resolve) => {
+      const observer = new MutationObserver(() => {
+        const now = details();
+        if (now && now !== before) {
+          window.clearTimeout(timer);
+          observer.disconnect();
+          resolve(true);
+        }
+      });
+      const timer = window.setTimeout(() => {
+        observer.disconnect();
+        resolve(false);
+      }, ms);
+      observer.observe(container, { childList: true, subtree: true, characterData: true });
+    });
     for (let step = 0; step < 200; step++) {
       const current = state(container);
       if (!current || current.page === target) {
         return;
       }
-      const button = container.querySelector(target > current.page ? '.searchstax-pagination-next' : '.searchstax-pagination-previous');
-      if (!button || button.classList.contains('disabled')) {
-        return;
+      const selector = target > current.page ? '.searchstax-pagination-next' : '.searchstax-pagination-previous';
+      const before = details();
+      let moved = false;
+      // 1.0.127: the UI ignores a press while it is still finishing the last
+      // page, so press again if nothing changed, and let it settle after.
+      for (let tries = 0; tries < 3 && !moved; tries++) {
+        const button = container.querySelector(selector);
+        if (!button || button.classList.contains('disabled')) {
+          return;
+        }
+        button.click();
+        // eslint-disable-next-line no-await-in-loop
+        moved = await changed(before, 2500);
       }
-      const before = container.querySelector('.searchstax-pagination-details')?.textContent;
-      button.click();
-      // eslint-disable-next-line no-await-in-loop
-      const moved = await new Promise((resolve) => {
-        const timer = window.setTimeout(() => { observer.disconnect(); resolve(false); }, 8000);
-        const observer = new MutationObserver(() => {
-          const now = container.querySelector('.searchstax-pagination-details')?.textContent;
-          if (now && now !== before) {
-            window.clearTimeout(timer);
-            observer.disconnect();
-            resolve(true);
-          }
-        });
-        observer.observe(container, { childList: true, subtree: true, characterData: true });
-      });
       if (!moved) {
         return;
       }
+      // eslint-disable-next-line no-await-in-loop
+      await new Promise((resolve) => { window.setTimeout(resolve, 250); });
     }
   }
 
