@@ -9,16 +9,17 @@
  *
  * This sits beside the SearchStax search UI (mecknc-search*), it does not
  * change it: it reads the UI's own pager ("1 - 10 of 340"), hides it, and
- * prints ours. A page link is a real link to the UI's own address for that
- * page (searchstax[page]=N); a click moves the address there and tells the
- * UI with a popstate event, which the UI already listens to (Back and
- * Forward). If this script fails, the UI's own pager stays.
+ * prints ours. 1.0.126: the UI only starts a search from its own Previous
+ * and Next (an address with searchstax[page] or a popstate event is not
+ * searched), so a page button presses the UI's hidden Previous or Next until
+ * the UI shows that page, one search per step. The buttons are buttons, not
+ * links (the address cannot open a page). If this script fails, the UI's
+ * own pager stays.
  */
 (function (Drupal, once) {
   'use strict';
 
   const ROUTE = 'searchstax';
-  const PAGE = `${ROUTE}[page]`;
   const PER_PAGE = `${ROUTE}[itemsPerPage]`;
 
   /**
@@ -70,20 +71,6 @@
     return out;
   }
 
-  function pageUrl(page) {
-    const url = new URL(window.location.href);
-    url.searchParams.set(PAGE, String(page));
-    // The UI reads the search words from its own address parameter; before
-    // its first address update the words are only in the search box.
-    if (!url.searchParams.get(`${ROUTE}[query]`)) {
-      const input = document.querySelector('#searchstax-input-container input');
-      if (input && input.value.trim() !== '') {
-        url.searchParams.set(`${ROUTE}[query]`, input.value.trim());
-      }
-    }
-    return url.toString();
-  }
-
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) {
@@ -129,15 +116,9 @@
       node.setAttribute('aria-disabled', 'true');
     }
     else {
-      node = el('a', 'meck-pager__link');
-      node.href = pageUrl(link.page);
+      node = el('button', 'meck-pager__link');
+      node.type = 'button';
       node.dataset.meckPage = String(link.page);
-      if (link.type === 'back') {
-        node.rel = 'prev';
-      }
-      else if (link.type === 'next') {
-        node.rel = 'next';
-      }
     }
     node.append(...label);
     li.append(node);
@@ -192,6 +173,40 @@
     container.classList.add('meck-searchstax-pager--on');
   }
 
+  /**
+   * Presses the UI's hidden Previous or Next until it shows page target.
+   */
+  async function goTo(container, target) {
+    for (let step = 0; step < 200; step++) {
+      const current = state(container);
+      if (!current || current.page === target) {
+        return;
+      }
+      const button = container.querySelector(target > current.page ? '.searchstax-pagination-next' : '.searchstax-pagination-previous');
+      if (!button || button.classList.contains('disabled')) {
+        return;
+      }
+      const before = container.querySelector('.searchstax-pagination-details')?.textContent;
+      button.click();
+      // eslint-disable-next-line no-await-in-loop
+      const moved = await new Promise((resolve) => {
+        const timer = window.setTimeout(() => { observer.disconnect(); resolve(false); }, 8000);
+        const observer = new MutationObserver(() => {
+          const now = container.querySelector('.searchstax-pagination-details')?.textContent;
+          if (now && now !== before) {
+            window.clearTimeout(timer);
+            observer.disconnect();
+            resolve(true);
+          }
+        });
+        observer.observe(container, { childList: true, subtree: true, characterData: true });
+      });
+      if (!moved) {
+        return;
+      }
+    }
+  }
+
   Drupal.behaviors.meckSearchstaxPager = {
     attach(context) {
       once('meck-searchstax-pager', '#searchstax-pagination-container', context).forEach((container) => {
@@ -209,14 +224,22 @@
         new MutationObserver(update).observe(container, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
         update();
 
-        nav.addEventListener('click', (event) => {
-          const link = event.target.closest('a[data-meck-page]');
-          if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        let busy = false;
+        nav.addEventListener('click', async (event) => {
+          const button = event.target.closest('button[data-meck-page]');
+          if (!button || busy) {
             return;
           }
-          event.preventDefault();
-          window.history.pushState(window.history.state, '', link.href);
-          window.dispatchEvent(new PopStateEvent('popstate', { state: window.history.state }));
+          const target = parseInt(button.dataset.meckPage, 10);
+          busy = true;
+          nav.setAttribute('aria-busy', 'true');
+          try {
+            await goTo(container, target);
+          }
+          finally {
+            busy = false;
+            nav.removeAttribute('aria-busy');
+          }
           // Take keyboard and screen reader users to the new results.
           const results = document.getElementById('searchstax-results-container');
           if (results) {

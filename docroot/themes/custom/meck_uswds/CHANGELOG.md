@@ -4,6 +4,13 @@
 
 
 
+## 1.0.126 – Dec. 8, 2026
+
+- Search page pager: page buttons now work. The SearchStax UI only searches from its own Previous
+  and Next (an address with searchstax[page], or a popstate event, is not searched), so a page
+  button presses the UI's hidden Previous or Next until it shows that page, one search per step.
+  The page numbers are buttons (the address cannot open a page), with aria-busy while moving.
+
 ## 1.0.125 – Dec. 8, 2026
 
 - SearchStax search page without keys in the browser (Mike, Dec. 8): the three UI copies
