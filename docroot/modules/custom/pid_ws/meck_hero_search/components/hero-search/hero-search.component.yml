@@ -14,7 +14,7 @@ props:
     wave: { type: boolean, description: 'Photo design: draw the curved wave at the bottom.' }
     heading: { type: string }
     buttons: { type: array, description: '1.10.0: up to two buttons under the intro: {text, href, attributes, suffix, class}.' }
-    breadcrumb: { type: [object, 'null'], description: '1.12.0: department home hero only: {home_url, home_text, current, current_short (1.12.1: the site abbreviation shown in place of current)}; shown above the heading.' }
+    breadcrumb: { type: [object, 'null'], description: '1.12.0: department home hero only: {home_url (this site's home, 1.12.3), current, current_short (1.12.1: the site abbreviation shown in place of current)}; shown above the heading.' }
     show_search: { type: boolean, description: '1.9.0: FALSE for the department home hero (no search box, no pills; accent bar above the heading).' }
     heading_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
     intro: { type: string }

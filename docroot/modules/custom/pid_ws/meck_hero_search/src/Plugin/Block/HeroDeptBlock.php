@@ -136,7 +136,7 @@ class HeroDeptBlock extends HeroSearchBlock {
   }
 
   /**
-   * The County link and this department, or NULL off department sites.
+   * This department's home crumb, or NULL off department sites.
    */
   public static function breadcrumb(string $current): ?array {
     if ($current === '' || !\Drupal::hasService('meck_regions.county_source')) {
@@ -165,7 +165,9 @@ class HeroDeptBlock extends HeroSearchBlock {
     catch (\Throwable) {
       $short = '';
     }
-    return ['home_url' => $base . '/', 'home_text' => 'Mecklenburg County', 'current' => $current, 'current_short' => $short !== $current ? $short : ''];
+    // 1.12.3: the trail starts at this site (Mike: never the County site),
+    // so the one crumb links to this site's home page.
+    return ['home_url' => \Drupal\Core\Url::fromRoute('<front>')->toString(), 'home_text' => '', 'current' => $current, 'current_short' => $short !== $current ? $short : ''];
   }
 
 }

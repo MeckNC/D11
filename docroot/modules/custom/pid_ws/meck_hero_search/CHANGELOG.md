@@ -4,6 +4,13 @@
 
 
 
+
+## 1.12.3 – Dec. 7, 2026
+
+- Department home hero breadcrumb starts at this site, not the County site: one crumb, the home
+  icon and the department's short name ("PRK"), linking to this site's home page, with the full
+  name for screen readers.
+
 ## 1.12.2 – Dec. 7, 2026
 
 - Breadcrumb: less space around the › separator (0.2em each side, was 0.6em).
