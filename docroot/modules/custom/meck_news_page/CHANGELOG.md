@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.6 – Dec. 8, 2026
+
+- Lists in a story: bulleted and numbered items have the same space between them as lists in Meck
+  Text (0.375em), also when an item holds a paragraph (it had a full paragraph gap, and plain
+  items none).
+
 
 ## 1.4.5 – Dec. 7, 2026
 
