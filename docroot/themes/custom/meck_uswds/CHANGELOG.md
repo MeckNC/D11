@@ -4,6 +4,12 @@
 
 
 
+## 1.0.108 – Dec. 8, 2026
+
+- Phone menu: one department section (third-level links) open at a time. Opening one closes the
+  others, and each button's aria-expanded follows. The tapped section stays where it was on the
+  screen when the ones above it close.
+
 ## 1.0.107 – Dec. 8, 2026
 
 - /search as Mike's mockup: one light panel with the Search box (a clear × button inside it),

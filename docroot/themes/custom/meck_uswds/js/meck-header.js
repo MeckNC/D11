@@ -399,6 +399,35 @@
       deptBar.addEventListener('click', () => setOpen(deptBar, !isOpen(deptBar)));
     }
 
+    /**
+     * Scrolls so an element is back at the screen position it had before
+     * sections above it closed (and never above the top of the screen).
+     */
+    function keepInView(element, before) {
+      const shift = element.getBoundingClientRect().top - before;
+      if (Math.abs(shift) < 1) {
+        return;
+      }
+      let scroller = element.parentElement;
+      while (scroller && scroller !== document.body) {
+        const style = window.getComputedStyle(scroller);
+        if (/(auto|scroll)/.test(style.overflowY) && scroller.scrollHeight > scroller.clientHeight) {
+          break;
+        }
+        scroller = scroller.parentElement;
+      }
+      if (!scroller || scroller === document.body) {
+        window.scrollBy({ top: shift, behavior: 'instant' });
+      }
+      else {
+        scroller.scrollTop += shift;
+      }
+      const top = element.getBoundingClientRect().top;
+      if (top < 0) {
+        element.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    }
+
     function wireBranches(panel, parents) {
       parents.forEach((parent) => {
         let hoverTimer = 0;
@@ -408,7 +437,20 @@
           }
           else {
             const open = !isOpen(parent);
+            // 1.0.108 (Mike, Dec. 8, 2026): one section open at a time on
+            // phones. Closing the others updates each button's
+            // aria-expanded; the tapped one stays where it was on screen.
+            const before = parent.getBoundingClientRect().top;
+            if (open && !filterQuery()) {
+              parents.forEach((other) => {
+                if (other !== parent && isOpen(other)) {
+                  setParent(other, false);
+                  phoneParents.delete(other);
+                }
+              });
+            }
             setParent(parent, open);
+            keepInView(parent, before);
             if (filterQuery()) {
               return;
             }
