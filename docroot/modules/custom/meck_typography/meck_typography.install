@@ -710,27 +710,30 @@ function meck_typography_update_10011(): string {
 }
 
 /**
- * Bulleted and numbered lists are the paragraph size (1.1.3).
- *
- * Round 1 set the paragraph to 1rem, but the list styles stayed at the
- * Figma paragraph size (1.125rem), so a list was larger than the text
- * around it. Lists still at 1.125rem take the paragraph's size; a size an
- * editor changed is kept.
+ * Withdrawn (1.1.3 set lists to the paragraph size); see update 10013.
  */
 function meck_typography_update_10012(): string {
-  $factory = \Drupal::configFactory();
-  $paragraph = $factory->get('meck_typography.style.paragraph');
+  return 'Nothing to change.';
+}
+
+/**
+ * Bulleted and numbered lists are 1.125rem again (1.1.4).
+ *
+ * 1.1.3 (update 10012) moved lists from 1.125rem to the paragraph size,
+ * 1rem; that change was withdrawn the same day. A list at 1rem goes back
+ * to the shipped 1.125rem; any other size is kept.
+ */
+function meck_typography_update_10013(): string {
   $done = [];
   foreach (['ul', 'ol'] as $id) {
-    $config = $factory->getEditable("meck_typography.style.$id");
+    $config = \Drupal::configFactory()->getEditable("meck_typography.style.$id");
     if ($config->isNew()) {
       continue;
     }
     $changed = FALSE;
     foreach (['size_desktop', 'size_mobile'] as $key) {
-      $size = (string) ($paragraph->get($key) ?: '1rem');
-      if ((string) $config->get($key) === '1.125rem' && $size !== '1.125rem') {
-        $config->set($key, $size);
+      if ((string) $config->get($key) === '1rem') {
+        $config->set($key, '1.125rem');
         $changed = TRUE;
       }
     }
@@ -740,5 +743,5 @@ function meck_typography_update_10012(): string {
     }
   }
   \Drupal::service('meck_typography.typography')->invalidate();
-  return $done ? 'List size now matches the paragraph for ' . implode(', ', $done) . '.' : 'List sizes already set.';
+  return $done ? 'List size back to 1.125rem for ' . implode(', ', $done) . '.' : 'List sizes already 1.125rem.';
 }

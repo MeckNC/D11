@@ -1,5 +1,5 @@
 news_page:
-  version: 1.4.6
+  version: 1.4.1
   css:
     component:
       css/news-page.css: {}

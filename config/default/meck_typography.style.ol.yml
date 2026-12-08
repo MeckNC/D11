@@ -15,8 +15,8 @@ font_style: normal
 text_transform: none
 text_decoration: none
 letter_spacing: '0'
-size_desktop: 1rem
-size_mobile: 1rem
+size_desktop: 1.125rem
+size_mobile: 1.125rem
 line_height_desktop: '1.5'
 line_height_mobile: '1.5'
 color: '#333333'
@@ -33,4 +33,4 @@ background: ''
 text_align: start
 weight: 200
 hidden: false
-note: 'Same metrics as the unordered list (1rem, the paragraph size, since 1.1.3); marker decimal. Theme shares the .usa-list / .usa-prose>ol rule.'
+note: 'Same metrics as the unordered list; marker decimal. Theme shares the .usa-list / .usa-prose>ol rule.'
