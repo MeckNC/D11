@@ -4,6 +4,11 @@
 
 
 
+## 1.0.113 – Dec. 8, 2026
+
+- Department menu home link (Mike, Dec. 8): named like the breadcrumb's first crumb, with the
+  department abbreviation ("AFM Home"); sites without one use the site name.
+
 ## 1.0.112 – Dec. 8, 2026
 
 - Department menu home link (Mike, Dec. 8): no rule under it, slightly larger text, and the
