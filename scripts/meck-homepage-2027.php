@@ -227,7 +227,7 @@ $cta = $component('meck_cta', 'meck_cta', 'Heating help and hiring', ['data' => 
 $tiles = [];
 foreach ([
   ['Health and Human Services', 'https://hhs.mecknc.gov'],
-  ['Public Health', 'https://publichealth.mecknc.gov'],
+  ['Public Health', 'https://health.mecknc.gov'],
   ['Office of Tax Administration', 'https://tax.mecknc.gov'],
   ['Park and Recreation', 'https://parkandrec.mecknc.gov'],
   ['Land Use and Environmental Services', 'https://luesa.mecknc.gov'],
