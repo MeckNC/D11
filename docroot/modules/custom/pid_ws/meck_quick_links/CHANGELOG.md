@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.4 (Dec 8, 2026)
+- Space above the tiles: when Quick links follows another block in the same
+  region (for example a Text block, as on the Historic Landmarks property
+  pages), it now sits 1.5rem below it. Before, the tiles touched the text
+  above. A Quick links block that is first in its region is unchanged.
+
 ## 1.0.3 (Nov 26, 2026)
 - Editor form: in the narrow Layout Builder tray, each link tile is now a card
   with its own "Tile n text" and "Tile n link" labels and full-width fields, so
