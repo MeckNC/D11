@@ -700,6 +700,20 @@
 .meck-hero-search--dept .meck-hero-search__intro {
   margin-bottom: 0;
 }
+/* 1.12.5 (Mike, Dec. 8, 2026): on wide screens the department hero's text
+   sat low (the hero's top padding plus 2rem more above the breadcrumb, and
+   the intro ran into the wave). Less space above, more above the wave. */
+@media (min-width: 56.25em) {
+  .meck-hero-search--dept.meck-hero-search--photo {
+    padding-top: clamp(2rem, 0.5rem + 2.5vw, 3.5rem);
+  }
+  .meck-hero-search--dept.meck-hero-search--photo.meck-hero-search--wave {
+    padding-bottom: calc(var(--mhs-wave-h) * 0.7 + 1.5rem);
+  }
+  .meck-hero-search--dept.meck-hero-search--photo .meck-hero-search__main {
+    padding-top: 0;
+  }
+}
 
 /* 1.10.0: up to two buttons under the intro (department home hero). */
 .meck-hero-search__buttons {
