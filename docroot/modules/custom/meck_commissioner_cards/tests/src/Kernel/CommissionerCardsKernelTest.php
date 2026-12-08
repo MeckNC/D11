@@ -325,7 +325,7 @@ class CommissionerCardsKernelTest extends KernelTestBase {
     $configuration = ['data' => ['cards' => [
       ['name' => 'A', 'text' => 'Email: a@mecknc.gov Phone: 980-314-2000'],
       ['name' => 'B', 'text' => 'First elected in 2018.'],
-      ['name' => 'C'],
+      ['name' => 'C', 'text' => ''],
     ]]];
     $moved = 0;
     $left = [];

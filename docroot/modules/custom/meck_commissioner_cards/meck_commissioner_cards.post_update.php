@@ -143,7 +143,9 @@ function _meck_commissioner_cards_migrate_configuration(array &$configuration, s
   $changed = FALSE;
   // The block keeps its cards in configuration['data']['cards'].
   foreach ((array) ($configuration['data']['cards'] ?? []) as $i => $card) {
-    if (!is_array($card) || !array_key_exists('text', $card)) {
+    // Only cards with Short text are changed: a page whose cards have none
+    // (the county homepage) is not saved again.
+    if (!is_array($card) || trim((string) ($card['text'] ?? '')) === '') {
       continue;
     }
     [$email, $phone, $rest] = _meck_commissioner_cards_split_contact((string) $card['text']);
