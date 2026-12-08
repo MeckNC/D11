@@ -229,7 +229,9 @@ class MeckListingExplorerBlock extends BlockBase implements ContainerFactoryPlug
    */
   public function blockValidate($form, FormStateInterface $form_state): void {
     $target = trim((string) $form_state->getValue('target'));
-    if ($target !== '' && !preg_match('#^/[^\s?#]*$#', $target)) {
+    // 1.5.2: "~" delimiters; with "#" the "#" inside the pattern ended it,
+    // so every value failed and the block could not be saved.
+    if ($target !== '' && !preg_match('~^/[^\s?#]*$~', $target)) {
       $form_state->setErrorByName('target', $this->t('The filter page is a path on this site, for example /park-search.'));
     }
   }
