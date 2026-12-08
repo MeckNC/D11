@@ -89,7 +89,8 @@ final class StaffDirectoryBlock extends BlockBase {
       }
       $this->configuration['label_display'] = '0';
     }
-    $this->configuration['data'] = $data;
+    // 1.6.0: a long people list is saved compressed (people_z).
+    $this->configuration['data'] = StaffDirectoryData::pack($data);
   }
 
   /**

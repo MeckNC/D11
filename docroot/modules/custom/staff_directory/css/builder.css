@@ -161,3 +161,26 @@
 #drupal-off-canvas-wrapper .mk-builder .vertical-tabs__pane {
   margin: 0;
 }
+
+/* 1.6.0: people pager (one page of 25 at a time in the edit form). */
+.sdir-builder .mk-builder__pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0.5rem 0 0.75rem;
+}
+.sdir-builder .mk-builder__pager .mk-builder__help {
+  flex-basis: 100%;
+  margin: 0;
+}
+.sdir-builder .mk-builder__pager .mk-builder__op {
+  min-width: 24px;
+  min-height: 24px;
+  margin: 0;
+}
+.sdir-builder .mk-builder__pager .mk-builder__op.is-active {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+  font-weight: 700;
+}

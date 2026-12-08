@@ -186,7 +186,7 @@ final class StaffDirectorySpec {
           'type' => 'textarea',
           'title' => 'Or paste cells',
           'rows' => 6,
-          'maxlength' => 50000,
+          'maxlength' => 200000,
           'description' => 'One person per line: First name, Last name, Job title, Division, Phone, Email (optional: Department, Location, LinkedIn URL). Copy the cells in Excel and paste them here (or comma-separated lines). Choosing a file fills this box. Phones need 10 digits.',
           'group' => 'bulk',
         ],
@@ -215,7 +215,7 @@ final class StaffDirectorySpec {
           'label' => 'Person',
           'plural' => 'People',
           'min' => 1,
-          'max' => 100,
+          'max' => StaffDirectoryData::MAX_PEOPLE,
           'min_used' => 1,
           'fields' => [
             'first' => [
@@ -325,7 +325,7 @@ final class StaffDirectorySpec {
           'summary_join' => ' ',
           // 1.3.0: the People tab comes right after Title and intro.
           'weight' => -40,
-          'description' => 'Up to 100 people. The order here does not matter: visitors see them sorted by last name.',
+          'description' => 'Up to 500 people. The order here does not matter: visitors see them sorted by last name.',
         ],
       ],
       'import' => [
@@ -681,7 +681,7 @@ final class StaffDirectorySpec {
       $parts[] = (string) new \Drupal\Core\StringTranslation\PluralTranslatableMarkup(count($result['skipped']), 'Skipped line @lines: it needs a first and last name.', 'Skipped lines @lines: they need a first and last name.', ['@lines' => implode(', ', array_slice($result['skipped'], 0, 10))]);
     }
     if ($result['over']) {
-      $parts[] = (string) new TranslatableMarkup('@n more did not fit: a block holds up to 100 people.', ['@n' => $result['over']]);
+      $parts[] = (string) new TranslatableMarkup('@n more did not fit: a block holds up to @max people.', ['@n' => $result['over'], '@max' => StaffDirectoryData::MAX_PEOPLE]);
     }
     if (!$result['added'] && !$result['skipped']) {
       $parts = [(string) new TranslatableMarkup('Nothing to import: choose a file or paste rows first.')];

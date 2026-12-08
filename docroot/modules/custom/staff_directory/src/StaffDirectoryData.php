@@ -16,6 +16,30 @@ use Drupal\media\MediaInterface;
 final class StaffDirectoryData {
 
   /**
+   * 1.6.0 (Mike, Dec. 7, 2026): most people in one block (was 100).
+   */
+  public const MAX_PEOPLE = 500;
+
+  /**
+   * 1.6.0: people shown per page in the edit form. A page of people keeps
+   * the form well under PHP's max_input_vars (1000 on Acquia), however
+   * many people the block holds.
+   */
+  public const EDIT_PAGE = 25;
+
+  /**
+   * 1.6.0: above this many bytes of people data, the people are saved
+   * compressed (people_z), so a large block fits Layout Builder's section
+   * storage (a 64 KB column per section).
+   */
+  public const PACK_OVER = 8192;
+
+  /**
+   * Largest unpacked people data accepted (4 MB).
+   */
+  public const UNPACK_MAX = 4194304;
+
+  /**
    * Default settings for a new block.
    *
    * Lists start empty here (merging configuration would otherwise duplicate
@@ -119,6 +143,10 @@ final class StaffDirectoryData {
     $out = [];
     foreach ($spec['section'] as $field => $def) {
       $out[$field] = static::normalizeValue($def, $raw[$field] ?? NULL);
+    }
+    // 1.6.0: people saved compressed.
+    if (empty($raw['people']) && is_string($raw['people_z'] ?? NULL) && $raw['people_z'] !== '') {
+      $raw['people'] = static::unpackPeople($raw['people_z']);
     }
     foreach ($spec['lists'] as $list => $info) {
       $items = $raw[$list] ?? [];
@@ -500,9 +528,80 @@ final class StaffDirectoryData {
     if ($uuid === '') {
       return NULL;
     }
-    $found = \Drupal::entityTypeManager()->getStorage('media')->loadByProperties(['uuid' => $uuid]);
-    $media = $found ? reset($found) : NULL;
+    if (!array_key_exists($uuid, static::$mediaByUuid)) {
+      static::preloadMedia([$uuid]);
+    }
+    $id = static::$mediaByUuid[$uuid] ?? NULL;
+    $media = $id !== NULL ? \Drupal::entityTypeManager()->getStorage('media')->load($id) : NULL;
     return $media instanceof MediaInterface ? $media : NULL;
+  }
+
+  /**
+   * 1.6.0: media IDs by UUID, filled by preloadMedia().
+   *
+   * @var array<string, int|string|null>
+   */
+  protected static array $mediaByUuid = [];
+
+  /**
+   * 1.6.0: loads every photo of a block at once (one query, not one per
+   * person); loadMedia() then reads them from memory.
+   *
+   * @param string[] $uuids
+   *   Media UUIDs.
+   */
+  public static function preloadMedia(array $uuids): void {
+    $uuids = array_values(array_unique(array_filter($uuids, static fn($u): bool => is_string($u) && $u !== '' && !array_key_exists($u, static::$mediaByUuid))));
+    if (!$uuids) {
+      return;
+    }
+    $storage = \Drupal::entityTypeManager()->getStorage('media');
+    foreach (array_chunk($uuids, 200) as $chunk) {
+      foreach ($chunk as $uuid) {
+        static::$mediaByUuid[$uuid] = NULL;
+      }
+      foreach ($storage->loadByProperties(['uuid' => $chunk]) as $media) {
+        static::$mediaByUuid[$media->uuid()] = $media->id();
+      }
+    }
+  }
+
+  /**
+   * 1.6.0: settings ready to save. A long people list is saved compressed.
+   *
+   * People keep only the values that are set; unpackPeople() and
+   * normalize() fill in the rest.
+   */
+  public static function pack(array $section): array {
+    $people = [];
+    foreach ((array) ($section['people'] ?? []) as $person) {
+      if (is_array($person)) {
+        $people[] = array_filter($person, static fn($v): bool => $v !== '' && $v !== NULL && $v !== FALSE && $v !== []);
+      }
+    }
+    $json = json_encode($people, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    unset($section['people_z']);
+    if (is_string($json) && strlen($json) > self::PACK_OVER) {
+      $packed = gzdeflate($json, 9);
+      if ($packed !== FALSE) {
+        $section['people'] = [];
+        $section['people_z'] = base64_encode($packed);
+      }
+    }
+    return $section;
+  }
+
+  /**
+   * 1.6.0: the people of a compressed people_z value ([] when it is bad).
+   */
+  public static function unpackPeople(string $packed): array {
+    $raw = base64_decode($packed, TRUE);
+    if ($raw === FALSE) {
+      return [];
+    }
+    $json = @gzinflate($raw, self::UNPACK_MAX);
+    $people = is_string($json) ? json_decode($json, TRUE) : NULL;
+    return is_array($people) ? array_values(array_filter($people, 'is_array')) : [];
   }
 
 }

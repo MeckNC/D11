@@ -25,6 +25,8 @@ final class StaffDirectoryRenderer {
     $cacheability = new CacheableMetadata();
     $people = [];
     $divisions = [];
+    // 1.6.0: every photo in one query, not one per person.
+    StaffDirectoryData::preloadMedia(array_column(array_filter((array) ($section['people'] ?? []), 'is_array'), 'photo'));
     foreach (array_values($section['people'] ?? []) as $i => $d) {
       if (StaffDirectoryData::isEmptyItem('people', $d)) {
         continue;

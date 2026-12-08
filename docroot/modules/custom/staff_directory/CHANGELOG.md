@@ -1,5 +1,19 @@
 # Changelog
 
+
+## 1.6.0 – Dec. 7, 2026
+
+- One block holds up to 500 people (was 100; `StaffDirectoryData::MAX_PEOPLE`), so a large
+  department's staff fit in one block, grouped by division. The paste box takes up to 200,000
+  characters (about 500 rows); file import, Add and Replace use the same limit.
+- Edit form: once a block has more than 25 people, they are edited 25 at a time, with Previous,
+  Next and page buttons above and below the list ("Showing people 26 to 50 of 285"). The other
+  people stay in the form state, so saving keeps everyone, and the form stays well under PHP's
+  max_input_vars (1000 on Acquia).
+- Saving: a long people list is stored compressed (`people_z`), so 500 people fit Layout
+  Builder's 64 KB section column; normalize() unpacks it. Short lists are saved as before.
+- Public page: every photo is loaded with one query per block, not one per person.
+
 ## 1.5.5 – Nov. 19, 2026
 
 - The image picker is the DAM image picker (meck_component_base 1.5.7,

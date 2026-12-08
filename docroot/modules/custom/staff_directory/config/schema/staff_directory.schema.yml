@@ -80,6 +80,9 @@ staff_directory.data:
     bulk_mode:
       type: string
       label: 'When importing (add or replace)'
+    people_z:
+      type: string
+      label: 'People, compressed (1.6.0: long lists)'
     people:
       type: sequence
       label: 'People'
