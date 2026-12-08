@@ -209,3 +209,33 @@ function meck_search_preprocess_views_view(array &$variables): void {
     '#cache' => ['contexts' => ['url.query_args']],
   ];
 }
+
+/**
+ * Implements hook_preprocess_HOOK() for facets_result_item.
+ *
+ * 1.8.6: the Content type filter on /search shows content type names
+ * ("Service", "Page") rather than machine names. The facet's own List item
+ * processor cannot be used: the index's type field has no datasource, and
+ * it broke the page. Types not on this site get a readable name from their
+ * machine name.
+ */
+function meck_search_preprocess_facets_result_item(array &$variables): void {
+  $facet = $variables['facet'] ?? NULL;
+  if (!$facet || !method_exists($facet, 'id') || $facet->id() !== 'content_type') {
+    return;
+  }
+  $raw = (string) ($variables['raw_value'] ?? '');
+  if ($raw === '') {
+    return;
+  }
+  static $labels = NULL;
+  if ($labels === NULL) {
+    $labels = [];
+    foreach (\Drupal::service('entity_type.bundle.info')->getBundleInfo('node') as $bundle => $info) {
+      $labels[$bundle] = (string) ($info['label'] ?? $bundle);
+    }
+  }
+  $label = $labels[$raw] ?? ucfirst(str_replace('_', ' ', (string) preg_replace('/^meck_/', '', $raw)));
+  $variables['value'] = preg_replace('/^Meck /i', '', $label);
+}
+

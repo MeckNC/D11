@@ -4,6 +4,13 @@
 
 
 
+## 1.8.6 – Dec. 8, 2026
+
+- Fixes /search failing ("unexpected error") after the filters were placed (1.8.5): the Content
+  type facet's List item processor throws on the index's type field, which has no datasource.
+  Update 10111 removes it; the type names ("Service", "Page") come from
+  meck_search_preprocess_facets_result_item() instead.
+
 ## 1.8.5 – Dec. 8, 2026
 
 - "Search in" offers "All County sites" or "This site" (was "This department"); nothing found
