@@ -1,6 +1,12 @@
 # Changelog
 
 
+## 1.5.2 – Dec. 8, 2026
+
+- Listing Explorer: the block can be saved again. The Filter page check's pattern was broken (its
+  "#" delimiter also appeared inside it), so every path, /services included, was refused with
+  "The filter page is a path on this site".
+
 ## 1.5.1 – Dec. 8, 2026
 
 - Popular and Most visited for services rank Google Analytics views of meck_service pages (the
