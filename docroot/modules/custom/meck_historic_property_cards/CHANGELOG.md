@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.2 – Dec. 8, 2026
+
+- The index query asks only for the fields the cards read, not each landmark's rendered page
+  (the same memory fix as Meck Facility Cards 1.0.5). The cards are unchanged.
+
 ## 1.2.1 – Dec. 1, 2026
 
 - Depends on meck_component_base, so its blocks get the 1rem side gutter

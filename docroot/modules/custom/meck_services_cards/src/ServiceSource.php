@@ -608,6 +608,25 @@ class ServiceSource {
   }
 
   /**
+   * The index fields a card reads, for a query's retrieved field values.
+   *
+   * 1.4.5: index queries that build cards ask Solr for these fields only.
+   * Without the option every result also carries its whole rendered page
+   * (rendered_item, about 50-270 KB each), which ran out of memory when a
+   * page listing every facility was itself rendered for the index.
+   *
+   * @param string[] $extra
+   *   More field IDs the caller reads.
+   *
+   * @return string[]
+   *   Field IDs.
+   */
+  public static function cardFieldIds(array $extra = []): array {
+    $ids = array_merge(array_column(self::FIELDS, 1), array_column(self::MULTI_FIELDS, 1), $extra);
+    return array_values(array_unique($ids));
+  }
+
+  /**
    * The node behind a Search API row, when it is on this site.
    */
   public static function rowEntity(ResultRow $row): ?FieldableEntityInterface {

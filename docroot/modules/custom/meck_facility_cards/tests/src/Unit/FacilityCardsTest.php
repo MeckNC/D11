@@ -153,4 +153,16 @@ final class FacilityCardsTest extends UnitTestCase {
     $this->assertFalse($c['show_department_image']);
   }
 
+  /**
+   * Index queries ask for the card fields only, never the rendered page.
+   */
+  public function testCardFieldIds(): void {
+    $ids = FacilitySource::cardFieldIds(FacilitySource::CARD_FIELDS);
+    foreach (['title', 'url', 'type', 'site', 'parent_name', 'field_address', 'field_location', 'field_summary', 'field_service_facility_absolute_url', 'node__image_style__node_fid__277x177'] as $id) {
+      $this->assertContains($id, $ids);
+    }
+    $this->assertNotContains('rendered_item', $ids);
+    $this->assertSame(count($ids), count(array_unique($ids)));
+  }
+
 }

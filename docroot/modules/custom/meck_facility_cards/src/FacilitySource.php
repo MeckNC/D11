@@ -53,6 +53,12 @@ class FacilitySource extends ServiceSource {
   public const LANDMARK_HASH = 'hlc';
 
   /**
+   * Index fields read for facilities and the services that name them,
+   * beyond the service card fields (see ServiceSource::cardFieldIds()).
+   */
+  public const CARD_FIELDS = ['title', 'url', 'type', 'site', 'parent_name', 'field_address', 'field_location', 'field_image_url_name', 'node__image_style__node_fid__277x177', 'field_service_facility_absolute_url'];
+
+  /**
    * Categories that are projects or studies, not places.
    */
   public const PROJECT_CATEGORIES = ['Park Project', 'Greenway Project', 'Planning Study', 'Facility Project'];
@@ -516,6 +522,9 @@ class FacilitySource extends ServiceSource {
         }
         $query->sort('title', 'ASC');
         $query->range($page * self::PAGE_SIZE, self::PAGE_SIZE);
+        // 1.0.5: only the fields the cards read, not each item's rendered
+        // page (every facility and service in the county is read).
+        $query->setOption('search_api_retrieved_field_values', static::cardFieldIds(self::CARD_FIELDS));
         $found = array_values($query->execute()->getResultItems());
       }
       catch (\Throwable $e) {

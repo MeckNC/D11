@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.5 – Dec. 8, 2026
+
+- Fixes running out of memory when a page with this block is indexed (Recycling and Disposal
+  Centers on recycle, node 271). The block reads every facility and service in the county from the
+  search index, and each result came back with its whole rendered page (rendered_item); building
+  11 cards took about 270 MB. The index queries now ask only for the fields the cards read
+  (ServiceSource::cardFieldIds()): about 38 MB, the same cards and markup.
+
 ## 1.0.4 – Dec. 1, 2026
 
 - Depends on meck_component_base, so its blocks get the 1rem side gutter

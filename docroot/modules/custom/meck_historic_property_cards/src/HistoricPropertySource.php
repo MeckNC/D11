@@ -424,6 +424,9 @@ class HistoricPropertySource extends ServiceSource {
         $query->addConditionGroup($either);
         $query->sort('title', 'ASC');
         $query->range($page * self::PAGE_SIZE, self::PAGE_SIZE);
+        // 1.2.2: only the fields the cards read, not each item's rendered
+        // page.
+        $query->setOption('search_api_retrieved_field_values', static::cardFieldIds(['title', 'url', 'type', 'site', 'parent_name', 'field_image_url_name', 'node__image_style__node_fid__277x177']));
         $results = $query->execute();
       }
       catch (\Throwable $e) {
