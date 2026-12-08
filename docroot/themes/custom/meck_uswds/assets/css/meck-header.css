@@ -1641,19 +1641,22 @@ div.reciteme-button:not([data-meck-recite]) {
   height: 22px;
 }
 
-/* 1.0.122 (Mike, Dec. 8, 2026): the mega menu search box looks like the
+/* 1.0.128: the header search panel's box too (Mike, Dec. 8, 2026).
+   1.0.122 (Mike, Dec. 8, 2026): the mega menu search box looks like the
    search page's (the SearchStax search UI, mecknc-search*): a white box with
    a 2px light gray border and 0.5rem corners, no leading icon, Lato text,
    and a square dark purple search button with a white magnifier that turns
    teal on hover. Its colors are copied from that UI's tokens. */
-.meck-search-form--menu {
+:is(.meck-search-form--menu, .meck-search-panel .meck-search-form) {
   --meck-msf-border: #dfe1e2;
   --meck-msf-ink: #1b1b1b;
   --meck-msf-placeholder: #333333;
   --meck-msf-button: #211746;
   --meck-msf-button-hover: #00768a;
 }
-.meck-search-form--menu .meck-search-row {
+:is(.meck-search-form--menu, .meck-search-panel .meck-search-form) .meck-search-row {
+  min-height: 0;
+  overflow: visible;
   align-items: center;
   gap: 0.5rem;
   padding: 0.375rem 0.375rem 0.375rem 1rem;
@@ -1662,31 +1665,33 @@ div.reciteme-button:not([data-meck-recite]) {
   box-shadow: none;
   background: #fff;
 }
-.meck-search-form--menu .meck-search-row:focus-within {
+:is(.meck-search-form--menu, .meck-search-panel .meck-search-form) .meck-search-row:focus-within {
   border-color: var(--meck-msf-button-hover);
   box-shadow: none;
   outline: 0.25rem solid var(--meck-theme-primary-vivid, #2058ca);
   outline-offset: 2px;
 }
-.meck-search-form--menu .meck-search-field {
+:is(.meck-search-form--menu, .meck-search-panel .meck-search-form) .meck-search-field {
   padding: 0;
 }
-.meck-search-form--menu .meck-search-field__icon {
+:is(.meck-search-form--menu, .meck-search-panel .meck-search-form) .meck-search-field__icon {
   display: none;
 }
-.meck-search-form--menu .meck-search-field input {
+:is(.meck-search-form--menu, .meck-search-panel .meck-search-form) .meck-search-field input {
+  align-self: center;
   height: 2.5rem;
+  min-height: 0;
   padding: 0;
   color: var(--meck-msf-ink);
   font-family: Lato, source-sans-pro, var(--meck-theme-roboto, Roboto), sans-serif;
   font-size: 1.12rem;
 }
-.meck-search-form--menu .meck-search-field input::placeholder {
+:is(.meck-search-form--menu, .meck-search-panel .meck-search-form) .meck-search-field input::placeholder {
   color: var(--meck-msf-placeholder);
   opacity: 0.8;
 }
-.meck-search-form--menu .meck-search-row .meck-search-submit--icon,
-.meck-search-form--menu .meck-search-row .meck-search-submit--icon:hover {
+:is(.meck-search-form--menu, .meck-search-panel .meck-search-form) .meck-search-row .meck-search-submit--icon,
+:is(.meck-search-form--menu, .meck-search-panel .meck-search-form) .meck-search-row .meck-search-submit--icon:hover {
   width: 2.75rem;
   min-width: 2.75rem;
   height: 2.75rem;
@@ -1698,20 +1703,20 @@ div.reciteme-button:not([data-meck-recite]) {
   filter: none;
   transition: background-color 0.15s ease-out;
 }
-.meck-search-form--menu .meck-search-row .meck-search-submit--icon:hover {
+:is(.meck-search-form--menu, .meck-search-panel .meck-search-form) .meck-search-row .meck-search-submit--icon:hover {
   background: var(--meck-msf-button-hover);
 }
-.meck-search-form--menu .meck-search-row .meck-search-submit--icon:focus-visible {
+:is(.meck-search-form--menu, .meck-search-panel .meck-search-form) .meck-search-row .meck-search-submit--icon:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 2px;
   box-shadow: 0 0 0 5px var(--meck-msf-button);
 }
-.meck-search-form--menu .meck-search-submit__icon {
+:is(.meck-search-form--menu, .meck-search-panel .meck-search-form) .meck-search-submit__icon {
   width: 1.375rem;
   height: 1.375rem;
 }
 @media (prefers-reduced-motion: reduce) {
-  .meck-search-form--menu .meck-search-row .meck-search-submit--icon {
+  :is(.meck-search-form--menu, .meck-search-panel .meck-search-form) .meck-search-row .meck-search-submit--icon {
     transition: none;
   }
 }
