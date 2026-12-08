@@ -4,6 +4,15 @@
 
 
 
+## 1.8.7 – Dec. 8, 2026
+
+- Listings sort again (Mike, Dec. 8: AFM news "Newest first" was out of order). SearchStax's
+  "discard parameters" setting (sort, facets, keys on most sites) is meant for Site Search, but it
+  also stripped the sort from every listing query, so they came back in index order.
+  SiteSearchRouting now notes each listing query's sorts, components and parameters before
+  SearchStax alters it, and puts them back when it returns the query to the standard handler.
+  /search is unchanged.
+
 ## 1.8.6 – Dec. 8, 2026
 
 - Fixes /search failing ("unexpected error") after the filters were placed (1.8.5): the Content
