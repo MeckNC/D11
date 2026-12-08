@@ -508,6 +508,34 @@ a.mlf__pager-link:hover {
   min-height: 2rem;
 }
 
+/* 1.5.3 (Mike, Dec. 8, 2026): on a phone the pager fits on one line:
+   arrows for Back and Next, no First and Last, one page each side. */
+.mlf__pager-list--compact {
+  display: none;
+}
+.mlf__pager-arrow {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+@media (width < 40em) {
+  .mlf__pager-list--full {
+    display: none;
+  }
+  .mlf__pager-list--compact {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+  }
+  .mlf__pager-list--compact .mlf__pager-link {
+    min-width: 2.125rem;
+    min-height: 2.25rem;
+    padding: 0 0.25rem;
+  }
+  .mlf__pager-list--compact .mlf__pager-gap {
+    min-width: 1rem;
+  }
+}
+
 /*
  * 1.4.0 (Mike, Dec. 7, 2026): grid listings (Park Search, Historic Landmark
  * Search). Columns follow the width of the results area beside the

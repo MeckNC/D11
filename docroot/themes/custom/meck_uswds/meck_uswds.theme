@@ -2016,6 +2016,8 @@ function meck_uswds_preprocess_input(&$variables) {
  * Appends #meckoEventListing hash fragment to all pager links when rendering.
  */
 function meck_uswds_preprocess_pager(&$variables):void {
+  // 1.0.119: the site search results pager, as on the Service Finder.
+  _meck_uswds_preprocess_pager_search($variables);
 
   $pager_flag = &drupal_static('meck_event_listing_pager_elements', []);
   // Get the pager element ID for the current pager being preprocessed.
@@ -2734,4 +2736,41 @@ function meck_uswds_theme_registry_alter(array &$theme_registry): void {
   if (isset($theme_registry['breadcrumb'])) {
     $theme_registry['breadcrumb']['variables']['meck_current'] = '';
   }
+}
+
+/**
+ * The site search results pager (called from meck_uswds_preprocess_pager).
+ *
+ * 1.0.119 (Mike, Dec. 8, 2026): the site search results pager mirrors the
+ * Service Finder pager (meck_listing_filter): First, Back, page numbers,
+ * Next and Last as bordered buttons, and on a phone one line with arrows
+ * (pager.html.twig prints meck_pager when it is set).
+ */
+function _meck_uswds_preprocess_pager_search(array &$variables): void {
+  $variables['#cache']['contexts'][] = 'route';
+  if (!str_starts_with((string) \Drupal::routeMatch()->getRouteName(), 'view.search.') || !class_exists('Drupal\\meck_listing_filter\\Pager')) {
+    return;
+  }
+  $element = (int) ($variables['pager']['#element'] ?? 0);
+  $parameters = (array) ($variables['pager']['#parameters'] ?? []);
+  $manager = \Drupal::service('pager.manager');
+  $pager = $manager->getPager($element);
+  if (!$pager || $pager->getTotalPages() <= 1) {
+    return;
+  }
+  $links = array_merge(
+    \Drupal\meck_listing_filter\Pager::links($pager->getCurrentPage(), $pager->getTotalPages()),
+    \Drupal\meck_listing_filter\Pager::compact($pager->getCurrentPage(), $pager->getTotalPages()),
+  );
+  foreach ($links as &$link) {
+    if ($link['page'] !== NULL && !$link['disabled'] && !$link['current']) {
+      $link['url'] = \Drupal\Core\Url::fromRoute('<current>', [], ['query' => $manager->getUpdatedParameters($parameters, $element, $link['page'])])->toString();
+    }
+  }
+  unset($link);
+  $variables['meck_pager'] = [
+    'full' => array_values(array_filter($links, static fn(array $l): bool => empty($l['compact']))),
+    'compact' => array_values(array_filter($links, static fn(array $l): bool => !empty($l['compact']))),
+  ];
+  $variables['#cache']['contexts'][] = 'url.query_args';
 }

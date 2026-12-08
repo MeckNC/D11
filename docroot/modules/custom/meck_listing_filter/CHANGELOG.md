@@ -1,6 +1,13 @@
 # Changelog
 
 
+## 1.5.3 – Dec. 8, 2026
+
+- Pager (Mike, Dec. 8): on a phone (under 40em) it fits on one line: Pager::compact() gives
+  arrows for Back and Next (their words for screen readers), no First and Last, and one page
+  each side of the current page (‹ 1 … 4 5 6 … 10 ›). The full pager is unchanged on wider
+  screens.
+
 ## 1.5.2 – Dec. 8, 2026
 
 - Listing Explorer: the block can be saved again. The Filter page check's pattern was broken (its
