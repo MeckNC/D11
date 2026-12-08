@@ -4,6 +4,11 @@
 
 
 
+## 1.0.112 – Dec. 8, 2026
+
+- Department menu home link (Mike, Dec. 8): no rule under it, slightly larger text, and the
+  links under it indented to line up with its text (desktop and phone menu).
+
 ## 1.0.111 – Dec. 8, 2026
 
 - Department menu (Mike, Dec. 8): the first link goes back to the site's homepage, with a house
