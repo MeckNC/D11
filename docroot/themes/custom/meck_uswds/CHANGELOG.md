@@ -4,6 +4,11 @@
 
 
 
+## 1.0.118 – Dec. 8, 2026
+
+- SearchStax search UI, Stage copy 1.3.1: suggestions use the Stage app's own auto-suggest
+  address.
+
 ## 1.0.117 – Dec. 8, 2026
 
 - SearchStax search UI: a third copy, mecknc-search-stage/ (1.3.0), that searches the Stage
