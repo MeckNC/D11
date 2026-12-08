@@ -284,3 +284,120 @@ function meck_search_update_10107(): string {
   $config->set('searches_via_searchstudio', TRUE)->save();
   return 'Searches now go through SearchStax Site Search.';
 }
+
+/**
+ * Search: Department filter, this-site search; production server off.
+ *
+ * 1.8.0 (Mike, Dec. 7, 2026). Safe to run again.
+ * - Index "content": the Meck department processor and its field
+ *   (meck_department: the page's department, else its site's), and every
+ *   item queued to be indexed again.
+ * - The Department facet on /search reads that field; its block is placed
+ *   (the theme's page--search template prints it beside the results).
+ * - The local_solr_server entry (the production SearchStax core) is turned
+ *   off when no index uses it, so nothing writes to production from here.
+ */
+function meck_search_update_10108(): string {
+  // Each step on its own: one that fails is reported, never stops updb.
+  $out = [];
+  $etm = \Drupal::entityTypeManager();
+  try {
+  /** @var \Drupal\search_api\IndexInterface|null $index */
+  $index = $etm->hasDefinition('search_api_index') ? $etm->getStorage('search_api_index')->load('content') : NULL;
+  if ($index) {
+    $changed = FALSE;
+    if (!$index->isValidProcessor('meck_department')) {
+      $processor = \Drupal::service('search_api.plugin_helper')->createProcessorPlugin($index, 'meck_department');
+      $index->addProcessor($processor);
+      $changed = TRUE;
+    }
+    if (!$index->getField('meck_department')) {
+      $field = \Drupal::service('search_api.fields_helper')->createField($index, 'meck_department', [
+        'label' => 'Meck department',
+        'type' => 'string',
+        'property_path' => 'meck_department',
+      ]);
+      $index->addField($field);
+      $changed = TRUE;
+    }
+    if ($changed) {
+      $index->save();
+      $index->reindex();
+      $out[] = 'Index: Meck department field added; items queued to be indexed again.';
+    }
+    else {
+      $out[] = 'Index: Meck department field already there.';
+    }
+  }
+  }
+  catch (\Throwable $e) {
+    $out[] = 'Index step failed: ' . $e->getMessage();
+  }
+  try {
+  if (\Drupal::moduleHandler()->moduleExists('facets') && $etm->hasDefinition('facets_facet')) {
+    $facets = $etm->getStorage('facets_facet');
+    $facet = $facets->load('department');
+    if (!$facet) {
+      $facet = $facets->create([
+        'id' => 'department',
+        'name' => 'Department',
+        'url_alias' => 'department',
+        'facet_source_id' => 'search_api:views_page__search__page_1',
+        'field_identifier' => 'meck_department',
+        'query_operator' => 'or',
+        'min_count' => 1,
+        'weight' => -2,
+        'show_title' => FALSE,
+        'widget' => ['type' => 'checkbox', 'config' => ['show_numbers' => TRUE, 'soft_limit' => 10, 'show_reset_link' => FALSE, 'reset_text' => 'Show all', 'hide_reset_when_no_selection' => FALSE, 'soft_limit_settings' => ['show_less_label' => 'Show fewer', 'show_more_label' => 'Show more']]],
+        'empty_behavior' => ['behavior' => 'none'],
+        'processor_configs' => [
+          'active_widget_order' => ['processor_id' => 'active_widget_order', 'weights' => ['sort' => 20], 'settings' => ['sort' => 'DESC']],
+          'count_widget_order' => ['processor_id' => 'count_widget_order', 'weights' => ['sort' => 30], 'settings' => ['sort' => 'DESC']],
+          'display_value_widget_order' => ['processor_id' => 'display_value_widget_order', 'weights' => ['sort' => 40], 'settings' => ['sort' => 'ASC']],
+          'url_processor_handler' => ['processor_id' => 'url_processor_handler', 'weights' => ['pre_query' => 50, 'build' => 15], 'settings' => []],
+        ],
+      ]);
+      $facet->save();
+      $out[] = 'Facet: Department created.';
+    }
+    elseif ($facet->getFieldIdentifier() !== 'meck_department') {
+      $facet->setFieldIdentifier('meck_department');
+      $facet->save();
+      $out[] = 'Facet: Department now reads Meck department.';
+    }
+    $theme = (string) \Drupal::config('system.theme')->get('default');
+    $blocks = $etm->getStorage('block');
+    if ($theme !== '' && !$blocks->load('department')) {
+      $blocks->create([
+        'id' => 'department',
+        'theme' => $theme,
+        'region' => 'content',
+        'weight' => 5,
+        'plugin' => 'facet_block:department',
+        'settings' => ['id' => 'facet_block:department', 'label' => 'Department', 'label_display' => 'visible', 'provider' => 'facets', 'block_id' => 'department'],
+        'visibility' => ['request_path' => ['id' => 'request_path', 'negate' => FALSE, 'pages' => '/search']],
+      ])->save();
+      $out[] = "Facet block placed in $theme (content region, /search).";
+    }
+  }
+  }
+  catch (\Throwable $e) {
+    $out[] = 'Facet step failed: ' . $e->getMessage();
+  }
+  try {
+  if ($etm->hasDefinition('search_api_server') && ($server = $etm->getStorage('search_api_server')->load('local_solr_server')) && $server->status()) {
+    $used = $etm->getStorage('search_api_index')->loadByProperties(['server' => 'local_solr_server']);
+    if (!$used) {
+      $server->setStatus(FALSE)->save();
+      $out[] = 'local_solr_server (production core) turned off.';
+    }
+    else {
+      $out[] = 'local_solr_server left on: an index uses it.';
+    }
+  }
+  }
+  catch (\Throwable $e) {
+    $out[] = 'Server step failed: ' . $e->getMessage();
+  }
+  return implode(' ', $out);
+}

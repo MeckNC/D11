@@ -1892,3 +1892,19 @@ form[data-drupal-selector^="views-exposed-form-search-page"].usa-search .meckco-
 .meck-node-title:not(.meck-title-band) .meck-node-title__breadcrumb .usa-breadcrumb__list-item .usa-breadcrumb__link:is(:link, :visited, :hover, :active) {
   color: #333 !important;
 }
+
+/* 1.0.105 (Mike, Dec. 7, 2026): /search "Search in" (all county sites or
+   this site only) on its own row above the search box. */
+form[data-drupal-selector^="views-exposed-form-search-page"].usa-search > .meck-search-scope-wrap {
+  flex: 1 1 100%;
+  margin: 0 0 0.75rem;
+}
+form[data-drupal-selector^="views-exposed-form-search-page"].usa-search .meck-search-scope {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  border-radius: 0.25rem;
+}
