@@ -2,7 +2,8 @@
 
 /**
  * @file
- * Edits the code in Embed code blocks from a list of replacements.
+ * Edits the code in Embed code blocks from a list of replacements (and in
+ * Meck Text blocks that hold a style or a script).
  *
  *   drush php:script scripts/meck-embed-replace.php -- --map=scripts/data/health-embed-fixes.json
  *   drush php:script scripts/meck-embed-replace.php -- --map=scripts/data/health-embed-fixes.json --only=/Home --apply
@@ -17,7 +18,7 @@
  *                   (so an addition is made once);
  *   - "note": "..." what the entry is for (not used).
  *
- * Pages: --only=/page[,/page], or every page with an Embed code block. A dry
+ * Pages: --only=/page[,/page], or every page with such a block. A dry
  * run unless --apply is given; a changed page is saved as a new revision.
  * Safe to run again.
  */
@@ -60,7 +61,9 @@ if ($only) {
 else {
   $ids = \Drupal::database()->select('node__layout_builder__layout', 'l')
     ->fields('l', ['entity_id'])
-    ->condition('layout_builder__layout_section', '%meck_embed_code%', 'LIKE')
+    ->condition(\Drupal::database()->condition('OR')
+      ->condition('layout_builder__layout_section', '%meck_embed_code%', 'LIKE')
+      ->condition('layout_builder__layout_section', '%<style%', 'LIKE'))
     ->distinct()
     ->execute()
     ->fetchCol();
@@ -77,11 +80,14 @@ foreach (array_unique($ids) as $id) {
   $lines = [];
   foreach ($sections as $section) {
     foreach ($section->getComponents() as $component) {
-      if ($component->getPluginId() !== 'meck_embed_code') {
+      $config = $component->get('configuration');
+      $plugin = $component->getPluginId();
+      $held = $plugin === 'meck_embed_code' ? (string) ($config['code'] ?? '') : ($plugin === 'meck_text' ? (string) ($config['data']['text']['value'] ?? '') : '');
+      // A Meck Text block counts when it holds a style or a script.
+      if ($held === '' || ($plugin === 'meck_text' && !preg_match('~<(?:style|script)\b~i', $held))) {
         continue;
       }
-      $config = $component->get('configuration');
-      $code = $before = (string) ($config['code'] ?? '');
+      $code = $before = $held;
       foreach ($ops as $op) {
         $from = (string) ($op['from'] ?? '');
         if ($from === '' || (isset($op['in']) && !str_contains($code, (string) $op['in'])) || (isset($op['unless']) && str_contains($code, (string) $op['unless']))) {
@@ -100,7 +106,12 @@ foreach (array_unique($ids) as $id) {
           $lines[] = '  ! a block was left as it is: the change would take its section over the size a section saves at.';
           continue;
         }
-        $config['code'] = $code;
+        if ($plugin === 'meck_embed_code') {
+          $config['code'] = $code;
+        }
+        else {
+          $config['data']['text']['value'] = $code;
+        }
         $component->setConfiguration($config);
       }
     }
