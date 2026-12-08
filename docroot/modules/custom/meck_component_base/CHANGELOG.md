@@ -1,6 +1,18 @@
 # Changelog
 
 
+
+## 1.6.7 – Dec. 7, 2026
+
+- XML sitemap: a post-update puts the public content types in each site's default sitemap
+  (Meck Page, News, Event, Service, Facility, Park, Historic Property and Global; index on,
+  priority 0.5, weekly, no images) and queues a rebuild. Safe to run again. Only published
+  content is listed (Simple XML Sitemap's own rule). The legacy types (page, news, service,
+  facility, global, ordinance; none published on Stage) are left out.
+- /robots.txt is served by the module: the same rules as the old static file
+  (assets/robots.txt) plus "Sitemap: https://<this site>/sitemap.xml". The static
+  docroot/robots.txt is removed, since one file could not name each site's sitemap.
+
 ## 1.6.6 – Dec. 7, 2026
 
 - New ContactLinks: emails and US phone numbers in plain text become mailto: and tel: links (digits only in the href), with hidden context ("email for NAME") for screen readers; anything else stays escaped text.
