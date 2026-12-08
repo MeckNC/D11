@@ -320,6 +320,21 @@ class CommissionerCardsKernelTest extends KernelTestBase {
     require_once \Drupal::service('extension.list.module')->getPath('meck_commissioner_cards') . '/meck_commissioner_cards.post_update.php';
     $this->assertSame(['a.b@mecknc.gov', '980-314-2000', ''], _meck_commissioner_cards_split_contact('Email: a.b@mecknc.gov Phone: 980-314-2000'));
     $this->assertSame(['', '', 'First elected in 2018.'], _meck_commissioner_cards_split_contact('First elected in 2018.'));
+    // A saved block: cards live in data.cards; Short text goes, Email and
+    // Phone come in, and other text is listed.
+    $configuration = ['data' => ['cards' => [
+      ['name' => 'A', 'text' => 'Email: a@mecknc.gov Phone: 980-314-2000'],
+      ['name' => 'B', 'text' => 'First elected in 2018.'],
+      ['name' => 'C'],
+    ]]];
+    $moved = 0;
+    $left = [];
+    $this->assertTrue(_meck_commissioner_cards_migrate_configuration($configuration, '/contact', $moved, $left));
+    $this->assertSame(1, $moved);
+    $this->assertSame(['name' => 'A', 'email' => 'a@mecknc.gov', 'phone' => '980-314-2000'], $configuration['data']['cards'][0]);
+    $this->assertArrayNotHasKey('text', $configuration['data']['cards'][1]);
+    $this->assertSame(['/contact, card 2 (B): "First elected in 2018."'], $left);
+    $this->assertFalse(_meck_commissioner_cards_migrate_configuration($configuration, '/contact', $moved, $left));
   }
 
 }
