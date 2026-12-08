@@ -1,8 +1,8 @@
 # Changelog
 
-## 1.1.3 (2026-12-08)
+## 1.1.4 (2026-12-08)
 
-- Bulleted and numbered lists are the paragraph size: 1rem (16px) on desktop and phones, was 1.125rem (18px), so a list is no longer larger than the text around it. Update 10012 moves lists still at 1.125rem to the paragraph's size; a size an editor changed is kept.
+- Bulleted and numbered lists stay at 1.125rem (18px). 1.1.3 had moved them to the paragraph size (1rem); that change is withdrawn. Update 10013 puts a list at 1rem back to 1.125rem; any other size is kept.
 
 ## 1.1.0 (2026-12-03)
 

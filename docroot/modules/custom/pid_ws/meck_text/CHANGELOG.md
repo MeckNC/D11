@@ -1,11 +1,5 @@
 # Changelog
 
-## 1.1.4 – Dec. 8, 2026
-
-- Lists: a paragraph inside a list item (as the editor writes for some
-  pasted lists) keeps the list's text size and the same space between items
-  as any other list item; it had the paragraph's size and 2em under it.
-
 ## 1.1.3 – Nov. 26, 2026
 
 - Meck Buttons inside text keep their own look: the text link styles (underline, link colors, focus ring) no longer apply to `.meck-button` links.
