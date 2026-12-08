@@ -1,6 +1,12 @@
 # Changelog
 
 
+## 1.4.1 – Dec. 8, 2026
+
+- Clear All and Apply fit the filter column (Find a Service, Park Search, Historic Property
+  Search): Meck Buttons' 183px minimum width made the pair wider than the 240px column, so Apply
+  ran under the results. They now share the column and stack if it is too narrow.
+
 ## 1.4.0 – Dec. 7, 2026
 
 Grid listings (Park Search, Historic Landmark Search); wide listings are unchanged.
