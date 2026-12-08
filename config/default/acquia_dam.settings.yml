@@ -44,7 +44,6 @@ single_site_auth_roles:
   developer: developer
   content_admin: content_admin
   public_information_officer: public_information_officer
-  budget_editor: budget_editor
   content_contributor: content_contributor
   department_services_contributor: department_services_contributor
   facilities_contributor: facilities_contributor

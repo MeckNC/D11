@@ -50,7 +50,7 @@ class ScorekeeperLimitsForm extends FormBase {
     $form['#title'] = $this->t('Scorekeeper limits: @name', ['@name' => $user->getDisplayName()]);
     $form['intro'] = [
       '#markup' => '<p>' . $this->t('These limits apply to leagues and tournaments.') . '</p>'
-        . (!$user->hasRole(ScorekeeperAccess::ROLE) ? '<p>' . $this->t('This person does not have the "Parks & Rec scorekeeper" role, so these limits have no effect until the role is added.') . '</p>' : ''),
+        . (!$user->hasRole(ScorekeeperAccess::ROLE) ? '<p>' . $this->t('This person does not have the "Content Contributor" role, so these limits have no effect until the role is added.') . '</p>' : ''),
     ];
     $form['all'] = [
       '#type' => 'checkbox',

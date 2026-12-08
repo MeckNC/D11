@@ -83,19 +83,17 @@ function league_schedule_theme(): array {
 /**
  * Implements hook_modules_installed().
  *
- * Adds the league permissions to the shared Parks & Rec scorekeeper role
- * (provided by park_rec_athletics). The role is created if it is missing.
- * Core removes the permissions from the role again if this module is
- * uninstalled; the role itself stays.
+ * Adds the league permissions to the scorekeeping role (Content
+ * Contributor, ScorekeeperAccess::ROLE). Core removes the permissions from
+ * the role again if this module is uninstalled; the role itself stays.
  */
 function league_schedule_modules_installed(array $modules, bool $is_syncing): void {
   if ($is_syncing || !in_array('league_schedule', $modules, TRUE)) {
     return;
   }
-  $storage = \Drupal::entityTypeManager()->getStorage('user_role');
-  $role = $storage->load('parks_rec_scorekeeper');
+  $role = \Drupal::entityTypeManager()->getStorage('user_role')->load(\Drupal\park_rec_athletics\ScorekeeperAccess::ROLE);
   if (!$role) {
-    $role = $storage->create(['id' => 'parks_rec_scorekeeper', 'label' => 'Parks & Rec scorekeeper']);
+    return;
   }
   foreach (_league_schedule_scorekeeper_permissions() as $permission) {
     $role->grantPermission($permission);

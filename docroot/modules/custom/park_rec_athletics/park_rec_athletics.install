@@ -129,3 +129,41 @@ function park_rec_athletics_update_10003(): string {
     ? (string) t('Added a Sports field to age groups. Existing age groups have no sport set, so they still work with every sport.')
     : (string) t('The age group Sports field was already set up.');
 }
+
+/**
+ * Scorekeeping moves to the Content Contributor role (Mike, Dec. 8, 2026).
+ *
+ * Content Contributor gets the league and tournament score permissions of the
+ * modules that are on, and the admin menu; the Parks & Rec scorekeeper role
+ * is deleted.
+ */
+function park_rec_athletics_update_10004(): string {
+  $storage = \Drupal::entityTypeManager()->getStorage('user_role');
+  $role = $storage->load(\Drupal\park_rec_athletics\ScorekeeperAccess::ROLE);
+  $done = [];
+  if ($role) {
+    $known = array_keys(\Drupal::service('user.permissions')->getPermissions());
+    $wanted = ['view the administration theme', 'access toolbar', 'access navigation'];
+    if (function_exists('_league_schedule_scorekeeper_permissions')) {
+      $wanted = array_merge($wanted, _league_schedule_scorekeeper_permissions());
+    }
+    if (\Drupal::moduleHandler()->moduleExists('tournament_bracket')) {
+      $wanted = array_merge($wanted, ['manage tournament scores', 'edit tournament game schedule', 'view tournament change log']);
+    }
+    foreach (array_unique($wanted) as $permission) {
+      if (in_array($permission, $known, TRUE) && !$role->hasPermission($permission)) {
+        $role->grantPermission($permission);
+        $done[] = $permission;
+      }
+    }
+    $role->save();
+  }
+  $old = $storage->load('parks_rec_scorekeeper');
+  if ($old) {
+    $old->delete();
+  }
+  return (string) t('Content Contributor scores games (@count permissions added); the Parks & Rec scorekeeper role is @old.', [
+    '@count' => count($done),
+    '@old' => $old ? 'deleted' : 'already gone',
+  ]);
+}

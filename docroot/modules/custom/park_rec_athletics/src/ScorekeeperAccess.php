@@ -20,9 +20,12 @@ class ScorekeeperAccess {
   public const TABLE = 'parks_rec_scorekeeper_access';
 
   /**
-   * Machine name of the shared, optional scorekeeper role.
+   * Role that scores games, within each person's limits.
+   *
+   * 1.4.0 (Mike, Dec. 8, 2026): the existing Content Contributor role; the
+   * separate Parks & Rec scorekeeper role was removed.
    */
-  public const ROLE = 'parks_rec_scorekeeper';
+  public const ROLE = 'content_contributor';
 
   /**
    * Static cache of limits by user ID.
