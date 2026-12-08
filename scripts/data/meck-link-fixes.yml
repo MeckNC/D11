@@ -1,0 +1,26 @@
+# Links that work on the live sites and were broken only on Stage (checked
+# Dec. 8, 2026). Read by scripts/meck-link-fixes.php.
+# Key: the Stage site name; then the broken address: the address to use
+# (a path on the same site, or a full address).
+sites:
+  aq:
+    # The live page links to the new permit database.
+    'http://epicweb.mecklenburgcountync.gov/Source/Map/ViewMap.aspx': 'https://mcaq-public.govonlinesaas.com/pub/pub-rcd/sites;hash=109e5c7a93f912e34fded8471f7b757feba1508d'
+    # The page is on this site at this address.
+    'https://airquality.mecknc.gov/regulated-industry/recently-issued-title-v-permits': '/regulated-industry/recently-issued-title-v-permits'
+  aud:
+    # aud.mecknc.gov is not the site's address (audit.mecknc.gov); live sends
+    # Audit Reports to the report library.
+    'https://aud.mecknc.gov/Audit-Reports': 'https://mecknc.widencollective.com/portals/ripqfk3j/InternalAuditReports'
+  cjs:
+    # As linked on the live page.
+    'https://supportivehousingcommunities.org/path-program/': 'https://www.ncdhhs.gov/path-fy21-22-rfa/open'
+  county:
+    # 250.mecknc.gov is gone; these three pages are on this site.
+    'https://250.mecknc.gov/children-and-families': '/children-and-families'
+    'https://250.mecknc.gov/nutrition-and-breastfeeding': '/nutrition-and-breastfeeding'
+    'https://250.mecknc.gov/pregnancy-services': '/pregnancy-services'
+    # The Register of Deeds site is deeds.mecknc.gov.
+    'https://rod.mecknc.gov': 'https://deeds.mecknc.gov'
+  countynews:
+    'https://wipeoutwaste.mecknc.gov/site-menu/residential-services/lithium-ion-battery-disposal': 'https://wipeoutwaste.mecknc.gov/service/lithium-ion-battery-disposal'

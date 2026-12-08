@@ -114,14 +114,14 @@ foreach ([
   ['heart', 'Health and Human Services', 'Public health clinics, food and nutrition, child and adult services.', 'https://hhs.mecknc.gov'],
   ['tree', 'Park and Recreation', 'Parks, greenways, nature preserves, recreation centers and programs.', 'https://parkandrec.mecknc.gov'],
   ['tv', 'Watch a BOCC Meeting', 'Live and past Board of County Commissioners meetings on MeckTV.', 'https://watch.mecknc.gov'],
-  ['file-lines', 'Birth and Death Certificates', 'Order certified copies from the Office of Vital Records.', 'https://rod.mecknc.gov'],
+  ['file-lines', 'Birth and Death Certificates', 'Order certified copies from the Office of Vital Records.', 'https://deeds.mecknc.gov'],
 ] as [$icon, $title, $text, $link]) {
   $cards[] = ['icon' => $icon, 'icon_style' => 'solid', 'title' => $title, 'description' => $text, 'link' => $link];
 }
 $also = [];
 foreach ([
   ['Vote in Mecklenburg County', 'https://vote.mecknc.gov'],
-  ['Marriage and divorce records', 'https://rod.mecknc.gov'],
+  ['Marriage and divorce records', 'https://deeds.mecknc.gov'],
   ['Recycle', 'https://wipeoutwaste.mecknc.gov/'],
   ['View arrest records', 'https://mecksheriffweb.mecklenburgcountync.gov/'],
   ['Request a public record', 'https://pi.mecknc.gov/Services/Public-Records-Requests'],
@@ -232,7 +232,7 @@ foreach ([
   ['Park and Recreation', 'https://parkandrec.mecknc.gov'],
   ['Land Use and Environmental Services', 'https://luesa.mecknc.gov'],
   ['Board of Elections', 'https://vote.mecknc.gov'],
-  ['Register of Deeds', 'https://rod.mecknc.gov'],
+  ['Register of Deeds', 'https://deeds.mecknc.gov'],
   ['Solid Waste and Recycling', 'https://wipeoutwaste.mecknc.gov/'],
   ['Board of County Commissioners', 'https://bocc.mecknc.gov/'],
   ['County Manager’s Office', 'https://www.mecknc.gov/Departments'],

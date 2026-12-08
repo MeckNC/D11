@@ -1,0 +1,580 @@
+# Footer office details for each Stage site, read by
+# scripts/meck-office-locations.php. Key: the Stage site name (the part of
+# the address before -mecklenburgmeostage). Values are the live site's
+# footer (Office Address block) as read on Dec. 8, 2026, in AP style.
+# county is left out: it keeps the approved county footer. template and hub
+# have no live footer to copy. latta: live says 541 Brookshire Blvd; Park and
+# Recreation's office is 5841 (as on parkandrec.mecknc.gov), used here.
+sites:
+  ada:
+    source: 'https://ada.mecknc.gov'
+    office:
+      label: 'Charlotte-Mecklenburg Government Center'
+      address1: '600 E. Fourth St., 11th floor'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28202'
+      url: 'https://goo.gl/maps/i7t7S8XvYqXiB1rx7'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: ''
+    email: 'MeckCountyADA@MeckNC.gov'
+  afm:
+    source: 'https://afm.mecknc.gov'
+    office:
+      label: 'Valerie C. Woodard Center'
+      address1: '3205 Freedom Dr., Suite 6000'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28208'
+      url: 'https://goo.gl/maps/YQ9YXAjW8CBoL5Sj9'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: ''
+    email: 'AFM@MeckNC.gov'
+  aq:
+    source: 'https://airquality.mecknc.gov'
+    office:
+      label: 'LUESA'
+      address1: '2145 Suttle Ave.'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28208'
+      url: 'https://goo.gl/maps/rfcTkyergfFsyPvK6'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: '704-336-5430'
+    email: 'AQ@MeckNC.gov'
+  aty:
+    source: 'https://aty.mecknc.gov'
+    office:
+      label: 'Charlotte-Mecklenburg Government Center'
+      address1: '600 E. Fourth St., 11th floor'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28202'
+      url: 'https://goo.gl/maps/YJ5DVn8derDLwiau9'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: ''
+    email: 'ATY@MeckNC.gov'
+  aud:
+    source: 'https://audit.mecknc.gov'
+    office:
+      label: 'Judge Clifton E. Johnson Building'
+      address1: '700 E. Fourth St., Suite 310'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28202'
+      url: 'https://goo.gl/maps/KswFuFFFxJBMAHhC9'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: ''
+    email: 'Audit@MeckNC.gov'
+  bocc:
+    source: 'https://bocc.mecknc.gov'
+    office:
+      label: 'Charlotte-Mecklenburg Government Center'
+      address1: '600 E. Fourth St.'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28202'
+      url: 'https://goo.gl/maps/YJ5DVn8derDLwiau9'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: ''
+    email: ''
+  calendar:
+    source: 'https://calendar.mecknc.gov'
+    office:
+      label: 'Charlotte-Mecklenburg Government Center'
+      address1: '600 E. Fourth St.'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28202'
+      url: 'https://goo.gl/maps/YJ5DVn8derDLwiau9'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: ''
+    email: ''
+  cit:
+    source: 'https://cit.mecknc.gov'
+    office:
+      label: 'Valerie Woodard Center'
+      address1: '3205 Freedom Dr., Suite 7000'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28208'
+      url: 'https://goo.gl/maps/MoLR1FfB3VNSqwzT9'
+    hours: 'Monday-Friday, 9 a.m.-5 p.m.'
+    phone: ''
+    email: 'CIT@MeckNC.gov'
+  cjs:
+    source: 'https://cjs.mecknc.gov'
+    office:
+      label: 'Business Office'
+      address1: '715 E. Fourth St.'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28202'
+      url: 'https://goo.gl/maps/N5Uk8ShxEPLAvoi5A'
+    hours: 'Monday-Friday, 7:30 a.m.-5:30 p.m.'
+    phone: '980-314-1750'
+    email: 'CJS@MeckNC.gov'
+  code:
+    source: 'https://code.mecknc.gov'
+    office:
+      label: 'LUESA'
+      address1: '2145 Suttle Ave.'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28208'
+      url: 'https://goo.gl/maps/rfcTkyergfFsyPvK6'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: '980-314-CODE(2633)'
+    email: 'Code@MeckNC.gov'
+  countynews:
+    source: 'https://news.mecknc.gov'
+    office:
+      label: 'Charlotte-Mecklenburg Government Center'
+      address1: '600 E. Fourth St., 4th floor'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28202'
+      url: 'https://goo.gl/maps/m6HMP4x2nvAs86iBA'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: ''
+    email: ''
+  covid19:
+    source: 'https://covid-19.mecknc.gov'
+    office:
+      label: 'Mecklenburg County Public Health'
+      address1: '249 Billingsley Rd.'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28211'
+      url: 'https://goo.gl/maps/SnjSUtvYHQybstAs9'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: '980-314-9400'
+    email: 'Health@MeckNC.gov'
+  css:
+    source: 'https://css.mecknc.gov'
+    office:
+      label: 'Valerie C. Woodard Center'
+      address1: '3205 Freedom Dr., Suite 2000'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28208'
+      url: 'https://goo.gl/maps/S3fYKxuKM7wjoi7z9'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: ''
+    email: 'CSS@MeckNC.gov'
+  dcr:
+    source: 'https://dcr.mecknc.gov'
+    office:
+      label: 'Business Office'
+      address1: '3205 Freedom Dr., Suite 1000'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28208'
+      url: 'https://goo.gl/maps/ttEHaU2iW45PXE9S7'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: '980-314-8400'
+    email: 'DCR@MeckNC.gov'
+  deeds:
+    source: 'https://deeds.mecknc.gov'
+    office:
+      label: 'County & Courts Office Building'
+      address1: '720 E. Fourth St.'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28202'
+      url: 'https://goo.gl/maps/eVUU1t2fhKCnNCbEA'
+    hours: 'Monday-Friday, 8:30 a.m.-4:30 p.m.'
+    phone: ''
+    email: 'Deeds@MeckNC.gov'
+  dss:
+    source: 'https://dss.mecknc.gov'
+    office:
+      label: 'Charlotte-Mecklenburg Government Center'
+      address1: '600 E. Fourth St., 4th floor'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28202'
+      url: 'https://goo.gl/maps/m6HMP4x2nvAs86iBA'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: ''
+    email: ''
+  dssmain:
+    source: 'https://cfas.mecknc.gov'
+    office:
+      label: 'Business Office'
+      address1: '3205 Freedom Dr., Suite 1000'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28208'
+      url: 'https://goo.gl/maps/ttEHaU2iW45PXE9S7'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: ''
+    email: ''
+  eh:
+    source: 'https://eh.mecknc.gov'
+    office:
+      label: 'Mecklenburg County Public Health - Environmental Health'
+      address1: '3205 Freedom Dr., Suite 8000'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28208'
+      url: 'https://goo.gl/maps/4FG2KN9WLcqeCyVD9'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: '980-314-1620'
+    email: 'EnvHealth@MeckNC.gov'
+  ele:
+    source: 'https://vote.mecknc.gov'
+    office:
+      label: 'Business Office'
+      address1: '741 Kenilworth Ave., Suite 202'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28204'
+      url: 'https://goo.gl/maps/AUu86JukGxEGvpFG9'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: '704-336-2133'
+    email: 'Vote@MeckNC.gov'
+  esp2:
+    source: 'https://esp.mecknc.gov'
+    office:
+      label: 'Mecklenburg County Public Health'
+      address1: '249 Billingsley Rd.'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28211'
+      url: 'https://maps.app.goo.gl/9Bkr1SMhSx8YjLKd7'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: '704-336-4700'
+    email: 'Health@MeckNC.gov'
+  fin:
+    source: 'https://fin.mecknc.gov'
+    office:
+      label: 'Judge Clifton E. Johnson Building'
+      address1: '700 E. Fourth St.'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28202'
+      url: 'https://goo.gl/maps/dzTrDdnGy6BV68zX6'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: '980-314-2991'
+    email: 'FIN@MeckNC.gov'
+  gis:
+    source: 'https://gis.mecknc.gov'
+    office:
+      label: 'LUESA'
+      address1: '2145 Suttle Ave.'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28208'
+      url: 'https://goo.gl/maps/rfcTkyergfFsyPvK6'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: '704-336-6175'
+    email: ''
+  health:
+    source: 'https://health.mecknc.gov'
+    office:
+      label: 'Mecklenburg County Public Health'
+      address1: '249 Billingsley Rd.'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28211'
+      url: 'https://goo.gl/maps/8iEsc4maAaWnrHFA8'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: '704-336-4700'
+    email: 'Health@MeckNC.gov'
+  hhs:
+    source: 'https://hhs.mecknc.gov'
+    office:
+      label: 'Charlotte-Mecklenburg Government Center'
+      address1: '600 E. Fourth St., 4th floor'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28202'
+      url: 'https://goo.gl/maps/m6HMP4x2nvAs86iBA'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: ''
+    email: ''
+  hlc:
+    source: 'https://hl.mecknc.gov'
+    office:
+      label: 'Historic Landmarks'
+      address1: '2100 Randolph Rd.'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28207'
+      url: 'https://goo.gl/maps/Q6x6933BxcXMdA2N7'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: '980-314-7660'
+    email: 'HL@MeckNC.gov'
+  housing:
+    source: 'https://housing.mecknc.gov'
+    office:
+      label: 'Business Office'
+      address1: '5800 Executive Center Dr., Suite 200'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28212'
+      url: 'https://goo.gl/maps/x36ifKsgfRfAx7Ma6'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: '704-432-9300'
+    email: 'ChildSupport@MeckNC.gov'
+  housingdata:
+    source: 'https://housingdata.mecknc.gov'
+    office:
+      label: 'Valerie C. Woodard Center'
+      address1: '3205 Freedom Dr., Suite 5000'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28208'
+      url: 'https://goo.gl/maps/EU2Q4DVTVcU4jo2U8'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: '704-284-9665'
+    email: ''
+  hr:
+    source: 'https://hr.mecknc.gov'
+    office:
+      label: 'Judge Clifton E. Johnson Building'
+      address1: '700 E. Fourth St., Suite 220'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28202'
+      url: 'https://goo.gl/maps/oVs3XgBamHymbq8GA'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: '704-432-6947'
+    email: 'HR@MeckNC.gov'
+  it:
+    source: 'https://it.mecknc.gov'
+    office:
+      label: 'Valerie C. Woodard Center'
+      address1: '3205 Freedom Dr., Suite 5000'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28208'
+      url: 'https://goo.gl/maps/EU2Q4DVTVcU4jo2U8'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: '980-314-2090'
+    email: 'IT.info@MeckNC.gov'
+  latta:
+    source: 'https://latta.mecknc.gov'
+    office:
+      label: 'Park and Recreation'
+      address1: '5841 Brookshire Blvd.'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28216'
+      url: 'https://goo.gl/maps/s8JYYpNBuDvT9Rbu6'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: '980-314-1000'
+    email: 'ParkAndRec@MeckNC.gov'
+  luesa:
+    source: 'https://luesa.mecknc.gov'
+    office:
+      label: 'LUESA'
+      address1: '2145 Suttle Ave.'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28208'
+      url: 'https://goo.gl/maps/rfcTkyergfFsyPvK6'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: ''
+    email: 'LUESA@MeckNC.gov'
+  meckeffect:
+    source: 'https://themeckeffect.mecknc.gov'
+    office:
+      label: 'Charlotte-Mecklenburg Government Center'
+      address1: '600 E. Fourth St.'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28202'
+      url: 'https://goo.gl/maps/YJ5DVn8derDLwiau9'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: ''
+    email: ''
+  med:
+    source: 'https://med.mecknc.gov'
+    office:
+      label: 'Business Office'
+      address1: '3440 Reno Ave.'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28216'
+      url: ''
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: ''
+    email: ''
+  mgr:
+    source: 'https://mgr.mecknc.gov'
+    office:
+      label: 'Charlotte-Mecklenburg Government Center'
+      address1: '600 E. Fourth St., 11th floor'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28202'
+      url: 'https://goo.gl/maps/YJ5DVn8derDLwiau9'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: '980-314-2900'
+    email: 'County.Manager.Inquiry@MeckNC.gov'
+  mswcd:
+    source: 'https://conserve.mecknc.gov'
+    office:
+      label: 'LUESA'
+      address1: '2145 Suttle Ave.'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28208'
+      url: 'https://goo.gl/maps/YkFWQeAyD1CUk38S8'
+    hours: 'Monday-Friday, 8 a.m.-2 p.m.'
+    phone: '704-336-2455'
+    email: 'Conserve@MeckNC.gov'
+  oed:
+    source: 'https://oed.mecknc.gov'
+    office:
+      label: 'Judge Clifton E. Johnson Building'
+      address1: '700 E. Fourth St., Suite 300'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28202'
+      url: 'https://goo.gl/maps/m6HMP4x2nvAs86iBA'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: '980-314-2863'
+    email: 'OED@MeckNC.gov'
+  omb:
+    source: 'https://budget.mecknc.gov'
+    office:
+      label: 'Charlotte-Mecklenburg Government Center'
+      address1: '600 E. Fourth St., 11th floor'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28202'
+      url: 'https://goo.gl/maps/YJ5DVn8derDLwiau9'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: '980-314-2900'
+    email: 'Grants@MeckNC.gov'
+  parks:
+    source: 'https://parkandrec.mecknc.gov'
+    office:
+      label: 'Business Office'
+      address1: '5841 Brookshire Blvd.'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28216'
+      url: 'https://maps.app.goo.gl/pzebGGRycbMuAN2d9'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: '980-314-1000'
+    email: ''
+  photos:
+    source: 'https://media.mecknc.gov'
+    office:
+      label: 'Charlotte-Mecklenburg Government Center'
+      address1: '600 E. Fourth St., 4th floor'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28202'
+      url: 'https://maps.app.goo.gl/rtMRAvJBgFxqK2U47'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: ''
+    email: ''
+  pi:
+    source: 'https://pi.mecknc.gov'
+    office:
+      label: 'Charlotte-Mecklenburg Government Center'
+      address1: '600 E. Fourth St., 4th floor'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28202'
+      url: 'https://goo.gl/maps/m6HMP4x2nvAs86iBA'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: ''
+    email: ''
+  recycle:
+    source: 'https://wipeoutwaste.mecknc.gov'
+    office:
+      label: 'Offices (No Dropoffs)'
+      address1: 'LUESA'
+      address2: '2145 Suttle Ave.'
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28208'
+      url: 'https://goo.gl/maps/rfcTkyergfFsyPvK6'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: '980-314-3867'
+    email: 'SolidWaste@MeckNC.gov'
+  spe:
+    source: 'https://strategy.mecknc.gov'
+    office:
+      label: 'Charlotte-Mecklenburg Government Center'
+      address1: '600 E. Fourth St., 11th floor'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28202'
+      url: 'https://goo.gl/maps/KEeEbZJoQ1Bhwihf6'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: ''
+    email: 'MGR@MeckNC.gov'
+  stormwater:
+    source: 'https://stormwater.mecknc.gov'
+    office:
+      label: 'LUESA'
+      address1: '2145 Suttle Ave.'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28208'
+      url: 'https://goo.gl/maps/rfcTkyergfFsyPvK6'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: '704-336-7600'
+    email: ''
+  tao:
+    source: 'https://tax.mecknc.gov'
+    office:
+      label: 'Valerie C. Woodard Center'
+      address1: '3205 Freedom Dr., Suite 3000'
+      address2: ''
+      city: 'Charlotte'
+      state: NC
+      zipcode: '28208'
+      url: 'https://goo.gl/maps/EU2Q4DVTVcU4jo2U8'
+    hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+    phone: '704-336-7600'
+    email: ''
