@@ -13,13 +13,10 @@ cd $SCRIPT_DIR
 
 echo "Run theme build scripts"
 bash deploy-theme.sh $DEPLOY_DIR
-bash deploy-storybook.sh $DEPLOY_DIR
 
 rm -rf $DEPLOY_DIR/docroot/themes/custom/meck/dist
 # Move theme assets to the blt artifact
 mv ../docroot/themes/custom/meck/dist $DEPLOY_DIR/docroot/themes/custom/meck/
-# Move storybook output to the blt artifact
-mv ../docroot/themes/custom/meck/storybook $DEPLOY_DIR/docroot/
 
 echo "Create saml symlinks"
 rm -rf $DEPLOY_DIR/vendor/simplesamlphp/simplesamlphp/config

@@ -1,1 +1,0 @@
-Drupal.behaviors.meckScrollToTop={attach:function(){var o=document.querySelector(".scrollToTopBtn"),e=document.documentElement;o?.addEventListener("click",function(){e.scrollTo({top:0,behavior:"smooth"})})}};

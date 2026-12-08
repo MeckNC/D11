@@ -41,15 +41,4 @@ git status
 git remote -v
 success_message "Theme building process completed for all custom themes."
 
-# Deploy storybook.
-info_message "Info: deploy storybook from theme: $THEMES_DIR/meck."
-
-# Change directory to custom meck theme folder.
-cd $THEMES_DIR/meck/
-
-echo "$PWD"
-
-yarn deploy-storybook
-
-# Move storybook to docroot folder.
-mv $THEMES_DIR/meck/storybook $DRUPAL_ROOT/
+# The D11 Storybook is built from /storybook (see storybook/README.md).
