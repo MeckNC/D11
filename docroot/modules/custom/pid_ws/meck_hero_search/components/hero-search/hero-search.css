@@ -776,6 +776,18 @@
 .meck-hero-search .meck-hero-search__breadcrumb :is(.usa-breadcrumb__list-item, .usa-breadcrumb__link, .usa-breadcrumb__link:visited, .usa-breadcrumb__link:hover, .usa-current) {
   color: inherit;
 }
+/* 1.12.1 (Mike, Dec. 7, 2026): on phones USWDS colors the parent crumb blue
+   (purple once visited) and pads it 1rem above and below, so it dropped
+   below the current crumb in a color with too little contrast on the dark
+   hero. Keep the hero text color in every state, and no extra padding. */
+.meck-hero-search .meck-hero-search__breadcrumb .usa-breadcrumb__list-item .usa-breadcrumb__link:is(:link, :visited, :hover, :active) {
+  color: inherit !important;
+}
+.meck-hero-search .meck-hero-search__breadcrumb .usa-breadcrumb__list-item .usa-breadcrumb__link {
+  display: inline;
+  padding: 0;
+  text-indent: 0;
+}
 .meck-hero-search .meck-hero-search__breadcrumb .usa-breadcrumb__link,
 .meck-hero-search .meck-hero-search__breadcrumb .usa-breadcrumb__link span {
   text-decoration: underline;

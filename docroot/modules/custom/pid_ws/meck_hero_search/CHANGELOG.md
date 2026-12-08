@@ -2,6 +2,13 @@
 
 
 
+
+## 1.12.1 – Dec. 7, 2026
+
+- Department home hero breadcrumb: the current crumb shows the site abbreviation ("BOCC"; the
+  heading keeps the full name, which screen readers hear in the crumb too). On phones the County
+  link keeps the hero text color when visited and no longer sits lower than the current crumb.
+
 ## 1.12.0 – Dec. 7, 2026
 
 - Department home hero (Mike, Dec. 7): a breadcrumb above the heading, like the inner pages'
