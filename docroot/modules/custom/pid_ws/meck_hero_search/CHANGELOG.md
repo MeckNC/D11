@@ -6,6 +6,13 @@
 
 
 
+
+## 1.12.5 – Dec. 8, 2026
+
+- Department home hero (Mike, Dec. 8): the text sits higher on wide screens. The extra 2rem above
+  the breadcrumb is gone, the top padding is smaller, and there is more room above the wave, so the
+  intro no longer runs into it.
+
 ## 1.12.4 – Dec. 7, 2026
 
 - Button, pill and capsule text: up to 80 characters (was 40), for labels like "Plan de acción para enfermedades crónicas".
