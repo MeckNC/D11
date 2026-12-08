@@ -563,9 +563,18 @@ function meck_uswds_preprocess_menu(array &$variables) {
     // 1.0.111 (Mike, Dec. 8, 2026): the first link in the department menu
     // goes back to this site's homepage ("Board of County Commissioners
     // home"), on desktop and in the phone menu.
+    // 1.0.113 (Mike, Dec. 8): named like the breadcrumb's first crumb, the
+    // department abbreviation ("AFM Home"); the site name when there is none.
+    $home_cache = new CacheableMetadata();
+    $abbr = '';
+    if (\Drupal::hasService('meck_regions.site_department')) {
+      $departments = \Drupal::service('meck_regions.site_department');
+      $abbr = method_exists($departments, 'abbreviation') ? (string) $departments->abbreviation($home_cache) : '';
+    }
+    CacheableMetadata::createFromRenderArray($variables)->merge($home_cache)->applyTo($variables);
     $variables['site_home'] = [
       'url' => \Drupal\Core\Url::fromRoute('<front>')->toString(),
-      'title' => (string) t('@site home', ['@site' => $variables['site_name']]),
+      'title' => (string) t('@site Home', ['@site' => $abbr !== '' ? $abbr : $variables['site_name']]),
       'active' => \Drupal::service('path.matcher')->isFrontPage(),
     ];
     $variables['#cache']['contexts'][] = 'url.path.is_front';
