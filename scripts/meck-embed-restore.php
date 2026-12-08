@@ -10,8 +10,9 @@
  * scripts/meck-www-sync.php leaves a live page's scripts, styles and widget
  * placeholders out ("an embedded script or widget (place by hand)"). This
  * reads the live page again and, for each Layout Builder block there that is
- * code, adds an Embed code block (meck_embed_code) holding that block exactly
- * as the live site serves it:
+ * code, adds a block here holding that block exactly as the live site serves
+ * it, one live block to one block here (data parts, styles, component and
+ * placeholder each stay a block of their own):
  *
  *   - a block with a script: the whole block;
  *   - a block with only styles and no real text: the whole block;
@@ -26,9 +27,25 @@
  * goes after the block that precedes it on the live page, or at the top of
  * the page when nothing before it is here.
  *
+ * --block=text (the default) puts the code in Meck Text blocks in the Full
+ * HTML format, the way the components are installed on the live sites. A
+ * block that breaks the component rules for a Full HTML field is reported
+ * and not placed, and a tag written out in a script (in a string or comment,
+ * where the editor would put line breaks around it) has its "<" written as
+ * \x3C:
+ *
+ *   - it loads an outside file (script src, stylesheet link, @import);
+ *   - it is over the size a Full HTML field saves (56,000 characters);
+ *
+ * --block=embed puts the code in Embed code blocks (meck_embed_code)
+ * instead, which take any code and which CKEditor never opens. Note: when a
+ * Meck Text block holding a script is opened and saved in CKEditor here, the
+ * script can be removed; the Embed code block exists for that reason.
+ *
  * A dry run unless --apply is given. Run again safely: code already here in
- * an Embed code block is skipped. --only= is required (one or more page
- * addresses); County form embeds (go.mecknc.gov) are left to the sync.
+ * a Meck Text or Embed code block is skipped. --only= is required (one or
+ * more page addresses); County form embeds (go.mecknc.gov) are left to the
+ * sync.
  */
 
 use Drupal\layout_builder\Section;
@@ -38,8 +55,12 @@ $args = $extra ?? [];
 $source = '';
 $only = [];
 $apply = FALSE;
+$as = 'text';
 foreach ($args as $a) {
-  if (str_starts_with($a, '--source=')) {
+  if (str_starts_with($a, '--block=')) {
+    $as = substr($a, 8);
+  }
+  elseif (str_starts_with($a, '--source=')) {
     $source = rtrim(substr($a, 9), '/');
   }
   elseif (str_starts_with($a, '--only=')) {
@@ -53,10 +74,35 @@ if (!preg_match('~^https://[a-z0-9.-]+\.mecknc\.gov$~', $source) || !$only) {
   echo "Give --source=https://<site>.mecknc.gov and --only=/page[,/page].\n";
   return;
 }
-if (!\Drupal::service('plugin.manager.block')->hasDefinition('meck_embed_code')) {
-  echo "The Meck Embed code module is not on. Nothing done.\n";
+if (!in_array($as, ['text', 'embed'], TRUE)) {
+  echo "--block= is text (Meck Text, Full HTML) or embed (Embed code).\n";
   return;
 }
+$plugin = $as === 'text' ? 'meck_text' : 'meck_embed_code';
+if (!\Drupal::service('plugin.manager.block')->hasDefinition($plugin)) {
+  echo "There is no $plugin block on this site. Nothing done.\n";
+  return;
+}
+$name = $as === 'text' ? 'Meck Text (Full HTML)' : 'Embed code';
+
+// The component rules a block has to meet to go in a Full HTML field.
+$broken = static function (string $code): array {
+  $out = [];
+  if (preg_match('~<script\b[^>]*\bsrc\s*=|<link\b[^>]*stylesheet|@import\b~i', $code)) {
+    $out[] = 'loads an outside file';
+  }
+  if (strlen($code) > 56000) {
+    $out[] = 'is over 56,000 characters';
+  }
+  return $out;
+};
+// A tag written out in a script (in a string or a comment) is rewritten by
+// the editor, which breaks the script: its "<" becomes \x3C, the same
+// character to JavaScript and no tag to the editor.
+$hideTags = static fn(string $code): string => preg_replace_callback('~(<script\b[^>]*>)(.*?)(</script\s*>)~is', static function ($m) {
+  $js = preg_replace('~^\s*(?://\s*)?<!--//--><!\[CDATA\[//\s*><!--\s*|\s*//--><!\]\]>\s*$~', "\n", $m[2]);
+  return $m[1] . preg_replace('~<(?=/?[a-zA-Z][a-zA-Z0-9-]*(?:\s[^<>]*)?/?>|!--)~', '\\x3C', $js) . $m[3];
+}, $code);
 
 $norm = static fn(string $s): string => trim(preg_replace('/[^a-z0-9]+/', ' ', strtolower(html_entity_decode(strip_tags($s), ENT_QUOTES | ENT_HTML5))));
 $visible = static fn(string $html): string => trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(preg_replace('~<!--.*?-->|<(script|style|noscript)\b.*?</\1\s*>~is', ' ', $html)), ENT_QUOTES | ENT_HTML5)));
@@ -149,6 +195,7 @@ $uuid = \Drupal::service('uuid');
 $storage = \Drupal::entityTypeManager()->getStorage('node');
 $host = preg_replace('~^https?://~', '', $source);
 $total = 0;
+$skipped = 0;
 // A section is saved in one blob field (64 KB in MySQL).
 $limit = 60000;
 
@@ -230,8 +277,10 @@ foreach ($only as $path) {
   };
   $have = [];
   foreach ($list() as [$si, $c]) {
-    if ($c->getPluginId() === 'meck_embed_code') {
-      $have[] = preg_replace('/\s+/', '', (string) ($c->get('configuration')['code'] ?? ''));
+    $cfg = $c->get('configuration');
+    $held = $c->getPluginId() === 'meck_embed_code' ? (string) ($cfg['code'] ?? '') : ($c->getPluginId() === 'meck_text' ? (string) ($cfg['data']['text']['value'] ?? '') : '');
+    if (preg_match('~<(?:script|style)\b|\bid="~i', $held)) {
+      $have[] = preg_replace('/\s+/', '', $held);
     }
   }
   if (!$sections) {
@@ -246,23 +295,34 @@ foreach ($only as $path) {
       continue;
     }
     $squashed = preg_replace('/\s+/', '', $item['code']);
+    $squashed = $as === 'text' ? preg_replace('/\s+/', '', $hideTags($item['code'])) : $squashed;
     $probe = substr($squashed, 0, 300);
     $present = FALSE;
     foreach ($have as $h) {
       $present = $present || $h === $squashed || ($probe !== '' && str_contains($h, $probe));
     }
     if ($present) {
-      echo "  = {$item['kind']}: already here in an Embed code block.\n";
+      echo "  = {$item['kind']}: already here.\n";
+      continue;
+    }
+    if ($as === 'text') {
+      $hidden = $hideTags($item['code']);
+      $item['kind'] .= $hidden === $item['code'] ? '' : ', tags in the script written as \x3C';
+      $item['code'] = $hidden;
+    }
+    if ($as === 'text' && ($why = $broken($item['code']))) {
+      echo sprintf("  ! %s (%s characters): not placed, it %s. Fix the component, or use --block=embed.\n", $item['kind'], number_format(strlen($item['code'])), implode(' and ', $why));
+      $skipped++;
       continue;
     }
     $new = new SectionComponent($uuid->generate(), 'column_one', [
-      'id' => 'meck_embed_code',
-      'label' => 'Embed code',
-      'provider' => 'meck_embed_code',
+      'id' => $plugin,
+      'label' => mb_substr('Component code: ' . $item['kind'], 0, 120),
+      'provider' => $plugin,
       'label_display' => '0',
-      'code' => $item['code'],
-      'note' => "Copied from $host$path by scripts/meck-embed-restore.php.",
-    ]);
+    ] + ($as === 'text'
+      ? ['data' => ['text' => ['value' => $item['code'], 'format' => 'full_html'], 'bg_color' => '', 'text_color' => '', 'use_palette_colors' => FALSE]]
+      : ['code' => $item['code'], 'note' => "Copied from $host$path by scripts/meck-embed-restore.php."]));
     $components = $list();
 
     // 1. A remnant of this block here: replace it.
@@ -271,7 +331,7 @@ foreach ($only as $path) {
     $where = '';
     if ($item['whole']) {
       foreach ($components as [$si, $c, $t]) {
-        if ($c->getPluginId() !== 'meck_text' || $t === '') {
+        if ($c->getPluginId() !== 'meck_text' || $t === '' || preg_match('~<(?:script|style)\b~i', (string) ($c->get('configuration')['data']['text']['value'] ?? ''))) {
           continue;
         }
         $same = $item['text'] !== '' && $t === $item['text'];
@@ -366,4 +426,4 @@ foreach ($only as $path) {
   echo "  Saved.\n";
 }
 
-echo "\n" . ($apply ? "$total Embed code blocks added." : "Dry run: $total Embed code blocks would be added. Add --apply to save.") . "\n";
+echo "\n" . ($apply ? "$total $name blocks added." : "Dry run: $total $name blocks would be added. Add --apply to save.") . ($skipped ? " $skipped not placed (see the lines marked !)." : '') . "\n";
