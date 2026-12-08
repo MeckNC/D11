@@ -100,10 +100,11 @@ final class CommissionerRenderer {
       'role' => $card['role'],
       'seat' => $card['seat'],
       'district' => $card['district'],
-      // 1.4.3 (Mike, Dec. 7, 2026): emails and phone numbers in the text
-      // are links (mailto:, tel:), with the commissioner's name for screen
-      // readers; everything else stays plain text.
-      'text' => $card['text'] !== '' ? \Drupal\meck_component_base\ContactLinks::markup((string) $card['text'], (string) $card['name']) : '',
+      // 1.5.0 (Mike, Dec. 7, 2026): Email and Phone, each a link only when
+      // valid (mailto:, tel: with digits only); the text shown is as typed.
+      'email' => $card['email'] !== '' && filter_var($card['email'], FILTER_VALIDATE_EMAIL) ? $card['email'] : '',
+      'phone' => $card['phone'],
+      'tel' => $card['phone'] !== '' ? (\Drupal\meck_component_base\ContactLinks::tel($card['phone']) ?? '') : '',
       'tone' => Party::tone($card['party']),
       'party' => $party === NULL ? NULL : [
         'key' => $party['key'],

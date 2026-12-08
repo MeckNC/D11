@@ -56,9 +56,12 @@ block.settings.meck_commissioner_cards:
               photo:
                 type: string
                 label: 'Photo media UUID'
-              text:
-                type: text
-                label: 'Short text'
+              email:
+                type: email
+                label: 'Email'
+              phone:
+                type: string
+                label: 'Phone'
               link:
                 type: string
                 label: 'Link'

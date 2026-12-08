@@ -14,7 +14,8 @@
  * - icons: arrow and pin icon markup (decorative).
  * - chair: the featured card (own row, larger photo) when the block's
  *   "Chair gets its own row" option is on, otherwise NULL.
- * - cards: the other cards. Each: name, role, seat, district, text, party
+ * - cards: the other cards. Each: name, role, seat, district, email, phone,
+ *   tel (digits for the tel: link, '' when the phone is not valid), party
  *   (key, label, icon, color) or NULL, tone (the Meck button tone), photo (src, srcset, width, height) or
  *   NULL, link (href, target, rel, suffix) or NULL.
  *
@@ -25,7 +26,23 @@
  * Photos use the DAM alt text (1.4.1); alt="" only when the DAM has none.
  */
 #}
+{# 1.5.0 (Mike, Dec. 7, 2026): Email and Phone, each on its own line with a
+   visible label; the link text is the address or number, and screen
+   readers also hear whose it is. Nothing prints when both are empty. #}
+{% macro contact(card) %}
+  {% if card.email or card.phone %}
+    <ul class="meck-cc__contact" role="list">
+      {% if card.email %}
+        <li class="meck-cc__contact-item"><span class="meck-cc__contact-label">{{ 'Email'|t }}:</span> <a class="meck-cc__contact-link" href="mailto:{{ card.email }}">{{ card.email }}<span class="visually-hidden">, {{ 'email for @name'|t({'@name': card.name}) }}</span></a></li>
+      {% endif %}
+      {% if card.phone %}
+        <li class="meck-cc__contact-item"><span class="meck-cc__contact-label">{{ 'Phone'|t }}:</span> {% if card.tel %}<a class="meck-cc__contact-link" href="tel:{{ card.tel }}">{{ card.phone }}<span class="visually-hidden">, {{ 'phone for @name'|t({'@name': card.name}) }}</span></a>{% else %}{{ card.phone }}{% endif %}</li>
+      {% endif %}
+    </ul>
+  {% endif %}
+{% endmacro %}
 {% macro compact(card, heading_tag) %}
+  {% import _self as self %}
   <article class="meck-cc__card meck-cc__card--compact{{ card.photo ? ' meck-cc__card--photo' }}{{ card.link ? ' meck-cc__card--linked' }}">
     {% if card.photo %}
       <div class="meck-cc__photo">
@@ -40,13 +57,12 @@
           {{ card.name }}
         {%- endif -%}
       </{{ heading_tag }}>
-      {% if card.text %}
-        <p class="meck-cc__text">{{ card.text }}</p>
-      {% endif %}
+      {{ self.contact(card) }}
     </div>
   </article>
 {% endmacro %}
 {% macro card(card, heading_tag, button_text, icons, chair) %}
+  {% import _self as self %}
   <article class="meck-cc__card{{ chair ? ' meck-cc__card--chair' }}{{ card.photo ? ' meck-cc__card--photo' }}{{ card.link ? ' meck-cc__card--linked' }} meck-cc__card--{{ card.party ? card.party.key : 'none' }}" style="--mcc-party: {{ card.party ? card.party.color : 'var(--meck-button-navy-bg, #001e62)' }}">
     {% if card.photo %}
       <div class="meck-cc__photo">
@@ -78,9 +94,7 @@
           {% endif %}
         </ul>
       {% endif %}
-      {% if card.text %}
-        <p class="meck-cc__text">{{ card.text }}</p>
-      {% endif %}
+      {{ self.contact(card) }}
       {% if card.link %}
         <a class="meck-cc__button meck-button meck-button--solid meck-button--{{ card.tone }}" href="{{ card.link.href }}"{% if card.link.target %} target="{{ card.link.target }}"{% endif %}{% if card.link.rel %} rel="{{ card.link.rel }}"{% endif %}>
           <span>{{ button_text }}<span class="visually-hidden">, {{ card.name }}{% if card.link.suffix %} {{ card.link.suffix }}{% endif %}</span></span>

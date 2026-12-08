@@ -6,6 +6,18 @@
 
 
 
+
+## 1.5.0 – Dec. 7, 2026
+
+- "Short text" is replaced by two optional fields on each card: Email (checked as an address,
+  shown as a mailto: link) and Phone (a 10-digit number, shown as typed, a tel: link with digits
+  only). Each shows on its own line under the district with a visible label; screen readers also
+  hear "email for NAME" / "phone for NAME". Links are 24px tall, focusable above the card's link
+  area, and wrap at narrow widths. A card with neither shows nothing extra.
+- Post-update `email_phone` moves "Email: ..." and "Phone: ..." from each card's Short text into
+  the new fields (pages' default and draft revisions, and default layouts; nodes 530 and 533
+  skipped) and lists any other Short text it could not keep.
+
 ## 1.4.3 – Dec. 7, 2026
 
 - Emails and phone numbers in the card text are links (mailto:, tel:), with the commissioner's name for screen readers. The links sit above the whole-card link area and have a visible focus ring.
