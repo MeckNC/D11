@@ -26,7 +26,7 @@
 #}
 {% set form_id = id ~ '-form' %}
 <div{{ create_attribute({'id': id, 'class': ['mlf', 'mlf--' ~ layout, 'mlf--tone-' ~ tone, view ? 'mlf--view-' ~ view]}) }} data-mlf>
-  <form class="mlf__form" id="{{ form_id }}" method="get" action="{{ action }}" role="search" aria-label="{{ 'Filter the list of @things'|t({'@things': nouns[1]}) }}">
+  <form class="mlf__form" id="{{ form_id }}" method="get" action="{{ action }}"{% if counts_url %} data-mlf-counts="{{ counts_url }}" data-mlf-nouns="{{ nouns|join('|') }}"{% endif %} role="search" aria-label="{{ 'Filter the list of @things'|t({'@things': nouns[1]}) }}">
     {# The view rides along with Apply and Sort; the view buttons below come
        later in the form, so the one pressed wins. #}
     {% if view %}<input type="hidden" name="view" value="list"{{ view != 'list' ? ' disabled' }} data-mlf-view-input>{% endif %}
@@ -63,7 +63,7 @@
                     {% set option_id = id ~ '-' ~ group.key ~ '-' ~ loop.index %}
                     <li class="mlf__option{{ loop.index > show_more and not option.selected ? ' mlf__option--more' }}">
                       <input class="mlf__checkbox" type="checkbox" id="{{ option_id }}" name="f[{{ group.key }}][]" value="{{ option.key }}"{{ option.selected ? ' checked' }}>
-                      <label class="mlf__option-label" for="{{ option_id }}">{% if group.icons and option.icon %}<span class="mlf__option-icon">{{ option.icon }}</span>{% endif %}{{ option.label }} <span class="mlf__option-count">({{ option.count }})</span></label>
+                      <label class="mlf__option-label" for="{{ option_id }}">{% if group.icons and option.icon %}<span class="mlf__option-icon">{{ option.icon }}</span>{% endif %}{{ option.label }} <span class="mlf__option-count" data-mlf-count>({{ option.count }})</span></label>
                     </li>
                   {% endfor %}
                 </ul>
@@ -74,6 +74,8 @@
             </details>
           {% endfor %}
 
+          {# 1.5.0: how many match the ticked filters, before Apply. #}
+          <p class="mlf__preview" role="status" aria-live="polite" data-mlf-preview></p>
           <div class="mlf__actions">
             {# Clear All: a link back to the unfiltered list once filters are
                applied; before that, a gray disabled button that turns on

@@ -19,3 +19,14 @@ meck_listing_filter.suggestions:
     source: '[a-z][a-z0-9_]{0,63}'
     # Open on purpose: the same titles and labels the listing page shows.
     _access: 'TRUE'
+# 1.5.0: the option counts for ticked filters, before Apply (from the saved
+# copy, like the suggestions; never queries SearchStax).
+meck_listing_filter.counts:
+  path: '/meck-listing-filter/counts/{source}'
+  defaults:
+    _controller: '\Drupal\meck_listing_filter\Controller\SuggestionsController::counts'
+  methods: [GET]
+  requirements:
+    source: '[a-z][a-z0-9_]{0,63}'
+    # Open on purpose: the same counts the listing page shows.
+    _access: 'TRUE'

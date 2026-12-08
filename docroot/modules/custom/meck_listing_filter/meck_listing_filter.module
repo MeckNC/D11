@@ -109,6 +109,7 @@ function meck_listing_filter_theme(): array {
         'tone' => 'navy',
         'icons' => FALSE,
         'suggest_url' => '',
+        'counts_url' => '',
         'nouns' => ['item', 'items'],
         'site_search_url' => '',
       ],

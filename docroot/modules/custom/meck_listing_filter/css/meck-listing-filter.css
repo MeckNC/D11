@@ -218,6 +218,20 @@
   cursor: pointer;
 }
 
+/* 1.5.0: options no item would match with the boxes ticked so far, and the
+   "N match" line above Clear All and Apply. */
+.mlf__option--none .mlf__option-label {
+  color: #5d594d;
+}
+.mlf__preview {
+  margin: 1rem 0 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.mlf__preview:empty {
+  display: none;
+}
+
 .mlf__actions {
   display: flex;
   flex-wrap: wrap;

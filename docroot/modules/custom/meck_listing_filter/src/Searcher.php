@@ -24,6 +24,9 @@ final class Searcher {
     'relevance' => 'Relevance',
     'az' => 'Title (A to Z)',
     'za' => 'Title (Z to A)',
+    // 1.5.0: Google Analytics page views (PopularItems::rank()); items not
+    // ranked follow, A to Z. Offered only when the listing has a ranking.
+    'popular' => 'Most visited',
   ];
 
   /**
@@ -44,7 +47,7 @@ final class Searcher {
    * @return array{items: array[], total: int, page: int, pages: int, from: int, to: int, sort: string, facets: array}
    *   The page of items and the facet groups with their options and counts.
    */
-  public static function run(array $items, array $facets, Query $query, int $per_page = 10, array $synonyms = []): array {
+  public static function run(array $items, array $facets, Query $query, int $per_page = 10, array $synonyms = [], array $rank = []): array {
     $per_page = max(1, $per_page);
     $terms = static::terms($query->keys, $synonyms);
 
@@ -127,11 +130,15 @@ final class Searcher {
       $sort = $terms ? 'relevance' : 'az';
     }
     $keys = array_keys($hits);
-    usort($keys, static function (int|string $a, int|string $b) use ($items, $hits, $sort): int {
+    $place = static function (array $item) use ($rank): int {
+      return $rank[PopularItems::key((string) ($item['url'] ?? ''))] ?? PHP_INT_MAX;
+    };
+    usort($keys, static function (int|string $a, int|string $b) use ($items, $hits, $sort, $place): int {
       $ta = (string) ($items[$a]['title'] ?? '');
       $tb = (string) ($items[$b]['title'] ?? '');
       return match ($sort) {
         'relevance' => ($hits[$b] <=> $hits[$a]) ?: strnatcasecmp($ta, $tb),
+        'popular' => ($place($items[$a]) <=> $place($items[$b])) ?: strnatcasecmp($ta, $tb),
         'za' => strnatcasecmp($tb, $ta),
         default => strnatcasecmp($ta, $tb),
       };
