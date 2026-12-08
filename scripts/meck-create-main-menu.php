@@ -59,7 +59,7 @@ $menu = [
       ['Board of County Commissioners', 'https://bocc.mecknc.gov/'],
       ['County Budget', 'https://budget.mecknc.gov/'],
       ['County Departments', 'https://www.mecknc.gov/Departments'],
-      ['Community Relations', 'https://pi.mecknc.gov/community-engagement'],
+      ['Community Relations', 'https://mgr.mecknc.gov/'],
     ],
     'How do I?' => [
       ['Do Business with the County', 'https://fin.mecknc.gov/procurement'],
