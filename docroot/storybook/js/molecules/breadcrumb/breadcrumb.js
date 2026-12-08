@@ -1,1 +1,0 @@
-Drupal.behaviors.meckBreadcrumb={attach:function(){if(window.matchMedia("(max-width: 1024px)").matches){const e=document.querySelectorAll("ol.usa-breadcrumb__list > li");e?.forEach((a,c)=>{c===e.length-2?a.classList.add("meckco-breadcrumb__list-item-mobile-show"):a.style.display="none"})}}};

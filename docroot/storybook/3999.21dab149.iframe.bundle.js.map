@@ -1,1 +1,0 @@
-{"version":3,"file":"3999.63a0d8df.iframe.bundle.js","mappings":"AAEA","sources":["webpack://datum_meck/./components/atoms/forms/date-picker/date-picker.js"],"sourcesContent":["import datePicker from 'uswds/src/js/components/date-picker';\n\nDrupal.behaviors.meckDatePicker = {\n  attach() {\n    datePicker.on();\n  },\n};\n"],"names":[],"sourceRoot":""}

@@ -1,0 +1,49 @@
+name: Build Storybook
+
+# Builds the D11 Storybook (storybook/) into docroot/storybook and opens a
+# pull request with it. Run it after the stories or the fixtures change.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch to build
+        default: main
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        working-directory: storybook
+        run: npm install --no-audit --no-fund
+      - name: Build
+        working-directory: storybook
+        run: npm run build
+      - name: Pull request with the build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BRANCH="storybook-build-${GITHUB_RUN_ID}"
+          git config user.name "Mike Taylor"
+          git config user.email "Mike.Taylor@mecklenburgcountync.gov"
+          git checkout -b "$BRANCH"
+          git add docroot/storybook
+          if git diff --cached --quiet; then
+            echo "Storybook build unchanged."
+            exit 0
+          fi
+          git commit -q -m "Storybook: build from ${{ inputs.ref }}"
+          git push -q origin "$BRANCH"
+          gh api repos/${{ github.repository }}/pulls -f title="Storybook build" -f head="$BRANCH" -f base="${{ inputs.ref }}" -f body="Storybook built from ${{ inputs.ref }} (docroot/storybook)." --jq .html_url

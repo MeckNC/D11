@@ -1,0 +1,18 @@
+import { Meta } from '@storybook/blocks';
+
+<Meta title="Introduction" />
+
+# Mecklenburg County D11 components
+
+This Storybook shows the Meck design system as it is on the D11 sites:
+
+- **Foundations**: the Meck palette, gradients, typography and buttons, read from County's
+  Meck Colors, Meck Typography and Meck Buttons settings.
+- **Components**: the blocks editors place with Layout Builder. Each story is a real block from
+  a Stage page (up to three sites each), rendered by Drupal with its own CSS and JavaScript.
+- **Building blocks**: the theme's and modules' Single Directory Components, rendered with the
+  example values in their `component.yml`.
+
+The samples are a snapshot. To refresh them after a change, see `storybook/fixtures/README.md`
+in the D11 repository, then build: `cd storybook && npm install && npm run build`
+(the build is written to `docroot/storybook`).
