@@ -19,34 +19,24 @@ declare(strict_types=1);
  * left as they are.
  */
 function meck_commissioner_cards_post_update_email_phone(): string {
+  // 1.5.0's first version looked for the cards in the wrong place and moved
+  // nothing; email_phone_cards() below does the move.
+  return 'Superseded by meck_commissioner_cards_post_update_email_phone_cards().';
+}
+
+/**
+ * Moves "Email: ..." and "Phone: ..." from Short text to Email and Phone.
+ *
+ * 1.5.1: the cards are in the block's data.cards (1.5.0's update read the
+ * wrong key and moved nothing). See email_phone() for what is moved.
+ */
+function meck_commissioner_cards_post_update_email_phone_cards(): string {
   $etm = \Drupal::entityTypeManager();
   $moved = 0;
   $left = [];
   $pages = [];
   $migrate = static function (array &$configuration, string $where) use (&$moved, &$left): bool {
-    $changed = FALSE;
-    foreach ((array) ($configuration['cards'] ?? []) as $i => $card) {
-      if (!is_array($card) || !array_key_exists('text', $card)) {
-        continue;
-      }
-      [$email, $phone, $rest] = _meck_commissioner_cards_split_contact((string) $card['text']);
-      if ($email !== '' && trim((string) ($card['email'] ?? '')) === '') {
-        $card['email'] = $email;
-      }
-      if ($phone !== '' && trim((string) ($card['phone'] ?? '')) === '') {
-        $card['phone'] = $phone;
-      }
-      if ($rest !== '') {
-        $left[] = sprintf('%s, card %d (%s): "%s"', $where, $i + 1, trim((string) ($card['name'] ?? '')), $rest);
-      }
-      if ($email !== '' || $phone !== '') {
-        $moved++;
-      }
-      unset($card['text']);
-      $configuration['cards'][$i] = $card;
-      $changed = TRUE;
-    }
-    return $changed;
+    return _meck_commissioner_cards_migrate_configuration($configuration, $where, $moved, $left);
   };
 
   // Pages (Layout Builder overrides).
@@ -144,4 +134,48 @@ function _meck_commissioner_cards_split_contact(string $text): array {
     $rest = '';
   }
   return [$email, $phone, $rest];
+}
+
+/**
+ * Moves one block's cards from Short text to Email and Phone.
+ *
+ * @param array $configuration
+ *   The block configuration (cards in data.cards), changed in place.
+ * @param string $where
+ *   The page, for the list of text not kept.
+ * @param int $moved
+ *   Count of cards that got an email or phone.
+ * @param string[] $left
+ *   Text not kept, one line per card.
+ *
+ * @return bool
+ *   TRUE when a card had Short text.
+ */
+function _meck_commissioner_cards_migrate_configuration(array &$configuration, string $where, int &$moved, array &$left): bool {
+  $changed = FALSE;
+  // The block keeps its cards in configuration['data']['cards'].
+  foreach ((array) ($configuration['data']['cards'] ?? []) as $i => $card) {
+    // Only cards with Short text are changed: a page whose cards have none
+    // (the county homepage) is not saved again.
+    if (!is_array($card) || trim((string) ($card['text'] ?? '')) === '') {
+      continue;
+    }
+    [$email, $phone, $rest] = _meck_commissioner_cards_split_contact((string) $card['text']);
+    if ($email !== '' && trim((string) ($card['email'] ?? '')) === '') {
+      $card['email'] = $email;
+    }
+    if ($phone !== '' && trim((string) ($card['phone'] ?? '')) === '') {
+      $card['phone'] = $phone;
+    }
+    if ($rest !== '') {
+      $left[] = sprintf('%s, card %d (%s): "%s"', $where, $i + 1, trim((string) ($card['name'] ?? '')), $rest);
+    }
+    if ($email !== '' || $phone !== '') {
+      $moved++;
+    }
+    unset($card['text']);
+    $configuration['data']['cards'][$i] = $card;
+    $changed = TRUE;
+  }
+  return $changed;
 }
