@@ -470,3 +470,24 @@ function meck_search_update_10110(): string {
   }
   return $out ? implode(' ', $out) : 'Search filters already placed.';
 }
+
+/**
+ * Content type filter: no List item processor (1.8.6).
+ *
+ * The index's type field has no datasource, so that processor threw an
+ * exception and /search failed once the filter was placed (update 10110).
+ * meck_search_preprocess_facets_result_item() shows the type names instead.
+ */
+function meck_search_update_10111(): string {
+  $etm = \Drupal::entityTypeManager();
+  if (!$etm->hasDefinition('facets_facet') || !($facet = $etm->getStorage('facets_facet')->load('content_type'))) {
+    return 'No Content type facet.';
+  }
+  if (!isset($facet->getProcessorConfigs()['list_item'])) {
+    return 'Content type facet already without List item.';
+  }
+  $facet->removeProcessor('list_item');
+  $facet->save();
+  return 'Content type facet: List item processor removed.';
+}
+
