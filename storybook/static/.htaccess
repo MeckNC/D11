@@ -1,7 +1,0 @@
-# Storybook's index and entry pages change with every build; browsers must
-# check for a new copy (they kept the old Storybook's index for two weeks).
-<IfModule mod_headers.c>
-  <FilesMatch "^(index|iframe)\.html$|^(index|project)\.json$">
-    Header set Cache-Control "no-cache, must-revalidate"
-  </FilesMatch>
-</IfModule>
