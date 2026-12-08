@@ -48,6 +48,13 @@
   width: 100%;
   margin: 0 0 2rem;
 }
+/* 1.0.4: space above the tiles when the block follows another block in its
+   region (a Text block ends flush: its last paragraph has no bottom margin).
+   The margin is on the block wrapper, so it collapses with the margin of the
+   block before it instead of adding to it. */
+:not(:first-child):has(> .meck-quick-links) {
+  margin-top: 1.5rem;
+}
 .meck-quick-links *,
 .meck-quick-links *::before,
 .meck-quick-links *::after {
