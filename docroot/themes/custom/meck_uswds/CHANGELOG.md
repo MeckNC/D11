@@ -4,6 +4,17 @@
 
 
 
+## 1.0.109 – Dec. 8, 2026
+
+- A switch for the SearchStax search UI (the mecknc-search folders), off on every site unless
+  set: theme setting `meck_searchstax_ui` = `dev` (the Dev app copy), `prod` (the production app
+  copy) or empty (off). With it on, /search shows that UI in place of the Drupal results,
+  filters and "Search in" choices, the search boxes get its suggestions, and Search suggest's
+  combobox script is left out. Set it with
+  `drush cset meck_uswds.settings meck_searchstax_ui dev -y && drush cr`.
+- MeckNC search 1.2.0 in both folders: the "Search within" dropdown (current site or all of
+  MeckNC.gov) shows the site's name, and the Dev copy knows the Stage and Dev site addresses.
+
 ## 1.0.108 – Dec. 8, 2026
 
 - Phone menu: one department section (third-level links) open at a time. Opening one closes the
