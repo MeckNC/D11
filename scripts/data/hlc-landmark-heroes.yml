@@ -1,0 +1,1512 @@
+# Historic property pages on hl.mecknc.gov, read Dec. 8, 2026: the year shown
+# in each page's hero and its hero photo (the Acquia DAM external ID and file
+# name in mecknc.widen.net/content/<id>/web/<file>). Keyed by the page's
+# address on the Drupal 11 site. Read by scripts/meck-historic-title-to-hero.php.
+/historic-properties/addison-apartments:
+  year: 'ca. 1926'
+  image: huhxmecltk
+  file: 'Addison Apartments.jpg'
+/historic-properties/advent-christian-church:
+  year: 'ca. 1920'
+  image: r7tlkk2l22
+  file: 'Advent Christian Church.jpg'
+/historic-properties/airplane-bungalow:
+  year: 'ca. 1925'
+  image: ryyc5kxam7
+  file: 'Dilworth Airplane Bungalow.jpg'
+/historic-properties/albert-mccoy-farmhouse:
+  year: 'ca. 1886'
+  image: xggenpaumo
+  file: 'Albert McCoy Farm.jpg'
+/historic-properties/albert-wallace-log-house:
+  year: 'ca. 1860s'
+  image: cyxlgkoacw
+  file: 'Albert Wallace Log House.jpg'
+/historic-properties/alexander-house-charles:
+  year: 'ca. 1880'
+  image: rrvvqryiww
+  file: 'Charles Alexander House.jpg'
+/historic-properties/alexander-howell-house:
+  year: 'ca. 1929'
+  image: oepectolex
+  file: 'Alexander-Howell House.jpg'
+/historic-properties/alpha-cotton-mill:
+  year: 'ca. 1889'
+  image: oqvqkxoo6a
+  file: 'Alpha Cotton Mill.jpg'
+/historic-properties/armature-winding-company-complex:
+  year: 'ca. 1924'
+  image: 9qfjxwdkzq
+  file: 'mc-img-hlc-Armature-Winding-Company-Complex.png'
+/historic-properties/armour-adams-house:
+  year: 'ca. 1900'
+  image: 6b8pwpd1tv
+  file: 'Armour-Adams House.jpg'
+/historic-properties/armour-street-mill-house:
+  year: 'ca. 1912-13'
+  image: actmslcihr
+  file: 'Armour Street Mill House.jpg'
+/historic-properties/arthur-smith-studios:
+  year: 'ca. 1964'
+  image: wfywqg5uxc
+  file: 'Arthur Smith Studios.jpg'
+/historic-properties/ashford-house:
+  year: 'ca. 1903'
+  image: ga3bjukssm
+  file: 'Ashford House.png'
+/historic-properties/atherton-cotton-mills:
+  year: 'ca. 1893'
+  image: eqrkwfmiay
+  file: 'Atherton Cotton Mills.jpg'
+/historic-properties/atherton-mill-house:
+  year: 'ca. 1893'
+  image: 6j98hsfdco
+  file: 'Atherton Mill House.jpg'
+/historic-properties/bagley-mullen-house:
+  year: 'ca. 1895'
+  image: dnjigm68ae
+  file: 'Bagley-Mullen House.jpg'
+/historic-properties/bank-huntersville:
+  year: 'ca. late 1800s'
+  image: 4jjuxhuh0t
+  file: 'Bank of Huntersville.jpg'
+/historic-properties/battle-mcintyres-farm-monument:
+  year: 'ca. 1920s'
+  image: gw2levadks
+  file: 'Battle of McIntyre'
+/historic-properties/baxter-davidson-house:
+  year: 'ca. 1927'
+  image: eo7jyn4vzw
+  file: 'Baxter Davidson House.jpg'
+/historic-properties/beaver-dam:
+  year: 'ca. 1829'
+  image: ctuyktzc6y
+  file: 'Beaver Dam.jpg'
+/historic-properties/benjamin-dewitt-funderburk-house:
+  year: 'ca. 1904'
+  image: bhcjhftp1x
+  file: 'Benjamin DeWitt Funderburk House.jpg'
+/historic-properties/berryhill-house:
+  year: 'ca. 1884'
+  image: wb2f7ti4wn
+  file: 'Berryhill House.jpg'
+/historic-properties/bethesda-schoolhouse:
+  year: 'ca. 1898'
+  image: mjtdduwehk
+  file: 'Bethesda Schoolhouse.jpg'
+/historic-properties/biddle-memorial-hall:
+  year: 'ca. 1884'
+  image: op3h4i6yx8
+  file: 'Biddle Hall.png'
+/historic-properties/biddleville-cemetery:
+  year: 'ca. 1873'
+  image: vowxeziwwf
+  file: 'Biddleville Cemetery.jpg'
+/historic-properties/big-rock-rock-shelter:
+  year: 'ca. 5000 B.C.E.'
+  image: jeiuwttxnw
+  file: 'Big Rock Rock Shelter.jpg'
+/historic-properties/bishop-edwin-d-mouzon-house:
+  year: 'ca. 1927'
+  image: nav4c1jxxl
+  file: 'Bishop Edwin D Mouzon House.jpg'
+/historic-properties/bishop-kilgo-house:
+  year: 'ca. 1914'
+  image: nb8a3nlgwq
+  file: 'mc-img-hlc-Kilgo House.png'
+/historic-properties/blair-house:
+  year: 'ca. 1906'
+  image: zta5noz868
+  file: 'Blair House.jpg'
+/historic-properties/blakeney-house:
+  year: 'ca. 1905'
+  image: 1j2bupmlwz
+  file: 'Blakeney House.jpg'
+/historic-properties/blythe-homestead:
+  year: 'ca. 1898'
+  image: ohsq9332xf
+  file: 'Blythe Homestead.jpg'
+/historic-properties/blythe-house:
+  year: 'ca. 1911'
+  image: neod2wmafs
+  file: 'Blythe House.jpg'
+/historic-properties/bradford-farm:
+  year: 'ca. 1890'
+  image: 0usmcwe2ci
+  file: 'Bradford Farm.jpg'
+/historic-properties/bradford-store:
+  year: 'ca. 1911'
+  image: qxmfrcwpm3
+  file: 'Bradford Store.jpg'
+/historic-properties/brattain-house:
+  year: 'ca. 1883'
+  image: plvgroie1l
+  file: 'Brattain House.jpg'
+/historic-properties/brooklyn-mccrorey-branch-ymca:
+  year: 'ca. 1951'
+  image: sau8zy0bru
+  file: 'Brooklyn McCrorey Branch YMCA.jpg'
+/historic-properties/bryant-park:
+  year: 'ca. 1930s'
+  image: 7atzwjvblp
+  file: 'Bryant Park.jpg'
+/historic-properties/bryce-mclaughlin-house:
+  year: 'ca. 1911'
+  image: nmamnltgqc
+  file: 'Bryce McLaughlin House.jpg'
+/historic-properties/builders-building:
+  year: 'ca. 1927'
+  image: pf51yv8ezf
+  file: 'Builders Bldg.jpg'
+/historic-properties/butler-house:
+  year: 'ca. 1925'
+  image: qzesm6iowl
+  file: 'Butler House.jpg'
+/historic-properties/caldwell-bradford-school:
+  year: 'ca. 1889-1903'
+  image: xzpzmcfyon
+  file: 'Caldwell-Bradford School.jpg'
+/historic-properties/caldwell-station-school:
+  year: 'ca. 1880s'
+  image: trmgxsagkr
+  file: 'Caldwell Station School.jpg'
+/historic-properties/caldwell-station-school-cloned:
+  year: 'ca. 1920s'
+  image: xb4mzcragd
+  file: 'Cowan'
+/historic-properties/carnegie-library-building:
+  year: 'ca. 1912'
+  image: hsmfyl630j
+  file: 'Carnegie Library Building.jpg'
+/historic-properties/carolina-cadillac-company:
+  year: 'ca. 1926'
+  image: 93ypux9uxm
+  file: 'Carolina Cadillac Company.jpg'
+/historic-properties/carolina-theatre:
+  year: 'ca. 1927'
+  image: wmozgeuecv
+  file: 'Carolina Theater.png'
+/historic-properties/carolina-transfer-storage:
+  year: 'ca. 1927'
+  image: uaq797wdrn
+  file: 'Carolina Transfer '
+/historic-properties/carter-hall:
+  year: 'ca. 1895'
+  image: hnvu8ozcol
+  file: 'Carter Hall.png'
+/historic-properties/cashion-and-moore-family-cemetery:
+  year: 'ca. 1834'
+  image: ly9hkj8a1m
+  file: 'Cashion and Moore Family Cemetery.jpg'
+/historic-properties/cc-coddington-house:
+  year: 'ca. 1918'
+  image: ifkj5cpp0x
+  file: 'CC Coddington House.jpg'
+/historic-properties/cedar-grove:
+  year: 'ca. 1833'
+  image: yqby1dkyre
+  file: 'Cedar Grove.jpg'
+/historic-properties/cemeteries-1-2-sugaw-creek-presbyterian-church:
+  year: 'ca. 1750 & 1786'
+  image: 5o5rnuoamy
+  file: 'Sugaw Creek Cemeteries 1 '
+/historic-properties/chairman-blake-house:
+  year: 'ca. 1860'
+  image: iljuvjehyy
+  file: 'Chairman Blake House.jpg'
+/historic-properties/charles-barnhardt-house:
+  year: 'ca. 1938'
+  image: 2xqkwvde0m
+  file: 'mc-img-hlc-Barnhardt House.png'
+/historic-properties/charles-parker-house:
+  year: 'ca. 1904'
+  image: hdi9af3ei1
+  file: 'mc-img-hlc-Parker House.png'
+/historic-properties/charles-williams-house:
+  year: 'ca. 1963'
+  image: kbcml7nmml
+  file: 'Charles Williams House.jpg'
+/historic-properties/charlotte-city-hall:
+  year: 'ca. 1925'
+  image: f0fkb9gj7p
+  file: 'Charlotte City Hall.jpg'
+/historic-properties/charlotte-cotton-mill:
+  year: 'ca. 1880'
+  image: ytusobrwrk
+  file: 'Charlotte Cotton Mill.png'
+/historic-properties/charlotte-fire-station-2:
+  year: 'ca. 1909'
+  image: qb4denn3z9
+  file: 'Charlotte Fire Station #2.jpg'
+/historic-properties/charlotte-fire-station-4:
+  year: 'ca. 1926'
+  image: aqzc5nq2io
+  file: 'Charlotte Fire Station #4.jpg'
+/historic-properties/charlotte-fire-station-no-5:
+  year: 'ca. 1929'
+  image: gthtf1hhfb
+  file: 'Charlotte Fire Station #5.png'
+/historic-properties/charlotte-fire-station-no-6:
+  year: 'ca. 1929'
+  image: 3awonrcvg9
+  file: 'Charlotte Fire Station 6.jpg'
+/historic-properties/charlotte-fire-station-no-7:
+  year: 'ca. 1935'
+  image: fiqln6cvpf
+  file: 'Charlotte Fire Station No. 7.JPG'
+/historic-properties/charlotte-firefighting-apparatuses:
+  year: 'ca. 1861, 1902 and 1928'
+  image: fbk35ts2rh
+  file: 'Charlotte Firefighting Apparatuses.jpg'
+/historic-properties/charlotte-new-look-bus:
+  year: 'ca. 1972'
+  image: j2pqqtyzku
+  file: 'Charlotte New Look Bus.jpg'
+/historic-properties/charlotte-quartermaster-depotcharlotte-area-missle-plant:
+  year: 'ca. 1941'
+  image: tpqukqt4tt
+  file: 'Charlotte QM Depot_Missile Plant.jpg'
+/historic-properties/charlotte-streetcar-no-85:
+  year: 'ca. 1910s'
+  image: 7ao7bbhgk4
+  file: 'Charlotte Streetcar #85.jpg'
+/historic-properties/charlotte-water-works:
+  year: 'ca. 1924'
+  image: az2tscnlgr
+  file: 'Charlotte Water Works.png'
+/historic-properties/charlotte-womans-club:
+  year: 'ca. 1924'
+  image: wjoii4zygp
+  file: 'Charlotte Woman'
+/historic-properties/city-house:
+  year: 'ca. 1909'
+  image: rjo7fvjubl
+  file: 'City House.jpg'
+/historic-properties/coca-cola-bottling-plant:
+  year: 'ca. 1930'
+  image: yitc5k9pq7
+  file: 'Coca Cola Bottling Plant.jpg'
+/historic-properties/cohen-fumero-house:
+  year: 'ca. 1961'
+  image: 6vlupkdn0g
+  file: 'Cohen-Fumero House.jpg'
+/historic-properties/cooper-log-house:
+  year: 'ca. 1780s - 1790s'
+  image: zkdrlofyql
+  file: 'Cooper Log House.jpg'
+/historic-properties/cornelius-high-school-agriculture-building:
+  year: 'ca. 1938'
+  image: 25u5nbqarl
+  file: 'Cornelius HS Ag Bldg hero.jpg'
+/historic-properties/craig-house:
+  year: 'ca. 1929'
+  image: 7ksqefvyxs
+  file: 'Craig House.jpg'
+/historic-properties/crane-company-building:
+  year: 'ca. 1928'
+  image: omsv7rcib5
+  file: 'Crane Company Building.jpg'
+/historic-properties/croft-schoolhouse:
+  year: 'ca. 1890, 1910'
+  image: 1bnoiblhcb
+  file: 'Croft Schoolhouse.jpg'
+/historic-properties/crowell-berryhill-store:
+  year: 'ca. 1897'
+  image: h1nneefpyz
+  file: 'mc-img-hlc-Crowell-Berryhill-Store.png'
+/historic-properties/crutchfield-bomar-brem-house:
+  year: 'ca. 1903'
+  image: iixzb8nntq
+  file: 'Crutchfield-Bomar-Brem House.jpg'
+/historic-properties/davidson-baptist-chapel:
+  year: 'ca. 1960'
+  image: faut3uxhum
+  file: 'Davidson Baptist Chapel_photo.jpg'
+/historic-properties/davidson-colored-school-ada-jenkins-school:
+  year: 'ca. 1937'
+  image: v1zalb0mui
+  file: 'Ada Jenkins School.jpg'
+/historic-properties/davidson-cotton-mill:
+  year: 'ca. 1908'
+  image: 78xf0xuvn7
+  file: 'Davidson Cotton Mill.jpg'
+/historic-properties/davidson-school:
+  year: 'ca. 1937, 1948'
+  image: apuw9sbl2d
+  file: 'Davidson School.jpg'
+/historic-properties/davis-house-dr-george-e:
+  year: 'ca. 1890s'
+  image: pwm4vfb7kq
+  file: 'Davis, George House.png'
+/historic-properties/defiance-sock-mills:
+  year: 'ca. 1918'
+  image: ydfhwggwj1
+  file: 'Defiance Sock Mills.jpg'
+/historic-properties/delburg-cotton-mill-house:
+  year: 'ca. 1916'
+  image: ufauott663
+  file: 'Delburg Cotton Mill House.jpg'
+/historic-properties/derita-high-school-gym:
+  year: 'ca. 1937'
+  image: qrytg5t7ud
+  file: 'Derita High School Gym.jpg'
+/historic-properties/dilworth-methodist-church-south:
+  year: 'ca. 1915'
+  image: pzplgdexja
+  file: 'Dilworth Methodist.png'
+/historic-properties/dinkins-house-and-lodge:
+  year: 'ca. 1800'
+  image: fpt6xem8qn
+  file: 'Dinkins House '
+/historic-properties/dinkins-property-cemetery:
+  year: 'ca. 1795'
+  image: q9g46bkcvv
+  file: 'Dinkins Property Cemetery.jpg'
+/historic-properties/dr-walter-pharr-craven-house:
+  year: 'ca. 1888'
+  image: y9qltipykd
+  file: 'Dr Walter Pharr Craven House.jpg'
+/historic-properties/dr-whitley-office-building:
+  year: 'ca. 1909'
+  image: vkwvyufftt
+  file: 'Dr Whitley Office.jpg'
+/historic-properties/duke-mansion:
+  year: 'ca. 1915'
+  image: gemdpwpxlw
+  file: 'Duke Mansion.jpg'
+/historic-properties/e-b-gresham-house:
+  year: 'ca. 1925'
+  image: vhmfnzcnzr
+  file: 'E B Gresham House.jpg'
+/historic-properties/earle-sumner-draper-house:
+  year: 'ca. 1923'
+  image: tfrfbfysmv
+  file: 'Earle Sumner Draper House.jpg'
+/historic-properties/east-ave-tabernacle-arp-church:
+  year: 'ca. 1914'
+  image: fjomm4jxwu
+  file: 'East Ave Tabernacle ARP Church.jpg'
+/historic-properties/eastover-elementary-school:
+  year: 'ca. 1935'
+  image: xwt4uqshuk
+  file: 'Eastover Elementary School.jpg'
+/historic-properties/edgewood-farmhouse:
+  year: 'ca. 1853'
+  image: ap4t0njvdn
+  file: 'Edgewood Farmhouse.jpg'
+/historic-properties/edward-m-rozzell-house-land:
+  year: 'ca. 1881'
+  image: kq9yg6bm0k
+  file: 'Edward M Rozzell House '
+/historic-properties/electric-supply-and-equipment-company-building:
+  year: 'ca. 1926'
+  image: n0dvnnzdur
+  file: 'Electric Supply '
+/historic-properties/elizabeth-lawrence-house-garden:
+  year: 'ca. 1949'
+  image: yzbyccn8as
+  file: 'Elizabeth Lawrence House '
+/historic-properties/elm-row:
+  year: 'ca. 1837'
+  image: jipshmk4d8
+  file: 'Elm Row.jpg'
+/historic-properties/elmwood-and-pinewood-cemetery:
+  year: 'ca. 1853'
+  image: gdr24pyoz3
+  file: 'Pinewood elmwood cemetery.jpg'
+/historic-properties/ervin-building:
+  year: 'ca. 1964'
+  image: wbo53ir1dr
+  file: 'Ervin Building.jpg'
+/historic-properties/eugene-hodges-house-farm:
+  year: 'ca. 1908'
+  image: jzvqdeq5iw
+  file: 'Eugene Hodges House '
+/historic-properties/eumenean-hall:
+  year: 'ca. 1849'
+  image: hkqfx19ozs
+  file: 'Eumenean Hall.jpg'
+/historic-properties/excelsior-club:
+  year: 'ca. 1910s'
+  image: ejmuneif8m
+  file: 'Excelsior Club.png'
+/historic-properties/faires-farm-silos:
+  year: 'ca. 1951, 1951-1978'
+  image: xlrqu1awnb
+  file: 'silos front elevation 1.jpg'
+/historic-properties/falls-store:
+  year: 'ca. 1941'
+  image: 058tdgkvfb
+  file: 'Falls Store.jpg'
+/historic-properties/fidler-house:
+  year: 'ca. 1919'
+  image: dontockvdv
+  file: 'Fidler House hero.jpg'
+/historic-properties/first-associate-reformed-presbyterian-church:
+  year: 'ca. 1927'
+  image: qrausjuyft
+  file: 'First ARP.png'
+/historic-properties/first-baptist-church:
+  year: 'ca. 1909'
+  image: qax5uwzum2
+  file: 'First Baptist.png'
+/historic-properties/first-national-bank:
+  year: 'ca. 1927'
+  image: yp5e047iqt
+  file: 'First National Bank.png'
+/historic-properties/first-united-presbyterian-church:
+  year: 'ca. 1890s'
+  image: 36uc8iqxky
+  file: 'mc-img-hlc-First-United-Presbyterian-Church.png'
+/historic-properties/flow-lee-house:
+  year: 'ca. 1890'
+  image: jcwbw1wyrd
+  file: '20260730_105319.jpg'
+/historic-properties/foard-house:
+  year: 'ca. 1968'
+  image: 3x91vq8n0w
+  file: 'Foard-House.png'
+/historic-properties/forbis-venn-house:
+  year: 'ca. 1878'
+  image: irb0udvyyc
+  file: 'Forbis-Venn House.jpg'
+/historic-properties/ford-motor-company-assembly-plant:
+  year: 'ca. 1945'
+  image: bu3ou9hmmb
+  file: 'Ford Motor Co Assembly Plant.jpg'
+/historic-properties/former-charlotte-fire-station-10:
+  year: 'ca. 1957'
+  image: wljvtx4zlj
+  file: 'Former Charlotte Fire Station #10.jpg'
+/historic-properties/franks-house:
+  year: 'ca. 1917'
+  image: vfdw8nrqp8
+  file: 'Franks House.png'
+/historic-properties/frederick-apartments:
+  year: 'ca. 1927'
+  image: 0qbsqiwokp
+  file: 'Frederick Apts.jpg'
+/historic-properties/funderburk-brothers-buildings:
+  year: 'ca. 1901'
+  image: v64gvinjgv
+  file: 'Funderburk Bros Buildings.jpg'
+/historic-properties/funderburk-plaxco-house:
+  year: 'ca. 1880'
+  image: 34cjfzfgkc
+  file: 'Funderburk-Plaxco House.jpg'
+/historic-properties/g-g-galloway-house:
+  year: 'ca. 1915'
+  image: e4jqf4tii0
+  file: 'GG Galloway House.jpg'
+/historic-properties/garinger-high-school:
+  year: 'ca. 1959'
+  image: ssoxlaq6rl
+  file: 'Garinger High School.jpg'
+/historic-properties/gateway-and-century-buildings:
+  year: 'ca. 1925 & 1926'
+  image: jwd85gxio2
+  file: 'Gateway '
+/historic-properties/gautier-gilchrist-house:
+  year: 'ca. 1897'
+  image: 5pe13qoxll
+  file: 'Gautier-Gilchrist House.jpg'
+/historic-properties/general-davidson-monument:
+  year: 'ca. 1920s'
+  image: gwowa2sayc
+  file: 'General Davidson Monument.jpg'
+/historic-properties/george-stephens-house:
+  year: 'ca. 1916'
+  image: gy8o3vwpx8
+  file: 'George Stephens House.jpg'
+/historic-properties/gluyas-house:
+  year: 'ca. 1865'
+  image: jb35oefylb
+  file: 'Gluyas House.jpg'
+/historic-properties/goff-house:
+  year: 'ca. 1915'
+  image: nyohtuta2k
+  file: 'Goff House.jpg'
+/historic-properties/good-samaritan-hospital-chapel:
+  year: 'ca. early 1900s'
+  image: vrdcnk9afv
+  file: 'Good Samaritan Hospital Chapel.jpg'
+/historic-properties/grace-ame-zion-church:
+  year: 'ca. 1902'
+  image: f6fzuqyjoo
+  file: 'Grace AME Zion Church.jpg'
+/historic-properties/grand-theater:
+  year: 'ca. 1937'
+  image: jllvqh2q6f
+  file: 'Grand Theater.jpg'
+/historic-properties/greene-house-dr-robert-h:
+  year: 'ca. 1936'
+  image: dagow7nb2n
+  file: 'Dr Robert Greene House.jpg'
+/historic-properties/grier-furr-house:
+  year: 'ca. 1877-1888'
+  image: siwt419a0b
+  file: 'Grier-Furr House.jpg'
+/historic-properties/grier-rea-house:
+  year: 'ca. 1815'
+  image: r4hk2vtcpw
+  file: 'Grier-Rea House.jpg'
+/historic-properties/grinnell-general-fire-extinguisher-co:
+  year: 'ca. 1929'
+  image: qjtrldlkcs
+  file: 'Grinnell General Fire Extinguisher Co.jpg'
+/historic-properties/h-m-wade-house:
+  year: 'ca. 1930'
+  image: d42mmdejzn
+  file: 'H M Wade House.jpg'
+/historic-properties/hamilton-jones-house:
+  year: 'ca. 1931'
+  image: urddmtadci
+  file: 'Hamilton Jones House.jpg'
+/historic-properties/hands-pharmacy:
+  year: 'ca. 1912'
+  image: mjybvzfws6
+  file: 'Hand'
+/historic-properties/harrill-porter-house:
+  year: 'ca. 1894'
+  image: dzaaezgoeg
+  file: 'Harrill-Porter House.jpg'
+/historic-properties/hawkins-house-dr-reginald-armistice:
+  year: 'ca. 1954'
+  image: vaonu4plkz
+  file: 'Hawkins, Reginald House.png'
+/historic-properties/hayes-byrum-store-house:
+  year: 'ca. 1890 & 1900'
+  image: 4aijg6nxqi
+  file: 'Hayes-Byrum Store '
+/historic-properties/heath-reid-general-store:
+  year: 'ca. 1888'
+  image: uslkmjsw5l
+  file: 'Heath '
+/historic-properties/helms-bell-house:
+  year: 'ca. 1899'
+  image: c69aoyrtub
+  file: 'Helms-Bell House.jpg'
+/historic-properties/helper-hotel:
+  year: 'ca. 1848'
+  image: g5994ygxxp
+  file: 'Helper Hotel.jpg'
+/historic-properties/helper-walley-house:
+  year: 'ca. 1896'
+  image: v23mb2n7lw
+  file: 'Helper-Walley House.jpg'
+/historic-properties/henderson-king-house:
+  year: 'ca. 1903'
+  image: 3gm57mdvvz
+  file: 'Henderson-King House.jpg'
+/historic-properties/hennigan-place:
+  year: 'ca. 1845'
+  image: pszehefkys
+  file: 'Hennigan Place.jpg'
+/historic-properties/henry-m-mcaden-house:
+  year: 'ca. 1918'
+  image: vwihgrbu7x
+  file: 'Henry McAden House.jpg'
+/historic-properties/hermitage-court-gateways:
+  year: 'ca. 1912'
+  image: 1uk52vzrvg
+  file: 'Hermitage Court Gateways.jpg'
+/historic-properties/hezekiah-alexander-house:
+  year: 'ca. 1774'
+  image: glm1imcrhq
+  file: 'Hezekiah Alexander House.jpg'
+/historic-properties/highland-park-mill-1:
+  year: 'ca. 1892'
+  image: tbd4jfavpw
+  file: 'Highland Park Mill 1.jpg'
+/historic-properties/highland-park-mill-3:
+  year: 'ca. 1904'
+  image: oh07zveixz
+  file: 'Highland Park Mill 3.jpg'
+/historic-properties/holly-bend-house:
+  year: 'ca. 1800'
+  image: uflwks6xr8
+  file: 'Holly Bend.jpg'
+/historic-properties/holt-henderson-copeland-house:
+  year: 'ca. 1850s'
+  image: hytlxbaz60
+  file: 'Holt-Henderson-Copeland House.jpg'
+/historic-properties/home-federal-savings-and-loan-building:
+  year: 'ca. 1967'
+  image: ypbrabsbsl
+  file: 'mc-img-hlc-Home-Federal-Savings-and-Loan.png'
+/historic-properties/hooks-mclaughlin-house:
+  year: 'ca. 1890'
+  image: 3mdebkwzqk
+  file: 'Hooks-McLaughlin House.jpg'
+/historic-properties/hopewell-presbyterian-church:
+  year: 'ca. 1833'
+  image: fdsdjhb3mx
+  file: 'Hopewell Presbyterian Church.jpg'
+/historic-properties/hoskins-mill:
+  year: 'ca. 1904'
+  image: lpdeedfrpx
+  file: 'Hoskins Mill.jpg'
+/historic-properties/hovis-funeral-home-building:
+  year: 'ca. 1923'
+  image: mlhfg8egs4
+  file: 'mc-img-hlc-Hovis-Funeral-Home.png'
+/historic-properties/hovis-spratt-house:
+  year: 'ca. 1860s'
+  image: vf6hdh4oht
+  file: 'Hovis-Spratt House.jpg'
+/historic-properties/hoyle-house:
+  year: 'ca. 1918'
+  image: obftzsunqr
+  file: 'Hoyle House.jpg'
+/historic-properties/hugh-torrance-house-and-store:
+  year: 'ca. lates 1770s'
+  image: iiqrj0xvoh
+  file: 'Hugh Torance House '
+/historic-properties/huntersville-agricultural-education-building:
+  year: 'ca. 1938'
+  image: fan3dfv3jd
+  file: 'Ag Building_Huntersville.jpg'
+/historic-properties/huntersville-school-2:
+  year: 'ca. 1925'
+  image: ssoyj5onxd
+  file: 'Huntersville Rosenwald School 2.jpg'
+/historic-properties/huntersville-town-jail:
+  year: 'ca. 1935'
+  image: h7iuugwt1s
+  file: 'Huntersville Town Jail.jpg'
+/historic-properties/independence-park:
+  year: 'ca. 1905'
+  image: r5m29cncqg
+  file: 'vg.jpg'
+/historic-properties/ingleside:
+  year: 'ca. 1866'
+  image: 61mekx1vjm
+  file: 'Ingleside.jpg'
+/historic-properties/isaac-newton-alexander-mill-ruin:
+  year: 'ca. 1858'
+  image: krxubrz4eq
+  file: 'Isaac Newton Alexander Mill Ruin.jpg'
+/historic-properties/jake-newell-house:
+  year: 'ca. 1912'
+  image: 6ry6pzj7up
+  file: 'mc-img-hlc-Newell House.png'
+/historic-properties/james-c-dowd-house:
+  year: 'ca. 1879'
+  image: ttblfwhot9
+  file: 'James C Dowd House.jpg'
+/historic-properties/james-elizabeth-purcell-house:
+  year: 'ca. 1956'
+  image: mev1qlixz1
+  file: 'Purcell House.jpg'
+/historic-properties/james-morrow-coffey-house:
+  year: 'ca. 1886'
+  image: 05v6aftlwq
+  file: 'Coffey House.jpg'
+/historic-properties/jcsu-stone-entry-gates:
+  year: 'ca. 1923'
+  image: zeaomochiz
+  file: 'JCSU Stone Entry Gates.jpg'
+/historic-properties/jefferson-first-union-tower:
+  year: 'ca. 1971'
+  image: ewghrfxemy
+  file: 'Jefferson-First Union Tower.jpeg'
+/historic-properties/jennie-alexander-duplex:
+  year: 'ca. 1922'
+  image: u8wvg18con
+  file: 'Jennie Alexander Duplex.jpg'
+/historic-properties/john-b-ross-and-company-mill:
+  year: 'ca. 1904 - 1950s'
+  image: ezcflfmlat
+  file: 'Ross and Company Mill.jpg'
+/historic-properties/john-baxter-alexander-house:
+  year: 'ca. 1913'
+  image: 6vamnxhxqo
+  file: 'John Baxter Alexander House.jpg'
+/historic-properties/john-c-wilson-house:
+  year: 'ca. 1886'
+  image: lfhjj8bwvt
+  file: 'John Wilson House.jpg'
+/historic-properties/john-douglas-house:
+  year: 'ca. 1867'
+  image: 31nu81prr6
+  file: 'John Douglas House.jpg'
+/historic-properties/john-hunter-house:
+  year: 'ca. 1869'
+  image: 0idglsiqn6
+  file: 'John Hunter House.jpg'
+/historic-properties/john-jamison-house:
+  year: 'ca. 1913'
+  image: gleeza3x5m
+  file: 'John Jamison House.jpg'
+/historic-properties/john-paul-alice-craft-lucas-house:
+  year: 'ca. 1913'
+  image: tpy2xoj69r
+  file: 'John and Alice Lucas House.jpg'
+/historic-properties/john-price-carr-house:
+  year: 'ca. 1904'
+  image: 8xpm7d2nqm
+  file: 'John Price Carr House.jpg'
+/historic-properties/john-w-sheppard-house:
+  year: 'ca. 1899'
+  image: lz41jh3nu2
+  file: 'John W Sheppard House.jpg'
+/historic-properties/johnson-sherrill-farmhouse:
+  year: 'ca. 1902'
+  image: 5epvj6hibl
+  file: 'Johnson-Sherrill Farmhouse.jpg'
+/historic-properties/johnston-building:
+  year: 'ca. 1924'
+  image: h4jxzhafaj
+  file: 'Johnston Building.png'
+/historic-properties/johnston-mill:
+  year: 'ca. 1916'
+  image: 8yggdz1wzq
+  file: 'Johnston Mill.jpg'
+/historic-properties/jones-garibaldi-house:
+  year: 'ca. 1894'
+  image: t63aii4t5y
+  file: 'Jones-Garibaldi House.jpg'
+/historic-properties/joseph-sykes-brothers-building:
+  year: 'ca. 1926'
+  image: g9dblehmxf
+  file: 'Joseph Sykes Brothers Building.jpg'
+/historic-properties/kelly-and-margaret-alexander-house:
+  year: 'ca. 1962'
+  image: aflprjw0fu
+  file: 'Kelly '
+/historic-properties/kimberlee-apartments:
+  year: 'ca. 1965'
+  image: 2zzezmvhyl
+  file: 'Kimberlee Apartments.jpg'
+/historic-properties/lambeth-gossett-house:
+  year: 'ca. 1916'
+  image: udwudpavd5
+  file: 'Lambeth-Gossett House.jpg'
+/historic-properties/lambeth-sullivan-house:
+  year: 'ca. 1927'
+  image: rhvfji0zn7
+  file: 'Lambeth-Sullivan House.jpg'
+/historic-properties/larkwood-chadbourn-hosiery-mill-plant:
+  year: 'ca. 1929'
+  image: eoit77sf3t
+  file: 'Larkwood-Chadbourn Hosiery.jpg'
+/historic-properties/latta-arcade:
+  year: 'ca. 1914'
+  image: btywvit1z9
+  file: 'Latta Arcade.png'
+/historic-properties/latta-place:
+  year: 'ca. 1800'
+  image: 9whbbkji40
+  file: 'mc-img-prk-facility-latta.png'
+/historic-properties/lawing-farmhouse:
+  year: 'ca. 1924'
+  image: 0165721v5m
+  file: 'Lawing Farmhouse.jpg'
+/historic-properties/leeper-wyatt-store-building:
+  year: 'ca. 1903'
+  image: 8nzvw2nbr3
+  file: 'Leeper and Wyatt Store.jpg'
+/historic-properties/liddell-mcninch-house:
+  year: 'ca. 1890s'
+  image: gskypj7o5c
+  file: 'mc-img-hlc-Liddell-McNinch-House.png'
+/historic-properties/little-house:
+  year: 'ca. 1915'
+  image: 9dil9y4oiy
+  file: 'Little House.jpg'
+/historic-properties/little-rock-ame-zion-church:
+  year: 'ca. 1911'
+  image: jeppn9hdan
+  file: 'Little Rock AME Zion Church.jpg'
+/historic-properties/long-creek-agricultural-building:
+  year: 'ca. 1938'
+  image: 0jw2dobhg4
+  file: 'Ag Building_Long Creek.jpg'
+/historic-properties/long-creek-mill-ruin:
+  year: 'ca. 1820'
+  image: 48y5o9pxit
+  file: 'Long Creek Mill Ruin.jpg'
+/historic-properties/louise-cotton-mill:
+  year: 'ca. 1897'
+  image: uosmior4e5
+  file: 'mc-img-hlc-Louise Cotton Mill.png'
+/historic-properties/lucian-h-walker-house:
+  year: 'ca. 1894'
+  image: xtohi2rmei
+  file: 'Lucian H. Walker House.jpg'
+/historic-properties/lyles-sims-house:
+  year: 'ca. 1869'
+  image: ucyidfsyne
+  file: 'Lyles-Sims House.jpg'
+/historic-properties/mabonsie:
+  year: 'ca. 1935'
+  image: ccdeyvputb
+  file: 'Mabonsie.jpg'
+/historic-properties/mallonee-jones-house:
+  year: 'ca. 1895'
+  image: fvd75iru2y
+  file: 'Mallonee-Jones House.jpg'
+/historic-properties/marsh-house:
+  year: 'ca. 1929'
+  image: 25hyk335pd
+  file: 'Marsh House.jpg'
+/historic-properties/martin-worth-henderson-house:
+  year: 'ca. 1898'
+  image: osybdkq56a
+  file: 'Martin-Worth-Henderson House.jpg'
+/historic-properties/massey-clark-house:
+  year: 'ca. 1879'
+  image: zgaxra8qvu
+  file: 'Massey-Clark House.jpg'
+/historic-properties/matthews-post-office:
+  year: 'ca. 1939'
+  image: xt9g77taum
+  file: 'Matthews Post Office.jpg'
+/historic-properties/matthews-school:
+  year: 'ca. 1907'
+  image: hsohd3blmt
+  file: 'Matthews School.jpg'
+/historic-properties/mayer-house:
+  year: 'ca. 1908'
+  image: tsoxvkfoom
+  file: 'Mayer House.jpg'
+/historic-properties/mayes-house:
+  year: 'ca. 1902'
+  image: t7iz0zsdqn
+  file: 'Mayes House.jpg'
+/historic-properties/mayfair-manor:
+  year: '1929'
+  image: 5xderuexpa
+  file: 'Mayfair Manor.png'
+/historic-properties/mcauley-house:
+  year: 'ca. 1881'
+  image: pfh9a2pomp
+  file: 'McAuley House.jpg'
+/historic-properties/mcauley-road-farmland:
+  year: 'ca. 1889'
+  image: sh1qbqhwlt
+  file: 'McAuley Road Farmland.jpg'
+/historic-properties/mccausland-building-thackers-restaurant:
+  year: 'ca. 1899'
+  image: nforsxhwgp
+  file: 'McCausland Bldg Thacker Rest.jpg'
+/historic-properties/mcclintock-presbyterian-church:
+  year: 'ca. 1891'
+  image: 8saipovxur
+  file: 'Cover photo.jpg'
+/historic-properties/mcclintock-rosenwald-school:
+  year: 'ca. 1922'
+  image: dt9z8ao7i1
+  file: 'McClintock Rosenwald School.jpg'
+/historic-properties/mccoys-barbershop-and-former-pineville-post-office:
+  year: 'ca. 1955'
+  image: fnxgbeu8py
+  file: 'McCoys Barber Shop.png'
+/historic-properties/mcdonalds-cafeteria:
+  year: 'ca. 1970'
+  image: kre0l7wtdp
+  file: 'mc-img-hlc-McDonalds-Cafeteria.png'
+/historic-properties/mcelroy-house:
+  year: 'ca. 1883'
+  image: 2dy8qkil9a
+  file: 'McElroy House.jpg'
+/historic-properties/mcewen-moore-farmhouse:
+  year: 'ca. 1887'
+  image: aulce5wjxd
+  file: 'McEwen-Moore Farmhouse.jpg'
+/historic-properties/mcintyres-farm-site:
+  year: 'ca. 1780'
+  image: hqbxhxwrgo
+  file: 'McIntyre'
+/historic-properties/mclaughlin-bost-house:
+  year: 'ca. 1891'
+  image: hk5puxni8j
+  file: 'McLaughlin-Bost House.jpg'
+/historic-properties/mcmanaway-house:
+  year: 'ca. 1874'
+  image: 4x3lyurdco
+  file: 'McManaway House.jpg'
+/historic-properties/mcninch-house:
+  year: 'ca. 1925'
+  image: 9y9liyvmi9
+  file: 'McNinch House.jpg'
+/historic-properties/mcquay-farmhouse:
+  year: 'ca. 1882'
+  image: w9rvqoucts
+  file: 'McQuay House.jpg'
+/historic-properties/mecklenburg-county-courthouse:
+  year: 'ca. 1928'
+  image: ihm7pwtrwc
+  file: 'Mecklenburg County Courthouse.jpg'
+/historic-properties/mecklenburg-investment-company:
+  year: 'ca. 1922'
+  image: 8pmtz1y7fj
+  file: 'Mecklenburg Investment Co.png'
+/historic-properties/mecklenburg-mill:
+  year: 'ca. 1905'
+  image: ajkma1y2j3
+  file: 'Mecklenburg Mill.jpg'
+/historic-properties/midwood-elementary-school:
+  year: 'ca. 1935'
+  image: byca3fs0tc
+  file: 'mc-img-hlc-Midwood-Elementary.png'
+/historic-properties/mint-museum-art:
+  year: 'ca. 1836'
+  image: ujperpndea
+  file: 'Mint Museum of Art.jpg'
+/historic-properties/moore-golden-house:
+  year: 'ca. 1910'
+  image: tgi1boewon
+  file: 'Moore-Golden House.jpg'
+/historic-properties/morgan-school:
+  year: 'ca. 1925'
+  image: tswuua0yl3
+  file: 'Morgan School.jpg'
+/historic-properties/morrocroft:
+  year: 'ca. 1927'
+  image: eer9vn7sak
+  file: 'Morrocroft.jpg'
+/historic-properties/mount-carmel-baptist-church:
+  year: 'ca. 1921'
+  image: ozrmbc7iv3
+  file: 'Mt Carmel Baptist.jpg'
+/historic-properties/mt-zion-lutheran-church:
+  year: 'ca. 1896'
+  image: buty93rheb
+  file: 'Mt Zion Lutheran Church.jpg'
+/historic-properties/mt-zion-parsonage:
+  year: 'ca. 1897'
+  image: lyspy2euwl
+  file: 'Mt Zion Parsonage.jpg'
+/historic-properties/myers-park-streetcar-waiting-stations:
+  year: 'ca. 1912'
+  image: 71j47jvjil
+  file: 'Myers Park Streetcar Waiting Stations.jpg'
+/historic-properties/myrtle-square-apartments:
+  year: 'ca. 1939'
+  image: scxmmv6qbp
+  file: 'Myrtle School Apartments.jpg'
+/historic-properties/n-s-alexander-house:
+  year: 'ca. 1903'
+  image: x6ipyacgn3
+  file: 'N S Alexander House.jpg'
+/historic-properties/nancy-reid-house:
+  year: 'ca. 1890'
+  image: uwg6uaatmm
+  file: 'Nancy Reid House.jpg'
+/historic-properties/neal-house-calvin:
+  year: 'ca. 1927'
+  image: 04nbvboykw
+  file: 'Calvin Neal House.jpg'
+/historic-properties/nebel-knitting-mill:
+  year: 'ca. 1927'
+  image: atsqr12liy
+  file: 'Nebel Knitting Mill.jpg'
+/historic-properties/nebel-knitting-mill-annex:
+  year: 'ca. 1946'
+  image: prhaqjmyyt
+  file: 'Nebel Knitting Mill Annex.jpg'
+/historic-properties/neel-house:
+  year: 'ca. 1810-1828'
+  image: vwzydhxbkk
+  file: 'Neel House.jpg'
+/historic-properties/neely-slave-cemetery:
+  year: 'ca. late 1700s'
+  image: 92xp4xagdb
+  file: 'Neely Slave Cemetery.jpg'
+/historic-properties/nevin-school:
+  year: 'ca. 1923, 1940'
+  image: 4lfqdvmnlr
+  file: 'Nevin School.jpg'
+/historic-properties/newcombe-mcelwee-house:
+  year: 'ca. 1935'
+  image: ppwzwpeat7
+  file: 'mc-img-hlc-Newcombe House.png'
+/historic-properties/newell-rosenwald-school:
+  year: 'ca. 1929'
+  image: h4s5irgp5b
+  file: 'Newell Rosenwald School.jpg'
+/historic-properties/north-carolina-medical-college-building:
+  year: 'ca. 1907'
+  image: zvrx5qvolx
+  file: 'mc-img-hlc-NC-Medical-College.png'
+/historic-properties/oak-lawn:
+  year: 'ca. 1821'
+  image: rkj7i754xe
+  file: 'Oak Lawn.jpg'
+/historic-properties/oak-row:
+  year: 'ca. 1837'
+  image: lnclkhixtb
+  file: 'Oak Row.jpg'
+/historic-properties/oakley-house:
+  year: 'ca. 1920'
+  image: fp91ymmefh
+  file: 'Oakley House.png'
+/historic-properties/oehler-house:
+  year: 'ca. 1852'
+  image: yhilkdfo5w
+  file: 'Oehler House.jpg'
+/historic-properties/osborne-house:
+  year: 'ca. 1890'
+  image: mf9xf18tzr
+  file: 'Osborne House.jpg'
+/historic-properties/oscar-j-thies-automobile-sales-and-service-building:
+  year: 'ca. 1921'
+  image: z9sbkd3ukz
+  file: 'mc-img-hlc-Thies-Building.png'
+/historic-properties/outen-pottery:
+  year: 'ca. 1952'
+  image: t5gmqawdk0
+  file: 'Outen Pottery.JPG'
+/historic-properties/overcarsh-house:
+  year: 'ca. 1879'
+  image: j8kjtvbnhg
+  file: 'Overcarsh House.jpg'
+/historic-properties/palmer-fire-school:
+  year: 'ca. 1940'
+  image: ydmhef83f4
+  file: 'Palmer Fire School.jpg'
+/historic-properties/park-avenue-neighborhood:
+  year: 'ca. 1890s'
+  image: idiglxmpy7
+  file: 'Park Ave Neighborhood.png'
+/historic-properties/parks-cramer-company-complex:
+  year: 'ca. 1919'
+  image: 5tlvn6tmnv
+  file: 'Parks-Cramer Company Complex.jpg'
+/historic-properties/parks-hutchison-school:
+  year: 'ca. 1926'
+  image: zzclkj1ruy
+  file: 'Parks Hutchinson School.jpg'
+/historic-properties/parkwood-avenue-arp-church:
+  year: 'ca. 1929'
+  image: l3gjtjpdvx
+  file: 'Parkwood Avenue ARP.JPG'
+/historic-properties/paul-wilkie-beatty-house:
+  year: 'ca. 1911'
+  image: 1u7aikxksd
+  file: 'Paul '
+/historic-properties/philanthropic-hall:
+  year: 'ca. 1850'
+  image: d3jybxmdfz
+  file: 'Philanthropic Hall.jpg'
+/historic-properties/philip-carey-building:
+  year: 'ca. 1908'
+  image: iw5skfgwso
+  file: 'mc-img-hlc-Philip-Carey-Building.png'
+/historic-properties/phillips-house-and-morris-barn:
+  year: 'ca. 1925'
+  image: oto4pisiux
+  file: 'Phillips House and Morris Barn.jpg'
+/historic-properties/pineville-commercial-block:
+  year: 'ca. 1910s'
+  image: gp8fqxbohy
+  file: 'Pineville Commercial Block.png'
+/historic-properties/poplar-apartments:
+  year: 'ca. 1930'
+  image: ofklbbjp44
+  file: 'Poplar Apartments.jpg'
+/historic-properties/potts-barber-shop:
+  year: 'ca. 1923'
+  image: tqmurydokt
+  file: 'Potts Barbershop hero.jpg'
+/historic-properties/praise-connor-and-harriet-lee-house:
+  year: 'ca. 1963'
+  image: c7mmku9t4u
+  file: 'Praise Connor '
+/historic-properties/providence-presbyterian-church:
+  year: 'ca. 1858'
+  image: lg24ronaio
+  file: 'Providence Presbyterian Church.jpg'
+/historic-properties/providence-womens-club-community-house:
+  year: 'ca. 1939'
+  image: rnh4upb88l
+  file: 'Providence Womens Club Community House.jpg'
+/historic-properties/randolph-scott-house:
+  year: 'ca. 1927'
+  image: w85lo73emk
+  file: 'Randolph Scott House.jpg'
+/historic-properties/ranson-house:
+  year: 'ca. 1913'
+  image: z8ew2z9gsa
+  file: 'Ranson House.jpg'
+/historic-properties/ratcliffe-florist-shop:
+  year: 'ca. 1929'
+  image: wriemvjuqz
+  file: 'mc-img-hlc-Ratcliffe-Florist.png'
+/historic-properties/ratcliffe-otterbourg-house:
+  year: 'ca. 1926'
+  image: pok5phmcod
+  file: 'Ratcliffe-Otterbourg House.jpg'
+/historic-properties/red-front-department-store:
+  year: 'ca. 1902'
+  image: rwmysfsx1p
+  file: 'mc-img-hlc-Red Front.png'
+/historic-properties/renfrow-commercial-properties:
+  year: 'ca. 1892, 1920, 1950'
+  image: uwdchk3mts
+  file: 'Renfrow Commercial Properties.jpg'
+/historic-properties/renfrow-hardware-store:
+  year: 'ca. 1900'
+  image: uwdchk3mts
+  file: 'Renfrow Commercial Properties.jpg'
+/historic-properties/renfrow-lemmond-house:
+  year: 'ca. 1924'
+  image: chv60kgk5d
+  file: 'Renfrow-Lemmond House.jpg'
+/historic-properties/restormel:
+  year: 'ca. 1929'
+  image: abfkjuwolo
+  file: 'Restormel.jpg'
+/historic-properties/reynolds-gourmajenko-house:
+  year: 'ca. 1928'
+  image: ucsvimveaf
+  file: 'Reynolds-Gourmajenko House.jpg'
+/historic-properties/richard-wearn-house:
+  year: 'ca. 1846'
+  image: tkgkk7d9cv
+  file: 'Richard Wearn House.jpg'
+/historic-properties/robert-elizabeth-lassiter-house:
+  year: 'ca. 1951'
+  image: gkvweybns2
+  file: 'Robert '
+/historic-properties/robert-walker-house:
+  year: 'ca. 1901'
+  image: ctnfuuthc5
+  file: 'Robert Walker House.jpg'
+/historic-properties/robinson-rock-house-ruin:
+  year: 'ca. 1780-1810'
+  image: uow5p3mn9i
+  file: 'Robinson Rock House Ruin.jpg'
+/historic-properties/rone-house:
+  year: 'ca. 1886'
+  image: v5znw9bf0c
+  file: 'Rone House.jpg'
+/historic-properties/roosevelt-wilson-house:
+  year: 'ca. 1890s'
+  image: zibuxozjdh
+  file: 'Roosevelt Wilson House.jpg'
+/historic-properties/rosedale:
+  year: 'ca. 1815'
+  image: hpvja0zqnc
+  file: 'Rosedale.jpg'
+/historic-properties/roseland-cemetery:
+  year: 'ca. 1865'
+  image: mqfprv33em
+  file: 'Roseland Cemetery.jpg'
+/historic-properties/rowland-clay-house:
+  year: 'ca. 1929'
+  image: jainfq7z8u
+  file: 'Rowland-Clay House.jpg'
+/historic-properties/rural-hill:
+  year: 'ca. 1788'
+  image: 8wjanaeejl
+  file: 'Rural Hill.jpg'
+/historic-properties/rural-hill-directional-marker:
+  year: 'ca. 1920s'
+  image: hvsf9joulw
+  file: 'Rural Hill Directional Marker.jpg'
+/historic-properties/saint-lloyd-presbyterian-church-cemetery:
+  year: 'ca. 1903'
+  image: 76ofgelpb5
+  file: 'Thomas Alexander House.jpg'
+/historic-properties/savona-mill:
+  year: 'ca. 1916'
+  image: 1r7uuwpqj5
+  file: 'Savona Mill.jpg'
+/historic-properties/scott-hoke-house:
+  year: 'ca. 1901'
+  image: ah9nxwdpy2
+  file: 'Scott-Hoke House.jpg'
+/historic-properties/seaboard-air-line-railroad-passenger-terminal:
+  year: 'ca. 1896'
+  image: 1xgiahhf90
+  file: 'Seaboard Air Line Railroad Passenger Terminal.jpg'
+/historic-properties/second-ward-high-school-gymnasium:
+  year: 'ca. 1948'
+  image: fkvmxh75cm
+  file: 'Second Ward HS Gym.jpg'
+/historic-properties/second-ward-high-school-gymnasium-cloned:
+  year: 'ca. 1820 & 1890'
+  image: oliocjmcte
+  file: 'Sloan-Davidson House.jpg'
+/historic-properties/settlers-cemetery:
+  year: 'ca. 1776'
+  image: irromjx37p
+  file: 'Settlers'
+/historic-properties/sherrill-robbins-house:
+  year: 'ca. 1903'
+  image: vqwds9ftfn
+  file: 'Sherrill-Robbins House.jpg'
+/historic-properties/shotgun-houses:
+  year: 'ca. 1896'
+  image: xgyvj8xubu
+  file: 'Shotgun Houses.png'
+/historic-properties/sidney-and-ethel-grier-house:
+  year: 'ca. 1916'
+  image: a1upnkl9my
+  file: 'Sidney '
+/historic-properties/siloam-schoolhouse:
+  year: 'ca. 1920s'
+  image: sbl66rkadx
+  file: 'Siloam Schoolhouse.jpg'
+/historic-properties/simmons-house:
+  year: 'ca. 1913'
+  image: i0ghg3xjsv
+  file: 'Simmons House.jpg'
+/historic-properties/sloan-porter-house:
+  year: 'ca. 1810 & 1890'
+  image: gab2mhwmki
+  file: 'Sloan-Porter House.jpg'
+/historic-properties/smithville-rosenwald-school:
+  year: 'ca. 1922'
+  image: xcydvywcre
+  file: 'Smithville Rosenwald hero.jpg'
+/historic-properties/southern-power-company-transformer-house:
+  year: 'ca. 1908'
+  image: qwx6gdhgow
+  file: 'Southern Power Company Transformer House.jpg'
+/historic-properties/st-lloyd-presbyterian-church-cemetery:
+  year: 'ca. 1868'
+  image: h859abvptz
+  file: 'St Lloyd Presbyterian Church Cemetery.jpg'
+/historic-properties/st-marks-episcopal-church:
+  year: 'ca. 1887'
+  image: ipsqynvd2l
+  file: 'St Marks Episcopal Church.jpg'
+/historic-properties/st-peters-hospital:
+  year: 'ca. 1876'
+  image: wulrc9rtts
+  file: 'St Peters Hospital.jpg'
+/historic-properties/stafford-holcombe-farm:
+  year: 'ca. early 1800s'
+  image: ydabvkrjso
+  file: 'Stafford-Holcombe Farm.jpg'
+/historic-properties/standard-oil-co-new-jersey-filling-station:
+  year: 'ca. 1920s'
+  image: ivuxqov35k
+  file: 'Standard Oil Co Filling Station.jpg'
+/historic-properties/star-st-matthews-lodge:
+  year: 'ca. 1920s'
+  image: dvj5djqe4q
+  file: 'Star of St Matthews Lodge.jpg'
+/historic-properties/steele-creek-presbyterian-church:
+  year: 'ca. 1889 and 1763'
+  image: 51mgd6j5pz
+  file: 'Steele Creek Presbyterian Church.jpg'
+/historic-properties/stratton-house:
+  year: 'ca. 1930'
+  image: ivb0qy35v0
+  file: 'Stratton House.jpg'
+/historic-properties/sugaw-creek-schoolhouse:
+  year: 'ca. 1837'
+  image: atr6mqtzuw
+  file: 'Sugaw Creek Schoolhouse.jpg'
+/historic-properties/sustare-house-barnum:
+  year: 'ca. 1919'
+  image: apxiqvo96g
+  file: 'Barnum A Sustare House.jpg'
+/historic-properties/sustare-house-barnum-and-sarah:
+  year: 'ca. 1899'
+  image: hc1ane21bt
+  file: 'Barnum and Sarah Sustare House.jpg'
+/historic-properties/sw-cs-davis-store:
+  year: 'ca. 1908'
+  image: krltfoiwi8
+  file: 'SW '
+/historic-properties/sw-davis-house-outbuildings:
+  year: 'ca. 1903'
+  image: fibhqecdek
+  file: 'SW Davis House '
+/historic-properties/textile-mill-supply-company:
+  year: 'ca. 1922'
+  image: df2zdnpszb
+  file: 'Textile Mill Supply Company.jpg'
+/historic-properties/thad-adams-house:
+  year: 'ca. 1908'
+  image: jn0whxlmbk
+  file: 'Thad Adams House.jpg'
+/historic-properties/thies-house:
+  year: 'ca. 1898'
+  image: re3qrturxu
+  file: 'Thies House.jpg'
+/historic-properties/thomas-sandifer-house:
+  year: 'ca. 1850s'
+  image: scbij5kouq
+  file: 'Thomas Sandifer House.jpg'
+/historic-properties/thompson-anderson-house:
+  year: 'ca. 1936'
+  image: r2ukdb69sz
+  file: 'Thompson-Anderson House.jpg'
+/historic-properties/thompson-orphanage-chapel:
+  year: 'ca. 1892'
+  image: 7pgbxvtvti
+  file: 'Thompson Orphanage Chapel.jpg'
+/historic-properties/thrift-depot:
+  year: 'ca. 1911'
+  image: z714i02tyf
+  file: 'Thrift Depot.jpg'
+/historic-properties/thrift-mill:
+  year: 'ca. 1912'
+  image: bzxuvwrdzp
+  file: 'Thrift Mill.jpg'
+/historic-properties/tom-and-mary-lu-daggy-house:
+  year: 'ca. 1957'
+  image: fxvbmplc06
+  file: 'Tom and Mary Lu Daggy House.jpg'
+/historic-properties/tompkins-machine-shop:
+  year: 'ca. 1905'
+  image: fqr6xh5lor
+  file: 'Tompkins Machine Shop.jpg'
+/historic-properties/torrance-mill:
+  year: 'ca. 1846'
+  image: kyypvict8s
+  file: 'Torrance Mill.jpg'
+/historic-properties/torrence-lytle-school:
+  year: 'ca. 1937'
+  image: mirc4ilb3a
+  file: 'Torrence-Lytle School.jpg'
+/historic-properties/trolley-walk:
+  year: 'ca. 1913'
+  image: mg5kqh2rhg
+  file: 'Trolley Walk.jpg'
+/historic-properties/unity-church-cabin-lingle-hut:
+  year: 'ca. 1932'
+  image: oukim0pbab
+  file: 'Unity Church Cabin_Lingle Hut.jpg'
+/historic-properties/vanlandingham-house:
+  year: 'ca. 1914'
+  image: 4tohgrzckn
+  file: 'mc-img-hlc-VanLandingham Estate.png'
+/historic-properties/victor-shaw-house:
+  year: 'ca. 1928'
+  image: fl5tivxxbw
+  file: 'mc-img-hlc-Victor Shaw House.jog'
+/historic-properties/victoria:
+  year: 'ca. 1895'
+  image: boyxgjyzym
+  file: 'mc-img-hlc-victoria.png'
+/historic-properties/villalonga-alexander-house:
+  year: 'ca. 1901'
+  image: ja8jhvrcj6
+  file: 'Villalonga-Alexander House.jpg'
+/historic-properties/violet-w-currie-house:
+  year: 'ca. 1890s'
+  image: 7tqbh06ivj
+  file: 'Currie_House.jpeg'
+/historic-properties/w-b-newell-house:
+  year: 'ca. 1888'
+  image: bglq5rlocy
+  file: 'W B Newell House.jpg'
+/historic-properties/w-d-beaty-house:
+  year: 'ca. 1880'
+  image: o1zswooula
+  file: 'W D Beaty House.jpg'
+/historic-properties/w-r-rogers-house:
+  year: 'ca. 1902'
+  image: 87dbgzuxt5
+  file: 'W R Rogers House.jpg'
+/historic-properties/w-t-alexander-house:
+  year: 'ca. 1799'
+  image: pl8s9sppym
+  file: 'W. T. Alexander House.jpg'
+/historic-properties/w-t-mccoy-house:
+  year: 'ca. 1910'
+  image: ngwohrqytb
+  file: 'W T McCoy House.jpg'
+/historic-properties/wadsworth-house:
+  year: 'ca. 1911'
+  image: 5kt3q0s1ii
+  file: 'Wadsworth House.jpg'
+/historic-properties/walter-brem-house:
+  year: 'ca. 1903'
+  image: mcl05gqiqh
+  file: 'Walter Brem House.jpg'
+/historic-properties/walter-l-alexander-house:
+  year: 'ca. 1915'
+  image: d5c88doon7
+  file: 'Walter Alexander House.jpg'
+/historic-properties/walters-barber-shop:
+  year: 'ca. 1920'
+  image: 9nl1x3d5kg
+  file: 'Walters Barber Shop.jpg'
+/historic-properties/washam-farm:
+  year: 'ca. 1900'
+  image: yhkykiz7gi
+  file: 'Washam Farm.jpg'
+/historic-properties/welch-mcintosh-house:
+  year: 'ca. 1907'
+  image: xklw9bknhi
+  file: 'Welch-McIntosh House.jpg'
+/historic-properties/white-oak:
+  year: 'ca. 1792'
+  image: nlfjy5fjhn
+  file: 'White Oak.jpg'
+/historic-properties/william-henry-belk-house:
+  year: 'ca. 1924'
+  image: 77pfizvzeh
+  file: 'William Henry Belk House.jpg'
+/historic-properties/william-lee-house:
+  year: 'ca. 1828'
+  image: iypj7yjz1c
+  file: 'William Lee House.jpg'
+/historic-properties/william-margaret-abernethy-house:
+  year: 'ca. 1914'
+  image: rxql6zgybe
+  file: 'William '
+/historic-properties/william-peeps-house:
+  year: 'ca. 1919'
+  image: urnp5jx92q
+  file: 'William Peeps House.jpg'
+/historic-properties/william-treloar-house:
+  year: 'ca. 1887'
+  image: qpbhdtzrx9
+  file: 'William Treloar House.jpg'
+/historic-properties/williams-meml-pres-church-wall-marker:
+  year: 'ca. 1931'
+  image: k8iozwy7xe
+  file: 'Williams Meml Pres Church Wall '
+/historic-properties/wilmore-elementary-school:
+  year: 'ca. 1925'
+  image: nzpseetmmc
+  file: 'Wilmore Elementary School.jpg'
+/historic-properties/wing-haven:
+  year: 'ca. 1927'
+  image: 9e4ioy2h0p
+  file: 'Wing Haven.jpg'
+/historic-properties/woodlawn-avenue-duplex:
+  year: 'ca. 1926-1929'
+  image: zykcex1qs8
+  file: 'Woodlawn Ave Duplex.jpg'
+/historic-properties/woodlawn-bungalow:
+  year: 'ca. 1910'
+  image: vr1p5qiut4
+  file: 'Woodlawn Bungalow.jpg'
+/historic-properties/wpa-douglas-airport-hanger:
+  year: 'ca. 1937'
+  image: mhgexhwnfu
+  file: 'WPA Douglas Airport Hanger.JPG'
+/historic-properties/wyche-dobson-mccoy-house:
+  year: 'ca. 1910'
+  image: sc7wfbsvb2
+  file: 'Wyche-Dobson-McCoy House.jpg'
+/historic-properties/yandell-hotel-and-grocery-store:
+  year: 'ca. 1925'
+  image: 2wkhysh1nx
+  file: 'Yandell Hotel.png'
+/historic-properties/young-morrison-house:
+  year: 'ca. 1890'
+  image: zy9z6hyr7l
+  file: 'Young-Morrison House.jpg'
+/historic-properties/younts-house-samuel:
+  year: 'ca. 1873'
+  image: 9rwlf5851b
+  file: 'Younts House.png'
+/historic-properties/ziem-house:
+  year: 'ca. 1910'
+  image: gofgpt0zwc
+  file: 'Ziem House.jpg'
+/historic-properties/ziglar-bowers-house:
+  year: 'ca. 1923'
+  image: wgxtbp6ami
+  file: 'Ziglar-Bowers House.jpg'
