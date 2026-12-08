@@ -175,6 +175,8 @@
       return;
     }
     const key = `${current.page}/${current.pages}`;
+    // The UI may reset its container's classes when it redraws.
+    container.classList.add('meck-searchstax-pager--on');
     if (nav.dataset.state === key && !nav.hidden) {
       return;
     }

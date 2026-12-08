@@ -4,6 +4,18 @@
 
 
 
+## 1.0.121 – Dec. 8, 2026
+
+- Search page pager (Mike, Dec. 8): the SearchStax UI's own "< Previous 1 - 10 of 13 Next >" still
+  showed above the new pager; its stylesheet loads later with the same specificity. The hiding
+  rule now uses the container's id (and :has() as a second hook), and the script re-adds its
+  class whenever the UI redraws.
+- Predictive search back on (Mike, Dec. 8): with the SearchStax UI on, the header and hero search
+  boxes use Search suggest again (the browser asks this site; the site asks SearchStax with the
+  keys in Meck keys). The UI copies' own suggestion scripts are no longer attached to every page:
+  they carry their tokens in the browser, and the Stage copy's token is refused by the Stage
+  suggester (401), which is why suggestions had stopped.
+
 ## 1.0.120 – Dec. 8, 2026
 
 - SearchStax search page pager (Mike, Dec. 8): looks and works like the Service Finder's: First,
