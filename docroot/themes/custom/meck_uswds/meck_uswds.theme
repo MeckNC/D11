@@ -47,8 +47,12 @@ function meck_uswds_preprocess_page(&$variables) {
   // 1.0.10: webform pages print the form or page title as the h1.
   _meck_uswds_preprocess_page_webform_title($variables);
 
-  // 1.0.84: the search box on the site search results page.
-  _meck_uswds_preprocess_page_search_form($variables);
+  // 1.0.109: the SearchStax search UI on /search, when switched on. It has
+  // its own search box, so Drupal's is not built.
+  if (!_meck_uswds_preprocess_page_searchstax_ui($variables)) {
+    // 1.0.84: the search box on the site search results page.
+    _meck_uswds_preprocess_page_search_form($variables);
+  }
 
   // 1.0.86: a breadcrumb on inner pages (#374).
   _meck_uswds_preprocess_page_breadcrumb($variables);
@@ -242,6 +246,48 @@ function _meck_uswds_breadcrumb_trail(): array {
   $build = ['#theme' => 'breadcrumb', '#links' => $links];
   $cache->applyTo($build);
   return $build;
+}
+
+/**
+ * Which SearchStax search UI copy is switched on for this site, if any.
+ *
+ * Theme setting meck_searchstax_ui (config only): 'dev' is the Dev app copy
+ * in mecknc-search-dev/, 'prod' the production app copy in mecknc-search/.
+ * Anything else, and every site by default, is off.
+ *
+ * @return string
+ *   The library name prefix ('mecknc-search-dev' or 'mecknc-search'), or ''.
+ */
+function _meck_uswds_searchstax_ui(): string {
+  return match ((string) _meck_uswds_setting('meck_searchstax_ui')) {
+    'dev' => 'mecknc-search-dev',
+    'prod' => 'mecknc-search',
+    default => '',
+  };
+}
+
+/**
+ * The SearchStax search UI on the site search page, when switched on.
+ *
+ * page--search.html.twig prints the UI's empty containers in place of the
+ * Drupal search form, filters and results; the script fills them in.
+ *
+ * @return bool
+ *   TRUE when the page is the search page and the UI is on.
+ */
+function _meck_uswds_preprocess_page_searchstax_ui(array &$variables): bool {
+  $variables['#cache']['contexts'][] = 'route';
+  $variables['#cache']['tags'][] = 'config:meck_uswds.settings';
+  $library = _meck_uswds_searchstax_ui();
+  if ($library === '' || !str_starts_with((string) \Drupal::routeMatch()->getRouteName(), 'view.search.')) {
+    return FALSE;
+  }
+  $variables['meck_searchstax_ui'] = [
+    'library' => 'meck_uswds/' . $library,
+    'site_name' => (string) \Drupal::config('system.site')->get('name'),
+  ];
+  $variables['#cache']['tags'][] = 'config:system.site';
+  return TRUE;
 }
 
 /**
@@ -2530,6 +2576,13 @@ function _meck_uswds_plain_text(string $value): string {
  * insets; page content is not affected.
  */
 function meck_uswds_page_attachments_alter(array &$attachments): void {
+  // 1.0.109: the SearchStax search UI's suggestions on every search box, when
+  // switched on (meck_uswds_js_alter() leaves out Search suggest's script).
+  $attachments['#cache']['tags'][] = 'config:meck_uswds.settings';
+  if (($searchstax_ui = _meck_uswds_searchstax_ui()) !== '') {
+    $attachments['#attached']['library'][] = 'meck_uswds/' . $searchstax_ui . '-suggest';
+  }
+
   foreach ($attachments['#attached']['html_head'] ?? [] as $i => $item) {
     if (($item[1] ?? '') === 'viewport' && isset($item[0]['#attributes']['content'])) {
       $content = (string) $item[0]['#attributes']['content'];
@@ -2540,6 +2593,24 @@ function meck_uswds_page_attachments_alter(array &$attachments): void {
   }
 }
 
+/**
+ * Implements hook_js_alter().
+ *
+ * 1.0.109: with the SearchStax search UI switched on, its own suggestions
+ * script handles the search boxes, so Search suggest's combobox script is
+ * left out and a box never gets two suggestion lists. The list of scripts is
+ * cached: rebuild caches (drush cr) after changing meck_searchstax_ui.
+ */
+function meck_uswds_js_alter(array &$javascript): void {
+  if (_meck_uswds_searchstax_ui() === '') {
+    return;
+  }
+  foreach (array_keys($javascript) as $path) {
+    if (str_ends_with((string) $path, 'meck_search_suggest/js/combobox.js')) {
+      unset($javascript[$path]);
+    }
+  }
+}
 
 /**
  * The county seal's link: the parent (County) site, and its cache metadata.

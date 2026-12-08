@@ -3,6 +3,33 @@
 {% block main_class %} meckco-search-main{% endblock %}
 
 {% block main_content %}
+  {% if meck_searchstax_ui %}
+    {# 1.0.109: the SearchStax search UI, switched on with the theme setting
+       meck_searchstax_ui. Its script fills these containers; the Drupal
+       search form, filters and results are not printed. #}
+    {{ attach_library(meck_searchstax_ui.library) }}
+    <div class="layout-content">
+      {{ page.content.pagetitle }}
+      <div class="searchstax-page-layout-container">
+        <div id="searchstax-input-container"></div>
+        <div id="searchstax-scope-container" data-site-name="{{ meck_searchstax_ui.site_name }}"></div>
+        <div class="search-details-container">
+          <div id="search-feedback-container"></div>
+          <div id="search-sorting-container"></div>
+        </div>
+        <div class="searchstax-page-layout-facet-result-container">
+          <div class="searchstax-page-layout-facet-container">
+            <div id="searchstax-facets-container"></div>
+          </div>
+          <div class="searchstax-page-layout-result-container">
+            <div id="searchstax-results-container"></div>
+            <div id="searchstax-related-searches-container"></div>
+            <div id="searchstax-pagination-container"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% else %}
   {{ attach_library('meck_uswds/search-results') }}
   <div class="layout-content">
     {{ page.content.pagetitle }}
@@ -24,4 +51,5 @@
     {{ page.content.mainpagecontent }}
     {{ page.content|without('pagetitle', 'exposedformsearchpage_2', 'contenttype', 'department', 'mainpagecontent') }}
   </div>
+  {% endif %}
 {% endblock %}

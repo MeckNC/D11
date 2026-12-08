@@ -211,3 +211,35 @@ layout-builder-dialog-forms:
   css:
     component:
       css/layout-builder-dialog-forms.css: {}
+
+# SearchStax search UI (1.0.109), attached only when the meck_searchstax_ui
+# theme setting is on: the /search page script and the search box suggestions,
+# for the production app (mecknc-search/) and the Dev app (mecknc-search-dev/).
+# Built files from the mecknc-search project; see mecknc-search/README.md.
+mecknc-search:
+  css:
+    theme:
+      mecknc-search/mecknc-search.css: {}
+  js:
+    mecknc-search/mecknc-search.js: { preprocess: false, minified: true }
+
+mecknc-search-suggest:
+  css:
+    theme:
+      mecknc-search/mecknc-search-suggest.css: {}
+  js:
+    mecknc-search/mecknc-search-suggest.js: { preprocess: false, minified: true }
+
+mecknc-search-dev:
+  css:
+    theme:
+      mecknc-search-dev/mecknc-search.css: {}
+  js:
+    mecknc-search-dev/mecknc-search.js: { preprocess: false, minified: true }
+
+mecknc-search-dev-suggest:
+  css:
+    theme:
+      mecknc-search-dev/mecknc-search-suggest.css: {}
+  js:
+    mecknc-search-dev/mecknc-search-suggest.js: { preprocess: false, minified: true }

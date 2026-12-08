@@ -104,6 +104,21 @@ and each site defaults to searching itself. www.mecknc.gov has no "current site"
 Remove the test block from the test page once the real page is live; otherwise it keeps
 loading its own copy of the files.
 
+## Turning it on in meck_uswds (the switch)
+
+The theme has a setting, off on every site unless set, that puts this search on a site's
+`/search` page and in its search boxes in place of Drupal's own:
+
+```
+drush cset meck_uswds.settings meck_searchstax_ui dev -y && drush cr    # the Dev app copy (mecknc-search-dev/)
+drush cset meck_uswds.settings meck_searchstax_ui prod -y && drush cr   # the production app copy (mecknc-search/)
+drush cset meck_uswds.settings meck_searchstax_ui '' -y && drush cr     # off: Drupal's search page again
+```
+
+With it on, `/search` shows this search (the Drupal results, filters and "Search in" choices are
+not printed), the header and hero search boxes get these suggestions, and Search suggest's own
+suggestions script is left out so a box never has two lists.
+
 ## Things worth knowing
 
 - **Search settings live in the SearchStax console, not here.** Filters (facets) and their

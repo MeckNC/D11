@@ -20,3 +20,7 @@ meck_social:
 meck_seal_palette: ''
 meck_seal_hex: ''
 meck_seal_color: '#ffffff'
+# SearchStax search UI (1.0.109), in place of Drupal's /search page and search
+# box suggestions: 'dev' (mecknc-search-dev/, the Dev app), 'prod'
+# (mecknc-search/, the production app) or '' (off). Config only.
+meck_searchstax_ui: ''
