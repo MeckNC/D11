@@ -97,5 +97,18 @@ if ($meck_host !== '' && $meck_host !== 'default') {
   if (meck_meo_site_key($meck_host) === 'hl') {
     $settings['meck_listing_filter_historic_local'] = TRUE;
   }
+  // Search index name (Dec. 8, 2026): each site's items are marked with its
+  // name (county, parks, hlc, health...; meck_search's SiteScope::own()).
+  // Search API Solr reads this setting before its saved state; when that
+  // state was empty it gave every saved page a new random name, which the
+  // searches then left out. The setting can't be lost.
+  if (preg_match('/\.(acquia-sites\.com|mecknc\.gov)$/', strtolower($meck_host))) {
+    $meck_index = meck_meo_site_key($meck_host);
+    $meck_index = ['www' => 'county', 'parkandrec' => 'parks', 'hl' => 'hlc'][$meck_index] ?? $meck_index;
+    if (preg_match('/^[a-z0-9]+$/', $meck_index)) {
+      $settings['search_api_solr.site_hash'] = $meck_index;
+    }
+    unset($meck_index);
+  }
 }
 unset($meck_env, $meck_host);
