@@ -2335,3 +2335,12 @@ a.meck-pager__link:focus-visible {
     min-width: 1rem;
   }
 }
+
+/* 1.0.120: on the SearchStax search page our pager (meck-searchstax-pager.js)
+   replaces the UI's Previous / Next once it has drawn. */
+.meck-searchstax-pager--on .searchstax-pagination-content {
+  display: none;
+}
+.meck-searchstax-pager[hidden] {
+  display: none;
+}

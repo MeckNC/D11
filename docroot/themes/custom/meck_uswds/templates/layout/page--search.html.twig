@@ -21,6 +21,8 @@
        meck_searchstax_ui. Its script fills these containers; the Drupal
        search form, filters and results are not printed. #}
     {{ attach_library(meck_searchstax_ui.library) }}
+    {# 1.0.120: the pager as on the Service Finder. #}
+    {{ attach_library('meck_uswds/searchstax-pager') }}
     <div class="layout-content">
       {% if not meck_search_band %}{{ page.content.pagetitle }}{% endif %}
       <div class="searchstax-page-layout-container">
