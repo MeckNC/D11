@@ -3,6 +3,15 @@
 
 
 
+
+## 1.8.3 – Dec. 8, 2026
+
+- "This site only" now limits the search: the default "every site" value was Views' skip value
+  ("all"), so the contextual filter never ran (nor the current-sites and term-page filters).
+  MeckSiteHash never treats "all" as the skip value; its query() decides the sites.
+- "Search in" is two Meck buttons (radio buttons, the chosen one solid) on their own row, not a
+  dropdown that ran off the screen on phones.
+
 ## 1.8.2 – Dec. 8, 2026
 
 - "Every site" in /search and the listings means the 48 sites on this platform (read from MEO's

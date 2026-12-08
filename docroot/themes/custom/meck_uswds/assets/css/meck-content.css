@@ -1893,18 +1893,68 @@ form[data-drupal-selector^="views-exposed-form-search-page"].usa-search .meckco-
   color: #333 !important;
 }
 
-/* 1.0.105 (Mike, Dec. 7, 2026): /search "Search in" (all county sites or
-   this site only) on its own row above the search box. */
-form[data-drupal-selector^="views-exposed-form-search-page"].usa-search > .meck-search-scope-wrap {
+/* 1.0.106 (Mike, Dec. 8, 2026): /search "Search in": two Meck buttons
+   (radio buttons) on their own full-width row above the search box; the
+   chosen one is solid. They wrap on phones, never off the screen. */
+.meck-search-scope-wrap {
   flex: 1 1 100%;
-  margin: 0 0 0.75rem;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
 }
-form[data-drupal-selector^="views-exposed-form-search-page"].usa-search .meck-search-scope {
-  display: block;
-  width: auto;
+.meck-search-scope-wrap legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-weight: 700;
+}
+.meck-search-scope-wrap .fieldset-wrapper,
+.meck-search-scope-wrap .form-radios,
+.meck-search-scope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.meck-search-scope-wrap .form-item,
+.meck-search-scope-wrap .usa-radio {
+  position: relative;
+  margin: 0;
+  background: transparent;
+}
+.meck-search-scope-wrap input[type="radio"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+.meck-search-scope-wrap .meck-search-scope__choice {
+  margin: 0;
+  padding-left: 1.25rem;
   max-width: 100%;
-  height: auto;
-  min-height: 2.75rem;
-  margin-top: 0.5rem;
-  border-radius: 0.25rem;
+  white-space: normal;
+  text-align: center;
+  cursor: pointer;
+}
+.meck-search-scope-wrap .meck-search-scope__choice::before,
+.meck-search-scope-wrap .meck-search-scope__choice::after {
+  content: none;
+  display: none;
+}
+.meck-search-scope-wrap input[type="radio"]:checked + .meck-search-scope__choice {
+  border-color: var(--_meck-button-bg);
+  background: var(--_meck-button-bg);
+  color: var(--_meck-button-label);
+}
+.meck-search-scope-wrap input[type="radio"]:focus-visible + .meck-search-scope__choice {
+  outline: 3px solid var(--meck-county-2027-navy, #0B1F4B);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .meck-search-scope-wrap input[type="radio"]:checked + .meck-search-scope__choice {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
 }
