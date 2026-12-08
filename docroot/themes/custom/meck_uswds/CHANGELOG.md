@@ -2,6 +2,12 @@
 
 
 
+
+## 1.0.105 – Dec. 7, 2026
+
+- /search: the "Search in" select (all county sites or this site only) sits on its own row above the
+  search box.
+
 ## 1.0.104 – Dec. 7, 2026
 
 - Breadcrumb: less space around the › separator (0.2em each side, was 0.6em).

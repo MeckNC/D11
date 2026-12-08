@@ -1,5 +1,15 @@
 # Changelog
 
+
+## 1.8.0 – Dec. 7, 2026
+
+- Department filter on /search: a new index field, Meck department (the page's Departments or
+  Department, else the department of the site it is on), and update 10108 points the Department
+  facet at it and places its block. Items are queued to be indexed again.
+- "Search in": all county sites (default) or this site only (?scope=site), beside the search box.
+- Taxonomy term pages are no longer search results (the same terms were listed once per site).
+- Update 10108 turns off local_solr_server (the production SearchStax core) when no index uses it.
+
 ## 1.7.1 – Dec. 6, 2026
 
 - Every site sends its searches through SearchStax Site Search (update 10107; County already

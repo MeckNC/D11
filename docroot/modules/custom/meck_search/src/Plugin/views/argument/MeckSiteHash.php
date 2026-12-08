@@ -18,6 +18,16 @@ class MeckSiteHash extends SearchApiStandard {
    * {@inheritdoc}
    */
   public function query($group_by = FALSE) {
+    if ($this->view->id() === 'search') {
+      // 1.8.0 (Mike, Dec. 7, 2026): bare taxonomy term pages are not search
+      // results (the same terms were listed once per site).
+      $this->query->addCondition('search_api_datasource', 'entity:taxonomy_term', '<>');
+      // "Search this site only": the site's own pages.
+      if (SiteScope::searchThisSite() && ($own = SiteScope::own()) !== '') {
+        $this->query->addCondition('hash', [$own], 'IN');
+        return;
+      }
+    }
     // Which sites: Listing settings, through \Drupal\meck_search\SiteScope.
     $sites = SiteScope::forView($this->view->id());
     if ($sites === NULL) {

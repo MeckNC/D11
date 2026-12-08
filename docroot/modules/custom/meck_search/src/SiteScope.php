@@ -172,7 +172,15 @@ final class SiteScope {
   }
 
   /**
-   * This site's name in the index.
+   * 1.8.0: whether the search asks for this site only (?scope=site).
+   */
+  public static function searchThisSite(): bool {
+    $request = \Drupal::request();
+    return $request && $request->query->get('scope') === 'site';
+  }
+
+  /**
+   * This site's name in the index ('' when unknown).
    */
   public static function own(): string {
     if (isset($GLOBALS['gardens_site_settings']['conf']['gardens_site_id'])) {
