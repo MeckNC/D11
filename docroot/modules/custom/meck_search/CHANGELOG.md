@@ -1,6 +1,17 @@
 # Changelog
 
 
+
+## 1.8.1 – Dec. 7, 2026
+
+- Only /search goes through SearchStax Site Search (emselect). Component listings (services,
+  news, events, facilities, landmarks) use the standard handler again: through Site Search their
+  pages came back the same (Find a Service saw 1,000 rows but 346 services) and without fields
+  Site Search does not return (audience, category, location).
+- Update 10109: SearchStax flood protection allows 60 searches in 10 seconds per visitor (was 5),
+  so pages with several listings and the services list refresh no longer fail with "search limit
+  reached".
+
 ## 1.8.0 – Dec. 7, 2026
 
 - Department filter on /search: a new index field, Meck department (the page's Departments or
