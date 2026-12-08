@@ -1,5 +1,13 @@
 # Changelog
 
+
+## 1.2.0 – Dec. 7, 2026
+
+- #586: AP style dates and times on event pages: the date under the title, the other dates and
+  the related events list read "Tuesday, Dec. 8" (the year only when not this year), times "6 to
+  8 p.m." ("to", a shared a.m./p.m.), noon and midnight, "All day" for all-day events. Dates are
+  in <time datetime>. The cache never outlives Dec. 31. The Event date field formatter matches.
+
 ## 1.1.2 – Dec. 6, 2026
 
 - The Share dialog is its own template and theme hook (`meck_event_share`), so the news title

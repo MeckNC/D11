@@ -94,7 +94,7 @@ class EventPageKernelTest extends KernelTestBase {
     $this->assertSame('2 p.m.', \Drupal\meck_event_page\EventView::time($t('2030-04-04 14:00')));
     $this->assertSame('3:30 p.m.', \Drupal\meck_event_page\EventView::time($t('2030-04-04 15:30')));
     $this->assertSame('noon', \Drupal\meck_event_page\EventView::time($t('2030-04-04 12:00')));
-    $this->assertSame('9 a.m. - noon', \Drupal\meck_event_page\EventView::times(['start' => $t('2030-04-04 09:00'), 'end' => $t('2030-04-04 12:00')]));
+    $this->assertSame('9 a.m. to noon', \Drupal\meck_event_page\EventView::times(['start' => $t('2030-04-04 09:00'), 'end' => $t('2030-04-04 12:00')]));
 
     $node = Node::create([
       'type' => 'meck_event',
@@ -116,7 +116,8 @@ class EventPageKernelTest extends KernelTestBase {
     $html = (string) \Drupal::service('renderer')->renderInIsolation($banner->build());
     $this->assertStringContainsString('Air Quality Commission Meeting</h1>', $html);
     $this->assertStringContainsString('Thursday, April 4, 2030', $html);
-    $this->assertStringContainsString('2 p.m. - 3:30 p.m.', $html);
+    $this->assertStringContainsString('<time datetime="2030-04-04">Thursday, April 4, 2030</time>', $html);
+    $this->assertStringContainsString('2 to 3:30 p.m.', $html);
     $this->assertStringContainsString('href="https://example.org/signup"', $html);
     $this->assertStringContainsString('href="https://example.org/join"', $html);
     $this->assertStringContainsString('/meck-event/' . $node->id() . '/calendar/' . $t('2030-04-04 14:00'), $html);

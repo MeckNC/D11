@@ -6,6 +6,7 @@ namespace Drupal\meck_event_page;
 
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Url;
+use Drupal\meck_component_base\ApDate;
 use Drupal\node\NodeInterface;
 
 /**
@@ -14,44 +15,67 @@ use Drupal\node\NodeInterface;
 final class EventView {
 
   /**
-   * "Thursday, April 2, 2026".
+   * #586 (Mike, Dec. 7, 2026): AP style dates and times on event pages,
+   * from Meck Component Base's ApDate: the weekday spelled out, AP months
+   * (Jan., Feb., Aug., Sept., Oct., Nov., Dec.; March to July in full), the
+   * year only when it is not this year, "6 p.m.", noon and midnight, and
+   * ranges with "to" sharing the suffix ("6 to 8 p.m."). maxAge() keeps a
+   * cached page from showing a wrong year after Dec. 31.
+   */
+
+  /**
+   * "Tuesday, Dec. 8" (", 2027" when not this year).
    */
   public static function day(int $ts): string {
-    return \Drupal::service('date.formatter')->format($ts, 'custom', 'l, F j, Y');
+    return ApDate::dateThisYear($ts, TRUE, static::tz());
   }
 
   /**
-   * "Thu, Apr 16, 2026" for cards.
+   * The same as day(), for cards and lists (one date style everywhere).
    */
   public static function shortDay(int $ts): string {
-    return \Drupal::service('date.formatter')->format($ts, 'custom', 'l, M j, Y');
+    return static::day($ts);
+  }
+
+  /**
+   * The date for a <time datetime> attribute: "2026-12-08".
+   */
+  public static function iso(int $ts): string {
+    return (new \DateTimeImmutable('@' . $ts))->setTimezone(new \DateTimeZone(static::tz()))->format('Y-m-d');
   }
 
   /**
    * AP style time: "2 p.m.", "3:30 p.m.", "noon".
    */
   public static function time(int $ts): string {
-    $f = \Drupal::service('date.formatter');
-    $h = $f->format($ts, 'custom', 'G:i');
-    if ($h === '12:00') {
-      return 'noon';
-    }
-    if ($h === '0:00') {
-      return 'midnight';
-    }
-    $t = $f->format($ts, 'custom', 'i') === '00' ? $f->format($ts, 'custom', 'g') : $f->format($ts, 'custom', 'g:i');
-    return $t . ' ' . ($f->format($ts, 'custom', 'a') === 'am' ? 'a.m.' : 'p.m.');
+    return ApDate::time($ts, static::tz());
   }
 
   /**
-   * "2 p.m. - 3:30 p.m." (or an all-day/multi-day range).
+   * "6 to 8 p.m.", "All day", or a multi-day range
+   * ("6 p.m. Dec. 8 to 2 p.m. Dec. 9").
    */
   public static function times(array $row): string {
-    $f = \Drupal::service('date.formatter');
-    if ($f->format($row['start'], 'custom', 'Ymd') !== $f->format($row['end'] - 1, 'custom', 'Ymd')) {
-      return static::time($row['start']) . ' - ' . $f->format($row['end'], 'custom', 'M j') . ', ' . static::time($row['end']);
+    $tz = static::tz();
+    $s = ApDate::toDate((int) $row['start'], $tz);
+    $e = ApDate::toDate(max((int) $row['start'], (int) $row['end']), $tz);
+    $sm = (int) $s->format('G') * 60 + (int) $s->format('i');
+    $em = (int) $e->format('G') * 60 + (int) $e->format('i');
+    if ($sm === 0 && ((int) $row['end'] - (int) $row['start']) >= 86340 && ($em === 0 || $em >= 1439)) {
+      $days = (int) floor(((int) $row['end'] - (int) $row['start'] + 60) / 86400);
+      return $days > 1 ? (string) t('All day, @from to @to', ['@from' => ApDate::date($s, FALSE, FALSE), '@to' => ApDate::date($e->modify($em === 0 ? '-1 day' : '+0 day'), FALSE, FALSE)]) : (string) t('All day');
     }
-    return static::time($row['start']) . ' - ' . static::time($row['end']);
+    if ($s->format('Ymd') !== $e->format('Ymd') && !($em === 0 && $s->modify('+1 day')->format('Ymd') === $e->format('Ymd'))) {
+      return ApDate::minutes($sm) . ' ' . ApDate::date($s, FALSE, FALSE) . ' ' . (string) t('to') . ' ' . ApDate::minutes($em) . ' ' . ApDate::date($e, FALSE, FALSE);
+    }
+    return ApDate::timeSpan($sm, $em === 0 && $sm > 0 ? 1440 : $em);
+  }
+
+  /**
+   * The site time zone (event dates are stored as timestamps).
+   */
+  public static function tz(): string {
+    return (string) (\Drupal::config('system.date')->get('timezone.default') ?: ApDate::TZ);
   }
 
   /**
@@ -180,6 +204,7 @@ final class EventView {
       'type' => $type,
       'type_label' => EventDates::typeLabels()[$type] ?? '',
       'day' => $next ? static::shortDay($next['start']) : '',
+      'day_iso' => $next ? static::iso($next['start']) : '',
       'place' => count($places) > 1 ? (string) t('Multiple Locations') : ($places ? reset($places) : ($type === 'online' ? (string) t('Online') : '')),
     ];
   }
@@ -190,9 +215,10 @@ final class EventView {
   public static function maxAge(NodeInterface $node): int {
     $now = \Drupal::time()->getRequestTime();
     foreach (EventDates::upcoming($node, $now) as $row) {
-      return max(60, min(86400, $row['end'] - $now + 1));
+      // #586: never past Dec. 31, so the year shown stays right.
+      return max(60, min(86400, $row['end'] - $now + 1, ApDate::secondsToYearEnd(static::tz(), $now)));
     }
-    return 86400;
+    return min(86400, ApDate::secondsToYearEnd(static::tz(), $now));
   }
 
 }
