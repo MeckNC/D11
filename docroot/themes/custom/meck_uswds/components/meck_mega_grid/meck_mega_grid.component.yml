@@ -12,6 +12,12 @@ props:
       type: string
       title: Panel ID
       description: 'Optional unique base ID for this grid.'
+    home:
+      type:
+        - object
+        - 'null'
+      title: Site home link
+      description: 'url, title, active: a first link back to the site homepage (department menu).'
     label:
       type: string
       title: Navigation label

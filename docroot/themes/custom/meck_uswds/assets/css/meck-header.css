@@ -1665,3 +1665,22 @@ div.reciteme-button:not([data-meck-recite]) {
 .meck-navbar__dept:has(.meck-dept) .meck-dept__id--static {
   display: none;
 }
+
+/* 1.0.111 (Mike, Dec. 8, 2026): the site home link, first in the department
+   menu, with a house icon and a rule under it. */
+.meck-dept-mega__col a.meck-dept-mega__home {
+  justify-content: flex-start;
+  gap: 0.5rem;
+}
+.meck-dept-mega__home-icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+@media (min-width: 1024px) {
+  .meck-dept-mega__item--home {
+    margin-bottom: 0.35rem;
+    border-bottom: 1px solid rgba(148, 202, 210, 0.55);
+  }
+}
+
