@@ -24,14 +24,18 @@ class EventDateFormatter extends FormatterBase {
    */
   public function viewElements(FieldItemListInterface $items, $langcode): array {
     $elements = [];
-    $formatter = \Drupal::service('date.formatter');
     foreach ($items as $delta => $item) {
-      $line = $formatter->format((int) $item->start, 'custom', 'l, F j, Y, g:i a');
-      if (is_numeric($item->end) && (int) $item->end > (int) $item->start) {
-        $line .= ' – ' . $formatter->format((int) $item->end, 'custom', 'g:i a');
-      }
+      // #586: AP style, like the event page ("Tuesday, Dec. 8, 6 to 8 p.m.").
+      $start = (int) $item->start;
+      $end = is_numeric($item->end) && (int) $item->end > $start ? (int) $item->end : $start;
+      $line = \Drupal\meck_event_page\EventView::day($start) . ', ' . \Drupal\meck_event_page\EventView::times(['start' => $start, 'end' => $end]);
       $place = trim((string) $item->place);
-      $elements[$delta] = ['#markup' => $line . ($place !== '' ? ', ' . $place : ''), '#allowed_tags' => []];
+      $elements[$delta] = [
+        '#markup' => $line . ($place !== '' ? ', ' . $place : ''),
+        '#allowed_tags' => [],
+        // #586: the year shows only when it is not this year.
+        '#cache' => ['max-age' => \Drupal\meck_component_base\ApDate::secondsToYearEnd(\Drupal\meck_event_page\EventView::tz())],
+      ];
     }
     return $elements;
   }

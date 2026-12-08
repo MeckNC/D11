@@ -3,7 +3,7 @@
  * @file
  * Meck Event Related Events: cards with an In person / Online / Hybrid bar.
  *
- * cards: [{title, url, type, type_label, day, place}].
+ * cards: [{title, url, type, type_label, day, day_iso, place}].
  */
 #}
 <section class="meck-event-related" aria-labelledby="meck-event-related-title">
@@ -14,7 +14,7 @@
         <p class="meck-event-card__type">{{ c.type_label }}</p>
         <div class="meck-event-card__body">
           <h3 class="meck-event-card__title"><a href="{{ c.url }}">{{ c.title }}</a></h3>
-          {% if c.day %}<p class="meck-event-card__line">{{ icons.calendar }}<span>{{ c.day }}</span></p>{% endif %}
+          {% if c.day %}<p class="meck-event-card__line">{{ icons.calendar }}<span>{% if c.day_iso %}<time datetime="{{ c.day_iso }}">{{ c.day }}</time>{% else %}{{ c.day }}{% endif %}</span></p>{% endif %}
           {% if c.place %}<p class="meck-event-card__line">{{ c.place == 'Multiple Locations'|t ? icons.pins : icons.pin }}<span>{{ c.place }}</span></p>{% endif %}
         </div>
       </li>

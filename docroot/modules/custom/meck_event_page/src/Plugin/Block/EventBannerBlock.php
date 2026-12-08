@@ -36,6 +36,7 @@ class EventBannerBlock extends EventBlockBase {
       '#theme' => 'meck_event_banner',
       '#title' => $node->label(),
       '#day' => $next ? EventView::day($next['start']) : '',
+      '#day_iso' => $next ? EventView::iso($next['start']) : '',
       '#times' => $next ? EventView::times($next) : '',
       '#past' => $next && !$upcoming,
       '#signup' => $upcoming ? trim($next['signup']) : '',

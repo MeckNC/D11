@@ -170,6 +170,54 @@ class ApDate {
   }
 
   /**
+   * 1.6.8 (#586): an AP time range sharing the a.m./p.m. suffix.
+   *
+   * "6 to 8 p.m.", "11:30 a.m. to 1 p.m.", "noon to 1:30 p.m.",
+   * "10 a.m. to noon"; the same start and end give one time.
+   */
+  public static function timeSpan(int $start, int $end): string {
+    $start = (($start % 1440) + 1440) % 1440;
+    $end = (($end % 1440) + 1440) % 1440;
+    if ($start === $end) {
+      return static::minutes($start);
+    }
+    $plain = static fn(int $m): bool => $m !== 0 && $m !== 720;
+    $pm = static fn(int $m): bool => $m >= 720;
+    if ($plain($start) && $plain($end) && $pm($start) === $pm($end) && $start < $end) {
+      $h = intdiv($start, 60);
+      $min = $start % 60;
+      $first = (string) ($h % 12 ?: 12) . ($min ? sprintf(':%02d', $min) : '');
+      return $first . ' ' . static::t('to') . ' ' . static::minutes($end);
+    }
+    return static::minutes($start) . ' ' . static::t('to') . ' ' . static::minutes($end);
+  }
+
+  /**
+   * 1.6.8 (#586): an AP date with the year only when it is not this year.
+   *
+   * "Tuesday, Dec. 8" this year, "Tuesday, Jan. 5, 2027" next year. Pages
+   * that show it set a cache max-age of secondsToYearEnd() at most.
+   */
+  public static function dateThisYear(\DateTimeInterface|string|int|null $value, bool $weekday = TRUE, ?string $tz = NULL, ?int $now = NULL): string {
+    $d = static::toDate($value, $tz);
+    if (!$d) {
+      return '';
+    }
+    $year = (int) static::toDate($now ?? (int) (class_exists('\Drupal') && \Drupal::hasContainer() ? \Drupal::time()->getRequestTime() : time()), $tz)->format('Y');
+    return static::date($d, $weekday, (int) $d->format('Y') !== $year);
+  }
+
+  /**
+   * 1.6.8: seconds until the next Jan. 1 (at least 60), for cache max-age.
+   */
+  public static function secondsToYearEnd(?string $tz = NULL, ?int $now = NULL): int {
+    $now = $now ?? (class_exists('\Drupal') && \Drupal::hasContainer() ? \Drupal::time()->getRequestTime() : time());
+    $d = static::toDate($now, $tz);
+    $next = (new \DateTimeImmutable(((int) $d->format('Y') + 1) . '-01-01 00:00:00', $d->getTimezone()))->getTimestamp();
+    return max(60, $next - $now);
+  }
+
+  /**
    * AP date and time, time first.
    *
    * For example "4:30 p.m. Oct. 29, 2026" or

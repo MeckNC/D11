@@ -49,6 +49,7 @@ class EventFutureDatesBlock extends EventBlockBase {
       $place = EventView::place($row);
       $dates[] = [
         'day' => EventView::shortDay($row['start']),
+        'day_iso' => EventView::iso($row['start']),
         'times' => EventView::times($row),
         'place' => $place ? trim($place['name'] . ($place['lines'] ? ', ' . implode(', ', $place['lines']) : '')) : (EventView::online($owner, $row) !== '' ? (string) $this->t('Online') : ''),
         'note' => trim($row['note']),

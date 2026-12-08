@@ -3,7 +3,7 @@
  * @file
  * Meck Event banner (Figma "Events"): title, next date and time, buttons.
  *
- * Variables: title, day, times, past, signup, ics, online, share {url, title,
+ * Variables: title, day, day_iso (#586: for <time datetime>), times, past, signup, ics, online, share {url, title,
  * id}, icons.
  */
 #}
@@ -16,7 +16,7 @@
       {% if day %}
         <p class="meck-event-banner__when">
           {% if past %}<span class="meck-event-banner__past">{{ 'This event has ended.'|t }}</span>{% endif %}
-          <span class="meck-event-banner__day">{{ day }}</span>
+          <span class="meck-event-banner__day">{% if day_iso %}<time datetime="{{ day_iso }}">{{ day }}</time>{% else %}{{ day }}{% endif %}</span>
           {% if times %}<span class="meck-event-banner__time">{{ times }}</span>{% endif %}
         </p>
       {% endif %}

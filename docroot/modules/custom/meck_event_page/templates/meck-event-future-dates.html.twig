@@ -3,7 +3,7 @@
  * @file
  * Meck Event Future Dates panel.
  *
- * dates: [{day, times, place, note, signup, ics, other {title, url}|null}].
+ * dates: [{day, day_iso, times, place, note, signup, ics, other {title, url}|null}].
  */
 #}
 <aside class="meck-event-future" aria-labelledby="meck-event-future-title">
@@ -12,7 +12,7 @@
     {% for d in dates %}
       <li class="meck-event-future__card">
         {% if d.other %}<a class="meck-event-future__other" href="{{ d.other.url }}">{{ d.other.title }}</a>{% endif %}
-        <p class="meck-event-future__line">{{ icons.calendar }}<span>{{ d.day }}<br>{{ d.times }}</span></p>
+        <p class="meck-event-future__line">{{ icons.calendar }}<span>{% if d.day_iso %}<time datetime="{{ d.day_iso }}">{{ d.day }}</time>{% else %}{{ d.day }}{% endif %}<br>{{ d.times }}</span></p>
         {% if d.place %}<p class="meck-event-future__line meck-event-future__place">{{ icons.pin }}<span>{{ d.place }}</span></p>{% endif %}
         {% if d.note %}<p class="meck-event-future__note">{{ d.note }}</p>{% endif %}
         <div class="meck-event-future__actions">
