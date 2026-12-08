@@ -7,6 +7,13 @@
 
 
 
+
+## 1.5.1 – Dec. 8, 2026
+
+- The Short text migration reads the cards from the block's data.cards (1.5.0's update read the
+  wrong key and moved nothing), as a new post-update, `email_phone_cards`. Cards with empty Short
+  text are left alone, so pages like the county homepage are not saved again.
+
 ## 1.5.0 – Dec. 7, 2026
 
 - "Short text" is replaced by two optional fields on each card: Email (checked as an address,
