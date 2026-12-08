@@ -425,3 +425,48 @@ function meck_search_update_10109(): string {
   $config->set('flood_protection', $flood)->save();
   return 'SearchStax flood protection: 60 searches in 10 seconds per visitor (was lower).';
 }
+
+/**
+ * Places the Content type and Department filters on /search (1.8.5).
+ *
+ * Their blocks were only in the old themes (meck, uswds, classy), so the
+ * meck_uswds search page showed no filters. Each is placed in the default
+ * theme's content region, where page--search.html.twig prints it beside the
+ * results, and Content type shows content type names.
+ */
+function meck_search_update_10110(): string {
+  $out = [];
+  $etm = \Drupal::entityTypeManager();
+  if (!$etm->hasDefinition('facets_facet')) {
+    return 'Facets is not on; nothing to place.';
+  }
+  $theme = (string) \Drupal::config('system.theme')->get('default');
+  $blocks = $etm->getStorage('block');
+  $facets = $etm->getStorage('facets_facet');
+  foreach (['content_type' => ['contenttype', 'Content type', 0], 'department' => ['department', 'Department', 5]] as $facet_id => [$short, $label, $weight]) {
+    $facet = $facets->load($facet_id);
+    if (!$facet) {
+      $out[] = "No $facet_id facet.";
+      continue;
+    }
+    if ($facet->getName() !== $label) {
+      $facet->set('name', $label);
+      $facet->save();
+    }
+    $id = $theme . '_' . $short;
+    if ($theme === '' || $blocks->load($id)) {
+      continue;
+    }
+    $blocks->create([
+      'id' => $id,
+      'theme' => $theme,
+      'region' => 'content',
+      'weight' => $weight,
+      'plugin' => 'facet_block:' . $facet_id,
+      'settings' => ['id' => 'facet_block:' . $facet_id, 'label' => $label, 'label_display' => 'visible', 'provider' => 'facets', 'block_id' => $id],
+      'visibility' => ['request_path' => ['id' => 'request_path', 'negate' => FALSE, 'pages' => '/search']],
+    ])->save();
+    $out[] = "$label filter placed in $theme.";
+  }
+  return $out ? implode(' ', $out) : 'Search filters already placed.';
+}

@@ -4,6 +4,14 @@
 
 
 
+## 1.0.110 – Dec. 8, 2026
+
+- /search (Mike, Dec. 8): the search panel and the no-results card run the full content width;
+  on wide screens the box and the Search button share a row. "Search in" is a two-part switch
+  (radio buttons, the chosen one filled): All County sites or This site. The Content type and
+  Department filters show in a column beside the results (a Filter results button opens them on
+  phones and tablets).
+
 ## 1.0.109 – Dec. 8, 2026
 
 - A switch for the SearchStax search UI (the mecknc-search folders), off on every site unless

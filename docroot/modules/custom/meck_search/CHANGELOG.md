@@ -4,6 +4,13 @@
 
 
 
+## 1.8.5 – Dec. 8, 2026
+
+- "Search in" offers "All County sites" or "This site" (was "This department"); nothing found
+  on this site says "No results on this site".
+- Update 10110: the Content type and Department filters are placed on /search in the site's
+  theme (they were only in the old themes, so no filters showed).
+
 ## 1.8.4 – Dec. 8, 2026
 
 - /search follows Mike's mockup: a stacked panel with the Search box, "Search in" as plain radio
