@@ -13,18 +13,19 @@
  *   empty.
  * - focus: the CSS object-position, for example "62% 38%".
  * - buttons: text, url and style (secondary or outline).
+ * - layout: "beside" puts the photo next to the text box on desktops (64em,
+ *   1024px, and up); anything else keeps it behind the text box.
  *
- * Phones (below 40em, 640px): the <source> with a 1 x 1 data GIF wins over
- * the <img>, so the photo is never downloaded there; meck-hero.css hides
- * the picture and shows the text box as a solid band.
+ * Phones (below 40em, 640px): the photo sits above the text box, which
+ * meck-hero.css shows as a solid band (1.3.0; 1.0.1 to 1.2.0 hid the photo
+ * there). With "beside", tablets stack the same way.
  */
 #}
-<section{{ attributes.addClass('usa-hero', 'meck-hero', image ? null : 'meck-hero--no-image') }}>
+<section{{ attributes.addClass('usa-hero', 'meck-hero', image ? null : 'meck-hero--no-image', (image and layout == 'beside') ? 'meck-hero--beside' : null) }}>
   {% if image %}
     <div>
       <div>
         <picture>
-          <source media="(max-width: 39.99em)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="1" height="1">
           <img src="{{ image.src }}"{% if image.srcset %} srcset="{{ image.srcset }}" sizes="{{ image.sizes }}"{% endif %}{% if image.width %} width="{{ image.width }}"{% endif %}{% if image.height %} height="{{ image.height }}"{% endif %} alt="{{ image.alt }}" loading="eager" fetchpriority="high" style="object-position: {{ focus }};">
         </picture>
       </div>

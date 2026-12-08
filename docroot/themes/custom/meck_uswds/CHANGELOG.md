@@ -4,6 +4,14 @@
 
 
 
+## 1.0.123 – Dec. 8, 2026
+
+- Hero: a "beside" photo placement (Meck Hero 1.3.0, the block's Photo
+  placement choice). On desktop the photo sits in a 4:3 frame with rounded
+  corners to the right of the text, on a band in the gradient's solid color
+  (`--meck-hero-band`, else the theme navy), instead of behind the text.
+  Phones and tablets are unchanged: the photo above the text.
+
 ## 1.0.122 – Dec. 8, 2026
 
 - Mega menu search box (Mike, Dec. 8): looks like the search page's (the SearchStax UI): white

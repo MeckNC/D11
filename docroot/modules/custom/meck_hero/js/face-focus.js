@@ -208,8 +208,9 @@
   /**
    * About where the text box covers the hero, in percent of the hero.
    *
-   * Only the wide (desktop) preview has a box now: from 1.0.1 phones show
-   * the text band without the photo. The phone sizes are kept for tablets.
+   * Only the wide (desktop) preview has a box: phones show the photo above
+   * the text band (1.3.0; no photo from 1.0.1 to 1.2.0). The phone sizes
+   * are kept for tablets.
    *
    * Same sizes as the meck theme's hero text box: desktop (a 1248 x 552
    * hero) max 49% wide, 2.63rem from the right, 1.25rem from the bottom,
@@ -302,7 +303,7 @@
           buttons += 1;
         }
       });
-      // Phones show no photo: the phone preview is the text band.
+      // Phones show the photo above the text band (1.3.0).
       const bandTitle = fs.querySelector('[data-mh-ff-band-title]');
       if (bandTitle) {
         bandTitle.textContent = title ? title.value.trim() : '';

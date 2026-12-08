@@ -25,6 +25,7 @@ No new entity, media type, field or update hook is created. Photos come from Acq
 | `decorative` | The photo is decorative | Empty alt text. Otherwise the media item's alt text is used. |
 | `primary_text`, `primary_url` | Primary button: Button text, Link | `usa-button usa-button--secondary` |
 | `secondary_text`, `secondary_url` | Secondary button: Button text, Link | `usa-button usa-button--outline` |
+| `photo_layout` | Photo placement | `background` (default: the photo behind the text) or `beside` (the photo in a 4:3 frame next to the text, on a solid color band). Wide screens only; phones show the photo above the text either way. |
 | `focus_x`, `focus_y`, `focus_mode` | Photo focus | 0 to 100 percent; `auto`, `manual`, `none` or empty. |
 
 Links must be a page on this site starting with `/`, or start with `https://`, `mailto:` or `tel:`. Anything else (for example `javascript:`) is rejected with a message. Button text needs a link and a link needs text.
@@ -34,7 +35,6 @@ Links must be a page on this site starting with `/`, or start with `https://`, `
 ```html
 <section class="usa-hero meck-hero">
   <div><div><picture>
-    <source media="(max-width: 39.99em)" srcset="data:image/gif;base64,…" width="1" height="1">
     <img class="meck-hero__img" src="…&w=1408" srcset="…&w=480 480w, … 2048w" sizes="…"
          width="1408" height="704" alt="From the media item" loading="eager"
          fetchpriority="high" style="object-position: 44.4% 35.5%">
@@ -54,17 +54,17 @@ The theme's hero CSS does the look. `css/meck-hero.css` only adds what the focus
 
 ### Phones (below 640px)
 
-- The `<source>` with a 1x1 inline GIF comes before the `<img>`, so below 640px (`max-width: 39.99em`) the browser picks the GIF and never requests the photo. The CSS also hides the `<picture>`.
-- The text box becomes a band: #211746 background, white heading and text (16.46:1), 6px #ef3e3d top stripe, 12px corners, inside the page margins.
+- Since 1.3.0 the photo sits above the text, 13.5rem tall and cropped around the photo focus, for both photo placements. (1.0.1 to 1.2.0 hid the photo on phones with a 1x1 GIF `<source>`; that `<source>` is gone.) With the meck_uswds theme, phones and tablets already showed the photo above the text.
+- The text box becomes a band under the photo: #211746 background, white heading and text (16.46:1), 6px #ef3e3d top stripe, 12px corners, inside the page margins.
 - The primary button is unchanged (`usa-button usa-button--secondary`, white on #d93838, 4.59:1). The outline button is white with a white border on the band (16.46:1); hover is a white fill with #211746 text. The focus ring on the band is 3px white.
 - The phone rules use `.meck-hero.usa-hero` selectors so they win over the theme's hero CSS and the fallback CSS.
-- Tablets and desktops (640px and up) keep the photo and the focus point.
+- Tablets (640px and up) keep the photo behind the text box; with **Beside the text** they stack the photo above the text box, and the side-by-side layout starts on desktops (1024px).
 
 ## Photo
 
 - **Acquia DAM:** the uncropped Widen rendition, `https://…/content/{id}/web/{file}?v=…`, with only `w=` added: 480, 768, 1024, 1408 and 2048, never wider than the original (a smaller original is used as is for its own width). No `crop=yes` or `h=`, so the browser can crop around the focus.
 - **Local image files:** scale-only image styles found on the site (no crop effects), plus the original.
-- `sizes` makes sure a tablet gets an image big enough to cover the 34.5rem-tall hero. Phones below 640px get no photo (see **Phones** above).
+- `sizes` makes sure a tablet gets an image big enough to cover the 34.5rem-tall hero. Phones below 640px pick a small width from the `srcset` (see **Phones** above).
 - The hero image is the page's main image, so it loads with `loading="eager"` and `fetchpriority="high"`.
 
 ## Photo focus
@@ -77,7 +77,7 @@ The **Photo focus** fieldset appears under the picker once a photo is chosen:
   - No face: the focus is centered. "No face found, focus is centered. Drag the dot to set focus."
   - Dashed boxes show the faces that were found.
 - **By hand:** drag the dot, or Tab to it (44×44px, 3px #1a4480 focus ring, `role="slider"`) and use the arrow keys: 1% a step, Shift + arrow 10%, Home/End and Page Up/Page Down too. The status says "Focus set by hand." and **Reset to automatic** appears.
-- **Previews:** the **Wide screen** (desktop) preview updates as you move the dot. A shaded box shows about where the text box will cover the photo, and it grows as you type a longer title or text. The **Phone** preview shows the purple text band without the photo, with your title: "Phones show the text band without the photo." The focus point is used on tablets and desktops.
+- **Previews:** the **Wide screen** (desktop) preview updates as you move the dot. A shaded box shows about where the text box will cover the photo, and it grows as you type a longer title or text. The **Phone** preview shows the photo above the purple text band, with your title: "Phones show the photo above the text." The focus point sets the crop on every screen size.
 - Changes are announced in a polite `aria-live` status line.
 
 **How faces are found:** the BlazeFace short-range and full-range models check the whole photo, then overlapping square tiles (with a higher bar), so small faces in wide group and scene photos are found. Matches of the same face are merged. A face must be found at least twice, or once with a score of 0.85 or more, which drops false hits such as hands. Faces less than a quarter as wide as the largest face (people in the background) are ignored.

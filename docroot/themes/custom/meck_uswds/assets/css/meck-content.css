@@ -329,6 +329,41 @@
   .meck-hero__inner {
     padding: 3.5rem 1.5rem;
   }
+  .meck-hero--has-image.meck-hero--beside {
+    display: grid;
+    grid-template-columns: minmax(1.5rem, 1fr) repeat(2, minmax(0, 576px)) minmax(1.5rem, 1fr);
+    align-items: center;
+    min-height: 0;
+    padding-block: 3rem;
+    background: var(--meck-hero-band, var(--meck-theme-primary, #172c58));
+  }
+  .meck-hero--has-image.meck-hero--beside::before {
+    content: none;
+  }
+  .meck-hero--has-image.meck-hero--beside .meck-hero__media {
+    position: static;
+    grid-area: 1/3;
+  }
+  .meck-hero--has-image.meck-hero--beside .meck-hero__media :is(div, article, figure, a) {
+    height: auto;
+  }
+  .meck-hero--has-image.meck-hero--beside .meck-hero__media img,
+  .meck-hero--has-image.meck-hero--beside .meck-hero__media picture {
+    height: auto;
+    aspect-ratio: 4/3;
+    border-radius: 12px;
+  }
+  .meck-hero--has-image.meck-hero--beside .meck-hero__content {
+    display: block;
+    grid-area: 1/2;
+    min-height: 0;
+    padding-inline-end: 3rem;
+  }
+  .meck-hero--has-image.meck-hero--beside .meck-hero__inner {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
   .meck-hero__title {
     margin-bottom: 0.7rem;
     font-size: 2.75rem;

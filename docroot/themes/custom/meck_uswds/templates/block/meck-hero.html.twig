@@ -24,6 +24,9 @@
  * - buttons: [{text, url, style}].
  * - gradient: a CSS linear-gradient for the color over the photo (meck_hero
  *   1.2.0); empty keeps the theme's blue.
+ * - layout: "beside" puts the photo next to the text on desktop (meck_hero
+ *   1.3.0); otherwise it is behind the text.
+ * - band: the band color for "beside", a var(--meck-gradient-…-solid) value.
  */
 #}
 {% set hero_text %}
@@ -48,4 +51,6 @@
   legacy_links: buttons|default([])|map(b => {url: b.url, title: b.text}),
   modifier: 'block',
   gradient: gradient|default(''),
+  layout: layout|default('background'),
+  band: band|default(''),
 } only %}

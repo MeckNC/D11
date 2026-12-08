@@ -46,3 +46,6 @@ block.settings.meck_hero:
     gradient:
       type: string
       label: 'Gradient color: a meck_colors gradient id, or empty for the site default'
+    photo_layout:
+      type: string
+      label: 'Photo placement on wide screens: background or beside'

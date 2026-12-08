@@ -60,6 +60,10 @@ final class MeckHeroBlock extends BlockBase {
       // follows the site's default hero gradient (Appearance > Meck page
       // defaults). The block's own choice always wins.
       'gradient' => '',
+      // 1.3.0: where the photo goes on wide screens: "background" (behind
+      // the text, under the gradient) or "beside" (in its own frame next to
+      // the text, on a band in the gradient's solid color).
+      'photo_layout' => 'background',
     ] + parent::defaultConfiguration();
   }
 
@@ -105,7 +109,7 @@ final class MeckHeroBlock extends BlockBase {
       'gradient' => [
         '#type' => 'meck_color_picker',
         '#title' => new TranslatableMarkup('Gradient color'),
-        '#description' => new TranslatableMarkup('The color over the photo on wide screens. It starts with the site\'s default hero gradient (Appearance › Meck page defaults); a color picked here is kept for this hero.'),
+        '#description' => new TranslatableMarkup('The color over the photo on wide screens, or the color of the band when the photo is beside the text. It starts with the site\'s default hero gradient (Appearance › Meck page defaults); a color picked here is kept for this hero.'),
         '#groups' => [],
         '#extra' => $extra,
         '#extra_title' => new TranslatableMarkup('Gradients'),
@@ -113,6 +117,16 @@ final class MeckHeroBlock extends BlockBase {
         '#default_value' => $current !== '' ? $current : array_key_first($extra),
         '#weight' => 5,
       ],
+    ];
+  }
+
+  /**
+   * Photo placement options (1.3.0).
+   */
+  protected static function layouts(): array {
+    return [
+      'background' => new TranslatableMarkup('Behind the text: the photo fills the hero under the gradient color'),
+      'beside' => new TranslatableMarkup('Beside the text: the whole photo sits in its own frame to the right of the text, on a solid color band'),
     ];
   }
 
@@ -235,6 +249,14 @@ final class MeckHeroBlock extends BlockBase {
       '#title' => new TranslatableMarkup('The photo is decorative'),
       '#default_value' => !empty($c['decorative']),
       '#description' => new TranslatableMarkup('Check this only when the photo adds no information (screen readers skip it). Otherwise the alt text saved with the photo in the media library is used.'),
+    ];
+
+    $form['photo_layout'] = [
+      '#type' => 'radios',
+      '#title' => new TranslatableMarkup('Photo placement'),
+      '#options' => static::layouts(),
+      '#default_value' => isset(static::layouts()[(string) ($c['photo_layout'] ?? '')]) ? (string) $c['photo_layout'] : 'background',
+      '#description' => new TranslatableMarkup('Wide screens only. Phones and tablets show the photo above the text either way. Beside the text, the photo is cropped to a 4:3 frame around the photo focus.'),
     ];
 
     foreach (['primary' => new TranslatableMarkup('Primary button'), 'secondary' => new TranslatableMarkup('Secondary button')] as $which => $label) {
@@ -361,6 +383,8 @@ final class MeckHeroBlock extends BlockBase {
     $this->configuration['text'] = trim(str_replace("\r\n", "\n", (string) $form_state->getValue('text')));
     $this->configuration['media_uuid'] = $media ? (string) $media->uuid() : '';
     $this->configuration['decorative'] = (bool) $form_state->getValue('decorative');
+    $layout = (string) $form_state->getValue('photo_layout');
+    $this->configuration['photo_layout'] = isset(static::layouts()[$layout]) ? $layout : 'background';
     $gradient = (string) $form_state->getValue('gradient');
     $this->configuration['gradient'] = $gradient !== '' && preg_match('/^[a-z0-9_]+$/', $gradient) && static::gradients()?->get($gradient) ? $gradient : (string) ($this->configuration['gradient'] ?? '');
     foreach (['primary', 'secondary'] as $which) {
@@ -450,9 +474,18 @@ final class MeckHeroBlock extends BlockBase {
     if ($gradient !== '' && !(class_exists('Drupal\\meck_colors\\Gradients') && \Drupal\meck_colors\Gradients::isSafe($gradient))) {
       $gradient = '';
     }
+    // 1.3.0: the photo beside the text sits on a band in the gradient's
+    // solid color (a var(--meck-gradient-…-solid) palette value).
+    $layout = ($c['photo_layout'] ?? '') === 'beside' ? 'beside' : 'background';
+    $band = $layout === 'beside' && $gid !== '' ? (string) static::gradients()?->cssVar($gid, 'solid') : '';
+    if (!preg_match('/^var\(--meck-gradient-[a-z0-9-]+-solid\)$/D', $band)) {
+      $band = '';
+    }
     $build = [
       '#theme' => 'meck_hero',
       '#gradient' => $gradient,
+      '#layout' => $layout,
+      '#band' => $band,
       '#level' => 'h' . $level,
       '#display' => $display,
       '#title' => $title,
