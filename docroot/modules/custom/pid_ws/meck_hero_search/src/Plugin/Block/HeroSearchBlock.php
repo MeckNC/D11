@@ -309,7 +309,7 @@ class HeroSearchBlock extends BlockBase implements ContainerFactoryPluginInterfa
         '#title_display' => 'before',
         '#default_value' => $pill['label'],
         '#size' => 16,
-        '#maxlength' => 40,
+        '#maxlength' => 80,
       ];
       $row['type'] = [
         '#type' => 'select',
@@ -937,7 +937,7 @@ class HeroSearchBlock extends BlockBase implements ContainerFactoryPluginInterfa
       '#type' => 'textfield',
       '#title' => $this->t('Button text'),
       '#default_value' => $d['card_button_text'],
-      '#maxlength' => 40,
+      '#maxlength' => 80,
       '#description' => $this->t('For example "Apply now". Leave empty for no button.'),
     ];
     $f['card_button_link'] = LinkField::element([

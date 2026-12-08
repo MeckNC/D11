@@ -1,5 +1,10 @@
 # Changelog
 
+
+## 1.1.4 – Dec. 7, 2026
+
+- Print and Clear button text: up to 80 characters (was 40).
+
 ## 1.1.3 – Nov. 15, 2026
 
 Muted gray (Mike approved; brief drewb-muted-gray-29-modules, Jarvis 9:17 PM ET).

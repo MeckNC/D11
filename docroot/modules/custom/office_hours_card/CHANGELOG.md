@@ -1,5 +1,10 @@
 # Changelog
 
+
+## 1.4.8 – Dec. 7, 2026
+
+- Details and Directions button text: up to 80 characters (was 40).
+
 ## 1.4.7 – Nov. 23, 2026
 
 - The single-card hours table has a wider day-label column so weekday range

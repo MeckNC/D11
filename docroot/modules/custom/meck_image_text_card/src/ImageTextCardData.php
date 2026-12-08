@@ -158,10 +158,10 @@ final class ImageTextCardData {
       'title' => static::line($card['title'], self::TITLE_MAX),
       'text' => mb_substr(trim(is_scalar($card['text']) ? (string) $card['text'] : ''), 0, 400),
       'link' => static::line($card['link'], 2048),
-      'action_text' => static::line($card['action_text'], 40) ?: 'Learn More',
+      'action_text' => static::line($card['action_text'], 80) ?: 'Learn More',
       'action_style' => static::actionStyle($card['action_style']),
       'link2' => static::line($card['link2'], 2048),
-      'action_text2' => static::line($card['action_text2'], 40),
+      'action_text2' => static::line($card['action_text2'], 80),
       'action_style2' => static::buttonStyle($card['action_style2']),
     ];
   }
@@ -196,7 +196,7 @@ final class ImageTextCardData {
       'columns' => in_array((string) $d['columns'], self::COLUMNS, TRUE) ? (string) $d['columns'] : '3',
       'color' => preg_match('~^[a-z0-9_]+/[a-z0-9_]+$~', $color) ? $color : self::DEFAULT_COLOR,
       'cards' => array_slice($cards, 0, self::MAX_CARDS),
-      'more_text' => static::line($d['more_text'], 40) ?: 'See More',
+      'more_text' => static::line($d['more_text'], 80) ?: 'See More',
       'more_link' => static::line($d['more_link'], 2048),
       'default_image' => is_scalar($d['default_image']) && preg_match('/^[0-9a-f-]{36}$/i', (string) $d['default_image']) ? (string) $d['default_image'] : '',
       'phone' => in_array((string) $d['phone'], self::PHONE, TRUE) ? (string) $d['phone'] : 'stack',

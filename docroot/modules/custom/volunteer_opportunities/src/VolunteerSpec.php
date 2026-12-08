@@ -149,7 +149,7 @@ final class VolunteerSpec {
         'signup_text' => [
           'type' => 'text',
           'title' => 'Sign-up button text',
-          'maxlength' => 40,
+          'maxlength' => 80,
           'size' => 30,
           'default' => 'Sign up',
           'description' => 'Screen readers also hear the opportunity name, for example "Sign up for Park cleanup day".',
@@ -158,7 +158,7 @@ final class VolunteerSpec {
         'waitlist_text' => [
           'type' => 'text',
           'title' => 'Waitlist button text',
-          'maxlength' => 40,
+          'maxlength' => 80,
           'size' => 30,
           'default' => 'Join waitlist',
           'group' => 'display',

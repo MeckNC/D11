@@ -1,6 +1,11 @@
 # Changelog
 
 
+
+## 1.6.1 – Dec. 7, 2026
+
+- Each person's email address shows as a mailto: link (Email row), and the phone link uses digits only (tel:7043361234). Only a valid 10-digit phone number is a link; anything else stays plain text. Phone and email links are at least 24px tall with a visible focus ring.
+
 ## 1.6.0 – Dec. 7, 2026
 
 - One block holds up to 500 people (was 100; `StaffDirectoryData::MAX_PEOPLE`), so a large

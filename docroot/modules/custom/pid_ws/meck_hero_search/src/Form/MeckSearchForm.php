@@ -115,7 +115,7 @@ final class MeckSearchForm extends ConfigFormBase {
         '#title' => $this->t('Capsule @n text', ['@n' => $n]),
         '#title_display' => 'invisible',
         '#default_value' => $pill['label'] ?? '',
-        '#maxlength' => 40,
+        '#maxlength' => 80,
         '#size' => 20,
       ];
       $row['target'] = [

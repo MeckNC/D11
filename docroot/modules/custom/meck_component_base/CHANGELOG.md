@@ -1,5 +1,10 @@
 # Changelog
 
+
+## 1.6.6 – Dec. 7, 2026
+
+- New ContactLinks: emails and US phone numbers in plain text become mailto: and tel: links (digits only in the href), with hidden context ("email for NAME") for screen readers; anything else stays escaped text.
+
 ## 1.6.4 – Dec. 2, 2026
 
 - AQ Widgets: every block in that category (including Air quality, from

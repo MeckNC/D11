@@ -5,6 +5,11 @@
 
 
 
+
+## 1.4.3 – Dec. 7, 2026
+
+- Emails and phone numbers in the card text are links (mailto:, tel:), with the commissioner's name for screen readers. The links sit above the whole-card link area and have a visible focus ring.
+
 ## 1.4.2 – Dec. 7, 2026
 
 - The title uses the homepage section heading design (meck_heading: teal, the Typography size of

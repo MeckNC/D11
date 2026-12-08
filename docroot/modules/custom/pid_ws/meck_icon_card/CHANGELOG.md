@@ -3,6 +3,11 @@
 
 
 
+
+## 1.3.3 – Dec. 7, 2026
+
+- "Also popular" label: up to 80 characters (was 40).
+
 ## 1.3.2 – Dec. 7, 2026
 
 - Card titles are kept whole (up to 255 characters, a page title's own limit). They were cut

@@ -1,6 +1,11 @@
 # Changelog
 
 
+
+## 1.5.2 – Dec. 7, 2026
+
+- Link text, Button 1 and 2 text and the See More text: up to 80 characters (was 40).
+
 ## 1.5.1 – Dec. 7, 2026
 
 - Card titles are kept whole (up to 255 characters, a page title's own limit). They were cut

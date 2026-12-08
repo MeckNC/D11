@@ -434,3 +434,18 @@
   font-size: var(--meck-type-body-size, 1.125rem);
   line-height: var(--meck-type-body-line-height, 1.5);
 }
+
+/* 1.4.3 (Mike, Dec. 7, 2026): email and phone links in the card text sit
+   above the whole-card link area, so they can be clicked and focused. */
+.meck-cc__text .meck-contact-link {
+  position: relative;
+  z-index: 2;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  overflow-wrap: anywhere;
+}
+.meck-cc__text .meck-contact-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

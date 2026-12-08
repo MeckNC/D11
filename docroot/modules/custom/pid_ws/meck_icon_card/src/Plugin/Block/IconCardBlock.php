@@ -263,7 +263,7 @@ final class IconCardBlock extends BlockBase implements ContainerFactoryPluginInt
       '#type' => 'textfield',
       '#title' => $this->t('Label'),
       '#default_value' => $d['also_label'],
-      '#maxlength' => 40,
+      '#maxlength' => 80,
       '#description' => $this->t('Default: "Also popular:". The row shows only when it has at least one link.'),
     ];
     $form['also']['links'] = [
