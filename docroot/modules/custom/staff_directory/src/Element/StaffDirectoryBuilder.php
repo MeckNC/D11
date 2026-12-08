@@ -61,7 +61,27 @@ class StaffDirectoryBuilder extends FormElementBase {
     if ($input === FALSE) {
       return $element['#default_value'] ?? [];
     }
-    return is_array($input) ? $input : [];
+    $input = is_array($input) ? $input : [];
+    // 1.6.0: the form shows one page of people at a time. The people on
+    // other pages are not in the submitted input; take them from the form
+    // state, and the shown ones (keyed by their place in the list) from the
+    // input.
+    $state = $form_state->get(static::storageKey($element['#parents'] ?? []));
+    if (is_array($state) && isset($state['section']) && !empty($state['paged'])) {
+      foreach (StaffDirectorySpec::definition()['lists'] as $list => $info) {
+        $group = $info['group'] ?? NULL;
+        $path = $group ? [$group, $list, 'items'] : [$list, 'items'];
+        $shown = NestedArray::getValue($input, $path);
+        $merged = array_values((array) ($state['section'][$list] ?? []));
+        foreach (is_array($shown) ? $shown : [] as $i => $row) {
+          if (is_int($i) && isset($merged[$i]) && is_array($row)) {
+            $merged[$i] = $row + $merged[$i];
+          }
+        }
+        NestedArray::setValue($input, $path, $merged);
+      }
+    }
+    return $input;
   }
 
   /**
@@ -88,6 +108,16 @@ class StaffDirectoryBuilder extends FormElementBase {
         'message' => '',
         'focus' => '',
       ];
+      $form_state->set($key, $state);
+    }
+    // 1.6.0: once a list has more people than one page, the input holds
+    // only the shown page (valueCallback() adds the rest).
+    $paged = FALSE;
+    foreach ($spec['lists'] as $list => $info) {
+      $paged = $paged || count((array) ($state['section'][$list] ?? [])) > StaffDirectoryData::EDIT_PAGE;
+    }
+    if ($paged !== !empty($state['paged'])) {
+      $state['paged'] = $paged;
       $form_state->set($key, $state);
     }
     $section = $state['section'];
@@ -197,7 +227,17 @@ class StaffDirectoryBuilder extends FormElementBase {
       }
       $fieldset['items'] = ['#type' => 'container'];
       $first = array_key_first($info['fields']);
-      foreach ($items as $i => $item) {
+      // 1.6.0: one page of people at a time (see EDIT_PAGE).
+      $per = StaffDirectoryData::EDIT_PAGE;
+      $pages = max(1, (int) ceil($count / $per));
+      $page = min(max(0, (int) ($state['page'][$list] ?? 0)), $pages - 1);
+      $shown = $pages > 1 ? array_slice($items, $page * $per, $per, TRUE) : $items;
+      if ($pages > 1) {
+        $fieldset['pager'] = static::pager($button, $list, $page, $pages, $count, $per, $info);
+        $fieldset['pager']['#weight'] = -10;
+        $fieldset['items']['#weight'] = 0;
+      }
+      foreach ($shown as $i => $item) {
         $n = $i + 1;
         $summary = [];
         foreach ($info['summary'] ?? [$first] as $sf) {
@@ -243,6 +283,10 @@ class StaffDirectoryBuilder extends FormElementBase {
           $box['ops']['remove'] = $button($list, 'remove', $i, new TranslatableMarkup('Remove'), "$list-remove-$i", ['mk-builder__op--remove'], new TranslatableMarkup('Remove: @label @n, @name', $aria_args));
         }
         $fieldset['items'][$i] = $box;
+      }
+      if ($pages > 1) {
+        $fieldset['pager_bottom'] = static::pager($button, $list, $page, $pages, $count, $per, $info, 'bottom');
+        $fieldset['pager_bottom']['#weight'] = 5;
       }
       if ($count < $max) {
         $fieldset['add'] = $button($list, 'add', 0, new TranslatableMarkup('Add another @label', ['@label' => mb_strtolower($label)]), "$list-add", ['mk-builder__op--add']);
@@ -311,6 +355,46 @@ class StaffDirectoryBuilder extends FormElementBase {
     static::applyTabs($element, $spec);
     StaffDirectorySpec::alterElement($element, $section);
     return $element;
+  }
+
+  /**
+   * 1.6.0: the people pager: "People 26 to 50 of 285", Previous, Next and
+   * a button for each page (real buttons, in a labeled navigation group).
+   */
+  protected static function pager(callable $button, string $list, int $page, int $pages, int $count, int $per, array $info, string $where = 'top'): array {
+    $plural = mb_strtolower((string) new TranslatableMarkup($info['plural']));
+    $from = $page * $per + 1;
+    $to = min($count, ($page + 1) * $per);
+    $out = [
+      '#type' => 'container',
+      '#attributes' => [
+        'class' => ['mk-builder__pager'],
+        'role' => 'navigation',
+        'aria-label' => (string) new TranslatableMarkup('Pages of @plural (@where)', ['@plural' => $plural, '@where' => $where === 'top' ? new TranslatableMarkup('top') : new TranslatableMarkup('bottom')]),
+      ],
+      'status' => [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => new TranslatableMarkup('Showing @plural @from to @to of @count.', ['@plural' => $plural, '@from' => $from, '@to' => $to, '@count' => $count]),
+        '#attributes' => ['class' => ['mk-builder__help']],
+      ],
+    ];
+    $suffix = $where === 'top' ? '' : '-b';
+    if ($page > 0) {
+      $out['prev'] = $button($list, 'page', $page - 1, new TranslatableMarkup('Previous @n', ['@n' => $per]), "$list-page-prev$suffix");
+    }
+    for ($p = 0; $p < $pages; $p++) {
+      $label = new TranslatableMarkup('@from–@to', ['@from' => $p * $per + 1, '@to' => min($count, ($p + 1) * $per)]);
+      $b = $button($list, 'page', $p, $label, "$list-page-$p$suffix", $p === $page ? ['is-active'] : [], new TranslatableMarkup('@from–@to: @plural @from to @to', ['@from' => $p * $per + 1, '@to' => min($count, ($p + 1) * $per), '@plural' => $plural]));
+      if ($p === $page) {
+        $b['#attributes']['aria-current'] = 'page';
+      }
+      $out['p' . $p] = $b;
+    }
+    if ($page < $pages - 1) {
+      $out['next'] = $button($list, 'page', $page + 1, new TranslatableMarkup('Next @n', ['@n' => $per]), "$list-page-next$suffix");
+    }
+    return $out;
   }
 
   /**
@@ -790,6 +874,20 @@ class StaffDirectoryBuilder extends FormElementBase {
         }
         break;
 
+      case 'page':
+        // 1.6.0: show another page of people (the edits on this page are
+        // kept: they are in $items already).
+        $per = StaffDirectoryData::EDIT_PAGE;
+        $page = max(0, min($i, (int) ceil($count / $per) - 1));
+        $message = new TranslatableMarkup('Showing @plural @from to @to of @count.', [
+          '@plural' => mb_strtolower((string) new TranslatableMarkup($info['plural'])),
+          '@from' => $page * $per + 1,
+          '@to' => min($count, ($page + 1) * $per),
+          '@count' => $count,
+        ]);
+        $focus = "$list-first-" . ($page * $per);
+        break;
+
       case 'up':
       case 'down':
         $to = $trigger['#mk_op'] === 'up' ? $i - 1 : $i + 1;
@@ -807,10 +905,20 @@ class StaffDirectoryBuilder extends FormElementBase {
         break;
     }
     $section[$list] = $items;
+    // 1.6.0: show the page with the person the action points to.
+    $pages_state = (array) ($form_state->get($key)['page'] ?? []);
+    if (preg_match('/^' . preg_quote($list, '/') . '-(?:first|up|down)-(\d+)$/', $focus, $m)) {
+      $pages_state[$list] = intdiv((int) $m[1], StaffDirectoryData::EDIT_PAGE);
+    }
+    elseif ($focus === "$list-add") {
+      $pages_state[$list] = intdiv(max(0, count($items) - 1), StaffDirectoryData::EDIT_PAGE);
+    }
     $form_state->set($key, [
       'section' => $section,
       'message' => (string) $message,
       'focus' => $focus,
+      'page' => $pages_state,
+      'paged' => !empty($form_state->get($key)['paged']),
     ] + $extra);
     // Clear the submitted input so the rebuilt form shows the new order.
     $input = $form_state->getUserInput();
