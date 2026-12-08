@@ -26,7 +26,10 @@ const base = { css: common('css'), js: common('js') };
 writeFileSync(join(out, 'base.json'), `${JSON.stringify(base, null, 1)}\n`);
 const own = (list, key) => (list || []).filter((p) => !p.startsWith('public://') && !base[key].includes(p));
 
-const clean = (label) => String(label).replace(/^Meck\s+/i, '').replace(/\s*\(.*?\)\s*$/, '').trim() || String(label);
+const clean = (label) => {
+  const text = String(label).replace(/^Meck\s+/i, '').replace(/\s*\(.*?\)\s*$/, '').trim() || String(label);
+  return text[0].toUpperCase() + text.slice(1);
+};
 const ident = (text, used) => {
   let id = String(text).replace(/[^A-Za-z0-9]+(.)?/g, (m, c) => (c ? c.toUpperCase() : '')).replace(/^[^A-Za-z]+/, '') || 'Sample';
   id = id[0].toUpperCase() + id.slice(1);
