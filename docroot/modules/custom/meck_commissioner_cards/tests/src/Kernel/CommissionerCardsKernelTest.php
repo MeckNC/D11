@@ -48,7 +48,8 @@ class CommissionerCardsKernelTest extends KernelTestBase {
           'seat' => 'County Commissioner',
           'district' => 'At Large',
           'party' => 'democrat',
-          'text' => 'First elected in 2020.',
+          'email' => 'Vice.Chair@MecklenburgCountyNC.gov',
+          'phone' => '980-314-2000',
           'link' => '/commissioners/vice-chair',
         ],
         [
@@ -116,12 +117,14 @@ class CommissionerCardsKernelTest extends KernelTestBase {
     $items = $x->query('//ul[contains(@class,"meck-cc__grid")]/li');
     $this->assertSame(3, $items->length);
 
-    // Names are H3 (not links); a card with a bio has one link, the button.
+    // Names are H3 (not links); a card with a bio has one button link (1.5.0:
+    // plus its Email and Phone links).
     $this->assertSame(4, $x->query('//h3[@class="meck-cc__name"]')->length);
     $this->assertSame(0, $x->query('//h3//a')->length);
     $first = $items->item(0);
-    $links = $x->query('.//a', $first);
+    $links = $x->query('.//a[contains(@class, "meck-cc__button")]', $first);
     $this->assertSame(1, $links->length);
+    $this->assertSame(2, $x->query('.//a[@class="meck-cc__contact-link"]', $first)->length);
     // A Meck button (meck_buttons) in the party's tone.
     $this->assertSame('meck-cc__button meck-button meck-button--solid meck-button--blue', $links->item(0)->getAttribute('class'));
     $this->assertSame('/commissioners/vice-chair', $links->item(0)->getAttribute('href'));
@@ -181,7 +184,7 @@ class CommissionerCardsKernelTest extends KernelTestBase {
     $data = $this->sample();
     $data['button_text'] = 'Meet  the commissioner';
     $x = $this->renderCards($data);
-    $this->assertStringContainsString('Meet the commissioner, Sample Vice Chair', preg_replace('/\s+/', ' ', $x->query('//a')->item(1)->textContent));
+    $this->assertStringContainsString('Meet the commissioner, Sample Vice Chair', preg_replace('/\s+/', ' ', $x->query('//a[contains(@class, "meck-cc__button")]')->item(1)->textContent));
     $this->assertSame('View Biography', CommissionerData::normalize([])['button_text']);
   }
 
@@ -236,7 +239,7 @@ class CommissionerCardsKernelTest extends KernelTestBase {
     $data = $this->sample();
     $data['cards'][0]['chair'] = TRUE;
     $data['columns'] = '6';
-    $data['cards'][] = ['name' => '', 'seat' => '', 'text' => ''];
+    $data['cards'][] = ['name' => '', 'seat' => '', 'email' => '', 'phone' => ''];
     $n = CommissionerData::normalize($data);
     $this->assertSame('3', $n['columns']);
     $this->assertCount(4, $n['cards']);
@@ -297,6 +300,26 @@ class CommissionerCardsKernelTest extends KernelTestBase {
     // No title or intro: the block renders as before.
     $plain = $this->renderCards($this->sample());
     $this->assertSame(0, $plain->query('//section[contains(@class,"meck-cc-block")]')->length);
+  }
+
+
+  /**
+   * 1.5.0: Email and Phone are links with the name for screen readers;
+   * a card with neither prints no contact list; the old text is split.
+   */
+  public function testEmailPhone(): void {
+    $build = $this->container->get('plugin.manager.block')->createInstance('meck_commissioner_cards', ['data' => CommissionerData::normalize($this->sample())])->build();
+    $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
+    $this->assertStringContainsString('href="mailto:Vice.Chair@MecklenburgCountyNC.gov">Vice.Chair@MecklenburgCountyNC.gov<span class="visually-hidden">, email for Sample Vice Chair</span></a>', $html);
+    $this->assertStringContainsString('href="tel:9803142000">980-314-2000<span class="visually-hidden">, phone for Sample Vice Chair</span></a>', $html);
+    $this->assertSame(1, substr_count($html, 'meck-cc__contact"'));
+    $this->assertStringNotContainsString('meck-cc__text', $html);
+    $errors = \Drupal\meck_commissioner_cards\CommissionerData::cardErrors(\Drupal\meck_commissioner_cards\CommissionerData::normalizeCard(['name' => 'A', 'link' => '/a', 'email' => 'not-an-email', 'phone' => '336-2472']), 1);
+    $this->assertArrayHasKey('email', $errors);
+    $this->assertArrayHasKey('phone', $errors);
+    require_once \Drupal::service('extension.list.module')->getPath('meck_commissioner_cards') . '/meck_commissioner_cards.post_update.php';
+    $this->assertSame(['a.b@mecknc.gov', '980-314-2000', ''], _meck_commissioner_cards_split_contact('Email: a.b@mecknc.gov Phone: 980-314-2000'));
+    $this->assertSame(['', '', 'First elected in 2018.'], _meck_commissioner_cards_split_contact('First elected in 2018.'));
   }
 
 }

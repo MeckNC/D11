@@ -6,6 +6,7 @@ namespace Drupal\meck_commissioner_cards;
 
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\meck_component_base\LinkField;
+use Drupal\meck_component_base\ContactLinks;
 
 /**
  * Saved settings of a Commissioner cards block: defaults, cleaning, checks.
@@ -35,7 +36,9 @@ final class CommissionerData {
     'role' => 60,
     'seat' => 80,
     'district' => 40,
-    'text' => 240,
+    // 1.5.0: Email and Phone replace "Short text".
+    'email' => 254,
+    'phone' => 40,
     'button_text' => 40,
   ];
 
@@ -81,7 +84,8 @@ final class CommissionerData {
       'district' => '',
       'party' => 'none',
       'photo' => '',
-      'text' => '',
+      'email' => '',
+      'phone' => '',
       'link' => '',
       'chair' => FALSE,
     ];
@@ -125,10 +129,13 @@ final class CommissionerData {
 
   /**
    * One normalized card.
+   *
+   * 1.5.0: Email and Phone replace "Short text"; a saved card's old text is
+   * moved by meck_commissioner_cards_post_update_email_phone().
    */
   public static function normalizeCard(array $card): array {
     $out = static::emptyCard();
-    foreach (['name', 'role', 'seat', 'district', 'text'] as $key) {
+    foreach (['name', 'role', 'seat', 'district', 'email', 'phone'] as $key) {
       $out[$key] = trim((string) preg_replace('/\s+/u', ' ', (string) ($card[$key] ?? '')));
     }
     $out['party'] = Party::key((string) ($card['party'] ?? ''));
@@ -143,7 +150,7 @@ final class CommissionerData {
    * TRUE when the editor left every field of a card empty.
    */
   public static function isEmpty(array $card): bool {
-    foreach (['name', 'role', 'seat', 'district', 'photo', 'text', 'link'] as $key) {
+    foreach (['name', 'role', 'seat', 'district', 'photo', 'email', 'phone', 'link'] as $key) {
       if (trim((string) ($card[$key] ?? '')) !== '') {
         return FALSE;
       }
@@ -168,6 +175,14 @@ final class CommissionerData {
     }
     elseif (LinkField::safe($card['link']) === NULL) {
       $errors['link'] = new TranslatableMarkup('Card @n link: pick a page or paste a full web address starting with https://.', $args);
+    }
+    // 1.5.0: Email and Phone are checked, so only real addresses and
+    // numbers become links.
+    if ($card['email'] !== '' && !filter_var($card['email'], FILTER_VALIDATE_EMAIL)) {
+      $errors['email'] = new TranslatableMarkup('Card @n email: enter an address like name@mecknc.gov.', $args);
+    }
+    if ($card['phone'] !== '' && ContactLinks::tel($card['phone']) === NULL) {
+      $errors['phone'] = new TranslatableMarkup('Card @n phone: enter a 10-digit number like 980-314-2000.', $args);
     }
     foreach (self::MAX_LENGTH as $key => $max) {
       if (isset($card[$key]) && !isset($errors[$key]) && mb_strlen((string) $card[$key]) > $max) {

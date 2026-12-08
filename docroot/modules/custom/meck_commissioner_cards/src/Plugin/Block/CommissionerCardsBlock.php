@@ -208,13 +208,21 @@ final class CommissionerCardsBlock extends BlockBase {
         '#default_value' => $card['chair'],
       ];
       $c['photo'] = $this->photoField($bundles, $card['photo']);
-      $c['text'] = [
-        '#type' => 'textarea',
-        '#title' => $this->t('Short text (optional)'),
-        '#default_value' => $card['text'],
-        '#rows' => 2,
-        '#maxlength' => CommissionerData::MAX_LENGTH['text'],
-        '#description' => $this->t('For example "First elected in 2018."'),
+      // 1.5.0 (Mike, Dec. 7, 2026): Email and Phone replace "Short text";
+      // each shows on its own line as a link.
+      $c['email'] = [
+        '#type' => 'email',
+        '#title' => $this->t('Email (optional)'),
+        '#default_value' => $card['email'],
+        '#maxlength' => CommissionerData::MAX_LENGTH['email'],
+        '#description' => $this->t('Shown as a link that opens an email to this address.'),
+      ];
+      $c['phone'] = [
+        '#type' => 'tel',
+        '#title' => $this->t('Phone (optional)'),
+        '#default_value' => $card['phone'],
+        '#maxlength' => CommissionerData::MAX_LENGTH['phone'],
+        '#description' => $this->t('A 10-digit number, for example 980-314-2000. Shown as typed, as a link that calls it.'),
       ];
       $c['link'] = LinkField::element([
         '#title' => $this->t('Bio page'),
@@ -289,7 +297,8 @@ final class CommissionerCardsBlock extends BlockBase {
         'district' => $row['district'] ?? '',
         'party' => $row['party'] ?? 'none',
         'photo' => static::photoUuid($row['photo'] ?? ''),
-        'text' => $row['text'] ?? '',
+        'email' => $row['email'] ?? '',
+        'phone' => $row['phone'] ?? '',
         'link' => $row['link'] ?? '',
         'chair' => !empty($row['chair']),
       ]);

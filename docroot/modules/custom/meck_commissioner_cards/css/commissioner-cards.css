@@ -435,17 +435,36 @@
   line-height: var(--meck-type-body-line-height, 1.5);
 }
 
-/* 1.4.3 (Mike, Dec. 7, 2026): email and phone links in the card text sit
-   above the whole-card link area, so they can be clicked and focused. */
-.meck-cc__text .meck-contact-link {
+/* 1.5.0 (Mike, Dec. 7, 2026): Email and Phone lines under the district.
+   The links sit above the whole-card link area, so they can be clicked and
+   focused; 24px tall targets, a visible focus ring, long addresses wrap. */
+.meck-cc__contact {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.meck-cc__contact-item {
+  margin: 0 0 0.25rem;
+  overflow-wrap: anywhere;
+}
+.meck-cc__contact-label {
+  font-weight: 700;
+}
+.meck-cc__contact-link {
   position: relative;
   z-index: 2;
-  color: inherit;
+  display: inline-block;
+  min-height: 24px;
+  padding-block: 0.125rem;
+  color: var(--meck-county-2027-county-dark-blue, #213F7D);
   text-decoration: underline;
   text-underline-offset: 0.15em;
   overflow-wrap: anywhere;
 }
-.meck-cc__text .meck-contact-link:focus-visible {
+.meck-cc__contact-link:hover {
+  text-decoration-thickness: 2px;
+}
+.meck-cc__contact-link:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
