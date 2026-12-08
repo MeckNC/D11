@@ -1,6 +1,13 @@
 # Changelog
 
 
+
+## 1.4.4 – Dec. 8, 2026
+
+- The services listing asks the index for every field cards read (audience, category, location and
+  the rest), not only the view's own fields, so Find a Service's Audience, Category and Facility
+  filters fill in.
+
 ## 1.4.3 – Dec. 7, 2026
 
 - Card titles are kept whole (up to 255 characters, a page title's own limit). They were cut

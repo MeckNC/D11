@@ -172,6 +172,55 @@ final class SiteScope {
   }
 
   /**
+   * 1.8.2: the index names of the sites on this platform, or [] when unknown.
+   *
+   * Mike, Dec. 7, 2026: the Stage index also holds thousands of old items
+   * from earlier site ids (random six-letter hashes), duplicates of today's
+   * pages without today's fields. "Every site" means these sites, so the old
+   * items never show. Read from the platform's sites list (MEO).
+   *
+   * @return string[]
+   *   Names, for example county, parks, hlc.
+   */
+  public static function currentSites(): array {
+    static $names = NULL;
+    if ($names !== NULL) {
+      return $names;
+    }
+    $names = [];
+    $cache = \Drupal::cache();
+    if ($hit = $cache->get('meck_search:current_sites')) {
+      return $names = $hit->data;
+    }
+    $group = (string) ($_ENV['AH_SITE_GROUP'] ?? getenv('AH_SITE_GROUP'));
+    $file = $group !== '' ? "/var/www/site-php/$group/$group-sites.inc" : '';
+    $hosts = [];
+    if ($file !== '' && is_readable($file)) {
+      $hosts = (static function (string $file): array {
+        $sites = [];
+        include $file;
+        return is_array($sites) ? array_keys($sites) : [];
+      })($file);
+    }
+    if ($hosts && function_exists('meck_meo_site_key')) {
+      foreach ($hosts as $host) {
+        try {
+          $key = (string) meck_meo_site_key((string) $host);
+        }
+        catch (\Throwable) {
+          $key = '';
+        }
+        if ($key !== '') {
+          $names[] = self::INDEX_NAMES[$key] ?? $key;
+        }
+      }
+    }
+    $names = self::includeList(array_values(array_unique($names)));
+    $cache->set('meck_search:current_sites', $names, time() + 3600);
+    return $names;
+  }
+
+  /**
    * 1.8.0: whether the search asks for this site only (?scope=site).
    */
   public static function searchThisSite(): bool {

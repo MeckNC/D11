@@ -360,6 +360,14 @@ class ServiceSource {
       $view->setArguments(array_values($args));
       $view->block_preview = $preview;
       try {
+        // 1.4.4 (Mike, Dec. 7, 2026): the view asks the index only for the
+        // fields it shows, so audience, category, location and the other
+        // card fields came back empty. Ask for every field cards read.
+        $view->build();
+        if (isset($view->query) && method_exists($view->query, 'getSearchApiQuery') && ($query = $view->query->getSearchApiQuery())) {
+          $wanted = array_map(static fn(array $f): string => $f[1], self::FIELDS + self::MULTI_FIELDS);
+          $query->setOption('search_api_retrieved_field_values', array_values(array_unique(array_merge((array) $query->getOption('search_api_retrieved_field_values', []), $wanted))));
+        }
         $view->execute();
       }
       catch (\Throwable $e) {

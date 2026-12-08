@@ -31,6 +31,12 @@ class MeckSiteHash extends SearchApiStandard {
     // Which sites: Listing settings, through \Drupal\meck_search\SiteScope.
     $sites = SiteScope::forView($this->view->id());
     if ($sites === NULL) {
+      // 1.8.2: every site means the sites on this platform, so old items
+      // left in the index under earlier site ids never show.
+      $current = SiteScope::currentSites();
+      if ($current) {
+        $this->query->addCondition('hash', $current, 'IN');
+      }
       return;
     }
     // Dec. 5, 2026: on a department site, County News and Calendar items
