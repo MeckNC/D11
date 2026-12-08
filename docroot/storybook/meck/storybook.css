@@ -1,0 +1,25 @@
+/* Storybook frame for the Meck samples and the Foundations pages. */
+body.sb-show-main { margin: 0; background: #fff; }
+.sb-meck-frame { padding: 0; }
+.sb-meck-main { display: block; }
+.sb-page { max-width: 72rem; margin: 0 auto; padding: 2rem 1.5rem 3rem; font-family: Roboto, "Helvetica Neue", Arial, sans-serif; color: #1b1b1b; text-align: left; }
+.sb-page > p { max-width: 48rem; }
+.sb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: 1rem; margin: 1rem 0 2.5rem; padding: 0; list-style: none; }
+.sb-swatch { overflow: hidden; border: 1px solid #dfe1e2; border-radius: 0.5rem; background: #fff; }
+.sb-swatch__chip { display: flex; align-items: flex-end; height: 6rem; padding: 0.5rem 0.75rem; font-size: 0.875rem; font-weight: 700; }
+.sb-swatch__body { padding: 0.75rem; font-size: 0.875rem; line-height: 1.5; }
+.sb-swatch__body strong { display: block; font-size: 1rem; }
+.sb-swatch code, .sb-spec code { font-family: "Roboto Mono", ui-monospace, monospace; font-size: 0.8125rem; word-break: break-all; }
+.sb-gradient { height: 7rem; border-radius: 0.5rem; }
+.sb-type-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(14rem, 1fr); gap: 1.5rem; padding: 1.5rem 0; border-top: 1px solid #dfe1e2; }
+.sb-type-row > :first-child > * { margin-top: 0; }
+.sb-spec { margin: 0; font-size: 0.875rem; line-height: 1.6; color: #3d4551; }
+.sb-spec dt { float: left; clear: left; width: 6.5rem; font-weight: 700; }
+.sb-spec dd { margin: 0 0 0 6.5rem; }
+.sb-buttons { display: grid; grid-template-columns: 7rem repeat(3, max-content); gap: 1rem 1.5rem; align-items: center; margin: 1rem 0 2.5rem; }
+.sb-buttons__tone { font-weight: 700; }
+.sb-band { display: flex; flex-wrap: wrap; gap: 1rem; padding: 1.5rem; border-radius: 0.5rem; }
+@media (max-width: 40em) {
+  .sb-type-row { grid-template-columns: 1fr; }
+  .sb-buttons { grid-template-columns: 1fr; }
+}
