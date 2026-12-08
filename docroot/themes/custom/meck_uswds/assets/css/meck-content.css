@@ -2003,6 +2003,38 @@ form[data-drupal-selector^="views-exposed-form-search-page"].usa-search .meckco-
     background-image: none;
   }
 }
+/* 1.0.109: Better Exposed Filters puts the fields in .form--inline (a
+   row); stack them as in Mike's mockup. */
+form[data-drupal-selector^="views-exposed-form-search-page"].usa-search .form--inline {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1.25rem;
+  width: 100%;
+}
+form[data-drupal-selector^="views-exposed-form-search-page"].usa-search .form--inline > * {
+  float: none;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+form[data-drupal-selector^="views-exposed-form-search-page"].usa-search .form--inline > .meck-suggest:empty {
+  display: none;
+}
+form[data-drupal-selector^="views-exposed-form-search-page"].usa-search fieldset.meck-search-scope {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+form[data-drupal-selector^="views-exposed-form-search-page"].usa-search fieldset.meck-search-scope legend {
+  margin: 0 0 0.25rem;
+  padding: 0;
+  font-weight: 700;
+}
+form[data-drupal-selector^="views-exposed-form-search-page"].usa-search fieldset.meck-search-scope .usa-radio {
+  background: transparent;
+}
 /* Nothing in this department: offer every County site. */
 .meck-search-empty {
   max-width: 40rem;
