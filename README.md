@@ -176,17 +176,16 @@ Then follow 2a or 2b with `ddev drush`.
 
 ## Theme development
 
-### meck (Yarn, webpack, Storybook)
+### meck (Yarn, webpack)
 
 ```bash
 cd docroot/themes/custom/meck
 yarn install
 npm run build     # production build into dist/
-npm run develop   # webpack watch plus Storybook on port 6006
+npm run develop   # webpack watch
 ```
 
-Other scripts: `npm run lint`, `npm run test`, `npm run format`. The component Storybook is in
-`storybook/` (Meck colors, typography, buttons and the D11 components; see `storybook/README.md`).
+Other scripts: `npm run lint`, `npm run test`, `npm run format`.
 
 ### meck_uswds (npm, Sass)
 

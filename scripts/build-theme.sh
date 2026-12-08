@@ -41,4 +41,3 @@ git status
 git remote -v
 success_message "Theme building process completed for all custom themes."
 
-# The D11 Storybook is built from /storybook (see storybook/README.md).
