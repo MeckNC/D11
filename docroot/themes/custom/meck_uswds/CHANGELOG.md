@@ -4,6 +4,12 @@
 
 
 
+## 1.0.115 – Dec. 8, 2026
+
+- Mega menus, desktop (Mike, Dec. 8): links that wrap to two lines ("Business and Individual
+  Personal Property") no longer have 38px between their lines; line height 1.3 with more
+  padding around each link.
+
 ## 1.0.114 – Dec. 8, 2026
 
 - Mega menus, desktop (Mike, Dec. 8): on hover and keyboard focus a bright blue fill wipes in
