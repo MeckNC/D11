@@ -215,7 +215,7 @@ final class IconCardBlock extends BlockBase implements ContainerFactoryPluginInt
         '#type' => 'textfield',
         '#title' => $this->t('Card @n title', ['@n' => $n]),
         '#default_value' => $card['title'],
-        '#maxlength' => 80,
+        '#maxlength' => 255,
         '#size' => 30,
         '#attributes' => ['class' => ['mic-card-row-title']],
       ];

@@ -217,7 +217,7 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
       $uuid = is_scalar($row['media_uuid'] ?? NULL) ? trim((string) $row['media_uuid']) : '';
       $clean = [
         'url' => $line($row['url'] ?? '', 2048),
-        'title' => $line($row['title'] ?? '', 150),
+        'title' => $line($row['title'] ?? '', 255),
         'summary' => $line($row['summary'] ?? '', 600),
         'media_uuid' => preg_match('/^[0-9a-f-]{36}$/i', $uuid) ? $uuid : '',
       ];
@@ -543,7 +543,7 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
         '#type' => 'textfield',
         '#title' => $this->t('Title (required for a link that is not a service; for a service, replaces its own)'),
         '#default_value' => $row['title'],
-        '#maxlength' => 150,
+        '#maxlength' => 255,
       ];
       $form['rows'][$i]['summary'] = [
         '#type' => 'textarea',

@@ -241,7 +241,7 @@ final class ImageTextBlock extends BlockBase implements ContainerFactoryPluginIn
       '#type' => 'textfield',
       '#title' => $this->t('Heading'),
       '#default_value' => $item['title'],
-      '#maxlength' => 150,
+      '#maxlength' => 255,
     ];
     $el['accent'] = $this->accentPicker($item['accent']);
     $el['text'] = [

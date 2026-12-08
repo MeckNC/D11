@@ -19,6 +19,13 @@ use Drupal\meck_component_base\LinkField;
 final class ImageTextData {
 
   /**
+   * Longest card title kept: a page title's own limit (Mike, Dec. 7, 2026).
+   *
+   * Titles were cut mid-word at a shorter limit; the whole title shows now.
+   */
+  public const TITLE_MAX = 255;
+
+  /**
    * Most items in one block.
    */
   public const MAX_ITEMS = 12;
@@ -126,7 +133,7 @@ final class ImageTextData {
       'media_uuid' => preg_match('/^[0-9a-f-]{36}$/i', $uuid) ? $uuid : '',
       'side' => in_array($item['side'], self::SIDES, TRUE) ? $item['side'] : 'left',
       'tag' => static::line($item['tag'], 40),
-      'title' => static::line($item['title'], 150),
+      'title' => static::line($item['title'], self::TITLE_MAX),
       'accent' => static::ref($item['accent']),
       'text' => mb_substr($text, 0, 1500),
       'link' => static::line($item['link'], 2048),
