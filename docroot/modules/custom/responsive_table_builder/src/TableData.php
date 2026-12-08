@@ -90,6 +90,16 @@ final class TableData {
   public const BREAKPOINTS = [480, 640, 768, 1024];
 
   /**
+   * Compact storage compresses rows larger than this many bytes of JSON.
+   */
+  public const COMPRESS_OVER = 4096;
+
+  /**
+   * Largest unpacked rows_z accepted, in bytes.
+   */
+  public const UNPACK_MAX = 4194304;
+
+  /**
    * Inline HTML tags allowed in cells without a text format (version 1.0).
    */
   public const ALLOWED_TAGS = ['a', 'strong', 'em', 'b', 'i', 'br', 'code', 'abbr', 'sub', 'sup'];
@@ -155,6 +165,9 @@ final class TableData {
     ];
 
     $rows = is_array($data['rows'] ?? NULL) ? array_values($data['rows']) : [];
+    if (!$rows && is_string($data['rows_z'] ?? NULL) && $data['rows_z'] !== '') {
+      $rows = static::unpackRows($data['rows_z']);
+    }
     $rows = array_slice(array_filter($rows, 'is_array'), 0, static::MAX_ROWS);
     $cols = 1;
     foreach ($rows as $row) {
@@ -164,15 +177,105 @@ final class TableData {
     if (!$rows) {
       $rows = [[]];
     }
+    // 1.7.1: compact storage leaves out the format of cells that use the
+    // table's most common one (cell_format); fill it back in.
+    $cell_format = is_string($data['cell_format'] ?? NULL) && preg_match('/^[a-z0-9_]{1,64}$/', $data['cell_format']) ? $data['cell_format'] : '';
     foreach ($rows as $row) {
       $row = array_values($row);
       $cells = [];
       for ($c = 0; $c < $cols; $c++) {
-        $cells[] = static::normalizeCell($row[$c] ?? []);
+        $raw = $row[$c] ?? [];
+        if ($cell_format !== '' && is_array($raw) && ($raw['text'] ?? '') !== '' && !array_key_exists('format', $raw)) {
+          $raw['format'] = $cell_format;
+        }
+        $cells[] = static::normalizeCell($raw);
       }
       $table['rows'][] = static::withRowAlign($cells, static::rowAlign($cells));
     }
     return $table;
+  }
+
+  /**
+   * The table in its compact stored form (1.7.1).
+   *
+   * Layout Builder keeps each section in one database value that MySQL caps
+   * at 64 KB (a BLOB), so a section with several large tables could not be
+   * saved ("Data too long for column 'layout_builder__layout_section'"). A
+   * normalized cell repeats six keys; stored cells keep only what differs
+   * from the defaults, and the most common text format is saved once for
+   * the table (cell_format). normalize() restores the full form, so every
+   * reader sees the same table.
+   *
+   * @param array<string, mixed> $table
+   *   A normalized table.
+   *
+   * @return array<string, mixed>
+   *   The same table, compact.
+   */
+  public static function compact(array $table): array {
+    unset($table['rows_z']);
+    $counts = [];
+    foreach ($table['rows'] ?? [] as $row) {
+      foreach ($row as $cell) {
+        if (($cell['text'] ?? '') !== '' && ($cell['format'] ?? '') !== '') {
+          $counts[$cell['format']] = ($counts[$cell['format']] ?? 0) + 1;
+        }
+      }
+    }
+    arsort($counts);
+    $cell_format = (string) (array_key_first($counts) ?? '');
+    $rows = [];
+    foreach ($table['rows'] ?? [] as $row) {
+      $cells = [];
+      foreach ($row as $cell) {
+        $out = [];
+        if (($cell['text'] ?? '') !== '') {
+          $out['text'] = $cell['text'];
+          if (($cell['format'] ?? '') !== $cell_format || $cell_format === '') {
+            $out['format'] = $cell['format'] ?? '';
+          }
+        }
+        foreach (['type' => 'auto', 'scope' => 'auto', 'align' => '', 'valign' => ''] as $key => $default) {
+          if (($cell[$key] ?? $default) !== $default) {
+            $out[$key] = $cell[$key];
+          }
+        }
+        $cells[] = $out;
+      }
+      $rows[] = $cells;
+    }
+    $table['rows'] = $rows;
+    // A large table is also stored compressed (rows_z: deflated JSON in
+    // base64). Cell HTML repeats a lot (link addresses, tags), so this keeps
+    // even 10 tables of 20+ rows of links well inside one section.
+    $json = json_encode($rows, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    if (is_string($json) && strlen($json) > static::COMPRESS_OVER && function_exists('gzdeflate')) {
+      $packed = gzdeflate($json, 9);
+      if ($packed !== FALSE) {
+        $table['rows_z'] = base64_encode($packed);
+        $table['rows'] = [];
+      }
+    }
+    if ($cell_format !== '') {
+      $table['cell_format'] = $cell_format;
+    }
+    else {
+      unset($table['cell_format']);
+    }
+    return $table;
+  }
+
+  /**
+   * Rows from compact storage's rows_z, or [] when it can't be read.
+   */
+  public static function unpackRows(string $packed): array {
+    $binary = base64_decode($packed, TRUE);
+    if ($binary === FALSE || !function_exists('gzinflate')) {
+      return [];
+    }
+    $json = @gzinflate($binary, static::UNPACK_MAX);
+    $rows = is_string($json) ? json_decode($json, TRUE, 8) : NULL;
+    return is_array($rows) ? array_values($rows) : [];
   }
 
   /**

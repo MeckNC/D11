@@ -1,6 +1,26 @@
 # Changelog
 
 
+
+## 1.7.1 – Dec. 7, 2026
+
+- **Layout could not be saved with many tables** (AQ /forms, node 61, Dec. 7). Layout Builder
+  keeps each section in one MySQL BLOB value (`node__layout_builder__layout.layout_builder__layout_section`,
+  65,535 bytes). Saving failed with `SQLSTATE[22001]: String data, right truncated: 1406 Data too
+  long for column 'layout_builder__layout_section'` once a section held eight tables of links.
+  Tables are now stored compact: each cell keeps only what differs from the defaults, the most
+  common text format is saved once per table (`cell_format`), and a large table's rows are stored
+  deflated (`rows_z`). Every reader normalizes, so tables read back unchanged; tables saved before
+  this keep working and become compact the next time their block is saved. Test: 10 tables of
+  22 rows of links, bold and lists fit in one section.
+- **Pasted cells keep their HTML.** "Or paste cells" and file import share one parser
+  (TablePaste::parse). A pasted HTML table (paste.js puts the clipboard's table in the box when
+  its cells have links, bold, italics, line breaks or lists) is read cell by cell; a cell with
+  HTML keeps it, filtered to links (web, mail, phone or site addresses only), strong/b, em/i, u,
+  br, p, lists, sub/sup, code and abbr. Scripts, event handlers, styles and javascript: links
+  never survive. Plain tab-separated or CSV text parses exactly as before. The preview shows the
+  formatting. (1.7.0's note that imports kept HTML was wrong: the parser stripped tags first.)
+
 ## 1.7.0 – Dec. 7, 2026
 
 - Full HTML in cells (Mike, Dec. 7). HTML typed into a grid cell, pasted or imported (for

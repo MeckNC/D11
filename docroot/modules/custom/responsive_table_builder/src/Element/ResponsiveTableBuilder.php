@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\responsive_table_builder\Element;
 
 use Drupal\Component\Utility\Html;
+use Drupal\Component\Utility\Xss;
 use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\Ajax\AjaxResponse;
 use Drupal\Core\Ajax\AnnounceCommand;
@@ -511,7 +512,7 @@ class ResponsiveTableBuilder extends FormElementBase {
         'spellcheck' => 'false',
         'autocomplete' => 'off',
       ],
-    ], $describe('text', new TranslatableMarkup('Copy cells from Excel or Google Sheets and paste them here. Choosing a file fills this box. Formatting is not kept. At most @rows rows and @cols columns.', [
+    ], $describe('text', new TranslatableMarkup('Copy cells from Excel, Google Sheets or a web page and paste them here. Choosing a file fills this box. Links, bold, italics, line breaks and lists are kept; other formatting is not. At most @rows rows and @cols columns.', [
       '@rows' => TableData::MAX_ROWS,
       '@cols' => TableData::MAX_COLS,
     ])));
@@ -619,7 +620,10 @@ class ResponsiveTableBuilder extends FormElementBase {
     foreach ($preview['rows'] as $r => $row) {
       $cells = [];
       foreach ($row as $c => $text) {
-        $cell = ['data' => ['#plain_text' => $text]];
+        // 1.7.1: cells with (already filtered) HTML preview as they will look.
+        $cell = ['data' => static::looksLikeHtml($text)
+          ? ['#markup' => Xss::filter($text, TablePaste::HTML_TAGS)]
+          : ['#plain_text' => $text]];
         if ($r === 0 && $preview['header_row'] && !$preview['skip_header']) {
           $cell += ['header' => TRUE, 'scope' => 'col'];
         }

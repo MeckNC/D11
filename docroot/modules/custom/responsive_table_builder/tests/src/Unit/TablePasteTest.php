@@ -118,17 +118,56 @@ final class TablePasteTest extends TestCase {
   }
 
   /**
-   * HTML injected in a whole paste never survives in any cell.
+   * Unsafe HTML in a paste never survives: no styles, handlers or scripts.
+   *
+   * 1.7.1: safe formatting (bold, real links) is kept; a javascript: link
+   * keeps only its text.
    */
   public function testHtmlInjection(): void {
     $raw = "Player\tCollege\n<b style=\"background:yellow\">Miles</b>\t<a href=\"javascript:alert(1)\" onclick=\"x()\">Kentucky</a>\n";
     $rows = TablePaste::parse($raw)['rows'];
-    $this->assertSame([['Player', 'College'], ['Miles', 'Kentucky']], $rows);
+    $this->assertSame([['Player', 'College'], ['<b>Miles</b>', 'Kentucky']], $rows);
     foreach ($rows as $row) {
       foreach ($row as $cell) {
-        $this->assertDoesNotMatchRegularExpression('/[<>]|style|javascript/i', $cell);
+        $this->assertDoesNotMatchRegularExpression('/style|javascript|onclick|<script/i', $cell);
       }
     }
+  }
+
+  /**
+   * 1.7.1: a pasted HTML table keeps links (exact hrefs), bold and lists.
+   */
+  public function testHtmlTable(): void {
+    // Drupal's default allowed link protocols (system.filter:protocols).
+    \Drupal\Component\Utility\UrlHelper::setAllowedProtocols(['http', 'https', 'ftp', 'news', 'nntp', 'tel', 'telnet', 'mailto', 'irc', 'ssh', 'sftp', 'webcal', 'rtsp']);
+    $html = '<meta charset="utf-8"><table style="border:1px"><thead><tr><th>Form</th><th>Notes</th></tr></thead><tbody>'
+      . '<tr><td><a href="https://mecknc.widen.net/s/abc123/permit-form" style="color:red" onclick="steal()">Permit form</a></td><td><strong>Due</strong> Jan. 5<br>Fee: $25</td></tr>'
+      . '<tr><td>Contacts</td><td><ul><li>Air Quality</li><li><em>Email</em> <a href="mailto:aq@mecklenburgcountync.gov">aq@mecklenburgcountync.gov</a></li></ul></td></tr>'
+      . '<tr><td><script>alert(1)</script>Plain   text </td><td><a href="/forms#asbestos">Asbestos</a></td></tr>'
+      . '</tbody></table>';
+    $result = TablePaste::parse($html);
+    $this->assertSame('html', $result['delimiter']);
+    $rows = $result['rows'];
+    $this->assertSame(['Form', 'Notes'], $rows[0]);
+    $this->assertSame('<a href="https://mecknc.widen.net/s/abc123/permit-form">Permit form</a>', $rows[1][0]);
+    $this->assertSame('<strong>Due</strong> Jan. 5<br>Fee: $25', $rows[1][1]);
+    $this->assertSame('<ul><li>Air Quality</li><li><em>Email</em> <a href="mailto:aq@mecklenburgcountync.gov">aq@mecklenburgcountync.gov</a></li></ul>', $rows[2][1]);
+    $this->assertSame('Plain text', $rows[3][0], 'Scripts are dropped; plain cells are cleaned as before.');
+    $this->assertSame('<a href="/forms#asbestos">Asbestos</a>', $rows[3][1]);
+    foreach ($rows as $row) {
+      foreach ($row as $cell) {
+        $this->assertDoesNotMatchRegularExpression('/script|onclick|style=|steal/i', $cell);
+      }
+    }
+  }
+
+  /**
+   * 1.7.1: plain tab-separated text parses exactly as before.
+   */
+  public function testPlainUnchanged(): void {
+    $raw = "  Name \tRoom\nAir   Quality\t 2145 Suttle Ave. \n";
+    $this->assertSame([['Name', 'Room'], ['Air Quality', '2145 Suttle Ave.']], TablePaste::parse($raw)['rows']);
+    $this->assertSame('tab', TablePaste::parse($raw)['delimiter']);
   }
 
   /**
