@@ -1,6 +1,12 @@
 # Changelog
 
 
+## 1.18.0 – Dec. 8, 2026
+
+- The budget is edited by the Content Contributor role (Mike, Dec. 8). The Budget editor role is
+  removed: no longer installed with the module, and update 10162 gives Content Contributor the
+  budget and admin-screen permissions and deletes the old role.
+
 ## 1.17.0 – Dec. 7, 2026
 
 - Title band like the standard pages (Mike, Dec. 7): the breadcrumb sits in the band above the

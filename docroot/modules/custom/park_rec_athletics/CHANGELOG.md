@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0 – Dec. 8, 2026
+
+- Scorekeeping uses the Content Contributor role (Mike, Dec. 8). The Parks & Rec scorekeeper role
+  is removed: no longer installed or created by League Schedule, and update 10004 gives Content
+  Contributor the league and tournament score permissions and deletes the old role. Each
+  person's sport and age-group limits still apply.
+
 ## 1.3.4 – Nov. 15, 2026
 
 Muted gray (Mike approved; brief drewb-muted-gray-29-modules, Jarvis 9:17 PM ET).

@@ -51,16 +51,17 @@ function meck_budget_book_schema(): array {
 /**
  * Implements hook_install().
  *
- * The Budget editor role ships in config; this adds the core admin
- * permissions it needs to reach the screens, when they exist.
+ * 1.18.0 (Mike, Dec. 8, 2026): the budget is edited by the Content
+ * Contributor role (the Budget editor role was removed). It gets the budget
+ * permission and the core admin permissions it needs, when they exist.
  */
 function meck_budget_book_install(): void {
-  $role = Role::load('budget_editor');
+  $role = Role::load('content_contributor');
   if (!$role) {
     return;
   }
   $known = array_keys(\Drupal::service('user.permissions')->getPermissions());
-  foreach (['access toolbar', 'access navigation', 'view the administration theme', 'access administration pages'] as $perm) {
+  foreach (['administer budget book', 'access toolbar', 'access navigation', 'view the administration theme', 'access administration pages'] as $perm) {
     if (in_array($perm, $known, TRUE)) {
       $role->grantPermission($perm);
     }
@@ -152,4 +153,32 @@ function meck_budget_book_update_10161(): string {
     return (string) t('Installed MeckNC Colors (meck_colors).');
   }
   return (string) t('MeckNC Colors was already enabled.');
+}
+
+/**
+ * The budget is edited by Content Contributor (Mike, Dec. 8, 2026).
+ *
+ * Content Contributor gets the budget permission and the admin screens; the
+ * Budget editor role is deleted.
+ */
+function meck_budget_book_update_10162(): string {
+  $added = 0;
+  if ($role = Role::load('content_contributor')) {
+    $known = array_keys(\Drupal::service('user.permissions')->getPermissions());
+    foreach (['administer budget book', 'access toolbar', 'access navigation', 'view the administration theme', 'access administration pages'] as $perm) {
+      if (in_array($perm, $known, TRUE) && !$role->hasPermission($perm)) {
+        $role->grantPermission($perm);
+        $added++;
+      }
+    }
+    $role->save();
+  }
+  $old = Role::load('budget_editor');
+  if ($old) {
+    $old->delete();
+  }
+  return (string) t('Content Contributor edits the budget (@count permissions added); the Budget editor role is @old.', [
+    '@count' => $added,
+    '@old' => $old ? 'deleted' : 'already gone',
+  ]);
 }

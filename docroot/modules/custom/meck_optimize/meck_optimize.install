@@ -21,7 +21,6 @@ const MECK_OPTIMIZE_SCAN_ROLES = [
   'department_services_contributor',
   'facilities_contributor',
   'public_information_officer',
-  'budget_editor',
 ];
 
 /**
