@@ -1,6 +1,11 @@
 # Changelog
 
 
+## 1.5.1 – Dec. 8, 2026
+
+- Popular and Most visited for services rank Google Analytics views of meck_service pages (the
+  data layer's D11 service content type; was "service").
+
 ## 1.5.0 – Dec. 8, 2026
 
 - Filter counts follow the ticked boxes (Mike, Dec. 8): ticking a filter or typing a keyword
