@@ -222,6 +222,9 @@ mecknc-search:
       mecknc-search/mecknc-search.css: {}
   js:
     mecknc-search/mecknc-search.js: { preprocess: false, minified: true }
+  # 1.0.125: the tracking key comes from drupalSettings (Meck keys).
+  dependencies:
+    - core/drupalSettings
 
 mecknc-search-suggest:
   css:
@@ -229,6 +232,9 @@ mecknc-search-suggest:
       mecknc-search/mecknc-search-suggest.css: {}
   js:
     mecknc-search/mecknc-search-suggest.js: { preprocess: false, minified: true }
+  # 1.0.125: the tracking key comes from drupalSettings (Meck keys).
+  dependencies:
+    - core/drupalSettings
 
 mecknc-search-dev:
   css:
@@ -236,6 +242,9 @@ mecknc-search-dev:
       mecknc-search-dev/mecknc-search.css: {}
   js:
     mecknc-search-dev/mecknc-search.js: { preprocess: false, minified: true }
+  # 1.0.125: the tracking key comes from drupalSettings (Meck keys).
+  dependencies:
+    - core/drupalSettings
 
 mecknc-search-dev-suggest:
   css:
@@ -243,6 +252,9 @@ mecknc-search-dev-suggest:
       mecknc-search-dev/mecknc-search-suggest.css: {}
   js:
     mecknc-search-dev/mecknc-search-suggest.js: { preprocess: false, minified: true }
+  # 1.0.125: the tracking key comes from drupalSettings (Meck keys).
+  dependencies:
+    - core/drupalSettings
 
 mecknc-search-stage:
   css:
@@ -250,6 +262,9 @@ mecknc-search-stage:
       mecknc-search-stage/mecknc-search.css: {}
   js:
     mecknc-search-stage/mecknc-search.js: { preprocess: false, minified: true }
+  # 1.0.125: the tracking key comes from drupalSettings (Meck keys).
+  dependencies:
+    - core/drupalSettings
 
 mecknc-search-stage-suggest:
   css:
@@ -257,6 +272,9 @@ mecknc-search-stage-suggest:
       mecknc-search-stage/mecknc-search-suggest.css: {}
   js:
     mecknc-search-stage/mecknc-search-suggest.js: { preprocess: false, minified: true }
+  # 1.0.125: the tracking key comes from drupalSettings (Meck keys).
+  dependencies:
+    - core/drupalSettings
 
 # 1.0.120 (Mike, Dec. 8, 2026): the SearchStax search page's pager, as on the
 # Service Finder (styles: .meck-pager in meck-content.css, global).
