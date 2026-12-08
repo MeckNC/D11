@@ -1,0 +1,16 @@
+# Add these entries to meck_uswds.libraries.yml (not a separate file Drupal reads on its own).
+# mecknc-search is attached by the /search page template. mecknc-search-suggest goes on every
+# page: add "- meck_uswds/mecknc-search-suggest" under libraries: in meck_uswds.info.yml.
+mecknc-search:
+  css:
+    theme:
+      mecknc-search/mecknc-search.css: {}
+  js:
+    mecknc-search/mecknc-search.js: { preprocess: false, minified: true }
+
+mecknc-search-suggest:
+  css:
+    theme:
+      mecknc-search/mecknc-search-suggest.css: {}
+  js:
+    mecknc-search/mecknc-search-suggest.js: { preprocess: false, minified: true }

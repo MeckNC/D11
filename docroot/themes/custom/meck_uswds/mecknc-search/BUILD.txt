@@ -1,0 +1,4 @@
+MeckNC search 1.1.0
+Built 2026-12-08T13:08:02.474Z
+SearchStax UX-JS 4.2.66
+Source: mecknc-search/search-ui (npm run package)
