@@ -39,17 +39,28 @@
       <div class="meckco-search-form">{{ meck_search_form }}</div>
     {% endif %}
 
+    {# 1.0.110: the Content type and Department filters (meck_search
+       update 10110 places them as <theme>_contenttype and
+       <theme>_department) in a column beside the results. #}
     {% set facets %}
+      {{ page.content.meck_uswds_contenttype }}
+      {{ page.content.meck_uswds_department }}
       {{ page.content.contenttype }}
       {{ page.content.department }}
     {% endset %}
-    {% if facets|trim is not empty %}
-      <button type="button" class="facet-btn meck-button meck-button--white meck-button--blue" aria-expanded="true" data-meck-search-facets-toggle aria-controls="meckco-search-facets">{{ 'Filter'|t }}</button>
-      <div id="meckco-search-facets">{{ facets }}</div>
-    {% endif %}
-
-    {{ page.content.mainpagecontent }}
-    {{ page.content|without('pagetitle', 'exposedformsearchpage_2', 'contenttype', 'department', 'mainpagecontent') }}
+    {% set has_facets = facets|striptags|trim is not empty %}
+    <div class="meck-search-layout{{ has_facets ? ' meck-search-layout--facets' }}">
+      {% if has_facets %}
+        <aside class="meck-search-filters" aria-label="{{ 'Filter results'|t }}">
+          <button type="button" class="facet-btn meck-button meck-button--white meck-button--blue" aria-expanded="true" data-meck-search-facets-toggle aria-controls="meckco-search-facets">{{ 'Filter results'|t }}</button>
+          <div id="meckco-search-facets">{{ facets }}</div>
+        </aside>
+      {% endif %}
+      <div class="meck-search-results">
+        {{ page.content.mainpagecontent }}
+        {{ page.content|without('pagetitle', 'exposedformsearchpage_2', 'contenttype', 'department', 'meck_uswds_contenttype', 'meck_uswds_department', 'mainpagecontent') }}
+      </div>
+    </div>
   </div>
   {% endif %}
 {% endblock %}
