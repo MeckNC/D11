@@ -2662,12 +2662,13 @@ function _meck_uswds_plain_text(string $value): string {
  * insets; page content is not affected.
  */
 function meck_uswds_page_attachments_alter(array &$attachments): void {
-  // 1.0.109: the SearchStax search UI's suggestions on every search box, when
-  // switched on (meck_uswds_js_alter() leaves out Search suggest's script).
+  // 1.0.109 attached the SearchStax search UI's own suggestions script to
+  // every page when the UI was on. 1.0.121 (Mike, Dec. 8, 2026): predictive
+  // search comes back through Search suggest (meck_search_suggest), which
+  // asks this site and the site asks SearchStax with the keys in Meck keys:
+  // the UI copies' suggestion scripts carry their tokens in the browser, and
+  // the Stage copy's token is refused by the Stage suggester (401).
   $attachments['#cache']['tags'][] = 'config:meck_uswds.settings';
-  if (($searchstax_ui = _meck_uswds_searchstax_ui()) !== '') {
-    $attachments['#attached']['library'][] = 'meck_uswds/' . $searchstax_ui . '-suggest';
-  }
 
   foreach ($attachments['#attached']['html_head'] ?? [] as $i => $item) {
     if (($item[1] ?? '') === 'viewport' && isset($item[0]['#attributes']['content'])) {
@@ -2688,14 +2689,8 @@ function meck_uswds_page_attachments_alter(array &$attachments): void {
  * cached: rebuild caches (drush cr) after changing meck_searchstax_ui.
  */
 function meck_uswds_js_alter(array &$javascript): void {
-  if (_meck_uswds_searchstax_ui() === '') {
-    return;
-  }
-  foreach (array_keys($javascript) as $path) {
-    if (str_ends_with((string) $path, 'meck_search_suggest/js/combobox.js')) {
-      unset($javascript[$path]);
-    }
-  }
+  // 1.0.121: Search suggest's combobox is kept with the SearchStax UI on too
+  // (see meck_uswds_page_attachments_alter()); nothing to leave out.
 }
 
 /**
