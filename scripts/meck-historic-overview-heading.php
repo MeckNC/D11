@@ -8,6 +8,8 @@
  *   drush php:script scripts/meck-historic-overview-heading.php
  *   drush php:script scripts/meck-historic-overview-heading.php -- --apply
  * Without --apply it only lists what it would change.
+ * Add --undo to put "Property Quick Links" back:
+ *   drush php:script scripts/meck-historic-overview-heading.php -- --undo --apply
  *
  * Natascha, Dec. 9, 2026: the heading above the address, summary and link
  * buttons of every Meck Historic Property page said "Property Quick Links".
@@ -17,13 +19,17 @@
  * are left alone, so the script can be run again. Each changed page gets a
  * new revision in the same moderation state; its Layout Builder draft is
  * cleared.
+ *
+ * Later on Dec. 9 Natascha decided to keep "Property Quick Links". The
+ * rename had reached 172 of the 386 pages on Stage; --undo puts those back.
  */
 
 use Drupal\layout_builder\Plugin\SectionStorage\OverridesSectionStorage;
 
 $apply = in_array('--apply', $extra ?? [], TRUE);
-$old_text = 'Property Quick Links';
-$new_text = 'Property Overview';
+$undo = in_array('--undo', $extra ?? [], TRUE);
+$old_text = $undo ? 'Property Overview' : 'Property Quick Links';
+$new_text = $undo ? 'Property Quick Links' : 'Property Overview';
 
 $storage = \Drupal::entityTypeManager()->getStorage('node');
 $drafts = \Drupal::service('tempstore.shared')->get('layout_builder.section_storage.overrides');
@@ -89,7 +95,7 @@ foreach (array_chunk($ids, 50) as $chunk) {
     $state = $node->hasField('moderation_state') ? $node->get('moderation_state')->value : NULL;
     $node->set(OverridesSectionStorage::FIELD_NAME, array_values($sections));
     $node->setNewRevision(TRUE);
-    $node->setRevisionLogMessage('"Property Quick Links" heading renamed "Property Overview".');
+    $node->setRevisionLogMessage('"' . $old_text . '" heading renamed "' . $new_text . '".');
     $node->setRevisionCreationTime(\Drupal::time()->getRequestTime());
     if ($state) {
       $node->set('moderation_state', $state);
