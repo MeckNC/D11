@@ -26,10 +26,38 @@ final class TextData {
   public const MIN_RATIO = 4.5;
 
   /**
+   * How much of its column the block fills (1.2.0, Mike, Dec. 9, 2026).
+   */
+  public const WIDTHS = [
+    '100' => '100% (fill the column)',
+    '75' => '75%',
+    '67' => '67%',
+    '50' => '50%',
+  ];
+
+  /**
+   * Where a narrower block sits in its column (1.2.0).
+   *
+   * The text inside always stays left aligned.
+   */
+  public const ALIGNS = [
+    'left' => 'Left',
+    'center' => 'Middle',
+    'right' => 'Right',
+  ];
+
+  /**
    * Default settings.
    */
   public static function defaults(): array {
-    return ['text' => ['value' => '', 'format' => NULL], 'bg_color' => '', 'text_color' => '', 'use_palette_colors' => FALSE];
+    return [
+      'text' => ['value' => '', 'format' => NULL],
+      'bg_color' => '',
+      'text_color' => '',
+      'use_palette_colors' => FALSE,
+      'width' => '100',
+      'align' => 'left',
+    ];
   }
 
   /**
@@ -49,6 +77,8 @@ final class TextData {
       'bg_color' => self::ref($d['bg_color'] ?? ''),
       'text_color' => self::ref($d['text_color'] ?? ''),
       'use_palette_colors' => (bool) ($d['use_palette_colors'] ?? FALSE),
+      'width' => isset(self::WIDTHS[(string) ($d['width'] ?? '')]) ? (string) $d['width'] : '100',
+      'align' => isset(self::ALIGNS[(string) ($d['align'] ?? '')]) ? (string) $d['align'] : 'left',
     ];
   }
 

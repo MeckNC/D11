@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 – Dec. 9, 2026
+
+- Width and placement (Mike, Dec. 9): above the text editor, "Width in the column" (100% to fill
+  the column, the default; 75%; 67%; 50%) and "Place the block" (Left, the default; Middle; Right,
+  shown when the width is under 100%). The text inside always stays left aligned. On phones the
+  block always fills the column. Saved blocks keep filling their column.
+
 ## 1.1.3 – Nov. 26, 2026
 
 - Meck Buttons inside text keep their own look: the text link styles (underline, link colors, focus ring) no longer apply to `.meck-button` links.

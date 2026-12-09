@@ -91,6 +91,30 @@ final class MeckTextBlock extends BlockBase {
 
     $this->importForm($form, $complete);
 
+    // 1.2.0 (Mike, Dec. 9, 2026): width and placement in the column, above
+    // the editor. The text itself always stays left aligned.
+    $form['layout'] = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['meck-text-form__layout']],
+    ];
+    $form['layout']['width'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Width in the column'),
+      // phpcs:ignore Drupal.Semantics.FunctionT.NotLiteralString
+      '#options' => array_map(fn(string $label) => $this->t($label), TextData::WIDTHS),
+      '#default_value' => $d['width'],
+      '#description' => $this->t('How much of the section column the text block fills. On phones it always fills the column.'),
+    ];
+    $form['layout']['align'] = [
+      '#type' => 'radios',
+      '#title' => $this->t('Place the block'),
+      // phpcs:ignore Drupal.Semantics.FunctionT.NotLiteralString
+      '#options' => array_map(fn(string $label) => $this->t($label), TextData::ALIGNS),
+      '#default_value' => $d['align'],
+      '#description' => $this->t('Where a narrower block sits in its column. The text inside stays left aligned.'),
+      '#states' => ['invisible' => [':input[name$="[layout][width]"]' => ['value' => '100']]],
+    ];
+
     $form['text'] = [
       '#type' => 'text_format',
       '#title' => $this->t('Text'),
@@ -315,6 +339,8 @@ final class MeckTextBlock extends BlockBase {
       'use_palette_colors' => (bool) $form_state->getValue(['colors', 'use_palette_colors']),
       'bg_color' => (string) $form_state->getValue(['colors', 'bg_color']),
       'text_color' => (string) $form_state->getValue(['colors', 'text_color']),
+      'width' => (string) $form_state->getValue(['layout', 'width']),
+      'align' => (string) $form_state->getValue(['layout', 'align']),
     ]);
   }
 
@@ -366,6 +392,11 @@ final class MeckTextBlock extends BlockBase {
       return $build;
     }
     $classes = ['meck-text'];
+    // 1.2.0: a narrower block, placed left, in the middle or right.
+    if ($d['width'] !== '100') {
+      $classes[] = 'meck-text--w-' . $d['width'];
+      $classes[] = 'meck-text--place-' . $d['align'];
+    }
     if ($d['use_palette_colors']) {
       $classes[] = 'meck-text--palette';
     }
@@ -383,7 +414,7 @@ final class MeckTextBlock extends BlockBase {
         $style[] = '--meck-text-color: ' . ($fg_hex !== NULL ? (ComponentColors::cssValue($d['text_color']) ?? $fg_hex) : $text_hex);
       }
     }
-    if (!$d['use_palette_colors'] && count($classes) === 1) {
+    if (!$d['use_palette_colors'] && !preg_grep('/^meck-text--(has-bg|has-color)$/', $classes)) {
       $style = static::typographyColors($cache);
       if ($style) {
         $classes[] = 'meck-text--typography';

@@ -280,3 +280,24 @@
   .meck-text__table { overflow: visible; }
   .meck-text iframe { display: none; }
 }
+
+/* 1.2.0 (Mike, Dec. 9, 2026): a Text block can fill 75%, 67% or 50% of its
+   column and sit left, in the middle or right. The text inside stays left
+   aligned. On phones (under 40em) it always fills the column. */
+.meck-text--w-75 { --meck-text-width: 75%; }
+.meck-text--w-67 { --meck-text-width: 66.6667%; }
+.meck-text--w-50 { --meck-text-width: 50%; }
+.meck-text:is(.meck-text--w-75, .meck-text--w-67, .meck-text--w-50) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--meck-text-width);
+  text-align: start;
+}
+.meck-text--place-left { margin-inline: 0 auto; }
+.meck-text--place-center { margin-inline: auto; }
+.meck-text--place-right { margin-inline: auto 0; }
+@media (max-width: 40em) {
+  .meck-text:is(.meck-text--w-75, .meck-text--w-67, .meck-text--w-50) {
+    max-width: none;
+  }
+}
