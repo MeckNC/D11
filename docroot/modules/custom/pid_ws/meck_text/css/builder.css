@@ -25,3 +25,16 @@
 .meck-text-import__label { font-size: 0.875rem; color: #4a4a4a; margin: 0 0 0.5rem; }
 .meck-text-import__status { font-weight: 600; }
 .meck-text-import .form-actions, .meck-text-import .button { margin-inline-end: 0.5rem; }
+
+/* 1.2.0: width and placement sit side by side above the editor. */
+.meck-text-form__layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+  align-items: flex-start;
+}
+.meck-text-form__layout .form-radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}

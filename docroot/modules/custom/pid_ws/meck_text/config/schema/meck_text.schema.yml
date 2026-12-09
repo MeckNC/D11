@@ -26,6 +26,8 @@ block.settings.meck_text:
         use_palette_colors: { type: boolean, label: 'Use Meck palette colors' }
         bg_color: { type: string, label: 'Background (MeckNC Colors ref, or empty for none)' }
         text_color: { type: string, label: 'Text color (MeckNC Colors ref, or empty for automatic)' }
+        width: { type: string, label: 'Width in the column (100, 75, 67 or 50 percent)' }
+        align: { type: string, label: 'Place the block (left, center or right)' }
 
 filter_settings.meck_text_safe_embed:
   type: mapping

@@ -2458,9 +2458,9 @@ a.meck-pager__link:focus-visible {
 .meck-page {
   --meck-measure: 46rem;
 }
-.meck-main .meck-text--typography :is(p, ul, ol, dl, blockquote):not([class*="text-align"], [style*="text-align"], :is(table, figure, li, blockquote) *) {
-  max-width: var(--meck-measure, 46rem);
-}
+/* 1.0.142 (Mike, Dec. 9, 2026): text in a Text block fills its column
+   again; the editor sets the width with the section's columns. The measure
+   variable stays for the other uses below. */
 
 /* 1.0.138 (Mike, Dec. 9, 2026): the SearchStax results summary ("Showing
    1 - 10 of 340 results") is a div, not an h4 (it was an empty heading with

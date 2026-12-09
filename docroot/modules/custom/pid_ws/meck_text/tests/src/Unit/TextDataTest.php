@@ -20,8 +20,18 @@ class TextDataTest extends TestCase {
   public function testNormalize(): void {
     $this->assertSame(TextData::defaults(), TextData::normalize([]));
     $d = TextData::normalize(['text' => ['value' => '<p>Hi</p>', 'format' => 'full_html'], 'bg_color' => 'county_2020/purple', 'text_color' => 'javascript:x', 'width' => '50%']);
-    $this->assertSame(['text' => ['value' => '<p>Hi</p>', 'format' => 'full_html'], 'bg_color' => 'county_2020/purple', 'text_color' => '', 'use_palette_colors' => FALSE], $d);
-    $this->assertTrue(TextData::normalize(['use_palette_colors' => TRUE])['use_palette_colors']);
+    $this->assertSame([
+      'text' => ['value' => '<p>Hi</p>', 'format' => 'full_html'],
+      'bg_color' => 'county_2020/purple',
+      'text_color' => '',
+      'use_palette_colors' => FALSE,
+      'width' => '100',
+      'align' => 'left',
+    ], $d);
+    // 1.2.0: width and placement; unknown values fall back.
+    $wa = static fn(array $in): array => [TextData::normalize($in)['width'], TextData::normalize($in)['align']];
+    $this->assertSame(['67', 'center'], $wa(['width' => '67', 'align' => 'center']));
+    $this->assertSame(['100', 'left'], $wa(['width' => '33', 'align' => 'justify']));
     $this->assertSame('county_2027/teal:dark-2', TextData::ref('county_2027/teal:dark-2'));
     $this->assertNull(TextData::normalize(['text' => ['value' => 'x', 'format' => 'Bad Format']])['text']['format']);
   }

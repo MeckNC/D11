@@ -4,6 +4,14 @@
 
 
 
+## 1.0.142 – Dec. 9, 2026
+
+- Text blocks fill their column (Mike, Dec. 9): paragraphs, lists and quotes in a Text block are
+  no longer stopped at about 85 characters (46rem, 1.0.135); they run the full width of the
+  section column they are in, so a one-column section's text lines up with everything else. Use
+  a two-column section (for example 67-33) for a shorter line. News card summaries, the Subscribe
+  form and maps keep their own widths (global library 1.0.142).
+
 ## 1.0.141 – Dec. 9, 2026
 
 - Content iframes with no width and height fill their column at 16:9. An iframe that
