@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.2 – Dec. 9, 2026
+
+- Title band colors are the theme palette: teal, orange, navy and blue, plus the
+  poppy red and indigo defaults. The picker no longer offers other palette colors.
+  A stored color outside that list renders as the site default band.
+
 ## 1.7.1 – Dec. 9, 2026
 
 - **News stories: no color band behind the title.** Since 1.6.0 the story's

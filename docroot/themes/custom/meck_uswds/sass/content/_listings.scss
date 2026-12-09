@@ -44,6 +44,8 @@
   align-items: center;
   color: $blue;
   font-weight: 600;
+  text-decoration-line: underline;
+  text-underline-offset: 0.15em;
 
   &:hover {
     color: $navy;

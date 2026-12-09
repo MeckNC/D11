@@ -1,6 +1,12 @@
 # Changelog
 
 
+## 1.4.6 – Dec. 9, 2026
+
+- The news header and the story use the page column (`--meck-page-inset`), the
+  same width and gutter as the navigation bar. Story links, including the News
+  breadcrumb, use the theme link color and an underline.
+
 ## 1.4.5 – Dec. 7, 2026
 
 - #587: the date line on news pages is AP style, like the news listing teasers: weekday, AP month

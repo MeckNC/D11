@@ -1,6 +1,12 @@
 # Changelog
 
 
+## 1.5.4 – Dec. 9, 2026
+
+- Cards with no photo use the no-image variant. The empty grey image block is
+  not rendered, including on the services listing. Parks still use the park
+  illustration.
+
 ## 1.5.3 – Dec. 8, 2026
 
 - Pager (Mike, Dec. 8): on a phone (under 40em) it fits on one line: Pager::compact() gives

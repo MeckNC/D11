@@ -1,6 +1,11 @@
 # Changelog
 
 
+## 1.2.1 – Dec. 9, 2026
+
+- The event title band and the related-events band use the same page column as
+  the header and the body (`--meck-page-inset`), instead of a 76rem column.
+
 ## 1.2.0 – Dec. 7, 2026
 
 - #586: AP style dates and times on event pages: the date under the title, the other dates and
