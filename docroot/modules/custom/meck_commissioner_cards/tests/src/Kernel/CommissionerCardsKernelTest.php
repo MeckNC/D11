@@ -153,6 +153,23 @@ class CommissionerCardsKernelTest extends KernelTestBase {
   }
 
   /**
+   * Name style adds meckco-heading-N; the tag follows the level (1.8.0).
+   */
+  public function testNameStyle(): void {
+    $data = $this->sample();
+    $data['heading_level'] = '4';
+    $data['heading_display'] = '2';
+    $x = $this->renderCards($data);
+    $this->assertSame(4, $x->query('//h4[@class="meck-cc__name meckco-heading-2"]')->length);
+    $this->assertSame(0, $x->query('//h3')->length);
+    // Hidden is not offered for names; unknown values fall back to ''.
+    $this->assertSame('', CommissionerData::normalize(['heading_display' => 'hidden'] + $data)['heading_display']);
+    $data['heading_display'] = '';
+    $x = $this->renderCards($data);
+    $this->assertSame(4, $x->query('//h4[@class="meck-cc__name"]')->length);
+  }
+
+  /**
    * County sites (*.mecknc.gov) open in the same tab, with no note.
    */
   public function testCountyLink(): void {

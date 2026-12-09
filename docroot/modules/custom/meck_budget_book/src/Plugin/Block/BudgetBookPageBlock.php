@@ -49,7 +49,16 @@ final class BudgetBookPageBlock extends BlockBase implements ContainerFactoryPlu
   public function defaultConfiguration(): array {
     // The book prints its own title ("FY2027 Adopted Budget"); the block
     // label is hidden.
-    return ['label_display' => '0', 'year' => '', 'show_title' => TRUE, 'heading_level' => '2', 'downloads' => TRUE];
+    // 1.19.0: heading_display: '' (the automatic class of the level), '1'
+    // to '6' or 'hidden'.
+    return [
+      'label_display' => '0',
+      'year' => '',
+      'show_title' => TRUE,
+      'heading_level' => '2',
+      'heading_display' => '',
+      'downloads' => TRUE,
+    ];
   }
 
   /**
@@ -88,6 +97,13 @@ final class BudgetBookPageBlock extends BlockBase implements ContainerFactoryPlu
       '#options' => array_combine(['1', '2', '3', '4', '5', '6'], ['H1', 'H2', 'H3', 'H4', 'H5', 'H6']),
       '#description' => $this->t('The level of the book title. Chapter headings go one level lower. Default H2 (recommended): the page title stays the one H1. Choose H1 to make the book title the page title: the theme\'s page title (block or Page title component) is then hidden on this page, so there is one H1. With the title hidden, chapters use this level.'),
     ];
+    $form['heading_display'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Heading style'),
+      '#default_value' => (string) $c['heading_display'],
+      '#options' => Heading::displayOptions(),
+      '#description' => $this->t('How big the heading looks. It does not change the heading level.'),
+    ];
     $form['downloads'] = [
       '#type' => 'checkbox', '#title' => $this->t('Show data download links'), '#default_value' => (bool) $c['downloads'],
       '#description' => $this->t('A "Download the data" section at the bottom of the book with the year\'s figures for every department as JSON and as CSV (opens in Excel), for example /budget/api/fy2027/departments/all.csv. On by default (1.6.0).'),
@@ -102,6 +118,8 @@ final class BudgetBookPageBlock extends BlockBase implements ContainerFactoryPlu
     $this->configuration['year'] = (string) $form_state->getValue('year');
     $this->configuration['show_title'] = (bool) $form_state->getValue('show_title');
     $this->configuration['heading_level'] = (string) max(1, min(6, (int) $form_state->getValue('heading_level')));
+    $display = (string) $form_state->getValue('heading_display');
+    $this->configuration['heading_display'] = isset(Heading::displayOptions()[$display]) ? $display : '';
     $this->configuration['downloads'] = (bool) $form_state->getValue('downloads');
   }
 
@@ -149,6 +167,12 @@ final class BudgetBookPageBlock extends BlockBase implements ContainerFactoryPlu
       'picker' => $c['year'] === '',
       'fixed_fy' => $c['year'] !== '' ? (int) $c['year'] : NULL,
     ]);
+    // 1.19.0: the book title's style ('' keeps the level's automatic class).
+    $display = (string) $c['heading_display'];
+    if (($body['#theme'] ?? '') === 'mbb_page' && isset(Heading::displayOptions()[$display])) {
+      $body['#title_display'] = $display;
+      $body['#attached']['library'][] = 'meck_component_base/heading';
+    }
     // 1.6.0: "Download the data" for the year shown (published years only).
     if (!empty($c['downloads']) && isset($body['#content']) && is_array($body['#content'])) {
       [$fy] = $this->builder->years('glance', $req->query->get('fy'), NULL, (bool) $req->query->get('preview'), $c['year'] !== '' ? (int) $c['year'] : NULL);

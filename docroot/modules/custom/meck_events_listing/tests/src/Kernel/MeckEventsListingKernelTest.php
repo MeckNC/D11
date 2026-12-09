@@ -378,6 +378,26 @@ class MeckEventsListingKernelTest extends KernelTestBase {
     $this->assertStringContainsString('<h3 class="week-label"', $html);
     $this->assertStringContainsString('<h3 class="event-card__title"', $html);
     $this->assertStringNotContainsString('<h2', $html);
+
+    // 1.5.0: a picked level wins over the automatic one; '' keeps it.
+    $this->assertSame(['title' => 4, 'label' => 5, 'card' => 5], MeckEventsListingBlock::levels(TRUE, 3, '4'));
+    $this->assertSame(['title' => 3, 'label' => 4, 'card' => 4], MeckEventsListingBlock::levels(TRUE, 3, ''));
+    $build = $this->block([
+      'title' => 'Events',
+      'heading_level' => '4',
+      'heading_display' => '2',
+      'meck_heading_base' => 3,
+    ])->build();
+    $html = (string) $this->container->get('renderer')->renderInIsolation($build);
+    $this->assertMatchesRegularExpression('#<h4 class="meck-events-listing__title meckco-heading-2" id="[^"]+">Events</h4>#', $html);
+    $this->assertStringContainsString('<h5 class="event-card__title"', $html);
+    $build = $this->block(['title' => 'Events'])->build();
+    $html = (string) $this->container->get('renderer')->renderInIsolation($build);
+    $this->assertMatchesRegularExpression('#<h2 class="meck-events-listing__title" id="[^"]+">Events</h2>#', $html);
+    $build = $this->block(['title' => 'Events', 'heading_display' => 'hidden'])->build();
+    $html = (string) $this->container->get('renderer')->renderInIsolation($build);
+    $this->assertStringContainsString('class="meck-events-listing__title visually-hidden"', $html);
+    $this->assertSame('', MeckEventsListingBlock::normalize(['heading_level' => '9'])['heading_level']);
   }
 
   /**

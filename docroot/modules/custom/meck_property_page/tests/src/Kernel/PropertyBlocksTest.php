@@ -78,6 +78,22 @@ class PropertyBlocksTest extends KernelTestBase {
     $build = $block->build();
     $html = (string) $this->container->get('renderer')->renderInIsolation($build);
     $this->assertStringContainsString('<h1 class="mpp-header__title">Freedom Park</h1>', $html);
+    $this->assertStringContainsString('<h2 class="mpp-header__label">', $html);
+
+    // 1.5.0: the tag follows the level (labels one below); a style adds
+    // meckco-heading-N, hidden adds visually-hidden.
+    $styled = $manager->createInstance('meck_property_header', ['heading_level' => 'h3', 'heading_display' => '2']);
+    $styled->setContext('entity', $context);
+    $styled_build = $styled->build();
+    $styled_html = (string) $this->container->get('renderer')->renderInIsolation($styled_build);
+    $this->assertStringContainsString('<h3 class="mpp-header__title meckco-heading-2">Freedom Park</h3>', $styled_html);
+    $this->assertStringContainsString('<h4 class="mpp-header__label">', $styled_html);
+    $this->assertStringNotContainsString('<h1', $styled_html);
+    $styled = $manager->createInstance('meck_property_header', ['heading_level' => 'h2', 'heading_display' => 'hidden']);
+    $styled->setContext('entity', $context);
+    $styled_build = $styled->build();
+    $styled_html = (string) $this->container->get('renderer')->renderInIsolation($styled_build);
+    $this->assertStringContainsString('<h2 class="mpp-header__title visually-hidden">Freedom Park</h2>', $styled_html);
     $this->assertStringContainsString('Daily, 7 a.m. to sunset', $html);
     $this->assertStringContainsString('Renovations', $html);
     $this->assertStringContainsString('href="https://example.com/reserve"', $html);

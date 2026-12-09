@@ -8,7 +8,7 @@
  */
 #}
 <section class="ls" id="{{ id }}" aria-labelledby="{{ id }}-title" data-league-schedule>
-  <{{ heading_tag }} class="ls__title" id="{{ id }}-title">{{ heading_text }}</{{ heading_tag }}>
+  <{{ heading_tag }} class="ls__title{{ heading_class ? ' ' ~ heading_class }}" id="{{ id }}-title">{{ heading_text }}</{{ heading_tag }}>
   {% if meta %}<p class="ls__meta">{{ meta|join(' · ') }}</p>{% endif %}
   {% if preview and archived %}
     <p class="ls__preview">{{ icons.warning }} {{ 'Archived: hidden from the public. Only staff can see this league until it is restored.'|t }}</p>

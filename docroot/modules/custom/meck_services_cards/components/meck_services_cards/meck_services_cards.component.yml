@@ -22,12 +22,22 @@ props:
       - string
       - 'null'
       title: Title level
+    title_class:
+      type:
+      - string
+      - 'null'
+      title: Title class
     card_level:
       type:
       - number
       - string
       - 'null'
       title: Card level
+    card_class:
+      type:
+      - string
+      - 'null'
+      title: Card class
     layout:
       type:
       - string
@@ -57,6 +67,11 @@ props:
       - string
       - 'null'
       title: Group level
+    group_class:
+      type:
+      - string
+      - 'null'
+      title: Group class
     accent:
       type:
       - string

@@ -11,6 +11,9 @@ block.settings.league_schedule_block:
     heading_level:
       type: string
       label: 'Heading level (h1-h6)'
+    heading_display:
+      type: string
+      label: 'Heading style: empty (same as the level), 1 to 6, or hidden'
     heading_text:
       type: label
       label: 'Heading text'

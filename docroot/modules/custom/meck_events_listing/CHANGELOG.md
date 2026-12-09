@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0 – Dec. 9, 2026
+
+- Title heading level and style: after the title, "Heading level" ("Automatic (H2, or one below the
+  tab heading in Meck Tabbed)", the default and today's behavior, or H1 to H6) and "Heading style"
+  (how big the title looks, or hidden for screen readers) let the block sit anywhere on a page. The
+  week and month labels and the event cards follow one level below the title, as before. Saved
+  blocks do not change.
+
 ## 1.4.3 – Dec. 6, 2026
 
 - The Grid's week and month headings start hidden in the page's HTML (they were empty H3s

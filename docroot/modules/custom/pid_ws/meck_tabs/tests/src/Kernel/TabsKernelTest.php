@@ -272,6 +272,7 @@ class TabsKernelTest extends KernelTestBase {
       'accent_color' => 'county_2027/navy',
     ]));
     $this->assertStringContainsString('<h4 class="meck-tabs__heading"', $html);
+    $this->assertStringNotContainsString('meckco-heading-', $html);
     $this->assertStringContainsString('meck-tabs--stack', $html);
     $this->assertStringContainsString('data-phone="stack"', $html);
     $this->assertStringContainsString('--mt-head: var(--meck-county-2027-county-dark-blue, #213f7d)', $html);
@@ -299,6 +300,11 @@ class TabsKernelTest extends KernelTestBase {
     $data['tabs'] = [];
     [$html] = $this->renderTabs($data);
     $this->assertStringNotContainsString('meck-tabs__heading', $html);
+    // 1.4.0: a heading style adds its class; hidden is screen reader only.
+    [$html] = $this->renderTabs($this->data(['heading_level' => '4', 'heading_display' => '2']));
+    $this->assertStringContainsString('<h4 class="meck-tabs__heading meckco-heading-2" id=', $html);
+    [$html] = $this->renderTabs($this->data(['heading_display' => 'hidden']));
+    $this->assertStringContainsString('<h2 class="meck-tabs__heading visually-hidden" id=', $html);
   }
 
   /**

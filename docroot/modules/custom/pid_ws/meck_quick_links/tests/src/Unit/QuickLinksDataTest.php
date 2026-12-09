@@ -22,6 +22,7 @@ class QuickLinksDataTest extends UnitTestCase {
   public function testDefaults(): void {
     $d = QuickLinksData::defaults();
     $this->assertSame('2', $d['heading_level']);
+    $this->assertSame('', $d['heading_display']);
     $this->assertSame('auto', $d['columns']);
     $this->assertSame('county_2020/teal', $d['trim_color']);
     $this->assertTrue($d['browse_enabled']);

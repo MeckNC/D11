@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 – Dec. 9, 2026
+
+- Heading style: a Heading style choice next to the heading level (and an Item title style next to
+  the item heading level), so the headings can look like any level (the heading can also be
+  screen-reader only) wherever the block is placed. Saved blocks look the same.
 
 ## 1.2.1 – Dec. 7, 2026
 

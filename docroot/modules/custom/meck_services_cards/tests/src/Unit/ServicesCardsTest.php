@@ -40,6 +40,29 @@ final class ServicesCardsTest extends UnitTestCase {
     $this->assertSame('county_2027/teal', $c['accent']);
   }
 
+  /**
+   * Heading styles: '' by default; card and group titles are never hidden.
+   */
+  public function testHeadingStyles(): void {
+    $c = MeckServicesCardsBlock::normalize([]);
+    foreach (['title_tag_style', 'card_title_tag_style', 'group_title_tag_style'] as $key) {
+      $this->assertSame('', $c[$key]);
+    }
+    $c = MeckServicesCardsBlock::normalize([
+      'title_tag_style' => 'hidden',
+      'card_title_tag_style' => '5',
+      'group_title_tag_style' => 'hidden',
+    ]);
+    $this->assertSame('hidden', $c['title_tag_style']);
+    $this->assertSame('5', $c['card_title_tag_style']);
+    // Card and group titles cannot be hidden.
+    $this->assertSame('', $c['group_title_tag_style']);
+    $this->assertSame('', MeckServicesCardsBlock::normalize(['title_tag_style' => '7'])['title_tag_style']);
+    $this->assertSame('', MeckServicesCardsBlock::styleClass(''));
+    $this->assertSame('meckco-heading-4', MeckServicesCardsBlock::styleClass('4'));
+    $this->assertSame('visually-hidden', MeckServicesCardsBlock::styleClass('hidden'));
+  }
+
   public function testViewArgumentsOrder(): void {
     $a = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
     $b = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';

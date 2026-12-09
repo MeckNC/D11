@@ -6,7 +6,10 @@
  * Variables:
  * - heading, heading_level, intro: the optional section heading and intro.
  * - heading_id: the heading's unique id (the section's accessible name).
+ * - heading_display: heading style: '' (same as the level), '1'-'6' (adds
+ *   meckco-heading-N) or 'hidden' (visually-hidden).
  * - card_level: the card title level (one below the section heading).
+ * - card_display: card title style: '' or '1'-'6' (adds meckco-heading-N).
  * - columns: cards per row on wide screens ('2' to '6').
  * - color: the card color, a var(--meck-…) value from the Meck palette.
  * - cards: each with tag, image (src, srcset, width, height, alt), title,
@@ -20,9 +23,13 @@
 #}
 {%- set heading_tag = 'h' ~ heading_level -%}
 {%- set card_tag = 'h' ~ card_level -%}
+{%- set heading_display = heading_display|default('') ~ '' -%}
+{%- set card_display = card_display|default('') ~ '' -%}
+{%- set heading_style = heading_display == 'hidden' ? ' visually-hidden' : (heading_display in ['1', '2', '3', '4', '5', '6'] ? ' meckco-heading-' ~ heading_display : '') -%}
+{%- set card_style = card_display in ['1', '2', '3', '4', '5', '6'] ? ' meckco-heading-' ~ card_display : '' -%}
 <section class="mitc mitc--cols-{{ columns }} mitc--phone-{{ phone|default('stack') }}" style="--mitc-color: {{ color }};"{% if heading %} aria-labelledby="{{ heading_id }}"{% endif %}>
   {% if heading %}
-    <{{ heading_tag }} class="mitc__heading" id="{{ heading_id }}">{{ heading }}</{{ heading_tag }}>
+    <{{ heading_tag }} class="mitc__heading{{ heading_style }}" id="{{ heading_id }}">{{ heading }}</{{ heading_tag }}>
   {% endif %}
   {% if intro %}
     <p class="mitc__intro">{{ intro }}</p>
@@ -37,7 +44,7 @@
           <img class="mitc__image" src="{{ card.image.src }}"{% if card.image.srcset %} srcset="{{ card.image.srcset }}" sizes="(min-width: 64em) 25vw, (min-width: 40em) 50vw, 100vw"{% endif %}{% if card.image.width %} width="{{ card.image.width }}" height="{{ card.image.height }}"{% endif %} alt="{{ card.image.alt }}" loading="lazy">
         {% endif %}
         <div class="mitc__body">
-          <{{ card_tag }} class="mitc__title">{{ card.title }}</{{ card_tag }}>
+          <{{ card_tag }} class="mitc__title{{ card_style }}">{{ card.title }}</{{ card_tag }}>
           {% if card.text %}
             <p class="mitc__text">{{ card.text }}</p>
           {% endif %}

@@ -87,6 +87,13 @@ final class AccordionBlock extends BlockBase {
       '#default_value' => $d['heading_level'],
       '#description' => $this->t('Each panel title is a heading. Use H3 when the accordion sits under an H2 section heading, H2 when it sits right under the page title.'),
     ];
+    $form['layout']['heading_display'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Panel title style'),
+      '#options' => AccordionData::displayOptions(),
+      '#default_value' => $d['heading_display'],
+      '#description' => $this->t('How big the heading looks. It does not change the heading level.'),
+    ];
     $form['layout']['expand_all'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Show an "Expand all / Collapse all" button'),
@@ -230,6 +237,7 @@ final class AccordionBlock extends BlockBase {
     $this->configuration['data'] = AccordionData::normalize([
       'style' => $form_state->getValue(['layout', 'style']),
       'heading_level' => $form_state->getValue(['layout', 'heading_level']),
+      'heading_display' => $form_state->getValue(['layout', 'heading_display']),
       'expand_all' => $form_state->getValue(['layout', 'expand_all']),
       'header_color' => $form_state->getValue(['layout', 'header_color']),
       'panel_color' => $form_state->getValue(['layout', 'panel_color']),

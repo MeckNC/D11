@@ -8,6 +8,7 @@ use Drupal\Core\Form\FormState;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\meck_icon_card\IconCardColors;
 use Drupal\meck_icon_card\IconCardData;
+use Drupal\meck_icon_card\IconCardRenderer;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
@@ -177,6 +178,37 @@ class IconCardKernelTest extends KernelTestBase {
     $this->assertStringNotContainsString('javascript:', $html);
     // No cards at all: no list.
     $this->assertStringNotContainsString('mic__grid', $this->renderCards([]));
+  }
+
+  /**
+   * Heading styles (1.4.0): a class only for a chosen style.
+   */
+  public function testHeadingStyles(): void {
+    $html = $this->renderCards(['cards' => $this->cards()]);
+    $this->assertStringNotContainsString('meckco-heading-', $html);
+    $html = $this->renderCards([
+      'heading_display' => '1',
+      'card_display' => '5',
+      'cards' => $this->cards(),
+    ]);
+    $this->assertMatchesRegularExpression('#<h2 id="[^"]+-h" class="mic__heading meckco-heading-1">Popular Services</h2>#', $html);
+    $this->assertSame(2, substr_count($html, '<h3 class="mic__title meckco-heading-5">'));
+    $html = $this->renderCards(['heading_display' => 'hidden', 'cards' => $this->cards()]);
+    $this->assertMatchesRegularExpression('#<h2 id="[^"]+-h" class="mic__heading visually-hidden">#', $html);
+    $this->assertSame(2, substr_count($html, '<h3 class="mic__title">'));
+    // Keys added after normalize() (as Department listing does) are read,
+    // and cleaned: a hidden card title is not allowed.
+    $data = IconCardData::normalize(['cards' => $this->cards()]);
+    $data['heading_display'] = '3';
+    $data['card_display'] = 'hidden';
+    $build = IconCardRenderer::build($data, 'test');
+    $this->assertSame('meckco-heading-3', $build['#props']['heading_class']);
+    $this->assertSame('', $build['#props']['card_class']);
+    $this->assertContains('meck_component_base/heading', $build['#attached']['library']);
+    unset($data['heading_display'], $data['card_display']);
+    $build = IconCardRenderer::build($data, 'test');
+    $this->assertSame('', $build['#props']['heading_class']);
+    $this->assertNotContains('meck_component_base/heading', $build['#attached']['library'] ?? []);
   }
 
   /**

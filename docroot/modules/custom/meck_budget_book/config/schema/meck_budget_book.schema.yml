@@ -1,3 +1,23 @@
+block.settings.meck_budget_book_page:
+  type: block_settings
+  label: 'Budget book (whole book) block'
+  mapping:
+    year:
+      type: string
+      label: 'Fiscal year (empty for the newest published year)'
+    show_title:
+      type: boolean
+      label: 'Show the book title'
+    heading_level:
+      type: string
+      label: 'Heading level 1-6'
+    heading_display:
+      type: string
+      label: 'Heading style (empty, 1-6 or hidden)'
+    downloads:
+      type: boolean
+      label: 'Show data download links'
+
 block.settings.meck_budget_book:
   type: block_settings
   label: 'Budget book block'

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 (Dec. 9, 2026)
+- Card heading style: a Card heading style choice next to the card heading level, so the card
+  headings can look like any level wherever the block is placed. It does not change the heading
+  level. Saved blocks look the same (empty style: no class). A chosen style sets the card
+  heading's size, weight and line height; the card text color is kept.
+
 ## 1.1.0 (Nov 16, 2026)
 - Icons now use meck_fontawesome (self-hosted webfont, no kit/CDN/key) and its visual icon
   picker, limited to the icons allowed on www. The theme's `meck/icon-fa` library is no longer

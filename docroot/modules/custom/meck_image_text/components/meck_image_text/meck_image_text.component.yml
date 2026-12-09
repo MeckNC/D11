@@ -16,6 +16,12 @@ props:
       - string
       - 'null'
       title: Heading level
+    heading_display:
+      type: string
+      title: Heading style
+      description: How big the heading looks. Empty is the same as the heading level; 1-6 looks like that level; hidden is for screen readers only.
+      enum: ['', '1', '2', '3', '4', '5', '6', hidden]
+      default: ''
     heading_id:
       type:
       - string
@@ -26,6 +32,12 @@ props:
       - string
       - 'null'
       title: Item level
+    item_display:
+      type: string
+      title: Item title style
+      description: How big each item heading looks. Empty is the same as the item level; 1-6 looks like that level.
+      enum: ['', '1', '2', '3', '4', '5', '6']
+      default: ''
     split:
       type:
       - string

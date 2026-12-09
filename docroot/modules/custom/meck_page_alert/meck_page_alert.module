@@ -13,7 +13,7 @@ declare(strict_types=1);
 function meck_page_alert_theme(): array {
   return [
     'meck_page_alert' => [
-      'variables' => ['type' => 'info', 'heading' => '', 'heading_level' => 'h3', 'text' => NULL],
+      'variables' => ['type' => 'info', 'heading' => '', 'heading_level' => 'h3', 'heading_class' => '', 'text' => NULL],
     ],
   ];
 }

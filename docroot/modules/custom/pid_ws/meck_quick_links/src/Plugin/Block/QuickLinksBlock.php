@@ -122,6 +122,13 @@ final class QuickLinksBlock extends BlockBase implements ContainerFactoryPluginI
       '#default_value' => $d['heading_level'],
       '#description' => $this->t('Default H2. Pick the level that fits the page outline (one level below the heading above it).'),
     ];
+    $form['text']['heading_display'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Heading style'),
+      '#options' => Heading::displayOptions(),
+      '#default_value' => $d['heading_display'],
+      '#description' => $this->t('How big the heading looks. It does not change the heading level.'),
+    ];
     $form['text']['intro'] = [
       '#type' => 'textarea',
       '#title' => $this->t('Intro line (optional)'),
@@ -368,6 +375,7 @@ final class QuickLinksBlock extends BlockBase implements ContainerFactoryPluginI
     return QuickLinksData::normalize([
       'heading' => $v['text']['heading'] ?? '',
       'heading_level' => $v['text']['heading_level'] ?? '2',
+      'heading_display' => $v['text']['heading_display'] ?? '',
       'intro' => $v['text']['intro'] ?? '',
       'columns' => $v['look']['columns'] ?? 'auto',
       'trim_color' => $v['look']['trim_color'] ?? '',

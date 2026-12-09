@@ -1,6 +1,15 @@
 # Changelog
 
 
+## 1.7.0 – Dec. 9, 2026
+
+- Heading level and style: each heading the editor places can now be set to any level (H1 to H6,
+  for the page outline) and, separately, a style (how big it looks, or hidden for screen readers),
+  so the blocks fit anywhere on a page. Listing Explorer: the heading (H2 by default) and the
+  Popular heading (H3 by default). Listing Filter: the Filters heading (H2 by default) and the
+  result titles (H3 by default; style without "hidden"). The defaults are today's tags and look;
+  saved blocks do not change.
+
 ## 1.6.0 – Dec. 9, 2026
 
 - Most visited and Popular lists (Mike, Dec. 9): a new setting, "Match page views by", in

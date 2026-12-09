@@ -12,7 +12,9 @@ use Drupal\meck_component_base\ContactLinks;
  * Saved settings of a Commissioner cards block: defaults, cleaning, checks.
  *
  * Block data: columns ('2', '3' or '4'; 4 is the most per row),
- * heading_level ('2' to '6', every card name), button_text ("View
+ * heading_level ('2' to '6', every card name), heading_display (1.8.0: ''
+ * looks as before, '1' to '6' styles every name like that level),
+ * button_text ("View
  * Biography"), chair_featured (TRUE gives the chair its own row with a larger
  * photo; FALSE keeps it a normal card) and cards. A card is a name, role
  * (bold, "Chair", "At-Large Commissioner"), title ("County Commissioner",
@@ -82,6 +84,8 @@ final class CommissionerData {
       // name and two lines of text, like the event page's Members).
       'style' => 'full',
       'heading_level' => '3',
+      // 1.8.0: the names' style ('' as before, '1' to '6').
+      'heading_display' => '',
       'button_text' => self::BUTTON_TEXT,
       'chair_featured' => FALSE,
       'cards' => [],
@@ -118,6 +122,7 @@ final class CommissionerData {
     $d = static::defaults();
     $columns = (string) ($data['columns'] ?? $d['columns']);
     $level = (string) ($data['heading_level'] ?? $d['heading_level']);
+    $display = (string) ($data['heading_display'] ?? $d['heading_display']);
     $cards = [];
     $chair_seen = FALSE;
     foreach ((array) ($data['cards'] ?? []) as $card) {
@@ -141,6 +146,7 @@ final class CommissionerData {
       'columns' => in_array($columns, self::COLUMNS, TRUE) ? $columns : $d['columns'],
       'style' => in_array($style, self::STYLES, TRUE) ? $style : $d['style'],
       'heading_level' => preg_match('/^[2-6]$/', $level) ? $level : $d['heading_level'],
+      'heading_display' => preg_match('/^[1-6]$/', $display) ? $display : $d['heading_display'],
       'button_text' => $button !== '' ? mb_substr($button, 0, self::MAX_LENGTH['button_text']) : $d['button_text'],
       'chair_featured' => !empty($data['chair_featured']),
       'cards' => array_slice($cards, 0, self::MAX_CARDS),

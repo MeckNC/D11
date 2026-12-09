@@ -26,6 +26,9 @@
  * - groups: list of name, url, description (markup or ''), image (URL or
  *   ''), accent (CSS color or '') and cards; empty when not grouped.
  * - group_level: department heading level.
+ * - title_class, card_class, group_class: heading style class for the
+ *   title, card titles and group headings ('' for none; meckco-heading-N
+ *   or visually-hidden).
  * - label: accessible name of the section when it has no title.
  * - facilities_label: text above each card's facility links ('' for "This
  *   service is available at:"); blocks built on this one list other links
@@ -40,12 +43,12 @@
 {% set sets = groups ?: [{name: '', cards: cards}] %}
 <section class="meck-services-cards meck-services-cards--{{ layout }}{{ groups ? ' meck-services-cards--grouped' }}" id="{{ id }}"{% if accent %} style="--msc-navy: {{ accent }}; --msc-title: {{ accent }}; --msc-accent: {{ accent }};"{% endif %}{% if title %} aria-labelledby="{{ title_id }}"{% else %} aria-label="{{ label ?: 'Services'|t }}"{% endif %}>
   {% if title %}
-    <h{{ title_level }} class="meck-services-cards__title" id="{{ title_id }}">{{ title }}</h{{ title_level }}>
+    <h{{ title_level }} class="meck-services-cards__title{{ title_class ? ' ' ~ title_class }}" id="{{ title_id }}">{{ title }}</h{{ title_level }}>
   {% endif %}
   {% for set in sets %}
     {% if set.name %}
       <div class="meck-services-cards__group{{ set.description ? ' meck-services-cards__group--with-description' }}"{% if set.accent %} style="--msc-accent: {{ set.accent }};"{% endif %}>
-        <h{{ group_level }} class="meck-services-cards__group-title">
+        <h{{ group_level }} class="meck-services-cards__group-title{{ group_class ? ' ' ~ group_class }}">
           {%- if set.url -%}
             <a href="{{ set.url }}">{{ set.name }}</a>
           {%- else -%}
@@ -73,7 +76,7 @@
                   {%- for tag in card.tags %}<span class="msc-card__tag">{{ tag }}</span>{% endfor -%}
                 </p>
               {% endif %}
-              <h{{ card_level }} class="msc-card__title"><a href="{{ card.url }}">{{ card.title }}</a></h{{ card_level }}>
+              <h{{ card_level }} class="msc-card__title{{ card_class ? ' ' ~ card_class }}"><a href="{{ card.url }}">{{ card.title }}</a></h{{ card_level }}>
               {% if card.details %}
                 <ul class="msc-card__details">
                   {% for detail in card.details %}

@@ -128,12 +128,16 @@
 .meck-cc__name {
   margin: 0;
   color: var(--mcc-navy);
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
+
+/* 1.8.0: a Name style (meckco-heading-N) sets the size instead. */
+.meck-cc__name:not([class*="meckco-heading-"]) {
   font-family: var(--mcc-serif);
   font-size: 1.625rem;
   font-weight: 900;
   line-height: 1.15;
-  overflow-wrap: break-word;
-  hyphens: manual;
 }
 
 .meck-cc__role,
@@ -305,7 +309,7 @@
   max-width: 34rem;
 }
 
-.meck-cc__card--chair .meck-cc__name {
+.meck-cc__card--chair .meck-cc__name:not([class*="meckco-heading-"]) {
   font-size: 2.25rem;
 }
 
@@ -378,6 +382,8 @@
 }
 .meck-cc--compact .meck-cc__card--compact .meck-cc__name {
   margin: 0;
+}
+.meck-cc--compact .meck-cc__card--compact .meck-cc__name:not([class*="meckco-heading-"]) {
   font-family: inherit;
   font-size: 1rem;
   font-weight: 700;

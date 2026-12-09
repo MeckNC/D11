@@ -28,6 +28,12 @@ props:
       - string
       - 'null'
       title: Heading tag
+    heading_class:
+      type:
+      - string
+      - 'null'
+      title: Name style class
+      description: 'meckco-heading-1 to meckco-heading-6, or empty for the card''s own size (1.8.0).'
     button_text:
       type:
       - string

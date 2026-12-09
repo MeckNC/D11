@@ -26,8 +26,16 @@
   <div class="meck-gradient-hero__panel">
     <div class="meck-gradient-hero__inner">
       {%- set level = heading_level|default('2') -%}
-      {%- set level = level in ['2', '3', '4', '5', '6', 2, 3, 4, 5, 6] ? level : '2' -%}
-      <h{{ level }} class="meck-gradient-hero__title" id="{{ heading_id }}">{{ title }}</h{{ level }}>
+      {%- set level = level in ['1', '2', '3', '4', '5', '6', 1, 2, 3, 4, 5, 6] ? level : '2' -%}
+      {#- 1.8.0: Heading style. '' adds no class (looks as before). -#}
+      {%- set display = heading_display|default('') ~ '' -%}
+      {%- set title_classes = ['meck-gradient-hero__title'] -%}
+      {%- if display == 'hidden' -%}
+        {%- set title_classes = title_classes|merge(['visually-hidden']) -%}
+      {%- elseif display in ['1', '2', '3', '4', '5', '6'] -%}
+        {%- set title_classes = title_classes|merge(['meckco-heading-' ~ display]) -%}
+      {%- endif -%}
+      <h{{ level }} class="{{ title_classes|join(' ') }}" id="{{ heading_id }}">{{ title }}</h{{ level }}>
       {% if summary %}
         <p class="meck-gradient-hero__summary">{{ summary|nl2br }}</p>
       {% endif %}

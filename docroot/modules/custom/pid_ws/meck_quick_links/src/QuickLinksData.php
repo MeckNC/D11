@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\meck_quick_links;
 
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\meck_component_base\Heading;
 use Drupal\meck_component_base\LinkField;
 
 /**
@@ -29,6 +30,8 @@ final class QuickLinksData {
     return [
       'heading' => '',
       'heading_level' => '2',
+      // 1.2.0: '' (same as the level), '1'-'6' or 'hidden'.
+      'heading_display' => '',
       'intro' => '',
       'columns' => 'auto',
       'trim_color' => QuickLinksColors::DEFAULT_TRIM,
@@ -40,17 +43,29 @@ final class QuickLinksData {
   }
 
   /**
+   * The class of a heading style: '', visually-hidden or meckco-heading-N.
+   */
+  public static function headingClass(string $display): string {
+    if ($display === Heading::HIDDEN) {
+      return 'visually-hidden';
+    }
+    return preg_match('/^[1-6]$/', $display) ? 'meckco-heading-' . $display : '';
+  }
+
+  /**
    * Normalized data: known keys only, trimmed strings, valid choices.
    */
   public static function normalize(array $data): array {
     $d = $data + static::defaults();
     $str = static fn($v): string => is_scalar($v) ? trim((string) $v) : '';
     $level = $str($d['heading_level']);
+    $display = $str($d['heading_display']);
     $columns = $str($d['columns']);
     $trim = $str($d['trim_color']);
     return [
       'heading' => $str($d['heading']),
       'heading_level' => preg_match('/^[1-6]$/', $level) ? $level : '2',
+      'heading_display' => isset(Heading::displayOptions()[$display]) ? $display : '',
       'intro' => $str($d['intro']),
       'columns' => in_array($columns, self::COLUMNS, TRUE) ? $columns : 'auto',
       'trim_color' => $trim !== '' ? $trim : QuickLinksColors::DEFAULT_TRIM,

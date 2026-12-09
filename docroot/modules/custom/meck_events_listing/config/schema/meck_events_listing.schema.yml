@@ -8,6 +8,12 @@ block.settings.meck_events_listing:
     title:
       type: label
       label: 'Events component title'
+    heading_level:
+      type: string
+      label: 'Heading level (empty for automatic, or 1-6)'
+    heading_display:
+      type: string
+      label: 'Heading style (empty, 1-6 or hidden)'
     num_display:
       type: integer
       label: 'Number to display'

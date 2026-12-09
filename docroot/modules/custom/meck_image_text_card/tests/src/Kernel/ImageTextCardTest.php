@@ -95,6 +95,30 @@ final class ImageTextCardTest extends KernelTestBase {
   }
 
   /**
+   * Heading and card title styles add classes; empty adds none (1.6.0).
+   */
+  public function testHeadingStyles(): void {
+    $data = [
+      'heading' => 'Business help',
+      'heading_level' => '2',
+      'cards' => [['title' => 'Permits']],
+    ];
+    $html = $this->renderCards($data);
+    $this->assertMatchesRegularExpression('~<h2 class="mitc__heading" id="[^"]+">Business help</h2>~', $html);
+    $this->assertStringContainsString('<h3 class="mitc__title">Permits</h3>', $html);
+
+    $html = $this->renderCards(['heading_display' => '4', 'card_display' => '5'] + $data);
+    $this->assertMatchesRegularExpression('~<h2 class="mitc__heading meckco-heading-4" id="[^"]+">Business help</h2>~', $html);
+    $this->assertStringContainsString('<h3 class="mitc__title meckco-heading-5">Permits</h3>', $html);
+
+    // Hidden is for the heading only; an unknown style is dropped.
+    $html = $this->renderCards(['heading_display' => 'hidden', 'card_display' => 'hidden'] + $data);
+    $this->assertMatchesRegularExpression('~<h2 class="mitc__heading visually-hidden" id="[^"]+">Business help</h2>~', $html);
+    $this->assertStringContainsString('<h3 class="mitc__title">Permits</h3>', $html);
+    $this->assertSame('', ImageTextCardData::normalize(['heading_display' => 'big'])['heading_display']);
+  }
+
+  /**
    * Cleaning: empty cards drop out, unknown styles fall back, limits apply.
    */
   public function testNormalize(): void {

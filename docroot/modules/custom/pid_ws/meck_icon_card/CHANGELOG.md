@@ -4,6 +4,15 @@
 
 
 
+## 1.4.0 – Dec. 9, 2026
+
+- Heading style: a Heading style choice next to the heading level, so the heading can look like
+  any level (or be screen-reader only) wherever the block is placed, and a Card title style for
+  the card titles (any level, not hidden). Neither changes a heading level. Saved blocks look the
+  same (empty style: no class). Card titles with a style keep the card's text color.
+- IconCardRenderer reads the optional `heading_display` and `card_display` keys of the data it is
+  given (also when added after `IconCardData::normalize()`, as Department listing does).
+
 ## 1.3.4 – Dec. 9, 2026
 
 - The "All services and departments" link (Mike, Dec. 9): on phones (600px and narrower) it is

@@ -111,6 +111,13 @@ final class CtaBlock extends BlockBase implements ContainerFactoryPluginInterfac
       '#default_value' => $d['heading_level'],
       '#description' => $this->t('H2 when the cards sit right under the page title or a section with no heading. Use H3 when they sit under an H2 section heading.'),
     ];
+    $form['layout']['heading_display'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Card heading style'),
+      '#options' => CtaData::displayOptions(),
+      '#default_value' => $d['heading_display'],
+      '#description' => $this->t('How big the heading looks. It does not change the heading level.'),
+    ];
 
     $form['cards_help'] = [
       '#type' => 'html_tag',
@@ -281,6 +288,7 @@ final class CtaBlock extends BlockBase implements ContainerFactoryPluginInterfac
     $this->configuration['data'] = CtaData::normalize([
       'columns' => $form_state->getValue(['layout', 'columns']),
       'heading_level' => $form_state->getValue(['layout', 'heading_level']),
+      'heading_display' => $form_state->getValue(['layout', 'heading_display']),
       'cards' => array_values($this->submittedCards($form_state)),
     ]);
   }

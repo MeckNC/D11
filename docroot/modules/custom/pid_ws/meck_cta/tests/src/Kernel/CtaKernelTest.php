@@ -143,6 +143,10 @@ class CtaKernelTest extends KernelTestBase {
     }
     $data['heading_level'] = '5';
     $this->assertStringContainsString('<h5 class="meck-cta__heading">', $this->renderCta($data));
+    $this->assertStringNotContainsString('meckco-heading-', $this->renderCta($data));
+    $data['heading_display'] = '3';
+    $this->assertStringContainsString('<h5 class="meck-cta__heading meckco-heading-3">', $this->renderCta($data));
+    $data['heading_display'] = '';
     $this->assertSame('', trim($this->renderCta(['cards' => []])));
     // A card without a safe link is never printed.
     $data['cards'][1]['link'] = 'javascript:alert(1)';
@@ -153,7 +157,7 @@ class CtaKernelTest extends KernelTestBase {
    * A placed block with every setting passes strict config schema.
    */
   public function testSchema(): void {
-    $data = CtaData::normalize($this->mockup());
+    $data = CtaData::normalize(['heading_display' => '4'] + $this->mockup());
     $block = Block::create([
       'id' => 'cta_schema_test',
       'theme' => 'stark',

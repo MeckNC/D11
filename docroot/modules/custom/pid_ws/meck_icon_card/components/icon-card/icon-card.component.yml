@@ -10,6 +10,8 @@ props:
     heading: { type: string }
     heading_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
     card_level: { type: string, enum: ['h2', 'h3', 'h4', 'h5', 'h6'] }
+    heading_class: { type: string, description: '1.4.0: heading style: empty (same as the level), meckco-heading-1 to meckco-heading-6, or visually-hidden.' }
+    card_class: { type: string, description: '1.4.0: card title style: empty (same as the level) or meckco-heading-1 to meckco-heading-6.' }
     intro: { type: string }
     all:
       type: [object, 'null']

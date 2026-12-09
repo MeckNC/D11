@@ -31,12 +31,17 @@ function meck_services_cards_theme(): array {
         'id' => '',
         'title' => '',
         'title_level' => 2,
+        // 1.5.0: heading style classes ('' for none): meckco-heading-N or
+        // visually-hidden (the title only).
+        'title_class' => '',
         'card_level' => 3,
+        'card_class' => '',
         'layout' => 'cards',
         'columns' => 3,
         'cards' => [],
         'groups' => [],
         'group_level' => 2,
+        'group_class' => '',
         'accent' => '',
         'link' => NULL,
         'icons' => [],

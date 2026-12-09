@@ -17,6 +17,9 @@ function meck_waste_search_theme(): array {
         'id' => '',
         'heading' => '',
         'heading_level' => '2',
+        // Heading style class ('' for none; meckco-heading-N or
+        // visually-hidden).
+        'heading_class' => '',
         'intro' => '',
       ],
     ],

@@ -23,6 +23,18 @@ props:
       - 'null'
       title: Heading
       description: For example "Park Explorer".
+    heading_level:
+      type:
+      - integer
+      - 'null'
+      title: Heading level
+      description: 1 to 6 (default 2).
+    heading_class:
+      type:
+      - string
+      - 'null'
+      title: Heading style class
+      description: "meckco-heading-1 to meckco-heading-6, visually-hidden, or '' for none."
     action:
       type:
       - string
@@ -62,6 +74,18 @@ props:
       - string
       - 'null'
       title: Popular heading
+    popular_heading_level:
+      type:
+      - integer
+      - 'null'
+      title: Popular heading level
+      description: 1 to 6 (default 3).
+    popular_heading_class:
+      type:
+      - string
+      - 'null'
+      title: Popular heading style class
+      description: "meckco-heading-1 to meckco-heading-6, visually-hidden, or '' for none."
     popular:
       type:
       - array

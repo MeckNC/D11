@@ -145,4 +145,34 @@ class MeckBudgetBookIntroTest extends KernelTestBase {
     $this->assertSame(['transmittal-letter', 'executive-summary', 'roadmap', 'budget-process-overview', 'balanced-scorecard', 'program-review'], Intro::ORDER);
   }
 
+  /**
+   * The Budget book block's Heading style (1.19.0).
+   *
+   * The tag follows the level; '' keeps the level's automatic class, '1' to
+   * '6' replaces it, 'hidden' is visually-hidden.
+   */
+  public function testPageBlockHeadingStyle(): void {
+    $this->year([]);
+    $title = function (array $config): string {
+      $block = \Drupal::service('plugin.manager.block')->createInstance('meck_budget_book_page', $config);
+      $build = $block->build();
+      $this->assertSame(1, preg_match('~<h\d class="mbb-title[^"]*"~', $this->html($build), $m));
+      return $m[0];
+    };
+    $this->assertSame('<h3 class="mbb-title meckco-heading-3"', $title(['heading_level' => '3']));
+    $this->assertSame('<h3 class="mbb-title meckco-heading-2"', $title([
+      'heading_level' => '3',
+      'heading_display' => '2',
+    ]));
+    $this->assertSame('<h1 class="mbb-title"', $title(['heading_level' => '1', 'heading_display' => '']));
+    $this->assertSame('<h1 class="mbb-title meckco-heading-2"', $title([
+      'heading_level' => '1',
+      'heading_display' => '2',
+    ]));
+    $this->assertSame('<h2 class="mbb-title visually-hidden"', $title([
+      'heading_level' => '2',
+      'heading_display' => 'hidden',
+    ]));
+  }
+
 }

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 – Dec. 9, 2026
+
+- Meck office location: after Heading, a "Heading level" (H1 to H6, for the page outline; H2 by
+  default, as before) and a "Heading style" (how big it looks, or hidden for screen readers), so
+  the block fits anywhere on a page. The defaults keep today's H2 and look; saved blocks do not
+  change. A styled heading keeps the surrounding text color (white in the footer). The module now
+  depends on meck_component_base (on every site).
+
 ## 1.0.3 – Dec. 6, 2026
 
 - Footer offices: the Charlotte-Mecklenburg Government Center (600 E. Fourth St.) and Human

@@ -14,6 +14,7 @@ use Drupal\Core\Render\BubbleableMetadata;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Drupal\meck_component_base\Element\MediaPicker;
+use Drupal\meck_component_base\Heading;
 use Drupal\meck_gradient_hero\GradientHeroGradients;
 use Drupal\meck_gradient_hero\GradientHeroMedia;
 use Drupal\media\MediaInterface;
@@ -45,6 +46,9 @@ class GradientHeroBlock extends BlockBase {
       // 1.2.0: the heading level. The page title is the page's h1, so the
       // hero heading is H2 by default (H2-H6, selectable).
       'heading_level' => '2',
+      // 1.8.0: how big the heading looks ('' same as the level, '1'-'6' or
+      // 'hidden'); see \Drupal\meck_component_base\Heading.
+      'heading_display' => '',
       'summary' => '',
       'button_uri' => '',
       'button_label' => '',
@@ -155,8 +159,16 @@ class GradientHeroBlock extends BlockBase {
     $form['heading_level'] = [
       '#type' => 'select',
       '#title' => $this->t('Heading level'),
-      '#options' => array_combine(['2', '3', '4', '5', '6'], ['H2', 'H3', 'H4', 'H5', 'H6']),
+      '#description' => $this->t('Choose H1 only when the page title is hidden (Hide page title on the page): the hero heading is then the page title. Otherwise the page title is the H1.'),
+      '#options' => array_combine(['1', '2', '3', '4', '5', '6'], ['H1', 'H2', 'H3', 'H4', 'H5', 'H6']),
       '#default_value' => static::headingLevel($this->configuration['heading_level'] ?? '2'),
+    ];
+    $form['heading_display'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Heading style'),
+      '#description' => $this->t('How big the heading looks. It does not change the heading level.'),
+      '#options' => Heading::displayOptions(),
+      '#default_value' => static::headingDisplay($this->configuration['heading_display'] ?? ''),
     ];
     $form['summary'] = [
       '#type' => 'textarea',
@@ -284,6 +296,7 @@ class GradientHeroBlock extends BlockBase {
     $this->configuration['media_uuid'] = $media ? (string) $media->uuid() : '';
     $this->configuration['title'] = trim((string) $form_state->getValue('title'));
     $this->configuration['heading_level'] = static::headingLevel($form_state->getValue('heading_level'));
+    $this->configuration['heading_display'] = static::headingDisplay($form_state->getValue('heading_display'));
     $this->configuration['summary'] = trim((string) $form_state->getValue('summary'));
     $uri = trim((string) $form_state->getValue('button_url'));
     $this->configuration['button_uri'] = $uri;
@@ -301,6 +314,8 @@ class GradientHeroBlock extends BlockBase {
   public function build(): array {
     $metadata = new BubbleableMetadata();
     $metadata->addCacheTags(['meck_buttons:styles']);
+    // 1.8.0: fallback styles for the Heading style classes.
+    $metadata->addAttachments(Heading::attached());
 
     $image = NULL;
     if ((string) $this->configuration['media_uuid'] !== '') {
@@ -321,6 +336,7 @@ class GradientHeroBlock extends BlockBase {
       '#side' => $side,
       '#gradient_style' => $gradient['style'],
       '#heading_level' => static::headingLevel($this->configuration['heading_level'] ?? '2'),
+      '#heading_display' => static::headingDisplay($this->configuration['heading_display'] ?? ''),
       '#heading_id' => Html::getClass('meck-gradient-hero-' . substr(hash('sha256', $title . "\n" . $this->configuration['media_uuid']), 0, 10)),
     ];
     $metadata->applyTo($build);
@@ -328,12 +344,21 @@ class GradientHeroBlock extends BlockBase {
   }
 
   /**
-   * A heading level '2'-'6' ('2' for anything else, and for blocks saved
-   * before 1.2.0, whose heading was the page h1).
+   * A heading level '1'-'6' ('2' for anything else, and for blocks saved
+   * before 1.2.0, whose heading was the page h1). H1 is offered since
+   * 1.8.0, for a page whose title is hidden.
    */
   public static function headingLevel(mixed $value): string {
     $value = is_scalar($value) ? ltrim(strtolower((string) $value), 'h') : '';
-    return preg_match('/^[2-6]$/', $value) ? $value : '2';
+    return preg_match('/^[1-6]$/', $value) ? $value : '2';
+  }
+
+  /**
+   * A heading style: '' (same as the level), '1'-'6' or 'hidden' (1.8.0).
+   */
+  public static function headingDisplay(mixed $value): string {
+    $value = is_scalar($value) ? (string) $value : '';
+    return isset(Heading::displayOptions()[$value]) ? $value : '';
   }
 
   /**

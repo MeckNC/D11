@@ -72,3 +72,10 @@ props:
       - string
       - 'null'
       title: Heading level
+      description: 'h1 to h6 (the Address and Hours labels go one level below).'
+    heading_display:
+      type:
+      - string
+      - 'null'
+      title: Heading style
+      description: "'' (same as the level), '1' to '6' (meckco-heading-N) or 'hidden' (screen readers only)."

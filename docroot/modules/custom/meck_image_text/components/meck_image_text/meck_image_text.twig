@@ -9,7 +9,10 @@
  *
  * Variables:
  * - heading, heading_level, heading_id: optional heading above the items.
+ * - heading_display: heading style: '' (same as the level), '1'-'6' (adds
+ *   meckco-heading-N) or 'hidden' (visually-hidden).
  * - item_level: each item heading's level.
+ * - item_display: item heading style: '' or '1'-'6' (adds meckco-heading-N).
  * - split: image column share, '40', '50' or '60'.
  * - card: 'rounded', 'square' (a bordered card, image filling its side) or
  *   'none'.
@@ -19,9 +22,13 @@
 #}
 {%- set heading_tag = 'h' ~ heading_level -%}
 {%- set item_tag = 'h' ~ item_level -%}
+{%- set heading_display = heading_display|default('') ~ '' -%}
+{%- set item_display = item_display|default('') ~ '' -%}
+{%- set heading_style = heading_display == 'hidden' ? ' visually-hidden' : (heading_display in ['1', '2', '3', '4', '5', '6'] ? ' meckco-heading-' ~ heading_display : '') -%}
+{%- set item_style = item_display in ['1', '2', '3', '4', '5', '6'] ? ' meckco-heading-' ~ item_display : '' -%}
 <section class="mit mit--split-{{ split }} mit--card-{{ card|default('rounded') }}"{% if heading %} aria-labelledby="{{ heading_id }}"{% endif %}>
   {% if heading %}
-    <{{ heading_tag }} class="mit__heading" id="{{ heading_id }}">{{ heading }}</{{ heading_tag }}>
+    <{{ heading_tag }} class="mit__heading{{ heading_style }}" id="{{ heading_id }}">{{ heading }}</{{ heading_tag }}>
   {% endif %}
   {% for item in items %}
     <div class="mit__item mit__item--image-{{ item.side }}{{ item.image ? '' : ' mit__item--no-image' }}"{% if item.accent %} style="--mit-accent: {{ item.accent }};"{% endif %}>
@@ -34,7 +41,7 @@
         {% if item.tag %}
           <p class="mit__tag">{{ item.tag }}</p>
         {% endif %}
-        <{{ item_tag }} class="mit__title{{ item.accent ? ' mit__title--accent' }}">{{ item.title }}</{{ item_tag }}>
+        <{{ item_tag }} class="mit__title{{ item.accent ? ' mit__title--accent' }}{{ item_style }}">{{ item.title }}</{{ item_tag }}>
         {% for p in item.paragraphs %}
           <p class="mit__text">{{ p }}</p>
         {% endfor %}

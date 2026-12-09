@@ -8,6 +8,7 @@ block.settings.meck_tabs:
       mapping:
         heading: { type: label, label: 'Section heading' }
         heading_level: { type: string, label: 'Heading level (1-6)' }
+        heading_display: { type: string, label: 'Heading style: empty (same as the level), 1 to 6, or hidden' }
         intro: { type: text, label: 'Intro line' }
         tabs:
           type: sequence

@@ -33,6 +33,30 @@ props:
       - string
       - 'null'
       title: Filters heading
+    heading_level:
+      type:
+      - integer
+      - 'null'
+      title: Filters heading level
+      description: 1 to 6 (default 2).
+    heading_class:
+      type:
+      - string
+      - 'null'
+      title: Filters heading style class
+      description: "meckco-heading-1 to meckco-heading-6, visually-hidden, or '' for none."
+    card_level:
+      type:
+      - integer
+      - 'null'
+      title: Result title heading level
+      description: 1 to 6 (default 3).
+    card_class:
+      type:
+      - string
+      - 'null'
+      title: Result title style class
+      description: "meckco-heading-1 to meckco-heading-6, or '' for the card's own size."
     action:
       type:
       - string

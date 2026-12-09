@@ -25,9 +25,39 @@ props:
     title:
       type: string
       title: Heading
-      description: 'Shown above the offices as an h2. Leave empty for no heading.'
+      description: 'Shown above the offices (an h2 unless Heading level says otherwise). Leave empty for no heading.'
       examples:
         - 'Contact Us'
+    heading_level:
+      type: integer
+      title: Heading level
+      description: 'Pick the level that fits where the block sits on the page: one H1 per page; H2 for a main section; H3 inside an H2 section.'
+      enum: [1, 2, 3, 4, 5, 6]
+      meta:enum:
+        1: H1
+        2: H2
+        3: H3
+        4: H4
+        5: H5
+        6: H6
+      default: 2
+      examples: [2]
+    heading_display:
+      type: string
+      title: Heading style
+      description: 'How big the heading looks. It does not change the heading level.'
+      enum: ['', '1', '2', '3', '4', '5', '6', hidden]
+      meta:enum:
+        '': '- Same as the heading level -'
+        '1': H1
+        '2': H2
+        '3': H3
+        '4': H4
+        '5': H5
+        '6': H6
+        hidden: 'Hidden (screen readers only)'
+      default: ''
+      examples: ['']
     locations:
       type: array
       title: Offices

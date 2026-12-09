@@ -42,6 +42,10 @@ final class QuickLinksRenderer {
       // 1.0.2: "Browse all" is a Meck Button.
       '#attached' => ['library' => ['meck_buttons/buttons']],
     ];
+    // 1.2.0: the shared heading style fallback, only when a style is set.
+    if ($props['heading_class'] !== '') {
+      $build['#attached']['library'][] = 'meck_component_base/heading';
+    }
     // 1.1.0: the Font Awesome webfont when a tile has an icon.
     foreach ($props['tiles'] as $tile) {
       if ($tile['icon'] !== NULL) {
@@ -87,6 +91,7 @@ final class QuickLinksRenderer {
       'id' => $id,
       'heading' => $data['heading'],
       'heading_level' => 'h' . $data['heading_level'],
+      'heading_class' => QuickLinksData::headingClass($data['heading_display'] ?? ''),
       'intro' => $data['intro'],
       'columns' => $data['columns'],
       'style' => static::style($data),

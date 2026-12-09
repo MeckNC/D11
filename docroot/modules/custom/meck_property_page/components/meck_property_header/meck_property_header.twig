@@ -5,6 +5,13 @@
  * summary on the left and address, hours and buttons on the right.
  */
 #}
+{# 1.5.0: any level h1-h6; the Address and Hours labels go one level below.
+   heading_display '' adds no class; '1'-'6' adds meckco-heading-N; 'hidden'
+   is for screen readers only. #}
+{% set heading_level = heading_level in ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] ? heading_level : 'h1' %}
+{% set label_level = 'h' ~ min(6, (heading_level|slice(1)) + 1) %}
+{% set heading_display = heading_display|default('') %}
+{% set heading_class = heading_display == 'hidden' ? 'visually-hidden' : (heading_display in ['1', '2', '3', '4', '5', '6'] ? 'meckco-heading-' ~ heading_display : '') %}
 <div class="mpp-header">
   {% if alert %}
     <div class="mpp-header__alert" role="note">
@@ -19,7 +26,7 @@
   {% endif %}
   <div class="mpp-header__body">
     <div class="mpp-header__main">
-      <{{ heading_level }} class="mpp-header__title">{{ title }}</{{ heading_level }}>
+      <{{ heading_level }} class="mpp-header__title{{ heading_class ? ' ' ~ heading_class }}">{{ title }}</{{ heading_level }}>
       {% if icons %}
         <ul class="mpp-header__icons" aria-label="{{ 'Amenities'|t }}">
           {% for icon in icons %}
@@ -36,13 +43,13 @@
       <div class="mpp-header__side">
         {% if address %}
           <div class="mpp-header__fact">
-            <h2 class="mpp-header__label">{{ 'Address'|t }}</h2>
+            <{{ label_level }} class="mpp-header__label">{{ 'Address'|t }}</{{ label_level }}>
             <p class="mpp-header__value">{% for line in address %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</p>
           </div>
         {% endif %}
         {% if hours %}
           <div class="mpp-header__fact">
-            <h2 class="mpp-header__label">{{ 'Hours'|t }}</h2>
+            <{{ label_level }} class="mpp-header__label">{{ 'Hours'|t }}</{{ label_level }}>
             <p class="mpp-header__value">{{ hours }}</p>
           </div>
         {% endif %}

@@ -164,6 +164,13 @@ class HeroSearchBlock extends BlockBase implements ContainerFactoryPluginInterfa
       '#default_value' => $d['heading_level'],
       '#description' => $this->t('H1 when this hero is the top of the page (the home page). Use H2 when the page already has an H1.'),
     ];
+    $form['text']['heading_display'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Heading style'),
+      '#options' => HeroSearchData::displayOptions('heading_display'),
+      '#default_value' => $d['heading_display'],
+      '#description' => $this->t('How big the heading looks. It does not change the heading level.'),
+    ];
     $form['text']['intro'] = [
       '#type' => 'textarea',
       '#title' => $this->t('Intro line (optional)'),
@@ -266,6 +273,13 @@ class HeroSearchBlock extends BlockBase implements ContainerFactoryPluginInterfa
       '#options' => Heading::levelOptions(),
       '#default_value' => $d['pills_heading_level'],
       '#description' => $this->t('Default H2. It should be one level below the main heading or lower.'),
+    ];
+    $form['popular']['pills_heading_display'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Popular searches heading style'),
+      '#options' => HeroSearchData::displayOptions('pills_heading_display'),
+      '#default_value' => $d['pills_heading_display'],
+      '#description' => $this->t('How big the heading looks. It does not change the heading level.'),
     ];
     $this->orderForm($form, $form_state, $d);
     $form['popular']['pills'] = [
@@ -926,6 +940,13 @@ class HeroSearchBlock extends BlockBase implements ContainerFactoryPluginInterfa
       '#default_value' => $d['card_heading_level'],
       '#description' => $this->t('Default H2.'),
     ];
+    $f['card_heading_display'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Card heading style'),
+      '#options' => HeroSearchData::displayOptions('card_heading_display'),
+      '#default_value' => $d['card_heading_display'],
+      '#description' => $this->t('How big the heading looks. It does not change the heading level.'),
+    ];
     $f['card_body'] = [
       '#type' => 'textarea',
       '#title' => $this->t('Card text'),
@@ -965,6 +986,7 @@ class HeroSearchBlock extends BlockBase implements ContainerFactoryPluginInterfa
     return HeroSearchData::normalize([
       'heading' => $v['text']['heading'] ?? '',
       'heading_level' => $v['text']['heading_level'] ?? '1',
+      'heading_display' => $v['text']['heading_display'] ?? '',
       'intro' => $v['text']['intro'] ?? '',
       'search_label' => $v['search']['search_label'] ?? '',
       'search_placeholder' => $v['search']['search_placeholder'] ?? '',
@@ -973,6 +995,7 @@ class HeroSearchBlock extends BlockBase implements ContainerFactoryPluginInterfa
       'search_param' => $v['search']['search_param'] ?? '',
       'pills_heading' => $v['popular']['pills_heading'] ?? '',
       'pills_heading_level' => $v['popular']['pills_heading_level'] ?? '2',
+      'pills_heading_display' => $v['popular']['pills_heading_display'] ?? '',
       'pills' => $pills,
       'pills_sort' => $v['popular']['pills_sort'] ?? 'manual',
       'pills_source' => $v['popular']['pills_source'] ?? 'manual',
@@ -1000,6 +1023,7 @@ class HeroSearchBlock extends BlockBase implements ContainerFactoryPluginInterfa
       'card_tag_color' => $card['card_tag_color'] ?? '',
       'card_heading' => $card['card_heading'] ?? '',
       'card_heading_level' => $card['card_heading_level'] ?? '2',
+      'card_heading_display' => $card['card_heading_display'] ?? '',
       'card_body' => $card['card_body'] ?? '',
       'card_button_text' => $card['card_button_text'] ?? '',
       'card_button_link' => $card['card_button_link'] ?? '',

@@ -41,6 +41,10 @@ class CtaDataTest extends UnitTestCase {
     $this->assertSame('2', CtaData::normalize(['columns' => '4'])['columns']);
     $this->assertSame('2', CtaData::normalize(['heading_level' => '1'])['heading_level']);
     $this->assertSame('4', CtaData::normalize(['heading_level' => '4'])['heading_level']);
+    $this->assertSame('', CtaData::normalize([])['heading_display']);
+    $this->assertSame('1', CtaData::normalize(['heading_display' => 1])['heading_display']);
+    $this->assertSame('', CtaData::normalize(['heading_display' => 'hidden'])['heading_display']);
+    $this->assertSame('', CtaData::normalize(['heading_display' => 'big'])['heading_display']);
     $cards = array_fill(0, 9, ['heading' => 'A', 'button_text' => 'B', 'link' => '/a']);
     $cards[] = ['heading' => '  ', 'text' => '', 'link' => ''];
     $d = CtaData::normalize(['cards' => array_merge([[]], $cards)]);

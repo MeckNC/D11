@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0 – Dec. 9, 2026
+
+- Heading style: Heading style, Card title style and Group title style choices next to the heading
+  levels (from Meck Services Cards 1.5.0), so the headings can look like any level (the main
+  heading can also be screen-reader only) wherever the block is placed. Saved blocks look the
+  same.
+- Config schema for the block's settings (block.settings.meck_historic_property_cards: every Meck Services Cards setting
+  plus this block's own).
+
 ## 1.2.2 – Dec. 8, 2026
 
 - The index query asks only for the fields the cards read, not each landmark's rendered page

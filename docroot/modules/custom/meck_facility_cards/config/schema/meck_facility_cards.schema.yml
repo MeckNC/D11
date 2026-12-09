@@ -1,0 +1,18 @@
+# Every Meck Services Cards setting (headings and heading styles included),
+# plus this block's own.
+block.settings.meck_facility_cards:
+  type: block.settings.meck_services_cards
+  label: 'Meck Facility Cards block'
+  mapping:
+    show_address:
+      type: boolean
+      label: 'Show the address, with a Directions link'
+    show_tags:
+      type: boolean
+      label: 'Show categories as tags'
+    include_projects:
+      type: boolean
+      label: 'Include projects and studies'
+    include_partners:
+      type: boolean
+      label: 'Include partner sites'

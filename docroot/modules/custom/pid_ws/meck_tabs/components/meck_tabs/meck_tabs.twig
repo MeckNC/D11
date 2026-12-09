@@ -10,12 +10,15 @@
   {%- set heading_level = heading_level in ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] ? heading_level : 'h2' -%}
   {%- set phone_mode = phone_mode == 'stack' ? 'stack' : 'swipe' -%}
 {%- endif -%}
+{#- 1.4.0: heading style: meckco-heading-N, visually-hidden or no class. -#}
+{%- set heading_display = heading_display|default('') -%}
+{%- set heading_class = heading_display in ['1', '2', '3', '4', '5', '6'] ? 'meckco-heading-' ~ heading_display : (heading_display == 'hidden' ? 'visually-hidden' : '') -%}
 {%- set preview = canvas_is_preview|default(false) -%}
 {#- One tab: a plain section (heading, intro, content, View all), no tab bar. -#}
 {%- set single = tabs|length == 1 -%}
 <section{{ create_attribute({'class': ['meck-tabs', 'meck-tabs--' ~ phone_mode] | merge(single ? ['meck-tabs--single'] : []), 'id': id, 'data-meck-tabs': (preview or single) ? false : '', 'data-phone': phone_mode, 'aria-labelledby': id ~ '-heading', 'style': style ?: false}) }}>
   <div class="meck-tabs__head">
-    <{{ heading_level }} class="meck-tabs__heading" id="{{ id }}-heading">{{ heading }}</{{ heading_level }}>
+    <{{ heading_level }} class="meck-tabs__heading{{ heading_class ? ' ' ~ heading_class }}" id="{{ id }}-heading">{{ heading }}</{{ heading_level }}>
     {% if intro %}<p class="meck-tabs__intro">{{ intro }}</p>{% endif %}
   </div>
   <div class="meck-tabs__bar">

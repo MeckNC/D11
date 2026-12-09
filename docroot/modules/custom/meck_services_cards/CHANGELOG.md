@@ -2,6 +2,13 @@
 
 
 
+## 1.5.0 – Dec. 9, 2026
+
+- Heading style: a Heading style choice next to the heading level, and Card title style and Group
+  title style choices next to the card title and group heading levels, so each can look like any
+  level (the main heading can also be screen-reader only) wherever the block is placed. Saved
+  blocks look the same.
+
 ## 1.4.5 – Dec. 8, 2026
 
 - ServiceSource::cardFieldIds(): the index fields a card reads, for index queries' retrieved

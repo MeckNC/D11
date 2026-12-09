@@ -10,6 +10,10 @@
   tab_1_label: tabs[0].label|default(''),
   tab_2_label: tabs[1].label|default(''),
 } -%}
+{#- 1.4.0: the heading style, only when one is set (the prop is an enum). -#}
+{%- if heading_display -%}
+  {%- set component = component|merge({heading_display: heading_display}) -%}
+{%- endif -%}
 {%- for tab in tabs -%}
   {%- set component = component|merge({('panel_' ~ loop.index): tab.items}) -%}
 {%- endfor -%}

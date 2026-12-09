@@ -213,6 +213,19 @@ class AccordionKernelTest extends KernelTestBase {
   }
 
   /**
+   * Panel title style: meckco-heading-N on the heading, none when empty.
+   */
+  public function testPanelTitleStyle(): void {
+    $html = $this->renderAccordion($this->data(['heading_level' => '4', 'heading_display' => '2']));
+    $this->assertSame(3, substr_count($html, '<h4 class="meck-accordion__heading meckco-heading-2">'));
+    $build = AccordionRenderer::build($this->data(['heading_display' => '2']));
+    $this->assertContains('meck_component_base/heading', $build['#attached']['library']);
+    $plain = $this->renderAccordion($this->data(['heading_display' => '']));
+    $this->assertStringNotContainsString('meckco-heading-', $plain);
+    $this->assertSame(3, substr_count($plain, '<h3 class="meck-accordion__heading">'));
+  }
+
+  /**
    * Assets: the front-end library; no panels renders nothing.
    */
   public function testLibraryAttached(): void {
@@ -228,7 +241,7 @@ class AccordionKernelTest extends KernelTestBase {
    */
   public function testSchema(): void {
     \Drupal::service('theme_installer')->install(['stark']);
-    $data = $this->data(['expand_all' => TRUE, 'header_color' => 'primary-color-purple']);
+    $data = $this->data(['expand_all' => TRUE, 'header_color' => 'primary-color-purple', 'heading_display' => '5']);
     $data['panels'][1]['icon'] = 'phone';
     $block = Block::create([
       'id' => 'macc',
@@ -248,6 +261,7 @@ class AccordionKernelTest extends KernelTestBase {
     $this->assertTrue($saved['expand_all']);
     $this->assertSame('phone', $saved['panels'][1]['icon']);
     $this->assertSame('primary-color-purple', $saved['header_color']);
+    $this->assertSame('5', $saved['heading_display']);
   }
 
   /**

@@ -9,6 +9,7 @@ props:
     id: { type: string }
     heading: { type: string }
     heading_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    heading_class: { type: string, description: '1.2.0: heading style: empty (same as the level), meckco-heading-1 to meckco-heading-6, or visually-hidden.' }
     intro: { type: string }
     columns: { type: string, enum: ['auto', '1', '2', '3', '4'] }
     style: { type: string, description: 'Inline --mql-trim palette color for this block.' }

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 – Dec. 9, 2026
+
+- Fixed: the hero always printed its headline as H2 and ignored the saved Heading level. It now
+  uses the saved level, H1 to H6. H1 stays tied to the page title: when the page title is hidden,
+  the first hero set to H1 becomes the page's H1 (and the hidden title is dropped); otherwise an
+  H1 hero prints as H2, so a page never has two H1s.
+- Heading style: a new choice after Heading level sets how big the headline looks (like H1 to H6,
+  or hidden for screen readers) without changing its level. The default keeps today's hero size;
+  saved blocks do not change.
+
 ## 1.0.2
 
 - Added the Meck services hero core Single Directory Component to Drupal Canvas.

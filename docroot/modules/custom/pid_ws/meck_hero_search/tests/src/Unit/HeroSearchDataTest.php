@@ -38,6 +38,9 @@ class HeroSearchDataTest extends UnitTestCase {
     $this->assertSame('1', $d['heading_level']);
     $this->assertSame('2', $d['pills_heading_level']);
     $this->assertSame('2', $d['card_heading_level']);
+    $this->assertSame('', $d['heading_display']);
+    $this->assertSame('', $d['pills_heading_display']);
+    $this->assertSame('', $d['card_heading_display']);
     $this->assertSame('Search mecknc.gov', $d['search_label']);
     $this->assertSame('Search', $d['search_button']);
     $this->assertSame('Popular searches', $d['pills_heading']);
@@ -53,6 +56,19 @@ class HeroSearchDataTest extends UnitTestCase {
       'card_alt_mode' => 'decorative',
     ]);
     $this->assertSame('1', $bad['heading_level']);
+    // 1.13.0: heading styles keep only allowed values; no hidden card heading.
+    $styles = HeroSearchData::normalize([
+      'heading_display' => 'hidden',
+      'pills_heading_display' => 4,
+      'card_heading_display' => 'hidden',
+    ]);
+    $this->assertSame('hidden', $styles['heading_display']);
+    $this->assertSame('4', $styles['pills_heading_display']);
+    $this->assertSame('', $styles['card_heading_display']);
+    $this->assertSame('', HeroSearchData::normalize(['heading_display' => '7'])['heading_display']);
+    $this->assertSame('', HeroSearchData::headingClass(''));
+    $this->assertSame('meckco-heading-3', HeroSearchData::headingClass('3'));
+    $this->assertSame('visually-hidden', HeroSearchData::headingClass('hidden'));
     $this->assertSame('keyword', $bad['search_param']);
     $this->assertSame('county_2020/teal', $bad['pill_color']);
     $this->assertSame('media', $bad['card_alt_mode']);

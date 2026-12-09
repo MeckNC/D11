@@ -129,6 +129,10 @@ class TabsDataTest extends UnitTestCase {
     $this->assertSame('county_2020/teal', $d['selected_color']);
     $d = TabsData::normalize(['heading_level' => '4', 'phone_mode' => 'stack']);
     $this->assertSame('4', $d['heading_level']);
+    $this->assertSame('', $d['heading_display']);
+    $this->assertSame('hidden', TabsData::normalize(['heading_display' => 'hidden'])['heading_display']);
+    $this->assertSame('3', TabsData::normalize(['heading_display' => 3])['heading_display']);
+    $this->assertSame('', TabsData::normalize(['heading_display' => 'h9'])['heading_display']);
     $this->assertSame('stack', $d['phone_mode']);
     $this->assertSame([], array_diff_key($d, TabsData::defaults()));
   }

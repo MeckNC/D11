@@ -28,6 +28,7 @@ function meck_accordion_theme(): array {
       'variables' => [
         'style' => 'divider',
         'heading_level' => '3',
+        'heading_class' => '',
         'expand_all' => FALSE,
         'controls' => '',
         'panels' => [],

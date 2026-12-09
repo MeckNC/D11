@@ -13,6 +13,7 @@ use Drupal\Core\Url;
 use Drupal\meck_colors\Palette;
 use Drupal\meck_component_base\AltText;
 use Drupal\meck_component_base\Element\MediaPicker;
+use Drupal\meck_component_base\Heading;
 use Drupal\meck_component_base\LinkField;
 use Drupal\meck_fontawesome\Icon;
 use Drupal\meck_services_hero\HeroImage;
@@ -38,6 +39,8 @@ final class ServicesHeroBlock extends BlockBase {
       'eyebrow' => '',
       'headline' => '',
       'heading_tag' => 'h2',
+      // 1.1.0: how big the headline looks ('' = the hero's own size).
+      'heading_display' => '',
       'lead' => '',
       'link_text' => '',
       'link_url' => '',
@@ -71,9 +74,16 @@ final class ServicesHeroBlock extends BlockBase {
     $form['heading_tag'] = [
       '#type' => 'select',
       '#title' => $this->t('Heading level'),
-      '#description' => $this->t('Choose h1 only when the page title is hidden. If the page title is visible, the hero uses h2.'),
-      '#options' => ['h2' => $this->t('Section heading (h2)'), 'h1' => $this->t('Page heading (h1)')],
-      '#default_value' => $config['heading_tag'],
+      '#description' => $this->t('Pick the level that fits where the block sits on the page: one H1 per page; H2 for a main section; H3 inside an H2 section. H1 is used only when the page title is hidden (the first hero set to H1 replaces it); otherwise an H1 hero prints as H2.'),
+      '#options' => self::levels(),
+      '#default_value' => isset(self::levels()[$config['heading_tag']]) ? $config['heading_tag'] : 'h2',
+    ];
+    $form['heading_display'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Heading style'),
+      '#description' => $this->t('How big the heading looks. It does not change the heading level.'),
+      '#options' => Heading::displayOptions(),
+      '#default_value' => $config['heading_display'] ?? '',
     ];
     $form['lead'] = [
       '#type' => 'textfield',
@@ -166,6 +176,11 @@ final class ServicesHeroBlock extends BlockBase {
     foreach (['eyebrow', 'headline', 'heading_tag', 'lead', 'link_text', 'link_url', 'alt', 'background'] as $key) {
       $this->configuration[$key] = trim((string) $form_state->getValue($key));
     }
+    if (!isset(self::levels()[$this->configuration['heading_tag']])) {
+      $this->configuration['heading_tag'] = 'h2';
+    }
+    $display = (string) $form_state->getValue('heading_display');
+    $this->configuration['heading_display'] = isset(Heading::displayOptions()[$display]) ? $display : '';
     $this->configuration['icon'] = $form_state->getValue('icon');
     $this->configuration['decorative'] = (bool) $form_state->getValue('decorative');
     $media = AltText::loadMedia((string) $form_state->getValue(['image', 'target_id'], ''));
@@ -189,11 +204,19 @@ final class ServicesHeroBlock extends BlockBase {
       $cache = $cache->merge($url);
     }
     $icon = $config['icon'];
+    $tag = (string) ($config['heading_tag'] ?? 'h2');
+    $tag = isset(self::levels()[$tag]) ? $tag : 'h2';
+    $display = (string) ($config['heading_display'] ?? '');
+    $display = isset(Heading::displayOptions()[$display]) ? $display : '';
     $build = [
       '#theme' => 'meck_services_hero',
       '#eyebrow' => $config['eyebrow'],
       '#headline' => $config['headline'],
-      '#heading_tag' => 'h2',
+      // 1.1.0: the saved level (it was always h2). A saved h1 prints as h2
+      // here; LayoutHeading makes the first such hero the page's h1 when the
+      // page title is hidden, so the page keeps exactly one h1.
+      '#heading_tag' => $tag === 'h1' ? 'h2' : $tag,
+      '#heading_display' => $display,
       '#lead' => $config['lead'],
       '#link_text' => $config['link_text'],
       '#link_url' => $url?->getGeneratedUrl() ?? '',
@@ -204,6 +227,17 @@ final class ServicesHeroBlock extends BlockBase {
     $cache->applyTo($build);
     $build['#attached']['library'][] = 'meck_services_hero/hero';
     return $build;
+  }
+
+  /**
+   * Heading level options: 'h1' => 'H1' ... 'h6' => 'H6' (1.1.0).
+   */
+  private static function levels(): array {
+    $levels = [];
+    foreach (Heading::levelOptions() as $n => $label) {
+      $levels['h' . $n] = $label;
+    }
+    return $levels;
   }
 
   /**

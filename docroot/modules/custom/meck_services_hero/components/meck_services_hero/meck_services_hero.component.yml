@@ -23,12 +23,32 @@ props:
       type: string
       title: Heading level
       description: Use H1 only when the page title is hidden.
-      enum: [h1, h2]
+      enum: [h1, h2, h3, h4, h5, h6]
       meta:enum:
         h1: H1
         h2: H2
+        h3: H3
+        h4: H4
+        h5: H5
+        h6: H6
       default: h2
       examples: [h2]
+    heading_display:
+      type: string
+      title: Heading style
+      description: How big the heading looks. It does not change the heading level.
+      enum: ['', '1', '2', '3', '4', '5', '6', hidden]
+      meta:enum:
+        '': '- Same as the heading level -'
+        '1': H1
+        '2': H2
+        '3': H3
+        '4': H4
+        '5': H5
+        '6': H6
+        hidden: 'Hidden (screen readers only)'
+      default: ''
+      examples: ['']
     lead:
       type: string
       title: Lead

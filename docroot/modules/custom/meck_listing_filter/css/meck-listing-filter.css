@@ -52,6 +52,10 @@
 .mlf__heading {
   margin: 0;
   color: var(--mlf-title);
+}
+
+/* 1.7.0: a Heading style (meckco-heading-N) sets the size instead. */
+.mlf__heading:not([class*="meckco-heading-"]) {
   font-size: 1.125rem;
 }
 
@@ -362,6 +366,10 @@
 
 .mlf-card__title {
   margin: 0 0 0.375rem;
+}
+
+/* 1.7.0: a Result title style (meckco-heading-N) sets the size instead. */
+.mlf-card__title:not([class*="meckco-heading-"]) {
   font-size: 1.125rem;
   line-height: 1.3;
 }

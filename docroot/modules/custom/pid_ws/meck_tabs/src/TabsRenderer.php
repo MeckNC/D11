@@ -89,12 +89,17 @@ final class TabsRenderer {
       '#id' => $id,
       '#heading' => $data['heading'],
       '#heading_level' => 'h' . $data['heading_level'],
+      '#heading_display' => $data['heading_display'],
       '#intro' => $data['intro'],
       '#phone_mode' => $data['phone_mode'],
       '#style' => static::style($data),
       '#tabs' => $tabs,
       '#attached' => ['library' => array_merge(['meck_tabs/tabs'], array_filter(array_map('strval', array_column($tabs, 'icon'))) ? ['meck_fontawesome/webfont'] : [])],
     ];
+    // 1.4.0: the shared heading style fallback, only when a style is set.
+    if ($data['heading_display'] !== '') {
+      $build['#attached']['library'][] = 'meck_component_base/heading';
+    }
     $cache->applyTo($build);
     return $build;
   }

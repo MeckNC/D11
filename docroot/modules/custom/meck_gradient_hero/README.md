@@ -28,9 +28,13 @@ phones, the photo stacks above a block in the solid color.
   is solid and the text sits. The right side is the Figma gradient mirrored.
   Blocks saved before 1.1.0 render as Dark Blue, left.
 - **Title.** Required. The hero heading: H2 by default, with a selectable
-  **Heading level** (H2-H6). The page title always shows above the layout
+  **Heading level** (H1-H6). The page title always shows above the layout
   (the page's h1); only the page's **Hide page title** option hides it
-  (1.2.0; before, a hero hid the page title and was the h1).
+  (1.2.0; before, a hero hid the page title and was the h1). Choose H1 only
+  on a page whose title is hidden (1.8.0).
+- **Heading style.** How big the heading looks: the same as the level
+  (default), like H1-H6, or hidden (screen readers only). It does not change
+  the heading level (1.8.0).
 - **Summary.** Optional plain text.
 - **Button URL and Button label.** The URL accepts a page picked in the
   autocomplete, a site path such as /node/1, or a full https:// address.

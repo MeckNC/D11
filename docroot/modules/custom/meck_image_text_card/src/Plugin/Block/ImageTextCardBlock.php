@@ -122,6 +122,20 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       '#default_value' => $d['heading_level'],
       '#description' => $this->t('Default H2. Card titles are one level below it (H3 under an H2), with or without a heading here.'),
     ];
+    $form['section']['heading_display'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Heading style'),
+      '#options' => Heading::displayOptions(),
+      '#default_value' => $d['heading_display'],
+      '#description' => $this->t('How big the heading looks. It does not change the heading level.'),
+    ];
+    $form['section']['card_display'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Card title style'),
+      '#options' => array_diff_key(Heading::displayOptions(), [Heading::HIDDEN => TRUE]),
+      '#default_value' => $d['card_display'],
+      '#description' => $this->t('How big the card titles look. It does not change their heading level.'),
+    ];
     $form['section']['intro'] = [
       '#type' => 'textarea',
       '#title' => $this->t('Intro (optional)'),
@@ -412,6 +426,8 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
     return ImageTextCardData::normalize([
       'heading' => $v['section']['heading'] ?? '',
       'heading_level' => $v['section']['heading_level'] ?? '2',
+      'heading_display' => $v['section']['heading_display'] ?? '',
+      'card_display' => $v['section']['card_display'] ?? '',
       'intro' => $v['section']['intro'] ?? '',
       'columns' => $v['section']['columns'] ?? '3',
       'color' => $v['section']['color'] ?? '',
@@ -505,7 +521,9 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       '#heading' => $d['heading'],
       '#heading_level' => $d['heading_level'],
       '#heading_id' => Html::getUniqueId('mitc-heading'),
+      '#heading_display' => $d['heading_display'],
       '#card_level' => ImageTextCardData::cardLevel($d),
+      '#card_display' => $d['card_display'],
       '#intro' => $d['intro'],
       '#columns' => $d['columns'],
       '#color' => ImageTextCardData::cssVar($d['color']) ?? ImageTextCardData::cssVar(ImageTextCardData::DEFAULT_COLOR) ?? '#337687',
@@ -513,7 +531,14 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       '#more' => $more,
       '#phone' => $d['phone'],
       '#list_id' => Html::getUniqueId('mitc-list'),
-      '#attached' => ['library' => array_merge(['meck_image_text_card/card', 'meck_buttons/buttons'], $d['phone'] === 'carousel' && count($cards) > 1 ? ['meck_image_text_card/carousel'] : [])],
+      '#attached' => [
+        'library' => array_merge([
+          'meck_image_text_card/card',
+          'meck_buttons/buttons',
+          // 1.6.0: the heading style fallback.
+          'meck_component_base/heading',
+        ], $d['phone'] === 'carousel' && count($cards) > 1 ? ['meck_image_text_card/carousel'] : []),
+      ],
     ];
     $cache->applyTo($build);
     return $build;

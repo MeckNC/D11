@@ -1,6 +1,15 @@
 # Changelog
 
 
+## 1.19.0 – Dec. 9, 2026
+
+- Budget book block: a "Heading style" choice after Heading level sets how big the book title
+  looks (like H1 to H6, or hidden for screen readers) without changing its level. "- Same as the
+  heading level -" (the default) keeps today's look; saved blocks do not change. New config schema
+  for the block's settings.
+- Budget book block with no published year: the "Budget" title uses the block's Heading level
+  (it was always H1).
+
 ## 1.18.0 – Dec. 8, 2026
 
 - The budget is edited by the Content Contributor role (Mike, Dec. 8). The Budget editor role is

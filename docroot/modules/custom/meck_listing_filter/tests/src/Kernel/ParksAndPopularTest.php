@@ -172,6 +172,23 @@ class ParksAndPopularTest extends KernelTestBase {
     $this->assertStringContainsString('>Freedom Park<', $html);
     $this->assertStringContainsString('>Apply</button>', $html);
     $this->assertStringContainsString('style="--mlx-cols: 3;"', $html);
+    $this->assertStringContainsString('<h3 class="mlx__popular-heading">Popular Parks</h3>', $html);
+
+    // 1.7.0: both headings follow their level; a style adds its class.
+    $this->container->get('request_stack')->push(Request::create('/'));
+    $block = $this->container->get('plugin.manager.block')->createInstance('meck_listing_explorer', [
+      'source' => 'parks',
+      'target' => '/park-search',
+      'heading_level' => '3',
+      'heading_display' => '2',
+      'popular_heading_level' => '4',
+      'popular_heading_display' => 'hidden',
+    ] + MeckListingExplorerBlock::DEFAULTS);
+    $build = $block->build();
+    $html = (string) $this->container->get('renderer')->renderInIsolation($build);
+    $this->container->get('request_stack')->pop();
+    $this->assertStringContainsString('<h3 class="mlx__heading meckco-heading-2">Park Explorer</h3>', $html);
+    $this->assertStringContainsString('<h4 class="mlx__popular-heading visually-hidden">Popular Parks</h4>', $html);
 
     // 1.3.0: Override analytics: the component's own picks, in order, at
     // most the count; unpublished picks are skipped.

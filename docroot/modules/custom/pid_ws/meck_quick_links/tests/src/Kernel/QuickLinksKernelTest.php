@@ -7,6 +7,7 @@ namespace Drupal\Tests\meck_quick_links\Kernel;
 use Drupal\Core\Form\FormState;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\meck_quick_links\QuickLinksColors;
+use Drupal\meck_quick_links\QuickLinksData;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
@@ -107,6 +108,22 @@ class QuickLinksKernelTest extends KernelTestBase {
     $this->assertStringContainsString('role="list"', $html);
     // Default trim: no inline style.
     $this->assertStringNotContainsString('style="', $html);
+    $this->assertStringNotContainsString('meckco-heading-', $html);
+    // 1.2.0: a heading style adds its class; hidden is screen reader only.
+    $html = $this->renderBlock([
+      'heading' => 'Find a Department',
+      'heading_level' => '3',
+      'heading_display' => '5',
+      'tiles' => $this->tiles(),
+    ]);
+    $this->assertMatchesRegularExpression('#<h3 id="[^"]+-h" class="meck-quick-links__heading meckco-heading-5">Find a Department</h3>#', $html);
+    $html = $this->renderBlock([
+      'heading' => 'Find a Department',
+      'heading_display' => 'hidden',
+      'tiles' => $this->tiles(),
+    ]);
+    $this->assertMatchesRegularExpression('#<h2 id="[^"]+-h" class="meck-quick-links__heading visually-hidden">#', $html);
+    $this->assertSame('', QuickLinksData::normalize(['heading_display' => 'big'])['heading_display']);
   }
 
   /**

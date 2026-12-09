@@ -5,6 +5,7 @@ status: stable
 libraryOverrides:
   dependencies:
     - meck_tabs/tabs
+    - meck_component_base/heading
 props:
   type: object
   required: [heading, tab_1_label]
@@ -22,6 +23,19 @@ props:
       type: string
       enum: [h1, h2, h3, h4, h5, h6]
       examples: [h2]
+    heading_display:
+      title: Heading style
+      description: How big the heading looks (not its level). Leave unset for the same as the heading level; hidden is for screen readers only.
+      type: string
+      enum: ['1', '2', '3', '4', '5', '6', hidden]
+      meta:enum:
+        '1': H1
+        '2': H2
+        '3': H3
+        '4': H4
+        '5': H5
+        '6': H6
+        hidden: Hidden (screen readers only)
     intro:
       title: Section introduction
       type: string

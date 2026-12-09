@@ -18,6 +18,8 @@ final class ImageTextDataTest extends UnitTestCase {
     $d = ImageTextData::normalize([]);
     $this->assertSame('2', $d['heading_level']);
     $this->assertSame('2', $d['item_level']);
+    $this->assertSame('', $d['heading_display']);
+    $this->assertSame('', $d['item_display']);
     $this->assertSame('50', $d['split']);
     $this->assertSame([], $d['items']);
 
@@ -41,6 +43,18 @@ final class ImageTextDataTest extends UnitTestCase {
     $this->assertSame('left', $d['items'][1]['side']);
     $this->assertSame('', $d['items'][1]['accent']);
     $this->assertSame(ImageTextData::BUTTON_STYLE, $d['items'][1]['action_style']);
+  }
+
+  /**
+   * Heading styles are kept only when allowed.
+   */
+  public function testHeadingStyles(): void {
+    $d = ImageTextData::normalize(['heading_display' => 'hidden', 'item_display' => '4']);
+    $this->assertSame('hidden', $d['heading_display']);
+    $this->assertSame('4', $d['item_display']);
+    $d = ImageTextData::normalize(['heading_display' => '9', 'item_display' => 'hidden']);
+    $this->assertSame('', $d['heading_display']);
+    $this->assertSame('', $d['item_display']);
   }
 
   public function testZeroOneOrTwoButtons(): void {

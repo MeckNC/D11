@@ -6,7 +6,9 @@
  * email, as a description list (approved footer "Contact Us" column).
  *
  * Variables:
- * - title: heading text (h2), optional.
+ * - title: heading text, optional.
+ * - heading_level: 1 to 6 (default 2); heading_display: '' (default),
+ *   '1' to '6' (meckco-heading-N) or 'hidden' (1.1.0).
  * - locations: list of {label, line1, line2, url}.
  * - hours_label, hours, contact_label, phone, phone_href, email.
  *
@@ -17,6 +19,8 @@
 #}
 {{ include('meck_footer_blocks:meck_office_location', {
   title: title ?? '',
+  heading_level: heading_level ?? 2,
+  heading_display: heading_display ?? '',
   locations: locations ?? [],
   hours_label: hours_label ?? '',
   hours: hours ?? '',

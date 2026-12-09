@@ -12,9 +12,15 @@ block.settings.meck_image_text:
         heading_level:
           type: string
           label: 'Heading level (2-6)'
+        heading_display:
+          type: string
+          label: 'Heading style: empty (same as the level), 1 to 6, or hidden'
         item_level:
           type: string
           label: 'Item heading level (2-6)'
+        item_display:
+          type: string
+          label: 'Item title style: empty (same as the level) or 1 to 6'
         split:
           type: string
           label: 'Image width percent (40, 50, 60)'

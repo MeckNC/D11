@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\meck_hero_search;
 
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\meck_component_base\Heading;
 use Drupal\meck_component_base\LinkField;
 
 /**
@@ -81,6 +82,8 @@ final class HeroSearchData {
     return [
       'heading' => 'How can we help you today?',
       'heading_level' => '1',
+      // 1.13.0: heading styles ('' = same as the level, '1'-'6', 'hidden').
+      'heading_display' => '',
       'intro' => 'Pay taxes, find records, get health and human services, enjoy parks and follow your County government, all in one place.',
       'search_label' => 'Search mecknc.gov',
       // 1.8.1: short enough to show whole on phones and tablets (#386).
@@ -90,6 +93,7 @@ final class HeroSearchData {
       'search_param' => self::SEARCH_PARAM,
       'pills_heading' => 'Popular searches',
       'pills_heading_level' => '2',
+      'pills_heading_display' => '',
       'pills' => [],
       'pills_sort' => 'manual',
       'pills_source' => 'manual',
@@ -109,6 +113,7 @@ final class HeroSearchData {
       'card_tag' => 'Featured story',
       'card_heading' => '',
       'card_heading_level' => '2',
+      'card_heading_display' => '',
       'card_body' => '',
       'card_button_text' => '',
       'card_button_link' => '',
@@ -143,6 +148,11 @@ final class HeroSearchData {
     foreach (['heading_level', 'pills_heading_level', 'card_heading_level'] as $key) {
       if (!preg_match('/^[1-6]$/', $out[$key])) {
         $out[$key] = $d[$key];
+      }
+    }
+    foreach (['heading_display', 'pills_heading_display', 'card_heading_display'] as $key) {
+      if (!isset(static::displayOptions($key)[$out[$key]])) {
+        $out[$key] = '';
       }
     }
     foreach (array_keys(HeroColors::DEFAULTS) as $key) {
@@ -262,6 +272,34 @@ final class HeroSearchData {
       return LinkField::safe($pill['link']);
     }
     return $pill['term'] !== '' ? static::searchUrl($data, $pill['term']) : NULL;
+  }
+
+  /**
+   * Heading style options of one heading (1.13.0).
+   *
+   * The main and Popular searches headings may be screen reader only; the
+   * feature card heading may not.
+   *
+   * @param string $key
+   *   The setting key: heading_display, pills_heading_display or
+   *   card_heading_display.
+   */
+  public static function displayOptions(string $key = 'heading_display'): array {
+    $options = Heading::displayOptions();
+    if ($key === 'card_heading_display') {
+      unset($options[Heading::HIDDEN]);
+    }
+    return $options;
+  }
+
+  /**
+   * The class of a heading style: '', visually-hidden or meckco-heading-N.
+   */
+  public static function headingClass(string $display): string {
+    if ($display === Heading::HIDDEN) {
+      return 'visually-hidden';
+    }
+    return preg_match('/^[1-6]$/', $display) ? 'meckco-heading-' . $display : '';
   }
 
   /**
