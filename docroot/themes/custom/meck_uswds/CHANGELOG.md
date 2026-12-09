@@ -4,6 +4,14 @@
 
 
 
+## 1.0.135 – Dec. 9, 2026
+
+- Readable line length: running text in a text block (paragraphs, lists, quotes) and news
+  listing summaries stop at about 85 characters a line (`--meck-measure`, 46rem) and stay at
+  the column's left edge. In the full page column a paragraph ran to about 190 characters.
+  Headings, tables, images, cards and narrower columns are unchanged; centered or
+  right-aligned text keeps the full width (global library 1.0.65).
+
 ## 1.0.134 – Dec. 9, 2026
 
 - One page column: everything lines up with the navigation bar, left and right, as on the

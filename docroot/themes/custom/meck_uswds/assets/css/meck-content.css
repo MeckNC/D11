@@ -2456,3 +2456,18 @@ a.meck-pager__link:focus-visible {
     margin-inline: 0;
   }
 }
+
+/* 1.0.135: readable line length. The page column is up to 1376px wide; a
+   paragraph that fills it runs to about 190 characters a line. Running text
+   (paragraphs, lists, quotes in a text block, and news summaries) stops at
+   --meck-measure, about 85 characters, and stays at the column's left
+   edge. Headings, tables, images, cards and columns narrower than the
+   measure are unchanged. Text an editor centered or right-aligned keeps the
+   full width. */
+.meck-page {
+  --meck-measure: 46rem;
+}
+.meck-main .meck-text--typography :is(p, ul, ol, dl, blockquote):not([class*="text-align"], [style*="text-align"], :is(table, figure, li, blockquote) *),
+.meck-main .news-card--list .news-card__summary {
+  max-width: var(--meck-measure, 46rem);
+}
