@@ -1,5 +1,5 @@
 global:
-  version: '1.0.63'
+  version: '1.0.64'
   css:
     theme:
       assets/css/meck.css: {}
@@ -39,7 +39,7 @@ accordion:
   dependencies:
     - uswds/uswds
 banner:
-  version: '1.0.11'
+  version: '1.0.12'
   # Official website banner ("Here's how you know").
   css:
     component:
@@ -53,7 +53,7 @@ banner:
 header:
   # Navy bar, primary dropdowns, search panel, department mega, phone menu,
   # sticky bar. Rebuilt from old header.js + the approved child-mega JS.
-  version: '1.0.51'
+  version: '1.0.52'
   css:
     component:
       assets/css/meck-header.css: {}
@@ -65,7 +65,7 @@ header:
     - uswds/uswds
     - meck_uswds/banner
 footer-v2:
-  version: '1.0.11'
+  version: '1.0.12'
   css:
     component:
       assets/css/meck-footer.css: {}

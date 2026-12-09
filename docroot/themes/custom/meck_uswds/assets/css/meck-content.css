@@ -18,9 +18,9 @@
 .layout-content .layout:where(:not(.meck-section, :has(.meck-section))) {
   box-sizing: border-box;
   width: 100%;
-  max-width: 1200px;
-  margin-inline: auto;
-  padding-inline: 1.5rem;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: var(--meck-page-inset, 1.5rem);
 }
 @media (width < 1024px) {
   .layout-content .layout:where(:not(.meck-section, :has(.meck-section))) {
@@ -43,9 +43,9 @@
 .meck-main:not(.meckco-search-main) :where(:is(.layout-content, .region, :has(.layout, .layout-builder, #gin_sidebar, .glb-sidebar, .meck-section, .meck-wrap, .meck-title-band, .meck-hero, .meck-news-header, .meck-listing-band, .mpf, .grid-container, .usa-section, [class*=full-width], [class*=full-bleed], [class*=hero])) > :is(div, article, section, form, header, footer, aside, nav, details, fieldset, figure, blockquote, p, h1, h2, h3, h4, h5, h6, ul, ol, dl):not(.layout-content, .region, .layout, .layout-builder, #gin_sidebar, .glb-sidebar, .meck-section, .meck-wrap, .meck-title-band, .meck-hero, .meck-news-header, .meck-listing-band, .mpf, .grid-container, .usa-section, [class*=full-width], [class*=full-bleed], [class*=hero], :has(.layout, .layout-builder, #gin_sidebar, .glb-sidebar, .meck-section, .meck-wrap, .meck-title-band, .meck-hero, .meck-news-header, .meck-listing-band, .mpf, .grid-container, .usa-section, [class*=full-width], [class*=full-bleed], [class*=hero]), :is(.layout, .layout-builder, #gin_sidebar, .glb-sidebar, .meck-section, .meck-wrap, .meck-title-band, .meck-hero, .meck-news-header, .meck-listing-band, .mpf, .grid-container, .usa-section, [class*=full-width], [class*=full-bleed], [class*=hero]) *)) {
   box-sizing: border-box;
   width: 100%;
-  max-width: 1200px;
-  margin-inline: auto;
-  padding-inline: 1.5rem;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: var(--meck-page-inset, 1.5rem);
 }
 @media (width < 1024px) {
   .meck-main:not(.meckco-search-main) > :where(:is(div, article, section, form, header, footer, aside, nav, details, fieldset, figure, blockquote, p, h1, h2, h3, h4, h5, h6, ul, ol, dl):not(.layout-content, .region, .layout, .layout-builder, #gin_sidebar, .glb-sidebar, .meck-section, .meck-wrap, .meck-title-band, .meck-hero, .meck-news-header, .meck-listing-band, .mpf, .grid-container, .usa-section, [class*=full-width], [class*=full-bleed], [class*=hero], :has(.layout, .layout-builder, #gin_sidebar, .glb-sidebar, .meck-section, .meck-wrap, .meck-title-band, .meck-hero, .meck-news-header, .meck-listing-band, .mpf, .grid-container, .usa-section, [class*=full-width], [class*=full-bleed], [class*=hero]), :is(.layout, .layout-builder, #gin_sidebar, .glb-sidebar, .meck-section, .meck-wrap, .meck-title-band, .meck-hero, .meck-news-header, .meck-listing-band, .mpf, .grid-container, .usa-section, [class*=full-width], [class*=full-bleed], [class*=hero]) *)),
@@ -331,7 +331,7 @@
   }
   .meck-hero--has-image.meck-hero--beside {
     display: grid;
-    grid-template-columns: minmax(1.5rem, 1fr) repeat(2, minmax(0, 576px)) minmax(1.5rem, 1fr);
+    grid-template-columns: var(--meck-page-inset, 1.5rem) minmax(0, 1fr) minmax(0, 576px) var(--meck-page-inset, 1.5rem);
     align-items: center;
     min-height: 0;
     padding-block: 3rem;
@@ -1617,9 +1617,9 @@ svg.ext.ext path {
 .meckco-search-main .meckco-search-form {
   box-sizing: border-box;
   width: 100%;
-  max-width: 1200px;
-  margin-inline: auto;
-  padding-inline: 1.5rem;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: var(--meck-page-inset, 1.5rem);
 }
 
 @media (width < 1024px) {
@@ -1637,9 +1637,9 @@ svg.ext.ext path {
 .meckco-search-main > .meck-search-band:not(.meck-title-band) {
   box-sizing: border-box;
   width: 100%;
-  max-width: 1200px;
-  margin-inline: auto;
-  padding-inline: 1.5rem;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: var(--meck-page-inset, 1.5rem);
 }
 @media (width < 1024px) {
   .meckco-search-main > .meck-search-band:not(.meck-title-band) {
@@ -2406,4 +2406,53 @@ a.meck-pager__link:focus-visible {
 }
 .meck-main .layout-content .meck-section:first-child:has(.meck-section__region:first-child > :first-child .meck-hero) > .meck-section__inner {
   padding-block-start: 0;
+}
+
+/* 1.0.134: one page column. Everything lines up with the navigation bar:
+   --meck-page-inset is the space from the page edge to that column (the
+   navbar gutter, 1rem on phones and 2rem from 1024px, centered within the
+   navbar's 90rem on wide screens). Layout Builder sections, the title band
+   and messages already used this column; the hero text, the breadcrumb
+   under a hero, pages without Meck sections, the news and listing bands,
+   the search page and the feedback block sat in a narrower 1200px column
+   and now use it too. */
+.meck-page {
+  --meck-page-inset: max(
+    var(--meck-navbar-gutter, 1rem),
+    calc((100% - var(--meck-navbar-max-width, 90rem)) / 2 + var(--meck-navbar-gutter, 1rem))
+  );
+}
+.meck-hero .meck-hero__inner,
+.meck-gradient-hero .meck-gradient-hero__inner,
+.meck-news-header .meck-news-header__inner,
+.meck-listing-band .meck-listing-band__inner,
+.meck-main .meck-news-story,
+.meck-main .view-search,
+.meck-breadcrumb.usa-breadcrumb:not(.meck-node-title__breadcrumb *) {
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: var(--meck-page-inset, 1.5rem);
+}
+@media (min-width: 1024px) {
+  /* Photo beside the text: the grid's outer tracks are the page inset, so
+     the text starts at the column's left edge and the photo ends at its
+     right edge; the text's own end padding keeps the two apart. */
+  .meck-hero.meck-hero--has-image.meck-hero--beside {
+    column-gap: 0;
+  }
+  .meck-hero--has-image.meck-hero--beside .meck-hero__inner {
+    padding-inline: 0;
+  }
+}
+.meck-main .mpf {
+  max-width: calc(min(100%, var(--meck-navbar-max-width, 90rem)) - 2 * var(--meck-navbar-gutter, 1rem));
+}
+/* Phones and tablets: one gutter, not two. A Contained section (and a page
+   without Meck sections) already insets its content by the page gutter, and
+   each block added its own 1rem on top, so content sat 2rem from the edge
+   while the logo, title band, hero text and footer sat 1rem from it. */
+@media (max-width: 63.99em) {
+  .meck-main :is(.meck-section--contained, .layout:not(.meck-section)) .meck-gutter {
+    margin-inline: 0;
+  }
 }
