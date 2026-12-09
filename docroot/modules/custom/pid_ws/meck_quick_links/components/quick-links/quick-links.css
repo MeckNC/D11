@@ -210,7 +210,41 @@
   height: 1px;
   word-wrap: normal;
 }
+/* 1.1.0: optional icon in a circle of the trim color at the left of the
+   tile, white glyph (the trim has 3:1 or more on the gray tile, so it has
+   more on white). The label takes the space between icon and arrow. */
+.meck-quick-links__icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--mql-trim);
+  color: var(--meck-county-2020-white, #ffffff);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.meck-quick-links__icon .meck-fa {
+  color: inherit;
+}
+.meck-quick-links__tile--icon .meck-quick-links__label {
+  flex: 1 1 auto;
+}
+@media (max-width: 40em) {
+  .meck-quick-links__icon {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 1rem;
+  }
+}
 @media (forced-colors: active) {
+  .meck-quick-links__icon {
+    border: 2px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
   .meck-quick-links .meck-quick-links__tile {
     border: 1px solid CanvasText;
     border-left: 6px solid CanvasText;

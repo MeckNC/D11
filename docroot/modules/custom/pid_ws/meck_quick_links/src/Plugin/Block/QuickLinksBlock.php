@@ -207,6 +207,7 @@ final class QuickLinksBlock extends BlockBase implements ContainerFactoryPluginI
       '#header' => [
         $this->t('Tile text'),
         $this->t('Link'),
+        $this->t('Icon (optional)'),
         $this->t('Remove'),
         $this->t('Order'),
       ],
@@ -239,6 +240,7 @@ final class QuickLinksBlock extends BlockBase implements ContainerFactoryPluginI
         '#size' => 28,
         '#description' => '',
       ], $tile['link']);
+      $row['icon'] = $this->iconField($n, $tile);
       $row['remove'] = [
         '#type' => 'checkbox',
         '#title' => $this->t('Remove tile @n', ['@n' => $n]),
@@ -269,8 +271,33 @@ final class QuickLinksBlock extends BlockBase implements ContainerFactoryPluginI
     $form['tiles']['help'] = [
       '#type' => 'html_tag',
       '#tag' => 'p',
-      '#value' => $this->t('Outside links (another website) open in a new tab and screen readers hear "(opens in a new tab)".'),
+      '#value' => $this->t('Outside links (another website) open in a new tab and screen readers hear "(opens in a new tab)". An icon is optional: it shows in a circle of the trim color at the left of the tile, and screen readers skip it.'),
       '#attributes' => ['class' => ['description', 'mql-note']],
+    ];
+  }
+
+  /**
+   * A tile's optional icon (1.1.0): the Meck Font Awesome picker, or a name
+   * box when meck_fontawesome is off.
+   */
+  protected function iconField(int $n, array $tile): array {
+    $icon = (string) ($tile['icon'] ?? '');
+    $style = (string) ($tile['icon_style'] ?? 'solid');
+    if ($this->elementInfo->getInfo('meck_fa_icon_picker')) {
+      return [
+        '#type' => 'meck_fa_icon_picker',
+        '#title' => $this->t('Tile @n icon (optional)', ['@n' => $n]),
+        '#title_display' => 'before',
+        '#default_value' => ['icon' => $icon, 'style' => $style ?: 'solid'],
+      ];
+    }
+    return [
+      '#type' => 'textfield',
+      '#title' => $this->t('Tile @n icon (Font Awesome name, optional)', ['@n' => $n]),
+      '#title_display' => 'before',
+      '#default_value' => $icon,
+      '#maxlength' => 60,
+      '#size' => 16,
     ];
   }
 

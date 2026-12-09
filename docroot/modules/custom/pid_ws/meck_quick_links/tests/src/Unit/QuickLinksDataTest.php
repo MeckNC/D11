@@ -93,4 +93,20 @@ class QuickLinksDataTest extends UnitTestCase {
     $this->assertTrue(QuickLinksData::browseShown($ok));
   }
 
+  /**
+   * 1.1.0: optional tile icons are kept only when valid.
+   */
+  public function testTileIcons(): void {
+    $tiles = QuickLinksData::cleanTiles([
+      ['label' => 'Tax', 'link' => '/tax', 'icon' => ['icon' => 'fa-House', 'style' => 'regular']],
+      ['label' => 'Parks', 'link' => '/parks', 'icon' => ['icon' => '', 'style' => 'solid']],
+      ['label' => 'Bad', 'link' => '/bad', 'icon' => '<script>', 'icon_style' => 'solid'],
+      ['label' => 'Saved', 'link' => '/s', 'icon' => 'tree', 'icon_style' => ''],
+    ]);
+    $this->assertSame(['label' => 'Tax', 'link' => '/tax', 'icon' => 'house', 'icon_style' => 'regular'], $tiles[0]);
+    $this->assertSame(['label' => 'Parks', 'link' => '/parks'], $tiles[1]);
+    $this->assertSame(['label' => 'Bad', 'link' => '/bad'], $tiles[2]);
+    $this->assertSame('solid', $tiles[3]['icon_style']);
+  }
+
 }

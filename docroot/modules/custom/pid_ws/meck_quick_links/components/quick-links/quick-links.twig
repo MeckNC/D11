@@ -5,6 +5,8 @@
  *
  * Whole-tile links in a list. The arrow is decorative (aria-hidden); the
  * link name is the tile text, plus "(opens in a new tab)" for outside links.
+ * 1.1.0: an optional Font Awesome icon in a trim-color circle at the left,
+ * also decorative.
  */
 #}
 {% set tag = heading ? 'section' : 'div' %}
@@ -22,7 +24,7 @@
   {% if tiles %}
     <ul class="meck-quick-links__grid" role="list">
       {% for tile in tiles %}
-        <li class="meck-quick-links__item"><a class="meck-quick-links__tile" href="{{ tile.href }}"{% for k, v in tile.attributes %} {{ k }}="{{ v }}"{% endfor %}><span class="meck-quick-links__label">{{ tile.label }}{% if tile.suffix %}<span class="visually-hidden"> {{ tile.suffix }}</span>{% endif %}</span><svg class="meck-quick-links__arrow" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+        <li class="meck-quick-links__item"><a class="meck-quick-links__tile{{ tile.icon ? ' meck-quick-links__tile--icon' }}" href="{{ tile.href }}"{% for k, v in tile.attributes %} {{ k }}="{{ v }}"{% endfor %}>{% if tile.icon %}<span class="meck-quick-links__icon" aria-hidden="true">{{ tile.icon }}</span>{% endif %}<span class="meck-quick-links__label">{{ tile.label }}{% if tile.suffix %}<span class="visually-hidden"> {{ tile.suffix }}</span>{% endif %}</span><svg class="meck-quick-links__arrow" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
       {% endfor %}
     </ul>
   {% endif %}
