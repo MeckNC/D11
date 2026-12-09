@@ -11,6 +11,9 @@
   block (inner)" are no longer on the block (component) form; spacing is set on the section's
   Configure form. The block tab is now "Background". A block's saved spacing is kept as it is
   (carried through when the block is saved) and pages render as before.
+- Layout editor (Mike, Dec. 9): each section's "Configure Section" and "Remove section" are
+  outlined buttons like "Add section", "Add from library" and "Save to library", not small
+  underlined links (editor library 2.0.41).
 
 ## 2.0.40 – Dec. 9, 2026
 

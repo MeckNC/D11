@@ -625,3 +625,30 @@ body.glb-preview-regions--enable :is(#layout-builder, .layout-builder) .meck-sec
   margin: 0 !important;
   line-height: 1.3;
 }
+
+/* 2.0.41 (Mike, Dec. 9, 2026): Configure section and Remove section are
+   outlined buttons like Add section, Add from library and Save to library,
+   not small underlined links. */
+:is(#layout-builder, .layout-builder) .meck-lb-section-chrome > a.meck-lb-editor-link:is(.layout-builder__link--configure, .layout-builder__link--meck-remove) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5rem 1.375rem;
+  border: 2px solid #001e62;
+  border-radius: 6px;
+  background: #fff;
+  color: #2058ca;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+}
+:is(#layout-builder, .layout-builder) .meck-lb-section-chrome > a.meck-lb-editor-link:is(.layout-builder__link--configure, .layout-builder__link--meck-remove):hover {
+  color: #163e8d;
+  text-decoration: underline;
+}
+:is(#layout-builder, .layout-builder) .meck-lb-section-chrome > a.meck-lb-editor-link:is(.layout-builder__link--configure, .layout-builder__link--meck-remove):focus-visible {
+  outline: 2px solid #2058ca;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
