@@ -11,7 +11,9 @@
     attach(context) {
       once('rgm', '[data-rgm]', context).forEach((map) => {
         const skip = map.querySelector('[data-rgm-skip]');
-        const target = map.querySelector('.rgm__info');
+        // The text after the map; with the location above the map (1.3.0), the
+        // "End of map" marker.
+        const target = map.querySelector('[data-rgm-after]');
         if (skip && target) {
           // Move focus explicitly (some browsers only scroll on fragment
           // links) and keep the URL unchanged.

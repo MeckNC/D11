@@ -41,6 +41,9 @@ class ResponsiveGoogleMapBlock extends BlockBase {
       'map' => [],
       // Full width unless the editor picks 75%, 67% or 50% ("Width" menu).
       'width' => 'full',
+      // 1.3.0: the location text and links below the map (default) or
+      // above it.
+      'info_position' => 'below',
     ] + parent::defaultConfiguration();
   }
 
@@ -73,6 +76,16 @@ class ResponsiveGoogleMapBlock extends BlockBase {
       '#require_map' => TRUE,
     ];
     $form['width'] = BlockWidth::element($this->configuration['width'] ?? 'full');
+    $form['info_position'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Location text and links'),
+      '#options' => [
+        'below' => $this->t('Below the map (default)'),
+        'above' => $this->t('Above the map'),
+      ],
+      '#default_value' => ($this->configuration['info_position'] ?? '') === 'above' ? 'above' : 'below',
+      '#description' => $this->t('Where the address, "Open in Google Maps" and "Get directions" are shown.'),
+    ];
     return $form;
   }
 
@@ -93,6 +106,7 @@ class ResponsiveGoogleMapBlock extends BlockBase {
     $value = $form_state->getValue('map');
     $this->configuration['map'] = MapData::normalize(is_array($value) ? $value : []);
     $this->configuration['width'] = BlockWidth::normalize($form_state->getValue('width'));
+    $this->configuration['info_position'] = $form_state->getValue('info_position') === 'above' ? 'above' : 'below';
   }
 
   /**
@@ -100,7 +114,11 @@ class ResponsiveGoogleMapBlock extends BlockBase {
    */
   public function build() {
     $map = $this->configuration['map'] ?? [];
-    $build = MapRenderer::build(is_array($map) ? $map : [], 'block:' . ($this->configuration['label'] ?? ''));
+    $map = is_array($map) ? $map : [];
+    if (($this->configuration['info_position'] ?? '') === 'above') {
+      $map['info_above'] = TRUE;
+    }
+    $build = MapRenderer::build($map, 'block:' . ($this->configuration['label'] ?? ''));
     return BlockWidth::wrap(static::wrapWithHeading($build, $this->withLabelFallback(static::normalizeHeading($this->configuration))), $this->configuration['width'] ?? 'full');
   }
 

@@ -1,6 +1,18 @@
 # Changelog
 
 
+## 1.3.0 – Dec. 9, 2026
+
+- **Width: "Same width as the text".** A new choice in the block's Width menu: the map is as
+  wide as a paragraph of running text (the theme's `--meck-measure`, 46rem) and stays at the
+  column's left edge, so it lines up with the text above it.
+- **Location text and links above the map.** A new block setting, "Location text and links":
+  Below the map (default) or Above the map. Above, the address, "Open in Google Maps" and
+  "Get directions" come before the map, and "Skip map" goes to an "End of map" marker after
+  it (shown only while it has focus).
+- Config schema: `info_position` on the block. No update hook; saved blocks have no value and
+  render as before.
+
 ## 1.2.2 – Dec. 7, 2026
 
 - `MapRenderer::build()` takes `keyless` to use the keyless embed even when an API key is set.

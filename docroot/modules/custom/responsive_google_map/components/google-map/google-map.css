@@ -179,6 +179,43 @@
   outline-offset: 4px;
 }
 .rgm__location { margin: 0 0 0.5rem; }
+
+/* 1.3.0: location text and links above the map. The skip link sits over the
+   top of the map, so it is positioned in the map's own wrapper. */
+.rgm__info--above {
+  margin: 0 0 0.75rem;
+}
+.rgm__map {
+  position: relative;
+}
+/* "End of map" marker, the skip link's target: hidden until it has focus. */
+.rgm__end {
+  position: absolute;
+  overflow: hidden;
+  clip: rect(1px, 1px, 1px, 1px);
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  white-space: nowrap;
+}
+.rgm__end:focus {
+  position: static;
+  overflow: visible;
+  clip: auto;
+  width: auto;
+  height: auto;
+  margin-top: 0.5rem;
+  white-space: normal;
+  outline: 3px solid var(--rgm-focus);
+  outline-offset: 4px;
+}
+.rgm__end:focus .rgm__vh {
+  position: static !important;
+  clip: auto;
+  width: auto;
+  height: auto;
+  white-space: normal;
+}
 .rgm__label { font-weight: 700; }
 .rgm__links {
   display: flex;
@@ -200,7 +237,7 @@
 
 @media (forced-colors: active) {
   .rgm__frame, .rgm__skip:focus { border-color: CanvasText; }
-  .rgm__skip:focus, .rgm__info:focus, .rgm__link:focus-visible, .rgm__load:focus-visible, .rgm__iframe:focus { outline-color: Highlight; }
+  .rgm__skip:focus, .rgm__info:focus, .rgm__end:focus, .rgm__link:focus-visible, .rgm__load:focus-visible, .rgm__iframe:focus { outline-color: Highlight; }
   .rgm__facade { background-image: none; }
   .rgm__load { border: 2px solid ButtonText; }
 }

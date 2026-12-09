@@ -27,6 +27,8 @@ final class MapRenderer {
    * 1.2.2: $data['keyless'] = TRUE builds the keyless embed even when an
    * API key is set (Meck property maps; the key is limited to certain
    * websites, so keyed maps fail on hosts it does not list).
+   * 1.3.0: $data['info_above'] = TRUE prints the location text and links
+   * above the map instead of below it.
    */
   public static function build(array $data, string $seed): array {
     $map = MapData::normalize($data);
@@ -55,6 +57,7 @@ final class MapRenderer {
         'aspect' => $map['aspect'],
         'height' => $map['height'],
         'click_to_load' => $map['click_to_load'],
+        'info_above' => !empty($data['info_above']),
       ],
     ];
   }

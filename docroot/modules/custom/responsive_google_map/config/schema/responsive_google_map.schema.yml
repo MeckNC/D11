@@ -69,7 +69,10 @@ block.settings.responsive_google_map:
       type: responsive_google_map.map
     width:
       type: string
-      label: 'Width on larger screens (full, 75, 67 or 50; centered when narrower)'
+      label: 'Width on larger screens (full, 75, 67 or 50, centered when narrower; text: the width of running text, at the left edge)'
+    info_position:
+      type: string
+      label: 'Location text and links: below (default) or above the map'
 
 field.value.responsive_google_map:
   type: responsive_google_map.map
