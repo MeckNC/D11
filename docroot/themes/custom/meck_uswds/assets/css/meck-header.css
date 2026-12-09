@@ -48,7 +48,12 @@
   color: #1a1a1a;
 }
 
-@media (min-width: 1024px) and (min-height: 600px) {
+/* 1.0.143 (Mike, Dec. 9, 2026): the navy bar stays at the top on phones
+   and tablets too, not only on desktops; the official banner still scrolls
+   away. Only screens at least 500px tall, so a phone turned sideways keeps
+   its room. The open phone menu hides the page below it, so the menu can
+   still be scrolled. */
+@media (min-height: 500px) {
   .meck-header {
     position: sticky;
     top: calc(var(--meck-official-h, 24px) * -1);
@@ -56,6 +61,8 @@
   html {
     scroll-padding-top: calc(var(--meck-navbar-h, 4.9375rem) + 1rem);
   }
+}
+@media (min-width: 1024px) and (min-height: 600px) {
   /* The search panel is one row, so it is left out: scrolling it would clip
      the search suggestions, which open below the panel (1.0.75). */
   .meck-dept-mega,
