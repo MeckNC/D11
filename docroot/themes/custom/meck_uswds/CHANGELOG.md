@@ -4,6 +4,13 @@
 
 
 
+## 1.0.131 – Dec. 9, 2026
+
+- Hero (Meck Hero block, meck_hero 1.4.0): with the photo beside the text, the hero can carry
+  its own text color (`--meck-hero-text`, a Meck palette value) for the heading and text, next
+  to its own band color (`--meck-hero-band`, now any palette color). Without one the text
+  stays white.
+
 ## 1.0.130 – Dec. 9, 2026
 
 - Hero (Meck Hero block): the color no longer changes between screen sizes. Phones and tablets

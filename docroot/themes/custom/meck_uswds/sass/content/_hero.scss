@@ -16,7 +16,9 @@
   // block's gradient solid) keeps it on phones and tablets; others keep
   // the bright blue band.
   background: var(--meck-hero-band, #{$blue});
-  color: $white;
+  // 1.0.131: the Meck Hero block's own text color (--meck-hero-text), set
+  // only with the photo beside the text; otherwise white.
+  color: var(--meck-hero-text, #{$white});
   font-family: $font;
 }
 
@@ -46,7 +48,7 @@
 
 .meck-hero__title {
   margin: 0 0 0.85rem;
-  color: $white;
+  color: var(--meck-hero-text, #{$white});
   font-family: $font;
   font-size: 2rem;
   font-weight: 700;
@@ -56,7 +58,7 @@
 
 .meck-hero__text {
   margin: 0 0 1.5rem;
-  color: $white;
+  color: var(--meck-hero-text, #{$white});
   font-size: 1rem;
   line-height: 1.45;
 

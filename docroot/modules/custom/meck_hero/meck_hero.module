@@ -30,6 +30,9 @@ function meck_hero_theme(): array {
         // phones and tablets): a var(--meck-gradient-…-solid) value.
         'layout' => 'background',
         'band' => '',
+        // 1.4.0: the heading and text color on the band when the photo is
+        // beside the text: a var(--meck-…) palette value; '' is white.
+        'text_color' => '',
       ],
     ],
   ];
