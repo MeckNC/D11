@@ -372,4 +372,15 @@ class CommissionerCardsKernelTest extends KernelTestBase {
     $this->assertDoesNotMatchRegularExpression('/meck-cc__icon--facebook"[^>]*target=/', $html);
   }
 
+  /**
+   * 1.7.0: the photo alt choice is kept, and custom text resolves.
+   */
+  public function testPhotoAlt(): void {
+    $card = CommissionerData::normalizeCard(['name' => 'A', 'photo_alt' => 'custom', 'photo_alt_text' => "  Headshot of\n A.  "]);
+    $this->assertSame('custom', $card['photo_alt']);
+    $this->assertSame('Headshot of A.', $card['photo_alt_text']);
+    $this->assertSame('media', CommissionerData::normalizeCard(['photo_alt' => 'bogus'])['photo_alt']);
+    $this->assertSame('Headshot of A.', \Drupal\meck_component_base\AltText::resolve($card['photo_alt'], $card['photo_alt_text'], 'From the DAM'));
+  }
+
 }
