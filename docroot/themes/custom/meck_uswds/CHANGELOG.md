@@ -4,6 +4,16 @@
 
 
 
+## 1.0.137 – Dec. 9, 2026
+
+- Content iframes with no width and height fill their column at 16:9. An iframe that
+  sets its own size is left alone. A full-bleed embed block uses the page column, so a
+  player lines up with the header and the body (global library 1.0.137).
+- News bodies, event prose, responsive-table cells and "View all" links use the theme
+  link color (bright blue, 6.3:1 on white), with an underline and a visible focus ring.
+- The Subscribe form (Mautic) is left aligned, with site form fields, a Meck button,
+  styled checkboxes, and the extra "Required" line hidden.
+
 ## 1.0.136 – Dec. 9, 2026
 
 - News listing: the summary on a news card fills the card again. 1.0.135 stopped it at the

@@ -85,7 +85,44 @@ final class MeckHeroBlock extends BlockBase {
     $id = class_exists('Drupal\\meck_page_title_color\\SiteDefaults') && \Drupal::moduleHandler()->moduleExists('meck_page_title_color')
       ? \Drupal\meck_page_title_color\SiteDefaults::heroGradient()
       : '';
-    return $id !== '' && static::gradients()?->get($id) ? $id : '';
+    $allowed = array_keys(static::themeGradients());
+    if ($id !== '' && in_array($id, $allowed, TRUE) && static::gradients()?->get($id)) {
+      return $id;
+    }
+    return in_array('dark_blue', $allowed, TRUE) ? 'dark_blue' : '';
+  }
+
+  /**
+   * Hero gradients on the theme palette (teal, orange, navy, blue).
+   *
+   * @return array<string, string>
+   *   Gradient id => label.
+   */
+  protected static function themeGradients(): array {
+    if (class_exists('Drupal\\meck_gradient_hero\\GradientHeroGradients')) {
+      return \Drupal\meck_gradient_hero\GradientHeroGradients::options();
+    }
+    $service = static::gradients();
+    $out = [];
+    foreach (['dark_blue', 'dark_teal', 'dark_orange'] as $id) {
+      $gradient = $service?->get($id);
+      if ($gradient && !$gradient->isHidden()) {
+        $out[$id] = (string) $gradient->label();
+      }
+    }
+    return $out;
+  }
+
+  /**
+   * A saved band color that is still on the theme band palette, or ''.
+   */
+  protected static function bandRef(mixed $value): string {
+    $ref = static::ref($value);
+    if ($ref === '' || !\Drupal::hasService('meck_page_title_color.colors')) {
+      return $ref;
+    }
+    $allowed = \Drupal::service('meck_page_title_color.colors')->allowedRefs();
+    return in_array($ref, $allowed, TRUE) ? $ref : '';
   }
 
   /**
@@ -96,9 +133,10 @@ final class MeckHeroBlock extends BlockBase {
     if (!$service || !\Drupal::service('element_info')->hasDefinition('meck_color_picker')) {
       return ['gradient' => ['#type' => 'value', '#value' => $saved]];
     }
-    $current = $saved !== '' && $service->get($saved) ? $saved : static::siteGradient();
+    $allowed = static::themeGradients();
+    $current = $saved !== '' && isset($allowed[$saved]) ? $saved : (static::siteGradient() ?: (string) array_key_first($allowed));
     $extra = [];
-    foreach ($service->options($current) as $gid => $label) {
+    foreach ($allowed as $gid => $label) {
       $extra[$gid] = [
         'label' => (string) $label,
         'hex' => (string) ($service->solid($gid) ?? '#213F7D'),
@@ -173,15 +211,20 @@ final class MeckHeroBlock extends BlockBase {
         'text_color' => ['#type' => 'value', '#value' => $text],
       ];
     }
+    $band_color = [
+      '#type' => 'meck_color_picker',
+      '#title' => new TranslatableMarkup('Band color (photo beside the text)'),
+      '#description' => new TranslatableMarkup('Optional. A palette color for the band behind the text, in place of the gradient color. Used only when the photo is beside the text.'),
+      '#empty_option' => new TranslatableMarkup('The gradient color'),
+      '#default_value' => static::bandRef($band),
+      '#shades' => FALSE,
+      '#weight' => 6,
+    ];
+    if (\Drupal::hasService('meck_page_title_color.colors')) {
+      $band_color['#refs'] = \Drupal::service('meck_page_title_color.colors')->allowedRefs();
+    }
     return [
-      'band_color' => [
-        '#type' => 'meck_color_picker',
-        '#title' => new TranslatableMarkup('Band color (photo beside the text)'),
-        '#description' => new TranslatableMarkup('Optional. A palette color for the band behind the text, in place of the gradient color. Used only when the photo is beside the text.'),
-        '#empty_option' => new TranslatableMarkup('The gradient color'),
-        '#default_value' => static::ref($band),
-        '#weight' => 6,
-      ],
+      'band_color' => $band_color,
       'text_color' => [
         '#type' => 'meck_color_picker',
         '#title' => new TranslatableMarkup('Text color (photo beside the text)'),
@@ -417,7 +460,7 @@ final class MeckHeroBlock extends BlockBase {
       }
     }
     // 1.4.0: a picked band or text color must leave the text readable.
-    $band = static::ref($form_state->getValue('band_color'));
+    $band = static::bandRef($form_state->getValue('band_color'));
     $text = static::ref($form_state->getValue('text_color'));
     if (($band !== '' || $text !== '') && (string) $form_state->getValue('photo_layout') === 'beside') {
       [$band_hex, $text_hex] = static::besideColors($band, $text, (string) $form_state->getValue('gradient'));
@@ -470,8 +513,9 @@ final class MeckHeroBlock extends BlockBase {
     $layout = (string) $form_state->getValue('photo_layout');
     $this->configuration['photo_layout'] = isset(static::layouts()[$layout]) ? $layout : 'background';
     $gradient = (string) $form_state->getValue('gradient');
-    $this->configuration['gradient'] = $gradient !== '' && preg_match('/^[a-z0-9_]+$/', $gradient) && static::gradients()?->get($gradient) ? $gradient : (string) ($this->configuration['gradient'] ?? '');
-    $this->configuration['band_color'] = static::ref($form_state->getValue('band_color'));
+    $allowed = static::themeGradients();
+    $this->configuration['gradient'] = isset($allowed[$gradient]) ? $gradient : (static::siteGradient() ?: 'dark_blue');
+    $this->configuration['band_color'] = static::bandRef($form_state->getValue('band_color'));
     $this->configuration['text_color'] = static::ref($form_state->getValue('text_color'));
     foreach (['primary', 'secondary'] as $which) {
       $this->configuration[$which . '_text'] = $this->buttonValue($form_state, $which . '_text');
@@ -553,7 +597,8 @@ final class MeckHeroBlock extends BlockBase {
     // 1.2.0: the block's gradient, else the site's default hero gradient.
     $metadata->addCacheTags(['config:meck_gradient_list', 'config:meck_page_title_color.defaults']);
     $gid = (string) ($c['gradient'] ?? '');
-    if ($gid === '' || !static::gradients()?->get($gid)) {
+    $allowed = static::themeGradients();
+    if (!isset($allowed[$gid])) {
       $gid = static::siteGradient();
     }
     $gradient = $gid !== '' ? (string) static::gradients()?->css($gid, 'left') : '';
@@ -569,11 +614,11 @@ final class MeckHeroBlock extends BlockBase {
     // 1.4.0: beside the text, a picked palette color replaces the band
     // color and the white text, as long as the pair stays readable.
     $text_color = '';
-    $band_ref = static::ref($c['band_color'] ?? '');
+    $band_ref = static::bandRef($c['band_color'] ?? '');
     $text_ref = static::ref($c['text_color'] ?? '');
     if ($layout === 'beside' && $image && ($band_ref !== '' || $text_ref !== '')) {
       $metadata->addCacheTags(['meck_colors_tokens']);
-      [$band_hex, $text_hex] = static::besideColors($band_ref, $text_ref, (string) ($c['gradient'] ?? ''));
+      [$band_hex, $text_hex] = static::besideColors($band_ref, $text_ref, $gid);
       if (static::readable($band_hex, $text_hex)) {
         $band = $band_ref !== '' ? (string) static::palette()?->cssVar($band_ref) : $band;
         $text_color = $text_ref !== '' ? (string) static::palette()?->cssVar($text_ref) : '';

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1 – Dec. 9, 2026
+
+- The hero gradient and the beside-the-text band color use the theme palette
+  (teal, orange, navy, blue). A stored gold, green, purple or other off-palette
+  color falls back to Dark Blue, or to the gradient color for the band.
+
 ## 1.4.0 – Dec. 9, 2026
 
 - **Band color and text color for the photo beside the text.** The Hero

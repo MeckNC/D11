@@ -46,6 +46,7 @@ final class PageTitleColorWidget extends WidgetBase {
       '#default_value' => in_array($current, $refs, TRUE) ? $current : '',
       '#empty_option' => $uses_page_default ? FALSE : $this->t('Default'),
       '#refs' => $refs,
+      '#shades' => FALSE,
       '#process' => [[ColorPicker::class, 'processPicker'], [static::class, 'showStandaloneShades']],
       '#element_validate' => [[static::class, 'validateSelection']],
     ];

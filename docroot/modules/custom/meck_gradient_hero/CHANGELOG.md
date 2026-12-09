@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.1 – Dec. 9, 2026
+
+- Hero gradient choices are Dark Blue, Dark Teal and Dark Orange. A saved Dark
+  Gold, Dark Green or Dark Purple hero renders as Dark Blue.
+
 ## 1.5.0 – Dec. 2, 2026
 
 - Gradient color is the Meck color picker: each approved gradient shows as

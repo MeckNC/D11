@@ -24,6 +24,14 @@ final class GradientHeroGradients {
   public const DEFAULT = 'dark_blue';
 
   /**
+   * Hero gradients on the theme palette (teal, orange, navy, blue).
+   *
+   * Dark Gold, Dark Green and Dark Purple are stored on older heroes; they
+   * render and edit as Dark Blue.
+   */
+  public const THEME = ['dark_blue', 'dark_teal', 'dark_orange'];
+
+  /**
    * The gradient new blocks start with: the site's default (Appearance >
    * Meck page defaults) when it is an approved gradient, else Dark Blue.
    */
@@ -45,7 +53,16 @@ final class GradientHeroGradients {
    * Select options [id => label]; keeps a saved hidden id.
    */
   public static function options(?string $keep = NULL): array {
-    $options = static::service()?->options($keep) ?? [];
+    $service = static::service();
+    $options = [];
+    if ($service) {
+      foreach (self::THEME as $id) {
+        $gradient = $service->get($id);
+        if ($gradient && (!$gradient->isHidden() || $id === $keep)) {
+          $options[$id] = (string) $gradient->label();
+        }
+      }
+    }
     return $options ?: [static::DEFAULT => (string) new TranslatableMarkup('Dark Blue')];
   }
 
@@ -54,7 +71,7 @@ final class GradientHeroGradients {
    */
   public static function id(string $id): string {
     $service = static::service();
-    if ($id !== '' && preg_match('/^[a-z0-9_]+$/', $id) && $service && $service->get($id)) {
+    if (in_array($id, self::THEME, TRUE) && $service && $service->get($id)) {
       return $id;
     }
     return static::DEFAULT;

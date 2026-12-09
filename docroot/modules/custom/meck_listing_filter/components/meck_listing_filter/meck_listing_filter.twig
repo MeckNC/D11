@@ -144,14 +144,12 @@
           <ul class="mlf__results mlf__results--{{ layout }}">
             {% for item in results %}
               <li class="mlf__result">
-                <article class="mlf-card{{ item.image or view ? '' : ' mlf-card--no-image' }}">
+                <article class="mlf-card{{ item.image ? '' : ' mlf-card--no-image' }}">
                   {% if item.image %}
                     <div class="mlf-card__image">
                       {# Grid listings: the title names the place, so the photo is decorative (1.4.0). #}
                       <img src="{{ item.image.src }}"{% if item.image.srcset %} srcset="{{ item.image.srcset }}" sizes="(min-width: 90em) 22vw, (min-width: 64em) 28vw, (min-width: 40em) 45vw, 100vw"{% endif %} alt="{{ view ? '' : item.image.alt }}"{% if item.image.width and item.image.height %} width="{{ item.image.width }}" height="{{ item.image.height }}"{% endif %} loading="lazy" decoding="async">
                     </div>
-                  {% elseif view %}
-                    <div class="mlf-card__image mlf-card__image--none" aria-hidden="true"></div>
                   {% endif %}
                   <div class="mlf-card__body">
                     {% if item.tag %}<p class="mlf-card__tag">{{ item.tag }}</p>{% endif %}
