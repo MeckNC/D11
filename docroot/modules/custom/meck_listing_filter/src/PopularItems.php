@@ -44,10 +44,30 @@ class PopularItems {
   public const CONTENT_TYPES = [
     'parks' => 'meck_park',
     'historic_properties' => 'meck_historic_property',
-    'facilities' => 'facility',
     // 1.5.1 (Mike, Dec. 8): D11 service pages (data layer meck_service).
     'services' => 'meck_service',
+    // 1.6.0 (Mike, Dec. 9): only services, parks and historic properties
+    // are ranked; no other content type is looked at.
   ];
+
+  /**
+   * 1.6.0: how page views are matched to a listing's items (setting
+   * popular_match). 'type': GA4 pages reported with the listing's content
+   * type (dataLayer contentType). 'address': page views on the live sites'
+   * addresses (a Stage site counts as its live site, LiveHosts), matched by
+   * path to the listing's own items, so only that content type counts.
+   */
+  public const MATCH_TYPE = 'type';
+
+  public const MATCH_ADDRESS = 'address';
+
+  /**
+   * The site's matching choice (MATCH_TYPE unless set to address).
+   */
+  public function matchMode(): string {
+    $mode = (string) $this->configFactory->get('meck_listing_filter.settings')->get('popular_match');
+    return $mode === self::MATCH_ADDRESS ? self::MATCH_ADDRESS : self::MATCH_TYPE;
+  }
 
   public function __construct(
     protected SourceManager $sources,
@@ -147,6 +167,10 @@ class PopularItems {
    */
   public function refreshDue(): void {
     foreach (array_keys($this->sources->all()) as $id) {
+      // 1.6.0: only services, parks and historic properties are ranked.
+      if (!isset(self::CONTENT_TYPES[$id])) {
+        continue;
+      }
       $periods = array_unique([$this->settings($id)['days'], ...self::DAY_CHOICES]);
       foreach ($periods as $days) {
         if ($this->time->getCurrentTime() - $this->status($id, $days)['checked'] >= self::INTERVAL) {
@@ -176,6 +200,11 @@ class PopularItems {
         throw new \RuntimeException('no Google Analytics key is saved (Configuration > Meck Components > Keys and settings)');
       }
       $property = (string) $this->container->get('meck_hero_search.ga4_settings')->propertyId();
+      // 1.6.0: only listings of services, parks or historic properties.
+      $type = self::CONTENT_TYPES[$source] ?? '';
+      if ($type === '') {
+        throw new \RuntimeException('Most visited ranks only services, parks and historic properties');
+      }
       $items = $this->snapshot->peek($source);
       $hosts = [];
       foreach ($items as $item) {
@@ -194,25 +223,32 @@ class PopularItems {
       $ranked = [];
       $client = $this->container->get('meck_hero_search.ga4_client');
       $hosts = array_slice(array_values($hosts), 0, 20);
-      $typed = '';
-      // 1.3.0: only pages of the listing's content type (dataLayer
-      // contentType), when GA4 has that dimension; else every page, matched
-      // to the listing as before.
-      // 1.3.3: a listing with a content type is ranked only from pages of
-      // that type (dataLayer contentType, for example meck_park); there is
-      // no fallback to other pages. Without the GA4 dimension the refresh
-      // fails with its error, and the component's own picks (Override
-      // analytics) are the way to show a list.
-      $type = self::CONTENT_TYPES[$source] ?? '';
-      if ($type !== '') {
+      // 1.6.0: by address, a Stage site's views are its live site's views.
+      $back = [];
+      if ($this->matchMode() === self::MATCH_ADDRESS) {
+        $live = [];
+        foreach ($hosts as $host) {
+          $to = LiveHosts::live($host);
+          if ($to !== NULL) {
+            $live[$to] = $to;
+            $back[$to] = $host;
+          }
+        }
+        if (!$live) {
+          throw new \RuntimeException('none of the listing\'s sites has a live address');
+        }
+        $rows = $client->topPages($key, $property, $days, array_values($live));
+        $typed = ' (' . $type . ' pages, by live address)';
+      }
+      else {
+        // 1.3.3: ranked only from pages of the listing's content type
+        // (dataLayer contentType); no fallback to other pages.
         $rows = $client->topPagesOfType($key, $property, $days, $hosts, $type);
         $typed = ' (' . $type . ' pages)';
       }
-      else {
-        $rows = $client->topPages($key, $property, $days, $hosts);
-      }
       foreach ($rows as $row) {
-        $id = static::key('https://' . $row['host'] . $row['path']);
+        $host = strtolower((string) $row['host']);
+        $id = static::key('https://' . ($back[$host] ?? $host) . $row['path']);
         if (isset($wanted[$id]) && !in_array($id, $ranked, TRUE)) {
           $ranked[] = $id;
         }

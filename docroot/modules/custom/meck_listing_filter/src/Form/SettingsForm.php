@@ -154,6 +154,17 @@ class SettingsForm extends ConfigFormBase {
       '#tree' => TRUE,
       '#description' => $this->t('The Popular list in the Explorer box (for example Popular Parks): most viewed in Google Analytics, using the property and key saved for the Hero search, re-ranked once a day. Pinned items come first; hidden ones never show.'),
     ];
+    // 1.6.0 (Mike, Dec. 9, 2026): how page views are matched.
+    $form['popular']['match'] = [
+      '#type' => 'radios',
+      '#title' => $this->t('Match page views by'),
+      '#options' => [
+        PopularItems::MATCH_TYPE => $this->t('Content type reported to Google Analytics (the site sends it)'),
+        PopularItems::MATCH_ADDRESS => $this->t('Page address on the live site (a Stage site counts as its live site)'),
+      ],
+      '#default_value' => $this->popular->matchMode(),
+      '#description' => $this->t('Either way, Services count only service pages, Parks only park pages and Historic Properties only historic property pages; no other content type is ranked. Use the live address while the live sites do not report the content type.'),
+    ];
     foreach ($this->sources->all() as $id => $source) {
       $settings = $this->popular->settings($id);
       $status = $this->popular->status($id);
@@ -254,6 +265,7 @@ class SettingsForm extends ConfigFormBase {
       ])
       ->set('synonyms', implode("\n", $lines))
       ->set('popular', $this->popularValues((array) $form_state->getValue('popular')))
+      ->set('popular_match', $form_state->getValue(['popular', 'match']) === PopularItems::MATCH_ADDRESS ? PopularItems::MATCH_ADDRESS : PopularItems::MATCH_TYPE)
       ->save();
     parent::submitForm($form, $form_state);
   }

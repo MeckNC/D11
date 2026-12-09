@@ -1,6 +1,17 @@
 # Changelog
 
 
+## 1.6.0 – Dec. 9, 2026
+
+- Most visited and Popular lists (Mike, Dec. 9): a new setting, "Match page views by", in
+  Appearance > Meck Listing Filter > Popular lists. "Content type" (the default, as before) ranks
+  pages that report the listing's content type to Google Analytics. "Page address on the live
+  site" ranks the live sites' page views by address: a Stage site counts as its live site
+  (county = www.mecknc.gov, the exceptions such as tax.mecknc.gov included), and only pages
+  that are the listing's own items count. Either way Services count only service pages, Parks
+  only park pages and Historic Properties only historic property pages. Other listings (for
+  example Facilities) are no longer ranked.
+
 ## 1.5.4 – Dec. 9, 2026
 
 - Cards with no photo use the no-image variant. The empty grey image block is
