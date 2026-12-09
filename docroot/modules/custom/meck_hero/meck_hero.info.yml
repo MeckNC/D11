@@ -3,7 +3,7 @@ type: module
 description: 'A hero Layout Builder block that looks like the meck theme hero (photo with a white text box, title, text and up to two buttons), with a "Photo focus" point so the photo is cropped around the people or subject on tablets and desktops; phones show a text band without the photo. Face detection for the focus point runs in the editor''s browser; visitors load nothing extra.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.4.1'
+version: '1.4.2'
 dependencies:
   - meck_component_base:meck_component_base (>=1.5.11)
   - drupal:media

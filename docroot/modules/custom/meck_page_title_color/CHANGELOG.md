@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.3 – Dec. 9, 2026
+
+- Title band colors (Mike, Dec. 9): the Meck color picker offers the approved palette colors
+  (with their shades) again, and every saved band and site default shows as saved. 1.7.2's fixed
+  theme list is undone, so no page loses its band color.
+
 ## 1.7.2 – Dec. 9, 2026
 
 - Title band colors are the theme palette: teal, orange, navy and blue, plus the

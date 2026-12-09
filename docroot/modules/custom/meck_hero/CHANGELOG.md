@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.2 – Dec. 9, 2026
+
+- Colors (Mike, Dec. 9): the gradient and the band color beside the text offer every approved
+  gradient and palette color again, and saved heroes show as saved. 1.4.1's theme-only limit is
+  undone.
+
 ## 1.4.1 – Dec. 9, 2026
 
 - The hero gradient and the beside-the-text band color use the theme palette

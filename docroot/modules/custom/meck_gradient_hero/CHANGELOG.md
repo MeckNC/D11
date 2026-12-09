@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.2 – Dec. 9, 2026
+
+- Gradient choices (Mike, Dec. 9): every approved gradient is offered again, and saved Dark Gold,
+  Dark Green and Dark Purple heroes show as saved. 1.7.1's three-gradient limit is undone.
+
 ## 1.7.1 – Dec. 9, 2026
 
 - Hero gradient choices are Dark Blue, Dark Teal and Dark Orange. A saved Dark
