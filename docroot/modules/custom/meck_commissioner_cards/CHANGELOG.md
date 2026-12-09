@@ -8,6 +8,15 @@
 
 
 
+## 1.6.0 – Dec. 9, 2026
+
+- Contact me (Mike, Dec. 9): under the district, a "Contact me" section. Phone stays text (a
+  link that calls it). Email is now a round envelope icon, and each card can have up to four
+  social media links, each a network (Facebook, X, LinkedIn, Instagram, Threads or YouTube)
+  picked from a drop-down and an https:// address. The icons are white in a circle of the
+  card's party color; screen readers hear "Email Mark Jerrell" or "Mark Jerrell on Facebook".
+  A card with no phone, email or social links shows no Contact me section.
+
 ## 1.5.1 – Dec. 8, 2026
 
 - The Short text migration reads the cards from the block's data.cards (1.5.0's update read the

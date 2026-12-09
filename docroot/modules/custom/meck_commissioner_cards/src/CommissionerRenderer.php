@@ -105,6 +105,8 @@ final class CommissionerRenderer {
       'email' => $card['email'] !== '' && filter_var($card['email'], FILTER_VALIDATE_EMAIL) ? $card['email'] : '',
       'phone' => $card['phone'],
       'tel' => $card['phone'] !== '' ? (\Drupal\meck_component_base\ContactLinks::tel($card['phone']) ?? '') : '',
+      // 1.6.0: the round icons under Contact me (email, then social).
+      'icons' => static::contactIcons($card),
       'tone' => Party::tone($card['party']),
       'party' => $party === NULL ? NULL : [
         'key' => $party['key'],
@@ -115,6 +117,43 @@ final class CommissionerRenderer {
       'photo' => $photo,
       'link' => $link,
     ];
+  }
+
+  /**
+   * 1.6.0: Contact me icons: email first, then the social links in order.
+   *
+   * @return array<int, array{href: string, label: string, icon: \Drupal\Core\Render\Markup|string, kind: string}>
+   *   Each a link; label is the accessible name ("Email Mark Jerrell",
+   *   "Mark Jerrell on Facebook").
+   */
+  public static function contactIcons(array $card): array {
+    $name = $card['name'];
+    $out = [];
+    if ($card['email'] !== '' && filter_var($card['email'], FILTER_VALIDATE_EMAIL)) {
+      $out[] = [
+        'href' => 'mailto:' . $card['email'],
+        'label' => (string) t('Email @name', ['@name' => $name]),
+        'title' => $card['email'],
+        'icon' => static::icon('envelope'),
+        'kind' => 'email',
+      ];
+    }
+    foreach ($card['social'] ?? [] as $row) {
+      $url = CommissionerData::socialUrl((string) $row['url']);
+      $network = CommissionerData::NETWORKS[$row['network']] ?? NULL;
+      if ($url === NULL || $network === NULL) {
+        continue;
+      }
+      $markup = class_exists(Icon::class) ? Icon::markup($network[1], 'brands') : '';
+      $out[] = [
+        'href' => $url,
+        'label' => (string) t('@name on @network', ['@name' => $name, '@network' => $network[0]]),
+        'title' => $network[0],
+        'icon' => $markup !== '' ? Markup::create($markup) : '',
+        'kind' => $row['network'],
+      ];
+    }
+    return $out;
   }
 
   /**

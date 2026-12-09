@@ -29,6 +29,21 @@ final class CommissionerData {
   public const MAX_CARDS = 16;
 
   /**
+   * 1.6.0 (Mike, Dec. 9, 2026): social media links per card, up to this
+   * many. Network key => [label, Font Awesome brands icon].
+   */
+  public const SOCIAL_MAX = 4;
+
+  public const NETWORKS = [
+    'facebook' => ['Facebook', 'facebook-f'],
+    'x' => ['X', 'x-twitter'],
+    'linkedin' => ['LinkedIn', 'linkedin-in'],
+    'instagram' => ['Instagram', 'instagram'],
+    'threads' => ['Threads', 'threads'],
+    'youtube' => ['YouTube', 'youtube'],
+  ];
+
+  /**
    * Field length limits.
    */
   public const MAX_LENGTH = [
@@ -88,6 +103,7 @@ final class CommissionerData {
       'phone' => '',
       'link' => '',
       'chair' => FALSE,
+      'social' => [],
     ];
   }
 
@@ -143,7 +159,43 @@ final class CommissionerData {
     $out['photo'] = preg_match('/^[0-9a-f-]{36}$/i', $photo) ? strtolower($photo) : '';
     $out['link'] = trim((string) ($card['link'] ?? ''));
     $out['chair'] = !empty($card['chair']);
+    $out['social'] = static::cleanSocial($card['social'] ?? []);
     return $out;
+  }
+
+  /**
+   * 1.6.0: social links in order, [network, url] each, up to SOCIAL_MAX.
+   *
+   * Rows with no network or no address are dropped; the address is kept as
+   * typed (cardErrors() checks it).
+   */
+  public static function cleanSocial($rows): array {
+    $out = [];
+    foreach (is_array($rows) ? $rows : [] as $row) {
+      if (!is_array($row)) {
+        continue;
+      }
+      $network = (string) ($row['network'] ?? '');
+      $url = trim((string) ($row['url'] ?? ''));
+      if (!isset(self::NETWORKS[$network]) || $url === '') {
+        continue;
+      }
+      $out[] = ['network' => $network, 'url' => $url];
+      if (count($out) >= self::SOCIAL_MAX) {
+        break;
+      }
+    }
+    return $out;
+  }
+
+  /**
+   * 1.6.0: a social address that may be linked (https:// only), or NULL.
+   */
+  public static function socialUrl(string $url): ?string {
+    if (!preg_match('#^https://[^\s/]+\.[^\s]+$#i', $url) || !filter_var($url, FILTER_VALIDATE_URL)) {
+      return NULL;
+    }
+    return mb_strlen($url) <= 2048 ? $url : NULL;
   }
 
   /**
@@ -183,6 +235,12 @@ final class CommissionerData {
     }
     if ($card['phone'] !== '' && ContactLinks::tel($card['phone']) === NULL) {
       $errors['phone'] = new TranslatableMarkup('Card @n phone: enter a 10-digit number like 980-314-2000.', $args);
+    }
+    foreach ($card['social'] ?? [] as $row) {
+      if (static::socialUrl($row['url']) === NULL) {
+        $errors['social'] = new TranslatableMarkup('Card @n @network: paste the full address of the page, starting with https://.', $args + ['@network' => self::NETWORKS[$row['network']][0]]);
+        break;
+      }
     }
     foreach (self::MAX_LENGTH as $key => $max) {
       if (isset($card[$key]) && !isset($errors[$key]) && mb_strlen((string) $card[$key]) > $max) {

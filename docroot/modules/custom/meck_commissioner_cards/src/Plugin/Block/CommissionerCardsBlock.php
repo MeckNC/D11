@@ -215,7 +215,7 @@ final class CommissionerCardsBlock extends BlockBase {
         '#title' => $this->t('Email (optional)'),
         '#default_value' => $card['email'],
         '#maxlength' => CommissionerData::MAX_LENGTH['email'],
-        '#description' => $this->t('Shown as a link that opens an email to this address.'),
+        '#description' => $this->t('Shown under Contact me as a round email icon that opens an email to this address.'),
       ];
       $c['phone'] = [
         '#type' => 'tel',
@@ -224,6 +224,39 @@ final class CommissionerCardsBlock extends BlockBase {
         '#maxlength' => CommissionerData::MAX_LENGTH['phone'],
         '#description' => $this->t('A 10-digit number, for example 980-314-2000. Shown as typed, as a link that calls it.'),
       ];
+      // 1.6.0 (Mike, Dec. 9, 2026): up to four social media links, each a
+      // network and an address; shown as round icons under Contact me.
+      $c['social'] = [
+        '#type' => 'fieldset',
+        '#title' => $this->t('Social media (optional)'),
+        '#description' => $this->t('Up to @max. Pick the network and paste the full address of the page, starting with https://. Each shows as a round icon in the party color.', ['@max' => CommissionerData::SOCIAL_MAX]),
+        '#attributes' => ['class' => ['meck-cc-social-fields']],
+      ];
+      $networks = array_map(static fn(array $n): string => $n[0], CommissionerData::NETWORKS);
+      for ($s = 0; $s < CommissionerData::SOCIAL_MAX; $s++) {
+        $saved = $card['social'][$s] ?? ['network' => '', 'url' => ''];
+        $c['social'][$s] = [
+          '#type' => 'container',
+          '#attributes' => ['class' => ['container-inline', 'meck-cc-social-row']],
+        ];
+        $c['social'][$s]['network'] = [
+          '#type' => 'select',
+          '#title' => $this->t('Social link @s network', ['@s' => $s + 1]),
+          '#title_display' => 'invisible',
+          '#options' => $networks,
+          '#empty_option' => $this->t('- Network -'),
+          '#default_value' => $saved['network'],
+        ];
+        $c['social'][$s]['url'] = [
+          '#type' => 'url',
+          '#title' => $this->t('Social link @s address', ['@s' => $s + 1]),
+          '#title_display' => 'invisible',
+          '#default_value' => $saved['url'],
+          '#maxlength' => 2048,
+          '#size' => 40,
+          '#placeholder' => 'https://',
+        ];
+      }
       $c['link'] = LinkField::element([
         '#title' => $this->t('Bio page'),
         '#description' => $this->t("The commissioner's bio page. The button goes there, and so does a click anywhere on the card."),
@@ -301,6 +334,7 @@ final class CommissionerCardsBlock extends BlockBase {
         'phone' => $row['phone'] ?? '',
         'link' => $row['link'] ?? '',
         'chair' => !empty($row['chair']),
+        'social' => $row['social'] ?? [],
       ]);
       if (CommissionerData::isEmpty($card)) {
         continue;

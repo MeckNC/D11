@@ -124,7 +124,9 @@ class CommissionerCardsKernelTest extends KernelTestBase {
     $first = $items->item(0);
     $links = $x->query('.//a[contains(@class, "meck-cc__button")]', $first);
     $this->assertSame(1, $links->length);
-    $this->assertSame(2, $x->query('.//a[@class="meck-cc__contact-link"]', $first)->length);
+    // 1.6.0: phone is a text link; email is a round icon under Contact me.
+    $this->assertSame(1, $x->query('.//a[@class="meck-cc__contact-link"]', $first)->length);
+    $this->assertSame(1, $x->query('.//a[contains(@class, "meck-cc__icon--email")]', $first)->length);
     // A Meck button (meck_buttons) in the party's tone.
     $this->assertSame('meck-cc__button meck-button meck-button--solid meck-button--blue', $links->item(0)->getAttribute('class'));
     $this->assertSame('/commissioners/vice-chair', $links->item(0)->getAttribute('href'));
@@ -310,7 +312,9 @@ class CommissionerCardsKernelTest extends KernelTestBase {
   public function testEmailPhone(): void {
     $build = $this->container->get('plugin.manager.block')->createInstance('meck_commissioner_cards', ['data' => CommissionerData::normalize($this->sample())])->build();
     $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
-    $this->assertStringContainsString('href="mailto:Vice.Chair@MecklenburgCountyNC.gov">Vice.Chair@MecklenburgCountyNC.gov<span class="visually-hidden">, email for Sample Vice Chair</span></a>', $html);
+    // 1.6.0: email is a round icon named for the commissioner.
+    $this->assertStringContainsString('href="mailto:Vice.Chair@MecklenburgCountyNC.gov" aria-label="Email Sample Vice Chair"', $html);
+    $this->assertStringContainsString('<p class="meck-cc__contact-title">Contact me</p>', $html);
     $this->assertStringContainsString('href="tel:9803142000">980-314-2000<span class="visually-hidden">, phone for Sample Vice Chair</span></a>', $html);
     $this->assertSame(1, substr_count($html, 'meck-cc__contact"'));
     $this->assertStringNotContainsString('meck-cc__text', $html);
@@ -335,6 +339,37 @@ class CommissionerCardsKernelTest extends KernelTestBase {
     $this->assertArrayNotHasKey('text', $configuration['data']['cards'][1]);
     $this->assertSame(['/contact, card 2 (B): "First elected in 2018."'], $left);
     $this->assertFalse(_meck_commissioner_cards_migrate_configuration($configuration, '/contact', $moved, $left));
+  }
+
+  /**
+   * 1.6.0: up to four social links, each a network and an https address,
+   * shown as named round icons after the email icon.
+   */
+  public function testSocialLinks(): void {
+    $card = CommissionerData::normalizeCard([
+      'name' => 'Sample',
+      'link' => '/bio',
+      'social' => [
+        ['network' => 'facebook', 'url' => 'https://www.facebook.com/sample'],
+        ['network' => '', 'url' => 'https://example.com/'],
+        ['network' => 'x', 'url' => ''],
+        ['network' => 'myspace', 'url' => 'https://myspace.com/x'],
+        ['network' => 'linkedin', 'url' => 'https://www.linkedin.com/in/sample'],
+        ['network' => 'instagram', 'url' => 'https://www.instagram.com/sample'],
+        ['network' => 'threads', 'url' => 'https://www.threads.net/@sample'],
+        ['network' => 'youtube', 'url' => 'https://www.youtube.com/@sample'],
+      ],
+    ]);
+    $this->assertSame(['facebook', 'linkedin', 'instagram', 'threads'], array_column($card['social'], 'network'));
+    $this->assertSame([], CommissionerData::cardErrors($card, 1));
+    $bad = CommissionerData::normalizeCard(['name' => 'A', 'link' => '/a', 'social' => [['network' => 'x', 'url' => 'javascript:alert(1)']]]);
+    $this->assertArrayHasKey('social', CommissionerData::cardErrors($bad, 1));
+    $data = $this->sample();
+    $data['cards'][0]['social'] = [['network' => 'facebook', 'url' => 'https://www.facebook.com/sample']];
+    $build = $this->container->get('plugin.manager.block')->createInstance('meck_commissioner_cards', ['data' => CommissionerData::normalize($data)])->build();
+    $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
+    $this->assertStringContainsString('href="https://www.facebook.com/sample" aria-label="' . $data['cards'][0]['name'] . ' on Facebook"', $html);
+    $this->assertDoesNotMatchRegularExpression('/meck-cc__icon--facebook"[^>]*target=/', $html);
   }
 
 }

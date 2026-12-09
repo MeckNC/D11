@@ -15,6 +15,7 @@
  * - chair: the featured card (own row, larger photo) when the block's
  *   "Chair gets its own row" option is on, otherwise NULL.
  * - cards: the other cards. Each: name, role, seat, district, email, phone,
+ *   icons (1.6.0: Contact me icon links: href, label, title, icon, kind),
  *   tel (digits for the tel: link, '' when the phone is not valid), party
  *   (key, label, icon, color) or NULL, tone (the Meck button tone), photo (src, srcset, width, height) or
  *   NULL, link (href, target, rel, suffix) or NULL.
@@ -29,16 +30,25 @@
 {# 1.5.0 (Mike, Dec. 7, 2026): Email and Phone, each on its own line with a
    visible label; the link text is the address or number, and screen
    readers also hear whose it is. Nothing prints when both are empty. #}
+{# 1.6.0 (Mike, Dec. 9, 2026): a Contact me section. Phone stays text (a
+   tel: link); email and up to four social links are round icons in the
+   party color, each named for screen readers ("Email Mark Jerrell",
+   "Mark Jerrell on Facebook"). Nothing prints when all are empty. #}
 {% macro contact(card) %}
-  {% if card.email or card.phone %}
-    <ul class="meck-cc__contact" role="list">
-      {% if card.email %}
-        <li class="meck-cc__contact-item"><span class="meck-cc__contact-label">{{ 'Email'|t }}:</span> <a class="meck-cc__contact-link" href="mailto:{{ card.email }}">{{ card.email }}<span class="visually-hidden">, {{ 'email for @name'|t({'@name': card.name}) }}</span></a></li>
-      {% endif %}
+  {% if card.phone or card.icons %}
+    <div class="meck-cc__contact">
+      <p class="meck-cc__contact-title">{{ 'Contact me'|t }}</p>
       {% if card.phone %}
-        <li class="meck-cc__contact-item"><span class="meck-cc__contact-label">{{ 'Phone'|t }}:</span> {% if card.tel %}<a class="meck-cc__contact-link" href="tel:{{ card.tel }}">{{ card.phone }}<span class="visually-hidden">, {{ 'phone for @name'|t({'@name': card.name}) }}</span></a>{% else %}{{ card.phone }}{% endif %}</li>
+        <p class="meck-cc__contact-item"><span class="meck-cc__contact-label">{{ 'Phone'|t }}:</span> {% if card.tel %}<a class="meck-cc__contact-link" href="tel:{{ card.tel }}">{{ card.phone }}<span class="visually-hidden">, {{ 'phone for @name'|t({'@name': card.name}) }}</span></a>{% else %}{{ card.phone }}{% endif %}</p>
       {% endif %}
-    </ul>
+      {% if card.icons %}
+        <ul class="meck-cc__icons" role="list">
+          {% for i in card.icons %}
+            <li><a class="meck-cc__icon meck-cc__icon--{{ i.kind }}" href="{{ i.href }}" aria-label="{{ i.label }}" title="{{ i.title }}">{{ i.icon }}</a></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
   {% endif %}
 {% endmacro %}
 {% macro compact(card, heading_tag) %}
