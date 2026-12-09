@@ -18,8 +18,12 @@
  *   does not take My Maps, so this one is an Embed code block (Meck Text
  *   where Embed code is not installed) holding the same map, 16:9, titled.
  *
- * A page that already has a map block is left alone, so the script can be
- * run again. Each changed page gets a new revision in the same moderation
+ * On Stage the Trolley Walk page holds a Responsive Google Map with the My
+ * Maps address, which shows nothing: that block is taken out and the Embed
+ * code block goes in its place at the end.
+ *
+ * A page that already has a working map block is left alone, so the script
+ * can be run again. Each changed page gets a new revision in the same moderation
  * state; its Layout Builder draft is cleared.
  */
 
@@ -55,6 +59,20 @@ foreach ($pages as $alias => $maps) {
   if (!$sections) {
     echo "SKIPPED $alias (no layout of its own)\n";
     continue;
+  }
+  // A Responsive Google Map holding a My Maps address shows nothing (the
+  // block does not take My Maps): it is replaced by the map below.
+  $replaced = 0;
+  foreach ($sections as $delta => $section) {
+    foreach ($section->getComponents() as $cuuid => $component) {
+      if ($component->getPluginId() === 'responsive_google_map' && preg_match('~google\.[a-z.]+/maps/d/~i', (string) ($component->get('configuration')['map']['source'] ?? ''))) {
+        $section->removeComponent($cuuid);
+        $replaced++;
+      }
+    }
+    if ($replaced && !$section->getComponents()) {
+      unset($sections[$delta]);
+    }
   }
   foreach ($sections as $section) {
     foreach ($section->getComponents() as $component) {
@@ -132,7 +150,7 @@ foreach ($pages as $alias => $maps) {
     $map_section->appendComponent($component);
   }
   $count++;
-  echo ($apply ? 'CHANGED ' : 'WOULD CHANGE ') . 'node/' . $node->id() . ' ' . $alias . ' [' . implode(', ', $made) . "]\n";
+  echo ($apply ? 'CHANGED ' : 'WOULD CHANGE ') . 'node/' . $node->id() . ' ' . $alias . ' [' . implode(', ', $made) . ($replaced ? '; replaces a map block that showed nothing' : '') . "]\n";
   if (!$apply) {
     continue;
   }
