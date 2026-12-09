@@ -15,7 +15,8 @@
  * - the text is the year from the page's hero on hl.mecknc.gov, such as
  *   "(ca. 1927)", then the page's Summary;
  * - the photo is the hero photo on hl.mecknc.gov
- *   (scripts/data/hlc-landmark-heroes.yml), else the page's Image.
+ *   (scripts/data/hlc-landmark-heroes.yml), else the page's Image, marked
+ *   decorative (empty alt text) as it is there.
  * The page's own title band is hidden ("Hide page title"), so the name shows
  * once. The page's Image is set to the hero photo when they differ, so cards
  * show the same photo. Nothing else in the layout changes.
@@ -116,10 +117,32 @@ foreach (array_chunk($ids, 50) as $chunk) {
     }
     foreach ($sections as $section) {
       foreach ($section->getComponents() as $component) {
-        if ($component->getPluginId() === 'meck_hero') {
-          $skipped++;
+        if ($component->getPluginId() !== 'meck_hero') {
+          continue;
+        }
+        // A hero this script made before it marked the photo decorative:
+        // the DAM alt text of these photos is an ID, not a description.
+        $conf = $component->get('configuration');
+        if (($conf['photo_layout'] ?? '') === 'beside' && empty($conf['decorative'])) {
+          $count++;
+          echo ($apply ? 'CHANGED ' : 'WOULD CHANGE ') . 'node/' . $node->id() . ' ' . $path . " [hero photo marked decorative]\n";
+          if ($apply) {
+            $conf['decorative'] = TRUE;
+            $component->setConfiguration($conf);
+            $state = $node->hasField('moderation_state') ? $node->get('moderation_state')->value : NULL;
+            $node->set(OverridesSectionStorage::FIELD_NAME, array_values($sections));
+            $node->setNewRevision(TRUE);
+            $node->setRevisionLogMessage('Hero photo marked decorative.');
+            $node->setRevisionCreationTime(\Drupal::time()->getRequestTime());
+            if ($state) {
+              $node->set('moderation_state', $state);
+            }
+            $node->save();
+          }
           continue 3;
         }
+        $skipped++;
+        continue 3;
       }
     }
     $notes = [];
@@ -164,7 +187,9 @@ foreach (array_chunk($ids, 50) as $chunk) {
       'heading_display' => '2',
       'text' => $text,
       'media_uuid' => $media ? (string) $media->uuid() : '',
-      'decorative' => FALSE,
+      // Decorative (empty alt), as on hl.mecknc.gov: the DAM alt text of
+      // these photos is an ID, not a description.
+      'decorative' => TRUE,
       'primary_text' => '',
       'primary_url' => '',
       'secondary_text' => '',
