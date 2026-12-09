@@ -10,7 +10,8 @@
  *   drush cr
  *
  * The list is scripts/data/meck-link-fixes.yml: for this site, broken
- * address => the address to use. The site is the first part of the address
+ * address => the address to use, or "~unlink" to remove a dead link with no
+ * replacement and keep its text ("(empty)" => "~unlink" for href=""). The site is the first part of the address
  * (aq-mecklenburgmeostage... is "aq"); --site=aq picks another entry.
  *
  * It reads the default revision of nodes, custom blocks, taxonomy terms and
@@ -31,8 +32,12 @@ foreach ($args as $arg) {
     $site = substr((string) $arg, 7);
   }
 }
-$data = Yaml::decode(file_get_contents(__DIR__ . '/data/meck-link-fixes.yml'));
-$list = $data['sites'][$site] ?? [];
+// 1.1: every data/meck-link-fixes*.yml list (later files add to earlier).
+$list = [];
+foreach (glob(__DIR__ . '/data/meck-link-fixes*.yml') ?: [] as $file) {
+  $data = Yaml::decode(file_get_contents($file));
+  $list = array_merge($list, (array) ($data['sites'][$site] ?? []));
+}
 if (!$list) {
   echo "Nothing to do: no link fixes listed for \"$site\".\n";
   return;
@@ -45,7 +50,28 @@ foreach ($list as $from => $to) {
 }
 $counts = array_fill_keys(array_keys($patterns), 0);
 
-$fix = static function (string $value, bool $link_field) use ($patterns, &$counts): string {
+// 1.1 (Dec. 9, 2026): "~unlink" as the new address removes the link and
+// keeps its text (a dead link with no replacement), and "(empty)" as the
+// broken address means links with href="" (they go nowhere).
+$unlinks = [];
+foreach ($list as $from => $to) {
+  if ((string) $to === '~unlink') {
+    $from = (string) $from;
+    $unlinks[$from] = $from === '(empty)'
+      ? '~<a\b(?=[^>]*\shref=(["\'])\1)[^>]*>(.*?)</a>~is'
+      : '~<a\b(?=[^>]*\shref=(["\'])' . preg_quote(htmlspecialchars($from, ENT_QUOTES | ENT_HTML5), '~') . '/?\1)[^>]*>(.*?)</a>~is';
+    unset($patterns[rtrim($from, '/')]);
+  }
+}
+$fix = static function (string $value, bool $link_field) use ($patterns, $unlinks, &$counts): string {
+  foreach ($unlinks as $from => $pattern) {
+    if (!$link_field && str_contains($value, '<a')) {
+      $value = preg_replace_callback($pattern, static function (array $m) use ($from, &$counts): string {
+        $counts[$from] = ($counts[$from] ?? 0) + 1;
+        return $m[2];
+      }, $value);
+    }
+  }
   foreach ($patterns as $from => [$pattern, $to]) {
     if (stripos($value, $from) === FALSE) {
       continue;
