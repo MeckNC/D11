@@ -7,6 +7,10 @@
  * then the location text and links. The skip link moves focus to the text
  * block after the map, so keyboard users do not have to tab through every
  * control inside Google's iframe.
+ *
+ * 1.3.0, info_above: the location text and links come first, then the
+ * "Skip map" link and the map. The skip link then moves focus to an
+ * "End of map" marker after the map (visible only while it has focus).
  */
 #}
 {% set aspect = aspect in ['16x9', '4x3', '1x1', '21x9', 'fixed'] ? aspect : '16x9' %}
@@ -15,7 +19,27 @@
 {% set after_id = id ~ '-after' %}
 {% set title_id = id ~ '-title' %}
 {% set rgm_attributes = create_attribute({'id': id, 'data-rgm': click_to_load ? 'facade' : 'map'}) %}
-<div{{ rgm_attributes.addClass('rgm', 'rgm--' ~ (aspect == 'fixed' ? 'fixed' : 'ratio'), shape_class, click_to_load ? 'rgm--facade') }}>
+{% set info %}
+    {% if location is not empty %}
+      <p class="rgm__location"><span class="rgm__label">{{ 'Location:'|t }}</span> <span class="rgm__address">{{ location|nl2br }}</span></p>
+    {% endif %}
+    <ul class="rgm__links">
+      {% if open_url is not empty %}
+        <li><a class="rgm__link usa-link" href="{{ open_url }}" target="_blank" rel="noopener noreferrer">{{ 'Open in Google Maps'|t }} <span class="rgm__newtab">{{ '(opens in new tab)'|t }}</span></a></li>
+      {% endif %}
+      {% if directions_url is not empty %}
+        <li><a class="rgm__link usa-link" href="{{ directions_url }}" target="_blank" rel="noopener noreferrer">{{ 'Get directions'|t }} <span class="rgm__newtab">{{ '(opens in new tab)'|t }}</span></a></li>
+      {% endif %}
+    </ul>
+{% endset %}
+<div{{ rgm_attributes.addClass('rgm', 'rgm--' ~ (aspect == 'fixed' ? 'fixed' : 'ratio'), shape_class, click_to_load ? 'rgm--facade', info_above ? 'rgm--info-above') }}>
+  {% if info_above %}
+    <div class="rgm__info rgm__info--above">
+      {{ info }}
+    </div>
+    {# The skip link is placed over the top of the map, not the text. #}
+    <div class="rgm__map">
+  {% endif %}
   <a class="rgm__skip" href="#{{ after_id }}" data-rgm-skip>{{ 'Skip map'|t }}<span class="rgm__vh">: {{ title }}</span></a>
   <div class="rgm__frame">
     {% set iframe %}
@@ -33,17 +57,12 @@
       {{ iframe }}
     {% endif %}
   </div>
-  <div class="rgm__info" id="{{ after_id }}" tabindex="-1">
-    {% if location is not empty %}
-      <p class="rgm__location"><span class="rgm__label">{{ 'Location:'|t }}</span> <span class="rgm__address">{{ location|nl2br }}</span></p>
-    {% endif %}
-    <ul class="rgm__links">
-      {% if open_url is not empty %}
-        <li><a class="rgm__link usa-link" href="{{ open_url }}" target="_blank" rel="noopener noreferrer">{{ 'Open in Google Maps'|t }} <span class="rgm__newtab">{{ '(opens in new tab)'|t }}</span></a></li>
-      {% endif %}
-      {% if directions_url is not empty %}
-        <li><a class="rgm__link usa-link" href="{{ directions_url }}" target="_blank" rel="noopener noreferrer">{{ 'Get directions'|t }} <span class="rgm__newtab">{{ '(opens in new tab)'|t }}</span></a></li>
-      {% endif %}
-    </ul>
-  </div>
+  {% if info_above %}
+    </div>
+    <p class="rgm__end" id="{{ after_id }}" tabindex="-1" data-rgm-after>{{ 'End of map'|t }}<span class="rgm__vh">: {{ title }}</span></p>
+  {% else %}
+    <div class="rgm__info" id="{{ after_id }}" tabindex="-1" data-rgm-after>
+      {{ info }}
+    </div>
+  {% endif %}
 </div>

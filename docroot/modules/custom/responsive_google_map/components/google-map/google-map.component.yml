@@ -64,3 +64,8 @@ props:
       title: Click to load
       description: Show a placeholder with a "Load interactive map" button; nothing is requested from Google until it is pressed.
       default: false
+    info_above:
+      type: boolean
+      title: Location above the map
+      description: Print the location text and links above the map instead of below it. The skip link then goes to an "End of map" marker after the map.
+      default: false

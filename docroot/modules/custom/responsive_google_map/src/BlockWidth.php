@@ -7,11 +7,14 @@ namespace Drupal\responsive_google_map;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 
 /**
- * The block's "Width" menu: full width (default), 75%, 67% or 50%.
+ * The block's "Width" menu: full width (default), 75%, 67%, 50% or the
+ * width of the text.
  *
- * A narrower block is centered in its Layout Builder column. Phones (up to
- * 640 px wide) always get the full width. Blocks saved before this setting
- * existed have no value and stay full width.
+ * A narrower block is centered in its Layout Builder column; "Same width as
+ * the text" (1.3.0) stays at the column's left edge and is as wide as a
+ * paragraph of running text (the theme's --meck-measure, 46rem). Phones (up
+ * to 640 px wide) always get the full width. Blocks saved before this
+ * setting existed have no value and stay full width.
  */
 final class BlockWidth {
 
@@ -33,6 +36,7 @@ final class BlockWidth {
       '75' => new TranslatableMarkup('75% of the column, centered'),
       '67' => new TranslatableMarkup('Two-thirds (67%) of the column, centered'),
       '50' => new TranslatableMarkup('Half (50%) of the column, centered'),
+      'text' => new TranslatableMarkup('Same width as the text, at the left edge'),
     ];
   }
 
@@ -56,12 +60,12 @@ final class BlockWidth {
       '#title' => new TranslatableMarkup('Width'),
       '#options' => static::options(),
       '#default_value' => static::normalize($value),
-      '#description' => new TranslatableMarkup('How wide the map is on larger screens. A narrower map is centered in its column. On phones it always uses the full width.'),
+      '#description' => new TranslatableMarkup('How wide the map is on larger screens. A narrower map is centered in its column; "Same width as the text" lines up with the paragraphs above it. On phones it always uses the full width.'),
     ];
   }
 
   /**
-   * Wraps a block's render array in a centered, narrower container.
+   * Wraps a block's render array in a narrower container.
    *
    * @param array<string, mixed> $build
    *   The block content (with its heading).
