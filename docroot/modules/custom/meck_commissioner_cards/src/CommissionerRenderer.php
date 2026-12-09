@@ -148,7 +148,9 @@ final class CommissionerRenderer {
       $markup = class_exists(Icon::class) ? Icon::markup($network[1], 'brands') : '';
       $out[] = [
         'href' => $url,
-        'label' => (string) t('@name on @network', ['@name' => $name, '@network' => $network[0]]),
+        // 1.7.1: the site's external-link icon is hidden on these round
+        // icons, so the name says it instead.
+        'label' => (string) t('@name on @network (link is external)', ['@name' => $name, '@network' => $network[0]]),
         'title' => $network[0],
         'icon' => $markup !== '' ? Markup::create($markup) : '',
         'kind' => $row['network'],

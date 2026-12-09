@@ -8,6 +8,12 @@
 
 
 
+## 1.7.1 – Dec. 9, 2026
+
+- Contact section (Mike, Dec. 9): no "Contact me" title. The site's external-link icon no longer
+  shows beside the round social icons; each icon's name ends "(link is external)" instead, for
+  example "Mark Jerrell on Facebook (link is external)".
+
 ## 1.7.0 – Dec. 9, 2026
 
 - Photo alt text (Mike, Dec. 9): under each card's photo, the Meck "Alternative text" choice shows
