@@ -4,6 +4,13 @@
 
 
 
+## 1.0.138 – Dec. 9, 2026
+
+- Search page (Mike, Dec. 9): with no results the page had an empty heading (WCAG 1.3.1;
+  "Heading tag without any text"). The SearchStax UI's results summary was an `<h4>` whose text
+  shows only when there are results; it is now a `<div>` in the three UI copies' built files
+  (noted in their READMEs for the search-ui source), styled at the same size.
+
 ## 1.0.137 – Dec. 9, 2026
 
 - Official website banner on phones and tablets: the two lines ("An official website of

@@ -258,7 +258,7 @@ ${y}`,m++;break;case"id":y.includes("\0")||(u=y);break;case"retry":/^\d+$/.test(
         `,relatedSearchContainerClass:"searchstax-related-search-item"}},vi={main:{template:`
         {{#searchExecuted}}
             <a href="#searchstax-search-results" data-test-id="searchstax-skip" class="searchstax-skip">Skip to results section</a>
-            <h4 class="searchstax-feedback-container" data-test-id="searchstax-feedback-container">
+            <div class="searchstax-feedback-container" data-test-id="searchstax-feedback-container">
               {{#hasResults}}
                  <span> Showing <b>{{startResultIndex}} - {{endResultIndex}}</b> </span> of <b>{{totalResults}}</b> results {{#searchTerm}} for "<b>{{searchTerm}}</b>" {{/searchTerm}}
                   <div class="searchstax-feedback-container-suggested" data-test-id="searchstax-feedback-container-suggested">
@@ -267,7 +267,7 @@ ${y}`,m++;break;case"id":y.includes("\0")||(u=y);break;case"retry":/^\d+$/.test(
                     {{/autoCorrectedQuery}}
                   </div>
                 {{/hasResults}}
-            </h4>
+            </div>
         {{/searchExecuted}}
         `,originalQueryClass:"searchstax-feedback-original-query"}},ki={mainTemplate:{template:`
         <div class="searchstax-search-input-container searchstax-search-input-container-new {{#locationEnabled}}searchstax-alternative-render{{/locationEnabled}}">

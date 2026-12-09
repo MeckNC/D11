@@ -178,3 +178,5 @@ collection is searched is decided on the server: each environment's
 **Before the next `npm run package`:** make the same change in the
 `search-ui` source (its app settings), or the build puts the keys back in the
 browser and the site's routes stop being used.
+
+Also changed in D11 (Mike, Dec. 9, 2026): the results summary ("Showing 1 - 10 of 340 results") is a `<div class="searchstax-feedback-container">`, not an `<h4>`: with no results it was an empty heading (WCAG 1.3.1). Carry this into the `search-ui` source's searchOverviewTemplate.
