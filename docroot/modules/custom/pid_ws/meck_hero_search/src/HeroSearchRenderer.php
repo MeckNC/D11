@@ -205,6 +205,11 @@ final class HeroSearchRenderer {
       if ($c['text'] !== NULL && $c['text'] !== self::DEFAULT_TEXT[$key]) {
         $out[] = $text . ': ' . HeroColors::textCss($c['text']);
       }
+      // 1.12.6: buttons with light text darken on hover (the stylesheet
+      // lightens, for its default black text).
+      if (in_array($key, ['button', 'card_button'], TRUE) && $c['text'] !== NULL && HeroColors::luminance($c['text']) > 0.5) {
+        $out[] = ($key === 'button' ? '--mhs-btn-shade' : '--mhs-cbtn-shade') . ': #000000';
+      }
     }
     if ($design !== NULL) {
       // 1.6.0 photo design: tint and wave colors that differ from the CSS.
