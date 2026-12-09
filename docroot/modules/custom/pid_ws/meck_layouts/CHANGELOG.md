@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.41 – Dec. 9, 2026
+
+- Two-column section widths (Mike, Dec. 9): the section's Column widths are three radios, 50-50
+  (equal columns, the default for a new section), 67-33 (wide left, narrow right) and 75-25 (wider
+  left, narrow right), like core's two-column section. A section saved with 25-75 or 33-67 keeps
+  it and its form lists that width too until another is picked. Widths, the gap tokens and
+  stacking to one column under the theme's 48em section breakpoint are unchanged.
+- Block Configure form (Mike, Dec. 9): "Space outside the block (outer)" and "Space inside the
+  block (inner)" are no longer on the block (component) form; spacing is set on the section's
+  Configure form. The block tab is now "Background". A block's saved spacing is kept as it is
+  (carried through when the block is saved) and pages render as before.
+
 ## 2.0.40 – Dec. 9, 2026
 
 - Layout editor (Mike, Dec. 9): beside each "Add section", "Add from library" (sections saved in

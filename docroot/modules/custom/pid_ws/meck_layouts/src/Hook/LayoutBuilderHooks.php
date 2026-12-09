@@ -15,11 +15,9 @@ use Drupal\meck_layouts\BlockStyle;
 use Drupal\meck_layouts\SectionSettings;
 use Drupal\meck_layouts\SectionType;
 use Drupal\meck_layouts\Spacing;
-use Drupal\meck_layouts\SpacingNote;
-use Drupal\meck_layouts\SpacingOptions;
 
 /**
- * Spacing custom properties and the block "Padding and background" tab.
+ * Spacing custom properties and the block "Background" tab.
  */
 final class LayoutBuilderHooks {
 
@@ -27,7 +25,6 @@ final class LayoutBuilderHooks {
 
   public function __construct(
     private readonly Spacing $spacing,
-    private readonly SpacingNote $spacingNote,
     private readonly LayoutPluginManagerInterface $layouts,
   ) {}
 
@@ -107,7 +104,6 @@ final class LayoutBuilderHooks {
       $saved = NULL;
     }
     $s = BlockStyle::normalize($saved);
-    $values = $this->spacing->values();
 
     $form['#attributes']['class'][] = 'meck-lb-block-form';
     $form['#attached']['library'][] = 'meck_layouts/editor';
@@ -118,11 +114,11 @@ final class LayoutBuilderHooks {
       '#weight' => 90,
       '#attributes' => [
         'class' => ['meck-lb-block-style'],
-        'data-meck-lb-tab' => $this->t('Padding and background'),
+        'data-meck-lb-tab' => $this->t('Background'),
         'data-meck-lb-tab-content' => $this->t('Content'),
       ],
       'heading' => [
-        '#markup' => '<h2 class="meck-lb-block-style__title">' . $this->t('Padding and background') . '</h2>',
+        '#markup' => '<h2 class="meck-lb-block-style__title">' . $this->t('Background') . '</h2>',
       ],
     ];
     $style = &$form[BlockStyle::KEY];
@@ -137,22 +133,12 @@ final class LayoutBuilderHooks {
     $style['bg_help'] = [
       '#markup' => '<p class="meck-lb-help meck-lb-help--picker">' . $this->t('Meck colors and tints only, from the shared Meck Colors picker. Text turns white or County black automatically.') . '</p>',
     ];
-    $style['spacing_outer'] = [
-      '#type' => 'radios',
-      '#title' => $this->t('Space outside the block (outer)'),
-      '#options' => SpacingOptions::listOptions($values, 'block_outer'),
-      '#default_value' => $s['spacing_outer'],
-      '#description' => $this->t('Sizes read desktop/mobile. Blocks use a smaller scale than sections.'),
-      '#attributes' => ['class' => ['meck-lb-option-list']],
-    ];
-    $style['spacing_inner'] = [
-      '#type' => 'radios',
-      '#title' => $this->t('Space inside the block (inner)'),
-      '#options' => SpacingOptions::listOptions($values, 'block_inner'),
-      '#default_value' => $s['spacing_inner'],
-      '#attributes' => ['class' => ['meck-lb-option-list']],
-    ];
-    $style['note'] = $this->spacingNote->build();
+    // 2.0.41 (Mike, Dec. 9, 2026): spacing belongs to the section, so the
+    // block form no longer offers outer and inner space. A block's saved
+    // spacing is carried through unchanged (value elements), so saving the
+    // block keeps it and the page renders as before.
+    $style['spacing_outer'] = ['#type' => 'value', '#value' => $s['spacing_outer']];
+    $style['spacing_inner'] = ['#type' => 'value', '#value' => $s['spacing_inner']];
     unset($style);
     $form['#submit'][] = [self::class, 'submitBlockStyle'];
   }

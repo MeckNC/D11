@@ -83,4 +83,17 @@ final class SectionSettingsTest extends TestCase {
     $this->assertSame('', SectionSettings::style(SectionSettings::normalize('one_column', [])));
   }
 
+  /**
+   * Two columns offer 50-50, 67-33 and 75-25; a saved split stays (2.0.41).
+   */
+  public function testTwoColumnChoices(): void {
+    $this->assertSame(['50/50', '67/33', '75/25'], array_keys(SectionSettings::columnOptions('two_column', '50/50')));
+    $this->assertSame(['50/50', '67/33', '75/25', '33/67'], array_keys(SectionSettings::columnOptions('two_column', '33/67')));
+    $this->assertSame('50/50', SectionSettings::defaults('two_column')['columns']);
+    $this->assertSame('33/67', SectionSettings::normalize('two_column', ['columns' => '33/67'])['columns'], 'A saved split still renders.');
+    $this->assertSame('67fr 33fr', SectionSettings::gridTemplate('67/33'));
+    $this->assertSame('75fr 25fr', SectionSettings::gridTemplate('75/25'));
+    $this->assertSame([], SectionSettings::columnOptions('one_column', ''));
+  }
+
 }

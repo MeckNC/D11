@@ -74,6 +74,42 @@ final class SectionSettings {
   ];
 
   /**
+   * The widths editors pick from, with labels (2.0.41, Mike, Dec. 9, 2026).
+   *
+   * A two-column section offers 50-50, 67-33 and 75-25 (like core's
+   * layout_twocol_section column_widths). Every split in COLUMNS still
+   * renders, so a section saved with 25/75 or 33/67 keeps it; its form
+   * lists the saved split too until another width is chosen.
+   */
+  public const COLUMN_CHOICES = [
+    'two_column' => [
+      '50/50' => '50-50 (equal columns)',
+      '67/33' => '67-33 (wide left, narrow right)',
+      '75/25' => '75-25 (wider left, narrow right)',
+    ],
+  ];
+
+  /**
+   * Width choices for a section's form.
+   *
+   * The offered widths, plus the saved split when it is not one of them (so
+   * saving keeps it).
+   *
+   * @return array<string, string>
+   *   Split => label (untranslated).
+   */
+  public static function columnOptions(string $kind, string $saved): array {
+    if (!isset(self::COLUMNS[$kind])) {
+      return [];
+    }
+    $options = self::COLUMN_CHOICES[$kind] ?? array_combine(self::COLUMNS[$kind], self::COLUMNS[$kind]);
+    if ($saved !== '' && !isset($options[$saved]) && in_array($saved, self::COLUMNS[$kind], TRUE)) {
+      $options[$saved] = str_replace('/', '-', $saved) . ' (current width)';
+    }
+    return $options;
+  }
+
+  /**
    * Gap between columns. Datum: '' / grid-gap-sm / grid-gap / grid-gap-lg.
    */
   public const GAPS = ['none' => 'None', 'sm' => 'Small', 'md' => 'Medium', 'lg' => 'Large'];
