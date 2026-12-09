@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.1 – Dec. 9, 2026
+
+- **News stories: no color band behind the title.** Since 1.6.0 the story's
+  H1 got the title color (Light Orange Darker by default) as a strip inside
+  the news header's light blue band. The title is now plain dark blue text
+  on that band. The Page title color field on Meck News no longer changes
+  the story page; Hide page title works as before.
+
 ## 1.7.0 – Dec. 9, 2026
 
 - **Hidden title under a hero: the breadcrumb moves below the hero.** With
