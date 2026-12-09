@@ -31,6 +31,9 @@ meck_listing_filter.settings:
         param:
           type: string
           label: 'Keyword parameter'
+    popular_match:
+      type: string
+      label: 'Match page views by (type or address)'
     popular:
       type: sequence
       label: 'Popular lists, by listing'
