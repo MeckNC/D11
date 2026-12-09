@@ -18,7 +18,7 @@ use Drupal\responsive_youtube\YouTubeUrl;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Drupal\meck_component_base\Heading;
 use Drupal\meck_component_base\HowtoVideo;
-use Drupal\responsive_youtube\BlockWidth;
+use Drupal\meck_component_base\BlockWidth;
 
 /**
  * A responsive, accessible YouTube video from a link.
@@ -105,7 +105,9 @@ final class YouTubeBlock extends BlockBase implements ContainerFactoryPluginInte
       '#open' => FALSE,
       '#tree' => TRUE,
     ] + DisplayForm::elements($this->configuration['display']);
-    $form['width'] = BlockWidth::element($this->configuration['width'] ?? 'full');
+    // 1.3.0 (Mike, Dec. 9, 2026): the shared width and placement, as on the
+    // Meck Text block.
+    $form += BlockWidth::elements($this->configuration['width'] ?? 'full', $this->configuration['place'] ?? NULL, $this->t('video'));
     return $form;
   }
 
@@ -126,7 +128,8 @@ final class YouTubeBlock extends BlockBase implements ContainerFactoryPluginInte
     $video = VideoData::normalize((array) $form_state->getValue('video'));
     $this->configuration['video'] = $video;
     $this->configuration['display'] = VideoData::normalizeDisplay((array) $form_state->getValue('display'));
-    $this->configuration['width'] = BlockWidth::normalize($form_state->getValue('width'));
+    $this->configuration['width'] = BlockWidth::width($form_state->getValue('width'));
+    $this->configuration['place'] = BlockWidth::place($form_state->getValue('place'));
     $parsed = YouTubeUrl::parse($video['url']);
     if ($parsed && $parsed['id'] !== NULL) {
       // Warm the local poster now so the first visitor does not wait.
@@ -146,7 +149,7 @@ final class YouTubeBlock extends BlockBase implements ContainerFactoryPluginInte
       (array) ($this->configuration['display'] ?? []),
       'block:' . hash('sha256', serialize($this->configuration['video'] ?? [])),
     );
-    return BlockWidth::wrap(static::wrapWithHeading($build, $this->withLabelFallback(static::normalizeHeading($this->configuration))), $this->configuration['width'] ?? 'full');
+    return BlockWidth::wrap(static::wrapWithHeading($build, $this->withLabelFallback(static::normalizeHeading($this->configuration))), $this->configuration['width'] ?? 'full', $this->configuration['place'] ?? NULL);
   }
 
   /**

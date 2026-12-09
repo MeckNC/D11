@@ -69,7 +69,10 @@ block.settings.responsive_google_map:
       type: responsive_google_map.map
     width:
       type: string
-      label: 'Width on larger screens (full, 75, 67 or 50, centered when narrower; text: the width of running text, at the left edge)'
+      label: 'Width in the column (full, 75, 67 or 50; the old text value reads as full)'
+    place:
+      type: string
+      label: 'Place the block (left, center or right)'
     info_position:
       type: string
       label: 'Location text and links: below (default) or above the map'

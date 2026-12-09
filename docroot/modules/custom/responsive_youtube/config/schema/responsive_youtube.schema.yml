@@ -89,7 +89,10 @@ block.settings.responsive_youtube:
       type: responsive_youtube.display
     width:
       type: string
-      label: 'Width on larger screens (full, 75, 67 or 50; centered when narrower)'
+      label: 'Width in the column (full, 75, 67 or 50)'
+    place:
+      type: string
+      label: 'Place the block (left, center or right)'
 
 field.formatter.settings.responsive_youtube:
   type: responsive_youtube.display

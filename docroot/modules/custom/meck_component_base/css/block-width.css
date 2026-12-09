@@ -1,0 +1,33 @@
+/**
+ * @file
+ * Width in the column and placement (BlockWidth, 1.6.9): a narrower block
+ * sits left, in the middle or right of its column. Phones (up to 640px)
+ * always use the full column.
+ */
+.meck-block-width {
+  box-sizing: border-box;
+  width: 100%;
+}
+.meck-block-width--75 {
+  max-width: 75%;
+}
+.meck-block-width--67 {
+  max-width: 66.6667%;
+}
+.meck-block-width--50 {
+  max-width: 50%;
+}
+.meck-block-width--place-left {
+  margin-inline: 0 auto;
+}
+.meck-block-width--place-center {
+  margin-inline: auto;
+}
+.meck-block-width--place-right {
+  margin-inline: auto 0;
+}
+@media (max-width: 640px) {
+  .meck-block-width {
+    max-width: none;
+  }
+}

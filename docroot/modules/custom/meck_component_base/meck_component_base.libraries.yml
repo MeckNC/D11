@@ -77,3 +77,11 @@ dam_library:
   css:
     component:
       css/dam-library.css: {}
+
+# 1.6.9: width in the column and placement for Map, Photo Gallery and
+# YouTube blocks (BlockWidth).
+block_width:
+  version: 1.6.9
+  css:
+    component:
+      css/block-width.css: {}

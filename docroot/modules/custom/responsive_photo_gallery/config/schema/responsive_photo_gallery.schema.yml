@@ -139,6 +139,12 @@ block.settings.responsive_photo_gallery:
   type: block_settings
   label: 'Responsive photo gallery block'
   mapping:
+    width:
+      type: string
+      label: 'Width in the column (full, 75, 67 or 50)'
+    place:
+      type: string
+      label: 'Place the block (left, center or right)'
     media_uuids:
       type: sequence
       label: 'Media items'

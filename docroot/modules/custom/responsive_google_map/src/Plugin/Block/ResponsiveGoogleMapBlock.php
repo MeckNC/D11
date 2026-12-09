@@ -13,7 +13,7 @@ use Drupal\responsive_google_map\MapData;
 use Drupal\responsive_google_map\MapRenderer;
 use Drupal\meck_component_base\Heading;
 use Drupal\meck_component_base\HowtoVideo;
-use Drupal\responsive_google_map\BlockWidth;
+use Drupal\meck_component_base\BlockWidth;
 
 /**
  * An accessible, responsive Google map.
@@ -75,7 +75,9 @@ class ResponsiveGoogleMapBlock extends BlockBase {
       '#default_value' => $map + MapData::defaults(),
       '#require_map' => TRUE,
     ];
-    $form['width'] = BlockWidth::element($this->configuration['width'] ?? 'full');
+    // 1.4.0 (Mike, Dec. 9, 2026): the shared width and placement, as on the
+    // Meck Text block; "Same width as the text" is gone (read as 100%).
+    $form += BlockWidth::elements($this->configuration['width'] ?? 'full', $this->configuration['place'] ?? NULL, $this->t('map'));
     $form['info_position'] = [
       '#type' => 'select',
       '#title' => $this->t('Location text and links'),
@@ -105,7 +107,8 @@ class ResponsiveGoogleMapBlock extends BlockBase {
     }
     $value = $form_state->getValue('map');
     $this->configuration['map'] = MapData::normalize(is_array($value) ? $value : []);
-    $this->configuration['width'] = BlockWidth::normalize($form_state->getValue('width'));
+    $this->configuration['width'] = BlockWidth::width($form_state->getValue('width'));
+    $this->configuration['place'] = BlockWidth::place($form_state->getValue('place'));
     $this->configuration['info_position'] = $form_state->getValue('info_position') === 'above' ? 'above' : 'below';
   }
 
@@ -119,7 +122,7 @@ class ResponsiveGoogleMapBlock extends BlockBase {
       $map['info_above'] = TRUE;
     }
     $build = MapRenderer::build($map, 'block:' . ($this->configuration['label'] ?? ''));
-    return BlockWidth::wrap(static::wrapWithHeading($build, $this->withLabelFallback(static::normalizeHeading($this->configuration))), $this->configuration['width'] ?? 'full');
+    return BlockWidth::wrap(static::wrapWithHeading($build, $this->withLabelFallback(static::normalizeHeading($this->configuration))), $this->configuration['width'] ?? 'full', $this->configuration['place'] ?? NULL);
   }
 
   /**
