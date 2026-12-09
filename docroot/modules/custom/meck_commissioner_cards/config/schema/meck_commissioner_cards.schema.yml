@@ -68,6 +68,12 @@ block.settings.meck_commissioner_cards:
               chair:
                 type: boolean
                 label: 'Chair'
+              photo_alt:
+                type: string
+                label: 'Photo alt text: media, decorative or custom'
+              photo_alt_text:
+                type: label
+                label: 'Photo alt text for this card'
               social:
                 type: sequence
                 label: 'Social media links'

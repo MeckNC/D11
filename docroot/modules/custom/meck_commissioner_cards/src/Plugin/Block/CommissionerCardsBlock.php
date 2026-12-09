@@ -13,6 +13,7 @@ use Drupal\meck_commissioner_cards\CommissionerRenderer;
 use Drupal\meck_commissioner_cards\Party;
 use Drupal\meck_component_base\Element\MediaPicker;
 use Drupal\meck_component_base\Heading;
+use Drupal\meck_component_base\AltText;
 use Drupal\meck_component_base\LinkField;
 use Drupal\staff_directory\StaffDirectoryData;
 
@@ -208,6 +209,15 @@ final class CommissionerCardsBlock extends BlockBase {
         '#default_value' => $card['chair'],
       ];
       $c['photo'] = $this->photoField($bundles, $card['photo']);
+      // 1.7.0 (Mike, Dec. 9, 2026): the alt text the photo gets from the
+      // DAM is shown and can be replaced for this card (the shared Meck
+      // "Alternative text" choice).
+      $media = $card['photo'] !== '' ? AltText::loadMedia($card['photo']) : NULL;
+      $c += AltText::elements('photo_alt', 'photo_alt_text', $card['photo_alt'], $card['photo_alt_text'], AltText::mediaAlt($media), [
+        'picked' => $media !== NULL,
+        'id' => 'meck-cc-' . $i,
+        'help' => $this->t('What a screen reader says for the photo. The first choice shows the alt text from the DAM; choose "Write alt text for this block only" to change it for this card (it starts with the DAM text).'),
+      ]);
       // 1.5.0 (Mike, Dec. 7, 2026): Email and Phone replace "Short text";
       // each shows on its own line as a link.
       $c['email'] = [
@@ -282,7 +292,7 @@ final class CommissionerCardsBlock extends BlockBase {
       return [
         '#type' => 'meck_media_picker',
         '#title' => $this->t('Photo (optional)'),
-        '#description' => $this->t('A head-and-shoulders photo. Its alt text comes from the DAM description, so add a short description there (for example "Mark Jerrell"). @how', ['@how' => MediaPicker::chooseHelp($bundles, TRUE)]),
+        '#description' => $this->t('A head-and-shoulders photo. Its alt text comes from the DAM description; you can see it and change it for this card under Alternative text. @how', ['@how' => MediaPicker::chooseHelp($bundles, TRUE)]),
         '#allowed_bundles' => $bundles,
         '#dam_default' => TRUE,
         '#default_value' => $id,
@@ -335,6 +345,8 @@ final class CommissionerCardsBlock extends BlockBase {
         'link' => $row['link'] ?? '',
         'chair' => !empty($row['chair']),
         'social' => $row['social'] ?? [],
+        'photo_alt' => $row['photo_alt'] ?? 'media',
+        'photo_alt_text' => $row['photo_alt_text'] ?? '',
       ]);
       if (CommissionerData::isEmpty($card)) {
         continue;
@@ -358,6 +370,15 @@ final class CommissionerCardsBlock extends BlockBase {
     foreach ($cards as $i => $card) {
       foreach (CommissionerData::cardErrors($card, $i + 1) as $field => $message) {
         $form_state->setError($form['cards'][$i][$field], $message);
+      }
+      // 1.7.0: the photo needs alt text from the DAM, written here, or
+      // Decorative.
+      if ($card['photo'] !== '') {
+        $media = AltText::loadMedia($card['photo']);
+        $error = AltText::error($card['photo_alt'], $card['photo_alt_text'], AltText::mediaAlt($media), $media !== NULL);
+        if ($error && isset($form['cards'][$i]['photo_alt'])) {
+          $form_state->setError($form['cards'][$i]['photo_alt'], $this->t('Card @n: @error', ['@n' => $i + 1, '@error' => $error]));
+        }
       }
       if ($card['chair'] && ++$chairs > 1) {
         $form_state->setError($form['cards'][$i]['chair'], $this->t('Only one card can be the Chair.'));

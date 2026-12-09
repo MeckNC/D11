@@ -74,7 +74,8 @@ final class CommissionerRenderer {
           // 1.4.1 (Mike, Dec. 7, 2026): the photo's alt text comes from the
           // DAM (the media's description, AltText::mediaAlt); empty only
           // when the DAM has none.
-          'alt' => trim((string) ($image['alt'] ?? '')),
+          // 1.7.0: or the card's own alt text, or none (Decorative).
+          'alt' => \Drupal\meck_component_base\AltText::resolve($card['photo_alt'] ?? 'media', $card['photo_alt_text'] ?? '', trim((string) ($image['media_alt'] ?? $image['alt'] ?? '')), trim((string) ($image['alt'] ?? ''))),
         ];
       }
     }

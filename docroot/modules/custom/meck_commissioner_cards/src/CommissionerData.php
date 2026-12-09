@@ -104,6 +104,10 @@ final class CommissionerData {
       'link' => '',
       'chair' => FALSE,
       'social' => [],
+      // 1.7.0: the photo's alt text (AltText modes: media, decorative,
+      // custom) and the text written for this card.
+      'photo_alt' => 'media',
+      'photo_alt_text' => '',
     ];
   }
 
@@ -160,6 +164,9 @@ final class CommissionerData {
     $out['link'] = trim((string) ($card['link'] ?? ''));
     $out['chair'] = !empty($card['chair']);
     $out['social'] = static::cleanSocial($card['social'] ?? []);
+    $mode = (string) ($card['photo_alt'] ?? 'media');
+    $out['photo_alt'] = in_array($mode, ['media', 'decorative', 'custom'], TRUE) ? $mode : 'media';
+    $out['photo_alt_text'] = mb_substr(trim((string) preg_replace('/\s+/u', ' ', (string) ($card['photo_alt_text'] ?? ''))), 0, 300);
     return $out;
   }
 

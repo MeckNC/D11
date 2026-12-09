@@ -8,6 +8,14 @@
 
 
 
+## 1.7.0 – Dec. 9, 2026
+
+- Photo alt text (Mike, Dec. 9): under each card's photo, the Meck "Alternative text" choice shows
+  the alt text the photo gets from the DAM ("Use the image's own alt text (shows: '…')") and lets
+  an editor write different alt text for this card (it starts with the DAM text) or mark the photo
+  Decorative. A photo with no DAM alt text needs one of the other two choices to save. Saved cards
+  keep using the DAM text.
+
 ## 1.6.0 – Dec. 9, 2026
 
 - Contact me (Mike, Dec. 9): under the district, a "Contact me" section. Phone stays text (a
