@@ -1,0 +1,3 @@
+# FALSE until the first copy is reviewed and signed off: no cron sync, only
+# "drush meck-shared-roles:sync" (with --dry-run first).
+auto: false

@@ -1,0 +1,14 @@
+services:
+  meck_shared_roles.sync:
+    class: Drupal\meck_shared_roles\SharedRoles
+    arguments:
+      - '@meck_shared_terms.sync'
+      - '@meck_keys.store'
+      - '@entity_type.manager'
+      - '@user.permissions'
+      - '@state'
+      - '@http_client'
+      - '@datetime.time'
+      - '@config.factory'
+      - '@logger.factory'
+      - '@database'

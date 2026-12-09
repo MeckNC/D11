@@ -1,0 +1,11 @@
+# County's roles, workflow and workflow emails, for the other county sites.
+# Answers only a request that carries the shared key (Meck keys).
+meck_shared_roles.feed:
+  path: '/meck-shared-roles.json'
+  defaults:
+    _controller: '\Drupal\meck_shared_roles\Controller\FeedController::feed'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
