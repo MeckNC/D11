@@ -155,9 +155,9 @@ class MeckSection extends LayoutDefault implements PluginFormInterface, Containe
       $form['spacing_inner']['#description'] = $this->t('Also sets the side padding: any size lines the content up with the navigation bar; None runs it edge to edge (for heroes and full-bleed images).');
     }
     if (isset(SectionSettings::COLUMNS[$kind])) {
-      // 2.0.41: two columns offer 50-50, 67-33 and 75-25 as radios (core's
+      // 2.0.41: two and three columns offer their widths as radios (core's
       // column_widths); a section saved with another split keeps it.
-      $two = $kind === 'two_column';
+      $two = isset(SectionSettings::COLUMN_CHOICES[$kind]);
       $form['columns'] = [
         '#type' => $two ? 'radios' : 'select',
         '#title' => $two ? $this->t('Column widths') : $this->t('Column widths (percent, left to right)'),

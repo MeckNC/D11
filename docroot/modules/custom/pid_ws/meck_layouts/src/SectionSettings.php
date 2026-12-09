@@ -69,7 +69,7 @@ final class SectionSettings {
    */
   public const COLUMNS = [
     'two_column' => ['50/50', '25/75', '33/67', '67/33', '75/25'],
-    'three_column' => ['33/33/33', '50/25/25', '25/50/25', '25/25/50'],
+    'three_column' => ['33/33/33', '50/25/25', '25/50/25', '25/25/50', '20/60/20'],
     'four_column' => ['25/25/25/25', '50/16.6/16.6/16.6', '16.6/16.6/16.6/50'],
   ];
 
@@ -77,15 +77,21 @@ final class SectionSettings {
    * The widths editors pick from, with labels (2.0.41, Mike, Dec. 9, 2026).
    *
    * A two-column section offers 50-50, 67-33 and 75-25 (like core's
-   * layout_twocol_section column_widths). Every split in COLUMNS still
-   * renders, so a section saved with 25/75 or 33/67 keeps it; its form
-   * lists the saved split too until another width is chosen.
+   * layout_twocol_section column_widths); a three-column section offers
+   * 33-33-33, 25-50-25 and 20-60-20. Every split in COLUMNS still renders,
+   * so a section saved with another split (25/75, 50/25/25...) keeps it;
+   * its form lists the saved split too until another width is chosen.
    */
   public const COLUMN_CHOICES = [
     'two_column' => [
       '50/50' => '50-50 (equal columns)',
       '67/33' => '67-33 (wide left, narrow right)',
       '75/25' => '75-25 (wider left, narrow right)',
+    ],
+    'three_column' => [
+      '33/33/33' => '33-33-33 (equal columns)',
+      '25/50/25' => '25-50-25 (wide middle)',
+      '20/60/20' => '20-60-20 (wider middle)',
     ],
   ];
 

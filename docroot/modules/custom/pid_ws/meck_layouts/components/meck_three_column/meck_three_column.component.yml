@@ -28,7 +28,7 @@ props:
     columns:
       type: string
       title: Column split
-      enum: [33/33/33, 50/25/25, 25/50/25, 25/25/50]
+      enum: [33/33/33, 50/25/25, 25/50/25, 25/25/50, 20/60/20]
       default: 33/33/33
       examples:
         - 33/33/33
