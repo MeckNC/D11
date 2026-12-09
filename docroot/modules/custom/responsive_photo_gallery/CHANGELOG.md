@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0 – Dec. 9, 2026
+
+- Width (Mike, Dec. 9): new "Width in the column" (100%, the default; 75%; 67%; 50%) and "Place the
+  block" (Left, Middle, Right) settings, the same as the Meck Text block (meck_component_base
+  `BlockWidth`). Saved galleries keep filling their column.
+
 ## 1.4.7 – Dec. 3, 2026
 
 - A picked photo's alt text field shows its Widen description (or the media item's alt text) instead of being empty. Left unchanged it is saved empty, so the photo keeps following its source; changed, it is this gallery's own alt text.

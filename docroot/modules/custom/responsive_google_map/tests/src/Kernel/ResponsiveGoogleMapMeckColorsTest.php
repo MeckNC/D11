@@ -50,7 +50,7 @@ class ResponsiveGoogleMapMeckColorsTest extends KernelTestBase {
     // At least the version that added this (exact pins broke on every bump).
     $this->assertTrue(version_compare($info['version'], '1.2.1', '>='), 'Version ' . $info['version'] . ' is at least 1.2.1.');
     $this->assertContains('meck_colors:meck_colors (>=1.0.2)', $info['dependencies']);
-    $this->assertContains('meck_component_base:meck_component_base (>=1.5.0)', $info['dependencies']);
+    $this->assertContains('meck_component_base:meck_component_base (>=1.6.9)', $info['dependencies']);
     foreach (glob($path . '/config/install/*.yml') ?: [] as $file) {
       $name = basename($file, '.yml');
       $config = $this->config($name);

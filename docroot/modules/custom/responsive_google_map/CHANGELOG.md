@@ -1,6 +1,14 @@
 # Changelog
 
 
+## 1.4.0 – Dec. 9, 2026
+
+- Width (Mike, Dec. 9): "Width in the column" (100%, 75%, 67%, 50%) and "Place the block" (Left,
+  Middle, Right), the same settings as the Meck Text block (meck_component_base `BlockWidth`).
+  "Same width as the text" (46rem, 1.3.0) is removed: maps saved with it fill their column. A
+  narrower map saved before stays centered. The module's own `BlockWidth` class and `width`
+  library are removed.
+
 ## 1.3.0 – Dec. 9, 2026
 
 - **Width: "Same width as the text".** A new choice in the block's Width menu: the map is as

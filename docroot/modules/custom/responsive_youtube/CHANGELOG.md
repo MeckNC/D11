@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 – Dec. 9, 2026
+
+- Width (Mike, Dec. 9): "Width in the column" (100%, 75%, 67%, 50%) and "Place the block" (Left,
+  Middle, Right), the same settings as the Meck Text block (meck_component_base `BlockWidth`). A
+  narrower video saved before stays centered. The module's own `BlockWidth` class and `width`
+  library are removed.
+
 ## 1.2.1 – Nov. 15, 2026
 
 Muted gray (Mike approved; brief drewb-muted-gray-29-modules, Jarvis 9:17 PM ET).

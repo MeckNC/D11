@@ -22,6 +22,7 @@ use Drupal\responsive_photo_gallery\DamBrowserPicker;
 use Drupal\responsive_photo_gallery\GalleryBuilder;
 use Drupal\responsive_photo_gallery\SharedPickerList;
 use Drupal\meck_component_base\Element\MediaPicker;
+use Drupal\meck_component_base\BlockWidth;
 use Drupal\meck_component_base\HeadingSettingsTrait;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Drupal\meck_component_base\Heading;
@@ -348,6 +349,9 @@ class ResponsivePhotoGalleryBlock extends BlockBase implements ContainerFactoryP
     ];
     $form['gallery'] += $this->galleryBuilder->settingsForm($settings, '[gallery]');
     $form['gallery'] += $this->galleryBuilder->mediaSettingsForm($settings, $bundles);
+    // 1.5.0 (Mike, Dec. 9, 2026): the shared width and placement, as on the
+    // Meck Text block.
+    $form += BlockWidth::elements($this->configuration['width'] ?? 'full', $this->configuration['place'] ?? NULL, $this->t('gallery'));
     return $form;
   }
 
@@ -825,6 +829,14 @@ class ResponsivePhotoGalleryBlock extends BlockBase implements ContainerFactoryP
    * {@inheritdoc}
    */
   public function blockSubmit($form, FormStateInterface $form_state): void {
+    // 1.5.0: width and placement, stored once either is set (a gallery
+    // saved without them keeps its configuration as it was).
+    $width = BlockWidth::width($form_state->getValue('width'));
+    $place = BlockWidth::place($form_state->getValue('place'));
+    if ($width !== 'full' || $place !== 'left' || isset($this->configuration['width'])) {
+      $this->configuration['width'] = $width;
+      $this->configuration['place'] = $place;
+    }
     $ids = $form_state->get('responsive_photo_gallery_media_ids');
     if (!is_array($ids)) {
       $ids = $this->submittedMediaIds($form, $form_state);
@@ -954,7 +966,7 @@ class ResponsivePhotoGalleryBlock extends BlockBase implements ContainerFactoryP
     $route = (string) \Drupal::routeMatch()->getRouteName();
     $account = \Drupal::currentUser();
     $editor_notes = str_starts_with($route, 'layout_builder.') || $account->hasPermission('configure any layout') || $account->hasPermission('administer blocks');
-    return static::wrapWithHeading($this->galleryBuilder->build($items, $settings, $label, $id, $cacheability, $editor_notes), $heading);
+    return BlockWidth::wrap(static::wrapWithHeading($this->galleryBuilder->build($items, $settings, $label, $id, $cacheability, $editor_notes), $heading), $this->configuration['width'] ?? 'full', $this->configuration['place'] ?? NULL);
   }
 
   /**

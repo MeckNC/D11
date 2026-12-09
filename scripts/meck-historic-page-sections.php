@@ -19,12 +19,11 @@
  *   text's format would strip the heading's class, a copy of the "Property
  *   Quick Links" heading block with the words changed goes above the text
  *   instead;
- * - sets every Responsive Google Map on the page to "Same width as the
- *   text" and "Location text and links: Above the map"
- *   (responsive_google_map 1.3.0), and gives its heading the look of the
+ * - sets every Responsive Google Map on the page to fill its column
+ *   ("Width in the column: 100%", responsive_google_map 1.4.0; Mike, Dec. 9,
+ *   2026: maps and text are no longer held to 46rem) and "Location text
+ *   and links: Above the map", and gives its heading the look of the
  *   other two section headings (H2 shown as heading 5);
- * - keeps a map in an Embed code or Meck Text block (Trolley Walk's My
- *   Maps map) within the width of the text.
  * - gives "Property History" the same space above it as the map heading has
  *   (Natascha, Dec. 9): the section above the long text gets Small outer
  *   spacing, the long text's section none, the map's section Medium. Only
@@ -46,10 +45,9 @@ $heading_text = 'Property History';
 // Renamed "Property Overview" by meck-historic-overview-heading.php; both
 // names are recognized.
 $links_text = 'Property Quick Links';
-$measure = 'max-width: 46rem;';
 
-if (!array_key_exists('text', \Drupal\responsive_google_map\BlockWidth::options())) {
-  echo "Responsive Google Map 1.3.0 is not on this site (no \"Same width as the text\"). Nothing done.\n";
+if (!class_exists('Drupal\\meck_component_base\\BlockWidth')) {
+  echo "The shared block width (meck_component_base 1.6.9) is not on this site. Nothing done.\n";
   return;
 }
 $uuid = \Drupal::service('uuid');
@@ -86,7 +84,7 @@ foreach (array_chunk($ids, 50) as $chunk) {
         $conf = $component->get('configuration');
         if ($component->getPluginId() === 'responsive_google_map') {
           $has_map = TRUE;
-          $new = ['width' => 'text', 'info_position' => 'above', 'heading_display' => '5'];
+          $new = ['width' => 'full', 'place' => 'left', 'info_position' => 'above', 'heading_display' => '5'];
           // A heading an editor hid or restyled keeps its look.
           if (!in_array((string) ($conf['heading_display'] ?? ''), ['', '5'], TRUE)) {
             unset($new['heading_display']);
@@ -94,26 +92,17 @@ foreach (array_chunk($ids, 50) as $chunk) {
           if (array_intersect_key($conf, $new) != $new) {
             $component->setConfiguration($new + $conf);
             $tally['maps']++;
-            $done['map'] = 'map as wide as the text, address above it';
+            $done['map'] = 'map fills its column, address above it';
           }
           continue;
         }
         // A map pasted as an iframe (Embed code, or Meck Text where Embed
-        // code is not installed): its 100%-wide box stops at the text width.
+        // code is not installed) counts as the page's map; it is no longer
+        // held to the text width (Mike, Dec. 9, 2026).
         $key = $component->getPluginId() === 'meck_embed_code' ? ['code'] : ($component->getPluginId() === 'meck_text' ? ['data', 'text', 'value'] : NULL);
         $html = $key ? (string) \Drupal\Component\Utility\NestedArray::getValue($conf, $key) : '';
         if ($html !== '' && preg_match('~<iframe\b[^>]*google\.[a-z.]+/maps~i', $html)) {
           $has_map = TRUE;
-          $box = '<div style="position: relative; width: 100%; padding-bottom: 56.25%;">';
-          if (str_contains($html, $box) && !str_contains($html, $measure)) {
-            // The box is 16:9 by its padding, which is a share of its
-            // parent's width, so the limit goes on a wrapper around it.
-            $html = preg_replace('~' . preg_quote($box, '~') . '(.*?</iframe>\s*)</div>~is', '<div style="' . $measure . '">' . $box . '$1</div></div>', $html, 1);
-            \Drupal\Component\Utility\NestedArray::setValue($conf, $key, $html);
-            $component->setConfiguration($conf);
-            $tally['embeds']++;
-            $done['embed'] = 'embedded map as wide as the text';
-          }
         }
       }
     }

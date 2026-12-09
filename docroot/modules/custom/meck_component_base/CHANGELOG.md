@@ -3,6 +3,13 @@
 
 
 
+## 1.6.9 – Dec. 9, 2026
+
+- Shared block width (Mike, Dec. 9): `BlockWidth` gives a block the Meck Text block's "Width in
+  the column" (100%, 75%, 67%, 50%) and "Place the block" (Left, Middle, Right), with the
+  `block_width` library. On phones a block always fills its column. Used by the Google Map,
+  Photo Gallery and YouTube video blocks.
+
 ## 1.6.8 – Dec. 7, 2026
 
 - ApDate (#586): timeSpan() ("6 to 8 p.m.", "11:30 a.m. to 1 p.m.", "noon to 1:30 p.m."),
