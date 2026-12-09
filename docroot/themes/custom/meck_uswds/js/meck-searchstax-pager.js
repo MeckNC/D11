@@ -204,19 +204,26 @@
       // 1.0.127: the UI ignores a press while it is still finishing the last
       // page, so press again if nothing changed, and let it settle after.
       for (let tries = 0; tries < 3 && !moved; tries++) {
+        // 1.0.129: a slow answer can land after the wait; if the page has
+        // already moved, do not press again (that overshot: 5 to 3 gave 1).
+        const now = state(container);
+        if (tries > 0 && now && now.page !== current.page) {
+          moved = true;
+          break;
+        }
         const button = container.querySelector(selector);
         if (!button || button.classList.contains('disabled')) {
           return;
         }
         button.click();
         // eslint-disable-next-line no-await-in-loop
-        moved = await changed(before, 2500);
+        moved = await changed(before, 4000);
       }
       if (!moved) {
         return;
       }
       // eslint-disable-next-line no-await-in-loop
-      await new Promise((resolve) => { window.setTimeout(resolve, 250); });
+      await new Promise((resolve) => { window.setTimeout(resolve, 400); });
     }
   }
 

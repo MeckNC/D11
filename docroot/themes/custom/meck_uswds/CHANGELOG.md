@@ -4,6 +4,13 @@
 
 
 
+## 1.0.129 – Dec. 8, 2026
+
+- Search page pager: a repeated press could overshoot when SearchStax answered slowly (Stage
+  test: page 5 to page 3 landed on page 1). Before pressing again the pager checks whether the
+  page already moved; each wait is 4 s and the pause after a move 400 ms. Tested on Stage:
+  1 → 3 → 5 → 4 → 2, First and Last.
+
 ## 1.0.128 – Dec. 8, 2026
 
 - Header search panel (Mike, Dec. 8): the box looks like the search page's, as the mega menu's
