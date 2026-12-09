@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.0 – Dec. 9, 2026
+
+- **Band color and text color for the photo beside the text.** The Hero
+  block form has two optional Meck color pickers, used when Photo placement
+  is **Beside the text**: **Band color** (a palette color, with shades, in
+  place of the gradient's solid color) and **Text color** (a palette color
+  for the heading and text, in place of white). The form refuses a pair
+  under 4.5:1, and a pair that later drops under it falls back to the
+  gradient color and white. Saved as the palette refs `band_color` and
+  `text_color`; empty keeps the look from 1.3.1. Rendered by meck_uswds
+  1.0.131 (`--meck-hero-band`, `--meck-hero-text`).
+
 ## 1.3.1 – Dec. 9, 2026
 
 - **The hero keeps its color on every screen size.** With the meck_uswds

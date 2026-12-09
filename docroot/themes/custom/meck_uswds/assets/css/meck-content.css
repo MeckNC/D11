@@ -215,7 +215,7 @@
   position: relative;
   overflow: hidden;
   background: var(--meck-hero-band, var(--meck-theme-primary-vivid, #2058ca));
-  color: #fff;
+  color: var(--meck-hero-text, #fff);
   font-family: var(--meck-theme-roboto, Roboto, Helvetica Neue, Arial, sans-serif);
 }
 
@@ -242,7 +242,7 @@
 
 .meck-hero__title {
   margin: 0 0 0.85rem;
-  color: #fff;
+  color: var(--meck-hero-text, #fff);
   font-family: var(--meck-theme-roboto, Roboto, Helvetica Neue, Arial, sans-serif);
   font-size: 2rem;
   font-weight: 700;
@@ -252,7 +252,7 @@
 
 .meck-hero__text {
   margin: 0 0 1.5rem;
-  color: #fff;
+  color: var(--meck-hero-text, #fff);
   font-size: 1rem;
   line-height: 1.45;
 }

@@ -49,3 +49,9 @@ block.settings.meck_hero:
     photo_layout:
       type: string
       label: 'Photo placement on wide screens: background or beside'
+    band_color:
+      type: string
+      label: 'Band color beside the photo: a Meck palette ref, or empty for the gradient color'
+    text_color:
+      type: string
+      label: 'Text color beside the photo: a Meck palette ref, or empty for white'

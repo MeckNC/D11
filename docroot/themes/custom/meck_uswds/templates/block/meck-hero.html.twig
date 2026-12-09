@@ -29,6 +29,8 @@
  * - band: the hero's solid color, a var(--meck-gradient-…-solid) value: the
  *   band for "beside" and, from 1.0.130, the band behind the text on phones
  *   and tablets for both placements.
+ * - text_color: the heading and text color on the band for "beside", a
+ *   var(--meck-…) palette value (meck_hero 1.4.0); empty keeps white.
  */
 #}
 {% set hero_text %}
@@ -55,4 +57,5 @@
   gradient: gradient|default(''),
   layout: layout|default('background'),
   band: band|default(''),
+  text_color: text_color|default(''),
 } only %}

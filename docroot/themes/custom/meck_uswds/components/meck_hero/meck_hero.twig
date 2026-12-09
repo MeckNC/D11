@@ -4,7 +4,8 @@
 {% set hero_image = modifier == 'node' ? rendered_image|default(null)|render : rendered_image %}
 {% set beside = layout == 'beside' and (hero_image or image.src) %}
 {% set safe_band = band and band matches '/^var[(]--meck-[a-z0-9-]+[)]$/D' %}
-<section class="meck-hero{{ (hero_image or image.src) ? ' meck-hero--has-image' }}{{ beside ? ' meck-hero--beside' }}{{ modifier ? ' meck-hero--' ~ modifier }}"{% if gradient or safe_band %} style="{% if gradient %}--meck-hero-gradient: {{ gradient }};{% endif %}{% if safe_band %}{{ gradient ? ' ' }}--meck-hero-band: {{ band }};{% endif %}"{% endif %} aria-labelledby="{{ heading_id }}">
+{% set safe_text = beside and text_color and text_color matches '/^var[(]--meck-[a-z0-9-]+[)]$/D' %}
+<section class="meck-hero{{ (hero_image or image.src) ? ' meck-hero--has-image' }}{{ beside ? ' meck-hero--beside' }}{{ modifier ? ' meck-hero--' ~ modifier }}"{% if gradient or safe_band or safe_text %} style="{% if gradient %}--meck-hero-gradient: {{ gradient }};{% endif %}{% if safe_band %}{{ gradient ? ' ' }}--meck-hero-band: {{ band }};{% endif %}{% if safe_text %}{{ (gradient or safe_band) ? ' ' }}--meck-hero-text: {{ text_color }};{% endif %}"{% endif %} aria-labelledby="{{ heading_id }}">
   {% if hero_image or image.src %}
     <div class="meck-hero__media">
       {%- if hero_image -%}
