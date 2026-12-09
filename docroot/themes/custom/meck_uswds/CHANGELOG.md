@@ -4,6 +4,19 @@
 
 
 
+## 1.0.134 – Dec. 9, 2026
+
+- One page column: everything lines up with the navigation bar, left and right, as on the
+  county home page. The hero text and photo, the breadcrumb under a hero, pages without Meck
+  sections (the news listing), the news and listing bands, the search page, the feedback block,
+  the menu panels and the footer sat in a narrower centered column (1200px, the footer 1180px)
+  and now use the navigation's column (`--meck-page-inset`: its gutter, within 90rem on wide
+  screens).
+- Phones and tablets: blocks in a Contained section, and on pages without Meck sections, sat
+  2rem from the screen edge while the logo, title band and footer sat 1rem from it. They now
+  share the 1rem gutter.
+- Libraries: global 1.0.64, header 1.0.52, banner 1.0.12, footer 1.0.12.
+
 ## 1.0.133 – Dec. 9, 2026
 
 - Hero (Meck Hero block): a hero that opens the page now touches the navigation bar. When the

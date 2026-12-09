@@ -1,9 +1,9 @@
 .meck-wrap {
   box-sizing: border-box;
   width: 100%;
-  max-width: 1200px;
+  max-width: var(--meck-navbar-max-width, 90rem);
   margin: 0 auto;
-  padding: 0 1.5rem;
+  padding: 0 var(--meck-navbar-gutter, 1.5rem);
 }
 @media (width < 1024px) {
   .meck-wrap {
