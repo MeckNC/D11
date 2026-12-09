@@ -1,6 +1,7 @@
 // .meck-hero: the content hero from the approved child mockup
 // (child.css "Department page hero"). Desktop 1024px+: photo behind a
-// navy-to-blue gradient; phone: photo above a solid bright blue band.
+// navy-to-blue gradient; phone: photo above a solid bright blue band
+// (1.0.130: or the hero's own band color, the same on every screen).
 // 1.0.9: used by the event and park headers only; the node hero modifier
 // (.meck-hero--node) was removed with the Page/Global/Service/Facility hero.
 @use "../chrome/tokens" as *;
@@ -11,7 +12,10 @@
   @include full-bleed;
   position: relative;
   overflow: hidden;
-  background: $blue;
+  // 1.0.130: a hero with its own color (--meck-hero-band, the Meck Hero
+  // block's gradient solid) keeps it on phones and tablets; others keep
+  // the bright blue band.
+  background: var(--meck-hero-band, #{$blue});
   color: $white;
   font-family: $font;
 }
@@ -96,7 +100,7 @@
 
 @include desktop {
   .meck-hero {
-    background: $navy;
+    background: var(--meck-hero-band, #{$navy});
   }
 
   .meck-hero--has-image {

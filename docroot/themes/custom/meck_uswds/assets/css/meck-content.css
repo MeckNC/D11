@@ -214,7 +214,7 @@
   margin-inline: calc(50% - 50vw);
   position: relative;
   overflow: hidden;
-  background: var(--meck-theme-primary-vivid, #2058ca);
+  background: var(--meck-hero-band, var(--meck-theme-primary-vivid, #2058ca));
   color: #fff;
   font-family: var(--meck-theme-roboto, Roboto, Helvetica Neue, Arial, sans-serif);
 }
@@ -293,7 +293,7 @@
 
 @media (min-width: 1024px) {
   .meck-hero {
-    background: var(--meck-theme-primary, #172c58);
+    background: var(--meck-hero-band, var(--meck-theme-primary, #172c58));
   }
   .meck-hero--has-image {
     min-height: 28.5rem;
