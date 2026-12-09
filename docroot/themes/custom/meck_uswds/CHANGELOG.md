@@ -4,6 +4,13 @@
 
 
 
+## 1.0.140 – Dec. 9, 2026
+
+- Tables in news and advisory story bodies (#883–#886) get the same treatment as tables in Text
+  blocks: a table with no caption is named by the heading before it or its column headers, a table
+  with one header row stacks into cards on phones, and any other table scrolls inside its own box,
+  so the page no longer scrolls sideways at 375px.
+
 ## 1.0.139 – Dec. 9, 2026
 
 - Department menu (Natascha, Dec. 9): the link back to the site's homepage, first in the menu, is the

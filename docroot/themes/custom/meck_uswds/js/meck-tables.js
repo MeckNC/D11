@@ -11,6 +11,8 @@
  *   by the heading just before it, or else by its column headers.
  * - 1.0.98 (#525): a table that can't stack scrolls inside its own box
  *   (a focusable, named region) instead of making the page scroll sideways.
+ * - 1.0.140 (#883–#886): the same for tables in news and advisory story
+ *   bodies (meck_news_page), not only Text blocks.
  */
 (function (Drupal, once) {
   'use strict';
@@ -153,7 +155,7 @@
 
   Drupal.behaviors.meckStackTables = {
     attach(context) {
-      once('meck-stack-table', 'main .meck-text table', context).forEach((table) => {
+      once('meck-stack-table', 'main .meck-text table, main .meck-news-story__body table', context).forEach((table) => {
         promoteHeader(table);
         const name = nameTable(table);
         if (!stack(table)) {

@@ -1,6 +1,6 @@
 uuid: c9ad7e85-d1f7-4b3e-95ed-1a944d5b9f83
 langcode: en
-status: true
+status: false
 dependencies:
   config:
     - core.entity_view_mode.node.rss

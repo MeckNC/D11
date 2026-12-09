@@ -1,0 +1,5 @@
+# 1.1.0 (#879): the Recite Me launcher's role and name, on every theme.
+a11y:
+  version: 1.1.0
+  js:
+    js/meck-reciteme-a11y.js: {}

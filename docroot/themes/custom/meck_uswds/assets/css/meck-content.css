@@ -1863,7 +1863,9 @@ svg.ext.ext path {
   outline-offset: 0.125rem;
 }
 .meck-text table td,
-.meck-text table th {
+.meck-text table th,
+.meck-news-story__body table td,
+.meck-news-story__body table th {
   overflow-wrap: anywhere;
 }
 
