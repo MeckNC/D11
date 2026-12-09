@@ -314,7 +314,7 @@ class CommissionerCardsKernelTest extends KernelTestBase {
     $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
     // 1.6.0: email is a round icon named for the commissioner.
     $this->assertStringContainsString('href="mailto:Vice.Chair@MecklenburgCountyNC.gov" aria-label="Email Sample Vice Chair"', $html);
-    $this->assertStringContainsString('<p class="meck-cc__contact-title">Contact me</p>', $html);
+    $this->assertStringNotContainsString('Contact me', $html);
     $this->assertStringContainsString('href="tel:9803142000">980-314-2000<span class="visually-hidden">, phone for Sample Vice Chair</span></a>', $html);
     $this->assertSame(1, substr_count($html, 'meck-cc__contact"'));
     $this->assertStringNotContainsString('meck-cc__text', $html);
@@ -368,7 +368,7 @@ class CommissionerCardsKernelTest extends KernelTestBase {
     $data['cards'][0]['social'] = [['network' => 'facebook', 'url' => 'https://www.facebook.com/sample']];
     $build = $this->container->get('plugin.manager.block')->createInstance('meck_commissioner_cards', ['data' => CommissionerData::normalize($data)])->build();
     $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
-    $this->assertStringContainsString('href="https://www.facebook.com/sample" aria-label="' . $data['cards'][0]['name'] . ' on Facebook"', $html);
+    $this->assertStringContainsString('href="https://www.facebook.com/sample" aria-label="' . $data['cards'][0]['name'] . ' on Facebook (link is external)"', $html);
     $this->assertDoesNotMatchRegularExpression('/meck-cc__icon--facebook"[^>]*target=/', $html);
   }
 

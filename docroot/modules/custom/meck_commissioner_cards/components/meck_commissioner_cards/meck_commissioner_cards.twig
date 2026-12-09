@@ -30,14 +30,14 @@
 {# 1.5.0 (Mike, Dec. 7, 2026): Email and Phone, each on its own line with a
    visible label; the link text is the address or number, and screen
    readers also hear whose it is. Nothing prints when both are empty. #}
-{# 1.6.0 (Mike, Dec. 9, 2026): a Contact me section. Phone stays text (a
+{# 1.6.0 (Mike, Dec. 9, 2026): a contact section (1.7.1: no "Contact me"
+   title). Phone stays text (a
    tel: link); email and up to four social links are round icons in the
    party color, each named for screen readers ("Email Mark Jerrell",
    "Mark Jerrell on Facebook"). Nothing prints when all are empty. #}
 {% macro contact(card) %}
   {% if card.phone or card.icons %}
     <div class="meck-cc__contact">
-      <p class="meck-cc__contact-title">{{ 'Contact me'|t }}</p>
       {% if card.phone %}
         <p class="meck-cc__contact-item"><span class="meck-cc__contact-label">{{ 'Phone'|t }}:</span> {% if card.tel %}<a class="meck-cc__contact-link" href="tel:{{ card.tel }}">{{ card.phone }}<span class="visually-hidden">, {{ 'phone for @name'|t({'@name': card.name}) }}</span></a>{% else %}{{ card.phone }}{% endif %}</p>
       {% endif %}
