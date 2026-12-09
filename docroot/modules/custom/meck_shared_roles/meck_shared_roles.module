@@ -1,0 +1,57 @@
+<?php
+
+/**
+ * @file
+ * Meck Shared Roles: County's roles, workflow and workflow emails everywhere.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Form\FormStateInterface;
+
+/**
+ * Implements hook_meck_keys_info().
+ */
+function meck_shared_roles_meck_keys_info(): array {
+  return [
+    'meck_shared_roles.feed_key' => [
+      'title' => t('Shared roles key'),
+      'description' => t('Lets the county sites read County\'s roles, workflow and workflow emails. County makes it the first time a site asks; there is no need to enter one.'),
+      'secret' => TRUE,
+    ],
+  ];
+}
+
+/**
+ * Implements hook_cron().
+ */
+function meck_shared_roles_cron(): void {
+  \Drupal::service('meck_shared_roles.sync')->refreshIfStale();
+}
+
+/**
+ * Implements hook_form_alter().
+ *
+ * When this site follows County on cron, its roles, permissions, Editorial
+ * workflow and workflow emails are read-only: they are edited on County.
+ */
+function meck_shared_roles_form_alter(array &$form, FormStateInterface $form_state, string $form_id): void {
+  $managed = [
+    'user_admin_permissions', 'user_admin_roles_form', 'user_role_form', 'user_role_delete_form',
+    'workflow_edit_form', 'workflow_state_edit_form', 'workflow_state_add_form', 'workflow_state_delete_form',
+    'workflow_transition_edit_form', 'workflow_transition_add_form', 'workflow_transition_delete_form',
+  ];
+  $is_template = str_starts_with($form_id, 'workbench_email_template_');
+  $is_role_perms = str_starts_with($form_id, 'user_admin_permissions');
+  if (!in_array($form_id, $managed, TRUE) && !$is_template && !$is_role_perms) {
+    return;
+  }
+  $roles = \Drupal::service('meck_shared_roles.sync');
+  if (!$roles->isManaged()) {
+    return;
+  }
+  \Drupal::messenger()->addWarning(t('Roles, permissions, the Editorial workflow and workflow emails are managed on County and copied here. Make changes on County.'));
+  if (isset($form['actions'])) {
+    $form['actions']['#access'] = FALSE;
+  }
+}

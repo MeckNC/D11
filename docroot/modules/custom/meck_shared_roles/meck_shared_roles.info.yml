@@ -1,0 +1,12 @@
+name: 'Meck Shared Roles'
+type: module
+description: 'User roles and their permissions, the Editorial workflow (states and transitions) and the workflow emails are managed on County and copied to every site. Other sites read County''s key-protected feed; their copies are read-only.'
+package: 'Mecklenburg Components'
+core_version_requirement: ^10.3 || ^11
+version: '1.0.0'
+dependencies:
+  - drupal:user
+  - drupal:workflows
+  - drupal:content_moderation
+  - meck_keys:meck_keys
+  - meck_shared_terms:meck_shared_terms
