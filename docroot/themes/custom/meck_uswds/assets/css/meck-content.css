@@ -922,6 +922,8 @@
   align-items: center;
   color: var(--meck-theme-primary-vivid, #2058ca);
   font-weight: 600;
+  text-decoration-line: underline;
+  text-underline-offset: 0.15em;
 }
 .meck-more-link:hover {
   color: var(--meck-theme-primary, #172c58);
@@ -1664,11 +1666,22 @@ svg.ext.ext path {
   }
 }
 
-/* 1.0.88 (#399): embedded players pasted into page text without a size
-   fill their column at 16:9 instead of the browser's 300 by 150. */
-.meck-main :is(p, figure) > iframe:not([width]):not([height]):not([style*="height"]) {
+/* 1.0.141: content iframes with no size fill their column at 16:9. An
+   iframe that sets width and height keeps that size, including
+   width="100%" with its own height. 300 by 150 is the browser default,
+   not a size. Hidden iframes (hidden, aria-hidden or an inline display)
+   are left alone. In a full-bleed section, only an Embed code block that
+   holds a player gets the page column; hand-built banners stay full
+   width. */
+.meck-main .meck-section--inner-remove .block-meck-embed-code:has(iframe) {
+  box-sizing: border-box;
+  padding-inline: var(--meck-page-inset, 1.5rem);
+}
+.meck-main iframe:not([width], [height], [style*="width"], [style*="height"], [hidden], [aria-hidden="true"], [style*="display"]),
+.meck-main iframe[width="300"][height="150"]:not([hidden], [aria-hidden="true"], [style*="display"]) {
   display: block;
   width: 100%;
+  max-width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
   border: 0;
@@ -2455,4 +2468,114 @@ a.meck-pager__link:focus-visible {
 .searchstax-feedback-container {
   margin-block: 1.33em;
   font-size: 1rem;
+}
+
+/* Body links outside a text block use the theme link color. Underline
+   is the non-color cue. Bright blue is 6.3:1 on white. */
+.meck-main :is(.meck-news-story__body, .meck-news-story__breadcrumb, .meck-prose, .rtb__value) a:not(.meck-button, .usa-button) {
+  color: var(--meck-county-2027-bright-blue, #2058ca);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+.meck-main :is(.meck-news-story__body, .meck-news-story__breadcrumb, .meck-prose, .rtb__value) a:visited:not(.meck-button, .usa-button) {
+  color: var(--meck-county-2027-purple, #3b1d6c);
+}
+.meck-main :is(.meck-news-story__body, .meck-news-story__breadcrumb, .meck-prose, .rtb__value) a:hover:not(.meck-button, .usa-button),
+.meck-main :is(.meck-news-story__body, .meck-news-story__breadcrumb, .meck-prose, .rtb__value) a:active:not(.meck-button, .usa-button) {
+  color: var(--meck-county-2027-navy, #001e62);
+  text-decoration-thickness: 3px;
+}
+.meck-main :is(.meck-news-story__body, .meck-news-story__breadcrumb, .meck-prose, .rtb__value) a:focus-visible:not(.meck-button, .usa-button) {
+  outline: 3px solid var(--meck-county-2027-navy, #001e62);
+  outline-offset: 2px;
+}
+
+/* Subscribe (Mautic) form: left aligned, site form fields, Meck button. */
+.meck-main:has(script[src*="go.mecknc.gov/form"], .mauticform_wrapper) .meck-node-title.meck-title-band + .content-attributes > .meck-section:first-child {
+  padding-block-start: 1.5rem;
+}
+.meck-main .mauticform_wrapper {
+  max-width: var(--meck-measure, 46rem);
+  margin: 1.5rem 0 2rem;
+  text-align: start;
+}
+.meck-main .mauticform-innerform,
+.meck-main .mauticform-row,
+.meck-main .mauticform-label,
+.meck-main .mauticform-checkboxgrp-label {
+  text-align: start;
+}
+.meck-main .mauticform-label {
+  margin-bottom: 0.25rem;
+  font-weight: 700;
+}
+.meck-main .mauticform-helpmessage[hidden] {
+  display: none !important;
+}
+.meck-main :is(.mauticform-input, .mauticform-selectbox, .mauticform-textarea) {
+  width: 100%;
+  min-height: 2.5rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--meck-county-2027-county-dark-blue, #213f7d);
+  border-radius: 0;
+  background: #fff;
+  color: #1b1b1b;
+  font: inherit;
+  box-shadow: none;
+}
+.meck-main :is(.mauticform-input, .mauticform-selectbox, .mauticform-textarea):focus-visible {
+  outline: 3px solid var(--meck-county-2027-bright-blue, #2058ca);
+  outline-offset: 2px;
+}
+.meck-main .mauticform-checkboxgrp-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0.35rem 0;
+}
+.meck-main .mauticform-checkboxgrp-checkbox {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.15rem 0 0;
+  flex: none;
+  accent-color: var(--meck-county-2027-bright-blue, #2058ca);
+}
+.meck-main .mauticform-checkboxgrp-checkbox:focus-visible {
+  outline: 3px solid var(--meck-county-2027-bright-blue, #2058ca);
+  outline-offset: 2px;
+}
+.meck-main .mauticform-checkboxgrp-label {
+  font-weight: 400;
+}
+.meck-main .mauticform-button-wrapper button.mauticform-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: min(100%, var(--meck-button-width, 183px));
+  min-height: var(--meck-button-height, 50px);
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--meck-button-blue-bg, var(--meck-theme-primary, #172c58));
+  border-radius: var(--meck-button-radius, 10px);
+  background-color: var(--meck-button-blue-bg, var(--meck-theme-primary, #172c58));
+  color: var(--meck-county-2027-white, #fff);
+  font-family: var(--meck-theme-roboto, Roboto, "Helvetica Neue", Arial, sans-serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+  cursor: pointer;
+}
+.meck-main .mauticform-button-wrapper button.mauticform-button:hover {
+  border-color: var(--meck-button-blue-bg-hover, var(--meck-theme-primary-dark, #0f1b33));
+  background-color: var(--meck-button-blue-bg-hover, var(--meck-theme-primary-dark, #0f1b33));
+  color: var(--meck-county-2027-white, #fff);
+}
+.meck-main .mauticform-button-wrapper button.mauticform-button:focus-visible {
+  outline: 2px solid var(--meck-county-2027-navy, #001e62);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--meck-county-2027-white, #fff);
 }

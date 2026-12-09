@@ -10,9 +10,10 @@
 
 .meck-news-header__inner {
   box-sizing: border-box;
-  max-width: 1200px;
-  margin-inline: auto;
-  padding: 2.5rem 1.5rem 2rem;
+  max-width: none;
+  margin-inline: 0;
+  padding-block: 2.5rem 2rem;
+  padding-inline: var(--meck-page-inset, 1.5rem);
 }
 
 .meck-news-header__title {
@@ -50,9 +51,10 @@
 
 .meck-news-story {
   box-sizing: border-box;
-  max-width: 1200px;
-  margin-inline: auto;
-  padding: 1.25rem 1.5rem 3rem;
+  max-width: none;
+  margin-inline: 0;
+  padding-block: 1.25rem 3rem;
+  padding-inline: var(--meck-page-inset, 1.5rem);
 }
 
 .meck-news-story__breadcrumb ol {
@@ -71,8 +73,21 @@
   color: #5c5c5c;
 }
 
-.meck-news-story__breadcrumb a {
-  color: var(--meck-county-2027-county-blue, #3365AE);
+.meck-news-story__breadcrumb a:any-link {
+  color: var(--meck-county-2027-bright-blue, #2058ca);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+.meck-news-story__breadcrumb a:visited {
+  color: var(--meck-county-2027-purple, #3b1d6c);
+}
+.meck-news-story__breadcrumb a:hover {
+  color: var(--meck-county-2027-navy, #001e62);
+}
+.meck-news-story__breadcrumb a:focus-visible {
+  outline: 3px solid var(--meck-county-2027-navy, #001e62);
+  outline-offset: 2px;
 }
 
 .meck-news-story__columns {

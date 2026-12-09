@@ -158,11 +158,13 @@ class ListingFilterBlockTest extends KernelTestBase {
     $this->assertStringContainsString('<span class="visually-hidden">Grid view</span>', $html);
     $this->assertStringContainsString('aria-live="polite" data-mlf-live', $html);
     // The photo is decorative (the title names the place), sized for 1-4
-    // columns; places without one get a same-size placeholder.
+    // columns. Cards without a photo use the no-image variant: no empty
+    // image box.
     $this->assertStringContainsString('w=400 400w', $html);
     $this->assertStringContainsString('w=1200 1200w', $html);
     $this->assertMatchesRegularExpression('#<img src="https://mecknc\.widen\.net/[^"]+"[^>]* alt="" loading="lazy"#', $html);
-    $this->assertStringContainsString('mlf-card__image mlf-card__image--none" aria-hidden="true"', $html);
+    $this->assertStringContainsString('mlf-card mlf-card--no-image', $html);
+    $this->assertStringNotContainsString('mlf-card__image--none', $html);
     $this->assertStringNotContainsString('<img src=""', $html);
     // Page 2 keeps the view and page size.
     $this->assertStringContainsString('page=1', $html);

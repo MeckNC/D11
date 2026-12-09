@@ -12,6 +12,14 @@
   'use strict';
 
   const fix = (form) => {
+    form.querySelectorAll('.mauticform-helpmessage').forEach((help) => {
+      if (/^\s*required\s*$/i.test(help.textContent || '')) {
+        help.hidden = true;
+      }
+    });
+    form.querySelectorAll('button.mauticform-button, button.mecknc-btn').forEach((button) => {
+      button.classList.add('meck-button', 'meck-button--solid', 'meck-button--blue');
+    });
     form.querySelectorAll('.mauticform-row').forEach((row) => {
       const label = row.querySelector(':scope > label');
       const required = row.classList.contains('mauticform-required')

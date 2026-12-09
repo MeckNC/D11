@@ -4,16 +4,19 @@
  */
 .meck-event-banner {
   --meck-event-navy: var(--meck-county-2027-county-blue, #283e79);
+  box-sizing: border-box;
   margin-inline: calc(50% - 50vw);
-  padding: 3rem 1.5rem 2rem;
+  padding-block: 3rem 2rem;
+  padding-inline: var(--meck-page-inset, 1.5rem);
   color: #fff;
   background: var(--meck-event-navy);
 }
 .meck-event-banner__inner {
   display: grid;
   gap: 2rem;
-  max-width: 76rem;
-  margin-inline: auto;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
 }
 .meck-event-banner__head {
   display: grid;
@@ -285,13 +288,15 @@
 /* Related events: a colored bar for In person (teal), Online (purple),
    Hybrid (orange). */
 .meck-event-related {
+  box-sizing: border-box;
   margin-inline: calc(50% - 50vw);
-  padding: 1rem 1.5rem 3rem;
+  padding-block: 1rem 3rem;
+  padding-inline: var(--meck-page-inset, 1.5rem);
   background: #f0f0f0;
 }
 .meck-event-related > * {
-  max-width: 76rem;
-  margin-inline: auto;
+  max-width: none;
+  margin-inline: 0;
 }
 .meck-event-related__list {
   display: grid;

@@ -37,7 +37,14 @@ final class SiteDefaults {
    */
   public static function heroGradient(): string {
     $id = trim((string) \Drupal::config(self::CONFIG)->get('hero_gradient'));
-    return $id !== '' ? $id : self::HERO_FALLBACK;
+    if ($id === '') {
+      $id = self::HERO_FALLBACK;
+    }
+    // Gold, green and purple gradients are outside the theme band palette.
+    if (class_exists('Drupal\\meck_gradient_hero\\GradientHeroGradients')) {
+      return \Drupal\meck_gradient_hero\GradientHeroGradients::id($id);
+    }
+    return $id;
   }
 
   /**

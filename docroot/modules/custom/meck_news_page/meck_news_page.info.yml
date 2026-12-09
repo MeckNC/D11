@@ -3,7 +3,7 @@ type: module
 description: 'The Meck News upgrade (Figma "News"): a Department field (the main Departments list, programs as sub-items) on Meck News and Meck Event, filled in with the site''s department on new items; up to three banner buttons, a featured image title and caption and a photo gallery on news, and the Figma news page (title band and story blocks) as the news default layout.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.4.5'
+version: '1.4.6'
 dependencies:
   - drupal:node
   - drupal:link
