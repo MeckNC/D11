@@ -279,7 +279,7 @@ mecknc-search-stage-suggest:
 # 1.0.120 (Mike, Dec. 8, 2026): the SearchStax search page's pager, as on the
 # Service Finder (styles: .meck-pager in meck-content.css, global).
 searchstax-pager:
-  version: 1.0.127
+  version: 1.0.129
   js:
     js/meck-searchstax-pager.js: {}
   dependencies:
