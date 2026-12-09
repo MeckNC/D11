@@ -2471,3 +2471,11 @@ a.meck-pager__link:focus-visible {
 .meck-main .meck-text--typography :is(p, ul, ol, dl, blockquote):not([class*="text-align"], [style*="text-align"], :is(table, figure, li, blockquote) *) {
   max-width: var(--meck-measure, 46rem);
 }
+
+/* 1.0.138 (Mike, Dec. 9, 2026): the SearchStax results summary ("Showing
+   1 - 10 of 340 results") is a div, not an h4 (it was an empty heading with
+   no results); keep the size and spacing it had as a heading. */
+.searchstax-feedback-container {
+  margin-block: 1.33em;
+  font-size: 1rem;
+}
