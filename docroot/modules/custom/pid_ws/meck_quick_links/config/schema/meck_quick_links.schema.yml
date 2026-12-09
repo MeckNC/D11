@@ -19,6 +19,8 @@ block.settings.meck_quick_links:
             mapping:
               label: { type: label, label: 'Tile text' }
               link: { type: string, label: 'Link' }
+              icon: { type: string, label: 'Icon (Font Awesome name)' }
+              icon_style: { type: string, label: 'Icon style' }
         browse_enabled: { type: boolean, label: 'Show the Browse all button' }
         browse_label: { type: label, label: 'Browse all button text' }
         browse_link: { type: string, label: 'Browse all button link' }

@@ -14,7 +14,7 @@ props:
     style: { type: string, description: 'Inline --mql-trim palette color for this block.' }
     tiles:
       type: array
-      items: { type: object, description: 'label, href, attributes (target/rel), suffix.' }
+      items: { type: object, description: 'icon (markup or null), label, href, attributes (target/rel), suffix.' }
     browse:
       type: [object, 'null']
       description: 'label, href, attributes, suffix; null when the button is off.'

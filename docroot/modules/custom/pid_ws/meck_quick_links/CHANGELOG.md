@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 (Dec 9, 2026)
+- Optional icon per tile (Mike, Dec. 9): each tile row has a Meck Font Awesome
+  icon picker ("No icon" by default). A chosen icon shows at the left of the
+  tile in a circle of the trim color with a white icon; it is decorative, so
+  screen readers still hear only the tile text. Tiles without an icon look as
+  before, and a block can mix both. The circle is a little smaller on phones.
+
 ## 1.0.4 (Dec 8, 2026)
 - Space above the tiles: when Quick links follows another block in the same
   region (for example a Text block, as on the Historic Landmarks property

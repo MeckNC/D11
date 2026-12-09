@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\meck_quick_links;
 
 use Drupal\Component\Utility\Html;
+use Drupal\Core\Render\Markup;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\meck_colors\Palette;
 use Drupal\meck_component_base\LinkField;
@@ -41,6 +42,13 @@ final class QuickLinksRenderer {
       // 1.0.2: "Browse all" is a Meck Button.
       '#attached' => ['library' => ['meck_buttons/buttons']],
     ];
+    // 1.1.0: the Font Awesome webfont when a tile has an icon.
+    foreach ($props['tiles'] as $tile) {
+      if ($tile['icon'] !== NULL) {
+        $build['#attached']['library'][] = 'meck_fontawesome/webfont';
+        break;
+      }
+    }
     $cacheability->applyTo($build);
     return $build;
   }
@@ -57,6 +65,7 @@ final class QuickLinksRenderer {
       }
       $link = LinkField::attributes($href);
       $tiles[] = [
+        'icon' => static::icon($tile),
         'label' => $tile['label'],
         'href' => static::href($href),
         'attributes' => $link['attributes'],
@@ -84,6 +93,19 @@ final class QuickLinksRenderer {
       'tiles' => $tiles,
       'browse' => $browse,
     ];
+  }
+
+  /**
+   * A tile's icon markup (1.1.0), or NULL for no icon. The icon is
+   * decorative (aria-hidden); meck_fontawesome draws it.
+   */
+  public static function icon(array $tile): ?Markup {
+    $icon = (string) ($tile['icon'] ?? '');
+    if ($icon === '' || !\Drupal::hasContainer() || !\Drupal::moduleHandler()->moduleExists('meck_fontawesome')) {
+      return NULL;
+    }
+    $markup = \Drupal\meck_fontawesome\Icon::markup($icon, (string) ($tile['icon_style'] ?? 'solid'));
+    return $markup === '' ? NULL : Markup::create($markup);
   }
 
   /**

@@ -62,7 +62,8 @@ final class QuickLinksData {
   }
 
   /**
-   * Tiles with text or a link, in order: [label, link] only.
+   * Tiles with text or a link, in order: label and link, plus icon and
+   * icon_style when a tile has an icon (1.1.0).
    */
   public static function cleanTiles(array $tiles): array {
     $out = [];
@@ -75,9 +76,37 @@ final class QuickLinksData {
       if ($label === '' && $link === '') {
         continue;
       }
-      $out[] = ['label' => $label, 'link' => $link];
+      $clean = ['label' => $label, 'link' => $link];
+      [$icon, $style] = static::cleanIcon($tile['icon'] ?? '', $tile['icon_style'] ?? '');
+      if ($icon !== '') {
+        $clean['icon'] = $icon;
+        $clean['icon_style'] = $style;
+      }
+      $out[] = $clean;
     }
     return $out;
+  }
+
+  /**
+   * A tile's optional Font Awesome icon (1.1.0): [name, style], or ['', ''].
+   *
+   * Takes the icon picker's value (['icon' => ..., 'style' => ...]) or a
+   * saved name and style. Names look like "house" or "fa-house".
+   */
+  public static function cleanIcon($icon, $style = ''): array {
+    if (is_array($icon)) {
+      $style = (string) ($icon['style'] ?? $style);
+      $icon = (string) ($icon['icon'] ?? '');
+    }
+    $icon = preg_replace('/^fa-/', '', strtolower(trim((string) $icon))) ?? '';
+    if ($icon === '' || strlen($icon) > 60 || !preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/', $icon)) {
+      return ['', ''];
+    }
+    $style = strtolower(trim((string) $style));
+    if ($style === '' || strlen($style) > 40 || !preg_match('/^[a-z]+(-[a-z]+)*$/', $style)) {
+      $style = 'solid';
+    }
+    return [$icon, $style];
   }
 
   /**
