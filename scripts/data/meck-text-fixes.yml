@@ -1,0 +1,42 @@
+# Content corrections from the GitHub issues list (Mike, Dec. 9, 2026), used by
+# scripts/meck-text-fixes.php. Per site: replace (exact text => new text) and
+# unpublish (paths). Each entry names its issue.
+sites:
+  county:
+    unpublish:
+      # 835: developer test page "Hero photo placement test".
+      - /node/51
+  hub:
+    unpublish:
+      # 709: test and template pages.
+      - /test-global-content
+      - /service-template
+      - /service/test-service-hub
+  hlc:
+    replace:
+      # 836: typos.
+      '(ca. lates 1770s)': '(ca. late 1770s)'
+      'The Torance House and Store was': 'The Torrance House and Store was'
+      's pastorage.': 's pastorate.'
+  code:
+    replace:
+      # 838: AP style.
+      'no later than Jan. 1st': 'no later than Jan. 1'
+      'locked on Jan. 15th': 'locked on Jan. 15'
+    unpublish:
+      # 837: COVID-19 notices from 2020 and 2021 (archived).
+      - /covid-19
+  tao:
+    replace:
+      # 771: AP style dates.
+      'as of January 1st of the current year': 'as of Jan. 1 of the current year'
+      'November 10, 2026</strong>': 'Nov. 10, 2026</strong>'
+      'as of February 27, 2026.': 'as of Feb. 27, 2026.'
+      'as of the January 6, 2026, delinquent date': 'as of the Jan. 6, 2026, delinquent date'
+      'not repaired on January 1 of the year': 'not repaired on Jan. 1 of the year'
+      # 725, 519 (Mike, Dec. 9): no year-specific deadlines on the personal property
+      # pages; this year's dates and any changes go in alert banners.
+      '<p>Individuals can file their personal property listings online through Taxscribe beginning Jan. 1. Listings submitted on or before Feb. 3, 2026, are considered timely. (this date was extended due to weather closure Feb. 2)</p><p>If you need more time, you may submit a listing extension request in Taxscribe through Feb. 2, 2026, which extends your timely filing deadline to April 15, 2026.</p><p>Listings filed after Feb. 2 without an approved extension will still be accepted, but they will be considered late and subject to a 10% penalty on taxes due.</p><p>The online listing system will remain open for submissions through Aug. 31, 2026.</p>': '<p>Individuals can file their personal property listings online through Taxscribe beginning Jan. 1 each year. Listings are due in January.</p><p>If you need more time, you may request a listing extension in Taxscribe during January. An approved extension moves your filing deadline to April 15.</p><p>Listings filed after the deadline without an approved extension are still accepted, but they are late and subject to a 10% penalty on taxes due.</p><p>For this year’s exact dates, see <a href="/due-dates">Important Tax Due Dates</a>. Any change, such as an extension after a weather closure, is posted in an alert on this site.</p>'
+      '<p><strong>&nbsp;</strong>Listings submitted on or before Feb. 3, 2026, are considered timely.(this date was extended due to weather closure Feb. 2)</p><p>If you need more time, you may submit a listing extension request in <a href="https://bpp.taxscribe.app/nc/county/mecklenburg/login">Taxscribe</a> through Feb. 2, 2026, which extends your timely filing deadline to April 15, 2026.</p><p>Listings filed after Feb. 2 without an approved extension will still be accepted, but they will be considered late and subject to a 10% penalty on taxes due.</p><p>The online listing system will remain open for submissions through Aug. 31, 2026.</p>': '<p>Listings are due in January. If you need more time, you may request a listing extension in <a href="https://bpp.taxscribe.app/nc/county/mecklenburg/login">Taxscribe</a> by Jan. 31. An approved extension moves your filing deadline to April 15.</p><p>Listings filed after the deadline without an approved extension are still accepted, but they are late and subject to a 10% penalty on taxes due.</p><p>For this year’s exact dates, see <a href="/due-dates">Important Tax Due Dates</a>. Any change, such as an extension after a weather closure, is posted in an alert on this site.</p>'
+      # 747: one 80-word sentence on /appeals, split.
+      'In a non-revaluation year such as 2025, the County carries forward the previous year’s value unless the assessed value should be changed for one or more of the reasons set forth in NCGS 105-287(a), including but not limited to:': 'In a year without a countywide revaluation, the County carries forward the previous year’s value. The value changes only for a reason allowed by NCGS 105-287(a). These reasons include:'
