@@ -4,6 +4,11 @@
 
 
 
+## 1.0.136 – Dec. 9, 2026
+
+- News listing: the summary on a news card fills the card again. 1.0.135 stopped it at the
+  reading width, which left the right half of a full-width card empty (global library 1.0.66).
+
 ## 1.0.135 – Dec. 9, 2026
 
 - Readable line length: running text in a text block (paragraphs, lists, quotes) and news

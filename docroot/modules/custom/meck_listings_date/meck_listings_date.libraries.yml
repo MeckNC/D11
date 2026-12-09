@@ -1,7 +1,7 @@
 search:
   # The Figma listing search row (keywords, Search, Sort by) shared by
   # Meck News Listing and Meck Events Listing (ListingSearch).
-  version: 1.1.2
+  version: 1.1.4
   css:
     component:
       css/listing-search.css: {}

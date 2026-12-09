@@ -139,6 +139,11 @@ final class TitleBand implements TrustedCallbackInterface {
         return $markup;
       }
       $heading = $titles[0];
+      // 1.7.1: a news story's title sits in the news header's own light
+      // band; it gets no color band of its own.
+      if (self::hasClass($heading, 'meck-news-header__title')) {
+        return $markup;
+      }
       $band = self::nodeTitleHeader($heading) ?? $heading;
       // Preserve an explicit title band already rendered by the component.
       if (self::hasClass($band, 'meck-title-band')) {

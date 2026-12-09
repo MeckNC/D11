@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.4 – Dec. 9, 2026
+
+- The keyword box has its right border. USWDS removes the right border of every search input
+  and won over this module's border on that side, so the box looked cut off before the Search
+  button (news and events listings).
+
 ## 1.1.3 – Dec. 5, 2026
 
 - ✕ on a page showing a search clears it and shows every item again (focus goes to the new

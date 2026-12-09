@@ -56,6 +56,13 @@
   appearance: none;
 }
 
+/* 1.1.4: USWDS takes the right border off every search input
+   ([type=search] { border-right: none }) and, loading after this file, won
+   on that side, so the box looked cut off on the right. */
+.meck-listing-search .meck-listing-search__input {
+  border-right: 1px solid var(--mls-border);
+}
+
 .meck-listing-search__input::placeholder {
   color: #5c5c5c;
   opacity: 1;
