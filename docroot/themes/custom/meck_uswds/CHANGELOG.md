@@ -4,6 +4,10 @@
 
 
 
+## 1.0.132 – Dec. 9, 2026
+
+- Header search (magnifying glass) and the phone menu search: one focus ring, tight to the box, as on the search page. The focused field no longer gets USWDS's blue outline inside a second blue ring set off the box (header library 1.0.51).
+
 ## 1.0.131 – Dec. 9, 2026
 
 - Hero (Meck Hero block, meck_hero 1.4.0): with the photo beside the text, the hero can carry
