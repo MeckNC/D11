@@ -19,7 +19,7 @@ sections:
 
 editor:
   # Canvas controls, settings forms, and export and import screens.
-  version: 2.0.32
+  version: 2.0.40
   css:
     theme:
       css/meck-layouts-editor.css: {}

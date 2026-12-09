@@ -80,6 +80,13 @@ final class CanvasLinks implements TrustedCallbackInterface {
         $chrome['configure'] = self::link('configure_section', new TranslatableMarkup('Configure Section'), $section_params, 'configure');
       }
       $chrome['remove'] = self::link('remove_section', new TranslatableMarkup('Remove section'), $section_params, 'meck-remove');
+      // 2.0.40 (Mike, Dec. 9, 2026): save this section to the Section library
+      // for re-use on other pages.
+      if (\Drupal::moduleHandler()->moduleExists('section_library')
+        && \Drupal::entityTypeManager()->getAccessControlHandler('section_library_template')->createAccess()) {
+        $chrome['library'] = self::routeLink('section_library.add_section_to_library', new TranslatableMarkup('Save to library'), $section_params + ['template_type' => 'section'], 'library');
+        $chrome['library']['#attributes']['aria-label'] = new TranslatableMarkup('Save section @number to the library', ['@number' => $delta + 1]);
+      }
       $chrome['remove']['#attributes']['aria-label'] = new TranslatableMarkup('Remove section @number', ['@number' => $delta + 1]);
       $section['meck_section_chrome'] = $chrome;
       foreach ($section['#layout']->getRegionNames() as $region) {
@@ -141,11 +148,37 @@ final class CanvasLinks implements TrustedCallbackInterface {
   }
 
   private static function addSection(array $params, int $delta): array {
-    return [
+    $build = [
       '#type' => 'container',
-      '#attributes' => ['data-layout-builder-highlight-id' => "section-$delta"],
+      '#attributes' => [
+        'data-layout-builder-highlight-id' => "section-$delta",
+        'class' => ['meck-lb-add-section'],
+      ],
       'link' => self::link('choose_section', new TranslatableMarkup('Add section'), $params + ['delta' => $delta]),
     ];
+    $user = \Drupal::currentUser();
+    // 2.0.40 (Mike, Dec. 9, 2026): add a section saved in the Section library,
+    // or import sections from a file (the export's other half), here.
+    if (\Drupal::moduleHandler()->moduleExists('section_library') && $user->hasPermission('import template from section library')) {
+      $build['library'] = self::routeLink('section_library.choose_template_from_library', new TranslatableMarkup('Add from library'), $params + ['delta' => $delta], 'library');
+    }
+    if ($user->hasPermission('exchange meck layout sections')) {
+      $build['import'] = self::routeLink('meck_layouts.section_import', new TranslatableMarkup('Import from file'), $params, 'import', ['position' => $delta]);
+      // The import screen is a page of its own, not a panel.
+      unset($build['import']['#attributes']['data-dialog-type'], $build['import']['#attributes']['data-dialog-renderer']);
+      $build['import']['#attributes']['class'] = array_values(array_diff($build['import']['#attributes']['class'], ['use-ajax']));
+    }
+    return $build;
+  }
+
+  /**
+   * An off-canvas link to any route (2.0.40).
+   */
+  private static function routeLink(string $route, TranslatableMarkup $label, array $params, string $operation, array $query = []): array {
+    $link = self::link('choose_section', $label, $params);
+    $link['#url'] = Url::fromRoute($route, $params, $query ? ['query' => $query] : []);
+    $link['#attributes']['class'][] = 'layout-builder__link--' . $operation;
+    return $link;
   }
 
   private static function link(string $route, TranslatableMarkup $label, array $params, string $operation = 'add'): array {
