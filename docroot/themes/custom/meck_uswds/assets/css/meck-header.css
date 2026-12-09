@@ -1665,11 +1665,17 @@ div.reciteme-button:not([data-meck-recite]) {
   box-shadow: none;
   background: #fff;
 }
+/* 1.0.132: one focus ring, tight to the box, as on the search page. It was
+   three blue lines: this ring set 2px off the box, plus USWDS's own outline
+   on the focused input (input:not([disabled]):focus) inside it. */
 :is(.meck-search-form--menu, .meck-search-panel .meck-search-form) .meck-search-row:focus-within {
   border-color: var(--meck-msf-button-hover);
   box-shadow: none;
   outline: 0.25rem solid var(--meck-theme-primary-vivid, #2058ca);
-  outline-offset: 2px;
+  outline-offset: 0;
+}
+:is(.meck-search-form--menu, .meck-search-panel .meck-search-form) .meck-search-row .meck-search-field input:focus {
+  outline: 0;
 }
 :is(.meck-search-form--menu, .meck-search-panel .meck-search-form) .meck-search-field {
   padding: 0;
