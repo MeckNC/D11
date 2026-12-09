@@ -91,3 +91,13 @@ function meck_reciteme_asset_injector_library_info_build_alter(array &$libraries
     ];
   }
 }
+
+/**
+ * Implements hook_page_attachments().
+ *
+ * 1.1.0 (#879): the Recite Me launcher gets a button role and its name on
+ * every page and theme, the hub sign-in page included.
+ */
+function meck_reciteme_page_attachments(array &$attachments): void {
+  $attachments['#attached']['library'][] = 'meck_reciteme/a11y';
+}
