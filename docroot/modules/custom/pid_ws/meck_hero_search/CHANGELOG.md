@@ -7,6 +7,13 @@
 
 
 
+## 1.12.6 – Dec. 9, 2026
+
+- Hero buttons (Mike, Dec. 9): the Search button and the card button change as a whole on hover,
+  like the Meck Buttons elsewhere (the Explorer's Apply): the fill shifts smoothly toward white
+  under black text, or toward black under white text, with no underline. Colors chosen in the
+  block, focus rings and sizes are unchanged; no motion for people who ask for reduced motion.
+
 ## 1.12.5 – Dec. 8, 2026
 
 - Department home hero (Mike, Dec. 8): the text sits higher on wide screens. The extra 2rem above
