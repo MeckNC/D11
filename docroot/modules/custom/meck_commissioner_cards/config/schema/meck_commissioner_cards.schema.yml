@@ -68,3 +68,16 @@ block.settings.meck_commissioner_cards:
               chair:
                 type: boolean
                 label: 'Chair'
+              social:
+                type: sequence
+                label: 'Social media links'
+                sequence:
+                  type: mapping
+                  label: 'Social media link'
+                  mapping:
+                    network:
+                      type: string
+                      label: 'Network'
+                    url:
+                      type: string
+                      label: 'Address'
