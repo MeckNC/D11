@@ -247,23 +247,42 @@ function _meck_uswds_breadcrumb_page_by_title(string $text, CacheableMetadata $c
 }
 
 /**
+ * The site's full name, for its home links (1.0.139).
+ *
+ * The chosen Department's name ("Historic Landmarks"); on a site with no
+ * Department (a program site), the site name; on the County (www) site, '',
+ * so the caller says "Home".
+ */
+function _meck_uswds_site_full_name(CacheableMetadata $cache): string {
+  $cache->addCacheTags(['config:system.site']);
+  if (\Drupal::hasService('meck_regions.site_department')) {
+    $departments = \Drupal::service('meck_regions.site_department');
+    $department = $departments->current($cache);
+    if ($department && trim((string) $department['name']) !== '') {
+      return trim((string) $department['name']);
+    }
+    if ($departments->value() === 'county') {
+      return '';
+    }
+  }
+  return trim((string) \Drupal::config('system.site')->get('name'));
+}
+
+/**
  * The breadcrumb links from the URL path (1.0.94, Mike, Dec. 6, 2026).
  *
- * The first crumb is the site home, named by the department abbreviation
- * (BOCC) and shown with the home icon; then one crumb per parent path, so
- * /ordinances/zoning-ordinance gives BOCC > Ordinances > Zoning Ordinance.
+ * The first crumb is the site home, named by the site's full name (1.0.139:
+ * "Board of County Commissioners", no longer the abbreviation or an icon);
+ * then one crumb per parent path, so /ordinances/zoning-ordinance gives
+ * Board of County Commissioners > Ordinances > Zoning Ordinance.
  * A parent path that is a page links to it with its title; one that is not
  * shows its words without a link. The current page is added by the caller.
  */
 function _meck_uswds_breadcrumb_trail(): array {
   $cache = new CacheableMetadata();
   $cache->addCacheContexts(['url.path']);
-  $abbr = '';
-  if (\Drupal::hasService('meck_regions.site_department')) {
-    $departments = \Drupal::service('meck_regions.site_department');
-    $abbr = method_exists($departments, 'abbreviation') ? $departments->abbreviation($cache) : '';
-  }
-  $links = [\Drupal\Core\Link::fromTextAndUrl($abbr !== '' ? $abbr : t('Home'), \Drupal\Core\Url::fromRoute('<front>'))];
+  $site = _meck_uswds_site_full_name($cache);
+  $links = [\Drupal\Core\Link::fromTextAndUrl($site !== '' ? $site : t('Home'), \Drupal\Core\Url::fromRoute('<front>'))];
   $path = \Drupal::service('path.current')->getPath();
   $alias = \Drupal::service('path_alias.manager')->getAliasByPath($path);
   $segments = array_values(array_filter(explode('/', trim($alias, '/')), 'strlen'));
@@ -636,20 +655,15 @@ function meck_uswds_preprocess_menu(array &$variables) {
       }
     }
     // 1.0.111 (Mike, Dec. 8, 2026): the first link in the department menu
-    // goes back to this site's homepage ("Board of County Commissioners
-    // home"), on desktop and in the phone menu.
-    // 1.0.113 (Mike, Dec. 8): named like the breadcrumb's first crumb, the
-    // department abbreviation ("AFM Home"); the site name when there is none.
-    $home_cache = new CacheableMetadata();
-    $abbr = '';
-    if (\Drupal::hasService('meck_regions.site_department')) {
-      $departments = \Drupal::service('meck_regions.site_department');
-      $abbr = method_exists($departments, 'abbreviation') ? (string) $departments->abbreviation($home_cache) : '';
-    }
-    CacheableMetadata::createFromRenderArray($variables)->merge($home_cache)->applyTo($variables);
+    // goes back to this site's homepage, on desktop and in the phone menu.
+    // 1.0.139: it is the site's full name ("Historic Landmarks"), the same
+    // words as the breadcrumb's first crumb, not the abbreviation.
+    $home_cache = CacheableMetadata::createFromRenderArray($variables);
+    $home_name = _meck_uswds_site_full_name($home_cache);
+    $home_cache->applyTo($variables);
     $variables['site_home'] = [
       'url' => \Drupal\Core\Url::fromRoute('<front>')->toString(),
-      'title' => (string) t('@site Home', ['@site' => $abbr !== '' ? $abbr : $variables['site_name']]),
+      'title' => $home_name !== '' ? $home_name : (string) $variables['site_name'],
       'active' => \Drupal::service('path.matcher')->isFrontPage(),
     ];
     $variables['#cache']['contexts'][] = 'url.path.is_front';
