@@ -1,0 +1,39 @@
+<?php
+
+/**
+ * @file
+ * Workflow emails are skipped when a webmaster makes the change.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\ContentEntityInterface;
+use Drupal\meck_workflow_email\WorkflowEmailRule;
+
+/**
+ * Implements hook_mail_alter().
+ *
+ * Workbench Email sends its emails in the request that saves the page, so
+ * the current user is the person who made the change. A scheduled change
+ * (cron) has no such person and sends as before.
+ */
+function meck_workflow_email_mail_alter(array &$message): void {
+  if (($message['module'] ?? '') !== 'workbench_email') {
+    return;
+  }
+  $account = \Drupal::currentUser();
+  if (!array_intersect(WorkflowEmailRule::ROLES, $account->getRoles())) {
+    return;
+  }
+  $entity = $message['params']['entity'] ?? NULL;
+  $last_editor = $entity instanceof ContentEntityInterface ? WorkflowEmailRule::lastEditorEmail($entity) : NULL;
+  if (WorkflowEmailRule::send((string) ($message['to'] ?? ''), (string) $account->getEmail(), $last_editor)) {
+    return;
+  }
+  $message['send'] = FALSE;
+  \Drupal::logger('meck_workflow_email')->info('Workflow email %template for %title not sent: the change was made by a webmaster or administrator (%name).', [
+    '%template' => (string) ($message['key'] ?? ''),
+    '%title' => $entity instanceof ContentEntityInterface ? (string) $entity->label() : '',
+    '%name' => $account->getDisplayName(),
+  ]);
+}

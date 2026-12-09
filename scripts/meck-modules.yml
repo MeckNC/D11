@@ -45,6 +45,9 @@ groups:
       - meck_waste_search
       - meck_property_page
       - meck_park
+      # Dec. 9, 2026 (Natascha): a webmaster's own workflow changes send no
+      # workflow emails.
+      - meck_workflow_email
 
   - label: Sites with services (not parks or historic landmarks)
     sites: all
