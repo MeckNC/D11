@@ -100,9 +100,27 @@
   position: relative;
   z-index: 1;
 }
+/* 1.0.137: on phones and tablets "Here's how you know" wraps under the first
+   line. A 44px-tall button left 13px of empty space above and below its
+   text, so the two lines sat far apart. The button is as tall as its line
+   of text again; the area that takes a tap stays 44px tall through the
+   overlay below, which adds no height to the banner.
+   The row's own space above and below never applied (.meck-wrap's padding
+   shorthand, declared again in the header and footer files, reset it to
+   0), so the text touched the top of the screen. The selector below is
+   specific enough to hold. */
 @media (width < 1024px) {
+  .meck-official .meck-official__row {
+    padding-block: 0.5rem;
+  }
   .meck-official__toggle {
-    min-height: 44px;
+    position: relative;
+    min-height: 0;
+  }
+  .meck-official__toggle::after {
+    content: "";
+    position: absolute;
+    inset: -14px 0;
   }
 }
 

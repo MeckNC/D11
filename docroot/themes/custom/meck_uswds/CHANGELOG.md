@@ -4,6 +4,15 @@
 
 
 
+## 1.0.137 – Dec. 9, 2026
+
+- Official website banner on phones and tablets: the two lines ("An official website of
+  Mecklenburg County." and "Here's how you know") sit together, one line under the other. The
+  button was 44px tall around one line of text, which left a gap between the lines; it is now
+  as tall as its text, and the area that takes a tap is still 44px.
+- The banner text no longer touches the top of the screen: the row's 0.5rem of space above and
+  below was being reset to 0 by `.meck-wrap` and now applies (banner library 1.0.13).
+
 ## 1.0.136 – Dec. 9, 2026
 
 - News listing: the summary on a news card fills the card again. 1.0.135 stopped it at the
