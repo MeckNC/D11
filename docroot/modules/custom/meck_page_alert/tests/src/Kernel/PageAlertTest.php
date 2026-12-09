@@ -38,6 +38,26 @@ class PageAlertTest extends KernelTestBase {
     $this->assertStringContainsString('<h3 class="usa-alert__heading">Attention Closure of Facility</h3>', $html);
     $this->assertStringContainsString('The lobby is closed.', $html);
 
+    // A heading style adds its class; the level stays.
+    $block = $manager->createInstance('meck_page_alert', [
+      'type' => 'info',
+      'heading' => 'Closed',
+      'heading_level' => 'h2',
+      'heading_display' => '5',
+      'text' => ['value' => 'Closed today.', 'format' => 'plain_text'],
+    ]);
+    $build = $block->build();
+    $html = (string) $this->container->get('renderer')->renderInIsolation($build);
+    $this->assertStringContainsString('<h2 class="usa-alert__heading meckco-heading-5">Closed</h2>', $html);
+    $block = $manager->createInstance('meck_page_alert', [
+      'heading' => 'Closed',
+      'heading_display' => 'hidden',
+      'text' => ['value' => 'Closed today.', 'format' => 'plain_text'],
+    ]);
+    $build = $block->build();
+    $html = (string) $this->container->get('renderer')->renderInIsolation($build);
+    $this->assertStringContainsString('<h3 class="usa-alert__heading visually-hidden">Closed</h3>', $html);
+
     $block = $manager->createInstance('meck_page_alert', [
       'type' => 'warning_yellow',
       'heading' => '',

@@ -6,6 +6,7 @@ namespace Drupal\meck_image_text_card;
 
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\meck_buttons\ButtonStyles;
+use Drupal\meck_component_base\Heading;
 use Drupal\meck_component_base\LinkField;
 
 /**
@@ -62,6 +63,10 @@ final class ImageTextCardData {
     return [
       'heading' => '',
       'heading_level' => '2',
+      // 1.6.0: heading styles: '' (same as the level), '1'-'6' or, for the
+      // heading only, 'hidden'.
+      'heading_display' => '',
+      'card_display' => '',
       'intro' => '',
       'columns' => '3',
       'color' => self::DEFAULT_COLOR,
@@ -110,6 +115,18 @@ final class ImageTextCardData {
   public static function level(mixed $value, string $default = '2'): string {
     $value = ltrim(strtolower(is_scalar($value) ? (string) $value : ''), 'h');
     return preg_match('/^[1-6]$/', $value) ? $value : $default;
+  }
+
+  /**
+   * A heading style: '', '1'-'6' or (when $hidden) 'hidden'; '' otherwise.
+   */
+  public static function display(mixed $value, bool $hidden = TRUE): string {
+    $value = is_scalar($value) ? (string) $value : '';
+    $options = Heading::displayOptions();
+    if (!$hidden) {
+      unset($options[Heading::HIDDEN]);
+    }
+    return isset($options[$value]) ? $value : '';
   }
 
   /**
@@ -192,6 +209,8 @@ final class ImageTextCardData {
     return [
       'heading' => static::line($d['heading'], 120),
       'heading_level' => static::level($d['heading_level']),
+      'heading_display' => static::display($d['heading_display']),
+      'card_display' => static::display($d['card_display'], FALSE),
       'intro' => static::line($d['intro'], 300),
       'columns' => in_array((string) $d['columns'], self::COLUMNS, TRUE) ? (string) $d['columns'] : '3',
       'color' => preg_match('~^[a-z0-9_]+/[a-z0-9_]+$~', $color) ? $color : self::DEFAULT_COLOR,

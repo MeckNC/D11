@@ -70,6 +70,18 @@ block.settings.meck_listing_filter:
     heading:
       type: label
       label: 'Filters heading'
+    heading_level:
+      type: string
+      label: 'Filters heading level (1-6)'
+    heading_display:
+      type: string
+      label: 'Filters heading style (empty, 1-6 or hidden)'
+    card_level:
+      type: string
+      label: 'Result title heading level (1-6)'
+    card_display:
+      type: string
+      label: 'Result title style (empty or 1-6)'
     per_page:
       type: integer
       label: 'Results per page'
@@ -103,6 +115,12 @@ block.settings.meck_listing_explorer:
     heading:
       type: label
       label: Heading
+    heading_level:
+      type: string
+      label: 'Heading level (1-6)'
+    heading_display:
+      type: string
+      label: 'Heading style (empty, 1-6 or hidden)'
     target:
       type: path
       label: 'Filter page'
@@ -120,6 +138,12 @@ block.settings.meck_listing_explorer:
     popular_heading:
       type: label
       label: 'Popular heading'
+    popular_heading_level:
+      type: string
+      label: 'Popular heading level (1-6)'
+    popular_heading_display:
+      type: string
+      label: 'Popular heading style (empty, 1-6 or hidden)'
     tone:
       type: string
       label: 'Button tone'

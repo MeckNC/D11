@@ -9,6 +9,7 @@ props:
     id: { type: string }
     columns: { type: integer, enum: [1, 2, 3] }
     heading_level: { type: string, enum: ['h2', 'h3', 'h4', 'h5', 'h6'] }
+    heading_class: { type: string, description: 'Card heading style: empty (same as the level) or meckco-heading-1 to meckco-heading-6.' }
     has_icons: { type: boolean }
     cards:
       type: array

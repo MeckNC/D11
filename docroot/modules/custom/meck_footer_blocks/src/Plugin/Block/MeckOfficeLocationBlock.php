@@ -10,6 +10,7 @@ use Drupal\Core\Block\Attribute\Block;
 use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\meck_component_base\Heading;
 
 /**
  * Meck office location: successor to datum_block:office-location.
@@ -77,6 +78,10 @@ class MeckOfficeLocationBlock extends BlockBase {
     $locations[1] = static::HUMAN_RESOURCES;
     return [
       'title' => 'Contact Us',
+      // 1.1.0: the heading's level ('1' to '6') and style ('' as before,
+      // '1' to '6', or 'hidden').
+      'heading_level' => '2',
+      'heading_display' => '',
       'locations' => $locations,
       'hours_label' => 'Business Hours',
       'hours' => 'Monday-Friday, 8 a.m.-5 p.m.',
@@ -111,6 +116,20 @@ class MeckOfficeLocationBlock extends BlockBase {
       '#description' => $this->t('Shown above the offices. Leave empty for no heading.'),
       '#default_value' => $config['title'],
       '#maxlength' => 255,
+    ];
+    $form['heading_level'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Heading level'),
+      '#options' => Heading::levelOptions(),
+      '#default_value' => static::headingLevel($config['heading_level'] ?? '2'),
+      '#description' => $this->t('Pick the level that fits where the block sits on the page: one H1 per page; H2 for a main section; H3 inside an H2 section.'),
+    ];
+    $form['heading_display'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Heading style'),
+      '#options' => Heading::displayOptions(),
+      '#default_value' => static::headingDisplay($config['heading_display'] ?? ''),
+      '#description' => $this->t('How big the heading looks. It does not change the heading level.'),
     ];
     $form['locations'] = [
       '#type' => 'container',
@@ -236,6 +255,8 @@ class MeckOfficeLocationBlock extends BlockBase {
     foreach (['title', 'hours_label', 'hours', 'contact_label', 'phone', 'email'] as $key) {
       $this->configuration[$key] = trim((string) $form_state->getValue($key));
     }
+    $this->configuration['heading_level'] = static::headingLevel($form_state->getValue('heading_level'));
+    $this->configuration['heading_display'] = static::headingDisplay($form_state->getValue('heading_display'));
     $locations = [];
     $values = (array) $form_state->getValue('locations');
     for ($i = 0; $i < self::LOCATIONS; $i++) {
@@ -283,6 +304,8 @@ class MeckOfficeLocationBlock extends BlockBase {
     return [
       '#theme' => 'meck_office_location',
       '#title' => (string) $config['title'],
+      '#heading_level' => (int) static::headingLevel($config['heading_level'] ?? '2'),
+      '#heading_display' => static::headingDisplay($config['heading_display'] ?? ''),
       '#locations' => $locations,
       '#hours_label' => (string) $config['hours_label'],
       '#hours' => (string) $config['hours'],
@@ -290,7 +313,24 @@ class MeckOfficeLocationBlock extends BlockBase {
       '#phone' => $phone,
       '#phone_href' => meck_footer_blocks_phone_href($phone),
       '#email' => trim((string) $config['email']),
+      '#attached' => ['library' => ['meck_component_base/heading']],
     ];
+  }
+
+  /**
+   * An allowed heading level ('1' to '6'), else '2' (1.1.0).
+   */
+  public static function headingLevel(mixed $value): string {
+    $value = is_scalar($value) ? (string) $value : '';
+    return isset(Heading::levelOptions()[$value]) ? $value : '2';
+  }
+
+  /**
+   * An allowed heading style ('', '1' to '6' or 'hidden'), else '' (1.1.0).
+   */
+  public static function headingDisplay(mixed $value): string {
+    $value = is_scalar($value) ? (string) $value : '';
+    return isset(Heading::displayOptions()[$value]) ? $value : '';
   }
 
   /**

@@ -33,6 +33,8 @@ function meck_footer_blocks_theme($existing, $type, $theme, $path) {
     'meck_office_location' => [
       'variables' => [
         'title' => '',
+        'heading_level' => 2,
+        'heading_display' => '',
         'locations' => [],
         'hours_label' => '',
         'hours' => '',

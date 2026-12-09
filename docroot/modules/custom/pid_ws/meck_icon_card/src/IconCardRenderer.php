@@ -19,7 +19,9 @@ final class IconCardRenderer {
    * The render array.
    *
    * @param array $data
-   *   IconCardData::normalize() output.
+   *   IconCardData::normalize() output. The optional heading_display and
+   *   card_display keys (heading styles, default '') are read here too, so
+   *   callers that add them after normalize() (Department listing) work.
    * @param string $seed
    *   Seed for the element id (stable per block).
    */
@@ -34,6 +36,10 @@ final class IconCardRenderer {
     ];
     if ($fa) {
       $build['#attached']['library'][] = 'meck_fontawesome/webfont';
+    }
+    // 1.4.0: the shared heading style fallback, only when a style is set.
+    if ($build['#props']['heading_class'] !== '' || $build['#props']['card_class'] !== '') {
+      $build['#attached']['library'][] = 'meck_component_base/heading';
     }
     if (class_exists('\\Drupal\\meck_colors\\Palette')) {
       $cacheability->addCacheTags(Palette::TAGS);
@@ -111,6 +117,8 @@ final class IconCardRenderer {
       'heading' => $data['heading'],
       'heading_level' => 'h' . $data['heading_level'],
       'card_level' => 'h' . IconCardData::cardLevel($data),
+      'heading_class' => IconCardData::displayClass(IconCardData::display($data['heading_display'] ?? '')),
+      'card_class' => IconCardData::displayClass(IconCardData::display($data['card_display'] ?? '', FALSE)),
       'intro' => $data['intro'],
       'all' => $all,
       'columns' => $data['columns'],

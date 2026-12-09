@@ -22,6 +22,12 @@ props:
       - string
       - 'null'
       title: Title level
+    title_class:
+      type:
+      - string
+      - 'null'
+      title: Title style class
+      description: "meckco-heading-1 to meckco-heading-6, visually-hidden, or '' for none (1.5.0)."
     card_level:
       type:
       - number

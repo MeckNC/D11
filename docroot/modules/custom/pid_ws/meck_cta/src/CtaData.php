@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace Drupal\meck_cta;
 
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\meck_component_base\Heading;
 use Drupal\meck_component_base\LinkField;
 
 /**
  * Saved settings of a CTA block: defaults, cleaning and checks.
  *
  * Block data: columns ('1', '2' or '3'), heading_level ('2' to '6', the
- * level of every card heading) and cards (1 to MAX_CARDS). A card is an
+ * level of every card heading), heading_display ('' = same as the level, or
+ * '1' to '6': how big the card headings look, not their level) and cards
+ * (1 to MAX_CARDS). A card is an
  * optional Font Awesome icon (name + style), a heading, short text, the
  * button text, the link the whole card goes to, and three palette swatches
  * (background, trim, button).
@@ -45,8 +48,18 @@ final class CtaData {
     return [
       'columns' => '2',
       'heading_level' => '2',
+      'heading_display' => '',
       'cards' => [],
     ];
+  }
+
+  /**
+   * Card heading style options: same as the level, or look like H1 to H6.
+   */
+  public static function displayOptions(): array {
+    $options = Heading::displayOptions();
+    unset($options[Heading::HIDDEN]);
+    return $options;
   }
 
   /**
@@ -70,6 +83,7 @@ final class CtaData {
     $d = static::defaults();
     $columns = (string) ($data['columns'] ?? $d['columns']);
     $level = (string) ($data['heading_level'] ?? $d['heading_level']);
+    $display = (string) ($data['heading_display'] ?? '');
     $cards = [];
     foreach ((array) ($data['cards'] ?? []) as $card) {
       if (!is_array($card)) {
@@ -84,6 +98,7 @@ final class CtaData {
     return [
       'columns' => in_array($columns, self::COLUMNS, TRUE) ? $columns : $d['columns'],
       'heading_level' => preg_match('/^[2-6]$/', $level) ? $level : $d['heading_level'],
+      'heading_display' => isset(static::displayOptions()[$display]) ? $display : '',
       'cards' => array_slice($cards, 0, self::MAX_CARDS),
     ];
   }

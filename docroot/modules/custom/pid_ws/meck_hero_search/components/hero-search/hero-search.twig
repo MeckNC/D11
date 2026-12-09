@@ -53,7 +53,7 @@
           </ol>
         </nav>
       {% endif %}
-      <{{ heading_level }} id="{{ id }}-h" class="meck-hero-search__heading">{{ heading }}</{{ heading_level }}>
+      <{{ heading_level }} id="{{ id }}-h" class="meck-hero-search__heading{{ heading_class ? ' ' ~ heading_class }}">{{ heading }}</{{ heading_level }}>
       {% if intro %}
         <p class="meck-hero-search__intro">{{ intro }}</p>
       {% endif %}
@@ -76,7 +76,7 @@
       {% if pills %}
         <nav class="meck-hero-search__popular" {% if pills_heading %}aria-labelledby="{{ id }}-p"{% else %}aria-label="{{ 'Popular searches'|t }}"{% endif %}>
           {% if pills_heading %}
-            <{{ pills_heading_level }} id="{{ id }}-p" class="meck-hero-search__popular-heading">{{ pills_heading }}</{{ pills_heading_level }}>
+            <{{ pills_heading_level }} id="{{ id }}-p" class="meck-hero-search__popular-heading{{ pills_heading_class ? ' ' ~ pills_heading_class }}">{{ pills_heading }}</{{ pills_heading_level }}>
           {% endif %}
           <ul class="meck-hero-search__pills">
             {% for pill in pills %}
@@ -98,7 +98,7 @@
           {% if card.tag %}
             <p class="meck-hero-search__tag">{% if photo %}<svg class="meck-hero-search__star" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>{% endif %}{{ card.tag }}</p>
           {% endif %}
-          <{{ card.heading_level }} id="{{ id }}-c" class="meck-hero-search__card-heading">{{ card.heading }}</{{ card.heading_level }}>
+          <{{ card.heading_level }} id="{{ id }}-c" class="meck-hero-search__card-heading{{ card.heading_class ? ' ' ~ card.heading_class }}">{{ card.heading }}</{{ card.heading_level }}>
           {% if card.body %}
             <p class="meck-hero-search__card-text">{{ card.body }}</p>
           {% endif %}

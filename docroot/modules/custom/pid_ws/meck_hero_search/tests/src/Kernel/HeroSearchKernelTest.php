@@ -162,6 +162,37 @@ class HeroSearchKernelTest extends KernelTestBase {
   }
 
   /**
+   * Heading styles (1.13.0): a class only for a chosen style, on both blocks.
+   */
+  public function testHeadingStyles(): void {
+    $data = [
+      'pills' => [['label' => 'Jobs', 'term' => 'jobs']],
+      'card_enabled' => TRUE,
+      'card_heading' => 'HOMES',
+    ];
+    $html = $this->renderHero($data);
+    $this->assertStringNotContainsString('meckco-heading-', $html);
+    $this->assertMatchesRegularExpression('#<h1 id="[^"]+-h" class="meck-hero-search__heading">#', $html);
+    $html = $this->renderHero($data + [
+      'heading_level' => '2',
+      'heading_display' => '1',
+      'pills_heading_display' => 'hidden',
+      'card_heading_display' => '4',
+    ]);
+    $this->assertMatchesRegularExpression('#<h2 id="[^"]+-h" class="meck-hero-search__heading meckco-heading-1">#', $html);
+    $this->assertMatchesRegularExpression('#<h2 id="[^"]+-p" class="meck-hero-search__popular-heading visually-hidden">Popular searches</h2>#', $html);
+    $this->assertMatchesRegularExpression('#<h2 id="[^"]+-c" class="meck-hero-search__card-heading meckco-heading-4">HOMES</h2>#', $html);
+    $block = \Drupal::service('plugin.manager.block')->createInstance('meck_hero_search', ['data' => ['heading_display' => '3']]);
+    $this->assertContains('meck_component_base/heading', $block->build()['#attached']['library']);
+    // The department home hero (same settings) prints it too.
+    $dept = \Drupal::service('plugin.manager.block')->createInstance('meck_hero_dept', [
+      'data' => ['heading_display' => '3', 'pills_site' => FALSE],
+    ]);
+    $build = $dept->build();
+    $this->assertMatchesRegularExpression('#class="meck-hero-search__heading meckco-heading-3"#', (string) \Drupal::service('renderer')->renderInIsolation($build));
+  }
+
+  /**
    * 1.6.0 photo design: backdrop, tint, wave and accent; classic has none.
    */
   public function testPhotoDesign(): void {

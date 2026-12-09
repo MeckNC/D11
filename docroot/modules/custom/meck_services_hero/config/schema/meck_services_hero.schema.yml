@@ -11,6 +11,9 @@ block.settings.meck_services_hero:
     heading_tag:
       type: string
       label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Heading style'
     lead:
       type: text
       label: 'Lead'

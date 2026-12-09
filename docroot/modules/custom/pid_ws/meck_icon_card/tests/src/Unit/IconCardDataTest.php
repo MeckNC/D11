@@ -63,6 +63,17 @@ class IconCardDataTest extends UnitTestCase {
     $this->assertSame([], $d['cards']);
     $this->assertSame('2', IconCardData::normalize(['heading_level' => '9'])['heading_level']);
     $this->assertSame('6', IconCardData::cardLevel(IconCardData::normalize(['heading_level' => '6'])));
+    // 1.4.0: heading styles; card titles cannot be hidden.
+    $this->assertSame('', IconCardData::normalize([])['heading_display']);
+    $this->assertSame('', IconCardData::normalize([])['card_display']);
+    $styled = IconCardData::normalize(['heading_display' => 'hidden', 'card_display' => 'hidden']);
+    $this->assertSame('hidden', $styled['heading_display']);
+    $this->assertSame('', $styled['card_display']);
+    $this->assertSame('4', IconCardData::normalize(['card_display' => 4])['card_display']);
+    $this->assertSame('', IconCardData::normalize(['heading_display' => 'h9'])['heading_display']);
+    $this->assertSame('meckco-heading-2', IconCardData::displayClass('2'));
+    $this->assertSame('visually-hidden', IconCardData::displayClass('hidden'));
+    $this->assertSame('', IconCardData::displayClass(''));
     foreach (['1', '2', '3', '4', '5', '6'] as $n) {
       $this->assertSame($n, IconCardData::normalize(['columns' => $n])['columns']);
     }

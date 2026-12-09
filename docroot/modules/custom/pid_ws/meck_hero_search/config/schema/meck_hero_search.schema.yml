@@ -8,6 +8,7 @@ block.settings.meck_hero_search:
       mapping:
         heading: { type: label, label: 'Heading' }
         heading_level: { type: string, label: 'Heading level (1-6)' }
+        heading_display: { type: string, label: 'Heading style: empty (same as the level), 1 to 6, or hidden' }
         intro: { type: text, label: 'Intro line' }
         search_label: { type: label, label: 'Search box label' }
         search_placeholder: { type: label, label: 'Placeholder' }
@@ -16,6 +17,7 @@ block.settings.meck_hero_search:
         search_param: { type: string, label: 'Search parameter name' }
         pills_heading: { type: label, label: 'Popular searches heading' }
         pills_heading_level: { type: string, label: 'Popular searches heading level' }
+        pills_heading_display: { type: string, label: 'Popular searches heading style: empty (same as the level), 1 to 6, or hidden' }
         pills:
           type: sequence
           label: 'Approved Popular searches pills (the only pills shown)'
@@ -52,6 +54,7 @@ block.settings.meck_hero_search:
         card_tag_color: { type: string, label: 'Card tag color (palette ref)' }
         card_heading: { type: label, label: 'Card heading' }
         card_heading_level: { type: string, label: 'Card heading level' }
+        card_heading_display: { type: string, label: 'Card heading style: empty (same as the level) or 1 to 6' }
         card_body: { type: text, label: 'Card text' }
         card_button_text: { type: label, label: 'Card button text' }
         card_button_link: { type: string, label: 'Card button link' }

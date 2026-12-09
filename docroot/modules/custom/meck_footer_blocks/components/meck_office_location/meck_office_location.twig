@@ -42,7 +42,12 @@
 {% if title or locations or hours or phone or email %}
   <div class="meck-office-location">
     {% if title %}
-      <h2 class="meck-office-location__title">{{ title }}</h2>
+      {#- 1.1.0: heading_level 1-6 (default 2); heading_display '' (no class),
+          '1'-'6' (meckco-heading-N) or 'hidden' (visually-hidden). -#}
+      {% set hl = (heading_level ?? 2) in [1, 2, 3, 4, 5, 6, '1', '2', '3', '4', '5', '6'] ? (heading_level ?? 2) : 2 %}
+      {% set hd = (heading_display ?? '') ~ '' %}
+      {% set hc = hd == 'hidden' ? 'visually-hidden' : (hd in ['1', '2', '3', '4', '5', '6'] ? 'meckco-heading-' ~ hd : '') %}
+      <h{{ hl }} class="meck-office-location__title{{ hc ? ' ' ~ hc }}">{{ title }}</h{{ hl }}>
     {% endif %}
     <dl class="meck-office-location__list">
       {% for location in locations %}

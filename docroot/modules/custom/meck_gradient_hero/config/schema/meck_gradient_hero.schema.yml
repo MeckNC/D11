@@ -10,7 +10,10 @@ block.settings.meck_gradient_hero:
       label: 'Title'
     heading_level:
       type: string
-      label: 'Heading level (2-6)'
+      label: 'Heading level (1-6)'
+    heading_display:
+      type: string
+      label: 'Heading style: empty (same as the level), 1 to 6, or hidden'
     summary:
       type: text
       label: 'Summary'

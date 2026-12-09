@@ -46,7 +46,11 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
   public const DEFAULTS = [
     'title' => '',
     'title_tag' => '2',
+    // 1.5.0: heading styles: '' (same as the level), '1' to '6' (looks like
+    // that level) or 'hidden' (screen readers only; the title only).
+    'title_tag_style' => '',
     'card_title_tag' => '3',
+    'card_title_tag_style' => '',
     'layout' => 'list',
     'columns' => 3,
     'limit' => 6,
@@ -57,6 +61,7 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
     'show_facilities' => FALSE,
     'group_by' => 'none',
     'group_title_tag' => '2',
+    'group_title_tag_style' => '',
     'show_department_description' => FALSE,
     'show_department_image' => FALSE,
     'department_colors' => [],
@@ -155,6 +160,12 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
     foreach (['title_tag', 'card_title_tag', 'group_title_tag'] as $key) {
       if (!preg_match('/^[2-6]$/', $out[$key])) {
         $out[$key] = self::DEFAULTS[$key];
+      }
+    }
+    foreach (['title_tag_style', 'card_title_tag_style', 'group_title_tag_style'] as $key) {
+      $allowed = $key === 'title_tag_style' ? Heading::displayOptions() : static::styleOptions();
+      if (!isset($allowed[$out[$key]])) {
+        $out[$key] = '';
       }
     }
     foreach (['layout' => self::LAYOUTS, 'group_by' => self::GROUP_BY, 'summary' => self::SUMMARIES] as $key => $allowed) {
@@ -270,6 +281,39 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
     return $out;
   }
 
+  /**
+   * Card and group title style options: Heading::displayOptions(), no hidden.
+   */
+  protected static function styleOptions(): array {
+    $options = Heading::displayOptions();
+    unset($options[Heading::HIDDEN]);
+    return $options;
+  }
+
+  /**
+   * The heading class for a style: '', meckco-heading-N or visually-hidden.
+   */
+  public static function styleClass(string $style): string {
+    return match (TRUE) {
+      $style === Heading::HIDDEN => 'visually-hidden',
+      (bool) preg_match('/^[1-6]$/', $style) => 'meckco-heading-' . $style,
+      default => '',
+    };
+  }
+
+  /**
+   * A heading style select (shown directly after its level select).
+   */
+  protected function styleElement(TranslatableMarkup $title, array $options, string $value): array {
+    return [
+      '#type' => 'select',
+      '#title' => $title,
+      '#options' => $options,
+      '#default_value' => $value,
+      '#description' => $this->t('How big the heading looks. It does not change the heading level.'),
+    ];
+  }
+
   public function buildConfigurationForm(array $form, FormStateInterface $form_state) {
     $form = parent::buildConfigurationForm($form, $form_state);
     Heading::adminLabelField($form);
@@ -292,6 +336,7 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
       '#options' => static::headingOptions(),
       '#default_value' => $c['title_tag'],
     ];
+    $form['title_tag_style'] = $this->styleElement($this->t('Heading style'), Heading::displayOptions(), $c['title_tag_style']);
     $form['source'] = [
       '#type' => 'radios',
       '#title' => $this->t('Services shown'),
@@ -324,6 +369,7 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
       '#default_value' => $c['group_title_tag'],
       '#description' => $this->t('Use a level below the Heading above when there is one, and above the card titles.'),
     ];
+    $form['department']['group_title_tag_style'] = $this->styleElement($this->t('Group title style'), static::styleOptions(), $c['group_title_tag_style']);
     $form['department']['show_department_description'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Display department description'),
@@ -488,6 +534,7 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
       '#options' => static::headingOptions(),
       '#default_value' => $c['card_title_tag'],
     ];
+    $form['card_title_tag_style'] = $this->styleElement($this->t('Card title style'), static::styleOptions(), $c['card_title_tag_style']);
     $form['link'] = [
       '#type' => 'details',
       '#title' => $this->t('"See More" link'),
@@ -661,10 +708,10 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
 
   public function blockSubmit($form, FormStateInterface $form_state): void {
     $values = [];
-    foreach (['title', 'title_tag', 'card_title_tag', 'layout', 'columns', 'limit', 'summary', 'display_images', 'show_facilities', 'group_by'] as $key) {
+    foreach (['title', 'title_tag', 'title_tag_style', 'card_title_tag', 'card_title_tag_style', 'layout', 'columns', 'limit', 'summary', 'display_images', 'show_facilities', 'group_by'] as $key) {
       $values[$key] = $form_state->getValue($key);
     }
-    foreach (['group_title_tag', 'show_department_description', 'show_department_image'] as $key) {
+    foreach (['group_title_tag', 'group_title_tag_style', 'show_department_description', 'show_department_image'] as $key) {
       $values[$key] = $form_state->getValue(['department', $key]);
     }
     foreach ([...array_keys(self::VOCABULARIES), 'departments'] as $key) {
@@ -891,16 +938,19 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
       '#id' => $this->htmlId(),
       '#title' => $c['title'],
       '#title_level' => (int) $c['title_tag'],
+      '#title_class' => static::styleClass($c['title_tag_style']),
       '#card_level' => (int) $c['card_title_tag'],
+      '#card_class' => static::styleClass($c['card_title_tag_style']),
       '#layout' => $c['layout'],
       '#columns' => $c['columns'],
       '#cards' => $cards,
       '#groups' => $groups,
       '#group_level' => (int) $c['group_title_tag'],
+      '#group_class' => static::styleClass($c['group_title_tag_style']),
       '#accent' => $this->colorCss($c['accent']),
       '#link' => $link,
       '#icons' => ['arrow' => Markup::create(Icon::markup('chevron-right', 'solid'))],
-      '#attached' => ['library' => ['meck_services_cards/cards']],
+      '#attached' => ['library' => ['meck_services_cards/cards', 'meck_component_base/heading']],
       '#cache' => $cache,
     ];
   }

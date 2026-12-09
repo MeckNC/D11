@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\meck_icon_card;
 
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\meck_component_base\Heading;
 use Drupal\meck_component_base\LinkField;
 
 /**
@@ -41,6 +42,10 @@ final class IconCardData {
     return [
       'heading' => 'Popular Services',
       'heading_level' => '2',
+      // 1.4.0: heading styles ('' = same as the level). The heading may be
+      // 'hidden' (screen readers only); card titles may not.
+      'heading_display' => '',
+      'card_display' => '',
       'intro' => '',
       'show_all' => TRUE,
       'all_text' => 'All services and departments',
@@ -71,6 +76,28 @@ final class IconCardData {
   }
 
   /**
+   * A heading style: '', '1'-'6' or (when allowed) 'hidden'; else ''.
+   */
+  public static function display(mixed $value, bool $hidden = TRUE): string {
+    $value = is_scalar($value) ? (string) $value : '';
+    $options = Heading::displayOptions();
+    if (!$hidden) {
+      unset($options[Heading::HIDDEN]);
+    }
+    return isset($options[$value]) ? $value : '';
+  }
+
+  /**
+   * The class of a heading style: '', visually-hidden or meckco-heading-N.
+   */
+  public static function displayClass(string $display): string {
+    if ($display === Heading::HIDDEN) {
+      return 'visually-hidden';
+    }
+    return preg_match('/^[1-6]$/', $display) ? 'meckco-heading-' . $display : '';
+  }
+
+  /**
    * The card title level: one below the section heading (H6 at most).
    */
   public static function cardLevel(array $data): string {
@@ -85,6 +112,8 @@ final class IconCardData {
     $out = [
       'heading' => static::line($d['heading'], 120),
       'heading_level' => static::level($d['heading_level']),
+      'heading_display' => static::display($d['heading_display']),
+      'card_display' => static::display($d['card_display'], FALSE),
       'intro' => static::line($d['intro'], 300),
       // 1.3.0: the "view all" link can be turned off without losing its
       // text and address.

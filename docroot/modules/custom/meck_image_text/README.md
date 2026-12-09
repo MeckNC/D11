@@ -14,8 +14,10 @@ form, up to 12). Each item is a two-column band:
   Button style.
 
 Block settings: an optional heading above the items, its **heading level**
-and the **item heading level** (H2-H6, selectable), and the **image width**
-(40%, 50% or 60%). Phones and narrow sections show the image above the text.
+and the **item heading level** (H2-H6, selectable), a **Heading style** and
+an **Item title style** (how big each looks: the same as its level, like
+H1-H6, or, for the heading only, screen-reader only; 1.3.0), and the
+**image width** (40%, 50% or 60%). Phones and narrow sections show the image above the text.
 Body text is left-aligned.
 
 Requires meck_component_base, meck_buttons (1.4.0+), meck_colors and

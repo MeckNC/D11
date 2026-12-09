@@ -6,6 +6,12 @@
  * Only box sizing changes. Font size, color, underline and the HTML stay as
  * they are. Map links (https:// or /path) are not matched.
  */
+/* 1.1.0: a Heading style (meckco-heading-N) sets the size; the heading
+   keeps the surrounding text color (white in the dark footer). */
+.meck-office-location .meck-office-location__title[class*="meckco-heading-"] {
+  color: inherit;
+}
+
 .meck-office-location a[href^="tel:"],
 .meck-office-location a[href^="mailto:"] {
   display: inline-flex;

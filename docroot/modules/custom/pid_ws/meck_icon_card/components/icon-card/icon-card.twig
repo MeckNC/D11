@@ -16,7 +16,7 @@
     <div class="mic__head">
       <div class="mic__head-text">
         {% if heading %}
-          <{{ heading_level }} id="{{ id }}-h" class="mic__heading">{{ heading }}</{{ heading_level }}>
+          <{{ heading_level }} id="{{ id }}-h" class="mic__heading{{ heading_class ? ' ' ~ heading_class }}">{{ heading }}</{{ heading_level }}>
         {% endif %}
         {% if intro %}
           <p class="mic__intro">{{ intro }}</p>
@@ -38,7 +38,7 @@
               <svg class="mic__glyph" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M10.5 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             {%- endif -%}
           </span>
-          <{{ card_level }} class="mic__title"><a class="mic__link" href="{{ card.link.href }}"{% for k, v in card.link.attributes %} {{ k }}="{{ v }}"{% endfor %}>{{ card.title }}{% if card.link.suffix %}<span class="visually-hidden"> {{ card.link.suffix }}</span>{% endif %}</a><svg class="mic__arrow" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></{{ card_level }}>
+          <{{ card_level }} class="mic__title{{ card_class ? ' ' ~ card_class }}"><a class="mic__link" href="{{ card.link.href }}"{% for k, v in card.link.attributes %} {{ k }}="{{ v }}"{% endfor %}>{{ card.title }}{% if card.link.suffix %}<span class="visually-hidden"> {{ card.link.suffix }}</span>{% endif %}</a><svg class="mic__arrow" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></{{ card_level }}>
           {% if card.description %}
             <p class="mic__desc">{{ card.description }}</p>
           {% endif %}

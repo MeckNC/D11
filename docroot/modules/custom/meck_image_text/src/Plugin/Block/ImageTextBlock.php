@@ -126,12 +126,26 @@ final class ImageTextBlock extends BlockBase implements ContainerFactoryPluginIn
       '#options' => static::levels(),
       '#default_value' => $d['heading_level'],
     ];
+    $form['section']['heading_display'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Heading style'),
+      '#options' => Heading::displayOptions(),
+      '#default_value' => $d['heading_display'],
+      '#description' => $this->t('How big the heading looks. It does not change the heading level.'),
+    ];
     $form['section']['item_level'] = [
       '#type' => 'select',
       '#title' => $this->t('Item heading level'),
       '#options' => static::levels(),
       '#default_value' => $d['item_level'],
       '#description' => $this->t('Each item\'s heading. Use a level below the Heading above when there is one.'),
+    ];
+    $form['section']['item_display'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Item title style'),
+      '#options' => array_diff_key(Heading::displayOptions(), [Heading::HIDDEN => TRUE]),
+      '#default_value' => $d['item_display'],
+      '#description' => $this->t('How big the heading looks. It does not change the heading level.'),
     ];
     $form['section']['split'] = [
       '#type' => 'select',
@@ -380,7 +394,9 @@ final class ImageTextBlock extends BlockBase implements ContainerFactoryPluginIn
     return ImageTextData::normalize([
       'heading' => $v['section']['heading'] ?? '',
       'heading_level' => $v['section']['heading_level'] ?? '2',
+      'heading_display' => $v['section']['heading_display'] ?? '',
       'item_level' => $v['section']['item_level'] ?? '2',
+      'item_display' => $v['section']['item_display'] ?? '',
       'split' => $v['section']['split'] ?? '50',
       'card' => $v['section']['card'] ?? 'rounded',
       'items' => array_values(static::rows($form_state)),
@@ -470,11 +486,20 @@ final class ImageTextBlock extends BlockBase implements ContainerFactoryPluginIn
       '#heading' => $d['heading'],
       '#heading_level' => $d['heading_level'],
       '#heading_id' => Html::getUniqueId('mit-heading'),
+      '#heading_display' => $d['heading_display'],
       '#item_level' => $d['item_level'],
+      '#item_display' => $d['item_display'],
       '#split' => $d['split'],
       '#card' => $d['card'],
       '#items' => $items,
-      '#attached' => ['library' => ['meck_image_text/image-text', 'meck_buttons/buttons']],
+      '#attached' => [
+        'library' => [
+          'meck_image_text/image-text',
+          'meck_buttons/buttons',
+          // 1.3.0: fallback styles for the heading style classes.
+          'meck_component_base/heading',
+        ],
+      ],
     ];
     $cache->applyTo($build);
     return $build;

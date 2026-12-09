@@ -11,6 +11,9 @@ block.settings.meck_page_alert:
     heading_level:
       type: string
       label: 'Heading level'
+    heading_display:
+      type: string
+      label: 'Heading style: empty (same as the level), 1 to 6, or hidden'
     text:
       type: text_format
       label: Message

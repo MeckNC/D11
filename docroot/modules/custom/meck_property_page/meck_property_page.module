@@ -25,6 +25,7 @@ function meck_property_page_theme(): array {
         'buttons' => [],
         'alert' => NULL,
         'heading_level' => 'h1',
+        'heading_display' => '',
       ],
     ],
     'meck_property_details' => [

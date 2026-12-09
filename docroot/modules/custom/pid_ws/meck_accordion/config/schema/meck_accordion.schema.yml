@@ -8,6 +8,7 @@ block.settings.meck_accordion:
       mapping:
         style: { type: string, label: 'Style (divider, cards or steps)' }
         heading_level: { type: string, label: 'Panel heading level (2-6)' }
+        heading_display: { type: string, label: 'Panel title style: empty (same as the level) or 1 to 6' }
         expand_all: { type: boolean, label: 'Show Expand all / Collapse all' }
         header_color: { type: string, label: 'Header background palette color' }
         panel_color: { type: string, label: 'Panel background palette color' }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0 – Dec. 9, 2026
+
+- Heading style: a Heading style choice next to the heading level, and a Card title style, so the
+  heading and the card titles can look like any level (the heading can also be screen-reader only)
+  wherever the block is placed. Saved blocks look the same.
+
 
 
 ## 1.5.2 – Dec. 7, 2026

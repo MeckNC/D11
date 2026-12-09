@@ -1,4 +1,7 @@
-{% set heading_tag = heading_tag == 'h1' ? 'h1' : 'h2' %}
+{% set heading_tag = heading_tag in ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] ? heading_tag : 'h2' %}
+{# 1.1.0: heading_display '' keeps the hero's size; '1'-'6' looks like that level; 'hidden' is for screen readers only. #}
+{% set heading_display = heading_display|default('')|trim %}
+{% set heading_class = heading_display == 'hidden' ? 'visually-hidden' : (heading_display in ['1', '2', '3', '4', '5', '6'] ? 'meckco-heading-' ~ heading_display : '') %}
 {% set has_image = rendered_image or image.src %}
 {% set safe_link = link_url and link_url matches '~^(?:/(?![/\\x5c])|#|https?://|mailto:|tel:)~i' %}
 {% set safe_palette = palette_style and palette_style matches '/^--meck-services-hero-bg: var[(]--meck-[a-z0-9-]+[)]; --meck-services-hero-fg: (?:#000000|#ffffff)$/iD' %}
@@ -8,7 +11,7 @@
       <p class="meck-services-hero__eyebrow">{{ eyebrow }}</p>
     {% endif %}
     {% if headline %}
-      <{{ heading_tag }} class="meck-services-hero__headline">{{ headline }}</{{ heading_tag }}>
+      <{{ heading_tag }} class="meck-services-hero__headline{{ heading_class ? ' ' ~ heading_class }}">{{ headline }}</{{ heading_tag }}>
     {% endif %}
     {% if lead %}
       <p class="meck-services-hero__lead">{{ lead }}</p>

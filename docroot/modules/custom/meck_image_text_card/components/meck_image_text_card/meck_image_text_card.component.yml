@@ -16,6 +16,12 @@ props:
       - string
       - 'null'
       title: Heading level
+    heading_display:
+      type: string
+      title: Heading style
+      description: How big the heading looks. Empty is the same as the heading level; 1-6 looks like that level; hidden is for screen readers only.
+      enum: ['', '1', '2', '3', '4', '5', '6', hidden]
+      default: ''
     heading_id:
       type:
       - string
@@ -26,6 +32,12 @@ props:
       - string
       - 'null'
       title: Card level
+    card_display:
+      type: string
+      title: Card title style
+      description: How big the card titles look. Empty is the same as the card level; 1-6 looks like that level.
+      enum: ['', '1', '2', '3', '4', '5', '6']
+      default: ''
     intro:
       type:
       - string

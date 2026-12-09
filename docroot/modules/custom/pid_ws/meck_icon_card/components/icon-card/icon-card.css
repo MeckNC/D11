@@ -243,6 +243,11 @@
   font-weight: 700;
   overflow-wrap: anywhere;
 }
+/* 1.4.0: a card title style (meckco-heading-N) sets the size from MeckNC
+   Typography; the title keeps the card's text color. */
+.meck-icon-card .mic__title[class*="meckco-heading-"] {
+  color: var(--mic-text, #333333);
+}
 .meck-icon-card .mic__link {
   color: inherit;
   text-decoration: none;

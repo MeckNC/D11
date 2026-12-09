@@ -14,7 +14,7 @@
   {% if heading or intro %}
     <div class="meck-quick-links__head">
       {% if heading %}
-        <{{ heading_level }} id="{{ id }}-h" class="meck-quick-links__heading">{{ heading }}</{{ heading_level }}>
+        <{{ heading_level }} id="{{ id }}-h" class="meck-quick-links__heading{{ heading_class ? ' ' ~ heading_class }}">{{ heading }}</{{ heading_level }}>
       {% endif %}
       {% if intro %}
         <p class="meck-quick-links__intro">{{ intro }}</p>

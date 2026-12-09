@@ -19,7 +19,7 @@
             <span class="meck-cta__badge" aria-hidden="true">{{ card.icon }}</span>
           {% endif %}
           <div class="meck-cta__body{{ card.text ? '' : ' meck-cta__body--no-text' }}">
-            <{{ heading_level }} class="meck-cta__heading"><a class="meck-cta__link" href="{{ card.href }}"{% for k, v in card.attributes %} {{ k }}="{{ v }}"{% endfor %}>{{ card.heading }}<span class="visually-hidden">, {{ card.button }}{% if card.suffix %} {{ card.suffix }}{% endif %}</span></a></{{ heading_level }}>
+            <{{ heading_level }} class="meck-cta__heading{{ heading_class ? ' ' ~ heading_class }}"><a class="meck-cta__link" href="{{ card.href }}"{% for k, v in card.attributes %} {{ k }}="{{ v }}"{% endfor %}>{{ card.heading }}<span class="visually-hidden">, {{ card.button }}{% if card.suffix %} {{ card.suffix }}{% endif %}</span></a></{{ heading_level }}>
             {% if card.text %}
               <p class="meck-cta__text">{{ card.text }}</p>
             {% endif %}

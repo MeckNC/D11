@@ -103,6 +103,22 @@ final class IconCardBlock extends BlockBase implements ContainerFactoryPluginInt
       '#default_value' => $d['heading_level'],
       '#description' => $this->t('Default H2. Card titles are one level below it (H3 under an H2).'),
     ];
+    $form['text']['heading_display'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Heading style'),
+      '#options' => Heading::displayOptions(),
+      '#default_value' => $d['heading_display'],
+      '#description' => $this->t('How big the heading looks. It does not change the heading level.'),
+    ];
+    $card_options = Heading::displayOptions();
+    unset($card_options[Heading::HIDDEN]);
+    $form['text']['card_display'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Card title style'),
+      '#options' => $card_options,
+      '#default_value' => $d['card_display'],
+      '#description' => $this->t('How big the card titles look. It does not change the heading level.'),
+    ];
     $form['text']['intro'] = [
       '#type' => 'textarea',
       '#title' => $this->t('Intro line (optional)'),
@@ -420,6 +436,8 @@ final class IconCardBlock extends BlockBase implements ContainerFactoryPluginInt
     return IconCardData::normalize([
       'heading' => $v['text']['heading'] ?? '',
       'heading_level' => $v['text']['heading_level'] ?? '2',
+      'heading_display' => $v['text']['heading_display'] ?? '',
+      'card_display' => $v['text']['card_display'] ?? '',
       'intro' => $v['text']['intro'] ?? '',
       'show_all' => (bool) ($v['all']['show_all'] ?? TRUE),
       'all_text' => $v['all']['all_text'] ?? '',

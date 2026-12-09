@@ -1,0 +1,9 @@
+# Every Meck Services Cards setting (headings and heading styles included),
+# plus this block's own.
+block.settings.meck_historic_property_cards:
+  type: block.settings.meck_services_cards
+  label: 'Meck Historic Property Cards block'
+  mapping:
+    show:
+      type: string
+      label: 'Show: properties or areas'

@@ -46,6 +46,7 @@ function meck_tabs_theme(): array {
         'id' => '',
         'heading' => '',
         'heading_level' => 'h2',
+        'heading_display' => '',
         'intro' => '',
         'phone_mode' => 'swipe',
         'style' => '',

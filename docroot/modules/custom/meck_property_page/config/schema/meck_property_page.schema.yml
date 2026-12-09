@@ -1,0 +1,10 @@
+block.settings.meck_property_header:
+  type: block_settings
+  label: 'Meck property header block'
+  mapping:
+    heading_level:
+      type: string
+      label: 'Name heading level (h1 to h6)'
+    heading_display:
+      type: string
+      label: 'Heading style'

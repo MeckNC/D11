@@ -120,6 +120,14 @@ final class CommissionerCardsBlock extends BlockBase {
       '#default_value' => $d['heading_level'],
       '#description' => $this->t('Use H3 when the cards sit under an H2 section heading, like "Meet your County Commissioners".'),
     ];
+    // 1.8.0: how big the names look, apart from their level.
+    $form['layout']['heading_display'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Name style'),
+      '#options' => array_diff_key(Heading::displayOptions(), [Heading::HIDDEN => '']),
+      '#default_value' => $d['heading_display'] ?? '',
+      '#description' => $this->t('How big the heading looks. It does not change the heading level.'),
+    ];
     $form['layout']['chair_featured'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Give the Chair a row of its own with a larger photo'),
@@ -395,6 +403,7 @@ final class CommissionerCardsBlock extends BlockBase {
       'columns' => $form_state->getValue(['layout', 'columns']),
       'style' => $form_state->getValue(['layout', 'style']),
       'heading_level' => $form_state->getValue(['layout', 'heading_level']),
+      'heading_display' => $form_state->getValue(['layout', 'heading_display']),
       'button_text' => $form_state->getValue(['layout', 'button_text']),
       'chair_featured' => (bool) $form_state->getValue(['layout', 'chair_featured']),
       'cards' => array_values($this->submittedCards($form_state)),

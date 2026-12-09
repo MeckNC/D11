@@ -41,6 +41,8 @@ final class CommissionerRenderer {
         '#columns' => (int) $data['columns'],
         '#style' => $data['style'] ?? 'full',
         '#heading_tag' => 'h' . $data['heading_level'],
+        // 1.8.0: the names' style class ('' keeps the card's own size).
+        '#heading_class' => ($data['heading_display'] ?? '') !== '' ? 'meckco-heading-' . $data['heading_display'] : '',
         '#button_text' => $data['button_text'],
         '#icons' => [
           'arrow' => static::icon('arrow-right'),
@@ -48,7 +50,9 @@ final class CommissionerRenderer {
         ],
         '#chair' => $chair,
         '#cards' => $cards,
-        '#attached' => ['library' => ['meck_commissioner_cards/cards', 'meck_buttons/buttons']],
+        '#attached' => [
+          'library' => ['meck_commissioner_cards/cards', 'meck_buttons/buttons', 'meck_component_base/heading'],
+        ],
       ];
       // The Meck button colors are managed on www and can change.
       $cacheability->addCacheTags(['meck_buttons:styles']);

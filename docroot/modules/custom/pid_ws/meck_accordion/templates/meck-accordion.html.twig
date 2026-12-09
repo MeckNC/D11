@@ -10,6 +10,7 @@
  * Variables:
  * - style: divider, cards or steps.
  * - heading_level: 2 to 6.
+ * - heading_class: '' or meckco-heading-N (the Panel title style).
  * - expand_all: show the Expand all / Collapse all button.
  * - controls: the panel IDs, space separated (aria-controls of that button).
  * - panels: title, body, icon (render arrays), open, anchor.
@@ -22,7 +23,7 @@
   {%- for p in panels %}
   <div class="meck-accordion__item" id="{{ p.anchor }}">
     {%- if style == 'steps' %}<span class="meck-accordion__number" aria-hidden="true">{{ loop.index }}</span>{% endif -%}
-    <{{ h }} class="meck-accordion__heading"><button type="button" class="meck-accordion__button" id="{{ p.anchor }}-button" aria-expanded="true" aria-controls="{{ p.anchor }}-panel"{% if p.open %} data-start-open{% endif %}>{% if p.icon %}{{ p.icon }}{% endif %}<span class="meck-accordion__title">{% if style == 'steps' %}<span class="visually-hidden">{{ 'Step @n: '|t({'@n': loop.index}) }}</span>{% endif %}{{ p.title }}</span><span class="meck-accordion__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false" width="18" height="18"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></{{ h }}>
+    <{{ h }} class="meck-accordion__heading{% if heading_class %} {{ heading_class }}{% endif %}"><button type="button" class="meck-accordion__button" id="{{ p.anchor }}-button" aria-expanded="true" aria-controls="{{ p.anchor }}-panel"{% if p.open %} data-start-open{% endif %}>{% if p.icon %}{{ p.icon }}{% endif %}<span class="meck-accordion__title">{% if style == 'steps' %}<span class="visually-hidden">{{ 'Step @n: '|t({'@n': loop.index}) }}</span>{% endif %}{{ p.title }}</span><span class="meck-accordion__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false" width="18" height="18"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></{{ h }}>
     <div class="meck-accordion__panel" id="{{ p.anchor }}-panel" role="region" aria-labelledby="{{ p.anchor }}-button"><div class="meck-accordion__body">{{ p.body }}</div></div>
   </div>
   {%- endfor %}

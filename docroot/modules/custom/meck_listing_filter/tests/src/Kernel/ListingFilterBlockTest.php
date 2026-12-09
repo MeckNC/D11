@@ -57,10 +57,10 @@ class ListingFilterBlockTest extends KernelTestBase {
   /**
    * Renders the block for an address query.
    */
-  protected function renderBlock(array $query = []): string {
+  protected function renderBlock(array $query = [], array $extra = []): string {
     $request = Request::create('/things', 'GET', $query);
     $this->container->get('request_stack')->push($request);
-    $settings = [
+    $settings = $extra + [
       'source' => 'test',
       'per_page' => 2,
       'show_more' => 3,
@@ -83,7 +83,7 @@ class ListingFilterBlockTest extends KernelTestBase {
     $this->assertStringContainsString('Showing 1 – 4 of 4 things', $html);
     $this->assertStringContainsString('mlf--grid', $html);
     $this->assertStringContainsString('meck-button meck-button--solid meck-button--green mlf__submit', $html);
-    $this->assertStringContainsString('Red <span class="mlf__option-count">(2)</span>', $html);
+    $this->assertStringContainsString('Red <span class="mlf__option-count" data-mlf-count>(2)</span>', $html);
     $this->assertStringContainsString('Blue House', $html);
     $this->assertStringContainsString('Red Mill', $html);
     // Apply, and a disabled Clear All until something is chosen.
@@ -125,6 +125,30 @@ class ListingFilterBlockTest extends KernelTestBase {
     $this->assertTrue($snapshot->refresh('test'));
     $this->assertCount(1, $snapshot->get('test')['items']);
     $this->assertSame('meck_listing_filter:test', Snapshot::cacheTag('test'));
+  }
+
+  /**
+   * Heading and result title level and style (1.7.0).
+   */
+  public function testHeadingLevels(): void {
+    $html = $this->renderBlock();
+    $this->assertMatchesRegularExpression('#<h2 class="mlf__heading" id="[^"]+">Filters</h2>#', $html);
+    $this->assertStringContainsString('<h3 class="mlf-card__title">', $html);
+    $this->assertStringNotContainsString('meckco-heading-', $html);
+
+    $html = $this->renderBlock([], [
+      'heading_level' => '3',
+      'heading_display' => 'hidden',
+      'card_level' => '4',
+      'card_display' => '5',
+    ]);
+    $this->assertMatchesRegularExpression('#<h3 class="mlf__heading visually-hidden" id="[^"]+">Filters</h3>#', $html);
+    $this->assertStringContainsString('<h4 class="mlf-card__title meckco-heading-5">', $html);
+    $this->assertStringNotContainsString('<h2 class="mlf__heading', $html);
+
+    // Unknown values fall back; cards have no hidden style.
+    $this->assertSame(['3', ''], MeckListingFilterBlock::headingValues('9', 'hidden', '3', FALSE));
+    $this->assertSame(['1', '2'], MeckListingFilterBlock::headingValues('1', '2', '3'));
   }
 
   /**

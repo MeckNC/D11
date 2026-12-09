@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0 – Dec. 9, 2026
+
+- Heading style: a Heading style choice next to the heading level, so the
+  section heading can look like any level (or be screen-reader only)
+  wherever the block is placed. It does not change the heading level.
+  Saved blocks look the same (empty style: no class). The Canvas component
+  has the same optional Heading style prop. Content inside the tabs keeps
+  its levels as before.
+
 ## 1.3.7 – Dec. 4, 2026
 
 - The tab picker's "Blocks from Block layout" lists only blocks of the

@@ -8,6 +8,7 @@ block.settings.meck_cta:
       mapping:
         columns: { type: string, label: 'Cards per row (1, 2 or 3)' }
         heading_level: { type: string, label: 'Card heading level (2-6)' }
+        heading_display: { type: string, label: 'Card heading style: empty (same as the level) or 1 to 6' }
         cards:
           type: sequence
           label: 'Cards'

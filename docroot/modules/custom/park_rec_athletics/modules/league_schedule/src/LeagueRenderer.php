@@ -11,6 +11,7 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Url;
+use Drupal\meck_component_base\Heading;
 use Drupal\park_rec_athletics\AthleticsLists;
 
 /**
@@ -40,6 +41,8 @@ class LeagueRenderer {
     return [
       'display' => 'both',
       'heading_level' => 'h2',
+      // 1.4.0: title style: '' (same as the level), '1' to '6' or 'hidden'.
+      'heading_display' => '',
       'heading_text' => '',
       'hide_rank_column' => FALSE,
       'show_updated' => TRUE,
@@ -67,10 +70,28 @@ class LeagueRenderer {
    */
   public static function htmlId(int $league_id, array $options): string {
     $o = $options + self::defaultOptions();
-    $seed = serialize(array_diff_key($o, ['team' => 0, 'instance' => '']));
+    // The title style (1.4.0) is left out, so saved blocks keep their ids.
+    $seed = serialize(array_diff_key($o, ['team' => 0, 'instance' => '', 'heading_display' => '']));
     $instance = (string) $o['instance'];
     $uid = 'ls-' . $league_id . '-' . substr(hash('crc32b', $instance === '' ? $seed : $seed . ':' . $instance), 0, 6);
     return $instance === '' ? Html::getUniqueId($uid) : $uid;
+  }
+
+  /**
+   * The title class for a style (1.4.0).
+   *
+   * @param string $display
+   *   The style: '' (same as the level), '1' to '6' or 'hidden'.
+   *
+   * @return string
+   *   '', meckco-heading-N or visually-hidden.
+   */
+  public static function headingClass(string $display): string {
+    return match (TRUE) {
+      $display === Heading::HIDDEN => 'visually-hidden',
+      (bool) preg_match('/^[1-6]$/', $display) => 'meckco-heading-' . $display,
+      default => '',
+    };
   }
 
   /**
@@ -116,6 +137,7 @@ class LeagueRenderer {
       '#id' => $uid,
       '#league_name' => $league['name'],
       '#heading_tag' => 'h' . $level,
+      '#heading_class' => self::headingClass((string) $o['heading_display']),
       '#heading_text' => trim((string) $o['heading_text']) !== '' ? trim((string) $o['heading_text']) : $league['name'],
       '#sub_tag' => $h(1),
       '#week_tag' => $h(2),
@@ -127,7 +149,7 @@ class LeagueRenderer {
       '#icons' => Icons::all(),
       '#show_standings' => in_array($o['display'], ['both', 'standings'], TRUE),
       '#show_schedule' => in_array($o['display'], ['both', 'schedule'], TRUE),
-      '#attached' => ['library' => array_merge(['league_schedule/league'], Icons::libraries())],
+      '#attached' => ['library' => array_merge(['league_schedule/league', 'meck_component_base/heading'], Icons::libraries())],
     ];
 
     if ($build['#show_standings']) {

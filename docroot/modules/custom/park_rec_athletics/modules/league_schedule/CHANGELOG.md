@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0 – Dec. 9, 2026
+
+- Heading style: a Heading style choice next to the heading level, so
+  the title can look like any level (or be screen-reader only) wherever
+  the block is placed. Saved blocks look the same (and keep their HTML
+  ids).
+
 ## 1.3.5 – Nov. 26, 2026
 
 - The "Show games" filter button is a Meck Button (White Orange).

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 (Dec. 9, 2026)
+
+- Panel title style: a Panel title style choice next to the panel title
+  heading level, so the panel titles can look like any level wherever the
+  block is placed. It does not change the heading level. Saved blocks look
+  the same (empty style: no class, no extra library).
+
 ## 1.0.3
 
 - Clear the panel's opening class when the reveal ends, with a 300 ms fallback.

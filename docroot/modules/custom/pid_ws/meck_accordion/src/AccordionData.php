@@ -10,6 +10,7 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\meck_component_base\ButtonStyles;
 use Drupal\meck_component_base\ComponentColors;
 use Drupal\meck_component_base\FormattedText;
+use Drupal\meck_component_base\Heading;
 use Drupal\meck_fontawesome\Icon;
 
 /**
@@ -20,6 +21,8 @@ use Drupal\meck_fontawesome\Icon;
  *   steps).
  * - heading_level: '2' to '6', the heading element around every panel
  *   button (page outline).
+ * - heading_display: '' (same as the level) or '1' to '6', how big the
+ *   panel titles look (adds meckco-heading-N; not the heading level).
  * - expand_all: TRUE to show the "Expand all / Collapse all" button.
  * - panels: 1 to MAX_PANELS panels. A panel is a plain-text title, a rich
  *   text body (value + text format), open (start open; FALSE by default)
@@ -68,11 +71,21 @@ final class AccordionData {
     return [
       'style' => 'divider',
       'heading_level' => '3',
+      'heading_display' => '',
       'expand_all' => FALSE,
       'header_color' => '',
       'panel_color' => '',
       'panels' => [],
     ];
+  }
+
+  /**
+   * Panel title style options: same as the level, or look like H1 to H6.
+   */
+  public static function displayOptions(): array {
+    $options = Heading::displayOptions();
+    unset($options[Heading::HIDDEN]);
+    return $options;
   }
 
   /**
@@ -101,6 +114,7 @@ final class AccordionData {
     $d = static::defaults();
     $style = (string) ($data['style'] ?? $d['style']);
     $level = (string) ($data['heading_level'] ?? $d['heading_level']);
+    $display = (string) ($data['heading_display'] ?? '');
     $panels = [];
     foreach ((array) ($data['panels'] ?? []) as $panel) {
       if (!is_array($panel)) {
@@ -114,6 +128,7 @@ final class AccordionData {
     return [
       'style' => in_array($style, static::STYLES, TRUE) ? $style : $d['style'],
       'heading_level' => preg_match('/^[2-6]$/', $level) ? $level : $d['heading_level'],
+      'heading_display' => isset(static::displayOptions()[$display]) ? $display : '',
       'expand_all' => !empty($data['expand_all']),
       'header_color' => static::color($data['header_color'] ?? '', 'button'),
       'panel_color' => static::color($data['panel_color'] ?? '', 'background'),

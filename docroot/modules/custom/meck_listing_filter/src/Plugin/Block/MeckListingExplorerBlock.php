@@ -41,11 +41,16 @@ class MeckListingExplorerBlock extends BlockBase implements ContainerFactoryPlug
   public const DEFAULTS = [
     'source' => '',
     'heading' => '',
+    // 1.7.0: level and style of the heading and of the Popular heading.
+    'heading_level' => '2',
+    'heading_display' => '',
     'target' => '',
     'groups' => [],
     'button' => 'Apply',
     'popular' => TRUE,
     'popular_heading' => '',
+    'popular_heading_level' => '3',
+    'popular_heading_display' => '',
     // 1.3.0: the Popular list is set up here, in the component.
     'popular_count' => 9,
     'popular_columns' => 3,
@@ -120,6 +125,10 @@ class MeckListingExplorerBlock extends BlockBase implements ContainerFactoryPlug
       '#placeholder' => $this->t('Park Explorer'),
       '#maxlength' => 80,
     ];
+    [$level, $display] = MeckListingFilterBlock::headingValues($config['heading_level'], $config['heading_display'], '2');
+    $heading = MeckListingFilterBlock::headingElements($level, $display);
+    $form['heading_level'] = $heading['level'];
+    $form['heading_display'] = $heading['display'];
     $form['target'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Filter page'),
@@ -166,6 +175,16 @@ class MeckListingExplorerBlock extends BlockBase implements ContainerFactoryPlug
       '#maxlength' => 80,
       '#parents' => ['settings', 'popular_heading'],
     ];
+    [$level, $display] = MeckListingFilterBlock::headingValues($config['popular_heading_level'], $config['popular_heading_display'], '3');
+    $heading = MeckListingFilterBlock::headingElements($level, $display);
+    $form['popular_settings']['popular_heading_level'] = [
+      '#title' => $this->t('Popular heading level'),
+      '#parents' => ['settings', 'popular_heading_level'],
+    ] + $heading['level'];
+    $form['popular_settings']['popular_heading_display'] = [
+      '#title' => $this->t('Popular heading style'),
+      '#parents' => ['settings', 'popular_heading_display'],
+    ] + $heading['display'];
     $form['popular_settings']['popular_count'] = [
       '#type' => 'number',
       '#title' => $this->t('How many to show'),
@@ -243,6 +262,8 @@ class MeckListingExplorerBlock extends BlockBase implements ContainerFactoryPlug
     $values = $form_state->getValues();
     $this->configuration['source'] = (string) ($values['source'] ?? '');
     $this->configuration['heading'] = trim((string) ($values['heading'] ?? ''));
+    [$this->configuration['heading_level'], $this->configuration['heading_display']] = MeckListingFilterBlock::headingValues($values['heading_level'] ?? '2', $values['heading_display'] ?? '', '2');
+    [$this->configuration['popular_heading_level'], $this->configuration['popular_heading_display']] = MeckListingFilterBlock::headingValues($values['popular_heading_level'] ?? '3', $values['popular_heading_display'] ?? '', '3');
     $this->configuration['target'] = trim((string) ($values['target'] ?? ''));
     $this->configuration['groups'] = array_filter(
       array_map('strval', (array) ($values['groups'] ?? [])),
@@ -324,20 +345,28 @@ class MeckListingExplorerBlock extends BlockBase implements ContainerFactoryPlug
       }
     }
     $nouns = array_values($source->nouns()) + ['item', 'items'];
+    [$heading_level, $heading_display] = MeckListingFilterBlock::headingValues($config['heading_level'], $config['heading_display'], '2');
+    [$popular_level, $popular_display] = MeckListingFilterBlock::headingValues($config['popular_heading_level'], $config['popular_heading_display'], '3');
     return [
       '#theme' => 'meck_listing_explorer',
       '#id' => Html::getUniqueId('meck-listing-explorer-' . $source->id()),
       '#heading' => (string) ($config['heading'] ?: $this->t('@Things Explorer', ['@Things' => ucwords($nouns[0])])),
+      '#heading_level' => (int) $heading_level,
+      '#heading_class' => MeckListingFilterBlock::headingClass($heading_display),
       '#action' => $action,
       '#groups' => $groups,
       '#button' => (string) $config['button'],
       '#tone' => (string) $config['tone'],
       '#suggest_url' => Url::fromRoute('meck_listing_filter.suggestions', ['source' => $source->id()])->toString(),
       '#popular_heading' => (string) ($config['popular_heading'] ?: $this->t('Popular @things', ['@things' => ucwords($nouns[1])])),
+      '#popular_heading_level' => (int) $popular_level,
+      '#popular_heading_class' => MeckListingFilterBlock::headingClass($popular_display),
       '#popular' => $popular,
       '#popular_columns' => min(4, max(1, (int) $config['popular_columns'])),
       '#nouns' => $nouns,
-      '#attached' => ['library' => ['meck_listing_filter/search', ...IconMarkup::libraries()]],
+      '#attached' => [
+        'library' => ['meck_listing_filter/search', 'meck_component_base/heading', ...IconMarkup::libraries()],
+      ],
       '#cache' => [
         'tags' => [Snapshot::cacheTag($source->id()), 'config:meck_listing_filter.settings', ...$tags],
       ],

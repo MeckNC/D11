@@ -17,6 +17,7 @@ props:
     breadcrumb: { type: [object, 'null'], description: '1.12.0: department home hero only: {home_url (home page of this site, 1.12.3), current, current_short (1.12.1: the site abbreviation shown in place of current)}; shown above the heading.' }
     show_search: { type: boolean, description: '1.9.0: FALSE for the department home hero (no search box, no pills; accent bar above the heading).' }
     heading_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    heading_class: { type: string, description: '1.13.0: heading style: empty (same as the level), meckco-heading-1 to meckco-heading-6, or visually-hidden.' }
     intro: { type: string }
     style: { type: string, description: 'Inline --mhs-* palette colors for this block.' }
     search:
@@ -24,9 +25,10 @@ props:
       description: 'action, param, label, placeholder, button.'
     pills_heading: { type: string }
     pills_heading_level: { type: string, enum: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }
+    pills_heading_class: { type: string, description: '1.13.0: Popular searches heading style: empty, meckco-heading-1 to meckco-heading-6, or visually-hidden.' }
     pills:
       type: array
       items: { type: object, description: 'label, href, attributes (target/rel), suffix.' }
     card:
       type: [object, 'null']
-      description: 'image (src, alt, width, height, srcset), tag, heading, heading_level, body, button (text, href, attributes, suffix).'
+      description: 'image (src, alt, width, height, srcset), tag, heading, heading_level, heading_class (1.13.0: empty or meckco-heading-1 to meckco-heading-6), body, button (text, href, attributes, suffix).'

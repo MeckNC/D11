@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.0 – Dec. 9, 2026
+
+- Name style: under "Name heading level", a "Name style" choice sets how big the commissioner
+  names look (like H1 to H6) without changing their level, so the cards fit anywhere on a page.
+  "- Same as the heading level -" (the default) keeps today's card name size; saved blocks do not
+  change.
+
 
 
 

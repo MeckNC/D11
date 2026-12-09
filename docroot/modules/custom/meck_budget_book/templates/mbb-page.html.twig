@@ -18,6 +18,9 @@
  *   chapter pager is gone (one page).
  * - title_level: the title heading level in page mode. Public routes use
  *   H1. The Budget book block uses its configured Heading level.
+ * - title_display: page mode (1.19.0, Budget book block "Heading style"):
+ *   '' keeps the automatic meckco-heading-N of the level (none for H1);
+ *   '1' to '6' uses meckco-heading-N instead; 'hidden' is visually-hidden.
  * - in_block: TRUE in the Budget book block (1.4.1), which drops the wrap's
  *   own max width so the Layout Builder section (1 col or 1 col full width)
  *   sets the width.
@@ -48,7 +51,7 @@
 {% set head %}
   {% if band_breadcrumb and mode == 'page' and not (band and title) %}<div class="meck-breadcrumb-row">{{ band_breadcrumb }}</div>{% endif %}
   {% if title and not (band and mode == 'page') %}
-    {% if mode == 'page' %}{% set tl = title_level|default(1) %}<h{{ tl }} class="mbb-title{{ tl > 1 ? ' meckco-heading-' ~ tl }}">{{ title }}</h{{ tl }}>{% else %}{% set bl = block_title_level|default(level) %}<h{{ bl }} class="mbb-h meckco-heading-{{ bl }}">{{ title }}</h{{ bl }}>{% endif %}
+    {% if mode == 'page' %}{% set tl = title_level|default(1) %}{% set td = title_display|default('') %}{% set tclass = td == 'hidden' ? ' visually-hidden' : (td in ['1', '2', '3', '4', '5', '6'] ? ' meckco-heading-' ~ td : (tl > 1 ? ' meckco-heading-' ~ tl : '')) %}<h{{ tl }} class="mbb-title{{ tclass }}">{{ title }}</h{{ tl }}>{% else %}{% set bl = block_title_level|default(level) %}<h{{ bl }} class="mbb-h meckco-heading-{{ bl }}">{{ title }}</h{{ bl }}>{% endif %}
     {% if subtitle %}<p class="mbb-subtitle">{{ subtitle }}</p>{% endif %}
   {% endif %}
   {% if eyebrow and not (band and title and mode == 'page') %}<p class="mbb-eyebrow">{{ eyebrow }}</p>{% endif %}

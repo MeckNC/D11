@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\meck_tabs;
 
+use Drupal\meck_component_base\Heading;
+
 /**
  * Meck Tabbed block data: defaults, normalizing and plain structure rules.
  */
@@ -37,6 +39,8 @@ final class TabsData {
     return [
       'heading' => '',
       'heading_level' => '2',
+      // 1.4.0: heading style: '' (same as the level), '1'-'6' or 'hidden'.
+      'heading_display' => '',
       'intro' => '',
       'tabs' => [],
       'default_tab' => '',
@@ -85,6 +89,7 @@ final class TabsData {
       $d[$k] = trim((string) $d[$k]);
     }
     $d['heading_level'] = in_array((string) $d['heading_level'], ['1', '2', '3', '4', '5', '6'], TRUE) ? (string) $d['heading_level'] : '2';
+    $d['heading_display'] = is_scalar($d['heading_display']) && isset(Heading::displayOptions()[(string) $d['heading_display']]) ? (string) $d['heading_display'] : '';
     $d['phone_mode'] = in_array($d['phone_mode'], self::PHONE_MODES, TRUE) ? $d['phone_mode'] : 'swipe';
     foreach (array_keys(TabsColors::DEFAULTS) as $k) {
       $d[$k] = TabsColors::isRef($d[$k]) ? (string) $d[$k] : TabsColors::DEFAULTS[$k];

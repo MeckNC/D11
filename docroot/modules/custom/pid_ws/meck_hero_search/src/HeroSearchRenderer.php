@@ -59,6 +59,10 @@ final class HeroSearchRenderer {
     if (\Drupal::moduleHandler()->moduleExists('meck_buttons')) {
       $build['#attached']['library'][] = 'meck_buttons/buttons';
     }
+    // 1.13.0: the shared heading style fallback, only when a style is set.
+    if ($props['heading_class'] !== '' || $props['pills_heading_class'] !== '' || ($props['card']['heading_class'] ?? '') !== '') {
+      $build['#attached']['library'][] = 'meck_component_base/heading';
+    }
     if (class_exists('\\Drupal\\meck_colors\\Palette')) {
       $cacheability->addCacheTags(Palette::TAGS);
     }
@@ -118,6 +122,7 @@ final class HeroSearchRenderer {
       'show_search' => (bool) $data['show_search'],
       'buttons' => static::buttons($data),
       'heading_level' => 'h' . $data['heading_level'],
+      'heading_class' => HeroSearchData::headingClass($data['heading_display'] ?? ''),
       'intro' => $data['intro'],
       'style' => static::style($colors, $photo ? $data : NULL),
       'search' => [
@@ -129,6 +134,7 @@ final class HeroSearchRenderer {
       ],
       'pills_heading' => $data['pills_heading'],
       'pills_heading_level' => 'h' . $data['pills_heading_level'],
+      'pills_heading_class' => HeroSearchData::headingClass($data['pills_heading_display'] ?? ''),
       'pills' => $pills,
       'card' => static::card($data, $cacheability),
     ];
@@ -284,6 +290,7 @@ final class HeroSearchRenderer {
       'tag' => $data['card_tag'],
       'heading' => $data['card_heading'],
       'heading_level' => 'h' . $data['card_heading_level'],
+      'heading_class' => HeroSearchData::headingClass($data['card_heading_display'] ?? ''),
       'body' => $data['card_body'],
       'button' => $button,
     ];

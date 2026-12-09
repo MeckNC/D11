@@ -7,6 +7,15 @@
 
 
 
+## 1.13.0 – Dec. 9, 2026
+
+- Heading styles: a Heading style choice next to each heading level (main heading, Popular searches
+  heading and feature card heading), in the Hero search and the Hero, department home blocks, so
+  each heading can look like any level (the main and Popular searches headings can also be screen
+  reader only) wherever the block is placed. It does not change the heading level. Saved blocks
+  look the same (empty style: no class). A chosen style sets the size, line height and weight; the
+  hero's heading colors stay.
+
 ## 1.12.6 – Dec. 9, 2026
 
 - Hero buttons (Mike, Dec. 9): the Search button and the card button change as a whole on hover,

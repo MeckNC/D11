@@ -6,6 +6,10 @@
  * Variables:
  * - id: unique id; source: listing source id; layout: wide or grid.
  * - heading: the filters heading ("Filters").
+ * - heading_level, card_level: 1.7.0: the Filters heading's level (2 by
+ *   default) and the result titles' level (3 by default).
+ * - heading_class, card_class: 1.7.0: their style class ('' for none,
+ *   meckco-heading-N, or visually-hidden for the Filters heading).
  * - action, clear_url: this page's address without and with no query.
  * - keys: the Keyword box value.
  * - groups: facet groups, each with key, label, open, icons and options
@@ -24,6 +28,8 @@
  *   per_options: results per page and its choices (1.4.0).
  */
 #}
+{% set hl = heading_level in [1, 2, 3, 4, 5, 6] ? heading_level : 2 %}
+{% set cl = card_level in [1, 2, 3, 4, 5, 6] ? card_level : 3 %}
 {% set form_id = id ~ '-form' %}
 <div{{ create_attribute({'id': id, 'class': ['mlf', 'mlf--' ~ layout, 'mlf--tone-' ~ tone, view ? 'mlf--view-' ~ view]}) }} data-mlf>
   <form class="mlf__form" id="{{ form_id }}" method="get" action="{{ action }}"{% if counts_url %} data-mlf-counts="{{ counts_url }}" data-mlf-nouns="{{ nouns|join('|') }}"{% endif %} role="search" aria-label="{{ 'Filter the list of @things'|t({'@things': nouns[1]}) }}">
@@ -33,7 +39,7 @@
     <div class="mlf__layout">
       <aside class="mlf__filters" aria-labelledby="{{ id }}-heading">
         <div class="mlf__filters-head">
-          <h2 class="mlf__heading" id="{{ id }}-heading">{{ heading ?: 'Filters'|t }}</h2>
+          <h{{ hl }} class="mlf__heading{{ heading_class ? ' ' ~ heading_class }}" id="{{ id }}-heading">{{ heading ?: 'Filters'|t }}</h{{ hl }}>
           <button type="button" class="mlf__toggle" aria-expanded="true" aria-controls="{{ id }}-panel" hidden data-mlf-toggle>{{ 'Show filters'|t }}</button>
         </div>
         <div class="mlf__panel" id="{{ id }}-panel">
@@ -153,7 +159,7 @@
                   {% endif %}
                   <div class="mlf-card__body">
                     {% if item.tag %}<p class="mlf-card__tag">{{ item.tag }}</p>{% endif %}
-                    <h3 class="mlf-card__title"><a class="mlf-card__link" href="{{ item.url }}">{{ item.title }}</a></h3>
+                    <h{{ cl }} class="mlf-card__title{{ card_class ? ' ' ~ card_class }}"><a class="mlf-card__link" href="{{ item.url }}">{{ item.title }}</a></h{{ cl }}>
                     {% if item.address %}
                       <p class="mlf-card__address">{% if icons %}<span class="mlf-card__pin" aria-hidden="true"></span>{% endif %}{{ item.address }}</p>
                     {% endif %}

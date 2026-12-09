@@ -129,7 +129,7 @@
   .meck-cta__card {
     padding: 1rem 0.875rem 1rem 0.75rem;
   }
-  .meck-cta .meck-cta__card .meck-cta__heading {
+  .meck-cta .meck-cta__card .meck-cta__heading:not(.meckco-heading-1, .meckco-heading-2, .meckco-heading-3, .meckco-heading-4, .meckco-heading-5, .meckco-heading-6) {
     font-size: 1.125rem;
   }
   .meck-cta .meck-cta__card .meck-cta__button {
@@ -165,13 +165,16 @@
   margin: 0 0 0.5rem;
   padding: 0;
   color: var(--mcta-text);
-  font-size: 1.375rem;
-  font-weight: 700;
-  line-height: 1.25;
   letter-spacing: normal;
   text-transform: none;
   overflow-wrap: break-word;
   hyphens: auto;
+}
+/* Card heading style (1.2.0): a chosen meckco-heading-N sets the size. */
+.meck-cta .meck-cta__card .meck-cta__heading:not(.meckco-heading-1, .meckco-heading-2, .meckco-heading-3, .meckco-heading-4, .meckco-heading-5, .meckco-heading-6) {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
 }
 .meck-cta .meck-cta__card .meck-cta__link,
 .meck-cta .meck-cta__card .meck-cta__link:visited,

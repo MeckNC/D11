@@ -8,13 +8,16 @@ Each card has:
 - an optional **tag** in a colored band on top (for example New Service);
 - an optional **image**, picked with the Meck media picker (Acquia DAM first).
   The block stores the media UUID; the alt text comes from the media item;
-- a **title** (one heading level below the section heading);
+- a **title** (one heading level below the section heading; its look can be
+  set with **Card title style**, 1.6.0);
 - optional **text**;
 - an optional **link** with its text (default Learn More) and a **style**:
   - **Learn More >**: the whole card is clickable and gets the hover tint;
   - or an approved **Meck Button** (Solid or White in the Meck Buttons tones).
 
-The block also has an optional heading and intro, 2, 3 or 4 cards per row
+The block also has an optional heading (with a **Heading level** and a
+**Heading style**: how big it looks, the same as its level, like H1-H6 or
+screen-reader only; 1.6.0) and intro, 2, 3 or 4 cards per row
 (fewer in narrow sections, one on phones), one **card color** from the Meck
 palette (Meck color picker; only colors dark enough for the white tag text),
 and an optional "See More" link under the cards.

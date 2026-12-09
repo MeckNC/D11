@@ -21,6 +21,11 @@ props:
       - string
       - 'null'
       title: Heading level
+    heading_class:
+      type:
+      - string
+      - 'null'
+      title: Heading class
     text:
       type:
       - string

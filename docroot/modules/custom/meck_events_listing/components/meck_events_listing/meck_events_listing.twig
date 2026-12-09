@@ -10,6 +10,8 @@
  * Variables:
  * - id: per-placement HTML id.
  * - title: component title ('' for none), title_level: its heading level.
+ * - title_class: 1.5.0: the title's style class ('', meckco-heading-N or
+ *   visually-hidden).
  * - card_level: heading level of the card titles in the List view.
  * - cards: card data. pager: pager render array. link: url, text, target,
  *   rel, suffix (or NULL). grid: whether the Grid view is offered.
@@ -22,7 +24,7 @@
 {% set title_id = id ~ '-title' %}
 <section class="meck-events-listing" id="{{ id }}" data-meck-events-listing="{{ id }}" data-view="list"{% if title %} aria-labelledby="{{ title_id }}"{% else %} aria-label="{{ 'Events'|t }}"{% endif %}>
   {% if title %}
-    <h{{ title_level }} class="meck-events-listing__title" id="{{ title_id }}">{{ title }}</h{{ title_level }}>
+    <h{{ title_level }} class="meck-events-listing__title{{ title_class ? ' ' ~ title_class }}" id="{{ title_id }}">{{ title }}</h{{ title_level }}>
   {% endif %}
 
   {% if search %}

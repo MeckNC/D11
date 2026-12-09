@@ -13,6 +13,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
+use Drupal\meck_component_base\Heading;
 use Drupal\meck_listing_filter\IconMarkup;
 use Drupal\meck_listing_filter\Pager;
 use Drupal\meck_listing_filter\Query;
@@ -56,7 +57,93 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
     'collapsed_saved' => FALSE,
     'labels' => [],
     'tone' => 'navy',
+    // 1.7.0: the Filters heading's level and style, and the result card
+    // titles' level and style ('' = the card's own size; no 'hidden').
+    'heading_level' => '2',
+    'heading_display' => '',
+    'card_level' => '3',
+    'card_display' => '',
   ];
+
+  /**
+   * A heading level and style pair, cleaned (1.7.0).
+   *
+   * @param mixed $level
+   *   Saved or submitted level ('1' to '6').
+   * @param mixed $display
+   *   Saved or submitted style ('', '1' to '6', or 'hidden' when allowed).
+   * @param string $default
+   *   The level to use when $level is not allowed.
+   * @param bool $hidden
+   *   FALSE for repeated titles (cards): no 'hidden' style.
+   *
+   * @return array{0: string, 1: string}
+   *   The level and the style.
+   */
+  public static function headingValues(mixed $level, mixed $display, string $default, bool $hidden = TRUE): array {
+    $level = is_scalar($level) ? (string) $level : '';
+    $display = is_scalar($display) ? (string) $display : '';
+    return [
+      isset(Heading::levelOptions()[$level]) ? $level : $default,
+      isset(static::displayOptions($hidden)[$display]) ? $display : '',
+    ];
+  }
+
+  /**
+   * Style options, without 'hidden' for repeated titles (1.7.0).
+   */
+  public static function displayOptions(bool $hidden = TRUE): array {
+    $options = Heading::displayOptions();
+    if (!$hidden) {
+      unset($options[Heading::HIDDEN]);
+    }
+    return $options;
+  }
+
+  /**
+   * The class a style adds ('' adds none; 1.7.0).
+   */
+  public static function headingClass(string $display): string {
+    return match (TRUE) {
+      $display === Heading::HIDDEN => 'visually-hidden',
+      $display !== '' => 'meckco-heading-' . $display,
+      default => '',
+    };
+  }
+
+  /**
+   * The "Heading level" and "Heading style" selects (1.7.0).
+   *
+   * @param string $level
+   *   Current level.
+   * @param string $display
+   *   Current style.
+   * @param bool $hidden
+   *   FALSE for repeated titles (cards): no 'hidden' style.
+   * @param array $extra
+   *   Extra keys for both elements (for example '#states').
+   *
+   * @return array
+   *   'level' and 'display' elements.
+   */
+  public static function headingElements(string $level, string $display, bool $hidden = TRUE, array $extra = []): array {
+    return [
+      'level' => [
+        '#type' => 'select',
+        '#title' => new TranslatableMarkup('Heading level'),
+        '#options' => Heading::levelOptions(),
+        '#default_value' => $level,
+        '#description' => new TranslatableMarkup('Pick the level that fits where the block sits on the page: one H1 per page; H2 for a main section; H3 inside an H2 section.'),
+      ] + $extra,
+      'display' => [
+        '#type' => 'select',
+        '#title' => new TranslatableMarkup('Heading style'),
+        '#options' => static::displayOptions($hidden),
+        '#default_value' => $display,
+        '#description' => new TranslatableMarkup('How big the heading looks. It does not change the heading level.'),
+      ] + $extra,
+    ];
+  }
 
   /**
    * Group keys that start closed.
@@ -168,6 +255,14 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
       '#default_value' => $config['heading'],
       '#maxlength' => 60,
     ];
+    [$level, $display] = static::headingValues($config['heading_level'], $config['heading_display'], '2');
+    $heading = static::headingElements($level, $display);
+    $form['heading_level'] = $heading['level'];
+    $form['heading_display'] = $heading['display'];
+    [$level, $display] = static::headingValues($config['card_level'], $config['card_display'], '3', FALSE);
+    $card = static::headingElements($level, $display, FALSE);
+    $form['card_level'] = ['#title' => $this->t('Result title heading level')] + $card['level'];
+    $form['card_display'] = ['#title' => $this->t('Result title style')] + $card['display'];
     $form['per_page'] = [
       '#type' => 'select',
       '#title' => $this->t('Results per page'),
@@ -226,6 +321,8 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
     $values = $form_state->getValues();
     $this->configuration['source'] = (string) ($values['source'] ?? '');
     $this->configuration['heading'] = trim((string) ($values['heading'] ?? ''));
+    [$this->configuration['heading_level'], $this->configuration['heading_display']] = static::headingValues($values['heading_level'] ?? '2', $values['heading_display'] ?? '', '2');
+    [$this->configuration['card_level'], $this->configuration['card_display']] = static::headingValues($values['card_level'] ?? '3', $values['card_display'] ?? '', '3', FALSE);
     $this->configuration['per_page'] = (int) ($values['per_page'] ?? 10);
     $show_more = (int) ($values['show_more'] ?? 0);
     $this->configuration['show_more'] = $show_more > 0 ? min(50, max(3, $show_more)) : 0;
@@ -326,12 +423,18 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
     }
 
     $id = Html::getUniqueId('meck-listing-filter-' . $source->id());
+    [$heading_level, $heading_display] = static::headingValues($config['heading_level'], $config['heading_display'], '2');
+    [$card_level, $card_display] = static::headingValues($config['card_level'], $config['card_display'], '3', FALSE);
     return [
       '#theme' => 'meck_listing_filter',
       '#id' => $id,
       '#source' => $source->id(),
       '#layout' => $source->cardLayout(),
       '#heading' => (string) $config['heading'],
+      '#heading_level' => (int) $heading_level,
+      '#heading_class' => static::headingClass($heading_display),
+      '#card_level' => (int) $card_level,
+      '#card_class' => static::headingClass($card_display),
       '#action' => $this->url([]),
       '#keys' => $query->keys,
       '#groups' => $groups,
@@ -354,7 +457,13 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
       '#site_search_url' => $this->siteSearchUrl($query->keys),
       '#suggest_url' => Url::fromRoute('meck_listing_filter.suggestions', ['source' => $source->id()])->toString(),
       '#counts_url' => Url::fromRoute('meck_listing_filter.counts', ['source' => $source->id()])->toString(),
-      '#attached' => ['library' => ['meck_listing_filter/search', ...($show_icons ? IconMarkup::libraries() : [])]],
+      '#attached' => [
+        'library' => [
+          'meck_listing_filter/search',
+          'meck_component_base/heading',
+          ...($show_icons ? IconMarkup::libraries() : []),
+        ],
+      ],
       '#cache' => [
         'contexts' => ['url.path', 'url.query_args'],
         'tags' => [Snapshot::cacheTag($source->id()), 'config:meck_listing_filter.settings'],

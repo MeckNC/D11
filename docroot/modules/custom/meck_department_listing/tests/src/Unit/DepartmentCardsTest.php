@@ -48,6 +48,18 @@ final class DepartmentCardsTest extends UnitTestCase {
     $this->assertSame(2, DepartmentCards::cardLevel(DepartmentCards::settings(['card_level' => '9'])));
   }
 
+  /**
+   * Heading styles: allowed values kept, others empty (1.3.0).
+   */
+  public function testHeadingStyles(): void {
+    $s = DepartmentCards::settings([]);
+    $this->assertSame(['', ''], [$s['heading_display'], $s['card_display']]);
+    $s = DepartmentCards::settings(['heading_display' => 'hidden', 'card_display' => '4']);
+    $this->assertSame(['hidden', '4'], [$s['heading_display'], $s['card_display']]);
+    $s = DepartmentCards::settings(['heading_display' => 'huge', 'card_display' => 'hidden']);
+    $this->assertSame(['', ''], [$s['heading_display'], $s['card_display']]);
+  }
+
   public function testIconValue(): void {
     $this->assertSame(['briefcase', 'regular'], DepartmentIcon::parse('regular:briefcase'));
     $this->assertSame(['briefcase', 'solid'], DepartmentIcon::parse('briefcase'));

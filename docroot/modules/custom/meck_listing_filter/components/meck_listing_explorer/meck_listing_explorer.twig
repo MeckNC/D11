@@ -3,10 +3,16 @@
  * @file
  * Meck Listing Explorer (Figma "Park Explorer"): Keyword, dropdowns and
  * Apply, which opens the filter page; then the Popular list.
+ *
+ * 1.7.0: heading_level and popular_heading_level (2 and 3 by default) set
+ * the tags; heading_class and popular_heading_class their style class ('',
+ * meckco-heading-N or visually-hidden).
  */
 #}
+{% set hl = heading_level in [1, 2, 3, 4, 5, 6] ? heading_level : 2 %}
+{% set pl = popular_heading_level in [1, 2, 3, 4, 5, 6] ? popular_heading_level : 3 %}
 <div{{ create_attribute({'id': id, 'class': ['mlx', 'mlf', 'mlf--tone-' ~ tone]}) }} data-mlf>
-  <h2 class="mlx__heading">{{ heading }}</h2>
+  <h{{ hl }} class="mlx__heading{{ heading_class ? ' ' ~ heading_class }}">{{ heading }}</h{{ hl }}>
   <form class="mlx__form" method="get" action="{{ action }}" role="search" aria-label="{{ heading }}">
     <div class="mlx__field mlx__field--keys">
       <label class="mlf__label" for="{{ id }}-keys">{{ 'Keyword'|t }}</label>
@@ -58,7 +64,7 @@
   </form>
   {% if popular %}
     <div class="mlx__popular">
-      <h3 class="mlx__popular-heading">{{ popular_heading }}</h3>
+      <h{{ pl }} class="mlx__popular-heading{{ popular_heading_class ? ' ' ~ popular_heading_class }}">{{ popular_heading }}</h{{ pl }}>
       <ul class="mlx__popular-list" style="--mlx-cols: {{ popular_columns|default(3) }};">
         {% for item in popular %}
           <li><a class="mlx__popular-link" href="{{ item.url }}">{{ item.title }}<span class="mlx__arrow" aria-hidden="true"></span></a></li>

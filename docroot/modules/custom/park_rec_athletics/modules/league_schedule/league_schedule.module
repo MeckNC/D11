@@ -53,6 +53,9 @@ function league_schedule_theme(): array {
         'id' => '',
         'league_name' => '',
         'heading_tag' => 'h2',
+        // 1.4.0: title style class ('' for none; meckco-heading-N or
+        // visually-hidden).
+        'heading_class' => '',
         'heading_text' => '',
         'sub_tag' => 'h3',
         'week_tag' => 'h4',

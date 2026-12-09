@@ -9,6 +9,7 @@ use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\meck_component_base\Heading;
 use Drupal\meck_department_listing\DepartmentCards;
 use Drupal\meck_department_listing\DepartmentIcon;
 use Drupal\meck_icon_card\IconCardColors;
@@ -55,12 +56,26 @@ final class DepartmentListingBlock extends BlockBase {
       '#options' => array_combine(range(2, 6), array_map(static fn($n) => "H$n", range(2, 6))),
       '#default_value' => $c['heading_level'],
     ];
+    $form['heading_display'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Heading style'),
+      '#options' => Heading::displayOptions(),
+      '#default_value' => $c['heading_display'],
+      '#description' => $this->t('How big the heading looks. It does not change the heading level.'),
+    ];
     $form['card_level'] = [
       '#type' => 'select',
       '#title' => $this->t('Card title level'),
       '#options' => ['auto' => $this->t('Automatic: one below the heading, or H2 with no heading')] + array_combine(range(2, 6), array_map(static fn($n) => "H$n", range(2, 6))),
       '#default_value' => $c['card_level'],
       '#description' => $this->t('The heading level of each department name. Pick the level that fits the page outline.'),
+    ];
+    $form['card_display'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Card title style'),
+      '#options' => array_diff_key(Heading::displayOptions(), [Heading::HIDDEN => TRUE]),
+      '#default_value' => $c['card_display'],
+      '#description' => $this->t('How big the department names look. It does not change their heading level.'),
     ];
     $form['intro'] = [
       '#type' => 'textfield',
@@ -112,6 +127,8 @@ final class DepartmentListingBlock extends BlockBase {
       'heading' => $form_state->getValue('heading'),
       'heading_level' => $form_state->getValue('heading_level'),
       'card_level' => $form_state->getValue('card_level'),
+      'heading_display' => $form_state->getValue('heading_display'),
+      'card_display' => $form_state->getValue('card_display'),
       'intro' => $form_state->getValue('intro'),
       'columns' => $form_state->getValue('columns'),
       'sort' => $form_state->getValue('sort'),
@@ -184,8 +201,13 @@ final class DepartmentListingBlock extends BlockBase {
     }
     unset($card);
     $data['cards'] = $cards;
+    // 1.3.0: the heading and card title styles ('' adds no class), for
+    // IconCardRenderer.
+    $data['heading_display'] = $c['heading_display'];
+    $data['card_display'] = $c['card_display'];
     $build = IconCardRenderer::build($data, 'department-listing:' . hash('sha256', serialize($c)));
     $build['#props']['card_level'] = 'h' . DepartmentCards::cardLevel($c);
+    $build['#attached']['library'][] = 'meck_component_base/heading';
     $build['#cache']['tags'] = Cache::mergeTags($build['#cache']['tags'] ?? [], ['taxonomy_term_list:' . DepartmentIcon::VOCABULARY]);
     return $build;
   }

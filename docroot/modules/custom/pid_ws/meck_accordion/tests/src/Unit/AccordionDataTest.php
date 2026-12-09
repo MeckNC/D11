@@ -35,6 +35,7 @@ class AccordionDataTest extends UnitTestCase {
     $this->assertSame([
       'style' => 'divider',
       'heading_level' => '3',
+      'heading_display' => '',
       'expand_all' => FALSE,
       'header_color' => '',
       'panel_color' => '',
@@ -81,6 +82,10 @@ class AccordionDataTest extends UnitTestCase {
       $this->assertSame($style, AccordionData::normalize(['style' => $style])['style']);
     }
     $this->assertSame('2', AccordionData::normalize(['heading_level' => 2])['heading_level']);
+    $this->assertSame('', $d['heading_display']);
+    $this->assertSame('5', AccordionData::normalize(['heading_display' => 5])['heading_display']);
+    $this->assertSame('', AccordionData::normalize(['heading_display' => 'hidden'])['heading_display'], 'Panel titles cannot be hidden.');
+    $this->assertSame('', AccordionData::normalize(['heading_display' => '7'])['heading_display']);
   }
 
   /**

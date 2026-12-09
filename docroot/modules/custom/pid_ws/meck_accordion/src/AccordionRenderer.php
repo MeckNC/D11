@@ -46,11 +46,15 @@ final class AccordionRenderer {
       '#theme' => 'meck_accordion',
       '#style' => $data['style'],
       '#heading_level' => $data['heading_level'],
+      '#heading_class' => $data['heading_display'] !== '' ? 'meckco-heading-' . $data['heading_display'] : '',
       '#expand_all' => $data['expand_all'],
       '#controls' => implode(' ', array_map(static fn(array $p): string => $p['anchor'] . '-panel', $data['panels'])),
       '#panels' => $panels,
       '#attached' => ['library' => ['meck_accordion/accordion']],
     ];
+    if ($data['heading_display'] !== '') {
+      $build['#attached']['library'][] = 'meck_component_base/heading';
+    }
     if ($colors) {
       $build['#color_style'] = implode('; ', [ComponentColors::blockStyle($colors), ...$foregrounds]);
       $build['#header_color'] = isset($colors['header-bg']);

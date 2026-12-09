@@ -2,12 +2,14 @@
 /**
  * @file
  * CheckMeck Waste Search: a labeled field, a Search button, results.
+ *
+ * heading_class: heading style class ('' for none).
  */
 #}
 {% set h = 'h' ~ heading_level %}
 {% set sub = 'h' ~ (heading_level + 1) %}
 <div class="meck-waste-search" data-meck-waste-search data-heading-level="{{ heading_level + 1 }}">
-  {% if heading %}<{{ h }} class="meck-waste-search__title">{{ heading }}</{{ h }}>{% endif %}
+  {% if heading %}<{{ h }} class="meck-waste-search__title{{ heading_class ? ' ' ~ heading_class }}">{{ heading }}</{{ h }}>{% endif %}
   {% if intro %}<p class="meck-waste-search__intro">{{ intro }}</p>{% endif %}
   <form class="meck-waste-search__form" role="search" action="#" novalidate>
     <label class="meck-waste-search__label" for="{{ id }}-input">{{ 'Item name'|t }}</label>

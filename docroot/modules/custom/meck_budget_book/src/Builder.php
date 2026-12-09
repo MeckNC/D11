@@ -895,8 +895,11 @@ final class Builder {
       '#theme' => 'mbb_page',
       '#mode' => $o['mode'] ?? 'block',
       '#title' => $o['h1'] ? $title : NULL,
+      // 1.19.0: the Budget book block's Heading level here too (it was
+      // always H1, a second H1 on a page whose title shows).
+      '#title_level' => (int) ($o['title_level'] ?? 1),
       '#level' => (int) $o['level'],
-      '#content' => ['msg' => ['#markup' => '<p class="mbb-empty">' . $message . '</p>']],
+      '#content' => ['msg' =>['#markup' => '<p class="mbb-empty">' . $message . '</p>']],
       '#attached' => ['library' => ['meck_budget_book/public']],
       '#cache' => self::cache(),
     ];

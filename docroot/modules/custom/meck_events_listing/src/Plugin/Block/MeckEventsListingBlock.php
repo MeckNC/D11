@@ -44,6 +44,11 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
   public const DEFAULTS = [
     'display_title' => TRUE,
     'title' => '',
+    // 1.5.0: the title's level ('' automatic: H2, or one below the tab
+    // heading in Meck Tabbed; '1' to '6') and style ('', '1' to '6' or
+    // 'hidden').
+    'heading_level' => '',
+    'heading_display' => '',
     'num_display' => 4,
     'event_categories' => [],
     'facilities' => [],
@@ -140,6 +145,12 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
         default => trim((string) $value),
       };
     }
+    if (!isset(Heading::levelOptions()[$out['heading_level']])) {
+      $out['heading_level'] = '';
+    }
+    if (!isset(Heading::displayOptions()[$out['heading_display']])) {
+      $out['heading_display'] = '';
+    }
     $out['pagination'] = $out['pagination'] === 'pager' ? 'pager' : 'none';
     if (!in_array($out['columns'], self::COLUMNS, TRUE)) {
       $out['columns'] = self::DEFAULTS['columns'];
@@ -174,7 +185,21 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
       '#title' => $this->t('Events component title'),
       '#default_value' => $c['title'],
       '#maxlength' => 255,
-      '#description' => $this->t('Shown as a level 2 heading when "Display view title" is checked.'),
+      '#description' => $this->t('Shown as a heading when "Display view title" is checked (its level and style are set below).'),
+    ];
+    $form['heading_level'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Heading level'),
+      '#options' => ['' => $this->t('Automatic (H2, or one below the tab heading in Meck Tabbed)')] + Heading::levelOptions(),
+      '#default_value' => $c['heading_level'],
+      '#description' => $this->t('Pick the level that fits where the block sits on the page: one H1 per page; H2 for a main section; H3 inside an H2 section. The event headings go one level below the title.'),
+    ];
+    $form['heading_display'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Heading style'),
+      '#options' => Heading::displayOptions(),
+      '#default_value' => $c['heading_display'],
+      '#description' => $this->t('How big the heading looks. It does not change the heading level.'),
     ];
     $form['num_display'] = [
       '#type' => 'number',
@@ -319,6 +344,8 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
     $values = [
       'display_title' => $form_state->getValue('display_title'),
       'title' => $form_state->getValue('title'),
+      'heading_level' => $form_state->getValue('heading_level'),
+      'heading_display' => $form_state->getValue('heading_display'),
       'num_display' => $form_state->getValue('num_display'),
       'pagination' => $form_state->getValue('pagination'),
       'columns' => $form_state->getValue('columns'),
@@ -404,7 +431,7 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
    */
   public function build(): array {
     $c = static::normalize($this->configuration);
-    $levels = static::levels($c['display_title'] && $c['title'] !== '', (int) ($this->configuration['meck_heading_base'] ?? 0));
+    $levels = static::levels($c['display_title'] && $c['title'] !== '', (int) ($this->configuration['meck_heading_base'] ?? 0), $c['heading_level']);
     $args = static::viewArguments($c);
     $preview = (bool) $this->inPreview;
     $images = $c['display_images'];
@@ -513,6 +540,8 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
       '#id' => $id,
       '#title' => $c['display_title'] ? $c['title'] : '',
       '#title_level' => $levels['title'],
+      // 1.5.0: '' (no class), meckco-heading-N or visually-hidden.
+      '#title_class' => Heading::props(['heading_display' => $c['heading_display'], 'text' => 'x'])['classes'],
       '#card_level' => $levels['card'],
       '#label_level' => $levels['label'],
       '#cards' => $cards,
@@ -523,7 +552,11 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
       '#search' => $c['show_search'] ? $this->searchRow($keys, $sort, $page['range'] ?? NULL) : NULL,
       '#icons' => $icons,
       '#attached' => [
-        'library' => array_merge(['meck_events_listing/listing', 'meck_fontawesome/webfont'], $c['show_search'] ? ['meck_listings_date/search'] : []),
+        'library' => array_merge([
+          'meck_events_listing/listing',
+          'meck_fontawesome/webfont',
+          'meck_component_base/heading',
+        ], $c['show_search'] ? ['meck_listings_date/search'] : []),
         'drupalSettings' => ['meckEventsListing' => [$id => $settings]],
       ],
       '#cache' => $cache,
@@ -538,10 +571,16 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
    * one level below the title (at the start when the title is hidden); the
    * grid's cards are one level below the labels.
    *
+   * 1.5.0: a Heading level picked in the block ('1' to '6') sets the title
+   * level instead; '' keeps the automatic level.
+   *
    * @return array{title: int, label: int, card: int}
    */
-  public static function levels(bool $show_title, int $base = 0): array {
+  public static function levels(bool $show_title, int $base = 0, string $level = ''): array {
     $top = $base >= 2 && $base <= 6 ? $base : 2;
+    if (preg_match('/^[1-6]$/', $level)) {
+      $top = (int) $level;
+    }
     $inner = min(6, $show_title ? $top + 1 : $top);
     return ['title' => $top, 'label' => $inner, 'card' => $inner];
   }

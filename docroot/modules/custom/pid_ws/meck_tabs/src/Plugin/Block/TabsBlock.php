@@ -116,6 +116,13 @@ final class TabsBlock extends BlockBase implements ContainerFactoryPluginInterfa
       '#default_value' => $d['heading_level'],
       '#description' => $this->t('Default H2. Use H1 only when this is the main heading of the page.'),
     ];
+    $form['text']['heading_display'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Heading style'),
+      '#options' => Heading::displayOptions(),
+      '#default_value' => $d['heading_display'],
+      '#description' => $this->t('How big the heading looks. It does not change the heading level.'),
+    ];
     $form['text']['intro'] = [
       '#type' => 'textarea',
       '#title' => $this->t('Intro line (optional)'),
@@ -385,6 +392,7 @@ final class TabsBlock extends BlockBase implements ContainerFactoryPluginInterfa
     $data = TabsData::normalize([
       'heading' => $v['text']['heading'] ?? '',
       'heading_level' => $v['text']['heading_level'] ?? '2',
+      'heading_display' => $v['text']['heading_display'] ?? '',
       'intro' => $v['text']['intro'] ?? '',
       'tabs' => array_values($used),
       'phone_mode' => $v['display']['phone_mode'] ?? 'swipe',

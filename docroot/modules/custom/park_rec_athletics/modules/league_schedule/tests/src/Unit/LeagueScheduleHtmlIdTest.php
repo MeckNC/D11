@@ -40,6 +40,19 @@ class LeagueScheduleHtmlIdTest extends UnitTestCase {
   }
 
   /**
+   * The title style adds its class, none for ''; ids do not change (1.4.0).
+   */
+  public function testHeadingStyle(): void {
+    $this->assertSame('', LeagueRenderer::headingClass(''));
+    $this->assertSame('meckco-heading-4', LeagueRenderer::headingClass('4'));
+    $this->assertSame('visually-hidden', LeagueRenderer::headingClass('hidden'));
+    $this->assertSame('', LeagueRenderer::headingClass('h4'));
+    $instance = '11111111-aaaa-4aaa-8aaa-000000000001';
+    $styled = LeagueRenderer::htmlId(1, ['instance' => $instance, 'heading_display' => '3']);
+    $this->assertSame(LeagueRenderer::htmlId(1, ['instance' => $instance]), $styled);
+  }
+
+  /**
    * Without a placement id, ids are made unique on the page.
    */
   public function testFallbackIsUniqueOnThePage(): void {

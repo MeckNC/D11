@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.0 – Dec. 9, 2026
+
+- Heading style: a Heading style choice next to the heading level, so the
+  heading can look like any level (or be screen-reader only) wherever the
+  block is placed. Saved blocks look the same.
+- Heading level H1 is offered again, for a page whose title is hidden
+  (Hide page title): the hero heading is then the page's h1 (meck_page_title_color
+  removes the hidden title h1). H2 stays the default; with the page title
+  showing, keep H2-H6 so the page has one h1.
+
 ## 1.7.2 – Dec. 9, 2026
 
 - Gradient choices (Mike, Dec. 9): every approved gradient is offered again, and saved Dark Gold,

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 (Dec 9, 2026)
+- Heading style: a Heading style choice next to the heading level, so the
+  heading can look like any level (or be screen-reader only) wherever the
+  block is placed. It does not change the heading level. Saved blocks look
+  the same (empty style: no class).
+
 ## 1.1.0 (Dec 9, 2026)
 - Optional icon per tile (Mike, Dec. 9): each tile row has a Meck Font Awesome
   icon picker ("No icon" by default). A chosen icon shows at the left of the

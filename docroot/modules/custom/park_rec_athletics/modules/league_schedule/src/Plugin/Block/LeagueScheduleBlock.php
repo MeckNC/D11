@@ -68,6 +68,8 @@ class LeagueScheduleBlock extends BlockBase implements ContainerFactoryPluginInt
       'league_id' => 0,
       'display' => 'both',
       'heading_level' => 'h2',
+      // 1.4.0: '' (same as the level), '1' to '6' or 'hidden'.
+      'heading_display' => '',
       'heading_text' => '',
       'hide_rank_column' => FALSE,
       'show_updated' => TRUE,
@@ -117,6 +119,13 @@ class LeagueScheduleBlock extends BlockBase implements ContainerFactoryPluginInt
       '#default_value' => $c['heading_level'],
       '#description' => $this->t('Pick the level that fits the page outline. Use H2 under the page title. Sub-headings (Standings, Schedule, weeks, days) follow one level down each.'),
     ];
+    $form['title_intro']['heading_display'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Heading style'),
+      '#options' => Heading::displayOptions(),
+      '#default_value' => static::display($c['heading_display'] ?? ''),
+      '#description' => $this->t('How big the heading looks. It does not change the heading level.'),
+    ];
     $form['league'] = [
       '#type' => 'textfield',
       '#title' => $this->t('League'),
@@ -155,6 +164,14 @@ class LeagueScheduleBlock extends BlockBase implements ContainerFactoryPluginInt
   }
 
   /**
+   * A title style: '', '1' to '6' or 'hidden' ('' for anything else).
+   */
+  public static function display(mixed $value): string {
+    $value = is_scalar($value) ? (string) $value : '';
+    return isset(Heading::displayOptions()[$value]) ? $value : '';
+  }
+
+  /**
    * Gets the league ID from "Name (ID)" or a bare ID.
    */
   protected static function parseLeague(string $value): int {
@@ -183,6 +200,7 @@ class LeagueScheduleBlock extends BlockBase implements ContainerFactoryPluginInt
     foreach (['heading_level', 'heading_text'] as $key) {
       $this->configuration[$key] = trim((string) ($form_state->getValue(['title_intro', $key]) ?? $form_state->getValue($key)));
     }
+    $this->configuration['heading_display'] = static::display($form_state->getValue(['title_intro', 'heading_display']) ?? $form_state->getValue('heading_display'));
     foreach (['hide_rank_column', 'show_updated', 'show_filter'] as $key) {
       $this->configuration[$key] = (bool) $form_state->getValue($key);
     }
@@ -220,6 +238,7 @@ class LeagueScheduleBlock extends BlockBase implements ContainerFactoryPluginInt
     $build = $this->renderer->build($league, [
       'display' => $c['display'],
       'heading_level' => $c['heading_level'],
+      'heading_display' => static::display($c['heading_display'] ?? ''),
       'heading_text' => $c['heading_text'],
       'hide_rank_column' => $c['hide_rank_column'],
       'show_updated' => $c['show_updated'],

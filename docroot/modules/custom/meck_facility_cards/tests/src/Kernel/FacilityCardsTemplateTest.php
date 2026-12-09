@@ -61,10 +61,20 @@ final class FacilityCardsTemplateTest extends KernelTestBase {
     $services['#facilities_label'] = '';
     $services['#label'] = '';
     unset($services['#cards'][0]['tags'], $services['#cards'][0]['details']);
+    $styled = $services;
     $html = (string) \Drupal::service('renderer')->renderInIsolation($services);
     $this->assertStringContainsString('aria-label="Services"', $html);
     $this->assertStringContainsString('This service is available at:', $html);
     $this->assertStringNotContainsString('msc-card__details', $html);
+    $this->assertStringContainsString('<h3 class="msc-card__title">', $html);
+
+    // Heading styles add their class; none adds nothing (above).
+    $styled['#title'] = 'Services';
+    $styled['#title_class'] = 'meckco-heading-4';
+    $styled['#card_class'] = 'meckco-heading-5';
+    $html = (string) \Drupal::service('renderer')->renderInIsolation($styled);
+    $this->assertStringContainsString('<h2 class="meck-services-cards__title meckco-heading-4"', $html);
+    $this->assertStringContainsString('<h3 class="msc-card__title meckco-heading-5">', $html);
   }
 
 }

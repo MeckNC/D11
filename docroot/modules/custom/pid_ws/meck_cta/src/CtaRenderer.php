@@ -43,6 +43,9 @@ final class CtaRenderer {
     if ($props['has_icons']) {
       $build['#attached']['library'][] = 'meck_fontawesome/webfont';
     }
+    if ($props['heading_class'] !== '') {
+      $build['#attached']['library'][] = 'meck_component_base/heading';
+    }
     // 1.1.1: the card buttons are Meck Buttons.
     $build['#attached']['library'][] = 'meck_buttons/buttons';
     $cacheability->applyTo($build);
@@ -77,6 +80,7 @@ final class CtaRenderer {
       'id' => $id,
       'columns' => (int) $data['columns'],
       'heading_level' => 'h' . $data['heading_level'],
+      'heading_class' => ($data['heading_display'] ?? '') !== '' ? 'meckco-heading-' . $data['heading_display'] : '',
       'cards' => $cards,
       'has_icons' => (bool) array_filter(array_map('strval', array_column($cards, 'icon'))),
     ];

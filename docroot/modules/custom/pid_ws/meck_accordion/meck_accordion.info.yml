@@ -3,7 +3,7 @@ type: module
 description: 'An accordion for Layout Builder: Divider list, Cards or Numbered steps. Each panel has a title and full rich text (headings, lists, links, images, tables, buttons, embeds). Several panels can be open at once; the editor picks which start open and can add an Expand all / Collapse all button. Every panel has its own stable, editable link (#id opens and scrolls to it). Meck palette colors only; WCAG 2.2 AA (buttons in headings, keyboard, visible focus, reduced motion, all content readable without JavaScript).'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.0.3'
+version: '1.1.0'
 dependencies:
   - drupal:block
   - drupal:filter

@@ -22,9 +22,15 @@ props:
     heading_level:
       type: string
       title: Heading level
-      description: 2-6. The page title is the page h1, so the hero heading is H2 by default.
-      enum: ['2', '3', '4', '5', '6']
+      description: 1-6. The page title is the page h1, so the hero heading is H2 by default; use 1 only when the page title is hidden.
+      enum: ['1', '2', '3', '4', '5', '6']
       default: '2'
+    heading_display:
+      type: string
+      title: Heading style
+      description: How big the heading looks. Empty is the same as the heading level; 1-6 looks like that level; hidden is for screen readers only.
+      enum: ['', '1', '2', '3', '4', '5', '6', hidden]
+      default: ''
     heading_id:
       type: string
       title: Heading ID
