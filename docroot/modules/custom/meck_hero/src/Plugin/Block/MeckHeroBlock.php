@@ -475,9 +475,11 @@ final class MeckHeroBlock extends BlockBase {
       $gradient = '';
     }
     // 1.3.0: the photo beside the text sits on a band in the gradient's
-    // solid color (a var(--meck-gradient-…-solid) palette value).
+    // solid color (a var(--meck-gradient-…-solid) palette value). 1.3.1:
+    // both placements pass it, so phones and tablets draw the text band in
+    // the same color as the desktop gradient.
     $layout = ($c['photo_layout'] ?? '') === 'beside' ? 'beside' : 'background';
-    $band = $layout === 'beside' && $gid !== '' ? (string) static::gradients()?->cssVar($gid, 'solid') : '';
+    $band = $gid !== '' ? (string) static::gradients()?->cssVar($gid, 'solid') : '';
     if (!preg_match('/^var\(--meck-gradient-[a-z0-9-]+-solid\)$/D', $band)) {
       $band = '';
     }

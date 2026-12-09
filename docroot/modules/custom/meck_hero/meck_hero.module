@@ -26,7 +26,8 @@ function meck_hero_theme(): array {
         // 1.2.0: a CSS linear-gradient for the color over the photo.
         'gradient' => '',
         // 1.3.0: "background" or "beside" (the photo next to the text), and
-        // the band color for "beside": a var(--meck-gradient-…-solid) value.
+        // the hero's solid color (the band for "beside"; the text band on
+        // phones and tablets): a var(--meck-gradient-…-solid) value.
         'layout' => 'background',
         'band' => '',
       ],

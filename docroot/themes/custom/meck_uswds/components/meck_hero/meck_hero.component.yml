@@ -72,7 +72,7 @@ props:
     band:
       type: string
       title: Band color
-      description: 'The band color for the beside placement: a Meck palette value such as var(--meck-gradient-dark-blue-solid). Empty keeps the theme navy.'
+      description: 'The hero''s solid color, a Meck palette value such as var(--meck-gradient-dark-blue-solid): the band behind the text on phones and tablets, and the band for the beside placement on wide screens. Empty keeps the theme colors.'
     links:
       type: array
       title: Action links

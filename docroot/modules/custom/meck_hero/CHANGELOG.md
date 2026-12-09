@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.1 – Dec. 9, 2026
+
+- **The hero keeps its color on every screen size.** With the meck_uswds
+  theme, phones and tablets showed the text band in the theme's bright blue
+  whatever Gradient color the hero had, so a navy hero turned bright blue
+  on a phone. The block now passes its solid color (`band`) for both photo
+  placements, and meck_uswds 1.0.130 uses it for the band on phones and
+  tablets.
+
 ## 1.3.0 – Dec. 8, 2026
 
 - **Photo placement.** The Hero block form has a Photo placement choice:

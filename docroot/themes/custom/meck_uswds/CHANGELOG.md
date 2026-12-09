@@ -4,6 +4,14 @@
 
 
 
+## 1.0.130 – Dec. 9, 2026
+
+- Hero (Meck Hero block): the color no longer changes between screen sizes. Phones and tablets
+  drew the text band in the theme's bright blue whatever gradient color the hero had (Stage test
+  page: navy on desktop, bright blue on phones). The band now uses the hero's own solid color
+  (`--meck-hero-band`), for both photo placements. Heroes without a color of their own (the
+  event and park headers) are unchanged.
+
 ## 1.0.129 – Dec. 8, 2026
 
 - Search page pager: a repeated press could overshoot when SearchStax answered slowly (Stage
