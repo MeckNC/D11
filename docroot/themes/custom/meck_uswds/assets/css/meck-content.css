@@ -2396,3 +2396,14 @@ a.meck-pager__link:focus-visible {
 .meck-searchstax-pager[hidden] {
   display: none;
 }
+
+/* 1.0.133: a hero that opens the page touches the navigation bar. When the
+   first block of the first section is a Meck Hero, the section's top
+   spacing (outer and inner) is dropped, so no strip of page background
+   shows between the navigation and the hero. Spacing below is unchanged. */
+.meck-main .layout-content .meck-section:first-child:has(.meck-section__region:first-child > :first-child .meck-hero) {
+  padding-block-start: 0;
+}
+.meck-main .layout-content .meck-section:first-child:has(.meck-section__region:first-child > :first-child .meck-hero) > .meck-section__inner {
+  padding-block-start: 0;
+}
