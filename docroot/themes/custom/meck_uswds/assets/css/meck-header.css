@@ -1756,32 +1756,26 @@ div.reciteme-button:not([data-meck-recite]) {
 }
 
 /* 1.0.111 (Mike, Dec. 8, 2026): the site home link, first in the department
-   menu, with a house icon. 1.0.112 (Mike, Dec. 8): no rule under it, slightly
-   larger text, and the links under it indented to line up with its text. */
+   menu. 1.0.139: it is the site's name, larger, bolder and underlined, with
+   no icon and no rule under it, and the links under it start at the same
+   left edge (no inset). */
 .meck-dept-mega__col a.meck-dept-mega__home {
   justify-content: flex-start;
-  gap: 0.5rem;
-}
-.meck-dept-mega__home-icon {
-  flex: none;
-  width: 1rem;
-  height: 1rem;
+  font-weight: 800;
+  line-height: 1.25;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
 }
 @media (min-width: 1024px) {
   .meck-dept-mega .meck-dept-mega__col a.meck-dept-mega__home {
-    font-size: 16px;
-  }
-  .meck-dept-mega__col:has(> .meck-dept-mega__item--home) > li:not(.meck-dept-mega__item--home) > :is(a, .meck-dept-mega__parent) {
-    padding-left: 1.5rem;
+    font-size: 1.375rem;
   }
 }
 @media (width < 1024px) {
   .meck-dept-mega__col > li > a.meck-dept-mega__home {
-    font-size: 1.15rem;
-  }
-  .meck-dept-mega__col:has(> .meck-dept-mega__item--home) > li:not(.meck-dept-mega__item--home) > :is(a, .meck-dept-mega__parent) {
-    padding-left: 1.5rem;
-    width: calc(100% - 2rem);
+    font-size: 1.25rem;
+    border-bottom: 0;
   }
 }
 
@@ -1820,10 +1814,14 @@ div.reciteme-button:not([data-meck-recite]) {
   .meck-mega-cols__list a.is-active:is(:hover, :focus-visible) {
     text-decoration: underline;
   }
-  /* The links under the site home link line up with its text (1.0.112),
-     now measured from the shared left padding. */
-  .meck-dept-mega__col:has(> .meck-dept-mega__item--home) > li:not(.meck-dept-mega__item--home) > :is(a, .meck-dept-mega__parent) {
-    padding-left: calc(var(--meck-mm-pad) - 3px + 1.5rem);
+  /* 1.0.139: the department links start at the left edge of the page
+     column, under the seal: the column moves left by the links' own
+     padding, which stays as the room for the hover fill. */
+  .meck-dept-mega__col:has(> .meck-dept-mega__item--home) {
+    margin-left: calc(-1 * var(--meck-mm-pad));
+  }
+  .meck-dept-mega__col a.meck-dept-mega__home:is(:hover, :focus-visible) {
+    text-decoration: underline;
   }
 }
 /* 1.0.115 (Mike, Dec. 8): links that wrap ("Business and Individual

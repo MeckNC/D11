@@ -1,5 +1,5 @@
 global:
-  version: '1.0.67'
+  version: '1.0.68'
   css:
     theme:
       assets/css/meck.css: {}
@@ -53,7 +53,7 @@ banner:
 header:
   # Navy bar, primary dropdowns, search panel, department mega, phone menu,
   # sticky bar. Rebuilt from old header.js + the approved child-mega JS.
-  version: '1.0.52'
+  version: '1.0.53'
   css:
     component:
       assets/css/meck-header.css: {}

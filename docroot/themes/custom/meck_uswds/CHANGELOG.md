@@ -4,6 +4,17 @@
 
 
 
+## 1.0.139 – Dec. 9, 2026
+
+- Department menu (Natascha, Dec. 9): the link back to the site's homepage, first in the menu, is the
+  site's full name ("Historic Landmarks", not "HL Home") as a larger, bolder, underlined link with
+  no house icon. Screen readers hear "Historic Landmarks home". The links under it start at the
+  same left edge, no longer inset. The department name in the bar still opens and closes the menu
+  (header library 1.0.53).
+- Breadcrumb (Natascha, Dec. 9): the first crumb is the site's full name on every site (the
+  Department's name, or the site name on a site with no Department), not the abbreviation, and the
+  house icon before it is gone. The County site still says "Home" (global library 1.0.68).
+
 ## 1.0.138 – Dec. 9, 2026
 
 - Search page (Mike, Dec. 9): with no results the page had an empty heading (WCAG 1.3.1;
