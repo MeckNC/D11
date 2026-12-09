@@ -43,6 +43,8 @@ use Drupal\layout_builder\SectionComponent;
 
 $apply = in_array('--apply', $extra ?? [], TRUE);
 $heading_text = 'Property History';
+// Renamed "Property Overview" by meck-historic-overview-heading.php; both
+// names are recognized.
 $links_text = 'Property Quick Links';
 $measure = 'max-width: 46rem;';
 
@@ -132,7 +134,7 @@ foreach (array_chunk($ids, 50) as $chunk) {
         if (strcasecmp($plain($html), $heading_text) === 0) {
           $already = TRUE;
         }
-        elseif (strcasecmp($plain($html), $links_text) === 0) {
+        elseif (strcasecmp($plain($html), $links_text) === 0 || strcasecmp($plain($html), 'Property Overview') === 0) {
           $links_heading ??= $component;
         }
       }
@@ -179,7 +181,7 @@ foreach (array_chunk($ids, 50) as $chunk) {
           'data' => ['text' => ['value' => '<h2 class="meckco-heading-5">' . $links_text . '</h2>', 'format' => 'full_html'], 'bg_color' => '', 'text_color' => '', 'use_palette_colors' => FALSE],
         ];
         $conf['label'] = $heading_text;
-        $conf['data']['text']['value'] = str_ireplace($links_text, $heading_text, (string) $conf['data']['text']['value']);
+        $conf['data']['text']['value'] = str_ireplace([$links_text, 'Property Overview'], $heading_text, (string) $conf['data']['text']['value']);
         // First in the long text's region: insertComponent() moves the text
         // and what follows it down (appendComponent() would put it last).
         $section->insertComponent(0, new SectionComponent($uuid->generate(), $first->getRegion(), $conf));
