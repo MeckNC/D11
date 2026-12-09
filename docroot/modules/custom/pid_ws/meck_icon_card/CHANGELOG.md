@@ -4,6 +4,12 @@
 
 
 
+## 1.3.4 – Dec. 9, 2026
+
+- The "All services and departments" link (Mike, Dec. 9): on phones (600px and narrower) it is
+  18px, the same as "Read more news" and "See more events" on the News and Events tabs; it
+  stayed 22px.
+
 ## 1.3.3 – Dec. 7, 2026
 
 - "Also popular" label: up to 80 characters (was 40).
