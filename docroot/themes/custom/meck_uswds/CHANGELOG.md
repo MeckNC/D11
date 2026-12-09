@@ -4,6 +4,13 @@
 
 
 
+## 1.0.133 – Dec. 9, 2026
+
+- Hero (Meck Hero block): a hero that opens the page now touches the navigation bar. When the
+  first block of the first section is a hero, that section's top spacing is dropped, so the
+  white strip between the navigation and the hero is gone (global library 1.0.63). Pages
+  without a hero at the top are unchanged.
+
 ## 1.0.132 – Dec. 9, 2026
 
 - Header search (magnifying glass) and the phone menu search: one focus ring, tight to the box, as on the search page. The focused field no longer gets USWDS's blue outline inside a second blue ring set off the box (header library 1.0.51).
