@@ -191,7 +191,8 @@ final class SectionImportForm extends FormBase {
         '#type' => 'select',
         '#title' => $this->t('Insert'),
         '#options' => $positions,
-        '#default_value' => $storage->count(),
+        // 2.0.40: "Import from file" under a section opens with that spot.
+        '#default_value' => (($asked = \Drupal::request()->query->get('position')) !== NULL && isset($positions[(int) $asked])) ? (int) $asked : $storage->count(),
         '#wrapper_attributes' => ['class' => ['meck-lb-where']],
       ];
       $form['actions']['apply'] = [

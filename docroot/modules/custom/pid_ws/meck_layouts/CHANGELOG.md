@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.40 – Dec. 9, 2026
+
+- Layout editor (Mike, Dec. 9): beside each "Add section", "Add from library" (sections saved in
+  the Section library) and "Import from file" (the other half of the section export; the import
+  screen opens with that spot chosen under Insert). Each section's bar has "Save to library", to
+  re-use the section on other pages. Shown only to people with the Section library and
+  "exchange meck layout sections" permissions.
+
 ## 2.0.35 – Dec. 5, 2026
 
 - A public page with no H1 gets its title as the H1 at the top of main (PageTitleFallbackSubscriber).
