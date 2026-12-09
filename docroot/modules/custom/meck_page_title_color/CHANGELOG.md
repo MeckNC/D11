@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.0 – Dec. 9, 2026
+
+- **Hidden title under a hero: the breadcrumb moves below the hero.** With
+  Hide page title on and a hero giving the page its H1, the breadcrumb
+  stayed in the old title header above the hero. It now sits just below
+  the hero (after the hero's layout section), in `div.meck-title-breadcrumb`
+  with the page's content gutter, for visitors and for editors. Pages
+  without a hero, and pages whose title is shown, are unchanged.
+
 ## 1.6.0 – Dec. 5, 2026
 
 - Meck News gets the Page title color field like pages (update 10004): the

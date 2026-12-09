@@ -24,6 +24,10 @@ existing title is visually hidden or a visually hidden title is inserted if
 the layout did not render one. If multiple hero h1s render, the first keeps
 its h1 and the subsequent headings become h2s.
 
+When the title is hidden under a hero (1.7.0), the breadcrumb from the title
+header moves to just below the hero's layout section, in
+`div.meck-title-breadcrumb`.
+
 Other hero modules can mark the heading or its wrapper with a class or ID
 containing the word `hero` or with the `data-meck-hero` attribute. Keep the
 hero heading in the initial main-region markup so it can be counted with the

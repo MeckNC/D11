@@ -168,6 +168,12 @@ final class TitleBand implements TrustedCallbackInterface {
       return Markup::create(Html::serialize($document));
     }
 
+    // 1.7.0: with the title hidden under a hero, the breadcrumb moves from
+    // the title header to just below the hero, for visitors and editors.
+    if ($heroes) {
+      self::moveBreadcrumb($xpath, $titles, $heroes[0], $main);
+    }
+
     if (!empty($settings['editor'])) {
       return self::applyEditorPreview($document, $main, $titles, $heroes, $settings);
     }
@@ -185,6 +191,11 @@ final class TitleBand implements TrustedCallbackInterface {
       if ($title !== $primary) {
         $title->parentNode->removeChild($title);
       }
+      // A header left with nothing in it (its breadcrumb moved below the
+      // hero) goes too.
+      if ($header && $header->parentNode && !$xpath->query('./*', $header)->length && trim($header->textContent) === '') {
+        $header->parentNode->removeChild($header);
+      }
     }
     // Preserve secondary headlines and their IDs at the next heading level.
     foreach (array_merge(array_slice($heroes, 1), $other) as $heading) {
@@ -200,6 +211,46 @@ final class TitleBand implements TrustedCallbackInterface {
     }
 
     return Markup::create(Html::serialize($document));
+  }
+
+  /**
+   * Moves the title header's breadcrumb to just below the hero (1.7.0).
+   *
+   * The breadcrumb goes after the layout section that holds the hero (or
+   * after the hero's outermost box when it is not in a section), in a
+   * div.meck-title-breadcrumb, so it keeps the page's content gutter.
+   */
+  private static function moveBreadcrumb(\DOMXPath $xpath, array $titles, \DOMElement $hero, \DOMElement $main): void {
+    $crumb = NULL;
+    foreach ($titles as $title) {
+      $header = self::nodeTitleHeader($title);
+      $crumb = $header ? $xpath->query('./div[contains(concat(" ", normalize-space(@class), " "), " meck-node-title__breadcrumb ")]', $header)->item(0) : NULL;
+      if ($crumb) {
+        break;
+      }
+    }
+    if (!$crumb instanceof \DOMElement) {
+      return;
+    }
+    $anchor = NULL;
+    $outer = NULL;
+    for ($element = $hero->parentNode; $element instanceof \DOMElement && $element !== $main; $element = $element->parentNode) {
+      if (self::hasClass($element, 'meck-section')) {
+        $anchor = $element;
+        break;
+      }
+      if ($element->hasAttribute('data-meck-hero') || preg_match('/(?:^|[\s_-])hero(?:$|[\s_-])/i', $element->getAttribute('class') . ' ' . $element->getAttribute('id'))) {
+        $outer = $element;
+      }
+    }
+    $anchor ??= $outer;
+    if (!$anchor || !$anchor->parentNode) {
+      return;
+    }
+    $row = $hero->ownerDocument->createElement('div');
+    $row->setAttribute('class', 'meck-title-breadcrumb');
+    $row->appendChild($crumb);
+    $anchor->parentNode->insertBefore($row, $anchor->nextSibling);
   }
 
   /**
