@@ -4,6 +4,13 @@
 
 
 
+## 1.0.143 – Dec. 9, 2026
+
+- Sticky header on phones and tablets (Mike, Dec. 9): the navy bar (logo, menu and search) stays
+  at the top while scrolling on every screen at least 500px tall, as it already did on desktops;
+  the official banner above it still scrolls away. A phone turned sideways (under 500px tall)
+  keeps the old behavior. Jump links stop below the bar (header library 1.0.143).
+
 ## 1.0.142 – Dec. 9, 2026
 
 - Text blocks fill their column (Mike, Dec. 9): paragraphs, lists and quotes in a Text block are

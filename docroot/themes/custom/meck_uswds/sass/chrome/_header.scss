@@ -12,7 +12,9 @@
 // screens tall enough, so the bar never hides much of the page; the official
 // banner scrolls away and the navy bar stays. scroll-padding keeps focused
 // and targeted elements clear of it (WCAG 2.2 2.4.11).
-@media (min-width: $header-bp) and (min-height: 600px) {
+// 1.0.143 (Mike, Dec. 9, 2026): sticky on phones and tablets too, on
+// screens at least 500px tall.
+@media (min-height: 500px) {
   .meck-header {
     position: sticky;
     top: calc(var(--meck-official-h, 24px) * -1);
@@ -21,6 +23,9 @@
   html {
     scroll-padding-top: calc(var(--meck-navbar-h, 4.9375rem) + 1rem);
   }
+}
+
+@media (min-width: $header-bp) and (min-height: 600px) {
 
   // A mega panel is a layer under the sticky bar (1.0.36), so it scrolls
   // inside itself rather than running off the bottom of the screen.
