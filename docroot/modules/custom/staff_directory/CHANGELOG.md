@@ -2,6 +2,18 @@
 
 
 
+## 1.7.0 – Dec. 9, 2026
+
+Visual round 2 (BOCC home page):
+
+- Small directories (12 people or fewer): with two or more divisions they open organized by
+  division instead of A to Z, and the A to Z bar is not shown (it listed all 26 letters, most
+  of them empty, and put single cards on their own rows). "Organize by" still offers A to Z.
+- The directory fills its section column like the blocks around it (the 72rem cap is gone).
+- Save contact is a Meck button (solid blue, meck_buttons) instead of the theme's red Secondary
+  button with a blue outline. New dependency: meck_buttons.
+- Email addresses in cards break only after the @ or before a dot, never in the middle of a word.
+
 ## 1.6.1 – Dec. 7, 2026
 
 - Each person's email address shows as a mailto: link (Email row), and the phone link uses digits only (tel:7043361234). Only a valid 10-digit phone number is a link; anything else stays plain text. Phone and email links are at least 24px tall with a visible focus ring.

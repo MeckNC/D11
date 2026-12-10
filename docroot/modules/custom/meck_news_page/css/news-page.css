@@ -16,6 +16,11 @@
   padding-inline: var(--meck-page-inset, 1.5rem);
 }
 
+.meck-news-header__breadcrumb {
+  /* 1.5.0: the standard breadcrumb, above the H1, in the band's text color. */
+  color: var(--meck-county-2027-county-dark-blue, #213F7D);
+}
+
 .meck-news-header__title {
   max-width: 52rem;
   margin: 0 0 0.5rem;

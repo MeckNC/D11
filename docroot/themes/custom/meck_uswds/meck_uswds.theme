@@ -160,7 +160,7 @@ function _meck_uswds_preprocess_page_breadcrumb(array &$variables): void {
  * None on the front page, admin and Layout Builder routes, user pages,
  * 403/404 and County News stories (meck_news_page prints its own).
  */
-function _meck_uswds_breadcrumb_build(): ?array {
+function _meck_uswds_breadcrumb_build(bool $news = FALSE): ?array {
   if (\Drupal::service('path.matcher')->isFrontPage()) {
     return NULL;
   }
@@ -171,7 +171,7 @@ function _meck_uswds_breadcrumb_build(): ?array {
     return NULL;
   }
   $node = $route_match->getParameter('node');
-  if ($name === 'entity.node.canonical' && $node instanceof \Drupal\node\NodeInterface && $node->bundle() === 'meck_news') {
+  if (!$news && $name === 'entity.node.canonical' && $node instanceof \Drupal\node\NodeInterface && $node->bundle() === 'meck_news') {
     return NULL;
   }
   $build = _meck_uswds_breadcrumb_trail();
@@ -2791,4 +2791,59 @@ function _meck_uswds_preprocess_pager_search(array &$variables): void {
     'compact' => array_values(array_filter($links, static fn(array $l): bool => !empty($l['compact']))),
   ];
   $variables['#cache']['contexts'][] = 'url.query_args';
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for image.
+ *
+ * 1.0.145 (visual round 2): Acquia DAM falls back to the media item's name
+ * for alt text when the asset has none, and migrated DAM media are named
+ * with the Widen asset UUID, so about 480 pages (mostly County News) read
+ * out "496eaa7a-a4a7-..." as the image text. A bare UUID (with or without
+ * a file extension) is never alt text: the image is treated as decorative
+ * (alt="") until an editor gives the asset a description in the DAM.
+ */
+function meck_uswds_preprocess_image(array &$variables): void {
+  $alt = $variables['attributes']['alt'] ?? $variables['alt'] ?? NULL;
+  if (is_string($alt) || $alt instanceof \Stringable) {
+    if (preg_match('/^\s*[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(\.[a-z0-9]{2,5})?\s*$/i', (string) $alt)) {
+      $variables['attributes']['alt'] = '';
+      if (array_key_exists('alt', $variables)) {
+        $variables['alt'] = '';
+      }
+    }
+  }
+}
+
+/**
+ * The standard breadcrumb for a County News story's title band, or NULL.
+ *
+ * 1.0.145 (visual round 2): County News stories showed their own "News"
+ * breadcrumb under the title band; the band now carries the site's standard
+ * breadcrumb above the H1, as on every other page (meck_news_page 1.5.0).
+ */
+function _meck_uswds_news_breadcrumb(): ?array {
+  $node = \Drupal::routeMatch()->getParameter('node');
+  if (\Drupal::routeMatch()->getRouteName() !== 'entity.node.canonical' || !$node instanceof \Drupal\node\NodeInterface || $node->bundle() !== 'meck_news') {
+    return NULL;
+  }
+  return _meck_uswds_breadcrumb_build(TRUE);
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for meck_news_header (meck_news_page).
+ */
+function meck_uswds_preprocess_meck_news_header(array &$variables): void {
+  $variables['#cache']['contexts'][] = 'route';
+  if ($crumbs = _meck_uswds_news_breadcrumb()) {
+    $variables['breadcrumb'] = $crumbs;
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for meck_news_story (meck_news_page).
+ */
+function meck_uswds_preprocess_meck_news_story(array &$variables): void {
+  $variables['#cache']['contexts'][] = 'route';
+  $variables['breadcrumb_in_header'] = _meck_uswds_news_breadcrumb() !== NULL;
 }

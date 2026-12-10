@@ -4,6 +4,24 @@
 
 
 
+## 1.0.145 – Dec. 10, 2026
+
+Visual round 2:
+
+- Readable line length again in one-column and full-width sections: running text (paragraphs,
+  lists, quotes) in a Text block stops at 75 characters, where the column is the whole page
+  (about 170 characters a line since 1.0.142). The Text block still fills its column, so
+  headings, tables, embeds and images use the full width; text in two-, three- and four-column
+  sections, and text an editor centered or right-aligned, is not capped.
+- No browser-default blue (#0000EE) or purple links in the page body: plain links that no
+  other rule styles take the theme link color, visited, hover and focus styles. The rule has
+  zero specificity, so every component's own link color still wins.
+- Images never use a bare UUID as alt text. Acquia DAM falls back to the media name, which
+  for migrated DAM media is the Widen asset UUID (about 480 pages, mostly County News); such
+  an image is now decorative (alt="") until the asset gets a description in the DAM.
+- County News stories show the standard breadcrumb in the title band, above the H1, as every
+  other page does (meck_news_page 1.5.0), instead of a "News" breadcrumb under the band.
+
 ## 1.0.144 – Dec. 10, 2026
 
 - Breadcrumb (Natascha, Dec. 10): the house icon is back before the first crumb (the site's name, or

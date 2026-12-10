@@ -16,6 +16,15 @@ use Drupal\meck_component_base\HeadingSettingsTrait;
  */
 final class StaffDirectoryRenderer {
 
+  /**
+   * Largest small directory (1.7.0).
+   *
+   * At most this many people: no A to Z bar, and organized by division when
+   * there are divisions.
+   */
+  public const SMALL = 12;
+
+
   use HeadingSettingsTrait;
 
   /**
@@ -117,6 +126,13 @@ final class StaffDirectoryRenderer {
     usort($people, static fn (array $a, array $b): int => [$a['sort'], $a['i']] <=> [$b['sort'], $b['i']]);
     $id = Html::getUniqueId('sdir-' . substr(hash('sha256', $seed), 0, 8));
     $org = in_array($section['organize'], ['name', 'title', 'division'], TRUE) ? $section['organize'] : 'name';
+    // 1.7.0 (visual round 2): a small directory (SMALL people or fewer)
+    // with two or more divisions opens organized by division, not A to Z
+    // (letter groups of one card each), and shows no A to Z bar.
+    $small = count($people) <= static::SMALL;
+    if ($small && $org === 'name' && count($divisions) > 1) {
+      $org = 'division';
+    }
     $groups = static::groups($people, $org, $id);
     $by_name = $org === 'name' ? $groups : static::groups($people, 'name', $id);
     $used = array_column($by_name, 'anchor', 'key');
@@ -157,7 +173,7 @@ final class StaffDirectoryRenderer {
         'display' => $section['display'] === 'list' ? 'list' : 'cards',
         'org' => $org,
         'groups' => $groups,
-        'letters' => $section['show_az'] ? $letters : [],
+        'letters' => $section['show_az'] && !$small ? $letters : [],
         'show_filter' => (bool) $section['show_filter'] && $total > 1,
         'filter_label' => trim($section['filter_label']) !== '' ? $section['filter_label'] : (string) new TranslatableMarkup('Filter people'),
         'filter_hint' => $section['filter_hint'],

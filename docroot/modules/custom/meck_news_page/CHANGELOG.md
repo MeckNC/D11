@@ -1,6 +1,13 @@
 # Changelog
 
 
+## 1.5.0 – Dec. 9, 2026
+
+- Breadcrumb in the standard place (visual round 2): the title band can print the site's
+  standard breadcrumb above the H1 (`breadcrumb`, set by the meck_uswds theme 1.0.145), as on
+  every other page. The story then leaves out its own "News" breadcrumb under the band
+  (`breadcrumb_in_header`). Without the theme's breadcrumb nothing changes.
+
 ## 1.4.6 – Dec. 9, 2026
 
 - The news header and the story use the page column (`--meck-page-inset`), the

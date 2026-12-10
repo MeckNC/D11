@@ -3,9 +3,10 @@ type: module
 description: 'A staff directory Layout Builder block: people cards or a compact list with phone and email links, organized A to Z by last name (with letter jump links), by job title or by division, and a predictive "Filter people" box that filters only the people in the block. People are entered in the block form or pasted from Excel or CSV; photos come from Acquia DAM (Widen) or the Media Library.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.6.1'
+version: '1.7.0'
 dependencies:
   - drupal:media
   - drupal:image
   - meck_component_base:meck_component_base (>=1.5.7)
   - meck_colors:meck_colors (>=1.0.2)
+  - meck_buttons:meck_buttons (>=1.0.1)

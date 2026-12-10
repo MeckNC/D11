@@ -2460,7 +2460,17 @@ a.meck-pager__link:focus-visible {
 }
 /* 1.0.142 (Mike, Dec. 9, 2026): text in a Text block fills its column
    again; the editor sets the width with the section's columns. The measure
-   variable stays for the other uses below. */
+   variable stays for the other uses below.
+   1.0.145 (visual round 2): in a one-column or full-width section the
+   column is the whole page (up to 1376px, about 170 characters a line), so
+   running text there stops at a readable 75 characters again. The Text
+   block itself still fills the column, so headings, tables, embeds and
+   images use the full width; text in two-, three- and four-column sections
+   is not capped; text an editor centered or right-aligned keeps the full
+   width. */
+.meck-main :is(.meck-section--one-column, .meck-section--full-width) .meck-text :is(p, ul, ol, dl, blockquote):not([class*="text-align"], [style*="text-align"], :is(table, figure, li, blockquote) *) {
+  max-width: 75ch;
+}
 
 /* 1.0.138 (Mike, Dec. 9, 2026): the SearchStax results summary ("Showing
    1 - 10 of 340 results") is a div, not an h4 (it was an empty heading with
@@ -2487,6 +2497,26 @@ a.meck-pager__link:focus-visible {
   text-decoration-thickness: 3px;
 }
 .meck-main :is(.meck-news-story__body, .meck-news-story__breadcrumb, .meck-prose, .rtb__value) a:focus-visible:not(.meck-button, .usa-button) {
+  outline: 3px solid var(--meck-county-2027-navy, #001e62);
+  outline-offset: 2px;
+}
+/* 1.0.145 (visual round 2): no link in the page body falls back to the
+   browser's default blue (#0000EE) or purple. Zero specificity (:where), so
+   every component's own link color and any rule above still win; this only
+   replaces the browser default for plain links that nothing else styles
+   (rich text in event, page and news bodies on calendar, health, mgr, oed,
+   stormwater and others). */
+:where(.meck-main a[href]:not([class])) {
+  color: var(--meck-county-2027-bright-blue, #2058ca);
+  text-underline-offset: 0.15em;
+}
+:where(.meck-main a[href]:not([class]):visited) {
+  color: var(--meck-county-2027-purple, #54278f);
+}
+:where(.meck-main a[href]:not([class]):hover) {
+  color: var(--meck-county-2027-navy, #001e62);
+}
+:where(.meck-main a[href]:not([class]):focus-visible) {
   outline: 3px solid var(--meck-county-2027-navy, #001e62);
   outline-offset: 2px;
 }

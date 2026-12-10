@@ -45,10 +45,28 @@ function meck_news_page_node_presave(EntityInterface $node): void {
 function meck_news_page_theme(): array {
   return [
     'meck_news_header' => [
-      'variables' => ['title' => '', 'date' => NULL, 'buttons' => [], 'share_id' => '', 'share_dialog' => NULL],
+      'variables' => [
+        'title' => '',
+        'date' => NULL,
+        'buttons' => [],
+        'share_id' => '',
+        'share_dialog' => NULL,
+        // 1.5.0: the standard breadcrumb, set by the theme.
+        'breadcrumb' => NULL,
+      ],
     ],
     'meck_news_story' => [
-      'variables' => ['news_url' => '/', 'title' => '', 'body' => [], 'image' => NULL, 'image_title' => '', 'image_caption' => '', 'gallery' => NULL],
+      'variables' => [
+        'news_url' => '/',
+        'title' => '',
+        'body' => [],
+        'image' => NULL,
+        'image_title' => '',
+        'image_caption' => '',
+        'gallery' => NULL,
+        // 1.5.0: TRUE when the title band shows the standard breadcrumb.
+        'breadcrumb_in_header' => FALSE,
+      ],
     ],
   ];
 }
