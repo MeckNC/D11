@@ -16,6 +16,7 @@ use Drupal\meck_component_base\LinkField;
 use Drupal\meck_tabs\TabsColors;
 use Drupal\meck_tabs\TabsContent;
 use Drupal\meck_tabs\TabsData;
+use Drupal\meck_tabs\TabsListing;
 use Drupal\meck_tabs\TabsItemsForm;
 use Drupal\meck_tabs\TabsRenderer;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -186,6 +187,9 @@ final class TabsBlock extends BlockBase implements ContainerFactoryPluginInterfa
         '#default_value' => $tab['intro'],
         '#maxlength' => 200,
       ];
+      // 1.5.0: the tab's own News or Events listing (its settings are
+      // saved here, so each page sets its own categories and departments).
+      $t['listing'] = $this->listingField($n, $i, $tab['listing'] ?? TabsListing::empty());
       // 1.2.0: content rows with Edit (dialog), Up, Down, Remove, Undo.
       $tab_name = (string) ($form_state->get(['meck_tabs_labels', $i]) ?? $tab['label']);
       $t['items'] = TabsItemsForm::rows(
@@ -350,6 +354,124 @@ final class TabsBlock extends BlockBase implements ContainerFactoryPluginInterfa
   }
 
   /**
+   * The "Listing for this tab" fields of tab $n (1.5.0).
+   */
+  protected function listingField(int $n, int $i, array $listing): array {
+    $l = TabsListing::normalize($listing);
+    $types = [];
+    if ($this->content->hasListing('news')) {
+      $types['news'] = $this->t('News');
+    }
+    if ($this->content->hasListing('events')) {
+      $types['events'] = $this->t('Events');
+    }
+    $summary = TabsListing::summary($l);
+    $el = [
+      '#type' => 'details',
+      '#title' => $summary !== '' ? $this->t('Tab @n listing (@summary)', ['@n' => $n, '@summary' => $summary]) : $this->t('Tab @n listing for this tab (optional)', ['@n' => $n]),
+      '#open' => $l['type'] !== '',
+      '#attributes' => ['class' => ['meck-tabs-form__listing']],
+      '#description' => $this->t('A News or Events listing with its own settings, saved with this tab: pick any categories and departments for this page. It shows above the content picked below. Other pages are not affected.'),
+    ];
+    if ($types === []) {
+      $el['type'] = ['#type' => 'value', '#value' => ''];
+      $el['none'] = ['#markup' => '<p>' . $this->t('The Meck News Listing and Meck Events Listing modules are not installed on this site.') . '</p>'];
+      return $el;
+    }
+    $name = 'settings[tabs][' . $i . '][listing][type]';
+    $el['type'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Tab @n listing', ['@n' => $n]),
+      '#options' => $types,
+      '#empty_option' => $this->t('- None -'),
+      '#empty_value' => '',
+      '#default_value' => $l['type'],
+    ];
+    $departments = $this->content->listingDepartments();
+    foreach (['news' => $this->t('News categories'), 'events' => $this->t('Event categories')] as $type => $title) {
+      if (!isset($types[$type])) {
+        continue;
+      }
+      $options = $this->content->listingCategories($type);
+      $saved = $l['type'] === $type ? $l['categories'] : [];
+      // Keep saved categories that the lists no longer know.
+      foreach ($saved as $uuid) {
+        $options[$uuid] ??= (string) $this->t('Category @uuid', ['@uuid' => $uuid]);
+      }
+      $el[$type . '_categories'] = [
+        '#type' => 'checkboxes',
+        '#title' => $title,
+        '#options' => $options,
+        '#default_value' => $saved,
+        '#description' => $options ? $this->t('Leave all unticked for every category.') : $this->t('No categories could be loaded.'),
+        '#attributes' => ['class' => ['meck-tabs-form__terms']],
+        '#states' => ['visible' => [':input[name="' . $name . '"]' => ['value' => $type]]],
+      ];
+    }
+    $saved_departments = $l['departments'];
+    foreach ($saved_departments as $uuid) {
+      $departments[$uuid] ??= (string) $this->t('Department @uuid', ['@uuid' => $uuid]);
+    }
+    $el['departments'] = [
+      '#type' => 'checkboxes',
+      '#title' => $this->t('Departments'),
+      '#options' => $departments,
+      '#default_value' => $saved_departments,
+      '#description' => $this->t('County News stories and Calendar events tagged with these departments, together with the categories above (both must match). Leave all unticked for this site\'s usual rule.'),
+      '#attributes' => ['class' => ['meck-tabs-form__terms']],
+      '#states' => ['invisible' => [':input[name="' . $name . '"]' => ['value' => '']]],
+    ];
+    if (isset($types['news'])) {
+      $el['news_count'] = [
+        '#type' => 'select',
+        '#title' => $this->t('How many news stories'),
+        '#options' => [
+          4 => $this->t('4 newest'),
+          6 => $this->t('6 newest'),
+          9 => $this->t('9 newest'),
+          10 => $this->t('10 per page, with a pager'),
+        ],
+        '#default_value' => $l['type'] === 'news' ? $l['count'] : TabsListing::defaultCount('news'),
+        '#states' => ['visible' => [':input[name="' . $name . '"]' => ['value' => 'news']]],
+      ];
+    }
+    if (isset($types['events'])) {
+      $el['events_count'] = [
+        '#type' => 'number',
+        '#title' => $this->t('How many events'),
+        '#min' => TabsListing::EVENTS_MIN,
+        '#max' => TabsListing::EVENTS_MAX,
+        '#default_value' => $l['type'] === 'events' ? $l['count'] : TabsListing::defaultCount('events'),
+        '#states' => ['visible' => [':input[name="' . $name . '"]' => ['value' => 'events']]],
+      ];
+    }
+    $el['display_images'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Show images'),
+      '#default_value' => $l['display_images'],
+      '#states' => ['invisible' => [':input[name="' . $name . '"]' => ['value' => '']]],
+    ];
+    return $el;
+  }
+
+  /**
+   * Saved listing data from the listing fields (1.5.0).
+   */
+  public static function listingValues(array $v): array {
+    $type = (string) ($v['type'] ?? '');
+    if (!isset(TabsListing::PLUGINS[$type])) {
+      return TabsListing::empty();
+    }
+    return TabsListing::normalize([
+      'type' => $type,
+      'categories' => TabsListing::uuids($v[$type . '_categories'] ?? []),
+      'departments' => TabsListing::uuids($v['departments'] ?? []),
+      'count' => $v[$type . '_count'] ?? 0,
+      'display_images' => !empty($v['display_images']),
+    ]);
+  }
+
+  /**
    * The raw tab rows from the form, by position.
    */
   protected function rows(FormStateInterface $form_state): array {
@@ -372,6 +494,8 @@ final class TabsBlock extends BlockBase implements ContainerFactoryPluginInterfa
         $row['icon'] = (string) ($row['icon']['icon'] ?? '');
       }
       $row['icon_style'] = (string) ($row['icon_style'] ?? 'solid');
+      // 1.5.0: the listing fields => saved listing data.
+      $row['listing'] = static::listingValues((array) ($row['listing'] ?? []));
       foreach (['label', 'slug', 'icon', 'intro', 'view_all_text', 'view_all_link', 'color'] as $k) {
         $row[$k] = trim((string) ($row[$k] ?? ''));
       }
@@ -427,7 +551,8 @@ final class TabsBlock extends BlockBase implements ContainerFactoryPluginInterfa
     foreach ($rows as $i => $row) {
       $n = $i + 1;
       $el = $form['tabs'][$i];
-      $filled = $row['items'] !== [] || $row['intro'] !== '' || $row['view_all_link'] !== '' || $row['view_all_text'] !== '' || $row['slug'] !== '' || $row['icon'] !== '' || $row['color'] !== '';
+      $has_listing = $row['listing']['type'] !== '';
+      $filled = $has_listing || $row['items'] !== [] || $row['intro'] !== '' || $row['view_all_link'] !== '' || $row['view_all_text'] !== '' || $row['slug'] !== '' || $row['icon'] !== '' || $row['color'] !== '';
       if ($row['label'] === '') {
         if ($filled) {
           $form_state->setError($el['label'], $this->t('Tab @n: add a label, or clear the tab.', ['@n' => $n]));
@@ -445,8 +570,8 @@ final class TabsBlock extends BlockBase implements ContainerFactoryPluginInterfa
           ]));
         }
       }
-      if ($row['items'] === []) {
-        $form_state->setError($el['items'][0]['ref'], $this->t('Tab @n (@label): pick at least one existing component to show.', [
+      if ($row['items'] === [] && !$has_listing) {
+        $form_state->setError($el['items'][0]['ref'], $this->t('Tab @n (@label): pick a listing for this tab or at least one existing component to show.', [
           '@n' => $n,
           '@label' => $row['label'],
         ]));

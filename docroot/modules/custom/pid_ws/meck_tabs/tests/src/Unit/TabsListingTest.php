@@ -1,0 +1,109 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\Tests\meck_tabs\Unit;
+
+use Drupal\meck_tabs\Plugin\Block\TabsBlock;
+use Drupal\meck_tabs\TabsData;
+use Drupal\meck_tabs\TabsListing;
+use Drupal\Tests\UnitTestCase;
+
+/**
+ * A tab's own News or Events listing (1.5.0).
+ *
+ * @group meck_tabs
+ * @coversDefaultClass \Drupal\meck_tabs\TabsListing
+ */
+final class TabsListingTest extends UnitTestCase {
+
+  private const CAT_A = '4705ef1f-b989-4d42-97e1-4eaeba0ecbf2';
+  private const CAT_B = '868b3db5-6ccb-414e-bb79-bf38780770f2';
+  private const DEPT = '6276cd8f-6ee5-4b5e-8de3-4d27662bc8fe';
+
+  /**
+   * No type means no listing, whatever else is set.
+   */
+  public function testNoType(): void {
+    $this->assertSame(TabsListing::empty(), TabsListing::normalize(['type' => 'blog', 'categories' => [self::CAT_A]]));
+    $this->assertSame(TabsListing::empty(), TabsListing::normalize(NULL));
+    $this->assertNull(TabsListing::configuration(['type' => '']));
+    $this->assertSame('', TabsListing::summary([]));
+  }
+
+  /**
+   * News: categories and departments kept, count checked.
+   */
+  public function testNews(): void {
+    $l = TabsListing::normalize([
+      'type' => 'news',
+      'categories' => [self::CAT_A, 'not-a-uuid', strtoupper(self::CAT_B), self::CAT_A],
+      'departments' => [self::DEPT => self::DEPT, 'x' => 0],
+      'count' => '5',
+      'display_images' => 0,
+      'extra' => 'dropped',
+    ]);
+    $this->assertSame([
+      'type' => 'news',
+      'categories' => [self::CAT_A, self::CAT_B],
+      'departments' => [self::DEPT],
+      'count' => 6,
+      'display_images' => FALSE,
+    ], $l);
+    [$plugin, $c] = TabsListing::configuration($l + ['count' => 9]);
+    $this->assertSame('meck_news_listing', $plugin);
+    $this->assertSame([self::CAT_A, self::CAT_B], $c['news_categories']);
+    $this->assertSame([self::DEPT], $c['departments']);
+    $this->assertSame('block_3', $c['layout']);
+    $this->assertFalse($c['display_title']);
+    $this->assertFalse($c['show_link']);
+    $this->assertSame('News: 2 categories, 1 department', TabsListing::summary($l));
+
+    [, $paged] = TabsListing::configuration(['type' => 'news', 'count' => 10]);
+    $this->assertSame('block_1', $paged['layout']);
+  }
+
+  /**
+   * Events: count 1 to 12, else the default 4.
+   */
+  public function testEvents(): void {
+    [$plugin, $c] = TabsListing::configuration(['type' => 'events', 'categories' => [self::CAT_A], 'count' => 8]);
+    $this->assertSame('meck_events_listing', $plugin);
+    $this->assertSame([self::CAT_A], $c['event_categories']);
+    $this->assertSame(8, $c['num_display']);
+    $this->assertSame([], $c['departments']);
+    $this->assertSame(4, TabsListing::normalize(['type' => 'events', 'count' => 40])['count']);
+    $this->assertSame("Events: 1 category, this site's departments", TabsListing::summary(['type' => 'events', 'categories' => [self::CAT_A]]));
+  }
+
+  /**
+   * The form's fields become saved data; only the picked type's fields count.
+   */
+  public function testListingValues(): void {
+    $l = TabsBlock::listingValues([
+      'type' => 'events',
+      'news_categories' => [self::CAT_B => self::CAT_B],
+      'events_categories' => [self::CAT_A => self::CAT_A, self::CAT_B => 0],
+      'departments' => [self::DEPT => self::DEPT],
+      'news_count' => '9',
+      'events_count' => '3',
+      'display_images' => 1,
+    ]);
+    $this->assertSame(['type' => 'events', 'categories' => [self::CAT_A], 'departments' => [self::DEPT], 'count' => 3, 'display_images' => TRUE], $l);
+    $this->assertSame(TabsListing::empty(), TabsBlock::listingValues(['type' => '', 'news_categories' => [self::CAT_B => self::CAT_B]]));
+  }
+
+  /**
+   * Saved tabs keep their listing; tabs saved before 1.5.0 get none.
+   */
+  public function testTabData(): void {
+    $d = TabsData::normalize(['tabs' => [
+      ['label' => 'Parks news', 'items' => [], 'listing' => ['type' => 'news', 'categories' => [self::CAT_A], 'count' => 4]],
+      ['label' => 'Old', 'items' => ['block:meck_home_events']],
+    ]]);
+    $this->assertSame('news', $d['tabs'][0]['listing']['type']);
+    $this->assertSame([self::CAT_A], $d['tabs'][0]['listing']['categories']);
+    $this->assertSame(TabsListing::empty(), $d['tabs'][1]['listing']);
+  }
+
+}

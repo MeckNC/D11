@@ -66,6 +66,8 @@ final class TabsData {
       'items' => [],
       // 1.2.0: per-tab color (palette ref, '' = use the component accent).
       'color' => '',
+      // 1.5.0: the tab's own News or Events listing (TabsListing).
+      'listing' => TabsListing::empty(),
     ];
   }
 
@@ -127,6 +129,8 @@ final class TabsData {
         }
       }
       $t['items'] = array_slice($items, 0, self::MAX_ITEMS);
+      // 1.5.0: tabs saved before 1.5.0 have no listing.
+      $t['listing'] = TabsListing::normalize($t['listing']);
       $tabs[] = $t;
       if (count($tabs) === self::MAX_TABS) {
         break;

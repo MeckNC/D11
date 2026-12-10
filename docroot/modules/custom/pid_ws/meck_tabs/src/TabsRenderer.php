@@ -72,6 +72,11 @@ final class TabsRenderer {
     $base = min(6, trim((string) $data['heading']) !== '' ? $level + 1 : $level);
     foreach ($data['tabs'] as $tab) {
       $items = [];
+      // 1.5.0: the tab's own News or Events listing comes first.
+      $listing = $content->buildListing($tab['listing'] ?? [], $id . '-' . $tab['slug'], $cache, $base);
+      if ($listing) {
+        $items[] = $listing;
+      }
       foreach ($tab['items'] as $ref) {
         $item = $content->build($ref, $cache, $base);
         if ($item) {
