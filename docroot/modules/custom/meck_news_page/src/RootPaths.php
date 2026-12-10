@@ -5,81 +5,102 @@ declare(strict_types=1);
 namespace Drupal\meck_news_page;
 
 /**
- * County News story addresses at the site root (1.6.0).
+ * Story and event addresses at the site root (1.6.0, 1.6.1).
  *
- * Mike, Dec. 10, 2026: news.mecknc.gov/story, not news.mecknc.gov/news/story.
- * The /news segment made the breadcrumb repeat the site name ("Mecklenburg
- * County News Releases > Mecklenburg County News Releases > story"), since
- * /news is the news listing page of the same name. Most stories were already
- * imported at the root; this moves the rest and points the News path
- * pattern (which still named the old "news" type) at Meck News.
+ * Mike, Dec. 10, 2026: news.mecknc.gov/story, not news.mecknc.gov/news/story,
+ * and the same for Calendar events (no /event/). The extra segment made the
+ * breadcrumb longer, and on County News repeated the site name, since /news
+ * is the listing page of the same name. This points the site's pattern at
+ * /[node:title] and moves the items still under the prefix.
  *
- * County News only: other sites keep their news patterns and addresses.
+ * Only on the sites in SITES; every other site keeps its patterns.
  */
-final class NewsPaths {
+final class RootPaths {
 
   /**
-   * The site this applies to (its index name, SiteScope::own()).
+   * Site (index name, SiteScope::own()) => its rule.
+   *
+   * pattern: the pathauto pattern ID and label; bundles: the content types
+   * (a type is kept only while it exists); prefix: the old segment.
    */
-  public const SITE = 'countynews';
+  public const SITES = [
+    'countynews' => [
+      'pattern' => 'news_path',
+      'label' => 'News path',
+      'bundles' => ['meck_news', 'news'],
+      'prefix' => '/news/',
+    ],
+    'calendar' => [
+      'pattern' => 'meck_event_path',
+      'label' => 'Meck Event path',
+      'bundles' => ['meck_event'],
+      'prefix' => '/event/',
+    ],
+  ];
 
   /**
-   * The Meck News pathauto pattern.
+   * The new pattern.
    */
-  public const PATTERN_ID = 'news_path';
   public const PATTERN = '/[node:title]';
 
   /**
-   * The old prefix.
+   * The rule for a site, or NULL.
+   *
+   * @param string|null $site
+   *   The site's index name; NULL for this site.
+   *
+   * @return array{pattern: string, label: string, bundles: string[], prefix: string}|null
+   *   The rule.
    */
-  public const PREFIX = '/news/';
-
-  /**
-   * Whether this is the County News site.
-   */
-  public static function applies(): bool {
-    return class_exists('\Drupal\meck_search\SiteScope') && \Drupal\meck_search\SiteScope::own() === self::SITE;
+  public static function rule(?string $site = NULL): ?array {
+    if ($site === NULL) {
+      $site = class_exists('\Drupal\meck_search\SiteScope') ? \Drupal\meck_search\SiteScope::own() : '';
+    }
+    return self::SITES[$site] ?? NULL;
   }
 
   /**
-   * The root alias for an alias under /news/, or NULL.
+   * The root alias for an alias one level under a prefix, or NULL.
    *
    * "/news/county-closings" => "/county-closings". The listing page itself
    * ("/news") and deeper paths ("/news/a/b") are left alone.
    */
-  public static function rootAlias(string $alias): ?string {
-    if (!str_starts_with($alias, self::PREFIX)) {
+  public static function rootAlias(string $alias, string $prefix): ?string {
+    if (!str_starts_with($alias, $prefix)) {
       return NULL;
     }
-    $slug = substr($alias, strlen(self::PREFIX));
+    $slug = substr($alias, strlen($prefix));
     return ($slug !== '' && !str_contains($slug, '/')) ? '/' . $slug : NULL;
   }
 
   /**
-   * New Meck News stories get /[node:title].
+   * New items of the rule's types get /[node:title].
    *
    * @return string
    *   What changed.
    */
-  public static function pattern(): string {
+  public static function pattern(array $rule): string {
     if (!\Drupal::moduleHandler()->moduleExists('pathauto')) {
       return 'Pathauto is not on: no pattern changed.';
     }
     $storage = \Drupal::entityTypeManager()->getStorage('pathauto_pattern');
     /** @var \Drupal\pathauto\PathautoPatternInterface|null $pattern */
-    $pattern = $storage->load(self::PATTERN_ID);
+    $pattern = $storage->load($rule['pattern']);
     if (!$pattern) {
       $pattern = $storage->create([
-        'id' => self::PATTERN_ID,
-        'label' => 'News path',
+        'id' => $rule['pattern'],
+        'label' => $rule['label'],
         'type' => 'canonical_entities:node',
         'weight' => -5,
       ]);
     }
-    $bundles = ['meck_news' => 'meck_news'];
-    // Keep the old type while it exists.
-    if (\Drupal::entityTypeManager()->getStorage('node_type')->load('news')) {
-      $bundles['news'] = 'news';
+    $bundles = [];
+    $types = \Drupal::entityTypeManager()->getStorage('node_type');
+    foreach ($rule['bundles'] as $i => $bundle) {
+      // The first type always; older ones while they exist.
+      if ($i === 0 || $types->load($bundle)) {
+        $bundles[$bundle] = $bundle;
+      }
     }
     foreach ($pattern->getSelectionConditions() as $uuid => $condition) {
       if ($condition->getPluginId() === 'entity_bundle:node') {
@@ -95,19 +116,19 @@ final class NewsPaths {
     $pattern->setPattern(self::PATTERN);
     $pattern->setStatus(TRUE);
     $pattern->save();
-    return 'News path pattern: ' . self::PATTERN . ' for ' . implode(', ', array_keys($bundles)) . '.';
+    return $rule['label'] . ' pattern: ' . self::PATTERN . ' for ' . implode(', ', array_keys($bundles)) . '.';
   }
 
   /**
-   * IDs of the /news/… aliases of Meck News stories.
+   * IDs of the aliases one level under the prefix, of the rule's types.
    *
    * @return int[]
    *   path_alias IDs.
    */
-  public static function aliasIds(): array {
+  public static function aliasIds(array $rule): array {
     $ids = \Drupal::entityQuery('path_alias')
       ->accessCheck(FALSE)
-      ->condition('alias', self::PREFIX, 'STARTS_WITH')
+      ->condition('alias', $rule['prefix'], 'STARTS_WITH')
       ->condition('path', '/node/', 'STARTS_WITH')
       ->sort('id')
       ->execute();
@@ -116,14 +137,14 @@ final class NewsPaths {
     }
     $nids = [];
     foreach (\Drupal::entityTypeManager()->getStorage('path_alias')->loadMultiple($ids) as $id => $alias) {
-      if (self::rootAlias($alias->getAlias()) !== NULL && preg_match('#^/node/(\d+)$#', $alias->getPath(), $m)) {
+      if (self::rootAlias($alias->getAlias(), $rule['prefix']) !== NULL && preg_match('#^/node/(\d+)$#', $alias->getPath(), $m)) {
         $nids[(int) $id] = (int) $m[1];
       }
     }
     $news = \Drupal::entityQuery('node')
       ->accessCheck(FALSE)
       ->condition('nid', array_values($nids) ?: [0], 'IN')
-      ->condition('type', ['meck_news', 'news'], 'IN')
+      ->condition('type', $rule['bundles'], 'IN')
       ->execute();
     $news = array_flip(array_map('intval', $news));
     return array_keys(array_filter($nids, static fn($nid) => isset($news[$nid])));
@@ -135,19 +156,21 @@ final class NewsPaths {
    * The slug stays the same; one already taken (another page, or a route)
    * gets pathauto's suffix ("-0").
    *
+   * @param array $rule
+   *   The site's rule.
    * @param int[] $ids
    *   path_alias IDs.
    *
    * @return array{moved: int, renamed: string[], redirects: int}
    *   Counts, and the slugs that needed a suffix.
    */
-  public static function move(array $ids): array {
+  public static function move(array $rule, array $ids): array {
     $out = ['moved' => 0, 'renamed' => [], 'redirects' => 0];
     $uniquifier = \Drupal::hasService('pathauto.alias_uniquifier') ? \Drupal::service('pathauto.alias_uniquifier') : NULL;
     $redirects = \Drupal::moduleHandler()->moduleExists('redirect');
     foreach (\Drupal::entityTypeManager()->getStorage('path_alias')->loadMultiple($ids) as $alias) {
       $old = $alias->getAlias();
-      $new = self::rootAlias($old);
+      $new = self::rootAlias($old, $rule['prefix']);
       if ($new === NULL) {
         continue;
       }

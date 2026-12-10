@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 use Drupal\meck_news_page\FieldSetup;
 use Drupal\meck_news_page\NewsBlockRestrictions;
-use Drupal\meck_news_page\NewsPaths;
+use Drupal\meck_news_page\RootPaths;
 
 /**
  * Implements hook_install().
@@ -84,18 +84,37 @@ function meck_news_page_update_10104(): string {
  * root with the same slug, each with a 301 from its old address.
  */
 function meck_news_page_update_10105(array &$sandbox): string {
-  if (!NewsPaths::applies()) {
+  return _meck_news_page_root_paths('countynews', $sandbox);
+}
+
+/**
+ * Calendar events at the site root, without /event/ (1.6.1).
+ *
+ * Mike, Dec. 10, 2026. Calendar only: the Meck Event path pattern becomes
+ * /[node:title], and events under /event/ move to the root with the same
+ * slug, each with a 301 from its old address.
+ */
+function meck_news_page_update_10106(array &$sandbox): string {
+  return _meck_news_page_root_paths('calendar', $sandbox);
+}
+
+/**
+ * Runs a RootPaths rule on its site, in batches of 25.
+ */
+function _meck_news_page_root_paths(string $site, array &$sandbox): string {
+  $rule = RootPaths::rule();
+  if ($rule === NULL || $rule !== RootPaths::rule($site)) {
     $sandbox['#finished'] = 1;
-    return 'Not the County News site: news addresses unchanged.';
+    return 'Not the ' . $site . ' site: addresses unchanged.';
   }
   if (!isset($sandbox['ids'])) {
-    $sandbox['report'] = NewsPaths::pattern();
-    $sandbox['ids'] = NewsPaths::aliasIds();
+    $sandbox['report'] = RootPaths::pattern($rule);
+    $sandbox['ids'] = RootPaths::aliasIds($rule);
     $sandbox['total'] = count($sandbox['ids']);
     $sandbox['moved'] = $sandbox['redirects'] = 0;
     $sandbox['renamed'] = [];
   }
-  $result = NewsPaths::move(array_splice($sandbox['ids'], 0, 25));
+  $result = RootPaths::move($rule, array_splice($sandbox['ids'], 0, 25));
   $sandbox['moved'] += $result['moved'];
   $sandbox['redirects'] += $result['redirects'];
   $sandbox['renamed'] = array_merge($sandbox['renamed'], $result['renamed']);
@@ -104,7 +123,7 @@ function meck_news_page_update_10105(array &$sandbox): string {
     return '';
   }
   \Drupal::service('cache_tags.invalidator')->invalidateTags(['path_alias_list', 'node_list', 'rendered']);
-  $report = $sandbox['report'] . ' ' . $sandbox['moved'] . ' of ' . $sandbox['total'] . ' stories moved from /news/ to the root, with 301s from their old addresses';
+  $report = $sandbox['report'] . ' ' . $sandbox['moved'] . ' of ' . $sandbox['total'] . ' items moved from ' . $rule['prefix'] . ' to the root, with 301s from their old addresses';
   if ($sandbox['redirects']) {
     $report .= ' (' . $sandbox['redirects'] . ' redirects added here; the rest by Redirect)';
   }
