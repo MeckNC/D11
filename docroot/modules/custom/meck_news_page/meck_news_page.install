@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 use Drupal\meck_news_page\FieldSetup;
 use Drupal\meck_news_page\NewsBlockRestrictions;
+use Drupal\meck_news_page\NewsPaths;
 
 /**
  * Implements hook_install().
@@ -74,3 +75,42 @@ function meck_news_page_update_10104(): string {
   return 'Meck News pages can now use the Responsive Table Builder block.';
 }
 
+
+/**
+ * County News stories at the site root: news.mecknc.gov/story (1.6.0).
+ *
+ * Mike, Dec. 10, 2026. County News only: the News path pattern becomes
+ * /[node:title] for Meck News, and stories still under /news/ move to the
+ * root with the same slug, each with a 301 from its old address.
+ */
+function meck_news_page_update_10105(array &$sandbox): string {
+  if (!NewsPaths::applies()) {
+    $sandbox['#finished'] = 1;
+    return 'Not the County News site: news addresses unchanged.';
+  }
+  if (!isset($sandbox['ids'])) {
+    $sandbox['report'] = NewsPaths::pattern();
+    $sandbox['ids'] = NewsPaths::aliasIds();
+    $sandbox['total'] = count($sandbox['ids']);
+    $sandbox['moved'] = $sandbox['redirects'] = 0;
+    $sandbox['renamed'] = [];
+  }
+  $result = NewsPaths::move(array_splice($sandbox['ids'], 0, 25));
+  $sandbox['moved'] += $result['moved'];
+  $sandbox['redirects'] += $result['redirects'];
+  $sandbox['renamed'] = array_merge($sandbox['renamed'], $result['renamed']);
+  $sandbox['#finished'] = $sandbox['total'] ? 1 - count($sandbox['ids']) / $sandbox['total'] : 1;
+  if ($sandbox['#finished'] < 1) {
+    return '';
+  }
+  \Drupal::service('cache_tags.invalidator')->invalidateTags(['path_alias_list', 'node_list', 'rendered']);
+  $report = $sandbox['report'] . ' ' . $sandbox['moved'] . ' of ' . $sandbox['total'] . ' stories moved from /news/ to the root, with 301s from their old addresses';
+  if ($sandbox['redirects']) {
+    $report .= ' (' . $sandbox['redirects'] . ' redirects added here; the rest by Redirect)';
+  }
+  $report .= '.';
+  if ($sandbox['renamed']) {
+    $report .= ' Already taken, so suffixed: ' . implode('; ', $sandbox['renamed']) . '.';
+  }
+  return $report;
+}
