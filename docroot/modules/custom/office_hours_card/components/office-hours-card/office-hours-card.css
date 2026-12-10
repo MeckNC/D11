@@ -27,8 +27,8 @@
 .ohc.bg-meckco-color-white { background-color: #fff; }
 .ohc__wrap { padding: 2rem 1.5rem 2.5rem; max-width: 72rem; margin-inline: auto; }
 .ohc--bg-none .ohc__wrap { padding-inline: 0; }
-.ohc a:not(.usa-button) { color: var(--ohc-link); text-decoration: underline; text-underline-offset: 2px; }
-.ohc a:not(.usa-button):hover { text-decoration-thickness: 2px; }
+.ohc a:not(.usa-button, .meck-button) { color: var(--ohc-link); text-decoration: underline; text-underline-offset: 2px; }
+.ohc a:not(.usa-button, .meck-button):hover { text-decoration-thickness: 2px; }
 .ohc a:focus-visible, .ohc button:focus-visible, .ohc input:focus-visible, .ohc select:focus-visible, .ohc summary:focus-visible { outline: 3px solid var(--ohc-link); outline-offset: 2px; }
 .ohc-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .ohc__head { margin: 0 0 .5rem; }
@@ -38,7 +38,7 @@
 :where(.ohc__title) { font-size: 2rem; line-height: 1.2; }
 .ohc__intro { max-width: 72ch; margin: 0 0 1.5rem; font-size: var(--meck-type-body-size, 1.125rem); line-height: var(--meck-type-body-line-height, 1.5rem); }
 .ohc__head--center + .ohc__intro { margin-inline: auto; text-align: center; }
-.ohc .usa-button { margin: 0; min-height: 44px; }
+.ohc :is(.usa-button, .meck-button) { margin: 0; min-height: 44px; }
 @container ohc (max-width: 40rem) {
   .ohc__wrap { padding: 1.5rem 1rem 2rem; }
   :where(.ohc__title) { font-size: 1.6rem; }
@@ -126,7 +126,7 @@
 .ohc__card .ohc__contact li { padding: .4rem 0; }
 .ohc__card .ohc__sum { margin: .6rem 0 0; }
 .ohc__spacer { flex: 1; min-height: .9rem; }
-.ohc__card .usa-button { align-self: flex-start; }
+.ohc__card :is(.usa-button, .meck-button) { align-self: flex-start; }
 .ohc__none { font-weight: 700; margin: 1rem 0 0; }
 .ohc .ohc__reset { font: inherit; background: none; border: 0; padding: .5rem .25rem; min-height: 44px; color: var(--ohc-link); text-decoration: underline; cursor: pointer; font-weight: 700; }
 .ohc .ohc__reset:hover { text-decoration-thickness: 2px; }
@@ -163,7 +163,7 @@
 .ohc .ohc__maddr { display: flex; gap: .625rem; align-items: flex-start; margin: 0 0 .75rem; font-size: var(--meck-type-body-size, 1.125rem); line-height: var(--meck-type-body-line-height, 1.5rem); font-style: normal; }
 .ohc .ohc__maddr .ohc__ico, .ohc .ohc__info-h .ohc__ico, .ohc .ohc__mlist .ohc__ico { color: var(--ohc-teal); margin-top: .2rem; }
 .ohc__dir-buttons { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; margin: 0; }
-.ohc .ohc__dir-buttons .usa-button { display: inline-flex; align-items: center; gap: .5rem; margin: 0; min-height: 44px; }
+.ohc .ohc__dir-buttons :is(.usa-button, .meck-button) { display: inline-flex; align-items: center; gap: .5rem; margin: 0; min-height: 44px; }
 /* Get directions button: 12px corners (the card's corner size) instead of the
    theme's 8px. a.usa-button inside .ohc__dir-buttons (0,3,1) beats the meck
    theme's .usa-button (0,1,0) and this module's own fallback .ohc .usa-button
@@ -216,7 +216,7 @@
   .ohc__mcard--nomap > .ohc__mbody { display: block; }
   .ohc .ohc__mcard--nomap .ohc__msec--hours > .ohc__info-h { margin-top: 1.125rem; }
   .ohc .ohc__mbody .ohc__name { font-size: 1.6rem; }
-  .ohc .ohc__dir-buttons .usa-button { width: 100%; justify-content: center; }
+  .ohc .ohc__dir-buttons :is(.usa-button, .meck-button) { width: 100%; justify-content: center; }
   .ohc .ohc__hours th, .ohc .ohc__hours td { padding: .5rem .35rem; }
   .ohc .ohc__mcard .ohc__hours tbody th { width: 9.5rem; }
   .ohc__range { white-space: normal; }

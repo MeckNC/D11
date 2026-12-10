@@ -22,8 +22,8 @@
 .lmc.bg-meckco-color-white { background-color: #fff; }
 .lmc__wrap { padding: 2rem 1.5rem 2.5rem; max-width: 72rem; margin-inline: auto; }
 .lmc--bg-none .lmc__wrap { padding-inline: 0; }
-.lmc a:not(.usa-button) { color: var(--lmc-link); text-decoration: underline; text-underline-offset: 2px; }
-.lmc a:not(.usa-button):hover { text-decoration-thickness: 2px; }
+.lmc a:not(.usa-button, .meck-button) { color: var(--lmc-link); text-decoration: underline; text-underline-offset: 2px; }
+.lmc a:not(.usa-button, .meck-button):hover { text-decoration-thickness: 2px; }
 .lmc a:focus-visible, .lmc button:focus-visible, .lmc iframe:focus-visible, .lmc input:focus-visible, .lmc select:focus-visible, .lmc summary:focus-visible { outline: 3px solid var(--lmc-link); outline-offset: 2px; }
 .lmc-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .lmc__head { margin: 0 0 .5rem; }
@@ -34,7 +34,7 @@
 .lmc__intro { max-width: 72ch; margin: 0 0 1.5rem; font-size: var(--meck-type-body-size, 1.125rem); line-height: var(--meck-type-body-line-height, 1.5rem); }
 .lmc__head--center + .lmc__intro { margin-inline: auto; text-align: center; }
 .lmc__buttons { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; margin: 1rem 0 0; }
-.lmc .usa-button { margin: 0; min-height: 44px; }
+.lmc :is(.usa-button, .meck-button) { margin: 0; min-height: 44px; }
 @container lmc (max-width: 40rem) {
   .lmc__wrap { padding: 1.5rem 1rem 2rem; }
   :where(.lmc__title) { font-size: 1.6rem; }
@@ -89,7 +89,7 @@
 .lmc__icon { flex: none; margin-top: .2rem; color: var(--meck-county-2020-teal, #00768a); }
 .lmc .lmc__where { margin: 0 0 1rem; padding: .625rem .875rem; background: #f0f7f8; border-left: 6px solid var(--meck-county-2020-teal, #00768a); border-radius: 0 6px 6px 0; }
 .lmc__buttons { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; margin: 0 0 .5rem; }
-.lmc .lmc__buttons .usa-button { display: inline-flex; align-items: center; gap: .5rem; }
+.lmc .lmc__buttons :is(.usa-button, .meck-button) { display: inline-flex; align-items: center; gap: .5rem; }
 /* Get directions button: 12px corners (the card's corner size) instead of the
    theme's 8px. a.usa-button inside .lmc__buttons (0,3,1) beats the meck
    theme's .usa-button (0,1,0) and this module's own fallback .lmc .usa-button
@@ -129,7 +129,7 @@
   .lmc--layout-left .lmc__map { border-right: 0; border-bottom: 1px solid #c9c9d1; }
   .lmc--layout-left .lmc__frame { aspect-ratio: 4 / 3; min-height: 15rem; flex: none; }
   .lmc__body { padding: 1.25rem 1rem 1.5rem; }
-  .lmc .lmc__buttons .usa-button { width: 100%; justify-content: center; }
+  .lmc .lmc__buttons :is(.usa-button, .meck-button) { width: 100%; justify-content: center; }
 }
 @media (forced-colors: active) {
   .lmc__card { border: 1px solid CanvasText; }
