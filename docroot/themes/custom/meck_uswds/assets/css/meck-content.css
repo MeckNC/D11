@@ -2405,7 +2405,10 @@ a.meck-pager__link:focus-visible {
    and messages already used this column; the hero text, the breadcrumb
    under a hero, pages without Meck sections, the news and listing bands,
    the search page and the feedback block sat in a narrower 1200px column
-   and now use it too. */
+   and now use it too.
+   1.0.146 (Dec. 10, 2026): not the department home hero's breadcrumb
+   (.meck-hero-search__breadcrumb): it sits inside the hero's text column
+   already, and the extra inset pushed it right of the heading. */
 .meck-page {
   --meck-page-inset: max(
     var(--meck-navbar-gutter, 1rem),
@@ -2418,7 +2421,7 @@ a.meck-pager__link:focus-visible {
 .meck-listing-band .meck-listing-band__inner,
 .meck-main .meck-news-story,
 .meck-main .view-search,
-.meck-breadcrumb.usa-breadcrumb:not(.meck-node-title__breadcrumb *) {
+.meck-breadcrumb.usa-breadcrumb:not(.meck-node-title__breadcrumb *, .meck-hero-search__breadcrumb) {
   max-width: none;
   margin-inline: 0;
   padding-inline: var(--meck-page-inset, 1.5rem);
