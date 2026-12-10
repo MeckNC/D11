@@ -121,6 +121,12 @@
       "to": "#4DA7B4",
       "ci": true,
       "note": "turquoise to Light Turquoise"
+    },
+    {
+      "from": ".fn-host {\n  display: block;\n  width: 100%;\n  max-width: 1080px;\n  margin: 0 auto;",
+      "to": ".fn-host {\n  display: block;\n  width: 100%;\n  max-width: none;\n  margin: 0;",
+      "in": "fn8__panel",
+      "note": "Featured news: fills the page column, so its left edge lines up with the hero text (it was 1080px wide and centered) (Dec. 10, 2026)"
     }
   ]
 }
