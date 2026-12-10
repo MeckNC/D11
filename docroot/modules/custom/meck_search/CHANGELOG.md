@@ -4,6 +4,10 @@
 
 
 
+## 1.9.2 – Dec. 10, 2026
+
+- Listing filters are inclusive (Mike, Dec. 10): an item with any ticked category OR any ticked department is listed, this site's own items included (1.9.1 still kept them to the categories); a block whose departments include the site's own department lists all of the site's items. News listings work the same way (News Category field uuid_6).
+
 ## 1.9.1 – Dec. 10, 2026
 
 - Events blocks (Mike, Dec. 10): Departments add to Event Categories instead of narrowing them.

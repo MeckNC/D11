@@ -118,7 +118,16 @@ class NewsSource {
       // A fixed number of items, no pager (grid_3x3).
       $view->display_handler->setOption('pager', ['type' => 'some', 'options' => ['items_per_page' => self::DISPLAYS[$display][0], 'offset' => 0]]);
     }
-    $view->setArguments(array_values($args));
+    $args = array_values($args);
+    // 1.4.5 (Mike, Dec. 10, 2026): filters are inclusive: a story with any
+    // ticked News Category OR any ticked department is listed. The
+    // categories go to meck_search's site filter (MeckSiteHash) instead of
+    // the view's category argument, which would narrow the departments.
+    if (($args[0] ?? 'all') !== 'all' && class_exists('\\Drupal\\meck_search\\SiteScope')) {
+      $view->meck_categories = explode('+', (string) $args[0]);
+      $args[0] = 'all';
+    }
+    $view->setArguments($args);
     $view->block_preview = $preview;
     // meck_search SiteScope: County News stories only for these departments.
     $view->meck_departments = $departments;

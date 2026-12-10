@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.2 – Dec. 10, 2026
+
+- Departments help text: filters are inclusive, and ticking the site's own department lists all of the site's events (meck_search 1.9.2).
+
 ## 1.6.1 – Dec. 10, 2026
 
 - The block is in the "Meck Listings" category in Layout Builder.

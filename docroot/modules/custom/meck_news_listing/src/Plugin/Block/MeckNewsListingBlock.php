@@ -281,7 +281,7 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
       $form['departments'] = [
         '#type' => 'checkboxes',
         '#title' => $this->t('Departments'),
-        '#description' => $this->t('County News stories from other sites show only when tagged with one of these departments (programs are listed under their department). Leave all unchecked for this site\'s own department. This site\'s own items always show.'),
+        '#description' => $this->t('Filters add up: a story with any ticked News Category OR any ticked department is listed (programs are listed under their department). Ticking this site\'s own department lists all of this site\'s stories. Leave all unchecked for this site\'s own department.'),
         '#options' => $department_options,
         '#default_value' => array_values(array_intersect($c['departments'], array_keys($department_options))),
       ];

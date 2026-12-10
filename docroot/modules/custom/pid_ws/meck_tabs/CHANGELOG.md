@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1 – Dec. 10, 2026
+
+- A tab's own listing: filters are inclusive (any ticked category OR any ticked department), as in the News and Events listings.
+
 ## 1.5.0 – Dec. 10, 2026
 
 - A tab can hold its own News or Events listing (Mike, Dec. 10): in the tab's

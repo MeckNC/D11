@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.5 – Dec. 10, 2026
+
+- Filters are inclusive: a story with any ticked News Category OR any ticked department is listed (the categories go to meck_search's site filter instead of narrowing).
+
 ## 1.4.4 – Dec. 10, 2026
 
 - The block is in the "Meck Listings" category in Layout Builder.
