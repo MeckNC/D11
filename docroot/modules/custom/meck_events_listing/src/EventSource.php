@@ -184,9 +184,18 @@ class EventSource {
     if (!$view || !$view->setDisplay($display) || !$view->access($display)) {
       return NULL;
     }
-    $view->setArguments(array_values($args));
+    $args = array_values($args);
+    // 1.6.0 (Mike, Dec. 10, 2026): Event Categories and Departments add up.
+    // The categories go to meck_search's site filter (MeckSiteHash), which
+    // shows Calendar events in the categories OR the departments, instead of
+    // the view's category argument, which would narrow both.
+    if (($args[0] ?? 'all') !== 'all') {
+      $view->meck_categories = explode('+', (string) $args[0]);
+      $args[0] = 'all';
+    }
+    $view->setArguments($args);
     $view->block_preview = $preview;
-    // meck_search SiteScope: Calendar events only for these departments.
+    // meck_search SiteScope: Calendar events for these departments.
     $view->meck_departments = $departments;
     return $view;
   }

@@ -30,6 +30,10 @@ class MeckSiteHash extends SearchApiStandard {
    * {@inheritdoc}
    */
   public function query($group_by = FALSE) {
+    // 1.9.1 (Mike, Dec. 10, 2026): an events block's Event Categories, handed
+    // over here (not as the view's category argument) so its Departments add
+    // Calendar events to them rather than narrowing them.
+    $categories = SiteScope::categoriesFor($this->view);
     if ($this->view->id() === 'search') {
       // 1.8.0 (Mike, Dec. 7, 2026): bare taxonomy term pages are not search
       // results (the same terms were listed once per site).
@@ -37,6 +41,7 @@ class MeckSiteHash extends SearchApiStandard {
       // "Search this site only": the site's own pages.
       if (SiteScope::searchThisSite() && ($own = SiteScope::own()) !== '') {
         $this->query->addCondition('hash', [$own], 'IN');
+        $this->addCategories($categories);
         return;
       }
     }
@@ -49,6 +54,7 @@ class MeckSiteHash extends SearchApiStandard {
       if ($current) {
         $this->query->addCondition('hash', $current, 'IN');
       }
+      $this->addCategories($categories);
       return;
     }
     // Dec. 5, 2026: on a department site, County News and Calendar items
@@ -60,7 +66,14 @@ class MeckSiteHash extends SearchApiStandard {
       if ($shared) {
         $or = $this->query->createConditionGroup('OR');
         if ($full) {
-          $or->addCondition('hash', $full, 'IN');
+          // This site's own items (and other included sites): in full, or
+          // only in the block's categories when it has some.
+          $own = $this->query->createConditionGroup('AND');
+          $own->addCondition('hash', $full, 'IN');
+          if ($categories) {
+            $own->addCondition(SiteScope::EVENT_CATEGORY_FIELD, $categories, 'IN');
+          }
+          $or->addConditionGroup($own);
         }
         $kept = $this->query->createConditionGroup('AND');
         $kept->addCondition('hash', $shared, 'IN');
@@ -73,6 +86,11 @@ class MeckSiteHash extends SearchApiStandard {
         if ($names && $index->getField(SiteScope::NEWS_CATEGORY_FIELD)) {
           $match->addCondition(SiteScope::NEWS_CATEGORY_FIELD, $names, 'IN');
         }
+        // 1.9.1: Calendar events in the block's categories count too, with
+        // or without a department: categories and departments add up.
+        if ($categories) {
+          $match->addCondition(SiteScope::EVENT_CATEGORY_FIELD, $categories, 'IN');
+        }
         $kept->addConditionGroup($match);
         $or->addConditionGroup($kept);
         $this->query->addConditionGroup($or);
@@ -80,6 +98,19 @@ class MeckSiteHash extends SearchApiStandard {
       }
     }
     $this->query->addCondition('hash', $sites, 'IN');
+    $this->addCategories($categories);
+  }
+
+  /**
+   * Keeps every item to the categories when no department rule applies.
+   *
+   * @param string[]|null $categories
+   *   Event Category IDs, or NULL for none.
+   */
+  protected function addCategories(?array $categories): void {
+    if ($categories) {
+      $this->query->addCondition(SiteScope::EVENT_CATEGORY_FIELD, $categories, 'IN');
+    }
   }
 
 }

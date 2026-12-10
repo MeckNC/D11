@@ -241,7 +241,7 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
       $form['departments'] = [
         '#type' => 'checkboxes',
         '#title' => $this->t('Departments'),
-        '#description' => $this->t('Calendar events from other sites show only when tagged with one of these departments (programs are listed under their department). Leave all unchecked for this site\'s own department. This site\'s own items always show.'),
+        '#description' => $this->t('Adds Calendar events tagged with one of these departments to the events in the categories above (programs are listed under their department). With no category ticked, Calendar events show only for these departments. Leave all unchecked for this site\'s own department.'),
         '#options' => $department_options,
         '#default_value' => array_values(array_intersect($c['departments'], array_keys($department_options))),
       ];

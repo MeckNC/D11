@@ -4,6 +4,14 @@
 
 
 
+## 1.9.1 – Dec. 10, 2026
+
+- Events blocks (Mike, Dec. 10): Departments add to Event Categories instead of narrowing them.
+  The site filter (MeckSiteHash) takes the block's categories (`$view->meck_categories`, see
+  `SiteScope::categoriesFor()`) and shows Calendar events in those categories OR tagged with the
+  departments. This site's own events still need one of the categories. With no categories,
+  Calendar events still show only for the departments.
+
 ## 1.9.0 – Dec. 10, 2026
 
 - /search runs a query only when there are search words. Opening /search bare, or submitting
