@@ -23,7 +23,9 @@
       buttons.forEach((button) => {
         const heading = button.parentElement;
         const panel = heading.nextElementSibling;
-        if (!panel || panel.tagName !== 'DIV' || button.closest('.usa-accordion, form, [data-meck-nav-home]')) {
+        // 1.0.149: not a component's own toggle (the Meck Accordion block's
+        // headings hold one button too, which got a second chevron).
+        if (!panel || panel.tagName !== 'DIV' || button.hasAttribute('aria-controls') || button.closest('.usa-accordion, .meck-accordion, form, [data-meck-nav-home]')) {
           return;
         }
         if (panel.textContent.trim() === '' && !panel.querySelector('img, picture, svg, video, audio, iframe, object, embed, table, canvas')) {

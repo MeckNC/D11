@@ -22,8 +22,8 @@
 .rdc.bg-meckco-color-white { background-color: #fff; }
 .rdc__wrap { padding: 2rem 1.5rem 2.5rem; max-width: 72rem; margin-inline: auto; }
 .rdc--bg-none .rdc__wrap { padding-inline: 0; }
-.rdc a:not(.usa-button) { color: var(--rdc-link); text-decoration: underline; text-underline-offset: 2px; }
-.rdc a:not(.usa-button):hover { text-decoration-thickness: 2px; }
+.rdc a:not(.usa-button, .meck-button) { color: var(--rdc-link); text-decoration: underline; text-underline-offset: 2px; }
+.rdc a:not(.usa-button, .meck-button):hover { text-decoration-thickness: 2px; }
 .rdc a:focus-visible, .rdc button:focus-visible, .rdc input:focus-visible, .rdc select:focus-visible, .rdc summary:focus-visible { outline: 3px solid var(--rdc-link); outline-offset: 2px; }
 .rdc-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .rdc__head { margin: 0 0 .5rem; }

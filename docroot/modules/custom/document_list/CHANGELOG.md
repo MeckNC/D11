@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.1 – Dec. 10, 2026
+
+- Buttons look like Meck buttons again (Mike, Dec. 10): the component's link rule
+  (`a:not(.usa-button)`) also styled its Meck buttons (`.meck-button`), so they showed as an
+  underlined link color on a button background. The rule now skips `.meck-button`.
+
 ## 1.6.0
 
 - File icons (cards, the List style and the picker) and the autofill note's info icon come from Meck Font Awesome (`meck_fontawesome`) instead of the old meck theme's `icon-fa` library, so that theme can be retired. It has every icon Document List uses. Without Meck Font Awesome each document keeps its colored file-type tile, as before.

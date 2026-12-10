@@ -1,6 +1,12 @@
 # Changelog
 
 
+## 1.20.1 – Dec. 10, 2026
+
+- Buttons look like Meck buttons again (Mike, Dec. 10): the component's link rule
+  (`a:not(.usa-button)`) also styled its Meck buttons (`.meck-button`), so they showed as an
+  underlined link color on a button background. The rule now skips `.meck-button`.
+
 ## 1.20.0 – Dec. 9, 2026
 
 - Moved book (Mike, Dec. 9): a new setting, `meck_budget_book.settings:moved_to` (an https://

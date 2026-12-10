@@ -32,8 +32,8 @@
 .job--accent-primary-color-poppy-red-adjusted { --job-accent: var(--meck-county-2020-poppy-red-adjusted, #d93838); }
 .job__wrap { padding: 2rem 1.5rem 2.5rem; max-width: 72rem; margin-inline: auto; }
 .job--bg-none .job__wrap { padding-inline: 0; }
-.job a:not(.usa-button) { color: var(--job-link); text-decoration: underline; text-underline-offset: 2px; }
-.job a:not(.usa-button):hover { text-decoration-thickness: 2px; }
+.job a:not(.usa-button, .meck-button) { color: var(--job-link); text-decoration: underline; text-underline-offset: 2px; }
+.job a:not(.usa-button, .meck-button):hover { text-decoration-thickness: 2px; }
 .job a:focus-visible, .job select:focus-visible, .job input:focus-visible, .job button:focus-visible { outline: 3px solid var(--job-link); outline-offset: 2px; border-radius: 2px; }
 .job-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .job__head { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: 0 0 .5rem; }

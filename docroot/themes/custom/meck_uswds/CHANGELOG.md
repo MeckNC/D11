@@ -4,6 +4,13 @@
 
 
 
+## 1.0.149 – Dec. 10, 2026
+
+- Meck Accordion: one chevron again. The legacy question-and-answer script for migrated text
+  (`<h3><button>…</button></h3><div>…</div>`) also took the Meck Accordion block's headings
+  (each holds one button) and added its own chevron. It now skips the Meck Accordion and any
+  button that already controls a panel (aria-controls).
+
 ## 1.0.148 – Dec. 10, 2026
 
 - Headings in a Meck Text block on a white or light grey section keep their Typography colors:
