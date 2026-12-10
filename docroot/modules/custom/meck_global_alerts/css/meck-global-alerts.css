@@ -9,6 +9,9 @@
   display: none;
 }
 
+/* 1.0.1 (Mike, Dec. 10, 2026): js/meck-global-alerts.js keeps the alerts
+   below Drupal's fixed admin top bar for signed-in editors. */
+
 .mga__alert {
   --mga-bg: var(--meck-county-2027-county-blue, #283E79);
   --mga-text: #FFFFFF;

@@ -52,11 +52,12 @@
 .job-field__hint { display: block; font-size: .95rem; color: var(--job-muted); margin: -.125rem 0 .375rem; }
 .job-field select, .job-field input { box-sizing: border-box; font: inherit; width: 100%; min-height: 44px; padding: .5625rem .75rem; border: 2px solid #5c5f66; border-radius: 4px; background: #fff; color: var(--job-ink); }
 /* Buttons (1.0.6): the theme's USWDS classes. Show jobs is
-   usa-button--secondary (filled), View job is usa-button--outline. The
+   usa-button--secondary (filled), View job is usa-button--outline. 1.1.5:
+   Meck Buttons (solid orange Search, white-and-orange View job). The
    theme gives the colors; this only sets 12px corners, a 44px minimum
    height and a visible focus outline. */
-.job .usa-button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; box-sizing: border-box; width: auto; margin: 0; min-height: 44px; border-radius: 12px; cursor: pointer; }
-.job .usa-button:focus-visible { outline: 3px solid var(--job-link); outline-offset: 3px; border-radius: 12px; }
+.job :is(.usa-button, .meck-button) { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; box-sizing: border-box; width: auto; margin: 0; min-height: 44px; border-radius: 12px; cursor: pointer; }
+.job :is(.usa-button, .meck-button):focus-visible { outline: 3px solid var(--job-link); outline-offset: 3px; border-radius: 12px; }
 .job__pv { margin: .75rem 0 0; font-size: .95rem; color: var(--job-muted); font-style: italic; }
 
 .job__count { margin: 1.25rem 0 .75rem; font-weight: 700; }
@@ -80,32 +81,32 @@
    component never adds one itself. Site-wide rules color it dark; here it
    follows the button's text color in every state, including the outline
    button's filled hover. */
-.job .usa-button .extlink,
-.job .usa-button .fa-ext,
-.job .usa-button .ext,
-.job .usa-button .extlink svg,
-.job .usa-button .fa-ext svg,
-.job .usa-button svg.ext,
-.job .usa-button svg.svg-inline--fa,
-.job .usa-button .extlink svg path,
-.job .usa-button .fa-ext svg path,
-.job .usa-button svg.ext path,
-.job .usa-button svg.svg-inline--fa path {
+.job :is(.usa-button, .meck-button) .extlink,
+.job :is(.usa-button, .meck-button) .fa-ext,
+.job :is(.usa-button, .meck-button) .ext,
+.job :is(.usa-button, .meck-button) .extlink svg,
+.job :is(.usa-button, .meck-button) .fa-ext svg,
+.job :is(.usa-button, .meck-button) svg.ext,
+.job :is(.usa-button, .meck-button) svg.svg-inline--fa,
+.job :is(.usa-button, .meck-button) .extlink svg path,
+.job :is(.usa-button, .meck-button) .fa-ext svg path,
+.job :is(.usa-button, .meck-button) svg.ext path,
+.job :is(.usa-button, .meck-button) svg.svg-inline--fa path {
   color: inherit !important;
   fill: currentColor !important;
   stroke: none !important;
   background: none !important;
 }
-.job .usa-button .extlink,
-.job .usa-button .fa-ext { display: inline-flex; align-items: center; margin: 0; }
-.job .usa-button .extlink svg,
-.job .usa-button .fa-ext svg,
-.job .usa-button svg.ext { width: .875em; height: .875em; }
+.job :is(.usa-button, .meck-button) .extlink,
+.job :is(.usa-button, .meck-button) .fa-ext { display: inline-flex; align-items: center; margin: 0; }
+.job :is(.usa-button, .meck-button) .extlink svg,
+.job :is(.usa-button, .meck-button) .fa-ext svg,
+.job :is(.usa-button, .meck-button) svg.ext { width: .875em; height: .875em; }
 .job__note { display: flex; flex-wrap: wrap; gap: .25rem .5rem; margin: 1.5rem 0 0; font-size: .95rem; color: var(--job-muted); }
 
 @container job (max-width: 48rem) {
   .job-form, .job-form--kw { grid-template-columns: minmax(0, 1fr); }
-  .job-form .usa-button { width: 100%; }
+  .job-form :is(.usa-button, .meck-button) { width: 100%; }
 }
 @container job (max-width: 40rem) {
   .job__wrap { padding: 1.5rem 1rem 2rem; }
@@ -116,8 +117,8 @@
 }
 @media (forced-colors: active) {
   .job-card, .job__panel, .job__msg { border: 1px solid CanvasText; }
-  .job .usa-button, .job-card__pill { border: 1px solid CanvasText; }
-  .job .usa-button .extlink, .job .usa-button .extlink svg, .job .usa-button .extlink svg path, .job .usa-button svg.ext, .job .usa-button svg.ext path { color: LinkText !important; fill: LinkText !important; }
+  .job :is(.usa-button, .meck-button), .job-card__pill { border: 1px solid CanvasText; }
+  .job :is(.usa-button, .meck-button) .extlink, .job :is(.usa-button, .meck-button) .extlink svg, .job :is(.usa-button, .meck-button) .extlink svg path, .job :is(.usa-button, .meck-button) svg.ext, .job :is(.usa-button, .meck-button) svg.ext path { color: LinkText !important; fill: LinkText !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   .job * { transition: none !important; animation: none !important; }

@@ -45,7 +45,7 @@
               {% if keyword_hint %}<span class="job-field__hint" id="{{ id }}-hint">{{ keyword_hint }}</span>{% endif %}
               <input type="search" id="{{ id }}-q" name="{{ keyword_param }}" value="{{ keyword }}" maxlength="100" spellcheck="false" autocomplete="off"{% if keyword_hint %} aria-describedby="{{ id }}-hint"{% endif %} data-job-q>
             </div>
-            <button class="usa-button usa-button--secondary job__submit" type="{{ preview ? 'button' : 'submit' }}"{% if preview %} aria-describedby="{{ id }}-pv"{% endif %}>{{ button }}</button>
+            <button class="meck-button meck-button--solid meck-button--orange job__submit" type="{{ preview ? 'button' : 'submit' }}"{% if preview %} aria-describedby="{{ id }}-pv"{% endif %}>{{ button }}</button>
           </{{ form_tag }}>
           {% if preview %}<p class="job__pv" id="{{ id }}-pv">{{ 'Preview: the filters work on the saved page, not in the layout editor.'|t }}</p>{% endif %}
         </div>
@@ -70,7 +70,7 @@
               </dl>
               {% if j.description %}<p class="job-card__desc">{{ j.description }}</p>{% endif %}
             </div>
-            {% if j.url %}<a class="usa-button usa-button--outline job-card__btn" href="{{ j.url }}">{{ view_text }}<span class="job-vh">: {{ j.title }}</span></a>{% endif %}
+            {% if j.url %}<a class="meck-button meck-button--white meck-button--orange job-card__btn" href="{{ j.url }}">{{ view_text }}<span class="job-vh">: {{ j.title }}</span></a>{% endif %}
           </li>
         {% endfor %}
       </ul>

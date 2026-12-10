@@ -149,3 +149,43 @@
     },
   };
 })(Drupal, once);
+
+/**
+ * 1.0.1 (Mike, Dec. 10, 2026): alerts below Drupal's fixed admin top bar.
+ *
+ * For signed-in editors (Layout Builder included) the top bar is fixed over
+ * the top of the window and the page is pushed down by Drupal's measured
+ * offset, but the alerts come first in the page, outside that, and sat under
+ * the bar. They now start below the bar's real height (it can wrap to two
+ * rows), and the page under them drops its own offset, so nothing is
+ * covered and there is no extra gap. Visitors have no bar: nothing changes.
+ */
+(function (Drupal, once) {
+  'use strict';
+
+  Drupal.behaviors.meckGlobalAlertsTopBar = {
+    attach(context) {
+      once('mga-top-bar', 'body', context).forEach(() => {
+        const bar = document.querySelector('.top-bar');
+        const alerts = document.querySelector('body > .mga');
+        if (!bar || !alerts) {
+          return;
+        }
+        const canvas = document.querySelector('.dialog-off-canvas-main-canvas');
+        const fit = () => {
+          const fixed = getComputedStyle(bar).position === 'fixed' && !alerts.hidden;
+          alerts.style.marginTop = fixed ? `${bar.offsetHeight}px` : '';
+          if (canvas) {
+            canvas.style.marginTop = fixed ? '0px' : '';
+          }
+        };
+        fit();
+        if ('ResizeObserver' in window) {
+          new ResizeObserver(fit).observe(bar);
+        }
+        window.addEventListener('resize', fit);
+      });
+    },
+  };
+})(Drupal, once);
+
