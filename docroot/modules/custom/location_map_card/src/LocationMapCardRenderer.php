@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Drupal\location_map_card;
 
-use Drupal\meck_component_base\AltText;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\meck_component_base\AltText;
 use Drupal\meck_component_base\HeadingSettingsTrait;
+use Drupal\responsive_google_map\MapRenderer;
 
 /**
  * Builds the location and map card render array.
@@ -145,6 +146,11 @@ final class LocationMapCardRenderer {
     if (!ButtonStyles::themeHasMeckButtons()) {
       $build['#attached']['library'][] = 'location_map_card/button_fallback';
     }
+    // Meck Buttons (meck_buttons): ButtonStyles gives the buttons
+    // .meck-button classes; their styles come from that module's library.
+    if (ButtonStyles::useMeckButtons()) {
+      $build['#attached']['library'][] = 'meck_buttons/buttons';
+    }
     $cacheability->applyTo($build);
     return $build;
   }
@@ -178,8 +184,10 @@ final class LocationMapCardRenderer {
     if (!\Drupal::moduleHandler()->moduleExists('responsive_google_map')) {
       return '';
     }
-    $key = \Drupal::config('responsive_google_map.settings')->get('api_key');
-    $key = is_string($key) ? trim($key) : '';
+    // The same key as the Google Map block (settings.php, then Meck Keys,
+    // then the old stored setting), not only the stored setting.
+    $key = class_exists(MapRenderer::class) ? MapRenderer::apiKey() : (string) \Drupal::config('responsive_google_map.settings')->get('api_key');
+    $key = trim($key);
     return preg_match('/^[A-Za-z0-9_\-]{20,100}$/', $key) ? $key : '';
   }
 

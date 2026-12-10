@@ -1,6 +1,17 @@
 # Changelog
 
 
+## 1.4.9 – Dec. 9, 2026
+
+- Buttons (Mike, Dec. 9, style guide): with Meck Buttons on, the buttons (Get directions,
+  Details, Load interactive map) already had `.meck-button` classes, but the card's own link rule
+  (`.ohc a:not(.usa-button)`) colored and underlined them like links, and the Meck Buttons
+  styles were not loaded. The link rule now skips `.meck-button`, the layout rules cover both
+  button kinds, and the `meck_buttons/buttons` library is attached when the module is on.
+- Google map key: the embedded map uses the same key as the Google Map block
+  (`MapRenderer::apiKey()`: settings.php, then Meck Keys, then the old stored setting) instead
+  of only the old stored setting, so a key kept in Meck Keys is used.
+
 ## 1.4.8 – Dec. 7, 2026
 
 - Details and Directions button text: up to 80 characters (was 40).
