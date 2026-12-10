@@ -25,6 +25,7 @@ final class TypeSetup {
   public const BUNDLE = 'meck_style_guide';
   public const SOURCE = 'meck_page';
   public const GROUPS = 'field_sg_groups';
+  public const GROUPS_HELP = 'One group per line, as "Group name | first part number", for example "Design Foundations | 2". The Contents box lists the page\'s H2 Meck Headings that start with a number ("2. Colors") as its parts; each group holds the parts from its number up to the next group\'s. Parts before the first group are listed on their own. Leave empty for a plain list.';
 
   /**
    * Creates what is missing. Returns a short report.
@@ -75,7 +76,7 @@ final class TypeSetup {
         'entity_type' => 'node',
         'bundle' => self::BUNDLE,
         'label' => 'Contents groups',
-        'description' => 'One group per line, as "Group name | first part number", for example "Design Foundations | 2". The Contents box lists every H2 Meck Heading on the page as a part, numbered in page order; each group holds the parts from its number up to the next group. Parts before the first group are listed on their own. Leave empty for a plain list.',
+        'description' => self::GROUPS_HELP,
       ])->save();
       $done[] = self::GROUPS;
     }

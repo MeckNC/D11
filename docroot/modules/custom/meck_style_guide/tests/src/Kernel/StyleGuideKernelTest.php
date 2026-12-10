@@ -101,6 +101,7 @@ class StyleGuideKernelTest extends KernelTestBase {
           ['id' => 'meck_heading', 'heading' => '1. Overview – page-level components'],
           ['id' => 'meck_heading', 'heading' => '1.1 Quick Links', 'heading_level' => '3'],
           ['id' => 'meck_heading', 'heading' => '2. Colors', 'anchor' => 'colors'],
+          ['id' => 'meck_heading', 'heading' => 'Serving Mecklenburg County Residents'],
           ['id' => 'meck_heading', 'heading' => '3. Typography', 'anchor' => 'type'],
         ]]),
       ],
@@ -142,6 +143,8 @@ class StyleGuideKernelTest extends KernelTestBase {
     $this->assertStringContainsString('href="#colors">2. Colors</a>', $html);
     $this->assertStringContainsString('href="#type">3. Typography</a>', $html);
     $this->assertStringNotContainsString('1.1 Quick Links</a>', $html);
+    // A demo H2 inside a part is not a part.
+    $this->assertStringNotContainsString('Serving Mecklenburg County Residents</a>', $html);
     // The box sits in the second column of the first section after the band.
     $this->assertMatchesRegularExpression('/layout__region--second[^>]*>\s*<div class="sg-nav-root"/s', $html);
     $this->assertStringNotContainsString('<script>/* box */', $html);

@@ -24,3 +24,15 @@ function meck_style_guide_install(bool $is_syncing): void {
   $messenger->addStatus(TypeSetup::ensure());
   $messenger->addStatus(PageMove::run());
 }
+
+/**
+ * Updates the Contents groups help: parts are the numbered H2 headings.
+ */
+function meck_style_guide_update_10001(): string {
+  $field = \Drupal\field\Entity\FieldConfig::loadByName('node', TypeSetup::BUNDLE, TypeSetup::GROUPS);
+  if (!$field) {
+    return 'No Contents groups field on this site.';
+  }
+  $field->setDescription(TypeSetup::GROUPS_HELP)->save();
+  return 'Contents groups help updated.';
+}

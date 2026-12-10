@@ -27,6 +27,18 @@ class ContentsTest extends UnitTestCase {
   }
 
   /**
+   * Part numbers come from the heading text; sub-parts don't count.
+   */
+  public function testNumber(): void {
+    $this->assertSame(2, Contents::number('2. Colors'));
+    $this->assertSame(10, Contents::number('10. Not Shown on This Page'));
+    $this->assertNull(Contents::number('7 Interactive'));
+    $this->assertNull(Contents::number('2.1 Primary Colors'));
+    $this->assertNull(Contents::number('Serving Mecklenburg County Residents'));
+    $this->assertNull(Contents::number('2026 budget'));
+  }
+
+  /**
    * Anchors made for headings without one.
    */
   public function testSlug(): void {
