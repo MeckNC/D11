@@ -34,12 +34,12 @@ final class SectionImportForm extends FormBase {
   private const TEMPSTORE = 'meck_layouts_section_import';
 
   public function __construct(
-    private readonly SectionExchange $sections,
-    private readonly SectionImportReport $report,
-    private readonly LayoutOperations $operations,
-    private readonly LayoutTempstoreRepositoryInterface $layoutTempstore,
-    private readonly PrivateTempStoreFactory $privateTempstore,
-    private readonly StorageLoader $storages,
+    protected SectionExchange $sections,
+    protected SectionImportReport $report,
+    protected LayoutOperations $operations,
+    protected LayoutTempstoreRepositoryInterface $layoutTempstore,
+    protected PrivateTempStoreFactory $privateTempstore,
+    protected StorageLoader $storages,
   ) {}
 
   public static function create(ContainerInterface $container): static {
