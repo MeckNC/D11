@@ -22,8 +22,8 @@
 .faq.bg-meckco-color-white { background-color: #fff; }
 .faq__wrap { padding: 2rem 1.5rem 2.5rem; max-width: 72rem; margin-inline: auto; }
 .faq--bg-none .faq__wrap { padding-inline: 0; }
-.faq a:not(.usa-button) { color: var(--faq-link); text-decoration: underline; text-underline-offset: 2px; }
-.faq a:not(.usa-button):hover { text-decoration-thickness: 2px; }
+.faq a:not(.usa-button, .meck-button) { color: var(--faq-link); text-decoration: underline; text-underline-offset: 2px; }
+.faq a:not(.usa-button, .meck-button):hover { text-decoration-thickness: 2px; }
 .faq a:focus-visible, .faq button:focus-visible, .faq input:focus-visible, .faq select:focus-visible, .faq summary:focus-visible { outline: 3px solid var(--faq-link); outline-offset: 2px; }
 .faq-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .faq__head { margin: 0 0 .5rem; }

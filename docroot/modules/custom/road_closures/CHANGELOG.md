@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.5 – Dec. 10, 2026
+
+- Buttons look like Meck buttons again (Mike, Dec. 10): the component's link rule
+  (`a:not(.usa-button)`) also styled its Meck buttons (`.meck-button`), so they showed as an
+  underlined link color on a button background. The rule now skips `.meck-button`.
+
 ## 1.2.4 – Nov. 19, 2026
 
 - The image picker is the DAM image picker (meck_component_base 1.5.7,

@@ -22,8 +22,8 @@
 .fee.bg-meckco-color-white { background-color: #fff; }
 .fee__wrap { padding: 2rem 1.5rem 2.5rem; max-width: 72rem; margin-inline: auto; }
 .fee--bg-none .fee__wrap { padding-inline: 0; }
-.fee a:not(.usa-button) { color: var(--fee-link); text-decoration: underline; text-underline-offset: 2px; }
-.fee a:not(.usa-button):hover { text-decoration-thickness: 2px; }
+.fee a:not(.usa-button, .meck-button) { color: var(--fee-link); text-decoration: underline; text-underline-offset: 2px; }
+.fee a:not(.usa-button, .meck-button):hover { text-decoration-thickness: 2px; }
 .fee a:focus-visible, .fee button:focus-visible, .fee input:focus-visible, .fee select:focus-visible, .fee summary:focus-visible { outline: 3px solid var(--fee-link); outline-offset: 2px; }
 .fee-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .fee__head { margin: 0 0 .5rem; }
@@ -175,7 +175,7 @@
   .fee .fee__sort-ico { display: none !important; }
   .fee .usa-button.fee__sort { color: #000 !important; padding: 0; margin: 0; }
   .fee mark.fee__mark { background: none; }
-  .fee a:not(.usa-button)[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; word-break: break-all; }
+  .fee a:not(.usa-button, .meck-button)[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; word-break: break-all; }
   .fee [data-fee-row][hidden], .fee [data-fee-group][hidden] { display: table-row !important; }
   .fee [data-fee-group][hidden] { display: table-row-group !important; }
   .fee .fee__table thead th { background: #fff; color: #000; border-bottom: 2px solid #000; }

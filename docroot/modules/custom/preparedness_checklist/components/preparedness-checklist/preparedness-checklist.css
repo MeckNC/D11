@@ -23,8 +23,8 @@
 .prep.bg-meckco-color-white { background-color: #fff; }
 .prep__wrap { padding: 2rem 1.5rem 2.5rem; max-width: 72rem; margin-inline: auto; }
 .prep--bg-none .prep__wrap { padding-inline: 0; }
-.prep a:not(.usa-button) { color: var(--prep-link); text-decoration: underline; text-underline-offset: 2px; }
-.prep a:not(.usa-button):hover { text-decoration-thickness: 2px; }
+.prep a:not(.usa-button, .meck-button) { color: var(--prep-link); text-decoration: underline; text-underline-offset: 2px; }
+.prep a:not(.usa-button, .meck-button):hover { text-decoration-thickness: 2px; }
 .prep a:focus-visible, .prep button:focus-visible, .prep input:focus-visible, .prep select:focus-visible, .prep summary:focus-visible { outline: 3px solid var(--prep-link); outline-offset: 2px; }
 .prep-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .prep__head { margin: 0 0 .5rem; }

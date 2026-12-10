@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.8 – Dec. 10, 2026
+
+- Buttons look like Meck buttons again (Mike, Dec. 10): the component's link rule
+  (`a:not(.usa-button)`) also styled its Meck buttons (`.meck-button`), so they showed as an
+  underlined link color on a button background. The rule now skips `.meck-button`.
+
 ## 1.4.7 – Nov. 26, 2026
 
 - The fallback Print button class is a Meck Button (White Orange).

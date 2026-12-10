@@ -19,8 +19,8 @@
 .vol--accent-primary-color-poppy-red-adjusted { --vol-accent: #d93838; }
 .vol__wrap { padding: 2rem 1.5rem 2.5rem; max-width: 72rem; margin-inline: auto; }
 .vol--bg-none .vol__wrap { padding-inline: 0; }
-.vol a:not(.usa-button) { color: var(--vol-link); text-decoration: underline; text-underline-offset: 2px; }
-.vol a:not(.usa-button):hover { text-decoration-thickness: 2px; }
+.vol a:not(.usa-button, .meck-button) { color: var(--vol-link); text-decoration: underline; text-underline-offset: 2px; }
+.vol a:not(.usa-button, .meck-button):hover { text-decoration-thickness: 2px; }
 .vol a:focus-visible, .vol button:focus-visible, .vol input:focus-visible, .vol select:focus-visible, .vol summary:focus-visible { outline: 3px solid var(--vol-link); outline-offset: 2px; }
 .vol-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .vol__head { margin: 0 0 .5rem; }

@@ -23,7 +23,7 @@
 /* Same inset and max width as the other Mecklenburg Components. */
 .sbs__wrap { box-sizing: border-box; max-width: 72rem; padding: 2rem 1.5rem 2.5rem; margin-inline: auto; }
 .sbs--bg-color-white { background-color: #fff; }
-.sbs a:not(.usa-button) { color: var(--sbs-link); text-decoration: underline; text-underline-offset: 2px; }
+.sbs a:not(.usa-button, .meck-button) { color: var(--sbs-link); text-decoration: underline; text-underline-offset: 2px; }
 .sbs :focus-visible { outline: 3px solid var(--sbs-teal); outline-offset: 3px; }
 .sbs__vh {
   position: absolute !important;

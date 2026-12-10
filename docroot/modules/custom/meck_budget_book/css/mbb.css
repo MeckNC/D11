@@ -30,8 +30,8 @@
   overflow-wrap: break-word;
 }
 /* 1.9.0: Meck Buttons keep their own colors and no underline. */
-.mbb a:not(.usa-button):not(.meck-button) { color: var(--mbb-link); text-decoration: underline; text-underline-offset: 2px; }
-.mbb a:not(.usa-button):not(.meck-button):hover { text-decoration-thickness: 2px; }
+.mbb a:not(.usa-button, .meck-button):not(.meck-button) { color: var(--mbb-link); text-decoration: underline; text-underline-offset: 2px; }
+.mbb a:not(.usa-button, .meck-button):not(.meck-button):hover { text-decoration-thickness: 2px; }
 .mbb a:focus-visible, .mbb button:focus-visible, .mbb input:focus-visible, .mbb select:focus-visible, .mbb [tabindex]:focus-visible { outline: 3px solid var(--mbb-link); outline-offset: 2px; }
 .mbb-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .mbb .mbb-h { margin: 2rem 0 .75rem; color: var(--mbb-purple); font-family: Lato, source-sans-pro, "Helvetica Neue", Arial, sans-serif; }
