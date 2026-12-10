@@ -65,6 +65,9 @@ meck_budget_book.settings:
     remote_url:
       type: string
       label: 'Budget site address (https), used in remote mode'
+    moved_to:
+      type: string
+      label: 'Budget book moved to (https:// address of the site; public /budget pages redirect there)'
     stat_card_bar:
       type: string
       label: 'Stat card top bar color (theme color name; empty = rotating colors, 1.7.4)'

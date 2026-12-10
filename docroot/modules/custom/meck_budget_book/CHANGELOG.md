@@ -1,6 +1,13 @@
 # Changelog
 
 
+## 1.20.0 – Dec. 9, 2026
+
+- Moved book (Mike, Dec. 9): a new setting, `meck_budget_book.settings:moved_to` (an https://
+  site address). When set, every public budget page (/budget, /budget/... and /budget/api/...)
+  answers 301 to the same path on that site, query included; admin pages stay. County uses it
+  to send /budget to OMB (budget.mecknc.gov). Empty by default: nothing changes.
+
 ## 1.19.0 – Dec. 9, 2026
 
 - Budget book block: a "Heading style" choice after Heading level sets how big the book title
