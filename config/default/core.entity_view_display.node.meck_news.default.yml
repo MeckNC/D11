@@ -80,7 +80,7 @@ third_party_settings:
       - Forms
       - Lists (Views)
       - Meck Remote Person
-      - Meck Services Listing
+      - Meck Listings
       - Mecklenburg Components
       - Mecklenburg regions
       - Menus
@@ -111,7 +111,7 @@ third_party_settings:
           - views_block:news_listing-block_1
           - views_block:news_listing-block_2
           - views_block:news_listing-block_3
-        Meck Services Listing:
+        Meck Listings:
           - latest_news_views_block
           - news_views_block
         Mecklenburg Components:

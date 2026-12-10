@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Hooks for Meck Services Listing.
+ * Hooks for Meck Listings (meck_services_listing).
  */
 
 declare(strict_types=1);
