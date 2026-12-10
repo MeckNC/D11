@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\meck_search_suggest\Controller;
 
 use Drupal\Component\Datetime\TimeInterface;
+use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Cache\CacheableResponse;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
@@ -30,6 +31,14 @@ use Symfony\Component\HttpFoundation\Response;
  * cached by their full query string (page cache, dynamic page cache,
  * Varnish), so only cache misses reach SearchStax; misses are flood limited
  * per client IP. Only Solr parameters a search page needs are passed on.
+ *
+ * 1.5.0 (Dec. 10, 2026): a search with no search words, or one that matches
+ * everything (q=*, q=*:*), is asked as a blank search, at most once an hour
+ * per site and language; every such call gets that answer (0 results, with
+ * SearchStax's own metadata, so the search page still draws). Bots can no
+ * longer run up SearchStax queries, or page through the whole index, without
+ * search words. Suggestions are unchanged: the search page asks
+ * /meck-search/emsuggest?q=* for its settings.
  */
 final class SearchStaxProxy implements ContainerInjectionInterface {
 
@@ -55,9 +64,14 @@ final class SearchStaxProxy implements ContainerInjectionInterface {
   public const MAX_ROWS = 100;
 
   /**
+   * How long the blank search answer is kept (1.5.0).
+   */
+  public const MAX_AGE_BLANK = 3600;
+
+  /**
    * Parameters never passed on (handlers, other cores, request bodies, debug).
    */
-  public const BLOCKED = '/^(qt|shards(\..*)?|stream\..*|debug.*|echoParams|explainOther|collection|_route|wt|json\..*|indent|timeAllowed|cache|commit|update|df_override)$/i';
+  public const BLOCKED = '/^(qt|shards(\..*)?|stream\..*|debug.*|echoParams|explainOther|collection|_route|wt|json\..*|indent|timeAllowed|cache|commit|update|df_override|q\.alt)$/i';
 
   public function __construct(
     protected SuggestSettings $settings,
@@ -66,6 +80,7 @@ final class SearchStaxProxy implements ContainerInjectionInterface {
     protected Env $env,
     protected TimeInterface $time,
     protected LoggerInterface $logger,
+    protected ?CacheBackendInterface $cache = NULL,
   ) {}
 
   /**
@@ -79,6 +94,7 @@ final class SearchStaxProxy implements ContainerInjectionInterface {
       $container->get('meck_search_suggest.env'),
       $container->get('datetime.time'),
       $container->get('logger.factory')->get('meck_search_suggest'),
+      $container->get('cache.default'),
     );
   }
 
@@ -87,7 +103,41 @@ final class SearchStaxProxy implements ContainerInjectionInterface {
    */
   public function select(Request $request): Response {
     $search = $this->settings->search();
-    return $this->pass($request, $search['url'] ?? NULL, $search['token'] ?? NULL);
+    $url = $search['url'] ?? NULL;
+    $blank = static::blankSearch((string) $request->server->get('QUERY_STRING', ''));
+    if ($blank !== NULL && $url !== NULL) {
+      return $this->pass($request, $url, $search['token'] ?? NULL, $blank, 'meck_search_suggest:emselect_blank:' . hash('sha256', $url . '?' . $blank));
+    }
+    return $this->pass($request, $url, $search['token'] ?? NULL);
+  }
+
+  /**
+   * The blank search to ask instead, or NULL when there are search words.
+   *
+   * No q, a blank q, or a q of only "*", ":" and spaces (match everything)
+   * becomes "q=&rows=0", with the language kept (1.5.0).
+   */
+  public static function blankSearch(string $raw): ?string {
+    $q = NULL;
+    $language = '';
+    foreach (explode('&', $raw) as $pair) {
+      [$key, $value] = array_pad(explode('=', $pair, 2), 2, '');
+      $name = urldecode($key);
+      if ($name === 'q' && $q === NULL) {
+        $q = urldecode($value);
+      }
+      elseif ($name === 'language' && $language === '') {
+        $language = urldecode($value);
+      }
+    }
+    if ($q !== NULL && !preg_match('/^[\s\p{Z}*:]*$/u', $q)) {
+      return NULL;
+    }
+    $blank = 'q=&rows=0';
+    if (preg_match('/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/', $language)) {
+      $blank .= '&language=' . $language;
+    }
+    return $blank;
   }
 
   /**
@@ -122,9 +172,13 @@ final class SearchStaxProxy implements ContainerInjectionInterface {
   /**
    * Asks SearchStax and returns its answer, or an empty JSON error.
    */
-  protected function pass(Request $request, ?string $url, ?string $token): Response {
+  protected function pass(Request $request, ?string $url, ?string $token, ?string $query = NULL, ?string $cid = NULL): Response {
     if ($url === NULL || $token === NULL) {
       return $this->answer('{"error":"not configured"}', 503, self::MAX_AGE_FAILED);
+    }
+    // 1.5.0: the blank search answer, kept for an hour; no flood count.
+    if ($cid !== NULL && $this->cache && ($cached = $this->cache->get($cid)) && is_string($cached->data)) {
+      return $this->answer($cached->data, 200, self::MAX_AGE_OK);
     }
     if ($this->env->floodOn()) {
       $ip = (string) $request->getClientIp();
@@ -137,7 +191,7 @@ final class SearchStaxProxy implements ContainerInjectionInterface {
       }
       $this->flood->register(self::FLOOD_EVENT, self::FLOOD_WINDOW, $ip);
     }
-    $query = static::query((string) $request->server->get('QUERY_STRING', ''));
+    $query ??= static::query((string) $request->server->get('QUERY_STRING', ''));
     try {
       $upstream = $this->httpClient->request('GET', $url . ($query !== '' ? '?' . $query : ''), [
         'headers' => ['Authorization' => 'Token ' . $token, 'Accept' => 'application/json'],
@@ -156,7 +210,11 @@ final class SearchStaxProxy implements ContainerInjectionInterface {
       $this->logger->warning('SearchStax search page call answered @status.', ['@status' => $status]);
       return $this->answer('{"error":"upstream ' . $status . '"}', 502, self::MAX_AGE_FAILED);
     }
-    return $this->answer((string) $upstream->getBody(), 200, self::MAX_AGE_OK);
+    $body = (string) $upstream->getBody();
+    if ($cid !== NULL && $this->cache) {
+      $this->cache->set($cid, $body, $this->time->getRequestTime() + self::MAX_AGE_BLANK, [SuggestSettings::TAG_AUTOSUGGEST]);
+    }
+    return $this->answer($body, 200, self::MAX_AGE_OK);
   }
 
   /**

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.0 – Dec. 10, 2026
+
+- /meck-search/emselect no longer passes searches without search words to SearchStax. No q, a
+  blank q, or one that matches everything (`q=*`, `q=*:*`) is asked as a blank search
+  (`q=&rows=0`, language kept) at most once an hour per site and language, and that answer
+  (0 results, with SearchStax's own metadata) is returned to every such call. Bots could
+  otherwise run up SearchStax queries, or page through the whole index 100 results at a time
+  (4,959 items on county Stage), without typing anything. `q.alt` is no longer passed on.
+  Suggestions are unchanged (the search page asks /meck-search/emsuggest?q=* for its settings).
+
 ## 1.4.0 – Dec. 8, 2026
 
 - The search page's SearchStax calls through this site (Mike, Dec. 8): GET /meck-search/emselect
