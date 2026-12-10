@@ -1,0 +1,183 @@
+<?php
+
+/**
+ * @file
+ * Install and update hooks for Meck Listings (meck_services_listing).
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\FieldableEntityInterface;
+use Drupal\Core\Entity\RevisionLogInterface;
+use Drupal\layout_builder\Section;
+
+/**
+ * Block category renamed with the module (Mike, Dec. 10, 2026).
+ */
+const MECK_SERVICES_LISTING_OLD_CATEGORY = 'Meck Services Listing';
+const MECK_SERVICES_LISTING_NEW_CATEGORY = 'Meck Listings';
+
+/**
+ * The Latest Blogs listing block, removed in 1.1.0.
+ */
+const MECK_SERVICES_LISTING_BLOGS = 'latest_blogs_views_block';
+
+/**
+ * Renames a category and drops the blogs block in restriction settings.
+ *
+ * Keys and string values equal to the old category become the new one;
+ * string values equal to the blogs block id are removed (lists re-indexed).
+ */
+function _meck_services_listing_restrictions(mixed $value): mixed {
+  if (is_string($value)) {
+    return $value === MECK_SERVICES_LISTING_OLD_CATEGORY ? MECK_SERVICES_LISTING_NEW_CATEGORY : $value;
+  }
+  if (!is_array($value)) {
+    return $value;
+  }
+  $list = array_is_list($value);
+  $out = [];
+  foreach ($value as $key => $item) {
+    if ($item === MECK_SERVICES_LISTING_BLOGS) {
+      continue;
+    }
+    $key = $key === MECK_SERVICES_LISTING_OLD_CATEGORY ? MECK_SERVICES_LISTING_NEW_CATEGORY : $key;
+    $item = _meck_services_listing_restrictions($item);
+    if ($list) {
+      if (!in_array($item, $out, TRUE)) {
+        $out[] = $item;
+      }
+    }
+    else {
+      $out[$key] = $item;
+    }
+  }
+  return $out;
+}
+
+/**
+ * Removes blogs blocks from sections; returns how many were removed.
+ *
+ * @param \Drupal\layout_builder\Section[] $sections
+ *   The sections (changed in place).
+ */
+function _meck_services_listing_drop_blogs(array $sections): int {
+  $removed = 0;
+  foreach ($sections as $section) {
+    if (!$section instanceof Section) {
+      continue;
+    }
+    foreach ($section->getComponents() as $uuid => $component) {
+      if (($component->get('configuration')['id'] ?? '') === MECK_SERVICES_LISTING_BLOGS) {
+        $section->removeComponent($uuid);
+        $removed++;
+      }
+    }
+  }
+  return $removed;
+}
+
+/**
+ * Block category "Meck Services Listing" is now "Meck Listings"; the Latest
+ * Blogs listing block is removed (Mike, Dec. 10, 2026).
+ */
+function meck_services_listing_update_10101(): string {
+  $etm = \Drupal::entityTypeManager();
+  $report = ['displays' => 0, 'display_blocks' => 0, 'blocks' => 0, 'pages' => 0, 'page_blocks' => 0];
+  $skipped = [];
+
+  // 1. Layout Builder Restrictions and default layouts of every display.
+  foreach ($etm->getStorage('entity_view_display')->loadMultiple() as $display) {
+    $changed = FALSE;
+    foreach (['layout_builder_restrictions', 'layout_builder_restrictions_by_region'] as $module) {
+      $settings = $display->getThirdPartySettings($module);
+      if ($settings) {
+        $new = _meck_services_listing_restrictions($settings);
+        if ($new !== $settings) {
+          foreach ($new as $key => $value) {
+            $display->setThirdPartySetting($module, $key, $value);
+          }
+          $changed = TRUE;
+        }
+      }
+    }
+    if (method_exists($display, 'getSections') && $display->getThirdPartySetting('layout_builder', 'enabled')) {
+      $sections = $display->getSections();
+      $n = _meck_services_listing_drop_blogs($sections);
+      if ($n) {
+        $display->setThirdPartySetting('layout_builder', 'sections', array_values($sections));
+        $report['display_blocks'] += $n;
+        $changed = TRUE;
+      }
+    }
+    if ($changed) {
+      $display->save();
+      $report['displays']++;
+    }
+  }
+
+  // 2. Blocks placed in Block layout.
+  if ($etm->hasDefinition('block')) {
+    foreach ($etm->getStorage('block')->loadByProperties(['plugin' => MECK_SERVICES_LISTING_BLOGS]) as $block) {
+      $block->delete();
+      $report['blocks']++;
+    }
+  }
+
+  // 3. Pages with their own layout (latest revision, so drafts keep the
+  // fix). County's nodes 25, 530 and 533 are never changed: reported only.
+  $database = \Drupal::database();
+  foreach (\Drupal::service('entity_field.manager')->getFieldMapByFieldType('layout_section') as $entity_type_id => $fields) {
+    if (!isset($fields['layout_builder__layout']) || !$etm->hasDefinition($entity_type_id)) {
+      continue;
+    }
+    $storage = $etm->getStorage($entity_type_id);
+    $type = $etm->getDefinition($entity_type_id);
+    $table = $type->isRevisionable() ? $entity_type_id . '_revision__layout_builder__layout' : $entity_type_id . '__layout_builder__layout';
+    if (!$database->schema()->tableExists($table)) {
+      continue;
+    }
+    $ids = $database->select($table, 't')
+      ->fields('t', ['entity_id'])
+      ->condition('layout_builder__layout_section', '%' . $database->escapeLike(MECK_SERVICES_LISTING_BLOGS) . '%', 'LIKE')
+      ->distinct()
+      ->execute()
+      ->fetchCol();
+    foreach ($ids as $id) {
+      if ($entity_type_id === 'node' && in_array((int) $id, [25, 530, 533], TRUE)) {
+        $skipped[] = 'node/' . $id;
+        continue;
+      }
+      $entity = $type->isRevisionable() && ($rid = $storage->getLatestRevisionId($id)) ? $storage->loadRevision($rid) : $storage->load($id);
+      if (!$entity instanceof FieldableEntityInterface || !$entity->hasField('layout_builder__layout')) {
+        continue;
+      }
+      $sections = $entity->get('layout_builder__layout')->getSections();
+      $n = _meck_services_listing_drop_blogs($sections);
+      if (!$n) {
+        continue;
+      }
+      $entity->get('layout_builder__layout')->setValue($sections);
+      if ($type->isRevisionable()) {
+        $entity->setNewRevision(TRUE);
+        if ($entity instanceof RevisionLogInterface) {
+          $entity->setRevisionLogMessage('Removed the Latest Blogs listing block (retired Dec. 10, 2026).');
+          $entity->setRevisionCreationTime(\Drupal::time()->getRequestTime());
+        }
+      }
+      $entity->save();
+      $report['pages']++;
+      $report['page_blocks'] += $n;
+    }
+  }
+
+  return sprintf(
+    'Meck Listings: category renamed in %d displays; Latest Blogs removed from %d default layouts, %d Block layout blocks, %d blocks on %d pages.%s',
+    $report['displays'],
+    $report['display_blocks'],
+    $report['blocks'],
+    $report['page_blocks'],
+    $report['pages'],
+    $skipped ? ' Not changed (protected): ' . implode(', ', $skipped) . '.' : '',
+  );
+}

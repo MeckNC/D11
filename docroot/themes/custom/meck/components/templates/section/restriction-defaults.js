@@ -50,7 +50,7 @@ module.exports = {
       'datum_block:text',
     ],
     'Meck Remote Person': [],
-    'Meck Services Listing': [
+    'Meck Listings': [
       'events_views_block',
       'event_components_views_block',
       'facilities_views_block',
@@ -76,7 +76,7 @@ module.exports = {
       'datum_block:card-icon-with-list',
     ],
     'Meck Remote Person': ['persons_views_block'],
-    'Meck Services Listing': [],
+    'Meck Listings': [],
     'Lists (Views)': [],
     Webform: [],
   },
@@ -97,7 +97,7 @@ module.exports = {
       'datum_block:campaign-studio-form',
     ],
     'Meck Remote Person': [],
-    'Meck Services Listing': [
+    'Meck Listings': [
       'events_views_block',
       'event_components_views_block',
       'facilities_views_block',
