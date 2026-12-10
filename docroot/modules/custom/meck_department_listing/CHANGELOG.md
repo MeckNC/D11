@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 – Dec. 10, 2026
+
+- The block is in the "Meck Listings" category in Layout Builder (was MeckNC Components).
+
 ## 1.3.0 – Dec. 9, 2026
 
 - Heading style: a Heading style choice next to the heading level, and a Card title style next to

@@ -79,7 +79,7 @@ class SettingsForm extends ConfigFormBase {
       '#type' => 'table',
       '#caption' => $this->t('Saved copies'),
       '#header' => [$this->t('Listing'), $this->t('Items'), $this->t('Last refreshed'), $this->t('Last attempt'), ''],
-      '#empty' => $this->t('No listings on this site: turn on Meck Services Cards or Meck Historic Property Cards.'),
+      '#empty' => $this->t('No listings on this site: turn on Meck Services Listing or Meck Historic Property Cards.'),
     ];
     foreach ($this->snapshot->status() as $id => $status) {
       $source = $this->sources->get($id);

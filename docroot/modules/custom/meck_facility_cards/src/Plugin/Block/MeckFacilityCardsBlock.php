@@ -25,8 +25,8 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  */
 #[Block(
   id: 'meck_facility_cards',
-  admin_label: new TranslatableMarkup('Meck Facility Cards'),
-  category: new TranslatableMarkup('Mecklenburg Components'),
+  admin_label: new TranslatableMarkup('Meck Facility Listing'),
+  category: new TranslatableMarkup('Meck Listings'),
 )]
 class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
 

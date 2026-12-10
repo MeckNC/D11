@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.2 – Dec. 10, 2026
+
+- Meck Listing Explorer is in the "Meck Listings" category in Layout Builder; messages name Meck Services Listing (renamed from Meck Services Cards).
+
 ## 1.7.1 – Dec. 10, 2026
 
 - Editoria11y: card photos with empty alt text (grid listings) are `role="presentation"`; the card title link names the card. Wide listings keep their alt text.

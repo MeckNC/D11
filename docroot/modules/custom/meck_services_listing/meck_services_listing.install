@@ -181,3 +181,91 @@ function meck_services_listing_update_10101(): string {
     $skipped ? ' Not changed (protected): ' . implode(', ', $skipped) . '.' : '',
   );
 }
+
+/**
+ * The category each moved block was in before Dec. 10, 2026.
+ */
+const MECK_SERVICES_LISTING_MOVED_FROM = [
+  'meck_department_listing' => 'MeckNC Components',
+  'meck_events_listing' => 'Mecklenburg Components',
+  'meck_facility_cards' => 'Mecklenburg Components',
+  'meck_listing_explorer' => 'Mecklenburg Components',
+  'meck_news_listing' => 'Mecklenburg Components',
+  'meck_services_cards' => 'Mecklenburg Components',
+];
+
+/**
+ * Moves the moved blocks in one display's restriction settings.
+ *
+ * Each page type keeps offering exactly the moved blocks it offered before:
+ * a block that was allowed stays allowed under "Meck Listings" (the
+ * category is allowed, and the block is added to its allowlist when that
+ * category has one); a block that was not allowed is not added. Entries
+ * under the old categories are moved.
+ */
+function _meck_services_listing_move(array $settings): array {
+  $new = MECK_SERVICES_LISTING_NEW_CATEGORY;
+  $r = &$settings['entity_view_mode_restriction'];
+  $allow = is_array($r['allowlisted_blocks'] ?? NULL) ? $r['allowlisted_blocks'] : [];
+  $deny = is_array($r['denylisted_blocks'] ?? NULL) ? $r['denylisted_blocks'] : [];
+  $categories = is_array($settings['allowed_block_categories'] ?? NULL) ? $settings['allowed_block_categories'] : [];
+  $any_allowed = FALSE;
+  foreach (MECK_SERVICES_LISTING_MOVED_FROM as $id => $old) {
+    $was = ($categories === [] || in_array($old, $categories, TRUE))
+      && (!array_key_exists($old, $allow) || in_array($id, (array) $allow[$old], TRUE))
+      && !in_array($id, (array) ($deny[$old] ?? []), TRUE);
+    // Old entries go.
+    foreach ([&$allow, &$deny] as &$list) {
+      if (isset($list[$old]) && is_array($list[$old]) && in_array($id, $list[$old], TRUE)) {
+        $list[$old] = array_values(array_diff($list[$old], [$id]));
+      }
+    }
+    unset($list);
+    if ($was) {
+      $any_allowed = TRUE;
+      if (array_key_exists($new, $allow) && !in_array($id, (array) $allow[$new], TRUE)) {
+        $allow[$new][] = $id;
+      }
+      if (isset($deny[$new]) && in_array($id, (array) $deny[$new], TRUE)) {
+        $deny[$new] = array_values(array_diff($deny[$new], [$id]));
+      }
+    }
+  }
+  if (isset($r['allowlisted_blocks'])) {
+    $r['allowlisted_blocks'] = $allow;
+  }
+  if (isset($r['denylisted_blocks'])) {
+    $r['denylisted_blocks'] = $deny;
+  }
+  unset($r);
+  if ($any_allowed && $categories !== [] && !in_array($new, $categories, TRUE)) {
+    $settings['allowed_block_categories'][] = $new;
+  }
+  if (($settings['entity_view_mode_restriction'] ?? NULL) === NULL) {
+    unset($settings['entity_view_mode_restriction']);
+  }
+  return $settings;
+}
+
+/**
+ * Meck Department, Events, Facility, Listing Explorer, News and Services
+ * listings moved into the "Meck Listings" block category.
+ */
+function meck_services_listing_update_10102(): string {
+  $changed = 0;
+  foreach (\Drupal::entityTypeManager()->getStorage('entity_view_display')->loadMultiple() as $display) {
+    $settings = $display->getThirdPartySettings('layout_builder_restrictions');
+    if (!$settings) {
+      continue;
+    }
+    $new = _meck_services_listing_move($settings);
+    if ($new !== $settings) {
+      foreach ($new as $key => $value) {
+        $display->setThirdPartySetting('layout_builder_restrictions', $key, $value);
+      }
+      $display->save();
+      $changed++;
+    }
+  }
+  return sprintf('Meck Listings: six listing blocks moved into the category in %d displays\' restrictions.', $changed);
+}

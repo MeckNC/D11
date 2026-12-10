@@ -237,7 +237,7 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
     $options = $this->sources->options();
     if (!$options) {
       $form['none'] = [
-        '#markup' => '<p>' . $this->t('Nothing can be listed on this site yet: turn on Meck Services Cards (services) or Meck Historic Property Cards (historic properties).') . '</p>',
+        '#markup' => '<p>' . $this->t('Nothing can be listed on this site yet: turn on Meck Services Listing (services) or Meck Historic Property Cards (historic properties).') . '</p>',
       ];
       return $form;
     }

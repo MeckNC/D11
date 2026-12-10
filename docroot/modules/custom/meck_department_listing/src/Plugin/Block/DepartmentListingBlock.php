@@ -27,7 +27,7 @@ use Drupal\meck_icon_card\IconCardRenderer;
 #[Block(
   id: 'meck_department_listing',
   admin_label: new TranslatableMarkup('Meck Department Listing'),
-  category: new TranslatableMarkup('MeckNC Components'),
+  category: new TranslatableMarkup('Meck Listings'),
 )]
 final class DepartmentListingBlock extends BlockBase {
 

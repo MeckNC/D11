@@ -35,8 +35,8 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  */
 #[Block(
   id: 'meck_services_cards',
-  admin_label: new TranslatableMarkup('Meck Services Cards'),
-  category: new TranslatableMarkup('Mecklenburg Components'),
+  admin_label: new TranslatableMarkup('Meck Services Listing'),
+  category: new TranslatableMarkup('Meck Listings'),
 )]
 class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPluginInterface {
 
