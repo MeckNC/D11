@@ -1,12 +1,21 @@
 # Changelog
 
 
+## 1.6.1 – Dec. 10, 2026
+
+- Calendar events at the site root too (Mike, Dec. 10): /criminal-justice-advisory-group-cjag-13,
+  not /event/criminal-justice-advisory-group-cjag-13. On Calendar only, update 10106 points the
+  "Meck Event path" pattern at `/[node:title]` and moves every Meck Event aliased `/event/<slug>`
+  to `/<slug>`, slug unchanged, with a 301 from the old address (taken slugs get `-0`). On Stage,
+  all 63 events were under /event/, none clashing. `NewsPaths` is now `RootPaths`, one rule per
+  site (County News and Calendar); updates 10105 and 10106 share it.
+
 ## 1.6.0 – Dec. 10, 2026
 
 - County News stories at the site root (Mike, Dec. 10): news.mecknc.gov/story, not
   news.mecknc.gov/news/story. The /news segment made the breadcrumb repeat the site name
   ("Mecklenburg County News Releases > Mecklenburg County News Releases > story"). On County
-  News only, update 10105 (`NewsPaths`):
+  News only, update 10105 (`NewsPaths`, now `RootPaths`):
   - points the "News path" pattern at Meck News with `/[node:title]` (it still named the old
     "news" type, so new Meck News stories got no pattern at all);
   - moves every Meck News story aliased `/news/<slug>` to `/<slug>`, slug unchanged, with a 301
