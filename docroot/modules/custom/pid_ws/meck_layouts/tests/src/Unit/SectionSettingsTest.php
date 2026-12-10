@@ -69,6 +69,18 @@ final class SectionSettingsTest extends TestCase {
   /**
    * Readable text on a background: white or County black, else none.
    */
+  /**
+   * 2.0.42: white and light grey are light neutrals; colors are not.
+   */
+  public function testLightNeutral(): void {
+    $this->assertTrue(SectionSettings::lightNeutral('#f5f5f6'));
+    $this->assertTrue(SectionSettings::lightNeutral('#FFF'));
+    $this->assertFalse(SectionSettings::lightNeutral('#e6ecf6'));
+    $this->assertFalse(SectionSettings::lightNeutral('#fde8a8'));
+    $this->assertFalse(SectionSettings::lightNeutral('#333333'));
+    $this->assertFalse(SectionSettings::lightNeutral('not-a-color'));
+  }
+
   public function testTextOn(): void {
     $this->assertSame('#ffffff', SectionSettings::textOn('#211746'));
     $this->assertSame('#333333', SectionSettings::textOn('#f5f5fa'));

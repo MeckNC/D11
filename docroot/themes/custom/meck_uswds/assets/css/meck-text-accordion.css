@@ -1,5 +1,18 @@
 /* Question-and-answer blocks in migrated text (#346, #376, #393): plain
    headings with a chevron, one width, no gray button boxes. */
+/* 1.0.147 (Mike, Dec. 10, 2026, RC-1): one title size whatever the stored
+   tag (h2, h3 or h4): the H4 size of the heading scale, 20px on desktop,
+   instead of 32 to 40px. No H2 accent bar under a question. */
+body :is(h2, h3, h4, h5, h6).meck-text-accordion__heading:not(.meck-never) {
+  font-family: var(--meck-type-h4-family, inherit);
+  font-size: var(--meck-type-h4-size, 1.25rem);
+  font-weight: 700;
+  line-height: var(--meck-type-h4-line-height, 1.3);
+  color: var(--meck-heading-color, var(--meck-type-h4-color, #213F7D));
+}
+body :is(h2, h3, h4, h5, h6).meck-text-accordion__heading:not(.meck-never)::after {
+  content: none;
+}
 .meck-text-accordion__heading {
   margin: 0;
   padding: 0;

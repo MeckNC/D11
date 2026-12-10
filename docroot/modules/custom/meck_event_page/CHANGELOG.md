@@ -1,6 +1,15 @@
 # Changelog
 
 
+## 1.2.2 – Dec. 10, 2026
+
+UX/UI round 3 (Mike, Dec. 10):
+
+- Event page with an empty side column: one centered reading column (C-7, with meck_layouts
+  2.0.42). Related events fill the row (3 events use the full width, not 3 of 4 tracks).
+- Section headings (`.meck-event-h2`) use the Typography card title color #213F7D, not #283E79
+  (RC-5).
+
 ## 1.2.1 – Dec. 9, 2026
 
 - The event title band and the related-events band use the same page column as

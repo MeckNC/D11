@@ -67,7 +67,8 @@ class MeckTypographyRound1Test extends KernelTestBase {
     $s = $this->styles();
     $this->assertCount(34, $s);
     $this->assertSame(['3rem', '1.208'], [$s['h1']['size_desktop'], $s['h1']['line_height_desktop']]);
-    $this->assertSame(['1.5rem', '1.167'], [$s['h6']['size_desktop'], $s['h6']['line_height_desktop']]);
+    // 1.1.5: H6 is 1rem in the one heading scale.
+    $this->assertSame(['1rem', '1.167'], [$s['h6']['size_desktop'], $s['h6']['line_height_desktop']]);
     foreach (['size_desktop', 'size_mobile'] as $key) {
       $prev = INF;
       foreach (['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as $id) {
@@ -208,6 +209,10 @@ class MeckTypographyRound1Test extends KernelTestBase {
    */
   public function testFreshInstallNoop(): void {
     $factory = \Drupal::configFactory();
+    // 1.1.5: the new H3 phone size (1.375rem) is also a pre-Round-1 value,
+    // which update 10007 would raise. Sites ran 10007 long before 10014, so
+    // start from the H3 phone size they had then.
+    $factory->getEditable('meck_typography.style.h3')->set('size_mobile', '1.99rem')->save();
     $before = [];
     foreach ($factory->listAll('meck_typography.') as $name) {
       $before[$name] = $factory->get($name)->getRawData();

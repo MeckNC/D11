@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.1 – Dec. 10, 2026
+
+UX/UI round 3 (Mike, Dec. 10):
+
+- Balanced rows on desktop for a set column count (C-3): a short last row is centered, and 4
+  tiles in a 3-per-row block make 2 rows of 2. A narrow block still gets fewer per row; phones
+  and the automatic layout are unchanged.
+
 ## 1.2.0 (Dec 9, 2026)
 - Heading style: a Heading style choice next to the heading level, so the
   heading can look like any level (or be screen-reader only) wherever the

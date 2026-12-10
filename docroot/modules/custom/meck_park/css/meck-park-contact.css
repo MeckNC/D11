@@ -9,7 +9,11 @@
 .mpc__heading {
   margin: 0 0 1rem;
   color: var(--meck-county-2027-county-dark-blue, #213F7D);
-  font-size: 1.25rem;
+  /* 1.2.1 (Mike, Dec. 10, 2026, C-2): the one heading scale (H2). */
+  font-family: var(--meck-type-h2-family, inherit);
+  font-size: var(--meck-type-h2-size, 2rem);
+  font-weight: var(--meck-type-h2-weight, 700);
+  line-height: var(--meck-type-h2-line-height, 1.25);
 }
 
 .mpc__grid {
@@ -20,7 +24,11 @@
 
 .mpc__title {
   margin: 0 0 0.25rem;
-  font-size: 1rem;
+  /* 1.2.1: the one heading scale (H3). */
+  font-family: var(--meck-type-h3-family, inherit);
+  font-size: var(--meck-type-h3-size, 1.5rem);
+  font-weight: var(--meck-type-h3-weight, 700);
+  line-height: var(--meck-type-h3-line-height, 1.25);
 }
 
 .mpc__text {

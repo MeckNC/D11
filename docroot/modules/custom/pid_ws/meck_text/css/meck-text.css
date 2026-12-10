@@ -284,10 +284,14 @@
 /* 1.2.0 (Mike, Dec. 9, 2026): a Text block can fill 75%, 67% or 50% of its
    column and sit left, in the middle or right. The text inside stays left
    aligned. On phones (under 40em) it always fills the column. */
+/* 1.2.1 (Mike, Dec. 10, 2026): Reading width, the default: at most 75
+   characters a line (about 720px), so wide one-column sections keep a
+   readable measure; in a narrower column the block simply fills it. */
+.meck-text--w-reading { --meck-text-width: 75ch; }
 .meck-text--w-75 { --meck-text-width: 75%; }
 .meck-text--w-67 { --meck-text-width: 66.6667%; }
 .meck-text--w-50 { --meck-text-width: 50%; }
-.meck-text:is(.meck-text--w-75, .meck-text--w-67, .meck-text--w-50) {
+.meck-text:is(.meck-text--w-reading, .meck-text--w-75, .meck-text--w-67, .meck-text--w-50) {
   box-sizing: border-box;
   width: 100%;
   max-width: var(--meck-text-width);
@@ -297,7 +301,7 @@
 .meck-text--place-center { margin-inline: auto; }
 .meck-text--place-right { margin-inline: auto 0; }
 @media (max-width: 40em) {
-  .meck-text:is(.meck-text--w-75, .meck-text--w-67, .meck-text--w-50) {
+  .meck-text:is(.meck-text--w-reading, .meck-text--w-75, .meck-text--w-67, .meck-text--w-50) {
     max-width: none;
   }
 }

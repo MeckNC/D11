@@ -24,6 +24,12 @@ final class SectionAttributes {
       $s['bg_color'] = '';
       $attributes['class'] = array_values(array_diff($attributes['class'], ['meck-section--has-bg']));
     }
+    // 2.0.42 (RC-2): a light neutral background (white or light grey) keeps
+    // the brand heading colors; only darker or colored backgrounds make
+    // headings take the section's text color.
+    if ($s['bg_color'] !== '' && $bg_hex !== NULL && SectionSettings::lightNeutral($bg_hex)) {
+      $attributes['class'][] = 'meck-section--bg-light-neutral';
+    }
     $style = SectionSettings::style($s, $bg_css, $bg_hex);
     if ($style !== '') {
       $attributes['style'] = $style;

@@ -25,13 +25,21 @@ class TextDataTest extends TestCase {
       'bg_color' => 'county_2020/purple',
       'text_color' => '',
       'use_palette_colors' => FALSE,
-      'width' => '100',
+      'width' => 'reading',
       'align' => 'left',
     ], $d);
     // 1.2.0: width and placement; unknown values fall back.
     $wa = static fn(array $in): array => [TextData::normalize($in)['width'], TextData::normalize($in)['align']];
     $this->assertSame(['67', 'center'], $wa(['width' => '67', 'align' => 'center']));
-    $this->assertSame(['100', 'left'], $wa(['width' => '33', 'align' => 'justify']));
+    // 1.2.1: unknown or missing widths fall back to Reading width; a saved
+    // 100% (and 75, 67, 50) stays.
+    $this->assertSame(['reading', 'left'], $wa(['width' => '33', 'align' => 'justify']));
+    $this->assertSame(['reading', 'left'], $wa([]));
+    $this->assertSame('reading', TextData::defaults()['width']);
+    $this->assertSame(['100', 'left'], $wa(['width' => '100']));
+    $this->assertSame(['50', 'right'], $wa(['width' => '50', 'align' => 'right']));
+    $this->assertSame(['reading', 'center'], $wa(['width' => 'reading', 'align' => 'center']));
+    $this->assertArrayHasKey('reading', TextData::WIDTHS);
     $this->assertSame('county_2027/teal:dark-2', TextData::ref('county_2027/teal:dark-2'));
     $this->assertNull(TextData::normalize(['text' => ['value' => 'x', 'format' => 'Bad Format']])['text']['format']);
   }

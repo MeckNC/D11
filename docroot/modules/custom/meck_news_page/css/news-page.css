@@ -95,20 +95,29 @@
   outline-offset: 2px;
 }
 
+/* 1.5.1 (Mike, Dec. 10, 2026, C-7): one centered reading column. The lead
+   image floats at the right of the text on wider screens, and the text runs
+   under it once it ends, so the right side no longer sits blank. */
 .meck-news-story__columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2rem;
+  max-width: 52rem;
+  margin-inline: auto;
 }
-
 .meck-news-story--has-image .meck-news-story__columns {
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  align-items: start;
+  display: flow-root;
+}
+@media (min-width: 48.01rem) {
+  .meck-news-story--has-image .meck-news-story__figure {
+    float: right;
+    width: min(45%, 24rem);
+    margin: 0.25rem 0 1.5rem 2rem;
+  }
 }
 
 .meck-news-story__body {
-  max-width: 48rem;
   text-align: left;
+}
+.meck-news-story--has-image .meck-news-story__body {
+  margin-top: 0;
 }
 
 .meck-news-story__body .meck-news-story__frame {
@@ -160,7 +169,7 @@
     padding-inline: 1rem;
   }
 
-  .meck-news-story--has-image .meck-news-story__columns {
-    grid-template-columns: minmax(0, 1fr);
+  .meck-news-story--has-image .meck-news-story__figure {
+    margin-bottom: 1.5rem;
   }
 }

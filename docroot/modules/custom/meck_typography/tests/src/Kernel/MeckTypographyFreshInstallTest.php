@@ -70,7 +70,8 @@ class MeckTypographyFreshInstallTest extends KernelTestBase {
     $this->assertSame('roboto', $h1->getFontId());
     $this->assertSame('3rem', $h1->getSizeDesktop());
     $this->assertSame('1.208', $h1->getLineHeightDesktop());
-    $this->assertSame('1.5rem', MeckTypeStyle::load('h6')->getSizeDesktop());
+    // 1.1.5: H6 is 1rem in the one heading scale.
+    $this->assertSame('1rem', MeckTypeStyle::load('h6')->getSizeDesktop());
     $this->assertSame('1rem', MeckTypeStyle::load('paragraph')->getSizeDesktop());
     $this->assertSame(600, MeckTypeStyle::load('paragraph_semibold')->getFontWeight());
 

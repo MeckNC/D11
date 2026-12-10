@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1 – Dec. 10, 2026
+
+UX/UI round 3 (Mike, Dec. 10):
+
+- Event card location and date lines are 16px (A-8; were 14px).
+
 ## 1.5.0 – Dec. 9, 2026
 
 - Title heading level and style: after the title, "Heading level" ("Automatic (H2, or one below the

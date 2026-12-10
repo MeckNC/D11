@@ -56,7 +56,8 @@ class MeckTypographyKernelTest extends KernelTestBase {
     $this->assertSame(['config' => ['meck_typography.font.roboto']], $h1->getDependencies());
 
     $h6 = MeckTypeStyle::load('h6');
-    $this->assertSame('1.5rem', $h6->getSizeDesktop());
+    // 1.1.5: H6 is 1rem in the one heading scale.
+    $this->assertSame('1rem', $h6->getSizeDesktop());
     $this->assertSame('1.167', $h6->getLineHeightDesktop());
 
     $p = MeckTypeStyle::load('paragraph');

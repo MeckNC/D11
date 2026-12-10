@@ -6,6 +6,11 @@
  * with no script, so every answer showed and the buttons did nothing. Each
  * such heading now opens and closes the block after it. Without script the
  * answers simply stay visible.
+ *
+ * 1.0.147 (Mike, Dec. 10, 2026, RC-1): stays until the 143 legacy pages move
+ * to the Meck Accordion block. A heading whose block has no text and no
+ * image, video, map or table is left as a plain heading (its button is
+ * replaced by the button's text) instead of a toggle that opens nothing.
  */
 (function (Drupal, once) {
   'use strict';
@@ -19,6 +24,10 @@
         const heading = button.parentElement;
         const panel = heading.nextElementSibling;
         if (!panel || panel.tagName !== 'DIV' || button.closest('.usa-accordion, form, [data-meck-nav-home]')) {
+          return;
+        }
+        if (panel.textContent.trim() === '' && !panel.querySelector('img, picture, svg, video, audio, iframe, object, embed, table, canvas')) {
+          heading.replaceChildren(...button.childNodes);
           return;
         }
         count += 1;

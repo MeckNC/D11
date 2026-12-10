@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.1 – Dec. 10, 2026
+
+- Reading width (Mike, Dec. 10): a new first choice in "Width in the column", "Reading width
+  (75ch, default)": the block is at most 75 characters wide (about 720px), so running text in a
+  wide one-column section keeps a readable line length; in a narrower column (two columns, a
+  sidebar) it simply fills the column. It is the default for new blocks and for blocks saved
+  with no width (all blocks from before 1.2.0); "Place the block" works as for 75/67/50%.
+  "100% (fill the column)" stays for embeds, maps and wide tables, and blocks saved with 100%,
+  75%, 67% or 50% keep it. Phones always fill the column.
+
 ## 1.2.0 – Dec. 9, 2026
 
 - Width and placement (Mike, Dec. 9): above the text editor, "Width in the column" (100% to fill

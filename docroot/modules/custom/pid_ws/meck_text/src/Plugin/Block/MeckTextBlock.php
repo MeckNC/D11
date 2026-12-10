@@ -103,7 +103,7 @@ final class MeckTextBlock extends BlockBase {
       // phpcs:ignore Drupal.Semantics.FunctionT.NotLiteralString
       '#options' => array_map(fn(string $label) => $this->t($label), TextData::WIDTHS),
       '#default_value' => $d['width'],
-      '#description' => $this->t('How much of the section column the text block fills. On phones it always fills the column.'),
+      '#description' => $this->t('How much of the section column the text block fills. Reading width keeps lines at a readable length (about 75 characters); use 100% for embeds, maps and wide tables. On phones it always fills the column.'),
     ];
     $form['layout']['align'] = [
       '#type' => 'radios',
@@ -393,6 +393,7 @@ final class MeckTextBlock extends BlockBase {
     }
     $classes = ['meck-text'];
     // 1.2.0: a narrower block, placed left, in the middle or right.
+    // 1.2.1: "reading" (75ch) is one of them.
     if ($d['width'] !== '100') {
       $classes[] = 'meck-text--w-' . $d['width'];
       $classes[] = 'meck-text--place-' . $d['align'];

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.1 – Dec. 10, 2026
+
+UX/UI round 3 (Mike, Dec. 10):
+
+- Balanced rows on desktop (C-3): a short last row is centered under the others, and 4 cards in
+  a 3-per-row grid make 2 rows of 2 (5 or 6 in a 4-per-row grid make rows of 3). Phones and
+  tablets keep the grid and the phone carousel.
+- Card text line height 1.5 (A-7; was 1.33). Card titles use the Typography card title color
+  #213F7D, not #283E79 (RC-5).
+
 ## 1.6.0 – Dec. 9, 2026
 
 - Heading style: a Heading style choice next to the heading level, and a Card title style, so the
