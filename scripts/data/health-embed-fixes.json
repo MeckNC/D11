@@ -14,11 +14,47 @@
       "note": "Featured news: box sizing scoped to the component"
     },
     {
+      "from": "--meck-blue:           #2058CA;",
+      "to": "--meck-blue:           var(--meck-county-2027-bright-blue, #2058CA);",
+      "in": "fn8__panel",
+      "note": "Featured news: the component's bright blue is the site token (Dec. 10, 2026)"
+    },
+    {
+      "from": "--meck-blue-dark:      #213F7D;",
+      "to": "--meck-blue-dark:      var(--meck-county-2027-county-dark-blue, #213F7D);",
+      "in": "fn8__panel",
+      "note": "Featured news: the component's County Dark Blue is the site token (Dec. 10, 2026)"
+    },
+    {
+      "from": "--meck-black:          #000000;",
+      "to": "--meck-black:          var(--meck-county-2027-black, #000000);",
+      "in": "fn8__panel",
+      "note": "Featured news: the component's black is the site token (Dec. 10, 2026)"
+    },
+    {
+      "from": "--meck-white:          #FFFFFF;",
+      "to": "--meck-white:          var(--meck-county-2027-white, #FFFFFF);",
+      "in": "fn8__panel",
+      "note": "Featured news: the component's white is the site token (Dec. 10, 2026)"
+    },
+    {
+      "from": "--font-sans: \"Roboto\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif;",
+      "to": "--font-sans: var(--meck-font-roboto-stack, \"Roboto\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif);",
+      "in": "fn8__panel",
+      "note": "Featured news: the component's the site's Roboto stack is the site token (Dec. 10, 2026)"
+    },
+    {
+      "from": "background: linear-gradient(180deg, #213F7D 0%, #172C58 100%);",
+      "to": "background: linear-gradient(180deg, var(--meck-blue-dark) 0%, #172C58 100%);",
+      "in": "fn8__panel",
+      "note": "Featured news: the component's panel gradient starts at the County Dark Blue token is the site token (Dec. 10, 2026)"
+    },
+    {
       "from": "</style>",
-      "to": "\n/* Stage theme overrides: the site styles headings, paragraphs, images and\n   links in page content, so the component states its own again. */\n.fn-host .fn8 .fn8__title { font: 700 28px/1.18 var(--font-sans); letter-spacing: -0.01em; color: #FFFFFF; margin: 0; }\n.fn-host .fn8 .fn8__blurb { font: 400 15px/1.55 var(--font-sans); color: rgba(255,255,255,0.86); margin: 0; }\n.fn-host .fn8 img.fn8__photo { height: 100%; max-width: none; }\n.fn-host .fn8 a.fn-btn { font-weight: 600; text-decoration: none; color: #1A1A1A; }\n@container (max-width: 680px) {\n  .fn-host .fn8 .fn8__title { font-size: 24px; }\n  .fn-host .fn8 .fn8__blurb { font-size: 14px; }\n}\n</style>",
+      "to": "\n/* Stage theme overrides (site tokens, Dec. 10, 2026): the Meck Text block styles\n   headings and paragraphs in page content, so the component states its own\n   again, in the site's tokens (scoped to .fn-host above). */\n.fn-host .fn8 .fn8__title { font: var(--fw-bold) 28px/1.18 var(--font-sans); letter-spacing: var(--ls-tight); color: var(--meck-white); margin: 0; }\n.fn-host .fn8 .fn8__blurb { font: var(--fw-regular) 15px/1.55 var(--font-sans); color: color-mix(in srgb, var(--meck-white) 86%, transparent); margin: 0; }\n.fn-host .fn8 img.fn8__photo { height: 100%; max-width: none; }\n.fn-host .fn8 a.fn-btn { font-weight: var(--fw-semibold); text-decoration: none; color: var(--meck-ink); }\n@container (max-width: 680px) {\n  .fn-host .fn8 .fn8__title { font-size: 24px; }\n  .fn-host .fn8 .fn8__blurb { font-size: 14px; }\n}\n</style>",
       "in": "fn8__panel",
       "unless": "Stage theme overrides",
-      "note": "Featured news: title, text, photo and button hold their own styles against the site theme"
+      "note": "Featured news: title, text, photo and button hold their own styles against the site theme, in the site tokens"
     },
     {
       "from": "#5aa3d2",
