@@ -4,6 +4,14 @@
 
 
 
+## 1.0.144 – Dec. 10, 2026
+
+- Breadcrumb (Natascha, Dec. 10): the house icon is back before the first crumb (the site's name, or
+  "Home" on the County site), on every breadcrumb: the title band, the row on pages without one, and
+  the department hero. It is smaller than before (0.85em, was 1.15em), part of the link in the link's
+  color, and centered on the link text, which still lines up with the other crumbs. It shows on
+  phones too (global library 1.0.144).
+
 ## 1.0.143 – Dec. 9, 2026
 
 - Sticky header on phones and tablets (Mike, Dec. 9): the navy bar (logo, menu and search) stays
