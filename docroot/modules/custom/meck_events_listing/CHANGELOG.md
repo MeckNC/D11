@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.0 – Dec. 10, 2026
+
+- Event Category and Departments add up (Mike, Dec. 10): the block shows Calendar events in the
+  ticked categories plus Calendar events tagged with the ticked departments. Before, an event
+  needed both, so a category's events from the Calendar site (which has no departments on them)
+  never showed. The categories now go to meck_search's site filter (needs meck_search 1.9.1)
+  instead of the view's category argument. Departments help text updated.
+
 ## 1.5.1 – Dec. 10, 2026
 
 UX/UI round 3 (Mike, Dec. 10):

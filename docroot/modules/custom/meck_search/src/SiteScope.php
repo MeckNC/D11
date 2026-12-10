@@ -117,6 +117,28 @@ final class SiteScope {
   }
 
   /**
+   * Index field with an event's Event Category UUIDs (field_event_category).
+   */
+  public const EVENT_CATEGORY_FIELD = 'uuid_9';
+
+  /**
+   * Event Category IDs a listing adds Calendar events from, or NULL (1.9.1).
+   *
+   * Mike, Dec. 10, 2026: an events block's Departments add to its Event
+   * Categories rather than narrowing them. The block hands its categories
+   * over as $view->meck_categories (instead of the view's category
+   * argument), and MeckSiteHash shows Calendar events in those categories
+   * OR in the departments; this site's own events still need a category.
+   *
+   * @param object $view
+   *   The view (\Drupal\views\ViewExecutable).
+   */
+  public static function categoriesFor(object $view): ?array {
+    $ids = array_filter((array) ($view->meck_categories ?? []), static fn($v) => is_string($v) && preg_match('/^[0-9a-f-]{36}$/i', $v));
+    return $ids ? array_values(array_unique($ids)) : NULL;
+  }
+
+  /**
    * Index field with a news story's category names (1.8.8).
    */
   public const NEWS_CATEGORY_FIELD = 'news_category_name';

@@ -70,4 +70,16 @@ final class SiteScopeTest extends UnitTestCase {
     $this->assertNull(SiteScope::departmentsFor($view));
   }
 
+  /**
+   * An events block's categories reach the site filter, IDs only (1.9.1).
+   */
+  public function testCategoriesFor(): void {
+    $view = new \stdClass();
+    $this->assertNull(SiteScope::categoriesFor($view));
+    $view->meck_categories = ['a7aef24b-26de-4279-98ff-d84d7c29cd1e', 'all', 'a7aef24b-26de-4279-98ff-d84d7c29cd1e', 'f54096c7-edcf-418c-8c18-66fdd0396096'];
+    $this->assertSame(['a7aef24b-26de-4279-98ff-d84d7c29cd1e', 'f54096c7-edcf-418c-8c18-66fdd0396096'], SiteScope::categoriesFor($view));
+    $view->meck_categories = ['all'];
+    $this->assertNull(SiteScope::categoriesFor($view));
+  }
+
 }
