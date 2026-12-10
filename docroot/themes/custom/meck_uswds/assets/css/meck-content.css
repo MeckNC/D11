@@ -1727,8 +1727,8 @@ svg.ext.ext path {
 }
 
 /* 1.0.93 (Mike, Dec. 6, 2026): the breadcrumb sits in the title band, above
-   the H1: the site's name underlined (1.0.139: no home icon), chevrons,
-   current page last. */
+   the H1: the site's name underlined (1.0.144: with the home icon again),
+   chevrons, current page last. */
 .meck-node-title__breadcrumb .meck-breadcrumb.usa-breadcrumb {
   max-width: none;
   margin: 0 0 0.5rem;
@@ -1766,7 +1766,7 @@ svg.ext.ext path {
   background-color: currentColor;
   margin-inline: 0.2em; /* 1.0.104: tighter (Mike, Dec. 7) */
 }
-/* 1.0.139: no home icon before the first link; it is the site's name. */
+/* 1.0.144: the home icon before the first link is at the end of this file. */
 /* With title buttons, the buttons sit beside the title, under the
    breadcrumb. */
 .meck-node-title--actions:has(> .meck-node-title__breadcrumb) > .meck-node-title__actions {
