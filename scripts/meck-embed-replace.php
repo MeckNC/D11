@@ -19,8 +19,11 @@
  *   - "note": "..." what the entry is for (not used).
  *
  * Pages: --only=/page[,/page], or every page with such a block. A dry
- * run unless --apply is given; a changed page is saved as a new revision.
- * Safe to run again.
+ * run unless --apply is given; a changed page is saved as a new revision,
+ * and its unsaved Layout Builder draft (tempstore) is cleared, so a layout
+ * opened before the change cannot be saved over it (the Public Health home
+ * page lost its featured news fixes that way on Dec. 9, 2026). The dry run
+ * says when a changed page has such a draft. Safe to run again.
  */
 
 $map = '';
@@ -68,6 +71,17 @@ else {
     ->execute()
     ->fetchCol();
 }
+
+$drafts = \Drupal::service('tempstore.shared')->get('layout_builder.section_storage.overrides');
+$draft_keys = static function ($node): array {
+  $keys = [];
+  foreach (['default', 'full'] as $mode) {
+    foreach (['', '.' . $node->language()->getId()] as $lang) {
+      $keys[] = 'node.' . $node->id() . '.' . $mode . $lang;
+    }
+  }
+  return $keys;
+};
 
 $pages = 0;
 $total = 0;
@@ -121,7 +135,14 @@ foreach (array_unique($ids) as $id) {
   }
   $pages++;
   echo "\n" . $node->toUrl()->toString() . "\n" . implode("\n", $lines) . "\n";
+  $open = array_filter($draft_keys($node), static fn ($key) => $drafts->getMetadata($key) !== NULL);
+  if ($open) {
+    echo '  Has an unsaved Layout Builder draft' . ($apply ? ': cleared.' : ' (cleared on --apply).') . "\n";
+  }
   if ($apply) {
+    foreach ($draft_keys($node) as $key) {
+      $drafts->delete($key);
+    }
     $node->set('layout_builder__layout', array_values($sections));
     $node->setNewRevision(TRUE);
     $node->setRevisionUserId(1);
