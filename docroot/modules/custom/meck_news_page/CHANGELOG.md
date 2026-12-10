@@ -1,6 +1,14 @@
 # Changelog
 
 
+## 1.5.1 – Dec. 10, 2026
+
+UX/UI round 3 (Mike, Dec. 10):
+
+- One centered reading column (C-7): the story is one column (52rem) centered on the page; the
+  lead image comes before the text and floats at its right on wider screens, and the text runs
+  under it once it ends, instead of a blank right column below the image.
+
 ## 1.5.0 – Dec. 9, 2026
 
 - Breadcrumb in the standard place (visual round 2): the title band can print the site's

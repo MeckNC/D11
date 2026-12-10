@@ -107,6 +107,35 @@
 .meck-section--inner-lg > .meck-section__inner { padding-block: var(--meck-s-in-lg); }
 .meck-section--inner-xl > .meck-section__inner { padding-block: var(--meck-s-in-xl); }
 
+/* 2.0.42 (Mike, Dec. 10, 2026, C-4): spacing between plain sections.
+   A section with no background shows its space only as a gap, and stacked
+   outer + inner space reached 200 to 332px between two sections. A plain
+   section now has no inner space (it has no box to pad), and its outer
+   space is 24 to 48px on each side on desktop (16 to 32px on phones), so two
+   neighbours are 48 to 96px apart (32 to 64px on phones). "None" still means
+   none. Sections with a background keep their spacing inside the color. */
+.meck-section--outer-xs:not(.meck-section--has-bg) { padding-block: clamp(16px, var(--meck-s-out-xs), 32px); }
+.meck-section--outer-sm:not(.meck-section--has-bg) { padding-block: clamp(16px, var(--meck-s-out-sm), 32px); }
+.meck-section--outer-md:not(.meck-section--has-bg) { padding-block: clamp(16px, var(--meck-s-out-md), 32px); }
+.meck-section--outer-lg:not(.meck-section--has-bg) { padding-block: clamp(16px, var(--meck-s-out-lg), 32px); }
+.meck-section--outer-xl:not(.meck-section--has-bg) { padding-block: clamp(16px, var(--meck-s-out-xl), 32px); }
+@media (min-width: 64em) {
+  .meck-section--outer-xs:not(.meck-section--has-bg) { padding-block: clamp(24px, var(--meck-s-out-xs), 48px); }
+  .meck-section--outer-sm:not(.meck-section--has-bg) { padding-block: clamp(24px, var(--meck-s-out-sm), 48px); }
+  .meck-section--outer-md:not(.meck-section--has-bg) { padding-block: clamp(24px, var(--meck-s-out-md), 48px); }
+  .meck-section--outer-lg:not(.meck-section--has-bg) { padding-block: clamp(24px, var(--meck-s-out-lg), 48px); }
+  .meck-section--outer-xl:not(.meck-section--has-bg) { padding-block: clamp(24px, var(--meck-s-out-xl), 48px); }
+}
+.meck-section:not(.meck-section--has-bg) > .meck-section__inner {
+  padding-block: 0;
+}
+/* The first heading in a section starts at the section's edge (its own top
+   margin added to the section spacing). */
+.meck-section__region > .meck-block:first-child :is(h1, h2, h3, h4, h5, h6):first-child,
+.meck-section__region > :first-child > :is(h1, h2, h3, h4, h5, h6):first-child {
+  margin-top: 0;
+}
+
 /* Sections without a palette color let the page background show through. */
 .meck-section:not(.meck-section--has-bg) {
   background-color: transparent;
@@ -117,7 +146,14 @@
   background-color: var(--meck-section-bg, transparent);
   color: var(--meck-section-text, inherit);
 }
-.meck-section--has-bg :where(h1, h2, h3, h4, h5, h6, p, li, dt, dd, blockquote, figcaption) {
+.meck-section--has-bg :where(p, li, dt, dd, blockquote, figcaption) {
+  color: inherit;
+}
+/* 2.0.42 (Mike, Dec. 10, 2026, RC-2): headings take the section's text
+   color only on dark or colored backgrounds. On white or light grey
+   (meck-section--bg-light-neutral) they keep their navy and teal
+   Typography colors instead of turning #333333. */
+.meck-section--has-bg:not(.meck-section--bg-light-neutral) :where(h1, h2, h3, h4, h5, h6) {
   color: inherit;
 }
 .meck-section--has-bg :where(a:not([class])) {
@@ -266,6 +302,15 @@
   .meck-section--four-column .meck-section__columns {
     grid-template-columns: var(--meck-section-cols, repeat(4, minmax(0, 1fr)));
   }
+}
+/* 2.0.42 (Mike, Dec. 10, 2026, C-7): a two-column section whose second
+   column has no blocks is one column, instead of 67% text beside an empty
+   33%. */
+.meck-section--two-column .meck-section__columns:has(> .meck-section__region--column-two:not(:has(*))) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.meck-section--two-column .meck-section__region--column-two:not(:has(*)) {
+  display: none;
 }
 
 /* Card container: header, a grid of cards, footer. */

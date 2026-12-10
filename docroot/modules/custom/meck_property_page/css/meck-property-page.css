@@ -197,7 +197,12 @@
   border-radius: 0.5rem 0.5rem 0 0;
   background: var(--mpp-title);
   color: #FFFFFF;
-  font-size: 1rem;
+  /* 1.5.1 (Mike, Dec. 10, 2026, C-2): an H2 at the one heading scale's H2
+     size, like the page's other H2s (it was 16px). */
+  font-family: var(--meck-type-h2-family, inherit);
+  font-size: var(--meck-type-h2-size, 2rem);
+  font-weight: var(--meck-type-h2-weight, 700);
+  line-height: var(--meck-type-h2-line-height, 1.25);
 }
 
 .mpp-details__amenities {
@@ -264,7 +269,7 @@
 .mpp-map__heading {
   margin: 0 0 1.25rem;
   font-family: var(--meck-type-h2-family, inherit);
-  font-size: var(--meck-type-h2-size, 2.5rem);
+  font-size: var(--meck-type-h2-size, 2rem);
   font-weight: var(--meck-type-h2-weight, 700);
   line-height: var(--meck-type-h2-line-height, 1.25);
   color: var(--meck-heading-color, var(--meck-type-h2-color, #00768a));

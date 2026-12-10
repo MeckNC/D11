@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 – Dec. 10, 2026
+
+- Raw term pages hidden from visitors (Mike, Dec. 10, D-16): /taxonomy/term/{id} and its RSS
+  feed are Drupal's unthemed term listing ("Read more" links, RSS icon). Anonymous visitors now
+  get "Page not found" there; signed-in editors and administrators still see the page. A site
+  that wants public term pages sets `$settings['meck_public_term_pages'] = TRUE`.
+
 ## 1.2.1 – Dec. 7, 2026
 
 - The term list page on a following site (Structure › Taxonomy › a shared list) now shows the

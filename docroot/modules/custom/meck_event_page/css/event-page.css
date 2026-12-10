@@ -157,7 +157,8 @@
 /* Shared headings in the main column and side panel. */
 .meck-event-h2 {
   margin: 2rem 0 0.75rem;
-  color: var(--meck-county-2027-county-blue, #283e79);
+  /* 1.2.2 (RC-5): the Typography card title color, not #283E79. */
+  color: var(--meck-type-card-title-color, #213F7D);
   font-size: 1.375rem;
 }
 
@@ -298,9 +299,11 @@
   max-width: none;
   margin-inline: 0;
 }
+/* 1.2.2 (Mike, Dec. 10, 2026, C-7): the cards fill the row (3 related
+   events take the full width instead of 3 of 4 tracks). */
 .meck-event-related__list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
   gap: 1.5rem;
   padding: 0;
   list-style: none;
@@ -377,3 +380,11 @@
     border-color: CanvasText;
   }
 }
+
+/* 1.2.2 (Mike, Dec. 10, 2026, C-7): an event page whose side column is
+   empty is one centered reading column. */
+.meck-section--two-column .meck-section__columns:has(.meck-event-info):has(> .meck-section__region--column-two:not(:has(*))) {
+  max-width: 52rem;
+  margin-inline: auto;
+}
+

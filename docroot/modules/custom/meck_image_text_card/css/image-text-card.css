@@ -16,7 +16,9 @@
   --mitc-cols: 3;
   --mitc-min: 17rem;
   --mitc-ink: var(--meck-county-2027-midnight-navy, #0f1b33);
-  --mitc-title: var(--meck-county-2027-county-blue, #283e79);
+  /* 1.6.1 (RC-5): the Typography card title color (County dark blue),
+     not the off-token #283E79. */
+  --mitc-title: var(--meck-type-card-title-color, #213F7D);
   --mitc-tint: color-mix(in srgb, var(--mitc-color) 10%, #fff);
   margin-block: 1rem;
   color: var(--mitc-ink);
@@ -95,7 +97,7 @@
 .mitc__text {
   margin: 0;
   font-size: 1.125rem;
-  line-height: 1.33;
+  line-height: 1.5; /* 1.6.1 (A-7): was 1.33. */
 }
 
 /* "Learn More >": bottom right; its area covers the whole card. */
@@ -228,3 +230,29 @@
 @media print {
   .mitc__card { break-inside: avoid; }
 }
+
+/* 1.6.1 (Mike, Dec. 10, 2026, C-3): balanced rows on desktop. Instead of a
+   lone card on the last row, a short last row is centered under the others,
+   and 4 cards in a 3-per-row grid make 2 rows of 2. Cards keep the width of
+   their column count; a narrow section still gets fewer per row. Phones and
+   tablets keep the grid (and the phone carousel). */
+@media (min-width: 64em) {
+  .mitc .mitc__grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .mitc .mitc__grid > .mitc__card {
+    flex: 0 0 max(var(--mitc-min), calc((100% - (var(--mitc-cols) - 1) * var(--mitc-gap)) / var(--mitc-cols)));
+    max-width: 100%;
+  }
+  .mitc--cols-3 .mitc__grid:has(> .mitc__card:nth-child(4):last-child),
+  .mitc--cols-4 .mitc__grid:has(> .mitc__card:nth-child(4):last-child) {
+    --mitc-cols: 2;
+  }
+  .mitc--cols-4 .mitc__grid:has(> .mitc__card:nth-child(5):last-child),
+  .mitc--cols-4 .mitc__grid:has(> .mitc__card:nth-child(6):last-child) {
+    --mitc-cols: 3;
+  }
+}
+

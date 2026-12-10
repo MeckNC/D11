@@ -9,3 +9,9 @@ services:
       - '@datetime.time'
       - '@config.factory'
       - '@logger.factory'
+  # 1.3.0: raw /taxonomy/term pages are "Page not found" for anonymous visitors.
+  meck_shared_terms.term_page_access:
+    class: Drupal\meck_shared_terms\EventSubscriber\TermPageAccessSubscriber
+    arguments: ['@current_user']
+    tags:
+      - { name: event_subscriber }

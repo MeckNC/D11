@@ -12,8 +12,8 @@ font_style: normal
 text_transform: none
 text_decoration: none
 letter_spacing: '0'
-size_desktop: 1.74rem
-size_mobile: 1.49rem
+size_desktop: 1.125rem
+size_mobile: 1.0625rem
 line_height_desktop: '1.224'
 line_height_mobile: '1.2'
 color: '#213F7D'

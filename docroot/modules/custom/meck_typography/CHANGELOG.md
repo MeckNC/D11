@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.5 – Dec. 10, 2026
+
+- One heading scale (Mike, Dec. 10, UX/UI round 3): H2 2rem, H3 1.5rem, H4 1.25rem on desktop
+  (32, 24, 20px) and 1.75rem, 1.375rem, 1.125rem on phones (28, 22, 18px), so H2 > H3 > H4 at
+  every breakpoint. The shipped scale (2.5, 2.24, 1.99rem) made H3 and H4 nearly as large as
+  H2. Update 10014 sets the scale on every site and the install defaults match; font, weight,
+  color, line height and spacing are kept. H5 (1.125rem, 1.0625rem on phones) and H6 (1rem)
+  step down below H4.
+
 ## 1.1.4 (2026-12-08)
 
 - Bulleted and numbered lists stay at 1.125rem (18px). 1.1.3 had moved them to the paragraph size (1rem); that change is withdrawn. Update 10013 puts a list at 1rem back to 1.125rem; any other size is kept.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 – Dec. 10, 2026
+
+UX/UI round 3 (Mike, Dec. 10):
+
+- Card text line height 1.5 (A-7; was 1.33).
+
 ## 1.3.0 – Dec. 9, 2026
 
 - Heading style: a Heading style choice next to the heading level (and an Item title style next to

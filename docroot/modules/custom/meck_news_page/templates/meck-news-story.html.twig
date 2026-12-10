@@ -25,8 +25,9 @@
     </ol>
   </nav>
   {% endif %}
+  {#- 1.5.1 (Mike, Dec. 10, 2026, C-7): the lead image comes before the
+      body so it can float beside the text in one centered reading column. -#}
   <div class="meck-news-story__columns">
-    <div class="meck-news-story__body">{{ body }}</div>
     {% if image %}
       <figure class="meck-news-story__figure">
         {{ image }}
@@ -38,6 +39,7 @@
         {% endif %}
       </figure>
     {% endif %}
+    <div class="meck-news-story__body">{{ body }}</div>
   </div>
   {% if gallery %}
     <div class="meck-news-story__gallery">{{ gallery }}</div>

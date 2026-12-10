@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.3 – Dec. 10, 2026
+
+- A heading inside an element with the meck-heading classes (migrated markup such as
+  `<div class="meck-heading meck-heading--h2"><h2>…</h2></div>`) takes the wrapper's size,
+  weight, line height and color instead of the browser's 1.5em on top of it, which turned a
+  40px heading into 60px (17 headings on 5 pages).
+
 ## 1.1.2 – Dec. 3, 2026
 
 - Size, weight, line height and color come from the Typography H2 style (the Component heading style is gone in MeckNC Typography 1.1.0). A colored section's --meck-heading-color wins.

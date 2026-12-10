@@ -86,7 +86,8 @@ class MeckTextKernelTest extends KernelTestBase {
       return (string) \Drupal::service('renderer')->renderInIsolation($build);
     };
     $html = $render($make(['text' => ['value' => '<h2>Hours</h2><p>Open <strong>daily</strong>.</p>', 'format' => 'meck_safe_embed'], 'bg_color' => 'county_2020/purple', 'text_color' => '']));
-    $this->assertStringContainsString('meck-text meck-text--has-bg meck-text--has-color', $html);
+    // 1.2.1: a block saved with no width gets Reading width (placed left).
+    $this->assertStringContainsString('meck-text meck-text--w-reading meck-text--place-left meck-text--has-bg meck-text--has-color', $html);
     $this->assertStringContainsString('--meck-text-bg: var(', $html);
     $this->assertStringContainsString('--meck-text-color: #ffffff', $html);
     $this->assertStringContainsString('<h2>Hours</h2>', $html);

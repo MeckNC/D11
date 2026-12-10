@@ -18,12 +18,16 @@
  * --meck-heading-bar (default Light Orange Darker).
  *
  * Hero, banner, card and footer headings are not touched.
+ *
+ * 1.0.147 (Mike, Dec. 10, 2026, RC-3): headings in a County News story body
+ * (.meck-news-story__body) and in Embed code blocks (.meck-embed-code) are
+ * text headings too; they were browser-default sizes.
  */
 :root {
   --meck-heading-bar: var(--meck-park-and-rec-light-orange-darker, #bf472d);
 }
 
-body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) h1:not([class*="meckco-heading-"]),
+body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content, .meck-news-story__body, .meck-embed-code) h1:not([class*="meckco-heading-"]),
 body h1:is(.meck-heading, .mic__heading, .meck-quick-links__heading, .meck-tabs__heading, .rls__heading, .mlx__heading, .mitc__heading, .responsive-youtube-gallery-title, .responsive-photo-gallery-title):not([class*="meckco-heading-"]),
 body .meckco-heading-1:not(.meck-never) {
   font-family: var(--meck-type-h1-family, inherit);
@@ -36,7 +40,7 @@ body .meckco-heading-1:not(.meck-never) {
   color: var(--meck-heading-color, var(--meck-type-h1-color));
 }
 
-body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) h2:not([class*="meckco-heading-"]),
+body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content, .meck-news-story__body, .meck-embed-code) h2:not([class*="meckco-heading-"]),
 body h2:is(.meck-heading, .mic__heading, .meck-quick-links__heading, .meck-tabs__heading, .rls__heading, .mlx__heading, .mitc__heading, .responsive-youtube-gallery-title, .responsive-photo-gallery-title):not([class*="meckco-heading-"]),
 body .meckco-heading-2:not(.meck-never) {
   font-family: var(--meck-type-h2-family, inherit);
@@ -49,7 +53,7 @@ body .meckco-heading-2:not(.meck-never) {
   color: var(--meck-heading-color, var(--meck-type-h2-color));
 }
 
-body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) h3:not([class*="meckco-heading-"]),
+body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content, .meck-news-story__body, .meck-embed-code) h3:not([class*="meckco-heading-"]),
 body h3:is(.meck-heading, .mic__heading, .meck-quick-links__heading, .meck-tabs__heading, .rls__heading, .mlx__heading, .mitc__heading, .responsive-youtube-gallery-title, .responsive-photo-gallery-title):not([class*="meckco-heading-"]),
 body .meckco-heading-3:not(.meck-never) {
   font-family: var(--meck-type-h3-family, inherit);
@@ -62,7 +66,7 @@ body .meckco-heading-3:not(.meck-never) {
   color: var(--meck-heading-color, var(--meck-type-h3-color));
 }
 
-body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) h4:not([class*="meckco-heading-"]),
+body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content, .meck-news-story__body, .meck-embed-code) h4:not([class*="meckco-heading-"]),
 body h4:is(.meck-heading, .mic__heading, .meck-quick-links__heading, .meck-tabs__heading, .rls__heading, .mlx__heading, .mitc__heading, .responsive-youtube-gallery-title, .responsive-photo-gallery-title):not([class*="meckco-heading-"]),
 body .meckco-heading-4:not(.meck-never) {
   font-family: var(--meck-type-h4-family, inherit);
@@ -75,7 +79,7 @@ body .meckco-heading-4:not(.meck-never) {
   color: var(--meck-heading-color, var(--meck-type-h4-color));
 }
 
-body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) h5:not([class*="meckco-heading-"]),
+body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content, .meck-news-story__body, .meck-embed-code) h5:not([class*="meckco-heading-"]),
 body h5:is(.meck-heading, .mic__heading, .meck-quick-links__heading, .meck-tabs__heading, .rls__heading, .mlx__heading, .mitc__heading, .responsive-youtube-gallery-title, .responsive-photo-gallery-title):not([class*="meckco-heading-"]),
 body .meckco-heading-5:not(.meck-never) {
   font-family: var(--meck-type-h5-family, inherit);
@@ -88,7 +92,7 @@ body .meckco-heading-5:not(.meck-never) {
   color: var(--meck-heading-color, var(--meck-type-h5-color));
 }
 
-body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) h6:not([class*="meckco-heading-"]),
+body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content, .meck-news-story__body, .meck-embed-code) h6:not([class*="meckco-heading-"]),
 body h6:is(.meck-heading, .mic__heading, .meck-quick-links__heading, .meck-tabs__heading, .rls__heading, .mlx__heading, .mitc__heading, .responsive-youtube-gallery-title, .responsive-photo-gallery-title):not([class*="meckco-heading-"]),
 body .meckco-heading-6:not(.meck-never) {
   font-family: var(--meck-type-h6-family, inherit);
@@ -102,8 +106,8 @@ body .meckco-heading-6:not(.meck-never) {
 }
 
 /* The accent bar on H2s that have none of their own. */
-body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) h2:not([class*="meckco-heading-"])::after,
-body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) .meckco-heading-2::after,
+body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content, .meck-news-story__body, .meck-embed-code) h2:not([class*="meckco-heading-"])::after,
+body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content, .meck-news-story__body, .meck-embed-code) .meckco-heading-2::after,
 body h2:is(.mlx__heading, .mitc__heading):not([class*="meckco-heading-"])::after,
 body :is(.meckco-heading-2, h2:not([class*="meckco-heading-"])).meckco-highlight::after {
   content: "";
@@ -137,8 +141,10 @@ body :is(.meckco-heading-2, h2:not([class*="meckco-heading-"])).meckco-highlight
 .meckco-highlight.text-color-adjusted-cool-gray { --meck-heading-bar: var(--meck-county-2020-dark-grey, #5d594d); }
 .meckco-highlight.meckco-highlight--block { --meck-heading-bar: var(--meck-block-highlight, var(--meck-park-and-rec-light-orange-darker, #bf472d)); }
 
-/* Colored surfaces keep readable headings. */
-.meck-section--has-bg {
+/* Colored surfaces keep readable headings. 1.0.147 (RC-2): not on white or
+   light grey sections (meck_layouts 2.0.42), where headings keep their
+   navy and teal Typography colors. */
+.meck-section--has-bg:not(.meck-section--bg-light-neutral) {
   --meck-heading-color: var(--meck-section-text, currentColor);
 }
 .meck-text--has-bg,
@@ -150,10 +156,35 @@ body :is(.meckco-heading-2, h2:not([class*="meckco-heading-"])).meckco-highlight
   --meck-heading-color: var(--rls-heading);
 }
 @media (forced-colors: active) {
-  body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content) h2::after,
+  body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content, .meck-news-story__body, .meck-embed-code) h2::after,
   body h2:is(.mlx__heading, .mitc__heading)::after,
   body :is(.meckco-heading-2, h2:not([class*="meckco-heading-"])).meckco-highlight::after {
     forced-color-adjust: none;
     background: CanvasText;
   }
 }
+
+/* 1.0.147 (Mike, Dec. 10, 2026, RC-6 to RC-8): one card title style.
+   Card and component titles take the MeckNC Typography "Card title" style
+   (Roboto 700, 20px desktop and 18px phones, County dark blue #213F7D)
+   whatever their tag or heading look, so the same class no longer jumps
+   between 24px and 31.84px, and no title uses Lato or Merriweather or a
+   one-off navy. The color is the card title color even in a dark section:
+   these cards are white. Icon card titles keep their own color (an icon
+   card can be colored). */
+body :is(h2, h3, h4, h5, h6, p, div, span, a):is(.mitc__title, .news-card__title, .meck-event-card__title, .mic__title, .mlf-card__title, .property-map__name, .meck-cc__name, .ccf__name, .cf__name, .tg__card-title):not(.meck-never) {
+  font-family: var(--meck-type-card-title-family, "Roboto", system-ui, sans-serif);
+  font-size: var(--meck-type-card-title-size, 1.25rem);
+  font-weight: var(--meck-type-card-title-weight, 700);
+  line-height: var(--meck-type-card-title-line-height, 1.25);
+}
+body :is(h2, h3, h4, h5, h6, p, div, span, a):is(.mitc__title, .news-card__title, .meck-event-card__title, .mlf-card__title, .property-map__name, .meck-cc__name, .ccf__name, .cf__name, .tg__card-title):not(.meck-never) {
+  color: var(--meck-type-card-title-color, #213F7D);
+}
+/* The call-to-action heading keeps its own size and color (it often sits
+   on a colored band) but uses Roboto 700 like every other title. */
+body .meck-cta__heading:not(.meck-never) {
+  font-family: var(--meck-type-card-title-family, "Roboto", system-ui, sans-serif);
+  font-weight: 700;
+}
+

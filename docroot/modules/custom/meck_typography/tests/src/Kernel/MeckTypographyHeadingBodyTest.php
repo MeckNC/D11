@@ -28,11 +28,12 @@ class MeckTypographyHeadingBodyTest extends KernelTestBase {
    */
   protected const SEEDS = [
     'h1' => ['3rem', '1.208', '2.49rem', '1.2'],
-    'h2' => ['2.5rem', '1.25', '2rem', '1.25'],
-    'h3' => ['2.24rem', '1.228', '1.99rem', '1.256'],
-    'h4' => ['1.99rem', '1.256', '1.74rem', '1.224'],
-    'h5' => ['1.74rem', '1.224', '1.49rem', '1.2'],
-    'h6' => ['1.5rem', '1.167', '1.24rem', '1.315'],
+    // 1.1.5: the one heading scale (update 10014).
+    'h2' => ['2rem', '1.25', '1.75rem', '1.25'],
+    'h3' => ['1.5rem', '1.228', '1.375rem', '1.256'],
+    'h4' => ['1.25rem', '1.256', '1.125rem', '1.224'],
+    'h5' => ['1.125rem', '1.224', '1.0625rem', '1.2'],
+    'h6' => ['1rem', '1.167', '1rem', '1.315'],
     'paragraph' => ['1rem', '1.5', '1rem', '1.5'],
     'lead' => ['1.125rem', '1.556', '1.125rem', '1.5'],
     'small' => ['0.875rem', '1.5', '0.875rem', '1.5'],
@@ -111,8 +112,8 @@ class MeckTypographyHeadingBodyTest extends KernelTestBase {
     $css = $typography->css()['css'];
     foreach ([
       '--meck-size-h1-size: 3rem;',
-      '--meck-size-h5-size: 1.74rem;',
-      '--meck-size-h5-size-mobile: 1.49rem;',
+      '--meck-size-h5-size: 1.125rem;',
+      '--meck-size-h5-size-mobile: 1.0625rem;',
       '--meck-size-paragraph-size: 1rem;',
       '--meck-size-paragraph-line-height: 1.5;',
       '--meck-size-lead-size: 1.125rem;',

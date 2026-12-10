@@ -2464,14 +2464,15 @@ a.meck-pager__link:focus-visible {
 /* 1.0.142 (Mike, Dec. 9, 2026): text in a Text block fills its column
    again; the editor sets the width with the section's columns. The measure
    variable stays for the other uses below.
-   1.0.145 (visual round 2): in a one-column or full-width section the
-   column is the whole page (up to 1376px, about 170 characters a line), so
-   running text there stops at a readable 75 characters again. The Text
-   block itself still fills the column, so headings, tables, embeds and
-   images use the full width; text in two-, three- and four-column sections
-   is not capped; text an editor centered or right-aligned keeps the full
-   width. */
-.meck-main :is(.meck-section--one-column, .meck-section--full-width) .meck-text :is(p, ul, ol, dl, blockquote):not([class*="text-align"], [style*="text-align"], :is(table, figure, li, blockquote) *) {
+   1.0.145 put a 75ch cap on Text-block prose in one-column sections; 1.0.147
+   removes it: Meck Text 1.2.1's "Reading width (75ch, default)" setting does
+   that per block, and a block set to 100% fills the column. */
+
+/* 1.0.147 (Mike, Dec. 10, 2026): text outside Text blocks that ran past
+   1,300px a line (news listing summaries, news story text, facility and
+   service card summaries, map and video text) stops at 75 characters. */
+.meck-main :is(.news-card__summary, .msc-card__summary, .msc-card__detail-text, .meck-services-cards__group-description, .rgm__info, .ryt__description, .ryg__description, .ryg-player__description),
+.meck-main .meck-news-story__body > :is(p, ul, ol, blockquote) {
   max-width: 75ch;
 }
 
@@ -2640,3 +2641,12 @@ a.meck-pager__link:focus-visible {
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 576 512'%3E%3Cpath d='M575.8 255.5c0 18-15 32.1-32 32.1h-32l.7 160.2c0 2.7-.2 5.4-.5 8.1V472c0 22.1-17.9 40-40 40H456c-1.1 0-2.2 0-3.3-.1-1.4.1-2.8.1-4.2.1H392c-22.1 0-40-17.9-40-40V360c0-17.7-14.3-32-32-32h-64c-17.7 0-32 14.3-32 32v112c0 22.1-17.9 40-40 40h-55.9c-1.5 0-3-.1-4.5-.2-1.2.1-2.4.2-3.6.2H104c-22.1 0-40-17.9-40-40V360c0-.9 0-1.9.1-2.8v-69.6H32c-18 0-32-14-32-32.1 0-9 3-17 10-24L266.4 8c7-7 15-8 22-8s15 2 21 7l255.4 224.5c8 7 12 15 11 24z'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 576 512'%3E%3Cpath d='M575.8 255.5c0 18-15 32.1-32 32.1h-32l.7 160.2c0 2.7-.2 5.4-.5 8.1V472c0 22.1-17.9 40-40 40H456c-1.1 0-2.2 0-3.3-.1-1.4.1-2.8.1-4.2.1H392c-22.1 0-40-17.9-40-40V360c0-17.7-14.3-32-32-32h-64c-17.7 0-32 14.3-32 32v112c0 22.1-17.9 40-40 40h-55.9c-1.5 0-3-.1-4.5-.2-1.2.1-2.4.2-3.6.2H104c-22.1 0-40-17.9-40-40V360c0-.9 0-1.9.1-2.8v-69.6H32c-18 0-32-14-32-32.1 0-9 3-17 10-24L266.4 8c7-7 15-8 22-8s15 2 21 7l255.4 224.5c8 7 12 15 11 24z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
+
+/* 1.0.147 (Mike, Dec. 10, 2026, A-8): text pasted from Word Online
+   (SCXW... classes, often with an inline 12px or 9pt size) is never smaller
+   than 16px. !important because the size is inline. */
+.meck-main :is(p, span, li)[class*="SCXW"],
+.meck-main [class*="SCXW"] :is(span, p, li)[style*="font-size"] {
+  font-size: max(1rem, 1em) !important;
+}
+

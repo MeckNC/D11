@@ -279,3 +279,38 @@
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--meck-county-2027-white, #fff);
 }
+
+/* 1.2.1 (Mike, Dec. 10, 2026, C-3): balanced rows on desktop for a set
+   column count. A short last row is centered instead of leaving one tile
+   alone at the left, and 4 tiles in a 3-per-row block make 2 rows of 2.
+   Phones and the automatic layout are unchanged. */
+@media (min-width: 64em) {
+  .meck-quick-links:is(.meck-quick-links--cols-2, .meck-quick-links--cols-3, .meck-quick-links--cols-4) .meck-quick-links__grid {
+    --mql-gap: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .meck-quick-links--cols-2 .meck-quick-links__grid { --mql-n: 2; }
+  .meck-quick-links--cols-3 .meck-quick-links__grid { --mql-n: 3; }
+  .meck-quick-links--cols-4 .meck-quick-links__grid { --mql-n: 4; }
+  .meck-quick-links--cols-3 .meck-quick-links__grid:has(> .meck-quick-links__item:nth-child(4):last-child),
+  .meck-quick-links--cols-4 .meck-quick-links__grid:has(> .meck-quick-links__item:nth-child(4):last-child) { --mql-n: 2; }
+  .meck-quick-links--cols-4 .meck-quick-links__grid:is(:has(> .meck-quick-links__item:nth-child(5):last-child), :has(> .meck-quick-links__item:nth-child(6):last-child)) { --mql-n: 3; }
+  .meck-quick-links:is(.meck-quick-links--cols-2, .meck-quick-links--cols-3, .meck-quick-links--cols-4) .meck-quick-links__grid > .meck-quick-links__item {
+    flex: 0 0 calc((100% - (var(--mql-n) - 1) * var(--mql-gap)) / var(--mql-n));
+    min-width: 0;
+  }
+}
+
+/* A narrow block (a sidebar) still gets fewer tiles per row, as in the grid
+   above. The doubled class outranks the count rules. */
+@container mql (max-width: 39.99rem) {
+  .meck-quick-links--cols-4.meck-quick-links--cols-4 .meck-quick-links__grid { --mql-n: 3; }
+}
+@container mql (max-width: 29.99rem) {
+  .meck-quick-links:is(.meck-quick-links--cols-3, .meck-quick-links--cols-4):is(.meck-quick-links--cols-3, .meck-quick-links--cols-4) .meck-quick-links__grid.meck-quick-links__grid { --mql-n: 2; }
+}
+@container mql (max-width: 23.99rem) {
+  .meck-quick-links:is(.meck-quick-links--cols-2, .meck-quick-links--cols-3, .meck-quick-links--cols-4):is(.meck-quick-links--cols-2, .meck-quick-links--cols-3, .meck-quick-links--cols-4) .meck-quick-links__grid.meck-quick-links__grid { --mql-n: 1; }
+}

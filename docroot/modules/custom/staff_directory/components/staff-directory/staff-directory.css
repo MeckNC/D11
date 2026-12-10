@@ -23,8 +23,8 @@
 .sdir.bg-meckco-color-white { background-color: #fff; }
 .sdir__wrap { padding: 2rem 1.5rem 2.5rem; margin-inline: auto; } /* 1.7.0: fills its section column like the blocks around it (was max-width 72rem). */
 .sdir--bg-none .sdir__wrap { padding-inline: 0; }
-.sdir a:not(.usa-button) { color: var(--sdir-link); text-decoration: underline; text-underline-offset: 2px; }
-.sdir a:not(.usa-button):hover { text-decoration-thickness: 2px; }
+.sdir a:not(.usa-button, .meck-button) { color: var(--sdir-link); text-decoration: underline; text-underline-offset: 2px; }
+.sdir a:not(.usa-button, .meck-button):hover { text-decoration-thickness: 2px; }
 .sdir a:focus-visible, .sdir button:focus-visible, .sdir input:focus-visible, .sdir select:focus-visible, .sdir summary:focus-visible { outline: 3px solid var(--sdir-link); outline-offset: 2px; }
 .sdir-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; max-width: 100%; }
 .sdir__head { margin: 0 0 .5rem; }
@@ -64,7 +64,7 @@
 .sdir__tools[hidden] { display: none; }
 .sdir__field { position: relative; display: flex; flex-direction: column; min-width: 0; }
 .sdir .sdir__label { font-weight: 700; margin: 0 0 .25rem; color: var(--sdir-ink); }
-.sdir .sdir__hint { margin: 0 0 .375rem; font-size: .92rem; color: var(--sdir-muted); }
+.sdir .sdir__hint { margin: 0 0 .375rem; font-size: 1rem; color: var(--sdir-muted); } /* 1.7.1 (A-8): 16px floor (was .92rem). */
 .sdir__combo { position: relative; display: flex; gap: .5rem; align-items: stretch; }
 .sdir .sdir__input, .sdir .sdir__select { min-height: 44px; width: 100%; max-width: none; margin: 0; padding: .5rem .75rem; font: inherit; color: var(--sdir-ink); background-color: #fff; border: 2px solid #565c65; border-radius: 4px; box-sizing: border-box; }
 .sdir .sdir__input { flex: 1 1 auto; min-width: 0; }
@@ -178,6 +178,12 @@ html.sdir-lb-lock { overflow: hidden; }
 .sdir .sdir__save-wrap { margin: .75rem 0 0; }
 .sdir .meck-button.sdir__save { position: relative; display: inline-flex; white-space: nowrap; min-width: 0; max-width: 100%; align-items: center; gap: .5rem; box-sizing: border-box; min-height: 44px; margin: 0; font-size: 1rem; }
 .sdir .meck-button.sdir__save .fa-solid { font-size: 1rem; }
+/* 1.7.1 (A-2): white text and no underline on the solid blue button (the
+   link rule gave it dark blue text, 1.52:1). */
+.sdir a.meck-button.sdir__save,
+.sdir a.meck-button.sdir__save:visited,
+.sdir a.meck-button.sdir__save:hover,
+.sdir a.meck-button.sdir__save:focus { color: #ffffff; text-decoration: none; }
 /* 1.4.4: the button text takes the button's white. The meck theme colors
    every span on a white, faded purple or overlay gray section #333333
    (2.75:1 on the red Secondary button). */

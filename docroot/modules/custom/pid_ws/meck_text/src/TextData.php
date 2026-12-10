@@ -27,8 +27,13 @@ final class TextData {
 
   /**
    * How much of its column the block fills (1.2.0, Mike, Dec. 9, 2026).
+   *
+   * 1.2.1 (Mike, Dec. 10, 2026): "reading" caps the block at a readable
+   * line length (75 characters) and is the default, also for blocks saved
+   * before 1.2.0 with no width. In a narrower column it fills the column.
    */
   public const WIDTHS = [
+    'reading' => 'Reading width (75ch, default)',
     '100' => '100% (fill the column)',
     '75' => '75%',
     '67' => '67%',
@@ -55,10 +60,15 @@ final class TextData {
       'bg_color' => '',
       'text_color' => '',
       'use_palette_colors' => FALSE,
-      'width' => '100',
+      'width' => self::DEFAULT_WIDTH,
       'align' => 'left',
     ];
   }
+
+  /**
+   * The width a block has when none (or an unknown one) is saved (1.2.1).
+   */
+  public const DEFAULT_WIDTH = 'reading';
 
   /**
    * Cleans saved or submitted settings.
@@ -77,7 +87,7 @@ final class TextData {
       'bg_color' => self::ref($d['bg_color'] ?? ''),
       'text_color' => self::ref($d['text_color'] ?? ''),
       'use_palette_colors' => (bool) ($d['use_palette_colors'] ?? FALSE),
-      'width' => isset(self::WIDTHS[(string) ($d['width'] ?? '')]) ? (string) $d['width'] : '100',
+      'width' => isset(self::WIDTHS[(string) ($d['width'] ?? '')]) ? (string) $d['width'] : self::DEFAULT_WIDTH,
       'align' => isset(self::ALIGNS[(string) ($d['align'] ?? '')]) ? (string) $d['align'] : 'left',
     ];
   }

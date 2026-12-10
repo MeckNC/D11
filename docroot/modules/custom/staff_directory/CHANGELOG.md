@@ -2,6 +2,12 @@
 
 
 
+## 1.7.1 – Dec. 10, 2026
+
+- Save contact: white text, no underline (A-2). The directory's link rule still applied to the
+  Meck button, giving it dark blue text on solid blue (1.52:1); the rule now skips `.meck-button`.
+- Hints under the search fields are 16px (A-8; were 14.7px).
+
 ## 1.7.0 – Dec. 9, 2026
 
 Visual round 2 (BOCC home page):

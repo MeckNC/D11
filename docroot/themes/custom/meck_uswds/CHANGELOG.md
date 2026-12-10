@@ -4,6 +4,27 @@
 
 
 
+## 1.0.147 – Dec. 10, 2026
+
+UX/UI round 3 (Mike, Dec. 10):
+
+- Line length: the 75-character cap on Text-block prose from 1.0.145 is gone; Meck Text 1.2.1's
+  "Reading width (75ch, default)" does it per block, and a block set to 100% fills its column.
+  Text outside Text blocks that ran past 1,300px a line (news listing and news story text,
+  facility and service card summaries, map and video text) stops at 75 characters (C-1, A-9).
+- Headings in County News story bodies and Embed code blocks get the Typography heading styles
+  (RC-3; they were browser defaults).
+- One card title style (RC-5 to RC-8): Image and text card, news, event, listing, property map,
+  commissioner and other card titles use the Typography "Card title" style (Roboto 700, 20px
+  desktop, 18px phones, County dark blue #213F7D) whatever their tag or heading look; the
+  call-to-action heading uses Roboto 700. No title uses Lato, Merriweather or a one-off navy.
+- Headings on white or light grey sections keep their navy and teal colors (RC-2, with
+  meck_layouts 2.0.42).
+- Legacy question-and-answer blocks in migrated text (RC-1): the title is the H4 size of the
+  heading scale (20px) whatever its stored tag, with no H2 accent bar; a question whose answer is
+  empty stays a plain heading instead of a toggle that opens nothing.
+- Word Online paste (SCXW classes with an inline 12px size) is never smaller than 16px (A-8).
+
 ## 1.0.146 – Dec. 10, 2026
 
 - Department home hero breadcrumb lines up with the hero text (for example the Public Health

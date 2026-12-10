@@ -3,7 +3,7 @@ type: module
 description: 'Department, Service type, Program type, Age group, News category, Events category and Facility category are created on County and follow on every site (same IDs), replacing Content Hub. Other sites read County''s feed on cron; their copies of these lists are read-only.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.2.1'
+version: '1.3.0'
 dependencies:
   - drupal:taxonomy
   - meck_fontawesome:meck_fontawesome

@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.0.42 – Dec. 10, 2026
+
+UX/UI round 3 (Mike, Dec. 10):
+
+- Light sections keep brand heading colors (RC-2): a section with a white or light grey
+  background (`meck-section--bg-light-neutral`, new `SectionSettings::lightNeutral()`) no longer
+  turns its headings the section text color (#333333); headings keep their navy and teal
+  Typography colors. Dark and colored backgrounds work as before.
+- Section spacing (C-4): a section with no background has no inner space and 24 to 48px above
+  and below on desktop (16 to 32px on phones), so two plain sections are 48 to 96px apart (32 to
+  64px on phones) instead of up to 332px or under 24px. "None" still means none. The first
+  heading in a section has no top margin.
+- A two-column section whose second column has no blocks is one column (C-7).
+
 ## 2.0.41 – Dec. 9, 2026
 
 - Two-column section widths (Mike, Dec. 9): the section's Column widths are three radios, 50-50

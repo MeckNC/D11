@@ -258,6 +258,25 @@ final class SectionSettings {
   }
 
   /**
+   * Whether a background is a light neutral: white or light grey (2.0.42).
+   *
+   * Light (dark text reads best on it) and nearly without color (the
+   * channels differ by at most 8), such as #f5f5f6. Brand heading colors
+   * (navy, teal) keep their contrast on these.
+   */
+  public static function lightNeutral(string $hex): bool {
+    $hex = ltrim(trim($hex), '#');
+    if (strlen($hex) === 3) {
+      $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+    }
+    if (!preg_match('/^[0-9a-f]{6}$/i', $hex)) {
+      return FALSE;
+    }
+    $rgb = array_map('hexdec', str_split($hex, 2));
+    return max($rgb) - min($rgb) <= 8 && min($rgb) >= 0xE0;
+  }
+
+  /**
    * White or County black, whichever reaches 4.5:1 (the higher), else NULL.
    */
   public static function textOn(string $hex): ?string {
