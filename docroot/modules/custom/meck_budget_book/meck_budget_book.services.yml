@@ -33,3 +33,9 @@ services:
     arguments: [true]
     tags:
       - { name: path_processor_inbound, priority: -1000 }
+  # 1.20.0: public budget pages 301 to the site the book moved to (moved_to).
+  meck_budget_book.moved_redirect:
+    class: Drupal\meck_budget_book\EventSubscriber\MovedRedirectSubscriber
+    arguments: ['@config.factory']
+    tags:
+      - { name: event_subscriber }
