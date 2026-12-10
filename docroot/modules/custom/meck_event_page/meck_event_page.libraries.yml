@@ -1,5 +1,5 @@
 event_page:
-  version: 1.2.2
+  version: 1.2.3
   css:
     component:
       css/event-page.css: {}

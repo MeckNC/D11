@@ -21,7 +21,10 @@
   overflow-wrap: break-word;
 }
 
-.meck-text--typography:not(.meck-section--has-bg .meck-text) {
+/* 1.2.2 (Mike, Dec. 10, 2026): a white or light grey section
+   (meck_layouts 2.0.42 meck-section--bg-light-neutral) counts as no
+   background here, so Typography colors (navy, teal headings) apply. */
+.meck-text--typography:not(.meck-section--has-bg:not(.meck-section--bg-light-neutral, .meck-section--bg-white) .meck-text) {
   --meck-text-use-paragraph: var(--meck-text-type-paragraph);
   --meck-text-use-h2: var(--meck-text-type-h2);
   --meck-text-use-h3: var(--meck-text-type-h3);
@@ -40,10 +43,12 @@
   --meck-text-use-table-header: var(--meck-text-type-table-header);
 }
 
-/* One checked text color for everything: block colors or a section color. */
+/* One checked text color for everything: block colors or a section color.
+   1.2.2: not for a white or light grey section, where headings keep their
+   Typography colors. */
 .meck-text--has-bg,
 .meck-text--has-color,
-.meck-section--has-bg .meck-text {
+.meck-section--has-bg:not(.meck-section--bg-light-neutral, .meck-section--bg-white) .meck-text {
   --meck-text-c-text: var(--meck-text-color, var(--meck-section-text, currentColor));
   --meck-text-c-heading: var(--meck-text-c-text);
   --meck-text-c-link: var(--meck-text-c-text);
@@ -57,7 +62,7 @@
   --meck-text-c-stripe: transparent;
 }
 /* Text-only picks are checked on white. A colored section supplies its own pair. */
-.meck-section--has-bg .meck-text--has-color:not(.meck-text--has-bg) {
+.meck-section--has-bg:not(.meck-section--bg-light-neutral, .meck-section--bg-white) .meck-text--has-color:not(.meck-text--has-bg) {
   --meck-text-c-text: var(--meck-section-text, currentColor);
 }
 .meck-text--has-bg {

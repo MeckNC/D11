@@ -1,6 +1,11 @@
 # Changelog
 
 
+## 1.2.3 – Dec. 10, 2026
+
+- The event page's centered reading column (52rem, margin auto) keys on meck_layouts 2.0.43's
+  `meck-section--empty-column-two` instead of an invalid nested `:has()`.
+
 ## 1.2.2 – Dec. 10, 2026
 
 UX/UI round 3 (Mike, Dec. 10):

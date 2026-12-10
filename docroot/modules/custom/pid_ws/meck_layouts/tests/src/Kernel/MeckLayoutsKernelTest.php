@@ -95,6 +95,11 @@ class MeckLayoutsKernelTest extends KernelTestBase {
     $this->assertStringContainsString('meck-section__inner', $html);
     $this->assertStringNotContainsString('<section', $html, 'Sections are not landmarks.');
     $this->assertStringNotContainsString('<script', $html);
+    $this->assertStringNotContainsString('meck-section--empty-column-two', $html);
+
+    // 2.0.43: a second column that renders nothing marks the section.
+    $html = (string) \Drupal::service('renderer')->renderInIsolation($two->build(['column_one' => ['#markup' => 'A'], 'column_two' => []]));
+    $this->assertStringContainsString('meck-section--empty-column-two', $html);
 
     // A background that is not in the palette is dropped, not printed.
     $bad = $m->createInstance('meck_one_column', ['bg_color' => 'nope/none']);

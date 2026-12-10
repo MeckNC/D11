@@ -382,8 +382,9 @@
 }
 
 /* 1.2.2 (Mike, Dec. 10, 2026, C-7): an event page whose side column is
-   empty is one centered reading column. */
-.meck-section--two-column .meck-section__columns:has(.meck-event-info):has(> .meck-section__region--column-two:not(:has(*))) {
+   empty is one centered reading column. 1.2.3: keyed on meck_layouts
+   2.0.43's meck-section--empty-column-two (no nested :has()). */
+.meck-section--two-column.meck-section--empty-column-two .meck-section__columns:has(.meck-event-info) {
   max-width: 52rem;
   margin-inline: auto;
 }

@@ -4,6 +4,12 @@
 
 
 
+## 1.0.148 – Dec. 10, 2026
+
+- Headings in a Meck Text block on a white or light grey section keep their Typography colors:
+  the block's heading color is no longer forced to the section text color there (with
+  meck_text 1.2.2).
+
 ## 1.0.147 – Dec. 10, 2026
 
 UX/UI round 3 (Mike, Dec. 10):
