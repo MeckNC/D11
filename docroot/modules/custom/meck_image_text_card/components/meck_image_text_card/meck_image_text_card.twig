@@ -13,8 +13,10 @@
  * - columns: cards per row on wide screens ('2' to '6').
  * - color: the card color, a var(--meck-…) value from the Meck palette.
  * - cards: each with tag, image (src, srcset, width, height, alt), title,
- *   text, link (text, url, attributes, suffix: the whole card is clickable)
- *   or button (a meck_button render array).
+ *   text, then either link and link2 ("Learn More >" text links: text, url,
+ *   attributes, suffix) or button and button2 (meck_button render arrays:
+ *   button 1 Solid, button 2 White in the same tone). clickable: the card's
+ *   one text link covers the whole card.
  * - more: the optional "See More" link (text, url, attributes, suffix).
  * - phone: 'stack' (one card per row) or 'carousel' (swipe-through on
  *   phones, with Previous, Next and "1 of N" added by carousel.js).
@@ -50,6 +52,9 @@
           {% endif %}
           {% if card.link %}
             <a class="mitc__more" href="{{ card.link.url }}"{% for name, value in card.link.attributes %} {{ name }}="{{ value }}"{% endfor %}>{{ card.link.text }}<span class="visually-hidden">: {{ card.title }}{{ card.link.suffix ? ' ' ~ card.link.suffix }}</span><span class="mitc__arrow" aria-hidden="true"> &gt;</span></a>
+          {% endif %}
+          {% if card.link2 %}
+            <a class="mitc__more" href="{{ card.link2.url }}"{% for name, value in card.link2.attributes %} {{ name }}="{{ value }}"{% endfor %}>{{ card.link2.text }}<span class="visually-hidden">: {{ card.title }}{{ card.link2.suffix ? ' ' ~ card.link2.suffix }}</span><span class="mitc__arrow" aria-hidden="true"> &gt;</span></a>
           {% endif %}
           {% if card.button or card.button2 %}
             <div class="mitc__action">{{ card.button }}{{ card.button2 }}</div>

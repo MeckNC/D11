@@ -39,6 +39,9 @@ block.settings.meck_image_text_card:
         phone:
           type: string
           label: 'Phone layout (stack or carousel)'
+        buttons:
+          type: string
+          label: 'Button style for every card: link, or a Meck Button tone (button 1 solid, button 2 outline)'
         cards:
           type: sequence
           label: 'Cards'
@@ -64,15 +67,9 @@ block.settings.meck_image_text_card:
               action_text:
                 type: label
                 label: 'Link or button text'
-              action_style:
-                type: string
-                label: 'Link style (link, or solid/white:tone)'
               link2:
                 type: string
                 label: 'Button 2 link'
               action_text2:
                 type: label
                 label: 'Button 2 text'
-              action_style2:
-                type: string
-                label: 'Button 2 style (solid/white:tone)'

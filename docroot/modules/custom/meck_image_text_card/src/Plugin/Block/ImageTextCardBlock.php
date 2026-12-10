@@ -16,7 +16,6 @@ use Drupal\Core\Render\ElementInfoManagerInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Drupal\meck_buttons\ButtonStyles;
-use Drupal\meck_buttons\Plugin\Block\MeckButtonBlock;
 use Drupal\meck_colors\Palette;
 use Drupal\meck_component_base\Element\MediaPicker;
 use Drupal\meck_component_base\Heading;
@@ -29,8 +28,10 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 /**
  * Meck Image Text Card: tag, DAM image, title, text and an action.
  *
- * The action is a "Learn More >" link that makes the whole card clickable,
- * or an approved Meck Button. 2-6 columns, one Meck palette color.
+ * Every card's actions share one style (1.7.0): "Learn More >" links (a
+ * card with one link is clickable as a whole) or a Meck Button tone, with
+ * button 1 Solid and button 2 the White (outline) button of the same tone.
+ * 2-6 columns, one Meck palette color.
  */
 #[Block(
   id: 'meck_image_text_card',
@@ -166,6 +167,22 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       '#default_value' => $d['phone'],
     ];
 
+    // 1.7.0: one button style for every card.
+    $form['buttons'] = [
+      '#type' => 'details',
+      '#title' => $this->t('Card buttons'),
+      '#open' => TRUE,
+      '#weight' => 40,
+    ];
+    $form['buttons']['button_style'] = [
+      '#type' => 'radios',
+      '#title' => $this->t('Button style for every card'),
+      '#options' => static::buttonChoices(),
+      '#default_value' => $d['buttons'],
+      '#description' => $this->t('Every card uses the same style. With a button color, button 1 is the solid button and button 2 is the outline button in the same color. "Learn More >" links make a card with one link clickable as a whole. Button colors are set on Appearance > Meck Buttons.'),
+      '#attributes' => ['class' => ['meck-button-choices', 'mitc-action-choices']],
+    ];
+
     // Card rows: the saved cards (at least one), plus rows added with "Add
     // card", minus rows taken off with "Remove". Rows keep their index so
     // typed values stay with their card when the list changes.
@@ -270,7 +287,7 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
     $el['buttons_note'] = [
       '#type' => 'html_tag',
       '#tag' => 'p',
-      '#value' => $this->t('A card can have no button, one or two. Leave a link empty for no button.'),
+      '#value' => $this->t('A card can have no button, one or two. Leave a link empty for no button. The button style is set for every card under Card buttons.'),
       '#attributes' => ['class' => ['mitc-note']],
     ];
     $el['link'] = LinkField::element([
@@ -283,14 +300,6 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       '#default_value' => $card['action_text'],
       '#maxlength' => 80,
       '#description' => $this->t('Default: Learn More.'),
-    ];
-    $el['action_style'] = [
-      '#type' => 'radios',
-      '#title' => $this->t('Button 1 style'),
-      '#options' => static::actionChoices(),
-      '#default_value' => $card['action_style'],
-      '#description' => $this->t('"Learn More >" makes the whole card clickable (when there is no button 2). Or pick an approved Meck Button; their colors are set on Appearance > Meck Buttons.'),
-      '#attributes' => ['class' => ['meck-button-choices', 'mitc-action-choices']],
     ];
     $el['button2'] = [
       '#type' => 'details',
@@ -306,13 +315,6 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       '#title' => $this->t('Button 2 text'),
       '#default_value' => $card['action_text2'],
       '#maxlength' => 80,
-    ];
-    $el['button2']['action_style2'] = [
-      '#type' => 'radios',
-      '#title' => $this->t('Button 2 style'),
-      '#options' => MeckButtonBlock::choices(),
-      '#default_value' => $card['action_style2'],
-      '#attributes' => ['class' => ['meck-button-choices', 'mitc-action-choices']],
     ];
     return $el;
   }
@@ -360,11 +362,23 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
   }
 
   /**
-   * The action choices: the text link, then the approved Meck Buttons.
+   * The button choices: the text link, then each Meck Button tone as a pair.
+   *
+   * A tone shows its Solid button (button 1) beside its White button, the
+   * outline of the same tone (button 2).
    */
-  public static function actionChoices(): array {
-    $label = (string) new TranslatableMarkup('Learn More link (whole card clickable)');
-    return [ImageTextCardData::LINK_STYLE => '<span class="mitc-choice-link" aria-hidden="true">Learn More &gt;</span><span class="visually-hidden">' . Html::escape($label) . '</span>'] + MeckButtonBlock::choices();
+  public static function buttonChoices(): array {
+    $label = (string) new TranslatableMarkup('Learn More links (a card with one link is clickable as a whole)');
+    $choices = [ImageTextCardData::LINK_STYLE => '<span class="mitc-choice-link" aria-hidden="true">Learn More &gt;</span><span class="visually-hidden">' . Html::escape($label) . '</span>'];
+    foreach (ButtonStyles::TONES as $tone => $tone_label) {
+      $name = (string) new TranslatableMarkup('@tone: solid button 1, outline button 2', ['@tone' => $tone_label]);
+      $tone_label = Html::escape((string) $tone_label);
+      $choices[$tone] = '<span class="mitc-choice-pair" aria-hidden="true">'
+        . '<span class="meck-button meck-button--solid meck-button--' . $tone . ' meck-button-choice">' . $tone_label . '</span>'
+        . '<span class="meck-button meck-button--white meck-button--' . $tone . ' meck-button-choice">' . $tone_label . '</span>'
+        . '</span><span class="visually-hidden">' . Html::escape($name) . '</span>';
+    }
+    return $choices;
   }
 
   /**
@@ -436,6 +450,7 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       'more_link' => $v['more']['more_link'] ?? '',
       'default_image' => StaffDirectoryData::mediaUuid($v['section']['default_image'] ?? ''),
       'phone' => $v['section']['phone'] ?? 'stack',
+      'buttons' => $v['buttons']['button_style'] ?? ImageTextCardData::LINK_STYLE,
     ]);
   }
 
@@ -497,7 +512,7 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
     }
     $cards = [];
     foreach ($d['cards'] as $card) {
-      $built = $this->buildCard($card, $cache);
+      $built = $this->buildCard($card, $d['buttons'], $cache);
       $built['image'] ??= $fallback;
       $cards[] = $built;
     }
@@ -546,8 +561,11 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
 
   /**
    * Template variables for one card.
+   *
+   * $buttons is the block's style: 'link' (both actions are "Learn More >"
+   * text links) or a tone (button 1 Solid, button 2 White in that tone).
    */
-  protected function buildCard(array $card, CacheableMetadata $cache): array {
+  protected function buildCard(array $card, string $buttons, CacheableMetadata $cache): array {
     $image = $card['media_uuid'] !== '' ? StaffDirectoryMedia::image($card['media_uuid'], $cache, self::IMAGE_STYLE) : NULL;
     $out = [
       'tag' => $card['tag'],
@@ -555,31 +573,35 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       'title' => $card['title'],
       'text' => $card['text'],
       'link' => NULL,
+      'link2' => NULL,
       'button' => NULL,
       'button2' => NULL,
-      // The whole card is one link only with a "Learn More >" link alone.
+      // The whole card is one link only with a single "Learn More >" link.
       'clickable' => FALSE,
     ];
-    $safe2 = $card['link2'] !== '' && $card['action_text2'] !== '' ? LinkField::safe($card['link2']) : NULL;
-    if ($safe2 !== NULL) {
-      $out['button2'] = $this->button($safe2, $card['action_text2'], $card['action_style2'], $card['title']);
-    }
-    $safe = $card['link'] !== '' ? LinkField::safe($card['link']) : NULL;
-    if ($safe === NULL) {
-      return $out;
-    }
-    $extra = LinkField::attributes($safe);
-    if ($card['action_style'] === ImageTextCardData::LINK_STYLE) {
-      $out['link'] = [
-        'text' => $card['action_text'],
+    $actions = [
+      1 => [$card['link'] !== '' ? LinkField::safe($card['link']) : NULL, $card['action_text']],
+      2 => [$card['link2'] !== '' && $card['action_text2'] !== '' ? LinkField::safe($card['link2']) : NULL, $card['action_text2']],
+    ];
+    foreach ($actions as $n => [$safe, $text]) {
+      if ($safe === NULL) {
+        continue;
+      }
+      $key = $n === 1 ? '' : '2';
+      $style = ImageTextCardData::buttonStyle($buttons, $n);
+      if ($style !== NULL) {
+        $out["button$key"] = $this->button($safe, $text, $style, $card['title']);
+        continue;
+      }
+      $extra = LinkField::attributes($safe);
+      $out["link$key"] = [
+        'text' => $text,
         'url' => static::url($safe)->toString(),
         'attributes' => $extra['attributes'],
         'suffix' => $extra['suffix'],
       ];
-      $out['clickable'] = $out['button2'] === NULL;
-      return $out;
     }
-    $out['button'] = $this->button($safe, $card['action_text'], $card['action_style'], $card['title']);
+    $out['clickable'] = ($out['link'] === NULL) !== ($out['link2'] === NULL);
     return $out;
   }
 

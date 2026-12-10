@@ -87,11 +87,31 @@ final class ImageTextCardTest extends KernelTestBase {
     $this->assertStringContainsString('<p class="mitc__tag">New Service</p>', $html);
     $this->assertStringContainsString('mitc__card mitc__card--clickable', $html);
     $this->assertMatchesRegularExpression('~<a class="mitc__more" href="/business">Learn More<span class="visually-hidden">: Business Attraction</span>~', $html);
-    $this->assertStringContainsString('meck-button--teal', $html);
-    $this->assertStringContainsString('aria-label="Apply: Permits (opens in a new tab)"', $html);
+    // One style for every card (1.7.0): the first card's link decides.
+    $this->assertStringContainsString('>Apply<span class="visually-hidden">: Permits', $html);
     $this->assertStringContainsString('<h3 class="mitc__title">Read only</h3>', $html);
     $this->assertStringContainsString('href="/services"', $html);
     $this->assertStringContainsString('--mitc-color: var(--meck-', $html);
+  }
+
+  /**
+   * Every card's buttons match: button 1 solid, button 2 outline (1.7.0).
+   */
+  public function testButtonsMatch(): void {
+    $cards = [
+      ['title' => 'Permits', 'link' => '/permits', 'action_text' => 'Apply', 'link2' => '/fees', 'action_text2' => 'Fees'],
+      ['title' => 'Parks', 'link' => '/parks', 'action_text' => 'Visit'],
+    ];
+    $html = $this->renderCards(['buttons' => 'teal', 'cards' => $cards]);
+    $this->assertSame(2, substr_count($html, 'meck-button--solid meck-button--teal'));
+    $this->assertSame(1, substr_count($html, 'meck-button--white meck-button--teal'));
+    $this->assertStringNotContainsString('mitc__card--clickable', $html);
+
+    // Links: a card with two links is not clickable as a whole; with one, it is.
+    $html = $this->renderCards(['buttons' => 'link', 'cards' => $cards]);
+    $this->assertStringNotContainsString('meck-button', preg_replace('~<link[^>]*>~', '', $html));
+    $this->assertSame(3, substr_count($html, 'class="mitc__more"'));
+    $this->assertSame(1, substr_count($html, 'mitc__card--clickable'));
   }
 
   /**
@@ -135,7 +155,7 @@ final class ImageTextCardTest extends KernelTestBase {
     $this->assertSame(ImageTextCardData::DEFAULT_COLOR, $d['color']);
     $this->assertCount(1, $d['cards']);
     $this->assertSame('Spaced title', $d['cards'][0]['title']);
-    $this->assertSame('link', $d['cards'][0]['action_style']);
+    $this->assertSame('link', $d['buttons']);
     $this->assertSame('Learn More', $d['cards'][0]['action_text']);
   }
 

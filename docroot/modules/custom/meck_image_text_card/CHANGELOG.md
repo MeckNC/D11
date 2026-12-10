@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.7.0 – Dec. 10, 2026
+
+- One button style for every card, chosen once under Card buttons (cards no longer pick their own):
+  "Learn More >" links, or a Meck Button color. With a color, button 1 is the solid button and
+  button 2 the outline button of the same color. Each color shows as its solid and outline pair.
+- Buttons fill the card's width, button 2 under button 1. "Learn More >" links keep their own width.
+- With "Learn More >" links, button 2 is a second "Learn More >" link; a card with one link is
+  still clickable as a whole.
+- Saved blocks keep their look as far as one style allows: the first card with a link decides
+  ("Learn More >" stays links; a button keeps its color).
+- Needs Meck Buttons 1.5.2 for the focus ring around the chosen style.
+
 ## 1.6.1 – Dec. 10, 2026
 
 UX/UI round 3 (Mike, Dec. 10):
