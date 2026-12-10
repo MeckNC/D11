@@ -30,17 +30,32 @@ final class ButtonsTest extends UnitTestCase {
   }
 
   /**
-   * Button 2 always uses a Meck Button style.
+   * One tone for every card: button 1 solid, button 2 its outline (1.7.0).
    */
-  public function testSecondButtonStyleIsMeckButton(): void {
-    $this->assertSame('solid:orange', ImageTextCardData::buttonStyle('solid:orange'));
-    $this->assertSame('white:teal', ImageTextCardData::buttonStyle('white:teal'));
-    $this->assertSame(ImageTextCardData::BUTTON2_STYLE, ImageTextCardData::buttonStyle('link'));
-    $this->assertSame(ImageTextCardData::BUTTON2_STYLE, ImageTextCardData::buttonStyle('solid:pink'));
-    $card = ImageTextCardData::cleanCard(['title' => 'T']);
-    $this->assertSame('', $card['link2']);
-    $this->assertSame('', $card['action_text2']);
-    $this->assertSame(ImageTextCardData::BUTTON2_STYLE, $card['action_style2']);
+  public function testButtonsMatch(): void {
+    $this->assertSame('solid:orange', ImageTextCardData::buttonStyle('orange', 1));
+    $this->assertSame('white:orange', ImageTextCardData::buttonStyle('orange', 2));
+    $this->assertNull(ImageTextCardData::buttonStyle('link', 1));
+    $this->assertNull(ImageTextCardData::buttonStyle('link', 2));
+    $this->assertSame('teal', ImageTextCardData::buttons('teal'));
+    $this->assertSame('link', ImageTextCardData::buttons('pink'));
+    $this->assertSame('link', ImageTextCardData::buttons('solid:teal'));
+    // Cards keep no style of their own.
+    $this->assertArrayNotHasKey('action_style', ImageTextCardData::cleanCard(['title' => 'T', 'action_style' => 'solid:teal']));
+  }
+
+  /**
+   * Blocks saved before 1.7.0: the first card with a link decides.
+   */
+  public function testLegacyButtons(): void {
+    $n = static fn(array $cards): string => ImageTextCardData::normalize(['cards' => $cards])['buttons'];
+    $this->assertSame('link', $n([['title' => 'A']]));
+    $this->assertSame('teal', $n([['title' => 'A'], ['title' => 'B', 'link' => '/b', 'action_style' => 'white:teal'], ['title' => 'C', 'link' => '/c', 'action_style' => 'solid:gold']]));
+    $this->assertSame('link', $n([['title' => 'A', 'link' => '/a', 'action_style' => 'link'], ['title' => 'B', 'link' => '/b', 'action_style' => 'solid:teal']]));
+    // Button 2 alone was always a Meck Button.
+    $this->assertSame('green', $n([['title' => 'A', 'link2' => '/a', 'action_text2' => 'Go', 'action_style2' => 'white:green']]));
+    // A saved block-level choice wins.
+    $this->assertSame('navy', ImageTextCardData::normalize(['buttons' => 'navy', 'cards' => [['title' => 'A', 'link' => '/a', 'action_style' => 'link']]])['buttons']);
   }
 
   /**

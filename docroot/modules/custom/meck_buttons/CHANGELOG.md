@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.2 (Dec. 10, 2026)
+
+- Button style choices (Meck Button block, Image text cards): the radio stays a circle (it was
+  squeezed into an oval in the choice grid, and so was its focus ring), and the keyboard focus
+  ring goes around the button preview being chosen. More space between the choices, so a focus
+  ring never touches the next one
+  or the radio beside it.
+
 ## 1.5.1 (Dec. 1, 2026)
 
 - When www is down, answers with an error or sends something other than

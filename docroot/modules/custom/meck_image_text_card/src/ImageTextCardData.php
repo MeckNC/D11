@@ -47,9 +47,9 @@ final class ImageTextCardData {
   public const LINK_STYLE = 'link';
 
   /**
-   * The default style of a card's second button (a Meck Button).
+   * The tone a block's buttons fall back to (an unknown saved tone).
    */
-  public const BUTTON2_STYLE = 'white:blue';
+  public const DEFAULT_TONE = 'blue';
 
   /**
    * Minimum contrast of the card color against white (the tag band text).
@@ -75,6 +75,10 @@ final class ImageTextCardData {
       'more_link' => '',
       'default_image' => '',
       'phone' => 'stack',
+      // 1.7.0: one button style for every card: 'link' ("Learn More >" text
+      // links) or a Meck Button tone (button 1 Solid, button 2 White, the
+      // outline of the same tone).
+      'buttons' => self::LINK_STYLE,
     ];
   }
 
@@ -94,10 +98,8 @@ final class ImageTextCardData {
       'text' => '',
       'link' => '',
       'action_text' => 'Learn More',
-      'action_style' => self::LINK_STYLE,
       'link2' => '',
       'action_text2' => '',
-      'action_style2' => self::BUTTON2_STYLE,
     ];
   }
 
@@ -137,7 +139,7 @@ final class ImageTextCardData {
   }
 
   /**
-   * An action style: "link", or "solid:tone" / "white:tone" (Meck Buttons).
+   * A pre-1.7.0 card action style: "link", or "solid:tone" / "white:tone".
    */
   public static function actionStyle(mixed $value): string {
     $value = is_scalar($value) ? (string) $value : '';
@@ -149,11 +151,47 @@ final class ImageTextCardData {
   }
 
   /**
-   * A second-button style: "solid:tone" or "white:tone" (no text link).
+   * The block's button style: 'link' or a Meck Button tone.
    */
-  public static function buttonStyle(mixed $value): string {
-    $style = static::actionStyle($value);
-    return $style === self::LINK_STYLE ? self::BUTTON2_STYLE : $style;
+  public static function buttons(mixed $value): string {
+    $value = is_scalar($value) ? (string) $value : '';
+    return $value === self::LINK_STYLE || isset(ButtonStyles::TONES[$value]) ? $value : self::LINK_STYLE;
+  }
+
+  /**
+   * The block's button style from blocks saved before 1.7.0.
+   *
+   * Each card had its own styles then. The first card with a link decides:
+   * "Learn More >" stays a link, a Meck Button keeps its tone.
+   */
+  public static function legacyButtons(array $cards): string {
+    foreach ($cards as $card) {
+      if (!is_array($card)) {
+        continue;
+      }
+      if (static::line($card['link'] ?? '', 2048) !== '') {
+        $style = static::actionStyle($card['action_style'] ?? self::LINK_STYLE);
+        return $style === self::LINK_STYLE ? $style : explode(':', $style, 2)[1];
+      }
+      if (static::line($card['link2'] ?? '', 2048) !== '') {
+        // Button 2 was always a Meck Button.
+        $style = static::actionStyle($card['action_style2'] ?? '');
+        return $style === self::LINK_STYLE ? self::DEFAULT_TONE : explode(':', $style, 2)[1];
+      }
+    }
+    return self::LINK_STYLE;
+  }
+
+  /**
+   * The Meck Button style of button 1 or 2: "solid:tone" or "white:tone".
+   *
+   * NULL with 'link' (both actions are "Learn More >" text links).
+   */
+  public static function buttonStyle(string $buttons, int $n): ?string {
+    if ($buttons === self::LINK_STYLE) {
+      return NULL;
+    }
+    return ($n === 1 ? 'solid:' : 'white:') . $buttons;
   }
 
   /**
@@ -176,10 +214,8 @@ final class ImageTextCardData {
       'text' => mb_substr(trim(is_scalar($card['text']) ? (string) $card['text'] : ''), 0, 400),
       'link' => static::line($card['link'], 2048),
       'action_text' => static::line($card['action_text'], 80) ?: 'Learn More',
-      'action_style' => static::actionStyle($card['action_style']),
       'link2' => static::line($card['link2'], 2048),
       'action_text2' => static::line($card['action_text2'], 80),
-      'action_style2' => static::buttonStyle($card['action_style2']),
     ];
   }
 
@@ -206,6 +242,7 @@ final class ImageTextCardData {
       }
     }
     $color = is_scalar($d['color']) ? (string) $d['color'] : '';
+    $buttons = array_key_exists('buttons', $data) ? static::buttons($data['buttons']) : static::legacyButtons(array_values((array) $d['cards']));
     return [
       'heading' => static::line($d['heading'], 120),
       'heading_level' => static::level($d['heading_level']),
@@ -219,6 +256,7 @@ final class ImageTextCardData {
       'more_link' => static::line($d['more_link'], 2048),
       'default_image' => is_scalar($d['default_image']) && preg_match('/^[0-9a-f-]{36}$/i', (string) $d['default_image']) ? (string) $d['default_image'] : '',
       'phone' => in_array((string) $d['phone'], self::PHONE, TRUE) ? (string) $d['phone'] : 'stack',
+      'buttons' => $buttons,
     ];
   }
 
