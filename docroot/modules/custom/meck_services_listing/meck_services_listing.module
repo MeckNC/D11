@@ -28,4 +28,60 @@ function meck_services_listing_plugin_filter_block__layout_builder_alter(array &
       unset($definitions[$old]);
     }
   }
+  // Dec. 10, 2026 (Mike): blocks that only work on their own content type
+  // (they read the event or story the page shows) are offered only when
+  // editing that type's layout. Placed blocks keep rendering.
+  $bundle = _meck_services_listing_layout_bundle($extra['section_storage'] ?? NULL);
+  foreach (MECK_SERVICES_LISTING_TYPE_BLOCKS as $type => $ids) {
+    if ($bundle !== $type) {
+      foreach ($ids as $id) {
+        unset($definitions[$id]);
+      }
+    }
+  }
+}
+
+/**
+ * Blocks offered only on one node type's layout: node type => block ids.
+ */
+const MECK_SERVICES_LISTING_TYPE_BLOCKS = [
+  'meck_event' => [
+    'meck_event_banner',
+    'meck_event_info',
+    'meck_event_contacts',
+    'meck_event_future_dates',
+    'meck_event_related',
+  ],
+  'meck_news' => [
+    'meck_news_header',
+    'meck_news_story',
+  ],
+];
+
+/**
+ * The node type whose layout is being edited, or '' (page default or other).
+ */
+function _meck_services_listing_layout_bundle(mixed $storage): string {
+  if (!is_object($storage) || !method_exists($storage, 'getContextValue')) {
+    return '';
+  }
+  try {
+    // A page's own layout (overrides): the entity.
+    $entity = $storage->getContextValue('entity');
+    if ($entity instanceof \Drupal\Core\Entity\EntityInterface && $entity->getEntityTypeId() === 'node') {
+      return (string) $entity->bundle();
+    }
+  }
+  catch (\Throwable) {
+  }
+  try {
+    // A content type's default layout (Manage display): the display.
+    $display = $storage->getContextValue('display');
+    if ($display instanceof \Drupal\Core\Entity\Display\EntityViewDisplayInterface && $display->getTargetEntityTypeId() === 'node') {
+      return (string) $display->getTargetBundle();
+    }
+  }
+  catch (\Throwable) {
+  }
+  return '';
 }

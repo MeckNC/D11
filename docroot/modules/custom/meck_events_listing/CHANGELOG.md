@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.1 – Dec. 10, 2026
+
+- The block is in the "Meck Listings" category in Layout Builder.
+
 ## 1.6.0 – Dec. 10, 2026
 
 - Event Category and Departments add up (Mike, Dec. 10): the block shows Calendar events in the

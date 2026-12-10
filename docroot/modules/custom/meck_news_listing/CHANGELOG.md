@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.4 – Dec. 10, 2026
+
+- The block is in the "Meck Listings" category in Layout Builder.
+
 ## 1.4.2 – Dec. 5, 2026
 
 - Card titles are never more than one heading level below a shown title (an H2 title with the

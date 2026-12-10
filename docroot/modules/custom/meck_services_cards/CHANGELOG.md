@@ -2,6 +2,10 @@
 
 
 
+## 1.5.1 – Dec. 10, 2026
+
+- The block is now "Meck Services Listing" (was Meck Services Cards), in the "Meck Listings" category in Layout Builder. Saved blocks are unchanged.
+
 ## 1.5.0 – Dec. 9, 2026
 
 - Heading style: a Heading style choice next to the heading level, and Card title style and Group

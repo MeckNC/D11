@@ -1,7 +1,7 @@
 name: 'Meck Listings'
 type: module
 description: 'Mecklenburg listing blocks (Facilities, Services and the older Datum news and events listings), in the "Meck Listings" block category.'
-version: '1.1.0'
+version: '1.2.0'
 core_version_requirement: '^10.3 || ^11'
 package: 'Mecklenburg Components'
 dependencies:

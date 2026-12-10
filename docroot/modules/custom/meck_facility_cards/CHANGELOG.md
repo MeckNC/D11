@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 – Dec. 10, 2026
+
+- The block is now "Meck Facility Listing" (was Meck Facility Cards), in the "Meck Listings" category in Layout Builder. Saved blocks are unchanged.
+
 ## 1.1.0 – Dec. 9, 2026
 
 - Heading style: Heading style, Card title style and Group title style choices next to the heading

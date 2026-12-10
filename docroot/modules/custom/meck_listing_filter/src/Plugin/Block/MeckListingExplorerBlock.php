@@ -31,7 +31,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 #[Block(
   id: 'meck_listing_explorer',
   admin_label: new TranslatableMarkup('Meck Listing Explorer'),
-  category: new TranslatableMarkup('Mecklenburg Components'),
+  category: new TranslatableMarkup('Meck Listings'),
 )]
 class MeckListingExplorerBlock extends BlockBase implements ContainerFactoryPluginInterface {
 
