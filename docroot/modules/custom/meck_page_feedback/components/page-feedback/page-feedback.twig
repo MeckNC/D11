@@ -20,6 +20,20 @@
 {% set centered_classes = (heading_classes ? heading_classes ~ ' ' : '') ~ (center_class in (heading_classes|default('')|split(' ')) ? '' : center_class) %}
 {% set yes_icon %}<svg class="mpf__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 21h4V9H2v12zm20-11a2 2 0 0 0-2-2h-6.3l1-4.6v-.3c0-.4-.2-.8-.4-1.1L13.2 1 6.6 7.6C6.2 8 6 8.5 6 9v10c0 1.1.9 2 2 2h9c.8 0 1.5-.5 1.8-1.2l3-7.1c.1-.2.2-.5.2-.7v-2z"/></svg>{% endset %}
 {% set no_icon %}<svg class="mpf__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 3h-4v12h4V3zM2 14a2 2 0 0 0 2 2h6.3l-1 4.6v.3c0 .4.2.8.4 1.1l1.1 1 6.6-6.6c.4-.4.6-.9.6-1.4V5c0-1.1-.9-2-2-2H7c-.8 0-1.5.5-1.8 1.2l-3 7.1c-.1.2-.2.5-.2.7v2z"/></svg>{% endset %}
+{#- 1.4.0: a display-only sample has no data-mpf (the script leaves it
+    alone), is not hidden, and its buttons are disabled. -#}
+{% if preview %}
+<section class="mpf mpf--preview mpf--size-{{ size in ['small', 'medium', 'large'] ? size : 'large' }}" id="{{ id }}" aria-labelledby="{{ id }}-h1">
+  <div class="mpf__step mpf__step--center">
+    <{{ h }} class="mpf__title {{ centered_classes|trim }}" id="{{ id }}-h1">{{ title }}</{{ h }}>
+    <div class="mpf__yn">
+      <button type="button" class="{{ buttons.yes.classes|default('usa-button usa-button--outline') }} mpf__vote"{% if buttons.yes.style %} style="{{ buttons.yes.style }}"{% endif %} disabled aria-disabled="true">{{ yes_icon }}{{ 'Yes'|t }}</button>
+      <button type="button" class="{{ buttons.no.classes|default('usa-button usa-button--outline') }} mpf__vote"{% if buttons.no.style %} style="{{ buttons.no.style }}"{% endif %} disabled aria-disabled="true">{{ no_icon }}{{ 'No'|t }}</button>
+    </div>
+    <p class="mpf__preview-note">{{ 'Display only: these buttons are turned off on this page.'|t }}</p>
+  </div>
+</section>
+{% else %}
 <section class="mpf mpf--size-{{ size in ['small', 'medium', 'large'] ? size : 'large' }}{{ auto ? ' mpf--auto' }}" id="{{ id }}" aria-labelledby="{{ id }}-h1" data-mpf data-mpf-auto="{{ auto ? '1' : '0' }}" data-mpf-endpoint="{{ endpoint }}" data-mpf-token="{{ token_url }}" data-mpf-type="{{ entity_type }}" data-mpf-eid="{{ entity_id }}" data-mpf-path="{{ path }}" hidden>
   <div class="mpf__step mpf__step--center" data-mpf-step="1">
     <{{ h }} class="mpf__title {{ centered_classes|trim }}" id="{{ id }}-h1" tabindex="-1">{{ title }}</{{ h }}>
@@ -59,3 +73,4 @@
   <p class="mpf__error" data-mpf-error hidden></p>
   <p class="visually-hidden mpf__vh" role="status" aria-live="polite" data-mpf-status></p>
 </section>
+{% endif %}

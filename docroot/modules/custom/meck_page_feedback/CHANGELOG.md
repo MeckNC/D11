@@ -1,6 +1,14 @@
 # Changelog
 
 
+## 1.4.0 – Dec. 10, 2026
+
+- Display only (Mike, Dec. 10, style guide 1.4): a new block setting, "Display only (a sample)".
+  The widget then shows to everyone, signed in or not (the block was visible to anonymous
+  visitors only, so it never appeared for signed-in editors), its Yes and No buttons are
+  disabled with a short "Display only" note, and it has no script, so nothing can be sent. A
+  display-only block does not stop the automatic widget from being added to the page.
+
 ## 1.3.2 – Dec. 7, 2026
 
 - The thumbs-up icon in the "Page feedback" tab badge has its size in the markup (14px), so it no

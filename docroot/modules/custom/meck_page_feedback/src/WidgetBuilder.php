@@ -104,8 +104,11 @@ class WidgetBuilder {
     }
 
     $title = trim((string) $section['heading']) ?: 'Was this page helpful?';
+    // 1.4.0: a display-only sample (block setting) shows to everyone, with
+    // its buttons turned off and no script, so nothing can be sent.
+    $preview = !empty($section['display_only']);
     $build = [
-      '#access' => AccessResult::allowedIf($this->currentUser->isAnonymous())
+      '#access' => $preview ? AccessResult::allowed() : AccessResult::allowedIf($this->currentUser->isAnonymous())
         ->addCacheContexts(['user.roles:anonymous']),
       '#type' => 'component',
       '#component' => 'meck_page_feedback:page-feedback',
@@ -126,6 +129,7 @@ class WidgetBuilder {
         'buttons' => $buttons,
         'auto' => $auto,
         'size' => WidgetSettingsElements::textSize($section['text_size'] ?? '', 'large'),
+        'preview' => $preview,
       ],
       '#attached' => self::headingAttached(),
     ];

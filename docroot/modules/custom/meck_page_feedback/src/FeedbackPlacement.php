@@ -111,7 +111,8 @@ class FeedbackPlacement {
     }
     foreach ($sections as $section) {
       foreach ($section->getComponents() as $component) {
-        if ($component->getPluginId() === static::PLUGIN_ID) {
+        // 1.4.0: a display-only sample does not count as the page's widget.
+        if ($component->getPluginId() === static::PLUGIN_ID && empty($component->get('configuration')['display_only'])) {
           return TRUE;
         }
       }
