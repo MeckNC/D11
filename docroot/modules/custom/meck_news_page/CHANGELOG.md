@@ -1,6 +1,16 @@
 # Changelog
 
 
+## 1.5.2 – Dec. 10, 2026
+
+- Responsive Table Builder on County News pages (Mike, Dec. 10): editors can add the Responsive
+  Table Builder block in Layout Builder on Meck News pages. The display's Layout Builder
+  Restrictions settings were saved before the "Mecklenburg Components" category existed, so
+  the whole category was blocked. Update 10104 (`NewsBlockRestrictions::allowTableBuilder()`)
+  allows just the table block from that category on every site, and renames the two allowed
+  content fields from the old "news" bundle to `meck_news`. Other Meck components stay off for
+  news pages. config/default matches.
+
 ## 1.5.1 – Dec. 10, 2026
 
 UX/UI round 3 (Mike, Dec. 10):

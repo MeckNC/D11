@@ -81,6 +81,7 @@ third_party_settings:
       - Lists (Views)
       - Meck Remote Person
       - Meck Services Listing
+      - Mecklenburg Components
       - Mecklenburg regions
       - Menus
       - Moderation Dashboard
@@ -103,8 +104,8 @@ third_party_settings:
       denylisted_blocks: {}
       allowlisted_blocks:
         Content fields:
-          - field_block:node:news:field_details
-          - field_block:node:news:field_image
+          - field_block:node:meck_news:field_details
+          - field_block:node:meck_news:field_image
         Lists (Views):
           - views_block:news_event_listing-block_1
           - views_block:news_listing-block_1
@@ -113,6 +114,8 @@ third_party_settings:
         Meck Services Listing:
           - latest_news_views_block
           - news_views_block
+        Mecklenburg Components:
+          - responsive_table_builder
       restricted_categories:
         - Accessibility
         - Chaos Tools
