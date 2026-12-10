@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.4 – Dec. 10, 2026
+
+- Meck Style Guide pages (meck_style_guide 1.0.0) get the page default band color, like Meck
+  Pages.
+
 ## 1.7.3 – Dec. 9, 2026
 
 - Title band colors (Mike, Dec. 9): the Meck color picker offers the approved palette colors

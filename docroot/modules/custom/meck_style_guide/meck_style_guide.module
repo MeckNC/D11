@@ -1,0 +1,36 @@
+<?php
+
+/**
+ * @file
+ * Meck Style Guide: the Contents box on Style Guide pages.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\meck_style_guide\Contents;
+use Drupal\meck_style_guide\TypeSetup;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_theme().
+ */
+function meck_style_guide_theme(): array {
+  return [
+    'meck_style_guide_contents' => [
+      'variables' => ['items' => [], 'style' => ''],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_view_alter() for node.
+ *
+ * Adds the Contents box to a Style Guide page's full view. It is not a
+ * Layout Builder block, so it never shows in Layout Builder.
+ */
+function meck_style_guide_node_view_alter(array &$build, NodeInterface $node, EntityViewDisplayInterface $display): void {
+  if ($node->bundle() === TypeSetup::BUNDLE && ($build['#view_mode'] ?? '') === 'full') {
+    Contents::attach($build, $node);
+  }
+}

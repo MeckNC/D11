@@ -19,7 +19,8 @@ final class FieldSetup {
   public const FIELD = 'field_page_title_color';
   public const PAGE_DEFAULT = 'park_and_rec/light_orange_darker';
   // 1.4.0: Historic property pages get the solid title band like pages.
-  public const PAGE_DEFAULT_BUNDLES = ['page', 'meck_page', 'meck_global', 'meck_service', 'meck_historic_property', 'meck_news'];
+  // 1.7.4: the Meck Style Guide type is a Meck Page.
+  public const PAGE_DEFAULT_BUNDLES = ['page', 'meck_page', 'meck_style_guide', 'meck_global', 'meck_service', 'meck_historic_property', 'meck_news'];
   public const STANDARD_TITLES = [...self::PAGE_DEFAULT_BUNDLES, 'global', 'service', 'facility'];
 
   /**

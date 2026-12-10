@@ -4,6 +4,10 @@
 
 
 
+## 1.0.150 – Dec. 10, 2026
+
+- Meck Style Guide pages (meck_style_guide 1.0.0) own their h1 and title band, like Meck Pages.
+
 ## 1.0.149 – Dec. 10, 2026
 
 - Meck Accordion: one chevron again. The legacy question-and-answer script for migrated text

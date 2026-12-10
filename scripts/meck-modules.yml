@@ -87,3 +87,15 @@ groups:
     then: >-
       Make the Park Search page and put the Meck Listing Explorer on the parks
       homepage (scripts/STAGING.md, Listing filters step 6).
+
+  # Dec. 10, 2026 (Mike): the Style Guide page is its own content type, with
+  # a Contents box the site builds (not a Layout Builder block). Turning it
+  # on moves County's Style Guide page to the new type: a new node with the
+  # same layout and /style-guide alias; the old Meck Page is archived.
+  - label: County (www)
+    sites: [www]
+    modules:
+      - meck_style_guide
+    then: >-
+      Check /style-guide: the Contents box opens over the page without moving
+      it. The old Meck Page copy is archived; delete it once you're happy.
