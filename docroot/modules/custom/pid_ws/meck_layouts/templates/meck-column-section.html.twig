@@ -7,10 +7,20 @@
   {%- endif -%}
 {%- endif -%}
 {{- attach_library('meck_layouts/sections') -}}
+{#- 2.0.43: render the regions first, so a two-column section whose second
+    column renders nothing gets meck-section--empty-column-two and collapses
+    to one column (CSS cannot tell: :has() inside :has() is invalid). -#}
+{%- set rendered = {} -%}
+{%- for region, content in regions -%}
+  {%- set rendered = rendered|merge({(region): content|render}) -%}
+{%- endfor -%}
+{%- if kind == 'two_column' and rendered.column_two is defined and rendered.column_two|trim is empty -%}
+  {%- set attributes = attributes.addClass('meck-section--empty-column-two') -%}
+{%- endif -%}
 <div{{ attributes }}>
   <div class="meck-section__inner">
     <div class="meck-section__columns">
-      {% for region, content in regions %}
+      {% for region, content in rendered %}
         {% set region_attribute = region_attributes[region] ?? create_attribute() %}
         <div{{ region_attribute.addClass('meck-section__region', 'meck-section__region--' ~ region|clean_class) }}>
           {{ content }}

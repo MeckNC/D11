@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.43 – Dec. 10, 2026
+
+- An empty second column collapses for real: the section template renders the regions first
+  and adds `meck-section--empty-column-two` to a two-column section whose second column renders
+  nothing; the CSS keys on that class. 2.0.42's selector nested `:has()` inside `:has()`,
+  which browsers drop, so those sections still showed an empty right column.
+
 ## 2.0.42 – Dec. 10, 2026
 
 UX/UI round 3 (Mike, Dec. 10):

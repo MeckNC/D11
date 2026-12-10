@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.2 – Dec. 10, 2026
+
+- Headings in a Text block on a white or light grey section (meck_layouts
+  `meck-section--bg-light-neutral`) keep their Typography colors (navy #213F7D, teal #00768A)
+  instead of the section text color #333333. Such a section counts as no background for the
+  block's colors, so the Typography styles apply; dark and colored sections are unchanged.
+
 ## 1.2.1 – Dec. 10, 2026
 
 - Reading width (Mike, Dec. 10): a new first choice in "Width in the column", "Reading width

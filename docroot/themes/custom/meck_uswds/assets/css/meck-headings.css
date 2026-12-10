@@ -144,12 +144,13 @@ body :is(.meckco-heading-2, h2:not([class*="meckco-heading-"])).meckco-highlight
 /* Colored surfaces keep readable headings. 1.0.147 (RC-2): not on white or
    light grey sections (meck_layouts 2.0.42), where headings keep their
    navy and teal Typography colors. */
-.meck-section--has-bg:not(.meck-section--bg-light-neutral) {
+.meck-section--has-bg:not(.meck-section--bg-light-neutral, .meck-section--bg-white) {
   --meck-heading-color: var(--meck-section-text, currentColor);
 }
+/* 1.0.148: and not inside a Meck Text block on those sections either. */
 .meck-text--has-bg,
 .meck-text--has-color,
-.meck-section--has-bg .meck-text {
+.meck-section--has-bg:not(.meck-section--bg-light-neutral, .meck-section--bg-white) .meck-text {
   --meck-heading-color: var(--meck-text-c-heading);
 }
 .rls.rls--dark {

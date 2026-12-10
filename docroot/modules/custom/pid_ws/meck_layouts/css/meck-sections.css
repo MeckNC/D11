@@ -153,7 +153,7 @@
    color only on dark or colored backgrounds. On white or light grey
    (meck-section--bg-light-neutral) they keep their navy and teal
    Typography colors instead of turning #333333. */
-.meck-section--has-bg:not(.meck-section--bg-light-neutral) :where(h1, h2, h3, h4, h5, h6) {
+.meck-section--has-bg:not(.meck-section--bg-light-neutral, .meck-section--bg-white) :where(h1, h2, h3, h4, h5, h6) {
   color: inherit;
 }
 .meck-section--has-bg :where(a:not([class])) {
@@ -305,11 +305,12 @@
 }
 /* 2.0.42 (Mike, Dec. 10, 2026, C-7): a two-column section whose second
    column has no blocks is one column, instead of 67% text beside an empty
-   33%. */
-.meck-section--two-column .meck-section__columns:has(> .meck-section__region--column-two:not(:has(*))) {
+   33%. 2.0.43: the template marks it (meck-section--empty-column-two); the
+   2.0.42 selector nested :has() and browsers dropped it. */
+.meck-section--two-column.meck-section--empty-column-two .meck-section__columns {
   grid-template-columns: minmax(0, 1fr);
 }
-.meck-section--two-column .meck-section__region--column-two:not(:has(*)) {
+.meck-section--two-column.meck-section--empty-column-two .meck-section__region--column-two {
   display: none;
 }
 
