@@ -2,7 +2,7 @@ name: 'Responsive YouTube Gallery'
 type: module
 description: 'Accessible, responsive YouTube video galleries (grid, featured with a thumbnail list, carousel) with click-to-load privacy-enhanced embeds and an optional dialog player: a Single Directory Component, a Layout Builder block and a link field formatter. No external libraries or CDN.'
 package: 'Mecklenburg Components'
-version: '1.7.1'
+version: '1.7.2'
 core_version_requirement: ^10.3 || ^11
 dependencies:
   - meck_component_base:meck_component_base (>=1.5.1)

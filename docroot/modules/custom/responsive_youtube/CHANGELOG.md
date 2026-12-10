@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 – Dec. 10, 2026
+
+- Editoria11y: the facade poster image is decorative (`role="presentation"`); the play button names the video.
+
 ## 1.3.0 – Dec. 9, 2026
 
 - Width (Mike, Dec. 9): "Width in the column" (100%, 75%, 67%, 50%) and "Place the block" (Left,

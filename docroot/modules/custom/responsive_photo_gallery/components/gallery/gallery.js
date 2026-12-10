@@ -407,6 +407,13 @@
         img.removeAttribute('height');
       }
       img.alt = data.rpgAlt || '';
+      // Named while open; a decorative placeholder (role="presentation") while closed.
+      if (img.alt) {
+        img.removeAttribute('role');
+      }
+      else {
+        img.setAttribute('role', 'presentation');
+      }
       caption.textContent = data.rpgCaption || '';
       if (credit) {
         credit.textContent = data.rpgCredit
@@ -453,6 +460,7 @@
 
     dialog.addEventListener('close', () => {
       document.documentElement.classList.remove('rpg-scroll-lock');
+      img.setAttribute('role', 'presentation');
       status.textContent = '';
       // Featured: the large photo follows the photo the overlay ended on.
       if (thumbs.length && root.rpgFeaturedSelect) {

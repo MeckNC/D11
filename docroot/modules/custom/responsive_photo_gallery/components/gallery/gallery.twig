@@ -50,9 +50,11 @@
         <img class="rpg__img" src="{{ item.src }}"{% if item.srcset %} srcset="{{ item.srcset }}" sizes="{{ item.sizes|default('100vw') }}"{% endif %}{% if item.width %} width="{{ item.width }}"{% endif %}{% if item.height %} height="{{ item.height }}"{% endif %} alt="{{ item.alt }}" loading="{{ item.eager ? 'eager' : 'lazy' }}" decoding="async"></span>
     {% endset %}
     {% if link %}
-      <a class="rpg__open" href="{{ item.full_src|default(item.src) }}" {{ _self.data(item, index) }}>
+      {% set open_label = item.alt
+        ? 'View larger photo @n of @count: @alt'|t({'@n': index + 1, '@count': count, '@alt': item.alt})
+        : 'View larger photo @n of @count'|t({'@n': index + 1, '@count': count}) %}
+      <a class="rpg__open" href="{{ item.full_src|default(item.src) }}" aria-label="{{ open_label }}" {{ _self.data(item, index) }}>
         {{- img -}}
-        <span class="visually-hidden"> {{ 'View larger photo @n of @count'|t({'@n': index + 1, '@count': count}) }}</span>
         <span class="rpg__open-hint" aria-hidden="true"><svg class="rpg__icon" focusable="false" viewBox="0 0 24 24" width="18" height="18"><path d="M4 4h6v2H7.4l4.3 4.3-1.4 1.4L6 7.4V10H4zm16 16h-6v-2h2.6l-4.3-4.3 1.4-1.4 4.3 4.3V14h2z" fill="currentColor"/></svg></span>
       </a>
     {% else %}
@@ -172,7 +174,7 @@
           </button>
         </div>
         <figure class="rpg-lightbox__figure">
-          <img class="rpg-lightbox__img" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" data-rpg-img>
+          <img class="rpg-lightbox__img" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" role="presentation" data-rpg-img>
           <figcaption class="rpg-lightbox__caption">
             <span class="rpg-lightbox__caption-text" data-rpg-caption></span>
             {% if credits != 'none' %}<span class="rpg-lightbox__credit" data-rpg-credit data-rpg-template="{{ 'Photo: @credit'|t }}"></span>{% endif %}

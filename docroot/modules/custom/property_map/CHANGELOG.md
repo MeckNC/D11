@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 – Dec. 10, 2026
+
+- Editoria11y ignores the images Google Maps draws inside the map (`.property-map .gm-style img`). Update 10004 adds the selector to existing sites' Editoria11y "ignore elements" setting.
+
 ## 1.2.0 – Nov. 26, 2026
 
 - Both Google keys are entered on **Configuration > Meck Components > Keys and settings** (Property map tab): the public browser key and the server geocoding key. New dependency: meck_keys 1.2.0.

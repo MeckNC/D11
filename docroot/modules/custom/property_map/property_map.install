@@ -107,3 +107,25 @@ function property_map_update_10003(): string {
     ? (string) t('Property map: the browser key now lives on Configuration > Meck Components > Keys and settings and is no longer in configuration.')
     : (string) t('Property map: Keys and settings already had a browser key; it was kept. The configuration copy was emptied.');
 }
+
+/**
+ * Editoria11y: ignore the images Google Maps draws inside the map.
+ *
+ * Google Maps injects tiles and a StaticMapService image with no alt text
+ * inside .gm-style; editors cannot fix them, so Editoria11y should skip them.
+ */
+function property_map_update_10004(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('editoria11y')) {
+    return (string) t('Property map: Editoria11y is not installed; nothing to change.');
+  }
+  $selector = '.property-map .gm-style img';
+  $config = \Drupal::configFactory()->getEditable('editoria11y.settings');
+  $current = trim((string) $config->get('ignore_elements'));
+  $parts = $current === '' ? [] : array_map('trim', explode(',', $current));
+  if (in_array($selector, $parts, TRUE)) {
+    return (string) t('Property map: Editoria11y already ignores the map images.');
+  }
+  $parts[] = $selector;
+  $config->set('ignore_elements', implode(', ', $parts))->save();
+  return (string) t('Property map: Editoria11y now ignores the images Google Maps draws inside the map.');
+}

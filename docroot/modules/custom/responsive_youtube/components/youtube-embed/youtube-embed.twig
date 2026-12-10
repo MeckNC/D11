@@ -24,7 +24,7 @@
   <div class="ryt__frame">
     {% if facade %}
       {% if poster_url %}
-        <img class="ryt__poster" src="{{ poster_url }}" alt="" width="{{ poster_width }}" height="{{ poster_height }}" loading="lazy" decoding="async">
+        <img class="ryt__poster" src="{{ poster_url }}" alt="" role="presentation" width="{{ poster_width }}" height="{{ poster_height }}" loading="lazy" decoding="async">
       {% else %}
         <div class="ryt__placeholder"></div>
       {% endif %}

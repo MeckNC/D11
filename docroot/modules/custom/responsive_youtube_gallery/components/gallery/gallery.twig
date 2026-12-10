@@ -29,7 +29,7 @@
 
 {% macro thumb(item, small) %}
   {%- if item.thumb -%}
-    <img class="ryg__thumb" src="{{ small ? item.thumb.small|default(item.thumb.src) : item.thumb.src }}"{% if item.thumb.srcset and not small %} srcset="{{ item.thumb.srcset }}" sizes="{{ item.thumb.sizes|default('100vw') }}"{% endif %} width="{{ item.thumb.width|default(480) }}" height="{{ item.thumb.height|default(270) }}" alt="" loading="{{ item.eager and not small ? 'eager' : 'lazy' }}" decoding="async">
+    <img class="ryg__thumb" src="{{ small ? item.thumb.small|default(item.thumb.src) : item.thumb.src }}"{% if item.thumb.srcset and not small %} srcset="{{ item.thumb.srcset }}" sizes="{{ item.thumb.sizes|default('100vw') }}"{% endif %} width="{{ item.thumb.width|default(480) }}" height="{{ item.thumb.height|default(270) }}" alt="" role="presentation" loading="{{ item.eager and not small ? 'eager' : 'lazy' }}" decoding="async">
   {%- else -%}
     <span class="ryg__placeholder" aria-hidden="true"><svg class="ryg__icon" focusable="false" viewBox="0 0 24 24" width="48" height="48"><path d="M4 6h12v2H4zm0 4h12v2H4zm0 4h8v2H4zm12 0v6l5-3z" fill="currentColor"/></svg></span>
   {%- endif -%}
