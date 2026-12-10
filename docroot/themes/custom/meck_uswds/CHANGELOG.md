@@ -4,6 +4,13 @@
 
 
 
+## 1.0.146 – Dec. 10, 2026
+
+- Department home hero breadcrumb lines up with the hero text (for example the Public Health
+  home page). The page-column inset meant for breadcrumbs under a hero was also applied to the
+  breadcrumb inside the hero, so it started to the right of the heading and intro (global
+  library 1.0.146).
+
 ## 1.0.145 – Dec. 10, 2026
 
 Visual round 2:
