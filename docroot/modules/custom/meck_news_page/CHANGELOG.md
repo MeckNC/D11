@@ -1,6 +1,21 @@
 # Changelog
 
 
+## 1.6.0 – Dec. 10, 2026
+
+- County News stories at the site root (Mike, Dec. 10): news.mecknc.gov/story, not
+  news.mecknc.gov/news/story. The /news segment made the breadcrumb repeat the site name
+  ("Mecklenburg County News Releases > Mecklenburg County News Releases > story"). On County
+  News only, update 10105 (`NewsPaths`):
+  - points the "News path" pattern at Meck News with `/[node:title]` (it still named the old
+    "news" type, so new Meck News stories got no pattern at all);
+  - moves every Meck News story aliased `/news/<slug>` to `/<slug>`, slug unchanged, with a 301
+    from the old address (Redirect's auto_redirect, or added here). A slug already taken gets
+    pathauto's suffix (`-0`); the update lists them. `/news` itself (the listing) stays.
+  Other sites are untouched; config/default is unchanged. On Stage, 168 of 750 stories were
+  still under /news/. Listings on other sites link through the search index, which Stage reads
+  from production, so they keep /news/ links (now 301s) until the cutover reindex.
+
 ## 1.5.2 – Dec. 10, 2026
 
 - Responsive Table Builder on County News pages (Mike, Dec. 10): editors can add the Responsive
