@@ -21,7 +21,11 @@ use Drupal\node\NodeInterface;
 final class Contents {
 
   /**
-   * The page's parts: every H2 Meck Heading, in page order.
+   * The page's parts: its numbered H2 Meck Headings, in page order.
+   *
+   * When any H2 Meck Heading starts with a number ("2. Colors"), only those
+   * are parts, numbered as written, so demo headings on the page are left
+   * out. When none does, every H2 Meck Heading is a part, numbered in order.
    *
    * @param \Drupal\layout_builder\Section[] $sections
    *   The node's sections.
@@ -30,8 +34,7 @@ final class Contents {
    *   Rows of [number, label, anchor, delta, region, uuid, generated].
    */
   public static function parts(array $sections): array {
-    $parts = [];
-    $used = [];
+    $headings = [];
     foreach ($sections as $delta => $section) {
       foreach (static::regionNames($section) as $region) {
         foreach ($section->getComponentsByRegion($region) as $uuid => $component) {
@@ -40,31 +43,49 @@ final class Contents {
             continue;
           }
           $text = trim((string) ($config['heading'] ?? ''));
-          if ($text === '') {
-            continue;
+          if ($text !== '') {
+            $headings[] = [$text, trim((string) ($config['anchor'] ?? '')), $delta, $region, $uuid];
           }
-          $label = static::label($text);
-          $anchor = trim((string) ($config['anchor'] ?? ''));
-          $generated = $anchor === '';
-          $anchor = $generated ? static::slug($label) : Html::cleanCssIdentifier($anchor);
-          $base = $anchor;
-          for ($n = 2; isset($used[$anchor]); $n++) {
-            $anchor = $base . '-' . $n;
-          }
-          $used[$anchor] = TRUE;
-          $parts[] = [
-            'number' => count($parts) + 1,
-            'label' => $label,
-            'anchor' => $anchor,
-            'delta' => $delta,
-            'region' => $region,
-            'uuid' => $uuid,
-            'generated' => $generated,
-          ];
         }
       }
     }
+    $numbered = array_filter($headings, fn($h) => static::number($h[0]) !== NULL);
+    if ($numbered) {
+      $headings = array_values($numbered);
+    }
+
+    $parts = [];
+    $used = [];
+    foreach ($headings as $i => [$text, $anchor, $delta, $region, $uuid]) {
+      $label = static::label($text);
+      $generated = $anchor === '';
+      $anchor = $generated ? static::slug($label) : Html::cleanCssIdentifier($anchor);
+      $base = $anchor;
+      for ($n = 2; isset($used[$anchor]); $n++) {
+        $anchor = $base . '-' . $n;
+      }
+      $used[$anchor] = TRUE;
+      $parts[] = [
+        'number' => $numbered ? static::number($text) : $i + 1,
+        'label' => $label,
+        'anchor' => $anchor,
+        'delta' => $delta,
+        'region' => $region,
+        'uuid' => $uuid,
+        'generated' => $generated,
+      ];
+    }
     return $parts;
+  }
+
+  /**
+   * The part number a heading starts with ("2. Colors" is 2), or NULL.
+   *
+   * The number needs its period; sub-part numbers such as "2.1" and
+   * headings like "2026 budget" don't count.
+   */
+  public static function number(string $text): ?int {
+    return preg_match('/^\s*(\d+)\.(?!\d)/u', $text, $m) ? (int) $m[1] : NULL;
   }
 
   /**

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 – Dec. 10, 2026
+
+- Parts are the H2 Meck Headings that start with a number ("2. Colors"), numbered as written,
+  so a demo H2 inside a part ("Serving Mecklenburg County Residents" in 3.1) is no longer listed
+  and no longer shifts the groups by one. A page with no numbered H2s still lists every H2.
+- Update 10001 rewrites the Contents groups help to match.
+
 ## 1.0.0 – Dec. 10, 2026
 
 - New content type, Meck Style Guide: a copy of Meck Page (fields, form and view displays,
