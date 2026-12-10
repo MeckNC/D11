@@ -701,18 +701,9 @@
 /* 1.9.0: department home hero (Hero, department home block): no search box
    or pills; the accent bar sits above the heading, as in Mike's mockup
    (Dec. 6, 2026), and the band is shorter. */
-.meck-hero-search--dept.meck-hero-search--photo .meck-hero-search__heading::after {
-  content: none;
-}
-.meck-hero-search--dept.meck-hero-search--photo .meck-hero-search__heading::before {
-  content: "";
-  display: block;
-  width: 6rem;
-  height: 0.875rem;
-  margin-bottom: 0.75rem;
-  border-radius: 2px;
-  background: var(--mhs-accent);
-}
+/* 1.13.2 (Mike, Dec. 10, 2026): the department hero uses the County hero's
+   accent bar (the --photo ::after above: 4.5rem x 6px, between the title and
+   the intro), not its own thicker bar above the title. */
 .meck-hero-search--dept.meck-hero-search--photo .meck-hero-search__main {
   padding-top: 2rem;
 }

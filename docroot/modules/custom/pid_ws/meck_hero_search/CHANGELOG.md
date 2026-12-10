@@ -7,6 +7,11 @@
 
 
 
+## 1.13.2 – Dec. 10, 2026
+
+- Department hero: the orange accent bar now matches the County hero. It is 4.5rem by 6px and sits
+  between the title and the intro (it was a 6rem by 14px bar above the title).
+
 ## 1.13.1 – Dec. 10, 2026
 
 - Department hero: the intro under the title is wider, up to the 75-character reading width
