@@ -188,8 +188,11 @@ $live_hero = static function (string $path) use ($http, $source, $source_host): 
 // This site's image media for a Widen image URL (mecknc.widen.net/content/
 // <external id>/...): the media with that external ID, else the DAM asset
 // with that external ID, linked as media (as scripts/meck-www-sync.php does).
-$widen = static function (string $src) use ($media_storage, $apply): ?object {
+// When it finds nothing, $why says why (shown in the "No photo" list).
+$widen = static function (string $src, ?string &$why = NULL) use ($media_storage, $apply): ?object {
+  $why = NULL;
   if (!preg_match('~widen\.net/content/([a-z0-9]+)/[^/]+/([^?#]+)~i', $src, $m)) {
+    $why = 'not a Widen image link';
     return NULL;
   }
   [, $ext, $file] = $m;
@@ -198,36 +201,60 @@ $widen = static function (string $src) use ($media_storage, $apply): ?object {
     return reset($found);
   }
   if (!\Drupal::hasService('acquia_dam.client.factory')) {
+    $why = 'the Acquia DAM module is not on this site';
     return NULL;
   }
-  $base = pathinfo(rawurldecode($file), PATHINFO_FILENAME);
-  try {
-    $res = \Drupal::service('acquia_dam.client.factory')->getSiteClient()->search('fn:' . $base . '*', '-created_date', 20);
-  }
-  catch (\Throwable) {
-    return NULL;
-  }
-  foreach ($res['items'] ?? [] as $item) {
-    if (($item['external_id'] ?? '') !== $ext) {
+  // Search the DAM by file name. Names with spaces need quotes, or the DAM
+  // reads each word as its own search term; try the whole name, the name
+  // without its extension, then (for names with no spaces) a prefix search.
+  $name = str_replace('"', '', rawurldecode($file));
+  $base = pathinfo($name, PATHINFO_FILENAME);
+  $queries = array_unique(array_filter([
+    'fn:"' . $name . '"',
+    'fn:"' . $base . '"',
+    '"' . $base . '"',
+    str_contains($base, ' ') ? '' : 'fn:' . $base . '*',
+  ]));
+  $item = NULL;
+  $errors = [];
+  $seen = 0;
+  foreach ($queries as $query) {
+    try {
+      $res = \Drupal::service('acquia_dam.client.factory')->getSiteClient()->search($query, '-created_date', 50);
+    }
+    catch (\Throwable $e) {
+      $errors[] = $query . ': ' . get_class($e) . ': ' . $e->getMessage();
       continue;
     }
-    $found = $media_storage->loadByProperties(['bundle' => 'acquia_dam_image', 'acquia_dam_asset_id.asset_id' => $item['id']]);
-    if ($found) {
-      return reset($found);
+    foreach ($res['items'] ?? [] as $candidate) {
+      $seen++;
+      if (($candidate['external_id'] ?? '') === $ext) {
+        $item = $candidate;
+        break 2;
+      }
     }
-    $media = Media::create([
-      'bundle' => 'acquia_dam_image',
-      'name' => $item['filename'] ?? $base,
-      'acquia_dam_asset_id' => ['asset_id' => $item['id'], 'version_id' => $item['version_id'] ?? NULL, 'external_id' => $ext],
-      'status' => 1,
-      'uid' => 1,
-    ]);
-    if ($apply) {
-      $media->save();
-    }
-    return $media;
   }
-  return NULL;
+  if ($item === NULL) {
+    $why = $errors
+      ? 'DAM search failed: ' . implode(' | ', $errors)
+      : "DAM search by file name found $seen asset(s), none with Widen ID $ext";
+    return NULL;
+  }
+  $found = $media_storage->loadByProperties(['bundle' => 'acquia_dam_image', 'acquia_dam_asset_id.asset_id' => $item['id']]);
+  if ($found) {
+    return reset($found);
+  }
+  $media = Media::create([
+    'bundle' => 'acquia_dam_image',
+    'name' => $item['filename'] ?? $base,
+    'acquia_dam_asset_id' => ['asset_id' => $item['id'], 'version_id' => $item['version_id'] ?? NULL, 'external_id' => $ext],
+    'status' => 1,
+    'uid' => 1,
+  ]);
+  if ($apply) {
+    $media->save();
+  }
+  return $media;
 };
 
 // A new hero section, like the model's.
@@ -327,14 +354,15 @@ foreach (array_chunk($ids, 50) as $chunk) {
       continue;
     }
     $notes = [];
-    $media = $hero['src'] !== '' ? $widen($hero['src']) : NULL;
+    $why = NULL;
+    $media = $hero['src'] !== '' ? $widen($hero['src'], $why) : NULL;
     if (!$media && $node->hasField('field_image') && ($own = $node->get('field_image')->entity)) {
       $media = $own;
-      $notes[] = "photo: the page's own Image (live photo not found in DAM)";
+      $notes[] = "photo: the page's own Image (live photo not found in DAM" . ($why ? ": $why" : '') . ')';
     }
     if (!$media) {
       $tally['no photo']++;
-      $lists['no photo'][] = $path . ($hero['src'] !== '' ? ' (live photo ' . $hero['src'] . ')' : '');
+      $lists['no photo'][] = $path . ($hero['src'] !== '' ? ' (live photo ' . $hero['src'] . ')' : '') . ($why ? "\n      why: $why" : '');
       continue;
     }
     if ($hero['title'] === '') {
