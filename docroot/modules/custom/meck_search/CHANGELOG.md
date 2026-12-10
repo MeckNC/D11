@@ -4,6 +4,15 @@
 
 
 
+## 1.9.0 – Dec. 10, 2026
+
+- /search runs a query only when there are search words. Opening /search bare, or submitting
+  the box empty (`?keyword=`), ran a match-all query against SearchStax, so bots could run up
+  the query count without typing anything. The view's query is now stopped before it reaches
+  Solr, and the page asks for a word or phrase. ("Input required" on the view could not do
+  this, because it counts an empty `?keyword=` as input.)
+- Search results pages send `X-Robots-Tag: noindex, follow`.
+
 ## 1.8.9 – Dec. 8, 2026
 
 - Site settings (Mike, Dec. 8): a "Search results page" section with the title band color

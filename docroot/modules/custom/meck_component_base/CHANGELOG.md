@@ -3,6 +3,12 @@
 
 
 
+## 1.6.10 – Dec. 10, 2026
+
+- robots.txt keeps crawlers off search results (`Disallow: /search?`). The old `/search/` rule
+  did not match `/search?keyword=…`. A bare `/search` prefix is not used, because it would also
+  block pages such as /search-and-rescue.
+
 ## 1.6.9 – Dec. 9, 2026
 
 - Shared block width (Mike, Dec. 9): `BlockWidth` gives a block the Meck Text block's "Width in

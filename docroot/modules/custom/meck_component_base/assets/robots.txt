@@ -2,5 +2,6 @@ User-agent: *
 Disallow: /admin/
 Disallow: /user/
 Disallow: /search/
+Disallow: /search?
 Disallow: /update.php
 Disallow: /install.php
