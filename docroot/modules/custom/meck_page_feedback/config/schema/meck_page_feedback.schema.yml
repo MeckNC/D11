@@ -66,6 +66,9 @@ block.settings.meck_page_feedback:
   type: block_settings
   label: 'Page feedback block'
   mapping:
+    display_only:
+      type: boolean
+      label: 'Display only (a sample: shown to everyone, buttons off, nothing sent)'
     data:
       type: mapping
       label: 'Page feedback'

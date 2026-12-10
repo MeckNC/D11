@@ -26,3 +26,4 @@ props:
     buttons: { type: object, description: 'yes, no, send, skip: classes (string) and style (string)' }
     auto: { type: boolean }
     size: { type: string, enum: ['small', 'medium', 'large'], description: 'Text size modifier (mpf--size-*). large = the original look.' }
+    preview: { type: boolean, description: 'Display-only sample (1.4.0): shown without script, buttons disabled, nothing is sent.' }

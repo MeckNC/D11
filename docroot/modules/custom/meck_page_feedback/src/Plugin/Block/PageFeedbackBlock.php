@@ -61,6 +61,9 @@ final class PageFeedbackBlock extends BlockBase implements ContainerFactoryPlugi
         // Empty: use the site-wide text size.
         'text_size' => '',
       ],
+      // 1.4.0: a display-only sample (the style guide): everyone sees it,
+      // its buttons are disabled and nothing is sent.
+      'display_only' => FALSE,
     ] + parent::defaultConfiguration();
   }
 
@@ -88,6 +91,13 @@ final class PageFeedbackBlock extends BlockBase implements ContainerFactoryPlugi
     $form['data'] = [
       '#type' => 'container',
       '#tree' => TRUE,
+    ];
+    $form['display_only'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Display only (a sample)'),
+      '#description' => $this->t('For the style guide and other examples: everyone sees the widget, signed in or not, its buttons are turned off and nothing is sent. The page still gets the automatic widget if it is on for this content type.'),
+      '#default_value' => !empty($this->configuration['display_only']),
+      '#weight' => -10,
     ];
     $form['data']['help'] = [
       '#markup' => '<p>' . $this->t('Leave a setting empty to use the site-wide setting from <em>Configuration › Content authoring › Page feedback</em>.') . '</p>',
@@ -118,6 +128,7 @@ final class PageFeedbackBlock extends BlockBase implements ContainerFactoryPlugi
     $values = (array) ($values['title_intro'] ?? []) + $values;
     unset($values['title_intro']);
     $this->configuration['data'] = WidgetSettingsElements::normalize($values, TRUE);
+    $this->configuration['display_only'] = (bool) $form_state->getValue('display_only');
     $this->configuration['label_display'] = '0';
   }
 
@@ -125,6 +136,10 @@ final class PageFeedbackBlock extends BlockBase implements ContainerFactoryPlugi
    * {@inheritdoc}
    */
   protected function blockAccess(AccountInterface $account): AccessResultInterface {
+    // 1.4.0: a display-only sample shows to everyone.
+    if (!empty($this->configuration['display_only'])) {
+      return AccessResult::allowed();
+    }
     return AccessResult::allowedIf($account->isAnonymous())
       ->addCacheContexts(['user.roles:anonymous']);
   }
@@ -137,6 +152,9 @@ final class PageFeedbackBlock extends BlockBase implements ContainerFactoryPlugi
     $section = array_filter((array) ($this->configuration['data'] ?? []), static fn ($v) => $v !== '' && $v !== NULL);
     if (array_key_exists('heading_center', $section) && !$section['heading_center']) {
       unset($section['heading_center']);
+    }
+    if (!empty($this->configuration['display_only'])) {
+      $section['display_only'] = TRUE;
     }
     return $this->widget->build($section);
   }

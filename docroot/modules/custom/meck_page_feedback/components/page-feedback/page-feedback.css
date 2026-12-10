@@ -131,3 +131,14 @@
   .mpf__warn, .mpf__error { border: 1px solid CanvasText; border-left-width: 6px; }
 }
 @media print { .mpf { display: none !important; } }
+
+/* 1.4.0: display-only sample (style guide). */
+.mpf--preview .mpf__vote[disabled] {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+.mpf--preview .mpf__preview-note {
+  margin: 0.75rem 0 0;
+  font-size: 1rem;
+  color: var(--meck-county-2020-dark-grey, #5d594d);
+}
