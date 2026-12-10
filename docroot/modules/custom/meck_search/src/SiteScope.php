@@ -122,13 +122,42 @@ final class SiteScope {
   public const EVENT_CATEGORY_FIELD = 'uuid_9';
 
   /**
+   * Index field with each listing view's category IDs (1.9.2).
+   */
+  public const CATEGORY_FIELDS = [
+    'event_listing' => 'uuid_9',
+    'news_listing' => 'uuid_6',
+  ];
+
+  /**
+   * The category field of a listing view (events when not listed).
+   */
+  public static function categoryField(string $view_id): string {
+    return self::CATEGORY_FIELDS[$view_id] ?? self::EVENT_CATEGORY_FIELD;
+  }
+
+  /**
+   * This site's own department (Meck Regions) UUID, or '' (1.9.2).
+   */
+  public static function siteDepartment(): string {
+    if (!\Drupal::hasService('meck_regions.site_department')) {
+      return '';
+    }
+    $department = (string) \Drupal::service('meck_regions.site_department')->value();
+    return preg_match('/^[0-9a-f-]{36}$/i', $department) ? $department : '';
+  }
+
+  /**
    * Event Category IDs a listing adds Calendar events from, or NULL (1.9.1).
    *
    * Mike, Dec. 10, 2026: an events block's Departments add to its Event
    * Categories rather than narrowing them. The block hands its categories
    * over as $view->meck_categories (instead of the view's category
    * argument), and MeckSiteHash shows Calendar events in those categories
-   * OR in the departments; this site's own events still need a category.
+   * OR in the departments. 1.9.2 (Mike, Dec. 10, 2026): the filters are
+   * inclusive everywhere: an item is listed when it has any ticked category
+   * or any ticked department, this site's own items included, and news
+   * listings work the same way.
    *
    * @param object $view
    *   The view (\Drupal\views\ViewExecutable).

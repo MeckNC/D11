@@ -417,7 +417,7 @@ final class TabsBlock extends BlockBase implements ContainerFactoryPluginInterfa
       '#title' => $this->t('Departments'),
       '#options' => $departments,
       '#default_value' => $saved_departments,
-      '#description' => $this->t('County News stories and Calendar events tagged with these departments, together with the categories above (both must match). Leave all unticked for this site\'s usual rule.'),
+      '#description' => $this->t('Also lists items tagged with any of these departments. Filters add up: an item with any ticked category OR any ticked department is listed. Leave all unticked for this site\'s usual rule.'),
       '#attributes' => ['class' => ['meck-tabs-form__terms']],
       '#states' => ['invisible' => [':input[name="' . $name . '"]' => ['value' => '']]],
     ];
