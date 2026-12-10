@@ -1,0 +1,58 @@
+{#
+/**
+ * @file
+ * The Style Guide's Contents box.
+ *
+ * On wide screens the box sits in its column; opening a group drops its
+ * links down over the content below, so the page never moves. On phones a
+ * bar sticks to the top with the current part, and its button opens the box
+ * as a panel. Without JavaScript every group is open and the box stays in
+ * place.
+ *
+ * Variables:
+ * - items: rows of {link: part} or {group, id, links: parts}; a part has
+ *   number, label and anchor.
+ * - style: palette tokens for the accent colors.
+ */
+#}
+<div class="sg-nav-root" data-meck-sg{% if style %} style="{{ style }}"{% endif %}>
+  <div class="sg__mbar-spacer"></div>
+  <div class="sg__mbar">
+    <button type="button" class="meck-button meck-button--white meck-button--purple meck-button--small sg__mtoggle" aria-expanded="false" aria-controls="sg-contents">
+      <svg class="sg__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M3 5h2v2H3zm4 0h14v2H7zM3 11h2v2H3zm4 0h14v2H7zm-4 6h2v2H3zm4 0h14v2H7z"/></svg>
+      {{ 'Contents'|t }}
+    </button>
+    <span class="sg__where" aria-hidden="true"></span>
+  </div>
+  <div class="sg__scrim" hidden></div>
+  <nav class="sg__side" id="sg-contents" aria-labelledby="sg-contents-title" tabindex="-1">
+    <div class="sg__side-hd">
+      <h2 class="sg__title" id="sg-contents-title">
+        <svg class="sg__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="28" height="28"><path fill="currentColor" d="M3 5h2v2H3zm4 0h14v2H7zM3 11h2v2H3zm4 0h14v2H7zm-4 6h2v2H3zm4 0h14v2H7z"/></svg>
+        {{ 'Contents'|t }}
+      </h2>
+      <button type="button" class="sg__close" aria-label="{{ 'Close contents'|t }}">
+        <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7l-1.4-1.4L9.2 12 2.9 5.7l1.4-1.4 6.3 6.3 6.3-6.3z"/></svg>
+      </button>
+    </div>
+    <ul class="sg__list">
+      {% for item in items %}
+        {% if item.group is defined %}
+          <li class="sg__group">
+            <button type="button" class="sg__tog" aria-expanded="true" aria-controls="{{ item.id }}">
+              <svg class="sg__chev" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M9.3 5.3 7.9 6.7 13.2 12l-5.3 5.3 1.4 1.4L16 12z"/></svg>
+              {{ item.group }}
+            </button>
+            <ul class="sg__sub" id="{{ item.id }}">
+              {% for part in item.links %}
+                <li><a class="sg__link" href="#{{ part.anchor }}">{{ part.label }}</a></li>
+              {% endfor %}
+            </ul>
+          </li>
+        {% else %}
+          <li><a class="sg__link sg__tlink" href="#{{ item.link.anchor }}">{{ item.link.label }}</a></li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  </nav>
+</div>

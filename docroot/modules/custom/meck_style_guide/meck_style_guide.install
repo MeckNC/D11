@@ -1,0 +1,26 @@
+<?php
+
+/**
+ * @file
+ * Install hooks for Meck Style Guide.
+ */
+
+declare(strict_types=1);
+
+use Drupal\meck_style_guide\PageMove;
+use Drupal\meck_style_guide\TypeSetup;
+
+/**
+ * Implements hook_install().
+ *
+ * Sets up the content type and moves any page with the old embed-code
+ * Contents box (the County Style Guide) to it.
+ */
+function meck_style_guide_install(bool $is_syncing): void {
+  if ($is_syncing) {
+    return;
+  }
+  $messenger = \Drupal::messenger();
+  $messenger->addStatus(TypeSetup::ensure());
+  $messenger->addStatus(PageMove::run());
+}
