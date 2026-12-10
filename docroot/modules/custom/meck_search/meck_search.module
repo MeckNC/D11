@@ -119,6 +119,30 @@ function meck_search_cron() {
 }
 
 /**
+ * Implements hook_views_pre_execute().
+ *
+ * 1.9.0: /search with no search words (opened bare, or the box submitted
+ * empty) does not query SearchStax.
+ */
+function meck_search_views_pre_execute(\Drupal\views\ViewExecutable $view): void {
+  \Drupal\meck_search\SearchInput::abortIfBlank($view);
+}
+
+/**
+ * Implements hook_page_attachments().
+ *
+ * 1.9.0: search results pages are not indexed. robots.txt keeps polite
+ * crawlers off them (meck_component_base 1.6.10); this covers results
+ * pages a search engine finds through a link.
+ */
+function meck_search_page_attachments(array &$attachments): void {
+  if (str_starts_with((string) \Drupal::routeMatch()->getRouteName(), 'view.search.')) {
+    $attachments['#attached']['http_header'][] = ['X-Robots-Tag', 'noindex, follow'];
+    $attachments['#cache']['contexts'][] = 'route';
+  }
+}
+
+/**
  * Implements hook_views_post_execute().
  *
  * Site search (1.7.0): the same page indexed by more than one site (shared
@@ -193,7 +217,20 @@ function _meck_search_scope_choices(array $element): array {
  */
 function meck_search_preprocess_views_view(array &$variables): void {
   $view = $variables['view'] ?? NULL;
-  if (!$view || $view->id() !== 'search' || !empty($view->result) || !\Drupal\meck_search\SiteScope::searchThisSite()) {
+  if (!$view || $view->id() !== 'search' || !empty($view->result)) {
+    return;
+  }
+  // 1.9.0: no search words, no query: ask for some instead of "No pages
+  // matched".
+  if (\Drupal\meck_search\SearchInput::viewHasNoKeyword($view)) {
+    $variables['empty'] = [
+      '#type' => 'inline_template',
+      '#template' => '<div class="meck-search-empty meck-search-empty--prompt"><p>{{ "Type a word or phrase in the search box, then select Search."|t }}</p></div>',
+      '#cache' => ['contexts' => ['url.query_args']],
+    ];
+    return;
+  }
+  if (!\Drupal\meck_search\SiteScope::searchThisSite()) {
     return;
   }
   $keyword = trim((string) \Drupal::request()->query->get('keyword', ''));

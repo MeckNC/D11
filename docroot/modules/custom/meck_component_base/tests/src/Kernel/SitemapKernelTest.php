@@ -61,6 +61,7 @@ class SitemapKernelTest extends KernelTestBase {
   public function testRobots(): void {
     $body = (string) (new RobotsTxtController())->content()->getContent();
     $this->assertStringContainsString("User-agent: *\nDisallow: /admin/", $body);
+    $this->assertStringContainsString("\nDisallow: /search?\n", $body);
     $this->assertMatchesRegularExpression('#\nSitemap: https?://[^/\s]+/sitemap\.xml\n$#', $body);
   }
 
