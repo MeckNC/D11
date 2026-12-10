@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1 – Dec. 10, 2026
+
+- Editoria11y: each thumbnail link is named by `aria-label` ("View larger photo N of M: alt text") instead of a visually hidden span.
+- The overlay's empty placeholder image is `role="presentation"` while closed; the script removes the role when it sets the photo's alt text and restores it on close.
+
 ## 1.5.0 – Dec. 9, 2026
 
 - Width (Mike, Dec. 9): new "Width in the column" (100%, the default; 75%; 67%; 50%) and "Place the

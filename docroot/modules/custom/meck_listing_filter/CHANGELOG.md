@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.1 – Dec. 10, 2026
+
+- Editoria11y: card photos with empty alt text (grid listings) are `role="presentation"`; the card title link names the card. Wide listings keep their alt text.
 
 ## 1.7.0 – Dec. 9, 2026
 

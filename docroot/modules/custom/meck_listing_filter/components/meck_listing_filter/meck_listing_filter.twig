@@ -153,8 +153,10 @@
                 <article class="mlf-card{{ item.image ? '' : ' mlf-card--no-image' }}">
                   {% if item.image %}
                     <div class="mlf-card__image">
-                      {# Grid listings: the title names the place, so the photo is decorative (1.4.0). #}
-                      <img src="{{ item.image.src }}"{% if item.image.srcset %} srcset="{{ item.image.srcset }}" sizes="(min-width: 90em) 22vw, (min-width: 64em) 28vw, (min-width: 40em) 45vw, 100vw"{% endif %} alt="{{ view ? '' : item.image.alt }}"{% if item.image.width and item.image.height %} width="{{ item.image.width }}" height="{{ item.image.height }}"{% endif %} loading="lazy" decoding="async">
+                      {# Grid listings: the title names the place, so the photo is decorative (1.4.0)
+                         and kept out of the accessibility tree (1.7.1). #}
+                      {% set card_alt = view ? '' : item.image.alt %}
+                      <img src="{{ item.image.src }}"{% if item.image.srcset %} srcset="{{ item.image.srcset }}" sizes="(min-width: 90em) 22vw, (min-width: 64em) 28vw, (min-width: 40em) 45vw, 100vw"{% endif %} alt="{{ card_alt }}"{% if card_alt is empty %} role="presentation"{% endif %}{% if item.image.width and item.image.height %} width="{{ item.image.width }}" height="{{ item.image.height }}"{% endif %} loading="lazy" decoding="async">
                     </div>
                   {% endif %}
                   <div class="mlf-card__body">

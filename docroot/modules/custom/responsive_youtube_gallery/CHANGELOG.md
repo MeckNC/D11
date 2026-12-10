@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.2 – Dec. 10, 2026
+
+- Editoria11y: video thumbnails are decorative (`role="presentation"`); the link or button names the video.
+
 ## 1.7.1 – Nov. 30, 2026
 
 - Thumbnails fill their 16:9 box again, without YouTube's black bar along
