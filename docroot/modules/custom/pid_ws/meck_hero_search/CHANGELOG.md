@@ -7,6 +7,11 @@
 
 
 
+## 1.13.1 – Dec. 10, 2026
+
+- Department hero: the intro under the title is wider, up to the 75-character reading width
+  (it was 40rem, about 640px).
+
 ## 1.13.0 – Dec. 9, 2026
 
 - Heading styles: a Heading style choice next to each heading level (main heading, Popular searches

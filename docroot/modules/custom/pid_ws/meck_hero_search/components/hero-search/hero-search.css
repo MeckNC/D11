@@ -719,6 +719,12 @@
 .meck-hero-search--dept .meck-hero-search__intro {
   margin-bottom: 0;
 }
+/* 1.13.1 (Mike, Dec. 10, 2026): the department hero's intro was too narrow
+   (40rem, about 640px); it now runs to the reading width, 75 characters. */
+.meck-hero-search--dept.meck-hero-search--photo .meck-hero-search__intro,
+.meck-hero-search--dept .meck-hero-search__intro {
+  max-width: 75ch;
+}
 /* 1.12.5 (Mike, Dec. 8, 2026): on wide screens the department hero's text
    sat low (the hero's top padding plus 2rem more above the breadcrumb, and
    the intro ran into the wave). Less space above, more above the wave. */
