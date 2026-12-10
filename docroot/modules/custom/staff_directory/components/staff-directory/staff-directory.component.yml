@@ -6,6 +6,8 @@ libraryOverrides:
   dependencies:
     - core/drupal
     - core/once
+    # 1.7.0: Save contact is a Meck button.
+    - meck_buttons/buttons
 props:
   type: object
   required: [id]

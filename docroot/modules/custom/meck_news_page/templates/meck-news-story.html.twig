@@ -12,15 +12,19 @@
  * - image: the featured image (render array) or NULL.
  * - image_title, image_caption: plain text.
  * - gallery: the photo gallery (render array) or NULL.
+ * - breadcrumb_in_header: TRUE when the title band shows the standard
+ *   breadcrumb (1.5.0); the "News" breadcrumb here is then left out.
  */
 #}
 <div class="meck-news-story{{ image ? ' meck-news-story--has-image' }}">
+  {% if not breadcrumb_in_header %}
   <nav class="meck-news-story__breadcrumb" aria-label="{{ 'Breadcrumb'|t }}">
     <ol>
       <li><a href="{{ news_url }}">{{ 'News'|t }}</a></li>
       <li aria-current="page">{{ title }}</li>
     </ol>
   </nav>
+  {% endif %}
   <div class="meck-news-story__columns">
     <div class="meck-news-story__body">{{ body }}</div>
     {% if image %}

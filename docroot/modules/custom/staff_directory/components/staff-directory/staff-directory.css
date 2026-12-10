@@ -21,7 +21,7 @@
 .sdir.bg-meckco-color-faded-purple { background-color: var(--meck-county-2020-faded-purple, #f5f5fa); }
 .sdir.bg-meckco-color-overlay-gray { background-color: var(--meck-county-2020-overlay-gray, #f5f5f6); }
 .sdir.bg-meckco-color-white { background-color: #fff; }
-.sdir__wrap { padding: 2rem 1.5rem 2.5rem; max-width: 72rem; margin-inline: auto; }
+.sdir__wrap { padding: 2rem 1.5rem 2.5rem; margin-inline: auto; } /* 1.7.0: fills its section column like the blocks around it (was max-width 72rem). */
 .sdir--bg-none .sdir__wrap { padding-inline: 0; }
 .sdir a:not(.usa-button) { color: var(--sdir-link); text-decoration: underline; text-underline-offset: 2px; }
 .sdir a:not(.usa-button):hover { text-decoration-thickness: 2px; }
@@ -110,6 +110,8 @@
 .sdir .sdir__fact dt::after { content: ": "; }
 .sdir .sdir__fact dd { display: inline; margin: 0; }
 .sdir .sdir__fact a { overflow-wrap: anywhere; display: inline-block; padding: .125rem 0; }
+/* 1.7.0: an email address breaks only at its <wbr> marks (after the @, before a dot), never mid-word; a single part longer than the card still wraps. */
+.sdir .sdir__fact a.sdir__email { overflow-wrap: break-word; word-break: normal; }
 /* 1.6.1: phone and email links: 24px tall targets, visible focus. */
 .sdir .sdir__fact a.sdir__contact-link { min-height: 24px; box-sizing: border-box; }
 .sdir .sdir__fact a.sdir__contact-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
@@ -172,19 +174,18 @@ html.sdir-lb-lock { overflow: hidden; }
 .sdir .sdir__copy-icon svg { width: 1em; height: 1em; }
 .sdir .sdir__copy .sdir__copy-icon--done, .sdir .sdir__copy.is-copied .sdir__copy-icon--copy { display: none; }
 .sdir .sdir__copy.is-copied .sdir__copy-icon--done { display: inline-flex; }
-/* 1.1.2: Save contact (the theme's red button; the theme gives its hover). */
+/* 1.1.2: Save contact. 1.7.0: a Meck button (solid blue) instead of the theme's red Secondary button; sized to fit the card and the list column. */
 .sdir .sdir__save-wrap { margin: .75rem 0 0; }
-.sdir .usa-button.sdir__save { position: relative; display: inline-flex; white-space: nowrap; max-width: 100%; align-items: center; gap: .5rem; box-sizing: border-box; min-height: 44px; margin: 0; border-radius: 12px; }
-.sdir .usa-button.sdir__save .fa-solid { font-size: 1rem; }
+.sdir .meck-button.sdir__save { position: relative; display: inline-flex; white-space: nowrap; min-width: 0; max-width: 100%; align-items: center; gap: .5rem; box-sizing: border-box; min-height: 44px; margin: 0; font-size: 1rem; }
+.sdir .meck-button.sdir__save .fa-solid { font-size: 1rem; }
 /* 1.4.4: the button text takes the button's white. The meck theme colors
    every span on a white, faded purple or overlay gray section #333333
    (2.75:1 on the red Secondary button). */
-.sdir .usa-button.sdir__save span { color: inherit; }
-.sdir .usa-button.sdir__save:focus-visible { outline: 3px solid var(--sdir-link); outline-offset: 2px; }
+.sdir .meck-button.sdir__save span { color: inherit; }
 .sdir--cards .sdir__person { flex-wrap: wrap; align-content: space-between; column-gap: .75rem; } /* 1.1.3: Save contact sits at the card bottom. */
 .sdir--cards .sdir__body { flex: 1 1 0; }
 .sdir--cards .sdir__save-wrap { flex: 1 1 100%; margin: 0; padding-top: .75rem; border-top: 1px solid #dfe1e2; }
-.sdir--cards .usa-button.sdir__save { width: 100%; justify-content: center; }
+.sdir--cards .meck-button.sdir__save { width: 100%; justify-content: center; }
 .sdir--list .sdir__save-wrap { flex: none; width: 11rem; align-self: center; margin: 0; text-align: right; }
 /* Keep the columns lined up on rows with no Save contact button. */
 .sdir--list .sdir__person:not(:has(> .sdir__save-wrap))::after { content: ""; flex: none; width: 11rem; }
@@ -201,7 +202,7 @@ html.sdir-lb-lock { overflow: hidden; }
 .sdir .sdir__li .sdir__li-icon, .sdir .sdir__li:hover .sdir__li-icon, .sdir .sdir__li:focus .sdir__li-icon { display: block; width: auto; height: 1em; margin: 0; font-size: 32px; line-height: 1; color: #0a66c2; }
 .sdir .sdir__li:hover { box-shadow: inset 0 0 0 2px #0a66c2; }
 .sdir .sdir__li:focus-visible { outline: 3px solid var(--sdir-link); outline-offset: 2px; box-shadow: inset 0 0 0 2px #0a66c2; }
-.sdir--cards .sdir__save-wrap--li .usa-button.sdir__save { flex: 1 1 auto; width: auto; min-width: 0; }
+.sdir--cards .sdir__save-wrap--li .meck-button.sdir__save { flex: 1 1 auto; width: auto; min-width: 0; }
 .sdir--cards .sdir__save-wrap--li:not(:has(.sdir__save)) { justify-content: flex-start; }
 .sdir--list .sdir__save-wrap--li { justify-content: flex-end; }
 /* Wider right column when any person has LinkedIn, so buttons still line up. */
@@ -236,7 +237,7 @@ html.sdir-lb-lock { overflow: hidden; }
   .sdir .sdir__az-off { border-color: GrayText; color: GrayText; }
   .sdir .sdir__copy { color: ButtonText; }
   .sdir .sdir__copy.is-copied { outline: 2px solid Highlight; }
-  .sdir .usa-button.sdir__save { border: 2px solid ButtonText; }
+  .sdir .meck-button.sdir__save { border: 2px solid ButtonText; }
   .sdir .sdir__li-mark, .sdir .sdir__li-icon { forced-color-adjust: none; }
   .sdir .sdir__li:focus-visible { outline-color: Highlight; }
   .sdir .sdir__zoom:focus, .sdir .sdir__lightbox .usa-button.sdir__lb-close:focus { outline-color: Highlight; }

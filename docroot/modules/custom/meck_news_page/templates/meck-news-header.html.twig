@@ -10,10 +10,17 @@
  * - buttons: label, url (Drupal Url).
  * - share_id: the Share dialog's id.
  * - share_dialog: the Meck Share dialog (meck_event_share), or NULL.
+ * - breadcrumb: the site's standard breadcrumb, set by the theme (1.5.0), or
+ *   NULL. When set it sits in the title band above the H1, as on every
+ *   other page, and the story drops its own "News" breadcrumb.
  */
 #}
 <div class="meck-news-header">
   <div class="meck-news-header__inner">
+    {% if breadcrumb %}
+      {#- The theme styles .meck-node-title__breadcrumb as in every title band. -#}
+      <div class="meck-news-header__breadcrumb meck-node-title__breadcrumb">{{ breadcrumb }}</div>
+    {% endif %}
     <div class="meck-news-header__text">
       <h1 class="meck-news-header__title">{{ title }}</h1>
       {% if date %}
