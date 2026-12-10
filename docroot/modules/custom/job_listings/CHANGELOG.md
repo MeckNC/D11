@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.5 – Dec. 10, 2026
+
+- Meck Buttons (Mike, Dec. 10, style guide 9.6): Search is a solid orange Meck button and
+  View job a white Meck button with orange text and border, instead of the USWDS
+  usa-button--secondary and usa-button--outline classes.
+
 ## 1.1.4 – Dec. 10, 2026
 
 - Buttons look like Meck buttons again (Mike, Dec. 10): the component's link rule

@@ -23,6 +23,12 @@
   border-radius: 0.25rem;
   font: inherit;
 }
+/* 1.1.1: USWDS takes the right border off every search input
+   ([type=search] { border-right: none }) and loads later, so the field
+   looked cut off on the right. */
+.meck-waste-search .meck-waste-search__input {
+  border-right: 1px solid #565c65;
+}
 .meck-waste-search__input:focus-visible {
   outline: 0.25rem solid #2491ff;
   outline-offset: 0;

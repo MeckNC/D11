@@ -219,8 +219,9 @@ final class JobListingsRenderer {
   /**
    * Whether the active theme is (or is based on) the meck theme.
    *
-   * The buttons use the meck theme's USWDS classes (usa-button
-   * usa-button--secondary and usa-button--outline). Other themes get the
+   * The buttons were the meck theme's USWDS classes (usa-button
+   * usa-button--secondary and usa-button--outline); since 1.1.5 they are
+   * Meck Buttons (meck_buttons, on every page). Other themes get the
    * small button_fallback library with the same look.
    */
   public static function themeHasMeckButtons(): bool {
