@@ -8,6 +8,7 @@
 declare(strict_types=1);
 
 use Drupal\meck_news_page\FieldSetup;
+use Drupal\meck_news_page\NewsBlockRestrictions;
 
 /**
  * Implements hook_install().
@@ -44,3 +45,32 @@ function meck_news_page_update_10102(): string {
 function meck_news_page_update_10103(): string {
   return FieldSetup::ensure() . ' ' . FieldSetup::defaultLayout();
 }
+
+/**
+ * The Responsive Table Builder block can be added on Meck News pages (1.5.2).
+ *
+ * Mike, Dec. 10, 2026: the Meck News display's Layout Builder Restrictions
+ * blocked the whole Mecklenburg Components category (saved before it
+ * existed). Only the table block is allowed from it; the allowed content
+ * fields are renamed from the old "news" bundle to "meck_news".
+ */
+function meck_news_page_update_10104(): string {
+  $display = \Drupal::entityTypeManager()->getStorage('entity_view_display')->load('node.meck_news.default');
+  if (!$display || !\Drupal::moduleHandler()->moduleExists('layout_builder_restrictions')) {
+    return 'No Meck News display with Layout Builder Restrictions: nothing to change.';
+  }
+  if (!\Drupal::moduleHandler()->moduleExists('responsive_table_builder')) {
+    return 'Responsive Table Builder is not on: nothing to change.';
+  }
+  $before = $display->getThirdPartySettings('layout_builder_restrictions');
+  $after = NewsBlockRestrictions::allowTableBuilder($before);
+  if ($after === $before) {
+    return 'The table block was already allowed on Meck News pages.';
+  }
+  foreach ($after as $key => $value) {
+    $display->setThirdPartySetting('layout_builder_restrictions', $key, $value);
+  }
+  $display->save();
+  return 'Meck News pages can now use the Responsive Table Builder block.';
+}
+
