@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.5.0 – Dec. 10, 2026
+
+- A tab can hold its own News or Events listing (Mike, Dec. 10): in the tab's
+  settings, "Tab N listing" picks News or Events, any News or Event
+  categories, any departments, how many and whether to show images. The
+  settings are saved with the tab, so tabs on different pages each show
+  their own topic, and anyone who can edit the tabs can change them (no
+  Block layout block to set up or share). Categories and departments both
+  must match: any ticked category AND any ticked department. It shows above
+  the tab's other content, through the Meck News Listing or Meck Events
+  Listing block, with their title and View all link off (the tab has its
+  own). A tab needs a listing or at least one picked component.
+- Saved tabs are unchanged (no listing). Library `builder` 1.5.0.
+
 ## 1.4.0 – Dec. 9, 2026
 
 - Heading style: a Heading style choice next to the heading level, so the

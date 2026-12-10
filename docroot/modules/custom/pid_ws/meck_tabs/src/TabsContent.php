@@ -342,6 +342,86 @@ class TabsContent {
     if (str_starts_with($ref, 'block:')) {
       $cache->addCacheTags(['config:block.block.' . substr($ref, 6)]);
     }
+    return $this->render($plugin, $ref, $cache, $heading_base);
+  }
+
+  /**
+   * Renders a tab's own News or Events listing (1.5.0, TabsListing).
+   *
+   * @param array $listing
+   *   The tab's listing data.
+   * @param string $instance
+   *   A stable id for this tab (HTML ids of the listing's search and pager).
+   *
+   * @return array
+   *   A render array, or [] for none.
+   */
+  public function buildListing(array $listing, string $instance, CacheableMetadata $cache, int $heading_base = 0): array {
+    $conf = TabsListing::configuration($listing);
+    if ($conf === NULL) {
+      return [];
+    }
+    [$plugin_id, $configuration] = $conf;
+    if (!$this->blockManager->hasDefinition($plugin_id)) {
+      return [];
+    }
+    try {
+      $plugin = $this->blockManager->createInstance($plugin_id, $configuration);
+    }
+    catch (PluginException $e) {
+      return [];
+    }
+    if (method_exists($plugin, 'setInstanceId')) {
+      $plugin->setInstanceId($instance);
+    }
+    return $this->render($plugin, $plugin_id, $cache, $heading_base);
+  }
+
+  /**
+   * Whether a listing type's block is installed (1.5.0).
+   */
+  public function hasListing(string $type): bool {
+    return isset(TabsListing::PLUGINS[$type]) && $this->blockManager->hasDefinition(TabsListing::PLUGINS[$type]);
+  }
+
+  /**
+   * Category options for a listing type: UUID => name (1.5.0).
+   *
+   * News: this site's News Categories and County News's (the listing's own
+   * list); Events: the Event Categories.
+   */
+  public function listingCategories(string $type): array {
+    try {
+      if ($type === 'news' && \Drupal::hasService('meck_news_listing.term_options')) {
+        $options = \Drupal::service('meck_news_listing.term_options')->options('news_category');
+        if (\Drupal::hasService('meck_news_listing.remote_categories')) {
+          $remote = array_diff_key((array) \Drupal::service('meck_news_listing.remote_categories')->map(), $options);
+          natcasesort($remote);
+          $options += $remote;
+        }
+        return array_map('strval', $options);
+      }
+      if ($type === 'events' && \Drupal::hasService('meck_events_listing.term_options')) {
+        return array_map('strval', \Drupal::service('meck_events_listing.term_options')->options('events_category'));
+      }
+    }
+    catch (\Throwable $e) {
+      $this->logger->warning('Meck Tabbed: @type categories could not be loaded: @m', ['@type' => $type, '@m' => $e->getMessage()]);
+    }
+    return [];
+  }
+
+  /**
+   * Department options: UUID => name (1.5.0), as the listings offer them.
+   */
+  public function listingDepartments(): array {
+    return class_exists('\Drupal\meck_search\SiteScope') ? \Drupal\meck_search\SiteScope::departmentOptions() : [];
+  }
+
+  /**
+   * Renders a block plugin into a tab (access, contexts, cache).
+   */
+  protected function render(BlockPluginInterface $plugin, string $ref, CacheableMetadata $cache, int $heading_base): array {
     // 1.3.5: the heading level the item's own headings start at (one below
     // the tabs heading), as configuration key meck_heading_base. Blocks that
     // know the key (Meck News and Events listings) number their headings

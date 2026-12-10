@@ -31,6 +31,25 @@ block.settings.meck_tabs:
                 sequence:
                   type: string
                   label: 'Reference: views:<view>:<display>, block_content:<uuid> or block:<block id>'
+              listing:
+                type: mapping
+                label: 'The tab''s own News or Events listing (1.5.0)'
+                mapping:
+                  type: { type: string, label: 'Listing: empty (none), news or events' }
+                  categories:
+                    type: sequence
+                    label: 'News Category or Event Category term UUIDs (empty = all)'
+                    sequence:
+                      type: string
+                      label: 'Term UUID'
+                  departments:
+                    type: sequence
+                    label: 'Department term UUIDs (empty = the site''s usual rule)'
+                    sequence:
+                      type: string
+                      label: 'Term UUID'
+                  count: { type: integer, label: 'How many: news 4, 6, 9 or 10 (pager); events 1-12' }
+                  display_images: { type: boolean, label: 'Show images' }
         default_tab: { type: string, label: 'Default open tab (link name)' }
         phone_mode: { type: string, label: 'Phone layout: swipe or stack' }
         selected_color: { type: string, label: 'Section heading color (palette ref; 1.0.0 selected tab color)' }
