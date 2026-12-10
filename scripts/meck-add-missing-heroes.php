@@ -10,6 +10,14 @@
  *   ... -- --source=... --like=... --apply
  *   ... -- --source=... --like=... --only=/clinical-services,/smile --apply
  *
+ * Without --like the heroes get the standard look (photo beside the text,
+ * the site's default gradient, H1 in the Heading 2 style, a full-width
+ * "Hero" section with no spacing, title band hidden), as on the Historic
+ * Landmarks property pages. Add --dept-photos to also give a Hero,
+ * department home with no background photo the photo of the live page's
+ * hero:
+ *   ... -- --source=https://tax.mecknc.gov --dept-photos
+ *
  * --like names a page on this site whose Meck Hero is the model: every new
  * hero copies its look (photo placement, gradient, band and text colors,
  * heading level and heading style) and the settings of the section it sits
@@ -27,6 +35,12 @@
  *   with empty alt text stays decorative. Photo focus is left at the middle;
  *   editors can set it in the block form.
  *
+ * The page copy pasted many live heroes into a Meck Text block as plain
+ * markup (a <section> holding the hero photo, its text and its buttons).
+ * When a hero is added, that pasted section is taken out of the text, so
+ * the photo and text do not show twice; a Meck Text block left empty is
+ * removed.
+ *
  * Left alone: pages that already have any hero block (Meck Hero, Gradient
  * Hero, Department or Search hero, Services hero), pages whose live page has
  * no hero or does not exist, and pages without a layout of their own. A page
@@ -39,6 +53,7 @@
  * (tempstore) is cleared. Running it again changes nothing.
  */
 
+use Drupal\Component\Utility\Html;
 use Drupal\layout_builder\Plugin\SectionStorage\OverridesSectionStorage;
 use Drupal\layout_builder\Section;
 use Drupal\layout_builder\SectionComponent;
@@ -47,6 +62,7 @@ use Drupal\meck_hero\Plugin\Block\MeckHeroBlock;
 
 $args = (array) ($extra ?? []);
 $apply = in_array('--apply', $args, TRUE);
+$dept_photos = in_array('--dept-photos', $args, TRUE);
 $source = '';
 $like = '';
 $only = [];
@@ -70,10 +86,6 @@ if (!preg_match('#^https://[a-z0-9.-]+\.mecknc\.gov$#i', $source)) {
   echo "Name the live site with --source=, for example --source=https://health.mecknc.gov\n";
   exit(1);
 }
-if ($like === '') {
-  echo "Name the model hero's page with --like=, for example --like=/service/hiv-sti-community-services\n";
-  exit(1);
-}
 if (!\Drupal::service('plugin.manager.block')->hasDefinition('meck_hero')) {
   echo "Meck Hero is not installed on this site. Nothing changed.\n";
   return;
@@ -94,7 +106,7 @@ $node_for = static function (string $path) use ($aliases, $storage): ?object {
   $internal = $aliases->getPathByAlias($path);
   return preg_match('#^/node/(\d+)$#', $internal, $m) ? $storage->load($m[1]) : NULL;
 };
-$model = $node_for($like);
+$model = $like !== '' ? $node_for($like) : NULL;
 $model_component = NULL;
 $model_section = NULL;
 if ($model && $model->hasField(OverridesSectionStorage::FIELD_NAME)) {
@@ -107,14 +119,26 @@ if ($model && $model->hasField(OverridesSectionStorage::FIELD_NAME)) {
     }
   }
 }
-if (!$model_component) {
+if ($like !== '' && !$model_component) {
   echo "$like has no Meck Hero on this site. Nothing changed.\n";
   exit(1);
 }
-$mc = $model_component->get('configuration');
-$style = array_intersect_key($mc, array_flip(['heading_level', 'heading_display', 'photo_layout', 'gradient', 'band_color', 'text_color']));
-$hide_title = $model->hasField('field_page_title_color') ? (int) ($model->get('field_page_title_color')->hide_title ?? 0) : 1;
-echo "Model: $like (node/" . $model->id() . '): ' . implode(', ', array_map(fn($k, $v) => "$k=" . ($v === '' ? "''" : $v), array_keys($style), $style)) . '; section ' . $model_section->getLayoutId() . '; title band ' . ($hide_title ? 'hidden' : 'shown') . "\n\n";
+if ($model_component) {
+  $mc = $model_component->get('configuration');
+  $style = array_intersect_key($mc, array_flip(['heading_level', 'heading_display', 'photo_layout', 'gradient', 'band_color', 'text_color']));
+  $hide_title = $model->hasField('field_page_title_color') ? (int) ($model->get('field_page_title_color')->hide_title ?? 0) : 1;
+  echo "Model: $like (node/" . $model->id() . '): ' . implode(', ', array_map(fn($k, $v) => "$k=" . ($v === '' ? "''" : $v), array_keys($style), $style)) . '; section ' . $model_section->getLayoutId() . '; title band ' . ($hide_title ? 'hidden' : 'shown') . "\n\n";
+}
+else {
+  if (!\Drupal::service('plugin.manager.core.layout')->hasDefinition('meck_full_width')) {
+    echo "The Meck full-width section is not on this site. Name a model page with --like=. Nothing changed.\n";
+    exit(1);
+  }
+  $mc = [];
+  $style = ['heading_level' => '1', 'heading_display' => '2', 'photo_layout' => 'beside', 'gradient' => '', 'band_color' => '', 'text_color' => ''];
+  $hide_title = 1;
+  echo "Model: none; the standard look (photo beside the text, site gradient, H1 as Heading 2, full-width section, title band hidden)\n\n";
+}
 
 // ----------------------------------------------------------- Live heroes.
 // The hero on a live page, or NULL (no hero), or FALSE (page not found).
@@ -276,13 +300,109 @@ $hero_section = static function (array $hero, object $media, string $label) use 
     'focus_y' => NULL,
     'focus_mode' => '',
   ] + $style + $mc;
+  if (!$model_section) {
+    $section = new Section('meck_full_width', ['label' => 'Hero', 'bg_color' => '', 'spacing_outer' => 'remove', 'spacing_inner' => 'remove']);
+    $section->setThirdPartySetting('lb_plus', 'uuid', $uuid->generate());
+    $section->appendComponent(new SectionComponent($uuid->generate(), 'column_one', $conf));
+    return $section;
+  }
   $section = new Section($model_section->getLayoutId(), $model_section->getLayoutSettings(), [], $model_section->getThirdPartySettings('lb_plus') ? ['lb_plus' => ['uuid' => $uuid->generate()] + $model_section->getThirdPartySettings('lb_plus')] : []);
   $section->appendComponent(new SectionComponent($uuid->generate(), $model_component->getRegion(), $conf));
   return $section;
 };
 
-$add_hero = static function (object $revision, Section $section, string $log) use ($hide_title): void {
+// Takes the live hero that the page copy pasted into a Meck Text block (a
+// <section> holding the hero photo $src) out of $sections. Returns how many
+// were taken out. A wrapper holding nothing else goes with it; a Meck Text
+// block left with no text and no media is removed, and so is a section
+// left with no blocks.
+$strip_pasted = static function (array &$sections, string $src): int {
+  if (!preg_match('~widen\.net/content/([a-z0-9]+)/~i', $src, $m)) {
+    return 0;
+  }
+  $needle = '/content/' . $m[1] . '/';
+  $removed = 0;
+  foreach ($sections as $delta => $section) {
+    foreach ($section->getComponents() as $component) {
+      if ($component->getPluginId() !== 'meck_text') {
+        continue;
+      }
+      $conf = $component->get('configuration');
+      $html = (string) ($conf['data']['text']['value'] ?? '');
+      if (stripos($html, $needle) === FALSE) {
+        continue;
+      }
+      $doc = Html::load($html);
+      $xp = new \DOMXPath($doc);
+      $hit = NULL;
+      foreach ($xp->query('//section') as $candidate) {
+        foreach ($candidate->getElementsByTagName('img') as $img) {
+          if (stripos($img->getAttribute('src'), $needle) !== FALSE) {
+            $hit = $candidate;
+            break 2;
+          }
+        }
+      }
+      if (!$hit) {
+        continue;
+      }
+      $only_child = static function (\DOMNode $n): bool {
+        foreach ($n->parentNode->childNodes as $sibling) {
+          if ($sibling !== $n && ($sibling instanceof \DOMElement || trim($sibling->textContent) !== '')) {
+            return FALSE;
+          }
+        }
+        return TRUE;
+      };
+      while ($hit->parentNode instanceof \DOMElement && $hit->parentNode->nodeName === 'div' && $only_child($hit)) {
+        $hit = $hit->parentNode;
+      }
+      $hit->parentNode->removeChild($hit);
+      $left = Html::serialize($doc);
+      $removed++;
+      if (trim(strip_tags($left, '<img><iframe><video><table><drupal-media><svg><form><embed><object>')) === '') {
+        $section->removeComponent($component->getUuid());
+        if (!$section->getComponents()) {
+          unset($sections[$delta]);
+        }
+        continue;
+      }
+      $conf['data']['text']['value'] = $left;
+      $component->setConfiguration($conf);
+    }
+  }
+  return $removed;
+};
+
+// Saves $sections as a new revision of $revision, in the same state.
+$save_layout = static function (object $revision, array $sections, string $log): void {
+  $state = $revision->hasField('moderation_state') ? $revision->get('moderation_state')->value : NULL;
+  $revision->set(OverridesSectionStorage::FIELD_NAME, array_values($sections));
+  $revision->setNewRevision(TRUE);
+  $revision->setRevisionLogMessage($log);
+  $revision->setRevisionCreationTime(\Drupal::time()->getRequestTime());
+  if ($state) {
+    $revision->set('moderation_state', $state);
+  }
+  $revision->save();
+};
+
+// The Hero, department home blocks of a revision that have no photo.
+$dept_missing = static function (object $revision): array {
+  $out = [];
+  foreach ($revision->get(OverridesSectionStorage::FIELD_NAME)->getSections() as $s) {
+    foreach ($s->getComponents() as $c) {
+      if ($c->getPluginId() === 'meck_hero_dept' && trim((string) ($c->get('configuration')['data']['bg_media'] ?? '')) === '') {
+        $out[] = $c;
+      }
+    }
+  }
+  return $out;
+};
+
+$add_hero = static function (object $revision, Section $section, string $log, string $src = '') use ($hide_title, $strip_pasted): void {
   $sections = $revision->get(OverridesSectionStorage::FIELD_NAME)->getSections();
+  $strip_pasted($sections, $src);
   $state = $revision->hasField('moderation_state') ? $revision->get('moderation_state')->value : NULL;
   $revision->set(OverridesSectionStorage::FIELD_NAME, array_merge([$section], array_values($sections)));
   if ($hide_title && $revision->hasField('field_page_title_color')) {
@@ -309,6 +429,7 @@ $has_hero = static function (object $node) use ($hero_ids): bool {
   return FALSE;
 };
 
+$front = (string) $aliases->getAliasByPath((string) \Drupal::config('system.site')->get('page.front'));
 $ids = $storage->getQuery()->accessCheck(FALSE)->sort('nid')->execute();
 $tally = ['changed' => 0, 'has hero' => 0, 'no live hero' => 0, 'not on live' => 0, 'no own layout' => 0, 'no photo' => 0, 'failed' => 0];
 $lists = ['no photo' => [], 'no own layout' => [], 'failed' => []];
@@ -328,6 +449,55 @@ foreach (array_chunk($ids, 50) as $chunk) {
     }
     $latest_id = $storage->getLatestRevisionId($node->id());
     $latest = $latest_id && $latest_id != $node->getRevisionId() ? $storage->loadRevision($latest_id) : NULL;
+    if ($dept_photos && ($dept_missing($node) || ($latest && $dept_missing($latest)))) {
+      $hero = NULL;
+      try {
+        $hero = $live_hero($path);
+        if (!is_array($hero) && $path === $front) {
+          $hero = $live_hero('/');
+        }
+      }
+      catch (\Throwable $e) {
+        $tally['failed']++;
+        $lists['failed'][] = "$path (" . $e->getMessage() . ')';
+        continue;
+      }
+      $why = NULL;
+      $media = is_array($hero) && $hero['src'] !== '' ? $widen($hero['src'], $why) : NULL;
+      if (!$media) {
+        $tally['no photo']++;
+        $lists['no photo'][] = $path . ' (Hero, department home: ' . (is_array($hero) && $hero['src'] !== '' ? 'live photo ' . $hero['src'] . ($why ? "\n      why: $why" : '') : "no hero photo on $source") . ')';
+        continue;
+      }
+      $tally['changed']++;
+      echo ($apply ? 'CHANGED ' : 'WOULD CHANGE ') . 'node/' . $node->id() . ' ' . $path . ' [Hero, department home: photo ' . $media->label() . ($latest && $dept_missing($latest) ? '; also in its newer draft' : '') . "]\n";
+      if ($apply) {
+        $media->isNew() && $media->save();
+        foreach (array_filter([$node, $latest]) as $revision) {
+          $sections = $revision->get(OverridesSectionStorage::FIELD_NAME)->getSections();
+          $set = 0;
+          foreach ($sections as $s) {
+            foreach ($s->getComponents() as $c) {
+              $conf = $c->get('configuration');
+              if ($c->getPluginId() === 'meck_hero_dept' && trim((string) ($conf['data']['bg_media'] ?? '')) === '') {
+                $conf['data']['bg_media'] = (string) $media->uuid();
+                $c->setConfiguration($conf);
+                $set++;
+              }
+            }
+          }
+          if ($set) {
+            $save_layout($revision, $sections, 'Hero, department home: background photo set from the hero on ' . $source . $path . '.');
+          }
+        }
+        foreach (['default', 'full'] as $mode) {
+          foreach (['', '.' . $node->language()->getId()] as $lang) {
+            $drafts->delete('node.' . $node->id() . '.' . $mode . $lang);
+          }
+        }
+      }
+      continue;
+    }
     if ($has_hero($node) && (!$latest || $has_hero($latest))) {
       $tally['has hero']++;
       continue;
@@ -375,20 +545,25 @@ foreach (array_chunk($ids, 50) as $chunk) {
     if ($latest) {
       $notes[] = 'also added to its newer draft';
     }
+    // On copies, so the page's own sections stay whole until it is saved.
+    $probe = array_map(static fn(Section $s): Section => Section::fromArray($s->toArray()), $node->get(OverridesSectionStorage::FIELD_NAME)->getSections());
+    if ($strip_pasted($probe, $hero['src'])) {
+      $notes[] = 'pasted copy of the hero taken out of the text';
+    }
     $tally['changed']++;
     echo ($apply ? 'CHANGED ' : 'WOULD CHANGE ') . 'node/' . $node->id() . ' ' . $path . ' "' . $hero['title'] . '"' . ($notes ? ' [' . implode('; ', $notes) . ']' : '') . "\n";
     if (!$apply) {
       continue;
     }
-    $log = "Meck Hero added, like the hero on $like, from the hero on " . $source . $path . '.';
+    $log = 'Meck Hero added' . ($like !== '' ? ", like the hero on $like," : '') . ' from the hero on ' . $source . $path . '.';
     $media->isNew() && $media->save();
     // The published (default) revision first, then a newer draft, so the
     // draft stays the latest revision.
     if (!$has_hero($node)) {
-      $add_hero($node, $hero_section($hero, $media, (string) $node->label()), $log);
+      $add_hero($node, $hero_section($hero, $media, (string) $node->label()), $log, $hero['src']);
     }
     if ($latest && !$has_hero($latest)) {
-      $add_hero($latest, $hero_section($hero, $media, (string) $node->label()), $log);
+      $add_hero($latest, $hero_section($hero, $media, (string) $node->label()), $log, $hero['src']);
     }
     foreach (['default', 'full'] as $mode) {
       foreach (['', '.' . $node->language()->getId()] as $lang) {
