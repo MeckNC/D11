@@ -1,0 +1,39 @@
+/**
+ * @file
+ * Edit rows (1.5.0): the fee CSV rows editor.
+ */
+.fee-rows__intro { max-width: 70ch; }
+.fee-rows__find { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem 1rem; margin: 1rem 0; }
+.fee-rows__label { display: block; font-weight: 600; margin-bottom: .25rem; }
+.fee-rows__find .fee-rows__label { width: 100%; margin: 0; }
+.fee-rows__input { min-height: 44px; padding: .5rem .75rem; font-size: 1rem; box-sizing: border-box; max-width: 100%; }
+.fee-rows__find .fee-rows__input { flex: 1 1 20rem; }
+.fee-rows__shown { margin: 0; color: #5d594d; }
+.fee-rows__table-wrap { overflow-x: auto; border: 1px solid #c0cfe9; border-radius: 10px; }
+.fee-rows__table { width: 100%; border-collapse: collapse; margin: 0; }
+.fee-rows__h { text-align: left; background: #eef2fa; padding: .5rem; font-size: .875rem; position: sticky; top: 0; }
+.fee-rows__h--code { width: 9%; } .fee-rows__h--service { width: 34%; } .fee-rows__h--fee { width: 10%; }
+.fee-rows__h--program { width: 18%; } .fee-rows__h--category { width: 13%; } .fee-rows__h--act { width: 16%; }
+.fee-rows__c { padding: .25rem .5rem; border-top: 1px solid #e3e9f4; vertical-align: middle; }
+.fee-rows__cell { width: 100%; min-height: 40px; box-sizing: border-box; padding: .25rem .5rem; font-size: .9375rem; border: 1px solid #8c97ad; border-radius: 6px; background: #fff; }
+.fee-rows__c--code .fee-rows__cell, .fee-rows__c--fee .fee-rows__cell { font-variant-numeric: tabular-nums; }
+.fee-rows__act { display: flex; flex-wrap: nowrap; align-items: center; gap: .625rem; }
+.fee-rows__del { flex: none; min-width: 5rem; min-height: 40px; padding: .25rem .75rem; border-radius: 8px; border: 2px solid #a32020; color: #a32020; background: #fff; font-weight: 600; cursor: pointer; }
+.fee-rows__del.is-undo { border-color: #283e79; color: #283e79; }
+.fee-rows__del:focus-visible, .fee-rows__cell:focus-visible, .fee-rows__input:focus-visible { outline: 2px solid #001e62; outline-offset: 2px; }
+.fee-rows__flag { white-space: nowrap; font-size: .8125rem; font-weight: 700; color: #6b4e0e; }
+.fee-rows__row.is-changed .fee-rows__c { background: #fbf6ea; }
+.fee-rows__row.is-bad .fee-rows__c { background: #fdecea; }
+.fee-rows__row.is-deleted .fee-rows__c { background: #eef0f4; }
+.fee-rows__row.is-deleted .fee-rows__cell { text-decoration: line-through; color: #5a6478; }
+.fee-rows__add { margin: 1.5rem 0; padding: 1rem 1.25rem; border: 1px solid #d5dcea; border-radius: 10px; }
+.fee-rows__add legend { font-weight: 700; font-size: 1.125rem; padding: 0 .25rem; }
+.fee-rows__add-fields { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end; margin-bottom: .75rem; }
+.fee-rows__add-field { flex: 1 1 9rem; min-width: 0; }
+.fee-rows__add-field--service { flex: 3 1 18rem; }
+.fee-rows__add-field .fee-rows__input { width: 100%; }
+.fee-rows__add-note { margin: .5rem 0 0; }
+.fee-rows__add-note:empty { display: none; }
+.fee-rows__bar { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; padding: .75rem 1rem; background: #fff; border: 2px solid #283e79; border-radius: 10px; }
+.fee-rows__changes { flex: 1 1 22rem; margin: 0; }
+.fee-rows__bar .form-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0; }

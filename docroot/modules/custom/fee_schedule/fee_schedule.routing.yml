@@ -1,0 +1,29 @@
+# 1.5.0: tools for a block whose fees come from a CSV file. Editors who may
+# edit the media item only; visitors never get a link to the file.
+fee_schedule.rows:
+  path: '/admin/content/fee-schedule/{media}/rows'
+  defaults:
+    _form: '\Drupal\fee_schedule\Form\FeeScheduleRowsForm'
+    _title: 'Edit fee rows'
+  requirements:
+    _entity_access: 'media.update'
+    media: \d+
+  options:
+    _admin_route: TRUE
+    parameters:
+      media:
+        type: entity:media
+
+fee_schedule.download:
+  path: '/admin/content/fee-schedule/{media}/download'
+  defaults:
+    _controller: '\Drupal\fee_schedule\Controller\FeeScheduleDownload::download'
+  requirements:
+    _entity_access: 'media.update'
+    media: \d+
+  options:
+    _admin_route: TRUE
+    no_cache: TRUE
+    parameters:
+      media:
+        type: entity:media

@@ -1,5 +1,42 @@
 # Changelog
 
+## 1.5.0 – Dec. 11, 2026
+
+Fees from a CSV file, for long schedules such as the Public Health fee schedule (472 fees),
+which outgrew the 200-fee block and lived in embedded JavaScript.
+
+- **Fee data** group: "Where the fees come from" is *Entered in this block (up to 200
+  fees)* (as before, the default) or *A CSV file (any number of fees)*. A CSV is a local
+  Document media item chosen with the Meck media picker ("Choose document"). Acquia DAM
+  documents are not offered: Edit rows saves new files, which only a local file can take.
+- The first row names the columns, in any order: Code, Description, Cost, Program,
+  Service area (also Unit, Notes). Description and Cost are required. Rows show in the
+  file's order in one table; Service area is the category filter. "163.57" shows as
+  "$163.57", "1.50-3.00" as "$1.50–$3.00". Excel's "CSV UTF-8" and plain "CSV" both read.
+- Optional **Code** and **Program** columns (shown when the file uses them) and
+  **Service / Fee column headings** (for example "Treatment or service", "FY 27 fee").
+- Under the file picker (editors only): "N fees read", **Download current CSV** (an
+  editor-only download route; visitors get no link to the file), **Edit rows** (opens in
+  a new tab) and the **file check**: rows with no description or cost, costs that are
+  not amounts, exact duplicates, the same code and description with different costs, and
+  rows that differ only in capitals or spacing. Warnings only; they never block a save.
+- **Edit rows** page (`/admin/content/fee-schedule/{media}/rows`, media update access):
+  find a row, edit any cell, Delete / Undo per row (the status, "Changed", "Deleted",
+  "New" or "Check cost", to the right of the button), Add a row (warns about an exact
+  duplicate), an unsaved-changes bar, **Save new version** and Discard. Saving writes a
+  new CSV file on a new media revision with a log of the changes; the earlier file stays
+  on the earlier revision. The rows travel as one JSON field, so 472 rows never hit
+  `max_input_vars`. A save made meanwhile in another tab is not overwritten.
+- **Fees effective line (optional)**: "Fees effective November 2026." under the table and
+  at the end of the printout.
+- Printout: **line above the title** (for example "Mecklenburg County Public Health") and
+  **"Complete schedule — all N fees." / "Printed DATE."** (today's date, set when the
+  page is printed). New blocks have the count on; saved blocks keep their printout
+  unchanged. A file-based schedule prints without the dates box and intro, with centered
+  light headings and gray rules, as the FY 2027 printout.
+- No update hook. Install: replace the module folder, then `drush cr` (the new routes
+  need the cache clear).
+
 ## 1.4.8 – Dec. 10, 2026
 
 - Buttons look like Meck buttons again (Mike, Dec. 10): the component's link rule

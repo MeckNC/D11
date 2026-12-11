@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\fee_schedule;
 
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Link;
+use Drupal\Core\Url;
 use Drupal\meck_component_base\DisplayOptions;
 use Drupal\meck_component_base\ImportBox;
 use Drupal\meck_component_base\Heading;
@@ -37,6 +40,13 @@ final class FeeScheduleSpec {
           'title' => 'Dates',
           'open' => TRUE,
           'weight' => -40,
+        ],
+        // 1.5.0: fees entered in the block (up to 200) or read from a CSV
+        // file (no limit).
+        'data_source' => [
+          'title' => 'Fee data',
+          'open' => TRUE,
+          'weight' => -30,
         ],
         'bulk' => [
           'title' => 'Import from Excel or CSV',
@@ -84,12 +94,51 @@ final class FeeScheduleSpec {
           'description' => 'When someone last checked every fee. Editors see a reminder after 12 months.',
           'group' => 'dates',
         ],
+        'effective_text' => [
+          'type' => 'text',
+          'title' => 'Fees effective line (optional)',
+          'maxlength' => 80,
+          'description' => 'For example "November 2026". Shown under the table and at the end of the printout as "Fees effective November 2026." Leave empty for no line.',
+          'group' => 'dates',
+        ],
         'reviewed_by' => [
           'type' => 'text',
           'title' => 'Reviewed by (optional)',
           'maxlength' => 120,
           'description' => 'The office that keeps these fees, for example "Budget Office". Shown as "Last reviewed: DATE by OFFICE".',
           'group' => 'dates',
+        ],
+        'source' => [
+          'type' => 'radios',
+          'title' => 'Where the fees come from',
+          'options' => [
+            'block' => 'Entered in this block (up to 200 fees)',
+            'file' => 'A CSV file (any number of fees)',
+          ],
+          'default' => 'block',
+          'description' => 'A CSV file suits a long schedule kept in a spreadsheet. Its first row names the columns: Code, Description, Cost, Program, Service area (also Unit and Notes); Description and Cost are required. Rows show in the file\'s order.',
+          'group' => 'data_source',
+        ],
+        'data_file' => [
+          'type' => 'media',
+          'media_kind' => 'document',
+          'title' => 'Fee data file (CSV)',
+          'description' => 'A .csv Document in the Media Library (in Excel: File > Save As > "CSV UTF-8"). To change it later, use Download current CSV and Replace document, or Edit rows.',
+          'group' => 'data_source',
+        ],
+        'service_heading' => [
+          'type' => 'text',
+          'title' => 'Service column heading (optional)',
+          'maxlength' => 60,
+          'description' => 'For example "Treatment or service". Empty: "Service".',
+          'group' => 'data_source',
+        ],
+        'fee_heading' => [
+          'type' => 'text',
+          'title' => 'Fee column heading (optional)',
+          'maxlength' => 60,
+          'description' => 'For example "FY 27 fee". Empty: "Fee".',
+          'group' => 'data_source',
         ],
         'show_filter' => [
           'type' => 'checkbox',
@@ -135,6 +184,20 @@ final class FeeScheduleSpec {
           'default' => TRUE,
           'default_if_missing' => TRUE,
           'description' => 'Prints the whole table (every row, even when filtered) with the column headings repeated on each page.',
+          'group' => 'tools',
+        ],
+        'print_org' => [
+          'type' => 'text',
+          'title' => 'Printout: line above the title (optional)',
+          'maxlength' => 120,
+          'description' => 'For example "Mecklenburg County Public Health". Shown only on paper.',
+          'group' => 'tools',
+        ],
+        'print_count' => [
+          'type' => 'checkbox',
+          'title' => 'Printout: say how many fees and the date printed',
+          'default' => TRUE,
+          'description' => 'Adds "Complete schedule — all 472 fees." and "Printed December 11, 2026." under the title on paper.',
           'group' => 'tools',
         ],
         'none_text' => [
@@ -298,6 +361,21 @@ final class FeeScheduleSpec {
    */
   public static function validate(array $section): array {
     $errors = [];
+    if (($section['source'] ?? 'block') === 'file') {
+      // 1.5.0: a CSV file instead of the fees list.
+      if (trim((string) ($section['data_file'] ?? '')) === '') {
+        $errors['section.data_file'] = new TranslatableMarkup('Fee data file (CSV): choose the .csv document, or choose "Entered in this block".');
+      }
+      else {
+        $read = FeeScheduleCsv::read(FeeScheduleData::loadMedia((string) $section['data_file']));
+        if ($read['error'] !== '') {
+          $errors['section.data_file'] = new TranslatableMarkup('Fee data file (CSV): @error', ['@error' => $read['error']]);
+        }
+        elseif (!$read['rows']) {
+          $errors['section.data_file'] = new TranslatableMarkup('Fee data file (CSV): the file has no fees under its heading row.');
+        }
+      }
+    }
     $parsed = static::pastedRows($section);
     if ($parsed['rows']) {
       $problems = [];
@@ -332,7 +410,102 @@ final class FeeScheduleSpec {
    * Alters the editor form.
    */
   public static function alterElement(array &$element, array $section): void {
+    // 1.5.0: show the fees list and the import group for "Entered in this
+    // block", and the file picker and file tools for "A CSV file".
+    $parents = $element['#parents'] ?? [];
+    if (!$parents || !isset($element['data_source']['source'])) {
+      return;
+    }
+    $name = array_shift($parents) . implode('', array_map(static fn ($p): string => '[' . $p . ']', array_merge($parents, ['data_source', 'source'])));
+    $block = ['visible' => [':input[name="' . $name . '"]' => ['value' => 'block']]];
+    $file = ['visible' => [':input[name="' . $name . '"]' => ['value' => 'file']]];
+    foreach (['fees', 'bulk'] as $key) {
+      if (isset($element[$key])) {
+        $element[$key]['#states'] = $block;
+      }
+    }
+    foreach (['data_file', 'service_heading', 'fee_heading'] as $key) {
+      if (isset($element['data_source'][$key])) {
+        $element['data_source'][$key]['#states'] = $file;
+      }
+    }
+    $element['data_source']['file_tools'] = static::fileTools($section) + [
+      '#weight' => ($element['data_source']['data_file']['#weight'] ?? 0) + 0.5,
+      '#states' => $file,
+    ];
+  }
 
+  /**
+   * The saved fee file: rows read, Download current CSV, Edit rows and the
+   * file check (1.5.0).
+   */
+  public static function fileTools(array $section): array {
+    $box = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['fee-builder__file']],
+    ];
+    $media = FeeScheduleData::loadMedia((string) ($section['data_file'] ?? ''));
+    if ($media === NULL) {
+      $box['none'] = [
+        '#markup' => '<p class="mk-builder__help">' . new TranslatableMarkup('Choose the .csv file, then Update. The download link, Edit rows and the file check show here after that.') . '</p>',
+      ];
+      return $box;
+    }
+    $read = FeeScheduleCsv::read($media);
+    $box['#cache']['tags'] = $media->getCacheTags();
+    if ($read['error'] !== '') {
+      $box['error'] = [
+        '#markup' => '<p class="fee-builder__file-error">' . Html::escape($read['error']) . '</p>',
+      ];
+      return $box;
+    }
+    $file = $read['file'];
+    $box['status'] = [
+      '#markup' => '<p class="fee-builder__file-status">' . new TranslatableMarkup('%name: @count fees read.', ['%name' => $file->getFilename(), '@count' => count($read['rows'])]) . '</p>',
+    ];
+    $links = [];
+    $links[] = Link::fromTextAndUrl(new TranslatableMarkup('Download current CSV'), Url::fromRoute('fee_schedule.download', ['media' => $media->id()], ['attributes' => ['class' => ['meck-button', 'meck-button--solid', 'meck-button--blue', 'fee-builder__btn']]]))->toRenderable();
+    $edit = Url::fromRoute('fee_schedule.rows', ['media' => $media->id()], [
+      'attributes' => ['class' => ['meck-button', 'meck-button--white', 'meck-button--blue', 'fee-builder__btn'], 'target' => '_blank'],
+    ]);
+    if ($edit->access()) {
+      $links[] = Link::fromTextAndUrl(new TranslatableMarkup('Edit rows (opens in a new tab)'), $edit)->toRenderable();
+    }
+    $box['links'] = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['fee-builder__file-links']],
+    ] + $links;
+    $box['how'] = [
+      '#markup' => '<p class="mk-builder__help">' . new TranslatableMarkup('A few changes: Edit rows, then Save new version. Many changes: Download current CSV, edit it in Excel, save it as "CSV UTF-8", then use Replace document above. Either way the page shows the new fees after you save this block (and publish the page).') . '</p>',
+    ];
+    $box['check'] = static::checkList(FeeScheduleCsv::check($read['rows'], $read['lines']), $read['over']);
+    return $box;
+  }
+
+  /**
+   * The file check as a render array.
+   *
+   * @param string[] $issues
+   *   Messages from FeeScheduleCsv::check().
+   */
+  public static function checkList(array $issues, int $over = 0): array {
+    if ($over > 0) {
+      array_unshift($issues, (string) new TranslatableMarkup('@n rows after the first @max were left out.', ['@n' => $over, '@max' => FeeScheduleCsv::MAX_ROWS]));
+    }
+    if (!$issues) {
+      return ['#markup' => '<p class="fee-builder__check-ok">' . new TranslatableMarkup('File check: no problems found.') . '</p>'];
+    }
+    return [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['fee-builder__check']],
+      'title' => [
+        '#markup' => '<p class="fee-builder__check-title"><strong>' . \Drupal::translation()->formatPlural(count($issues), 'File check: 1 row to look at', 'File check: @count rows to look at') . '</strong> ' . new TranslatableMarkup('(warnings only; they do not stop a save)') . '</p>',
+      ],
+      'list' => [
+        '#theme' => 'item_list',
+        '#items' => array_map(static fn (string $m): array => ['#plain_text' => $m], $issues),
+      ],
+    ];
   }
 
   /**

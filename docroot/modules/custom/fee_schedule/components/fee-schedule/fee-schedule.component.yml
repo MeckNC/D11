@@ -42,3 +42,11 @@ props:
     button_style: { type: string }
     print_classes: { type: string, description: 'Print button classes (ButtonStyles::build(), 1.4.3).' }
     print_style: { type: string, description: 'Print button inline --fee-btn-* variables on a tint, or empty.' }
+    from_file: { type: boolean, description: '1.5.0: fees read from a CSV file (one table in file order; rows carry data-fee-cat).' }
+    has_code: { type: boolean }
+    has_program: { type: boolean }
+    service_heading: { type: string }
+    fee_heading: { type: string }
+    effective_text: { type: string, description: 'Shown as "Fees effective TEXT." under the table and on paper.' }
+    print_org: { type: string, description: 'A line above the title, on paper only.' }
+    print_count: { type: boolean, description: 'On paper: "Complete schedule — all N fees." and "Printed DATE."' }
