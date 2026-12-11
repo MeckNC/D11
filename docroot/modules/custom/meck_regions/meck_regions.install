@@ -90,6 +90,19 @@ function meck_regions_update_10007(): string {
 }
 
 /**
+ * Adds the optional Breadcrumb title to every page (1.0.17).
+ */
+function meck_regions_update_10008(): string {
+  \Drupal::moduleHandler()->loadInclude('meck_regions', 'module');
+  $manager = \Drupal::entityDefinitionUpdateManager();
+  if ($manager->getFieldStorageDefinition('meck_breadcrumb_title', 'node')) {
+    return 'The Breadcrumb title was already there.';
+  }
+  $manager->installFieldStorageDefinition('meck_breadcrumb_title', 'node', 'meck_regions', meck_regions_breadcrumb_title_definition());
+  return 'Added the Breadcrumb title to every page (the Edit form, beside URL alias).';
+}
+
+/**
  * Implements hook_install().
  */
 function meck_regions_install($is_syncing): void {

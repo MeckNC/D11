@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.17 – Dec. 11, 2026
+
+- Breadcrumb title (Mike, Dec. 11): an optional field on every page's Edit form (sidebar,
+  "Breadcrumb", beside URL alias). Filled in, the breadcrumb shows it for that page, also where
+  the page is a parent crumb; empty, the page title as before. The page heading does not change.
+  Update 10008 adds the field (a node base field, so every content type has it). Needs
+  meck_uswds 1.0.152.
+
 ## 1.0.16 – Dec. 11, 2026
 
 - "Use the abbreviation in the breadcrumb" (Mike, Dec. 11): a department site can show its
