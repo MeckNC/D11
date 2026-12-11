@@ -12,11 +12,16 @@
 # deploy. Leave "code" empty to restore the databases only. Tick "confirm": this
 # replaces the databases of every site in the backup.
 
-name: Roll back MEO Stage
+name: Roll back MEO Stage (or Dev)
 
 on:
   workflow_dispatch:
     inputs:
+      target:
+        description: 'Environment'
+        type: choice
+        options: ['stage', 'dev']
+        default: 'stage'
       backup:
         description: 'Backup name from the deploy run summary (pre-YYYYMMDD-HHMM)'
         required: true
@@ -38,18 +43,19 @@ permissions:
 
 env:
   MEO_GIT_URL: 'ssh://us-east-1.vcs.acquia.io/06a382e5-0607-4d86-b6d9-13154797b2e6'
-  MEO_SSH: 'mecklenburgmeo.stage@mecklenburgmeostage.ssh.prod.acquia-sites.com'
+  MEO_TARGET: ${{ inputs.target == 'dev' && 'dev' || 'stage' }}
+  MEO_SSH: ${{ inputs.target == 'dev' && (vars.MEO_DEV_SSH || 'mecklenburgmeo.dev@mecklenburgmeodev.ssh.prod.acquia-sites.com') || 'mecklenburgmeo.stage@mecklenburgmeostage.ssh.prod.acquia-sites.com' }}
   # The branch Stage runs (Acquia: Environments > Stage > Current code version).
-  MEO_BRANCH: ${{ vars.MEO_STAGE_BRANCH || 'stage-deploy' }}
+  MEO_BRANCH: ${{ inputs.target == 'dev' && (vars.MEO_DEV_BRANCH || 'dev-deploy') || (vars.MEO_STAGE_BRANCH || 'stage-deploy') }}
 
 jobs:
   rollback:
     runs-on: ubuntu-24.04
-    environment: meo-stage
+    environment: ${{ inputs.target == 'dev' && 'meo-dev' || 'meo-stage' }}
     timeout-minutes: 90
     # Same queue as deploys: never at the same time as one.
     concurrency:
-      group: meo-stage
+      group: ${{ inputs.target == 'dev' && 'meo-dev' || 'meo-stage' }}
       cancel-in-progress: false
     steps:
       - name: Check the inputs
@@ -91,7 +97,7 @@ jobs:
           set -euo pipefail
           . scripts/meo-stage-lib.sh
           if ! stage_sh "cd $MEO_ROOT && test -d docroot && echo ok" | grep -qx ok; then
-            echo "::error::Could not SSH into Stage as $MEO_SSH. Nothing was changed."; exit 1
+            echo "::error::Could not SSH into $MEO_TARGET as $MEO_SSH. Nothing was changed."; exit 1
           fi
           git remote add meo "$MEO_GIT_URL"
 
@@ -140,7 +146,7 @@ jobs:
             SHA=$(git rev-parse FETCH_HEAD)
             echo "Putting back $CODE ($SHA) from MEO's Git"
           fi
-          meo_push_and_wait "$SHA" "$MEO_BRANCH" stage-rollback
+          meo_push_and_wait "$SHA" "$MEO_BRANCH" "$MEO_TARGET-rollback"
 
       - name: Restore the databases
         run: |

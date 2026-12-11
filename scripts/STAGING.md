@@ -110,6 +110,27 @@ new once Acquia is back (a new Acquia API key and secret, and a new SSH key
 pair added to Acquia), and confirm `MEO_KNOWN_HOSTS` against Acquia's
 published host keys. Do not reuse keys made before the incident.
 
+## MEO Dev (Dec. 10, 2026)
+
+"Deploy to MEO Stage", "Stage site" and "Roll back MEO Stage" have an
+**Environment** choice: `stage` (default) or `dev`. Dev runs over SSH the same
+way, with its own queue (`meo-dev`). Set up once in GitHub (Settings > Secrets
+and variables > Actions):
+
+- `MEO_KNOWN_HOSTS`: add Dev's SSH host key line (check the fingerprint with
+  Acquia). Default host: `mecklenburgmeodev.ssh.prod.acquia-sites.com`.
+- Optional variables: `MEO_DEV_SSH` (if Dev's SSH address differs from
+  `mecklenburgmeo.dev@mecklenburgmeodev.ssh.prod.acquia-sites.com`),
+  `MEO_DEV_BRANCH` (default `dev-deploy`), `MEO_DEV_D11_SITES` (default `all`).
+- The deploy key (`MEO_SSH_PRIVATE_KEY`) must be on an Acquia account that can
+  SSH into Dev.
+
+First Dev deploy: the run makes the `dev-deploy` branch in MEO's Git and stops.
+Switch Dev to it in Acquia (Environments > Dev > Code), then run the deploy
+again with Environment `dev`. Dev deploys skip the search check, so they never
+change search settings. Databases copied from Stage to Dev need the Stage code
+on Dev (a D10 branch on a D11 database crashes every page).
+
 ## Backups and rolling back Stage
 
 Every deploy backs up each D11 site's database first ("backup", on by

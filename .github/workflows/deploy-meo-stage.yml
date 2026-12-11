@@ -43,16 +43,31 @@
 # and D11 code on a D10 database breaks that site. Without the variable the
 # run stops before pushing code. See scripts/STAGING.md.
 #
+# Dev (Dec. 10, 2026): "Environment" picks MEO Stage (default) or MEO Dev.
+# Dev uses MEO_DEV_SSH (default mecklenburgmeo.dev@mecklenburgmeodev.ssh.prod.
+# acquia-sites.com), the branch MEO_DEV_BRANCH (default dev-deploy), its own
+# queue ("meo-dev") and MEO_DEV_D11_SITES (default all: Dev's databases are
+# copies of Stage's). MEO_KNOWN_HOSTS must also hold Dev's SSH host key, and
+# the deploy key must be allowed on Dev. If the Dev branch does not exist
+# yet, the first run creates it and stops: switch Dev to that branch in
+# Acquia (Environments > Dev > Code), then run again. On Dev the search check
+# is skipped, so a deploy never changes search settings there.
+#
 # The "Test a pull request on Stage" workflow (stage-pr-test.yml) also runs
 # this one, for a pull request labeled ready-for-test. Both share one queue
 # ("meo-stage"): one deploy at a time, and GitHub keeps only the newest
 # waiting run, so a second waiting run replaces the first.
 
-name: Deploy to MEO Stage
+name: Deploy to MEO Stage (or Dev)
 
 on:
   workflow_dispatch:
     inputs:
+      target:
+        description: 'Environment'
+        type: choice
+        options: ['stage', 'dev']
+        default: 'stage'
       ref:
         description: 'Branch or tag to deploy'
         required: true
@@ -80,6 +95,9 @@ on:
         default: 'no'
   workflow_call:
     inputs:
+      target:
+        type: string
+        default: 'stage'
       ref:
         type: string
         required: true
@@ -116,19 +134,21 @@ permissions:
 
 env:
   MEO_GIT_URL: 'ssh://us-east-1.vcs.acquia.io/06a382e5-0607-4d86-b6d9-13154797b2e6'
-  MEO_SSH: 'mecklenburgmeo.stage@mecklenburgmeostage.ssh.prod.acquia-sites.com'
-  # The branch Stage runs (Acquia: Environments > Stage > Current code version).
-  MEO_BRANCH: ${{ vars.MEO_STAGE_BRANCH || 'stage-deploy' }}
+  # Stage or Dev (input "Environment").
+  MEO_TARGET: ${{ inputs.target == 'dev' && 'dev' || 'stage' }}
+  MEO_SSH: ${{ inputs.target == 'dev' && (vars.MEO_DEV_SSH || 'mecklenburgmeo.dev@mecklenburgmeodev.ssh.prod.acquia-sites.com') || 'mecklenburgmeo.stage@mecklenburgmeostage.ssh.prod.acquia-sites.com' }}
+  # The branch the environment runs (Acquia: Environments > Stage/Dev > Current code version).
+  MEO_BRANCH: ${{ inputs.target == 'dev' && (vars.MEO_DEV_BRANCH || 'dev-deploy') || (vars.MEO_STAGE_BRANCH || 'stage-deploy') }}
   PARALLEL: '5'
 
 jobs:
   deploy:
     runs-on: ubuntu-24.04
-    environment: meo-stage
+    environment: ${{ inputs.target == 'dev' && 'meo-dev' || 'meo-stage' }}
     timeout-minutes: 90
     # The queue is on the job, so manual runs and pull request runs share it.
     concurrency:
-      group: meo-stage
+      group: ${{ inputs.target == 'dev' && 'meo-dev' || 'meo-stage' }}
       cancel-in-progress: false
     outputs:
       sha: ${{ steps.commit.outputs.sha }}
@@ -141,7 +161,7 @@ jobs:
       # on a D10 database breaks that site, so only these get updb, modules
       # and imports. Keys: scripts/meck_modules.py site_key() (MEO's county is
       # www, parks is parkandrec, hlc is hl).
-      D11_SITES: ${{ vars.MEO_D11_SITES }}
+      D11_SITES: ${{ inputs.target == 'dev' && (vars.MEO_DEV_D11_SITES || 'all') || vars.MEO_D11_SITES }}
     steps:
       - name: D11 sites set?
         run: |
@@ -150,7 +170,8 @@ jobs:
             echo "Stage's sites started as Drupal 10 copies; pushing D11 code changes every site on Stage, so confirm which sites are D11 (scripts/STAGING.md)."
             exit 1
           fi
-          echo "D11 sites on Stage: $D11_SITES"
+          echo "Environment: $MEO_TARGET ($MEO_SSH), branch $MEO_BRANCH"
+          echo "D11 sites on $MEO_TARGET: $D11_SITES"
 
       - name: Pull request still waiting for this commit?
         if: ${{ inputs.pr_number }}
@@ -213,17 +234,27 @@ jobs:
           set -euo pipefail
           . scripts/meo-stage-lib.sh
           if ! stage_sh "cd $MEO_ROOT && test -d docroot && echo ok" | grep -qx ok; then
-            echo "::error::Could not SSH into Stage as $MEO_SSH. Nothing was changed. MEO_KNOWN_HOSTS needs the host key line for ${MEO_SSH#*@}, and the deploy key must be on an Acquia account that can SSH into MEO Stage."
+            echo "::error::Could not SSH into $MEO_TARGET as $MEO_SSH. Nothing was changed. MEO_KNOWN_HOSTS needs the host key line for ${MEO_SSH#*@}, and the deploy key must be on an Acquia account that can SSH into MEO Stage."
             exit 1
           fi
           git remote add meo "$MEO_GIT_URL"
           PREV=$(meo_branch_sha "$MEO_BRANCH")
+          if [ -z "$PREV" ] && [ "$MEO_TARGET" = "dev" ]; then
+            # First Dev deploy: make the branch, then Dev must be switched to it.
+            git push meo "$(git rev-parse HEAD):refs/heads/$MEO_BRANCH"
+            {
+              echo "## Made the branch \`$MEO_BRANCH\` in MEO's Git"
+              echo "Now switch Dev to it in Acquia (Codebases > mecklenburgmeo > Environments > Dev > Code), then run this deploy again with Environment dev."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Made $MEO_BRANCH in MEO's Git. Switch Dev to it in Acquia, then run again. Nothing else was changed."
+            exit 1
+          fi
           if [ -z "$PREV" ]; then
             echo "::error::$MEO_BRANCH is not a branch in MEO's Git. Set the MEO_STAGE_BRANCH variable to the branch Stage runs. Nothing was changed."
             exit 1
           fi
           echo "PREV=$PREV" >> "$GITHUB_ENV"
-          echo "SSH works; Stage runs $MEO_BRANCH ($PREV)."
+          echo "SSH works; $MEO_TARGET runs $MEO_BRANCH ($PREV)."
 
       - name: Pick the D11 sites
         id: pick
@@ -288,7 +319,7 @@ jobs:
             echo "To undo this deploy: Actions > Roll back MEO Stage, backup \`$NAME\`, code \`$PREV\`."
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Push to ${{ env.MEO_BRANCH }} and wait for Stage
+      - name: Push to ${{ env.MEO_BRANCH }} and wait for ${{ env.MEO_TARGET }}
         if: ${{ inputs.deploy_code }}
         run: |
           set -euo pipefail
@@ -302,10 +333,10 @@ jobs:
           if [ "$(git rev-parse FETCH_HEAD)" != "$PREV" ]; then
             echo "::error::$MEO_BRANCH moved during the run. Nothing pushed; run again."; exit 1
           fi
-          git push meo "$PREV:refs/tags/stage-before-$(date -u +%Y%m%d-%H%M)-${PREV:0:9}"
-          meo_push_and_wait "$SHA" "$MEO_BRANCH" stage
+          git push meo "$PREV:refs/tags/$MEO_TARGET-before-$(date -u +%Y%m%d-%H%M)-${PREV:0:9}"
+          meo_push_and_wait "$SHA" "$MEO_BRANCH" "$MEO_TARGET"
 
-      - name: updb, modules and cr on Stage sites
+      - name: updb, modules and cr on ${{ env.MEO_TARGET }} sites
         id: sites
         env:
           SITES: ${{ inputs.sites }}
@@ -355,8 +386,11 @@ jobs:
                 || echo "shared terms sync skipped: $uri"
               # Can the site index? Sets its search name; a missing write
               # token or a wrong name is listed in the summary, never fails.
-              stage_drush --uri="$uri" php:script scripts/meck-search-check.php -- --fix \
-                | grep -E '^SEARCH_(PROBLEM|FIXED)' >> "$SEARCH_NOTES" || true
+              # Not on Dev: a Dev deploy never changes search settings.
+              if [ "$MEO_TARGET" != "dev" ]; then
+                stage_drush --uri="$uri" php:script scripts/meck-search-check.php -- --fix \
+                  | grep -E '^SEARCH_(PROBLEM|FIXED)' >> "$SEARCH_NOTES" || true
+              fi
               echo "ok: $uri"
             else
               echo "FAILED: $uri"; echo "$uri" >> "$FAILED"

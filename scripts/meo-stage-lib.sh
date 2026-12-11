@@ -1,6 +1,6 @@
 # Helpers for the MEO Stage workflows (deploy-meo-stage.yml,
-# rollback-meo-stage.yml): a shell and Drush on Stage over SSH, and code
-# deploys by Git push. Source it in a workflow step: . scripts/meo-stage-lib.sh
+# rollback-meo-stage.yml, stage-site.yml): a shell and Drush on Stage (or
+# Dev: set MEO_SSH and MEO_TARGET=dev) over SSH, and code deploys by Git push. Source it in a workflow step: . scripts/meo-stage-lib.sh
 #
 # Why not Acquia CLI's API commands: MEO is an Acquia codebase, and Cloud
 # API tokens (even ones made by an account that can see MEO) do not list it,
@@ -47,21 +47,21 @@ meo_push_and_wait() {
   printf '%s\n' "$sha" > "$RUNNER_TEMP/meo-push/$MEO_MARK"
   git -C "$RUNNER_TEMP/meo-push" add -f "$MEO_MARK"
   git -C "$RUNNER_TEMP/meo-push" -c user.name="MEO Stage deploy" \
-    -c user.email="noreply@mecklenburgcountync.gov" commit -q -m "Deploy $sha to Stage"
+    -c user.email="noreply@mecklenburgcountync.gov" commit -q -m "Deploy $sha to ${MEO_TARGET:-stage}"
   top=$(git -C "$RUNNER_TEMP/meo-push" rev-parse HEAD)
   git worktree remove --force "$RUNNER_TEMP/meo-push"
   git push --force meo "$top:refs/heads/$branch"
   git push meo "$top:refs/tags/$prefix-$(date -u +%Y%m%d-%H%M)-${sha:0:9}"
-  echo "Pushed $sha to $branch; waiting for Stage to run it."
+  echo "Pushed $sha to $branch; waiting for ${MEO_TARGET:-stage} to run it."
   # Up to 20 minutes.
   while [ "$waited" -lt 1200 ]; do
     if [ "$(stage_sh "cat $MEO_ROOT/$MEO_MARK 2>/dev/null" || true)" = "$sha" ]; then
-      echo "Stage is running $sha (after ${waited}s)."
+      echo "${MEO_TARGET:-stage} is running $sha (after ${waited}s)."
       return 0
     fi
     sleep 20; waited=$((waited + 20))
   done
-  echo "::error::Stage did not start running $sha within 20 minutes. Check the task log in Acquia (Codebases > mecklenburgmeo > Environments > Stage), and that Stage runs the branch $branch."
+  echo "::error::${MEO_TARGET:-stage} did not start running $sha within 20 minutes. Check the task log in Acquia (Codebases > mecklenburgmeo > Environments), and that the environment runs the branch $branch."
   return 1
 }
 
