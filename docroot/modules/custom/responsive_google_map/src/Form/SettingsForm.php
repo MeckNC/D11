@@ -38,7 +38,7 @@ class SettingsForm extends ConfigFormBase {
     $form['api_key_where'] = [
       '#type' => 'item',
       '#title' => $this->t('Google Maps Embed API key (optional)'),
-      '#markup' => $this->t('@status Enter or change it on <a href=":url">Configuration > Meck Components > Keys and settings</a> (Google Map tab). Without a key, addresses and links use Google’s keyless embed.', [
+      '#markup' => $this->t('@status Enter or change it on <a href=":url">Configuration > Meck Components > Keys and settings</a> (Google Map tab). Maps use Google’s keyless embed for now, so the key is kept but not used.', [
         '@status' => MapRenderer::apiKey() !== '' ? $this->t('A key is set.') : $this->t('No key is set.'),
         ':url' => Url::fromRoute('meck_keys.settings')->toString(),
       ]),

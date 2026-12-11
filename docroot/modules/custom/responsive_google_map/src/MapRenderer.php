@@ -27,6 +27,10 @@ final class MapRenderer {
    * 1.2.2: $data['keyless'] = TRUE builds the keyless embed even when an
    * API key is set (Meck property maps; the key is limited to certain
    * websites, so keyed maps fail on hosts it does not list).
+   * 1.5.0 (Mike, Dec. 11, 2026): every map uses the keyless embed, as the
+   * property maps have since 1.2.2: Google refused the key on the Stage
+   * addresses, so keyed maps showed an error instead of the map. Pass
+   * $data['use_key'] = TRUE to use the Maps Embed API key again.
    * 1.3.0: $data['info_above'] = TRUE prints the location text and links
    * above the map instead of below it.
    */
@@ -50,7 +54,7 @@ final class MapRenderer {
       '#props' => [
         'id' => $id,
         'title' => $title,
-        'src' => self::embedUrl($map, $parsed, empty($data['keyless']) ? self::apiKey() : '', $langcode),
+        'src' => self::embedUrl($map, $parsed, (!empty($data['use_key']) && empty($data['keyless'])) ? self::apiKey() : '', $langcode),
         'location' => $location,
         'open_url' => self::searchUrl($link_query),
         'directions_url' => $map['directions'] && $link_query !== '' ? self::directionsUrl($link_query) : '',
