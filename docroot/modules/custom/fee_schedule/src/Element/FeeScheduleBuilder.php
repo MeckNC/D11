@@ -19,6 +19,7 @@ use Drupal\Core\Render\Attribute\FormElement;
 use Drupal\Core\Render\Element\FormElementBase;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\fee_schedule\FormattedText;
+use Drupal\fee_schedule\FeeScheduleCsv;
 use Drupal\fee_schedule\FeeScheduleData;
 use Drupal\fee_schedule\FeeScheduleSpec;
 use Drupal\filter\Entity\FilterFormat;
@@ -522,8 +523,23 @@ class FeeScheduleBuilder extends FormElementBase {
    * A single-image media picker (Media Library, falling back to autocomplete).
    */
   protected static function mediaElement(array $def, string $uuid): array {
-    $bundles = FeeScheduleData::imageMediaTypes();
     $id = $uuid !== '' ? FeeScheduleData::mediaIdFromUuid($uuid) : NULL;
+    if (($def['media_kind'] ?? 'image') === 'document') {
+      // 1.5.0: the fee CSV. Local Document media only (the Edit rows page
+      // saves new files on it), so no Acquia DAM tab.
+      $bundles = FeeScheduleCsv::mediaTypes();
+      if ($bundles && MediaPicker::available()) {
+        return MediaPicker::specElement($def, $bundles, $id, 'document');
+      }
+      // Keep the saved file when the picker cannot be shown.
+      return [
+        '#type' => 'item',
+        '#title' => new TranslatableMarkup($def['title']),
+        '#markup' => new TranslatableMarkup('The Media Library is not available on this site, so the fee file cannot be changed here.'),
+        'keep' => ['#type' => 'value', '#value' => $uuid],
+      ];
+    }
+    $bundles = FeeScheduleData::imageMediaTypes();
     $element_info = \Drupal::service('plugin.manager.element_info');
     $description = new TranslatableMarkup('@d Choose an image from the Media Library, for example an Acquia DAM (Widen) image. Its alternative text comes from the media item.', ['@d' => !empty($def['description']) ? new TranslatableMarkup($def['description']) : '']);
     if ($bundles && MediaPicker::available()) {

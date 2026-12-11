@@ -146,6 +146,16 @@
   .fee .fee__table tbody tr[data-fee-row]:hover { background: #fff; }
   .fee__buttons .usa-button, .fee .fee__clear { width: 100%; justify-content: center; }
 }
+/* 1.5.0: Code and Program columns, the "Fees effective" line and the
+   paper-only lines. */
+.fee__print-only { display: none; }
+.fee .fee__table td.fee__code { font-family: "Roboto Mono", ui-monospace, monospace; font-size: .9375rem; white-space: nowrap; }
+.fee .fee__table td.fee__program { font-size: .9375rem; }
+.fee--file .fee__table td.fee__fee, .fee--file .fee__table th.fee__fee-h { text-align: right; }
+.fee .fee__effective { font-weight: 700; margin: .75rem 0 0; }
+@container fee (max-width: 48rem) {
+  .fee--file .fee__table td.fee__fee { text-align: left; }
+}
 @media (forced-colors: active) {
   .fee .fee__table thead th, .fee .fee__table th.fee__group { border: 1px solid CanvasText; }
   .fee mark.fee__mark { background: Mark; color: MarkText; }
@@ -179,4 +189,16 @@
   .fee [data-fee-row][hidden], .fee [data-fee-group][hidden] { display: table-row !important; }
   .fee [data-fee-group][hidden] { display: table-row-group !important; }
   .fee .fee__table thead th { background: #fff; color: #000; border-bottom: 2px solid #000; }
+  /* 1.5.0: the printed fee schedule (as the FY 2027 printout). */
+  .fee .fee__print-only { display: block; margin: 0 0 .25rem; font-size: 10pt; }
+  .fee .fee__print-only[hidden] { display: none; }
+  .fee .fee__print-org { margin-bottom: .5rem; }
+  .fee .fee__print-meta:last-of-type { margin-bottom: 1rem; }
+  .fee--file .fee__stamp, .fee--file .fee__intro { display: none !important; }
+  .fee--file .fee__table thead th { font-weight: 400; text-align: center; border-bottom-width: 1px; }
+  .fee--file .fee__table thead th.fee__fee-h { text-align: right; }
+  .fee--file .fee__table td, .fee--file .fee__table th.fee__service { border-color: #9a9a9a !important; }
+  .fee .fee__table td.fee__code { font-size: 9pt; }
+  .fee .fee__table td.fee__program { font-size: 9pt; }
+  .fee .fee__effective { font-weight: 400; font-size: 10pt; }
 }

@@ -17,3 +17,15 @@ fontawesome:
   dependencies:
     - core/drupal
     - meck/icon-fa
+rows_editor:
+  # 1.5.0: Edit rows for a fee CSV file (admin page).
+  version: VERSION
+  js:
+    js/rows-editor.js: {}
+  css:
+    component:
+      css/rows.css: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once

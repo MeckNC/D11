@@ -101,3 +101,12 @@
   margin-top: 0.25em;
   font-size: 0.875em;
 }
+
+/* 1.5.0: the fee CSV file tools and file check. */
+.fee-builder__file { margin: .5rem 0 1rem; }
+.fee-builder__file-links { display: flex; flex-wrap: wrap; gap: .5rem .75rem; margin: .5rem 0; }
+.fee-builder__file-error { color: #a32020; font-weight: 600; }
+.fee-builder__check { padding: .75rem 1rem; border: 2px solid #b69542; border-radius: 10px; background: #fbf6ea; }
+.fee-builder__check-title { margin: 0 0 .25rem; }
+.fee-builder__check ul { margin: 0; padding-left: 1.25rem; }
+.fee-builder__check-ok { color: #2e5a1a; font-weight: 600; }

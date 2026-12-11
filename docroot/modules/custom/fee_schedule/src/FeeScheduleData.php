@@ -265,7 +265,9 @@ final class FeeScheduleData {
           }
         }
       }
-      if ($used + FeeScheduleSpec::pendingCount($section, $list) < (int) ($info['min_used'] ?? 0)) {
+      // 1.5.0: a block reading a CSV file needs no fees of its own.
+      $from_file = ($section['source'] ?? 'block') === 'file';
+      if (!$from_file && $used + FeeScheduleSpec::pendingCount($section, $list) < (int) ($info['min_used'] ?? 0)) {
         $errors["lists.$list.0." . array_key_first($info['fields'])] = new TranslatableMarkup('@plural: add at least @n @label.', [
           '@plural' => new TranslatableMarkup($info['plural']),
           '@n' => (int) $info['min_used'],

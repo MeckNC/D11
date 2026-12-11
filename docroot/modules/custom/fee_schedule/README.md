@@ -1,6 +1,6 @@
 # Fee Schedule
 
-Version 1.2.0 · Drupal ^10.3 || ^11 · WCAG 2.1 AA
+Version 1.5.0 · Drupal ^10.3 || ^11 · WCAG 2.1 AA
 
 A table of fees grouped by category (category, service, fee, unit, notes) with **Effective** and **Last reviewed** dates (optionally “by OFFICE”), a **Filter fees** text box and a **Category** list that filter the table live with a count (“Showing 3 of 9 fees matching “permit””) and a no-match message with a contact link, an official-source note with an optional PDF link, and a **Contact the office about a fee** button. On narrow containers (48rem / 768px or less) each row becomes a labeled card. Fees can also be added by pasting rows from Excel (tab or comma separated) or by importing an Excel or CSV file (1.2.0).
 
@@ -18,6 +18,17 @@ A table of fees grouped by category (category, service, fee, unit, notes) with *
 2. Run `drush updb -y && drush cr`. Version 1.2.0 has no update hook, so `updb` reports nothing to do; always clear caches.
 3. In Layout Builder choose **Add block → Mecklenburg Components → Fee schedule**.
 4. No new entity, media or config entity types are created; all settings live in the block configuration. The block needs no media.
+
+## Fees from a CSV file (1.5.0)
+
+For a long schedule kept in a spreadsheet. In **Fee data**, choose *A CSV file (any number of fees)* and pick a local Document media item (a `.csv`; in Excel: File > Save As > "CSV UTF-8").
+
+- Columns are matched by the first row's headings, in any order: **Code**, **Description** (or Service, Treatment), **Cost** (or Fee, Amount), **Program**, **Service area** (or Category), **Unit**, **Notes**. Description and Cost are required. Up to 5,000 rows and 2 MB.
+- Rows show in the file's order in one table. Service area drives the category filter. Plain amounts get a dollar sign and two decimals; ranges ("1.50-3.00") show as "$1.50–$3.00"; other text ("as cost") is kept.
+- Under the picker editors see the rows read, **Download current CSV** (an editor-only route, `fee_schedule.download`; visitors get no link), **Edit rows** and the **file check**.
+- **Edit rows** (`fee_schedule.rows`, `/admin/content/fee-schedule/{media}/rows`, needs update access to the media item): change any cell, add a row, delete or undo, then **Save new version**. It writes a new file on a new media revision (log: the changes); earlier versions stay in the media item's Revisions.
+- The page shows the new fees after the block is saved (Layout Builder) or, for Edit rows and Replace document, as soon as caches clear (the block carries the media and file cache tags).
+- The file's URL is a public file URL, as for any Document; it is simply never linked for visitors.
 
 ## Editor form
 

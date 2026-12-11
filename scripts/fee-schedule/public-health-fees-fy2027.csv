@@ -1,0 +1,473 @@
+﻿Code,Description,Cost,Program,Service area
+11976,Removal of contraceptive cap,163.57,Family Planning,Clinical services
+11981,Insert drug implant device,149.75,Family Planning,Clinical services
+11982,Azithromycin 500mg 1 tablet,172.59,Family Planning,Clinical services
+11983,Remove/insert drug implant,268.60,Family Planning,Clinical services
+17110,"Destruct lesion, 1-14",116.12,Family Planning,Clinical services
+17111,"Destruct lesion, 15 or more",138.24,STD,Clinical services
+31615,Tracheobronchoscopy through established tracheostomy incision,138.41,HIV Testing,Clinical services
+36415,Routine venipuncture,4.09,"FP, BCCCP, STD, TB, Refugee, Communicable Disease",Clinical services
+36416,Capillary blood draw,4.09,"FP, BCCCP, STD, TB, Refugee, Communicable Disease",Clinical services
+46924,Destruction of Lesion(s) Anus,359.75,Clinical,Clinical services
+54050,Destruction of Lesion(s) Penis,98.84,Clinical,Clinical services
+56405,"Incision and Drainage of Abscess, Vulva/Perineal",84.07,Clinical,Clinical services
+56820,Colposcopy Of the Vulva,86.10,"Family Planning, BCCP",Clinical services
+56821,Colposcopy Of The Vulva; With Biopsy (S),115.30,"Family Planning, BCCP",Clinical services
+57170,Fitting of diaphragm/cap,149.00,Family Planning,Clinical services
+57420,"Colposcopy Of The Entire Vagina, With Cervix If Present;",90.56,"Family Planning, BCCP",Clinical services
+57421,"Colposcopy Of the Entire Vagina, With Cervix If Present; With Biopsy (S)",122.09,"Family Planning, BCCP",Clinical services
+57452,Colposcopy of the Cervix,122.14,"Family Planning, BCCP",Clinical services
+57454,"Colposcopy of the cervix, with biopsy and endocervical curettage",163.02,"Family Planning, BCCP",Clinical services
+57455,"Colposcopy of the cervix, with biopsy",155.33,"Family Planning, BCCP",Clinical services
+57456,"Colposcopy of the cervix, with endocervical curettage",146.57,"Family Planning, BCCP",Clinical services
+57461,Colposcopy Of The Cervix Including Upper/Adjacent Vagina; With Loop Electrode,258.10,"Family Planning, BCCP",Clinical services
+57800,Dilation of cervical canal,149.00,Family Planning,Clinical services
+58110,Bx done w/colposcopy add-on,149.00,Family Planning,Clinical services
+58300,Insert intrauterine device,89.63,Family Planning,Clinical services
+58301,Remove intrauterine device,110.06,Family Planning,Clinical services
+71045,"Chest X-ray, Single view",23.87,Refugee/TB,Clinical services
+71046,"Chest Xray, 2 views",36.66,Refugee/TB,Clinical services
+71047,"Chest Xray, 3 views",46.94,Refugee/TB,Clinical services
+80053,Comprehensive Metabolic Profile,4.95,FP/TB/Refugee/EHI,Clinical services
+80061,Lipid panel,5.00,FP/STD/Refugee/TB/BCCCP,Clinical services
+80074,Acute Hepatitis Panel,59.25,TB/Refugee/Communicable Disease (CD),Clinical services
+80076,Hepatic function panel,3.90,FP/TB/Refugee/EHI,Clinical services
+80299,"Quantitative assay, drug",84.00,Clinical Services,Clinical services
+81002,Urinalysis nonauto w/o scope,12.00,Clinical Services,Clinical services
+81003,"Urinalysis, auto, w/o scope",4.20,Refugee,Clinical services
+81025,Urine pregnancy test,11.82,"FP, Refugee, STD",Clinical services
+82247,Bilirubin; total,3.15,TB,Clinical services
+82248,Bilirubin; direct,6.39,TB,Clinical services
+82270,"Occult blood, other sources",25.00,FP/BCCCP/Refugee,Clinical services
+82565,Creatinine; blood,3.00,TB,Clinical services
+82947,"Assay, glucose, blood quant",4.99,Clinical Services,Clinical services
+82977,"Glutamyltransferase, gamma (GGT)",3.00,TB,Clinical services
+83020,"Hemoglobin fractionation and quantitation; electrophoresis (eg, A2, S, C, and/or F)",15.48,"Refugee, community sickle cell",Clinical services
+83021,"Hemoglobin fractionation and quantitation; chromatography (eg, A2, S, C, and/or F)",22.96,"Refugee, community sickle cell",Clinical services
+83036,Glycosylated hemoglobin test,17.73,Clinical Services,Clinical services
+83655,Lead,8.00,Refugee,Clinical services
+84460,Transferase; alanine amino (ALT) (SGPT),3.00,TB,Clinical services
+85013,Spun microhematocrit,13.00,Lab,Clinical services
+85018,Hemoglobin,4.42,Lab,Clinical services
+85025,CBC,3.50,TB/Refugee,Clinical services
+86317,"Immunoassay for infectious agent antibody, quantitative",35.00,Lab,Clinical services
+86356,"Mononuclear cell antigen, quantitative",33.02,Early Intervention Clinic,Clinical services
+86359,t cells;,47.96,Early Intervention Clinic,Clinical services
+86360,"t cells; absolute cd4 and cd8 count, including ratio",59.74,Early Intervention Clinic,Clinical services
+86361,T cells; absolute CD4 count,34.04,HIV Testing,Clinical services
+86382,"Neutralization test, viral",62.00,Lab,Clinical services
+86480,Tb Test Cell Immun Measure,65.00,TB,Clinical services
+86580,Tb intradermal test,8.22,TB,Clinical services
+86592,Syphilis Test Non-Trep Qual,7.97,"FP, BCCCP, HIV,STD, TB, Refugee, Outreach",Clinical services
+86593,"Syphilis test, non-treponemal antibody; quantitative",5.61,"Family Planning, STD",Clinical services
+86696,"Antibody; herpes simplex, type 2",24.62,Refugee,Clinical services
+86703,"Rapid HIV – Oraquick – Antibody; HIV-1 and HIV-2, single result",14.95,Clinical ServicesSTD,Clinical services
+86708,Hepatitis A Antibody (HAAb),15.75,Clinical Services,Clinical services
+86710,Antibody; influenza virus,17.24,TB/Refugee,Clinical services
+86777,Antibody; Toxoplasma,18.27,TB/Refugee/EHI,Clinical services
+86780,Antibody; Treponema pallidum,25.37,"FP, BCCCP, HIV,STD, TB, Refugee, Outreach",Clinical services
+86787,Antibody; varicella-zoster,16.38,STD,Clinical services
+86803,Hepatitis C Ab Hepatitis C Antibody,18.15,Clinical Services,Clinical services
+87081,Culture screen only,8.75,"STD, FP, CD",Clinical services
+87116,Culture TB,13.74,TB,Clinical services
+87177,Ova and parasites smears,16.63,Refugee,Clinical services
+87205,"Smear, gram stain",7.97,Lab,Clinical services
+87206,SMR Prim SRC Floures,6.83,TB,Clinical services
+87210,"Smear, wet mount, saline/ink",7.13,Lab,Clinical services
+87252,"Virus inoculation, tissue",20.71,Clinical Services,Clinical services
+87267,Infectious agent antigen detection by(DFA),14.57,Lab,Clinical services
+87491,"Chylmd trach, dna, amp probe",18.00,FP/STD/HIV,Clinical services
+87492,"Chylmd trach, dna, quant",41.41,Clinical Services,Clinical services
+87517,"hepatitis B virus, quantification",41.41,Family Planning/STD,Clinical services
+87536,"HIV-1, quantification",67.59,Family Planning/STD,Clinical services
+87563,CT/GC/TVM. Gen NAA swab,143.00,Family Planning/STD,Clinical services
+87591,Mycoplasma genitalium NAA swab (180076),30.00,Family Planning/STD,Clinical services
+87592,"Neisseria gonorrhoeae, quantification",41.41,Family Planning/STD,Clinical services
+87624,HPV,35.00,Family Planning/STD/Refugee,Clinical services
+87661,Trichomonas vaginalis by nucleic acid amplification,53.00,FP/STD/HIV,Clinical services
+87806,HIV ANTIGEN W/HIV ANTIBODIES,2.66,HIV/STD,Clinical services
+88141,"Cytopath, c/v, interpret",23.00,Clinical Services,Clinical services
+88142,"Cytopath, c/v, thin layer",20.26,Clinical Services,Clinical services
+88148,"Cytopath, c/v, auto rescreen",13.43,FP/BCCCP/Refugee,Clinical services
+88150,"Cytopath, c/v, manual",26.00,Family Planning/STD,Clinical services
+88175,Cytopath c/v auto fluid redo,26.61,Family Planning/STD,Clinical services
+88305,"Surgical Pathology, Gross and microscopic examination",68.33,"Family Planning, BCCP",Clinical services
+88307,"Surgical pathology, gross and microscopic examination; requiring microscopic evaluation of surgical margins",274.84,"Family Planning, BCCP",Clinical services
+88313,Special Stains Group 2,152.00,Refugee,Clinical services
+90380,"RSV, monoclonal antibody, seasonal dose; 0.5 mL dosage, for intramuscular use",556.13,Immunization,Immunizations
+90381,"RSV, monoclonal antibody, seasonal dose; 1 mL dosage, for intramuscular use",556.13,Immunization,Immunizations
+90382,Enflonsia - RSV (non-weight-based for infants),433.68,Immunization,Immunizations
+90460,Immunization administration through 18 years (Mpox Vaccine admin),26.77,Immunization,Immunizations
+90460,Immunization administration through 18 years,26.77,Immunization,Immunizations
+90471,Immunization admin,20.45,Immunization,Immunizations
+90472,"Immunization admin, each add",20.45,Immunization,Immunizations
+90473,Immune admin oral/nasal,20.45,Immunization,Immunizations
+90474,Immune admin oral/nasal addl,20.45,Immunization,Immunizations
+90480,Admin SARSCOV2 VACC 1 Dose Vaccine Administraton code (COVID vaccine adm),28.39,Immunization,Immunizations
+90480,Vaccine Administraton code,28.39,Immunization,Immunizations
+90611,Jynneos (Mpox),269.57,Immunization,Immunizations
+90611,Mpox,269.57,Immunization,Immunizations
+90619,MenACWY VACCINE IM,119.22,Immunization,Immunizations
+90620,Men B (Bexsero) VACCINE IM,204.84,Immunization,Immunizations
+90621,Men B (Trumenba) VACCINE IM,164.23,Immunization,Immunizations
+90623,Penbraya - Meningococcal ACWY comgined with Men B,207.26,Immunization,Immunizations
+90623,Penbraya - Meningococcal ACWY combined with Men B,207.26,Immunization,Immunizations
+90624,Penmenvy - Meningococcal pentavalent ages 10-25,235.85,Immunization,Immunizations
+90624,Penmenvy Meningococcal pentavalent ages 10-25,235.85,Immunization,Immunizations
+90632,"Hep a vaccine, adult im",71.31,Immunization,Immunizations
+90633,"Hep a vacc, ped/adol, 2 dose",30.88,Immunization,Immunizations
+90636,"Hep a/hep b vacc, adult im",113.20,Immunization,Immunizations
+90647,"Hib vaccine, prp-omp, im (Pedvax Hib)",27.62,Immunization,Immunizations
+90648,ActHib,12.63,Immunization,Immunizations
+90651,"(9VHPV Vaccine 3 Dose IM) HP, 3 dose",292.28,Immunization,Immunizations
+90656,Influenza (Flulval),18.80,Immunization,Immunizations
+90656,Fluzone Trivalent (ages 6+ months),17.61,Immunization,Immunizations
+90656,Flu vaccine no preserv 3 & >,18.80,Immunization,Immunizations
+90657,Fluzone Trivalent (ages 6+ months),18.21,Immunization,Immunizations
+90660,"Flu vaccine, nasal",22.08,Immunization,Immunizations
+90661,Flucelvax(FLUCELVAX 4 YRS+),32.13,Immunization,Immunizations
+90661,Influenza Flucelvax 6mos+,32.13,Immunization,Immunizations
+90662,Fluzone High-Dose,65.90,Immunization,Immunizations
+90662,Influenza Fluzone High Dose 65+,65.90,Immunization,Immunizations
+90671,Pneumococcal PCV15,239.87,Immunization,Immunizations
+90671,PCV15 (Vaxneuvance),184.71,Immunization,Immunizations
+90673,Influenza vac FluBlok 18+ (FLU FLUBLOK 18+),65.90,Immunization,Immunizations
+90675,"Rabies vaccine, im",413.24,Immunization,Immunizations
+90675,"Rabies vaccine, im (*Price per dose. Must order second dose*)",413.24,Immunization,Immunizations
+90677,PCV20,239.62,Immunization,Immunizations
+90680,"Rotovirus vacc 3 dose, oral (RV5 VACC 3 Dose Live Oral) (Rotateq - Merck)",146.27,Immunization,Immunizations
+90680,Rotateq,90.77,Immunization,Immunizations
+90680,"Rotavirus vacc 3 dose, oral (Rotateq)",84.33,Immunization,Immunizations
+90681,Rotarix Rotavirus,135.42,Immunization,Immunizations
+90696,Dtap-Ipv Vacc 4-6 Yr Im,57.03,Immunization,Immunizations
+90696,Dtap-Ipv Vacc 4-6 Yr Im (Kinrix),55.50,Immunization,Immunizations
+90697,"Dtap-hepb-hib-ip vaccine, im",146.25,Immunization,Immunizations
+90697,"Dtap-hepb-hib-ip vaccine, im (Vaxelis)",139.15,Immunization,Immunizations
+90698,"Dtap-hib-ip vaccine, im(DTAP/HIB/IPV)",77.68,Immunization,Immunizations
+90698,"Dtap-hib-ip vaccine, im(DTAP/HIB/IPV) (Pentacel)",72.59,Immunization,Immunizations
+90700,"Dtap vaccine, < 7 yrs, im",23.79,Immunization,Immunizations
+90700,"Dtap vaccine, < 7 yrs, im (Infanrix)",24.16,Immunization,Immunizations
+90707,"Mmr vaccine, sc",90.95,Immunization,Immunizations
+90710,"Mmrv vaccine, sc",266.14,Immunization,Immunizations
+90710,MMRV vaccine (Proquad),248.10,Immunization,Immunizations
+90713,"Poliovirus, ipv, sc/im",28.74,Immunization,Immunizations
+90714,Td vaccine no prsrv >/= 7 im(TD VACC NO PRESV 7 YRS+ IM),30.12,Immunization,Immunizations
+90715,Tdap vaccine >7 im(TDAP VACCINE 7 YRS/>IM),39.14,Immunization,Immunizations
+90715,Tdap vaccine >7 IM (Adacel),48.71,Immunization,Immunizations
+90715,Tdap vaccine >10 IM (Boostrix),41.60,Immunization,Immunizations
+90716,"Chicken pox vaccine, sc(VAR VACCINE LIVE SUBQ)",168.13,Immunization,Immunizations
+90716,"Chicken pox vaccine, sc (VARICELLA VACCINE LIVE SUBQ)",168.13,Immunization,Immunizations
+90723,DTap/HBV/IPV (Pediarix),76.49,Immunization,Immunizations
+90732,Pneumococcal vaccine(PPSV23 VACC 2 YRS+ SUBQ/IM),104.56,Immunization,Immunizations
+90739,HEPLISAV-B(HEPLISAV-B VACCINE ADULT),110.23,Immunization,Immunizations
+90739,HEPLISAV-B (HEPLISAV-B VACCINE ADULT 2 DOSE),116.27,Immunization,Immunizations
+90744,Hepb vacc ped/adol 3 dose im(HEPB VACC 3 DOSE PED/ADOL IM),20.21,Immunization,Immunizations
+90746,"Hep b vaccine, adult, im(HEPB VACCINE 3 DOSE ADULT IM)",49.49,Immunization,Immunizations
+90750,HZA VACC RECOMBINANT IM NJX(ZOSTER SHINGLES VACCINE),234.45,Immunization,Immunizations
+90750,Herpes Zoster VACC RECOMBINANT IM NJX(ZOSTER SHINGLES VACCINE),223.20,Immunization,Immunizations
+91319,Pfizer COVID 5-11y,47.19,Immunization,Immunizations
+91320,Pfizer COVID 12+,96.75,Immunization,Immunizations
+91321,Moderna - Pediatric COVID Vaccine,95.00,Immunization,Immunizations
+91322,Moderna - 12+ COVID (Spikevax),90.25,Immunization,Immunizations
+92551,"Pure tone hearing test, air",12.16,Refugee,Clinical services
+92558,Evoked Auditory Test,29.18,Refugee,Clinical services
+92582,Conditioning play audiometry - special hearing test,31.76,TB/Refugee,Clinical services
+92950,Heart/lung resuscitation cpr,477.00,Refugee,Clinical services
+92960,"Cardioversion electric, ext",402.00,Refugee,Clinical services
+94640,Pressurized/Non-Pressurized inhalation treatment,10.49,TB,Clinical services
+96110,"Developmental test, lim",12.86,Refugee,Clinical services
+96127,Brief Emotional or Behavioral Assessment,5.21,Clinical,Clinical services
+96152,"Intervene hlth/behave, indiv",43.00,Refugee,Clinical services
+96156,Health Behavioral Assessment/Reassessment,83.32,Clinical,Clinical services
+96160,Health risk assessment test,5.86,FP/STD/Refugee/TB/CD/HIV/Community,Clinical services
+96372,"Ther/Proph/Diag Inj, Sc/Im",25.05,STD,Clinical services
+96380,Administrative fee for Enflonsi vaccine,20.45,Immunization,Immunizations
+96381,Beyfortus (RSV) Admin,20.45,Immunization,Immunizations
+97802,"Medical nutrition, indiv, in",65.00,WIC,Clinical services
+97803,"Med nutrition, indiv, subseq",53.00,WIC,Clinical services
+97804,"Medical nutrition, group",30.00,WIC,Clinical services
+99000,Specimen handling,19.33,FP/STD/Refugee/TB/CD/HIV/Community,Clinical services
+99001,Specimen handling,20.82,Lab,Clinical services
+99070,Special supplies,12.00,FP/STD,Clinical services
+99071,Educational materials,15.00,Travel Clinic,Clinical services
+99173,Visual acuity screen,11.00,TB/Refugee,Clinical services
+99201,"Office/outpatient visit, new",84.00,FP/STD/Refugee/TB,Clinical services
+99202,"Office/outpatient visit, new 20 minutes",136.93,FP/STD/Refugee/TB,Clinical services
+99203,"Office/outpatient visit, new 30 minutes",194.75,FP/STD/Refugee/TB,Clinical services
+99204,"Office/outpatient visit, new 45 minutes",286.03,FP/STD/Refugee/TB,Clinical services
+99205,"Office/outpatient visit, new 60 minutes",350.00,FP/STD/Refugee/TB,Clinical services
+99211,"Office/outpatient visit, est 5 minutes performing or supervising these services.",50.22,FP/STD/Refugee/TB,Clinical services
+99212,"Office/outpatient visit, est 10 minutes",83.69,FP/STD/Refugee/TB,Clinical services
+99213,"Office/outpatient visit, est 15 minutes",115.63,FP/STD/Refugee/TB,Clinical services
+99214,"Office/outpatient visit, est 25 minutes",179.53,FP/STD/Refugee/TB,Clinical services
+99215,"Office/outpatient visit, est 40 minutes",267.78,FP/STD/Refugee/TB,Clinical services
+99381,"Init Pm E/M, New Pat, Inf",132.30,FP/STD/Refugee/TB,Clinical services
+99382,"Init Pm E/M, New Pat 1-4 Yrs",132.30,FP/STD/Refugee/TB,Clinical services
+99383,"Prev Visit, New, Age 5-11",226.38,FP/STD/Refugee/TB,Clinical services
+99384,"Prev Visit, New, Age 12-17",248.43,FP/STD/Refugee/TB,Clinical services
+99385,"Prev Visit, New, Age 18-39",245.49,FP/STD/Refugee/TB,Clinical services
+99386,"Prev Visit, New, Age 40-64",292.53,FP/STD/Refugee/TB,Clinical services
+99387,"Init Pm E/M, New Pat 65+ Yrs",316.05,FP/STD/Refugee/TB,Clinical services
+99391,"Per Pm Reeval, Est Pat, Inf",142.00,FP/STD/Refugee/TB,Clinical services
+99392,"Prev Visit, Est, Age 1-4",155.00,FP/STD/Refugee/TB,Clinical services
+99393,"Prev Visit, Est, Age 5-11",160.00,FP/STD/Refugee/TB,Clinical services
+99394,"Prev Visit, Est, Age 12-17",214.62,FP/STD/Refugee/TB,Clinical services
+99395,"Prev Visit, Est, Age 18-39",208.74,FP/STD/Refugee/TB,Clinical services
+99396,"Prev Visit, Est, Age 40-64",232.26,FP/STD/Refugee/TB,Clinical services
+99397,Per Pm Reeval Est Pat 65+ Yr,257.25,FP/STD/Refugee/TB,Clinical services
+99401,"Preventive medicine counseling, approximately 15 minutes",32.94,FP/STD,Clinical services
+99402,"Preventive counseling, indiv",157.00,FP/STD,Clinical services
+99403,"Preventive counseling, indiv",201.00,FP/STD,Clinical services
+99404,"Preventive counseling, indiv",206.00,FP/STD,Clinical services
+99406,Smoking/Tobacco Cess. 3-10 min,17.54,Adult Health,Clinical services
+99407,Smoking/Tobacco Cess. >10min,33.88,Adult Health,Clinical services
+99408,Alcohol/Substance Abuse 15-30m,70.00,Adult Health,Clinical services
+99409,Alcohol/Substance Abuse >30min,175.00,Adult Health,Clinical services
+99412,"Preventive counseling, group",98.00,TB,Clinical services
+99417,Prolonged outpatient evaluation,271.87,TB,Clinical services
+99420,Health risk assessment test,40.00,Refugee (96160),Clinical services
+99421,"ONLINE DIGITAL EVALUATION AND MANAGEMENT SERVICE, FOR AN ESTABLISHED PATIENT, FOR UP TO 7 DAYS, CUMULATIVE TIME DURING THE 7 DAYS; 5-10 MINUTES",12.76,FP/STD,Clinical services
+99422,"ONLINE DIGITAL EVALUATION AND MANAGEMENT SERVICE, FOR AN ESTABLISHED PATIENT, FOR UP TO 7 DAYS, CUMULATIVE TIME DURING THE 7 DAYS; 11-20 MINUTES",25.47,FP/STD,Clinical services
+99423,"ONLINE DIGITAL EVALUATION AND MANAGEMENT SERVICE, FOR AN ESTABLISHED PATIENT, FOR UP TO 7 DAYS, CUMULATIVE TIME DURING THE 7 DAYS; 21 OR MORE MINUTES",41.16,FP/STD,Clinical services
+99441,"Physician telephone patient service, 5-10 minutes of medical discussion",12.48,FP/STD,Clinical services
+99442,"Physician telephone patient service, 11-20 minutes of medical discussion",24.32,FP/STD,Clinical services
+99443,"Physician telephone patient service, 21-30 minutes of medical discussion",35.65,FP/STD,Clinical services
+99446,"TELEPHONE OR INTERNET ASSESSMENT AND MANAGEMENT SERVICE PROVIDED BYCONSULTATIVE PHYSICIAN WITH VERBAL AND WRITTEN REPORT, 5-10 MINUTES OF",15.20,FP/STD,Clinical services
+99447,"TELEPHONE OR INTERNET ASSESSMENT AND MANAGEMENT SERVICE PROVIDED BY CONSULTATIVE PHYSICIAN WITH VERBAL AND WRITTEN REPORT, 11-20 MINUTES O",30.69,FP/STD,Clinical services
+99448,"TELEPHONE OR INTERNET ASSESSMENT AND MANAGEMENT SERVICE PROVIDED BY CONSULTATIVE PHYSICIAN WITH VERBAL AND WRITTEN REPORT, 21-30 MINUTES O",45.89,FP/STD,Clinical services
+99449,"TELEPHONE OR INTERNET ASSESSMENT AND MANAGEMENT SERVICE PROVIDED BY CONSULTATIVE PHYSICIAN, 31 MINUTES OR MORE OF MEDICAL CONSULTATIVE DIS",61.15,FP/STD,Clinical services
+99453,REM MNTR PHYSIOL PARAM SETUP,14.96,FP/STD,Clinical services
+99454,REM MNTR PHYSIOL PARAM DEV,49.88,FP/STD,Clinical services
+99457,REM PHYSIOL MNTR 20 MIN MO,42.12,FP/STD,Clinical services
+99458,"REMOTE PHYSIOLOGIC MONITORING TREATMENT MANAGEMENT SERVICES, HEALTH CARE PROFESSIONAL TIME IN A CALENDAR MONTH REQUIRING INTERACTIVE COM",34.62,FP/STD,Clinical services
+99459,Pelvic Exam,17.73,Clinical,Clinical services
+99473,SELF-MEASURED BLOOD PRESSURE; PATIENT EDUCATION/TRAINING AND DEVICE CALIBRATION,8.89,FP/STD,Clinical services
+99474,SELF-MEASURED BLOOD PRESSURE MEASUREMENTS,12.40,FP/STD,Clinical services
+99501,"Home visit, postnatal",132.73,Newborn Post Partum,Clinical services
+99502,"Home visit, nb care",183.57,Newborn Post Partum,Clinical services
+88305-26,"Surgical Pathology, Gross and microscopic examination",35.72,"Family Planning, BCCP",Clinical services
+88305TC,"Surgical Pathology, Gross and microscopic examination",32.61,"Family Planning, BCCP",Clinical services
+88307-26,"Surgical pathology, gross and microscopic examination; requiring microscopic evaluation of surgical margins",78.76,"Family Planning, BCCP",Clinical services
+88307TC,"Surgical pathology, gross and microscopic examination; requiring microscopic evaluation of surgical margins",196.08,"Family Planning, BCCP",Clinical services
+90461,Inadm Any Route Addl Vac/Tox,13.43,Immunization,Immunizations
+A4268,Female condom,75.13,FP/STD/Refugee/TB/CD/HIV/Community,Clinical services
+A9150,Miconazole cream 2%,6.00,Adult Health,Clinical services
+A9270,Permethrin Scabies Cream,10.00-20.00,Adult Health,Clinical services
+D0120,Periodic oral evaluation,42.00,Dental,Dental
+D0140,Limited oral evaluation -problem,70.00,Dental,Dental
+D0145,Oral Eval under 3 w/Counseling,42.00,Dental,Dental
+D0150,Comprehensive oral evaluation,73.00,Dental,Dental
+D0210,Intraoral film (comp. series),128.00,Dental,Dental
+D0220,Intraoral periapical 1st film,24.00,Dental,Dental
+D0230,Intraoral – periapical additional film,19.00,Dental,Dental
+D0240,Intraoral occlusal film,36.00,Dental,Dental
+D0270,Bitewing single film,27.00,Dental,Dental
+D0272,Bitewings 2 films,41.00,Dental,Dental
+D0273,Bitewings 3 films,36.00,Dental,Dental
+D0274,Bitewings 4 films,57.00,Dental,Dental
+D0999,"Unspeciefied Diagnostic procedure, by Repot",21.00,Dental,Dental
+D1110,Dental prophy - 14yrs. and over,91.00,Dental,Dental
+D1120,Dental prophy - 13yrs. and under,63.00,Dental,Dental
+D1206,Topical fluoride Varnish,36.00,Dental,Dental
+D1310,Nutritional Counseling,61.00,Dental,Dental
+D1330,Oral Hygiene Instructions,34.00,Dental,Dental
+D1351,Sealant per tooth,36.00,Dental,Dental
+D1354,Interim Caries Arresting Medicament application per tooth,25.00,Dental,Dental
+D1510,Space maintainer – fixed unilateral (quad),319.00,Dental,Dental
+D1515,Space maintainer – fixed bilateral,421.00,Dental,Dental
+D1550,Re-cement space maintainer,69.00,Dental,Dental
+D2140,Amalgam 1 surface,108.00,Dental,Dental
+D2150,Amalgam 2 surfaces,157.00,Dental,Dental
+D2160,Amalgam 3 surfaces,190.00,Dental,Dental
+D2161,Amalgam 4+ surfaces,231.00,Dental,Dental
+D2330,Resin 1 surface – anterior,134.00,Dental,Dental
+D2331,Resin 2 surfaces – anterior,171.00,Dental,Dental
+D2332,Resin 3 surfaces – anterior,209.00,Dental,Dental
+D2335,Resin 4+ surfaces involving incisal,248.00,Dental,Dental
+D2390,Composite crown – anterior,274.00,Dental,Dental
+D2391,Resin 1 surface – posterior,157.00,Dental,Dental
+D2392,Resin 2 surfaces - posterior,205.00,Dental,Dental
+D2393,Resin 3 surface - posterior,255.00,Dental,Dental
+D2394,Resin 4 + surfaces - posterior,313.00,Dental,Dental
+D2920,Re-cement crown,93.00,Dental,Dental
+D2930,"Stainless steel crown , primary tooth",254.00,Dental,Dental
+D2931,"Stainless steel crown , Perm. tooth",287.00,Dental,Dental
+D2933,Prefab SS w/resin window,351.00,Dental,Dental
+D2940,Sedative filling,97.00,Dental,Dental
+D2950,Crown build up,242.00,Dental,Dental
+D2951,Pin retention per tooth,51.00,Dental,Dental
+D3110,Pulp cap – direct,66.00,Dental,Dental
+D3120,Pulp cap – indirect,52.00,Dental,Dental
+D3220,Pulpotomy – therapeutic,157.00,Dental,Dental
+D3310,Endodontics – anterior,664.00,Dental,Dental
+D3351,Apexification/recalcification initial visit,376.00,Dental,Dental
+D3352,Apexification/recalcification interim,165.00,Dental,Dental
+D3353,Apexification/recalcification final appt.,555.00,Dental,Dental
+D4355,Full mouth debridement,166.00,Dental,Dental
+D7111,"Extraction, Coronal Remnants-Deciduous Tooth",100.00,Dental,Dental
+D7140,Extract single tooth / simple,139.00,Dental,Dental
+D7210,Extract tooth – erupted (surg.),246.00,Dental,Dental
+D7220,Extract soft tissue impacted,309.00,Dental,Dental
+D7270,Tooth re-implantation,530.00,Dental,Dental
+D7286,Biopsy soft tissue,421.00,Dental,Dental
+D7510,Incision & Drainage / abscess intra-oral,274.00,Dental,Dental
+D7910,Suture of recent small wounds,419.00,Dental,Dental
+D7911,Complicated suture – up to 5 cm.,1045.00,Dental,Dental
+D8220,Habit appliance,150.00,Dental,Dental
+D9110,Palliative treatment of dental pain minor,105.00,Dental,Dental
+D9230,Analgesia N2O,57.00,Dental,Dental
+D9420,Hospital Call,140.00,Dental,Dental
+D9910,Apply desensitizing agents,378.00,Dental,Dental
+D9941,Athletic mouthguard,168.00,Dental,Dental
+D9995,Teledentistry – Synchronous: Real-Time Encounter,70.00,Dental,Dental
+D9996,Teledentistry – Asynchronous; Store and Forward,30.00,Dental,Dental
+D9999,Misc.(duplicate X-rays),21.00,Dental,Dental
+G0008,Admin influenza virus vac,23.17,Immunization,Immunizations
+G0009,Administration of pneumococcal vaccine,23.17,Immunization,Immunizations
+G0010,Admin hepatitis b vaccine,9.17,Immunization,Immunizations
+G0101,Ca screen;pelvic/breast exam,50.00,FP/BCCCP,Clinical services
+G0270,Mnt subs tx for change dx,17.00,WIC,Clinical services
+G0271,Group mnt 2 or more 30 mins,17.00,WIC,Clinical services
+G0328,Fecal blood scrn immunoassay,33.00,BCCP,Clinical services
+G0436,Tobacco-use counsel 3-10 min,14.00,FP/BCCCP/STD,Clinical services
+G0437,Tobacco-use counsel>10min,28.00,FP/BCCCP/STD,Clinical services
+G2023,Specimen collection SARS-COV2,25.46,FP/STD/Refugee/TB/CD/HIV/Community,Clinical services
+G9012,Other specified case mgmt,15.00,HIV Case Mgmt,Clinical services
+J0561,"Penicillin g benzathine inj(BICILLIN PER DOSE),",0.04,Family Planning/STD,Clinical services
+J0561,"Lentocilin,",2.38,Family Planning/STD,Clinical services
+J0696,ROCEPHIN (CEFTRIAXONE SODIUM 500 MG 1-VIAL),0.37,Clinical ServicesSTD,Clinical services
+J0738,"Injection, Lenacapavir, 1mg",35.11,HIV/PrEP,Clinical services
+J0739,"Injection, Cabotegravir 1mg",5.20,HIV/PrEP,Clinical services
+J0752,Oral Lenavapavir 300 mg,452.07,HIV/PrEP,Clinical services
+J1050,DEPO (medroxyprogesterone),4.47,Family Planning/STD,Clinical services
+J1460,Gamma globulin 1 cc inj,13.00,Immunization,Immunizations
+J1470,Gamma globulin 2 cc inj,13.00,Immunization,Immunizations
+J1480,Gamma globulin 3 cc inj,13.00,Immunization,Immunizations
+J1490,Gamma globulin 4 cc inj,13.00,Immunization,Immunizations
+J1580,"INJECTION, GENTAMICIN UP TO 80MG 2ml flat fee",0.11,STD,Clinical services
+J3490,Imiquimod,1.00-10.00,STD,Clinical services
+J3490,Metronidazole gel,6.00-15.00,STD,Clinical services
+J7295,Nuvaring,0.01,Family Planning,Clinical services
+J7296,Kyleena (IUD),659.63,Family Planning,Clinical services
+J7297,Liletta (LILETTA 1-UNIT),92.90,Family Planning,Clinical services
+J7298,Mirena (LNG-RELEASING IUC SYS 52MG 7 YR DUR),361.94,Family Planning,Clinical services
+J7300,IUD birth control (INTRAUTERINE COPPER CONTRACEPTIVE),300.52,Family Planning,Clinical services
+J7304,Xulane (XULANE PATCHES 1-CYCLE),10.87,Family Planning,Clinical services
+J7307,Nexplanon (NEXPLANON 1-UNIT),559.28,Family Planning,Clinical services
+J8499,Diflucan 150 Mg,as cost,STD,Clinical services
+J8499,Metronidazole tablets,0.01-0.10,STD,Clinical services
+J8499,Doxycycline,0.01-0.10,STD,Clinical services
+J8499,Tinidazole 500mg tablets 60ct bottle (PRSC RX ORAL NONCHEMOTHAPEUTIC NOS),0.01-0.10,STD,Clinical services
+J8499,Valacyclovir 500 mg tablets 90ct bottle (PRSC RX ORAL NONCHEMOTHAPEUTIC NOS),0.01-0.10,STD,Clinical services
+J8499,Valacyclovir 1g tablets 90ct bottle (PRSC RX ORAL NONCHEMOTHAPEUTIC NOS),0.01-0.10,STD,Clinical services
+J8499,Ethambutol 100mg tablets 100ct bottle (PRSC RX ORAL NONCHEMOTHAPEUTIC NOS),0.01-0.10,TB,Clinical services
+J8499,Ethambutol 400mg tablets 100ct bottle (PRSC RX ORAL NONCHEMOTHAPEUTIC NOS),0.01-0.10,TB,Clinical services
+J8499,Isoniazid 100mg tablets 100ct bottle (PRSC RX ORAL NONCHEMOTHAPEUTIC NOS),0.01-0.10,TB,Clinical services
+J8499,Isoniazid 300mg tablets 30ct bottle (PRSC RX ORAL NONCHEMOTHAPEUTIC NOS),0.01-0.10,TB,Clinical services
+J8499,Isoniazid 50mg/5ml oral solution 480ml bottle (PRSC RX ORAL NONCHEMOTHAPEUTIC NOS),0.01-0.10,TB,Clinical services
+J8499,Levaquin 250mg tablets 50ct bottle (PRSC RX ORAL NONCHEMOTHAPEUTIC NOS),0.01-0.10,TB,Clinical services
+J8499,Levaquin 500mg tablets (PRSC RX ORAL NONCHEMOTHAPEUTIC NOS),0.01-0.10,TB,Clinical services
+J8499,Levaquin 25mg/1ml oral solution (PRSC RX ORAL NONCHEMOTHAPEUTIC NOS),0.01-0.10,TB,Clinical services
+J8499,Moxifloxacin 400mg tablets 30ct bottle (PRSC RX ORAL NONCHEMOTHAPEUTIC NOS),0.01-0.10,TB,Clinical services
+J8499,Pyrazinamide 500mg tablets 90ct bottle (PRSC RX ORAL NONCHEMOTHAPEUTIC NOS),0.01-0.10,TB,Clinical services
+LU102,Record TB screening,20.00,Refugee/TB,Clinical services
+M0201,COVID-19 Vacc Home Admin,35.00,Immunization,Immunizations
+MEDREC,Medical Records Publishing Fee,1.00,Medical Records,Vital records
+Q0091,Obtaining screen pap smear,47.00,Clinical Services,Clinical services
+Q0111,Wet mounts/ w preparations,7.00,Family Planning/STD,Clinical services
+Q0144,"Azithromycin (AZITHROMYCIN DIHIDRATE, ORAL,AZITHROMYCIN PER DOSE 2-TABLETS &AZITHROMYCIN 1G PACKET PWD)",0.24,STD,Clinical services
+REFIM,COMPLETION OF IMMIGRATION REC,25.00,Refugee,Clinical services
+S0077,Clindamycin (CLINDAMYCIN PHOSP 1-CAPSULE),7.44,STD,Clinical services
+S0197,PRENATAL VITAMINS,0.01-0.10,BCCP,Clinical services
+S3620,Newborn metabolic screening,19.00,Newborn Post Partum,Clinical services
+S4993,NORGESTREL/EE (LOW-OGESTREL),0.01-4.00,Clinical Services,Clinical services
+S4993,DROSPIRENONE/EE (YASMIN),0.01-4.00,Clinical Services,Clinical services
+S4993,LEVONORGESTREL/EE (VIENVA),0.01-4.00,Clinical Services,Clinical services
+S4993,NORETHINDRONE (HEATHER),0.01-4.00,Clinical Services,Clinical services
+S4993,NORGESTIMATE/EE (TRI-ESTARYLLA),0.01-4.00,Clinical Services,Clinical services
+S4993,NORGESTIMATE/EE (ESTARYLLA),0.01-4.00,Clinical Services,Clinical services
+S5000,PLAN B,1.50-3.00,Clinical Services,Clinical services
+S5001,ELLA,15.00-25.00,Clinical Services,Clinical services
+T1001,Nursing Assessment/Evaluation in Home or Community-Based Setting,87.09,Clinical Services,Clinical services
+T1002,Rn services up to 15 minutes,27.33,FP/STD/Refugee/TB,Clinical services
+T1029,Lead Invesstigation,1200.00,ENVIRONMENTAL MANAGEMENT & SUPPORT,Environmental health
+,CEFIXIME 400MG CAPSULE,8.00-10.00,Clinical ServicesSTD,Clinical services
+,RIFAMPIN 150MG CAPSULE,0.01-0.10,TB,Clinical services
+,RIFAMPIN 300MG CAPSULE,0.01-0.10,TB,Clinical services
+,PRIFTIN 150MG TABLET,0.01-0.10,TB,Clinical services
+,VITAMIN B6 25MG,0.01-0.10,Clinical Services,Clinical services
+,VITAMIN B6 50MG,0.01-0.10,Clinical Services,Clinical services
+,Birth Amendment - Preparation,10.00,Vital Records,Vital records
+,Birth Amendment - Preparation of Legitimation,10.00,Vital Records,Vital records
+,Birth Amendment/Legitimation (state fee),15.00,Vital Records,Vital records
+,Birth Amendment/Legitimation (copy from state),24.00,Vital Records,Vital records
+,Birth Amendment/Notary - to County,3.00,Vital Records,Vital records
+,Certified Birth Certificate,10.00,Vital Records,Vital records
+,Certified Death Certificate,10.00,Vital Records,Vital records
+,Copies,0.00,Vital Records,Vital records
+,Wallet Certificates - laminated (1 only),7.50,Vital Records,Vital records
+,Wallet Certificates - laminated (2 or more of same),5.00,Vital Records,Vital records
+,Day Care Education Program,10.00,Communicable Disease,Clinical services
+,A2 Session Law IP/CA Alteration,120.00,Groundwater & Wastewater Systems,Environmental health
+,A2 Session Law IP/CA Combo,180.00,Groundwater & Wastewater Systems,Environmental health
+,Authorized Onsite Wastewater Evaluator (AOWE),35.00,Groundwater & Wastewater Systems,Environmental health
+,Community and NTNC Well,100.00,Groundwater & Wastewater Systems,Environmental health
+,Contamination Sites/Monitoring Well - Site Fee (3 wells),200.00,Groundwater & Wastewater Systems,Environmental health
+,Contamination Sites/Monitoring Well - Site Fee (4 wells),225.00,Groundwater & Wastewater Systems,Environmental health
+,Contamination Sites/Monitoring Well - Site Fee (5 wells),250.00,Groundwater & Wastewater Systems,Environmental health
+,Contamination Sites/Monitoring Well - Site Fee (6 wells) 1 well - $150 each. Additional well,275.00,Groundwater & Wastewater Systems,Environmental health
+,Contamination Sites/Monitoring Well - Site Fee (7-10 wells),375.00,Groundwater & Wastewater Systems,Environmental health
+,Contamination Sites/Monitoring Well - Site Fee (11-25 wells),750.00,Groundwater & Wastewater Systems,Environmental health
+,Contamination Sites/Monitoring Well - Site Fee (26-50 wells),1375.00,Groundwater & Wastewater Systems,Environmental health
+,Contamination Sites/Monitoring Well - Site Fee (>50 wells),1400.00+,Groundwater & Wastewater Systems,Environmental health
+,Document Copies - per page,0.05,Groundwater & Wastewater Systems,Environmental health
+,Engineered Option Permit (EOP),35.00,Groundwater & Wastewater Systems,Environmental health
+,Extra Trip Fee,100.00,Groundwater & Wastewater Systems,Environmental health
+,"Home Addition, Mobile Home Exchange, Replacement of Mobile Home with New Hom",300.00,Groundwater & Wastewater Systems,Environmental health
+,"Home Addition, Mobile Home Exchange, Replacement of Mobile Home with New Hom",100.00,Groundwater & Wastewater Systems,Environmental health
+,Improvement Permit application (commercial),450.00,Groundwater & Wastewater Systems,Environmental health
+,Improvement Permit Application (Commercial),450.00,Groundwater & Wastewater Systems,Environmental health
+,Improvement Permit application (residential),250.00,Groundwater & Wastewater Systems,Environmental health
+,Improvement Permit Application (Residential),250.00,Groundwater & Wastewater Systems,Environmental health
+,Application Re-Review,150.00,Groundwater & Wastewater Systems,Environmental health
+,Installation and Final Approval,200.00,Groundwater & Wastewater Systems,Environmental health
+,Locating a Septic System,100.00,Groundwater & Wastewater Systems,Environmental health
+,Optional Site Evaluation,100.00,Groundwater & Wastewater Systems,Environmental health
+,Private Well - Additional (2) site visits for sampling,100.00,Groundwater & Wastewater Systems,Environmental health
+,Private Well - Major Repair,100.00,Groundwater & Wastewater Systems,Environmental health
+,Private Well - New,550.00,Groundwater & Wastewater Systems,Environmental health
+,Private Well - Retained Fee if request is denied,100.00,Groundwater & Wastewater Systems,Environmental health
+,Transient Non-Community Well - Annual Registration,150.00,Groundwater & Wastewater Systems,Environmental health
+,Transient Non-Community Well - Major Repair,100.00,Groundwater & Wastewater Systems,Environmental health
+,Transient Non-Community Well (New),550.00,Groundwater & Wastewater Systems,Environmental health
+,Well Water Analysis - Bacteria Only,75.00,Groundwater & Wastewater Systems,Environmental health
+,Well Water Analysis- Bacteria and nitrate/nitrite,100.00,Groundwater & Wastewater Systems,Environmental health
+,"Well Water Analysis - bacteria, nitrate/nitrite and inorganics",160.00,Groundwater & Wastewater Systems,Environmental health
+,Volatile Organice Compound analysis,74.00,Groundwater & Wastewater Systems,Environmental health
+,Pesticides,74.00,Groundwater & Wastewater Systems,Environmental health
+,First Draw lead,40.00,Groundwater & Wastewater Systems,Environmental health
+,Additional Site Visit,100.00,Pools & Environmental Health Services,Environmental health
+,Annual Permit (New & Renewal),50.00,Pools & Environmental Health Services,Environmental health
+,Field Plan Review for Pools,250.00,Pools & Environmental Health Services,Environmental health
+,New Registration & Permit,70.00,Pools & Environmental Health Services,Environmental health
+,New Tattoo Artist Permit Annual Fee,225.00,Pools & Environmental Health Services,Environmental health
+,Permit to Construct Residential Pool,75.00,Pools & Environmental Health Services,Environmental health
+,Recreational Whitewater System,500.00,Pools & Environmental Health Services,Environmental health
+,Tattoo Renewal Annual Fee,125.00,Pools & Environmental Health Services,Environmental health
+,Temporary Tattoo Artist Permit,100.00,Pools & Environmental Health Services,Environmental health
+,PUBLIC POOL PLAN RE-REVIEW FEES,350.00,ENVIRONMENTAL MANAGEMENT & SUPPORT,Environmental health
+,FOOD/LODGING PLAN RE-REVIEW FEES,200.00,ENVIRONMENTAL MANAGEMENT & SUPPORT,Environmental health
+,Food/Lodging Plan Review,250.00,ENVIRONMENTAL MANAGEMENT & SUPPORT,Environmental health
+,Public Pool Plan Review,500.00,ENVIRONMENTAL MANAGEMENT & SUPPORT,Environmental health
+,HOME DAY PERMIT-RENEWAL,50.00,FOOD & FACILITIES SANITATION,Environmental health
+,TEMPORARY FOOD ESTABLISHMENT PERMIT,75.00,FOOD & FACILITIES SANITATION,Environmental health
+,TEMPORARY FOOD ESTABLISHMENT PERMIT - Large Scale 1-5 permits,350.00,FOOD & FACILITIES SANITATION,Environmental health
+,TEMPORARY FOOD ESTABLISHMENT PERMIT - Large Scale 6 - 10 permits,700.00,FOOD & FACILITIES SANITATION,Environmental health
+,TEMPORARY FOOD ESTABLISHMENT PERMIT - Large Scale 11 - 15 permits,1050.00,FOOD & FACILITIES SANITATION,Environmental health
+,TEMPORARY FOOD ESTABLISHMENT PERMIT - Large Scale 16 - 20 permits,1500.00,FOOD & FACILITIES SANITATION,Environmental health
+,TEMPORARY FOOD ESTABLISHMENT PERMIT - Large Scale 21+ permits,3000.00,FOOD & FACILITIES SANITATION,Environmental health
+,Home Day Permit - New,70.00,FOOD & FACILITIES SANITATION,Environmental health
+,Pushcart/Mobile Food Unit Plan Review,150.00,Food & Facilities Sanitation,Environmental health
+,Mobile Food Unit Change in Commissary,100.00,Food & Facilities Sanitation,Environmental health
+,A2 IP/CA New Commercial,260.00,Groundwater & Wastewater Systems,Environmental health
+,A2 IP/CA Modified Plot Plan,40.00,Groundwater & Wastewater Systems,Environmental health

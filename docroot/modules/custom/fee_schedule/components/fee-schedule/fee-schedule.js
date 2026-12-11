@@ -249,9 +249,25 @@
     });
   };
 
+  // 1.5.0: "Printed December 11, 2026." on paper, today's date.
+  const setupPrinted = (root) => {
+    const line = root.querySelector('[data-fee-printed-line]');
+    const out = root.querySelector('[data-fee-printed]');
+    if (!line || !out) {
+      return;
+    }
+    const stamp = () => {
+      out.textContent = new Date().toLocaleDateString(document.documentElement.lang || 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+      line.hidden = false;
+    };
+    stamp();
+    window.addEventListener('beforeprint', stamp);
+  };
+
   Drupal.behaviors.feeSchedule = {
     attach(context) {
       once('fee-schedule', '[data-fee]', context).forEach((root) => {
+        setupPrinted(root);
         const bar = root.querySelector('[data-fee-bar]');
         if (bar) {
           bar.hidden = false;
@@ -278,7 +294,9 @@
     const rows = [...root.querySelectorAll('[data-fee-row]')].map((tr) => {
       const group = tr.closest('[data-fee-group]');
       const head = group.querySelector('.fee__group');
-      return { tr, group: group.dataset.feeGroup, text: fold(`${tr.textContent} ${head ? head.textContent : ''}`) };
+      // 1.5.0: rows read from a CSV file are one group; each carries its
+      // service area in data-fee-cat.
+      return { tr, group: tr.dataset.feeCat || group.dataset.feeGroup, text: fold(`${tr.textContent} ${head ? head.textContent : ''}`) };
     });
     let timer = 0;
     const say = (shown, q, catName) => {

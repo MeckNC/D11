@@ -32,6 +32,27 @@ fee_schedule.data:
     reviewed_by:
       type: label
       label: 'Reviewed by (optional)'
+    effective_text:
+      type: label
+      label: 'Fees effective line (optional)'
+    source:
+      type: string
+      label: 'Where the fees come from (block or file)'
+    data_file:
+      type: string
+      label: 'Fee data file (CSV): media UUID'
+    service_heading:
+      type: label
+      label: 'Service column heading (optional)'
+    fee_heading:
+      type: label
+      label: 'Fee column heading (optional)'
+    print_org:
+      type: label
+      label: 'Printout: line above the title (optional)'
+    print_count:
+      type: boolean
+      label: 'Printout: say how many fees and the date printed'
     show_filter:
       type: boolean
       label: 'Show the "Filter fees" box'
