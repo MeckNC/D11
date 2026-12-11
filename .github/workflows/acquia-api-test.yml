@@ -1,0 +1,47 @@
+# Read-only test of the Acquia Cloud API key (Dec. 11, 2026).
+#
+# Signs in with the MEO_ACQUIA_API_KEY / MEO_ACQUIA_API_SECRET secrets and
+# lists what the key can see: applications, their environments, and the
+# Cloud Next codebase mecklenburgmeo. It changes nothing (GET requests only)
+# and never prints the key, secret or token.
+name: Acquia API test (read-only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Sign in and list what the key can see
+        env:
+          KEY: ${{ secrets.MEO_ACQUIA_API_KEY }}
+          SECRET: ${{ secrets.MEO_ACQUIA_API_SECRET }}
+          CODEBASE: 06a382e5-0607-4d86-b6d9-13154797b2e6
+        run: |
+          set -u
+          echo "RESULT key-set=$([ -n "$KEY" ] && echo yes || echo no) secret-set=$([ -n "$SECRET" ] && echo yes || echo no)"
+          [ -n "$KEY" ] && [ -n "$SECRET" ] || exit 0
+          resp=$(curl -sS -w '\n%{http_code}' -X POST https://accounts.acquia.com/api/auth/oauth/token \
+            --data-urlencode grant_type=client_credentials \
+            --data-urlencode "client_id=$KEY" --data-urlencode "client_secret=$SECRET")
+          code=$(echo "$resp" | tail -1)
+          TOKEN=$(echo "$resp" | head -n -1 | jq -r '.access_token // empty')
+          echo "RESULT sign-in http=$code token=$([ -n "$TOKEN" ] && echo yes || echo no)"
+          [ -n "$TOKEN" ] || { echo "$resp" | head -n -1 | jq -c '{error, error_description}' 2>/dev/null; exit 0; }
+          echo "::add-mask::$TOKEN"
+          get() { curl -sS -w '\n%{http_code}' -H "Authorization: Bearer $TOKEN" -H 'Accept: application/hal+json, application/json' "https://cloud.acquia.com/api$1"; }
+          r=$(get /applications); echo "RESULT applications http=$(echo "$r" | tail -1)"
+          echo "$r" | head -n -1 | jq -r '._embedded.items[]? | "APP \(.uuid) \(.name)"' | head -40
+          for app in $(echo "$r" | head -n -1 | jq -r '._embedded.items[]?.uuid'); do
+            e=$(get /applications/$app/environments)
+            echo "$e" | head -n -1 | jq -r --arg a "$app" '._embedded.items[]? | "ENV app=\($a) \(.id) \(.name) vcs=\(.vcs.path // "-")"' | head -20
+          done
+          for path in "/codebases/$CODEBASE" "/codebases/$CODEBASE/environments" "/environments?filter=codebase%3D$CODEBASE"; do
+            c=$(get "$path"); echo "RESULT $path http=$(echo "$c" | tail -1)"
+            echo "$c" | head -n -1 | jq -c '[._embedded.items[]? | {id, name, label, vcs: (.vcs.path // .code.reference // null)}] // .' 2>/dev/null | head -c 1500; echo
+          done
