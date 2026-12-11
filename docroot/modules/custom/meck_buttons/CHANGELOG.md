@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.3 – Dec. 11, 2026
+
+- Button style choices in the Layout Builder dialog (Meck Button, Image and text, Image and text cards): the radios are plain circles again, the choices sit in a grid, and button names no longer break across lines.
+
 ## 1.5.2 (Dec. 10, 2026)
 
 - Button style choices (Meck Button block, Image text cards): the radio stays a circle (it was

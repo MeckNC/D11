@@ -18,7 +18,7 @@ admin:
     - meck_buttons/buttons
 button-block-form:
   # The Meck Button block's settings form: the style choice grid (1.4.0).
-  version: 1.0.1
+  version: 1.0.2
   css:
     theme:
       css/meck-button-block-form.css: {}

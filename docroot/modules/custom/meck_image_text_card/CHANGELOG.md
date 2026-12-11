@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.1 – Dec. 11, 2026
+
+- Card button choices: wider grid columns (15rem) in the Layout Builder dialog, so each solid and outline pair sits side by side (meck_buttons 1.5.3).
+
 ## 1.7.0 – Dec. 10, 2026
 
 - One button style for every card, chosen once under Card buttons (cards no longer pick their own):
