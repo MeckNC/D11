@@ -149,3 +149,49 @@ function meck_regions_themes_installed(array $theme_list): void {
     meck_regions_place_dept_nav_block();
   }
 }
+
+/**
+ * The optional Breadcrumb title on every page (1.0.17, Mike, Dec. 11, 2026).
+ */
+function meck_regions_breadcrumb_title_definition(): \Drupal\Core\Field\BaseFieldDefinition {
+  return \Drupal\Core\Field\BaseFieldDefinition::create('string')
+    ->setLabel(t('Breadcrumb title'))
+    ->setDescription(t('Optional. A shorter name for this page in the breadcrumb, for example "About AFM". Empty: the page title. The page heading does not change.'))
+    ->setSetting('max_length', 80)
+    ->setTranslatable(TRUE)
+    ->setRevisionable(TRUE)
+    ->setDisplayOptions('form', ['type' => 'string_textfield', 'weight' => 35, 'settings' => ['size' => 40]])
+    ->setDisplayConfigurable('form', TRUE)
+    ->setDisplayConfigurable('view', FALSE);
+}
+
+/**
+ * Implements hook_entity_base_field_info().
+ */
+function meck_regions_entity_base_field_info(\Drupal\Core\Entity\EntityTypeInterface $entity_type): array {
+  if ($entity_type->id() !== 'node') {
+    return [];
+  }
+  return ['meck_breadcrumb_title' => meck_regions_breadcrumb_title_definition()];
+}
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for node_form.
+ *
+ * The Breadcrumb title sits in the sidebar, beside URL alias.
+ */
+function meck_regions_form_node_form_alter(array &$form, \Drupal\Core\Form\FormStateInterface $form_state, string $form_id): void {
+  if (!isset($form['meck_breadcrumb_title'])) {
+    return;
+  }
+  $value = $form['meck_breadcrumb_title']['widget'][0]['value']['#default_value'] ?? '';
+  $form['meck_breadcrumb'] = [
+    '#type' => 'details',
+    '#title' => t('Breadcrumb'),
+    '#group' => 'advanced',
+    '#open' => trim((string) $value) !== '',
+    '#weight' => 31,
+    '#attributes' => ['class' => ['meck-breadcrumb-settings']],
+  ];
+  $form['meck_breadcrumb_title']['#group'] = 'meck_breadcrumb';
+}

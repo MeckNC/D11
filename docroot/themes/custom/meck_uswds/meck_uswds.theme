@@ -175,8 +175,11 @@ function _meck_uswds_breadcrumb_build(bool $news = FALSE): ?array {
     return NULL;
   }
   $build = _meck_uswds_breadcrumb_trail();
+  $own = NULL;
   if ($node instanceof \Drupal\node\NodeInterface && $name === 'entity.node.canonical') {
     $current = (string) $node->label();
+    // 1.0.152: the page's Breadcrumb title (Edit form), when set.
+    $own = _meck_uswds_breadcrumb_title($node);
   }
   else {
     $title = \Drupal::service('title_resolver')->getTitle(\Drupal::request(), $route);
@@ -186,7 +189,7 @@ function _meck_uswds_breadcrumb_build(bool $news = FALSE): ?array {
   // 1.0.151: "About Asset and Facility Management" shows as "About AFM"
   // when the site uses its abbreviation in the breadcrumb.
   $short_cache = new CacheableMetadata();
-  $current = _meck_uswds_breadcrumb_shorten($current, _meck_uswds_site_full_name($short_cache), _meck_uswds_breadcrumb_short($short_cache));
+  $current = $own ?? _meck_uswds_breadcrumb_shorten($current, _meck_uswds_site_full_name($short_cache), _meck_uswds_breadcrumb_short($short_cache));
   $build['#meck_current'] = $current;
   $build['#cache']['contexts'][] = 'url.path';
   $build['#cache']['contexts'][] = 'url.path.is_front';
@@ -265,6 +268,17 @@ function _meck_uswds_breadcrumb_short(CacheableMetadata $cache): string {
 }
 
 /**
+ * A page's Breadcrumb title (meck_regions 1.0.17), or NULL when empty.
+ */
+function _meck_uswds_breadcrumb_title(\Drupal\Core\Entity\ContentEntityInterface $entity): ?string {
+  if (!$entity->hasField('meck_breadcrumb_title')) {
+    return NULL;
+  }
+  $value = trim((string) $entity->get('meck_breadcrumb_title')->value);
+  return $value !== '' ? $value : NULL;
+}
+
+/**
  * A crumb's text with the site's full name shortened (1.0.151).
  */
 function _meck_uswds_breadcrumb_shorten(string $text, string $full, string $short): string {
@@ -334,7 +348,10 @@ function _meck_uswds_breadcrumb_trail(): array {
             $parent = \Drupal::entityTypeManager()->getStorage('node')->load($params['node']);
             if ($parent) {
               $cache->addCacheableDependency($parent);
-              $text = (string) \Drupal::service('entity.repository')->getTranslationFromContext($parent)->label();
+              $parent = \Drupal::service('entity.repository')->getTranslationFromContext($parent);
+              $text = (string) $parent->label();
+              // 1.0.152: the page's own Breadcrumb title, when set.
+              $text = _meck_uswds_breadcrumb_title($parent) ?? $text;
             }
           }
         }

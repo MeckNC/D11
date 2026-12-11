@@ -4,6 +4,11 @@
 
 
 
+## 1.0.152 – Dec. 11, 2026
+
+- The breadcrumb uses a page's Breadcrumb title (meck_regions 1.0.17) when it has one, for the
+  current page and where the page is a parent crumb. Empty: the page title as before.
+
 ## 1.0.151 – Dec. 11, 2026
 
 - Breadcrumb abbreviation (Mike, Dec. 11): on a site with "Use the abbreviation in the
