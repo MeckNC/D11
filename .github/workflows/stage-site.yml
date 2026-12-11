@@ -37,13 +37,18 @@
 # Every run prints its full output in the log and keeps it on Stage in
 # /mnt/files/mecklenburgmeo.stage/backups/runs/.
 
-name: Stage site
+name: Stage site (or Dev)
 
 on:
   workflow_dispatch:
     inputs:
+      target:
+        description: 'Environment'
+        type: choice
+        options: ['stage', 'dev']
+        default: 'stage'
       site:
-        description: 'Site name on Stage, as in its address <name>-mecklenburgmeostage.prod.acquia-sites.com (for example hlc, parks, health)'
+        description: 'Site name, as in its address <name>-mecklenburgmeostage.prod.acquia-sites.com (Dev: <name>-mecklenburgmeodev...), for example hlc, parks, health'
         required: true
       task:
         description: 'What to do'
@@ -85,7 +90,7 @@ on:
         default: ''
 
 concurrency:
-  group: meo-stage
+  group: ${{ inputs.target == 'dev' && 'meo-dev' || 'meo-stage' }}
   cancel-in-progress: false
 
 permissions:
@@ -96,6 +101,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     env:
+      # Stage or Dev (Dec. 10, 2026): Dev's SSH user and host from MEO_DEV_SSH.
+      MEO_TARGET: ${{ inputs.target == 'dev' && 'dev' || 'stage' }}
+      MEO_SSH: ${{ inputs.target == 'dev' && (vars.MEO_DEV_SSH || 'mecklenburgmeo.dev@mecklenburgmeodev.ssh.prod.acquia-sites.com') || 'mecklenburgmeo.stage@mecklenburgmeostage.ssh.prod.acquia-sites.com' }}
+      MEO_HOST_SUFFIX: ${{ inputs.target == 'dev' && '-mecklenburgmeodev.prod.acquia-sites.com' || '-mecklenburgmeostage.prod.acquia-sites.com' }}
       SITE: ${{ inputs.site }}
       TASK: ${{ inputs.task }}
       SOURCE: ${{ inputs.source }}
@@ -136,13 +145,13 @@ jobs:
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           printf 'Host *\n  StrictHostKeyChecking yes\n  IdentitiesOnly yes\n  IdentityFile ~/.ssh/id_rsa\n' > ~/.ssh/config
 
-      - name: Find the site on Stage
+      - name: Find the site on ${{ inputs.target }}
         run: |
           set -euo pipefail
           . scripts/meo-stage-lib.sh
-          HOST="$SITE-mecklenburgmeostage.prod.acquia-sites.com"
+          HOST="$SITE$MEO_HOST_SUFFIX"
           if ! stage_domains | grep -qx "$HOST"; then
-            echo "::error::$HOST is not a site on Stage. Nothing was changed."; exit 1
+            echo "::error::$HOST is not a site on $MEO_TARGET. Nothing was changed."; exit 1
           fi
           echo "URI=https://$HOST" >> "$GITHUB_ENV"
           echo "Site: https://$HOST"
@@ -167,18 +176,19 @@ jobs:
             filter-page)     CMD="drush php:script scripts/meck-filter-page.php -- $OPTIONS && drush cr" ;;
             dam-token)       CMD="echo 'DAM token: see the next step.'" ;;
             dam-copy)
-              FROM="https://$FROM_SITE-mecklenburgmeostage.prod.acquia-sites.com"
+              FROM="https://$FROM_SITE$MEO_HOST_SUFFIX"
               CMD="N=0; for k in acquia_dam_token acquia_dam_refresh_token acquia_dam_username; do V=\$(drush --uri=$FROM state:get \$k --format=string 2>/dev/null); if [ -n \"\$V\" ]; then drush state:set \$k \"\$V\" >/dev/null 2>&1 && N=\$((N+1)); fi; done; unset V; [ \$N -gt 0 ] || { echo 'No DAM connection on $FROM_SITE to copy.'; exit 1; }; drush cr >/dev/null; echo \"Copied the DAM connection from $FROM_SITE (\$N values).\"; drush php:eval 'echo \\Drupal::service(\"acquia_dam.authentication_service\")->isSiteAuthenticated() ? \"DAM: connected\" : \"DAM: NOT connected\", PHP_EOL;'" ;;
           esac
-          LOG="/mnt/files/mecklenburgmeo.stage/backups/runs/$SITE-$TASK-$(date -u +%Y%m%d-%H%M%S).log"
-          echo "On Stage: $CMD"
+          RUNS="$(stage_files)/backups/runs"
+          LOG="$RUNS/$SITE-$TASK-$(date -u +%Y%m%d-%H%M%S).log"
+          echo "On $MEO_TARGET: $CMD"
           set +e
-          stage_sh "mkdir -p /mnt/files/mecklenburgmeo.stage/backups/runs && cd $MEO_ROOT && export DRUSH_OPTIONS_URI=$(q "$URI") && { $CMD ; } 2>&1 | tee $LOG; exit \${PIPESTATUS[0]}" | tee "$RUNNER_TEMP/out.txt"
+          stage_sh "mkdir -p $RUNS && cd $MEO_ROOT && export DRUSH_OPTIONS_URI=$(q "$URI") && { $CMD ; } 2>&1 | tee $LOG; exit \${PIPESTATUS[0]}" | tee "$RUNNER_TEMP/out.txt"
           STATUS=${PIPESTATUS[0]}
           set -e
           {
             echo "## $TASK on $SITE: $([ "$STATUS" -eq 0 ] && echo done || echo "failed (exit $STATUS)")"
-            echo "Full log on Stage: \`$LOG\`"
+            echo "Full log on $MEO_TARGET: \`$LOG\`"
             echo '```'
             tail -n 60 "$RUNNER_TEMP/out.txt"
             echo '```'
