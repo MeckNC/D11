@@ -3,11 +3,17 @@
 # Signs in with the MEO_ACQUIA_API_KEY / MEO_ACQUIA_API_SECRET secrets and
 # lists what the key can see: applications, their environments, and the
 # Cloud Next codebase mecklenburgmeo. It changes nothing (GET requests only)
-# and never prints the key, secret or token.
+# unless switch_stage is "stage": then it switches Stage to stage-deploy
+# (Mike, Dec. 11, 2026). It never prints the key, secret or token.
 name: Acquia API test (read-only)
 
 on:
   workflow_dispatch:
+    inputs:
+      switch_stage:
+        description: 'Also switch Stage to stage-deploy through the API (the same as Switch code in Acquia). Type "stage" to do it.'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -46,6 +52,25 @@ jobs:
             c=$(get "$path"); echo "RESULT $path http=$(echo "$c" | tail -1)"
             echo "$c" | head -n -1 | jq -c '{links: ((._links // {}) | keys), name, label, status, code: (.code // .vcs // null), flags: (.flags // null)}' 2>/dev/null | head -c 1500; echo
           done
+          if [ "${{ inputs.switch_stage }}" = "stage" ]; then
+            for path in "/environments/$STAGE/code/actions/switch" "/codebases/$CODEBASE/environments/$STAGE/code/actions/switch"; do
+              c=$(curl -sS -w '\n%{http_code}' -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -H 'Accept: application/hal+json, application/json' \
+                -d '{"branch":"stage-deploy"}' "https://cloud.acquia.com/api$path")
+              code=$(echo "$c" | tail -1); echo "RESULT SWITCH $path http=$code"
+              echo "$c" | head -n -1 | jq -c '{message, error, links: ((._links // {}) | map_values(.href? // .))}' 2>/dev/null | head -c 1500; echo
+              note=$(echo "$c" | head -n -1 | jq -r '._links.notification.href // empty' 2>/dev/null)
+              if [ "$code" = 202 ] || [ "$code" = 200 ]; then
+                for i in $(seq 1 40); do
+                  [ -n "$note" ] || break
+                  st=$(curl -sS -H "Authorization: Bearer $TOKEN" "$note" | jq -r '.status // empty')
+                  echo "RESULT task status=$st"
+                  case "$st" in completed|failed|error) break;; esac
+                  sleep 15
+                done
+                break
+              fi
+            done
+          fi
           for path in "/codebases/$CODEBASE" "/codebases/$CODEBASE/environments" "/environments?filter=codebase%3D$CODEBASE"; do
             c=$(get "$path"); echo "RESULT $path http=$(echo "$c" | tail -1)"
             echo "$c" | head -n -1 | jq -c '[._embedded.items[]? | {id, name, label, vcs: (.vcs.path // .code.reference // null)}] // .' 2>/dev/null | head -c 1500; echo
