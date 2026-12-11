@@ -9,7 +9,7 @@ use Drupal\Core\Hook\Order\OrderAfter;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 
 /**
- * Gin sidebar: Blocks, Files and Media under Content (after Navigation).
+ * Gin sidebar: Blocks, Files, Media and Global alerts under Content.
  */
 final class MenuHooks {
 
@@ -46,6 +46,20 @@ final class MenuHooks {
         $links[$id]['parent'] = 'navigation.content';
         $links[$id]['weight'] = $weight;
       }
+    }
+    // 1.2.0: Global alerts (Meck Global Alerts, on www only) under Content
+    // too. Drupal hides the link from anyone without "Post global alerts".
+    if (isset($links['entity.meck_global_alert.collection'])) {
+      $links['meck_admin_nav.global_alerts'] = array_merge($links['navigation.content'], [
+        'id' => 'meck_admin_nav.global_alerts',
+        'title' => $this->t('Global alerts'),
+        'description' => $this->t('Alerts across the top of every page on every county site.'),
+        'route_name' => 'entity.meck_global_alert.collection',
+        'route_parameters' => [],
+        'parent' => 'navigation.content',
+        'weight' => 40,
+        'provider' => 'meck_admin_nav',
+      ]);
     }
   }
 
