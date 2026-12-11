@@ -1,0 +1,14 @@
+name: 'Department director card'
+type: module
+description: 'A card for a department director in Layout Builder, in the style of the Commissioner cards: photo, name, title, the department with its icon, an email icon, an optional phone and an optional workplan button. The card color is picked from the Meck palette (default County 2020 Purple, #211746).'
+package: 'Mecklenburg Components'
+core_version_requirement: ^10.3 || ^11
+version: '1.0.0'
+dependencies:
+  - drupal:media
+  - meck_buttons:meck_buttons (>=1.1.0)
+  - meck_colors:meck_colors
+  - meck_commissioner_cards:meck_commissioner_cards (>=1.8.0)
+  - meck_component_base:meck_component_base (>=1.6.6)
+  - meck_fontawesome:meck_fontawesome (>=1.0.0)
+  - staff_directory:staff_directory (>=1.5.5)

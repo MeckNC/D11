@@ -1,0 +1,9 @@
+card:
+  version: 1.0.0
+  css:
+    component:
+      css/director-card.css: {}
+  dependencies:
+    - meck_commissioner_cards/cards
+    - meck_buttons/buttons
+    - meck_fontawesome/webfont
