@@ -131,6 +131,18 @@ again with Environment `dev`. Dev deploys skip the search check, so they never
 change search settings. Databases copied from Stage to Dev need the Stage code
 on Dev (a D10 branch on a D11 database crashes every page).
 
+## MEO Prod (Dec. 10, 2026)
+
+The deploy, roll-back and "Copy Stage databases to Dev or Prod" workflows also
+offer **prod**. Prod runs use the GitHub environment `meo-prod`: in Settings >
+Environments > meo-prod, add **Required reviewers** so every Prod run waits for
+approval. A Prod deploy also needs `prod` typed in its confirm box. Prod runs
+back up every Prod database first and never change search settings (Prod
+indexes only once `$meck_search_prod_writable` is TRUE, after sign-off). SSH:
+`mecklenburgmeo.prod@mecklenburgmeoprod.ssh.prod.acquia-sites.com` (override with
+`MEO_PROD_SSH`); branch `prod-deploy` (`MEO_PROD_BRANCH`); the first Prod deploy
+makes that branch and stops, so Prod can be switched to it in Acquia.
+
 ## Backups and rolling back Stage
 
 Every deploy backs up each D11 site's database first ("backup", on by
