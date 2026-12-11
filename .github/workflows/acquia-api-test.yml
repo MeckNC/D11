@@ -41,6 +41,11 @@ jobs:
             e=$(get /applications/$app/environments)
             echo "$e" | head -n -1 | jq -r --arg a "$app" '._embedded.items[]? | "ENV app=\($a) \(.id) \(.name) vcs=\(.vcs.path // "-")"' | head -20
           done
+          STAGE=2e2a6725-547e-40c3-8410-837af1e11986
+          for path in "/environments/$STAGE" "/environments/$STAGE/code" "/codebases/$CODEBASE/environments/$STAGE"; do
+            c=$(get "$path"); echo "RESULT $path http=$(echo "$c" | tail -1)"
+            echo "$c" | head -n -1 | jq -c '{links: ((._links // {}) | keys), name, label, status, code: (.code // .vcs // null), flags: (.flags // null)}' 2>/dev/null | head -c 1500; echo
+          done
           for path in "/codebases/$CODEBASE" "/codebases/$CODEBASE/environments" "/environments?filter=codebase%3D$CODEBASE"; do
             c=$(get "$path"); echo "RESULT $path http=$(echo "$c" | tail -1)"
             echo "$c" | head -n -1 | jq -c '[._embedded.items[]? | {id, name, label, vcs: (.vcs.path // .code.reference // null)}] // .' 2>/dev/null | head -c 1500; echo
