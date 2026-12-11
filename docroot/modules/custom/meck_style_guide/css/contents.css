@@ -262,9 +262,12 @@
 }
 
 /* No empty column on the page: the box sits on its own, at the right.
-   1.1.0: .meck-main's full-width rule for its children no longer wins. */
-.meck-main > .meck-style-guide-contents-standalone,
-.meck-style-guide-contents-standalone {
+   1.1.1: the theme's full-width rule for .meck-main children (no max width,
+   wide side padding) is stronger than one class, so this rule repeats the
+   class to win, and takes the side padding away. */
+div.meck-style-guide-contents-standalone.meck-style-guide-contents-standalone.meck-style-guide-contents-standalone {
+  box-sizing: border-box;
+  padding-inline: 0;
   max-width: 22rem;
   margin: 1.5rem max(1rem, calc((100% - 70rem) / 2)) 1.5rem auto;
 }

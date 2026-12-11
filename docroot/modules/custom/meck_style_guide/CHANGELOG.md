@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 – Dec. 11, 2026
+
+- The Contents box really keeps its 22rem width at the right: the theme's full-width rule for `.meck-main` children (no max width, wide side padding) won over 1.1.0's rule. The rule is stronger now and takes the padding away.
+
 ## 1.1.0 – Dec. 11, 2026
 
 - Contents box on wide screens (Mike, Dec. 11): once the page scrolls past it, it floats on an

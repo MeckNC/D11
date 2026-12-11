@@ -3,7 +3,7 @@ type: module
 description: 'The Meck Style Guide content type: a Meck Page with a Contents box the site builds from the page''s H2 Meck Headings. The box is not a Layout Builder block, so editors can''t add, move or remove it; its groups are set on the edit form. Moves the County Style Guide page (a Meck Page with the old embed-code Contents) to the new type.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.1.0'
+version: '1.1.1'
 dependencies:
   - drupal:node
   - drupal:field
