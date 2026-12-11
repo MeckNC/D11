@@ -53,22 +53,18 @@ jobs:
             echo "$c" | head -n -1 | jq -c '{links: ((._links // {}) | keys), name, label, status, code: (.code // .vcs // null), flags: (.flags // null)}' 2>/dev/null | head -c 1500; echo
           done
           if [ "${{ inputs.switch_stage }}" = "stage" ]; then
-            for path in "/environments/$STAGE/code/actions/switch" "/codebases/$CODEBASE/environments/$STAGE/code/actions/switch"; do
-              c=$(curl -sS -w '\n%{http_code}' -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -H 'Accept: application/hal+json, application/json' \
-                -d '{"branch":"stage-deploy"}' "https://cloud.acquia.com/api$path")
-              code=$(echo "$c" | tail -1); echo "RESULT SWITCH $path http=$code"
-              echo "$c" | head -n -1 | jq -c '{message, error, links: ((._links // {}) | map_values(.href? // .))}' 2>/dev/null | head -c 1500; echo
-              note=$(echo "$c" | head -n -1 | jq -r '._links.notification.href // empty' 2>/dev/null)
-              if [ "$code" = 202 ] || [ "$code" = 200 ]; then
-                for i in $(seq 1 40); do
-                  [ -n "$note" ] || break
-                  st=$(curl -sS -H "Authorization: Bearer $TOKEN" "$note" | jq -r '.status // empty')
-                  echo "RESULT task status=$st"
-                  case "$st" in completed|failed|error) break;; esac
-                  sleep 15
-                done
-                break
-              fi
+            # Cloud Next codebases: the bulk code switch, with Stage as the only target.
+            c=$(curl -sS -w '\n%{http_code}' -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -H 'Accept: application/hal+json, application/json' \
+              -d "{\"reference\":\"stage-deploy\",\"targets\":[{\"environment_id\":\"$STAGE\"}]}" "https://cloud.acquia.com/api/codebases/$CODEBASE/bulk-code-switch")
+            code=$(echo "$c" | tail -1); echo "RESULT SWITCH bulk-code-switch http=$code"
+            echo "$c" | head -n -1 | jq -c '{message, error, links: ((._links // {}) | map_values(.href? // .))}' 2>/dev/null | head -c 1500; echo
+            status=$(echo "$c" | head -n -1 | jq -r '._links.status.href // empty' 2>/dev/null)
+            for i in $(seq 1 60); do
+              [ -n "$status" ] || break
+              out=$(curl -sS -H "Authorization: Bearer $TOKEN" -H 'Accept: application/hal+json, application/json' "$status")
+              echo "RESULT task $(echo "$out" | jq -c 'del(._links)' 2>/dev/null | head -c 600)"
+              echo "$out" | grep -qiE '"(completed|failed|error|succeeded|done)"' && break
+              sleep 15
             done
           fi
           for path in "/codebases/$CODEBASE" "/codebases/$CODEBASE/environments" "/environments?filter=codebase%3D$CODEBASE"; do
