@@ -40,17 +40,34 @@ meo_branch_sha() {
 # (Acquia deploys a push to that branch by itself). A commit on top adds
 # $MEO_MARK holding $1, and the run waits until Stage serves that file.
 # $3: tag prefix (stage or stage-rollback).
+# Dec. 11, 2026: the commit has the branch's current tip as its first parent
+# (and $1 as its second), with exactly $1's files plus the marker, so the
+# push only adds to the branch. Forced pushes (each deploy replacing the
+# branch) stopped deploying on their own: Stage ran them only after someone
+# clicked Switch code in Acquia.
 meo_push_and_wait() {
-  local sha="$1" branch="$2" prefix="$3" top waited=0
+  local sha="$1" branch="$2" prefix="$3" top tree prev waited=0
   git -c user.name="MEO Stage deploy" -c user.email="noreply@mecklenburgcountync.gov" \
     worktree add -q --detach "$RUNNER_TEMP/meo-push" "$sha"
   printf '%s\n' "$sha" > "$RUNNER_TEMP/meo-push/$MEO_MARK"
   git -C "$RUNNER_TEMP/meo-push" add -f "$MEO_MARK"
-  git -C "$RUNNER_TEMP/meo-push" -c user.name="MEO Stage deploy" \
-    -c user.email="noreply@mecklenburgcountync.gov" commit -q -m "Deploy $sha to ${MEO_TARGET:-stage}"
-  top=$(git -C "$RUNNER_TEMP/meo-push" rev-parse HEAD)
+  tree=$(git -C "$RUNNER_TEMP/meo-push" write-tree)
   git worktree remove --force "$RUNNER_TEMP/meo-push"
-  git push --force meo "$top:refs/heads/$branch"
+  prev=""
+  if git fetch -q meo "refs/heads/$branch" 2>/dev/null; then
+    prev=$(git rev-parse -q --verify FETCH_HEAD^{commit} || true)
+  fi
+  if [ -n "$prev" ]; then
+    top=$(GIT_AUTHOR_NAME="MEO Stage deploy" GIT_AUTHOR_EMAIL="noreply@mecklenburgcountync.gov" \
+      GIT_COMMITTER_NAME="MEO Stage deploy" GIT_COMMITTER_EMAIL="noreply@mecklenburgcountync.gov" \
+      git commit-tree "$tree" -p "$prev" -p "$sha" -m "Deploy $sha to ${MEO_TARGET:-stage}")
+    git push meo "$top:refs/heads/$branch"
+  else
+    top=$(GIT_AUTHOR_NAME="MEO Stage deploy" GIT_AUTHOR_EMAIL="noreply@mecklenburgcountync.gov" \
+      GIT_COMMITTER_NAME="MEO Stage deploy" GIT_COMMITTER_EMAIL="noreply@mecklenburgcountync.gov" \
+      git commit-tree "$tree" -p "$sha" -m "Deploy $sha to ${MEO_TARGET:-stage}")
+    git push meo "$top:refs/heads/$branch"
+  fi
   git push meo "$top:refs/tags/$prefix-$(date -u +%Y%m%d-%H%M)-${sha:0:9}"
   echo "Pushed $sha to $branch; waiting for ${MEO_TARGET:-stage} to run it."
   # Up to 20 minutes.
