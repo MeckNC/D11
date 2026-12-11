@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0 – Dec. 11, 2026
+
+- Contents box on wide screens (Mike, Dec. 11): once the page scrolls past it, it floats on an
+  upper layer at the same place and width, always in view, without moving the page; long lists
+  scroll inside it. The group of the part on screen opens by itself (the others close) and the
+  part is highlighted, as on the old style guide page.
+- The box keeps its 22rem width at the right: the theme's full-width rule for `.meck-main`
+  children no longer stretches it across the page.
+
 ## 1.0.1 – Dec. 10, 2026
 
 - Parts are the H2 Meck Headings that start with a number ("2. Colors"), numbered as written,

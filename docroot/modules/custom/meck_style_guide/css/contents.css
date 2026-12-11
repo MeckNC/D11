@@ -1,5 +1,7 @@
 /**
  * Meck Style Guide 1.0.0: the Contents box.
+ * 1.1.0: on wide screens it floats in view once the page scrolls past it,
+ * and the group of the part on screen opens by itself.
  *
  * Wide screens (64em and up, where sections show their columns): the box
  * keeps its closed height in the column (--sg-h, set by contents.js) and an
@@ -148,6 +150,24 @@
   .sg-js.sg--open .sg__side {
     box-shadow: 0 12px 28px rgb(0 0 0 / 18%);
   }
+  /* 1.1.0 (Mike, Dec. 11, 2026): once the page scrolls past the box, it
+     floats on an upper layer at the same place, always in view, and the
+     page keeps its room (--sg-h), so nothing moves. Long lists scroll
+     inside the box. */
+  .sg-js.is-pinned {
+    z-index: 400;
+  }
+  .sg-js.is-pinned .sg__side {
+    position: fixed;
+    top: calc(var(--drupal-displace-offset-top, 0px) + 1rem);
+    right: auto;
+    left: var(--sg-left, auto);
+    width: var(--sg-width, 22rem);
+    max-height: calc(100vh - var(--drupal-displace-offset-top, 0px) - 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 15%);
+  }
 }
 
 /* Phones and tablets: a sticky bar, and the box as a panel. */
@@ -241,7 +261,9 @@
   }
 }
 
-/* No empty column on the page: the box sits on its own, at the right. */
+/* No empty column on the page: the box sits on its own, at the right.
+   1.1.0: .meck-main's full-width rule for its children no longer wins. */
+.meck-main > .meck-style-guide-contents-standalone,
 .meck-style-guide-contents-standalone {
   max-width: 22rem;
   margin: 1.5rem max(1rem, calc((100% - 70rem) / 2)) 1.5rem auto;
