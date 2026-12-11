@@ -48,3 +48,32 @@
     outline-color: Highlight;
   }
 }
+
+/* 1.5.3 (Mike, Dec. 11, 2026): in the Layout Builder dialog (Gin's "glb"
+   form markup) the class lands on the fieldset and on every radio, so the
+   grid stretched each radio into an oval and squeezed the previews until
+   their names broke ("Orang/e"). The grid now goes on the radios' wrapper,
+   the radio stays a plain circle, and button names never wrap. */
+fieldset.meck-button-choices {
+  display: block;
+}
+.meck-button-choices :is(.form-radios, .glb-form-radios) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 1.25rem 1.5rem;
+}
+input[type="radio"].meck-button-choices {
+  display: inline-block;
+  flex: none;
+  gap: 0;
+  grid-template-columns: none;
+}
+.meck-button-choices :is(.form-radios, .glb-form-radios) > :is(.form-item, .js-form-item) {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin: 0;
+}
+.meck-button-choices label .meck-button-choice {
+  white-space: nowrap;
+}

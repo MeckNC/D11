@@ -3,7 +3,7 @@ type: module
 description: 'Meck Image Text Card (Figma "Image Text Card"): cards with an optional tag band, an Acquia DAM image (Meck media picker), a title, short text and up to two actions. One style for every card: "Learn More >" links (a card with one link is clickable as a whole), or a Meck Button color with button 1 solid and button 2 the outline of the same color. 2-4 cards per row, one Meck palette color (Meck color picker) for the border, tag band and hover tint, and an optional "See More" link.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.7.0'
+version: '1.7.1'
 dependencies:
   - drupal:block
   - drupal:media
