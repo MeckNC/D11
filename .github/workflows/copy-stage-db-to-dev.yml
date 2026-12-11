@@ -1,0 +1,150 @@
+# Copy MEO Stage databases to MEO Dev (Dec. 10, 2026).
+#
+# For each site that is on both Stage and Dev (same site name, for example
+# county, health, parks): dumps the Stage database over SSH (cache, watchdog,
+# session, flood, semaphore and queue tables as structure only), empties the
+# Dev database, loads the dump into it, then runs drush updb and cr on Dev and
+# checks that the Dev home page answers.
+#
+# It only reads Stage. It REPLACES the Dev databases it copies to, so it asks
+# for confirmation. With "Back up Dev first" (on by default) each Dev database
+# is dumped first to /mnt/files/<group>.dev/backups/pre-copy-<date>/ (the 3
+# newest kept). Files (uploads) are not copied.
+#
+# Needs the same set-up as the Dev deploy: MEO_SSH_PRIVATE_KEY, and
+# MEO_KNOWN_HOSTS with Stage's and Dev's host keys (optional MEO_DEV_SSH).
+
+name: Copy Stage databases to Dev
+
+on:
+  workflow_dispatch:
+    inputs:
+      sites:
+        description: 'Site names (comma separated, as in <name>-mecklenburgmeostage...), or "all" for every site on both'
+        required: true
+        default: 'all'
+      backup:
+        description: 'Back up each Dev database first'
+        type: boolean
+        default: true
+      confirm:
+        description: 'I understand this replaces those Dev databases with Stage''s'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meo-dev
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    environment: meo-dev
+    env:
+      STAGE_SSH: 'mecklenburgmeo.stage@mecklenburgmeostage.ssh.prod.acquia-sites.com'
+      DEV_SSH: ${{ vars.MEO_DEV_SSH || 'mecklenburgmeo.dev@mecklenburgmeodev.ssh.prod.acquia-sites.com' }}
+      STAGE_SUFFIX: '-mecklenburgmeostage.prod.acquia-sites.com'
+      DEV_SUFFIX: '-mecklenburgmeodev.prod.acquia-sites.com'
+      SITES: ${{ inputs.sites }}
+      BACKUP: ${{ inputs.backup }}
+      PARALLEL: '3'
+    steps:
+      - name: Confirmed?
+        if: ${{ !inputs.confirm }}
+        run: |
+          echo "::error::Tick the confirm box: this replaces the Dev databases. Nothing was changed."; exit 1
+
+      - uses: actions/checkout@v4
+
+      - name: SSH key and pinned host keys
+        env:
+          SSH_KEY: ${{ secrets.MEO_SSH_PRIVATE_KEY }}
+          KNOWN_HOSTS: ${{ vars.MEO_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host *\n  StrictHostKeyChecking yes\n  IdentitiesOnly yes\n  IdentityFile ~/.ssh/id_rsa\n  ServerAliveInterval 30\n' > ~/.ssh/config
+
+      - name: Pick the sites
+        run: |
+          set -euo pipefail
+          . scripts/meo-stage-lib.sh
+          names() { MEO_SSH="$1" stage_domains | sed -n "s/^\([a-z0-9]*\)$2\$/\1/p" | sort -u; }
+          names "$STAGE_SSH" "$STAGE_SUFFIX" > "$RUNNER_TEMP/stage.txt"
+          names "$DEV_SSH" "$DEV_SUFFIX" > "$RUNNER_TEMP/dev.txt"
+          [ -s "$RUNNER_TEMP/stage.txt" ] && [ -s "$RUNNER_TEMP/dev.txt" ] || { echo "::error::Could not list the sites on Stage or Dev. Nothing was changed."; exit 1; }
+          comm -12 "$RUNNER_TEMP/stage.txt" "$RUNNER_TEMP/dev.txt" > "$RUNNER_TEMP/both.txt"
+          if [ "$SITES" != "all" ]; then
+            echo "$SITES" | tr ',' '\n' | tr -d ' ' | grep -v '^$' | sort -u > "$RUNNER_TEMP/want.txt"
+            if ! grep -qE '^[a-z0-9]+$' "$RUNNER_TEMP/want.txt" || grep -vqE '^[a-z0-9]+$' "$RUNNER_TEMP/want.txt"; then
+              echo "::error::Sites must be site names such as county, health. Nothing was changed."; exit 1
+            fi
+            comm -23 "$RUNNER_TEMP/want.txt" "$RUNNER_TEMP/both.txt" | sed 's/^/not on both Stage and Dev, skipped: /'
+            comm -12 "$RUNNER_TEMP/want.txt" "$RUNNER_TEMP/both.txt" > "$RUNNER_TEMP/sites.txt"
+          else
+            cp "$RUNNER_TEMP/both.txt" "$RUNNER_TEMP/sites.txt"
+          fi
+          [ -s "$RUNNER_TEMP/sites.txt" ] || { echo "::error::No sites to copy. Nothing was changed."; exit 1; }
+          echo "$(wc -l < "$RUNNER_TEMP/sites.txt") site(s): $(tr '\n' ' ' < "$RUNNER_TEMP/sites.txt")"
+
+      - name: Copy the databases
+        run: |
+          set -uo pipefail
+          ROOT=/var/www/html
+          STAMP=$(date -u +%Y%m%d-%H%M)
+          DEV_FILES="/mnt/files/${DEV_SSH%%@*}"
+          BK="$DEV_FILES/backups/pre-copy-$STAMP"
+          SKIP='cache,cache_*,watchdog,sessions,flood,semaphore,queue'
+          dev() { ssh -o BatchMode=yes "$DEV_SSH" "$1"; }
+          stage() { ssh -n -o BatchMode=yes "$STAGE_SSH" "$1"; }
+          if [ "$BACKUP" = "true" ]; then
+            dev "mkdir -p $BK && chmod 770 $BK" < /dev/null || { echo "::error::Could not make $BK on Dev. Nothing was changed."; exit 1; }
+          fi
+          RESULTS="$RUNNER_TEMP/results.txt"; : > "$RESULTS"
+          copy_site() {
+            local s="$1" su="https://$1$STAGE_SUFFIX" du="https://$1$DEV_SUFFIX" log="$RUNNER_TEMP/$1.log"
+            {
+              echo "== $s"
+              if [ "$BACKUP" = "true" ]; then
+                dev "cd $ROOT && drush --uri=$du sql:dump --gzip --result-file=$BK/$s.sql" < /dev/null > /dev/null \
+                  || { echo "backup failed, not copied"; echo "$s | NOT COPIED (Dev backup failed)" >> "$RESULTS"; return; }
+              fi
+              # Stage dump -> Dev, streamed through the runner.
+              stage "cd $ROOT && drush --uri=$su sql:dump --structure-tables-list='$SKIP' | gzip -1" > "$RUNNER_TEMP/$s.sql.gz" \
+                && gzip -t "$RUNNER_TEMP/$s.sql.gz" \
+                || { echo "Stage dump failed, not copied"; echo "$s | NOT COPIED (Stage dump failed)" >> "$RESULTS"; return; }
+              if ! dev "cd $ROOT && drush --uri=$du sql:drop -y" < /dev/null; then
+                echo "$s | FAILED (could not empty the Dev database)" >> "$RESULTS"; return
+              fi
+              if ! dev "cd $ROOT && gunzip | drush --uri=$du sql:cli" < "$RUNNER_TEMP/$s.sql.gz"; then
+                echo "$s | FAILED (import; restore from $BK/$s.sql.gz)" >> "$RESULTS"; return
+              fi
+              rm -f "$RUNNER_TEMP/$s.sql.gz"
+              dev "cd $ROOT && drush --uri=$du updb -y && drush --uri=$du cr" < /dev/null || echo "updb/cr reported a problem"
+              code=$(curl -s -o /dev/null -w '%{http_code}' -u devsite:devsite --max-time 60 "$du/" || echo 000)
+              echo "$s | copied | home page HTTP $code" >> "$RESULTS"
+            } > "$log" 2>&1
+            cat "$log"
+          }
+          while read -r s; do
+            copy_site "$s" &
+            while [ "$(jobs -r | wc -l)" -ge "$PARALLEL" ]; do wait -n || true; done
+          done < "$RUNNER_TEMP/sites.txt"
+          wait || true
+          [ "$BACKUP" = "true" ] && dev "cd $DEV_FILES/backups && ls -1d pre-copy-* | sort -r | tail -n +4 | while read -r old; do rm -rf -- \"\$old\"; done" < /dev/null || true
+          {
+            echo "## Stage databases copied to Dev"
+            [ "$BACKUP" = "true" ] && echo "Dev backups: \`$BK\`"
+            echo '| Site | Result |'
+            echo '|---|---|'
+            sort "$RESULTS" | sed 's/^\([^|]*\)| /| \1| /; s/$/ |/'
+          } >> "$GITHUB_STEP_SUMMARY"
+          sort "$RESULTS"
+          if grep -qE 'FAILED|NOT COPIED' "$RESULTS"; then exit 1; fi
