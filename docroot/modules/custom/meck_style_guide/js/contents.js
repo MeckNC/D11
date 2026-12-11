@@ -28,6 +28,8 @@
       .map((link) => [link, document.getElementById(decodeURIComponent(link.hash.slice(1)))])
       .filter(([, target]) => target);
     let lastTog = null;
+    // 1.1.0: the group opened for the part on screen (wide screens).
+    let autoGroup = null;
 
     const subOf = (tog) => document.getElementById(tog.getAttribute('aria-controls'));
     const anyOpen = () => togs.some((tog) => tog.getAttribute('aria-expanded') === 'true');
@@ -118,6 +120,33 @@
         }
       });
       togs.forEach((tog) => tog.classList.toggle('is-on', !!current && !!subOf(tog)?.contains(current)));
+      if (wide.matches) {
+        // 1.1.0 (Mike, Dec. 11, 2026): the box floats in view once the page
+        // scrolls past it, at the same place and width.
+        const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--drupal-displace-offset-top')) || 0;
+        const rect = root.getBoundingClientRect();
+        const pinned = rect.top < top + 16;
+        root.classList.toggle('is-pinned', pinned);
+        root.style.setProperty('--sg-left', `${rect.left}px`);
+        root.style.setProperty('--sg-width', `${rect.width}px`);
+        // The part on screen: its group opens (the others close) and its
+        // link stays in view inside the box.
+        const group = current?.closest('.sg__group')?.querySelector('.sg__tog') || null;
+        if (group !== autoGroup) {
+          autoGroup = group;
+          togs.forEach((tog) => setGroup(tog, tog === group));
+          sync();
+        }
+        if (pinned && current) {
+          const linkTop = current.offsetTop;
+          if (linkTop < side.scrollTop || linkTop + current.offsetHeight > side.scrollTop + side.clientHeight) {
+            side.scrollTop = Math.max(0, linkTop - side.clientHeight / 2);
+          }
+        }
+      }
+      else {
+        root.classList.remove('is-pinned');
+      }
       if (where) {
         where.textContent = current ? current.textContent.trim() : '';
       }
