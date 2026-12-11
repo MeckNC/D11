@@ -1,4 +1,8 @@
-# Copy MEO Stage databases to MEO Dev (Dec. 10, 2026).
+# Copy MEO Stage databases to MEO Dev or Prod (Dec. 10, 2026; Prod added the
+# same day: it runs in the GitHub environment "meo-prod", so with Required
+# reviewers set there every Prod copy waits for approval. Search settings are
+# never changed: Prod indexes only once $meck_search_prod_writable is TRUE).
+# Below, "Dev" means whichever environment is copied to.
 #
 # For each site that is on both Stage and Dev (same site name, for example
 # county, health, parks): dumps the Stage database over SSH (cache, watchdog,
@@ -14,11 +18,16 @@
 # Needs the same set-up as the Dev deploy: MEO_SSH_PRIVATE_KEY, and
 # MEO_KNOWN_HOSTS with Stage's and Dev's host keys (optional MEO_DEV_SSH).
 
-name: Copy Stage databases to Dev
+name: Copy Stage databases to Dev or Prod
 
 on:
   workflow_dispatch:
     inputs:
+      target:
+        description: 'Copy to'
+        type: choice
+        options: ['dev', 'prod']
+        default: 'dev'
       sites:
         description: 'Site names (comma separated, as in <name>-mecklenburgmeostage...), or "all" for every site on both'
         required: true
@@ -28,7 +37,7 @@ on:
         type: boolean
         default: true
       confirm:
-        description: 'I understand this replaces those Dev databases with Stage''s'
+        description: 'I understand this replaces those databases (Dev or Prod) with Stage''s'
         type: boolean
         default: false
 
@@ -36,19 +45,22 @@ permissions:
   contents: read
 
 concurrency:
-  group: meo-dev
+  group: ${{ inputs.target == 'prod' && 'meo-prod' || 'meo-dev' }}
   cancel-in-progress: false
 
 jobs:
   copy:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
-    environment: meo-dev
+    # Prod runs wait for approval when "meo-prod" has Required reviewers.
+    environment: ${{ inputs.target == 'prod' && 'meo-prod' || 'meo-dev' }}
     env:
       STAGE_SSH: 'mecklenburgmeo.stage@mecklenburgmeostage.ssh.prod.acquia-sites.com'
-      DEV_SSH: ${{ vars.MEO_DEV_SSH || 'mecklenburgmeo.dev@mecklenburgmeodev.ssh.prod.acquia-sites.com' }}
+      # "DEV" below means the environment copied to: Dev or Prod.
+      DEV_SSH: ${{ inputs.target == 'prod' && (vars.MEO_PROD_SSH || 'mecklenburgmeo.prod@mecklenburgmeoprod.ssh.prod.acquia-sites.com') || (vars.MEO_DEV_SSH || 'mecklenburgmeo.dev@mecklenburgmeodev.ssh.prod.acquia-sites.com') }}
       STAGE_SUFFIX: '-mecklenburgmeostage.prod.acquia-sites.com'
-      DEV_SUFFIX: '-mecklenburgmeodev.prod.acquia-sites.com'
+      DEV_SUFFIX: ${{ inputs.target == 'prod' && '-mecklenburgmeoprod.prod.acquia-sites.com' || '-mecklenburgmeodev.prod.acquia-sites.com' }}
+      TARGET: ${{ inputs.target == 'prod' && 'prod' || 'dev' }}
       SITES: ${{ inputs.sites }}
       BACKUP: ${{ inputs.backup }}
       PARALLEL: '3'
@@ -140,8 +152,8 @@ jobs:
           wait || true
           [ "$BACKUP" = "true" ] && dev "cd $DEV_FILES/backups && ls -1d pre-copy-* | sort -r | tail -n +4 | while read -r old; do rm -rf -- \"\$old\"; done" < /dev/null || true
           {
-            echo "## Stage databases copied to Dev"
-            [ "$BACKUP" = "true" ] && echo "Dev backups: \`$BK\`"
+            echo "## Stage databases copied to $TARGET"
+            [ "$BACKUP" = "true" ] && echo "$TARGET backups (restore with drush sql:cli): \`$BK\`"
             echo '| Site | Result |'
             echo '|---|---|'
             sort "$RESULTS" | sed 's/^\([^|]*\)| /| \1| /; s/$/ |/'

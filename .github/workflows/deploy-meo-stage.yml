@@ -43,6 +43,15 @@
 # and D11 code on a D10 database breaks that site. Without the variable the
 # run stops before pushing code. See scripts/STAGING.md.
 #
+# Prod (Dec. 10, 2026): Environment prod deploys to MEO Prod (MEO_PROD_SSH,
+# default mecklenburgmeo.prod@mecklenburgmeoprod.ssh.prod.acquia-sites.com;
+# branch MEO_PROD_BRANCH, default prod-deploy; sites MEO_PROD_D11_SITES,
+# default all). It runs in the GitHub environment "meo-prod": give that
+# environment Required reviewers, so every Prod run waits for approval. It
+# also needs "prod" typed in "Prod only: type prod to confirm", backs up
+# every Prod database first (unless Backup is off), and never changes search
+# settings ($meck_search_prod_writable decides whether Prod may index).
+#
 # Dev (Dec. 10, 2026): "Environment" picks MEO Stage (default) or MEO Dev.
 # Dev uses MEO_DEV_SSH (default mecklenburgmeo.dev@mecklenburgmeodev.ssh.prod.
 # acquia-sites.com), the branch MEO_DEV_BRANCH (default dev-deploy), its own
@@ -58,7 +67,7 @@
 # ("meo-stage"): one deploy at a time, and GitHub keeps only the newest
 # waiting run, so a second waiting run replaces the first.
 
-name: Deploy to MEO Stage (or Dev)
+name: Deploy to MEO Stage, Dev or Prod
 
 on:
   workflow_dispatch:
@@ -66,12 +75,16 @@ on:
       target:
         description: 'Environment'
         type: choice
-        options: ['stage', 'dev']
+        options: ['stage', 'dev', 'prod']
         default: 'stage'
       ref:
         description: 'Branch or tag to deploy'
         required: true
         default: 'main'
+      confirm_prod:
+        description: 'Prod only: type prod to confirm'
+        required: false
+        default: ''
       deploy_code:
         description: 'Push and deploy the code (off: only run updb and cr)'
         type: boolean
@@ -98,6 +111,9 @@ on:
       target:
         type: string
         default: 'stage'
+      confirm_prod:
+        type: string
+        default: ''
       ref:
         type: string
         required: true
@@ -135,20 +151,20 @@ permissions:
 env:
   MEO_GIT_URL: 'ssh://us-east-1.vcs.acquia.io/06a382e5-0607-4d86-b6d9-13154797b2e6'
   # Stage or Dev (input "Environment").
-  MEO_TARGET: ${{ inputs.target == 'dev' && 'dev' || 'stage' }}
-  MEO_SSH: ${{ inputs.target == 'dev' && (vars.MEO_DEV_SSH || 'mecklenburgmeo.dev@mecklenburgmeodev.ssh.prod.acquia-sites.com') || 'mecklenburgmeo.stage@mecklenburgmeostage.ssh.prod.acquia-sites.com' }}
+  MEO_TARGET: ${{ (inputs.target == 'dev' || inputs.target == 'prod') && inputs.target || 'stage' }}
+  MEO_SSH: ${{ inputs.target == 'prod' && (vars.MEO_PROD_SSH || 'mecklenburgmeo.prod@mecklenburgmeoprod.ssh.prod.acquia-sites.com') || inputs.target == 'dev' && (vars.MEO_DEV_SSH || 'mecklenburgmeo.dev@mecklenburgmeodev.ssh.prod.acquia-sites.com') || 'mecklenburgmeo.stage@mecklenburgmeostage.ssh.prod.acquia-sites.com' }}
   # The branch the environment runs (Acquia: Environments > Stage/Dev > Current code version).
-  MEO_BRANCH: ${{ inputs.target == 'dev' && (vars.MEO_DEV_BRANCH || 'dev-deploy') || (vars.MEO_STAGE_BRANCH || 'stage-deploy') }}
+  MEO_BRANCH: ${{ inputs.target == 'prod' && (vars.MEO_PROD_BRANCH || 'prod-deploy') || inputs.target == 'dev' && (vars.MEO_DEV_BRANCH || 'dev-deploy') || (vars.MEO_STAGE_BRANCH || 'stage-deploy') }}
   PARALLEL: '5'
 
 jobs:
   deploy:
     runs-on: ubuntu-24.04
-    environment: ${{ inputs.target == 'dev' && 'meo-dev' || 'meo-stage' }}
+    environment: ${{ inputs.target == 'prod' && 'meo-prod' || inputs.target == 'dev' && 'meo-dev' || 'meo-stage' }}
     timeout-minutes: 90
     # The queue is on the job, so manual runs and pull request runs share it.
     concurrency:
-      group: ${{ inputs.target == 'dev' && 'meo-dev' || 'meo-stage' }}
+      group: ${{ inputs.target == 'prod' && 'meo-prod' || inputs.target == 'dev' && 'meo-dev' || 'meo-stage' }}
       cancel-in-progress: false
     outputs:
       sha: ${{ steps.commit.outputs.sha }}
@@ -161,8 +177,13 @@ jobs:
       # on a D10 database breaks that site, so only these get updb, modules
       # and imports. Keys: scripts/meck_modules.py site_key() (MEO's county is
       # www, parks is parkandrec, hlc is hl).
-      D11_SITES: ${{ inputs.target == 'dev' && (vars.MEO_DEV_D11_SITES || 'all') || vars.MEO_D11_SITES }}
+      D11_SITES: ${{ inputs.target == 'prod' && (vars.MEO_PROD_D11_SITES || 'all') || inputs.target == 'dev' && (vars.MEO_DEV_D11_SITES || 'all') || vars.MEO_D11_SITES }}
     steps:
+      - name: Prod confirmed?
+        if: ${{ inputs.target == 'prod' && inputs.confirm_prod != 'prod' }}
+        run: |
+          echo "::error::A Prod deploy needs prod typed in \"Prod only: type prod to confirm\". Nothing was deployed."; exit 1
+
       - name: D11 sites set?
         run: |
           if [ -z "$(echo "$D11_SITES" | tr -d '[:space:],')" ]; then
@@ -239,14 +260,14 @@ jobs:
           fi
           git remote add meo "$MEO_GIT_URL"
           PREV=$(meo_branch_sha "$MEO_BRANCH")
-          if [ -z "$PREV" ] && [ "$MEO_TARGET" = "dev" ]; then
-            # First Dev deploy: make the branch, then Dev must be switched to it.
+          if [ -z "$PREV" ] && [ "$MEO_TARGET" != "stage" ]; then
+            # First Dev or Prod deploy: make the branch, then switch the environment to it.
             git push meo "$(git rev-parse HEAD):refs/heads/$MEO_BRANCH"
             {
               echo "## Made the branch \`$MEO_BRANCH\` in MEO's Git"
-              echo "Now switch Dev to it in Acquia (Codebases > mecklenburgmeo > Environments > Dev > Code), then run this deploy again with Environment dev."
+              echo "Now switch $MEO_TARGET to it in Acquia (Codebases > mecklenburgmeo > Environments > $MEO_TARGET > Code), then run this deploy again with Environment $MEO_TARGET."
             } >> "$GITHUB_STEP_SUMMARY"
-            echo "::warning::Made $MEO_BRANCH in MEO's Git. Switch Dev to it in Acquia, then run again. Nothing else was changed."
+            echo "::warning::Made $MEO_BRANCH in MEO's Git. Switch $MEO_TARGET to it in Acquia, then run again. Nothing else was changed."
             exit 1
           fi
           if [ -z "$PREV" ]; then
@@ -386,8 +407,8 @@ jobs:
                 || echo "shared terms sync skipped: $uri"
               # Can the site index? Sets its search name; a missing write
               # token or a wrong name is listed in the summary, never fails.
-              # Not on Dev: a Dev deploy never changes search settings.
-              if [ "$MEO_TARGET" != "dev" ]; then
+              # Stage only: Dev and Prod deploys never change search settings.
+              if [ "$MEO_TARGET" = "stage" ]; then
                 stage_drush --uri="$uri" php:script scripts/meck-search-check.php -- --fix \
                   | grep -E '^SEARCH_(PROBLEM|FIXED)' >> "$SEARCH_NOTES" || true
               fi
