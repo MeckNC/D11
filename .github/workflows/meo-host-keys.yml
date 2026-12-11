@@ -1,0 +1,48 @@
+# Show an MEO environment's SSH host keys (Dec. 10, 2026).
+#
+# Read-only: runs ssh-keyscan from GitHub and writes the known_hosts lines and
+# their fingerprints to the run summary. Compare the fingerprints with the
+# ones Acquia publishes, then add the lines to the MEO_KNOWN_HOSTS variable
+# (Settings > Secrets and variables > Actions > Variables), keeping the lines
+# already there. Nothing is changed by this workflow.
+
+name: MEO host keys
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Environment'
+        type: choice
+        options: ['dev', 'stage']
+        default: 'dev'
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      HOST: ${{ inputs.target == 'stage' && 'mecklenburgmeostage.ssh.prod.acquia-sites.com' || (vars.MEO_DEV_SSH && '' || 'mecklenburgmeodev.ssh.prod.acquia-sites.com') }}
+      DEV_SSH: ${{ vars.MEO_DEV_SSH }}
+    steps:
+      - name: Scan ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          H="$HOST"
+          [ -n "$H" ] || H="${DEV_SSH#*@}"
+          ssh-keyscan -t rsa,ecdsa,ed25519 "$H" 2>/dev/null | sort > "$RUNNER_TEMP/keys"
+          [ -s "$RUNNER_TEMP/keys" ] || { echo "::error::No host keys from $H."; exit 1; }
+          {
+            echo "## SSH host keys for $H"
+            echo "Fingerprints (compare with Acquia's):"
+            echo '```'
+            ssh-keygen -lf "$RUNNER_TEMP/keys"
+            echo '```'
+            echo "Lines to add to MEO_KNOWN_HOSTS (keep the existing lines):"
+            echo '```'
+            cat "$RUNNER_TEMP/keys"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
