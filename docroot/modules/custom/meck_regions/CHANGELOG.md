@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.16 – Dec. 11, 2026
+
+- "Use the abbreviation in the breadcrumb" (Mike, Dec. 11): a department site can show its
+  abbreviation (AFM) as the breadcrumb's first crumb instead of its full name, and the full name
+  in other crumbs is shortened to it ("About AFM"). Off by default; page titles do not change.
+
 ## 1.0.12 – Nov. 26, 2026
 
 - Each MEO environment reads its own County (parent) site by default: dev `https://county-mecklenburgmeodev.prod.acquia-sites.com`, stage `https://county-mecklenburgmeostage.prod.acquia-sites.com`, prod `https://www.mecknc.gov`. Those hosts are allowed on the Meck regions form. The Site Factory hosts stay allowed until it is retired.

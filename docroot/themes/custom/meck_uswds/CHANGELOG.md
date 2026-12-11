@@ -4,6 +4,13 @@
 
 
 
+## 1.0.151 – Dec. 11, 2026
+
+- Breadcrumb abbreviation (Mike, Dec. 11): on a site with "Use the abbreviation in the
+  breadcrumb" on (meck_regions 1.0.16), the first crumb is the abbreviation ("AFM") and the site's
+  full name in other crumbs and the current page is shortened to it ("About AFM"). Other sites
+  still spell the name out (1.0.139).
+
 ## 1.0.150 – Dec. 10, 2026
 
 - Meck Style Guide pages (meck_style_guide 1.0.0) own their h1 and title band, like Meck Pages.
