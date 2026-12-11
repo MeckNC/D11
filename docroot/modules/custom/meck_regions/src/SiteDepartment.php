@@ -64,6 +64,19 @@ final class SiteDepartment {
   }
 
   /**
+   * The breadcrumb's short name (1.0.16), or '' when the site spells its
+   * name out: the abbreviation, when "Use the abbreviation in the
+   * breadcrumb" is on.
+   */
+  public function breadcrumbShortName(?CacheableMetadata $cache = NULL): string {
+    $cache?->addCacheTags([CountySource::TAG]);
+    if (!$this->config->get(CountySource::CONFIG)->get('breadcrumb_abbreviation') || $this->value() === self::COUNTY) {
+      return '';
+    }
+    return $this->abbreviation($cache);
+  }
+
+  /**
    * Initials of a name: "Office of Tax Administration" gives OTA.
    */
   public static function initials(string $name): string {

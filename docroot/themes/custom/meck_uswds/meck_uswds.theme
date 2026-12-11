@@ -183,6 +183,10 @@ function _meck_uswds_breadcrumb_build(bool $news = FALSE): ?array {
     $current = is_array($title) ? (string) \Drupal::service('renderer')->renderInIsolation($title) : (string) $title;
     $current = trim(strip_tags($current));
   }
+  // 1.0.151: "About Asset and Facility Management" shows as "About AFM"
+  // when the site uses its abbreviation in the breadcrumb.
+  $short_cache = new CacheableMetadata();
+  $current = _meck_uswds_breadcrumb_shorten($current, _meck_uswds_site_full_name($short_cache), _meck_uswds_breadcrumb_short($short_cache));
   $build['#meck_current'] = $current;
   $build['#cache']['contexts'][] = 'url.path';
   $build['#cache']['contexts'][] = 'url.path.is_front';
@@ -247,6 +251,30 @@ function _meck_uswds_breadcrumb_page_by_title(string $text, CacheableMetadata $c
 }
 
 /**
+ * The breadcrumb's short site name (1.0.151), or '' to spell it out.
+ *
+ * Set per site in Meck regions: "Use the abbreviation in the breadcrumb"
+ * with the Department abbreviation (meck_regions 1.0.16).
+ */
+function _meck_uswds_breadcrumb_short(CacheableMetadata $cache): string {
+  if (!\Drupal::hasService('meck_regions.site_department')) {
+    return '';
+  }
+  $departments = \Drupal::service('meck_regions.site_department');
+  return method_exists($departments, 'breadcrumbShortName') ? trim((string) $departments->breadcrumbShortName($cache)) : '';
+}
+
+/**
+ * A crumb's text with the site's full name shortened (1.0.151).
+ */
+function _meck_uswds_breadcrumb_shorten(string $text, string $full, string $short): string {
+  if ($short === '' || $full === '' || $text === '') {
+    return $text;
+  }
+  return trim((string) preg_replace('/\s+/u', ' ', str_ireplace($full, $short, $text)));
+}
+
+/**
  * The site's full name, for its home links (1.0.139).
  *
  * The chosen Department's name ("Historic Landmarks"); on a site with no
@@ -282,7 +310,9 @@ function _meck_uswds_breadcrumb_trail(): array {
   $cache = new CacheableMetadata();
   $cache->addCacheContexts(['url.path']);
   $site = _meck_uswds_site_full_name($cache);
-  $links = [\Drupal\Core\Link::fromTextAndUrl($site !== '' ? $site : t('Home'), \Drupal\Core\Url::fromRoute('<front>'))];
+  // 1.0.151: the abbreviation instead, when the site turns that on.
+  $short = _meck_uswds_breadcrumb_short($cache);
+  $links = [\Drupal\Core\Link::fromTextAndUrl($short !== '' ? $short : ($site !== '' ? $site : t('Home')), \Drupal\Core\Url::fromRoute('<front>'))];
   $path = \Drupal::service('path.current')->getPath();
   $alias = \Drupal::service('path_alias.manager')->getAliasByPath($path);
   $segments = array_values(array_filter(explode('/', trim($alias, '/')), 'strlen'));
@@ -324,7 +354,7 @@ function _meck_uswds_breadcrumb_trail(): array {
       }
       $text = $title;
     }
-    $links[] = \Drupal\Core\Link::fromTextAndUrl($text, $url);
+    $links[] = \Drupal\Core\Link::fromTextAndUrl(_meck_uswds_breadcrumb_shorten((string) $text, $site, $short), $url);
   }
   $build = ['#theme' => 'breadcrumb', '#links' => $links];
   $cache->applyTo($build);
