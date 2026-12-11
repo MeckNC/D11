@@ -1,0 +1,8 @@
+# Changelog
+
+## 1.0.0 – Dec. 11, 2026
+
+- New (Mike, Dec. 11): a card for department directors in the style of the Commissioner cards.
+  Photo, name, title, the department with an icon picked for it (in place of the party icon),
+  an email icon link, an optional phone and an optional workplan button. Card color from the
+  Meck color picker, default County 2020 Purple (#211746).

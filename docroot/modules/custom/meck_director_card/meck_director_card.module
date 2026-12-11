@@ -1,0 +1,9 @@
+<?php
+
+/**
+ * @file
+ * Department director card. The card uses the Commissioner cards theme hook
+ * (meck_commissioner_cards), so it has no theme hook of its own.
+ */
+
+declare(strict_types=1);

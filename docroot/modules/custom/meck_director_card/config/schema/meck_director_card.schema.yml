@@ -1,0 +1,23 @@
+block.settings.meck_director_card:
+  type: block_settings
+  label: 'Department director card'
+  mapping:
+    data:
+      type: mapping
+      label: 'Card'
+      mapping:
+        name: { type: label, label: 'Name' }
+        title: { type: label, label: 'Title' }
+        department: { type: label, label: 'Department' }
+        icon: { type: string, label: 'Department icon (Font Awesome name)' }
+        icon_style: { type: string, label: 'Department icon style' }
+        color: { type: string, label: 'Card color (Meck palette ref)' }
+        photo: { type: string, label: 'Photo media UUID' }
+        photo_alt: { type: string, label: 'Photo alt text choice' }
+        photo_alt_text: { type: label, label: 'Photo alt text for this block' }
+        email: { type: email, label: 'Email' }
+        phone: { type: string, label: 'Phone' }
+        workplan: { type: string, label: 'Workplan link' }
+        workplan_text: { type: label, label: 'Workplan button text' }
+        heading_level: { type: string, label: 'Name heading level' }
+        heading_display: { type: string, label: 'Name style' }

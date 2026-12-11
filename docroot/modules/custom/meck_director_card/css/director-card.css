@@ -1,0 +1,67 @@
+/**
+ * @file
+ * Department director card (meck_director_card 1.0.0).
+ *
+ * The card is the Commissioner cards' featured card (their stylesheet does
+ * the layout). This file only:
+ * - colors it with the editor's palette color (--mdc-color, default County
+ *   2020 Purple #211746): top bar, underline, department badge, email icon
+ *   and the button;
+ * - lets a long department name wrap beside its icon;
+ * - keeps the button a normal link: a click elsewhere on the card does not
+ *   open the workplan, so the email and phone links stay easy to use.
+ */
+.meck-dc .meck-cc {
+  --mcc-party: var(--mdc-color, #211746);
+  margin-block: 0;
+}
+
+.meck-dc .meck-cc__chair {
+  margin-bottom: 0;
+}
+
+/* The department row: the name wraps beside its icon. */
+.meck-dc .meck-cc__meta li {
+  align-items: flex-start;
+  white-space: normal;
+}
+
+.meck-dc .meck-cc__party-label {
+  padding-top: 0.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* The workplan button in the card color (a Meck button; white label). */
+.meck-dc .meck-cc__button.meck-button {
+  --_meck-button-bg: var(--mdc-color, #211746);
+  --_meck-button-bg-hover: color-mix(in srgb, var(--mdc-color, #211746) 80%, #000);
+  --_meck-button-label: #fff;
+  --_meck-button-outline: var(--mdc-color, #211746);
+  justify-content: space-between;
+  max-width: 22rem;
+  margin-top: 1rem;
+}
+
+/* No whole-card click area (Commissioner cards link the whole card). */
+.meck-dc .meck-cc__button::after {
+  content: none;
+}
+
+.meck-dc .meck-cc__card--linked:hover {
+  box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 8%);
+}
+
+.meck-dc .meck-cc__card--linked:has(.meck-cc__button:focus-visible) {
+  box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 8%);
+}
+
+.meck-dc .meck-cc__contact {
+  margin-top: 0.75rem;
+}
+
+@media (forced-colors: active) {
+  .meck-dc .meck-cc__button.meck-button {
+    border: 2px solid ButtonText;
+  }
+}

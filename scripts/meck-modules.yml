@@ -50,6 +50,9 @@ groups:
       # Dec. 9, 2026 (Natascha): a webmaster's own workflow changes send no
       # workflow emails.
       - meck_workflow_email
+      # Dec. 11, 2026 (Mike): the Department director card (turns on
+      # Commissioner cards too, whose design it uses).
+      - meck_director_card
 
   - label: Sites with services (not parks or historic landmarks)
     sites: all
