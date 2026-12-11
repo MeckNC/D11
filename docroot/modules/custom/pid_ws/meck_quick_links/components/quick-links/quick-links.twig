@@ -7,10 +7,21 @@
  * link name is the tile text, plus "(opens in a new tab)" for outside links.
  * 1.1.0: an optional Font Awesome icon in a trim-color circle at the left,
  * also decorative.
+ * 1.3.0: each tile is as wide as its text, and every tile in the block is
+ * as wide as the widest one (meck-quick-links--row-N: tiles per row).
  */
 #}
 {% set tag = heading ? 'section' : 'div' %}
-<{{ tag }} class="meck-quick-links meck-quick-links--cols-{{ columns }}" id="{{ id }}"{% if heading %} aria-labelledby="{{ id }}-h"{% endif %}{% if style %} style="{{ style }}"{% endif %} data-meck-quick-links data-columns="{{ columns }}">
+{#
+  1.3.0: tiles per row (1-4), from the column setting and the tile count:
+  Auto is up to 3; never more than there are tiles; 4 tiles in a 3 or 4 per
+  row block make 2 rows of 2, and 5 or 6 in a 4 per row block make rows of 3.
+#}
+{% set count = tiles|length %}
+{% set per_row = columns == 'auto' ? 3 : columns + 0 %}
+{% set per_row = min(per_row, max(count, 1)) %}
+{% if count == 4 and per_row >= 3 %}{% set per_row = 2 %}{% elseif per_row == 4 and count in [5, 6] %}{% set per_row = 3 %}{% endif %}
+<{{ tag }} class="meck-quick-links meck-quick-links--cols-{{ columns }} meck-quick-links--row-{{ per_row }}" id="{{ id }}"{% if heading %} aria-labelledby="{{ id }}-h"{% endif %}{% if style %} style="{{ style }}"{% endif %} data-meck-quick-links data-columns="{{ columns }}">
   {% if heading or intro %}
     <div class="meck-quick-links__head">
       {% if heading %}

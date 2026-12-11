@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 – Dec. 11, 2026
+
+- Tile width (Mike, Dec. 11): a tile is as wide as its text instead of filling the column, and
+  every tile in a block is as wide as the widest one. Tiles per row follow the column setting
+  (Auto: up to 3), never more than there are tiles; 4 tiles make 2 rows of 2. When the tiles
+  would be wider than the region, they shrink evenly and the text wraps. Replaces the 1.2.1
+  centered rows. No update hook; saved blocks change only in layout.
+
 ## 1.2.1 – Dec. 10, 2026
 
 UX/UI round 3 (Mike, Dec. 10):
