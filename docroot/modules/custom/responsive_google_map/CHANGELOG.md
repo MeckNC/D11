@@ -1,6 +1,15 @@
 # Changelog
 
 
+## 1.5.0 – Dec. 11, 2026
+
+- Every map (block and field) uses Google's keyless embed, as the Meck property maps have since
+  1.2.2. Google refused the Maps Embed API key on the Stage addresses (the key is limited to
+  certain websites), so maps showed "Google Maps Platform rejected your request" instead of the
+  map. Pasted embed code was already keyless. `MapRenderer::build()` takes `use_key` to use the
+  key again once it allows every address the sites run on. No update hook; saved maps change
+  only in the iframe address.
+
 ## 1.4.0 – Dec. 9, 2026
 
 - Width (Mike, Dec. 9): "Width in the column" (100%, 75%, 67%, 50%) and "Place the block" (Left,

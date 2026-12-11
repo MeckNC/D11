@@ -314,3 +314,38 @@
 @container mql (max-width: 23.99rem) {
   .meck-quick-links:is(.meck-quick-links--cols-2, .meck-quick-links--cols-3, .meck-quick-links--cols-4):is(.meck-quick-links--cols-2, .meck-quick-links--cols-3, .meck-quick-links--cols-4) .meck-quick-links__grid.meck-quick-links__grid { --mql-n: 1; }
 }
+
+/* 1.3.0 (Mike, Dec. 11, 2026): a tile is as wide as its text, not the
+   column, and every tile in the block matches the widest one. The list is
+   only as wide as its tiles (max-content); its 1fr columns are then all as
+   wide as the widest tile. When that is wider than the region, the columns
+   shrink evenly and the text wraps. Tiles per row come from the template
+   (meck-quick-links--row-N); narrow regions and phones get fewer. This
+   replaces the stretched grid and the 1.2.1 centered rows. */
+.meck-quick-links .meck-quick-links__grid.meck-quick-links__grid {
+  display: grid;
+  width: max-content;
+  max-width: 100%;
+  grid-template-columns: repeat(var(--mql-per-row, 1), minmax(0, 1fr));
+  justify-content: start;
+}
+.meck-quick-links--row-1 { --mql-per-row: 1; }
+.meck-quick-links--row-2 { --mql-per-row: 2; }
+.meck-quick-links--row-3 { --mql-per-row: 3; }
+.meck-quick-links--row-4 { --mql-per-row: 4; }
+.meck-quick-links .meck-quick-links__grid.meck-quick-links__grid > .meck-quick-links__item {
+  flex: none;
+  min-width: 0;
+}
+@container mql (max-width: 39.99rem) {
+  .meck-quick-links.meck-quick-links--row-4 { --mql-per-row: 3; }
+}
+@container mql (max-width: 29.99rem) {
+  .meck-quick-links:is(.meck-quick-links--row-3, .meck-quick-links--row-4) { --mql-per-row: 2; }
+}
+@container mql (max-width: 23.99rem) {
+  .meck-quick-links.meck-quick-links { --mql-per-row: 1; }
+}
+@media (max-width: 40em) {
+  .meck-quick-links.meck-quick-links { --mql-per-row: 1; }
+}
