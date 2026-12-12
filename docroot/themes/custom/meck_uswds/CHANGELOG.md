@@ -4,6 +4,13 @@
 
 
 
+## 1.0.154 – Dec. 11, 2026
+
+- Breadcrumbs are page titles again (Mike, Dec. 11): each page's crumb, current or parent, is its
+  title, or its Breadcrumb title when one is filled in on the Edit form. "Use the abbreviation in
+  the breadcrumb" now changes only the first (site home) crumb; it no longer shortens the
+  department name inside page titles ("About AFM"), which editors could not see or change.
+
 ## 1.0.153 – Dec. 11, 2026
 
 - Meck Facility pages print the page title band like Meck Pages: the breadcrumb in the band, the

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.18 – Dec. 11, 2026
+
+- Breadcrumb title on the Edit form shows the page title as its placeholder and says that an empty
+  box means the breadcrumb uses the page title (Mike, Dec. 11).
+- "Use the abbreviation in the breadcrumb" now changes only the first (home) crumb; page crumbs are
+  their titles or Breadcrumb titles again (needs meck_uswds 1.0.154).
+
 ## 1.0.17 – Dec. 11, 2026
 
 - Breadcrumb title (Mike, Dec. 11): an optional field on every page's Edit form (sidebar,
