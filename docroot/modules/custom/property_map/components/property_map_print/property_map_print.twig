@@ -1,0 +1,14 @@
+{# A real table with header cells, so a PDF saved from the browser keeps its structure. #}
+<header class="property-map-print__head">
+  {% if print.site %}<p class="property-map-print__site">{{ print.site }}</p>{% endif %}
+  <h1 class="property-map-print__title">{{ print.title }}</h1>
+  <p>{% if print.total == 1 %}{{ '1 location'|t }}{% else %}{{ '@count locations, A to Z'|t({'@count': print.total}) }}{% endif %}{% for f in print.filters %} · {{ f }}{% endfor %}</p>
+  <p>{{ 'Printed @date from'|t({'@date': print.date}) }} <a href="{{ print.page }}">{{ print.page }}</a></p>
+</header>
+<table class="property-map-print__table">
+  <caption class="visually-hidden">{{ print.title }}</caption>
+  <thead><tr><th scope="col">{{ 'Location'|t }}</th><th scope="col">{{ 'Address'|t }}</th>{% if print.has_phone %}<th scope="col">{{ 'Phone'|t }}</th>{% endif %}<th scope="col">{{ 'Category'|t }}</th></tr></thead>
+  <tbody>{% for row in print.rows %}
+    <tr><th scope="row"><span class="property-map-print__name">{{ row.name }}</span>{% if row.description %}<span class="property-map-print__description">{{ row.description }}</span>{% endif %}{% if row.url %}<a class="property-map-print__url" href="{{ row.url }}">{{ row.url }}</a>{% endif %}</th><td class="property-map-print__address">{{ row.address }}</td>{% if print.has_phone %}<td class="property-map-print__phone">{{ row.phone }}</td>{% endif %}<td>{{ row.category }}</td></tr>
+  {% endfor %}</tbody>
+</table>

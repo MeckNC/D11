@@ -5,6 +5,7 @@ namespace Drupal\property_map;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Url;
 use Drupal\meck_component_base\AltText;
+use Drupal\meck_component_base\ContactLinks;
 use Drupal\meck_component_base\Heading;
 
 /**
@@ -25,6 +26,8 @@ final class DirectoryRenderer {
       'user.node_grants:view',
       'languages:language_content',
     ]);
+    // 1.4.0: the locations and categories of a CSV file.
+    $data = DirectoryCsv::apply($data, $cache);
     $settings = \Drupal::config('property_map.settings');
     $cache->addCacheableDependency($settings);
     $id = 'pm-' . substr(hash('sha256', $identity), 0, 20);
@@ -37,6 +40,9 @@ final class DirectoryRenderer {
     $category = $hide_category ? '' : $scalar($prefix . 'category');
     if ($hide_category) { unset($query[$prefix . 'category']); }
     $page = max(0, (int) $scalar($prefix . 'page'));
+    // 1.4.0. Callers that build their own data may not send these.
+    $layout = in_array($data['layout'] ?? '', DirectoryData::LAYOUTS, TRUE) ? $data['layout'] : DirectoryData::LAYOUT_COLUMNS;
+    $batch_size = $layout === DirectoryData::LAYOUT_SCROLL ? 100 : $data['batch_size'];
     $categories = DirectoryData::categories($data['categories']);
     $styles = [];
     $i = 0;
@@ -61,6 +67,7 @@ final class DirectoryRenderer {
         'latitude' => '',
         'longitude' => '',
         'description' => '',
+        'phone' => '',
         'category' => '',
       ];
       if (empty($item['id']) || empty($item['name'])) {
@@ -95,7 +102,7 @@ final class DirectoryRenderer {
       // Counts/filtering and marker payload are projected from this same set.
       $authorized[] = $item;
     }
-    $result = DirectoryData::page($authorized, $keyword, $category, $page, $data['batch_size']);
+    $result = DirectoryData::page($authorized, $keyword, $category, $page, $batch_size);
     $cards = [];
     $legend = [];
     foreach ($result['items'] as $item) {
@@ -147,6 +154,9 @@ final class DirectoryRenderer {
         'lng' => (float) $item['longitude'],
       ] : (!empty($data['independent_only']) ? NULL : \Drupal::service('property_map.geocoder')->coordinates($item['address']));
       $item['number_only'] = !empty($data['number_only']);
+      $digits = $item['phone'] !== '' ? ContactLinks::tel($item['phone']) : NULL;
+      $item['tel'] = $digits ? 'tel:' . $digits : '';
+      $item['directions'] = !empty($data['show_directions']) ? DirectoryData::directionsUrl((string) $item['address']) : '';
       $item['type'] = $styles[$item['category']] ?? [
         'label' => (string) t('Other'),
         'symbol' => '?',
@@ -207,8 +217,19 @@ final class DirectoryRenderer {
     if ($directory_label === '') {
       $directory_label = trim((string) ($data['map_title'] ?? '')) ?: (string) t('Location directory');
     }
+    $print = [];
+    if (!empty($data['show_print']) && $result['total']) {
+      $print = self::printList($result['all'], $styles, trim((string) ($data['print_title'] ?? '')) ?: $directory_label, $keyword, $category ? ($categories[$category] ?? '') : '');
+    }
+    $map_heading = trim((string) ($data['map_heading'] ?? ''));
+    $map_level = in_array((string) ($data['map_heading_level'] ?? ''), ['2', '3', '4', '5', '6'], TRUE) ? (string) $data['map_heading_level'] : '3';
     $directory = [
       'id' => $id,
+      'map_heading' => $map_heading,
+      'map_heading_tag' => 'h' . $map_level,
+      'map_heading_class' => Heading::props(['heading' => $map_heading, 'heading_level' => $map_level])['classes'] ?? '',
+      'layout' => $layout,
+      'print' => $print,
       'prefix' => $prefix,
       'heading' => $data['heading_none'] ? '' : $heading,
       'map_title' => $map_title,
@@ -239,11 +260,15 @@ final class DirectoryRenderer {
       'previous' => $result['page'] > 0 ? $url([$prefix . 'page' => $result['page'] - 1]) : '',
       'next' => $result['page'] + 1 < $result['pages'] ? $url([$prefix . 'page' => $result['page'] + 1]) : '',
     ];
+    $libraries = ['property_map/directory'];
+    if (\Drupal::moduleHandler()->moduleExists('meck_buttons')) {
+      $libraries[] = 'meck_buttons/buttons';
+    }
     $build = [
       '#theme' => 'property_map',
       '#directory' => $directory,
       '#attached' => [
-        'library' => ['property_map/directory'],
+        'library' => $libraries,
         'drupalSettings' => ['propertyMap' => [
           'browserKey' => PropertyMapKeys::browser(),
           'mapId' => (string) $settings->get('map_id'),
@@ -257,6 +282,45 @@ final class DirectoryRenderer {
     ];
     $cache->applyTo($build);
     return $build;
+  }
+
+  /**
+   * The printable list: every match, whatever the visitor has loaded (1.4.0).
+   *
+   * Uses the same access-checked records as the cards.
+   */
+  private static function printList(array $items, array $styles, string $title, string $keyword, string $category): array {
+    $rows = [];
+    $host = \Drupal::request()->getSchemeAndHttpHost();
+    foreach ($items as $item) {
+      $href = (string) $item['href'];
+      $rows[] = [
+        'name' => $item['name'],
+        'description' => $item['description'],
+        'address' => $item['address'],
+        'phone' => $item['phone'],
+        'category' => $styles[$item['category']]['label'] ?? (string) t('Other'),
+        // Paper needs the whole address.
+        'url' => str_starts_with($href, '/') ? $host . $href : $href,
+      ];
+    }
+    $filters = [];
+    if ($category !== '') {
+      $filters[] = t('Category: @category', ['@category' => $category]);
+    }
+    if ($keyword !== '') {
+      $filters[] = t('Search: @keyword', ['@keyword' => $keyword]);
+    }
+    return [
+      'title' => $title,
+      'site' => (string) \Drupal::config('system.site')->get('name'),
+      'rows' => $rows,
+      'total' => count($rows),
+      'filters' => $filters,
+      'has_phone' => array_filter(array_column($rows, 'phone')) !== [],
+      'date' => \Drupal::service('date.formatter')->format(\Drupal::time()->getRequestTime(), 'custom', 'F j, Y'),
+      'page' => $host . \Drupal::request()->getBaseUrl() . \Drupal::request()->getPathInfo(),
+    ];
   }
 
   /**

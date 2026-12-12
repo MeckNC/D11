@@ -24,8 +24,8 @@
 .property-map__filters > div { flex:1 1 10rem; min-width:0; }
 .property-map__filters label { display:block; font-weight:700; font-size:.9375rem; }
 .property-map__filters input, .property-map__filters select { width:100%; min-height:44px; padding:.5rem; border:1px solid #68798c; border-radius:3px; font:inherit; background:#fff; color:#092346; }
-.property-map button, .property-map__next, .property-map__previous, .property-map__clear { font:inherit; min-height:44px; padding:.5rem .8rem; border:1px solid var(--pm-blue); border-radius:3px; cursor:pointer; color:var(--pm-blue); background:#fff; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
-.property-map button[type=submit], .property-map__next { background:var(--pm-blue); color:#fff; }
+.property-map button:where(:not(.meck-button)), .property-map__next, .property-map__previous, .property-map__clear { font:inherit; min-height:44px; padding:.5rem .8rem; border:1px solid var(--pm-blue); border-radius:3px; cursor:pointer; color:var(--pm-blue); background:#fff; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
+.property-map button[type=submit]:where(:not(.meck-button)), .property-map__next { background:var(--pm-blue); color:#fff; }
 .property-map button:disabled { cursor:wait; opacity:.75; }
 .property-map a { overflow-wrap:anywhere; }
 .property-map :is(a,button,input,select):focus-visible, .property-map__card:focus { outline:3px solid #091e42; outline-offset:3px; box-shadow:0 0 0 5px #fff; }
@@ -43,8 +43,7 @@
 .property-map__color-0 { --pm-category:#123a70; }.property-map__color-1 { --pm-category:#236d32; }.property-map__color-2 { --pm-category:#007572; }.property-map__color-3 { --pm-category:#a54600; }.property-map__color-4 { --pm-category:#6b327e; }.property-map__color-5 { --pm-category:#a32e3a; }
 .property-map__show { font-size:.875rem !important; padding:.25rem .6rem !important; }
 .property-map__selected { display:block; font-weight:700; }
-.property-map__more { position:relative; padding:1.8rem .7rem .7rem; text-align:center; isolation:isolate; }
-.property-map__more::before { content:""; position:absolute; inset:0; background:linear-gradient(transparent,#eef3fa 65%); z-index:-1; pointer-events:none; }
+.property-map__more { padding:1rem .7rem .7rem; text-align:center; }
 .property-map__pager { margin-block:1rem; }
 .property-map__active a { display:inline-block; margin:.3rem .5rem .3rem 0; }
 .property-map__error { border-inline-start:4px solid #a12c2c; padding:.75rem; background:#fff0ed; }
@@ -108,3 +107,80 @@
 .property-map__details .property-map__unavailable { font-size:var(--meck-type-small-size, .875rem); color:var(--meck-block-muted, #5d594d); }
 .property-map__image { position:relative; z-index:2; pointer-events:auto; align-self:flex-start; max-width:28%; border-radius:6px; }
 .property-map__card-help { margin:.25rem 0 .5rem; font-size:var(--meck-type-small-size, .875rem); }
+
+/* 1.4.0: phone, directions and print. */
+.property-map__phone a { display:inline-block; min-height:24px; color:#1a4480; text-decoration:underline; text-underline-offset:3px; }
+.property-map__details .property-map__directions { margin-top:.5rem; }
+.property-map__directions .meck-button { min-width:0; width:auto; min-height:44px; padding:.375rem .875rem; font-size:1rem; }
+.property-map__print .meck-button { width:auto; min-height:44px; margin:.25rem 0 .75rem; font-size:1rem; }
+
+/* 1.4.0: the dropdown arrow sits 1rem in from the border. High contrast mode
+   keeps the browser's own arrow. */
+@media not all and (forced-colors:active) {
+  .property-map .property-map__filters select { appearance:none; padding-inline-end:2.75rem; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23092346' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 1rem center / 1rem 1rem; text-overflow:ellipsis; }
+  [dir="rtl"] .property-map .property-map__filters select { background-position:left 1rem center; }
+}
+
+/* 1.4.0: the map's own heading. */
+.property-map__map-heading { margin:0 0 .5rem; }
+
+/* 1.4.0: phones. Full-width buttons, and a list box that leaves room to swipe the page. */
+@media(max-width:767px) {
+  .property-map__filters > button, .property-map__filters > .property-map__clear { flex:1 1 8rem; }
+  .property-map__print .meck-button, .property-map__fit, .property-map__more .property-map__next { width:100%; }
+  .property-map--scroll .property-map__scroll { max-height:min(30rem,65vh); }
+}
+
+/* 1.4.0: listings below the map, in as many columns (up to two) as fit. */
+.property-map--below .property-map__map-column { position:static; margin-top:1.25rem; }
+.property-map--below .property-map__list { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,max(19rem,50% - .5rem)),1fr)); gap:1rem; }
+.property-map--below .property-map__card { margin-bottom:0; }
+
+/* 1.4.0: scrolling list. The scroll bar is always drawn (not only while
+   scrolling): WebKit and Chromium keep a styled ::-webkit-scrollbar visible;
+   Firefox gets the standard properties. Thumb on track is 7:1. Inner padding
+   keeps focus outlines from being cut off. */
+.property-map--scroll .property-map__grid { margin-top:1rem; }
+/* Side by side, the list box fills its column, so it ends level with the map
+   section (map, help and legend) whatever their height. */
+@media screen and (min-width:768px) {
+  .property-map--scroll .property-map__grid { align-items:stretch; }
+  .property-map--scroll .property-map__list-column { display:flex; flex-direction:column; align-items:stretch; }
+  .property-map--scroll .property-map__map-column { position:static; }
+  .property-map--scroll .property-map__map-column > .property-map__legend { margin-bottom:0; }
+  .property-map--scroll .property-map__map-column > .property-map__fit { display:flex; }
+  .property-map--scroll .property-map__scroll { flex:1 1 0px; min-height:24rem; max-height:none; }
+}
+.property-map__scroll { position:relative; max-height:min(36rem,75vh); overflow-x:hidden; overflow-y:scroll; padding:.5rem; border:1px solid #68798c; border-radius:6px; background:#f7f8f9; scroll-padding-block:.5rem; overscroll-behavior:auto; }
+.property-map__scroll::-webkit-scrollbar { width:16px; }
+.property-map__scroll::-webkit-scrollbar-track { background:#e6e8eb; border-radius:0 5px 5px 0; }
+.property-map__scroll::-webkit-scrollbar-thumb { min-height:44px; background:#3d4551; border:3px solid #e6e8eb; border-radius:8px; }
+.property-map__scroll::-webkit-scrollbar-thumb:hover { background:#092346; }
+@supports not selector(::-webkit-scrollbar) { .property-map__scroll { scrollbar-width:auto; scrollbar-color:#3d4551 #e6e8eb; } }
+.property-map .property-map__scroll:focus-visible { outline:3px solid #1a4480; outline-offset:2px; }
+@media(forced-colors:active) { .property-map__scroll::-webkit-scrollbar-thumb { background:ButtonText; } .property-map__scroll::-webkit-scrollbar-track { background:Canvas; } }
+
+/* 1.4.0: the printable list. Only it prints after its button is used; printing
+   the page any other way shows the whole scrolling list, not a clipped box. */
+.property-map-print { display:none; }
+@media print {
+  .property-map__scroll { max-height:none; overflow:visible; border:0; padding:0; background:none; }
+  .property-map__print { display:none; }
+  @page property-map-print { margin:.6in; }
+  html.property-map-printing, html.property-map-printing body { margin:0 !important; padding:0 !important; background:#fff !important; }
+  html.property-map-printing body > *:not(.property-map-print) { display:none !important; }
+  html.property-map-printing .property-map-print { display:block !important; page:property-map-print; color:#000; font:10pt/1.4 "Lato",Arial,sans-serif; overflow-wrap:anywhere; }
+  .property-map-print p { margin:2pt 0; font-size:9pt; }
+  .property-map-print .property-map-print__site { font-weight:700; }
+  .property-map-print .property-map-print__title { margin:2pt 0 4pt; color:#000; font:700 18pt/1.2 "Merriweather",Georgia,serif; }
+  .property-map-print a { color:#000; text-decoration:underline; }
+  .property-map-print__table { width:100%; margin-top:10pt; border-collapse:collapse; }
+  .property-map-print__table thead { display:table-header-group; }
+  .property-map-print__table tr { break-inside:avoid; }
+  .property-map-print__table th, .property-map-print__table td { padding:5pt 8pt 5pt 0; border:0; border-bottom:.5pt solid #767676; background:none; color:#000; font-size:10pt; font-weight:400; text-align:left; vertical-align:top; }
+  .property-map-print__table thead th { border-bottom:1.5pt solid #000; font-weight:700; }
+  .property-map-print__name { display:block; font-weight:700; }
+  .property-map-print__description, .property-map-print__url { display:block; font-size:9pt; }
+  .property-map-print__address { white-space:pre-line; }
+  .property-map-print__phone { white-space:nowrap; }
+}

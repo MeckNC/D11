@@ -24,6 +24,14 @@ block.settings.property_map:
         heading_none: { type: boolean, label: 'No heading' }
         heading_center: { type: boolean, label: 'Text align center' }
         batch_size: { type: integer, label: 'Batch size' }
+        layout: { type: string, label: 'Layout (1.4.0): columns, below or scroll' }
+        show_print: { type: boolean, label: 'Show the Print or save as PDF button (1.4.0)' }
+        print_title: { type: label, label: 'Title of the printed list (1.4.0)' }
+        map_heading: { type: label, label: 'Map heading (1.4.0)' }
+        map_heading_level: { type: string, label: 'Map heading level, 2-6 (1.4.0)' }
+        show_directions: { type: boolean, label: 'Show a Directions button on each location (1.4.0)' }
+        source: { type: string, label: 'Where the locations come from (1.4.0): block or file' }
+        data_file: { type: string, label: 'Location file (CSV) media UUID (1.4.0)' }
         categories: { type: text, label: 'Category labels, one per line' }
         category_colors:
           type: sequence
@@ -40,6 +48,7 @@ block.settings.property_map:
               id: { type: string, label: 'id' }
               name: { type: label, label: 'name' }
               address: { type: text, label: 'address' }
+              phone: { type: string, label: 'Phone (1.4.0)' }
               description: { type: text, label: 'description' }
               category: { type: string, label: 'category' }
               node_uuid: { type: string, label: 'node_uuid' }
