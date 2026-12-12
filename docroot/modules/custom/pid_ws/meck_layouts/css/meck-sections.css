@@ -129,6 +129,29 @@
 .meck-section:not(.meck-section--has-bg) > .meck-section__inner {
   padding-block: 0;
 }
+/* 2.0.44 (Mike, Dec. 12, 2026, #989): spacing between sections with a
+   background. Outer and inner space both sit inside the color, so two
+   stacked grey sections showed up to 2 x (outer + inner) of empty color
+   before the next heading (261px on parks athletics, 396px on Health). A
+   colored section now keeps at most 32px outer and 48px inner space on each
+   edge (or less, if its setting is smaller), and a colored section right
+   after another one drops its top outer space, so stacked
+   sections read in the normal section rhythm. "None" still means none. */
+.meck-section--has-bg.meck-section--outer-xs { padding-block: min(var(--meck-s-out-xs), 32px); }
+.meck-section--has-bg.meck-section--outer-sm { padding-block: min(var(--meck-s-out-sm), 32px); }
+.meck-section--has-bg.meck-section--outer-md { padding-block: min(var(--meck-s-out-md), 32px); }
+.meck-section--has-bg.meck-section--outer-lg { padding-block: min(var(--meck-s-out-lg), 32px); }
+.meck-section--has-bg.meck-section--outer-xl { padding-block: min(var(--meck-s-out-xl), 32px); }
+.meck-section--has-bg.meck-section--inner-xs > .meck-section__inner { padding-block: min(var(--meck-s-in-xs), 48px); }
+.meck-section--has-bg.meck-section--inner-sm > .meck-section__inner { padding-block: min(var(--meck-s-in-sm), 48px); }
+.meck-section--has-bg.meck-section--inner-md > .meck-section__inner { padding-block: min(var(--meck-s-in-md), 48px); }
+.meck-section--has-bg.meck-section--inner-lg > .meck-section__inner { padding-block: min(var(--meck-s-in-lg), 48px); }
+.meck-section--has-bg.meck-section--inner-xl > .meck-section__inner { padding-block: min(var(--meck-s-in-xl), 48px); }
+.meck-section--has-bg + .meck-section--has-bg { padding-top: 0; }
+/* Two light grey sections in a row read as one band: the space between
+   them is one inner space (48px desktop), not two plus two outer. */
+.meck-section--bg-light-neutral:has(+ .meck-section--bg-light-neutral) { padding-bottom: 0; }
+.meck-section--bg-light-neutral + .meck-section--bg-light-neutral > .meck-section__inner { padding-top: 0; }
 /* The first heading in a section starts at the section's edge (its own top
    margin added to the section spacing). */
 .meck-section__region > .meck-block:first-child :is(h1, h2, h3, h4, h5, h6):first-child,
