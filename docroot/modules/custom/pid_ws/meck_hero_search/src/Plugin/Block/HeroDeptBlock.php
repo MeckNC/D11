@@ -130,15 +130,19 @@ class HeroDeptBlock extends HeroSearchBlock {
     // 1.12.0 (Mike, Dec. 7, 2026): a breadcrumb above the heading, as on the
     // inner pages: the County site (Meck Regions' parent, the seal's link),
     // then this department. Only on department sites.
-    $build['#props']['breadcrumb'] = static::breadcrumb((string) ($build['#props']['heading'] ?? ''));
+    // 1.14.0: the crumb follows the home page's Breadcrumb title (its Edit
+    // form), so its cache depends on that page.
+    $crumb_cache = new \Drupal\Core\Cache\CacheableMetadata();
+    $build['#props']['breadcrumb'] = static::breadcrumb((string) ($build['#props']['heading'] ?? ''), $crumb_cache);
     $build['#cache']['tags'][] = 'config:meck_regions.settings';
+    $crumb_cache->merge(\Drupal\Core\Cache\CacheableMetadata::createFromRenderArray($build))->applyTo($build);
     return $build;
   }
 
   /**
    * This department's home crumb, or NULL off department sites.
    */
-  public static function breadcrumb(string $current): ?array {
+  public static function breadcrumb(string $current, ?\Drupal\Core\Cache\CacheableMetadata $cache = NULL): ?array {
     if ($current === '' || !\Drupal::hasService('meck_regions.county_source')) {
       return NULL;
     }
@@ -155,12 +159,25 @@ class HeroDeptBlock extends HeroSearchBlock {
     if (!preg_match('#^https?://#', $base)) {
       return NULL;
     }
-    // 1.12.1 (Mike, Dec. 7, 2026): the department's short name (Meck
-    // Regions' site abbreviation, "BOCC") for this crumb; the heading keeps
-    // the full name, and screen readers hear the full name here too.
+    // 1.14.0 (Mike, Dec. 12, 2026): the crumb is the home page's Breadcrumb
+    // title (its Edit form), as on every other page; empty, the home page's
+    // title. Meck Regions' Department abbreviation no longer names it (1.12.1
+    // did). Screen readers hear the full title.
     $short = '';
     try {
-      $short = \Drupal::hasService('meck_regions.site_department') ? trim((string) \Drupal::service('meck_regions.site_department')->abbreviation()) : '';
+      if (\Drupal::hasService('meck_regions.site_department')) {
+        $departments = \Drupal::service('meck_regions.site_department');
+        if (method_exists($departments, 'homeCrumb')) {
+          $own = trim((string) $departments->homeBreadcrumbTitle($cache));
+          $title = $own === '' ? trim((string) $departments->homeCrumb($cache)) : '';
+          if ($own !== '') {
+            $short = $own;
+          }
+          elseif ($title !== '') {
+            $current = $title;
+          }
+        }
+      }
     }
     catch (\Throwable) {
       $short = '';

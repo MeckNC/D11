@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.19 – Dec. 12, 2026
+
+- One tool for the breadcrumb (Mike, Dec. 12): the home page's Breadcrumb title (its Edit form)
+  names the site in the breadcrumb, in the department hero and as the first crumb on every page;
+  empty, the home page's title. "Use the abbreviation in the breadcrumb" is removed (update 10009
+  clears it). The Department abbreviation stays for other uses but no longer sets the breadcrumb.
+  New SiteDepartment::homeCrumb() and homeBreadcrumbTitle(). Needs meck_uswds 1.0.155 and
+  meck_hero_search 1.14.0.
+
 ## 1.0.18 – Dec. 11, 2026
 
 - Breadcrumb title on the Edit form shows the page title as its placeholder and says that an empty

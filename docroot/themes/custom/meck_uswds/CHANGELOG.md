@@ -4,6 +4,12 @@
 
 
 
+## 1.0.155 – Dec. 12, 2026
+
+- Breadcrumb home crumb (Mike, Dec. 12): the home page's Breadcrumb title (its Edit form), else the
+  home page's title. Every crumb now comes from the page's own Edit form; the Meck regions
+  abbreviation setting is gone (meck_regions 1.0.19).
+
 ## 1.0.154 – Dec. 11, 2026
 
 - Breadcrumbs are page titles again (Mike, Dec. 11): each page's crumb, current or parent, is its

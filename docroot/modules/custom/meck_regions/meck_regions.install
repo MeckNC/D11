@@ -103,6 +103,18 @@ function meck_regions_update_10008(): string {
 }
 
 /**
+ * Removes "Use the abbreviation in the breadcrumb" (1.0.19).
+ */
+function meck_regions_update_10009(): string {
+  $config = \Drupal::configFactory()->getEditable('meck_regions.settings');
+  if ($config->get('breadcrumb_abbreviation') === NULL) {
+    return 'There was no breadcrumb abbreviation setting.';
+  }
+  $config->clear('breadcrumb_abbreviation')->save();
+  return 'Removed the breadcrumb abbreviation setting: the home page\'s Breadcrumb title names the site in the breadcrumb.';
+}
+
+/**
  * Implements hook_install().
  */
 function meck_regions_install($is_syncing): void {
