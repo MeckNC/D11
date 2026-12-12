@@ -8,10 +8,9 @@
 
 UI/UX/QA scan fixes (Dec. 12, 2026 MEO Stage scan).
 
-- #986: one heading scale in page content. An H2, H3 or H4 takes the Typography H2, H3 or H4
-  size (32, 24 and 20px desktop) whatever heading look it carries, so section H2s that had the
-  Heading 4 or 5 look no longer render at 20px beside 24px H3s. Card titles keep the card title
-  size.
+- #986 / #1019 (Mike's decision, Dec. 12): a heading look an editor chose (meckco-heading-N) keeps
+  setting its size, so an H2 with the Heading 4 look stays 20px; pages with collisions are fixed
+  in content. The page feedback question is an H2 at the Typography H2 size.
 - One source for heading sizes (Mike, Dec. 12): the park header H1, the page feedback question,
   Image Text titles and the hero titles (gradient hero, hero search, services hero, Meck Hero)
   take the font, size, weight and line height of their heading level from MeckNC Typography in

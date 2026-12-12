@@ -175,26 +175,6 @@ body .meckco-highlight:not(h1, h2, h3, h4, h5, h6, [class*="meckco-heading-"], .
   }
 }
 
-/* 1.0.157 (Mike, Dec. 12, 2026, #986): one heading scale. In page content
-   the tag sets the size, whatever heading look an editor or a component
-   picked: H2 32px, H3 24px, H4 20px desktop (the Typography H2 to H4
-   sizes). Migrated text and some section variants put the Heading 4 or 5
-   look on H2s, so section H2s rendered at 20px, the same as or below their
-   H3s. The look keeps its color, font and bar; only the size and line
-   height follow the tag. Card titles keep the card title size (below). */
-body .meck-main h2[class*="meckco-heading-"]:not(.meck-never, .mitc__title, .news-card__title, .meck-event-card__title, .mic__title, .mlf-card__title, .tg__card-title) {
-  font-size: var(--meck-type-h2-size, 2rem);
-  line-height: var(--meck-type-h2-line-height, 1.25);
-}
-body .meck-main h3[class*="meckco-heading-"]:not(.meck-never, .mitc__title, .news-card__title, .meck-event-card__title, .mic__title, .mlf-card__title, .tg__card-title) {
-  font-size: var(--meck-type-h3-size, 1.5rem);
-  line-height: var(--meck-type-h3-line-height, 1.25);
-}
-body .meck-main h4[class*="meckco-heading-"]:not(.meck-never, .mitc__title, .news-card__title, .meck-event-card__title, .mic__title, .mlf-card__title, .tg__card-title) {
-  font-size: var(--meck-type-h4-size, 1.25rem);
-  line-height: var(--meck-type-h4-line-height, 1.25);
-}
-
 /* 1.0.157 (Mike, Dec. 12, 2026): component titles read MeckNC Typography.
    The park header H1, the page feedback question, Image Text titles and the
    hero titles (gradient hero, hero search, services hero, Meck Hero) take
