@@ -63,7 +63,7 @@ class HistoricPropertySource extends ServiceSource {
    * The arguments match ServiceSource::cards(); the view arguments are not
    * used (historic properties have no service terms).
    */
-  public function cards(array $args, int $limit = 0, bool $images = FALSE, bool $preview = FALSE, array $departments = [], bool $full_summary = FALSE): array {
+  public function cards(array $args, int $limit = 0, bool $images = FALSE, bool $preview = FALSE, array $departments = [], bool $full_summary = FALSE, array $locations = []): array {
     $all = [];
     foreach ($this->rows($args, $preview) as $row) {
       if ($card = $this->rowToCard($row, $images, $full_summary)) {
