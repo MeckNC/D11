@@ -1,4 +1,4 @@
 services:
   meck_service_locations.facilities:
     class: Drupal\meck_service_locations\FacilityOptions
-    arguments: ['@meck_listing_filter.snapshot']
+    arguments: ['@entity_type.manager']

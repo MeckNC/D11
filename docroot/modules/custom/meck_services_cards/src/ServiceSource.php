@@ -524,7 +524,9 @@ class ServiceSource {
     $out = [];
     foreach ($values as $value) {
       $key = strtolower(trim((string) static::scalar($value)));
-      if ($key === self::ONLINE) {
+      // 1.6.0: "online" or a Facilities term UUID (meck_service_locations
+      // 1.1.0); a page address (the older keys) is still read.
+      if ($key === self::ONLINE || preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $key)) {
         $out[$key] = $key;
         continue;
       }
@@ -539,6 +541,20 @@ class ServiceSource {
   }
 
   /**
+   * This site's Facilities terms (meck_service_locations 1.1.0), by UUID.
+   *
+   * @return array<string, array{title: string, url: string, address: string}>
+   *   Empty when the list is not on this site.
+   */
+  public static function facilityTerms(): array {
+    static $memo = NULL;
+    if ($memo === NULL) {
+      $memo = \Drupal::hasService('meck_service_locations.facilities') ? \Drupal::service('meck_service_locations.facilities')->all() : [];
+    }
+    return $memo;
+  }
+
+  /**
    * Facility links: from Meck Service Locations when indexed, else Facility.
    */
   public static function locationFacilities(array $raw): array {
@@ -549,11 +565,23 @@ class ServiceSource {
     if ($keys && count($keys) === count($titles)) {
       $urls = [];
       $names = [];
+      $terms = static::facilityTerms();
       foreach ($keys as $i => $key) {
-        if (static::scalar($key) !== self::ONLINE) {
-          $urls[] = $key;
-          $names[] = $titles[$i];
+        $key = strtolower((string) static::scalar($key));
+        if ($key === self::ONLINE) {
+          continue;
         }
+        // A Facilities term: this site's copy of County's term gives the
+        // current name and page.
+        if (isset($terms[$key])) {
+          if ($terms[$key]['url'] !== '') {
+            $names[] = $terms[$key]['title'];
+            $urls[] = $terms[$key]['url'];
+          }
+          continue;
+        }
+        $urls[] = $key;
+        $names[] = $titles[$i];
       }
       return static::facilities($names, $urls);
     }

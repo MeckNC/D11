@@ -66,7 +66,7 @@ class ServiceLocationChecklistWidget extends WidgetBase {
     ];
     if (!$facilities) {
       $element['empty'] = [
-        '#markup' => '<p class="description">' . $this->t('The facility list is not loaded yet. It fills in at the next scheduled refresh (Appearance > Meck Listing Filter).') . '</p>',
+        '#markup' => '<p class="description">' . $this->t('The facility list is empty on this site. It is kept on the County site (Structure > Taxonomy > Facilities) and reaches every site within about 10 minutes.') . '</p>',
       ];
     }
     else {

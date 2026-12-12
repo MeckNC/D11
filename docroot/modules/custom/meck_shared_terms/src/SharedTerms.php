@@ -18,6 +18,8 @@ use GuzzleHttp\ClientInterface;
  * County's shared vocabularies, followed by every other site.
  *
  * 1.2.0: Facility Category joins the six earlier lists.
+ * 1.4.0: Facilities (meck_service_locations 1.1.0), the buildings services
+ * are offered at, with each one's page and address.
  *
  * County (www: meck_fontawesome's source site) publishes its terms at
  * /meck-shared-terms.json. Every other site reads that feed on cron (at most
@@ -32,7 +34,7 @@ final class SharedTerms {
   /**
    * The shared vocabularies.
    */
-  public const VOCABULARIES = ['department', 'service_type', 'program_type', 'age_group', 'news_category', 'events_category', 'facility_category'];
+  public const VOCABULARIES = ['department', 'service_type', 'program_type', 'age_group', 'news_category', 'events_category', 'facility_category', 'meck_facilities'];
 
   /**
    * Lists each site kept on its own before (Dec. 2026): a local term with
@@ -66,7 +68,7 @@ final class SharedTerms {
   /**
    * Extra fields copied when both sites have them.
    */
-  public const FIELDS = ['field_department_url'];
+  public const FIELDS = ['field_department_url', 'field_facility_page', 'field_facility_address'];
 
   /**
    * Term ids that took County's ID in the current apply().
