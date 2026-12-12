@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.20 – Dec. 12, 2026
+
+- #991: a meta description for every page. When a page's summary is empty, or the same summary
+  is on another published page of its type, the description is the page title plus "in
+  Mecklenburg County" (park pages: "…, a Mecklenburg County park: hours, amenities, address,
+  contacts and map."). Fixes the 159 parks pages with none and the copied "Learn about Sheffield
+  Park" (38 project pages) and "League Information" (12 athletics pages). A description typed in
+  a page's own Meta tags field still wins. `MetaDescription` + `hook_metatags_alter()`.
+
 ## 1.0.19 – Dec. 12, 2026
 
 - One tool for the breadcrumb (Mike, Dec. 12): the home page's Breadcrumb title (its Edit form)
