@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 – Dec. 12, 2026
+
+- Fix: pages stopped with a PHP error after Meck Services Listing 1.6.0, which added a Where offered argument to `ServiceSource::cards()`. This module's `cards()` now takes the same argument (not used here). No update hook: run `drush cr`.
+
 ## 1.3.0 – Dec. 9, 2026
 
 - Heading style: Heading style, Card title style and Group title style choices next to the heading

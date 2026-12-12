@@ -116,12 +116,15 @@ class FacilitySource extends ServiceSource {
    *   every facility.
    * @param bool $full_summary
    *   Whole summaries instead of short.
+   * @param string[] $locations
+   *   Not used (Where offered keys, for services; keeps the arguments the
+   *   same as ServiceSource::cards()).
    * @param bool|null $projects
    *   Whether to keep projects and studies; NULL for $this->projects.
    * @param bool|null $partners
    *   Whether to keep partner sites; NULL for $this->partners.
    */
-  public function cards(array $args, int $limit = 0, bool $images = FALSE, bool $preview = FALSE, array $departments = [], bool $full_summary = FALSE, ?bool $projects = NULL, ?bool $partners = NULL): array {
+  public function cards(array $args, int $limit = 0, bool $images = FALSE, bool $preview = FALSE, array $departments = [], bool $full_summary = FALSE, array $locations = [], ?bool $projects = NULL, ?bool $partners = NULL): array {
     $projects ??= $this->projects;
     $partners ??= $this->partners;
     $all = [];
@@ -451,7 +454,7 @@ class FacilitySource extends ServiceSource {
       return $hit->data;
     }
     $names = [];
-    foreach ($this->cards([], 0, FALSE, FALSE, [], FALSE, TRUE, TRUE) as $card) {
+    foreach ($this->cards([], projects: TRUE, partners: TRUE) as $card) {
       foreach ($card['categories'] as $name) {
         $names[$name] = $name;
       }
@@ -469,7 +472,7 @@ class FacilitySource extends ServiceSource {
     $key = (int) $images . (int) $full_summary;
     if (!isset($memo[$key])) {
       $memo[$key] = [];
-      foreach ($this->cards([], 0, $images, FALSE, [], $full_summary, TRUE, TRUE) as $card) {
+      foreach ($this->cards([], images: $images, full_summary: $full_summary, projects: TRUE, partners: TRUE) as $card) {
         $memo[$key][static::normUrl($card['url'])] ??= $card;
       }
     }
