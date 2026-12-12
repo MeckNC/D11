@@ -4,45 +4,62 @@ declare(strict_types=1);
 
 namespace Drupal\meck_service_locations;
 
-use Drupal\meck_listing_filter\Snapshot;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\meck_service_locations\Plugin\Field\FieldType\ServiceLocationItem;
 
 /**
  * The facilities a service can be offered at.
  *
- * From Meck Listing Filter's saved facility list (one per building, copies
- * on several sites merged; refreshed on its schedule), so the edit form
- * never queries SearchStax.
+ * 1.1.0 (Mike, Dec. 12, 2026): the shared Facilities vocabulary, kept on
+ * County and followed by every site (meck_shared_terms), so a facility has
+ * the same ID on every site and in every environment. The key is the
+ * term's UUID; renaming a term or moving its page keeps every service's
+ * link. Before 1.1.0 the key was the facility page's address, read from
+ * Meck Listing Filter's facility list: it broke when a page moved and
+ * differed between Stage and Prod (key() still reads those old keys).
  */
 class FacilityOptions {
 
-  public function __construct(protected Snapshot $snapshot) {}
+  public const VOCABULARY = 'meck_facilities';
+
+  public const CACHE_TAG = 'taxonomy_term_list:' . self::VOCABULARY;
+
+  public function __construct(protected EntityTypeManagerInterface $entityTypeManager) {}
 
   /**
-   * Facilities by key, A to Z.
+   * Facilities by key (term UUID), A to Z; published terms only.
    *
    * @return array<string, array{title: string, url: string, address: string}>
-   *   Key (the page address as compared) => facility.
+   *   Term UUID => facility.
    */
   public function all(): array {
+    static $memo = NULL;
+    if ($memo !== NULL) {
+      return $memo;
+    }
     $out = [];
-    foreach ($this->snapshot->peek('facilities') as $item) {
-      $key = static::key((string) ($item['url'] ?? ''));
-      if ($key === '' || isset($out[$key]) || trim((string) ($item['title'] ?? '')) === '') {
+    if (!$this->entityTypeManager->getStorage('taxonomy_vocabulary')->load(self::VOCABULARY)) {
+      return $memo = $out;
+    }
+    $storage = $this->entityTypeManager->getStorage('taxonomy_term');
+    foreach ($storage->loadTree(self::VOCABULARY, 0, NULL, TRUE) as $term) {
+      /** @var \Drupal\taxonomy\TermInterface $term */
+      if (!$term->isPublished() || trim((string) $term->label()) === '') {
         continue;
       }
-      $out[$key] = [
-        'title' => trim((string) $item['title']),
-        'url' => (string) $item['url'],
-        'address' => trim((string) ($item['address'] ?? '')),
+      $out[$term->uuid()] = [
+        'title' => trim((string) $term->label()),
+        'url' => $term->hasField('field_facility_page') && !$term->get('field_facility_page')->isEmpty() ? (string) $term->get('field_facility_page')->uri : '',
+        'address' => $term->hasField('field_facility_address') ? trim((string) $term->get('field_facility_address')->value) : '',
       ];
     }
     uasort($out, static fn(array $a, array $b): int => strnatcasecmp($a['title'], $b['title']));
-    return $out;
+    return $memo = $out;
   }
 
   /**
-   * A facility key from its page address: https, lower case, no slash.
+   * An old (before 1.1.0) facility key from a page address: https, lower
+   * case, no query or trailing slash. Used to move old keys to terms.
    */
   public static function key(string $url): string {
     $url = strtolower(trim($url));
@@ -51,6 +68,22 @@ class FacilityOptions {
     }
     $url = (string) preg_replace('~^http://~', 'https://', $url);
     return substr(rtrim((string) strtok($url, '?#'), '/'), 0, 255);
+  }
+
+  /**
+   * The path of an old key or page address, without the site's host: the
+   * same facility page on Stage and Prod has the same path.
+   */
+  public static function path(string $url): string {
+    $key = static::key($url);
+    return $key === '' ? '' : (string) (parse_url($key, PHP_URL_PATH) ?? '');
+  }
+
+  /**
+   * TRUE for a term UUID key.
+   */
+  public static function isUuid(string $key): bool {
+    return (bool) preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $key);
   }
 
   /**

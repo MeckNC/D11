@@ -8,7 +8,6 @@ use Drupal\Core\Field\Attribute\FieldFormatter;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\FormatterBase;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
-use Drupal\meck_listing_filter\Snapshot;
 use Drupal\meck_service_locations\FacilityOptions;
 
 /**
@@ -46,7 +45,7 @@ class ServiceLocationListFormatter extends FormatterBase {
       '#items' => $list,
       '#attributes' => ['class' => ['msl-list']],
       '#attached' => ['library' => ['meck_service_locations/list']],
-      '#cache' => ['tags' => [Snapshot::cacheTag('facilities')]],
+      '#cache' => ['tags' => [FacilityOptions::CACHE_TAG]],
     ],
     ];
   }

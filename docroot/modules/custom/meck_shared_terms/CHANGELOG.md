@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0 – Dec. 12, 2026
+
+- Facilities (meck_service_locations 1.1.0) is a shared list: County's terms reach every site,
+  with each facility's page link and address (Mike, Dec. 12).
+
 ## 1.3.0 – Dec. 10, 2026
 
 - Raw term pages hidden from visitors (Mike, Dec. 10, D-16): /taxonomy/term/{id} and its RSS

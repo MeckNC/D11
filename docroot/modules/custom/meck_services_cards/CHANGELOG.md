@@ -5,8 +5,9 @@
 ## 1.6.0 – Dec. 12, 2026
 
 - Facility filter as checkboxes (Mike, Dec. 12): Filters > Facility lists Online and every county
-  facility (the shared list services pick from in "Where offered", Meck Service Locations) as
-  checkboxes, like the other filters, and keeps only the services offered at the ticked places.
+  facility (the shared Facilities list services pick from in "Where offered", Meck Service
+  Locations 1.1.0) as checkboxes, like the other filters, and keeps only the services offered at
+  the ticked places. A facility's name on a card links to the page set on its term.
   The older Facility box (a page reference, empty on the sites) shows only on blocks that already
   use it.
 

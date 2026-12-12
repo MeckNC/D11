@@ -12,6 +12,7 @@ declare(strict_types=1);
  */
 function meck_service_locations_install(bool $is_syncing): void {
   if (!$is_syncing) {
+    meck_service_locations_install_facilities();
     meck_service_locations_place_field();
   }
 }
@@ -43,4 +44,40 @@ function meck_service_locations_place_field(): void {
       'region' => 'content',
     ])
     ->save();
+}
+
+/**
+ * The shared Facilities vocabulary and its fields (1.1.0).
+ */
+function meck_service_locations_install_facilities(): void {
+  $source = new \Drupal\Core\Config\FileStorage(\Drupal::service('extension.list.module')->getPath('meck_service_locations') . '/config/install');
+  $types = \Drupal::entityTypeManager();
+  foreach ([
+    'taxonomy.vocabulary.meck_facilities' => 'taxonomy_vocabulary',
+    'field.storage.taxonomy_term.field_facility_page' => 'field_storage_config',
+    'field.storage.taxonomy_term.field_facility_address' => 'field_storage_config',
+    'field.field.taxonomy_term.meck_facilities.field_facility_page' => 'field_config',
+    'field.field.taxonomy_term.meck_facilities.field_facility_address' => 'field_config',
+  ] as $name => $type) {
+    $storage = $types->getStorage($type);
+    $data = $source->read($name);
+    $id = $data['id'] ?? $data['vid'];
+    if (!$storage->load($id)) {
+      $storage->createFromStorageRecord($data)->save();
+    }
+  }
+  $repository = \Drupal::service('entity_display.repository');
+  $repository->getFormDisplay('taxonomy_term', 'meck_facilities', 'default')
+    ->setComponent('field_facility_page', ['type' => 'link_default', 'weight' => 1, 'region' => 'content'])
+    ->setComponent('field_facility_address', ['type' => 'string_textfield', 'weight' => 2, 'region' => 'content'])
+    ->save();
+}
+
+/**
+ * Adds the shared Facilities vocabulary (1.1.0): services pick a facility
+ * by its term, the same on every site, instead of its page address.
+ */
+function meck_service_locations_update_10001(): string {
+  meck_service_locations_install_facilities();
+  return 'Added the Facilities vocabulary (kept on County, followed by every site).';
 }
