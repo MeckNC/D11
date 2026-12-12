@@ -12,6 +12,7 @@ use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
+use Drupal\meck_component_base\GridColumns;
 use Drupal\meck_component_base\Heading;
 use Drupal\meck_component_base\HowtoVideo;
 use Drupal\meck_component_base\LinkField;
@@ -526,7 +527,8 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
       '#card_style' => 'meckco-heading-' . $c['teaser_title_tag_style'],
       '#dark_cards' => $c['card_style'] === 'county_2027/county_blue',
       '#cards' => $cards,
-      '#columns' => $c['columns'],
+      // 1.4.6 (#988): no lone card on the last row (4 cards as 2 + 2).
+      '#columns' => GridColumns::balanced((int) $c['columns'], count($cards)),
       '#card_layout' => $c['card_layout'],
       '#search' => $c['show_search'] ? $this->searchRow($keys, $sort, $page['range'] ?? NULL) : NULL,
       '#pager' => $pager,

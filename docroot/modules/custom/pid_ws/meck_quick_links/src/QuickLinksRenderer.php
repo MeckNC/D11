@@ -8,6 +8,7 @@ use Drupal\Component\Utility\Html;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\meck_colors\Palette;
+use Drupal\meck_component_base\GridColumns;
 use Drupal\meck_component_base\LinkField;
 
 /**
@@ -93,11 +94,26 @@ final class QuickLinksRenderer {
       'heading_level' => 'h' . $data['heading_level'],
       'heading_class' => QuickLinksData::headingClass($data['heading_display'] ?? ''),
       'intro' => $data['intro'],
-      'columns' => $data['columns'],
+      // 1.3.1 (#988): no lone tile on the last row (7 tiles as 4 + 3).
+      'columns' => static::columns((string) $data['columns'], count($tiles)),
       'style' => static::style($data),
       'tiles' => $tiles,
       'browse' => $browse,
     ];
+  }
+
+  /**
+   * The tiles-per-row value, balanced for the number of tiles.
+   */
+  public static function columns(string $columns, int $count): string {
+    if ($columns === 'auto') {
+      $balanced = GridColumns::balanced(3, $count);
+      return $balanced === 3 ? 'auto' : (string) $balanced;
+    }
+    if (!ctype_digit($columns)) {
+      return $columns;
+    }
+    return (string) GridColumns::balanced((int) $columns, $count);
   }
 
   /**

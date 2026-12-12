@@ -18,6 +18,7 @@ use Drupal\Core\Url;
 use Drupal\meck_buttons\ButtonStyles;
 use Drupal\meck_colors\Palette;
 use Drupal\meck_component_base\Element\MediaPicker;
+use Drupal\meck_component_base\GridColumns;
 use Drupal\meck_component_base\Heading;
 use Drupal\meck_component_base\LinkField;
 use Drupal\meck_image_text_card\ImageTextCardData;
@@ -540,7 +541,8 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       '#card_level' => ImageTextCardData::cardLevel($d),
       '#card_display' => $d['card_display'],
       '#intro' => $d['intro'],
-      '#columns' => $d['columns'],
+      // 1.7.2 (#988): no lone card on the last row (7 cards as 4 + 3).
+      '#columns' => (string) GridColumns::balanced((int) $d['columns'], count($cards)),
       '#color' => ImageTextCardData::cssVar($d['color']) ?? ImageTextCardData::cssVar(ImageTextCardData::DEFAULT_COLOR) ?? '#337687',
       '#cards' => $cards,
       '#more' => $more,

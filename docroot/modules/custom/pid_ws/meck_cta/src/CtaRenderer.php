@@ -8,6 +8,7 @@ use Drupal\Component\Utility\Html;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Render\Markup;
 use Drupal\meck_colors\Palette;
+use Drupal\meck_component_base\GridColumns;
 use Drupal\meck_component_base\LinkField;
 
 /**
@@ -78,7 +79,9 @@ final class CtaRenderer {
     }
     return [
       'id' => $id,
-      'columns' => (int) $data['columns'],
+      // 1.2.1 (#988): no lone card on the last row (3 cards in 2 columns
+      // make one row of 3).
+      'columns' => GridColumns::balanced((int) $data['columns'], count($cards), 3),
       'heading_level' => 'h' . $data['heading_level'],
       'heading_class' => ($data['heading_display'] ?? '') !== '' ? 'meckco-heading-' . $data['heading_display'] : '',
       'cards' => $cards,
