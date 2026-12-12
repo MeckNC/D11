@@ -91,7 +91,7 @@
       sheet.append(document.importNode(template.content,true)); document.body.append(sheet);
       root.classList.add('property-map-printing');
       // The page title heads the printed sheets.
-      document.title = sheet.querySelector('h1').textContent;
+      document.title = sheet.querySelector('.property-map-print__title')?.textContent || pageTitle;
       this.endPrint = () => { window.removeEventListener('afterprint',this.endPrint); this.endPrint = null; sheet.remove(); root.classList.remove('property-map-printing'); document.title = pageTitle; if (document.activeElement === document.body) this.find('.property-map__print-button')?.focus({preventScroll:true}); };
       window.addEventListener('afterprint',this.endPrint);
       window.print();
