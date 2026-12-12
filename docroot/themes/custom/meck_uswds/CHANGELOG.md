@@ -4,6 +4,11 @@
 
 
 
+## 1.0.153 – Dec. 11, 2026
+
+- Meck Facility pages print the page title band like Meck Pages: the breadcrumb in the band, the
+  H1 and the summary, in the Page title color (meck_page_title_color 1.7.5).
+
 ## 1.0.152 – Dec. 11, 2026
 
 - The breadcrumb uses a page's Breadcrumb title (meck_regions 1.0.17) when it has one, for the

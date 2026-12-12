@@ -100,3 +100,11 @@ function meck_page_title_color_update_10004(): string {
   \Drupal\meck_page_title_color\FieldSetup::install();
   return 'Meck News has the Page title color field.';
 }
+
+/**
+ * Meck Facility gets the Page title color field, starting with the site default (1.7.5).
+ */
+function meck_page_title_color_update_10005(): string {
+  \Drupal\meck_page_title_color\FieldSetup::install();
+  return 'Meck Facility has the Page title color field.';
+}
