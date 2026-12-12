@@ -1,4 +1,4 @@
-{# A real table with header cells, so a PDF saved from the browser keeps its structure. #}
+{# A real table with header cells, so the printed page keeps its structure. #}
 <header class="property-map-print__head">
   {% if print.site %}<p class="property-map-print__site">{{ print.site }}</p>{% endif %}
   {# 1.4.1: not an <h1> tag. This list waits in a hidden <template>, and the site's heading checks (meck_layouts) read the page's HTML, templates included. #}

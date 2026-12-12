@@ -75,12 +75,12 @@ class PropertyMapLayoutPrintTest extends KernelTestBase {
     $html = $this->renderList(['show_print' => TRUE]);
     $this->assertSame(10, substr_count($html, 'class="property-map__card '));
     $this->assertSame(24, substr_count($html, 'property-map-print__name'));
-    $this->assertStringContainsString('Print or save as PDF (all 24 locations)', $html);
+    $this->assertStringContainsString('>Print Listings</button>', $html);
     $this->assertSame(4, substr_count($html, '<th scope="col">'));
 
     $html = $this->renderList(['show_print' => TRUE], ['q' => 'Library 07']);
     $this->assertSame(1, substr_count($html, 'property-map-print__name'));
-    $this->assertStringContainsString('Print or save as PDF (1 location)', $html);
+    $this->assertStringContainsString('>Print Listings</button>', $html);
     $this->assertStringContainsString('Search: Library 07', $html);
 
     $html = $this->renderList(['show_print' => TRUE], ['q' => 'no such place']);

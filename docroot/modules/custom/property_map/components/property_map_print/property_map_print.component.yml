@@ -2,7 +2,7 @@ $schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schema
 name: Property map printable list
 status: stable
 group: MeckNC Components
-description: 'Property map: the table that the "Print or save as PDF" button prints (1.4.0). Placed in an inert template element by property_map:property_map.'
+description: 'Property map: the table that the "Print Listings" button prints (1.4.0). Placed in an inert template element by property_map:property_map.'
 props:
   type: object
   properties:
