@@ -69,6 +69,9 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
     'program_types' => [],
     'age_groups' => [],
     'facilities' => [],
+    // 1.6.0: facilities as Where offered keys (Meck Service Locations: the
+    // facility page address, or "online"), picked from checkboxes.
+    'locations' => [],
     'departments' => [],
     'link_title' => '',
     'link_url' => '',
@@ -140,6 +143,39 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
   }
 
   /**
+   * Where offered keys: "online", or a facility page address in https,
+   * lower case, without query or trailing slash (as Meck Service Locations
+   * stores them).
+   *
+   * @return string[]
+   *   Unique keys.
+   */
+  public static function locationKeys(array $values): array {
+    return ServiceSource::locationKeys($values);
+  }
+
+  /**
+   * Where offered choices: Online, then every county facility A to Z (Meck
+   * Service Locations' shared list), with any saved key no longer listed.
+   *
+   * @return array<string, string>
+   *   Key => label.
+   */
+  protected function locationOptions(array $saved): array {
+    $options = [];
+    if (\Drupal::hasService('meck_service_locations.facilities')) {
+      $options[ServiceSource::ONLINE] = (string) $this->t('Online');
+      foreach (\Drupal::service('meck_service_locations.facilities')->all() as $key => $facility) {
+        $options[$key] = $facility['title'];
+      }
+    }
+    foreach ($saved as $key) {
+      $options[$key] ??= (string) $this->t('@key (no longer in the facility list)', ['@key' => $key]);
+    }
+    return $options;
+  }
+
+  /**
    * Saved settings with defaults and types applied.
    */
   public static function normalize(array $c): array {
@@ -151,6 +187,7 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
         is_int($default) => (int) $value,
         $key === 'default_image' => preg_match('/^[0-9a-f-]{36}$/i', trim((string) $value)) ? trim((string) $value) : '',
         $key === 'departments' => static::names((array) $value),
+        $key === 'locations' => static::locationKeys((array) $value),
         $key === 'department_colors' => static::departmentColors((array) $value),
         $key === 'rows' => static::rows((array) $value),
         is_array($default) => array_values(array_unique(array_filter(array_map('strval', (array) $value), static fn(string $v): bool => (bool) preg_match('/^[0-9a-f-]{36}$/i', $v)))),
@@ -496,7 +533,7 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
       '#type' => 'details',
       '#states' => ['visible' => [':input[name="settings[source]"]' => ['value' => 'filters']]],
       '#title' => $this->t('Filters'),
-      '#open' => (bool) array_filter([$c['service_types'], $c['program_types'], $c['age_groups'], $c['facilities'], $c['departments']]),
+      '#open' => (bool) array_filter([$c['service_types'], $c['program_types'], $c['age_groups'], $c['facilities'], $c['locations'], $c['departments']]),
       '#description' => $this->t('Leave a filter empty for every term. Whether services come from this site only or from every county site is set under Configuration > Search > Meck > Listing settings (Services listing).'),
     ];
     $form['filters']['departments'] = [
@@ -517,11 +554,26 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
         '#access' => (bool) $options,
       ];
     }
+    // 1.6.0 (Mike, Dec. 12, 2026): Facility is checkboxes like the other
+    // filters, from the shared facility list services pick in "Where
+    // offered". The older Facility field (a page reference) is empty on the
+    // sites, so its box shows only on a block that already uses it.
+    $location_options = $this->locationOptions($c['locations']);
+    $form['filters']['locations'] = [
+      '#type' => 'checkboxes',
+      '#title' => $this->t('Facility'),
+      '#options' => $location_options,
+      '#default_value' => $c['locations'],
+      '#description' => $this->t('Shows only the services offered at these places (each service\'s "Where offered" on its Edit form). Leave empty for every service.'),
+      '#access' => (bool) $location_options,
+      '#attributes' => ['class' => ['msc-facility-choices']],
+    ];
     $facilities = $this->terms->nodesByUuid($c['facilities']);
     $form['filters']['facilities'] = [
       '#type' => 'entity_autocomplete',
-      '#title' => $this->t('Facility'),
-      '#description' => $this->t('Shows the services at these facilities. Separate several with commas.'),
+      '#access' => (bool) $c['facilities'],
+      '#title' => $this->t('Facility (older field)'),
+      '#description' => $this->t('Services whose older Facility field points to these pages. Clear it and use the Facility checkboxes above.'),
       '#target_type' => 'node',
       '#tags' => TRUE,
       '#selection_settings' => ['target_bundles' => ['facility', 'meck_facility']],
@@ -719,6 +771,7 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
     }
     $values['departments'] = array_map('strval', $values['departments']);
     $values['facilities'] = $this->terms->uuidsForNodeValues($form_state->getValue(['filters', 'facilities']));
+    $values['locations'] = array_keys(array_filter((array) $form_state->getValue(['filters', 'locations'])));
     $values['department_colors'] = array_values((array) $form_state->getValue('department_colors'));
     $values['default_image'] = static::mediaUuid($form_state->getValue('default_image'));
     $values['accent'] = $form_state->getValue('accent');
@@ -863,7 +916,7 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
     $meta = new CacheableMetadata();
     $cards = $c['source'] === 'list'
       ? $this->listCards($c, $meta)
-      : $this->source->cards(static::viewArguments($c), $c['limit'], $c['display_images'], $preview, $c['departments'], $c['summary'] === 'full');
+      : $this->source->cards(static::viewArguments($c), $c['limit'], $c['display_images'], $preview, $c['departments'], $c['summary'] === 'full', $c['locations']);
     $tags = [
       'node_list',
       'taxonomy_term_list',

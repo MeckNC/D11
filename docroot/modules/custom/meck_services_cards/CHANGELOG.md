@@ -2,6 +2,14 @@
 
 
 
+## 1.6.0 – Dec. 12, 2026
+
+- Facility filter as checkboxes (Mike, Dec. 12): Filters > Facility lists Online and every county
+  facility (the shared list services pick from in "Where offered", Meck Service Locations) as
+  checkboxes, like the other filters, and keeps only the services offered at the ticked places.
+  The older Facility box (a page reference, empty on the sites) shows only on blocks that already
+  use it.
+
 ## 1.5.1 – Dec. 10, 2026
 
 - The block is now "Meck Services Listing" (was Meck Services Cards), in the "Meck Listings" category in Layout Builder. Saved blocks are unchanged.
