@@ -885,7 +885,8 @@ function _meck_uswds_title_buttons(NodeInterface $node, CacheableMetadata $cache
  * Meck service or Facility node owns its h1.
  */
 function _meck_uswds_has_node_title(mixed $node): bool {
-  return $node instanceof NodeInterface && in_array($node->bundle(), ['page', 'meck_page', 'meck_style_guide', 'global', 'meck_global', 'service', 'meck_service', 'facility', 'meck_historic_property'], TRUE);
+  // 1.0.153: Meck Facility too (Mike, Dec. 11, 2026).
+  return $node instanceof NodeInterface && in_array($node->bundle(), ['page', 'meck_page', 'meck_style_guide', 'global', 'meck_global', 'service', 'meck_service', 'facility', 'meck_facility', 'meck_historic_property'], TRUE);
 }
 
 /**

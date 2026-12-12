@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.5 – Dec. 11, 2026
+
+- Meck Facility pages get the Page title color field and the page default band color, like Meck
+  Pages (Mike, Dec. 11). Update 10005 adds the field.
+
 ## 1.7.4 – Dec. 10, 2026
 
 - Meck Style Guide pages (meck_style_guide 1.0.0) get the page default band color, like Meck
