@@ -327,6 +327,14 @@
 .meck-event-card--none {
   --meck-event-card-tone: #283e79;
 }
+/* 1.2.4 (Mike, Dec. 12, 2026, #994): a card with no event type has no
+   type band (it showed an empty navy bar); the border keeps its tone. */
+.meck-event-card--no-type {
+  grid-template-rows: 1fr;
+}
+.meck-event-card__type:empty {
+  display: none;
+}
 .meck-event-card__type {
   min-height: 1.75rem;
   margin: 0;

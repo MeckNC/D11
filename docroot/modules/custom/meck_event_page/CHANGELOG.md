@@ -1,6 +1,11 @@
 # Changelog
 
 
+## 1.2.4 – Dec. 12, 2026
+
+- #994: a related-event card whose event has no type (In person, Online or Hybrid) has no type
+  band; it showed an empty navy bar.
+
 ## 1.2.3 – Dec. 10, 2026
 
 - The event page's centered reading column (52rem, margin auto) keys on meck_layouts 2.0.43's
