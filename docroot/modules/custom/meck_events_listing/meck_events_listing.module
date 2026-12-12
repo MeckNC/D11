@@ -65,6 +65,14 @@ function meck_events_listing_metatags_alter(array &$metatags, array &$context): 
   if (!$entity instanceof \Drupal\node\NodeInterface || !in_array($entity->bundle(), ['event', 'meck_event'], TRUE)) {
     return;
   }
+  // 1.6.3 (Mike, Dec. 12, 2026, #992): the event date in the page title, so
+  // each date of a recurring meeting has its own title ("Lake Norman Marine
+  // Commission, Jan. 14, 2027 | …"). Only the default title pattern is
+  // changed; a title typed for the event wins.
+  $title = (string) ($metatags['title'] ?? '');
+  if (str_starts_with($title, '[node:title]') && ($date = meck_events_listing_title_date($entity)) !== '') {
+    $metatags['title'] = '[node:title], ' . $date . substr($title, strlen('[node:title]'));
+  }
   if (trim((string) ($metatags['schema_event_event_attendance_mode'] ?? '')) !== '') {
     return;
   }
@@ -75,4 +83,23 @@ function meck_events_listing_metatags_alter(array &$metatags, array &$context): 
   if (isset(\Drupal\meck_events_listing\EventSource::ATTENDANCE_SCHEMA[$value])) {
     $metatags['schema_event_event_attendance_mode'] = \Drupal\meck_events_listing\EventSource::ATTENDANCE_SCHEMA[$value];
   }
+}
+
+/**
+ * The event's first date in AP style ("Jan. 14, 2027"), or ''.
+ */
+function meck_events_listing_title_date(\Drupal\node\NodeInterface $node): string {
+  if (!$node->hasField('field_event_datetime') || $node->get('field_event_datetime')->isEmpty()) {
+    return '';
+  }
+  $first = NULL;
+  foreach ($node->get('field_event_datetime') as $occurrence) {
+    // Smart Date stores Unix timestamps as strings.
+    $value = $occurrence->value;
+    $start = \Drupal\meck_component_base\ApDate::toDate(is_string($value) && ctype_digit($value) ? (int) $value : $value, $occurrence->timezone ?? NULL);
+    if ($start && ($first === NULL || $start < $first)) {
+      $first = $start;
+    }
+  }
+  return $first ? \Drupal\meck_component_base\ApDate::date($first) : '';
 }

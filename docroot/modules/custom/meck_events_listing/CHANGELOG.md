@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.3 – Dec. 12, 2026
+
+- #992: the event date in the page title ("Lake Norman Marine Commission, Feb. 18, 2027 | …"), so
+  each date of a recurring meeting has its own title. Only the default `[node:title]…` pattern is
+  changed; a title typed in the event's Meta tags field wins.
+
 ## 1.6.2 – Dec. 10, 2026
 
 - Departments help text: filters are inclusive, and ticking the site's own department lists all of the site's events (meck_search 1.9.2).

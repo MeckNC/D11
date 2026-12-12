@@ -350,6 +350,15 @@ class MeckEventsListingKernelTest extends KernelTestBase {
     $tags = [];
     meck_events_listing_metatags_alter($tags, $context);
     $this->assertArrayNotHasKey('schema_event_event_attendance_mode', $tags);
+
+    // 1.6.3 (#992): the default title pattern gets no date without one, and
+    // a title typed for the event is left alone.
+    $tags = ['title' => '[node:title] | [site:name]'];
+    meck_events_listing_metatags_alter($tags, $context);
+    $this->assertSame('[node:title] | [site:name]', $tags['title']);
+    $tags = ['title' => 'Special meeting'];
+    meck_events_listing_metatags_alter($tags, $context);
+    $this->assertSame('Special meeting', $tags['title']);
   }
 
   /**
