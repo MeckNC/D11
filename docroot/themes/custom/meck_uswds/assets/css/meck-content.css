@@ -2651,28 +2651,13 @@ a.meck-pager__link:focus-visible {
 }
 
 
-/* 1.0.157 (Mike, Dec. 12, 2026, #990): a reading width inside full-width
-   components. Text in a quick links or hero search intro, a page alert, the page summary under the title and a
-   table builder caption or description stop at about 75 characters a line
-   (they ran 1,300px+ wide). The boxes, colors and tables stay full width;
-   only the lines of text are shorter. Text stays left aligned. Meck Text
-   blocks keep the width chosen on the block (Mike's decision, #1020). */
-body .meck-main :is(
-  .meck-quick-links__intro,
-  .usa-alert__text,
-  .rtb__description,
-  .meck-node-title__summary
-) {
+/* 1.0.157 (Mike, Dec. 12, 2026, #990, #1020): the page summary under the
+   title stops at about 75 characters a line (it ran 1,300px+ wide). Meck
+   Text, Quick Links, page alerts and tables have their own "Width in the
+   column" setting instead (Mike's decision on #1020). Text stays left
+   aligned. */
+body .meck-main .meck-node-title__summary {
   max-width: 75ch;
-}
-/* The hero search intro keeps its own 52rem (832px) limit when that is
-   narrower than 75 characters of its larger type. */
-body .meck-main .meck-hero-search__intro {
-  max-width: min(75ch, 52rem);
-}
-/* A caption is as wide as its table, so its text is held in with padding. */
-body .meck-main .rtb__caption {
-  padding-inline-end: max(0px, 100% - 75ch);
 }
 
 /* 1.0.157 (Mike, Dec. 12, 2026, #993): list items and pasted text keep a

@@ -12,6 +12,7 @@ use Drupal\Core\Form\SubformStateInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Render\ElementInfoManagerInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\meck_component_base\BlockWidth;
 use Drupal\meck_component_base\Heading;
 use Drupal\meck_component_base\HowtoVideo;
 use Drupal\meck_component_base\LinkField;
@@ -158,6 +159,11 @@ final class QuickLinksBlock extends BlockBase implements ContainerFactoryPluginI
       '#description' => $this->t('Auto fills the section or region the block is in. Fixed columns still drop to one column on phones, and to fewer columns in a region too narrow for them.'),
     ];
     $form['look']['trim_color'] = $this->picker($d['trim_color']);
+    // 1.3.2 (Mike, Dec. 12, 2026, #1020): width in the column, like Meck
+    // Text. A new block (no tiles yet) starts at 75%; saved blocks keep
+    // their width (100% when none was saved).
+    $new = $d['tiles'] === [] && !isset($this->configuration['width']);
+    $form['look'] += BlockWidth::elements($new ? '75' : ($this->configuration['width'] ?? 'full'), $this->configuration['place'] ?? NULL, $this->t('quick links block'));
 
     $form['browse'] = [
       '#type' => 'details',
@@ -418,6 +424,8 @@ final class QuickLinksBlock extends BlockBase implements ContainerFactoryPluginI
   public function blockSubmit($form, FormStateInterface $form_state) {
     $this->configuration['label_display'] = '0';
     $this->configuration['data'] = $this->submitted($form_state);
+    $this->configuration['width'] = BlockWidth::width($form_state->getValue(['look', 'width']));
+    $this->configuration['place'] = BlockWidth::place($form_state->getValue(['look', 'place']), $this->configuration['width']);
     static::complete($form_state)->set(self::ROWS_KEY, NULL);
   }
 
@@ -426,7 +434,7 @@ final class QuickLinksBlock extends BlockBase implements ContainerFactoryPluginI
    */
   public function build() {
     $data = $this->data();
-    return QuickLinksRenderer::build($data, 'block:' . ($this->configuration['label'] ?? '') . ':' . hash('sha256', serialize($data)));
+    return BlockWidth::wrap(QuickLinksRenderer::build($data, 'block:' . ($this->configuration['label'] ?? '') . ':' . hash('sha256', serialize($data))), $this->configuration['width'] ?? 'full', $this->configuration['place'] ?? NULL);
   }
 
 }
