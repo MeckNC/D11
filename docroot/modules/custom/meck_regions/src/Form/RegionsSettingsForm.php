@@ -80,12 +80,12 @@ final class RegionsSettingsForm extends ConfigFormBase {
       ],
     ];
     // 1.0.16 (Mike, Dec. 11, 2026): the breadcrumb can use the abbreviation
-    // instead of the department name: "AFM", and "About AFM" for a page
-    // titled "About Asset and Facility Management".
+    // instead of the department name: "AFM". 1.0.18: the home crumb only;
+    // page crumbs are their titles or Breadcrumb titles.
     $form['breadcrumb_abbreviation'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Use the abbreviation in the breadcrumb'),
-      '#description' => $this->t('The first crumb shows the abbreviation instead of the department name, and the department name in other crumbs is shortened to it, for example "About Asset and Facility Management" shows as "About AFM". Page titles do not change.'),
+      '#description' => $this->t('The first (home) crumb shows the abbreviation instead of the department name. Every other crumb is the page title, or the Breadcrumb title set on that page\'s Edit form.'),
       '#default_value' => (bool) $config->get('breadcrumb_abbreviation'),
       '#states' => [
         'invisible' => [':input[name="site_department"]' => ['value' => SiteDepartment::COUNTY]],

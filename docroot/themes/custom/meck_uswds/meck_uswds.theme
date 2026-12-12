@@ -186,10 +186,10 @@ function _meck_uswds_breadcrumb_build(bool $news = FALSE): ?array {
     $current = is_array($title) ? (string) \Drupal::service('renderer')->renderInIsolation($title) : (string) $title;
     $current = trim(strip_tags($current));
   }
-  // 1.0.151: "About Asset and Facility Management" shows as "About AFM"
-  // when the site uses its abbreviation in the breadcrumb.
-  $short_cache = new CacheableMetadata();
-  $current = $own ?? _meck_uswds_breadcrumb_shorten($current, _meck_uswds_site_full_name($short_cache), _meck_uswds_breadcrumb_short($short_cache));
+  // 1.0.154 (Mike, Dec. 11, 2026): a page's crumb is its title, or its
+  // Breadcrumb title from the Edit form. The site abbreviation no longer
+  // rewrites page titles behind the editor's back (1.0.151 did).
+  $current = $own ?? $current;
   $build['#meck_current'] = $current;
   $build['#cache']['contexts'][] = 'url.path';
   $build['#cache']['contexts'][] = 'url.path.is_front';
@@ -279,16 +279,6 @@ function _meck_uswds_breadcrumb_title(\Drupal\Core\Entity\ContentEntityInterface
 }
 
 /**
- * A crumb's text with the site's full name shortened (1.0.151).
- */
-function _meck_uswds_breadcrumb_shorten(string $text, string $full, string $short): string {
-  if ($short === '' || $full === '' || $text === '') {
-    return $text;
-  }
-  return trim((string) preg_replace('/\s+/u', ' ', str_ireplace($full, $short, $text)));
-}
-
-/**
  * The site's full name, for its home links (1.0.139).
  *
  * The chosen Department's name ("Historic Landmarks"); on a site with no
@@ -371,7 +361,8 @@ function _meck_uswds_breadcrumb_trail(): array {
       }
       $text = $title;
     }
-    $links[] = \Drupal\Core\Link::fromTextAndUrl(_meck_uswds_breadcrumb_shorten((string) $text, $site, $short), $url);
+    // 1.0.154: parent crumbs too: the page title or its Breadcrumb title.
+    $links[] = \Drupal\Core\Link::fromTextAndUrl((string) $text, $url);
   }
   $build = ['#theme' => 'breadcrumb', '#links' => $links];
   $cache->applyTo($build);

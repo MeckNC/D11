@@ -194,4 +194,17 @@ function meck_regions_form_node_form_alter(array &$form, \Drupal\Core\Form\FormS
     '#attributes' => ['class' => ['meck-breadcrumb-settings']],
   ];
   $form['meck_breadcrumb_title']['#group'] = 'meck_breadcrumb';
+  // 1.0.18 (Mike, Dec. 11, 2026): show what the breadcrumb uses when the
+  // field is empty (the page title), so an empty box is never a mystery.
+  $node = $form_state->getFormObject()->getEntity();
+  $title = $node instanceof \Drupal\node\NodeInterface ? trim((string) $node->label()) : '';
+  if (isset($form['meck_breadcrumb_title']['widget'][0]['value'])) {
+    $element = &$form['meck_breadcrumb_title']['widget'][0]['value'];
+    if ($title !== '') {
+      $element['#placeholder'] = $title;
+    }
+    $element['#description'] = $title !== ''
+      ? t('Optional. Empty: the breadcrumb shows the page title, "@title". Fill this in only for a shorter name in the breadcrumb. The page heading does not change.', ['@title' => $title])
+      : t('Optional. Empty: the breadcrumb shows the page title. Fill this in only for a shorter name in the breadcrumb. The page heading does not change.');
+  }
 }
