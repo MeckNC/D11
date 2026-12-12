@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1 – Dec. 12, 2026
+
+- Fix: with the Print button on, headings after the component could move up a level (for example the location names and "Map heading", from H3 to H2) and look different. The hidden printed list held an `<h1>`, which the site's heading check counted. The printed title is still a level 1 heading when printed. No update hook: run `drush cr`.
+
 ## 1.4.0 – Dec. 12, 2026
 
 - Layout and printing (new group in the block form). "Where the listings go": beside the map (as before, still the default), beside the map in a scrolling list with its own always-drawn scroll bar that ends level with the map section, or below the map in two columns.

@@ -92,9 +92,11 @@ class PropertyMapLayoutPrintTest extends KernelTestBase {
    */
   public function testPrintTitle(): void {
     $html = $this->renderList(['show_print' => TRUE]);
-    $this->assertStringContainsString('<h1 class="property-map-print__title">Libraries</h1>', $html);
+    $this->assertStringContainsString('<div class="property-map-print__title" role="heading" aria-level="1">Libraries</div>', $html);
     $html = $this->renderList(['show_print' => TRUE, 'print_title' => ' All County Libraries ']);
-    $this->assertStringContainsString('<h1 class="property-map-print__title">All County Libraries</h1>', $html);
+    $this->assertStringContainsString('<div class="property-map-print__title" role="heading" aria-level="1">All County Libraries</div>', $html);
+    // 1.4.1: the waiting list must not add a second <h1> to the page's HTML.
+    $this->assertStringNotContainsString('<h1', $html);
   }
 
   /**

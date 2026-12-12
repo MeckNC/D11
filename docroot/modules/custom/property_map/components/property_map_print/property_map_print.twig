@@ -1,7 +1,8 @@
 {# A real table with header cells, so a PDF saved from the browser keeps its structure. #}
 <header class="property-map-print__head">
   {% if print.site %}<p class="property-map-print__site">{{ print.site }}</p>{% endif %}
-  <h1 class="property-map-print__title">{{ print.title }}</h1>
+  {# 1.4.1: not an <h1> tag. This list waits in a hidden <template>, and the site's heading checks (meck_layouts) read the page's HTML, templates included. #}
+  <div class="property-map-print__title" role="heading" aria-level="1">{{ print.title }}</div>
   <p>{% if print.total == 1 %}{{ '1 location'|t }}{% else %}{{ '@count locations, A to Z'|t({'@count': print.total}) }}{% endif %}{% for f in print.filters %} · {{ f }}{% endfor %}</p>
   <p>{{ 'Printed @date from'|t({'@date': print.date}) }} <a href="{{ print.page }}">{{ print.page }}</a></p>
 </header>
