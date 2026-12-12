@@ -1,7 +1,7 @@
 directory:
   # 1.4.0: layouts, scrolling list and printing (new version so browsers
   # fetch the changed JS and CSS).
-  version: 1.4.0
+  version: 1.4.3
   css:
     component:
       css/property-map.css: {}

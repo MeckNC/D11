@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.3 – Dec. 12, 2026
+
+- Fix: the "Print Listings" button opened no print window in 1.4.1 and 1.4.2. Its script still looked for the `<h1>` that 1.4.1 removed. No update hook: run `drush cr`.
+
 ## 1.4.2 – Dec. 12, 2026
 
 - The print button now says "Print Listings" and no longer mentions PDFs, on the page and in the block form. It still prints every location that matches the visitor's search and category. No update hook: run `drush cr`.
