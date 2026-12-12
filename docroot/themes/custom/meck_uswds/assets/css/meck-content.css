@@ -166,7 +166,7 @@
   .meck-node-title.meck-title-band > .meck-node-title__summary {
     margin-block-start: 1rem;
     font-weight: 600;
-    line-height: 1.17;
+    line-height: 1.4; /* 1.0.157 (#993): was 1.17, tight on two-line summaries. */
   }
 }
 
@@ -2674,4 +2674,16 @@ body .meck-main .meck-hero-search__intro {
 /* A caption is as wide as its table, so its text is held in with padding. */
 body .meck-main .rtb__caption {
   padding-inline-end: max(0px, 100% - 75ch);
+}
+
+/* 1.0.157 (Mike, Dec. 12, 2026, #993): list items and pasted text keep a
+   line height of 1.5. The base theme sets list items to a fixed 1.5rem
+   (24px), which is 1.34 for 17.92px text in a Meck Text block, and text
+   pasted from Word carries inline line heights such as 107%. Components
+   that set their own line height on a classed list item keep it. */
+.meck-main li {
+  line-height: 1.5;
+}
+.meck-main :is(.meck-text, .text-formatted, .ck-content, .meck-news-story__body) :is(p, li, span, div, ul, ol)[style*="line-height"] {
+  line-height: 1.5 !important;
 }

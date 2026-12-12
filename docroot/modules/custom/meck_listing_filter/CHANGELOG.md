@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.3 – Dec. 12, 2026
+
+- #993: no text under 15px: card tags (12px), card addresses, option counts and pager links
+  (14px) are 15px, and card addresses wrap at a 1.4 line height.
+
 ## 1.7.2 – Dec. 10, 2026
 
 - Meck Listing Explorer is in the "Meck Listings" category in Layout Builder; messages name Meck Services Listing (renamed from Meck Services Cards).

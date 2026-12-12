@@ -341,7 +341,8 @@
   padding: 0.25rem 1rem;
   color: #fff;
   background: var(--meck-event-card-tone);
-  font-size: 0.875rem;
+  font-size: 0.9375rem; /* 1.2.4 (#993): 15px minimum (was 14px). */
+  line-height: 1.4;
   font-weight: 700;
   text-align: end;
 }
@@ -377,6 +378,7 @@
   gap: 0.5rem;
   align-items: baseline;
   margin: 0.25rem 0 0;
+  line-height: 1.5; /* 1.2.4 (#993). */
 }
 .meck-event-card__line .meck-fa {
   color: var(--meck-event-card-tone);

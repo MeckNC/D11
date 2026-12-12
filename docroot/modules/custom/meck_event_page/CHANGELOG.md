@@ -5,6 +5,8 @@
 
 - #994: a related-event card whose event has no type (In person, Online or Hybrid) has no type
   band; it showed an empty navy bar.
+- #993: the type band text is 15px (was 14px) and card date and place lines have a 1.5 line
+  height.
 
 ## 1.2.3 – Dec. 10, 2026
 

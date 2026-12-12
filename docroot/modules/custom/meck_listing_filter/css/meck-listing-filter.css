@@ -910,3 +910,16 @@ a.mlf__pager-link:hover {
 .mlx {
   container-type: inline-size;
 }
+
+/* 1.7.3 (Mike, Dec. 12, 2026, #993): no text under 15px. The card tag
+   (12px), card address, option counts and pager links (14px) are 15px, and
+   the address wraps at a 1.4 line height. */
+.mlf-card__tag,
+.mlf-card__address,
+.mlf__option-count,
+.mlf__pager-link {
+  font-size: 0.9375rem;
+}
+.mlf-card__address {
+  line-height: 1.4;
+}

@@ -15,6 +15,9 @@ UI/UX/QA scan fixes (Dec. 12, 2026 MEO Stage scan).
 - #990: a reading width of about 75 characters for text inside full-width components: Meck Text
   at 100% width, quick links intro, page alerts, the page summary, table builder captions and
   descriptions (the hero search intro keeps its 832px limit). Boxes and tables stay full width.
+- #993: list items in page content have a 1.5 line height (the base theme's fixed 24px was 1.34
+  in Meck Text), inline line heights pasted from Word (107%) are 1.5 in text bodies, and the
+  title band summary is 1.4 on desktop (was 1.17).
 
 ## 1.0.156 – Dec. 12, 2026
 
