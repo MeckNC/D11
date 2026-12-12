@@ -205,6 +205,12 @@ function meck_regions_form_node_form_alter(array &$form, \Drupal\Core\Form\FormS
     }
     $element['#description'] = $title !== ''
       ? t('Optional. Empty: the breadcrumb shows the page title, "@title". Fill this in only for a shorter name in the breadcrumb. The page heading does not change.', ['@title' => $title])
-      : t('Optional. Empty: the breadcrumb shows the page title. Fill this in only for a shorter name in the breadcrumb. The page heading does not change.');
+      : t('Optional. Empty: the breadcrumb shows the page title. Fill this in only for a shorter name in the breadcrumb. The page heading does not change.');    // 1.0.19: on the home page this names the site in every breadcrumb.
+    if ($node instanceof \Drupal\node\NodeInterface && !$node->isNew()) {
+      $front = (string) \Drupal::config('system.site')->get('page.front');
+      if ($front !== '' && $front === '/node/' . $node->id()) {
+        $element['#description'] = t('This is the site\'s home page: its Breadcrumb title (for example BOCC) names the site at the start of every breadcrumb and in the home page banner. Empty: the page title, "@title".', ['@title' => $title]);
+      }
+    }
   }
 }

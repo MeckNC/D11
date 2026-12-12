@@ -7,6 +7,12 @@
 
 
 
+## 1.14.0 – Dec. 12, 2026
+
+- Department hero breadcrumb (Mike, Dec. 12): the crumb is the home page's Breadcrumb title (the
+  home page's Edit form, "Breadcrumb"), as on every other page; empty, the home page's title. The
+  Meck regions Department abbreviation no longer sets it. Needs meck_regions 1.0.19.
+
 ## 1.13.2 – Dec. 10, 2026
 
 - Department hero: the orange accent bar now matches the County hero. It is 4.5rem by 6px and sits

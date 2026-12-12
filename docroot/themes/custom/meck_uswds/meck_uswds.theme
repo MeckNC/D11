@@ -254,17 +254,17 @@ function _meck_uswds_breadcrumb_page_by_title(string $text, CacheableMetadata $c
 }
 
 /**
- * The breadcrumb's short site name (1.0.151), or '' to spell it out.
+ * The site home crumb's text (1.0.155), or ''.
  *
- * Set per site in Meck regions: "Use the abbreviation in the breadcrumb"
- * with the Department abbreviation (meck_regions 1.0.16).
+ * The home page's Breadcrumb title (its Edit form), else the home page's
+ * title (meck_regions 1.0.19). There is no breadcrumb site setting.
  */
-function _meck_uswds_breadcrumb_short(CacheableMetadata $cache): string {
+function _meck_uswds_breadcrumb_home(CacheableMetadata $cache): string {
   if (!\Drupal::hasService('meck_regions.site_department')) {
     return '';
   }
   $departments = \Drupal::service('meck_regions.site_department');
-  return method_exists($departments, 'breadcrumbShortName') ? trim((string) $departments->breadcrumbShortName($cache)) : '';
+  return method_exists($departments, 'homeCrumb') ? trim((string) $departments->homeCrumb($cache)) : '';
 }
 
 /**
@@ -303,8 +303,8 @@ function _meck_uswds_site_full_name(CacheableMetadata $cache): string {
 /**
  * The breadcrumb links from the URL path (1.0.94, Mike, Dec. 6, 2026).
  *
- * The first crumb is the site home, named by the site's full name (1.0.139:
- * "Board of County Commissioners", no longer the abbreviation or an icon);
+ * The first crumb is the site home: the home page's Breadcrumb title, else
+ * its title (1.0.155), else the site's full name (1.0.139);
  * then one crumb per parent path, so /ordinances/zoning-ordinance gives
  * Board of County Commissioners > Ordinances > Zoning Ordinance.
  * A parent path that is a page links to it with its title; one that is not
@@ -314,9 +314,10 @@ function _meck_uswds_breadcrumb_trail(): array {
   $cache = new CacheableMetadata();
   $cache->addCacheContexts(['url.path']);
   $site = _meck_uswds_site_full_name($cache);
-  // 1.0.151: the abbreviation instead, when the site turns that on.
-  $short = _meck_uswds_breadcrumb_short($cache);
-  $links = [\Drupal\Core\Link::fromTextAndUrl($short !== '' ? $short : ($site !== '' ? $site : t('Home')), \Drupal\Core\Url::fromRoute('<front>'))];
+  // 1.0.155 (Mike, Dec. 12, 2026): the home crumb is the home page's
+  // Breadcrumb title, else its title, like every other crumb.
+  $home = _meck_uswds_breadcrumb_home($cache);
+  $links = [\Drupal\Core\Link::fromTextAndUrl($home !== '' ? $home : ($site !== '' ? $site : t('Home')), \Drupal\Core\Url::fromRoute('<front>'))];
   $path = \Drupal::service('path.current')->getPath();
   $alias = \Drupal::service('path_alias.manager')->getAliasByPath($path);
   $segments = array_values(array_filter(explode('/', trim($alias, '/')), 'strlen'));

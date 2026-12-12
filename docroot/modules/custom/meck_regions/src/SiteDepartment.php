@@ -5,6 +5,8 @@ namespace Drupal\meck_regions;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Url;
+use Drupal\node\NodeInterface;
 
 /**
  * The Department term (synced from Content Hub) that this site represents.
@@ -49,8 +51,9 @@ final class SiteDepartment {
   }
 
   /**
-   * The short name after the breadcrumb's home icon (1.0.15), for example
-   * BOCC: the saved abbreviation, else the department name's initials
+   * The department's short name (1.0.15), for example BOCC. Since 1.0.19
+   * it no longer names the breadcrumb (the home page's Breadcrumb title
+   * does): the saved abbreviation, else the department name's initials
    * ("and", "of", "the", "for" skipped), else ''.
    */
   public function abbreviation(?CacheableMetadata $cache = NULL): string {
@@ -64,16 +67,61 @@ final class SiteDepartment {
   }
 
   /**
-   * The breadcrumb's short name (1.0.16), or '' when the site spells its
-   * name out: the abbreviation, when "Use the abbreviation in the
-   * breadcrumb" is on.
+   * The site home crumb's text (1.0.19, Mike, Dec. 12, 2026).
+   *
+   * The home page's Breadcrumb title (its Edit form, "Breadcrumb"), else the
+   * home page's title, else ''. One tool for every crumb: there is no site
+   * setting for the breadcrumb any more.
    */
-  public function breadcrumbShortName(?CacheableMetadata $cache = NULL): string {
-    $cache?->addCacheTags([CountySource::TAG]);
-    if (!$this->config->get(CountySource::CONFIG)->get('breadcrumb_abbreviation') || $this->value() === self::COUNTY) {
+  public function homeCrumb(?CacheableMetadata $cache = NULL): string {
+    $node = $this->homeNode($cache);
+    if (!$node) {
       return '';
     }
-    return $this->abbreviation($cache);
+    $own = $this->ownBreadcrumbTitle($node);
+    return $own !== '' ? $own : trim((string) $node->label());
+  }
+
+  /**
+   * The home page's own Breadcrumb title (1.0.19), or '' when it is empty.
+   */
+  public function homeBreadcrumbTitle(?CacheableMetadata $cache = NULL): string {
+    $node = $this->homeNode($cache);
+    return $node ? $this->ownBreadcrumbTitle($node) : '';
+  }
+
+  /**
+   * A node's Breadcrumb title, or ''.
+   */
+  private function ownBreadcrumbTitle(NodeInterface $node): string {
+    return $node->hasField('meck_breadcrumb_title') ? trim((string) $node->get('meck_breadcrumb_title')->value) : '';
+  }
+
+  /**
+   * The site's home page node (Basic site settings' front page), or NULL.
+   */
+  private function homeNode(?CacheableMetadata $cache = NULL): ?NodeInterface {
+    $cache?->addCacheTags(['config:system.site']);
+    $front = (string) $this->config->get('system.site')->get('page.front');
+    if ($front === '') {
+      return NULL;
+    }
+    try {
+      $url = Url::fromUserInput($front);
+      if (!$url->isRouted() || $url->getRouteName() !== 'entity.node.canonical') {
+        return NULL;
+      }
+      $node = $this->entities->getStorage('node')->load($url->getRouteParameters()['node'] ?? 0);
+    }
+    catch (\Throwable) {
+      return NULL;
+    }
+    if (!$node instanceof NodeInterface) {
+      return NULL;
+    }
+    $cache?->addCacheableDependency($node);
+    $node = \Drupal::service('entity.repository')->getTranslationFromContext($node);
+    return $node instanceof NodeInterface ? $node : NULL;
   }
 
   /**

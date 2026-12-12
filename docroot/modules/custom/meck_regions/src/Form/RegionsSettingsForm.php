@@ -66,12 +66,12 @@ final class RegionsSettingsForm extends ConfigFormBase {
         'visible' => [':input[name="site_department"]' => ['value' => SiteDepartment::COUNTY]],
       ],
     ];
-    // 1.0.15 (Mike, Dec. 6, 2026): the breadcrumb's first crumb is the home
-    // icon and this abbreviation, for example BOCC.
+    // 1.0.15 (Mike, Dec. 6, 2026): the department's short name, for example
+    // BOCC. 1.0.19: not used in the breadcrumb.
     $form['site_abbreviation'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Department abbreviation'),
-      '#description' => $this->t('Shown after the home icon at the start of the breadcrumb, for example BOCC. Leave blank to use the initials of the department name.'),
+      '#description' => $this->t('The department\'s short name, for example BOCC. Leave blank to use the initials of the department name. The breadcrumb does not use it: to name the site there, fill in the Breadcrumb title on the home page\'s Edit form.'),
       '#default_value' => (string) ($config->get('site_abbreviation') ?? ''),
       '#maxlength' => 16,
       '#size' => 16,
@@ -79,18 +79,8 @@ final class RegionsSettingsForm extends ConfigFormBase {
         'invisible' => [':input[name="site_department"]' => ['value' => SiteDepartment::COUNTY]],
       ],
     ];
-    // 1.0.16 (Mike, Dec. 11, 2026): the breadcrumb can use the abbreviation
-    // instead of the department name: "AFM". 1.0.18: the home crumb only;
-    // page crumbs are their titles or Breadcrumb titles.
-    $form['breadcrumb_abbreviation'] = [
-      '#type' => 'checkbox',
-      '#title' => $this->t('Use the abbreviation in the breadcrumb'),
-      '#description' => $this->t('The first (home) crumb shows the abbreviation instead of the department name. Every other crumb is the page title, or the Breadcrumb title set on that page\'s Edit form.'),
-      '#default_value' => (bool) $config->get('breadcrumb_abbreviation'),
-      '#states' => [
-        'invisible' => [':input[name="site_department"]' => ['value' => SiteDepartment::COUNTY]],
-      ],
-    ];
+    // 1.0.19: no breadcrumb setting here; the home page's Breadcrumb title
+    // (its Edit form) names the site in the breadcrumb.
     $form['www_note'] = [
       '#type' => 'container',
       '#attributes' => ['class' => ['messages', 'messages--status']],
@@ -260,7 +250,7 @@ final class RegionsSettingsForm extends ConfigFormBase {
       ->set('site_department', (string) $form_state->getValue('site_department'))
       ->set('county_title', trim((string) $form_state->getValue('county_title')))
       ->set('site_abbreviation', trim((string) $form_state->getValue('site_abbreviation')))
-      ->set('breadcrumb_abbreviation', (bool) $form_state->getValue('breadcrumb_abbreviation'))
+      ->clear('breadcrumb_abbreviation')
       ->set('county_base_url', $form_state->getValue('county_base_url'))
       ->set('menu_mode', $form_state->getValue('menu_mode'))
       ->set('footer_mode', $form_state->getValue('footer_mode'))

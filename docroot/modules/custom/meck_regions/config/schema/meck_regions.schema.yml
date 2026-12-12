@@ -53,11 +53,7 @@ meck_regions.settings:
       requiredKey: false
     site_abbreviation:
       type: string
-      label: 'Department abbreviation shown in the breadcrumb'
-      requiredKey: false
-    breadcrumb_abbreviation:
-      type: boolean
-      label: 'Use the abbreviation in the breadcrumb instead of the department name'
+      label: 'Department abbreviation'
       requiredKey: false
     url:
       type: uri
