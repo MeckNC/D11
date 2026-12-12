@@ -4,6 +4,15 @@
 
 
 
+## 1.0.157 – Dec. 12, 2026
+
+UI/UX/QA scan fixes (Dec. 12, 2026 MEO Stage scan).
+
+- #986: one heading scale in page content. An H2, H3 or H4 takes the Typography H2, H3 or H4
+  size (32, 24 and 20px desktop) whatever heading look it carries, so section H2s that had the
+  Heading 4 or 5 look no longer render at 20px beside 24px H3s. Card titles keep the card title
+  size.
+
 ## 1.0.156 – Dec. 12, 2026
 
 - The highlight's left bar shows on headings only, as on live. Migrated text also has

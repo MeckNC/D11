@@ -24,7 +24,9 @@
 }
 .mpf--auto { margin-top: 2.5rem; }
 .mpf .mpf__title { margin: 0 0 .75rem; }
-:where(.mpf .mpf__title:not([class*="meckco-heading-"])) { font-size: 1.3rem; line-height: 1.35; }
+/* 1.4.1 (Mike, Dec. 12, 2026, #986): the question is an H2, so it takes the
+   Typography H2 size like every other H2 (it was 20px, below the page's H3s). */
+:where(.mpf .mpf__title:not([class*="meckco-heading-"])) { font-size: var(--meck-type-h2-size, 2rem); line-height: var(--meck-type-h2-line-height, 1.25); }
 .mpf .mpf__title:focus { outline: none; }
 .mpf .mpf__title:focus-visible { outline: 3px solid var(--meck-county-2020-teal, #00768a); outline-offset: 3px; }
 .mpf__yn { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; }
@@ -93,8 +95,8 @@
 .mpf.mpf--size-small :is(p, span, strong, label, legend, a, textarea, input, button),
 .mpf.mpf--size-medium :is(p, span, strong, label, legend, a, textarea, input, button) { font-size: inherit; line-height: inherit; }
 /* The question and thank-you headings, unless a heading style is chosen. */
-.mpf.mpf--size-small .mpf__title:not(.meckco-heading-1, .meckco-heading-2, .meckco-heading-3, .meckco-heading-4, .meckco-heading-5, .meckco-heading-6) { font-size: 1.25em; line-height: 1.35; margin-bottom: .625em; }
-.mpf.mpf--size-medium .mpf__title:not(.meckco-heading-1, .meckco-heading-2, .meckco-heading-3, .meckco-heading-4, .meckco-heading-5, .meckco-heading-6) { font-size: 1.25em; line-height: 1.35; margin-bottom: .625em; }
+.mpf.mpf--size-small .mpf__title:not(.meckco-heading-1, .meckco-heading-2, .meckco-heading-3, .meckco-heading-4, .meckco-heading-5, .meckco-heading-6) { font-size: var(--meck-type-h2-size, 2rem); line-height: var(--meck-type-h2-line-height, 1.25); margin-bottom: .625em; }
+.mpf.mpf--size-medium .mpf__title:not(.meckco-heading-1, .meckco-heading-2, .meckco-heading-3, .meckco-heading-4, .meckco-heading-5, .meckco-heading-6) { font-size: var(--meck-type-h2-size, 2rem); line-height: var(--meck-type-h2-line-height, 1.25); margin-bottom: .625em; }
 /* Buttons. */
 .mpf.mpf--size-small .usa-button,
 .mpf.mpf--size-medium .usa-button { font-size: 1em; line-height: 1.2; padding: .75em 1.125em; min-height: 2.25rem; width: auto; }
