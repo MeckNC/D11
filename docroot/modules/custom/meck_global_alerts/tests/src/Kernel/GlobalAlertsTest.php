@@ -118,13 +118,15 @@ class GlobalAlertsTest extends KernelTestBase {
   }
 
   /**
-   * Another site: never writes alerts; keeps a copy of www's feed.
+   * Another site: keeps a copy of www's feed; its own alerts are site alerts
+   * (1.1.0), shown beside www's.
    */
   public function testOtherSite(): void {
     $this->setSetting('meck_fontawesome_role', 'subscriber');
     $this->setSetting('meck_fontawesome_source_url', 'https://www.example.gov');
     $team = $this->createUser(['post global alerts']);
-    $this->assertFalse(AlertAccessControlHandler::writeAccess($team)->isAllowed());
+    $this->assertTrue(AlertAccessControlHandler::writeAccess($team)->isAllowed());
+    $this->assertFalse(AlertAccessControlHandler::writeAccess($this->createUser([]))->isAllowed());
     $feed = json_encode([
       'format' => AlertData::FORMAT,
       'alerts' => [
@@ -154,9 +156,29 @@ class GlobalAlertsTest extends KernelTestBase {
     $this->assertStringContainsString('<a href="https://www.example.gov/news/x">story</a>', $alerts[0]['text']);
     $this->assertNull($alerts[0]['button']);
     $this->assertFalse($alerts[0]['dismissible']);
+    $this->assertFalse($alerts[0]['site']);
     // Www down: the copy stays.
     $this->assertFalse($data->refreshCopy());
     $this->assertCount(1, $data->current());
+    // A site alert: after www's red one, marked as this site's.
+    GlobalAlert::create(['label' => 'Building closed', 'tone' => 'blue', 'heading' => 'AFM office closed', 'text' => ['value' => '<p>Closed today.</p>', 'format' => 'meck_alert'], 'status' => TRUE])->save();
+    $alerts = $data->current();
+    $this->assertCount(2, $alerts);
+    $this->assertSame(['red', 'blue'], array_column($alerts, 'tone'));
+    $this->assertTrue($alerts[1]['site']);
+    $this->assertSame('AFM office closed', $data->siteAlerts()[0]['heading']);
+  }
+
+  /**
+   * Www's alerts and a site's: by color, www's first within a color, three.
+   */
+  public function testMerge(): void {
+    $a = static fn(string $id, string $tone): array => ['id' => $id, 'tone' => $tone];
+    $merged = AlertData::merge([$a('g1', 'blue'), $a('g2', 'green')], [$a('s1', 'red'), $a('s2', 'blue')]);
+    $this->assertSame(['s1', 'g1', 's2'], array_column($merged, 'id'));
+    $this->assertTrue($merged[0]['site']);
+    $this->assertArrayNotHasKey('site', $merged[1]);
+    $this->assertTrue($merged[2]['site']);
   }
 
   /**

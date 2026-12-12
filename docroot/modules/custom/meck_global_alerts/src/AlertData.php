@@ -26,6 +26,9 @@ use Symfony\Component\HttpFoundation\RequestStack;
  * keeps a copy of www's feed, so pages show the alerts without JavaScript;
  * as each page loads, the browser also asks www for the alerts showing now
  * and shows or hides them at once.
+ *
+ * 1.1.0 (Mike, Dec. 11, 2026): alerts written on another site are site
+ * alerts: they show only on that site, with www's alerts (merge()).
  */
 class AlertData {
 
@@ -73,7 +76,51 @@ class AlertData {
     if ($this->isSource()) {
       return $this->showing($this->time->getCurrentTime());
     }
-    return array_values((array) ($this->state->get(self::STATE_COPY)['alerts'] ?? []));
+    return static::merge($this->copied(), $this->siteAlerts());
+  }
+
+  /**
+   * www's alerts as last copied here (not on www).
+   *
+   * @return array[]
+   *   Plain alert data.
+   */
+  public function copied(): array {
+    return $this->isSource() ? [] : array_values((array) ($this->state->get(self::STATE_COPY)['alerts'] ?? []));
+  }
+
+  /**
+   * This site's own alerts showing now (1.1.0; none on www, whose alerts
+   * are the global ones).
+   *
+   * @return array[]
+   *   Plain alert data, each with 'site' TRUE.
+   */
+  public function siteAlerts(): array {
+    if ($this->isSource()) {
+      return [];
+    }
+    return array_map(static fn(array $a): array => ['site' => TRUE] + $a, $this->showing($this->time->getCurrentTime()));
+  }
+
+  /**
+   * www's alerts and this site's together: red first, then yellow, blue,
+   * green; within a color www's first; at most three.
+   *
+   * @return array[]
+   *   Plain alert data.
+   */
+  public static function merge(array $global, array $site): array {
+    $all = [];
+    foreach (array_values($global) as $i => $alert) {
+      $all[] = [$alert, 0, $i];
+    }
+    foreach (array_values($site) as $i => $alert) {
+      $all[] = [['site' => TRUE] + $alert, 1, $i];
+    }
+    usort($all, static fn(array $a, array $b): int => ((self::TONE_ORDER[$a[0]['tone'] ?? 'blue'] ?? 2) <=> (self::TONE_ORDER[$b[0]['tone'] ?? 'blue'] ?? 2))
+      ?: ($a[1] <=> $b[1]) ?: ($a[2] <=> $b[2]));
+    return array_slice(array_column($all, 0), 0, self::MAX_SHOWN);
   }
 
   /**
@@ -196,6 +243,7 @@ class AlertData {
       'button' => $button,
       'dismissible' => $tone !== 'red',
       'version' => (int) ($alert['version'] ?? 0),
+      'site' => !empty($alert['site']),
     ];
   }
 
