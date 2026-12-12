@@ -8,6 +8,7 @@ use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\property_map\CategoryColors;
+use Drupal\property_map\DirectoryCsv;
 use Drupal\property_map\DirectoryData;
 use Drupal\property_map\DirectoryRenderer;
 use Drupal\meck_component_base\Heading;
@@ -67,6 +68,9 @@ final class PropertyMapBlock extends BlockBase {
    */
   public function blockSubmit($form, FormStateInterface $form_state): void {
     $data = DirectoryData::normalize((array) $form_state->getValue('data'));
+    $before = DirectoryData::normalize((array) $this->configuration['data']);
+    $data['data_file'] = DirectoryCsv::pickedUuid($data, $before['data_file']);
+    $from_file = $data['source'] === DirectoryData::SOURCE_FILE;
     $old = [];
     foreach ($this->configuration['data']['locations'] as $item) {
       $old[$item['id']] = $item;
@@ -85,6 +89,7 @@ final class PropertyMapBlock extends BlockBase {
       foreach ([
         'name',
         'address',
+        'phone',
         'description',
         'url',
         'alt',
@@ -115,7 +120,11 @@ final class PropertyMapBlock extends BlockBase {
       $item['latitude'] = (string) ($item['latitude'] ?? '');
       $item['longitude'] = (string) ($item['longitude'] ?? '');
       $hash = hash('sha256', $item['address']);
-      if (!DirectoryData::coordinatesValid($item['latitude'] ?? NULL, $item['longitude'] ?? NULL) && (($old[$item['id']]['geocode_hash'] ?? '') !== $hash || !empty($item['retry']))) {
+      if ($from_file) {
+        // Not shown, so not looked up until the block uses it again.
+        $hash = $old[$item['id']]['geocode_hash'] ?? '';
+      }
+      elseif (!DirectoryData::coordinatesValid($item['latitude'] ?? NULL, $item['longitude'] ?? NULL) && (($old[$item['id']]['geocode_hash'] ?? '') !== $hash || !empty($item['retry']))) {
         if (!\Drupal::service('property_map.geocoder')->saveAddress($item['address'], !empty($item['retry']))) {
           \Drupal::messenger()->addWarning($this->t('Saved @name without new map coordinates. Check the address, or enter a latitude and longitude under "Map pin (site staff)".', ['@name' => $item['name']]));
         }
@@ -125,6 +134,7 @@ final class PropertyMapBlock extends BlockBase {
         'id',
         'name',
         'address',
+        'phone',
         'description',
         'category',
         'node_uuid',
@@ -143,9 +153,13 @@ final class PropertyMapBlock extends BlockBase {
     $data['locations'] = $saved;
     // 1.1.4: one palette color per category (1.1.5: legacy colors are
     // saved as their palette colors).
-    $categories = DirectoryData::categories((string) $data['categories']);
+    $own_categories = DirectoryData::categories((string) $data['categories']);
+    $file_data = $from_file ? DirectoryCsv::apply($data) : $data;
+    $categories = DirectoryData::categories((string) $file_data['categories']);
     $previous = CategoryColors::saved((array) ($this->configuration['data'] ?? [])) ? $this->configuration['data'][CategoryColors::KEY] : NULL;
     $colors = CategoryColors::clean((array) ($data[CategoryColors::KEY] ?? []), $previous, $categories);
+    // Keep the colors of the block's own categories while a file is used.
+    $colors += array_intersect_key($previous ?? [], $own_categories);
     // Only the saved keys (no editor buttons or group wrappers).
     $this->configuration['data'] = array_intersect_key($data, DirectoryData::normalize([]));
     $this->configuration['data'][CategoryColors::KEY] = $colors;
@@ -154,6 +168,27 @@ final class PropertyMapBlock extends BlockBase {
       $this->messenger()->addWarning($warning);
     }
     $this->configuration['label_display'] = '0';
+    if ($from_file && ($before['source'] !== $data['source'] || $before['data_file'] !== $data['data_file'])) {
+      $this->findFilePins($file_data['locations']);
+    }
+  }
+
+  /**
+   * Looks up the pins of a newly chosen file, for at most 20 seconds (1.4.0).
+   *
+   * The Edit rows page looks up the rest, and every pin that expired.
+   */
+  private function findFilePins(array $rows): void {
+    $geocoder = \Drupal::service('property_map.geocoder');
+    $missing = DirectoryCsv::missingPins($rows);
+    $stop = microtime(TRUE) + 20;
+    while ($missing && $geocoder->enabled() && microtime(TRUE) < $stop) {
+      $geocoder->saveAddress(array_shift($missing));
+    }
+    $left = count(DirectoryCsv::missingPins($rows));
+    if ($left) {
+      $this->messenger()->addWarning($this->formatPlural($left, '1 address has no map pin yet. Open this block again, choose Edit rows, then Find missing pins.', '@count addresses have no map pin yet. Open this block again, choose Edit rows, then Find missing pins.'));
+    }
   }
 
   /**

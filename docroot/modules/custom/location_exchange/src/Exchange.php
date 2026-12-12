@@ -2,7 +2,7 @@
 namespace Drupal\location_exchange;
 /** Pure, bounded, versioned schema validation and non-destructive merge. */
 final class Exchange {
- const PROPERTY=['id','name','address','description','category','node_uuid','url','media_uuid','alt','latitude','longitude','weight','coordinate_source'];
+ const PROPERTY=['id','name','address','phone','description','category','node_uuid','url','media_uuid','alt','latitude','longitude','weight','coordinate_source'];
  const AQ=['id','name','lat','lon','datum','verified','source','aqs_id','source_datum','source_name','address'];
  const CARD=['id','name','street','city','destination','directions_text','directions_new_tab','hours','hours_notes','hours_more_url','hours_url','phone','email','contact_more_text','contact_more_url','map_type','map_from','map_zoom','map_click_to_load','map_image','map_alt','map_description','parking','routes','transit','transit_link_text','transit_link_url','accessibility'];
  public static function decode(string $text):array {

@@ -5,3 +5,32 @@ property_map.settings:
     _title: 'Property map'
   requirements:
     _permission: 'administer property map'
+# 1.4.0: tools for a block whose locations come from a CSV file. Editors who
+# may edit the media item only.
+property_map.rows:
+  path: '/admin/content/property-map/{media}/rows'
+  defaults:
+    _form: '\Drupal\property_map\Form\LocationRowsForm'
+    _title: 'Edit location rows'
+  requirements:
+    _entity_access: 'media.update'
+    media: \d+
+  options:
+    _admin_route: TRUE
+    no_cache: TRUE
+    parameters:
+      media:
+        type: entity:media
+property_map.download:
+  path: '/admin/content/property-map/{media}/download'
+  defaults:
+    _controller: '\Drupal\property_map\Controller\LocationFileDownload::download'
+  requirements:
+    _entity_access: 'media.update'
+    media: \d+
+  options:
+    _admin_route: TRUE
+    no_cache: TRUE
+    parameters:
+      media:
+        type: entity:media

@@ -10,6 +10,8 @@
     <{{ level }} class="property-map__name">{% if item.href %}<a href="{{ item.href }}">{{ item.name }}</a>{% else %}{{ item.name }}{% endif %}</{{ level }}>
     {% if item.description %}<p class="property-map__description">{{ item.description }}</p>{% endif %}
     <p class="property-map__address">{{ item.address }}</p>
+    {% if item.phone|default('') %}<p class="property-map__phone">{% if item.tel %}<a href="{{ item.tel }}"><span class="visually-hidden">{{ 'Call @location:'|t({'@location': item.name}) }} </span>{{ item.phone }}</a>{% else %}{{ item.phone }}{% endif %}</p>{% endif %}
+    {% if item.directions|default('') %}<p class="property-map__directions"><a class="meck-button meck-button--white meck-button--blue" href="{{ item.directions }}">{{ 'Directions'|t }}<span class="visually-hidden"> {{ 'to @location'|t({'@location': item.name}) }}</span></a></p>{% endif %}
     {% if not item.point %}<p class="property-map__unavailable">{{ 'Map location unavailable'|t }}</p>{% endif %}
   </div>
 </li>

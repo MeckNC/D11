@@ -128,6 +128,12 @@ Public Terms of Use and Privacy Policy must satisfy Google requirements. Editor-
 7. **Locations per page** and the Import/export link (opens in a new tab; save the block and the layout first) are in the closed **Advanced (site staff)** group.
 8. Save/update the block. In Layout Builder you must also **Save layout** to persist the page override. Failed geocodes save the list entry and display a warning. The block editor may save transient Google results before the final layout save; abandoning the layout does not keep those results beyond their TTL.
 
+### Locations from a CSV file (1.4.0)
+
+Under **Location data**, choose **A CSV file** and pick a .csv document from the Media Library (in Excel: Save As > "CSV UTF-8"). The first row names the columns, in any order: Name and Address (required), Phone, Category, Description, Web address, Latitude and Longitude. City, State and ZIP code columns are added to the address. Categories come from the Category column; capitals do not make a second category. `assets/location-directory-example.csv` is an example.
+
+Google pins expire after 28 days (see the storage policy above). For a file, open **Edit rows** and select **Find missing pins** to look them up again. Latitude and longitude from a permitted independent source, in the file, do not expire.
+
 Default batch size is **10**, configurable 1–100 per block. Creating many new/changed addresses invokes synchronous editor-save requests (8-second request timeout each); edit in small groups to stay within hosting PHP time limits. No automatic bulk geocoding is performed by the seed helper.
 
 ## Visitor behavior and access architecture
@@ -152,7 +158,7 @@ is gone).
 
 Only the current batch is emitted to that component's DOM/map. Normal page rendering may include other visible components' current batches too; large multi-directory pages cost a full normal-page render per fetch. Parent/entity cache dependencies remain intact, and linked access/entity/config metadata is collected. For retention and permission safety the component has max-age 0 and triggers Drupal's page-cache kill switch. **Pages containing it are intentionally not page-cached**; do not force-cache them at a CDN/reverse proxy. This trades caching throughput for simple auditable access and expiry guarantees. After an authorized dataset edit, refresh results; appending deduplicates UUIDs, but concurrent edits are not a snapshot-isolated database transaction.
 
-AdvancedMarkerElement uses current DOM children and `gmp-click`, not deprecated legacy Marker or deprecated marker content/addListener APIs. Pins carry numbered category badges, list cards carry the same identifier, and the legend covers currently loaded valid-coordinate categories. Show on map centers and opens a safe DOM popup. Marker selection does not move page focus/scroll. Load more adds markers without refitting; Show all loaded locations refits. Maps/loader/auth failures leave list, links, filtering and paging usable. If Maps does not load, its optional action buttons stay hidden.
+AdvancedMarkerElement uses current DOM children and `gmp-click`, not deprecated legacy Marker or deprecated marker content/addListener APIs. Pins carry numbered category badges, list cards carry the same identifier, and the legend covers currently loaded valid-coordinate categories. Show on map centers and opens a safe DOM popup. Marker selection does not move page focus/scroll. Load more adds markers without refitting; Show all locations refits. Maps/loader/auth failures leave list, links, filtering and paging usable. If Maps does not load, its optional action buttons stay hidden.
 
 ## Create a NEW page from reviewed demo data
 

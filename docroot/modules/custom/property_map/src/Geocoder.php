@@ -33,6 +33,33 @@ final class Geocoder {
   }
 
   /**
+   * Whether addresses can be looked up: a geocoding key is set.
+   */
+  public function enabled(): bool {
+    return PropertyMapKeys::geocoding() !== '';
+  }
+
+  /**
+   * The addresses with no unexpired coordinates, without a network request.
+   */
+  public function missing(array $addresses): array {
+    $ids = [];
+    foreach ($addresses as $address) {
+      $ids[hash('sha256', trim($address))] = $address;
+    }
+    if (!$ids) {
+      return [];
+    }
+    $known = $this->database->select('property_map_geocode', 'g')
+      ->fields('g', ['id'])
+      ->condition('id', array_keys($ids), 'IN')
+      ->condition('expires', $this->time->getCurrentTime(), '>')
+      ->execute()
+      ->fetchCol();
+    return array_values(array_diff_key($ids, array_flip($known)));
+  }
+
+  /**
    * Geocodes on editor save, caching only coordinates for the permitted period.
    */
   public function saveAddress(string $address, bool $force = FALSE): bool {

@@ -60,7 +60,7 @@
       root.addEventListener('property-map:readings-updated',this.readingsUpdated);
       root.addEventListener('click', this.click); root.addEventListener('submit', this.submit);
       window.addEventListener('property-map-auth-failure',this.failAuth);
-      this.enhancePager(); this.initMap();
+      this.enhancePager(); this.enhancePrint(); this.enhanceScroll(); this.initMap();
     }
     find(selector) { return this.root.querySelector(selector); }
     attachLinks(context) {
@@ -73,6 +73,28 @@
     enhancePager() {
       const next = this.find('.property-map__next');
       if (next && this.root.dataset.start === '1') next.textContent = Drupal.t('Load more locations');
+    }
+    enhancePrint() { const button = this.find('.property-map__print-button'); if (button) button.hidden = false; }
+    // 1.4.0: the scrolling list is a Tab stop (arrow keys scroll it) only while
+    // there is something to scroll.
+    enhanceScroll() {
+      const box = this.find('.property-map__scroll'); if (!box || !window.ResizeObserver) return;
+      this.scrollObserver = new ResizeObserver(()=>{ if (box.scrollHeight > box.clientHeight + 1) box.tabIndex = 0; else if (document.activeElement !== box) box.removeAttribute('tabindex'); });
+      this.scrollObserver.observe(box); this.scrollObserver.observe(this.find('.property-map__list'));
+    }
+    // 1.4.0: prints every match as a table. The table is copied out of its inert
+    // template to the end of the page, and only it is printed.
+    print() {
+      const template = this.find('.property-map__print-template'); if (!template) return;
+      this.endPrint?.();
+      const sheet = text('div','','property-map-print'), root = document.documentElement, pageTitle = document.title;
+      sheet.append(document.importNode(template.content,true)); document.body.append(sheet);
+      root.classList.add('property-map-printing');
+      // The page title is the PDF's title and suggested file name.
+      document.title = sheet.querySelector('h1').textContent;
+      this.endPrint = () => { window.removeEventListener('afterprint',this.endPrint); this.endPrint = null; sheet.remove(); root.classList.remove('property-map-printing'); document.title = pageTitle; if (document.activeElement === document.body) this.find('.property-map__print-button')?.focus({preventScroll:true}); };
+      window.addEventListener('afterprint',this.endPrint);
+      window.print();
     }
     targetUrl(href) {
       const current = new URL(window.location.href), target = new URL(href,current);
@@ -101,6 +123,7 @@
         this.select(card.dataset.location,true); return;
       }
       if (event.target.closest('.property-map__fit')) { this.fit(); return; }
+      if (event.target.closest('.property-map__print-button')) { this.print(); return; }
       const link = event.target.closest('.property-map__next,.property-map__clear,.property-map__filter-link');
       if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
       const append = link.matches('.property-map__next');
@@ -144,6 +167,9 @@
         this.find('.property-map__summary').textContent = count ? Drupal.formatPlural(total,'Showing 1 of 1 location','Showing @start–@end of @count locations',{'@start':this.root.dataset.start,'@end':incoming.dataset.end}) : Drupal.t('No locations match your filters');
         this.find('.property-map__active').replaceChildren(...[...incoming.querySelector('.property-map__active').childNodes].map(n=>document.importNode(n,true)));
         if (!append) {
+          // The printable list follows the filters.
+          this.find('.property-map__print').replaceChildren(...[...incoming.querySelector('.property-map__print').childNodes].map(n=>document.importNode(n,true))); this.enhancePrint();
+          this.find('.property-map__scroll')?.scrollTo({top:0,behavior:'instant'});
           for (const type of ['search','select']) {
             const control = type === 'search' ? 'input[type=search]' : 'select'; const field = this.find(control), source = incoming.querySelector(control); if (field && source) field.value = source.value;
           }
@@ -270,11 +296,28 @@
       if (d.href) { const link = text('a',Drupal.t('View location details')); link.href = d.href; content.append(link); }
       this.attachLinks(content); this.popupContent = content;
       this.popup.setOptions({ariaLabel:d.name});
-      this.popup.setContent(content); this.popup.open({map:this.map,anchor:entry.marker,shouldFocus:false});
+      this.popup.setContent(content);
+      // 1.4.0: with the listings below the map (or stacked on a phone) the map can
+      // be off screen when a card is used. Then bring it into view and move focus
+      // to the details; Escape or Close returns to the card (returnPopupFocus()).
+      const away = pan && this.root.dataset.layout !== 'columns' && this.mapAway();
+      this.popup.open({map:this.map,anchor:entry.marker,shouldFocus:away});
+      if (away) this.find('.property-map__map').scrollIntoView({block:'center',behavior:'instant'});
+      if (!pan) this.revealCard(entry.card);
       // announce() uses textContent: keep literal names/addresses, not HTML entities.
       this.announce(Drupal.t('Selected location:') + ' ' + d.name + '. ' + d.address + (d.summary ? '. ' + d.summary : ''));
       if (pan) this.map.panTo(entry.marker.position);
       // Marker selection highlights without focus theft or page-level scrolling.
+    }
+    mapAway() {
+      const rect = this.find('.property-map__map').getBoundingClientRect();
+      return Math.min(rect.bottom,window.innerHeight) - Math.max(rect.top,0) < Math.min(rect.height,window.innerHeight) / 2;
+    }
+    // A marker's card may be scrolled out of the list: scroll the list, never the page.
+    revealCard(card) {
+      const box = this.find('.property-map__scroll'); if (!box) return;
+      const outer = box.getBoundingClientRect(), inner = card.getBoundingClientRect();
+      if (inner.top < outer.top || inner.bottom > outer.bottom) box.scrollTo({top:box.scrollTop + inner.top - outer.top - 8,behavior:'instant'});
     }
     fit() {
       if (!this.map || !this.markers.size) return;
@@ -283,7 +326,7 @@
       else this.map.fitBounds(bounds,35);
     }
     destroy() {
-      this.destroyed = true; this.controller?.abort(); this.clearMarkers();
+      this.destroyed = true; this.controller?.abort(); this.clearMarkers(); this.scrollObserver?.disconnect(); this.endPrint?.();
       if (this.map) this.maps.event.clearInstanceListeners(this.map);
       this.root.removeEventListener('property-map:readings-updated',this.readingsUpdated);
       this.root.removeEventListener('click',this.click); this.root.removeEventListener('submit',this.submit);

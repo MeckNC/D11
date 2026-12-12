@@ -1,0 +1,5 @@
+﻿Name,Address,Phone,Category,Description,Web address,Latitude,Longitude
+Example Medical Clinic,"600 East Fourth Street, Charlotte, NC 28202",704-555-0101,Medical,Every column filled in except the optional latitude and longitude.,https://www.example.org/medical,,
+Example Dental Clinic,"700 East Fourth Street, Charlotte, NC 28202",704-555-0102,Dental,A page on this site can be a short path that starts with a slash.,/example-page,,
+Example Clinic With Its Own Pin,"800 East Fourth Street, Charlotte, NC 28202",704-555-0103,Medical,Latitude and longitude set the pin instead of the address.,https://www.example.org,35.2200,-80.8370
+Example With Required Columns Only,"901 East Fourth Street, Charlotte, NC 28202",,,,,,

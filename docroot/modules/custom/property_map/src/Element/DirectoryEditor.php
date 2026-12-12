@@ -17,6 +17,7 @@ use Drupal\meck_component_base\AltText;
 use Drupal\meck_component_base\Element\MediaPicker;
 use Drupal\meck_component_base\Heading;
 use Drupal\property_map\CategoryColors;
+use Drupal\property_map\DirectoryCsv;
 use Drupal\property_map\DirectoryData;
 
 /**
@@ -101,10 +102,123 @@ final class DirectoryEditor extends FormElementBase {
       '#title' => t('Map name for screen readers (optional)'),
       '#default_value' => $data['map_title'],
       '#maxlength' => 200,
-      '#description' => t('Leave empty to use the Title. For example: "Map of county recycling centers".'),
+      '#description' => t('Leave empty to use the Title. Not used when the map has its own heading. For example: "Map of county recycling centers".'),
       '#parents' => $at('map_title'),
       '#weight' => 50,
     ];
+
+    // Map heading (1.4.0): a visible heading above the map, optional.
+    $element['map_heading_group'] = [
+      '#type' => 'details',
+      '#title' => t('Map heading'),
+      '#open' => $data['map_heading'] !== '',
+      '#weight' => -97,
+    ];
+    $element['map_heading_group']['map_heading'] = [
+      '#type' => 'textfield',
+      '#title' => t('Map heading (optional)'),
+      '#default_value' => $data['map_heading'],
+      '#maxlength' => 200,
+      '#description' => t('Shows above the map, and names the map for screen readers. For example: "Clinic map". Leave empty for no heading.'),
+      '#parents' => $at('map_heading'),
+    ];
+    $element['map_heading_group']['map_heading_level'] = [
+      '#type' => 'select',
+      '#title' => t('Map heading level'),
+      '#options' => Heading::levelOptions(2),
+      '#default_value' => $data['map_heading_level'],
+      '#description' => t('Usually one level below the Title: if the Title is H2, choose H3.'),
+      '#parents' => $at('map_heading_level'),
+    ];
+
+    // Layout and printing (1.4.0).
+    $element['layout_group'] = [
+      '#type' => 'details',
+      '#title' => t('Layout and printing'),
+      '#open' => TRUE,
+      '#weight' => -95,
+    ];
+    $element['layout_group']['layout'] = [
+      '#type' => 'radios',
+      '#title' => t('Where the listings go'),
+      '#options' => [
+        DirectoryData::LAYOUT_COLUMNS => t('Beside the map'),
+        DirectoryData::LAYOUT_SCROLL => t('Beside the map, in a scrolling list'),
+        DirectoryData::LAYOUT_BELOW => t('Below the map'),
+      ],
+      '#default_value' => $data['layout'],
+      '#parents' => $at('layout'),
+      DirectoryData::LAYOUT_COLUMNS => ['#description' => t('The page scrolls and the map stays in view. Good for short lists.')],
+      DirectoryData::LAYOUT_SCROLL => ['#description' => t('The list has its own scroll bar and shows up to 100 locations at once. Good for long lists.')],
+      DirectoryData::LAYOUT_BELOW => ['#description' => t('The map is full width, with the listings under it in two columns.')],
+    ];
+    $element['layout_group']['show_print'] = [
+      '#type' => 'checkbox',
+      '#title' => t('Show a "Print or save as PDF" button'),
+      '#default_value' => $data['show_print'],
+      '#description' => t('Prints every location that matches the visitor\'s search as a table, without the map.'),
+      '#parents' => $at('show_print'),
+    ];
+    $show_print_name = $at('show_print');
+    $show_print_name = array_shift($show_print_name) . '[' . implode('][', $show_print_name) . ']';
+    $element['layout_group']['print_title'] = [
+      '#type' => 'textfield',
+      '#title' => t('Title of the printed list (optional)'),
+      '#default_value' => $data['print_title'],
+      '#maxlength' => 200,
+      '#description' => t('The heading on the printed page, and the title of the PDF. For example: "Free and Reduced-Cost Clinics in Mecklenburg County". Leave empty to use the Title.'),
+      '#parents' => $at('print_title'),
+      '#states' => ['visible' => [':input[name="' . $show_print_name . '"]' => ['checked' => TRUE]]],
+    ];
+    $element['layout_group']['show_directions'] = [
+      '#type' => 'checkbox',
+      '#title' => t('Show a Directions button on each location'),
+      '#default_value' => $data['show_directions'],
+      '#description' => t('Opens Google Maps directions to the address. Leave this off when some addresses are not places people can visit.'),
+      '#parents' => $at('show_directions'),
+    ];
+
+    // Where the locations come from (1.4.0). The block's own categories and
+    // locations are kept while a file is used.
+    $input_name = static fn(string $key): string => $parents[0] . '[' . implode('][', array_merge(array_slice($parents, 1), [$key])) . ']';
+    $from_block = ['visible' => [':input[name="' . $input_name('source') . '"]' => ['value' => DirectoryData::SOURCE_BLOCK]]];
+    $from_file = ['visible' => [':input[name="' . $input_name('source') . '"]' => ['value' => DirectoryData::SOURCE_FILE]]];
+    $saved_file = (string) ($element['#default_value']['data_file'] ?? '');
+    $file_media = DirectoryCsv::loadMedia(DirectoryCsv::pickedUuid($data, $saved_file));
+    $element['data_source'] = [
+      '#type' => 'details',
+      '#title' => t('Location data'),
+      '#open' => TRUE,
+      '#weight' => -92,
+    ];
+    $element['data_source']['source'] = [
+      '#type' => 'radios',
+      '#title' => t('Where the locations come from'),
+      '#options' => [
+        DirectoryData::SOURCE_BLOCK => t('Entered in this block'),
+        DirectoryData::SOURCE_FILE => t('A CSV file (up to @max locations)', ['@max' => DirectoryCsv::MAX_ROWS]),
+      ],
+      '#default_value' => $data['source'],
+      '#description' => t('A CSV file suits a long list kept in a spreadsheet. Its first row names the columns, in any order: Name and Address (both required), Phone, Category, Description and Web address. Latitude and Longitude are optional: pins are found from the address. Categories come from the Category column. Images cannot come from a file.'),
+      '#parents' => $at('source'),
+    ];
+    $file_types = DirectoryCsv::mediaTypes();
+    if ($file_types && MediaPicker::available()) {
+      $element['data_source']['data_file_pick'] = MediaPicker::specElement([
+        'title' => 'Location file (CSV)',
+        'description' => 'A .csv document in the Media Library (in Excel: File > Save As > "CSV UTF-8").',
+      ], $file_types, $file_media?->id(), 'document') + ['#parents' => $at('data_file_pick')];
+    }
+    else {
+      // The saved file is kept (blockSubmit()) when it cannot be picked.
+      $element['data_source']['data_file_pick'] = [
+        '#type' => 'item',
+        '#markup' => t('The Media Library, or a document type that allows .csv files, is not available on this site, so the file cannot be changed here.'),
+        '#input' => FALSE,
+      ];
+    }
+    $element['data_source']['data_file_pick']['#states'] = $from_file;
+    $element['data_source']['file_tools'] = DirectoryCsv::tools($file_media) + ['#states' => $from_file];
 
     // Categories: the location menus follow this box as soon as it changes.
     $categories = DirectoryData::categories($data['categories']);
@@ -114,7 +228,13 @@ final class DirectoryEditor extends FormElementBase {
       '#open' => $categories === [],
       '#weight' => -90,
     ];
+    $element['categories_group']['from_file'] = [
+      '#type' => 'container',
+      '#states' => $from_file,
+      'text' => ['#markup' => '<p class="mk-builder__help">' . t('These are the categories in the file. Choose a color for each one here. Categories from a new file show after you save the block.') . '</p>'],
+    ];
     $element['categories_group']['categories'] = [
+      '#states' => $from_block,
       '#type' => 'textarea',
       '#title' => t('Categories, one per line'),
       '#default_value' => $data['categories'],
@@ -136,7 +256,7 @@ final class DirectoryEditor extends FormElementBase {
     // Without JavaScript the menus update with this button.
     $element['categories_group']['refresh'] = self::action(t('Update category menus'), 'refresh', $wrapper, -1, ['js-hide'], 2);
     // 1.1.4: a MeckNC Colors picker per category (Addendum 18).
-    $element['categories_group']['colors'] = self::colorElements($data, $categories, $at, $wrapper);
+    $element['categories_group']['colors'] = self::colorElements($data, self::colorCategories($data, $file_media), $at, $wrapper);
 
     // Locations.
     $locations = $data['locations'];
@@ -147,6 +267,7 @@ final class DirectoryEditor extends FormElementBase {
     $element['locations_group'] = [
       '#type' => 'details',
       '#title' => t('Locations (@count)', ['@count' => $count]),
+      '#states' => $from_block,
       '#open' => TRUE,
       '#weight' => -80,
       '#description' => t('Visitors see the locations in A–Z order. Open a location to edit it.'),
@@ -164,6 +285,7 @@ final class DirectoryEditor extends FormElementBase {
         'id' => \Drupal::service('uuid')->generate(),
         'name' => '',
         'address' => '',
+        'phone' => '',
         'description' => '',
         'category' => '',
         'node_uuid' => '',
@@ -214,6 +336,14 @@ final class DirectoryEditor extends FormElementBase {
           '#parents' => array_merge($item_parents, [$key]),
         ];
       }
+      $item['phone'] = [
+        '#type' => 'textfield',
+        '#title' => t('Phone (optional)'),
+        '#default_value' => $location['phone'],
+        '#maxlength' => 60,
+        '#description' => t('Shown on the card and in the printed list. For example: "704-336-4700".'),
+        '#parents' => array_merge($item_parents, ['phone']),
+      ];
       $item['category'] = [
         '#type' => 'select',
         '#title' => t('Category'),
@@ -389,7 +519,7 @@ final class DirectoryEditor extends FormElementBase {
       '#max' => 100,
       '#required' => TRUE,
       '#default_value' => $data['batch_size'],
-      '#description' => t('How many cards show before "Next". For example: 10.'),
+      '#description' => t('How many cards show before "Load more". For example: 10. The scrolling list always shows up to 100.'),
       '#parents' => $at('batch_size'),
     ];
     if (\Drupal::currentUser()->hasPermission('administer location exchange') && \Drupal::service('router.route_provider')->getRoutesByNames(['location_exchange.manage'])) {
@@ -492,6 +622,16 @@ final class DirectoryEditor extends FormElementBase {
     $form_state->set(['pm_focus', $wrapper], $focus);
     $form_state->set(['pm_message', $wrapper], (string) $message);
     $form_state->setRebuild();
+  }
+
+  /**
+   * The categories that get a color: the file's, or the block's own.
+   */
+  private static function colorCategories(array $data, $file_media): array {
+    $text = $data['source'] === DirectoryData::SOURCE_FILE && $file_media
+      ? DirectoryCsv::toData(DirectoryCsv::read($file_media)['rows'])['categories']
+      : $data['categories'];
+    return DirectoryData::categories((string) $text);
   }
 
   /**
@@ -641,6 +781,21 @@ final class DirectoryEditor extends FormElementBase {
   public static function validateEditor(array &$element, FormStateInterface $form_state, array &$complete_form): void {
     $data = $form_state->getValue($element['#parents']);
     $categories = DirectoryData::categories((string) ($data['categories'] ?? ''));
+    if (($data['source'] ?? '') === DirectoryData::SOURCE_FILE) {
+      // The block's own locations are hidden and not used.
+      $uuid = DirectoryCsv::pickedUuid((array) $data, (string) ($element['#default_value']['data_file'] ?? ''));
+      $read = DirectoryCsv::read(DirectoryCsv::loadMedia($uuid));
+      if ($uuid === '') {
+        $form_state->setError($element['data_source']['data_file_pick'], t('Location file (CSV): choose the .csv document, or choose "Entered in this block".'));
+      }
+      elseif ($read['error'] !== '') {
+        $form_state->setError($element['data_source']['data_file_pick'], t('Location file (CSV): @error', ['@error' => $read['error']]));
+      }
+      elseif (!$read['rows']) {
+        $form_state->setError($element['data_source']['data_file_pick'], t('Location file (CSV): the file has no locations under its heading row.'));
+      }
+      return;
+    }
     $boxes = &$element['locations_group']['locations'];
     foreach ((array) ($data['locations'] ?? []) as $i => $item) {
       if (!is_array($item) || (trim($item['name'] ?? '') === '' && trim($item['address'] ?? '') === '')) {

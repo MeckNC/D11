@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.4.0 – Dec. 12, 2026
+
+- Layout and printing (new group in the block form). "Where the listings go": beside the map (as before, still the default), beside the map in a scrolling list with its own always-drawn scroll bar that ends level with the map section, or below the map in two columns.
+- "Print or save as PDF" button (off by default): prints every location that matches the visitor's search and category as a table, not only the loaded cards, without the map or the rest of the page. The browser's print window saves it as a PDF.
+- "Title of the printed list": the heading on the printed page and the PDF's title. Empty uses the component's Title.
+- "Map heading": an optional visible heading above the map, with its own level (H2 to H6). It also names the map for screen readers.
+- The map button "Show all loaded locations" is now "Show all locations".
+- The Category dropdown's arrow has more space from the right border.
+- **Locations from a CSV file** ("Location data" group), like the Fee Schedule's: choose a .csv document in the Media Library, up to 1,000 locations. The first row names the columns in any order: Name and Address (required), Phone, Category, Description, Web address, Latitude, Longitude; separate City, State and ZIP columns are added to the address. Categories come from the file. The block form shows Download current CSV, Edit rows, a file check and an example file. Images cannot come from a file. The block's own locations are kept and come back when "Entered in this block" is chosen.
+- **Edit rows** (`/admin/content/property-map/{media}/rows`, media update access): change, add or delete locations and Save new version, which writes a new file on a new media revision.
+- Pins for a file are looked up when an editor chooses a new file (for at most 20 seconds), saves rows, or selects **Find missing pins**. Visitors and cron still never make a paid request.
+- No gradient behind Load more.
+- Phones: full-width Search, Clear, Print, Load more and Show all buttons.
+- Directions button on each location (off by default) and an optional Phone for each location, on the card and in the printed list.
+- The scrolling list is a named region that can be scrolled with the keyboard. Choosing a marker scrolls its card into view in the list. Choosing a card whose map is off screen brings the map into view, moves focus to the location's details, and Escape or Close returns to the card.
+- Saved blocks are unchanged until an editor picks something new. No update hook: deploy the code and run `drush cr` (there are new routes).
+
 ## 1.3.1 – Dec. 10, 2026
 
 - Editoria11y ignores the images Google Maps draws inside the map (`.property-map .gm-style img`). Update 10004 adds the selector to existing sites' Editoria11y "ignore elements" setting.
