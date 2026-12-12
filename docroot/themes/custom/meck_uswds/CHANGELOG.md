@@ -4,6 +4,12 @@
 
 
 
+## 1.0.156 – Dec. 12, 2026
+
+- The highlight's left bar shows on headings only, as on live. Migrated text also has
+  `meckco-highlight` on plain wrappers around addresses and contact details; those got a stray
+  short bar beside the text and an indent (251 pages on 24 Stage sites). No content changes.
+
 ## 1.0.155 – Dec. 12, 2026
 
 - Breadcrumb home crumb (Mike, Dec. 12): the home page's Breadcrumb title (its Edit form), else the

@@ -127,6 +127,16 @@ body :is(.meckco-heading-2, h2:not([class*="meckco-heading-"])).meckco-highlight
 body :is(.meckco-heading-2, h2:not([class*="meckco-heading-"])).meckco-highlight::before {
   content: none;
 }
+/* 1.0.156: the left bar belongs to headings only, as on the old meck theme.
+   Migrated text also has the class on plain wrappers (an address or a
+   contact list in a <div>), where the component heading styles drew a short
+   bar beside the middle of the text and indented it. */
+body .meckco-highlight:not(h1, h2, h3, h4, h5, h6, [class*="meckco-heading-"], .meckco-highlight--block) {
+  margin-left: 0;
+}
+body .meckco-highlight:not(h1, h2, h3, h4, h5, h6, [class*="meckco-heading-"], .meckco-highlight--block)::before {
+  content: none;
+}
 .meckco-highlight.primary-color-teal { --meck-heading-bar: var(--meck-county-2020-teal, #00768a); }
 .meckco-highlight.primary-color-purple { --meck-heading-bar: var(--meck-county-2020-purple, #211746); }
 .meckco-highlight.primary-color-poppy-red { --meck-heading-bar: var(--meck-county-2020-poppy-red, #ef3e3d); }
