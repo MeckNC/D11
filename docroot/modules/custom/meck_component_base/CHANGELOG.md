@@ -3,6 +3,12 @@
 
 
 
+## 1.6.11 – Dec. 12, 2026
+
+- #988: `GridColumns::balanced($columns, $count, $max)` picks a card grid's column count so the
+  last row never holds one lone card (7 in 3 → 4 + 3, 4 in 3 → 2 + 2, 5 in 4 → 3 + 2), keeping
+  the editor's choice when no nearby count helps. Unit test `GridColumnsTest`.
+
 ## 1.6.10 – Dec. 10, 2026
 
 - robots.txt keeps crawlers off search results (`Disallow: /search?`). The old `/search/` rule

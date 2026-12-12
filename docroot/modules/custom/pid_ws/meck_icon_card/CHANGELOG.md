@@ -4,6 +4,11 @@
 
 
 
+## 1.4.1 – Dec. 12, 2026
+
+- #988: the cards per row follow the number of cards (Automatic counts as 3 per row), so no card sits alone on the
+  last row (Meck Component Base `GridColumns`).
+
 ## 1.4.0 – Dec. 9, 2026
 
 - Heading style: a Heading style choice next to the heading level, so the heading can look like
