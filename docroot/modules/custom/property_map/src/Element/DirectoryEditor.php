@@ -154,7 +154,7 @@ final class DirectoryEditor extends FormElementBase {
     ];
     $element['layout_group']['show_print'] = [
       '#type' => 'checkbox',
-      '#title' => t('Show a "Print or save as PDF" button'),
+      '#title' => t('Show a "Print Listings" button'),
       '#default_value' => $data['show_print'],
       '#description' => t('Prints every location that matches the visitor\'s search as a table, without the map.'),
       '#parents' => $at('show_print'),
@@ -166,7 +166,7 @@ final class DirectoryEditor extends FormElementBase {
       '#title' => t('Title of the printed list (optional)'),
       '#default_value' => $data['print_title'],
       '#maxlength' => 200,
-      '#description' => t('The heading on the printed page, and the title of the PDF. For example: "Free and Reduced-Cost Clinics in Mecklenburg County". Leave empty to use the Title.'),
+      '#description' => t('The heading on the printed page. For example: "Free and Reduced-Cost Clinics in Mecklenburg County". Leave empty to use the Title.'),
       '#parents' => $at('print_title'),
       '#states' => ['visible' => [':input[name="' . $show_print_name . '"]' => ['checked' => TRUE]]],
     ];

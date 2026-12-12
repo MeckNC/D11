@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.2 – Dec. 12, 2026
+
+- The print button now says "Print Listings" and no longer mentions PDFs, on the page and in the block form. It still prints every location that matches the visitor's search and category. No update hook: run `drush cr`.
+
 ## 1.4.1 – Dec. 12, 2026
 
 - Fix: with the Print button on, headings after the component could move up a level (for example the location names and "Map heading", from H3 to H2) and look different. The hidden printed list held an `<h1>`, which the site's heading check counted. The printed title is still a level 1 heading when printed. No update hook: run `drush cr`.

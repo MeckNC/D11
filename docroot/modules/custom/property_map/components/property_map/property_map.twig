@@ -27,7 +27,7 @@
 {% endset %}
 {% set print %}
     <div class="property-map__print">{% if d.print|default([]) %}
-      <button type="button" class="property-map__print-button meck-button meck-button--white meck-button--blue" hidden>{% if d.print.total == 1 %}{{ 'Print or save as PDF (1 location)'|t }}{% else %}{{ 'Print or save as PDF (all @count locations)'|t({'@count': d.print.total}) }}{% endif %}</button>
+      <button type="button" class="property-map__print-button meck-button meck-button--white meck-button--blue" hidden>{{ 'Print Listings'|t }}</button>
       {# Inert until the button is used: not read, focused or searched. #}
       <template class="property-map__print-template">{{ include('property_map:property_map_print', { print: d.print }, with_context = false) }}</template>
     {% endif %}</div>

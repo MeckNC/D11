@@ -25,7 +25,7 @@ block.settings.property_map:
         heading_center: { type: boolean, label: 'Text align center' }
         batch_size: { type: integer, label: 'Batch size' }
         layout: { type: string, label: 'Layout (1.4.0): columns, below or scroll' }
-        show_print: { type: boolean, label: 'Show the Print or save as PDF button (1.4.0)' }
+        show_print: { type: boolean, label: 'Show the Print Listings button (1.4.0)' }
         print_title: { type: label, label: 'Title of the printed list (1.4.0)' }
         map_heading: { type: label, label: 'Map heading (1.4.0)' }
         map_heading_level: { type: string, label: 'Map heading level, 2-6 (1.4.0)' }
