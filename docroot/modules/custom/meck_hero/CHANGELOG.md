@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.3 – Dec. 12, 2026
+
+- The callout heading takes the font, size, weight and line height of its heading level from MeckNC Typography
+  (theme meck_uswds 1.0.157, meck-headings.css); the component no longer sets its own heading
+  size. Colors are unchanged.
+
 ## 1.4.2 – Dec. 9, 2026
 
 - Colors (Mike, Dec. 9): the gradient and the band color beside the text offer every approved

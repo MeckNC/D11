@@ -117,17 +117,9 @@
   text-align: left;
 }
 
-/* 1.6.2 (Mike, Dec. 12, 2026, #987): story subheads read as headings. An H2 in a
-   story is never below 28px and an H3 never below 22px, whatever heading
-   look it carries or a site's Typography sizes (normally 32 and 24px). */
-body .meck-main .meck-news-story__body h2:not(.meck-never) {
-  font-size: max(1.75rem, var(--meck-type-h2-size, 2rem));
-  line-height: var(--meck-type-h2-line-height, 1.25);
-}
-body .meck-main .meck-news-story__body h3:not(.meck-never) {
-  font-size: max(1.375rem, var(--meck-type-h3-size, 1.5rem));
-  line-height: var(--meck-type-h3-line-height, 1.25);
-}
+/* 1.6.2 (Mike, Dec. 12, 2026, #987): story subheads take their sizes from
+   MeckNC Typography (H2 32px, H3 24px) through the theme's text heading
+   rules; nothing here sets a heading size. */
 .meck-news-story--has-image .meck-news-story__body {
   margin-top: 0;
 }

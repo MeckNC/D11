@@ -69,10 +69,8 @@
 .meck-gradient-hero__title {
   margin: 0 0 0.85rem;
   color: var(--meck-county-2027-white);
-  font-family: var(--meck-theme-roboto, var(--meck-font-roboto-stack, Roboto, "Helvetica Neue", Arial, sans-serif));
-  font-size: 2rem;
-  font-weight: 700;
-  line-height: 1.12;
+  /* (Mike, Dec. 12, 2026): font, size, weight and line height come from
+     MeckNC Typography for its heading level (theme meck-headings.css). */
   overflow-wrap: anywhere;
 }
 
@@ -115,7 +113,6 @@
   }
   .meck-gradient-hero__title {
     margin-bottom: 0.7rem;
-    font-size: 2.75rem;
   }
   .meck-gradient-hero__summary {
     margin-bottom: 1.6rem;

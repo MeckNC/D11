@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 – Dec. 12, 2026
+
+- The headline takes the font, size, weight and line height of its heading level from MeckNC Typography
+  (theme meck_uswds 1.0.157, meck-headings.css); the component no longer sets its own heading
+  size. Colors are unchanged.
+
 ## 1.1.0 – Dec. 9, 2026
 
 - Fixed: the hero always printed its headline as H2 and ignored the saved Heading level. It now

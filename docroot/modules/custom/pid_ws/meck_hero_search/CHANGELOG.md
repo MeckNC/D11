@@ -7,6 +7,12 @@
 
 
 
+## 1.14.1 – Dec. 12, 2026
+
+- The hero heading takes the font, size, weight and line height of its heading level from MeckNC Typography
+  (theme meck_uswds 1.0.157, meck-headings.css); the component no longer sets its own heading
+  size. Colors are unchanged.
+
 ## 1.14.0 – Dec. 12, 2026
 
 - Department hero breadcrumb (Mike, Dec. 12): the crumb is the home page's Breadcrumb title (the

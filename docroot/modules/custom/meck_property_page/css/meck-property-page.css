@@ -62,13 +62,9 @@
 .mpp-header__title {
   margin: 0 0 0.5rem;
   color: var(--mpp-title);
-  /* 1.5.2 (Mike, Dec. 12, 2026, #985): the page H1 at the Typography H1
-     size (48px desktop, about 40px phones), so it reads above the 32px
-     "Contact Us" and "All Amenities" H2s. It was the browser's 32px. */
-  font-family: var(--meck-type-h1-family, inherit);
-  font-size: var(--meck-type-h1-size, 3rem);
-  font-weight: var(--meck-type-h1-weight, 700);
-  line-height: var(--meck-type-h1-line-height, 1.2);
+  /* 1.5.2 (Mike, Dec. 12, 2026, #985): its size, font, weight and line
+     height come from MeckNC Typography (H1) in the theme's
+     meck-headings.css, so it reads above the 32px H2s. */
 }
 
 .mpp-header__icons {

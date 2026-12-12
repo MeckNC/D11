@@ -1,6 +1,12 @@
 # Changelog
 
 
+## 1.6.2 – Dec. 12, 2026
+
+- #987: story subheads use the MeckNC Typography H2 and H3 sizes (32 and 24px) through the
+  theme's text heading rules; the 20px "news H2" was the page feedback question (fixed in Page
+  Feedback 1.4.1).
+
 ## 1.6.1 – Dec. 10, 2026
 
 - Calendar events at the site root too (Mike, Dec. 10): /criminal-justice-advisory-group-cjag-13,

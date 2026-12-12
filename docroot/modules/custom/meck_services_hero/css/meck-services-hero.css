@@ -29,14 +29,9 @@
   white-space: pre-line;
 }
 
-/* 1.1.0: a Heading style (meckco-heading-N) sets the size instead. */
-.meck-services-hero .meck-services-hero__headline:not([class*="meckco-heading-"]) {
-  font-family: var(--meck-type-h1-family, inherit);
-  font-size: clamp(2.125rem, 6vw, 4rem);
-  font-weight: var(--meck-type-h1-weight, 700);
-  line-height: 0.98;
-  letter-spacing: -0.04em;
-}
+/* (Mike, Dec. 12, 2026): the headline's font, size, weight and line height
+   come from MeckNC Typography for its heading level (theme
+   meck-headings.css); a Heading style (meckco-heading-N) still wins. */
 
 /* The headline keeps the background swatch's text color. */
 .meck-services-hero .meck-services-hero__headline[class*="meckco-heading-"] {

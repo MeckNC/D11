@@ -12,6 +12,11 @@ UI/UX/QA scan fixes (Dec. 12, 2026 MEO Stage scan).
   size (32, 24 and 20px desktop) whatever heading look it carries, so section H2s that had the
   Heading 4 or 5 look no longer render at 20px beside 24px H3s. Card titles keep the card title
   size.
+- One source for heading sizes (Mike, Dec. 12): the park header H1, the page feedback question,
+  Image Text titles and the hero titles (gradient hero, hero search, services hero, Meck Hero)
+  take the font, size, weight and line height of their heading level from MeckNC Typography in
+  meck-headings.css. The components no longer set heading sizes; colors stay with them. Hero
+  H1s are now the Typography H1 (48px desktop) instead of their own 44 to 64px.
 - #990: a reading width of about 75 characters for text inside full-width components: Meck Text
   at 100% width, quick links intro, page alerts, the page summary, table builder captions and
   descriptions (the hero search intro keeps its 832px limit). Boxes and tables stay full width.
