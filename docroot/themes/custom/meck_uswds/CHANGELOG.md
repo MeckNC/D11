@@ -12,6 +12,9 @@ UI/UX/QA scan fixes (Dec. 12, 2026 MEO Stage scan).
   size (32, 24 and 20px desktop) whatever heading look it carries, so section H2s that had the
   Heading 4 or 5 look no longer render at 20px beside 24px H3s. Card titles keep the card title
   size.
+- #990: a reading width of about 75 characters for text inside full-width components: Meck Text
+  at 100% width, quick links intro, page alerts, the page summary, table builder captions and
+  descriptions (the hero search intro keeps its 832px limit). Boxes and tables stay full width.
 
 ## 1.0.156 – Dec. 12, 2026
 
