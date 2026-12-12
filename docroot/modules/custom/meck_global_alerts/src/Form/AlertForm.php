@@ -75,7 +75,9 @@ class AlertForm extends ContentEntityForm {
     assert($alert instanceof GlobalAlert);
     $showing = $alert->isShowing(\Drupal::time()->getCurrentTime());
     $this->messenger()->addStatus($showing
-      ? $this->t('Saved. %name is showing on every county site within about a minute.', ['%name' => $alert->label()])
+      ? (\Drupal::service('meck_global_alerts.data')->isSource()
+        ? $this->t('Saved. %name is showing on every county site within about a minute.', ['%name' => $alert->label()])
+        : $this->t('Saved. %name is showing on this site only.', ['%name' => $alert->label()]))
       : $this->t('Saved. %name is not showing (switched off or outside its times).', ['%name' => $alert->label()]));
     $form_state->setRedirectUrl($alert->toUrl('collection'));
     return $result;

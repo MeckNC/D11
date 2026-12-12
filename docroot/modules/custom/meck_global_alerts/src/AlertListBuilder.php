@@ -104,8 +104,11 @@ class AlertListBuilder extends EntityListBuilder {
    * {@inheritdoc}
    */
   public function render(): array {
+    $www = \Drupal::service('meck_global_alerts.data')->isSource();
     $build['intro'] = [
-      '#markup' => '<p>' . $this->t('Alerts across the top of every page on every county site. Switching one on or off shows or hides it everywhere within about a minute. Up to three show at once, red first. Keep ready-made alerts here switched off and switch them on when needed.') . '</p>',
+      '#markup' => '<p>' . ($www
+        ? $this->t('Alerts across the top of every page on every county site. Switching one on or off shows or hides it everywhere within about a minute. Up to three show at once, red first. Keep ready-made alerts here switched off and switch them on when needed.')
+        : $this->t('<strong>Site alerts</strong> show across the top of every page on <strong>this site only</strong>, beside any global alerts from the County site (www). Up to three show at once, red first, then the global ones before this site’s. Alerts for every county site are posted on www.')) . '</p>',
     ];
     return $build + parent::render();
   }

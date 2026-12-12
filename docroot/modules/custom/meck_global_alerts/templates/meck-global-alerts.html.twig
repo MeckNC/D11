@@ -3,10 +3,11 @@
  * @file
  * Global alerts (Figma "Global Alert"): full width across the top of the
  * page. Always present; empty and hidden when no alert is showing. The
- * browser checks www as the page loads and redraws this list.
+ * browser checks www as the page loads and redraws this list, keeping this
+ * site's own alerts (data-mga-site, 1.1.0).
  */
 #}
-<div class="mga" data-mga data-mga-feed="{{ feed }}" role="region" aria-label="{{ 'Alerts'|t }}"{{ alerts ? '' : ' hidden' }}>
+<div class="mga" data-mga data-mga-feed="{{ feed }}"{% if site_alerts %} data-mga-site="{{ site_alerts }}"{% endif %} role="region" aria-label="{{ 'Alerts'|t }}"{{ alerts ? '' : ' hidden' }}>
   {% for alert in alerts %}
     <section class="mga__alert mga__alert--{{ alert.tone }}" data-mga-id="{{ alert.id }}" data-mga-version="{{ alert.version }}"{{ alert.heading ? ' aria-labelledby="mga-' ~ alert.id ~ '"' : ' aria-label="' ~ 'Alert'|t ~ '"' }}>
       <div class="mga__icon" aria-hidden="true">{{ alert.icon_markup }}</div>

@@ -2,7 +2,8 @@
  * @file
  * Global alerts: as the page loads, ask www which alerts are showing now
  * and redraw the strip, so an alert switched on or off on www shows or
- * hides on every site within about a minute. A visitor's "close" is
+ * hides on every site within about a minute. This site's own alerts
+ * (1.1.0) stay beside them. A visitor's "close" is
  * remembered on their device until the alert changes. Red alerts cannot be
  * closed.
  */
@@ -116,6 +117,30 @@
     root.hidden = !root.querySelector('[data-mga-id]:not([hidden])');
   };
 
+  /**
+   * This site's own alerts (1.1.0), printed in the page by its server.
+   */
+  const siteAlerts = (root) => {
+    try {
+      const list = JSON.parse(root.dataset.mgaSite || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (e) {
+      return [];
+    }
+  };
+
+  /**
+   * www's alerts and this site's: red, yellow, blue, green; within a color
+   * www's first; at most three (as AlertData::merge()).
+   */
+  const TONES = { red: 0, yellow: 1, blue: 2, green: 3 };
+  const merge = (global, site) => global
+    .map((alert, i) => [alert, 0, i])
+    .concat(site.map((alert, i) => [alert, 1, i]))
+    .sort((a, b) => ((TONES[a[0].tone] ?? 2) - (TONES[b[0].tone] ?? 2)) || (a[1] - b[1]) || (a[2] - b[2]))
+    .slice(0, 3)
+    .map((item) => item[0]);
+
   Drupal.behaviors.meckGlobalAlerts = {
     attach(context) {
       once('meck-global-alerts', '[data-mga]', context).forEach((root) => {
@@ -139,7 +164,7 @@
             if (!data || !Array.isArray(data.alerts)) {
               return;
             }
-            root.replaceChildren(...data.alerts.slice(0, 3).map(build));
+            root.replaceChildren(...merge(data.alerts, siteAlerts(root)).map(build));
             tidy(root);
           })
           .catch(() => {

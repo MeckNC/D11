@@ -11,7 +11,10 @@ use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Session\AccountInterface;
 
 /**
- * Only the global alert team, and only on www, can write alerts.
+ * Who can write alerts: "Post global alerts" (administrators).
+ *
+ * On www they are global alerts; on any other site (1.1.0), site alerts that
+ * show only there.
  */
 class AlertAccessControlHandler extends EntityAccessControlHandler {
 
@@ -33,13 +36,10 @@ class AlertAccessControlHandler extends EntityAccessControlHandler {
   }
 
   /**
-   * The permission, on www only.
+   * The permission, on every site (1.1.0: before, www only).
    */
   public static function writeAccess(AccountInterface $account): AccessResultInterface {
-    $www = \Drupal::service('meck_fontawesome.allowed')->isSource();
-    return AccessResult::allowedIf($www && $account->hasPermission('post global alerts'))
-      ->cachePerPermissions()
-      ->addCacheTags(['config:meck_fontawesome.settings']);
+    return AccessResult::allowedIfHasPermission($account, 'post global alerts');
   }
 
 }
