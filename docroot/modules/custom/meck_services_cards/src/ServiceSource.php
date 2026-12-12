@@ -109,8 +109,11 @@ class ServiceSource {
    *   Department names to keep (any case); empty keeps every service.
    * @param bool $full_summary
    *   Whole summaries (as the old Services listing showed) instead of short.
+   * @param string[] $locations
+   *   1.6.0: Where offered keys to keep (a facility page address or
+   *   "online"); empty keeps every service.
    */
-  public function cards(array $args, int $limit = 0, bool $images = FALSE, bool $preview = FALSE, array $departments = [], bool $full_summary = FALSE): array {
+  public function cards(array $args, int $limit = 0, bool $images = FALSE, bool $preview = FALSE, array $departments = [], bool $full_summary = FALSE, array $locations = []): array {
     $wanted = array_map(static fn(string $n): string => mb_strtolower(trim($n)), $departments);
     $out = [];
     $seen = [];
@@ -120,6 +123,9 @@ class ServiceSource {
         continue;
       }
       if ($wanted && !in_array(mb_strtolower($card['department']['name']), $wanted, TRUE)) {
+        continue;
+      }
+      if ($locations && !array_intersect($card['location_keys'], $locations)) {
         continue;
       }
       // The same service published on two sites shows once.
@@ -455,6 +461,7 @@ class ServiceSource {
       'image' => $images ? $image : NULL,
       'facilities' => static::locationFacilities($raw),
       'online' => in_array(self::ONLINE, static::keys((array) ($raw['location_keys'] ?? [])), TRUE),
+      'location_keys' => static::locationKeys((array) ($raw['location_keys'] ?? [])),
       'audience_keys' => static::keys((array) ($raw['audience_keys'] ?? [])),
       'category_keys' => static::keys((array) ($raw['category_keys'] ?? [])),
       'service_types' => array_values(array_unique(array_filter(array_map(static fn($n): string => static::plain((string) $n), (array) ($raw['service_type_names'] ?? []))))),
@@ -505,6 +512,32 @@ class ServiceSource {
    * @return array<int, array{title: string, url: string}>
    *   The links, in field order.
    */
+  /**
+   * Where offered keys (1.6.0): "online", or a facility page address in
+   * https, lower case, without query or trailing slash (as Meck Service
+   * Locations stores them).
+   *
+   * @return string[]
+   *   Unique keys.
+   */
+  public static function locationKeys(array $values): array {
+    $out = [];
+    foreach ($values as $value) {
+      $key = strtolower(trim((string) static::scalar($value)));
+      if ($key === self::ONLINE) {
+        $out[$key] = $key;
+        continue;
+      }
+      if (!preg_match('#^https?://#', $key)) {
+        continue;
+      }
+      $key = (string) preg_replace('~^http://~', 'https://', $key);
+      $key = substr(rtrim((string) strtok($key, '?#'), '/'), 0, 255);
+      $out[$key] = $key;
+    }
+    return array_values($out);
+  }
+
   /**
    * Facility links: from Meck Service Locations when indexed, else Facility.
    */

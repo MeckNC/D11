@@ -213,4 +213,17 @@ final class ServicesCardsTest extends UnitTestCase {
     $this->assertSame([], ServiceSource::group([]));
   }
 
+
+  /**
+   * Where offered keys (1.6.0): Online and facility page addresses.
+   */
+  public function testLocationKeys(): void {
+    $this->assertSame(
+      ['online', 'https://afm.example.gov/facility/northwest-public-health-department'],
+      ServiceSource::locationKeys(['Online', 'http://AFM.example.gov/facility/Northwest-Public-Health-Department/?x=1', 'not a key', ''])
+    );
+    $this->assertSame(['online'], MeckServicesCardsBlock::normalize(['locations' => ['online', 'online']])['locations']);
+    $this->assertSame([], MeckServicesCardsBlock::normalize([])['locations']);
+  }
+
 }

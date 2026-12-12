@@ -52,7 +52,12 @@ block.settings.meck_services_cards:
         type: string
     facilities:
       type: sequence
-      label: 'Facility node UUIDs'
+      label: 'Facility node UUIDs (older Facility field)'
+      sequence:
+        type: string
+    locations:
+      type: sequence
+      label: 'Where offered keys (facility page addresses or online)'
       sequence:
         type: string
     departments:
