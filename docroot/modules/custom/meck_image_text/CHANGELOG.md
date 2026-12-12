@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.2 – Dec. 12, 2026
+
+- Image Text titles take the font, size, weight and line height of their heading level from MeckNC Typography
+  (theme meck_uswds 1.0.157, meck-headings.css); the component no longer sets its own heading
+  size. Colors are unchanged.
+
 ## 1.3.1 – Dec. 10, 2026
 
 UX/UI round 3 (Mike, Dec. 10):

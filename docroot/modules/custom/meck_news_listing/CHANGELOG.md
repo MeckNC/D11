@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.6 – Dec. 12, 2026
+
+- #988: the cards per row follow the number of cards, so no card sits alone on the
+  last row (Meck Component Base `GridColumns`).
+
 ## 1.4.5 – Dec. 10, 2026
 
 - Filters are inclusive: a story with any ticked News Category OR any ticked department is listed (the categories go to meck_search's site filter instead of narrowing).

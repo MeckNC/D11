@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.44 – Dec. 12, 2026
+
+- #989: a section with a background keeps at most 32px outer and 48px inner space on each edge
+  (less if its setting is smaller). A colored section right after another drops its top outer
+  space, and two light grey sections in a row are one inner space apart, so stacked sections no
+  longer leave 200px+ of empty color before a heading.
+
 ## 2.0.43 – Dec. 10, 2026
 
 - An empty second column collapses for real: the section template renders the regions first

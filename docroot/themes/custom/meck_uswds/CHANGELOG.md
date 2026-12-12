@@ -4,6 +4,25 @@
 
 
 
+## 1.0.157 – Dec. 12, 2026
+
+UI/UX/QA scan fixes (Dec. 12, 2026 MEO Stage scan).
+
+- #986 / #1019 (Mike's decision, Dec. 12): a heading look an editor chose (meckco-heading-N) keeps
+  setting its size, so an H2 with the Heading 4 look stays 20px; pages with collisions are fixed
+  in content. The page feedback question is an H2 at the Typography H2 size.
+- One source for heading sizes (Mike, Dec. 12): the park header H1, the page feedback question,
+  Image Text titles and the hero titles (gradient hero, hero search, services hero, Meck Hero)
+  take the font, size, weight and line height of their heading level from MeckNC Typography in
+  meck-headings.css. The components no longer set heading sizes; colors stay with them. Hero
+  H1s are now the Typography H1 (48px desktop) instead of their own 44 to 64px.
+- #990 / #1020 (Mike's decision): the page summary under the title stops at about 75 characters a
+  line. Meck Text, Quick Links, page alerts and tables use their own "Width in the column"
+  setting (new blocks start at 75%; saved blocks keep their width).
+- #993: list items in page content have a 1.5 line height (the base theme's fixed 24px was 1.34
+  in Meck Text), inline line heights pasted from Word (107%) are 1.5 in text bodies, and the
+  title band summary is 1.4 on desktop (was 1.17).
+
 ## 1.0.156 – Dec. 12, 2026
 
 - The highlight's left bar shows on headings only, as on live. Migrated text also has

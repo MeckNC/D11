@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.2 – Dec. 12, 2026
+
+- #988: the cards per row follow the number of cards, so no card sits alone on the
+  last row (Meck Component Base `GridColumns`).
+
 ## 1.7.1 – Dec. 11, 2026
 
 - Card button choices: wider grid columns (15rem) in the Layout Builder dialog, so each solid and outline pair sits side by side (meck_buttons 1.5.3).

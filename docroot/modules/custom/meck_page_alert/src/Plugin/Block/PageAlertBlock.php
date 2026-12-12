@@ -8,6 +8,7 @@ use Drupal\Core\Block\Attribute\Block;
 use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\meck_component_base\BlockWidth;
 use Drupal\meck_component_base\Heading;
 
 /**
@@ -102,6 +103,11 @@ class PageAlertBlock extends BlockBase {
     if ($formats) {
       $form['text']['#allowed_formats'] = $formats;
     }
+    // 1.2.1 (Mike, Dec. 12, 2026, #1020): width in the column, like Meck
+    // Text. A new alert (no message yet) starts at 75%; saved alerts keep
+    // their width (100% when none was saved).
+    $new = trim((string) ($config['text']['value'] ?? '')) === '' && !isset($config['width']);
+    $form += BlockWidth::elements($new ? '75' : ($config['width'] ?? 'full'), $config['place'] ?? NULL, $this->t('alert'));
     return $form;
   }
 
@@ -120,6 +126,8 @@ class PageAlertBlock extends BlockBase {
       'value' => (string) ($text['value'] ?? ''),
       'format' => (string) ($text['format'] ?? 'simple'),
     ];
+    $this->configuration['width'] = BlockWidth::width($form_state->getValue('width'));
+    $this->configuration['place'] = BlockWidth::place($form_state->getValue('place'), $this->configuration['width']);
   }
 
   /**
@@ -132,7 +140,7 @@ class PageAlertBlock extends BlockBase {
       return [];
     }
     $type = isset(self::TYPES[$config['type']]) ? $config['type'] : 'info';
-    return [
+    $build = [
       '#theme' => 'meck_page_alert',
       '#type' => self::TYPES[$type][1],
       '#heading' => (string) $config['heading'],
@@ -145,6 +153,7 @@ class PageAlertBlock extends BlockBase {
       ],
       '#attached' => Heading::attached(),
     ];
+    return BlockWidth::wrap($build, $config['width'] ?? 'full', $config['place'] ?? NULL);
   }
 
   /**

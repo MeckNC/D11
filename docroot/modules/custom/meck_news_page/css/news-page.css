@@ -116,6 +116,10 @@
 .meck-news-story__body {
   text-align: left;
 }
+
+/* 1.6.2 (Mike, Dec. 12, 2026, #987): story subheads take their sizes from
+   MeckNC Typography (H2 32px, H3 24px) through the theme's text heading
+   rules; nothing here sets a heading size. */
 .meck-news-story--has-image .meck-news-story__body {
   margin-top: 0;
 }

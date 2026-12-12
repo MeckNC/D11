@@ -8,6 +8,7 @@ use Drupal\Component\Utility\Html;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Render\Markup;
 use Drupal\meck_colors\Palette;
+use Drupal\meck_component_base\GridColumns;
 use Drupal\meck_component_base\LinkField;
 
 /**
@@ -121,13 +122,30 @@ final class IconCardRenderer {
       'card_class' => IconCardData::displayClass(IconCardData::display($data['card_display'] ?? '', FALSE)),
       'intro' => $data['intro'],
       'all' => $all,
-      'columns' => $data['columns'],
+      // 1.4.1 (#988): no lone card on the last row. Auto (3 per row on
+      // desktop) and a set count both step to a count that leaves none
+      // (31 cards as 4 per row).
+      'columns' => static::columns((string) $data['columns'], count($cards)),
       'cards' => $cards,
       'also_label' => $data['also_label'] !== '' ? $data['also_label'] : 'Also popular:',
       'also' => $also,
       'fa' => $fa,
       'style' => static::style(),
     ];
+  }
+
+  /**
+   * The cards-per-row class value, balanced for the number of cards.
+   */
+  public static function columns(string $columns, int $count): string {
+    if ($columns === 'auto') {
+      $balanced = GridColumns::balanced(3, $count);
+      return $balanced === 3 ? 'auto' : (string) $balanced;
+    }
+    if (!ctype_digit($columns)) {
+      return $columns;
+    }
+    return (string) GridColumns::balanced((int) $columns, $count, 6);
   }
 
   /**

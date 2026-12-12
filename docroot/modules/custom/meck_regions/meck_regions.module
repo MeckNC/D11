@@ -214,3 +214,20 @@ function meck_regions_form_node_form_alter(array &$form, \Drupal\Core\Form\FormS
     }
   }
 }
+
+/**
+ * Implements hook_metatags_alter().
+ *
+ * 1.0.20 (#991): pages with no summary, or a summary copied from another
+ * page, get a description from their title (see MetaDescription).
+ */
+function meck_regions_metatags_alter(array &$metatags, array &$context): void {
+  $entity = $context['entity'] ?? NULL;
+  if (!$entity instanceof \Drupal\node\NodeInterface) {
+    return;
+  }
+  $description = \Drupal\meck_regions\MetaDescription::fallback($entity, (string) ($metatags['description'] ?? ''));
+  if ($description !== NULL) {
+    $metatags['description'] = $description;
+  }
+}

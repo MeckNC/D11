@@ -94,7 +94,7 @@ class QuickLinksKernelTest extends KernelTestBase {
       'browse_label' => 'Browse all departments',
       'browse_link' => 'https://www.mecknc.gov/Departments',
     ]);
-    $this->assertMatchesRegularExpression('#<section class="meck-quick-links meck-quick-links--cols-auto" id="([^"]+)" aria-labelledby="\1-h"#', $html);
+    $this->assertMatchesRegularExpression('#<section class="meck-quick-links meck-quick-links--cols-auto meck-quick-links--row-3" id="([^"]+)" aria-labelledby="\1-h"#', $html);
     $this->assertMatchesRegularExpression('#<h3 id="[^"]+-h" class="meck-quick-links__heading">Find a Department</h3>#', $html);
     $this->assertStringContainsString('<p class="meck-quick-links__intro">Go straight to the County department or office you need.</p>', $html);
     $this->assertSame(12, substr_count($html, 'class="meck-quick-links__tile"'));
@@ -131,10 +131,18 @@ class QuickLinksKernelTest extends KernelTestBase {
    */
   public function testColumnsAndTrim(): void {
     foreach (['1', '2', '3', '4', 'auto'] as $c) {
-      $html = $this->renderBlock(['tiles' => $this->tiles(3), 'columns' => $c, 'browse_enabled' => FALSE]);
-      $this->assertStringContainsString('meck-quick-links--cols-' . $c . '"', $html);
+      $html = $this->renderBlock(['tiles' => $this->tiles(6), 'columns' => $c, 'browse_enabled' => FALSE]);
+      $this->assertStringContainsString('meck-quick-links--cols-' . $c . ' ', $html);
       $this->assertStringContainsString('data-columns="' . $c . '"', $html);
     }
+    // 1.3.1 (#988): no lone tile on the last row: 7 tiles in 3 columns (or
+    // automatic) become 4 + 3, and 4 tiles in 3 columns 2 + 2.
+    foreach (['3', 'auto'] as $c) {
+      $html = $this->renderBlock(['tiles' => $this->tiles(7), 'columns' => $c, 'browse_enabled' => FALSE]);
+      $this->assertStringContainsString('meck-quick-links--cols-4 meck-quick-links--row-4', $html);
+    }
+    $html = $this->renderBlock(['tiles' => $this->tiles(4), 'columns' => '3', 'browse_enabled' => FALSE]);
+    $this->assertStringContainsString('meck-quick-links--cols-2 meck-quick-links--row-2', $html);
     $html = $this->renderBlock(['tiles' => $this->tiles(2), 'trim_color' => 'park_and_rec/light_orange_darker']);
     $this->assertStringContainsString('style="--mql-trim: var(--meck-park-and-rec-light-orange-darker, #bf472d)"', $html);
     foreach (['county_2020/white', '#ff00ff', 'x/y'] as $bad) {

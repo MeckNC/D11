@@ -10,8 +10,9 @@
   <h2 id="meck-event-related-title" class="meck-event-h2">{{ 'Related Events'|t }}</h2>
   <ul class="meck-event-related__list">
     {% for c in cards %}
-      <li class="meck-event-card meck-event-card--{{ c.type ?: 'none' }}">
-        <p class="meck-event-card__type">{{ c.type_label }}</p>
+      {# 1.2.4 (#994): no type band when the event has no type. #}
+      <li class="meck-event-card meck-event-card--{{ c.type ?: 'none' }}{{ c.type_label ? '' : ' meck-event-card--no-type' }}">
+        {% if c.type_label %}<p class="meck-event-card__type">{{ c.type_label }}</p>{% endif %}
         <div class="meck-event-card__body">
           <h3 class="meck-event-card__title"><a href="{{ c.url }}">{{ c.title }}</a></h3>
           {% if c.day %}<p class="meck-event-card__line">{{ icons.calendar }}<span>{% if c.day_iso %}<time datetime="{{ c.day_iso }}">{{ c.day }}</time>{% else %}{{ c.day }}{% endif %}</span></p>{% endif %}

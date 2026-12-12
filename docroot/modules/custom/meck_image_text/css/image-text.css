@@ -61,9 +61,8 @@
 .mit__title {
   margin: 0 0 1rem;
   color: var(--mit-title);
-  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
-  font-weight: 700;
-  line-height: 1.25;
+  /* (Mike, Dec. 12, 2026): size, font, weight and line height come from
+     MeckNC Typography for its heading level (theme meck-headings.css). */
 }
 
 /* The tag pill above the heading (Figma "Finance"). */

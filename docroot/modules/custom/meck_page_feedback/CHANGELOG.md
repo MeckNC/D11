@@ -1,6 +1,12 @@
 # Changelog
 
 
+## 1.4.1 – Dec. 12, 2026
+
+- #986: the question and thank-you headings are H2s at the MeckNC Typography H2 size (they were
+  20px, below the page's 24px H3s). The size comes from the theme's meck-headings.css; the
+  component sets none.
+
 ## 1.4.0 – Dec. 10, 2026
 
 - Display only (Mike, Dec. 10, style guide 1.4): a new block setting, "Display only (a sample)".

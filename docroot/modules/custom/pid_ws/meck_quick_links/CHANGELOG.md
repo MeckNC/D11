@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.3.2 – Dec. 12, 2026
+
+- #1020 (Mike's decision): "Width in the column" and "Place the block" (Look), like Meck Text
+  (Meck Component Base `BlockWidth`). A new block starts at 75%; saved blocks keep their width
+  (100% when none was saved).
+
+## 1.3.1 – Dec. 12, 2026
+
+- #988: the tiles per row follow the number of tiles, so no tile sits alone on the last row
+  (7 tiles as 4 + 3, 4 as 2 + 2; Meck Component Base `GridColumns`). The kernel test also checks
+  the 1.3.0 row class.
+- #993: two-line tile labels have a 1.4 line height (was 1.33).
+
 ## 1.3.0 – Dec. 11, 2026
 
 - Tile width (Mike, Dec. 11): a tile is as wide as its text instead of filling the column, and

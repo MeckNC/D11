@@ -102,7 +102,8 @@ final class MeckTextBlock extends BlockBase {
       '#title' => $this->t('Width in the column'),
       // phpcs:ignore Drupal.Semantics.FunctionT.NotLiteralString
       '#options' => array_map(fn(string $label) => $this->t($label), TextData::WIDTHS),
-      '#default_value' => $d['width'],
+      // 1.2.3 (#1020): a new block (no text yet) starts at 75%.
+      '#default_value' => trim((string) $d['text']['value']) === '' ? TextData::NEW_BLOCK_WIDTH : $d['width'],
       '#description' => $this->t('How much of the section column the text block fills. Reading width keeps lines at a readable length (about 75 characters); use 100% for embeds, maps and wide tables. On phones it always fills the column.'),
     ];
     $form['layout']['align'] = [

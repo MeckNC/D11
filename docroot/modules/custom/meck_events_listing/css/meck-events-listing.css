@@ -224,7 +224,7 @@
   color: var(--card-accent);
   font-size: 1rem; /* 1.5.1 (A-8): 16px floor (was 14px). */
   font-weight: 400;
-  line-height: 1.35;
+  line-height: 1.5; /* 1.6.3 (#993): 1.4 or more (was 1.35). */
   overflow-wrap: anywhere;
 }
 
