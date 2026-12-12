@@ -33,9 +33,9 @@ final class TextData {
    * before 1.2.0 with no width. In a narrower column it fills the column.
    */
   public const WIDTHS = [
-    'reading' => 'Reading width (75ch, default)',
+    'reading' => 'Reading width (75ch)',
     '100' => '100% (fill the column)',
-    '75' => '75%',
+    '75' => '75% (default)',
     '67' => '67%',
     '50' => '50%',
   ];
@@ -64,6 +64,15 @@ final class TextData {
       'align' => 'left',
     ];
   }
+
+  /**
+   * The width of a newly added block (1.2.3, Mike, Dec. 12, 2026, #1020).
+   *
+   * The width select of a new block (no text yet) starts at 75% of the
+   * column. Blocks already saved keep the width they have, and a block saved
+   * with no width stays at Reading width (DEFAULT_WIDTH).
+   */
+  public const NEW_BLOCK_WIDTH = '75';
 
   /**
    * The width a block has when none (or an unknown one) is saved (1.2.1).

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.3 – Dec. 12, 2026
+
+- #1020 (Mike's decision): a newly added Meck Text block (no text yet) starts with 75% chosen
+  in its width select. Blocks
+  already saved keep their width; one saved with no width stays at Reading width.
+
 ## 1.2.2 – Dec. 10, 2026
 
 - Headings in a Text block on a white or light grey section (meck_layouts

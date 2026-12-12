@@ -2652,13 +2652,12 @@ a.meck-pager__link:focus-visible {
 
 
 /* 1.0.157 (Mike, Dec. 12, 2026, #990): a reading width inside full-width
-   components. Text in a Meck Text block at 100% width, a quick links or
-   hero search intro, a page alert, the page summary under the title and a
+   components. Text in a quick links or hero search intro, a page alert, the page summary under the title and a
    table builder caption or description stop at about 75 characters a line
    (they ran 1,300px+ wide). The boxes, colors and tables stay full width;
-   only the lines of text are shorter. Text stays left aligned. */
+   only the lines of text are shorter. Text stays left aligned. Meck Text
+   blocks keep the width chosen on the block (Mike's decision, #1020). */
 body .meck-main :is(
-  .meck-text:not(.meck-text--w-reading) :is(p, li, dd, blockquote, figcaption),
   .meck-quick-links__intro,
   .usa-alert__text,
   .rtb__description,

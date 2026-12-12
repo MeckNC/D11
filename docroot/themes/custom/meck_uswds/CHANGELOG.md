@@ -16,9 +16,10 @@ UI/UX/QA scan fixes (Dec. 12, 2026 MEO Stage scan).
   take the font, size, weight and line height of their heading level from MeckNC Typography in
   meck-headings.css. The components no longer set heading sizes; colors stay with them. Hero
   H1s are now the Typography H1 (48px desktop) instead of their own 44 to 64px.
-- #990: a reading width of about 75 characters for text inside full-width components: Meck Text
-  at 100% width, quick links intro, page alerts, the page summary, table builder captions and
+- #990: a reading width of about 75 characters for text inside full-width components: quick
+  links intro, page alerts, the page summary, table builder captions and
   descriptions (the hero search intro keeps its 832px limit). Boxes and tables stay full width.
+  Meck Text blocks keep the width chosen on the block (#1020).
 - #993: list items in page content have a 1.5 line height (the base theme's fixed 24px was 1.34
   in Meck Text), inline line heights pasted from Word (107%) are 1.5 in text bodies, and the
   title band summary is 1.4 on desktop (was 1.17).
