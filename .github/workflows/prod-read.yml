@@ -1,0 +1,69 @@
+# Read-only reports from MEO Prod (Dec. 12, 2026, Mike's sign-off).
+#
+# Runs one script from scripts/prod-read/ on one Prod site through
+# drush php:eval (Prod runs older code, so the script is sent with the
+# command). The scripts only read; this workflow cannot run anything else
+# on Prod.
+name: Prod read-only report
+
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: 'Prod site name, as in <name>-mecklenburgmeoprod.prod.acquia-sites.com, for example health'
+        required: true
+        default: 'health'
+      report:
+        description: 'Report'
+        type: choice
+        options: ['service-facilities']
+        default: 'service-facilities'
+
+concurrency:
+  group: meo-prod-read
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MEO_TARGET: prod
+      MEO_SSH: mecklenburgmeo.prod@mecklenburgmeoprod.ssh.prod.acquia-sites.com
+      SITE: ${{ inputs.site }}
+      REPORT: ${{ inputs.report }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the inputs
+        run: |
+          set -euo pipefail
+          [[ "$SITE" =~ ^[a-z0-9]+$ ]] || { echo "::error::Site must be a site name such as health."; exit 1; }
+          [ -f "scripts/prod-read/$REPORT.php" ] || { echo "::error::No such report."; exit 1; }
+
+      - name: SSH key and pinned host keys
+        env:
+          SSH_KEY: ${{ secrets.MEO_SSH_PRIVATE_KEY }}
+          KNOWN_HOSTS: ${{ vars.MEO_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host *\n  StrictHostKeyChecking yes\n  IdentitiesOnly yes\n  IdentityFile ~/.ssh/id_rsa\n' > ~/.ssh/config
+
+      - name: ${{ inputs.report }} on ${{ inputs.site }} (Prod, read-only)
+        run: |
+          set -euo pipefail
+          URI="https://$SITE-mecklenburgmeoprod.prod.acquia-sites.com"
+          CODE=$(sed '1{/^<?php/d}' "scripts/prod-read/$REPORT.php" | base64 -w0)
+          ssh -n -o BatchMode=yes -o ServerAliveInterval=30 "$MEO_SSH" "cd /var/www/html && drush --uri=$URI php:eval \"eval(base64_decode('$CODE'));\"" | tee "$RUNNER_TEMP/out.txt"
+          { echo "## $REPORT on $SITE (Prod, read-only)"; echo '```'; grep '^PR ' "$RUNNER_TEMP/out.txt" | head -400; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove the key
+        if: always()
+        run: rm -f ~/.ssh/id_rsa
