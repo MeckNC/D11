@@ -103,7 +103,7 @@ class SettingsForm extends ConfigFormBase {
     $form['template'] = [
       '#type' => 'details',
       '#title' => $this->t('Event template'),
-      '#description' => $this->t('Title, date, summary and details are rewritten whenever Legistar changes a meeting. Category, image and address are only set when an Event is first created. A meeting marked cancelled or postponed in Legistar stays published with that in its title; a meeting deleted from Legistar is unpublished.'),
+      '#description' => $this->t('Title, date, summary and details are rewritten whenever Legistar changes a meeting. Category, image and address are only set when an Event is first created. A meeting marked cancelled or postponed in Legistar stays published, with "Will not be held:" or "Postponed:" before its title (the site never says "cancelled"); a meeting deleted from Legistar is unpublished.'),
       '#open' => TRUE,
     ];
     $form['template']['title'] = [

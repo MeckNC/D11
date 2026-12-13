@@ -315,10 +315,13 @@ HTML,
    * Returns the status of a meeting that will not take place as scheduled.
    *
    * Legistar has no field for this: clerks write "Cancelled" or "Postponed"
-   * in the meeting's time, location, comment or agenda status.
+   * in the meeting's time, location, comment or agenda status. The site never
+   * says "cancelled" (the Clerk's wording, Dec. 13, 2026): such a meeting
+   * "will not be held".
    *
    * @return string
-   *   'Cancelled', 'Postponed', or an empty string for a meeting that is on.
+   *   'Will not be held', 'Postponed', or an empty string for a meeting that
+   *   is on.
    */
   public function cancellation(array $event): string {
     $text = implode(' ', array_map(fn($key) => (string) ($event[$key] ?? ''), [
@@ -328,7 +331,7 @@ HTML,
       'EventAgendaStatusName',
     ]));
     if (preg_match('/\bcancel(l)?ed\b/i', $text)) {
-      return 'Cancelled';
+      return 'Will not be held';
     }
     return preg_match('/\bpostponed\b/i', $text) ? 'Postponed' : '';
   }
@@ -393,12 +396,13 @@ HTML,
       return [];
     }
 
-    // A cancelled or postponed meeting stays published, so that people who
+    // A meeting that will not be held, or is postponed, stays published, so that people who
     // planned to attend see that it is off.
     $cancellation = $this->cancellation($event);
     $details = $this->buildDetails($accessible_agenda);
     if ($cancellation) {
-      $details = '<p><strong>This meeting has been ' . strtolower($cancellation) . '.</strong></p>' . "\n" . $details;
+      $notice = $cancellation === 'Postponed' ? 'This meeting has been postponed.' : 'This meeting will not be held.';
+      $details = '<p><strong>' . $notice . '</strong></p>' . "\n" . $details;
     }
 
     return [

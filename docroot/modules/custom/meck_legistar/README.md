@@ -21,7 +21,9 @@ hand: `drush meck-legistar:import` (add `--force` to rewrite every meeting).
   can change them for one meeting.
 - An Event an editor already entered for the same day in the chosen category is taken over
   instead of duplicated.
-- A meeting marked cancelled or postponed in Legistar stays published with that in its title.
+- A meeting marked cancelled or postponed in Legistar stays published, with "Will not be held:"
+  or "Postponed:" before its title and a matching line in its details. The site never says
+  "cancelled" (the Clerk's wording, Dec. 13, 2026). Event cards show the status in their band.
 - A meeting deleted from Legistar, or moved to another body, is archived.
 - Only the accessible (HTML) agenda is linked. Legistar's PDF agenda is left out because it
   does not meet WCAG 2.1 AA.

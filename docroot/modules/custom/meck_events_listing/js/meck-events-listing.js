@@ -214,9 +214,16 @@
   };
 
   Listing.prototype.card = function (ev, level) {
-    var art = el('article', 'event-card' + (ev.image ? ' event-card--has-image' : '') + (ev.attendance ? ' event-card--' + ev.attendance.replace(/_/g, '-') : ''));
+    var art = el('article', 'event-card' + (ev.image ? ' event-card--has-image' : '') + (ev.status ? ' event-card--status event-card--' + ev.status.replace(/_/g, '-') : (ev.attendance ? ' event-card--' + ev.attendance.replace(/_/g, '-') : '')));
+    // 1.6.4: "Will not be held" / "Postponed" takes the band's place.
+    if (ev.status_text) {
+      var sband = el('div', 'event-card__band');
+      sband.appendChild(el('span', 'visually-hidden', Drupal.t('Status:') + ' '));
+      sband.appendChild(document.createTextNode(ev.status_text));
+      art.appendChild(sband);
+    }
     // 1.4.2: no Attendance, no band.
-    if (ev.attendance_text) {
+    else if (ev.attendance_text) {
       var band = el('div', 'event-card__band');
       band.appendChild(el('span', 'visually-hidden', Drupal.t('Attendance:') + ' '));
       band.appendChild(document.createTextNode(ev.attendance_text));

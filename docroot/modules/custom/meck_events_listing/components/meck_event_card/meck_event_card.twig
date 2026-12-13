@@ -10,14 +10,20 @@
  *
  * Variables:
  * - card: title, url, iso, date_text, time_text, facilities, address,
+ *   attendance, attendance_text, status ('not_held', 'postponed' or ''),
+ *   status_text,
  *   map_url (Google Maps search for the address, else the first facility),
  *   image (src, alt, width, height) or NULL.
  * - level: heading level for the title (2-6).
  * - icons: decorative Font Awesome webfont markup (aria-hidden).
  */
 #}
-<article class="event-card{{ card.image ? ' event-card--has-image' }}{{ card.attendance ? ' event-card--' ~ card.attendance|clean_class }}">
-  {% if card.attendance_text %}
+<article class="event-card{{ card.image ? ' event-card--has-image' }}{{ card.status ? ' event-card--status event-card--' ~ card.status|clean_class : (card.attendance ? ' event-card--' ~ card.attendance|clean_class) }}">
+  {# 1.6.4: a meeting that will not be held (or is postponed) says so in the
+     band instead of how to attend. Never "cancelled" (the Clerk's wording). #}
+  {% if card.status_text %}
+    <div class="event-card__band"><span class="visually-hidden">{{ 'Status:'|t }} </span>{{ card.status_text }}</div>
+  {% elseif card.attendance_text %}
     <div class="event-card__band"><span class="visually-hidden">{{ 'Attendance:'|t }} </span>{{ card.attendance_text }}</div>
   {% endif %}
   {% if card.image %}

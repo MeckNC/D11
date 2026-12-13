@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.4 – Dec. 13, 2026
+
+- A meeting that will not be held shows "Will not be held" in the card's band, in place of In
+  person, Online or Hybrid (Black light 1 band, white text 17.4:1). Read from the title: Legistar
+  imports start it with "Will not be held:" (meck_legistar 1.0.1), and titles editors wrote as
+  "Cancelled: …", "CANCELED - …" or "… (Cancelled)" are recognized too. The marker is taken off
+  the card title, so a card never says "cancelled" (the Clerk's wording). "Postponed: …" shows
+  "Postponed". Same in the JS Grid view.
+
 ## 1.6.3 – Dec. 12, 2026
 
 - #992: the event date in the page title ("Lake Norman Marine Commission, Feb. 18, 2027 | …"), so

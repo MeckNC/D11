@@ -44,6 +44,18 @@ class EventSource {
   ];
 
   /**
+   * Meeting status => band label (1.6.4).
+   *
+   * Takes the place of the Attendance label on a card. The site never says
+   * "cancelled" (the Clerk's wording, Dec. 13, 2026), even when an editor or
+   * Legistar wrote it in the title.
+   */
+  public const STATUS = [
+    'not_held' => 'Will not be held',
+    'postponed' => 'Postponed',
+  ];
+
+  /**
    * Attendance values => Schema.org eventAttendanceMode.
    */
   public const ATTENDANCE_SCHEMA = [
@@ -392,7 +404,7 @@ class EventSource {
    *   NULL without a title or link.
    */
   public function card(array $raw): ?array {
-    $title = trim((string) ($raw['title'] ?? ''));
+    [$status, $title] = static::status(trim((string) ($raw['title'] ?? '')));
     $url = trim((string) ($raw['url'] ?? ''));
     if ($title === '' || $url === '') {
       return NULL;
@@ -422,6 +434,8 @@ class EventSource {
       'map_url' => static::mapUrl($place),
       'attendance' => isset(static::ATTENDANCE[$raw['attendance'] ?? '']) ? $raw['attendance'] : '',
       'attendance_text' => isset(static::ATTENDANCE[$raw['attendance'] ?? '']) ? (string) t(static::ATTENDANCE[$raw['attendance']]) : '',
+      'status' => $status,
+      'status_text' => $status === '' ? '' : (string) t(static::STATUS[$status]),
       'location_cache' => $raw['location_cache'] ?? new CacheableMetadata(),
       'image' => is_array($image) && !empty($image['src']) ? [
         'src' => (string) $image['src'],
@@ -431,6 +445,35 @@ class EventSource {
       ] : NULL,
       'cache_tags' => is_array($image) ? array_values($image['tags'] ?? []) : [],
     ];
+  }
+
+  /**
+   * A meeting's status from its title, and the title without the marker.
+   *
+   * Legistar imports (meck_legistar) start the title with "Will not be held:"
+   * or "Postponed:"; editors have written "Cancelled: …", "CANCELED - …" or
+   * "… (Cancelled)". The marker is taken off the card title, so a card never
+   * says "cancelled"; the band says "Will not be held" instead.
+   *
+   * @return array{0: string, 1: string}
+   *   The status key ('not_held', 'postponed' or '') and the card title.
+   */
+  public static function status(string $title): array {
+    $words = '(will\s+not\s+be\s+held|cancel+ed|postponed)';
+    $status = '';
+    $clean = $title;
+    if (preg_match('/^\s*' . $words . '\s*[:\-\x{2013}\x{2014}]\s*(.+)$/iu', $title, $m)) {
+      $status = $m[1];
+      $clean = $m[2];
+    }
+    elseif (preg_match('/^(.+?)\s*(?:[\-\x{2013}\x{2014}:]\s*' . $words . '|\(\s*' . $words . '\s*\))\s*$/iu', $title, $m)) {
+      $status = ($m[2] ?? '') !== '' ? $m[2] : $m[3];
+      $clean = $m[1];
+    }
+    if ($status === '') {
+      return ['', $title];
+    }
+    return [stripos($status, 'postpone') === 0 ? 'postponed' : 'not_held', trim($clean)];
   }
 
   /**
