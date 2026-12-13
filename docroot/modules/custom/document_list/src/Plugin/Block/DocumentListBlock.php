@@ -79,6 +79,14 @@ final class DocumentListBlock extends BlockBase {
       $this->configuration['label_display'] = '0';
     }
     $this->configuration['data'] = $data;
+    // 1.7.0: read a newly picked DAM collection now, so the list shows at
+    // once (later changes come from the scheduled sync and webhooks).
+    if ($data['doc_source'] === 'dam_collection' && $data['dam_collection'] !== '' && \Drupal::hasService('meck_dam_collections.sync')) {
+      \Drupal::service('meck_dam_collections.store')->touch($data['dam_collection']);
+      if (\Drupal::service('meck_dam_collections.store')->snapshot($data['dam_collection']) === NULL) {
+        \Drupal::service('meck_dam_collections.sync')->sync($data['dam_collection']);
+      }
+    }
   }
 
   /**

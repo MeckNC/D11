@@ -26,6 +26,18 @@ document_list.data:
     intro:
       type: text
       label: 'Intro (optional)'
+    doc_source:
+      type: string
+      label: 'Documents: manual or dam_collection (1.7.0)'
+    dam_collection:
+      type: string
+      label: 'Acquia DAM collection ID (1.7.0)'
+    dam_category:
+      type: string
+      label: 'DAM field for the category (1.7.0)'
+    dam_page_size:
+      type: string
+      label: 'Documents shown before Show more (1.7.0)'
     show_filter:
       type: boolean
       label: 'Show the "Filter documents" box'

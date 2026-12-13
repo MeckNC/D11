@@ -1,0 +1,3 @@
+view meck dam collections status:
+  title: 'View the DAM collection sync status'
+  restrict access: false

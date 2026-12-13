@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\document_list;
 
+use Drupal\meck_dam_collections\CollectionListing;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Render\Markup;
@@ -38,6 +39,14 @@ final class DocumentListRenderer {
     $cacheability = new CacheableMetadata();
     $docs = [];
     $cats = [];
+    // 1.7.0: an Acquia DAM collection fills the list from the site's copy
+    // of the collection (meck_dam_collections); the block's own documents
+    // are not shown.
+    $collection = ($section['doc_source'] ?? 'manual') === 'dam_collection';
+    if ($collection) {
+      $docs = static::collectionDocs($section, $seed, $cats, $cacheability);
+      $section['docs'] = [];
+    }
     foreach (array_values($section['docs'] ?? []) as $i => $d) {
       if (DocumentListData::isEmptyItem('docs', $d)) {
         continue;
@@ -170,6 +179,7 @@ final class DocumentListRenderer {
         'style' => in_array($section['style'] ?? 'list', ['grid', 'compact'], TRUE) ? $section['style'] : 'list',
         'groups' => $groups,
         'total' => $count,
+        'page_size' => $collection ? (int) ($section['dam_page_size'] ?? 25) : 0,
         'cat_count' => count($cats),
         'show_filter' => !empty($section['show_filter']) && $count > 1,
         'filter_label' => $section['filter_label'] ?: (string) new TranslatableMarkup('Filter documents'),
@@ -194,6 +204,60 @@ final class DocumentListRenderer {
     $cacheability->addCacheTags(['config:system.theme']);
     $cacheability->applyTo($build);
     return $build;
+  }
+
+  /**
+   * Documents of an Acquia DAM collection (1.7.0).
+   *
+   * From the site's last complete copy of the collection: released, not
+   * expired files only, titled with their file name, the category from the
+   * DAM field the block names, the description from the DAM Description,
+   * the Updated date from the DAM file upload date, the link to the current
+   * version of the original file. Nothing is copied into the block, so the
+   * list follows every change in the DAM.
+   *
+   * @param array<string, string> $cats
+   *   Categories found, keyed by lower-case key (filled here).
+   */
+  public static function collectionDocs(array $section, string $seed, array &$cats, CacheableMetadata $cacheability): array {
+    if (!class_exists(CollectionListing::class)) {
+      return [];
+    }
+    $listing = CollectionListing::load((string) ($section['dam_collection'] ?? ''), $cacheability);
+    $field = (string) ($section['dam_category'] ?? 'documentType');
+    $docs = [];
+    $i = 0;
+    foreach ($listing['items'] as $item) {
+      $type = DocumentListMedia::type($item['filename']);
+      if ($type['type'] === '' && $item['format'] !== '') {
+        $type = DocumentListMedia::typeFromFormat($item['format']) ?? $type;
+      }
+      $size = $item['bytes'] > 0 ? DocumentListMedia::formatSize($item['bytes']) : '';
+      $cat = $field !== 'none' ? trim((string) (($item['meta'][$field] ?? [])[0] ?? '')) : '';
+      $cat_key = $cat === '' ? '' : mb_strtolower($cat);
+      if ($cat !== '') {
+        $cats[$cat_key] ??= $cat;
+      }
+      $date = DocumentListMedia::ymd($item['uploaded']);
+      $docs[] = [
+        'i' => $i++,
+        'id' => substr(hash('sha256', $seed . '|dam|' . $item['asset_id']), 0, 8),
+        'title' => $item['title'],
+        'url' => $item['url'],
+        'type' => $type['type'],
+        'family' => $type['family'],
+        'size' => $size,
+        'link_extra' => implode(', ', array_filter([$type['type'], $size])),
+        'category' => $cat !== '' ? $cats[$cat_key] : '',
+        'cat_key' => $cat_key,
+        'description' => CollectionListing::meta($item, 'description'),
+        'html_url' => '',
+        'date' => $date,
+        'date_text' => $date !== '' ? DocumentListData::displayDate($date) : '',
+        'icon' => $type['icon'] ?? DocumentListMedia::FALLBACK_ICON,
+      ];
+    }
+    return $docs;
   }
 
   /**

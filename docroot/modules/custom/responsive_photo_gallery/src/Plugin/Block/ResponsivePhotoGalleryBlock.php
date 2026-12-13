@@ -27,6 +27,8 @@ use Drupal\meck_component_base\HeadingSettingsTrait;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Drupal\meck_component_base\Heading;
 use Drupal\meck_component_base\HowtoVideo;
+use Drupal\meck_dam_collections\CollectionListing;
+use Drupal\meck_dam_collections\CollectionValue;
 
 /**
  * A photo gallery of media items chosen in the block form.
@@ -254,6 +256,26 @@ class ResponsivePhotoGalleryBlock extends BlockBase implements ContainerFactoryP
       ];
       return $form;
     }
+    // 1.6.0 (Mike, Dec. 12, 2026): photos picked one by one, or an Acquia
+    // DAM collection that the gallery follows (meck_dam_collections).
+    $collections = class_exists(CollectionValue::class) && \Drupal::moduleHandler()->moduleExists('meck_dam_collections');
+    if ($collections) {
+      $form['image_source'] = [
+        '#type' => 'radios',
+        '#title' => $this->t('Photos'),
+        '#options' => [
+          'media' => $this->t('Pick photos one by one (below)'),
+          'dam_collection' => $this->t('An Acquia DAM collection: the gallery follows the collection'),
+        ],
+        '#default_value' => ($this->configuration['image_source'] ?? 'media') === 'dam_collection' ? 'dam_collection' : 'media',
+        '#description' => $this->t('With a collection, add, remove or replace photos in Widen and the gallery follows within a few minutes. Alt text comes from the DAM Alt Text field (else Description) and the credit from Credit or Photographer, so fill those in Widen.'),
+      ];
+      $form['dam_collection'] = CollectionValue::element([
+        '#title' => $this->t('Acquia DAM collection'),
+        '#description' => $this->t('Start typing the collection name and pick it from the list. The gallery remembers the collection itself, so renaming it in Widen does not break it. Only images that are released and not expired are shown.'),
+        '#states' => ['visible' => [':input[name$="[image_source]"]' => ['value' => 'dam_collection']]],
+      ], (string) ($this->configuration['dam_collection'] ?? ''));
+    }
     $media = $this->loadMedia();
     $saved_media = $media;
     if ($form_state->isRebuilding()) {
@@ -340,6 +362,12 @@ class ResponsivePhotoGalleryBlock extends BlockBase implements ContainerFactoryP
       }
       $credit_settings = ['credit_field' => (string) ($this->configuration['gallery']['credit_field'] ?? '')];
       $form['media_overrides'] = $this->overrideTable($media, $overrides, $credit_settings);
+    }
+    if ($collections && isset($form['media'])) {
+      $form['media']['#states']['visible'][':input[name$="[image_source]"]'] = ['value' => 'media'];
+      if (isset($form['media_overrides'])) {
+        $form['media_overrides']['#states']['visible'][':input[name$="[image_source]"]'] = ['value' => 'media'];
+      }
     }
     $settings = (array) ($this->configuration['gallery'] ?? []) + GalleryBuilder::defaultMediaSettings() + GalleryBuilder::defaultSettings();
     $form['gallery'] = [
@@ -727,6 +755,13 @@ class ResponsivePhotoGalleryBlock extends BlockBase implements ContainerFactoryP
    * {@inheritdoc}
    */
   public function blockValidate($form, FormStateInterface $form_state): void {
+    // 1.6.0: a collection gallery needs a collection, not picked photos.
+    if ($form_state->getValue('image_source') === 'dam_collection') {
+      if (CollectionValue::id($form_state->getValue('dam_collection')) === '') {
+        $form_state->setErrorByName('dam_collection', $this->t('Pick an Acquia DAM collection from the suggestions.'));
+      }
+      return;
+    }
     $ids = $this->submittedMediaIds($form, $form_state);
     // Layout Builder passes blockSubmit() a form without #parents, so keep
     // the ordered ids worked out here.
@@ -837,6 +872,34 @@ class ResponsivePhotoGalleryBlock extends BlockBase implements ContainerFactoryP
       $this->configuration['width'] = $width;
       $this->configuration['place'] = $place;
     }
+    // 1.6.0: an Acquia DAM collection. The photos picked before are kept
+    // (unused), so switching back restores them.
+    $source = $form_state->getValue('image_source') === 'dam_collection' ? 'dam_collection' : 'media';
+    if ($source === 'dam_collection' || ($this->configuration['image_source'] ?? 'media') !== 'media') {
+      $this->configuration['image_source'] = $source;
+      $this->configuration['dam_collection'] = $source === 'dam_collection' ? CollectionValue::id($form_state->getValue('dam_collection')) : '';
+    }
+    if ($source === 'dam_collection') {
+      if (empty($this->configuration['gallery_key'])) {
+        $this->configuration['gallery_key'] = bin2hex(random_bytes(4));
+      }
+      $values = (array) $form_state->getValue('gallery');
+      $media_settings = [];
+      foreach (GalleryBuilder::defaultMediaSettings() as $key => $default) {
+        $media_settings[$key] = (string) ($values[$key] ?? $default);
+      }
+      $this->configuration['gallery'] = $media_settings + GalleryBuilder::cleanSettings($values);
+      $this->configuration = Heading::fromForm((array) $form_state->getValue('heading_settings')) + $this->configuration;
+      $this->configuration = static::labelAsHeading($this->configuration);
+      $id = $this->configuration['dam_collection'];
+      if ($id !== '' && \Drupal::hasService('meck_dam_collections.sync')) {
+        \Drupal::service('meck_dam_collections.store')->touch($id);
+        if (\Drupal::service('meck_dam_collections.store')->snapshot($id) === NULL) {
+          \Drupal::service('meck_dam_collections.sync')->sync($id);
+        }
+      }
+      return;
+    }
     $ids = $form_state->get('responsive_photo_gallery_media_ids');
     if (!is_array($ids)) {
       $ids = $this->submittedMediaIds($form, $form_state);
@@ -912,6 +975,10 @@ class ResponsivePhotoGalleryBlock extends BlockBase implements ContainerFactoryP
    * {@inheritdoc}
    */
   protected function blockAccess(AccountInterface $account) {
+    // 1.6.0: a collection gallery shows whatever the collection holds.
+    if ($this->isCollection()) {
+      return AccessResult::allowed();
+    }
     $media = $this->loadMedia();
     if (!$media) {
       // Re-check when media items are added or removed.
@@ -934,7 +1001,15 @@ class ResponsivePhotoGalleryBlock extends BlockBase implements ContainerFactoryP
     $alts = $this->altOverrides();
     $credits = $this->creditOverrides();
     $items = [];
-    foreach ($this->loadMedia() as $delta => $media) {
+    // 1.6.0: photos from the site's copy of an Acquia DAM collection.
+    if ($this->isCollection()) {
+      foreach (CollectionListing::load((string) $this->configuration['dam_collection'], $cacheability)['items'] as $asset) {
+        if ($item = $this->galleryBuilder->collectionItem($asset, $settings, $cacheability)) {
+          $items[] = $item;
+        }
+      }
+    }
+    foreach ($this->isCollection() ? [] : $this->loadMedia() as $delta => $media) {
       $media = $this->entityRepository->getTranslationFromContext($media);
       $access = $media->access('view', NULL, TRUE);
       $cacheability->addCacheableDependency($access);
@@ -967,6 +1042,15 @@ class ResponsivePhotoGalleryBlock extends BlockBase implements ContainerFactoryP
     $account = \Drupal::currentUser();
     $editor_notes = str_starts_with($route, 'layout_builder.') || $account->hasPermission('configure any layout') || $account->hasPermission('administer blocks');
     return BlockWidth::wrap(static::wrapWithHeading($this->galleryBuilder->build($items, $settings, $label, $id, $cacheability, $editor_notes), $heading), $this->configuration['width'] ?? 'full', $this->configuration['place'] ?? NULL);
+  }
+
+  /**
+   * Whether the gallery lists an Acquia DAM collection (1.6.0).
+   */
+  protected function isCollection(): bool {
+    return ($this->configuration['image_source'] ?? 'media') === 'dam_collection'
+      && (string) ($this->configuration['dam_collection'] ?? '') !== ''
+      && class_exists(CollectionListing::class);
   }
 
   /**

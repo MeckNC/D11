@@ -1,0 +1,26 @@
+meck_dam_collections.status:
+  path: '/admin/config/media/meck-dam-collections'
+  defaults:
+    _controller: '\Drupal\meck_dam_collections\Controller\StatusController::page'
+    _title: 'DAM collections'
+  requirements:
+    _permission: 'view meck dam collections status'
+meck_dam_collections.relay:
+  path: '/meck-dam-collections/relay'
+  defaults:
+    _controller: '\Drupal\meck_dam_collections\Controller\RelayController::receive'
+  methods: [POST]
+  requirements:
+    # The signature (HMAC with the environment's relay key) is checked in
+    # the controller; anything unsigned gets a 403.
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+meck_dam_collections.autocomplete:
+  path: '/meck-dam-collections/autocomplete'
+  defaults:
+    _controller: '\Drupal\meck_dam_collections\Controller\AutocompleteController::handle'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+  options:
+    no_cache: TRUE

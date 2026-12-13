@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\document_list;
 
+use Drupal\meck_dam_collections\CollectionValue;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\meck_component_base\ComponentColors;
 use Drupal\media\MediaInterface;
@@ -175,6 +176,10 @@ final class DocumentListData {
       case 'media':
         return static::mediaUuid($value);
 
+      // 1.7.0: an Acquia DAM collection ID ("Title [id]" from the picker).
+      case 'dam_collection':
+        return class_exists(CollectionValue::class) ? CollectionValue::id($value) : '';
+
       case 'page':
         return static::pageValue($value);
 
@@ -229,6 +234,10 @@ final class DocumentListData {
     $spec = DocumentListSpec::definition();
     $errors = [];
     foreach ($spec['section'] as $field => $def) {
+      // 1.7.0: collection fields are checked only for a collection block.
+      if (isset($def['source']) && ($section['doc_source'] ?? 'manual') !== $def['source']) {
+        continue;
+      }
       $message = static::validateValue($def, $section[$field] ?? NULL, TRUE);
       if ($message) {
         $errors["section.$field"] = $message;
@@ -257,7 +266,8 @@ final class DocumentListData {
           }
         }
       }
-      if ($used < (int) ($info['min_used'] ?? 0)) {
+      // 1.7.0: a collection block lists no documents of its own.
+      if ($used < (int) ($info['min_used'] ?? 0) && ($section['doc_source'] ?? 'manual') !== 'dam_collection') {
         $label = (int) $info['min_used'] === 1 ? $info['label'] : $info['plural'];
         $errors["lists.$list.0." . array_key_first($info['fields'])] = new TranslatableMarkup('Add at least @n @label.', [
           '@n' => (int) $info['min_used'],

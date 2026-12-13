@@ -24,6 +24,7 @@ props:
     cat_count: { type: integer }
     groups: { type: array, description: 'key, label, docs' }
     total: { type: integer }
+    page_size: { type: integer, description: '1.7.0: documents shown before "Show more" (0: all). Set for Acquia DAM collections.' }
     show_filter: { type: boolean }
     filter_label: { type: string }
     filter_hint: { type: string }

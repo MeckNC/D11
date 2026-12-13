@@ -187,3 +187,8 @@
 @media print {
   .docl .docl__list--cards > .docl__card[hidden] { display: flex; }
 }
+
+/* 1.7.0: "Show more documents" under a large Acquia DAM collection. */
+.docl__more-wrap {
+  margin: 1.25rem 0 0;
+}

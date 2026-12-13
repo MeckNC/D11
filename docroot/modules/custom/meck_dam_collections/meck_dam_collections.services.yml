@@ -1,0 +1,27 @@
+services:
+  logger.channel.meck_dam_collections:
+    parent: logger.channel_base
+    arguments: ['meck_dam_collections']
+  meck_dam_collections.directory:
+    class: Drupal\meck_dam_collections\CollectionDirectory
+    arguments: ['@acquia_dam.client.factory', '@cache.default', '@datetime.time']
+  meck_dam_collections.store:
+    class: Drupal\meck_dam_collections\SnapshotStore
+    arguments: ['@keyvalue', '@datetime.time']
+  meck_dam_collections.sync:
+    class: Drupal\meck_dam_collections\CollectionSync
+    arguments: ['@meck_dam_collections.directory', '@meck_dam_collections.store', '@acquia_dam.client.factory', '@lock', '@cache_tags.invalidator', '@datetime.time', '@logger.channel.meck_dam_collections']
+  meck_dam_collections.scheduler:
+    class: Drupal\meck_dam_collections\SyncScheduler
+    arguments: ['@meck_dam_collections.store', '@queue', '@config.factory', '@datetime.time']
+  meck_dam_collections.asset_events:
+    class: Drupal\meck_dam_collections\AssetEventHandler
+    arguments: ['@meck_dam_collections.store', '@meck_dam_collections.sync']
+  meck_dam_collections.relay:
+    class: Drupal\meck_dam_collections\Relay
+    arguments: ['@config.factory', '@http_client', '@datetime.time', '@logger.channel.meck_dam_collections', '@?meck_keys.store']
+  meck_dam_collections.webhook_subscriber:
+    class: Drupal\meck_dam_collections\EventSubscriber\WebhookSubscriber
+    arguments: ['@meck_dam_collections.asset_events', '@meck_dam_collections.relay', '@service_container', '%site.path%']
+    tags:
+      - { name: event_subscriber }

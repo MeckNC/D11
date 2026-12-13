@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.0 – Dec. 12, 2026
+
+- Photos from an Acquia DAM collection (Mike, Dec. 12). "Photos": pick photos one by one (as
+  before; every saved gallery stays this way and renders unchanged) or pick an Acquia DAM
+  collection that the gallery follows (Meck DAM Collections 1.0.0). Released, not expired images
+  only, served from the Widen CDN at the gallery's sizes; alt text from the DAM Alt Text field
+  (else Description), credit from Credit or Photographer; files that are not images are skipped.
+  The photos picked before switching are kept, so switching back restores them.
+
 ## 1.5.1 – Dec. 10, 2026
 
 - Editoria11y: each thumbnail link is named by `aria-label` ("View larger photo N of M: alt text") instead of a visually hidden span.

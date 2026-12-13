@@ -1,0 +1,8 @@
+name: 'Meck DAM Collections'
+type: module
+description: 'Keeps a copy of Acquia DAM (Widen) collections that components list (Document List, Photo Gallery): the full membership, fetched from the DAM on a schedule and by webhook, published only after a complete fetch. Components read the copy, so visitors never wait for the DAM.'
+package: 'Mecklenburg Components'
+core_version_requirement: ^10.3 || ^11
+version: '1.1.0'
+dependencies:
+  - acquia_dam:acquia_dam

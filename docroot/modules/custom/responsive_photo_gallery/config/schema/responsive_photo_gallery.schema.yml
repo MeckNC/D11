@@ -145,6 +145,12 @@ block.settings.responsive_photo_gallery:
     place:
       type: string
       label: 'Place the block (left, center or right)'
+    image_source:
+      type: string
+      label: 'Photos: media or dam_collection (1.6.0)'
+    dam_collection:
+      type: string
+      label: 'Acquia DAM collection ID (1.6.0)'
     media_uuids:
       type: sequence
       label: 'Media items'

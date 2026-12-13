@@ -1,0 +1,41 @@
+<?php
+
+/**
+ * @file
+ * Meck DAM Collections: scheduled sync of the DAM collections blocks use.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_cron().
+ *
+ * Queues the used collections that are due; the queue worker fetches them
+ * in the same cron run (up to 120 seconds). Cron has to run at least as
+ * often as the sync interval: see README.md (Acquia scheduled jobs).
+ */
+function meck_dam_collections_cron(): void {
+  /** @var \Drupal\meck_dam_collections\SnapshotStore $store */
+  $store = \Drupal::service('meck_dam_collections.store');
+  $store->prune();
+  \Drupal::service('meck_dam_collections.scheduler')->queueDue();
+}
+
+/**
+ * Implements hook_meck_keys_info().
+ *
+ * The key that signs DAM webhook events relayed from the receiving site
+ * (County) to the other sites of the environment. Set it once on County
+ * (Meck components > Keys); every site of the environment reads it.
+ */
+function meck_dam_collections_meck_keys_info(): array {
+  return [
+    'meck_dam_collections.relay_key' => [
+      'title' => t('DAM webhook relay key'),
+      'description' => t('A long random value (at least 32 characters) that signs Acquia DAM webhook events County passes on to the other sites. Make one with: openssl rand -hex 32. Changing it takes effect on every site at once.'),
+      'secret' => TRUE,
+      'validate' => [\Drupal\meck_dam_collections\Relay::class, 'validateKey'],
+      'group' => t('Acquia DAM collections'),
+    ],
+  ];
+}
