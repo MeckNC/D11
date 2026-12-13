@@ -56,7 +56,17 @@ class FacilitySource extends ServiceSource {
    * Index fields read for facilities and the services that name them,
    * beyond the service card fields (see ServiceSource::cardFieldIds()).
    */
-  public const CARD_FIELDS = ['title', 'url', 'type', 'site', 'parent_name', 'field_address', 'field_location', 'field_image_url_name', 'node__image_style__node_fid__277x177', 'field_service_facility_absolute_url'];
+  public const CARD_FIELDS = ['title', 'url', 'type', 'site', 'parent_name', 'field_address', 'field_location', 'field_image_url_name', 'node__image_style__node_fid__277x177', 'field_service_facility_absolute_url', 'meck_amenity_name', 'meck_region_name'];
+
+  /**
+   * Facility fields for Amenities and Region (meck_service_categories 1.1.0)
+   * and the index fields that carry their names to every site
+   * (scripts/meck-facility-index-fields.php).
+   */
+  public const FILTER_FIELDS = [
+    'amenities' => ['field_facility_amenities', 'meck_amenity_name'],
+    'region' => ['field_facility_region', 'meck_region_name'],
+  ];
 
   /**
    * Categories that are projects or studies, not places.
@@ -99,6 +109,20 @@ class FacilitySource extends ServiceSource {
    * The block sets this from its "Include partner sites" setting.
    */
   public bool $partners = FALSE;
+
+  /**
+   * 1.3.0: only facilities with any of these amenities (names; [] = all).
+   *
+   * @var string[]
+   */
+  public array $amenities = [];
+
+  /**
+   * 1.3.0: only facilities in any of these regions (names; [] = all).
+   *
+   * @var string[]
+   */
+  public array $regions = [];
 
   /**
    * Cards, A to Z, one per building.
@@ -146,6 +170,11 @@ class FacilitySource extends ServiceSource {
       if ($wanted && !array_intersect($wanted, array_map('mb_strtolower', $card['categories']))) {
         continue;
       }
+      foreach (['amenities' => $this->amenities, 'region' => $this->regions] as $key => $names) {
+        if ($names && !array_intersect(array_map('mb_strtolower', $names), array_map('mb_strtolower', (array) ($card[$key] ?? [])))) {
+          continue 2;
+        }
+      }
       $out[] = $card;
       if ($limit > 0 && count($out) >= $limit) {
         break;
@@ -178,10 +207,27 @@ class FacilitySource extends ServiceSource {
     $card['address'] = static::address((string) static::rowValue($row, [], 'field_address'));
     $card['location'] = static::plain((string) static::rowValue($row, [], 'field_location'));
     $card['categories'] = static::categories(static::rowValues($row, [], 'parent_name'));
-    $card['has_image_source'] = (bool) static::rowValue($row, [], 'field_image_url_name');
     // This site's own Meck Facility page (built by
     // scripts/meck-facility-pages.php) rather than a county site's.
     $card['local'] = static::rowValue($row, [], 'type') === 'meck_facility';
+    // 1.3.0: Amenities and Region, from the index; this site's own
+    // facilities read them from the page itself until the index has them.
+    $entity = NULL;
+    foreach (self::FILTER_FIELDS as $key => [$field, $index_field]) {
+      $names = static::rowValues($row, [], $index_field);
+      if (!$names && $card['local']) {
+        $entity ??= static::localFacility($row, (string) $card['url']) ?? FALSE;
+        if ($entity && $entity->hasField($field)) {
+          foreach ($entity->get($field)->referencedEntities() as $term) {
+            if (!method_exists($term, 'isPublished') || $term->isPublished()) {
+              $names[] = (string) $term->label();
+            }
+          }
+        }
+      }
+      $card[$key] = static::names($names);
+    }
+    $card['has_image_source'] = (bool) static::rowValue($row, [], 'field_image_url_name');
     $card['department'] = [
       'name' => static::primaryCategory($card['categories']),
       'url' => '',
@@ -190,6 +236,50 @@ class FacilitySource extends ServiceSource {
     ];
     $card['facilities'] = [];
     return $card;
+  }
+
+  /**
+   * This site's Meck Facility behind a row, only when its page is the card's.
+   *
+   * The shared index holds every site's items, so a node ID alone could name
+   * another site's page: the page path must match too.
+   */
+  protected static function localFacility(ResultRow $row, string $url): ?\Drupal\Core\Entity\FieldableEntityInterface {
+    $entity = static::rowEntity($row);
+    if (!$entity || $entity->getEntityTypeId() !== 'node' || $entity->bundle() !== 'meck_facility' || $url === '') {
+      return NULL;
+    }
+    try {
+      $own = $entity->toUrl()->toString();
+    }
+    catch (\Throwable) {
+      return NULL;
+    }
+    // Paths only: the index may hold a site's public address while this
+    // copy runs on another host (Stage).
+    $path = static fn(string $u): string => strtolower(rtrim((string) parse_url($u, PHP_URL_PATH), '/'));
+    return $path($own) !== '' && $path($own) === $path($url) ? $entity : NULL;
+  }
+
+  /**
+   * Trimmed, unique names, A to Z.
+   *
+   * @param string[] $names
+   *   Term names.
+   *
+   * @return string[]
+   *   The names.
+   */
+  public static function names(array $names): array {
+    $out = [];
+    foreach ($names as $name) {
+      $name = trim(strip_tags((string) $name));
+      if ($name !== '') {
+        $out[mb_strtolower($name)] = $name;
+      }
+    }
+    uksort($out, 'strnatcasecmp');
+    return array_values($out);
   }
 
   /**
@@ -294,6 +384,9 @@ class FacilitySource extends ServiceSource {
           $card['image'] = $copy['image'];
         }
         $card['categories'] = static::categories([...$card['categories'], ...$copy['categories']]);
+        foreach (array_keys(self::FILTER_FIELDS) as $key) {
+          $card[$key] = static::names([...($card[$key] ?? []), ...($copy[$key] ?? [])]);
+        }
       }
       $card['department']['name'] = static::primaryCategory($card['categories']);
       uasort($links, static fn(array $a, array $b): int => strnatcasecmp($a['title'], $b['title']));

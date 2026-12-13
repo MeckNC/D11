@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.0 – Dec. 13, 2026
+
+- Facilities: **Region** and **Amenities** filters (shown once facilities carry them), and the
+  grid with grid / list icons and 20, 50 or 100 a page, as on Park Search (was wide rows).
+- New setting **Filters shown**: untick a filter group to leave it out of that listing.
+
 ## 1.7.3 – Dec. 12, 2026
 
 - #993: no text under 15px: card tags (12px), card addresses, option counts and pager links

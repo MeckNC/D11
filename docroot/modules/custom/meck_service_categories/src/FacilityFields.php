@@ -1,0 +1,116 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_service_categories;
+
+use Drupal\field\Entity\FieldConfig;
+use Drupal\field\Entity\FieldStorageConfig;
+use Drupal\node\Entity\NodeType;
+use Drupal\taxonomy\Entity\Vocabulary;
+
+/**
+ * Amenities and Region on Meck Facility (1.1.0, Mike, Dec. 13, 2026).
+ *
+ * The options are www's shared Facility amenities and Regions lists, the
+ * same on every county site. Amenities also offers this site's own Park
+ * amenities where that vocabulary exists (Park and Recreation), so a park
+ * facility can use them too. Runs on install and from an update hook; safe
+ * to run again.
+ */
+final class FacilityFields {
+
+  public const BUNDLE = 'meck_facility';
+  public const AMENITIES = 'field_facility_amenities';
+  public const REGION = 'field_facility_region';
+
+  /**
+   * Site-specific vocabularies Amenities also offers, when they exist.
+   */
+  public const LOCAL_AMENITIES = ['meck_park_amenity'];
+
+  /**
+   * Creates what is missing. Returns a short report.
+   */
+  public static function ensure(): string {
+    $done = [];
+    foreach (['amenities', 'regions'] as $list) {
+      $vid = CategoryLists::LISTS[$list]['vocabulary'];
+      if (!Vocabulary::load($vid)) {
+        Vocabulary::create([
+          'vid' => $vid,
+          'name' => $list === 'amenities' ? 'Meck Facility Amenity' : 'Meck Region',
+          'description' => 'Shared ' . strtolower(CategoryLists::LISTS[$list]['label']) . ' (Appearance > Meck Service Categories, managed on www). Do not edit terms here.',
+        ])->save();
+        $done[] = "vocabulary $vid";
+      }
+      if (FieldStorageConfig::loadByName('taxonomy_term', 'field_meck_key') && !FieldConfig::loadByName('taxonomy_term', $vid, 'field_meck_key')) {
+        FieldConfig::create([
+          'field_name' => 'field_meck_key',
+          'entity_type' => 'taxonomy_term',
+          'bundle' => $vid,
+          'label' => 'Key',
+          'description' => 'The fixed key from Appearance > Meck Service Categories; the same on every county site.',
+        ])->save();
+        $done[] = "Key on $vid";
+      }
+    }
+    if (!NodeType::load(self::BUNDLE)) {
+      return $done ? 'Added ' . implode(', ', $done) . '. No Meck Facility content type on this site.' : 'No Meck Facility content type on this site.';
+    }
+    $amenity_targets = ['meck_facility_amenity' => 'meck_facility_amenity'];
+    foreach (self::LOCAL_AMENITIES as $vid) {
+      if (Vocabulary::load($vid)) {
+        $amenity_targets[$vid] = $vid;
+      }
+    }
+    $fields = [
+      self::AMENITIES => ['Amenities', -1, $amenity_targets, 'options_buttons', 'What visitors find here. Tick all that apply. Shared options come from www and are the same on every county site' . (count($amenity_targets) > 1 ? '; Park amenities are this site\'s own.' : '.')],
+      self::REGION => ['Region', 1, ['meck_region' => 'meck_region'], 'options_select', 'The part of the county the facility is in. Options come from www and are the same on every county site.'],
+    ];
+    $form = \Drupal::service('entity_display.repository')->getFormDisplay('node', self::BUNDLE, 'default');
+    $after = $form->getComponent('field_facility_category')['weight'] ?? 10;
+    $weight = 1;
+    foreach ($fields as $name => [$label, $cardinality, $targets, $widget, $description]) {
+      if (!FieldStorageConfig::loadByName('node', $name)) {
+        FieldStorageConfig::create([
+          'field_name' => $name,
+          'entity_type' => 'node',
+          'type' => 'entity_reference',
+          'cardinality' => $cardinality,
+          'settings' => ['target_type' => 'taxonomy_term'],
+        ])->save();
+        $done[] = "storage $name";
+      }
+      $field = FieldConfig::loadByName('node', self::BUNDLE, $name);
+      if (!$field) {
+        FieldConfig::create([
+          'field_name' => $name,
+          'entity_type' => 'node',
+          'bundle' => self::BUNDLE,
+          'label' => $label,
+          'description' => $description,
+          'settings' => [
+            'handler' => 'default:taxonomy_term',
+            'handler_settings' => ['target_bundles' => $targets, 'sort' => ['field' => 'name', 'direction' => 'asc'], 'auto_create' => FALSE],
+          ],
+        ])->save();
+        $done[] = "field $name";
+      }
+      elseif (($field->getSetting('handler_settings')['target_bundles'] ?? []) != $targets) {
+        // A site that gains Park amenities later offers them too.
+        $settings = $field->getSetting('handler_settings');
+        $settings['target_bundles'] = $targets;
+        $field->setSetting('handler_settings', $settings)->save();
+        $done[] = "options of $name";
+      }
+      if (!$form->getComponent($name)) {
+        $form->setComponent($name, ['type' => $widget, 'weight' => $after + $weight++, 'region' => 'content', 'settings' => []]);
+        $form->save();
+        $done[] = "$name on the edit form";
+      }
+    }
+    return $done ? 'Added ' . implode(', ', $done) . '.' : 'Nothing to add.';
+  }
+
+}

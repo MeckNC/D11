@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0 – Dec. 13, 2026
+
+- Two more shared lists on www: **Facility amenities** and **Regions** (starting with North,
+  Central, South). Other sites read them with the rest; a www not updated yet still feeds the
+  older lists.
+- Meck Facility gets **Amenities** (checkboxes: www's list, plus Park amenities where the site
+  has them, as on Park and Recreation) and **Region**, after Category on the edit form
+  (`drush updb`: update 10002, safe to run again).
+
 ## 1.0.0
 
 - First version: Appearance > Meck Service Categories (Departments,

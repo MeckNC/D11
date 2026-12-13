@@ -44,14 +44,21 @@ class FacilityListingSource implements ListingSourceInterface {
    * {@inheritdoc}
    */
   public function facets(): array {
-    return ['category' => ['label' => 'Category']];
+    // 1.8.0: Region and Amenities (meck_service_categories 1.1.0), shown
+    // once facilities carry them.
+    return [
+      'category' => ['label' => 'Category'],
+      'region' => ['label' => 'Region'],
+      'amenities' => ['label' => 'Amenities'],
+    ];
   }
 
   /**
    * {@inheritdoc}
    */
   public function cardLayout(): string {
-    return 'wide';
+    // 1.8.0: a grid with grid / list icons, as on Park Search.
+    return 'grid';
   }
 
   /**
@@ -59,11 +66,23 @@ class FacilityListingSource implements ListingSourceInterface {
    */
   public function items(): array {
     $out = [];
+    // Every facility: a Meck Facility Listing block on the same page may
+    // have narrowed the shared source.
+    $this->facilities->amenities = [];
+    $this->facilities->regions = [];
     foreach ($this->facilities->cards(['all', 'all', 'all', 'all'], 0, TRUE) as $card) {
       $categories = [];
       foreach ((array) ($card['categories'] ?? []) as $name) {
         if (trim((string) $name) !== '') {
           $categories[Query::optionKey((string) $name)] = (string) $name;
+        }
+      }
+      $facets = ['category' => $categories];
+      foreach (['region', 'amenities'] as $key) {
+        foreach ((array) ($card[$key] ?? []) as $name) {
+          if (trim((string) $name) !== '') {
+            $facets[$key][Query::optionKey((string) $name)] = (string) $name;
+          }
         }
       }
       $image = $card['image'] ?? NULL;
@@ -79,7 +98,7 @@ class FacilityListingSource implements ListingSourceInterface {
         'address' => (string) ($card['address'] ?? ''),
         'tag' => '',
         'icons' => [],
-        'facets' => array_filter(['category' => $categories]),
+        'facets' => array_filter($facets),
         'text' => '',
       ];
     }

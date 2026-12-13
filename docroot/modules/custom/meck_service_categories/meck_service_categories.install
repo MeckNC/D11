@@ -36,3 +36,32 @@ function meck_service_categories_update_10001(): string {
   $vocab->delete();
   return 'Deleted the empty Meck Department vocabulary.';
 }
+
+/**
+ * Implements hook_install().
+ */
+function meck_service_categories_install(bool $is_syncing): void {
+  if (!$is_syncing) {
+    \Drupal\meck_service_categories\FacilityFields::ensure();
+  }
+}
+
+/**
+ * Adds the Facility amenities and Regions lists and their facility fields.
+ *
+ * 1.1.0 (Mike, Dec. 13, 2026): Meck Facility gets Amenities (www's shared
+ * list, plus Park amenities on Park and Recreation) and Region, for the
+ * facility listings' filters. The terms follow www at the next update.
+ */
+function meck_service_categories_update_10002(): string {
+  $report = \Drupal\meck_service_categories\FacilityFields::ensure();
+  try {
+    $lists = \Drupal::service('meck_service_categories.lists')->current(TRUE);
+    $done = \Drupal::service('meck_service_categories.sync')->sync($lists['lists']);
+    $report .= sprintf(' Terms: %d created, %d updated.', $done['created'], $done['updated']);
+  }
+  catch (\Throwable $e) {
+    $report .= ' Terms follow at the next update (' . $e->getMessage() . ').';
+  }
+  return $report;
+}

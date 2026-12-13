@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 – Dec. 13, 2026
+
+- Filters: **Amenities** and **Region**, beside Category. Cards carry each facility's amenities
+  and region: from the index once it has them (scripts/meck-facility-index-fields.php), and from
+  this site's own facility pages meanwhile.
+
 ## 1.2.0 – Dec. 13, 2026
 
 - New setting **Show grid and list icons** (after Cards per row): visitors switch between regular
