@@ -110,7 +110,37 @@ final class FacilityFields {
         $done[] = "$name on the edit form";
       }
     }
+    $done = array_merge($done, static::categoryDropdown());
     return $done ? 'Added ' . implode(', ', $done) . '.' : 'Nothing to add.';
+  }
+
+  /**
+   * Facility category: one dropdown per category (1.2.0).
+   *
+   * Was a type-ahead box. Each category is now picked from the Facility
+   * category list (County's shared categories and the site's own), with
+   * "Add another item" for more.
+   *
+   * @return string[]
+   *   What changed.
+   */
+  public static function categoryDropdown(): array {
+    if (!FieldConfig::loadByName('node', self::BUNDLE, 'field_facility_category')) {
+      return [];
+    }
+    $form = \Drupal::service('entity_display.repository')->getFormDisplay('node', self::BUNDLE, 'default');
+    $component = $form->getComponent('field_facility_category');
+    if (($component['type'] ?? '') === 'meck_term_dropdown') {
+      return [];
+    }
+    $form->setComponent('field_facility_category', [
+      'type' => 'meck_term_dropdown',
+      'weight' => $component['weight'] ?? 7,
+      'region' => 'content',
+      'settings' => [],
+      'third_party_settings' => [],
+    ])->save();
+    return ['the Facility category dropdown'];
   }
 
 }
