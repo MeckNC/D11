@@ -181,44 +181,46 @@ body .meckco-highlight:not(h1, h2, h3, h4, h5, h6, [class*="meckco-heading-"], .
    the font, size, weight and line height of their heading level from
    Appearance > MeckNC Typography; the components set no heading sizes of
    their own. Colors stay with each component (white on hero photos). A
-   Heading style (meckco-heading-N) chosen on the block still wins. News
+   Heading style (meckco-heading-1 to 6) chosen on the block still wins;
+   1.0.158: other meckco-heading-* classes (meckco-heading-text-align--center
+   on the centered feedback question) no longer turn it off. News
    story headings are text headings (above). */
-body h1:is(.mpp-header__title, .mpf__title, .mit__title, .meck-gradient-hero__title, .meck-hero-search__heading, .meck-services-hero__headline, .usa-hero__heading):not([class*="meckco-heading-"], .meck-never) {
+body h1:is(.mpp-header__title, .mpf__title, .mit__title, .meck-gradient-hero__title, .meck-hero-search__heading, .meck-services-hero__headline, .usa-hero__heading):not(.meckco-heading-1, .meckco-heading-2, .meckco-heading-3, .meckco-heading-4, .meckco-heading-5, .meckco-heading-6, .meck-never) {
   font-family: var(--meck-type-h1-family, inherit);
   font-size: var(--meck-type-h1-size);
   font-weight: var(--meck-type-h1-weight, 700);
   line-height: var(--meck-type-h1-line-height);
   letter-spacing: var(--meck-type-h1-letter-spacing, normal);
 }
-body h2:is(.mpp-header__title, .mpf__title, .mit__title, .meck-gradient-hero__title, .meck-hero-search__heading, .meck-services-hero__headline, .usa-hero__heading):not([class*="meckco-heading-"], .meck-never) {
+body h2:is(.mpp-header__title, .mpf__title, .mit__title, .meck-gradient-hero__title, .meck-hero-search__heading, .meck-services-hero__headline, .usa-hero__heading):not(.meckco-heading-1, .meckco-heading-2, .meckco-heading-3, .meckco-heading-4, .meckco-heading-5, .meckco-heading-6, .meck-never) {
   font-family: var(--meck-type-h2-family, inherit);
   font-size: var(--meck-type-h2-size);
   font-weight: var(--meck-type-h2-weight, 700);
   line-height: var(--meck-type-h2-line-height);
   letter-spacing: var(--meck-type-h2-letter-spacing, normal);
 }
-body h3:is(.mpp-header__title, .mpf__title, .mit__title, .meck-gradient-hero__title, .meck-hero-search__heading, .meck-services-hero__headline, .usa-hero__heading):not([class*="meckco-heading-"], .meck-never) {
+body h3:is(.mpp-header__title, .mpf__title, .mit__title, .meck-gradient-hero__title, .meck-hero-search__heading, .meck-services-hero__headline, .usa-hero__heading):not(.meckco-heading-1, .meckco-heading-2, .meckco-heading-3, .meckco-heading-4, .meckco-heading-5, .meckco-heading-6, .meck-never) {
   font-family: var(--meck-type-h3-family, inherit);
   font-size: var(--meck-type-h3-size);
   font-weight: var(--meck-type-h3-weight, 700);
   line-height: var(--meck-type-h3-line-height);
   letter-spacing: var(--meck-type-h3-letter-spacing, normal);
 }
-body h4:is(.mpp-header__title, .mpf__title, .mit__title, .meck-gradient-hero__title, .meck-hero-search__heading, .meck-services-hero__headline, .usa-hero__heading):not([class*="meckco-heading-"], .meck-never) {
+body h4:is(.mpp-header__title, .mpf__title, .mit__title, .meck-gradient-hero__title, .meck-hero-search__heading, .meck-services-hero__headline, .usa-hero__heading):not(.meckco-heading-1, .meckco-heading-2, .meckco-heading-3, .meckco-heading-4, .meckco-heading-5, .meckco-heading-6, .meck-never) {
   font-family: var(--meck-type-h4-family, inherit);
   font-size: var(--meck-type-h4-size);
   font-weight: var(--meck-type-h4-weight, 700);
   line-height: var(--meck-type-h4-line-height);
   letter-spacing: var(--meck-type-h4-letter-spacing, normal);
 }
-body h5:is(.mpp-header__title, .mpf__title, .mit__title, .meck-gradient-hero__title, .meck-hero-search__heading, .meck-services-hero__headline, .usa-hero__heading):not([class*="meckco-heading-"], .meck-never) {
+body h5:is(.mpp-header__title, .mpf__title, .mit__title, .meck-gradient-hero__title, .meck-hero-search__heading, .meck-services-hero__headline, .usa-hero__heading):not(.meckco-heading-1, .meckco-heading-2, .meckco-heading-3, .meckco-heading-4, .meckco-heading-5, .meckco-heading-6, .meck-never) {
   font-family: var(--meck-type-h5-family, inherit);
   font-size: var(--meck-type-h5-size);
   font-weight: var(--meck-type-h5-weight, 700);
   line-height: var(--meck-type-h5-line-height);
   letter-spacing: var(--meck-type-h5-letter-spacing, normal);
 }
-body h6:is(.mpp-header__title, .mpf__title, .mit__title, .meck-gradient-hero__title, .meck-hero-search__heading, .meck-services-hero__headline, .usa-hero__heading):not([class*="meckco-heading-"], .meck-never) {
+body h6:is(.mpp-header__title, .mpf__title, .mit__title, .meck-gradient-hero__title, .meck-hero-search__heading, .meck-services-hero__headline, .usa-hero__heading):not(.meckco-heading-1, .meckco-heading-2, .meckco-heading-3, .meckco-heading-4, .meckco-heading-5, .meckco-heading-6, .meck-never) {
   font-family: var(--meck-type-h6-family, inherit);
   font-size: var(--meck-type-h6-size);
   font-weight: var(--meck-type-h6-weight, 700);
