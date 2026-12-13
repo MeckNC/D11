@@ -1,0 +1,22 @@
+<?php
+
+/**
+ * @file
+ * Meck DAM Collections: scheduled sync of the DAM collections blocks use.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_cron().
+ *
+ * Queues the used collections that are due; the queue worker fetches them
+ * in the same cron run (up to 120 seconds). Cron has to run at least as
+ * often as the sync interval: see README.md (Acquia scheduled jobs).
+ */
+function meck_dam_collections_cron(): void {
+  /** @var \Drupal\meck_dam_collections\SnapshotStore $store */
+  $store = \Drupal::service('meck_dam_collections.store');
+  $store->prune();
+  \Drupal::service('meck_dam_collections.scheduler')->queueDue();
+}

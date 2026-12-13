@@ -1,0 +1,5 @@
+meck_dam_collections.status:
+  title: 'DAM collections'
+  description: 'Acquia DAM collections used by Document List and Photo Gallery blocks: last sync, item count and errors.'
+  route_name: meck_dam_collections.status
+  parent: system.admin_config_media

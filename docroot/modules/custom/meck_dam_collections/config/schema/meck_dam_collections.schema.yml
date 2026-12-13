@@ -1,0 +1,7 @@
+meck_dam_collections.settings:
+  type: config_object
+  label: 'Meck DAM Collections settings'
+  mapping:
+    sync_interval:
+      type: integer
+      label: 'Seconds between checks of each collection'

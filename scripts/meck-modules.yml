@@ -38,6 +38,8 @@ groups:
       - meck_embed_code
       - meck_news_page
       - meck_event_page
+      # Dec. 12, 2026: Document List and Photo Gallery from Acquia DAM collections.
+      - meck_dam_collections
       # Dec. 7, 2026 (Mike): every site has every Meck component, so roles
       # set up on County import everywhere with their permissions intact.
       # These four were site-only until now; the site groups below keep
