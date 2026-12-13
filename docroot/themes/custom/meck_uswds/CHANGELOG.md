@@ -4,6 +4,11 @@
 
 
 
+## 1.0.159 – Dec. 13, 2026
+
+- Breadcrumb links are easier to click: each link's clickable area reaches 0.5rem above and
+  below its words and a little to each side (at least 24px tall), without moving the text.
+
 ## 1.0.158 – Dec. 12, 2026
 
 - The centered "Was this page helpful?" question takes the Typography H2 size like the other

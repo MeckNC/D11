@@ -2671,3 +2671,16 @@ body .meck-main .meck-node-title__summary {
 .meck-main :is(.meck-text, .text-formatted, .ck-content, .meck-news-story__body) :is(p, li, span, div, ul, ol)[style*="line-height"] {
   line-height: 1.5 !important;
 }
+
+/* 1.0.159 (Mike, Dec. 13, 2026): breadcrumb links were hard to click: the
+   target was only the words (about 14-18px tall). Each link's clickable area
+   now reaches 0.5rem above and below its words and a little to each side
+   (at least 24px tall, WCAG 2.2 Target Size), without moving any text. */
+.meck-breadcrumb .usa-breadcrumb__link {
+  position: relative;
+}
+.meck-breadcrumb .usa-breadcrumb__link::after {
+  content: "";
+  position: absolute;
+  inset: -0.5rem -0.25rem;
+}
