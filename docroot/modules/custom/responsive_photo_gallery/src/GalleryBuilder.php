@@ -1025,6 +1025,48 @@ final class GalleryBuilder {
   }
 
   /**
+   * A gallery item from an Acquia DAM collection copy (1.6.0).
+   *
+   * $asset is one item of meck_dam_collections' copy (see
+   * CollectionSync::item()): no media entity and no DAM call. The image
+   * comes from the Widen CDN at the gallery's sizes, like an Acquia DAM
+   * media image; alt text from the DAM Alt Text field, else the DAM
+   * Description (as AltText does for DAM media); the credit from the DAM
+   * Credit or Photographer field. Files that are not images are skipped.
+   */
+  public function collectionItem(array $asset, array $settings, CacheableMetadata $cacheability): ?array {
+    $width = (int) ($asset['width'] ?? 0);
+    $height = (int) ($asset['height'] ?? 0);
+    $original = (string) ($asset['url'] ?? '');
+    if ($width <= 0 || $height <= 0 || !preg_match('#^https://#', $original)) {
+      return NULL;
+    }
+    $cacheability->addCacheTags(['acquia-dam-asset:' . $asset['asset_id']]);
+    $settings = static::cleanSettings($settings);
+    $aspect = $settings['layout'] === 'masonry' ? 'natural' : $settings['aspect'];
+    $sources = $this->damSources($original, $width, $height, static::STYLE_SETS[$aspect], $cacheability);
+    $full = $this->damSources($original, $width, $height, static::LIGHTBOX_STYLES, $cacheability);
+    $meta = (array) ($asset['meta'] ?? []);
+    $first = static fn(array $keys): string => (string) (array_values(array_filter(array_map(static fn(string $k): string => trim((string) (($meta[$k] ?? [])[0] ?? '')), $keys), 'strlen'))[0] ?? '');
+    $alt = mb_substr(trim(Html::decodeEntities(strip_tags($first(['altText', 'alt_text', 'description'])))), 0, 512);
+    $credit = trim((string) preg_replace('/^\s*(photo\s*(credit)?|credit)\s*:\s*/iu', '', $first(['credit', 'credits', 'photoCredit', 'photographer'])));
+    $download = [];
+    if ($settings['download']) {
+      $ext = pathinfo((string) ($asset['filename'] ?? ''), PATHINFO_EXTENSION);
+      $download = [
+        'url' => $original,
+        'meta' => static::downloadMeta($ext !== '' ? $ext : (string) ($asset['format'] ?? ''), ($asset['bytes'] ?? 0) > 0 ? (int) $asset['bytes'] : NULL),
+      ];
+    }
+    $item = $this->itemFromSources($sources, $full, $alt, '', mb_substr($credit, 0, 512), $settings, $download);
+    if ($alt === '') {
+      // Editor-only badge; visitors get an empty alt.
+      $item['alt_missing'] = TRUE;
+    }
+    return $item;
+  }
+
+  /**
    * Returns the automatic photo credit of a media item and where it is from.
    *
    * Order: Widen "Credit" (or "Photographer", "Photo credit") metadata for
