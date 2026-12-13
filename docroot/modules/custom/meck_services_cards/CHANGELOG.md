@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.1 – Dec. 13, 2026
+
+- Card color and Department color pickers offer every Meck Colors group, Park and Rec included
+  (were County 2027 and County 2020 only). Meck Facility Listing gets the same. Saved colors are
+  unchanged.
+
 
 
 ## 1.6.0 – Dec. 12, 2026

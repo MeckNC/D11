@@ -94,10 +94,10 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
   /**
    * Palette groups offered for card and department colors.
    *
-   * County 2020 holds the current meck theme colors (Poppy red adjusted,
-   * Gold) that www's department headings use.
+   * NULL: every visible Meck Colors group, Park and Rec included (1.6.1,
+   * Mike, Dec. 13, 2026). Was County 2027 and County 2020 only.
    */
-  public const ACCENT_GROUPS = ['county_2027', 'county_2020'];
+  public const ACCENT_GROUPS = NULL;
   public const COLUMNS = [2, 3, 4];
   public const LIMITS = [3, 4, 6, 8, 9, 12, 0];
 
@@ -488,7 +488,7 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
       '#type' => 'meck_color_picker',
       '#title' => $this->t('Card color'),
       '#description' => $this->t('Card borders, card titles, the accent line on each card, department headings and the See More link.'),
-      '#groups' => self::ACCENT_GROUPS,
+      '#groups' => static::ACCENT_GROUPS,
       '#shades' => FALSE,
       '#required' => TRUE,
       '#default_value' => $c['accent'],
@@ -523,7 +523,7 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
       $form['department_colors'][$i]['color'] = [
         '#type' => 'meck_color_picker',
         '#title' => $this->t('Color for department @n', ['@n' => $i + 1]),
-        '#groups' => self::ACCENT_GROUPS,
+        '#groups' => static::ACCENT_GROUPS,
         '#shades' => FALSE,
         '#empty_option' => $this->t('Card color'),
         '#default_value' => $row['color'],

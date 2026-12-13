@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.3 – Dec. 13, 2026
+
+- The Card color and category color pickers offer every Meck Colors group, Park and Rec included
+  (from Meck Services Cards 1.6.1).
+- Cards no longer show "At <place>" from the facility's Location field; it repeated the title or
+  the address. The address and Directions link stay.
+
 ## 1.1.2 – Dec. 12, 2026
 
 - Fix: pages stopped with a PHP error after Meck Services Listing 1.6.0, which added a Where offered argument to `ServiceSource::cards()`. This module's `cards()` now takes the same argument (not used here). No update hook: run `drush cr`.
