@@ -254,6 +254,47 @@ class MeckEventsListingKernelTest extends KernelTestBase {
   }
 
   /**
+   * 1.6.4: meetings that will not be held; never "cancelled" on a card.
+   */
+  public function testMeetingStatus(): void {
+    $cases = [
+      'Will not be held: Mecklenburg Board of County Commissioners Regular Meeting' => ['not_held', 'Mecklenburg Board of County Commissioners Regular Meeting'],
+      'Cancelled: Board meeting' => ['not_held', 'Board meeting'],
+      'CANCELED - Board meeting' => ['not_held', 'Board meeting'],
+      'Board meeting (Cancelled)' => ['not_held', 'Board meeting'],
+      "Board meeting \u{2013} Canceled" => ['not_held', 'Board meeting'],
+      'Postponed: Budget public hearing' => ['postponed', 'Budget public hearing'],
+      'Board meeting' => ['', 'Board meeting'],
+      'Cancelled check clinic' => ['', 'Cancelled check clinic'],
+      'Will not be held' => ['', 'Will not be held'],
+    ];
+    foreach ($cases as $title => $expected) {
+      $this->assertSame($expected, EventSource::status($title), $title);
+    }
+
+    /** @var \Drupal\meck_events_listing\EventSource $source */
+    $source = \Drupal::service('meck_events_listing.source');
+    $card = $source->card(['title' => 'Cancelled: Board meeting', 'url' => '/e', 'attendance' => 'hybrid']);
+    $this->assertSame('Board meeting', $card['title']);
+    $this->assertSame('not_held', $card['status']);
+    $this->assertSame('Will not be held', $card['status_text']);
+    $build = [
+      '#type' => 'component',
+      '#component' => 'meck_events_listing:meck_event_card',
+      '#props' => ['card' => $card, 'level' => 3, 'icons' => []],
+    ];
+    $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
+    $this->assertStringContainsString('Will not be held', $html);
+    $this->assertStringContainsString('event-card--status', $html);
+    $this->assertStringNotContainsString('event-card--hybrid', $html, 'The status band takes the place of the attendance band.');
+    $this->assertDoesNotMatchRegularExpression('/cancel/i', $html, 'A card never says cancelled.');
+
+    $plain = $source->card(['title' => 'Board meeting', 'url' => '/e', 'attendance' => 'online']);
+    $this->assertSame('', $plain['status']);
+    $this->assertSame('', $plain['status_text']);
+  }
+
+  /**
    * The card image: the media's own alt, '' when it has none, no file = none.
    */
   public function testImageAltFromMedia(): void {

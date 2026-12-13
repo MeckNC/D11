@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 – Dec. 13, 2026
+
+- A meeting cancelled in Legistar is now titled "Will not be held: …" and its details say "This
+  meeting will not be held." The site no longer says "cancelled" (the Clerk's wording). Postponed
+  meetings are unchanged ("Postponed: …"). Meetings already imported are retitled the next time
+  Legistar changes them, or with `drush meck-legistar:import --force`.
 
 ## 1.0.0 – Dec. 8, 2026
 
