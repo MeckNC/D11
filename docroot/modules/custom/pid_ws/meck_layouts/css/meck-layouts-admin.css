@@ -141,7 +141,12 @@ body * {
     overflow: auto;
   }
 
-  .node-form .ck.ck-toolbar .ck-toolbar__items {
+  /* Dec. 13, 2026: only toolbars that wrap. A grouping toolbar (the
+     default) must keep its button row at full width: CKEditor measures that
+     row to move the buttons that do not fit into its "Show more items" menu.
+     Shrunk, the row never looked full, so on phones the buttons ran off the
+     side of the editor with no menu. */
+  .node-form .ck.ck-toolbar:not(.ck-toolbar_grouping) .ck-toolbar__items {
     min-inline-size: 0;
   }
 
