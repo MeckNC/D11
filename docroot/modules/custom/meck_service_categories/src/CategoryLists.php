@@ -46,6 +46,11 @@ class CategoryLists {
     'departments' => ['label' => 'Departments', 'vocabulary' => 'meck_department', 'url' => TRUE],
     'categories' => ['label' => 'Categories', 'vocabulary' => 'meck_service_category', 'url' => FALSE],
     'audiences' => ['label' => 'Audiences', 'vocabulary' => 'meck_audience', 'url' => FALSE],
+    // 1.1.0 (Mike, Dec. 13, 2026): facility filters, on every facility edit
+    // form and in the facility listings. Optional in the feed, so sites keep
+    // reading a www that has not been updated yet.
+    'amenities' => ['label' => 'Facility amenities', 'vocabulary' => 'meck_facility_amenity', 'url' => FALSE, 'optional' => TRUE],
+    'regions' => ['label' => 'Regions', 'vocabulary' => 'meck_region', 'url' => FALSE, 'optional' => TRUE],
   ];
 
   /**
@@ -85,6 +90,29 @@ class CategoryLists {
       'job-seekers' => 'Job seekers',
       'immigrants-new-residents' => 'Immigrants & new residents',
       'nonprofits-partners' => 'Nonprofits & partners',
+    ],
+    'amenities' => [
+      'restrooms' => 'Restrooms',
+      'parking' => 'Parking',
+      'accessible-entrance' => 'Accessible entrance',
+      'wi-fi' => 'Wi-Fi',
+      'meeting-rooms' => 'Meeting rooms',
+      'rentals' => 'Rooms or spaces to rent',
+      'gymnasium' => 'Gymnasium',
+      'fitness-room' => 'Fitness room',
+      'indoor-pool' => 'Indoor pool',
+      'outdoor-pool' => 'Outdoor pool',
+      'kitchen' => 'Kitchen',
+      'computer-lab' => 'Computer lab',
+      'walking-track' => 'Walking track',
+      'playground' => 'Playground',
+      'picnic-area' => 'Picnic area',
+      'ev-charging' => 'EV charging',
+    ],
+    'regions' => [
+      'north' => 'North',
+      'central' => 'Central',
+      'south' => 'South',
     ],
   ];
 
@@ -146,6 +174,13 @@ class CategoryLists {
     if ($this->isSource()) {
       $saved = $this->state->get(self::STATE_SOURCE);
       if (is_array($saved) && isset($saved['lists'])) {
+        // 1.1.0: a list added after the page was last saved starts with its
+        // starting options.
+        foreach (static::starter() as $id => $options) {
+          if (!array_key_exists($id, $saved['lists'])) {
+            $saved['lists'][$id] = $options;
+          }
+        }
         return $saved + ['origin' => 'www', 'updated' => 0];
       }
       return ['lists' => static::starter(), 'updated' => 0, 'origin' => 'starter'];
@@ -243,8 +278,12 @@ class CategoryLists {
     if (!is_array($data) || ($data['format'] ?? NULL) !== self::FORMAT || !is_array($data['lists'] ?? NULL)) {
       return NULL;
     }
-    foreach (array_keys(self::LISTS) as $id) {
+    foreach (self::LISTS as $id => $info) {
       $list = $data['lists'][$id] ?? NULL;
+      // 1.1.0: lists added later may be missing from an older www.
+      if ($list === NULL && !empty($info['optional'])) {
+        continue;
+      }
       if (!is_array($list) || !array_is_list($list) || count($list) > self::MAX_OPTIONS) {
         return NULL;
       }
@@ -352,10 +391,12 @@ class CategoryLists {
       }
       $ok = TRUE;
       $counts = array_map('count', $copy['lists']);
-      $message = vsprintf('%d departments, %d categories, %d audiences', [
+      $message = vsprintf('%d departments, %d categories, %d audiences, %d facility amenities, %d regions', [
         $counts['departments'],
         $counts['categories'],
         $counts['audiences'],
+        $counts['amenities'] ?? 0,
+        $counts['regions'] ?? 0,
       ]);
     }
     catch (\Throwable $e) {

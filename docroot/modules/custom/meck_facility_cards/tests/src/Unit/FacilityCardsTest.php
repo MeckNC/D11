@@ -174,4 +174,24 @@ final class FacilityCardsTest extends UnitTestCase {
     $this->assertNull(\Drupal\meck_services_cards\Plugin\Block\MeckServicesCardsBlock::ACCENT_GROUPS);
   }
 
+
+  /**
+   * 1.3.0: Amenities and Region merge across copies; names are cleaned.
+   */
+  public function testAmenitiesAndRegion(): void {
+    $this->assertSame(['Parking', 'Restrooms'], FacilitySource::names(['Restrooms', ' parking ', 'Parking', '']));
+    $a = $this->card('Marion Diehl Center', 'https://parkandrec.mecknc.gov/a', '2219 Tyvola Rd');
+    $a['amenities'] = ['Gymnasium'];
+    $a['region'] = [];
+    $b = $this->card('Marion Diehl Center', 'https://www.mecknc.gov/b', '2219 Tyvola Rd');
+    $b['amenities'] = ['Restrooms', 'Gymnasium'];
+    $b['region'] = ['Central'];
+    $out = FacilitySource::merge([$a, $b], []);
+    $this->assertCount(1, $out);
+    $this->assertSame(['Gymnasium', 'Restrooms'], $out[0]['amenities']);
+    $this->assertSame(['Central'], $out[0]['region']);
+    $this->assertContains('meck_amenity_name', FacilitySource::CARD_FIELDS);
+    $this->assertContains('meck_region_name', FacilitySource::CARD_FIELDS);
+  }
+
 }

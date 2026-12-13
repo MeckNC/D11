@@ -299,4 +299,45 @@ class ServiceCategoriesTest extends KernelTestBase {
     $this->assertSame('Public Health', $node->get('field_department')->entity->label());
   }
 
+
+  /**
+   * 1.1.0: facility Amenities and Region, and an older www's feed.
+   */
+  public function testFacilityLists(): void {
+    // Lists added after www saved its page start with their options.
+    $this->setSetting('meck_fontawesome_role', 'source');
+    \Drupal::state()->set(CategoryLists::STATE_SOURCE, ['lists' => ['categories' => [], 'audiences' => [], 'departments' => []], 'updated' => 1]);
+    $current = $this->lists()->current();
+    $this->assertSame('north', $current['lists']['regions'][0]['key']);
+    $this->assertNotEmpty($current['lists']['amenities']);
+
+    // A feed from a www without the new lists is still read.
+    $old = ['format' => CategoryLists::FORMAT, 'updated' => 5, 'lists' => ['departments' => [], 'categories' => [['key' => 'a', 'label' => 'A']], 'audiences' => []]];
+    $copy = CategoryLists::validateFeed($old);
+    $this->assertNotNull($copy);
+    $this->assertSame([], $copy['lists']['amenities']);
+    // A required list missing still rejects the feed.
+    unset($old['lists']['audiences']);
+    $this->assertNull(CategoryLists::validateFeed($old));
+
+    // The facility fields: shared amenities, plus Park amenities where the
+    // site has them; Region from the shared list.
+    NodeType::create(['type' => 'meck_facility', 'name' => 'Meck Facility'])->save();
+    Vocabulary::create(['vid' => 'meck_park_amenity', 'name' => 'Park amenity'])->save();
+    \Drupal\meck_service_categories\FacilityFields::ensure();
+    $amenities = FieldConfig::loadByName('node', 'meck_facility', 'field_facility_amenities');
+    $this->assertEquals(['meck_facility_amenity' => 'meck_facility_amenity', 'meck_park_amenity' => 'meck_park_amenity'], $amenities->getSetting('handler_settings')['target_bundles']);
+    $this->assertSame(-1, FieldStorageConfig::loadByName('node', 'field_facility_amenities')->getCardinality());
+    $region = FieldConfig::loadByName('node', 'meck_facility', 'field_facility_region');
+    $this->assertEquals(['meck_region' => 'meck_region'], $region->getSetting('handler_settings')['target_bundles']);
+    $form = \Drupal::service('entity_display.repository')->getFormDisplay('node', 'meck_facility', 'default');
+    $this->assertSame('options_buttons', $form->getComponent('field_facility_amenities')['type']);
+    $this->assertSame('Nothing to add.', \Drupal\meck_service_categories\FacilityFields::ensure(), 'Safe to run again.');
+
+    // The terms follow the lists, by key.
+    $this->container->get('meck_service_categories.sync')->sync($current['lists']);
+    $this->assertSame(['Central', TRUE, 1], $this->terms('meck_region')['central']);
+    $this->assertArrayHasKey('restrooms', $this->terms('meck_facility_amenity'));
+  }
+
 }

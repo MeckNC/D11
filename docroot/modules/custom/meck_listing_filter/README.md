@@ -16,6 +16,7 @@ what it lists:
 | Services | Meck Services Cards | Department, Facility, Audience, Category | Wide (image left) |
 | Historic properties | Meck Historic Property Cards | Region, Property type | Two columns, no icons |
 | Parks | (Park type, coming) | Region, Amenities | Two columns, amenity icons |
+| Facilities | Meck Facility Listing | Category, Region, Amenities | Grid or list |
 
 Block settings: filters heading, results per page, options shown before
 "Show more", groups that start closed, group labels, and the Meck Buttons

@@ -43,6 +43,15 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
   ];
 
   /**
+   * 1.3.0: filters by Amenities and Region (term names; empty = all), and
+   * the vocabularies their options come from when this site has them.
+   */
+  public const TERM_FILTERS = [
+    'amenities' => ['Amenities', ['meck_facility_amenity', 'meck_park_amenity'], 'Shows facilities with any of these amenities.'],
+    'regions' => ['Region', ['meck_region'], 'Shows facilities in any of these regions.'],
+  ];
+
+  /**
    * Most category tags on a card.
    */
   public const MAX_TAGS = 3;
@@ -81,6 +90,9 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
     foreach (static::FACILITY_DEFAULTS as $key => $default) {
       $out[$key] = (bool) ($c[$key] ?? $default);
     }
+    foreach (array_keys(static::TERM_FILTERS) as $key) {
+      $out[$key] = array_values(array_unique(array_filter(array_map(static fn($v): string => trim((string) $v), (array) ($c[$key] ?? [])), 'strlen')));
+    }
     $out['show_department_description'] = FALSE;
     $out['show_department_image'] = FALSE;
     foreach ([...array_keys(self::VOCABULARIES), 'facilities'] as $key) {
@@ -96,6 +108,8 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
     $c = static::normalize($this->configuration);
     $this->source->projects = $c['include_projects'];
     $this->source->partners = $c['include_partners'];
+    $this->source->amenities = $c['amenities'];
+    $this->source->regions = $c['regions'];
     $form = parent::blockForm($form, $form_state);
     $form['title']['#description'] = $this->t('Optional, for example "Facilities". Leave blank for no heading.');
     $form['source']['#title'] = $this->t('Facilities shown');
@@ -175,7 +189,25 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
       '#default_value' => $c['include_partners'],
       '#description' => $this->t('Facilities whose only category is Ryan White Part A Subrecipients (partner clinics, not county facilities). They are left out by default: list them with the Location directory and map block instead.'),
     ];
-    $form['filters']['#open'] = (bool) ($c['departments'] || $c['include_projects'] || $c['include_partners']);
+    foreach (static::TERM_FILTERS as $key => [$label, $vocabularies, $description]) {
+      $options = static::termNames($vocabularies);
+      // Keep saved names that are not offered right now.
+      foreach ($c[$key] as $saved) {
+        $options[$saved] ??= $saved;
+      }
+      uksort($options, 'strnatcasecmp');
+      $form['filters'][$key] = [
+        '#type' => 'select',
+        '#multiple' => TRUE,
+        '#title' => $this->t($label),
+        '#options' => $options,
+        '#default_value' => $c[$key],
+        '#description' => $this->t($description) . ' ' . $this->t('Options come from www (the same on every county site) and, for Amenities on Park and Recreation, its Park amenities.'),
+        '#access' => (bool) $options,
+        '#size' => min(10, max(4, count($options))),
+      ];
+    }
+    $form['filters']['#open'] = (bool) ($c['departments'] || $c['include_projects'] || $c['include_partners'] || $c['amenities'] || $c['regions']);
     return $form;
   }
 
@@ -188,6 +220,9 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
     $this->configuration['show_tags'] = (bool) $form_state->getValue('show_tags');
     $this->configuration['include_projects'] = (bool) $form_state->getValue(['filters', 'include_projects']);
     $this->configuration['include_partners'] = (bool) $form_state->getValue(['filters', 'include_partners']);
+    foreach (array_keys(static::TERM_FILTERS) as $key) {
+      $this->configuration[$key] = array_values(array_filter((array) $form_state->getValue(['filters', $key]), 'is_string'));
+    }
     $this->configuration['view_switch'] = (bool) $form_state->getValue('view_switch');
     $this->configuration = static::normalize($this->configuration) + $this->configuration;
   }
@@ -199,6 +234,8 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
     $c = static::normalize($this->configuration);
     $this->source->projects = $c['include_projects'];
     $this->source->partners = $c['include_partners'];
+    $this->source->amenities = $c['amenities'];
+    $this->source->regions = $c['regions'];
     $build = parent::build();
     if (isset($build['#markup'])) {
       $build['#markup'] = '<div>' . $this->t('Meck Facility Cards placeholder. No facilities match these settings yet. This message will not show on the published page.') . '</div>';
@@ -268,6 +305,35 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
    */
   public function htmlId(): string {
     return str_replace('meck-sc-', 'meck-fc-', parent::htmlId());
+  }
+
+
+  /**
+   * Published term names of the vocabularies this site has: name => name.
+   *
+   * @param string[] $vocabularies
+   *   Vocabulary IDs.
+   *
+   * @return array<string, string>
+   *   The names.
+   */
+  protected static function termNames(array $vocabularies): array {
+    $out = [];
+    $types = \Drupal::entityTypeManager();
+    if (!$types->hasDefinition('taxonomy_term')) {
+      return $out;
+    }
+    $existing = array_filter($vocabularies, static fn(string $vid): bool => (bool) $types->getStorage('taxonomy_vocabulary')->load($vid));
+    if (!$existing) {
+      return $out;
+    }
+    foreach ($types->getStorage('taxonomy_term')->loadByProperties(['vid' => array_values($existing), 'status' => 1]) as $term) {
+      $name = trim((string) $term->label());
+      if ($name !== '') {
+        $out[$name] = $name;
+      }
+    }
+    return $out;
   }
 
 }

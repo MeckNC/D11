@@ -56,6 +56,8 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
     // 'closed' (for example Neighborhood) then start closed.
     'collapsed_saved' => FALSE,
     'labels' => [],
+    // 1.8.0: filter groups this block leaves out (all shown by default).
+    'hidden_groups' => [],
     'tone' => 'navy',
     // 1.7.0: the Filters heading's level and style, and the result card
     // titles' level and style ('' = the card's own size; no 'hidden').
@@ -283,6 +285,13 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
         $groups[$key] = $facet['label'] . ' (' . $source->label() . ')';
       }
     }
+    $form['shown'] = [
+      '#type' => 'checkboxes',
+      '#title' => $this->t('Filters shown'),
+      '#options' => $groups,
+      '#default_value' => array_values(array_diff(array_keys($groups), (array) $config['hidden_groups'])),
+      '#description' => $this->t('Untick a filter to leave it out of this listing. A filter shows only when the listed items have options for it (Region and Amenities appear once facilities are tagged).'),
+    ];
     $form['collapsed'] = [
       '#type' => 'checkboxes',
       '#title' => $this->t('Groups that start closed'),
@@ -328,6 +337,12 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
     $this->configuration['show_more'] = $show_more > 0 ? min(50, max(3, $show_more)) : 0;
     $this->configuration['collapsed'] = array_values(array_filter((array) ($values['collapsed'] ?? []), 'is_string'));
     $this->configuration['collapsed_saved'] = TRUE;
+    $all = [];
+    foreach ($this->sources->all() as $source) {
+      $all = array_merge($all, array_keys($source->facets()));
+    }
+    $shown = array_values(array_filter((array) ($values['shown'] ?? []), 'is_string'));
+    $this->configuration['hidden_groups'] = array_values(array_diff(array_unique($all), $shown));
     $this->configuration['labels'] = array_filter(array_map(static fn($v): string => trim((string) $v), (array) ($values['labels'] ?? [])));
     $tone = (string) ($values['tone'] ?? 'navy');
     $this->configuration['tone'] = isset(self::TONES[$tone]) ? $tone : 'navy';
@@ -346,7 +361,8 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
     $query = Query::fromParameters($request ? $request->query->all() : []);
     $snapshot = $this->snapshot->get($source->id());
     $synonyms = Searcher::parseSynonyms((string) $this->configFactory->get('meck_listing_filter.settings')->get('synonyms'));
-    $facets = $source->facets();
+    // 1.8.0: leave out the groups this block hides.
+    $facets = array_diff_key($source->facets(), array_flip((array) $config['hidden_groups']));
     foreach ($facets as $key => $facet) {
       if (!empty($config['labels'][$key])) {
         $facets[$key]['label'] = (string) $config['labels'][$key];
@@ -506,7 +522,8 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
    * a neutral block of the same size.
    */
   public static function placeholder(string $source): ?array {
-    if ($source !== 'parks') {
+    // 1.8.0: facilities (now a grid) use the park picture too.
+    if (!in_array($source, ['parks', 'facilities'], TRUE)) {
       return NULL;
     }
     $base = \Drupal::service('extension.list.module')->getPath('meck_listing_filter') . '/images/park-placeholder-';

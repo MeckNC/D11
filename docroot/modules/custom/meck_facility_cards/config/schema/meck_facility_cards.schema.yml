@@ -19,3 +19,13 @@ block.settings.meck_facility_cards:
     view_switch:
       type: boolean
       label: 'Show grid and list icons'
+    amenities:
+      type: sequence
+      label: 'Amenities filter'
+      sequence:
+        type: string
+    regions:
+      type: sequence
+      label: 'Region filter'
+      sequence:
+        type: string

@@ -101,6 +101,11 @@ block.settings.meck_listing_filter:
       label: 'Group labels'
       sequence:
         type: label
+    hidden_groups:
+      type: sequence
+      label: 'Filters left out'
+      sequence:
+        type: string
     tone:
       type: string
       label: 'Button tone'
