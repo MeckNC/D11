@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.45 – Dec. 13, 2026
+
+- Edit forms on phones: the text editor's buttons ran off the side of the editor, with no "Show
+  more items" (⋮) menu. The admin CSS let the editor's button row shrink, so CKEditor never saw
+  it as full and never moved the extra buttons into the menu. Only wrapping toolbars shrink now;
+  the default toolbar groups its extra buttons under ⋮ again.
+
 ## 2.0.44 – Dec. 12, 2026
 
 - #989: a section with a background keeps at most 32px outer and 48px inner space on each edge
