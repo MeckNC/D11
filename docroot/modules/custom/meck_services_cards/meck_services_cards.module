@@ -49,6 +49,8 @@ function meck_services_cards_theme(): array {
         'label' => '',
         // Text above each card's facility links ('' for the services text).
         'facilities_label' => '',
+        // 1.7.0: grid / list icons (Meck Facility Listing turns them on).
+        'switcher' => FALSE,
       ],
     ],
   ];

@@ -16,3 +16,6 @@ block.settings.meck_facility_cards:
     include_partners:
       type: boolean
       label: 'Include partner sites'
+    view_switch:
+      type: boolean
+      label: 'Show grid and list icons'

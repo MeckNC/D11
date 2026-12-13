@@ -371,3 +371,51 @@
 @media (prefers-reduced-motion: reduce) {
   .msc-card { transition: none; }
 }
+
+/* 1.7.0: grid / list icons (Meck Facility Listing), as on Park Search. */
+.msc-views {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  margin: 0 0 1rem;
+}
+
+.msc-views[hidden] {
+  display: none;
+}
+
+.msc-view {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--msc-rule, #a9aeb1);
+  border-radius: 0.25rem;
+  background: var(--msc-white, #fff);
+  color: var(--msc-navy, #283e79);
+  cursor: pointer;
+}
+
+.msc-view:hover {
+  border-color: var(--msc-navy, #283e79);
+}
+
+.msc-view[aria-pressed="true"] {
+  border-color: var(--msc-navy, #283e79);
+  background: var(--msc-navy, #283e79);
+  color: var(--msc-white, #fff);
+}
+
+.msc-view:focus-visible {
+  outline: 2px solid var(--msc-navy, #283e79);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .msc-view[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

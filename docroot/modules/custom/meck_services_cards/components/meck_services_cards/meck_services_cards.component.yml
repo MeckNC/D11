@@ -11,6 +11,11 @@ props:
       - string
       - 'null'
       title: Id
+    switcher:
+      type:
+      - boolean
+      - 'null'
+      title: Grid and list switch
     title:
       type:
       - string
@@ -102,3 +107,9 @@ props:
       - string
       - 'null'
       title: Facilities label
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once
+  js:
+    meck-services-cards.js: {}
