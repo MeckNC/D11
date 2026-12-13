@@ -16,6 +16,25 @@ use Drupal\meck_park\ParkDisplay;
 use Drupal\meck_park\ParkTerms;
 
 /**
+ * Content types whose edit form hides the Location field (1.2.2).
+ */
+const MECK_PARK_NO_LOCATION_FIELD = ['meck_park', 'meck_facility'];
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for node_form.
+ *
+ * 1.2.2 (Mike, Dec. 13, 2026): parks and facilities hide the Location field
+ * ("Freedom Park"): it repeats the title or the address. Saved values are
+ * kept; only the edit form stops showing the field.
+ */
+function meck_park_form_node_form_alter(array &$form, FormStateInterface $form_state): void {
+  $node = $form_state->getFormObject()->getEntity();
+  if (isset($form['field_location']) && in_array($node->bundle(), MECK_PARK_NO_LOCATION_FIELD, TRUE)) {
+    $form['field_location']['#access'] = FALSE;
+  }
+}
+
+/**
  * Implements hook_form_BASE_FORM_ID_alter() for taxonomy_term_form.
  *
  * On a park amenity, the Icon field is the Meck Font Awesome picker (only

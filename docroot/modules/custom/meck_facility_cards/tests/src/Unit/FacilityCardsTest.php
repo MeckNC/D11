@@ -165,4 +165,13 @@ final class FacilityCardsTest extends UnitTestCase {
     $this->assertSame(count($ids), count(array_unique($ids)));
   }
 
+
+  /**
+   * 1.1.3: the color pickers offer every Meck Colors group (NULL).
+   */
+  public function testAllColorsOffered(): void {
+    $this->assertNull(\Drupal\meck_facility_cards\Plugin\Block\MeckFacilityCardsBlock::ACCENT_GROUPS);
+    $this->assertNull(\Drupal\meck_services_cards\Plugin\Block\MeckServicesCardsBlock::ACCENT_GROUPS);
+  }
+
 }

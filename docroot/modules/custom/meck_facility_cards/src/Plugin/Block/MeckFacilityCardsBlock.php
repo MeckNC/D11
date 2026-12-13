@@ -124,7 +124,6 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
       '#type' => 'checkbox',
       '#title' => $this->t('Show the address, with a Directions link'),
       '#default_value' => $c['show_address'],
-      '#description' => $this->t('Also shows the place, for example "Freedom Park", when the facility names one.'),
       '#weight' => ($form['show_facilities']['#weight'] ?? 0),
     ];
     $form['show_tags'] = [
@@ -219,11 +218,9 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
   public function facilityCard(array $card, array $c, array $icons, string $group = ''): array {
     $details = [];
     $address = (string) ($card['address'] ?? '');
-    $location = (string) ($card['location'] ?? '');
+    // 1.1.3 (Mike, Dec. 13, 2026): no "At <place>" line from the Location
+    // field: it repeated the title or the address.
     if ($c['show_address']) {
-      if ($location !== '' && mb_stripos($card['title'], $location) === FALSE && mb_stripos($address, $location) === FALSE) {
-        $details[] = ['text' => (string) $this->t('At @place', ['@place' => $location]), 'icon' => $icons['location']];
-      }
       if ($address !== '') {
         $details[] = [
           'text' => $address,
