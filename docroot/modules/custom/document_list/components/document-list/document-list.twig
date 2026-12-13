@@ -14,7 +14,7 @@
 {# 1.1.0: Category A to Z sort needs 2+ categories; hidden when grouped (each group is one category). #}
 {% set has_cats = cat_count > 1 %}
 {% set cards = style == 'grid' or style == 'compact' %}
-<section{{ attributes.addClass('docl', background_class ?: 'docl--bg-none', background_class, cards ? ['docl--cards', 'docl--' ~ style] : [])|without('id') }} id="{{ id }}"{% if bar_style %} style="{{ bar_style }}"{% endif %} data-docl data-total="{{ total }}"{% if has_title %} aria-labelledby="{{ id }}-t"{% else %} aria-label="{{ 'Documents'|t }}"{% endif %}>
+<section{{ attributes.addClass('docl', background_class ?: 'docl--bg-none', background_class, cards ? ['docl--cards', 'docl--' ~ style] : [])|without('id') }} id="{{ id }}"{% if bar_style %} style="{{ bar_style }}"{% endif %} data-docl data-total="{{ total }}"{% if page_size %} data-page-size="{{ page_size }}"{% endif %}{% if has_title %} aria-labelledby="{{ id }}-t"{% else %} aria-label="{{ 'Documents'|t }}"{% endif %}>
   <div class="docl__wrap">
     {% if has_title %}
       <div class="docl__head{{ 'meckco-heading-text-align--center' in heading_classes ? ' docl__head--center' }}">
@@ -58,7 +58,7 @@
         {% endif %}
       </div>
     {% endif %}
-    <p class="docl__status" data-docl-count>{{ total == 1 ? '1 document'|t : '@n documents'|t({'@n': total}) }}</p>
+    <p class="docl__status" id="{{ id }}-n" data-docl-count>{{ total == 1 ? '1 document'|t : '@n documents'|t({'@n': total}) }}</p>
     <p class="docl-vh" role="status" data-docl-say></p>
     {% for g in groups %}
       <div class="docl__group" data-docl-group>
@@ -112,5 +112,7 @@
       </div>
     {% endfor %}
     <p class="docl__none" data-docl-none hidden>{{ no_match }}</p>
+    {# 1.7.0: shown by JavaScript when a large DAM collection has more documents. #}
+    {% if page_size %}<p class="docl__more-wrap"><button type="button" class="docl__more meck-button meck-button--solid meck-button--teal" data-docl-more hidden>{{ 'Show more documents'|t }}</button></p>{% endif %}
   </div>
 </section>

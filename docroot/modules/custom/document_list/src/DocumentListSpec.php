@@ -31,6 +31,12 @@ final class DocumentListSpec {
           'open' => TRUE,
           'weight' => -50,
         ],
+        // 1.7.0: documents picked one by one, or an Acquia DAM collection.
+        'source' => [
+          'title' => 'Where the documents come from',
+          'open' => TRUE,
+          'weight' => -40,
+        ],
         'tools' => [
           'title' => 'Filter, category and sort',
           'open' => FALSE,
@@ -52,6 +58,56 @@ final class DocumentListSpec {
           'maxlength' => 600,
           'description' => 'Plain text. Pasted text keeps no Word or Outlook formatting.',
           'group' => 'intro',
+        ],
+        // 1.7.0 (Mike, Dec. 12, 2026): an Acquia DAM (Widen) collection.
+        // Blocks saved before 1.7.0 have no source, so normalize() gives them
+        // "manual" and they work as before.
+        'doc_source' => [
+          'type' => 'select',
+          'widget' => 'radios',
+          'title' => 'Documents',
+          'options' => [
+            'manual' => 'Pick documents one by one (below)',
+            'dam_collection' => 'An Acquia DAM collection: the list follows the collection',
+          ],
+          'default' => 'manual',
+          'description' => 'With a collection, add, remove or replace files in Widen and this list follows within a few minutes. Nobody needs to edit this block again.',
+          'group' => 'source',
+        ],
+        'dam_collection' => [
+          'type' => 'dam_collection',
+          'title' => 'Acquia DAM collection',
+          'description' => 'Start typing the collection name and pick it from the list. The block remembers the collection itself, so renaming it in Widen does not break the list. Only files that are released and not expired are shown, titled with their file name.',
+          'group' => 'source',
+          'source' => 'dam_collection',
+        ],
+        'dam_category' => [
+          'type' => 'select',
+          'title' => 'Category from',
+          'options' => [
+            'documentType' => 'DAM field: Document Type',
+            'categories' => 'DAM field: Categories',
+            'department' => 'DAM field: Department',
+            'none' => 'No category',
+          ],
+          'default' => 'documentType',
+          'description' => 'Which DAM field fills the Category (for the Category list and "Grouped by category").',
+          'group' => 'source',
+          'source' => 'dam_collection',
+        ],
+        'dam_page_size' => [
+          'type' => 'select',
+          'title' => 'Show at first',
+          'options' => [
+            '10' => '10 documents',
+            '25' => '25 documents',
+            '50' => '50 documents',
+            '0' => 'All documents',
+          ],
+          'default' => '25',
+          'description' => 'A large collection shows this many first, then a "Show more" button. The filter, category list and sort always cover the whole collection.',
+          'group' => 'source',
+          'source' => 'dam_collection',
         ],
         'show_filter' => [
           'type' => 'checkbox',
@@ -250,6 +306,13 @@ final class DocumentListSpec {
     if ($bar = CardBar::error($section[CardBar::KEY] ?? '', $section['background'] ?? '')) {
       $errors['section.' . CardBar::KEY] = $bar;
     }
+    // 1.7.0: a collection block needs a collection, and lists nothing else.
+    if (($section['doc_source'] ?? 'manual') === 'dam_collection') {
+      if (($section['dam_collection'] ?? '') === '') {
+        $errors['section.dam_collection'] = new TranslatableMarkup('Pick an Acquia DAM collection from the suggestions.');
+      }
+      return $errors;
+    }
     $seen = [];
     foreach ($section['docs'] ?? [] as $i => $d) {
       if (DocumentListData::isEmptyItem('docs', $d)) {
@@ -295,6 +358,35 @@ final class DocumentListSpec {
    */
   public static function editorNotes(array $section): array {
     $notes = [];
+    // 1.7.0: a DAM collection block.
+    if (($section['doc_source'] ?? 'manual') === 'dam_collection') {
+      $id = (string) ($section['dam_collection'] ?? '');
+      $store = \Drupal::hasService('meck_dam_collections.store') ? \Drupal::service('meck_dam_collections.store') : NULL;
+      $snap = $store && $id !== '' ? $store->snapshot($id) : NULL;
+      $status = $store && $id !== '' ? $store->status($id) : [];
+      if ($id === '') {
+        $notes[] = new TranslatableMarkup('Editor note: pick an Acquia DAM collection. Visitors do not see this note.');
+      }
+      elseif ($snap === NULL) {
+        $notes[] = new TranslatableMarkup('Editor note: the collection has not been read from the DAM yet. Its documents appear within a few minutes. Visitors do not see this note.');
+      }
+      elseif (!empty($snap['missing'])) {
+        $notes[] = new TranslatableMarkup('Editor note: this collection is no longer in Acquia DAM (deleted, or not shared with the website), so the list is empty. Pick another collection. Visitors do not see this note.');
+      }
+      else {
+        $shown = count(array_filter($snap['items'], static fn(array $i): bool => !empty($i['released']) && $i['url'] !== ''));
+        $notes[] = new TranslatableMarkup('Editor note: "@title" has @all files; @shown are released and shown. The list was last read from the DAM @when and follows the collection by itself. Visitors do not see this note.', [
+          '@title' => $snap['title'],
+          '@all' => count($snap['items']),
+          '@shown' => $shown,
+          '@when' => \Drupal::service('date.formatter')->format((int) $snap['fetched'], 'short'),
+        ]);
+        if (!empty($status['error'])) {
+          $notes[] = new TranslatableMarkup('Editor note: the last read from the DAM failed, so visitors see the list as it was at the last good read. It is tried again automatically. Visitors do not see this note.');
+        }
+      }
+      return $notes;
+    }
     $cats = [];
     foreach ($section['docs'] ?? [] as $i => $d) {
       if (DocumentListData::isEmptyItem('docs', $d)) {

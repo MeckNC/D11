@@ -55,10 +55,17 @@
         const none = root.querySelector('[data-docl-none]');
         const items = [...root.querySelectorAll('[data-docl-item]')];
         const total = items.length;
-        if (!tools || total < 2) {
+        // 1.7.0: a large DAM collection shows pageSize documents first, then
+        // a "Show more" button. Without JavaScript every document shows.
+        const pageSize = Number(root.dataset.pageSize || 0);
+        const more = root.querySelector('[data-docl-more]');
+        let limit = pageSize;
+        if (total < 2) {
           return;
         }
-        tools.hidden = false;
+        if (tools) {
+          tools.hidden = false;
+        }
         const hay = new Map(items.map((li) => [li, fold(li.dataset.text)]));
         let pick = '';
         let active = -1;
@@ -76,11 +83,21 @@
           const ws = words();
           const c = cat ? cat.value : '';
           let shown = 0;
-          items.forEach((li) => {
+          let matched = 0;
+          // In page order (after a sort), so "the first 25" are the ones seen.
+          root.querySelectorAll('[data-docl-item]').forEach((li) => {
             const ok = (pick ? li.dataset.id === pick : matches(li, ws)) && (!c || li.dataset.cat === c);
-            li.hidden = !ok;
-            shown += ok ? 1 : 0;
+            matched += ok ? 1 : 0;
+            const show = ok && (!pageSize || matched <= limit);
+            li.hidden = !show;
+            shown += show ? 1 : 0;
           });
+          if (more) {
+            const left = matched - shown;
+            more.hidden = left <= 0;
+            more.textContent = Drupal.formatPlural(Math.min(pageSize, left), 'Show 1 more document', 'Show @count more documents');
+            more.setAttribute('aria-describedby', countEl.id);
+          }
           root.querySelectorAll('[data-docl-group]').forEach((g) => {
             g.hidden = !g.querySelector('[data-docl-item]:not([hidden])');
           });
@@ -209,6 +226,7 @@
         if (input) {
           input.addEventListener('input', () => {
             pick = '';
+            limit = pageSize;
             clear.hidden = input.value === '';
             const shown = apply();
             const found = suggest();
@@ -279,6 +297,7 @@
 
         if (cat) {
           cat.addEventListener('change', () => {
+            limit = pageSize;
             const shown = apply();
             if (input && input.value && !pick) {
               suggest();
@@ -304,8 +323,28 @@
             root.querySelectorAll('.docl__list').forEach((ul) => {
               [...ul.children].sort(fn).forEach((li) => ul.append(li));
             });
+            if (pageSize) {
+              apply();
+            }
             announce(Drupal.t('Sorted by @how.', { '@how': sortSel.options[sortSel.selectedIndex].text }));
           });
+        }
+
+        // 1.7.0: "Show more": the next documents appear, focus moves to the
+        // first of them and the new count is announced.
+        if (more && pageSize) {
+          more.addEventListener('click', () => {
+            const before = new Set(items.filter((li) => !li.hidden));
+            limit += pageSize;
+            const shown = apply();
+            const first = [...root.querySelectorAll('[data-docl-item]')].find((li) => !li.hidden && !before.has(li));
+            const link = first && first.querySelector('a');
+            if (link) {
+              link.focus();
+            }
+            announce(countText(shown) + '.');
+          });
+          apply();
         }
       });
     },

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\document_list\Element;
 
+use Drupal\meck_dam_collections\CollectionValue;
 use Drupal\Component\Utility\Html;
 use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\Ajax\AjaxResponse;
@@ -167,6 +168,10 @@ class DocumentListBuilder extends FormElementBase {
     foreach ($spec['section'] as $field => $def) {
       $el = static::fieldElement($def, $section[$field] ?? NULL, "section-$field");
       $el['#weight'] = $def['weight'] ?? $weight++;
+      // 1.7.0: collection settings show only for "An Acquia DAM collection".
+      if (isset($def['source'])) {
+        $el['#states'] = ['visible' => [':input[name$="[doc_source]"]' => ['value' => $def['source']]]];
+      }
       if (!empty($def['group'])) {
         $element[$def['group']][$field] = $el;
       }
@@ -190,6 +195,8 @@ class DocumentListBuilder extends FormElementBase {
         ]),
         '#attributes' => ['class' => ['mk-builder__list']],
         '#weight' => $info['weight'] ?? 0,
+        // 1.7.0: a collection block has no documents of its own.
+        '#states' => ['visible' => [':input[name$="[doc_source]"]' => ['value' => 'manual']]],
       ];
       if (!empty($info['description'])) {
         $fieldset['#description'] = new TranslatableMarkup($info['description']);
@@ -479,6 +486,19 @@ class DocumentListBuilder extends FormElementBase {
           '#element_validate' => [[static::class, 'validatePage']],
           '#attributes' => ($el['#attributes'] ?? []) + ['data-autocomplete-first-character-blacklist' => '/#?', 'spellcheck' => 'false'],
         ];
+        break;
+
+      // 1.7.0: an Acquia DAM collection picker (meck_dam_collections).
+      case 'dam_collection':
+        if (class_exists(CollectionValue::class) && \Drupal::moduleHandler()->moduleExists('meck_dam_collections')) {
+          $el = CollectionValue::element($el, (string) $value);
+        }
+        else {
+          $el += [
+            '#type' => 'item',
+            '#markup' => new TranslatableMarkup('DAM collections need the Meck DAM Collections module, which is not turned on for this site.'),
+          ];
+        }
         break;
 
       case 'media':

@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.7.0 – Dec. 12, 2026
+
+- Documents from an Acquia DAM collection (Mike, Dec. 12). "Where the documents come from":
+  pick documents one by one (as before; every saved block stays this way) or pick an Acquia DAM
+  collection. The block stores the collection's ID; the list follows the collection: files added,
+  removed, replaced, renamed or deleted in Widen show within the sync interval (5 minutes with the
+  scheduled job), and webhook-covered changes sooner (Meck DAM Collections 1.0.0). Only released,
+  not expired files show, titled with their file name; the category comes from the DAM field the
+  editor picks (Document Type, Categories or Department); the description from the DAM
+  Description; the Updated date from the DAM upload date.
+- No limit of 60: a collection shows 10, 25 or 50 documents first (or all), then a "Show more
+  documents" button (focus moves to the first new document; the count is announced). The filter,
+  category list and sort cover the whole collection; without JavaScript every document shows.
+- Editor notes in Layout Builder: how many files the collection has and shows, when it was last
+  read, and when the last read failed (visitors keep the last good list).
+
 ## 1.6.1 – Dec. 10, 2026
 
 - Buttons look like Meck buttons again (Mike, Dec. 10): the component's link rule
