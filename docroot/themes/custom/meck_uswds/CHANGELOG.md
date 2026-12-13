@@ -4,6 +4,13 @@
 
 
 
+## 1.0.158 – Dec. 12, 2026
+
+- The centered "Was this page helpful?" question takes the Typography H2 size like the other
+  component titles. Its `meckco-heading-text-align--center` class matched the "has a heading
+  style" test, so it stayed at 24px. Only the Heading style classes (meckco-heading-1 to 6) now
+  turn the Typography mapping off.
+
 ## 1.0.157 – Dec. 12, 2026
 
 UI/UX/QA scan fixes (Dec. 12, 2026 MEO Stage scan).
