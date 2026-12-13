@@ -17,8 +17,11 @@ services:
   meck_dam_collections.asset_events:
     class: Drupal\meck_dam_collections\AssetEventHandler
     arguments: ['@meck_dam_collections.store', '@meck_dam_collections.sync']
+  meck_dam_collections.relay:
+    class: Drupal\meck_dam_collections\Relay
+    arguments: ['@config.factory', '@http_client', '@datetime.time', '@logger.channel.meck_dam_collections', '@?meck_keys.store']
   meck_dam_collections.webhook_subscriber:
     class: Drupal\meck_dam_collections\EventSubscriber\WebhookSubscriber
-    arguments: ['@meck_dam_collections.asset_events']
+    arguments: ['@meck_dam_collections.asset_events', '@meck_dam_collections.relay', '@service_container', '%site.path%']
     tags:
       - { name: event_subscriber }

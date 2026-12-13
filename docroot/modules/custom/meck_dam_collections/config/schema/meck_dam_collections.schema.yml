@@ -5,3 +5,6 @@ meck_dam_collections.settings:
     sync_interval:
       type: integer
       label: 'Seconds between checks of each collection'
+    relay_role:
+      type: string
+      label: 'DAM webhook relay: auto (the meck_keys parent site receives), receiver or member'

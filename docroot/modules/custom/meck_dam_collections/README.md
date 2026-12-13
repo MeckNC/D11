@@ -53,6 +53,35 @@ asset deleted, metadata value updated, version added, release and expiration
 date updated, asset created), so additions and removals always come from the
 scheduled check.
 
+## Webhooks for every site
+
+Acquia DAM allows only a few webhook registrations per account (the acquia_dam_webhooks README
+states 10), shared by every site and environment. So only one site per environment registers:
+
+1. **County receives.** acquia_dam_webhooks is enabled and registered on County only. After
+   it accepts a delivery (its own signature check), this module re-reads County's affected
+   collections and POSTs the event to `/meck-dam-collections/relay` on every other site of the
+   environment (from `sites.php`, the `*.acquia-sites.com` address of each site folder; 8 at a
+   time, 20-second limit).
+2. **Every other site** checks the signature and age, answers 202, and after answering runs
+   Acquia DAM's own processing for its media items (only if acquia_dam_webhooks is enabled on
+   that site, without registering) and re-reads its collections that hold the file.
+3. Sites that are down or miss an event catch up at their next scheduled check; failures are
+   logged on County (channel `meck_dam_collections`).
+
+Setup, per environment (Stage first):
+
+- On County, Configuration > Meck Components > Keys and settings: set **DAM webhook relay key**
+  to a random value of 32+ characters (`openssl rand -hex 32`). County saves it to the platform
+  file, so every site of the environment reads the same key. Without it nothing is relayed and
+  every relayed request gets 403.
+- Register the DAM webhooks on County only (`drush --uri=<county> ad:wr`, with Mike's sign-off;
+  it uses one of the account's registrations per environment). Do not register on other sites.
+- A Stage database copied from Prod must not run `ad:wr --force` or `ad:wd`: that would change
+  Prod's registration.
+- `relay_role` in `meck_dam_collections.settings` can be `receiver` or `member` to override the
+  automatic choice (County = the meck_keys parent site).
+
 ## Scheduling (Acquia)
 
 A cache lifetime is not a sync. Collections are checked by:
