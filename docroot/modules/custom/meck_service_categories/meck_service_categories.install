@@ -65,3 +65,13 @@ function meck_service_categories_update_10002(): string {
   }
   return $report;
 }
+
+/**
+ * Facility category: one dropdown per category, with "Add another item".
+ *
+ * 1.2.0 (Mike, Dec. 13, 2026): was a type-ahead box.
+ */
+function meck_service_categories_update_10003(): string {
+  $done = \Drupal\meck_service_categories\FacilityFields::categoryDropdown();
+  return $done ? 'Facility category now uses one dropdown per category.' : 'No change.';
+}

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 – Dec. 13, 2026
+
+- Facility category on Meck Facility is one dropdown per category, with **Add another item**
+  (was a type-ahead box). The dropdown lists the Facility category taxonomy (County's shared
+  categories and the site's own) as a tree, children indented under their parent (Park and Rec
+  > Dog Parks); unpublished categories are left out, except one a page already has. New widget
+  **Dropdown per term (Meck)**; update 10003 sets it.
+
 ## 1.1.0 – Dec. 13, 2026
 
 - Two more shared lists on www: **Facility amenities** and **Regions** (starting with North,

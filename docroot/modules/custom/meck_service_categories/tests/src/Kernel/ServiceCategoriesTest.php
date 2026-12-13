@@ -340,4 +340,37 @@ class ServiceCategoriesTest extends KernelTestBase {
     $this->assertArrayHasKey('restrooms', $this->terms('meck_facility_amenity'));
   }
 
+
+  /**
+   * 1.2.0: Facility category is one dropdown per category, terms as a tree.
+   */
+  public function testCategoryDropdown(): void {
+    $this->installEntitySchema('node');
+    NodeType::create(['type' => 'meck_facility', 'name' => 'Meck Facility'])->save();
+    Vocabulary::create(['vid' => 'facility_category', 'name' => 'Facility category'])->save();
+    FieldStorageConfig::create(['field_name' => 'field_facility_category', 'entity_type' => 'node', 'type' => 'entity_reference', 'cardinality' => -1, 'settings' => ['target_type' => 'taxonomy_term']])->save();
+    FieldConfig::create(['field_name' => 'field_facility_category', 'entity_type' => 'node', 'bundle' => 'meck_facility', 'label' => 'Category', 'settings' => ['handler' => 'default:taxonomy_term', 'handler_settings' => ['target_bundles' => ['facility_category' => 'facility_category']]]])->save();
+    \Drupal::service('entity_display.repository')->getFormDisplay('node', 'meck_facility', 'default')->setComponent('field_facility_category', ['type' => 'entity_reference_autocomplete', 'weight' => 7])->save();
+    $terms = $this->container->get('entity_type.manager')->getStorage('taxonomy_term');
+    $parent = $terms->create(['vid' => 'facility_category', 'name' => 'Park and Rec']);
+    $parent->save();
+    $terms->create(['vid' => 'facility_category', 'name' => 'Dog Parks', 'parent' => $parent->id()])->save();
+    $terms->create(['vid' => 'facility_category', 'name' => 'Pavilions', 'status' => 0])->save();
+
+    $this->assertSame(['the Facility category dropdown'], \Drupal\meck_service_categories\FacilityFields::categoryDropdown());
+    $this->assertSame([], \Drupal\meck_service_categories\FacilityFields::categoryDropdown(), 'Safe to run again.');
+    $display = \Drupal::service('entity_display.repository')->getFormDisplay('node', 'meck_facility', 'default');
+    $this->assertSame('meck_term_dropdown', $display->getComponent('field_facility_category')['type']);
+    $this->assertSame(7, $display->getComponent('field_facility_category')['weight']);
+
+    $node = $this->container->get('entity_type.manager')->getStorage('node')->create(['type' => 'meck_facility', 'title' => 'T']);
+    $form = ['#parents' => []];
+    $element = $display->getRenderer('field_facility_category')->form($node->get('field_facility_category'), $form, new FormState());
+    $form['field_facility_category'] = $element;
+    $select = $form['field_facility_category']['widget'][0]['target_id'];
+    $this->assertSame('select', $select['#type']);
+    $this->assertSame(['Park and Rec', '– Dog Parks'], array_values(array_map('strval', $select['#options'])), 'Children indented; unpublished left out.');
+    $this->assertArrayHasKey('add_more', $form['field_facility_category']['widget']);
+  }
+
 }
