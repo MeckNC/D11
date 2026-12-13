@@ -20,6 +20,7 @@
  * - accent: CSS color for borders, titles, headings and the link ('' for
  *   default).
  * - id, title, title_level, card_level, layout ('list' or 'cards'),
+ *   switcher (1.7.0: grid / list icons visitors can switch with),
  *   columns (2-4), cards (title, url, summary, image or NULL, facilities:
  *   list of title and url), link (url, text, target, rel, suffix) or NULL,
  *   icons.
@@ -45,6 +46,20 @@
   {% if title %}
     <h{{ title_level }} class="meck-services-cards__title{{ title_class ? ' ' ~ title_class }}" id="{{ title_id }}">{{ title }}</h{{ title_level }}>
   {% endif %}
+  {# 1.7.0: grid / list icons, as on Park Search. Hidden until the script
+     runs, so a page without JavaScript shows no dead buttons. #}
+  {% if switcher %}
+    <div class="msc-views" role="group" aria-label="{{ 'Results view'|t }}" data-msc-views hidden>
+      <button type="button" class="msc-view" aria-pressed="{{ layout == 'cards' ? 'true' : 'false' }}" data-msc-view="cards">
+        <svg class="msc-view__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg>
+        <span class="visually-hidden">{{ 'Grid view'|t }}</span>
+      </button>
+      <button type="button" class="msc-view" aria-pressed="{{ layout == 'list' ? 'true' : 'false' }}" data-msc-view="list">
+        <svg class="msc-view__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1 2h4v4H1zM7 3h8v2H7zM1 10h4v4H1zM7 11h8v2H7z"/></svg>
+        <span class="visually-hidden">{{ 'List view'|t }}</span>
+      </button>
+    </div>
+  {% endif %}
   {% for set in sets %}
     {% if set.name %}
       <div class="meck-services-cards__group{{ set.description ? ' meck-services-cards__group--with-description' }}"{% if set.accent %} style="--msc-accent: {{ set.accent }};"{% endif %}>
@@ -63,7 +78,7 @@
             <div class="meck-services-cards__group-image"><img src="{{ set.image }}" alt="" loading="lazy" decoding="async"></div>
           {% endif %}
     {% endif %}
-    <ul class="msc-list msc-list--{{ layout }}{{ layout == 'cards' ? ' msc-list--cols-' ~ columns }}">
+    <ul class="msc-list msc-list--{{ layout }}{{ (layout == 'cards' or switcher) ? ' msc-list--cols-' ~ columns }}">
       {% for card in set.cards %}
         <li>
           <article class="msc-card msc-card--{{ layout == 'list' ? 'wide' : 'regular' }}{{ card.image ? ' msc-card--has-image' }}{{ card.facilities ? ' msc-card--has-facilities' }}">

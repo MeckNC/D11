@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.0 – Dec. 13, 2026
+
+- The card component can show grid / list icons (`switcher`), hidden until its script runs;
+  Meck Facility Listing turns them on. Services blocks are unchanged.
+
 ## 1.6.1 – Dec. 13, 2026
 
 - Card color and Department color pickers offer every Meck Colors group, Park and Rec included

@@ -38,6 +38,8 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
     'show_tags' => TRUE,
     'include_projects' => FALSE,
     'include_partners' => FALSE,
+    // 1.2.0: grid / list icons visitors can switch with, as on Park Search.
+    'view_switch' => FALSE,
   ];
 
   /**
@@ -110,6 +112,21 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
     $form['department']['show_department_description']['#access'] = FALSE;
     $form['department']['show_department_image']['#access'] = FALSE;
     $form['layout']['#options']['list'] = $this->t('Wide (list): one facility per row');
+    // Right after Card type and Cards per row.
+    $switch = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Show grid and list icons'),
+      '#description' => $this->t('Visitors can switch between regular cards (a grid) and wide rows (a list), as on Park Search. The page opens with the Card type chosen above.'),
+      '#default_value' => $c['view_switch'],
+    ];
+    $at = array_search('columns', array_keys($form), TRUE);
+    $form = $at === FALSE ? $form + ['view_switch' => $switch] : array_slice($form, 0, $at + 1, TRUE) + ['view_switch' => $switch] + array_slice($form, $at + 1, NULL, TRUE);
+    // Cards per row also matters when visitors can switch to the grid.
+    $form['columns']['#states'] = ['visible' => [
+      [':input[name="settings[layout]"]' => ['value' => 'cards']],
+      'or',
+      [':input[name="settings[view_switch]"]' => ['checked' => TRUE]],
+    ]];
     $form['limit']['#title'] = $this->t('Number of facilities');
     $form['limit']['#description'] = '';
     $form['summary']['#options']['full'] = $this->t('Whole summary');
@@ -171,6 +188,7 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
     $this->configuration['show_tags'] = (bool) $form_state->getValue('show_tags');
     $this->configuration['include_projects'] = (bool) $form_state->getValue(['filters', 'include_projects']);
     $this->configuration['include_partners'] = (bool) $form_state->getValue(['filters', 'include_partners']);
+    $this->configuration['view_switch'] = (bool) $form_state->getValue('view_switch');
     $this->configuration = static::normalize($this->configuration) + $this->configuration;
   }
 
@@ -197,6 +215,7 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
       $group['cards'] = array_map(fn(array $card): array => $this->facilityCard($card, $c, $icons, $group['name']), $group['cards']);
     }
     unset($group);
+    $build['#switcher'] = $c['view_switch'];
     $build['#label'] = (string) $this->t('Facilities');
     $build['#facilities_label'] = (string) $this->t('Services offered here:');
     $build['#cache']['tags'] = array_values(array_diff($build['#cache']['tags'], ['config:views.view.services_listing']));

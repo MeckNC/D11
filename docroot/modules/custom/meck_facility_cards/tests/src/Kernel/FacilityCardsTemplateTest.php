@@ -49,6 +49,7 @@ final class FacilityCardsTemplateTest extends KernelTestBase {
       ],
     ];
     $services = $build;
+    $switch = $build;
     $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
     $this->assertStringContainsString('aria-label="Facilities"', $html);
     $this->assertStringContainsString('<span class="msc-card__tag">Community Resource Center</span>', $html);
@@ -56,6 +57,17 @@ final class FacilityCardsTemplateTest extends KernelTestBase {
     $this->assertStringContainsString('class="msc-card__detail-link" href="https://www.google.com/maps/search/?api=1&amp;query=430%20Stitt%20Road">Directions', $html);
     $this->assertStringContainsString('Services offered here:', $html);
     $this->assertStringNotContainsString('This service is available at:', $html);
+    $this->assertStringNotContainsString('data-msc-views', $html, 'No grid / list icons unless asked.');
+
+    // 1.2.0: grid / list icons, hidden until the script runs.
+    $switch['#switcher'] = TRUE;
+    $switch['#layout'] = 'list';
+    $switch['#columns'] = 3;
+    $html = (string) \Drupal::service('renderer')->renderInIsolation($switch);
+    $this->assertStringContainsString('data-msc-views hidden', $html);
+    $this->assertStringContainsString('aria-pressed="true" data-msc-view="list"', $html);
+    $this->assertStringContainsString('aria-pressed="false" data-msc-view="cards"', $html);
+    $this->assertStringContainsString('msc-list msc-list--list msc-list--cols-3', $html, 'Cards per row is ready for the grid.');
 
     // A services card (no new keys) renders as before.
     $services['#facilities_label'] = '';

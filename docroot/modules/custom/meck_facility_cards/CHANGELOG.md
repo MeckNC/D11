@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 – Dec. 13, 2026
+
+- New setting **Show grid and list icons** (after Cards per row): visitors switch between regular
+  cards and wide rows, as on Park Search. Off for saved blocks; the page opens with the Card type
+  chosen. Cards per row shows when the icons are on.
+
 ## 1.1.3 – Dec. 13, 2026
 
 - The Card color and category color pickers offer every Meck Colors group, Park and Rec included
