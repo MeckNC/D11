@@ -11,6 +11,12 @@ services:
       - '@config.factory'
       - '@stream_wrapper_manager'
   Drupal\responsive_photo_gallery\GalleryBuilder: '@responsive_photo_gallery.builder'
+  # 1.7.0: the Photo collection grid block.
+  responsive_photo_gallery.collection_grid:
+    class: Drupal\responsive_photo_gallery\CollectionGridBuilder
+    arguments: ['@responsive_photo_gallery.builder']
+    calls:
+      - [setStringTranslation, ['@string_translation']]
   logger.channel.responsive_photo_gallery:
     parent: logger.channel_base
     arguments: ['responsive_photo_gallery']

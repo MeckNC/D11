@@ -191,6 +191,69 @@ block.settings.responsive_photo_gallery:
       type: boolean
       label: 'No heading'
 
+block.settings.responsive_photo_collection_grid:
+  type: block_settings
+  label: 'Photo collection grid block (1.7.0)'
+  mapping:
+    width:
+      type: string
+      label: 'Width in the column (full, 75, 67 or 50)'
+    place:
+      type: string
+      label: 'Place the block (left, center or right)'
+    items:
+      type: sequence
+      label: 'Collections'
+      sequence:
+        type: mapping
+        label: 'Collection'
+        mapping:
+          collection:
+            type: string
+            label: 'Acquia DAM collection ID'
+          title:
+            type: label
+            label: 'Title on the tile'
+          cover:
+            type: string
+            label: 'Cover image media UUID'
+          section:
+            type: label
+            label: 'Section heading above this collection'
+    columns_wide:
+      type: integer
+      label: 'Tiles per row on wide screens'
+    show_count:
+      type: boolean
+      label: 'Show the number of photos'
+    download:
+      type: boolean
+      label: 'Download full-size link in the overlay'
+    credits:
+      type: string
+      label: 'Photo credits: overlay or none'
+    grid_key:
+      type: string
+      label: 'Grid id key'
+    heading:
+      type: label
+      label: 'Title (optional)'
+    heading_level:
+      type: string
+      label: 'Heading level (1-6)'
+    heading_display:
+      type: string
+      label: 'Display heading style (empty, 1-6 or hidden)'
+    heading_highlight:
+      type: string
+      label: 'Highlight'
+    heading_center:
+      type: boolean
+      label: 'Text align center'
+    heading_none:
+      type: boolean
+      label: 'No heading'
+
 responsive_photo_gallery.settings:
   type: config_object
   label: 'Responsive photo gallery settings'

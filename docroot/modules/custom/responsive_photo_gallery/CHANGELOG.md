@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.7.0 – Dec. 14, 2026
+
+- New Layout Builder block "Photo collection grid" (Mike, Dec. 14), to replace embedded Widen
+  portal iframes such as the photos site's "Latest Photo Collections" (portal f7exihds). Editors
+  add 1 to 30 Acquia DAM collections with the same collection picker as the gallery, each with an
+  optional tile title, cover image (Meck media picker, Acquia DAM first; default: the collection's
+  first photo) and section heading. Visitors see a grid of tiles (cover, title, photo count); a
+  tile opens the collection in the gallery's photo viewer with previous/next, a thumbnail strip,
+  alt text and credits from the DAM, and an address (`#<grid>-<collection>[-<photo>]`) that opens
+  the same photo when shared.
+- Reads only the site's copy of each collection (Meck DAM Collections), never Acquia DAM while a
+  page is shown. Saving the block marks each collection as used and reads any the site has not
+  copied yet, so cron and the DAM webhooks keep it fresh.
+- Accessibility: tiles are buttons named by their title and photo count; the viewer is a modal
+  dialog (focus kept inside, Esc closes and returns to the tile, arrow keys change photos);
+  targets at least 44px; reduced motion and forced colors respected; covers are decorative
+  (`alt=""`), viewer photos use the DAM alt text. Covers load lazily; viewer photos load only when
+  a collection is opened. Without JavaScript each tile lists links to its photos.
+- Layout editors see a note on a tile whose collection has not been read yet, is no longer in the
+  DAM or has no released photos; visitors don't see those tiles.
+- The gallery's photo viewer script is now shared (`Drupal.responsivePhotoGallery.createLightbox`);
+  galleries behave as before.
+
 ## 1.6.0 – Dec. 12, 2026
 
 - Photos from an Acquia DAM collection (Mike, Dec. 12). "Photos": pick photos one by one (as

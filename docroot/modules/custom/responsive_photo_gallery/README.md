@@ -208,6 +208,25 @@ from the DAM search API, so a media type filter can't reach it. Inside the
 
 To confirm on a site (read only), see the Drush checks in the guide.
 
+## Editor steps: Photo collection grid (1.7.0)
+
+Needs Meck DAM Collections on the site.
+
+1. In Layout Builder, **Add block → Mecklenburg Components → Photo collection grid**.
+2. Optional **Title**, for example "Latest photo collections" (it also names the grid).
+3. For each collection (1 to 30; **Add another collection** for more):
+   - **Section heading** (optional) starts a group, for example "Events"; the collections after
+     it stay in the group until the next section heading.
+   - **Acquia DAM collection**: start typing its name and pick it from the list.
+   - **Title on the tile** (optional; default: the collection's name).
+   - **Cover image** (optional; default: the collection's first photo), picked from Acquia DAM.
+   - **Remove this collection when saving** takes a saved collection out.
+4. **Display**: tiles per row on wide screens (2–4; phones show 1, tablets 2), photo count,
+   photo credits, and a "Download full size" link in the viewer.
+
+To replace the Widen portal on the photos site (node 1), add the block above the embed, pick the
+portal's collections in the same order, save, check the page, then remove the embed block.
+
 ## Editor steps: field formatters
 
 1. Go to **Structure > Content types > (type) > Manage display > Default**.
