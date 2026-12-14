@@ -149,8 +149,19 @@ class ModerationStatusTest extends KernelTestBase {
     $storage = \Drupal::service('plugin.manager.layout_builder.section_storage')->load('overrides', [
       'entity' => \Drupal\Core\Plugin\Context\EntityContext::fromEntity($node),
     ]);
+    foreach ($storage->getDefaultSectionStorage()->getSections() as $section) {
+      $storage->appendSection($section);
+    }
     \Drupal::service('layout_builder.tempstore_repository')->set($storage);
 
+    // 1.1.1: an unchanged copy (what opening Layout Builder makes) is not
+    // an unsaved change.
+    $html = $this->renderItem('/node/' . $node->id() . '/layout', $permissions);
+    $this->assertStringNotContainsString('Unsaved layout changes', $html);
+
+    // A real edit is.
+    $storage->appendSection(new \Drupal\layout_builder\Section('layout_onecol'));
+    \Drupal::service('layout_builder.tempstore_repository')->set($storage);
     $html = $this->renderItem('/node/' . $node->id() . '/layout', $permissions);
     $this->assertStringContainsString('Unsaved layout changes', $html);
   }

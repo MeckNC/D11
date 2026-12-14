@@ -18,3 +18,9 @@ When the published page has a newer draft, the top bar shows the green status ba
 It replaces core's single "Published (Draft available)" badge (core's Page Context item is
 swapped for `MeckPageContext` in `hook_top_bar_item_alter()`), and the "Draft available"
 button that was next to State. Editors who can't see drafts don't get the badge.
+
+## 1.1.1 (Dec. 13, 2026)
+
+"Unsaved layout changes" shows only when the layout being edited differs from the saved one.
+Opening Layout Builder always keeps a copy of the layout (core's PrepareLayout), so the badge
+used to show even right after Save.

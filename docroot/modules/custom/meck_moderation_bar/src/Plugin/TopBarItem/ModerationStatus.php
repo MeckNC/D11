@@ -162,7 +162,7 @@ final class ModerationStatus extends TopBarItemBase implements ContainerFactoryP
       // Depends on the layout tempstore, which has no cache tag.
       $cacheability->setCacheMaxAge(0);
       $storage = $this->routeMatch->getParameter('section_storage');
-      if ($storage instanceof SectionStorageInterface && $this->layoutTempstore->has($storage)) {
+      if ($storage instanceof SectionStorageInterface && $this->hasUnsavedChanges($storage, $latest)) {
         $items['unsaved'] = [
           '#type' => 'html_tag',
           '#tag' => 'span',
@@ -208,6 +208,34 @@ final class ModerationStatus extends TopBarItemBase implements ContainerFactoryP
         'attributes' => new Attribute($attributes),
       ],
     ];
+  }
+
+
+  /**
+   * Whether the layout being edited differs from the saved one (1.1.1).
+   *
+   * Opening Layout Builder always puts a copy of the layout in the tempstore
+   * (core's PrepareLayout), so "a copy exists" said "Unsaved layout changes"
+   * right after a save. Only a copy whose sections differ from the saved
+   * layout counts.
+   */
+  protected function hasUnsavedChanges(SectionStorageInterface $storage, ContentEntityInterface $saved): bool {
+    if (!$this->layoutTempstore->has($storage)) {
+      return FALSE;
+    }
+    $editing = array_map(static fn($section) => $section->toArray(), $this->layoutTempstore->get($storage)->getSections());
+    if (!$storage instanceof \Drupal\layout_builder\Plugin\SectionStorage\OverridesSectionStorage || !$saved->hasField(\Drupal\layout_builder\Plugin\SectionStorage\OverridesSectionStorage::FIELD_NAME)) {
+      return TRUE;
+    }
+    $field = $saved->get(\Drupal\layout_builder\Plugin\SectionStorage\OverridesSectionStorage::FIELD_NAME);
+    $stored = array_map(static fn($section) => $section->toArray(), $field->getSections());
+    if (!$stored) {
+      // Not overridden yet: the copy starts from the content type's default
+      // layout (or is still empty). Either is unchanged.
+      $defaults = array_map(static fn($section) => $section->toArray(), $storage->getDefaultSectionStorage()->getSections());
+      return $editing && $editing != $defaults;
+    }
+    return $editing != $stored;
   }
 
 }
