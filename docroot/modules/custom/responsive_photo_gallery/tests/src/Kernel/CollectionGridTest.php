@@ -114,7 +114,8 @@ class CollectionGridTest extends KernelTestBase {
     $this->assertStringContainsString('Town hall, Dec. 2', $html);
     $this->assertStringNotContainsString('Nothing released', $html);
     // Section headings one level below the block heading.
-    $this->assertMatchesRegularExpression('/<h3[^>]*rpg-cg__section[^>]*>\s*Parks/', $html);
+    $this->assertMatchesRegularExpression('/<h3[^>]*rpg-cg__section meckco-heading-3[^>]*>\s*Parks/', $html);
+    $this->assertStringContainsString('rpg-cg__title meckco-heading-5', $html);
     $this->assertMatchesRegularExpression('/<h3[^>]*rpg-cg__section[^>]*>\s*Events/', $html);
     // Counts: released photos only.
     $this->assertStringContainsString('2 photos', $html);
@@ -153,7 +154,9 @@ class CollectionGridTest extends KernelTestBase {
     ]);
     $this->assertStringContainsString('has not been read from Acquia DAM yet', $html);
     $this->assertStringContainsString('no released photos', $html);
-    $this->assertStringContainsString('disabled', $html);
+    // 1.7.1: no tiles for collections without photos, only the note.
+    $this->assertStringNotContainsString('data-rpg-cg-open=', $html);
+    $this->assertStringContainsString('Coming soon', $html);
   }
 
   /**

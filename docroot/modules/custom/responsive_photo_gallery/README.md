@@ -222,7 +222,11 @@ Needs Meck DAM Collections on the site.
    - **Cover image** (optional; default: the collection's first photo), picked from Acquia DAM.
    - **Remove this collection when saving** takes a saved collection out.
 4. **Display**: tiles per row on wide screens (2–4; phones show 1, tablets 2), photo count,
-   photo credits, and a "Download full size" link in the viewer.
+   photo credits, and a "Download full size" link in the viewer (on by default from 1.7.1).
+
+In the viewer, visitors can click a photo (or **Zoom in**) to zoom in; drag or use the arrow keys
+to move around, and click again, **Zoom out** or Esc to go back. While photos download, a progress
+ring shows and the photo controls wait until they're in.
 
 To replace the Widen portal on the photos site (node 1), add the block above the embed, pick the
 portal's collections in the same order, save, check the page, then remove the embed block.

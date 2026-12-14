@@ -359,6 +359,21 @@
    * A photo for the overlay, from the data-rpg-* attributes of a gallery
    * link or featured thumbnail.
    */
+  // The widest candidate in a srcset ("url 2400w, …"), else the fallback.
+  const widest = (srcset, fallback) => {
+    let best = fallback;
+    let max = 0;
+    (srcset || '').split(',').forEach((part) => {
+      const [url, size] = part.trim().split(/\s+/);
+      const w = parseInt(size, 10) || 0;
+      if (url && w > max) {
+        max = w;
+        best = url;
+      }
+    });
+    return best;
+  };
+
   const entryFromData = (data) => ({
     full: data.rpgFull,
     srcset: data.rpgSrcset || '',
@@ -368,6 +383,7 @@
     caption: data.rpgCaption || '',
     credit: data.rpgCredit || '',
     download: data.rpgDownload || '',
+    zoom: data.rpgDownload || widest(data.rpgSrcset, data.rpgFull),
     downloadMeta: data.rpgDownloadMeta || '',
     thumb: data.rpgThumb || '',
   });
@@ -416,6 +432,191 @@
     let opener = null;
     const name = (entry) => entry.caption || entry.alt || '';
     const several = () => entries.length > 1;
+    const figure = img.closest('figure') || img.parentElement;
+
+    // 1.7.1: loading progress. While the photo (and, for a collection, its
+    // thumbnails) load, a progress ring shows how many are in, and the photo
+    // controls are inactive (aria-disabled, still focusable, so focus never
+    // drops). Close and Esc always work. After WAIT ms the controls come back
+    // even if some images are still on their way.
+    const WAIT = 30000;
+    const loader = document.createElement('div');
+    loader.className = 'rpg-lightbox__loading';
+    loader.hidden = true;
+    loader.innerHTML = '<span class="rpg-lightbox__ring" aria-hidden="true"><span class="rpg-lightbox__ring-spin"></span></span><span class="rpg-lightbox__loading-text" aria-hidden="true"></span><span class="visually-hidden" role="status"></span>';
+    const loaderText = loader.querySelector('.rpg-lightbox__loading-text');
+    const loaderStatus = loader.querySelector('[role="status"]');
+    figure.appendChild(loader);
+    let busy = false;
+    let waiting = new Set();
+    let loadTotal = 0;
+    let giveUp = null;
+    const controls = () => [lbPrev, lbNext, download, zoomButton, ...(thumbs ? thumbs.querySelectorAll('button') : [])].filter(Boolean);
+    const setBusy = (on) => {
+      busy = on;
+      dialog.classList.toggle('rpg-lightbox--busy', on);
+      dialog.setAttribute('aria-busy', on ? 'true' : 'false');
+      controls().forEach((el) => {
+        if (on) {
+          el.setAttribute('aria-disabled', 'true');
+        }
+        else {
+          el.removeAttribute('aria-disabled');
+        }
+      });
+      loader.hidden = !on;
+      if (!on) {
+        window.clearTimeout(giveUp);
+        loaderStatus.textContent = '';
+      }
+    };
+    const progress = () => {
+      const done = loadTotal - waiting.size;
+      loader.style.setProperty('--rpg-progress', loadTotal ? String(done / loadTotal) : '0');
+      loaderText.textContent = loadTotal > 1
+        ? Drupal.t('Loading photos: @done of @total', { '@done': done, '@total': loadTotal })
+        : Drupal.t('Loading photo…');
+      if (!waiting.size) {
+        setBusy(false);
+      }
+    };
+    // Waits for these images (those not loaded yet) before the controls work.
+    const waitFor = (images) => {
+      if (!busy) {
+        // A new round of downloads: count from zero again.
+        loadTotal = 0;
+      }
+      images.forEach((el) => {
+        if (el.complete && el.naturalWidth) {
+          return;
+        }
+        if (!waiting.has(el)) {
+          waiting.add(el);
+          loadTotal += 1;
+          const done = () => {
+            el.removeEventListener('load', done);
+            el.removeEventListener('error', done);
+            if (waiting.delete(el)) {
+              progress();
+            }
+          };
+          el.addEventListener('load', done);
+          el.addEventListener('error', done);
+        }
+      });
+      if (waiting.size) {
+        if (!busy) {
+          setBusy(true);
+          loaderStatus.textContent = loadTotal > 1 ? Drupal.t('Loading photos, please wait.') : Drupal.t('Loading photo, please wait.');
+          window.clearTimeout(giveUp);
+          giveUp = window.setTimeout(() => {
+            waiting = new Set();
+            setBusy(false);
+          }, WAIT);
+        }
+        progress();
+      }
+    };
+    const resetLoading = () => {
+      waiting = new Set();
+      loadTotal = 0;
+      setBusy(false);
+    };
+
+    // 1.7.1: click (or the Zoom button) to zoom in. Zoomed, the photo shows at
+    // the size of its largest file inside a scrollable frame: drag, scroll or
+    // use the arrow keys to move around; click again, the button or Esc to
+    // zoom out.
+    const ZOOM = 2.5;
+    let zoomed = false;
+    const zoomButton = document.createElement('button');
+    zoomButton.type = 'button';
+    zoomButton.className = `${closeButton.className.replace('rpg-lightbox__close', '')} rpg-lightbox__zoom`.trim();
+    zoomButton.setAttribute('aria-pressed', 'false');
+    zoomButton.innerHTML = '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M10 3a7 7 0 0 1 5.6 11.2l5.1 5.1-1.4 1.4-5.1-5.1A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm-1 2h2v2h2v2h-2v2H9v-2H7V9h2z"/></svg><span></span>';
+    const zoomLabel = zoomButton.querySelector('span');
+    closeButton.parentNode.insertBefore(zoomButton, closeButton);
+    const setZoom = (on, x, y) => {
+      if (on === zoomed) {
+        return;
+      }
+      if (on) {
+        const box = img.getBoundingClientRect();
+        if (!box.width) {
+          return;
+        }
+        const fx = x === undefined ? 0.5 : (x - box.left) / box.width;
+        const fy = y === undefined ? 0.5 : (y - box.top) / box.height;
+        figure.style.height = `${figure.getBoundingClientRect().height}px`;
+        const entry = entries[current] || {};
+        const big = entry.zoom || entry.download || widest(entry.srcset, entry.full);
+        if (big && img.currentSrc !== big) {
+          img.removeAttribute('srcset');
+          img.src = big;
+          waitFor([img]);
+        }
+        img.style.width = `${Math.round(box.width * ZOOM)}px`;
+        img.style.maxWidth = 'none';
+        img.style.maxHeight = 'none';
+        zoomed = true;
+        dialog.classList.add('rpg-lightbox--zoomed');
+        figure.tabIndex = 0;
+        figure.scrollLeft = fx * img.offsetWidth - figure.clientWidth / 2;
+        figure.scrollTop = fy * img.offsetHeight - figure.clientHeight / 2;
+      }
+      else {
+        zoomed = false;
+        dialog.classList.remove('rpg-lightbox--zoomed');
+        figure.removeAttribute('tabindex');
+        figure.style.height = '';
+        img.style.width = '';
+        img.style.maxWidth = '';
+        img.style.maxHeight = '';
+      }
+      zoomButton.setAttribute('aria-pressed', zoomed ? 'true' : 'false');
+      zoomLabel.textContent = zoomed ? Drupal.t('Zoom out') : Drupal.t('Zoom in');
+      img.title = zoomed ? Drupal.t('Click to zoom out') : Drupal.t('Click to zoom in');
+    };
+    zoomButton.addEventListener('click', () => {
+      if (!busy) {
+        setZoom(!zoomed);
+      }
+    });
+    // Drag to move around a zoomed photo with a mouse; a click without a
+    // drag zooms in or out.
+    let drag = null;
+    img.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse' && event.button === 0) {
+        drag = { x: event.clientX, y: event.clientY, left: figure.scrollLeft, top: figure.scrollTop, moved: false };
+        if (zoomed) {
+          event.preventDefault();
+        }
+      }
+    });
+    window.addEventListener('pointermove', (event) => {
+      if (!drag || !zoomed) {
+        return;
+      }
+      const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) {
+        drag.moved = true;
+      }
+      figure.scrollLeft = drag.left - dx;
+      figure.scrollTop = drag.top - dy;
+    });
+    window.addEventListener('pointerup', () => {
+      window.setTimeout(() => {
+        drag = null;
+      }, 0);
+    });
+    img.addEventListener('click', (event) => {
+      if (busy || (drag && drag.moved)) {
+        return;
+      }
+      setZoom(!zoomed, event.clientX, event.clientY);
+    });
+    img.addEventListener('dragstart', (event) => event.preventDefault());
 
     const markThumb = () => {
       if (!thumbs) {
@@ -441,6 +642,7 @@
       }
       current = (i + total) % total;
       const entry = entries[current];
+      setZoom(false);
       img.removeAttribute('srcset');
       img.src = entry.full;
       if (entry.srcset) {
@@ -484,6 +686,9 @@
         }
       }
       status.textContent = announce ? fill(status.dataset.rpgTemplate, values) : '';
+      zoomLabel.textContent = Drupal.t('Zoom in');
+      img.title = Drupal.t('Click to zoom in');
+      waitFor([img]);
       markThumb();
       if (options.onShow) {
         options.onShow(current);
@@ -511,12 +716,18 @@
         const thumb = document.createElement('img');
         thumb.src = entry.thumb || entry.full;
         thumb.alt = '';
-        thumb.loading = 'lazy';
         thumb.decoding = 'async';
         button.appendChild(thumb);
-        button.addEventListener('click', () => show(i, true));
+        button.addEventListener('click', () => go(i));
         thumbs.appendChild(button);
       });
+    };
+
+    // Photo changes wait until the current downloads are in.
+    const go = (i) => {
+      if (!busy) {
+        show(i, true);
+      }
     };
 
     const close = () => {
@@ -537,8 +748,12 @@
       if (swipe) {
         swipe.hidden = !several();
       }
+      resetLoading();
       buildThumbs();
       show(index || 0, false);
+      if (thumbs && several()) {
+        waitFor(Array.from(thumbs.querySelectorAll('img')));
+      }
       document.documentElement.classList.add('rpg-scroll-lock');
       if (!dialog.open) {
         dialog.showModal();
@@ -547,7 +762,17 @@
       markThumb();
     };
 
+    // Esc on a zoomed photo zooms out first; the next Esc closes.
+    dialog.addEventListener('cancel', (event) => {
+      if (zoomed) {
+        event.preventDefault();
+        setZoom(false);
+        zoomButton.focus();
+      }
+    });
     dialog.addEventListener('close', () => {
+      setZoom(false);
+      resetLoading();
       document.documentElement.classList.remove('rpg-scroll-lock');
       img.setAttribute('role', 'presentation');
       status.textContent = '';
@@ -570,18 +795,32 @@
       }
     });
     if (lbPrev && lbNext) {
-      lbPrev.addEventListener('click', () => show(current - 1, true));
-      lbNext.addEventListener('click', () => show(current + 1, true));
+      lbPrev.addEventListener('click', () => go(current - 1));
+      lbNext.addEventListener('click', () => go(current + 1));
     }
 
+    if (download) {
+      download.addEventListener('click', (event) => {
+        if (busy) {
+          event.preventDefault();
+        }
+      });
+    }
+
+    const PAN = { ArrowLeft: [-80, 0], ArrowRight: [80, 0], ArrowUp: [0, -80], ArrowDown: [0, 80] };
     dialog.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowLeft' && lbPrev && several()) {
+      if (zoomed && PAN[event.key] && !event.altKey && !event.ctrlKey && !event.metaKey) {
+        // Zoomed: the arrow keys move around the photo.
         event.preventDefault();
-        show(current - 1, true);
+        figure.scrollBy(PAN[event.key][0], PAN[event.key][1]);
+      }
+      else if (event.key === 'ArrowLeft' && lbPrev && several()) {
+        event.preventDefault();
+        go(current - 1);
       }
       else if (event.key === 'ArrowRight' && lbNext && several()) {
         event.preventDefault();
-        show(current + 1, true);
+        go(current + 1);
       }
       else if (event.key === 'Tab') {
         // Keep Tab and Shift+Tab inside the dialog.
@@ -614,7 +853,7 @@
       }
     });
     img.addEventListener('pointerup', (event) => {
-      if (startX === null || !lbNext || !several()) {
+      if (startX === null || !lbNext || !several() || zoomed) {
         startX = null;
         return;
       }
@@ -622,7 +861,7 @@
       const dy = event.clientY - startY;
       startX = null;
       if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
-        show(current + (dx < 0 ? 1 : -1), true);
+        go(current + (dx < 0 ? 1 : -1));
       }
     });
     img.addEventListener('pointercancel', () => {
@@ -667,7 +906,7 @@
   }
 
   // Shared with the Photo collection grid (collection_grid.js, 1.7.0).
-  Drupal.responsivePhotoGallery = { createLightbox, fill, reducedMotion };
+  Drupal.responsivePhotoGallery = { createLightbox, entryFromData, fill, reducedMotion };
 
   // Lazy images that are not loaded yet would print as blanks.
   window.addEventListener('beforeprint', () => {

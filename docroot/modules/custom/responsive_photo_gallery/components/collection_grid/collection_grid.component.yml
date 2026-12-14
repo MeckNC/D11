@@ -43,6 +43,14 @@ props:
     editor_notes:
       type: boolean
       default: false
+    skipped:
+      type: array
+      title: 'Collections left out (no photos), for the editor note (1.7.1)'
+      items:
+        type: object
+        properties:
+          title: { type: string }
+          note: { type: string }
     sections:
       type: array
       title: Groups of tiles; heading may be empty
