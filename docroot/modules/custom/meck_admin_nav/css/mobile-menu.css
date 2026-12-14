@@ -1,0 +1,20 @@
+/**
+ * @file
+ * Admin menu on phones and tablets (Navigation, below 64rem). 1.2.1.
+ *
+ * Core opens a submenu (Structure, Content…) in a panel 100vh tall that
+ * starts below the top bar, so on a phone its end is below the screen, and
+ * the sidebar's user/footer area (z-index 701, above the panel's 601) covers
+ * its last links: a long menu could not be scrolled to its end. The panel now
+ * fits the visible screen (dvh, which follows the browser's own bars) and
+ * leaves room at the end for the footer, so every link can be scrolled to.
+ */
+@media (max-width: 63.99rem) {
+  :is(#extra-specificity-hack, [data-drupal-admin-styles]) [data-toolbar-popover-wrapper] {
+    block-size: calc(100vh - var(--admin-toolbar-sidebar-header, 0px));
+    block-size: calc(100dvh - var(--admin-toolbar-sidebar-header, 0px));
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-block-end: calc(var(--admin-toolbar-space-16, 1rem) + 9rem + env(safe-area-inset-bottom, 0px));
+  }
+}
