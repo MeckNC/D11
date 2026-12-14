@@ -67,7 +67,7 @@ class PhotoCollectionGridBlock extends BlockBase implements ContainerFactoryPlug
       'items' => [],
       'columns_wide' => 3,
       'show_count' => TRUE,
-      'download' => FALSE,
+      'download' => TRUE,
       'credits' => 'overlay',
       'grid_key' => '',
       'label_display' => '0',

@@ -47,21 +47,7 @@
       if (!template) {
         return { list: [], title: '' };
       }
-      const list = Array.from(template.content.querySelectorAll('[data-rpg-full]')).map((el) => {
-        const d = el.dataset;
-        return {
-          full: d.rpgFull,
-          srcset: d.rpgSrcset || '',
-          width: d.rpgWidth || '',
-          height: d.rpgHeight || '',
-          alt: d.rpgAlt || '',
-          caption: d.rpgCaption || '',
-          credit: d.rpgCredit || '',
-          download: d.rpgDownload || '',
-          downloadMeta: d.rpgDownloadMeta || '',
-          thumb: d.rpgThumb || '',
-        };
-      });
+      const list = Array.from(template.content.querySelectorAll('[data-rpg-full]')).map((el) => Drupal.responsivePhotoGallery.entryFromData(el.dataset));
       return { list, title: template.dataset.rpgCgTitle || '' };
     };
 

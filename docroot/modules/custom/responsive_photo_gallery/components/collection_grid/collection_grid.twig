@@ -8,6 +8,10 @@
  * loads) until the collection opens; collection_grid.js reads them. Without
  * JavaScript the tiles are hidden and each collection is a plain list of
  * links to its photos, so nothing is out of reach.
+ *
+ * 1.7.1: section headings and tile titles use the Meck heading styles
+ * (meckco-heading-N); collections with no photos get no tile, and layout
+ * editors see one note listing them (skipped).
  */
 #}
 {% set uid = grid_id|default('rpg-cg-' ~ label)|clean_id %}
@@ -16,9 +20,17 @@
 {% set credits = credit_display|default('overlay') %}
 {% set style = '--rpg-cg-cols-narrow:' ~ cols.narrow|default(1) ~ ';--rpg-cg-cols-medium:' ~ cols.medium|default(2) ~ ';--rpg-cg-cols-wide:' ~ cols.wide|default(3) ~ ';' %}
 <div{{ attributes.addClass(['rpg', 'rpg-cg', 'rpg--theme-primary-color-purple', corners|default('rounded') == 'square' ? 'rpg--square' : 'rpg--rounded']).setAttribute('id', uid).setAttribute('style', style).setAttribute('data-rpg-cg', '').setAttribute('data-rpg-cg-id', uid) }}>
+  {% if editor_notes and skipped %}
+    <div class="rpg-cg__note" role="note">
+      <p><strong>{{ 'Only editors see this.'|t }}</strong> {{ 'These collections have no photos to show, so visitors don’t see them:'|t }}</p>
+      <ul>
+        {% for item in skipped %}<li>{{ item.title }}: {{ item.note }}</li>{% endfor %}
+      </ul>
+    </div>
+  {% endif %}
   {% for section in sections %}
     {% if section.heading %}
-      <h{{ level }} class="rpg-cg__section">{{ section.heading }}</h{{ level }}>
+      <h{{ level }} class="rpg-cg__section meckco-heading-{{ level }}">{{ section.heading }}</h{{ level }}>
     {% endif %}
     <ul class="rpg-cg__grid" role="list"{% if not section.heading %} aria-label="{{ label }}"{% endif %}>
       {% for tile in section.tiles %}
@@ -34,7 +46,7 @@
               {%- endif -%}
             </span>
             <span class="rpg-cg__text">
-              <span class="rpg-cg__title">{{ tile.title }}</span>
+              <span class="rpg-cg__title meckco-heading-5">{{ tile.title }}</span>
               {% if show_count %}
                 <span class="rpg-cg__count" id="{{ tile_id }}-count">
                   <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>

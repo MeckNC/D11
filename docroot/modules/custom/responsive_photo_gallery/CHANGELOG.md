@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.7.1 – Dec. 14, 2026
+
+- Photo collection grid (Mike, Dec. 14): tile titles use the Meck heading 5 style and section
+  headings the Meck heading style of their level (`meckco-heading-N`).
+- A collection with no photos to show gets no tile, for editors too; layout editors see one note
+  above the grid naming the collections left out and why (not read yet, gone from the DAM, nothing
+  released).
+- Photo viewer (gallery and grid): a progress ring and "Loading photos: n of N" while the photo
+  and, in a collection, its thumbnails download; Previous, Next, the thumbnails, Zoom and Download
+  stay inactive (`aria-disabled`, still focusable) until they're in, or for 30 seconds at most.
+  Close and Esc always work. The ring stops spinning when reduced motion is on.
+- Zoom: click the photo (or "Zoom in") to see it at 2.5 times, from its full-size file; drag,
+  scroll or use the arrow keys to move around; click, "Zoom out" or Esc to go back.
+- New Photo collection grids offer "Download full size" in the viewer by default.
+
 ## 1.7.0 – Dec. 14, 2026
 
 - New Layout Builder block "Photo collection grid" (Mike, Dec. 14), to replace embedded Widen

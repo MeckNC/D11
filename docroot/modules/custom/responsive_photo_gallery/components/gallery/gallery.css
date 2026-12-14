@@ -672,3 +672,67 @@ html.rpg-scroll-lock { overflow: hidden; }
   .rpg .usa-button.rpg__btn,
   .rpg-lightbox .usa-button.rpg-lightbox__btn { border: 2px solid ButtonText; background: ButtonFace; color: ButtonText; }
 }
+
+/* 1.7.1: loading progress and zoom in the overlay. */
+.rpg-lightbox .rpg-lightbox__figure { position: relative; }
+.rpg-lightbox .rpg-lightbox__loading {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background: rgb(27 27 27 / 0.72);
+  color: #fff;
+  font-size: 1rem;
+  border-radius: var(--rpg-radius, 12px);
+}
+.rpg-lightbox .rpg-lightbox__loading[hidden] { display: none; }
+/* Room for the progress ring before the first photo has arrived. */
+.rpg-lightbox--busy .rpg-lightbox__figure { min-height: min(60dvh, 24rem); }
+.rpg-lightbox .rpg-lightbox__ring {
+  position: relative;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  /* Fills clockwise as images arrive (--rpg-progress 0 to 1). */
+  background: conic-gradient(#fff calc(var(--rpg-progress, 0) * 360deg), rgb(255 255 255 / 0.25) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+}
+.rpg-lightbox .rpg-lightbox__ring-spin {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 6px solid transparent;
+  border-top-color: #73b3e7;
+  animation: rpg-spin 0.9s linear infinite;
+}
+@keyframes rpg-spin { to { transform: rotate(360deg); } }
+.rpg-lightbox [aria-disabled="true"] { cursor: progress; opacity: 0.55; }
+.rpg-lightbox .rpg-lightbox__img { cursor: zoom-in; }
+.rpg-lightbox--zoomed .rpg-lightbox__figure {
+  overflow: auto;
+  overscroll-behavior: contain;
+  text-align: start;
+}
+.rpg-lightbox--zoomed .rpg-lightbox__figure:focus-visible { outline: 3px solid #73b3e7; outline-offset: 2px; }
+.rpg-lightbox--zoomed .rpg-lightbox__img {
+  margin: 0;
+  border-radius: 0;
+  cursor: grab;
+  touch-action: pan-x pan-y pinch-zoom;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+.rpg-lightbox--zoomed .rpg-lightbox__img:active { cursor: grabbing; }
+.rpg-lightbox--zoomed .rpg-lightbox__caption { position: sticky; left: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .rpg-lightbox .rpg-lightbox__ring-spin { animation: none; border-color: transparent; }
+}
+@media (forced-colors: active) {
+  .rpg-lightbox .rpg-lightbox__ring { forced-color-adjust: none; background: conic-gradient(Highlight calc(var(--rpg-progress, 0) * 360deg), GrayText 0); }
+  .rpg-lightbox [aria-disabled="true"] { color: GrayText; }
+}

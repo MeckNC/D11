@@ -108,6 +108,7 @@ final class CollectionGridBuilder {
     $cover_settings = ['aspect' => 'landscape'] + $settings;
     $editor_notes = !empty($options['editor_notes']);
     $sections = [];
+    $skipped = [];
     $section = ['heading' => '', 'tiles' => []];
     foreach ($items as $delta => $item) {
       if ($item['section'] !== '' && ($section['tiles'] || $section['heading'] !== '')) {
@@ -143,11 +144,15 @@ final class CollectionGridBuilder {
           default => '',
         };
       }
-      if (!$photos && !$editor_notes) {
-        // Nothing to open: visitors don't see an empty tile.
+      $title = $item['title'] !== '' ? $item['title'] : ($listing['title'] !== '' ? $listing['title'] : (string) $this->t('Photo collection'));
+      if (!$photos) {
+        // 1.7.1: no tile for a collection with nothing to open; layout
+        // editors see it listed in one note above the grid.
+        if ($editor_notes) {
+          $skipped[] = ['title' => $title, 'note' => $note];
+        }
         continue;
       }
-      $title = $item['title'] !== '' ? $item['title'] : ($listing['title'] !== '' ? $listing['title'] : (string) $this->t('Photo collection'));
       $section['tiles'][] = array_filter([
         'key' => static::key($item['collection'], $delta),
         'title' => $title,
@@ -161,7 +166,7 @@ final class CollectionGridBuilder {
       $sections[] = $section;
     }
     $sections = array_values(array_filter($sections, static fn(array $s): bool => (bool) $s['tiles']));
-    if (!$sections) {
+    if (!$sections && !$skipped) {
       return [];
     }
     $wide = max(2, min(4, (int) ($options['columns_wide'] ?? 3)));
@@ -178,6 +183,7 @@ final class CollectionGridBuilder {
         'credit_display' => $settings['credit_display'] === 'none' ? 'none' : 'overlay',
         'download' => (bool) $settings['download'],
         'editor_notes' => $editor_notes,
+        'skipped' => $skipped,
         'sections' => $sections,
       ],
     ];
