@@ -6,6 +6,7 @@ namespace Drupal\Tests\responsive_photo_gallery\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\meck_dam_collections\CollectionSync;
+use Drupal\responsive_photo_gallery\GalleryBuilder;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -73,13 +74,26 @@ class CollectionGalleryTest extends KernelTestBase {
     $this->assertTrue($block->access(\Drupal::currentUser()));
     $build = $block->build();
     $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
-    $this->assertStringContainsString('https://mecknc.widen.net/content/ca1/original/Park_1.jpg', $html);
+    // 1.7.2: shown from Widen's resizable /jpeg/ rendition, never the
+    // original (Widen ignores sizes on /original/).
+    $this->assertStringContainsString('https://mecknc.widen.net/content/ca1/jpeg/Park_1.jpg?', $html);
+    $this->assertDoesNotMatchRegularExpression('#(src|srcset)="[^"]*/original/#', $html, 'No original as an image source.');
     $this->assertStringContainsString('alt="Children on a slide"', $html);
     $this->assertStringContainsString('Ann Lee', $html);
-    $this->assertStringContainsString('ca2/original/Park_2.jpg', $html);
+    $this->assertStringContainsString('ca2/jpeg/Park_2.jpg', $html);
     $this->assertStringNotContainsString('Park_3.jpg', $html, 'Not released: not shown.');
     $this->assertStringNotContainsString('Rules.pdf', $html, 'Not an image: not shown.');
     $this->assertContains('meck-dam-collection:' . self::ID, $build['#cache']['tags'] ?? $this->tags($build));
+  }
+
+  /**
+   * Widen originals map to their resizable rendition; other URLs don't.
+   */
+  public function testWidenRendition(): void {
+    $this->assertSame('https://mecknc.widen.net/content/ab12/jpeg/A%20b.jpg?v=1', GalleryBuilder::widenRendition('https://mecknc.widen.net/content/ab12/original/A%20b.jpg?v=1'));
+    $this->assertSame('https://mecknc.widen.net/content/ab12/png/Logo.PNG', GalleryBuilder::widenRendition('https://mecknc.widen.net/content/ab12/original/Logo.PNG'));
+    $this->assertSame('https://mecknc.widen.net/content/ab12/jpeg/A.jpg', GalleryBuilder::widenRendition('https://mecknc.widen.net/content/ab12/jpeg/A.jpg'));
+    $this->assertSame('https://example.com/content/ab12/original/A.jpg', GalleryBuilder::widenRendition('https://example.com/content/ab12/original/A.jpg'));
   }
 
   /**
