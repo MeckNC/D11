@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.4 – Dec. 14, 2026
+
+- The Title and Map heading use the Meck heading styles (Mike, Dec. 14). The component's own heading sizes are gone, and its heading margin no longer cancels the highlight bar's space.
+- The directory and map fill their column, so they take a 1-column section's full width like other Meck components. The wrapper no longer adds its own maximum width (87.5rem) and side padding (up to 4rem). No update hook: run `drush cr`.
+
 ## 1.4.3 – Dec. 12, 2026
 
 - Fix: the "Print Listings" button opened no print window in 1.4.1 and 1.4.2. Its script still looked for the `<h1>` that 1.4.1 removed. No update hook: run `drush cr`.
