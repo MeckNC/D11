@@ -59,6 +59,12 @@ block.settings.meck_news_listing:
     show_search:
       type: boolean
       label: 'Show the search bar (keywords, Search, Sort by)'
+    per_page:
+      type: integer
+      label: 'Stories per page with a pager (3, 6, 9 or 12; 0: the Layout) (1.5.0, Meck Tabbed)'
+    show_count:
+      type: boolean
+      label: 'Show "Displaying 1 - 6 of 54" (1.5.0)'
     card_layout:
       type: string
       label: 'Card layout (grid or list)'

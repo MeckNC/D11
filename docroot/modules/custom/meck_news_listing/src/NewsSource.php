@@ -107,8 +107,12 @@ class NewsSource {
    * @return array{items: array<int, array>, total: int, pager: bool}
    *   Card data, the total and whether a pager was set up.
    */
-  public function page(string $display, array $args, bool $preview = FALSE, bool $images = FALSE, array $departments = [], string $keys = '', string $sort = ''): array {
+  public function page(string $display, array $args, bool $preview = FALSE, bool $images = FALSE, array $departments = [], string $keys = '', string $sort = '', int $per_page = 0): array {
     $display = isset(self::DISPLAYS[$display]) ? $display : 'block_2';
+    // 1.5.0: $per_page stories a page with a pager (the paged display).
+    if ($per_page > 0) {
+      $display = 'block_1';
+    }
     $view_display = self::VIEW_DISPLAY[$display] ?? $display;
     $view = Views::getView(self::VIEW);
     if (!$view || !$view->setDisplay($view_display) || !$view->access($view_display)) {
@@ -127,6 +131,11 @@ class NewsSource {
       $view->meck_categories = explode('+', (string) $args[0]);
       $args[0] = 'all';
     }
+    if ($per_page > 0) {
+      $view->setItemsPerPage($per_page);
+    }
+    // 1.5.0: the total for "Displaying 1 - 6 of 54", with or without a pager.
+    $view->get_total_rows = TRUE;
     $view->setArguments($args);
     $view->block_preview = $preview;
     // meck_search SiteScope: County News stories only for these departments.

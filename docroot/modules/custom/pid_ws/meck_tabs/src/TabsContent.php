@@ -412,6 +412,70 @@ class TabsContent {
   }
 
   /**
+   * The saved facilities as nodes for the autocomplete (1.6.0).
+   *
+   * @return \Drupal\node\NodeInterface[]|null
+   *   The nodes (in order), or NULL when this site has no Facility type.
+   */
+  public function listingFacilities(array $uuids): ?array {
+    if (!$this->entityTypeManager->hasDefinition('node_type') || !$this->entityTypeManager->getStorage('node_type')->load('facility')) {
+      return NULL;
+    }
+    if (!$uuids) {
+      return [];
+    }
+    $nodes = $this->entityTypeManager->getStorage('node')->loadByProperties(['uuid' => $uuids]);
+    $by_uuid = [];
+    foreach ($nodes as $node) {
+      $by_uuid[$node->uuid()] = $node;
+    }
+    return array_values(array_filter(array_map(static fn(string $uuid) => $by_uuid[$uuid] ?? NULL, $uuids)));
+  }
+
+  /**
+   * Facility node UUIDs from an autocomplete value (1.6.0).
+   */
+  public static function facilityUuids(mixed $values): array {
+    $ids = [];
+    foreach ((array) $values as $value) {
+      $id = is_array($value) ? ($value['target_id'] ?? NULL) : $value;
+      if (is_numeric($id)) {
+        $ids[] = (int) $id;
+      }
+    }
+    if (!$ids) {
+      return [];
+    }
+    $out = [];
+    $nodes = \Drupal::entityTypeManager()->getStorage('node')->loadMultiple($ids);
+    foreach ($ids as $id) {
+      if (isset($nodes[$id]) && $nodes[$id]->bundle() === 'facility') {
+        $out[] = (string) $nodes[$id]->uuid();
+      }
+    }
+    return TabsListing::uuids($out);
+  }
+
+  /**
+   * Age group or program type options for Events (1.6.0): UUID => name, or
+   * NULL when the vocabulary is missing (as the Events listing hides it).
+   */
+  public function listingTerms(string $key): ?array {
+    $vid = ['age_groups' => 'age_group', 'program_types' => 'program_type'][$key] ?? NULL;
+    if ($vid === NULL || !\Drupal::hasService('meck_events_listing.term_options')) {
+      return NULL;
+    }
+    try {
+      $terms = \Drupal::service('meck_events_listing.term_options');
+      return $terms->hasVocabulary($vid) ? array_map('strval', $terms->options($vid)) : NULL;
+    }
+    catch (\Throwable $e) {
+      $this->logger->warning('Meck Tabbed: @vid terms could not be loaded: @m', ['@vid' => $vid, '@m' => $e->getMessage()]);
+      return NULL;
+    }
+  }
+
+  /**
    * Department options: UUID => name (1.5.0), as the listings offer them.
    */
   public function listingDepartments(): array {

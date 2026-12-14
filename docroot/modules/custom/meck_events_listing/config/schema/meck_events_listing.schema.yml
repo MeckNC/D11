@@ -66,3 +66,6 @@ block.settings.meck_events_listing:
     show_search:
       type: boolean
       label: 'Show the search bar (keywords, Search, Sort by)'
+    show_count:
+      type: boolean
+      label: 'Show "Displaying 1 - 6 of 54" (1.7.0)'

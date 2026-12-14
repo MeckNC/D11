@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0 – Dec. 14, 2026
+
+- "Show the number of stories" ("Displaying 1 - 6 of 54") above the cards, for listings without
+  the search bar (which shows its own count). Off by default.
+- `per_page` (set by Meck Tabbed 1.6.0, not in this form): 3, 6, 9 or 12 stories a page with a
+  pager. Saved blocks are unchanged.
+
 ## 1.4.6 – Dec. 12, 2026
 
 - #988: the cards per row follow the number of cards, so no card sits alone on the

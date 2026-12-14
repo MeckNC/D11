@@ -54,6 +54,10 @@
   {% endif %}
 
   <div class="meck-events-listing__list" data-mel-list>
+    {% if count and count.total %}
+      {% set first = count.start %}{% set last = count.end %}{% set total = count.total %}
+      <p class="meck-listing-count">{% trans %}Displaying {{ first }} - {{ last }} of {{ total }}{% endtrans %}</p>
+    {% endif %}
     {% if cards %}
     <ul class="event-list event-list--cols-{{ columns }}">
       {% for card in cards %}

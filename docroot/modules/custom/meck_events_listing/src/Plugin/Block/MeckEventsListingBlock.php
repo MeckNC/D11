@@ -66,6 +66,8 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
     'columns' => 3,
     // 1.4.0: the Figma listing search row (keywords, Search, Sort by).
     'show_search' => FALSE,
+    // 1.7.0: "Displaying 1 - 6 of 54" above the List view.
+    'show_count' => FALSE,
   ];
 
   /**
@@ -224,6 +226,13 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
       '#default_value' => $c['show_search'],
       '#description' => $this->t('A keyword search box, a Search button and Sort by (Relevance, Soonest first, Latest first) in one row above the events, with the number of results. Best with a pager.'),
     ];
+    $form['show_count'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Show the number of events ("Displaying 1 - 6 of 54")'),
+      '#default_value' => $c['show_count'],
+      '#description' => $this->t('Above the List view. The search bar shows its own count, so this is for listings without it.'),
+      '#states' => ['visible' => [':input[name="settings[show_search]"]' => ['checked' => FALSE]]],
+    ];
     $form['columns'] = [
       '#type' => 'select',
       '#title' => $this->t('Card-grid columns'),
@@ -350,6 +359,7 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
       'pagination' => $form_state->getValue('pagination'),
       'columns' => $form_state->getValue('columns'),
       'show_search' => (bool) $form_state->getValue('show_search'),
+      'show_count' => (bool) $form_state->getValue('show_count'),
       'facilities' => $this->terms->uuidsForNodeValues($form_state->getValue('facilities')),
       'departments' => array_keys(array_filter((array) $form_state->getValue('departments'))),
       'display_images' => $form_state->getValue('display_images'),
@@ -550,6 +560,7 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
       '#grid' => TRUE,
       '#columns' => $c['columns'],
       '#search' => $c['show_search'] ? $this->searchRow($keys, $sort, $page['range'] ?? NULL) : NULL,
+      '#count' => $c['show_count'] && !$c['show_search'] && $cards ? ($page['range'] ?? NULL) : NULL,
       '#icons' => $icons,
       '#attached' => [
         'library' => array_merge([

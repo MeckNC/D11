@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0 – Dec. 14, 2026
+
+- "Show the number of events" ("Displaying 1 - 6 of 54") above the List view, for listings without
+  the search bar (which shows its own count). Off by default; Meck Tabbed 1.6.0 turns it on for a
+  tab's own Events listing.
+
 ## 1.6.4 – Dec. 13, 2026
 
 - A meeting that will not be held shows "Will not be held" in the card's band, in place of In

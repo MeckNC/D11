@@ -65,7 +65,16 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
     // 1.4.0: 'grid' (cards in columns) or 'list' (Figma News Listing:
     // full-width cards, image on the left, summary).
     'card_layout' => 'grid',
+    // 1.5.0 (Meck Tabbed listings): stories per page with a pager, 0 for
+    // the Layout's own number; and the "Displaying 1 - 6 of 54" line.
+    'per_page' => 0,
+    'show_count' => FALSE,
   ];
+
+  /**
+   * 1.5.0: the stories-per-page choices (per_page).
+   */
+  public const PER_PAGE = [3, 6, 9, 12];
 
   /**
    * Card layouts.
@@ -163,6 +172,9 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
     if (!in_array($out['card_layout'], self::CARD_LAYOUTS, TRUE)) {
       $out['card_layout'] = self::DEFAULTS['card_layout'];
     }
+    if (!in_array($out['per_page'], self::PER_PAGE, TRUE)) {
+      $out['per_page'] = 0;
+    }
     return $out;
   }
 
@@ -232,6 +244,13 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
       '#title' => $this->t('Show the search bar'),
       '#default_value' => $c['show_search'],
       '#description' => $this->t('A keyword search box, a Search button and Sort by (Relevance, Newest first, Oldest first) in one row above the cards, with the number of results. Best with the Paged layout.'),
+    ];
+    $form['show_count'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Show the number of stories ("Displaying 1 - 6 of 54")'),
+      '#default_value' => $c['show_count'],
+      '#description' => $this->t('Above the cards. The search bar shows its own count, so this is for listings without it.'),
+      '#states' => ['visible' => [':input[name="settings[show_search]"]' => ['checked' => FALSE]]],
     ];
     $form['card_layout'] = [
       '#type' => 'radios',
@@ -372,7 +391,7 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
     $keys = [
       'display_title', 'title', 'title_tag', 'title_tag_style', 'layout',
       'display_images', 'teaser_title_tag', 'teaser_title_tag_style', 'columns',
-      'card_style', 'show_search', 'card_layout',
+      'card_style', 'show_search', 'card_layout', 'show_count',
     ];
     foreach ($keys as $key) {
       $values[$key] = $form_state->getValue($key);
@@ -382,6 +401,8 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
     $values['departments'] = array_keys(array_filter((array) $form_state->getValue('departments')));
     $values['link_title'] = $form_state->getValue(['link', 'link_title']);
     $values['link_url'] = $form_state->getValue(['link', 'link_url']);
+    // per_page is set by Meck Tabbed only; the form keeps a saved value.
+    $values['per_page'] = $this->configuration['per_page'] ?? 0;
     foreach (static::normalize($values) as $key => $value) {
       $this->configuration[$key] = $value;
     }
@@ -426,7 +447,7 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
       $keys = ListingSearch::keys(self::PARAM_KEYS);
       $sort = ListingSearch::sort(self::PARAM_SORT, NewsSource::SORTS, 'relevance');
     }
-    $page = $this->source->page($c['layout'], static::viewArguments($c), $preview, $c['display_images'], $c['departments'], $keys, $sort);
+    $page = $this->source->page($c['layout'], static::viewArguments($c), $preview, $c['display_images'], $c['departments'], $keys, $sort, $c['per_page']);
     $tags = [
       ListingDateFormatter::CACHE_TAG,
       'node_list',
@@ -466,7 +487,7 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
     }
     $link = NULL;
     // 1.2.0: show_link off hides the "View all" link.
-    if (!empty($c['show_link']) && $c['layout'] !== 'block_1') {
+    if (!empty($c['show_link']) && $c['layout'] !== 'block_1' && !$c['per_page']) {
       $safe = LinkField::safe($c['link_url'] !== '' ? $c['link_url'] : self::DEFAULT_LINK_URL) ?? self::DEFAULT_LINK_URL;
       $href = $safe;
       if (str_starts_with($safe, '/')) {
@@ -531,6 +552,7 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
       '#columns' => GridColumns::balanced((int) $c['columns'], count($cards)),
       '#card_layout' => $c['card_layout'],
       '#search' => $c['show_search'] ? $this->searchRow($keys, $sort, $page['range'] ?? NULL) : NULL,
+      '#count' => $c['show_count'] && !$c['show_search'] && $cards ? ($page['range'] ?? NULL) : NULL,
       '#pager' => $pager,
       '#link' => $link,
       '#icons' => $icons,

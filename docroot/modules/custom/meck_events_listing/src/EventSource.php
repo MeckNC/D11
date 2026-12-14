@@ -127,6 +127,8 @@ class EventSource {
       return ['items' => [], 'total' => 0, 'pager' => FALSE];
     }
     $view->setItemsPerPage(max(1, $items));
+    // 1.7.0: the total for "Displaying 1 - 6 of 54", with or without a pager.
+    $view->get_total_rows = TRUE;
     try {
       // 1.4.2: the Attendance band for events another site indexed.
       ListingSearch::retrieve($view, self::RETRIEVED);

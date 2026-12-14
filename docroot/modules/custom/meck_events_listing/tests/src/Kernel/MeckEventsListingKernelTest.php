@@ -486,4 +486,25 @@ class MeckEventsListingKernelTest extends KernelTestBase {
     \Drupal::requestStack()->pop();
   }
 
+  /**
+   * 1.7.0: "Displaying 1 - 6 of 54" above the List view, no pager.
+   */
+  public function testCountLine(): void {
+    $card = \Drupal::service('meck_events_listing.source')->card(['title' => 'Board meeting', 'url' => '/e', 'start' => '2026-12-10T16:00:00Z']);
+    $source = $this->createMock(EventSource::class);
+    $source->method('page')
+      ->with($this->anything(), 6, FALSE)
+      ->willReturn(['items' => [$card], 'total' => 54, 'pager' => FALSE, 'range' => ['start' => 1, 'end' => 6, 'total' => 54]]);
+    $source->method('upcoming')->willReturn([]);
+    $this->container->set('meck_events_listing.source', $source);
+    $this->assertFalse($this->block()->getConfiguration()['show_count'], 'Off by default.');
+    $build = $this->block(['show_count' => TRUE, 'num_display' => 6])->build();
+    $html = (string) $this->container->get('renderer')->renderInIsolation($build);
+    $this->assertStringContainsString('<p class="meck-listing-count">Displaying 1 - 6 of 54</p>', $html);
+    $this->assertStringNotContainsString('pager', $html);
+    $this->assertStringContainsString('data-mel-view="grid"', $html, 'The List / Grid toggle.');
+    $html = (string) $this->container->get('renderer')->renderInIsolation($this->block(['num_display' => 6])->build());
+    $this->assertStringNotContainsString('meck-listing-count', $html);
+  }
+
 }

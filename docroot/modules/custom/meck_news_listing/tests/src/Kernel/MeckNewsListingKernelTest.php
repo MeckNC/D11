@@ -483,4 +483,27 @@ class MeckNewsListingKernelTest extends KernelTestBase {
     \Drupal::requestStack()->pop();
   }
 
+  /**
+   * 1.5.0: per_page (Meck Tabbed) pages through 3 or 6 with a pager, and
+   * "Displaying 1 - 6 of 36".
+   */
+  public function testPerPageAndCount(): void {
+    $this->assertSame(0, MeckNewsListingBlock::normalize(['per_page' => 5])['per_page']);
+    $source = $this->createMock(NewsSource::class);
+    $source->expects($this->once())->method('page')
+      ->with('block_1', $this->anything(), $this->anything(), $this->anything(), $this->anything(), $this->anything(), $this->anything(), 6)
+      ->willReturn([
+        'items' => [['title' => 'A story', 'url' => '/news/a', 'date_text' => 'Monday, Dec. 14', 'iso' => '2026-12-14', 'category' => '', 'image' => NULL]],
+        'total' => 36,
+        'pager' => TRUE,
+        'range' => ['start' => 1, 'end' => 6, 'total' => 36],
+      ]);
+    $this->container->set('meck_news_listing.source', $source);
+    $build = $this->block(['layout' => 'block_1', 'per_page' => 6, 'show_count' => TRUE, 'show_link' => TRUE])->build();
+    $this->assertSame('pager', $build['#pager']['#type']);
+    $this->assertNull($build['#link'], 'Paged: no View all link (the tab has its own).');
+    $html = (string) $this->container->get('renderer')->renderInIsolation($build);
+    $this->assertStringContainsString('<p class="meck-listing-count">Displaying 1 - 6 of 36</p>', $html);
+  }
+
 }

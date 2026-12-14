@@ -83,6 +83,12 @@ props:
       - object
       - 'null'
       title: Search row
+    count:
+      type:
+      - array
+      - object
+      - 'null'
+      title: 'Result numbers (start, end, total) for "Displaying 1 - 6 of 54" (1.7.0)'
     icons:
       type:
       - array
