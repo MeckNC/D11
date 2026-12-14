@@ -12,7 +12,10 @@ declare(strict_types=1);
 use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Session\AccountInterface;
 use Drupal\meck_park\ParkDisplay;
+use Drupal\meck_park\ParksSite;
 use Drupal\meck_park\ParkTerms;
 
 /**
@@ -111,3 +114,49 @@ function meck_park_node_view(array &$build, EntityInterface $node, EntityViewDis
   $block = \Drupal::service('plugin.manager.block')->createInstance('meck_park_contact');
   $build['meck_park_contact'] = $block->build() + ['#weight' => 200];
 }
+
+/**
+ * Implements hook_ENTITY_TYPE_access() for taxonomy_vocabulary.
+ *
+ * 1.3.0: Park amenities are managed on Parks only. Elsewhere the
+ * vocabulary's term list (and so its Taxonomy menu link) is closed.
+ */
+function meck_park_taxonomy_vocabulary_access(EntityInterface $vocabulary, string $operation, AccountInterface $account) {
+  if ($vocabulary->id() !== ParksSite::VOCABULARY || !in_array($operation, ['access taxonomy overview', 'reset all weights', 'update', 'delete'], TRUE)) {
+    return AccessResult::neutral();
+  }
+  return ParksSite::access();
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_access() for taxonomy_term.
+ *
+ * 1.3.0: Park amenity terms can be edited and deleted on Parks only.
+ * Showing them (on park pages, in filters) is not affected.
+ */
+function meck_park_taxonomy_term_access(EntityInterface $term, string $operation, AccountInterface $account) {
+  if ($term->bundle() !== ParksSite::VOCABULARY || !in_array($operation, ['update', 'delete'], TRUE)) {
+    return AccessResult::neutral();
+  }
+  return ParksSite::access();
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_create_access() for taxonomy_term.
+ */
+function meck_park_taxonomy_term_create_access(AccountInterface $account, array $context, ?string $entity_bundle) {
+  return $entity_bundle === ParksSite::VOCABULARY ? ParksSite::access() : AccessResult::neutral();
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for taxonomy_overview_vocabularies.
+ *
+ * 1.3.0: off Parks, Structure > Taxonomy leaves Park amenities out.
+ */
+function meck_park_form_taxonomy_overview_vocabularies_alter(array &$form, FormStateInterface $form_state): void {
+  if (isset($form['vocabularies'][ParksSite::VOCABULARY]) && !ParksSite::isParks()) {
+    unset($form['vocabularies'][ParksSite::VOCABULARY]);
+  }
+  $form['#cache']['contexts'][] = 'url.site';
+}
+
