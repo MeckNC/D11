@@ -15,23 +15,9 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
   id: 'bef_datepicker',
   title: new TranslatableMarkup('Date Picker'),
 )]
-class DatePickers extends FilterWidgetBase {
+class DatePickers extends DateFilterWidgetBase {
 
   use LoggerChannelTrait;
-
-  /**
-   * {@inheritdoc}
-   */
-  public static function isApplicable(mixed $filter = NULL, array $filter_options = []): bool {
-    /** @var \Drupal\views\Plugin\views\filter\FilterPluginBase $filter */
-    $is_applicable = FALSE;
-
-    if ((is_a($filter, 'Drupal\views\Plugin\views\filter\Date') || !empty($filter->date_handler)) && !$filter->isAGroup()) {
-      $is_applicable = TRUE;
-    }
-
-    return $is_applicable;
-  }
 
   /**
    * In case of date offsets as a default value, convert to dates.
@@ -84,6 +70,20 @@ class DatePickers extends FilterWidgetBase {
       $this->handler->options['value']['type'] = 'date';
       $this->handler->value['type'] = 'date';
     }
+    elseif ($is_double_date) {
+      // No user input but check if same day.
+      $rewritten = self::expandSameDayOffsetDefault($this->handler->options['value']);
+      if ($rewritten !== $this->handler->options['value']) {
+        $this->handler->options['value'] = $rewritten;
+        $this->handler->value = $rewritten;
+
+        $bundle = is_array($userInput[$field_id] ?? NULL) ? $userInput[$field_id] : [];
+        $bundle['min'] = $rewritten['min'];
+        $bundle['max'] = $rewritten['max'];
+        $userInput[$field_id] = $bundle;
+        $form_state->setUserInput($userInput);
+      }
+    }
 
     try {
       if ($is_double_date) {
@@ -127,28 +127,16 @@ class DatePickers extends FilterWidgetBase {
   public function exposedFormAlter(array &$form, FormStateInterface $form_state): void {
     $field_id = $this->getExposedFilterFieldId();
 
-    // Handle wrapper element added to exposed filters
-    // in https://www.drupal.org/project/drupal/issues/2625136.
-    $wrapper_id = $field_id . '_wrapper';
-    if (!isset($form[$field_id]) && isset($form[$wrapper_id])) {
-      $element = &$form[$wrapper_id][$field_id];
-    }
-    else {
-      $element = &$form[$field_id];
-    }
+    // Handle wrapper element added to exposed filters.
+    $element = &$this->resolveDateElement($form, $field_id);
 
     parent::exposedFormAlter($form, $form_state);
 
-    // Single Date API-based input element (operator not exposed).
-    $is_single_date = isset($element['#type']);
-
-    // Double Date-API-based input elements such as "in-between".
-    $is_double_date = isset($element['min']['#type']) && isset($element['max']['#type']);
-
-    // When the operator is exposed, all sub-elements (value, min, max) exist
-    // simultaneously with #states controlling visibility. Handle the single
-    // value sub-element in addition to min/max.
-    $has_value_sub_element = isset($element['value']['#type']);
+    [
+      'is_single' => $is_single_date,
+      'is_double' => $is_double_date,
+      'has_value_sub_element' => $has_value_sub_element,
+    ] = $this->detectDateElementStructure($element);
 
     if ($is_single_date) {
       $element['#type'] = 'date';
@@ -172,6 +160,7 @@ class DatePickers extends FilterWidgetBase {
         $element['max']['#attributes']['class'][] = 'bef-datepicker';
         $element['min']['#attributes']['autocomplete'] = 'off';
         $element['max']['#attributes']['autocomplete'] = 'off';
+        self::attachSameDayExpansion($element);
       }
     }
 

@@ -25,6 +25,8 @@ class Links extends SortWidgetBase {
     foreach ($this->sortElements as $element) {
       if (!empty($form[$element])) {
         $form[$element]['#theme'] = 'bef_links';
+        // Library needed unconditionally — see filter/Links.php for rationale.
+        $form['#attached']['library'][] = 'better_exposed_filters/bef_links';
 
         // Exposed form displayed as blocks can appear on pages other than
         // the view results appear on. This can cause problems with
@@ -33,7 +35,6 @@ class Links extends SortWidgetBase {
         $form[$element]['#bef_path'] = $this->getExposedFormActionUrl($form_state);
         if ($view->ajaxEnabled() || $view->display_handler->ajaxEnabled()) {
           $form[$element]['#attributes']['class'][] = 'bef-links-use-ajax';
-          $form['#attached']['library'][] = 'better_exposed_filters/links_use_ajax';
         }
       }
     }

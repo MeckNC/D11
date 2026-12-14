@@ -84,3 +84,12 @@ better_exposed_filters.general:
     reset_button_always_show:
       type: boolean
       label: 'Always show reset button'
+    preserve_url_params:
+      type: boolean
+      label: 'Preserve URL query parameters'
+    preserve_url_params_list:
+      type: text
+      label: 'Preserved parameter allowlist'
+    custom_css_class:
+      type: string
+      label: 'Custom CSS classes'

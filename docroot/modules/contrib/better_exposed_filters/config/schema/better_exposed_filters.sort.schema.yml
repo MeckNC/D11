@@ -34,6 +34,9 @@ better_exposed_filters_sort_widget:
         collapsible_label:
           type: label
           label: 'Collapsible details element title'
+        hide_label:
+          type: boolean
+          label: 'Hide the label'
         is_secondary:
           type: boolean
           label: 'Sort is a secondary option'

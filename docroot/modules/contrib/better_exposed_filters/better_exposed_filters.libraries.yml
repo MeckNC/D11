@@ -43,6 +43,11 @@ sliders:
     - core/once
     - better_exposed_filters/nouislider
 
+date_select:
+  css:
+    theme:
+      css/bef_date_select.css: {}
+
 datepickers:
   js:
     js/bef_datepickers.js: {}
@@ -65,9 +70,12 @@ scrollable:
     theme:
       css/bef_scrollable.css: {}
 
-links_use_ajax:
+bef_links:
   js:
-    js/bef_links_use_ajax.js: {}
+    js/bef_links.js: {}
+  css:
+    theme:
+      css/bef_links.css: {}
   dependencies:
     - core/drupal
     - core/once

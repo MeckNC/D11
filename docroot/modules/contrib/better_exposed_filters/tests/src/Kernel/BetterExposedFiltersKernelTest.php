@@ -3,14 +3,16 @@
 namespace Drupal\Tests\better_exposed_filters\Kernel;
 
 use Drupal\views\Views;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the radio buttons/checkboxes filter widget (i.e. "bef").
  *
- * @group better_exposed_filters
- *
  * @see \Drupal\better_exposed_filters\Plugin\better_exposed_filters\filter\RadioButtons
  */
+#[Group('better_exposed_filters')]
+#[RunTestsInSeparateProcesses]
 class BetterExposedFiltersKernelTest extends BetterExposedFiltersKernelTestBase {
 
   /**
@@ -65,6 +67,43 @@ class BetterExposedFiltersKernelTest extends BetterExposedFiltersKernelTestBase 
     // Check our "submit" button is hidden.
     $actual = $this->xpath("//form//input[@type='submit'][contains(concat(' ',normalize-space(@class),' '),' js-hide ')]");
     $this->assertCount(1, $actual);
+  }
+
+  /**
+   * Tests that custom CSS classes are added to the exposed form wrapper.
+   *
+   * @throws \Drupal\Core\Entity\EntityStorageException
+   */
+  public function testCustomCssClass(): void {
+    // Single class.
+    $view = Views::getView('bef_test');
+    $this->setBetterExposedOptions($view, [
+      'general' => ['custom_css_class' => 'my-custom-class'],
+    ]);
+    $this->renderExposedForm($view);
+    $actual = $this->xpath("//form[contains(concat(' ',normalize-space(@class),' '),' my-custom-class ')]");
+    $this->assertCount(1, $actual);
+    $view->destroy();
+
+    // Multiple space-separated classes.
+    $view = Views::getView('bef_test');
+    $this->setBetterExposedOptions($view, [
+      'general' => ['custom_css_class' => 'class-one class-two'],
+    ]);
+    $this->renderExposedForm($view);
+    $actual = $this->xpath("//form[contains(concat(' ',normalize-space(@class),' '),' class-one ') and contains(concat(' ',normalize-space(@class),' '),' class-two ')]");
+    $this->assertCount(1, $actual);
+    $view->destroy();
+
+    // Empty value adds no extra classes; form still renders.
+    $view = Views::getView('bef_test');
+    $this->setBetterExposedOptions($view, [
+      'general' => ['custom_css_class' => ''],
+    ]);
+    $this->renderExposedForm($view);
+    $actual = $this->xpath('//form');
+    $this->assertCount(1, $actual);
+    $view->destroy();
   }
 
   /**

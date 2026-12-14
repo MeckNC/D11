@@ -3,12 +3,14 @@
 namespace Drupal\Tests\better_exposed_filters\FunctionalJavascript;
 
 use Drupal\views\Views;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the links filter widget.
- *
- * @group better_exposed_filters
  */
+#[Group('better_exposed_filters')]
+#[RunTestsInSeparateProcesses]
 class BetterExposedFiltersLinksTest extends BetterExposedFiltersTestBase {
 
   /**
@@ -32,17 +34,18 @@ class BetterExposedFiltersLinksTest extends BetterExposedFiltersTestBase {
 
     $this->drupalGet('/bef-test');
 
-    // Check the "All" link is present and selected by default.
-    $all_link = $session->elementExists('css', 'a.bef-link--selected');
+    // Check the "All" button is present and selected by default.
+    $all_link = $session->elementExists('css', 'button.bef-link--selected');
     $this->assertEquals('- Any -', $all_link->getText());
 
-    $this->clickLink('One');
+    $page = $this->getSession()->getPage();
+    $page->pressButton('One');
     $session->pageTextContains('Page one');
     $session->pageTextNotContains('Page two');
     $session->pageTextNotContains('Page with 0 value');
 
-    // Click the "All" link to return to all results.
-    $this->clickLink('- Any -');
+    // Click the "All" button to return to all results.
+    $page->pressButton('- Any -');
     $session->pageTextContains('Page one');
     $session->pageTextContains('Page two');
     $session->pageTextContains('Page with 0 value');
@@ -71,11 +74,11 @@ class BetterExposedFiltersLinksTest extends BetterExposedFiltersTestBase {
 
     $this->drupalGet('/bef-test');
 
-    $session->elementNotExists('css', '.bef-links a[data-bef-value="All"]');
+    $session->elementNotExists('css', '.bef-links button[data-bef-value="All"]');
 
-    // Check the option links are still rendered.
-    $session->linkExists('Zero');
-    $session->linkExists('One');
+    // Check the option buttons are still rendered.
+    $session->buttonExists('Zero');
+    $session->buttonExists('One');
   }
 
 }

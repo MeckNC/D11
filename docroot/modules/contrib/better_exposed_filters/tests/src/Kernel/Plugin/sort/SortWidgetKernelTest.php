@@ -4,14 +4,16 @@ namespace Drupal\Tests\better_exposed_filters\Kernel\Plugin\sort;
 
 use Drupal\Tests\better_exposed_filters\Kernel\BetterExposedFiltersKernelTestBase;
 use Drupal\views\Views;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the advanced options of a sort widget.
  *
- * @group better_exposed_filters
- *
  * @see \Drupal\better_exposed_filters\Plugin\better_exposed_filters\sort\SortWidgetBase
  */
+#[Group('better_exposed_filters')]
+#[RunTestsInSeparateProcesses]
 class SortWidgetKernelTest extends BetterExposedFiltersKernelTestBase {
 
   /**
@@ -27,7 +29,7 @@ class SortWidgetKernelTest extends BetterExposedFiltersKernelTestBase {
    *
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
-  public function testCombineSortOptions() {
+  public function testCombineSortOptions(): void {
     $view = Views::getView('bef_test');
     $display = &$view->storage->getDisplay('default');
 
@@ -67,7 +69,7 @@ class SortWidgetKernelTest extends BetterExposedFiltersKernelTestBase {
    *
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
-  public function testCombineRewriteSortOptions() {
+  public function testCombineRewriteSortOptions(): void {
     $view = Views::getView('bef_test');
     $display = &$view->storage->getDisplay('default');
 
@@ -104,11 +106,67 @@ class SortWidgetKernelTest extends BetterExposedFiltersKernelTestBase {
   }
 
   /**
+   * Tests that hide_label applies visually-hidden to exposed sort elements.
+   *
+   * @throws \Drupal\Core\Entity\EntityStorageException
+   */
+  public function testHideLabel() {
+    $view = Views::getView('bef_test');
+    $display = &$view->storage->getDisplay('default');
+
+    $display['display_options']['sorts']['created']['exposed'] = TRUE;
+    $display['display_options']['sorts']['created']['expose']['label'] = 'Created';
+
+    $this->setBetterExposedOptions($view, [
+      'sort' => [
+        'advanced' => [
+          'hide_label' => TRUE,
+        ],
+      ],
+    ]);
+
+    $output = $this->getExposedFormRenderArray($view);
+
+    $this->assertEquals('invisible', $output['sort_by']['#title_display']);
+
+    $view->destroy();
+  }
+
+  /**
+   * Tests that hide_label applies to the combined sort element.
+   *
+   * @throws \Drupal\Core\Entity\EntityStorageException
+   */
+  public function testHideLabelCombined(): void {
+    $view = Views::getView('bef_test');
+    $display = &$view->storage->getDisplay('default');
+
+    $display['display_options']['sorts']['created']['exposed'] = TRUE;
+    $display['display_options']['sorts']['created']['expose']['label'] = 'Created';
+
+    $this->setBetterExposedOptions($view, [
+      'sort' => [
+        'advanced' => [
+          'combine' => TRUE,
+          'combine_param' => 'sort_bef_combine_test',
+          'hide_label' => TRUE,
+        ],
+      ],
+    ]);
+
+    $output = $this->getExposedFormRenderArray($view);
+
+    $this->assertEquals('invisible', $output['sort_bef_combine_test']['#title_display']);
+
+    $view->destroy();
+  }
+
+  /**
    * Tests adding a reset sort option.
    *
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
-  public function testResetSortOptions() {
+  public function testResetSortOptions(): void {
     $view = Views::getView('bef_test');
     $display = &$view->storage->getDisplay('default');
 

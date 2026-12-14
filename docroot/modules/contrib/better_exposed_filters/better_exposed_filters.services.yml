@@ -1,9 +1,10 @@
 services:
-  # Helpers
-  better_exposed_filters.bef_helper:
-    class: Drupal\better_exposed_filters\BetterExposedFiltersHelper
+  _defaults:
+    autowire: true
 
-  # Plugins
+  # Plugin managers — the first constructor argument is a family literal
+  # ('filter'/'pager'/'sort') that autowire cannot infer, so these stay
+  # explicit.
   plugin.manager.better_exposed_filters_filter_widget:
     class: Drupal\better_exposed_filters\Plugin\BetterExposedFiltersWidgetManager
     arguments: [filter, '@container.namespaces', '@cache.discovery', '@module_handler']

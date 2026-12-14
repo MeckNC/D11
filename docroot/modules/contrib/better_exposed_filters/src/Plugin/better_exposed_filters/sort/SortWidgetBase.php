@@ -59,6 +59,7 @@ abstract class SortWidgetBase extends BetterExposedFiltersWidgetBase implements 
         'collapsible_label' => $this->t('Sort options'),
         'combine' => FALSE,
         'combine_rewrite' => '',
+        'hide_label' => FALSE,
         'is_secondary' => FALSE,
         'reset' => FALSE,
         'reset_label' => '',
@@ -184,6 +185,13 @@ Title Desc|Z -> A</pre> Leave the replacement text blank to remove an option alt
       ],
     ];
 
+    $form['advanced']['hide_label'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Hide the label'),
+      '#description' => $this->t('Hides the label visually, so it is still usable for accessibility purposes.'),
+      '#default_value' => !empty($this->configuration['advanced']['hide_label']),
+    ];
+
     $form['advanced']['is_secondary'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('This is a secondary option'),
@@ -300,6 +308,11 @@ Title Desc|Z -> A</pre> Leave the replacement text blank to remove an option alt
       // Move secondary elements.
       elseif ($is_secondary) {
         $this->addElementToGroup($form, $form_state, $element, 'secondary');
+      }
+
+      // Visually hide the label if configured.
+      if (!empty($this->configuration['advanced']['hide_label'])) {
+        $form[$element]['#title_display'] = 'invisible';
       }
 
       // Finally, add some metadata to the form element.

@@ -7,14 +7,16 @@ namespace Drupal\Tests\better_exposed_filters\Kernel\Plugin\filter;
 use Drupal\better_exposed_filters\Plugin\better_exposed_filters\filter\Links;
 use Drupal\Tests\better_exposed_filters\Kernel\BetterExposedFiltersKernelTestBase;
 use Drupal\views\Views;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the Links filter widget.
  *
- * @group better_exposed_filters
- *
  * @see \Drupal\better_exposed_filters\Plugin\better_exposed_filters\filter\Links
  */
+#[Group('better_exposed_filters')]
+#[RunTestsInSeparateProcesses]
 class LinksFilterWidgetKernelTest extends BetterExposedFiltersKernelTestBase {
 
   /**
@@ -77,20 +79,20 @@ class LinksFilterWidgetKernelTest extends BetterExposedFiltersKernelTestBase {
     $this->renderExposedForm($view);
 
     // Check "FIELD_BEF_INTEGER" filter is rendered as links.
-    $actual = $this->xpath('//form//div[contains(@id, "field-bef-integer-value")]//a[@data-bef-value]');
+    $actual = $this->xpath('//form//div[contains(@id, "field-bef-integer-value")]//button[@data-bef-value]');
     $this->assertCount(7, $actual);
 
     // Check "TERM_NODE_TID_DEPTH" filter is rendered as nested links.
     $actual = $this->xpath("//form//div[contains(concat(' ',normalize-space(@class),' '),' bef-nested ')]");
     $this->assertCount(1, $actual);
 
-    $actual = $this->xpath('//form//div[@id="edit-term-node-tid-depth--2"]/ul/li/a[@data-bef-value]');
+    $actual = $this->xpath('//form//div[@id="edit-term-node-tid-depth--2"]/ul/li/button[@data-bef-value]');
     $this->assertCount(4, $actual);
 
-    $actual = $this->xpath('//form//div[@id="edit-term-node-tid-depth--2"]/ul/li/ul/li/a[@data-bef-value]');
+    $actual = $this->xpath('//form//div[@id="edit-term-node-tid-depth--2"]/ul/li/ul/li/button[@data-bef-value]');
     $this->assertCount(5, $actual);
 
-    $actual = $this->xpath('//form//div[@id="edit-term-node-tid-depth--2"]/ul/li/ul/li/ul/li/a[@data-bef-value]');
+    $actual = $this->xpath('//form//div[@id="edit-term-node-tid-depth--2"]/ul/li/ul/li/ul/li/button[@data-bef-value]');
     $this->assertCount(14, $actual);
 
     $view->destroy();

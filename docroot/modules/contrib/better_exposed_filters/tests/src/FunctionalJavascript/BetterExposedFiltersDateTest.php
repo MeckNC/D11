@@ -3,12 +3,14 @@
 namespace Drupal\Tests\better_exposed_filters\FunctionalJavascript;
 
 use Drupal\views\Views;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the date widget for bef.
- *
- * @group better_exposed_filters
  */
+#[Group('better_exposed_filters')]
+#[RunTestsInSeparateProcesses]
 class BetterExposedFiltersDateTest extends BetterExposedFiltersTestBase {
 
   /**
@@ -73,7 +75,6 @@ class BetterExposedFiltersDateTest extends BetterExposedFiltersTestBase {
    *
    * @throws \Behat\Mink\Exception\ResponseTextException
    * @throws \Behat\Mink\Exception\ExpectationException
-   * @throws \Drupal\Core\Entity\EntityStorageException
    */
   public function testBetweenDateFieldOffset(): void {
     $view = Views::getView('bef_test');
@@ -106,6 +107,53 @@ class BetterExposedFiltersDateTest extends BetterExposedFiltersTestBase {
     $this->assertSession()->pageTextContains('Node 1');
     $this->assertSession()->pageTextNotContains('Node 2');
     $this->assertSession()->pageTextContains('Node 3');
+  }
+
+  /**
+   * DateSelect when min and max are the same day.
+   *
+   * @throws \Behat\Mink\Exception\ExpectationException
+   * @throws \Drupal\Core\Entity\EntityStorageException
+   */
+  public function testBetweenDateSelectSameDay(): void {
+    $view = Views::getView('bef_test');
+    $view->storage->getDisplay('page_3')['display_options']['filters']['created']['operator'] = 'between';
+    $view->storage->getDisplay('page_3')['display_options']['filters']['created']['value'] = [
+      'min' => '',
+      'max' => '',
+      'value' => '',
+      'type' => 'date',
+    ];
+    $view->storage->save();
+
+    $view = Views::getView('bef_test');
+    $this->setBetterExposedOptions($view, [
+      'filter' => [
+        'created' => [
+          'plugin_id' => 'bef_date_select',
+          'year_start' => '-1',
+          'year_end' => '+1',
+        ],
+      ],
+    ], 'page_3');
+
+    $today = new \DateTime('now');
+    $this->drupalGet('/bef-test-date-picker');
+    $page = $this->getSession()->getPage();
+
+    $page->selectFieldOption('created_bef_min[year]', $today->format('Y'));
+    $page->selectFieldOption('created_bef_min[month]', (string) (int) $today->format('m'));
+    $page->selectFieldOption('created_bef_min[day]', (string) (int) $today->format('d'));
+    $page->selectFieldOption('created_bef_max[year]', $today->format('Y'));
+    $page->selectFieldOption('created_bef_max[month]', (string) (int) $today->format('m'));
+    $page->selectFieldOption('created_bef_max[day]', (string) (int) $today->format('d'));
+
+    $page->pressButton('Apply');
+    $this->assertSession()->waitForText('Node 1');
+
+    $this->assertSession()->pageTextContains('Node 1');
+    $this->assertSession()->pageTextNotContains('Node 2');
+    $this->assertSession()->pageTextNotContains('Node 3');
   }
 
 }

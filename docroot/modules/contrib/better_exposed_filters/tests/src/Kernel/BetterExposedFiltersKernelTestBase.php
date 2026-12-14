@@ -42,6 +42,9 @@ abstract class BetterExposedFiltersKernelTestBase extends ViewsKernelTestBase {
     $this->installEntitySchema('taxonomy_vocabulary');
     $this->installEntitySchema('taxonomy_term');
 
+    // Kernel tests skip hook_install(), so pull it in and invoke it directly
+    // to populate the location taxonomy fixtures. hook_install is on Drupal's
+    // procedural-only hook list so it can't be reached via a Hook class.
     \Drupal::moduleHandler()->loadInclude('bef_test', 'install');
     bef_test_install();
 

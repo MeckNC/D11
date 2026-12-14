@@ -3,12 +3,14 @@
 namespace Drupal\Tests\better_exposed_filters\FunctionalJavascript;
 
 use Drupal\views\Views;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests functionality around checkboxes.
- *
- * @group better_exposed_filters
  */
+#[Group('better_exposed_filters')]
+#[RunTestsInSeparateProcesses]
 class BetterExposedFiltersCheckboxTest extends BetterExposedFiltersTestBase {
 
   /**
@@ -156,6 +158,10 @@ class BetterExposedFiltersCheckboxTest extends BetterExposedFiltersTestBase {
     $session->elementTextEquals('css', '.bef-soft-limit-link', 'Less test');
     $this->clickLink('Less test');
     $session->pageTextContains('Donkey');
+    // jQuery 4 (Drupal 11.5+) uses requestAnimationFrame for slideUp(). In
+    // headless Chrome the animation frame is not guaranteed to fire before the
+    // next Mink assertion, so poll until the item is actually hidden.
+    $this->assertJsCondition('jQuery(".js-form-type-checkbox:contains(\'Elephant\')").is(":hidden")');
     $session->pageTextNotContains('Elephant');
 
     // Now lets test soft limit on links.
@@ -195,7 +201,7 @@ class BetterExposedFiltersCheckboxTest extends BetterExposedFiltersTestBase {
         ],
       ],
     ]);
-    $selected_donkey_link = '//a[contains(@class, "bef-link--selected")]'
+    $selected_donkey_link = '//button[contains(@class, "bef-link--selected")]'
       . '[normalize-space() = "Donkey"]';
     $session->elementExists('xpath', $selected_donkey_link);
     $session->pageTextContains('Donkey');
@@ -204,6 +210,7 @@ class BetterExposedFiltersCheckboxTest extends BetterExposedFiltersTestBase {
     $session->elementTextEquals('css', '.bef-soft-limit-link', 'Less test');
     $this->clickLink('Less test');
     $session->pageTextContains('Donkey');
+    $this->assertJsCondition('jQuery(".bef-link:contains(\'Elephant\')").is(":hidden")');
     $session->pageTextNotContains('Elephant');
   }
 

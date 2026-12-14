@@ -4,14 +4,16 @@ namespace Drupal\Tests\better_exposed_filters\Kernel\Plugin\pager;
 
 use Drupal\Tests\better_exposed_filters\Kernel\BetterExposedFiltersKernelTestBase;
 use Drupal\views\Views;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the radio buttons pager widget (i.e. "bef").
  *
- * @group better_exposed_filters
- *
  * @see \Drupal\better_exposed_filters\Plugin\better_exposed_filters\pager\RadioButtons
  */
+#[Group('better_exposed_filters')]
+#[RunTestsInSeparateProcesses]
 class RadioButtonsPagerWidgetKernelTest extends BetterExposedFiltersKernelTestBase {
 
   /**
