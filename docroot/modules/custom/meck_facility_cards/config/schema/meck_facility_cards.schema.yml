@@ -29,3 +29,6 @@ block.settings.meck_facility_cards:
       label: 'Region filter'
       sequence:
         type: string
+    parent_location:
+      type: string
+      label: 'Parent location filter: empty (any), current (this page) or a node UUID (1.4.0)'

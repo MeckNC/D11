@@ -125,6 +125,12 @@ class FacilitySource extends ServiceSource {
   public array $regions = [];
 
   /**
+   * 1.4.0: only facilities whose Parent location is this page (node UUID;
+   * NULL = any). Read from this site's own facility pages.
+   */
+  public ?string $parent = NULL;
+
+  /**
    * Cards, A to Z, one per building.
    *
    * @param string[] $args
@@ -168,6 +174,9 @@ class FacilitySource extends ServiceSource {
         continue;
       }
       if ($wanted && !array_intersect($wanted, array_map('mb_strtolower', $card['categories']))) {
+        continue;
+      }
+      if ($this->parent !== NULL && ($card['parent'] ?? '') !== $this->parent) {
         continue;
       }
       foreach (['amenities' => $this->amenities, 'region' => $this->regions] as $key => $names) {
@@ -226,6 +235,15 @@ class FacilitySource extends ServiceSource {
         }
       }
       $card[$key] = static::names($names);
+    }
+    // 1.4.0: the Parent location (meck_service_categories 1.3.0), as the
+    // parent page's UUID; parents are pages on this site.
+    $card['parent'] = '';
+    if ($card['local']) {
+      $entity ??= static::localFacility($row, (string) $card['url']) ?? FALSE;
+      if ($entity && $entity->hasField('field_parent_location') && ($parent = $entity->get('field_parent_location')->entity)) {
+        $card['parent'] = (string) $parent->uuid();
+      }
     }
     $card['has_image_source'] = (bool) static::rowValue($row, [], 'field_image_url_name');
     $card['department'] = [
@@ -382,6 +400,9 @@ class FacilitySource extends ServiceSource {
         }
         if (!$card['image'] && $copy['image']) {
           $card['image'] = $copy['image'];
+        }
+        if (($card['parent'] ?? '') === '' && !empty($copy['parent'])) {
+          $card['parent'] = $copy['parent'];
         }
         $card['categories'] = static::categories([...$card['categories'], ...$copy['categories']]);
         foreach (array_keys(self::FILTER_FIELDS) as $key) {

@@ -8,6 +8,7 @@ use Drupal\Core\Config\FileStorage;
 use Drupal\Core\Form\FormState;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
+use Drupal\meck_service_categories\FacilityFields;
 use Drupal\node\Entity\NodeType;
 use Drupal\taxonomy\Entity\Vocabulary;
 use Drupal\KernelTests\KernelTestBase;
@@ -371,6 +372,50 @@ class ServiceCategoriesTest extends KernelTestBase {
     $this->assertSame('select', $select['#type']);
     $this->assertSame(['Park and Rec', '– Dog Parks'], array_values(array_map('strval', $select['#options'])), 'Children indented; unpublished left out.');
     $this->assertArrayHasKey('add_more', $form['field_facility_category']['widget']);
+  }
+
+  /**
+   * 1.3.0: Parent location on Meck Facility, its widget and options.
+   */
+  public function testParentLocation(): void {
+    $this->installEntitySchema('node');
+    $this->installSchema('node', ['node_access']);
+    $this->assertSame([], FacilityFields::parentField(), 'No Meck Facility: nothing.');
+    NodeType::create(['type' => 'meck_facility', 'name' => 'Meck Facility'])->save();
+    NodeType::create(['type' => 'meck_park', 'name' => 'Meck Park'])->save();
+    $this->assertContains('field field_parent_location', FacilityFields::parentField());
+    $this->assertSame([], FacilityFields::parentField(), 'Safe to run again.');
+    $field = FieldConfig::loadByName('node', 'meck_facility', 'field_parent_location');
+    $this->assertSame(['meck_facility' => 'meck_facility', 'meck_park' => 'meck_park'], $field->getSetting('handler_settings')['target_bundles'], 'Only the types this site has.');
+    $display = \Drupal::service('entity_display.repository')->getFormDisplay('node', 'meck_facility', 'default');
+    $this->assertSame('meck_parent_location', $display->getComponent('field_parent_location')['type']);
+
+    $nodes = $this->container->get('entity_type.manager')->getStorage('node');
+    $reedy = $nodes->create(['type' => 'meck_park', 'title' => 'Reedy Creek Park']);
+    $reedy->save();
+    $nodes->create(['type' => 'meck_park', 'title' => 'Freedom Park', 'status' => 0])->save();
+    $dog = $nodes->create(['type' => 'meck_facility', 'title' => 'Barkingham Park']);
+    $dog->save();
+    $options = FacilityFields::parentOptions((int) $dog->id());
+    $this->assertSame(['meck_park'], array_keys($options), 'The facility itself is left out, so no Facility type.');
+    $this->assertSame(['Freedom Park (unpublished)', 'Reedy Creek Park'], array_values($options['meck_park']['pages']));
+
+    // The widget: No by default; Yes + Park + Reedy Creek Park stores it.
+    $form = ['#parents' => []];
+    $form['field_parent_location'] = $display->getRenderer('field_parent_location')->form($dog->get('field_parent_location'), $form, new FormState());
+    $widget = $form['field_parent_location']['widget'][0];
+    $this->assertSame('no', $widget['has_parent']['#default_value']);
+    $this->assertSame(['meck_park' => 'Park'], $widget['type']['#options']);
+    $this->assertArrayHasKey('page_meck_park', $widget);
+    $massage = $display->getRenderer('field_parent_location');
+    $this->assertSame([['target_id' => (int) $reedy->id()]], $massage->massageFormValues([['has_parent' => 'yes', 'type' => 'meck_park', 'page_meck_park' => $reedy->id()]], [], new FormState()));
+    $this->assertSame([], $massage->massageFormValues([['has_parent' => 'no', 'type' => 'meck_park', 'page_meck_park' => $reedy->id()]], [], new FormState()));
+
+    $dog->set('field_parent_location', $reedy->id())->save();
+    $form = ['#parents' => []];
+    $form['field_parent_location'] = $display->getRenderer('field_parent_location')->form($dog->get('field_parent_location'), $form, new FormState());
+    $widget = $form['field_parent_location']['widget'][0];
+    $this->assertSame(['yes', 'meck_park', (int) $reedy->id()], [$widget['has_parent']['#default_value'], $widget['type']['#default_value'], $widget['page_meck_park']['#default_value']]);
   }
 
 }

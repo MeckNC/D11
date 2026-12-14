@@ -194,4 +194,20 @@ final class FacilityCardsTest extends UnitTestCase {
     $this->assertContains('meck_region_name', FacilitySource::CARD_FIELDS);
   }
 
+  /**
+   * 1.4.0: Parent location setting, and merged cards keep the parent.
+   */
+  public function testParentLocation(): void {
+    $this->assertSame('', MeckFacilityCardsBlock::normalize([])['parent_location']);
+    $this->assertSame('current', MeckFacilityCardsBlock::normalize(['parent_location' => 'current'])['parent_location']);
+    $uuid = '0b7c6f6e-1f2a-4c1e-9a0e-2f9d1c3b4a5d';
+    $this->assertSame($uuid, MeckFacilityCardsBlock::normalize(['parent_location' => " $uuid "])['parent_location']);
+    $this->assertSame('', MeckFacilityCardsBlock::normalize(['parent_location' => 'node/5'])['parent_location']);
+    $county = $this->card('Barkingham Park', 'https://parkandrec.mecknc.gov/barkingham', '2900 Rocky River Rd', ['Dog Parks']) + ['parent' => ''];
+    $local = $this->card('Barkingham Park', 'https://parks.example/node/1881', '2900 Rocky River Rd', ['Dog Parks']) + ['parent' => $uuid, 'local' => TRUE];
+    $out = FacilitySource::merge([$county, $local], []);
+    $this->assertCount(1, $out);
+    $this->assertSame($uuid, $out[0]['parent']);
+  }
+
 }
