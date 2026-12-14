@@ -1,22 +1,20 @@
 /* Horizontal site containment only: leave the component's vertical margins intact.
    The theme's grid-container/row/column rules supply its exact responsive gutters.
    Zero-specificity fallback is for themes without that grid, regardless of CSS order. */
-:where(.property-map-container) { box-sizing:border-box; max-width:87.5rem; margin-left:auto; margin-right:auto; padding-left:1rem; padding-right:1rem; }
-@media(min-width:40em) { :where(.property-map-container) { padding-left:2rem; padding-right:2rem; } }
-@media(min-width:64em) { :where(.property-map-container) { padding-left:4rem; padding-right:4rem; } }
-.property-map-container > .grid-row > .grid-col { min-width:0; max-width:100%; }
-/* An existing site container already supplies the gutters. Neutralize this
-   wrapper's row AND column as well: their intermediate-breakpoint gutters
-   do not necessarily cancel each other in the theme. */
-.grid-container .property-map-container { max-width:none; padding-left:0; padding-right:0; }
-.grid-container .property-map-container > .grid-row.grid-gap { margin-left:0; margin-right:0; }
-.grid-container .property-map-container > .grid-row > .grid-col { padding-left:0; padding-right:0; }
+/* 1.4.4: the layout section supplies the gutters, as for every Meck
+   component, so the directory and map fill the column (a 1-column section's
+   full width). The wrapper's own container, row and column add nothing. */
+.property-map-container, .property-map-container.grid-container { box-sizing:border-box; width:100%; max-width:none; margin-left:0; margin-right:0; padding-left:0; padding-right:0; }
+.property-map-container > .grid-row, .property-map-container > .grid-row.grid-gap { margin-left:0; margin-right:0; }
+.property-map-container > .grid-row > .grid-col,
+.property-map-container.grid-container > .grid-row.grid-gap > .grid-col { min-width:0; max-width:100%; padding-left:0; padding-right:0; }
 .property-map { --meck-block-muted:#5d594d; --pm-ink:#092346; --pm-blue:#0054a6; --pm-border:#b9c4d1; color:var(--pm-ink); margin-block:1.5rem; }
 .property-map *, .property-map *::before, .property-map *::after { box-sizing:border-box; }
 .property-map [hidden] { display:none !important; }
-.property-map__heading { margin:0 0 1rem; }
+.property-map__heading { margin-top:0; margin-bottom:1rem; }
 .property-map .meckco-heading-text-align--center { text-align:center; }
-.property-map .meckco-heading-1 { font-size:2.5rem; }.property-map .meckco-heading-2 { font-size:2rem; }.property-map .meckco-heading-3 { font-size:1.75rem; }.property-map .meckco-heading-4 { font-size:1.5rem; }.property-map .meckco-heading-5 { font-size:1.25rem; }.property-map .meckco-heading-6 { font-size:1.125rem; }
+/* 1.4.4: the headings take the Meck heading styles (meckco-heading-N,
+   highlight) from the theme; no sizes of their own here. */
 .property-map__grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:1.75rem; align-items:start; }
 .property-map__list-column, .property-map__map-column { min-width:0; }
 .property-map__map-column { position:sticky; top:1rem; }
@@ -122,7 +120,7 @@
 }
 
 /* 1.4.0: the map's own heading. */
-.property-map__map-heading { margin:0 0 .5rem; }
+.property-map__map-heading { margin-top:0; margin-bottom:.5rem; }
 
 /* 1.4.0: phones. Full-width buttons, and a list box that leaves room to swipe the page. */
 @media(max-width:767px) {
