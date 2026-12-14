@@ -24,6 +24,8 @@ class Links extends PagerWidgetBase {
 
     if (!empty($form['items_per_page'] && count($form['items_per_page']['#options']) > 1)) {
       $form['items_per_page']['#theme'] = 'bef_links';
+      // Library needed unconditionally — see filter/Links.php for rationale.
+      $form['#attached']['library'][] = 'better_exposed_filters/bef_links';
       $form['items_per_page']['#items_per_page'] = max($form['items_per_page']['#default_value'], key($form['items_per_page']['#options']));
 
       // Exposed form displayed as blocks can appear on pages other than
@@ -34,7 +36,6 @@ class Links extends PagerWidgetBase {
 
       if ($view->ajaxEnabled() || $view->display_handler->ajaxEnabled()) {
         $form['items_per_page']['#attributes']['class'][] = 'bef-links-use-ajax';
-        $form['#attached']['library'][] = 'better_exposed_filters/links_use_ajax';
       }
     }
   }

@@ -23,6 +23,7 @@ Submit bug reports and feature suggestions, or track changes in the
 - Installation
 - Configuration
 - Integration
+- Theming
 - Maintainers
 
 
@@ -54,6 +55,12 @@ Modules that provide additional BEF widgets or support for exposed filters in ge
 - [selective_better_exposed_filters](https://www.drupal.org/project/selective_better_exposed_filters)
 - [configurable_views_filter_block](https://www.drupal.org/project/configurable_views_filter_block)
 - [views_dependent_filters](https://www.drupal.org/project/views_dependent_filters)
+
+## Theming
+
+### Bef Sliders
+
+* Tooltips can be themed by overriding Drupal.theme.befSliderTooltip.
 
 ## Maintainers
 

@@ -16,7 +16,7 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
   id: 'bef_datetimepicker',
   title: new TranslatableMarkup('Date & Time Picker'),
 )]
-class DatetimePicker extends FilterWidgetBase {
+class DatetimePicker extends DateFilterWidgetBase {
 
   use LoggerChannelTrait;
 
@@ -24,15 +24,6 @@ class DatetimePicker extends FilterWidgetBase {
    * Value format expected by datetime-local HTML inputs.
    */
   const DATETIME_LOCAL_FORMAT = 'Y-m-d\TH:i';
-
-  /**
-   * {@inheritdoc}
-   */
-  public static function isApplicable(mixed $filter = NULL, array $filter_options = []): bool {
-    /** @var \Drupal\views\Plugin\views\filter\FilterPluginBase $filter */
-    return (is_a($filter, 'Drupal\views\Plugin\views\filter\Date') || !empty($filter->date_handler))
-      && !$filter->isAGroup();
-  }
 
   /**
    * Converts a date expression (offset or absolute) to datetime-local format.
@@ -163,32 +154,12 @@ class DatetimePicker extends FilterWidgetBase {
    */
   public function exposedFormAlter(array &$form, FormStateInterface $form_state): void {
     $field_id = $this->getExposedFilterFieldId();
-    $wrapper_id = $field_id . '_wrapper';
-
-    // Detect whether the element is wrapped (between/range) BEFORE calling
-    // parent, because parent may restructure the wrapper into a double-wrap.
-    // For flat (locked single-value operator): element lives at
-    // $form[$field_id] and parent does NOT restructure it, so the reference
-    // set here stays valid. For wrapped (between): parent replaces
-    // $form[$wrapper_id] with a container, making any reference into it
-    // stale; we re-establish after parent.
-    $is_wrapped = isset($form[$wrapper_id][$field_id]);
-    if (!$is_wrapped) {
-      // Flat case: mirrors the Number.php pattern (reference before parent).
-      $element = &$form[$field_id];
-    }
 
     parent::exposedFormAlter($form, $form_state);
 
-    if ($is_wrapped) {
-      // After parent's double-wrap: [$wrapper_id][$wrapper_id][$field_id].
-      if (isset($form[$wrapper_id][$wrapper_id][$field_id])) {
-        $element = &$form[$wrapper_id][$wrapper_id][$field_id];
-      }
-      else {
-        $element = &$form[$wrapper_id][$field_id];
-      }
-    }
+    // Re-establish a reference after parent, which may restructure wrappers.
+    // resolveDateElement handles both single-wrap and double-wrap cases.
+    $element = &$this->resolveDateElement($form, $field_id);
 
     // Date-API single input (date_text comes from the contrib Date API module).
     $is_single_date_api = isset($element['value']['#type'])
@@ -210,7 +181,7 @@ class DatetimePicker extends FilterWidgetBase {
       // Standard Views date filter (NumericFilter-based textfield elements).
       // 'value' covers the exposed-operator case ($which = 'all' in
       // NumericFilter::valueForm), where the element is a container with
-      // 'value', 'min', and 'max' sub-inputs. 'min'/'max' cover the between
+      // 'value', 'min', and 'max' sub-inputs. 'min'/'max' covers the between
       // case ($which = 'minmax').
       $sub_fields = ['value', 'min', 'max'];
       $has_sub_inputs = (bool) array_intersect($sub_fields, array_keys($element));

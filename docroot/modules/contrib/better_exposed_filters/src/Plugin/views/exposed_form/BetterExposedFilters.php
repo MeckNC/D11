@@ -57,9 +57,9 @@ class BetterExposedFilters extends InputRequired {
    *   The Request object.
    * @param \Drupal\breakpoint\BreakpointManagerInterface|null $breakpointManager
    *   The breakpoint manager.
-   * @param \Drupal\filter\FilterFormatRepositoryInterface|null $formatRepository
-   *   The filter format repository (Drupal 11.4+), required by the parent
-   *   InputRequired plugin as of Drupal 12.
+   * @param \Drupal\filter\FilterFormatRepositoryInterface $formatRepository
+   *   The filter format repository, required by the parent InputRequired
+   *   plugin as of Drupal 12.
    */
   public function __construct(
     array $configuration,
@@ -73,15 +73,9 @@ class BetterExposedFilters extends InputRequired {
     protected ElementInfoManagerInterface $elementInfo,
     protected Request $request,
     protected ?BreakpointManagerInterface $breakpointManager,
-    $formatRepository = NULL,
+    FilterFormatRepositoryInterface $formatRepository,
   ) {
-    // The format repository only exists in Drupal 11.4+.
-    if ($formatRepository) {
-      parent::__construct($configuration, $plugin_id, $plugin_definition, $formatRepository);
-    }
-    else {
-      parent::__construct($configuration, $plugin_id, $plugin_definition);
-    }
+    parent::__construct($configuration, $plugin_id, $plugin_definition, $formatRepository);
   }
 
   /**
@@ -100,7 +94,7 @@ class BetterExposedFilters extends InputRequired {
       $container->get('element_info'),
       $container->get('request_stack')->getCurrentRequest(),
       $container->has('breakpoint.manager') ? $container->get('breakpoint.manager') : NULL,
-      $container->has(FilterFormatRepositoryInterface::class) ? $container->get(FilterFormatRepositoryInterface::class) : NULL,
+      $container->get(FilterFormatRepositoryInterface::class),
     );
   }
 
@@ -125,6 +119,9 @@ class BetterExposedFilters extends InputRequired {
         'secondary_label' => $this->t('Advanced options'),
         'secondary_open' => FALSE,
         'reset_button_always_show' => FALSE,
+        'preserve_url_params' => FALSE,
+        'preserve_url_params_list' => '',
+        'custom_css_class' => '',
       ],
       'sort' => [
         'plugin_id' => 'default',
@@ -236,6 +233,34 @@ class BetterExposedFilters extends InputRequired {
           'input[name="exposed_form_options[reset_button]"]' => ['checked' => FALSE],
         ],
       ],
+    ];
+
+    // Preserve non-form URL query parameters (utm_*, tracking tags, etc.)
+    // through the exposed form submit and reset.
+    $form['bef']['general']['preserve_url_params'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Preserve URL query parameters'),
+      '#description' => $this->t('Keep pre-existing query parameters (e.g. utm_source) on the URL after the exposed form is submitted or reset.'),
+      '#default_value' => $bef_options['general']['preserve_url_params'],
+    ];
+    $form['bef']['general']['preserve_url_params_list'] = [
+      '#type' => 'textarea',
+      '#title' => $this->t('Restrict to these parameters'),
+      '#default_value' => $bef_options['general']['preserve_url_params_list'],
+      '#description' => $this->t('One parameter name per line. Leave empty to preserve every non-form parameter. Reserved keys (token, _csrf, password, form_token, form_build_id, form_id, ajax_page_state, page, _dc) are never preserved.'),
+      '#rows' => 4,
+      '#states' => [
+        'visible' => [
+          ':input[name="exposed_form_options[bef][general][preserve_url_params]"]' => ['checked' => TRUE],
+        ],
+      ],
+    ];
+
+    $form['bef']['general']['custom_css_class'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Custom CSS classes'),
+      '#description' => $this->t('One or more CSS classes, separated by spaces, to add to the exposed form wrapper. Useful for grid or flexbox based layouts.'),
+      '#default_value' => $bef_options['general']['custom_css_class'],
     ];
 
     // Add the 'auto-submit' functionality.
@@ -818,6 +843,18 @@ class BetterExposedFilters extends InputRequired {
     $bef_options = &$this->options['bef'];
     $this->moduleHandler->alter('better_exposed_filters_options', $bef_options, $this->view, $this->displayHandler);
     $this->themeManager->alter('better_exposed_filters_options', $bef_options, $this->view, $this->displayHandler);
+
+    // Add any user-supplied custom CSS classes to the exposed form wrapper.
+    if (!empty($bef_options['general']['custom_css_class'])) {
+      $custom_classes = array_filter(array_map(
+        [Html::class, 'cleanCssIdentifier'],
+        preg_split('/\s+/', trim($bef_options['general']['custom_css_class']))
+      ));
+      foreach ($custom_classes as $custom_class) {
+        $form['#attributes']['class'][] = $custom_class;
+      }
+    }
+
     // Apply auto-submit values.
     if (!empty($bef_options['general']['autosubmit'])) {
       $breakpoint_media_query = NULL;
@@ -838,6 +875,14 @@ class BetterExposedFilters extends InputRequired {
           'data-bef-auto-submit-minimum-length' => $bef_options['general']['autosubmit_textfield_minimum_length'],
         ],
       ]);
+
+      // Signal to auto_submit.js that this form is rendered as a block —
+      // the cursor-restore step there steals focus from other inputs on the
+      // page and is unwanted when the exposed form is detached from the
+      // view it filters.
+      if ($this->view->display_handler->getOption('exposed_block')) {
+        $form['#attributes']['data-bef-exposed-block'] = 'true';
+      }
       $form['actions']['submit']['#attributes']['data-bef-auto-submit-click'] = '';
       $form['#attached']['library'][] = 'better_exposed_filters/auto_submit';
       /* There are text fields provided by other modules which have different
@@ -983,6 +1028,18 @@ class BetterExposedFilters extends InputRequired {
       $element = &$form[$key];
       $this->addDefaultElementInfo($element);
     }
+
+    // Re-emit any pre-existing URL query parameters (e.g. utm_source) as
+    // hidden inputs so the exposed form's GET submit keeps them in the
+    // resulting URL. Array keys are deterministic hashes of the parameter
+    // name — the #name attribute carries the real key on the wire.
+    foreach ($this->getPreservedUrlParams($form) as $key => $value) {
+      $form['bef_preserved__' . substr(hash('xxh64', $key), 0, 12)] = [
+        '#type' => 'hidden',
+        '#name' => $key,
+        '#value' => $value,
+      ];
+    }
   }
 
   /**
@@ -1028,6 +1085,9 @@ class BetterExposedFilters extends InputRequired {
     // only" is enabled and the filter is not a secondary option.
     // Keyed by exposed identifier, holding the value to preserve.
     $kept_values = $this->getPreservedFilterValues($form_state);
+    // Non-form URL params (utm_source, etc.) survive reset when the feature
+    // is enabled. Filter values take precedence if a key overlaps (unlikely).
+    $kept_values += $this->getPreservedUrlParams($form);
 
     // Set the form to allow redirect.
     if (empty($this->view->live_preview) && !$this->request->isXmlHttpRequest()) {
@@ -1227,6 +1287,63 @@ class BetterExposedFilters extends InputRequired {
   }
 
   /**
+   * URL query params to carry through the exposed-form submit.
+   *
+   * @param array $form
+   *   The built exposed form.
+   *
+   * @return array
+   *   Key/value pairs to emit as hidden inputs, or [] when disabled.
+   */
+  protected function getPreservedUrlParams(array $form): array {
+    if (empty($this->options['bef']['general']['preserve_url_params'])) {
+      return [];
+    }
+
+    // Keys the form owns — always excluded so we don't clobber user input.
+    // Skip our own bef_preserved__* placeholders so a second call
+    // (e.g. from resetForm) doesn't treat their #name as a form-owned key
+    // and strip the very params we're trying to preserve.
+    $form_keys = [];
+    foreach (Element::children($form) as $child) {
+      if (str_starts_with($child, 'bef_preserved__')) {
+        continue;
+      }
+      $name = $form[$child]['#name'] ?? $child;
+      $form_keys[$name] = TRUE;
+    }
+    // Views internals + auth / framework keys — never preserved regardless
+    // of the allowlist.
+    $form_keys += array_fill_keys([
+      'page',
+      'ajax_page_state',
+      'form_id',
+      'form_token',
+      'form_build_id',
+      'token',
+      '_csrf',
+      'password',
+      '_dc',
+    ], TRUE);
+
+    $raw_allowlist = ($this->options['bef']['general']['preserve_url_params_list'] ?? '');
+    $allowlist = array_filter(array_map('trim', preg_split('/\r?\n/', $raw_allowlist)));
+    $allowlist = $allowlist ? array_fill_keys($allowlist, TRUE) : NULL;
+
+    $keep = [];
+    foreach ($this->request->query->all() as $key => $value) {
+      if (isset($form_keys[$key])) {
+        continue;
+      }
+      if ($allowlist !== NULL && !isset($allowlist[$key])) {
+        continue;
+      }
+      $keep[$key] = $value;
+    }
+    return $keep;
+  }
+
+  /**
    * Check if exposed filter is applied.
    */
   protected function exposedFilterApplied(): ?bool {
@@ -1297,8 +1414,8 @@ class BetterExposedFilters extends InputRequired {
       // @todo remove once core issue is resolved.
       // @see https://www.drupal.org/project/drupal/issues/2190333
       if (!in_array('processGroup', array_column($element['#process'], 1))) {
-        $element['#process'][] = ['\Drupal\Core\Render\Element\RenderElement', 'processGroup'];
-        $element['#pre_render'][] = ['\Drupal\Core\Render\Element\RenderElement', 'preRenderGroup'];
+        $element['#process'][] = ['\Drupal\Core\Render\Element\RenderElementBase', 'processGroup'];
+        $element['#pre_render'][] = ['\Drupal\Core\Render\Element\RenderElementBase', 'preRenderGroup'];
       }
     }
 

@@ -3,12 +3,14 @@
 namespace Drupal\Tests\better_exposed_filters\FunctionalJavascript;
 
 use Drupal\views\Views;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the auto submit functionality of better exposed filters.
- *
- * @group better_exposed_filters
  */
+#[Group('better_exposed_filters')]
+#[RunTestsInSeparateProcesses]
 class BetterExposedFiltersAutoSubmitTest extends BetterExposedFiltersTestBase {
 
   /**
@@ -374,6 +376,7 @@ class BetterExposedFiltersAutoSubmitTest extends BetterExposedFiltersTestBase {
    * Tests that auto submit radio buttons work and gain focus on ajax reload.
    *
    * @throws \Behat\Mink\Exception\ResponseTextException
+   * @throws \Drupal\Core\Entity\EntityStorageException
    */
   public function testAutoSubmitWithRadios(): void {
 
@@ -428,6 +431,8 @@ class BetterExposedFiltersAutoSubmitTest extends BetterExposedFiltersTestBase {
    * Tests that auto-submit text fields retain focus and cursor position.
    *
    * @throws \Drupal\Core\Entity\EntityStorageException
+   * @throws \Behat\Mink\Exception\ElementHtmlException
+   * @throws \Behat\Mink\Exception\ElementNotFoundException
    */
   public function testAutoSubmitTextFieldFocusRetention(): void {
     $view = Views::getView('bef_test');
@@ -480,12 +485,12 @@ class BetterExposedFiltersAutoSubmitTest extends BetterExposedFiltersTestBase {
     // selector, and click submit to trigger immediate AJAX.
     $session->executeScript("
       var input = document.querySelector('.form-item-field-bef-email-value input');
-      input.value = '{$test_value}';
+      input.value = '$test_value';
       input.focus();
-      input.setSelectionRange({$cursor_position}, {$cursor_position});
+      input.setSelectionRange($cursor_position, $cursor_position);
       // Store the selector and cursor position as triggerSubmit() would.
       drupalSettings.bef_autosubmit_triggered_selector = input.getAttribute('data-drupal-selector');
-      drupalSettings.bef_autosubmit_cursor_position = {$cursor_position};
+      drupalSettings.bef_autosubmit_cursor_position = $cursor_position;
       // Click the auto-submit button to trigger immediate AJAX.
       document.querySelector('[data-bef-auto-submit-click]').click();
     ");
@@ -499,6 +504,69 @@ class BetterExposedFiltersAutoSubmitTest extends BetterExposedFiltersTestBase {
     // Check that the cursor position was restored after AJAX.
     $restored_position = $session->evaluateScript('document.activeElement.selectionStart');
     $this->assertEquals($cursor_position, $restored_position);
+
+    // Inline (non-block) exposed forms should never carry the
+    // data-bef-exposed-block marker.
+    $this->assertSession()->elementAttributeNotExists('css', 'form.views-exposed-form', 'data-bef-exposed-block');
+  }
+
+  /**
+   * Tests that auto-submit skips cursor restore on block-rendered forms.
+   *
+   * @throws \Drupal\Core\Entity\EntityStorageException
+   * @throws \Behat\Mink\Exception\ElementHtmlException
+   * @throws \Behat\Mink\Exception\ElementNotFoundException
+   */
+  public function testAutoSubmitTextFieldFocusRetentionSkippedForBlocks(): void {
+    $view = Views::getView('bef_test');
+    $this->setBetterExposedOptions($view, [
+      'general' => [
+        'autosubmit_exclude_textfield' => FALSE,
+      ],
+    ]);
+
+    $this->turnAjaxOn();
+    $this->drupalPlaceBlock('views_exposed_filter_block:bef_test-page_2');
+    $this->drupalGet('bef-test-with-block');
+
+    $session = $this->getSession();
+    $page = $session->getPage();
+
+    // The block-rendered form is tagged so the JS knows to skip.
+    $this->assertSession()->elementAttributeExists('css', 'form.views-exposed-form', 'data-bef-exposed-block');
+
+    $field = $page->find('css', '.form-item-field-bef-email-value input');
+    $this->assertNotNull($field);
+
+    // Simulate the bug scenario: user's cursor is in one field (integer),
+    // AJAX fires for a change to another field (email).
+    $test_value = 'testvalue';
+    $cursor_position = 4;
+    $session->executeScript("
+      var email = document.querySelector('.form-item-field-bef-email-value input');
+      email.value = '$test_value';
+      email.focus();
+      email.setSelectionRange($cursor_position, $cursor_position);
+      drupalSettings.bef_autosubmit_triggered_selector = email.getAttribute('data-drupal-selector');
+      drupalSettings.bef_autosubmit_cursor_position = $cursor_position;
+      document.querySelector('[data-bef-auto-submit-click]').click();
+      // User moves focus to a different input while AJAX is in flight.
+      var integer = document.querySelector('[name=\"field_bef_integer_value\"]');
+      integer.focus();
+    ");
+
+    $this->assertSession()->assertWaitOnAjaxRequest();
+    // Allow the IntersectionObserver a chance to fire (it should fail).
+    $this->getSession()->wait(500);
+
+    // The guard must prevent setFocus() from stealing focus back to the
+    // email input.
+    $active_is_email = $session->evaluateScript("(function() {
+      var active = document.activeElement;
+      var email = document.querySelector('.form-item-field-bef-email-value input');
+      return email !== null && active === email;
+    })()");
+    $this->assertFalse($active_is_email);
   }
 
   /**

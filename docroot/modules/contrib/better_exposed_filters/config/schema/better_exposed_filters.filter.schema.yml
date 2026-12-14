@@ -171,6 +171,20 @@ better_exposed_filters.filter.bef_sliders:
           - middle
           - end
 
+better_exposed_filters.filter.bef_date_select:
+  label: 'Date Select'
+  type: better_exposed_filters_filter_widget
+  mapping:
+    year_start:
+      type: string
+      label: 'Year range start (absolute year 1980, or relative offset -10)'
+    year_end:
+      type: string
+      label: 'Year range end (absolute year 2030, or relative offset +10)'
+    hide_day:
+      type: boolean
+      label: 'Hide the day dropdown'
+
 better_exposed_filters.filter.bef_datepickers:
   label: 'jQuery UI Date Picker'
   type: better_exposed_filters_filter_widget

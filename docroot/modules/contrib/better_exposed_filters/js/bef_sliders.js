@@ -26,7 +26,7 @@
               const tooltipValueSuffix = sliderOptions.tooltips_value_suffix ?? '';
               tooltips = {
                 to: function (value) {
-                  return tooltipValuePrefix + ' ' + Math.trunc(Number(value)) + ' ' + tooltipValueSuffix;
+                  return Drupal.theme('befSliderTooltip', value, tooltipValuePrefix, tooltipValueSuffix);
                 }
               };
             }
@@ -247,5 +247,22 @@
       slider.noUiSlider.set(val);
     }
   }
+
+  /**
+   * Tooltip formatter for BEF sliders.
+   *
+   * @param {number} value
+   *   The value.
+   * @param {string} prefix
+   *   The tooltip prefix.
+   * @param {string} suffix
+   *   The tooltip suffix.
+   *
+   * @return {string}
+   *   The tooltip text.
+   */
+  Drupal.theme.befSliderTooltip = function (value, prefix, suffix) {
+    return (prefix + ' ' + Math.trunc(Number(value)) + ' ' + suffix).trim();
+  };
 
 })(jQuery, this.document, Drupal, drupalSettings, once);

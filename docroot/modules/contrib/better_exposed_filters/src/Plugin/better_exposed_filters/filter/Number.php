@@ -11,7 +11,7 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
  */
 #[FiltersWidget(
   id: 'bef_number',
-  title: new TranslatableMarkup('bef_number'),
+  title: new TranslatableMarkup('Number'),
 )]
 class Number extends FilterWidgetBase {
 
@@ -70,8 +70,7 @@ class Number extends FilterWidgetBase {
     // Set the number field.
     $field_id = $this->getExposedFilterFieldId();
 
-    // Handle wrapper element added to exposed filters
-    // in https://www.drupal.org/project/drupal/issues/2625136.
+    // Handle wrapper element added to exposed filters.
     $wrapper_id = $field_id . '_wrapper';
     if (!isset($form[$field_id]) && isset($form[$wrapper_id])) {
       $element = &$form[$wrapper_id][$field_id];

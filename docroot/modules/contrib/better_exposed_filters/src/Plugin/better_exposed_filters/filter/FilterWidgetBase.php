@@ -8,6 +8,7 @@ use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\better_exposed_filters\BetterExposedFiltersHelper;
 use Drupal\better_exposed_filters\Plugin\BetterExposedFiltersWidgetBase;
 use Drupal\better_exposed_filters\Plugin\BetterExposedFiltersWidgetInterface;
+use Drupal\views\Plugin\views\filter\FilterPluginBase;
 use Drupal\views\Plugin\views\filter\NumericFilter;
 use Drupal\views\Plugin\views\filter\StringFilter;
 
@@ -187,7 +188,7 @@ abstract class FilterWidgetBase extends BetterExposedFiltersWidgetBase implement
   Current|Replacement
   On|Yes
   Off|No
-  </pre> Leave the replacement text blank to remove an option altogether. If using hierarchical taxonomy filters, do not including leading hyphens in the current text.
+  </pre> Leave the replacement text blank to remove an option altogether. If using hierarchical taxonomy filters, do not include leading hyphens in the current text.
           '),
       ];
       $form['advanced']['rewrite']['filter_rewrite_values_key'] = [
@@ -230,7 +231,7 @@ abstract class FilterWidgetBase extends BetterExposedFiltersWidgetBase implement
       ],
     ];
 
-    // Make filter open by default.
+    // Make the filter open by default.
     $form['advanced']['open_by_default'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Open by default'),
@@ -317,7 +318,7 @@ abstract class FilterWidgetBase extends BetterExposedFiltersWidgetBase implement
 
     // Handle filter value rewrites.
     if (!empty($form[$field_id]['#options']) && $this->configuration['advanced']['rewrite']['filter_rewrite_values']) {
-      // Reorder options based on rewrite values, if sort options is disabled.
+      // Reorder options based on rewrite values if sort options are disabled.
       $form[$field_id]['#options'] = BetterExposedFiltersHelper::rewriteOptions($form[$field_id]['#options'], $this->configuration['advanced']['rewrite']['filter_rewrite_values'], !$this->configuration['advanced']['sort_options'], $this->configuration['advanced']['rewrite']['filter_rewrite_values_key']);
       // @todo what is $selected?
       // if (isset($selected) &&
@@ -357,20 +358,19 @@ abstract class FilterWidgetBase extends BetterExposedFiltersWidgetBase implement
           $details[$field_id . '_collapsible']['#open'] = TRUE;
         }
 
-        $collapsible_field_id = match(TRUE) {
+        $collapsible_field_id = match (TRUE) {
           !empty($form["{$field_id}_wrapper"]) => "{$field_id}_wrapper",
-          !empty($form[$field_id]) => $field_id,
           // Make it safe for future changes, and use field_id as backup.
           default => $field_id,
         };
 
-        // Retain same weight as the original fields for details.
+        // Retain the same weight as the original fields for details.
         $pos = array_search($collapsible_field_id, array_keys($form));
         $form = array_merge(array_slice($form, 0, $pos), $details, array_slice($form, $pos));
       }
     }
 
-    // Add possible field wrapper to validate for "between" operator.
+    // Add a possible field wrapper to validate for the "between" operator.
     $element_wrapper = $field_id . '_wrapper';
 
     $filter_elements = [
@@ -392,7 +392,7 @@ abstract class FilterWidgetBase extends BetterExposedFiltersWidgetBase implement
       // Check if the element is a part of a wrapper.
       $wrapper_array = $form[$element];
       if ($element === $element_wrapper) {
-        // Determine if wrapper element has min or max fields or if
+        // Determine if a wrapper element has min or max fields or if
         // collapsible, if so then update type.
         if (array_intersect($fields, array_keys($wrapper_array[$field_id])) || $is_collapsible) {
           $form[$element] = [
@@ -402,7 +402,7 @@ abstract class FilterWidgetBase extends BetterExposedFiltersWidgetBase implement
         }
       }
       else {
-        // Determine if element has min or max child fields,
+        // Determine if an element has min or max child fields,
         // if so then update type.
         if (array_intersect($fields, array_keys($form[$field_id]))) {
           $form[$element] = [
@@ -454,7 +454,7 @@ abstract class FilterWidgetBase extends BetterExposedFiltersWidgetBase implement
    * @return bool
    *   TRUE if the filter supports custom sorting, FALSE otherwise.
    */
-  protected function isFieldSortingSupported($filter): bool {
+  protected function isFieldSortingSupported(FilterPluginBase $filter): bool {
     // Support for InOperator-based filters (list fields, boolean, etc.)
     if (is_a($filter, 'Drupal\views\Plugin\views\filter\InOperator')) {
       return TRUE;
@@ -519,9 +519,9 @@ abstract class FilterWidgetBase extends BetterExposedFiltersWidgetBase implement
         $value_string = $value instanceof \Stringable ? (string) $value : (is_object($value) ? '' : (string) $value);
         // Check for common "any" patterns.
         if ($key === '' || $key === 'All' ||
-            strpos($value_string, '- Any') === 0 ||
-            strpos($value_string, 'All') === 0 ||
-            strpos($value_string, '- Select') === 0) {
+          str_starts_with($value_string, '- Any') ||
+          str_starts_with($value_string, 'All') ||
+          str_starts_with($value_string, '- Select')) {
           $any_option = [$key => $value];
           $any_key = $key;
           unset($options[$key]);
@@ -530,32 +530,13 @@ abstract class FilterWidgetBase extends BetterExposedFiltersWidgetBase implement
       }
     }
 
-    switch ($sort_method) {
-      case 'alphabetical_asc':
-        $options = BetterExposedFiltersHelper::sortOptionsCustom($options, 'alpha', 'asc', $natural_sort);
-        break;
-
-      case 'alphabetical_desc':
-        $options = BetterExposedFiltersHelper::sortOptionsCustom($options, 'alpha', 'desc', $natural_sort);
-        break;
-
-      case 'key_asc':
-        $options = BetterExposedFiltersHelper::sortOptionsCustom($options, 'key', 'asc');
-        break;
-
-      case 'key_desc':
-        $options = BetterExposedFiltersHelper::sortOptionsCustom($options, 'key', 'desc');
-        break;
-
-      case 'result_count':
-        // This would require additional logic to get result counts
-        // For now, fall back to alphabetical.
-        $options = BetterExposedFiltersHelper::sortOptionsCustom($options, 'alpha', 'asc', $natural_sort);
-        break;
-
-      default:
-        $options = BetterExposedFiltersHelper::sortOptions($options);
-    }
+    $options = match ($sort_method) {
+      'alphabetical_asc', 'result_count' => BetterExposedFiltersHelper::sortOptionsCustom($options, 'alpha', 'asc', $natural_sort),
+      'alphabetical_desc' => BetterExposedFiltersHelper::sortOptionsCustom($options, 'alpha', 'desc', $natural_sort),
+      'key_asc' => BetterExposedFiltersHelper::sortOptionsCustom($options, 'key'),
+      'key_desc' => BetterExposedFiltersHelper::sortOptionsCustom($options, 'key', 'desc'),
+      default => BetterExposedFiltersHelper::sortOptions($options),
+    };
 
     // Restore the "- Any -" value at the first position.
     if ($any_option && $any_key !== FALSE) {
@@ -579,11 +560,11 @@ abstract class FilterWidgetBase extends BetterExposedFiltersWidgetBase implement
   public function processSortedOptions(array $element, FormStateInterface $form_state): array {
     $options = &$element['#options'];
 
-    // Ensure "- Any -" value does not get sorted.
+    // Ensure the "-Any-" value does not get sorted.
     $any_option = FALSE;
     if ($element['#required']) {
-      // We use array_slice to preserve they keys needed to determine the value
-      // when using a filter (e.g. taxonomy terms).
+      // We use array_slice to preserve the keys needed to determine the value
+      // when using a filter (e.g., taxonomy terms).
       $first_option = array_slice($options, 0, 1, TRUE);
 
       // Only preserve the first option if it's actually "- Any -"
@@ -639,7 +620,7 @@ abstract class FilterWidgetBase extends BetterExposedFiltersWidgetBase implement
    * Helper function to get the widget type of the exposed filter.
    *
    * @return string
-   *   The type of the form render element use for the exposed filter.
+   *   The type of the form render element used for the exposed filter.
    */
   protected function getExposedFilterWidgetType(): string {
     // We need to dig into the exposed form configuration to retrieve the

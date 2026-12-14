@@ -145,6 +145,11 @@ class Links extends FilterWidgetBase {
       }
 
       $form[$field_id]['#theme'] = 'bef_links';
+      // Buttons need JS to navigate on non-ajax and to intercept clicks on
+      // ajax, so the library is attached unconditionally. The AJAX marker
+      // class stays conditional — it's what the JS branches on.
+      $form['#attached']['library'][] = 'better_exposed_filters/bef_links';
+
       // Exposed form displayed as blocks can appear on pages other than
       // the view results appear on. This can cause problems with
       // select_as_links options as they will use the wrong path. We
@@ -153,7 +158,6 @@ class Links extends FilterWidgetBase {
 
       if ($filter->view->ajaxEnabled() || $filter->view->display_handler->ajaxEnabled()) {
         $form[$field_id]['#attributes']['class'][] = 'bef-links-use-ajax';
-        $form['#attached']['library'][] = 'better_exposed_filters/links_use_ajax';
       }
     }
 

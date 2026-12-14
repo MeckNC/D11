@@ -3,12 +3,14 @@
 namespace Drupal\Tests\better_exposed_filters\FunctionalJavascript;
 
 use Drupal\views\Views;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests BEF pagers.
- *
- * @group better_exposed_filters
  */
+#[Group('better_exposed_filters')]
+#[RunTestsInSeparateProcesses]
 class BetterExposedFiltersAjaxTest extends BetterExposedFiltersTestBase {
 
   /**
@@ -36,7 +38,7 @@ class BetterExposedFiltersAjaxTest extends BetterExposedFiltersTestBase {
     // Visit the bef-test page.
     $this->drupalGet('bef-test');
 
-    $this->clickLink('10');
+    $this->getSession()->getPage()->pressButton('10');
     // Verify ajax runs not a reload.
     $this->assertSession()->assertWaitOnAjaxRequest();
   }
@@ -95,7 +97,7 @@ class BetterExposedFiltersAjaxTest extends BetterExposedFiltersTestBase {
     $this->assertSession()->pageTextContains('Page one');
     $this->assertSession()->pageTextContains('Page two');
 
-    $page->clickLink('One');
+    $page->pressButton('One');
     // Verify ajax runs not a reload.
     $this->assertSession()->assertWaitOnAjaxRequest();
 
@@ -117,7 +119,7 @@ class BetterExposedFiltersAjaxTest extends BetterExposedFiltersTestBase {
     $this->assertSession()->pageTextContains('Page one');
     $this->assertSession()->pageTextContains('Page two');
 
-    $page->clickLink('Aardvark');
+    $page->pressButton('Aardvark');
     $this->assertSession()->assertWaitOnAjaxRequest();
 
     $this->assertSession()->pageTextContains('Page one');
@@ -165,22 +167,22 @@ class BetterExposedFiltersAjaxTest extends BetterExposedFiltersTestBase {
     // Test selecting/unselecting multiple times.
     for ($i = 1; $i < 3; $i++) {
       // Select filter for "Aardvark".
-      $page->clickLink('Aardvark');
+      $page->pressButton('Aardvark');
       $this->assertSession()->assertWaitOnAjaxRequest();
 
       // Verify that the link got the selected class.
-      $session->elementAttributeContains('css', '.bef-links a[data-bef-value="a"]', 'class', 'bef-link--selected');
+      $session->elementAttributeContains('css', '.bef-links button[data-bef-value="a"]', 'class', 'bef-link--selected');
 
       // Verify that only the "Page One" Node is present.
       $session->pageTextContains('Page One');
       $session->pageTextNotContains('Page Two');
 
       // Unselect filter for "Aardvark".
-      $page->clickLink('Aardvark');
+      $page->pressButton('Aardvark');
       $session->assertWaitOnAjaxRequest();
 
       // Verify that the link doesn't have the selected class.
-      $session->elementAttributeNotContains('css', '.bef-links a[data-bef-value="a"]', 'class', 'bef-link--selected');
+      $session->elementAttributeNotContains('css', '.bef-links button[data-bef-value="a"]', 'class', 'bef-link--selected');
 
       // Verify that both nodes are now present.
       $session->pageTextContains('Page One');
@@ -234,30 +236,30 @@ class BetterExposedFiltersAjaxTest extends BetterExposedFiltersTestBase {
     // Test selecting/unselecting multiple times.
     for ($i = 1; $i < 3; $i++) {
       // Select filter for "Aardvark".
-      $page->clickLink('Aardvark');
+      $page->pressButton('Aardvark');
       $this->assertSession()->assertWaitOnAjaxRequest();
 
       // Verify that the link got the selected class.
-      $session->elementAttributeContains('css', '.bef-links a[data-bef-value="a"]', 'class', 'bef-link--selected');
+      $session->elementAttributeContains('css', '.bef-links button[data-bef-value="a"]', 'class', 'bef-link--selected');
 
       // Verify that only the "Page One" Node is present.
       $session->pageTextContains('Page One');
       $session->pageTextNotContains('Page Two');
 
       // Select the filter for "Bumble & the Bee".
-      $page->clickLink('Bumble & the Bee');
+      $page->pressButton('Bumble & the Bee');
       $session->assertWaitOnAjaxRequest();
 
       // Verify that both links have the selected class.
-      $session->elementAttributeContains('css', '.bef-links a[data-bef-value="a"]', 'class', 'bef-link--selected');
-      $session->elementAttributeContains('css', '.bef-links a[data-bef-value="b"]', 'class', 'bef-link--selected');
+      $session->elementAttributeContains('css', '.bef-links button[data-bef-value="a"]', 'class', 'bef-link--selected');
+      $session->elementAttributeContains('css', '.bef-links button[data-bef-value="b"]', 'class', 'bef-link--selected');
 
       // Verify that both nodes are now present.
       $session->pageTextContains('Page One');
       $session->pageTextContains('Page Two');
 
       // Unselect filter for "Aardvark".
-      $page->clickLink('Aardvark');
+      $page->pressButton('Aardvark');
       $session->assertWaitOnAjaxRequest();
 
       // Verify that only the "Page Two" Node is present.
@@ -265,7 +267,7 @@ class BetterExposedFiltersAjaxTest extends BetterExposedFiltersTestBase {
       $session->pageTextNotContains('Page One');
 
       // Unselect filter for "Bumble & the Bee".
-      $page->clickLink('Bumble & the Bee');
+      $page->pressButton('Bumble & the Bee');
       $session->assertWaitOnAjaxRequest();
 
       // Verify that both nodes are now present.

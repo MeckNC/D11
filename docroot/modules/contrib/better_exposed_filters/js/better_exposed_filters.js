@@ -11,7 +11,7 @@
       // Add highlight class to checked checkboxes for better theming.
       $('.bef-tree input[type=checkbox], .bef-checkboxes input[type=checkbox]')
         // Highlight newly selected checkboxes.
-        .change(function () {
+        .on('change', function () {
           _bef_highlight(this, context);
         })
         .filter(':checked').closest('.form-item', context).addClass('highlight');

@@ -8,25 +8,25 @@ use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Tests\UnitTestCase;
 use Drupal\better_exposed_filters\BetterExposedFiltersHelper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the helper functions for better exposed filters.
- *
- * @coversDefaultClass \Drupal\better_exposed_filters\BetterExposedFiltersHelper
- *
- * @group better_exposed_filters
  */
+#[CoversClass(BetterExposedFiltersHelper::class)]
+#[Group('better_exposed_filters')]
+#[RunTestsInSeparateProcesses]
 class BetterExposedFiltersHelperUnitTest extends UnitTestCase {
 
   use StringTranslationTrait;
 
   /**
    * Tests options are rewritten correctly.
-   *
-   * @dataProvider providerTestRewriteOptions
-   *
-   * @covers ::rewriteOptions
    */
+  #[DataProvider('providerTestRewriteOptions')]
   public function testRewriteOptions($options, $settings, $expected, $rewrite_based_on_key = FALSE) {
     $actual = BetterExposedFiltersHelper::rewriteOptions($options, $settings, FALSE, $rewrite_based_on_key);
     $this->assertEquals(array_values($expected), array_values($actual));
@@ -166,11 +166,8 @@ class BetterExposedFiltersHelperUnitTest extends UnitTestCase {
 
   /**
    * Tests options are rewritten correctly.
-   *
-   * @dataProvider providerTestRewriteReorderOptions
-   *
-   * @covers ::rewriteOptions
    */
+  #[DataProvider('providerTestRewriteReorderOptions')]
   public function testRewriteReorderOptions($options, $settings, $expected) {
     $actual = BetterExposedFiltersHelper::rewriteOptions($options, $settings, TRUE);
     $this->assertEquals(array_values($expected), array_values($actual));
@@ -208,11 +205,8 @@ class BetterExposedFiltersHelperUnitTest extends UnitTestCase {
 
   /**
    * Tests options are rewritten correctly.
-   *
-   * @dataProvider providerTestRewriteTaxonomy
-   *
-   * @covers ::rewriteOptions
    */
+  #[DataProvider('providerTestRewriteTaxonomy')]
   public function testRewriteTaxonomy($options, $settings, $expected, $reorder = FALSE) {
     $actual = BetterExposedFiltersHelper::rewriteOptions($options, $settings, $reorder);
     $this->assertEquals(array_values($expected), array_values($actual));
@@ -256,30 +250,34 @@ class BetterExposedFiltersHelperUnitTest extends UnitTestCase {
 
     // Replace a single item, with change in order.
     $data[] = [
-     [
-       (object) ['option' => [123 => 'term1']],
-       (object) ['option' => [456 => 'term2']],
-       (object) ['option' => [789 => 'term3']],
-     ], "term2|Two",
-     [
-       (object) ['option' => [456 => 'Two']],
-       (object) ['option' => [123 => 'term1']],
-       (object) ['option' => [789 => 'term3']],
-     ], TRUE,
+      [
+        (object) ['option' => [123 => 'term1']],
+        (object) ['option' => [456 => 'term2']],
+        (object) ['option' => [789 => 'term3']],
+      ],
+      "term2|Two",
+      [
+        (object) ['option' => [456 => 'Two']],
+        (object) ['option' => [123 => 'term1']],
+        (object) ['option' => [789 => 'term3']],
+      ],
+      TRUE,
     ];
 
     // Replace all items, with change in order.
     $data[] = [
-     [
-       (object) ['option' => [123 => 'term1']],
-       (object) ['option' => [456 => 'term2']],
-       (object) ['option' => [789 => 'term3']],
-     ], "term2|Two\nterm3|Three\nterm1|One",
-     [
-       (object) ['option' => [456 => 'Two']],
-       (object) ['option' => [789 => 'Three']],
-       (object) ['option' => [123 => 'One']],
-     ], TRUE,
+      [
+        (object) ['option' => [123 => 'term1']],
+        (object) ['option' => [456 => 'term2']],
+        (object) ['option' => [789 => 'term3']],
+      ],
+      "term2|Two\nterm3|Three\nterm1|One",
+      [
+        (object) ['option' => [456 => 'Two']],
+        (object) ['option' => [789 => 'Three']],
+        (object) ['option' => [123 => 'One']],
+      ],
+      TRUE,
     ];
 
     return $data;
@@ -288,12 +286,9 @@ class BetterExposedFiltersHelperUnitTest extends UnitTestCase {
   /**
    * Tests options are rewritten correctly.
    *
-   * @dataProvider providerTestSortOptions
-   *
-   * @covers ::sortOptions
-   *
    * @throws \PHPUnit\Framework\MockObject\Exception
    */
+  #[DataProvider('providerTestSortOptions')]
   public function testSortOptions($unsorted, $expected) {
     // Data providers run before ::setUp. We rely on the stringTranslationTrait
     // for some of our option values so call it here instead.
@@ -415,8 +410,6 @@ class BetterExposedFiltersHelperUnitTest extends UnitTestCase {
 
   /**
    * Tests empty options handling.
-   *
-   * @covers ::sortOptions
    */
   public function testEmptyOptions() {
     $sorted = BetterExposedFiltersHelper::sortOptions([]);
@@ -426,12 +419,9 @@ class BetterExposedFiltersHelperUnitTest extends UnitTestCase {
   /**
    * Tests the enhanced sortOptionsCustom method with various sorting methods.
    *
-   * @dataProvider providerTestSortOptionsCustom
-   *
-   * @covers ::sortOptionsCustom
-   *
    * @throws \PHPUnit\Framework\MockObject\Exception
    */
+  #[DataProvider('providerTestSortOptionsCustom')]
   public function testSortOptionsCustom($unsorted, $method, $direction, $natural, $expected) {
     // Data providers run before ::setUp. We rely on the stringTranslationTrait
     // for some of our option values so call it here instead.
@@ -557,11 +547,8 @@ class BetterExposedFiltersHelperUnitTest extends UnitTestCase {
 
   /**
    * Tests the sortOptionsByKey method.
-   *
-   * @dataProvider providerTestSortOptionsByKey
-   *
-   * @covers ::sortOptionsByKey
    */
+  #[DataProvider('providerTestSortOptionsByKey')]
   public function testSortOptionsByKey($unsorted, $direction, $expected) {
     $sorted = BetterExposedFiltersHelper::sortOptionsByKey($unsorted, $direction);
     $this->assertEquals($expected, $sorted);
@@ -624,12 +611,9 @@ class BetterExposedFiltersHelperUnitTest extends UnitTestCase {
   /**
    * Tests the sortOptionsAlphabetical method.
    *
-   * @dataProvider providerTestSortOptionsAlphabetical
-   *
-   * @covers ::sortOptionsAlphabetical
-   *
    * @throws \PHPUnit\Framework\MockObject\Exception
    */
+  #[DataProvider('providerTestSortOptionsAlphabetical')]
   public function testSortOptionsAlphabetical($unsorted, $direction, $natural, $expected) {
     // Data providers run before ::setUp. We rely on the stringTranslationTrait
     // for some of our option values so call it here instead.
@@ -769,12 +753,9 @@ class BetterExposedFiltersHelperUnitTest extends UnitTestCase {
   /**
    * Tests options are rewritten correctly.
    *
-   * @dataProvider providerTestSortNestedOptions
-   *
-   * @covers ::sortNestedOptions
-   *
    * @throws \PHPUnit\Framework\MockObject\Exception
    */
+  #[DataProvider('providerTestSortNestedOptions')]
   public function testSortNestedOptions($unsorted, $expected) {
     // Data providers run before ::setUp. We rely on the stringTranslationTrait
     // for some of our option values so call it here instead.

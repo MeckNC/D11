@@ -8,14 +8,16 @@ use Drupal\better_exposed_filters\Plugin\better_exposed_filters\filter\Single;
 use Drupal\Tests\better_exposed_filters\Kernel\BetterExposedFiltersKernelTestBase;
 use Drupal\views\Plugin\views\filter\FilterPluginBase;
 use Drupal\views\Views;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the Single on/off filter widget.
  *
- * @group better_exposed_filters
- *
  * @see \Drupal\better_exposed_filters\Plugin\better_exposed_filters\filter\Single
  */
+#[Group('better_exposed_filters')]
+#[RunTestsInSeparateProcesses]
 class SingleFilterWidgetKernelTest extends BetterExposedFiltersKernelTestBase {
 
   /**

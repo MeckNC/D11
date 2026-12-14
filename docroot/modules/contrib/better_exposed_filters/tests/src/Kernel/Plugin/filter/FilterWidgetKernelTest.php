@@ -7,14 +7,16 @@ namespace Drupal\Tests\better_exposed_filters\Kernel\Plugin\filter;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Tests\better_exposed_filters\Kernel\BetterExposedFiltersKernelTestBase;
 use Drupal\views\Views;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the advanced options of a filter widget.
  *
- * @group better_exposed_filters
- *
  * @see \Drupal\better_exposed_filters\Plugin\better_exposed_filters\filter\FilterWidgetBase
  */
+#[Group('better_exposed_filters')]
+#[RunTestsInSeparateProcesses]
 class FilterWidgetKernelTest extends BetterExposedFiltersKernelTestBase {
 
   /**

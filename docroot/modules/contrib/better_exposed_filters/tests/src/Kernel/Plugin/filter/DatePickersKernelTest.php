@@ -4,19 +4,24 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\better_exposed_filters\Kernel\Plugin\filter;
 
+use Drupal\Core\Form\FormState;
+use Drupal\better_exposed_filters\Plugin\better_exposed_filters\filter\DateFilterWidgetBase;
 use Drupal\better_exposed_filters\Plugin\better_exposed_filters\filter\DatePickers;
 use Drupal\Tests\better_exposed_filters\Kernel\BetterExposedFiltersKernelTestBase;
 use Drupal\views\Plugin\views\filter\FilterPluginBase;
 use Drupal\views\ViewExecutable;
 use Drupal\views\Views;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the DatePickers filter widget.
  *
- * @group better_exposed_filters
- *
  * @see \Drupal\better_exposed_filters\Plugin\better_exposed_filters\filter\DatePickers
  */
+#[Group('better_exposed_filters')]
+#[RunTestsInSeparateProcesses]
 class DatePickersKernelTest extends BetterExposedFiltersKernelTestBase {
 
   /**
@@ -239,6 +244,125 @@ class DatePickersKernelTest extends BetterExposedFiltersKernelTestBase {
     // The value sub-element should also be converted.
     $this->assertEquals('date', $element['value']['#type']);
     $this->assertContains('bef-datepicker', $element['value']['#attributes']['class']);
+  }
+
+  /**
+   * Same-day min/max expands to the full-day range.
+   */
+  public function testSameDayExpands(): void {
+    $form_state = new FormState();
+    $form_state->setValue(['created', 'min'], '2026-08-06');
+    $form_state->setValue(['created', 'max'], '2026-08-06');
+
+    $element = ['#parents' => ['created', 'max']];
+    DateFilterWidgetBase::expandSameDay($element, $form_state);
+
+    $this->assertSame('2026-08-06T00:00:00', $form_state->getValue(['created', 'min']));
+    $this->assertSame('2026-08-06T23:59:59', $form_state->getValue(['created', 'max']));
+  }
+
+  /**
+   * Non-same-day and non-Y-m-d shapes are left untouched.
+   */
+  #[DataProvider('nonExpandingValueProvider')]
+  public function testValueShapesLeftUntouched(mixed $min, mixed $max): void {
+    $form_state = new FormState();
+    $form_state->setValue(['created', 'min'], $min);
+    $form_state->setValue(['created', 'max'], $max);
+
+    $element = ['#parents' => ['created', 'max']];
+    DateFilterWidgetBase::expandSameDay($element, $form_state);
+
+    $this->assertSame($min, $form_state->getValue(['created', 'min']));
+    $this->assertSame($max, $form_state->getValue(['created', 'max']));
+  }
+
+  /**
+   * Cases the helper must NOT expand.
+   */
+  public static function nonExpandingValueProvider(): array {
+    return [
+      'different Y-m-d days' => ['2026-08-01', '2026-08-06'],
+      'empty strings' => ['', ''],
+      'null values' => [NULL, NULL],
+      'datetime string' => ['2026-08-06 14:00:00', '2026-08-06 14:00:00'],
+      'iso-t string' => ['2026-08-06T14:00:00', '2026-08-06T14:00:00'],
+      'offset string' => ['-1 day', '-1 day'],
+      'garbage' => ['not-a-date', 'not-a-date'],
+      'array value (grouped filter shape)' => [['inner' => '2026-08-06'], ['inner' => '2026-08-06']],
+    ];
+  }
+
+  /**
+   * DataProvider for testOffsetDefaultExpanded().
+   */
+  #[DataProvider('offsetExpandProvider')]
+  public function testOffsetDefaultExpanded(string $offset): void {
+    $value = [
+      'min' => $offset,
+      'max' => $offset,
+      'value' => '',
+      'type' => 'offset',
+    ];
+    $rewritten = DateFilterWidgetBase::expandSameDayOffsetDefault($value);
+    $day = date('Y-m-d', strtotime($offset));
+    $this->assertSame($day . 'T00:00:00', $rewritten['min']);
+    $this->assertSame($day . 'T23:59:59', $rewritten['max']);
+    $this->assertSame('date', $rewritten['type']);
+  }
+
+  /**
+   * Offset shapes the helper must expand.
+   */
+  public static function offsetExpandProvider(): array {
+    return [
+      'singular day' => ['-1 day'],
+      'plural days' => ['-1 days'],
+      'positive sign' => ['+1 day'],
+      'unsigned' => ['1 day'],
+      'multi-day' => ['+3 days'],
+      'week' => ['-1 week'],
+      'plural weeks' => ['-2 weeks'],
+      'month' => ['-1 month'],
+      'plural months' => ['+2 months'],
+      'year' => ['-1 year'],
+      'plural years' => ['+2 years'],
+      'leading whitespace' => ['  -1 day'],
+      'trailing whitespace' => ['-1 day  '],
+      'sign-digit whitespace' => ['-  1 day'],
+    ];
+  }
+
+  /**
+   * DataProvider for testOffsetDefaultPassthrough().
+   */
+  #[DataProvider('offsetPassthroughProvider')]
+  public function testOffsetDefaultPassthrough(array $value): void {
+    $rewritten = DateFilterWidgetBase::expandSameDayOffsetDefault($value);
+    $this->assertSame($value, $rewritten);
+  }
+
+  /**
+   * Cases the offset helper must leave untouched.
+   */
+  public static function offsetPassthroughProvider(): array {
+    return [
+      'type=date' => [
+        ['min' => '2026-08-06', 'max' => '2026-08-06', 'type' => 'date'],
+      ],
+      'different offsets' => [
+        ['min' => '-2 days', 'max' => '-1 day', 'type' => 'offset'],
+      ],
+      'time-granularity offset' => [
+        ['min' => '-1 day 10:00', 'max' => '-1 day 10:00', 'type' => 'offset'],
+      ],
+      'named-day offset' => [
+        ['min' => 'yesterday', 'max' => 'yesterday', 'type' => 'offset'],
+      ],
+      'empty min' => [
+        ['min' => '', 'max' => '', 'type' => 'offset'],
+      ],
+    ];
   }
 
 }
