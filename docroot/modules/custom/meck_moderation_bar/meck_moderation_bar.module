@@ -1,0 +1,22 @@
+<?php
+
+/**
+ * @file
+ * Meck moderation bar.
+ */
+
+declare(strict_types=1);
+
+use Drupal\meck_moderation_bar\Plugin\TopBarItem\MeckPageContext;
+
+/**
+ * Implements hook_top_bar_item_alter().
+ *
+ * Core's Page Context item gets a red "Draft available" badge beside the
+ * green status badge (1.1.0).
+ */
+function meck_moderation_bar_top_bar_item_alter(array &$definitions): void {
+  if (isset($definitions['page_context'])) {
+    $definitions['page_context']['class'] = MeckPageContext::class;
+  }
+}

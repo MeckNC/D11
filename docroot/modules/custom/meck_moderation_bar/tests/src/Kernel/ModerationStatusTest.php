@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\meck_moderation_bar\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\meck_moderation_bar\Plugin\TopBarItem\MeckPageContext;
 use Drupal\meck_moderation_bar\Plugin\TopBarItem\ModerationStatus;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
@@ -56,15 +57,15 @@ class ModerationStatusTest extends KernelTestBase {
   /**
    * Renders the item for a path as a user with the given permissions.
    */
-  protected function renderItem(string $path, array $permissions): string {
+  protected function renderItem(string $path, array $permissions, string $plugin_id = 'meck_moderation_status'): string {
     $this->setCurrentUser($this->createUser($permissions));
     $request = Request::create($path);
     $attributes = \Drupal::service('router.no_access_checks')->matchRequest($request);
     $request->attributes->add($attributes);
     \Drupal::requestStack()->push($request);
     \Drupal::service('current_route_match')->resetRouteMatch();
-    $plugin = \Drupal::service('plugin.manager.top_bar_item')->createInstance('meck_moderation_status');
-    $this->assertInstanceOf(ModerationStatus::class, $plugin);
+    $plugin = \Drupal::service('plugin.manager.top_bar_item')->createInstance($plugin_id);
+    $this->assertInstanceOf($plugin_id === 'page_context' ? MeckPageContext::class : ModerationStatus::class, $plugin);
     $build = $plugin->build();
     $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
     \Drupal::requestStack()->pop();
@@ -83,9 +84,18 @@ class ModerationStatusTest extends KernelTestBase {
 
     $permissions = ['access content', 'view latest version', 'view any unpublished content', 'use moderation sidebar', 'use editorial transition publish'];
     $html = $this->renderItem('/node/' . $node->id(), $permissions);
-    $this->assertStringContainsString('Draft available', $html);
-    $this->assertStringContainsString('/node/' . $node->id() . '/latest', $html);
+    $this->assertStringNotContainsString('Draft available', $html, 'Now the red badge beside the status.');
     $this->assertStringContainsString('State: Draft', $html);
+
+    // 1.1.0: green "Published" and a red "Draft available" linking to it.
+    $context = $this->renderItem('/node/' . $node->id(), $permissions, 'page_context');
+    $this->assertMatchesRegularExpression('/>\s*Published\s*</', $context);
+    $this->assertStringNotContainsString('(Draft available)', $context);
+    $this->assertStringContainsString('class="meck-draft-badge"', $context);
+    $this->assertStringContainsString('/node/' . $node->id() . '/latest', $context);
+    // Without permission to see drafts: no red badge.
+    $context = $this->renderItem('/node/' . $node->id(), ['access content'], 'page_context');
+    $this->assertStringNotContainsString('meck-draft-badge', $context);
     $this->assertStringContainsString('/moderation-sidebar/node/' . $node->id() . '/latest', $html);
     $this->assertStringContainsString('data-dialog-renderer="off_canvas"', $html);
 
@@ -103,6 +113,7 @@ class ModerationStatusTest extends KernelTestBase {
 
     $html = $this->renderItem('/node/' . $node->id(), ['access content', 'use moderation sidebar']);
     $this->assertStringNotContainsString('Draft available', $html);
+    $this->assertStringNotContainsString('meck-draft-badge', $this->renderItem('/node/' . $node->id(), ['access content', 'view latest version'], 'page_context'));
     $this->assertStringContainsString('State: Published', $html);
 
     $html = $this->renderItem('/node/' . $node->id(), ['access content']);
