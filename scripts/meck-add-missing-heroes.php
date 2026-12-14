@@ -20,6 +20,11 @@
  * that photo:
  *   ... -- --source=https://tax.mecknc.gov --dept-photos
  *
+ * Add --live-prefix=/site-menu when some live pages sit under another address:
+ * a page not found at its own address on the live site is looked up again
+ * with that prefix (/blog here, /site-menu/blog there):
+ *   ... -- --source=https://health.mecknc.gov --live-prefix=/site-menu --only=/blog
+ *
  * --like names a page on this site whose Meck Hero is the model: every new
  * hero copies its look (photo placement, gradient, band and text colors,
  * heading level and heading style) and the settings of the section it sits
@@ -68,6 +73,7 @@ $apply = in_array('--apply', $args, TRUE);
 $dept_photos = in_array('--dept-photos', $args, TRUE);
 $source = '';
 $like = '';
+$live_prefix = '';
 $only = [];
 foreach ($args as $arg) {
   $arg = (string) $arg;
@@ -76,6 +82,10 @@ foreach ($args as $arg) {
   }
   elseif (str_starts_with($arg, '--like=')) {
     $like = rtrim(substr($arg, 7), '/');
+  }
+  elseif (str_starts_with($arg, '--live-prefix=')) {
+    $live_prefix = '/' . trim(substr($arg, 14), '/');
+    $live_prefix = $live_prefix === '/' ? '' : $live_prefix;
   }
   elseif (str_starts_with($arg, '--only=')) {
     foreach (explode(',', substr($arg, 7)) as $p) {
@@ -563,8 +573,13 @@ foreach (array_chunk($ids, 50) as $chunk) {
       $tally['has hero']++;
       continue;
     }
+    $live_path = $path;
     try {
       $hero = $live_hero($path);
+      if ($hero === FALSE && $live_prefix !== '') {
+        $live_path = $live_prefix . $path;
+        $hero = $live_hero($live_path);
+      }
     }
     catch (\Throwable $e) {
       $tally['failed']++;
@@ -603,6 +618,9 @@ foreach (array_chunk($ids, 50) as $chunk) {
     if ($hero['buttons']) {
       $notes[] = count($hero['buttons']) . ' button(s)';
     }
+    if ($live_path !== $path) {
+      $notes[] = 'live page: ' . $live_path;
+    }
     if ($latest) {
       $notes[] = 'also added to its newer draft';
     }
@@ -616,7 +634,7 @@ foreach (array_chunk($ids, 50) as $chunk) {
     if (!$apply) {
       continue;
     }
-    $log = 'Meck Hero added' . ($like !== '' ? ", like the hero on $like," : '') . ' from the hero on ' . $source . $path . '.';
+    $log = 'Meck Hero added' . ($like !== '' ? ", like the hero on $like," : '') . ' from the hero on ' . $source . $live_path . '.';
     $media->isNew() && $media->save();
     // The published (default) revision first, then a newer draft, so the
     // draft stays the latest revision.
