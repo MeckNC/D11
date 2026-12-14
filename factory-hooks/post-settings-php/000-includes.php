@@ -38,6 +38,14 @@ if (function_exists('acquia_hosting_db_choose_active')) {
   acquia_hosting_db_choose_active($conf['acquia_hosting_site_info']['db'], 'default', $databases, $conf);
 }
 
+// READ COMMITTED, as Drupal and Acquia recommend (status report
+// "Transaction isolation level", Mike, Dec. 14, 2026). Fewer lock waits and
+// deadlocks than MySQL's REPEATABLE-READ default. Set after the connection
+// is chosen so it applies to the active database.
+if (isset($databases['default']['default']) && is_array($databases['default']['default'])) {
+  $databases['default']['default']['isolation_level'] = 'READ COMMITTED';
+}
+
 // Environment and site config splits, by Acquia environment and hostname.
 require_once __DIR__ . '/meo-splits.php';
 
