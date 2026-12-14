@@ -8,6 +8,11 @@
 # the branch you name and pushes it. It never touches main, settings files
 # or Stage; open a pull request from the branch to deploy it.
 #
+# New version range (Dec. 14, 2026): put "package:constraint" in New version
+# range (for example "drupal/better_exposed_filters:^8.0") to move a package
+# to a new major version. It runs "composer require" for it first, and
+# composer.json is committed with the rest.
+#
 # Why: the repository holds the built code (vendor, core and contrib are
 # committed), and the Drupal package repository is not reachable from every
 # workspace, so the update runs here.
@@ -24,6 +29,10 @@ on:
         description: 'New branch to push the update to'
         required: true
         default: 'composer-update'
+      require:
+        description: 'Optional: new version ranges, space separated (for example: drupal/better_exposed_filters:^8.0). Changes composer.json.'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -34,6 +43,7 @@ jobs:
     env:
       PACKAGES: ${{ inputs.packages }}
       BRANCH: ${{ inputs.branch }}
+      REQUIRE: ${{ inputs.require }}
     steps:
       - name: Check inputs
         run: |
@@ -42,6 +52,9 @@ jobs:
             [[ "$p" =~ ^[a-z0-9_.-]+/[a-z0-9_.-]+$ ]] || { echo "Not a package name: $p"; exit 1; }
           done
           [[ "$BRANCH" =~ ^[A-Za-z0-9._/-]+$ ]] && [ "$BRANCH" != main ] || { echo "Bad branch name: $BRANCH"; exit 1; }
+          for r in $REQUIRE; do
+            [[ "$r" =~ ^[a-z0-9_.-]+/[a-z0-9_.-]+:[0-9A-Za-z.^~*|,=@-]+$ ]] || { echo "Not a package:range: $r"; exit 1; }
+          done
 
       - uses: actions/checkout@v4
         with:
@@ -58,6 +71,9 @@ jobs:
           set -euo pipefail
           before=$(mktemp); after=$(mktemp)
           composer show --locked --format=json | jq -r '.locked[] | "\(.name) \(.version)"' | sort > "$before"
+          if [ -n "$REQUIRE" ]; then
+            composer require $REQUIRE --update-with-all-dependencies --no-interaction --no-progress
+          fi
           composer update $PACKAGES --with-all-dependencies --no-interaction --no-progress
           composer show --locked --format=json | jq -r '.locked[] | "\(.name) \(.version)"' | sort > "$after"
           echo "## Changed packages" >> "$GITHUB_STEP_SUMMARY"
@@ -71,7 +87,7 @@ jobs:
           git config user.name 'Mike Taylor'
           git config user.email 'Mike.Taylor@mecklenburgcountync.gov'
           git checkout -b "$BRANCH"
-          for path in composer.lock docroot/core docroot/modules/contrib docroot/themes/contrib docroot/libraries vendor; do
+          for path in composer.json composer.lock docroot/core docroot/modules/contrib docroot/themes/contrib docroot/libraries vendor; do
             [ -e "$path" ] && git add -A -- "$path"
           done
           if git diff --cached --quiet; then
