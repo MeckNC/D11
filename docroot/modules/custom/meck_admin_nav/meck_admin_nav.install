@@ -1,0 +1,51 @@
+<?php
+
+/**
+ * @file
+ * Install and update functions for Meck Admin Nav.
+ */
+
+declare(strict_types=1);
+
+/**
+ * How many items of a type (vocabularies, content types…) the admin menu
+ * lists before it stops (Admin Toolbar Extra Tools' max_bundle_number).
+ */
+const MECK_ADMIN_NAV_MAX_BUNDLES = 50;
+
+/**
+ * Raises the admin menu's per-type item limit from 20 to 50.
+ */
+function meck_admin_nav_raise_bundle_limit(): string {
+  $config = \Drupal::configFactory()->getEditable('admin_toolbar_tools.settings');
+  if ($config->isNew()) {
+    return 'Admin Toolbar Extra Tools is not on this site.';
+  }
+  $current = (int) $config->get('max_bundle_number');
+  if ($current >= MECK_ADMIN_NAV_MAX_BUNDLES) {
+    return "The limit is already $current.";
+  }
+  $config->set('max_bundle_number', MECK_ADMIN_NAV_MAX_BUNDLES)->save();
+  \Drupal::service('plugin.manager.menu.link')->rebuild();
+  return "Admin menu now lists up to " . MECK_ADMIN_NAV_MAX_BUNDLES . " items of each type (was $current).";
+}
+
+/**
+ * Implements hook_install().
+ */
+function meck_admin_nav_install(bool $is_syncing): void {
+  if (!$is_syncing) {
+    meck_admin_nav_raise_bundle_limit();
+  }
+}
+
+/**
+ * Lists every vocabulary in Gin's Structure > Taxonomy menu.
+ *
+ * 1.3.0 (Mike, Dec. 14, 2026): the menu stopped at 20 vocabularies, so
+ * Park amenities and others were missing on Parks. Now up to 50 of each
+ * type (vocabularies, content types, block types…).
+ */
+function meck_admin_nav_update_10001(): string {
+  return meck_admin_nav_raise_bundle_limit();
+}

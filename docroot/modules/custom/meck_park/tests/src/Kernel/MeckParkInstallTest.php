@@ -20,6 +20,8 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 #[RunTestsInSeparateProcesses]
 class MeckParkInstallTest extends KernelTestBase {
 
+  use \Drupal\Tests\user\Traits\UserCreationTrait;
+
   /**
    * {@inheritdoc}
    */
@@ -207,6 +209,34 @@ class MeckParkInstallTest extends KernelTestBase {
     $html = (string) $this->container->get('renderer')->renderInIsolation($build);
     $this->assertStringContainsString('6 a.m. to 11 p.m.', $html);
     $this->assertStringContainsString('Contact Us', $html);
+  }
+
+  /**
+   * 1.3.0: Park amenities can be managed on Parks only.
+   */
+  public function testParkAmenitiesOnParksOnly(): void {
+    $this->installEntitySchema('user');
+    $this->installEntitySchema('node');
+    $this->installEntitySchema('taxonomy_term');
+    $this->container->get('module_installer')->install(['meck_park']);
+    $this->assertSame('parkandrec', \Drupal\meck_park\ParksSite::keyForHost('parks-mecklenburgmeostage.prod.acquia-sites.com'));
+    $this->assertSame('parkandrec', \Drupal\meck_park\ParksSite::keyForHost('parkandrec.mecknc.gov'));
+    $this->assertSame('www', \Drupal\meck_park\ParksSite::keyForHost('county-mecklenburgmeostage.prod.acquia-sites.com'));
+    $admin = $this->createUser([], NULL, TRUE);
+    $vocabulary = \Drupal\taxonomy\Entity\Vocabulary::load('meck_park_amenity');
+    $term = \Drupal\taxonomy\Entity\Term::create(['vid' => 'meck_park_amenity', 'name' => 'Dog park']);
+    $term->save();
+    $handler = $this->container->get('entity_type.manager')->getAccessControlHandler('taxonomy_term');
+
+    foreach ([FALSE, TRUE] as $parks) {
+      $this->setSetting('meck_park_parks_site', $parks);
+      $this->container->get('entity_type.manager')->getAccessControlHandler('taxonomy_vocabulary')->resetCache();
+      $handler->resetCache();
+      $this->assertSame($parks, $vocabulary->access('access taxonomy overview', $admin), 'Term list.');
+      $this->assertSame($parks, $term->access('update', $admin), 'Edit a term.');
+      $this->assertSame($parks, $handler->createAccess('meck_park_amenity', $admin), 'Add a term.');
+      $this->assertTrue($term->access('view', $admin), 'Terms still show.');
+    }
   }
 
 }
