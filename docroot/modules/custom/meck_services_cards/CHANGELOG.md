@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.1 – Dec. 13, 2026
+
+- Wide (list) cards in a narrow column, as on phones: the photo kept its full height and ran
+  under the category tag and title, because the theme's `.layout-content img { height: auto }`
+  won. The photo frame now crops it (Meck Facility Listing and Meck Services Cards).
+
 ## 1.7.0 – Dec. 13, 2026
 
 - The card component can show grid / list icons (`switcher`), hidden until its script runs;
