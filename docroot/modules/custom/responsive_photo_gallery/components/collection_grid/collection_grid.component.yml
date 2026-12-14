@@ -1,0 +1,78 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Photo collection grid
+status: stable
+description: 'A grid of photo collection tiles (cover, title, photo count). A tile is a button that opens the collection in the gallery overlay (native <dialog>, the same overlay and script as the Responsive photo gallery), with thumbnails, Previous/Next, arrow keys, captions and credits, and a link to it in the address (#…). The photos of a collection are kept in a <template>, so none loads before its collection opens.'
+props:
+  type: object
+  required:
+    - label
+    - sections
+  properties:
+    grid_id:
+      type: string
+      title: Stable HTML id prefix
+    label:
+      type: string
+      title: Accessible name of the grid (the block heading, or "Photo collections")
+    section_level:
+      type: integer
+      title: Heading level of section headings (one below the block heading)
+      minimum: 2
+      maximum: 6
+      default: 3
+    columns:
+      type: object
+      properties:
+        narrow: { type: integer, minimum: 1, maximum: 4 }
+        medium: { type: integer, minimum: 1, maximum: 4 }
+        wide: { type: integer, minimum: 1, maximum: 6 }
+    show_count:
+      type: boolean
+      default: true
+    corners:
+      type: string
+      enum: [rounded, square]
+      default: rounded
+    credit_display:
+      type: string
+      enum: [overlay, none]
+      default: overlay
+    download:
+      type: boolean
+      default: false
+    editor_notes:
+      type: boolean
+      default: false
+    sections:
+      type: array
+      title: Groups of tiles; heading may be empty
+      items:
+        type: object
+        properties:
+          heading: { type: string }
+          tiles:
+            type: array
+            items:
+              type: object
+              required: [key, title, photos]
+              properties:
+                key: { type: string, description: 'Stable per collection; the address hash is #<grid_id>-<key>.' }
+                title: { type: string }
+                count: { type: integer }
+                cover:
+                  type: object
+                  properties:
+                    src: { type: string }
+                    srcset: { type: string }
+                    width: { type: integer }
+                    height: { type: integer }
+                note: { type: string, description: 'Editor-only note (collection not read yet, missing, empty).' }
+                photos:
+                  type: array
+                  description: 'Gallery items (see the gallery component): full_src, full_srcset, full_width, full_height, src (thumbnail), alt, caption, credit, download_url, download_meta.'
+                  items: { type: object }
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once
+    - core/components.responsive_photo_gallery--gallery

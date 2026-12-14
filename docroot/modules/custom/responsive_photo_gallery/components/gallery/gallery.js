@@ -356,26 +356,52 @@
   }
 
   /**
-   * Overlay (lightbox) in a native modal <dialog>, styled like the
-   * responsive_youtube_gallery 1.4.0 player.
+   * A photo for the overlay, from the data-rpg-* attributes of a gallery
+   * link or featured thumbnail.
    */
-  function initLightbox(root) {
-    const dialog = root.querySelector('.rpg-lightbox');
+  const entryFromData = (data) => ({
+    full: data.rpgFull,
+    srcset: data.rpgSrcset || '',
+    width: data.rpgWidth || '',
+    height: data.rpgHeight || '',
+    alt: data.rpgAlt || '',
+    caption: data.rpgCaption || '',
+    credit: data.rpgCredit || '',
+    download: data.rpgDownload || '',
+    downloadMeta: data.rpgDownloadMeta || '',
+    thumb: data.rpgThumb || '',
+  });
+
+  /**
+   * The overlay (lightbox): a native modal <dialog>, styled like the
+   * responsive_youtube_gallery 1.4.0 player. Shared by the gallery and the
+   * Photo collection grid (1.7.0), which hands it a different list of
+   * photos each time it opens.
+   *
+   * @param {HTMLDialogElement} dialog
+   *   The .rpg-lightbox dialog.
+   * @param {object} options
+   *   onShow(index), onClose(index): called after a photo shows and after
+   *   the dialog closes.
+   *
+   * @return {object|null}
+   *   open(entries, index, opener, title), show(index, announce), close();
+   *   null without <dialog> support.
+   */
+  function createLightbox(dialog, options = {}) {
     if (!dialog || typeof dialog.showModal !== 'function') {
-      // No <dialog> support: the links open the full-size photo instead.
-      return;
+      return null;
     }
-    const links = Array.from(root.querySelectorAll('.rpg__open'));
-    const thumbs = Array.from(root.querySelectorAll('.rpg-feat__thumb'));
-    // The photos the overlay steps through, in order.
-    const entries = thumbs.length ? thumbs : links;
     const q = (selector) => dialog.querySelector(selector);
     const img = q('[data-rpg-img]');
+    const title = q('.rpg-lightbox__title');
     const caption = q('[data-rpg-caption]');
     const credit = q('[data-rpg-credit]');
     const counter = q('[data-rpg-counter]');
     const status = q('[data-rpg-status]');
     const closeButton = q('[data-rpg-close]');
+    const nav = q('.rpg-lightbox__nav');
+    const swipe = q('.rpg-lightbox__swipe');
     const lbPrev = q('[data-rpg-lb-prev]');
     const lbNext = q('[data-rpg-lb-next]');
     const peekPrev = q('[data-rpg-peek-prev]');
@@ -384,29 +410,52 @@
     const download = q('[data-rpg-download-link]');
     const downloadMeta = q('[data-rpg-download-meta-text]');
     const downloadFor = q('[data-rpg-download-for]');
+    const thumbs = q('[data-rpg-lb-thumbs]');
+    let entries = [];
     let current = 0;
     let opener = null;
-    const name = (data) => data.rpgCaption || data.rpgAlt || '';
+    const name = (entry) => entry.caption || entry.alt || '';
+    const several = () => entries.length > 1;
+
+    const markThumb = () => {
+      if (!thumbs) {
+        return;
+      }
+      thumbs.querySelectorAll('button').forEach((button, i) => {
+        if (i === current) {
+          button.setAttribute('aria-current', 'true');
+          if (button.scrollIntoView && dialog.open) {
+            button.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
+          }
+        }
+        else {
+          button.removeAttribute('aria-current');
+        }
+      });
+    };
 
     const show = (i, announce) => {
       const total = entries.length;
+      if (!total) {
+        return;
+      }
       current = (i + total) % total;
-      const data = entries[current].dataset;
+      const entry = entries[current];
       img.removeAttribute('srcset');
-      img.src = data.rpgFull;
-      if (data.rpgSrcset) {
-        img.srcset = data.rpgSrcset;
+      img.src = entry.full;
+      if (entry.srcset) {
+        img.srcset = entry.srcset;
         img.sizes = '100vw';
       }
-      if (data.rpgWidth && data.rpgHeight) {
-        img.width = parseInt(data.rpgWidth, 10);
-        img.height = parseInt(data.rpgHeight, 10);
+      if (entry.width && entry.height) {
+        img.width = parseInt(entry.width, 10);
+        img.height = parseInt(entry.height, 10);
       }
       else {
         img.removeAttribute('width');
         img.removeAttribute('height');
       }
-      img.alt = data.rpgAlt || '';
+      img.alt = entry.alt || '';
       // Named while open; a decorative placeholder (role="presentation") while closed.
       if (img.alt) {
         img.removeAttribute('role');
@@ -414,27 +463,60 @@
       else {
         img.setAttribute('role', 'presentation');
       }
-      caption.textContent = data.rpgCaption || '';
+      caption.textContent = entry.caption || '';
       if (credit) {
-        credit.textContent = data.rpgCredit
-          ? fill(credit.dataset.rpgTemplate, { credit: data.rpgCredit })
+        credit.textContent = entry.credit
+          ? fill(credit.dataset.rpgTemplate, { credit: entry.credit })
           : '';
       }
       const values = { n: current + 1, count: total, alt: img.alt };
       counter.textContent = fill(counter.dataset.rpgTemplate, values);
       if (peekPrev && peekNext) {
-        peekPrev.textContent = name(entries[(current - 1 + total) % total].dataset);
-        peekNext.textContent = name(entries[(current + 1) % total].dataset);
+        peekPrev.textContent = name(entries[(current - 1 + total) % total]);
+        peekNext.textContent = name(entries[(current + 1) % total]);
       }
       if (tools) {
-        tools.hidden = !data.rpgDownload;
-        if (data.rpgDownload) {
-          download.href = data.rpgDownload;
-          downloadMeta.textContent = data.rpgDownloadMeta ? ` (${data.rpgDownloadMeta})` : '';
-          downloadFor.textContent = fill(downloadFor.dataset.rpgTemplate, { n: current + 1, name: name(data) });
+        tools.hidden = !entry.download;
+        if (entry.download) {
+          download.href = entry.download;
+          downloadMeta.textContent = entry.downloadMeta ? ` (${entry.downloadMeta})` : '';
+          downloadFor.textContent = fill(downloadFor.dataset.rpgTemplate, { n: current + 1, name: name(entry) });
         }
       }
       status.textContent = announce ? fill(status.dataset.rpgTemplate, values) : '';
+      markThumb();
+      if (options.onShow) {
+        options.onShow(current);
+      }
+    };
+
+    // Thumbnails (Photo collection grid): built when the dialog opens, so
+    // no thumbnail loads before then.
+    const buildThumbs = () => {
+      if (!thumbs) {
+        return;
+      }
+      thumbs.textContent = '';
+      thumbs.hidden = !several();
+      if (!several()) {
+        return;
+      }
+      const template = thumbs.dataset.rpgTemplate || '@n of @count';
+      entries.forEach((entry, i) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'rpg-lightbox__thumb';
+        const label = fill(template, { n: i + 1, count: entries.length });
+        button.setAttribute('aria-label', entry.alt ? `${label}: ${entry.alt}` : label);
+        const thumb = document.createElement('img');
+        thumb.src = entry.thumb || entry.full;
+        thumb.alt = '';
+        thumb.loading = 'lazy';
+        thumb.decoding = 'async';
+        button.appendChild(thumb);
+        button.addEventListener('click', () => show(i, true));
+        thumbs.appendChild(button);
+      });
     };
 
     const close = () => {
@@ -443,30 +525,36 @@
       }
     };
 
-    links.forEach((link) => {
-      link.setAttribute('aria-haspopup', 'dialog');
-      link.addEventListener('click', (event) => {
-        if (event.ctrlKey || event.metaKey || event.shiftKey || event.button > 0) {
-          return;
-        }
-        event.preventDefault();
-        opener = link;
-        show(parseInt(link.dataset.rpgIndex, 10) || 0, false);
-        document.documentElement.classList.add('rpg-scroll-lock');
+    const open = (list, index, from, heading) => {
+      entries = list;
+      opener = from || null;
+      if (title && typeof heading === 'string') {
+        title.textContent = heading;
+      }
+      if (nav) {
+        nav.hidden = !several();
+      }
+      if (swipe) {
+        swipe.hidden = !several();
+      }
+      buildThumbs();
+      show(index || 0, false);
+      document.documentElement.classList.add('rpg-scroll-lock');
+      if (!dialog.open) {
         dialog.showModal();
-        closeButton.focus();
-      });
-    });
+      }
+      closeButton.focus();
+      markThumb();
+    };
 
     dialog.addEventListener('close', () => {
       document.documentElement.classList.remove('rpg-scroll-lock');
       img.setAttribute('role', 'presentation');
       status.textContent = '';
-      // Featured: the large photo follows the photo the overlay ended on.
-      if (thumbs.length && root.rpgFeaturedSelect) {
-        root.rpgFeaturedSelect(current);
+      if (options.onClose) {
+        options.onClose(current);
       }
-      if (opener) {
+      if (opener && document.contains(opener)) {
         opener.focus();
       }
     });
@@ -487,11 +575,11 @@
     }
 
     dialog.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowLeft' && lbPrev) {
+      if (event.key === 'ArrowLeft' && lbPrev && several()) {
         event.preventDefault();
         show(current - 1, true);
       }
-      else if (event.key === 'ArrowRight' && lbNext) {
+      else if (event.key === 'ArrowRight' && lbNext && several()) {
         event.preventDefault();
         show(current + 1, true);
       }
@@ -526,7 +614,7 @@
       }
     });
     img.addEventListener('pointerup', (event) => {
-      if (startX === null || !lbNext) {
+      if (startX === null || !lbNext || !several()) {
         startX = null;
         return;
       }
@@ -540,7 +628,46 @@
     img.addEventListener('pointercancel', () => {
       startX = null;
     });
+
+    return { open, show, close, current: () => current };
   }
+
+  /**
+   * The gallery's overlay, opened from its photo links.
+   */
+  function initLightbox(root) {
+    const dialog = root.querySelector('.rpg-lightbox');
+    const links = Array.from(root.querySelectorAll('.rpg__open'));
+    const thumbs = Array.from(root.querySelectorAll('.rpg-feat__thumb'));
+    // The photos the overlay steps through, in order.
+    const sources = thumbs.length ? thumbs : links;
+    const lightbox = createLightbox(dialog, {
+      // Featured: the large photo follows the photo the overlay ended on.
+      onClose: (current) => {
+        if (thumbs.length && root.rpgFeaturedSelect) {
+          root.rpgFeaturedSelect(current);
+        }
+      },
+    });
+    if (!lightbox) {
+      // No <dialog> support: the links open the full-size photo instead.
+      return;
+    }
+    const entries = sources.map((el) => entryFromData(el.dataset));
+    links.forEach((link) => {
+      link.setAttribute('aria-haspopup', 'dialog');
+      link.addEventListener('click', (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.button > 0) {
+          return;
+        }
+        event.preventDefault();
+        lightbox.open(entries, parseInt(link.dataset.rpgIndex, 10) || 0, link);
+      });
+    });
+  }
+
+  // Shared with the Photo collection grid (collection_grid.js, 1.7.0).
+  Drupal.responsivePhotoGallery = { createLightbox, fill, reducedMotion };
 
   // Lazy images that are not loaded yet would print as blanks.
   window.addEventListener('beforeprint', () => {
@@ -552,6 +679,10 @@
   Drupal.behaviors.responsivePhotoGallery = {
     attach(context) {
       once('rpg', '.rpg', context).forEach((root) => {
+        // The Photo collection grid runs its own script (collection_grid.js).
+        if (root.hasAttribute('data-rpg-cg')) {
+          return;
+        }
         const layout = root.dataset.rpgLayout;
         if (layout === 'carousel') {
           initCarousel(root);

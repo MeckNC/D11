@@ -55,7 +55,8 @@ function responsive_photo_gallery_preprocess_fieldset(array &$variables): void {
  * "Display title" checked.
  */
 function responsive_photo_gallery_preprocess_block(array &$variables): void {
-  if (($variables['base_plugin_id'] ?? $variables['plugin_id'] ?? '') === 'responsive_photo_gallery') {
+  // 1.7.0: the Photo collection grid shows its title the same way.
+  if (in_array($variables['base_plugin_id'] ?? $variables['plugin_id'] ?? '', ['responsive_photo_gallery', 'responsive_photo_collection_grid'], TRUE)) {
     $variables['label'] = '';
     $variables['configuration']['label_display'] = '0';
   }

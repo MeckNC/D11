@@ -1,0 +1,113 @@
+{#
+/**
+ * @file
+ * Photo collection grid (responsive_photo_gallery 1.7.0).
+ *
+ * Each tile is a button that opens its collection in the gallery overlay.
+ * The photos of each collection wait in a <template> (inert: nothing in it
+ * loads) until the collection opens; collection_grid.js reads them. Without
+ * JavaScript the tiles are hidden and each collection is a plain list of
+ * links to its photos, so nothing is out of reach.
+ */
+#}
+{% set uid = grid_id|default('rpg-cg-' ~ label)|clean_id %}
+{% set cols = columns|default({}) %}
+{% set level = section_level|default(3) %}
+{% set credits = credit_display|default('overlay') %}
+{% set style = '--rpg-cg-cols-narrow:' ~ cols.narrow|default(1) ~ ';--rpg-cg-cols-medium:' ~ cols.medium|default(2) ~ ';--rpg-cg-cols-wide:' ~ cols.wide|default(3) ~ ';' %}
+<div{{ attributes.addClass(['rpg', 'rpg-cg', 'rpg--theme-primary-color-purple', corners|default('rounded') == 'square' ? 'rpg--square' : 'rpg--rounded']).setAttribute('id', uid).setAttribute('style', style).setAttribute('data-rpg-cg', '').setAttribute('data-rpg-cg-id', uid) }}>
+  {% for section in sections %}
+    {% if section.heading %}
+      <h{{ level }} class="rpg-cg__section">{{ section.heading }}</h{{ level }}>
+    {% endif %}
+    <ul class="rpg-cg__grid" role="list"{% if not section.heading %} aria-label="{{ label }}"{% endif %}>
+      {% for tile in section.tiles %}
+        {% set tile_id = uid ~ '-' ~ tile.key %}
+        {% set count = tile.count|default(tile.photos|length) %}
+        <li class="rpg-cg__item">
+          <button type="button" class="rpg-cg__tile" id="{{ tile_id }}" data-rpg-cg-open="{{ tile.key }}" aria-haspopup="dialog" hidden{% if count == 0 %} disabled{% endif %}>
+            <span class="rpg-cg__cover">
+              {%- if tile.cover.src -%}
+                <img src="{{ tile.cover.src }}"{% if tile.cover.srcset %} srcset="{{ tile.cover.srcset }}" sizes="(min-width: 64em) 24rem, (min-width: 30em) 50vw, 100vw"{% endif %}{% if tile.cover.width %} width="{{ tile.cover.width }}"{% endif %}{% if tile.cover.height %} height="{{ tile.cover.height }}"{% endif %} alt="" loading="lazy" decoding="async">
+              {%- else -%}
+                <svg class="rpg-cg__placeholder" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="48" height="48"><path fill="currentColor" d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>
+              {%- endif -%}
+            </span>
+            <span class="rpg-cg__text">
+              <span class="rpg-cg__title">{{ tile.title }}</span>
+              {% if show_count %}
+                <span class="rpg-cg__count" id="{{ tile_id }}-count">
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>
+                  {%- trans %}1 photo{% plural count %}{{ count }} photos{% endtrans -%}
+                </span>
+              {% else %}
+                <span class="visually-hidden" id="{{ tile_id }}-count">{% trans %}1 photo{% plural count %}{{ count }} photos{% endtrans %}</span>
+              {% endif %}
+            </span>
+          </button>
+          {% if editor_notes and tile.note %}
+            <p class="rpg-cg__note" role="note"><strong>{{ 'Only editors see this.'|t }}</strong> {{ tile.note }}</p>
+          {% endif %}
+          {# Without JavaScript: the collection's name and links to its photos. #}
+          <div class="rpg-cg__nojs" data-rpg-cg-nojs>
+            <p class="rpg-cg__nojs-title">{{ tile.title }} ({% trans %}1 photo{% plural count %}{{ count }} photos{% endtrans %})</p>
+            {% if tile.photos %}
+              <ul role="list">
+                {% for photo in tile.photos %}
+                  <li><a href="{{ photo.full_src|default(photo.src) }}">{{ photo.caption|default(photo.alt)|default('Photo @n'|t({'@n': loop.index})) }}</a></li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+          <template data-rpg-cg-photos="{{ tile.key }}" data-rpg-cg-title="{{ tile.title }}">
+            {%- for photo in tile.photos -%}
+              <i data-rpg-full="{{ photo.full_src|default(photo.src) }}"{% if photo.full_srcset %} data-rpg-srcset="{{ photo.full_srcset }}"{% endif %}{% if photo.full_width %} data-rpg-width="{{ photo.full_width }}"{% endif %}{% if photo.full_height %} data-rpg-height="{{ photo.full_height }}"{% endif %} data-rpg-thumb="{{ photo.src }}" data-rpg-alt="{{ photo.alt }}"{% if photo.caption %} data-rpg-caption="{{ photo.caption }}"{% endif %}{% if photo.credit and credits != 'none' %} data-rpg-credit="{{ photo.credit }}"{% endif %}{% if download and photo.download_url %} data-rpg-download="{{ photo.download_url }}"{% if photo.download_meta %} data-rpg-download-meta="{{ photo.download_meta }}"{% endif %}{% endif %}></i>
+            {%- endfor -%}
+          </template>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endfor %}
+  <dialog class="rpg-lightbox rpg-cg__lightbox" id="{{ uid }}-lightbox" aria-labelledby="{{ uid }}-lb-title" aria-describedby="{{ uid }}-lb-hint">
+    <div class="rpg-lightbox__inner">
+      <div class="rpg-lightbox__bar">
+        {# Not a heading: names the dialog; the collection title is set when it opens. #}
+        <p class="rpg-lightbox__title" id="{{ uid }}-lb-title">{{ label }}</p>
+        <p class="rpg-lightbox__counter" data-rpg-counter data-rpg-template="{{ 'Photo @n of @count'|t }}"></p>
+        <button type="button" class="usa-button usa-button--secondary rpg-lightbox__btn rpg-lightbox__close" data-rpg-close>
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z" fill="currentColor"/></svg>
+          <span>{{ 'Close'|t }}</span><span class="visually-hidden"> {{ 'photo viewer'|t }}</span>
+        </button>
+      </div>
+      <figure class="rpg-lightbox__figure">
+        <img class="rpg-lightbox__img" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" role="presentation" data-rpg-img>
+        <figcaption class="rpg-lightbox__caption">
+          <span class="rpg-lightbox__caption-text" data-rpg-caption></span>
+          {% if credits != 'none' %}<span class="rpg-lightbox__credit" data-rpg-credit data-rpg-template="{{ 'Photo: @credit'|t }}"></span>{% endif %}
+        </figcaption>
+      </figure>
+      <p class="rpg-lightbox__swipe">{{ 'Swipe the photo left or right to see more.'|t }}</p>
+      {% if download %}
+        <div class="rpg-lightbox__tools" data-rpg-tools hidden>
+          <a class="usa-button usa-button--outline usa-button--inverse rpg-lightbox__btn rpg-lightbox__download" href="#" download data-rpg-download-link>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M11 4h2v8.2l3.3-3.3 1.4 1.4L12 16l-5.7-5.7 1.4-1.4 3.3 3.3zM5 18h14v2H5z"/></svg>
+            <span>{{ 'Download full size'|t }}</span><span class="rpg-dl__meta" data-rpg-download-meta-text></span><span class="visually-hidden" data-rpg-download-for data-rpg-template="{{ ', photo @n: @name'|t }}"></span>
+          </a>
+        </div>
+      {% endif %}
+      <div class="rpg-lightbox__nav">
+        <button type="button" class="usa-button usa-button--secondary rpg-lightbox__btn" data-rpg-lb-prev aria-keyshortcuts="ArrowLeft">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path d="M15.4 5.4L14 4l-8 8 8 8 1.4-1.4L8.8 12z" fill="currentColor"/></svg>
+          <span>{{ 'Previous'|t }}<span class="visually-hidden"> {{ 'photo:'|t }}</span><span class="rpg-lightbox__peek" data-rpg-peek-prev></span></span>
+        </button>
+        <p class="rpg-lightbox__hint" id="{{ uid }}-lb-hint">{{ 'Tip: press'|t }} <kbd><span aria-hidden="true">←</span><span class="visually-hidden">{{ 'Left arrow'|t }}</span></kbd> {{ 'or'|t }} <kbd><span aria-hidden="true">→</span><span class="visually-hidden">{{ 'Right arrow'|t }}</span></kbd> {{ 'to change photos.'|t }}</p>
+        <button type="button" class="usa-button usa-button--secondary rpg-lightbox__btn" data-rpg-lb-next aria-keyshortcuts="ArrowRight">
+          <span>{{ 'Next'|t }}<span class="visually-hidden"> {{ 'photo:'|t }}</span><span class="rpg-lightbox__peek" data-rpg-peek-next></span></span>
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path d="M8.6 18.6L10 20l8-8-8-8-1.4 1.4 6.6 6.6z" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <div class="rpg-lightbox__thumbs" role="group" aria-label="{{ 'Photos in this collection'|t }}" data-rpg-lb-thumbs data-rpg-template="{{ 'Photo @n of @count'|t }}" hidden></div>
+      <p class="visually-hidden" aria-live="polite" aria-atomic="true" data-rpg-status data-rpg-template="{{ 'Photo @n of @count: @alt'|t }}"></p>
+    </div>
+  </dialog>
+</div>
