@@ -419,3 +419,13 @@
     color: HighlightText;
   }
 }
+
+/* 1.7.1: the theme's ".layout-content img { height: auto }" won over the
+   rule above, so in a narrow wide (list) card the photo kept its full height
+   and ran under the category tag and title. The frame now crops it. */
+.meck-services-cards .msc-card__image {
+  overflow: hidden;
+}
+.meck-services-cards .msc-card__image img {
+  height: 100%;
+}
