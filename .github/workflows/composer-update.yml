@@ -33,6 +33,10 @@ on:
         description: 'Optional: new version ranges, space separated (for example: drupal/better_exposed_filters:^8.0). Changes composer.json.'
         required: false
         default: ''
+      require_dev:
+        description: 'Optional: new version ranges for require-dev packages (for example: drupal/core-dev:11.5.0)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -44,6 +48,7 @@ jobs:
       PACKAGES: ${{ inputs.packages }}
       BRANCH: ${{ inputs.branch }}
       REQUIRE: ${{ inputs.require }}
+      REQUIRE_DEV: ${{ inputs.require_dev }}
     steps:
       - name: Check inputs
         run: |
@@ -52,7 +57,7 @@ jobs:
             [[ "$p" =~ ^[a-z0-9_.-]+/[a-z0-9_.-]+$ ]] || { echo "Not a package name: $p"; exit 1; }
           done
           [[ "$BRANCH" =~ ^[A-Za-z0-9._/-]+$ ]] && [ "$BRANCH" != main ] || { echo "Bad branch name: $BRANCH"; exit 1; }
-          for r in $REQUIRE; do
+          for r in $REQUIRE $REQUIRE_DEV; do
             [[ "$r" =~ ^[a-z0-9_.-]+/[a-z0-9_.-]+:[0-9A-Za-z.^~*|,=@-]+$ ]] || { echo "Not a package:range: $r"; exit 1; }
           done
 
@@ -71,8 +76,16 @@ jobs:
           set -euo pipefail
           before=$(mktemp); after=$(mktemp)
           composer show --locked --format=json | jq -r '.locked[] | "\(.name) \(.version)"' | sort > "$before"
+          # Both lists in one resolve, so core and core-dev move together.
+          if [ -n "$REQUIRE_DEV" ]; then
+            composer require --dev $REQUIRE_DEV --no-update --no-interaction
+          fi
           if [ -n "$REQUIRE" ]; then
-            composer require $REQUIRE --update-with-all-dependencies --no-interaction --no-progress
+            composer require $REQUIRE --no-update --no-interaction
+          fi
+          if [ -n "$REQUIRE$REQUIRE_DEV" ]; then
+            names=$(for r in $REQUIRE $REQUIRE_DEV; do echo "${r%%:*}"; done)
+            composer update $names --with-all-dependencies --no-interaction --no-progress
           fi
           composer update $PACKAGES --with-all-dependencies --no-interaction --no-progress
           composer show --locked --format=json | jq -r '.locked[] | "\(.name) \(.version)"' | sort > "$after"
