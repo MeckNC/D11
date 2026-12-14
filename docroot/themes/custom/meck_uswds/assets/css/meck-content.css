@@ -2684,3 +2684,17 @@ body .meck-main .meck-node-title__summary {
   position: absolute;
   inset: -0.5rem -0.25rem;
 }
+
+/* 1.0.160: the list clipped the bigger click area (USWDS gives it
+   overflow: hidden), so it is padded by as much as the area reaches and
+   pulled back by the same, which moves nothing. Taps also show at once. */
+.meck-breadcrumb .usa-breadcrumb__list {
+  padding: 0.5rem 0.25rem;
+  margin: -0.5rem -0.25rem;
+}
+.meck-breadcrumb .usa-breadcrumb__link {
+  touch-action: manipulation;
+}
+.meck-breadcrumb .usa-breadcrumb__link:active {
+  text-decoration-thickness: 3px;
+}

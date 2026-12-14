@@ -4,6 +4,12 @@
 
 
 
+## 1.0.160 – Dec. 13, 2026
+
+- Breadcrumb links on phones: the bigger click area from 1.0.159 was cut off by the list
+  (USWDS hides its overflow), so the list now leaves room for it without moving anything. Click
+  area 37-43px tall (was 27-35 in practice). Taps show at once (thicker underline while pressed).
+
 ## 1.0.159 – Dec. 13, 2026
 
 - Breadcrumb links are easier to click: each link's clickable area reaches 0.5rem above and
