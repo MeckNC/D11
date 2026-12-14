@@ -40,6 +40,8 @@ function meck_events_listing_theme(): array {
         'grid' => FALSE,
         'columns' => 3,
         'search' => NULL,
+        // 1.7.0: start, end, total for "Displaying 1 - 6 of 54", or NULL.
+        'count' => NULL,
         'icons' => [],
       ],
     ],

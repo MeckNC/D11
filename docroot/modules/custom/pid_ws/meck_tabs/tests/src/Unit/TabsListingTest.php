@@ -47,20 +47,35 @@ final class TabsListingTest extends UnitTestCase {
       'type' => 'news',
       'categories' => [self::CAT_A, self::CAT_B],
       'departments' => [self::DEPT],
+      'facilities' => [],
+      'age_groups' => [],
+      'program_types' => [],
       'count' => 6,
       'display_images' => FALSE,
+      'display_address' => TRUE,
+      'show_search' => FALSE,
     ], $l);
-    [$plugin, $c] = TabsListing::configuration($l + ['count' => 9]);
+    // 1.6.0: tabs saved with 6 newest now page through 6 at a time.
+    [$plugin, $c] = TabsListing::configuration($l);
     $this->assertSame('meck_news_listing', $plugin);
     $this->assertSame([self::CAT_A, self::CAT_B], $c['news_categories']);
     $this->assertSame([self::DEPT], $c['departments']);
-    $this->assertSame('block_3', $c['layout']);
+    $this->assertSame('block_1', $c['layout']);
+    $this->assertSame(6, $c['per_page']);
+    $this->assertTrue($c['show_count']);
     $this->assertFalse($c['display_title']);
     $this->assertFalse($c['show_link']);
-    $this->assertSame('News: 2 categories, 1 department', TabsListing::summary($l));
+    $this->assertSame('News: 2 categories, 1 department, 6 a page', TabsListing::summary($l));
 
+    [, $three] = TabsListing::configuration(['type' => 'news', 'count' => 3, 'facilities' => [self::CAT_B], 'show_search' => TRUE]);
+    $this->assertSame(3, $three['per_page']);
+    $this->assertSame([self::CAT_B], $three['facilities']);
+    $this->assertTrue($three['show_search']);
+    // Saved before 1.6.0: 4 newest stays a fixed 2x2; 10 stays paged by 10.
+    [, $four] = TabsListing::configuration(['type' => 'news', 'count' => 4]);
+    $this->assertSame(['block_2', 0], [$four['layout'], $four['per_page']]);
     [, $paged] = TabsListing::configuration(['type' => 'news', 'count' => 10]);
-    $this->assertSame('block_1', $paged['layout']);
+    $this->assertSame(['block_1', 0], [$paged['layout'], $paged['per_page']]);
   }
 
   /**
@@ -71,9 +86,15 @@ final class TabsListingTest extends UnitTestCase {
     $this->assertSame('meck_events_listing', $plugin);
     $this->assertSame([self::CAT_A], $c['event_categories']);
     $this->assertSame(8, $c['num_display']);
+    $this->assertSame('none', $c['pagination']);
+    $this->assertTrue($c['show_count']);
     $this->assertSame([], $c['departments']);
-    $this->assertSame(4, TabsListing::normalize(['type' => 'events', 'count' => 40])['count']);
-    $this->assertSame("Events: 1 category, this site's departments", TabsListing::summary(['type' => 'events', 'categories' => [self::CAT_A]]));
+    $this->assertSame(6, TabsListing::normalize(['type' => 'events', 'count' => 40])['count']);
+    $this->assertSame("Events: 1 category, this site's departments, 6 shown", TabsListing::summary(['type' => 'events', 'categories' => [self::CAT_A]]));
+    // 1.6.0: age groups and program types (events only), address.
+    [, $e] = TabsListing::configuration(['type' => 'events', 'count' => 3, 'age_groups' => [self::CAT_B], 'program_types' => [self::DEPT], 'display_address' => FALSE]);
+    $this->assertSame([[self::CAT_B], [self::DEPT], FALSE, 3], [$e['age_groups'], $e['program_types'], $e['display_address'], $e['num_display']]);
+    $this->assertSame([], TabsListing::normalize(['type' => 'news', 'age_groups' => [self::CAT_B]])['age_groups']);
   }
 
   /**
@@ -85,11 +106,26 @@ final class TabsListingTest extends UnitTestCase {
       'news_categories' => [self::CAT_B => self::CAT_B],
       'events_categories' => [self::CAT_A => self::CAT_A, self::CAT_B => 0],
       'departments' => [self::DEPT => self::DEPT],
-      'news_count' => '9',
-      'events_count' => '3',
+      'age_groups' => [self::CAT_B => self::CAT_B],
+      'count' => '3',
       'display_images' => 1,
+      'display_address' => 0,
+      'show_search' => 1,
     ]);
-    $this->assertSame(['type' => 'events', 'categories' => [self::CAT_A], 'departments' => [self::DEPT], 'count' => 3, 'display_images' => TRUE], $l);
+    $this->assertSame([
+      'type' => 'events',
+      'categories' => [self::CAT_A],
+      'departments' => [self::DEPT],
+      'facilities' => [],
+      'age_groups' => [self::CAT_B],
+      'program_types' => [],
+      'count' => 3,
+      'display_images' => TRUE,
+      'display_address' => FALSE,
+      'show_search' => TRUE,
+    ], $l);
+    // Forms from before 1.6.0 (news_count / events_count).
+    $this->assertSame(4, TabsBlock::listingValues(['type' => 'events', 'events_count' => '4'])['count']);
     $this->assertSame(TabsListing::empty(), TabsBlock::listingValues(['type' => '', 'news_categories' => [self::CAT_B => self::CAT_B]]));
   }
 

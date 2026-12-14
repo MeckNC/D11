@@ -421,27 +421,74 @@ final class TabsBlock extends BlockBase implements ContainerFactoryPluginInterfa
       '#attributes' => ['class' => ['meck-tabs-form__terms']],
       '#states' => ['invisible' => [':input[name="' . $name . '"]' => ['value' => '']]],
     ];
-    if (isset($types['news'])) {
-      $el['news_count'] = [
-        '#type' => 'select',
-        '#title' => $this->t('How many news stories'),
-        '#options' => [
-          4 => $this->t('4 newest'),
-          6 => $this->t('6 newest'),
-          9 => $this->t('9 newest'),
-          10 => $this->t('10 per page, with a pager'),
+    // 1.6.0: the stand-alone listings' other filters.
+    $facilities = $this->content->listingFacilities($l['facilities']);
+    if ($facilities !== NULL) {
+      $el['facilities'] = [
+        '#type' => 'entity_autocomplete',
+        '#title' => $this->t('Facilities'),
+        '#description' => $this->t('Also lists items for these facilities. Separate several with commas. Leave empty for all.'),
+        '#target_type' => 'node',
+        '#tags' => TRUE,
+        '#selection_handler' => 'default',
+        '#selection_settings' => [
+          'target_bundles' => ['facility'],
+          'sort' => ['field' => '_none', 'direction' => 'ASC'],
         ],
-        '#default_value' => $l['type'] === 'news' ? $l['count'] : TabsListing::defaultCount('news'),
-        '#states' => ['visible' => [':input[name="' . $name . '"]' => ['value' => 'news']]],
+        '#default_value' => $facilities ?: NULL,
+        '#maxlength' => 4096,
+        '#states' => ['invisible' => [':input[name="' . $name . '"]' => ['value' => '']]],
       ];
     }
     if (isset($types['events'])) {
-      $el['events_count'] = [
-        '#type' => 'number',
-        '#title' => $this->t('How many events'),
-        '#min' => TabsListing::EVENTS_MIN,
-        '#max' => TabsListing::EVENTS_MAX,
-        '#default_value' => $l['type'] === 'events' ? $l['count'] : TabsListing::defaultCount('events'),
+      foreach (['age_groups' => $this->t('Age groups'), 'program_types' => $this->t('Program types')] as $key => $title) {
+        $options = $this->content->listingTerms($key);
+        if ($options === NULL) {
+          continue;
+        }
+        $saved = $l['type'] === 'events' ? $l[$key] : [];
+        foreach ($saved as $uuid) {
+          $options[$uuid] ??= (string) $this->t('Term @uuid', ['@uuid' => $uuid]);
+        }
+        $el[$key] = [
+          '#type' => 'checkboxes',
+          '#title' => $title,
+          '#options' => $options,
+          '#default_value' => $saved,
+          '#description' => $options ? $this->t('Leave all unticked for every one.') : $this->t('This site has no terms in this vocabulary yet.'),
+          '#attributes' => ['class' => ['meck-tabs-form__terms']],
+          '#states' => ['visible' => [':input[name="' . $name . '"]' => ['value' => 'events']]],
+        ];
+      }
+    }
+    // 1.6.0: 3 or 6 (news: per page, with a pager; events: the first ones).
+    $counts = [
+      3 => $this->t('3 (one row)'),
+      6 => $this->t('6 (two rows)'),
+    ];
+    if ($l['type'] !== '' && !isset($counts[$l['count']])) {
+      $counts[$l['count']] = $this->t('@n (saved before; pick 3 or 6)', ['@n' => $l['count']]);
+    }
+    $el['count'] = [
+      '#type' => 'select',
+      '#title' => $this->t('How many'),
+      '#options' => $counts,
+      '#default_value' => $l['type'] !== '' ? $l['count'] : TabsListing::defaultCount('news'),
+      '#description' => $this->t('News shows this many stories a page, with page numbers below. Events shows the next ones and a List / Grid (calendar) toggle; the tab’s View all link leads to the rest. Both say “Displaying 1 - 6 of 54”.'),
+      '#states' => ['invisible' => [':input[name="' . $name . '"]' => ['value' => '']]],
+    ];
+    $el['show_search'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Show the search bar'),
+      '#description' => $this->t('A keyword search box and Sort by above the listing, with the number of results.'),
+      '#default_value' => $l['show_search'],
+      '#states' => ['invisible' => [':input[name="' . $name . '"]' => ['value' => '']]],
+    ];
+    if (isset($types['events'])) {
+      $el['display_address'] = [
+        '#type' => 'checkbox',
+        '#title' => $this->t('Show addresses'),
+        '#default_value' => $l['display_address'],
         '#states' => ['visible' => [':input[name="' . $name . '"]' => ['value' => 'events']]],
       ];
     }
@@ -466,8 +513,14 @@ final class TabsBlock extends BlockBase implements ContainerFactoryPluginInterfa
       'type' => $type,
       'categories' => TabsListing::uuids($v[$type . '_categories'] ?? []),
       'departments' => TabsListing::uuids($v['departments'] ?? []),
-      'count' => $v[$type . '_count'] ?? 0,
+      'facilities' => TabsContent::facilityUuids($v['facilities'] ?? []),
+      'age_groups' => TabsListing::uuids($v['age_groups'] ?? []),
+      'program_types' => TabsListing::uuids($v['program_types'] ?? []),
+      // 1.6.0: one "How many"; forms from before used news_count/events_count.
+      'count' => $v['count'] ?? $v[$type . '_count'] ?? 0,
       'display_images' => !empty($v['display_images']),
+      'display_address' => !array_key_exists('display_address', $v) || !empty($v['display_address']),
+      'show_search' => !empty($v['show_search']),
     ]);
   }
 

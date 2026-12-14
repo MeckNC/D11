@@ -17,8 +17,18 @@ namespace Drupal\meck_tabs;
  * - type: '' (none), 'news' or 'events';
  * - categories: News Category or Event Category term UUIDs ([] = all);
  * - departments: Department term UUIDs ([] = this site's own rule);
- * - count: news: 4, 6 or 9 newest, or 10 with a pager; events: 1 to 12;
- * - display_images: TRUE or FALSE.
+ * - facilities: Facility node UUIDs ([] = all) (1.6.0);
+ * - age_groups, program_types: term UUIDs, events only ([] = all) (1.6.0);
+ * - count: 3 or 6 (1.6.0; tabs saved before keep news 4, 9 or 10 and
+ *   events 1 to 12);
+ * - display_images: TRUE or FALSE;
+ * - display_address: events, TRUE or FALSE (1.6.0);
+ * - show_search: the listing's search bar (1.6.0).
+ *
+ * 1.6.0 (Mike, Dec. 14, 2026): the same filters as the stand-alone News
+ * and Events listings; 3 or 6 items; News pages through the stories with a
+ * pager, Events shows the first ones (with its List / Grid toggle) and no
+ * pager; both say "Displaying 1 - 6 of 54".
  *
  * It is shown through the Meck News Listing or Meck Events Listing block
  * itself (configuration()), above any other content of the tab, with its
@@ -45,6 +55,11 @@ final class TabsListing {
   ];
 
   /**
+   * 1.6.0: the counts the form offers (news per page; events shown).
+   */
+  public const COUNTS = [3, 6];
+
+  /**
    * Events count range.
    */
   public const EVENTS_MIN = 1;
@@ -63,8 +78,13 @@ final class TabsListing {
       'type' => '',
       'categories' => [],
       'departments' => [],
+      'facilities' => [],
+      'age_groups' => [],
+      'program_types' => [],
       'count' => 0,
       'display_images' => TRUE,
+      'display_address' => TRUE,
+      'show_search' => FALSE,
     ];
   }
 
@@ -72,28 +92,37 @@ final class TabsListing {
    * The default count for a type.
    */
   public static function defaultCount(string $type): int {
-    return $type === 'news' ? 6 : 4;
+    return 6;
   }
 
   /**
    * Normalized listing data (unknown keys dropped, values checked).
    */
   public static function normalize(mixed $listing): array {
-    $l = is_array($listing) ? array_intersect_key($listing, static::empty()) + static::empty() : static::empty();
+    $l = is_array($listing) ? array_replace(static::empty(), array_intersect_key($listing, static::empty())) : static::empty();
     $l['type'] = is_string($l['type']) && isset(self::PLUGINS[$l['type']]) ? $l['type'] : '';
     if ($l['type'] === '') {
       return static::empty();
     }
     $l['categories'] = static::uuids($l['categories']);
     $l['departments'] = static::uuids($l['departments']);
+    $l['facilities'] = static::uuids($l['facilities']);
+    $events = $l['type'] === 'events';
+    $l['age_groups'] = $events ? static::uuids($l['age_groups']) : [];
+    $l['program_types'] = $events ? static::uuids($l['program_types']) : [];
     $count = is_numeric($l['count']) ? (int) $l['count'] : 0;
-    if ($l['type'] === 'news') {
+    if (in_array($count, self::COUNTS, TRUE)) {
+      $l['count'] = $count;
+    }
+    elseif ($l['type'] === 'news') {
       $l['count'] = isset(self::NEWS_COUNTS[$count]) ? $count : static::defaultCount('news');
     }
     else {
       $l['count'] = $count >= self::EVENTS_MIN && $count <= self::EVENTS_MAX ? $count : static::defaultCount('events');
     }
     $l['display_images'] = (bool) $l['display_images'];
+    $l['display_address'] = (bool) $l['display_address'];
+    $l['show_search'] = (bool) $l['show_search'];
     return $l;
   }
 
@@ -132,19 +161,28 @@ final class TabsListing {
       'link_title' => '',
       'link_url' => '',
       'departments' => $l['departments'],
+      'facilities' => $l['facilities'],
       'display_images' => $l['display_images'],
-      'show_search' => FALSE,
+      'show_search' => $l['show_search'],
+      'show_count' => TRUE,
     ];
     if ($l['type'] === 'news') {
+      // 1.6.0: 3 or 6 stories a page with a pager (Meck News Listing
+      // per_page); tabs saved with 4, 9 or 10 keep their layout.
+      $paged = in_array($l['count'], [3, 6, 9], TRUE);
       return [self::PLUGINS['news'], $common + [
         'news_categories' => $l['categories'],
-        'layout' => self::NEWS_COUNTS[$l['count']],
+        'layout' => $paged ? 'block_1' : self::NEWS_COUNTS[$l['count']],
+        'per_page' => $paged ? $l['count'] : 0,
         'card_layout' => 'grid',
         'columns' => 3,
       ]];
     }
     return [self::PLUGINS['events'], $common + [
       'event_categories' => $l['categories'],
+      'age_groups' => $l['age_groups'],
+      'program_types' => $l['program_types'],
+      'display_address' => $l['display_address'],
       'num_display' => $l['count'],
       'pagination' => 'none',
       'columns' => 3,
@@ -162,6 +200,10 @@ final class TabsListing {
     $parts = [];
     $parts[] = $l['categories'] ? count($l['categories']) . ' ' . (count($l['categories']) === 1 ? 'category' : 'categories') : 'all categories';
     $parts[] = $l['departments'] ? count($l['departments']) . ' ' . (count($l['departments']) === 1 ? 'department' : 'departments') : "this site's departments";
+    if ($l['facilities']) {
+      $parts[] = count($l['facilities']) . ' ' . (count($l['facilities']) === 1 ? 'facility' : 'facilities');
+    }
+    $parts[] = $l['count'] . ($l['type'] === 'news' ? ' a page' : ' shown');
     return ($l['type'] === 'news' ? 'News' : 'Events') . ': ' . implode(', ', $parts);
   }
 

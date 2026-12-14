@@ -35,6 +35,10 @@
   {% if search %}
     {{ include('@meck_listings_date/meck-listing-search.html.twig', {id: id, search: search, icons: icons}, with_context = false) }}
   {% endif %}
+  {% if count and count.total %}
+    {% set first = count.start %}{% set last = count.end %}{% set total = count.total %}
+    <p class="meck-listing-count">{% trans %}Displaying {{ first }} - {{ last }} of {{ total }}{% endtrans %}</p>
+  {% endif %}
   {% set list = card_layout == 'list' %}
   {% if cards %}
   <ul class="news-list {{ list ? 'news-list--list' : 'news-list--cols-' ~ columns }}">

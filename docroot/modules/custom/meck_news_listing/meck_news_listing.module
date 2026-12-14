@@ -37,6 +37,8 @@ function meck_news_listing_theme(): array {
         'columns' => 3,
         'card_layout' => 'grid',
         'search' => NULL,
+        // 1.5.0: start, end, total for "Displaying 1 - 6 of 54", or NULL.
+        'count' => NULL,
         'pager' => [],
         'link' => NULL,
         'icons' => [],

@@ -300,3 +300,10 @@
 .meck-tabs .meck-news-listing .news-list--cols-3 > li:nth-child(n+7) {
   display: none;
 }
+
+/* "Displaying 1 - 6 of 54" without the search bar (1.5.0 / 1.7.0). */
+.meck-listing-count {
+  margin: 0 0 1rem;
+  color: var(--meck-block-muted, #5d594d);
+  font-size: var(--meck-type-small-size, 0.9375rem);
+}

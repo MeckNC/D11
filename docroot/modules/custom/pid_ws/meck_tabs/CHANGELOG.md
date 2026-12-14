@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.6.0 – Dec. 14, 2026
+
+- A tab's own News or Events listing (Mike, Dec. 14) gets the stand-alone listings' filters:
+  Facilities, and for Events Age groups and Program types, next to the categories and
+  departments; plus "Show the search bar" and, for Events, "Show addresses".
+- "How many": 3 (one row) or 6 (two rows). News shows that many stories a page with page numbers
+  below; Events shows the next ones with no pager, and keeps the List / Grid (calendar) toggle of
+  the Meck Events Listing. Both say "Displaying 1 - 6 of 54" above the cards. Tabs saved before
+  keep their count (news 4 or 10, events 1 to 12) until it is changed; news saved with 6 or 9 now
+  pages through them.
+
 ## 1.5.1 – Dec. 10, 2026
 
 - A tab's own listing: filters are inclusive (any ticked category OR any ticked department), as in the News and Events listings.
