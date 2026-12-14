@@ -106,6 +106,10 @@ on:
         type: choice
         options: ['no', 'list only', 'apply']
         default: 'no'
+      verbose:
+        description: 'Verbose push for Acquia Support (git push -v, ssh -vvv, GIT_TRACE); the log is kept as the meo-push-verbose artifact'
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       target:
@@ -132,6 +136,9 @@ on:
       park_import:
         type: string
         default: 'no'
+      verbose:
+        type: boolean
+        default: false
       pr_number:
         description: 'Pull request being tested: the run stops if its ready-for-test label is gone or it has a newer commit'
         type: string
@@ -354,8 +361,33 @@ jobs:
           if [ "$(git rev-parse FETCH_HEAD)" != "$PREV" ]; then
             echo "::error::$MEO_BRANCH moved during the run. Nothing pushed; run again."; exit 1
           fi
-          git push meo "$PREV:refs/tags/$MEO_TARGET-before-$(date -u +%Y%m%d-%H%M)-${PREV:0:9}"
-          meo_push_and_wait "$SHA" "$MEO_BRANCH" "$MEO_TARGET"
+          if [ "${{ inputs.verbose }}" = "true" ]; then
+            # For Acquia Support: every git command over SSH at -vvv, git's
+            # own trace, and push -v. Kept as the meo-push-verbose artifact.
+            # (ssh -vvv shows key fingerprints and host keys, never the key.)
+            export GIT_SSH_COMMAND="ssh -vvv"
+            export GIT_TRACE=1
+            export MEO_PUSH_FLAGS="-v --progress"
+            LOG="$RUNNER_TEMP/meo-push-verbose.log"
+            {
+              echo "== $(date -u +%Y-%m-%dT%H:%M:%SZ) deploy $SHA to $MEO_BRANCH ($MEO_TARGET); git $(git --version | cut -d' ' -f3); $(ssh -V 2>&1)"
+              git push -v meo "$PREV:refs/tags/$MEO_TARGET-before-$(date -u +%Y%m%d-%H%M)-${PREV:0:9}"
+              meo_push_and_wait "$SHA" "$MEO_BRANCH" "$MEO_TARGET"
+              echo "== $(date -u +%Y-%m-%dT%H:%M:%SZ) done"
+            } 2>&1 | tee "$LOG"
+          else
+            git push meo "$PREV:refs/tags/$MEO_TARGET-before-$(date -u +%Y%m%d-%H%M)-${PREV:0:9}"
+            meo_push_and_wait "$SHA" "$MEO_BRANCH" "$MEO_TARGET"
+          fi
+
+      - name: Keep the verbose push log
+        if: ${{ always() && inputs.verbose && inputs.deploy_code }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: meo-push-verbose
+          path: ${{ runner.temp }}/meo-push-verbose.log
+          if-no-files-found: ignore
+          retention-days: 30
 
       - name: updb, modules and cr on ${{ env.MEO_TARGET }} sites
         id: sites

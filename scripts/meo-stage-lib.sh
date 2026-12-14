@@ -61,14 +61,16 @@ meo_push_and_wait() {
     top=$(GIT_AUTHOR_NAME="MEO Stage deploy" GIT_AUTHOR_EMAIL="noreply@mecklenburgcountync.gov" \
       GIT_COMMITTER_NAME="MEO Stage deploy" GIT_COMMITTER_EMAIL="noreply@mecklenburgcountync.gov" \
       git commit-tree "$tree" -p "$prev" -p "$sha" -m "Deploy $sha to ${MEO_TARGET:-stage}")
-    git push meo "$top:refs/heads/$branch"
+    # shellcheck disable=SC2086 # MEO_PUSH_FLAGS: "-v --progress" (verbose run)
+    git push ${MEO_PUSH_FLAGS:-} meo "$top:refs/heads/$branch"
   else
     top=$(GIT_AUTHOR_NAME="MEO Stage deploy" GIT_AUTHOR_EMAIL="noreply@mecklenburgcountync.gov" \
       GIT_COMMITTER_NAME="MEO Stage deploy" GIT_COMMITTER_EMAIL="noreply@mecklenburgcountync.gov" \
       git commit-tree "$tree" -p "$sha" -m "Deploy $sha to ${MEO_TARGET:-stage}")
-    git push meo "$top:refs/heads/$branch"
+    # shellcheck disable=SC2086 # MEO_PUSH_FLAGS: "-v --progress" (verbose run)
+    git push ${MEO_PUSH_FLAGS:-} meo "$top:refs/heads/$branch"
   fi
-  git push meo "$top:refs/tags/$prefix-$(date -u +%Y%m%d-%H%M)-${sha:0:9}"
+  git push ${MEO_PUSH_FLAGS:-} meo "$top:refs/tags/$prefix-$(date -u +%Y%m%d-%H%M)-${sha:0:9}"
   echo "Pushed $sha to $branch; waiting for ${MEO_TARGET:-stage} to run it."
   # Up to 20 minutes.
   while [ "$waited" -lt 1200 ]; do
