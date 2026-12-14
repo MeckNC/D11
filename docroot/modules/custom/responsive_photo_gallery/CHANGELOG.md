@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.7.2 – Dec. 14, 2026
+
+- Speed: photos from Acquia DAM (Widen) were downloaded as full-size originals (often 4,000+ px)
+  wherever they appeared, because Widen ignores `w=`, `h=` and `crop=` on `/original/` URLs. Tiles,
+  gallery images, the viewer and its thumbnails now use Widen's resizable `/jpeg/` rendition
+  (`/png/` for PNGs) at quality 80, sized by the gallery image styles. The original is used only
+  for "Download full size" and Zoom.
+- Photo viewer: thumbnails in the strip lazy-load as it scrolls, and only the photo itself keeps the
+  viewer busy (it used to wait for every thumbnail). Once a photo is in, the previous and next
+  photos load in the background.
+
 ## 1.7.1 – Dec. 14, 2026
 
 - Photo collection grid (Mike, Dec. 14): tile titles use the Meck heading 5 style and section

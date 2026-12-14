@@ -690,9 +690,36 @@
       img.title = Drupal.t('Click to zoom in');
       waitFor([img]);
       markThumb();
+      prefetchAround();
       if (options.onShow) {
         options.onShow(current);
       }
+    };
+
+    // 1.7.2: the previous and next photos load in the background once the
+    // current one is in, so Previous and Next show them at once.
+    const prefetched = new Set();
+    const prefetchAround = () => {
+      if (several() && !(img.complete && img.naturalWidth)) {
+        img.addEventListener('load', prefetchAround, { once: true });
+        return;
+      }
+      const total = entries.length;
+      [current + 1, current - 1].forEach((j) => {
+        const entry = entries[(j + total) % total];
+        const key = entry && (entry.srcset || entry.full);
+        if (!key || prefetched.has(key)) {
+          return;
+        }
+        prefetched.add(key);
+        const pre = new Image();
+        pre.decoding = 'async';
+        if (entry.srcset) {
+          pre.sizes = '100vw';
+          pre.srcset = entry.srcset;
+        }
+        pre.src = entry.full;
+      });
     };
 
     // Thumbnails (Photo collection grid): built when the dialog opens, so
@@ -714,9 +741,14 @@
         const label = fill(template, { n: i + 1, count: entries.length });
         button.setAttribute('aria-label', entry.alt ? `${label}: ${entry.alt}` : label);
         const thumb = document.createElement('img');
+        // 1.7.2: lazy, so only the thumbnails in view of the strip load
+        // (loading is set before src, or the browser starts right away).
+        thumb.loading = 'lazy';
+        thumb.decoding = 'async';
+        thumb.width = 96;
+        thumb.height = 72;
         thumb.src = entry.thumb || entry.full;
         thumb.alt = '';
-        thumb.decoding = 'async';
         button.appendChild(thumb);
         button.addEventListener('click', () => go(i));
         thumbs.appendChild(button);
@@ -750,10 +782,9 @@
       }
       resetLoading();
       buildThumbs();
+      // 1.7.2: only the photo itself holds the viewer busy; the lazy
+      // thumbnails fill in as the strip scrolls.
       show(index || 0, false);
-      if (thumbs && several()) {
-        waitFor(Array.from(thumbs.querySelectorAll('img')));
-      }
       document.documentElement.classList.add('rpg-scroll-lock');
       if (!dialog.open) {
         dialog.showModal();

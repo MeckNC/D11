@@ -1330,11 +1330,35 @@ final class GalleryBuilder {
   }
 
   /**
+   * Widen's resizable rendition of an original file URL.
+   *
+   * Widen ignores w=, h= and crop= on /content/<id>/original/<name> and
+   * always sends the full original (often 4,000+ px and several MB), so the
+   * sizes are asked of the /jpeg/ rendition (/png/ for PNGs, to keep
+   * transparency) at the same address. Download links keep the original.
+   * Any other URL comes back unchanged.
+   */
+  public static function widenRendition(string $url): string {
+    $uri = new Uri($url);
+    if (!preg_match('/(^|\.)widen\.net$/i', $uri->getHost())) {
+      return $url;
+    }
+    $path = $uri->getPath();
+    if (!preg_match('#^(/content/[^/]+)/original/(.+)$#', $path, $m)) {
+      return $url;
+    }
+    $format = preg_match('/\.png$/i', $m[2]) ? 'png' : 'jpeg';
+    return (string) $uri->withPath($m[1] . '/' . $format . '/' . $m[2]);
+  }
+
+  /**
    * Returns Widen CDN URLs for the gallery image styles.
    *
    * Maps "image_scale_and_crop" to crop=yes&k=ANCHOR&w=&h= and "image_scale"
    * to w= (never wider than the original), as Acquia DAM's
-   * EmbedCodeUrlBuilder does, deduplicated by width.
+   * EmbedCodeUrlBuilder does, deduplicated by width. 1.7.2: the URLs are
+   * on Widen's resizable rendition (widenRendition()), since the original
+   * ignores the size, at quality 80.
    *
    * @return array<int, array{url: string, width: int, height: int}>
    *   Sources, smallest first.
@@ -1352,6 +1376,7 @@ final class GalleryBuilder {
       'right-bottom' => 'se',
     ];
     $sources = [];
+    $rendition = static::widenRendition($original);
     if ($width && $height) {
       foreach ($style_ids as $style_id) {
         $style = $this->style($style_id);
@@ -1366,7 +1391,7 @@ final class GalleryBuilder {
         if ($w <= 0 || $h <= 0) {
           continue;
         }
-        $query = ['w' => (string) $w];
+        $query = ['w' => (string) min($w, $width), 'quality' => '80'];
         foreach ($style->getEffects() as $effect) {
           $configuration = $effect->getConfiguration();
           if (str_contains((string) $configuration['id'], 'crop')) {
@@ -1375,16 +1400,26 @@ final class GalleryBuilder {
               'k' => $anchors[$configuration['data']['anchor'] ?? ''] ?? 'c',
               'w' => (string) $w,
               'h' => (string) $h,
+              'quality' => '80',
             ];
           }
         }
-        $url = $w >= $width && !isset($query['crop']) ? $original : (string) Uri::withQueryValues(new Uri($original), $query);
+        $url = $rendition === $original && $w >= $width && !isset($query['crop']) ? $original : (string) Uri::withQueryValues(new Uri($rendition), $query);
         $sources[$w] ??= ['url' => $url, 'width' => $w, 'height' => $h];
       }
     }
     ksort($sources);
     if ($sources) {
       return array_values($sources);
+    }
+    // No gallery styles: still never the original, at most 1600 px wide.
+    if ($rendition !== $original && $width && $height) {
+      $w = min((int) $width, 1600);
+      return [[
+        'url' => (string) Uri::withQueryValues(new Uri($rendition), ['w' => (string) $w, 'quality' => '80']),
+        'width' => $w,
+        'height' => (int) round($height * $w / $width),
+      ]];
     }
     return [['url' => $original, 'width' => (int) $width, 'height' => (int) $height]];
   }
