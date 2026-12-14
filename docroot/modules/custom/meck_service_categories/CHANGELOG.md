@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0 – Dec. 14, 2026
+
+- Meck Facility gets **Parent location** (Mike, Dec. 14). The question "Is this facility part of a parent location?" defaults to No. For Yes, editors pick the type (Facility, Park or Historic Property, offering only the types with pages on this site), then the page from that type's list. Example: a dog park inside a park. The field is `field_parent_location`, a single node reference using the new `meck_parent_location` widget. Update 10004 adds it.
+
 ## 1.2.0 – Dec. 13, 2026
 
 - Facility category on Meck Facility is one dropdown per category, with **Add another item**

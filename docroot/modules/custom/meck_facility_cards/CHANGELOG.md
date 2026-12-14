@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0 – Dec. 14, 2026
+
+- New **Filters > Parent location** setting: Any (the default), "This page" (the page the listing is on), or a page that facilities on this site name as their parent location. It shows only the facilities that are part of that page. Example: a park's page lists its dog park. The setting reads Meck Facility's Parent location (Meck Service Categories 1.3.0) from this site's own facility pages.
+
 ## 1.3.1 – Dec. 13, 2026
 
 - Filters > Category lists the Facility category taxonomy as a tree (County's shared categories

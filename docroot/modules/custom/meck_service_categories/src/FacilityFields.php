@@ -25,6 +25,21 @@ final class FacilityFields {
   public const REGION = 'field_facility_region';
 
   /**
+   * 1.3.0: the facility's parent location (Mike, Dec. 14, 2026), one page
+   * of these types on this site: a park around a dog park, for example.
+   */
+  public const PARENT = 'field_parent_location';
+
+  /**
+   * Content types a parent location can be, with their labels, in order.
+   */
+  public const PARENT_TYPES = [
+    'meck_facility' => 'Facility',
+    'meck_park' => 'Park',
+    'meck_historic_property' => 'Historic Property',
+  ];
+
+  /**
    * Site-specific vocabularies Amenities also offers, when they exist.
    */
   public const LOCAL_AMENITIES = ['meck_park_amenity'];
@@ -110,8 +125,100 @@ final class FacilityFields {
         $done[] = "$name on the edit form";
       }
     }
-    $done = array_merge($done, static::categoryDropdown());
+    $done = array_merge($done, static::categoryDropdown(), static::parentField());
     return $done ? 'Added ' . implode(', ', $done) . '.' : 'Nothing to add.';
+  }
+
+  /**
+   * The parent types this site has: bundle => label.
+   */
+  public static function parentTypes(): array {
+    $out = [];
+    foreach (self::PARENT_TYPES as $bundle => $label) {
+      if (NodeType::load($bundle)) {
+        $out[$bundle] = $label;
+      }
+    }
+    return $out;
+  }
+
+  /**
+   * Parent location on Meck Facility (1.3.0). Safe to run again.
+   *
+   * @return string[]
+   *   What changed.
+   */
+  public static function parentField(): array {
+    if (!NodeType::load(self::BUNDLE)) {
+      return [];
+    }
+    $done = [];
+    $targets = array_combine(array_keys(static::parentTypes()), array_keys(static::parentTypes()));
+    if (!FieldStorageConfig::loadByName('node', self::PARENT)) {
+      FieldStorageConfig::create([
+        'field_name' => self::PARENT,
+        'entity_type' => 'node',
+        'type' => 'entity_reference',
+        'cardinality' => 1,
+        'settings' => ['target_type' => 'node'],
+      ])->save();
+      $done[] = 'storage ' . self::PARENT;
+    }
+    $field = FieldConfig::loadByName('node', self::BUNDLE, self::PARENT);
+    if (!$field) {
+      FieldConfig::create([
+        'field_name' => self::PARENT,
+        'entity_type' => 'node',
+        'bundle' => self::BUNDLE,
+        'label' => 'Parent location',
+        'description' => 'The facility, park or historic property this facility is part of.',
+        'settings' => [
+          'handler' => 'default:node',
+          'handler_settings' => ['target_bundles' => $targets, 'sort' => ['field' => 'title', 'direction' => 'ASC'], 'auto_create' => FALSE],
+        ],
+      ])->save();
+      $done[] = 'field ' . self::PARENT;
+    }
+    elseif (($field->getSetting('handler_settings')['target_bundles'] ?? []) != $targets) {
+      $settings = $field->getSetting('handler_settings');
+      $settings['target_bundles'] = $targets;
+      $field->setSetting('handler_settings', $settings)->save();
+      $done[] = 'types of ' . self::PARENT;
+    }
+    $form = \Drupal::service('entity_display.repository')->getFormDisplay('node', self::BUNDLE, 'default');
+    if (!$form->getComponent(self::PARENT)) {
+      $after = $form->getComponent(self::REGION)['weight'] ?? $form->getComponent('field_facility_category')['weight'] ?? 10;
+      $form->setComponent(self::PARENT, ['type' => 'meck_parent_location', 'weight' => $after + 1, 'region' => 'content', 'settings' => [], 'third_party_settings' => []])->save();
+      $done[] = 'Parent location on the edit form';
+    }
+    return $done;
+  }
+
+  /**
+   * Pages a facility can be part of, by type: bundle => [label, pages].
+   *
+   * Only types with pages on this site; the facility itself is left out.
+   *
+   * @return array<string, array{label: string, pages: array<int, string>}>
+   *   Options for the Parent location widget.
+   */
+  public static function parentOptions(?int $self = NULL): array {
+    $out = [];
+    $storage = \Drupal::entityTypeManager()->getStorage('node');
+    foreach (static::parentTypes() as $bundle => $label) {
+      $ids = $storage->getQuery()->accessCheck(FALSE)->condition('type', $bundle)->sort('title')->execute();
+      // Keys are revision IDs; leave the facility itself out.
+      $ids = array_diff($ids, [(string) $self]);
+      if (!$ids) {
+        continue;
+      }
+      $pages = [];
+      foreach ($storage->loadMultiple($ids) as $node) {
+        $pages[(int) $node->id()] = (string) $node->label() . ($node->isPublished() ? '' : ' (' . t('unpublished') . ')');
+      }
+      $out[$bundle] = ['label' => $label, 'pages' => $pages];
+    }
+    return $out;
   }
 
   /**

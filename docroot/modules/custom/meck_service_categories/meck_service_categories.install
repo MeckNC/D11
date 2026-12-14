@@ -75,3 +75,15 @@ function meck_service_categories_update_10003(): string {
   $done = \Drupal\meck_service_categories\FacilityFields::categoryDropdown();
   return $done ? 'Facility category now uses one dropdown per category.' : 'No change.';
 }
+
+/**
+ * Adds Parent location to Meck Facility.
+ *
+ * 1.3.0 (Mike, Dec. 14, 2026): "Is this facility part of a parent
+ * location?" Yes / No, the type (Facility, Park, Historic Property) and the
+ * page, so a park's page can list the facilities in it.
+ */
+function meck_service_categories_update_10004(): string {
+  $done = \Drupal\meck_service_categories\FacilityFields::parentField();
+  return $done ? 'Added ' . implode(', ', $done) . '.' : 'No Meck Facility content type on this site, or nothing to add.';
+}

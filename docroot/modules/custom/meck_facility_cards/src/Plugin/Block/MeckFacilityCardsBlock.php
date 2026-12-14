@@ -43,6 +43,12 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
   ];
 
   /**
+   * 1.4.0: Filters > Parent location: '' (any), 'current' (the page the
+   * listing is on) or a page's node UUID.
+   */
+  public const PARENT_DEFAULT = '';
+
+  /**
    * 1.3.0: filters by Amenities and Region (term names; empty = all), and
    * the vocabularies their options come from when this site has them.
    */
@@ -73,7 +79,7 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
    * {@inheritdoc}
    */
   public function defaultConfiguration(): array {
-    return static::FACILITY_DEFAULTS + ['show_facilities' => TRUE] + parent::defaultConfiguration();
+    return static::FACILITY_DEFAULTS + ['show_facilities' => TRUE, 'parent_location' => static::PARENT_DEFAULT] + parent::defaultConfiguration();
   }
 
   /**
@@ -93,6 +99,8 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
     foreach (array_keys(static::TERM_FILTERS) as $key) {
       $out[$key] = array_values(array_unique(array_filter(array_map(static fn($v): string => trim((string) $v), (array) ($c[$key] ?? [])), 'strlen')));
     }
+    $parent = trim((string) ($c['parent_location'] ?? ''));
+    $out['parent_location'] = ($parent === 'current' || preg_match('/^[0-9a-f-]{36}$/i', $parent)) ? $parent : '';
     $out['show_department_description'] = FALSE;
     $out['show_department_image'] = FALSE;
     foreach ([...array_keys(self::VOCABULARIES), 'facilities'] as $key) {
@@ -225,7 +233,18 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
         '#size' => min(10, max(4, count($options))),
       ];
     }
-    $form['filters']['#open'] = (bool) ($c['departments'] || $c['include_projects'] || $c['include_partners'] || $c['amenities'] || $c['regions']);
+    $parents = static::parentOptions();
+    if ($c['parent_location'] !== '' && $c['parent_location'] !== 'current' && !static::inOptions($parents, $c['parent_location'])) {
+      $parents[(string) $this->t('Saved')][$c['parent_location']] = (string) $this->t('A page no longer found (@uuid)', ['@uuid' => $c['parent_location']]);
+    }
+    $form['filters']['parent_location'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Parent location'),
+      '#options' => ['' => $this->t('Any (no filter)'), 'current' => $this->t('This page (the page this listing is on)')] + $parents,
+      '#default_value' => $c['parent_location'],
+      '#description' => $this->t('Shows only the facilities whose Parent location is this page (for example, the dog park on a park\'s page) or the page picked here. The list offers pages that facilities on this site name as their parent location.'),
+    ];
+    $form['filters']['#open'] = (bool) ($c['departments'] || $c['include_projects'] || $c['include_partners'] || $c['amenities'] || $c['regions'] || $c['parent_location'] !== '');
     return $form;
   }
 
@@ -242,6 +261,7 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
       $this->configuration[$key] = array_values(array_filter((array) $form_state->getValue(['filters', $key]), 'is_string'));
     }
     $this->configuration['view_switch'] = (bool) $form_state->getValue('view_switch');
+    $this->configuration['parent_location'] = (string) $form_state->getValue(['filters', 'parent_location']);
     $this->configuration = static::normalize($this->configuration) + $this->configuration;
   }
 
@@ -254,7 +274,23 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
     $this->source->partners = $c['include_partners'];
     $this->source->amenities = $c['amenities'];
     $this->source->regions = $c['regions'];
+    $this->source->parent = NULL;
+    $contexts = [];
+    if ($c['parent_location'] === 'current') {
+      // The page the listing is on; with no page (a block preview, a view),
+      // nothing matches.
+      $node = \Drupal::routeMatch()->getParameter('node');
+      $this->source->parent = is_object($node) && method_exists($node, 'uuid') ? (string) $node->uuid() : 'none';
+      $contexts[] = 'route';
+    }
+    elseif ($c['parent_location'] !== '') {
+      $this->source->parent = $c['parent_location'];
+    }
     $build = parent::build();
+    if ($this->source->parent !== NULL) {
+      $build['#cache']['contexts'] = array_values(array_unique([...($build['#cache']['contexts'] ?? []), ...$contexts]));
+      $build['#cache']['tags'] = array_values(array_unique([...($build['#cache']['tags'] ?? []), 'node_list:meck_facility']));
+    }
     if (isset($build['#markup'])) {
       $build['#markup'] = '<div>' . $this->t('Meck Facility Cards placeholder. No facilities match these settings yet. This message will not show on the published page.') . '</div>';
     }
@@ -275,6 +311,48 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
     $build['#facilities_label'] = (string) $this->t('Services offered here:');
     $build['#cache']['tags'] = array_values(array_diff($build['#cache']['tags'], ['config:views.view.services_listing']));
     return $build;
+  }
+
+  /**
+   * Pages facilities on this site name as their Parent location, by type.
+   *
+   * @return array<string, array<string, string>>
+   *   Type label => [node UUID => title].
+   */
+  protected static function parentOptions(): array {
+    if (!\Drupal::entityTypeManager()->getStorage('field_storage_config')->load('node.field_parent_location')) {
+      return [];
+    }
+    $storage = \Drupal::entityTypeManager()->getStorage('node');
+    $ids = [];
+    foreach ($storage->loadMultiple($storage->getQuery()->accessCheck(FALSE)->condition('type', 'meck_facility')->exists('field_parent_location')->execute()) as $facility) {
+      if ($id = $facility->get('field_parent_location')->target_id) {
+        $ids[(int) $id] = (int) $id;
+      }
+    }
+    $labels = ['meck_facility' => 'Facility', 'meck_park' => 'Park', 'meck_historic_property' => 'Historic Property'];
+    $out = [];
+    foreach ($storage->loadMultiple($ids) as $page) {
+      $out[$labels[$page->bundle()] ?? $page->bundle()][(string) $page->uuid()] = (string) $page->label();
+    }
+    foreach ($out as &$pages) {
+      natcasesort($pages);
+    }
+    unset($pages);
+    ksort($out);
+    return $out;
+  }
+
+  /**
+   * Whether a value is among grouped select options.
+   */
+  protected static function inOptions(array $options, string $value): bool {
+    foreach ($options as $group) {
+      if (isset($group[$value])) {
+        return TRUE;
+      }
+    }
+    return FALSE;
   }
 
   /**
