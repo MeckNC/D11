@@ -173,7 +173,25 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
     }
     $form['filters']['#description'] = $this->t("Leave a filter empty for every facility. Facilities come from every county site (the same building on several sites shows once); hl.mecknc.gov's historic landmarks are in Meck Historic Property Cards instead.");
     $form['filters']['departments']['#title'] = $this->t('Category');
-    $form['filters']['departments']['#description'] = $this->t('Shows facilities with any of these categories.');
+    $form['filters']['departments']['#description'] = $this->t('Shows facilities with any of these categories. The list is the Facility category taxonomy (County\'s shared categories and this site\'s own), plus any other category a county site\'s facilities use.');
+    // 1.3.1 (Mike, Dec. 13, 2026): the options were only the categories
+    // found on facilities in the search index, so a new category (Park and
+    // Rec and its children) was missing until facilities were tagged and
+    // re-indexed. The taxonomy comes first, as a tree; names found on other
+    // sites' facilities follow. Matching is by name, as before.
+    $tree = static::categoryTree();
+    $found = (array) ($form['filters']['departments']['#options'] ?? []);
+    $options = $tree;
+    foreach ($found as $name => $label) {
+      if (!isset($options[$name]) && !isset(array_change_key_case($options)[mb_strtolower((string) $name)])) {
+        $options[$name] = $label;
+      }
+    }
+    foreach ($c['departments'] as $saved) {
+      $options[$saved] ??= $saved;
+    }
+    $form['filters']['departments']['#options'] = $options;
+    $form['filters']['departments']['#access'] = (bool) $options;
     foreach ([...array_keys(self::VOCABULARIES), 'facilities'] as $key) {
       $form['filters'][$key]['#access'] = FALSE;
     }
@@ -332,6 +350,29 @@ class MeckFacilityCardsBlock extends MeckServicesCardsBlock {
       if ($name !== '') {
         $out[$name] = $name;
       }
+    }
+    return $out;
+  }
+
+
+  /**
+   * Published Facility category terms as a tree: name => indented label.
+   *
+   * @return array<string, string>
+   *   Children follow their parent, indented ("– Dog Parks").
+   */
+  protected static function categoryTree(): array {
+    $out = [];
+    $types = \Drupal::entityTypeManager();
+    if (!$types->hasDefinition('taxonomy_term') || !$types->getStorage('taxonomy_vocabulary')->load('facility_category')) {
+      return $out;
+    }
+    foreach ($types->getStorage('taxonomy_term')->loadTree('facility_category', 0, NULL, FALSE) as $term) {
+      $name = trim((string) $term->name);
+      if ($name === '' || empty($term->status) || isset($out[$name])) {
+        continue;
+      }
+      $out[$name] = str_repeat('– ', (int) $term->depth) . $name;
     }
     return $out;
   }

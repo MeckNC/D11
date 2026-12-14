@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.1 – Dec. 13, 2026
+
+- Filters > Category lists the Facility category taxonomy as a tree (County's shared categories
+  and the site's own, Park and Rec with its children indented), then any other category found on
+  county facilities. Was only the categories found on facilities in the search index, so new
+  categories were missing until facilities were tagged and re-indexed.
+
 ## 1.3.0 – Dec. 13, 2026
 
 - Filters: **Amenities** and **Region**, beside Category. Cards carry each facility's amenities
