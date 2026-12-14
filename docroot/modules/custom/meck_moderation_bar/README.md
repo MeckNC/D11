@@ -24,3 +24,13 @@ button that was next to State. Editors who can't see drafts don't get the badge.
 "Unsaved layout changes" shows only when the layout being edited differs from the saved one.
 Opening Layout Builder always keeps a copy of the layout (core's PrepareLayout), so the badge
 used to show even right after Save.
+
+## 1.1.2 (Dec. 14, 2026)
+
+Fixes "Unsaved layout changes" showing on every page in Layout Builder, even right after Save.
+Layout Builder Plus edits layouts through its own storage (`NestedAwareOverridesSectionStorage`),
+which implements core's overrides interface but is not core's `OverridesSectionStorage` class;
+1.1.1 checked for the class, so every open layout counted as changed. The interface is checked
+now, and the section ids Layout Builder Plus adds when a layout is first opened
+(`lb_plus.uuid`) are left out of the comparison. `ModerationStatusLbPlusTest` runs the checks
+with Layout Builder Plus on, as on the sites.
