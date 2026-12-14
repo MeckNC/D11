@@ -24,3 +24,35 @@
   font-weight: 600;
   white-space: nowrap;
 }
+
+/* 1.1.0: red "Draft available" beside the green status badge (core's
+   Navigation badge sizes). White on #b50909: 6.9:1. */
+.meck-draft-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  margin-inline-start: 0.375rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: #b50909;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.meck-draft-badge:hover {
+  background: #8b0707;
+  color: #fff;
+  text-decoration: underline;
+}
+.meck-draft-badge:focus-visible {
+  outline: 2px solid #b50909;
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .meck-draft-badge {
+    border: 1px solid LinkText;
+  }
+}

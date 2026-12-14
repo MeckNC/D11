@@ -28,8 +28,8 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *
  * Replaces what the classic-toolbar "Tasks" tab of Moderation Sidebar did on
  * the old sites, which the Navigation top bar no longer shows:
- * - "Draft available" (link to the latest version) when the published page
- *   has a newer draft, or "View published" when looking at that draft;
+ * - "View published" when looking at the newer draft (the red "Draft
+ *   available" badge beside the status is MeckPageContext);
  * - "State: <latest state>", which opens Moderation Sidebar in the
  *   off-canvas panel to move the latest revision to the next state;
  * - on Layout Builder, "Unsaved layout changes" while the layout has edits
@@ -117,19 +117,9 @@ final class ModerationStatus extends TopBarItemBase implements ContainerFactoryP
     $pending = $this->moderationInformation->hasPendingRevision($published);
     $items = [];
 
-    // 1. Draft available / View published.
-    if ($pending && !$on_latest) {
-      $url = Url::fromRoute("entity.$type.latest_version", [$type => $entity->id()]);
-      if ($url->access($this->currentUser)) {
-        $items['draft'] = $this->button(
-          (string) $this->t('Draft available'),
-          $url,
-          'eye',
-          (string) $this->t('View the newer draft of this page'),
-        );
-      }
-    }
-    elseif ($on_latest) {
+    // 1. View published, on the draft. ("Draft available" is the red badge
+    // beside the status since 1.1.0: MeckPageContext.)
+    if ($on_latest) {
       $url = $published->toUrl();
       if ($url->access($this->currentUser)) {
         $items['published'] = $this->button(

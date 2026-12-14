@@ -10,3 +10,11 @@ pages: the page itself, its latest version, and its Layout Builder page.
 Permissions: the draft link follows the core *View latest version* access. The State button needs *Use moderation sidebar*, and the transitions shown follow each role's workflow transition permissions.
 
 This replaces the classic-toolbar "Tasks" tab of Moderation Sidebar, which the Navigation top bar does not show.
+
+## 1.1.0 (Dec. 13, 2026)
+
+When the published page has a newer draft, the top bar shows the green status badge
+("Published") and, right beside it, a red **Draft available** badge that opens the draft.
+It replaces core's single "Published (Draft available)" badge (core's Page Context item is
+swapped for `MeckPageContext` in `hook_top_bar_item_alter()`), and the "Draft available"
+button that was next to State. Editors who can't see drafts don't get the badge.
