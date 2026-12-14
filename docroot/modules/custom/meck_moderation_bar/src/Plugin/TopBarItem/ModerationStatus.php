@@ -16,6 +16,10 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Template\Attribute;
 use Drupal\Core\Url;
 use Drupal\layout_builder\LayoutTempstoreRepositoryInterface;
+use Drupal\layout_builder\OverridesSectionStorageInterface;
+use Drupal\layout_builder\Plugin\SectionStorage\OverridesSectionStorage;
+use Drupal\layout_builder\Section;
+use Drupal\layout_builder\SectionComponent;
 use Drupal\layout_builder\SectionStorageInterface;
 use Drupal\navigation\Attribute\TopBarItem;
 use Drupal\navigation\EntityRouteHelper;
@@ -212,30 +216,60 @@ final class ModerationStatus extends TopBarItemBase implements ContainerFactoryP
 
 
   /**
-   * Whether the layout being edited differs from the saved one (1.1.1).
+   * Whether the layout being edited differs from the saved one.
    *
    * Opening Layout Builder always puts a copy of the layout in the tempstore
    * (core's PrepareLayout), so "a copy exists" said "Unsaved layout changes"
-   * right after a save. Only a copy whose sections differ from the saved
-   * layout counts.
+   * right after a save (1.1.1: only a copy whose sections differ counts).
+   *
+   * 1.1.2: Layout Builder Plus swaps in its own storage
+   * (NestedAwareOverridesSectionStorage), which implements core's overrides
+   * interface but does not extend core's OverridesSectionStorage class, so
+   * the 1.1.1 class check failed and every copy counted as changed. The
+   * interface is checked now. Layout Builder Plus also gives each section an
+   * id of its own (third-party setting lb_plus.uuid) the first time a layout
+   * is opened; those ids are left out of the comparison.
    */
   protected function hasUnsavedChanges(SectionStorageInterface $storage, ContentEntityInterface $saved): bool {
     if (!$this->layoutTempstore->has($storage)) {
       return FALSE;
     }
-    $editing = array_map(static fn($section) => $section->toArray(), $this->layoutTempstore->get($storage)->getSections());
-    if (!$storage instanceof \Drupal\layout_builder\Plugin\SectionStorage\OverridesSectionStorage || !$saved->hasField(\Drupal\layout_builder\Plugin\SectionStorage\OverridesSectionStorage::FIELD_NAME)) {
+    $field_name = OverridesSectionStorage::FIELD_NAME;
+    if (!$storage instanceof OverridesSectionStorageInterface || !$saved->hasField($field_name)) {
       return TRUE;
     }
-    $field = $saved->get(\Drupal\layout_builder\Plugin\SectionStorage\OverridesSectionStorage::FIELD_NAME);
-    $stored = array_map(static fn($section) => $section->toArray(), $field->getSections());
+    $editing = static::normalize($this->layoutTempstore->get($storage)->getSections());
+    $stored = static::normalize($saved->get($field_name)->getSections());
     if (!$stored) {
       // Not overridden yet: the copy starts from the content type's default
       // layout (or is still empty). Either is unchanged.
-      $defaults = array_map(static fn($section) => $section->toArray(), $storage->getDefaultSectionStorage()->getSections());
+      $defaults = static::normalize($storage->getDefaultSectionStorage()->getSections());
       return $editing && $editing != $defaults;
     }
     return $editing != $stored;
+  }
+
+  /**
+   * Sections as plain arrays, without Layout Builder Plus section ids.
+   *
+   * Nested layouts (Layout Builder Plus layout blocks) keep their sections
+   * in the block configuration, as Section objects or arrays; those are
+   * normalized the same way.
+   */
+  public static function normalize(mixed $value): mixed {
+    if ($value instanceof Section || $value instanceof SectionComponent) {
+      $value = $value->toArray();
+    }
+    if (!is_array($value)) {
+      return $value;
+    }
+    if (isset($value['third_party_settings']['lb_plus']) && is_array($value['third_party_settings']['lb_plus'])) {
+      unset($value['third_party_settings']['lb_plus']['uuid']);
+      if (!$value['third_party_settings']['lb_plus']) {
+        unset($value['third_party_settings']['lb_plus']);
+      }
+    }
+    return array_map(static::normalize(...), $value);
   }
 
 }
