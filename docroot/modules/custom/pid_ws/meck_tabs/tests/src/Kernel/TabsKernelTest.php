@@ -41,7 +41,8 @@ class TabsKernelTest extends KernelTestBase {
   /**
    * {@inheritdoc}
    */
-  protected static $modules = ['system', 'user', 'block', 'block_content', 'field', 'text', 'filter'];
+  protected static $modules = ['system', 'user', 'block', 'block_content', 'field', 'text', 'text_with_summary', 'filter'];
+  // 'text_with_summary': Drupal 11.5 moved the basic block body's field type there.
 
   /**
    * A reusable library block.

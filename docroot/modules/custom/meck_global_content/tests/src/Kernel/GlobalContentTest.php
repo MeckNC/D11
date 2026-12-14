@@ -32,6 +32,8 @@ class GlobalContentTest extends KernelTestBase {
     'user',
     'field',
     'text',
+    // Drupal 11.5 moved the text_with_summary field type (basic block body).
+    'text_with_summary',
     'filter',
     'link',
     'path_alias',
