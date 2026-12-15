@@ -82,6 +82,13 @@ Kept in two places with the same text: the D11 Claude project
       parkandrec, health, pi, deeds `.mecknc.gov`), on County; the shared-terms sync carries
       them to the other sites. Fire Marshal, County Assessor and Tax Collector were left
       on their production links (no Stage site).
+- [ ] **Facility term links point at Stage** (found Dec. 14 by the internal-links audit):
+      75 facility terms on County have a Facility page (`field_facility_page`) on Stage,
+      `https://<site>-mecklenburgmeostage.prod.acquia-sites.com/…`: 58 on parks, 9 on recycle
+      and 8 on afm. On Prod set them to the production addresses (`parkandrec.mecknc.gov`,
+      `wipeoutwaste.mecknc.gov`, `afm.mecknc.gov`, path kept), on County; the shared-terms
+      sync carries them to the other sites. Check: no County term should hold
+      `mecklenburgmeostage` (`scripts/meck-internal-links.php` leaves terms alone).
 - [x] Department pages showing County News stories and Calendar events for their department:
       the Department filter on the Meck News and Events listings (PR #308, Dec. 5).
 
