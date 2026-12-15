@@ -2,7 +2,7 @@ $schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schema
 name: Icon CTA
 status: stable
 group: MeckNC Components
-description: 'Icon call-to-action cards: square (icon and text, the whole card is the link) or large (larger icon, text, optional additional text and a Meck Button).'
+description: 'Icon call-to-action cards (Figma Icon Text): square, large with the icon on top, or large with the icon beside the text. Large cards can have additional text and a Meck Button. The whole card is the link.'
 props:
   type: object
   required: [cards]
@@ -21,13 +21,18 @@ props:
     card_style:
       type: string
       title: Card style
-      enum: [square, large]
+      enum: [square, large, wide]
       default: square
     icon_size:
       type: string
       title: Icon size (large cards)
       enum: [l, xl, xxl]
       default: l
+    icon_background:
+      type: string
+      title: Icon background
+      enum: [none, light, solid]
+      default: light
     columns:
       type: string
       title: Cards per row
@@ -40,7 +45,7 @@ props:
       default: '2'
     color:
       type: string
-      title: Icon color (CSS value of a palette color)
+      title: Card color (CSS value of a palette color)
     cards:
       type: array
       title: Cards
