@@ -75,7 +75,7 @@ class IconCtaKernelTest extends KernelTestBase {
     $html = $this->renderCards($this->data(['columns' => '3', 'phone_columns' => '1']));
     $this->assertStringContainsString('mict--square', $html);
     $this->assertStringContainsString('mict--cols-3 mict--phone-1', $html);
-    $this->assertStringContainsString('--mict-color: var(--meck-county-2020-purple', $html);
+    $this->assertStringContainsString('--mict-color: var(--meck-county-2027-bright-blue', $html);
     $this->assertStringContainsString('data-icon="phone"', $html);
     $this->assertSame(2, substr_count($html, '<a '));
     $this->assertMatchesRegularExpression('~<a class="mict__text mict__link" href="[^"]*/contact">Call us</a>~', $html);
@@ -100,6 +100,20 @@ class IconCtaKernelTest extends KernelTestBase {
     $this->assertSame(1, substr_count($html, 'class="mict__body"'));
     $this->assertStringContainsString('<p>Open &lt;b&gt;weekdays&lt;/b&gt;.</p>', $html);
     $this->assertStringContainsString('<p>Closed on holidays.</p>', $html);
+  }
+
+  /**
+   * Without a button the text is the link; the icon can sit beside it.
+   */
+  public function testLargeWithoutButton(): void {
+    $data = $this->data(['style' => 'wide', 'icon_background' => 'solid']);
+    $data['cards'][0]['button'] = $data['cards'][1]['button'] = '';
+    $html = $this->renderCards($data);
+    $this->assertStringContainsString('mict--wide mict--icon-l mict--bg-solid', $html);
+    $this->assertSame(2, substr_count($html, '<a '));
+    $this->assertStringNotContainsString('meck-button', $html);
+    $this->assertStringContainsString('<p>Closed on holidays.</p>', $html);
+    $this->assertMatchesRegularExpression('~<a class="mict__text mict__link" href="[^"]*/contact">Call us</a>~', $html);
   }
 
   /**
@@ -145,8 +159,10 @@ class IconCtaKernelTest extends KernelTestBase {
     $rows = static fn(array $form): array => array_values(array_filter(array_keys($form['cards']), 'is_int'));
     $this->assertSame([0, 1], $rows($form));
     $this->assertSame('meck_color_picker', $form['section']['color']['#type']);
-    $this->assertSame(':input[name="settings[section][style]"]', key($form['section']['icon_size']['#states']['visible']));
-    $this->assertArrayHasKey('visible', $form['cards'][0]['body']['#states']);
+    $this->assertSame(':input[name="settings[section][style]"]', key($form['section']['icon_size']['#states']['invisible']));
+    $this->assertArrayHasKey('invisible', $form['cards'][0]['body']['#states']);
+    $this->assertContains('county_2027/light_orange', $form['section']['color']['#refs']);
+    $this->assertNotContains('county_2027/lime_green', $form['section']['color']['#refs']);
     $state->setTriggeringElement(['#mict_row' => 0]);
     IconCtaBlock::removeCardSubmit($form, $state);
     $form = $block->blockForm([], $state);

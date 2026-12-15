@@ -17,12 +17,20 @@ use Drupal\meck_icon_card\IconCardColors;
 final class IconCtaData {
 
   public const MAX_CARDS = 12;
-  public const STYLES = ['square', 'large'];
+  public const STYLES = ['square', 'large', 'wide'];
+  public const ICON_BACKGROUNDS = ['none', 'light', 'solid'];
   public const ICON_SIZES = ['l', 'xl', 'xxl'];
   public const COLUMNS = ['1', '2', '3', '4', '5', '6'];
   public const PHONE_COLUMNS = ['1', '2'];
-  public const DEFAULT_COLOR = 'county_2020/purple';
+  public const DEFAULT_COLOR = 'county_2027/bright_blue';
   public const BODY_MAX = 500;
+
+  /**
+   * Least contrast of the card color on white (WCAG 1.4.11, graphics).
+   *
+   * The color paints the icon and the card border, never text.
+   */
+  public const MIN_RATIO = 3.0;
 
   /**
    * Defaults for a new block.
@@ -34,8 +42,9 @@ final class IconCtaData {
       'heading_display' => '',
       'style' => 'square',
       'icon_size' => 'l',
+      'icon_background' => 'light',
       'columns' => '4',
-      'phone_columns' => '2',
+      'phone_columns' => '1',
       'color' => self::DEFAULT_COLOR,
       'tone' => 'blue',
       'cards' => [],
@@ -52,7 +61,7 @@ final class IconCtaData {
       'text' => '',
       'body' => '',
       'link' => '',
-      'button' => 'Learn More',
+      'button' => '',
     ];
   }
 
@@ -86,7 +95,7 @@ final class IconCtaData {
       'text' => static::line($card['text'], 160),
       'body' => mb_substr(trim($body), 0, self::BODY_MAX),
       'link' => static::line($card['link'], 2048),
-      'button' => static::line($card['button'], 60) ?: 'Learn More',
+      'button' => static::line($card['button'], 60),
     ];
   }
 
@@ -116,6 +125,7 @@ final class IconCtaData {
       'heading_display' => static::choice($d['heading_display'], $displays, ''),
       'style' => static::choice($d['style'], self::STYLES, $defaults['style']),
       'icon_size' => static::choice($d['icon_size'], self::ICON_SIZES, $defaults['icon_size']),
+      'icon_background' => static::choice($d['icon_background'], self::ICON_BACKGROUNDS, $defaults['icon_background']),
       'columns' => static::choice($d['columns'], self::COLUMNS, $defaults['columns']),
       'phone_columns' => static::choice($d['phone_columns'], self::PHONE_COLUMNS, $defaults['phone_columns']),
       'color' => static::color($d['color']),
@@ -129,7 +139,34 @@ final class IconCtaData {
    */
   public static function color(mixed $value): string {
     $hex = is_string($value) ? IconCardColors::hex($value) : NULL;
-    return $hex !== NULL && IconCardColors::passes($hex) ? $value : self::DEFAULT_COLOR;
+    return $hex !== NULL && static::passes($hex) ? $value : self::DEFAULT_COLOR;
+  }
+
+  /**
+   * TRUE when a color is strong enough for the icon and border on white.
+   */
+  public static function passes(string $hex): bool {
+    return IconCardColors::ratio($hex, IconCardColors::WHITE) >= self::MIN_RATIO;
+  }
+
+  /**
+   * The palette refs the color picker offers.
+   */
+  public static function refs(): array {
+    if (!\Drupal::hasService('meck_colors.palette')) {
+      return IconCardColors::refs();
+    }
+    $palette = \Drupal::service('meck_colors.palette');
+    $refs = [];
+    foreach (array_keys($palette->groups()) as $group) {
+      foreach (array_keys($palette->colors($group)) as $key) {
+        $hex = IconCardColors::hex($group . '/' . $key);
+        if ($hex !== NULL && static::passes($hex)) {
+          $refs[] = $group . '/' . $key;
+        }
+      }
+    }
+    return $refs;
   }
 
   /**

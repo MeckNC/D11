@@ -76,7 +76,7 @@ final class IconCtaBlock extends BlockBase {
     // Fields that only large cards use.
     $parents = [...($form['#parents'] ?? ['settings']), 'section', 'style'];
     $style_input = array_shift($parents) . '[' . implode('][', $parents) . ']';
-    $large = ['visible' => [':input[name="' . $style_input . '"]' => ['value' => 'large']]];
+    $large = ['invisible' => [':input[name="' . $style_input . '"]' => ['value' => 'square']]];
 
     $form['section'] = [
       '#type' => 'details',
@@ -108,7 +108,8 @@ final class IconCtaBlock extends BlockBase {
       '#title' => $this->t('Card style'),
       '#options' => [
         'square' => $this->t('Square card: an icon with text below. The whole card is the link.'),
-        'large' => $this->t('Large card: a larger icon, text, optional additional text and a button.'),
+        'large' => $this->t('Large card, icon on top: a larger icon with text below, and optional additional text.'),
+        'wide' => $this->t('Large card, icon beside the text: the same, with the icon on the left.'),
       ],
       '#default_value' => $d['style'],
     ];
@@ -116,12 +117,22 @@ final class IconCtaBlock extends BlockBase {
       '#type' => 'select',
       '#title' => $this->t('Icon size'),
       '#options' => [
-        'l' => $this->t('Large (as on the live site)'),
+        'l' => $this->t('Large'),
         'xl' => $this->t('Extra large'),
         'xxl' => $this->t('Huge'),
       ],
       '#default_value' => $d['icon_size'],
       '#states' => $large,
+    ];
+    $s['icon_background'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Icon background'),
+      '#options' => [
+        'none' => $this->t('None'),
+        'light' => $this->t('Light circle'),
+        'solid' => $this->t('Solid circle with a white icon'),
+      ],
+      '#default_value' => $d['icon_background'],
     ];
     $s['columns'] = [
       '#type' => 'select',
@@ -138,9 +149,9 @@ final class IconCtaBlock extends BlockBase {
     ];
     $s['color'] = \Drupal::service('element_info')->hasDefinition('meck_color_picker') ? [
       '#type' => 'meck_color_picker',
-      '#title' => $this->t('Icon color'),
-      '#description' => $this->t('Only colors that read well on the white card are offered.'),
-      '#refs' => IconCardColors::refs(),
+      '#title' => $this->t('Card color'),
+      '#description' => $this->t('The icon, the card border and the light tint when someone points at a card. Only colors that show well on white are offered.'),
+      '#refs' => IconCtaData::refs(),
       '#shades' => FALSE,
       '#empty_option' => FALSE,
       '#default_value' => $d['color'],
@@ -231,13 +242,14 @@ final class IconCtaBlock extends BlockBase {
         '#default_value' => $card['body'],
         '#maxlength' => IconCtaData::BODY_MAX,
         '#rows' => 3,
-        '#description' => $this->t('Large cards only. Shown left aligned between the text and the button. An empty line starts a new paragraph.'),
+        '#description' => $this->t('Large cards only. Shown left aligned under the text. An empty line starts a new paragraph.'),
         '#states' => $large,
       ],
       'link' => LinkField::element(['#title' => $this->t('Link')], $card['link']),
       'button' => [
         '#type' => 'textfield',
-        '#title' => $this->t('Button text'),
+        '#title' => $this->t('Button text (optional)'),
+        '#description' => $this->t('Large cards only. Leave empty for no button; the whole card is the link either way.'),
         '#default_value' => $card['button'],
         '#maxlength' => 60,
         '#states' => $large,
@@ -347,8 +359,10 @@ final class IconCtaBlock extends BlockBase {
         'icon' => $card['icon'] !== '' ? Markup::create(Icon::markup($card['icon'], $card['icon_style'])) : '',
         'text' => $card['text'],
       ];
-      if ($d['style'] === 'large') {
+      if ($d['style'] !== 'square') {
         $out['body'] = IconCtaData::paragraphs($card['body']);
+      }
+      if ($d['style'] !== 'square' && $card['button'] !== '') {
         // The button names its card, so "Learn More" is never on its own.
         $out['button'] = [
           '#type' => 'meck_button',
@@ -381,6 +395,7 @@ final class IconCtaBlock extends BlockBase {
         'heading_class' => $display === Heading::HIDDEN ? 'visually-hidden' : $heading_class,
         'card_style' => $d['style'],
         'icon_size' => $d['icon_size'],
+        'icon_background' => $d['icon_background'],
         'columns' => $d['columns'],
         'phone_columns' => $d['phone_columns'],
         'color' => (string) IconCardColors::css($d['color']),
