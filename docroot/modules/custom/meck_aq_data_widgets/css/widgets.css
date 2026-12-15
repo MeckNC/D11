@@ -17,7 +17,7 @@
 .aqw .aqw__dial {display:block;width:250px;max-width:100%;color:var(--ink);}
 .aqw .aqw__dial text {font-size:9px;fill:currentColor;}
 .aqw .aqw__arc {fill:none;stroke-width:12;}
-.aqw .aqw__table {border-collapse:collapse;width:100%;font-size:1rem;}
+.aqw .aqw__table {border-collapse:collapse;width:100%;font-size:1.125rem;}
 .aqw caption {text-align:left;font-weight:600;padding:0 0 .5rem;}
 .aqw .aqw__table th,.aqw .aqw__table td {text-align:left;border-bottom:1px solid var(--line);padding:.7rem .5rem;vertical-align:top;background:none;color:var(--ink);}
 .aqw .aqw__mobile-label {display:none;}

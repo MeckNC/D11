@@ -20,6 +20,51 @@ button {
   font-family: var(--meck-theme-roboto);
 }
 
+/* 1.0.162: text that is not a heading is 18px (the Typography paragraph
+   size). Text with no size of its own inherits it from the page; the USWDS
+   components below set 0.99rem (15.84px) themselves. Headings, buttons and
+   small text (dates, captions, notes) with their own size keep it. */
+.meck-page {
+  font-size: var(--meck-type-paragraph-size, 1.125rem);
+}
+.usa-prose,
+.usa-prose > table,
+.usa-table,
+.usa-accordion,
+.usa-alert .usa-alert__body,
+.usa-breadcrumb,
+.usa-button,
+.usa-card__container,
+.usa-collection,
+.usa-prose .usa-collection,
+.usa-footer,
+.usa-footer--big .usa-footer__primary-link,
+.usa-prose .usa-icon-list,
+.usa-nav,
+.usa-nav .usa-accordion,
+.usa-pagination,
+.usa-process-list,
+.usa-process-list__item,
+.usa-prose .usa-process-list,
+.usa-prose .usa-process-list__item,
+.usa-search,
+.usa-sidenav,
+.usa-summary-box,
+.usa-label,
+.usa-legend,
+.usa-hint,
+.usa-input,
+.usa-input-group,
+.usa-select,
+.usa-textarea,
+.usa-combo-box__input,
+.usa-combo-box__list,
+.usa-fieldset,
+.usa-checkbox__label,
+.usa-radio__label {
+  font-size: var(--meck-type-paragraph-size, 1.125rem);
+}
+
 a.usa-link {
   color: var(--meck-theme-primary-vivid);
 }

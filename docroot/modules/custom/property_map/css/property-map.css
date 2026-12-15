@@ -51,7 +51,7 @@
 .property-map__legend ul { list-style:none; padding:0; margin:.5rem 0 0; display:flex; gap:.7rem 1.25rem; flex-wrap:wrap; }
 .property-map__legend li { display:flex; align-items:center; gap:.5rem; }
 .property-map__skip { display:inline-block; margin-bottom:.5rem; }
-.property-map__popup { max-width:17rem; color:#092346; font:1rem/1.45 system-ui,sans-serif; }
+.property-map__popup { max-width:17rem; color:#092346; font:1.125rem/1.45 system-ui,sans-serif; }
 .property-map__popup p { white-space:pre-line; }
 @media(max-width:767px) { .property-map__grid { grid-template-columns:minmax(0,1fr); }.property-map__map-column { position:static; }.property-map__map { height:24rem; }.property-map__filters > div { flex-basis:100%; } }
 @media(prefers-reduced-motion:reduce) { .property-map *, .property-map *::before { scroll-behavior:auto !important; animation:none !important; transition:none !important; } }
@@ -100,7 +100,7 @@
 .property-map__name { margin:0; font:700 1.1875rem/1.263158 "Lato",system-ui,sans-serif; color:#1a4480; }
 .property-map .property-map__name a { display:inline-block; min-width:24px; min-height:24px; color:#1a4480; text-decoration:underline; text-underline-offset:3px; }
 .property-map .property-map__name a:focus-visible { outline:3px solid #1a4480; outline-offset:3px; box-shadow:0 0 0 2px #fff; }
-.property-map__details p { margin:0; font-size:1rem; line-height:1.375; }
+.property-map__details p { margin:0; font-size:1.125rem; line-height:1.375; }
 .property-map__details .property-map__address { margin-top:.25rem; font-size:var(--meck-type-small-size, .875rem); line-height:1.428572; color:var(--meck-block-muted, #5d594d); }
 .property-map__details .property-map__unavailable { font-size:var(--meck-type-small-size, .875rem); color:var(--meck-block-muted, #5d594d); }
 .property-map__image { position:relative; z-index:2; pointer-events:auto; align-self:flex-start; max-width:28%; border-radius:6px; }
@@ -109,8 +109,8 @@
 /* 1.4.0: phone, directions and print. */
 .property-map__phone a { display:inline-block; min-height:24px; color:#1a4480; text-decoration:underline; text-underline-offset:3px; }
 .property-map__details .property-map__directions { margin-top:.5rem; }
-.property-map__directions .meck-button { min-width:0; width:auto; min-height:44px; padding:.375rem .875rem; font-size:1rem; }
-.property-map__print .meck-button { width:auto; min-height:44px; margin:.25rem 0 .75rem; font-size:1rem; }
+.property-map__directions .meck-button { min-width:0; width:auto; min-height:44px; padding:.375rem .875rem; font-size:1.125rem; }
+.property-map__print .meck-button { width:auto; min-height:44px; margin:.25rem 0 .75rem; font-size:1.125rem; }
 
 /* 1.4.0: the dropdown arrow sits 1rem in from the border. High contrast mode
    keeps the browser's own arrow. */

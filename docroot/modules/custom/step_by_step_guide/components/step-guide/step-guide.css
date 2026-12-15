@@ -125,7 +125,7 @@
   .sbs__num { width: 2.5rem; height: 2.5rem; font-size: 1.1rem; }
   .sbs__line { left: calc(1.25rem - 1.5px); top: 2.75rem; }
   .sbs__step-title { margin-top: .3rem; font-size: 1.15rem; }
-  .sbs__toggle { font-size: 1.05rem; }
+  .sbs__toggle { font-size: 1.125rem; }
   .sbs__actions .usa-button, .sbs__tools .usa-button { width: 100%; justify-content: center; }
   .sbs--bg-color-white .sbs__wrap, .sbs--bg-color-faded-purple .sbs__wrap, .sbs--bg-color-overlay-gray .sbs__wrap, .sbs--bg-palette .sbs__wrap { padding-inline: 1rem; }
 }

@@ -163,7 +163,7 @@
 @media (max-width: 39.99em) {
   .mitc { --mitc-gap: 1.25rem; }
   .mitc__grid { grid-template-columns: 1fr; }
-  .mitc__tag { padding: 0.625rem 1.5rem; font-size: 1rem; }
+  .mitc__tag { padding: 0.625rem 1.5rem; font-size: 1.125rem; }
 }
 
 /* Phones, carousel: the cards scroll sideways one at a time (Figma). */
@@ -223,7 +223,7 @@
 .mitc__count {
   margin: 0;
   min-width: 4.5rem;
-  font-size: 1rem;
+  font-size: 1.125rem;
   text-align: center;
 }
 

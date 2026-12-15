@@ -325,7 +325,7 @@
   font-size: 1.2rem;
   font-weight: 700;
 }
-.tb-champ__who.is-tbd { color: var(--tb-muted); font-family: Lato, sans-serif; font-size: 1.05rem; font-style: italic; font-weight: 400; }
+.tb-champ__who.is-tbd { color: var(--tb-muted); font-family: Lato, sans-serif; font-size: 1.125rem; font-style: italic; font-weight: 400; }
 .tb-champ__note { margin: 4px 0 0; font-size: 0.9rem; }
 
 /* Round tabs (added by bracket.js on phones). */

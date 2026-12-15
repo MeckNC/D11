@@ -15,8 +15,8 @@ font_style: normal
 text_transform: none
 text_decoration: underline
 letter_spacing: '0'
-size_desktop: 1rem
-size_mobile: 1rem
+size_desktop: 1.125rem
+size_mobile: 1.125rem
 line_height_desktop: '1.5'
 line_height_mobile: '1.5'
 color: '#333333'

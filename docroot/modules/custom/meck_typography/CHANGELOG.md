@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.6 – Dec. 15, 2026
+
+- Body text is 18px (1.125rem), desktop and phones: Paragraph, Paragraph SemiBold, Bold, Italic,
+  Underline, Code, Table cell, Table header, Caption, Form label, Form input and Form help. Update
+  10015 raises these on every site when they are smaller; a larger size is kept. Headings and
+  Small, Citation, Figcaption and Preformatted are unchanged. Replaces the 16px paragraph of 1.0.11.
+
 ## 1.1.5 – Dec. 10, 2026
 
 - One heading scale (Mike, Dec. 10, UX/UI round 3): H2 2rem, H3 1.5rem, H4 1.25rem on desktop

@@ -215,7 +215,7 @@
 .meck-cta .meck-cta__card .meck-cta__text {
   margin: 0 0 1.25rem;
   color: var(--mcta-text);
-  font-size: 1rem;
+  font-size: 1.125rem;
   line-height: 1.5;
   overflow-wrap: break-word;
   hyphens: auto;
@@ -232,7 +232,7 @@
   border-radius: 0.25rem;
   background: var(--mcta-btn);
   color: var(--mcta-btn-text);
-  font-size: 1rem;
+  font-size: 1.125rem;
   font-weight: 700;
   line-height: 1.25;
   text-align: center;
