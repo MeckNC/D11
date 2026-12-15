@@ -121,7 +121,7 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       '#title' => $this->t('Heading level'),
       '#options' => array_combine(['1', '2', '3', '4', '5', '6'], ['H1', 'H2', 'H3', 'H4', 'H5', 'H6']),
       '#default_value' => $d['heading_level'],
-      '#description' => $this->t('Default H2. Card titles are one level below it (H3 under an H2), with or without a heading here.'),
+      '#description' => $this->t('Default H2.'),
     ];
     $form['section']['heading_display'] = [
       '#type' => 'select',
@@ -129,6 +129,12 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       '#options' => Heading::displayOptions(),
       '#default_value' => $d['heading_display'],
       '#description' => $this->t('How big the heading looks. It does not change the heading level.'),
+    ];
+    $form['section']['card_level'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Card title level'),
+      '#options' => ['auto' => $this->t('Automatic (one below the heading level)')] + Heading::levelOptions(2),
+      '#default_value' => $d['card_level'],
     ];
     $form['section']['card_display'] = [
       '#type' => 'select',
@@ -442,6 +448,7 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       'heading' => $v['section']['heading'] ?? '',
       'heading_level' => $v['section']['heading_level'] ?? '2',
       'heading_display' => $v['section']['heading_display'] ?? '',
+      'card_level' => $v['section']['card_level'] ?? 'auto',
       'card_display' => $v['section']['card_display'] ?? '',
       'intro' => $v['section']['intro'] ?? '',
       'columns' => $v['section']['columns'] ?? '3',

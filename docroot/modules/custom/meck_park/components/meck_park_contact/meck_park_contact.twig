@@ -4,13 +4,16 @@
  * Park contact (Figma Park Details "Contact Us"), shared by every park.
  */
 #}
+{% set level = heading_level|default(2) %}
+{% set style = heading_style|default(level) ~ '' %}
+{% set entry_level = min(6, level + 1) %}
 {% if entries %}
   <section class="mpc" aria-labelledby="mpc-heading">
-    <h2 class="mpc__heading" id="mpc-heading">{{ heading }}</h2>
+    <h{{ level }} class="mpc__heading {{ style == 'hidden' ? 'visually-hidden' : 'mpc__heading--' ~ style }}" id="mpc-heading">{{ heading }}</h{{ level }}>
     <div class="mpc__grid">
       {% for entry in entries %}
         <div class="mpc__entry">
-          {% if entry.title %}<h3 class="mpc__title">{{ entry.title }}</h3>{% endif %}
+          {% if entry.title %}<h{{ entry_level }} class="mpc__title">{{ entry.title }}</h{{ entry_level }}>{% endif %}
           {% if entry.text %}<p class="mpc__text">{{ entry.text }}</p>{% endif %}
           {% if entry.tel %}
             <a class="meck-button meck-button--solid meck-button--navy meck-button--white mpc__phone" href="{{ entry.tel }}">{{ entry.phone }}</a>

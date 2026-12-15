@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0 – Dec. 15, 2026
+
+- Park contact block: choose the heading level and the heading style. Contact titles sit one level
+  below the heading. Saved blocks do not change.
+
 ## 1.3.0 – Dec. 14, 2026
 
 - Park amenities are managed on the Parks site only (Mike, Dec. 14). Meck Park is on every site, so its Park amenities vocabulary is on every site too. On every site except Parks, the vocabulary is now:

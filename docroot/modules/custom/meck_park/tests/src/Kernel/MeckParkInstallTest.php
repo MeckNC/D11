@@ -166,6 +166,15 @@ class MeckParkInstallTest extends KernelTestBase {
     $this->assertStringContainsString('href="tel:9803141000"', $html);
     $this->assertStringContainsString('href="/service-request"', $html);
     $this->assertContains(ParkContact::CACHE_TAG, $build['#cache']['tags']);
+    $this->assertStringContainsString('<h2 class="mpc__heading mpc__heading--2" id="mpc-heading">Questions?</h2>', $html);
+    $this->assertStringContainsString('<h3 class="mpc__title">Parks office main</h3>', $html);
+
+    // 1.4.0: the heading level and style are separate choices.
+    $block = $this->container->get('plugin.manager.block')->createInstance('meck_park_contact', ['heading_level' => '3', 'heading_display' => '5']);
+    $build = $block->build();
+    $html = (string) $this->container->get('renderer')->renderInIsolation($build);
+    $this->assertStringContainsString('<h3 class="mpc__heading mpc__heading--5" id="mpc-heading">Questions?</h3>', $html);
+    $this->assertStringContainsString('<h4 class="mpc__title">Parks office main</h4>', $html);
   }
 
   /**

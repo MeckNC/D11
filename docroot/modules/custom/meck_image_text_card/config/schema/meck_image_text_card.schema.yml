@@ -15,6 +15,9 @@ block.settings.meck_image_text_card:
         heading_display:
           type: string
           label: 'Heading style: empty (same as the level), 1 to 6, or hidden'
+        card_level:
+          type: string
+          label: 'Card title level: auto (one below the heading) or 2 to 6'
         card_display:
           type: string
           label: 'Card title style: empty (same as the level) or 1 to 6'
