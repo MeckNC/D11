@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.5 – Dec. 14, 2026
+
+- On ordinary pages ("Only on page not found") the empty block is cacheable. Its max-age 0
+  made every page with the block uncacheable for visitors once Cache Control Override was
+  installed. 404 pages and editor previews are unchanged.
+
 ## 1.1.4 – Nov. 30, 2026
 
 - The 404 page's search box shows search suggestions as you type, like the

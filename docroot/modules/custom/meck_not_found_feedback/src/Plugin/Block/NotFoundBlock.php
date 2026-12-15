@@ -432,6 +432,12 @@ final class NotFoundBlock extends BlockBase implements ContainerFactoryPluginInt
       'contexts' => ['route', 'user.permissions'],
     ];
     if (!$not_found && !$preview && !empty($d['only_404'])) {
+      // 1.1.5: on an ordinary page the block shows nothing, and that is
+      // cacheable. Max-age 0 here made every page using the theme
+      // uncacheable once Cache Control Override was installed (Dec. 14,
+      // 2026). 404s and previews keep max-age 0.
+      $cache['max-age'] = Cache::PERMANENT;
+      $cache['contexts'][] = 'url.path';
       return ['#cache' => $cache];
     }
 
