@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.3 – Dec. 15, 2026
+
+- Cards per row is always the number chosen; leftover cards drop to a new, centered row (4 cards
+  at 3 per row are 3 + 1). Before, 4 cards set to 3 or 4 per row showed only 2 across. This
+  replaces the automatic column count from 1.6.1 and 1.7.2 (#988) in this component. Narrow
+  sections still show fewer per row, so cards are not squeezed.
+
 ## 1.7.2 – Dec. 12, 2026
 
 - #988: the cards per row follow the number of cards, so no card sits alone on the

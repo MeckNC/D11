@@ -237,11 +237,11 @@
   .mitc__card { break-inside: avoid; }
 }
 
-/* 1.6.1 (Mike, Dec. 10, 2026, C-3): balanced rows on desktop. Instead of a
-   lone card on the last row, a short last row is centered under the others,
-   and 4 cards in a 3-per-row grid make 2 rows of 2. Cards keep the width of
-   their column count; a narrow section still gets fewer per row. Phones and
-   tablets keep the grid (and the phone carousel). */
+/* 1.6.1 (Mike, Dec. 10, 2026, C-3): on desktop a short last row is centered
+   under the others. 1.7.3: the cards per row are always the editor's choice,
+   whatever the number of cards. Cards keep the width of their column count;
+   a narrow section still gets fewer per row. Phones and tablets keep the
+   grid (and the phone carousel). */
 @media (min-width: 64em) {
   .mitc .mitc__grid {
     display: flex;
@@ -252,13 +252,4 @@
     flex: 0 0 max(var(--mitc-min), calc((100% - (var(--mitc-cols) - 1) * var(--mitc-gap)) / var(--mitc-cols)));
     max-width: 100%;
   }
-  .mitc--cols-3 .mitc__grid:has(> .mitc__card:nth-child(4):last-child),
-  .mitc--cols-4 .mitc__grid:has(> .mitc__card:nth-child(4):last-child) {
-    --mitc-cols: 2;
-  }
-  .mitc--cols-4 .mitc__grid:has(> .mitc__card:nth-child(5):last-child),
-  .mitc--cols-4 .mitc__grid:has(> .mitc__card:nth-child(6):last-child) {
-    --mitc-cols: 3;
-  }
 }
-
