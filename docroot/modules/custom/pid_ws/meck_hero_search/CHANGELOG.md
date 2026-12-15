@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.15.1 – Dec. 14, 2026
+
+- Smaller background photos on phones: an Acquia DAM photo now offers 480, 768, 960, 1280 and
+  1920 pixel widths (was 1920 and 960), so a phone downloads one near its screen size. Widen
+  sends WebP to browsers that accept it.
+
 
 
 

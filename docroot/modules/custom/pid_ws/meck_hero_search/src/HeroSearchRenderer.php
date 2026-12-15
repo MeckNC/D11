@@ -26,6 +26,11 @@ use Drupal\meck_component_base\LinkField;
 final class HeroSearchRenderer {
 
   /**
+   * Background photo widths asked of the Widen CDN (1.15.1).
+   */
+  const BACKDROP_WIDTHS = [480, 768, 960, 1280, 1920];
+
+  /**
    * Default CSS variable values (the component stylesheet's own defaults).
    */
   private const DEFAULT_TEXT = [
@@ -256,7 +261,34 @@ final class HeroSearchRenderer {
     if ($image === NULL) {
       return NULL;
     }
+    $image['srcset'] = static::damWidths($image);
     return array_intersect_key($image, array_flip(['src', 'width', 'height', 'srcset'])) + ['focus' => $data['bg_focus']];
+  }
+
+  /**
+   * Phone and tablet widths for an Acquia DAM backdrop (1.15.1).
+   *
+   * The image styles give only 1920 and 960, so a phone with a 3x screen
+   * downloads the 1920 image. For a Widen CDN image, the srcset asks Widen
+   * for each width in BACKDROP_WIDTHS (never wider than the image); Widen
+   * sends WebP to browsers that accept it. Local files keep their srcset.
+   */
+  public static function damWidths(array $image): string {
+    $src = (string) ($image['src'] ?? '');
+    $host = (string) parse_url($src, PHP_URL_HOST);
+    if ($src === '' || !preg_match('/(^|\.)widen\.(net|com)$|widencollective\.com$/', $host)) {
+      return (string) ($image['srcset'] ?? '');
+    }
+    $max = (int) ($image['width'] ?? 0);
+    $sizes = [];
+    foreach (self::BACKDROP_WIDTHS as $w) {
+      if ($max > 0 && $w > $max) {
+        $w = $max;
+      }
+      $sizes[$w] = (string) \GuzzleHttp\Psr7\Uri::withQueryValue(new \GuzzleHttp\Psr7\Uri($src), 'w', (string) $w) . ' ' . $w . 'w';
+    }
+    ksort($sizes);
+    return implode(', ', $sizes);
   }
 
   /**
