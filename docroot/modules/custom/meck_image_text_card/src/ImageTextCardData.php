@@ -83,9 +83,9 @@ final class ImageTextCardData {
   }
 
   /**
-   * Phone layouts: one card per row, or a swipe-through carousel (Figma).
+   * Phone layouts: one or two cards per row, or a swipe-through carousel.
    */
-  public const PHONE = ['stack', 'carousel'];
+  public const PHONE = ['stack', 'two', 'carousel'];
 
   /**
    * An empty card.
