@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.4 – Dec. 15, 2026
+
+- Paragraphs, list items, quotes and captions wrap so no single word is left alone on their last
+  line (`text-wrap: pretty`; Chrome, Edge and Safari, other browsers wrap as before).
+
 ## 1.2.3 – Dec. 12, 2026
 
 - #1020 (Mike's decision): a newly added Meck Text block (no text yet) starts with 75% chosen

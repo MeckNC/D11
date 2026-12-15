@@ -7,6 +7,14 @@
 
 
 
+## 1.15.0 – Dec. 15, 2026
+
+- Department hero: the intro under the title runs to 75% of the hero's text area (it was the
+  75-character reading width), to match the 75% width of Text blocks. With buttons beside the
+  text it keeps 52rem.
+- The intro wraps so no single word is left alone on its last line (`text-wrap: pretty`; Chrome,
+  Edge and Safari, other browsers wrap as before).
+
 ## 1.14.1 – Dec. 12, 2026
 
 - The hero heading takes the font, size, weight and line height of its heading level from MeckNC Typography
