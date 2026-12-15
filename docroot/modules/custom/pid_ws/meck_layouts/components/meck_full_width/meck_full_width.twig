@@ -1,6 +1,6 @@
 {%- set attributes = attributes.removeAttribute('data-component-id') -%}
 {%- if not layout_attributes_prepared|default(false) -%}
-  {%- set section = meck_full_width_attributes(bg_color|default(''), spacing_outer|default('remove'), spacing_inner|default('remove')) -%}
+  {%- set section = meck_full_width_attributes(bg_color|default(''), spacing_outer|default('sm'), spacing_inner|default('remove')) -%}
   {%- set attributes = attributes.addClass(section.class) -%}
   {%- if section.style is defined -%}
     {%- set attributes = attributes.setAttribute('style', section.style) -%}

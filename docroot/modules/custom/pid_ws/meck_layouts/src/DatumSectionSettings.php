@@ -53,7 +53,8 @@ final class DatumSectionSettings {
 
     return SectionSettings::normalize($kind, [
       'bg_color' => $background,
-      'spacing_outer' => $values['outerSpacing'] ?? NULL,
+      // A stored Datum section without a spacing value keeps None.
+      'spacing_outer' => $values['outerSpacing'] ?? 'remove',
       'spacing_inner' => $values['innerSpacing'] ?? NULL,
       'columns' => $values['columnSplit'] ?? $values['columns'] ?? $values['columnWidths'] ?? NULL,
       'gap' => match ($gutter) {

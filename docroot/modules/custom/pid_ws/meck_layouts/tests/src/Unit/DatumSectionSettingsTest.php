@@ -69,6 +69,7 @@ final class DatumSectionSettingsTest extends TestCase {
       $this->assertSame($expected, DatumSectionSettings::normalize('full_width', $stored));
     }
 
+    $this->assertSame('remove', DatumSectionSettings::normalize('full_width', [])['spacing_outer']);
     $this->assertSame('25/50/25', DatumSectionSettings::normalize('three_column', ['columnSplit' => '25/50/25'])['columns']);
     $this->assertSame('none', DatumSectionSettings::normalize('two_column', ['gutter' => ''])['gap']);
     $this->assertSame('lg', DatumSectionSettings::normalize('four_column', ['gutter' => 'grid-gap-lg'])['gap']);

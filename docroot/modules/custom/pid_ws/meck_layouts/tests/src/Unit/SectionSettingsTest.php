@@ -30,9 +30,11 @@ final class SectionSettingsTest extends TestCase {
    */
   public function testNormalizeDefaults(): void {
     $s = SectionSettings::normalize('two_column', ['spacing_outer' => 'huge', 'columns' => '10/90', 'gap' => 'x', 'bg_color' => 'not a ref']);
-    $this->assertSame('remove', $s['spacing_outer']);
+    $this->assertSame('sm', $s['spacing_outer']);
     $this->assertSame('remove', $s['spacing_inner']);
     $this->assertSame('50/50', $s['columns']);
+    // A saved None stays None.
+    $this->assertSame('remove', SectionSettings::normalize('two_column', ['spacing_outer' => 'remove'])['spacing_outer']);
     $this->assertSame('md', $s['gap']);
     $this->assertSame('', $s['bg_color']);
     $this->assertArrayNotHasKey('cards_per_row', $s);
