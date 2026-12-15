@@ -1,0 +1,6 @@
+services:
+  meck_cache.response_subscriber:
+    class: Drupal\meck_cache\EventSubscriber\ShortLifetimeSubscriber
+    arguments: ['@path.matcher', '@datetime.time', '@config.factory']
+    tags:
+      - { name: event_subscriber }

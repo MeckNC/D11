@@ -470,6 +470,9 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
     $cache = [
       'contexts' => ['url.query_args:page', 'url.query_args:' . self::PARAM_KEYS, 'url.query_args:' . self::PARAM_SORT, 'url.path', 'timezone', 'languages:language_interface', 'meck_listings_year'],
       'tags' => array_values(array_unique($tags)),
+      // 1.5.1: stories from County News and other sites do not purge this
+      // page, so it refreshes every 15 minutes (Meck Cache Policy).
+      'max-age' => 900,
     ];
     // With the search row, an empty result still shows the row (and says so).
     if (!$cards && !$c['show_search']) {
