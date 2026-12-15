@@ -21,7 +21,7 @@ final class GeneratedConfig
         0 => 'phpstan/rules.neon',
       ),
     ),
-    'version' => '2.11.3',
+    'version' => '2.11.4',
     'phpstanVersionConstraint' => NULL,
   ),
   'composer/pcre' => 

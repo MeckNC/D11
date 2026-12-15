@@ -104,6 +104,7 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
             'Twig\\Extra\\Intl\\' => 16,
             'Twig\\Extra\\Html\\' => 16,
             'Twig\\' => 5,
+            'TwigCsFixer\\' => 12,
         ),
         'S' =>
         array (
@@ -446,6 +447,10 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
         'Twig\\' =>
         array (
             0 => __DIR__ . '/..' . '/twig/twig/src',
+        ),
+        'TwigCsFixer\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/vincentlanglet/twig-cs-fixer/src',
         ),
         'Symfony\\Runtime\\Symfony\\Component\\' =>
         array (
