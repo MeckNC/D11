@@ -22,8 +22,12 @@ function meck_acsf_form_acquia_contenthub_admin_settings_alter(&$form, \Drupal\C
   $form['settings']['secret_key']['#value'] = $config->get('secret_key');
   $form['settings']['secret_key']['#description'] = t('<strong>For Mecklenburg this is managed in the secrets.settings.php </strong>');
 
-  $id = $GLOBALS['gardens_site_settings']['conf']['acsf_site_id'];
-  $env = $_ENV['AH_SITE_ENVIRONMENT'];
+  // Only Site Factory sets the site id; elsewhere keep the saved client name.
+  $id = $GLOBALS['gardens_site_settings']['conf']['acsf_site_id'] ?? NULL;
+  if (empty($id)) {
+    return;
+  }
+  $env = $_ENV['AH_SITE_ENVIRONMENT'] ?? '';
   $form['settings']['client_name']['#default_value'] = $id . '_' . $env;
   $form['settings']['client_name']['#value'] = $id . '_' . $env;
   $form['settings']['client_name']['#description'] = t('<strong>For Mecklenburg this is managed in the secrets.settings.php </strong>') . $form['settings']['client_name']['#description'] ?? '';
