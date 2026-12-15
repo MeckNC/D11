@@ -18,7 +18,6 @@ use Drupal\Core\Url;
 use Drupal\meck_buttons\ButtonStyles;
 use Drupal\meck_colors\Palette;
 use Drupal\meck_component_base\Element\MediaPicker;
-use Drupal\meck_component_base\GridColumns;
 use Drupal\meck_component_base\Heading;
 use Drupal\meck_component_base\LinkField;
 use Drupal\meck_image_text_card\ImageTextCardData;
@@ -150,7 +149,7 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       '#title' => $this->t('Cards per row'),
       '#options' => ['2' => $this->t('2'), '3' => $this->t('3'), '4' => $this->t('4'), '5' => $this->t('5'), '6' => $this->t('6')],
       '#default_value' => $d['columns'],
-      '#description' => $this->t('On wide screens. A narrow section gets fewer so cards are never squeezed; phones show one card per row.'),
+      '#description' => $this->t('On wide screens. Leftover cards go on a new row, centered. A narrow section gets fewer so cards are never squeezed; phones show one card per row.'),
     ];
     $form['section']['color'] = $this->colorPicker($d['color']);
     $form['section']['default_image'] = $this->imageField(
@@ -541,8 +540,9 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       '#card_level' => ImageTextCardData::cardLevel($d),
       '#card_display' => $d['card_display'],
       '#intro' => $d['intro'],
-      // 1.7.2 (#988): no lone card on the last row (7 cards as 4 + 3).
-      '#columns' => (string) GridColumns::balanced((int) $d['columns'], count($cards)),
+      // 1.7.3: always the editor's choice; leftover cards drop to a new,
+      // centered row (css/image-text-card.css).
+      '#columns' => $d['columns'],
       '#color' => ImageTextCardData::cssVar($d['color']) ?? ImageTextCardData::cssVar(ImageTextCardData::DEFAULT_COLOR) ?? '#337687',
       '#cards' => $cards,
       '#more' => $more,

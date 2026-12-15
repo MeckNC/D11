@@ -55,6 +55,17 @@ final class ImageTextCardTest extends KernelTestBase {
   }
 
   /**
+   * Cards per row is the editor's choice, whatever the number of cards.
+   */
+  public function testCardsPerRowIsTheEditorsChoice(): void {
+    foreach ([['3', 4], ['4', 4], ['3', 7], ['4', 5], ['2', 3]] as [$columns, $count]) {
+      $cards = array_map(static fn(int $n): array => ['title' => "Card $n"], range(1, $count));
+      $html = $this->renderCards(['columns' => $columns, 'cards' => $cards]);
+      $this->assertStringContainsString("mitc--cols-$columns ", $html, "$count cards at $columns per row.");
+    }
+  }
+
+  /**
    * A clickable card, a button card and a plain card.
    */
   public function testRendersCards(): void {

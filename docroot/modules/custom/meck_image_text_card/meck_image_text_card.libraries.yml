@@ -1,5 +1,5 @@
 card:
-  version: 1.5.1
+  version: 1.7.3
   css:
     component:
       css/image-text-card.css: {}
