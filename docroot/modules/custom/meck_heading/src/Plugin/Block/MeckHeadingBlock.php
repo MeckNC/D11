@@ -40,6 +40,7 @@ final class MeckHeadingBlock extends BlockBase {
       'heading' => '',
       'heading_level' => '2',
       'heading_display' => '',
+      'text_color' => '',
       'accent' => self::DEFAULT_ACCENT,
       'heading_center' => FALSE,
       'anchor' => '',
@@ -73,6 +74,14 @@ final class MeckHeadingBlock extends BlockBase {
       '#default_value' => (string) $this->configuration['heading_display'],
     ];
     if (\Drupal::service('element_info')->hasDefinition('meck_color_picker')) {
+      $form['text_color'] = [
+        '#type' => 'meck_color_picker',
+        '#title' => $this->t('Heading color'),
+        '#description' => $this->t('The color of the heading text. Pick one that is easy to read on the section background.'),
+        '#shades' => FALSE,
+        '#empty_option' => $this->t('Default heading color'),
+        '#default_value' => (string) $this->configuration['text_color'],
+      ];
       $form['accent'] = [
         '#type' => 'meck_color_picker',
         '#title' => $this->t('Accent bar color'),
@@ -83,7 +92,8 @@ final class MeckHeadingBlock extends BlockBase {
       ];
     }
     else {
-      // Keep the saved color when the picker is not there.
+      // Keep the saved colors when the picker is not there.
+      $form['text_color'] = ['#type' => 'value', '#value' => (string) $this->configuration['text_color']];
       $form['accent'] = ['#type' => 'value', '#value' => (string) $this->configuration['accent']];
     }
     $form['heading_center'] = [
@@ -110,6 +120,8 @@ final class MeckHeadingBlock extends BlockBase {
     $this->configuration['heading'] = trim((string) $form_state->getValue('heading'));
     $this->configuration['heading_level'] = (string) ($level >= 1 && $level <= 6 ? $level : 2);
     $this->configuration['heading_display'] = preg_match('/^[1-6]$/', $display) ? $display : '';
+    $text_color = (string) $form_state->getValue('text_color');
+    $this->configuration['text_color'] = static::isRef($text_color) ? $text_color : '';
     $accent = (string) $form_state->getValue('accent');
     $this->configuration['accent'] = static::isRef($accent) ? $accent : '';
     $this->configuration['heading_center'] = (bool) $form_state->getValue('heading_center');
@@ -135,6 +147,7 @@ final class MeckHeadingBlock extends BlockBase {
     $look = preg_match('/^[1-6]$/', (string) $this->configuration['heading_display']) ? (string) $this->configuration['heading_display'] : $level;
     $classes = ['meck-heading', 'meck-heading--h' . $look];
     $attributes = [];
+    $styles = [];
     $build = [
       '#type' => 'html_tag',
       '#tag' => 'h' . $level,
@@ -147,8 +160,19 @@ final class MeckHeadingBlock extends BlockBase {
       $var = \Drupal::service('meck_colors.palette')->cssVar($accent);
       if ($var) {
         $classes[] = 'meck-heading--bar';
-        $attributes['style'] = '--meck-heading-bar: ' . $var;
+        $styles[] = '--meck-heading-bar: ' . $var;
       }
+    }
+    $text_color = (string) $this->configuration['text_color'];
+    if ($text_color !== '' && static::isRef($text_color) && \Drupal::hasService('meck_colors.palette')) {
+      $var = \Drupal::service('meck_colors.palette')->cssVar($text_color);
+      if ($var) {
+        // The theme and this module both read --meck-heading-color.
+        $styles[] = '--meck-heading-color: ' . $var;
+      }
+    }
+    if ($styles) {
+      $attributes['style'] = implode('; ', $styles);
     }
     if ($this->configuration['heading_center']) {
       $classes[] = 'meck-heading--center';

@@ -149,7 +149,7 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       '#title' => $this->t('Cards per row'),
       '#options' => ['2' => $this->t('2'), '3' => $this->t('3'), '4' => $this->t('4'), '5' => $this->t('5'), '6' => $this->t('6')],
       '#default_value' => $d['columns'],
-      '#description' => $this->t('On wide screens. Leftover cards go on a new row, centered. A narrow section gets fewer so cards are never squeezed; phones show one card per row.'),
+      '#description' => $this->t('On wide screens. Leftover cards go on a new row, centered. A narrow section gets fewer so cards are never squeezed. Phones have their own setting below.'),
     ];
     $form['section']['color'] = $this->colorPicker($d['color']);
     $form['section']['default_image'] = $this->imageField(
@@ -159,9 +159,10 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
     );
     $form['section']['phone'] = [
       '#type' => 'radios',
-      '#title' => $this->t('On phones'),
+      '#title' => $this->t('Cards per row on phones'),
       '#options' => [
-        'stack' => $this->t('One card per row'),
+        'stack' => $this->t('1 card per row'),
+        'two' => $this->t('2 cards per row (best with short titles and little text)'),
         'carousel' => $this->t('Swipe-through carousel (Previous and Next buttons, "1 of N")'),
       ],
       '#default_value' => $d['phone'],

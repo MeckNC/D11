@@ -4,6 +4,13 @@
 
 
 
+## 1.0.164 – Dec. 15, 2026
+
+- Department menu: pages on the third level and below show, indented under their parent link.
+  Before, the menu stopped at the second level, so those pages were missing.
+- Department menu: a link with pages under it opens a list, and its own page is now the first link
+  in that list. Before, that page could not be reached from the menu.
+
 ## 1.0.163 – Dec. 15, 2026
 
 - Mega menus (department menu and county mega panels, desktop): the second column stays closed

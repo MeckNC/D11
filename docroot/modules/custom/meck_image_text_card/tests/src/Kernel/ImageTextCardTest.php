@@ -66,6 +66,16 @@ final class ImageTextCardTest extends KernelTestBase {
   }
 
   /**
+   * Phones show one card per row, two, or the carousel.
+   */
+  public function testCardsPerRowOnPhones(): void {
+    $cards = [['title' => 'One'], ['title' => 'Two']];
+    $this->assertStringContainsString('mitc--phone-stack', $this->renderCards(['cards' => $cards]));
+    $this->assertStringContainsString('mitc--phone-two', $this->renderCards(['cards' => $cards, 'phone' => 'two']));
+    $this->assertStringContainsString('mitc--phone-stack', $this->renderCards(['cards' => $cards, 'phone' => 'nine']));
+  }
+
+  /**
    * A clickable card, a button card and a plain card.
    */
   public function testRendersCards(): void {

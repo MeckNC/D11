@@ -18,7 +18,7 @@
  *   button 1 Solid, button 2 White in the same tone). clickable: the card's
  *   one text link covers the whole card.
  * - more: the optional "See More" link (text, url, attributes, suffix).
- * - phone: 'stack' (one card per row) or 'carousel' (swipe-through on
+ * - phone: 'stack' (one card per row), 'two' (two cards per row) or 'carousel' (swipe-through on
  *   phones, with Previous, Next and "1 of N" added by carousel.js).
  * - list_id: the card list's unique id (the carousel buttons control it).
  */
@@ -43,7 +43,7 @@
           <p class="mitc__tag">{{ card.tag }}</p>
         {% endif %}
         {% if card.image %}
-          <img class="mitc__image" src="{{ card.image.src }}"{% if card.image.srcset %} srcset="{{ card.image.srcset }}" sizes="(min-width: 64em) 25vw, (min-width: 40em) 50vw, 100vw"{% endif %}{% if card.image.width %} width="{{ card.image.width }}" height="{{ card.image.height }}"{% endif %} alt="{{ card.image.alt }}" loading="lazy">
+          <img class="mitc__image" src="{{ card.image.src }}"{% if card.image.srcset %} srcset="{{ card.image.srcset }}" sizes="(min-width: 64em) 25vw, (min-width: 40em) 50vw, {{ phone|default('stack') == 'two' ? '50vw' : '100vw' }}"{% endif %}{% if card.image.width %} width="{{ card.image.width }}" height="{{ card.image.height }}"{% endif %} alt="{{ card.image.alt }}" loading="lazy">
         {% endif %}
         <div class="mitc__body">
           <{{ card_tag }} class="mitc__title{{ card_style }}">{{ card.title }}</{{ card_tag }}>

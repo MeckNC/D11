@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.0 – Dec. 15, 2026
+
+- Cards per row on phones: 1, 2 or the swipe-through carousel. Two per row uses smaller padding
+  and text; phones narrower than 336px still show one. Saved blocks do not change.
+
 ## 1.7.3 – Dec. 15, 2026
 
 - Cards per row is always the number chosen; leftover cards drop to a new, centered row (4 cards
