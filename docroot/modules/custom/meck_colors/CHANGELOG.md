@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.7 – Dec. 15, 2026
+
+- Fix: with the page pinch-zoomed on a computer, the color and icon picker
+  dialog opened too low and Save and Cancel were off the screen. The dialog
+  is now centered in the visible area, not the whole window.
+
 ## 1.1.6 – Dec. 2, 2026
 
 - The color picker can offer gradients: an `#extra` choice may have a
