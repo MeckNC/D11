@@ -52,6 +52,7 @@
   align-items: center;
   justify-content: center;
   gap: 1rem;
+  min-width: 0;
   max-width: min(100%, var(--mict-max));
   margin: 0;
   padding: 1.25rem;
@@ -64,7 +65,7 @@
 /* A square that grows when the text needs more room. */
 .mict--square .mict__card {
   aspect-ratio: 1;
-  min-height: min-content;
+  min-height: auto;
 }
 .mict--large .mict__card {
   justify-content: flex-start;
@@ -170,6 +171,18 @@
     min-width: 0;
     padding-inline: 0.5rem;
     font-size: 1.125rem;
+  }
+}
+/* Small phones: more room for the words. */
+@container (width < 20rem) {
+  .mict--phone-2.mict--square .mict__card {
+    padding: 0.625rem 0.375rem;
+  }
+  .mict--phone-2.mict--square .mict__icon {
+    --mict-icon: 2.75rem;
+  }
+  .mict--phone-2.mict--large .mict__card {
+    padding-inline: 0.5rem;
   }
 }
 /* The smallest phones and 200% zoom: one per row, so words are not cut. */
