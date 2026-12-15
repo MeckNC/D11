@@ -1,0 +1,11 @@
+name: Cache Control Override
+type: module
+description: Override page Cache-Control header based on bubbled cacheability metadata.
+core_version_requirement: '^10.5 || ^11.3'
+php: '8.2'
+package: Performance and scalability
+
+# Information added by Drupal.org packaging script on 2026-11-03
+version: '2.1.0'
+project: 'cache_control_override'
+datestamp: 1793688432

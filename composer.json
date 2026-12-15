@@ -29,6 +29,7 @@
         "drupal/asset_injector": "^2.21",
         "drupal/autologout": "^1.8",
         "drupal/better_exposed_filters": "^8.0",
+        "drupal/cache_control_override": "^2.1",
         "drupal/checklistapi": "^2.0",
         "drupal/classy": "^2",
         "drupal/clientside_validation": "^4.0",
