@@ -3,7 +3,7 @@ type: module
 description: 'Page lifetimes (15 minutes on the homepage and on pages with Meck News or Meck Events listings), cross-site refresh when news or events change, Cloudflare clearing, and a "Refresh this page" tab for editors.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.1.0'
+version: '1.1.1'
 dependencies:
   - drupal:system
   - drupal:node
