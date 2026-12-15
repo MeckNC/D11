@@ -1,0 +1,60 @@
+block.settings.meck_icon_cta_card:
+  type: block_settings
+  label: 'Icon CTA'
+  mapping:
+    data:
+      type: mapping
+      label: 'Icon CTA data'
+      mapping:
+        heading:
+          type: label
+          label: 'Heading'
+        heading_level:
+          type: string
+          label: 'Heading level (1-6)'
+        heading_display:
+          type: string
+          label: 'Heading style: empty (same as the level), 1 to 6, or hidden'
+        style:
+          type: string
+          label: 'Card style (square or large)'
+        icon_size:
+          type: string
+          label: 'Icon size of large cards (l, xl or xxl)'
+        columns:
+          type: string
+          label: 'Cards per row'
+        phone_columns:
+          type: string
+          label: 'Cards per row on phones'
+        color:
+          type: string
+          label: 'Icon color (palette ref)'
+        tone:
+          type: string
+          label: 'Meck Button color'
+        cards:
+          type: sequence
+          label: 'Cards'
+          sequence:
+            type: mapping
+            label: 'Card'
+            mapping:
+              icon:
+                type: string
+                label: 'Icon name'
+              icon_style:
+                type: string
+                label: 'Icon style'
+              text:
+                type: label
+                label: 'Text'
+              body:
+                type: text
+                label: 'Additional text (large cards)'
+              link:
+                type: string
+                label: 'Link'
+              button:
+                type: label
+                label: 'Button text'

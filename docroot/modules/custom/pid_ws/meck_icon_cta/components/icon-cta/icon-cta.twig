@@ -1,0 +1,35 @@
+{#
+/**
+ * @file
+ * Icon CTA cards.
+ *
+ * Each card: icon (markup), text, then link (href, attributes, suffix) on a
+ * square card, or body (paragraphs) and button (a meck_button render array)
+ * on a large card.
+ */
+#}
+<div class="mict mict--{{ card_style }} mict--icon-{{ icon_size }} mict--cols-{{ columns }} mict--phone-{{ phone_columns }}"{% if color %} style="--mict-color: {{ color }}"{% endif %}>
+  {% if heading %}
+    <{{ heading_tag }} class="mict__heading{{ heading_class ? ' ' ~ heading_class }}">{{ heading }}</{{ heading_tag }}>
+  {% endif %}
+  <ul class="mict__grid" role="list">
+    {% for card in cards %}
+      <li class="mict__card">
+        <span class="mict__icon">{{ card.icon }}</span>
+        {% if card.link %}
+          <a class="mict__text mict__link" href="{{ card.link.href }}"{% for name, value in card.link.attributes %} {{ name }}="{{ value }}"{% endfor %}>{{ card.text }}{% if card.link.suffix %}<span class="visually-hidden"> {{ card.link.suffix }}</span>{% endif %}</a>
+        {% else %}
+          <p class="mict__text">{{ card.text }}</p>
+          {% if card.body %}
+            <div class="mict__body">
+              {% for paragraph in card.body %}
+                <p>{{ paragraph|nl2br }}</p>
+              {% endfor %}
+            </div>
+          {% endif %}
+          {{ card.button }}
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</div>

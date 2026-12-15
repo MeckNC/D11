@@ -1,0 +1,190 @@
+/**
+ * Icon CTA: the live site's icon card (card-icon-cta) as square or large
+ * cards. --mict-color is the icon color, a MeckNC Colors token.
+ *
+ * Widths follow the section the block is in (container queries), so a
+ * narrow column gets fewer cards per row.
+ */
+.mict {
+  --mict-gap: 1.5rem;
+  --mict-cols: 4;
+  --mict-min: 11rem;
+  --mict-max: 20rem;
+  --mict-icon: 3.5rem;
+  margin-block: 1rem;
+  container-type: inline-size;
+}
+.mict *,
+.mict *::before,
+.mict *::after {
+  box-sizing: border-box;
+}
+.mict--cols-1 { --mict-cols: 1; }
+.mict--cols-2 { --mict-cols: 2; }
+.mict--cols-3 { --mict-cols: 3; }
+.mict--cols-5 { --mict-cols: 5; --mict-min: 10rem; }
+.mict--cols-6 { --mict-cols: 6; --mict-min: 9rem; --mict-gap: 1.25rem; }
+.mict--large {
+  --mict-min: 15rem;
+  --mict-max: 36rem;
+  --mict-icon: 4.75rem;
+}
+.mict--large.mict--icon-xl { --mict-icon: 6.5rem; }
+.mict--large.mict--icon-xxl { --mict-icon: 9rem; }
+
+.mict__heading {
+  margin: 0 0 1.5rem;
+}
+.mict .mict__grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--mict-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mict .mict__card {
+  position: relative;
+  display: flex;
+  flex: 0 1 max(var(--mict-min), calc((100% - (var(--mict-cols) - 1) * var(--mict-gap)) / var(--mict-cols) - 0.01px));
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  max-width: min(100%, var(--mict-max));
+  margin: 0;
+  padding: 1.25rem;
+  border: 2px solid #d2d2d6;
+  border-radius: 8px;
+  background: var(--meck-county-2020-white, #fff);
+  box-shadow: 0 3px 6px rgb(0 0 0 / 8%);
+  text-align: center;
+}
+/* A square that grows when the text needs more room. */
+.mict--square .mict__card {
+  aspect-ratio: 1;
+  min-height: min-content;
+}
+.mict--large .mict__card {
+  justify-content: flex-start;
+  gap: 1.5rem;
+  padding: 3rem 1.5rem;
+}
+.mict__icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--mict-icon);
+  color: var(--mict-color, #211746);
+  font-size: var(--mict-icon);
+  line-height: 1;
+}
+.mict .mict__text {
+  max-width: 100%;
+  margin: 0;
+  color: var(--meck-county-2020-black, #333);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+/* The additional text is body text: left aligned, the card's full width. */
+.mict .mict__body {
+  align-self: stretch;
+  color: var(--meck-county-2020-black, #333);
+  font-size: 1.125rem;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  text-align: left;
+}
+.mict .mict__body p {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+.mict .mict__body p + p {
+  margin-top: 0.75rem;
+}
+
+/* One link per card; its click area is the whole card. */
+.mict .mict__link {
+  text-decoration: none;
+}
+.mict .mict__button {
+  position: static;
+  /* Buttons in a row line up at the bottom. */
+  margin-top: auto;
+}
+.mict__link::after,
+.mict .mict__button::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  content: "";
+}
+.mict__card:hover,
+.mict__card:focus-within {
+  border-color: var(--mict-color, #211746);
+}
+.mict__card:hover .mict__link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.mict .mict__link:focus,
+.mict .mict__link:focus-visible {
+  outline: none;
+}
+.mict__card:has(.mict__link:focus-visible) {
+  outline: 3px solid var(--meck-county-2027-county-dark-blue, #213f7d);
+  outline-offset: 3px;
+}
+
+/* Phones and narrow columns. */
+@container (width < 40rem) {
+  .mict__grid {
+    --mict-gap: 0.75rem;
+    --mict-min: 0rem;
+    --mict-cols: 1;
+  }
+  .mict--phone-2 .mict__grid {
+    --mict-cols: 2;
+  }
+  .mict--phone-2 .mict__card {
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+  .mict--phone-2 .mict__text {
+    font-size: 1.125rem;
+    hyphens: auto;
+  }
+  .mict--phone-2.mict--large .mict__card {
+    padding: 1.5rem 0.75rem;
+  }
+  .mict--phone-2.mict--large .mict__icon {
+    --mict-icon: 4rem;
+  }
+  .mict--phone-2 .mict__button {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 0.5rem;
+    font-size: 1.125rem;
+  }
+}
+/* The smallest phones and 200% zoom: one per row, so words are not cut. */
+@container (width < 18rem) {
+  .mict--phone-2 .mict__grid {
+    --mict-cols: 1;
+  }
+}
+@media (forced-colors: active) {
+  .mict__card:has(.mict__link:focus-visible) {
+    outline-color: Highlight;
+  }
+}
+@media print {
+  .mict__card {
+    break-inside: avoid;
+  }
+}

@@ -1,0 +1,13 @@
+name: 'Icon CTA'
+type: module
+description: 'Icon call-to-action cards for Layout Builder, as on the live site: square cards (an icon with text below, the whole card is the link) or large cards (a larger icon, text, optional additional text and a Meck Button).'
+package: 'Mecklenburg Components'
+core_version_requirement: ^10.3 || ^11
+version: '1.0.0'
+dependencies:
+  - drupal:block
+  - meck_component_base:meck_component_base (>=1.6.4)
+  - meck_colors:meck_colors (>=1.1.4)
+  - meck_fontawesome:meck_fontawesome (>=1.0.2)
+  - meck_buttons:meck_buttons (>=1.2.0)
+  - meck_icon_card:meck_icon_card (>=1.4.0)
