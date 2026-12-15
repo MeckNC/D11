@@ -15,9 +15,9 @@ props:
       type: string
       title: Outer spacing
       enum: [remove, xs, sm, md, lg, xl]
-      default: sm
+      default: md
       examples:
-        - sm
+        - md
     spacing_inner:
       type: string
       title: Inner spacing
