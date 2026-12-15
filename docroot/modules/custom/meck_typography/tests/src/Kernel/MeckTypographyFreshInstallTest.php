@@ -72,7 +72,7 @@ class MeckTypographyFreshInstallTest extends KernelTestBase {
     $this->assertSame('1.208', $h1->getLineHeightDesktop());
     // 1.1.5: H6 is 1rem in the one heading scale.
     $this->assertSame('1rem', MeckTypeStyle::load('h6')->getSizeDesktop());
-    $this->assertSame('1rem', MeckTypeStyle::load('paragraph')->getSizeDesktop());
+    $this->assertSame('1.125rem', MeckTypeStyle::load('paragraph')->getSizeDesktop());
     $this->assertSame(600, MeckTypeStyle::load('paragraph_semibold')->getFontWeight());
 
     // hook_install() wrote the tokens stylesheet.

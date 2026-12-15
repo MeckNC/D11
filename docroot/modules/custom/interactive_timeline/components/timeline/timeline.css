@@ -537,7 +537,7 @@
   transition: transform 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
 }
 .itl-h__yr-label {
-  font-size: 1.05rem;
+  font-size: 1.125rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -632,7 +632,7 @@
   font-size: 1.5rem;
 }
 .itl.is-enhanced .itl-h__text :is(p, li) {
-  font-size: 1.08rem;
+  font-size: 1.125rem;
 }
 .itl--motion .itl-h__slide.is-active .itl-h__text,
 .itl--motion .itl-h__slide.is-active .itl__figure,

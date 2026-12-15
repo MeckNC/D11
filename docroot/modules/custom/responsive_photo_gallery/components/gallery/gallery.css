@@ -145,7 +145,7 @@
   background: var(--rpg-accent);
   color: var(--rpg-on-accent);
   font: inherit;
-  font-size: 1rem;
+  font-size: 1.125rem;
   font-weight: 700;
   line-height: 1.2;
   cursor: pointer;
@@ -185,7 +185,7 @@
   .rpg--featured .rpg__item--featured .rpg__media { position: relative; flex: 1 1 auto; min-height: 12rem; }
   .rpg--featured .rpg__item--featured .rpg__img { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; object-fit: cover; }
 }
-.rpg--featured .rpg__item--featured .rpg__caption { font-size: 1rem; }
+.rpg--featured .rpg__item--featured .rpg__caption { font-size: 1.125rem; }
 @container rpg (max-width: 29.99rem) {
   .rpg--featured .rpg__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rpg--featured .rpg__item--featured { grid-column: 1 / -1; }
@@ -303,7 +303,7 @@ html.rpg-scroll-lock { overflow: hidden; }
   padding: 0;
   background: transparent;
   color: #fff;
-  font-size: 1rem;
+  font-size: 1.125rem;
   font-style: normal;
   line-height: 1.5;
   text-align: start;
@@ -378,7 +378,7 @@ html.rpg-scroll-lock { overflow: hidden; }
   gap: 0.375rem;
   margin: 0 0 1rem;
   color: var(--meck-block-muted, #5d594d);
-  font-size: 1rem;
+  font-size: 1.125rem;
   font-weight: 700;
   line-height: 1.4;
 }
@@ -387,7 +387,7 @@ html.rpg-scroll-lock { overflow: hidden; }
 /* 1.3.0: Featured (large photo with thumbnails). */
 .rpg-feat__stage .rpg__figure { margin: 0; }
 .rpg-feat__stage .rpg__img { aspect-ratio: 16 / 9; object-fit: cover; }
-.rpg-feat__stage .rpg__caption { font-size: 1rem; }
+.rpg-feat__stage .rpg__caption { font-size: 1.125rem; }
 .rpg-feat__group[hidden], .js .rpg-feat__nojs { display: none; }
 .rpg-feat__nojs { margin-top: 1rem; }
 .rpg .rpg-feat__thumbs {
@@ -574,7 +574,7 @@ html.rpg-scroll-lock { overflow: hidden; }
   padding: 0.5rem 0.875rem;
   border: 0;
   border-radius: var(--rpg-btn-radius);
-  font-size: 1rem;
+  font-size: 1.125rem;
   line-height: 1.2;
   text-decoration: none;
 }
@@ -686,7 +686,7 @@ html.rpg-scroll-lock { overflow: hidden; }
   gap: 0.75rem;
   background: rgb(27 27 27 / 0.72);
   color: #fff;
-  font-size: 1rem;
+  font-size: 1.125rem;
   border-radius: var(--rpg-radius, 12px);
 }
 .rpg-lightbox .rpg-lightbox__loading[hidden] { display: none; }

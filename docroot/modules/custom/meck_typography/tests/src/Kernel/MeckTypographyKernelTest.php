@@ -62,7 +62,7 @@ class MeckTypographyKernelTest extends KernelTestBase {
 
     $p = MeckTypeStyle::load('paragraph');
     // 1.0.11 Round 1: paragraph 16px / 24px.
-    $this->assertSame('1rem', $p->getSizeDesktop());
+    $this->assertSame('1.125rem', $p->getSizeDesktop());
     $this->assertSame(400, $p->getFontWeight());
     $this->assertSame(600, MeckTypeStyle::load('paragraph_semibold')->getFontWeight());
 

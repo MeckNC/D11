@@ -101,7 +101,7 @@
   margin: 0;
   padding: .5rem .75rem;
   font-family: inherit;
-  font-size: max(1rem, 16px); /* 16px+ stops iOS Safari zooming on focus. */
+  font-size: max(1.125rem, 16px); /* 16px+ stops iOS Safari zooming on focus. */
   line-height: 1.4;
   color: #1b1b1b;
   background: #fff;

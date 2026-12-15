@@ -157,7 +157,7 @@
 .msc-card__summary {
   margin: 0;
   color: var(--msc-text);
-  font-size: 1rem;
+  font-size: 1.125rem;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -233,7 +233,7 @@
 
 .meck-services-cards__group-description {
   color: var(--msc-text);
-  font-size: 1rem;
+  font-size: 1.125rem;
   line-height: 1.5;
 }
 
@@ -280,7 +280,7 @@
 .msc-card__facilities {
   margin-top: auto;
   padding-top: 0.5rem;
-  font-size: 1rem;
+  font-size: 1.125rem;
   line-height: 1.4;
 }
 
@@ -335,7 +335,7 @@
   margin: 0;
   padding: 0;
   color: var(--msc-text);
-  font-size: 1rem;
+  font-size: 1.125rem;
   line-height: 1.4;
   list-style: none;
 }

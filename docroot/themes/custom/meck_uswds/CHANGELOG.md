@@ -4,6 +4,12 @@
 
 
 
+## 1.0.162 – Dec. 15, 2026
+
+- Text that is not a heading is 18px (it was about 16px): page text, tables, forms, buttons, menus,
+  the footer and component text. Headings and deliberately smaller text (dates, captions, notes)
+  keep their size. The component modules' own 16px text moved with it.
+
 ## 1.0.161 – Dec. 15, 2026
 
 - Department mega menu: a submenu with up to 4 links keeps them together in one column (Current

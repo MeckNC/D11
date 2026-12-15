@@ -141,7 +141,7 @@
   border-radius: 0.5rem;
   background-color: var(--ryg-play-bg, #d93838);
   color: var(--ryg-play-fg, #fff);
-  font-size: 1rem;
+  font-size: 1.125rem;
   line-height: 1.2;
   text-decoration: none;
   box-shadow: inset 0 0 0 2px var(--ryg-play-border, #d93838), 0 0 0 2px #fff, 0 0 0 4px rgb(0 0 0 / 0.6);
@@ -617,7 +617,7 @@ html.ryg-scroll-lock { overflow: hidden; }
   border: 2px solid var(--_meck-button-bg);
   background-color: var(--_meck-button-bg);
   color: var(--meck-county-2027-white, #fff);
-  font-size: 1rem;
+  font-size: 1.125rem;
   box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgb(0 0 0 / 0.6);
 }
 .ryg .ryg__cover:hover .ryg__pill.meck-button,

@@ -779,3 +779,38 @@ function meck_typography_update_10014(): string {
   \Drupal::service('meck_typography.typography')->invalidate();
   return $done ? 'Heading scale set for ' . implode(', ', $done) . '.' : 'Heading scale already set.';
 }
+
+/**
+ * Body text is 18px: 1.125rem on desktop and phones (1.1.6).
+ *
+ * Raises the styles of text that is not a heading when they are smaller; a
+ * larger size is kept. Small, Citation, Figcaption and Preformatted stay
+ * small on purpose.
+ */
+function meck_typography_update_10015(): string {
+  $ids = [
+    'paragraph', 'paragraph_semibold', 'bold', 'italic', 'underline', 'code',
+    'table_cell', 'table_header', 'caption',
+    'form_label', 'form_input', 'form_help',
+  ];
+  $done = [];
+  foreach ($ids as $id) {
+    $config = \Drupal::configFactory()->getEditable("meck_typography.style.$id");
+    if ($config->isNew()) {
+      continue;
+    }
+    $changed = FALSE;
+    foreach (['size_desktop', 'size_mobile'] as $key) {
+      if ((float) $config->get($key) < 1.125) {
+        $config->set($key, '1.125rem');
+        $changed = TRUE;
+      }
+    }
+    if ($changed) {
+      $config->save();
+      $done[] = $id;
+    }
+  }
+  \Drupal::service('meck_typography.typography')->invalidate();
+  return $done ? 'Body text set to 1.125rem for ' . implode(', ', $done) . '.' : 'Body text is already 1.125rem.';
+}
