@@ -188,6 +188,28 @@
     }
   }
 
+  // 1.0.161: a short department branch (up to 4 links) stays together in
+  // column 2 instead of being balanced across columns 2 and 3.
+  .meck-dept-mega__parent + .meck-dept-mega__sub:not(:has(> li:nth-child(5))) {
+    column-fill: auto;
+  }
+
+  // 1.0.161: the lines right of column 1 and of the open branch are both as
+  // tall as the panel.
+  .meck-dept-mega__parent + .meck-dept-mega__sub {
+    box-sizing: border-box;
+    min-height: 100%;
+  }
+
+  .meck-dept-mega__grid > .meck-dept-mega__nav {
+    align-self: stretch;
+  }
+
+  .meck-dept-mega__nav > .meck-dept-mega__col {
+    box-sizing: border-box;
+    min-height: 100%;
+  }
+
   .meck-dept-mega__col a,
   .meck-dept-mega__parent {
     @include reset-button;

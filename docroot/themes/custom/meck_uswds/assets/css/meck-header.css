@@ -1198,6 +1198,20 @@ div.reciteme-button:not([data-meck-recite]) {
   .meck-dept-mega__sub > li {
     break-inside: avoid;
   }
+  .meck-dept-mega__parent + .meck-dept-mega__sub:not(:has(> li:nth-child(5))) {
+    column-fill: auto;
+  }
+  .meck-dept-mega__parent + .meck-dept-mega__sub {
+    box-sizing: border-box;
+    min-height: 100%;
+  }
+  .meck-dept-mega__grid > .meck-dept-mega__nav {
+    align-self: stretch;
+  }
+  .meck-dept-mega__nav > .meck-dept-mega__col {
+    box-sizing: border-box;
+    min-height: 100%;
+  }
   .meck-dept-mega__col a,
   .meck-dept-mega__parent {
     margin: 0;

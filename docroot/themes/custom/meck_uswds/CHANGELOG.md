@@ -4,6 +4,14 @@
 
 
 
+## 1.0.161 – Dec. 15, 2026
+
+- Department mega menu: a submenu with up to 4 links keeps them together in one column (Current
+  Projects and Park and Recreation Commission were split across two). Longer submenus still use
+  two columns, and the Resident, Businesses and Government menus are unchanged.
+- Department mega menu: the line to the right of an open submenu is as tall as the line beside
+  the first column.
+
 ## 1.0.160 – Dec. 13, 2026
 
 - Breadcrumb links on phones: the bigger click area from 1.0.159 was cut off by the list
