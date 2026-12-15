@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4fe92fa116ec0bbfd3de287b04444250",
+    "content-hash": "96492f59fe9aad549e713e34155bb283",
     "packages": [
         {
             "name": "accessible360/accessible-slick",
@@ -16423,6 +16423,15 @@
             "dist": {
                 "type": "tar",
                 "url": "https://registry.npmjs.org/chart.js/-/chart.js-4.4.9.tgz"
+            },
+            "type": "drupal-library"
+        },
+        {
+            "name": "npm-jquery/jquery-validation",
+            "version": "1.21.0",
+            "dist": {
+                "type": "tar",
+                "url": "https://registry.npmjs.org/jquery-validation/-/jquery-validation-1.21.0.tgz"
             },
             "type": "drupal-library"
         },

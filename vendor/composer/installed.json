@@ -18736,6 +18736,18 @@
             "install-path": "../../docroot/libraries/chart.js"
         },
         {
+            "name": "npm-jquery/jquery-validation",
+            "version": "1.21.0",
+            "version_normalized": "1.21.0.0",
+            "dist": {
+                "type": "tar",
+                "url": "https://registry.npmjs.org/jquery-validation/-/jquery-validation-1.21.0.tgz"
+            },
+            "type": "drupal-library",
+            "installation-source": "dist",
+            "install-path": "../../docroot/libraries/jquery-validation"
+        },
+        {
             "name": "nyholm/psr7",
             "version": "1.8.2",
             "version_normalized": "1.8.2.0",
