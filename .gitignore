@@ -270,3 +270,15 @@ docroot/themes/custom/meck/node_modules/
 
 # IDE backup folders
 .*backup*/
+
+# Leftovers from Cloud IDE sessions (removed Dec. 15, 2026): keep them out
+/.theia/
+/.round*-*/
+/accpick-backup.*/
+/*-install.lock
+/*.lock.pre-*
+/*.json.pre-*
+/*.log
+/nohup.out
+/*.zip
+/*.tgz
