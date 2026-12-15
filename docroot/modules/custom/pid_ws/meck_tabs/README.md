@@ -64,6 +64,12 @@ Administrator role has it unless someone grants it).
 - Admin theme form parts only: no CSS from meck_tabs for this page or the note.
 
 ## Editor fields
+- **What should tab N show?** (1.7.0): **News** or **Events** (the tab's own listing, saved with
+  the tab) or **Other content** (existing components). News and Events open their filters:
+  categories and departments add up (any ticked category or any ticked department; with no
+  department ticked, a department site's own department), while facilities and, for Events, age
+  groups and program types narrow the list. A sentence above the filters says what will show.
+  Components can also be picked below a listing; the filters do not change them.
 - **Section heading and intro**: heading (required; it also names the tab list for screen
   readers), level H1-H6 (default H2), intro (optional).
 - **Tabs** (6 slots, a tab is used when it has a label): label, link name (for `?tab=`; empty =

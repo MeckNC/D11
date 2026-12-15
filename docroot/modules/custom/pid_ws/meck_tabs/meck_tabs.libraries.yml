@@ -14,12 +14,14 @@ tabs:
 builder:
   # Editor form only. 1.2.0: content row controls (Edit dialog, Up, Down,
   # Remove, Undo) and focus return after the edit dialog closes.
-  version: 1.5.0
+  # 1.7.0: filters (find, ticked list, summary), one free content row.
+  version: 1.7.0
   css:
     component:
       css/builder.css: {}
   js:
     js/meck-tabs-builder.js: {}
+    js/meck-tabs-filters.js: {}
   dependencies:
     - core/drupal
     - core/once

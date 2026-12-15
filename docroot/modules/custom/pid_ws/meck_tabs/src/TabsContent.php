@@ -483,6 +483,41 @@ class TabsContent {
   }
 
   /**
+   * The department a listing uses when none is ticked (1.7.0), or ''.
+   *
+   * On a department site an empty Departments filter means the site's own
+   * department (SiteScope::departmentsFor()), also when categories are
+   * ticked, so the form can say what will really be listed.
+   */
+  public function listingSiteDepartment(): string {
+    if (!class_exists('\Drupal\meck_search\SiteScope')) {
+      return '';
+    }
+    try {
+      $view = new class() {
+
+        /**
+         * The view id the department rule looks at.
+         */
+        public function id(): string {
+          return 'news_listing';
+        }
+
+      };
+      $uuids = \Drupal\meck_search\SiteScope::departmentsFor($view);
+      if (!$uuids) {
+        return '';
+      }
+      $names = \Drupal\meck_search\SiteScope::departmentNames($uuids);
+      return $names ? implode(', ', $names) : (string) new TranslatableMarkup("this site's department");
+    }
+    catch (\Throwable $e) {
+      $this->logger->warning('Meck Tabbed: the site department could not be read: @m', ['@m' => $e->getMessage()]);
+      return '';
+    }
+  }
+
+  /**
    * Renders a block plugin into a tab (access, contexts, cache).
    */
   protected function render(BlockPluginInterface $plugin, string $ref, CacheableMetadata $cache, int $heading_base): array {

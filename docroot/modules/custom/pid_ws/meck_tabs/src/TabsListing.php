@@ -190,6 +190,20 @@ final class TabsListing {
   }
 
   /**
+   * The listing type a shared Views listing shows, or '' (1.7.0).
+   *
+   * Shared listings look the same everywhere and ignore a tab's filters; the
+   * form offers the tab's own listing instead.
+   */
+  public static function sharedType(string $ref): string {
+    return match (TRUE) {
+      str_starts_with($ref, 'views:news_listing:') => 'news',
+      str_starts_with($ref, 'views:event_listing:') => 'events',
+      default => '',
+    };
+  }
+
+  /**
    * Short text for the form ("News: 2 categories, 1 department").
    */
   public static function summary(array $listing): string {

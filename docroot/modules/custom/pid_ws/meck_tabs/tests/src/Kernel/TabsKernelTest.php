@@ -646,6 +646,40 @@ class TabsKernelTest extends KernelTestBase {
   }
 
   /**
+   * Link name, icon, color and intro save from the "more" section (1.7.0).
+   */
+  public function testMoreSection(): void {
+    $block = \Drupal::service('plugin.manager.block')->createInstance('meck_tabs', ['data' => $this->data()]);
+    $form = $block->blockForm([], new FormState());
+    $this->assertSame(['slug', 'icon', 'icon_legacy', 'color', 'intro'], array_values(array_filter(array_keys($form['tabs'][0]['more']), static fn($k) => !str_starts_with((string) $k, '#'))));
+    $tabs = [];
+    foreach ($this->data()['tabs'] as $i => $t) {
+      $tabs[$i] = [
+        'label' => $t['label'],
+        'items' => [['ref' => 'block:tabs_powered']],
+        'view_all_text' => '',
+        'view_all_link' => '',
+        'more' => ['slug' => 'link-' . $i, 'icon' => '', 'color' => '', 'intro' => 'Intro ' . $i],
+      ];
+    }
+    $state = (new FormState())->setValues([
+      'text' => ['heading' => 'H', 'heading_level' => '2', 'intro' => ''],
+      'tabs' => $tabs,
+      'display' => ['default_tab' => 0, 'phone_mode' => 'swipe'],
+      'colors' => ['accent_color' => 'county_2020/teal', 'selected_color' => 'county_2020/black', 'underline_color' => ''],
+    ]);
+    $block->blockSubmit($form, $state);
+    $saved = $block->getConfiguration()['data']['tabs'];
+    $this->assertSame(['link-0', 'Intro 0'], [$saved[0]['slug'], $saved[0]['intro']]);
+    // A bad link name is flagged on its field, not lost.
+    $tabs[0]['more']['slug'] = 'Not OK';
+    $state = (new FormState())->setValues(['tabs' => $tabs] + $state->getValues());
+    $form['tabs'][0]['more']['slug']['#parents'] = ['tabs', 0, 'more', 'slug'];
+    $block->blockValidate($form, $state);
+    $this->assertArrayHasKey('tabs][0][more][slug', $state->getErrors());
+  }
+
+  /**
    * Runs blockValidate with the given items per tab; returns the errors.
    */
   protected function validateTabs($block, array $form, array $items): array {
