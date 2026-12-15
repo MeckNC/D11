@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.47 – Dec. 15, 2026
+
+- New sections start with Medium space above and below (outer) instead of Small (2.0.46).
+
 ## 2.0.46 – Dec. 15, 2026
 
 - New sections start with Small space above and below (outer) instead of None, in Layout Builder

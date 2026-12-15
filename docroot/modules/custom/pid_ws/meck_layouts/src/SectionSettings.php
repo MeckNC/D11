@@ -145,12 +145,12 @@ final class SectionSettings {
   /**
    * The defaults of a kind.
    *
-   * A new section starts with Small outer space (2.0.46). Inner stays None:
+   * A new section starts with Medium outer space (2.0.47). Inner stays None:
    * outer space already pads a colored section inside its color, and any
    * inner size would inset a full-width section's content.
    */
   public static function defaults(string $kind): array {
-    $d = ['bg_color' => '', 'spacing_outer' => 'sm', 'spacing_inner' => 'remove'];
+    $d = ['bg_color' => '', 'spacing_outer' => 'md', 'spacing_inner' => 'remove'];
     if (isset(self::COLUMNS[$kind])) {
       $d['columns'] = self::COLUMNS[$kind][0];
       $d['gap'] = 'md';
