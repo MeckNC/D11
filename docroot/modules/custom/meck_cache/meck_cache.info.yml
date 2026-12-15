@@ -1,8 +1,9 @@
 name: 'Meck Cache Policy'
 type: module
-description: 'Shorter page lifetimes where content comes from other sites: 15 minutes on the homepage, and on any page whose components ask for less (Meck News and Meck Events listings). Sets Cache-Control and Expires, so Varnish and the internal page cache both refresh.'
+description: 'Page lifetimes (15 minutes on the homepage and on pages with Meck News or Meck Events listings), cross-site refresh when news or events change, Cloudflare clearing, and a "Refresh this page" tab for editors.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.0.0'
+version: '1.1.0'
 dependencies:
   - drupal:system
+  - drupal:node

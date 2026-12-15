@@ -16,3 +16,29 @@ It lowers `Cache-Control: max-age` and sets `Expires`. The internal page cache
 
 A component can ask for its own lifetime with `'#cache' => ['max-age' => N]`; with
 Cache Control Override installed, the page follows the shortest.
+
+## Cross-site refresh (1.1.0)
+
+Publishing, changing or unpublishing a news story or event on any site sends a signed notice
+(`POST /meck-cache/notify`, HMAC with the shared hash salt, valid 5 minutes) to every site in
+the Acquia environment, after Search API has indexed the change. Each site invalidates
+`meck_remote_news` or `meck_remote_events` (carried by the Meck News and Meck Events listings),
+which clears Drupal's caches and Varnish (Acquia Purge), and clears its homepage and listing
+pages from Cloudflare.
+
+## Refresh page
+
+Node pages have a **Refresh page** tab for anyone who may edit the page. It clears the page and
+this site's listings from every cache, including Cloudflare.
+
+## Cloudflare
+
+Cleared by address (works on every Cloudflare plan), on Prod only unless
+`$settings['meck_cache_cloudflare_any_env'] = TRUE`.
+
+| Value | Where |
+|---|---|
+| Token (Zone › Cache Purge › Purge, mecknc.gov only) | Acquia environment variable `MECK_CLOUDFLARE_TOKEN`, or Meck keys › Cloudflare API token |
+| Zone ID | `MECK_CLOUDFLARE_ZONE`, Meck keys, or the built-in mecknc.gov zone |
+
+The token is never logged or shown.

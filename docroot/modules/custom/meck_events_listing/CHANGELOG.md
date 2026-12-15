@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.1 – Dec. 14, 2026
+
+- The listing carries the `meck_remote_events` cache tag, so a change to an event on any site
+  refreshes it right away (Meck Cache Policy 1.1.0).
+
 ## 1.7.0 – Dec. 14, 2026
 
 - "Show the number of events" ("Displaying 1 - 6 of 54") above the List view, for listings without
