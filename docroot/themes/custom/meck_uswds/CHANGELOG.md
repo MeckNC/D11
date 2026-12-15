@@ -4,6 +4,14 @@
 
 
 
+## 1.0.163 – Dec. 15, 2026
+
+- Mega menus (department menu and county mega panels, desktop): the second column stays closed
+  until a first-column item is clicked (or Enter/Space). No branch opens on its own when the menu
+  opens, hovering no longer opens or swaps branches, and clicking the open item again closes it.
+  Matches the main menu and USWDS, and keeps each button's `aria-expanded` true only when the
+  visitor opened it. Phones are unchanged (tap, one section at a time).
+
 ## 1.0.162 – Dec. 15, 2026
 
 - Text that is not a heading is 18px (it was about 16px): page text, tables, forms, buttons, menus,

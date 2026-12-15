@@ -72,7 +72,9 @@
       ? Array.from(deptMega.querySelectorAll('[data-meck-dept-parent]'))
       : [];
 
-    let desktopParent = deptParents.find(isOpen) || deptParents[0];
+    // 1.0.163 (Mike, Dec. 15, 2026): on desktop no branch is open until the
+    // visitor clicks one, like the main menu.
+    let desktopParent = null;
     const phoneParents = new Set(deptParents.filter(isOpen));
 
     // Remote menus can arrive with the base theme's accordion markup.
@@ -279,11 +281,26 @@
 
     function activateParent(parent, parents, panel) {
       if (desktop() && !panel.hidden) {
-        parents.forEach((other) => setParent(other, other === parent));
+        // A second click on the open branch closes it.
+        const open = !isOpen(parent);
+        parents.forEach((other) => setParent(other, open && other === parent));
         if (panel === deptMega) {
-          desktopParent = parent;
+          desktopParent = open ? parent : null;
         }
         fitMegaGrid(panel);
+      }
+    }
+
+    /**
+     * Closes every branch of a mega panel (desktop), so it opens collapsed.
+     */
+    function collapseBranches(panel) {
+      if (!panel) {
+        return;
+      }
+      panel.querySelectorAll('[data-meck-dept-parent]').forEach((parent) => setParent(parent, false));
+      if (panel === deptMega) {
+        desktopParent = null;
       }
     }
 
@@ -299,6 +316,7 @@
       closeSearch();
       closeMenu();
       closeNav();
+      collapseBranches(deptMega);
       setOpen(deptToggle, true);
       body.classList.add('meck-mega-open');
       fitMegaGrid(deptMega);
@@ -339,11 +357,7 @@
         setOpen(deptBar, true);
       }
       deptParents.forEach((parent) => setParent(parent, parent === desktopParent));
-      countyMegas.forEach((panel) => {
-        const parents = Array.from(panel.querySelectorAll('[data-meck-dept-parent]'));
-        const initial = parents.find(isOpen) || parents[0];
-        parents.forEach((parent) => setParent(parent, parent === initial));
-      });
+      countyMegas.forEach(collapseBranches);
       fitMegaGrid(deptMega);
     }
 
@@ -430,7 +444,6 @@
 
     function wireBranches(panel, parents) {
       parents.forEach((parent) => {
-        let hoverTimer = 0;
         parent.addEventListener('click', () => {
           if (desktop()) {
             activateParent(parent, parents, panel);
@@ -462,14 +475,8 @@
             }
           }
         });
-        // Leave time for a diagonal move toward the open branch.
-        parent.addEventListener('mouseenter', () => {
-          if (desktop()) {
-            window.clearTimeout(hoverTimer);
-            hoverTimer = window.setTimeout(() => activateParent(parent, parents, panel), 180);
-          }
-        });
-        parent.addEventListener('mouseleave', () => window.clearTimeout(hoverTimer));
+        // 1.0.163: no hover. Branches open and close on click (Enter or
+        // Space) only, so moving the pointer never changes the menu.
       });
     }
 
@@ -491,6 +498,9 @@
           if (desktop()) {
             closeSearch();
             closeMega();
+          }
+          if (desktop()) {
+            collapseBranches(document.getElementById(toggle.getAttribute('aria-controls')));
           }
           setOpen(toggle, true);
           if (desktop()) {
