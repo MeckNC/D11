@@ -78,12 +78,18 @@ class InitSubscriber implements EventSubscriberInterface {
       }
     }
     else {
-      $site_id = $GLOBALS['gardens_site_settings']['conf']['acsf_site_id'];
+      // Only Site Factory sets this. Elsewhere (MEO) leave the Solr site hash
+      // alone: meck_search sets it to the site's index name, and writing an
+      // empty value here would erase that on every request.
+      $site_id = $GLOBALS['gardens_site_settings']['conf']['acsf_site_id'] ?? NULL;
+      if (empty($site_id)) {
+        return;
+      }
 
       // Force the solr site hash for all ACSF sites to be the site id set
       // by ACSF.
-      if ($site_id !== \Drupal::state()->get('search_api_solr.site_hash')) {
-        \Drupal::state()->set('search_api_solr.site_hash', $site_id);
+      if ($site_id !== $this->state->get('search_api_solr.site_hash')) {
+        $this->state->set('search_api_solr.site_hash', $site_id);
       }
     }
   }
