@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 – Dec. 14, 2026
+
+- Notices are signed with a key every site shares: the environment variable `MECK_NOTIFY_KEY`, else
+  a hash of the environment's secret values (secrets.settings.php). Each site's hash salt differs,
+  so 1.1.0's notices would have been refused.
+
 ## 1.1.0 – Dec. 14, 2026
 
 - Cross-site refresh: publishing, changing or unpublishing a news story or event on any site

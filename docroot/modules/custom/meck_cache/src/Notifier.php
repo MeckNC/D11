@@ -70,7 +70,28 @@ class Notifier implements DestructableInterface {
    * The signature of a notice.
    */
   public static function sign(string $type, int $ts): string {
-    return hash_hmac('sha256', 'meck_cache|' . $type . '|' . $ts, Settings::getHashSalt());
+    return hash_hmac('sha256', 'meck_cache|' . $type . '|' . $ts, static::key());
+  }
+
+  /**
+   * The signing key every site in the environment shares (1.1.1).
+   *
+   * Each site has its own hash salt, so: the Acquia environment variable
+   * MECK_NOTIFY_KEY when set, else a hash of the environment's secret values
+   * ($settings['meck_keys'] from secrets.settings.php, the same on every
+   * site), else this site's hash salt (one site, local).
+   */
+  public static function key(): string {
+    $env = getenv('MECK_NOTIFY_KEY');
+    if (is_string($env) && strlen(trim($env)) >= 16) {
+      return trim($env);
+    }
+    $keys = (array) Settings::get('meck_keys', []);
+    if ($keys) {
+      ksort($keys);
+      return hash('sha256', 'meck_cache_notify|' . serialize($keys));
+    }
+    return Settings::getHashSalt();
   }
 
   /**

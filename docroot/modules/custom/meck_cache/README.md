@@ -20,7 +20,7 @@ Cache Control Override installed, the page follows the shortest.
 ## Cross-site refresh (1.1.0)
 
 Publishing, changing or unpublishing a news story or event on any site sends a signed notice
-(`POST /meck-cache/notify`, HMAC with the shared hash salt, valid 5 minutes) to every site in
+(`POST /meck-cache/notify`, HMAC with a key every site shares (`Notifier::key()`), valid 5 minutes) to every site in
 the Acquia environment, after Search API has indexed the change. Each site invalidates
 `meck_remote_news` or `meck_remote_events` (carried by the Meck News and Meck Events listings),
 which clears Drupal's caches and Varnish (Acquia Purge), and clears its homepage and listing
