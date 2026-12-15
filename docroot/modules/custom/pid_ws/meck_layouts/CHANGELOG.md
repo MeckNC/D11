@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.46 – Dec. 15, 2026
+
+- New sections start with Small space above and below (outer) instead of None, in Layout Builder
+  and Canvas. Sections saved with None keep it, so heroes and full-bleed images do not move.
+
 ## 2.0.45 – Dec. 13, 2026
 
 - Edit forms on phones: the text editor's buttons ran off the side of the editor, with no "Show
