@@ -28,6 +28,7 @@ module:
   board_vacancies: 0
   breakpoint: 0
   budget_at_a_glance: 0
+  cache_control_override: 0
   ckeditor5: 0
   clientside_validation: 0
   clientside_validation_jquery: 0
@@ -115,6 +116,7 @@ module:
   meck_aq_data_widgets: 0
   meck_budget_book: 0
   meck_buttons: 0
+  meck_cache: 0
   meck_colors: 0
   meck_commissioner_cards: 0
   meck_component_base: 0

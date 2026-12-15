@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "96492f59fe9aad549e713e34155bb283",
+    "content-hash": "29b180c743cfa96328f9d79c0d6472b3",
     "packages": [
         {
             "name": "accessible360/accessible-slick",
@@ -4302,6 +4302,60 @@
                 "issues": "https://www.drupal.org/project/issues/better_exposed_filters"
             },
             "published-time": "2026-12-11T23:16:55+00:00"
+        },
+        {
+            "name": "drupal/cache_control_override",
+            "version": "2.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://git.drupalcode.org/project/cache_control_override.git",
+                "reference": "2.1.0"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://ftp.drupal.org/files/projects/cache_control_override-2.1.0.zip",
+                "reference": "2.1.0",
+                "shasum": "9e0cffa42e6fe217c4eadb03f849eb37864bacf9"
+            },
+            "require": {
+                "drupal/core": "^10.5 || ^11.3",
+                "php": ">=8.2"
+            },
+            "type": "drupal-module",
+            "extra": {
+                "drupal": {
+                    "version": "2.1.0",
+                    "datestamp": "1793688430",
+                    "security-coverage": {
+                        "status": "covered",
+                        "message": "Covered by Drupal's security advisory policy"
+                    }
+                }
+            },
+            "notification-url": "https://packages.drupal.org/8/downloads",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "asgorobets",
+                    "homepage": "https://www.drupal.org/user/1399950"
+                },
+                {
+                    "name": "dpi",
+                    "homepage": "https://www.drupal.org/user/81431"
+                }
+            ],
+            "description": "Override page Cache-Control header based on bubbled cacheability metadata.",
+            "homepage": "https://www.drupal.org/project/cache_control_override",
+            "keywords": [
+                "Actively maintained",
+                "Performance"
+            ],
+            "support": {
+                "source": "https://git.drupalcode.org/project/cache_control_override"
+            },
+            "published-time": "2026-11-03T06:46:48+00:00"
         },
         {
             "name": "drupal/captcha",

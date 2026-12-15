@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1 – Dec. 14, 2026
+
+- The listing asks for a 15-minute lifetime (render cache `max-age` 900), like Meck Events
+  Listing, so pages that show it refresh every 15 minutes with Meck Cache Policy.
+
 ## 1.5.0 – Dec. 14, 2026
 
 - "Show the number of stories" ("Displaying 1 - 6 of 54") above the cards, for listings without
