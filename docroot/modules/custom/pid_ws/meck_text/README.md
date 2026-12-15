@@ -1,4 +1,4 @@
-# Meck Text (meck_text) 1.1.3
+# Meck Text (meck_text) 1.3.0
 
 A text block for Layout Builder that replaces Datum's text block, plus a
 "Safe embed" text format and a one-step way to copy text out of an existing
@@ -15,7 +15,13 @@ Layout Builder > Add block > **Meck Text**.
 - **Colors**: background and text color from the county palette, with the
   shared meck_colors picker dialog. Leave the text color empty and white or
   dark gray is chosen for you; a pair below 4.5:1 is refused when you save.
-- No width or padding settings: the section decides those.
+- **Width in the column**: 100% (the default), 75%, 67%, 50% or Reading width
+  (75ch, for very long text). On news, new blocks start at 75%. **Place the
+  block** puts a narrower block left, in the middle or right. Phones always
+  fill the column.
+- **Line under H2 headings**: off. To show it on a heading, choose an "H2 bar"
+  color in the editor's Styles menu.
+- No padding settings: the section decides those.
 - "Watch how to update this component" plays `howto/meck_text.mp4` (served by
   the site; captions and transcript included).
 

@@ -8,6 +8,8 @@ use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\Block\Attribute\Block;
 use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Cache\CacheableMetadata;
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Form\SubformStateInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
@@ -25,7 +27,7 @@ use Drupal\meck_typography\Typography;
 /**
  * Meck Text: formatted text with optional palette colors.
  *
- * No width or padding settings: the section decides the width and spacing.
+ * Fills its column unless a narrower width is chosen; no padding settings.
  * New blocks start in the Full HTML format.
  */
 #[Block(
@@ -102,9 +104,9 @@ final class MeckTextBlock extends BlockBase {
       '#title' => $this->t('Width in the column'),
       // phpcs:ignore Drupal.Semantics.FunctionT.NotLiteralString
       '#options' => array_map(fn(string $label) => $this->t($label), TextData::WIDTHS),
-      // 1.2.3 (#1020): a new block (no text yet) starts at 75%.
-      '#default_value' => trim((string) $d['text']['value']) === '' ? TextData::NEW_BLOCK_WIDTH : $d['width'],
-      '#description' => $this->t('How much of the section column the text block fills. Reading width keeps lines at a readable length (about 75 characters); use 100% for embeds, maps and wide tables. On phones it always fills the column.'),
+      // 1.3.0: a new block (no text yet) starts at 100%, on news at 75%.
+      '#default_value' => trim((string) $d['text']['value']) === '' && static::onNews($complete) ? TextData::NEWS_WIDTH : $d['width'],
+      '#description' => $this->t('How much of the section column the text block fills. Reading width keeps lines at a readable length (about 75 characters), for pages with very long text. On phones the block always fills the column.'),
     ];
     $form['layout']['align'] = [
       '#type' => 'radios',
@@ -122,7 +124,7 @@ final class MeckTextBlock extends BlockBase {
       '#default_value' => $d['text']['value'],
       '#format' => FormattedText::formFormat($d['text']['format']) ?? FormattedText::preferredFormat(static::DEFAULT_FORMAT) ?? FormattedText::firstAllowed(),
       '#rows' => 12,
-      '#description' => $this->t('Headings, paragraphs, lists, links, quotes and tables use the site typography. Start with an H2 unless this text is under another H2. Give each table a caption and header cells. The section decides the width and the space around the text.'),
+      '#description' => $this->t('Headings, paragraphs, lists, links, quotes and tables use the site typography. Start with an H2 unless this text is under another H2. To show a line under an H2, choose an "H2 bar" color in the Styles menu. Give each table a caption and header cells. The section decides the space around the text.'),
     ];
 
     $picker = ComponentColors::available() ? ['#type' => 'meck_color_picker', '#shades' => FALSE] : ['#type' => 'textfield', '#size' => 30];
@@ -158,8 +160,9 @@ final class MeckTextBlock extends BlockBase {
    * The Layout Builder section storage of the form, or NULL.
    */
   protected static function sectionStorage(FormStateInterface $complete): ?SectionStorageInterface {
-    $object = $complete->getFormObject();
-    if (method_exists($object, 'getSectionStorage')) {
+    // Not every form state has a form object (a form built on its own).
+    $object = $complete->getBuildInfo()['callback_object'] ?? NULL;
+    if (is_object($object) && method_exists($object, 'getSectionStorage')) {
       try {
         $storage = $object->getSectionStorage();
         return $storage instanceof SectionStorageInterface ? $storage : NULL;
@@ -169,6 +172,19 @@ final class MeckTextBlock extends BlockBase {
       }
     }
     return NULL;
+  }
+
+  /**
+   * Whether the form edits the layout of a news story (or of all news).
+   */
+  protected static function onNews(FormStateInterface $complete): bool {
+    $contexts = static::sectionStorage($complete)?->getContexts() ?? [];
+    $entity = isset($contexts['entity']) && $contexts['entity']->hasContextValue() ? $contexts['entity']->getContextValue() : NULL;
+    if ($entity instanceof EntityInterface) {
+      return $entity->getEntityTypeId() === 'node' && TextData::isNews($entity->bundle());
+    }
+    $display = isset($contexts['display']) && $contexts['display']->hasContextValue() ? $contexts['display']->getContextValue() : NULL;
+    return $display instanceof EntityViewDisplayInterface && $display->getTargetEntityTypeId() === 'node' && TextData::isNews($display->getTargetBundle());
   }
 
   /**

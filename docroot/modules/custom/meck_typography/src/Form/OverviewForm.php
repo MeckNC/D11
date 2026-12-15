@@ -98,7 +98,7 @@ class OverviewForm extends FormBase {
         '#open' => FALSE,
         '#weight' => -49,
         'intro' => [
-          '#markup' => '<p>' . $this->t('Every H2 in text gets the accent bar under it (Light Orange Darker by default). To match a component, add a class to the H2 in the editor’s Source view, for example <code>&lt;h2 class="meck-bar-county-2020-teal"&gt;News and Events&lt;/h2&gt;</code>. Classes are kept in Full HTML; Filtered HTML removes them.') . '</p>',
+          '#markup' => '<p>' . $this->t('Every H2 in text gets the accent bar under it (Light Orange Darker by default), except in Meck Text blocks, where only an H2 with one of these classes has a bar. To match a component, add a class to the H2 in the editor’s Source view, for example <code>&lt;h2 class="meck-bar-county-2020-teal"&gt;News and Events&lt;/h2&gt;</code>. Classes are kept in Full HTML; Filtered HTML removes them.') . '</p>',
         ],
         'table' => [
           '#type' => 'table',
