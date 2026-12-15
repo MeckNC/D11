@@ -25,7 +25,7 @@
 <footer class="meck-footer" data-meck-footer>
   <div class="meck-wrap meck-footer__grid">
     <div class="meck-footer__brand">
-      <img class="meck-footer__logo" src="{{ logo_url }}" width="249" height="58" alt="{{ 'Mecklenburg County, North Carolina'|t }}">
+      <img class="meck-footer__logo" src="{{ logo_url }}" width="249" height="58" alt="{{ 'Mecklenburg County, North Carolina'|t }}" loading="lazy" decoding="async">
       {% if footer_about|render|trim is not empty or footer_offices|render|trim is not empty %}
         <div class="meck-footer__contact" data-meck-footer-contact>
           <div id="meck-footer-contact-panel" data-meck-footer-panel>

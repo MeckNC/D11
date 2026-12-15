@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2 – Dec. 14, 2026
+
+- The header image loads first (`fetchpriority="high"`): it is the largest image above the fold.
+
 ## 1.1.1 – Dec. 12, 2026
 
 - The headline takes the font, size, weight and line height of its heading level from MeckNC Typography

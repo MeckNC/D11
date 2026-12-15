@@ -40,7 +40,8 @@
       const fallback=root.querySelector('[data-camera-fallback]');
       if(refresh && image && fallback){
         const status=root.querySelector('[data-camera-status]');
-        const source=image.getAttribute('src');let generation=0,busy=false;
+        // 1.1.2: the camera image loads when the widget nears the screen (data-src).
+        const source=image.getAttribute('data-src')||image.getAttribute('src');let generation=0,busy=false,started=false;
         refresh.hidden=false;
         const watch=(candidate,initial)=>{
           const id=++generation;let settled=false,timer;
@@ -70,6 +71,7 @@
         };
         refresh.addEventListener('click',()=>{
           if(busy)return;
+          started=true;
           // A separate element isolates late events from a failed/timed-out request.
           const next=document.createElement('img');
           for(const {name,value} of image.attributes)if(name!=='src')next.setAttribute(name,value);
@@ -77,7 +79,20 @@
           status.textContent=Drupal.t('Loading camera image…');watch(next,false);
           next.src=source+(source.includes('?')?'&':'?')+'refresh='+Date.now()+'-'+generation;
         });
-        watch(image,true);
+        const start=()=>{
+          if(started)return;
+          started=true;
+          if(image.getAttribute('src')!==source)image.setAttribute('src',source);
+          watch(image,true);
+        };
+        if('IntersectionObserver' in window){
+          const io=new IntersectionObserver((entries)=>{
+            if(entries.some((e)=>e.isIntersecting)){io.disconnect();start();}
+          },{rootMargin:'300px 0px'});
+          io.observe(root);
+        }else{
+          start();
+        }
       }
     });
   }};
