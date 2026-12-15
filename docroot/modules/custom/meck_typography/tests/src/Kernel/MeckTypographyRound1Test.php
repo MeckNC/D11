@@ -80,7 +80,7 @@ class MeckTypographyRound1Test extends KernelTestBase {
       }
     }
     foreach (['paragraph', 'paragraph_semibold', 'bold', 'italic', 'underline'] as $id) {
-      $this->assertSame(['1rem', '1.5', '1rem', '1.5'], [
+      $this->assertSame(['1.125rem', '1.5', '1.125rem', '1.5'], [
         $s[$id]['size_desktop'], $s[$id]['line_height_desktop'], $s[$id]['size_mobile'], $s[$id]['line_height_mobile'],
       ], $id);
     }
@@ -213,6 +213,10 @@ class MeckTypographyRound1Test extends KernelTestBase {
     // which update 10007 would raise. Sites ran 10007 long before 10014, so
     // start from the H3 phone size they had then.
     $factory->getEditable('meck_typography.style.h3')->set('size_mobile', '1.99rem')->save();
+    // 1.1.6: body text is 1.125rem, also a pre-Round-1 value; sites had 1rem.
+    foreach (['paragraph', 'paragraph_semibold', 'bold', 'italic', 'underline'] as $id) {
+      $factory->getEditable("meck_typography.style.$id")->set('size_desktop', '1rem')->set('size_mobile', '1rem')->save();
+    }
     $before = [];
     foreach ($factory->listAll('meck_typography.') as $name) {
       $before[$name] = $factory->get($name)->getRawData();
@@ -222,6 +226,24 @@ class MeckTypographyRound1Test extends KernelTestBase {
     foreach ($before as $name => $data) {
       $this->assertSame($data, $factory->get($name)->getRawData(), $name);
     }
+  }
+
+  /**
+   * Update 10015 raises body text to 18px and keeps larger sizes.
+   */
+  public function testUpdate10015(): void {
+    $factory = \Drupal::configFactory();
+    $factory->getEditable('meck_typography.style.paragraph')->set('size_desktop', '1rem')->set('size_mobile', '1rem')->save();
+    $factory->getEditable('meck_typography.style.bold')->set('size_desktop', '1.25rem')->set('size_mobile', '1rem')->save();
+    $small = $factory->get('meck_typography.style.small')->getRawData();
+    $this->assertStringContainsString('paragraph, bold', meck_typography_update_10015());
+    $p = $this->config('meck_typography.style.paragraph');
+    $this->assertSame(['1.125rem', '1.125rem'], [$p->get('size_desktop'), $p->get('size_mobile')]);
+    $b = $this->config('meck_typography.style.bold');
+    $this->assertSame(['1.25rem', '1.125rem'], [$b->get('size_desktop'), $b->get('size_mobile')]);
+    $this->assertSame($small, $factory->get('meck_typography.style.small')->getRawData());
+    // Running it again changes nothing.
+    $this->assertSame('Body text is already 1.125rem.', meck_typography_update_10015());
   }
 
 }

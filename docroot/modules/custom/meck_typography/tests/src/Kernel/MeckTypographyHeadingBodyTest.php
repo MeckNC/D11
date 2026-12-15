@@ -34,7 +34,8 @@ class MeckTypographyHeadingBodyTest extends KernelTestBase {
     'h4' => ['1.25rem', '1.256', '1.125rem', '1.224'],
     'h5' => ['1.125rem', '1.224', '1.0625rem', '1.2'],
     'h6' => ['1rem', '1.167', '1rem', '1.315'],
-    'paragraph' => ['1rem', '1.5', '1rem', '1.5'],
+    // 1.1.6: body text is 18px (update 10015).
+    'paragraph' => ['1.125rem', '1.5', '1.125rem', '1.5'],
     'lead' => ['1.125rem', '1.556', '1.125rem', '1.5'],
     'small' => ['0.875rem', '1.5', '0.875rem', '1.5'],
   ];
@@ -114,7 +115,7 @@ class MeckTypographyHeadingBodyTest extends KernelTestBase {
       '--meck-size-h1-size: 3rem;',
       '--meck-size-h5-size: 1.125rem;',
       '--meck-size-h5-size-mobile: 1.0625rem;',
-      '--meck-size-paragraph-size: 1rem;',
+      '--meck-size-paragraph-size: 1.125rem;',
       '--meck-size-paragraph-line-height: 1.5;',
       '--meck-size-lead-size: 1.125rem;',
       '--meck-size-small-size: 0.875rem;',
