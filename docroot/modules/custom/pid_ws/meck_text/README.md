@@ -19,6 +19,8 @@ Layout Builder > Add block > **Meck Text**.
   (75ch, for very long text). On news, new blocks start at 75%. **Place the
   block** puts a narrower block left, in the middle or right. Phones always
   fill the column.
+- **Line under H2 headings**: off. To show it on a heading, choose an "H2 bar"
+  color in the editor's Styles menu.
 - No padding settings: the section decides those.
 - "Watch how to update this component" plays `howto/meck_text.mp4` (served by
   the site; captions and transcript included).

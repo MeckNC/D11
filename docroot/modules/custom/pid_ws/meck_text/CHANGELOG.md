@@ -10,6 +10,9 @@
 - News stories (`news`, `meck_news`) do not change: saved blocks keep the width they show and new
   ones start at 75%.
 - Editors can still choose a narrower width, such as Reading width for very long text.
+- No line (accent bar) under H2 headings in Text blocks by default, on the page and in the editor.
+  To show one, choose an "H2 bar" color in the editor's Styles menu; headings that already have a
+  bar color or a highlight keep it. Other text and components are unchanged.
 
 ## 1.2.4 – Dec. 15, 2026
 

@@ -124,7 +124,7 @@ final class MeckTextBlock extends BlockBase {
       '#default_value' => $d['text']['value'],
       '#format' => FormattedText::formFormat($d['text']['format']) ?? FormattedText::preferredFormat(static::DEFAULT_FORMAT) ?? FormattedText::firstAllowed(),
       '#rows' => 12,
-      '#description' => $this->t('Headings, paragraphs, lists, links, quotes and tables use the site typography. Start with an H2 unless this text is under another H2. Give each table a caption and header cells. The section decides the space around the text.'),
+      '#description' => $this->t('Headings, paragraphs, lists, links, quotes and tables use the site typography. Start with an H2 unless this text is under another H2. To show a line under an H2, choose an "H2 bar" color in the Styles menu. Give each table a caption and header cells. The section decides the space around the text.'),
     ];
 
     $picker = ComponentColors::available() ? ['#type' => 'meck_color_picker', '#shades' => FALSE] : ['#type' => 'textfield', '#size' => 30];
