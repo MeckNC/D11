@@ -141,7 +141,7 @@ final class TabsBlock extends BlockBase implements ContainerFactoryPluginInterfa
       '#type' => 'details',
       '#title' => $this->t('Tabs'),
       '#open' => TRUE,
-      '#description' => $this->t('2 to @max tabs, in order. A tab is used when it has a label; empty tabs are left out. Each tab shows existing components only: a listing (Views), a reusable block from the Custom block library, or a block configured in Block layout. To show something new, first create it there, then pick it here.', ['@max' => TabsData::MAX_TABS]),
+      '#description' => $this->t('Up to @max tabs, in order. Give a tab a label, then choose what it shows: News, Events or other content. Tabs without a label are left out.', ['@max' => TabsData::MAX_TABS]),
     ];
     if ($options === []) {
       $form['tabs']['none'] = [
@@ -166,30 +166,25 @@ final class TabsBlock extends BlockBase implements ContainerFactoryPluginInterfa
         '#size' => 30,
         '#description' => $this->t('Short, 1-3 words (for example News, Events, Get help).'),
       ];
-      $t['slug'] = [
-        '#type' => 'textfield',
-        '#title' => $this->t('Tab @n link name', ['@n' => $n]),
-        '#default_value' => $tab['slug'],
-        '#maxlength' => 40,
-        '#size' => 30,
-        '#description' => $this->t('Opens this tab from a link: ?tab=<em>link-name</em>. Lower case letters, numbers and hyphens. Leave empty to make it from the label.'),
-      ];
-      $t['icon'] = $this->iconField($n, $tab);
-      // The 1.0.0 icon id kept by update 10101 stays saved.
-      $t['icon_legacy'] = ['#type' => 'value', '#value' => $tab['icon_legacy'] ?? ''];
-      // 1.2.0: the tab's own color (overrides the component accent for
-      // this tab when it is open).
-      $t['color'] = $this->tabColorPicker($n, (string) ($tab['color'] ?? ''));
-
-      $t['intro'] = [
-        '#type' => 'textfield',
-        '#title' => $this->t('Tab @n intro line (optional)', ['@n' => $n]),
-        '#default_value' => $tab['intro'],
-        '#maxlength' => 200,
-      ];
       // 1.5.0: the tab's own News or Events listing (its settings are
       // saved here, so each page sets its own categories and departments).
       $t['listing'] = $this->listingField($n, $i, $tab['listing'] ?? TabsListing::empty());
+      // 1.7.0: says what the pickers below are for, by the choice above.
+      $type_name = 'settings[tabs][' . $i . '][listing][type]';
+      $t['items_help'] = [
+        '#type' => 'container',
+        '#attributes' => ['class' => ['meck-tabs-form__items-help']],
+        'other' => [
+          '#type' => 'container',
+          'text' => ['#markup' => '<h4>' . $this->t('Content') . '</h4><p>' . $this->t('Pick up to @max existing components: a listing, a reusable block or a block from Block layout.', ['@max' => TabsData::MAX_ITEMS]) . '</p>'],
+          '#states' => ['visible' => [':input[name="' . $type_name . '"]' => ['value' => 'other']]],
+        ],
+        'extra' => [
+          '#type' => 'container',
+          'text' => ['#markup' => '<h4>' . $this->t('Also show below the listing (optional)') . '</h4><p>' . $this->t('The filters above do not change these components.') . '</p>'],
+          '#states' => ['visible' => static::whenListing($type_name)],
+        ],
+      ];
       // 1.2.0: content rows with Edit (dialog), Up, Down, Remove, Undo.
       $tab_name = (string) ($form_state->get(['meck_tabs_labels', $i]) ?? $tab['label']);
       $t['items'] = TabsItemsForm::rows(
@@ -212,6 +207,34 @@ final class TabsBlock extends BlockBase implements ContainerFactoryPluginInterfa
       $t['view_all_link'] = LinkField::element([
         '#title' => $this->t('Tab @n View all link', ['@n' => $n]),
       ], $tab['view_all_link']);
+      // 1.7.0: the less used fields, last and folded unless one is set.
+      $t['more'] = [
+        '#type' => 'details',
+        '#title' => $this->t('Tab @n icon, color, intro and link name (optional)', ['@n' => $n]),
+        '#open' => $tab['icon'] !== '' || ($tab['color'] ?? '') !== '' || $tab['intro'] !== '',
+        '#attributes' => ['class' => ['meck-tabs-form__more']],
+      ];
+      $t['more']['slug'] = [
+        '#type' => 'textfield',
+        '#title' => $this->t('Tab @n link name', ['@n' => $n]),
+        '#default_value' => $tab['slug'],
+        '#maxlength' => 40,
+        '#size' => 30,
+        '#description' => $this->t('Opens this tab from a link: ?tab=<em>link-name</em>. Lower case letters, numbers and hyphens. Leave empty to make it from the label.'),
+      ];
+      $t['more']['icon'] = $this->iconField($n, $tab);
+      // The 1.0.0 icon id kept by update 10101 stays saved.
+      $t['more']['icon_legacy'] = ['#type' => 'value', '#value' => $tab['icon_legacy'] ?? ''];
+      // 1.2.0: the tab's own color (overrides the component accent for
+      // this tab when it is open).
+      $t['more']['color'] = $this->tabColorPicker($n, (string) ($tab['color'] ?? ''));
+
+      $t['more']['intro'] = [
+        '#type' => 'textfield',
+        '#title' => $this->t('Tab @n intro line (optional)', ['@n' => $n]),
+        '#default_value' => $tab['intro'],
+        '#maxlength' => 200,
+      ];
       unset($t);
     }
 
@@ -354,7 +377,22 @@ final class TabsBlock extends BlockBase implements ContainerFactoryPluginInterfa
   }
 
   /**
-   * The "Listing for this tab" fields of tab $n (1.5.0).
+   * Form states condition: News or Events is picked (1.7.0).
+   */
+  protected static function whenListing(string $name): array {
+    return [
+      [':input[name="' . $name . '"]' => ['value' => 'news']],
+      'or',
+      [':input[name="' . $name . '"]' => ['value' => 'events']],
+    ];
+  }
+
+  /**
+   * "What should this tab show?" and the filters of tab $n (1.5.0, 1.7.0).
+   *
+   * 1.7.0: the choice is always in view (radios, not a closed section), the
+   * filters open right under it, and a plain sentence says what will be
+   * listed. Saved data keeps its shape.
    */
   protected function listingField(int $n, int $i, array $listing): array {
     $l = TabsListing::normalize($listing);
@@ -365,13 +403,12 @@ final class TabsBlock extends BlockBase implements ContainerFactoryPluginInterfa
     if ($this->content->hasListing('events')) {
       $types['events'] = $this->t('Events');
     }
-    $summary = TabsListing::summary($l);
     $el = [
-      '#type' => 'details',
-      '#title' => $summary !== '' ? $this->t('Tab @n listing (@summary)', ['@n' => $n, '@summary' => $summary]) : $this->t('Tab @n listing for this tab (optional)', ['@n' => $n]),
-      '#open' => $l['type'] !== '',
-      '#attributes' => ['class' => ['meck-tabs-form__listing']],
-      '#description' => $this->t('A News or Events listing with its own settings, saved with this tab: pick any categories and departments for this page. It shows above the content picked below. Other pages are not affected.'),
+      '#type' => 'container',
+      '#attributes' => [
+        'class' => ['meck-tabs-form__listing'],
+        'data-meck-tabs-listing' => (string) $i,
+      ],
     ];
     if ($types === []) {
       $el['type'] = ['#type' => 'value', '#value' => ''];
@@ -379,15 +416,43 @@ final class TabsBlock extends BlockBase implements ContainerFactoryPluginInterfa
       return $el;
     }
     $name = 'settings[tabs][' . $i . '][listing][type]';
+    $is = static fn(string $type): array => ['visible' => [':input[name="' . $name . '"]' => ['value' => $type]]];
+    $listing_on = ['visible' => static::whenListing($name)];
     $el['type'] = [
-      '#type' => 'select',
-      '#title' => $this->t('Tab @n listing', ['@n' => $n]),
-      '#options' => $types,
-      '#empty_option' => $this->t('- None -'),
-      '#empty_value' => '',
-      '#default_value' => $l['type'],
+      '#type' => 'radios',
+      '#title' => $this->t('What should tab @n show?', ['@n' => $n]),
+      '#options' => $types + ['other' => $this->t('Other content')],
+      '#default_value' => isset($types[$l['type']]) ? $l['type'] : 'other',
+      'other' => ['#description' => $this->t('Pick existing components')],
     ];
-    $departments = $this->content->listingDepartments();
+    if (isset($types['news'])) {
+      $el['type']['news'] = ['#description' => $this->t('Filter by category, department or facility')];
+    }
+    if (isset($types['events'])) {
+      $el['type']['events'] = ['#description' => $this->t('Filter by category, department, facility, age or program')];
+    }
+
+    $site_department = $this->content->listingSiteDepartment();
+    $f = [
+      '#type' => 'fieldset',
+      '#title' => $this->t('Filters'),
+      '#description' => $this->t('Saved with this tab only; other tabs and pages do not change.'),
+      '#description_display' => 'before',
+      '#attributes' => ['class' => ['meck-tabs-form__filters']],
+      '#states' => $listing_on,
+    ];
+    // Filled and kept current by builder.js.
+    $f['summary'] = [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      '#value' => '',
+      '#attributes' => [
+        'class' => ['meck-tabs-form__summary'],
+        'data-meck-tabs-summary' => '',
+        'data-site-department' => $site_department,
+        'hidden' => 'hidden',
+      ],
+    ];
     foreach (['news' => $this->t('News categories'), 'events' => $this->t('Event categories')] as $type => $title) {
       if (!isset($types[$type])) {
         continue;
@@ -398,36 +463,38 @@ final class TabsBlock extends BlockBase implements ContainerFactoryPluginInterfa
       foreach ($saved as $uuid) {
         $options[$uuid] ??= (string) $this->t('Category @uuid', ['@uuid' => $uuid]);
       }
-      $el[$type . '_categories'] = [
+      $f[$type . '_categories'] = [
         '#type' => 'checkboxes',
         '#title' => $title,
         '#options' => $options,
         '#default_value' => $saved,
-        '#description' => $options ? $this->t('Leave all unticked for every category.') : $this->t('No categories could be loaded.'),
-        '#attributes' => ['class' => ['meck-tabs-form__terms']],
-        '#states' => ['visible' => [':input[name="' . $name . '"]' => ['value' => $type]]],
+        '#description' => $options ? NULL : $this->t('No categories could be loaded.'),
+        '#attributes' => ['class' => ['meck-tabs-form__terms'], 'data-meck-tabs-terms' => 'categories'],
+        '#states' => $is($type),
       ];
     }
-    $saved_departments = $l['departments'];
-    foreach ($saved_departments as $uuid) {
+    $departments = $this->content->listingDepartments();
+    foreach ($l['departments'] as $uuid) {
       $departments[$uuid] ??= (string) $this->t('Department @uuid', ['@uuid' => $uuid]);
     }
-    $el['departments'] = [
+    $f['departments'] = [
       '#type' => 'checkboxes',
       '#title' => $this->t('Departments'),
       '#options' => $departments,
-      '#default_value' => $saved_departments,
-      '#description' => $this->t('Also lists items tagged with any of these departments. Filters add up: an item with any ticked category OR any ticked department is listed. Leave all unticked for this site\'s usual rule.'),
-      '#attributes' => ['class' => ['meck-tabs-form__terms']],
-      '#states' => ['invisible' => [':input[name="' . $name . '"]' => ['value' => '']]],
+      '#default_value' => $l['departments'],
+      '#description' => $site_department !== ''
+        ? $this->t('Adds to the categories: an item in any ticked category or any ticked department is listed. With none ticked, this site\'s department (@d) is used.', ['@d' => $site_department])
+        : $this->t('Adds to the categories: an item in any ticked category or any ticked department is listed.'),
+      '#description_display' => 'before',
+      '#attributes' => ['class' => ['meck-tabs-form__terms'], 'data-meck-tabs-terms' => 'departments'],
     ];
-    // 1.6.0: the stand-alone listings' other filters.
+    // 1.6.0: the stand-alone listings' other filters. These narrow the list.
     $facilities = $this->content->listingFacilities($l['facilities']);
     if ($facilities !== NULL) {
-      $el['facilities'] = [
+      $f['facilities'] = [
         '#type' => 'entity_autocomplete',
-        '#title' => $this->t('Facilities'),
-        '#description' => $this->t('Also lists items for these facilities. Separate several with commas. Leave empty for all.'),
+        '#title' => $this->t('Only at these facilities'),
+        '#description' => $this->t('Start typing a facility name. Separate several with commas. Leave empty for all.'),
         '#target_type' => 'node',
         '#tags' => TRUE,
         '#selection_handler' => 'default',
@@ -437,11 +504,11 @@ final class TabsBlock extends BlockBase implements ContainerFactoryPluginInterfa
         ],
         '#default_value' => $facilities ?: NULL,
         '#maxlength' => 4096,
-        '#states' => ['invisible' => [':input[name="' . $name . '"]' => ['value' => '']]],
+        '#attributes' => ['data-meck-tabs-facilities' => ''],
       ];
     }
     if (isset($types['events'])) {
-      foreach (['age_groups' => $this->t('Age groups'), 'program_types' => $this->t('Program types')] as $key => $title) {
+      foreach (['age_groups' => $this->t('Only for these age groups'), 'program_types' => $this->t('Only these program types')] as $key => $title) {
         $options = $this->content->listingTerms($key);
         if ($options === NULL) {
           continue;
@@ -450,17 +517,25 @@ final class TabsBlock extends BlockBase implements ContainerFactoryPluginInterfa
         foreach ($saved as $uuid) {
           $options[$uuid] ??= (string) $this->t('Term @uuid', ['@uuid' => $uuid]);
         }
-        $el[$key] = [
+        $f[$key] = [
           '#type' => 'checkboxes',
           '#title' => $title,
           '#options' => $options,
           '#default_value' => $saved,
           '#description' => $options ? $this->t('Leave all unticked for every one.') : $this->t('This site has no terms in this vocabulary yet.'),
-          '#attributes' => ['class' => ['meck-tabs-form__terms']],
-          '#states' => ['visible' => [':input[name="' . $name . '"]' => ['value' => 'events']]],
+          '#attributes' => ['class' => ['meck-tabs-form__terms'], 'data-meck-tabs-terms' => $key],
+          '#states' => $is('events'),
         ];
       }
     }
+    $el['filters'] = $f;
+
+    $o = [
+      '#type' => 'fieldset',
+      '#title' => $this->t('Display'),
+      '#attributes' => ['class' => ['meck-tabs-form__display']],
+      '#states' => $listing_on,
+    ];
     // 1.6.0: 3 or 6 (news: per page, with a pager; events: the first ones).
     $counts = [
       3 => $this->t('3 (one row)'),
@@ -469,35 +544,33 @@ final class TabsBlock extends BlockBase implements ContainerFactoryPluginInterfa
     if ($l['type'] !== '' && !isset($counts[$l['count']])) {
       $counts[$l['count']] = $this->t('@n (saved before; pick 3 or 6)', ['@n' => $l['count']]);
     }
-    $el['count'] = [
+    $o['count'] = [
       '#type' => 'select',
       '#title' => $this->t('How many'),
       '#options' => $counts,
       '#default_value' => $l['type'] !== '' ? $l['count'] : TabsListing::defaultCount('news'),
-      '#description' => $this->t('News shows this many stories a page, with page numbers below. Events shows the next ones and a List / Grid (calendar) toggle; the tab’s View all link leads to the rest. Both say “Displaying 1 - 6 of 54”.'),
-      '#states' => ['invisible' => [':input[name="' . $name . '"]' => ['value' => '']]],
+      '#description' => $this->t('News: this many stories a page, with page numbers. Events: the next ones, with a List / Grid toggle.'),
     ];
-    $el['show_search'] = [
+    $o['show_search'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Show the search bar'),
-      '#description' => $this->t('A keyword search box and Sort by above the listing, with the number of results.'),
+      '#description' => $this->t('Lets visitors search by keyword and sort.'),
       '#default_value' => $l['show_search'],
-      '#states' => ['invisible' => [':input[name="' . $name . '"]' => ['value' => '']]],
     ];
     if (isset($types['events'])) {
-      $el['display_address'] = [
+      $o['display_address'] = [
         '#type' => 'checkbox',
         '#title' => $this->t('Show addresses'),
         '#default_value' => $l['display_address'],
-        '#states' => ['visible' => [':input[name="' . $name . '"]' => ['value' => 'events']]],
+        '#states' => $is('events'),
       ];
     }
-    $el['display_images'] = [
+    $o['display_images'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Show images'),
       '#default_value' => $l['display_images'],
-      '#states' => ['invisible' => [':input[name="' . $name . '"]' => ['value' => '']]],
     ];
+    $el['display'] = $o;
     return $el;
   }
 
@@ -505,6 +578,10 @@ final class TabsBlock extends BlockBase implements ContainerFactoryPluginInterfa
    * Saved listing data from the listing fields (1.5.0).
    */
   public static function listingValues(array $v): array {
+    // 1.7.0: the fields sit in two groups (forms from before: flat).
+    foreach (['filters', 'display'] as $group) {
+      $v += is_array($v[$group] ?? NULL) ? $v[$group] : [];
+    }
     $type = (string) ($v['type'] ?? '');
     if (!isset(TabsListing::PLUGINS[$type])) {
       return TabsListing::empty();
@@ -533,6 +610,8 @@ final class TabsBlock extends BlockBase implements ContainerFactoryPluginInterfa
       if (!is_array($row) || !is_numeric($i)) {
         continue;
       }
+      // 1.7.0: icon, color, intro and link name sit in "more".
+      $row += is_array($row['more'] ?? NULL) ? $row['more'] : [];
       // 1.2.0: each content row is ['ref' => ..., 'ops' => ...] in the form.
       $items = [];
       foreach ((array) ($row['items'] ?? []) as $k => $item) {
@@ -617,14 +696,14 @@ final class TabsBlock extends BlockBase implements ContainerFactoryPluginInterfa
         $hex = TabsColors::hex($row['color']);
         $problem = $hex === NULL ? 'it is not a MeckNC Colors palette color' : TabsColors::problem('accent_color', $hex);
         if ($problem !== NULL) {
-          $form_state->setError($el['color'], $this->t('Tab @n color: @p. Pick another color or None.', [
+          $form_state->setError($el['more']['color'], $this->t('Tab @n color: @p. Pick another color or None.', [
             '@n' => $n,
             '@p' => $problem,
           ]));
         }
       }
       if ($row['items'] === [] && !$has_listing) {
-        $form_state->setError($el['items'][0]['ref'], $this->t('Tab @n (@label): pick a listing for this tab or at least one existing component to show.', [
+        $form_state->setError($el['items'][0]['ref'], $this->t('Tab @n (@label): choose News or Events, or pick at least one component to show.', [
           '@n' => $n,
           '@label' => $row['label'],
         ]));
@@ -636,11 +715,11 @@ final class TabsBlock extends BlockBase implements ContainerFactoryPluginInterfa
         }
       }
       if ($row['slug'] !== '' && !preg_match(TabsData::SLUG_PATTERN, $row['slug'])) {
-        $form_state->setError($el['slug'], $this->t('Tab @n link name: lower case letters, numbers and single hyphens only (for example get-help).', ['@n' => $n]));
+        $form_state->setError($el['more']['slug'], $this->t('Tab @n link name: lower case letters, numbers and single hyphens only (for example get-help).', ['@n' => $n]));
       }
       $slug = $row['slug'] !== '' ? $row['slug'] : TabsData::slugify($row['label']);
       if (isset($slugs[$slug])) {
-        $target = $row['slug'] !== '' ? $el['slug'] : $el['label'];
+        $target = $row['slug'] !== '' ? $el['more']['slug'] : $el['label'];
         $form_state->setError($target, $this->t('Tab @n link name "@slug" is already used by tab @m. Give it another link name.', [
           '@n' => $n,
           '@slug' => $slug,

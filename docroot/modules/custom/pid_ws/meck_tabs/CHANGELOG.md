@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.7.0 – Dec. 15, 2026
+
+- Easier to find and use filters for News and Events in a tab. Each tab now asks "What should
+  tab N show?": News, Events or Other content. The filters open right under the choice; before,
+  they were in a closed section and showed only after a listing was picked there.
+- A sentence above the filters says what the tab will list, by the listings' own rule: categories
+  and departments add up, and with no department ticked a department site's own department is
+  used. Facilities, age groups and program types narrow the list, and their labels now say so.
+- Long category and department lists have a Find box, show what is ticked above the list (pick
+  one to untick it) and use columns.
+- A shared News or Events listing picked as content says it can't be filtered for this tab, with
+  a "Use filtered News instead" (or Events) button.
+- Content rows: one free row shows at a time. Icon, color, intro and link name moved to one
+  section at the end of the tab, open when an icon, color or intro is set.
+- Saved tabs and what visitors see are unchanged; no update hook. Library `builder` 1.7.0.
+
 ## 1.6.0 – Dec. 14, 2026
 
 - A tab's own News or Events listing (Mike, Dec. 14) gets the stand-alone listings' filters:

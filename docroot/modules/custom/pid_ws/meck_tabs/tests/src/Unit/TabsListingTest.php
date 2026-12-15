@@ -130,6 +130,34 @@ final class TabsListingTest extends UnitTestCase {
   }
 
   /**
+   * The grouped fields of 1.7.0 save the same data as the flat ones.
+   */
+  public function testListingValuesGrouped(): void {
+    $flat = [
+      'events_categories' => [self::CAT_A => self::CAT_A, self::CAT_B => 0],
+      'departments' => [self::DEPT => self::DEPT],
+      'program_types' => [self::CAT_B => self::CAT_B],
+    ];
+    $display = ['count' => '3', 'display_images' => 0, 'display_address' => 0, 'show_search' => 1];
+    $this->assertSame(
+      TabsBlock::listingValues(['type' => 'events'] + $flat + $display),
+      TabsBlock::listingValues(['type' => 'events', 'filters' => $flat, 'display' => $display]),
+    );
+    // "Other content" is no listing, whatever is ticked.
+    $this->assertSame(TabsListing::empty(), TabsBlock::listingValues(['type' => 'other', 'filters' => $flat, 'display' => $display]));
+  }
+
+  /**
+   * Shared Views listings that a tab can replace with its own (1.7.0).
+   */
+  public function testSharedType(): void {
+    $this->assertSame('news', TabsListing::sharedType('views:news_listing:block_3'));
+    $this->assertSame('events', TabsListing::sharedType('views:event_listing:block_2'));
+    $this->assertSame('', TabsListing::sharedType('views:services_listing:block_1'));
+    $this->assertSame('', TabsListing::sharedType('block:news_listing'));
+  }
+
+  /**
    * Saved tabs keep their listing; tabs saved before 1.5.0 get none.
    */
   public function testTabData(): void {

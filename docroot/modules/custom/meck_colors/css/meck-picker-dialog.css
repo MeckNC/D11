@@ -65,13 +65,19 @@
 }
 
 /* The dialog: centered box on wide screens, never taller than the visible
-   area (visualViewport via --mpd-vh, else 100dvh, else 100vh). */
+   area (visualViewport via --mpd-vh, else 100dvh, else 100vh). The inset is
+   the visible area too, not the whole window: with the page pinch-zoomed a
+   box centered in the window put Save and Cancel below the screen. */
 :is(#drupal-off-canvas-wrapper, body) dialog.mpd {
   position: fixed;
-  inset: 0;
+  inset:
+    var(--mpd-top, 0px)
+    calc(100% - var(--mpd-left, 0px) - var(--mpd-vw, 100%))
+    calc(100% - var(--mpd-top, 0px) - var(--mpd-vh, 100%))
+    var(--mpd-left, 0px);
   box-sizing: border-box;
-  width: min(56rem, calc(100vw - 2rem));
-  max-width: calc(100vw - 2rem);
+  width: min(56rem, calc(var(--mpd-vw, 100vw) - 2rem));
+  max-width: calc(var(--mpd-vw, 100vw) - 2rem);
   height: auto;
   max-height: calc(100vh - 2rem);
   max-height: calc(100dvh - 2rem);

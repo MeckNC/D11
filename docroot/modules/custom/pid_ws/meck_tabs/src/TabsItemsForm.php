@@ -184,6 +184,32 @@ final class TabsItemsForm {
         }
         $ops['remove'] = $button('remove', new TranslatableMarkup('Remove'), new TranslatableMarkup('Remove @item from tab @tab', $args));
       }
+      // 1.7.0: a shared News or Events listing can't be filtered for this
+      // tab; say so here and offer the tab's own listing (builder.js).
+      $shared = TabsListing::sharedType($ref);
+      if ($shared !== '' && $content->hasListing($shared)) {
+        $news = $shared === 'news';
+        $ops['shared'] = [
+          '#type' => 'container',
+          '#attributes' => ['class' => ['meck-tabs-form__shared']],
+          'text' => [
+            '#markup' => '<p>' . ($news
+              ? new TranslatableMarkup('This shared listing cannot be filtered for this tab. To choose categories or departments, pick News under "What should tab @n show?" and remove this one.', ['@n' => $n])
+              : new TranslatableMarkup('This shared listing cannot be filtered for this tab. To choose categories or departments, pick Events under "What should tab @n show?" and remove this one.', ['@n' => $n])) . '</p>',
+          ],
+          'switch' => [
+            '#type' => 'html_tag',
+            '#tag' => 'button',
+            '#value' => $news ? new TranslatableMarkup('Use filtered News instead') : new TranslatableMarkup('Use filtered Events instead'),
+            '#attributes' => [
+              'type' => 'button',
+              'class' => ['button', 'button--small', 'meck-tabs-form__switch'],
+              'data-meck-tabs-switch' => $shared,
+              'hidden' => 'hidden',
+            ],
+          ],
+        ];
+      }
       $row['ops'] = $ops;
       $rows[$k] = $row;
     }
