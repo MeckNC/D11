@@ -160,8 +160,9 @@ final class MeckTextBlock extends BlockBase {
    * The Layout Builder section storage of the form, or NULL.
    */
   protected static function sectionStorage(FormStateInterface $complete): ?SectionStorageInterface {
-    $object = $complete->getFormObject();
-    if (method_exists($object, 'getSectionStorage')) {
+    // Not every form state has a form object (a form built on its own).
+    $object = $complete->getBuildInfo()['callback_object'] ?? NULL;
+    if (is_object($object) && method_exists($object, 'getSectionStorage')) {
       try {
         $storage = $object->getSectionStorage();
         return $storage instanceof SectionStorageInterface ? $storage : NULL;
