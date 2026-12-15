@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 – Dec. 15, 2026
+
+- Heading color: a MeckNC Colors picker for the heading text, next to the one for the accent
+  bar. Empty keeps the default heading color, so saved headings do not change.
+
 ## 1.1.3 – Dec. 10, 2026
 
 - A heading inside an element with the meck-heading classes (migrated markup such as

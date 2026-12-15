@@ -11,6 +11,9 @@ block.settings.meck_heading:
     heading_display:
       type: string
       label: 'Look like level (empty: same as the level)'
+    text_color:
+      type: string
+      label: 'Heading text color (MeckNC Colors palette ref, empty for the default)'
     accent:
       type: string
       label: 'Accent bar color (MeckNC Colors palette ref, empty for none)'

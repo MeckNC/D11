@@ -60,6 +60,14 @@ class MeckHeadingKernelTest extends KernelTestBase {
     $this->assertStringNotContainsString('meck-heading--bar', $html);
     $this->assertStringNotContainsString('style=', $html);
 
+    // A heading color, with and without the bar.
+    $html = $this->heading(['heading' => 'Blue', 'text_color' => 'county_2027/teal', 'accent' => '']);
+    $this->assertStringContainsString('style="--meck-heading-color: var(--meck-county-2027-teal)"', $html);
+    $html = $this->heading(['heading' => 'Both', 'text_color' => 'county_2027/teal']);
+    $this->assertStringContainsString('--meck-heading-bar: var(--meck-', $html);
+    $this->assertStringContainsString('--meck-heading-color: var(--meck-county-2027-teal)', $html);
+    $this->assertStringNotContainsString('--meck-heading-color', $this->heading(['heading' => 'X', 'text_color' => 'red; color:x']));
+
     // A value that is not a palette ref is never printed.
     $html = $this->heading(['heading' => 'X', 'accent' => 'red; background:url(x)']);
     $this->assertStringNotContainsString('url(x)', $html);
