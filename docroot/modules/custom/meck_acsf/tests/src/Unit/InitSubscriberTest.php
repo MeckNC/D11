@@ -20,17 +20,10 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
 class InitSubscriberTest extends UnitTestCase {
 
   /**
-   * The environment name before the test.
-   */
-  protected string|false $env;
-
-  /**
    * {@inheritdoc}
    */
   protected function setUp(): void {
     parent::setUp();
-    $this->env = getenv('AH_SITE_ENVIRONMENT');
-    putenv('AH_SITE_ENVIRONMENT=test');
     unset($GLOBALS['gardens_site_settings']);
   }
 
@@ -38,7 +31,6 @@ class InitSubscriberTest extends UnitTestCase {
    * {@inheritdoc}
    */
   protected function tearDown(): void {
-    putenv($this->env === FALSE ? 'AH_SITE_ENVIRONMENT' : 'AH_SITE_ENVIRONMENT=' . $this->env);
     unset($GLOBALS['gardens_site_settings']);
     parent::tearDown();
   }
