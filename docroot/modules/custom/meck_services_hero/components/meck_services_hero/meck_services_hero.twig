@@ -36,7 +36,7 @@
       {%- if rendered_image -%}
         {{ rendered_image }}
       {%- else -%}
-        <img src="{{ file_url(image.src) }}" alt="{{ image.alt|default('') }}"{% if image.width %} width="{{ image.width }}"{% endif %}{% if image.height %} height="{{ image.height }}"{% endif %}>
+        <img src="{{ file_url(image.src) }}" alt="{{ image.alt|default('') }}"{% if image.width %} width="{{ image.width }}"{% endif %}{% if image.height %} height="{{ image.height }}"{% endif %} fetchpriority="high">
       {%- endif -%}
     </div>
   {% endif %}

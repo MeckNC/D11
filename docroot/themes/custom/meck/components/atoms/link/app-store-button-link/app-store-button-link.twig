@@ -6,11 +6,11 @@
 
 {% block linkText %}
     {% if appStoreButton == 'apple' %}
-      <img src="{{ active_theme_path() ? '/' ~active_theme_path()~ '/' : '' }}images/apple-app-store.svg" alt="Apple app store">
+      <img src="{{ active_theme_path() ? '/' ~active_theme_path()~ '/' : '' }}images/apple-app-store.svg" alt="Apple app store" loading="lazy">
       {{ link.title }}
       {#  <img src="{{ active_theme_path() ? '/' ~active_theme_path()~ '/' : '' }}images/uswds/us_flag_small.png" alt="apple app store">#}
     {% elseif appStoreButton == 'google' %}
-      <img src="{{ active_theme_path() ? '/' ~active_theme_path()~ '/' : '' }}images/google-play.svg" alt="Google play store">
+      <img src="{{ active_theme_path() ? '/' ~active_theme_path()~ '/' : '' }}images/google-play.svg" alt="Google play store" loading="lazy">
       {{ link.title }}
     {% endif %}
 {% endblock %}

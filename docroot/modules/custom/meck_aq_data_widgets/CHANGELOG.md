@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2 – Dec. 14, 2026
+
+- Images load lazily. The current camera image starts loading when the widget comes within
+  300px of the screen (it stays hidden until it loads, so native lazy loading would never
+  start it); the reference photo and landmark diagram use `loading="lazy"`.
 
 ## 1.1.1 – Dec. 7, 2026
 
