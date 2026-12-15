@@ -49,7 +49,7 @@ final class AccordionData {
   /**
    * Most panels in one accordion.
    */
-  public const MAX_PANELS = 20;
+  public const MAX_PANELS = 25;
 
   /**
    * Field length limits.

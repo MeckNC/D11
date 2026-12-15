@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 (Dec. 15, 2026)
+
+- Up to 25 panels in one accordion (was 20).
+- New "Add panel" button under the panel list. The form starts with three
+  panels, and more used to need a save and a second edit. Typed text stays in
+  place when a panel is added. Saved blocks do not change.
+
 ## 1.1.0 (Dec. 9, 2026)
 
 - Panel title style: a Panel title style choice next to the panel title
