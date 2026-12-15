@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Drupal\Tests\meck_regions\Kernel;
 
 use Drupal\block\Entity\Block;
+use Drupal\Core\Template\Attribute;
+use Drupal\Core\Url;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\system\Entity\Menu;
 
@@ -38,6 +40,54 @@ final class DeptNavBlockKernelTest extends KernelTestBase {
     // Running the update again changes nothing.
     $this->assertStringContainsString('already', meck_regions_update_10007());
     $this->assertCount(1, \Drupal::entityTypeManager()->getStorage('block')->loadByProperties(['plugin' => 'system_menu_block:site-navigation']));
+  }
+
+  /**
+   * Every menu level prints, and a parent's own page is in its list.
+   */
+  public function testEveryLevelPrints(): void {
+    $this->container->get('theme_installer')->install(['meck_uswds']);
+    $this->container->get('theme.manager')->setActiveTheme($this->container->get('theme.initialization')->initTheme('meck_uswds'));
+    $item = static fn(string $title, string $url, array $below = []): array => [
+      'title' => $title,
+      'url' => Url::fromUri($url),
+      'below' => $below,
+      'attributes' => new Attribute(),
+      'in_active_trail' => FALSE,
+      'is_expanded' => $below !== [],
+      'is_collapsed' => FALSE,
+      'original_link' => NULL,
+    ];
+    $build = [
+      '#theme' => 'menu__site_navigation',
+      '#menu_name' => 'site-navigation',
+      '#items' => [
+        $item('Contact', 'base:contact'),
+        $item('Things to Do', 'base:activities', [
+          $item('Athletics', 'base:athletics', [
+            $item('Adult Leagues', 'base:adult-leagues', [
+              $item('Softball', 'base:softball'),
+            ]),
+            $item('Youth Leagues', 'base:youth-leagues'),
+          ]),
+          $item('Group Only', 'route:<nolink>', [
+            $item('Inside Group', 'base:inside-group'),
+          ]),
+          $item('Volunteer', 'base:volunteer'),
+        ]),
+      ],
+    ];
+    $html = (string) $this->container->get('renderer')->renderInIsolation($build);
+    // Second, third and fourth level links.
+    foreach (['athletics', 'adult-leagues', 'softball', 'youth-leagues', 'inside-group', 'volunteer'] as $path) {
+      $this->assertMatchesRegularExpression('~<a href="[^"]*/' . $path . '"~', $html);
+    }
+    // The parent is a button, and its own page comes first in its list.
+    $this->assertMatchesRegularExpression('~<button[^>]+data-meck-dept-parent>\s*<span>Things to Do</span>~', $html);
+    $this->assertMatchesRegularExpression('~<ul class="meck-dept-mega__sub"[^>]*>\s*<li>\s*<a href="[^"]*/activities"[^>]*>Things to Do</a>~', $html);
+    // A menu item without a page is a label, not an empty link.
+    $this->assertMatchesRegularExpression('~<span class="meck-dept-mega__label">Group Only</span>~', $html);
+    $this->assertSame(3, substr_count($html, '<ul class="meck-dept-mega__deep">'));
   }
 
 }

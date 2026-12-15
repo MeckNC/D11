@@ -190,7 +190,7 @@
 
   // 1.0.161: a short department branch (up to 4 links) stays together in
   // column 2 instead of being balanced across columns 2 and 3.
-  .meck-dept-mega__parent + .meck-dept-mega__sub:not(:has(> li:nth-child(5))) {
+  .meck-dept-mega__parent + .meck-dept-mega__sub:not(:has(> li:nth-child(5), .meck-dept-mega__deep)) {
     column-fill: auto;
   }
 
@@ -237,6 +237,29 @@
     padding-block: 0;
     font-size: 14px;
     letter-spacing: 0;
+    line-height: 38px;
+  }
+
+  // 1.0.164: third level and below, indented under the parent link.
+  .meck-dept-mega__deep {
+    @include reset-list;
+    margin: 0 0 0.35rem var(--meck-mm-pad, 0);
+    padding-left: 0.4rem;
+    border-left: 1px solid $teal-rule;
+  }
+
+  .meck-dept-mega .meck-dept-mega__deep a {
+    font-weight: 400;
+    line-height: 1.35;
+    padding-block: 0.35rem;
+  }
+
+  .meck-dept-mega__label {
+    display: block;
+    padding-left: var(--meck-mm-pad, 0);
+    color: $white;
+    font-size: 14px;
+    font-weight: 600;
     line-height: 38px;
   }
 
@@ -537,6 +560,25 @@
 
     li:last-child a {
       border-bottom: 0;
+    }
+
+    // 1.0.164: third level and below, indented.
+    .meck-dept-mega__deep {
+      @include reset-list;
+      padding-left: 1rem;
+
+      a,
+      li:last-child a {
+        border-bottom: 1px solid $periwinkle;
+      }
+    }
+
+    .meck-dept-mega__label {
+      display: block;
+      margin: 0 1rem;
+      padding: 0.95rem 0 0.35rem;
+      color: $navy;
+      font-weight: 700;
     }
   }
 }

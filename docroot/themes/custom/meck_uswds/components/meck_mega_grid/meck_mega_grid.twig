@@ -35,12 +35,23 @@
                 {{ icons.chevron_down('meck-dept-mega__chevron meck-dept-mega__chevron--down') }}
               </button>
               <ul class="meck-dept-mega__sub" id="{{ sub_id }}"{{ item.in_active_trail ? '' : ' hidden' }}>
-                {% if root and menu.has_page(item.url)|trim %}
+                {# 1.0.164: a parent's own page is the first link of its list. #}
+                {% if (root or department) and menu.has_page(item.url)|trim %}
                   <li>{{ menu.page_link(item, current ? 'is-active' : '') }}</li>
                 {% endif %}
                 {% for child in item.below %}
                   {% set child_current = child.attributes and child.attributes.hasClass('usa-current') %}
-                  <li>{{ menu.page_link(child, child_current ? 'is-active' : '') }}</li>
+                  <li>
+                    {% if menu.has_page(child.url)|trim %}
+                      {{ menu.page_link(child, child_current ? 'is-active' : '') }}
+                    {% else %}
+                      <span class="meck-dept-mega__label">{{ child.title }}</span>
+                    {% endif %}
+                    {# 1.0.164: the third level and below, indented. #}
+                    {% if child.below %}
+                      {{ menu.deep_list(child.below) }}
+                    {% endif %}
+                  </li>
                 {% endfor %}
               </ul>
             {% else %}
