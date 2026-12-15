@@ -1,0 +1,7 @@
+/* Icon CTA block form (Layout Builder off-canvas and Block layout). */
+.mict-builder .mict-card-form > summary {
+  font-weight: 700;
+}
+.mict-builder .mict-card-form input[type="text"] {
+  max-width: 100%;
+}

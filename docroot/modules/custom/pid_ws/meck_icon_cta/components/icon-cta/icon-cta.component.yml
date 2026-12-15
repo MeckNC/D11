@@ -1,0 +1,48 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Icon CTA
+status: stable
+group: MeckNC Components
+description: 'Icon call-to-action cards: square (icon and text, the whole card is the link) or large (larger icon, text, optional additional text and a Meck Button).'
+props:
+  type: object
+  required: [cards]
+  properties:
+    heading:
+      type: string
+      title: Heading
+    heading_tag:
+      type: string
+      title: Heading level
+      enum: [h1, h2, h3, h4, h5, h6]
+      default: h2
+    heading_class:
+      type: string
+      title: Heading style class
+    card_style:
+      type: string
+      title: Card style
+      enum: [square, large]
+      default: square
+    icon_size:
+      type: string
+      title: Icon size (large cards)
+      enum: [l, xl, xxl]
+      default: l
+    columns:
+      type: string
+      title: Cards per row
+      enum: ['1', '2', '3', '4', '5', '6']
+      default: '4'
+    phone_columns:
+      type: string
+      title: Cards per row on phones
+      enum: ['1', '2']
+      default: '2'
+    color:
+      type: string
+      title: Icon color (CSS value of a palette color)
+    cards:
+      type: array
+      title: Cards
+      items:
+        type: object

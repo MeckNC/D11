@@ -1,0 +1,6 @@
+builder:
+  # The block settings form.
+  version: 1.0.0
+  css:
+    component:
+      css/builder.css: {}
