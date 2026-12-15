@@ -72,8 +72,8 @@ class DamFocalPointTest extends AcquiaDamKernelTestBase {
     $this->assertSame('focal_points[image][focal_point]', (string) $fields[0]['name']);
 
     $this->doFormSubmit($url, [
-      'name[0][value]' => 'Wheel Illustration.ai',
-      'focal_points[image][focal_point]' => '10,20',
+      'name' => [['value' => 'Wheel Illustration.ai']],
+      'focal_points' => ['image' => ['focal_point' => '10,20']],
     ]);
     $crops = $this->container->get('entity_type.manager')->getStorage('crop')->loadByProperties(['entity_type' => 'media']);
     $this->assertCount(1, $crops);
