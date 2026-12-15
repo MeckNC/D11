@@ -234,6 +234,18 @@
         {
             "type": "package",
             "package": {
+                "name": "npm-jquery/jquery-validation",
+                "version": "1.21.0",
+                "type": "drupal-library",
+                "dist": {
+                    "type": "tar",
+                    "url": "https://registry.npmjs.org/jquery-validation/-/jquery-validation-1.21.0.tgz"
+                }
+            }
+        },
+        {
+            "type": "package",
+            "package": {
                 "name": "npm-chartjs/chart.js",
                 "version": "4.4.9",
                 "type": "drupal-library",
