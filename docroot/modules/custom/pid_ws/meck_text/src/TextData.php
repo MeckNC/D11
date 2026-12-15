@@ -28,16 +28,16 @@ final class TextData {
   /**
    * How much of its column the block fills (1.2.0, Mike, Dec. 9, 2026).
    *
-   * 1.2.1 (Mike, Dec. 10, 2026): "reading" caps the block at a readable
-   * line length (75 characters) and is the default, also for blocks saved
-   * before 1.2.0 with no width. In a narrower column it fills the column.
+   * "reading" (1.2.1) caps the block at a readable line length (75
+   * characters). In a narrower column it fills the column. 1.3.0: 100% is
+   * the default, except on news.
    */
   public const WIDTHS = [
-    'reading' => 'Reading width (75ch)',
     '100' => '100% (fill the column)',
-    '75' => '75% (default)',
+    '75' => '75%',
     '67' => '67%',
     '50' => '50%',
+    'reading' => 'Reading width (75ch)',
   ];
 
   /**
@@ -66,18 +66,26 @@ final class TextData {
   }
 
   /**
-   * The width of a newly added block (1.2.3, Mike, Dec. 12, 2026, #1020).
-   *
-   * The width select of a new block (no text yet) starts at 75% of the
-   * column. Blocks already saved keep the width they have, and a block saved
-   * with no width stays at Reading width (DEFAULT_WIDTH).
+   * The width of a new block, and of one saved with none (1.3.0).
    */
-  public const NEW_BLOCK_WIDTH = '75';
+  public const DEFAULT_WIDTH = '100';
 
   /**
-   * The width a block has when none (or an unknown one) is saved (1.2.1).
+   * The width a newly added block starts with on news (1.2.3, #1020).
    */
-  public const DEFAULT_WIDTH = 'reading';
+  public const NEWS_WIDTH = '75';
+
+  /**
+   * The news content types, which keep their narrower text (1.3.0).
+   */
+  public const NEWS_BUNDLES = ['news', 'meck_news'];
+
+  /**
+   * Whether a content type is news.
+   */
+  public static function isNews(?string $bundle): bool {
+    return in_array($bundle, self::NEWS_BUNDLES, TRUE);
+  }
 
   /**
    * Cleans saved or submitted settings.

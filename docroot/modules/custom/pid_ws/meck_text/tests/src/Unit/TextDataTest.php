@@ -6,6 +6,7 @@ namespace Drupal\Tests\meck_text\Unit;
 
 use Drupal\meck_text\DatumText;
 use Drupal\meck_text\TextData;
+use Drupal\meck_text\WidthUpdater;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
@@ -25,23 +26,41 @@ class TextDataTest extends TestCase {
       'bg_color' => 'county_2020/purple',
       'text_color' => '',
       'use_palette_colors' => FALSE,
-      'width' => 'reading',
+      'width' => '100',
       'align' => 'left',
     ], $d);
     // 1.2.0: width and placement; unknown values fall back.
     $wa = static fn(array $in): array => [TextData::normalize($in)['width'], TextData::normalize($in)['align']];
     $this->assertSame(['67', 'center'], $wa(['width' => '67', 'align' => 'center']));
-    // 1.2.1: unknown or missing widths fall back to Reading width; a saved
-    // 100% (and 75, 67, 50) stays.
-    $this->assertSame(['reading', 'left'], $wa(['width' => '33', 'align' => 'justify']));
-    $this->assertSame(['reading', 'left'], $wa([]));
-    $this->assertSame('reading', TextData::defaults()['width']);
+    // 1.3.0: unknown or missing widths fall back to 100%.
+    $this->assertSame(['100', 'left'], $wa(['width' => '33', 'align' => 'justify']));
+    $this->assertSame(['100', 'left'], $wa([]));
+    $this->assertSame('100', TextData::defaults()['width']);
     $this->assertSame(['100', 'left'], $wa(['width' => '100']));
     $this->assertSame(['50', 'right'], $wa(['width' => '50', 'align' => 'right']));
     $this->assertSame(['reading', 'center'], $wa(['width' => 'reading', 'align' => 'center']));
     $this->assertArrayHasKey('reading', TextData::WIDTHS);
     $this->assertSame('county_2027/teal:dark-2', TextData::ref('county_2027/teal:dark-2'));
     $this->assertNull(TextData::normalize(['text' => ['value' => 'x', 'format' => 'Bad Format']])['text']['format']);
+  }
+
+  /**
+   * 1.3.0: saved blocks go to 100%, on news they keep the width they show.
+   */
+  public function testSavedWidths(): void {
+    $new = static fn(?string $width, bool $news): ?string => WidthUpdater::newWidth(['data' => $width === NULL ? [] : ['width' => $width]], $news);
+    foreach ([NULL, 'reading', '75', '67', '50', '33'] as $width) {
+      $this->assertSame('100', $new($width, FALSE));
+    }
+    $this->assertNull($new('100', FALSE));
+    foreach (['reading', '100', '75', '67', '50'] as $width) {
+      $this->assertNull($new($width, TRUE));
+    }
+    $this->assertSame('reading', $new(NULL, TRUE));
+    $this->assertTrue(TextData::isNews('news'));
+    $this->assertTrue(TextData::isNews('meck_news'));
+    $this->assertFalse(TextData::isNews('page'));
+    $this->assertFalse(TextData::isNews(NULL));
   }
 
   public function testReadableText(): void {

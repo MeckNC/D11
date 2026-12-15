@@ -293,7 +293,7 @@
    paragraph, list item or quote (Chrome, Edge, Safari; other browsers wrap
    as before). */
 .meck-text :is(p, li, blockquote, figcaption) { text-wrap: pretty; }
-/* 1.2.1 (Mike, Dec. 10, 2026): Reading width, the default: at most 75
+/* 1.2.1 (Mike, Dec. 10, 2026): Reading width (a choice): at most 75
    characters a line (about 720px), so wide one-column sections keep a
    readable measure; in a narrower column the block simply fills it. */
 .meck-text--w-reading { --meck-text-width: 75ch; }

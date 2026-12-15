@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0 – Dec. 15, 2026
+
+- Text blocks fill their column (100%) everywhere except on news. New blocks start at 100%, and a
+  block saved with no width now shows at 100% (it was Reading width).
+- `drush updb` sets every saved Text block to 100%, also one where 75%, 67%, 50% or Reading width
+  was chosen: placed blocks, default layouts and pages (the published version and a newer draft).
+  The widths replaced are kept in the `meck_text.widths_before_1_3_0` key-value collection.
+- News stories (`news`, `meck_news`) do not change: saved blocks keep the width they show and new
+  ones start at 75%.
+- Editors can still choose a narrower width, such as Reading width for very long text.
+
 ## 1.2.4 – Dec. 15, 2026
 
 - Paragraphs, list items, quotes and captions wrap so no single word is left alone on their last
