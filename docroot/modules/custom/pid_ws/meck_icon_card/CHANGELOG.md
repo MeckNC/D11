@@ -1,8 +1,9 @@
 # Changelog
 
+## 1.5.0 – Dec. 15, 2026
 
-
-
+- Card title level: Automatic (one below the heading level, as before) or H2 to H6, next to the
+  Card title style. Saved blocks do not change.
 
 ## 1.4.1 – Dec. 12, 2026
 

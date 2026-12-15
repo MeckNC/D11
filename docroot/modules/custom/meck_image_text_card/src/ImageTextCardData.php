@@ -66,6 +66,7 @@ final class ImageTextCardData {
       // 1.6.0: heading styles: '' (same as the level), '1'-'6' or, for the
       // heading only, 'hidden'.
       'heading_display' => '',
+      'card_level' => 'auto',
       'card_display' => '',
       'intro' => '',
       'columns' => '3',
@@ -132,10 +133,11 @@ final class ImageTextCardData {
   }
 
   /**
-   * The card title level: one below the section heading (H6 at most).
+   * The card title level: the one chosen, or one below the section heading.
    */
   public static function cardLevel(array $data): string {
-    return (string) min(6, (int) $data['heading_level'] + 1);
+    $level = (string) ($data['card_level'] ?? '');
+    return preg_match('/^[2-6]$/', $level) ? $level : (string) min(6, (int) $data['heading_level'] + 1);
   }
 
   /**
@@ -247,6 +249,7 @@ final class ImageTextCardData {
       'heading' => static::line($d['heading'], 120),
       'heading_level' => static::level($d['heading_level']),
       'heading_display' => static::display($d['heading_display']),
+      'card_level' => preg_match('/^[2-6]$/', (string) $d['card_level']) ? (string) $d['card_level'] : 'auto',
       'card_display' => static::display($d['card_display'], FALSE),
       'intro' => static::line($d['intro'], 300),
       'columns' => in_array((string) $d['columns'], self::COLUMNS, TRUE) ? (string) $d['columns'] : '3',

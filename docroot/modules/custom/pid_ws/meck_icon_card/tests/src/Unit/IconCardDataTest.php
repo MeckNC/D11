@@ -63,6 +63,9 @@ class IconCardDataTest extends UnitTestCase {
     $this->assertSame([], $d['cards']);
     $this->assertSame('2', IconCardData::normalize(['heading_level' => '9'])['heading_level']);
     $this->assertSame('6', IconCardData::cardLevel(IconCardData::normalize(['heading_level' => '6'])));
+    // 1.5.0: a chosen card title level wins over the automatic one.
+    $this->assertSame('5', IconCardData::cardLevel(IconCardData::normalize(['card_level' => '5'])));
+    $this->assertSame('auto', IconCardData::normalize(['card_level' => '9'])['card_level']);
     // 1.4.0: heading styles; card titles cannot be hidden.
     $this->assertSame('', IconCardData::normalize([])['heading_display']);
     $this->assertSame('', IconCardData::normalize([])['card_display']);

@@ -152,6 +152,11 @@ final class ImageTextCardTest extends KernelTestBase {
     $this->assertMatchesRegularExpression('~<h2 class="mitc__heading meckco-heading-4" id="[^"]+">Business help</h2>~', $html);
     $this->assertStringContainsString('<h3 class="mitc__title meckco-heading-5">Permits</h3>', $html);
 
+    // The card title level can be chosen; anything else is automatic.
+    $html = $this->renderCards(['card_level' => '4', 'card_display' => '2'] + $data);
+    $this->assertStringContainsString('<h4 class="mitc__title meckco-heading-2">Permits</h4>', $html);
+    $this->assertSame('auto', ImageTextCardData::normalize(['card_level' => '1'])['card_level']);
+
     // Hidden is for the heading only; an unknown style is dropped.
     $html = $this->renderCards(['heading_display' => 'hidden', 'card_display' => 'hidden'] + $data);
     $this->assertMatchesRegularExpression('~<h2 class="mitc__heading visually-hidden" id="[^"]+">Business help</h2>~', $html);

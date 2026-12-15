@@ -11,6 +11,16 @@ props:
       - string
       - 'null'
       title: Heading
+    heading_level:
+      type: integer
+      title: Heading level
+      enum: [1, 2, 3, 4, 5, 6]
+      default: 2
+    heading_style:
+      type: string
+      title: Heading style
+      description: How big the heading looks (1-6), or hidden.
+      enum: ['1', '2', '3', '4', '5', '6', hidden]
     entries:
       type:
       - array

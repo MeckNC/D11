@@ -80,7 +80,12 @@ function meck_park_amenity_icon_builder(string $entity_type, EntityInterface $te
 function meck_park_theme(): array {
   return [
     'meck_park_contact' => [
-      'variables' => ['heading' => 'Contact Us', 'entries' => []],
+      'variables' => [
+        'heading' => 'Contact Us',
+        'heading_level' => 2,
+        'heading_style' => '2',
+        'entries' => [],
+      ],
     ],
   ];
 }

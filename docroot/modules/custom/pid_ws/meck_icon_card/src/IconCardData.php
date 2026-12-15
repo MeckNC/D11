@@ -45,6 +45,7 @@ final class IconCardData {
       // 1.4.0: heading styles ('' = same as the level). The heading may be
       // 'hidden' (screen readers only); card titles may not.
       'heading_display' => '',
+      'card_level' => 'auto',
       'card_display' => '',
       'intro' => '',
       'show_all' => TRUE,
@@ -98,10 +99,11 @@ final class IconCardData {
   }
 
   /**
-   * The card title level: one below the section heading (H6 at most).
+   * The card title level: the one chosen, or one below the section heading.
    */
   public static function cardLevel(array $data): string {
-    return (string) min(6, (int) $data['heading_level'] + 1);
+    $level = (string) ($data['card_level'] ?? '');
+    return preg_match('/^[2-6]$/', $level) ? $level : (string) min(6, (int) $data['heading_level'] + 1);
   }
 
   /**
@@ -113,6 +115,7 @@ final class IconCardData {
       'heading' => static::line($d['heading'], 120),
       'heading_level' => static::level($d['heading_level']),
       'heading_display' => static::display($d['heading_display']),
+      'card_level' => preg_match('/^[2-6]$/', (string) $d['card_level']) ? (string) $d['card_level'] : 'auto',
       'card_display' => static::display($d['card_display'], FALSE),
       'intro' => static::line($d['intro'], 300),
       // 1.3.0: the "view all" link can be turned off without losing its

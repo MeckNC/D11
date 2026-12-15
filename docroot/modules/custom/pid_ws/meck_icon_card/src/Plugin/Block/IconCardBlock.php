@@ -101,7 +101,7 @@ final class IconCardBlock extends BlockBase implements ContainerFactoryPluginInt
       '#title' => $this->t('Heading level'),
       '#options' => Heading::levelOptions(),
       '#default_value' => $d['heading_level'],
-      '#description' => $this->t('Default H2. Card titles are one level below it (H3 under an H2).'),
+      '#description' => $this->t('Default H2.'),
     ];
     $form['text']['heading_display'] = [
       '#type' => 'select',
@@ -112,6 +112,12 @@ final class IconCardBlock extends BlockBase implements ContainerFactoryPluginInt
     ];
     $card_options = Heading::displayOptions();
     unset($card_options[Heading::HIDDEN]);
+    $form['text']['card_level'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Card title level'),
+      '#options' => ['auto' => $this->t('Automatic (one below the heading level)')] + Heading::levelOptions(2),
+      '#default_value' => $d['card_level'],
+    ];
     $form['text']['card_display'] = [
       '#type' => 'select',
       '#title' => $this->t('Card title style'),
@@ -437,6 +443,7 @@ final class IconCardBlock extends BlockBase implements ContainerFactoryPluginInt
       'heading' => $v['text']['heading'] ?? '',
       'heading_level' => $v['text']['heading_level'] ?? '2',
       'heading_display' => $v['text']['heading_display'] ?? '',
+      'card_level' => $v['text']['card_level'] ?? 'auto',
       'card_display' => $v['text']['card_display'] ?? '',
       'intro' => $v['text']['intro'] ?? '',
       'show_all' => (bool) ($v['all']['show_all'] ?? TRUE),

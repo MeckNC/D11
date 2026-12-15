@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.0 – Dec. 15, 2026
+
+- Card title level: Automatic (one below the heading level, as before) or H2 to H6, next to the
+  Card title style. Saved blocks do not change.
+
 ## 1.8.0 – Dec. 15, 2026
 
 - Cards per row on phones: 1, 2 or the swipe-through carousel. Two per row uses smaller padding
